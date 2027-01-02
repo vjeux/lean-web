@@ -104,9 +104,10 @@ deriving Repr
 /-- With one more problem. -/
 def Reading.note (r : Reading) (p : Problem) : Reading := { r with problems := r.problems.push p }
 
-/-- Whether a chunk of a type may stand behind chunks of these types, by the lines of table 7 that are about it (§5.6): its own, and those that name it. -/
+/-- Whether a chunk of a type may stand behind chunks of these types, by the lines of table 7 that are about it (§5.6): its own, and those that name it. Image data always have to come, so the data of
+a frame, which stand behind them, have no place before they do. -/
 def hasPlace (types : List (Option ChunkType)) (type : ChunkType) : Bool :=
-  (criticalChunks ++ ancillaryChunks).all fun rule =>
+  (type != .fdAT || types.contains (some .IDAT)) && (criticalChunks ++ ancillaryChunks).all fun rule =>
     !(rule.chunkType = type || rule.constraints.any (·.others.contains type)) || rule.holdsSoFar (types ++ [some type])
 
 /-- The types with one more that has its place there. One that is there already says nothing new, but for the first chunk behind image data, which ends them. So the list stays short,
@@ -142,9 +143,17 @@ presence of two tRNS chunks to be a fatal error." (§13.1) This is what is neede
 def Reading.isFatal (r : Reading) (type : ChunkType) : Bool :=
   !ancillaryBit type.bytes && !(type = .PLTE && r.known.any fun known => known.type? != some .indexedColor)
 
+/-- With a chunk that is not used. It stands between image data all the same, which "shall appear consecutively with no other intervening chunks." (§11.2.3) -/
+def Reading.pass (r : Reading) : Reading := { r.closed with types := remember r.types none }
+
 /-- A problem of a chunk that is not used: the reading goes on, or ends with it (`.error`). -/
 def Reading.refuse (r : Reading) (isFatal : Bool) (p : Problem) : Except Reading Reading :=
-  if isFatal then .error (r.note p) else .ok (r.note p)
+  if isFatal then .error (r.note p) else .ok (r.pass.note p)
+
+/-- Whether a chunk is a palette without a color, in an image that has colors of its own. The text lets a viewer ignore it (§13.1), and no browser does. Neither does this. -/
+def isEmptyPalette (known : Known) : ChunkData → Bool
+  | .PLTE palette => palette.entries.isEmpty && (known.type? = some .truecolor || known.type? = some .truecolorWithAlpha)
+  | _ => false
 
 /-- Whether an image has the colors that its image data need: "For color type 3 (indexed-color), the PLTE chunk is required." (§11.2.2) -/
 def Known.hasColors (known : Known) : Bool := known.type? != some .indexedColor || known.colors != 0
@@ -181,32 +190,37 @@ other than those that are specified by the chunk ordering rules." (§15.3.3) "De
 ordering rules." (§14.3.2)
 
 `number` is that of the chunk, which is not too long. One with another check value is not used, and ends the reading when the image needs it: "A PNG signature mismatch, a CRC mismatch, or an
-unexpected end-of-stream indicates a corrupted datastream, and may be regarded as a fatal error." (§13.1) Image data are there before their check value is, and stay. -/
+unexpected end-of-stream indicates a corrupted datastream, and may be regarded as a fatal error." (§13.1) Image data are there before their check value is, and stay. "A decoder could try to salvage
+something from the datastream, but the extent of the damage will not be known." (§13.1) So the data of a frame (`fdAT`) stay, too, and the reading goes on, as all browsers do it. -/
 def Reading.add (r : Reading) (number : Nat) (chunk : Chunk) : Except Reading Reading :=
   let isAncillary := ancillaryBit chunk.chunkType
   let own := wrongsOfChunk chunk
-  if own.contains .crc then
+  if own.contains .crc && chunk.chunkType != ChunkType.fdAT.bytes then
     let r := if chunk.chunkType = ChunkType.IDAT.bytes && r.takesData then r.keep .IDAT (.IDAT ⟨chunk.chunkData⟩) else r
     r.refuse ((ChunkType.of? chunk.chunkType).elim (!isAncillary) r.isFatal) (.chunk number .crc)
-  else match ChunkType.of? chunk.chunkType with
-  | none =>
-    let r := own.foldl (fun r wrong => r.note (.chunk number wrong)) r
-    if isAncillary then .ok { r.closed with types := remember r.types none } else .error (r.note (.unknownCritical number))
+  else
+  let r := own.foldl (fun r wrong => r.note (.chunk number wrong)) r
+  match ChunkType.of? chunk.chunkType with
+  | none => if isAncillary then .ok r.pass else .error (r.note (.unknownCritical number))
   | some type =>
+    let isPlaced := hasPlace r.types type
+    -- A second control in front of the image data is used, and is no less a problem (`Search.add`).
+    let isSecond := type = .fcTL && !isPlaced
+    let r := if isSecond then r.note (.misplaced number type) else r
     if number = 0 && type != .IHDR then .error (r.note (.missing .IHDR))
-    else if !hasPlace r.types type then r.refuse (r.isFatal type) (.misplaced number type)
+    else if !isPlaced && !isSecond then r.refuse (r.isFatal type) (.misplaced number type)
     else match (ChunkData.layout type (r.known.elim 0 (·.header.colorType))).of chunk.chunkData with
     | none => r.refuse (r.isFatal type) (.data number type)
     | some data =>
       let known := r.known.getD { header := headerIn data }
       let wrongs := wrongs known data
       let noted := { r with problems := r.problems ++ (wrongs.map (.value number type)).toArray }
-      if wrongs.any (·.dropsChunk) then if r.isFatal type then .error noted else .ok noted
+      if wrongs.any (·.dropsChunk) then if r.isFatal type || isEmptyPalette known data then .error noted else .ok noted.pass
       else match data with
         | .IDAT _ =>
           if known.hasColors then .ok (noted.keep type data) else .error (noted.note (.missing .PLTE))
         | .sPLT palette =>
-          if r.chunks.any fun | .sPLT other => other.paletteName = palette.paletteName | _ => false then .ok (noted.note (.samePaletteName number))
+          if r.chunks.any fun | .sPLT other => other.paletteName = palette.paletteName | _ => false then .ok (noted.pass.note (.samePaletteName number))
           else .ok (noted.keep type data)
         | _ => .ok (noted.keep type data)
 

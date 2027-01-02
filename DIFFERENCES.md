@@ -2944,6 +2944,37 @@ The reference is RFC 6386, and in it the program of §20, which defines the form
 - **Approval**: the text itself says which of the two counts: “If there are any conflicts between this narrative and the reference source code, the reference source code should be considered correct.” (§1). The runs above are how the conflicts were found.
 - **Tests**: `Codecs.C.NarrativeTest.what_is_shown_twice_is_the_same`; `corrections_of_vp8_have_a_page_and_an_entry`.
 
+## PNG
+
+The reference is PNG's third edition of June 24 2025. What the browsers do each in its own way is in [docs/disagreements.md](docs/disagreements.md#png-3-the-third-edition): there the text's answer stays.
+
+### An animation goes on behind a frame with too few data, with too many, or with another check value (PNG 3 §13.1)
+
+- **The reference**: “It is strongly recommended that when any error is encountered decoders should discard all subsequent frames, stop the animation, and revert to displaying the static image.”
+- **Here**: a frame whose zlib datastream is over ends nothing. It shows the rows that came, and the next frame comes. What ends the animation as before is a datastream that can't be decompressed or is cut off, a filter type that there is none of, and a chunk that is missing or out of order.
+- **Why**: no browser stops there, and pages show such files.
+- **All three browsers** play on: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, run on Jan 2 2027 with 28,549 small files. What they show of such a frame differs, and is in the rows `png/frames-behind-wrong-data` and `png/first-frame-with-a-row-too-few`.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `animations_go_on_behind_wrong_data`; `tests/profiles/png/frames-behind-wrong-data.case`, `tests/profiles/png/first-frame-with-a-row-too-few.case`, `tests/profiles/png/first-frame-with-too-few-data.case`.
+
+### A first frame that can't be decompressed is shown with what there is of it (PNG 3 §13.1)
+
+- **The reference**: “A decoder which detects an error before the animation has started should display the static image.”
+- **Here**: the first frame has the rows that came before the error, and the animation ends with it. Where its data are cut off, the static image is shown, as the text says: there the browsers differ.
+- **Why**: no browser goes back to the static image for such an error.
+- **All three browsers** show that frame: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, run on Jan 2 2027 with 28,549 small files. What comes behind it differs, and is in the row `png/first-frame-that-cannot-be-decompressed`.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `first_frames_are_shown_when_they_are_damaged`; `tests/profiles/png/first-frame-that-cannot-be-decompressed.case`.
+
+### A second `fcTL` in front of the image data ends no animation (PNG 3 §5.6 and §13.1)
+
+- **The reference**: of `fcTL` “One may occur before IDAT; all others shall be after IDAT”, and “Decoders shall treat out-of-order APNG chunks as an error”.
+- **Here**: each takes its sequence number, and the last one is that of the first frame. Of a file that is checked it is said as before that it has one too many.
+- **Why**: read as written, the next chunk has a wrong number, and the animation ends.
+- **All three browsers** play such a file: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, run on Jan 2 2027 with 28,549 small files. In Chromium and WebKit the last one counts, in Firefox the first one, which is in the row `png/two-controls-in-front-of-the-image`.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `the_last_control_in_front_of_the_image_counts`; `tests/profiles/png/two-controls-in-front-of-the-image.case`.
+
 ## Pictures and geometry
 
 ### `fromFloat64Array` takes 16 numbers (Geometry Interfaces 1 §6.3, step 2)

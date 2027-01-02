@@ -1,0 +1,16 @@
+# An animation of two frames behind a static image that is none of them: its `fcTL` comes behind `IDAT`. A canvas has the default image of the
+# animation, "the one that the format defines is to be used when animation is not supported or is disabled" (HTML §4.12.5.1.9), and for PNG that
+# is the static image (PNG 3 §3, §4.1).
+
+png 89504e470d0a1a0a0000000d49484452000000010000000108000000003a7e9b55000000086163544c0000000200000000f38d93700000000d494441547801010200fdff005a005c005be13a61e80000001a6663544c00000000000000010000000100000000000000000001000a00005a7f30d00000001166644154000000017801010200fdff000a000c000bb1935ac50000001a6663544c00000002000000010000000100000000000000000001000a0000b7e9e3390000001166644154000000037801010200fdff00c800ca00c923606cbd0000000049454e44ae426082
+
+standard:
+5a5a5aff
+100 ms 0a0a0aff
+100 ms c8c8c8ff
+played without end
+chromium, firefox, webkit:
+0a0a0aff
+100 ms 0a0a0aff
+100 ms c8c8c8ff
+played without end

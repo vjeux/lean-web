@@ -155,8 +155,8 @@ theorem no_place {types : List (Option ChunkType)} {type : ChunkType} (rule : Im
     (hr : (decide (rule.chunkType = type) || rule.constraints.any (·.others.contains type)) = true) (hh : rule.holdsSoFar (types ++ [some type]) = false) :
     hasPlace types type = false := by
   unfold hasPlace
-  rw [List.all_eq_false]
-  exact ⟨rule, hm, by rw [hr, hh]; decide⟩
+  rw [Bool.and_eq_false_iff, List.all_eq_false]
+  exact .inr ⟨rule, hm, by rw [hr, hh]; decide⟩
 
 theorem dropWhile_ne_nil {α : Type} {p : α → Bool} {xs : List α} {x : α} (hx : x ∈ xs) (hp : p x = false) : (xs.dropWhile p).isEmpty = false := by
   induction xs with
@@ -370,7 +370,7 @@ theorem keep_data {r : Reading} {n : Nat} (h : r.IsSound n) (hp : hasPlace r.typ
       rw [ByteArray.empty_append]
 
 /-- The same for any other chunk. -/
-theorem keep_other {r : Reading} {n : Nat} (h : r.IsSound n) {data : ChunkData} (ht : typeOf data ≠ .IDAT) (hp : hasPlace r.types (typeOf data) = true) :
+theorem keep_other {r : Reading} {n : Nat} (h : r.IsSound n) {data : ChunkData} (ht : typeOf data ≠ .IDAT) (hp : hasPlace r.types (typeOf data) = true ∨ typeOf data = .fcTL) :
     (r.keep (typeOf data) data).IsSound (n + 1) ∧ Continues r (r.keep (typeOf data) data) := by
   obtain ⟨c1, c2, c3, c4, c5, c6⟩ := closed_parts r
   have hkeep : r.keep (typeOf data) data = { r.closed.learn data with chunks := (r.closed.learn data).chunks.push data, types := remember (r.closed.learn data).types (some (typeOf data)) } := by
@@ -415,9 +415,8 @@ theorem keep_other {r : Reading} {n : Nat} (h : r.IsSound n) {data : ChunkData} 
     have hh : typeOf data ≠ .IHDR := by
       intro e
       have := no_second_header (h.header (by rw [hk]; rfl))
-      rw [e] at hp
-      rw [hp] at this
-      cases this
+      rw [e, this] at hp
+      exact absurd hp (by decide)
     cases data <;> first | exact ⟨k, hk', rfl⟩ | exact absurd rfl hh | skip
     next palette =>
     refine ⟨{ k with colors := palette.entries.size }, ?_, rfl⟩
@@ -431,9 +430,9 @@ theorem keep_other {r : Reading} {n : Nat} (h : r.IsSound n) {data : ChunkData} 
       exact absurd hp (by rw [show typeOf (.tRNS _) = .tRNS from rfl, n2]; decide)
     exact ⟨(find _ hc.1).trans c5, (find _ hc.2).trans c6⟩
 
-/-- An unknown chunk. -/
-theorem keep_unknown {r : Reading} {n : Nat} (h : r.IsSound n) :
-    ({ r.closed with types := remember r.types none } : Reading).IsSound (n + 1) ∧ Continues r { r.closed with types := remember r.types none } := by
+/-- A chunk that is not used. -/
+theorem keep_unknown {r : Reading} {n : Nat} (h : r.IsSound n) : r.pass.IsSound (n + 1) ∧ Continues r r.pass := by
+  unfold Reading.pass
   obtain ⟨c1, c2, c3, c4, c5, c6⟩ := closed_parts r
   have hd : ({ r.closed with types := remember r.types none } : Reading).data? = r.data? := by
     show (r.closed.find? imageDataIn).or r.closed.imageData = _
@@ -469,14 +468,18 @@ theorem note_all (notes : List Problem) (r : Reading) : ∃ problems, notes.fold
   | nil => exact ⟨r.problems, rfl⟩
   | cons p notes ih => exact ih (r.note p)
 
+theorem sound_any {r : Reading} {n m : Nat} (h : r.IsSound (n + 1)) : r.IsSound (m + 1) := ⟨nofun, h.header, h.types, h.open', h.closed⟩
+
 /-- Every step of a decoder: what is there stays. -/
 theorem add_grows {r r' : Reading} {n : Nat} {chunk : Chunk} (h : r.IsSound n) (hadd : r.add n chunk = .ok r' ∨ r.add n chunk = .error r') :
     r'.IsSound (n + 1) ∧ Continues r r' := by
-  have noted (p : Problem) : (r.note p).IsSound (n + 1) ∧ Continues r (r.note p) := ⟨sound_problems (sound_succ h) _, continues_note r p⟩
   have refused {r : Reading} (hr : r.IsSound (n + 1)) {isFatal : Bool} {p : Problem} (e : r.refuse isFatal p = .ok r' ∨ r.refuse isFatal p = .error r') :
       r'.IsSound (n + 1) ∧ Continues r r' := by
     unfold Reading.refuse at e
-    split at e <;> rcases e with e | e <;> cases e <;> exact ⟨sound_problems hr _, continues_note r p⟩
+    split at e <;> rcases e with e | e <;> cases e
+    · exact ⟨sound_problems hr _, continues_note r p⟩
+    · obtain ⟨h1, h2⟩ := keep_unknown hr
+      exact ⟨sound_problems (sound_any h1) _, h2.trans (continues_note r.pass p)⟩
   unfold Reading.add at hadd
   dsimp only at hadd
   split at hadd
@@ -489,47 +492,73 @@ theorem add_grows {r r' : Reading} {n : Nat} {chunk : Chunk} (h : r.IsSound n) (
       obtain ⟨h3, h4⟩ := refused h1 hadd
       exact ⟨h3, h2.trans h4⟩
     · exact refused (sound_succ h) hadd
-  · split at hadd
+  · -- With the problems of the chunk.
+    obtain ⟨p, hp⟩ := note_all ((wrongsOfChunk chunk).map (.chunk n)) r
+    rw [List.foldl_map] at hp
+    rw [hp] at hadd
+    have hs : ({ r with problems := p } : Reading).IsSound n := sound_problems h p
+    have hcont : Continues r { r with problems := p } := ⟨(Continues.refl r).header, (Continues.refl r).data, (Continues.refl r).colors⟩
+    suffices r'.IsSound (n + 1) ∧ Continues { r with problems := p } r' from ⟨this.1, hcont.trans this.2⟩
+    clear hcont hp h
+    revert hadd hs
+    generalize ({ r with problems := p } : Reading) = r
+    intro hadd hs
+    have noted (p : Problem) : (r.note p).IsSound (n + 1) ∧ Continues r (r.note p) := ⟨sound_problems (sound_succ hs) _, continues_note r p⟩
+    split at hadd
     · -- An unknown chunk.
-      obtain ⟨p, hp⟩ := note_all ((wrongsOfChunk chunk).map (.chunk n)) r
-      rw [List.foldl_map] at hp
-      have hs : ({ r with problems := p } : Reading).IsSound n := sound_problems h p
-      have hcont : Continues r { r with problems := p } := ⟨(Continues.refl r).header, (Continues.refl r).data, (Continues.refl r).colors⟩
-      rw [hp] at hadd
       split at hadd
-      · rcases hadd with e | e <;> cases e
-        obtain ⟨h1, h2⟩ := keep_unknown hs
-        exact ⟨h1, hcont.trans h2⟩
-      · rcases hadd with e | e <;> cases e
-        exact ⟨sound_problems (sound_succ hs) _, hcont.trans (continues_note { r with problems := p } _)⟩
+      · rcases hadd with e | e <;> cases e; exact keep_unknown hs
+      · rcases hadd with e | e <;> cases e; exact noted _
     · next type hof =>
+      -- With the problem of a second control.
+      obtain ⟨p, hp⟩ : ∃ p, (if (decide (type = .fcTL) && !hasPlace r.types type) = true then r.note (.misplaced n type) else r) = { r with problems := p } := by
+        split
+        · exact ⟨_, rfl⟩
+        · exact ⟨r.problems, rfl⟩
+      rw [hp] at hadd
+      have hs := sound_problems hs p
+      have hcont : Continues r { r with problems := p } := ⟨(Continues.refl r).header, (Continues.refl r).data, (Continues.refl r).colors⟩
+      have hplaced : hasPlace r.types type = hasPlace ({ r with problems := p } : Reading).types type := rfl
+      rw [hplaced] at hadd
+      suffices r'.IsSound (n + 1) ∧ Continues { r with problems := p } r' from ⟨this.1, hcont.trans this.2⟩
+      clear hcont hp noted hplaced
+      revert hadd hs
+      generalize ({ r with problems := p } : Reading) = r
+      intro hadd hs
+      have noted (p : Problem) : (r.note p).IsSound (n + 1) ∧ Continues r (r.note p) := ⟨sound_problems (sound_succ hs) _, continues_note r p⟩
       split at hadd
       · rcases hadd with e | e <;> cases e; exact noted _
       · split at hadd
-        · exact refused (sound_succ h) hadd
+        · exact refused (sound_succ hs) hadd
         · next hplace =>
           split at hadd
-          · exact refused (sound_succ h) hadd
+          · exact refused (sound_succ hs) hadd
           · next data hdata =>
             have ht : typeOf data = type := typeOf_of_fits ((Layout.of_iff _).1 hdata).1
-            replace hplace : hasPlace r.types type = true := by simpa using hplace
+            replace hplace : hasPlace r.types type = true ∨ type = .fcTL := by
+              cases h : hasPlace r.types type with
+              | true => exact .inl rfl
+              | false => exact .inr (by simpa [h] using hplace)
             subst ht
             -- With the problems of its values.
             generalize hw : (List.map (Problem.value n (typeOf data)) (wrongs (r.known.getD { header := headerIn data }) data)).toArray = ps at hadd
-            have hs : ({ r with problems := r.problems ++ ps } : Reading).IsSound n := sound_problems h _
+            have hs' : ({ r with problems := r.problems ++ ps } : Reading).IsSound n := sound_problems hs _
             have hcont : Continues r { r with problems := r.problems ++ ps } := ⟨(Continues.refl r).header, (Continues.refl r).data, (Continues.refl r).colors⟩
+            have passed := keep_unknown hs'
             split at hadd
-            · split at hadd <;> rcases hadd with e | e <;> cases e <;> exact ⟨sound_succ hs, hcont⟩
-            · have kept (hne : typeOf data ≠ .IDAT) := keep_other hs hne hplace
-              have noted (p : Problem) := And.intro (sound_problems (sound_succ hs) _ : (Reading.note { r with problems := r.problems ++ ps } p).IsSound (n + 1))
+            · split at hadd <;> rcases hadd with e | e <;> cases e
+              · exact ⟨sound_succ hs', hcont⟩
+              · exact ⟨passed.1, hcont.trans passed.2⟩
+            · have kept (hne : typeOf data ≠ .IDAT) := keep_other hs' hne hplace
+              have noted (p : Problem) := And.intro (sound_problems (sound_succ hs') _ : (Reading.note { r with problems := r.problems ++ ps } p).IsSound (n + 1))
                 (hcont.trans (continues_note { r with problems := r.problems ++ ps } p))
               split at hadd
               · split at hadd <;> rcases hadd with e | e <;> cases e
-                · obtain ⟨h1, h2, -⟩ := keep_data hs hplace _
+                · obtain ⟨h1, h2, -⟩ := keep_data hs' (hplace.resolve_right nofun) _
                   exact ⟨h1, hcont.trans h2⟩
                 · exact noted _
               · split at hadd <;> rcases hadd with e | e <;> cases e
-                · exact noted _
+                · exact ⟨sound_problems passed.1 _, hcont.trans (passed.2.trans (continues_note _ _))⟩
                 · obtain ⟨h1, h2⟩ := kept nofun
                   exact ⟨h1, hcont.trans h2⟩
               · next hn _ =>
@@ -654,28 +683,40 @@ theorem add_data {r r' : Reading} {n : Nat} {chunk : Chunk} (h : r.IsSound n) (h
   have hd' := hd
   unfold Reading.takesData at hd'
   rw [Bool.and_eq_true] at hd'
-  obtain ⟨hp, hk⟩ := hd'
+  obtain ⟨hplace, hk⟩ := hd'
   obtain ⟨known, hknown, hcolors⟩ := (Option.any_eq_true ..).1 hk
   have hn : n ≠ 0 := fun e => by rw [h.first e] at hknown; cases hknown
   have parts := keep_data_parts r chunk.chunkData
-  have hdata := (keep_data h hp chunk.chunkData).2.2
+  have hdata := (keep_data h hplace chunk.chunkData).2.2
   unfold Reading.add at hadd
   dsimp only at hadd
   split at hadd
-  · rw [ht, hd] at hadd
-    simp only [decide_true, Bool.and_self, ite_true] at hadd
+  · rw [ht, hd, (ChunkType.of?_iff ChunkType.IDAT.bytes .IDAT).2 rfl] at hadd
+    simp only [decide_true, Bool.and_self, ite_true, Option.elim_some] at hadd
     unfold Reading.refuse at hadd
-    split at hadd <;> rcases hadd with e | e <;> cases e <;> exact ⟨parts.1, parts.2, hdata⟩
-  · rw [(ChunkType.of?_iff _ _).2 ht.symm] at hadd
+    rw [show ∀ r : Reading, r.isFatal .IDAT = true from fun _ => rfl] at hadd
+    rcases hadd with e | e <;> cases e
+    exact ⟨parts.1, parts.2, hdata⟩
+  · -- The problems of the chunk change nothing else.
+    obtain ⟨p, hp⟩ := note_all ((wrongsOfChunk chunk).map (.chunk n)) r
+    rw [List.foldl_map] at hp
+    rw [hp, (ChunkType.of?_iff _ _).2 ht.symm] at hadd
+    have parts : (({ r with problems := p } : Reading).keep .IDAT (.IDAT ⟨chunk.chunkData⟩)).known = r.known ∧ (({ r with problems := p } : Reading).keep .IDAT (.IDAT ⟨chunk.chunkData⟩)).chunks = r.chunks :=
+      keep_data_parts { r with problems := p } chunk.chunkData
+    have hdata : (({ r with problems := p } : Reading).keep .IDAT (.IDAT ⟨chunk.chunkData⟩)).data? = some (r.data?.getD .empty ++ chunk.chunkData) :=
+      (keep_data (sound_problems h p) hplace chunk.chunkData).2.2
     dsimp only at hadd
+    have hsecond : (decide (ChunkType.IDAT = .fcTL) && !hasPlace r.types .IDAT) = false := rfl
+    rw [hsecond] at hadd
+    simp only [Bool.false_eq_true, ite_false] at hadd
     have ho : (ChunkData.layout .IDAT (r.known.elim 0 (·.header.colorType))).of chunk.chunkData = some (.IDAT ⟨chunk.chunkData⟩) := (Layout.of_iff _).2 ⟨fits_IDAT .., write_IDAT ..⟩
     rw [ho] at hadd
     have hfirst : (decide (n = 0) && ChunkType.IDAT != .IHDR) = false := by rw [decide_eq_false hn]; rfl
-    rw [hfirst, hp] at hadd
-    dsimp only at hadd
+    rw [hfirst, hplace] at hadd
+    simp only [Bool.not_true, Bool.false_and, Bool.false_eq_true, ite_false] at hadd
     have hget (other : Known) : r.known.getD other = known := by rw [hknown]; rfl
     have hw : wrongs known (.IDAT ⟨chunk.chunkData⟩) = [] := rfl
-    simp only [hget, hw, Bool.false_eq_true, Bool.not_true, ite_false, List.any_nil, hcolors, ite_true, List.map_nil, Array.append_empty] at hadd
+    simp only [hget, hw, Bool.false_eq_true, ite_false, List.any_nil, hcolors, ite_true, List.map_nil, Array.append_empty] at hadd
     rcases hadd with e | e <;> cases e
     exact ⟨parts.1, parts.2, hdata⟩
 
@@ -934,14 +975,6 @@ theorem reconPasses_nothing {pixelBytes : Nat} (passes : List Reduced) (start : 
     · next h => rw [h] at this; dsimp only at this; rw [this]; exact ih _
     · next h => rw [h] at this; exact this
 
-/-- Without image data there are no scanlines. -/
-theorem Header.decompress_nothing (h : Header) : (h.decompress .empty).1 = .empty := by
-  have : (Compression.Zlib.decode .empty { output := some h.filteredSize }).output = .empty := rfl
-  unfold Header.decompress
-  dsimp only
-  rw [this]
-  split <;> exact reconPasses_nothing ..
-
 /-- spec 066 FR8, FR9, FR17: more bytes never show fewer pixels: when there is an image, there is one with the same header after more bytes, and each pixel that was there is there and is the
 same. This is so with any limits. -/
 theorem png_grows (file more : ByteArray) (limits : Limits) {before : Decoded} (h : (read file).1.static? limits = some before) :
@@ -956,7 +989,9 @@ theorem png_grows (file more : ByteArray) (limits : Limits) {before : Decoded} (
   have da : a.data? = a.find? imageDataIn := by rw [Reading.data?, ca, Option.or_none]
   have db : b.data? = b.find? imageDataIn := by rw [Reading.data?, cb, Option.or_none]
   unfold Reading.static? at h ⊢
-  obtain ⟨header, hh, rfl⟩ := Option.map_eq_some_iff.1 h
+  obtain ⟨header, hh, h⟩ := Option.bind_eq_some_iff.1 h
+  obtain ⟨da', hda, h⟩ := Option.bind_eq_some_iff.1 h
+  cases h
   rw [header?_limits, header?_of] at hh
   obtain ⟨hh, hwithin⟩ := Option.filter_eq_some_iff.1 hh
   obtain ⟨known, hk, hof⟩ := Option.bind_eq_some_iff.1 hh
@@ -964,42 +999,20 @@ theorem png_grows (file more : ByteArray) (limits : Limits) {before : Decoded} (
   have hh' : b.header? limits = some header := by
     rw [header?_limits, header?_of]
     exact Option.filter_eq_some_iff.2 ⟨by rw [hk', Option.bind_some, he, hof], hwithin⟩
-  rw [hh', Option.map_some]
+  have hd : a.data? = some da' := da.trans hda
+  obtain ⟨m, hm⟩ := hc.data _ hd
+  rw [hh', ← db, hm]
   refine ⟨_, rfl, rfl, ?_⟩
   obtain ⟨v1, v2, v3, v4, v5⟩ := headerOf_some hof
   have hv : header.IsValid := ⟨⟨v1, v2⟩, ⟨v3, v4⟩, v5⟩
   intro x y hp
   -- The scanlines go on.
-  have hb : Begins (header.decompress ((a.find? imageDataIn).getD .empty)).1 (header.decompress ((b.find? imageDataIn).getD .empty)).1 := by
-    cases hd : a.data? with
-    | none =>
-      rw [← da, hd, Option.getD_none, Header.decompress_nothing]
-      exact ⟨Nat.zero_le _, fun k hk => absurd hk (Nat.not_lt_zero k)⟩
-    | some d =>
-      obtain ⟨m, hm⟩ := hc.data d hd
-      rw [← da, ← db, hd, hm]
-      exact Header.decompress_grows ..
-  replace hp : header.isThere (header.decompress ((a.find? imageDataIn).getD .empty)).1 x y = true := hp
+  have hb : Begins (header.decompress da').1 (header.decompress (da' ++ m)).1 := Header.decompress_grows ..
+  replace hp : header.isThere (header.decompress da').1 x y = true := hp
   obtain ⟨s1, s2⟩ := sample_grows hv hb hp
   refine ⟨s1, ?_⟩
-  -- A pixel that is there has image data, and then its colors are there, too.
-  have hsome : a.data?.isSome = true := by
-    cases hd : a.data? with
-    | some d => rfl
-    | none =>
-      exfalso
-      rw [← da, hd, Option.getD_none, Header.decompress_nothing] at hp
-      unfold Header.isThere at hp
-      dsimp only at hp
-      rw [decide_eq_true_eq] at hp
-      have : 0 < header.rowBytes ((header.place x y).2 + 1) := by
-        have hbits := bitsPerPixel_pos hv
-        have : header.bitsPerPixel ≤ ((header.place x y).2 + 1) * header.bitsPerPixel := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
-        unfold Header.rowBytes
-        omega
-      have hz : ByteArray.empty.size = 0 := rfl
-      omega
-  obtain ⟨c1, c2⟩ := hc.colors hsome
+  -- With image data the colors are there, too.
+  obtain ⟨c1, c2⟩ := hc.colors (by rw [hd]; rfl)
   have same (sa sb : ByteArray) (hs : ∀ c < header.channels, header.sample sb x y c = header.sample sa x y c) :
       (b.imageOf header sb).pixel x y = (a.imageOf header sa).pixel x y := by
     unfold Reading.imageOf Image.pixel

@@ -142,15 +142,13 @@ theorem add_chunkWith {r : Reading} {n ct : Nat} {data : ChunkData} {known : Kno
   unfold chunkOf
   dsimp only
   rw [(ChunkType.of?_iff _ _).2 rfl]
-  dsimp only
   have h1' : (decide (n = 0) && typeOf data != .IHDR) = false := by
     by_cases hn : n = 0
     · rw [h1 hn]; simp
     · simp [hn]
-  rw [h1', h2, h3, ho]
-  dsimp only
-  rw [h6, h7]
-  simp only [List.contains_nil, Bool.false_eq_true, ite_false, Bool.not_true, List.map_nil, List.any_nil, Array.append_empty]
+  have h2' : (decide (typeOf data = .fcTL) && !true) = false := Bool.and_false _
+  simp only [List.contains_nil, Bool.false_and, Bool.false_eq_true, ite_false, List.foldl_nil, h1', h2, h2']
+  simp only [Bool.not_true, Bool.false_and, Bool.false_eq_true, ite_false, h3, ho, h6, h7, List.map_nil, List.any_nil, Array.append_empty]
   cases data <;> first | rfl | (exact absurd rfl h9) | skip
   simp only [h8 rfl, ite_true]
 
@@ -720,11 +718,12 @@ theorem static?_of {image : Image} (hv : image.header.IsValid) {colors : Nat} {c
       some ⟨image, true, if image.hasIndexBeyond then [.indexBeyondPalette] else []⟩ := by
   unfold Reading.static?
   rw [header?_of, show (Reading.known { known := some { header := image.header.data, colors }, chunks, types }).bind (fun known => headerOf known.header) = headerOf image.header.data from rfl,
-    headerOf_data hv, Option.map_some]
-  congr 1
+    headerOf_data hv]
   unfold Reading.find?
-  dsimp only
-  rw [h3, Option.getD_some]
+  dsimp only [bind, Option.bind_some]
+  rw [h3]
+  dsimp only [Option.bind_some, pure]
+  congr 1
   unfold Reading.decode
   rw [hd]
   dsimp only

@@ -74,6 +74,44 @@ theorem animations_go_on_behind_an_index_without_a_color :
       some ([[(255, 0, 255), (0, 255, 255)], [(0, 255, 255), (0, 0, 255)], [(0, 255, 255), (255, 0, 255)]], none) := by
   decide +kernel
 
+/-- spec 066 FR1, FR9, FR12: where all browsers go on, an animation does (`DIFFERENCES.md`): behind a frame whose data have a row too few, and it shows the others; behind one with a row too many;
+and behind one with another check value. -/
+theorem animations_go_on_behind_wrong_data :
+    let control (n : Nat) : ChunkData := .fcTL ⟨n, 1, 2, 0, 0, 1, 1, 0, 0⟩
+    let rows (v : UInt8) : ByteArray := ⟨#[0, v, 0, v + 50]⟩
+    let wrongSum (data : ByteArray) := let d := store data; d.set! (d.size - 1) (d[d.size - 1]! + 1)
+    let r : Reading := { known := some { header := ⟨1, 2, 8, 0, 0, 0, 0⟩ }, chunks := #[.IHDR ⟨1, 2, 8, 0, 0, 0, 0⟩, .acTL ⟨5, 0⟩, control 0, .IDAT ⟨store (rows 10)⟩,
+      control 1, .fdAT ⟨2, store ⟨#[0, 60]⟩⟩, control 3, .fdAT ⟨4, store (rows 20 ++ ⟨#[0, 1]⟩)⟩, control 5, .fdAT ⟨6, wrongSum (rows 30)⟩, control 7, .fdAT ⟨8, store (rows 40)⟩, .IEND {}] }
+    (r.animation? .atEnd).map (fun a => ((a.play 1 2).map fun (buffer, _) => buffer.pixels.toList.map (·.red), a.problem)) =
+      some ([[10, 60], [60, 60], [20, 70], [30, 80], [40, 90]], none) := by
+  decide +kernel
+
+/-- An animation of two frames of one gray pixel over another, behind an image that is none of them, with these data. -/
+def twoFrames (first second : ByteArray) : Option Played :=
+  let control (n : Nat) : ChunkData := .fcTL ⟨n, 1, 2, 0, 0, 1, 1, 0, 0⟩
+  let r : Reading := { known := some { header := ⟨1, 2, 8, 0, 0, 0, 0⟩ }, chunks := #[.acTL ⟨2, 0⟩, .IDAT ⟨store ⟨#[0, 1, 0, 2]⟩⟩, control 0, .fdAT ⟨1, first⟩, control 2, .fdAT ⟨3, second⟩, .IEND {}] }
+  (r.animation? .atEnd).map fun a => ⟨(a.play 1 2).map fun (buffer, delay) => (buffer.pixels.toList.map fun p => (p.red, p.alpha), delay), a.plays, a.problem⟩
+
+/-- spec 066 FR1, FR9, FR12: and a first frame is shown that can't be decompressed, with what there is of it, where a later one ends the animation. Where the data only end, the static image is shown, as
+the text says. -/
+theorem first_frames_are_shown_when_they_are_damaged :
+    -- A block that stores one row, and one of a type that there is none of.
+    let damaged : ByteArray := ⟨#[0x78, 0x01, 0, 2, 0, 0xFD, 0xFF, 0, 60, 7]⟩
+    let good := store ⟨#[0, 30, 0, 40]⟩
+    twoFrames damaged good = some { frames := [([(60, 255), (0, 0)], 1)], problem := some (.data 0 (.compressed (.deflate .reservedBlockType))) } ∧
+    twoFrames good damaged = some { frames := [([(30, 255), (40, 255)], 1)], problem := some (.data 1 (.compressed (.deflate .reservedBlockType))) } ∧
+    twoFrames (good.extract 0 9) good = some { frames := [], problem := some (.data 0 .needsInput) } := by
+  decide +kernel
+
+/-- spec 066 FR1, FR9, FR12: of two controls in front of the image data the last one counts, and both take their numbers, as in all browsers (`DIFFERENCES.md`): the first frame is there for 3 seconds. -/
+theorem the_last_control_in_front_of_the_image_counts :
+    let control (n seconds : Nat) : ChunkData := .fcTL ⟨n, 1, 1, 0, 0, seconds, 1, 0, 0⟩
+    let file := fileOf (chunksOf [.IHDR ⟨1, 1, 8, 0, 0, 0, 0⟩, .acTL ⟨2, 0⟩, control 0 1, control 1 3, .IDAT ⟨store ⟨#[0, 10]⟩⟩, control 2 1, .fdAT ⟨3, store ⟨#[0, 60]⟩⟩, .IEND {}] 0)
+    let r := read file
+    r.1.problems.toList = [.misplaced 3 .fcTL] ∧
+    (r.1.animation? r.2).map (fun a => ((a.play 1 1).map fun (buffer, delay) => (buffer.pixels.toList.map (·.red), delay), a.problem)) = some ([([10], 3), ([60], 1)], none) := by
+  decide +kernel
+
 /-- spec 066 FR9, FR12: a frame more than there shall be is none, and with a limit there is no animation that has more. -/
 theorem animations_have_their_number_of_frames :
     played (animation.set 1 (.acTL ⟨1, 0⟩)) = some ⟨[first], none, some (.frameCount 1 4)⟩ ∧ played animation .atEnd { frames := some 3 } = none ∧

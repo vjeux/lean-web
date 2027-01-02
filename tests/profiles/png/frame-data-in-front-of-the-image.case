@@ -1,0 +1,8 @@
+# A gray pixel in a file without `acTL`, with a chunk `fdAT` in front of `IDAT`, which has to come behind it (PNG 3 §5.6).
+
+png 89504e470d0a1a0a0000000d49484452000000010000000108000000003a7e9b550000001166644154000000007801010200fdff000a000c000b2c9cbbb30000000d494441547801010200fdff005a005c005be13a61e80000000049454e44ae426082
+
+standard, firefox, webkit:
+5a5a5aff
+chromium:
+nothing

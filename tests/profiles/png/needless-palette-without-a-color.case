@@ -1,0 +1,8 @@
+# A gray pixel in a file with an empty palette, which has to be in no gray image (PNG 3 §11.2.2).
+
+png 89504e470d0a1a0a0000000d49484452000000010000000108000000003a7e9b5500000000504c54454ba889550000000d494441547801010200fdff005a005c005be13a61e80000000049454e44ae426082
+
+standard, firefox, webkit:
+5a5a5aff
+chromium:
+nothing

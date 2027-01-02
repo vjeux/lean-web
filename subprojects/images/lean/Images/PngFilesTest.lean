@@ -45,4 +45,11 @@ def chunks : List Chunk := chunksOf data
 /-- One of them. -/
 def chunk (i : Nat) : Chunk := chunks[i]?.getD ⟨.empty, .empty, 0⟩
 
+/-- What is wrong with a file, and how reading it ended. -/
+def problems (file : ByteArray) : List Problem × Stopped := ((read file).1.problems.toList, (read file).2)
+
+/-- What is wrong with a file that has more chunks before the chunk `i`, or another one in its place. -/
+def insert (i : Nat) (more : List Chunk) : List Problem × Stopped := problems (fileOf (chunks.take i ++ more ++ chunks.drop i))
+def replace (i : Nat) (own : Chunk) : List Problem × Stopped := problems (fileOf (chunks.set i own))
+
 end Images.PngFilesTest

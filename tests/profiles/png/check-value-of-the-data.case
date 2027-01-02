@@ -1,0 +1,10 @@
+# An image of 1 by 2 pixels whose two rows are there and whose data have another check value of zlib.
+
+png 89504e470d0a1a0a0000000d4948445200000001000000020800000000bceae9fb0000000f494441547801010400fbff005a0078018a00d267830c160000000049454e44ae426082
+
+standard, chromium:
+5a5a5aff787878ff
+firefox:
+5a5a5affffffffff
+webkit:
+5a5a5aff00000000

@@ -69,6 +69,24 @@ structure Decoded where
   isWhole : Bool
   problems : List DataProblem
 
+/-- The pixel that stands in a place while an image arrives, if one does: of those whose rectangles cover it the one that came last. "When receiving images over slow
+transmission links, viewers can improve perceived performance by displaying interlaced images progressively. This means that as each reduced image is received, an
+approximation to the complete image is displayed based on the data received so far. One simple yet pleasing effect can be obtained by expanding each received pixel to fill
+a rectangle covering the yet-to-be-transmitted pixel positions below and to the right of the received pixel." (§13.10) "The function visit(row,column,height,width) obtains
+the next transmitted pixel and paints a rectangle of the specified height and width, whose upper-left corner is at the specified row and column, using the color indicated by
+the pixel. Note that row and column are measured from 0,0 at the upper left corner." (§13.10) `images_fade_in` holds this to that function. -/
+def Header.standIn? (h : Header) (scanlines : ByteArray) (x y : Nat) : Option (Nat × Nat) :=
+  h.passes.reverse.findSome? fun p =>
+    let (i, j) := (x % p.columnStep, y % p.rowStep)
+    let (column, row) := (x - i + p.column, y - j + p.row)
+    if p.column ≤ i && p.row ≤ j && h.isThere scanlines column row then some (column, row) else none
+
+/-- What an image shows in a place, as far as it has come. "If the viewer is merging the received image with a background image, it may be more convenient just
+to paint the received pixel positions (the visit() function sets only the pixel at the specified row and column, not the whole rectangle)." (§13.10) That would be `Header.isThere`, and no
+browser does it. -/
+def Decoded.shown (d : Decoded) (x y : Nat) : Option Pixel :=
+  if d.isWhole then some (d.image.pixel x y) else (d.image.header.standIn? d.image.scanlines x y).map fun (column, row) => d.image.pixel column row
+
 /-- The first chunk that a function finds something in. -/
 def Reading.find? {α : Type} (r : Reading) (f : ChunkData → Option α) : Option α := r.chunks.findSome? f
 
@@ -116,10 +134,11 @@ def Reading.decode (r : Reading) (header : Header) (data : ByteArray) : Decoded 
   let image := r.imageOf header scanlines
   { image, isWhole, problems := if image.hasIndexBeyond then .indexBeyondPalette :: problems else problems }
 
-/-- The static image, once its header is there: "All PNG images contain a single static image." (§4.1) "APNG is backwards-compatible with earlier versions of PNG; a
-non-animated PNG decoder will ignore the ancillary APNG-specific chunks and display the static image." (§4.9) -/
-def Reading.static? (r : Reading) (limits : Limits := {}) : Option Decoded :=
-  (r.header? limits).map fun header => r.decode header ((r.find? imageDataIn).getD .empty)
+/-- The static image, once its image data have begun: "All PNG images contain a single static image." (§4.1) "APNG is backwards-compatible with earlier versions of PNG; a
+non-animated PNG decoder will ignore the ancillary APNG-specific chunks and display the static image." (§4.9) Only "a text-extraction program can ignore the absence of IDAT" (§13.1). -/
+def Reading.static? (r : Reading) (limits : Limits := {}) : Option Decoded := do
+  let header ← r.header? limits
+  return r.decode header (← r.find? imageDataIn)
 
 /-! ## The size of an image -/
 

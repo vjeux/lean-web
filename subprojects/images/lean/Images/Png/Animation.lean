@@ -45,6 +45,8 @@ structure Compressed where
 
 /-- What was found so far while the chunks go by. -/
 structure Search where
+  /-- Whether the static image was there. -/
+  hasImage : Bool := false
   /-- The frames, the last one first. -/
   frames : List Compressed := []
   /-- The sequence number that comes next. "The fcTL and fdAT chunks have a zero-based, 4 byte sequence number. Both chunk types share the sequence." (§4.9.2) -/
@@ -65,19 +67,23 @@ def Search.append (s : Search) (data : ByteArray) : Search := match s.frames wit
 
 /-- One chunk. "The static image may be included as the first frame of the animation by the presence of a single fcTL chunk before IDAT. Otherwise, the static
 image is not part of the animation. Subsequent frames are encoded in fdAT chunks, which have the same structure as IDAT chunks, except preceded by a sequence
-number. Information for each frame about placement and rendering is stored in fcTL chunks." (§4.9.1) -/
+number. Information for each frame about placement and rendering is stored in fcTL chunks." (§4.9.1) Of several in front of the image the last one counts, and each takes its number: all browsers play
+such a file, see `DIFFERENCES.md`. -/
 def Search.add (known : Header) (s : Search) (chunk : ChunkData) : Search :=
   if s.problem.isSome then s
   else match chunk with
   | .fcTL control =>
     if control.sequence_number != s.next then s.stop (.sequence s.next control.sequence_number)
+    else if !s.hasImage then { s with frames := [{ control }], next := s.next + 1 }
     else if s.frames.any fun frame => !frame.hasData then s.stop (.noData (s.frames.length - 1))
     else { s with frames := { control } :: s.frames, next := s.next + 1 }
   | .fdAT data =>
     if data.sequence_number != s.next then s.stop (.sequence s.next data.sequence_number)
     else if s.frames.isEmpty then s.stop .noControl
     else { s.append data.frame_data with next := s.next + 1 }
-  | .IDAT data => match s.frames with
+  | .IDAT data =>
+    let s := { s with hasImage := true }
+    match s.frames with
     | [frame] =>
       if frame.control.x_offset = 0 && frame.control.y_offset = 0 && frame.control.width = known.width && frame.control.height = known.height then
         s.append data.imageData
@@ -96,8 +102,8 @@ structure Animation where
   /-- "num_plays indicates the number of times that this animation should play; if it is 0, the animation should play indefinitely. If nonzero, the animation
   should come to rest on the final frame at the end of the last play." (§11.3.6.1) `none` is without end. -/
   plays : Option Nat
-  /-- The frames that are there with their whole image, up to the first thing that is wrong: "Each frame is identical for each play, therefore it is safe for applications to
-  cache the frames." (§4.9.1) -/
+  /-- The frames up to the first thing that ends the animation: "Each frame is identical for each play, therefore it is safe for applications to
+  cache the frames." (§4.9.1) One whose zlib datastream is over can have less than its whole image. -/
   frames : List Frame
   /-- The first thing that is wrong. The frames before it are there: "APNG is designed to allow incremental display of frames before the entire datastream has been
   read. This implies that some errors may not be detected until partway through the animation." (§13.1) -/
@@ -112,12 +118,18 @@ def Reading.frameOf (r : Reading) (known : Header) (frame : Compressed) : Frame 
 
 /-- Whether something that is wrong with the image data of a frame ends an animation. Bytes behind them do not, which a decoder ignores (`DataProblem.unusedBytes`), and neither does an index
 that the palette has no color for: how a decoder goes on there "is now required by this specification" (§13.1), so there is nothing to stop for. Where more data can come, it is no end when some
-are not there. -/
+are not there. All browsers go on behind data that are too short, too long or have another check value, which the text advises against: see `DIFFERENCES.md`. -/
 def DataProblem.endsAnimation (problem : DataProblem) (canGrow : Bool) : Bool :=
   match problem with
-  | .unusedBytes | .indexBeyondPalette => false
+  | .unusedBytes | .indexBeyondPalette | .tooShort | .tooLong | .compressed .dataCheck => false
   | .needsInput => !canGrow
   | _ => true
+
+/-- Whether the first frame is shown with what there is of it, though the animation ends with its image data: where these can't be decompressed. All browsers do so, and the text says: "A
+decoder which detects an error before the animation has started should display the static image." (§13.1). See `DIFFERENCES.md`. -/
+def DataProblem.leavesFirst : DataProblem → Bool
+  | .compressed _ => true
+  | _ => false
 
 /-- What is wrong with the image data of a frame and ends the animation. -/
 def Frame.problem? (frame : Frame) (canGrow : Bool) : Option DataProblem :=
@@ -145,9 +157,11 @@ def Reading.animation? (r : Reading) (stopped : Stopped) (limits : Limits := {})
     let s := if control.num_frames < s.frames.length || isOver && s.frames.length < control.num_frames then
       s.stop (.frameCount control.num_frames s.frames.length) else s
     let frames := (s.frames.reverse.take control.num_frames).map (r.frameOf known)
+    let isRight (frame : Frame) : Bool := (frame.problem? false).isNone
+    let isShown (frame : Frame) : Bool := isRight frame || (frame.problem? false).any (·.leavesFirst)
     some
       { plays := if control.num_plays = 0 then none else some control.num_plays
-        frames := frames.takeWhile fun frame => frame.decoded.isWhole && (frame.problem? true).isNone
+        frames := if frames.head?.any isRight then frames.takeWhile isRight else (frames.take 1).filter isShown
         problem := firstOf (!isOver || s.problem.isSome) frames <|> s.problem }
   | _, _ => none
 
@@ -217,15 +231,14 @@ def Pixel.overInLight (light : Light) (most : Nat) (front back : Pixel) : Pixel 
 should completely replace its region in the output buffer." (§11.3.6.2) "If blend_op is APNG_BLEND_OP_SOURCE all color components of the frame, including alpha,
 overwrite the current contents of the frame's output buffer region. If blend_op is APNG_BLEND_OP_OVER the frame should be composited onto the output buffer
 based on its alpha, using a simple OVER operation as described in Alpha Channel Processing." (§11.3.6.2) With `light` it is done with intensities, as the text recommends, and without it with the
-samples as they are. -/
+samples as they are. Where a pixel of the frame has not come, the buffer stays as it is. -/
 def Frame.draw (frame : Frame) (buffer : Buffer) (light : Option Light := none) : Buffer :=
-  let image := frame.decoded.image
   buffer.map fun x y back =>
-    if isIn frame.control x y then
-      let front := image.pixel (x - frame.control.x_offset) (y - frame.control.y_offset)
-      let most := image.header.most
+    match if isIn frame.control x y then frame.decoded.shown (x - frame.control.x_offset) (y - frame.control.y_offset) else none with
+    | none => back
+    | some front =>
+      let most := frame.decoded.image.header.most
       if BlendOp.of? frame.control.blend_op = some .APNG_BLEND_OP_OVER then light.elim (front.over most back) (front.overInLight · most back) else front
-    else back
 
 /-- The output buffer when the time of a frame is over: "dispose_op defines the type of frame area disposal to be done after rendering this frame; in other words,
 it specifies how the output buffer should be changed at the end of the delay (before rendering the next frame)." (§11.3.6.2)

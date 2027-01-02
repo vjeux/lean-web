@@ -1,0 +1,8 @@
+# A gray pixel of 90 with a chunk `tRNS` of four bytes, whose first two are 90. A gray image has two (PNG 3 §11.3.1.1).
+
+png 89504e470d0a1a0a0000000d49484452000000010000000108000000003a7e9b550000000474524e53005a0000d2b8cdfc0000000d494441547801010200fdff005a005c005be13a61e80000000049454e44ae426082
+
+standard, firefox, webkit:
+5a5a5aff
+chromium:
+00000000

@@ -1,0 +1,9 @@
+# A chunk with the type `1234` in front of the image data. "Each byte of a chunk type is restricted to" letters (PNG 3 §5.3), and bit 5 of the
+# first byte says that a viewer can do without the chunk.
+
+png 89504e470d0a1a0a0000000d49484452000000010000000108000000003a7e9b55000000013132333401ea41cea90000000d494441547801010200fdff005a005c005be13a61e80000000049454e44ae426082
+
+standard, chromium:
+5a5a5aff
+firefox, webkit:
+nothing

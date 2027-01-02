@@ -1,0 +1,8 @@
+# A gray pixel in a file with a gamma of 100.00001. The profile of the text gives samples as they are.
+
+png 89504e470d0a1a0a0000000d49484452000000010000000108000000003a7e9b550000000467414d4100989681c581172f0000000d494441547801010200fdff005a005c005be13a61e80000000049454e44ae426082
+
+standard, firefox:
+5a5a5aff
+chromium, webkit:
+fefefeff

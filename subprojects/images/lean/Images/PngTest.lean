@@ -9,7 +9,7 @@ import Images.PngFilesTest
 /-!
 # PNG by the examples and the rules of its text
 
-The files are those of `PngFilesTest`, changed in one place each.
+What is wrong with a file is in `PngChunksTest` and `PngPlacesTest`.
 -/
 
 namespace Images.PngTest
@@ -34,11 +34,18 @@ theorem small_images_have_empty_passes :
     (interlaced 1 1).passes.map (interlaced 1 1).reduced = [⟨1, 1⟩, ⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 0⟩, ⟨0, 1⟩] ∧
     ((interlaced 4 4).passes.map (interlaced 4 4).reduced).map (·.rows) = [1, 0, 0, 1, 1, 2, 2] ∧ (interlaced 1 1).filteredSize = 2 := by decide
 
-/-- spec 066 FR1, FR8: when all pixels of an interlaced image have arrived, each place shows its own one, and before that the one whose rectangle covers it: after the first pass, the one in the
-corner of eight by eight. -/
+/-- What the code of §13.10 paints with its first calls of `visit`, each `(row, column, height, width)`: for each place the pixel whose rectangle covers it last. -/
+def paintedBy (visited : List (Nat × Nat × Nat × Nat)) (x y : Nat) : Option (Nat × Nat) :=
+  (visited.reverse.find? fun (row, column, height, width) => row ≤ y && y < row + height && column ≤ x && x < column + width).map
+    fun (row, column, _, _) => (column, row)
+
+/-- spec 066 FR1, FR8: however many pixels of an interlaced image have arrived, each place shows the one that the text's code has painted there: with all of them its own one, and after the first
+pass the one in the corner of eight by eight. -/
 theorem images_fade_in :
-    (∀ size ∈ [(1, 1), (3, 2), (5, 5), (9, 3)], ∀ x < size.1, ∀ y < size.2, paintedBy (visits size.2 size.1) x y = some (x, y)) ∧
-    ((List.range 10).map fun x => paintedBy ((visits 10 10).take 4) x 9) = List.replicate 8 (some (0, 8)) ++ List.replicate 2 (some (8, 8)) := by
+    (∀ size ∈ [(1, 1), (3, 2), (5, 5), (9, 3)], ∀ count ≤ size.1 * size.2, ∀ x < size.1, ∀ y < size.2,
+      (interlaced size.1 size.2).standIn? ⟨.replicate count 0⟩ x y = paintedBy ((visits size.2 size.1).take count) x y) ∧
+    (∀ x < 9, ∀ y < 3, (interlaced 9 3).standIn? ⟨.replicate 27 0⟩ x y = some (x, y)) ∧
+    ((List.range 10).map fun x => (interlaced 10 10).standIn? ⟨.replicate 4 0⟩ x 9) = List.replicate 8 (some (0, 8)) ++ List.replicate 2 (some (8, 8)) := by
   decide +kernel
 
 /-! ## Sample depths (§12.4) -/
@@ -51,112 +58,12 @@ theorem replication_is_that_of_the_example :
 
 /-! ## Files -/
 
-/-- What is wrong with a file, and how reading it ended. -/
-def problems (file : ByteArray) : List Problem × Stopped := ((read file).1.problems.toList, (read file).2)
-
 /-- spec 066 FR1, FR14: a file is read as it was written, with nothing wrong, and gives its pixels. -/
 theorem a_file_has_its_pixels :
     let file := image.encode { compress := store }
     file = fileOf (chunksOf data) ∧ problems file = ([], .atEnd) ∧
     (read file).1.static?.map (fun decoded => ((List.range 3).map (decoded.image.pixel · 0), decoded.isWhole, decoded.problems)) =
       some ([⟨255, 0, 0, 255⟩, ⟨0, 0, 255, 128⟩, ⟨255, 0, 0, 255⟩], true, []) := by
-  decide +kernel
-
-/-- What is wrong with the first bytes of a file. -/
-def problemsOfFirst (n : Nat) : List Problem × Stopped := problems ((pixel.encode { compress := store }).extract 0 n)
-
-/-- spec 066 FR1, FR9: a file that is cut asks for more, and has nothing else wrong: in its signature, its header, its image data and its end. -/
-theorem a_file_that_is_cut_needs_more : ∀ n ∈ [0, 7, 8, 30, 45, 60], problemsOfFirst n = ([.endOfStream], .needsInput) := by
-  decide +kernel
-
--- spec 066 FR9: it does wherever it is cut.
-#guard (List.range (pixel.encode { compress := store }).size).all fun n => problemsOfFirst n = ([.endOfStream], .needsInput)
-
-/-- What is wrong with a file that has more chunks before the chunk `i`, or another one in its place. -/
-def insert (i : Nat) (more : List Chunk) : List Problem × Stopped := problems (fileOf (chunks.take i ++ more ++ chunks.drop i))
-def replace (i : Nat) (own : Chunk) : List Problem × Stopped := problems (fileOf (chunks.set i own))
-
-/-- spec 066 FR1, FR9: what is wrong with a chunk of any type is named by the number of the chunk, and ends the reading when the image needs it: another check value, a letter that is
-none, the reserved bit, and a critical chunk that nobody knows. So is a wrong signature, what follows the end, and a length that no chunk may have, before its bytes come. -/
-theorem chunks_that_are_wrong_are_named :
-    let bad (i : Nat) := { chunk i with crc := (chunk i).crc + 1 }
-    let unknown (type : String) := insert 3 [chunkOf type.toUTF8 ⟨#[1, 2, 3]⟩]
-    problems (⟨#[0x89, 0x50, 0x4E, 0x47, 0x0A, 0x0A]⟩ ++ (fileOf chunks).extract 8 99) = ([.signature], .fatal) ∧
-    problems ((fileOf chunks).push 0) = ([.afterEnd], .atEnd) ∧ problems (signature ++ ⟨#[0x80, 0, 0, 0]⟩) = ([.chunk 0 .length], .fatal) ∧
-    replace 3 (bad 3) = ([.chunk 3 .crc], .fatal) ∧ replace 2 (bad 2) = ([.chunk 2 .crc], .atEnd) ∧ replace 1 (bad 1) = ([.chunk 1 .crc], .fatal) ∧
-    unknown "abCd" = ([], .atEnd) ∧ unknown "abcd" = ([.chunk 3 .reservedBit], .atEnd) ∧ unknown "abC1" = ([.chunk 3 .chunkType], .atEnd) ∧
-    unknown "ABCD" = ([.unknownCritical 3], .fatal) := by
-  decide +kernel
-
-/-- spec 066 FR1, FR9: a palette that only suggests colors is no loss: one that is damaged, by its check value or by its size, ends nothing in a truecolor image. -/
-theorem suggested_palettes_can_be_damaged :
-    let own (palette : Chunk) := problems (fileOf [chunkWith 2 (.IHDR ⟨1, 1, 8, 2, 0, 0, 0⟩), palette, chunkWith 2 (.IDAT ⟨store ⟨#[0, 1, 2, 3]⟩⟩), chunkWith 2 (.IEND {})])
-    own (chunk 1) = ([], .atEnd) ∧ own { chunk 1 with crc := (chunk 1).crc + 1 } = ([.chunk 1 .crc], .atEnd) ∧
-    own (chunkOf ChunkType.PLTE.bytes ⟨#[1]⟩) = ([.data 1 .PLTE], .atEnd) := by
-  decide +kernel
-
-/-- spec 066 FR9: an image that is beyond a limit is none, and which limit it was is told. -/
-theorem images_stay_within_limits :
-    let r : Reading := { known := some { header := ⟨1000, 2, 8, 0, 0, 0, 0⟩ }, chunks := #[.acTL ⟨3, 0⟩] }
-    let of (limits : Limits) := ((r.header? limits).isSome, r.beyond? limits)
-    of {} = (true, none) ∧ of { side := some 1000, pixels := some 2000, frames := some 3 } = (true, none) ∧ of { side := some 999 } = (false, some .side) ∧
-    of { pixels := some 1999 } = (false, some .pixels) ∧ of { frames := some 2 } = (true, some .frames) := by
-  decide
-
-/-- spec 066 FR1, FR8, FR9: the pixels that are there stay when the chunk that has them turns out to be damaged. -/
-theorem damaged_image_data_stay :
-    let file (i : Nat) := (fileOf (chunks.set 3 { chunk 3 with crc := (chunk 3).crc + 1 })).extract 0 i
-    let pixels (i : Nat) := (read (file i)).1.static?.map fun decoded => (decoded.isWhole, decoded.image.pixel 1 0)
-    -- The chunk goes from byte 65 up to byte 90.
-    problems (file 90) = ([.chunk 3 .crc], .fatal) ∧ pixels 90 = some (true, ⟨0, 0, 255, 128⟩) ∧
-    problems (file 89) = ([.endOfStream], .needsInput) ∧ pixels 89 = some (true, ⟨0, 0, 255, 128⟩) ∧ (pixels 80).map (·.1) = some false := by
-  decide +kernel
-
-/-- spec 066 FR1, FR9: a chunk that stands where it may not, one that is not there, and data of another size than those of their type. -/
-theorem places_and_sizes_are_looked_at :
-    problems (fileOf (chunks.drop 1)) = ([.missing .IHDR], .fatal) ∧
-    problems (fileOf (chunks.eraseIdx 1)) = ([.value 1 .tRNS .moreAlphasThanColors, .missing .PLTE], .fatal) ∧
-    problems (fileOf (chunks.eraseIdx 3)) = ([.missing .IDAT], .atEnd) ∧ insert 4 [chunk 2] = ([.misplaced 4 .tRNS], .atEnd) ∧
-    insert 4 (chunksOf [.tEXt ⟨"Title".toUTF8, .empty⟩, .IDAT ⟨.empty⟩]) = ([.misplaced 5 .IDAT], .fatal) ∧
-    replace 2 (chunkOf ChunkType.tRNS.bytes .empty) = ([], .atEnd) ∧ insert 1 [chunkOf ChunkType.gAMA.bytes ⟨#[1]⟩] = ([.data 1 .gAMA], .atEnd) ∧
-    replace 0 (chunkOf ChunkType.IHDR.bytes ⟨#[1]⟩) = ([.data 0 .IHDR], .fatal) := by
-  decide +kernel
-
-/-- spec 066 FR1, FR9: a chunk stands where the lines of table 7 that name it allow it, and not only its own: a suggested palette comes before what is transparent. Of the types that are there,
-no more are remembered than can be asked for. -/
-theorem places_are_those_of_all_rules :
-    hasPlace [some .IHDR, some .tRNS] .PLTE = false ∧ hasPlace [some .IHDR, some .gAMA] .PLTE = true ∧ hasPlace [some .IHDR, some .PLTE] .gAMA = false ∧
-    hasPlace [some .IHDR, some .IDAT] .IDAT = true ∧ hasPlace [some .IHDR, some .IDAT, none] .IDAT = false ∧ hasPlace [some .IHDR, some .fcTL] .fcTL = false ∧
-    [some .tEXt, none, some .tEXt, none, some .IDAT, none, none, some .tEXt, some .fcTL, some .fdAT, some .fcTL, some .fdAT].foldl remember [some .IHDR] =
-      [some .IHDR, some .tEXt, none, some .IDAT, none, some .fcTL, some .fdAT] := by
-  decide
-
-/-- spec 066 FR1, FR9: values that the text does not have, and chunks that do not belong together. -/
-theorem values_are_looked_at :
-    let header (h : IHDR) := replace 0 (chunkWith 3 (.IHDR h))
-    header ⟨3, 0, 1, 3, 0, 0, 0⟩ = ([.value 0 .IHDR .noPixels], .fatal) ∧
-    header ⟨3, 1, 16, 3, 1, 1, 2⟩ =
-      ([.value 0 .IHDR .bitDepth, .value 0 .IHDR .compressionMethod, .value 0 .IHDR .filterMethod, .value 0 .IHDR .interlaceMethod], .fatal) ∧
-    header ⟨2 ^ 31, 1, 1, 5, 0, 0, 0⟩ = ([.value 0 .IHDR .integerTooLarge, .value 0 .IHDR .colorType], .fatal) ∧
-    replace 1 (chunkOf ChunkType.PLTE.bytes .empty) = ([.value 1 .PLTE .paletteSize], .fatal) ∧
-    replace 1 (chunkOf ChunkType.PLTE.bytes ⟨#[1, 2, 3, 4, 5, 6, 7, 8, 9]⟩) = ([.value 1 .PLTE .paletteBeyondDepth], .atEnd) ∧
-    replace 2 (chunkOf ChunkType.tRNS.bytes ⟨#[1, 2, 3]⟩) = ([.value 2 .tRNS .moreAlphasThanColors], .atEnd) ∧
-    insert 3 (chunksOf [.sPLT ⟨"a".toUTF8, 8, #[]⟩, .sPLT ⟨"b".toUTF8, 8, #[]⟩, .sPLT ⟨"a".toUTF8, 8, #[]⟩]) = ([.samePaletteName 5], .atEnd) ∧
-    insert 1 (chunksOf [.iCCP ⟨"a".toUTF8, 0, .empty⟩, .sRGB ⟨0⟩]) = ([.twoProfiles], .atEnd) ∧
-    insert 1 (chunksOf [.sRGB ⟨0⟩, .gAMA ⟨50000⟩]) = ([.otherThanSRGB], .atEnd) ∧ insert 1 (chunksOf [.sRGB ⟨0⟩, .gAMA ⟨45455⟩]) = ([], .atEnd) ∧
-    insert 1 (chunksOf [.cICP ⟨9, 16, 1, 2⟩]) = ([.value 1 .cICP .matrixCoefficients, .value 1 .cICP .fullRangeFlag], .atEnd) := by
-  decide +kernel
-
-/-- spec 066 FR1, FR9: what can be wrong with image data is named, and the scanlines before it are there. The image has two scanlines of two bytes. -/
-theorem problems_of_image_data_are_named :
-    let header : Header := ⟨2, 2, .greyscale, 8, false⟩
-    let of (data : ByteArray) := let (scanlines, isWhole, problems) := header.decompress data; (scanlines.toList, isWhole, problems)
-    let good := store ⟨#[0, 1, 2, 1, 3, 4]⟩
-    of good = ([1, 2, 3, 7], true, []) ∧ of (good.push 0) = ([1, 2, 3, 7], true, [.unusedBytes]) ∧
-    of (good.extract 0 11) = ([1, 2], false, [.needsInput]) ∧ of (good.extract 0 (good.size - 1)) = ([1, 2, 3, 7], true, [.needsInput]) ∧
-    of (store ⟨#[0, 1, 2, 1, 3]⟩) = ([1, 2], false, [.tooShort]) ∧ of (store ⟨#[0, 1, 2, 1, 3, 4, 5]⟩) = ([1, 2, 3, 7], true, [.tooLong]) ∧
-    of (store ⟨#[0, 1, 2, 5, 3, 4]⟩) = ([1, 2], false, [.filterType 5]) ∧
-    (of (good.set! (good.size - 1) 0)).2 = (true, [.compressed .dataCheck]) := by
   decide +kernel
 
 /-! ## Colors (§4.3, §12.1, §13.15) -/

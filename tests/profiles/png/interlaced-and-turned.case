@@ -1,0 +1,10 @@
+# An interlaced image of 2 by 1 pixels, whose first one is in the first pass and the other in the sixth, and Exif says that it is upside down.
+
+png 89504e470d0a1a0a0000000d4948445200000002000000010800000001a64e10c00000001a655849664d4d002a00000008000101120003000000010003000000000000845f64ce0000000f494441547801010400fbff000a003c005e00475b7c866a0000000049454e44ae426082
+
+standard, webkit:
+0a0a0aff3c3c3cff
+chromium:
+3c3c3cff0a0a0aff
+firefox:
+000000ff3c3c3cff

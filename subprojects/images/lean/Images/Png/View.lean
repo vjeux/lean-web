@@ -54,35 +54,6 @@ theorem PixelSize.expansion_of_ratio (x y k : Nat) (hk : 0 < k) (displayX displa
       grind
   simp only [expansion, Viewer.imageRatio, h]
 
-/-! ## Display while the image arrives (§13.8, §13.10) -/
-
-/-- What a viewer paints after so many pixels of an interlaced image have arrived: for each place the pixel whose rectangle covers it last. "When receiving images over slow
-transmission links, viewers can improve perceived performance by displaying interlaced images progressively. This means that as each reduced image is received, an
-approximation to the complete image is displayed based on the data received so far. One simple yet pleasing effect can be obtained by expanding each received pixel to fill
-a rectangle covering the yet-to-be-transmitted pixel positions below and to the right of the received pixel." (§13.10) "The function visit(row,column,height,width) obtains
-the next transmitted pixel and paints a rectangle of the specified height and width, whose upper-left corner is at the specified row and column, using the color indicated by
-the pixel. Note that row and column are measured from 0,0 at the upper left corner." (§13.10) -/
-def paintedBy (visited : List (Nat × Nat × Nat × Nat)) (x y : Nat) : Option (Nat × Nat) :=
-  (visited.reverse.find? fun (row, column, height, width) => row ≤ y && y < row + height && column ≤ x && x < column + width).map
-    fun (row, column, _, _) => (column, row)
-
-/-- How many pixels of an image have arrived with its first bytes of scanlines. -/
-def Header.arrived (h : Header) (size : Nat) : Nat := go h.passes size
-where
-  go : List Pass → (left : Nat) → Nat
-    | [], _ => 0
-    | p :: rest, left =>
-      let r := h.reduced p
-      let rows := min r.rows (left / max 1 r.rowBytes)
-      if rows < r.rows then rows * p.width h.width else r.rows * p.width h.width + go rest (left - r.rows * r.rowBytes)
-
-/-- Which pixel of an image stands in a place while it arrives, if one does. "If the viewer is merging the received image with a background image, it may be more convenient just
-to paint the received pixel positions (the visit() function sets only the pixel at the specified row and column, not the whole rectangle)." (§13.10) That is `Header.isThere`. -/
-def Image.painted (image : Image) (x y : Nat) : Option (Nat × Nat) :=
-  let h := image.header
-  if h.interlaced then paintedBy ((visits h.height h.width).take (h.arrived image.scanlines.size)) x y
-  else if h.isThere image.scanlines x y then some (x, y) else none
-
 /-! ## What a sample shows (§13.12, §13.13) -/
 
 /-- A sample of the image as one of the frame buffer: "The first line converts an integer sample into a normalized floating point value (in the range 0.0 to 1.0), the second

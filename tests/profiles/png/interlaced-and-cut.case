@@ -1,0 +1,10 @@
+# An interlaced image of 5 by 1 pixels whose data end behind the second of its four passes: the first and the last pixel are there, 10 and 90.
+# "One simple yet pleasing effect can be obtained by expanding each received pixel to fill a rectangle covering the yet-to-be-transmitted pixel
+# positions below and to the right of the received pixel" (PNG 3 §13.10).
+
+png 89504e470d0a1a0a0000000d494844520000000500000001080000000144920bb90000000f494441547801010400fbff000a005a007c0065a3a7d7ed0000000049454e44ae426082
+
+standard, chromium, webkit:
+0a0a0aff0a0a0aff0a0a0aff0a0a0aff5a5a5aff
+firefox:
+0a0a0aff0a0a0aff0a0a0aff323232ff5a5a5aff

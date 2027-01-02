@@ -209,11 +209,11 @@ def put (most : Nat) (out : ByteArray) (v : Nat) : ByteArray :=
   if most = 65535 then (out.push (v / 256).toUInt8).push v.toUInt8 else out.push (if most = 255 then v.toUInt8 else (scale v most 255).toUInt8)
 def putPixel (most : Nat) (out : ByteArray) (p : Pixel) : ByteArray := put most (put most (put most (put most out p.red) p.green) p.blue) p.alpha
 
-/-- The pixels of an image. Those that are not there are clear. -/
-def bytesOf (image : Image) (isWhole : Bool) : ByteArray :=
-  let h := image.header
+/-- What an image shows. Where nothing has come it is clear. -/
+def bytesOf (d : Decoded) : ByteArray :=
+  let h := d.image.header
   (List.range h.height).foldl (init := .emptyWithCapacity (4 * h.width * h.height)) fun out y => (List.range h.width).foldl (init := out) fun out x =>
-    putPixel h.most out (if isWhole || h.isThere image.scanlines x y then image.pixel x y else .transparentBlack)
+    putPixel h.most out ((d.shown x y).getD .transparentBlack)
 
 /-- What the text says of a file: its static image, and the frames of its animation, whose pictures stand behind that. -/
 def shown (limits : Limits) (data : ByteArray) : Said :=
@@ -224,7 +224,7 @@ def shown (limits : Limits) (data : ByteArray) : Said :=
   | some d =>
     let h := d.image.header
     let frames := ((r.animation? stopped limits).map fun a => (a, a.play h.width h.height)).toList
-    let bytes := frames.foldl (init := bytesOf d.image d.isWhole) fun out (_, play) => play.foldl (init := out) fun out (buffer, _) => buffer.pixels.foldl (putPixel h.most) out
+    let bytes := frames.foldl (init := bytesOf d) fun out (_, play) => play.foldl (init := out) fun out (buffer, _) => buffer.pixels.foldl (putPixel h.most) out
     { json := .obj ([("ended", .str "done"), ("width", .num h.width), ("height", .num h.height), ("bits", .num (if h.most = 65535 then 16 else 8)), ("stopped", .str (nameOf stopped)), ("whole", .bool d.isWhole),
         ("problems", .arr (r.problems.toList.map (fun one => .str (nameOf one)) ++ d.problems.map (fun one => .str (nameOf one))))] ++
         frames.flatMap fun (a, play) => [("plays", a.plays.elim .null fun n => .num n), ("frames", .arr (play.map fun (_, seconds) => .obj [("num", .num seconds.num), ("den", .num seconds.den)])),
