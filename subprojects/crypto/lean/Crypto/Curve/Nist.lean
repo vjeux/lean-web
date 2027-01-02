@@ -26,6 +26,7 @@ def P256 : Curve where
   gx := 0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296
   gy := 0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5
   on_curve := by decide +kernel
+  -- [draft-irtf-cfrg-concrete-hybrid-kems: 3.1.1/19]
   n := 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551
   one_lt := by decide +kernel
   h := 1
@@ -46,6 +47,7 @@ def P384 : Curve where
   gx := 0xaa87ca22be8b05378eb1c71ef320ad746e1d3b628ba79b9859f741e082542a385502f25dbf55296c3a545e3872760ab7
   gy := 0x3617de4a96262c6f5d9e98bf9292dc29f8f41dbd289a147ce9da3113b5f0b8c00a60b1ce1d7e819d7a431d7c90ea0e5f
   on_curve := by decide +kernel
+  -- [draft-irtf-cfrg-concrete-hybrid-kems: 3.1.1/20]
   n := 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
   one_lt := by decide +kernel
   h := 1

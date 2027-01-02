@@ -23,13 +23,13 @@ structure Kem where
   secretSize : Nat
   /-- How many random bytes an encapsulation takes: Nrandom. -/
   randomSize : Nat
-  /-- DeriveKeyPair: the private and the public key of a seed. With a seed that was drawn at random it's GenerateKeyPair. -/
+  /-- DeriveKeyPair: the private and the public key of a seed. With a seed that was drawn at random it's GenerateKeyPair. [draft-irtf-cfrg-hybrid-kems: 4.1/1, 2] -/
   deriveKeyPair : (seed : ByteArray) → Option (ByteArray × ByteArray)
   /-- The public key of a private one. -/
   publicOf : (privateKey : ByteArray) → Option ByteArray
-  /-- Encaps with these random bytes, which is EncapsDerand: the shared secret and the ciphertext. `none` for a public key that is none. -/
+  /-- Encaps with these random bytes, which is EncapsDerand: the shared secret and the ciphertext. `none` for a public key that is none. [draft-irtf-cfrg-hybrid-kems: 4.1/3; draft-irtf-cfrg-concrete-hybrid-kems: A/3] -/
   encaps : (publicKey random : ByteArray) → Option (ByteArray × ByteArray)
-  /-- Decaps: the shared secret of a ciphertext. `none` where the mechanism refuses a ciphertext, or a key; one that rejects implicitly gives another secret instead. -/
+  /-- Decaps: the shared secret of a ciphertext. `none` where the mechanism refuses a ciphertext, or a key; one that rejects implicitly gives another secret instead. [draft-irtf-cfrg-hybrid-kems: 4.1/3] -/
   decaps : (privateKey ciphertext : ByteArray) → Option ByteArray
 
 /-- A nominal group: a set with an element g and a map that takes an element as many times as a number says (draft-irtf-cfrg-hybrid-kems, 4.2). Elements and numbers are strings of bytes. -/
@@ -61,13 +61,19 @@ def NominalGroup.kem (G : NominalGroup) : Kem where
   secretSize := G.secretSize
   randomSize := G.seedSize
   deriveKeyPair seed := do
+    -- [draft-irtf-cfrg-hybrid-kems: 5.1.1/4]
     let privateKey ← G.randomScalar seed
+    -- [draft-irtf-cfrg-hybrid-kems: 5.1.1/4]
     return (privateKey, ← G.exp G.generator privateKey)
   publicOf privateKey := G.exp G.generator privateKey
   encaps publicKey random := do
+    -- [draft-irtf-cfrg-hybrid-kems: 5.1.1/6]
     let ephemeral ← G.randomScalar random
+    -- [draft-irtf-cfrg-hybrid-kems: 5.1.1/6]
     let ciphertext ← G.exp G.generator ephemeral
+    -- [draft-irtf-cfrg-hybrid-kems: 5.1.1/6]
     return (G.secretOf (← G.exp publicKey ephemeral), ciphertext)
+  -- [draft-irtf-cfrg-hybrid-kems: 5.1.1/7]
   decaps privateKey ciphertext := (G.exp ciphertext privateKey).map G.secretOf
 
 end Crypto

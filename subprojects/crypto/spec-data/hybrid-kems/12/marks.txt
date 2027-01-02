@@ -72,9 +72,9 @@
   The generic hybrid PQ/T KEM frameworks we define depend on the following
 4/2 reader
   * Key Encapsulation Mechanisms (Section 4.1)
-4/3 Crypto.NominalGroup
+4/3 head
   * Nominal Groups (Section 4.2)
-4/4 Crypto.Hybrid
+4/4 head
   * Pseudorandom Generators (Section 4.3)
 4/5 reader
   * Key Derivation Functions (Section 4.4)
@@ -82,6 +82,14 @@
   In the remainder of this section, we describe functional aspects of these
 4/7 reader
   The security properties we require in order for the resulting hybrid KEM
+4.1/1 Crypto.Kem
+  +-----------------+ | GenerateKeyPair | | or | | DeriveKeyPair |
+4.1/2 Crypto.Kem
+  ek dk
+4.1/3 Crypto.Kem
+  | | | | V V +--------+ ct +--------+ | Encaps |--------->| Decaps |
+4.1/4 Crypto.Hybrid.decapsWith_append
+  ss == ss
 4.1/5 head
   A Key Encapsulation Mechanism (KEM) comprises the following algorithms:
 4.1/6 reader
@@ -132,7 +140,7 @@
   * ElementToSharedSecret(P) -> ss: Extract a shared secret from an element
 4.2/11 Crypto.NominalGroup.ofCurve
   A scalar value of zero MUST NOT be used as a private key: it does not
-4.2/12 Crypto.firstScalar, Crypto.NominalGroup.curve25519
+4.2/12 Crypto.firstScalar
   RandomScalar MUST NOT return a zero scalar; for the groups of interest
 4.2/13 reader
   For some groups (for example P-256 and ristretto255), there exist byte
@@ -204,6 +212,8 @@
   Whether to rely on the C2PRI property for the post-quantum component
 5/8 reader
   The choice of which framework to use when building a hybrid KEM will
+5/9 Crypto.Hybrid
+  +======+===========+===============+ | Name | PQ C2PRI? | T component |
 5/10 head
   Table 1: Hybrid KEM frameworks
 5/11 head
@@ -224,8 +234,12 @@
   KEM_PQ, Group_T, PRG, and KDF MUST meet the interfaces described in
 5/19 head
   The constants for public values are derived from the concatenation of
+5/20 Crypto.Hybrid.kem
+  KEM_H.Nek = KEM_PQ.Nek + (KEM_T.Nek or Group_T.Nelem) KEM_H.Nct =
 5/21 head
   The Nseed and Nss constants should reflect the overall security level of
+5/22 Crypto.Hybrid
+  KEM_H.Nseed = max(KEM_PQ.Nseed, (KEM_T.Nseed or Group_T.Nseed)) KEM_H.Nss
 5/23 Crypto.Hybrid.kem
   Since we use the seed as the decapsulation key, Ndk = Nseed.
 5/24 reader
@@ -236,12 +250,32 @@
   Hybrid KEM frameworks that use a nominal group for the traditional
 5.1.1/2 reader
   The "encapsulation key" is the receiver's public key group element; the
+5.1.1/3 Crypto.Hybrid.expand
+  def expandDecapsKeyG(seed): seed_full = PRG(seed) (seed_PQ, seed_T) =
+5.1.1/4 Crypto.Hybrid.expand, Crypto.NominalGroup.kem
+  (dk_PQ, ek_PQ) = KEM_PQ.DeriveKeyPair(seed_PQ) dk_T =
+5.1.1/5 Crypto.Hybrid.expand
+  return (ek_PQ, ek_T, dk_PQ, dk_T)
+5.1.1/6 Crypto.Hybrid.kem, Crypto.NominalGroup.kem
+  def prepareEncapsG(ek_PQ, ek_T): (ss_PQ, ct_PQ) = KEM_PQ.Encaps(ek_PQ)
+5.1.1/7 Crypto.Hybrid.decapsWith, Crypto.NominalGroup.kem
+  def prepareDecapsG(ct_PQ, ct_T, dk_PQ, dk_T): ss_PQ =
 5.1.2/1 reader
   Hybrid KEM frameworks that use a KEM for the traditional component invoke
+5.1.2/2 Crypto.Hybrid.expand
+  def expandDecapsKeyK(seed): seed_full = PRG(seed) (seed_PQ, seed_T) =
+5.1.2/3 Crypto.Hybrid.kem
+  def prepareEncapsK(ek_PQ, ek_T): (ss_PQ, ct_PQ) = KEM_PQ.Encaps(ek_PQ)
+5.1.2/4 Crypto.Hybrid.decapsWith
+  def prepareDecapsK(ct_PQ, ct_T, dk_PQ, dk_T): ss_PQ =
 5.1.3/1 reader
   A combiner function uses the KDF used in the hybrid KEM to combine the
 5.1.3/2 head
   The two combiner functions defined in this document are as follows:
+5.1.3/3 Crypto.Hybrid.combine
+  def UniversalCombiner(ss_PQ, ss_T, ct_PQ, ct_T, ek_PQ, ek_T, label):
+5.1.3/4 Crypto.Hybrid.combine
+  def C2PRICombiner(ss_PQ, ss_T, ct_T, ek_T, label): return
 5.1.3/5 reader
   Note that while the names of the inputs are suggestive of the shared
 5.1.3/6 reader
@@ -258,6 +292,10 @@
   The resulting hybrid KEM will be secure if the PQ component is IND-CCA
 5.2/1 head
   All four frameworks share a common key generation function, and a
+5.2/2 Crypto.Hybrid.kem
+  def GenerateKeyPair(): seed = random(Nseed) return DeriveKeyPair(seed)
+5.2/3 Crypto.Hybrid.kem
+  def DecapsToEncaps(dk): # The dk is always in seed format (_, ek) =
 5.2/4 reader
   In some deployment environments, it is not possible to instantiate this
 5.2/5 reader
@@ -278,6 +316,8 @@
   Carrying the component encapsulation keys explicitly avoids relying on
 5.2/13 reader
   * The expandDecapsKeyG and expandDecapsKeyK functions are replaced by the
+5.2/14 Crypto.Hybrid.Keys, Crypto.Hybrid.decapsWith
+  def expandDecapsKey(dk): (dk_PQ, ek_PQ, dk_T, ek_T) = dk return (ek_PQ,
 5.2/15 reader
   These deviations have both interoperability and security impacts.
 5.2/16 reader
@@ -308,18 +348,42 @@
   This framework combines a PQ KEM with a nominal group, using the
 5.3/2 reader
   It should be used in cases where the application wants to use a nominal
+5.3/3 Crypto.Hybrid.kem
+  def DeriveKeyPair(seed): (ek_PQ, ek_T, dk_PQ, dk_T) =
+5.3/4 Crypto.Hybrid.combine, Crypto.Hybrid.kem
+  def Encaps(ek): (ek_PQ, ek_T) = split(KEM_PQ.Nek, Group_T.Nelem, ek)
+5.3/5 Crypto.Hybrid.combine, Crypto.Hybrid.decapsWith, Crypto.Hybrid.kem
+  def Decaps(dk, ct): (ct_PQ, ct_T) = split(KEM_PQ.Nct, Group_T.Nelem, ct)
 5.4/1 reader
   This framework combines a PQ KEM with a traditional KEM, using the
 5.4/2 reader
   It should be used in cases where the application wants to use a KEM for
+5.4/3 Crypto.Hybrid.kem
+  def DeriveKeyPair(seed): (ek_PQ, ek_T, dk_PQ, dk_T) =
+5.4/4 Crypto.Hybrid.combine, Crypto.Hybrid.kem
+  def Encaps(ek): (ek_PQ, ek_T) = split(KEM_PQ.Nek, KEM_T.Nek, ek) (ss_PQ,
+5.4/5 Crypto.Hybrid.combine, Crypto.Hybrid.decapsWith, Crypto.Hybrid.kem
+  def Decaps(dk, ct): (ct_PQ, ct_T) = split(KEM_PQ.Nct, KEM_T.Nct, ct)
 5.5/1 reader
   This framework combines a PQ KEM with a nominal group, using the C2PRI
 5.5/2 reader
   It should be used in cases where the application wants to use a nominal
+5.5/3 Crypto.Hybrid.kem
+  def DeriveKeyPair(seed): (ek_PQ, ek_T, dk_PQ, dk_T) =
+5.5/4 Crypto.Hybrid.combine, Crypto.Hybrid.kem
+  def Encaps(ek): (ek_PQ, ek_T) = split(KEM_PQ.Nek, Group_T.Nelem, ek)
+5.5/5 Crypto.Hybrid.combine, Crypto.Hybrid.decapsWith, Crypto.Hybrid.kem
+  def Decaps(dk, ct): (ct_PQ, ct_T) = split(KEM_PQ.Nct, Group_T.Nelem, ct)
 5.6/1 reader
   This framework combines a PQ KEM with a traditional KEM, using the C2PRI
 5.6/2 reader
   It should be used in cases where the application wants to use a KEM for
+5.6/3 Crypto.Hybrid.kem
+  def DeriveKeyPair(seed): (ek_PQ, ek_T, dk_PQ, dk_T) =
+5.6/4 Crypto.Hybrid.combine, Crypto.Hybrid.kem
+  def Encaps(ek): (ek_PQ, ek_T) = split(KEM_PQ.Nek, KEM_T.Nek, ek) (ss_PQ,
+5.6/5 Crypto.Hybrid.combine, Crypto.Hybrid.decapsWith, Crypto.Hybrid.kem
+  def Decaps(dk, ct): (ct_PQ, ct_T) = split(KEM_PQ.Nct, KEM_T.Nct, ct)
 6/1 reader
   Hybrid KEMs provide security by combining two or more schemes so that
 6/2 reader
