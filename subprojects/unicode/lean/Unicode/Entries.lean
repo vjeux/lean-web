@@ -132,11 +132,11 @@ theorem Trie.check_spec {width size digits : Nat} (hd : 0 < digits) {p : Nat →
       cases h : Nat.ble (places / 2) i with
       | true =>
         simp only [Nat.le_of_ble_eq_true h, ite_true]
-        rw [get, h]; rfl
+        rw [get_node, h]; rfl
       | false =>
         have hn : ¬ places / 2 ≤ i := fun hle => by rw [Nat.ble_eq.mpr hle] at h; cases h
         simp only [hn, ite_false]
-        rw [get, h]; rfl
+        rw [get_node, h]; rfl
     rw [hget] at hn ⊢
     split at hn
     · next hle =>

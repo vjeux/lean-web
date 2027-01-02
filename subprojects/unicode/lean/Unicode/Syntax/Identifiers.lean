@@ -1,6 +1,5 @@
 import Unicode.Casing.Mappings
 import Unicode.Normalization.Parts
-import Unicode.Normalization.Lengths
 
 /-!
 # Identifiers and white space in programs (UAX #31)
@@ -62,15 +61,33 @@ theorem isIdentifier_cons (db : Database) (c : Nat) (text : List Nat) : db.isIde
 
 /-! ## Decompositions of identifiers (§5.1.3) -/
 
-/-- What is checked of the classes: an identifier can go on with whatever it can begin with, and what it can begin with is a starter. -/
-def classOfIdentifiers (k : Nat) : Bool := !Class.isXidStart k || (Class.isXidContinue k && Nat.beq (Class.canonicalCombiningClass k) 0)
+/-- The classes whose code points can begin an identifier, each as a bit. What is checked of the mappings of a version asks for a class once and for these sets after that, which costs the kernel half of what the properties do. -/
+def xidStarts : Nat := Gen.isXidStartOfClass.bits (Nat.beq · 1)
 
-theorem classes_of_identifiers : (List.range 8192).all classOfIdentifiers = true := by decide +kernel
+/-- The classes whose code points can go on with an identifier. -/
+def xidContinues : Nat := Gen.isXidContinueOfClass.bits (Nat.beq · 1)
+
+theorem xid_is_shaped : (Gen.isXidStartOfClass.isShaped = true ∧ Gen.isXidStartOfClass.half = 4096) ∧ Gen.isXidContinueOfClass.isShaped = true ∧ Gen.isXidContinueOfClass.half = 4096 := by decide +kernel
+
+theorem isIn_bits (db : Database) {t : Table} (h : t.isShaped = true ∧ t.half = 4096) (p : Nat → Bool) (c : Nat) : isIn (t.bits p) (db.classOf c) = p (t.get (db.classOf c)) := by
+  have hk : db.classOf c < 2 * 4096 := db.classOf_lt c
+  rw [isIn_eq, Table.testBit_bits h.1, h.2, decide_eq_true hk, Bool.true_and]
+
+theorem isIn_xidStarts (db : Database) (c : Nat) : isIn xidStarts (db.classOf c) = db.isXidStart c := db.isIn_bits xid_is_shaped.1 ..
+
+theorem isIn_xidContinues (db : Database) (c : Nat) : isIn xidContinues (db.classOf c) = db.isXidContinue c := db.isIn_bits xid_is_shaped.2 ..
+
+/-- What is checked of the classes: an identifier can go on with whatever it can begin with, and what it can begin with is a starter. -/
+theorem classes_of_identifiers : isWithin xidStarts xidContinues = true ∧ isWithin xidStarts (Gen.canonicalCombiningClassOfClass.bits (Nat.beq · 0)) = true := by decide +kernel
 
 theorem of_isXidStart {c : Nat} (h : db.isXidStart c = true) : db.isXidContinue c = true ∧ db.isStarter c = true := by
-  have := List.all_eq_true.1 classes_of_identifiers _ (List.mem_range.2 (db.classOf_lt c))
-  rw [classOfIdentifiers, show Class.isXidStart (db.classOf c) = true from h, Bool.not_true, Bool.false_or, Bool.and_eq_true] at this
-  exact this
+  rw [← isIn_xidStarts, isIn_eq] at h
+  have h1 := of_isWithin classes_of_identifiers.1 h
+  have h2 := of_isWithin classes_of_identifiers.2 h
+  rw [← isIn_eq] at h1 h2
+  rw [isIn_xidContinues] at h1
+  rw [db.isIn_bits ⟨marks_are_canonical.1, rfl⟩] at h2
+  exact ⟨h1, h2⟩
 
 /-- What is checked of a mapping: where its character can be in an identifier, all of its characters can, and where it can be the first one, so can theirs. By the canonical mappings that is so in both directions. -/
 def mappingKeepsIdentifiers (db : Database) (c : Nat) (text : List Nat) (isBoth : Bool) : Bool :=
@@ -80,12 +97,28 @@ def mappingKeepsIdentifiers (db : Database) (c : Nat) (text : List Nat) (isBoth 
 /-- What is checked of each decomposition mapping. -/
 def decompositionKeepsIdentifiers (db : Database) (c n : Nat) : Bool := mappingKeepsIdentifiers db c (textOf n) !(isCompatibilityType (Gen.decompositionTypeOfClass.get (db.classOf c)))
 
--- The kernel takes the mappings in parts, for all of them at once would need more memory than a small machine has.
-theorem first_decompositions_keep_identifiers : ∀ db ∈ editions, db.decompositionMappingTable.checkWithin 0 0xF900 db.decompositionKeepsIdentifiers = true := of_editions (by decide +kernel) (by decide +kernel)
-theorem last_decompositions_keep_identifiers : ∀ db ∈ editions, db.decompositionMappingTable.checkFrom 0xF900 db.decompositionKeepsIdentifiers = true := of_editions (by decide +kernel) (by decide +kernel)
+/-- `mappingKeepsIdentifiers` by the class of the character and the sets of classes. -/
+def mappingKeepsIn (db : Database) (starts continues k : Nat) (text : List Nat) (isBoth : Bool) : Bool :=
+  (!isIn continues k || text.all fun d => isIn continues (db.classOf d)) && (!isIn starts k || text.head?.any fun d => isIn starts (db.classOf d)) &&
+    (!isBoth || ((!(text.all fun d => isIn continues (db.classOf d)) || isIn continues k) && (!(text.head?.any fun d => isIn starts (db.classOf d)) || isIn starts k)))
 
-theorem decompositions_keep_identifiers (db : Database) (h : db ∈ editions) : db.decompositionMappingTable.check db.decompositionKeepsIdentifiers = true :=
-  Table.check_of_parts (first_decompositions_keep_identifiers db h) (last_decompositions_keep_identifiers db h)
+theorem mappingKeepsIn_eq (db : Database) (c : Nat) (text : List Nat) (isBoth : Bool) :
+    db.mappingKeepsIn xidStarts xidContinues (db.classOf c) text isBoth = mappingKeepsIdentifiers db c text isBoth := by
+  simp only [mappingKeepsIn, mappingKeepsIdentifiers, isIn_xidStarts, isIn_xidContinues]
+
+/-- What is checked of all decomposition mappings of a version. -/
+def decompositionsKeepIdentifiers (db : Database) : Bool :=
+  withNumber xidStarts fun starts => withNumber xidContinues fun continues => withNumber (Gen.decompositionTypeOfClass.bits isCompatibilityType) fun others =>
+    db.decompositionMappingTable.check fun c n => withNumber (db.classOf c) fun k => db.mappingKeepsIn starts continues k (textOf n) !(isIn others k)
+
+theorem all_decompositions_keep_identifiers : ∀ db ∈ editions, db.decompositionsKeepIdentifiers = true := of_editions (by decide +kernel) (by decide +kernel)
+
+theorem decompositions_keep_identifiers (db : Database) (h : db ∈ editions) : db.decompositionMappingTable.check db.decompositionKeepsIdentifiers = true := by
+  rw [← all_decompositions_keep_identifiers db h]
+  simp only [decompositionsKeepIdentifiers, withNumber_eq]
+  congr 1
+  funext c n
+  rw [mappingKeepsIn_eq, db.isIn_bits ⟨marks_are_canonical.2.1, rfl⟩]; rfl
 
 /-- What is checked of Hangul: each syllable and each of the jamo that syllables are made of can begin an identifier, but for the vowels and the trailing consonants, which can too. -/
 def hangulIsXid (db : Database) : Bool := isWithin (Nat.lor syllables (Nat.lor (rangePoints 0x1100 19) (Nat.lor (rangePoints 0x1161 21) (rangePoints 0x11A8 27)))) (db.classesTable.within (Gen.isXidStartOfClass.bits (Nat.beq · 1)))
@@ -94,7 +127,7 @@ theorem hangul_is_xid : ∀ db ∈ editions, db.hangulIsXid = true := by decide 
 
 theorem isXidStart_hangul (h : db ∈ editions) {c : Nat}
     (hc : (Hangul.mapping? c).isSome = true ∨ (0x1100 ≤ c ∧ c - 0x1100 < 19) ∨ (0x1161 ≤ c ∧ c - 0x1161 < 21) ∨ (0x11A8 ≤ c ∧ c - 0x11A8 < 27)) : db.isXidStart c = true := by
-  have hx : Gen.isXidStartOfClass.isShaped = true ∧ Gen.isXidStartOfClass.half = 4096 := by decide +kernel
+  have hx := xid_is_shaped.1
   have hs := sets_are_quick db h
   simp only [setsAreQuick, Bool.and_eq_true] at hs
   obtain ⟨hh, hz, _⟩ := shapes_of_editions db h
@@ -318,8 +351,20 @@ def casesKeepIdentifiers (db : Database) : Bool :=
   db.caseTableKeeps db.lowercaseMappingTable && db.caseTableKeeps db.uppercaseMappingTable && db.caseTableKeeps db.caseFoldingTable &&
     db.specialCases.all fun s => [s.lower, s.upper].all fun text => mappingKeepsIdentifiers db s.point text false
 
+/-- `casesKeepIdentifiers` by sets of classes. -/
+def casesKeepIn (db : Database) : Bool :=
+  withNumber xidStarts fun starts => withNumber xidContinues fun continues =>
+    ([db.lowercaseMappingTable, db.uppercaseMappingTable, db.caseFoldingTable].all fun t => Nat.blt 0 t.digits && t.root.hasLeaves t.digits (Nat.mul 2 t.half) &&
+      t.check fun c n => withNumber (db.classOf c) fun k => db.mappingKeepsIn starts continues k (textOf n) false && !(textOf n).isEmpty) &&
+    db.specialCases.all fun s => [s.lower, s.upper].all fun text => mappingKeepsIdentifiers db s.point text false
+
 set_option maxRecDepth 8000 in
-theorem cases_keep_identifiers : ∀ db ∈ editions, db.casesKeepIdentifiers = true := of_editions (by decide +kernel) (by decide +kernel)
+theorem cases_keep_in : ∀ db ∈ editions, db.casesKeepIn = true := of_editions (by decide +kernel) (by decide +kernel)
+
+theorem cases_keep_identifiers (db : Database) (h : db ∈ editions) : db.casesKeepIdentifiers = true := by
+  have := cases_keep_in db h
+  simp only [casesKeepIn, withNumber_eq, mappingKeepsIn_eq, List.all_cons, List.all_nil, Bool.and_true] at this
+  simpa only [casesKeepIdentifiers, caseTableKeeps, List.all_cons, List.all_nil, Bool.and_true, Bool.and_assoc] using this
 
 /-- What of a mapping each character of an identifier keeps. -/
 def Keeps (db : Database) (c : Nat) (text : List Nat) : Prop := (db.isXidContinue c = true → text.all db.isXidContinue = true) ∧ (db.isXidStart c = true → text.head?.any db.isXidStart = true)

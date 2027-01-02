@@ -92,13 +92,26 @@ where
 set_option maxRecDepth 8000 in
 theorem letters_breathe : ∀ db ∈ editions, (db.lettersBreathe && db.compositesAreShort) = true := of_editions (by decide +kernel) (by decide +kernel)
 
+/-- The classes whose mapping is a canonical one, each as a bit. -/
+def canonicalClasses : Nat := Gen.decompositionTypeOfClass.bits fun n => (DecompositionType.ofNat n).isApplied false
+
+/-- `isDecompositionShort` where a mapping is a canonical one. Any other character is its own canonical decomposition, which nobody has to calculate; that is so of two thirds of them. -/
+def isShortWhereCanonical (db : Database) (canonical c n : Nat) : Bool := match isIn canonical (db.classOf c) with
+  | false => true
+  | true => db.isDecompositionShort c n
+
 -- The kernel takes the characters in parts, for all of them at once would need more memory than a small machine has.
-theorem first_decompositions_are_short : ∀ db ∈ editions, db.decompositionMappingTable.checkWithin 0 0xF900 db.isDecompositionShort = true := of_editions (by decide +kernel) (by decide +kernel)
+theorem first_decompositions_are_short : ∀ db ∈ editions, (withNumber canonicalClasses fun own => db.decompositionMappingTable.checkWithin 0 0xF900 (db.isShortWhereCanonical own)) = true :=
+  of_editions (by decide +kernel) (by decide +kernel)
 
-theorem last_decompositions_are_short : ∀ db ∈ editions, db.decompositionMappingTable.checkFrom 0xF900 db.isDecompositionShort = true := of_editions (by decide +kernel) (by decide +kernel)
+theorem last_decompositions_are_short : ∀ db ∈ editions, (withNumber canonicalClasses fun own => db.decompositionMappingTable.checkFrom 0xF900 (db.isShortWhereCanonical own)) = true :=
+  of_editions (by decide +kernel) (by decide +kernel)
 
-theorem decompositions_are_short (db : Database) (h : db ∈ editions) : db.decompositionMappingTable.check db.isDecompositionShort = true :=
-  Table.check_of_parts (first_decompositions_are_short db h) (last_decompositions_are_short db h)
+theorem decompositions_are_short (db : Database) (h : db ∈ editions) : db.decompositionMappingTable.check (db.isShortWhereCanonical canonicalClasses) = true := by
+  have h1 := first_decompositions_are_short db h
+  have h2 := last_decompositions_are_short db h
+  rw [withNumber_eq] at h1 h2
+  exact Table.check_of_parts h1 h2
 
 /-! ## What the checks say -/
 
@@ -171,6 +184,11 @@ theorem length_decompose (h : db ∈ editions) (e : EncodingForm) (c : Nat) : e.
     · have hr := mappings_are_right db h
       simp only [mappingsAreRight, Bool.and_eq_true] at hr
       have := Table.check_spec hr.1.1 hr.1.2 (decompositions_are_short db h) h0
+      rw [isShortWhereCanonical, canonicalClasses, isIn_eq, Table.testBit_bits marks_are_canonical.2.1, marks_are_canonical.2.2.2.1, decide_eq_true (db.classOf_lt c), Bool.true_and] at this
+      split at this
+      · next hn =>
+        have hm : db.mapping? false c = none := by rw [mapping?, hh, sequence_eq h0]; dsimp only; rw [show (db.decompositionType c).isApplied false = false from hn]
+        rw [decompose_of_none hm, EncodingForm.length, EncodingForm.length]; omega
       have hw (text : List Nat) (f : List Nat → Bool) : isDecompositionShort.withList text f = f text := by cases text <;> rfl
       rw [isDecompositionShort, hw] at this
       exact Nat.ble_eq.mp (List.all_eq_true.1 this e (by cases e <;> simp))

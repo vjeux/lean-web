@@ -52,9 +52,36 @@ def classAgrees (k : Nat) : Bool :=
     (!Class.isFullCompositionExclusion k || (Class.nfkcQuickCheck k = .No && Class.nfdQuickCheck k = .No && Class.nfkdQuickCheck k = .No)) &&
     Class.nfdQuickCheck k != .Maybe && Class.nfkdQuickCheck k != .Maybe
 
-theorem classes_agree : (List.range 8192).all classAgrees = true := by decide +kernel
+/-- The same of sets of classes. -/
+theorem sets_agree :
+    Gen.isFullCompositionExclusionOfClass.bits (Nat.beq · 1) = Gen.nfcQuickCheckOfClass.bits (QuickCheck.ofNat · = .No) ∧
+    ([Gen.nfkcQuickCheckOfClass, Gen.nfdQuickCheckOfClass, Gen.nfkdQuickCheckOfClass].all fun t => isWithin (Gen.isFullCompositionExclusionOfClass.bits (Nat.beq · 1)) (t.bits (QuickCheck.ofNat · = .No))) = true ∧
+    Gen.nfdQuickCheckOfClass.bits (QuickCheck.ofNat · = .Maybe) = 0 ∧ Gen.nfkdQuickCheckOfClass.bits (QuickCheck.ofNat · = .Maybe) = 0 := by decide +kernel
 
-theorem classAgrees_of (db : Database) (c : Nat) : classAgrees (db.classOf c) = true := List.all_eq_true.1 classes_agree _ (List.mem_range.2 (db.classOf_lt c))
+theorem classAgrees_of (db : Database) (c : Nat) : classAgrees (db.classOf c) = true := by
+  have hk : db.classOf c < 2 * 4096 := db.classOf_lt c
+  have bit {t : Table} (h : t.isShaped = true ∧ t.half = 4096) (p : Nat → Bool) : (t.bits p).testBit (db.classOf c) = p (t.get (db.classOf c)) := by
+    rw [Table.testBit_bits h.1, h.2, decide_eq_true hk, Bool.true_and]
+  have hs := classes_are_shaped.1
+  have he := compositionExclusion_is_shaped
+  obtain ⟨h1, h2, h3, h4⟩ := sets_agree
+  simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true] at h2
+  obtain ⟨h2, h5, h6⟩ := h2
+  have out (t : Table) (ht : t.isShaped = true ∧ t.half = 4096) (h : isWithin (Gen.isFullCompositionExclusionOfClass.bits (Nat.beq · 1)) (t.bits (QuickCheck.ofNat · = .No)) = true)
+      (hc : Nat.beq (Gen.isFullCompositionExclusionOfClass.get (db.classOf c)) 1 = true) : QuickCheck.ofNat (t.get (db.classOf c)) = .No := by
+    have := of_isWithin h (i := db.classOf c) (by rw [bit he]; exact hc)
+    rw [bit ht] at this; exact of_decide_eq_true this
+  have no {t : Table} (ht : t.isShaped = true ∧ t.half = 4096) (h : t.bits (QuickCheck.ofNat · = .Maybe) = 0) : QuickCheck.ofNat (t.get (db.classOf c)) ≠ .Maybe := by
+    have := bit ht (QuickCheck.ofNat · = .Maybe)
+    rw [h, Nat.zero_testBit] at this; exact of_decide_eq_false this.symm
+  have h1 : Nat.beq (Gen.isFullCompositionExclusionOfClass.get (db.classOf c)) 1 = decide (QuickCheck.ofNat (Gen.nfcQuickCheckOfClass.get (db.classOf c)) = .No) := by
+    have := bit he (Nat.beq · 1)
+    rw [h1] at this; exact this.symm.trans (bit (hs .nfc) _)
+  simp only [classAgrees, Bool.and_eq_true, beq_iff_eq, bne_iff_ne, Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq]
+  refine ⟨⟨⟨h1, ?_⟩, no (hs .nfd) h3⟩, no (hs .nfkd) h4⟩
+  cases hc : Nat.beq (Gen.isFullCompositionExclusionOfClass.get (db.classOf c)) 1 with
+  | false => exact .inl hc
+  | true => exact .inr ⟨⟨out _ (hs .nfkc) h2 hc, out _ (hs .nfd) h5 hc⟩, out _ (hs .nfkd) h6 hc⟩
 
 /-- spec 061 FR20: UAX #15 §5.2/prose-4: the full composition exclusions are the characters with NFC_Quick_Check=No. [UAX #15: 5.2/prose-4/1; explains: 5.2/prose-4/2] -/
 theorem isFullCompositionExclusion_eq (db : Database) (c : Nat) : db.isFullCompositionExclusion c = decide (db.quickCheckOf .nfc c = .No) := by
@@ -162,6 +189,51 @@ theorem decompose_eq_of_ne_no (h : db ∈ editions) {c : Nat} (hc : db.quickChec
       · have := List.all_eq_true.1 (maybes_are_canonical db h) _ hs
         simp only [Bool.or_eq_true, bne_iff_ne, beq_iff_eq] at this
         exact this.resolve_left fun hn => hn hv
+
+/-- What is checked of the composites with `Maybe`, of which there are some dozens: each is composed again from what it is decomposed to. -/
+def maybesAreTheirOwn (db : Database) : Bool :=
+  db.composites.toList.all fun (_, p) => [Form.nfc, .nfkc].all fun form => db.quickCheckOf form p != .Maybe || db.normalize form [p] == [p]
+
+set_option maxRecDepth 8000 in
+theorem maybes_are_their_own : ∀ db ∈ editions, db.maybesAreTheirOwn = true := of_editions (by decide +kernel) (by decide +kernel)
+
+/-- spec 061 FR2, FR12: UAX #15 §9/table-1, of a character by itself: a form changes exactly the characters with the value No. What has Maybe is its own form, and only a text can tell. -/
+theorem normalize_one_iff (h : db ∈ editions) (form : Form) (c : Nat) : db.normalize form [c] = [c] ↔ db.quickCheckOf form c ≠ .No := by
+  refine ⟨fun hn => quickCheckOf_of_mem h (form := form) (text := [c]) (by rw [hn]; simp), fun hc => ?_⟩
+  have one (k : Bool) : db.decomposition k [c] = db.order (db.decompose k c) := by rw [decomposition, List.flatMap_cons, List.flatMap_nil, List.append_nil]
+  have alone (hm : db.mapping? form.isCompatible c = none) : db.normalize form [c] = [c] := by
+    have hd : db.decomposition form.isCompatible [c] = [c] := by rw [one, decompose_of_none hm]; rfl
+    unfold normalize
+    split
+    · exact hd
+    · rw [hd, compose]; cases db.isStarter c <;> simp [composeAfter, compose]
+  cases hq : db.quickCheckOf form c with
+  | No => exact absurd hq hc
+  | Yes =>
+    have hy : db.quickCheck form [c] = .Yes := by
+      rw [quickCheck, quickCheckAfter, hq]; rfl
+    exact (editions_are_quick h).normalize_of_quickCheck_yes hy
+  | Maybe =>
+    have hf : form.isComposed = true := by
+      have := db.classAgrees_of c
+      simp only [classAgrees, Bool.and_eq_true, bne_iff_ne] at this
+      cases form with
+      | nfc | nfkc => rfl
+      | nfd => exact absurd hq this.1.2
+      | nfkd => exact absurd hq this.2
+    cases hm : db.mapping? form.isCompatible c with
+    | none => exact alone hm
+    | some text =>
+      rcases ((of_setsAreQuick h form (lt_of_mapping h (by rw [hm]; rfl))).2 (by rw [hm]; rfl)).resolve_left hc |>.2 with hh | ⟨s, hs⟩
+      · obtain ⟨t, ht⟩ := Option.isSome_iff_exists.1 hh
+        obtain ⟨l, d, rfl⟩ : ∃ l d, t = [l, d] := by obtain ⟨i, _, _, ⟨_, h⟩ | ⟨_, h⟩⟩ := Hangul.mapping?_iff.1 ht <;> exact ⟨_, _, h⟩
+        have := (of_hangul h ht).1 c (by simp)
+        rcases not_composed hf with rfl | rfl
+        · rw [this.2.1] at hq; cases hq
+        · rw [this.2.2] at hq; cases hq
+      · have := List.all_eq_true.1 (List.all_eq_true.1 (maybes_are_their_own db h) _ hs) form (by simpa using not_composed hf)
+        simp only [Bool.or_eq_true, bne_iff_ne, beq_iff_eq] at this
+        exact this.resolve_left fun hn => hn hq
 
 /-- spec 061 FR20: UAX #15 §1.2/prose-21: no text in NFKD or NFKC has a compatibility decomposable character. -/
 theorem not_mem_of_isCompatibilityDecomposable (h : db ∈ editions) {c : Nat} (hc : db.isCompatibilityDecomposable c = true) {form : Form}

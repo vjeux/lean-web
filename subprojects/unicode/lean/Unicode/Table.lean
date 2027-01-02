@@ -46,15 +46,34 @@ structure Table where
   half : Nat
   root : Trie
 
-/-- The number at a place. `half` is where the upper half begins. -/
-def Trie.get (width size digits : Nat) : Trie → (half place : Nat) → Nat
+/-- The number at a place, as compiled code finds it. `half` is where the upper half begins. -/
+def Trie.getByCases (width size digits : Nat) : Trie → (half place : Nat) → Nat
   | all value, _, _ => value
   | leaf a b c d e f g h, _, place =>
     let number := ofEight a b c d e f g h (Nat.div place digits)
     Nat.mod (Nat.shiftRight number (Nat.mul width (Nat.mod place digits))) size
   | node low high, half, place => match Nat.ble half place with
+    | false => low.getByCases width size digits (Nat.div half 2) place
+    | true => high.getByCases width size digits (Nat.div half 2) (Nat.sub place half)
+
+/-- The number at a place. It is `getByCases` as a recursor: theorems about every code point have the kernel look things up some hundred thousand times, and it takes less than half as long for it in this form. -/
+noncomputable def Trie.get (width size digits : Nat) (t : Trie) : (half place : Nat) → Nat :=
+  Trie.rec (motive := fun _ => Nat → Nat → Nat) (fun value _ _ => value)
+    (fun a b c d e f g h _ place => Nat.mod (Nat.shiftRight (ofEight a b c d e f g h (Nat.div place digits)) (Nat.mul width (Nat.mod place digits))) size)
+    (fun _ _ low high half place => Bool.rec (low (Nat.div half 2) place) (high (Nat.div half 2) (Nat.sub place half)) (Nat.ble half place)) t
+
+theorem Trie.get_node (width size digits : Nat) (low high : Trie) (half place : Nat) : (node low high).get width size digits half place = match Nat.ble half place with
     | false => low.get width size digits (Nat.div half 2) place
-    | true => high.get width size digits (Nat.div half 2) (Nat.sub place half)
+    | true => high.get width size digits (Nat.div half 2) (Nat.sub place half) := by
+  show (Bool.rec (low.get width size digits (Nat.div half 2) place) (high.get width size digits (Nat.div half 2) (Nat.sub place half)) (Nat.ble half place) : Nat) = _
+  cases Nat.ble half place <;> rfl
+
+@[csimp] theorem Trie.get_eq_getByCases : @Trie.get = @Trie.getByCases := by
+  funext width size digits t half place
+  induction t generalizing half place with
+  | all value => rfl
+  | leaf a b c d e f g h => rfl
+  | node low high ihl ihh => rw [get_node, getByCases, ihl, ihh]
 
 /-- The number that a table has for another one, and 0 where it has none. -/
 def Table.get (t : Table) (i : Nat) : Nat := match Nat.blt i (Nat.add t.half t.half) with

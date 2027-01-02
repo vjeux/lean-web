@@ -288,13 +288,13 @@
   #7c895b1e17a5a436
 8.1/requirement-2 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.fillers
   #8144fed81ce63470
-8.1/prose-3 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions
+8.1/prose-3 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions, Unicode.BreaksTest.decomposed_blocks
   #32d0f44ba1ba2893
-8.1/prose-4 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions
+8.1/prose-4 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions, Unicode.BreaksTest.decomposed_blocks
   #dec89045adc2328f
-8.1/prose-5 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions
+8.1/prose-5 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions, Unicode.BreaksTest.decomposed_blocks
   #aa76d6b9c8cbb488
-8.1/prose-6 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions
+8.1/prose-6 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions, Unicode.BreaksTest.decomposed_blocks
   #4192fb5531a86a24
 8.1/prose-7 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.modern_blocks_have_a_syllable
   #da8628ef1a4ba01e

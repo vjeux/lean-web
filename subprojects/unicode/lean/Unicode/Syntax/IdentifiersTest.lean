@@ -69,8 +69,7 @@ theorem ignorable_characters :
 
 /-- spec 061 FR12: UAX #31 §2.3/prose-3 and §5/requirement-6, the third sentence: of all code points, those that the folding for identifiers takes out are those that are ignored: what `CaselessMatching.identifier` compares has none of them. [UAX #31: 5/requirement-6/3; explains: 5/requirement-6/7, 8] -/
 theorem ignored_when_compared :
-    (reference.nfkcCasefoldTable.check fun c n => (textOf n).isEmpty == reference.isDefaultIgnorableCodePoint c) = true ∧
-    less (withOne reference Gen.isDefaultIgnorableCodePointOfClass) reference.nfkcCasefoldTable.used = 0 ∧
+    (reference.nfkcCasefoldTable.filter fun n => !Nat.beq n 0 && (textOf n).isEmpty) = withOne reference Gen.isDefaultIgnorableCodePointOfClass ∧
     reference.isCaselessMatch .identifier [0x46, 0x200D, 0x6F, 0xAD, 0x6F] [0x66, 0x4F, 0x4F] = true := by
   decide +kernel
 
@@ -116,18 +115,9 @@ theorem kinds_of_white_space :
 
 /-! ## §5 -/
 
-/-- Whether the value No says of a character that NFKC changes it. -/
-private def isFilteredAsSaid (c _ : Nat) : Bool := (reference.quickCheckOf .nfkc c == .No) == (reference.normalize .nfkc [c] != [c])
-
--- The kernel takes the characters in parts, for all of them at once would need more memory than a small machine has.
-private theorem filtered_first : reference.decompositionMappingTable.checkWithin 0 0x2100 isFilteredAsSaid = true := by decide +kernel
-private theorem filtered_second : reference.decompositionMappingTable.checkWithin 0x2100 0xF900 isFilteredAsSaid = true := by decide +kernel
-private theorem filtered_third : reference.decompositionMappingTable.checkWithin 0xF900 0x1D400 isFilteredAsSaid = true := by decide +kernel
-private theorem filtered_last : reference.decompositionMappingTable.checkFrom 0x1D400 isFilteredAsSaid = true := by decide +kernel
-
-/-- spec 061 FR12: UAX #31 §5/prose-2: a character that is not its own NFKC is one with the value No, of all code points that have a compatibility mapping; what has Maybe is its own, and only a text can tell. -/
-theorem filtered_by_nfkc : reference.decompositionMappingTable.check isFilteredAsSaid = true ∧ reference.quickCheckOf .nfkc 0x41 = .Yes :=
-  ⟨Table.check_of_parts (Table.checkWithin_append filtered_first filtered_second) (Table.checkFrom_of_within filtered_third filtered_last), by decide +kernel⟩
+/-- spec 061 FR12: UAX #31 §5/prose-2, of every code point in both versions: a character that is not its own NFKC is one with the value No; what has Maybe is its own, and only a text can tell. -/
+theorem filtered_by_nfkc {db : Database} (h : db ∈ editions) (c : Nat) : (db.normalize .nfkc [c] ≠ [c] ↔ db.quickCheckOf .nfkc c = .No) ∧ reference.quickCheckOf .nfkc 0x41 = .Yes :=
+  ⟨by rw [Ne, normalize_one_iff h, Classical.not_not], by decide +kernel⟩
 
 /-- spec 061 FR12: UAX #31 §5/prose-3: what the property calls changed by folding is every character whose NFD the folding changes; U+01F0 is not, though its folding is another text, one that is canonically equivalent to it. -/
 theorem filtered_by_folding :

@@ -132,26 +132,85 @@ theorem classes_of_lines :
 
 /-! ## Korean syllable blocks (UAX #29 §8.1) -/
 
+/-- Whether all types are those of trailing consonants. -/
+private def areTrailing (types : List HangulSyllableType) : Bool := types.all (· == .Trailing_Jamo)
+
+/-- Any number of vowels, and any number of trailing consonants behind them: V* T*. -/
+private def areBehind : List HangulSyllableType → Bool
+  | .Vowel_Jamo :: types => areBehind types
+  | types => areTrailing types
+
+/-- §8.1/prose-6, its three ways: L+ V+ T*, or L* LV V* T*, or L* LVT T*, by the types of the characters. `isBehind` says that a leading consonant is in front of them. -/
+private def areBlock : (isBehind : Bool) → List HangulSyllableType → Bool
+  | _, .Leading_Jamo :: types => areBlock true types
+  | isBehind, .Vowel_Jamo :: types => isBehind && areBehind types
+  | _, .LV_Syllable :: types => areBehind types
+  | _, .LVT_Syllable :: types => areTrailing types
+  | _, _ => false
+
+private theorem jongseong_goes_on (db : Database) (text : List Nat) {length found : Nat} (hf : found = length) :
+    decide (db.syllableAfter .jongseong length found text = length + text.length) = areTrailing (text.map db.hangulSyllableType) := by
+  induction text generalizing length found with
+  | nil => simp [syllableAfter, areTrailing, hf]
+  | cons c text ih =>
+    rw [syllableAfter, List.map_cons]
+    cases ht : db.hangulSyllableType c with
+    | Trailing_Jamo =>
+      have := ih (length := length + 1) rfl
+      simp only [areTrailing] at this ⊢
+      rw [List.all_cons, ← this, List.length_cons, show length + (text.length + 1) = length + 1 + text.length by omega]; rfl
+    | _ => simp only [areTrailing, List.all_cons, SyllablePart.next, hf, List.length_cons]; simp
+
+private theorem jungseong_goes_on (db : Database) (text : List Nat) {length found : Nat} (hf : found = length) :
+    decide (db.syllableAfter .jungseong length found text = length + text.length) = areBehind (text.map db.hangulSyllableType) := by
+  induction text generalizing length found with
+  | nil => simp [syllableAfter, areBehind, areTrailing, hf]
+  | cons c text ih =>
+    rw [syllableAfter, List.map_cons]
+    cases ht : db.hangulSyllableType c with
+    | Vowel_Jamo =>
+      rw [areBehind, ← ih (length := length + 1) rfl, List.length_cons, show length + (text.length + 1) = length + 1 + text.length by omega]; rfl
+    | Trailing_Jamo =>
+      have := jongseong_goes_on db text (length := length + 1) rfl
+      simp only [areTrailing] at this
+      simp only [areBehind, areTrailing, List.all_cons]
+      rw [← this, List.length_cons, show length + (text.length + 1) = length + 1 + text.length by omega]; rfl
+    | _ => simp only [areBehind, areTrailing, List.all_cons, SyllablePart.next, hf, List.length_cons]; simp
+
+private theorem choseong_goes_on (db : Database) (text : List Nat) {length : Nat} (hl : length ≠ 0) :
+    decide (db.syllableAfter .choseong length 0 text = length + text.length) = areBlock true (text.map db.hangulSyllableType) := by
+  induction text generalizing length with
+  | nil => simp [syllableAfter, areBlock, Ne.symm hl]
+  | cons c text ih =>
+    rw [syllableAfter, List.map_cons, List.length_cons, show length + (text.length + 1) = length + 1 + text.length by omega]
+    cases ht : db.hangulSyllableType c with
+    | Leading_Jamo => exact ih (by omega)
+    | Vowel_Jamo | LV_Syllable => exact jungseong_goes_on db text rfl
+    | LVT_Syllable => exact jongseong_goes_on db text rfl
+    | _ => exact decide_eq_false (show ¬ 0 = length + 1 + text.length by omega)
+
+/-- spec 061 FR2, FR4: UAX #29 §8.1/prose-1 to §8.1/prose-6, of every text and version: what is a block by the definition is one by the three expressions. [UAX #29: 8.1/prose-3, prose-4, prose-5/1, 2] -/
+theorem blocks_by_their_expressions (db : Database) (text : List Nat) : db.isSyllableBlock text = areBlock false (text.map db.hangulSyllableType) := by
+  cases text with
+  | nil => rfl
+  | cons c text =>
+    rw [isSyllableBlock, List.isEmpty_cons, Bool.not_false, Bool.true_and, syllableAtStart, syllableAfter, List.map_cons, List.length_cons, Nat.add_comm text.length 1]
+    cases ht : db.hangulSyllableType c with
+    | Leading_Jamo => exact choseong_goes_on db text (by omega)
+    | LV_Syllable => exact jungseong_goes_on db text rfl
+    | LVT_Syllable => exact jongseong_goes_on db text rfl
+    | _ => exact decide_eq_false (show ¬ 0 = 1 + text.length by omega)
+
 /-- Every text of at most `length` characters of `letters`. -/
 private def textsOf (letters : List Nat) : (length : Nat) → List (List Nat)
   | 0 => [[]]
   | length + 1 => [] :: letters.flatMap fun c => (textsOf letters length).map (c :: ·)
 
-/-- §8.1/prose-6, its three ways: L+ V+ T*, or L* LV V* T*, or L* LVT T*, by the types of the characters. -/
-private def isBlockByExpression (text : List Nat) : Bool :=
-  let types := text.map reference.hangulSyllableType
-  let rest := types.dropWhile (· == .Leading_Jamo)
-  let areLast (types : List HangulSyllableType) : Bool := types.all (· == .Trailing_Jamo)
-  let behindVowels (types : List HangulSyllableType) : Bool := areLast (types.dropWhile (· == .Vowel_Jamo))
-  match rest with
-  | .Vowel_Jamo :: behind => rest.length < types.length && behindVowels behind
-  | .LV_Syllable :: behind => behindVowels behind
-  | .LVT_Syllable :: behind => areLast behind
-  | _ => false
-
-/-- spec 061 FR2, FR4: UAX #29 §8.1/prose-1 to §8.1/prose-6: for all texts of at most four of two leading consonants, a vowel, a trailing consonant, syllables of both kinds and a letter: what is a block by the definition is one by the expressions, and its decomposition is one by the first of them. [UAX #29: 8.1/prose-3, prose-4, prose-5/1, 2] -/
-theorem blocks_by_their_expressions :
-    ((textsOf [0x1100, 0xA960, 0x1161, 0x11A8, 0xAC00, 0xAC01, 0x61] 4).all fun text => reference.isSyllableBlock text == isBlockByExpression text && isBlockByExpression text == isBlockByExpression (reference.decomposition false text)) = true := by
+/-- spec 061 FR2, FR4: UAX #29 §8.1/prose-1 to §8.1/prose-6, of all texts of at most four of two leading consonants, a vowel, a trailing consonant, syllables of both kinds and a letter: the decomposition of a text is a block exactly when the text is one, and then by the first of the expressions, for it has no syllables. -/
+theorem decomposed_blocks :
+    ((textsOf [0x1100, 0xA960, 0x1161, 0x11A8, 0xAC00, 0xAC01, 0x61] 4).all fun text =>
+      let types := (reference.decomposition false text).map reference.hangulSyllableType
+      areBlock false (text.map reference.hangulSyllableType) == areBlock false types && types.all fun type => type != .LV_Syllable && type != .LVT_Syllable) = true := by
   decide +kernel
 
 /-- spec 061 FR2, FR4: UAX #29 §8.1/prose-2: the code points with one of the two types of syllables are the 11,172 precomposed ones, and each of these is a block by itself. -/

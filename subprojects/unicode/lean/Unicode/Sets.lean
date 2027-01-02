@@ -7,6 +7,9 @@ The class of a code point decides every property that is no mapping, in every ve
 numbers for classes. So what holds for each of these numbers holds for each code point of each version. To look all of them up one
 by one costs the kernel seconds and gigabytes. Here a set of classes is one number with a bit for each, which is made from the
 parts of a property's tree, and what is said of the sets is a calculation with a few numbers.
+
+What goes over a whole tree here is written as a recursor, for the kernel makes such a set in a quarter of the time that the same function takes it with equations (1,292 leaves of 32 code points: 0.08 s and 0.31 s). Each has a theorem with its
+equations, which the proofs use, and the same function with equations beside it, which compiled code takes by a proof that both are one.
 -/
 
 namespace Unicode
@@ -18,49 +21,105 @@ def mask (p : Nat → Bool) : Nat → Nat
     | true => Nat.lor (Nat.pow 2 n) (mask p n)
     | false => mask p n
 
-/-- A bit for each of `count` digits of a number, the lowest one first: that of the mask at the digit. -/
-def digitBits (width size mask : Nat) : (count number : Nat) → Nat
-  | 0, _ => 0
-  | count + 1, number =>
-    Nat.add (Nat.mul 2 (digitBits width size mask count (Nat.shiftRight number width)))
-      (Nat.land 1 (Nat.shiftRight mask (Nat.mod number size)))
+/-- A bit for each of `count` digits of a number, the lowest one first: `bit` has 0 or 1 for a digit. -/
+noncomputable def digitBits (width size : Nat) (bit : Nat → Nat) (count : Nat) : (number : Nat) → Nat :=
+  Nat.rec (motive := fun _ => Nat → Nat) (fun _ => 0)
+    (fun _ rest number => Nat.add (Nat.mul 2 (rest (Nat.shiftRight number width))) (bit (Nat.mod number size))) count
 
-/-- A bit for each of `count` digits of a number that says whether it is another one than 0, the lowest one first. -/
-def usedDigits (width size : Nat) : (count number : Nat) → Nat
+theorem digitBits_succ (width size : Nat) (bit : Nat → Nat) (count number : Nat) : digitBits width size bit (count + 1) number =
+    Nat.add (Nat.mul 2 (digitBits width size bit count (Nat.shiftRight number width))) (bit (Nat.mod number size)) := rfl
+
+/-- `digitBits` for compiled code. -/
+def digitBitsByCases (width size : Nat) (bit : Nat → Nat) : (count number : Nat) → Nat
   | 0, _ => 0
-  | count + 1, number => match number with
-    | 0 => 0
-    | number + 1 => Nat.add (Nat.mul 2 (usedDigits width size count (Nat.shiftRight (number + 1) width)))
-        (Nat.sub 1 (Nat.sub 1 (Nat.mod (number + 1) size)))
+  | count + 1, number => Nat.add (Nat.mul 2 (digitBitsByCases width size bit count (Nat.shiftRight number width))) (bit (Nat.mod number size))
+
+@[csimp] theorem digitBits_eq_digitBitsByCases : @digitBits = @digitBitsByCases := by
+  funext width size bit count number
+  induction count generalizing number with
+  | zero => rfl
+  | succ count ih => rw [digitBits_succ, digitBitsByCases, ih]
+
+/-- `digitBits` of four digits at once, as many as a number of the table of classes has: the kernel makes a set of code points in half the time by it. -/
+def fourDigitBits (width size : Nat) (bit : Nat → Nat) (number : Nat) : Nat :=
+  Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (bit (Nat.mod (Nat.shiftRight number (Nat.mul width 3)) size))) (bit (Nat.mod (Nat.shiftRight number (Nat.mul width 2)) size))))
+    (bit (Nat.mod (Nat.shiftRight number width) size)))) (bit (Nat.mod number size))
+
+theorem fourDigitBits_eq (width size : Nat) (bit : Nat → Nat) : fourDigitBits width size bit = digitBits width size bit 4 := by
+  funext number
+  have h2 : number >>> (width * 2) = number >>> width >>> width := by rw [← Nat.shiftRight_add, Nat.mul_two]
+  have h3 : number >>> (width * 3) = number >>> width >>> width >>> width := by rw [← Nat.shiftRight_add, ← Nat.shiftRight_add, show width + (width + width) = width * 3 by omega]
+  show Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (bit (Nat.mod (number >>> (width * 3)) size))) (bit (Nat.mod (number >>> (width * 2)) size)))) _)) _ =
+    Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add 0 (bit (Nat.mod (number >>> width >>> width >>> width) size)))) (bit (Nat.mod (number >>> width >>> width) size)))) _)) _
+  rw [h3, h2, show ∀ n, Nat.add 0 n = n from Nat.zero_add]
 
 /-- A bit for each place of a tree: `whole` says it of a number, and `of` of all the digits of one. -/
-def Trie.bits (digits : Nat) (whole : Nat → Bool) (of : Nat → Nat) : Trie → (places : Nat) → Nat
+noncomputable def Trie.bits (digits : Nat) (whole : Nat → Bool) (of : Nat → Nat) (t : Trie) : (places : Nat) → Nat :=
+  Trie.rec (motive := fun _ => Nat → Nat) (fun value places => Bool.rec 0 (Nat.sub (Nat.pow 2 places) 1) (whole value))
+    (fun a b c d e f g h _ => Nat.lor (of a) (Nat.shiftLeft (Nat.lor (of b) (Nat.shiftLeft (Nat.lor (of c) (Nat.shiftLeft (Nat.lor (of d) (Nat.shiftLeft (Nat.lor (of e) (Nat.shiftLeft
+      (Nat.lor (of f) (Nat.shiftLeft (Nat.lor (of g) (Nat.shiftLeft (of h) digits)) digits)) digits)) digits)) digits)) digits)) digits))
+    (fun _ _ low high places => Nat.lor (low (Nat.div places 2)) (Nat.shiftLeft (high (Nat.div places 2)) (Nat.div places 2))) t
+
+/-- Two numbers of a leaf, the one behind the other. -/
+def nextDigits (digits low high : Nat) : Nat := Nat.lor low (Nat.shiftLeft high digits)
+
+/-- `Trie.bits` for compiled code. -/
+def Trie.bitsByCases (digits : Nat) (whole : Nat → Bool) (of : Nat → Nat) : Trie → (places : Nat) → Nat
   | all value, places => match whole value with
     | false => 0
     | true => Nat.sub (Nat.pow 2 places) 1
-  | leaf a b c d e f g h, _ =>
-    let next (low high : Nat) := Nat.lor low (Nat.shiftLeft high digits)
-    next (of a) (next (of b) (next (of c) (next (of d) (next (of e) (next (of f) (next (of g) (of h)))))))
-  | node low high, places =>
-    Nat.lor (low.bits digits whole of (Nat.div places 2))
-      (Nat.shiftLeft (high.bits digits whole of (Nat.div places 2)) (Nat.div places 2))
+  | leaf a b c d e f g h, _ => nextDigits digits (of a) (nextDigits digits (of b) (nextDigits digits (of c) (nextDigits digits (of d) (nextDigits digits (of e) (nextDigits digits (of f) (nextDigits digits (of g) (of h)))))))
+  | node low high, places => Nat.lor (low.bitsByCases digits whole of (Nat.div places 2)) (Nat.shiftLeft (high.bitsByCases digits whole of (Nat.div places 2)) (Nat.div places 2))
+
+theorem Trie.bits_all (digits : Nat) (whole : Nat → Bool) (of : Nat → Nat) (value places : Nat) : (all value).bits digits whole of places = if whole value then 2 ^ places - 1 else 0 := by
+  show (Bool.rec 0 (Nat.sub (Nat.pow 2 places) 1) (whole value) : Nat) = _
+  cases whole value <;> rfl
+
+theorem Trie.bits_leaf (digits : Nat) (whole : Nat → Bool) (of : Nat → Nat) (a b c d e f g h places : Nat) : (leaf a b c d e f g h).bits digits whole of places =
+    nextDigits digits (of a) (nextDigits digits (of b) (nextDigits digits (of c) (nextDigits digits (of d) (nextDigits digits (of e) (nextDigits digits (of f) (nextDigits digits (of g) (of h))))))) := rfl
+
+theorem Trie.bits_node (digits : Nat) (whole : Nat → Bool) (of : Nat → Nat) (low high : Trie) (places : Nat) : (node low high).bits digits whole of places =
+    Nat.lor (low.bits digits whole of (Nat.div places 2)) (Nat.shiftLeft (high.bits digits whole of (Nat.div places 2)) (Nat.div places 2)) := rfl
+
+@[csimp] theorem Trie.bits_eq_bitsByCases : @Trie.bits = @Trie.bitsByCases := by
+  funext digits whole of t places
+  induction t generalizing places with
+  | all value => rw [bits_all, bitsByCases]; cases whole value <;> rfl
+  | leaf a b c d e f g h => rw [bits_leaf, bitsByCases]
+  | node low high ihl ihh => rw [bits_node, bitsByCases, ihl, ihh]
 
 /-- Whether a set has a number. -/
 def isIn (set n : Nat) : Bool := match Nat.land 1 (Nat.shiftRight set n) with
   | 0 => false
   | _ => true
 
+/-- The places of a table whose number has a property, each as a bit. `whole` and `bit` both say which numbers have it, the one by `true` and the other by 1. -/
+noncomputable def Table.places (t : Table) (whole : Nat → Bool) (bit : Nat → Nat) : Nat :=
+  Bool.rec (t.root.bits t.digits whole (digitBits t.width t.size bit t.digits) (Nat.mul 2 t.half))
+    (t.root.bits 4 whole (fourDigitBits t.width t.size bit) (Nat.mul 2 t.half)) (Nat.beq t.digits 4)
+
+/-- `Table.places` for compiled code. -/
+def Table.placesByCases (t : Table) (whole : Nat → Bool) (bit : Nat → Nat) : Nat := t.root.bits t.digits whole (digitBits t.width t.size bit t.digits) (Nat.mul 2 t.half)
+
+@[csimp] theorem Table.places_eq_placesByCases : @Table.places = @Table.placesByCases := by
+  funext t whole bit
+  show (Bool.rec _ (t.root.bits 4 whole (fourDigitBits t.width t.size bit) (Nat.mul 2 t.half)) (Nat.beq t.digits 4) : Nat) = _
+  cases h : Nat.beq t.digits 4 with
+  | false => rfl
+  | true => rw [placesByCases, Nat.eq_of_beq_eq_true h, fourDigitBits_eq]
+
 /-- The numbers of a table whose own number is in a set, each as a bit: with the set of some classes and the table of the code
 points, the code points that are in them. -/
-def Table.within (t : Table) (set : Nat) : Nat :=
-  t.root.bits t.digits (isIn set) (digitBits t.width t.size set t.digits) (Nat.mul 2 t.half)
+def Table.within (t : Table) (set : Nat) : Nat := t.places (isIn set) fun digit => Nat.land 1 (Nat.shiftRight set digit)
 
 /-- The numbers of a table whose own number has a property, each as a bit. -/
 def Table.bits (t : Table) (p : Nat → Bool) : Nat := t.within (mask p t.size)
 
 /-- The numbers for which a table has another number than 0, each as a bit. -/
-def Table.used (t : Table) : Nat :=
-  t.root.bits t.digits (fun n => !Nat.beq n 0) (usedDigits t.width t.size t.digits) (Nat.mul 2 t.half)
+def Table.used (t : Table) : Nat := t.places (fun n => !Nat.beq n 0) fun digit => Nat.sub 1 (Nat.sub 1 digit)
+
+/-- What `Table.bits` gives, for a table whose numbers are too many to have a bit for each of them first: here each number of a place is asked. -/
+def Table.filter (t : Table) (p : Nat → Bool) : Nat := t.places p fun digit => (p digit).toNat
 
 /-- Whether each leaf has as many places as there are where it is, and each number is one that a digit can be. -/
 def Trie.isShaped (size digits : Nat) : Trie → (places : Nat) → Bool
@@ -94,46 +153,18 @@ theorem land_one_shiftRight (mask n : Nat) : Nat.land 1 (Nat.shiftRight mask n) 
 theorem isIn_eq (set n : Nat) : isIn set n = set.testBit n := by
   rw [isIn, land_one_shiftRight]; cases set.testBit n <;> rfl
 
-theorem testBit_usedDigits (width size count number i : Nat) : (usedDigits width size count number).testBit i =
-    (decide (i < count) && !Nat.beq (number >>> (width * i) % size) 0) := by
+theorem testBit_digitBits (width size : Nat) {bit : Nat → Nat} {whole : Nat → Bool} (h : ∀ digit, bit digit = (whole digit).toNat) (count number i : Nat) :
+    (digitBits width size bit count number).testBit i = (decide (i < count) && whole (number >>> (width * i) % size)) := by
   induction count generalizing number i with
-  | zero => simp [usedDigits]
+  | zero => simp [show digitBits width size bit 0 number = 0 from rfl]
   | succ count ih =>
-    cases number with
-    | zero => simp [usedDigits]
-    | succ number =>
-      have hs : usedDigits width size (count + 1) (number + 1) =
-          2 * usedDigits width size count ((number + 1) >>> width) + (!Nat.beq ((number + 1) % size) 0).toNat := by
-        show 2 * _ + (1 - (1 - (number + 1) % size)) = _
-        congr 1
-        cases (number + 1) % size with
-        | zero => rfl
-        | succ n => show 1 - (1 - (n + 1)) = 1; omega
-      rw [hs]
-      cases i with
-      | zero => cases h : Nat.beq ((number + 1) % size) 0 <;> simp [h, Nat.testBit_zero] <;> omega
-      | succ i =>
-        have hd : (2 * usedDigits width size count ((number + 1) >>> width) + (!Nat.beq ((number + 1) % size) 0).toNat) / 2 =
-            usedDigits width size count ((number + 1) >>> width) := by
-          cases Nat.beq ((number + 1) % size) 0 <;> simp <;> omega
-        rw [Nat.testBit_succ, hd, ih, ← Nat.shiftRight_add, Nat.mul_succ, Nat.add_comm width]
-        simp [Nat.succ_lt_succ_iff]
-
-theorem testBit_digitBits (width size mask count number i : Nat) : (digitBits width size mask count number).testBit i =
-    (decide (i < count) && mask.testBit (number >>> (width * i) % size)) := by
-  induction count generalizing number i with
-  | zero => simp [digitBits]
-  | succ count ih =>
-    have hs : digitBits width size mask (count + 1) number =
-        2 * digitBits width size mask count (number >>> width) + (mask.testBit (number % size)).toNat := by
-      rw [← land_one_shiftRight]; rfl
+    have hs : digitBits width size bit (count + 1) number = 2 * digitBits width size bit count (number >>> width) + (whole (number % size)).toNat := by rw [← h]; rfl
     rw [hs]
     cases i with
-    | zero => cases h : mask.testBit (number % size) <;> simp [h, Nat.testBit_zero] <;> omega
+    | zero => cases h : whole (number % size) <;> simp [h, Nat.testBit_zero] <;> omega
     | succ i =>
-      have hd : (2 * digitBits width size mask count (number >>> width) + (mask.testBit (number % size)).toNat) / 2 =
-          digitBits width size mask count (number >>> width) := by
-        cases mask.testBit (number % size) <;> simp <;> omega
+      have hd : (2 * digitBits width size bit count (number >>> width) + (whole (number % size)).toNat) / 2 = digitBits width size bit count (number >>> width) := by
+        cases whole (number % size) <;> simp <;> omega
       rw [Nat.testBit_succ, hd, ih, ← Nat.shiftRight_add, Nat.mul_succ, Nat.add_comm width]
       simp [Nat.succ_lt_succ_iff]
 
@@ -159,9 +190,7 @@ theorem Trie.testBit_bits {width size digits : Nat} (hd : 0 < digits) {whole : N
       (decide (i < places) && whole (t.get width size digits (places / 2) i)) := by
   induction t generalizing places i with
   | all value =>
-    have hs : (all value).bits digits whole of places = if whole value then 2 ^ places - 1 else 0 := by
-      rw [bits]; cases whole value <;> rfl
-    rw [hs, show (all value).get width size digits (places / 2) i = value from rfl]
+    rw [bits_all, show (all value).get width size digits (places / 2) i = value from rfl]
     split <;> simp_all [Nat.testBit_two_pow_sub_one]
   | leaf a b c d e f g h =>
     have hp : places = 8 * digits := by simpa [isShaped, Nat.beq_eq] using ht
@@ -177,7 +206,8 @@ theorem Trie.testBit_bits {width size digits : Nat} (hd : 0 < digits) {whole : N
     have hin (k : Nat) (hk : k ≤ 7) : decide (digits * k + r < 8 * digits) = true := by
       have : digits * k ≤ digits * 7 := Nat.mul_le_mul_left _ hk
       simp only [decide_eq_true_eq]; omega
-    rw [hget, hp, bits]
+    rw [hget, hp, bits_leaf]
+    unfold nextDigits
     match q with
     | 0 => simp only [testBit_next_zero _ _ hr, hbit, hin 0 (by omega), hr, decide_true, Bool.true_and]; rfl
     | 1 => simp only [testBit_next_succ (hlow _), testBit_next_zero _ _ hr, hbit, hin 1 (by omega), hr, decide_true,
@@ -211,11 +241,11 @@ theorem Trie.testBit_bits {width size digits : Nat} (hd : 0 < digits) {whole : N
       cases h : Nat.ble (places / 2) i with
       | true =>
         simp only [Nat.le_of_ble_eq_true h, ite_true]
-        rw [get, h]; rfl
+        rw [get_node, h]; rfl
       | false =>
         have hn : ¬ places / 2 ≤ i := fun hle => by rw [Nat.ble_eq.mpr hle] at h; cases h
         simp only [hn, ite_false]
-        rw [get, h]; rfl
+        rw [get_node, h]; rfl
     show (low.bits digits whole of (places / 2) ||| high.bits digits whole of (places / 2) <<< (places / 2)).testBit i = _
     rw [hget, Nat.testBit_or, Nat.testBit_shiftLeft, hl, hh]
     generalize places / 2 = half at hp
@@ -240,18 +270,25 @@ theorem Table.testBit_of {t : Table} (h : t.isShaped = true) {whole : Nat → Bo
     rw [get, hb]
   · simp [hi]
 
+theorem Table.testBit_places {t : Table} (h : t.isShaped = true) {whole : Nat → Bool} {bit : Nat → Nat} (hb : ∀ digit, bit digit = (whole digit).toNat) (i : Nat) :
+    (t.places whole bit).testBit i = (decide (i < 2 * t.half) && whole (t.get i)) := by
+  rw [places_eq_placesByCases, placesByCases, testBit_of h fun n j => testBit_digitBits _ _ hb ..]
+
 theorem Table.testBit_within {t : Table} (h : t.isShaped = true) (set i : Nat) :
     (t.within set).testBit i = (decide (i < 2 * t.half) && set.testBit (t.get i)) := by
-  rw [within, testBit_of h (fun n j => by rw [testBit_digitBits, isIn_eq]), isIn_eq]
+  rw [within, testBit_places h fun digit => by rw [land_one_shiftRight, isIn_eq], isIn_eq]
 
 /-- A table has another number than 0 exactly for what is in its set. -/
 theorem Table.testBit_used {t : Table} (h : t.isShaped = true) (i : Nat) : t.used.testBit i = !Nat.beq (t.get i) 0 := by
-  rw [used, testBit_of h (whole := fun n => !Nat.beq n 0) fun n j => testBit_usedDigits ..]
+  rw [used, testBit_places h fun digit => by cases digit with | zero => rfl | succ n => show 1 - (1 - (n + 1)) = 1; omega]
   by_cases hi : i < 2 * t.half
   · simp [hi]
   · have hb : Nat.blt i (Nat.add t.half t.half) = false := by
       rw [Bool.eq_false_iff]; intro hb; have : i < t.half + t.half := Nat.blt_eq.mp hb; omega
     rw [get, hb]; simp [hi]
+
+theorem Table.testBit_filter {t : Table} (h : t.isShaped = true) (p : Nat → Bool) (i : Nat) : (t.filter p).testBit i = (decide (i < 2 * t.half) && p (t.get i)) :=
+  testBit_places h (fun _ => rfl) i
 
 theorem Trie.get_lt {width size digits : Nat} (hs : 0 < size) (t : Trie) (places half i : Nat)
     (ht : t.isShaped size digits places = true) : t.get width size digits half i < size := by
@@ -260,7 +297,7 @@ theorem Trie.get_lt {width size digits : Nat} (hs : 0 < size) (t : Trie) (places
   | leaf a b c d e f g h => exact Nat.mod_lt _ hs
   | node low high ihl ihh =>
     simp only [isShaped, Bool.and_eq_true] at ht
-    rw [get]
+    rw [get_node]
     split
     · exact ihl _ _ _ ht.1.2
     · exact ihh _ _ _ ht.2

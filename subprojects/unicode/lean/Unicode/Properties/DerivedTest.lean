@@ -105,13 +105,19 @@ private def numberOf : Nat → Option Rat
   | 0 => none
   | n + 1 => numbers[n]?.map fun (above, below) => mkRat above below
 
+/-- The number in the table of numeric values that stands for a whole number, or 0. -/
+private def placeOf (n : Nat) : Nat := match numbers.findIdx? (· == ((n : Int), 1)) with | some i => i + 1 | none => 0
+
+/-- Of the numbers from 0 to 9 each is in the table once, so that `placeOf` finds all classes with it. -/
+private theorem digits_are_there_once : (List.range 10).all (fun n => numberOf (placeOf n) == some (n : Rat) && (numbers.filter fun (above, below) => mkRat above below == n).length == 1) = true := by decide +kernel
+
 private theorem numericValue_eq (k : Nat) : Class.numericValue k = numberOf (Gen.numericValueOfClass.get k) := by unfold Class.numericValue numberOf; rfl
 
 /-- spec 061 FR1: UAX #44 §5.3/table-1, the rows of numbers, and §5.4/prose-6 and §5.4/prose-7: what has a type has a number and nothing else has one; a decimal digit has one from 0 to 9, and the code point behind it the next one; U+00B2 is a digit, U+00BC a fraction, and U+4E00 a number by the data for ideographs. [UAX #44: 5.3/table-1; 5.4/prose-7/1 to 6] -/
 theorem rows_of_numbers :
     (let type (values : List NumericType) := Gen.numericTypeOfClass.bits fun n => values.contains (.ofNat n)
      let number (p : Rat → Bool) := Gen.numericValueOfClass.bits fun n => (numberOf n).any p
-     let digits (n : Nat) := reference.classesTable.within (type [.Decimal] &&& number (· == n))
+     let digits (n : Nat) := reference.classesTable.within (type [.Decimal] &&& Gen.numericValueOfClass.bits (Nat.beq · (placeOf n)))
      type [.Decimal, .Digit, .Numeric] = number (fun _ => true) ∧ without (type [.Decimal, .Digit]) (number fun n => n.den == 1 && 0 ≤ n.num && n.num ≤ 9) = 0 ∧
      (List.range 9).all (fun n => digits (n + 1) == Nat.shiftLeft (digits n) 1) = true ∧ digits 0 ≠ 0) ∧
     [0x31, 0xB2, 0xBC, 0x4E00, 0x2155, 0xF33].map (fun c => (reference.numericType c, (reference.numericValue c).map fun n => (n.num, n.den))) =
@@ -197,8 +203,14 @@ theorem properties_locked_to_yes :
 
 /-- spec 061 FR1: UAX #44 §5.10.1/requirement-3: the values of General_Category are the thirty of the table and the eight groups in both versions, and each code point has one of the thirty. [UAX #44: 5.10.1/requirement-3/1, 2; explains: 5.10.1/requirement-3/3, 4] -/
 theorem values_of_general_category :
-    ((List.range 8192).all fun k => (Class.generalCategory k).members == [Class.generalCategory k]) = true ∧ ((Named.all (α := GeneralCategory)).filter fun (value, _) => value.members == [value]).length = 30 := by
-  decide +kernel
+    (∀ (db : Database) (c : Nat), (db.generalCategory c).members = [db.generalCategory c]) ∧ ((Named.all (α := GeneralCategory)).filter fun (value, _) => value.members == [value]).length = 30 := by
+  refine ⟨fun db c => ?_, by decide +kernel⟩
+  have hn : Gen.generalCategoryOfClass.bits (fun n => !((GeneralCategory.ofNat n).members == [.ofNat n])) = 0 := by decide +kernel
+  have hs : Gen.generalCategoryOfClass.isShaped = true ∧ Gen.generalCategoryOfClass.half = 4096 := by decide +kernel
+  have hk : db.classOf c < 2 * 4096 := Nat.mod_lt _ (by decide)
+  have := Table.testBit_bits hs.1 (fun n => !((GeneralCategory.ofNat n).members == [.ofNat n])) (db.classOf c)
+  rw [hn, Nat.zero_testBit, hs.2, decide_eq_true hk, Bool.true_and, eq_comm, Bool.not_eq_false', beq_iff_eq] at this
+  exact this
 
 /-- spec 061 FR1: UAX #44 §5.14/prose-1 to §5.14/prose-4: the signs of the euro and of the rupee; the names of an age, and those of the value of a code point that has none. [UAX #44: 5.14/prose-1/2, prose-2, prose-3/1, prose-4/1; explains: 5.14/prose-1/1, prose-3/2, 3, prose-4/2] -/
 theorem ages :
