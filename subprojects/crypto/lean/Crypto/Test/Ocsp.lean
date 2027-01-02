@@ -177,6 +177,11 @@ def responder_cases (_ : Unit) : Bool :=
     chosen { two with algorithms := [second, ed25519] } ((((Ocsp.Request.make [(leaf, issuer)]) >>= (·.sign (.dns "a") (keyOf 4) ed25519)) >>= (·.write)).toOption.getD .empty) == some ed25519,
     -- How long the responder keeps what it knows (4.4.4).
     (basicOf ({ responder with retention := some 1000 }.answer asked now)).any (fun own => own.responses.all fun one => match (one.extensions.getD []).map content? with | [some (.ok (.archiveCutoff own))] => own = now - 1000 | _ => false),
+    -- Whoever signs leaves RSA's NULL in, though a reader takes the identifier without it (RFC 4055, 5). With it the key is asked, which is none of RSA's.
+    [(none, "RFC 4055, 5", "RFC 4055, 5"), (some nullParameters, "RFC 6960, 4.1.2", "RFC 6960, 4.2.1")].all (fun (parameters, ofRequest, ofResponse) =>
+      let rsa : AlgorithmIdentifier := { algorithm := [1, 2, 840, 113549, 1, 1, 11], parameters }
+      let failsBy {α : Type} (own : Result α) (rule : String) : Bool := match own with | .error why => why.rule == rule | .ok _ => false
+      failsBy ((Ocsp.Request.make [(leaf, issuer)]) >>= (·.sign (.dns "a") (keyOf 4) rsa)) ofRequest && failsBy (responder.sign [] [] rsa now) ofResponse),
     -- What a request may have by RFC 9919, 3.1, and how many octets a nonce has.
     wrong asked == [], wrong (asked (nonce := some (zeros 32))) == [], wrong (asked [5, 6]) == ["RFC 9919, 3.1.1"], wrong (asked (change := preferring [second])) == ["RFC 9919, 3.1.1"], wrong (asked (change := fun own => { own with requestor := some (.dns "a") })) == ["RFC 9919, 3.1.2"],
     wrong (asked (change := fun own => { own with asked := own.asked.map ({ · with extensions := some [] }) })) == ["RFC 9919, 3.1.1"], wrong (((Ocsp.Request.make [(leaf, issuer)] .sha1) >>= (·.write)).toOption.getD .empty) == ["RFC 9919, 3.1.1"],

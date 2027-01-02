@@ -48,7 +48,7 @@ def SigningCertificate.write (own : SigningCertificate) (isV2 : Bool := true) : 
   let one (own : CertificateId) : Result Val := do
     if !isV2 && own.hash.oid ≠ Rsa.DigestAlgorithm.sha1.oid then throw ⟨"RFC 5035, 2", "the first version has SHA-1 only"⟩
     -- DER leaves out what is the default (X.690, 11.5).
-    let hash := if isV2 && own.hash.oid ≠ Rsa.DigestAlgorithm.sha256.oid then [("hashAlgorithm", algorithmValue { algorithm := own.hash.oid })] else []
+    let hash := if isV2 && own.hash.oid ≠ Rsa.DigestAlgorithm.sha256.oid then [("hashAlgorithm", algorithmValue (writtenDigest own.hash))] else []
     let issuer := own.issuerSerial.map fun (names, serial) => ("issuerSerial", Val.components [("issuer", .list (names.map generalNameValue)), ("serialNumber", .integer serial)])
     return .components (hash ++ [("certHash", .octets own.digest)] ++ issuer.toList)
   let certificates ← own.certificates.mapM one

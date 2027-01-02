@@ -114,7 +114,7 @@ def KeyWrap.wrap (own : KeyWrap) (kek key random : ByteArray) : Option ByteArray
   guard (kek.size = own.keySize)
   match own with
   | .of cipher _ isPadded => if isPadded then KeyWrapPadded.wrap (← cipher.withKey kek) key else Crypto.KeyWrap.wrap (← cipher.withKey kek) key
-  | .tripleDes => if random.size = 8 then TripleDesWrap.wrap (← TripleDes.withKey kek) (read64BE random 0) key else none
+  | .tripleDes => if random.size = 8 ∧ TripleDesWrap.mayWrap kek key then TripleDesWrap.wrap (← TripleDes.withKey kek) (read64BE random 0) key else none
   | .rc2 => if 8 ≤ random.size then Rc2.wrap (← Rc2.withKey kek) (read64BE random 0) (random.extract 8 random.size) key else none
   | .twice (.of cipher iv) => match cipher with
     | .of128 cipher _ => encryptTwice (← cipher.withKey kek) (Block.read iv 0) (← formatted 16 key random)
@@ -235,5 +235,14 @@ def messageDigestOf (own : AlgorithmIdentifier) : Result Rsa.DigestAlgorithm :=
   else match (.ripemd160 :: digests ++ shakes).find? (·.oid == own.algorithm) with
     | some digest => return digest
     | none => lacks "hash function" own.algorithm
+
+/-- The hash function for whoever writes a message. A reader may take MD5 without its parameters, and a writer leaves them in: "The AlgorithmIdentifier parameters field MUST be present, and the parameters field MUST contain NULL" (RFC 3370, 2.2). -/
+def digestToWrite (own : AlgorithmIdentifier) : Result Rsa.DigestAlgorithm := do
+  let digest ← messageDigestOf own
+  if digest.oid = Rsa.DigestAlgorithm.md5.oid ∧ own.parameters.isNone then throw ⟨"RFC 3370, 2.2", "MD5 is without the parameters NULL"⟩
+  return digest
+
+/-- The identifier of a hash function where nobody else gives it: "Implementations SHOULD generate SHA-1 AlgorithmIdentifiers with absent parameters" (RFC 3370, 2.1), and so the others, but for MD5 with its NULL (RFC 3370, 2.2). -/
+def writtenDigest (own : Rsa.DigestAlgorithm) : AlgorithmIdentifier := { algorithm := own.oid, parameters := if own.oid = Rsa.DigestAlgorithm.md5.oid then some nullParameters else none }
 
 end Crypto.Cms

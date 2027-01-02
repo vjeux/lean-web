@@ -34,8 +34,10 @@ def agreedKey (own : PrivateKey) (theirs : PublicKey) (algorithm : AlgorithmIden
   let wrap ← keyWrapOf wrapId rules
   if algorithm.algorithm = idStaticStatic && ukm.isNone then throw ⟨"RFC 3370, 4.1.2", "what makes the key another one each time is missing"⟩
   if ukm.any (·.size ≠ 64) then throw ⟨"RFC 2631, 2.1.2", "what makes the key another one each time has to have 512 bits"⟩
+  -- Both algorithms are X9.42's, whose keys have "the dh-public-number object identifier" (RFC 3370, 4.1.1 and 4.1.2).
+  let .dh group y := theirs | throw ⟨if algorithm.algorithm = idStaticStatic then "RFC 3370, 4.1.2" else "RFC 3370, 4.1.1", "the key is for another agreement"⟩
   -- Erratum 5954 of RFC 2631 adds this to the checks of 2.1.5: whoever has this public key has the private key 1, and the secret is then the other side's public key.
-  if let .dh parameters y := theirs then if y = parameters.g then throw ⟨"RFC 2631, 2.1.5", "the public key is the generator itself"⟩
+  if y = group.g then throw ⟨"RFC 2631, 2.1.5", "the public key is the generator itself"⟩
   let some secret := agree? own theirs | throw ⟨"RFC 2631, 2.1.1", "the two keys have no common secret"⟩
   return (wrap, ← keyMaterial secret wrapId.algorithm ukm wrap.keySize)
 
@@ -156,8 +158,7 @@ def To.recipient (own : To) (key : ByteArray) : Result Recipient := do
       | some own, _ => pure (.identified own)
       -- "The originatorKey algorithm field MUST contain the dh-public-number object identifier with absent parameters" (RFC 3370, 4.1.1).
       | none, some (.dh _ y) => do pure (.key { algorithm := { algorithm := dhPublicNumber }, key := bitsOfOctets (← writeAs algorithmModules.get "PKIX1Algorithms88" "DHPublicKey" (number y)) })
-      | none, some other => .key <$> other.info
-      | none, none => fails
+      | none, _ => throw ⟨"RFC 3370, 4.1.1", "the sender's key is for another agreement"⟩
     let keys ← readers.mapM fun (reader, theirs, random) => do
       let (wrap, kek) ← agreedKey sender theirs algorithm ukm
       let some wrapped := wrap.wrap kek key random | fails
@@ -229,7 +230,7 @@ def AuthenticatedData.open (own : AuthenticatedData) (reader : Reader) (content 
 /-- Authenticated data for some readers (RFC 5652, 9), with a key that somebody has drawn, and with attributes where a hash function is named. -/
 def AuthenticatedData.make (content key : ByteArray) (macAlgorithm : AlgorithmIdentifier) (to : List To) (attributes : Option (AlgorithmIdentifier × List Attribute) := none) (type : List Nat := idData) (originator : Option Material := none) : Result AuthenticatedData := do
   if to.isEmpty then throw ⟨"RFC 5652, 9.1", "the message is for somebody"⟩
-  let authenticatedAttributes ← attributes.mapM fun (digest, all) => do withRequired all (some type) ((← messageDigestOf digest).hash.digest content)
+  let authenticatedAttributes ← attributes.mapM fun (digest, all) => do withRequired all (some type) ((← digestToWrite digest).hash.digest content)
   let own : AuthenticatedData := { version := 0, originator, recipients := ← to.mapM (·.recipient key), macAlgorithm, digestAlgorithm := attributes.map (·.1), content := { type, content := some content }, authenticatedAttributes, mac := .empty }
   return { own with version := own.versionFor, mac := hmac (← macOf macAlgorithm) key (← own.macOctets content) }
 

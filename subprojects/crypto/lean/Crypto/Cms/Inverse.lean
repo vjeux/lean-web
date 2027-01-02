@@ -342,7 +342,16 @@ theorem DigestedData.verify_make {content : ByteArray} {algorithm : Pkix.Algorit
   · next hash named =>
     simp only [Except.ok.injEq] at h
     subst h
-    simp [DigestedData.verify, named, bind, Except.bind, pure, Except.pure]
+    have read : messageDigestOf algorithm = .ok hash := by
+      simp only [digestToWrite, bind, Except.bind, pure, Except.pure] at named
+      split at named
+      · simp at named
+      · next own read =>
+        split at named
+        · simp [throw, throwThe, MonadExceptOf.throw] at named
+        · simp only [Except.ok.injEq] at named
+          rw [read, named]
+    simp [DigestedData.verify, read, bind, Except.bind, pure, Except.pure]
 
 end Cms
 

@@ -38,6 +38,13 @@ def signatureOf (own digest : AlgorithmIdentifier) : Result SignatureAlgorithm :
     | _ => pure ()
     return algorithm
 
+/-- The same for whoever makes a signature. A reader takes RSA's identifiers also without parameters, as RFC 4055, 5 asks for those that name a hash function, and a writer doesn't leave them out: for all of them "the AlgorithmIdentifier parameters field MUST be NULL" (RFC 3370, 3.2). -/
+def signatureToWrite (own digest : AlgorithmIdentifier) : Result SignatureAlgorithm := do
+  let _ ← digestToWrite digest
+  let algorithm ← signatureOf own digest
+  if algorithm matches .pkcs1 _ then if own.parameters.isNone then throw ⟨"RFC 3370, 3.2", "the parameters have to be NULL"⟩
+  return algorithm
+
 /-! ## Verification -/
 
 /-- What is digested for a signature: the content by itself, "[o]nly the octets comprising the value of the eContent OCTET STRING", or, where attributes are signed, "the complete DER encoding of the SignedAttrs value" (RFC 5652, 5.4). -/
@@ -169,7 +176,7 @@ def Signer.sign (own : Signer) (type : Option (List Nat)) (content : ByteArray) 
   let signedAttributes ← own.attributes.mapM (withRequired · type (hash.hash.digest content))
   let info : SignerInfo := { version := own.identifier.signerVersion, signer := own.identifier, digestAlgorithm := own.digestAlgorithm, signedAttributes, signatureAlgorithm := own.signatureAlgorithm, signature := .empty, unsignedAttributes := own.unsignedAttributes }
   checkAttributes info type (hash.hash.digest content)
-  let some signature := signWith (← signatureOf own.signatureAlgorithm own.digestAlgorithm) own.key (← info.signedOctets content) own.random | throw ⟨"RFC 5652, 5.5", "the key signs nothing with this algorithm"⟩
+  let some signature := signWith (← signatureToWrite own.signatureAlgorithm own.digestAlgorithm) own.key (← info.signedOctets content) own.random | throw ⟨"RFC 5652, 5.5", "the key signs nothing with this algorithm"⟩
   return { info with signature }
 
 /-- Signed data over a content (RFC 5652, 5), which the message has or leaves out (5.2). The hash functions of all signers are named in front (5.1), each once. With an `element` it is a message of PKCS #7, whose content is that element with these octets inside: "Implementations MAY examine the value of the
@@ -200,7 +207,7 @@ def DigestedData.verify (own : DigestedData) (content : Option ByteArray := none
 
 /-- "The message-digest algorithm and the message digest are collected together with the content into a DigestedData value" (RFC 5652, 7). -/
 def DigestedData.make (content : ByteArray) (digestAlgorithm : AlgorithmIdentifier) (type : List Nat := idData) : Result DigestedData := do
-  let own : DigestedData := { version := 0, digestAlgorithm, content := { type, content := some content }, digest := (← messageDigestOf digestAlgorithm).hash.digest content }
+  let own : DigestedData := { version := 0, digestAlgorithm, content := { type, content := some content }, digest := (← digestToWrite digestAlgorithm).hash.digest content }
   return { own with version := own.versionFor }
 
 end Crypto.Cms

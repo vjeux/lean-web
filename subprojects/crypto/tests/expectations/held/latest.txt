@@ -28,6 +28,7 @@ run cms_readers
 run cms_signatures
 run cms_signing_certificates
 run cms_wraps
+run cms_writers
 run cose_key_cases
 run curve_signature_cases
 run curves_are_valid

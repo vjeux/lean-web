@@ -218,4 +218,28 @@ def reader_cases (_ : Unit) : Bool :=
   breaks "RFC 5652, 9.1" (AuthenticatedData.make text key { algorithm := idHmacSha1 } []) && breaks "spec 063 FR18" (AuthenticatedData.make text key { algorithm := [1, 2, 3] } to) &&
   breaks "RFC 3370, 6.1" (macOf { algorithm := idHmacSha1, parameters := some .empty }) && (macOf { algorithm := idHmacSha1, parameters := some nullParameters }).toBool
 
+/-- spec 063 FR20: what no message is made with, though a reader takes the first two: MD5 and RSA's identifiers without NULL (RFC 3370, 2.2 and 3.2), keys of another agreement beside the two identifiers of X9.42's (RFC 3370, 4.1.1 and 4.1.2), and a key of two keys over one of three (RFC 3217, 3). -/
+def writer_cases (_ : Unit) : Bool :=
+  let bare (algorithm : List Nat) : AlgorithmIdentifier := { algorithm }
+  let whole (algorithm : List Nat) : AlgorithmIdentifier := { algorithm, parameters := some nullParameters }
+  let md5 := [1, 2, 840, 113549, 2, 5]
+  let wrap : KeyWrap := .of .aes 16 false
+  let coded (digest : AlgorithmIdentifier) : Result AuthenticatedData := AuthenticatedData.make text (zeros 16) { algorithm := idHmacSha1 } [.symmetric .empty (zeros 16) wrap .empty] (some (digest, []))
+  -- The digest of a message, of a signature and of authenticated data.
+  breaks "RFC 3370, 2.2" (DigestedData.make text (bare md5)) && breaks "RFC 3370, 2.2" ({ signer with digestAlgorithm := bare md5 }.sign (some idData) text) && breaks "RFC 3370, 2.2" (coded (bare md5)) &&
+  ({ signer with digestAlgorithm := whole md5 }.sign (some idData) text).toBool && (coded (whole md5)).toBool && (match DigestedData.make text (whole md5) with
+    | .error _ => false
+    | .ok own => own.verify.toBool && { own with digestAlgorithm := bare md5 }.verify.toBool) &&
+  -- With NULL it goes on to the key, which is none of RSA's.
+  [rsaEncryption, [1, 2, 840, 113549, 1, 1, 11]].all (fun id => breaks "RFC 3370, 3.2" ({ signer with signatureAlgorithm := bare id }.sign (some idData) text) && breaks "RFC 5652, 5.5" ({ signer with signatureAlgorithm := whole id }.sign (some idData) text) && (signatureOf (bare id) sha256).toBool) &&
+  -- Two keys of X25519 have a secret, and none by these identifiers.
+  (let (secret, theirs) := (PrivateKey.x25519 (ofNatBE 32 (2 ^ 200 + 7)), half (.x25519 (ofNatBE 32 (2 ^ 201 + 9))))
+   let algorithm (id : List Nat) : AlgorithmIdentifier := { algorithm := id, parameters := (wrap.identifier >>= writeAlgorithm).toOption }
+   (agree? secret theirs).isSome && breaks "RFC 3370, 4.1.1" (agreedKey secret theirs (algorithm idEphemeralStatic) none) && breaks "RFC 3370, 4.1.2" (agreedKey secret theirs (algorithm idStaticStatic) (some (zeros 64))) &&
+   breaks "RFC 3370, 4.1.1" ((To.agreement secret none none wrap [(.subjectKey .empty, theirs, .empty)]).recipient (zeros 16))) &&
+  (let one (n : Nat) : ByteArray := tabulate 8 fun i => (8 * n + 6 * i).toUInt8
+   let (two, three) := (one 1 ++ one 2 ++ one 1, one 1 ++ one 2 ++ one 3)
+   let over (kek key : ByteArray) : Bool := (KeyWrap.tripleDes.wrap kek key (zeros 8)).isSome
+   !over two three && over two two && over three three && over three two)
+
 end Crypto.Test.Cms

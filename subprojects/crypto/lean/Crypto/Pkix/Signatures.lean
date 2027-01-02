@@ -67,6 +67,10 @@ def signatureAlgorithmOf (own : AlgorithmIdentifier) : Option (Result SignatureA
   else if let some set := slhDsaSets.lookup id then some do noParameters own "RFC 9909, 3"; return .slhDsa set
   else none
 
+/-- The same for whoever signs, who leaves the parameters of RSA's identifiers in, though a reader takes them without: "the parameters MUST be NULL" (RFC 4055, 5), and for MD5 and SHA-1 "the parameters component of that type SHALL be the ASN.1 type NULL" (RFC 3279, 2.2.1). -/
+def signatureAlgorithmToWrite (own : AlgorithmIdentifier) : Option (Result SignatureAlgorithm) :=
+  if own.parameters.isNone && (pkcs1Algorithms.lookup own.algorithm).isSome then some (throw ⟨"RFC 4055, 5", "the parameters have to be NULL"⟩) else signatureAlgorithmOf own
+
 /-- What can be left open about signatures, for the profiles (spec 063 FR16). -/
 structure SignatureRule where
   /-- Whether RSASSA-PKCS1-v1_5 also takes a DigestInfo without parameters (`Rsa.pkcs1Verify`): "Implementations MUST accept the parameters being absent as well as present" (RFC 4055, 5) says it of the

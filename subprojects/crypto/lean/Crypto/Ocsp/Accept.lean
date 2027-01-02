@@ -216,7 +216,7 @@ def Request.wrongForLightweight (own : Request) : List Fault :=
 /-- "If the request is signed, the requestor SHALL specify its name in the requestorName field", and "the requestor MAY include certificates that help the OCSP responder verify the requestor's signature" (RFC 6960, 4.1.2). -/
 def Request.sign (own : Request) (requestor : GeneralName) (key : PrivateKey) (algorithm : AlgorithmIdentifier) (certificates : Option (List Pkix.Certificate) := none) (random : ByteArray := .empty) : Result Request := do
   let own := { own with requestor := some requestor }
-  let some by_ := signatureAlgorithmOf algorithm | Cms.lacks "signature" algorithm.algorithm
+  let some by_ := signatureAlgorithmToWrite algorithm | Cms.lacks "signature" algorithm.algorithm
   let some signature := Cms.signWith (← by_) key (← own.signedOctets) random | throw ⟨"RFC 6960, 4.1.2", "the key signs nothing with this algorithm"⟩
   return { own with signature := some { algorithm, signature := bitsOfOctets signature, certificates } }
 
@@ -289,7 +289,7 @@ def Responder.sign (own : Responder) (responses : List SingleResponse) (extensio
   -- "The responder SHOULD NOT include responseExtensions" that it has none of (RFC 9919, 3.2.1).
   let extensions := if extensions.isEmpty then none else some extensions
   let signed ← writeType "ResponseData" (dataValue responder now responses extensions)
-  let some by_ := signatureAlgorithmOf algorithm | Cms.lacks "signature" algorithm.algorithm
+  let some by_ := signatureAlgorithmToWrite algorithm | Cms.lacks "signature" algorithm.algorithm
   let some signature := Cms.signWith (← by_) own.key signed random | throw ⟨"RFC 6960, 4.2.1", "the key signs nothing with this algorithm"⟩
   return { responder, producedAt := now, responses, extensions, algorithm, signature := bitsOfOctets signature, certificates := if own.includesSigner then some [own.signer] else none, signed }
 
