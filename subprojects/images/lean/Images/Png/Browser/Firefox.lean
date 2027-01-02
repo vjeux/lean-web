@@ -1,6 +1,7 @@
 /- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/. Here it is in
 `spec-data/firefox/162.0.2/LICENSE.md`. What is from Skia and from libpng is under their licenses, which are in `spec-data/skia/m159/LICENSE.md` and `spec-data/libpng/1.6.59/LICENSE.md`. -/
 import Images.Browser.Firefox
+import Images.Exif.Browser.Firefox
 import Images.Png.Browser.Gamma
 import Images.Png.Browser.Libpng
 
@@ -79,7 +80,48 @@ def open? (data : ByteArray) : Option Opened := do
   let size := own.chunks.foldl (fun n c => n + 12 + c.length) 8
   return { own with said, begins, change? := changeOf? said, endsWithControl := size = data.size && own.chunks.back?.any (nameOf ·.type = "fcTL") }
 
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L595-L611
+/-- What its `eXIf` says to a page: the way up, and the size of an element by the resolution. One with `acTL` isn't asked. -/
+def Opened.exif (own : Opened) : Images.Exif.Said := match own.said.exif, own.begins.counts with
+  | some data, none => (Images.Exif.Browser.firefox? data 0 own.header.width own.header.height).getD {}
+  | _, _ => {}
+
 /-! ## Interlaced images -/
+
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L740-L749
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L838-L935
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/media/libpng/pngpread.c#L767-L1039
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/media/libpng/pngrutil.c#L4628-L4880
+/-- The pixels of an interlaced image that Exif turns, before it is turned. Firefox doesn't ask libpng to put the passes together then, so that every row of a pass becomes a row of the image, and each pass begins with the first one again. Behind the pixels of the pass stands what libpng's buffer, which is 0 at first, still has: of 16 bits that have become 8, and of rows before. -/
+def unwoven (s : Said) (colors : Colors) (isCorrected isGray : Bool) (lines : ByteArray) (done : Nat) : Array UInt32 :=
+  let h := s.header
+  let bytes (start k : Nat) : List UInt8 :=
+    let c := colors.pixel lines start k
+    (if isGray then [c.toUInt8] else [(c >>> 16).toUInt8, (c >>> 8).toUInt8, c.toUInt8]) ++ if s.hasAlpha then [(c >>> 24).toUInt8] else []
+  let wide (start k : Nat) : List UInt8 :=
+    let two (i : Nat) : List UInt8 := let v := sampleAt 16 lines start i; [(v / 256).toUInt8, v.toUInt8]
+    let tone (i : Nat) : List UInt8 := if isCorrected then let t := colors.tones.wide (sampleAt 16 lines start i); [t, t] else two i
+    let gray (i : Nat) : List UInt8 := if isGray then tone i else tone i ++ tone i ++ tone i
+    let clear : List UInt8 := if s.hasAlpha then let a := (colors.pixel lines start k >>> 24).toUInt8; [a, a] else []
+    match h.type with
+    | .greyscale => gray k ++ clear
+    | .greyscaleWithAlpha => gray (2 * k) ++ two (2 * k + 1)
+    | .truecolor => tone (3 * k) ++ tone (3 * k + 1) ++ tone (3 * k + 2) ++ clear
+    | .truecolorWithAlpha => tone (4 * k) ++ tone (4 * k + 1) ++ tone (4 * k + 2) ++ two (4 * k + 3)
+    | .indexedColor => []
+  let size := (if isGray then 1 else 3) + if s.hasAlpha then 1 else 0
+  let over (new old : ByteArray) : ByteArray := new ++ old.extract new.size old.size
+  let go := (linesOf h).foldl (init := (Array.replicate (h.width * h.height) (0 : UInt32), (⟨.replicate (8 * h.width) 0⟩ : ByteArray), 0, done)) fun (out, row, start, left) one =>
+    let here := min left one.rows
+    let (out, row) := here.fold (init := (out, row)) fun y _ (out, row) =>
+      let made (f : Nat → Nat → List UInt8) : ByteArray := ⟨((List.range one.pixels).flatMap (f (start + y * one.bytes))).toArray⟩
+      let row := over (made bytes) (if h.bitDepth = 16 then over (made wide) row else row)
+      let at_ (i : Nat) : UInt8 := row[i]?.getD 0
+      (h.width.fold (init := out) fun x _ out =>
+        let (i, a) := (size * x, if s.hasAlpha then at_ (size * x + size - 1) else 255)
+        out.set! (y * h.width + x) (if isGray then argb a (at_ i) (at_ i) (at_ i) else argb a (at_ i) (at_ (i + 1)) (at_ (i + 2))), row)
+    (out, row, start + one.rows * one.bytes, left - here)
+  go.1
 
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/SurfaceFilters.h#L1359-L1362
 /-- A color between two others, `k` of `n` parts from the first: each of its bytes without what is behind the point (`InterpolateByte`). -/
@@ -185,7 +227,8 @@ def kept (own : Opened) (h : Header) (run : Run) (isFrame : Bool := false) : Kep
   let seen : UInt32 → UInt32 := match own.change? with | some c => fun v => multiply (c.change v) | none => multiply
   let change (all : Array UInt32) : Array UInt32 := converted (fun c => if c >>> 24 = 0 then ground else seen c) all
   let (pixels, next) :=
-    if read.isWhole || isFrame || !h.interlaced then (change (paint h pixel 0 read.count), next)
+    if h.interlaced && own.exif.way ≠ {} then (change (unwoven s colors (gamma.any Libpng.isCorrected) isGrayFirst read.lines read.count), next)
+    else if read.isWhole || isFrame || !h.interlaced then (change (paint h pixel 0 read.count), next)
     -- The colors are interpolated as they stand there: behind what changes them and multiplied by alpha, where a picture has one, and before that otherwise, but for a profile for gray.
     else if s.hasAlpha then interpolated h (fun start k => seen (pixel start k)) ground ground read.count (if own.change?.isSome && !isGrayFirst then 2 else 1)
     else if isGrayFirst then interpolated h (fun start k => seen (pixel start k)) ground ground read.count 0
@@ -340,7 +383,7 @@ def Opened.still (own : Opened) : Picture :=
   let pixels := match walk.frames.getLast? with
     | some (_, run) => if ending = .lost then .replicate (h.width * h.height) 0 else let image := kept own h run; if own.said.hasAlpha then converted divided image.pixels else image.pixels
     | none => #[]
-  { width := h.width, height := h.height, pixels }
+  turned own.exif.way { width := h.width, height := h.height, pixels }
 
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L417-L457
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L1000-L1078
@@ -372,7 +415,7 @@ def Opened.frames (own : Opened) : List (fcTL × Option Picture) × Picture :=
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsPNGDecoder.cpp#L300-L312
 /-- What a page has of a file. -/
 def film? (data : ByteArray) : Option Film := (open? data).map fun own => match own.begins.counts with
-  | none => { still := own.still }
+  | none => { still := own.still, size? := own.exif.size? }
   | some (_, plays) =>
     let show_ (p : Picture) : Picture := { p with pixels := converted divided p.pixels }
     let (all, still) := own.frames

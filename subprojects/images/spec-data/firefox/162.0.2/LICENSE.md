@@ -4,13 +4,14 @@ These parts of the repository are ported from [Firefox](https://github.com/mozil
 
 - `Images.Browser.Firefox`: `divided`, from `gfx/2d/Swizzle.cpp`;
 - `Images.Png.Browser.Firefox`, from `image/decoders/nsPNGDecoder.cpp`, `image/Decoder.cpp`, `image/SurfaceFilters.h` and `image/imgFrame.cpp`;
+- `Images.Exif.Browser.Firefox`, from `image/decoders/EXIF.cpp`;
 - what is for Firefox in `Images.Jpeg.Browser`, from `image/decoders/nsJPEGDecoder.cpp`;
 - `Images.Gif.Browser.Firefox`, from `image/decoders/nsGIFDecoder2.cpp`, `image/Decoder.cpp` and `image/SurfaceFilters.h`;
 - `Images.Bmp.Browser.Firefox`, from `image/decoders/nsBMPDecoder.cpp` and `image/decoders/nsICODecoder.cpp`.
 
 The changes: they are written in Lean, on values that do not change, and have only what a page can see of a file: its picture, its frames with their times, and its size.
 
-The files of these four modules, `Browser/Firefox.lean`, `Png/Browser/Firefox.lean`, `Gif/Browser/Firefox.lean` and `Bmp/Browser/Firefox.lean` in `lean/Images/`, and the parts of `Jpeg/Browser.lean` there that are named, are under the notice and license below, and not under the MIT license of the rest of the repository. What they have from other projects is under the notices of these, too.
+The files of these five modules, `Browser/Firefox.lean`, `Exif/Browser/Firefox.lean`, `Png/Browser/Firefox.lean`, `Gif/Browser/Firefox.lean` and `Bmp/Browser/Firefox.lean` in `lean/Images/`, and the parts of `Jpeg/Browser.lean` there that are named, are under the notice and license below, and not under the MIT license of the rest of the repository. What they have from other projects is under the notices of these, too.
 
 This Source Code Form is subject to the terms of the Mozilla Public
 License, v. 2.0. If a copy of the MPL was not distributed with this

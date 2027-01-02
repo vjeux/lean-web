@@ -1,5 +1,6 @@
 /- Ported from Skia and from Chromium, and under their licenses, which are in `spec-data/skia/m159/LICENSE.md` and `spec-data/chromium/159.0.8154.112/LICENSE.md`. -/
 import Images.Browser.Chromium
+import Images.Exif.Browser.Chromium
 import Images.Png.Browser.Crate
 import Images.Png.Browser.Order
 
@@ -49,6 +50,10 @@ def changeOf (s : Said) : Change :=
   let peak := (([s.brightest, s.brightestSeen].filterMap id).find? (0 < ·)).map fun v => v.toFloat32 / 10000
   (own?.map fun p => Change.of p s.hasAlpha (peak.getD 1000)).getD {}
 
+-- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkPngRustCodec.cpp#L359-L369
+/-- The way up that its `eXIf` says. Blink takes no size from it. -/
+def wayOf (s : Said) : Raster.Orientation := (s.exif.map fun data => (Images.Exif.Browser.chromium data s.header.width s.header.height).way).getD {}
+
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkPngRustCodec.cpp#L436-L474
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkPngRustCodec.cpp#L654-L689
 -- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/skia/skia_image_decoder_base.cc#L69-L129
@@ -59,7 +64,7 @@ def open? (data : ByteArray) : Option (Opened ⊕ Nat × Nat) := do
   let h := own.header
   let said := (← own.front.foldlM (init := ({ said := { header := h } } : Crate)) Crate.chunk).said
   guard (h.width ≤ 1000000 && h.height ≤ 1000000 && h.width * h.height < 2 ^ 29)
-  return if h.type = .indexedColor && said.palette.isNone then .inr (h.width, h.height) else .inl { own with said, change := changeOf said }
+  return if h.type = .indexedColor && said.palette.isNone then .inr ((wayOf said).size h.width h.height) else .inl { own with said, change := changeOf said }
 
 /-! ## Pictures -/
 
@@ -107,7 +112,7 @@ def kept (own : Opened) (h : Header) (run : Run) (start : Nat) (ends : List Nat)
 /-- The static image. -/
 def Opened.still (own : Opened) : Picture :=
   let (_, _, pixels) := kept own own.header own.run own.start (endsOf own.run)
-  { width := own.header.width, height := own.header.height, pixels := if own.said.hasAlpha then converted raised pixels else pixels }
+  turned (wayOf own.said) { width := own.header.width, height := own.header.height, pixels := if own.said.hasAlpha then converted raised pixels else pixels }
 
 /-! ## Frames -/
 
@@ -169,7 +174,7 @@ def film? (data : ByteArray) : Option Film := (open? data).map fun
         | some (isMultiplied, draw) => fun c => raised (draw (if isMultiplied then multiplied c else c))
         | none => fun c => raised (multiplied c)
       let framed : UInt32 → UInt32 := (own.change.framed?.map fun draw c => raised (draw (multiplied c))).getD seen
-      let show_ (f : UInt32 → UInt32) (p : Picture) : Picture := { p with pixels := converted f p.pixels }
+      let show_ (f : UInt32 → UInt32) (p : Picture) : Picture := turned (wayOf own.said) { p with pixels := converted f p.pixels }
       let (all, still) := own.frames crate count
       { still := show_ seen still, frames := all.map fun (c, p) => { picture? := p.map (show_ framed), milliseconds := timeOf c }, plays := if count = 1 then some 1 else if plays = 0 then none else some plays }
     | _, _ => { still := own.still }

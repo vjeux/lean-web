@@ -569,6 +569,14 @@ lean = ["Images.Jpeg", "Images.Gen.Jpeg"]
 [jpeg.comparisons]
 "images/jpeg" = "files of every process, sampling, precision and way of coding that a program writes, whole and damaged, and the 3,258 seeds of libjpeg-turbo's fuzzers, in Chromium, Firefox and WebKit, and in libjpeg-turbo where no browser reads them"
 
+[cipa-dc-008]
+# Which way up a picture is, and how large by its resolution: all that a page sees of Exif.
+lean = ["Images.Exif", "Images.Jpeg.Exif"]
+suites = "none: CIPA publishes no tests of it. `exif-orientation-examples`, one file for each way up and two shapes, are in `images/jpeg`"
+
+[cipa-dc-008.comparisons]
+"images/exif" = "JPEG and PNG files with directories and entries of every type, count and place, whole and damaged, with resolutions that fit the size, nearly fit it or don't, in Chromium, Firefox and WebKit"
+
 [png]
 lean = ["Images.Png", "Images.Gen.Png"]
 

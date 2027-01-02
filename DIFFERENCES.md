@@ -3000,6 +3000,19 @@ The reference is PNG's third edition of June 24 2025. What the browsers do each 
 - **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
 - **Tests**: `the_last_control_in_front_of_the_image_counts`; `tests/profiles/png/two-controls-in-front-of-the-image.case`.
 
+## Exif
+
+The reference is CIPA DC-008, edition 2024, whose sentences are called by their numbers, for the text may not be quoted. What the browsers do each in its own way is in [docs/disagreements.md](docs/disagreements.md#cipa-dc-008-exif): there the text's answer stays.
+
+### A picture is not cut to the valid size that Exif gives (CIPA DC-008 4.8.1.2)
+
+- **The reference**: it is recommended that a reader cuts a picture on the right and below, where the width and the height that Exif gives are smaller than those of the file (units 1 to 3).
+- **Here**: the whole picture is shown. The two numbers count only where they go with the resolution (HTML §4.8.4.3.6), and then an element has that size.
+- **Why**: no browser cuts it.
+- **All three browsers** show all of it: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, run on Jan 2 2027 with a picture of 24 by 16 pixels for which Exif says 20 by 12.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `cipa-dc-008/4.8.1.2/3/1` of the suite `images/examples`.
+
 ## Pictures and geometry
 
 ### `fromFloat64Array` takes 16 numbers (Geometry Interfaces 1 §6.3, step 2)

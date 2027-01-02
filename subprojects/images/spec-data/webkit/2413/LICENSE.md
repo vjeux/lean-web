@@ -9,7 +9,7 @@ These parts of the repository are ported from [WebKit](https://github.com/WebKit
 | `floored` in `Images.Browser.Webkit`, and `overStore` in `Images.Png.Browser.Webkit` | `graphics/ImageBackingStore.h` | the third |
 | `Images.Gif.Browser.Webkit`: `State`, `valuesOf`, `loops`, `blocks`, `read?` and `fillOf` | `image-decoders/gif/GIFImageReader.cpp` | the fourth |
 | all else of `Images.Png.Browser.Webkit` | `image-decoders/png/PNGImageDecoder.cpp` | the fifth |
-| what is for WebKit in `Images.Jpeg.Browser` | `image-decoders/jpeg/JPEGImageDecoder.cpp` | the sixth |
+| `Images.Exif.Browser.Webkit`, and what is for WebKit in `Images.Jpeg.Browser` | `image-decoders/jpeg/JPEGImageDecoder.cpp` | the sixth |
 | the bound of 14 bytes in `Images.Gif.Browser.Webkit` | `image-decoders/ScalableImageDecoder.cpp` | the seventh |
 
 The changes: they are written in Lean, on values that do not change, and have only what a page can see of a file: its picture, its frames with their times, and its size.

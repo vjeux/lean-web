@@ -24,15 +24,15 @@ run wuffs
 fail (docs/disagreements.md, png/header-with-a-wrong-sum): PngSuite: it ends with `fatal`
   pngsuite/xhdn0g08
 
-fail (docs/disagreements.md, png/interlaced-and-cut): Wuffs: another sum
-  wuffs/hippopotamus.interlaced.truncated.png
-
 fail (docs/disagreements.md, png/first-frame-with-too-few-data): Wuffs: another sum
   chromium/empty-frame.png
 
 fail (docs/disagreements.md, png/frame-over-what-lets-through): Wuffs: another sum
   chromium/apng24.png
   chromium/apng26.png
+
+fail (docs/disagreements.md, png/interlaced-and-cut): Wuffs: another sum
+  wuffs/hippopotamus.interlaced.truncated.png
 
 fail (docs/disagreements.md, png/ending-webkit-data-behind-the-image): it gives 5a5a5aff, 100 ms 5a5a5aff
   rows/ending-webkit-data-behind-the-image/webkit

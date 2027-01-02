@@ -1,0 +1,166 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+4.5.2/1 out nothing that a browser or Node does reaches it
+4.5.2/2 out nothing that a browser or Node does reaches it
+4.5.2/3 out nothing that a browser or Node does reaches it
+4.5.2/4 out nothing that a browser or Node does reaches it
+4.5.2/5 reader
+4.5.2/6 reader
+4.5.2/7 head
+4.5.2/8 reader
+4.5.2/9 reader
+4.5.2/10 reader
+4.5.2/11 reader
+4.5.2/12 reader
+4.5.2/13 reader
+4.5.2/14 reader
+4.5.2/15 reader
+4.5.2/17 Images.Exif.header?
+4.5.2/18 Images.Exif.attributes?
+4.5.2/19 out it is for whoever writes a file, and a reader takes any
+4.5.2/20 reader
+4.5.2/21 Images.Exif.ByteOrder, Images.Exif.header?
+4.5.2/22 Images.Exif.header?
+4.5.2/23 Images.Exif.header?
+4.5.2/24 Images.Exif.header?
+4.5.4/1 out it is for whoever writes a file, and a reader takes any
+4.5.4/2 Images.Jpeg.Exif.structure?
+4.5.4/3 out it is for whoever writes a file, and a reader takes any
+4.5.4/4 out it is for whoever writes a file, and a reader takes any
+4.5.4/5 out it is for whoever writes a file, and a reader takes any
+4.5.4/6 Images.Jpeg.Exif.structure?
+4.5.4/8 Images.Jpeg.Exif.name, Images.Jpeg.Exif.structure?
+4.5.4/9 out it is for whoever writes a file, and a reader takes any
+4.5.4/10 Images.Exif.attributes?
+4.5.4/11 Images.Exif.attributes?
+4.5.4/12 out nothing that a browser or Node does reaches it
+4.5.4/13 reader
+4.6.2/1 Images.Exif.Tiff.directory
+4.6.2/2 reader
+4.6.2/3 Images.Exif.Field, Images.Exif.Tiff.field?, Images.Exif.Tiff.directory
+4.6.2/4 Images.Exif.Field, Images.Exif.Tiff.field?
+4.6.2/5 Images.Exif.Field, Images.Exif.Tiff.field?
+4.6.2/6 Images.Exif.Field, Images.Exif.Tiff.field?
+4.6.2/7 Images.Exif.Field, Images.Exif.Tiff.field?
+4.6.2/8 head
+4.6.2/9 reader
+4.6.2/10 reader
+4.6.2/11 head
+4.6.2/12 Images.Exif.Field, Images.Exif.find?
+4.6.2/13 reader
+4.6.2/14 head
+4.6.2/15 Images.Exif.FieldType.of?
+4.6.2/16 Images.Exif.FieldType, Images.Exif.FieldType.of?, Images.Exif.FieldType.size
+4.6.2/17 Images.Exif.FieldType, Images.Exif.FieldType.of?, Images.Exif.FieldType.size
+4.6.2/18 out it is for whoever writes a file, and a reader takes any
+4.6.2/19 out it is for whoever writes a file, and a reader takes any
+4.6.2/20 Images.Exif.FieldType, Images.Exif.FieldType.of?, Images.Exif.FieldType.size, Images.Exif.Tiff.whole?
+4.6.2/21 Images.Exif.FieldType, Images.Exif.FieldType.of?, Images.Exif.FieldType.size, Images.Exif.Tiff.ratio?
+4.6.2/22 Images.Exif.Tiff.ratio?
+4.6.2/23 Images.Exif.FieldType, Images.Exif.FieldType.of?, Images.Exif.FieldType.size
+4.6.2/24 Images.Exif.FieldType, Images.Exif.FieldType.of?, Images.Exif.FieldType.size
+4.6.2/25 out nothing that a browser or Node does reaches it
+4.6.2/26 Images.Exif.FieldType, Images.Exif.FieldType.of?, Images.Exif.FieldType.size
+4.6.2/27 out it is for whoever writes a file, and a reader takes any
+4.6.2/28 out it is for whoever writes a file, and a reader takes any
+4.6.2/29 out it is for whoever writes a file, and a reader takes any
+4.6.2/30 reader
+4.6.2/31 head
+4.6.2/32 Images.Exif.Field, Images.Exif.Tiff.whole?
+4.6.2/33 Images.Exif.FieldType.size
+4.6.2/34 Images.Exif.FieldType.size, Images.Exif.Tiff.whole?
+4.6.2/35 Images.Exif.FieldType.size
+4.6.2/36 head
+4.6.2/37 Images.Exif.Tiff, Images.Exif.Tiff.valuesOf?
+4.6.2/38 Images.Exif.Tiff.valuesOf?
+4.6.2/39 Images.Exif.Tiff.valuesOf?
+4.6.2/40 Images.Exif.Tiff.valuesOf?
+4.6.2/41 out it is for whoever writes a file, and a reader takes any
+4.6.2/42 reader
+4.6.3.1/1 reader
+4.6.3.1/2 Images.Exif.ownDirectory?
+4.6.3.1.1/1 Images.Exif.ownDirectory?
+4.6.3.1.1/2 Images.Exif.Tiff.directory
+4.6.3.1.1/3 reader
+4.6.5/1 reader
+4.6.5/2 reader
+4.6.5/3 reader
+4.6.5/4 reader
+4.6.5/5 reader
+4.6.5/6 reader
+4.6.5/7 reader
+4.6.5/8 Images.Exif.attributes?
+4.6.5.1.6/1 reader
+4.6.5.1.6/2 Images.Exif.orientation?, Images.Exif.attributes?, Images.Exif.Attributes.said
+4.6.5.1.6/3 head
+4.6.5.1.6/4 head
+4.6.5.1.6/5 Images.Exif.Attributes.size?
+4.6.5.1.6/6 reader
+4.6.5.1.6/7 reader
+4.6.5.1.6/8 reader
+4.6.5.1.6/10 reader
+4.6.5.1.6/11 reader
+4.6.5.1.6/12 reader
+4.6.5.1.6/16 reader
+4.6.5.1.6/17 Images.Exif.orientation?
+4.6.5.1.6/18 Images.Exif.orientation?
+4.6.5.1.6/19 Images.Exif.orientation?
+4.6.5.1.6/20 Images.Exif.orientation?
+4.6.5.1.6/21 Images.Exif.orientation?
+4.6.5.1.6/22 Images.Exif.orientation?
+4.6.5.1.6/23 Images.Exif.orientation?
+4.6.5.1.6/24 Images.Exif.orientation?
+4.6.5.1.8/1 Images.Exif.attributes?
+4.6.5.1.8/2 out it is for whoever writes a file, and a reader takes any
+4.6.5.1.8/3 Images.Exif.attributes?
+4.6.5.1.9/1 Images.Exif.attributes?
+4.6.5.1.9/2 out it is for whoever writes a file, and a reader takes any
+4.6.5.1.9/3 Images.Exif.attributes?
+4.6.5.1.11/1 Images.Exif.attributes?
+4.6.5.1.11/2 out it is for whoever writes a file, and a reader takes any
+4.6.5.1.11/3 out it is for whoever writes a file, and a reader takes any
+4.6.5.1.11/4 Images.Exif.attributes?, Images.Exif.Attributes.size?
+4.6.6/1 reader
+4.6.6/2 reader
+4.6.6/3 reader
+4.6.6/4 reader
+4.6.6/5 reader
+4.6.6/6 reader
+4.6.6/7 reader
+4.6.6/8 Images.Exif.attributes?
+4.6.6.3.1/1 reader
+4.6.6.3.1/2 out it is for whoever writes a file, and a reader takes any
+4.6.6.3.1/3 out it is for whoever writes a file, and a reader takes any
+4.6.6.3.1/4 reader
+4.6.6.3.1/5 Images.Exif.attributes?
+4.6.6.3.2/1 reader
+4.6.6.3.2/2 out it is for whoever writes a file, and a reader takes any
+4.6.6.3.2/3 out it is for whoever writes a file, and a reader takes any
+4.6.6.3.2/4 reader
+4.6.6.3.2/5 Images.Exif.attributes?
+4.7.2/1 head
+4.7.2/2 Images.Jpeg.Exif.structure?
+4.7.2/3 out it is for whoever writes a file, and a reader takes any
+4.7.2/4 reader
+4.7.2/5 reader
+4.7.2.1/1 Images.Jpeg.Exif.structure?
+4.7.2.2/1 Images.Jpeg.Exif.name, Images.Jpeg.Exif.structure?
+4.7.2.3/1 Images.Jpeg.Exif.name, Images.Jpeg.Exif.structure?
+4.7.2.3/2 Images.Jpeg.Exif.name, Images.Jpeg.Exif.structure?
+4.7.2.3/3 Images.Jpeg.Exif.structure?
+4.7.2.4/1 Images.Exif.attributes?
+4.7.2.4/2 Images.Exif.attributes?
+4.7.2.4/3 out nothing that a browser or Node does reaches it
+4.7.2.5/1 Images.Exif.header?
+4.7.2.5/2 Images.Exif.Tiff
+4.7.2.5/3 reader
+4.7.2.6/1 reader
+4.7.2.6/2 out it is for whoever writes a file, and a reader takes any
+4.8.1.2/1 reader
+4.8.1.2/2 reader
+4.8.1.2/3 out nothing that a browser or Node does reaches it
+4.8.1.2/4 reader
+4.8.1.2/6 reader
+4.8.1.2/7 reader
+4.8.1.2/8 reader
+4.8.4.1/1 Images.Exif.ByteOrder

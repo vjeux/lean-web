@@ -147,6 +147,31 @@ def last (profile : Images.Browser.Profile) : Option (List UInt32) := (Browser.f
 -- some [4294967295, 4294967295, 4294967295]
 ```
 
+**Which way up a picture is,** and how large an element is that shows it, by what a camera has written beside it. `Images.Exif.Structure` reads that as its standard says, in a JPEG file, in the chunk `eXIf` of a PNG file or by itself, and `Images.Exif.Browser` as each of the three browsers does.
+
+```lean
+import Compression.Bytes
+import Images.Exif.Browser.Firefox
+import Images.Jpeg.Exif
+
+open Images.Exif
+
+/-- Two entries about the way up, 6 and 3, and nothing else. -/
+def twice := Compression.hex "4d4d 002a 0000 0008 0002 0112 0003 0000 0001 0006 0000 0112 0003 0000 0001 0003 0000 0000 0000"
+
+-- a quarter of a turn, clockwise: of two entries the first one counts here
+#eval (attributes? twice).map fun own => (own.said 24 16).way.quarters
+-- some 1
+
+-- and the last one in Firefox
+#eval (Browser.firefox? twice 0 24 16).map fun own => own.way.quarters
+-- some 2
+
+-- in a JPEG file it stands behind a name, in a segment for applications
+#eval (Images.Jpeg.Exif.said [(1, Images.Jpeg.Exif.name ++ twice)] 24 16).way.size 24 16
+-- (16, 24)
+```
+
 **A GIF file,** with an image in two colors, written and read again. `play` draws its images one after the other, and gives the screen after each of them with how long it stays.
 
 ```lean

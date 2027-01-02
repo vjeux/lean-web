@@ -1209,10 +1209,11 @@ What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.
 | `png/gamma-behind-one-that-is-none` | A gamma of 0 is “meaningless but could appear by mistake. Decoders should ignore it” (§13.13), and there shall be one chunk (§5.6) | Chromium takes the second one. Firefox and WebKit correct nothing | |
 | `png/gamma-in-a-frame-that-lets-through` | Nothing | In Chromium's `ImageDecoder` the blue of such a pixel is 236, and 234 in an element: it rounds once more before it corrects the gamma. Firefox and WebKit have one way for both | |
 | `png/index-beyond-the-palette` | An index that the palette has no color for is a pixel in opaque black, which is “now required by this specification” (§13.1) | Chromium shows the last color of the palette, in an image and in a frame of an animation. Firefox and WebKit do as the text says | |
-| `png/interlaced-and-turned` | Nothing here: `eXIf` holds Exif (§11.3.4.5), whose own standard has the way up | Chromium turns the image. Firefox puts the passes of an interlaced image together only where it isn't turned: each pass writes from the left edge on, and what it has no pixel for stays as the pass before it left the row. WebKit doesn't read `eXIf` | |
+| `png/interlaced-and-turned` | `eXIf` holds Exif, whose data “should be considered to be of historical value only” (§11.3.4.5). Here they turn nothing | Chromium turns the image. Firefox puts the passes of an interlaced image together only where it isn't turned: each pass writes from the left edge on, and what it has no pixel for stays as the pass before it left the row. WebKit doesn't read `eXIf` | |
 | `png/way-up-of-an-animation` | The same | Chromium turns the element and all frames. Firefox turns no animation, and WebKit doesn't read `eXIf` | |
 | `png/second-exif-behind-one-that-is-none` | There shall be one chunk (§5.6) | Firefox passes over the first one, and turns the image. Chromium takes the first one, which says nothing. WebKit doesn't read `eXIf` | |
 | `png/image-with-too-few-rows` | A scanline that isn't there is an error, and a decoder can “optionally continue displaying any image data already visible to the user” (§13.1) | All three show the first row. The rest is clear in Chromium and WebKit, and white in Firefox | |
+| `png/resolution-of-almost-nothing` | The size that Exif says counts only where it is the one by the resolution (HTML §4.8.4.3.6), and here it is another one | Firefox gives an element a width of 2^31 where the one by the resolution has no place in 32 bits, and Exif says 2^31, too | |
 | `png/interlaced-and-cut` | “One simple yet pleasing effect can be obtained by expanding each received pixel to fill a rectangle covering the yet-to-be-transmitted pixel positions” (§13.10) | Chromium and WebKit do so. Firefox puts a color between two pixels where both are there. Wuffs' sum for its own file `hippopotamus.interlaced.truncated.png` is that of a picture in which each pixel has only its own place | |
 | `png/check-value-of-the-data` | “The zlib check value is useful mainly as a cross-check” (§10.1), and nothing says what a decoder does with another one | Chromium shows both rows. Firefox and WebKit show the first one. The rest is white in Firefox, and clear in WebKit | |
 | `png/image-data-behind-another-chunk` | A misplaced chunk is an error, and a decoder can “optionally continue displaying any image data already visible to the user” (§13.1) | WebKit shows the row that is in the first chunk. In Chromium and Firefox an element stays clear | |
@@ -1228,8 +1229,8 @@ What browsers do otherwise than the text (June 24 2025). Seen in Chromium 159.0.
 | – | An image without `acTL` has the gamma of `gAMA` and the primaries of `cHRM` (§11.3.2) | WebKit has the gamma alone. Firefox looks at primaries only with a gamma, and Chromium too | |
 | – | A sample of 16 bits that is shown with 8 is the nearest one (§13.12) | Chromium and WebKit take its higher byte. Firefox takes the nearest one | |
 | `png/colors-behind-a-needless-palette` | `PLTE` is in no gray image (§11.2.2), and `gAMA` and `cHRM` come before it (§5.6) | WebKit passes over the chunks about colors behind a palette, in a gray image too. Chromium takes them in every image, and Firefox in a gray one | |
-| `png/way-up-said-twice` | Nothing here: `eXIf` holds Exif (§11.3.4.5), whose own standard is not read | In Chromium the first entry for the way up counts, and in Firefox the last one. WebKit doesn't read `eXIf` | |
-| `png/resolution-for-an-inch` | An element is as large as Exif says, where that is its size by the resolution (HTML §4.8.4.3.6) | Only Firefox gives an element of a PNG file that size; Chromium asks for it only in JPEG files, and WebKit doesn't look | |
+| `png/way-up-said-twice` | `eXIf` holds Exif, whose data “should be considered to be of historical value only” (§11.3.4.5). Here they turn nothing | In Chromium the first entry for the way up counts, and in Firefox the last one. WebKit doesn't read `eXIf` | |
+| `png/resolution-for-an-inch` | An element is as large as Exif says, where that is its size by the resolution (HTML §4.8.4.3.6), and PNG calls these data “of historical value only” (§11.3.4.5) | Only Firefox gives an element of a PNG file that size; Chromium asks for it only in JPEG files, and WebKit doesn't look | |
 
 ## ITU-T T.81, T.871 and T.872, JPEG
 
@@ -1260,12 +1261,6 @@ What browsers do with JPEG files otherwise than the texts, or where these say no
 | `jpeg/code-of-nothing-but-ones` | No table has such a code (T.81, annex C) | The file shows nothing | |
 | `jpeg/parts-of-a-profile-swapped` | Parts of a profile follow each other (T.872 §6.5.2), and by the ICC each has its number | Chromium and Firefox put them in the order of their numbers. WebKit takes them as they come | |
 | `jpeg/part-of-a-profile-twice` | The same | Chromium takes as many parts as the first one says there are. Firefox uses no such profile, and WebKit one with more bytes than it says | |
-| `jpeg/way-up-said-twice` | Nothing here: Exif's own standard is not read | In Chromium and WebKit the first entry counts, and in Firefox the last one | |
-| `jpeg/way-up-in-the-directory-of-exif` | The same | WebKit doesn't look there | |
-| `jpeg/way-up-in-a-second-segment` | The same | Only WebKit looks at another segment | |
-| `jpeg/way-up-that-is-none` | The same | Chromium goes on to the next entry. In Firefox such an entry ends the directory, and in WebKit it is the one that counts, and says nothing | |
-| `jpeg/resolution-for-an-inch` | An element is as large as Exif says, where that is the size by the resolution (HTML §4.8.4.3.6) | WebKit doesn't look at it. The others compare rounded numbers, so that a size that fits only nearly counts, too | |
-| `jpeg/resolution-for-a-centimeter` | Only one for an inch counts (the same) | Firefox takes one for a centimeter, too, with one pixel of CSS for 1/72 of an inch | |
 | `jpeg/hundred-scans` | No limit | Chromium shows nothing of a file with 100 scans, and Firefox none with 1,000. Wuffs stops behind 32 | |
 | `jpeg/byte-behind-the-first-marker` | A file goes on with a marker (T.81 §B.1.1, §B.2.1) | Chromium and WebKit look at three bytes before they take it for a JPEG file | |
 | `jpeg/unknown-marker` | Some markers are kept for later (T.81, table B.1). Here they are passed over | Chromium and WebKit refuse the file where one comes in front of the first scan | |
@@ -1277,6 +1272,28 @@ What browsers do with JPEG files otherwise than the texts, or where these say no
 | – | A picture of a brighter and a darker screen in one file, by ISO 21496-1 | Chromium draws the picture for the darker screen, also where the one that the file begins with is the brighter one. Firefox and WebKit show the first one | `chromium` |
 | – | Samples can have 12 bits (T.81, table B.2) | Chromium and Firefox show nothing of them, and WebKit refuses the file | |
 | – | The sides of a picture have up to 65,535 samples (T.81 §B.2.2) | No browser shows one of 2 GB and more, with four bytes for each pixel, or with a side of more than 65,500 | |
+
+## CIPA DC-008, Exif
+
+What browsers do otherwise than the text, edition 2024, or where it says nothing: which way up a picture is, and how large an element is that shows it. Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 on Jan 1 and 2 2027 with the files of `subprojects/images/spec-data/cipa-dc-008/2024/examples.txt`, which the suite `images/examples` has with the text's answer, and with 17,707 other JPEG and PNG files that were made for this, 14,000 of them with directories and entries by chance. `Images.Exif.Browser` gives the size that each element had, and its pixels where it wasn't drawn in another size than that of its picture. Firefox goes through a directory again for each entry that leads there, 17 deep: it shows `tests/profiles/jpeg/directory-that-points-to-itself`, a file of 235 bytes whose directory has four entries that lead to itself, as the others do and after 172 seconds, and of one with six such entries it had shown nothing after ten minutes. That file alone has no answer. Our profile goes through each directory once for each depth, and shows both at once. The sentences are called by their numbers, for the text may not be quoted.
+
+| Case | What the text says | What each does | `not yet` |
+|---|---|---|---|
+| – | The way up stands in the first directory (4.6.5/8, 4.6.9.1/3), and Exif's own has no such entry (4.6.6, unit 2 and the next 16; 4.6.9.1/7); `cipa-dc-008/4.6.5/8/2` | Chromium and Firefox take it from Exif's own directory, too. WebKit doesn't look there | |
+| – | So does the resolution (the same); `cipa-dc-008/4.6.5/8/4` | Chromium and Firefox take it from Exif's own directory, too. WebKit doesn't look at it anywhere | |
+| – | The width and the height stand in Exif's own directory (4.6.6/8), and the first one has no such entry (4.6.5/8); `cipa-dc-008/4.6.6/8/2` | Chromium and Firefox take them from the first directory, too. WebKit doesn't look at them anywhere | |
+| `jpeg/way-up-said-twice` | No entry stands twice, for they ascend (4.6.2, units 12 and 41), and nothing is said of a file where one does. Here the first right one counts | In Chromium and WebKit the first entry counts, and in Firefox the last one | |
+| `jpeg/way-up-in-the-directory-of-exif` | The way up stands in the first directory (4.6.5/8) | Chromium and Firefox take it from Exif's own directory, too. WebKit doesn't look there | |
+| `jpeg/way-up-in-a-second-segment` | One segment is Exif's (4.5.4/2, 4.7.2.1/1) | Only WebKit looks at another segment where the first one says nothing of the way up | |
+| `jpeg/way-up-that-is-none` | The numbers are 1 to 8 (4.6.5.1.6/2), and nothing is said of a file with another one. Here it says nothing, and the next entry counts | Chromium goes on to the next entry. In Firefox such an entry ends the directory, and in WebKit it is the one that counts, and says nothing | |
+| `jpeg/resolution-for-an-inch` | An element is as large as Exif says, where that is the size by the resolution (HTML §4.8.4.3.6) | WebKit doesn't look at it | |
+| `jpeg/resolution-that-nearly-fits` | The number of pixels times 72 and divided by the resolution “is dimX” (HTML §4.8.4.3.6) | Chromium and Firefox take the nearest whole number, in binary32 | |
+| `jpeg/resolution-for-a-centimeter` | Only one for an inch counts (HTML §4.8.4.3.6) | Firefox takes one for a centimeter, too, with one pixel of CSS for 1/72 of an inch | |
+| `jpeg/resolution-of-a-turned-picture` | The size that Exif says is that of the picture as it is stored (4.6.5.1.6/5), and HTML has the size of an element “take into account any orientation specified in its metadata” (§4.8.3) | Firefox divides the picture as it is shown by the resolution, so that the one from left to right goes with what was from top to bottom. WebKit doesn't look at it | |
+| `jpeg/second-pointer-to-a-directory` | No entry stands twice (4.6.2, units 12 and 41). Here the first one counts | Firefox goes to both directories | |
+| `jpeg/directory-behind-the-directory-of-exif` | Exif's own directory has no entry for another one of its kind (4.6.3.1.1/1, 4.6.6) | Firefox goes there, too, up to 17 directories deep. Chromium does so only from the first one, and WebKit from none | |
+| – | `Exif` and two bytes that are 0 begin the segment (4.7.2.3/2); `cipa-dc-008/4.7.2.3/2/5` | Chromium and WebKit take any second byte, and Firefox only 0 | |
+| – | Other applications have segments with the same marker, and the name at the beginning tells them apart (4.7.2.3, units 1 and 3); `cipa-dc-008/4.7.2.3/3/2` | Firefox looks at the first of these segments and at no other, so that one of XMP in front of it hides what Exif says. Chromium and WebKit pass it over | |
 
 ## Microsoft's pages on bitmaps, icons and cursors
 

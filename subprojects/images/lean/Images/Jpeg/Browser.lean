@@ -1,6 +1,9 @@
 import Images.Browser.Chromium
 import Images.Browser.Firefox
 import Images.Browser.Webkit
+import Images.Exif.Browser.Chromium
+import Images.Exif.Browser.Firefox
+import Images.Exif.Browser.Webkit
 import Images.Jpeg.Libjpeg.Page
 
 /-!
@@ -93,6 +96,25 @@ def Ended.shown? (e : Ended) (profile : Profile) (r : Reader) (fuel : Nat) : Opt
     some (own, own.runs.size)
   else (e.lines? profile).map fun lines => (e.reader.shown, lines)
 
+/-! ## Exif -/
+
+/-- The name in front of Exif's segment as far as Chromium and WebKit look at it: they take any byte behind that. -/
+def exifName : ByteArray := "Exif".toUTF8.push 0
+
+-- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkJpegMetadataDecoderImpl.cpp#L253-L449
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsJPEGDecoder.cpp#L685-L703
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/EXIF.cpp#L96-L127
+-- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L128-L199
+/-- What the segments in front of the image data say of a picture with this width and height. Chromium takes the first one that is Exif's, Firefox looks only at the first one of its kind, whatever that is, and WebKit takes the first of
+Exif's that has an entry for the way up. -/
+def exif (profile : Profile) (segments : List (Nat × ByteArray)) (width height : Nat) : Images.Exif.Said :=
+  let all := segments.filterMap fun (n, data) => if n = 1 then some data else none
+  let structures := (all.filter fun data => 6 < data.size && data.extract 0 5 = exifName).map fun data => data.extract 6 data.size
+  match profile with
+  | .chromium => (structures.head?.map fun data => Images.Exif.Browser.chromium data width height).getD {}
+  | .firefox => (all.head?.bind fun data => if data.extract 0 6 = exifName.push 0 then Images.Exif.Browser.firefox? data 6 width height else none).getD {}
+  | .webkit => { way := (structures.findSome? Images.Exif.Browser.webkit?).getD {} }
+
 /-! ## Colors -/
 
 /-- The name in front of a part of an ICC profile. -/
@@ -175,13 +197,15 @@ def film? (profile : Profile) (data : ByteArray) : Option Film := do
   let ground : UInt32 := if profile = .firefox then 0xffffffff else 0
   if profile = .webkit then guard (!r.isLossless && r.precision = 8)
   let segments : List (Nat × ByteArray) := r.saved.toList.map fun (n, start, stop) => (n, data.extract start stop)
+  let { way, size? } := exif profile segments r.width r.height
   -- Firefox knows how large a file is before it finds that it can't show it.
   if colors = .unknown || !fits r.width r.height then
     guard (profile = .firefox)
-    return { still := blank r.width r.height }
+    let (width, height) := way.size r.width r.height
+    return { still := blank width height, size? }
   let show_ (pixels : Array UInt32) (color : UInt32) : Film :=
     let all := pixels ++ Array.replicate (r.width * r.height - pixels.size) color
-    { still := { width := r.width, height := r.height, pixels := all } }
+    { still := turned way { width := r.width, height := r.height, pixels := all }, size? }
   let icc? := icc? profile segments
   -- Gray samples need no conversion in Firefox when qcms takes them.
   let isGrayByQcms := profile = .firefox && colors = .gray && ((icc?.bind Raster.Qcms.Profile.read?).any fun own => own.gray?.isSome)
