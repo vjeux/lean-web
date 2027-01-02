@@ -637,3 +637,35 @@ f57065a8b5dc2a3b: 1 of 3 passed
   Setting_Options/table-1/27
   Orderings/requirement-2/5 fail: {"refused":"a fourth weight cannot be put behind what is ignored"}, and the text has {"relations":["<4","<2"]}
   Setting_Options/table-1/26 fail: {"refused":"no setting `hiraganaQ on`"}, and the text has {"relations":["<4"]}
+
+790960204c60117d: 6 of 35 passed
+  Interpretation_reordering/requirement-1/5 Setting_Options/table-1/29 Setting_Options/table-1/32 Setting_Options/table-1/35 Setting_Options/table-1/39 Setting_Options/table-1/42
+  Interpretation_reordering/requirement-1/6 fail: {"relations":[">1"]}, and the text has {"relations":["<1"]}
+  Interpretation_reordering/requirement-1/7 fail: {"relations":[">1"]}, and the text has {"relations":["<1"]}
+  Interpretation_reordering/table-1/5 fail: {"relations":[">1","<1"]}, and the text has {"relations":["<1","<1"]}
+  Interpretation_reordering/table-1/6 fail: {"relations":[">1","<1"]}, and the text has {"relations":["<1",">1"]}
+  Interpretation_reordering/table-1/7 fail: {"relations":[">1",">1","<1",">1"]}, and the text has {"relations":["<1",">1","<1","<1"]}
+  Interpretation_reordering/table-1/8 fail: {"relations":["<1"]}, and the text has {"relations":[">1"]}
+  Interpretation_reordering/prose-4/4 fail: {"refused":"no such position, with 28 characters left"}, and the text has {"relations":["<1","<1"]}
+  Interpretation_reordering/prose-4/5 fail: {"refused":"no such position, with 14 characters left"}, and the text has {"relations":["<1","<1"]}
+  Script_Reordering/table-1/4 fail: {"relations":["<1","<1",">1"]}, and the text has {"relations":[">1","<1",">1"]}
+  Script_Reordering/prose-2/3 fail: {"relations":[">1",">1"]}, and the text has {"relations":["<1","<1"]}
+  Script_Reordering/prose-7/4 fail: {"relations":[">1"]}, and the text has {"refused":true}
+  Script_Reordering/requirement-2/3 fail: {"relations":[">1"]}, and the text has {"refused":true}
+  non_variable_symbols/prose-4/3 fail: {"relations":["<1",">1"]}, and the text has {"relations":["=","="]}
+  Setting_Options/prose-1/3 fail: {"relations":["<3","<2"]}, and the text has {"relations":["=","<2"]}
+  Setting_Options/table-1/28 fail: {"relations":["<2","<1"]}, and the text has {"relations":["=","<1"]}
+  Setting_Options/table-1/30 fail: {"relations":[">1"]}, and the text has {"relations":[">4"]}
+  Setting_Options/table-1/31 fail: {"relations":["="]}, and the text has {"relations":["<i"]}
+  Setting_Options/table-1/33 fail: {"relations":[">1"]}, and the text has {"relations":["="]}
+  Setting_Options/table-1/34 fail: {"relations":["<2",">2","<2"]}, and the text has {"relations":["<2","<2","<2"]}
+  Setting_Options/table-1/36 fail: {"relations":["<2",">2"]}, and the text has {"relations":["=","<c"]}
+  Setting_Options/table-1/37 fail: {"relations":["<3"]}, and the text has {"relations":["="]}
+  Setting_Options/table-1/38 fail: {"relations":["<3"]}, and the text has {"relations":[">3"]}
+  Setting_Options/table-1/40 fail: {"relations":[">3"]}, and the text has {"relations":["<3"]}
+  Setting_Options/table-1/41 fail: {"relations":[">1"]}, and the text has {"relations":["<1"]}
+  Setting_Options/table-1/43 fail: {"relations":[">1","<1"]}, and the text has {"relations":["<1","<1"]}
+  Setting_Options/table-1/44 fail: {"relations":["<1","<1"]}, and the text has {"relations":["=","<1"]}
+  Setting_Options/table-1/45 fail: {"relations":["<1","<1"]}, and the text has {"relations":["=","<1"]}
+  Setting_Options/table-1/46 fail: {"relations":["<1","<1"]}, and the text has {"relations":["=","<1"]}
+  Setting_Options/table-1/47 fail: {"relations":["<1","<1"]}, and the text has {"relations":["=","<1"]}
