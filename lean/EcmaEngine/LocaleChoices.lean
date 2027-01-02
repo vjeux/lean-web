@@ -131,6 +131,10 @@ structure LocaleChoices where
   keepsWidthOfHours : Bool := true
   /-- Whether the numbers of a date style are written in the numbering systems that its pattern asks for (`numerals-of-patterns`). -/
   numeralsOfStyles : Bool := false
+  /-- What puts a field behind a pattern, `{1}` with its name `{2}` behind `{0}`, if the locale data have nothing for that: a period of the day without its hour, and a fraction of a second without its second (`fields-without-a-pattern`). -/
+  appendElse : String := "{0} ({2}: {1})"
+  /-- The name of a fraction there, which has none in the locale data; `none` for that of a second. -/
+  nameOfFraction : Option String := none
   /-- Whether a thin space of the locale data, U+2009, is written as one in dates (`spaces-in-ranges-of-dates`). -/
   hasThinSpaces : Bool := true
   /-- Whether `getHourCycles` gives the most common one alone, and `getCalendars` also those that ECMA-402 does not have (`preferences-of-a-region`). -/

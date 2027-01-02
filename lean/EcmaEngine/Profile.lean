@@ -111,7 +111,7 @@ def v8 : Profile where
   timeZones := .v8
   locales := {
     hasLocalesByData := true, scriptNames := .beside, hasFixedBrackets := true, currencyNames := .names, oldRegions := .listed, japaneseEras := .own, beforeHijra := .none, beforeMartyrs := .noName
-    hasJulianDays := true, stylesByFields := true, numeralsOfStyles := true, regionsAsData := true, hasCollationAliases := true, longNumbers := .cut
+    hasJulianDays := true, stylesByFields := true, numeralsOfStyles := true, appendElse := "{0} ├{2}: {1}┤", nameOfFraction := some "F14", regionsAsData := true, hasCollationAliases := true, longNumbers := .cut
     languageTags := .byBoth ["in", "iw", "ji", "jw", "mo", "no", "sh", "tl"], keptZones := ["cst6cdt", "est5edt", "mst7mdt", "pst8pdt"], addsByLength := true, hasCurrenciesInUse := true, zoneNames := .byIcu, zonesOfRegionByIcu := true }
 
 /-- SpiderMonkey, as Firefox runs it. It has no proper tail calls either. Where a call does not fit on the stack or a String is too long
@@ -138,6 +138,7 @@ def spidermonkey : Profile where
   locales := {
     scriptNames := .longAlone, hasFixedBrackets := true, currencyNames := .orCode false, oldRegions := .all, japaneseEras := .sinceMeiji, beforeHijra := .none, rangesByRequest := true
     namesOfCanonicalCodes := true, zoneNames := .primary, hasCitiesOfZones := false, stylesByFields := true, keepsWidthOfHours := false, numeralsOfStyles := true, hasThinSpaces := false, signsByNumber := true, moneyDigits := .ofList []
+    nameOfFraction := some "Fractional Second"
     sortsHanByCodePoint := true, sortsSurrogatesAsUnknown := true, collatorAlso := ["en-GB"], collatorWithout := ["dz", "sa", "wae"], withoutCollations := ["searchjl"], searchesByOwnRules := true
     collationsByName := ["emoji", "eor"]
     longNumbers := .cutBehindEqualDigits }
@@ -163,7 +164,7 @@ def javascriptcore : Profile where
   locales := {
     namesStandAlone := true, scriptNames := .beside, hasFixedBrackets := true, currencyNames := .orCode true, oldRegions := .listed, japaneseEras := .own, beforeHijra := .inEnglish
     beforeMartyrs := .inEnglish, hasJulianDays := true, stylesByFields := true, hasThinSpaces := false, regionsAsData := true, signsByNumber := true, moneyDigits := .ofList [("BYR", 0), ("UYW", 2)]
-    asksForNoCaseFirst := true, hasCollationAliases := true, longNumbers := .cut, languageTags := .byIcu, hasDirectionOfLayout := true, zonesOfRegionByIcu := true }
+    asksForNoCaseFirst := true, hasCollationAliases := true, longNumbers := .cut, languageTags := .byIcu, hasDirectionOfLayout := true, zonesOfRegionByIcu := true, appendElse := "{0} ├{2}: {1}┤", nameOfFraction := some "F14" }
 
 /-- What test262 asserts: ECMA-262 as it is written, with Annex B (spec 002 FR1). -/
 def test262 : Profile where

@@ -20,7 +20,8 @@ def release : Data.Release := IdentifiersTest.releaseOf [
     "4|dateFormats", "5|dateFormatLength|@type=long", "6|dateFormat|@type=standard", "7|pattern|@type=standard|\"d 'de' MMMM",
     "4|dateTimeFormats", "5|dateTimeFormatLength|@type=long", "6|dateTimeFormat|@type=atTime", "7|pattern|@type=standard|\"{1}, 'a' {0}", "6|dateTimeFormat|@type=standard", "7|pattern|@type=standard|\"{1}, {0}",
     "5|dateTimeFormatLength|@type=short", "6|dateTimeFormat|@type=relative", "7|pattern|@type=standard|\"{1} 'a' {0}", "6|dateTimeFormat|@type=standard", "7|pattern|@type=standard|\"{1}; {0}",
-    "5|availableFormats", "6|dateFormatItem|@id=MMMMd|\"d 'de' MMMM", "6|dateFormatItem|@id=MMMd|\"d MMM", "6|dateFormatItem|@id=E|\"ccc", "6|dateFormatItem|@id=h|\"h B", "6|dateFormatItem|@id=H|\"HH", "6|dateFormatItem|@id=hm|\"h:mm B",
+    "5|availableFormats", "6|dateFormatItem|@id=MMMd|\"d MMM", "6|dateFormatItem|@id=MMMMd|\"d 'de' MMMM", "6|dateFormatItem|@id=MMMMdd|\"d 'de' MMMM", "6|dateFormatItem|@id=E|\"ccc", "6|dateFormatItem|@id=h|\"h B", "6|dateFormatItem|@id=H|\"HH",
+    "6|dateFormatItem|@id=hm|\"h:mm B",
     "6|dateFormatItem|@id=hms|\"h:mm:ss a", "6|dateFormatItem|@id=hmsv|\"h:mm:ss a v", "6|dateFormatItem|@id=hmsvvvv|\"h:mm:ss a (vvvv)", "6|dateFormatItem|@id=m|\"m",
     "5|appendItems", "6|appendItem|@request=Timezone|\"{0} {1}",
     "1|localeDisplayNames", "2|localeDisplayPattern", "3|localePattern|\"{0} ({1})", "3|localeSeparator|\"{0}, {1}", "2|languages", "3|language|@type=hi_Latn|\"hindi (latino)", "3|language|@type=es|\"español",
@@ -28,7 +29,9 @@ def release : Data.Release := IdentifiersTest.releaseOf [
   ("main/ja", ["0|ldml", "1|dates", "2|calendars", "3|calendar|@type=gregorian", "4|dateTimeFormats", "5|availableFormats",
     "6|dateFormatItem|@id=yMMMEEEEd|\"y年M月d日EEEE", "6|dateFormatItem|@id=yMMMMEd|\"y年M月d日(E)", "5|appendItems"] ++
     [("Date-Timezone", "{0} [{1}]"), ("Time-Day-Of-Week", "{1}の{0}")].map fun (parts, pattern) => s!"6|appendItem|@request={parts}|\"{pattern}"),
-  ("main/root", ["0|ldml", "1|dates", "2|calendars", "3|calendar|@type=gregorian", "4|dateTimeFormats", "5|availableFormats", "6|dateFormatItem|@id=H|\"HH", "6|dateFormatItem|@id=d|\"d", "6|dateFormatItem|@id=yMd|\"y-MM-dd"]),
+  ("main/root", ["0|ldml", "1|dates", "2|calendars", "3|calendar|@type=gregorian", "4|dateTimeFormats", "5|availableFormats", "6|dateFormatItem|@id=H|\"HH", "6|dateFormatItem|@id=d|\"d", "6|dateFormatItem|@id=yMd|\"y-MM-dd", "5|appendItems",
+    "6|appendItem|@request=Month|\"{0} ({2}: {1})", "6|appendItem|@request=Day-Of-Week|\"{0} {1}", "6|appendItem|@request=Second|\"{0} ({2}: {1})", "2|fields", "3|field|@type=month", "4|displayName|\"Month", "3|field|@type=dayperiod",
+    "4|displayName|\"AM/PM", "3|field|@type=second", "4|displayName|\"Second"]),
   ("bcp47/calendar", ["0|ldmlBCP47", "1|keyword", "2|key|%alias=calendar|@name=ca", "3|type|%alias=gregorian|@name=gregory"]), ("supplemental/supplementalMetadata", ["0|supplementalData", "1|metadata", "2|alias"])]
 
 /-- The release as the text has it, and as ICU and every engine with it. -/
@@ -43,7 +46,7 @@ def both (locale request : String) (widths : Widths := {}) : List String :=
 whole name has the brackets of the pattern for `vvvv`; ICU counts letter and width together, and `v` is nearer. A day of the week with its whole name has the pattern that the data have for it, though the month asked for is a longer one. -/
 def closest : Bool :=
   both "es" "hmszzzz" == ["h:mm:ss a (zzzz)", "h:mm:ss a zzzz"] && both "es" "hmsz" == ["h:mm:ss a z", "h:mm:ss a z"] && both "es" "hmsvvvv" == ["h:mm:ss a (vvvv)", "h:mm:ss a (vvvv)"] &&
-    both "ja" "yMMMMEEEEd" == ["y年M月d日EEEE", "y年M月d日EEEE"] && both "ja" "yMMMMEd" == ["y年M月d日(E)", "y年M月d日(E)"]
+    both "ja" "yMMMMEEEEd" == ["y年M月d日EEEE", "y年M月d日EEEE"] && both "ja" "yMMMMEd" == ["y年M月d日(E)", "y年M月d日(EEE)"]
 
 /-- spec 017 FR12 (UTS #35 Part 4, `#availableFormats_appendItems`, and `#Matching_Skeletons`): the period of a day is the one that the pattern has, unless another one is asked for by `b` or `B`; in ICU it is always the one that
 is asked for, and that of a request without one is `a`. The numbers of a time have the width that is asked for only where somebody wants that. -/
@@ -59,6 +62,17 @@ def joinedDates : Bool :=
     writePattern ((v.generator true joined).best (readSkeleton request))
   both "es" "MMMMdHm" == ["d' de 'MMMM', a 'H:mm", "d' de 'MMMM', a 'H:mm"] && text .standard "es" "MMMMdHm" == "d' de 'MMMM, H:mm" && text .relative "es" "dH" == "d' a 'HH" && text .relative "es" "MMMMdHm" == "d' de 'MMMM, H:mm" &&
     both "ja" "dv" == ["d [v]", "d v"] && both "ja" "EH" == ["EEEのHH", "EEE HH"] && both "es" "dv" == ["d; v", "d; v"]
+
+/-- spec 017 FR12 (UTS #35 Part 4, `#Missing_Skeleton_Fields`, its first and its last part; `DIFFERENCES.md`, "Unicode's locale data as every engine reads them"): what becomes of a field that the closest pattern does not have. By the text each one is put behind
+it by what the data have for it, which is nothing for a period of the day and for a fraction without its second. In ICU one more pattern is put behind it and what this one lacks is lost, and a field for which the data have nothing has a form of the engine's own
+(`fields-without-a-pattern`). Of two patterns that are as close ICU has the first one by the name of its skeleton in ASCII, and not by the order of the file. -/
+def fieldsWithoutAPattern : Bool :=
+  let chosen (request : String) : String :=
+    let I := Implementation.ofRelease Syntax.latest release (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "es" id { appendElse := "{0} ├{2}: {1}┤", nameOfFraction := some "F14" } true
+    writePattern ((I.calendarData "es" "gregory").generator.best (readSkeleton request))
+  both "es" "GME" == ["G' (Month': M) ccc", "G' (Month': M)"] && both "es" "hsS" == ["h B' (Second': s.S)", "h a' (Second': s)"] && both "es" "hmsS" == ["h:mm:ss.S a", "h:mm:ss.S a"] &&
+    both "es" "Bm" == ["m", "m' (AM/PM': B)"] && both "es" "HS" == ["HH", "HH' (Second': S)"] && ["Bm", "HS", "hsS"].map chosen == ["m' ├AM/PM': B┤", "HH' ├F14': S┤", "h a' (Second': s)"] &&
+    both "es" "MMMdd" == ["dd MMM", "d' de 'MMM"]
 
 /-- spec 017 FR12 (UTS #35 Part 4, `#Date_Field_Symbol_Table`, hours, and `#Time_Data`): `j` asks for the hours of a region with their period, `J` without it, and `C` for the first ones of those that are allowed there, with their own
 period. An even number of letters asks for two digits, and more than two for a longer period. -/
@@ -95,6 +109,7 @@ def scientificPatterns : Bool :=
 #guard closest
 #guard periodsAndWidths
 #guard joinedDates
+#guard fieldsWithoutAPattern
 #guard hoursOfARegion
 #guard namesWithBrackets
 #guard codesAndVariants

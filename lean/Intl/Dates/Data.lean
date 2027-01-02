@@ -32,7 +32,8 @@ def View.path (v : View) (rest : Path) : Path := (["dates", "calendars", .of "ca
 
 def View.text? (v : View) (path : Path) : Option String := v.I.text? v.name (v.path path)
 
-def View.children (v : View) (path : Path) : List Element := v.I.source.children v.name 16 (v.path path)
+/-- The elements in the one at a path, those of the locale in front of those of its parents; `sorted` puts those of one document into another order than the data have. -/
+def View.children (v : View) (path : Path) (sorted : List Element → List Element := id) : List Element := v.I.source.children v.name 16 (v.path path) sorted
 
 /-- `standard` is the type of a pattern that has no other. -/
 def pattern : Step := .of "pattern" [("type", "standard")]
@@ -111,13 +112,15 @@ def View.join (v : View) (joined : Joined) (date time : Skeleton) (ofDate ofTime
 
 /-- The patterns by which a request is answered: `availableFormats`, and the times and dates of each length. -/
 def View.available (v : View) (hasStyles : Bool := true) : List Available :=
-  let named := (v.children ["dateTimeFormats", "availableFormats"]).filterMap fun e =>
+  -- ICU has the entries of a table by their names in ASCII, and of two patterns that are as close to a request the first one counts.
+  let sorted (all : List Element) : List Element := if v.I.asIcu then all.mergeSort fun a b => decide (((a.attribute? "id").getD "") ≤ (b.attribute? "id").getD "") else all
+  let named := (v.children ["dateTimeFormats", "availableFormats"] sorted).filterMap fun e =>
     if isPlain e "dateFormatItem" && e.text != Data.noValue then
       (e.attribute? "id").map fun id => { skeleton := readSkeleton id, items := readPattern e.text, isNamed := true : Available }
     else none
   let styles := if !hasStyles then [] else ["time", "date"].flatMap fun sort => ["full", "long", "medium", "short"].filterMap fun length =>
     (v.style? sort length).map fun p => let items := readPattern p; { skeleton := fieldsOf items, items : Available }
-  inOrder styles named
+  inOrder styles named v.I.asIcu
 
 /-- What the data calls the fields of a date. -/
 def fieldType : Kind → String

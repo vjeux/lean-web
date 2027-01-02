@@ -131,20 +131,35 @@ def distance (a b : Field) : Nat :=
     else if a.letter != 'a' && b.letter != 'a' && a.isKind .period then 2 else 1
   other + (if hasLetters a && hasLetters b then steps else 16 * steps) + if a.isNumber == b.isNumber then 0 else 256
 
-/-- The letters of one kind by how much they differ from the first in ICU. Hours up to 12 and up to 24 differ the most. -/
+/-- The letters of one kind by how much they differ from the first in ICU, in steps of 16. Hours up to 12 and up to 24 differ the most.
+
+After the table `dtTypes` of `dtptngen.cpp` in ICU 78.3:
+https://github.com/unicode-org/icu/blob/21d1eb0f306e1141c10931e914dfc038c06121da/icu4c/source/i18n/dtptngen.cpp#L147-L260 -/
 def variant (letter : Char) : Nat :=
-  if "YqLebKgZOVXx".toList.contains letter then 1
+  if "YqLebKgAZOVXx".toList.contains letter then 1
   else if "ucv".toList.contains letter then 2
   else if "rB".toList.contains letter then 3
   else if letter == 'H' then 10
   else if letter == 'k' then 11
   else 0
 
-/-- The place of a field on ICU's scale, on which close ones can take each other's place: numbers above 0 and words below. -/
-def Field.scale (f : Field) : Int :=
-  if f.isNumber then 256 + f.length + 16 * variant f.letter else -(256 + widthOfWord f.length + 16 * variant f.letter : Int)
+/-- How wide a word is in the same table, where the letters for zones that aren't names have widths of their own. -/
+def widthByIcu (f : Field) : Nat :=
+  match f.letter with
+  | 'Z' => if f.length < 4 then 1 else if f.length == 4 then 4 else 3
+  | 'V' => if f.length == 1 then 3 else f.length + 2
+  | 'X' | 'x' => if f.length == 1 then 1 else if f.length < 4 then 3 else 4
+  | _ => widthOfWord f.length
 
-/-- How far two fields are from each other in ICU, and so in every engine: letter and width are one number there, so that `zzzz` is nearer to `v` than to `vvvv` (`docs/spec-issues/uts35-as-icu-finds-it.md`). -/
+/-- The place of a field on ICU's scale, on which close ones can take each other's place: numbers above 0 and words below. 256 and 16 are `DT_NUMERIC` and `DT_DELTA` of `dtptngen_impl.h` in ICU 78.3, and `DateTimeMatcher::set` adds the length of a number:
+https://github.com/unicode-org/icu/blob/21d1eb0f306e1141c10931e914dfc038c06121da/icu4c/source/i18n/dtptngen_impl.h#L95-L100 -/
+def Field.scale (f : Field) : Int :=
+  if f.isNumber then 256 + f.length + 16 * variant f.letter else -(256 + widthByIcu f + 16 * variant f.letter : Int)
+
+/-- How far two fields are from each other in ICU, and so in every engine: letter and width are one number there, so that `zzzz` is nearer to `v` than to `vvvv` (`docs/spec-issues/uts35-as-icu-finds-it.md`).
+
+After `DateTimeMatcher::getDistance`, in lines 2436 to 2462 of the same `dtptngen.cpp`. Asking shows that the two numbers are large enough, and not what they are: with any step from 5 and any number from 3 in the place of 256 no request in our lists of CLDR 48.2 has another pattern.
+Of the requests that have one with a smaller step or other widths, 3,435 were asked on Jan 1 2027, and V8 and JavaScriptCore had the pattern by these numbers for each. -/
 def distanceByIcu (a b : Field) : Nat := (a.scale - b.scale).natAbs
 
 end Intl.Dates
