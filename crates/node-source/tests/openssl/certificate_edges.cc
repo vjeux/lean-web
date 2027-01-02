@@ -261,6 +261,7 @@ void Identifiers() {
       N(OBJ_obj2nid(object));
       N(type);
       if (type != V_ASN1_UNDEF) {
+        N(ASN1_STRING_type(static_cast<const ASN1_STRING*>(value)));
         ASN1_TYPE* any = ASN1_TYPE_new();
         N(ASN1_TYPE_set1(any, type, value));
         unsigned char octets[20];
