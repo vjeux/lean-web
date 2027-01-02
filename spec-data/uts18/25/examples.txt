@@ -1,0 +1,369 @@
+# Sets of characters (UTS #18), in the syntax of UTS #35: `-` and `&` between two sets, `{ab}` for a string, `$` for nothing here.
+0.1/prose-3
+  {"ask":"set","pattern":"[^a]","strings":[[97],[98],[888],[1114111]]}
+    text {"has":[false,true,true,true]}
+  {"ask":"set","pattern":"[^a]","strings":[[98,99],[97,98]]}
+    text {"has":[false,false]}
+0.1.1/requirement-1
+  {"ask":"set","pattern":"[a-c x]","strings":[[97],[99],[120],[100]]}
+    text {"has":[true,true,true,false]}
+  {"ask":"set","pattern":"[a {bc}]","strings":[[97],[98,99],[98]]}
+    text {"has":[true,true,false]}
+0.1.1/prose-3
+  {"ask":"set","pattern":"[^abcm-z]","strings":[[97],[109],[122],[100]]}
+    text {"has":[false,false,false,true]}
+  {"ask":"set","pattern":"[^[abcm-z]]","strings":[[97],[109],[122],[100]]}
+    text {"has":[false,false,false,true]}
+  {"ask":"set","pattern":"[[:Any:]-[a]]","strings":[[97],[98]]}
+    text {"has":[false,true]}
+  {"ask":"set","pattern":"[[\\u{0}-\\u{10FFFF}]-[a]]","strings":[[97],[98]]}
+    text {"has":[false,true]}
+0.1.1/table-2
+  {"ask":"set","pattern":"[a-z A-Z 0-9]","strings":[[97],[90],[57],[95],[32]]}
+    text {"has":[true,true,true,false,false]}
+  {"ask":"set","pattern":"[a-zA-Z0-9]","strings":[[97],[90],[57],[95]]}
+    text {"has":[true,true,true,false]}
+  {"ask":"set","pattern":"[^a-z A-Z 0-9]","strings":[[97],[90],[57],[95],[32],[888]]}
+    text {"has":[false,false,false,true,true,true]}
+  {"ask":"set","pattern":"[\\] \\- \\ ]","strings":[[93],[45],[32],[91],[92]]}
+    text {"has":[true,true,true,false,false]}
+1.1/table-1
+  {"ask":"set","pattern":"[\\u{0}]","strings":[[0],[1]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"[\\u{10FFFF}]","strings":[[1114111],[1114110]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"[\\u{110000}]","strings":[[0]]}
+    text {"refused":true}
+1.1/requirement-2
+  {"ask":"set","pattern":"[\\U0001D11E]","strings":[[119070],[119071]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"[\\x{1D11E}]","strings":[[119070],[119071]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"[\\u{1D11E}]","strings":[[119070],[119071]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"[\\uD834\\uDD1E]","strings":[[55348],[56606],[119070]]}
+    text {"has":[true,true,false]}
+1.1/table-2
+  {"ask":"set","pattern":"[\\u{3b1 3b3 3b5 3b9}]","strings":[[945],[946],[947],[949],[953]]}
+    text {"has":[true,false,true,true,true]}
+  {"ask":"set","pattern":"[\\u03B1]","strings":[[945],[946]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"[\\u{10ffff}]","strings":[[1114111]]}
+    text {"has":[true]}
+  {"ask":"set","pattern":"[\\u{000041}]","strings":[[65]]}
+    text {"refused":true}
+  {"ask":"set","pattern":"[\\u{}]","strings":[[0]]}
+    text {"refused":true}
+1.1/table-3
+  {"ask":"set","pattern":"[\\u{3040}-\\u{309F} \\u{30FC}]","strings":[[12352],[12439],[12447],[12540],[12448]]}
+    text {"has":[true,true,true,true,false]}
+  {"ask":"set","pattern":"[\\u{B2} \\u{2082}]","strings":[[178],[8322],[50]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"[a \\u{10450}]","strings":[[97],[66640],[66641]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"[{ab\\u{63 64}}]","strings":[[97,98,99,100],[97,98],[99,100]]}
+    text {"has":[true,false,false]}
+1.2.2/requirement-1
+  {"ask":"set","pattern":"\\p{Alphabetic=True}","strings":[[97],[49]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Alphabetic=False}","strings":[[97],[49]]}
+    text {"has":[false,true]}
+  {"ask":"set","pattern":"\\p{Script=Deva}","strings":[[2309],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Script=Devanagari}","strings":[[2309],[97]]}
+    text {"has":[true,false]}
+1.2.3/prose-3
+  {"ask":"set","pattern":"\\p{Script_Extensions=Kana}","strings":[[12338],[12353]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Script_Extensions=Hira}","strings":[[12338],[12353]]}
+    text {"has":[true,true]}
+1.2.3/requirement-1
+  {"ask":"set","pattern":"\\p{Script_Extensions=Hira}","strings":[[12338],[12353],[12450]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"\\p{Script=Hira}","strings":[[12338],[12353],[12450]]}
+    text {"has":[false,true,false]}
+1.2.4/requirement-1
+  {"ask":"set","pattern":"\\p{gc=Lu}","strings":[[65],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{General_Category=Uppercase_Letter}","strings":[[65],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{generalcategory=UPPERCASE letter}","strings":[[65],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{gc=Xx}","strings":[[65]]}
+    text {"refused":true}
+1.2.4/table-1
+  {"ask":"set","pattern":"\\p{gc=Lu}","strings":[[65],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\P{gc=Lu}","strings":[[65],[97],[888]]}
+    text {"has":[false,true,true]}
+  {"ask":"set","pattern":"[:gc=Lu:]","strings":[[65],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"[:^gc=Lu:]","strings":[[65],[97],[888]]}
+    text {"has":[false,true,true]}
+  {"ask":"set","pattern":"\\p{gc≠Lu}","strings":[[65],[97]]}
+    text {"has":[false,true]}
+  {"ask":"set","pattern":"\\P{gc≠Lu}","strings":[[65],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{No_Such_Property}","strings":[[65]]}
+    text {"refused":true}
+  {"ask":"set","pattern":"\\p{No_Such_Property=Lu}","strings":[[65]]}
+    text {"refused":true}
+1.2.4/requirement-3
+  {"ask":"set","pattern":"\\p{Alphabetic}","strings":[[97],[49]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Line_Break}","strings":[[97]]}
+    text {"refused":true}
+  {"ask":"set","pattern":"\\p{Block}","strings":[[97]]}
+    text {"refused":true}
+1.2.4/prose-3
+  {"ask":"set","pattern":"\\p{Alphabetic}","strings":[[19968],[35]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Line Break=Alphabetic}","strings":[[19968],[35]]}
+    text {"has":[false,true]}
+  {"ask":"set","pattern":"\\p{Line_Break=Alphabetic}","strings":[[19968],[35]]}
+    text {"has":[false,true]}
+1.2.4/requirement-4
+  {"ask":"set","pattern":"\\p{Unassigned}","strings":[[888],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Greek}","strings":[[945],[97],[834]]}
+    text {"has":[true,false,false]}
+  {"ask":"set","pattern":"\\p{Script=Greek}","strings":[[945],[97],[834]]}
+    text {"has":[true,false,false]}
+  {"ask":"set","pattern":"\\p{scx=Greek}","strings":[[945],[97],[834]]}
+    text {"has":[true,false,true]}
+1.2.4/table-3
+  {"ask":"set","pattern":"\\p{Uppercase}","strings":[[65],[8544],[97]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"\\p{Lowercase}","strings":[[97],[170],[65]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"\\p{White_Space}","strings":[[32],[133],[8203]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"\\p{Noncharacter_Code_Point}","strings":[[65534],[64976],[65533]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"\\p{Default_Ignorable_Code_Point}","strings":[[173],[8203],[32]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"\\p{ANY}","strings":[[888]]}
+    text {"has":[true]}
+  {"ask":"set","pattern":"\\p{ASSIGNED}","strings":[[97],[888]]}
+    text {"has":[true,false]}
+1.2.4/requirement-5
+  {"ask":"set","pattern":"\\p{Alphabetic}","strings":[[837],[49]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{gc=L}","strings":[[837],[97]]}
+    text {"has":[false,true]}
+1.2.4/requirement-7 none: it leaves open whether "is" in front of a name is ignored
+1.2.5/requirement-1
+  {"ask":"set","pattern":"\\p{Lu}","strings":[[65],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{lu}","strings":[[65],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{uppercase letter}","strings":[[65],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Uppercase_Letter}","strings":[[65],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{uppercaseletter}","strings":[[65],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{numeric-value=-0.5}","strings":[[3891],[189]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{numeric_value=0.5}","strings":[[3891],[189]]}
+    text {"has":[false,true]}
+heading-20/table-1
+  {"ask":"set","pattern":"\\p{Any}","strings":[[0],[888],[1114111]]}
+    text {"has":[true,true,true]}
+  {"ask":"set","pattern":"\\p{Assigned}","strings":[[97],[57344],[888],[64976]]}
+    text {"has":[true,true,false,false]}
+  {"ask":"set","pattern":"\\p{ASCII}","strings":[[0],[127],[128]]}
+    text {"has":[true,true,false]}
+1.2.6/requirement-1
+  {"ask":"set","pattern":"\\p{sc=Greek}","strings":[[945],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{sc=Latin}","strings":[[945],[97]]}
+    text {"has":[false,true]}
+1.2.6/prose-1
+  {"ask":"set","pattern":"\\p{sc=Common}","strings":[[12540]]}
+    text {"has":[true]}
+  {"ask":"set","pattern":"\\p{sc=Kana}","strings":[[12540]]}
+    text {"has":[false]}
+  {"ask":"set","pattern":"\\p{scx=Kana}","strings":[[12540]]}
+    text {"has":[true]}
+1.2.6/prose-2
+  {"ask":"set","pattern":"\\p{sc=Hira}","strings":[[12353],[12540]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{scx=Hira}","strings":[[12353],[12540]]}
+    text {"has":[true,true]}
+1.2.6/prose-4
+  {"ask":"set","pattern":"[\\p{scx=Hira}-\\p{sc=Hira}]","strings":[[12540],[12353],[12450]]}
+    text {"has":[true,false,false]}
+  {"ask":"set","pattern":"\\p{scx=Hira}","strings":[[12540],[12450]]}
+    text {"has":[true,false]}
+1.2.6/prose-5
+  {"ask":"set","pattern":"\\p{sc=Common}","strings":[[12540],[32]]}
+    text {"has":[true,true]}
+  {"ask":"set","pattern":"\\p{scx=Common}","strings":[[12540],[32]]}
+    text {"has":[false,true]}
+1.2.7/prose-2
+  {"ask":"set","pattern":"\\p{age=3.0}","strings":[[97],[66304]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{age=3.1}","strings":[[97],[66304]]}
+    text {"has":[true,true]}
+  {"ask":"set","pattern":"[\\p{age=3.1}-\\p{age=3.0}]","strings":[[97],[66304]]}
+    text {"has":[false,true]}
+1.2.8/requirement-1
+  {"ask":"set","pattern":"\\p{Block=Greek}","strings":[[888],[7936]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Greek}","strings":[[888],[7936]]}
+    text {"has":[false,true]}
+1.3/table-1
+  {"ask":"set","pattern":"[[a-c][e-g]]","strings":[[97],[101],[100]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"[[a-e]&[c-g]]","strings":[[97],[99],[103]]}
+    text {"has":[false,true,false]}
+  {"ask":"set","pattern":"[[a-e]-[c-g]]","strings":[[97],[99],[103]]}
+    text {"has":[true,false,false]}
+1.3/table-3
+  {"ask":"set","pattern":"[[a{bc}]-[a]]","strings":[[98,99],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"[[a{bc}]&[^a]]","strings":[[98,99],[97]]}
+    text {"has":[false,false]}
+1.3/prose-7
+  {"ask":"set","pattern":"[^ab]","strings":[[97],[98],[888]]}
+    text {"has":[false,false,true]}
+  {"ask":"set","pattern":"[^a]","strings":[[97],[98],[888]]}
+    text {"has":[false,true,true]}
+  {"ask":"set","pattern":"[\\p{any}-[a]]","strings":[[97],[98],[888]]}
+    text {"has":[false,true,true]}
+  {"ask":"set","pattern":"[[\\u{0}-\\u{10FFFF}]-[a]]","strings":[[97],[98],[888]]}
+    text {"has":[false,true,true]}
+annex-c/requirement-1
+  {"ask":"set","pattern":"[:digit:]","strings":[[49],[1633],[178]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"[:punct:]","strings":[[33],[43]]}
+    text {"has":[true,false]}
+annex-c/table-1
+  {"ask":"set","pattern":"[:alpha:]","strings":[[97],[837],[49]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"[:lower:]","strings":[[97],[170],[65]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"[:upper:]","strings":[[65],[8544],[97]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"[:punct:]","strings":[[33],[43],[36]]}
+    text {"has":[true,false,false]}
+  {"ask":"set","pattern":"[:digit:]","strings":[[49],[1633],[8544]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"[:xdigit:]","strings":[[65],[102],[1633],[65313],[71]]}
+    text {"has":[true,true,true,true,false]}
+  {"ask":"set","pattern":"[:alnum:]","strings":[[97],[1633],[837],[178]]}
+    text {"has":[true,true,true,false]}
+  {"ask":"set","pattern":"[:space:]","strings":[[32],[9],[133],[8232],[8203]]}
+    text {"has":[true,true,true,true,false]}
+  {"ask":"set","pattern":"[:blank:]","strings":[[9],[32],[160],[10],[8232]]}
+    text {"has":[true,true,true,false,false]}
+  {"ask":"set","pattern":"[:cntrl:]","strings":[[0],[133],[173]]}
+    text {"has":[true,true,false]}
+  {"ask":"set","pattern":"[:graph:]","strings":[[33],[173],[57344],[32],[9],[55296],[888]]}
+    text {"has":[true,true,true,false,false,false,false]}
+  {"ask":"set","pattern":"[:print:]","strings":[[33],[32],[160],[9],[10],[55296]]}
+    text {"has":[true,true,true,false,false,false]}
+  {"ask":"set","pattern":"[:word:]","strings":[[97],[768],[2307],[8413],[1633],[95],[8205],[45],[32]]}
+    text {"has":[true,true,true,true,true,true,true,false,false]}
+annex-d/prose-12
+  {"ask":"set","pattern":"[^a{bc}]","strings":[[97],[98],[98,99],[100,101]]}
+    text {"has":[false,true,false,false]}
+  {"ask":"set","pattern":"[a{bc}]","strings":[[97],[98],[98,99],[100,101]]}
+    text {"has":[true,false,true,false]}
+annex-d/prose-13
+  {"ask":"set","pattern":"[^[^a]]","strings":[[97],[98]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"[^[^a{bc}]]","strings":[[97],[98,99],[98]]}
+    text {"has":[true,false,false]}
+annex-d/prose-14
+  {"ask":"set","pattern":"[[a-e]-[c-g]]","strings":[[97],[99],[103]]}
+    text {"has":[true,false,false]}
+  {"ask":"set","pattern":"[[a-e]&[^c-g]]","strings":[[97],[99],[103]]}
+    text {"has":[true,false,false]}
+  {"ask":"set","pattern":"[[a{bc}]-[x]]","strings":[[97],[98,99]]}
+    text {"has":[true,true]}
+  {"ask":"set","pattern":"[[a{bc}]&[^x]]","strings":[[97],[98,99]]}
+    text {"has":[true,false]}
+annex-d/prose-15
+  {"ask":"set","pattern":"[[:Any:]-[[:Any:]-[a]]]","strings":[[97],[98]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"[[:Any:]&[a{bc}]]","strings":[[97],[98],[98,99]]}
+    text {"has":[true,false,false]}
+1.2.5/table-1
+  {"ask":"set","pattern":"\\p{L}","strings":[[97],[49]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Letter}","strings":[[1488],[768]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Uppercase Letter}","strings":[[65],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Ll}","strings":[[97],[65]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Lt}","strings":[[453],[452]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Modifier Letter}","strings":[[688],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Lo}","strings":[[1488],[97]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Mark}","strings":[[768],[2307],[8413],[97]]}
+    text {"has":[true,true,true,false]}
+  {"ask":"set","pattern":"\\p{Mn}","strings":[[768],[2307]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Spacing Mark}","strings":[[2307],[768]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Me}","strings":[[8413],[768]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Number}","strings":[[49],[8544],[178],[97]]}
+    text {"has":[true,true,true,false]}
+  {"ask":"set","pattern":"\\p{Decimal Number}","strings":[[49],[8544]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Nl}","strings":[[8544],[49]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Other Number}","strings":[[178],[49]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Symbol}","strings":[[43],[36],[94],[169],[33]]}
+    text {"has":[true,true,true,true,false]}
+  {"ask":"set","pattern":"\\p{Sm}","strings":[[43],[36]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Currency Symbol}","strings":[[36],[43]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Sk}","strings":[[94],[36]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Other Symbol}","strings":[[169],[43]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{P}","strings":[[33],[95],[40],[171],[43]]}
+    text {"has":[true,true,true,true,false]}
+  {"ask":"set","pattern":"\\p{Pc}","strings":[[95],[45]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Dash Punctuation}","strings":[[45],[95]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Ps}","strings":[[40],[41]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Close Punctuation}","strings":[[41],[40]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Pi}","strings":[[171],[187]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Final Punctuation}","strings":[[187],[171]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Po}","strings":[[33],[45]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Separator}","strings":[[32],[8232],[8233],[9]]}
+    text {"has":[true,true,true,false]}
+  {"ask":"set","pattern":"\\p{Zs}","strings":[[32],[8232]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Line Separator}","strings":[[8232],[8233]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Zp}","strings":[[8233],[8232]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Other}","strings":[[0],[173],[55296],[57344],[888],[32]]}
+    text {"has":[true,true,true,true,true,false]}
+  {"ask":"set","pattern":"\\p{Cc}","strings":[[0],[173]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Format}","strings":[[173],[0]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Cs}","strings":[[55296],[57344]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Private Use}","strings":[[57344],[55296]]}
+    text {"has":[true,false]}
+  {"ask":"set","pattern":"\\p{Cn}","strings":[[888],[64976],[57344]]}
+    text {"has":[true,true,false]}
