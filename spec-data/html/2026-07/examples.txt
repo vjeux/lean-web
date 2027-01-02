@@ -49,17 +49,17 @@ set-the-selection-direction
     webkit {"printed":["backward"]}
 textFieldSelection:concept-textarea/input-relevant-value-2
   {"html":"<textarea id=t>abcdef</textarea>","script":"t.setSelectionRange(1, 5); t.textContent = 'abc'; print(t.selectionStart, t.selectionEnd);"}
-    text {"printed":["1 3"]}
+    text {"printed":["0 0"]}
     chromium {"printed":["0 0"]}
     firefox {"printed":["1 3"]}
     webkit {"printed":["0 0"]}
   {"html":"<textarea id=t>abcdef</textarea>","script":"t.setSelectionRange(4, 5); t.textContent = 'abc'; print(t.selectionStart, t.selectionEnd);"}
-    text {"printed":["3 3"]}
+    text {"printed":["0 0"]}
     chromium {"printed":["0 0"]}
     firefox {"printed":["3 3"]}
     webkit {"printed":["0 0"]}
   {"html":"<textarea id=t>abcdef</textarea>","script":"t.setSelectionRange(1, 2); t.textContent = 'abc'; print(t.selectionStart, t.selectionEnd);"}
-    text {"printed":["1 2"]}
+    text {"printed":["0 0"]}
     chromium {"printed":["0 0"]}
     firefox {"printed":["1 2"]}
     webkit {"printed":["0 0"]}
@@ -68,6 +68,21 @@ textFieldSelection:concept-textarea/input-relevant-value-2
     chromium {"printed":["1 5"]}
     firefox {"printed":["1 3"]}
     webkit {"printed":["1 5"]}
+  {"html":"<textarea id=t>abcdef</textarea>","script":"t.setSelectionRange(1, 5); t.firstChild.data = 'abc'; print(t.selectionStart, t.selectionEnd);"}
+    text {"printed":["1 3"]}
+    chromium {"printed":["1 3"]}
+    firefox {"printed":["1 3"]}
+    webkit {"printed":["0 0"]}
+  {"html":"<textarea id=t>abcdef</textarea>","script":"t.setSelectionRange(1, 2); t.firstChild.data = 'abc'; print(t.selectionStart, t.selectionEnd);"}
+    text {"printed":["1 2"]}
+    chromium {"printed":["1 2"]}
+    firefox {"printed":["1 2"]}
+    webkit {"printed":["0 0"]}
+  {"html":"<textarea id=t>abcdef</textarea>","script":"t.setSelectionRange(5, 5); t.firstChild.data = 'abc'; print(t.selectionStart, t.selectionEnd);"}
+    text {"printed":["3 3"]}
+    chromium {"printed":["3 3"]}
+    firefox {"printed":["3 3"]}
+    webkit {"printed":["0 0"]}
 dom-textarea/input-select
   {"html":"<input id=i value=abc>","script":"i.select(); print(i.selectionStart, i.selectionEnd); await later();"}
     text {"printed":["0 3"]}
@@ -396,6 +411,7 @@ focus-processing-model:top-level-traversable
     webkit {"printed":["1"]}
 activation-notification
   {"html":"","script":"print(navigator.userActivation.hasBeenActive || 'not yet'); await act(['down', 'a'], ['up', 'a']); print(navigator.userActivation.hasBeenActive, navigator.userActivation.isActive);"}
+    text {"printed":["not yet","true true"]}
     chromium {"printed":["true","true true"]}
     firefox {"printed":["not yet","true true"]}
     webkit {"printed":["not yet","true true"]}
