@@ -2,7 +2,7 @@
 
 prose pseudo-class: Pseudo-classes are simple selectors that permit selection based on information that lies outside of the document tree or that can be awkward or impossible to express using the other simple selectors.
 
-  operation MatchesAPseudoClass(simple, element, context)
+  operation MatchesAPseudoClass(simple, element, context) -- [svg2: RequiredCSSFeatures/prose-4]
     let name = simple.[[name]]
     let argument = simple.[[argument]]
     if name is one of ("is", "where") then return MatchesAnyOf(argument, element, context) -- [matches-pseudo, matches/prose-1]
@@ -17,7 +17,7 @@ prose pseudo-class: Pseudo-classes are simple selectors that permit selection ba
     if name is "defined" then return IsADefinedElement(element)
     if name is "dir" then return HasTheDirectionality(element, argument)
     if name is "lang" then return HasOneOfTheLanguages(element, argument)
-    if « "hover", "active", "focus", "focus-visible", "focus-within" » contains name then return MatchesAUserAction(name, element)
+    if « "hover", "active", "focus", "focus-visible", "focus-within" » contains name then return MatchesAUserAction(name, element) -- [svg2: Focus/requirement-1]
     if IsAStructuralPseudoClass(name) is true then return MatchesAStructuralPseudoClass(name, argument, element, context)
     if name is "host" then return MatchesTheHost(element, argument, context)
     if name is "host-context" then return MatchesTheHostIn(element, argument, context)

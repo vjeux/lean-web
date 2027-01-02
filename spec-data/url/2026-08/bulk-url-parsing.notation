@@ -1,7 +1,7 @@
 clause concept-url-parser: The URL parser takes a scalar value string _input_, with an optional null or base URL _base_ (default null) and an optional encoding _encoding_ (default UTF-8), and then runs these steps:
 
   operation URLParser(input, optional base = null, optional encoding = ~UTF-8~)
-    let url = BasicURLParser(input, base, encoding)
+    let url = BasicURLParser(input, base, encoding) -- [svg2: processingURL-absolute/requirement-2]
     if url is ~failure~ then return ~failure~
     if url.[[scheme]] is not "blob" then return url
     let given = ResolveABlobURL(url); if given is not ~failure~ then set url.[[blob URL entry]] = given else set url.[[blob URL entry]] = null

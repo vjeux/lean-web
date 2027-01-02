@@ -4,11 +4,11 @@
 prose heading-81: When the document and the associated timegraph are initialized, the instance lists are empty. The simple offset values and any *"indefinite"* value in an end attribute can be added to the respective lists as part of initialization.
 
   operation InitializeTheTimingOf(element, timeline)
-    let begins = TheConditionsOf(element, "begin")
-    let ends = TheConditionsOf(element, "end")
+    let begins = TheConditionsOf(element, "begin") -- [svg-animations: TimingAttributes/requirement-2]
+    let ends = TheConditionsOf(element, "end") -- [svg-animations: TimingAttributes/prose-33]
     let timing = element timing { [[element]]: element, [[timeline]]: timeline, [[begin conditions]]: begins, [[end conditions]]: ends, [[begin instances]]: « », [[end instances]]: « », [[current interval]]: ~none~, [[last interval]]: ~none~, [[is active]]: false, [[iteration]]: 0, [[played intervals]]: « », [[played begins]]: « », [[played ends]]: « », [[event listeners]]: « » }
-    for each condition in begins do perform AddTheTimeOf(condition, timing.[[begin instances]], timeline, false)
-    for each condition in ends do perform AddTheTimeOf(condition, timing.[[end instances]], timeline, true)
+    for each condition in begins do perform AddTheTimeOf(condition, timing.[[begin instances]], timeline, false) -- [svg-animations: TimingAttributes/prose-8]
+    for each condition in ends do perform AddTheTimeOf(condition, timing.[[end instances]], timeline, true) -- [svg-animations: TimingAttributes/prose-35]
     set element.[[timing]] = timing
 
 prose heading-80: If no attribute is present, the default begin value (an offset-value of 0) must be evaluated.
@@ -22,9 +22,9 @@ prose heading-80: If no attribute is present, the default begin value (an offset
 prose heading-80: offset-values are the simplest. Each offset-value condition yields a single instance time.
 
   operation AddTheTimeOf(condition, instances, timeline, isEnd)
-    if condition.[[kind]] is ~offset~ then #append(AFixedTime(condition.[[offset]], ~attribute~), instances)
+    if condition.[[kind]] is ~offset~ then #append(AFixedTime(condition.[[offset]], ~attribute~), instances) -- [svg-animations: TimingAttributes/prose-10]
     if condition.[[kind]] is ~wallclock~ then #append(AFixedTime(TheDocumentTimeOfAWallclockCondition(condition, timeline), ~attribute~), instances)
-    if condition.[[kind]] is ~indefinite~ and isEnd is true then #append(AFixedTime(~indefinite~, ~attribute~), instances)
+    if condition.[[kind]] is ~indefinite~ and isEnd is true then #append(AFixedTime(~indefinite~, ~attribute~), instances) -- [svg-animations: TimingAttributes/prose-20, prose-38]
 
 helper 3.6.8: an instance time that does not come of an interval, with what it comes of (~attribute~, ~event~ or ~method~), and when that was
 
@@ -61,28 +61,28 @@ helper heading-79: the list for the begin, without those that were over already 
 prose heading-19: If there is any error in the argument value syntax for `dur`, the attribute will be ignored (as though it were not specified), and so the simple duration will be indefinite.
 
   operation TheSimpleDurationOf(element)
-    return ThePositiveClockValueOf(element, "dur", ~indefinite~)
+    return ThePositiveClockValueOf(element, "dur", ~indefinite~) -- [svg-animations: TimingAttributes/prose-25, requirement-5]
 
 prose heading-19: Specifies the length of the simple duration in presentation time. Value must be greater than 0.
 
   operation ThePositiveClockValueOf(element, name, otherwise)
     let attribute = AttributeWith(element, null, name)
     if attribute is null then return otherwise
-    let text = WithoutWhiteSpaceAround(attribute.[[value]])
-    if text is "indefinite" then return ~indefinite~
+    let text = WithoutWhiteSpaceAround(attribute.[[value]]) -- [svg-animations: ClockValueSyntax/prose-2]
+    if text is "indefinite" then return ~indefinite~ -- [svg-animations: TimingAttributes/prose-31]
     let value = ParseAClockValue(text)
-    if value is ~failure~ or value <= 0 then return otherwise
+    if value is ~failure~ or value <= 0 then return otherwise -- [svg-animations: TimingAttributes/prose-29, prose-46, requirement-4, requirement-6]
     return value
 
 prose 3.3.1: This is a (base 10) *"floating point"* numeric value that specifies the number of iterations. It can include partial iterations expressed as fraction values. A fractional value describes a portion of the simple duration. Values must be greater than 0. ` `
 
   operation TheRepeatCountOf(element)
-    let attribute = AttributeWith(element, null, "repeatCount")
+    let attribute = AttributeWith(element, null, "repeatCount") -- [svg-animations: TimingAttributes/prose-56]
     if attribute is null then return ~none~
     let text = WithoutWhiteSpaceAround(attribute.[[value]])
-    if text is "indefinite" then return ~indefinite~
-    let count = ParseSomethingAccordingToACSSGrammar(text, "<number>")
-    if count is ~failure~ or count <= 0 then return ~none~
+    if text is "indefinite" then return ~indefinite~ -- [svg-animations: TimingAttributes/prose-59]
+    let count = ParseSomethingAccordingToACSSGrammar(text, "<number>") -- [svg-animations: TimingAttributes/requirement-7]
+    if count is ~failure~ or count <= 0 then return ~none~ -- [svg-animations: TimingAttributes/requirement-7]
     note "A number that no Number is near enough to counts as none, as in all three engines and web-platform-tests (docs/open-points.md)."
     if #toNumber(count) is +∞𝔽 then return ~none~
     return count
@@ -103,10 +103,10 @@ prose 3.3.1: At most one of `repeatCount` or `repeatDur` should be specified. If
 helper 3.3.1: “Specifies the duration in presentation time to repeat the animation function”: any clock value, also 0
 
   operation TheRepeatDurOf(element)
-    let attribute = AttributeWith(element, null, "repeatDur")
+    let attribute = AttributeWith(element, null, "repeatDur") -- [svg-animations: TimingAttributes/prose-64]
     if attribute is null then return ~none~
     let text = WithoutWhiteSpaceAround(attribute.[[value]])
-    if text is "indefinite" then return ~indefinite~
+    if text is "indefinite" then return ~indefinite~ -- [svg-animations: TimingAttributes/prose-66]
     let value = ParseAClockValue(text)
     if value is ~failure~ then return ~none~
     return value
@@ -115,7 +115,7 @@ prose 3.3.4: If `end` is specified but neither of `repeatCount` or `repeatDur` a
 
   operation TheActiveEnd(element, begin, end)
     let duration = TheRepeatingDurationOf(element)
-    if end is a mathematical value then set duration = TheEarlierOf(duration, end - begin)
+    if end is a mathematical value then set duration = TheEarlierOf(duration, end - begin) -- [svg-animations: TimingAttributes/prose-33, prose-37]
     set duration = TheDurationBetweenMinAndMax(element, duration)
     if duration is not a mathematical value then return duration
     return begin + duration
@@ -124,8 +124,8 @@ prose 3.3.3: The rule to apply to compute the active duration of an element with
 
   operation TheDurationBetweenMinAndMax(element, duration)
     note "The value 0 of `min` is refused as a value there, and 0 holds then, too."
-    let min = ThePositiveClockValueOf(element, "min", 0)
-    let max = ThePositiveClockValueOf(element, "max", ~indefinite~)
+    let min = ThePositiveClockValueOf(element, "min", 0) -- [svg-animations: TimingAttributes/prose-41, prose-44, prose-47]
+    let max = ThePositiveClockValueOf(element, "max", ~indefinite~) -- [svg-animations: TimingAttributes/prose-41, prose-44, prose-47]
     if min is ~indefinite~ then set min = 0
     if IsEarlier(max, min) is true then return duration
     if IsEarlier(max, duration) is true then return max
@@ -189,7 +189,7 @@ prose heading-85: The algorithm used is very similar to that used in step 1, exc
     note "Nor does a second interval of no duration come at the same moment: docs/spec-issues/an-interval-without-a-duration.md."
     if timing.[[last interval]].[[begin]] is after and TheRepeatingDurationOf(timing.[[element]]) is 0 then set begins = all time in begins satisfying (IsEarlier(after, time) is true)
     let begin = TheFirstTimeFrom(begins, after)
-    if begin is ~none~ or TheRestartOf(timing) is "never" then return ~none~
+    if begin is ~none~ or TheRestartOf(timing) is "never" then return ~none~ -- [svg-animations: TimingAttributes/prose-54]
     let end = TheEndForABegin(timing, begin, TheSortedTimesOf(timing.[[end instances]]), « after »)
     if end is ~failure~ then return ~none~
     return interval { [[begin]]: begin, [[end]]: end, [[used ends]]: « after » }
@@ -199,12 +199,12 @@ prose 3.3.7: The animation can be restarted at any time. This is the default val
   operation TheRestartOf(timing)
     let attribute = AttributeWith(timing.[[element]], null, "restart")
     if attribute is not null and attribute.[[value]] is one of ("whenNotActive", "never") then return attribute.[[value]]
-    return "always"
+    return "always" -- [svg-animations: TimingAttributes/prose-50]
 
 prose heading-84: If restart is set to *"always"*, then the current interval will end early if there is an instance time in the begin list that is before (i.e. earlier than) the defined end for the current interval. Ending in this manner will also send a changed time notice to all time dependents for the current interval end. See also Interaction with restart semantics.
 
   operation CutShortByARestart(timing, interval)
-    if TheRestartOf(timing) is not "always" then return ~unused~
+    if TheRestartOf(timing) is not "always" then return ~unused~ -- [svg-animations: TimingAttributes/prose-52]
     for each time in TheBeginsOf(timing)
       if time is a mathematical value and time > interval.[[begin]] and IsEarlier(time, interval.[[end]]) is true then set interval.[[end]] = time
 
@@ -235,7 +235,7 @@ prose heading-82: When a dependent element gets a *"new interval"* notice, this 
 helper heading-82: “this new instance time will maintain a time dependency relationship to the syncbase interval”
 
   operation ATimeOfAnInterval(interval, condition)
-    return instance time { [[time]]: ~unresolved~, [[origin]]: ~attribute~, [[made]]: ~unresolved~, [[interval]]: interval, [[part]]: ThePartNamed(condition.[[symbol]]), [[offset]]: condition.[[offset]], [[is over]]: false }
+    return instance time { [[time]]: ~unresolved~, [[origin]]: ~attribute~, [[made]]: ~unresolved~, [[interval]]: interval, [[part]]: ThePartNamed(condition.[[symbol]]), [[offset]]: condition.[[offset]], [[is over]]: false } -- [svg-animations: syncbase]
 
 prose 3.6.6: An element A is a time dependent of another element B if A specifies B as a syncbase element. In addition, if element A is a time dependent of element B, and if element B is a time dependent of element C (i.e., element B defines element C as a syncbase element), then element A is an indirect time dependent of element C.
 
@@ -407,11 +407,11 @@ prose 6.1: This event is raised when the element local timeline begins to play. 
     set timing.[[is active]] = true
     set timing.[[iteration]] = 0
     if timing.[[last interval]] is not ~none~ then perform ResetTheStateOf(timing)
-    let late = timing.[[timeline]].[[time]] - timing.[[current interval]].[[begin]]
+    let late = timing.[[timeline]].[[time]] - timing.[[current interval]].[[begin]] -- [6.1/requirement-4]
     let d = TheSimpleDurationOf(timing.[[element]])
     if late > 0 and d is a mathematical value then set timing.[[iteration]] = #floor(late / d)
     perform ReconsiderTheEndOf(timing, « timing »)
-    perform RaiseATimeEvent(timing, "beginEvent", 0)
+    perform RaiseATimeEvent(timing, "beginEvent", 0) -- [svg2: RelationshipWithUIEVENTS/prose-4]
 
 prose heading-50: Any instance times associated with past event-values, repeat-values, accessKey-values or added via DOM method calls are removed from the dependent begin and end instance times lists. In effect, all events and DOM methods calls in the past are cleared. This does not apply to an instance time that defines the begin of the current interval.
 
@@ -433,23 +433,23 @@ helper heading-50: “all events and DOM methods calls in the past are cleared�
 
 prose 6.1: This event is raised when the element local timeline repeats. It will be raised each time the element repeats, after the first iteration. Associated with the repeat event is an integer that indicates which repeat iteration is beginning. The value is a 0-based integer, but the repeat event is not raised for the first iteration and so the observed values will be >= 1.
 
-  operation RepeatTheAnimationOf(timing)
+  operation RepeatTheAnimationOf(timing) -- [svg2: RelationshipWithUIEVENTS/prose-6]
     set timing.[[iteration]] = timing.[[iteration]] + 1
-    perform RaiseATimeEvent(timing, "repeatEvent", timing.[[iteration]])
+    perform RaiseATimeEvent(timing, "repeatEvent", timing.[[iteration]]) -- [svg-animations: InterfaceTimeEvent/prose-12]
 
 prose heading-75: If this qualified form is used, the eventbase value will only be resolved when a repeat is observed that has a iteration value that matches the specified iteration.
 
   operation IsTheRepeatOf(condition, event)
     if condition.[[kind]] is not ~repeat~ then return true
-    if event is an Object with slot [[TimeEvent]] and event.[[detail]] is condition.[[iteration]] then return true
+    if event is an Object with slot [[TimeEvent]] and event.[[detail]] is condition.[[iteration]] then return true -- [svg-animations: TimingAttributes/prose-14]
     return false
 
 prose 6.1: This event is raised at the active end of the element. Note that this event is not raised at the simple end of each repeat. This event may be raised both in the course of normal (i.e. scheduled or interactive) timeline play, as well as in the case that the element was ended with a DOM method.
 
-  operation EndTheIntervalOf(timing)
+  operation EndTheIntervalOf(timing) -- [svg2: RelationshipWithUIEVENTS/prose-5]
     set timing.[[is active]] = false
     set timing.[[last interval]] = timing.[[current interval]]
-    perform RaiseATimeEvent(timing, "endEvent", 0)
+    perform RaiseATimeEvent(timing, "endEvent", 0) -- [svg-animations: InterfaceTimeEvent/requirement-2]
     perform TakeAnInterval(timing, GetTheNextInterval(timing), « timing »)
 
 helper 6.1: an event for the element, which does not bubble and can't be canceled
@@ -483,7 +483,7 @@ helper 3.6.4: “the notification of the event is delivered to the timing elemen
       return undefined
     let function = CreateBuiltinFunction(steps, 1, "", « », target.[[Realm]])
     let callback = Record { [[object]]: function, [[callback context]]: target.[[Realm]].[[HostDefined]], [[type]]: TheInterface("EventListener").[[type]] }
-    let listener = event listener { [[type]]: type, [[callback]]: callback, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false }
+    let listener = event listener { [[type]]: type, [[callback]]: callback, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false } -- [svg11: SVGEvents/prose-10]
     perform AddAnEventListener(target, listener)
     #append(Record { [[target]]: target, [[type]]: type, [[listener]]: listener }, timing.[[event listeners]])
 
@@ -551,7 +551,7 @@ helper heading-19: a begin of an event or a method
 prose heading-76: AccessKey values allow an author to tie a begin or end time to a particular keypress, independent of focus issues. It is modeled on the HTML accessKey support. Unlike with HTML, user agents should not require that a modifier key (such as *"ALT"*) be required to activate an access key.
 
   operation WhenACharacterIsInput(timeline, character)
-    for each timing in timeline.[[timings]] do perform TakeAnEvent(timing, steps(given condition: return IsAnAccessKeyConditionFor(condition, character)))
+    for each timing in timeline.[[timings]] do perform TakeAnEvent(timing, steps(given condition: return IsAnAccessKeyConditionFor(condition, character))) -- [svg-animations: TimingAttributes/prose-16]
 
 helper heading-76: “the access key character is input by the user”
 
@@ -562,7 +562,7 @@ helper heading-76: “the access key character is input by the user”
 prose 6.2: Creates a begin instance time for the current time plus or minus the passed offset.
 
   operation AddABeginTime(timing, offset)
-    perform AddABeginInstance(timing, offset, ~method~)
+    perform AddABeginInstance(timing, offset, ~method~) -- [svg-animations: InterfaceSVGAnimationElement/prose-3, TimingAttributes/prose-20]
     perform ReconsiderTheIntervalOf(timing, « »)
 
 prose 6.2: Creates an end instance time for the current time plus or minus the passed offset.
@@ -570,7 +570,7 @@ prose 6.2: Creates an end instance time for the current time plus or minus the p
   operation AddAnEndTime(timing, offset)
     note "An end that a method gives counts only while the element is active, as in all three engines: docs/spec-issues/an-end-before-the-begin.md."
     if timing.[[is active]] is false then return ~unused~
-    #append(AnInstanceTime(timing.[[timeline]].[[time]] + offset, ~method~, timing.[[timeline]].[[time]]), timing.[[end instances]])
+    #append(AnInstanceTime(timing.[[timeline]].[[time]] + offset, ~method~, timing.[[timeline]].[[time]]), timing.[[end instances]]) -- [svg-animations: InterfaceSVGAnimationElement/prose-3, TimingAttributes/prose-38]
     perform ReconsiderTheIntervalOf(timing, « »)
 
 open 5.3: Dynamically changing the attribute values of animation elements introduces semantic complications to the model that are not yet sufficiently resolved. This constraint may be lifted in a future version of SMIL Animation.
@@ -641,7 +641,7 @@ prose 3.6.5/1: A hyperlink may be targeted at an animation element by specifying
       perform SeekTheTimeline(timeline, begin)
       return ~unused~
     set timing.[[last interval]] = ~none~
-    perform AddABeginInstance(timing, 0, ~event~)
+    perform AddABeginInstance(timing, 0, ~event~) -- [svg-animations: TimingAttributes/prose-20]
     perform ReconsiderTheIntervalOf(timing, « »)
 
 prose 3.6.5: If the resolved begin time for an animation element that is the target of a hyperlink is before the current presentation time, the presentation must seek backwards. Seeking backwards will rewind any animations active during the seek interval and will turn off any animations that are resolved to begin at a time after the seeked-to time. Note that resolved begin times (e.g. a begin associated with an event) are not cleared or lost by seeking to an earlier time. Subject to the rules above for hyperlinks that target animation elements, hyperlinking to elements with resolved begin times will function normally, advancing the presentation time forward to the previously resolved time.

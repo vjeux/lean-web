@@ -14,7 +14,7 @@ clause __svg__SVGAngle__value: The value IDL attribute represents the SVGAngle's
 clause InterfaceSVGAngle/4: On setting value, the following steps are run:
 
   operation set SVGAngle.value(thisObject, givenValue)
-    if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+    if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError")) -- [InterfaceSVGAngle/prose-2]
     let value = givenValue
     set thisObject.[[value]] = ACSSNumber(value)
     if thisObject.[[reflects]] is ~the base value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])

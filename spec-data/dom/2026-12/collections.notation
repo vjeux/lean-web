@@ -91,7 +91,7 @@ prose concept-id: An element's unique identifier (ID) is its `id` attribute's va
   operation ElementID(element)
     let attribute = TheAttributeNamed(element, "id")
     if attribute is null or attribute.[[value]] is "" then return ~none~
-    return attribute.[[value]]
+    return attribute.[[value]] -- [svg2: Core.attrib/requirement-1, requirement-2]
 
 # The lists of elements that §4.4 defines for a node. The standard lets a call return the object that an earlier one did.
 
@@ -219,7 +219,7 @@ prose concept-getelementsbyclassname#3: The comparisons for the classes must be 
 prose concept-class: The token set of this particular `DOMTokenList` object are also known as the element's classes.
 
   operation ClassesOf(element)
-    return OrderedSetParser(GetAnAttributeValue(element, "class", null))
+    return OrderedSetParser(GetAnAttributeValue(element, "class", null)) -- [svg2: ElementSpecificStyling/prose-3, requirement-1]
 
 clause concept-ordered-set-parser: The ordered set parser, given _input_ (a string), runs these steps:
 

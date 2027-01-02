@@ -230,7 +230,7 @@ helper HTML-compatible-serialization-of-srgb: “the two-digit hexadecimal repre
 prose HTML-compatible-serialization-of-srgb: Otherwise, for sRGB the CSS serialization of sRGB values is used and for other color spaces, the relevant serialization of the <color> value.
 
   operation SerializeAColorForHTML(color)
-    if HasTheFormOfHTML(color) is true then return TheHexNotationOf(color)
+    if HasTheFormOfHTML(color) is true then return TheHexNotationOf(color) -- [color-serialization-html-compatible-serialization-is-requested]
     return SerializeAColor(color)
 
 # All others.

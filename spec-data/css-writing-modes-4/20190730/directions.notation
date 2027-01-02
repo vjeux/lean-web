@@ -52,6 +52,6 @@ helper principal-flow: “any containments are active”: whether `contain` has 
 helper svg-writing-mode-css: “UAs that wish to support these values in the context of CSS must compute them as follows”, by the table “Mapping of Obsolete SVG1.1 writing-mode values to modern CSS”
 
   operation TheComputedWritingMode(value)
-    if value is one of (~lr~, ~lr-tb~, ~rl~, ~rl-tb~) then return ~horizontal-tb~
+    if value is one of (~lr~, ~lr-tb~, ~rl~, ~rl-tb~) then return ~horizontal-tb~ -- [svg2: WritingModeProperty/requirement-1]
     if value is one of (~tb~, ~tb-rl~) then return ~vertical-rl~
     return value

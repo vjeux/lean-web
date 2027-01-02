@@ -62,7 +62,7 @@ helper elements-in-the-dom:element-interface: “if this specification defines a
     if name is "map" then return TheInterface("HTMLMapElement")
     if name is "marquee" then return TheInterface("HTMLMarqueeElement")
     if name is "menu" then return TheInterface("HTMLMenuElement")
-    if name is "meta" then return TheInterface("HTMLMetaElement")
+    if name is "meta" then return TheInterface("HTMLMetaElement") -- [svg2: HTMLMetadataElements/prose-3]
     if name is "meter" then return TheInterface("HTMLMeterElement")
     if name is "object" then return TheInterface("HTMLObjectElement")
     if name is "ol" then return TheInterface("HTMLOListElement")

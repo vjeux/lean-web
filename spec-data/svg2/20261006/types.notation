@@ -90,7 +90,7 @@ prose ElementsInTheSVGDOM: Every Element object that corresponds to a supported 
 prose Introduction: A graphics element that is defined by some combination of straight lines and curves. Specifically: 'circle', 'ellipse', 'line', 'path', 'polygon', 'polyline' and 'rect'.
 
   operation IsAShape(element)
-    return IsAnSVGElementNamedOneOf(element, « "circle", "ellipse", "line", "path", "polygon", "polyline", "rect" »)
+    return IsAnSVGElementNamedOneOf(element, « "circle", "ellipse", "line", "path", "polygon", "polyline", "rect" ») -- [TermShapeElement, basic-shape]
 
 # What an IDL attribute gives of a content attribute.
 
@@ -137,7 +137,7 @@ prose ReflectingAttributes: If the attribute hasn't been specified explicitly in
     let initial = TheInitialValueOfAnAttribute(attribute.[[element]], attribute.[[name]])
     if initial is ~none~ then return TheInitialValueForAType(TheTypeOfAnAttribute(attribute))
     if initial is not a String then return initial
-    return ParseAnAttributeValue(attribute.[[element]], attribute.[[name]], initial)
+    return ParseAnAttributeValue(attribute.[[element]], attribute.[[name]], initial) -- [InvalidValues/requirement-1, TermInitialValue, definitions/prose-11]
 
 helper TermSynchronize: “using the attribute's initial value if it is not present or invalid”: a negative value of ‘r’, ‘rx’, ‘ry’, ‘width’ and ‘height’ “must be treated as if the property's initial value had been specified” (§7)
 
@@ -149,13 +149,13 @@ helper TermSynchronize: “using the attribute's initial value if it is not pres
 prose SVGObjectInitialization: When initializing an SVG DOM attribute that reflects a null or empty initial value, then the property must be initialized according to its data type, as defined in this section. This occurs only if there is no explicit value for the reflected content attribute, and the initial value in the attribute's definition table is (none).
 
   operation TheInitialValueForAType(type)
-    if type is "DOMString" then return ""
-    if IsANumericTypeOfWebIDL(type) is true then return 0
-    if type is "boolean" then return false
-    if type is "SVGLength" then return TheUserUnits(0)
-    if type is one of ("SVGLengthList", "SVGNumberList", "SVGPointList", "SVGStringList", "SVGTransformList") then return « »
-    if type is "SVGAngle" then return AnAngleInUnspecifiedUnits(0)
-    if type is "SVGPreserveAspectRatio" then return TheDefaultPreserveAspectRatio()
+    if type is "DOMString" then return "" -- [SVGObjectInitialization/prose-2]
+    if IsANumericTypeOfWebIDL(type) is true then return 0 -- [SVGObjectInitialization/prose-7]
+    if type is "boolean" then return false -- [SVGObjectInitialization/prose-9]
+    if type is "SVGLength" then return TheUserUnits(0) -- [SVGObjectInitialization/prose-11]
+    if type is one of ("SVGLengthList", "SVGNumberList", "SVGPointList", "SVGStringList", "SVGTransformList") then return « » -- [SVGObjectInitialization/prose-17]
+    if type is "SVGAngle" then return AnAngleInUnspecifiedUnits(0) -- [SVGObjectInitialization/prose-19]
+    if type is "SVGPreserveAspectRatio" then return TheDefaultPreserveAspectRatio() -- [SVGObjectInitialization/prose-21]
     return TheInitialValuesOfTheMembersOf(type)
 
 prose SVGObjectInitialization: If an interface is not listed below that means that the object initialization shall be done using the values for the objects that the interface contains, e.g., an SVGAnimatedString consists of two DOMString members, while a SVGRect consists of many doubles.
@@ -283,8 +283,8 @@ prose ListInterfaces: The supported property indices of a list interface object 
 
 prose ListInterfaces: The length and numberOfItems IDL attributes represents the length of the list, and on getting simply return the length of the list.
 
-  operation get SVGLengthList.length(thisObject)
-    where also("SVGNumberList", "SVGPointList", "SVGStringList", "SVGTransformList")
+  operation get SVGLengthList.length(thisObject) -- [InterfaceSVGLengthList/prose-2]
+    where also("SVGNumberList", "SVGPointList", "SVGStringList", "SVGTransformList") -- [InterfaceSVGNumberList/prose-2, InterfaceSVGPointList/prose-2, InterfaceSVGStringList/prose-2, InterfaceSVGTransformList/prose-2]
     return #listLength(thisObject.[[list]])
 
 prose ListInterfaces: The length and numberOfItems IDL attributes represents the length of the list, and on getting simply return the length of the list.
@@ -309,7 +309,7 @@ prose InterfaceSVGAnimatedBoolean: On setting baseVal, the reflected attribute i
 prose InterfaceSVGAnimatedInteger: An SVGAnimatedInteger object is used to reflect an animatable attribute that takes an integer value (such as 'numOctaves' on 'feTurbulence'). It is also used to reflect one part of an animatable attribute that takes an integer followed by an optional second integer (such as 'order' on 'feConvolveMatrix').
 
   operation TakesASecondNumber(attribute)
-    if attribute.[[name]] is one of ("order", "stdDeviation", "baseFrequency", "radius", "kernelUnitLength") then return true
+    if attribute.[[name]] is one of ("order", "stdDeviation", "baseFrequency", "radius", "kernelUnitLength") then return true -- [InterfaceSVGAnimatedNumber/requirement-1]
     return false
 
 prose InterfaceSVGAnimatedLength: The baseVal and animVal IDL attributes represent the current value of the reflected content attribute. On getting baseVal or animVal, an SVGLength object is returned that:
@@ -331,9 +331,9 @@ prose InterfaceSVGAnimatedLength: either reflects the base value of the reflecte
       return kept
     let object = NewObject(TheInterface(type))
     set object.[[reflected attribute]] = animated.[[reflected attribute]]
-    set object.[[reflects]] = WhatAnObjectReflects(animated)
-    set object.[[associated element]] = animated.[[associated element]]
-    set object.[[read only]] = IsAReadOnlyPart(part)
+    set object.[[reflects]] = WhatAnObjectReflects(animated) -- [InterfaceSVGAnimatedAngle/prose-3, LengthMode/item-1, AngleMode/item-1]
+    set object.[[associated element]] = animated.[[associated element]] -- [InterfaceSVGAnimatedAngle/prose-4, InterfaceSVGAnimatedLength/prose-4]
+    set object.[[read only]] = IsAReadOnlyPart(part) -- [InterfaceSVGAngle/prose-2, InterfaceSVGLength/prose-2]
     if type is "SVGLength" then set object.[[directionality]] = TheDirectionalityOfAnAttribute(animated.[[reflected attribute]])
     perform SynchronizeAReflectingObject(object)
     perform KeepAnObjectIn(animated, part, object)
@@ -343,7 +343,7 @@ prose InterfaceSVGAnimatedLength: either reflects the base value of the reflecte
 
   operation WhatAnObjectReflects(animated)
     let attribute = animated.[[reflected attribute]]
-    if IsAPresentationAttributeOf(Record { [[namespace]]: attribute.[[namespace]], [[local name]]: attribute.[[name]] }, animated.[[associated element]]) is true then return ~a presentation attribute value~
+    if IsAPresentationAttributeOf(Record { [[namespace]]: attribute.[[namespace]], [[local name]]: attribute.[[name]] }, animated.[[associated element]]) is true then return ~a presentation attribute value~ -- [LengthMode/item-2]
     return ~the base value~
 
 prose InterfaceSVGAnimatedLength: has a directionality as defined by the specific reflected attribute.
@@ -408,7 +408,7 @@ prose InterfaceSVGAnimatedLengthList: The baseVal or animVal IDL attributes repr
     if kept is not null then
       if part is ~animated value~ then perform SynchronizeAReflectingObject(kept)
       return kept
-    let list = AListReflecting(animated, type, part)
+    let list = AListReflecting(animated, type, part) -- [InterfaceSVGAnimatedPoints/requirement-1]
     perform KeepAnObjectIn(animated, part, list)
     return list
 
@@ -437,8 +437,8 @@ prose InterfaceSVGFitToViewBox: The preserveAspectRatio IDL attribute reflects t
 prose InterfaceSVGURIReference: The href IDL attribute represents the value of the 'href' attribute, and, on elements that are defined to support it, the deprecated 'xlink:href' attribute. On getting href, an SVGAnimatedString object is returned that:
 
   operation get SVGURIReference.href(thisObject)
-    let object = AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "href")
-    if RecognizesXLinkHref(thisObject) is true then set object.[[deprecated attribute]] = Record { [[element]]: thisObject, [[namespace]]: "http://www.w3.org/1999/xlink", [[name]]: "href" }
+    let object = AnAnimatedObjectReflecting(thisObject, "SVGAnimatedString", "href") -- [InterfaceSVGURIReference/prose-3]
+    if RecognizesXLinkHref(thisObject) is true then set object.[[deprecated attribute]] = Record { [[element]]: thisObject, [[namespace]]: "http://www.w3.org/1999/xlink", [[name]]: "href" } -- [InterfaceSVGURIReference/prose-4]
     return object
 
 # Styling.
@@ -453,7 +453,7 @@ prose TermPresentationAttribute: Some styling properties can be specified not on
 prose StyleElement: The 'style' element allows style sheets to be embedded directly within SVG content. SVG's 'style' element has the same attributes as the corresponding element in HTML.
 
   operation UpdateAnSVGStyleElement(element)
-    if IsAnSVGElementNamed(element, "style") is true and IsOnAStackOfOpenElements(element) is false then perform UpdateAStyleBlock(element)
+    if IsAnSVGElementNamed(element, "style") is true and IsOnAStackOfOpenElements(element) is false then perform UpdateAStyleBlock(element) -- [StyleElement/requirement-3]
     return ~unused~
 
 prose StyleElement: The semantics and processing of a 'style' and its attributes must be the same as is defined for the HTML 'style' element.
@@ -481,7 +481,7 @@ prose StyleSheetsInHTMLDocuments: When an SVG 'style' or an HTML 'style' element
   operation IsAStyleSheetElement(node)
     if IsAnElement(node) is false then return false
     if IsAnSVGElementNamed(node, "style") is true then return true
-    if IsAnHTMLElementNamed(node, "style") is true or IsAnHTMLElementNamed(node, "link") is true then return true
+    if IsAnHTMLElementNamed(node, "style") is true or IsAnHTMLElementNamed(node, "link") is true then return true -- [HTMLMetadataElements/prose-4, prose-2]
     return false
 
 prose ElementSpecificStyling: The 'style' attribute is used to supply a CSS declaration of an element. The attribute is parsed as a declaration-list.
@@ -519,7 +519,7 @@ prose TermPresentationAttribute: Presentation attributes contribute to the autho
     let out = « »
     if IsAnSVGElement(element) is false then return out
     for each attribute in element.[[attribute list]]
-      if IsAPresentationAttributeOf(attribute, element) is true then set out = #listConcat(out, TheDeclarationsOfAPresentationAttribute(attribute))
+      if IsAPresentationAttributeOf(attribute, element) is true then set out = #listConcat(out, TheDeclarationsOfAPresentationAttribute(attribute)) -- [ConformingSVGViewers/requirement-5]
     return out
 
 prose PresentationAttributes: Not all style properties that can affect SVG rendering have a corresponding presentation attribute. Other attributes (which happen to share the name of a style property) must not be parsed as a presentation attribute and must not affect CSS cascading and inheritance. Also, only elements in the SVG namespace support presentation attributes. Most SVG presentation attributes may be specified on any element in the SVG namespace where there is not a name clash with an existing attribute. However, the geometry properties only have equivalent presentation attributes on designated elements. Attributes of the same name on other elements must not affect CSS cascading and inheritance.
@@ -535,7 +535,7 @@ prose PresentationAttributes: Not all style properties that can affect SVG rende
       if name is one of ("width", "height") and IsSizedByItsProperties(element) is false then return false
       let row = TheRowOfAnElement(element)
       if row is null then return false
-      if row.[[Geometry properties]] contains name then return true else return false
+      if row.[[Geometry properties]] contains name then return true else return false -- [geometry-properties]
     if name is "d" then return IsAnSVGElementNamed(element, "path")
     return IsAPresentationAttribute(name)
 
@@ -566,13 +566,13 @@ prose chapter-7: The cx, cy, x and y properties accept negative values. The r, r
   operation TheValueOfAGeometryProperty(name, given)
     if name is one of ("cx", "cy", "x", "y") then return given
     if IsNegative(given) is false then return given
-    if name is "r" then return TheUserUnits(0)
+    if name is "r" then return TheUserUnits(0) -- [R/prose-2]
     return ~auto~
 
 prose CX: The cx property describes the horizontal center coordinate of the position of the element.
 
   operation TheCenterOf(element)
-    return « TheUsedValueInUserUnits(element, "cx"), TheUsedValueInUserUnits(element, "cy") »
+    return « TheUsedValueInUserUnits(element, "cx"), TheUsedValueInUserUnits(element, "cy") » -- [CY/prose-1, CircleElement/prose-22, EllipseElement/prose-23]
 
 prose R: The r property describes the radius of the 'circle' element.
 
@@ -585,9 +585,9 @@ prose RX: The rx property describes the horizontal radius of the 'ellipse' eleme
   operation TheUsedRadiiOfAnEllipse(element)
     let rx = TheValueOfAGeometryProperty("rx", TheComputedValueOf(element, "rx"))
     let ry = TheValueOfAGeometryProperty("ry", TheComputedValueOf(element, "ry"))
-    if rx is ~auto~ and ry is ~auto~ then return « 0, 0 »
-    if rx is ~auto~ then return « ResolvedToUserUnits(ry, element, "ry"), ResolvedToUserUnits(ry, element, "ry") »
-    if ry is ~auto~ then return « ResolvedToUserUnits(rx, element, "rx"), ResolvedToUserUnits(rx, element, "rx") »
+    if rx is ~auto~ and ry is ~auto~ then return « 0, 0 » -- [EllipseElement/prose-24]
+    if rx is ~auto~ then return « ResolvedToUserUnits(ry, element, "ry"), ResolvedToUserUnits(ry, element, "ry") » -- [EllipseElement/prose-26, RY/prose-1]
+    if ry is ~auto~ then return « ResolvedToUserUnits(rx, element, "rx"), ResolvedToUserUnits(rx, element, "rx") » -- [EllipseElement/prose-25]
     return « ResolvedToUserUnits(rx, element, "rx"), ResolvedToUserUnits(ry, element, "ry") »
 
 prose RX: A negative value for rx is invalid; it is treated as if auto had been specified (see the handling of negative values). It therefore resolves like auto: to the used value of ry, or to 0 if ry is also auto or negative.
@@ -603,7 +603,7 @@ prose RY: A negative value for ry is invalid; it is treated as if auto had been 
 prose X: The x property describes the horizontal coordinate of the position of the element.
 
   operation ThePositionOf(element)
-    return « TheUsedValueInUserUnits(element, "x"), TheUsedValueInUserUnits(element, "y") »
+    return « TheUsedValueInUserUnits(element, "x"), TheUsedValueInUserUnits(element, "y") » -- [Y/prose-1]
 
 prose Sizing: The CSS width and height properties are used for sizing some SVG elements. Specifically, they are used to size 'rect', 'image', 'foreignObject', and the outermost 'svg' element. All of these elements have 'width' and 'height' presentation attributes. The properties are also used for laying out embedded elements from the HTML namespace.
 

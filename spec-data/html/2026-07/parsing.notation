@@ -694,7 +694,7 @@ prose adjust-svg-attributes: When the steps below require the user agent to adju
 
   operation AdjustSVGAttributes(token)
     for each own in token.[[attributes]]
-      if #isInTable(~creating-and-inserting-nodes/table-1~, "Attribute name on token", own.[[name]]) then set own.[[name]] = #tableValue(~creating-and-inserting-nodes/table-1~, "Attribute name on token", own.[[name]], "Attribute name on element")
+      if #isInTable(~creating-and-inserting-nodes/table-1~, "Attribute name on token", own.[[name]]) then set own.[[name]] = #tableValue(~creating-and-inserting-nodes/table-1~, "Attribute name on token", own.[[name]], "Attribute name on element") -- [svg2: ConformingSVGInterpreters/requirement-3]
 
 prose adjust-foreign-attributes: When the steps below require the user agent to adjust foreign attributes for a token, then, if any of the attributes on the token match the strings given in the first column of the following table, let the attribute be a namespaced attribute, with the prefix being the string given in the corresponding cell in the second column, the local name being the string given in the corresponding cell in the third column, and the namespace being the namespace given in the corresponding cell in the fourth column. (This fixes the use of namespaced attributes, in particular `lang` attributes in the XML namespace.)
 

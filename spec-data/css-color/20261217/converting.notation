@@ -41,7 +41,7 @@ helper powerless: the same for HWB, where whiteness and blackness together becom
   operation WithoutAnyHueInHWB(components)
     let white = components[1]
     let black = components[2]
-    if ZeroForNone(white) + ZeroForNone(black) < 100 then
+    if ZeroForNone(white) + ZeroForNone(black) < 100 then -- [powerless/data-1]
       if white is ~none~ then set black = 100
       else if black is ~none~ then set white = 100
       else set black = 100 - white
@@ -110,7 +110,7 @@ helper rgb-to-hsl: `rgbToHsl` of the sample code
     let hue = ~none~
     let sat = 0
     if greatest != least then
-      if #abs(light) > 0.00001 and #abs(1 - light) >= 0.00001 then set sat = (greatest - light) / #min(light, 1 - light)
+      if #abs(light) > 0.00001 and #abs(1 - light) >= 0.00001 then set sat = (greatest - light) / #min(light, 1 - light) -- [rgb-to-hsl/data-1]
       set hue = TheHueByTheGreatest(red, green, blue, greatest, greatest - least)
     let turned = WithAPositiveSaturation(hue, sat, light)
     if turned[1] <= 0.001 then return « ~none~, 0, turned[2] »
@@ -134,7 +134,7 @@ helper rgb-to-hwb: `rgbToHwb` of the sample code
   operation RgbToHwb(red, green, blue)
     let white = #min(red, green, blue)
     let black = 1 - #max(red, green, blue)
-    if white + black >= 0.99999 then return « ~none~, 100 * white, 100 * black »
+    if white + black >= 0.99999 then return « ~none~, 100 * white, 100 * black » -- [rgb-to-hwb/data-1]
     return « TheHueByTheGreatest(red, green, blue, 1 - black, 1 - black - white), 100 * white, 100 * black »
 
 # Transfer functions: `undo` is from the gamma-encoded component to linear light.
@@ -142,25 +142,25 @@ helper rgb-to-hwb: `rgbToHwb` of the sample code
 helper predefined-sRGB: “c is the gamma-encoded red, green or blue component. cl is the corresponding linear-light component.” Each function goes on for negative values as for positive ones
 
   operation TheTransferOf(space, c, undo)
-    let size = #abs(c)
+    let size = #abs(c) -- [predefined-sRGB/data-1]
     if undo is true then let value = LinearLightOf(space, size) else let value = GammaEncodingOf(space, size)
-    if c < 0 then return 0 - value else return value
+    if c < 0 then return 0 - value else return value -- [predefined-prophoto-rgb/data-1]
 
 prose sRGB-linear-space: The sRGB-linear predefined color space is the same as srgb except that the transfer function is linear-light (there is no gamma-encoding).
 
   operation LinearLightOf(space, c)
     if space is one of ("srgb", "display-p3") then
-      if c <= 0.04045 then return c / 12.92
+      if c <= 0.04045 then return c / 12.92 -- [predefined-sRGB/data-1]
       return RaisedTo((c + 0.055) / 1.055, 2.4)
     if space is "a98-rgb" then return RaisedTo(c, 563 / 256)
     if space is "rec2020" then return RaisedTo(c, 2.4)
     if space is "prophoto-rgb" then return LinearLightInProPhoto(c)
-    return c
+    return c -- [predefined-display-p3-linear/data-1, predefined-sRGB-linear/data-1]
 
 prose predefined-prophoto-rgb: c is the gamma-encoded red, green or blue component. cl is the corresponding linear-light component.
 
   operation LinearLightInProPhoto(c)
-    if c <= 1 / 32 then return c / 16
+    if c <= 1 / 32 then return c / 16 -- [predefined-prophoto-rgb/data-1]
     return RaisedTo(c, 1.8)
 
 helper color-conversion-code: `gam_sRGB`, `gam_a98rgb`, `gam_2020` and `gam_ProPhoto`
@@ -318,7 +318,7 @@ helper color-convert-intro: the syntax that a color of a space is written in
 clause prepare-a-color-col1-for-conversion: To prepare a color _col1_ for conversion:
 
   operation PreparedForConversion(col1, src)
-    set col1 = WithPowerlessComponentsMissing(src, col1)
+    set col1 = WithPowerlessComponentsMissing(src, col1) -- [missing-color-component]
     if IsPolar(src) is true then return InTheRectangularForm(src, col1) else return col1
 
 clause convert-a-color: To convert a color _col1_ in a source color space _src_ with white point _srcWhite_ to a color _col2_ in destination color space _dest_ with white point _destWhite_, where _src_ and _dest_ are different:
@@ -512,7 +512,7 @@ prose hue-interpolation: Host syntax can specify any of the following algorithms
 prose hue-shorter: Angles are adjusted so that _θ₂Θ₁_ ∈ [-180, 180]. In pseudo-JavaScript:
 
   operation TheShorterOfTheTwoArcs(first, second)
-    if second - first > 180 then return « first + 360, second »
+    if second - first > 180 then return « first + 360, second » -- [hue-shorter/data-1]
     if second - first < -180 then return « first, second + 360 »
     return « first, second »
 
@@ -520,19 +520,19 @@ prose hue-longer: Angles are adjusted so that _θ₂Θ₁_ ∈ {(-360, -180], [1
 
   operation TheLongerOfTheTwoArcs(first, second)
     let way = second - first
-    if 0 < way and way < 180 then return « first + 360, second »
+    if 0 < way and way < 180 then return « first + 360, second » -- [hue-longer/data-1]
     if -180 < way and way <= 0 then return « first, second + 360 »
     return « first, second »
 
 prose hue-increasing: Angles are adjusted so that _θ₂Θ₁_ ∈ [0, 360). In pseudo-JavaScript:
 
   operation AnIncreasingAngle(first, second)
-    if second < first then return « first, second + 360 » else return « first, second »
+    if second < first then return « first, second + 360 » else return « first, second » -- [hue-increasing/data-1]
 
 prose hue-decreasing: Angles are adjusted so that _θ₂Θ₁_ ∈ (-360, 0]. In pseudo-JavaScript:
 
   operation ADecreasingAngle(first, second)
-    if first < second then return « first + 360, second » else return « first, second »
+    if first < second then return « first + 360, second » else return « first, second » -- [hue-decreasing/data-1]
 
 prose premultiplied: When the colors to be interpolated are not fully opaque, they are first premultiplied as follows:
 

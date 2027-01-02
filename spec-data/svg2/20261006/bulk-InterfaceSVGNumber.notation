@@ -1,6 +1,6 @@
 clause InterfaceSVGNumber: On setting value, the following steps are run:
 
   operation set SVGNumber.value(thisObject, givenValue)
-    if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+    if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError")) -- [InterfaceSVGNumber/prose-2]
     set thisObject.[[value]] = givenValue
     if thisObject.[[reflects]] is ~an element of the base value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])

@@ -167,7 +167,7 @@ prose cryptographicnonce: Elements that have a `nonce` content attribute ensure 
 prose focused-area-of-the-document: One focusable area in each `Document` is designated the focused area of the document. Which control is so designated changes over time, based on algorithms in this specification.
 
   fields Document
-    [[focused area]]: anything default ~viewport~
+    [[focused area]]: anything default ~viewport~ -- [svg2: Focus/prose-1]
 
 helper dom-trees:concept-node-remove-ext: “If _document_'s focused area is _removedNode_”
 

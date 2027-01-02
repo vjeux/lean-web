@@ -44,8 +44,8 @@ TargetElement/prose-5 reader
   Refer to the descriptions of the individual animation elements for any
 TargetElement/prose-6 reader
   #08d47d52f60fd20b
-TargetElement/prose-7 text svg2#XLinkRefAttrs
-  Reference the deprecated 'xlink:href' attribute and its handling as
+TargetElement/prose-7 steps TargetElement/prose-4
+  #9b1ae253903a108f
 TargetAttributes/prose-1 head
   The following attribute identifies the target attribute or property for
 TargetAttributes/prose-2 head
@@ -122,7 +122,7 @@ TimingAttributes/prose-2 head
   Attribute definitions:
 TimingAttributes/prose-3 reader
   Attribute syntax needs fixing.
-TimingAttributes/requirement-2 text smil-animation#3.2.1
+TimingAttributes/requirement-2 text smil-animation#heading-81
   #48ad396b08da4952
 TimingAttributes/prose-4 text smil-animation#3.2.1
   #05326132d3b361b7
@@ -130,37 +130,37 @@ TimingAttributes/prose-5 text smil-animation#3.2.1
   #4f47841b1117c3f8
 TimingAttributes/prose-6 text smil-animation#3.2.1
   #ade4425ccad14f3d
-TimingAttributes/prose-7 text smil-animation#3.2.1
+TimingAttributes/prose-7 text smil-animation#heading-69
   #d967c06bb858ca42
-TimingAttributes/prose-8 text smil-animation#3.2.1
+TimingAttributes/prose-8 text smil-animation#heading-81
   #3b215e147f2c41c7
-TimingAttributes/prose-9 text smil-animation#3.2.1
+TimingAttributes/prose-9 text smil-animation#heading-71
   #eceb17d1531e993c
-TimingAttributes/prose-10 text smil-animation#3.2.1
+TimingAttributes/prose-10 text smil-animation#heading-80
   #a2635a261bb22f37
-TimingAttributes/prose-11 text smil-animation#3.2.1
+TimingAttributes/prose-11 text smil-animation#heading-69
   #21fa85aac40cda88
-syncbase text smil-animation#3.2.1
+syncbase text smil-animation#heading-69; text smil-animation#heading-82
   #dcf4d5e63ea5a4ca
-TimingAttributes/prose-12 text smil-animation#3.2.1
+TimingAttributes/prose-12 text smil-animation#heading-69
   #95c1bc3009cb1d2f
-TimingAttributes/requirement-3 issue any-event-begins-an-animation; text smil-animation#3.2.1
+TimingAttributes/requirement-3 text smil-animation#heading-69; issue any-event-begins-an-animation
   #1e531646f57fcdde
-TimingAttributes/prose-13 text smil-animation#3.2.1
+TimingAttributes/prose-13 text smil-animation#heading-69
   #a2c1c86c98fec13b
-TimingAttributes/prose-14 text smil-animation#3.2.1
+TimingAttributes/prose-14 text smil-animation#heading-75
   #78c9341a666c6f9b
-TimingAttributes/prose-15 text smil-animation#3.2.1
+TimingAttributes/prose-15 text smil-animation#heading-76
   #3fddbbc4a3479aa3
-TimingAttributes/prose-16 text smil-animation#3.2.1
+TimingAttributes/prose-16 text smil-animation#heading-76
   #0cba46467ffc8cbb
-TimingAttributes/prose-17 text smil-animation#3.2.1
+TimingAttributes/prose-17 text smil-animation#heading-77
   #201d245fbe905451
-TimingAttributes/prose-18 text smil-animation#3.2.1
+TimingAttributes/prose-18 text smil-animation#heading-77
   #72cf5632af544ea3
 TimingAttributes/prose-19 head
   *"indefinite"*
-TimingAttributes/prose-20 text smil-animation#3.2.1
+TimingAttributes/prose-20 text smil-animation#3.6.5; text smil-animation#6.2; text smil-animation#heading-80
   #f7c1bf3a41dc7e4c
 TimingAttributes/prose-21 reader
   The animation DOM methods are described in IDL.
@@ -170,37 +170,37 @@ TimingAttributes/prose-23 reader
   #4774ec3163f1d3e9
 TimingAttributes/prose-24 reader
   Attribute syntax needs fixing.
-TimingAttributes/prose-25 text smil-animation#3.2.1
+TimingAttributes/prose-25 text smil-animation#heading-19
   #13b3c25cddb83a29
 TimingAttributes/prose-26 head
   The attribute value can be one of the following:
 TimingAttributes/prose-27 head
   Clock-value
-TimingAttributes/requirement-4 text smil-animation#3.2.1
+TimingAttributes/requirement-4 text smil-animation#heading-19
   #500c10455ef543e5
 TimingAttributes/prose-28 head
   *"media"*
-TimingAttributes/prose-29 text smil-animation#3.2.1
+TimingAttributes/prose-29 text smil-animation#heading-19
   #780c76ed9042b5a7
 TimingAttributes/prose-30 head
   *"indefinite"*
-TimingAttributes/prose-31 text smil-animation#3.2.1
+TimingAttributes/prose-31 text smil-animation#heading-19
   #ee8d3a7c48a01720
-TimingAttributes/requirement-5 text smil-animation#3.2.1
+TimingAttributes/requirement-5 text smil-animation#heading-19; text smil-animation#heading-58
   #d45466c671212cfa
 TimingAttributes/prose-32 reader
   Attribute syntax needs fixing.
-TimingAttributes/prose-33 text smil-animation#3.3.2
+TimingAttributes/prose-33 text smil-animation#3.3.4; text smil-animation#heading-81
   #744e59c6f5d1c5ab
-TimingAttributes/prose-34 text smil-animation#3.3.2
+TimingAttributes/prose-34 text smil-animation#3.2.1
   #3c20a8dea9ab34e4
-TimingAttributes/prose-35 text smil-animation#3.3.2
+TimingAttributes/prose-35 text smil-animation#heading-81
   #87c8472c7ec698f0
-TimingAttributes/prose-36 text smil-animation#3.3.2
+TimingAttributes/prose-36 text smil-animation#heading-69
   #a750b3c507a5c516
-TimingAttributes/prose-37 text smil-animation#3.3.2
+TimingAttributes/prose-37 text smil-animation#3.3.4
   #420354cf7e842f7f
-TimingAttributes/prose-38 text smil-animation#3.3.2
+TimingAttributes/prose-38 text smil-animation#6.2; text smil-animation#heading-80
   #ac737750414ba47c
 TimingAttributes/prose-39 reader
   #134b97b4c5396917
@@ -214,11 +214,11 @@ TimingAttributes/prose-43 head
   Clock-value
 TimingAttributes/prose-44 text smil-animation#3.3.3
   #05ec62f99d591e60
-TimingAttributes/requirement-6 text smil-animation#3.3.3
+TimingAttributes/requirement-6 text smil-animation#heading-19
   #3815867395e7b1c1
 TimingAttributes/prose-45 head
   *"media"*
-TimingAttributes/prose-46 text smil-animation#3.3.3
+TimingAttributes/prose-46 text smil-animation#heading-19
   #a46eb274563de7d8
 TimingAttributes/prose-47 text smil-animation#3.3.3
   #31d80d9d11152499
@@ -230,11 +230,11 @@ TimingAttributes/prose-50 text smil-animation#3.3.7
   #d794e218d2b22c56
 TimingAttributes/prose-51 head
   whenNotActive
-TimingAttributes/prose-52 text smil-animation#3.3.7
+TimingAttributes/prose-52 text smil-animation#heading-84
   #99535b8b50eace58
 TimingAttributes/prose-53 head
   never
-TimingAttributes/prose-54 text smil-animation#3.3.7
+TimingAttributes/prose-54 text smil-animation#heading-85
   #af700d901ed0a9a9
 TimingAttributes/prose-55 reader
   #e6af5c6bf68f7bd6
@@ -282,7 +282,7 @@ ClockValueSyntax/prose-1 head
   #d055dfba2938943d
 ClockValueSyntax/data-1 text smil-animation#heading-70
   #c47955dcddc64b1f
-ClockValueSyntax/prose-2 text smil-animation#heading-70
+ClockValueSyntax/prose-2 text smil-animation#heading-19; text smil-animation#heading-70
   #257ccc094f9dbd4b
 ClockValueSyntax/prose-3 text smil-animation#heading-70
   #3b5e0f8b9c2ecdab
@@ -296,19 +296,19 @@ ValueAttributes/prose-3 text smil-animation#3.2.3
   #34c8a9d82d723734
 ValueAttributes/prose-4 head
   discrete
-ValueAttributes/prose-5 text smil-animation#3.2.3
+ValueAttributes/prose-5 text smil-animation#2.3
   #0136def5fc91708a
 ValueAttributes/prose-6 head
   linear
-ValueAttributes/prose-7 text smil-animation#3.2.3
+ValueAttributes/prose-7 text smil-animation#2.3; text smil-animation#3.2.3
   #54da2fcbff48b9de
 ValueAttributes/prose-8 head
   paced
-ValueAttributes/prose-9 text smil-animation#3.2.3
+ValueAttributes/prose-9 text smil-animation#3.2.2; text smil-animation#3.2.3
   #f64656d9b12d25b7
 ValueAttributes/prose-10 head
   spline
-ValueAttributes/prose-11 text smil-animation#3.2.3
+ValueAttributes/prose-11 text smil-animation#2.3
   #b7a882fe08e17df0
 ValueAttributes/prose-12 reader
   #ce2a0135fd33d6fa
@@ -320,7 +320,7 @@ ValueAttributes/prose-15 text smil-animation#3.2.3
   #1835b8fd2552a072
 ValueAttributes/prose-16 text smil-animation#3.2.3
   #8711178ac3cb7b3c
-ValueAttributes/prose-17 text smil-animation#3.2.3
+ValueAttributes/prose-17 steps ValueAttributes/1
   #cceb281bbe3b4971
 ValueAttributes/requirement-1 text smil-animation#3.2.3
   #1b240baa915c73f5
@@ -328,15 +328,15 @@ ValueAttributes/requirement-2 text smil-animation#3.2.3
   #ef91ca8a4f8a53d6
 ValueAttributes/prose-18 head
   The 'keyTimes' list semantics depends upon the interpolation mode:
-ValueAttributes/requirement-3 text smil-animation#3.2.3
+ValueAttributes/requirement-3 text smil-animation#2.3; text smil-animation#3.2.3
   #085eeea7029fec1a
 ValueAttributes/requirement-4 text smil-animation#3.2.3
   #185c1c6f70d4886a
-ValueAttributes/prose-19 text smil-animation#3.2.3
+ValueAttributes/prose-19 text smil-animation#3.2.2
   #729bb2ec8e48206b
-ValueAttributes/prose-20 text smil-animation#3.2.3
+ValueAttributes/prose-20 text smil-animation#3.2.2
   #2ea59acd480dc651
-ValueAttributes/prose-21 issue keytimes-without-a-duration
+ValueAttributes/prose-21 text smil-animation#3.2.2; issue keytimes-without-a-duration
   #c012c040f87dcf83
 ValueAttributes/prose-22 out it asks something of authors, and nothing of who reads what they make
   Because paced animation interpolation is unspecified for some value
@@ -348,15 +348,15 @@ DataTypeControlPoint text smil-animation#3.2.3
   #db229fd6b0de5359
 ValueAttributes/prose-25 text smil-animation#3.2.3
   #7fd02dd97d2af761
-ValueAttributes/prose-26 text smil-animation#3.2.3
+ValueAttributes/prose-26 steps ValueAttributes/1
   #cceb281bbe3b4971
 ValueAttributes/requirement-5 text smil-animation#3.2.3
   #7d4666344330daf7
 ValueAttributes/requirement-6 text smil-animation#3.2.3
   #78319b3f58be0a76
-ValueAttributes/prose-27 text smil-animation#3.2.3
+ValueAttributes/prose-27 text smil-animation#3.2.2
   #27f9fe6abf9830d6
-ValueAttributes/prose-28 text smil-animation#3.2.3
+ValueAttributes/prose-28 text smil-animation#3.2.2
   #7fcbb5434e862d91
 ValueAttributes/prose-29 reader
   #cf4c246abec590cb
@@ -366,7 +366,7 @@ ValueAttributes/prose-31 reader
   #053ff2cae3862a8d
 ValueAttributes/prose-32 reader
   #c63b5ce7efe3b1fa
-ValueAttributes/requirement-8 issue white-space-in-from-and-to; text smil-animation#3.2.2
+ValueAttributes/requirement-8 steps ValueAttributes/1; text smil-animation#3.2.2; issue white-space-in-from-and-to
   #8c39c6f988e553b9
 ValueAttributes/requirement-9 text smil-animation#3.2.2
   #cbf41b3b685e076d
@@ -374,7 +374,7 @@ ValueAttributes/prose-33 text smil-animation#3.2.2
   #ed267f422bf95666
 ValueAttributes/prose-34 reader
   #cac6b834b76c4ad9
-ValueAttributes/prose-35 text smil-animation#3.2.3
+ValueAttributes/prose-35 text smil-animation#2.3; text smil-animation#3.2.3
   #c4452dfd61df2e25
 ValueAttributes/prose-36 reader
   The following figure illustrates the interpretation of the 'keySplines'
@@ -390,15 +390,15 @@ animation-addition-attributes reader
   The following attributes are the animation addition attributes, which are
 AdditionAttributes/prose-4 head
   Attribute definitions:
-AdditionAttributes/prose-5 text smil-animation#3.3.6
+AdditionAttributes/prose-5 text smil-animation#heading-46
   #d44a7f834b3bb323
 AdditionAttributes/prose-6 head
   replace
-AdditionAttributes/prose-7 text smil-animation#3.3.6
+AdditionAttributes/prose-7 text smil-animation#heading-46
   #efc4363f0242b657
 AdditionAttributes/prose-8 head
   sum
-AdditionAttributes/prose-9 text smil-animation#3.3.6
+AdditionAttributes/prose-9 text smil-animation#heading-46
   #c5d6d5183fc23f2c
 AdditionAttributes/prose-10 reader
   #b91f98db5e0bd260
@@ -410,9 +410,9 @@ AdditionAttributes/prose-13 text smil-animation#heading-35
   #afbf53a557294164
 AdditionAttributes/prose-14 head
   sum
-AdditionAttributes/prose-15 text smil-animation#heading-35
+AdditionAttributes/prose-15 text smil-animation#3.5
   #06e7d805753fc5f0
-AdditionAttributes/prose-16 text smil-animation#heading-35
+AdditionAttributes/prose-16 text smil-animation#3.5; text smil-animation#heading-35
   #fa75c51a29779290
 AdditionAttributes/prose-17 text smil-animation#heading-35
   #e54f24b00189c100
@@ -424,17 +424,17 @@ AnimateElement/prose-1 reader
   The 'animate' element is used to animate a single attribute or property
 AnimateElement/prose-2 reader
   #ff48f1bca5f7bbea
-AnimateElement/prose-3 issue color-interpolation-of-animations
+AnimateElement/prose-3 text smil-animation#3.2.3; issue color-interpolation-of-animations
   #926101c9b9771a3b
 AnimateElement/prose-4 reader
   For a list of attributes and properties that can be animated using the
-SetElement/prose-1 steps TargetAttributes/requirement-1
+SetElement/prose-1 text smil-animation#3.2.2; text smil-animation#heading-35; text smil-animation#heading-46
   #9ad4fd49c8de6db8
 SetElement/prose-2 reader
   #a0c9e4084b058ce4
 SetElement/prose-3 head
   Attribute definitions:
-SetElement/requirement-1 steps TargetAttributes/requirement-1
+SetElement/requirement-1 text smil-animation#3.2.2
   #56f7fe51caef5844
 SetElement/prose-4 reader
   For a list of attributes and properties that can be animated using the
@@ -452,7 +452,7 @@ AnimateMotionElement/prose-6 steps AnimateMotionElement/requirement-1
   #cceb281bbe3b4971
 AnimateMotionElement/prose-7 steps AnimateMotionElement/requirement-1
   #3aaad2fcdfa89da5
-AnimateMotionElement/prose-8 steps AnimateMotionElement/prose-10
+AnimateMotionElement/prose-8 steps AnimateMotionElement/prose-5
   #f77693dc2dcb4518
 AnimateMotionElement/prose-9 head
   auto
@@ -480,11 +480,11 @@ AnimateMotionElement/prose-21 steps AnimateMotionElement/prose-28
   #80eb8acf1a3e1292
 AnimateMotionElement/prose-22 reader
   Note that SVG's path data commands can only contain values in local
-AnimateMotionElement/prose-24 steps AnimateMotionElement/prose-23
+AnimateMotionElement/prose-24 steps AnimateMotionElement/prose-23, helper:AddAnimatedValues
   #fcc8c002363d2c5f
 AnimateMotionElement/prose-25 text smil-animation#3.2.3
   #ead6b2c2f4ef1532
-AnimateMotionElement/prose-26 issue moveto-in-a-discrete-motion
+AnimateMotionElement/prose-26 steps helper:ThePointsOfADiscreteMotion; issue moveto-in-a-discrete-motion
   #c2ce6b04ab360275
 AnimateMotionElement/prose-27 steps AnimateMotionElement/prose-26
   #64a571a6b8aa8b83
@@ -502,9 +502,9 @@ AnimateTransformElement/prose-3 reader
   Indicates the type of transformation which is to have its values change
 AnimateTransformElement/prose-4 head
   The 'from', 'by' and 'to' attributes take a value expressed using the
-AnimateTransformElement/prose-6 steps AnimateTransformElement/prose-5
+AnimateTransformElement/prose-6 steps AnimateTransformElement/prose-5, AnimateTransformElement/requirement-2
   #392b8f0f15f9883b
-AnimateTransformElement/prose-7 steps AnimateTransformElement/prose-5
+AnimateTransformElement/prose-7 steps AnimateTransformElement/prose-5, AnimateTransformElement/requirement-2
   #a981811bc9b67fdf
 AnimateTransformElement/prose-8 steps AnimateTransformElement/prose-5
   #0d597279252359ed
@@ -512,11 +512,11 @@ AnimateTransformElement/prose-9 reader
   (See The 'transform' property.)
 AnimateTransformElement/prose-10 steps AnimateTransformElement/prose-5
   #a23f2884007db3d6
-AnimateTransformElement/prose-11 steps AnimateTransformElement/prose-14
+AnimateTransformElement/prose-11 steps helper:AddAnimatedValues
   #1daaa659bd38b568
-AnimateTransformElement/prose-13 steps AnimateTransformElement/prose-14
+AnimateTransformElement/prose-13 steps complexDistances/prose-2
   #013b375bae7d4a59
-AnimateTransformElement/prose-15 text smil-animation#heading-36
+AnimateTransformElement/prose-15 text smil-animation#3.5
   #6946fbf945666db8
 AnimateTransformElement/prose-16 reader
   For a list of attributes and properties that can be animated using the
@@ -564,12 +564,10 @@ AnimationAttributesAndProperties/prose-22 head
   whereas attributes and properties that cannot be animated are designated:
 AnimationAttributesAndProperties/prose-24 head
   Some properties are defined as being animatable but only for non-additive
-AnimationAttributesAndProperties/prose-25 issue rotate-and-orient-are-added-to
+AnimationAttributesAndProperties/prose-25 text smil-animation#3.3.6; issue rotate-and-orient-are-added-to
   #4626694e75f90acb
 AnimationAttributesAndProperties/prose-27 reader
   Any deviation from the above table or other special note about the
-implicit-aria-semantics/requirement-1 text svg2#implicit-aria-semantics
-  #59c091d5dd7ead83
 DOMAnimationExample/requirement-2 out it asks something of authors, and nothing of who reads what they make
   If a script is modifying a property on the override style sheet at the
 extensions/prose-1 head
@@ -586,10 +584,8 @@ SVGElement/prose-5 head
   #5dbecc91f9f5f406
 SVGElement/prose-6 head
   #ad6afaf041981e06
-SVGElement/prose-9 steps RelationshipToSMILAnimation/prose-5
+SVGElement/prose-9 steps helper:TheTimelineOfAnSVGFragment
   #81ba1513e42c5452
-SVGElement/requirement-3 steps RelationshipToSMILAnimation/prose-5
-  #f681cae75a568054
 SVGElement/prose-10 head
   Attribute values have the following meanings:
 SVGElement/prose-11 head
@@ -598,7 +594,7 @@ SVGElement/prose-12 steps RelationshipToSMILAnimation/prose-5
   #07f301d51761f74c
 SVGElement/prose-13 head
   #82e5282495f6bcb4
-ConditionalProcessing/prose-1 steps RelationshipToSMILAnimation/prose-5
+ConditionalProcessing/prose-1 steps helper:IsAnAnimationThatRuns
   #fe9e6e3d7b8f366e
 IDL/prose-1 reader
   Below are the DOM interfaces for the elements defined in this chapter. In
@@ -666,11 +662,11 @@ InterfaceSVGAnimationElement/requirement-1 reader
   SMIL Animation supports several methods for controlling the behavior of
 InterfaceSVGAnimationElement/data-1 reader
   #4be48c1def0a70db
-InterfaceSVGAnimationElement/prose-3 issue an-end-before-the-begin; text smil-animation#6.2
+InterfaceSVGAnimationElement/prose-3 text smil-animation#6.2; issue an-end-before-the-begin
   #e7c97e0c5620ed0a
-InterfaceSVGAnimationElement/prose-4 text smil-animation#6.2
+InterfaceSVGAnimationElement/prose-4 steps InterfaceSVGAnimationElement/prose-36, InterfaceSVGAnimationElement/prose-41
   #0879f9b0957c5121
-InterfaceSVGAnimationElement/prose-5 text smil-animation#6.2
+InterfaceSVGAnimationElement/prose-5 steps InterfaceSVGAnimationElement/prose-38, InterfaceSVGAnimationElement/prose-43
   #923c6c95dde33ad0
 InterfaceSVGAnimationElement/prose-6 reader
   #e811c3f9a96ea9ab
@@ -680,15 +676,15 @@ InterfaceSVGAnimationElement/prose-8 head
   targetElement (readonly SVGElement?)
 InterfaceSVGAnimationElement/prose-10 head
   onbegin (EventHandler)
-InterfaceSVGAnimationElement/prose-11 text html#event-handler-idl-attributes
+InterfaceSVGAnimationElement/prose-11 steps InterfaceSVGAnimationElement/prose-11
   #891c466d90c5a577
 InterfaceSVGAnimationElement/prose-12 head
   onend (EventHandler)
-InterfaceSVGAnimationElement/prose-13 text html#event-handler-idl-attributes
+InterfaceSVGAnimationElement/prose-13 steps InterfaceSVGAnimationElement/prose-11
   #4273e27056eab157
 InterfaceSVGAnimationElement/prose-14 head
   onrepeat (EventHandler)
-InterfaceSVGAnimationElement/prose-15 text html#event-handler-idl-attributes
+InterfaceSVGAnimationElement/prose-15 steps InterfaceSVGAnimationElement/prose-11
   #5f260bfda293f895
 InterfaceSVGAnimationElement/prose-16 head
   Operations:

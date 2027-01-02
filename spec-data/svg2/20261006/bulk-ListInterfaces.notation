@@ -44,23 +44,23 @@ clause TermAttach: Whenever a list element object is to be attached, the followi
     if object is an Object with slot [[SVGNumber]] then
       set object.[[associated element]] = list.[[associated element]] and then
         if list.[[IDL attribute]] is "baseVal" then
-          set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]]
+          set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]] -- [NumberMode/item-1]
         else if list.[[IDL attribute]] is "animVal" then
           set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]]
     else if object is an Object with slot [[SVGLength]] then
       set object.[[associated element]] = list.[[associated element]]; set object.[[directionality]] = TheDirectionalityOfAnAttribute(list.[[reflected attribute]]) and then
         if list.[[IDL attribute]] is "baseVal" then
-          set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]]
+          set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]] -- [LengthMode/item-3]
         else if list.[[IDL attribute]] is "animVal" then
           set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]]; set object.[[read only]] = true
     else if object is an Object with slot [[SVGPoint]] then
       set object.[[associated element]] = list.[[associated element]] and then
         if list.[[IDL attribute]] is "baseVal" then
-          set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]]
+          set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]] -- [PointMode/item-1]
         else if list.[[IDL attribute]] is "animVal" then
-          set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]]
+          set object.[[reflects]] = ~an element of the base value~; set object.[[reflected attribute]] = list.[[reflected attribute]] -- [PointMode/item-2]
     else if object is an Object with slot [[SVGTransform]] then
-      set object.[[associated element]] = list.[[associated element]]; set object.[[reflects]] = ~an element of a presentation attribute value~; set object.[[reflected attribute]] = list.[[reflected attribute]]
+      set object.[[associated element]] = list.[[associated element]]; set object.[[reflects]] = ~an element of a presentation attribute value~; set object.[[reflected attribute]] = list.[[reflected attribute]] -- [TransformMode/item-1]
     else if object is a String then
       note "nothing"
 

@@ -5,7 +5,7 @@
 prose TermSVGElements: Any element in the SVG namespace.
 
   operation IsAnSVGElementNamed(node, name)
-    if node is an Object with slot [[Element]] and node.[[namespace]] is "http://www.w3.org/2000/svg" and node.[[local name]] is name then return true
+    if node is an Object with slot [[Element]] and node.[[namespace]] is "http://www.w3.org/2000/svg" and node.[[local name]] is name then return true -- [Namespace/prose-3]
     return false
 
 prose TermSVGElements: Any element in the SVG namespace.

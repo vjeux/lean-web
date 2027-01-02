@@ -9,10 +9,10 @@ prose supported-filter-functions: Applies a Gaussian blur to the input image. Th
     let argument = TheComputedArgumentOf(name, function.[[arguments]][0], process.[[element]])
     if name is "blur" then
       let radius = TheLengthInPixelsOf(argument, process.[[element]])
-      return FeGaussianBlur(source, « radius * process.[[scale]][0], radius * process.[[scale]][1] », process.[[edge mode]], process)
+      return FeGaussianBlur(source, « radius * process.[[scale]][0], radius * process.[[scale]][1] », process.[[edge mode]], process) -- [blurEquivalent/data-1]
     if name is "drop-shadow" then return TheShadowOfAnImage(source, argument, process)
-    if name is "hue-rotate" then return WithAColorMatrix(source, TheHueRotateMatrix(InDegrees(argument)), process)
-    if name is "saturate" then return WithAColorMatrix(source, TheSaturateMatrix(argument), process)
+    if name is "hue-rotate" then return WithAColorMatrix(source, TheHueRotateMatrix(InDegrees(argument)), process) -- [huerotateEquivalent/data-1]
+    if name is "saturate" then return WithAColorMatrix(source, TheSaturateMatrix(argument), process) -- [saturateEquivalent/data-1]
     if name is "grayscale" then return WithAColorMatrix(source, TheGrayscaleMatrix(1 - #min(argument, 1)), process)
     if name is "sepia" then return WithAColorMatrix(source, TheSepiaMatrix(1 - #min(argument, 1)), process)
     return WithTransferFunctions(source, TheTransferFunctionsOf(name, argument), process)
@@ -22,7 +22,7 @@ prose supported-filter-functions: Applies a drop shadow effect to the input imag
   operation TheShadowOfAnImage(image, shadow, process)
     let element = process.[[element]]
     let radius = TheLengthInPixelsOf(shadow.[[blur]], element)
-    let blurred = FeGaussianBlur(TheAlphaChannelOf(image, process), « radius * process.[[scale]][0], radius * process.[[scale]][1] », "none", process)
+    let blurred = FeGaussianBlur(TheAlphaChannelOf(image, process), « radius * process.[[scale]][0], radius * process.[[scale]][1] », "none", process) -- [dropshadowEquivalent/data-1]
     let moved = FeOffset(blurred, TheLengthInPixelsOf(shadow.[[offset-x]], element), TheLengthInPixelsOf(shadow.[[offset-y]], element), process)
     let flood = FeFlood(ResolvedColor(shadow.[[color]], element), 1, ~sRGB~, process)
     return FeMerge(« FeComposite("in", flood, moved, process), image », process)
@@ -30,7 +30,7 @@ prose supported-filter-functions: Applies a drop shadow effect to the input imag
 prose supported-filter-functions: Converts the input image to grayscale. The passed parameter defines the proportion of the conversion. A value of 100% is completely grayscale. A value of 0% leaves the input unchanged. Values between 0% and 100% are linear multipliers on the effect. Values of amount over 100% are allowed but UAs must clamp the values to 1. The markup equivalent of this function is given below.
 
   operation TheGrayscaleMatrix(kept)
-    let red = « 0.2126 + 0.7874 * kept, 0.7152 - 0.7152 * kept, 0.0722 - 0.0722 * kept, 0, 0 »
+    let red = « 0.2126 + 0.7874 * kept, 0.7152 - 0.7152 * kept, 0.0722 - 0.0722 * kept, 0, 0 » -- [grayscaleEquivalent/data-1]
     let green = « 0.2126 - 0.2126 * kept, 0.7152 + 0.2848 * kept, 0.0722 - 0.0722 * kept, 0, 0 »
     let blue = « 0.2126 - 0.2126 * kept, 0.7152 - 0.7152 * kept, 0.0722 + 0.9278 * kept, 0, 0 »
     return #listConcat(red, green, blue, « 0, 0, 0, 1, 0 »)
@@ -38,7 +38,7 @@ prose supported-filter-functions: Converts the input image to grayscale. The pas
 prose supported-filter-functions: Converts the input image to sepia. The passed parameter defines the proportion of the conversion. A value of 100% is completely sepia. A value of 0% leaves the input unchanged. Values between 0% and 100% are linear multipliers on the effect. Values of amount over 100% are allowed but UAs must clamp the values to 1. The markup equivalent of this function is given below.
 
   operation TheSepiaMatrix(kept)
-    let red = « 0.393 + 0.607 * kept, 0.769 - 0.769 * kept, 0.189 - 0.189 * kept, 0, 0 »
+    let red = « 0.393 + 0.607 * kept, 0.769 - 0.769 * kept, 0.189 - 0.189 * kept, 0, 0 » -- [sepiaEquivalent/data-1]
     let green = « 0.349 - 0.349 * kept, 0.686 + 0.314 * kept, 0.168 - 0.168 * kept, 0, 0 »
     let blue = « 0.272 - 0.272 * kept, 0.534 - 0.534 * kept, 0.131 + 0.869 * kept, 0, 0 »
     return #listConcat(red, green, blue, « 0, 0, 0, 1, 0 »)
@@ -47,10 +47,10 @@ prose supported-filter-functions: Inverts the samples in the input image. The pa
 
   operation TheTransferFunctionsOf(name, amount)
     let identity = TheIdentityFunction()
-    if name is "opacity" then return « identity, identity, identity, ATableFunction(« 0, #min(amount, 1) ») »
-    if name is "invert" then let function = ATableFunction(« #min(amount, 1), 1 - #min(amount, 1) »)
-    else if name is "brightness" then let function = ALinearFunction(amount, 0)
-    else let function = ALinearFunction(amount, 0 - amount / 2 + 1 / 2)
+    if name is "opacity" then return « identity, identity, identity, ATableFunction(« 0, #min(amount, 1) ») » -- [opacityEquivalent/data-1]
+    if name is "invert" then let function = ATableFunction(« #min(amount, 1), 1 - #min(amount, 1) ») -- [invertEquivalent/data-1]
+    else if name is "brightness" then let function = ALinearFunction(amount, 0) -- [brightnessEquivalent/data-1]
+    else let function = ALinearFunction(amount, 0 - amount / 2 + 1 / 2) -- [contrastEquivalent/data-1]
     return « function, function, function, identity »
 
 helper supported-filter-functions: `type="table" tableValues="…"`

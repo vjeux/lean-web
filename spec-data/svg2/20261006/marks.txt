@@ -106,7 +106,7 @@ Namespace/data-3 reader
   #9621e665d78a5345
 Namespace/prose-5 reader
   Namespace prefixes can be specified on ancestor elements (illustrated in
-TermStructuralElement data svg2-elements
+TermStructuralElement reader
   #4f7804483080bf86
 Definitions/prose-1 reader
   #4116af686e89367c
@@ -122,7 +122,7 @@ TermSVGDocumentFragment steps Definitions/prose-5
   #ef52a2f4726a55f2
 graphics-element steps Definitions/prose-7
   #1ea63e0d80476120
-graphics-referencing-element data svg2-elements
+graphics-referencing-element text compositing#mix-blend-mode; data svg2-elements
   #45f12e116053e662
 Definitions/prose-8 reader
   #0ad2cb4e5d730c0f
@@ -202,7 +202,7 @@ SymbolAttributes/prose-1 reader
   Add refX/refY to symbol element. Resolved at Leipzig F2F. Status: Done.
 SymbolAttributes/prose-2 reader
   We will add top/center/bottom, left/center/right keywords to refX/refY on
-SymbolAttributes/prose-3 issue symbol-reference-point
+SymbolAttributes/prose-3 steps TermViewportCoordinateSystem; issue symbol-reference-point
   #5e1e410e79514999
 SymbolNotes/prose-1 reader
   The use of 'symbol' elements for graphics that are used multiple times in
@@ -254,7 +254,7 @@ UseShadowTree/prose-15 reader
   Diagram showing the relationship between a use element's document tree
 UseShadowTree/prose-16 reader
   The relationship between a document tree containing a 'use' element and
-UseShadowTree/requirement-4 issue use-element-shadow-tree
+UseShadowTree/requirement-4 steps UseShadowTree/requirement-2; issue use-element-shadow-tree
   #81ceb16ed409a0d9
 UseLayout/prose-1 reader
   The value of the x, y, width and height properties on a 'use' element are
@@ -266,11 +266,7 @@ UseLayout/requirement-1 steps TermUserCoordinateSystem
   #ec14c0ee440a921b
 UseAnimations/requirement-1 steps UseAnimations/requirement-5
   #772687071bbfe564
-UseAnimations/requirement-2 issue use-element-shadow-tree
-  #267414c1830acb8d
-UseAnimations/requirement-3 issue use-element-shadow-tree
-  #337a9358de89b012
-UseAnimations/requirement-4 issue use-element-shadow-tree
+UseAnimations/requirement-4 steps UseShadowTree/requirement-2; issue use-element-shadow-tree
   #7f79a0ca07d2772e
 UseEventHandling/prose-1 text dom#retarget
   #94b33597f80bb49a
@@ -330,7 +326,7 @@ DescriptionDefinitions/prose-3 reader
   The use of more than one 'title' or 'desc' element to provide localised
 DescriptionDefinitions/requirement-5 out it says what others may consider
   If an individual graphic element has no meaning on its own, alternative
-DescriptionDefinitions/requirement-7 text svg-aam-1-0#x7-1-name-and-description
+DescriptionDefinitions/requirement-7 steps DescriptionDefinitions/requirement-3
   #152cd99928fde18e
 DescriptionDefinitions/requirement-8 out it is about a user interface, which no program can see
   #071f72c987e647ad
@@ -342,7 +338,7 @@ DescriptionDefinitions/prose-8 head
   Attributes:
 DescriptionDefinitions/prose-11 head
   DOM Interfaces:
-DescriptionDefinitions/prose-13 text svg-aam-1-0#x7-1-name-and-description
+DescriptionDefinitions/prose-13 steps DescriptionDefinitions/requirement-3
   #6e187d8a27d3b7ba
 DescriptionDefinitions/prose-14 reader
   On a link, this could be the title or a description of the target
@@ -360,10 +356,8 @@ DescriptionDefinitions/prose-19 head
   Attributes:
 DescriptionDefinitions/prose-22 head
   DOM Interfaces:
-DescriptionDefinitions/requirement-12 text svg-aam-1-0#x7-1-name-and-description
+DescriptionDefinitions/requirement-12 steps DescriptionDefinitions/requirement-3
   #f3e6cddb547ea009
-DescriptionDefinitions/requirement-13 text svg-aam-1-0#x7-1-name-and-description
-  #947a3fab5aeff0b3
 MetadataElement/requirement-1 out it says what others may consider
   Metadata which is included with SVG content should be specified within
 MetadataElement/prose-1 reader
@@ -380,18 +374,18 @@ MetadataElement/requirement-2 steps DefsElement/requirement-2
   Metadata content is not directly rendered; the display value for the
 MetadataElement/prose-11 reader
   Here is an example of how metadata can be included in an SVG document.
-HTMLMetadataElements/requirement-1 text html#the-style-element
+HTMLMetadataElements/requirement-1 text dom#concept-element-interface
   #927b1489278c5198
-HTMLMetadataElements/prose-1 steps HTMLMetadataElements/requirement-1
-  the `base` element
-HTMLMetadataElements/prose-2 steps HTMLMetadataElements/requirement-1
-  the `link` element
-HTMLMetadataElements/prose-3 steps HTMLMetadataElements/requirement-1
-  the `meta` element
-HTMLMetadataElements/prose-4 steps HTMLMetadataElements/requirement-1
-  the `style` element
-HTMLMetadataElements/prose-5 steps HTMLMetadataElements/requirement-1
-  the `script` element
+HTMLMetadataElements/prose-1 text html#html-element-insertion-steps
+  #b99b7acb34de4433
+HTMLMetadataElements/prose-2 steps StyleSheetsInHTMLDocuments/requirement-1
+  #0641045649278314
+HTMLMetadataElements/prose-3 text html#elements-in-the-dom:element-interface
+  #2189e767adadfe13
+HTMLMetadataElements/prose-4 steps StyleSheetsInHTMLDocuments/requirement-1
+  #1415fd1447d28f1b
+HTMLMetadataElements/prose-5 text html#html-element-post-connection-steps
+  #332a47cec6f3a681
 ForeignNamespaces/prose-1 reader
   The notable exceptions is described in the Embedded Content chapter under
 ForeignNamespaces/requirement-2 text dom#concept-element-attribute
@@ -404,7 +398,7 @@ ForeignNamespaces/requirement-3 reader
   Supplemental data for extensibility. For example, suppose there is an
 ForeignNamespaces/prose-4 reader
   For example, a business graphics authoring application might want to
-TermCoreAttribute data svg2-groups
+TermCoreAttribute steps helper:IsAnAttributeOfManyElements; data svg2-groups
   #317dc9a4d52eb08f
 CommonAttributeDefinitions/prose-1 reader
   #d240989770365284
@@ -428,42 +422,32 @@ LangSpaceAttrs/requirement-3 steps LangSpaceAttrs/prose-3
   The 'lang' attribute specifies the primary language for the element's
 WhitespaceProcessingXMLSpaceAttribute/table-1 reader
   | SVG 2 Requirement: | Deprecate the use of 'xml:space' to affect text
-WhitespaceProcessingXMLSpaceAttribute/prose-1 steps LegacyXMLSpace/prose-1
+WhitespaceProcessingXMLSpaceAttribute/prose-1 steps helper:TheRuleForXMLSpace
   #06b51d8cdcf95e83
 WhitespaceProcessingXMLSpaceAttribute/requirement-1 out it says what others may consider
   New content should use the white-space property instead.
-tabindexattribute/prose-1 text html#attr-tabindex
-  This content attribute allows authors to control whether an element is
-autofocusattribute/prose-1 text html#attr-fe-autofocus
-  This content attribute allows authors to ask a focusable element to be
-DataAttributes/prose-1 text html#custom-data-attribute
-  #752f7bd4c690be3e
-TermARIAAttribute data svg2-groups
-  #711ef64b47ccf061
-WAIARIA-definitions/requirement-1 data svg2-groups
-  These are the attributes defined in WAI-ARIA, consisting of WAI-ARIA
+tabindexattribute/prose-1 text html#tabindex-value
+  #64c527875e3ceb96
+autofocusattribute/prose-1 text html#the-autofocus-attribute:attr-fe-autofocus-5
+  #98765881c98b5076
 roleattribute/requirement-2 out it says what others may consider
   The 'role' attribute must be a set of space-separated tokens having
 roleattribute/prose-2 reader
   The role value is a set of white-space separated machine-extractable
 roleattribute/requirement-3 out it says what others may consider
   To be valid and useful, many element roles require additional information
-ARIAStateandPropertyAttributes/requirement-1 data svg2-groups
-  WAI-ARIA state and property attributes may be specified on SVG elements.
 ARIAStateandPropertyAttributes/requirement-2 out it says what others may consider
   These attributes, if specified, must have a value that is the WAI-ARIA
-ARIAStateandPropertyAttributes/requirement-3 text svg-animations#TargetAttributes
-  #cde4587054fc92b8
-ARIAStateandPropertyAttributes/prose-1 text svg-aam-1-0#mapping_state-property
-  WAI-ARIA State and Property attributes can be used on any element. They
-implicit-aria-semantics/requirement-1 data implicit-aria-semantics/table-1
-  The following table defines the default implicit ARIA semantics that
+ARIAStateandPropertyAttributes/prose-1 steps TermInclusionCriteria
+  #e4fb6ce1893e11bc
+implicit-aria-semantics/requirement-1 steps helper:TheRoleOfTheImplicitSemanticsTable; data implicit-aria-semantics/table-1
+  #b0fd423efcca9af2
 InterfaceDocumentExtensions/prose-1 reader
   The DOM Core specification defines a Document interface, which this
-InterfaceDocumentExtensions/requirement-1 data InterfaceDocumentExtensions/structure-1
-  SVG implementations that implement HTML must support the HTML extensions
-InterfaceDocumentExtensions/requirement-2 text html#the-document-object
-  The title, referrer, domain and activeElement IDL attributes must behave
+InterfaceDocumentExtensions/requirement-1 text html#document.title; data InterfaceDocumentExtensions/structure-1
+  #f4554ac78859e35d
+InterfaceDocumentExtensions/requirement-2 text html#document.title
+  #d1573eb85b735f2a
 InterfaceSVGSVGElement/prose-1 reader
   An SVGSVGElement object represents an 'svg' element in the DOM. The
 InterfaceSVGSVGElement/prose-5 reader
@@ -486,8 +470,8 @@ InterfaceSVGSymbolElement/prose-1 reader
   An SVGSymbolElement object represents a 'symbol' element in the DOM.
 InterfaceSVGUseElement/prose-1 reader
   An SVGUseElement object represents a 'use' element in the DOM.
-InterfaceSVGUseElementShadowRoot/prose-1 steps UseShadowTree/requirement-2, UseShadowTree/requirement-4
-  The root object of each use-element shadow tree implements the
+InterfaceSVGUseElementShadowRoot/prose-1 steps UseShadowTree/requirement-2
+  #17036b1f603232db
 InterfaceSVGSwitchElement/prose-1 reader
   An SVGSwitchElement object represents a 'switch' element in the DOM.
 InterfaceGetSVGDocument/prose-1 reader
@@ -566,8 +550,8 @@ XLinkRefAttrs/requirement-7 out it says what others may consider
   When using the deprecated XLink attributes 'xlink:href' or 'xlink:title'
 processingURL/prose-1 head
   URLs are processed to identify a resource at the time they are needed, as
-processingURL/requirement-1 text html#concept-media-load-algorithm
-  For source URLs on embedded HTML media elements, as required based on
+processingURL/requirement-1 reader
+  #558ced9ae9aab864
 processingURL-absolute/prose-3 steps processingURL-absolute/prose-1
   as described in the HTML specification if the reference occurs in a
 processingURL-absolute/requirement-2 text url#concept-url-parser
@@ -616,41 +600,39 @@ Links/prose-23 head
   DOM Interfaces:
 Links/prose-25 head
   Attribute definitions:
-Links/prose-26 steps Links/requirement-3
-  The location of the referenced object, expressed as an URL reference.
+Links/prose-26 steps processingURL-absolute/requirement-3
+  #2b6ef7fb90353f4e
 Links/requirement-5 steps processingURL-absolute/requirement-3
   #681cad98b10a09c3
 Links/prose-27 head
   _self
-Links/prose-28 text html#the-rules-for-choosing-a-navigable
-  The current SVG image is replaced by the linked content in the same
+Links/prose-28 reader
+  #7eaba9f44dc712ad
 Links/prose-29 head
   _parent
-Links/prose-30 text html#the-rules-for-choosing-a-navigable
-  The immediate parent browsing context of the SVG image is replaced by the
+Links/prose-30 reader
+  #9763ab35c15b8732
 Links/prose-31 head
   _top
-Links/prose-32 text html#the-rules-for-choosing-a-navigable
-  The content of the full active window or tab is replaced by the linked
+Links/prose-32 reader
+  #d73db02f55c8a606
 Links/prose-33 head
   _blank
-Links/prose-34 text html#the-rules-for-choosing-a-navigable
-  A new un-named window or tab is requested for the display of the linked
+Links/prose-34 reader
+  #1f07702e70b450ac
 Links/prose-35 head
   <XML-Name>
 Links/requirement-6 steps processingURL-absolute/requirement-3
   #7367cf9e8c956afc
 Links/prose-36 reader
   The normative definitions for browsing contexts and security restrictions
-Links/prose-37 text html#links-created-by-a-and-area-elements
-  These attributes further describe the targetted resource and its
 LinksIntoSVG/prose-1 reader
   Because SVG content often represents a picture or drawing of something, a
 SVGFragmentIdentifiers/table-1 reader
   | SVG 2 Requirement: | Merge the SVG 1.1 SE text and the SVG Tiny 1.2
 SVGFragmentIdentifiers/prose-1 head
   An SVG fragment identifier can come in the following forms:
-SVGViewSpecification data SVGFragmentIdentifiersDefinitions/production-1; steps SVGFragmentIdentifiersDefinitions/prose-9
+SVGViewSpecification steps SVGFragmentIdentifiersDefinitions/prose-9; data SVGFragmentIdentifiersDefinitions/production-1
   #3661fb1e1f2ad78e
 SVGFragmentIdentifiersDefinitions/prose-1 head
   An SVG fragment identifier is defined as follows:
@@ -696,19 +678,17 @@ ViewportSpace/prose-3 steps ViewportSpace/requirement-2
   and there are CSS-compatible positioning properties ([CSS2], section 9.3)
 InitialCoordinateSystem/requirement-1 steps TermViewportCoordinateSystem
   #b4b4a683233e6ebf
-InitialCoordinateSystem/requirement-2 text css-values-4#px
-  If the SVG implementation is part of a user agent which supports styling
+InitialCoordinateSystem/requirement-2 text css-values-4#absolute-lengths
+  #7686b0e4699daaca
 InitialCoordinateSystem/prose-1 reader
   Example InitialCoords below shows that the initial coordinate system has
-TransformProperty/requirement-1 text css-transforms#transform-property
-  User agents must support the transform property and presentation
 ViewBoxAttribute/data-1 steps helper:TheGrammarOfAnAttribute
   #71bd5787de5141b1
 ViewBoxAttribute/requirement-1 steps TermViewportCoordinateSystem
   #078e9e2b19c49da4
 ViewBoxAttribute/prose-1 steps TermUserCoordinateSystem
   #ba7b4968acb8cef6
-ViewBoxAttribute/prose-2 steps TermUserCoordinateSystem
+ViewBoxAttribute/prose-2 steps SVGElement/prose-27
   #c6cf491d94b65b9a
 PreserveAspectRatioAttribute/data-1 steps helper:TheGrammarOfAnAttribute
   #10d0743be7412006
@@ -788,34 +768,34 @@ BoundingBoxes/requirement-1 steps BoundingBoxes/1
   #c61901ac070fd3d2
 BoundingBoxes/prose-3 reader
   The path 'M20,50 L35,100 H120 V50 Q70,10 20,50' is shown in light blue.
-BoundingBoxes/prose-4 steps BoundingBoxes/1
+BoundingBoxes/prose-4 steps BoundingBoxes/prose-4
   #298f77bb4aa6ac0d
 BoundingBoxes/requirement-2 steps BoundingBoxes/prose-1
   Because declarative or scripted animation can change the shape, size, and
-BoundingBoxes/requirement-4 issue bounding-box-of-an-unresolved-reference
+BoundingBoxes/requirement-4 steps BoundingBoxes/1; issue bounding-box-of-an-unresolved-reference
   #4f4a56287d6ae23d
 BoundingBoxes/prose-7 head
   The following algorithm defines how to compute a bounding box for a given
-BoundingBoxes/prose-8 steps BoundingBoxes
-  _element_, the element we are computing a bounding box for;
-BoundingBoxes/prose-9 steps BoundingBoxes
-  _space_, a coordinate space in which the bounding box will be computed;
-BoundingBoxes/prose-10 steps BoundingBoxes
-  _fill_, a boolean indicating whether the bounding box includes the
-BoundingBoxes/prose-11 steps BoundingBoxes
-  _stroke_, a boolean indicating whether the bounding box includes the
-BoundingBoxes/prose-12 steps BoundingBoxes
-  _markers_, a boolean indicating whether the bounding box includes the
-BoundingBoxes/prose-13 steps BoundingBoxes
-  _clipped_, a boolean indicating whether the bounding box is affected by
+BoundingBoxes/prose-8 steps BoundingBoxes/1
+  #f31f7a91a6ca77f2
+BoundingBoxes/prose-9 steps BoundingBoxes/1
+  #6d92c6eec4bbc2eb
+BoundingBoxes/prose-10 steps BoundingBoxes/1
+  #e3207ff4881101fc
+BoundingBoxes/prose-11 steps BoundingBoxes/1
+  #a57d294ed4ca227d
+BoundingBoxes/prose-12 steps BoundingBoxes/1
+  #baed1f57d901d19c
+BoundingBoxes/prose-13 steps BoundingBoxes/1
+  #a1fae5db77f35789
 ObjectBoundingBoxUnits/prose-1 head
   The following elements offer the option of expressing coordinate values
 ObjectBoundingBoxUnits/data-1 steps ObjectBoundingBoxUnits/prose-5
   #8f2ddd51ae7fbee4
 ObjectBoundingBoxUnits/prose-7 steps ObjectBoundingBoxUnits/prose-6
   Any numeric value can be specified for values expressed as a fraction or
-SizingSVGInCSS/requirement-4 steps SizingSVGInCSS
-  The behaviour defined in this section is specific to CSS, but may be
+SizingSVGInCSS/requirement-4 steps SizingSVGInCSS/requirement-1
+  #fe9bd0087023f344
 SizingSVGInCSS/prose-1 reader
   Examples:
 SizingSVGInCSS/prose-2 reader
@@ -844,18 +824,6 @@ VectorEffects/prose-5 head
   non-scaling-stroke
 VectorEffects/prose-6 reader
   Please refer to this description of vector effect on painting.
-VectorEffects/prose-7 head
-  non-scaling-size
-VectorEffects/prose-8 steps VectorEffects/prose-13
-  #04803a3f854be317
-VectorEffects/prose-9 head
-  non-rotation
-VectorEffects/prose-10 steps VectorEffects/prose-13
-  #b356dfe6073a2445
-VectorEffects/prose-11 head
-  fixed-position
-VectorEffects/prose-12 steps VectorEffects/prose-13
-  #3403d7da0cc6b5d8
 VectorEffectsCalculation/prose-1 head
   This section shows the list of transformation formulas regarding
 VectorEffectsCalculation/prose-3 head
@@ -876,8 +844,8 @@ InterfaceSVGTransform/prose-6 head
   This specification imposes additional requirements on the behavior of
 InterfaceSVGTransformList/prose-1 reader
   The SVGTransformList interface is a list interface whose elements are
-InterfaceSVGTransformList/prose-2 steps ListInterfaces
-  The behavior of all other interface members of SVGLengthList are defined
+InterfaceSVGTransformList/prose-2 steps ListInterfaces/prose-8
+  #04c0252af7011191
 InterfaceSVGAnimatedTransformList/prose-1 reader
   An SVGAnimatedTransformList object is used to reflect the transform
 InterfaceSVGPreserveAspectRatio/prose-1 reader
@@ -940,10 +908,10 @@ features/prose-3 head
   references to external resources
 features/prose-4 steps processingURL-fetch/requirement-3
   #08a84dec15e42cc5
-features/prose-5 steps features/prose-4
-  same-document URL references, as defined in the Linking chapter
-features/prose-6 steps features/prose-4
-  data URL references, as defined by the *"data"* URL scheme [rfc2397]
+features/prose-5 steps processingURL-fetch/requirement-3
+  #1b49b313a1f01cd2
+features/prose-6 steps processingURL-fetch/requirement-3
+  #f3a6261be298ee2b
 features/requirement-2 steps processingURL-fetch/requirement-3
   #22cfed5ee364c7e9
 features/requirement-3 steps processingURL-fetch/requirement-5
@@ -952,8 +920,8 @@ features/prose-7 head
   script execution
 features/prose-8 head
   interaction
-dynamic-interactive-mode/prose-1 data dynamic-interactive-mode/table-1
-  This processing mode imposes no restrictions on any feature of the SVG
+dynamic-interactive-mode/prose-1 steps processing-mode; data dynamic-interactive-mode/table-1
+  #7dbe11e17ad3af76
 animated-mode/prose-1 reader
   This processing mode is intended for circumstances where an SVG document
 secure-animated-mode/prose-1 reader
@@ -1082,14 +1050,14 @@ ConformingSVGServers/requirement-1 out what a server does is a choice
   A conforming SVG server must meet all the requirements of a conforming
 ConformingSVGServers/requirement-2 out what a server does is a choice
   Also, if the SVG file is compressed with gzip or deflate, conforming SVG
-ConformingSVGInterpreters/requirement-1 text html#xml-parser
-  A conforming SVG interpreter must be able to parse and process all XML
-ConformingSVGInterpreters/requirement-2 text html#xml-parser
-  A conforming SVG interpreter must parse any conforming XML-compatible SVG
-ConformingSVGInterpreters/requirement-3 text html#parsing
-  If the SVG interpreter supports non-XML syntaxes (such as HTML), it must
-ConformingSVGInterpreters/requirement-4 steps processingURL-fetch/requirement-1, features/requirement-4
-  If the SVG interpreter runs scripts or fetches external resource files as
+ConformingSVGInterpreters/requirement-1 steps helper:ParseADocumentFrom
+  #fdc5aa2081927e9c
+ConformingSVGInterpreters/requirement-2 steps helper:ParseADocumentFrom
+  #40b87b56239664ff
+ConformingSVGInterpreters/requirement-3 text html#adjust-svg-attributes
+  #699c6e0bca1f6bb5
+ConformingSVGInterpreters/requirement-4 steps processingURL-fetch/requirement-1
+  #136a0cbba2f3a858
 ConformingSVGViewers/table-1 reader
   | Action: | Look at the performance class requirements and decide whether
 ConformingSVGViewers/requirement-1 steps referencing-modes/requirement-1
@@ -1108,21 +1076,21 @@ ConformingSVGViewers/requirement-2 reader
   A conforming SVG viewer must meet all normative requirements indicated in
 ConformingSVGViewers/requirement-3 head
   Specific criteria that must apply to all conforming SVG viewers:
-ConformingSVGViewers/requirement-4 text css-cascade-5#cascade-sort
+ConformingSVGViewers/requirement-4 text css-cascade-5#filtering
   #89ad4f0ea02cdfca
-ConformingSVGViewers/requirement-5 steps PresentationAttributes/requirement-1
-  The viewer must be able to apply styling properties to SVG content using
-ConformingSVGViewers/requirement-6 text compositing#simplealphacompositing
-  Areas of an image of SVG content may have opacity less than 100%. The
+ConformingSVGViewers/requirement-5 steps TermPresentationAttribute
+  #4419c5bda95c397f
+ConformingSVGViewers/requirement-6 text compositing#porterduffcompositingoperators
+  #82834cec4a15f943
 ConformingSVGViewers/requirement-7 text fetch#data-url-processor
   The viewer must support data URL references containing base64-encoded or
 ConformingSVGViewers/requirement-8 steps ImageElement/requirement-2
   #e241695a80f56ca8
 ConformingSVGViewers/requirement-9 steps ImageRendering/requirement-1
   Resampling of image data must be consistent with the specification of
-ConformingSVGViewers/requirement-10 text css-values-4#reference-pixel
-  Whenever possible in the parent environment, the viewer must use
-ConformingSVGViewers/requirement-11 steps TermUserCoordinateSystem
+ConformingSVGViewers/requirement-10 text css-values-4#absolute-lengths
+  #272db54a048b5af2
+ConformingSVGViewers/requirement-11 steps ConformingSVGViewers/prose-6
   #9086a2c9c89528ac
 ConformingSVGViewers/requirement-12 out it is about a user interface, which no program can see
   #02400651f4fd1614
@@ -1134,9 +1102,9 @@ ConformingSVGViewers/requirement-15 steps ConformingSVGViewers/prose-6
   #d734c096f69ff03a
 ConformingSVGViewers/data-1 steps ConformingSVGViewers/prose-6
   #38fbb7b938b3174e
-ConformingSVGViewers/prose-7 steps VectorEffectsCalculation/prose-4
-  ( single ) [ x viewport y viewport 1 ] = CTM ⋅ ( single ) [ x userspace
-ConformingSVGViewers/data-2 steps VectorEffectsCalculation/prose-4
+ConformingSVGViewers/prose-7 text html#current-transformation-matrix
+  #f6f7cad52ceda7ea
+ConformingSVGViewers/data-2 text html#current-transformation-matrix
   #28d0a7eb8456cbe2
 ConformingSVGViewers/requirement-16 steps ConformingSVGViewers/prose-6
   #583d494f36021d5d
@@ -1152,8 +1120,8 @@ ConformingSVGViewers/requirement-22 out it is about a user interface, which no p
   #736a8a5503db9737
 ConformingSVGViewers/requirement-23 head
   A conforming SVG viewer that supports processing modes that include
-ConformingSVGViewers/requirement-24 text webidl#idl
-  The viewer must be a conforming ECMAScript implementation of all the IDL
+ConformingSVGViewers/requirement-24 text webidl#define-the-global-property-references
+  #00b0cf69dff88fbc
 ConformingSVGViewers/requirement-25 steps referencing-modes/requirement-2
   #36078178b565c913
 PrintingImplementationNotes/requirement-1 out it is about a user interface, which no program can see
@@ -1168,8 +1136,6 @@ ConformingHighQualitySVGViewers/prose-1 out how long something takes is not part
   Professional-quality results with good processing and rendering
 ConformingHighQualitySVGViewers/prose-2 steps ShapeRendering/requirement-1
   On low-resolution devices such as display devices at 150dpi or less,
-ConformingHighQualitySVGViewers/prose-3 text css-color-5#at-profile
-  Color management via ICC profile support [ICC] (i.e., the ability to
 ConformingHighQualitySVGViewers/requirement-2 steps ImageRendering/requirement-1
   Resampling of image data must conform to the requirements for conforming
 ConformingHighQualitySVGViewers/prose-4 steps ConformingSVGViewers/prose-6
@@ -1232,8 +1198,8 @@ Rendered-vs-NonRendered/prose-7 steps Definitions/requirement-2
   descendent elements of other non-rendered elements
 Rendered-vs-NonRendered/prose-8 head
   Non-rendered elements:
-Rendered-vs-NonRendered/prose-9 steps PaintingShapesAndText/prose-3, VisibilityControl/prose-5
-  have no visual effect on the graphic, except when they are used in the
+Rendered-vs-NonRendered/prose-9 steps PaintingShapesAndText/prose-3
+  #4992f1d310c1f91c
 Rendered-vs-NonRendered/prose-11 steps hit-testing/prose-1
   #48c1c1d1a3fe2c01
 Rendered-vs-NonRendered/prose-12 steps TermFocusable
@@ -1244,8 +1210,8 @@ Rendered-vs-NonRendered/prose-14 steps GlyphsMetrics/prose-19
   #a6256f3b72571512
 VisibilityControl/prose-1 reader
   SVG uses two properties to toggle the visible display of elements that
-VisibilityControl/prose-2 steps Rendered-vs-NonRendered/prose-3, Definitions/requirement-2
-  Setting display to none results in the element not being rendered. When
+VisibilityControl/prose-2 steps Rendered-vs-NonRendered/prose-3
+  #975b2a163b1a8adb
 VisibilityControl/prose-3 steps Rendered-vs-NonRendered/prose-3
   Elements that have any other display value than none are rendered as
 VisibilityControl/prose-4 steps Rendered-vs-NonRendered/prose-3
@@ -1258,8 +1224,8 @@ ReusedGraphics/prose-1 steps UseShadowTree/prose-2
   shadow DOM elements, such as those generated by 'use' elements or by
 ReusedGraphics/prose-2 steps ReusedGraphics/prose-5
   #e9378c08faa58ca9
-ReusedGraphics/prose-3 steps UseShadowTree/prose-2, Rendered-vs-NonRendered/prose-3
-  Shadow DOM elements are rendered in the same way as normal elements, as
+ReusedGraphics/prose-3 steps UseShadowTree/prose-2
+  #a58a6db7e30fdfcb
 ReusedGraphics/prose-6 steps ReusedGraphics/prose-5
   #2caa7c579a3ae1ba
 RenderingOrder/prose-1 reader
@@ -1270,8 +1236,8 @@ RenderingOrder/requirement-1 steps RenderingOrder/prose-5
   #db970af60ed65978
 RenderingOrder/prose-4 head
   With the exception of the 'foreignObject' element, the back to front
-RenderingOrder/prose-7 text css-position-4#painting-order
-  Since the 'foreignObject' element creates a *"fixed position containing
+RenderingOrder/prose-7 steps helper:TheColorAt
+  #699e4d4ad8a637e3
 Elements/prose-1 steps PaintingShapesAndText/prose-3
   #db3e87e642603714
 Grouping/prose-6 head
@@ -1300,10 +1266,6 @@ PaintingShapesAndText/prose-5 reader
   SVG supports numerous built-in types of paint which can be used in fill
 PaintingRasterImages/requirement-1 steps ImageRendering/requirement-1
   When a raster image is rendered, the original samples are *"resampled"*
-PaintingRasterImages/prose-1 text html#images-processing-model
-  As in HTML [HTML, 10.4.2], all animated images with the same absolute URL
-PaintingRasterImages/prose-2 text html#images-processing-model
-  When a user agent is to restart the animation for an img element showing
 FilteringPaintRegions/prose-1 reader
   SVG allows any painting operation to be filtered. (See Filter Effects.)
 ClippingAndMasking/prose-1 head
@@ -1350,18 +1312,18 @@ SVGDOMOverview/table-1 reader
   | SVG 2 Requirement: | Improve the DOM. | | Resolution: | We will
 SVGDOMOverview/table-2 reader
   | SVG 2 Requirement: | Improve the SVG path DOM APIs. | | Resolution: |
-SVGDOMDependencies/requirement-1 text webidl#idl
-  The SVG DOM is defined in terms of Web IDL interfaces. All IDL fragments
+SVGDOMDependencies/requirement-1 text webidl#define-the-global-property-references
+  #eea4779654264d4c
 SVGDOMDependencies/prose-1 head
   The SVG DOM builds upon a number of DOM specifications. In particular:
-SVGDOMDependencies/requirement-2 text dom#interface-document
-  The SVG DOM requires full support for the DOM, as defined by the most
-SVGDOMDependencies/requirement-3 text uievents#event-interfaces
-  The SVG DOM requires support for relevant aspects of UI Events and
-SVGDOMDependencies/requirement-4 text cssom-1#the-cssstyledeclaration-interface
-  The SVG DOM requires, at a minimum, complete support for all interfaces
-SVGDOMDependencies/prose-2 text geometry#DOMRect
-  The SVG DOM requires complete support for Geometry Interfaces Module
+SVGDOMDependencies/requirement-2 text webidl#define-the-global-property-references
+  #b0efb644f3b0f13d
+SVGDOMDependencies/requirement-3 text webidl#define-the-global-property-references
+  #99fad5985c089c63
+SVGDOMDependencies/requirement-4 text webidl#define-the-global-property-references
+  #9ffa337f09e81554
+SVGDOMDependencies/prose-2 text webidl#define-the-global-property-references
+  #b123e76f539eaf37
 SVGDOMNamingConventions/prose-1 reader
   The SVG DOM follows similar naming conventions to HTML and DOM standards
 SVGDOMNamingConventions/prose-2 reader
@@ -1426,12 +1388,12 @@ InterfaceSVGGeometryElement/prose-1 reader
   Interface SVGGeometryElement represents SVG elements whose rendering is
 InterfaceSVGNumber/prose-1 reader
   The SVGNumber interface is used primarily to represent a <number> value
-InterfaceSVGNumber/prose-2 steps InterfaceSVGNumber, ListInterfaces/prose-6
-  An SVGNumber object can be designated as read only, which means that
+InterfaceSVGNumber/prose-2 steps InterfaceSVGNumber
+  #535208f5caf0b1ec
 InterfaceSVGLength/prose-1 reader
   The SVGLength interface is used to represent a value that can be a
-InterfaceSVGLength/prose-2 steps InterfaceSVGLength/4, InterfaceSVGAnimatedLength/prose-3
-  An SVGLength object can be designated as read only, which means that
+InterfaceSVGLength/prose-2 steps InterfaceSVGAnimatedLength/prose-3, InterfaceSVGLength/4
+  #9bcc90f47627c574
 InterfaceSVGLength/prose-4 head
   The numeric length unit type constants defined on SVGLength are used to
 InterfaceSVGAngle/prose-1 reader
@@ -1450,16 +1412,16 @@ ListInterfaces/prose-3 reader
   The SVGTransformList interface takes the above form but has two
 InterfaceSVGNumberList/prose-1 reader
   The SVGNumberList interface is a list interface whose elements are
-InterfaceSVGNumberList/prose-2 steps ListInterfaces
-  The behavior of all of the interface members of SVGNumberList are defined
+InterfaceSVGNumberList/prose-2 steps ListInterfaces/prose-8
+  #f8de815d7335d6ab
 InterfaceSVGLengthList/prose-1 reader
   The SVGLengthList interface is a list interface whose elements are
-InterfaceSVGLengthList/prose-2 steps ListInterfaces
-  The behavior of all of the interface members of SVGLengthList are defined
+InterfaceSVGLengthList/prose-2 steps ListInterfaces/prose-8
+  #75054e33ed1acca2
 InterfaceSVGStringList/prose-1 reader
   The SVGStringList interface is a list interface whose elements are
-InterfaceSVGStringList/prose-2 steps ListInterfaces
-  The behavior of all of the interface members of SVGStringList are defined
+InterfaceSVGStringList/prose-2 steps ListInterfaces/prose-8
+  #7aa44a2486516103
 DOMInterfacesForReflectingSVGAttributes/prose-1 reader
   The following interfaces are used to represent the reflected value of
 InterfaceSVGAnimatedBoolean/prose-1 reader
@@ -1530,68 +1492,64 @@ ElementSpecificStyling/prose-1 reader
   As with HTML, SVG supports the 'class' and 'style' attributes on all
 ElementSpecificStyling/prose-2 head
   Attribute definitions:
-ElementSpecificStyling/prose-3 text html#classes
-  The 'class' attribute assigns one or more class names to an element,
-ElementSpecificStyling/requirement-1 text html#classes
-  Aside from the way that the 'class' attribute is reflected in the SVG DOM
+ElementSpecificStyling/prose-3 text dom#concept-class
+  #47ca93bef058f71f
+ElementSpecificStyling/requirement-1 text dom#concept-class
+  #2d44cd587846c10b
 RequiredProperties/requirement-1 head
   The following properties must be supported by all SVG user agents:
-RequiredProperties/prose-1 data svg2-properties
-  all properties defined in this specification
-RequiredProperties/prose-2 text css-overflow-3#overflow-properties
-  the display, overflow and visibility properties [CSS2]
-RequiredProperties/prose-3 text css-overflow-3#text-overflow
-  the cursor and text-overflow property [css-overflow-3]
-RequiredProperties/prose-4 text css-masking#the-clip-path
-  the clip-path, clip-rule and mask properties [css-masking-1]
-RequiredProperties/prose-5 text css-color#the-color-property
-  the color and opacity properties [css-color-3]
-RequiredProperties/prose-6 text filter-effects#FilterProperty
-  the color-interpolation-filters, filter, flood-color, flood-opacity and
+RequiredProperties/prose-1 text css-values-4#component-types; data svg2-properties
+  #f8fab347710903f0
+RequiredProperties/prose-2 text css-values-4#component-types
+  #c24cd35927154b5d
+RequiredProperties/prose-3 text css-values-4#component-types
+  #e9e3972599775524
+RequiredProperties/prose-4 text css-values-4#component-types
+  #ccb41dfb7b6eb3d7
+RequiredProperties/prose-5 text css-values-4#component-types
+  #fab826e01e17a5b9
+RequiredProperties/prose-6 text css-values-4#component-types
+  #03cc63e65a6b12bd
 RequiredProperties/prose-7 text compositing#isolation
   the isolation property [compositing-1]
-RequiredProperties/prose-8 text css-transforms#transform-property
-  the transform, transform-box and transform-origin properties
-RequiredProperties/prose-9 text css-text-3#letter-spacing-property
-  the letter-spacing, text-align, text-align-last, text-indent and
-RequiredProperties/prose-10 text css-text-4#white-space-property
-  the white-space property [css-text-4]
-RequiredProperties/prose-11 text css-inline-3#dominant-baseline-property
-  the vertical-align, dominant-baseline, alignment-baseline, and
-RequiredProperties/prose-12 text css-writing-modes-3#text-orientation
-  the direction, text-orientation and writing-mode properties
-RequiredProperties/prose-13 text css-fonts-4#font-family-prop
-  the font, font-family, font-feature-settings, font-kerning, font-size,
-RequiredProperties/prose-14 text css-text-decor-3#text-decoration-property
-  the text-decoration, text-decoration-line, text-decoration-style and
-UAStyleSheet/data-1 steps UAStyleSheet/requirement-1
+RequiredProperties/prose-8 text css-values-4#component-types
+  #0baffdec5a9200e2
+RequiredProperties/prose-9 text css-values-4#component-types
+  #91b27b960ddffedc
+RequiredProperties/prose-10 text css-values-4#component-types
+  #19560166db966a09
+RequiredProperties/prose-11 text css-values-4#component-types
+  #4b2fb5f31ae7179a
+RequiredProperties/prose-12 text css-values-4#component-types
+  #f3aa70c9d2f5b1ea
+RequiredProperties/prose-13 text css-values-4#component-types
+  #4feb3ddc632b924b
+RequiredProperties/prose-14 text css-values-4#component-types
+  #617c75236f729700
+UAStyleSheet/data-1 steps UseElement/requirement-6
   #fefed8c0a13acf90
 UAStyleSheet/requirement-2 out it is about a user interface, which no program can see
   #d6ad5bb55302cb29
 RequiredCSSFeatures/requirement-1 head
   Besides the features described above, the following CSS features must be
-RequiredCSSFeatures/prose-2 text css-conditional-3#at-media
-  @media, @import and @charset rules within style sheets, as defined in CSS
-RequiredCSSFeatures/prose-3 text css-fonts-4#at-font-face-rule
-  @font-face rules within style sheets [css-fonts-3]
-RequiredCSSFeatures/prose-4 text selectors-4#useraction-pseudos
-  all pseudo-classes defined in CSS 2.1
-RequiredCSSFeatures/prose-5 text css-pseudo-4#first-line-pseudo
-  the::first-letter and::first-line pseudo-elements defined in CSS 2.1 (on
+RequiredCSSFeatures/prose-2 text css-cascade-5#filtering
+  #2c32a84f02185dc0
+RequiredCSSFeatures/prose-4 text selectors-4#pseudo-class
+  #98c6f46971351f97
 InterfaceSVGStyleElement/prose-1 reader
   An SVGStyleElement object represents a 'style' element in the DOM.
 geometry-properties steps PresentationAttributes/requirement-1
   #43feb704449e39e3
 CY/prose-1 steps CX/prose-1
   The cy property describes the vertical center coordinate of the position
-R/prose-2 steps CircleElement/requirement-2
+R/prose-2 steps CircleElement/requirement-2, chapter-7/requirement-1
   #81a91e00bbfb6ea6
 RX/prose-2 steps RectElement
   #efedc7ce399f2874
 RY/prose-1 steps RX/prose-1
   The ry property describes the vertical radius of the 'ellipse' element
-RY/prose-2 steps RX/prose-2
-  Regardless of how the value is calculated, the used value of 'ry' for a
+RY/prose-2 steps RectElement
+  #cfcee829a8de352c
 Y/prose-1 steps X/prose-1
   The y property describes the vertical coordinate of the position of the
 Sizing/prose-2 head
@@ -1696,12 +1654,12 @@ PathDataEllipticalArcCommands/prose-3 reader
   Example arcs01 shows some simple uses of arc commands within a path.
 PathDataEllipticalArcCommands/requirement-1 head
   The elliptical arc command draws a section of an ellipse which must meet
-PathDataEllipticalArcCommands/prose-4 steps PathDataEllipticalArcCommands/prose-9
-  the arc starts at the current point
-PathDataEllipticalArcCommands/prose-5 steps PathDataEllipticalArcCommands/prose-9
-  the arc ends at point (x, y)
-PathDataEllipticalArcCommands/prose-6 steps PathDataEllipticalArcCommands/prose-9
-  the ellipse has the two radii (rx, ry)
+PathDataEllipticalArcCommands/prose-4 steps PathDataEllipticalArcCommands/prose-2
+  #1e359f86e9a180ba
+PathDataEllipticalArcCommands/prose-5 steps PathDataEllipticalArcCommands/prose-2
+  #51f5c29fe2fa9579
+PathDataEllipticalArcCommands/prose-6 steps PathDataEllipticalArcCommands/prose-2
+  #2c9e2ad0d515c060
 PathDataEllipticalArcCommands/prose-11 reader
   The following illustrates the four combinations of large-arc-flag and
 PathDataEllipticalArcCommands/data-1 reader
@@ -1716,7 +1674,7 @@ PathDataBNF/prose-1 head
   SVG path data matches the following EBNF grammar.
 PathDataBNF/prose-2 reader
   Similarly, for the string *"M 0.6.5"*, the first coordinate of the
-PathDataBNF/requirement-2 choice PathDataBNF
+PathDataBNF/requirement-2 steps PathDataGeneralInformation/prose-13; choice PathDataBNF
   #5c457e2c9b7ad98f
 PathDataBNF/prose-3 steps TheDProperty/requirement-2
   #d65822fef282e2a3
@@ -1736,7 +1694,7 @@ ReflectedControlPoints/data-1 steps ReflectedControlPoints/prose-2
   #207d288bbb8d8b88
 ZeroLengthSegments/prose-1 head
   Path segments with zero length are not invalid, and will affect rendering
-ZeroLengthSegments/requirement-1 steps TermCapShape
+ZeroLengthSegments/requirement-1 steps helper:HasCaps
   #0beeb0fe3f5ea9b4
 PathDataErrorHandling/requirement-1 head
   Unrecognized contents within a path data stream (i.e., contents that are
@@ -1748,20 +1706,20 @@ PathLengthAttribute/prose-2 steps PathLengthAttribute/prose-1
   A negative value is an error (see Error handling).
 PathLengthProperty/prose-1 steps PathLengthAttribute/prose-1
   The path-length property provides the author's computation of the total
-PathLengthProperty/prose-2 steps PathLengthAttribute/requirement-1
+PathLengthProperty/prose-2 steps PathLengthAttribute/prose-1
   #12a9421ecf313219
-PathLengthProperty/requirement-1 steps PathLengthAttribute/requirement-1
-  A <length> value must be zero or greater. A value of zero is valid and
-PathLengthProperty/prose-3 steps PathLengthAttribute/requirement-1
+PathLengthProperty/requirement-1 steps PathLengthAttribute/prose-1, PathLengthAttribute/requirement-1
+  #5b98eaa5265eda38
+PathLengthProperty/prose-3 steps PathLengthAttribute/prose-1
   #c9f0e96dd2b835ff
 PathLengthProperty/prose-4 head
   The path-length property affects:
-PathLengthProperty/prose-5 steps DistanceAlongAPath/requirement-1
-  text on a path ('textPath' positioning)
-PathLengthProperty/prose-6 steps DistanceAlongAPath/requirement-1
-  motion animation
-PathLengthProperty/prose-7 steps DistanceAlongAPath/requirement-1
-  stroke operations (stroke-dasharray, stroke-dashoffset)
+PathLengthProperty/prose-5 steps TextPathAttributes/prose-2
+  #0da2e2ad10580037
+PathLengthProperty/prose-6 text svg-animations#AnimateMotionElement
+  #cd9154fceaa94ebd
+PathLengthProperty/prose-7 steps StrokeShape
+  #c1c6625a927d3642
 PathLengthProperty/prose-8 steps PathLengthAttribute/prose-3
   path-length has no effect on percentage distance-along-a-path
 InterfaceSVGPathElement/prose-1 reader
@@ -1976,8 +1934,8 @@ InterfaceSVGAnimatedPoints/requirement-1 steps InterfaceSVGAnimatedLengthList/pr
   The objects returned from points and animatedPoints must be distinct,
 InterfaceSVGPointList/prose-1 reader
   The SVGPointList interface is a list interface whose elements are
-InterfaceSVGPointList/prose-2 steps ListInterfaces
-  The behavior of all of the interface members of SVGPointList are defined
+InterfaceSVGPointList/prose-2 steps ListInterfaces/prose-8
+  #7de62e7bb4afd999
 InterfaceSVGPointList/prose-3 reader
   This specification imposes additional requirements on the behaviour of
 InterfaceSVGPolylineElement/prose-1 reader
@@ -1994,8 +1952,8 @@ Introduction/prose-21 reader
   on a path (if a 'textPath' element is provided).
 Introduction/prose-22 reader
   The section Text layout gives an introduction to text layout. It is
-Introduction/prose-23 steps TextElement/prose-4
-  SVG's 'text' elements are rendered like other graphics elements. Thus,
+Introduction/prose-23 steps RenderingOrder/prose-6
+  #5aa64969b2391211
 Introduction/prose-24 head
   SVG text supports advanced typographic features including:
 Introduction/prose-25 reader
@@ -2032,10 +1990,10 @@ TermAddressableCharacter steps Definitions/prose-13
   #55d6493b5cc03748
 Definitions/prose-14 reader
   The SVG working group is interested in implementer feedback on the
-TermTypographicCharacterUnit text css-text-3#typographic-character-unit
+TermTypographicCharacterUnit steps helper:TheTypographicCharacterAt
   #b97146314bc815de
-Definitions/prose-15 text css-text-3#typographic-character-unit
-  A unit of a writing system— such as a Latin alphabetic letter
+Definitions/prose-15 steps helper:TheTypographicCharacterAt
+  #b1885838611dab10
 Definitions/prose-16 reader
   A font represents an organized collection of glyphs in which the various
 Definitions/prose-17 reader
@@ -2050,7 +2008,7 @@ TermContentArea steps Definitions/prose-20
   #be3190551b38dea3
 TermWrappingArea steps Definitions/prose-21
   #6d5c904fc8a73556
-TermLineBox text css-inline-3#line-box
+TermLineBox steps helper:IsAtTheBeginningOfALine
   #550a3f26e6fef692
 Definitions/prose-22 reader
   #0056070433907ae9
@@ -2082,12 +2040,8 @@ FontsGlyphs/requirement-2 head
   Ligatures are an important feature of advance text layout. Some ligatures
 FontsGlyphs/requirement-6 steps FontsGlyphs/requirement-5
   #34db78f37e37f450
-FontsGlyphs/requirement-7 text css-fonts-4#font-variant-ligatures-prop
-  #06d24e0c78162f57
 FontsGlyphs/table-1 reader
   | SVG 2 Requirement: | Include explicit support for Web Open Font Format
-FontsGlyphs/requirement-8 text css-fonts-4#at-font-face-rule
-  Proper text rendering may depend on using the same font as used during
 GlyphsMetrics/prose-1 reader
   Glyph selection and positioning is normally handled according to the
 GlyphsMetrics/prose-2 reader
@@ -2096,8 +2050,8 @@ GlyphsMetrics/prose-3 reader
   The coordinate space of the EM box is called the design space coordinate
 GlyphsMetrics/prose-4 reader
   An 'M' inside an Em box (blue square). The 'M' sits on the baseline (blue
-GlyphsMetrics/prose-6 steps Definitions/requirement-6
-  Glyphs are positioned relative to a particular point on each glyph known
+GlyphsMetrics/prose-6 steps TextLayoutAlgorithm/1
+  #bdec92c1581ea6b2
 TermBaseline steps TermBaselineTable
   #b58020a805ea1ead
 GlyphsMetrics/prose-7 reader
@@ -2108,42 +2062,30 @@ GlyphsMetrics/prose-9 steps TextLayoutAlgorithm/1
   #8d0d58582afb2c15
 GlyphsMetrics/prose-10 steps TextLayoutAlgorithm/1
   #7b8082317c925716
-GlyphsMetrics/prose-11 text css-inline-3#baseline-shift-property
-  #39642b875d9cc2ed
 GlyphsMetrics/prose-12 reader
   Examples of using the 'vertical-align' property. Left:
-GlyphsMetrics/prose-13 steps Definitions/requirement-6
-  SVG further assumes that for each glyph in the font data for a font,
+GlyphsMetrics/prose-13 steps GlyphsMetrics/requirement-2
+  #6a75e3c1052fdcc9
 GlyphsMetrics/prose-14 reader
   Additional information on baselines can be found in the CSS Inline Layout
 GlyphsMetrics/table-1 reader
   | SVG 2 Requirement: | Support text aligned to different baselines. | |
-GlyphsMetrics/prose-15 text css-inline-3#line-height-property
-  #cd8fa5c7232f631b
 GlyphsMetrics/prose-16 reader
   Example of determining the height of a line box. First each glyph box
-GlyphsMetrics/requirement-3 steps GlyphsMetrics/prose-24
-  In order to support various international writing systems, line boxes may
+GlyphsMetrics/requirement-3 steps Definitions/prose-25
+  #8b80397276a3aed4
 GlyphsMetrics/prose-17 head
   The processing model for bidirectional text is as follows:
-GlyphsMetrics/requirement-4 text css-writing-modes-4#bidi-algo
-  #cb5bc4f82f977088
-GlyphsMetrics/prose-20 steps GlyphsMetrics/requirement-4
-  Each text chunk represents an independent block of text.
-GlyphsMetrics/prose-21 steps GlyphsMetrics/requirement-4
-  Any change in glyph orientation due to processing of the text-orientation
-GlyphsMetrics/prose-22 text css-writing-modes-4#bidi-algo
-  #654d9e13e335fed4
 GlyphsMetrics/prose-23 reader
   #58a69bd35efa1a4a
-GlyphsMetrics/prose-24 text css-writing-modes-4#block-flow
+GlyphsMetrics/prose-24 steps Definitions/prose-25
   #00e99e6c214d9c50
 TextElement/prose-1 reader
   The 'text' element defines a graphics element consisting of text. The
 TextElement/prose-2 reader
   The character data within the 'text' and 'tspan' elements, along with
-TextElement/prose-3 steps PaintingShapesAndText/prose-2
-  Since 'text' and 'tspan' elements are rendered using the same rendering
+TextElement/prose-3 steps RenderingOrder/prose-6
+  #89c7bd5ca154f2ba
 TextElement/prose-5 steps TextLayoutAlgorithm/1
   #85d93ae1456f1657
 TextElement/prose-6 head
@@ -2168,16 +2110,16 @@ TextElement/prose-49 head
   DOM Interfaces:
 TSpanAttributes/prose-1 steps TSpanAttributes/prose-2
   If a single <length> is provided, then the value represents the new
-TSpanAttributes/prose-4 steps TSpanAttributes/1
-  If more characters exist than <length>s, or if the attribute is not
-TSpanAttributes/prose-5 steps TSpanAttributes/prose-6
-  If a single <length> is provided, this value represents the new relative
+TSpanAttributes/prose-4 steps TSpanAttributes/prose-2
+  #8f035a98ebeefb95
+TSpanAttributes/prose-5 steps TSpanAttributes/prose-2
+  #3f2bf7e9f041999c
 TSpanAttributes/prose-6 steps TextLayoutAlgorithm/1
   #0abe1fcf3bd7c570
 TSpanAttributes/prose-7 steps TSpanAttributes/prose-2
   If more <length>s are provided than characters, then any extra <length>s
-TSpanAttributes/prose-8 steps TSpanAttributes/2
-  If more characters exist than <length>s, or if the attribute is not
+TSpanAttributes/prose-8 steps TSpanAttributes/prose-2
+  #8f035a98ebeefb95
 TSpanAttributes/prose-9 steps TextLayoutAlgorithm/1
   #ec68d788a1e09132
 TSpanAttributes/prose-10 steps TextLayoutAlgorithm/1
@@ -2212,12 +2154,12 @@ TSpanNotes/prose-3 reader
   In situations where micro-level positioning adjustment are necessary for
 TSpanNotes/prose-4 head
   The following additional rules apply to attributes 'x', 'y', 'dx', 'dy',
-TSpanNotes/prose-5 steps TSpanAttributes/prose-2
-  When a single character maps to a single glyph – In this case, the
+TSpanNotes/prose-5 steps TextLayoutAlgorithm/1
+  #391ef9d204f95256
 TSpanNotes/prose-7 steps TextLayoutAlgorithm/1
   #982541aca86f164d
-TSpanNotes/prose-8 steps TSpanNotes/prose-7
-  When there is a many-to-many mapping of characters to glyphs (e.g., when
+TSpanNotes/prose-8 steps TextLayoutAlgorithm/1
+  #b3fd067b0cad8589
 TSpanNotes/prose-9 steps TextLayoutAlgorithm/1
   #29c40bff1205ad13
 TSpanNotes/prose-10 reader
@@ -2306,40 +2248,38 @@ InlineSize/prose-1 reader
   'extent' added by resolution from February 12th, 2015. 'extent' replaces
 TextLayoutAlgorithm/prose-2 head
   Once a content area has been defined, the following algorithm is used to
-TextLayoutAlgorithm/prose-3 steps Definitions/prose-20, TextLayoutAlgorithm/prose-1
-  For text where the content area is defined by the inline-size property,
-TextLayoutAlgorithm/prose-4 steps Definitions/prose-20, TextLayoutAlgorithm/prose-1
-  For all other text (SVG 1.1 compatible text and SVG 1.1 like multi-line
+TextLayoutAlgorithm/prose-3 steps Definitions/prose-20
+  #be25261b343d8497
+TextLayoutAlgorithm/prose-4 steps Definitions/prose-20
+  #1adc6686b795e5d5
 TextLayoutAlgorithm/prose-5 head
   A number of CSS properties have no or limited effect on SVG text layout:
 TextLayoutAlgorithm/requirement-3 steps TextLayoutAlgorithm/requirement-2
   If the computed value of the display property on a correctly parented
 TextLayoutAlgorithm/requirement-5 head
   Various SVG attributes and properties may reposition the typographic
-TextLayoutAlgorithm/prose-6 steps TextLayoutAlgorithm/1
-  #414e2f248c9d8cfc
-TextLayoutAlgorithm/prose-7 steps TextLayoutAlgorithm/1
+TextLayoutAlgorithm/prose-7 steps helper:TheCharactersWithTheirPlacesIn
   #352473a37c761240
 TextLayoutAlgorithm/prose-8 head
   The following SVG text layout algorithm returns output information about
-TextLayoutAlgorithm/prose-9 steps TextLayoutAlgorithm
-  a global index number, which indicates the index of the character
-TextLayoutAlgorithm/prose-10 steps TextLayoutAlgorithm
-  an (x, y) coordinate pair, which gives its position in the coordinate
-TextLayoutAlgorithm/prose-11 steps TextLayoutAlgorithm
-  an angle value, which gives its rotation;
-TextLayoutAlgorithm/prose-12 steps TextLayoutAlgorithm
-  a *"hidden"* flag, which represents whether it is hidden due to falling
-TextLayoutAlgorithm/prose-13 steps TextLayoutAlgorithm
-  an *"addressable"* flag, which represents whether it is an addressable
-TextLayoutAlgorithm/prose-14 steps TextLayoutAlgorithm
-  a *"middle"* flag, which represents whether it is the second or later
-TextLayoutAlgorithm/prose-15 steps TextLayoutAlgorithm
-  an *"anchored chunk"* flag, which represents whether it starts a
+TextLayoutAlgorithm/prose-9 steps TextLayoutAlgorithm/prose-9
+  #c30d1f909cdc3c01
+TextLayoutAlgorithm/prose-10 steps TextLayoutAlgorithm/prose-10
+  #d4fa3118b94ad480
+TextLayoutAlgorithm/prose-11 steps TextLayoutAlgorithm/prose-11
+  #9020b0d93fa7d16a
+TextLayoutAlgorithm/prose-12 steps TextLayoutAlgorithm/prose-12
+  #f8362e1d69aa428a
+TextLayoutAlgorithm/prose-13 steps TextLayoutAlgorithm/prose-13
+  #b9f67ecb5aaaf0a0
+TextLayoutAlgorithm/prose-14 steps TextLayoutAlgorithm/prose-14
+  #521c96ef9629c779
+TextLayoutAlgorithm/prose-15 steps TextLayoutAlgorithm/prose-15
+  #f734638cf7e7902b
 TextLayoutAlgorithm/table-1 reader
   | SVG 2 Requirement: | Align with CSS for text layout functionality. | |
-TextLayoutPre/prose-1 steps TextLayoutAlgorithm/prose-7
-  This is the default text layout method and is used in the absence of an
+TextLayoutPre/prose-1 steps Definitions/prose-20
+  #486646a32d90ab87
 TextLayoutPre/prose-2 reader
   Use a single 'text' element with white-space set to pre or pre-line. Line
 TextLayoutPre/prose-3 reader
@@ -2418,7 +2358,7 @@ TextPathAttributes/requirement-2 head
   Indicates the method by which text should be rendered along the path.
 TextPathAttributes/requirement-3 steps TextLayoutAlgorithm/1
   #5dd01ccf4a0af218
-TextPathAttributes/requirement-4 issue text-path-method-stretch
+TextPathAttributes/requirement-4 steps TextLayoutAlgorithm/1; issue text-path-method-stretch
   #97226e5f959cd543
 TextPathAttributes/prose-19 reader
   Rendering of text on a path for different 'method' values: Left: 'align'.
@@ -2430,9 +2370,9 @@ TextPathAttributes/prose-24 head
   Animatable
 TextPathAttributes/requirement-5 head
   Indicates how the user agent should determine the spacing between
-TextPathAttributes/requirement-6 steps TextpathLayoutRules/prose-11
-  A value of exact indicates that the typographic characters should be
-TextPathAttributes/requirement-7 choice TextPathAttributes
+TextPathAttributes/requirement-6 steps TextLayoutAlgorithm/1
+  #220c42c53f2adb5a
+TextPathAttributes/requirement-7 steps TextLayoutAlgorithm/1; choice TextPathAttributes
   #219fed03a5bce6e7
 TextPathAttributes/prose-27 head
   Value
@@ -2500,7 +2440,7 @@ TextpathLayoutRules/prose-6 reader
   The next picture zooms in further to demonstrate the detailed layout
 TextpathLayoutRules/prose-7 head
   For left-to-right horizontal text layout along a path (i.e., when the
-StartPointOnPath steps TextPathAttributes/prose-2, TextLayoutAlgorithm/1
+StartPointOnPath steps TextPathAttributes/prose-2
   #cd36bf1dd8c1a54d
 TextpathLayoutRules/prose-8 steps CharWidth
   Determine the glyph's charwidth (i.e., the amount which the current text
@@ -2522,8 +2462,8 @@ TextpathLayoutRules/prose-13 steps TextLayoutAlgorithm/1
   Continue rendering glyphs until there are no more glyphs (or no more
 TextpathLayoutRules/prose-14 head
   Comparable rules are used for top-to-bottom vertical text layout along a
-TextpathLayoutRules/prose-15 steps TextPathAttributes/prose-2, TextpathLayoutRules/prose-10
-  Determine the startpoint-on-the-path using the same method as for
+TextpathLayoutRules/prose-15 steps TextLayoutAlgorithm/1
+  #3896b7cd2916fc69
 TextpathLayoutRules/prose-16 steps TextLayoutAlgorithm/1
   #e5172e44540ca653
 TextpathLayoutRules/prose-17 steps TextLayoutAlgorithm/1
@@ -2532,14 +2472,14 @@ TextpathLayoutRules/prose-18 steps TextLayoutAlgorithm/1
   #929138549598cd79
 TextpathLayoutRules/prose-19 steps TextLayoutAlgorithm/1
   #021c64f2a0e36929
-TextpathLayoutRules/prose-20 steps TextpathLayoutRules/prose-9
-  Position the glyph such that the glyph-midline passes through the
+TextpathLayoutRules/prose-20 steps TextLayoutAlgorithm/1
+  #8e5576b5f09222d0
 TextpathLayoutRules/prose-21 steps TextLayoutAlgorithm/1
   #4a8c5706f6f6697d
 TextpathLayoutRules/prose-22 steps TextLayoutAlgorithm/1
   #f5b0e1534174be9b
-TextpathLayoutRules/prose-23 steps TextpathLayoutRules/prose-12
-  Glyphs whose midpoint-on-the-path are off either end of an open subpath
+TextpathLayoutRules/prose-23 steps TextLayoutAlgorithm/1
+  #81929cb1445d3192
 TextpathLayoutRules/prose-24 steps TextLayoutAlgorithm/1
   Continue rendering glyphs until there are no more glyphs.
 TextpathLayoutRules/prose-25 steps TextLayoutAlgorithm/1
@@ -2562,18 +2502,8 @@ TextProperties/requirement-1 reader
   The list of CSS properties that must be supported on SVG text elements
 TextProperties/prose-2 head
   #58a078675440c592
-TextProperties/prose-3 steps TextProperties/prose-2
-  text-anchor.
-TextProperties/prose-4 steps TextProperties/prose-2
-  Properties that apply only to auto-wrapped text except for text where the
-TextProperties/prose-5 steps TextProperties/prose-2
-  text-align, text-align-last, text-justify,
-TextProperties/prose-6 steps TextProperties/prose-2
-  Properties that apply only to auto-wrapped text:
-TextProperties/prose-7 steps TextProperties/prose-2
-  text-indent, line-break, word-break, hyphens, word-wrap, overflow-wrap.
-TextProperties/requirement-2 text css-pseudo-4#first-line-pseudo
-  Additionally, the @font-face rule must be supported for font selection as
+TextProperties/prose-3 steps TextLayoutAlgorithm/1
+  #f104f58eeefc0eb2
 TextProperties/requirement-3 steps TextLayoutAlgorithm/prose-1
   #2206d74133cd7f00
 TextProperties/requirement-4 head
@@ -2594,8 +2524,8 @@ TextPropertiesSVG/prose-1 reader
   This section covers properties that are not covered elsewhere in this
 TextAnchoringProperties/prose-1 steps TextLayoutAlgorithm/1
   #b4440fa1d92c8f27
-TextAnchoringProperties/prose-2 steps Definitions/prose-26, TextLayoutAlgorithm/1
-  The text-anchor property is applied to each individual text chunk within
+TextAnchoringProperties/prose-2 steps TextLayoutAlgorithm/1
+  #b0f98dcbb1192b46
 TextAnchoringProperties/prose-3 head
   Values have the following meanings:
 TextAnchoringProperties/prose-4 head
@@ -2608,19 +2538,11 @@ TextAnchoringProperties/prose-7 steps TextLayoutAlgorithm/1
   #cea74cf0d59fd5e2
 TextAnchoringProperties/prose-8 head
   end
-TextAnchoringProperties/prose-9 steps TextAnchoringProperties/prose-5
-  The rendered characters are shifted such that the end of the resulting
+TextAnchoringProperties/prose-9 steps TextLayoutAlgorithm/1
+  #36bd3685957a99b0
 GlyphOrientationVerticalProperty/requirement-1 head
   This property applies only to vertical text. It has been obsoleted in SVG
-GlyphOrientationVerticalProperty/prose-1 text css-writing-modes-4#glyph-orientation
-  #a6dc5fd3353df6a7
-GlyphOrientationVerticalProperty/prose-2 steps GlyphOrientationVerticalProperty/prose-1
-  '0deg', and '0', to 'upright'.
-GlyphOrientationVerticalProperty/prose-3 steps GlyphOrientationVerticalProperty/prose-1
-  '90deg', and '90', to 'sideways'.
-GlyphOrientationVerticalProperty/requirement-2 steps GlyphOrientationVerticalProperty/prose-1
-  Any other values must be treated as invalid.
-KerningProperty/requirement-1 text css-fonts-4#font-kerning-prop
+KerningProperty/requirement-1 steps helper:TheKerningAfter
   #5000e9788ac270a6
 KerningProperty/prose-1 reader
   Chrome's UseCounter data showed a use of 0.01% in 2014. See GitHub issue
@@ -2636,8 +2558,6 @@ FontVariantProperty/prose-3 reader
   CSS Font Module changes the meaning of the font-variant property from
 FontVariantProperty/prose-4 reader
   SVG 2 supports all font-variant longhand properties (e.g.
-LineHeightProperty/prose-1 text css-inline-3#line-height-property
-  #262adf230cde3332
 LineHeightProperty/requirement-1 reader
   The CSS Inline Module Level 3 may update the definition of 'line-height'.
 WritingModeProperty/prose-1 reader
@@ -2646,12 +2566,10 @@ WritingModeProperty/prose-2 reader
   The writing-mode property gets defined by the CSS Writing Modes Module
 WritingModeProperty/prose-3 reader
   This property sets the block-flow direction; or in-other-words, the
-WritingModeProperty/requirement-1 text css-writing-modes-3#svg-writing-mode
-  SVG 2 references CSS Writing Modes Level 3 for the definition of the
+WritingModeProperty/requirement-1 text css-writing-modes-4#svg-writing-mode-css
+  #9829a69170dd216e
 WritingModeProperty/prose-4 reader
   In SVG 1.0, this property could be interpreted as to also setting the
-DirectionProperty/prose-1 text css-writing-modes-4#direction
-  #4306a263695cf1d6
 DirectionProperty/prose-2 reader
   Reviewers, please take special care to ensure this agrees with CSS3
 DirectionProperty/requirement-2 reader
@@ -2660,11 +2578,11 @@ DirectionProperty/prose-3 reader
   Below is another example, where implicit bidi reordering is not
 DominantBaselineProperty/prose-1 head
   SVG 2 introduces some changes to the definition of this property. In
-DominantBaselineProperty/prose-2 text css-inline-3#dominant-baseline-property
+DominantBaselineProperty/prose-2 text css-cascade-5#filtering
   #f3128b0c98672048
-DominantBaselineProperty/prose-3 text css-inline-3#dominant-baseline-property
+DominantBaselineProperty/prose-3 text css-cascade-5#filtering
   #0ed2e7971059367e
-DominantBaselineProperty/prose-4 text css-inline-3#dominant-baseline-property
+DominantBaselineProperty/prose-4 text css-cascade-5#inherited-property
   #829e1a9d426ee3df
 DominantBaselineProperty/prose-5 reader
   We are interested in any actual use where one would prefer the old
@@ -2688,17 +2606,17 @@ TextWhiteSpace/prose-2 reader
   whether and how white space inside the element is collapsed
 TextWhiteSpace/requirement-1 reader
   whether lines may wrap at unforced soft wrap opportunities
-LegacyXMLSpace/requirement-1 steps LegacyXMLSpace/prose-19
-  For compatibility, SVG 2 also supports the XML attribute 'xml:space' to
+LegacyXMLSpace/requirement-1 steps helper:TheRuleForXMLSpace
+  #b4c5b50ba681947e
 LegacyXMLSpace/requirement-2 reader
   This section should be simplified to limit the discussion of xml:space
-LegacyXMLSpace/requirement-3 steps LegacyXMLSpace/prose-1
-  Note that any child element of a 'text' element may also have an
+LegacyXMLSpace/requirement-3 steps helper:TheRuleForXMLSpace
+  #5cd3f4a80e44c77f
 LegacyXMLSpace/prose-1 steps helper:TheRuleForXMLSpace
   #1717c233b7dd4136
 LegacyXMLSpace/prose-2 head
   'default'
-LegacyXMLSpace/prose-3 issue a-line-feed-in-a-text
+LegacyXMLSpace/prose-3 steps helper:TheRuleForXMLSpace; issue a-line-feed-in-a-text
   #a1af5e8e4e4ca228
 LegacyXMLSpace/prose-4 head
   'preserve'
@@ -2728,20 +2646,18 @@ LegacyXMLSpace/prose-17 reader
   strip out all trailing space characters (i.e., strip out space characters
 LegacyXMLSpace/prose-18 reader
   consolidate all intermediate space characters into a single space
-LegacyXMLSpace/requirement-4 text html#xml-parser
-  Note that XML parsers are required to convert the standard
+LegacyXMLSpace/requirement-4 steps helper:ParseADocumentFrom
+  #0845481610c7fff4
 LegacyXMLSpace/requirement-5 reader
   Note that a glyph corresponding to a white-space character should only be
 LegacyXMLSpace/prose-20 head
   The 'xml:space' attribute is:
-LegacyXMLSpace/prose-21 data svg2-attributes
-  Animatable: no.
-DuplicateWhiteSpace/requirement-1 steps UAStyleSheet/requirement-1; text css-cascade-5#cascade-sort
+LegacyXMLSpace/prose-21 text svg-animations#AnimationAttributesAndProperties; data svg2-attributes
+  #3e03f889e2538596
+DuplicateWhiteSpace/requirement-1 steps UAStyleSheet/requirement-1
   #d7cdaf899788bd59
 TextDecorationProperties/prose-1 reader
   Text in SVG can be decorated with an underline, overline, and/or
-TextDecorationProperties/prose-3 text css-text-decor-4#painting-order
-  #a4d6b0f7ad14f140
 TextDecorationProperties/prose-4 reader
   Example textdecoration01 provides examples for text-decoration. The first
 TextSelection/requirement-1 head
@@ -2818,9 +2734,9 @@ ImageElement/prose-22 head
   DOM Interfaces:
 ImageElement/prose-26 reader
   For example, if the image element referenced a PNG or JPEG and
-ImageElement/prose-27 steps SymbolNotes/prose-2, ImageElement/prose-28
-  The user agent stylesheet sets the value of the overflow property on
-ImageElement/prose-29 text css-cascade-5#inheriting
+ImageElement/prose-27 steps ImageElement/prose-28
+  #aebc0e5f95c7f573
+ImageElement/prose-29 steps processingURL-parsing/requirement-1
   #86deae880033210f
 ImageElement/prose-30 steps processingURL-absolute/prose-5
   #0fab68cb9516800b
@@ -2838,7 +2754,7 @@ ImageElement/prose-33 steps ImageElement/requirement-2
   An URL reference identifying the image to render. Refer to the common
 ImageElement/prose-34 steps processingURL/requirement-3
   The URL is processed and the resource is fetched as described in the
-ImageElement/prose-35 steps processingURL-absolute/prose-5
+ImageElement/prose-35 steps processingURL/requirement-3
   #03f447d02690cd2c
 ForeignObjectElement/prose-1 head
   Categories:
@@ -2938,7 +2854,7 @@ StrokeProperties/table-1 reader
   | SVG 2 Requirement: | Support non-scaling stroke. | | Resolutions: | SVG
 StrokeProperties/prose-1 reader
   In this section, we define a number of properties that allow the author
-StrokeProperties/requirement-1 steps StrokeShape
+StrokeProperties/requirement-1 steps TermDashPositions
   #aac2c3af469ed711
 StrokeProperties/requirement-2 steps TermDashPositions
   #9bfb73d5d87c56b1
@@ -2968,8 +2884,8 @@ LineCaps/prose-5 steps TermCapShape
   #fe99d5a7b38cd823
 LineCaps/prose-6 head
   square
-LineCaps/prose-7 steps LineCaps/prose-5, TermCapShape
-  This value indicates that at the end of each subpath, the shape
+LineCaps/prose-7 steps TermCapShape
+  #22b99e6eb8639907
 LineCaps/prose-8 reader
   The three types of line caps.
 LineCaps/prose-9 reader
@@ -2996,9 +2912,9 @@ LineJoin/prose-10 head
   <number>
 LineJoin/prose-11 steps TermLineJoinShape
   #23fb8d58d46ff069
-LineJoin/prose-12 steps LineJoin/prose-11
-  miter length = 'stroke-width' sin ⁡ θ 2
-LineJoin/data-1 steps LineJoin/prose-11
+LineJoin/prose-12 steps TermLineJoinShape
+  #918e4c7da92f547c
+LineJoin/data-1 steps TermLineJoinShape
   #abb554e46909f295
 LineJoin/prose-13 steps TermLineJoinShape
   #1b08ee5fff3dd740
@@ -3026,18 +2942,18 @@ StrokeDashing/prose-7 steps TermDashPositions
   The resulting even-length dashing pattern is repeated along each subpath.
 StrokeDashing/prose-9 reader
   A dashed stroke. The dashing pattern is 20,10. The red line shows the
-StrokeDashing/prose-10 steps StrokeProperties/requirement-2
-  The 'pathLength' attribute on a 'path' element affects stroke-dasharray:
+StrokeDashing/prose-10 steps StrokeShape
+  #65ef36e153d04a02
 StrokeDashing/prose-12 steps TermDashPositions
   #9349d0a5e5ed21bf
 StrokeDashing/data-1 steps TermDashPositions
   #ed3a044bd71cb4f3
-StrokeDashing/prose-13 steps StrokeDashing/prose-12
-  where _s_ is the sum of the dash array values.
+StrokeDashing/prose-13 steps TermDashPositions
+  #786cc28d9cdf78fa
 StrokeDashing/prose-14 reader
   A dashed stroke with a non-zero dash offset. The dashing pattern is 20,10
-StrokeDashing/prose-15 steps StrokeProperties/requirement-2
-  Like stroke-dasharray, stroke-dashoffset is interpreted relative to the
+StrokeDashing/prose-15 steps StrokeShape
+  #dbb1687735ce2e6c
 StrokeDashing/prose-16 reader
   See the definition of dash positions below for a more precise description
 StrokeShape/table-1 reader
@@ -3126,8 +3042,8 @@ RenderingMarkers/prose-4 head
   For each marker that is drawn, a temporary new user coordinate system is
 RenderingMarkers/prose-7 steps RenderingMarkers/prose-6
   An additional set of transformations might occur if the 'marker' element
-RenderingMarkers/requirement-1 steps DefsElement/requirement-2, VisibilityControl/prose-5
-  Markers are not rendered directly and must be referenced by one of the
+RenderingMarkers/requirement-1 steps DefsElement/requirement-2
+  #f15824daf5d60049
 RenderingMarkers/prose-12 steps RenderingMarkers/prose-11
   The conceptual deep cloning of the referenced 'marker' element into a
 PaintOrder/table-1 reader
@@ -3140,8 +3056,8 @@ ColorInterpolation/prose-1 head
   The SVG user agent performs color interpolations and compositing at
 ColorInterpolation/prose-2 steps Gradients/prose-7
   interpolating between gradient stops,
-ColorInterpolation/prose-3 text css-values-4#combining-values
-  interpolating color when performing color animations with 'animate',
+ColorInterpolation/prose-3 text svg-animations#ValueAttributes
+  #75e90f0062db79e8
 ColorInterpolation/prose-4 steps PaintersModel/prose-1
   and compositing and blending of graphics elements into the current
 ColorInterpolation/prose-6 head
@@ -3230,10 +3146,10 @@ Introduction/prose-41 reader
   Two types of paint servers. From left to right: A linear gradient. A
 Introduction/prose-42 steps SpecifyingPaint/requirement-1
   Paint servers are used by including a URL reference in a fill or stroke
-Introduction/prose-43 text css-cascade-5#inheriting
+Introduction/prose-43 steps RenderingMarkers/prose-9
   #0d831441a5e6bffe
-Introduction/requirement-7 steps DefsElement/requirement-2, VisibilityControl/prose-5
-  Paint-server elements are never rendered directly; their only usage is as
+Introduction/requirement-7 steps DefsElement/requirement-2
+  #fdeee3b807365791
 PaintServerTemplates/prose-2 steps PaintServerTemplates/requirement-2
   Templating can be indirect to an arbitrary level (subject to security
 PaintServerTemplates/prose-3 head
@@ -3410,12 +3326,12 @@ RadialGradientAttributes/prose-8 steps LinearGradientAttributes/prose-10
   If gradientUnits=*"userSpaceOnUse"*, 'cx', 'cy', 'r', 'fx', 'fy', and
 RadialGradientAttributes/prose-9 head
   objectBoundingBox
-RadialGradientAttributes/prose-10 steps LinearGradientAttributes/prose-10, LinearGradientAttributes/prose-12
-  If gradientUnits=*"objectBoundingBox"*, the user coordinate system for
+RadialGradientAttributes/prose-10 steps LinearGradientAttributes/prose-12
+  #6007a387672feacc
 RadialGradientAttributes/prose-11 steps RadialGradientNotes/prose-2
   When gradientUnits=*"objectBoundingBox"* and 'gradientTransform' is the
-RadialGradientAttributes/requirement-1 steps LinearGradientAttributes/prose-10, LinearGradientAttributes/requirement-2
-  Contains the definition of an optional additional transformation from the
+RadialGradientAttributes/requirement-1 steps LinearGradientAttributes/prose-10
+  #4fc468439e04ff60
 RadialGradientAttributes/prose-13 head
   initial value
 RadialGradientAttributes/prose-15 head
@@ -3624,8 +3540,8 @@ PatternElementAttributes/prose-19 head
   Animatable
 PatternElementAttributes/prose-21 head
   userSpaceOnUse
-PatternElementAttributes/prose-22 steps PatternElementAttributes/prose-24, PatternNotes/prose-3
-  If patternContentUnits=*"userSpaceOnUse"*, the user coordinate system for
+PatternElementAttributes/prose-22 steps PatternNotes/prose-3
+  #7fa3c17a79c22818
 PatternElementAttributes/prose-23 head
   objectBoundingBox
 PatternElementAttributes/prose-26 head
@@ -3752,22 +3668,22 @@ SVGEvents/requirement-1 reader
   There should be some more modern examples of using events in svg, e.g
 SVGEvents/prose-4 head
   The following table lists the events defined by this specification, or
-SVGEvents/prose-7 text uievents#events-uievent-types
+SVGEvents/prose-7 text dom#concept-event-initialize
   #c140c4c38ab2ab7e
 SVGEvents/prose-8 reader
   Details on the parameters passed to event listeners for the event types
 RelationshipWithUIEVENTS/prose-1 reader
   The SVG DOM is compatible with all interfaces defined in, and all the
-RelationshipWithUIEVENTS/requirement-1 text uievents#events-uievents
-  As part of SVG DOM support, conforming SVG software must support all
+RelationshipWithUIEVENTS/requirement-1 text uievents#initialize-a-uievent
+  #699b93d931b002c7
 RelationshipWithUIEVENTS/prose-3 head
   SVG animation elements (defined in the SVG Animations Level 2
-RelationshipWithUIEVENTS/prose-4 data SVGEvents/table-5
-  beginEvent
-RelationshipWithUIEVENTS/prose-5 data SVGEvents/table-5
-  endEvent
-RelationshipWithUIEVENTS/prose-6 data SVGEvents/table-5
-  repeatEvent
+RelationshipWithUIEVENTS/prose-4 text smil-animation#6.1; data SVGEvents/table-5
+  #0cecf00c0b49642a
+RelationshipWithUIEVENTS/prose-5 text smil-animation#6.1; data SVGEvents/table-5
+  #1673617cb8510286
+RelationshipWithUIEVENTS/prose-6 text smil-animation#6.1; data SVGEvents/table-5
+  #6cf268febbb08a86
 UIEvents/prose-1 reader
   On user agents which support interactivity, it is common for authors to
 UIEvents/prose-2 reader
@@ -3776,8 +3692,8 @@ PointerEvents/prose-1 reader
   User interface events that occur because of user actions performed on a
 PointerEvents/prose-2 reader
   Many systems support pointer devices such as a mouse or trackball. On
-PointerEvents/prose-4 steps PointerEvents/requirement-1, hit-testing/requirement-1
-  If a target element for the pointer event does not exist, then the event
+PointerEvents/prose-4 steps PointerEvents/requirement-1
+  #218ef4fff51047c2
 TermHitTesting steps hit-testing/prose-1
   #c57ac80b4f0001fb
 pointer-processing/prose-1 steps hit-testing/prose-1
@@ -3864,46 +3780,46 @@ PointerEventsProp/prose-39 steps PointerEventsProp/prose-34
   The value none indicates that the image does not receive pointer events.
 PointerEventsProp/requirement-4 steps PointerEventsProp/prose-34
   For 'foreignObject' elements, hit-testing is performed on the rectangular
-PointerEventsProp/prose-40 steps PointerEventsProp/prose-19
-  The values of properties opacity, fill-opacity, stroke-opacity, fill and
-Focus/prose-1 text html#focused
+PointerEventsProp/prose-40 steps PointerEventsProp/prose-34
+  #bd26d322f97e4d56
+Focus/prose-1 text html#focused-area-of-the-document
   #6b89f640604cfc3b
-Focus/requirement-1 text selectors-4#the-focus-pseudo
-  When an element is focused, the element matches the CSS `:focus`
+Focus/requirement-1 text selectors-4#pseudo-class
+  #41a7893242f73afc
 Focus/requirement-2 out it is about a user interface, which no program can see
   #37960c1fc99c0afc
 Focus/requirement-3 steps TermFocusable
   In addition, all 'a' elements that are valid links are focusable, and
-Focus/requirement-4 choice Focus
+Focus/requirement-4 steps TermFocusable; choice Focus
   #b0f43c7359c9246d
-Focus/requirement-6 text html#focus-processing-model
-  When the user agent supports scrolling or panning of the SVG document,
+Focus/requirement-6 text html#dom-focus
+  #0f5c628ca0a4da7f
 Focus/prose-6 text dom#eventtarget-activation-behavior
   As in HTML, an SVG element that is focusable but does not have a defined
 Focus/prose-7 steps Focus/prose-5
   For documents that contain a mix of inline HTML and SVG, focus is handled
 Focus/prose-8 reader
   Note that SVG elements do not have an equivalent of HTML's accesskey
-TermEventAttribute text html#event-handler-attributes
+TermEventAttribute text html#event-handler-content-attributes
   #94e06843e5aeaeb7
-EventAttributes/prose-1 text html#event-handler-attributes
+EventAttributes/prose-1 text html#event-handler-content-attributes
   #7dc96d090497fcb8
 EventAttributes/prose-2 steps RelationshipWithUIEVENTS/prose-2
   For every event type that the user agent supports, SVG supports that as
-EventAttributes/prose-3 text html#event-handler-attributes
+EventAttributes/prose-3 text html#getting-the-current-value-of-the-event-handler
   #2e2c8e86cb1ef9fc
-EventAttributes/prose-4 text svg-animations#TargetAttributes
+EventAttributes/prose-4 text svg-animations#AnimationAttributesAndProperties
   #8b1fbb6266ccf1f9
-EventAttributes/requirement-1 text html#event-handler-attributes
+EventAttributes/requirement-1 text html#activate-an-event-handler
   #7827b1cc0f0d3fe8
-EventAttributes/requirement-2 text html#event-handler-content-attributes
-  If the attribute representing the event listener is changed, this may be
+EventAttributes/requirement-2 text html#deactivate-an-event-handler
+  #475fb174561905ad
 AnimationEvents/prose-1 head
   Below are the definitions for the animation event attributes. These can
 AnimationEvents/prose-2 head
   Attribute definitions:
-AnimationEvents/prose-3 steps RelationshipWithUIEVENTS/prose-7, EventAttributes/requirement-1
-  Specifies some script to execute when *"bubbling"* or *"at target"* phase
+AnimationEvents/prose-3 text html#the-event-handler-processing-algorithm
+  #9b29bc6841993f5b
 ScriptElement/table-1 reader
   | SVG 2 Requirement: | Consider allowing async/defer on 'script'. | |
 ScriptElement/table-2 reader
@@ -3942,54 +3858,54 @@ ArcImplementationNotes/prose-3 reader
   However, this is not the only way of describing arc geometry used in
 ArcSyntax/prose-1 head
   An elliptical arc, as represented in the SVG path command, is described
-ArcSyntax/prose-2 steps PathDataEllipticalArcCommands/prose-9
-  (_x_<sub>1</sub>, _y_<sub>1</sub>) are the absolute coordinates of the
-ArcSyntax/prose-3 steps PathDataEllipticalArcCommands/prose-9
-  _rX_ and _rY_ are the radii of the ellipse (also known as its semi-major
+ArcSyntax/prose-2 steps PathDataEllipticalArcCommands/prose-2
+  #97562fc987f3fd3c
+ArcSyntax/prose-3 steps PathDataEllipticalArcCommands/prose-2
+  #a5d399270fea26fa
 ArcSyntax/prose-4 steps PathDataEllipticalArcCommands/prose-7
   _φ_ is the angle from the x-axis of the current coordinate system to the
 ArcSyntax/prose-5 steps PathDataEllipticalArcCommands/prose-8
   _fA_ is the large arc flag, and is 0 if an arc spanning less than or
 ArcSyntax/prose-6 steps PathDataEllipticalArcCommands/prose-10
   _fS_ is the sweep flag, and is 0 if the line joining center to arc sweeps
-ArcSyntax/prose-7 steps PathDataEllipticalArcCommands/prose-9
-  (_x_<sub>2</sub>, _y_<sub>2</sub>) are the absolute coordinates of the
+ArcSyntax/prose-7 steps PathDataEllipticalArcCommands/prose-2
+  #3c42ed848aa14758
 ArcParameterizationAlternatives/prose-1 steps PathDataEllipticalArcCommands/prose-9
   #33ea92a305f5e3f8
 ArcParameterizationAlternatives/prose-2 reader
   (eq. 3.1)
-ArcParameterizationAlternatives/prose-3 steps ArcParameterizationAlternatives/prose-1
-  ( x y ) = ( cos⁡φ -sin⁡φ sin⁡φ cos⁡φ ) · ( rx⁢cos⁡θ
-ArcParameterizationAlternatives/data-1 steps ArcParameterizationAlternatives/prose-1
+ArcParameterizationAlternatives/prose-3 steps PathDataEllipticalArcCommands/prose-9
+  #47e435daedb4589b
+ArcParameterizationAlternatives/data-1 steps PathDataEllipticalArcCommands/prose-9
   #b3ba26b1c2263537
-ArcParameterizationAlternatives/prose-4 steps ArcParameterizationAlternatives/prose-1
-  (_cX_, _cY_) are the coordinates of the center of the ellipse.
-ArcParameterizationAlternatives/prose-5 steps ArcParameterizationAlternatives/prose-1
-  _rX_ and _rY_ are the radii of the ellipse (also known as its semi-major
-ArcParameterizationAlternatives/prose-6 steps ArcParameterizationAlternatives/prose-1
-  _φ_ is the angle from the x-axis of the current coordinate system to the
-ArcParameterizationAlternatives/prose-7 steps ArcParameterizationAlternatives/prose-1
-  _θ_ is the angle around the arc that the point (_x_, _y_) lies at, and
-ArcParameterizationAlternatives/prose-8 steps ArcConversionCenterToEndpoint/prose-4
-  _θ_<sub>1</sub> which is the start angle of the elliptical arc prior to
-ArcParameterizationAlternatives/prose-9 steps ArcConversionCenterToEndpoint/prose-4
-  _θ_<sub>2</sub> which is the end angle of the elliptical arc prior to
-ArcParameterizationAlternatives/prose-10 steps ArcConversionCenterToEndpoint/prose-4
-  Δ_θ_ which is the difference between these two angles.
+ArcParameterizationAlternatives/prose-4 steps PathDataEllipticalArcCommands/prose-9
+  #8437951272b9caa2
+ArcParameterizationAlternatives/prose-5 steps PathDataEllipticalArcCommands/prose-9
+  #a5d399270fea26fa
+ArcParameterizationAlternatives/prose-6 steps PathDataEllipticalArcCommands/prose-9
+  #cecb68614f6afeff
+ArcParameterizationAlternatives/prose-7 steps PathDataEllipticalArcCommands/prose-9
+  #0e341165b72a14d4
+ArcParameterizationAlternatives/prose-8 steps PathDataEllipticalArcCommands/prose-9
+  #f4eb8d6d89e8118a
+ArcParameterizationAlternatives/prose-9 steps PathDataEllipticalArcCommands/prose-9
+  #0b475c8629cce0d0
+ArcParameterizationAlternatives/prose-10 steps helper:TheAngleAtAPart
+  #acae3688cec9889b
 ArcParameterizationAlternatives/prose-11 reader
   If one thinks of an ellipse as a circle that has been stretched and then
 ArcConversionCenterToEndpoint/prose-1 head
   Given the following variables:
-ArcConversionCenterToEndpoint/prose-2 steps ArcConversionCenterToEndpoint/prose-4
-  _cX_ _cY_ _rX_ _rY_ _φ_ _θ_<sub>1</sub> Δ_θ_
+ArcConversionCenterToEndpoint/prose-2 steps helper:ThePointOnTheEllipseAt
+  #283c5106b56f7eae
 ArcConversionCenterToEndpoint/prose-3 head
   the task is to find:
 ArcConversionCenterToEndpoint/prose-4 reader
   #8df774368990838b
 ArcConversionCenterToEndpoint/prose-5 head
   This can be achieved using the following formulas:
-ArcConversionCenterToEndpoint/table-1 steps ArcConversionCenterToEndpoint/prose-4
-  | x 1 y 1 = cos φ - sin φ sin φ cos φ ⋅ r x cos θ 1 r y sin θ 1 +
+ArcConversionCenterToEndpoint/table-1 steps helper:ThePointOnTheEllipseAt
+  #4ee78ba98af06236
 ArcConversionEndpointToCenter/prose-1 head
   Given the following variables:
 ArcConversionEndpointToCenter/prose-2 steps PathDataEllipticalArcCommands/prose-9
@@ -4002,8 +3918,8 @@ ArcConversionEndpointToCenter/requirement-1 steps PathDataEllipticalArcCommands/
   The equations simplify after a translation which places the origin at the
 ArcConversionEndpointToCenter/prose-5 head
   Step 1: Compute (_x_<sub>1</sub>′, _y_<sub>1</sub>′)
-ArcConversionEndpointToCenter/table-1 steps PathDataEllipticalArcCommands/prose-7, PathDataEllipticalArcCommands/prose-9
-  | x 1 ′ y 1 ′ = cos φ sin φ - sin φ cos φ ⋅ x 1 - x 2 2 y 1 - y
+ArcConversionEndpointToCenter/table-1 steps PathDataEllipticalArcCommands/prose-7
+  #f1912b4a94c386c9
 ArcConversionEndpointToCenter/prose-6 head
   Step 2: Compute (_cX_′, _cY_′)
 ArcConversionEndpointToCenter/table-2 steps PathDataEllipticalArcCommands/prose-8
@@ -4034,18 +3950,18 @@ ArcConversionEndpointToCenter/prose-15 steps PathDataEllipticalArcCommands/prose
   else if _fS_ = 1, then Δ_θ_ > 0.
 ArcConversionEndpointToCenter/prose-16 steps PathDataEllipticalArcCommands/prose-10
   In other words, if _fS_ = 0 and the right side of (eq. 5.6) is greater
-ArcCorrectionOutOfRangeRadii/requirement-1 steps PathDataEllipticalArcCommands/prose-2
-  This section describes the mathematical adjustments required for
+ArcCorrectionOutOfRangeRadii/requirement-1 steps PathDataEllipticalArcCommands/prose-9
+  #755ae23de76feef7
 ArcCorrectionOutOfRangeRadii/prose-1 head
   Step 1: Ensure radii are non-zero
-ArcCorrectionOutOfRangeRadii/prose-2 steps ArcOutOfRangeParameters/prose-2
-  If _rX_ = 0 or _rY_ = 0, then treat this as a straight line from
+ArcCorrectionOutOfRangeRadii/prose-2 steps PathDataEllipticalArcCommands/prose-2
+  #2bc7da75acd01924
 ArcCorrectionOutOfRangeRadii/prose-3 head
   Step 2: Ensure radii are positive
-ArcCorrectionOutOfRangeRadii/prose-4 steps ArcOutOfRangeParameters/prose-3
-  Take the absolute value of _rX_ and _rY_:
-ArcCorrectionOutOfRangeRadii/table-1 steps ArcOutOfRangeParameters/prose-3
-  | r x ← r x r y ← r y | (eq. 6.1) |
+ArcCorrectionOutOfRangeRadii/prose-4 steps PathDataEllipticalArcCommands/prose-2
+  #f76061a986f52c0c
+ArcCorrectionOutOfRangeRadii/table-1 steps PathDataEllipticalArcCommands/prose-2
+  #4eeb4581cd00fb35
 ArcCorrectionOutOfRangeRadii/prose-5 head
   Step 3: Ensure radii are large enough
 ArcCorrectionOutOfRangeRadii/prose-6 steps ArcOutOfRangeParameters/prose-4

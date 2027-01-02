@@ -3,15 +3,15 @@ clause ComputingAViewportsTransform: This process converts the min-x, min-y, wid
   operation ComputeTheEquivalentTransformOfAnSVGViewport(element)
     let (vbX, vbY, vbWidth, vbHeight) = TheValuesOfTheViewBoxAttributeOf(element)
     let (eX, eY, eWidth, eHeight) = ThePositionAndSizeOf(element)
-    let align = TheAlignValueOfPreserveAspectRatioOf(element)
-    let meetOrSlice = TheMeetOrSliceValueOfPreserveAspectRatioOf(element)
-    let scaleX = eWidth / vbWidth
-    let scaleY = eHeight / vbHeight
-    if align is not "none" and meetOrSlice is "meet" then set scaleX = #min(scaleX, scaleY); set scaleY = scaleX
-    else if align is not "none" and meetOrSlice is "slice" then set scaleX = #max(scaleX, scaleY); set scaleY = scaleX
-    let translateX = eX - vbX * scaleX
-    let translateY = eY - vbY * scaleY
-    if ContainsTheString(align, "xMid") is true then set translateX = translateX + (eWidth - vbWidth * scaleX) / 2
-    if ContainsTheString(align, "xMax") is true then set translateX = translateX + (eWidth - vbWidth * scaleX)
-    if ContainsTheString(align, "YMid") is true then set translateY = translateY + (eHeight - vbHeight * scaleY) / 2
-    if ContainsTheString(align, "YMax") is true then return « translateX, translateY + (eHeight - vbHeight * scaleY), scaleX, scaleY » else return « translateX, translateY, scaleX, scaleY »
+    let align = TheAlignValueOfPreserveAspectRatioOf(element) -- [PreserveAspectRatioAttribute/requirement-2]
+    let meetOrSlice = TheMeetOrSliceValueOfPreserveAspectRatioOf(element) -- [PreserveAspectRatioAttribute/requirement-4]
+    let scaleX = eWidth / vbWidth -- [PreserveAspectRatioAttribute/requirement-3]
+    let scaleY = eHeight / vbHeight -- [PreserveAspectRatioAttribute/requirement-3]
+    if align is not "none" and meetOrSlice is "meet" then set scaleX = #min(scaleX, scaleY); set scaleY = scaleX -- [PreserveAspectRatioAttribute/prose-13, prose-14, prose-15, prose-16, prose-17]
+    else if align is not "none" and meetOrSlice is "slice" then set scaleX = #max(scaleX, scaleY); set scaleY = scaleX -- [PreserveAspectRatioAttribute/prose-18, prose-19, prose-20, prose-21, prose-22]
+    let translateX = eX - vbX * scaleX -- [PreserveAspectRatioAttribute/prose-4, prose-7, prose-10]
+    let translateY = eY - vbY * scaleY -- [PreserveAspectRatioAttribute/prose-4, prose-5, prose-6]
+    if ContainsTheString(align, "xMid") is true then set translateX = translateX + (eWidth - vbWidth * scaleX) / 2 -- [PreserveAspectRatioAttribute/prose-5, prose-8, prose-11]
+    if ContainsTheString(align, "xMax") is true then set translateX = translateX + (eWidth - vbWidth * scaleX) -- [PreserveAspectRatioAttribute/prose-6, prose-9, prose-12]
+    if ContainsTheString(align, "YMid") is true then set translateY = translateY + (eHeight - vbHeight * scaleY) / 2 -- [PreserveAspectRatioAttribute/prose-7, prose-8, prose-9]
+    if ContainsTheString(align, "YMax") is true then return « translateX, translateY + (eHeight - vbHeight * scaleY), scaleX, scaleY » else return « translateX, translateY, scaleX, scaleY » -- [PreserveAspectRatioAttribute/prose-10, prose-11, prose-12]

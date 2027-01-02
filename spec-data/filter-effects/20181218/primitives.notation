@@ -29,7 +29,7 @@ helper feCompositeElement: result = k1*i1*i2 + k2*i1 + k3*i2 + k4, for each of t
 
   operation Arithmetic(i1, i2, k1, k2, k3, k4)
     let result = « »
-    for each index in TheExclusiveRange(0, 4) do #append(#clamp(k1 * i1[index] * i2[index] + k2 * i1[index] + k3 * i2[index] + k4, 0, 1), result)
+    for each index in TheExclusiveRange(0, 4) do #append(#clamp(k1 * i1[index] * i2[index] + k2 * i1[index] + k3 * i2[index] + k4, 0, 1), result) -- [feCompositeElement/data-1]
     return result
 
 prose feMergeElement: This filter primitive composites input image layers on top of each other using the over operator with Input1 (corresponding to the first feMergeNode child element) on the bottom and the last specified input, InputN (corresponding to the last feMergeNode child element), on top.
@@ -128,7 +128,7 @@ helper feColorMatrixElement: “separated by whitespace and/or a comma”; an em
 prose feComponentTransferElement: This filter primitive performs component-wise remapping of data as follows:
 
   operation FeComponentTransfer(image, element, process)
-    let functions = « TheTransferFunctionOf(element, "feFuncR"), TheTransferFunctionOf(element, "feFuncG"), TheTransferFunctionOf(element, "feFuncB"), TheTransferFunctionOf(element, "feFuncA") »
+    let functions = « TheTransferFunctionOf(element, "feFuncR"), TheTransferFunctionOf(element, "feFuncG"), TheTransferFunctionOf(element, "feFuncB"), TheTransferFunctionOf(element, "feFuncA") » -- [feComponentTransferElement/data-1]
     return WithTransferFunctions(image, functions, process)
 
 helper feComponentTransferElement: R' = feFuncR( R ), G' = feFuncG( G ), B' = feFuncB( B ), A' = feFuncA( A ), “performed on non-premultiplied color values”
@@ -171,7 +171,7 @@ prose feFuncRElement: In the following, C is the initial component (e.g., feFunc
     if function.[[type]] is "discrete" and #listLength(function.[[table]]) > 0 then return TheStepOfATable(function.[[table]], component)
     if function.[[type]] is "linear" then return LinearlyRemapped(function, component)
     if function.[[type]] is "gamma" then return RemappedWithAGamma(function, component)
-    return component
+    return component -- [feFuncRElement/data-1]
 
 prose feFuncRElement: `C' = v<sub>k</sub> + (C - k/n)*n * (v<sub>k+1</sub> - v<sub>k</sub>)`
 
@@ -317,7 +317,7 @@ prose feDisplacementMapElement: This filter primitive uses the pixels values fro
 helper feDisplacementMapElement: P'(x,y) ← P( x + scale * (XC(x,y) - .5), y + scale * (YC(x,y) - .5)), the pixel that has the place
 
   operation TheDisplacedPixelAt(image, by, x, y, scale, xChannel, yChannel, process)
-    let dx = scale * (by[xChannel] - 1 / 2) * process.[[scale]][0]
+    let dx = scale * (by[xChannel] - 1 / 2) * process.[[scale]][0] -- [feDisplacementMapElement/data-1]
     let dy = scale * (by[yChannel] - 1 / 2) * process.[[scale]][1]
     return ThePixelOfAnImageAt(image, #floor(x + 1 / 2 + dx), #floor(y + 1 / 2 + dy))
 

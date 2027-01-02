@@ -35,7 +35,7 @@ helper component-types: what the definition of a property says of its value, by 
 helper component-types: whether any text defines a property of a name
 
   operation IsAPropertyWithAGrammar(property)
-    if #isInTable(~css-grammars~, "Name", ConcatenationOf(« "'", property, "'" »)) then return true else return false
+    if #isInTable(~css-grammars~, "Name", ConcatenationOf(« "'", property, "'" »)) then return true else return false -- [svg2: RequiredProperties/prose-1, prose-2, prose-3, prose-4, prose-5, prose-6, prose-8, prose-9, prose-10, prose-11, prose-12, prose-13, prose-14]
 
 # Types that take several component values.
 

@@ -6,4 +6,4 @@ clause presentation-attribute-css-value: When a presentation attribute defined u
     set grammar = GrammarWithInPlaceOf(grammar, "<length>", "[<length> | <number>]")
     set grammar = GrammarWithInPlaceOf(grammar, "<length-percentage>", "[<length-percentage> | <number>]")
     set grammar = GrammarWithInPlaceOf(grammar, "<angle>", "[<angle> | <number>]")
-    return ParseSomethingAccordingToACSSGrammar(value, grammar)
+    return ParseSomethingAccordingToACSSGrammar(value, grammar) -- [TermInvalidValue, definitions/prose-12]

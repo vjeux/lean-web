@@ -53,7 +53,7 @@ clause TermFindNonContainerGraphicsElements: To find the non-container graphics 
 
 clause InterfaceSVGSVGElement/6: When getIntersectionList(_rect_, _referenceElement_) or getEnclosureList(_rect_, _referenceElement_) is called, the following steps are run:
 
-  operation GetIntersectionListOrGetEnclosureList(thisObject, method, rect, referenceElement)
+  operation GetIntersectionListOrGetEnclosureList(thisObject, method, rect, referenceElement) -- [InterfaceSVGSVGElement/prose-6]
     let descendants = « » and then
       if method is "getIntersectionList" then
         let descendants = FindTheIntersectingOrEnclosedDescendants(~intersecting~, thisObject, rect, thisObject)
@@ -64,7 +64,7 @@ clause InterfaceSVGSVGElement/6: When getIntersectionList(_rect_, _referenceElem
 
 clause InterfaceSVGSVGElement/7: When checkIntersection(_element_, _rect_) or checkEnclosure(_element_, _rect_) is called, the following steps are run:
 
-  operation CheckIntersectionOrCheckEnclosure(thisObject, method, element, rect)
+  operation CheckIntersectionOrCheckEnclosure(thisObject, method, element, rect) -- [InterfaceSVGSVGElement/prose-6]
     let descendants = « » and then
       if method is "getIntersectionList" then
         let descendants = FindTheIntersectingOrEnclosedDescendants(~intersecting~, thisObject, rect, thisObject)

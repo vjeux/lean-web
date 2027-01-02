@@ -1719,31 +1719,32 @@ def «TheDistancesAlongAMotionPath» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"length" (.call n%"TheLengthOfAPath" [.var n%"path"]),
-        .let_ 0x02 n%"points" (.call n%"TheKeyPointsOf" [.var n%"element"]),
-        .if_ 0x03 (.is (.var n%"points") (.lit (.enum n%"failure")))
-          [.return_ 0x0300 (.lit (.enum n%"failure"))] [],
-        .if_ 0x04
+        .note 0x02,
+        .let_ 0x03 n%"points" (.call n%"TheKeyPointsOf" [.var n%"element"]),
+        .if_ 0x04 (.is (.var n%"points") (.lit (.enum n%"failure")))
+          [.return_ 0x0400 (.lit (.enum n%"failure"))] [],
+        .if_ 0x05
           (.and
             [
               .not (.is (.var n%"points") (.lit (.enum n%"none"))),
               .not (.is (.var n%"mode") (.lit (.string u%"paced")))])
           [
-            .return_ 0x0400
+            .return_ 0x0500
               (.call n%"MappedWith"
                 [
                   .var n%"points",
                   .closure false [{ name := n%"point" }] [n%"length"]
-                    [.return_ 0x040000 (.prim .mul [.var n%"point", .var n%"length"])]])] [],
-        .if_ 0x05 (.is (.var n%"mode") (.lit (.string u%"paced")))
-          [.return_ 0x0500 (.list [.lit (.math 0 1), .var n%"length"])] [],
-        .let_ 0x06 n%"distances" (.list [.lit (.math 0 1)]),
-        .let_ 0x07 n%"at" (.lit (.math 0 1)),
-        .forEach 0x08 n%"drawn" (.call n%"TheDrawnSegmentsOf" [.var n%"path"])
+                    [.return_ 0x050000 (.prim .mul [.var n%"point", .var n%"length"])]])] [],
+        .if_ 0x06 (.is (.var n%"mode") (.lit (.string u%"paced")))
+          [.return_ 0x0600 (.list [.lit (.math 0 1), .var n%"length"])] [],
+        .let_ 0x07 n%"distances" (.list [.lit (.math 0 1)]),
+        .let_ 0x08 n%"at" (.lit (.math 0 1)),
+        .forEach 0x09 n%"drawn" (.call n%"TheDrawnSegmentsOf" [.var n%"path"])
           [
-            .set 0x0801 (.var n%"at")
+            .set 0x0901 (.var n%"at")
               (.prim .add [.var n%"at", .call n%"TheLengthOfASegment" [.var n%"drawn"]]),
-            .act 0x0802 .append [.var n%"at", .var n%"distances"]],
-        .return_ 0x09 (.var n%"distances")] }
+            .act 0x0902 .append [.var n%"at", .var n%"distances"]],
+        .return_ 0x0A (.var n%"distances")] }
 
 def «ThePointsOfADiscreteMotion» : Alg :=
   { id := n%"ThePointsOfADiscreteMotion",

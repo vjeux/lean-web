@@ -47,7 +47,7 @@ helper feTurbulenceElement: long random(long lSeed): “(a * r) mod m”
 
 helper feTurbulenceElement: static void init(long lSeed), without its “discard the current random vector; try it again” (docs/spec-issues/feturbulence-random-vectors.md)
 
-  operation InitializeNoise(givenSeed)
+  operation InitializeNoise(givenSeed) -- [feTurbulenceElement/data-1]
     let seed = SetupSeed(givenSeed)
     let gradients = « »
     for each channel in TheExclusiveRange(0, 4)

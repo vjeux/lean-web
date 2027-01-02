@@ -65,8 +65,8 @@ prose 3.3.5: The animation effect F(t) is defined to freeze the effect value at 
     if timing.[[is active]] is true and IsEarlier(timing.[[timeline]].[[time]], TheEndOfTheRepeatsOf(timing)) is true then return true
     if timing.[[is active]] is false and timing.[[last interval]] is ~none~ then return false
     let fill = AttributeWith(timing.[[element]], null, "fill")
-    if fill is not null and fill.[[value]] is "freeze" then return true
-    return false
+    if fill is not null and fill.[[value]] is "freeze" then return true -- [svg-animations: TimingAttributes/prose-70]
+    return false -- [svg-animations: TimingAttributes/prose-72]
 
 helper 3.5: the interval whose layer is in the sandwich
 
@@ -89,7 +89,7 @@ prose 3.5: Each additive animation adds its effect to the result of all sandwich
     if function.[[form]] is ~to~ then set below = TheNumbersBelow(element, below, function.[[values]][0])
     let value = TheValueAt(function, sample.[[progress]], below)
     if value is ~no effect~ then return underlying
-    if IsCumulative(element, function) is true and sample.[[iteration]] > 0 and TheAttributeNameOf(element) is not "the motion" then set value = AddMultipleTimes(function.[[kind]], value, #last(function.[[values]]), sample.[[iteration]])
+    if IsCumulative(element, function) is true and sample.[[iteration]] > 0 and TheAttributeNameOf(element) is not "the motion" then set value = AddMultipleTimes(function.[[kind]], value, #last(function.[[values]]), sample.[[iteration]]) -- [svg-animations: AdditionAttributes/prose-15, prose-16, AnimateTransformElement/prose-15]
     if value is ~no effect~ then return underlying
     if isMotion is true then
       set value = TheMatrixOfAMotionValue(element, value)
@@ -103,7 +103,7 @@ prose heading-58: ` simpleTime = REMAINDER( activeTime, d ) `
 
   operation TheSampleOf(timing, interval, d)
     let element = timing.[[element]]
-    if d is not a mathematical value then return Record { [[iteration]]: 0, [[progress]]: 0 }
+    if d is not a mathematical value then return Record { [[iteration]]: 0, [[progress]]: 0 } -- [svg-animations: TimingAttributes/requirement-5]
     let active = timing.[[timeline]].[[time]] - interval.[[begin]]
     let end = TheEndOfTheRepeats(element, interval)
     if end is a mathematical value and interval.[[begin]] + active >= end then
@@ -130,14 +130,14 @@ prose 3.2.2: The simpler from/to/by syntax provides for several variants. To use
     if some value in given.[[values]] satisfies (value is not a List) then set kind = ~other~
     let mode = TheCalcModeOf(element, kind)
     let function = animation function { [[kind]]: kind, [[form]]: given.[[form]], [[values]]: given.[[values]], [[mode]]: mode, [[key times]]: ~none~, [[splines]]: ~none~ }
-    if mode is not "paced" then
+    if mode is not "paced" then -- [svg-animations: ValueAttributes/prose-9, prose-19]
       let times = TheKeyTimesOf(element, function)
       note "Without a simple duration, too: docs/spec-issues/keytimes-without-a-duration.md."
-      if times is ~failure~ then return ~no effect~
+      if times is ~failure~ then return ~no effect~ -- [svg-animations: ValueAttributes/prose-20, prose-21]
       set function.[[key times]] = times
-    if mode is "spline" then
+    if mode is "spline" then -- [svg-animations: ValueAttributes/prose-27]
       let splines = TheKeySplinesOf(element, #listLength(TheKeyTimesOrEvenOnes(function)))
-      if splines is ~failure~ then return ~no effect~
+      if splines is ~failure~ then return ~no effect~ -- [svg-animations: ValueAttributes/prose-28]
       set function.[[splines]] = splines
     return function
 
@@ -146,20 +146,20 @@ prose 3.2.2: If a list of values is used, the animation will apply the values in
   operation TheGivenValuesOf(element, kind)
     let list = AttributeWith(element, null, "values")
     let isSet = IsAnSVGElementNamed(element, "set")
-    if list is not null and isSet is false then
+    if list is not null and isSet is false then -- [svg-animations: ValueAttributes/prose-33]
       let values = « »
       for each text in TheValuesListedIn(list.[[value]])
         let value = ParseAnAnimatedValue(element, kind, text)
-        if value is ~failure~ then return ~failure~
+        if value is ~failure~ then return ~failure~ -- [svg-animations: ValueAttributes/requirement-9]
         #append(value, values)
       if #isEmpty(values) then return ~failure~
       return Record { [[form]]: ~values~, [[values]]: values }
-    let from = TheValueInAnAttribute(element, kind, "from")
+    let from = TheValueInAnAttribute(element, kind, "from") -- [svg-animations: ValueAttributes/prose-30]
     let to = TheValueInAnAttribute(element, kind, "to")
     let by = TheValueInAnAttribute(element, kind, "by")
-    if from is ~failure~ or to is ~failure~ or IsAnEndWithoutTransforms(kind, to) is true then return ~failure~
+    if from is ~failure~ or to is ~failure~ or IsAnEndWithoutTransforms(kind, to) is true then return ~failure~ -- [svg-animations: SetElement/requirement-1]
     if to is not ~not specified~ then
-      if isSet is true then return Record { [[form]]: ~values~, [[values]]: « to » }
+      if isSet is true then return Record { [[form]]: ~values~, [[values]]: « to » } -- [svg-animations: SetElement/prose-1, requirement-1]
       if from is ~not specified~ then return Record { [[form]]: ~to~, [[values]]: « to » }
       return Record { [[form]]: ~from-to~, [[values]]: « from, to » }
     if by is ~failure~ or by is not a List or isSet is true or CanBeAdded(kind) is false or IsAnEndWithoutTransforms(kind, by) is true then return ~failure~
@@ -174,23 +174,23 @@ helper 3.2.2: the value in `from`, `to` or `by`. White space around it is for th
   operation TheValueInAnAttribute(element, kind, name)
     let attribute = AttributeWith(element, null, name)
     if attribute is null then return ~not specified~
-    return ParseAnAnimatedValue(element, kind, attribute.[[value]])
+    return ParseAnAnimatedValue(element, kind, attribute.[[value]]) -- [svg-animations: ValueAttributes/requirement-8]
 
 prose 3.2.3: Specifies the interpolation mode for the animation. This can take any of the following values. The default mode is *"linear"*, however if the attribute does not support linear interpolation (e.g. for strings), the `calcMode` attribute is ignored and discrete interpolation is used.
 
   operation TheCalcModeOf(element, kind)
-    if CanBeInterpolated(kind) is false then return "discrete"
+    if CanBeInterpolated(kind) is false then return "discrete" -- [svg-animations: ValueAttributes/prose-3]
     let attribute = AttributeWith(element, null, "calcMode")
-    if attribute is not null and attribute.[[value]] is "paced" then return TheModeForPacedAnimation(element, kind)
+    if attribute is not null and attribute.[[value]] is "paced" then return TheModeForPacedAnimation(element, kind) -- [svg-animations: ValueAttributes/prose-9]
     if attribute is not null and attribute.[[value]] is one of ("discrete", "linear", "spline") then return attribute.[[value]]
-    if IsAnSVGElementNamed(element, "animateMotion") is true then return "paced"
-    return "linear"
+    if IsAnSVGElementNamed(element, "animateMotion") is true then return "paced" -- [svg-animations: AnimateMotionElement/prose-4, prose-25, ValueAttributes/prose-9]
+    return "linear" -- [svg-animations: ValueAttributes/prose-3, prose-7]
 
 prose 3.3.6: In addition, some numeric attributes (e.g., a telephone number attribute) may not sensibly support addition - it is left to the host language to specify which attributes support additive animation. Attribute types such as strings and Booleans for which addition is not defined, cannot support additive animation.
 
   operation CanBeAdded(kind)
     if kind is one of (~other~, ~dashes~) then return false
-    return true
+    return true -- [svg-animations: AnimationAttributesAndProperties/prose-25]
 
 helper 3.2.3: “if the attribute does not support linear interpolation (e.g. for strings), … discrete interpolation is used”: a pattern of dashes does, and can't be added (SVG 2, interpolationDashPattern)
 
@@ -203,15 +203,15 @@ prose 3.2.3: If a list of `keyTimes` is specified, there must be exactly as many
   operation TheKeyTimesOf(element, function)
     let attribute = AttributeWith(element, null, "keyTimes")
     if attribute is null then return ~none~
-    let times = TheNumbersListedIn(attribute.[[value]])
+    let times = TheNumbersListedIn(attribute.[[value]]) -- [svg-animations: ValueAttributes/prose-15]
     let count = #listLength(function.[[values]])
-    if function.[[form]] is ~to~ then set count = 2
-    if times is ~failure~ or #listLength(times) is not count then return ~failure~
-    if times[0] is not 0 then return ~failure~
-    if function.[[mode]] is not "discrete" and #last(times) is not 1 then return ~failure~
+    if function.[[form]] is ~to~ then set count = 2 -- [svg-animations: ValueAttributes/requirement-1]
+    if times is ~failure~ or #listLength(times) is not count then return ~failure~ -- [svg-animations: ValueAttributes/requirement-1]
+    if times[0] is not 0 then return ~failure~ -- [svg-animations: ValueAttributes/requirement-3, requirement-4]
+    if function.[[mode]] is not "discrete" and #last(times) is not 1 then return ~failure~ -- [svg-animations: ValueAttributes/requirement-3]
     let before = 0
     for each time in times
-      if time < before or time > 1 then return ~failure~
+      if time < before or time > 1 then return ~failure~ -- [svg-animations: ValueAttributes/prose-16, requirement-2]
       set before = time
     return times
 
@@ -231,13 +231,13 @@ prose 3.2.3: A set of Bezier control points associated with the `keyTimes` list,
     let attribute = AttributeWith(element, null, "keySplines")
     if attribute is null then return ~failure~
     let splines = « »
-    for each part in TheValuesListedIn(attribute.[[value]])
+    for each part in TheValuesListedIn(attribute.[[value]]) -- [svg-animations: ValueAttributes/prose-25]
       let numbers = ParseSomethingAccordingToACSSGrammar(part, "[ [ <number> ,? ]* <number> ]?")
-      if numbers is ~failure~ or #listLength(numbers) is not 4 then return ~failure~
+      if numbers is ~failure~ or #listLength(numbers) is not 4 then return ~failure~ -- [svg-animations: DataTypeControlPoint, ValueAttributes/requirement-5]
       for each number in numbers
-        if number < 0 or number > 1 then return ~failure~
+        if number < 0 or number > 1 then return ~failure~ -- [svg-animations: ValueAttributes/requirement-6]
       #append(numbers, splines)
-    if #listLength(splines) is not count - 1 then return ~failure~
+    if #listLength(splines) is not count - 1 then return ~failure~ -- [svg-animations: ValueAttributes/requirement-5]
     return splines
 
 prose 3.2.3: If `calcMode` is set to *"discrete"*, *"linear"* or *"spline"*, but the `keyTimes` attribute is not specified, the values in the `values` attribute are assumed to be equally spaced through the animation duration, according to the `calcMode`:
@@ -245,7 +245,7 @@ prose 3.2.3: If `calcMode` is set to *"discrete"*, *"linear"* or *"spline"*, but
   operation TheKeyTimesOrEvenOnes(function)
     if function.[[key times]] is not ~none~ then return function.[[key times]]
     let n = #listLength(function.[[values]])
-    if function.[[form]] is ~to~ then set n = 2
+    if function.[[form]] is ~to~ then set n = 2 -- [svg-animations: ValueAttributes/prose-35]
     let parts = n
     if function.[[mode]] is not "discrete" then set parts = #max(n - 1, 1)
     return MappedWith(TheExclusiveRange(0, n), steps(given i: return i / parts))
@@ -254,23 +254,23 @@ prose 2.3: The simple animation function that maps times within the simple durat
 
   operation TheValueAt(function, progress, underlying)
     let values = function.[[values]]
-    if function.[[form]] is ~to~ then set values = « underlying, values[0] »
+    if function.[[form]] is ~to~ then set values = « underlying, values[0] » -- [svg-animations: ValueAttributes/prose-35]
     if #listLength(values) = 1 then return values[0]
     if function.[[mode]] is "paced" then return ThePacedValue(function.[[kind]], values, progress)
     let times = TheKeyTimesOrEvenOnes(function)
     let index = TheIndexOfTheSegmentAt(times, progress)
-    if function.[[mode]] is "discrete" then return values[index]
+    if function.[[mode]] is "discrete" then return values[index] -- [svg-animations: ValueAttributes/prose-5]
     if index >= #listLength(values) - 1 then return #last(values)
     let part = TheUnitProgress(times[index], times[index + 1], progress)
-    if function.[[mode]] is "spline" then set part = TheSplineAt(function.[[splines]][index], part)
-    return Interpolated(function.[[kind]], values[index], values[index + 1], part)
+    if function.[[mode]] is "spline" then set part = TheSplineAt(function.[[splines]][index], part) -- [svg-animations: ValueAttributes/prose-11]
+    return Interpolated(function.[[kind]], values[index], values[index + 1], part) -- [svg-animations: ValueAttributes/prose-7, requirement-3]
 
 helper 3.2.3: “the animation function uses that value until the next time defined in keyTimes”
 
   operation TheIndexOfTheSegmentAt(times, progress)
     let found = 0
     for each i in TheExclusiveRange(0, #listLength(times))
-      if times[i] <= progress then set found = i
+      if times[i] <= progress then set found = i -- [svg-animations: ValueAttributes/requirement-4]
     return found
 
 helper 3.2.3: how far a time is between two others, from 0 to 1
@@ -319,7 +319,7 @@ helper 3.2.3: a value between two others; those that have nothing between them, 
     if a is not a List or b is not a List or #listLength(a) is not #listLength(b) then
       if part < 1 / 2 then return a else return b
     let mixed = « »
-    for each i in TheExclusiveRange(0, #listLength(a)) do #append(InterpolatedPart(a[i], b[i], part), mixed)
+    for each i in TheExclusiveRange(0, #listLength(a)) do #append(InterpolatedPart(a[i], b[i], part), mixed) -- [svg-animations: AnimateElement/prose-3]
     return mixed
 
 # Adding.
@@ -329,18 +329,18 @@ prose heading-46: If `by` is used without `from`, (by animation) the animation i
   operation IsAdditive(element, function)
     if CanBeAdded(function.[[kind]]) is false then return false
     if function.[[form]] is ~by~ then return true
-    if function.[[form]] is ~to~ or IsAnSVGElementNamed(element, "set") is true then return false
-    let attribute = AttributeWith(element, null, "additive")
-    if attribute is not null and attribute.[[value]] is "sum" then return true
-    return false
+    if function.[[form]] is ~to~ or IsAnSVGElementNamed(element, "set") is true then return false -- [svg-animations: SetElement/prose-1]
+    let attribute = AttributeWith(element, null, "additive") -- [svg-animations: AdditionAttributes/prose-5]
+    if attribute is not null and attribute.[[value]] is "sum" then return true -- [svg-animations: AdditionAttributes/prose-9]
+    return false -- [svg-animations: AdditionAttributes/prose-7]
 
 prose heading-35: This attribute is ignored if the target attribute value does not support addition, or if the animation element does not repeat.
 
   operation IsCumulative(element, function)
-    if function.[[form]] is ~to~ or CanBeAdded(function.[[kind]]) is false or IsAnSVGElementNamed(element, "set") is true then return false
-    let attribute = AttributeWith(element, null, "accumulate")
+    if function.[[form]] is ~to~ or CanBeAdded(function.[[kind]]) is false or IsAnSVGElementNamed(element, "set") is true then return false -- [svg-animations: AdditionAttributes/prose-16, prose-17, prose-18, SetElement/prose-1]
+    let attribute = AttributeWith(element, null, "accumulate") -- [svg-animations: AdditionAttributes/prose-11]
     if attribute is not null and attribute.[[value]] is "sum" then return true
-    return false
+    return false -- [svg-animations: AdditionAttributes/prose-13]
 
 prose heading-36: `f<sub>i</sub>(t) = (ve * i) + f(t) ; i >= 1`
 
@@ -377,8 +377,8 @@ prose heading-14: Specifies the name of the target attribute. An XMLNS prefix ma
     let attribute = AttributeWith(element, null, "attributeName")
     if attribute is null then return ""
     let parts = StrictlySplit(attribute.[[value]], <U+003A COLON>)
-    if #listLength(parts) = 1 then return parts[0]
-    if #listLength(parts) > 2 or parts[1] is not "href" or LocateANamespace(element, parts[0]) is not "http://www.w3.org/1999/xlink" then return ""
+    if #listLength(parts) = 1 then return parts[0] -- [svg-animations: TargetAttributes/requirement-2]
+    if #listLength(parts) > 2 or parts[1] is not "href" or LocateANamespace(element, parts[0]) is not "http://www.w3.org/1999/xlink" then return "" -- [svg-animations: TargetAttributes/requirement-2]
     return parts[1]
 
 prose heading-15: If an explicit target element reference cannot be resolved (e.g. if no such element can be found), the animation has no effect. In addition, if the target element (either implicit or explicit) does not support the specified target attribute, the animation has no effect. See also Handling syntax errors.

@@ -424,7 +424,7 @@ helper syntax: the row of an attribute of an element in the tables of this text 
 helper syntax: the attributes that the elements have by a group of attributes, and two that their tables name otherwise
 
   operation IsAnAttributeOfManyElements(id)
-    if id is one of ("IDAttribute", "LangAttribute", "XMLSpaceAttribute", "SVGElementTabindexAttribute", "SVGElementAutofocusAttribute", "ClassAttribute", "StyleAttribute") then return true
+    if id is one of ("IDAttribute", "LangAttribute", "XMLSpaceAttribute", "SVGElementTabindexAttribute", "SVGElementAutofocusAttribute", "ClassAttribute", "StyleAttribute") then return true -- [TermCoreAttribute]
     if id is one of ("RequiredExtensionsAttribute", "SystemLanguageAttribute", "RoleAttribute", "XLinkHrefAttribute", "XLinkTitleAttribute", "TermViewBox", "TermPreserveAspectRatio") then return true
     return false
 
@@ -437,10 +437,10 @@ helper syntax: the grammar of an attribute that is no property, with the words b
     if StartsWith(words, "URL") is true or words is one of ("[URL]", "<url>") then return ~a URL~
     if StartsWith(words, "set of space-separated") is true then return ~tokens between spaces~
     if StartsWith(words, "set of comma-separated") is true then return ~tokens between commas~
-    if name is "viewBox" then return "<number> ,? <number> ,? <number> ,? <number>"
+    if name is "viewBox" then return "<number> ,? <number> ,? <number> ,? <number>" -- [ViewBoxAttribute/data-1]
     if name is "points" then return "[ <number>+ ]#"
     if name is "orient" then return "auto | auto-start-reverse | <angle> | <number>"
-    if name is "preserveAspectRatio" then return "[ none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax ] [ meet | slice ]?"
+    if name is "preserveAspectRatio" then return "[ none | xMinYMin | xMidYMin | xMaxYMin | xMinYMid | xMidYMid | xMaxYMid | xMinYMax | xMidYMax | xMaxYMax ] [ meet | slice ]?" -- [PreserveAspectRatioAttribute/data-1, data-2]
     if words is "<number-optional-number>" then return "<number> <number>?"
     if words is one of ("list of <number>s", "(list of <number>s)", "<list of numbers>") then return "[ [ <number> ,? ]* <number> ]?"
     if words is "<blend-mode>" then return "normal | multiply | screen | overlay | darken | lighten | color-dodge | color-burn | hard-light | soft-light | difference | exclusion | hue | saturation | color | luminosity"

@@ -179,9 +179,9 @@ prose InterfaceSVGPathElement: The path segment, or null.
 
   operation SVGPathElement.getPathSegmentAtLength(thisObject, distance)
     let commands = TheCommandsInTheAttribute(thisObject)
-    if #isEmpty(commands) then return null
-    let length = TheLengthOfAPath(ThePathOfTheFirstCommands(commands, #listLength(commands)))
-    return ASegmentFor(commands[TheIndexOfTheCommandAt(commands, #clamp(distance, 0, length))])
+    if #isEmpty(commands) then return null -- [InterfaceSVGPathElement/prose-16]
+    let length = TheLengthOfAPath(ThePathOfTheFirstCommands(commands, #listLength(commands))) -- [InterfaceSVGPathElement/requirement-2]
+    return ASegmentFor(commands[TheIndexOfTheCommandAt(commands, #clamp(distance, 0, length))]) -- [InterfaceSVGPathElement/2/item-1]
 
 helper InterfaceSVGPathElement: the first command with which the path is at least as long as the distance
 

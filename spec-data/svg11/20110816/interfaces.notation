@@ -103,19 +103,19 @@ prose InterfaceSVGMatrix: Raised on an attempt to change the value of a read onl
 prose InterfaceSVGMatrix: Performs matrix multiplication. This matrix is post-multiplied by another matrix, returning the resulting new matrix.
 
   operation SVGMatrix.multiply(thisObject, secondMatrix)
-    return ANewDetachedSVGMatrix(Multiplied(TheNumbersOfAMatrix(thisObject), TheNumbersOfAMatrix(secondMatrix)))
+    return ANewDetachedSVGMatrix(Multiplied(TheNumbersOfAMatrix(thisObject), TheNumbersOfAMatrix(secondMatrix))) -- [InterfaceSVGMatrix/prose-39, prose-41]
 
 helper InterfaceSVGMatrix: 2x3 matrices of the form [a c e; b d f]: the six numbers of an object
 
   operation TheNumbersOfAMatrix(matrix)
-    return Matrix2D(matrix.[[m11 element]], matrix.[[m12 element]], matrix.[[m21 element]], matrix.[[m22 element]], matrix.[[m41 element]], matrix.[[m42 element]])
+    return Matrix2D(matrix.[[m11 element]], matrix.[[m12 element]], matrix.[[m21 element]], matrix.[[m22 element]], matrix.[[m41 element]], matrix.[[m42 element]]) -- [InterfaceSVGMatrix/data-1, data-2]
 
 prose InterfaceSVGMatrix: Returns the inverse matrix.
 
   operation SVGMatrix.inverse(thisObject): normal | throw
     let matrix = TheNumbersOfAMatrix(thisObject)
     perform ? CheckThatAMatrixCanBeInverted(matrix)
-    return ANewDetachedSVGMatrix(TheInverseOfA2DMatrix(matrix))
+    return ANewDetachedSVGMatrix(TheInverseOfA2DMatrix(matrix)) -- [InterfaceSVGMatrix/prose-45]
 
 prose InterfaceSVGMatrix: Raised if this matrix is not invertable.
 
@@ -126,7 +126,7 @@ prose InterfaceSVGMatrix: Raised if this matrix is not invertable.
 prose InterfaceSVGMatrix: Post-multiplies a translation transformation on the current matrix and returns the resulting matrix.
 
   operation SVGMatrix.translate(thisObject, x, y)
-    return PostMultipliedBy(thisObject, Matrix2D(1, 0, 0, 1, x, y))
+    return PostMultipliedBy(thisObject, Matrix2D(1, 0, 0, 1, x, y)) -- [InterfaceSVGMatrix/1/item-1, item-2, InterfaceSVGMatrix/prose-53]
 
 helper InterfaceSVGMatrix: “Post-multiplies … on the current matrix and returns the resulting matrix”
 
@@ -136,23 +136,23 @@ helper InterfaceSVGMatrix: “Post-multiplies … on the current matrix and retu
 prose InterfaceSVGMatrix: Post-multiplies a uniform scale transformation on the current matrix and returns the resulting matrix.
 
   operation SVGMatrix.scale(thisObject, scaleFactor)
-    return PostMultipliedBy(thisObject, Matrix2D(scaleFactor, 0, 0, scaleFactor, 0, 0))
+    return PostMultipliedBy(thisObject, Matrix2D(scaleFactor, 0, 0, scaleFactor, 0, 0)) -- [InterfaceSVGMatrix/2/item-1, InterfaceSVGMatrix/prose-58]
 
 prose InterfaceSVGMatrix: Post-multiplies a non-uniform scale transformation on the current matrix and returns the resulting matrix.
 
   operation SVGMatrix.scaleNonUniform(thisObject, scaleFactorX, scaleFactorY)
-    return PostMultipliedBy(thisObject, Matrix2D(scaleFactorX, 0, 0, scaleFactorY, 0, 0))
+    return PostMultipliedBy(thisObject, Matrix2D(scaleFactorX, 0, 0, scaleFactorY, 0, 0)) -- [InterfaceSVGMatrix/3/item-1, item-2, InterfaceSVGMatrix/prose-63]
 
 prose InterfaceSVGMatrix: Post-multiplies a rotation transformation on the current matrix and returns the resulting matrix.
 
   operation SVGMatrix.rotate(thisObject, angle)
-    return PostMultipliedBy(thisObject, InThePlane(TheMatrixOfAPrimitive(~rotate~, « angle »)))
+    return PostMultipliedBy(thisObject, InThePlane(TheMatrixOfAPrimitive(~rotate~, « angle »))) -- [InterfaceSVGMatrix/4/item-1, InterfaceSVGMatrix/prose-68]
 
 prose InterfaceSVGMatrix: Post-multiplies a rotation transformation on the current matrix and returns the resulting matrix. The rotation angle is determined by taking (+/-) atan(y/x). The direction of the vector (x, y) determines whether the positive or negative angle value is used.
 
-  operation SVGMatrix.rotateFromVector(thisObject, x, y): normal | throw
+  operation SVGMatrix.rotateFromVector(thisObject, x, y): normal | throw -- [InterfaceSVGMatrix/5/item-1, item-2]
     perform ? CheckThatAVectorHasADirection(x, y)
-    return PostMultipliedBy(thisObject, InThePlane(TheMatrixOfAPrimitive(~rotate~, « TheAngleOfAVector(x, y) * 180 / Pi() »)))
+    return PostMultipliedBy(thisObject, InThePlane(TheMatrixOfAPrimitive(~rotate~, « TheAngleOfAVector(x, y) * 180 / Pi() »))) -- [InterfaceSVGMatrix/prose-73]
 
 helper InterfaceSVGMatrix: “(+/-) atan(y/x). The direction of the vector (x, y) determines whether the positive or negative angle value is used.”
 
@@ -172,22 +172,22 @@ prose InterfaceSVGMatrix: Raised if one of the parameters has an invalid value.
 prose InterfaceSVGMatrix: Post-multiplies the transformation [-1 0 0 1 0 0] and returns the resulting matrix.
 
   operation SVGMatrix.flipX(thisObject)
-    return PostMultipliedBy(thisObject, Matrix2D(0 - 1, 0, 0, 1, 0, 0))
+    return PostMultipliedBy(thisObject, Matrix2D(0 - 1, 0, 0, 1, 0, 0)) -- [InterfaceSVGMatrix/prose-80]
 
 prose InterfaceSVGMatrix: Post-multiplies the transformation [1 0 0 -1 0 0] and returns the resulting matrix.
 
   operation SVGMatrix.flipY(thisObject)
-    return PostMultipliedBy(thisObject, Matrix2D(1, 0, 0, 0 - 1, 0, 0))
+    return PostMultipliedBy(thisObject, Matrix2D(1, 0, 0, 0 - 1, 0, 0)) -- [InterfaceSVGMatrix/prose-84]
 
 prose InterfaceSVGMatrix: Post-multiplies a skewX transformation on the current matrix and returns the resulting matrix.
 
   operation SVGMatrix.skewX(thisObject, angle)
-    return PostMultipliedBy(thisObject, Matrix2D(1, 0, TheTangentInAMatrix(angle), 1, 0, 0))
+    return PostMultipliedBy(thisObject, Matrix2D(1, 0, TheTangentInAMatrix(angle), 1, 0, 0)) -- [InterfaceSVGMatrix/6/item-1, InterfaceSVGMatrix/prose-89]
 
 prose InterfaceSVGMatrix: Post-multiplies a skewY transformation on the current matrix and returns the resulting matrix.
 
   operation SVGMatrix.skewY(thisObject, angle)
-    return PostMultipliedBy(thisObject, Matrix2D(1, TheTangentInAMatrix(angle), 0, 1, 0, 0))
+    return PostMultipliedBy(thisObject, Matrix2D(1, TheTangentInAMatrix(angle), 0, 1, 0, 0)) -- [InterfaceSVGMatrix/7/item-1, InterfaceSVGMatrix/prose-94]
 
 # Points.
 
@@ -219,9 +219,9 @@ prose InterfaceSVGPoint: The y coordinate.
 
 prose InterfaceSVGPoint: Applies a 2x3 matrix transformation on this SVGPoint object and returns a new, transformed SVGPoint object:
 
-  operation SVGPoint.matrixTransform(thisObject, matrix)
-    let place = #first(TransformedPoints(« « thisObject.[[x coordinate]], thisObject.[[y coordinate]] » », TheNumbersOfAMatrix(matrix)))
-    return ANewDetachedSVGPoint(place[0], place[1])
+  operation SVGPoint.matrixTransform(thisObject, matrix) -- [InterfaceSVGPoint/prose-19]
+    let place = #first(TransformedPoints(« « thisObject.[[x coordinate]], thisObject.[[y coordinate]] » », TheNumbersOfAMatrix(matrix))) -- [InterfaceSVGPoint/data-1, data-2]
+    return ANewDetachedSVGPoint(place[0], place[1]) -- [InterfaceSVGPoint/prose-21]
 
 # Rectangles.
 
@@ -276,7 +276,7 @@ prose InterfaceSVGRect: The _height_ coordinate of the rectangle, in user units.
 prose InterfaceSVGRect: Raised when the rectangle corresponds to a read only attribute or when the object itself is read only.
 
   operation CheckThatARectangleCanBeModified(rect): normal | throw
-    if rect.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
+    if rect.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError")) -- [InterfaceSVGRect/prose-2]
     return ~unused~
 
 # The viewports around an element, which only Chromium still gives.
@@ -407,7 +407,7 @@ helper InterfaceSVGSVGElement: the element that the link leads to
 prose InterfaceSVGSVGElement: the values for viewBox, preserveAspectRatio and zoomAndPan within currentView will match the values for the corresponding DOM attributes that are on SVGSVGElement directly
 
   operation TheStandardView(element)
-    return Record { [[viewBox]]: TheTextOfAnAttribute(element, "viewBox"), [[preserveAspectRatio]]: TheTextOfAnAttribute(element, "preserveAspectRatio"), [[zoomAndPan]]: TheZoomAndPanOf(element), [[transform]]: "", [[viewTarget]]: null }
+    return Record { [[viewBox]]: TheTextOfAnAttribute(element, "viewBox"), [[preserveAspectRatio]]: TheTextOfAnAttribute(element, "preserveAspectRatio"), [[zoomAndPan]]: TheZoomAndPanOf(element), [[transform]]: "", [[viewTarget]]: null } -- [InterfaceSVGSVGElement/prose-38, prose-41]
 
 prose InterfaceSVGSVGElement: the values for viewBox, preserveAspectRatio and zoomAndPan within currentView will correspond to the corresponding attributes for the given 'view' element
 
@@ -431,8 +431,8 @@ prose InterfaceSVGSVGElement: the values for viewBox, preserveAspectRatio and zo
   operation TheViewOfAnotherElement(target)
     let node = target
     while IsAnSVGElementNamed(node, "svg") is false and TheParentElementOf(node) is not null do set node = TheParentElementOf(node)
-    let view = TheStandardView(node)
-    set view.[[viewTarget]] = target
+    let view = TheStandardView(node) -- [InterfaceSVGSVGElement/prose-44]
+    set view.[[viewTarget]] = target -- [InterfaceSVGSVGElement/prose-45]
     return view
 
 prose InterfaceSVGSVGElement: the values for viewBox, preserveAspectRatio, zoomAndPan, transform and viewTarget within currentView will correspond to the values from the SVG view specification fragment identifier
@@ -451,7 +451,7 @@ prose SVGFragmentIdentifiers: The five types of SVGViewAttribute may occur in an
 
   operation TheViewSpecificationOf(fragment)
     let given = MapOf()
-    for each one in TheViewAttributesOf(CodePointsFromTo(fragment, 8, CodePointLength(fragment) - 1))
+    for each one in TheViewAttributesOf(CodePointsFromTo(fragment, 8, CodePointLength(fragment) - 1)) -- [SVGFragmentIdentifiers/production-1]
       let name = TheTextBefore(one, "(")
       if MapHas(given, name) is true or IsAnAttributeOfAView(name) is false then return ~not correctly formed~
       perform MapSet(given, name, TheTextInParentheses(one))
@@ -530,7 +530,7 @@ prose InterfaceSVGViewSpec: Corresponds to the viewTarget setting on the SVG Vie
 prose InterfaceSVGPathElement: Returns the index into pathSegList which is _distance_ units along the path, utilizing the user agent's distance-along-a-path algorithm.
 
   operation SVGPathElement.getPathSegAtLength(thisObject, distance)
-    return TheNumberOfTheCommandAt(TheCommandsOf(TheTextOfAnAttribute(thisObject, "d")), distance)
+    return TheNumberOfTheCommandAt(TheCommandsOf(TheTextOfAnAttribute(thisObject, "d")), distance) -- [InterfaceSVGPathElement/2/item-1]
 
 prose InterfaceSVGPathElement: The index of the path segment, where the first path segment is number 0.
 

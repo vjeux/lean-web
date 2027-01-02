@@ -4,5 +4,5 @@ clause __svg__SVGGeometryElement__getPointAtLength: The getPointAtLength method 
     if IsANonRenderedElement(thisObject) is true and CanTheTotalLengthBeComputed(thisObject) is false then return ThrowCompletion(NewDOMException("InvalidStateError"))
     let length = TheTotalLengthOfThePathOf(thisObject)
     set distance = #clamp(distance, 0, length)
-    let (x, y) = ThePointOnThePathAt(thisObject, distance)
+    let (x, y) = ThePointOnThePathAt(thisObject, distance) -- [svg-paths: InterfaceSVGPathElement/1/item-1]
     return ANewDetachedSVGPoint(x, y)

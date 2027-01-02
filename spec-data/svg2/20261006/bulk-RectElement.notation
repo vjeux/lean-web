@@ -7,8 +7,8 @@ clause RectElement: The used values for the x- and y-axis rounded corner radii m
       else if TheComputedRxOf(element) is ~auto~ then let ry = ResolvedAgainst(TheComputedRyOf(element), TheUsedHeightOf(element)); let rx = ry
       else let rx = ResolvedAgainst(TheComputedRxOf(element), TheUsedWidthOf(element)); let ry = ResolvedAgainst(TheComputedRyOf(element), TheUsedHeightOf(element))
     in parts
-      if rx > TheUsedWidthOf(element) / 2 then set rx = TheUsedWidthOf(element) / 2
-      if ry > TheUsedHeightOf(element) / 2 then set ry = TheUsedHeightOf(element) / 2
+      if rx > TheUsedWidthOf(element) / 2 then set rx = TheUsedWidthOf(element) / 2 -- [RX/prose-2]
+      if ry > TheUsedHeightOf(element) / 2 then set ry = TheUsedHeightOf(element) / 2 -- [RY/prose-2]
       return « rx, ry »
 
 clause RectElement/2: Mathematically, a 'rect' element is mapped to an equivalent 'path' element as follows, after generating absolute used values _x_, _y_, _width_, _height_, _rx_, and _rx_ in user units for the user coordinate system, for each of the equivalent geometric properties following the rules specified above and in Units:

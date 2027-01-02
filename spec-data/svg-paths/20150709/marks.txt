@@ -1,6 +1,6 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
-InterfaceSVGPathElement/1/item-1 text svg2#InterfaceSVGGeometryElement
+InterfaceSVGPathElement/1/item-1 text svg2#__svg__SVGGeometryElement__getPointAtLength
   #b149206e56c93743
 InterfaceSVGPathElement/2/item-1 steps InterfaceSVGPathElement/prose-19
   #b149206e56c93743

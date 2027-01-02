@@ -11,7 +11,7 @@ prose color-syntax: hex colors
     if value is ~failure~ then return ~invalid~
     if value is a String then return TheColorOfAKeyword(value)
     if value is a Record and value has field [[digits]] then return TheColorOfHexDigits(value.[[digits]])
-    return TheColorOfAFunction(value)
+    return TheColorOfAFunction(value) -- [svg2: SpecifyingPaint/requirement-2]
 
 helper color-syntax: “<color-function> = <rgb()> | <rgba()> | <hsl()> | …”
 
@@ -284,12 +284,12 @@ prose the-hsl-notation: For historical reasons, if the saturation is less than 0
 helper hsl-to-rgb: `hslToRgb` of the sample code
 
   operation HslToRgb(hue, sat, light)
-    return « HslComponent(0, hue, sat / 100, light / 100), HslComponent(8, hue, sat / 100, light / 100), HslComponent(4, hue, sat / 100, light / 100) »
+    return « HslComponent(0, hue, sat / 100, light / 100), HslComponent(8, hue, sat / 100, light / 100), HslComponent(4, hue, sat / 100, light / 100) » -- [hsl-to-rgb/data-1]
 
 helper hsl-to-rgb: its function `f`
 
   operation HslComponent(n, hue, sat, light)
-    let k = (n + hue / 30) modulo 12
+    let k = (n + hue / 30) modulo 12 -- [hsl-to-rgb/data-1]
     let a = sat * #min(light, 1 - light)
     return light - a * #max(0 - 1, #min(k - 3, 9 - k, 1))
 
@@ -307,7 +307,7 @@ prose the-hwb-notation: HWB colors resolve to sRGB.
 prose the-hwb-notation: If the sum white+black is greater than or equal to 100%, it defines an achromatic color, i.e. a shade of gray; when converted to sRGB the R, G and B values are identical and have the value white / (white + black).
 
   operation HwbToRgb(hue, white, black)
-    if white + black >= 100 then
+    if white + black >= 100 then -- [hwb-to-rgb/data-1]
       let gray = white / (white + black)
       return « gray, gray, gray »
     let rgb = HslToRgb(hue, 100, 50)

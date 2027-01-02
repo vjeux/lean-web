@@ -200,7 +200,7 @@ prose idl-compositionevent: The un-initialized value of this attribute MUST be *
 clause initialize-a-uievent: initialize a UIEvent, given _event_ (the `UIEvent` to initialize), _eventType_ (a DOMString containing the event type), and _eventTarget_ (the `EventTarget` of the event)
 
   operation InitializeAUIEvent(event, eventType, eventTarget)
-    perform InitializeEvent(event, eventType, false, false); set event.[[target]] = eventTarget
+    perform InitializeEvent(event, eventType, false, false); set event.[[target]] = eventTarget -- [svg2: RelationshipWithUIEVENTS/requirement-1]
     in parts
       set event.[[view]] = TheWindowOfAnEventTarget(eventTarget)
       set event.[[detail]] = 0

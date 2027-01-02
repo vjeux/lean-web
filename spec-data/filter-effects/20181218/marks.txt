@@ -204,7 +204,7 @@ FilterPrimitiveTree/prose-2 reader
   A filter chain is one possible filter structure that can also be
 primary-filter-primitive-tree steps FilterPrimitiveTree/requirement-1
   #f082e9da9923d3e6
-filter-primitive-subregion steps FilterPrimitiveSubRegion/prose-1, FilterPrimitiveSubRegion/prose-4
+filter-primitive-subregion steps FilterPrimitiveSubRegion/prose-1
   #52932724c5ed3081
 FilterPrimitiveSubRegion/prose-3 steps FilterEffectsRegion/prose-10
   #f825886013e60132
@@ -248,7 +248,7 @@ feColorMatrixElement/prose-19 steps feColorMatrixElement/requirement-1
   #7ad968750dc7aae4
 feColorMatrixElement/prose-21 head
   #b278f0890fc09e10
-feComponentTransferElement/data-1 steps feComponentTransferElement/prose-1, helper:WithTransferFunctions
+feComponentTransferElement/data-1 steps feComponentTransferElement/prose-1
   #bb7f32b2a630756f
 feComponentTransferElement/prose-2 reader
   for every pixel. It allows operations like brightness adjustment,
@@ -646,7 +646,7 @@ feTurbulenceElement/prose-6 head
   #ccf416db4b1ddfae
 feTurbulenceElement/prose-7 head
   #a7fcd5f1757d1e52
-feTurbulenceElement/data-1 steps feTurbulenceElement/prose-3, helper:InitializeNoise; issue feturbulence-random-vectors
+feTurbulenceElement/data-1 steps helper:InitializeNoise
   #3d39523919ba2e1d
 feTurbulenceElement/prose-8 head
   Attribute definitions:

@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use anyhow::{Context as _, Result, ensure};
 use units::marks::Mark;
 
-use super::{SOURCES, Web};
+use super::{Entry, SOURCES, Web};
 use crate::edition;
 
 /// The kinds of units that have a number under a heading.
@@ -49,6 +49,11 @@ fn named(inside: &str) -> Result<Vec<String>> {
     Ok(all)
 }
 
+/// How the line of an entry goes on behind its first word, by which `add` knows it.
+pub fn line_of(entry: &Entry) -> String {
+    format!("{}: {}", entry.clause.id, entry.words)
+}
+
 /// Where a number stands: the word of its entry, its id, and the operations that it defines up to there.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Place {
@@ -56,6 +61,8 @@ pub struct Place {
     other: Option<String>,
     is_helper: bool,
     id: String,
+    /// The sentence that the entry quotes, as `web units` calls it: a mark can name that, too, where a heading has several entries.
+    unit: Option<String>,
     operation: String,
 }
 
@@ -63,13 +70,14 @@ impl Place {
     /// Whether a mark names the entry: by its id, or, for a helper, by what it is called.
     fn is_named_by(&self, marks: &[Mark]) -> bool {
         if let Some(other) = &self.other {
-            let section = format!("{other}#{}", self.id);
+            // A list without an id of its own is called by its section and a number, `heading-69/1`, and a mark names the section.
+            let section = format!("{other}#{}", self.id.split('/').next().unwrap_or_default());
             return marks.iter().any(|mark| matches!(mark, Mark::Text(own) if *own == section));
         }
         let ids = marks.iter().flat_map(|mark| if let Mark::Steps(ids) = mark { &ids[..] } else { &[] });
         ids.into_iter().any(|id| match id.strip_prefix("helper:") {
             Some(name) => self.is_helper && self.operation == name,
-            None => !self.is_helper && self.id == *id,
+            None => !self.is_helper && (self.id == *id || self.unit.as_ref() == Some(id)),
         })
     }
 }
@@ -79,14 +87,18 @@ impl Place {
 pub struct Numbered(BTreeMap<String, BTreeSet<Place>>);
 
 impl Numbered {
-    /// Of a text, and of the others that its marks name.
-    pub fn of<'w>(web: &'w Web, others: impl Iterator<Item = &'w Web>) -> Result<Numbered> {
+    /// Of a text, and of the others that its marks name. `units` are the sentences that its entries quote, each by the line of its entry.
+    pub fn of<'w>(
+        web: &'w Web,
+        others: impl Iterator<Item = &'w Web>,
+        units: &BTreeMap<String, String>,
+    ) -> Result<Numbered> {
         let mut all = Numbered::default();
         for own in others.filter(|other| other.name != web.name).chain([web]) {
             let other = (own.name != web.name).then_some(own.name.as_str());
             for path in if own.data.is_dir() { edition::sorted(&own.data)? } else { vec![] } {
                 if path.extension().is_some_and(|name| name == "notation") {
-                    all.add(&edition::read(&path)?, &web.name, other)
+                    all.add(&edition::read(&path)?, &web.name, other, units)
                         .with_context(|| format!("in {}", path.display()))?;
                 }
             }
@@ -94,8 +106,14 @@ impl Numbered {
         Ok(all)
     }
 
-    /// What a file says of a text: one of its own, or one of the `other` text.
-    fn add(&mut self, text: &str, name: &str, other: Option<&str>) -> Result<()> {
+    /// What a file says of a text: one of its own, or one of the `other` text. `units` are the sentences that its entries quote, by what stands behind their first word.
+    fn add(
+        &mut self,
+        text: &str,
+        name: &str,
+        other: Option<&str>,
+        units: &BTreeMap<String, String>,
+    ) -> Result<()> {
         let mut place = None;
         for line in text.lines() {
             let (line, inside) = apart(line);
@@ -103,7 +121,8 @@ impl Numbered {
             if SOURCES.iter().any(|(_, source)| *source == word) {
                 let id = rest.split(": ").next().unwrap_or_default().to_string();
                 let other = other.map(str::to_string);
-                place = Some(Place { other, is_helper: word == "helper", id, operation: String::new() });
+                let (is_helper, unit) = (word == "helper", units.get(rest).cloned());
+                place = Some(Place { other, is_helper, id, unit, operation: String::new() });
             }
             if let (Some(place), Some(header)) = (&mut place, line.strip_prefix("  operation ")) {
                 place.operation = header.split('(').next().unwrap_or_default().to_string();
@@ -178,14 +197,20 @@ mod tests {
             "prose cut: It is cut.\n\n  operation Cut(x)\n    return x -- [cut/prose-2]\n\nhelper cut: how\n\n  operation How(x)\n    return x -- [cut/prose-3]\n",
             "a",
             None,
+            &BTreeMap::from([("cut: It is cut.".to_string(), "cut/prose-1".to_string())]),
         )
         .unwrap();
         let of = |text: &str| marks(text).unwrap();
+        // A heading can have several entries, and a mark can name the one with a sentence.
+        assert!(
+            all.holds("cut/prose-2", &of("steps cut/prose-1"))
+                && !all.holds("cut/prose-2", &of("steps cut/prose-4"))
+        );
         assert!(
             all.holds("cut/prose-2", &of("steps cut")) && all.holds("cut/prose-3", &of("steps helper:How"))
         );
         let there = "clause cutting: To cut:\n\n  operation Cutting(x)\n    return x -- [b/prose-1; a: cut/prose-5]\n";
-        all.add(there, "a", Some("b")).unwrap();
+        all.add(there, "a", Some("b"), &BTreeMap::new()).unwrap();
         assert!(
             all.holds("cut/prose-5", &of("text b#cutting")) && !all.holds("b/prose-1", &of("text b#cutting"))
         );

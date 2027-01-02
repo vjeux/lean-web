@@ -1,7 +1,7 @@
 clause ConditionalProcessingSystemLanguageAttribute: To evaluate the 'systemLanguage' attribute with value _V_:
 
   operation EvaluateTheSystemLanguageAttribute(V, element)
-    let tags = SetOfCommaSeparatedTokens(V)
+    let tags = SetOfCommaSeparatedTokens(V) -- [ConditionalProcessingSystemLanguageAttribute/requirement-1]
     set tags = all tag in tags satisfying (tag is not "")
     if #isEmpty(tags) then return false
     let userLanguages = TheLanguagePreferencesOfTheUser(element.[[node document]])

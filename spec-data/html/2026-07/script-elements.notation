@@ -171,7 +171,7 @@ clause prepare-the-script-element: To prepare the script element given a `script
         perform MarkAsReady(el, result)
       in parts
         if el.[[type]] is "classic" then
-          perform FetchAClassicScript(url, settingsObject, options, classicScriptCORSSetting, encoding, onComplete)
+          perform FetchAClassicScript(url, settingsObject, options, classicScriptCORSSetting, encoding, onComplete) -- [svg2: processingURL-validity/requirement-5]
         else if el.[[type]] is "module" then
           in one step
             if AnAttributeOfAScript(el, "integrity") is null then set options.[[integrity metadata]] = ResolveAModuleIntegrityMetadata(url, settingsObject)

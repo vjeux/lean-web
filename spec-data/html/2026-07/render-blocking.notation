@@ -80,9 +80,9 @@ clause update-a-style-block: The update a `style` block algorithm is as follows:
     let element = styleElement
     if element.[[associated CSS style sheet]] is not null then perform RemoveACSSStyleSheet(element.[[associated CSS style sheet]])
     if IsConnected(element) is false then return ~unused~
-    if AttributeValue(element, "type") is not one of (null, "") and IsAnASCIICaseInsensitiveMatch(AttributeValue(element, "type"), "text/css") is false then return ~unused~
+    if AttributeValue(element, "type") is not one of (null, "") and IsAnASCIICaseInsensitiveMatch(AttributeValue(element, "type"), "text/css") is false then return ~unused~ -- [svg2: StyleElement/requirement-1]
     if ShouldElementsInlineBehaviorBeBlocked(element, "style", ChildTextContent(element)) is "Blocked" then return ~unused~
-    perform CreateACSSStyleSheet(Record { [[type]]: "text/css", [[owner node]]: element, [[media]]: TheAttributeOrTheEmptyString(element, "media"), [[title]]: TheTitleOfAStyleSheet(element), [[alternate flag]]: false, [[origin-clean flag]]: true, [[location]]: null, [[parent CSS style sheet]]: null, [[owner CSS rule]]: null })
+    perform CreateACSSStyleSheet(Record { [[type]]: "text/css", [[owner node]]: element, [[media]]: TheAttributeOrTheEmptyString(element, "media"), [[title]]: TheTitleOfAStyleSheet(element), [[alternate flag]]: false, [[origin-clean flag]]: true, [[location]]: null, [[parent CSS style sheet]]: null, [[owner CSS rule]]: null }) -- [svg2: StyleElement/prose-15, requirement-2]
     if ContributesAScriptBlockingStyleSheet(element) is true then perform AddToSet(element, element.[[node document]].[[script-blocking style sheet set]])
     if MatchesTheEnvironment(AttributeValue(element, "media"), element.[[node document]]) is true and IsPotentiallyRenderBlocking(element) is true then perform BlockRendering(element)
 

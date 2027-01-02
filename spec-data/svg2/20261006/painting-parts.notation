@@ -199,7 +199,7 @@ helper roleattribute: the implied role that the table has for an element, the fi
 
   operation TheRoleOfTheImplicitSemanticsTable(element)
     for each row in #tableRows(~implicit-aria-semantics/table-1~)
-      if row.[[Language feature]] is element.[[local name]] then return row.[[Default implied ARIA semantics]]
+      if row.[[Language feature]] is element.[[local name]] then return row.[[Default implied ARIA semantics]] -- [implicit-aria-semantics/requirement-1]
     return ~none~
 
 helper roleattribute: the roles of WAI-ARIA 1.2 without its abstract ones, and those of the WAI-ARIA Graphics Module
@@ -364,7 +364,7 @@ helper PaintersModel: the color of a picture at a point, as red, green, blue and
     if kind is ~borders~ then return TheColorOfTheBordersAt(layer.[[element]], InTheSystemBefore(TheUserCoordinateSystemOf(layer.[[element]]), point))
     if kind is ~content~ and IsAnSVGElementNamed(layer.[[element]], "foreignObject") is true then
       let block = TheContainingBlockOfAForeignObject(layer.[[element]])
-      return TheColorOfTheContentAt(layer.[[element]], block, InTheSystemBefore(block.[[system]], point))
+      return TheColorOfTheContentAt(layer.[[element]], block, InTheSystemBefore(block.[[system]], point)) -- [RenderingOrder/prose-7]
     return TheColorAt(ThePaintedOver(layer, TheTransparentBackdrop()), point)
 
 helper SpecifyingPaint: the color that a paint has at a point of its element

@@ -47,12 +47,12 @@ clause internally-create-a-new-object-implementing-the-interface: To internally 
 clause define-the-global-property-references: To define the global property references on _target_, given realm _realm_, perform the following steps:
 
   operation DefineTheGlobalPropertyReferences(target, realm)
-    let interfaces = InterfacesExposedIn(realm)
+    let interfaces = InterfacesExposedIn(realm) -- [svg2: SVGDOMDependencies/requirement-2, requirement-3, requirement-4, prose-2]
     set interfaces = SortedByInheritance(interfaces)
     for each interface in interfaces
       if interface has no field [[LegacyNoInterfaceObject]] and interface has no field [[LegacyNamespace]] then
         let id = interface.[[identifier]]
-        let interfaceObject = CreateAnInterfaceObject(interface, id, realm)
+        let interfaceObject = CreateAnInterfaceObject(interface, id, realm) -- [svg2: SVGDOMDependencies/requirement-1, ConformingSVGViewers/requirement-24]
         perform ! DefinePropertyOrThrow(target, id, Property Descriptor { [[Value]]: interfaceObject, [[Writable]]: true, [[Enumerable]]: false, [[Configurable]]: true })
         if interface has field [[LegacyWindowAlias]] and Implements(target, TheInterface("Window")) is true then
           for each id in interface.[[LegacyWindowAlias]]

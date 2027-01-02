@@ -20,8 +20,8 @@ module-interactions/prose-4 reader
   This module also extends the `globalCompositeOperation` attribute.
 values/requirement-1 reader
   This specification follows the CSS property definition conventions from.
-values/prose-1 text css-cascade-5#defaulting-keywords
-  In addition to the property-specific values listed in their definitions,
+values/prose-1 text css-cascade-5#filtering
+  #6e774dd03487cf11
 csscompositingrules_CSS/requirement-2 steps compositingandblendingorder/requirement-1
   #469674b96e09cd3b
 csscompositingrules_CSS/prose-1 reader
@@ -44,7 +44,7 @@ isolation/requirement-1 steps csscompositingrules_SVG/requirement-1
   #f473311155334131
 isolation/prose-2 head
   The syntax of the property of <isolation-mode> is given with:
-isolation/requirement-2 text svg2#ParentCompositing
+isolation/requirement-2 text svg2#ImageElement
   #2b041c3613b9c464
 isolation/prose-3 steps csscompositingrules_SVG/requirement-2
   #d7a335597f5516f5
@@ -70,7 +70,7 @@ whatiscompositing/prose-3 reader
   Typically, the blending step is performed first, followed by the
 simplealphacompositing/prose-1 head
   The formula for simple alpha compositing is
-simplealphacompositing/data-1 steps porterduffcompositingoperators/prose-7, helper:TheFractionsOf
+simplealphacompositing/data-1 steps porterduffcompositingoperators/prose-7
   #d3e6adbdd58eaf12
 simplealphacompositing/prose-2 head
   Where
@@ -88,7 +88,7 @@ simplealphacompositing/prose-8 reader
   The pixel value after compositing (co) is given by adding the
 simplealphacompositing/prose-9 reader
   The simple alpha compositing formula listed above gives a resultant color
-simplealphacompositing/data-2 steps porterduffcompositingoperators/requirement-1, helper:TheFractionsOf
+simplealphacompositing/data-2 steps porterduffcompositingoperators/requirement-1
   #d5baeb49763d971d
 simplealphacompositing/prose-10 head
   Where
@@ -126,13 +126,13 @@ groups/requirement-1 reader
   Compositing groups may be made up of any number of elements, and may
 groups/requirement-2 steps groups/prose-3
   #ab50375ebf857bc5
-groups/requirement-3 steps groups/prose-3
+groups/requirement-3 text svg2#Grouping
   #6e2455931c7e262c
 groups/prose-2 head
   initial backdrop
 groups/prose-4 head
   group backdrop
-groups/prose-5 steps groups/prose-3
+groups/prose-5 steps backdrop
   #80087088228abca1
 groupinvariance/requirement-1 steps groups/prose-3
   #cc73b4bdd5af3ac4
@@ -196,55 +196,55 @@ porterduffcompositingoperators/prose-8 steps porterduffcompositingoperators/pros
   #8dca5646fbe804ae
 porterduffcompositingoperators_clear/prose-1 reader
   No regions are enabled.
-porterduffcompositingoperators_clear/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_clear/data-1 steps helper:TheFractionsOf
   #f6c485dfd40e900d
 porterduffcompositingoperators_src/prose-1 reader
   Only the source will be present.
-porterduffcompositingoperators_src/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_src/data-1 steps helper:TheFractionsOf
   #dba9eedc4b7ec910
 porterduffcompositingoperators_dst/prose-1 reader
   Only the destination will be present.
-porterduffcompositingoperators_dst/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_dst/data-1 steps helper:TheFractionsOf
   #3657ec3b30888131
 porterduffcompositingoperators_srcover/prose-1 reader
   Source is placed over the destination.
-porterduffcompositingoperators_srcover/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_srcover/data-1 steps helper:TheFractionsOf
   #1f396c5a9df0cd0d
 porterduffcompositingoperators_dstover/prose-1 reader
   Destination is placed over the source.
-porterduffcompositingoperators_dstover/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_dstover/data-1 steps helper:TheFractionsOf
   #0ed86010fa38c14c
 porterduffcompositingoperators_srcin/prose-1 reader
   The source that overlaps the destination, replaces the destination.
-porterduffcompositingoperators_srcin/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_srcin/data-1 steps helper:TheFractionsOf
   #f01b9664ba282802
 porterduffcompositingoperators_dstin/prose-1 reader
   Destination which overlaps the source, replaces the source.
-porterduffcompositingoperators_dstin/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_dstin/data-1 steps helper:TheFractionsOf
   #33c5825db7e4e550
 porterduffcompositingoperators_srcout/prose-1 reader
   Source is placed, where it falls outside of the destination.
-porterduffcompositingoperators_srcout/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_srcout/data-1 steps helper:TheFractionsOf
   #f07b013b6df3c48e
 porterduffcompositingoperators_dstout/prose-1 reader
   Destination is placed, where it falls outside of the source.
-porterduffcompositingoperators_dstout/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_dstout/data-1 steps helper:TheFractionsOf
   #13e5badb94d3c054
 porterduffcompositingoperators_srcatop/prose-1 reader
   Source which overlaps the destination, replaces the destination.
-porterduffcompositingoperators_srcatop/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_srcatop/data-1 steps helper:TheFractionsOf
   #49e91efc6e4f31b9
 porterduffcompositingoperators_dstatop/prose-1 reader
   Destination which overlaps the source replaces the source. Source is
-porterduffcompositingoperators_dstatop/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_dstatop/data-1 steps helper:TheFractionsOf
   #7c319440e9b29953
 porterduffcompositingoperators_xor/prose-1 reader
   The non-overlapping regions of source and destination are combined.
-porterduffcompositingoperators_xor/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_xor/data-1 steps helper:TheFractionsOf
   #e3c3ad3bedf1f1b3
 porterduffcompositingoperators_plus/prose-1 reader
   Display the sum of the source image and destination image. It is defined
-porterduffcompositingoperators_plus/data-1 steps helper:TheFractionsOf, porterduffcompositingoperators/prose-7, porterduffcompositingoperators/requirement-1
+porterduffcompositingoperators_plus/data-1 steps helper:TheFractionsOf
   #8f0d5954b9b31d61
 groupcompositing/prose-1 reader
   When compositing the elements within an isolated group, the elements are
@@ -294,7 +294,7 @@ blendingmultiply/prose-1 reader
   The source color is multiplied by the destination color and replaces the
 blendingmultiply/prose-2 reader
   The resultant color is always at least as dark as either the source or
-blendingmultiply/data-1 steps helper:TheBlendedComponent, helper:Multiply
+blendingmultiply/data-1 steps helper:TheBlendedComponent
   #5958f6f2baa1e3d1
 valdef-blend-mode-screen head
   10.1.3. screen blend mode
@@ -302,7 +302,7 @@ blendingscreen/prose-1 reader
   Multiplies the complements of the backdrop and source color values, then
 blendingscreen/prose-2 reader
   The result color is always at least as light as either of the two
-blendingscreen/data-1 steps helper:TheBlendedComponent, helper:Screen
+blendingscreen/data-1 steps helper:TheBlendedComponent
   #b93c297e478360c5
 valdef-blend-mode-overlay head
   10.1.4. overlay blend mode
@@ -336,19 +336,19 @@ valdef-blend-mode-color-dodge head
   10.1.7. color-dodge blend mode
 blendingcolordodge/prose-1 reader
   Brightens the backdrop color to reflect the source color. Painting with
-blendingcolordodge/data-1 steps helper:TheBlendedComponent, helper:ColorDodge
+blendingcolordodge/data-1 steps helper:TheBlendedComponent
   #0060625e868dbb72
 valdef-blend-mode-color-burn head
   10.1.8. color-burn blend mode
 blendingcolorburn/prose-1 reader
   Darkens the backdrop color to reflect the source color. Painting with
-blendingcolorburn/data-1 steps helper:TheBlendedComponent, helper:ColorBurn
+blendingcolorburn/data-1 steps helper:TheBlendedComponent
   #47f0ded26c59a8a2
 valdef-blend-mode-hard-light head
   10.1.9. hard-light blend mode
 blendinghardlight/prose-1 reader
   Multiplies or screens the colors, depending on the source color value.
-blendinghardlight/data-1 steps helper:TheBlendedComponent, helper:HardLight
+blendinghardlight/data-1 steps helper:TheBlendedComponent
   #14c7b8f0708cb9f8
 blendinghardlight/prose-2 reader
   See the definition of multiply and screen for their formulas.
@@ -356,7 +356,7 @@ valdef-blend-mode-soft-light head
   10.1.10. soft-light blend mode
 blendingsoftlight/prose-1 reader
   Darkens or lightens the colors, depending on the source color value. The
-blendingsoftlight/data-1 steps helper:TheBlendedComponent, helper:SoftLight
+blendingsoftlight/data-1 steps helper:TheBlendedComponent
   #779fb234b5d3992b
 valdef-blend-mode-difference head
   10.1.11. difference blend mode
@@ -374,7 +374,7 @@ blendingexclusion/data-1 steps helper:TheBlendedComponent
   #05f372b551dab566
 blendingnonseparable/prose-1 head
   The nonseparable blend mode formulas make use of several auxiliary
-blendingnonseparable/data-1 steps helper:Lum, helper:ClipColor, helper:SetLum, helper:Sat, helper:SetSat
+blendingnonseparable/data-1 steps helper:ClipColor, helper:Lum, helper:Sat, helper:SetLum, helper:SetSat
   #c5d161eab7c3c1ff
 valdef-blend-mode-hue head
   10.2.1. hue blend mode

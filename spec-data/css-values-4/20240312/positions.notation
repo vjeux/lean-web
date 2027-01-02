@@ -109,7 +109,7 @@ open absolute-lengths: For such devices it is recommended that the pixel unit re
   chosen: one device pixel in each pixel, as the three engines have it on a screen without a zoom
 
   operation TheDevicePixelsPerPixel()
-    return 1
+    return 1 -- [svg2: InitialCoordinateSystem/requirement-2, ConformingSVGViewers/requirement-10]
 
 helper snap-a-length-as-a-border-width: a length in device pixels
 

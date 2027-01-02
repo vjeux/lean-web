@@ -19,7 +19,7 @@ helper 3.3.4: “MIN” of the table
 
 prose heading-70: Clock values have the following syntax:
 
-  operation ParseAClockValue(text)
+  operation ParseAClockValue(text) -- [svg-animations: ClockValueSyntax/data-1]
     let parts = StrictlySplit(text, <U+003A COLON>)
     let count = #listLength(parts)
     if count = 1 then return ParseATimecountValue(text)
@@ -32,14 +32,14 @@ prose heading-70: Clock values have the following syntax:
     if IsANumberOfTwoDigits(parts[count - 2], 0, 59) is false or IsANumberOfTwoDigits(seconds[0], 0, 59) is false then return ~failure~
     if #listLength(seconds) > 2 then return ~failure~
     if #listLength(seconds) = 2 and AreAllDigits(seconds[1]) is false then return ~failure~
-    return hours * 3600 + TheDecimalValueOf(parts[count - 2]) * 60 + TheDecimalValueOf(parts[count - 1])
+    return hours * 3600 + TheDecimalValueOf(parts[count - 2]) * 60 + TheDecimalValueOf(parts[count - 1]) -- [svg-animations: ClockValueSyntax/prose-3]
 
 prose heading-70: For Timecount values, the default metric suffix is *"s"* (for seconds). No embedded white space is allowed in clock values, although leading and trailing white space characters will be ignored.
 
   operation ParseATimecountValue(text)
     let number = text
     let factor = 1
-    for each metric in « « "ms", 1 / 1000 », « "min", 60 », « "h", 3600 », « "s", 1 » »
+    for each metric in « « "ms", 1 / 1000 », « "min", 60 », « "h", 3600 », « "s", 1 » » -- [svg-animations: ClockValueSyntax/prose-2]
       if number is text and EndsWith(text, metric[0]) is true then
         set number = CodeUnitSubstringByPositions(text, 0, #stringLength(text) - #stringLength(metric[0]))
         set factor = metric[1]
@@ -69,7 +69,7 @@ prose heading-71: An offset value allows an optional sign on a clock value, and 
 
   operation ParseAnOffsetValue(text)
     let value = text
-    if HasASign(text) is true then set value = WithoutWhiteSpaceAround(CodeUnitSubstringToTheEnd(text, 1))
+    if HasASign(text) is true then set value = WithoutWhiteSpaceAround(CodeUnitSubstringToTheEnd(text, 1)) -- [svg-animations: TimingAttributes/prose-9]
     let clock = ParseAClockValue(value)
     if clock is ~failure~ then return ~failure~
     if StartsWith(text, "-") is true then return 0 - clock
@@ -84,15 +84,15 @@ helper heading-69: “begins with a … numeric sign indicator”
 helper 3.6.7: `S ::= (#x20 | #x9 | #xD | #xA)*`
 
   operation WithoutWhiteSpaceAround(text)
-    return StripLeadingAndTrailingASCIIWhitespace(text)
+    return StripLeadingAndTrailingASCIIWhitespace(text) -- [svg-animations: TimingAttributes/data-1]
 
 prose 3.2.1: A semi-colon separated list of begin values. The interpretation of a list of begin times is detailed in the section Evaluation of begin and end time lists.
 
   operation ParseAListOfTimes(text)
-    let parts = MappedWith(StrictlySplit(text, <U+003B SEMICOLON>), steps(given part: return WithoutWhiteSpaceAround(part)))
+    let parts = MappedWith(StrictlySplit(text, <U+003B SEMICOLON>), steps(given part: return WithoutWhiteSpaceAround(part))) -- [svg-animations: TimingAttributes/prose-4, prose-5, prose-34]
     note "An empty part is no value, as in all three engines (docs/open-points.md)."
     let values = all part in parts satisfying (part is not "")
-    return MappedWith(values, steps(given part: return AConditionOrIndefinite(ParseATimingSpecifier(part))))
+    return MappedWith(values, steps(given part: return AConditionOrIndefinite(ParseATimingSpecifier(part)))) -- [svg-animations: TimingAttributes/prose-6]
 
 prose heading-18: A time value may conform to the defined syntax but still be invalid (e.g. if an unknown element is referenced by ID in a syncbase value). If there is such an evaluation error in an individual value in the list of begin or end values, the individual value will be will be treated as though *"indefinite"* were specified, and the rest of the list will not be processed normally. If no legal value is specified for a begin or end attribute, the element assumes an *"indefinite"* begin or end time (respectively).
 
@@ -102,7 +102,7 @@ prose heading-18: A time value may conform to the defined syntax but still be in
 
 prose heading-69/1: Several of the timing specification values have a similar syntax. In addition, XML ID attributes are allowed to contain the dot '`.`' separator character. The backslash character '\' can be used to escape the dot separator within identifier and event-name references. To parse an individual item in a value-list, the following approach defines the correct interpretation.
 
-  operation ParseATimingSpecifier(text)
+  operation ParseATimingSpecifier(text) -- [svg-animations: TimingAttributes/prose-7, prose-36]
     if text is "indefinite" then return timing condition { [[kind]]: ~indefinite~, [[offset]]: 0 }
     note "An element can be called wallclock: docs/spec-issues/dots-in-the-id-of-an-animation.md."
     if StartsWith(text, "wallclock(") is true then return ParseAWallclockValue(text)
@@ -145,9 +145,9 @@ prose heading-69/1: Several of the timing specification values have a similar sy
       set id = WithoutTheEscapesIn(CodeUnitSubstringByPositions(token, 0, dot))
       set symbol = CodeUnitSubstringToTheEnd(token, dot + 1)
     if symbol is "" or id is "" or IsWhiteSpaceIn(token) is true then return ~failure~
-    if id is not ~the target element~ and symbol is one of ("begin", "end") then return timing condition { [[kind]]: ~syncbase~, [[offset]]: offset, [[id]]: id, [[symbol]]: symbol }
-    if StartsWith(symbol, "repeat(") is true then return ParseARepeatValue(symbol, id, offset)
-    return timing condition { [[kind]]: ~event~, [[offset]]: offset, [[id]]: id, [[symbol]]: WithoutTheEscapesIn(symbol) }
+    if id is not ~the target element~ and symbol is one of ("begin", "end") then return timing condition { [[kind]]: ~syncbase~, [[offset]]: offset, [[id]]: id, [[symbol]]: symbol } -- [svg-animations: TimingAttributes/prose-11, syncbase]
+    if StartsWith(symbol, "repeat(") is true then return ParseARepeatValue(symbol, id, offset) -- [svg-animations: TimingAttributes/prose-13]
+    return timing condition { [[kind]]: ~event~, [[offset]]: offset, [[id]]: id, [[symbol]]: WithoutTheEscapesIn(symbol) } -- [svg-animations: TimingAttributes/prose-12, requirement-3]
 
 helper heading-69: the first “.” separator that no backslash is in front of: docs/spec-issues/dots-in-the-id-of-an-animation.md
 
@@ -185,7 +185,7 @@ prose heading-75: A repeat value has the following syntax:
 prose heading-76: An access key value has the following syntax:
 
   operation ParseAnAccessKeyValue(text)
-    if CodePointLength(text) < 12 or CodePointSubstring(text, 11, 1) is not ")" then return ~failure~
+    if CodePointLength(text) < 12 or CodePointSubstring(text, 11, 1) is not ")" then return ~failure~ -- [svg-animations: TimingAttributes/prose-15]
     let behind = WithoutWhiteSpaceAround(CodePointSubstringToTheEnd(text, 12))
     let offset = 0
     if behind is not "" and HasASign(behind) is false then return ~failure~
@@ -196,7 +196,7 @@ prose heading-76: An access key value has the following syntax:
 prose heading-77: Exactly the components shown here must be present, with exactly this punctuation.
 
   operation ParseAWallclockValue(text)
-    if StartsWith(text, "wallclock(") is false or EndsWith(text, ")") is false then return ~failure~
+    if StartsWith(text, "wallclock(") is false or EndsWith(text, ")") is false then return ~failure~ -- [svg-animations: TimingAttributes/prose-17]
     let inner = WithoutWhiteSpaceAround(CodeUnitSubstringByPositions(text, 10, #stringLength(text) - 1))
     let parts = StrictlySplit(inner, <U+0054 LATIN CAPITAL LETTER T>)
     let date = ~today~
@@ -205,7 +205,7 @@ prose heading-77: Exactly the components shown here must be present, with exactl
     let zone = TheZoneAtTheEndOf(#last(parts))
     let time = ParseATimeOfDay(zone.[[time]])
     if time is ~failure~ or zone.[[offset]] is ~failure~ then return ~failure~
-    return timing condition { [[kind]]: ~wallclock~, [[offset]]: 0, [[date]]: date, [[time]]: time, [[zone]]: zone.[[offset]] }
+    return timing condition { [[kind]]: ~wallclock~, [[offset]]: 0, [[date]]: date, [[time]]: time, [[zone]]: zone.[[offset]] } -- [svg-animations: TimingAttributes/prose-18]
 
 helper heading-77: `Date ::= Years "-" Months "-" Days`
 

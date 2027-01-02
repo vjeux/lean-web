@@ -128,7 +128,7 @@ helper StrokeShape: whether a subpath has caps: an open one, a dash, and one wit
 
   operation HasCaps(subpath, element)
     if IsAClosedSubpath(subpath) is false or HasDashes(element) is true then return true
-    if TheLengthOfTheSubpath(subpath) = 0 then return true else return false
+    if TheLengthOfTheSubpath(subpath) = 0 then return true else return false -- [ZeroLengthSegments/requirement-1]
 
 helper TermLineJoinShape: the segment following _segment_: the next that has a length, and behind the last one the first
 

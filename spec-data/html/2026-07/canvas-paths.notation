@@ -217,7 +217,7 @@ helper dom-context-2d-roundrect: “Draw a straight line to the point”
 helper current-transformation-matrix: a point after a matrix: x is a x + c y + e, and y is b x + d y + f
 
   operation TransformedPoint(x, y, matrix)
-    return « matrix.[[a]] * x + matrix.[[c]] * y + matrix.[[e]], matrix.[[b]] * x + matrix.[[d]] * y + matrix.[[f]] »
+    return « matrix.[[a]] * x + matrix.[[c]] * y + matrix.[[e]], matrix.[[b]] * x + matrix.[[d]] * y + matrix.[[f]] » -- [svg2: ConformingSVGViewers/data-2, prose-7]
 
 helper drawing-rectangles-to-the-bitmap: several points after a matrix
 

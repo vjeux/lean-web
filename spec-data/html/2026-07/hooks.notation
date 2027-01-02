@@ -27,7 +27,7 @@ prose html-element-insertion-steps: An HTML element can have specific HTML eleme
     else if IsAnHTMLElementNamed(insertedNode, "details") is true then perform InsertionStepsOfADetailsElement(insertedNode)
     else if IsAnHTMLElementNamed(insertedNode, "dialog") is true then perform InsertionStepsOfADialogElement(insertedNode)
     else if IsAnHTMLElementNamed(insertedNode, "frame") is true then perform InsertionStepsOfAFrameElement(insertedNode)
-    else if IsAnHTMLElementNamed(insertedNode, "base") is true then perform TheBaseElementsHaveChanged(insertedNode.[[node document]])
+    else if IsAnHTMLElementNamed(insertedNode, "base") is true then perform TheBaseElementsHaveChanged(insertedNode.[[node document]]) -- [svg2: HTMLMetadataElements/prose-1]
     else if IsAnHTMLElementNamed(insertedNode, "input") is true then perform InsertionStepsOfAnInputElement(insertedNode)
 
 clause dom-trees:concept-node-post-connection-ext: The post-connection steps for the HTML Standard, given _insertedNode_, are defined as the following:
@@ -40,7 +40,7 @@ prose html-element-post-connection-steps: An HTML element can have specific HTML
   operation HTMLElementPostConnectionSteps(insertedNode)
     if IsAnHTMLElementNamed(insertedNode, "iframe") is true then perform PostConnectionStepsOfAnIframeElement(insertedNode)
     else if IsAnHTMLElementNamed(insertedNode, "selectedcontent") is true then perform PostConnectionStepsOfASelectedcontentElement(insertedNode)
-    else if IsAnHTMLElementNamed(insertedNode, "script") is true then perform PostConnectionStepsOfAScriptElement(insertedNode)
+    else if IsAnHTMLElementNamed(insertedNode, "script") is true then perform PostConnectionStepsOfAScriptElement(insertedNode) -- [svg2: HTMLMetadataElements/prose-5]
 
 clause dom-trees:concept-node-remove-ext: The removing steps for the HTML Standard, given _removedNode_, _isSubtreeRoot_, and _oldAncestor_, are defined as the following:
 

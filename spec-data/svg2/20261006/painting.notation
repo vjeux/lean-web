@@ -12,9 +12,9 @@ prose TermPaint: The fill and stroke properties, defined below, are used to spec
   operation ThePaintOf(element, name)
     let value = TheComputedValueOf(element, name)
     let first = value[0]
-    if first is ~none~ then return Record { [[kind]]: ~none~ }
+    if first is ~none~ then return Record { [[kind]]: ~none~ } -- [SpecifyingPaint/prose-4]
     if first is one of (~context-fill~, ~context-stroke~) then return ThePaintOfTheContextElement(element, first)
-    if IsACSSColor(first) is true then return Record { [[kind]]: ~color~, [[color]]: ResolvedColor(first, element) }
+    if IsACSSColor(first) is true then return Record { [[kind]]: ~color~, [[color]]: ResolvedColor(first, element) } -- [SpecifyingPaint/prose-7]
     return ThePaintOfAReference(element, name, value)
 
 helper SpecifyingPaint: the line *"Computed value"* of five properties: “as specified, but with <color> values computed and <url> values made absolute” for a paint, “an absolute length or percentage, numbers converted to absolute lengths first”, and for dashes “as comma separated list of absolute lengths or percentages, numbers converted to absolute lengths first, or keyword specified”
@@ -65,12 +65,12 @@ prose DataTypePaint: <paint> = none | <color> | <url> [none | <color>]? | contex
 prose TermPaintServerElement: A URL reference to a paint server element, which is an element that defines a paint server: 'linearGradient', 'pattern' and 'radialGradient', optionally followed by a fall-back value that is used if the paint server reference cannot be resolved.
 
   operation IsAPaintServerElement(element)
-    return IsAnSVGElementNamedOneOf(element, « "linearGradient", "pattern", "radialGradient" »)
+    return IsAnSVGElementNamedOneOf(element, « "linearGradient", "pattern", "radialGradient" ») -- [Definitions/prose-39, TermGradientElement]
 
 prose SpecifyingPaint: A <paint> allows a paint server reference, to be optionally followed by a <color> or the keyword none. When this optional value is given, the <color> value or the value none is a fallback value to use if the paint server reference in the layer is invalid (due to pointing to an element that does not exist or which is not a valid paint server).
 
   operation ThePaintOfAReference(element, name, value)
-    let resource = TheResourceThatAPropertyNeeds(element, name)
+    let resource = TheResourceThatAPropertyNeeds(element, name) -- [Introduction/prose-42]
     if resource is ~unresolved~ or resource is ~invalid~ or resource is ~none~ then return TheFallbackPaintOf(value, element)
     let applicable = TheApplicableElementOf(resource, element)
     let units = "patternUnits"
@@ -81,7 +81,7 @@ prose SpecifyingPaint: A <paint> allows a paint server reference, to be optional
 prose SpecifyingPaint: If a paint server reference in a <paint> is invalid, and no fall-back value is given, no paint is rendered for that layer.
 
   operation TheFallbackPaintOf(value, element)
-    if #listLength(value) < 2 or value[1] is ~none~ then return Record { [[kind]]: ~none~ }
+    if #listLength(value) < 2 or value[1] is ~none~ then return Record { [[kind]]: ~none~ } -- [definitions/requirement-3]
     return Record { [[kind]]: ~color~, [[color]]: ResolvedColor(value[1], element) }
 
 prose TermContextElement: The context-fill and context-stroke values are a reference to the paint layers generated for the fill or stroke property, respectively, of the context element of the element being painted. The context element of an element is defined as follows: • If the element is within a 'marker', and is being rendered as part of that marker due to being referenced via a marker property, then the context element is the element referencing that 'marker'. • If the element is within a sub-tree that is instantiated with a 'use' element, then the context element is that 'use' element. • Otherwise, there is no context element.
@@ -97,7 +97,7 @@ prose SpecifyingPaint: If there is no context element and these keywords are use
   operation ThePaintOfTheContextElement(element, keyword)
     let context = TheContextElementOf(element)
     if context is null then return Record { [[kind]]: ~none~ }
-    if keyword is ~context-fill~ then let paint = ThePaintOf(context, "fill") else let paint = ThePaintOf(context, "stroke")
+    if keyword is ~context-fill~ then let paint = ThePaintOf(context, "fill") else let paint = ThePaintOf(context, "stroke") -- [SpecifyingPaint/prose-9, prose-11, prose-18]
     return PaintInTheSystemOf(paint, context)
 
 prose SpecifyingPaint: When the context paint layers include paint server references, then the coordinate space and the bounding box used to scale the paint server elements and content are those of the context element. In other words, any gradients and patterns referenced with these keywords should be continuous from the main shape to the markers, or from one element within a use-element shadow tree to another.
@@ -117,7 +117,7 @@ prose ColorProperty: The color property is used to provide a potential indirect 
 
 prose Definitions: The operation of painting the interior of a shape or the interior of the character glyphs in a text string.
 
-  operation Fill(element, layer, canvas)
+  operation Fill(element, layer, canvas) -- [TermFill]
     let paint = ThePaintOf(element, "fill")
     if paint.[[kind]] is ~none~ or CanBeFilled(element) is false then return canvas
     let shape = TheFilledShapeOf(element)
@@ -158,24 +158,24 @@ prose WindingRule: This rule determines the *"insideness"* of a point on the can
 prose FillOpacity: The opacity of the fill. Any values outside the range 0 (fully transparent) to 1 (fully opaque) must be clamped to this range.
 
   operation TheOpacityOf(element, name)
-    return TheClampedOpacity(AsANumber(TheComputedValueOf(element, name)))
+    return TheClampedOpacity(AsANumber(TheComputedValueOf(element, name))) -- [StopColorProperties/requirement-2, StrokeOpacity/requirement-1]
 
 prose FillOpacity: The opacity of the fill expressed as a percentage of the range 0 to 1.
 
   operation AsANumber(value)
-    if IsAPercentage(value) is true then return value.[[percentage]] / 100
+    if IsAPercentage(value) is true then return value.[[percentage]] / 100 -- [StopColorProperties/prose-36, StrokeOpacity/prose-4]
     return value
 
 # Stroking.
 
 prose Definitions: The operation of painting the outline of a shape or the outline of character glyphs in a text string.
 
-  operation Stroke(element, layer, canvas)
+  operation Stroke(element, layer, canvas) -- [TermStroke]
     let paint = ThePaintOf(element, "stroke")
     if paint.[[kind]] is ~none~ or TheStrokeWidthOf(element) = 0 then return canvas
     let shape = AnEmptyShape()
     if layer has field [[chunk]] then set shape = InUserSpaceAgain(ComputeTheShapeOfTheStroke(element, layer.[[chunk]]), element) else set shape = TheStrokeShapeOf(element)
-    return PaintedInside(shape, paint, TheOpacityOfALayer(layer), canvas, element)
+    return PaintedInside(shape, paint, TheOpacityOfALayer(layer), canvas, element) -- [StrokeProperties/requirement-3]
 
 prose TermStrokeShape: The stroke shape of an element is the shape that is filled by the stroke property. Since 'text' elements can be rendered in multiple chunks, each chunk has its own stroke shape. The following algorithm describes the ideal stroke shape of a 'path', basic shape or individual 'text' chunk is, taking into account the stroking properties above. The ideal stroke shape described defines a best case implementation, but implementations are given some leeway to deviate from this description for performance reasons.
 
@@ -212,10 +212,10 @@ prose StrokeDashing: Specifies a dashing pattern to use. A <dasharray> is a list
 
   operation TheEvenNumberOfDashesOf(element)
     let value = TheComputedValueOf(element, "stroke-dasharray")
-    if value is ~none~ then return « »
+    if value is ~none~ then return « » -- [StrokeDashing/prose-4]
     let dashes = « »
     for each one in value do #append(ADashOfTheAuthor(InUserUnits(one[0], element, ~unspecified~), element), dashes)
-    if #listLength(dashes) modulo 2 = 1 then return #listConcat(dashes, dashes)
+    if #listLength(dashes) modulo 2 = 1 then return #listConcat(dashes, dashes) -- [DataTypeDasharray]
     return dashes
 
 helper PathLengthAttribute: with a “pathLength” of 0 “any non-percentage value greater than zero must become +Infinity”: a dash that is longer than the path
@@ -259,14 +259,14 @@ prose TermVertexMarker: The marker-start and marker-end properties can be used t
   operation TheMarkersOnAShape(element)
     note "No engine draws markers on these three: docs/spec-issues/markers-on-basic-shapes.md."
     if IsAnSVGElementNamedOneOf(element, « "rect", "circle", "ellipse" ») is true then return « »
-    let path = TheEquivalentPathOf(element)
+    let path = TheEquivalentPathOf(element) -- [VertexMarkerProperties/requirement-1]
     let vertices = TheVerticesOf(path)
     let markers = « »
     let index = 0
     while index < #listLength(vertices)
-      if index = 0 then perform AddAMarker(markers, element, "marker-start", path, index)
-      if index > 0 and index + 1 < #listLength(vertices) then perform AddAMarker(markers, element, "marker-mid", path, index)
-      if index + 1 = #listLength(vertices) then perform AddAMarker(markers, element, "marker-end", path, index)
+      if index = 0 then perform AddAMarker(markers, element, "marker-start", path, index) -- [VertexMarkerProperties/prose-2]
+      if index > 0 and index + 1 < #listLength(vertices) then perform AddAMarker(markers, element, "marker-mid", path, index) -- [Markers/prose-5, VertexMarkerProperties/prose-2]
+      if index + 1 = #listLength(vertices) then perform AddAMarker(markers, element, "marker-end", path, index) -- [Markers/prose-6, VertexMarkerProperties/prose-2, requirement-2]
       set index = index + 1
     return markers
 
@@ -274,8 +274,8 @@ prose TermMarkerProperties: The graphics for a marker are defined by a 'marker' 
 
   operation TheMarkerOf(element, name)
     let value = TheComputedValueOf(element, name)
-    if value is ~none~ then return null
-    let marker = TheResourceThatAPropertyNeeds(element, name)
+    if value is ~none~ then return null -- [VertexMarkerProperties/prose-4]
+    let marker = TheResourceThatAPropertyNeeds(element, name) -- [DataTypeMarkerRef]
     if marker is ~unresolved~ or marker is ~invalid~ or marker is ~none~ then return null
     return marker
 
@@ -302,7 +302,7 @@ prose MarkerShorthand: The marker property sets values for the marker-start, mar
 prose MarkerElement: 'markerWidth', 'markerHeight' and the contents of the 'marker' have values in a coordinate system which has a single unit equal to the size in user units of the painted stroke width of the element referencing the marker.
 
   operation TheScaleOfMarkerUnits(marker, element)
-    if TheValueOfAnAttribute(marker, "markerUnits") is "userSpaceOnUse" then return 1
+    if TheValueOfAnAttribute(marker, "markerUnits") is "userSpaceOnUse" then return 1 -- [MarkerElement/prose-31]
     return TheStrokeWidthOf(element)
 
 prose MarkerElement: The 'markerWidth' and 'markerHeight' attributes represent the size of the SVG viewport into which the marker is to be fitted according to the 'viewBox' and 'preserveAspectRatio' attributes. A value of zero for either attribute results in nothing being rendered for the marker. A negative value for either attribute is an error (see Error processing).
@@ -326,9 +326,9 @@ prose MarkerElement: The marker is oriented such that its positive x-axis is poi
 
   operation TheAngleOfAMarker(marker, name, path, index)
     let orient = TheValueOfAnAttribute(marker, "orient")
-    if orient is not one of ("auto", "auto-start-reverse") then return TheAngleInDegreesOf(orient)
+    if orient is not one of ("auto", "auto-start-reverse") then return TheAngleInDegreesOf(orient) -- [MarkerElement/prose-41]
     let angle = TheAngleOfADirection(TheDirectionAtAVertex(path, index))
-    if orient is "auto-start-reverse" and name is "marker-start" then return angle + 180
+    if orient is "auto-start-reverse" and name is "marker-start" then return angle + 180 -- [MarkerElement/prose-38]
     return angle
 
 prose RenderingMarkers: If the vertex is the start or end of an open subpath, then the marker is oriented in the path direction.
@@ -369,7 +369,7 @@ prose RenderingMarkers: A temporary new coordinate system is established by attr
   operation TheSystemInsideAMarker(marker, element, contents)
     let scale = TheScaleOfMarkerUnits(marker, element)
     let scaled = Matrix2D(scale, 0, 0, scale, 0, 0)
-    let fitted = Multiplied(scaled, TheTransformOfTheViewBoxOf(marker))
+    let fitted = Multiplied(scaled, TheTransformOfTheViewBoxOf(marker)) -- [RenderingMarkers/prose-7]
     let reference = TheReferencePointOfAMarker(marker)
     let (x, y) = TransformedPoint(reference[0], reference[1], fitted)
     if contents is ~the viewport~ then set fitted = scaled
@@ -392,9 +392,9 @@ prose RenderingMarkers: The rendering effect of a marker is as if the contents o
     let copy = ! CloneANode(marker, marker.[[node document]], true)
     set copy.[[parent]] = marker.[[parent]]
     set copy.[[shown on]] = element
-    set copy.[[corresponding element]] = marker
+    set copy.[[corresponding element]] = marker -- [Markers/prose-2]
     set copy.[[system on the shape]] = TheSystemOfAMarker(one, element, ~the contents~)
-    set copy.[[element with its style]] = marker
+    set copy.[[element with its style]] = marker -- [RenderingMarkers/prose-12]
     return copy
 
 prose RenderingMarkers: Properties do not inherit from the element referencing the 'marker' into the contents of the marker. However, by using the context-stroke value for the fill or stroke on elements in its definition, a single marker can be designed to match the style of the element referencing the marker.
@@ -402,7 +402,7 @@ prose RenderingMarkers: Properties do not inherit from the element referencing t
   operation TheElementToInheritFrom(node)
     if IsAnSVGElement(node) is true and node.[[shown on]] is not ~none~ then return node.[[corresponding element]].[[parent]]
     if node.[[assigned slot]] is not null then return node.[[assigned slot]]
-    return TheParentInTheRenderedTreeOf(node)
+    return TheParentInTheRenderedTreeOf(node) -- [Introduction/prose-43]
 
 prose RenderingMarkers: Markers cannot be interacted with. Events such as click or mouseover, for example, are not dispatched to a 'marker' or its children when the mouse is clicked or moved over a rendered marker.
 
@@ -421,17 +421,17 @@ prose PaintOrder: The paint-order property controls the order that the three pai
     let given = TheSingleValueOf(element, "paint-order")
     let order = « »
     if given is a List then set order = #copy(given) else if given is not ~normal~ then set order = « given »
-    for each kind in « ~fill~, ~stroke~, ~markers~ »
-      if order contains kind then continue else #append(kind, order)
+    for each kind in « ~fill~, ~stroke~, ~markers~ » -- [PaintOrder/prose-2]
+      if order contains kind then continue else #append(kind, order) -- [PaintOrder/prose-3]
     return order
 
 prose ColorInterpolation: The color-interpolation property chooses between color operations occurring in the sRGB color space or in a (light energy linear) linearized RGB color space. Having chosen the appropriate color space, component-wise linear interpolation is used. Values for color-interpolation have the following meanings:
 
   operation TheSpaceForColorInterpolation(element)
     let value = TheComputedValueOf(element, "color-interpolation")
-    if value is ~linearrgb~ then return ~linearRGB~
+    if value is ~linearrgb~ then return ~linearRGB~ -- [ColorInterpolation/prose-11]
     if value is ~auto~ then return TheSpaceForAuto()
-    return ~sRGB~
+    return ~sRGB~ -- [ColorInterpolation/prose-9]
 
 open ColorInterpolation: Indicates that the user agent can choose either the sRGB or linearRGB spaces for color interpolation. This option indicates that the author doesn't require that color interpolation occur in a particular color space.
   chosen: sRGB, as all three engines
@@ -442,8 +442,8 @@ open ColorInterpolation: Indicates that the user agent can choose either the sRG
 prose ColorInterpolation: C linear = { C srgb 12.92 if C srgb ≤ 0.04045 C srgb + 0.055 1.055 2.4 if C srgb > 0.04045
 
   operation LinearFromSRGB(component)
-    if component <= 0.04045 then return component / 12.92
-    return ToThePower((component + 0.055) / 1.055, 2.4)
+    if component <= 0.04045 then return component / 12.92 -- [ColorInterpolation/data-1, prose-14]
+    return ToThePower((component + 0.055) / 1.055, 2.4) -- [ColorInterpolation/data-1]
 
 prose ColorInterpolation: When a child element is blended into a background, the value of the color-interpolation property on the child determines the type of blending, not the value of the color-interpolation on the parent. For gradients which make use of the 'href' attribute to reference another gradient, the gradient uses the color-interpolation property value from the gradient element which is directly referenced by the fill or stroke property. When animating colors, color interpolation is performed according to the value of the color-interpolation property on the element being animated.
 
@@ -455,22 +455,22 @@ open ShapeRendering: Indicates that the user agent shall make appropriate tradeo
   chosen: shapes are smoothed
 
   operation AreEdgesSmoothed(element)
-    if TheComputedValueOf(element, "shape-rendering") is one of (~crispedges~, ~optimizespeed~) then return false
-    return true
+    if TheComputedValueOf(element, "shape-rendering") is one of (~crispedges~, ~optimizespeed~) then return false -- [ShapeRendering/requirement-2, requirement-3]
+    return true -- [ConformingHighQualitySVGViewers/prose-2, ShapeRendering/requirement-4]
 
 open TextRendering: Indicates that the user agent shall make appropriate tradeoffs to balance speed, legibility and geometric precision, but with legibility given more importance than speed and geometric precision.
   chosen: glyphs are hinted unless geometric precision is asked for
 
   operation AreGlyphsHinted(element)
-    if TheComputedValueOf(element, "text-rendering") is ~geometricprecision~ then return false
-    return true
+    if TheComputedValueOf(element, "text-rendering") is ~geometricprecision~ then return false -- [TextRendering/requirement-4]
+    return true -- [TextRendering/requirement-2, requirement-3]
 
 prose ImageRendering: Indicates that the user agent shall make appropriate tradeoffs to balance speed and quality, but quality shall be given more importance than speed. The user agent shall employ a resampling algorithm at least as good as nearest neighbor resampling, but bilinear resampling is strongly preferred. For conforming high-quality SVG viewers, the user agent shall employ a resampling algorithm at least as good as bilinear resampling.
 
   operation TheResamplingOf(element)
     let value = TheComputedValueOf(element, "image-rendering")
-    if value is one of (~optimizespeed~, ~pixelated~, ~crisp-edges~) then return ~nearest neighbor~
-    return ~bilinear~
+    if value is one of (~optimizespeed~, ~pixelated~, ~crisp-edges~) then return ~nearest neighbor~ -- [ImageRendering/requirement-3]
+    return ~bilinear~ -- [ConformingHighQualitySVGViewers/requirement-2, ConformingSVGViewers/requirement-9, ImageRendering/requirement-2, PaintingRasterImages/requirement-1]
 
 # What gradients and patterns take from others.
 
@@ -479,7 +479,7 @@ prose PaintServerTemplates: Most paint server elements accept an 'href' attribut
   operation TheTemplateOf(element)
     let reference = TheURLReferenceAttributeOf(element)
     if reference is null then return null
-    let target = ProcessAURLReference(reference, element, "href")
+    let target = ProcessAURLReference(reference, element, "href") -- [PaintServerTemplates/requirement-1]
     if target is ~unresolved~ or target is ~invalid~ then return null
     if IsACircularReference(element, target) is true then return null
     return target
@@ -494,9 +494,9 @@ prose PaintServerTemplates: For any of the specified attributes not defined on t
           if IsATransformAttribute(name) is false and TheKindOfAnAttribute(one, name) is ~other~ then return ThePresentationValue(one, name, ~none~)
           return TheValueByAnimationsOf(one, name, TheBaseForATemplate(one, name))
         let attribute = AttributeWith(one, null, name)
-        if attribute is not null then return attribute.[[value]]
-      set one = TheTemplateOf(one)
-    return TheInitialValueOfAnAttribute(element, name)
+        if attribute is not null then return attribute.[[value]] -- [RadialGradientAttributes/prose-58]
+      set one = TheTemplateOf(one) -- [PaintServerTemplates/prose-2]
+    return TheInitialValueOfAnAttribute(element, name) -- [RadialGradientAttributes/prose-58]
 
 helper PaintServerTemplates: what an animation of an attribute of a paint server begins with
 
@@ -518,7 +518,7 @@ prose PaintServerTemplates: Which attributes are duplicated from the template
     let row = TheRowOfAnElement(template)
     if row is null then return false
     for each attribute in row.[[Attributes]]
-      if attribute[0] is name then return true
+      if attribute[0] is name then return true -- [LinearGradientAttributes/prose-70, prose-71, prose-72, prose-73, prose-74, prose-75, prose-76, PatternElementAttributes/prose-69, prose-70, prose-71, prose-72, prose-73, prose-74, prose-75, prose-76, prose-77, RadialGradientAttributes/prose-68, prose-69, prose-70, prose-71, prose-72, prose-73, prose-74, prose-75, prose-76]
     return false
 
 prose PaintServerTemplates: If the current element has no child elements other than descriptive elements, the user agent must generate a shadow tree for this element, which must behave equivalently to a use-element shadow tree, except that the host is the current paint server element. The source elements in the referenced document subtree for the element instances cloned into the shadow tree are:
@@ -526,8 +526,8 @@ prose PaintServerTemplates: If the current element has no child elements other t
   operation TheContentOfAPaintServer(element)
     let one = element
     while one is not null
-      if HasOnlyDescriptiveChildren(one) is false then return TheElementsIn(one)
-      set one = TheTemplateOf(one)
+      if HasOnlyDescriptiveChildren(one) is false then return TheElementsIn(one) -- [PaintServerTemplates/prose-6]
+      set one = TheTemplateOf(one) -- [PaintServerTemplates/prose-7]
     return « »
 
 prose PaintServerTemplates: If the current element has no child elements other than descriptive elements, the user agent must generate a shadow tree for this element, which must behave equivalently to a use-element shadow tree, except that the host is the current paint server element. The source elements in the referenced document subtree for the element instances cloned into the shadow tree are:
@@ -549,16 +549,16 @@ prose LinearGradientAttributes: If gradientUnits=*"userSpaceOnUse"*, 'x1', 'y1',
 
   operation TheSystemOfAGradient(gradient, element)
     let units = TheTemplateValueOf(gradient, "gradientUnits")
-    let system = TheSystemInUnits(Matrix2D(1, 0, 0, 1, 0, 0), units, element)
-    return Multiplied(system, TheTransformOfAPaintServer(gradient, TheReferenceBoxOfAGradient(gradient, element)))
+    let system = TheSystemInUnits(Matrix2D(1, 0, 0, 1, 0, 0), units, element) -- [RadialGradientAttributes/prose-8]
+    return Multiplied(system, TheTransformOfAPaintServer(gradient, TheReferenceBoxOfAGradient(gradient, element))) -- [RadialGradientAttributes/requirement-1]
 
 prose LinearGradientAttributes: If gradientUnits=*"objectBoundingBox"*, the user coordinate system for attributes 'x1', 'y1', 'x2' and 'y2' is established using the bounding box of the element to which the gradient is applied (see Object bounding box units) and then applying the transform specified by attribute 'gradientTransform'. Percentages represent values relative to the bounding box for the object.
 
   operation TheNumberOfAGradient(gradient, name, element, direction)
     let value = TheParsedTemplateValueOf(gradient, name)
-    if value is ~failure~ or (name is one of ("r", "fr") and IsNegative(value) is true) then set value = ParseAnAttributeValue(gradient, name, TheInitialValueOfAnAttribute(gradient, name))
+    if value is ~failure~ or (name is one of ("r", "fr") and IsNegative(value) is true) then set value = ParseAnAttributeValue(gradient, name, TheInitialValueOfAnAttribute(gradient, name)) -- [RadialGradientAttributes/prose-31, prose-53]
     if TheTemplateValueOf(gradient, "gradientUnits") is "userSpaceOnUse" then return InUserUnits(value, element, direction)
-    return AsAFractionOfTheBox(value)
+    return AsAFractionOfTheBox(value) -- [RadialGradientAttributes/prose-10]
 
 prose LinearGradientAttributes: Contains the definition of an optional additional transformation from the gradient coordinate system onto the target coordinate system (i.e., 'userSpaceOnUse' or 'objectBoundingBox'). This allows for things such as skewing the gradient. This additional transformation matrix is post-multiplied to (i.e., inserted to the right of) any previously defined transformations, including the implicit transformation necessary to convert from object bounding box units to user coordinate system.
 
@@ -608,16 +608,16 @@ prose LinearGradientAttributes: When gradientUnits=*"objectBoundingBox"* and 'gr
     let (start, end) = vector
     let along = (point[0] - start[0]) * (end[0] - start[0]) + (point[1] - start[1]) * (end[1] - start[1])
     let length = (end[0] - start[0]) * (end[0] - start[0]) + (end[1] - start[1]) * (end[1] - start[1])
-    return along / length
+    return along / length -- [Gradients/prose-5]
 
 prose LinearGradientAttributes: Indicates what happens if the gradient starts or ends inside the bounds of the target rectangle.
 
-  operation TheOffsetAfterSpreading(offset, spread)
-    if spread is "repeat" then return offset - #floor(offset)
-    if spread is "reflect" then
+  operation TheOffsetAfterSpreading(offset, spread) -- [RadialGradientAttributes/prose-60]
+    if spread is "repeat" then return offset - #floor(offset) -- [LinearGradientAttributes/prose-65]
+    if spread is "reflect" then -- [LinearGradientAttributes/prose-63]
       let part = offset - 2 * #floor(offset / 2)
       if part > 1 then return 2 - part else return part
-    return #clamp(offset, 0, 1)
+    return #clamp(offset, 0, 1) -- [LinearGradientAttributes/prose-61]
 
 prose LinearGradientNotes: If 'x1' = 'x2' and 'y1' = 'y2', then the area to be painted will be painted as a single color using the color and opacity of the last gradient stop.
 
@@ -645,14 +645,14 @@ prose RadialGradientAttributes: 'fx', 'fy', and 'fr' define the start circle for
     let y = end.[[center]][1]
     if IsSpecifiedByItOrATemplate(gradient, "fx") is true then set x = TheNumberOfAGradient(gradient, "fx", element, ~horizontal~)
     if IsSpecifiedByItOrATemplate(gradient, "fy") is true then set y = TheNumberOfAGradient(gradient, "fy", element, ~vertical~)
-    return Record { [[center]]: « x, y », [[radius]]: TheNumberOfAGradient(gradient, "fr", element, ~unspecified~) }
+    return Record { [[center]]: « x, y », [[radius]]: TheNumberOfAGradient(gradient, "fr", element, ~unspecified~) } -- [RadialGradientAttributes/prose-52]
 
 prose RadialGradientAttributes: If the element references an element that specifies a value for 'fx', then the value of 'fx' is inherited from the referenced element.
 
   operation IsSpecifiedByItOrATemplate(gradient, name)
     let one = gradient
     while one is not null
-      if IsSpecified(one, name) is true then return true
+      if IsSpecified(one, name) is true then return true -- [RadialGradientAttributes/prose-50]
       set one = TheTemplateOf(one)
     return false
 
@@ -669,7 +669,7 @@ prose RadialGradientNotes: If the start circle defined by 'fx', 'fy' and 'fr' li
     if end.[[radius]] = 0 then return #last(stops).[[color]]
     if DoTheCirclesOverlapFully(start, end) is true then return ~nothing painted~
     let place = InTheSystemBefore(system, point)
-    let offset = TheLargestOffsetWhoseCircleHasThePoint(start, end, place[0], place[1])
+    let offset = TheLargestOffsetWhoseCircleHasThePoint(start, end, place[0], place[1]) -- [Gradients/prose-5, RadialGradientAttributes/prose-11]
     if offset is ~none~ then return ~nothing painted~
     return TheColorAtAnOffset(stops, TheOffsetAfterSpreading(offset, TheTemplateValueOf(gradient, "spreadMethod")), TheSpaceForTheColorsOf(~gradient~, element, gradient))
 
@@ -688,7 +688,7 @@ prose GradientStops: The vector of colors to use in a gradient is defined by the
     let least = 0
     for each child in TheContentOfAPaintServer(gradient)
       if IsAnSVGElementNamed(child, "stop") is true then
-        set least = #max(least, TheOffsetOfAStop(child))
+        set least = #max(least, TheOffsetOfAStop(child)) -- [StopNotes/requirement-2]
         #append(Record { [[offset]]: least, [[color]]: TheColorOfAStop(child) }, stops)
     return stops
 
@@ -697,12 +697,12 @@ prose GradientStopAttributes: Indicates were the gradient stop is placed. For li
   operation TheOffsetOfAStop(stop)
     let value = TheSpecifiedValueOf(stop, "offset")
     if value is one of (~not specified~, ~failure~) then return 0
-    return #clamp(AsANumber(value), 0, 1)
+    return #clamp(AsANumber(value), 0, 1) -- [GradientStopAttributes/prose-10, prose-12, StopNotes/prose-1]
 
 prose StopColorProperties: The stop-opacity property defines the opacity of a given gradient stop. The opacity value used for the gradient calculation is the product of the value of stop-opacity and the opacity of the value of stop-color. For stop-color value types of that don't include explicit opacity information, the opacity of that component must be treated as 1.
 
   operation TheColorOfAStop(stop)
-    let (red, green, blue, alpha) = TheSRGBComponentsOf(ResolvedColor(TheComputedValueOf(stop, "stop-color"), stop))
+    let (red, green, blue, alpha) = TheSRGBComponentsOf(ResolvedColor(TheComputedValueOf(stop, "stop-color"), stop)) -- [StopColorProperties/prose-2]
     return « red, green, blue, alpha * TheOpacityOf(stop, "stop-opacity") »
 
 prose StopNotes: It is necessary that at least two stops defined to have a gradient effect. If no stops are defined, then painting shall occur as if 'none' were specified as the paint style. If one stop is defined, then paint with the solid color fill using the color defined for that gradient stop.
@@ -713,7 +713,7 @@ prose StopNotes: It is necessary that at least two stops defined to have a gradi
     if offset < stops[0].[[offset]] then return stops[0].[[color]]
     let before = stops[0]
     for each stop in stops
-      if offset < stop.[[offset]] then return TheInterpolatedColor(before, stop, offset, space)
+      if offset < stop.[[offset]] then return TheInterpolatedColor(before, stop, offset, space) -- [StopNotes/prose-2]
       set before = stop
     return before.[[color]]
 
@@ -725,7 +725,7 @@ prose Gradients: For linear and radial gradients, the color value between two st
     while index < 4
       let c0 = before.[[color]][index]
       let c1 = after.[[color]][index]
-      if space is ~linearRGB~ and index < 3 then #append(SRGBFromLinear(TheInterpolatedChannel(LinearFromSRGB(c0), LinearFromSRGB(c1), before.[[offset]], after.[[offset]], offset)), color)
+      if space is ~linearRGB~ and index < 3 then #append(SRGBFromLinear(TheInterpolatedChannel(LinearFromSRGB(c0), LinearFromSRGB(c1), before.[[offset]], after.[[offset]], offset)), color) -- [ColorInterpolation/prose-2, RadialGradientNotes/prose-6]
       else #append(TheInterpolatedChannel(c0, c1, before.[[offset]], after.[[offset]], offset), color)
       set index = index + 1
     return color
@@ -733,7 +733,7 @@ prose Gradients: For linear and radial gradients, the color value between two st
 prose Gradients: V = C0 + ( C1 - C0 ) ( D - O0 O1 - O0 )
 
   operation TheInterpolatedChannel(c0, c1, o0, o1, d)
-    return c0 + (c1 - c0) * ((d - o0) / (o1 - o0))
+    return c0 + (c1 - c0) * ((d - o0) / (o1 - o0)) -- [Gradients/data-1, prose-10, prose-11, prose-12, prose-13, prose-14, prose-15, ConformingSVGViewers/requirement-13]
 
 prose Gradients: When a graphics element references a gradient, conceptually the graphics element should take a copy of the gradient vector with gradient normals and treat it as part of its own geometry. Any transformations applied to the graphics element geometry also apply to the copied gradient vector and gradient normals. Any gradient transforms that are specified on the reference gradient are applied before any graphics element transformations are applied to the gradient.
 
@@ -767,7 +767,7 @@ prose PatternElementAttributes: If patternUnits=*"userSpaceOnUse"*, 'x', 'y', 'w
     let y = TheNumberOfAPattern(pattern, "y", element, ~vertical~)
     let width = TheNumberOfAPattern(pattern, "width", element, ~horizontal~)
     let height = TheNumberOfAPattern(pattern, "height", element, ~vertical~)
-    if TheTemplateValueOf(pattern, "patternUnits") is not "objectBoundingBox" then return Record { [[x]]: x, [[y]]: y, [[width]]: width, [[height]]: height }
+    if TheTemplateValueOf(pattern, "patternUnits") is not "objectBoundingBox" then return Record { [[x]]: x, [[y]]: y, [[width]]: width, [[height]]: height } -- [PatternElementAttributes/prose-33]
     let box = TheObjectBoundingBoxOf(element)
     return Record { [[x]]: box.[[x]] + x * box.[[width]], [[y]]: box.[[y]] + y * box.[[height]], [[width]]: width * box.[[width]], [[height]]: height * box.[[height]] }
 
@@ -787,7 +787,7 @@ prose PatternElementAttributes: Contains the definition of an optional additiona
 prose PatternElementAttributes: A negative value is an error (see Error processing). A value of zero disables rendering of the element (i.e., no paint is applied).
 
   operation IsAPatternRendered(tile)
-    if tile.[[width]] <= 0 or tile.[[height]] <= 0 then return false
+    if tile.[[width]] <= 0 or tile.[[height]] <= 0 then return false -- [PatternElementAttributes/prose-65]
     return true
 
 prose PatternElementAttributes: If patternContentUnits=*"objectBoundingBox"*, the user coordinate system for the contents of the 'pattern' element is established using the bounding box of the element to which the pattern is applied (see Object bounding box units) and then applying the transform specified by attribute 'patternTransform'.
@@ -801,17 +801,17 @@ prose PatternNotes: The contents of the 'pattern' are relative to a new coordina
 
   operation TheSystemOfThePatternsContent(pattern, element, tile)
     let box = TheTemplateValueOf(pattern, "viewBox")
-    if box is not ~none~ then return TheTransformOfATemplatesViewBox(pattern, tile)
+    if box is not ~none~ then return TheTransformOfATemplatesViewBox(pattern, tile) -- [PatternElementAttributes/prose-14, PatternNotes/prose-5]
     let scale = TheScaleOfThePatternsContent(pattern, element)
     if TheTemplateValueOf(pattern, "patternContentUnits") is "objectBoundingBox" then return Matrix2D(scale[0], 0, 0, scale[1], 0, 0)
-    return Matrix2D(1, 0, 0, 1, 0, 0)
+    return Matrix2D(1, 0, 0, 1, 0, 0) -- [PatternElementAttributes/prose-22]
 
 prose PatternNotes: SVG's user agent style sheet sets the overflow property for 'pattern' elements to hidden, which causes a rectangular clipping path to be created at the bounds of the pattern tile. Unless the overflow property is overridden, any graphics within the pattern which goes outside of the pattern rectangle will be clipped. Example pattern01 below shows the effect of clipping to the pattern tile.
 
   operation TheColorOfTheTileAt(pattern, element, tile, place)
     let layers = « »
     for each child in TheContentOfAPaintServer(pattern) do set layers = #listConcat(layers, TheLayersOf(child))
-    let contents = CompositeAGroup(layers, TheTransparentBackdrop(), true, TheSystemOfThePatternsContent(pattern, element, tile))
+    let contents = CompositeAGroup(layers, TheTransparentBackdrop(), true, TheSystemOfThePatternsContent(pattern, element, tile)) -- [PatternNotes/prose-6]
     return TheColorAt(contents, place)
 
 # Embedded content.
@@ -820,7 +820,7 @@ prose TermPositioningRectangle: The x, y, width, and height geometry properties 
 
   operation ThePositioningRectangleOf(element)
     let position = ThePositionOf(element)
-    return Record { [[x]]: position[0], [[y]]: position[1], [[width]]: TheUsedValueInUserUnits(element, "width"), [[height]]: TheUsedValueInUserUnits(element, "height") }
+    return Record { [[x]]: position[0], [[y]]: position[1], [[width]]: TheUsedValueInUserUnits(element, "width"), [[height]]: TheUsedValueInUserUnits(element, "height") } -- [EstablishingANewSVGViewport/prose-6, Placement/prose-4]
 
 prose Placement: When the embedded content consists of a single referenced resource (e.g., an 'image'), the dimensions of the positioning rectangle, in the current coordinate system after applying all transforms, define the specified size for the embedded object. A concrete object size and final position must be determined for the object using the Default Sizing Algorithm defined for replaced elements in CSS layout [css-images-3]. The object-fit and object-position affect the final position and size of the object, and may cause it to be extend beyond the positioning rectangle. In that case, the overflow property determines whether the rendered object should be clipped to its positioning rectangle.
 
@@ -831,7 +831,7 @@ prose Placement: When the embedded content consists of a document fragment (e.g.
 
   operation TheContainingBlockOfAForeignObject(element)
     let rectangle = ThePositioningRectangleOf(element)
-    return Record { [[x]]: rectangle.[[x]], [[y]]: rectangle.[[y]], [[width]]: rectangle.[[width]], [[height]]: rectangle.[[height]], [[system]]: TheUserCoordinateSystemOf(element) }
+    return Record { [[x]]: rectangle.[[x]], [[y]]: rectangle.[[y]], [[width]]: rectangle.[[width]], [[height]]: rectangle.[[height]], [[system]]: TheUserCoordinateSystemOf(element) } -- [EstablishingANewSVGViewport/requirement-1]
 
 prose Placement: A value of zero for either width or height disables rendering of the element and its embedded content.
 
@@ -860,9 +860,9 @@ prose ImageElement: The 'image' element indicates that the contents of a complet
     if reference is null then return ~none~
     let kept = element.[[image]]
     if kept is not ~none~ and kept.[[url]] is reference.[[url]] and kept.[[base]] is reference.[[base]] then return kept.[[image]]
-    let file = ProcessAURLReference(reference, element, "href")
+    let file = ProcessAURLReference(reference, element, "href") -- [ImageElement/prose-33, processingURL-validity/requirement-1]
     if file is ~unresolved~ or file is ~invalid~ then return ~none~
-    let image = TheDecodedImageOf(file, TheProcessingModeOfAnImage(element.[[node document]]))
+    let image = TheDecodedImageOf(file, TheProcessingModeOfAnImage(element.[[node document]])) -- [ConformingSVGViewers/requirement-8]
     if image is not ~none~ then perform ShowTheViewOfAnEmbeddedImage(element, TheAbsoluteURLOf(reference), image)
     set element.[[image]] = Record { [[url]]: reference.[[url]], [[base]]: reference.[[base]], [[image]]: image }
     return image
@@ -871,7 +871,7 @@ prose ImageElement: The result of processing an 'image' is always a four-channel
 
   operation TheRGBASampleOf(components)
     if #listLength(components) = 1 then return « components[0], components[0], components[0], 1 »
-    if #listLength(components) = 3 then return « components[0], components[1], components[2], 1 »
+    if #listLength(components) = 3 then return « components[0], components[1], components[2], 1 » -- [ImageRendering/requirement-4]
     return components
 
 prose TermImageRenderingRectangle: The 'preserveAspectRatio' attribute determines how the referenced image is scaled and positioned to fit into the concrete object size determined from the positioning rectangle and the object-fit and object-position properties. The result of applying this attribute defines an image-rendering rectangle used for actual image rendering. When the referenced image is an SVG, the image-rendering rectangle defines the SVG viewport used for rendering that SVG.
@@ -881,7 +881,7 @@ prose TermImageRenderingRectangle: The 'preserveAspectRatio' attribute determine
     let ratio = TheAspectRatioOfAnImage(image)
     if ratio is ~none~ then return ThePositioningRectangleOf(element)
     let given = ThePreserveAspectRatioOf(element)
-    return FittedRectangle(ratio, object, given.[[align]], given.[[meetOrSlice]])
+    return FittedRectangle(ratio, object, given.[[align]], given.[[meetOrSlice]]) -- [PreserveAspectRatioAttribute/requirement-1]
 
 prose ImageElement: The aspect ratio to use when evaluating the 'preserveAspectRatio' attribute is defined by the intrinsic aspect ratio of the referenced content. For an SVG file, the aspect ratio is defined in Intrinsic sizing properties of SVG content*". For most raster content (PNG, JPEG) the pixel width and height of the image file define an intrinsic aspect ratio. Where the embedded image does not have an intrinsic aspect ratio (e.g. an SVG file with neither 'viewBox' attribute nor explicit dimensions for the outermost svg element) the 'preserveAspectRatio' attribute is ignored; the embedded image is drawn to fill the positioning rectangle defined by the geometry properties on the 'image' element.
 
@@ -903,7 +903,7 @@ prose ImageElement: For 'image' elements embedding an SVG image, two different o
 
   operation TheClipsOfAnImage(element, image)
     let clips = « »
-    if DoesOverflowClip(element) is true then #append(ThePositioningRectangleOf(element), clips)
+    if DoesOverflowClip(element) is true then #append(ThePositioningRectangleOf(element), clips) -- [ImageElement/prose-27]
     note "The root is cut off whatever its overflow is: docs/spec-issues/svg-picture-in-an-image.md."
     if image has field [[document]] then #append(TheImageRenderingRectangleOf(element, image), clips)
     return clips
@@ -1163,7 +1163,7 @@ prose RelationshipWithUIEVENTS: All elements in the SVG namespace support event 
 
   operation IsAnEventAttribute(element, name)
     if IsAnSVGElement(element) is false then return false
-    if TheNamesOfTheAttributesFrom("GlobalEventHandlers", "SVGElement") contains name then return true
+    if TheNamesOfTheAttributesFrom("GlobalEventHandlers", "SVGElement") contains name then return true -- [EventAttributes/prose-2]
     return HasAWindowEventHandlerNamed(element, name)
 
 prose RelationshipWithUIEVENTS: The event attributes for these animation events have no effect on other elements.
@@ -1176,7 +1176,7 @@ prose PointerEvents: For each pointer event, the SVG user agent determines the t
 
   operation TheTargetOfAPointer(document, point)
     let found = null
-    for each element in ThePaintedElementsFromTheBackToTheFront(document)
+    for each element in ThePaintedElementsFromTheBackToTheFront(document) -- [Links/requirement-2]
       if IsUnderThePointer(element, point) is true and CanBeInteractedWith(element) is true then set found = element
     return found
 
@@ -1184,9 +1184,9 @@ prose PointerEvents: If a target element for the pointer event exists, then the 
 
   operation DispatchAPointerEvent(document, event, point)
     if IsInteractionEnabled(document) is false then return ~unused~
-    let target = TheTargetOfAPointer(document, point)
-    if target is null then return EvokeTheWindowBehavior(document, event)
-    perform Dispatch(event, target)
+    let target = TheTargetOfAPointer(document, point) -- [pointer-processing/prose-3]
+    if target is null then return EvokeTheWindowBehavior(document, event) -- [PointerEvents/prose-4]
+    perform Dispatch(event, target) -- [PointerEventsProp/prose-3]
     perform ProcessAUserInterfaceEvent(target, event)
 
 prose hit-testing: Determining whether a pointer event results in a positive hit-test depends upon the position of the pointer, the size and shape of the graphics element, and the computed value of the pointer-events property on the element. The definition of the pointer-events property below describes the exact region that is sensitive to pointer events for a given type of graphics element.
@@ -1195,11 +1195,11 @@ prose hit-testing: Determining whether a pointer event results in a positive hit
     let isText = IsATextContentElement(element)
     if IsAnSVGElementNamed(element, "a") is true then set isText = IsWithinATextElement(element)
     if IsAGraphicsElement(element) is false and isText is false then return false
-    if IsARenderedElement(element) is false or IsClippedAway(element, point) is true then return false
+    if IsARenderedElement(element) is false or IsClippedAway(element, point) is true then return false -- [Rendered-vs-NonRendered/prose-11]
     let place = ThePointInTheElement(element, point)
     if isText is true then return IsATextHit(element, place)
     if IsAnSVGElementNamedOneOf(element, « "image", "foreignObject" ») is true then return IsAnImageHit(element, place)
-    return IsAShapeHit(element, place)
+    return IsAShapeHit(element, place) -- [TermHitTesting, pointer-processing/prose-1]
 
 prose hit-testing: Note that the 'svg' element is not a graphics element, and in a Conforming SVG Stand-Alone File a outermost svg element will never be the target of pointer events, though events can bubble to this element. If a pointer event does not result in a positive hit-test on a graphics element, then it should evoke any user-agent-specific window behavior, such as a presenting a context menu.
 
@@ -1229,13 +1229,13 @@ prose PointerEventsProp: The default behavior, which is the same as for visibleP
 
 prose PointerEventsProp: The given element can be the target element for pointer events when the visibility property is set to visible and when the pointer is over a *"painted"* area. The pointer is over a painted area if it is over the interior (i.e., fill) of the element and the fill property has an actual value other than none or it is over the perimeter (i.e., stroke) of the element and the stroke property is set to a value other than none.
 
-  operation IsAShapeHit(element, place)
+  operation IsAShapeHit(element, place) -- [PointerEventsProp/requirement-3]
     let value = ThePointerEventsOf(element)
-    if value is ~none~ then return false
-    if value is ~bounding-box~ then return IsInTheRectangle(TheObjectBoundingBoxOf(element), place)
+    if value is ~none~ then return false -- [PointerEventsProp/prose-27]
+    if value is ~bounding-box~ then return IsInTheRectangle(TheObjectBoundingBoxOf(element), place) -- [PointerEventsProp/prose-9]
     if DoesAskForVisibility(value) is true and TheComputedValueOf(element, "visibility") is not ~visible~ then return false
-    if value is one of (~visiblepainted~, ~visiblefill~, ~visible~, ~painted~, ~fill~, ~all~) and IsOnTheFill(element, place, value) is true then return true
-    if value is one of (~visiblepainted~, ~visiblestroke~, ~visible~, ~painted~, ~stroke~, ~all~) and IsOnTheStroke(element, place, value) is true then return true
+    if value is one of (~visiblepainted~, ~visiblefill~, ~visible~, ~painted~, ~fill~, ~all~) and IsOnTheFill(element, place, value) is true then return true -- [PointerEventsProp/prose-13, prose-17, prose-21, prose-25]
+    if value is one of (~visiblepainted~, ~visiblestroke~, ~visible~, ~painted~, ~stroke~, ~all~) and IsOnTheStroke(element, place, value) is true then return true -- [PointerEventsProp/prose-15, prose-17, prose-23, prose-25]
     return false
 
 prose PointerEventsProp: The given element can be the target element for pointer events when the visibility property is set to visible and when the pointer is over a *"painted"* area. The pointer is over a painted area if it is over the interior (i.e., fill) of the element and the fill property has an actual value other than none or it is over the perimeter (i.e., stroke) of the element and the stroke property is set to a value other than none.
@@ -1261,19 +1261,19 @@ prose PointerEventsProp: For text elements, hit-testing is performed on a charac
 
   operation IsATextHit(element, place)
     let value = ThePointerEventsOf(element)
-    if value is ~none~ then return false
-    if DoesAskForVisibility(value) is true and TheComputedValueOf(element, "visibility") is not ~visible~ then return false
-    if value is one of (~visiblepainted~, ~painted~) and TheSingleValueOf(element, "fill") is ~none~ and TheSingleValueOf(element, "stroke") is ~none~ then return false
+    if value is ~none~ then return false -- [PointerEventsProp/prose-33]
+    if DoesAskForVisibility(value) is true and TheComputedValueOf(element, "visibility") is not ~visible~ then return false -- [PointerEventsProp/prose-29, prose-30]
+    if value is one of (~visiblepainted~, ~painted~) and TheSingleValueOf(element, "fill") is ~none~ and TheSingleValueOf(element, "stroke") is ~none~ then return false -- [PointerEventsProp/prose-29, prose-31]
     if value is ~bounding-box~ then return IsInTheRectangle(TheObjectBoundingBoxOf(element), place)
-    return IsInTheShape(TheShapeOfItsOwnGlyphCells(element), place)
+    return IsInTheShape(TheShapeOfItsOwnGlyphCells(element), place) -- [PointerEventsProp/prose-32]
 
 prose PointerEventsProp: For raster images, hit-testing is performed on a whole-image basis (i.e., the rectangular area for the image is the determinant for whether the image receives the event):
 
   operation IsAnImageHit(element, place)
     let value = ThePointerEventsOf(element)
-    if value is ~none~ then return false
-    if DoesAskForVisibility(value) is true and TheComputedValueOf(element, "visibility") is not ~visible~ then return false
-    return IsInTheRectangle(ThePositioningRectangleOf(element), place)
+    if value is ~none~ then return false -- [PointerEventsProp/prose-39]
+    if DoesAskForVisibility(value) is true and TheComputedValueOf(element, "visibility") is not ~visible~ then return false -- [PointerEventsProp/prose-35, prose-36]
+    return IsInTheRectangle(ThePositioningRectangleOf(element), place) -- [PointerEventsProp/prose-37, prose-38, prose-40, requirement-4]
 
 # Focus.
 
@@ -1285,9 +1285,9 @@ prose TermFocusable: The following SVG elements are focusable in an interactive 
     if TheComputedValueOf(element, "visibility") is not ~visible~ then return false
     if element is DocumentElement(element.[[node document]]) then return true
     if IsAScrollContainer(element) is true then return true
-    if IsAnActiveLink(element) is true then return true
-    if IsARenderedElement(element) is true and HasAValidTabindex(element) is true then return true
-    return IsMadeFocusableByTheUserAgent(element)
+    if IsAnActiveLink(element) is true then return true -- [Focus/requirement-3]
+    if IsARenderedElement(element) is true and HasAValidTabindex(element) is true then return true -- [Rendered-vs-NonRendered/prose-12]
+    return IsMadeFocusableByTheUserAgent(element) -- [Focus/requirement-4]
 
 prose Focus: any directly rendered element with a valid integer 'tabindex' attribute
 
@@ -1310,7 +1310,7 @@ prose Focus: The sequential focus order is generated from the set of all focusab
 
   operation TheSequentialFocusOrder(root)
     let order = « »
-    for each child in TheChildrenToRenderOf(root)
+    for each child in TheChildrenToRenderOf(root) -- [Focus/prose-7]
       if IsAnElement(child) is true then
         if IsAFocusableElement(child) is true then #append(child, order)
         set order = #listConcat(order, TheSequentialFocusOrder(child))

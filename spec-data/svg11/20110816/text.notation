@@ -19,7 +19,7 @@ prose TRefElement: An IRI reference to an element whose character data content s
 prose TRefElement: The 'x', 'y', 'dx', 'dy' and 'rotate' attributes have the same meanings as for the 'tspan' element. The attributes are applied as if the 'tref' element was replaced by a 'tspan' with the referenced character data (stripped of all supplemental markup) embedded within the hypothetical 'tspan' element.
 
   operation TheTSpanForATRef(element)
-    let span = CreateAnElement(element.[[node document]], "tspan", "http://www.w3.org/2000/svg")
+    let span = CreateAnElement(element.[[node document]], "tspan", "http://www.w3.org/2000/svg") -- [TRefElement/prose-4]
     for each attribute in element.[[attribute list]]
       if attribute.[[local name]] is not "href" then perform SetAnAttributeValue(span, attribute.[[local name]], attribute.[[value]])
     set span.[[children]] = « ATextNodeWith(TheCharacterDataFor(element), span) »
@@ -40,7 +40,7 @@ prose GlyphOrientation: This property is applied only to text written in a verti
 
   operation TheAngleOfAGlyph(character, element)
     if IsTheWritingModeHorizontal(element) is true then return 0
-    let value = TheComputedValueOf(element, "glyph-orientation-vertical")
+    let value = TheComputedValueOf(element, "glyph-orientation-vertical") -- [GlyphOrientation/table-1]
     if value is ~auto~ and IsAtTheFirstLevel(element) is false then return 0
     if value is ~auto~ then return TheAngleByTheWidthOf(character)
     return TheClosestRightAngle(value)
@@ -127,7 +127,7 @@ prose Links: This attribute provides documentation to XLink-aware processors. If
 
   operation TheTargetByXLinkShow(element)
     let target = AttributeWith(element, null, "target")
-    if target is not null then return target.[[value]]
+    if target is not null then return target.[[value]] -- [xlinkRefAttrs/prose-13]
     let show = AttributeWith(element, "http://www.w3.org/1999/xlink", "show")
     if show is not null and show.[[value]] is "new" then return "_blank" else return ""
 

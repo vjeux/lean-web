@@ -9,12 +9,12 @@ clause StrokeShape: 13.5.7. Computing the shape of the stroke
         else
           let length = TheComputedLengthOfThePathOf(element)
           let authorlength = TheAuthorsPathLengthOf(element)
-          let scale = authorlength / length
+          let scale = authorlength / length -- [PathLengthProperty/prose-7]
       let path = ThePathToStroke(element, chunk)
       for each subpath in TheSubpathsToStroke(path)
         let positions = TheDashPositions(subpath, element)
         for each pair in positions
-          let start = pair[0] * scale; let end = pair[1] * scale
+          let start = pair[0] * scale; let end = pair[1] * scale -- [StrokeDashing/prose-10, prose-15]
           let dash = TheShapeWithinADistanceOfASubpath(subpath, start, end, TheStrokeWidthOf(element))
           set dash = TheUnionOf(dash, TheCapShape(~starting~, subpath, start, element))
           set dash = TheUnionOf(dash, TheCapShape(~ending~, subpath, end, element))
@@ -22,24 +22,24 @@ clause StrokeShape: 13.5.7. Computing the shape of the stroke
           while index < last
             set dash = TheUnionOf(dash, TheLineJoinShape(subpath, index, element))
             set index = index + 1
-          set shape = TheUnionOf(shape, stroke)
+          set shape = TheUnionOf(shape, stroke) -- [PathDataClosePathCommand/prose-2]
     return shape
 
 clause TermDashPositions: The dash positions for a given subpath of the equivalent path of a 'path' or basic shape is a sequence of pairs of values, which represent the starting and ending distance along the subpath for each of the dashes that form the subpath's stroke. It is determined as follows:
 
-  operation TheDashPositions(subpath, element)
-    let pathlength = TheLengthOfTheSubpath(subpath)
+  operation TheDashPositions(subpath, element) -- [StrokeDashing/prose-7]
+    let pathlength = TheLengthOfTheSubpath(subpath) -- [StrokeProperties/requirement-2]
     let dashes = TheEvenNumberOfDashesOf(element)
     let count = #listLength(dashes)
-    let sum = TheSumOf(dashes)
+    let sum = TheSumOf(dashes) -- [StrokeDashing/prose-13]
     if sum = 0 then return « « 0, pathlength » »
     let positions = « »
     let offset = TheDashOffsetOf(element)
     if offset < 0 then set offset = sum - #abs(offset)
-    set offset = offset modulo sum
+    set offset = offset modulo sum -- [StrokeDashing/data-1, prose-12]
     let index = TheSmallestIndexWithASumOfAtLeast(dashes, offset)
     let dashlength = #min(TheSumOfTheFirst(dashes, index + 1) - offset, pathlength)
-    if index modulo 2 = 0 then #append(« 0, dashlength », positions)
+    if index modulo 2 = 0 then #append(« 0, dashlength », positions) -- [StrokeProperties/requirement-1]
     let position = dashlength
     while position < pathlength
       set index = (index + 1) modulo count
@@ -51,13 +51,13 @@ clause TermDashPositions: The dash positions for a given subpath of the equivale
 clause TermCapShape: The starting and ending cap shapes at a given _position_ along a subpath are determined as follows:
 
   operation TheCapShape(kind, subpath, position, element)
-    if TheComputedValueOf(element, "stroke-linecap") is ~butt~ then return AnEmptyShape()
+    if TheComputedValueOf(element, "stroke-linecap") is ~butt~ then return AnEmptyShape() -- [LineCaps/prose-3]
     else if TheComputedValueOf(element, "stroke-linecap") is ~round~ then
-      if kind is ~starting~ then return TheSemicircleAtTheStartOf(subpath, position, TheStrokeWidthOf(element))
-      else return TheSemicircleAtTheEndOf(subpath, position, TheStrokeWidthOf(element))
+      if kind is ~starting~ then return TheSemicircleAtTheStartOf(subpath, position, TheStrokeWidthOf(element)) -- [LineCaps/prose-5]
+      else return TheSemicircleAtTheEndOf(subpath, position, TheStrokeWidthOf(element)) -- [LineCaps/prose-5]
     else
-      if kind is ~starting~ then return TheRectangleAtTheStartOf(subpath, position, TheStrokeWidthOf(element))
-      else return TheRectangleAtTheEndOf(subpath, position, TheStrokeWidthOf(element))
+      if kind is ~starting~ then return TheRectangleAtTheStartOf(subpath, position, TheStrokeWidthOf(element)) -- [LineCaps/prose-7]
+      else return TheRectangleAtTheEndOf(subpath, position, TheStrokeWidthOf(element)) -- [LineCaps/prose-7]
 
 clause TermLineJoinShape: The line join shape for a given segment of a subpath is determined as follows:
 
@@ -71,8 +71,8 @@ clause TermLineJoinShape: The line join shape for a given segment of a subpath i
     in parts
       if IsTheSmallerAngleOnTheRight(A, B) is true then let P1 = ThePointClosestTo(Aleft); let P2 = ThePointClosestTo(Bleft); let P3 = TheIntersectionOfLines(Aleft, Bleft)
       else let P1 = ThePointClosestTo(Aright); let P2 = ThePointClosestTo(Bright); let P3 = TheIntersectionOfLines(Aright, Bright)
-    let bevel = TheTriangle(P, P1, P2)
-    if TheComputedValueOf(element, "stroke-linejoin") is ~round~ then return TheUnionOf(bevel, TheCircularSector(TheStrokeWidthOf(element), P, P1, P2, A))
-    if TheComputedValueOf(element, "stroke-linejoin") is ~miter~ then let lineJoinRegion = TheUnionOf(bevel, TheTriangle(P1, P2, P3))
-    let theta = TheAngleBetween(A, B); if 1 / TheSineOf(theta / 2) <= TheStrokeMiterlimitOf(element) then return lineJoinRegion
-    return bevel
+    let bevel = TheTriangle(P, P1, P2) -- [LineJoin/prose-7]
+    if TheComputedValueOf(element, "stroke-linejoin") is ~round~ then return TheUnionOf(bevel, TheCircularSector(TheStrokeWidthOf(element), P, P1, P2, A)) -- [LineJoin/prose-5]
+    if TheComputedValueOf(element, "stroke-linejoin") is ~miter~ then let lineJoinRegion = TheUnionOf(bevel, TheTriangle(P1, P2, P3)) -- [LineJoin/prose-3]
+    let theta = TheAngleBetween(A, B); if 1 / TheSineOf(theta / 2) <= TheStrokeMiterlimitOf(element) then return lineJoinRegion -- [LineJoin/prose-11, prose-12, prose-13, data-1]
+    return bevel -- [LineJoin/prose-15]

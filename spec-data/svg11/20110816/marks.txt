@@ -20,7 +20,7 @@ InterfaceSVGMatrix/6/item-1 steps InterfaceSVGMatrix/prose-86
   #66de35147198ec5d
 InterfaceSVGMatrix/7/item-1 steps InterfaceSVGMatrix/prose-91
   #66de35147198ec5d
-InterfaceSVGPathElement/2/item-1 steps InterfaceSVGPathElement/prose-19
+InterfaceSVGPathElement/2/item-1 steps InterfaceSVGPathElement/prose-16
   #b149206e56c93743
 InterfaceSVGRect/prose-1 reader
   Represents rectangular geometry. Rectangles are defined as consisting of
@@ -158,11 +158,11 @@ InterfaceSVGPoint/prose-21 steps InterfaceSVGPoint/prose-16
   #fcfe309e5ea7d5c9
 InterfaceSVGMatrix/prose-1 head
   Many of SVG's graphics operations utilize 2x3 matrices of the form:
-InterfaceSVGMatrix/data-1 steps InterfaceSVGPoint/prose-16
+InterfaceSVGMatrix/data-1 steps helper:TheNumbersOfAMatrix
   #4b3e12d4fb0fea04
 InterfaceSVGMatrix/prose-2 head
   which, when expanded into a 3x3 matrix for the purposes of matrix
-InterfaceSVGMatrix/data-2 steps InterfaceSVGPoint/prose-16
+InterfaceSVGMatrix/data-2 steps helper:TheNumbersOfAMatrix
   #900fb970e24fe573
 InterfaceSVGMatrix/prose-3 head
   Attributes:
@@ -364,7 +364,7 @@ GlyphOrientation/prose-1 reader
   Two properties control the glyph orientation relative to the reference
 GlyphOrientation/prose-2 head
   'glyph-orientation-vertical'
-GlyphOrientation/table-1 text css-writing-modes-4#glyph-orientation
+GlyphOrientation/table-1 steps GlyphOrientation/prose-11
   #9e28571aa265bc81
 GlyphOrientation/prose-3 head
   auto
@@ -386,22 +386,14 @@ GlyphOrientation/prose-15 reader
   The diagrams below illustrate different uses of
 BaselineAlignmentProperties/prose-32 head
   before-edge
-BaselineAlignmentProperties/prose-33 text css-inline-3#dominant-baseline-property
-  #824fe8c786e613ee
 BaselineAlignmentProperties/prose-34 head
   after-edge
-BaselineAlignmentProperties/prose-35 text css-inline-3#dominant-baseline-property
-  #b489a91a7fc86c91
-BaselineAlignmentProperties/table-1 text css-inline-3#dominant-baseline-property
-  #b393f71100c8b933
 BaselineAlignmentProperties/prose-52 head
   use-script
 BaselineAlignmentProperties/prose-54 head
   no-change
 BaselineAlignmentProperties/prose-56 head
   reset-size
-BaselineAlignmentProperties/table-2 text css-inline-3#alignment-baseline-property
-  #126fb3906cc4ad3f
 BaselineAlignmentProperties/prose-81 head
   before-edge
 BaselineAlignmentProperties/prose-89 head
@@ -410,8 +402,6 @@ ColorRenderingProperty/prose-1 reader
   The creator of SVG content might want to provide a hint to the
 ColorRenderingProperty/prose-2 head
   'color-rendering'
-ColorRenderingProperty/table-1 text svg2#PresentationAttributes
-  #001be56d302f9ff9
 ColorRenderingProperty/prose-3 head
   auto
 ColorRenderingProperty/prose-4 head
@@ -434,9 +424,9 @@ SVGEvents/prose-7 reader
   As in DOM 2 Key events ([DOM2EVENTS], section 1.6.3), the SVG
 SVGEvents/prose-8 reader
   Details on the parameters passed to event listeners for the event types
-SVGEvents/prose-9 text svg2#EventAttributes
+SVGEvents/prose-9 text html#activate-an-event-handler
   #a33abac263285f56
-SVGEvents/prose-10 text svg-animations#TimingAttributes
+SVGEvents/prose-10 text smil-animation#3.6.4
   #72ba30ba0960be9c
 EnableZoomAndPanControls/prose-1 reader
   Magnification represents a complete, uniform transformation on an SVG
@@ -460,7 +450,7 @@ Links/prose-50 head
   Attribute definitions:
 Links/prose-51 head
   xlink:show = *"new"* | *"replace"*
-SVGFragmentIdentifiers/production-1 text svg2#SVGFragmentIdentifiersDefinitions
+SVGFragmentIdentifiers/production-1 steps SVGFragmentIdentifiers/requirement-2
   #3cc035c41c8e987b
 DOMInterfaces/prose-1 reader
   Below are the DOM interfaces for the elements defined in this chapter. In

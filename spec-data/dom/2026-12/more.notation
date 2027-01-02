@@ -301,7 +301,7 @@ prose eventtarget-activation-behavior: Each `EventTarget` object can have an ass
     for each steps in TheAlgorithmsOfAllTexts("activation behavior")
       let behavior = steps.(object)
       if behavior is not null then return behavior
-    return null
+    return null -- [svg2: Focus/prose-6]
 
 prose eventtarget-legacy-pre-activation-behavior: Each `EventTarget` object that has activation behavior, can additionally have both (not either) a legacy-pre-activation behavior algorithm and a legacy-canceled-activation behavior algorithm.
 
@@ -575,7 +575,7 @@ prose concept-document-limited-quirks: limited-quirks mode if its mode is *"limi
 prose concept-element-interface: The element interface for any _name_ and _namespace_ is `Element`, unless stated otherwise.
 
   operation ElementInterface(name, namespace)
-    if namespace is "http://www.w3.org/1999/xhtml" then return ElementInterfaceForAnElementWithName(name)
+    if namespace is "http://www.w3.org/1999/xhtml" then return ElementInterfaceForAnElementWithName(name) -- [svg2: HTMLMetadataElements/requirement-1]
     if namespace is "http://www.w3.org/2000/svg" then return ElementInterfaceInTheSVGNamespace(name)
     if namespace is "http://www.w3.org/1998/Math/MathML" then return ElementInterfaceInTheMathMLNamespace(name)
     return TheInterface("Element")

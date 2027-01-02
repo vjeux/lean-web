@@ -37,14 +37,14 @@ helper DistanceAlongAPath: a step of de Casteljau's algorithm for a point of a B
 helper DistanceAlongAPath: the angle of an arc at a part of it
 
   operation TheAngleAtAPart(segment, t)
-    return segment.[[start angle]] + (segment.[[end angle]] - segment.[[start angle]]) * t
+    return segment.[[start angle]] + (segment.[[end angle]] - segment.[[start angle]]) * t -- [ArcParameterizationAlternatives/prose-10]
 
 helper DistanceAlongAPath: the point of an ellipse at an angle, with the matrix that the arc has
 
   operation ThePointOnTheEllipseAt(segment, angle)
     let ellipse = segment.[[ellipse]]
-    let place = Rotated(« ellipse.[[major-axis radius]] * TheCosineOf(angle), ellipse.[[minor-axis radius]] * TheSineOf(angle) », ellipse.[[rotation]])
-    return TransformedPoint(place[0] + ellipse.[[center]][0], place[1] + ellipse.[[center]][1], segment.[[matrix]])
+    let place = Rotated(« ellipse.[[major-axis radius]] * TheCosineOf(angle), ellipse.[[minor-axis radius]] * TheSineOf(angle) », ellipse.[[rotation]]) -- [ArcConversionCenterToEndpoint/table-1]
+    return TransformedPoint(place[0] + ellipse.[[center]][0], place[1] + ellipse.[[center]][1], segment.[[matrix]]) -- [ArcConversionCenterToEndpoint/prose-2]
 
 helper DistanceAlongAPath: the distance of two points
 

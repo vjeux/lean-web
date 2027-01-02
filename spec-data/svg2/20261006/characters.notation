@@ -10,7 +10,7 @@ prose GlyphsMetrics: The user agent processes the characters which are provided 
     let characters = « »
     for each node in TheTextNodesIn(element)
       let data = node.[[data]]
-      for each index in TheExclusiveRange(0, #stringLength(data)) do #append(Record { [[node]]: node, [[element]]: node.[[parent]], [[index]]: index, [[code units]]: CodeUnitSubstringByPositions(data, index, index + 1), [[global index]]: #listLength(characters) }, characters)
+      for each index in TheExclusiveRange(0, #stringLength(data)) do #append(Record { [[node]]: node, [[element]]: node.[[parent]], [[index]]: index, [[code units]]: CodeUnitSubstringByPositions(data, index, index + 1), [[global index]]: #listLength(characters) }, characters) -- [InterfaceSVGTextContentElement/prose-2]
     return characters
 
 helper TextLayoutAlgorithm: “the number of DOM characters within the ‘text’ element's subtree”
@@ -21,7 +21,7 @@ helper TextLayoutAlgorithm: “the number of DOM characters within the ‘text�
 helper TextLayoutAlgorithm: “the per-character information” of a `text`, beside the characters that it is about
 
   operation TheCharactersWithTheirPlacesIn(text)
-    let information = TheSVGSpecificTextLayoutAlgorithm(text)
+    let information = TheSVGSpecificTextLayoutAlgorithm(text) -- [TextLayoutAlgorithm/prose-7]
     let characters = TheDOMCharactersIn(text)
     for each character in characters
       let index = character.[[global index]]
@@ -185,7 +185,7 @@ helper TextLayoutAlgorithm: the typographic character of a layout that has the c
   operation TheTypographicCharacterAt(layout, index)
     for each one in layout.[[typographic characters]]
       for each character in one.[[characters]]
-        if character.[[global index]] = index then return one
+        if character.[[global index]] = index then return one -- [TermTypographicCharacterUnit, Definitions/prose-15]
     return ~none~
 
 helper TextLayoutAlgorithm: “the character corresponds to a typographic character”
@@ -206,7 +206,7 @@ helper TextLayoutAlgorithm: “a typographic character at the beginning of a lin
   operation IsAtTheBeginningOfALine(layout, index)
     let one = TheTypographicCharacterAt(layout, index)
     if one is ~none~ or one.[[characters]][0].[[global index]] is not index then return false
-    return one.[[starts a line]]
+    return one.[[starts a line]] -- [TermLineBox]
 
 helper TextLayoutAlgorithm: “the position of the corresponding typographic character as determined by the CSS renderer”
 
@@ -456,7 +456,7 @@ helper __svg__SVGTextContentElement__getSubStringLength: any CSS tracking (lette
 helper GlyphsMetrics: “kerning”: what the font moves the next typographic character by
 
   operation TheKerningAfter(typographicCharacter)
-    if TheComputedValueOf(typographicCharacter.[[element]], "font-kerning") is ~none~ then return 0
+    if TheComputedValueOf(typographicCharacter.[[element]], "font-kerning") is ~none~ then return 0 -- [KerningProperty/requirement-1]
     return typographicCharacter.[[kerning]]
 
 helper __svg__SVGTextContentElement__getStartPositionOfChar: the starting alignment point of the typographic character
@@ -655,5 +655,5 @@ helper Definitions: whether a list of an attribute counts a character: “For th
     let before = characters[index - 1]
     let one = characters[index]
     if before.[[node]] is not one.[[node]] then return true
-    if IsALeadingSurrogate(#numericValue(#codeUnitAt(before.[[code units]], 0))) is true and IsATrailingSurrogate(#numericValue(#codeUnitAt(one.[[code units]], 0))) is true then return false
+    if IsALeadingSurrogate(#numericValue(#codeUnitAt(before.[[code units]], 0))) is true and IsATrailingSurrogate(#numericValue(#codeUnitAt(one.[[code units]], 0))) is true then return false -- [Definitions/1/item-1]
     return true

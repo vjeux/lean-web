@@ -292,7 +292,7 @@ prose FilterPrimitiveSubRegion: x, y, width and height default to the union (i.e
     if IsTheDefaultSubregionTheUnionOf(element, inputs) is true then
       set box = inputs[0].[[subregion]]
       for each input in inputs do set box = TheUnionBoxOf(box, input.[[subregion]])
-    if IsSpecified(element, "x") is true then set box = Rectangle(TheSideOfASubregion(element, "x", ~horizontal~, process), box.[[y]], box.[[width]], box.[[height]])
+    if IsSpecified(element, "x") is true then set box = Rectangle(TheSideOfASubregion(element, "x", ~horizontal~, process), box.[[y]], box.[[width]], box.[[height]]) -- [filter-primitive-subregion]
     if IsSpecified(element, "y") is true then set box = Rectangle(box.[[x]], TheSideOfASubregion(element, "y", ~vertical~, process), box.[[width]], box.[[height]])
     if IsSpecified(element, "width") is true then set box = Rectangle(box.[[x]], box.[[y]], TheSideOfASubregion(element, "width", ~horizontal~, process), box.[[height]])
     if IsSpecified(element, "height") is true then set box = Rectangle(box.[[x]], box.[[y]], box.[[width]], TheSideOfASubregion(element, "height", ~vertical~, process))

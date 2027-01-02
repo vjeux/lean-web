@@ -36,7 +36,7 @@ prose dom-document-head: The `head` attribute, on getting, must return the `head
 clause document.title: The `title` attribute must, on getting, run the following algorithm:
 
   operation get Document.title(thisObject)
-    if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then let value = ChildTextContent(TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title"))
+    if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then let value = ChildTextContent(TheFirstChildNamedOrNull(DocumentElement(thisObject), "http://www.w3.org/2000/svg", "title")) -- [svg2: DescriptionDefinitions/requirement-11, InterfaceDocumentExtensions/requirement-2, requirement-1]
     else let value = ChildTextContentOrTheEmptyString(TheTitleElement(thisObject))
     set value = StripAndCollapseASCIIWhitespace(value)
     return value

@@ -65,7 +65,7 @@ prose tabindex-value: The tabindex value of an element is the value of its `tabi
 
   operation TabindexValue(element)
     if HasContentAttribute(element, "tabindex") is false then return null
-    let value = RulesForParsingIntegers(AttributeValue(element, "tabindex"))
+    let value = RulesForParsingIntegers(AttributeValue(element, "tabindex")) -- [svg2: tabindexattribute/prose-1]
     if value is ~error~ then return null else return value
 
 open the-tabindex-attribute: The user agent should follow platform conventions to determine if the element should be considered as a focusable area and if so, whether the element and any focusable areas that have the element as their DOM anchor are sequentially focusable, and if so, what their relative position in their tabindex-ordered focus navigation scope is to be.
@@ -564,7 +564,7 @@ clause dom-focus: The `HTMLOrSVGOrMathMLElement` `focus`(_options_) method steps
     if AllowFocusSteps(thisObject.[[node document]]) is false then return ~unused~
     perform FocusingSteps(thisObject)
     perform IndicateTheFocus(thisObject, options)
-    if options["preventScroll"] is false then perform ScrollATargetIntoView(thisObject, "auto", "center", "center")
+    if options["preventScroll"] is false then perform ScrollATargetIntoView(thisObject, "auto", "center", "center") -- [svg2: Focus/requirement-6]
 
 helper dom-focus#2: what gets the focus where a program asks for an element: a `label` that can't have it gives it to its labeled control
 
@@ -850,7 +850,7 @@ clause the-autofocus-attribute:attr-fe-autofocus-5: When an element with the `au
     if target.[[active sandboxing flag set]] contains ~sandboxed automatic features browsing context flag~ then return ~unused~
     if AllowFocusSteps(target) is false then return ~unused~
     let topDocument = ActiveDocument(TopLevelTraversableOfANavigable(NodeNavigable(target)))
-    if topDocument.[[autofocus processed flag]] is false then #remove(element, topDocument.[[autofocus candidates]]); #append(element, topDocument.[[autofocus candidates]])
+    if topDocument.[[autofocus processed flag]] is false then #remove(element, topDocument.[[autofocus candidates]]); #append(element, topDocument.[[autofocus candidates]]) -- [svg2: autofocusattribute/prose-1]
 
 open the-autofocus-attribute:attr-fe-autofocus-5#1: If the user has indicated (for example, by starting to type in a form control) that they do not wish focus to be changed, then optionally return.
   chosen: a user who has typed something keeps the focus

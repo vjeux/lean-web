@@ -139,7 +139,7 @@ prose concept-document+3: Unless stated otherwise, a document's encoding is the 
 prose concept-element-attribute: Elements also have an attribute list, which is a list exposed through a `NamedNodeMap`. Unless explicitly given when an element is created, its attribute list is empty.
 
   fields Element
-    [[attribute list]]: List of Object with slot [[Attr]] default « »
+    [[attribute list]]: List of Object with slot [[Attr]] default « » -- [svg2: ForeignNamespaces/requirement-2]
 
 prose concept-cd-data: Each node inheriting from the `CharacterData` interface has an associated mutable string called data.
 
@@ -370,7 +370,7 @@ clause retarget: To retarget _A_ (an object) against _B_ (an object), repeat the
 
   operation Retarget(A, B)
     if A is not an Object with slot [[Node]] or Root(A) is not an Object with slot [[ShadowRoot]] or B is an Object with slot [[Node]] and IsShadowIncludingInclusiveAncestor(Root(A), B) is true then return A
-    return Retarget(Root(A).[[host]], B)
+    return Retarget(Root(A).[[host]], B) -- [svg2: UseEventHandling/prose-1]
 
 prose event-path: An event path item is a struct
 
@@ -468,7 +468,7 @@ prose concept-slotable: `Element` and `Text` nodes are slottables.
 prose element-shadow-host: An element is a shadow host if its shadow root is non-null.
 
   operation IsShadowHost(node)
-    if node has slot [[shadow root]] and node.[[shadow root]] is not null then return true
+    if node has slot [[shadow root]] and node.[[shadow root]] is not null then return true -- [svg2: TermShadowHost, UseShadowTree/prose-8]
     return false
 
 helper find-a-slot: “_slottable_'s parent's shadow root”: a parent that is no element, a document or a fragment, has none

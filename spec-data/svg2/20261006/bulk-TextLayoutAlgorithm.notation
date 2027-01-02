@@ -2,19 +2,19 @@ clause TextLayoutAlgorithm/1: The SVG specific text layout algorithm is as follo
 
   operation TheSVGSpecificTextLayoutAlgorithm(text)
     in parts
-      let root = TheTypographicCharacterPositionsOf(text)
+      let root = TheTypographicCharacterPositionsOf(text) -- [TSpanNotes/prose-9]
       let count = TheNumberOfDOMCharactersIn(text)
       in one step
         let result = #listOf(count, ~uninitialized~)
         for each index in TheExclusiveRange(0, count) do set result[index] = new character information { [[global index number]]: index, [[x]]: ~unspecified~, [[y]]: ~unspecified~, [[rotate]]: ~unspecified~, [[hidden]]: false, [[addressable]]: true, [[middle]]: false, [[anchored chunk]]: false }
         if #isEmpty(result) then return result
-      let CSSPositions = #listOf(count, Point(0, 0))
+      let CSSPositions = #listOf(count, Point(0, 0)) -- [GlyphsMetrics/prose-10]
       let horizontal = IsTheWritingModeHorizontal(text)
     for each i in TheIndexesOf(result)
       if IsNotAddressable(text, i) is true then set result[i].[[addressable]] = false
       if IsALaterCharacterOfATypographicCharacter(root, i) is true then set result[i].[[middle]] = true
       if IsAtTheBeginningOfALine(root, i) is true then set result[i].[[anchored chunk]] = true
-      if result[i].[[addressable]] is true and result[i].[[middle]] is false then set CSSPositions[i] = ThePositionOfTheTypographicCharacter(root, i) else if i > 0 then set CSSPositions[i] = CSSPositions[i - 1]
+      if result[i].[[addressable]] is true and result[i].[[middle]] is false then set CSSPositions[i] = ThePositionOfTheTypographicCharacter(root, i) else if i > 0 then set CSSPositions[i] = CSSPositions[i - 1] -- [Definitions/requirement-6, TermAlignmentPoint, GlyphsMetrics/prose-6]
     in parts
       in parts
         let resolveX = #listOf(count, ~unspecified~); let resolveY = #listOf(count, ~unspecified~); let resolveDx = #listOf(count, ~unspecified~); let resolveDy = #listOf(count, ~unspecified~)
@@ -27,16 +27,16 @@ clause TextLayoutAlgorithm/1: The SVG specific text layout algorithm is as follo
           if inTextPath is false then let newChunkCount = #max(#listLength(x), #listLength(y)) else if horizontal is true then let newChunkCount = #listLength(x) else let newChunkCount = #listLength(y)
           let length = TheNumberOfDOMCharactersIn(node)
           let i = 0; let j = 0
-          while j < length
+          while j < length -- [TSpanAttributes/prose-11]
             if IsAddressableByAnAttribute(result[index + j], TheDOMCharactersIn(text)) is true then
               if i < newCheckCount then set result[index + j].[[anchored chunk]] = true else set result[index + j].[[anchored chunk]] = false
-              if i < #listLength(x) then set resolveX[index + j] = x[i]
-              if inTextPath is true and horizontal is false then set resolveX[index] = ~unspecified~
-              if i < #listLength(y) then set resolveY[index + j] = y[i]
-              if inTextPath is true and horizontal is true then set resolveY[index] = ~unspecified~
-              if i < #listLength(dx) then set resolveDx[index + j] = dy[i]
-              if i < #listLength(dy) then set resolveDy[index + j] = dy[i]
-              if i < #listLength(rotate) then set result[index + j].[[rotate]] = rotate[i] else if #listLength(rotate) is not 0 then set result[index + j] = result[index + j - 1]
+              if i < #listLength(x) then set resolveX[index + j] = x[i] -- [TSpanAttributes/1/item-1, TSpanNotes/prose-5]
+              if inTextPath is true and horizontal is false then set resolveX[index] = ~unspecified~ -- [TextpathLayoutRules/prose-26]
+              if i < #listLength(y) then set resolveY[index + j] = y[i] -- [TSpanAttributes/1/item-1]
+              if inTextPath is true and horizontal is true then set resolveY[index] = ~unspecified~ -- [TextpathLayoutRules/prose-26]
+              if i < #listLength(dx) then set resolveDx[index + j] = dy[i] -- [TSpanAttributes/2/item-1]
+              if i < #listLength(dy) then set resolveDy[index + j] = dy[i] -- [TSpanAttributes/2/item-1]
+              if i < #listLength(rotate) then set result[index + j].[[rotate]] = rotate[i] else if #listLength(rotate) is not 0 then set result[index + j] = result[index + j - 1] -- [TSpanAttributes/prose-9, prose-10, requirement-1, requirement-2]
               set i = i + 1
             set j = j + 1
         if IsAnSVGElementNamed(node, "textPath") is true then
@@ -51,10 +51,10 @@ clause TextLayoutAlgorithm/1: The SVG specific text layout algorithm is as follo
       let shift = Point(0, 0)
       for each i in TheIndexesOf(result)
         in one step
-          if resolveDx[i] is ~unspecified~ then set resolveDx[i] = 0
-          if resolveDy[i] is ~unspecified~ then set resolveDy[i] = 0
-        set shift.[[x]] = shift.[[x]] + resolveDx[i]; set shift.[[y]] = shift.[[y]] + resolveDy[i]
-        set result[i].[[x]] = CSSPositions[i].[[x]] + shift.[[x]]; set result[i].[[y]] = CSSPositions[i].[[y]] + shift.[[y]]
+          if resolveDx[i] is ~unspecified~ then set resolveDx[i] = 0 -- [TSpanAttributes/2/item-2]
+          if resolveDy[i] is ~unspecified~ then set resolveDy[i] = 0 -- [TSpanAttributes/2/item-2]
+        set shift.[[x]] = shift.[[x]] + resolveDx[i]; set shift.[[y]] = shift.[[y]] + resolveDy[i] -- [TSpanAttributes/prose-6]
+        set result[i].[[x]] = CSSPositions[i].[[x]] + shift.[[x]]; set result[i].[[y]] = CSSPositions[i].[[y]] + shift.[[y]] -- [Definitions/requirement-7, TermCurrentTextPosition, TSpanNotes/prose-7, TextLayoutPreAdjustments/requirement-1]
     in parts
       in parts
         let resolvedDescendantNodesOf = steps(given node: return all one in Descendants(node) satisfying (HasAValidTextLength(one) is true and not some other in Descendants(node) satisfies (HasAValidTextLength(other) is true and IsAnAncestorOf(other, one) is true)))
@@ -74,25 +74,25 @@ clause TextLayoutAlgorithm/1: The SVG specific text layout algorithm is as follo
           if a is not +∞ then
             let delta = TheComputedTextLengthOf(node) - (b - a)
             let n = TheNumberOfTypographicCharactersIn(node, resolvedDescendantNodesOf.(node))
-            set n = n + #listLength(resolvedDescendantNodesOf.(node)) - 1
+            set n = n + #listLength(resolvedDescendantNodesOf.(node)) - 1 -- [TSpanAttributes/prose-14]
             let d = delta / n
             let shift = 0
             for each k in TheNumbersFrom(i, j)
               if horizontal is true then set result[k].[[x]] = result[k].[[x]] + shift else set result[k].[[y]] = result[k].[[y]] + shift
-              if result[k].[[middle]] is false and IsInAResolvedDescendantNodeButNotItsFirstCharacter(k, resolvedDescendantNodesOf.(node)) is false then set shift = shift + d
+              if result[k].[[middle]] is false and IsInAResolvedDescendantNodeButNotItsFirstCharacter(k, resolvedDescendantNodesOf.(node)) is false then set shift = shift + d -- [TSpanAttributes/requirement-3]
     in parts
       let shift = Point(0, 0)
       let index = 1
       while index < count
-        if resolveX[index] is not ~unspecified~ then set shift.[[x]] = resolveX[index] - result[index].[[x]]
-        if resolveY[index] is not ~unspecified~ then set shift.[[y]] = resolveY[index] - result[index].[[y]]
-        set result[index].[[x]] = result[index].[[x]] + shift.[[x]]; set result[index].[[y]] = result[index].[[y]] + shift.[[y]]
-        if result[index].[[middle]] is true and result[index].[[anchored chunk]] is true then
+        if resolveX[index] is not ~unspecified~ then set shift.[[x]] = resolveX[index] - result[index].[[x]] -- [GlyphsMetrics/prose-9, TextElement/prose-5, TextLayoutPreAdjustments/requirement-1]
+        if resolveY[index] is not ~unspecified~ then set shift.[[y]] = resolveY[index] - result[index].[[y]] -- [GlyphsMetrics/prose-9, TextElement/prose-5, TextLayoutPreAdjustments/requirement-1]
+        set result[index].[[x]] = result[index].[[x]] + shift.[[x]]; set result[index].[[y]] = result[index].[[y]] + shift.[[y]] -- [TSpanAttributes/1/item-2]
+        if result[index].[[middle]] is true and result[index].[[anchored chunk]] is true then -- [TSpanNotes/prose-7, prose-8]
           set result[index].[[anchored chunk]] = false
           if index + 1 < count then set result[index + 1].[[anchored chunk]] = true
         set index = index + 1
     in parts
-      for each (i, j) in TheAnchoredChunksOf(result)
+      for each (i, j) in TheAnchoredChunksOf(result) -- [TextAnchoringProperties/prose-1, prose-2]
         in parts
           let a = +∞; let b = -∞
           for each k in TheAddressableIndexesFrom(result, i, j)
@@ -103,12 +103,12 @@ clause TextLayoutAlgorithm/1: The SVG specific text layout algorithm is as follo
           if a is not +∞ then
             if horizontal is true then let shift = result[i].[[x]] else let shift = result[i].[[y]]
             in parts
-              if TheTextAnchorAndDirectionAt(text, i) is one of (~start ltr~, ~end rtl~) then
-                set shift = shift - a
+              if TheTextAnchorAndDirectionAt(text, i) is one of (~start ltr~, ~end rtl~) then -- [TextProperties/prose-3]
+                set shift = shift - a -- [TextAnchoringProperties/prose-5]
               else if TheTextAnchorAndDirectionAt(text, i) is one of (~start rtl~, ~end ltr~) then
-                set shift = shift - b
+                set shift = shift - b -- [TextAnchoringProperties/prose-9]
               else if TheTextAnchorAndDirectionAt(text, i) is one of (~middle ltr~, ~middle rtl~) then
-                set shift = shift - (a + b) / 2
+                set shift = shift - (a + b) / 2 -- [TextAnchoringProperties/prose-7]
             for each k in TheNumbersFrom(i, j)
               if horizontal is true then set result[k].[[x]] = result[k].[[x]] + shift else set result[k].[[y]] = result[k].[[y]] + shift
     in parts
@@ -116,22 +116,22 @@ clause TextLayoutAlgorithm/1: The SVG specific text layout algorithm is as follo
       let inPath = false
       let afterPath = false
       let pathEnd = Point(0, 0)
-      while index < count
+      while index < count -- [TextpathLayoutRules/prose-13, prose-24]
         if IsWithinATextPath(text, i) is true and CorrespondsToATypographicCharacter(root, i) is true then
           set inPath = true
           if result[index].[[middle]] is false then
             let path = TheEquivalentPathReferencedByTheTextPathAround(text, index)
-            if TheSideOfTheTextPathAround(text, index) is "right" then set path = ReversedPath(path)
+            if TheSideOfTheTextPathAround(text, index) is "right" then set path = ReversedPath(path) -- [TextPathAttributes/prose-34]
             let length = TheLengthOfAPath(path)
             let offset = TheStartOffsetOfTheTextPathAround(text, index)
-            let advance = TheAdvanceOfTheTypographicCharacterAt(root, k)
+            let advance = TheAdvanceOfTheTypographicCharacterAt(root, k) -- [TextpathLayoutRules/prose-16]
             let x = result[index].[[x]]; let y = result[index].[[y]]; let angle = result[index].[[rotate]]
             in parts
               if horizontal is true then
-                let mid = x + advance / 2 + offset
+                let mid = x + advance / 2 + offset -- [EndPointOnPath, GlyphMidline, MidPointOnPath, TextPathAttributes/requirement-6, TextpathLayoutRules/prose-1, prose-11, TextPathAttributes/requirement-7]
               else if horizontal is false then
-                let mid = y + advance / 2 + offset
-            if IsASingleClosedSubpath(path) is false and (mid < 0 or mid > length) then set result[index].[[hidden]] = true
+                let mid = y + advance / 2 + offset -- [TextpathLayoutRules/prose-1, prose-15, prose-17, prose-18, prose-19, prose-22]
+            if IsASingleClosedSubpath(path) is false and (mid < 0 or mid > length) then set result[index].[[hidden]] = true -- [TextPathAttributes/prose-6, TextpathLayoutRules/prose-12, prose-23, prose-25]
             if IsASingleClosedSubpath(path) is true then
               if TheTextAnchorAndDirectionAt(text, index) is one of (~start ltr~, ~end rtl~) then
                 if mid - offset < 0 or mid - offset > length then set result[index].[[hidden]] = true
@@ -145,15 +145,15 @@ clause TextLayoutAlgorithm/1: The SVG specific text layout algorithm is as follo
               in parts
                 if horizontal is true then
                   let n = TheUnitVectorTurnedBy(t, 90)
-                  let o = TheHorizontalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint(root, index)
-                  perform SetThePositionIn(result[index], PointPlus(point, - o, t, y, n))
-                  let r = TheAngleFromThePositiveXAxisTo(t)
-                  set result[index].[[rotate]] = angle + r
+                  let o = TheHorizontalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint(root, index) -- [TextpathLayoutRules/prose-10]
+                  perform SetThePositionIn(result[index], PointPlus(point, - o, t, y, n)) -- [TextLayoutPath/prose-4, TextpathLayoutRules/prose-9]
+                  let r = TheAngleFromThePositiveXAxisTo(t) -- [TextpathLayoutRules/prose-2]
+                  set result[index].[[rotate]] = angle + r -- [TSpanAttributes/prose-12, TextPathAttributes/requirement-3, requirement-4]
                 else if horizontal is false then
                   let n = TheUnitVectorTurnedBy(t, -90)
-                  let o = TheVerticalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint(root, index)
-                  perform SetThePositionIn(result[index], PointPlus(point, - o, t, x, n))
-                  let r = TheAngleFromThePositiveYAxisTo(t)
+                  let o = TheVerticalDistanceFromTheCenterOfTheGlyphToTheAlignmentPoint(root, index) -- [TextpathLayoutRules/prose-21]
+                  perform SetThePositionIn(result[index], PointPlus(point, - o, t, x, n)) -- [TextpathLayoutRules/prose-20]
+                  let r = TheAngleFromThePositiveYAxisTo(t) -- [TextpathLayoutRules/prose-2]
                   set result[index].[[rotate]] = angle + r
           else
             set result[index].[[x]] = result[index - 1].[[x]]; set result[index].[[y]] = result[index - 1].[[y]]; set result[index].[[rotate]] = result[index - 1].[[rotate]]
@@ -161,9 +161,9 @@ clause TextLayoutAlgorithm/1: The SVG specific text layout algorithm is as follo
           if inPath is true then
             let inPath = false
             set afterPath = true
-            set pathEnd = TheVectorBetween(TheEndPointOfThePathOfTheLastTextPathBefore(text, index), result[index])
+            set pathEnd = TheVectorBetween(TheEndPointOfThePathOfTheLastTextPathBefore(text, index), result[index]) -- [TextpathLayoutRules/prose-27]
           if afterPath is true then
             if result[index].[[anchored chunk]] is true then set afterPath = false
-            else set result[index].[[x]] = result[index].[[x]] + pathEnd.[[x]]; set result[index].[[y]] = result[index].[[y]] + pathEnd.[[y]]
+            else set result[index].[[x]] = result[index].[[x]] + pathEnd.[[x]]; set result[index].[[y]] = result[index].[[y]] + pathEnd.[[y]] -- [TextpathLayoutRules/prose-27]
         set index = index + 1
     return result

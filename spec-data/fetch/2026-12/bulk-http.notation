@@ -268,7 +268,7 @@ clause handle-content-codings: To handle content codings given _codings_ and _by
 
   operation HandleContentCodings(codings, bytes)
     if AreSupportedContentCodings(codings) is false then return bytes
-    return DecodingWithContentCodings(bytes, codings)
+    return DecodingWithContentCodings(bytes, codings) -- [svg2: ConformingSVGViewers/requirement-14]
 
 clause concept-request-tainted-origin: To compute the redirect-taint of _request_ (a request), perform the following steps. They return *"same-origin"*, *"same-site"*, or *"cross-site"*.
 

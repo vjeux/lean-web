@@ -142,7 +142,7 @@ clause concept-event-initialize: To initialize _event_, given _type_, _bubbles_,
     set event.[[target]] = null
     set event.[[type]] = type
     set event.[[bubbles]] = bubbles
-    set event.[[cancelable]] = cancelable
+    set event.[[cancelable]] = cancelable -- [svg2: SVGEvents/prose-7]
 
 clause dom-event-initevent: The `initEvent`(_type_, _bubbles_, _cancelable_) method steps are:
 
@@ -280,7 +280,7 @@ clause concept-event-dispatch: To dispatch _event_ (an event) to _target_ (an `E
       let touchTargets = « »
       for each touchTarget in event.[[touch target list]]
         #append(Retarget(touchTarget, target), touchTargets)
-      perform AppendToAnEventPath(event, target, targetOverride, relatedTarget, touchTargets, false)
+      perform AppendToAnEventPath(event, target, targetOverride, relatedTarget, touchTargets, false) -- [svg2: UseEventHandling/prose-2]
       if event is an Object with slot [[MouseEvent]] and event.[[type]] is "click" then let isActivationEvent = true else let isActivationEvent = false
       if isActivationEvent is true and TheActivationBehaviorOf(target) is not null then set activationTarget = target
       if IsSlottable(target) is true and IsAssigned(target) is true then let slottable = target else let slottable = null

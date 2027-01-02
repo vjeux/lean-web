@@ -6,7 +6,7 @@
 prose filtering: In order to find the declared values, implementations must first identify all declarations that apply to each element.
 
   operation TheDeclarationsThatApplyTo(element)
-    return WhileNothingChanges(steps(return TheDeclarationsThatApplyThen(element)))
+    return WhileNothingChanges(steps(return TheDeclarationsThatApplyThen(element))) -- [svg2: ConformingSVGViewers/requirement-4]
 
 helper filtering: Bookkeeping for speed: “all declarations that apply to each element”, collected once while a question is answered
 
@@ -32,10 +32,10 @@ helper filtering: the declarations of some rules with those below them, where a 
     for each rule in TheRulesIn(rules)
       if rule is an at rule then
         let name = AsciiLowercase(rule.[[name]])
-        if name is "import" then perform CollectFromAnImport(walk, rule, layer)
+        if name is "import" then perform CollectFromAnImport(walk, rule, layer) -- [svg2: RequiredCSSFeatures/prose-2]
         else if name is "layer" and rule.[[child rules]] is not ~none~ then perform CollectFromTheRules(walk, rule.[[child rules]], TheLayerNameWithin(layer, TheLayerNameOfABlockRule(rule)), around)
         else if name is "scope" then perform CollectFromAScopeRule(walk, rule, layer, around)
-        else if IsAConditionalGroupRule(rule) is true then
+        else if IsAConditionalGroupRule(rule) is true then -- [svg2: RequiredCSSFeatures/prose-2]
           if IsTheConditionTrueFor(rule, walk.[[element]]) is true then perform CollectFromTheRules(walk, rule.[[child rules]], layer, around)
         else if IsARuleThatChangesValues(rule.[[name]]) is true then perform NoteWhatIsPassedOver(walk.[[element]], #stringConcat("@", AsciiLowercase(rule.[[name]])))
       else perform CollectFromAStyleRule(walk, rule, layer, around)
@@ -92,10 +92,10 @@ helper filtering: the value that some component values give to a property by its
 
   operation TheValueOfADeclaration(property, values)
     if IsAPropertyWithAGrammar(property) is false then return ~failure~
-    let word = TheCSSWideKeywordIn(values)
+    let word = TheCSSWideKeywordIn(values) -- [compositing: values/prose-1]
     if word is not null then return word
     if ContainsAVariable(values) is true then return TheValueWithVariables(values)
-    return MatchAgainstTheGrammar(TheValuesWithoutLegacyAliases(property, values), TheGrammarOfTheValueOf(property))
+    return MatchAgainstTheGrammar(TheValuesWithoutLegacyAliases(property, values), TheGrammarOfTheValueOf(property)) -- [svg2: DominantBaselineProperty/prose-2, prose-3]
 
 helper filtering: the declarations that no style rule has: those of the `style` attribute and of animations
 

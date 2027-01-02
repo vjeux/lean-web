@@ -76,7 +76,7 @@ prose inherited-property: Some properties are inherited properties, as defined i
   operation IsAnInheritedProperty(property)
     if StartsWith(property, "--") is true then return true
     if not #isInTable(~css-properties~, "Name", property) then return false
-    return StartsWith(#tableValue(~css-properties~, "Name", property, "Inherited"), "yes")
+    return StartsWith(#tableValue(~css-properties~, "Name", property, "Inherited"), "yes") -- [svg2: DominantBaselineProperty/prose-4]
 
 prose initial-value: Each property has an initial value, defined in the property's definition table.
 
@@ -104,7 +104,7 @@ helper initial-value: an initial value that the table doesn't have as a value, s
 prose computed-value: The computed value is the result of resolving the specified value as defined in the “Computed Value” line of the property definition table, generally absolutizing it in preparation for inheritance.
 
   operation TheComputedStyleOf(element)
-    return WhileNothingChanges(steps(return AllComputedValuesOf(element)))
+    return WhileNothingChanges(steps(return AllComputedValuesOf(element))) -- [svg2: TermProperty]
 
 helper computed-value: the computed values of all longhands, and of the custom properties that are declared for an element
 

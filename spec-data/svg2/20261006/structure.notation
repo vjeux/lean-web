@@ -6,7 +6,7 @@
 prose Definitions: Elements that define its structure by reference to an external resource. Specifically, the following elements are structurally external elements when they have an 'href' attribute: 'foreignObject', 'image', 'script' and 'use'.
 
   operation IsAStructurallyExternalElement(element)
-    if IsAnSVGElementNamedOneOf(element, « "foreignObject", "image", "script", "use" ») is false then return false
+    if IsAnSVGElementNamedOneOf(element, « "foreignObject", "image", "script", "use" ») is false then return false -- [TermStructurallyExternalElement]
     if TheURLReferenceAttributeOf(element) is null then return false
     return true
 
@@ -15,14 +15,14 @@ prose Definitions: The furthest 'svg' ancestor element that remains in the curre
   operation TheOutermostSVGElementOf(element)
     let outermost = null
     let node = element
-    while node is not null and IsAnElement(node) is true and node.[[namespace]] is "http://www.w3.org/2000/svg" and (node is element or IsAnSVGElementNamed(node, "foreignObject") is false)
+    while node is not null and IsAnElement(node) is true and node.[[namespace]] is "http://www.w3.org/2000/svg" and (node is element or IsAnSVGElementNamed(node, "foreignObject") is false) -- [Definitions/prose-3, TermCurrentSVGDocumentFragment]
       if IsAnSVGElementNamed(node, "svg") is true then set outermost = node
       set node = TheParentInTheRenderedTreeOf(node)
-    return outermost
+    return outermost -- [TermOutermostSVGElement]
 
 prose Definitions: A document sub-tree which starts with an 'svg' element which is either the root element of the document or whose parent element is not in the SVG namespace. An SVG document fragment can consist of a stand-alone SVG document, or a fragment of a parent document enclosed by an 'svg' element. However, an 'svg' element that is a direct child of another SVG-namespaced element is not the root of an SVG document fragment.
 
-  operation IsTheRootOfAnSVGDocumentFragment(element)
+  operation IsTheRootOfAnSVGDocumentFragment(element) -- [TermSVGDocumentFragment]
     if IsAnSVGElementNamed(element, "svg") is false then return false
     let parent = element.[[parent]]
     if parent is null or IsAnElement(parent) is false then return true
@@ -32,26 +32,26 @@ prose Definitions: A document sub-tree which starts with an 'svg' element which 
 prose Definitions: One of the element types that can cause graphics to be drawn onto the target canvas. Specifically: 'circle', 'ellipse', 'foreignObject', 'image', 'line', 'path', 'polygon', 'polyline', 'rect', 'text', 'textPath' and 'tspan'.
 
   operation IsAGraphicsElement(element)
-    if IsAnSVGElementNamedOneOf(element, « "circle", "ellipse", "foreignObject", "image", "line", "path", "polygon", "polyline", "rect", "text", "textPath", "tspan" ») is true then return true
+    if IsAnSVGElementNamedOneOf(element, « "circle", "ellipse", "foreignObject", "image", "line", "path", "polygon", "polyline", "rect", "text", "textPath", "tspan" ») is true then return true -- [graphics-element]
     return false
 
 prose GroupsOverview: An element which can have graphics elements and other container elements as child elements. Specifically: 'a', 'clipPath', 'defs', 'g', 'marker', 'mask', 'pattern', 'svg', 'switch' and 'symbol'.
 
   operation IsAContainerElement(element)
-    if IsAnSVGElementNamedOneOf(element, « "a", "clipPath", "defs", "g", "marker", "mask", "pattern", "svg", "switch", "symbol" ») is true then return true
+    if IsAnSVGElementNamedOneOf(element, « "a", "clipPath", "defs", "g", "marker", "mask", "pattern", "svg", "switch", "symbol" ») is true then return true -- [container-element]
     return false
 
 prose DescriptionDefinitions: An element which provides supplementary descriptive information about its parent. Specifically, the following elements are descriptive elements: 'desc', 'metadata' and 'title'.
 
   operation IsADescriptiveElement(element)
-    if IsAnSVGElementNamedOneOf(element, « "desc", "metadata", "title" ») is true then return true
+    if IsAnSVGElementNamedOneOf(element, « "desc", "metadata", "title" ») is true then return true -- [TermDescriptiveElement]
     return false
 
 prose SVGElement: The x and y attributes specify the top-left corner of the rectangular region into which an embedded 'svg' element is placed. On an outermost svg element, these attributes have no effect.
 
   operation TheTranslationOfAnEmbeddedSVGElement(element)
     if IsTheOutermostSVGElement(element) is true then return « 0, 0 »
-    return « TheUsedValueInUserUnits(element, "x"), TheUsedValueInUserUnits(element, "y") »
+    return « TheUsedValueInUserUnits(element, "x"), TheUsedValueInUserUnits(element, "y") » -- [ViewBoxAttribute/prose-2]
 
 prose SVGElement: For outermost svg elements, the width and height attributes specify the intrinsic size of the SVG document fragment. For embedded 'svg' elements, they specify the size of the rectangular region into which the 'svg' element is placed. In either case, a computed style of auto is treated equivalent to 100%.
 
@@ -81,7 +81,7 @@ prose DefsElement: Elements that are descendants of a 'defs' are not rendered di
   operation TheDeclarationsWithImportanceFor(element)
     note "No browser shows them in the computed value: docs/spec-issues/display-of-never-rendered-elements.md."
     let declarations = MapOf()
-    if IsAnSVGElementNamedOneOf(element, « "clipPath", "defs", "desc", "linearGradient", "marker", "mask", "metadata", "pattern", "radialGradient", "script", "style", "title" ») is true then perform MapSet(declarations, "display", ~none~)
+    if IsAnSVGElementNamedOneOf(element, « "clipPath", "defs", "desc", "linearGradient", "marker", "mask", "metadata", "pattern", "radialGradient", "script", "style", "title" ») is true then perform MapSet(declarations, "display", ~none~) -- [Introduction/requirement-7, RenderingMarkers/requirement-1, DescriptionDefinitions/requirement-1, MetadataElement/requirement-2, ScriptElement/requirement-1, StyleElement/requirement-4]
     if IsAnSVGElementNamed(element, "symbol") is true then perform MapSet(declarations, "display", TheDisplayOfASymbol(element))
     return declarations
 
@@ -93,7 +93,7 @@ prose UAStyleSheet: The following user agent style sheet must be applied in all 
     note "The table of §3.11 has a `foreignObject` among what the sheet hides the rest of, and the sheet hasn't: docs/spec-issues/what-is-hidden-of-a-foreign-object.md."
     #append(user agent style sheet { [[unit]]: "OverflowAndClipProperties", [[origin]]: ~user agent~, [[text]]: "@namespace url(http://www.w3.org/2000/svg); foreignObject { overflow: hidden }" }, out)
     note "The sheet has no rule for `default`, which takes an inherited `preserve` back (§11.10.3.2)."
-    #append(user agent style sheet { [[unit]]: "LegacyXMLSpace", [[origin]]: ~user agent~, [[text]]: TheRuleForXMLSpace("default") }, out)
+    #append(user agent style sheet { [[unit]]: "LegacyXMLSpace", [[origin]]: ~user agent~, [[text]]: TheRuleForXMLSpace("default") }, out) -- [DuplicateWhiteSpace/requirement-1]
     return out
 
 prose SymbolElement: The x, y, width, and height geometry properties have the same effect as on an 'svg' element, when the 'symbol' is instantiated by a 'use' element. In particular, if width and height compute to auto (and are not over-ridden by values on the instantiating 'use' element), then they will be treated as a value of 100%.
@@ -106,7 +106,7 @@ prose SymbolElement: The x, y, width, and height geometry properties have the sa
 prose SymbolAttributes: Keyword values have the same meaning as for the 'refX' and 'refY' attributes on the 'marker' element, resolving to 0%, 50%, or 100% in the applicable direction.
 
   operation ThePercentageOfAReferenceKeyword(keyword)
-    if keyword is one of ("left", "top") then return 0
+    if keyword is one of ("left", "top") then return 0 -- [MarkerElement/requirement-2]
     if keyword is "center" then return 50
     if keyword is one of ("right", "bottom") then return 100
     return ~no keyword~
@@ -149,7 +149,7 @@ prose UseElement: The 'use' element references another element, a copy of which 
 
   operation TheGraphicsInPlaceOfAUseElement(use)
     if use.[[shadow root]] is null then return « »
-    return use.[[shadow root]].[[children]]
+    return use.[[shadow root]].[[children]] -- [Definitions/requirement-3, TermReusedGraphics]
 
 prose UseElement: The cloned content inherits styles from the 'use' element and can be the target of user events. However, these cloned element instances remain linked to the referenced source and reflect DOM mutations in the original. In addition, all style rules that apply in the scope of the referenced element also apply in the scope of the cloned shadow tree.
 
@@ -214,7 +214,7 @@ prose UseElement: When the 'href' attribute is set (or, in the absence of an 'hr
 
 prose UseElement: If the referenced element that results from resolving the URL is not an SVG element, then the reference is invalid and the 'use' element is in error.
 
-  operation IsAValidReferencedElement(use, element)
+  operation IsAValidReferencedElement(use, element) -- [VisibilityControl/prose-5]
     if element.[[namespace]] is not "http://www.w3.org/2000/svg" then return false
     if IsAnInvalidCircularReference(use, element) is true then return false
     return true
@@ -232,11 +232,11 @@ prose UseElement: If the referenced element is a (shadow-including) ancestor of 
 
 prose UseElement: Otherwise, the user agent must generate a shadow tree of re-used graphics to render as the contents of the 'use' element, as described in the next section, The use-element shadow tree.
 
-  operation GenerateTheShadowTreeOf(use, element)
+  operation GenerateTheShadowTreeOf(use, element) -- [UseShadowTree/requirement-1]
     let root = ANewUseElementShadowRoot(use)
     let instance = AnInstanceOf(element, use, root)
     if TheDocumentOf(element) is not use.[[node document]] then perform MakeTheURLReferencesAbsolute(instance, TheDocumentOf(element))
-    perform UseTheStyleSheetsOf(root, TheDocumentOf(element))
+    perform UseTheStyleSheetsOf(root, TheDocumentOf(element)) -- [UAStyleSheet/data-1]
     perform GenerateTheAnimationElementsFor(use)
     for each node in InclusiveDescendants(root)
       if IsAnAnimationElement(node) is true then perform StartTheInstanceOfAnAnimation(node)
@@ -253,7 +253,7 @@ prose UseElement: A 'use' that has an unresolved or invalid URL reference is not
 prose UseShadowTree: Elements in the shadow tree are rendered as if the 'use' element was a container and they were its children. However, the SVG Document Object Model (DOM) only contains the 'use' element and its attributes. The SVG DOM does not include the element instances as children of the 'use' element.
 
   operation TheChildrenToRenderOf(element)
-    if IsAnSVGElementNamed(element, "use") is true then return TheGraphicsInPlaceOfAUseElement(element)
+    if IsAnSVGElementNamed(element, "use") is true then return TheGraphicsInPlaceOfAUseElement(element) -- [ReusedGraphics/prose-1, prose-3]
     return element.[[children]]
 
 prose UseShadowTree: The element specified by the 'href' (or 'xlink:href') attribute on the 'use' element, or the root element of a document referenced by that attribute if the URL provided does not include a target fragment that links to a specific element 'id'.
@@ -268,22 +268,22 @@ prose UseShadowTree: The referenced element, and all of its descendent nodes.
   operation TheReferencedDocumentSubtree(use)
     let element = TheElementThatAUseElementReferences(use)
     if element is null then return « »
-    return InclusiveDescendants(element)
+    return InclusiveDescendants(element) -- [TermReferencedDocumentSubtree]
 
 prose UseShadowTree: A ShadowRoot object, a type of DocumentFragment node which is associated with a host Element, and which contains the content that will be used to render that host. A shadow root should be implemented in conformance with the dom specification [dom], or its future replacement.
 
   operation ANewUseElementShadowRoot(use)
     perform DiscardTheShadowTreeOf(use)
-    let root = NewNode(TheInterface("SVGUseElementShadowRoot"), use.[[Realm]], use.[[node document]])
+    let root = NewNode(TheInterface("SVGUseElementShadowRoot"), use.[[Realm]], use.[[node document]]) -- [InterfaceSVGUseElementShadowRoot/prose-1]
     set root.[[host]] = use
-    set root.[[mode]] = "closed"
+    set root.[[mode]] = "closed" -- [UseShadowTree/requirement-4, UseAnimations/requirement-4]
     set use.[[shadow root]] = root
     return root
 
 prose UseShadowTree: A node tree whose root is a shadow root; usage is consistent the definition of shadow tree in the DOM standard.
 
   operation IsTheRootOfAShadowTree(node)
-    if node is an Object with slot [[ShadowRoot]] then return true
+    if node is an Object with slot [[ShadowRoot]] then return true -- [TermShadowTree]
     return false
 
 prose UseShadowTree: A shadow tree whose host is a 'use' element, which contains element instances generated by cloning the referenced graphics.
@@ -291,20 +291,20 @@ prose UseShadowTree: A shadow tree whose host is a 'use' element, which contains
   operation IsInAUseElementShadowTree(node)
     let root = Root(node)
     if IsTheRootOfAShadowTree(root) is false then return false
-    if IsAnSVGElementNamed(root.[[host]], "use") is true then return true
+    if IsAnSVGElementNamed(root.[[host]], "use") is true then return true -- [TermUseElementShadowTree]
     return false
 
 prose UseShadowTree: An element in the use-element shadow tree, which is generated by cloning a corresponding element in the referenced document subtree.
 
   operation IsAnElementInstance(node)
-    if IsAnSVGElement(node) is true and node.[[corresponding element]] is not ~none~ and IsInAUseElementShadowTree(node) is true then return true
+    if IsAnSVGElement(node) is true and node.[[corresponding element]] is not ~none~ and IsInAUseElementShadowTree(node) is true then return true -- [TermElementInstance]
     return false
 
 prose UseShadowTree: The element instance for the referenced element; it is always a direct child of the 'use' element's shadow root.
 
   operation TheInstanceRootOf(use)
     if use.[[shadow root]] is null or #isEmpty(use.[[shadow root]].[[children]]) then return null
-    return use.[[shadow root]].[[children]][0]
+    return use.[[shadow root]].[[children]][0] -- [TermInstanceRoot]
 
 prose UseShadowTree: When the user agent successfully resolves a 'use' element to identify a referenced element, the user agent must create a use-element shadow tree whose host is the 'use' element itself. The shadow tree must be created even if the 'use' element is not rendered because it is a descendent of a never-rendered element, because of conditional processing, or because of the display property being set to none on it or an ancestor element.
 
@@ -437,7 +437,7 @@ prose UseAnimations: For each animation element [svg-animation] that targets an 
     let subtree = TheReferencedDocumentSubtree(use)
     let made = « »
     for each animation in TheAnimationElementsOf(TheDocumentOf(TheElementThatAUseElementReferences(use)))
-      if subtree contains TheTargetElementOf(animation) and not subtree contains animation then
+      if subtree contains TheTargetElementOf(animation) and not subtree contains animation then -- [UseAnimations/requirement-1]
         #append(AnInstanceOf(animation, use, use.[[shadow root]]), made)
     return made
 
@@ -493,9 +493,9 @@ prose UseEventHandling: Any event listeners defined on an element in the referen
 prose ConditionalProcessingOverview: Attributes 'requiredExtensions' and 'systemLanguage' act as tests and evaluate to either true or false. The 'switch' renders the first of its children for which all of these attributes test true. If the given attribute is not specified, then a true value is assumed.
 
   operation DoesConditionalProcessingEvaluateToTrue(element)
-    if EvaluatesRequiredExtensions(element) is false then return false
+    if EvaluatesRequiredExtensions(element) is false then return false -- [ConditionalProcessingDefinitions/requirement-1, TermConditionalProcessingAttribute]
     let languages = AttributeWith(element, null, "systemLanguage")
-    if languages is null then return true
+    if languages is null then return true -- [ConditionalProcessingSystemLanguageAttribute/prose-1]
     return EvaluateTheSystemLanguageAttribute(languages.[[value]], element)
 
 prose ConditionalProcessingOverview: When an element is excluded because of conditional processing, it is treated as if it had a used value of `none` for the display property. Similar to the display property, conditional processing attributes only affect the direct rendering of elements and do not prevent elements from being successfully referenced by other elements (such as via a 'use').
@@ -503,7 +503,7 @@ prose ConditionalProcessingOverview: When an element is excluded because of cond
   operation TheUsedDisplayOf(element)
     let important = TheDeclarationsWithImportanceFor(element)
     if MapHas(important, "display") is true then return important["display"]
-    if IsExcludedByConditionalProcessing(element) is true then return ~none~
+    if IsExcludedByConditionalProcessing(element) is true then return ~none~ -- [ConditionalProcessingRequiredExtensionsAttribute/prose-2, ConditionalProcessingSystemLanguageAttribute/prose-2]
     return TheSingleValueOf(element, "display")
 
 prose ConditionalProcessingOverview: When an element is excluded because of conditional processing, it is treated as if it had a used value of `none` for the display property. Similar to the display property, conditional processing attributes only affect the direct rendering of elements and do not prevent elements from being successfully referenced by other elements (such as via a 'use').
@@ -512,7 +512,7 @@ prose ConditionalProcessingOverview: When an element is excluded because of cond
     let parent = TheParentInTheRenderedTreeOf(element)
     if parent is not null and IsAnSVGElementNamed(parent, "switch") is true and IsAffectedByASwitch(element) is true then
       if TheChildThatASwitchRenders(parent) is element then return false else return true
-    if IsAffectedByConditionalProcessing(element) is false then return false
+    if IsAffectedByConditionalProcessing(element) is false then return false -- [ConditionalProcessingOverview/prose-7]
     if DoesConditionalProcessingEvaluateToTrue(element) is true then return false else return true
 
 prose ConditionalProcessingOverview: conditional processing affects the visual display of graphics elements, 'a', 'foreignObject', and text content elements.
@@ -542,15 +542,15 @@ prose BoundingBoxes: Even if an element is not in the rendering tree – due to 
 
   operation IsLeftOutOfTheBoxOf(child, parent)
     note "In a hidden group nothing is drawn, so its box is empty, as web-platform-tests asks: docs/spec-issues/box-of-a-hidden-container.md."
-    if IsDrawn(child) is false then return true
+    if IsDrawn(child) is false then return true -- [Rendered-vs-NonRendered/prose-13, BoundingBoxes/prose-4]
     if IsAShapeWithoutASize(child) is true then return true
     return IsAnSVGElementNamed(parent, "defs")
 
 prose SwitchElement: The 'switch' element evaluates the 'requiredExtensions' and 'systemLanguage' attributes on its direct child elements in order, and then processes and renders the first child for which these attributes evaluate to true. All others will be bypassed and therefore not rendered. If the child element is a container element such as a 'g', then the entire subtree is either processed/rendered or bypassed/not rendered.
 
   operation TheChildThatASwitchRenders(switch)
-    for each child in switch.[[children]]
-      if IsAnSVGElement(child) is true and IsAffectedByASwitch(child) is true and DoesConditionalProcessingEvaluateToTrue(child) is true then return child
+    for each child in switch.[[children]] -- [SwitchElement/requirement-2]
+      if IsAnSVGElement(child) is true and IsAffectedByASwitch(child) is true and DoesConditionalProcessingEvaluateToTrue(child) is true then return child -- [ForeignObjectElement/requirement-3, SwitchElement/prose-16]
     return null
 
 prose SwitchElement: The 'switch' element does not affect the processing of 'script' and 'style' elements.
@@ -570,8 +570,8 @@ prose ConditionalProcessingRequiredExtensionsAttribute: The value is a list of U
 
   operation EvaluatesRequiredExtensions(element)
     let extensions = TheRequiredExtensionsOf(element)
-    if extensions is null then return true
-    if #isEmpty(extensions) then return false
+    if extensions is null then return true -- [ConditionalProcessingRequiredExtensionsAttribute/prose-1]
+    if #isEmpty(extensions) then return false -- [ConditionalProcessingRequiredExtensionsAttribute/prose-1]
     for each extension in extensions
       if IsTheExtensionSupported(extension) is false then return false
     return true
@@ -594,7 +594,7 @@ prose DescriptionDefinitions: User agents must make the text content of selected
     let texts = MapOf()
     for each name in « "title", "desc" »
       let selected = TheSelectedDescriptiveElement(element, name)
-      if selected is not null then perform MapSet(texts, name, DescendantTextContent(selected))
+      if selected is not null then perform MapSet(texts, name, DescendantTextContent(selected)) -- [DescriptionDefinitions/requirement-7, prose-13, requirement-12]
     return texts
 
 prose DescriptionDefinitions: Inclusion of any 'title' or 'desc' elements as a direct child of a rendered element indicates that the rendered element is of semantic importance in the graphic. Authors should not, and SVG generators must not, include empty 'title' or 'desc' elements with no text content or whitespace-only text content, as this will result in a nameless object being presented to assistive technology users.
@@ -623,7 +623,7 @@ prose LangSpaceAttrs: The 'lang' attribute (in no namespace) specifies the prima
 
   operation TheLanguageAttributeOf(element)
     let inXML = AttributeWith(element, "http://www.w3.org/XML/1998/namespace", "lang")
-    if inXML is not null then return inXML.[[value]]
+    if inXML is not null then return inXML.[[value]] -- [LangSpaceAttrs/requirement-2]
     let own = AttributeWith(element, null, "lang")
     if own is null then return null else return own.[[value]]
 
@@ -633,7 +633,7 @@ prose LangSpaceAttrs: If these attributes are omitted from an element, then the 
     let node = element
     while node is not null and IsAnElement(node) is true
       let language = TheLanguageAttributeOf(node)
-      if language is not null then return language
+      if language is not null then return language -- [LangSpaceAttrs/requirement-3]
       set node = node.[[parent]]
     return ""
 
@@ -662,7 +662,7 @@ prose TermInclusionCriteria: For many graphics elements, an implicit role is onl
 
   operation IsIncludedInTheAccessibilityTree(element)
     if IsOfSemanticImportance(element) is true then return true
-    if AttributeWith(element, null, "aria-label") is not null or AttributeWith(element, null, "aria-labelledby") is not null then return true
+    if AttributeWith(element, null, "aria-label") is not null or AttributeWith(element, null, "aria-labelledby") is not null then return true -- [ARIAStateandPropertyAttributes/prose-1]
     return MeetsTheInclusionCriteriaOfTheMappings(element)
 
 # What the interfaces answer.
@@ -709,7 +709,7 @@ prose InterfaceSVGSVGElement: The document's magnification and panning transform
 prose InterfaceSVGSVGElement: On getting currentTranslate, the SVGSVGElement object's current translate point object is returned. This object represents the current translation for the 'svg' element. A current translate point object must be read only when its 'svg' element is not the outermost svg element, and writable otherwise.
 
   operation get SVGSVGElement.currentTranslate(thisObject)
-    let point = thisObject.[[current translate point object]]
+    let point = thisObject.[[current translate point object]] -- [PointMode/item-3]
     if IsTheOutermostSVGElement(thisObject) is true then set point.[[read only]] = false else set point.[[read only]] = true
     return point
 
@@ -755,7 +755,7 @@ prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAng
   ignores thisObject: the new object is detached
 
   operation SVGSVGElement.createSVGNumber(thisObject)
-    let number = NewObject(TheInterface("SVGNumber"))
+    let number = NewObject(TheInterface("SVGNumber")) -- [NumberMode/item-2]
     set number.[[value]] = 0
     return number
 
@@ -763,7 +763,7 @@ prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAng
   ignores thisObject: the new object is detached
 
   operation SVGSVGElement.createSVGLength(thisObject)
-    let length = NewObject(TheInterface("SVGLength"))
+    let length = NewObject(TheInterface("SVGLength")) -- [LengthMode/item-4]
     set length.[[value]] = 0
     return length
 
@@ -771,7 +771,7 @@ prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAng
   ignores thisObject: the new object is detached
 
   operation SVGSVGElement.createSVGAngle(thisObject)
-    let angle = NewObject(TheInterface("SVGAngle"))
+    let angle = NewObject(TheInterface("SVGAngle")) -- [AngleMode/item-2]
     set angle.[[value]] = 0
     return angle
 
@@ -779,13 +779,13 @@ prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAng
   ignores thisObject: the new object is detached
 
   operation SVGSVGElement.createSVGPoint(thisObject)
-    return ANewDetachedSVGPoint(0, 0)
+    return ANewDetachedSVGPoint(0, 0) -- [PointMode/item-4]
 
 prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAngle, createSVGPoint, createSVGMatrix, createSVGRect and createSVGTransform methods are all factory functions used to create a new datatype object of a particular type. When one of these methods is called, a new object is returned according to the following table:
   ignores thisObject: the new object is detached
 
   operation SVGSVGElement.createSVGMatrix(thisObject)
-    return ANewDetachedSVGMatrix(Matrix2D(1, 0, 0, 1, 0, 0))
+    return ANewDetachedSVGMatrix(Matrix2D(1, 0, 0, 1, 0, 0)) -- [MatrixMode/item-2]
 
 prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAngle, createSVGPoint, createSVGMatrix, createSVGRect and createSVGTransform methods are all factory functions used to create a new datatype object of a particular type. When one of these methods is called, a new object is returned according to the following table:
   ignores thisObject: the new object is detached
@@ -797,7 +797,7 @@ prose InterfaceSVGSVGElement: The createSVGNumber, createSVGLength, createSVGAng
   ignores thisObject: the new object is detached
 
   operation SVGSVGElement.createSVGTransform(thisObject)
-    let transform = NewObject(TheInterface("SVGTransform"))
+    let transform = NewObject(TheInterface("SVGTransform")) -- [TransformMode/item-2]
     set transform.[[value]] = ATransformFunction(~matrix~, « 1, 0, 0, 1, 0, 0 »)
     return transform
 

@@ -148,7 +148,7 @@ helper processingURL-parsing: “a document object model can be generated from t
   operation ParseADocumentFrom(body, type, url, mode)
     let document = NewDocumentWith(Essence(type), url)
     set document.[[processing mode]] = mode
-    if ParseXML(NewXMLParser(document), TheTextOfAnXMLFile(body, type)) is false then return ~failure~
+    if ParseXML(NewXMLParser(document), TheTextOfAnXMLFile(body, type)) is false then return ~failure~ -- [ConformingSVGInterpreters/requirement-1, requirement-2, LegacyXMLSpace/requirement-4]
     perform WhenADocumentHasLoaded(document)
     return document
 
@@ -239,7 +239,7 @@ helper ImageElement: what a document paints in the rectangle of its image, nothi
     set image.[[document]].[[size as an image]] = « rectangle.[[width]], rectangle.[[height]] »
     set image.[[document]].[[natural dimensions]] = dimensions
     if IsRenderingDisabled(root) is true then return ~none~
-    return CompositeAnIsolatedGroup(root, TheLayersInAStackingContext(root), TheTransparentBackdrop(), Matrix2D(1, 0, 0, 1, 0, 0))
+    return CompositeAnIsolatedGroup(root, TheLayersInAStackingContext(root), TheTransparentBackdrop(), Matrix2D(1, 0, 0, 1, 0, 0)) -- [compositing: isolation/requirement-2]
 
 helper ImageElement: the natural dimensions of a picture, those of its root where it is SVG
 

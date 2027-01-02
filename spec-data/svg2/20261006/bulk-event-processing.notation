@@ -1,10 +1,10 @@
 clause event-processing: An element which is the target of a user interface event may have particular interaction behaviors, depending upon the type of element and whether it has explicit associated interactions, such as scripted event listeners, CSS pseudo-classes matches, or declarative animations with event-based timing. The algorithm and order for processing user interface events for a given target element, after dispatching the DOM event, is as follows:
 
-  operation ProcessAUserInterfaceEvent(element, event)
+  operation ProcessAUserInterfaceEvent(element, event) -- [pointer-processing/prose-4]
     if event.[[canceled flag]] is true then return ~unused~
     if HasATitleOrADescription(element) is true then perform DisplayTheTitleOrTheDescription(element, event)
-    perform ApplyTheDynamicPseudoClassesOf(element, event)
+    perform ApplyTheDynamicPseudoClassesOf(element, event) -- [PointerEventsProp/prose-4]
     perform ResolveTheInstanceTimesOf(element, event)
-    if IsAHyperlink(element) is true and ActivatesAHyperlink(event) is true and ChangesTheContextOfTheContent(element, event) is true then return ~unused~
+    if IsAHyperlink(element) is true and ActivatesAHyperlink(event) is true and ChangesTheContextOfTheContent(element, event) is true then return ~unused~ -- [PointerEventsProp/prose-5]
     if IsATextContentElement(element) is true and IsPartOfATextSelection(event) is true then perform SelectText(element, event)
     if EvokesSpecialControls(event) is true then perform EvokeSpecialControls(event)

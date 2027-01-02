@@ -1486,7 +1486,7 @@ h010/requirement-2 out it says what others may consider
   #573bb1642d08280a
 6.1/prose-8 steps 6.1/requirement-3
   #cbb21cf915db9d75
-6.1/requirement-4 steps 6.1/requirement-2, 6.1/requirement-3
+6.1/requirement-4 steps 6.1/requirement-2
   #2e9084476f67787e
 6.2/requirement-1 text svg-animations#InterfaceSVGAnimationElement
   #2a4602ef518df7fb

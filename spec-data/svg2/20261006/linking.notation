@@ -8,12 +8,12 @@
 
 prose definitions: An URL reference is an Internationalized Resource Identifier, as defined in Internationalized Resource Identifiers [rfc3987]. See References and References and the 'defs' element.
 
-  operation TheURLReference(element, name, value)
+  operation TheURLReference(element, name, value) -- [TermURLReference]
     return Record { [[url]]: value, [[base]]: TheBaseURLFor(element, name), [[document]]: element.[[node document]], [[element]]: element, [[property]]: name }
 
 prose definitions: An Internationalized Resource Identifier [rfc3987] that can include an <absoluteURL> or <relativeURL> and a identifier of the fragment in that resource. See References and the 'defs' element. URL reference with fragment identifiers are commonly used to reference paint servers.
 
-  operation HasAFragmentIdentifier(url)
+  operation HasAFragmentIdentifier(url) -- [TermURLReferenceWithFragmentIdentifier]
     if url.[[fragment]] is null then return false
     return true
 
@@ -21,12 +21,12 @@ prose definitions: A URL reference with fragment identifier where the non-fragme
 
   operation IsASameDocumentURLReference(url, document)
     if HasAFragmentIdentifier(url) is false then return false
-    return EqualsURL(DocumentBaseURL(document), url, true)
+    return EqualsURL(DocumentBaseURL(document), url, true) -- [TermSameDocumentURL]
 
 prose definitions: A URL reference to an embedded document specified using the *"data"* URL scheme [rfc2397]. Data URL references are neither external file references nor same-document URL references.
 
   operation IsADataURL(url)
-    if url.[[scheme]] is "data" then return true
+    if url.[[scheme]] is "data" then return true -- [TermDataURL]
     return false
 
 prose definitions: URL references that directly or indirectly reference themselves are treated as invalid circular references. What constitutes a circular reference will depend on how the referenced resource is used, and may include a reference to an ancestor of the current element.
@@ -39,7 +39,7 @@ prose definitions: URL references that directly or indirectly reference themselv
       if seen contains referenced then return true
       #append(referenced, seen)
       set referenced = TheElementThatIsReferencedBy(referenced)
-    return false
+    return false -- [TermCircularReference, definitions/prose-8]
 
 prose URLforms: <url> is different from URL and represents a CSS `url()` function value. (See CSS Values and Units for further details [css-values]). <url>s may be used for presentation attributes and their corresponding CSS properties [css-values].
 
@@ -62,7 +62,7 @@ prose linkRefAttrs: URL references are normally specified with an 'href' attribu
     let attribute = AttributeWith(element, null, "href")
     if attribute is null and RecognizesXLinkHref(element) is true then set attribute = AttributeWith(element, "http://www.w3.org/1999/xlink", "href")
     if attribute is null then return null
-    return TheURLReference(element, "href", attribute.[[value]])
+    return TheURLReference(element, "href", attribute.[[value]]) -- [ScriptElement/prose-17]
 
 prose XLinkRefAttrs: For backwards compatibility, elements with an 'href' attribute also recognize an 'href' attribute in the XLink namespace [xlink].
 
@@ -121,10 +121,10 @@ prose processingURL: Processing a URL involves three steps: generating the absol
 
   operation ProcessAURLReference(reference, element, name)
     let url = TheAbsoluteURLOf(reference)
-    if url is ~failure~ then return ~invalid~
-    if IsInTheSameDocument(url, element.[[node document]]) is true and NeedsACompleteFile(element, name) is false then
+    if url is ~failure~ then return ~invalid~ -- [TermInvalidReference, definitions/prose-9]
+    if IsInTheSameDocument(url, element.[[node document]]) is true and NeedsACompleteFile(element, name) is false then -- [ImageElement/prose-35]
       return IdentifyTheTargetElement(url, element.[[node document]], reference)
-    let file = FetchTheDocument(url, element, name)
+    let file = FetchTheDocument(url, element, name) -- [ImageElement/prose-34, ScriptElement/prose-18, processingURL-absolute/requirement-5]
     if file is ~unresolved~ or file is ~invalid~ or NeedsACompleteFile(element, name) is true then return file
     let document = TheSubresourceDocumentOf(file, element.[[node document]])
     if document is ~invalid~ and TakesAnElementOrAnImage(reference.[[property]]) is true then return file
@@ -137,7 +137,7 @@ prose processingURL: A URL reference is unresolved until processing either resul
     set element.[[reference]] = reference
     if IsAStructurallyExternalElement(element) is true then set element.[[node document]].[[delays the load event]] = true
     let resource = ProcessAURLReference(reference, element, "href")
-    if resource is ~unresolved~ then return ~unused~
+    if resource is ~unresolved~ then return ~unused~ -- [TermUnresolvedReference, definitions/prose-6]
     if resource is ~invalid~ then set reference.[[state]] = ~invalid~ else set reference.[[state]] = ~resolved~
     set reference.[[resource]] = resource
 
@@ -152,13 +152,13 @@ prose processingURL: For same-document URL references in a dynamic document, mod
 prose processingURL-absolute: If the URL reference is relative, its absolute version must be computed before use. The absolute URL should be generated using one of the following methods:
 
   operation TheAbsoluteURLOf(reference)
-    return URLParser(reference.[[url]], reference.[[base]])
+    return URLParser(reference.[[url]], reference.[[base]]) -- [linkRefAttrs/requirement-2, syntax/prose-3]
 
 prose processingURL-absolute: as described in CSS Values and Units if the reference occurs in a CSS file or in a presentation attribute [css-values]
 
   operation TheBaseURLFor(element, name)
     if IsAReferenceInAFunction(name) is true then return TheBaseURLOfTheStyleSheetWith(element, name)
-    if IsAnHTMLDocument(element.[[node document]]) is true then return DocumentBaseURL(element.[[node document]])
+    if IsAnHTMLDocument(element.[[node document]]) is true then return DocumentBaseURL(element.[[node document]]) -- [processingURL-absolute/prose-3]
     return TheXMLBaseOf(element)
 
 prose processingURL-absolute: as described in XML Base before use [xmlbase] if the reference occurs in any other attribute in an XML document
@@ -180,27 +180,27 @@ prose processingURL-absolute: If the URL is being processed following the activa
 
   operation WhenALinkIsActivated(element, userInvolvement)
     if IsAnActiveLink(element) is false then return ~unused~
-    let target = TheElementThatIsReferencedBy(element)
+    let target = TheElementThatIsReferencedBy(element) -- [Links/prose-26]
     if target is not null and IsAnAnimationElement(target) is true and TheTimingOf(target) is not ~none~ then
       perform FollowALinkToAnAnimation(TheTimingOf(target))
       return ~unused~
-    perform FollowTheHyperlink(element, null, userInvolvement)
+    perform FollowTheHyperlink(element, null, userInvolvement) -- [ConformingSVGViewers/requirement-19, Links/requirement-3, requirement-5, requirement-6]
 
 prose processingURL-absolute: If the URL being processed is only valid if it refers to a complete document file (such as the 'href' attribute of an 'image' and 'script' element), continue as indicated in Fetching the document (regardless of whether the URL is to the same document or not).
 
   operation NeedsACompleteFile(element, name)
-    if name is "href" then return IsAnSVGElementNamedOneOf(element, « "image", "script" ») else return false
+    if name is "href" then return IsAnSVGElementNamedOneOf(element, « "image", "script" ») else return false -- [ImageElement/prose-30]
 
 prose processingURL-absolute: In all other cases, the URL is for a resource to be used in this SVG document. The user agent must parse the URL to separate out the target fragment from the rest of the URL, and compare it with the document base URL. If all parts other than the target fragment are equal, this is a same-document URL reference, and processing the URL must continue as indicated in Identifying the target element with the current document as the referenced document.
 
   operation IsInTheSameDocument(url, document)
-    return EqualsURL(DocumentBaseURL(document), url, true)
+    return EqualsURL(DocumentBaseURL(document), url, true) -- [TermExternalReference, definitions/prose-3]
 
 prose processingURL-fetch: SVG properties and attributes may reference other documents. When processing such a URL, the user agent should fetch the referenced document as described in this section, except under the following conditions:
 
   operation FetchTheDocument(url, element, name)
     if IsAReferenceThatIsNeverFetched(element, name) is true then return ~invalid~
-    if IsAnExternalReferenceDisallowed(url, element) is true then return ~invalid~
+    if IsAnExternalReferenceDisallowed(url, element) is true then return ~invalid~ -- [ConformingSVGInterpreters/requirement-4]
     let known = TheKnownDocumentOf(url, element.[[node document]])
     if known is not ~none~ then return known
     let request = TheRequestFor(url, element, name)
@@ -220,8 +220,8 @@ prose processingURL-fetch: If the URL reference is from the href attribute on SV
 prose processingURL-fetch: If the document containing the reference is being processed in secure static mode or secure animated mode, external file references are disallowed. Unless the reference is a data URL, the user agent must treat the reference as if there was a network error, making this an invalid reference.
 
   operation IsAnExternalReferenceDisallowed(url, element)
-    if IsADataURL(url) is true then return false
-    if TheFeaturesOf(element.[[node document]].[[processing mode]])["external references"] is "yes" then return IsBlockedByAnotherRestriction(url, element.[[node document]]) else return true
+    if IsADataURL(url) is true then return false -- [features/prose-5, prose-6]
+    if TheFeaturesOf(element.[[node document]].[[processing mode]])["external references"] is "yes" then return IsBlockedByAnotherRestriction(url, element.[[node document]]) else return true -- [features/prose-4, requirement-2]
 
 prose processingURL-fetch: If any other security restrictions on the browsing context or user agent prevent accessing the external file, then the user agent must treat the reference as if there was a network error.
 
@@ -232,7 +232,7 @@ prose processingURL-fetch: If any other security restrictions on the browsing co
 prose processingURL-fetch: When fetching external resources from the Internet, user agents must use a potentially CORS-enabled request as defined in HTML [HTML] with the corsAttributeState as follows:
 
   operation TheRequestFor(url, element, name)
-    let request = CreateAPotentialCORSRequest(url, TheDestinationFor(element), TheCORSStateFor(element, name))
+    let request = CreateAPotentialCORSRequest(url, TheDestinationFor(element), TheCORSStateFor(element, name)) -- [features/requirement-3]
     set request.[[client]] = element.[[node document]].[[Realm]].[[HostDefined]]
     set request.[[origin]] = element.[[node document]].[[origin]]
     return request
@@ -240,9 +240,9 @@ prose processingURL-fetch: When fetching external resources from the Internet, u
 prose processingURL-fetch: For an 'href' reference on an 'image' element or 'script' element, the CORS state specified by the 'crossorigin' attribute.
 
   operation TheCORSStateFor(element, name)
-    if NeedsACompleteFile(element, name) is true then return TheStateOfTheCrossoriginAttribute(element)
-    if IsAReferenceInAFunction(name) is true then return ~anonymous~
-    return ~no CORS~
+    if NeedsACompleteFile(element, name) is true then return TheStateOfTheCrossoriginAttribute(element) -- [ImageElement/prose-32, ScriptElement/prose-16]
+    if IsAReferenceInAFunction(name) is true then return ~anonymous~ -- [processingURL-fetch/prose-2]
+    return ~no CORS~ -- [processingURL-fetch/prose-3]
 
 prose processingURL-fetch: The request's origin is computed using the same rules as HTML, with an SVG 'script' element treated like an HTML `script` element, and an SVG 'image' element treated like an HTML `img` element. The default origin behaviour must be set to taint.
 
@@ -265,7 +265,7 @@ prose processingURL-fetch: If a valid response is returned, and the valid URL ta
     let key = URLSerializer(url, true)
     if DoesFetchingGiveNothing(response, body) is true then set files[key] = ~invalid~
     else set files[key] = Record { [[response]]: response, [[bytes]]: body, [[document]]: ~none~ }
-    if name is "href" then perform ProcessAReferenceOf(element, element.[[reference]])
+    if name is "href" then perform ProcessAReferenceOf(element, element.[[reference]]) -- [processingURL-parsing/requirement-2]
     if IsAnSVGElementNamed(element, "image") is true then perform TheImageOf(element)
 
 prose processingURL-parsing: Otherwise, the subresource must be parsed to identify the target element. If the fetched document is a type that the user agent can parse to create a document object model, it must process it in secure static mode (meaning, do not fetch any additional external resources and do not run scripts or play animations). The document model generated for an external subresource reference must be immutable (read-only) and cannot be modified.
@@ -275,7 +275,7 @@ prose processingURL-parsing: Otherwise, the subresource must be parsed to identi
     set file.[[document]] = ~invalid~
     let type = TheMIMETypeOf(file.[[response]])
     if IsATypeWithADocumentObjectModel(type) is false then return ~invalid~
-    let document = ParseADocumentFrom(file.[[bytes]], type, URLOfAResponse(file.[[response]]), ~secure static mode~)
+    let document = ParseADocumentFrom(file.[[bytes]], type, URLOfAResponse(file.[[response]]), ~secure static mode~) -- [ImageElement/prose-29]
     if document is ~failure~ then return ~invalid~
     set document.[[immutable]] = true
     set document.[[parent document]] = parent
@@ -315,7 +315,7 @@ prose processingURL-target: Otherwise, observe mutations to the referenced docum
 
   operation WhatAMissingTargetMeans(document)
     if IsImmutable(document) is true then return ~invalid~
-    return ~unresolved~
+    return ~unresolved~ -- [definitions/prose-10]
 
 prose processingURL-target: The target element provides the referenced resource if (and only if) it is a valid URL target for the reference.
 
@@ -323,7 +323,7 @@ prose processingURL-target: The target element provides the referenced resource 
     if document is ~invalid~ then return ~invalid~
     let target = TheElementThatAURLSpecifies(url, document)
     if target is null then return WhatAMissingTargetMeans(document)
-    if IsAValidTargetFor(reference, target) is true then return target
+    if IsAValidTargetFor(reference, target) is true then return target -- [definitions/requirement-2]
     if TakesAnElementOrAnImage(reference.[[property]]) is true then return document
     return ~invalid~
 
@@ -338,19 +338,19 @@ prose processingURL-validity: the 'linearGradient' element must reference a diff
 
   operation IsAValidTargetOfALinearGradient(element, target)
     if target is element then return false
-    return IsAnSVGElementNamedOneOf(target, « "linearGradient", "radialGradient" »)
+    return IsAnSVGElementNamedOneOf(target, « "linearGradient", "radialGradient" ») -- [LinearGradientAttributes/requirement-3]
 
 prose processingURL-validity: the 'pattern' element must reference another 'pattern' element
 
   operation IsAValidTargetOfAPattern(element, target)
     if target is element then return false
-    return IsAnSVGElementNamed(target, "pattern")
+    return IsAnSVGElementNamed(target, "pattern") -- [PatternElementAttributes/requirement-2]
 
 prose processingURL-validity: the 'radialGradient' element must reference a 'linearGradient' or another 'radialGradient' element
 
   operation IsAValidTargetOfARadialGradient(element, target)
     if target is element then return false
-    return IsAnSVGElementNamedOneOf(target, « "linearGradient", "radialGradient" »)
+    return IsAnSVGElementNamedOneOf(target, « "linearGradient", "radialGradient" ») -- [RadialGradientAttributes/requirement-2]
 
 prose processingURL-validity: the 'textPath' element must reference an element type that implements the SVGGeometryElement interface
 
@@ -509,9 +509,9 @@ prose SVGFragmentIdentifiersDefinitions: If no SVG fragment identifier is provid
     let identifier = TheFragmentIdentifierIn(DecodedFragment(fragment), document)
     if identifier is ~not correctly formed~ then return view
     if identifier.[[name]] is not ~none~ then perform ApplyAViewElement(view, TheElementWithTheID(document, identifier.[[name]]))
-    if identifier.[[view]] is not ~none~ then perform ApplyAnSVGViewSpecification(view, identifier.[[view]])
-    if identifier.[[place]] is not ~none~ then perform ApplyAMediaFragment(root, view, identifier.[[place]])
-    if identifier.[[time]] is not ~none~ then perform ApplyATimeSegment(view, identifier.[[time]])
+    if identifier.[[view]] is not ~none~ then perform ApplyAnSVGViewSpecification(view, identifier.[[view]]) -- [SVGViewSpecification]
+    if identifier.[[place]] is not ~none~ then perform ApplyAMediaFragment(root, view, identifier.[[place]]) -- [SVGFragmentIdentifiersDefinitions/prose-13]
+    if identifier.[[time]] is not ~none~ then perform ApplyATimeSegment(view, identifier.[[time]]) -- [SVGFragmentIdentifiersDefinitions/prose-13]
     return view
 
 prose SVGFragmentIdentifiersDefinitions: If the SVG fragment identifier addresses a space segment (e.g., MyDrawing.svg#xywh=0,0,100,100),then the initial view into the SVG document is established using the view specification attributes on the outermost svg element where the 'viewBox' is overriden by the x, y, width and height values provided by the fragment identifier.
@@ -641,7 +641,7 @@ prose processing-mode: This chapter therefore defines a number of processing mod
   operation TheFeaturesOf(mode)
     let features = MapOf()
     if mode is ~dynamic interactive mode~ then
-      for each row in #tableRows(~dynamic-interactive-mode/table-1~) do perform MapSet(features, row.[[Dynamic Interactive Features]], row.[[Dynamic Interactive Features 2]])
+      for each row in #tableRows(~dynamic-interactive-mode/table-1~) do perform MapSet(features, row.[[Dynamic Interactive Features]], row.[[Dynamic Interactive Features 2]]) -- [dynamic-interactive-mode/prose-1]
     else if mode is ~animated mode~ then
       for each row in #tableRows(~animated-mode/table-1~) do perform MapSet(features, row.[[Animated Features]], row.[[Animated Features 2]])
     else if mode is ~secure animated mode~ then
@@ -655,7 +655,7 @@ prose processing-mode: This chapter therefore defines a number of processing mod
 prose features: Declarative animation includes both the animation elements in SVG – 'animate', 'animateMotion', 'animateTransform' and 'set' – and CSS Transitions and Animations (see the Animation appendix for details). When declarative animations are disabled in an SVG document, any animation elements or CSS Transitions or Animations must not be applied or run.
 
   operation IsAnimationEnabled(document)
-    if TheFeaturesOf(document.[[processing mode]])["declarative animation"] is "yes" then return true
+    if TheFeaturesOf(document.[[processing mode]])["declarative animation"] is "yes" then return true -- [appendix-d/requirement-1]
     return false
 
 prose features: Script execution is the execution of any SVG 'script' elements, script found in event attributes (such as 'onclick' on SVG elements), or any other script defined by other Web platform features used in the document, such as any HTML 'script' elements. When script execution is disabled in an SVG document, no script in the document must be run.
@@ -673,7 +673,7 @@ prose features: Interaction refers to the delivery of DOM Events or the invocati
 prose referencing-modes: When an SVG document is viewed directly, it is expected to be displayed using the most comprehensive processing mode supported by the user agent. However, when an SVG is processed as a sub-resource or embedded document, the following restrictions must apply:
 
   operation TheProcessingModeFor(referrer)
-    if referrer is ~none~ then return ~dynamic interactive mode~
+    if referrer is ~none~ then return ~dynamic interactive mode~ -- [ConformingSVGViewers/requirement-1]
     if referrer.[[kind]] is ~image~ then return TheProcessingModeOfAnImage(referrer.[[document]])
     if referrer.[[kind]] is ~element reference~ then return TheProcessingModeOfAReferencedDocument(referrer)
     if referrer.[[kind]] is ~style property~ then return TheProcessingModeForAStyleProperty(referrer)
@@ -683,7 +683,7 @@ prose referencing-modes: When an SVG document is viewed directly, it is expected
 prose referencing-modes: An SVG embedded within an 'image' element must be processed in secure animated mode if the embedding document supports declarative animation, or in secure static mode otherwise.
 
   operation TheProcessingModeOfAnImage(embedding)
-    if IsAnimationEnabled(embedding) is true then return ~secure animated mode~
+    if IsAnimationEnabled(embedding) is true then return ~secure animated mode~ -- [ConformingSVGViewers/requirement-25]
     return ~secure static mode~
 
 prose referencing-modes: When SVG documents are loaded through 'use' element references or paint server element cross-references they must be processed in secure static mode.
@@ -695,7 +695,7 @@ prose referencing-modes: When SVG documents are loaded through 'use' element ref
 prose referencing-modes: When SVG documents are loaded through any style property references that target specific elements in the document (as opposed to SVG as an image format), they must be processed in secure static mode.
 
   operation TheProcessingModeForAStyleProperty(referrer)
-    if referrer.[[target]] is ~specific element~ then return ~secure static mode~
+    if referrer.[[target]] is ~specific element~ then return ~secure static mode~ -- [referencing-modes/requirement-5]
     return TheProcessingModeOfAnImage(referrer.[[document]])
 
 prose referencing-modes: When SVG files are processed as part of a font reference, they must use the secure animated mode if animated glyphs are supported, or secure static mode otherwise.

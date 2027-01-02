@@ -410,7 +410,7 @@ hsl-to-rgb/prose-1 head
   Converting an HSL color to sRGB is straightforward mathematically. Here's
 hsl-to-rgb/prose-2 reader
   This code assumes that parse-time clamping of negative saturation has
-hsl-to-rgb/data-1 steps helper:HslToRgb
+hsl-to-rgb/data-1 steps helper:HslComponent, helper:HslToRgb
   #ad1e77989249e0fa
 rgb-to-hsl/prose-1 head
   Conversion in the reverse direction proceeds similarly.
@@ -530,7 +530,7 @@ predefined-sRGB/prose-4 head
   It has the following characteristics:
 predefined-sRGB/table-1 steps sRGB-linear-space
   #efa178e12d49df60
-predefined-sRGB/data-1 steps helper:TheTransferOf
+predefined-sRGB/data-1 steps helper:TheTransferOf, sRGB-linear-space
   #066bd7c9b2e7e32d
 predefined-sRGB/prose-5 steps sRGB-linear-space
   #a13a57cedf0f27a5
@@ -600,7 +600,7 @@ predefined-prophoto-rgb/prose-5 head
   It has the following characteristics:
 predefined-prophoto-rgb/table-1 steps predefined-prophoto-rgb/prose-6
   #10d5453a22300ef6
-predefined-prophoto-rgb/data-1 steps predefined-prophoto-rgb/prose-6, helper:TheTransferOf; issue prophoto-of-negative-components
+predefined-prophoto-rgb/data-1 steps helper:TheTransferOf, predefined-prophoto-rgb/prose-6
   #9c06efc0e85de861
 predefined-prophoto-rgb/prose-7 reader
   Visualization of the prophoto-rgb color space in Oklch. The primaries and
@@ -932,7 +932,7 @@ HTML-compatible-serialization-of-srgb/prose-3 steps HTML-compatible-serializatio
   #881d2cfec130ee93
 HTML-compatible-serialization-of-srgb/prose-4 steps HTML-compatible-serialization-of-srgb/prose-1
   #54b68282a56d9191
-color-serialization-html-compatible-serialization-is-requested steps HTML-compatible-serialization-of-srgb/prose-1
+color-serialization-html-compatible-serialization-is-requested steps HTML-compatible-serialization-of-srgb/prose-7
   #55a68aa0f07e429f
 HTML-compatible-serialization-of-srgb/prose-5 steps HTML-compatible-serialization-of-srgb/prose-6
   #2cb7bd4832821ad2

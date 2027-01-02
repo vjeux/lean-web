@@ -12,7 +12,7 @@ clause data-url-processor: The `data:` URL processor, given _dataURL_ (a URL), r
     let body = PercentDecodeAScalarValueString(encodedBody)
     if EndsInSemicolonSpacesAndBase64(mimeType) is true then
       let stringBody = IsomorphicDecode(body)
-      set body = ForgivingBase64Decode(stringBody)
+      set body = ForgivingBase64Decode(stringBody) -- [svg2: ConformingSVGViewers/requirement-7]
       if body is ~failure~ then return ~failure~
       set mimeType = #substring(mimeType, 0, StringLength(mimeType) - 6)
       set mimeType = WithoutTrailing(mimeType, <U+0020 SPACE>)

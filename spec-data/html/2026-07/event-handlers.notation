@@ -94,7 +94,7 @@ prose event-handler-content-attributes: An event handler content attribute is a 
   operation IsTheNameOfAnEventHandlerContentAttribute(element, localName)
     if StartsWith(localName, "on") is false then return false
     if IsAnSVGElement(element) is true and localName is one of ("onbegin", "onend", "onrepeat") then return DoesAnAnimationEventAttributeCount(element, localName)
-    if IsAnSVGElement(element) is true then return IsAnEventAttribute(element, localName)
+    if IsAnSVGElement(element) is true then return IsAnEventAttribute(element, localName) -- [svg2: EventAttributes/prose-1, TermEventAttribute]
     if element is an Object with slot [[MathMLElement]] then return IsAnAttributeFromTheMixin("GlobalEventHandlers", "MathMLElement", localName)
     if element is not an Object with slot [[HTMLElement]] then return false
     if IsAnHTMLElementNamedOneOf(element, « "body", "frameset" ») is true and IsAnAttributeFromTheMixin("WindowEventHandlers", "HTMLBodyElement", localName) is true then return true
@@ -131,7 +131,7 @@ clause deactivate-an-event-handler: To deactivate an event handler given an `Eve
     set eventHandler.[[value]] = null
     let listener = eventHandler.[[listener]]
     if listener is not null then perform RemoveAnEventListener(eventTarget, listener)
-    set eventHandler.[[listener]] = null
+    set eventHandler.[[listener]] = null -- [svg2: EventAttributes/requirement-2]
 
 clause erase-all-event-listeners-and-handlers: To erase all event listeners and handlers given an `EventTarget` object _eventTarget_, run these steps:
 
@@ -148,8 +148,8 @@ clause activate-an-event-handler: To activate an event handler given an `EventTa
     let eventHandler = TheEventHandlerIn(handlerMap, name)
     if eventHandler.[[listener]] is not null then return ~unused~
     let callback = ! AnEventListenerThatRunsTheEventHandler(eventTarget, name)
-    let listener = event listener { [[type]]: TheEventHandlerEventTypeOf(eventTarget, name), [[callback]]: callback, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false }
-    perform AddAnEventListener(eventTarget, listener)
+    let listener = event listener { [[type]]: TheEventHandlerEventTypeOf(eventTarget, name), [[callback]]: callback, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false } -- [svg11: SVGEvents/prose-9]
+    perform AddAnEventListener(eventTarget, listener) -- [svg2: EventAttributes/requirement-1]
     set eventHandler.[[listener]] = listener
 
 helper activate-an-event-handler#4: “a Web IDL `EventListener` instance representing a reference to a function of one argument …. The `EventListener`'s callback context can be arbitrary”: it is the settings object of _eventTarget_'s realm, and the function is of that realm, too, whose global object has the event as its current one while the handler runs (DOM §2.9, inner invoke, steps 8 and 9)
@@ -172,7 +172,7 @@ clause the-event-handler-processing-algorithm: The event handler processing algo
       if specialErrorEventHandling is true then
         let returnValue = ? InvokeACallbackFunction(callback, « event.[[message]], event.[[filename]], event.[[lineno]], event.[[colno]], event.[[error]] », "rethrow", event.[[currentTarget]])
       else
-        let returnValue = ? InvokeACallbackFunction(callback, « event », "rethrow", event.[[currentTarget]])
+        let returnValue = ? InvokeACallbackFunction(callback, « event », "rethrow", event.[[currentTarget]]) -- [svg2: AnimationEvents/prose-3]
     in parts
       if event is an Object with slot [[BeforeUnloadEvent]] and event.[[type]] is "beforeunload" then
         if returnValue is not null then
@@ -234,7 +234,7 @@ clause getting-the-current-value-of-the-event-handler: When the user agent is to
             else
               return ParseText("event", symbol |FormalParameters[~Yield, ~Await]|)
         let functionBody = closure()
-          return TheFunctionBodyIn(body)
+          return TheFunctionBodyIn(body) -- [svg2: EventAttributes/prose-3]
         let thisMode = closure()
           return ~non-lexical-this~
         let theScope = closure()

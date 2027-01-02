@@ -2518,6 +2518,8 @@ What the browsers still have of what SVG 2 left out. The same three ran `tests/p
 | – | `glyph-orientation-vertical` (§10.7.3) | has none | has none | has it | |
 | – | `currentView` of an `svg` (§5.11.2) | has none | has none | has it | |
 | – | `color-rendering` (§11.7.2) | has it | has none | has none | |
+| – | `dominant-baseline` is `use-script`, `no-change` or `reset-size` (§10.9.2), which SVG 2, §11.10.2.5 has taken out | has them | has none | has none | |
+| – | `alignment-baseline` is `before-edge` or `after-edge` (§10.9.2), which SVG 2, §11.10.2.6 has taken out | has them | has none | has them | |
 | – | The address of a picture can end in `#svgView(viewBox(0,0,2,2);transform(translate(9)))`, and both count (§17.3.2; `old-files`) | as the text says | leaves out the `transform` | not asked | |
 | – | `#svgView(viewTarget(r);viewBox(0,0,2,2))` shows the part (§17.3.2; `old-files-again`) | as the text says | takes the whole for wrong | as the text says | |
 | – | `zoomAndPan` of an `svg` can't be set to 0 (§4.5.29; `svg-fonts`, set to 0) | takes 0, and writes `disable` | a RangeError | a NoModificationAllowedError, also for 1 and 2 | |

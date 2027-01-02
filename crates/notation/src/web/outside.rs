@@ -664,11 +664,7 @@ impl<'a> Outside<'a> {
         }
         let is_named =
             |other: &&Web| marked.values().any(|(mark, _)| mark.contains(&format!("text {}#", other.name)));
-        let numbered = Numbered::of(web, self.library.webs.iter().filter(is_named))?;
-        if !self.is_counting && !self.is_marking.load(std::sync::atomic::Ordering::Relaxed) {
-            let of = |unit: &str| marked.get(unit).map(|(mark, _)| marks(mark)).transpose();
-            numbered.check(of).with_context(|| format!("in the notation of {name}"))?;
-        }
+        let others_named: Vec<&Web> = self.library.webs.iter().filter(is_named).collect();
         let mut out: Vec<Read> = Vec::new();
         let mut counts: BTreeMap<(String, &'static str), usize> = BTreeMap::new();
         let mut number_under = |heading: &str, kind: &'static str| {
@@ -779,6 +775,18 @@ impl<'a> Outside<'a> {
         let title = web.title.rsplit_once(", ").map_or(web.title.as_str(), |(title, _)| title);
         let known = self.known.with(ids, &web.book, |heading| heading == title);
         let quoted: Vec<BTreeSet<usize>> = entries.iter().map(|entry| quoted_by(page, entry)).collect();
+        // A mark can name the sentence of an entry where a heading has several.
+        let unit_at: BTreeMap<usize, &str> =
+            found.iter().filter_map(|(unit, _, _, at)| Some(((*at)?, unit.unit.as_str()))).collect();
+        let quoting = entries.iter().zip(&quoted).filter_map(|(entry, quoted)| {
+            let unit = quoted.iter().find_map(|at| unit_at.get(at))?;
+            Some((super::numbered::line_of(entry), unit.to_string()))
+        });
+        let numbered = Numbered::of(web, others_named.into_iter(), &quoting.collect())?;
+        if !self.is_counting && !self.is_marking.load(std::sync::atomic::Ordering::Relaxed) {
+            let of = |unit: &str| marked.get(unit).map(|(mark, _)| marks(mark)).transpose();
+            numbered.check(of).with_context(|| format!("in the notation of {name}"))?;
+        }
         let idl = all_idl(self.library)?;
         let is_an_attribute =
             |id: &str| matches!(idl.said.get(&format!("{name}#{id}")), Some(idl::Said::Field(_)));

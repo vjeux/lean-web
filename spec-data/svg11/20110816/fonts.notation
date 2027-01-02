@@ -217,7 +217,7 @@ prose FontFaceElement: Same syntax and semantics as the 'font-weight' descriptor
 
   operation TheWeightsOfAFontFace(face)
     let weights = « »
-    for each value in TheDescribedValuesOf(face, "font-weight", "all")
+    for each value in TheDescribedValuesOf(face, "font-weight", "all") -- [FontFaceElement/prose-56]
       if IsAWeightOfAFontFace(value) is true then #append(value, weights)
     if #isEmpty(weights) then return « "all" » else return weights
 
@@ -242,7 +242,7 @@ prose FontFaceElement: Same syntax and semantics as the 'font-stretch' descripto
 
   operation TheStretchesOfAFontFace(face)
     let stretches = « »
-    for each value in TheDescribedValuesOf(face, "font-stretch", "normal")
+    for each value in TheDescribedValuesOf(face, "font-stretch", "normal") -- [FontFaceElement/prose-62]
       if IsAStretchOfAFontFace(value) is true then #append(value, stretches)
     if #isEmpty(stretches) then return « "normal" » else return stretches
 
@@ -375,7 +375,7 @@ prose GlyphElement: The definition of the outline of a glyph, using the same syn
 prose GlyphElement: The resulting, transformed path specification is rendered as if it were a 'path' element, using the styling properties that apply to the characters which correspond to the given glyph, and ignoring any styling properties specified on the 'font' element or the 'glyph' element.
 
   operation TheGlyphOfAnSVGFont(font, glyph, element)
-    let outline = NewPath()
+    let outline = NewPath() -- [GlyphElement/prose-1]
     if glyph is not null then set outline = TheOutlineOfAnSVGGlyph(font, glyph, element)
     return Record { [[outline]]: outline, [[font]]: TheMetricsOfAnSVGFont(font, TheComputedFontSizeOf(element)), [[orientation]]: ~upright~, [[element]]: glyph }
 
