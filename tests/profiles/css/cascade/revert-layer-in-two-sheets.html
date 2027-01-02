@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>`revert-layer` in a layer within a layer, in the document's style sheet and in the one of a shadow tree</title>
+<!-- Chromium 159.0.8154.112 and Firefox 162.0.2 answer "armenian", and so do the steps. The process of WebKit 2413 (Linux, asked on Jan 1 2027) ends when the computed value is read. -->
+<style>@layer b { @layer d { #x.x { list-style-type: revert-layer } } }</style>
+<body>
+<div style="padding-left: 77px; list-style-type: square"><section id="x" class="x"></section></div>
+<script>
+const element = document.getElementById("x");
+element.attachShadow({ mode: "open" }).innerHTML = "<style>@layer { :host(#x) { list-style-type: armenian } } @layer b { @layer d { :host(#x) { list-style-type: revert-layer } } }</style><slot></slot>";
+const given = getComputedStyle(element).listStyleType;
+document.body.append(Object.assign(document.createElement("pre"), { textContent: JSON.stringify({ given }) }));
+</script>
