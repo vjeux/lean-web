@@ -812,6 +812,17 @@ the-textarea-element/requirement-6
     webkit {"printed":["a&b<i> 0"]}
 
 # The `style` element: when its block is updated, and when its `load` event comes (§4.2.6).
+the-style-element/prose-24
+  {"html":"<style id=s>a { }</style>","script":"s.onload = () => print('load'); await later(); print('over');"}
+    text {"printed":["load","over"]}
+    chromium {"printed":["load","over"]}
+    firefox {"printed":["load","over"]}
+    webkit {"printed":["load","over"]}
+  {"html":"","script":"const d = document.implementation.createHTMLDocument(''); d.open(); d.write('<style>a {'); const s = d.querySelector('style'); s.onload = () => print('load'); await later(); print('it is open'); s.append(' } b { }'); await later(); print('it has more text'); d.write('</style>'); await later(); print('over');"}
+    text {"printed":["it is open","it has more text","load","over"]}
+    chromium {"printed":["it is open","it has more text","load","over"]}
+    firefox {"printed":["it is open","it has more text","load","over"]}
+    webkit {"printed":["it is open","it has more text","load","over"]}
 the-style-element/prose-25
   {"html":"","script":"const s = document.createElement('style'); s.onload = () => print('load'); s.textContent = 'a { }'; await later(); print('in no document'); document.body.append(s); await later(); print('goes'); s.remove(); await later(); print('comes'); document.body.append(s); await later(); s.remove();"}
     text {"printed":["in no document","load","goes","comes","load"]}
@@ -833,6 +844,11 @@ the-style-element/prose-25
     chromium {"printed":["load","over"]}
     firefox {"printed":["load","over"]}
     webkit {"printed":["load","over"]}
+  {"html":"<p id=p></p>","script":"const s = document.createElement('style'); s.onload = () => print('load'); s.textContent = 'a { }'; document.body.append(s); await later(); print('moves'); p.moveBefore(s, null); await later(); print('over');"}
+    text {"printed":["load","moves","over"]}
+    chromium {"printed":["load","moves","load","over"]}
+    firefox {"printed":["load","moves","load","over"]}
+    webkit {"throws":"TypeError"}
 the-style-element/prose-26
   {"html":"","script":"const s = document.createElement('style'); s.onload = () => print('load'); document.body.append(s); await later(); print('a text'); s.append('a { }'); await later(); print('another one'); s.firstChild.data = 'b { }'; await later(); print('none'); s.textContent = ''; await later(); s.remove();"}
     text {"printed":["load","a text","load","another one","load","none","load"]}
