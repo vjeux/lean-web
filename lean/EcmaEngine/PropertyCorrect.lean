@@ -591,7 +591,7 @@ theorem array_index {o : Ref} {s : M.Str} {d : Ref} {b : Bool} {p : Property M.t
     (fun E _ => eval_field rfl full₁.value nofun) (.assert (at_ 11) (fun E _ => ?_) ?_)))
   · show Res.ok (match Prim.intOfNum x with | some (.ofNat _) => true | _ => false) σ₂ = _
     rw [hm]
-  refine .gives (at_ 12) (vs := [.str s]) (fun E _ => rfl) (Keys.index_of has.keys hp) fun y σ₃ ⟨k₂, e'⟩ => ?_
+  refine .gives (at_ 12) (vs := [.str s]) (fun E _ => rfl) (Keys.index_of has.keys hp).endsIn fun y σ₃ ⟨k₂, e'⟩ => ?_
   subst e'
   have full₂ := full₁.keeps k₂
   have kept := k₁.trans k₂
@@ -1044,7 +1044,7 @@ theorem put_in_property {ref o : Ref} {k : Key M.toSorts} {isNew : Bool} {v : La
   | true =>
     obtain ⟨x, s, hx, hs, rfl⟩ := hn
     refine .yes (at_ 19) (fun E _ => test_not (b := false) (test_isA (eval_field rfl hx nofun) rfl)) (.gives (at_ 20) (vs := [.num x]) (fun E _ => evalArgs_one (eval_field rfl hx nofun) rfl)
-      (Keys.key_of_number has.keys hs) fun y σ₁ ⟨e, hk⟩ => ?_)
+      (Keys.key_of_number has.keys hs).endsIn fun y σ₁ ⟨e, hk⟩ => ?_)
     subst e
     have there₁ : M.kind σ₁ ref ≠ none := by rw [kept_kind hk (there_of_kind there)]; exact there
     refine .unwrap (at_ 21) rfl (.put (at_ 22) (r := ref) (v := .str s) (fun E _ => rfl) (last ((alike_of_keeps hk).trans (alike_named there₁ _)) (kept_setField hk there _ _) ?_ rfl rfl rfl rfl))

@@ -1,19 +1,21 @@
 import EcmaEngine.Additions
 import EcmaEngine.PropertyCorrect
+import EcmaEngine.Canonical
 
 /-!
 # What stays in the store, whatever runs (§6.1.7.3)
 
 `Stays` has what the invariants of the essential internal methods say of the store itself: an object that can't be extended stays one, with its prototype and without the properties that it has not,
-and a property that is not configurable stays as it is, but for the value of one that can be written. Here every operation of the store is asked whether it keeps that: all but those that
-change [[Extensible]], [[Prototype]] and properties do, whatever they write, and these do under a condition, which the steps that call them have to see to.
+and a property that is not configurable stays as it is, but for the value of one that can be written. A String object has properties besides: the code units of its String (`unitOf`), which are in no store.
+Here every operation of the store is asked whether it keeps that: all but those that change [[Extensible]], [[Prototype]] and properties do, whatever they write, and these do under a condition, which the
+steps that call them have to see to.
 -/
 
 namespace EcmaEngine.Invariants
 
 open Ecma Ecma.Machine EcmaEngine.ShortcutCorrect EcmaEngine.Additions
 
-variable {M : Model} {σ σ₁ σ₂ σ' : M.Store}
+variable {M : Model} {P : Machine.Program} {σ σ₁ σ₂ σ' : M.Store}
 
 /-- What an attribute says of a property. -/
 def isFixed : Property M.toSorts → Bool
@@ -90,42 +92,139 @@ def IsClosed (σ : M.Store) (o : Ref) : Prop := M.field σ o n%"Extensible" = .b
 /-- There is an object at this address. -/
 def IsObject (σ : M.Store) (o : Ref) : Prop := M.kind σ o = some n%"Object"
 
-/-- The essential internal methods (§6.1.7.2, Table 4), and with [[Extensible]] and [[Prototype]] all fields that the invariants speak of. -/
+/-- The essential internal methods (§6.1.7.2, Table 4), and with [[Extensible]], [[Prototype]] and [[StringData]] all fields that the invariants speak of. -/
 def isGuarded (f : Name) : Bool :=
   Nat.beq f n%"Extensible" || Nat.beq f n%"Prototype" || Nat.beq f n%"GetPrototypeOf" || Nat.beq f n%"SetPrototypeOf" || Nat.beq f n%"IsExtensible" || Nat.beq f n%"PreventExtensions" ||
-    Nat.beq f n%"GetOwnProperty" || Nat.beq f n%"DefineOwnProperty" || Nat.beq f n%"HasProperty" || Nat.beq f n%"Get" || Nat.beq f n%"Set" || Nat.beq f n%"Delete" || Nat.beq f n%"OwnPropertyKeys"
+    Nat.beq f n%"GetOwnProperty" || Nat.beq f n%"DefineOwnProperty" || Nat.beq f n%"HasProperty" || Nat.beq f n%"Get" || Nat.beq f n%"Set" || Nat.beq f n%"Delete" || Nat.beq f n%"OwnPropertyKeys" || Nat.beq f n%"StringData"
 
-/-- An object that has the properties that are in the store, and no others, and can be extended when the store says so: its [[GetOwnProperty]] and [[IsExtensible]] are those of ordinary objects, and it has
-the "corresponding internal slot named [[Extensible]]" (§10.1). -/
-structure IsPlain (σ : M.Store) (o : Ref) : Prop where
-  owns : M.field σ o n%"GetOwnProperty" = .absent
+/-- The program reads Numbers in keys in a way that is settled (`Canon`): the steps behind CanonicalNumericIndexString only calculate, and no |StringNumericLiteral| has an early error, whatever the parser makes
+of it. -/
+structure ReadsNumbers (P : Machine.Program) : Prop where
+  steady : ∀ g ∈ [n%"Number::toString", n%"RoundMVResult"], Steady P g
+  rules : ∀ table n r n', P.sdos.find? n%"StringNumericValue" = some table → findRule table n = some (r, n') → Steady P r.proc
+  settled : IsSettled P
+  early : ∀ {M : Model} (t : M.Str) (root : ParseNode) (tree : Ref), parsedNumber P t = .ok root → earlyErrorClosures (M := M) P tree (root.earlyErrorNodes false []) = []
+  points : Points.HasPoints P
+
+/-- The property that a String has for a key that is one of its indices (§10.4.3.5): one code unit, which can't be changed. -/
+noncomputable def unitOf (P : Machine.Program) (s : M.Str) : Key M.toSorts → Option (Property M.toSorts)
+  | .str t => match indexIn (canonOf P t) with
+    | some i => match Nat.blt i (M.strLength s) with
+      | true => some (.data ⟨.str (M.strSub s i (i + 1)), rfl⟩ false true false)
+      | false => none
+    | none => none
+  | .sym _ => none
+
+/-- The property that a String object has for a key besides those in the store (§10.4.3). -/
+noncomputable def indexOf (P : Machine.Program) (σ : M.Store) (o : Ref) (k : Key M.toSorts) : Option (Property M.toSorts) :=
+  match M.field σ o n%"GetOwnProperty", M.field σ o n%"StringData" with
+  | .alg g, .str s => match Nat.beq g n%"String exotic object.[[GetOwnProperty]]" with
+    | true => unitOf P s k
+    | false => none
+  | _, _ => none
+
+/-- The own property of an object whose [[GetOwnProperty]] is the one of ordinary objects or of String objects. -/
+noncomputable def own (P : Machine.Program) (σ : M.Store) (o : Ref) (k : Key M.toSorts) : Option (Property M.toSorts) := (M.prop σ o k).or (indexOf P σ o k)
+
+/-- Whether the [[GetOwnProperty]] of an object says what is in the store, and the indices of its String when it is a String object. -/
+def Owns (P : Machine.Program) (σ : M.Store) (o : Ref) : Prop := M.field σ o n%"GetOwnProperty" = .absent ∨
+  ReadsNumbers P ∧ M.field σ o n%"GetOwnProperty" = .alg n%"String exotic object.[[GetOwnProperty]]" ∧ ∃ s, M.field σ o n%"StringData" = .str s
+
+/-- What has a field is there. -/
+theorem there_of_field {o : Ref} {f : Name} (h : M.field σ o f ≠ .absent) : There σ o := fun hn => h (by
+  rw [M.laws.fields_eq, show M.fields σ o = [] from congrArg Contents.fields hn]; rfl)
+
+/-- A code unit of a String is a data property, and fixed. -/
+theorem unitOf_data {s : M.Str} {k : Key M.toSorts} {p : Property M.toSorts} (h : unitOf P s k = some p) : ∃ v, p = .data v false true false := by
+  unfold unitOf at h
+  repeat' split at h
+  · cases h; exact ⟨_, rfl⟩
+  all_goals cases h
+
+/-- A key that is no index of a String has no unit. -/
+theorem unitOf_none {s t : M.Str} (h : ∀ i, indexIn (canonOf P t) = some i → M.strLength s ≤ i) : unitOf P s (.str t) = none := by
+  unfold unitOf
+  simp only
+  cases hi : indexIn (canonOf P t) with
+  | none => rfl
+  | some i =>
+    have hb : Nat.blt i (M.strLength s) = false := by rw [← Bool.not_eq_true]; exact fun hb => absurd (Nat.le_of_ble_eq_true hb) (Nat.not_le_of_lt (Nat.lt_succ_of_le (h i hi)))
+    simp only [hb]
+
+theorem unitOf_at {s t : M.Str} {i : Nat} (h : indexIn (canonOf P t) = some i) (hi : i < M.strLength s) : unitOf P s (.str t) = some (.data ⟨.str (M.strSub s i (i + 1)), rfl⟩ false true false) := by
+  have hb : Nat.blt i (M.strLength s) = true := Nat.ble_eq_true_of_le hi
+  unfold unitOf
+  simp only [h, hb]
+
+theorem indexOf_unit {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (h : indexOf P σ o k = some p) : ∃ s, M.field σ o n%"StringData" = .str s ∧ unitOf P s k = some p := by
+  unfold indexOf at h
+  split at h
+  · next hs => split at h <;> first | exact ⟨_, hs, h⟩ | cases h
+  · cases h
+
+theorem indexOf_string {o : Ref} {s : M.Str} (h : M.field σ o n%"GetOwnProperty" = .alg n%"String exotic object.[[GetOwnProperty]]") (hs : M.field σ o n%"StringData" = .str s) (k : Key M.toSorts) :
+    indexOf P σ o k = unitOf P s k := by unfold indexOf; rw [h, hs]
+
+theorem indexOf_fixed {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (h : indexOf P σ o k = some p) : isFixed p = true := by
+  obtain ⟨s, _, h⟩ := indexOf_unit h
+  obtain ⟨v, rfl⟩ := unitOf_data h; rfl
+
+theorem indexOf_ordinary {o : Ref} (h : M.field σ o n%"GetOwnProperty" = .absent) (k : Key M.toSorts) : indexOf P σ o k = none := by unfold indexOf; rw [h]
+
+theorem own_ordinary {o : Ref} (h : M.field σ o n%"GetOwnProperty" = .absent) (k : Key M.toSorts) : own P σ o k = M.prop σ o k := by unfold own; rw [indexOf_ordinary h, Option.or_none]
+
+theorem own_prop {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (h : M.prop σ o k = some p) : own P σ o k = some p := by unfold own; rw [h]; rfl
+
+theorem own_none {o : Ref} {k : Key M.toSorts} : own P σ o k = none ↔ M.prop σ o k = none ∧ indexOf P σ o k = none := by unfold own; exact Option.or_eq_none_iff
+
+/-- A property that isn't in the store is an index of a String, and fixed. -/
+theorem own_index {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (h : M.prop σ o k = none) (hp : own P σ o k = some p) : indexOf P σ o k = some p := by unfold own at hp; rw [h] at hp; exact hp
+
+theorem indexOf_same {o : Ref} (h : M.field σ' o n%"GetOwnProperty" = M.field σ o n%"GetOwnProperty") (h' : M.field σ' o n%"StringData" = M.field σ o n%"StringData") (k : Key M.toSorts) : indexOf P σ' o k = indexOf P σ o k := by
+  unfold indexOf; rw [h, h']
+
+/-- An object whose properties are those of `own`, and that can be extended when the store says so: its [[GetOwnProperty]] is that of ordinary objects or of String objects, its [[IsExtensible]] that of
+ordinary ones, and it has the "corresponding internal slot named [[Extensible]]" (§10.1). A String object has nothing in the store for an index of its String. -/
+structure IsPlain (P : Machine.Program) (σ : M.Store) (o : Ref) : Prop where
+  owns : Owns P σ o
   asks : M.field σ o n%"IsExtensible" = .absent
   slot : ∃ b, M.field σ o n%"Extensible" = .bool b
+  apart : ∀ k, indexOf P σ o k ≠ none → M.prop σ o k = none
 
 /-- What the store `σ'` keeps of every object that there is in `σ`. -/
-structure Stays (σ σ' : M.Store) : Prop where
+structure Stays (P : Machine.Program) (σ σ' : M.Store) : Prop where
   kind : ∀ r, M.kind σ r ≠ none → M.kind σ' r = M.kind σ r
   method : ∀ o f, IsObject σ o → isGuarded f = true → f ≠ n%"Extensible" → f ≠ n%"Prototype" → M.field σ' o f = M.field σ o f
   extensible : ∀ o, IsObject σ o → M.field σ' o n%"Extensible" = M.field σ o n%"Extensible" ∨ IsClosed σ' o
   prototype : ∀ o, IsObject σ o → IsClosed σ o → M.field σ' o n%"Prototype" = M.field σ o n%"Prototype"
-  absent : ∀ o k, IsObject σ o → IsPlain σ o → IsClosed σ o → M.prop σ o k = none → M.prop σ' o k = none
-  fixed : ∀ o k p, IsObject σ o → IsPlain σ o → M.prop σ o k = some p → isFixed p = true → ∃ p', M.prop σ' o k = some p' ∧ IsStill p p'
+  absent : ∀ o k, IsObject σ o → IsPlain P σ o → IsClosed σ o ∨ indexOf P σ o k ≠ none → M.prop σ o k = none → M.prop σ' o k = none
+  fixed : ∀ o k p, IsObject σ o → IsPlain P σ o → M.prop σ o k = some p → isFixed p = true → ∃ p', M.prop σ' o k = some p' ∧ IsStill p p'
   keys : ∀ r, (M.propKeys σ r).Nodup → (M.propKeys σ' r).Nodup
 
-theorem Stays.closed (h : Stays σ σ') (o : Ref) (ho : IsObject σ o) (hc : IsClosed σ o) : IsClosed σ' o := (h.extensible o ho).elim (fun e => e.trans hc) id
+theorem Stays.closed (h : Stays P σ σ') (o : Ref) (ho : IsObject σ o) (hc : IsClosed σ o) : IsClosed σ' o := (h.extensible o ho).elim (fun e => e.trans hc) id
 
 theorem IsObject.there {o : Ref} (h : IsObject σ o) : There σ o := there_of_kind (by rw [show M.kind σ o = _ from h]; exact nofun)
 
-theorem Stays.object (h : Stays σ σ') {o : Ref} (ho : IsObject σ o) : IsObject σ' o := (h.kind o (by rw [show M.kind σ o = _ from ho]; exact nofun)).trans ho
+theorem Stays.object (h : Stays P σ σ') {o : Ref} (ho : IsObject σ o) : IsObject σ' o := (h.kind o (by rw [show M.kind σ o = _ from ho]; exact nofun)).trans ho
 
-theorem Stays.plain (h : Stays σ σ') {o : Ref} (ho : IsObject σ o) (hp : IsPlain σ o) : IsPlain σ' o :=
-  ⟨(h.method o _ ho (by decide) (by decide) (by decide)).trans hp.owns, (h.method o _ ho (by decide) (by decide) (by decide)).trans hp.asks,
-    (h.extensible o ho).elim (fun e => hp.slot.imp fun _ h => e.trans h) fun hc => ⟨_, hc⟩⟩
+theorem Stays.index (h : Stays P σ σ') {o : Ref} (ho : IsObject σ o) (k : Key M.toSorts) : indexOf P σ' o k = indexOf P σ o k :=
+  indexOf_same (h.method o _ ho (by decide) (by decide) (by decide)) (h.method o _ ho (by decide) (by decide) (by decide)) k
 
-theorem Stays.refl (σ : M.Store) : Stays σ σ :=
+theorem Owns.same {o : Ref} (hp : Owns P σ o) (h : M.field σ' o n%"GetOwnProperty" = M.field σ o n%"GetOwnProperty") (h' : M.field σ' o n%"StringData" = M.field σ o n%"StringData") : Owns P σ' o := by
+  unfold Owns; rw [h, h']; exact hp
+
+theorem Stays.owns (h : Stays P σ σ') {o : Ref} (ho : IsObject σ o) (hp : Owns P σ o) : Owns P σ' o :=
+  hp.same (h.method o _ ho (by decide) (by decide) (by decide)) (h.method o _ ho (by decide) (by decide) (by decide))
+
+theorem Stays.plain (h : Stays P σ σ') {o : Ref} (ho : IsObject σ o) (hp : IsPlain P σ o) : IsPlain P σ' o :=
+  ⟨h.owns ho hp.owns, (h.method o _ ho (by decide) (by decide) (by decide)).trans hp.asks,
+    (h.extensible o ho).elim (fun e => hp.slot.imp fun _ h => e.trans h) fun hc => ⟨_, hc⟩,
+    fun k hk => by rw [h.index ho] at hk; exact h.absent o k ho hp (.inr hk) (hp.apart k hk)⟩
+
+theorem Stays.refl (σ : M.Store) : Stays P σ σ :=
   ⟨fun _ _ => rfl, fun _ _ _ _ _ _ => rfl, fun _ _ => .inl rfl, fun _ _ _ => rfl, fun _ _ _ _ _ h => h, fun _ _ p _ _ h hf => ⟨p, h, .refl hf⟩, fun _ h => h⟩
 
-theorem Stays.trans (h : Stays σ σ₁) (h' : Stays σ₁ σ₂) : Stays σ σ₂ where
+theorem Stays.trans (h : Stays P σ σ₁) (h' : Stays P σ₁ σ₂) : Stays P σ σ₂ where
   kind r hr := (h'.kind r (by rw [h.kind r hr]; exact hr)).trans (h.kind r hr)
   method o f ho hf he hp := (h'.method o f (h.object ho) hf he hp).trans (h.method o f ho hf he hp)
   extensible o ho := by
@@ -135,14 +234,14 @@ theorem Stays.trans (h : Stays σ σ₁) (h' : Stays σ₁ σ₂) : Stays σ σ�
       · exact .inr (e.trans hc)
     · exact .inr hc
   prototype o ho hc := (h'.prototype o (h.object ho) (h.closed o ho hc)).trans (h.prototype o ho hc)
-  absent o k ho hl hc hk := h'.absent o k (h.object ho) (h.plain ho hl) (h.closed o ho hc) (h.absent o k ho hl hc hk)
+  absent o k ho hl hc hk := h'.absent o k (h.object ho) (h.plain ho hl) (hc.imp (h.closed o ho) fun hi => by rw [h.index ho]; exact hi) (h.absent o k ho hl hc hk)
   fixed o k p ho hl hp hf := by
     obtain ⟨p', hp', hs⟩ := h.fixed o k p ho hl hp hf
     obtain ⟨p'', hp'', hs'⟩ := h'.fixed o k p' (h.object ho) (h.plain ho hl) hp' hs.fixed
     exact ⟨p'', hp'', hs.trans hs'⟩
   keys r hr := h'.keys r (h.keys r hr)
 
-theorem Stays.of_keeps (h : Keeps σ σ') (hk : ∀ r, (M.propKeys σ r).Nodup → (M.propKeys σ' r).Nodup) : Stays σ σ' where
+theorem Stays.of_keeps (h : Keeps σ σ') (hk : ∀ r, (M.propKeys σ r).Nodup → (M.propKeys σ' r).Nodup) : Stays P σ σ' where
   kind _ hr := Properties.kept_kind h (there_of_kind hr)
   method _ f ho _ _ _ := Properties.kept_field h ho.there f
   extensible _ ho := .inl (Properties.kept_field h ho.there _)
@@ -151,9 +250,9 @@ theorem Stays.of_keeps (h : Keeps σ σ') (hk : ∀ r, (M.propKeys σ r).Nodup �
   fixed _ k p ho _ hp hf := ⟨p, (Properties.kept_prop h ho.there k).trans hp, .refl hf⟩
   keys := hk
 
-theorem Stays.of_same (h : M.Same σ σ') : Stays σ σ' := .of_keeps (fun r _ => h r) fun r hr => by rw [show M.propKeys σ' r = M.propKeys σ r from congrArg Contents.propKeys (h r)]; exact hr
+theorem Stays.of_same (h : M.Same σ σ') : Stays P σ σ' := .of_keeps (fun r _ => h r) fun r hr => by rw [show M.propKeys σ' r = M.propKeys σ r from congrArg Contents.propKeys (h r)]; exact hr
 
-theorem Stays.of_grows (h : Grows σ σ') : Stays σ σ' := .of_keeps h.keeps h.keys
+theorem Stays.of_grows (h : Grows σ σ') : Stays P σ σ' := .of_keeps h.keeps h.keys
 
 /-! ## Writes to one address -/
 
@@ -164,9 +263,9 @@ theorem Stays.of_changed {r : Ref} {c : Contents M.toSorts} (h : M.Changed σ σ
     (method : IsObject σ r → ∀ f, isGuarded f = true → f ≠ n%"Extensible" → f ≠ n%"Prototype" → (find? f c.fields).getD .absent = M.field σ r f)
     (extensible : IsObject σ r → (find? n%"Extensible" c.fields).getD .absent = M.field σ r n%"Extensible" ∨ (find? n%"Extensible" c.fields).getD .absent = .bool false)
     (prototype : IsObject σ r → IsClosed σ r → (find? n%"Prototype" c.fields).getD .absent = M.field σ r n%"Prototype")
-    (absent : IsObject σ r → IsPlain σ r → IsClosed σ r → ∀ k, M.prop σ r k = none → c.prop k = none)
-    (fixed : IsObject σ r → IsPlain σ r → ∀ k p, M.prop σ r k = some p → isFixed p = true → ∃ p', c.prop k = some p' ∧ IsStill p p')
-    (keys : (M.propKeys σ r).Nodup → c.propKeys.Nodup) : Stays σ σ' := by
+    (absent : IsObject σ r → IsPlain P σ r → ∀ k, IsClosed σ r ∨ indexOf P σ r k ≠ none → M.prop σ r k = none → c.prop k = none)
+    (fixed : IsObject σ r → IsPlain P σ r → ∀ k p, M.prop σ r k = some p → isFixed p = true → ∃ p', c.prop k = some p' ∧ IsStill p p')
+    (keys : (M.propKeys σ r).Nodup → c.propKeys.Nodup) : Stays P σ σ' := by
   have at_ : M.contents σ' r = c := by rw [h r, ite_eq_left rfl]
   have other {s : Ref} (ne : s ≠ r) : M.contents σ' s = M.contents σ s := by rw [h s, ite_eq_right ne]
   refine ⟨fun s _ => ?_, fun s f hs hf he hp => ?_, fun s hs => ?_, fun s hs hc => ?_, fun s k hs hl hc hn => ?_, fun s k p hs hl hp hf => ?_, fun s hs => ?_⟩ <;> by_cases e : s = r
@@ -178,7 +277,7 @@ theorem Stays.of_changed {r : Ref} {c : Contents M.toSorts} (h : M.Changed σ σ
   · left; rw [field_of σ', other e, ← field_of σ]
   · subst e; rw [field_of σ', at_]; exact prototype hs hc
   · rw [field_of σ', other e]; exact (field_of σ s _).symm
-  · subst e; exact (congrFun (congrArg Contents.prop at_) k).trans (absent hs hl hc k hn)
+  · subst e; exact (congrFun (congrArg Contents.prop at_) k).trans (absent hs hl k hc hn)
   · exact (congrFun (congrArg Contents.prop (other e)) k).trans hn
   · subst e
     obtain ⟨p', h₁, h₂⟩ := fixed hs hl k p hp hf
@@ -188,8 +287,8 @@ theorem Stays.of_changed {r : Ref} {c : Contents M.toSorts} (h : M.Changed σ σ
   · show (M.contents σ' s).propKeys.Nodup; rw [other e]; exact hs
 
 /-- A write to what was no object when the activation got control, whatever it is. -/
-theorem Stays.elsewhere (h : Stays σ σ₁) {r : Ref} {c : Contents M.toSorts} (hn : M.kind σ r ≠ some n%"Object") (hc : M.Changed σ₁ σ₂ r c) (hk : c.kind = M.kind σ₁ r)
-    (keys : (M.propKeys σ₁ r).Nodup → c.propKeys.Nodup) : Stays σ σ₂ := by
+theorem Stays.elsewhere (h : Stays P σ σ₁) {r : Ref} {c : Contents M.toSorts} (hn : M.kind σ r ≠ some n%"Object") (hc : M.Changed σ₁ σ₂ r c) (hk : c.kind = M.kind σ₁ r)
+    (keys : (M.propKeys σ₁ r).Nodup → c.propKeys.Nodup) : Stays P σ σ₂ := by
   have other {s : Ref} (ne : s ≠ r) : M.contents σ₂ s = M.contents σ₁ s := by rw [hc s, ite_eq_right ne]
   have ne {s : Ref} (hs : IsObject σ s) : s ≠ r := by rintro rfl; exact hn hs
   have field {s : Ref} (hs : IsObject σ s) (f : Name) : M.field σ₂ s f = M.field σ₁ s f := by rw [field_of σ₂, other (ne hs)]; exact (field_of σ₁ s f).symm
@@ -210,7 +309,7 @@ theorem Stays.elsewhere (h : Stays σ σ₁) {r : Ref} {c : Contents M.toSorts} 
 
 /-! ## Writes that no invariant speaks of -/
 
-theorem setField_stays {r : Ref} {f : Name} {v : Value M} (h : isGuarded f = false) : Stays σ (M.setField σ r f v) := by
+theorem setField_stays {r : Ref} {f : Name} {v : Value M} (h : isGuarded f = false) : Stays P σ (M.setField σ r f v) := by
   by_cases hk : M.kind σ r = none
   · exact .of_same ((M.laws.written_nowhere σ r hk).1 f v)
   have same (g : Name) (hg : isGuarded g = true) : (find? g (setIn f v (M.fields σ r))).getD .absent = M.field σ r g := by
@@ -219,7 +318,7 @@ theorem setField_stays {r : Ref} {f : Name} {v : Value M} (h : isGuarded f = fal
     (fun _ _ k p hp hf => ⟨p, hp, .refl hf⟩) id
 
 /-- A write to a Record, or to an object that the activation has just made. -/
-theorem setField_elsewhere (h : Stays σ σ₁) {r : Ref} (hn : M.kind σ r ≠ some n%"Object") {f : Name} {v : Value M} : Stays σ (M.setField σ₁ r f v) := by
+theorem setField_elsewhere (h : Stays P σ σ₁) {r : Ref} (hn : M.kind σ r ≠ some n%"Object") {f : Name} {v : Value M} : Stays P σ (M.setField σ₁ r f v) := by
   by_cases hk : M.kind σ₁ r = none
   · exact h.trans (.of_same ((M.laws.written_nowhere σ₁ r hk).1 f v))
   · exact h.elsewhere hn (M.laws.setField_eq σ₁ r f v hk) rfl id
@@ -245,7 +344,7 @@ theorem setProp_keys {r : Ref} {k : Key M.toSorts} (h : (M.propKeys σ r).Nodup)
     subst e
     exact List.any_eq_true.2 ⟨a, ha, key_refl a⟩
 
-theorem setProp_elsewhere (h : Stays σ σ₁) {r : Ref} (hn : M.kind σ r ≠ some n%"Object") {k : Key M.toSorts} {p : Property M.toSorts} : Stays σ (M.setProp σ₁ r k p) := by
+theorem setProp_elsewhere (h : Stays P σ σ₁) {r : Ref} (hn : M.kind σ r ≠ some n%"Object") {k : Key M.toSorts} {p : Property M.toSorts} : Stays P σ (M.setProp σ₁ r k p) := by
   by_cases hk : M.kind σ₁ r = none
   · exact h.trans (.of_same ((M.laws.written_nowhere σ₁ r hk).2.2.2.2.2.2.1 k p))
   · exact h.elsewhere hn (M.laws.setProp_eq σ₁ r k p hk) rfl setProp_keys
@@ -254,28 +353,28 @@ section
 variable (σ) (r : Ref)
 
 theorem rest_stays {c : Contents M.toSorts} (h : M.kind σ r = none → M.Same σ σ') (h' : M.kind σ r ≠ none → M.Changed σ σ' r c) (hk : c.kind = M.kind σ r) (hf : c.fields = M.fields σ r)
-    (hp : c.prop = M.prop σ r) (hq : c.propKeys = M.propKeys σ r := by rfl) : Stays σ σ' := by
+    (hp : c.prop = M.prop σ r) (hq : c.propKeys = M.propKeys σ r := by rfl) : Stays P σ σ' := by
   by_cases hn : M.kind σ r = none
   · exact .of_same (h hn)
   · have same (g : Name) : (find? g c.fields).getD .absent = M.field σ r g := by rw [hf]; exact (M.laws.fields_eq σ r g).symm
     exact .of_changed (h' hn) hk (fun _ g _ _ _ => same g) (fun _ => .inl (same _)) (fun _ _ => same _) (fun _ _ _ k h => by rw [hp]; exact h) (fun _ _ k p h hf => ⟨p, by rw [hp]; exact h, .refl hf⟩)
       fun h => by rw [hq]; exact h
 
-theorem setElems_stays (vs : List (Value M)) : Stays σ (M.setElems σ r vs) := rest_stays σ r (fun h => (M.laws.written_nowhere σ r h).2.1 vs) (M.laws.setElems_eq σ r vs) rfl rfl rfl
-theorem setElem_stays (i : Nat) (v : Value M) : Stays σ (M.setElem σ r i v) := rest_stays σ r (fun h => (M.laws.written_nowhere σ r h).2.2.2.1 i v) (M.laws.setElem_eq σ r i v) rfl rfl rfl
-theorem push_stays (v : Value M) : Stays σ (M.push σ r v) := rest_stays σ r (fun h => (M.laws.written_nowhere σ r h).2.2.2.2.1 v) (M.laws.push_eq σ r v) rfl rfl rfl
-theorem removeFirst_stays : Stays σ (M.removeFirst σ r) := rest_stays σ r (fun h => (M.laws.written_nowhere σ r h).2.2.2.2.2.1) (M.laws.removeFirst_eq σ r) rfl rfl rfl
-theorem setBinding_stays (n : M.Str) (b : Binding M.toSorts) : Stays σ (M.setBinding σ r n b) :=
+theorem setElems_stays (vs : List (Value M)) : Stays P σ (M.setElems σ r vs) := rest_stays σ r (fun h => (M.laws.written_nowhere σ r h).2.1 vs) (M.laws.setElems_eq σ r vs) rfl rfl rfl
+theorem setElem_stays (i : Nat) (v : Value M) : Stays P σ (M.setElem σ r i v) := rest_stays σ r (fun h => (M.laws.written_nowhere σ r h).2.2.2.1 i v) (M.laws.setElem_eq σ r i v) rfl rfl rfl
+theorem push_stays (v : Value M) : Stays P σ (M.push σ r v) := rest_stays σ r (fun h => (M.laws.written_nowhere σ r h).2.2.2.2.1 v) (M.laws.push_eq σ r v) rfl rfl rfl
+theorem removeFirst_stays : Stays P σ (M.removeFirst σ r) := rest_stays σ r (fun h => (M.laws.written_nowhere σ r h).2.2.2.2.2.1) (M.laws.removeFirst_eq σ r) rfl rfl rfl
+theorem setBinding_stays (n : M.Str) (b : Binding M.toSorts) : Stays P σ (M.setBinding σ r n b) :=
   rest_stays σ r (fun h => (M.laws.written_nowhere σ r h).2.2.2.2.2.2.2.2.1 n b) (M.laws.setBinding_eq σ r n b) rfl rfl rfl
-theorem removeBinding_stays (n : M.Str) : Stays σ (M.removeBinding σ r n) := rest_stays σ r (fun h => (M.laws.written_nowhere σ r h).2.2.2.2.2.2.2.2.2.1 n) (M.laws.removeBinding_eq σ r n) rfl rfl rfl
-theorem setSuspended_stays (fs : List (Frame M.toSorts)) : Stays σ (M.setSuspended σ r fs) :=
+theorem removeBinding_stays (n : M.Str) : Stays P σ (M.removeBinding σ r n) := rest_stays σ r (fun h => (M.laws.written_nowhere σ r h).2.2.2.2.2.2.2.2.2.1 n) (M.laws.removeBinding_eq σ r n) rfl rfl rfl
+theorem setSuspended_stays (fs : List (Frame M.toSorts)) : Stays P σ (M.setSuspended σ r fs) :=
   rest_stays σ r (fun h => (M.laws.written_nowhere σ r h).2.2.2.2.2.2.2.2.2.2 fs) (M.laws.setSuspended_eq σ r fs) rfl rfl rfl
 end
 
 /-! ## Writes that need a condition -/
 
 /-- [[Extensible]] becomes *false*. -/
-theorem setExtensible_stays {o : Ref} : Stays σ (M.setField σ o n%"Extensible" (.bool false)) := by
+theorem setExtensible_stays {o : Ref} : Stays P σ (M.setField σ o n%"Extensible" (.bool false)) := by
   by_cases hk : M.kind σ o = none
   · exact .of_same ((M.laws.written_nowhere σ o hk).1 _ _)
   have at_ (g : Name) : (find? g (setIn n%"Extensible" (.bool false) (M.fields σ o))).getD .absent = if g = n%"Extensible" then .bool false else M.field σ o g := by
@@ -286,7 +385,7 @@ theorem setExtensible_stays {o : Ref} : Stays σ (M.setField σ o n%"Extensible"
     (fun _ _ => (at_ _).trans (ite_eq_right (by decide))) (fun _ _ _ _ h => h) (fun _ _ k p hp hf => ⟨p, hp, .refl hf⟩) id
 
 /-- The prototype of an object that can be extended. -/
-theorem setPrototype_stays {o : Ref} {v : Value M} (h : ¬IsClosed σ o) : Stays σ (M.setField σ o n%"Prototype" v) := by
+theorem setPrototype_stays {o : Ref} {v : Value M} (h : ¬IsClosed σ o) : Stays P σ (M.setField σ o n%"Prototype" v) := by
   by_cases hk : M.kind σ o = none
   · exact .of_same ((M.laws.written_nowhere σ o hk).1 _ v)
   have other (g : Name) (hp : g ≠ n%"Prototype") : (find? g (setIn n%"Prototype" v (M.fields σ o))).getD .absent = M.field σ o g := by
@@ -297,25 +396,25 @@ theorem setPrototype_stays {o : Ref} {v : Value M} (h : ¬IsClosed σ o) : Stays
 theorem same_fields (o : Ref) (g : Name) : (find? g (M.contents σ o).fields).getD .absent = M.field σ o g := (M.laws.fields_eq σ o g).symm
 
 /-- A property of an object gets other attributes, or is new: the object can be extended when it is new, and one that is not configurable is still what it was. -/
-theorem setProp_stays {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (new : IsObject σ o → IsPlain σ o → M.prop σ o k = none → ¬IsClosed σ o)
-    (still : IsObject σ o → IsPlain σ o → ∀ q, M.prop σ o k = some q → isFixed q = true → IsStill q p) : Stays σ (M.setProp σ o k p) := by
+theorem setProp_stays {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (new : IsObject σ o → IsPlain P σ o → M.prop σ o k = none → ¬IsClosed σ o ∧ indexOf P σ o k = none)
+    (still : IsObject σ o → IsPlain P σ o → ∀ q, M.prop σ o k = some q → isFixed q = true → IsStill q p) : Stays P σ (M.setProp σ o k p) := by
   by_cases hk : M.kind σ o = none
   · exact .of_same ((M.laws.written_nowhere σ o hk).2.2.2.2.2.2.1 k p)
-  refine .of_changed (M.laws.setProp_eq σ o k p hk) rfl (fun _ g _ _ _ => same_fields o g) (fun _ => .inl (same_fields o _)) (fun _ _ => same_fields o _) (fun ho hl hc k' h => ?_) (fun ho hl k' q h hf => ?_)
+  refine .of_changed (M.laws.setProp_eq σ o k p hk) rfl (fun _ g _ _ _ => same_fields o g) (fun _ => .inl (same_fields o _)) (fun _ _ => same_fields o _) (fun ho hl k' hc h => ?_) (fun ho hl k' q h hf => ?_)
     setProp_keys
   · show (if M.keyIs k' k then some p else M.prop σ o k') = none
     rw [ite_eq_right]; exact h
-    intro e; rw [key_eq e] at h; exact new ho hl h hc
+    intro e; rw [key_eq e] at h hc; exact hc.elim (new ho hl h).1 fun hi => hi (new ho hl h).2
   · show ∃ p', (if M.keyIs k' k then some p else M.prop σ o k') = some p' ∧ _
     by_cases e : M.keyIs k' k = true
     · rw [ite_eq_left e]; exact ⟨p, rfl, still ho hl q (key_eq e ▸ h) hf⟩
     · rw [ite_eq_right e]; exact ⟨q, h, .refl hf⟩
 
 /-- A property that is configurable goes. -/
-theorem removeProp_stays {o : Ref} {k : Key M.toSorts} (h : IsObject σ o → IsPlain σ o → ∀ q, M.prop σ o k = some q → isFixed q = false) : Stays σ (M.removeProp σ o k) := by
+theorem removeProp_stays {o : Ref} {k : Key M.toSorts} (h : IsObject σ o → IsPlain P σ o → ∀ q, M.prop σ o k = some q → isFixed q = false) : Stays P σ (M.removeProp σ o k) := by
   by_cases hk : M.kind σ o = none
   · exact .of_same ((M.laws.written_nowhere σ o hk).2.2.2.2.2.2.2.1 k)
-  refine .of_changed (M.laws.removeProp_eq σ o k hk) rfl (fun _ g _ _ _ => same_fields o g) (fun _ => .inl (same_fields o _)) (fun _ _ => same_fields o _) (fun _ _ _ k' h' => ?_) (fun ho hl k' q h' hf => ?_)
+  refine .of_changed (M.laws.removeProp_eq σ o k hk) rfl (fun _ g _ _ _ => same_fields o g) (fun _ => .inl (same_fields o _)) (fun _ _ => same_fields o _) (fun _ _ k' _ h' => ?_) (fun ho hl k' q h' hf => ?_)
     fun h => h.sublist List.filter_sublist
   · show (if M.keyIs k' k then none else M.prop σ o k') = none
     split <;> first | rfl | exact h'

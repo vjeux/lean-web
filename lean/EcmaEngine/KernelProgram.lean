@@ -88,12 +88,29 @@ def mapping : List AlgId := [n%"CreateMappedArgumentsObject", n%"MakeArgGetter",
 /-- What finds the value in a part of a JSON text (`EcmaEngine.JsonCorrect`), and what Contains does for a node without a rule of its own. -/
 def reviving : List AlgId := [n%"ShallowestContainedJSONValue", n%"Contains@otherwise"]
 
-/-- What the proof of the invariants of the essential internal methods looks at step by step (`EcmaEngine.Invariants`), but for what is in `writing`: the internal methods of ordinary objects, arrays and
-immutable prototype exotic objects, and what they are made of. The shortcuts don't need them, so the texts after ES2026 may have other steps in them. -/
+/-- The internal methods of String objects and TypedArrays, and what they ask for. Which Number a key is comes first. -/
+def indexing : List AlgId := [n%"CanonicalNumericIndexString", n%"Number::toString", n%"ToNumber", n%"StringToNumber", n%"ParseText", n%"ToString", n%"ToIntegerOrInfinity", n%"IsCompatiblePropertyDescriptor",
+  n%"StringGetOwnProperty", n%"String exotic object.[[GetOwnProperty]]", n%"String exotic object.[[DefineOwnProperty]]", n%"String exotic object.[[OwnPropertyKeys]]",
+  n%"TypedArray.[[PreventExtensions]]", n%"TypedArray.[[GetOwnProperty]]", n%"TypedArray.[[HasProperty]]", n%"TypedArray.[[DefineOwnProperty]]", n%"TypedArray.[[Get]]", n%"TypedArray.[[Set]]",
+  n%"TypedArray.[[Delete]]", n%"TypedArray.[[OwnPropertyKeys]]", n%"TypedArrayGetElement", n%"TypedArraySetElement", n%"IsValidIntegerIndex", n%"IsTypedArrayFixedLength", n%"IsFixedLengthArrayBuffer",
+  n%"IsSharedArrayBuffer", n%"IsDetachedBuffer", n%"MakeTypedArrayWithBufferWitnessRecord", n%"IsTypedArrayOutOfBounds", n%"TypedArrayLength", n%"ArrayBufferByteLength", n%"TypedArrayElementSize"]
+
+/-- The internal methods of module namespaces, arguments objects and Proxies, and what those of Proxies ask for. -/
+def answering : List AlgId := [n%"module namespace exotic object.[[GetPrototypeOf]]", n%"module namespace exotic object.[[SetPrototypeOf]]", n%"module namespace exotic object.[[IsExtensible]]",
+  n%"module namespace exotic object.[[PreventExtensions]]", n%"module namespace exotic object.[[GetOwnProperty]]", n%"module namespace exotic object.[[DefineOwnProperty]]",
+  n%"module namespace exotic object.[[HasProperty]]", n%"module namespace exotic object.[[Get]]", n%"module namespace exotic object.[[Set]]", n%"module namespace exotic object.[[Delete]]",
+  n%"module namespace exotic object.[[OwnPropertyKeys]]", n%"arguments exotic object.[[GetOwnProperty]]", n%"arguments exotic object.[[DefineOwnProperty]]", n%"arguments exotic object.[[Get]]",
+  n%"arguments exotic object.[[Set]]", n%"arguments exotic object.[[Delete]]", n%"HasOwnProperty", n%"Get", n%"Set", n%"Proxy exotic object.[[GetPrototypeOf]]", n%"Proxy exotic object.[[SetPrototypeOf]]",
+  n%"Proxy exotic object.[[IsExtensible]]", n%"Proxy exotic object.[[PreventExtensions]]", n%"Proxy exotic object.[[GetOwnProperty]]", n%"Proxy exotic object.[[DefineOwnProperty]]",
+  n%"Proxy exotic object.[[HasProperty]]", n%"Proxy exotic object.[[Get]]", n%"Proxy exotic object.[[Set]]", n%"Proxy exotic object.[[Delete]]", n%"Proxy exotic object.[[OwnPropertyKeys]]",
+  n%"ValidateNonRevokedProxy", n%"GetMethod", n%"GetV", n%"FromPropertyDescriptor", n%"CreateListFromArrayLike"]
+
+/-- What the proof of the invariants of the essential internal methods looks at step by step (`EcmaEngine.Invariants`), but for what is in `writing`: the internal methods of all kinds of objects, and what they
+are made of. The shortcuts don't need them, so the texts after ES2026 may have other steps in them. -/
 def keeping : List AlgId := [n%"ordinary object.[[SetPrototypeOf]]", n%"OrdinarySetPrototypeOf", n%"ordinary object.[[PreventExtensions]]", n%"OrdinaryPreventExtensions", n%"ordinary object.[[HasProperty]]",
   n%"OrdinaryHasProperty", n%"ordinary object.[[Get]]", n%"OrdinaryGet", n%"ordinary object.[[Delete]]", n%"OrdinaryDelete", n%"ordinary object.[[OwnPropertyKeys]]", n%"OrdinaryOwnPropertyKeys",
   n%"ArraySetLength", n%"SetImmutablePrototype", n%"immutable prototype exotic object.[[SetPrototypeOf]]", n%"CreateIntrinsics", n%"MakeBasicObject", n%"ToPropertyDescriptor",
-  n%"CompletePropertyDescriptor"]
+  n%"CompletePropertyDescriptor"] ++ indexing ++ answering
 
 /-- The algorithms that proofs speak of. -/
 def named : List AlgId := comparing ++ naming ++ tailing ++ referring ++ pointing ++ keying ++ writing ++ calculating ++ turning ++ mapping ++ reviving

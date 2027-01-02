@@ -833,7 +833,7 @@ theorem each_argument {σ₀ : M.Store} {r o op map el em : Ref} {values : List 
       simpa only [List.getElem?_drop, Nat.add_zero, List.getElem?_cons_zero] using this
     refine .yes (at_ 13) (fun E _ => (Dates.test_compare .lt (a := i) (b := values.length) (eval_var h9 nofun) (eval_var h4 nofun)).trans (congrArg (Res.ok · τ) (decide_eq_true (by omega)))) ?_
     refine .eval (at_ 14) (v := w.val) (σ' := τ) (fun E _ => Keys.eval_index h2 (eval_var h9 nofun) ((hr fun e => by rw [e] at lt; exact absurd lt (Nat.not_lt_zero i)).keeps n.keeps) here) ?_
-    refine .gives (at_ 15) (vs := [.num (M.numOf (.int i))]) (fun E _ => ?_) (Keys.string_of_number has.properties.keys text) fun x τ₁ ⟨e, k₁⟩ => ?_
+    refine .gives (at_ 15) (vs := [.num (M.numOf (.int i))]) (fun E _ => ?_) (Keys.string_of_number has.properties.keys text).endsIn fun x τ₁ ⟨e, k₁⟩ => ?_
     · refine evalArgs_one (v := .num (M.numOf (.int i))) (σ' := τ) ?_ rfl
       exact Dates.eval_prim (vs := [Prim.nat i]) (args_var (by locals) rfl)
     subst e
@@ -1075,7 +1075,7 @@ theorem each_parameter {σ₀ : M.Store} {context realm proto env map em rn rl :
         -- the four new things stand before what was made for the parameters behind this one
         have both : News σ₀ τ₂ ((rl, listOf ((seen ++ [name]).map .str)) :: (map, objectOf (mapFields em) ps) :: ((pairOf proto realm call env name g eg s es ++ made) ++ rest)) :=
           ((pushed.append n₁).append n₂).perm (in_front ..)
-        refine .gives (at_ 32) (vs := [.num (M.numOf (.int i))]) (fun E _ => ?_) (Keys.string_of_number has.properties.keys text) fun x τ₃ ⟨e, k₃⟩ => ?_
+        refine .gives (at_ 32) (vs := [.num (M.numOf (.int i))]) (fun E _ => ?_) (Keys.string_of_number has.properties.keys text).endsIn fun x τ₃ ⟨e, k₃⟩ => ?_
         · refine evalArgs_one (v := .num (M.numOf (.int i))) (σ' := τ₂) ?_ rfl
           exact Dates.eval_prim (vs := [Prim.nat i]) (args_var ((local?_apart _ (by decide)).trans ((local?_apart _ (by decide)).trans ((local?_apart _ (by decide)).trans h9'))) rfl)
         subst e

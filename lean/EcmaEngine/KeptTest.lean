@@ -1,15 +1,15 @@
 import Ecma.Meta.Decide
 import EcmaEngine.Answers
-import EcmaEngine.Kept
 import EcmaEngine.KeptLines.Whole
 import EcmaEngine.KeptLinesAnnexB.Whole
+import EcmaEngine.Settled
 import EcmaEngine.ShortcutCorrect
 
 /-!
 # No run of ES2026 changes what the invariants of the essential internal methods rest on (§6.1.7.3)
 
 `EcmaEngine.Invariants.Setting.kept` for the standard itself: the kernel has looked at every one of its algorithms (`KeptLines`), and at every one of ES2026 with Annex B (`KeptLinesAnnexB`). Nothing is
-asked of the parser, so this is about runs of any text that it reads.
+asked of the parser, so this is about runs of any text that it reads. Only the keys of a String object want something of it: `ReadsLiterals`, for the |StringNumericLiteral| of a key.
 -/
 
 namespace EcmaEngine.Invariants
@@ -35,6 +35,11 @@ structure IsFit (p : Notation.Program) : Prop where
   sdos : all namesItself p.sdos = true
   steps : ∀ parser : ParserOps, (writing ++ keeping).map (lower p parser).def? = (writing ++ keeping).map Es2026.def?
   objects : ∀ parser : ParserOps, (lower p parser).objects.find? n%"ordinary object" = Es2026.objects.find? n%"ordinary object"
+  /-- What it has for the decimal digits of a key: the steps, the rules and no early errors (`EcmaEngine.ShortcutCorrect.Keys`). -/
+  numbers : ∀ parser : ParserOps, (naming ++ keying ++ pointing).map (lower p parser).def? = (naming ++ keying ++ pointing).map Es2026.def?
+  rules : ∀ parser : ParserOps, operations.map (fun op => alternatives.map (rulesAt (lower p parser) op)) = operations.map fun op => alternatives.map (rulesAt Es2026 op)
+  early : ∀ parser : ParserOps, Keys.decimals.map ((lower p parser).earlyErrors.find? ·) = Keys.decimals.map fun _ => none
+  settled : ∀ parser : ParserOps, isSettled (lower p parser).plain = true
 
 section
 variable {p : Notation.Program} (fit : IsFit p) {parser : ParserOps}
@@ -53,43 +58,6 @@ theorem IsFit.plain_checked {a : AlgId} {q : Proc} (h : (lower p parser).plain.d
       cases h
       exact fit.algorithms (d := .proc q') hd
 
-end
-
-/-- What a node finds in a table is a rule of it. -/
-def IsRule (t : SdoTable) (r : Rule) : Prop := (∃ alt rs, t.rules.find? alt = some rs ∧ r ∈ rs) ∨ t.otherwise = some r
-
-theorem ruleFor_mem {ks : List ParseNode} {r : Rule} : ∀ {rs : List Rule}, ruleFor ks rs = some r → r ∈ rs
-  | [], h => by cases h
-  | r' :: rs, h => by
-    unfold ruleFor at h
-    split at h
-    · cases h; exact .head _
-    · exact .tail _ (ruleFor_mem h)
-
-mutual
-theorem findRule_isRule {t : SdoTable} {r : Rule} {n' : ParseNode} : ∀ {n : ParseNode}, findRule t n = some (r, n') → IsRule t r
-  | .node i a p s x y ks cs, h => by
-    unfold findRule at h
-    split at h
-    · next hr =>
-      cases h
-      unfold ruleOf at hr
-      split at hr
-      · next rs hrs => exact .inl ⟨a, rs, hrs, ruleFor_mem hr⟩
-      · cases hr
-    · split at h
-      · next ho => cases h; exact .inr ho
-      · split at h
-        · exact findOnly_isRule h
-        · cases h
-  | .term .., h | .absent, h => by unfold findRule at h; cases h
-theorem findOnly_isRule {t : SdoTable} {r : Rule} {n' : ParseNode} : ∀ {ks : List ParseNode}, findOnly t ks = some (r, n') → IsRule t r
-  | [], h => by unfold findOnly at h; cases h
-  | k :: ks, h => by
-    unfold findOnly at h
-    split at h
-    · next hk => cases h; exact findRule_isRule hk
-    · exact findOnly_isRule h
 end
 
 section
@@ -159,12 +127,31 @@ theorem IsFit.checked : Checked (lower p parser).plain where
 
 /-- A text that the kernel has looked at is a program of which everything holds that the proof asks for, for every parser, for every model of its values, and for every host that does nothing to objects that the
 invariants forbid. -/
-theorem IsFit.setting {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps H) : Setting M (lower p parser).plain H where
+theorem IsFit.setting {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps (lower p parser).plain H) : Setting M (lower p parser).plain H where
   answers := ha
   host := hh
   checked := fit.checked
   plain := has_no_shortcuts
   has := fit.has_keeping
+
+omit fit in
+theorem rulesAt_plain {P : Machine.Program} {op alt : Name} : rulesAt P.plain op alt = rulesAt P op alt := rfl
+
+/-- What it has for the digits of a key. -/
+theorem IsFit.has_keys : Keys.HasKeys (lower p parser).plain := by
+  have steps {a : AlgId} (ha : a ∈ naming ++ keying ++ pointing) : (lower p parser).plain.def? a = (Es2026.def? a).map Def.plain := by rw [def?_plain, List.map_inj_left.1 (fit.numbers parser) a ha]
+  refine ⟨fun a ha => steps ?_, ⟨fun a ha => steps ?_, fun op ho alt ha => ?_⟩, fun a ha => steps ?_, fun a ha => List.map_inj_left.1 (fit.early parser) a ha⟩
+  · simp only [List.mem_append]; exact .inl (.inr ha)
+  · simp only [List.mem_append]; exact .inl (.inl ha)
+  · exact rulesAt_plain.trans (List.map_inj_left.1 (List.map_inj_left.1 (fit.rules parser) op ho) alt ha)
+  · simp only [List.mem_append]; exact .inr ha
+
+/-- And which Number a key is can be told by its text alone. -/
+theorem IsFit.reads_numbers (reads : ReadsLiterals (lower p parser).plain) : ReadsNumbers (lower p parser).plain := Invariants.reads_numbers (fit.settled parser) reads fit.has_keys.points
+
+/-- Every String object tells the truth, in a model that has room for the texts of indices. -/
+theorem IsFit.string_object {M : Ecma.Model} (reads : ReadsLiterals (lower p parser).plain) (bits : 64 ≤ M.limits.bigIntBits) (room : 21 ≤ M.limits.stringLength) {σ : M.Store} {o : Ref} (h : IsStringObject σ o) :
+    IsFaithful (lower p parser).plain σ o := h.faithful (fit.reads_numbers reads) (reads_indices reads fit.has_keys bits room)
 
 end
 
@@ -175,6 +162,10 @@ theorem the_standard_is_fit : IsFit Gen.Es2026.program where
   sdos := by decide +kernel
   steps _ := by kernel_computes
   objects _ := by kernel_computes
+  numbers _ := by kernel_computes
+  rules _ := by kernel_computes
+  early _ := by kernel_computes
+  settled _ := by kernel_computes
 
 set_option maxRecDepth 100000 in
 /-- And so is ES2026 with Annex B. -/
@@ -183,10 +174,14 @@ theorem annexB_is_fit : IsFit Gen.Es2026.AnnexB.program where
   sdos := by decide +kernel
   steps _ := by kernel_computes
   objects _ := by kernel_computes
+  numbers _ := by kernel_computes
+  rules _ := by kernel_computes
+  early _ := by kernel_computes
+  settled _ := by kernel_computes
 
-theorem the_standard {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps H) (parser : ParserOps) : Setting M (es2026With parser) H := the_standard_is_fit.setting ha hh
+theorem the_standard {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (parser : ParserOps) (hh : HostKeeps (es2026With parser) H) : Setting M (es2026With parser) H := the_standard_is_fit.setting ha hh
 
-theorem with_annexB {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps H) (parser : ParserOps) : Setting M (annexBWith parser) H := annexB_is_fit.setting ha hh
+theorem with_annexB {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (parser : ParserOps) (hh : HostKeeps (annexBWith parser) H) : Setting M (annexBWith parser) H := annexB_is_fit.setting ha hh
 
 /-! ## Nothing of that is assumed in vain -/
 
@@ -237,13 +232,13 @@ end
 
 /-- A host that answers with values, and leaves the store alone. -/
 theorem keeps_of_same {M : Ecma.Model} {H : HostOps M} (value : ∀ {a args k σ h v σ' h'}, H.op a args k σ h = .value v σ' h' → σ' = σ) (call : ∀ {a args k σ h b bs σ' h'}, H.op a args k σ h ≠ .call b bs σ' h')
-    (choice : ∀ {a args k σ h answer}, H.op a args k σ h ≠ .choose answer) : HostKeeps H where
+    (choice : ∀ {a args k σ h answer}, H.op a args k σ h ≠ .choose answer) {P : Machine.Program} : HostKeeps P H where
   value h := by obtain rfl := value h; exact ⟨.refl _, .refl _⟩
   call h := absurd h call
   choice h _ := absurd h choice
 
 /-- The host of these tests does. -/
-theorem host_keeps : HostKeeps host := by
+theorem host_keeps {P : Machine.Program} : HostKeeps P host := by
   refine keeps_of_same (fun {a args k σ h v σ' h'} e => ?_) (fun {a args k σ h b bs σ' h'} e => ?_) fun {a args k σ h answer} e => ?_
   all_goals
     change (match Nat.beq a n%"HostRequiresGlobalObject" || Nat.beq a n%"HostRequiresGlobalThis" with
@@ -261,10 +256,10 @@ theorem host_keeps : HostKeeps host := by
 one. That is so for ES2026 (`the_standard_is_fit`) and for it with Annex B (`annexB_is_fit`), for every parser, for the exact model, for every host that changes nothing of that itself, and for what an
 implementation answers, when it changes nothing that is there. -/
 theorem objects_stay {text : Notation.Program} (fit : IsFit text) (parser : ParserOps) {p : Profile} {answers : EcmaEngine.Answers} {H : HostOps (withAnswers p answers)}
-    (ha : ∀ what args σ, OnlyAdds p answers σ (answers what args σ)) (hh : HostKeeps H) {main : AlgId}
+    (ha : ∀ what args σ, OnlyAdds p answers σ (answers what args σ)) (hh : HostKeeps (lower text parser).plain H) {main : AlgId}
     {args : List (Value (withAnswers p answers))} {h : H.State} {c₀ c c' d d' : Config (withAnswers p answers) H} {cs ds : List H.Choice} {x y : Option H.Choice}
     (hs : start (lower text parser).plain H main args h = .ok c₀) (hn : isOnlyNamed main = false) (hc : Reaches (lower text parser).plain H c₀ cs c) (hx : Step (lower text parser).plain H c x c')
-    (hh₁ : Hands c c') (hd : Reaches (lower text parser).plain H c' ds d) (hy : Step (lower text parser).plain H d y d') (hh₂ : Hands d d') : Stays c'.store d'.store :=
+    (hh₁ : Hands c c') (hd : Reaches (lower text parser).plain H c' ds d) (hy : Step (lower text parser).plain H d y d') (hh₂ : Hands d d') : Stays (lower text parser).plain c'.store d'.store :=
   (fit.setting (exact_answers ha) hh).keeps_objects hs hn hc hx hh₁ hd hy hh₂
 
 /-- spec 005 FR13: another text is not fit as it is: in the one with the texts after ES2026 the steps that are looked at one by one would have to be looked at again. A text without algorithms isn't either. -/

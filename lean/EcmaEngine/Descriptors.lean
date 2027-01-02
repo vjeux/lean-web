@@ -28,7 +28,7 @@ theorem bind_required {lenient : Bool} : ∀ {ps : List Notation.ParamMode} {vs 
 
 /-- What comes back from a call by name of an algorithm that has these values for its parameters. -/
 theorem Comes.named {E : Env M} {g : AlgId} {vs : List (Value M)} {v : Value M} {q : Proc} (hc : Checked P) (h : Comes P H (specs P) E (.alg g) vs σ v σ') (hq : P.def? g = some (.proc q))
-    (hp : q.params.all (· == .required) = true) (hl : vs.length = q.params.length) : (IsLimit v ∧ q.onLimit = .throws) ∨ says g vs σ v σ' := by
+    (hp : q.params.all (· == .required) = true) (hl : vs.length = q.params.length) : (IsLimit v ∧ q.onLimit = .throws) ∨ says P g vs σ v σ' := by
   rcases h with ⟨q', L₁, σ₂, hb, _, hg⟩ | ⟨t, ht, hd⟩ | ⟨w, hm⟩
   · obtain ⟨rfl, ws, hbi, rfl⟩ := canBegin_alg hq hb
     obtain ⟨rfl, rfl⟩ := bind_required hp hl hbi
@@ -36,7 +36,7 @@ theorem Comes.named {E : Env M} {g : AlgId} {vs : List (Value M)} {v : Value M} 
     rw [hid] at hg
     rcases hg with ⟨hlim, q₁, hq₁, ht⟩ | hpost
     · rw [hq] at hq₁; cases hq₁; exact .inl ⟨hlim, ht⟩
-    · exact .inr (hpost.1 q' ws hq hl rfl)
+    · exact .inr (hpost.1.1 q' ws hq hl rfl)
   · cases ht; rw [hq] at hd; cases hd
   · cases hm
 
@@ -56,7 +56,7 @@ theorem pad_inj : ∀ {vs ws : List (Value M)} {n : Nat}, vs.length = ws.length 
 
 /-- What a return has to show: what is known of the algorithm, for its arguments. -/
 theorem post_of {g : AlgId} {q : Proc} {ws : List (Value M)} {v : Value M} (hq : P.def? g = some (.proc q)) (hl : ws.length = q.params.length)
-    (h : says g ws σ₀ v σ') (h₁ : g ≠ n%"MakeBasicObject") (h₂ : g ≠ n%"ToPropertyDescriptor") : (specs P).post g (initialLocals ws q.size) σ₀ v σ' := by
+    (h : says P g ws σ₀ v σ') (h₁ : g ≠ n%"MakeBasicObject") (h₂ : g ≠ n%"ToPropertyDescriptor") : (specs P).post g (initialLocals ws q.size) σ₀ v σ' := by
   refine ⟨fun q' ws' hq' hl' hL => ?_, fun e => absurd e h₁, fun e => absurd e h₂⟩
   rw [hq] at hq'; cases hq'
   have : ws = ws' := pad_inj (hl.trans hl'.symm) (congrArg Array.toList hL)
@@ -65,7 +65,7 @@ theorem post_of {g : AlgId} {q : Proc} {ws : List (Value M)} {v : Value M} (hq :
 /-- Everything that the proofs by hand rest on. -/
 structure Setting (M : Model) (P : Machine.Program) (H : HostOps M) : Prop where
   answers : Answers M
-  host : HostKeeps H
+  host : HostKeeps P H
   checked : Checked P
   plain : HasNoShortcuts P
   has : HasKeeping P
@@ -91,14 +91,14 @@ theorem Setting.returns {a : AlgId} {q : Proc} (ha : a ∈ writing ++ keeping) (
 
 /-- The same for what a return has to show. -/
 theorem Setting.post {a : AlgId} {q : Proc} {ws : List (Value M)} {v : Value M} (ha : a ∈ writing ++ keeping) (hq : Es2026.def? a = some (.proc q)) (hl : ws.length = q.params.length)
-    (h : says a ws σ₀ v σ') (h₁ : a ≠ n%"MakeBasicObject" := by decide) (h₂ : a ≠ n%"ToPropertyDescriptor" := by decide) : (specs P).post a (initialLocals ws q.size) σ₀ v σ' :=
+    (h : says P a ws σ₀ v σ') (h₁ : a ≠ n%"MakeBasicObject" := by decide) (h₂ : a ≠ n%"ToPropertyDescriptor" := by decide) : (specs P).post a (initialLocals ws q.size) σ₀ v σ' :=
   post_of (q := { q with shortcut := none }) (s.has.def? ha hq) hl h h₁ h₂
 
 /-- IsAccessorDescriptor and IsDataDescriptor (§6.2.6.1, §6.2.6.2) have the same form: whether a Record has one of two fields. -/
 theorem Setting.asks_fields {a : AlgId} {q : Proc} {f g : Name} (ha : a ∈ writing ++ keeping) (hq : Es2026.def? a = some (.proc q)) (hs : q.size = 1) (hlen : q.params.length = 1)
     (h0 : ∃ p, Machine.fetch Es2026 a 0 = some ⟨p, .branch (.hasField (.var 0) f) 1⟩) (h1 : ∃ p, Machine.fetch Es2026 a 1 = some ⟨p, .ret (.lit (.bool true))⟩)
     (h2 : ∃ p, Machine.fetch Es2026 a 2 = some ⟨p, .branch (.hasField (.var 0) g) 1⟩) (h3 : ∃ p, Machine.fetch Es2026 a 3 = some ⟨p, .ret (.lit (.bool true))⟩)
-    (h4 : ∃ p, Machine.fetch Es2026 a 4 = some ⟨p, .ret (.lit (.bool false))⟩) (hsays : says (M := M) a = asks fun σ d => Has σ d f ∨ Has σ d g)
+    (h4 : ∃ p, Machine.fetch Es2026 a 4 = some ⟨p, .ret (.lit (.bool false))⟩) (hsays : says P (M := M) a = asks fun σ d => Has σ d f ∨ Has σ d g)
     (n₁ : a ≠ n%"MakeBasicObject") (n₂ : a ≠ n%"ToPropertyDescriptor") (hl : PassesOn P H (specs P) a) : ReturnsWell P H (specs P) a := by
   refine s.returns ha hq hl fun ws σ₀ hlen' n => ?_
   rw [hlen] at hlen'
@@ -131,7 +131,7 @@ theorem isDataDescriptor_returns (hl : PassesOn P H (specs P) n%"IsDataDescripto
 
 /-- What a call of one of the operations on descriptors gives: a truth value, and nothing else has changed. -/
 theorem Setting.asked {E : Env M} {g : AlgId} {q : Proc} {Q : M.Store → Ref → Prop} {d : Ref} {v : Value M} (ha : g ∈ writing ++ keeping) (hq : Es2026.def? g = some (.proc q))
-    (hp : q.params.all (· == .required) = true) (hl : q.params.length = 1) (hn : q.onLimit ≠ .throws) (hs : says (M := M) g = asks Q) (h : Comes P H (specs P) E (.alg g) [.record d] σ v σ') :
+    (hp : q.params.all (· == .required) = true) (hl : q.params.length = 1) (hn : q.onLimit ≠ .throws) (hs : says P (M := M) g = asks Q) (h : Comes P H (specs P) E (.alg g) [.record d] σ v σ') :
     σ' = σ ∧ (v = .bool true ∧ Q σ d ∨ v = .bool false ∧ ¬Q σ d) := by
   rcases h.named s.checked (s.has.def? ha hq) hp hl.symm with ⟨_, ht⟩ | h
   · exact absurd ht hn
@@ -151,7 +151,7 @@ theorem Setting.asked_generic {E : Env M} {d : Ref} {v : Value M} (h : Comes P H
 theorem Setting.named {full : Prop} {p : Notation.StepPath} {d : Nat} {g : AlgId} {q : Proc} {args : List Exp} {vs : List (Value M)} (hf : Machine.fetch P a pc = some ⟨p, .call d (.alg g) args⟩)
     (hg : g ∈ writing ++ keeping) (hq : Es2026.def? g = some (.proc q)) (hn : isOnlyNamed g = false) (hp : q.params.all (· == .required) = true) (hl : vs.length = q.params.length)
     (hargs : ∀ E : Env M, evalArgs E L args σ = .ok vs σ)
-    (next : ∀ v σ' b', Stays b σ → Stays σ σ' → (IsLimit v ∧ q.onLimit = .throws) ∨ says g vs σ v σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
+    (next : ∀ v σ' b', Stays P b σ → Stays P σ σ' → (IsLimit v ∧ q.onLimit = .throws) ∨ says P g vs σ v σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
     FineFor P H (specs P) a full L₀ σ₀ n b pc L σ := by
   have hq' := s.has.def? hg hq
   refine .calls s.answers s.host s.checked s.fit hf (by intro e; injection e with e; subst e; cases hn) (fun _ E vs₁ σ₁ q₁ L₁ σ₂ hE he hb => ?_) fun E vs₁ σ₁ v σ' b' hE he h₀ h₁ hc => ?_
@@ -164,7 +164,7 @@ theorem Setting.named {full : Prop} {p : Notation.StepPath} {d : Nat} {g : AlgId
 /-- The same of the operations on descriptors, when they get a Record. -/
 theorem Setting.asks {full : Prop} {p : Notation.StepPath} {d : Nat} {g : AlgId} {q : Proc} {args : List Exp} {c : Ref} {Q : M.Store → Ref → Prop} (hf : Machine.fetch P a pc = some ⟨p, .call d (.alg g) args⟩)
     (hg : g ∈ writing ++ keeping) (hq : Es2026.def? g = some (.proc q)) (hn : isOnlyNamed g = false) (hp : q.params.all (· == .required) = true) (hl : q.params.length = 1) (ht : q.onLimit ≠ .throws)
-    (hs : says (M := M) g = Invariants.asks Q) (hargs : ∀ E : Env M, evalArgs E L args σ = .ok [.record c] σ)
+    (hs : says P (M := M) g = Invariants.asks Q) (hargs : ∀ E : Env M, evalArgs E L args σ = .ok [.record c] σ)
     (next : ∀ r b', (r = true ↔ Q σ c) → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d (.bool r)) σ) :
     FineFor P H (specs P) a full L₀ σ₀ n b pc L σ :=
   s.named hf hg hq hn hp (vs := [.record c]) hl.symm hargs fun v σ' b' _ _ h => by
@@ -193,8 +193,8 @@ theorem isGenericDescriptor_returns (hl : PassesOn P H (specs P) n%"IsGenericDes
     -- nothing is said of what it returns, only that the store is the same
     have show_ {r : Value M} {σ' : M.Store} (e : σ' = σ₀) : (specs P).post n%"IsGenericDescriptor" (initialLocals [v] 2) σ₀ r σ' :=
       s.post (a := n%"IsGenericDescriptor") (by decide) rfl rfl ⟨e, fun d e => absurd ⟨d, (List.cons.inj e).1⟩ hv⟩
-    have same {g : AlgId} {Q : M.Store → Ref → Prop} {r : Value M} {σ σ' : M.Store} {o : OnLimit} (hs : says (M := M) g = Invariants.asks Q) (ho : o ≠ .throws)
-        (h : (IsLimit r ∧ o = .throws) ∨ says g [v] σ r σ') : σ' = σ := by
+    have same {g : AlgId} {Q : M.Store → Ref → Prop} {r : Value M} {σ σ' : M.Store} {o : OnLimit} (hs : says P (M := M) g = Invariants.asks Q) (ho : o ≠ .throws)
+        (h : (IsLimit r ∧ o = .throws) ∨ says P g [v] σ r σ') : σ' = σ := by
       rcases h with ⟨_, h⟩ | h
       · exact absurd h ho
       · rw [hs] at h; exact h.1
@@ -244,19 +244,19 @@ theorem HasKeeping.method (has : HasKeeping P) {E : Env M} (hE : E.prog = P) {o 
   | none => rw [ho] at hm; cases hm
   | some ms => rw [ho] at hm; simp only; rw [show find? m ms = some g from hm]
 
-/-- A call of an internal method that the object has from ordinary objects: what comes back is an error at a limit, or what is known of that method. -/
-theorem Setting.ordinary {full : Prop} {p : Notation.StepPath} {d : Nat} {m : Name} {g : AlgId} {q : Proc} {args : List Exp} {o : Ref} {vs : List (Value M)}
-    (hf : Machine.fetch P a pc = some ⟨p, .call d (.internalMethod m) args⟩) (hm : (Es2026.objects.find? n%"ordinary object").bind (find? m) = some g) (hc : Nat.beq m n%"Call" = false)
+/-- A call of an internal method, when it is known which algorithm the object has for it: what comes back is an error at a limit, or what is known of that algorithm. -/
+theorem Setting.method {full : Prop} {p : Notation.StepPath} {d : Nat} {m : Name} {g : AlgId} {q : Proc} {args : List Exp} {o : Ref} {vs : List (Value M)}
+    (hf : Machine.fetch P a pc = some ⟨p, .call d (.internalMethod m) args⟩) (hm : ∀ E : Env M, E.prog = P → internalMethodOf E σ o m = .alg g) (hc : Nat.beq m n%"Call" = false)
     (hc' : Nat.beq m n%"Construct" = false) (hg : g ∈ writing ++ keeping) (hq : Es2026.def? g = some (.proc q)) (hn : isOnlyNamed g = false) (hp : q.params.all (· == .required) = true)
-    (hl : (.obj o :: vs : List (Value M)).length = q.params.length) (hargs : ∀ E : Env M, evalArgs E L args σ = .ok (.obj o :: vs) σ) (ho : M.field σ o m = .absent)
-    (next : ∀ v σ' b', Stays b σ → Stays σ σ' → IsLimit v ∨ says g (.obj o :: vs) σ v σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
+    (hl : (.obj o :: vs : List (Value M)).length = q.params.length) (hargs : ∀ E : Env M, evalArgs E L args σ = .ok (.obj o :: vs) σ)
+    (next : ∀ v σ' b', Stays P b σ → Stays P σ σ' → IsLimit v ∨ says P g (.obj o :: vs) σ v σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
     FineFor P H (specs P) a full L₀ σ₀ n b pc L σ := by
   have hq' := s.has.def? hg hq
   -- what the call finds
   have found {E : Env M} (hE : E.prog = P) {t : Target M} (ht : resolve E σ (.internalMethod m) (.obj o :: vs) = .ok t) : t = ⟨g, .obj o :: vs, false⟩ := by
     unfold resolve at ht
     simp only at ht
-    rw [s.has.method hE ho hm] at ht
+    rw [hm E hE] at ht
     exact (notNamed_ok ht).1
   refine .calls s.answers s.host s.checked s.fit hf nofun (fun _ E vs₁ σ₁ q₁ L₁ σ₂ hE he hb => ?_) fun E vs₁ σ₁ v σ' b' hE he h₀ h₁ hc => ?_
   all_goals rw [hargs E] at he; cases he
@@ -279,7 +279,7 @@ theorem Setting.ordinary {full : Prop} {p : Notation.StepPath} {d : Nat} {m : Na
         rw [hid] at hg₁
         rcases hg₁ with ⟨hlim, _⟩ | hpost
         · exact .inl hlim
-        · exact .inr (hpost.1 _ _ hq' hl rfl)
+        · exact .inr (hpost.1.1 _ _ hq' hl rfl)
       · rw [hq'] at hd; cases hd
     · obtain rfl := found hE ht
       rw [hq'] at hd; cases hd
@@ -289,6 +289,14 @@ theorem Setting.ordinary {full : Prop} {p : Notation.StepPath} {d : Nat} {m : Na
         | true, _, false, [_, _, .list l] | false, true, false, [_, .list l, _] => match Nat.blt M.limits.arguments (M.length σ l) with | true => some n%"arguments" | false => none
         | _, _, false, _ => none) = some w := hw
       rw [hc, hc'] at hw; cases hw
+
+/-- A call of an internal method that the object has from ordinary objects. -/
+theorem Setting.ordinary {full : Prop} {p : Notation.StepPath} {d : Nat} {m : Name} {g : AlgId} {q : Proc} {args : List Exp} {o : Ref} {vs : List (Value M)}
+    (hf : Machine.fetch P a pc = some ⟨p, .call d (.internalMethod m) args⟩) (hm : (Es2026.objects.find? n%"ordinary object").bind (find? m) = some g) (hc : Nat.beq m n%"Call" = false)
+    (hc' : Nat.beq m n%"Construct" = false) (hg : g ∈ writing ++ keeping) (hq : Es2026.def? g = some (.proc q)) (hn : isOnlyNamed g = false) (hp : q.params.all (· == .required) = true)
+    (hl : (.obj o :: vs : List (Value M)).length = q.params.length) (hargs : ∀ E : Env M, evalArgs E L args σ = .ok (.obj o :: vs) σ) (ho : M.field σ o m = .absent)
+    (next : ∀ v σ' b', Stays P b σ → Stays P σ σ' → IsLimit v ∨ says P g (.obj o :: vs) σ v σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
+    FineFor P H (specs P) a full L₀ σ₀ n b pc L σ := s.method hf (fun _ hE => s.has.method hE ho hm) hc hc' hg hq hn hp hl hargs next
 
 omit s in
 /-- An error at a limit is no normal completion. -/
@@ -440,7 +448,7 @@ theorem ordinaryGetOwnProperty_returns (hl : PassesOn P H (specs P) n%"OrdinaryG
   case neg =>
     exact .anything fun r σ' => s.post (a := n%"OrdinaryGetOwnProperty") (by decide) rfl rfl fun o k e => absurd ⟨o, k, (List.cons.inj e).1, (List.cons.inj (List.cons.inj e).2).1⟩ hv
   obtain ⟨o, k, rfl, rfl⟩ := hv
-  have show_ {r : Value M} {σ' : M.Store} (h : tellsOwn σ₀ o k r σ') : (specs P).post n%"OrdinaryGetOwnProperty" (initialLocals [.obj o, k.val] 4) σ₀ r σ' :=
+  have show_ {r : Value M} {σ' : M.Store} (h : tellsOf M.prop σ₀ o k r σ') : (specs P).post n%"OrdinaryGetOwnProperty" (initialLocals [.obj o, k.val] 4) σ₀ r σ' :=
     s.post (a := n%"OrdinaryGetOwnProperty") (by decide) rfl rfl fun o' k' e => by
       injection e with e₁ e₂
       injection e₁ with e₁
@@ -463,9 +471,10 @@ theorem ordinaryGetOwnProperty_returns (hl : PassesOn P H (specs P) n%"OrdinaryG
   | none =>
     refine .yes s.answers (at_ 0) (fun E _ => by rw [has_ E, hq]; rfl) (.gives (at_ 1) rfl fun _ _ _ he _ _ => ?_)
     cases he
-    exact show_ ⟨.refl _, .inl ⟨hq, rfl⟩, fun _ => rfl⟩
+    exact show_ ⟨.refl _, .inl ⟨hq, rfl⟩, .inr rfl⟩
   | some q =>
     refine .no s.answers (at_ 0) (fun E _ => by rw [has_ E, hq]; rfl) ?_
+    have there : There σ₀ o := fun hn => by rw [show M.prop σ₀ o k = (Contents.none M.toSorts).prop k from congrFun (congrArg Contents.prop hn) k] at hq; cases hq
     -- a new Record
     let d := (M.alloc σ₀ n%"Property Descriptor" []).1
     let σ₁ := (M.alloc σ₀ n%"Property Descriptor" []).2
@@ -493,7 +502,7 @@ theorem ordinaryGetOwnProperty_returns (hl : PassesOn P H (specs P) n%"OrdinaryG
       refine field (at_ 5) made₁ rfl fun m₂ => field (at_ 6) m₂ rfl fun m₃ => .jump (at_ 7) (field (at_ 11) m₃ rfl fun m₄ => field (at_ 12) m₄ rfl fun m₅ => ?_)
       refine .gives (at_ 13) rfl fun _ _ _ he _ _ => ?_
       cases he
-      refine show_ ⟨m₅.since.keeps, .inr ⟨_, d, m₅.prop hq, rfl, m₅.kind, fun f hf => ?_, ?_⟩, fun h => by rw [h] at hq; cases hq⟩
+      refine show_ ⟨m₅.since.keeps.keeps, .inr ⟨_, _, d, hq, .inl rfl, rfl, m₅.kind, fun f hf => ?_, ?_⟩, .inl there⟩
       · rw [m₅.field]
         simp only [find?_put]
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
@@ -506,7 +515,7 @@ theorem ordinaryGetOwnProperty_returns (hl : PassesOn P H (specs P) n%"OrdinaryG
       refine field (at_ 9) made₁ rfl fun m₂ => field (at_ 10) m₂ rfl fun m₃ => field (at_ 11) m₃ rfl fun m₄ => field (at_ 12) m₄ rfl fun m₅ => ?_
       refine .gives (at_ 13) rfl fun _ _ _ he _ _ => ?_
       cases he
-      refine show_ ⟨m₅.since.keeps, .inr ⟨_, d, m₅.prop hq, rfl, m₅.kind, fun f hf => ?_, ?_⟩, fun h => by rw [h] at hq; cases hq⟩
+      refine show_ ⟨m₅.since.keeps.keeps, .inr ⟨_, _, d, hq, .inl rfl, rfl, m₅.kind, fun f hf => ?_, ?_⟩, .inl there⟩
       · rw [m₅.field]
         simp only [find?_put]
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
@@ -516,8 +525,8 @@ theorem ordinaryGetOwnProperty_returns (hl : PassesOn P H (specs P) n%"OrdinaryG
 
 omit s in
 /-- A description of a property, or *undefined*, is no Completion Record. -/
-theorem Tells.plain {o : Ref} {k : Key M.toSorts} {v u r : Value M} {x : Name} (h : Tells σ o k v) : v ≠ .completion x u r := by
-  rcases h with ⟨_, rfl⟩ | ⟨_, _, _, rfl, _⟩ <;> exact nofun
+theorem Tells.plain {q : Option (Property M.toSorts)} {v u r : Value M} {x : Name} (h : Tells σ q v) : v ≠ .completion x u r := by
+  rcases h with ⟨_, rfl⟩ | ⟨_, _, _, _, _, rfl, _⟩ <;> exact nofun
 
 /-- The [[GetOwnProperty]] of ordinary objects (§10.1.5). -/
 theorem getOwnProperty_method_returns (hl : PassesOn P H (specs P) n%"ordinary object.[[GetOwnProperty]]") : ReturnsWell P H (specs P) n%"ordinary object.[[GetOwnProperty]]" := by
@@ -530,7 +539,7 @@ theorem getOwnProperty_method_returns (hl : PassesOn P H (specs P) n%"ordinary o
   · cases h
   refine .gives (at_ 1) rfl fun E c _ he _ _ => s.post (by decide) rfl rfl ?_
   rintro c' x rfl o k e
-  have h : tellsOwn σ₀ o k r σ' := h o k e
+  have h : tellsOf M.prop σ₀ o k r σ' := h o k e
   rcases completion_ok he rfl with ⟨_, t, u, x', e₁⟩ | ⟨e₁, _⟩
   · exact absurd e₁ h.2.1.plain
   · injection e₁ with _ e₁ _

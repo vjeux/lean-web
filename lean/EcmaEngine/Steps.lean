@@ -17,7 +17,7 @@ variable {M : Model} {H : HostOps M} {P : Machine.Program} {S : Specs M} {a : Al
 structure Good (P : Machine.Program) (H : HostOps M) (S : Specs M) (a : AlgId) (passes : Prop) (L₀ : Locals M) (σ₀ : M.Store) (i : Instr) (b : M.Store) (L : Locals M) (σ : M.Store) : Prop where
   owes : passes → Owes P H S i b L σ
   returns : ∀ {E : Env M} {e v σ'}, i = .ret e → E.prog = P → eval E L e σ = .ok v σ' → S.post a L₀ σ₀ v σ'
-  propagates : ∀ {E : Env M} {d e t v w σ'}, i = .returnIfAbrupt d e → E.prog = P → eval E L e σ = .ok (.completion t v w) σ' → t ≠ n%"normal" → Gives P S a L₀ σ₀ (.completion t v w) σ'
+  propagates : ∀ {E : Env M} {d e t v w σ'}, i = .returnIfAbrupt d e → E.prog = P → eval E L e σ = .ok (.completion t v w) σ' → t ≠ n%"normal" → Claims P S a L₀ σ₀ (.completion t v w) σ'
 
 /-- Everything is as it has to be wherever the activation gets in less than `n` steps. -/
 def FineFor (P : Machine.Program) (H : HostOps M) (S : Specs M) (a : AlgId) (passes : Prop) (L₀ : Locals M) (σ₀ : M.Store) : Nat → M.Store → Nat → Locals M → M.Store → Prop
@@ -159,7 +159,7 @@ theorem FineFor.ret {e : Exp} (hf : Machine.fetch P a pc = some ⟨p, .ret e⟩)
 
 theorem FineFor.ria {d : Nat} {e : Exp} (hf : Machine.fetch P a pc = some ⟨p, .returnIfAbrupt d e⟩)
     (next : ∀ E v w σ', E.prog = P → Machine.eval E L e σ = .ok (.completion n%"normal" v w) σ' → FineFor P H S a full L₀ σ₀ n b (pc + 1) (setLocal L d v) σ')
-    (abrupt : ∀ E t v w σ', E.prog = P → Machine.eval E L e σ = .ok (.completion t v w) σ' → t ≠ n%"normal" → Gives P S a L₀ σ₀ (.completion t v w) σ') :
+    (abrupt : ∀ E t v w σ', E.prog = P → Machine.eval E L e σ = .ok (.completion t v w) σ' → t ≠ n%"normal" → Claims P S a L₀ σ₀ (.completion t v w) σ') :
     FineFor P H S a full L₀ σ₀ n b pc L σ := by
   refine FineFor.less (fun h₀ hl p' i' hf' => ?_)
   rw [hf] at hf'; cases hf'
@@ -184,7 +184,7 @@ def Comes (P : Machine.Program) (H : HostOps M) (S : Specs M) (E : Env M) (f : C
     (∃ t, resolve E σ₁ f vs = .ok t ∧ P.def? t.alg = some .host) ∨ ∃ w, tooMuch σ₁ E.context f vs = some w
 
 section
-variable {p : Notation.StepPath} (ha : Answers M) (hh : HostKeeps H) (hc : Checked P) (fit : Fits P S)
+variable {p : Notation.StepPath} (ha : Answers M) (hh : HostKeeps P H) (hc : Checked P) (fit : Fits P S)
 include ha hh hc fit
 
 theorem FineFor.calls {d : Nat} {f : Callee} {args : List Exp} (hf : Machine.fetch P a pc = some ⟨p, .call d f args⟩) (hq : f ≠ .alg n%"MakeBasicObject")

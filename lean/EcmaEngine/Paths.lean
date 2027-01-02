@@ -1,4 +1,6 @@
 import EcmaEngine.Calm
+import EcmaEngine.Canon
+import EcmaEngine.Straight
 
 /-!
 # What holds on every path through an algorithm, whatever runs in between (§6.1.7.3)
@@ -28,14 +30,11 @@ structure Specs (M : Model) where
   /-- An algorithm that is a part of the one that calls it: it calls nothing, and what it leaves need not be complete. -/
   quick : AlgId → Prop
 
-/-- A throw completion for a limit of the implementation: an activation can return it in the place of what it would return. -/
-def IsLimit (v : Value M) : Prop := ∃ which e, v = thrownAt which e
-
-/-- Whether an algorithm returns such a completion: those that pass it on never do. -/
-def Throws (P : Machine.Program) (a : AlgId) : Prop := ∃ q, P.def? a = some (.proc q) ∧ q.onLimit = .throws
+/-- What is known of a value that an algorithm returns by its steps alone: it is what they lead to, when they are known to the end, and what they have come to, when they only read and calculate. -/
+def BySteps (P : Machine.Program) (a : AlgId) (L₀ : Locals M) (σ₀ : M.Store) (v : Value M) (σ : M.Store) : Prop := Swift P a L₀ σ₀ v σ ∧ (Steady P a → Ran P σ₀ a 0 L₀ v σ)
 
 /-- What a value that an algorithm returns is known to be. -/
-def Gives (P : Machine.Program) (S : Specs M) (a : AlgId) (L₀ : Locals M) (σ₀ : M.Store) (v : Value M) (σ : M.Store) : Prop := IsLimit v ∧ Throws P a ∨ S.post a L₀ σ₀ v σ
+def Gives (P : Machine.Program) (S : Specs M) (a : AlgId) (L₀ : Locals M) (σ₀ : M.Store) (v : Value M) (σ : M.Store) : Prop := IsLimit v ∧ Throws P a ∨ S.post a L₀ σ₀ v σ ∧ BySteps P a L₀ σ₀ v σ
 
 /-- From an instruction of the algorithm `a` to the next one that its activation runs, with the locals and the store there. -/
 inductive Next (P : Machine.Program) (H : HostOps M) (S : Specs M) (a : AlgId) : M.Store → Nat → Locals M → M.Store → M.Store → Nat → Locals M → M.Store → Prop where
@@ -71,7 +70,7 @@ structure IsVerified (P : Machine.Program) (H : HostOps M) (S : Specs M) (a : Al
   calls : ∀ {c c' : Config M H} {x L₀ σ₀ b₀ pc L dst fs b L₁ d}, From P H S a L₀ σ₀ b₀ pc L c.store → c.frames = .alg a pc L dst :: fs → Step P H c x c' →
     c'.frames = .alg b 0 L₁ d :: .alg a (pc + 1) L dst :: fs → S.pre b L₁ c'.store
   returns : ∀ {c : Config M H} {L₀ σ₀ b pc L dst fs p e v σ'}, From P H S a L₀ σ₀ b pc L c.store → c.frames = .alg a pc L dst :: fs → Machine.fetch P a pc = some ⟨p, .ret e⟩ →
-    Machine.eval (env P c fs) L e c.store = .ok v σ' → S.post a L₀ σ₀ v σ'
+    Machine.eval (env P c fs) L e c.store = .ok v σ' → S.post a L₀ σ₀ v σ' ∧ BySteps P a L₀ σ₀ v σ'
   starts : ∀ {c : Config M H} {L₀ σ₀ b₀ pc L dst fs p args r b vs q ws σ₁ σ₂}, From P H S a L₀ σ₀ b₀ pc L c.store → c.frames = .alg a pc L dst :: fs →
     Machine.fetch P a pc = some ⟨p, .act .setResumption args⟩ → Machine.evalArgs (env P c fs) L args c.store = .ok [.record r, .closure b vs] σ₁ → P.def? b = some (.proc q) → isOnlyNamed b = false →
     bindArgs false q.params vs σ₁ = .ok ws σ₂ → ¬S.quick q.id ∧ ∀ σ', S.later b₀ σ' → S.pre q.id (initialLocals ws q.size) σ'

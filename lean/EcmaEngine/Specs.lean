@@ -4,8 +4,8 @@ import EcmaEngine.Reading
 /-!
 # What is known of the algorithms that the invariants rest on
 
-`specs` has what two operations ask of their callers, and what some algorithms return, in the words of the store: of descriptors, of the essential internal methods of ordinary objects, and of the
-operations under them. Everything else returns whatever it returns.
+`specs` has what two operations ask of their callers, and what some algorithms return, in the words of the store: of descriptors, of the essential internal methods of ordinary objects and String objects, of
+the operations under them, and of what makes a Number of a key. Everything else returns whatever it returns.
 -/
 
 namespace EcmaEngine.Invariants
@@ -29,9 +29,14 @@ theorem Describes.keeps {c : Ref} {p : Property M.toSorts} {σ σ' : M.Store} (h
 /-- Whether a Record has a field. -/
 def Has (σ : M.Store) (d : Ref) (f : Name) : Prop := M.field σ d f ≠ .absent
 
-/-- A value for an own property of an object: a description of it, or *undefined* when there is none. -/
-def Tells (σ : M.Store) (o : Ref) (k : Key M.toSorts) (v : Value M) : Prop :=
-  (M.prop σ o k = none ∧ v = .undefined) ∨ ∃ p c, M.prop σ o k = some p ∧ v = .record c ∧ Describes σ c p
+/-- Two properties are the same, but for the value of one that can be written. That value is not in the store for some objects: what an arguments object has is in a variable, and what a TypedArray has in its
+buffer. -/
+def Near (p p' : Property M.toSorts) : Prop := p = p' ∨ ∃ v v' e c, p = .data v true e c ∧ p' = .data v' true e c
+
+theorem Near.fixed {p p' : Property M.toSorts} (h : Near p p') : isFixed p = isFixed p' := by rcases h with rfl | ⟨_, _, _, _, rfl, rfl⟩ <;> rfl
+
+/-- A value for a property of an object: a description of it, or *undefined* when there is none. -/
+def Tells (σ : M.Store) (q : Option (Property M.toSorts)) (v : Value M) : Prop := (q = none ∧ v = .undefined) ∨ ∃ p p' c, q = some p ∧ Near p p' ∧ v = .record c ∧ Describes σ c p'
 
 /-! ## What is known -/
 
@@ -47,8 +52,12 @@ def asks (Q : M.Store → Ref → Prop) : Says M := fun vs σ v σ' => σ' = σ 
 /-- The same for an object and a key. -/
 def ofProperty (Q : M.Store → Ref → Key M.toSorts → Value M → M.Store → Prop) : Says M := fun vs σ v σ' => ∀ o k, vs = [.obj o, k.val] → Q σ o k v σ'
 
-/-- The own property of an object, in a description that is new. -/
-def tellsOwn (σ : M.Store) (o : Ref) (k : Key M.toSorts) (v : Value M) (σ' : M.Store) : Prop := Grows σ σ' ∧ Tells σ' o k v ∧ (M.prop σ o k = none → σ' = σ)
+/-- A property of an object, in a description that is new. -/
+def tellsOf (which : M.Store → Ref → Key M.toSorts → Option (Property M.toSorts)) (σ : M.Store) (o : Ref) (k : Key M.toSorts) (v : Value M) (σ' : M.Store) : Prop :=
+  Keeps σ σ' ∧ Tells σ' (which σ o k) v ∧ (There σ o ∨ σ' = σ)
+
+/-- The own property of an object. -/
+abbrev tellsOwn (P : Machine.Program) : M.Store → Ref → Key M.toSorts → Value M → M.Store → Prop := tellsOf (own P)
 
 def isAccessor (σ : M.Store) (d : Ref) : Prop := Has σ d n%"Get" ∨ Has σ d n%"Set"
 def isData (σ : M.Store) (d : Ref) : Prop := Has σ d n%"Value" ∨ Has σ d n%"Writable"
@@ -63,13 +72,27 @@ structure Obeys (σ : M.Store) (d : Ref) (p : Property M.toSorts) : Prop where
     | .accessor g s _ _ => ¬isData σ d ∧ (M.field σ d n%"Get" = .absent ∨ Same (M.field σ d n%"Get") g.val) ∧ (M.field σ d n%"Set" = .absent ∨ Same (M.field σ d n%"Set") s.val)
 
 /-- What a property is asked to become is no more than what it can become: an object that can't be extended has it already, and when it is not configurable, nothing else is asked of it. -/
-def allowed (σ : M.Store) (o : Ref) (k : Key M.toSorts) (d : Ref) : Prop := (IsClosed σ o → M.prop σ o k ≠ none) ∧ ∀ p, M.prop σ o k = some p → isFixed p = true → Obeys σ d p
+def allowed (P : Machine.Program) (σ : M.Store) (o : Ref) (k : Key M.toSorts) (d : Ref) : Prop := (IsClosed σ o → own P σ o k ≠ none) ∧ ∀ p, own P σ o k = some p → isFixed p = true → Obeys σ d p
+
+theorem Obeys.near {σ : M.Store} {d : Ref} {p p' : Property M.toSorts} (h : Obeys σ d p') (hn : Near p p') : Obeys σ d p := by
+  rcases hn with rfl | ⟨v, v', e, c, rfl, rfl⟩
+  · exact h
+  · exact ⟨h.configurable, h.enumerable, h.rest.1, nofun⟩
+
+/-- Nothing is asked of a property that is not configurable that it isn't. `c` is the description of it, and `u` the object that is written to, if there is one. No steps look for fields of both kinds in a
+Record unless they write it, so that is left out where there is no such object. -/
+def AsksNoMore (P : Machine.Program) (σ : M.Store) (u : Value M) (d c : Ref) : Prop :=
+  ∀ p, Describes σ c p → isFixed p = true → (isAccessor σ c → ¬isData σ d ∨ ∃ o, u = .obj o ∧ IsObject σ o ∧ IsPlain P σ o) → Obeys σ d p
+
+/-- When ValidateAndApplyPropertyDescriptor returns *true* (§10.1.6.3): the object can be extended or has the property, and nothing more is asked of that. -/
+def validates (P : Machine.Program) : Says M := fun vs σ v _ => (∃ t, v = .bool t) ∧ ∀ u (k : Key M.toSorts) e d c, vs = [u, k.val, e, .record d, c] → v = .bool true →
+  (c = .undefined → e ≠ .bool false) ∧ ∀ c', c = .record c' → AsksNoMore P σ u d c'
 
 /-- When [[DefineOwnProperty]] of a plain object returns *true*, nothing was asked for that is not allowed. -/
-def defines : Says M := fun vs σ v _ => (∃ t, v = .bool t) ∧ ∀ o (k : Key M.toSorts) d, vs = [.obj o, k.val, .record d] → IsObject σ o → IsPlain σ o → v = .bool true → allowed σ o k d
+def defines (P : Machine.Program) : Says M := fun vs σ v _ => (∃ t, v = .bool t) ∧ ∀ o (k : Key M.toSorts) d, vs = [.obj o, k.val, .record d] → IsObject σ o → IsPlain P σ o → v = .bool true → allowed P σ o k d
 
 /-- When [[Delete]] of a plain object returns *true*, it had no such property that is not configurable. -/
-def deletes : Says M := fun vs σ v _ => (∃ t, v = .bool t) ∧ ∀ o (k : Key M.toSorts) p, vs = [.obj o, k.val] → IsObject σ o → IsPlain σ o → v = .bool true → M.prop σ o k = some p → isFixed p = false
+def deletes (P : Machine.Program) : Says M := fun vs σ v _ => (∃ t, v = .bool t) ∧ ∀ o (k : Key M.toSorts) p, vs = [.obj o, k.val] → IsObject σ o → IsPlain P σ o → v = .bool true → own P σ o k = some p → isFixed p = false
 
 /-- When [[SetPrototypeOf]] returns *true* for an object that can't be extended, it was asked for the prototype that it has. -/
 def setsPrototype : Says M := fun vs σ v _ => (∃ t, v = .bool t) ∧ ∀ o w, vs = [.obj o, w] → v = .bool true → IsClosed σ o → Same w (M.field σ o n%"Prototype")
@@ -92,21 +115,21 @@ def keepsPrototype : Says M := fun vs σ v _ => ∀ o w, vs = [.obj o, w] → M.
 def prevents : Says M := fun vs _ v σ' => (∃ t, v = .bool t) ∧ ∀ o, vs = [.obj o] → v = .bool true → IsClosed σ' o
 
 /-- What [[HasProperty]] returns when the object has the property. -/
-def finds : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) p, vs = [.obj o, k.val] → M.field σ o n%"GetOwnProperty" = .absent → M.prop σ o k = some p → v = .bool true
+def finds (P : Machine.Program) : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) p, vs = [.obj o, k.val] → Owns P σ o → own P σ o k = some p → v = .bool true
 
-/-- What [[Get]] returns for a property of the object: its value, and *undefined* where it has no getter. What a getter returns is its own business. -/
+/-- What [[Get]] returns for a property of the object: the value of one that can't be written, and *undefined* where it has no getter. What a getter returns is its own business. -/
 def gets (v : Value M) : Property M.toSorts → Prop
-  | .data w _ _ _ => v = w.val
+  | .data w wr _ _ => wr = false → v = w.val
   | .accessor g _ _ _ => g.val = .undefined → v = .undefined
 
-def reads : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) r p, vs = [.obj o, k.val, r] → M.field σ o n%"GetOwnProperty" = .absent → M.prop σ o k = some p → gets v p
+def reads (P : Machine.Program) : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) r p, vs = [.obj o, k.val, r] → Owns P σ o → own P σ o k = some p → gets v p
 
 /-- What [[Set]] returns for a property of the object that can't be written, or that has no setter. -/
 def refuses (v : Value M) : Property M.toSorts → Prop
   | .data _ w _ _ => w = false → v = .bool false
   | .accessor _ s _ _ => s.val = .undefined → v = .bool false
 
-def writes : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) w r p, vs = [.obj o, k.val, w, r] → M.field σ o n%"GetOwnProperty" = .absent → M.prop σ o k = some p → refuses v p
+def writes (P : Machine.Program) : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) w r p, vs = [.obj o, k.val, w, r] → Owns P σ o → own P σ o k = some p → refuses v p
 
 /-- The same of the operation that gets a description of the property. -/
 def writesTo : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) w r d p, vs = [o, k.val, w, r, .record d] → Describes σ d p → refuses v p
@@ -114,20 +137,63 @@ def writesTo : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) w r d p, vs 
 /-- The keys of an object, in a List that is new. -/
 def lists : Says M := fun vs σ v σ' => ∀ o, vs = [.obj o] → There σ o → ∃ l, v = .list l ∧ (M.elems σ' l).Perm ((M.propKeys σ o).map Key.val) ∧ M.contents σ' o = M.contents σ o
 
+/-- A String object: its [[GetOwnProperty]] is that of §10.4.3, and it has a String. -/
+def IsString (P : Machine.Program) (σ : M.Store) (o : Ref) : Prop :=
+  ReadsNumbers P ∧ M.field σ o n%"GetOwnProperty" = .alg n%"String exotic object.[[GetOwnProperty]]" ∧ ∃ s, M.field σ o n%"StringData" = .str s
+
+/-- The same of the [[GetOwnProperty]] of String objects. -/
+def tellsString (P : Machine.Program) : Says M := fun vs σ v σ' => ∀ o (k : Key M.toSorts), vs = [.obj o, k.val] → IsString P σ o → tellsOwn P σ o k v σ'
+
+/-- IsCompatiblePropertyDescriptor (§10.1.6.2): ValidateAndApplyPropertyDescriptor without an object. -/
+def fits (P : Machine.Program) : Says M := fun vs σ v _ => (∃ t, v = .bool t) ∧ ∀ e d c, vs = [e, .record d, c] → v = .bool true → (c = .undefined → e ≠ .bool false) ∧ ∀ c', c = .record c' → AsksNoMore P σ .undefined d c'
+
+/-- When the [[DefineOwnProperty]] of a String object returns *true*, nothing was asked for that is not allowed. -/
+def definesString (P : Machine.Program) : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) d, vs = [.obj o, k.val, .record d] → IsObject σ o → IsPlain P σ o → IsString P σ o →
+  (∃ t, v = .bool t) ∧ (v = .bool true → allowed P σ o k d)
+
+/-- What is known of a text as a Number, where the program reads these in a way that is settled: the operation gets this text, and changes nothing that is in the store. -/
+def ofText (P : Machine.Program) (rest : List (Value M)) (Q : M.Str → Value M → M.Store → Prop) : Says M := fun vs σ v σ' => ReadsNumbers P → ∀ t : M.Str, vs = .str t :: rest → Q t v σ' ∧ Keeps σ σ'
+
+/-- What ParseText gives for a |StringNumericLiteral|: the tree of this text, or a List of errors. -/
+def parsesNumber (P : Machine.Program) (t : M.Str) (v : Value M) (σ' : M.Store) : Prop := match parsedNumber P t with
+  | .ok root => ∃ u, v = .node u root ∧ There σ' u ∧ M.field σ' u n%"Text" = .text (sourceOf t)
+  | .error (.syntaxError _) => ∃ r, v = .list r
+  | .error _ => False
+
+/-- ToString gives for a Number what Number::toString does. -/
+def writesNumber' (P : Machine.Program) : Says M := fun vs σ v σ' => ReadsNumbers P → ∀ x, vs = [.num x] → Writes P (.num x) v ∧ Keeps σ σ'
+
+/-- The unit of a String at the index that a key is. -/
+def tellsUnit (P : Machine.Program) : Says M := fun vs σ v σ' => ReadsNumbers P → ∀ o (k : Key M.toSorts) s, vs = [.obj o, k.val] → M.field σ o n%"StringData" = .str s → Keeps σ σ' ∧ Tells σ' (unitOf P s k) v
+
+/-- The parser reads the text of an index as that number, and the model has room for it (spec 004 FR1). -/
+structure ReadsIndices (M : Model) (P : Machine.Program) : Prop where
+  keys : Keys.HasKeys P
+  room : 21 ≤ M.limits.stringLength
+  index : ∀ (t : M.Str) (i : Nat), Prim.arrayIndex? t = some i → parsedIndex P t = some i
+
+/-- ToIntegerOrInfinity (§7.1.5) of an array index. -/
+def integerOfIndex (P : Machine.Program) : Says M := fun vs σ v σ' => ReadsNumbers P → ReadsIndices M P → ∀ (t : M.Str) i, vs = [.str t] → Prim.arrayIndex? t = some i → v = Prim.nat i ∧ Keeps σ σ'
+
+/-- The keys of a String object, each once, in a List: of each own property one. A String with more code units than there are array indices is left out: no engine makes one. -/
+def listsString (P : Machine.Program) : Says M := fun vs σ v σ' => ∀ o s, vs = [.obj o] → IsString P σ o → (∀ k, indexOf P σ o k ≠ none → M.prop σ o k = none) → M.field σ o n%"StringData" = .str s →
+  M.strLength s ≤ 4294967295 → ReadsIndices M P → (M.propKeys σ o).Nodup → ∃ (l : Ref) (ks : List (Key M.toSorts)), v = .list l ∧ M.elems σ' l = ks.map Key.val ∧ ks.Nodup ∧ ∀ k, k ∈ ks ↔ own P σ o k ≠ none
+
 /-- What is known of the algorithms, by their names. -/
-def posts : List (AlgId × Says M) := [
+def posts (P : Machine.Program) : List (AlgId × Says M) := [
   (n%"IsAccessorDescriptor", asks isAccessor),
   (n%"IsDataDescriptor", asks isData),
   (n%"IsGenericDescriptor", asks fun σ d => ¬isAccessor σ d ∧ ¬isData σ d),
   (n%"OrdinaryIsExtensible", fun vs σ v σ' => σ' = σ ∧ ∀ o b, vs = [.obj o] → M.field σ o n%"Extensible" = .bool b → v = .bool b),
   (n%"ordinary object.[[IsExtensible]]", normally fun vs σ v σ' => σ' = σ ∧ ∀ o b, vs = [.obj o] → M.field σ o n%"Extensible" = .bool b → v = .bool b),
   (n%"IsExtensible", normally fun vs σ v σ' => ∀ o, vs = [.obj o] → M.field σ o n%"IsExtensible" = .absent → σ' = σ ∧ ∀ b, M.field σ o n%"Extensible" = .bool b → v = .bool b),
-  (n%"OrdinaryGetOwnProperty", ofProperty tellsOwn),
-  (n%"ordinary object.[[GetOwnProperty]]", normally (ofProperty tellsOwn)),
-  (n%"OrdinaryDefineOwnProperty", normally defines),
-  (n%"ordinary object.[[DefineOwnProperty]]", normally defines),
-  (n%"OrdinaryDelete", normally deletes),
-  (n%"ordinary object.[[Delete]]", normally deletes),
+  (n%"OrdinaryGetOwnProperty", ofProperty (tellsOf M.prop)),
+  (n%"ordinary object.[[GetOwnProperty]]", normally (ofProperty (tellsOf M.prop))),
+  (n%"String exotic object.[[GetOwnProperty]]", normally (tellsString P)),
+  (n%"OrdinaryDefineOwnProperty", normally (defines P)),
+  (n%"ordinary object.[[DefineOwnProperty]]", normally (defines P)),
+  (n%"OrdinaryDelete", normally (deletes P)),
+  (n%"ordinary object.[[Delete]]", normally (deletes P)),
   (n%"OrdinarySetPrototypeOf", setsPrototype),
   (n%"ordinary object.[[SetPrototypeOf]]", normally setsPrototype),
   (n%"OrdinaryGetPrototypeOf", tellsPrototype),
@@ -136,42 +202,52 @@ def posts : List (AlgId × Says M) := [
   (n%"immutable prototype exotic object.[[SetPrototypeOf]]", normally keepsPrototype),
   (n%"OrdinaryPreventExtensions", prevents),
   (n%"ordinary object.[[PreventExtensions]]", normally prevents),
-  (n%"OrdinaryHasProperty", normally finds),
-  (n%"ordinary object.[[HasProperty]]", normally finds),
-  (n%"OrdinaryGet", normally reads),
-  (n%"ordinary object.[[Get]]", normally reads),
+  (n%"OrdinaryHasProperty", normally (finds P)),
+  (n%"ordinary object.[[HasProperty]]", normally (finds P)),
+  (n%"OrdinaryGet", normally (reads P)),
+  (n%"ordinary object.[[Get]]", normally (reads P)),
   (n%"OrdinarySetWithOwnDescriptor", normally writesTo),
-  (n%"OrdinarySet", normally writes),
-  (n%"ordinary object.[[Set]]", normally writes),
+  (n%"OrdinarySet", normally (writes P)),
+  (n%"ordinary object.[[Set]]", normally (writes P)),
   (n%"OrdinaryOwnPropertyKeys", lists),
   (n%"ordinary object.[[OwnPropertyKeys]]", normally lists),
-  (n%"ValidateAndApplyPropertyDescriptor", fun vs σ v _ => (∃ t, v = .bool t) ∧ ∀ o (k : Key M.toSorts) e d c, vs = [.obj o, k.val, e, .record d, c] → IsObject σ o → IsPlain σ o → v = .bool true → allowed σ o k d)]
+  (n%"StringGetOwnProperty", tellsUnit P),
+  (n%"IsCompatiblePropertyDescriptor", fits P),
+  (n%"String exotic object.[[DefineOwnProperty]]", normally (definesString P)),
+  (n%"String exotic object.[[OwnPropertyKeys]]", normally (listsString P)),
+  (n%"ToIntegerOrInfinity", normally (integerOfIndex P)),
+  (n%"ValidateAndApplyPropertyDescriptor", validates P),
+  (n%"ParseText", ofText P [.enum n%"StringNumericLiteral"] (parsesNumber P)),
+  (n%"StringToNumber", ofText P [] fun t v _ => Reads P t v),
+  (n%"ToNumber", normally (ofText P [] fun t v _ => Reads P t v)),
+  (n%"ToString", normally (writesNumber' P)),
+  (n%"CanonicalNumericIndexString", ofText P [] fun t v _ => v = canonOf P t)]
 
 /-- What an algorithm is known to return, when it is one of them. -/
-def says (g : AlgId) : Says M := (find? g posts).getD fun _ _ _ _ => True
+def says (P : Machine.Program) (g : AlgId) : Says M := (find? g (posts P)).getD fun _ _ _ _ => True
 
 /-- What is known of a call, by the locals that it began with. -/
 def Knows (P : Machine.Program) (Q : Says M) (g : AlgId) (L : Locals M) (σ : M.Store) (v : Value M) (σ' : M.Store) : Prop :=
   ∀ q ws, P.def? g = some (.proc q) → ws.length = q.params.length → L = initialLocals ws q.size → Q ws σ v σ'
 
 /-- What an activation leaves that is a part of its caller, and what the operation on descriptors leaves. -/
-def leavesFor (g : AlgId) (σ : M.Store) (v : Value M) (σ' : M.Store) : Prop :=
-  (g = n%"MakeBasicObject" → Stays σ σ' ∧ Calm σ σ' ∧ Known.new.Holds σ σ' v) ∧ (g = n%"ToPropertyDescriptor" → Known.completion.Holds σ' σ' v)
+def leavesFor (P : Machine.Program) (g : AlgId) (σ : M.Store) (v : Value M) (σ' : M.Store) : Prop :=
+  (g = n%"MakeBasicObject" → Stays P σ σ' ∧ Calm σ σ' ∧ Known.new.Holds σ σ' v) ∧ (g = n%"ToPropertyDescriptor" → Known.completion.Holds σ' σ' v)
 
 /-- What ValidateAndApplyPropertyDescriptor asks of its callers when it is to define a property of an object (§10.1.6.3): what it gets as the property that is there is that, and it is told whether
 the object can be extended. Of an object with internal methods of its own, which says itself what its properties are, nothing is asked. -/
-def AsksRight (σ : M.Store) (vs : List (Value M)) : Prop := ∀ o (k : Key M.toSorts) e d c, vs = [.obj o, k.val, e, d, c] → IsObject σ o → IsPlain σ o → e = M.field σ o n%"Extensible" ∧ Tells σ o k c
+def AsksRight (P : Machine.Program) (σ : M.Store) (vs : List (Value M)) : Prop := ∀ o (k : Key M.toSorts) e d c, vs = [.obj o, k.val, e, d, c] → IsObject σ o → IsPlain P σ o → e = M.field σ o n%"Extensible" ∧ Tells σ (own P σ o k) c
 
 /-- What an algorithm asks of its callers. -/
-def needs (g : AlgId) (L : Locals M) (σ : M.Store) : Prop :=
-  (g = n%"ValidateAndApplyPropertyDescriptor" → ∀ ws : List (Value M), L = initialLocals ws 13 → ws.length = 5 → AsksRight σ ws) ∧
+def needs (P : Machine.Program) (g : AlgId) (L : Locals M) (σ : M.Store) : Prop :=
+  (g = n%"ValidateAndApplyPropertyDescriptor" → ∀ ws : List (Value M), L = initialLocals ws 13 → ws.length = 5 → AsksRight P σ ws) ∧
     (g = n%"CompletePropertyDescriptor" → Known.record.Holds σ σ (local? L 0))
 
 /-- What the proof of the invariants knows of the algorithms of a program. -/
 def specs (P : Machine.Program) : Specs M where
-  pre g L σ := Begins P g L ∧ needs g L σ
-  post g L σ v σ' := Knows P (says g) g L σ v σ' ∧ leavesFor g σ v σ'
-  later := Stays
+  pre g L σ := Begins P g L ∧ needs P g L σ
+  post g L σ v σ' := Knows P (says P g) g L σ v σ' ∧ leavesFor P g σ v σ'
+  later := Stays P
   refl := .refl
   trans := .trans
   grows := .of_grows

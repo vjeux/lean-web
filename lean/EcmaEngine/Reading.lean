@@ -287,7 +287,7 @@ theorem FineFor.gives {e : Exp} (hf : Machine.fetch P a pc = some ⟨p, .ret e�
 /-- "? _x_" of a local: the value of a normal completion, and any other one is returned. -/
 theorem FineFor.unwrap {d x : Nat} {v : Value M} (hf : Machine.fetch P a pc = some ⟨p, .returnIfAbrupt d (.var x)⟩) (hx : local? L x = v)
     (next : ∀ w t, v = .completion n%"normal" w t → FineFor P H S a full L₀ σ₀ n b (pc + 1) (setLocal L d w) σ)
-    (abrupt : ∀ t w u, v = .completion t w u → t ≠ n%"normal" → Gives P S a L₀ σ₀ v σ) : FineFor P H S a full L₀ σ₀ n b pc L σ :=
+    (abrupt : ∀ t w u, v = .completion t w u → t ≠ n%"normal" → Claims P S a L₀ σ₀ v σ) : FineFor P H S a full L₀ σ₀ n b pc L σ :=
   .ria ha hf (fun E w t σ' _ h => by obtain ⟨h₁, rfl⟩ := eval_var_ok h; exact next w t (hx.symm.trans h₁)) fun E t w u σ' _ h ht => by
     obtain ⟨h₁, rfl⟩ := eval_var_ok h; exact (hx.symm.trans h₁) ▸ abrupt t w u (hx.symm.trans h₁) ht
 

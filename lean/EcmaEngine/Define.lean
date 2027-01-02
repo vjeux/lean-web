@@ -18,19 +18,23 @@ theorem field_nowhere {r : Ref} {f : Name} (h : M.kind σ r = none) : M.field σ
   rw [M.laws.fields_eq, show M.fields σ r = [] from congrArg Contents.fields (M.laws.contents_none σ r h)]; rfl
 
 /-- The internal methods of an object that is there later are those that it has had, or it is new. -/
-theorem methods_before (h : Stays σ σ') {o : Ref} (ho : IsObject σ' o) {m : Name} (hm : isGuarded m = true) (h₁ : m ≠ n%"Extensible") (h₂ : m ≠ n%"Prototype") (hf : M.field σ' o m = .absent) :
+theorem methods_before (h : Stays P σ σ') {o : Ref} (ho : IsObject σ' o) {m : Name} (hm : isGuarded m = true) (h₁ : m ≠ n%"Extensible") (h₂ : m ≠ n%"Prototype") (hf : M.field σ' o m = .absent) :
     M.field σ o m = .absent := by
   by_cases hk : M.kind σ o = none
   · exact field_nowhere hk
   · have ho' : IsObject σ o := by have := h.kind o hk; rw [show M.kind σ' o = _ from ho] at this; exact this.symm
     exact (h.method o m ho' hm h₁ h₂).symm.trans hf
 
-/-- spec 010 FR12: a store that grows keeps what is known of a property. -/
-theorem Tells.same {o : Ref} {k : Key M.toSorts} {v : Value M} (h : Tells σ o k v) (ho : There σ o) (hk : Keeps σ σ') : Tells σ' o k v := by
-  have hp := Properties.kept_prop hk ho k
-  rcases h with ⟨h, rfl⟩ | ⟨p, c, h, rfl, hd⟩
-  · exact .inl ⟨hp.trans h, rfl⟩
-  · exact .inr ⟨p, c, hp.trans h, rfl, hd.keeps hk⟩
+/-- The own properties of an object that is there later are in the store then, if they are at all: it has had them there, or it is new. -/
+theorem owns_before (h : Stays P σ σ') {o : Ref} (ho : IsObject σ' o) (hp : Owns P σ' o) : Owns P σ o := by
+  by_cases hk : M.kind σ o = none
+  · exact .inl (field_nowhere hk)
+  · have ho' : IsObject σ o := by have := h.kind o hk; rw [show M.kind σ' o = _ from ho] at this; exact this.symm
+    exact hp.same (h.method o _ ho' (by decide) (by decide) (by decide)).symm (h.method o _ ho' (by decide) (by decide) (by decide)).symm
+
+theorem own_kept {o : Ref} (hk : Keeps σ σ') (ho : There σ o) (k : Key M.toSorts) : own P σ' o k = own P σ o k := by
+  unfold own
+  rw [Properties.kept_prop hk ho k, indexOf_same (Properties.kept_field hk ho _) (Properties.kept_field hk ho _)]
 
 theorem key_val {v : Value M} {k : Key M.toSorts} (h : v.key? = some k) : v = k.val := by
   cases v with
@@ -41,10 +45,22 @@ theorem key_val {v : Value M} {k : Key M.toSorts} (h : v.key? = some k) : v = k.
 theorem key_of_val {k k' : Key M.toSorts} (h : k.val = k'.val) : k = k' := by
   have := congrArg Val.key? h; rw [key_key, key_key] at this; exact Option.some.inj this
 
-/-- What is there is the same in a store that has grown, and so is what is allowed. -/
-theorem allowed_before {o d : Ref} {k : Key M.toSorts} (hg : Grows σ σ') (ho : IsObject σ o) (h : allowed σ' o k d) : allowed σ o k d := by
-  refine ⟨fun hc hn => h.1 ((Properties.kept_field hg.keeps ho.there _).trans hc) ((Properties.kept_prop hg.keeps ho.there k).trans hn), fun p hp hf => ?_⟩
-  have hd := h.2 p ((Properties.kept_prop hg.keeps ho.there k).trans hp) hf
+/-- The object and the key are those of the call. -/
+theorem same_call {o o' : Ref} {k k' : Key M.toSorts} {vs vs' : List (Value M)} (h : Val.obj o :: k.val :: vs = .obj o' :: k'.val :: vs') : o' = o ∧ k' = k ∧ vs' = vs := by
+  injection h with h₁ h
+  injection h with h₂ h
+  cases h₁
+  exact ⟨rfl, key_of_val h₂.symm ▸ rfl, h.symm⟩
+
+/-- A value is *undefined*, or it is not. -/
+theorem is_undefined_ok {x : Nat} {r : Bool} (h : test E L (.is (.var x) (.lit .undefined)) σ = .ok r σ') : r = true ↔ local? L x = .undefined := by
+  obtain ⟨v, w, h₁, h₂, rfl⟩ := is_ok rfl rfl h
+  obtain ⟨rfl, _⟩ := eval_var_ok h₁
+  cases h₂
+  exact ⟨isSame_undefined', fun e => by rw [e]; rfl⟩
+
+/-- What a descriptor asks for is the same in a store that has grown. -/
+theorem Obeys.before {d : Ref} {p : Property M.toSorts} (hg : Keeps σ σ') (hd : Obeys σ' d p) : Obeys σ d p := by
   by_cases hk : M.kind σ d = none
   · -- there is no Record: it asks for nothing
     have no (f : Name) : M.field σ d f = .absent := field_nowhere hk
@@ -52,7 +68,7 @@ theorem allowed_before {o d : Ref} {k : Key M.toSorts} (hg : Grows σ σ') (ho :
     cases p with
     | data v w e c => exact ⟨fun h => h.elim (fun h => h (no _)) fun h => h (no _), fun _ => ⟨by rw [no]; exact nofun, .inl (no _)⟩⟩
     | accessor g s e c => exact ⟨fun h => h.elim (fun h => h (no _)) fun h => h (no _), .inl (no _), .inl (no _)⟩
-  · have same (f : Name) : M.field σ' d f = M.field σ d f := Properties.kept_field hg.keeps (there_of_kind hk) f
+  · have same (f : Name) : M.field σ' d f = M.field σ d f := Properties.kept_field hg (there_of_kind hk) f
     have h₁ := hd.configurable
     have h₂ := hd.enumerable
     have h₃ := hd.rest
@@ -69,14 +85,27 @@ include s
 
 /-- A call of which nothing is known: some value comes back, in a later store. -/
 theorem Setting.call {full : Prop} {p : Notation.StepPath} {d : Nat} {f : Callee} {args : List Exp} (hf : Machine.fetch P a pc = some ⟨p, .call d f args⟩) (hn : ∀ g, f = .alg g → isOnlyNamed g = false)
-    (next : ∀ v σ' b', Stays σ σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') : FineFor P H (specs P) a full L₀ σ₀ n b pc L σ :=
+    (next : ∀ v σ' b', Stays P σ σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') : FineFor P H (specs P) a full L₀ σ₀ n b pc L σ :=
   .calls s.answers s.host s.checked s.fit hf (by rintro rfl; exact absurd (hn _ rfl) (by decide)) (fun _ E vs σ₁ q L₁ σ₂ hE _ hb => hb.free s.host s.checked s.fit hE hn)
     fun E vs σ₁ v σ' b' _ he _ h₁ _ => next v σ' b' ((Stays.of_grows (grows_ok (evalArgs_adds s.answers _ _ _ _) he)).trans h₁)
 
+/-- A call of the [[GetOwnProperty]] of an object whose own properties are in the store, or indices of its String: what comes back is an error at a limit, or a description of the property. -/
+theorem Setting.own_property {full : Prop} {p : Notation.StepPath} {d : Nat} {args : List Exp} {o : Ref} {k : Key M.toSorts} (hf : Machine.fetch P a pc = some ⟨p, .call d (.internalMethod n%"GetOwnProperty") args⟩)
+    (hargs : ∀ E : Env M, evalArgs E L args σ = .ok [.obj o, k.val] σ) (ho : Owns P σ o)
+    (next : ∀ v σ' b', Stays P σ σ' → IsLimit v ∨ normally (fun _ _ w σ' => tellsOwn P σ o k w σ') [] σ v σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
+    FineFor P H (specs P) a full L₀ σ₀ n b pc L σ := by
+  rcases ho with ho | ho
+  · refine s.ordinary hf (g := n%"ordinary object.[[GetOwnProperty]]") rfl rfl rfl (by decide) rfl rfl rfl (vs := [k.val]) rfl hargs ho fun v σ' b' _ hst h => next v σ' b' hst (h.imp id fun h w x e => ?_)
+    obtain ⟨hg, ht, hs⟩ : tellsOf M.prop σ o k w σ' := h w x e o k rfl
+    exact ⟨hg, by rw [own_ordinary ho]; exact ht, hs⟩
+  · have hm := ho.2.1
+    refine s.method hf (fun E _ => by unfold internalMethodOf; rw [hm]) (g := n%"String exotic object.[[GetOwnProperty]]") rfl rfl (by decide) rfl rfl rfl (vs := [k.val]) rfl hargs
+      fun v σ' b' _ hst h => next v σ' b' hst (h.imp id fun h w x e => h w x e o k rfl ho)
+
 /-- A call of ValidateAndApplyPropertyDescriptor. -/
 theorem Setting.validates {full : Prop} {p : Notation.StepPath} {d : Nat} {args : List Exp} {vs : List (Value M)} (hf : Machine.fetch P a pc = some ⟨p, .call d (.alg n%"ValidateAndApplyPropertyDescriptor") args⟩)
-    (hl : vs.length = 5) (hargs : ∀ E : Env M, evalArgs E L args σ = .ok vs σ) (hasks : AsksRight σ vs)
-    (next : ∀ v σ' b', Stays σ σ' → says n%"ValidateAndApplyPropertyDescriptor" vs σ v σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
+    (hl : vs.length = 5) (hargs : ∀ E : Env M, evalArgs E L args σ = .ok vs σ) (hasks : AsksRight P σ vs)
+    (next : ∀ v σ' b', Stays P σ σ' → says P n%"ValidateAndApplyPropertyDescriptor" vs σ v σ' → FineFor P H (specs P) a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
     FineFor P H (specs P) a full L₀ σ₀ n b pc L σ := by
   have hq := s.has.def? (a := n%"ValidateAndApplyPropertyDescriptor") (by decide) rfl
   refine .calls s.answers s.host s.checked s.fit hf (by intro e; injection e with e; exact absurd e (by decide)) (fun _ E vs₁ σ₁ q₁ L₁ σ₂ hE he hb => ?_) fun E vs₁ σ₁ v σ' b' hE he h₀ h₁ hc => ?_
@@ -99,13 +128,13 @@ theorem defineOwnProperty_fine {ws : List (Value M)} (hlen : ws.length = 3) : Fi
     rcases ws with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | ⟨_, _⟩⟩⟩⟩ <;> first | exact ⟨_, _, _, rfl⟩ | cases hlen
   clear hlen
   have at_ := s.has.fetch (a := n%"OrdinaryDefineOwnProperty") (by decide)
-  have post_ {r : Value M} {σ' : M.Store} (h : normally defines [v, w, d] σ₀ r σ') : (specs P).post n%"OrdinaryDefineOwnProperty" (initialLocals [v, w, d] 6) σ₀ r σ' :=
+  have post_ {r : Value M} {σ' : M.Store} (h : normally (defines P) [v, w, d] σ₀ r σ') : (specs P).post n%"OrdinaryDefineOwnProperty" (initialLocals [v, w, d] 6) σ₀ r σ' :=
     s.post (a := n%"OrdinaryDefineOwnProperty") (by decide) rfl rfl h
-  have abrupt {u x : Value M} {y : Name} {σ' : M.Store} (ht : y ≠ n%"normal") : Gives P (specs P) n%"OrdinaryDefineOwnProperty" (initialLocals [v, w, d] 6) σ₀ (.completion y u x) σ' :=
+  have abrupt {u x : Value M} {y : Name} {σ' : M.Store} (ht : y ≠ n%"normal") : Claims P (specs P) n%"OrdinaryDefineOwnProperty" (initialLocals [v, w, d] 6) σ₀ (.completion y u x) σ' :=
     .inr (post_ fun _ _ e => by injection e with e _ _; exact absurd e ht)
   -- what ValidateAndApplyPropertyDescriptor returns is a truth value
   have returns {n : Nat} {b σ : M.Store} {L : Locals M} {r : Value M} (hr : local? L 5 = r) (ht : ∃ t, r = .bool t)
-      (h : ∀ (o : Ref) (k : Key M.toSorts) d', [v, w, d] = [.obj o, k.val, .record d'] → IsObject σ₀ o → IsPlain σ₀ o → r = .bool true → allowed σ₀ o k d') :
+      (h : ∀ (o : Ref) (k : Key M.toSorts) d', [v, w, d] = [.obj o, k.val, .record d'] → IsObject σ₀ o → IsPlain P σ₀ o → r = .bool true → allowed P σ₀ o k d') :
       FineFor P H (specs P) n%"OrdinaryDefineOwnProperty" True (initialLocals [v, w, d] 6) σ₀ n b 5 L σ := by
     refine .ret (at_ 5) fun E r' σ' _ he _ _ => post_ fun w' x e => ?_
     subst e
@@ -115,11 +144,11 @@ theorem defineOwnProperty_fine {ws : List (Value M)} (hlen : ws.length = 3) : Fi
     · injection e₁ with _ e₁ _
       subst e₁
       exact ⟨⟨t, rfl⟩, h⟩
-  by_cases hv : ∃ (o : Ref) (k : Key M.toSorts), v = .obj o ∧ w = k.val ∧ M.field σ₀ o n%"GetOwnProperty" = .absent ∧ M.field σ₀ o n%"IsExtensible" = .absent
+  by_cases hv : ∃ (o : Ref) (k : Key M.toSorts), v = .obj o ∧ w = k.val ∧ Owns P σ₀ o ∧ M.field σ₀ o n%"IsExtensible" = .absent
   case neg =>
     -- an object that answers for itself: nothing is said of it
-    have none_ {σ : M.Store} (hs : Stays σ₀ σ) (o : Ref) (k : Key M.toSorts) (e₁ : v = .obj o) (e₂ : w = k.val) (ho : IsObject σ o) (hp : IsPlain σ o) : False :=
-      hv ⟨o, k, e₁, e₂, methods_before hs ho (by decide) (by decide) (by decide) hp.owns, methods_before hs ho (by decide) (by decide) (by decide) hp.asks⟩
+    have none_ {σ : M.Store} (hs : Stays P σ₀ σ) (o : Ref) (k : Key M.toSorts) (e₁ : v = .obj o) (e₂ : w = k.val) (ho : IsObject σ o) (hp : IsPlain P σ o) : False :=
+      hv ⟨o, k, e₁, e₂, owns_before hs ho hp.owns, methods_before hs ho (by decide) (by decide) (by decide) hp.asks⟩
     refine s.call (at_ 0) nofun fun r σ₁ b₁ h₁ => ?_
     refine .unwrap s.answers (at_ 1) (v := r) rfl (fun c t e => ?_) fun t u x e ht => by subst e; exact abrupt ht
     refine s.call (at_ 2) (fun g e => by cases e; rfl) fun r' σ₂ b₂ h₂ => ?_
@@ -133,18 +162,14 @@ theorem defineOwnProperty_fine {ws : List (Value M)} (hlen : ws.length = 3) : Fi
       injection e with e₂ _
       exact (none_ (.refl _) o k e₁ e₂ ho hp).elim
   obtain ⟨o, k, rfl, rfl, hg, hx⟩ := hv
-  refine s.ordinary (at_ 0) (g := n%"ordinary object.[[GetOwnProperty]]") rfl rfl rfl (by decide) rfl rfl rfl (vs := [k.val]) rfl (fun E => rfl) hg fun r σ₁ b₁ _ _ h => ?_
+  refine s.own_property (at_ 0) (fun E => rfl) hg fun r σ₁ b₁ hs h => ?_
   refine .unwrap s.answers (at_ 1) (v := r) rfl (fun c t e => ?_) fun t u x e ht => by subst e; exact abrupt ht
   subst e
   rcases h with h | h
   · exact absurd rfl (not_limit h)
-  obtain ⟨hgr, htells, hsame⟩ : tellsOwn σ₀ o k c σ₁ := h c t rfl o k rfl
+  obtain ⟨hgr, htells, hsame⟩ : tellsOwn P σ₀ o k c σ₁ := h c t rfl
   -- its [[IsExtensible]] is still the ordinary one
-  have hx₁ : M.field σ₁ o n%"IsExtensible" = .absent := by
-    by_cases hk : There σ₀ o
-    · exact (Properties.kept_field hgr.keeps hk _).trans hx
-    · have hn : M.contents σ₀ o = .none M.toSorts := Classical.byContradiction hk
-      rw [hsame (congrFun (congrArg Contents.prop hn) k)]; exact hx
+  have hx₁ : M.field σ₁ o n%"IsExtensible" = .absent := hsame.elim (fun hk => (Properties.kept_field hgr hk _).trans hx) fun e => by rw [e]; exact hx
   refine s.named (at_ 2) (by decide) rfl rfl rfl rfl (vs := [.obj o]) (fun E => rfl) fun r' σ₂ b₂ _ _ h => ?_
   refine .unwrap s.answers (at_ 3) (v := r') rfl (fun x t e => ?_) fun t u x e ht => by subst e; exact abrupt ht
   subst e
@@ -161,7 +186,11 @@ theorem defineOwnProperty_fine {ws : List (Value M)} (hlen : ws.length = 3) : Fi
     obtain rfl := key_of_val e₂
     subst e₃ e₅
     obtain ⟨t, ht⟩ := hp.slot
-    exact ⟨(hb t ht).trans ht.symm, htells⟩
+    refine ⟨(hb t ht).trans ht.symm, ?_⟩
+    -- the object was there before, or its store is the same
+    rcases hsame with hk | e
+    · rw [own_kept hgr hk]; exact htells
+    · rw [e] at htells ⊢; exact htells
   · refine returns rfl h.1 fun o' k' d' e ho hp hr => ?_
     injection e with e₁ e
     injection e with e₂ e
@@ -169,20 +198,28 @@ theorem defineOwnProperty_fine {ws : List (Value M)} (hlen : ws.length = 3) : Fi
     cases e₁
     obtain rfl := key_of_val e₂
     subst e₃
-    have hs := Stays.of_grows hgr
-    exact allowed_before hgr ho (h.2 o k x d' c rfl (hs.object ho) (hs.plain ho hp) hr)
+    obtain ⟨h₁, h₂⟩ := h.2 _ k x d' c rfl hr
+    obtain ⟨t, ht⟩ := (hs.plain ho hp).slot
+    refine ⟨fun hc hn => ?_, fun p hp' hf => ?_⟩
+    · rcases htells with ⟨_, e⟩ | ⟨_, _, _, h, _⟩
+      · exact h₁ e ((hb t ht).trans (ht.symm.trans ((Properties.kept_field hgr ho.there _).trans hc)))
+      · rw [hn] at h; cases h
+    · rcases htells with ⟨h, _⟩ | ⟨p₁, p', c', h, hnear, e, hd⟩
+      · rw [h] at hp'; cases hp'
+      · rw [h] at hp'; cases hp'
+        exact Obeys.before hgr ((h₂ c' e p' hd (hnear.fixed.symm.trans hf) fun _ => .inr ⟨o, rfl, hs.object ho, hs.plain ho hp⟩).near hnear)
 
 /-- OrdinaryDelete (§10.1.10.1). -/
 theorem delete_fine {ws : List (Value M)} (hlen : ws.length = 2) : FineFor P H (specs P) n%"OrdinaryDelete" True (initialLocals ws 4) σ₀ n σ₀ 0 (initialLocals ws 4) σ₀ := by
   obtain ⟨v, w, rfl⟩ := two hlen
   clear hlen
   have at_ := s.has.fetch (a := n%"OrdinaryDelete") (by decide)
-  have post_ {r : Value M} {σ' : M.Store} (h : normally deletes [v, w] σ₀ r σ') : (specs P).post n%"OrdinaryDelete" (initialLocals [v, w] 4) σ₀ r σ' :=
+  have post_ {r : Value M} {σ' : M.Store} (h : normally (deletes P) [v, w] σ₀ r σ') : (specs P).post n%"OrdinaryDelete" (initialLocals [v, w] 4) σ₀ r σ' :=
     s.post (a := n%"OrdinaryDelete") (by decide) rfl rfl h
-  have abrupt {u x : Value M} {y : Name} {σ' : M.Store} (ht : y ≠ n%"normal") : Gives P (specs P) n%"OrdinaryDelete" (initialLocals [v, w] 4) σ₀ (.completion y u x) σ' :=
+  have abrupt {u x : Value M} {y : Name} {σ' : M.Store} (ht : y ≠ n%"normal") : Claims P (specs P) n%"OrdinaryDelete" (initialLocals [v, w] 4) σ₀ (.completion y u x) σ' :=
     .inr (post_ fun _ _ e => by injection e with e _ _; exact absurd e ht)
   have returns {n pc : Nat} {b σ : M.Store} {L : Locals M} {t : Bool} {p : Notation.StepPath} (hf : Machine.fetch P n%"OrdinaryDelete" pc = some ⟨p, .ret (.asCompletion (.lit (.bool t)))⟩)
-      (h : ∀ (o : Ref) (k : Key M.toSorts) q, v = .obj o → w = k.val → IsObject σ₀ o → IsPlain σ₀ o → t = true → M.prop σ₀ o k = some q → isFixed q = false) :
+      (h : ∀ (o : Ref) (k : Key M.toSorts) q, v = .obj o → w = k.val → IsObject σ₀ o → IsPlain P σ₀ o → t = true → own P σ₀ o k = some q → isFixed q = false) :
       FineFor P H (specs P) n%"OrdinaryDelete" True (initialLocals [v, w] 4) σ₀ n b pc L σ := by
     refine .gives hf rfl fun _ r _ he _ _ => post_ fun w' x e => ?_
     subst e
@@ -194,8 +231,8 @@ theorem delete_fine {ws : List (Value M)} (hlen : ws.length = 2) : FineFor P H (
     exact h o k q e₁ e₂ ho hp (by injection ht) hq
   -- what is removed
   have removes {n : Nat} {b σ : M.Store} {L : Locals M} (h0 : local? L 0 = v) (h1 : local? L 1 = w)
-      (still : ∀ (o : Ref) (k : Key M.toSorts) q, v = .obj o → w = k.val → IsObject σ o → IsPlain σ o → M.prop σ o k = some q → isFixed q = false)
-      (h : ∀ (o : Ref) (k : Key M.toSorts) q, v = .obj o → w = k.val → IsObject σ₀ o → IsPlain σ₀ o → M.prop σ₀ o k = some q → isFixed q = false) :
+      (still : ∀ (o : Ref) (k : Key M.toSorts) q, v = .obj o → w = k.val → IsObject σ o → IsPlain P σ o → M.prop σ o k = some q → isFixed q = false)
+      (h : ∀ (o : Ref) (k : Key M.toSorts) q, v = .obj o → w = k.val → IsObject σ₀ o → IsPlain P σ₀ o → own P σ₀ o k = some q → isFixed q = false) :
       FineFor P H (specs P) n%"OrdinaryDelete" True (initialLocals [v, w] 4) σ₀ n b 5 L σ := by
     refine .acts s.answers (at_ 5) nofun nofun (vs := [w, v]) (fun E => (args_are [1, 0]).trans (by simp only [List.map, h0, h1])) fun E cx σ' cx' hr hl => ?_
     refine ⟨fun _ => Stays.trans hl ?_, returns (at_ 6) fun o k q e₁ e₂ ho hp _ hq => h o k q e₁ e₂ ho hp hq⟩
@@ -212,10 +249,10 @@ theorem delete_fine {ws : List (Value M)} (hlen : ws.length = 2) : FineFor P H (
         exact removeProp_stays fun ho hp q hq => still _ k q rfl (key_val hk) ho hp hq
       · cases hr
     · cases hr
-  by_cases hv : ∃ (o : Ref) (k : Key M.toSorts), v = .obj o ∧ w = k.val ∧ M.field σ₀ o n%"GetOwnProperty" = .absent
+  by_cases hv : ∃ (o : Ref) (k : Key M.toSorts), v = .obj o ∧ w = k.val ∧ Owns P σ₀ o
   case neg =>
-    have none_ {σ : M.Store} (hs : Stays σ₀ σ) (o : Ref) (k : Key M.toSorts) (e₁ : v = .obj o) (e₂ : w = k.val) (ho : IsObject σ o) (hp : IsPlain σ o) : False :=
-      hv ⟨o, k, e₁, e₂, methods_before hs ho (by decide) (by decide) (by decide) hp.owns⟩
+    have none_ {σ : M.Store} (hs : Stays P σ₀ σ) (o : Ref) (k : Key M.toSorts) (e₁ : v = .obj o) (e₂ : w = k.val) (ho : IsObject σ o) (hp : IsPlain P σ o) : False :=
+      hv ⟨o, k, e₁, e₂, owns_before hs ho hp.owns⟩
     refine s.call (at_ 0) nofun fun r σ₁ b₁ h₁ => ?_
     refine .unwrap s.answers (at_ 1) (v := r) rfl (fun c t e => ?_) fun t u x e ht => by subst e; exact abrupt ht
     refine .branch s.answers (at_ 2) (fun _ _ _ _ => returns (at_ 3) fun o k q e₁ e₂ ho hp => (none_ (.refl _) o k e₁ e₂ ho hp).elim) fun E σ₂ _ ht => ?_
@@ -224,12 +261,12 @@ theorem delete_fine {ws : List (Value M)} (hlen : ws.length = 2) : FineFor P H (
     have h₃ := h₂.trans (.of_grows (grows_ok (test_adds s.answers _ _ _ _) ht))
     exact removes rfl rfl (fun o k q e₁ e₂ ho hp => (none_ h₃ o k e₁ e₂ ho hp).elim) fun o k q e₁ e₂ ho hp => (none_ (.refl _) o k e₁ e₂ ho hp).elim
   obtain ⟨o, k, rfl, rfl, hg⟩ := hv
-  refine s.ordinary (at_ 0) (g := n%"ordinary object.[[GetOwnProperty]]") rfl rfl rfl (by decide) rfl rfl rfl (vs := [k.val]) rfl (fun E => rfl) hg fun r σ₁ b₁ _ _ h => ?_
+  refine s.own_property (at_ 0) (fun E => rfl) hg fun r σ₁ b₁ hs h => ?_
   refine .unwrap s.answers (at_ 1) (v := r) rfl (fun c t e => ?_) fun t u x e ht => by subst e; exact abrupt ht
   subst e
   rcases h with h | h
   · exact absurd rfl (not_limit h)
-  obtain ⟨hgr, htells, hsame⟩ : tellsOwn σ₀ o k c σ₁ := h c t rfl o k rfl
+  obtain ⟨hgr, htells, hsame⟩ : tellsOwn P σ₀ o k c σ₁ := h c t rfl
   refine .ask s.answers (at_ 2) rfl (fun _ _ ht => ?_) fun _ _ ht => ?_
   · -- there is none
     refine returns (at_ 3) fun o' k' q e₁ e₂ ho hp _ hq => ?_
@@ -239,23 +276,29 @@ theorem delete_fine {ws : List (Value M)} (hlen : ws.length = 2) : FineFor P H (
     obtain ⟨rfl, _⟩ := eval_var_ok h₁
     cases h₂
     have hc : c = .undefined := isSame_undefined' h₃.symm
-    rcases htells with ⟨hn, _⟩ | ⟨_, _, _, e, _⟩
-    · rw [← Properties.kept_prop hgr.keeps ho.there k, hn] at hq; cases hq
+    rcases htells with ⟨hn, _⟩ | ⟨_, _, _, _, _, e, _⟩
+    · rw [hn] at hq; cases hq
     · rw [hc] at e; cases e
   refine .ask s.answers (at_ 4) rfl (fun _ _ h₄ => ?_) fun _ _ _ => returns (at_ 7) nofun
-  have conf (q : Property M.toSorts) (hq : M.prop σ₁ o k = some q) : isFixed q = false := by
-    rcases htells with ⟨hn, _⟩ | ⟨p, c', hp, e, hd⟩
+  have conf (q : Property M.toSorts) (hq : own P σ₀ o k = some q) : isFixed q = false := by
+    rcases htells with ⟨hn, _⟩ | ⟨p, p', c', hp, hnear, e, hd⟩
     · rw [hn] at hq; cases hq
     · rw [hq] at hp; cases hp
       have := (field_is_ok (x := 2) (d := c') (L := setLocal (setLocal (initialLocals [.obj o, k.val] 4) 3 _) 2 c) (by rw [e]; rfl) h₄).1 rfl
       rw [hd.configurable] at this
       injection this with this
-      cases hf : isFixed q with
+      rw [hnear.fixed]
+      cases hf : isFixed p' with
       | false => rfl
       | true => rw [hf] at this; cases this
   refine removes rfl (by cases k <;> rfl) (fun o' k' q e₁ e₂ ho hp hq => ?_) fun o' k' q e₁ e₂ ho hp hq => ?_
+  · cases e₁
+    obtain rfl := key_of_val e₂
+    refine conf q (own_prop ?_)
+    rcases hsame with hk | e
+    · exact (Properties.kept_prop hgr hk k).symm.trans hq
+    · rw [← e]; exact hq
   · cases e₁; obtain rfl := key_of_val e₂; exact conf q hq
-  · cases e₁; obtain rfl := key_of_val e₂; exact conf q ((Properties.kept_prop hgr.keeps ho.there k).trans hq)
 
 /-- OrdinarySetPrototypeOf (§10.1.2.1). Its loop writes nothing, whatever it meets on its way. -/
 theorem setPrototypeOf_fine {ws : List (Value M)} (hlen : ws.length = 2) : FineFor P H (specs P) n%"OrdinarySetPrototypeOf" True (initialLocals ws 6) σ₀ n σ₀ 0 (initialLocals ws 6) σ₀ := by
@@ -376,9 +419,9 @@ theorem deleteMethod_returns (hl : PassesOn P H (specs P) n%"ordinary object.[[D
   · subst e
     rcases h with ⟨h, _⟩ | h
     · exact absurd rfl (not_limit h)
-    have h : deletes [v, w] σ₀ c σ' := h c t rfl
+    have h : deletes P [v, w] σ₀ c σ' := h c t rfl
     refine .gives (at_ 2) rfl fun E w' hE he _ _ => ?_
-    exact Setting.returned (g := n%"ordinary object.[[Delete]]") (Q := deletes) (ws := [v, w]) (x := 2) (r := c) rfl he (fun t σ' _ h => s.post (by decide) rfl rfl fun _ _ e => by cases e; exact h) ⟨h.1, h⟩
+    exact Setting.returned (g := n%"ordinary object.[[Delete]]") (Q := deletes P) (ws := [v, w]) (x := 2) (r := c) rfl he (fun t σ' _ h => s.post (by decide) rfl rfl fun _ _ e => by cases e; exact h) ⟨h.1, h⟩
   · subst e; exact .inr (s.post (by decide) rfl rfl fun _ _ e => by injection e with e _ _; exact absurd e ht)
 
 theorem defineMethod_returns (hl : PassesOn P H (specs P) n%"ordinary object.[[DefineOwnProperty]]") : ReturnsWell P H (specs P) n%"ordinary object.[[DefineOwnProperty]]" := by
@@ -392,9 +435,9 @@ theorem defineMethod_returns (hl : PassesOn P H (specs P) n%"ordinary object.[[D
   · subst e
     rcases h with ⟨h, _⟩ | h
     · exact absurd rfl (not_limit h)
-    have h : defines [v, w, d] σ₀ c σ' := h c t rfl
+    have h : defines P [v, w, d] σ₀ c σ' := h c t rfl
     refine .gives (at_ 2) rfl fun E w' hE he _ _ => ?_
-    exact Setting.returned (g := n%"ordinary object.[[DefineOwnProperty]]") (Q := defines) (ws := [v, w, d]) (x := 3) (r := c) rfl he (fun t σ' _ h => s.post (by decide) rfl rfl fun _ _ e => by cases e; exact h) ⟨h.1, h⟩
+    exact Setting.returned (g := n%"ordinary object.[[DefineOwnProperty]]") (Q := defines P) (ws := [v, w, d]) (x := 3) (r := c) rfl he (fun t σ' _ h => s.post (by decide) rfl rfl fun _ _ e => by cases e; exact h) ⟨h.1, h⟩
   · subst e; exact .inr (s.post (by decide) rfl rfl fun _ _ e => by injection e with e _ _; exact absurd e ht)
 
 theorem setPrototypeMethod_returns (hl : PassesOn P H (specs P) n%"ordinary object.[[SetPrototypeOf]]") : ReturnsWell P H (specs P) n%"ordinary object.[[SetPrototypeOf]]" := by

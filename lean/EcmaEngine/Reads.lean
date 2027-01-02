@@ -20,7 +20,7 @@ include s
 /-- "Return ? Ordinary…(…)": what an internal method returns that calls an operation with its arguments and passes its Completion Record on, from the line behind the call. -/
 theorem Setting.passed {g : AlgId} {q : Proc} {Q : Says M} {ws : List (Value M)} {L : Locals M} {d pc : Nat} {r : Value M} {p₁ p₂ : Notation.StepPath} (hg : g ∈ writing ++ keeping) (hq : Es2026.def? g = some (.proc q))
     (hl : ws.length = q.params.length) (h₁ : Machine.fetch P g pc = some ⟨p₁, .returnIfAbrupt d (.var d)⟩) (h₂ : Machine.fetch P g (pc + 1) = some ⟨p₂, .ret (.asCompletion (.var d))⟩) (hd : d < L.size)
-    (hr : local? L d = r) (hs : says (M := M) g = normally Q) (h : normally Q ws σ₀ r σ) (n₁ : g ≠ n%"MakeBasicObject" := by decide) (n₂ : g ≠ n%"ToPropertyDescriptor" := by decide)
+    (hr : local? L d = r) (hs : says P (M := M) g = normally Q) (h : normally Q ws σ₀ r σ) (n₁ : g ≠ n%"MakeBasicObject" := by decide) (n₂ : g ≠ n%"ToPropertyDescriptor" := by decide)
     -- what the operation returns is a value, and no other Completion Record
     (plain : ∀ u t w, Q ws σ₀ (.completion t u w) σ → Q ws σ₀ u σ) : FineFor P H (specs P) g False (initialLocals ws q.size) σ₀ n b pc L σ := by
   refine .unwrap s.answers h₁ (v := r) hr (fun c t e => ?_) fun t u x e ht => .inr (s.post hg hq hl (by rw [hs]; intro w x e'; rw [e] at e'; injection e' with e' _ _; exact absurd e' ht) n₁ n₂)
@@ -157,56 +157,49 @@ theorem preventExtensionsMethod_returns (hl : PassesOn P H (specs P) n%"ordinary
 
 /-! ## What begins with the object's own property -/
 
-/-- What is known after "Let _ownDesc_ be ? _O_.[[GetOwnProperty]](_P_)", of an object that has that method from ordinary objects: the local has a description of the property. -/
+/-- What is known after "Let _ownDesc_ be ? _O_.[[GetOwnProperty]](_P_)", of an object that has that method from ordinary objects or from String objects: the local has a description of the property. -/
 theorem Setting.owns {full : Prop} {g : AlgId} {q : Proc} {ws : List (Value M)} {L : Locals M} {d x : Nat} {o : Ref} {k : Key M.toSorts} {p₀ p₁ : Notation.StepPath}
     (h₀ : Machine.fetch P g 0 = some ⟨p₀, .call d (.internalMethod n%"GetOwnProperty") [.var 0, .var 1]⟩) (h₁ : Machine.fetch P g 1 = some ⟨p₁, .returnIfAbrupt x (.var d)⟩)
-    (hx : local? L 0 = .obj o) (hk : local? L 1 = k.val) (hd : d < L.size) (ho : M.field σ₀ o n%"GetOwnProperty" = .absent)
-    (abrupt : ∀ t u r σ', t ≠ n%"normal" → Gives P (specs P) g (initialLocals ws q.size) σ₀ (.completion t u r) σ')
-    (next : ∀ r c σ' b', tellsOwn σ₀ o k c σ' → FineFor P H (specs P) g full (initialLocals ws q.size) σ₀ n b' 2 (setLocal (setLocal L d r) x c) σ') :
+    (hx : local? L 0 = .obj o) (hk : local? L 1 = k.val) (hd : d < L.size) (ho : Owns P σ₀ o)
+    (abrupt : ∀ t u r σ', t ≠ n%"normal" → Claims P (specs P) g (initialLocals ws q.size) σ₀ (.completion t u r) σ')
+    (next : ∀ r c σ' b', tellsOwn P σ₀ o k c σ' → FineFor P H (specs P) g full (initialLocals ws q.size) σ₀ n b' 2 (setLocal (setLocal L d r) x c) σ') :
     FineFor P H (specs P) g full (initialLocals ws q.size) σ₀ n b 0 L σ₀ := by
-  refine s.ordinary h₀ (g := n%"ordinary object.[[GetOwnProperty]]") rfl rfl rfl (by decide) rfl rfl rfl (vs := [k.val]) rfl (fun E => (args_are [0, 1]).trans (by simp only [List.map, hx, hk])) ho
-    fun r σ' b' _ _ h => ?_
+  have hargs (E : Env M) : evalArgs E L [.var 0, .var 1] σ₀ = .ok [.obj o, k.val] σ₀ := (args_are [0, 1]).trans (by simp only [List.map, hx, hk])
+  refine s.own_property h₀ hargs ho fun r σ' b' _ h => ?_
   refine .unwrap s.answers h₁ (v := r) (local?_same r hd) (fun c t e => ?_) fun t u r' e ht => by subst e; exact abrupt t u r' σ' ht
   subst e
   rcases h with h | h
   · exact absurd rfl (not_limit h)
-  · exact next _ c σ' b' (h c t rfl o k rfl)
+  · exact next _ c σ' b' (h c t rfl)
 
 omit s in
 /-- An object that has the property: the local has a description of it. -/
-theorem owned {o : Ref} {k : Key M.toSorts} {c : Value M} {p : Property M.toSorts} (h : tellsOwn σ₀ o k c σ') (hp : M.prop σ₀ o k = some p) : ∃ r, c = .record r ∧ Describes σ' r p := by
-  have there : There σ₀ o := fun hn => by
-    have : M.prop σ₀ o k = none := congrFun (congrArg Contents.prop hn) k
-    rw [this] at hp; cases hp
-  rcases h.2.1 with ⟨hn, _⟩ | ⟨p', r, hp', rfl, hd⟩
-  · rw [Properties.kept_prop h.1.keeps there k, hp] at hn; cases hn
-  · rw [Properties.kept_prop h.1.keeps there k, hp] at hp'; cases hp'
-    exact ⟨r, rfl, hd⟩
+theorem owned {o : Ref} {k : Key M.toSorts} {c : Value M} {p : Property M.toSorts} (h : tellsOwn P σ₀ o k c σ') (hp : own P σ₀ o k = some p) : ∃ r p', c = .record r ∧ Near p p' ∧ Describes σ' r p' := by
+  rcases h.2.1 with ⟨hn, _⟩ | ⟨q, p', r, hq, hnear, rfl, hd⟩
+  · rw [hp] at hn; cases hn
+  · rw [hp] at hq; cases hq
+    exact ⟨r, p', rfl, hnear, hd⟩
 
 omit s in
-/-- A value is *undefined*, or it is not. -/
-theorem is_undefined_ok {x : Nat} {r : Bool} (h : test E L (.is (.var x) (.lit .undefined)) σ = .ok r σ') : r = true ↔ local? L x = .undefined := by
-  obtain ⟨v, w, h₁, h₂, rfl⟩ := is_ok rfl rfl h
-  obtain ⟨rfl, _⟩ := eval_var_ok h₁
-  cases h₂
-  exact ⟨isSame_undefined', fun e => by rw [e]; rfl⟩
+theorem gets_near {p p' : Property M.toSorts} {v : Value M} (h : Near p p') (hg : gets v p') : gets v p := by
+  rcases h with rfl | ⟨_, _, _, _, rfl, rfl⟩
+  · exact hg
+  · exact nofun
+
+omit s in
+theorem refuses_near {p p' : Property M.toSorts} {v : Value M} (h : Near p p') (hg : refuses v p') : refuses v p := by
+  rcases h with rfl | ⟨_, _, _, _, rfl, rfl⟩
+  · exact hg
+  · exact nofun
 
 omit s in
 /-- An object that is asked for a property: nothing is said of one that answers [[GetOwnProperty]] itself, nor of a key that it does not have. -/
 theorem asked (ws : List (Value M)) (σ₀ : M.Store) :
-    (∃ (o : Ref) (k : Key M.toSorts) (p : Property M.toSorts) (rest : List (Value M)), ws = .obj o :: k.val :: rest ∧ M.field σ₀ o n%"GetOwnProperty" = .absent ∧ M.prop σ₀ o k = some p) ∨
-    ∀ (o : Ref) (k : Key M.toSorts) p rest, ws = .obj o :: k.val :: rest → M.field σ₀ o n%"GetOwnProperty" = .absent → M.prop σ₀ o k = some p → False := by
-  by_cases h : ∃ (o : Ref) (k : Key M.toSorts) (p : Property M.toSorts) (rest : List (Value M)), ws = .obj o :: k.val :: rest ∧ M.field σ₀ o n%"GetOwnProperty" = .absent ∧ M.prop σ₀ o k = some p
+    (∃ (o : Ref) (k : Key M.toSorts) (p : Property M.toSorts) (rest : List (Value M)), ws = .obj o :: k.val :: rest ∧ Owns P σ₀ o ∧ own P σ₀ o k = some p) ∨
+    ∀ (o : Ref) (k : Key M.toSorts) p rest, ws = .obj o :: k.val :: rest → Owns P σ₀ o → own P σ₀ o k = some p → False := by
+  by_cases h : ∃ (o : Ref) (k : Key M.toSorts) (p : Property M.toSorts) (rest : List (Value M)), ws = .obj o :: k.val :: rest ∧ Owns P σ₀ o ∧ own P σ₀ o k = some p
   · exact .inl h
   · exact .inr fun o k p rest h₁ h₂ h₃ => h ⟨o, k, p, rest, h₁, h₂, h₃⟩
-
-omit s in
-/-- The object and the key are those of the call. -/
-theorem same_call {o o' : Ref} {k k' : Key M.toSorts} {vs vs' : List (Value M)} (h : Val.obj o :: k.val :: vs = .obj o' :: k'.val :: vs') : o' = o ∧ k' = k ∧ vs' = vs := by
-  injection h with h₁ h
-  injection h with h₂ h
-  cases h₁
-  exact ⟨rfl, key_of_val h₂.symm ▸ rfl, h.symm⟩
 
 omit s in
 /-- What a Record describes is one thing, as far as [[Set]] asks for it. -/
@@ -239,7 +232,7 @@ theorem hasProperty_returns (hl : PassesOn P H (specs P) n%"OrdinaryHasProperty"
     have he : toCompletion (.ok (.bool true) σ') = .ok (.completion n%"normal" x y) σ' := he
     cases he; rfl
   · -- it has the property, so the local isn't *undefined*
-    obtain ⟨c, rfl, _⟩ := owned hc hp
+    obtain ⟨c, _, rfl, _⟩ := owned hc hp
     cases (is_undefined_ok (not_ok ht)).1 rfl
 
 /-- The [[HasProperty]] of ordinary objects (§10.1.7). -/
@@ -248,8 +241,8 @@ theorem hasPropertyMethod_returns (hl : PassesOn P H (specs P) n%"ordinary objec
   obtain ⟨v, w, rfl⟩ := two hlen
   have at_ := s.has.fetch (a := n%"ordinary object.[[HasProperty]]") (by decide)
   refine s.named (at_ 0) (by decide) rfl rfl rfl rfl (vs := [v, w]) (fun E => rfl) fun r σ' b' _ _ h => ?_
-  exact s.passed (Q := finds) (r := r) (by decide) rfl rfl (at_ 1) (at_ 2) (Nat.le_of_ble_eq_true rfl) rfl rfl (h.elim (fun h w x e => absurd e (not_limit h.1)) id)
-    (plain := fun u t w (hq : finds _ _ _ _) o k p e₁ e₂ e₃ => nomatch hq o k p e₁ e₂ e₃)
+  exact s.passed (Q := finds P) (r := r) (by decide) rfl rfl (at_ 1) (at_ 2) (Nat.le_of_ble_eq_true rfl) rfl rfl (h.elim (fun h w x e => absurd e (not_limit h.1)) id)
+    (plain := fun u t w (hq : finds P _ _ _ _) o k p e₁ e₂ e₃ => nomatch hq o k p e₁ e₂ e₃)
 
 omit s in
 /-- A value as what an algorithm returns: itself when it is a Completion Record, and otherwise a normal one with it. -/
@@ -281,11 +274,13 @@ theorem get_returns (hl : PassesOn P H (specs P) n%"OrdinaryGet") : ReturnsWell 
       exact h x y e
   refine s.owns (q := { id := 0, size := 7, code := ⟨[]⟩ }) (at_ 0) (at_ 1) (o := o) (k := k) rfl rfl (Nat.le_of_ble_eq_true rfl) ho (fun t u r σ' ht => .inr (post_ fun _ _ e => by injection e with e _ _; exact absurd e ht))
     fun r c σ' b' hc => ?_
-  obtain ⟨c, rfl, hd⟩ := owned hc hp
+  obtain ⟨c, p', rfl, hnear, hd⟩ := owned hc hp
+  have post_ {r : Value M} {σ' : M.Store} (h : ∀ x y, r = .completion n%"normal" x y → gets x p') : (specs P).post n%"OrdinaryGet" (initialLocals [.obj o, k.val, receiver] 7) σ₀ r σ' :=
+    post_ fun x y e => gets_near hnear (h x y e)
   refine .no s.answers (at_ 2) (fun E _ => rfl) ?_
   refine s.named (at_ 10) (by decide) rfl rfl rfl rfl (vs := [.record c]) (fun E => rfl) fun r σ₁ b₁ _ _ h => ?_
   obtain ⟨rfl, hr⟩ : σ₁ = σ' ∧ (r = .bool true ∧ isData σ' c ∨ r = .bool false ∧ ¬isData σ' c) := h.elim (fun h => nomatch h.2) fun h => ⟨h.1, h.2 c rfl⟩
-  cases p with
+  cases p' with
   | data w wr e f =>
     obtain ⟨rfl, _⟩ := hr.resolve_right fun h => h.2 hd.data.2
     refine .yes s.answers (at_ 11) (fun E _ => rfl) ?_
@@ -294,7 +289,7 @@ theorem get_returns (hl : PassesOn P H (specs P) n%"OrdinaryGet") : ReturnsWell 
     obtain ⟨rfl, _⟩ := field_ok (d := c) rfl hv
     have hw : M.field σ₁ c n%"Value" = w.val := hd.at n%"Value"
     rcases h x y e with rfl | ⟨t, u, r, h⟩
-    · exact hw
+    · exact fun _ => hw
     · exact absurd (hw.symm.trans h) (value_plain w)
   | accessor g s' e f =>
     obtain ⟨rfl, _⟩ := hr.resolve_left fun h => hd.accessor.2 h.2
@@ -321,11 +316,11 @@ theorem getMethod_returns (hl : PassesOn P H (specs P) n%"ordinary object.[[Get]
     rcases ws with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | ⟨_, _⟩⟩⟩⟩ <;> first | exact ⟨_, _, _, rfl⟩ | cases hlen
   have at_ := s.has.fetch (a := n%"ordinary object.[[Get]]") (by decide)
   refine s.named (at_ 0) (by decide) rfl rfl rfl rfl (vs := [v, w, d]) (fun E => rfl) fun r σ' b' _ _ h => ?_
-  refine s.passed (Q := reads) (r := r) (by decide) rfl rfl (at_ 1) (at_ 2) (Nat.le_of_ble_eq_true rfl) rfl rfl (h.elim (fun h w x e => absurd e (not_limit h.1)) id)
-    (plain := fun u t w (hq : reads _ _ _ _) o k r p e₁ e₂ e₃ => ?_)
+  refine s.passed (Q := reads P) (r := r) (by decide) rfl rfl (at_ 1) (at_ 2) (Nat.le_of_ble_eq_true rfl) rfl rfl (h.elim (fun h w x e => absurd e (not_limit h.1)) id)
+    (plain := fun u t w (hq : reads P _ _ _ _) o k r p e₁ e₂ e₃ => ?_)
   have hq := hq o k r p e₁ e₂ e₃
   cases p with
-  | data w _ _ _ => exact absurd hq.symm (value_plain w)
+  | data w _ _ _ => exact fun hw => absurd (hq hw).symm (value_plain w)
   | accessor g _ _ _ => exact fun hu => nomatch hq hu
 
 
@@ -397,14 +392,14 @@ theorem set_returns (hl : PassesOn P H (specs P) n%"OrdinarySet") : ReturnsWell 
       exact h x y e
   refine s.owns (q := { id := 0, size := 6, code := ⟨[]⟩ }) (at_ 0) (at_ 1) (o := o) (k := k) rfl rfl (Nat.le_of_ble_eq_true rfl) ho (fun t u r σ' ht => .inr (post_ fun _ _ e => by injection e with e _ _; exact absurd e ht))
     fun r c σ' b' hc => ?_
-  obtain ⟨c, rfl, hd⟩ := owned hc hp
+  obtain ⟨c, p', rfl, hnear, hd⟩ := owned hc hp
   refine s.named (at_ 2) (by decide) rfl rfl rfl rfl (vs := [.obj o, k.val, w, receiver, .record c]) (fun E => by cases k <;> rfl) fun r σ₁ b₁ _ _ h => ?_
   refine .unwrap s.answers (at_ 3) (v := r) rfl (fun v t e => ?_) fun t u x e ht => .inr (post_ fun x y e' => by rw [e] at e'; injection e' with e' _ _; exact absurd e' ht)
   subst e
   have hr : refuses v p := by
     rcases h with h | h
     · exact absurd rfl (not_limit h.1)
-    · exact h v t rfl _ k w receiver c p rfl hd
+    · exact refuses_near hnear (h v t rfl _ k w receiver c p' rfl hd)
   refine .gives (at_ 4) rfl fun E x _ he _ _ => post_ fun u y e => ?_
   subst e
   rcases completion_ok he rfl with ⟨rfl, _⟩ | ⟨e₁, _⟩
@@ -419,8 +414,8 @@ theorem setMethod_returns (hl : PassesOn P H (specs P) n%"ordinary object.[[Set]
     rcases ws with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | ⟨_, _⟩⟩⟩⟩⟩ <;> first | exact ⟨_, _, _, _, rfl⟩ | cases hlen
   have at_ := s.has.fetch (a := n%"ordinary object.[[Set]]") (by decide)
   refine s.named (at_ 0) (by decide) rfl rfl rfl rfl (vs := [v, w, d, r]) (fun E => rfl) fun r' σ' b' _ _ h => ?_
-  refine s.passed (Q := writes) (r := r') (by decide) rfl rfl (at_ 1) (at_ 2) (Nat.le_of_ble_eq_true rfl) rfl rfl (h.elim (fun h w x e => absurd e (not_limit h.1)) id)
-    (plain := fun u t w (hq : writes _ _ _ _) o k w r p e₁ e₂ e₃ => ?_)
+  refine s.passed (Q := writes P) (r := r') (by decide) rfl rfl (at_ 1) (at_ 2) (Nat.le_of_ble_eq_true rfl) rfl rfl (h.elim (fun h w x e => absurd e (not_limit h.1)) id)
+    (plain := fun u t w (hq : writes P _ _ _ _) o k w r p e₁ e₂ e₃ => ?_)
   have hq := hq o k w r p e₁ e₂ e₃
   cases p <;> exact fun hw => nomatch hq hw
 
@@ -491,37 +486,35 @@ theorem newList_ok {vs : List (Value M)} {v : Value M} (h : Prim.newList vs σ =
   have at_ := (M.laws.setElems_eq σ₁ r vs hk r).trans (ite_eq_left rfl)
   exact ⟨r, rfl, hn, by rw [show M.kind (M.setElems σ₁ r vs) r = M.kind σ₁ r from congrArg Contents.kind at_]; exact hk, congrArg Contents.elems at_⟩
 
-/-- "For each … of …, do / Append … to _keys_": from the line behind the one that makes the elements. -/
-theorem Setting.appends {o l : Ref} {p₀ p₁ p₂ : Notation.StepPath} {pc : Nat} {ks : List (Value M)}
-    (h₀ : Machine.fetch P n%"OrdinaryOwnPropertyKeys" pc = some ⟨p₀, .next 2 3 2⟩) (h₁ : Machine.fetch P n%"OrdinaryOwnPropertyKeys" (pc + 1) = some ⟨p₁, .act .append [.var 2, .var 1]⟩)
-    (h₂ : Machine.fetch P n%"OrdinaryOwnPropertyKeys" (pc + 2) = some ⟨p₂, .loop 2⟩) (hn : o ≠ l)
-    (next : ∀ (n : Nat) (b : M.Store) (L : Locals M) σ', L.size = 4 → local? L 0 = .obj o → local? L 1 = .list l → M.kind σ' l ≠ none → M.contents σ' o = M.contents σ₀ o → M.elems σ' l = ks → Stays σ₀ σ' →
-      FineFor P H (specs P) n%"OrdinaryOwnPropertyKeys" False L₀ σ₀ n b (pc + 3) L σ') :
-    ∀ (n : Nat) (rest done : List (Value M)) (b : M.Store) (L : Locals M) σ, done ++ rest = ks → L.size = 4 → local? L 0 = .obj o → local? L 1 = .list l → local? L 3 = .rest rest → M.kind σ l ≠ none →
-      M.contents σ o = M.contents σ₀ o → M.elems σ l = done → Stays σ₀ σ → FineFor P H (specs P) n%"OrdinaryOwnPropertyKeys" False L₀ σ₀ n b pc L σ := by
+/-- "For each … of …, do / Append … to _keys_" in any algorithm, from the line behind the one that makes the elements. `Q` is what is so of the locals that the loop doesn't write. -/
+theorem Setting.appends {g : AlgId} {o l : Ref} {p₀ p₁ p₂ : Notation.StepPath} {pc x r c : Nat} {ks : List (Value M)} {Q : Locals M → Prop}
+    (h₀ : Machine.fetch P g pc = some ⟨p₀, .next x r 2⟩) (h₁ : Machine.fetch P g (pc + 1) = some ⟨p₁, .act .append [.var x, .var c]⟩) (h₂ : Machine.fetch P g (pc + 2) = some ⟨p₂, .loop 2⟩) (hn : o ≠ l)
+    (hxr : x ≠ r) (hQ : ∀ L v w, Q L → Q (setLocal (setLocal L r w) x v) ∧ x < L.size ∧ r < L.size ∧ local? L c = .list l)
+    (next : ∀ (n : Nat) (b : M.Store) (L : Locals M) σ', Q L → M.kind σ' l ≠ none → M.contents σ' o = M.contents σ₀ o → M.elems σ' l = ks → FineFor P H (specs P) g False L₀ σ₀ n b (pc + 3) L σ') :
+    ∀ (n : Nat) (rest done : List (Value M)) (b : M.Store) (L : Locals M) σ, done ++ rest = ks → Q L → local? L r = .rest rest → M.kind σ l ≠ none →
+      M.contents σ o = M.contents σ₀ o → M.elems σ l = done → FineFor P H (specs P) g False L₀ σ₀ n b pc L σ := by
   intro n
   induction n with
-  | zero => intro _ _ _ _ _ _ _ _ _ _ _ _ _ _; exact trivial
+  | zero => intros; exact trivial
   | succ n ih =>
-    intro rest done b L σ hks hs h0 h1 h3 hk ho hl hst
+    intro rest done b L σ hks hL h3 hk ho hl
     refine .next h₀ (fun v rest' hv => ?_) fun hv => ?_
     · rw [h3] at hv
       cases rest with
       | nil => cases hv
       | cons w rest =>
         cases hv
-        refine .acts s.answers h₁ nofun nofun (vs := [v, .list l]) (fun E => (args_are [2, 1]).trans ?_) fun E cx σ' cx' hr hl' => ?_
+        obtain ⟨hL', hx, hr, _⟩ := hQ L v (.rest rest) hL
+        refine .acts s.answers h₁ nofun nofun (vs := [v, .list l]) (fun E => (args_are [x, c]).trans ?_) fun E cx σ' cx' hr' hl' => ?_
         · simp only [List.map]
-          rw [local?_same _ (by rw [size_setLocal, hs]; decide), local?_apart _ (by decide), local?_apart _ (by decide), h1]
-        · cases hr
+          rw [local?_same _ (by rw [size_setLocal]; exact hx), (hQ _ .absent .absent hL').2.2.2]
+        · cases hr'
           refine ⟨False.elim, .loop h₂ ?_⟩
           have hp := pushed hk hl v
-          exact ih rest (done ++ [v]) b _ _ (by rw [List.append_assoc]; exact hks) (by rw [size_setLocal, size_setLocal, hs]) (by rw [local?_apart _ (by decide), local?_apart _ (by decide), h0])
-            (by rw [local?_apart _ (by decide), local?_apart _ (by decide), h1]) (by rw [local?_apart _ (by decide), local?_same _ (by rw [hs]; decide)]) hp.1 ((push_other hn).trans ho) hp.2
-            (hst.trans (push_stays σ l v))
+          exact ih rest (done ++ [v]) b _ _ (by rw [List.append_assoc]; exact hks) hL' (by rw [local?_apart _ hxr, local?_same _ hr]) hp.1 ((push_other hn).trans ho) hp.2
     · rw [h3] at hv
       cases rest with
-      | nil => exact next _ b L σ hs h0 h1 hk ho (by rw [hl, ← hks, List.append_nil]) hst
+      | nil => exact next _ b L σ hL hk ho (by rw [hl, ← hks, List.append_nil])
       | cons _ _ => cases hv
 
 omit s in
@@ -540,6 +533,22 @@ theorem keys_ok {x : Notation.Prim} {f : List (Key M.toSorts) → List (Value M)
     cases h
     exact ⟨by rw [he], grows_ok newList_adds hn⟩
 
+/-- The same from the line that makes the elements: a part of the keys that the object had in the beginning. -/
+theorem Setting.parts {g : AlgId} {o l : Ref} {p₀ p₁ p₂ p₃ : Notation.StepPath} {pc x r c : Nat} {Q : Locals M → Prop} {y : Notation.Prim} {f : List (Key M.toSorts) → List (Value M)} {ks : List (Value M)}
+    (hf : ∀ E σ, Prim.run y E [.obj o] σ = Prim.newList (f (M.propKeys σ o)) σ) (h₀ : Machine.fetch P g pc = some ⟨p₀, .eval r (.elements (.prim y [.var 0]))⟩)
+    (h₁ : Machine.fetch P g (pc + 1) = some ⟨p₁, .next x r 2⟩) (h₂ : Machine.fetch P g (pc + 2) = some ⟨p₂, .act .append [.var x, .var c]⟩) (h₃ : Machine.fetch P g (pc + 3) = some ⟨p₃, .loop 2⟩)
+    (hn : o ≠ l) (there : There σ₀ o) (hxr : x ≠ r) (hQ : ∀ L v w, Q L → Q (setLocal (setLocal L r w) x v) ∧ x < L.size ∧ r < L.size ∧ local? L c = .list l) (hw : ∀ L w, Q L → Q (setLocal L r w) ∧ local? L 0 = .obj o)
+    (hL : Q L) (hk : M.kind σ l ≠ none) (ho : M.contents σ o = M.contents σ₀ o) (he : M.elems σ l = ks)
+    (next : ∀ (n : Nat) (b : M.Store) (L : Locals M) σ', Q L → M.kind σ' l ≠ none → M.contents σ' o = M.contents σ₀ o → M.elems σ' l = ks ++ f (M.propKeys σ₀ o) →
+      FineFor P H (specs P) g False L₀ σ₀ n b (pc + 4) L σ') : FineFor P H (specs P) g False L₀ σ₀ n b pc L σ := by
+  refine .eval s.answers h₀ fun E v σ' _ hv => ?_
+  obtain ⟨rfl, hg⟩ := keys_ok hf (hw L .absent hL).2 hv
+  have hc : M.contents σ' o = M.contents σ₀ o := (hg.keeps o (fun e => there (ho.symm.trans e))).trans ho
+  have hl : M.contents σ' l = M.contents σ l := hg.keeps l (there_of_kind hk)
+  rw [show M.propKeys σ o = M.propKeys σ₀ o from congrArg Contents.propKeys ho]
+  exact s.appends h₁ h₂ h₃ hn hxr hQ (next := next) n (f (M.propKeys σ₀ o)) ks b _ σ' rfl (hw L _ hL).1 (local?_same _ (hQ L .absent .absent hL).2.2.1)
+    (by rw [show M.kind σ' l = M.kind σ l from congrArg Contents.kind hl]; exact hk) hc ((congrArg Contents.elems hl).trans he)
+
 /-- OrdinaryOwnPropertyKeys (§10.1.11.1). -/
 theorem ownPropertyKeys_returns (hl : PassesOn P H (specs P) n%"OrdinaryOwnPropertyKeys") : ReturnsWell P H (specs P) n%"OrdinaryOwnPropertyKeys" := by
   refine s.returns (by decide) rfl hl fun ws σ₀ hlen n => ?_
@@ -548,33 +557,24 @@ theorem ownPropertyKeys_returns (hl : PassesOn P H (specs P) n%"OrdinaryOwnPrope
   by_cases hv : ∃ o, v = .obj o ∧ There σ₀ o
   case neg => exact .anything fun r σ' => s.post (a := n%"OrdinaryOwnPropertyKeys") (by decide) rfl rfl fun o e ht => (hv ⟨o, (List.cons.inj e).1, ht⟩).elim
   obtain ⟨o, rfl, there⟩ := hv
-  -- each part of the keys is made of what the object had in the beginning
-  have parts {n pc : Nat} {b : M.Store} {L : Locals M} {σ : M.Store} {x : Notation.Prim} {f : List (Key M.toSorts) → List (Value M)} {l : Ref} {ks : List (Value M)} {p₀ p₁ p₂ p₃ : Notation.StepPath}
-      (hf : ∀ E σ, Prim.run x E [.obj o] σ = Prim.newList (f (M.propKeys σ o)) σ)
-      (h₀ : Machine.fetch P n%"OrdinaryOwnPropertyKeys" pc = some ⟨p₀, .eval 3 (.elements (.prim x [.var 0]))⟩) (h₁ : Machine.fetch P n%"OrdinaryOwnPropertyKeys" (pc + 1) = some ⟨p₁, .next 2 3 2⟩)
-      (h₂ : Machine.fetch P n%"OrdinaryOwnPropertyKeys" (pc + 2) = some ⟨p₂, .act .append [.var 2, .var 1]⟩) (h₃ : Machine.fetch P n%"OrdinaryOwnPropertyKeys" (pc + 3) = some ⟨p₃, .loop 2⟩)
-      (hn : o ≠ l) (hs : L.size = 4) (h0 : local? L 0 = .obj o) (h1 : local? L 1 = .list l) (hk : M.kind σ l ≠ none) (ho : M.contents σ o = M.contents σ₀ o) (he : M.elems σ l = ks) (hst : Stays σ₀ σ)
-      (next : ∀ (n : Nat) (b : M.Store) (L : Locals M) σ', L.size = 4 → local? L 0 = .obj o → local? L 1 = .list l → M.kind σ' l ≠ none → M.contents σ' o = M.contents σ₀ o →
-        M.elems σ' l = ks ++ f (M.propKeys σ₀ o) → Stays σ₀ σ' → FineFor P H (specs P) n%"OrdinaryOwnPropertyKeys" False (initialLocals [.obj o] 4) σ₀ n b (pc + 4) L σ') :
-      FineFor P H (specs P) n%"OrdinaryOwnPropertyKeys" False (initialLocals [.obj o] 4) σ₀ n b pc L σ := by
-    refine .eval s.answers h₀ fun E v σ' _ hv => ?_
-    obtain ⟨rfl, hg⟩ := keys_ok hf h0 hv
-    have hc : M.contents σ' o = M.contents σ₀ o := (hg.keeps o (fun e => there (ho.symm.trans e))).trans ho
-    have hl : M.contents σ' l = M.contents σ l := hg.keeps l (there_of_kind hk)
-    rw [show M.propKeys σ o = M.propKeys σ₀ o from congrArg Contents.propKeys ho]
-    exact s.appends h₁ h₂ h₃ hn (next := next) n (f (M.propKeys σ₀ o)) ks b _ σ' rfl (by rw [size_setLocal, hs]) (by rw [local?_apart _ (by decide), h0]) (by rw [local?_apart _ (by decide), h1])
-      (local?_same _ (by rw [hs]; decide)) (by rw [show M.kind σ' l = M.kind σ l from congrArg Contents.kind hl]; exact hk) hc ((congrArg Contents.elems hl).trans he) (hst.trans (.of_grows hg))
   refine .eval s.answers (at_ 0) fun E v σ' _ hv => ?_
   obtain ⟨l, rfl, hnew, hk, hl⟩ : ∃ r, v = .list r ∧ M.contents σ₀ r = .none M.toSorts ∧ M.kind σ' r ≠ none ∧ M.elems σ' r = [] := newList_ok (show Prim.newList [] σ₀ = .ok v σ' from hv)
   have hg : Grows σ₀ σ' := grows_ok newList_adds (show Prim.newList [] σ₀ = .ok _ σ' from hv)
   have hn : o ≠ l := by rintro rfl; exact there hnew
-  refine parts (x := .ownArrayIndexKeys) (f := fun ks => Prim.reverseKeys (Prim.indexKeys ks []) []) (fun _ _ => rfl) (at_ 1) (at_ 2) (at_ 3) (at_ 4) hn rfl rfl rfl hk (hg.keeps o there) hl (.of_grows hg)
-    fun n b L σ₁ hs h0 h1 hk ho he hst => ?_
-  refine parts (x := .ownStringKeys) (f := Prim.stringKeys) (fun _ _ => rfl) (at_ 5) (at_ 6) (at_ 7) (at_ 8) hn hs h0 h1 hk ho he hst fun n b L σ₂ hs h0 h1 hk ho he hst => ?_
-  refine parts (x := .ownSymbolKeys) (f := Prim.symbolKeys) (fun _ _ => rfl) (at_ 9) (at_ 10) (at_ 11) (at_ 12) hn hs h0 h1 hk ho he hst fun n b L σ₃ hs h0 h1 hk ho he hst => ?_
+  -- what the loops don't write
+  let Q (L : Locals M) : Prop := L.size = 4 ∧ local? L 0 = .obj o ∧ local? L 1 = .list l
+  have hw (L : Locals M) (w : Value M) (h : Q L) : Q (setLocal L 3 w) ∧ local? L 0 = .obj o :=
+    ⟨⟨by rw [size_setLocal]; exact h.1, by rw [local?_apart _ (by decide)]; exact h.2.1, by rw [local?_apart _ (by decide)]; exact h.2.2⟩, h.2.1⟩
+  have hQ (L : Locals M) (v w : Value M) (h : Q L) : Q (setLocal (setLocal L 3 w) 2 v) ∧ 2 < L.size ∧ 3 < L.size ∧ local? L 1 = .list l := by
+    have h' := (hw L w h).1
+    exact ⟨⟨by rw [size_setLocal]; exact h'.1, by rw [local?_apart _ (by decide)]; exact h'.2.1, by rw [local?_apart _ (by decide)]; exact h'.2.2⟩, by rw [h.1]; decide, by rw [h.1]; decide, h.2.2⟩
+  refine s.parts (y := .ownArrayIndexKeys) (f := fun ks => Prim.reverseKeys (Prim.indexKeys ks []) []) (fun _ _ => rfl) (at_ 1) (at_ 2) (at_ 3) (at_ 4) hn there (by decide) hQ hw ⟨rfl, rfl, rfl⟩ hk (hg.keeps o there) hl
+    fun n b L σ₁ hL hk ho he => ?_
+  refine s.parts (y := .ownStringKeys) (f := Prim.stringKeys) (fun _ _ => rfl) (at_ 5) (at_ 6) (at_ 7) (at_ 8) hn there (by decide) hQ hw hL hk ho he fun n b L σ₂ hL hk ho he => ?_
+  refine s.parts (y := .ownSymbolKeys) (f := Prim.symbolKeys) (fun _ _ => rfl) (at_ 9) (at_ 10) (at_ 11) (at_ 12) hn there (by decide) hQ hw hL hk ho he fun n b L σ₃ hL hk ho he => ?_
   refine .gives (at_ 13) rfl fun E r _ hr _ _ => ?_
   obtain ⟨rfl, _⟩ := eval_var_ok hr
-  refine s.post (a := n%"OrdinaryOwnPropertyKeys") (by decide) rfl rfl fun o' e _ => ⟨l, h1, ?_, ?_⟩
+  refine s.post (a := n%"OrdinaryOwnPropertyKeys") (by decide) rfl rfl fun o' e _ => ⟨l, hL.2.2, ?_, ?_⟩
   · cases e
     rw [he, reverseKeys_eq, List.append_nil, List.nil_append, List.append_assoc]
     exact ((List.reverse_perm _).append_right _).trans (keys_perm _ _)

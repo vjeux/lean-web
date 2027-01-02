@@ -954,11 +954,17 @@ def isStrictEval (P : Program) : List (Frame M.toSorts) → Bool
   | caller :: _ => says P n%"PerformEval" n%"strictCaller" none caller
   | [] => false
 
+/-- Whether a text that is parsed for this goal symbol is strict mode code before anything in it says so. Only the text of a direct eval can be, and PerformEval parses it as a |Script| (§19.2.1.1). So what
+any other text is parsed to does not depend on what called ParseText. -/
+def isStrictText (P : Program) (callers : List (Frame M.toSorts)) (goal : Name) : Bool := match Nat.beq goal n%"Script" with
+  | true => isStrictEval P callers
+  | false => false
+
 /-- The Parse Node of a source text (§11.1.6), or ~syntax-error~. The text becomes a Record of its own, whose
 address tells the nodes of one parse from those of another: "New Parse Nodes are instantiated for each invocation of the parser"
 (§5.1.4). -/
 def parseText (E : Env M) (text : M.Str) (goal : Name) (σ : M.Store) : Res M (Value M) :=
-  match E.prog.parser.parse (Prim.goalOf goal).1 (Prim.goalOf goal).2 (isStrictEval E.prog E.callers)
+  match E.prog.parser.parse (Prim.goalOf goal).1 (Prim.goalOf goal).2 (isStrictText E.prog E.callers goal)
       (M.strUnits text) with
   | .ok root => match M.alloc σ n%"Source Text" [(n%"Text", .text text)] with
     | (tree, σ) => .ok (.node tree root) (M.setField σ tree n%"Root" (.node tree root))

@@ -13,7 +13,7 @@ open Ecma Ecma.Machine EcmaEngine.ShortcutCorrect EcmaEngine.Additions KernelTes
 variable {M : Model} {H : HostOps M} {P : Machine.Program} {a : AlgId} {L₀ L L' : Locals M} {σ₀ b b' σ σ₁ σ₂ σ' : M.Store} {pc pc' n m : Nat} {E : Env M}
 
 /-- What a return shows that is nothing that `posts` has. -/
-theorem post_leaves {g : AlgId} {v : Value M} (hs : says (M := M) g = fun _ _ _ _ => True) (h : leavesFor g σ₀ v σ') : (specs P).post g L₀ σ₀ v σ' := ⟨fun _ _ _ _ _ => by rw [hs]; trivial, h⟩
+theorem post_leaves {g : AlgId} {v : Value M} (hs : says P (M := M) g = fun _ _ _ _ => True) (h : leavesFor P g σ₀ v σ') : (specs P).post g L₀ σ₀ v σ' := ⟨fun _ _ _ _ _ => by rw [hs]; trivial, h⟩
 
 /-- A new object, and everything else as it was. -/
 theorem newObject_since {E : Env M} {vs : List (Value M)} {v : Value M} (h : Prim.newObject E vs σ = .ok v σ') : ∃ o, v = .obj o ∧ Since σ σ' o := by

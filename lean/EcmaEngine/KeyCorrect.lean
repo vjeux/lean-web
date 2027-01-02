@@ -1,5 +1,5 @@
 import EcmaEngine.DecimalCorrect
-import EcmaEngine.Ends
+import EcmaEngine.Straight
 import EcmaEngine.NameCorrect
 import EcmaEngine.PointsCorrect
 import EcmaEngine.UntilCorrect
@@ -100,7 +100,7 @@ include has
 
 /-- Number::toString with the radix 10 (§6.1.6.1.20). -/
 theorem number_text {x : M.Number} {s : M.Str} (h : textOfNumber x = some s) :
-    EndsIn P H cx ag σ n%"Number::toString" [.num x, Prim.nat 10] fun v σ' => v = .str s ∧ Keeps σ σ' := by
+    YieldsIn P σ n%"Number::toString" [.num x, Prim.nat 10] fun v σ' => v = .str s ∧ Keeps σ σ' := by
   have at_ := has.fetch (a := n%"Number::toString") (by decide)
   unfold textOfNumber at h
   split at h
@@ -170,30 +170,99 @@ theorem number_text {x : M.Number} {s : M.Str} (h : textOfNumber x = some s) :
 
 /-- ToString (§7.1.17) of a Number. -/
 theorem string_of_number {x : M.Number} {s : M.Str} (h : textOfNumber x = some s) :
-    EndsIn P H cx ag σ n%"ToString" [.num x] fun v σ' => v = .normal (.str s) ∧ Keeps σ σ' := by
+    YieldsIn P σ n%"ToString" [.num x] fun v σ' => v = .normal (.str s) ∧ Keeps σ σ' := by
   have at_ := has.fetch (a := n%"ToString") (by decide)
   refine ⟨_, has.steps n%"ToString" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => rfl) (.no (at_ 2) (fun E _ => rfl) (.no (at_ 4) (fun E _ => rfl) (.no (at_ 6) (fun E _ => rfl)
     (.no (at_ 8) (fun E _ => rfl) (.no (at_ 10) (fun E _ => rfl) (.yes (at_ 12) (fun E _ => rfl) ?_))))))⟩
-  refine .gives (at_ 13) (vs := [.num x, Prim.nat 10]) (fun E _ => rfl) (number_text has h) fun v σ₁ ⟨e, k⟩ => ?_
+  refine .gives (at_ 13) (.inl (silent_of (has.steps n%"Number::toString" (by decide)) (by decide +kernel))) (vs := [.num x, Prim.nat 10]) (fun E _ => rfl) (number_text has h) fun v σ₁ ⟨e, k⟩ => ?_
   subst e
   exact .ret (at_ 14) (fun E _ => rfl) ⟨rfl, k⟩
 
 /-- ToPropertyKey (§7.1.19) of a Number. -/
 theorem key_of_number {x : M.Number} {s : M.Str} (h : textOfNumber x = some s) :
-    EndsIn P H cx ag σ n%"ToPropertyKey" [.num x] fun v σ' => v = .normal (.str s) ∧ Keeps σ σ' := by
+    YieldsIn P σ n%"ToPropertyKey" [.num x] fun v σ' => v = .normal (.str s) ∧ Keeps σ σ' := by
   have at_ := has.fetch (a := n%"ToPropertyKey") (by decide)
-  have primitive : EndsIn P H cx ag σ n%"ToPrimitive" [.num x, .enum n%"string"] fun v σ' => v = .normal (.num x) ∧ σ' = σ := by
+  have primitive : YieldsIn P σ n%"ToPrimitive" [.num x, .enum n%"string"] fun v σ' => v = .normal (.num x) ∧ σ' = σ := by
     have at_ := has.fetch (a := n%"ToPrimitive") (by decide)
     exact ⟨_, has.steps n%"ToPrimitive" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => rfl) (.ret (at_ 22) (fun E _ => rfl) ⟨rfl, rfl⟩)⟩
-  refine ⟨_, has.steps n%"ToPropertyKey" (by decide), rfl, rfl, .gives (at_ 0) (fun E _ => rfl) primitive fun v σ₁ ⟨e, k⟩ => ?_⟩
+  refine ⟨_, has.steps n%"ToPropertyKey" (by decide), rfl, rfl, .gives (at_ 0) (.inr ⟨⟨_, _, .inl (at_ 1)⟩, (by show 2 < 3; decide)⟩) (fun E _ => rfl) primitive fun v σ₁ ⟨e, k⟩ => ?_⟩
   subst e; subst k
-  refine .unwrap (at_ 1) rfl (.no (at_ 2) (fun E _ => rfl) (.gives (at_ 4) (fun E _ => rfl) (string_of_number has h) fun v σ₁ ⟨e, k⟩ => ?_))
+  refine .unwrap (at_ 1) rfl (.no (at_ 2) (fun E _ => rfl) (.gives (at_ 4) (.inr ⟨⟨_, _, .inr (at_ 5)⟩, by rw [size_setLocal, size_setLocal]; show 2 < 3; decide⟩) (fun E _ => rfl) (string_of_number has h) fun v σ₁ ⟨e, k⟩ => ?_))
   subst e
   exact .must (at_ 5) rfl (.ret (at_ 6) (fun E _ => rfl) ⟨rfl, k⟩)
 
 end
 
 /-! ## The Number of a text -/
+
+section
+variable (has : HasNames P)
+include has
+
+/-- An operation has one rule for an alternative, and its steps are those of `q`, which hand no error on: what they lead to is what the operation returns. -/
+theorem yields_rule {op alt : Name} {proc : AlgId} {kids : List Nat} {o : Option Rule} {q : Proc} (ho : op ∈ operations) (ha : alt ∈ alternatives) (hp : proc ∈ naming)
+    (hr : rulesAt Es2026 op alt = some (some [⟨[], proc, kids⟩], o)) (hq : Es2026.def? proc = some (.proc q)) (hid : q.id = proc) (quiet : isSilentIn proc (Es2026.def? proc) = true)
+    (he : Nat.beq op n%"Evaluation" = false) {σ : M.Store} {t : Ref} {i p x y : Nat} {s : Bool} {ks cs : List ParseNode} {vs : List (Value M)} {Q : Value M → M.Store → Prop}
+    (hb : bindArgs false q.params (.node t (.node i alt p s x y ks cs) :: kidArgs t ks kids ++ []) σ = .ok vs σ) (h : Yields P σ proc 0 (initialLocals vs q.size) Q) :
+    YieldsFor P σ op t (.node i alt p s x y ks cs) Q := by
+  obtain ⟨table, ht, hf, _⟩ := has.rule ho ha hr
+  have hd : P.def? proc = some (.proc { q with shortcut := none }) := by rw [has.steps proc hp, hq]; rfl
+  exact ⟨he, table, _, _, _, vs, ht, findRule_own hf rfl, hd, rfl, silent_of (has.steps proc hp) quiet _ hd, hb, by show Yields P σ q.id 0 _ _; rw [hid]; exact h⟩
+
+/-- A production whose only nonterminal is `k`, which the operation has no rule for: it does what it does for `k` (§5.2.3). -/
+theorem yields_only {op alt : Name} (ho : op ∈ operations) (ha : alt ∈ alternatives) (hr : rulesAt Es2026 op alt = some (none, none)) {σ : M.Store} {t : Ref} {i p x y : Nat} {s : Bool} {k : ParseNode}
+    {ks cs : List ParseNode} {Q : Value M → M.Store → Prop} (hk : ks = [k] ∨ ∃ u v, ks = [.term u v, k]) (h : YieldsFor P σ op t k Q) : YieldsFor P σ op t (.node i alt p s x y ks cs) Q := by
+  obtain ⟨he, table, r, n', q, vs, ht, hf, hd, hs⟩ := h
+  obtain ⟨table', ht', hn, hno⟩ := has.rule ho ha hr
+  rw [ht] at ht'; cases ht'
+  refine ⟨he, table, r, n', q, vs, ht, ?_, hd, hs⟩
+  have hc : countNodes [k] = 1 := by
+    cases k with
+    | node => rfl
+    | _ => unfold findRule at hf; cases hf
+  rcases hk with rfl | ⟨u, v, rfl⟩
+  · rw [findRule_only hn hno hc]; exact findOnly_first hf
+  · rw [findRule_only hn hno (show countNodes [.term u v, k] = 1 from hc), findOnly_term]; exact findOnly_first hf
+
+omit has in
+theorem digits_are_silent : (decimalDigits.all fun (alt, _) => match rulesAt Es2026 n%"MV" alt with | some (some [⟨_, proc, _⟩], _) => isSilentIn proc (Es2026.def? proc) | _ => false) = true := by
+  decide +kernel
+
+/-- MV of a digit (§12.9.3.1). -/
+theorem digit_yields {i a p x y n : Nat} {s : Bool} {ks cs : List ParseNode} (h : find? a decimalDigits = some n) (σ : M.Store) (t : Ref) :
+    YieldsFor P σ n%"MV" t (.node i a p s x y ks cs) fun w τ => w = Prim.nat n ∧ τ = σ := by
+  have say := List.all_eq_true.1 decimals_say _ (mem_of_find? h)
+  simp only [saysNumber, Bool.and_eq_true, List.contains_iff_mem] at say
+  obtain ⟨ha, say⟩ := say
+  split at say
+  case h_2 => cases say
+  next proc o hr =>
+  simp only [Bool.and_eq_true, List.contains_iff_mem] at say
+  obtain ⟨hp, say⟩ := say
+  unfold isNumber at say
+  split at say
+  case h_2 => cases say
+  next q hq =>
+  split at say
+  case h_2 => cases say
+  next st m hparams hcode =>
+  simp only [Bool.and_eq_true, Nat.beq_eq] at say
+  obtain ⟨rfl, hid⟩ := say
+  obtain ⟨table, ht, hf, _⟩ := has.rule (by decide) ha hr
+  have hd : P.def? proc = some (.proc { q with shortcut := none }) := by rw [has.steps proc hp, hq]; rfl
+  have quiet : isSilentIn proc (Es2026.def? proc) = true := by
+    have := List.all_eq_true.1 digits_are_silent _ (mem_of_find? h)
+    simp only [hr] at this; exact this
+  refine ⟨rfl, table, _, _, _, [.node t (.node i a p s x y ks cs)], ht, findRule_own hf rfl, hd, rfl, silent_of (has.steps proc hp) quiet _ hd, ?_, ?_⟩
+  · show bindArgs false q.params _ σ = _; rw [hparams]; rfl
+  · show Yields P σ q.id 0 _ _
+    rw [hid]
+    refine .ret (p := st) (e := .lit (.math (.ofNat m) 1)) ?_ (fun _ _ => rfl) ⟨rfl, rfl⟩
+    unfold Machine.fetch
+    rw [hd]
+    show nth? q.code.toList 0 = _
+    rw [hcode]; rfl
+end
 
 /-- MV of |DecimalDigits| (§12.9.3.1): a number has the digits that `decimalOf` finds. -/
 theorem digit_of {n : ParseNode} {d : Nat} (h : decimalDigitOf n = some d) : (∃ i a p s x y t u, n = .node i a p s x y [.term t u] [] ∧ find? a decimalDigits = some d) := by
@@ -208,7 +277,7 @@ theorem decimal_alternative {a d : Nat} (h : find? a decimalDigits = some d) : a
 
 /-- MV of |DecimalDigits| (§12.9.3.1). -/
 theorem decimal_gives (names : HasNames P) : ∀ (n : ParseNode) (v : Nat), decimalOf n = some v →
-    (∃ i a p s x y ks, n = .node i a p s x y ks []) ∧ Gives P H n%"MV" n (Prim.nat v)
+    (∃ i a p s x y ks, n = .node i a p s x y ks []) ∧ ∀ (σ : M.Store) (t : Ref), YieldsFor P σ n%"MV" t n fun w τ => Keeps σ τ ∧ w = Prim.nat v
   | .node i a p s x y [d] [], v, h => by
     refine ⟨⟨_, _, _, _, _, _, _, rfl⟩, ?_⟩
     unfold decimalOf at h
@@ -216,7 +285,7 @@ theorem decimal_gives (names : HasNames P) : ∀ (n : ParseNode) (v : Nat), deci
     · next hb =>
       obtain rfl := Nat.eq_of_beq_eq_true hb
       obtain ⟨_, _, _, _, _, _, _, _, rfl, hd⟩ := digit_of h
-      exact fun σ t => does_only names (by decide) (by decide) rfl (.inl rfl) (digit_gives names decimals_say hd σ t)
+      exact fun σ t => yields_only names (by decide) (by decide) rfl (.inl rfl) ((digit_yields names hd σ t).imp fun _ _ ⟨e, k⟩ => ⟨k ▸ .refl _, e⟩)
     · cases h
   | .node i a p s x y [ds, d] [], v, h => by
     refine ⟨⟨_, _, _, _, _, _, _, rfl⟩, ?_⟩
@@ -229,12 +298,12 @@ theorem decimal_gives (names : HasNames P) : ∀ (n : ParseNode) (v : Nat), deci
       obtain ⟨_, _, _, _, _, _, _, _, rfl, hd⟩ := digit_of hm
       intro σ t
       have at_ := names.fetch (a := n%"MV@DecimalDigits.2") (by decide)
-      refine does_rule names (proc := n%"MV@DecimalDigits.2") (kids := [0, 1]) (by decide) (by decide) (by decide) rfl rfl rfl rfl rfl ?_
-      refine .sdo (at_ 0) rfl (ih₁ σ t) fun v σ₁ _ e => ?_
+      refine yields_rule names (proc := n%"MV@DecimalDigits.2") (kids := [0, 1]) (by decide) (by decide) (by decide) rfl rfl rfl (by decide +kernel) rfl rfl ?_
+      refine .sdo (at_ 0) rfl (ih₁ σ t) fun v σ₁ ⟨k₁, e⟩ => ?_
       subst e
-      refine .eval (at_ 1) (fun E => rfl) (.refl _) (.sdo (at_ 2) rfl (digit_gives names decimals_say hd σ₁ t) fun v σ₂ _ e => ?_)
-      subst e
-      exact .ret (at_ 3) (fun E => rfl) (.refl _) rfl
+      refine .eval (at_ 1) (fun E _ => rfl) (.sdo (at_ 2) rfl (digit_yields names hd σ₁ t) fun v σ₂ ⟨e, k₂⟩ => ?_)
+      subst e k₂
+      exact .ret (at_ 3) (fun E _ => rfl) ⟨k₁, rfl⟩
     · cases h
   | .absent, _, h | .term _ _, _, h | .node _ _ _ _ _ _ [] _, _, h | .node _ _ _ _ _ _ [_] (_ :: _), _, h | .node _ _ _ _ _ _ [_, _] (_ :: _), _, h |
     .node _ _ _ _ _ _ (_ :: _ :: _ :: _) _, _, h => by unfold decimalOf at h; cases h
@@ -298,37 +367,37 @@ theorem no_errors_in_whole (has : HasKeys P) (t : Ref) {n : ParseNode} {v : Nat}
 
 /-- StringNumericValue of decimal digits (§7.1.4.1.2), below 2^53: they are at most 20 digits, so nothing is rounded before 𝔽. -/
 theorem whole_gives (has : HasKeys P) (bits : 64 ≤ M.limits.bigIntBits) {n : ParseNode} {v : Nat} (h : wholeOf n = some v) (hv : v < 4294967296) (σ : M.Store) (t : Ref) :
-    Does P H σ n%"StringNumericValue" t n fun w _ => w = .num (M.numOf (.int v)) := by
+    YieldsFor P σ n%"StringNumericValue" t n fun w τ => Keeps σ τ ∧ w = .num (M.numOf (.int v)) := by
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ds, h, rfl⟩ := whole_is h
   have at_ := has.names.fetch (a := n%"StringNumericValue@StrUnsignedDecimalLiteral.4") (by decide)
-  have digits := decimal_gives (H := H) has.names ds v h
+  have digits := decimal_gives (M := M) has.names ds v h
   obtain ⟨⟨_, _, _, _, _, _, _, rfl⟩, digits⟩ := digits
-  have rounded (σ : M.Store) : Returns P H σ n%"RoundMVResult" 0 (initialLocals [Dates.int v] 4) fun w _ => w = .num (M.numOf (.int v)) := by
+  have rounded (σ : M.Store) : YieldsIn P σ n%"RoundMVResult" [Dates.int v] fun w τ => w = .num (M.numOf (.int v)) ∧ τ = σ := by
     have at_ := has.fetch (a := n%"RoundMVResult") (by decide)
-    refine .yes (at_ 0) (fun E => ?_) (.ret (at_ 1) (fun E => rfl) (.refl _) rfl)
+    refine ⟨_, has.steps n%"RoundMVResult" (by decide), rfl, rfl, .yes (at_ 0) (fun E _ => ?_) (.ret (at_ 1) (fun E _ => rfl) ⟨rfl, rfl⟩)⟩
     obtain ⟨b, hb, hx⟩ := DecimalCorrect.hasAtMostDigits_spec (a := .int v) (q := (v : Int)) rfl (count := 20) (by decide)
     have few : b = true := hx.2 ⟨v, 0, by rw [Rat.zpow_zero, Rat.mul_one], by rw [Int.natAbs_natCast]; exact Nat.lt_trans hv (by decide)⟩
     show Res.ofExcept σ (match (Math.int v).hasAtMostDigits 20 with | some b => .ok b | none => badTest) = _
     rw [hb, few]; rfl
   have unsigned (σ : M.Store) {i₄ p₄ x₄ y₄ : Nat} {s₄ : Bool} {i₅ a₅ p₅ x₅ y₅ : Nat} {s₅ : Bool} {ks₅ : List ParseNode}
-      (digits : Gives P H n%"MV" (.node i₅ a₅ p₅ s₅ x₅ y₅ ks₅ []) (Prim.nat v)) :
-      Does P H σ n%"StringNumericValue" t (.node i₄ n%"StrUnsignedDecimalLiteral.4" p₄ s₄ x₄ y₄ [.node i₅ a₅ p₅ s₅ x₅ y₅ ks₅ [], .absent] []) fun w _ => w = .num (M.numOf (.int v)) := by
-    refine does_rule has.names (proc := n%"StringNumericValue@StrUnsignedDecimalLiteral.4") (kids := [0, 1]) (by decide) (by decide) (by decide) rfl rfl rfl rfl rfl ?_
-    refine .sdo (at_ 0) rfl (digits σ t) fun w σ₁ _ e => ?_
+      (digits : ∀ (σ : M.Store) (t : Ref), YieldsFor P σ n%"MV" t (.node i₅ a₅ p₅ s₅ x₅ y₅ ks₅ []) fun w τ => Keeps σ τ ∧ w = Prim.nat v) :
+      YieldsFor P σ n%"StringNumericValue" t (.node i₄ n%"StrUnsignedDecimalLiteral.4" p₄ s₄ x₄ y₄ [.node i₅ a₅ p₅ s₅ x₅ y₅ ks₅ [], .absent] []) fun w τ => Keeps σ τ ∧ w = .num (M.numOf (.int v)) := by
+    refine yields_rule has.names (proc := n%"StringNumericValue@StrUnsignedDecimalLiteral.4") (kids := [0, 1]) (by decide) (by decide) (by decide) rfl rfl rfl (by decide +kernel) rfl rfl ?_
+    refine .sdo (at_ 0) rfl (digits σ t) fun w σ₁ ⟨k₁, e⟩ => ?_
     subst e
-    refine .no (at_ 1) (fun E => rfl) (.eval (at_ 4) (v := Dates.int 0) (fun E => rfl) (.refl _) ?_)
-    refine .call (at_ 5) (vs := [Dates.int v]) (fun E => ?_) (has.steps n%"RoundMVResult" (by decide)) rfl ⟨rfl, rounded σ₁⟩ fun w σ₂ _ e => ?_
+    refine .no (at_ 1) (fun E _ => rfl) (.eval (at_ 4) (v := Dates.int 0) (fun E _ => rfl) ?_)
+    refine .gives (at_ 5) (.inl (silent_of (has.steps n%"RoundMVResult" (by decide)) (by decide +kernel))) (vs := [Dates.int v]) (fun E _ => ?_) (rounded σ₁) fun w σ₂ ⟨e, k₂⟩ => ?_
     · refine evalArgs_one ?_ rfl
       have : (Dates.int (v : Int) : Value M) = Dates.int ((v : Int) * 10 ^ 0) := by rw [Int.pow_zero, Int.mul_one]
       rw [this]
       exact eval_mul rfl (eval_pow (a := 10) (n := 0) (by decide) bits rfl rfl)
-    · subst e
-      exact .ret (at_ 6) (fun E => rfl) (.refl _) rfl
+    · subst e k₂
+      exact .ret (at_ 6) (fun E _ => rfl) ⟨k₁, rfl⟩
   have at₂ := has.names.fetch (a := n%"StringNumericValue@StringNumericLiteral.2") (by decide)
-  refine does_rule has.names (proc := n%"StringNumericValue@StringNumericLiteral.2") (kids := [1]) (by decide) (by decide) (by decide) rfl rfl rfl rfl rfl ?_
-  refine .sdo (at₂ 0) rfl (does_only has.names (by decide) (by decide) rfl (.inl rfl) (does_only has.names (by decide) (by decide) rfl (.inl rfl) (unsigned σ digits))) fun w σ₁ _ e => ?_
+  refine yields_rule has.names (proc := n%"StringNumericValue@StringNumericLiteral.2") (kids := [1]) (by decide) (by decide) (by decide) rfl rfl rfl (by decide +kernel) rfl rfl ?_
+  refine .sdo (at₂ 0) rfl (yields_only has.names (by decide) (by decide) rfl (.inl rfl) (yields_only has.names (by decide) (by decide) rfl (.inl rfl) (unsigned σ digits))) fun w σ₁ ⟨k₁, e⟩ => ?_
   subst e
-  exact .ret (at₂ 1) (fun E => rfl) (.refl _) rfl
+  exact .ret (at₂ 1) (fun E _ => rfl) ⟨k₁, rfl⟩
 
 /-! ## ParseText of an array index (§11.1.6) -/
 
@@ -376,9 +445,6 @@ theorem encode_digits : ∀ us : List Nat, (∀ u ∈ us, 48 ≤ u ∧ u ≤ 57)
         unfold Prim.codePointsOf
         simp only [this, Bool.false_and, h₂]
 
-/-- The text that is parsed is not that of a direct eval in strict mode code, for what is below ParseText. -/
-def noStrictEval (P : Machine.Program) (fs : List (Frame M.toSorts)) : Prop := isStrictEval P fs = false
-
 section
 variable (has : HasKeys P)
 include has
@@ -386,11 +452,12 @@ include has
 /-- ParseText (§11.1.6) of an array index, which the parser finds to be decimal digits. -/
 theorem parses {s : M.Str} {i n : Nat} {root : ParseNode} (hi : Prim.arrayIndex? s = some i) (hp : P.parser.parse n%"StringNumericLiteral" 0 false (M.strUnits s) = .ok root)
     (hw : wholeOf root = some n) :
-    Ends P H cx ag (noStrictEval P) σ n%"ParseText" 0 (initialLocals [.str s, .enum n%"StringNumericLiteral"] 8) fun v σ' => Keeps σ σ' ∧ ∃ t, v = .node t root := by
+    YieldsIn P σ n%"ParseText" [.str s, .enum n%"StringNumericLiteral"] fun v σ' => Keeps σ σ' ∧ ∃ t, v = .node t root := by
   have at_ := has.fetch (a := n%"ParseText") (by decide)
   have digits := digits_of_index hi
   obtain ⟨same₁, same₂⟩ := encode_digits _ digits
-  refine .yes (at_ 0) (fun E _ => rfl) (.gives (at_ 1) (vs := [.str s]) (fun E _ => rfl) (Points.points_of has.points s) fun v σ₁ ⟨hk, r, e, _, hl⟩ => ?_)
+  refine ⟨_, has.steps n%"ParseText" (by decide), rfl, rfl, .yes (at_ 0) (fun E _ => rfl) (.gives (at_ 1) (.inl (silent_of (has.points n%"StringToCodePoints" (by decide)) (by decide +kernel))) (vs := [.str s]) (fun E _ => rfl)
+    (Points.points_of has.points s) fun v σ₁ ⟨hk, r, e, _, hl⟩ => ?_)⟩
   subst e
   rw [same₂] at hl
   replace hl : IsList σ₁ r _ := ⟨fun e => absurd (congrArg Contents.kind (hl.symm.trans e)) nofun, congrArg Contents.elems hl⟩
@@ -413,12 +480,12 @@ theorem parses {s : M.Str} {i n : Nat} {root : ParseNode} (hi : Prim.arrayIndex?
     rw [show Prim.codePointsVal σ₁ (.list r) = some (M.strUnits s) from (congrArg Prim.unitsOfVals hl.2).trans (unitsOfVals_nat _)]
     simp only [same₁, same₂, beq_self_eq_true, Bool.or_true]
     unfold parseText
-    rw [M.laws.strUnits_of _ (M.laws.strUnits_lt s), hE.prog, show isStrictEval P E.callers = false from hE.callers]
+    rw [M.laws.strUnits_of _ (M.laws.strUnits_lt s), hE, show isStrictText P E.callers n%"StringNumericLiteral" = false from rfl]
     show (match P.parser.parse n%"StringNumericLiteral" 0 false (M.strUnits s) with | .ok root => _ | .error (.syntaxError _) => _ | .error (.unsupported what) => _ | .error .limit => _) = _
     rw [hp]
   refine .no (at_ 3) (fun E _ => rfl) (.eval (at_ 6) (v := .rest []) (σ' := σ₃) (fun E hE => ?_) ?_)
   · show Res.ok (Val.rest (earlyErrorClosures E.prog t (root.earlyErrorNodes false []))) σ₃ = _
-    rw [hE.prog, no_errors_in_whole has t hw]
+    rw [hE, no_errors_in_whole has t hw]
   obtain ⟨r₂, σ₄, h₄, l₄⟩ := newList_makes σ₃ ([] : List (Value M))
   refine .eval (at_ 7) (v := .list r₂) (σ' := σ₄) (fun E _ => h₄) (.past (at_ 8) rfl (.yes (at_ 13) (fun E _ => ?_) (.jump (at_ 14) (.eval (at_ 16) (v := .node t root) (σ' := σ₄) (fun E _ => rfl)
     (.yes (at_ 17) (fun E _ => rfl) (.ret (at_ 18) (σ' := σ₄) (fun E _ => rfl) ⟨(hk.trans hk₃).trans (.list l₄), t, rfl⟩))))))
@@ -428,22 +495,22 @@ theorem parses {s : M.Str} {i n : Nat} {root : ParseNode} (hi : Prim.arrayIndex?
 /-- StringToNumber (§7.1.4.1.1) of an array index. -/
 theorem number_of {s : M.Str} {i n : Nat} {root : ParseNode} (bits : 64 ≤ M.limits.bigIntBits) (hi : Prim.arrayIndex? s = some i)
     (hp : P.parser.parse n%"StringNumericLiteral" 0 false (M.strUnits s) = .ok root) (hw : wholeOf root = some n) (hn : n < 4294967296) :
-    EndsIn P H cx ag σ n%"StringToNumber" [.str s] fun v σ' => Keeps σ σ' ∧ v = .num (M.numOf (.int n)) := by
+    YieldsIn P σ n%"StringToNumber" [.str s] fun v σ' => Keeps σ σ' ∧ v = .num (M.numOf (.int n)) := by
   have at_ := has.fetch (a := n%"StringToNumber") (by decide)
-  refine ⟨_, has.steps n%"StringToNumber" (by decide), rfl, rfl, .call (K' := noStrictEval P) (at_ 0) (vs := [.str s, .enum n%"StringNumericLiteral"]) (fun E _ => rfl)
-    (has.steps n%"ParseText" (by decide)) rfl rfl (fun _ _ _ => rfl) (parses has hi hp hw) fun v σ₁ ⟨hk, t, e⟩ => ?_⟩
+  refine ⟨_, has.steps n%"StringToNumber" (by decide), rfl, rfl, .gives (at_ 0) (.inl (silent_of (has.steps n%"ParseText" (by decide)) (by decide +kernel))) (vs := [.str s, .enum n%"StringNumericLiteral"])
+    (fun E _ => rfl) (parses has hi hp hw) fun v σ₁ ⟨hk, t, e⟩ => ?_⟩
   subst e
-  refine .no (at_ 1) (fun E _ => rfl) (.sdo (at_ 3) (n := root) rfl (whole_gives has bits hw hn σ₁ t) fun v σ₂ hk₂ e => ?_)
+  refine .no (at_ 1) (fun E _ => rfl) (.sdo (at_ 3) (n := root) rfl (whole_gives has bits hw hn σ₁ t) fun v σ₂ ⟨hk₂, e⟩ => ?_)
   subst e
   exact .ret (at_ 4) (fun E _ => rfl) ⟨hk.trans hk₂, rfl⟩
 
 /-- ToNumber (§7.1.4) of an array index. -/
 theorem to_number {s : M.Str} {i n : Nat} {root : ParseNode} (bits : 64 ≤ M.limits.bigIntBits) (hi : Prim.arrayIndex? s = some i)
     (hp : P.parser.parse n%"StringNumericLiteral" 0 false (M.strUnits s) = .ok root) (hw : wholeOf root = some n) (hn : n < 4294967296) :
-    EndsIn P H cx ag σ n%"ToNumber" [.str s] fun v σ' => Keeps σ σ' ∧ v = .normal (.num (M.numOf (.int n))) := by
+    YieldsIn P σ n%"ToNumber" [.str s] fun v σ' => Keeps σ σ' ∧ v = .normal (.num (M.numOf (.int n))) := by
   have at_ := has.fetch (a := n%"ToNumber") (by decide)
   refine ⟨_, has.steps n%"ToNumber" (by decide), rfl, rfl, .no (at_ 0) (fun E _ => rfl) (.no (at_ 2) (fun E _ => rfl) (.no (at_ 4) (fun E _ => rfl) (.no (at_ 6) (fun E _ => rfl)
-    (.no (at_ 8) (fun E _ => rfl) (.yes (at_ 10) (fun E _ => rfl) (.gives (at_ 11) (fun E _ => rfl) (number_of has bits hi hp hw hn) fun v σ₁ ⟨hk, e⟩ => ?_))))))⟩
+    (.no (at_ 8) (fun E _ => rfl) (.yes (at_ 10) (fun E _ => rfl) (.gives (at_ 11) (.inl (silent_of (has.steps n%"StringToNumber" (by decide)) (by decide +kernel))) (fun E _ => rfl) (number_of has bits hi hp hw hn) fun v σ₁ ⟨hk, e⟩ => ?_))))))⟩
   subst e
   exact .ret (at_ 12) (fun E _ => rfl) ⟨hk, rfl⟩
 
@@ -467,11 +534,11 @@ theorem parsedIndex_is {s : M.Str} {n : Nat} (h : parsedIndex P s = some n) : 64
 
 /-- spec 011 FR4 (§7.1.7): ToUint32 of an array index is the Number of the index that `parsedIndex` finds. -/
 theorem index_of {s : M.Str} {n : Nat} (h : parsedIndex P s = some n) :
-    EndsIn P H cx ag σ n%"ToUint32" [.str s] fun v σ' => Keeps σ σ' ∧ v = .normal (.num (M.numOf (.int n))) := by
+    YieldsIn P σ n%"ToUint32" [.str s] fun v σ' => Keeps σ σ' ∧ v = .normal (.num (M.numOf (.int n))) := by
   obtain ⟨bits, hn, i, root, hi, hp, hw⟩ := parsedIndex_is h
   have at_ := has.fetch (a := n%"ToUint32") (by decide)
   have small : (n : Int).natAbs ≤ 2 ^ 53 := by rw [Int.natAbs_natCast]; exact Nat.le_trans (Nat.le_of_lt hn) (by decide)
-  refine ⟨_, has.steps n%"ToUint32" (by decide), rfl, rfl, .gives (at_ 0) (vs := [.str s]) (fun E _ => rfl) (to_number has bits hi hp hw hn) fun v σ₁ ⟨hk, e⟩ => ?_⟩
+  refine ⟨_, has.steps n%"ToUint32" (by decide), rfl, rfl, .gives (at_ 0) (.inr ⟨⟨_, _, .inl (at_ 1)⟩, by show 4 < 5; decide⟩) (vs := [.str s]) (fun E _ => rfl) (to_number has bits hi hp hw hn) fun v σ₁ ⟨hk, e⟩ => ?_⟩
   subst e
   refine .unwrap (at_ 1) rfl (.branch (at_ 2) (b := isZero (M.numOf (.int n))) (fun E _ => ?_) (fun zero => ?_) fun _ => ?_)
   · refine (test_or (b := false) (b' := isZero (M.numOf (.int n))) (test_not (b := true) ?_) ?_).trans (by rw [Bool.false_or])
@@ -506,7 +573,7 @@ theorem index_numbers_are_the_steps {P' : Machine.Program} (hP : P'.parser = P.p
   next n hn =>
   cases ha
   have hn : parsedIndex P s = some n := by rw [← hn]; unfold parsedIndex; rw [hP]
-  refine EndsIn.steps ((index_of has hn).imp fun w σ₁ ⟨hk, e⟩ => ?_)
+  refine EndsIn.steps ((index_of has hn).endsIn.imp fun w σ₁ ⟨hk, e⟩ => ?_)
   subst e; exact .normal (.alone rfl hk)
 end
 

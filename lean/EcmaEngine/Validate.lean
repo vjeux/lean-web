@@ -188,6 +188,14 @@ theorem Compared.still (h : Compared σ d c) (hp : Describes σ c p) (hf : isFix
     · have := h.get hca; rwa [hp.at n%"Get"] at this
     · have := h.set hca; rwa [hp.at n%"Set"] at this
 
+/-- The same when the steps know the property but for a value that can be written. -/
+theorem Compared.still_near {q : Property M.toSorts} (h : Compared σ d c) (hp : Describes σ c p') (hn : Near p p') (hf : isFixed p = true) (hw : Act.written σ d p = some q) : IsStill p q := by
+  rcases hn with rfl | ⟨v, v', e, f, rfl, rfl⟩
+  · exact h.still hp hf hw
+  · obtain ⟨u, _, rfl⟩ := written_data hw
+    have hf : f = false := by unfold isFixed at hf; simpa using hf
+    exact ⟨flag_same (by have := h.enumerable; rw [hp.at n%"Enumerable"] at this; exact this), flag_false h.configurable hf, nofun⟩
+
 /-- It asks for nothing else than what is there. -/
 theorem Compared.obeys (h : Compared σ d c) (hp : Describes σ c p) (hn : isAccessor σ c → ¬isData σ d) : Obeys σ d p := by
   refine ⟨h.configurable, h.enumerable.imp id fun he => ?_, ?_⟩
@@ -372,46 +380,44 @@ theorem Setting.branch_flag {S : Specs M} {full : Prop} {p : Notation.StepPath} 
 
 /-- Steps 6 and 7 (§10.1.6.3), when a property is there: what is written changes nothing of one that is not configurable that the comparison forbids. -/
 theorem Setting.applies {L₀ : Locals M} {v0 : Value M} {k : Key M.toSorts} {d c : Ref}
-    (hpost : ∀ (r : Bool) σ', (r = true → ∀ o, v0 = .obj o → IsObject σ₀ o → IsPlain σ₀ o → allowed σ₀ o k d) → (specs P).post n%"ValidateAndApplyPropertyDescriptor" L₀ σ₀ (.bool r) σ')
-    (there : ∀ o, v0 = .obj o → IsObject σ₀ o → IsPlain σ₀ o → ∃ p, M.prop σ₀ o k = some p ∧ Describes σ₀ c p)
-    (compared : ∀ o p, v0 = .obj o → IsObject σ₀ o → IsPlain σ₀ o → M.prop σ₀ o k = some p → isFixed p = true → Compared σ₀ d c) (hL : Args L v0 k.val (.record d) (.record c)) :
+    (hpost : ∀ (r : Bool) σ', (r = true → AsksNoMore P σ₀ v0 d c) → (specs P).post n%"ValidateAndApplyPropertyDescriptor" L₀ σ₀ (.bool r) σ')
+    (there : ∀ o, v0 = .obj o → IsObject σ₀ o → IsPlain P σ₀ o → ∃ p p', own P σ₀ o k = some p ∧ Near p p' ∧ Describes σ₀ c p')
+    (compared : ∀ p, Describes σ₀ c p → isFixed p = true → Compared σ₀ d c) (hL : Args L v0 k.val (.record d) (.record c)) :
     FineFor P H (specs P) n%"ValidateAndApplyPropertyDescriptor" True L₀ σ₀ n b 44 L σ₀ := by
   have at_ := s.has.fetch (a := n%"ValidateAndApplyPropertyDescriptor") (by decide)
   -- "Return *true*."
-  have done {n : Nat} {b σ' : M.Store} {L : Locals M} (h : ∀ o, v0 = .obj o → IsObject σ₀ o → IsPlain σ₀ o → allowed σ₀ o k d) :
+  have done {n : Nat} {b σ' : M.Store} {L : Locals M} (h : AsksNoMore P σ₀ v0 d c) :
       FineFor P H (specs P) n%"ValidateAndApplyPropertyDescriptor" True L₀ σ₀ n b 86 L σ' := .gives (at_ 86) rfl fun _ _ _ he _ _ => by cases he; exact hpost _ _ fun _ => h
-  have allow (h : ∀ o p, v0 = .obj o → IsObject σ₀ o → IsPlain σ₀ o → M.prop σ₀ o k = some p → Describes σ₀ c p → isFixed p = true → Obeys σ₀ d p) :
-      ∀ o, v0 = .obj o → IsObject σ₀ o → IsPlain σ₀ o → allowed σ₀ o k d := fun o e ho hp => by
-    obtain ⟨p, hq, hd⟩ := there o e ho hp
-    exact ⟨fun _ => by rw [hq]; exact nofun, fun p' hp' hf => by rw [hq] at hp'; cases hp'; exact h o p e ho hp hq hd hf⟩
   -- a property that takes the place of one of the other kind, which was configurable
   have replaces {x : Notation.Action} (hx : x = .replaceWithAccessor ∨ x = .replaceWithData) {σ' : M.Store} {cx cx' : List Ref} {e f : Value M} {E : Env M}
       (hr : Act.run x E [k.val, v0, e, f, .record d] σ₀ cx = .ok σ' cx') (hk : (x = .replaceWithData → ¬isAccessor σ₀ d) → ∀ p, Describes σ₀ c p → isFixed p = true → Compared σ₀ d c → False) :
-      Stays σ₀ σ' ∧ ∀ o, v0 = .obj o → IsObject σ₀ o → IsPlain σ₀ o → allowed σ₀ o k d := by
+      Stays P σ₀ σ' ∧ AsksNoMore P σ₀ v0 d c := by
     obtain ⟨o, p', rfl, rfl, hn⟩ := replaces_ok hx hr
-    have no (ho : IsObject σ₀ o) (hp : IsPlain σ₀ o) (q : Property M.toSorts) (hq : M.prop σ₀ o k = some q) (hf : isFixed q = true) : False := by
-      obtain ⟨p, hq', hd⟩ := there o rfl ho hp
-      rw [hq] at hq'; cases hq'
-      exact hk hn q hd hf (compared o q rfl ho hp hq hf)
-    refine ⟨setProp_stays (fun ho hp hq => ?_) fun ho hp q hq hf => (no ho hp q hq hf).elim, allow fun o' p e ho hp hq _ hf => ?_⟩
-    · obtain ⟨p, hq', _⟩ := there o rfl ho hp
-      rw [hq] at hq'; cases hq'
-    · cases e; exact (no ho hp p hq hf).elim
+    have no (p : Property M.toSorts) (hd : Describes σ₀ c p) (hf : isFixed p = true) : False := hk hn p hd hf (compared p hd hf)
+    refine ⟨setProp_stays (fun ho hp hq => ?_) fun ho hp q hq hf => ?_, fun p hd hf _ => (no p hd hf).elim⟩
+    · obtain ⟨p, p', hq', hnear, hd⟩ := there o rfl ho hp
+      exact (no p' hd (hnear.fixed.symm.trans (indexOf_fixed (own_index hq hq')))).elim
+    · obtain ⟨p, p', hq', hnear, hd⟩ := there o rfl ho hp
+      rw [own_prop hq] at hq'; cases hq'
+      exact (no p' hd (hnear.fixed.symm.trans hf)).elim
   -- step 6.c
   have writes {n : Nat} {b : M.Store} {L : Locals M} (hL : Args L v0 k.val (.record d) (.record c)) : FineFor P H (specs P) n%"ValidateAndApplyPropertyDescriptor" True L₀ σ₀ n b 85 L σ₀ := by
     refine .acts s.answers (at_ 85) nofun nofun (vs := [k.val, v0, .record d]) (fun E => (args_are [1, 0, 3]).trans (by simp only [List.map, hL.key, hL.object, hL.desc])) fun E cx σ' cx' hr hl => ?_
     obtain ⟨o, p, p', rfl, hq, hw, rfl⟩ := sets_ok hr
-    have same (ho : IsObject σ₀ o) (hp : IsPlain σ₀ o) : Describes σ₀ c p := by
-      obtain ⟨p₀, hq₀, hd⟩ := there o rfl ho hp
-      rw [hq] at hq₀; cases hq₀; exact hd
-    refine ⟨fun _ => Stays.trans hl (setProp_stays (fun _ _ hn => by rw [hq] at hn; cases hn) fun ho hp q hq' hf => ?_), done (allow fun o' q e ho hp hq' hd hf => ?_)⟩
+    have same (ho : IsObject σ₀ o) (hp : IsPlain P σ₀ o) : ∃ p', Near p p' ∧ Describes σ₀ c p' := by
+      obtain ⟨p₀, p', hq₀, hnear, hd⟩ := there o rfl ho hp
+      rw [own_prop hq] at hq₀; cases hq₀; exact ⟨p', hnear, hd⟩
+    refine ⟨fun _ => Stays.trans hl (setProp_stays (fun _ _ hn => by rw [hq] at hn; cases hn) fun ho hp q hq' hf => ?_), done fun p₁ hd hf ha => ?_⟩
     · rw [hq] at hq'; cases hq'
-      exact (compared o p rfl ho hp hq hf).still (same ho hp) hf hw
-    · cases e
-      rw [hq] at hq'; cases hq'
-      refine (compared o p rfl ho hp hq hf).obeys hd fun hc => ?_
+      obtain ⟨p₁, hnear, hd⟩ := same ho hp
+      exact (compared p₁ hd (hnear.fixed.symm.trans hf)).still_near hd hnear hf hw
+    · refine (compared p₁ hd hf).obeys hd fun hc => ?_
+      rcases ha hc with h | ⟨o', e, ho, hp⟩
+      · exact h
+      cases e
+      obtain ⟨p₂, hnear, hd'⟩ := same ho hp
       cases p with
-      | data v w e f => exact absurd hc hd.data.1
+      | data v w e f => rcases hnear with rfl | ⟨_, _, _, _, _, rfl⟩ <;> exact absurd hc hd'.data.1
       | accessor g s' e f => obtain ⟨_, _, _, _, _, hn⟩ := written_accessor hw; exact hn
   -- "If _O_ is not *undefined*": nothing is written without an object
   refine .ask s.answers (at_ 44) rfl (fun _ _ _ => ?_) fun E _ ht => ?_
@@ -421,11 +427,11 @@ theorem Setting.applies {L₀ : Locals M} {v0 : Value M} {k : Key M.toSorts} {d 
     cases h₂
     have hu := isSame_undefined' h₃.symm
     rw [hL.object] at hu
-    exact done fun o e => by rw [hu] at e; cases e
+    exact done fun p hd hf ha => (compared p hd hf).obeys hd fun hc => (ha hc).elim id fun ⟨o, e, _⟩ => by rw [hu] at e; cases e
   -- a question about a descriptor
   have asks {g : AlgId} {q : Proc} {Q : M.Store → Ref → Prop} {n pc i x : Nat} {b : M.Store} {L : Locals M} {p : Notation.StepPath} {r : Ref}
       (hf : Machine.fetch P n%"ValidateAndApplyPropertyDescriptor" pc = some ⟨p, .call i (.alg g) [.var x]⟩) (hg : g ∈ writing ++ keeping) (hq : Es2026.def? g = some (.proc q)) (hn : isOnlyNamed g = false)
-      (hp : q.params.all (· == .required) = true) (hl : q.params.length = 1) (ht : q.onLimit ≠ .throws) (hs : says (M := M) g = Invariants.asks Q) (hx : local? L x = .record r)
+      (hp : q.params.all (· == .required) = true) (hl : q.params.length = 1) (ht : q.onLimit ≠ .throws) (hs : says P (M := M) g = Invariants.asks Q) (hx : local? L x = .record r)
       (next : ∀ t b', (t = true ↔ Q σ₀ r) → FineFor P H (specs P) n%"ValidateAndApplyPropertyDescriptor" True L₀ σ₀ n b' (pc + 1) (setLocal L i (.bool t)) σ₀) :
       FineFor P H (specs P) n%"ValidateAndApplyPropertyDescriptor" True L₀ σ₀ n b pc L σ₀ :=
     s.asks hf hg hq hn hp hl ht hs (fun E => (args_are [x]).trans (by simp only [List.map, hx])) next
@@ -501,16 +507,16 @@ theorem field_is_ok {x : Nat} {d : Ref} {f : Name} {r t : Bool} (hx : local? L x
 
 /-- Steps 3 to 5 (§10.1.6.3), when a property is there, and everything after them. -/
 theorem Setting.compares {L₀ : Locals M} {v0 v3 v4 : Value M} {k : Key M.toSorts}
-    (hpost : ∀ (r : Bool) σ', (r = true → ∀ o d, v0 = .obj o → v3 = .record d → IsObject σ₀ o → IsPlain σ₀ o → allowed σ₀ o k d) → (specs P).post n%"ValidateAndApplyPropertyDescriptor" L₀ σ₀ (.bool r) σ')
-    (there : ∀ o, v0 = .obj o → IsObject σ₀ o → IsPlain σ₀ o → ∃ p c, M.prop σ₀ o k = some p ∧ v4 = .record c ∧ Describes σ₀ c p) (hL : Args L v0 k.val v3 v4) :
+    (hpost : ∀ (r : Bool) σ', (r = true → ∀ d c, v3 = .record d → v4 = .record c → AsksNoMore P σ₀ v0 d c) → (specs P).post n%"ValidateAndApplyPropertyDescriptor" L₀ σ₀ (.bool r) σ')
+    (there : ∀ o, v0 = .obj o → IsObject σ₀ o → IsPlain P σ₀ o → ∃ p p' c, own P σ₀ o k = some p ∧ Near p p' ∧ v4 = .record c ∧ Describes σ₀ c p') (hL : Args L v0 k.val v3 v4) :
     FineFor P H (specs P) n%"ValidateAndApplyPropertyDescriptor" True L₀ σ₀ n b 12 L σ₀ := by
   have at_ := s.has.fetch (a := n%"ValidateAndApplyPropertyDescriptor") (by decide)
   refine .sure s.answers (at_ 12) rfl fun _ _ ht => ?_
   obtain ⟨c, hc⟩ := isFullyPopulated_record (pred_var_ok ht)
   rw [hL.current] at hc; subst hc
-  have there (o : Ref) (e : v0 = .obj o) (ho : IsObject σ₀ o) (hp : IsPlain σ₀ o) : ∃ p, M.prop σ₀ o k = some p ∧ Describes σ₀ c p := by
-    obtain ⟨p, c', h₁, h₂, h₃⟩ := there o e ho hp
-    cases h₂; exact ⟨p, h₁, h₃⟩
+  have there (o : Ref) (e : v0 = .obj o) (ho : IsObject σ₀ o) (hp : IsPlain P σ₀ o) : ∃ p p', own P σ₀ o k = some p ∧ Near p p' ∧ Describes σ₀ c p' := by
+    obtain ⟨p, p', c', h₁, h₂, h₃, h₄⟩ := there o e ho hp
+    cases h₃; exact ⟨p, p', h₁, h₂, h₄⟩
   -- "Return *false*."
   have refuses {n pc : Nat} {b : M.Store} {L : Locals M} {p : Notation.StepPath} (hf : Machine.fetch P n%"ValidateAndApplyPropertyDescriptor" pc = some ⟨p, .ret (.lit (.bool false))⟩) :
       FineFor P H (specs P) n%"ValidateAndApplyPropertyDescriptor" True L₀ σ₀ n b pc L σ₀ := .gives hf rfl fun _ _ _ he _ _ => by cases he; exact hpost _ _ nofun
@@ -520,19 +526,14 @@ theorem Setting.compares {L₀ : Locals M} {v0 v3 v4 : Value M} {k : Key M.toSor
     rw [hL.desc] at hd; subst hd
     refine .gives (at_ 14) rfl fun _ _ _ he _ _ => ?_
     cases he
-    refine hpost _ _ fun _ o d' e₁ e₂ ho hp => ?_
-    cases e₂
-    obtain ⟨p, hq, hdes⟩ := there o e₁ ho hp
-    refine ⟨fun _ => by rw [hq]; exact nofun, fun p' hp' hf => ?_⟩
-    rw [hq] at hp'; cases hp'
+    refine hpost _ _ fun _ d' c' e₁ e₂ p hdes hf _ => ?_
+    cases e₁; cases e₂
     exact (Compared.of_none hn).obeys hdes fun _ hd => hd.elim (fun hd => hd (hn _)) fun hd => hd (hn _)
   obtain ⟨d, hd⟩ := hasNoFields_record (pred_var_ok ht)
   rw [hL.desc] at hd; subst hd
   have last {n : Nat} {b : M.Store} {L : Locals M} (hL : Args L v0 k.val (.record d) (.record c)) (h : ∀ p, Describes σ₀ c p → isFixed p = true → Compared σ₀ d c) :
       FineFor P H (specs P) n%"ValidateAndApplyPropertyDescriptor" True L₀ σ₀ n b 44 L σ₀ :=
-    s.applies (fun r σ' h => hpost r σ' fun hr o d' e₁ e₂ => by cases e₂; exact h hr o e₁) there (fun o p e ho hp hq hf => by
-      obtain ⟨p', hq', hd⟩ := there o e ho hp
-      rw [hq] at hq'; cases hq'; exact h p hd hf) hL
+    s.applies (fun r σ' h => hpost r σ' fun hr d' c' e₁ e₂ => by cases e₁; cases e₂; exact h hr) there h hL
   -- what step 5 returns
   refine .ask s.answers (at_ 15) rfl (fun _ _ ht => ?_) fun _ _ ht => last hL fun p hp hf => ?_
   case refine_2 => exact absurd ((hp.configurable).trans (by rw [hf]; rfl)) ((field_is_ok hL.current ht).2 rfl)
@@ -543,7 +544,7 @@ theorem Setting.compares {L₀ : Locals M} {v0 v3 v4 : Value M} {k : Key M.toSor
   -- a question about a descriptor
   have asks {g : AlgId} {q : Proc} {Q : M.Store → Ref → Prop} {n pc i x : Nat} {b : M.Store} {L : Locals M} {p : Notation.StepPath} {r : Ref}
       (hf : Machine.fetch P n%"ValidateAndApplyPropertyDescriptor" pc = some ⟨p, .call i (.alg g) [.var x]⟩) (hg : g ∈ writing ++ keeping) (hq : Es2026.def? g = some (.proc q)) (hn : isOnlyNamed g = false)
-      (hp : q.params.all (· == .required) = true) (hl : q.params.length = 1) (ht : q.onLimit ≠ .throws) (hs : says (M := M) g = Invariants.asks Q) (hx : local? L x = .record r)
+      (hp : q.params.all (· == .required) = true) (hl : q.params.length = 1) (ht : q.onLimit ≠ .throws) (hs : says P (M := M) g = Invariants.asks Q) (hx : local? L x = .record r)
       (next : ∀ t b', (t = true ↔ Q σ₀ r) → FineFor P H (specs P) n%"ValidateAndApplyPropertyDescriptor" True L₀ σ₀ n b' (pc + 1) (setLocal L i (.bool t)) σ₀) :
       FineFor P H (specs P) n%"ValidateAndApplyPropertyDescriptor" True L₀ σ₀ n b pc L σ₀ :=
     s.asks hf hg hq hn hp hl ht hs (fun E => (args_are [x]).trans (by simp only [List.map, hx])) next
@@ -574,11 +575,8 @@ theorem Setting.compares {L₀ : Locals M} {v0 v3 v4 : Value M} {k : Key M.toSor
       obtain ⟨u, w, h₆, h₇, rfl⟩ := same_ok rfl rfl he
       obtain ⟨rfl, _⟩ := field_ok hL.desc h₆
       obtain ⟨rfl, _⟩ := field_ok hL.current h₇
-      refine hpost _ _ fun hr o d' e₁ e₂ ho hp => ?_
-      cases e₂
-      obtain ⟨p, hq, hdes⟩ := there o e₁ ho hp
-      refine ⟨fun _ => by rw [hq]; exact nofun, fun p' hp' hf => ?_⟩
-      rw [hq] at hp'; cases hp'
+      refine hpost _ _ fun hr d' c' e₁ e₂ p hdes hf _ => ?_
+      cases e₁; cases e₂
       refine Compared.obeys (c := c) ?_ hdes fun h => absurd h hcd
       exact ⟨configurable, enumerable, kind, fun h => absurd h hcd, fun h => absurd h hcd, fun _ _ => writable, fun _ _ => .inr hr⟩
   -- step 5.c: whether the two are of different kinds
@@ -632,7 +630,7 @@ theorem key_ok {x : Nat} {r : Bool} (h : test E L (.isA (.var x) (.kind .propert
     | _ => cases h
 
 /-- ValidateAndApplyPropertyDescriptor (§10.1.6.3) as a whole. -/
-theorem Setting.validate {ws : List (Value M)} (hlen : ws.length = 5) (hasks : AsksRight σ₀ ws) :
+theorem Setting.validate {ws : List (Value M)} (hlen : ws.length = 5) (hasks : AsksRight P σ₀ ws) :
     FineFor P H (specs P) n%"ValidateAndApplyPropertyDescriptor" True (initialLocals ws 13) σ₀ n σ₀ 0 (initialLocals ws 13) σ₀ := by
   obtain ⟨v0, v1, v2, v3, v4, rfl⟩ : ∃ v0 v1 v2 v3 v4, ws = [v0, v1, v2, v3, v4] := by
     rcases ws with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | ⟨_, _⟩⟩⟩⟩⟩⟩ <;> first | exact ⟨_, _, _, _, _, rfl⟩ | cases hlen
@@ -642,44 +640,47 @@ theorem Setting.validate {ws : List (Value M)} (hlen : ws.length = 5) (hasks : A
   obtain ⟨k, hk⟩ := key_ok ht rfl
   obtain rfl : v1 = k.val := hk
   have hL : Args (initialLocals [v0, k.val, v2, v3, v4] 13) v0 k.val v3 v4 := ⟨rfl, rfl, rfl, rfl, rfl⟩
-  have hpost (r : Bool) (σ' : M.Store) (h : r = true → ∀ o d, v0 = .obj o → v3 = .record d → IsObject σ₀ o → IsPlain σ₀ o → allowed σ₀ o k d) :
+  have hpost (r : Bool) (σ' : M.Store) (h : r = true → (v4 = .undefined → v2 ≠ .bool false) ∧ ∀ d c, v3 = .record d → v4 = .record c → AsksNoMore P σ₀ v0 d c) :
       (specs P).post n%"ValidateAndApplyPropertyDescriptor" (initialLocals [v0, k.val, v2, v3, v4] 13) σ₀ (.bool r) σ' :=
-    s.post (a := n%"ValidateAndApplyPropertyDescriptor") (by decide) rfl rfl ⟨⟨r, rfl⟩, fun o k' e d c hws ho hp hr => by
+    s.post (a := n%"ValidateAndApplyPropertyDescriptor") (by decide) rfl rfl ⟨⟨r, rfl⟩, fun o k' e d c hws hr => by
       injection hws with e₀ hws
       injection hws with e₁ hws
-      injection hws with _ hws
-      injection hws with e₃ _
-      obtain rfl : k = k' := by have := congrArg Val.key? e₁; rw [key_key, key_key] at this; exact Option.some.inj this
-      exact h (by injection hr) o d e₀ e₃ ho hp⟩
+      injection hws with e₂ hws
+      injection hws with e₃ hws
+      injection hws with e₄ _
+      subst e₀ e₂ e₄
+      obtain ⟨h₁, h₂⟩ := h (by injection hr)
+      exact ⟨h₁, fun c' e => h₂ d c' e₃ e⟩⟩
   refine .ask s.answers (at_ 1) rfl (fun _ _ h₁ => ?_) fun _ _ h₁ => ?_
   case refine_2 =>
-    refine s.compares hpost (fun o e ho hp => ?_) hL
-    subst e
-    rcases (hasks o k v2 v3 v4 rfl ho hp).2 with ⟨_, rfl⟩ | h
-    · obtain ⟨v, w, h₂, h₃, h₄⟩ := is_ok rfl rfl h₁
+    have hn : v4 ≠ .undefined := by
+      rintro rfl
+      obtain ⟨v, w, h₂, h₃, h₄⟩ := is_ok rfl rfl h₁
       cases h₂; cases h₃; cases h₄
-    · exact h
+    refine s.compares (fun r σ' h => hpost r σ' fun hr => ⟨fun e => absurd e hn, h hr⟩) (fun o e ho hp => ?_) hL
+    subst e
+    exact (hasks o k v2 v3 v4 rfl ho hp).2.resolve_left fun h => hn h.2
   -- the property is new
   obtain ⟨v, w, h₂, h₃, h₄⟩ := is_ok rfl rfl h₁
   obtain ⟨rfl, _⟩ := eval_var_ok h₂
   cases h₃
   obtain rfl : v4 = .undefined := isSame_undefined' h₄.symm
   refine .ask s.answers (at_ 2) rfl (fun _ _ _ => .gives (at_ 3) rfl fun _ _ _ he _ _ => by cases he; exact hpost _ _ nofun) fun _ _ h₅ => ?_
-  have open_ (o : Ref) (e : v0 = .obj o) (ho : IsObject σ₀ o) (hp : IsPlain σ₀ o) : M.prop σ₀ o k = none ∧ ¬IsClosed σ₀ o := by
-    subst e
-    obtain ⟨he, ht⟩ := hasks o k v2 v3 .undefined rfl ho hp
-    refine ⟨?_, fun hc => ?_⟩
-    · rcases ht with ⟨h, _⟩ | ⟨_, _, _, h, _⟩
-      · exact h
-      · cases h
+  have extensible : v2 ≠ .bool false := by
     obtain ⟨v, w, h₆, h₇, h₈⟩ := is_ok rfl rfl h₅
     obtain ⟨rfl, _⟩ := eval_var_ok h₆
     cases h₇
-    have : isSame v2 (.bool false) = true := by rw [he, show M.field σ₀ o _ = _ from hc]; rfl
+    intro e
+    have : isSame v2 (.bool false) = true := by rw [e]; rfl
     exact absurd (h₈.trans this) nofun
-  have allow (o : Ref) (d : Ref) (e : v0 = .obj o) (_ : v3 = .record d) (ho : IsObject σ₀ o) (hp : IsPlain σ₀ o) : allowed σ₀ o k d := by
-    obtain ⟨hn, hc⟩ := open_ o e ho hp
-    exact ⟨fun h => absurd h hc, fun p hq _ => by rw [hn] at hq; cases hq⟩
+  have open_ (o : Ref) (e : v0 = .obj o) (ho : IsObject σ₀ o) (hp : IsPlain P σ₀ o) : own P σ₀ o k = none ∧ ¬IsClosed σ₀ o := by
+    subst e
+    obtain ⟨he, ht⟩ := hasks o k v2 v3 .undefined rfl ho hp
+    refine ⟨?_, fun hc => extensible (he.trans hc)⟩
+    rcases ht with ⟨h, _⟩ | ⟨_, _, _, _, _, h, _⟩
+    · exact h
+    · cases h
+  have allow : (Val.undefined = (.undefined : Value M) → v2 ≠ .bool false) ∧ ∀ d c, v3 = .record d → (.undefined : Value M) = .record c → AsksNoMore P σ₀ v0 d c := ⟨fun _ => extensible, nofun⟩
   refine .ask s.answers (at_ 4) rfl (fun _ _ _ => .gives (at_ 5) rfl fun _ _ _ he _ _ => by cases he; exact hpost _ _ fun _ => allow) fun _ _ _ => ?_
   -- what is written
   have creates {n pc : Nat} {b : M.Store} {L : Locals M} {x : Notation.Action} {p : Notation.StepPath} (hx : x = .createAccessorProperty ∨ x = .createDataProperty)
@@ -689,7 +690,7 @@ theorem Setting.validate {ws : List (Value M)} (hlen : ws.length = 5) (hasks : A
     refine .acts s.answers hf (by rcases hx with rfl | rfl <;> exact nofun) (by rcases hx with rfl | rfl <;> exact nofun) (vs := [k.val, v0, v3])
       (fun E => (args_are [1, 0, 3]).trans (by simp only [List.map, hL.key, hL.object, hL.desc])) fun E cx σ' cx' hr hl => ⟨fun _ => Stays.trans hl ?_, next σ'⟩
     obtain ⟨o, p, rfl, rfl⟩ := creates_ok hx hr
-    exact setProp_stays (fun ho hp _ => (open_ o rfl ho hp).2) fun ho hp q hq _ => by rw [(open_ o rfl ho hp).1] at hq; cases hq
+    exact setProp_stays (fun ho hp _ => ⟨(open_ o rfl ho hp).2, (own_none.1 (open_ o rfl ho hp).1).2⟩) fun ho hp q hq _ => by rw [(own_none.1 (open_ o rfl ho hp).1).1] at hq; cases hq
   have done {n : Nat} {b σ' : M.Store} {L : Locals M} : FineFor P H (specs P) n%"ValidateAndApplyPropertyDescriptor" True (initialLocals [v0, k.val, v2, v3, .undefined] 13) σ₀ n b 11 L σ' :=
     .gives (at_ 11) rfl fun _ _ _ he _ _ => by cases he; exact hpost _ _ fun _ => allow
   refine s.named (at_ 6) (by decide) rfl rfl rfl rfl (vs := [v3]) (fun E => rfl) fun r σ' b' _ _ h => ?_

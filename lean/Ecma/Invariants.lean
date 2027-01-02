@@ -5,9 +5,10 @@ They are about what one sees of an object over time: "all future calls", "has pr
 one object, the target, and the calls that came before it. A rule says nothing about a call that throws.
 
 That ordinary objects keep these rules is a theorem, for every run of ES2026 (`EcmaEngine.OrdinaryTest.ordinary_objects_keep`, §10.1), and so is it for those that only have a [[SetPrototypeOf]] of their own
-(§10.4.7). For the other kinds it is none yet, so the sentences that say it of all objects are open: the marks name the steps that would have to keep them. Such a proof has three parts:
+(§10.4.7), and for String objects (`EcmaEngine.StringObjectTest.string_objects_keep`, §10.4.3). For the other kinds it is none yet, so the sentences that say it of all objects are open: the marks name the
+steps that would have to keep them. Such a proof has three parts:
 - of the store, that no step of any algorithm makes a non-extensible object extensible, or changes what is fixed of a property that is not configurable. That is proved, for every run of ES2026
-  (`EcmaEngine.Invariants.objects_stay`), of objects whose [[GetOwnProperty]] and [[IsExtensible]] are those of ordinary objects;
+  (`EcmaEngine.Invariants.objects_stay`), of objects whose [[GetOwnProperty]] is that of ordinary objects or of String objects, and whose [[IsExtensible]] is that of ordinary objects;
 - of each essential internal method, that what it answers is what the store has (`EcmaEngine.Invariants.posts` has what is known of each algorithm);
 - and that an object that tells the truth in this way keeps every rule (`Ecma.Invariants.Truth.keeps_in_time`), which is proved of any object.
 -/

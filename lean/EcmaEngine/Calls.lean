@@ -49,7 +49,7 @@ variable (s : Setting M P H) {at_ : Nat → Config M H} {last : Nat} {vs : List 
 include s
 
 /-- Where the innermost activation got control: every configuration of a run has such a store, and it is a later one than those before. -/
-theorem Setting.along (hr : IsRun P H at_ last) (h₀ : Sound P H (specs P) nobody b (at_ 0)) : ∀ i, i ≤ last → ∃ b', Sound P H (specs P) nobody b' (at_ i) ∧ Stays b b'
+theorem Setting.along (hr : IsRun P H at_ last) (h₀ : Sound P H (specs P) nobody b (at_ 0)) : ∀ i, i ≤ last → ∃ b', Sound P H (specs P) nobody b' (at_ i) ∧ Stays P b b'
   | 0, _ => ⟨b, h₀, .refl b⟩
   | i + 1, hi => by
     obtain ⟨b₁, h₁, hl₁⟩ := Setting.along hr h₀ i (Nat.le_of_succ_le hi)
@@ -58,7 +58,7 @@ theorem Setting.along (hr : IsRun P H at_ last) (h₀ : Sound P H (specs P) nobo
     exact ⟨b₂, h₂, hl₁.trans hl₂⟩
 
 /-- Every object keeps from there on what the invariants rest on. -/
-theorem Setting.stays {k m : Nat} (hr : IsRun P H at_ last) (h : Settled P at_ k) (hkm : k ≤ m) (hm : m ≤ last) : Stays (at_ k).store (at_ m).store := by
+theorem Setting.stays {k m : Nat} (hr : IsRun P H at_ last) (h : Settled P at_ k) (hkm : k ≤ m) (hm : m ≤ last) : Stays P (at_ k).store (at_ m).store := by
   obtain ⟨b', h', hl⟩ := s.along (at_ := fun n => at_ (k + n)) (last := last - k) (b := (at_ k).store) (fun n hn => hr (k + n) (by omega)) h (m - k) (Nat.sub_le_sub_right hm k)
   have h' : Sound P H (specs P) nobody b' (at_ (k + (m - k))) := h'
   rw [Nat.add_sub_cancel' hkm] at h'
@@ -271,14 +271,16 @@ arguments made. -/
 theorem Setting.called_method {m : Name} {g : AlgId} {q : Proc} {o : Ref} {c₀ : M.Store} (hr : IsRun P H at_ last) (h₀ : Sound P H (specs P) nobody c₀ (at_ 0)) (hj : j ≤ last)
     (hc : Call P at_ (.internalMethod m) (.obj o :: vs) v i j) (hm : ∀ (E : Env M) σ, E.prog = P → M.field σ o m = M.field (at_ i).store o m → internalMethodOf E σ o m = .alg g) (hg : g ∈ writing ++ keeping)
     (hq : Es2026.def? g = some (.proc q)) (hp : q.params.all (· == .required) = true) (hl : (.obj o :: vs : List (Value M)).length = q.params.length) (ho : IsObject (at_ i).store o) :
-    IsLimit v ∨ Grows (at_ i).store (at_ (i + 1)).store ∧ says g (.obj o :: vs) (at_ (i + 1)).store v (at_ j).store ∧ i + 1 < j ∧ Settled P at_ (i + 1) ∧ Settled P at_ j := by
+    IsLimit v ∨ Grows (at_ i).store (at_ (i + 1)).store ∧ says P g (.obj o :: vs) (at_ (i + 1)).store v (at_ j).store ∧ i + 1 < j ∧ Settled P at_ (i + 1) ∧ Settled P at_ j := by
   have hq' := s.has.def? hg hq
   obtain ⟨E, σ₁, hE, hgr, h⟩ := s.called hr h₀ hj hc nofun
   have hm₁ := hm E σ₁ hE (Properties.kept_field hgr.keeps ho.there m)
   -- what the call finds
   have found {t : Target M} (ht : resolve E σ₁ (.internalMethod m) (.obj o :: vs) = .ok t) : t = ⟨g, .obj o :: vs, false⟩ := by
-    unfold resolve at ht
-    simp only at ht
+    change (match internalMethodOf E σ₁ o m with
+      | .alg a => notNamed ⟨a, .obj o :: vs, false⟩
+      | .closure a caps => notNamed ⟨a, caps ++ Val.obj o :: vs, false⟩
+      | _ => .error (.stuck m)) = _ at ht
     rw [hm₁] at ht
     exact (notNamed_ok ht).1
   rcases h with ⟨q₁, L₁, ⟨t, ws, ht, rfl, hb⟩, hg₁, hij, hs, hs'⟩ | ⟨t, ht, hd⟩ | hlim
@@ -290,7 +292,7 @@ theorem Setting.called_method {m : Name} {g : AlgId} {q : Proc} {o : Ref} {c₀ 
       rw [hid] at hg₁
       rcases hg₁ with ⟨hlim, _⟩ | hpost
       · exact .inl hlim
-      · exact .inr ⟨hσ ▸ hgr, hpost.1 _ _ hq' hl rfl, hij, hs, hs'⟩
+      · exact .inr ⟨hσ ▸ hgr, hpost.1.1 _ _ hq' hl rfl, hij, hs, hs'⟩
     · rw [hq'] at hd; cases hd
   · obtain rfl := found ht
     rw [hq'] at hd; cases hd

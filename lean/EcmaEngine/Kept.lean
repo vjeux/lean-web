@@ -1,4 +1,4 @@
-import EcmaEngine.Reads
+import EcmaEngine.Indices
 
 /-!
 # What no run changes (§6.1.7.3)
@@ -7,8 +7,8 @@ Every algorithm of a program sees to what is known of it (`Setting.verified`), s
 before,
 - the internal methods are the same,
 - [[Extensible]] that was *false* is *false*, and then [[Prototype]] is the same,
-- and when its [[GetOwnProperty]] and [[IsExtensible]] are those of ordinary objects, a property that is not configurable is still there and is what it was, but for the value of one that can be written and
-  for being made one that can't; and it has no new property when it can't be extended (`Stays`).
+- and when its [[GetOwnProperty]] is that of ordinary objects or of String objects, and its [[IsExtensible]] that of ordinary objects, a property that is not configurable is still there and is what it was,
+  but for the value of one that can be written and for being made one that can't; it has no new property when it can't be extended, and none where its String has a code unit (`Stays`).
 -/
 
 namespace EcmaEngine.Invariants
@@ -53,7 +53,7 @@ theorem createAgent_calm {signifier : Name} {σ : M.Store} : Calm σ (createAgen
     (n%"IsLockFree8", .bool true), (n%"CandidateExecution", .record _), (n%"EventsRecord", .record events), (n%"IsInEvent", .bool false), (n%"ModuleAsyncEvaluationCount", Prim.int 0)]
 
 /-- There is nothing in the store that a run starts from, so whatever is written is written elsewhere. -/
-theorem createSymbols_stays {agent : Ref} : ∀ {ns : List Name} {σ : M.Store}, Stays M.empty σ → Stays M.empty (createSymbols agent ns σ)
+theorem createSymbols_stays {agent : Ref} : ∀ {ns : List Name} {σ : M.Store}, Stays P M.empty σ → Stays P M.empty (createSymbols agent ns σ)
   | [], _, h => h
   | n :: ns, σ, h => by
     unfold createSymbols
@@ -62,17 +62,17 @@ theorem createSymbols_stays {agent : Ref} : ∀ {ns : List Name} {σ : M.Store},
     refine createSymbols_stays (setField_elsewhere (h.trans (.of_grows (alloc_keeps ha))) ?_)
     rw [show M.kind M.empty agent = none from congrArg Contents.kind (M.laws.contents_empty agent)]; exact nofun
 
-theorem allocLists_stays {kind : Name} : ∀ {lists : List Name} {more : List (Name × Value M)} {σ : M.Store} {y : Ref × M.Store}, allocLists kind more lists σ = y → Stays σ y.2
+theorem allocLists_stays {kind : Name} : ∀ {lists : List Name} {more : List (Name × Value M)} {σ : M.Store} {y : Ref × M.Store}, allocLists kind more lists σ = y → Stays P σ y.2
   | [], more, σ, y, h => by unfold allocLists at h; exact .of_grows (alloc_keeps h)
   | f :: fs, more, σ, y, h => by
     unfold allocLists at h
     split at h
     next r σ₁ h₁ => exact (Stays.of_grows (alloc_keeps h₁)).trans (allocLists_stays h)
 
-theorem createAgent_stays {signifier : Name} : Stays M.empty (createAgent P M signifier none M.empty).2 := by
-  have pushed (σ : M.Store) (v w : Value M) : Stays σ (match v with | .list r => M.push σ r w | _ => σ) := by
+theorem createAgent_stays {signifier : Name} : Stays P M.empty (createAgent P M signifier none M.empty).2 := by
+  have pushed (σ : M.Store) (v w : Value M) : Stays P σ (match v with | .list r => M.push σ r w | _ => σ) := by
     cases v <;> first | exact push_stays _ _ _ | exact .refl _
-  have rest (σ : M.Store) (hσ : Stays M.empty σ) (execution : Ref) (more : List (Name × Value M)) (fields : Ref → List (Name × Value M)) : Stays M.empty
+  have rest (σ : M.Store) (hσ : Stays P M.empty σ) (execution : Ref) (more : List (Name × Value M)) (fields : Ref → List (Name × Value M)) : Stays P M.empty
       (createSymbols (allocLists n%"Agent Record" (fields (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).1) [n%"KeptAlive", n%"GlobalSymbolRegistry"]
         (match M.field (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).2 execution n%"EventsRecords" with
           | .list r => M.push (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).2 r (.record (allocLists n%"Agent Events Record" more [n%"EventList", n%"AgentSynchronizesWith"] σ).1)
@@ -88,7 +88,7 @@ theorem createAgent_stays {signifier : Name} : Stays M.empty (createAgent P M si
 
 /-- spec 010 FR12: where a run starts, no object has a key twice, for there is none. -/
 theorem start_keys {main : AlgId} {args : List (Value M)} {h : H.State} {c : Config M H} (hs : start P H main args h = .ok c) (r : Ref) : (M.propKeys c.store r).Nodup := by
-  have hst : Stays M.empty c.store := by
+  have hst : Stays P M.empty c.store := by
     unfold start at hs
     split at hs
     next agent σ ha =>
@@ -100,7 +100,7 @@ theorem start_keys {main : AlgId} {args : List (Value M)} {h : H.State} {c : Con
       · split at hf
         · next vs σ₂ hb =>
           cases hf
-          have ha : Stays M.empty σ := by have := createAgent_stays (P := P) (M := M) (signifier := 0); rw [ha] at this; exact this
+          have ha : Stays P M.empty σ := by have := createAgent_stays (P := P) (M := M) (signifier := 0); rw [ha] at this; exact this
           exact ha.trans (.of_grows (grows_ok (bindArgs_adds _ _ _) hb))
         · cases hf
       · cases hf
@@ -137,7 +137,7 @@ include s
 
 omit s in
 /-- An algorithm of which nothing else is known. -/
-theorem Setting.returns_any {g : AlgId} (hs : says (M := M) g = fun _ _ _ _ => True) (h₁ : g ≠ n%"MakeBasicObject") (h₂ : g ≠ n%"ToPropertyDescriptor") : ReturnsWell P H (specs (M := M) P) g :=
+theorem Setting.returns_any {g : AlgId} (hs : says P (M := M) g = fun _ _ _ _ => True) (h₁ : g ≠ n%"MakeBasicObject") (h₂ : g ≠ n%"ToPropertyDescriptor") : ReturnsWell P H (specs (M := M) P) g :=
   have post {L₀ : Locals M} {σ₀ : M.Store} {v : Value M} {σ' : M.Store} : (specs P).post g L₀ σ₀ v σ' := post_leaves hs ⟨fun e => absurd e h₁, fun e => absurd e h₂⟩
   ⟨fun _ _ _ _ => post, fun _ _ _ _ _ => .inr post⟩
 
@@ -179,9 +179,10 @@ theorem Setting.returnsWell (a : AlgId) : ReturnsWell P H (specs (M := M) P) a :
   · subst h₁; exact makeBasicObject_returns s (s.passes _)
   by_cases h₂ : a = n%"ToPropertyDescriptor"
   · subst h₂; exact toPropertyDescriptor_returns s
-  by_cases h : a ∈ posts.map (fun p : AlgId × Says M => p.1)
+  by_cases h : a ∈ (posts P).map (fun p : AlgId × Says M => p.1)
   · simp only [posts, List.map, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl
     · exact isAccessorDescriptor_returns s (s.passes _)
     · exact isDataDescriptor_returns s (s.passes _)
     · exact isGenericDescriptor_returns s (s.passes _)
@@ -190,6 +191,7 @@ theorem Setting.returnsWell (a : AlgId) : ReturnsWell P H (specs (M := M) P) a :
     · exact isExtensible_returns s (s.passes _)
     · exact ordinaryGetOwnProperty_returns s (s.passes _)
     · exact getOwnProperty_method_returns s (s.passes _)
+    · exact stringGetOwnPropertyMethod_returns s (s.passes _)
     · exact (defineOwnProperty_sees s).2
     · exact defineMethod_returns s (s.passes _)
     · exact (delete_sees s).2
@@ -211,11 +213,21 @@ theorem Setting.returnsWell (a : AlgId) : ReturnsWell P H (specs (M := M) P) a :
     · exact setMethod_returns s (s.passes _)
     · exact ownPropertyKeys_returns s (s.passes _)
     · exact ownPropertyKeysMethod_returns s (s.passes _)
+    · exact stringGetOwnProperty_returns s (s.passes _)
+    · exact isCompatible_returns s (s.passes _)
+    · exact stringDefineOwnProperty_returns s (s.passes _)
+    · exact stringOwnPropertyKeys_returns s (s.passes _)
+    · exact toIntegerOrInfinity_returns s (s.passes _)
     · exact validate_returns s
+    · exact parseText_returns s (s.passes _)
+    · exact stringToNumber_returns s (s.passes _)
+    · exact toNumber_returns s (s.passes _)
+    · exact toString_returns s (s.passes _)
+    · exact canonicalNumericIndexString_returns s (s.passes _)
   · exact Setting.returns_any (says_none h) h₁ h₂
 where
   /-- Nothing is known of an algorithm that is not in the list. -/
-  says_none {g : AlgId} (h : g ∉ posts.map (fun p : AlgId × Says M => p.1)) : says (M := M) g = fun _ _ _ _ => True := by
+  says_none {g : AlgId} (h : g ∉ (posts P).map (fun p : AlgId × Says M => p.1)) : says P (M := M) g = fun _ _ _ _ => True := by
     unfold says
     have : ∀ ps : List (AlgId × Says M), g ∉ ps.map (·.1) → find? g ps = none := by
       intro ps
@@ -228,13 +240,13 @@ where
           rw [← Bool.not_eq_true]; intro e; exact hn (by rw [Nat.eq_of_beq_eq_true e]; exact .head _)
         rw [hne]
         exact ih fun hm => hn (.tail _ hm)
-    rw [this posts h]; rfl
+    rw [this (posts P) h]; rfl
 
 /-- Every algorithm sees to what is known of it. -/
 theorem Setting.verified (a : AlgId) : IsVerified P H (specs (M := M) P) a := .of s.answers s.plain (s.passes a) (s.returnsWell a)
 
 /-- A run that goes on from a configuration in which control came to the innermost activation in the store `b`: it comes to one of the same kind, and that store is a later one. -/
-theorem Setting.runs {c c' : Config M H} {cs : List H.Choice} (h : Sound P H (specs P) nobody b c) (hr : Reaches P H c cs c') : ∃ b', Sound P H (specs P) nobody b' c' ∧ Stays b b' := by
+theorem Setting.runs {c c' : Config M H} {cs : List H.Choice} (h : Sound P H (specs P) nobody b c) (hr : Reaches P H c cs c') : ∃ b', Sound P H (specs P) nobody b' c' ∧ Stays P b b' := by
   induction hr generalizing b with
   | refl => exact ⟨b, h, .refl b⟩
   | step hs _ ih =>
@@ -245,7 +257,7 @@ theorem Setting.runs {c c' : Config M H} {cs : List H.Choice} (h : Sound P H (sp
     · obtain rfl := hb; cases hlt
 
 /-- Where the innermost activation is, the store is a later one than that in which it got control. -/
-theorem Setting.now {c : Config M H} (h : Sound P H (specs P) nobody b c) : Stays b c.store := by
+theorem Setting.now {c : Config M H} (h : Sound P H (specs P) nobody b c) : Stays P b c.store := by
   have hr := h.runs
   generalize c.frames = fs at hr
   cases hr with
@@ -255,7 +267,7 @@ theorem Setting.now {c : Config M H} (h : Sound P H (specs P) nobody b c) : Stay
 /-- spec 010 FR12 (§6.1.7.3): an algorithm that begins in a store, and whatever it runs, for as long as it runs: each object keeps what the invariants of the essential internal methods rest on. `waits` says
 that the execution contexts that wait when it begins have got where they are by their own steps; at the beginning of a program there are none. -/
 theorem Setting.kept {c c' : Config M H} {cs : List H.Choice} {L₀ : Locals M} {dst : Nat} (hf : c.frames = [.alg a 0 L₀ dst]) (hpre : (specs P).pre a L₀ c.store) (hq : a ≠ n%"MakeBasicObject")
-    (waits : ∀ r, Waits P H (specs P) c.store (M.suspended c.store r)) (hr : Reaches P H c cs c') : Stays c.store c'.store := by
+    (waits : ∀ r, Waits P H (specs P) c.store (M.suspended c.store r)) (hr : Reaches P H c cs c') : Stays P c.store c'.store := by
   have hs : Sound P H (specs P) nobody c.store c := ⟨by rw [hf]; exact .alg hq (.start hpre) (.known rfl), waits⟩
   obtain ⟨b', h', hl⟩ := s.runs hs hr
   exact hl.trans (s.now h')
@@ -264,7 +276,7 @@ theorem Setting.kept {c c' : Config M H} {cs : List H.Choice} {L₀ : Locals M} 
 is not complete yet. -/
 def Hands (c c' : Config M H) : Prop := c'.frames.length ≠ c.frames.length ∧ ∀ pc L dst fs, c.frames ≠ .alg n%"MakeBasicObject" pc L dst :: fs
 
-theorem Setting.hands {c c' : Config M H} {x : Option H.Choice} (h : Sound P H (specs P) nobody b c) (hs : Step P H c x c') (hh : Hands c c') : Sound P H (specs P) nobody c'.store c' ∧ Stays b c'.store := by
+theorem Setting.hands {c c' : Config M H} {x : Option H.Choice} (h : Sound P H (specs P) nobody b c) (hs : Step P H c x c') (hh : Hands c c') : Sound P H (specs P) nobody c'.store c' ∧ Stays P b c'.store := by
   rcases h.step s.answers s.plain s.host.calm s.verified hs with ⟨b', h', hl, hw⟩ | ⟨_, ⟨_, _, _, hb, _, hd⟩, _⟩ | ⟨_, _, _, hb, hlt⟩
   · have : b' = c'.store := by
       rcases hw with ⟨e, _⟩ | e | ⟨_, _, a, pc, L, dst, fs, hq, hf⟩
@@ -289,7 +301,7 @@ theorem Setting.start_sound {main : AlgId} {args : List (Value M)} {h : H.State}
 /-- spec 010 FR12 (§6.1.7.3): **no run changes what the invariants of the essential internal methods rest on.** The run starts with a main algorithm, `c'` is where control has passed on for some time, and `d'`
 is where it has done so later. Then every object that is there in `c'` is as `Stays` says in `d'`, whatever the program does in between. -/
 theorem Setting.keeps_objects {main : AlgId} {args : List (Value M)} {h : H.State} {c₀ c c' d d' : Config M H} {cs ds : List H.Choice} {x y : Option H.Choice} (hs : start P H main args h = .ok c₀)
-    (hn : isOnlyNamed main = false) (hc : Reaches P H c₀ cs c) (hx : Step P H c x c') (hh : Hands c c') (hd : Reaches P H c' ds d) (hy : Step P H d y d') (hh' : Hands d d') : Stays c'.store d'.store := by
+    (hn : isOnlyNamed main = false) (hc : Reaches P H c₀ cs c) (hx : Step P H c x c') (hh : Hands c c') (hd : Reaches P H c' ds d) (hy : Step P H d y d') (hh' : Hands d d') : Stays P c'.store d'.store := by
   obtain ⟨b₁, h₁, _⟩ := s.runs (Setting.start_sound hs hn) hc
   obtain ⟨b₂, h₂, hl⟩ := s.runs (s.hands h₁ hx hh).1 hd
   exact hl.trans (s.hands h₂ hy hh').2
@@ -332,12 +344,12 @@ theorem def?_below {q : Proc} {a : AlgId} (h : ownerOf 8 a < q.id) : (adding q P
 
 /-- spec 010 FR12: what is proved of a program holds of it with one more algorithm, when the check accepts that one: whatever it does, it writes to no object in a way that the invariants forbid. So it is for
 the steps of a host. -/
-theorem Setting.adding (s : Setting M P H) {q : Proc} (ok : flows q (entriesOf q.id) = true) (plain : q.shortcut = none) (above : ((writing ++ keeping).all fun a => Nat.blt (ownerOf 8 a) q.id) = true) :
+theorem Setting.adding (s : Setting M P H) {q : Proc} (host : HostKeeps (adding q P) H) (ok : flows q (entriesOf q.id) = true) (plain : q.shortcut = none) (above : ((writing ++ keeping).all fun a => Nat.blt (ownerOf 8 a) q.id) = true) :
     Setting M (adding q P) H := by
   have below {a : AlgId} (ha : a ∈ writing ++ keeping) : (Invariants.adding q P).def? a = P.def? a :=
     def?_below (Nat.lt_of_succ_le (Nat.le_of_ble_eq_true (List.all_eq_true.1 above a ha)))
   have has : HasKeeping (Invariants.adding q P) := ⟨fun a ha => by rw [below ha]; exact s.has.steps a ha, s.has.objects⟩
-  refine ⟨s.answers, s.host, ⟨?_, ?_, s.checked.rules, ?_, ?_⟩, ?_, has⟩
+  refine ⟨s.answers, host, ⟨?_, ?_, s.checked.rules, ?_, ?_⟩, ?_, has⟩
   · intro g q' h
     rcases def?_adding h with ⟨rfl, e⟩ | h
     · cases e; rfl

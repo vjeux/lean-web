@@ -1,5 +1,5 @@
 import EcmaEngine.DateSteps
-import EcmaEngine.Ends
+import EcmaEngine.Straight
 
 /-!
 # The code points of a String
@@ -89,7 +89,7 @@ variable (has : HasPoints P)
 include has
 
 /-- UTF16SurrogatePairToCodePoint (§11.1.3) -/
-theorem pair {u v : Nat} (hu : isLeading u = true) (hv : isTrailing v = true) : EndsIn P H cx ag σ n%"UTF16SurrogatePairToCodePoint" [Prim.nat u, Prim.nat v] fun x σ' =>
+theorem pair {u v : Nat} (hu : isLeading u = true) (hv : isTrailing v = true) : YieldsIn P σ n%"UTF16SurrogatePairToCodePoint" [Prim.nat u, Prim.nat v] fun x σ' =>
     x = Prim.nat ((u - 0xD800) * 0x400 + (v - 0xDC00) + 0x10000) ∧ σ' = σ := by
   have at_ := has.fetch (a := n%"UTF16SurrogatePairToCodePoint") (by decide)
   have lu : 55296 ≤ u := by have := Nat.eq_of_beq_eq_true hu; change u / 1024 = 54 at this; omega
@@ -100,7 +100,7 @@ theorem pair {u v : Nat} (hu : isLeading u = true) (hv : isTrailing v = true) : 
   exact (eval_add (eval_add (eval_mul (b := 1024) (eval_sub (a := u) (b := 55296) rfl rfl) rfl) (eval_sub (a := v) (b := 56320) rfl rfl)) (b := 65536) rfl).trans (congrArg (fun n : Int => Res.ok (int n) σ) this)
 
 /-- CodePointAt (§11.1.4) -/
-theorem point_at {s : M.Str} {i u : Nat} {us : List Nat} (h : (M.strUnits s).drop i = u :: us) : EndsIn P H cx ag σ n%"CodePointAt" [.str s, Prim.nat i] fun v σ' =>
+theorem point_at {s : M.Str} {i u : Nat} {us : List Nat} (h : (M.strUnits s).drop i = u :: us) : YieldsIn P σ n%"CodePointAt" [.str s, Prim.nat i] fun v σ' =>
     Keeps σ σ' ∧ ∃ r, v = .record r ∧ M.field σ' r n%"CodePoint" = Prim.nat (pointOf u us).1 ∧ M.field σ' r n%"CodeUnitCount" = Prim.nat (pointOf u us).2 := by
   have at_ := has.fetch (a := n%"CodePointAt") (by decide)
   have size := congrArg List.length h
@@ -163,7 +163,7 @@ theorem point_at {s : M.Str} {i u : Nat} {us : List Nat} (h : (M.strUnits s).dro
   · rw [Bool.not_eq_true'] at hv
     unfold pointOf; simp only [hv, Bool.and_false]
   rw [Bool.not_eq_false'] at hv
-  refine .gives (at_ 11) (vs := [Prim.nat u, Prim.nat v]) (fun E _ => rfl) (pair has lead hv) fun x σ₁ ⟨e, k⟩ => ?_
+  refine .gives (at_ 11) (.inl (silent_of (has n%"UTF16SurrogatePairToCodePoint" (by decide)) (by decide +kernel))) (vs := [Prim.nat u, Prim.nat v]) (fun E _ => rfl) (pair has lead hv) fun x σ₁ ⟨e, k⟩ => ?_
   subst e; subst k
   refine .ret (at_ 12) (fun E _ => record E _ _ 2 false rfl) (made (.refl σ₁) _ 2 false ?_)
   unfold pointOf; simp only [lead, hv, Bool.and_true]
@@ -174,7 +174,7 @@ theorem point_at {s : M.Str} {i u : Nat} {us : List Nat} (h : (M.strUnits s).dro
 theorem points_loop {σ₀ : M.Store} {s : M.Str} {r : Ref} (new : M.contents σ₀ r = .none M.toSorts) : ∀ (left i : Nat) (σ : M.Store) (L : Locals M) (done : List Nat),
     (M.strUnits s).length ≤ i + left → i ≤ (M.strUnits s).length → Keeps σ₀ σ → M.contents σ r = listOf (done.map Prim.nat) → L.size = 6 → local? L 0 = .str s → local? L 1 = .list r →
     local? L 2 = Prim.nat (M.strLength s) → local? L 3 = Prim.nat i →
-    Ends P H cx ag K σ n%"StringToCodePoints" 3 L fun v σ' => Keeps σ₀ σ' ∧ v = .list r ∧ M.contents σ' r = listOf ((done ++ Prim.codePointsOf ((M.strUnits s).drop i)).map Prim.nat)
+    Yields P σ n%"StringToCodePoints" 3 L fun v σ' => Keeps σ₀ σ' ∧ v = .list r ∧ M.contents σ' r = listOf ((done ++ Prim.codePointsOf ((M.strUnits s).drop i)).map Prim.nat)
   | left, i, σ, L, done, hi, hle, hk, he, hs, h0, h1, h2, h3 => by
     have at_ := has.fetch (a := n%"StringToCodePoints") (by decide)
     have asks : ∀ E : Env M, test E L (.compare .lt (.var 3) (.var 2)) σ = .ok (decide (i < (M.strUnits s).length)) σ := fun E =>
@@ -191,7 +191,7 @@ theorem points_loop {σ₀ : M.Store} {s : M.Str} {r : Ref} (new : M.contents σ
     obtain ⟨hpos, hfit⟩ := pointOf_takes u us
     have size := congrArg List.length hd
     rw [List.length_drop] at size
-    refine .yes (at_ 3) (fun E _ => (asks E).trans (by rw [decide_eq_true less])) (.gives (at_ 4) (vs := [.str s, Prim.nat i]) (fun E _ => ?_) (point_at has hd) fun v σ₁ ⟨hk₁, d, e, hc, hn⟩ => ?_)
+    refine .yes (at_ 3) (fun E _ => (asks E).trans (by rw [decide_eq_true less])) (.gives (at_ 4) (.inl (silent_of (has n%"CodePointAt" (by decide)) (by decide +kernel))) (vs := [.str s, Prim.nat i]) (fun E _ => ?_) (point_at has hd) fun v σ₁ ⟨hk₁, d, e, hc, hn⟩ => ?_)
     · show prependTo (local? L 0) (prependTo (local? L 3) (.ok [] σ)) = _
       rw [h0, h3]; rfl
     subst e
@@ -207,7 +207,7 @@ theorem points_loop {σ₀ : M.Store} {s : M.Str} {r : Ref} (new : M.contents σ
       rw [pushed r, ite_eq_left rfl]
     have h1' : local? (setLocal L 4 (.record d)) 1 = .list r := (local?_apart _ (by decide)).trans h1
     have h4 : local? (setLocal L 4 (.record d)) 4 = .record d := local?_same _ (by rw [hs]; decide)
-    refine .act (at_ 5) (vs := [Prim.nat c, .list r]) (σ' := M.push σ₁ r (Prim.nat c)) (fun E _ => ?_) (fun E _ => rfl) ?_
+    refine .act (at_ 5) nofun (vs := [Prim.nat c, .list r]) (σ' := M.push σ₁ r (Prim.nat c)) (fun E _ => ?_) (fun E _ _ => rfl) ?_
     · refine evalArgs_one (eval_field (eval_var h4 nofun) hc nofun) ?_
       show prependTo (local? (setLocal L 4 (.record d)) 1) (.ok [] σ₁) = _
       rw [h1']; rfl
@@ -233,19 +233,19 @@ theorem points_loop {σ₀ : M.Store} {s : M.Str} {r : Ref} (new : M.contents σ
     · exact local?_same _ (by rw [size_setLocal, hs]; decide)
 
 theorem points_of (s : M.Str) :
-    EndsIn P H cx ag σ n%"StringToCodePoints" [.str s] fun v σ' => Keeps σ σ' ∧ ∃ r, v = .list r ∧ M.contents σ r = .none M.toSorts ∧ M.contents σ' r = listOf ((Prim.codePointsOf (M.strUnits s)).map Prim.nat) := by
+    YieldsIn P σ n%"StringToCodePoints" [.str s] fun v σ' => Keeps σ σ' ∧ ∃ r, v = .list r ∧ M.contents σ r = .none M.toSorts ∧ M.contents σ' r = listOf ((Prim.codePointsOf (M.strUnits s)).map Prim.nat) := by
   have at_ := has.fetch (a := n%"StringToCodePoints") (by decide)
   obtain ⟨r, σ₁, h₁, l₁⟩ := newList_makes σ ([] : List (Value M))
   refine ⟨_, has n%"StringToCodePoints" (by decide), rfl, rfl, .eval (at_ 0) (v := .list r) (σ' := σ₁) (fun E _ => h₁) (.eval (at_ 1) (v := Prim.nat (M.strLength s)) (fun E _ => rfl)
     (.eval (at_ 2) (v := Prim.nat 0) (fun E _ => rfl) ?_))⟩
-  exact (points_loop (K := anywhere) has l₁.1 _ 0 σ₁ _ [] (Nat.le_add_left _ _) (Nat.zero_le _) (.list l₁) ((l₁.2 r).trans (ite_eq_left rfl)) rfl rfl rfl rfl rfl).imp
+  exact (points_loop has l₁.1 _ 0 σ₁ _ [] (Nat.le_add_left _ _) (Nat.zero_le _) (.list l₁) ((l₁.2 r).trans (ite_eq_left rfl)) rfl rfl rfl rfl rfl).imp
     fun v σ' ⟨hk, e, hl⟩ => ⟨hk, r, e, l₁.1, hl⟩
 
 /-! ## Up to one of them (§22.2.7.5) -/
 
 theorem index_loop {σ₀ : M.Store} {s : M.Str} : ∀ (left i k : Nat) {count : Nat} (σ : M.Store) (L : Locals M), (M.strUnits s).length ≤ i + left → i ≤ (M.strUnits s).length → Keeps σ₀ σ →
     L.size = 7 → local? L 0 = .str s → local? L 1 = Prim.nat (k + count) → local? L 2 = Prim.nat (M.strLength s) → local? L 3 = Prim.nat i → local? L 4 = Prim.nat k →
-    Ends P H cx ag K σ n%"GetStringIndex" 5 L fun v σ' => Keeps σ₀ σ' ∧ v = Prim.nat (indexOfPoint count ((M.strUnits s).drop i) i)
+    Yields P σ n%"GetStringIndex" 5 L fun v σ' => Keeps σ₀ σ' ∧ v = Prim.nat (indexOfPoint count ((M.strUnits s).drop i) i)
   | left, i, k, count, σ, L, hi, hle, hk, hs, h0, h1, h2, h3, h4 => by
     have at_ := has.fetch (a := n%"GetStringIndex") (by decide)
     have asks : ∀ E : Env M, test E L (.compare .lt (.var 3) (.var 2)) σ = .ok (decide (i < (M.strUnits s).length)) σ := fun E =>
@@ -270,7 +270,7 @@ theorem index_loop {σ₀ : M.Store} {s : M.Str} : ∀ (left i k : Nat) {count :
     obtain ⟨hpos, hfit⟩ := pointOf_takes u us
     have size := congrArg List.length hd
     rw [List.length_drop] at size
-    refine .gives (at_ 8) (vs := [.str s, Prim.nat i]) (fun E _ => ?_) (point_at has hd) fun v σ₁ ⟨hk₁, d, e, _, hn⟩ => ?_
+    refine .gives (at_ 8) (.inl (silent_of (has n%"CodePointAt" (by decide)) (by decide +kernel))) (vs := [.str s, Prim.nat i]) (fun E _ => ?_) (point_at has hd) fun v σ₁ ⟨hk₁, d, e, _, hn⟩ => ?_
     · show prependTo (local? L 0) (prependTo (local? L 3) (.ok [] σ)) = _
       rw [h0, h3]; rfl
     subst e
@@ -290,7 +290,7 @@ theorem index_loop {σ₀ : M.Store} {s : M.Str} : ∀ (left i k : Nat) {count :
     · exact local?_same _ (by rw [size_setLocal, size_setLocal, hs]; decide)
 
 theorem index_of (s : M.Str) (count : Nat) :
-    EndsIn P H cx ag σ n%"GetStringIndex" [.str s, Prim.nat count] fun v σ' => Keeps σ σ' ∧ v = Prim.nat (indexOfPoint count (M.strUnits s) 0) := by
+    YieldsIn P σ n%"GetStringIndex" [.str s, Prim.nat count] fun v σ' => Keeps σ σ' ∧ v = Prim.nat (indexOfPoint count (M.strUnits s) 0) := by
   have at_ := has.fetch (a := n%"GetStringIndex") (by decide)
   have empty : M.strUnits (M.strLit u%"") = [] := M.laws.strUnits_lit _
   refine ⟨_, has n%"GetStringIndex" (by decide), rfl, rfl, .branch (at_ 0) (b := M.strIs s (M.strLit u%"")) (fun E _ => test_is (v := .str s) (w := .str (M.strLit u%"")) rfl rfl)
@@ -314,7 +314,7 @@ theorem points_are_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : V
     split at ha
     case h_2 => cases ha
     cases ha
-    refine EndsIn.steps ((points_of has s).imp fun w σ₁ ⟨hk, r, e, new, hr⟩ => ?_)
+    refine EndsIn.steps ((points_of has s).endsIn.imp fun w σ₁ ⟨hk, r, e, new, hr⟩ => ?_)
     subst e
     have made := makesList_of (σ := σ) (M.laws.setElems_eq _ _ ((Prim.codePointsOf (M.strUnits s)).map Prim.nat))
     refine .list made.1 new ((made.2 _).trans (ite_eq_left rfl)) hr (fun e he x hx => ?_) (fun x hx => (made.2 x).trans (ite_eq_right hx)) hk
@@ -332,7 +332,7 @@ theorem indices_are_the_steps {P' : Machine.Program} {vs : List (Value M)} {v : 
     split at ha
     case h_2 => cases ha
     cases ha
-    refine EndsIn.steps ((index_of has s n).imp fun w σ₁ ⟨hk, e⟩ => ?_)
+    refine EndsIn.steps ((index_of has s n).endsIn.imp fun w σ₁ ⟨hk, e⟩ => ?_)
     subst e
     exact .alone rfl hk
   · cases ha

@@ -11,11 +11,11 @@ namespace EcmaEngine.Invariants
 
 open Ecma Ecma.Machine Ecma.Notation EcmaEngine.ShortcutCorrect EcmaEngine.Additions
 
-variable {M : Model} {σ σ₁ σ₂ σ' : M.Store} {cx cx' : List Ref}
+variable {M : Model} {P : Machine.Program} {σ σ₁ σ₂ σ' : M.Store} {cx cx' : List Ref}
 
 /-- What a step leaves has all that the invariants speak of. -/
-def Leaves (σ : M.Store) : Acted M → Prop
-  | .ok σ' _ => Stays σ σ'
+def Leaves (P : Machine.Program) (σ : M.Store) : Acted M → Prop
+  | .ok σ' _ => Stays P σ σ'
   | .fail .. => True
 
 /-- The step primitives that change what the invariants speak of, or what an object does when it is asked. -/
@@ -23,7 +23,7 @@ def isGuardedAction : Action → Bool
   | .createDataProperty | .createAccessorProperty | .replaceWithAccessor | .replaceWithData | .setAttributes | .removeOwnProperty | .setInternalMethod | .setMethodsOf | .createIntrinsics => true
   | _ => false
 
-theorem replace_leaves {E : Env M} {vs : List (Value M)} : Leaves σ (Act.replace E vs σ cx) := by
+theorem replace_leaves {E : Env M} {vs : List (Value M)} : Leaves P σ (Act.replace E vs σ cx) := by
   have at_ {v : Value M} {r : Ref} {more : List (Value M)} : ∀ {found : Option Nat} {σ₁ : M.Store},
       (match more with | [] => positionOf v r 0 σ | _ :: _ => (positionIn (isSameByValue v) 0 (M.elems σ r), σ)) = (found, σ₁) → σ₁ = σ := by
     intro found σ₁ h
@@ -37,11 +37,11 @@ theorem replace_leaves {E : Env M} {vs : List (Value M)} : Leaves σ (Act.replac
     · next h => rw [at_ h]; exact .refl σ
   · trivial
 
-theorem storeElems_stays (r : Ref) : ∀ (i : Nat) (vs : List (Value M)) (σ : M.Store), Stays σ (Memory.storeElems r i vs σ)
+theorem storeElems_stays (r : Ref) : ∀ (i : Nat) (vs : List (Value M)) (σ : M.Store), Stays P σ (Memory.storeElems r i vs σ)
   | _, [], σ => .refl σ
   | i, v :: vs, σ => (setElem_stays σ r i v).trans (storeElems_stays r (i + 1) vs _)
 
-theorem writeBytes_stays (r writes : Ref) (e : Memory.Access) (seen : List Nat) : ∀ (n i : Nat) (σ σ' : M.Store), Memory.writeBytes r writes e seen n i σ = some σ' → Stays σ σ'
+theorem writeBytes_stays (r writes : Ref) (e : Memory.Access) (seen : List Nat) : ∀ (n i : Nat) (σ σ' : M.Store), Memory.writeBytes r writes e seen n i σ = some σ' → Stays P σ σ'
   | 0, _, σ, σ', h => by cases h; exact .refl σ
   | n + 1, i, σ, σ', h => by
     unfold Memory.writeBytes at h
@@ -49,10 +49,10 @@ theorem writeBytes_stays (r writes : Ref) (e : Memory.Access) (seen : List Nat) 
     · exact (setElem_stays σ _ _ _).trans (writeBytes_stays r writes e seen n (i + 1) _ σ' h)
     · cases h
 
-theorem add_stays {record events e : Ref} (h : Memory.add record events e σ = .ok σ') : Stays σ σ' := by
-  have first : Stays σ (M.push (M.setField (M.setField σ e n%"Index" (M.field σ record n%"Index")) e n%"Position" (Prim.nat (M.length (M.setField σ e n%"Index" (M.field σ record n%"Index")) events))) events (.record e)) :=
+theorem add_stays {record events e : Ref} (h : Memory.add record events e σ = .ok σ') : Stays P σ σ' := by
+  have first : Stays P σ (M.push (M.setField (M.setField σ e n%"Index" (M.field σ record n%"Index")) e n%"Position" (Prim.nat (M.length (M.setField σ e n%"Index" (M.field σ record n%"Index")) events))) events (.record e)) :=
     ((setField_stays (by decide)).trans (setField_stays (by decide))).trans (push_stays _ _ _)
-  have last (σ : M.Store) (seen : List Nat) : Stays σ (M.setField (M.setField σ e n%"Seen" (Memory.seenVal seen)) record n%"Seen" (Memory.seenVal seen)) :=
+  have last (σ : M.Store) (seen : List Nat) : Stays P σ (M.setField (M.setField σ e n%"Seen" (Memory.seenVal seen)) record n%"Seen" (Memory.seenVal seen)) :=
     (setField_stays (by decide)).trans (setField_stays (by decide))
   unfold Memory.add at h
   simp only at h
@@ -72,11 +72,11 @@ theorem add_stays {record events e : Ref} (h : Memory.add record events e σ = .
   · cases h; exact first.trans (last _ _)
 
 /-- A collection empties fields that no invariant speaks of. -/
-theorem emptyField_stays {p : Ref} {f : Name} (h : isGuarded f = false) : Stays σ (Garbage.emptyField p f σ) := by
+theorem emptyField_stays {p : Ref} {f : Name} (h : isGuarded f = false) : Stays P σ (Garbage.emptyField p f σ) := by
   unfold Garbage.emptyField
   split <;> first | exact .refl σ | exact setField_stays h
 
-theorem emptyEntries_stays {isTaken : Value M → Bool} : ∀ (ps : List Ref) (σ : M.Store), Stays σ (Garbage.emptyEntries isTaken ps σ)
+theorem emptyEntries_stays {isTaken : Value M → Bool} : ∀ (ps : List Ref) (σ : M.Store), Stays P σ (Garbage.emptyEntries isTaken ps σ)
   | [], σ => .refl σ
   | p :: ps, σ => by
     unfold Garbage.emptyEntries
@@ -85,18 +85,18 @@ theorem emptyEntries_stays {isTaken : Value M → Bool} : ∀ (ps : List Ref) (�
     · exact (emptyField_stays (by decide)).trans (emptyField_stays (by decide))
     · exact .refl σ
 
-theorem take_stays {isTaken : Value M → Bool} : ∀ (rs : List Ref) (σ : M.Store), Stays σ (Garbage.take isTaken rs σ)
+theorem take_stays {isTaken : Value M → Bool} : ∀ (rs : List Ref) (σ : M.Store), Stays P σ (Garbage.take isTaken rs σ)
   | [], σ => .refl σ
   | r :: rs, σ => by
-    have target : Stays σ (Garbage.emptyTarget isTaken r σ) := by
+    have target : Stays P σ (Garbage.emptyTarget isTaken r σ) := by
       unfold Garbage.emptyTarget; split <;> first | exact emptyField_stays (by decide) | exact .refl σ
-    have set (σ : M.Store) : Stays σ (Garbage.emptySet isTaken r σ) := by
+    have set (σ : M.Store) : Stays P σ (Garbage.emptySet isTaken r σ) := by
       unfold Garbage.emptySet; split
       · split <;> first | exact setElems_stays σ _ _ | exact .refl σ
       · exact .refl σ
     exact ((target.trans (set _)).trans (emptyEntries_stays _ _)).trans (take_stays rs _)
 
-theorem takeGarbage_leaves {E : Env M} {vs : List (Value M)} : Leaves σ (Act.takeGarbage E vs σ cx) := by
+theorem takeGarbage_leaves {E : Env M} {vs : List (Value M)} : Leaves P σ (Act.takeGarbage E vs σ cx) := by
   unfold Act.takeGarbage
   split
   · split
@@ -108,7 +108,7 @@ theorem takeGarbage_leaves {E : Env M} {vs : List (Value M)} : Leaves σ (Act.ta
     · trivial
   · trivial
 
-theorem forgetDepth_stays : Stays σ (Act.forgetDepth σ cx) := by
+theorem forgetDepth_stays : Stays P σ (Act.forgetDepth σ cx) := by
   unfold Act.forgetDepth; split <;> first | exact setField_stays (by decide) | exact .refl σ
 
 /-- Names that a step gives by value, for a component of an execution context or a field that it sets or removes: none of them is one that the invariants speak of. -/
@@ -130,13 +130,13 @@ theorem evaluationOf_unguarded (n : ParseNode) : isGuarded (evaluationOf n) = fa
   rfl
 
 /-- Every step primitive but the guarded ones keeps what the invariants speak of. -/
-theorem act_leaves {a : Action} {E : Env M} {vs : List (Value M)} (h : isGuardedAction a = false) (hn : namesNothingGuarded a vs) : Leaves σ (Act.run a E vs σ cx) := by
+theorem act_leaves {a : Action} {E : Env M} {vs : List (Value M)} (h : isGuardedAction a = false) (hn : namesNothingGuarded a vs) : Leaves P σ (Act.run a E vs σ cx) := by
   cases a
   case replace => exact replace_leaves (E := E)
   case takeGarbage => exact takeGarbage_leaves (E := E)
   all_goals first | (cases h; done) | skip
   case setFieldNamed =>
-    show Leaves σ (Act.setFieldNamed E vs σ cx)
+    show Leaves P σ (Act.setFieldNamed E vs σ cx)
     unfold Act.setFieldNamed
     split
     · split
@@ -144,11 +144,11 @@ theorem act_leaves {a : Action} {E : Env M} {vs : List (Value M)} (h : isGuarded
       · next hf => split <;> first | trivial | exact setField_stays (hn _ hf)
       · trivial
     · trivial
-  case removeField => show Leaves σ (Act.removeField E vs σ cx); unfold Act.removeField; split <;> first | trivial | exact setField_stays hn
-  case setComponent => show Leaves σ (Act.setComponent E vs σ cx); unfold Act.setComponent; split <;> first | trivial | exact setField_stays hn
-  case replaceEvaluation => show Leaves σ (Act.replaceEvaluation E vs σ cx); unfold Act.replaceEvaluation; split <;> first | trivial | exact setField_stays (evaluationOf_unguarded _)
+  case removeField => show Leaves P σ (Act.removeField E vs σ cx); unfold Act.removeField; split <;> first | trivial | exact setField_stays hn
+  case setComponent => show Leaves P σ (Act.setComponent E vs σ cx); unfold Act.setComponent; split <;> first | trivial | exact setField_stays hn
+  case replaceEvaluation => show Leaves P σ (Act.replaceEvaluation E vs σ cx); unfold Act.replaceEvaluation; split <;> first | trivial | exact setField_stays (evaluationOf_unguarded _)
   case addEvent =>
-    show Leaves σ (Act.addEvent E vs σ cx)
+    show Leaves P σ (Act.addEvent E vs σ cx)
     unfold Act.addEvent
     split
     · split
@@ -156,7 +156,7 @@ theorem act_leaves {a : Action} {E : Env M} {vs : List (Value M)} (h : isGuarded
       · trivial
     · trivial
   case setResumption =>
-    show Leaves σ (Act.setResumption E vs σ cx)
+    show Leaves P σ (Act.setResumption E vs σ cx)
     unfold Act.setResumption
     split
     · next c b captured =>
@@ -170,7 +170,7 @@ theorem act_leaves {a : Action} {E : Env M} {vs : List (Value M)} (h : isGuarded
       · trivial
     · trivial
   all_goals
-    (show Leaves σ ((Act.run _) E vs σ cx)
+    (show Leaves P σ ((Act.run _) E vs σ cx)
      unfold Act.run
      simp only
      first

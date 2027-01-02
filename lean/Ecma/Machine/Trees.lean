@@ -122,7 +122,7 @@ end Trees
 
 /-- `parseText` with texts that are kept. -/
 def parseTextKeeping (E : Env M) (kept : Trees M E.prog.parser) (text : M.Str) (goal : Name) (σ : M.Store) : Res M (Value M) × Trees M E.prog.parser :=
-  match kept.parse (Prim.goalOf goal).1 (Prim.goalOf goal).2 (isStrictEval E.prog E.callers) text with
+  match kept.parse (Prim.goalOf goal).1 (Prim.goalOf goal).2 (isStrictText E.prog E.callers goal) text with
   | (r, kept) => (match r with
     | .ok root => match M.alloc σ n%"Source Text" [(n%"Text", .text text)] with
       | (tree, σ) => .ok (.node tree root) (M.setField σ tree n%"Root" (.node tree root))
