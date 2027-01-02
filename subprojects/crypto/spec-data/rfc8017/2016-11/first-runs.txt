@@ -4,3 +4,7 @@
 
 e01cf8e08f0dce00: 2 of 2 passed
   7.1.2/33/1 7.1.2/33/2
+
+c0f940cb70e491ea: 1 of 2 passed
+  A.1.2/16/1
+  A.1.2/16/2 fail: it gives a result, and there is none

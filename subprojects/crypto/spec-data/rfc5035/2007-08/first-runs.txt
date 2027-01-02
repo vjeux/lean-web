@@ -9,3 +9,7 @@
 
 179abd8e3971b53f: 1 of 1 passed
   erratum_6566/3
+
+818dadc3bab9aa92: 1 of 2 passed
+  A/19/1
+  A/19/2 fail: it gives a result, and there is none

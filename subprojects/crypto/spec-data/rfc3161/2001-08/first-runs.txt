@@ -6,3 +6,8 @@ d87c4789c96d2883: 4 of 6 passed
   2.4.1/18/1 2.4.2/78/1 2.4.2/87/1 2.4.2/87/2
   2.4.1/18/2 fail: it gives a result, and there is none
   2.4.2/78/2 fail: it gives a result, and there is none
+
+f8ff03da2dfd0a4c: 2 of 4 passed
+  2.4.1/21/1 2.4.2/4/1
+  2.4.1/21/2 fail: it gives a result, and there is none
+  2.4.2/4/2 fail: it gives a result, and there is none
