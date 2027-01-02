@@ -10,8 +10,8 @@ Requests of `lean-web-shaders` that need no device (spec 067 FR4). A shader is a
 - `{"ask": "compile", "stage", "source"}`: whether a shader compiles, with the number of its warnings if it has any.
 - `{"ask": "link", "vertex", "fragment"}`: whether two shaders make a program.
 - `{"ask": "shade", "vertex", "fragment"}`, each of them or both: run the shaders for one vertex and one fragment. With both, the fragment gets what the vertex has written. The answer has in `out` the
-  components of all outputs, truth values as 0 and 1, and in `open` the places of those that the text leaves open. `vertex_id`, `instance`, `at`, `front`, `point` and `depth_range` are what the built-in
-  variables have.
+  components of all outputs, truth values as 0 and 1, and in `open` the places of those that the text leaves open. `isUnsure`: something that it leaves open has decided what ran. `vertex_id`, `instance`,
+  `at`, `front`, `point` and `depth_range` are what the built-in variables have.
 -/
 
 namespace Shaders.Run.Glsl
@@ -76,29 +76,29 @@ private def builtIns (request : Json) (stage : Stage) : Except String (List (Var
   return (("gl_DepthRange", depths) :: more).map fun (name, v) => (.global name, v)
 
 /-- Run a task that nobody else answers for: one fragment has no neighbors and no textures. -/
-private def finished {α : Type} : Glsl.Task α → Except Json α
-  | .done a => .ok a
-  | .left none => .error (.obj [("discarded", .bool true)])
-  | .left (some why) => .error (refusal why)
-  | .ask (.derivative ..) _ => .error (Protocol.unsupported "GLSL ES 3.00, 8.9: derivatives")
-  | .ask (.texture name ..) _ => .error (Protocol.unsupported s!"GLSL ES 3.00, 8.8: {name}")
+private def finished (task : Glsl.Task Memory) : Except Json Memory := match task.ending with
+  | .memory m => .ok m
+  | .discarded isUnsure => .error (.obj (("discarded", .bool true) :: if isUnsure then [("isUnsure", .bool true)] else []))
+  | .stopped why => .error (refusal why)
+  | .asks (.derivative ..) => .error (Protocol.unsupported "GLSL ES 3.00, 8.9: derivatives")
+  | .asks (.texture name ..) => .error (Protocol.unsupported s!"GLSL ES 3.00, 8.8: {name}")
 
 /-- What a shader has written, each output with its value: those of a fragment shader in the order of their locations, and others as they are declared. -/
-private def outputs (s : Shader) (after : Std.HashMap Variable Value) : List (GlobalVariable × Value) :=
+private def outputs (s : Shader) (after : Memory) : List (GlobalVariable × Value) :=
   let all := s.variables.filter fun v => v.storage = .output ∧ !v.isBuiltIn
   let all := if s.stage = .fragment then all.mergeSort fun a b => a.location.getD 0 ≤ b.location.getD 0 else all
-  all.map fun v => (v, (after[Variable.global v.name]?).getD (.array []))
+  all.map fun v => (v, (if after.isUnsure then Wgsl.Value.unsure else id) ((after.globals[Variable.global v.name]?).getD (.array [])))
 
 /-- The answer about a shader that ran. -/
-private def said (s : Shader) (after : Std.HashMap Variable Value) : Json :=
+private def said (s : Shader) (after : Memory) : Json :=
   let all := (outputs s after).flatMap fun (_, v) => (parts 100 v).map component
   let holes := all.zipIdx.filterMap fun ((_, isOpen), i) => if isOpen then some (Json.num i) else none
-  let special (name key : String) : List (String × Json) := if !s.used.contains (.global name) then [] else match after[Variable.global name]? with
+  let special (name key : String) : List (String × Json) := if !s.used.contains (.global name) then [] else match after.globals[Variable.global name]? with
     | some (.vec _ all) => [(key, .arr (all.map fun x => bits (taken x)))]
     | some (.scalar _ x) => [(key, bits (taken x))]
     | _ => []
   .obj (special "gl_Position" "position" ++ special "gl_PointSize" "size" ++ special "gl_FragDepth" "depth"
-    ++ [("out", .arr (all.map fun (n, _) => .num n))] ++ if holes.isEmpty then [] else [("open", .arr holes)])
+    ++ [("out", .arr (all.map fun (n, _) => .num n))] ++ (if holes.isEmpty then [] else [("open", .arr holes)]) ++ if after.isUnsure then [("isUnsure", .bool true)] else [])
 
 private def shade (request : Json) : Except String Json := do
   let vertex ← if (request.field? "vertex").isSome then some <$> sourceOf "vertex" request else pure none
