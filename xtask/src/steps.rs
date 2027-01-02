@@ -1249,7 +1249,8 @@ mod tests {
             command.args(["-c", &script]).current_dir(&place);
             Job::new(name, command, &[], processors, Memory::Takes(1))
         };
-        // `all` takes every processor until two that fill up are there, and these wait for one behind `all` that wants all of them as well, and for a third one that fills up.
+        // `all` takes every processor until two that fill up are there, and these wait for one behind `all` that wants all of them as well, and for a third one that fills up. So each has to begin while those run that it is not to wait for, or the whole ends with 7: no order of what they
+        // write says more, and whether the third one begins before `all` is over hangs on how busy the machine is (it stopped a landing on Jan 2 2027).
         let jobs = vec![
             job("all", &until("-e one.is ] && [ -e two.is"), 4),
             job("one", &until("-e last.is ] && [ -e three.is"), usize::MAX).filling_up(),
@@ -1261,14 +1262,13 @@ mod tests {
         let started = Instant::now();
         steps.at_once(jobs, Share { processors: 4, megabytes: 9 }, 1, &place.join("logs")).unwrap();
         assert!(steps.done.iter().all(|step| step.ended == Ended::Passed) && steps.done.len() == 5);
+        // Where no clock can be wrong: it waits for as long as this, however long everything takes.
         assert!(started.elapsed() >= IDLE, "the third one has started at once");
         let order = std::fs::read_to_string(place.join("order")).unwrap();
         assert!(
             ["one", "two", "three"].iter().all(|own| order.contains(&format!("{own} 19 4\n"))),
             "{order}"
         );
-        let at = |line: &str| order.find(line).unwrap();
-        assert!(at("one ") < at("-all") && at("two ") < at("-all") && at("-all") < at("three "), "{order}");
         std::fs::remove_dir_all(&place).unwrap();
     }
 
