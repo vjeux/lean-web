@@ -30,7 +30,7 @@
 99 | 0 0 (0480006C Expecting: A )
 101 | 0 0 (0480006C Expecting: -A)
 103 | 0 0 (0480006C Expecting: A-)
-105 | 0 0 (0480006C Expecting: A\tB)
+105 | 0 0 (0480006C Expecting: A	B)
 107 | 1 A:B 3 000102 0 0 (0480006C Expecting: A:B)
 108 | 0 0 (0480006C Expecting: A)
 109 | 0 0 (0480006C Expecting: é)

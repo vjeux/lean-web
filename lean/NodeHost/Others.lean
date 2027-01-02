@@ -1,5 +1,9 @@
 import NodeHost.Ada
 import NodeHost.Asked
+import NodeHost.Openssl.CertificateKeys
+import NodeHost.Openssl.CertificateNames
+import NodeHost.Openssl.CertificateParts
+import NodeHost.Openssl.Certificates
 import NodeHost.Openssl.Pem
 import NodeHost.Base64
 import NodeHost.C
@@ -242,7 +246,37 @@ def opensslApi (asked : Asked) : OutsideOpenssl :=
     ERR_reason_error_string := fun e => do match Openssl.reasonText e with | some s => Openssl.textOf s | none => return .null
     ERR_print_errors_cb := Openssl.printAll asked.line
     ERR_print_errors := fun bio => Openssl.printAll (fun _ text n bio => Openssl.Bio.write asked bio text (Int32.ofNat n.toNat)) .null bio
-    PEM_bytes_read_bio := Openssl.Pem.bytes asked,
+    PEM_bytes_read_bio := Openssl.Pem.bytes asked, PEM_read_bio_X509 := Openssl.Certificates.ofPem asked "CERTIFICATE" Openssl.Certificates.read
+    PEM_read_bio_X509_AUX := Openssl.Certificates.ofPem asked "TRUSTED CERTIFICATE" Openssl.Certificates.readTrusted
+    ASN1_STRING_type := Openssl.Asn1.kind, ASN1_STRING_length := Openssl.Asn1.length, ASN1_STRING_get0_data := Openssl.Asn1.data, ASN1_STRING_to_UTF8 := Openssl.Asn1.toUtf8, ASN1_STRING_free := Openssl.Asn1.freeString
+    ASN1_INTEGER_to_BN := Openssl.Asn1.toNumber, ASN1_TIME_check := Openssl.Asn1.check, ASN1_TIME_to_tm := Openssl.Asn1.toParts, ASN1_TIME_print := Openssl.Asn1.print asked, ASN1_OBJECT_free := Openssl.Objects.free
+    X509_ALGOR_get0 := Openssl.Certificates.algorithmParts, X509_ALGOR_free := Openssl.Certificates.freeAlgorithm, X509_PUBKEY_free := Openssl.Certificates.freeKeyInfo
+    X509_NAME_entry_count := Openssl.Certificates.entryCount, X509_NAME_get_entry := Openssl.Certificates.entry, X509_NAME_get0_der := Openssl.Certificates.nameOctets
+    X509_NAME_ENTRY_get_object := Openssl.Certificates.entryObject, X509_NAME_ENTRY_get_data := Openssl.Certificates.entryValue, X509_NAME_ENTRY_set := Openssl.Certificates.entrySet
+    X509_EXTENSION_get_object := Openssl.Certificates.extensionObject, X509_EXTENSION_get_critical := Openssl.Certificates.extensionIsCritical, X509_EXTENSION_get_data := Openssl.Certificates.extensionValue
+    d2i_X509 := Openssl.Certificates.ofOctets, i2d_X509 := Openssl.Certificates.toOctets, X509_dup := Openssl.Certificates.copy, X509_free := Openssl.Certificates.free, X509_up_ref := Openssl.shareItem
+    X509_get_version := Openssl.Certificates.version, X509_get_signature_nid := Openssl.Certificates.signatureNumber, X509_get0_signature := Openssl.Certificates.signature
+    X509_get_serialNumber := fun p => return (← Openssl.Certificates.at_ p).serial, X509_get0_notBefore := fun p => return (← Openssl.Certificates.at_ p).notBefore
+    X509_get0_notAfter := fun p => return (← Openssl.Certificates.at_ p).notAfter, X509_get_issuer_name := fun p => return (← Openssl.Certificates.at_ p).issuer
+    X509_get_subject_name := fun p => return (← Openssl.Certificates.at_ p).subject, X509_get_X509_PUBKEY := fun p => return (← Openssl.Certificates.at_ p).key
+    X509_get_ext_count := Openssl.Certificates.extensionCount, X509_get_ext := Openssl.Certificates.extension, X509_get_ext_by_NID := Openssl.Certificates.extensionBy
+    X509_digest := Openssl.Certificates.digest, X509_cmp := Openssl.Certificates.compare
+    X509_check_host := Openssl.CertificateNames.checkHost, X509_check_email := Openssl.CertificateNames.checkMail, X509_check_ip := Openssl.CertificateNames.checkAddress
+    X509_NAME_print_ex := Openssl.CertificateNames.print asked
+    X509_get_pubkey := Openssl.CertificateKeys.sharedOfCertificate, X509_get0_pubkey := Openssl.CertificateKeys.ofCertificate, X509_check_private_key := Openssl.CertificateKeys.check, X509_verify := Openssl.CertificateKeys.verify
+    X509_PUBKEY_get := Openssl.CertificateKeys.shared, X509_PUBKEY_set := Openssl.CertificateKeys.setInfo, X509_PUBKEY_set0_param := Openssl.CertificateKeys.setInfoParts
+    i2d_X509_PUBKEY := Openssl.CertificateKeys.infoToOctets, i2d_X509_PUBKEY_bio := Openssl.CertificateKeys.infoToBio asked, PEM_write_bio_X509_PUBKEY := Openssl.CertificateParts.infoToPem asked
+    d2i_PUBKEY := Openssl.CertificateKeys.ofInfoOctets, i2d_PUBKEY_bio := Openssl.CertificateKeys.keyToBio asked
+    X509_ALGOR_new := Openssl.Certificates.newEmptyAlgorithm, X509_ALGOR_set0 := Openssl.Certificates.setAlgorithm, X509_ALGOR_set_md := Openssl.Certificates.setDigest, X509_ALGOR_it := return Openssl.CertificateParts.algorithmItem
+    RSA_PSS_PARAMS_new := Openssl.CertificateParts.newLimits, RSA_PSS_PARAMS_free := Openssl.CertificateParts.freeLimits, RSA_PSS_PARAMS_it := return Openssl.CertificateParts.limitsItem, ASN1_item_pack := Openssl.CertificateParts.pack
+    ASN1_INTEGER_new := Openssl.CertificateParts.newNumber, ASN1_INTEGER_set_int64 := Openssl.CertificateParts.setNumber, ASN1_get_object := Openssl.CertificateParts.header
+    ASN1_TYPE_new := Openssl.CertificateParts.newAny, ASN1_TYPE_free := Openssl.CertificateParts.freeAnyAt, ASN1_TYPE_get := Openssl.CertificateParts.anyKind, ASN1_TYPE_set1 := Openssl.CertificateParts.setAny
+    i2d_ASN1_TYPE := Openssl.CertificateParts.anyToOctets, d2i_ASN1_SEQUENCE_ANY := Openssl.CertificateParts.anyOfRow, GENERAL_NAME_free := Openssl.CertificateParts.freeGeneral
+    ACCESS_DESCRIPTION_free := Openssl.CertificateParts.freeAccess, X509V3_EXT_d2i := Openssl.CertificateParts.structure_, X509_get_ext_d2i := Openssl.CertificateParts.structureBy
+    X509_check_ca := Openssl.CertificateParts.checkCa, X509_check_issued := Openssl.CertificateParts.checkIssued, X509_verify_cert_error_string := Openssl.CertificateParts.resultText
+    d2i_X509_bio := Openssl.CertificateParts.ofBio asked, i2d_X509_bio := Openssl.CertificateParts.certificateToBio asked, PEM_write_bio_X509 := Openssl.CertificateParts.certificateToPem asked
+    X509_get_default_cert_file := Openssl.CertificateParts.defaultFile, X509_get_default_cert_dir := Openssl.CertificateParts.defaultDirectory
+    X509_get_default_cert_file_env := Openssl.CertificateParts.fileVariable, X509_get_default_cert_dir_env := Openssl.CertificateParts.directoryVariable
     BIO_meth_new := Openssl.Bio.newKind, BIO_meth_set_write := Openssl.Bio.setFunction 0, BIO_meth_set_read := Openssl.Bio.setFunction 1, BIO_meth_set_puts := Openssl.Bio.setFunction 2, BIO_meth_set_gets := Openssl.Bio.setFunction 3
     BIO_meth_set_ctrl := Openssl.Bio.setFunction 4, BIO_meth_set_create := Openssl.Bio.setFunction 5, BIO_meth_set_destroy := Openssl.Bio.setFunction 6
     BIO_s_mem := return Openssl.Bio.memory, BIO_s_secmem := return Openssl.Bio.secureMemory, BIO_new := Openssl.Bio.new asked, BIO_new_mem_buf := Openssl.Bio.newOn, BIO_free_all := Openssl.Bio.free asked

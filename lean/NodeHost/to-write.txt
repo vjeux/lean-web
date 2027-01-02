@@ -401,26 +401,7 @@ nghttp2.nghttp2_submit_trailer	nghttp2_submit_trailer
 # nodessingleexecutables: 1 of 2
 nodessingleexecutables.node_sea_BuildSingleExecutable	node::sea::BuildSingleExecutable
 # nodessnapshot: 1 of 1
-# openssl: 373 of 662
-openssl.ACCESS_DESCRIPTION_free	ACCESS_DESCRIPTION_free
-openssl.ASN1_INTEGER_new	ASN1_INTEGER_new
-openssl.ASN1_INTEGER_set_int64	ASN1_INTEGER_set_int64
-openssl.ASN1_INTEGER_to_BN	ASN1_INTEGER_to_BN
-openssl.ASN1_OBJECT_free	ASN1_OBJECT_free
-openssl.ASN1_STRING_free	ASN1_STRING_free
-openssl.ASN1_STRING_get0_data	ASN1_STRING_get0_data
-openssl.ASN1_STRING_length	ASN1_STRING_length
-openssl.ASN1_STRING_to_UTF8	ASN1_STRING_to_UTF8
-openssl.ASN1_STRING_type	ASN1_STRING_type
-openssl.ASN1_TIME_check	ASN1_TIME_check
-openssl.ASN1_TIME_print	ASN1_TIME_print
-openssl.ASN1_TIME_to_tm	ASN1_TIME_to_tm
-openssl.ASN1_TYPE_free	ASN1_TYPE_free
-openssl.ASN1_TYPE_get	ASN1_TYPE_get
-openssl.ASN1_TYPE_new	ASN1_TYPE_new
-openssl.ASN1_TYPE_set1	ASN1_TYPE_set1
-openssl.ASN1_get_object	ASN1_get_object
-openssl.ASN1_item_pack	ASN1_item_pack
+# openssl: 466 of 662
 openssl.BIO_printf	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 openssl.ENGINE_by_id	ENGINE_by_id
 openssl.ENGINE_ctrl_cmd_string	ENGINE_ctrl_cmd_string
@@ -431,14 +412,10 @@ openssl.ENGINE_load_private_key	ENGINE_load_private_key
 openssl.ENGINE_set_default	ENGINE_set_default
 openssl.ERR_set_error	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 openssl.EVP_PKCS82PKEY	EVP_PKCS82PKEY
-openssl.GENERAL_NAME_free	GENERAL_NAME_free
 openssl.NETSCAPE_SPKI_b64_decode	NETSCAPE_SPKI_b64_decode
 openssl.NETSCAPE_SPKI_free	NETSCAPE_SPKI_free
 openssl.NETSCAPE_SPKI_get_pubkey	NETSCAPE_SPKI_get_pubkey
 openssl.NETSCAPE_SPKI_verify	NETSCAPE_SPKI_verify
-openssl.OBJ_length	an object of OpenSSL without a number
-openssl.OBJ_obj2nid	an object of OpenSSL without a number
-openssl.OBJ_obj2txt	an object of OpenSSL without a number
 openssl.OPENSSL_INIT_set_config_filename	a configuration for OpenSSL
 openssl.OSSL_DECODER_CTX_add_decoder	OSSL_DECODER_CTX_add_decoder
 openssl.OSSL_DECODER_CTX_free	OSSL_DECODER_CTX_free
@@ -477,19 +454,12 @@ openssl.OSSL_get_thread_support_flags	OSSL_get_thread_support_flags
 openssl.PEM_ASN1_write_bio	PEM_ASN1_write_bio
 openssl.PEM_read_bio_Parameters	PEM_read_bio_Parameters
 openssl.PEM_read_bio_PrivateKey	PEM_read_bio_PrivateKey
-openssl.PEM_read_bio_X509	PEM_read_bio_X509
-openssl.PEM_read_bio_X509_AUX	PEM_read_bio_X509_AUX
 openssl.PEM_read_bio_X509_CRL	PEM_read_bio_X509_CRL
 openssl.PEM_write_bio_PKCS8PrivateKey	PEM_write_bio_PKCS8PrivateKey
 openssl.PEM_write_bio_PUBKEY	PEM_write_bio_PUBKEY
-openssl.PEM_write_bio_X509	PEM_write_bio_X509
-openssl.PEM_write_bio_X509_PUBKEY	PEM_write_bio_X509_PUBKEY
 openssl.PKCS12_free	PKCS12_free
 openssl.PKCS12_parse	PKCS12_parse
 openssl.PKCS8_PRIV_KEY_INFO_free	PKCS8_PRIV_KEY_INFO_free
-openssl.RSA_PSS_PARAMS_free	RSA_PSS_PARAMS_free
-openssl.RSA_PSS_PARAMS_it	RSA_PSS_PARAMS_it
-openssl.RSA_PSS_PARAMS_new	RSA_PSS_PARAMS_new
 openssl.SSL_CIPHER_get_auth_nid	SSL_CIPHER_get_auth_nid
 openssl.SSL_CIPHER_get_name	SSL_CIPHER_get_name
 openssl.SSL_CIPHER_get_version	SSL_CIPHER_get_version
@@ -593,32 +563,11 @@ openssl.TLS_method	TLS_method
 openssl.TLS_server_method	TLS_server_method
 openssl.UI_UTIL_wrap_read_pem_callback	UI_UTIL_wrap_read_pem_callback
 openssl.UI_destroy_method	UI_destroy_method
-openssl.X509V3_EXT_d2i	X509V3_EXT_d2i
-openssl.X509_ALGOR_free	X509_ALGOR_free
-openssl.X509_ALGOR_get0	X509_ALGOR_get0
-openssl.X509_ALGOR_it	X509_ALGOR_it
-openssl.X509_ALGOR_new	X509_ALGOR_new
-openssl.X509_ALGOR_set0	X509_ALGOR_set0
-openssl.X509_ALGOR_set_md	X509_ALGOR_set_md
 openssl.X509_CRL_free	X509_CRL_free
-openssl.X509_EXTENSION_get_critical	X509_EXTENSION_get_critical
-openssl.X509_EXTENSION_get_data	X509_EXTENSION_get_data
-openssl.X509_EXTENSION_get_object	X509_EXTENSION_get_object
-openssl.X509_NAME_ENTRY_get_data	X509_NAME_ENTRY_get_data
-openssl.X509_NAME_ENTRY_get_object	X509_NAME_ENTRY_get_object
-openssl.X509_NAME_ENTRY_set	X509_NAME_ENTRY_set
-openssl.X509_NAME_entry_count	X509_NAME_entry_count
-openssl.X509_NAME_get0_der	X509_NAME_get0_der
-openssl.X509_NAME_get_entry	X509_NAME_get_entry
-openssl.X509_NAME_print_ex	X509_NAME_print_ex
 openssl.X509_OBJECT_free	X509_OBJECT_free
 openssl.X509_OBJECT_get0_X509	X509_OBJECT_get0_X509
 openssl.X509_OBJECT_get0_X509_CRL	X509_OBJECT_get0_X509_CRL
 openssl.X509_OBJECT_get_type	X509_OBJECT_get_type
-openssl.X509_PUBKEY_free	X509_PUBKEY_free
-openssl.X509_PUBKEY_get	X509_PUBKEY_get
-openssl.X509_PUBKEY_set	X509_PUBKEY_set
-openssl.X509_PUBKEY_set0_param	X509_PUBKEY_set0_param
 openssl.X509_STORE_CTX_free	X509_STORE_CTX_free
 openssl.X509_STORE_CTX_get0_cert	X509_STORE_CTX_get0_cert
 openssl.X509_STORE_CTX_get0_chain	X509_STORE_CTX_get0_chain
@@ -641,56 +590,14 @@ openssl.X509_STORE_set1_param	X509_STORE_set1_param
 openssl.X509_STORE_set_default_paths	X509_STORE_set_default_paths
 openssl.X509_STORE_set_flags	X509_STORE_set_flags
 openssl.X509_STORE_up_ref	X509_STORE_up_ref
-openssl.X509_check_ca	X509_check_ca
-openssl.X509_check_email	X509_check_email
-openssl.X509_check_host	X509_check_host
-openssl.X509_check_ip	X509_check_ip
-openssl.X509_check_issued	X509_check_issued
-openssl.X509_check_private_key	X509_check_private_key
-openssl.X509_cmp	X509_cmp
-openssl.X509_digest	X509_digest
-openssl.X509_dup	X509_dup
-openssl.X509_free	X509_free
-openssl.X509_get0_notAfter	X509_get0_notAfter
-openssl.X509_get0_notBefore	X509_get0_notBefore
-openssl.X509_get0_pubkey	X509_get0_pubkey
-openssl.X509_get0_signature	X509_get0_signature
-openssl.X509_get_X509_PUBKEY	X509_get_X509_PUBKEY
-openssl.X509_get_default_cert_dir	X509_get_default_cert_dir
-openssl.X509_get_default_cert_dir_env	X509_get_default_cert_dir_env
-openssl.X509_get_default_cert_file	X509_get_default_cert_file
-openssl.X509_get_default_cert_file_env	X509_get_default_cert_file_env
-openssl.X509_get_ext	X509_get_ext
-openssl.X509_get_ext_by_NID	X509_get_ext_by_NID
-openssl.X509_get_ext_count	X509_get_ext_count
-openssl.X509_get_ext_d2i	X509_get_ext_d2i
-openssl.X509_get_issuer_name	X509_get_issuer_name
-openssl.X509_get_pubkey	X509_get_pubkey
-openssl.X509_get_serialNumber	X509_get_serialNumber
-openssl.X509_get_signature_nid	X509_get_signature_nid
-openssl.X509_get_subject_name	X509_get_subject_name
-openssl.X509_get_version	X509_get_version
-openssl.X509_up_ref	X509_up_ref
-openssl.X509_verify	X509_verify
 openssl.X509_verify_cert	X509_verify_cert
-openssl.X509_verify_cert_error_string	X509_verify_cert_error_string
-openssl.d2i_ASN1_SEQUENCE_ANY	d2i_ASN1_SEQUENCE_ANY
 openssl.d2i_PKCS12_bio	d2i_PKCS12_bio
 openssl.d2i_PKCS8PrivateKey_bio	d2i_PKCS8PrivateKey_bio
 openssl.d2i_PKCS8_PRIV_KEY_INFO_bio	d2i_PKCS8_PRIV_KEY_INFO_bio
-openssl.d2i_PUBKEY	d2i_PUBKEY
 openssl.d2i_PrivateKey_bio	d2i_PrivateKey_bio
 openssl.d2i_SSL_SESSION	d2i_SSL_SESSION
-openssl.d2i_X509	d2i_X509
-openssl.d2i_X509_bio	d2i_X509_bio
-openssl.i2d_ASN1_TYPE	i2d_ASN1_TYPE
 openssl.i2d_PKCS8PrivateKey_bio	i2d_PKCS8PrivateKey_bio
-openssl.i2d_PUBKEY_bio	i2d_PUBKEY_bio
 openssl.i2d_SSL_SESSION	i2d_SSL_SESSION
-openssl.i2d_X509	i2d_X509
-openssl.i2d_X509_PUBKEY	i2d_X509_PUBKEY
-openssl.i2d_X509_PUBKEY_bio	i2d_X509_PUBKEY_bio
-openssl.i2d_X509_bio	i2d_X509_bio
 # simdjson: 58 of 58
 # simdutf: 27 of 31
 simdutf.simdutf_base64_to_binary	simdutf's base64 with other options

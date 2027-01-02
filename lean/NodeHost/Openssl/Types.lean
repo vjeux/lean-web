@@ -65,6 +65,16 @@ structure Building where
   text : Ptr := .null
   isSecret : Bool := false
 
+/-- A certificate (`x509_st`), by what it was read from and by its parts, each of which a caller can ask for and keeps its address. -/
+structure CertificateParts where
+  /-- The octets of `tbsCertificate` as they came: "This is because some objects cache the encoding for efficiency reasons" (d2i_X509(3)). -/
+  signed : ByteArray
+  version : Int
+  (serial notBefore notAfter issuer subject key outerAlgorithm innerAlgorithm signature : Ptr)
+  extensions : List Ptr
+  /-- What stands behind a trusted certificate (`X509_CERT_AUX`). -/
+  trust : ByteArray := .empty
+
 /-- What stands behind one of OpenSSL's pointers. -/
 inductive Item where
   /-- Nothing any more: the number is free for another one. -/
@@ -91,6 +101,20 @@ inductive Item where
   | key (own : Key)
   /-- An `EVP_PKEY_CTX`. -/
   | keyContext (own : KeyContext)
+  /-- An `ASN1_OBJECT` that has no number in the library, by the octets of its identifier. -/
+  | object (own : ByteArray)
+  /-- An `X509_ALGOR`: its object, and its parameters by their kind and their value. -/
+  | algorithm (object : Ptr) (kind : Int32) (value : Ptr)
+  /-- An `X509_NAME_ENTRY`, with the number of the set in which it stands. -/
+  | entry (set : Nat) (object value : Ptr)
+  /-- An `X509_NAME`: where its encoding is and how long, and its entries. -/
+  | name (place : Ptr) (size : Nat) (entries : List Ptr)
+  /-- An `X509_EXTENSION`. -/
+  | extension (object : Ptr) (isCritical : Bool) (value : Ptr)
+  /-- An `X509_PUBKEY`, and its key once somebody has asked for it. -/
+  | keyInfo (encoded : ByteArray) (algorithm bits : Ptr) (key : Option Ptr)
+  /-- An `X509`. -/
+  | certificate (own : CertificateParts)
 deriving Inhabited
 
 /-- What the library keeps in a process. -/

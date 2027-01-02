@@ -27,6 +27,11 @@ pub const TESTS: &str = "lean/NodeHost/Calls";
 const CALLS: &[(&str, &str)] = &[
     ("agreeing", "Agreeing"),
     ("bio", "Bio"),
+    ("certificate_edges", "CertificateEdges"),
+    ("certificate_keys", "CertificateKeys"),
+    ("certificate_names", "CertificateNames"),
+    ("certificate_parts", "CertificateParts"),
+    ("certificates", "Certificates"),
     ("ciphers", "Ciphers"),
     ("codes", "Codes"),
     ("curve_keys", "CurveKeys"),
@@ -167,7 +172,7 @@ pub fn quoted(text: &str) -> String {
     out + "\""
 }
 
-/// The lines that a text gives for some calls where the release can give others, `<number of the line> | <the line as Lean writes it, without the space in front>`; no file, none.
+/// The lines that a text gives for some calls where the release can give others, `<number of the line> |<the line as it is printed>`, which is empty or begins with a space or not; no file, none.
 fn by_text(path: &Path) -> Result<Vec<(usize, String)>> {
     if !path.exists() {
         return Ok(Vec::new());
@@ -176,7 +181,7 @@ fn by_text(path: &Path) -> Result<Vec<(usize, String)>> {
     let lines = text.lines().filter(|line| !line.is_empty() && !line.starts_with('#'));
     let all: Vec<(usize, String)> = lines
         .map(|line| {
-            let (number, own) = line.split_once(" | ").with_context(|| format!("`{line}` has no ` | `"))?;
+            let (number, own) = line.split_once(" |").with_context(|| format!("`{line}` has no ` |`"))?;
             Ok((
                 number.parse().with_context(|| format!("`{number}` is no number of a line"))?,
                 own.to_string(),
@@ -239,7 +244,7 @@ fn module(
         )
     } else {
         let own: Vec<String> =
-            by_text.iter().map(|(number, line)| format!("  ({number}, \" {line}\")")).collect();
+            by_text.iter().map(|(number, line)| format!("  ({number}, {})", quoted(line))).collect();
         format!(
             "/-- What the release prints. -/\ndef released : List String := [\n{}]\n\n/-- What a text gives for some calls, by the number of the line that they print (`{}`). -/\ndef by_text : List (Nat × String) := [\n{}]\n\ndef wanted : List String := released.mapIdx fun i line => (by_text.lookup (i + 1)).getD line\n\n/-- spec 021 FR25: what the same calls print here is what they print in the release, but for the lines that a text gives otherwise (DEC-15). -/",
             lines.join(",\n"),

@@ -186,6 +186,19 @@ pub fn modules(tables: &Tables, at: &str) -> Result<Vec<(String, String)>> {
         link("crypto/objects/obj_mac.num")
     );
     of_names += &list("objects", "Object", &doc, &objects)?;
+    writeln!(
+        of_names,
+        "/-- The objects whose identifier has one number or none, and so no octets: {}. -/\ndef bareObjects : List Nat := [{}]\n",
+        link("crypto/objects/objects.txt"),
+        numbers(&tables.bare)
+    )?;
+    let signatures: Vec<String> =
+        tables.signatures.iter().map(|[a, b, c]| format!("({a}, {b}, {c})")).collect();
+    let doc = format!(
+        "The algorithms for signatures, by their numbers, each with its digest, or 0, and the algorithm of its keys: {}.",
+        link("crypto/objects/obj_xref.txt")
+    );
+    of_names += &list("signatureParts", "(Nat × Nat × Nat)", &doc, &signatures)?;
     let doc = format!(
         "The digests and their other names, in the order in which the library adds them: {}.",
         link("crypto/evp/c_alld.c")
@@ -360,9 +373,11 @@ mod tests {
                 long: "rsaEncryption".into(),
                 arcs: vec![1, 2],
             }],
+            bare: vec![0, 181],
             parts: vec![(6, "digital envelope routines".into())],
             reasons: vec![(0, 7, "seven".into()), (6, 100, "bad decrypt".into())],
             verifications: vec![(0, "ok".into())],
+            signatures: vec![[7, 3, 6], [912, 0, 912]],
             digests: vec![
                 Added::Method(vec![257, 396, 16, 0, 64]),
                 Added::Alias("ssl3-md4".into(), "MD4".into()),
@@ -400,6 +415,8 @@ mod tests {
         for (text, has) in [
             (names, "def objects : List Object := [\n  ⟨6, \"rsa\\\"\", \"rsaEncryption\", [1, 2]⟩]"),
             (names, "[`crypto/objects/objects.txt`](https://example.org/c0/crypto/objects/objects.txt)"),
+            (names, "def bareObjects : List Nat := [0, 181]"),
+            (names, "def signatureParts : List (Nat × Nat × Nat) := [\n  (7, 3, 6),\n  (912, 0, 912)]"),
             (
                 names,
                 "def addedDigests : List (Added OlderDigest) := [\n  .method ⟨257, 396, 16, 0, 64⟩,\n  .alias \"ssl3-md4\" \"MD4\"]",

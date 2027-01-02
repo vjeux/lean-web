@@ -954,6 +954,25 @@ def nodessnapshot (there : GivenNodessnapshot) : NodeProgram.Gen.OutsideNodessna
 
 /-- What of `openssl` is there. -/
 structure GivenOpenssl where
+  ACCESS_DESCRIPTION_free : Ptr → M Unit
+  ASN1_INTEGER_new : M Ptr
+  ASN1_INTEGER_set_int64 : Ptr → Int64 → M Int32
+  ASN1_INTEGER_to_BN : Ptr → Ptr → M Ptr
+  ASN1_OBJECT_free : Ptr → M Unit
+  ASN1_STRING_free : Ptr → M Unit
+  ASN1_STRING_get0_data : Ptr → M Ptr
+  ASN1_STRING_length : Ptr → M Int32
+  ASN1_STRING_to_UTF8 : Ptr → Ptr → M Int32
+  ASN1_STRING_type : Ptr → M Int32
+  ASN1_TIME_check : Ptr → M Int32
+  ASN1_TIME_print : Ptr → Ptr → M Int32
+  ASN1_TIME_to_tm : Ptr → Ptr → M Int32
+  ASN1_TYPE_free : Ptr → M Unit
+  ASN1_TYPE_get : Ptr → M Int32
+  ASN1_TYPE_new : M Ptr
+  ASN1_TYPE_set1 : Ptr → Int32 → Ptr → M Int32
+  ASN1_get_object : Ptr → Ptr → Ptr → Ptr → Int64 → M Int32
+  ASN1_item_pack : Ptr → Ptr → Ptr → M Ptr
   BIO_clear_flags : Ptr → Int32 → M Unit
   BIO_ctrl : Ptr → Int32 → Int64 → Ptr → M Int64
   BIO_f_brotli : M Ptr
@@ -1252,6 +1271,7 @@ structure GivenOpenssl where
   EVP_sha256 : M Ptr
   EVP_sha384 : M Ptr
   EVP_sha512 : M Ptr
+  GENERAL_NAME_free : Ptr → M Unit
   HMAC : Ptr → Ptr → Int32 → Ptr → UInt64 → Ptr → Ptr → M Ptr
   OBJ_length : Ptr → M UInt64
   OBJ_nid2ln : Int32 → M Ptr
@@ -1302,12 +1322,82 @@ structure GivenOpenssl where
   OSSL_set_max_threads : Ptr → UInt64 → M Int32
   OpenSSL_version : Int32 → M Ptr
   PEM_bytes_read_bio : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  PEM_read_bio_X509 : Ptr → Ptr → Ptr → Ptr → M Ptr
+  PEM_read_bio_X509_AUX : Ptr → Ptr → Ptr → Ptr → M Ptr
+  PEM_write_bio_X509 : Ptr → Ptr → M Int32
+  PEM_write_bio_X509_PUBKEY : Ptr → Ptr → M Int32
   RAND_bytes_ex : Ptr → Ptr → UInt64 → UInt32 → M Int32
   RAND_poll : M Int32
   RAND_status : M Int32
+  RSA_PSS_PARAMS_free : Ptr → M Unit
+  RSA_PSS_PARAMS_it : M Ptr
+  RSA_PSS_PARAMS_new : M Ptr
   SSL_COMP_get_compression_methods : M Ptr
+  X509V3_EXT_d2i : Ptr → M Ptr
+  X509_ALGOR_free : Ptr → M Unit
+  X509_ALGOR_get0 : Ptr → Ptr → Ptr → Ptr → M Unit
+  X509_ALGOR_it : M Ptr
+  X509_ALGOR_new : M Ptr
+  X509_ALGOR_set0 : Ptr → Ptr → Int32 → Ptr → M Int32
+  X509_ALGOR_set_md : Ptr → Ptr → M Unit
+  X509_EXTENSION_get_critical : Ptr → M Int32
+  X509_EXTENSION_get_data : Ptr → M Ptr
+  X509_EXTENSION_get_object : Ptr → M Ptr
+  X509_NAME_ENTRY_get_data : Ptr → M Ptr
+  X509_NAME_ENTRY_get_object : Ptr → M Ptr
+  X509_NAME_ENTRY_set : Ptr → M Int32
+  X509_NAME_entry_count : Ptr → M Int32
+  X509_NAME_get0_der : Ptr → Ptr → Ptr → M Int32
+  X509_NAME_get_entry : Ptr → Int32 → M Ptr
+  X509_NAME_print_ex : Ptr → Ptr → Int32 → UInt64 → M Int32
+  X509_PUBKEY_free : Ptr → M Unit
+  X509_PUBKEY_get : Ptr → M Ptr
+  X509_PUBKEY_set : Ptr → Ptr → M Int32
+  X509_PUBKEY_set0_param : Ptr → Ptr → Int32 → Ptr → Ptr → Int32 → M Int32
+  X509_check_ca : Ptr → M Int32
+  X509_check_email : Ptr → Ptr → UInt64 → UInt32 → M Int32
+  X509_check_host : Ptr → Ptr → UInt64 → UInt32 → Ptr → M Int32
+  X509_check_ip : Ptr → Ptr → UInt64 → UInt32 → M Int32
+  X509_check_issued : Ptr → Ptr → M Int32
+  X509_check_private_key : Ptr → Ptr → M Int32
+  X509_cmp : Ptr → Ptr → M Int32
+  X509_digest : Ptr → Ptr → Ptr → Ptr → M Int32
+  X509_dup : Ptr → M Ptr
+  X509_free : Ptr → M Unit
+  X509_get0_notAfter : Ptr → M Ptr
+  X509_get0_notBefore : Ptr → M Ptr
+  X509_get0_pubkey : Ptr → M Ptr
+  X509_get0_signature : Ptr → Ptr → Ptr → M Unit
+  X509_get_X509_PUBKEY : Ptr → M Ptr
+  X509_get_default_cert_dir : M Ptr
+  X509_get_default_cert_dir_env : M Ptr
+  X509_get_default_cert_file : M Ptr
+  X509_get_default_cert_file_env : M Ptr
+  X509_get_ext : Ptr → Int32 → M Ptr
+  X509_get_ext_by_NID : Ptr → Int32 → Int32 → M Int32
+  X509_get_ext_count : Ptr → M Int32
+  X509_get_ext_d2i : Ptr → Int32 → Ptr → Ptr → M Ptr
+  X509_get_issuer_name : Ptr → M Ptr
+  X509_get_pubkey : Ptr → M Ptr
+  X509_get_serialNumber : Ptr → M Ptr
+  X509_get_signature_nid : Ptr → M Int32
+  X509_get_subject_name : Ptr → M Ptr
+  X509_get_version : Ptr → M Int64
+  X509_up_ref : Ptr → M Int32
+  X509_verify : Ptr → Ptr → M Int32
+  X509_verify_cert_error_string : Int64 → M Ptr
+  d2i_ASN1_SEQUENCE_ANY : Ptr → Ptr → Int64 → M Ptr
   d2i_ECDSA_SIG : Ptr → Ptr → Int64 → M Ptr
+  d2i_PUBKEY : Ptr → Ptr → Int64 → M Ptr
+  d2i_X509 : Ptr → Ptr → Int64 → M Ptr
+  d2i_X509_bio : Ptr → Ptr → M Ptr
+  i2d_ASN1_TYPE : Ptr → Ptr → M Int32
   i2d_ECDSA_SIG : Ptr → Ptr → M Int32
+  i2d_PUBKEY_bio : Ptr → Ptr → M Int32
+  i2d_X509 : Ptr → Ptr → M Int32
+  i2d_X509_PUBKEY : Ptr → Ptr → M Int32
+  i2d_X509_PUBKEY_bio : Ptr → Ptr → M Int32
+  i2d_X509_bio : Ptr → Ptr → M Int32
   ossl_check_ACCESS_DESCRIPTION_freefunc_type : Ptr → M Ptr
   ossl_check_ACCESS_DESCRIPTION_sk_type : Ptr → M Ptr
   ossl_check_ASN1_OBJECT_freefunc_type : Ptr → M Ptr
@@ -1335,25 +1425,25 @@ structure GivenOpenssl where
   ossl_check_const_X509_sk_type : Ptr → M Ptr
 
 def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
-  ACCESS_DESCRIPTION_free := fun _ => missing "ACCESS_DESCRIPTION_free"
-  ASN1_INTEGER_new := missing "ASN1_INTEGER_new"
-  ASN1_INTEGER_set_int64 := fun _ _ => missing "ASN1_INTEGER_set_int64"
-  ASN1_INTEGER_to_BN := fun _ _ => missing "ASN1_INTEGER_to_BN"
-  ASN1_OBJECT_free := fun _ => missing "ASN1_OBJECT_free"
-  ASN1_STRING_free := fun _ => missing "ASN1_STRING_free"
-  ASN1_STRING_get0_data := fun _ => missing "ASN1_STRING_get0_data"
-  ASN1_STRING_length := fun _ => missing "ASN1_STRING_length"
-  ASN1_STRING_to_UTF8 := fun _ _ => missing "ASN1_STRING_to_UTF8"
-  ASN1_STRING_type := fun _ => missing "ASN1_STRING_type"
-  ASN1_TIME_check := fun _ => missing "ASN1_TIME_check"
-  ASN1_TIME_print := fun _ _ => missing "ASN1_TIME_print"
-  ASN1_TIME_to_tm := fun _ _ => missing "ASN1_TIME_to_tm"
-  ASN1_TYPE_free := fun _ => missing "ASN1_TYPE_free"
-  ASN1_TYPE_get := fun _ => missing "ASN1_TYPE_get"
-  ASN1_TYPE_new := missing "ASN1_TYPE_new"
-  ASN1_TYPE_set1 := fun _ _ _ => missing "ASN1_TYPE_set1"
-  ASN1_get_object := fun _ _ _ _ _ => missing "ASN1_get_object"
-  ASN1_item_pack := fun _ _ _ => missing "ASN1_item_pack"
+  ACCESS_DESCRIPTION_free := there.ACCESS_DESCRIPTION_free
+  ASN1_INTEGER_new := there.ASN1_INTEGER_new
+  ASN1_INTEGER_set_int64 := there.ASN1_INTEGER_set_int64
+  ASN1_INTEGER_to_BN := there.ASN1_INTEGER_to_BN
+  ASN1_OBJECT_free := there.ASN1_OBJECT_free
+  ASN1_STRING_free := there.ASN1_STRING_free
+  ASN1_STRING_get0_data := there.ASN1_STRING_get0_data
+  ASN1_STRING_length := there.ASN1_STRING_length
+  ASN1_STRING_to_UTF8 := there.ASN1_STRING_to_UTF8
+  ASN1_STRING_type := there.ASN1_STRING_type
+  ASN1_TIME_check := there.ASN1_TIME_check
+  ASN1_TIME_print := there.ASN1_TIME_print
+  ASN1_TIME_to_tm := there.ASN1_TIME_to_tm
+  ASN1_TYPE_free := there.ASN1_TYPE_free
+  ASN1_TYPE_get := there.ASN1_TYPE_get
+  ASN1_TYPE_new := there.ASN1_TYPE_new
+  ASN1_TYPE_set1 := there.ASN1_TYPE_set1
+  ASN1_get_object := there.ASN1_get_object
+  ASN1_item_pack := there.ASN1_item_pack
   BIO_clear_flags := there.BIO_clear_flags
   BIO_ctrl := there.BIO_ctrl
   BIO_f_brotli := there.BIO_f_brotli
@@ -1660,7 +1750,7 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   EVP_sha256 := there.EVP_sha256
   EVP_sha384 := there.EVP_sha384
   EVP_sha512 := there.EVP_sha512
-  GENERAL_NAME_free := fun _ => missing "GENERAL_NAME_free"
+  GENERAL_NAME_free := there.GENERAL_NAME_free
   HMAC := there.HMAC
   NETSCAPE_SPKI_b64_decode := fun _ _ => missing "NETSCAPE_SPKI_b64_decode"
   NETSCAPE_SPKI_free := fun _ => missing "NETSCAPE_SPKI_free"
@@ -1752,22 +1842,22 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   PEM_bytes_read_bio := there.PEM_bytes_read_bio
   PEM_read_bio_Parameters := fun _ _ => missing "PEM_read_bio_Parameters"
   PEM_read_bio_PrivateKey := fun _ _ _ _ => missing "PEM_read_bio_PrivateKey"
-  PEM_read_bio_X509 := fun _ _ _ _ => missing "PEM_read_bio_X509"
-  PEM_read_bio_X509_AUX := fun _ _ _ _ => missing "PEM_read_bio_X509_AUX"
+  PEM_read_bio_X509 := there.PEM_read_bio_X509
+  PEM_read_bio_X509_AUX := there.PEM_read_bio_X509_AUX
   PEM_read_bio_X509_CRL := fun _ _ _ _ => missing "PEM_read_bio_X509_CRL"
   PEM_write_bio_PKCS8PrivateKey := fun _ _ _ _ _ _ _ => missing "PEM_write_bio_PKCS8PrivateKey"
   PEM_write_bio_PUBKEY := fun _ _ => missing "PEM_write_bio_PUBKEY"
-  PEM_write_bio_X509 := fun _ _ => missing "PEM_write_bio_X509"
-  PEM_write_bio_X509_PUBKEY := fun _ _ => missing "PEM_write_bio_X509_PUBKEY"
+  PEM_write_bio_X509 := there.PEM_write_bio_X509
+  PEM_write_bio_X509_PUBKEY := there.PEM_write_bio_X509_PUBKEY
   PKCS12_free := fun _ => missing "PKCS12_free"
   PKCS12_parse := fun _ _ _ _ _ => missing "PKCS12_parse"
   PKCS8_PRIV_KEY_INFO_free := fun _ => missing "PKCS8_PRIV_KEY_INFO_free"
   RAND_bytes_ex := there.RAND_bytes_ex
   RAND_poll := there.RAND_poll
   RAND_status := there.RAND_status
-  RSA_PSS_PARAMS_free := fun _ => missing "RSA_PSS_PARAMS_free"
-  RSA_PSS_PARAMS_it := missing "RSA_PSS_PARAMS_it"
-  RSA_PSS_PARAMS_new := missing "RSA_PSS_PARAMS_new"
+  RSA_PSS_PARAMS_free := there.RSA_PSS_PARAMS_free
+  RSA_PSS_PARAMS_it := there.RSA_PSS_PARAMS_it
+  RSA_PSS_PARAMS_new := there.RSA_PSS_PARAMS_new
   SSL_CIPHER_get_auth_nid := fun _ => missing "SSL_CIPHER_get_auth_nid"
   SSL_CIPHER_get_name := fun _ => missing "SSL_CIPHER_get_name"
   SSL_CIPHER_get_version := fun _ => missing "SSL_CIPHER_get_version"
@@ -1872,32 +1962,32 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   TLS_server_method := missing "TLS_server_method"
   UI_UTIL_wrap_read_pem_callback := fun _ _ => missing "UI_UTIL_wrap_read_pem_callback"
   UI_destroy_method := fun _ => missing "UI_destroy_method"
-  X509V3_EXT_d2i := fun _ => missing "X509V3_EXT_d2i"
-  X509_ALGOR_free := fun _ => missing "X509_ALGOR_free"
-  X509_ALGOR_get0 := fun _ _ _ _ => missing "X509_ALGOR_get0"
-  X509_ALGOR_it := missing "X509_ALGOR_it"
-  X509_ALGOR_new := missing "X509_ALGOR_new"
-  X509_ALGOR_set0 := fun _ _ _ _ => missing "X509_ALGOR_set0"
-  X509_ALGOR_set_md := fun _ _ => missing "X509_ALGOR_set_md"
+  X509V3_EXT_d2i := there.X509V3_EXT_d2i
+  X509_ALGOR_free := there.X509_ALGOR_free
+  X509_ALGOR_get0 := there.X509_ALGOR_get0
+  X509_ALGOR_it := there.X509_ALGOR_it
+  X509_ALGOR_new := there.X509_ALGOR_new
+  X509_ALGOR_set0 := there.X509_ALGOR_set0
+  X509_ALGOR_set_md := there.X509_ALGOR_set_md
   X509_CRL_free := fun _ => missing "X509_CRL_free"
-  X509_EXTENSION_get_critical := fun _ => missing "X509_EXTENSION_get_critical"
-  X509_EXTENSION_get_data := fun _ => missing "X509_EXTENSION_get_data"
-  X509_EXTENSION_get_object := fun _ => missing "X509_EXTENSION_get_object"
-  X509_NAME_ENTRY_get_data := fun _ => missing "X509_NAME_ENTRY_get_data"
-  X509_NAME_ENTRY_get_object := fun _ => missing "X509_NAME_ENTRY_get_object"
-  X509_NAME_ENTRY_set := fun _ => missing "X509_NAME_ENTRY_set"
-  X509_NAME_entry_count := fun _ => missing "X509_NAME_entry_count"
-  X509_NAME_get0_der := fun _ _ _ => missing "X509_NAME_get0_der"
-  X509_NAME_get_entry := fun _ _ => missing "X509_NAME_get_entry"
-  X509_NAME_print_ex := fun _ _ _ _ => missing "X509_NAME_print_ex"
+  X509_EXTENSION_get_critical := there.X509_EXTENSION_get_critical
+  X509_EXTENSION_get_data := there.X509_EXTENSION_get_data
+  X509_EXTENSION_get_object := there.X509_EXTENSION_get_object
+  X509_NAME_ENTRY_get_data := there.X509_NAME_ENTRY_get_data
+  X509_NAME_ENTRY_get_object := there.X509_NAME_ENTRY_get_object
+  X509_NAME_ENTRY_set := there.X509_NAME_ENTRY_set
+  X509_NAME_entry_count := there.X509_NAME_entry_count
+  X509_NAME_get0_der := there.X509_NAME_get0_der
+  X509_NAME_get_entry := there.X509_NAME_get_entry
+  X509_NAME_print_ex := there.X509_NAME_print_ex
   X509_OBJECT_free := fun _ => missing "X509_OBJECT_free"
   X509_OBJECT_get0_X509 := fun _ => missing "X509_OBJECT_get0_X509"
   X509_OBJECT_get0_X509_CRL := fun _ => missing "X509_OBJECT_get0_X509_CRL"
   X509_OBJECT_get_type := fun _ => missing "X509_OBJECT_get_type"
-  X509_PUBKEY_free := fun _ => missing "X509_PUBKEY_free"
-  X509_PUBKEY_get := fun _ => missing "X509_PUBKEY_get"
-  X509_PUBKEY_set := fun _ _ => missing "X509_PUBKEY_set"
-  X509_PUBKEY_set0_param := fun _ _ _ _ _ _ => missing "X509_PUBKEY_set0_param"
+  X509_PUBKEY_free := there.X509_PUBKEY_free
+  X509_PUBKEY_get := there.X509_PUBKEY_get
+  X509_PUBKEY_set := there.X509_PUBKEY_set
+  X509_PUBKEY_set0_param := there.X509_PUBKEY_set0_param
   X509_STORE_CTX_free := fun _ => missing "X509_STORE_CTX_free"
   X509_STORE_CTX_get0_cert := fun _ => missing "X509_STORE_CTX_get0_cert"
   X509_STORE_CTX_get0_chain := fun _ => missing "X509_STORE_CTX_get0_chain"
@@ -1920,58 +2010,58 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   X509_STORE_set_default_paths := fun _ => missing "X509_STORE_set_default_paths"
   X509_STORE_set_flags := fun _ _ => missing "X509_STORE_set_flags"
   X509_STORE_up_ref := fun _ => missing "X509_STORE_up_ref"
-  X509_check_ca := fun _ => missing "X509_check_ca"
-  X509_check_email := fun _ _ _ _ => missing "X509_check_email"
-  X509_check_host := fun _ _ _ _ _ => missing "X509_check_host"
-  X509_check_ip := fun _ _ _ _ => missing "X509_check_ip"
-  X509_check_issued := fun _ _ => missing "X509_check_issued"
-  X509_check_private_key := fun _ _ => missing "X509_check_private_key"
-  X509_cmp := fun _ _ => missing "X509_cmp"
-  X509_digest := fun _ _ _ _ => missing "X509_digest"
-  X509_dup := fun _ => missing "X509_dup"
-  X509_free := fun _ => missing "X509_free"
-  X509_get0_notAfter := fun _ => missing "X509_get0_notAfter"
-  X509_get0_notBefore := fun _ => missing "X509_get0_notBefore"
-  X509_get0_pubkey := fun _ => missing "X509_get0_pubkey"
-  X509_get0_signature := fun _ _ _ => missing "X509_get0_signature"
-  X509_get_X509_PUBKEY := fun _ => missing "X509_get_X509_PUBKEY"
-  X509_get_default_cert_dir := missing "X509_get_default_cert_dir"
-  X509_get_default_cert_dir_env := missing "X509_get_default_cert_dir_env"
-  X509_get_default_cert_file := missing "X509_get_default_cert_file"
-  X509_get_default_cert_file_env := missing "X509_get_default_cert_file_env"
-  X509_get_ext := fun _ _ => missing "X509_get_ext"
-  X509_get_ext_by_NID := fun _ _ _ => missing "X509_get_ext_by_NID"
-  X509_get_ext_count := fun _ => missing "X509_get_ext_count"
-  X509_get_ext_d2i := fun _ _ _ _ => missing "X509_get_ext_d2i"
-  X509_get_issuer_name := fun _ => missing "X509_get_issuer_name"
-  X509_get_pubkey := fun _ => missing "X509_get_pubkey"
-  X509_get_serialNumber := fun _ => missing "X509_get_serialNumber"
-  X509_get_signature_nid := fun _ => missing "X509_get_signature_nid"
-  X509_get_subject_name := fun _ => missing "X509_get_subject_name"
-  X509_get_version := fun _ => missing "X509_get_version"
-  X509_up_ref := fun _ => missing "X509_up_ref"
-  X509_verify := fun _ _ => missing "X509_verify"
+  X509_check_ca := there.X509_check_ca
+  X509_check_email := there.X509_check_email
+  X509_check_host := there.X509_check_host
+  X509_check_ip := there.X509_check_ip
+  X509_check_issued := there.X509_check_issued
+  X509_check_private_key := there.X509_check_private_key
+  X509_cmp := there.X509_cmp
+  X509_digest := there.X509_digest
+  X509_dup := there.X509_dup
+  X509_free := there.X509_free
+  X509_get0_notAfter := there.X509_get0_notAfter
+  X509_get0_notBefore := there.X509_get0_notBefore
+  X509_get0_pubkey := there.X509_get0_pubkey
+  X509_get0_signature := there.X509_get0_signature
+  X509_get_X509_PUBKEY := there.X509_get_X509_PUBKEY
+  X509_get_default_cert_dir := there.X509_get_default_cert_dir
+  X509_get_default_cert_dir_env := there.X509_get_default_cert_dir_env
+  X509_get_default_cert_file := there.X509_get_default_cert_file
+  X509_get_default_cert_file_env := there.X509_get_default_cert_file_env
+  X509_get_ext := there.X509_get_ext
+  X509_get_ext_by_NID := there.X509_get_ext_by_NID
+  X509_get_ext_count := there.X509_get_ext_count
+  X509_get_ext_d2i := there.X509_get_ext_d2i
+  X509_get_issuer_name := there.X509_get_issuer_name
+  X509_get_pubkey := there.X509_get_pubkey
+  X509_get_serialNumber := there.X509_get_serialNumber
+  X509_get_signature_nid := there.X509_get_signature_nid
+  X509_get_subject_name := there.X509_get_subject_name
+  X509_get_version := there.X509_get_version
+  X509_up_ref := there.X509_up_ref
+  X509_verify := there.X509_verify
   X509_verify_cert := fun _ => missing "X509_verify_cert"
-  X509_verify_cert_error_string := fun _ => missing "X509_verify_cert_error_string"
-  d2i_ASN1_SEQUENCE_ANY := fun _ _ _ => missing "d2i_ASN1_SEQUENCE_ANY"
+  X509_verify_cert_error_string := there.X509_verify_cert_error_string
+  d2i_ASN1_SEQUENCE_ANY := there.d2i_ASN1_SEQUENCE_ANY
   d2i_ECDSA_SIG := there.d2i_ECDSA_SIG
   d2i_PKCS12_bio := fun _ _ => missing "d2i_PKCS12_bio"
   d2i_PKCS8PrivateKey_bio := fun _ _ _ _ => missing "d2i_PKCS8PrivateKey_bio"
   d2i_PKCS8_PRIV_KEY_INFO_bio := fun _ _ => missing "d2i_PKCS8_PRIV_KEY_INFO_bio"
-  d2i_PUBKEY := fun _ _ _ => missing "d2i_PUBKEY"
+  d2i_PUBKEY := there.d2i_PUBKEY
   d2i_PrivateKey_bio := fun _ _ => missing "d2i_PrivateKey_bio"
   d2i_SSL_SESSION := fun _ _ _ => missing "d2i_SSL_SESSION"
-  d2i_X509 := fun _ _ _ => missing "d2i_X509"
-  d2i_X509_bio := fun _ _ => missing "d2i_X509_bio"
-  i2d_ASN1_TYPE := fun _ _ => missing "i2d_ASN1_TYPE"
+  d2i_X509 := there.d2i_X509
+  d2i_X509_bio := there.d2i_X509_bio
+  i2d_ASN1_TYPE := there.i2d_ASN1_TYPE
   i2d_ECDSA_SIG := there.i2d_ECDSA_SIG
   i2d_PKCS8PrivateKey_bio := fun _ _ _ _ _ _ _ => missing "i2d_PKCS8PrivateKey_bio"
-  i2d_PUBKEY_bio := fun _ _ => missing "i2d_PUBKEY_bio"
+  i2d_PUBKEY_bio := there.i2d_PUBKEY_bio
   i2d_SSL_SESSION := fun _ _ => missing "i2d_SSL_SESSION"
-  i2d_X509 := fun _ _ => missing "i2d_X509"
-  i2d_X509_PUBKEY := fun _ _ => missing "i2d_X509_PUBKEY"
-  i2d_X509_PUBKEY_bio := fun _ _ => missing "i2d_X509_PUBKEY_bio"
-  i2d_X509_bio := fun _ _ => missing "i2d_X509_bio"
+  i2d_X509 := there.i2d_X509
+  i2d_X509_PUBKEY := there.i2d_X509_PUBKEY
+  i2d_X509_PUBKEY_bio := there.i2d_X509_PUBKEY_bio
+  i2d_X509_bio := there.i2d_X509_bio
   ossl_check_ACCESS_DESCRIPTION_freefunc_type := there.ossl_check_ACCESS_DESCRIPTION_freefunc_type
   ossl_check_ACCESS_DESCRIPTION_sk_type := there.ossl_check_ACCESS_DESCRIPTION_sk_type
   ossl_check_ASN1_OBJECT_freefunc_type := there.ossl_check_ASN1_OBJECT_freefunc_type

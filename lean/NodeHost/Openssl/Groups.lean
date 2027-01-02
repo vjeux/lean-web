@@ -30,7 +30,8 @@ def invalidP : Nat := 172
 def invalidGenerator : Nat := 173
 def invalidSeed : Nat := 175
 
-def byPlace (place : Nat) : Option EcGroup := (Curves.all[place]?).map fun (_, domain) => { place := some place, domain }
+/-- A curve by its place. One without an identifier is written down by its numbers from the beginning (`ec_group_new_from_data`). -/
+def byPlace (place : Nat) : Option EcGroup := (Curves.all[place]?).map fun (own, domain) => { place := some place, domain, isNamed := (identifier? own.nid).isSome }
 
 /-- The place of the curve of an object, and of one with a name, which NIST's own names come before (`ossl_ec_curve_name2nid` in
 [`crypto/evp/ec_support.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/ec_support.c)). -/

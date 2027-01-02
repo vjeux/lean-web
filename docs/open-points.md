@@ -1632,6 +1632,25 @@ What the pages of OpenSSL's manual leave open for the functions that Node's own 
 | PEM_bytes_read_bio(3), a mark of the order of bytes in front of the text | Nothing | It is passed over in the first line that a call looks at, so behind a block too | The same (`Pem.start`) |
 | PEM_bytes_read_bio(3), a block without an octet | Nothing | 0 without an error, and the text behind it is left | The same (`Pem.next`) |
 | PEM_read_bio_PrivateKey(3), a CR at the end of a line in a BIO of a kind of one's own | Nothing of BIO; RFC 7468, 2 has CRLF and CR as ends of a line | Its lines end with LF alone | An LF behind the last CR stays in the BIO, for nobody can look into it, and is an empty line for the next call (`Pem.takeLf`) |
+| RFC 5280, 4.1.1.2 and 4.1.2.3, a certificate that says two algorithms | “This field MUST contain the same algorithm identifier” | It is a certificate for `d2i_X509`; `X509_verify` gives 0 for it without an error ([`x_all.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/x509/x_all.c)) | The same (`CertificateKeys.verify`) |
+| RFC 5280, 4.2, an extension that is there twice | “A certificate MUST NOT include more than one instance of a particular extension” | It is a certificate; X509_get_ext_d2i(3) says -2 for its status | The same |
+| RFC 5280, 4.1.2.4, a string with octets that are none of its characters | Nothing of who reads it | A PrintableString is taken; where a name can't be put into UTF-8 for a comparison, as with half a character, the certificate is none ([`x_name.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/x509/x_name.c)) | The same (`Certificates.whyNoName`) |
+| d2i_X509(3), which errors there are for octets that are no certificate | “these functions may record the error in the OpenSSL error queue” | One for each type and field on the way, by the library's own names ([`tasn_dec.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/asn1/tasn_dec.c)). `ERR_OSSL_ASN1_…` of Node comes from the last one | The same (`Templates.item`). Where the texts refuse something that the library takes, one error of the whole |
+| d2i_X509(3), what `i2d_X509` writes of a certificate that came by other rules than DER | It “may return a stale encoding” | What was signed as it came, and the rest by DER | The same (`Certificates.octetsOf`) |
+| X509_get_version(3), a version of more than 64 bits | Nothing | -1, with an error | The same |
+| X509_cmp(3), the order of two certificates | 0 for the same one, and a number that is not 0 | By their digests by SHA-1 | The same |
+| X509_check_host(3), whether a `*` stands for nothing | “they may match part of that label” | It does, beside other characters of a label, and not alone | The same (`CertificateNames.isHost`) |
+| X509_NAME_print_ex(3), the order of two attributes in one set | Nothing | As they stand, and the other way round with `XN_FLAG_DN_REV` | The same |
+| RFC 3279, 2.3.1, a key for RSA whose parameters are not there | “The parameters field MUST have ASN.1 type NULL” | It is a key. `i2d_X509_PUBKEY` writes it as it came, `i2d_PUBKEY` with NULL | The same |
+| RFC 8410, 3, a key on Curve25519 with parameters | “the parameters MUST be absent” | The certificate can be read, and its key can't | The same |
+| RFC 3279, 2.3.2, a key for DSA without parameters | They “are distributed by other means” | The certificate can be read, and its key can't | The same |
+| RFC 5480, 2.2, how a compressed point is written again | Nothing | Compressed (`i2o_ECPublicKey`) | The same (`CertificateKeys.curveKey`) |
+| X.680, a value of the universal class whose number has no type, and EXTERNAL with nothing in it | Nothing of who reads it as ANY | The first is taken when the number is below 2^31, and the second always | The same (`Asn1.isValue`) |
+| OBJ_obj2txt(3), an identifier of more than 586 octets | Nothing | -1, without an error ([`obj_dat.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/objects/obj_dat.c)) | The same (`Objects.text`) |
+| X509_ALGOR_dup(3), the parameters that `X509_ALGOR_set_md` gives a digest | “appropriate values” | NULL, and none for a digest that says so of itself | The same (`Certificates.setDigest`) |
+| X509_get_default_cert_file(3), the paths | “the default path” | `/etc/ssl/cert.pem` and `/etc/ssl/certs` in Node's build for Linux | The same (`CertificateParts.directory`) |
+| RFC 3279, 2.3.5, a curve that has no identifier | An identifier, or the numbers of the curve | Its numbers, for `EC_GROUP` is made so (`ec_group_new_from_data` in [`ec_curve.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/ec/ec_curve.c)) | The same (`Groups.byPlace`) |
+| OBJ_obj2nid(3), an identifier that two objects have | Nothing | The one that a search by halves meets first: {1 3} is 379, `org`, and not 676 | The same, over the same table (`Objects.byIdentifier`) |
 
 ## V8's API
 

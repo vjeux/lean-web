@@ -90,11 +90,15 @@ pub struct Group {
 
 pub struct Tables {
     pub objects: Vec<Object>,
+    /// The objects whose identifier has one number, or none: it has no octets, and they stand in the library's table of identifiers all the same.
+    pub bare: Vec<u64>,
     /// The parts of the library that an error can be of.
     pub parts: Vec<(u64, String)>,
     /// A part, a reason there and its text; the part 0 has those that every part has.
     pub reasons: Vec<(u64, u64, String)>,
     pub verifications: Vec<(u64, String)>,
+    /// An algorithm for signatures, its digest or 0, and the algorithm of its keys.
+    pub signatures: Vec<[u64; 3]>,
     pub digests: Vec<Added>,
     pub null_digest: Vec<u64>,
     pub ciphers: Vec<Added>,
@@ -650,7 +654,7 @@ fn added(unit: &Unit, function: &str, method: &impl Fn(&str) -> Result<Vec<u64>>
 
 /// The objects, by the rules of `crypto/objects/objects.pl` and `crypto/objects/obj_dat.pl`: a line of `objects.txt` has an identifier, whose first word can be the name of another object, a short name and a long one, and
 /// `obj_mac.num` has the number of the object under its name in C.
-fn objects(openssl: &Path) -> Result<Vec<Object>> {
+fn objects(openssl: &Path) -> Result<(Vec<Object>, Vec<u64>)> {
     let read = |file: &str| -> Result<String> {
         let path = openssl.join("crypto/objects").join(file);
         std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))
@@ -681,6 +685,7 @@ fn objects(openssl: &Path) -> Result<Vec<Object>> {
     // What is a single word gets no bytes: `obj_dat.pl` looks for a comma.
     let is_whole = |words: &str| words.split_whitespace().count() > 1;
     let mut out = vec![Object { nid: 0, short: "UNDEF".into(), long: "undefined".into(), arcs: vec![] }];
+    let mut bare = vec![0];
     let (mut module, mut given) = (String::new(), None);
     for line in text.lines() {
         let at = || format!("objects.txt: {line}");
@@ -697,6 +702,9 @@ fn objects(openssl: &Path) -> Result<Vec<Object>> {
             // An alias that has a number is an object too, and the program says `NULL` for each name that it lacks, as a text.
             if let Some(nid) = nids.get(&*name) {
                 let arcs = if is_whole { of.clone() } else { vec![] };
+                if !is_whole {
+                    bare.push(*nid);
+                }
                 out.push(Object { nid: *nid, short: "NULL".into(), long: "NULL".into(), arcs });
             }
             arcs.insert(name, of);
@@ -721,6 +729,9 @@ fn objects(openssl: &Path) -> Result<Vec<Object>> {
         let name = in_c(&format!("{module}{name}"));
         let nid = *nids.get(&*name).with_context(|| format!("{}: no number for `{name}`", at()))?;
         arcs.insert(name, own.clone());
+        if !own.is_empty() && !is_whole(cell(0)) {
+            bare.push(nid);
+        }
         // One without a name of a kind has the other one for both.
         out.push(Object {
             nid,
@@ -730,7 +741,8 @@ fn objects(openssl: &Path) -> Result<Vec<Object>> {
         });
     }
     out.sort_by_key(|own| own.nid);
-    Ok(out)
+    bare.sort_unstable();
+    Ok((out, bare))
 }
 
 /// The names of the files of a directory and of those below it that end like this, by their paths from `root`.
@@ -815,6 +827,40 @@ fn errors(places: &Places) -> Result<(Vec<(u64, String)>, Vec<(u64, u64, String)
         }
     }
     Ok((parts, reasons))
+}
+
+/// What an algorithm for signatures is made of: each line of `crypto/objects/obj_xref.txt` has the names in C of three objects, the second of which can be `undef`. They are sorted by the first one's number, as in the table that
+/// `crypto/objects/objxref.pl` makes.
+fn signatures(openssl: &Path) -> Result<Vec<[u64; 3]>> {
+    let read = |file: &str| -> Result<String> {
+        let path = openssl.join("crypto/objects").join(file);
+        std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))
+    };
+    signatures_of(&read("obj_xref.txt")?, &read("obj_mac.num")?)
+}
+
+fn signatures_of(text: &str, numbers: &str) -> Result<Vec<[u64; 3]>> {
+    let lines = |text: &str| -> Vec<Vec<String>> {
+        let bare = text.lines().map(|line| line.split('#').next().unwrap_or_default());
+        bare.map(|line| line.split_whitespace().map(String::from).collect())
+            .filter(|own: &Vec<_>| !own.is_empty())
+            .collect()
+    };
+    let mut nids: HashMap<String, u64> = HashMap::from([("undef".into(), 0)]);
+    for line in lines(numbers) {
+        let [name, number] = &line[..] else { bail!("obj_mac.num: {}", line.join(" ")) };
+        nids.insert(name.clone(), number.parse()?);
+    }
+    let mut out = Vec::new();
+    for line in lines(text) {
+        let [one, digest, key] = &line[..] else { bail!("obj_xref.txt: {}", line.join(" ")) };
+        let number = |name: &String| {
+            nids.get(name).copied().with_context(|| format!("obj_xref.txt: no number for `{name}`"))
+        };
+        out.push([number(one)?, number(digest)?, number(key)?]);
+    }
+    out.sort_unstable();
+    Ok(out)
 }
 
 /// What `X509_verify_cert_error_string` says of each result of a verification.
@@ -970,11 +1016,14 @@ impl Tables {
         let all_added =
             |file: &str, function: &str| added(&Unit::read(places, file, &[])?, function, &method);
         let (parts, reasons) = errors(places)?;
+        let (objects, bare) = objects(places.openssl)?;
         Ok(Tables {
-            objects: objects(places.openssl)?,
+            objects,
+            bare,
             parts,
             reasons,
             verifications: verifications(places)?,
+            signatures: signatures(places.openssl)?,
             digests: all_added("crypto/evp/c_alld.c", "openssl_add_all_digests_int")?,
             null_digest: method("EVP_md_null")?,
             ciphers: all_added("crypto/evp/c_allc.c", "openssl_add_all_ciphers_int")?,
@@ -984,5 +1033,25 @@ impl Tables {
             curves: curves(places)?,
             groups: groups(places)?,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::signatures_of;
+
+    /// spec 021 FR25: an algorithm for signatures has the numbers of its digest and of its keys' algorithm, and 0 for a digest that is `undef`; they stand in the order of their numbers, and a name without a number is an error.
+    #[test]
+    fn signatures_are_read_by_their_names() {
+        let numbers = "rsa\t6\nmd5\t4 # a remark\nmd5WithRSA\t8\nED25519\t1087\n";
+        let text = "# by hand\n\nED25519\t\t    undef\tED25519\nmd5WithRSA\tmd5\trsa\n";
+        assert_eq!(signatures_of(text, numbers).unwrap(), [[8, 4, 6], [1087, 0, 1087]]);
+        assert!(
+            signatures_of("sha1WithRSA\tmd5\trsa\n", numbers)
+                .unwrap_err()
+                .to_string()
+                .contains("no number for `sha1WithRSA`")
+        );
+        assert!(signatures_of("md5WithRSA\tmd5\n", numbers).is_err());
     }
 }

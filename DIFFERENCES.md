@@ -4850,6 +4850,48 @@ Those about the compressed formats were seen with Node 26.15.1 (zlib 1.4, Brotli
 - **Node** takes a key whose first boundary stands behind 254 other characters on the same line, for OpenSSL reads a line in parts of 254, and one with the letter `é` behind a boundary, whose bytes it takes for spaces.
 - **Tests**: lines 170, 174, 223 and 224 of `NodeHost.Calls.PemTest`.
 
+### A time of a certificate has its seconds and is one of the calendar (RFC 5280 §4.1.2.5.1, X.680 §46 and §47)
+
+- **The standard**: the seconds of a UTCTime and the zone of a GeneralizedTime can be left out by the notation, and months go from 01 to 12, days to the last one of the month and the seconds of a UTCTime to 59. “UTCTime values MUST be expressed in Greenwich Mean Time (Zulu) and MUST include seconds” is asked of the values in a certificate, and nothing says that who reads one has to refuse it.
+- **Node** refuses a certificate with a UTCTime without seconds or a GeneralizedTime without a zone, for OpenSSL looks only whether there are 13 characters, or 15. It takes one with a month 13, a second 60 or a 29th of February in a year that has none.
+- **Tests**: lines 28, 33 and 34 of `NodeHost.Calls.CertificatesTest`, and 84 of `NodeHost.Calls.CertificateEdgesTest`.
+
+### A list in a certificate has one element at least (RFC 5280 §4.1, §4.1.2.4, §4.2.1.6, §4.2.1.12 and §4.2.2.1)
+
+- **The standard**: `Extensions ::= SEQUENCE SIZE (1..MAX) OF Extension`, and so are the sets of a name, `GeneralNames`, `ExtKeyUsageSyntax` and `AuthorityInfoAccessSyntax`.
+- **Node** takes a certificate with an empty list of extensions or an empty set in a name, and gives an empty list for such an extension.
+- **Tests**: lines 13 and 44 of `NodeHost.Calls.CertificatesTest`, and 27, 49 and 57 of `NodeHost.Calls.CertificatePartsTest`.
+
+### A value of an attribute is one of any type (RFC 5280 §4.1.2.4)
+
+- **The standard**: `AttributeValue ::= ANY`, “in general it will be a DirectoryString”.
+- **Node** refuses a certificate in whose names a value is an INTEGER, and one whose value is an OCTET STRING in pieces. OpenSSL has a list of types for it (`ASN1_PRINTABLE`).
+- **Tests**: line 48 of `NodeHost.Calls.CertificatesTest`, and 380 and 396 of `NodeHost.Calls.CertificatePartsTest`.
+
+### An extension is a value of its type and nothing else (RFC 5280 §4.2 and §4.2.1.6)
+
+- **The standard**: “the corresponding ASN.1 DER encoded structure is the value of the octet string extnValue”, an IA5String has characters up to 127, and an ORAddress has its `built-in-standard-attributes`.
+- **Node** reads alternative names with octets behind them, with an octet above 127 in the name of a host, and with an address of X.400 that has nothing in it.
+- **Tests**: lines 13, 31 and 37 of `NodeHost.Calls.CertificatePartsTest`.
+
+### Names are compared by all of their characters (RFC 5280 §7.1, RFC 4518 §2)
+
+- **The standard**: “conforming implementations MUST perform the six-step string preparation algorithm described in [RFC4518] for each attribute of type DirectoryString”, so `É` is `é`, a letter with its accent behind it is the letter with the accent, `ﬁ` is `fi`, a soft hyphen is nothing, and a space that doesn't break a line is a space. A space with a mark behind it is none of those that count as one, and a name with U+FFFD, a private character or one that Unicode 3.2 had not matches none.
+- **Node** folds letters of ASCII alone: `checkIssued` and the search for an issuer say that such a pair of certificates has nothing to do with each other, and take two names with a prohibited character for the same.
+- **Tests**: lines 309, 313, 315, 321 and 323 of `NodeHost.Calls.CertificatePartsTest`, and 49, 51, 53, 55 and 57 of `NodeHost.Calls.CertificateEdgesTest`.
+
+### A public key on a curve isn't in the hybrid form (RFC 5480 §2.2)
+
+- **The standard**: “The public key MUST be rejected if any other value is included in the first octet” than 02, 03 and 04.
+- **Node** takes a key whose point begins with 06 or 07.
+- **Tests**: line 41 of `NodeHost.Calls.CertificateKeysTest`.
+
+### The pieces of a string are of one kind (X.690 §8.6.2.3, §8.6.4 and §8.7.3.2)
+
+- **The standard**: the segments of a string are OCTET STRINGs and those of bits are BIT STRINGs, whose bits follow each other, and an empty string of bits has no bits that are left over.
+- **Node** takes pieces of any kind, and of a signature in two pieces it takes the octet that says how many bits are left over in each for bits of the signature, so that no such certificate is right. A string of bits with nothing but the number 4 in front is one without bits.
+- **Tests**: lines 366, 382, 390 and 398 of `NodeHost.Calls.CertificatePartsTest`, and 98 of `NodeHost.Calls.CertificateEdgesTest`.
+
 ## Khronos Data Format Specification
 
 The reference is the text's sources at commit abe23d00, of Dec 29 2026. A correction is in `subprojects/shaders/spec-data/khronos-data-format/2026-12-29/corrections.txt`, by its table or its piece of code and with the name of its page. It holds for every profile.
