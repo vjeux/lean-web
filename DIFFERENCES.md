@@ -2959,7 +2959,7 @@ The reference is PNG's third edition of June 24 2025. What the browsers do each 
 
 - **The reference**: “It is strongly recommended that when any error is encountered decoders should discard all subsequent frames, stop the animation, and revert to displaying the static image.”
 - **Here**: a frame whose zlib datastream is over ends nothing. It shows the rows that came, and the next frame comes. What ends the animation as before is a datastream that can't be decompressed or is cut off, a filter type that there is none of, and a chunk that is missing or out of order.
-- **Why**: no browser stops there, and pages show such files.
+- **Why**: no browser stops there.
 - **All three browsers** play on: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, run on Jan 2 2027 with 28,549 small files. What they show of such a frame differs, and is in the rows `png/frames-behind-wrong-data` and `png/first-frame-with-a-row-too-few`.
 - **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
 - **Tests**: `animations_go_on_behind_wrong_data`; `tests/profiles/png/frames-behind-wrong-data.case`, `tests/profiles/png/first-frame-with-a-row-too-few.case`, `tests/profiles/png/first-frame-with-too-few-data.case`.
