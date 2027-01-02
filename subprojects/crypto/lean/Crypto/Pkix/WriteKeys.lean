@@ -43,6 +43,14 @@ def writePss (own : PssParameters) : Result ByteArray := do
     (if isDefault own.maskHash then [] else [("maskGenAlgorithm", mask)]) ++
     (if own.saltLength = 20 then [] else [("saltLength", number own.saltLength)])))
 
+/-- The algorithm of a signature for whoever signs, who leaves the parameters of RSA's identifiers in, though a reader takes them without: "the parameters MUST be NULL" (RFC 4055, 5), and for MD5 and SHA-1 "the parameters component of that type SHALL be the ASN.1 type NULL" (RFC 3279, 2.2.1). Those of RSASSA-PSS are as `writePss` has them, without what is the default. -/
+def signatureAlgorithmToWrite (own : AlgorithmIdentifier) : Option (Result SignatureAlgorithm) :=
+  if own.parameters.isNone && (pkcs1Algorithms.lookup own.algorithm).isSome then some (throw ⟨"RFC 4055, 5", "the parameters have to be NULL"⟩)
+  else (signatureAlgorithmOf own).map fun algorithm => do
+    let algorithm ← algorithm
+    if let .pss parameters := algorithm then if own.parameters ≠ some (← writePss parameters) then throw ⟨"RFC 4055, 3.1", "whoever signs leaves out what is the default, and nothing else"⟩
+    return algorithm
+
 /-- Those of RSAES-OAEP. "Implementations that perform encryption MUST omit the hashFunc field when SHA-1 is used", "the maskGenFunc field when MGF1 with SHA-1 is used", and "the pSourceFunc field when a zero length P value
 is used" (RFC 4055, 4.1). -/
 def writeOaep (own : OaepParameters) : Result ByteArray := do

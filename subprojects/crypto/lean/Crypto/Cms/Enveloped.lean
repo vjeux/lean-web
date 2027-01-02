@@ -166,8 +166,8 @@ inductive To where
   /-- "[T]he recipient's public key and the sender's private key are used to generate a pairwise symmetric key": with a key that is made for this message and stands in it, or one of a certificate, by which the two algorithms differ (RFC 5652, 6; RFC 3370, 4.1.1 and 4.1.2). -/
   | agreement (sender : PrivateKey) (certificate : Option Identifier) (ukm : Option ByteArray) (wrap : KeyWrap) (readers : List (Identifier × PublicKey × ByteArray))
   | symmetric (identifier kek : ByteArray) (wrap : KeyWrap) (random : ByteArray)
-  /-- A password with the parameters of PBKDF2 or scrypt, or a key without them (RFC 3211, 1.2.1). -/
-  | password (password : ByteArray) (derivation : Option Derivation) (cipher : ContentCipher) (random : ByteArray)
+  /-- A password with the parameters of PBKDF2 or scrypt, or a key without them (RFC 3211, 1.2.1), and the wrap: that of RFC 3211, 2.3, or one of AES (RFC 3565, 2.5). -/
+  | password (password : ByteArray) (derivation : Option Derivation) (wrap : KeyWrap) (random : ByteArray)
 
 /-- "For each recipient, the encrypted content-encryption key and other recipient-specific information are collected into a RecipientInfo value" (RFC 5652, 6), with the version that it has to have (6.2.1 to 6.2.4). -/
 def To.recipient (own : To) (key : ByteArray) : Result Recipient := do
@@ -205,8 +205,7 @@ def To.recipient (own : To) (key : ByteArray) : Result Recipient := do
     let some wrapped := wrap.wrap kek key random | fails
     -- [RFC 5652: 6.2.3/9, 11]
     return .symmetric 4 identifier {} (← wrap.identifier) wrapped
-  | .password own derivation cipher random =>
-    let wrap := KeyWrap.twice cipher
+  | .password own derivation wrap random =>
     let kek ← match derivation with
       -- [RFC 5652: 6.2.4/10; RFC 3211: 1.2.1/9]
       | none => pure own
@@ -217,10 +216,24 @@ def To.recipient (own : To) (key : ByteArray) : Result Recipient := do
     -- [RFC 5652: 6.2.4/11, 12; RFC 3211: 1.2.1/10, 11]
     return .password 0 (← derivation.mapM (·.identifier)) (← wrap.identifier) wrapped
 
+/-- What an envelope whose content is under AES asks besides of the way to a reader, for a key of so many octets (RFC 3565): a key that both sides agree on is the ephemeral one, "The EnvelopedData keyEncrytionAlgorithm MUST be the id-alg-ESDH algorithm identifier" (2.3); one that was handed out wraps by AES, whose identifiers alone stand there (2.4); and "the KEK MUST be of equal or greater
+length than the CEK" (2.3.2). Of a password's wrap 2.5 says the same as 2.4, and RFC 3211, 2.2 something else, so that whoever asks says which (`docs/open-points.md`). Who reads a message takes what is there. -/
+def To.checkForAes (own : To) (keySize : Nat) : Result Unit := do
+  let isLongEnough : KeyWrap → Bool
+    | .of .aes size _ => keySize ≤ size
+    | _ => true
+  let wrap ← match own with
+    | .transport .. => return
+    | .agreement _ certificate _ wrap _ => if certificate.isSome then throw ⟨"RFC 3565, 2.3", "a key of AES is agreed on by the ephemeral way"⟩ else pure wrap
+    | .symmetric _ _ wrap _ => if wrap matches .of .aes .. then pure wrap else throw ⟨"RFC 3565, 2.4", "a key that was handed out wraps one of AES by AES"⟩
+    | .password _ _ wrap _ => pure wrap
+  if !isLongEnough wrap then throw ⟨"RFC 3565, 2.3.2", "the key that wraps another one is shorter than that one"⟩
+
 /-- An envelope for some readers (RFC 5652, 6), with a key that somebody has drawn: "[t]he same content-encryption algorithm and content-encryption key are used for all recipients" (6.1). [RFC 5652: 6/7; 6.3/1] -/
 def EnvelopedData.make (content key : ByteArray) (cipher : ContentCipher) (to : List To) (type : List Nat := idData) (originator : Option Material := none) (unprotectedAttributes : Option (List Attribute) := none) : Result EnvelopedData := do
   if to.isEmpty then throw ⟨"RFC 5652, 6.1", "an envelope is for somebody"⟩
   checkUnprotected unprotectedAttributes
+  if let .of (.of128 .aes size) _ := cipher then to.forM (·.checkForAes size)
   let key := withParity cipher key
   -- [RFC 5652: 6/18; 6.1/35]
   let some encrypted := cipher.encrypt key content | throw ⟨"RFC 5652, 6.3", "the cipher has no such key"⟩

@@ -1,4 +1,5 @@
 import Crypto.Cms.Inverse
+import Crypto.Test.Rsa
 
 /-!
 # Messages at their limits
@@ -174,7 +175,7 @@ def reader_cases (_ : Unit) : Bool :=
   let isContent (own : Opened) : Bool := match own with | .content _ own => own == text | _ => false
   let isNobody (own : Opened) : Bool := match own with | .notForReader => true | _ => false
   let isFault (rule : String) (own : Opened) : Bool := match own with | .fault why => why.rule == rule | _ => false
-  let to : List To := [.symmetric name kek (.of .aes 16 false) .empty, .password "right".toUTF8 (some derivation) cipher (zeros 12), .password kek none cipher (zeros 12)]
+  let to : List To := [.symmetric name kek (.of .aes 16 false) .empty, .password "right".toUTF8 (some derivation) (.twice cipher) (zeros 12), .password kek none (.twice cipher) (zeros 12)]
   let opened (own : Result Message) (reader : Reader) : Opened := match own >>= (·.write) with
     | .error why => .fault why
     | .ok octets => openEnvelope octets reader
@@ -247,5 +248,40 @@ def identifier_cases (_ : Unit) : Bool :=
   [(idDsa, "RFC 3370, 3.1"), (idEcPublicKey, "RFC 5480, 2.1")].all (fun (id, rule) =>
     breaks rule ({ signer with signatureAlgorithm := { algorithm := id } }.sign (some idData) text) && (signatureOf { algorithm := id } sha256).toBool) &&
   usualCode.parameters.isNone && (macOf usualCode).toOption.any fun hash => hash.digest text == Hash.sha1.digest text
+
+/-- spec 063 FR20: what an envelope under AES asks of the way to its reader (RFC 3565, 2.3 to 2.5): a key that is no shorter than the one that it wraps, AES's wrap for a key that was handed out, the ephemeral agreement, and AES's wrap also for a password, which its reader opens. An envelope under another cipher asks for none of this. -/
+def aes_cases (_ : Unit) : Bool :=
+  let aes (size : Nat) : ContentCipher := .of (.of128 .aes size) (zeros 16)
+  let aria : ContentCipher := .of (.of128 .aria 16) (zeros 16)
+  let made (cipher : ContentCipher) (size : Nat) (to : To) : Result EnvelopedData := EnvelopedData.make text (zeros size) cipher [to]
+  let handed (wrap : KeyWrap) : To := .symmetric .empty (zeros wrap.keySize) wrap .empty
+  let sizes := [16, 24, 32]
+  sizes.all (fun own => sizes.all fun size => [false, true].all fun isPadded =>
+    [handed (.of .aes size isPadded), .password (zeros size) none (.of .aes size isPadded) .empty].all fun to => if own ≤ size then (made (aes own) own to).toBool else breaks "RFC 3565, 2.3.2" (made (aes own) own to)) &&
+  breaks "RFC 3565, 2.4" (made (aes 16) 16 (handed (.of .aria 16 false))) && (made aria 16 (handed (.of .aria 16 false))).toBool && (made (.rc2 128 (zeros 8)) 16 (handed (.of .aes 16 false))).toBool &&
+  (let group : DhParameters := { p := 23, g := 4, q := 11 }
+   let agreed (certificate : Option Identifier) : To := .agreement (.dh group 3) certificate (some (zeros 64)) (.of .aes 16 false) [(.subjectKey .empty, .dh group 9, .empty)]
+   breaks "RFC 3565, 2.3" (made (aes 16) 16 (agreed (some (.subjectKey .empty)))) && (made (aes 16) 16 (agreed none)).toBool && (made aria 16 (agreed (some (.subjectKey .empty)))).toBool) &&
+  (match made (aes 16) 16 (.password "right".toUTF8 (some (.pbkdf2 { salt := zeros 8, iterations := 2 })) (.of .aes 24 false) .empty) with
+    | .error _ => false
+    | .ok own => [("right", true), ("wrong", false)].all fun (password, opens) => match (Message.enveloped own).write.toOption.map (openEnvelope · { passwords := [password.toUTF8] }) with
+      | some (.content _ content) => opens && content == text
+      | _ => !opens)
+
+/-- spec 063 FR20: RSASSA-PSS by whoever signs (RFC 4055, 3.1 and 3.3): a key with parameters only with the same ones and no shorter salt, and an identifier without what is the default and with NULL beside its hash functions. A reader takes the defaults where they stand there. -/
+def pss_cases (_ : Unit) : Bool :=
+  let own (use : RsaUse) : PrivateKey := .rsa use Rsa.pub.e Rsa.made.2.1 Rsa.key
+  let parameters : PssParameters := { hash := .sha256, maskHash := .sha256, saltLength := 10 }
+  let identifier (own : PssParameters) : AlgorithmIdentifier := { algorithm := idRsassaPss, parameters := (writePss own).toOption }
+  let signed (use : RsaUse) (algorithm : AlgorithmIdentifier := identifier parameters) (salt : Nat := 10) (digest : AlgorithmIdentifier := sha256) : Result SignerInfo :=
+    { signer with key := own use, digestAlgorithm := digest, signatureAlgorithm := algorithm, random := zeros salt }.sign (some idData) text
+  let written (octets : Nat) (size : Nat) : AlgorithmIdentifier := { algorithm := idRsassaPss, parameters := some (ofNatBE size octets) }
+  [RsaUse.any, .pss none, .pss (some parameters), .pss (some { parameters with saltLength := 9 })].all (fun use => (signed use >>= (·.verify (some idData) text (half (own use)))).toBool) &&
+  [RsaUse.oaep none, .pss (some { parameters with saltLength := 11 }), .pss (some { parameters with hash := .sha512 }), .pss (some { parameters with maskHash := .sha1 })].all (fun use => breaks "RFC 5652, 5.5" (signed use) &&
+    breaks "RFC 5652, 5.6" (signed .any >>= (·.verify (some idData) text (half (own use))))) &&
+  -- SHA-1, which is left out, by its name; and SHA-256 twice without its NULL.
+  (signed .any (written 0x3000 2) 20 sha1).toBool && breaks "RFC 4055, 3.1" (signed .any (written 0x300da00b300906052b0e03021a0500 15) 20 sha1) && (signatureOf (written 0x300da00b300906052b0e03021a0500 15) sha1).toBool &&
+  (let bare := written 0x302ea00d300b0609608648016503040201a118301606092a864886f70d010108300906052b0e03021a0500a20302010a 48
+   breaks "RFC 4055, 3.1" (signed .any bare) && (signatureOf bare sha256).toBool)
 
 end Crypto.Test.Cms

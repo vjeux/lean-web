@@ -477,7 +477,7 @@ def isSigned : Option Bool := do
 /-- An envelope with a key for its content that somebody has drawn, and what a reader with a password finds in it. -/
 def opened (password : String) : Option String := do
   let cipher : ContentCipher := .of (.of128 .aes 16) (zeros 16)
-  let to : To := .password "open sesame".toUTF8 (some (.pbkdf2 { salt := "salt".toUTF8, iterations := 1000 })) cipher (zeros 12)
+  let to : To := .password "open sesame".toUTF8 (some (.pbkdf2 { salt := "salt".toUTF8, iterations := 1000 })) (.twice cipher) (zeros 12)
   let message ← (EnvelopedData.make "Hello".toUTF8 ("0123456789abcdef".toUTF8) cipher [to] >>= fun own => (Message.enveloped own).write).toOption
   match openEnvelope message { passwords := [password.toUTF8] } with
   | .content _ own => String.fromUTF8? own

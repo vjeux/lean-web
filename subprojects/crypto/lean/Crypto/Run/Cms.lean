@@ -185,9 +185,6 @@ def cmsSign (r : Json) : Answer := do
 
 private def toOf (r : Json) : Except String To := do
   let random := (← optionalBytes r "random").getD .empty
-  let cipher : Except String ContentCipher := do match Cms.contentCipherOf (← algorithmIn r "cipher") with
-    | .ok own => return own
-    | .error why => throw why.what
   let wrap : Except String KeyWrap := do match Cms.keyWrapOf (← algorithmIn r "wrap") with
     | .ok own => return own
     | .error why => throw why.what
@@ -208,7 +205,7 @@ private def toOf (r : Json) : Except String To := do
     let derivation ← ((r.field? "derivation").mapM fun _ => do match Cms.derivationOf (← algorithmIn r "derivation") with
       | .ok own => return own
       | .error why => throw why.what : Except String _)
-    return .password (← bytes r "password") derivation (← cipher) random
+    return .password (← bytes r "password") derivation (← wrap) random
   | other => throw s!"no way to a reader is called `{other}`"
 
 /-- An envelope, encrypted data or authenticated data with a key that the request gives (RFC 5652, 6, 8 and 9), or digested data (7). -/

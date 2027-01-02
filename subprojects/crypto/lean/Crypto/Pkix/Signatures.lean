@@ -70,9 +70,12 @@ def signatureAlgorithmOf (own : AlgorithmIdentifier) : Option (Result SignatureA
   else if let some set := slhDsaSets.lookup id then some do noParameters own "RFC 9909, 3"; return .slhDsa set
   else none
 
-/-- The same for whoever signs, who leaves the parameters of RSA's identifiers in, though a reader takes them without: "the parameters MUST be NULL" (RFC 4055, 5), and for MD5 and SHA-1 "the parameters component of that type SHALL be the ASN.1 type NULL" (RFC 3279, 2.2.1). -/
-def signatureAlgorithmToWrite (own : AlgorithmIdentifier) : Option (Result SignatureAlgorithm) :=
-  if own.parameters.isNone && (pkcs1Algorithms.lookup own.algorithm).isSome then some (throw ⟨"RFC 4055, 5", "the parameters have to be NULL"⟩) else signatureAlgorithmOf own
+/-- Whether an RSA key may be used for RSASSA-PSS with these parameters, by whoever signs and by whoever verifies. One for RSAES-OAEP never is, and one that has parameters for RSASSA-PSS only with the same: "all parameters in the signature structure algorithm identifier MUST match the parameters in the key structure algorithm identifier except the saltLength field. The saltLength
+field in the signature parameters MUST be greater or equal to that in the key parameters field" (RFC 4055, 3.3). -/
+def RsaUse.allowsPss (use : RsaUse) (parameters : PssParameters) : Bool := match use with
+  | .any | .pss none => true
+  | .pss (some of) => of.hash.oid == parameters.hash.oid && of.maskHash.oid == parameters.maskHash.oid && of.saltLength ≤ parameters.saltLength
+  | .oaep _ => false
 
 /-- What can be left open about signatures, for the profiles (spec 063 FR16). -/
 structure SignatureRule where
@@ -101,21 +104,14 @@ def ecdsaVerify (domain : Ec.Domain) (point : Ec.Point) (hash : Hash) (message :
 
 /-- Whether a signature is one of some octets by a key, and that the algorithm may be used with that key.
 
-An RSA key for RSASSA-PSS alone signs with nothing else: "the certificate user MUST only use the certified RSA public key for RSASSA-PSS operations" (RFC 4055, 1.2); and if it has parameters, "all
-parameters in the signature structure algorithm identifier MUST match the parameters in the key structure algorithm identifier except the saltLength field. The saltLength field in the signature
-parameters MUST be greater or equal to that in the key parameters field" (RFC 4055, 3.3). One for RSAES-OAEP or for the agreement of keys signs nothing.
+An RSA key for RSASSA-PSS alone signs with nothing else: "the certificate user MUST only use the certified RSA public key for RSASSA-PSS operations" (RFC 4055, 1.2); and if it has parameters, only with these (`RsaUse.allowsPss`). One for RSAES-OAEP or for the agreement of keys signs nothing.
 
 DSA's key needs its parameters, which can come from the issuer's key (`PublicKey.inherit`). -/
 def verifies (rule : SignatureRule) (key : PublicKey) (algorithm : SignatureAlgorithm) (message : ByteArray) (signature : List Bool) : Bool :=
   let own := bytesOfBits signature
   signature.length % 8 = 0 && match algorithm, key with
   | .pkcs1 digest, .rsa .any key => Rsa.pkcs1Verify key digest message own rule.takesAbsent
-  | .pss parameters, .rsa use key =>
-    let isAllowed := match use with
-      | .any | .pss none => true
-      | .pss (some of) => of.hash.oid == parameters.hash.oid && of.maskHash.oid == parameters.maskHash.oid && of.saltLength ≤ parameters.saltLength
-      | .oaep _ => false
-    isAllowed && Rsa.pssVerify key parameters.hash.hash (.mgf1 parameters.maskHash.hash) message own parameters.saltLength
+  | .pss parameters, .rsa use key => use.allowsPss parameters && Rsa.pssVerify key parameters.hash.hash (.mgf1 parameters.maskHash.hash) message own parameters.saltLength
   | .dsa hash, .dsa (some domain) y => (pairOf "Dss-Sig-Value" own).any (Dsa.verify domain hash y message)
   | .ecdsa hash, .ec .any _ _ => match key.point?, pairOf "ECDSA-Sig-Value" own with
     | some (domain, point), some (r, s) => ecdsaVerify domain point hash message r s

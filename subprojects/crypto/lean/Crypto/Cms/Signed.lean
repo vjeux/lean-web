@@ -48,6 +48,7 @@ def signatureToWrite (own digest : AlgorithmIdentifier) : Result SignatureAlgori
   if own.algorithm = idDsa || own.algorithm = idEcPublicKey then throw ⟨if own.algorithm = idDsa then "RFC 3370, 3.1" else "RFC 5480, 2.1", "this is the identifier of a key, and a signature has another one"⟩
   -- [RFC 3370: 3.2/17]
   if own.parameters.isNone && (own.algorithm = rsaEncryption || (pkcs1Algorithms.lookup own.algorithm).isSome) then throw ⟨"RFC 3370, 3.2", "the parameters have to be NULL"⟩
+  if let some own := signatureAlgorithmToWrite own then discard own
   signatureOf own digest
 
 /-! ## Verification -/
@@ -163,9 +164,7 @@ def signWith (algorithm : SignatureAlgorithm) (key : PrivateKey) (message : Byte
   match algorithm, key with
   -- [RFC 3370: 3.2/18]
   | .pkcs1 digest, .rsa .any _ _ key => Rsa.pkcs1Sign key digest message
-  | .pss parameters, .rsa use _ _ key => match use with
-    | .oaep _ => none
-    | _ => if random.size = parameters.saltLength then Rsa.pssSign key parameters.hash.hash (.mgf1 parameters.maskHash.hash) message random else none
+  | .pss parameters, .rsa use _ _ key => if use.allowsPss parameters && random.size = parameters.saltLength then Rsa.pssSign key parameters.hash.hash (.mgf1 parameters.maskHash.hash) message random else none
   | .dsa hash, .dsa (some domain) x => (Dsa.sign domain hash x (toNatBE random) message).bind pair
   | .ecdsa hash, .ec .any curve key => do
     let domain ← curve.domain?
