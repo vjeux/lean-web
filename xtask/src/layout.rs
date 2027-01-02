@@ -136,6 +136,8 @@ pub struct Suite {
     /// The most time for a case.
     #[serde(default = "seconds")]
     pub seconds: u64,
+    /// The most time for a case that the cycle does not wait for: those that its expectations list as cut short run before a release, with this (spec 004 FR10).
+    pub release: Option<u64>,
     /// The most memory for the executable, in MiB.
     #[serde(default = "megabytes")]
     pub megabytes: u64,

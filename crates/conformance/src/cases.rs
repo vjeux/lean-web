@@ -12,6 +12,7 @@
 //! landing = ["sha2"]          # what a landing runs; everything without it, and nothing with []
 //! seconds = 60                # the most time for a case, and the most memory of the program
 //! megabytes = 2048
+//! release = 7200              # the most time for the cases that the cycle does not wait for, when there are such
 //! ```
 
 use std::borrow::Cow;
@@ -366,6 +367,8 @@ fn run(suites: &[&dyn Suite], arguments: impl Iterator<Item = String>) -> Result
             // What all runners may have together, by what each had the last time.
             "--together" => options.shared = Some(number(value()?)?),
             "--landing" => options.occasion = Occasion::Landing,
+            // Only what the expectations list as cut short, with the time that it has before a release.
+            "--release" => options.occasion = Occasion::Release,
             "--if-present" => options.if_present = true,
             "--last" => options.last = true,
             "--resume" => options.resume = true,
@@ -557,6 +560,28 @@ done
         assert_eq!(landing.counts.values().sum::<usize>(), 2);
         // The cycle has all but the one that is known to stop at a limit.
         let cycle = place.run(&Some_, &[]).unwrap();
+        assert_eq!(crate::show_counts(&cycle.counts), "5 runs: 2 pass, 1 fail, 1 crash, 1 skip");
+    }
+
+    /// spec 004 FR10: a case that is cut short in the cycle runs before a release, and no other does. What passes there is listed as `release`, and the cycle leaves it out from then on.
+    #[test]
+    fn long_cases_run_before_a_release() {
+        let place = Place::new("long");
+        place.run(&CASES, &["--update"]).unwrap();
+        let written = || std::fs::read_to_string(place.0.join("expectations/latest.txt")).unwrap();
+        assert!(written().contains("timeout: limit: output size\n  b/big\n"));
+        // It has an answer there.
+        let program = PROGRAM.replace("{\"limit\":\"output size\"}", "{\"is\":1}");
+        std::fs::write(place.0.join("program"), program).unwrap();
+        let release = place.run(&CASES, &["--release", "--update"]).unwrap();
+        assert_eq!(crate::show_counts(&release.counts), "1 run: 1 pass");
+        assert!(
+            written()
+                .contains("release: passes with the release's budget, and not with the cycle's\n  b/big\n")
+        );
+        let again = place.run(&CASES, &["--release"]).unwrap();
+        assert_eq!((again.counts.values().sum::<usize>(), again.unexpected, again.stale), (1, 0, 0));
+        let cycle = place.run(&CASES, &[]).unwrap();
         assert_eq!(crate::show_counts(&cycle.counts), "5 runs: 2 pass, 1 fail, 1 crash, 1 skip");
     }
 

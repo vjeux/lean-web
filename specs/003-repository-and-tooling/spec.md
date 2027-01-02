@@ -446,6 +446,7 @@ inputs = ["<input>", …]                # each says so in its used-by; none wit
 landing = ["<slice>", …]               # what a landing runs; everything without this, and nothing with []
 seconds = 60                           # the most time for a case, and the most memory of the program:
 megabytes = 2048                       #   these are the values without the two
+release = 7200                         # the most time for the cases that the cycle does not wait for, which run before a release (spec 004 FR10); without this there are none
 together = 18000                       # the most memory that all of it took at once in a landing, for one that takes more than 3,000 MB
 reads = ["tests/profiles/<text>/", …]  # what it opens of the checkout beside its crate's manifest, its expectations, its own `tests/` and its inputs: a file, or a directory with `/`
 writes = ["<directory>", …]            # where it writes beside target/conformance/; a landing that runs it keeps nothing else (spec 004, Annex D)
@@ -514,7 +515,7 @@ Git ignores all of them, and all of them can be deleted: the next command makes 
 | `target/mutate/<entry>/` | a copy of the Lean that the runners of an entry's suites have, with every single mutation in it, its build, and the report of what came of each (spec 004 Annex A); beside it, what each suite was asked and said | `mutate` | nothing but the next `mutate`, for the modules that are the same |
 | `target/stock/<program>-<hash>` | a program of `xtask/lean/`, compiled by stock Lean, with the hash of what it is made of | `axioms`, `callers`, `compare-builds`, and a test | the same |
 | `target/conformance/<suite>-<set>.jsonl` | every result of the suite's last run (spec 004 Annex A), with a `-` for the `/` of a sub-project's suite; `<suite>-<set>.other-runner.jsonl` for a run with `--runner`. While a run goes on, each result is in `….jsonl.part` as soon as it is known | `conformance` | `--last`, `--report`; the part, `--resume` |
-| `target/conformance/<suite>-<set>.summary.json` | what a sub-project's suite comes to: the counts, and the reasons of what is unexpected | its crate's program | `conformance`, the cycle |
+| `target/conformance/<suite>-<set>.summary.json` | what a suite comes to: the counts, and the reasons of what is unexpected; `….release.summary.json` of what the cycle's budget cuts short, and `….summary.expected.json` of what is expected without a run | its crate's program, and `conformance` for test262 | `conformance`, the cycle, the release's report; the last one `coverage` |
 | `target/conformance/<suite>-<set>.whole.json` | every run that a sub-project's suite has, by the first parts of their names: how many are expected to pass, and what the others say | its crate's program, `--whole` | `next`, `units-first`, `coverage` |
 | `target/conformance/protocol/` | the small programs that a runner has to answer before a suite runs (spec 004 FR18) | `conformance` | the runner |
 | `target/differential/<engine>/<seed>.js` | the programs of the last search that show a difference, as small as they got; `work/` beside them has what the runners share, and `target/differential/profiles/work/` what those of `profiles` do | `differential`, `profiles` | people, `--case`, the cycle |

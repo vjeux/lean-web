@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use anyhow::{Context as _, Result};
-use conformance::{Status, Summary};
+use conformance::{Occasion, Status, Summary};
 use serde::Serialize;
 
 use crate::commits::labelled;
@@ -30,6 +30,8 @@ pub struct Report {
     pub checks: BTreeMap<String, Went>,
     /// For each suite and version set: its runs by status, and what those that do not pass say, with how many say it.
     pub suites: BTreeMap<String, BTreeMap<String, Runs>>,
+    /// The same of what the cycle's budget cuts short, which ran with the release's, for each suite that has such runs (spec 004 FR10).
+    pub long_runs: BTreeMap<String, BTreeMap<String, Runs>>,
     /// For each text whose mutations were tried, how many there are, and how many nothing noticed.
     pub mutations: BTreeMap<String, Mutations>,
     /// For each requirement that a commit since the last release says how far it is, what the last such line says.
@@ -152,23 +154,27 @@ fn of(repo: &Repo, sets: &[String], began: u64) -> Result<Report> {
     let times = std::fs::read_to_string(repo.path(TIMES)).unwrap_or_default();
     report.checks = serde_json::from_str(&times).unwrap_or_default();
     let tree = crate::tree::Tree::load(repo)?;
-    let names = suites::SUITES
-        .iter()
-        .map(ToString::to_string)
-        .chain(own_suites::all(&tree)?.into_iter().map(|own| own.name));
-    for suite in names {
-        for set in sets {
-            let Ok(Summary { counts, unexpected, reasons, .. }) = suites::last_summary(repo, &suite, set)
-            else {
-                report.missing.push(format!("{suite} with `{set}`: it wrote no summary"));
-                continue;
-            };
-            let reasons = reasons.iter().map(|reason| (reason.cause.to_string(), reason.runs)).collect();
-            report
-                .suites
-                .entry(suite.clone())
-                .or_default()
-                .insert(set.clone(), Runs { counts, unexpected, reasons });
+    let ours = suites::SUITES.iter().map(|suite| (suite.to_string(), true));
+    let own = own_suites::all(&tree)?;
+    let own = own.into_iter().map(|own| (own.name.clone(), own.has_long_cases()));
+    for (suite, has_long) in ours.chain(own) {
+        let all = [(Occasion::Cycle, true, ""), (Occasion::Release, has_long, ", its long runs")];
+        for (occasion, _, what) in all.into_iter().filter(|(_, is_one, _)| *is_one) {
+            for set in sets {
+                let Ok(Summary { counts, unexpected, reasons, .. }) =
+                    suites::last_summary(repo, &suite, set, occasion)
+                else {
+                    report.missing.push(format!("{suite} with `{set}`{what}: it wrote no summary"));
+                    continue;
+                };
+                let reasons = reasons.iter().map(|reason| (reason.cause.to_string(), reason.runs)).collect();
+                let place =
+                    if occasion == Occasion::Release { &mut report.long_runs } else { &mut report.suites };
+                place
+                    .entry(suite.clone())
+                    .or_default()
+                    .insert(set.clone(), Runs { counts, unexpected, reasons });
+            }
         }
     }
     for (entry, record) in crate::measures::all_mutated(&tree)? {
@@ -234,8 +240,15 @@ mod tests {
         .unwrap();
         std::fs::create_dir_all(repo.path("target/conformance")).unwrap();
         let summary = r#"{"unexpected":0,"stale":0,"counts":{"pass":6374,"fail":8},"reasons":[]}"#;
-        std::fs::write(suites::summary_file(repo, "test262", "latest"), summary).unwrap();
+        std::fs::write(suites::summary_file(repo, "test262", "latest", Occasion::Cycle), summary).unwrap();
+        // What the cycle cuts short is apart from the whole suite, and is missed where nobody ran it.
+        let missed = |report: &Report| report.missing.iter().any(|what| what.contains("its long runs"));
+        assert!(missed(&of(repo, &["latest".to_string()], 1).unwrap()));
+        let long = r#"{"unexpected":0,"stale":0,"counts":{"pass":12},"reasons":[]}"#;
+        std::fs::write(suites::summary_file(repo, "test262", "latest", Occasion::Release), long).unwrap();
         let report = of(repo, &["latest".to_string()], 1).unwrap();
+        assert!(!missed(&report));
+        assert_eq!(report.long_runs["test262"]["latest"].counts[&Status::Pass], 12);
         assert_eq!(report.checks["test262"].megabytes, 44423);
         assert_eq!(report.suites["test262"]["latest"].counts[&Status::Pass], 6374);
         assert_eq!(report.requirements["spec 002 FR11"], "complete");

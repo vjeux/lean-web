@@ -207,6 +207,11 @@ impl OwnSuite {
         self.entry.together
     }
 
+    /// Whether some of its cases may take longer than the cycle waits, and have a time of their own before a release.
+    pub fn has_long_cases(&self) -> bool {
+        self.entry.release.is_some()
+    }
+
     /// Whose it is, when its crate says so.
     pub fn subsystem(&self) -> Option<&str> {
         self.entry.subsystem.as_deref()
@@ -256,10 +261,11 @@ impl OwnSuite {
         self.is_built(repo)?;
         let (tree, versions) = (Tree::load(repo)?, Versions::load(&repo.root)?);
         let set = versions.set(set)?;
+        let summary = suites::summary_file(repo, &self.name, set.name, settings.occasion);
         let call = self.call(repo, set, &settings)?;
         // Started by cargo it could be built from what its place does not have.
         if !programs::are_built(repo) {
-            return Ok(Verdict::pass_if(self.goes_well(repo, call, set.name)?));
+            return Ok(Verdict::pass_if(self.goes_well(repo, call, &summary)?));
         }
         let given = self.opens(set)?;
         let parts = given.parts(repo, &tree, &call)?;
@@ -275,11 +281,11 @@ impl OwnSuite {
         }
         let known: Vec<&str> = tree.files.keys().chain(&tree.binary).map(String::as_str).collect();
         let Some((inside, _made)) = given.place(repo)?.around(&repo.root, &known, &call)? else {
-            return Ok(Verdict::pass_if(self.goes_well(repo, call, set.name)?));
+            return Ok(Verdict::pass_if(self.goes_well(repo, call, &summary)?));
         };
-        let is_good = self.goes_well(repo, inside, set.name)?;
+        let is_good = self.goes_well(repo, inside, &summary)?;
         if let Some(number) = number.filter(|_| is_good) {
-            let says = suites::last_summary(repo, &self.name, set.name)?.says();
+            let says = suites::read_summary(&summary)?.says();
             passed::keep(repo, &self.name, &number, &suites::origin(repo), &says, each)?;
         }
         Ok(Verdict::pass_if(is_good))
@@ -334,24 +340,27 @@ impl OwnSuite {
         self.is_built(repo)?;
         let versions = Versions::load(&repo.root)?;
         let call = self.call(repo, versions.set(set)?, &settings)?;
-        self.summary(repo, call, set)
+        self.summary(repo, call, &suites::summary_file(repo, &self.name, set, settings.occasion))
     }
 
     /// The call of its crate that runs these, by its executable as it is built.
     fn call(&self, repo: &Repo, set: VersionSet<'_>, settings: &Settings) -> Result<Command> {
-        let layout::Suite { runner, seconds, megabytes, .. } = &self.entry;
+        let layout::Suite { runner, seconds, release, megabytes, .. } = &self.entry;
+        let is_release = settings.occasion == Occasion::Release;
+        let seconds = release.filter(|_| is_release).unwrap_or(*seconds);
         ensure!(settings.steps.is_none(), "{} has no steps: --seconds is what stops a case", self.name);
         let mut command = self.command(repo, set)?;
         command.args(["--origin", &suites::origin(repo)]);
         command.arg("--runner").arg(repo.path(lake::PROGRAMS).join(runner));
         command.arg("--log").arg(&settings.log);
-        let seconds = settings.seconds.unwrap_or(*seconds * IN_A_CROWD).to_string();
+        let seconds = settings.seconds.unwrap_or(seconds * IN_A_CROWD).to_string();
         // As many runners as there are processors for, and as many of them at once as the memory is enough for, by what each run had the last time and not by what it may have.
         let (jobs, together) = (settings.jobs.to_string(), (processes::free_memory() / 10 * 9).to_string());
         command.args(["--seconds", &seconds, "--megabytes", &megabytes.to_string()]);
         command.args(["--jobs", &jobs, "--together", &together]);
         let flags = [
             ("--landing", settings.occasion == Occasion::Landing && !settings.update),
+            ("--release", is_release),
             ("--if-present", settings.if_present),
             ("--last", settings.last),
             ("--resume", settings.resume),
@@ -403,7 +412,9 @@ impl OwnSuite {
         self.kept(repo, tree, set, "expected", || {
             let mut command = self.command(repo, set)?;
             command.arg("--expected");
-            self.summary(repo, command, set.name)
+            // Beside that of its last run: nothing ran here, and the report of a release has only what did.
+            let file = suites::summary_file(repo, &self.name, set.name, Occasion::Cycle);
+            self.summary(repo, command, &file.with_extension("expected.json"))
         })
     }
 
@@ -477,18 +488,17 @@ impl OwnSuite {
         Ok(command)
     }
 
-    /// Run such a call, and read what it says at the end.
-    fn summary(&self, repo: &Repo, command: Command, set: &str) -> Result<Summary> {
-        self.goes_well(repo, command, set)?;
-        suites::last_summary(repo, &self.name, set)
+    /// Run such a call, and read what it says at the end, which it writes into this file.
+    fn summary(&self, repo: &Repo, command: Command, file: &Path) -> Result<Summary> {
+        self.goes_well(repo, command, file)?;
+        suites::read_summary(file)
     }
 
     /// Run such a call, and say whether that went well: nothing is unexpected, and no line of the expectations untrue.
-    fn goes_well(&self, repo: &Repo, mut command: Command, set: &str) -> Result<bool> {
-        let summary = suites::summary_file(repo, &self.name, set);
-        command.arg("--summary").arg(&summary);
+    fn goes_well(&self, repo: &Repo, mut command: Command, summary: &Path) -> Result<bool> {
+        command.arg("--summary").arg(summary);
         std::fs::create_dir_all(repo.path("target/conformance")).context("creating target/conformance")?;
-        places::goes_well(&mut command, &summary).with_context(|| format!("running {}", self.name))
+        places::goes_well(&mut command, summary).with_context(|| format!("running {}", self.name))
     }
 }
 

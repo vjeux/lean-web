@@ -72,8 +72,8 @@ struct Check {
     id: String,
     name: String,
     line: Line,
-    /// The suite that it runs: what goes wrong in one has reasons, each to search for.
-    suite: Option<String>,
+    /// The suite that it runs, and with which budget: what goes wrong in one has reasons, each to search for.
+    suite: Option<(String, Occasion)>,
     /// Where it leaves the cases that it finds, for one that looks for new ones. What those show was there before and says nothing about this commit: it is reported, and does not make the cycle red.
     searches: Option<String>,
     /// The ids of the checks that make what it reads, without which it cannot run.
@@ -94,16 +94,41 @@ impl Check {
         Check { id, name, line, suite, searches, after, behind, is_alone: false, processors: 1, memory }
     }
 
-    /// All of a suite. `of` begins the ids of what it needs.
-    fn of_suite(of: &str, suite: &str, set: &str, together: Option<u64>) -> Check {
-        let line = ["conformance", suite, "--budget", occasion().name(), "--versions", set];
-        let id = format!("{}-{set}", suite.replace('/', "-"));
+    /// All of a suite, or, with the release's budget, what the cycle cuts short of it. `of` begins the ids of what it needs.
+    fn of_suite(of: &str, suite: &str, set: &str, together: Option<u64>, occasion: Occasion) -> Check {
+        let line = ["conformance", suite, "--budget", occasion.name(), "--versions", set];
+        let (long, name) = match occasion {
+            Occasion::Release => ("-long", format!("{suite}: long runs")),
+            _ => ("", suite.to_string()),
+        };
+        let id = format!("{}{long}-{set}", suite.replace('/', "-"));
         // It starts as many runners at once as what it gets is enough for, by what each run had the last time. test262 has the longest runs, and needs most.
         let most = if suite == "test262" { takes::MOST_OF_TEST262 } else { takes::MOST_OF_A_SUITE };
         let (processors, memory) = (usize::MAX, Memory::Fills(most.max(together.unwrap_or_default())));
         let needs = [PROGRAMS, BUILD].map(|what| format!("{of}{what}"));
-        let check = Check::new(&id, suite, Line::xtask(&line)).after(&needs.each_ref().map(String::as_str));
-        Check { suite: Some(suite.to_string()), ..check.with(processors, memory) }
+        let check = Check::new(&id, &name, Line::xtask(&line)).after(&needs.each_ref().map(String::as_str));
+        Check { suite: Some((suite.to_string(), occasion)), ..check.with(processors, memory) }
+    }
+
+    /// The suites with the cycle's budget, each in full; and before a release also what that cuts short, where a suite has such runs (spec 004 FR10).
+    fn of_suites(
+        of: &str,
+        set: &str,
+        own_suites: &[&OwnSuite],
+        with_test262: bool,
+        is_release: bool,
+    ) -> Vec<Check> {
+        let ours = suites::SUITES.iter().filter(|_| with_test262).map(|suite| (*suite, None, true));
+        let own = own_suites.iter().map(|own| (own.name.as_str(), own.together(), own.has_long_cases()));
+        let all: Vec<(&str, Option<u64>, bool)> = ours.chain(own).collect();
+        let check = |(suite, together, _): &(&str, Option<u64>, bool), occasion| {
+            Check::of_suite(of, suite, set, *together, occasion)
+        };
+        let long = all.iter().filter(|(.., has_long)| is_release && *has_long);
+        all.iter()
+            .map(|own| check(own, Occasion::Cycle))
+            .chain(long.map(|own| check(own, Occasion::Release)))
+            .collect()
     }
 
     fn of_search(of: &str, name: &str, line: &[&str], found: String) -> Check {
@@ -263,9 +288,9 @@ impl Check {
             return Ok((vec![], 0));
         }
         let (found, all) = match (&self.suite, self.id.as_str()) {
-            (Some(suite), _) => {
-                let reasons = suites::last_summary(repo, suite, set)?.reasons;
-                (of_reasons(suite, set, &reasons), reasons.len())
+            (Some((suite, occasion)), _) => {
+                let reasons = suites::last_summary(repo, suite, set, *occasion)?.reasons;
+                (of_reasons(suite, set, *occasion, &reasons), reasons.len())
             }
             (_, "replay") => {
                 let refused = replay::last_refused(repo)?;
@@ -307,8 +332,14 @@ fn searches(of: &str, set: &str, comparisons: &[OwnComparison]) -> Vec<Check> {
     of_node.chain(of_crates).collect()
 }
 
-/// Every check, with the suites on a version set, those of the sub-projects too. Each is a command of its own, and all of them run beside each other as the steps of a landing do: one after the other they took hours (Jan 1 2027), and a cycle is to begin whenever `main` has moved (spec 007 FR2).
-fn checks(set: &str, own_suites: &[OwnSuite], comparisons: &[OwnComparison], apart: &[&str]) -> Vec<Check> {
+/// Every check, with the suites on a version set, those of the sub-projects too, and before a release with the long runs. Each is a command of its own, and all of them run beside each other as the steps of a landing do: one after the other they took hours (Jan 1 2027), and a cycle is to begin whenever `main` has moved (spec 007 FR2).
+fn checks(
+    set: &str,
+    own_suites: &[OwnSuite],
+    comparisons: &[OwnComparison],
+    apart: &[&str],
+    is_release: bool,
+) -> Vec<Check> {
     let check = Check::new;
     let takes = |megabytes: u64| Memory::Takes(megabytes);
     // Whoever starts one of these programs beside others finds it built.
@@ -366,8 +397,7 @@ fn checks(set: &str, own_suites: &[OwnSuite], comparisons: &[OwnComparison], apa
     // A landing compares it with its base; here, that every text can be counted.
     let coverage = check("coverage", "coverage", Line::xtask(&["coverage"]));
     checks.push(coverage.after(&[PROGRAMS]).with(12, takes(takes::COUNTS)));
-    checks.extend(suites::SUITES.iter().map(|suite| Check::of_suite("", suite, set, None)));
-    checks.extend(own_suites.iter().map(|suite| Check::of_suite("", &suite.name, set, suite.together())));
+    checks.extend(Check::of_suites("", set, &own_suites.iter().collect::<Vec<_>>(), true, is_release));
     add_apart(&mut checks, apart);
     checks.extend(alone("", &[], &of_all));
     checks
@@ -432,13 +462,9 @@ fn checks_of(
     checks.push(of_texts(&of, &name("replay from a text"), libraries));
     let readmes = own("readmes", "its README", Line::xtask(&["readmes", sub_project]));
     checks.push(readmes.after(&[&build]).with(16, takes(takes::EXAMPLES)));
-    let is_own = |suite: &&OwnSuite| suite.name.starts_with(&format!("{sub_project}/"));
-    checks.extend(
-        own_suites
-            .iter()
-            .filter(is_own)
-            .map(|suite| Check::of_suite(&of, &suite.name, set, suite.together())),
-    );
+    let own: Vec<&OwnSuite> =
+        own_suites.iter().filter(|suite| suite.name.starts_with(&format!("{sub_project}/"))).collect();
+    checks.extend(Check::of_suites(&of, set, &own, false, false));
     checks.extend(alone(&of, libraries, &name));
     checks
 }
@@ -468,23 +494,15 @@ impl Probe {
 /// How many seconds of each cycle look for differences that nobody knows.
 const SEARCH: &str = "60";
 
-/// What the suites run with: the cycle's budget, or the release's in a release check, which is a cycle for each version set with that budget.
-static OCCASION: std::sync::OnceLock<Occasion> = std::sync::OnceLock::new();
-
-fn occasion() -> Occasion {
-    *OCCASION.get().unwrap_or(&Occasion::Cycle)
-}
-
-/// `cargo xtask full-check --release`: a cycle for each version set, each suite with the release's budget, and then the report of all of it (spec 004 FR10, Annex D; spec 007 FR11).
+/// `cargo xtask full-check --release`: a cycle for each version set, with the release's budget also for what the cycle's cuts short, and then the report of all of it (spec 004 FR10, Annex D; spec 007 FR11).
 pub fn release(repo: &Repo, args: &Args) -> Result<Verdict> {
-    ensure!(OCCASION.set(Occasion::Release).is_ok(), "the budget is chosen once");
     let versions = Versions::load(&repo.root)?;
     let sets: Vec<String> = versions.sets().map(|set| set.name.to_string()).collect();
     let started = crate::clock::seconds()?;
     let mut verdicts = Vec::new();
     for set in &sets {
         println!("== the release check of the version set `{set}`");
-        verdicts.push((set.clone(), run(repo, args, set)?));
+        verdicts.push((set.clone(), run(repo, args, set, true)?));
     }
     let report = crate::release::write(repo, &sets, started)?;
     println!("{report}");
@@ -500,7 +518,7 @@ const PROBES: usize = 12;
 
 /// One probe for each reason that runs of a suite gave: the runs that say the same were probably broken
 /// together, and one of them stands for all.
-fn of_reasons(suite: &str, set: &str, reasons: &[Reason]) -> Vec<Probe> {
+fn of_reasons(suite: &str, set: &str, occasion: Occasion, reasons: &[Reason]) -> Vec<Probe> {
     let probe = |Reason { cause, runs, test }: &Reason| Probe {
         what: format!("{suite}: {runs} runs: {cause}\n  tried with {test}"),
         line: Line::xtask(&[
@@ -509,7 +527,7 @@ fn of_reasons(suite: &str, set: &str, reasons: &[Reason]) -> Vec<Probe> {
             test,
             "--if-present",
             "--budget",
-            occasion().name(),
+            occasion.name(),
             "--versions",
             set,
         ]),
@@ -541,11 +559,11 @@ fn of_modules(refused: &[String]) -> Vec<Probe> {
 
 pub fn cycle(repo: &Repo, args: &Args) -> Result<Verdict> {
     let set = args.value("versions").unwrap_or(versions::DEFAULT_SET).to_string();
-    run(repo, args, &set)
+    run(repo, args, &set, false)
 }
 
-/// The cycle on one version set.
-fn run(repo: &Repo, args: &Args, set: &str) -> Result<Verdict> {
+/// The cycle on one version set, or what a release has of it.
+fn run(repo: &Repo, args: &Args, set: &str, is_release: bool) -> Result<Verdict> {
     let git = |args: &[&str]| repo::output(repo.command("git").args(args));
     let changes = git(&["status", "--porcelain"])?;
     ensure!(
@@ -579,7 +597,8 @@ fn run(repo: &Repo, args: &Args, set: &str) -> Result<Verdict> {
                     .next()
                     .is_some()
             };
-            checks(set, &own_suites, &comparisons, &deps::apart().filter(has_begun).collect::<Vec<_>>())
+            let apart: Vec<&str> = deps::apart().filter(has_begun).collect();
+            checks(set, &own_suites, &comparisons, &apart, is_release)
         }
         Some(name) => {
             let known: Vec<&str> = layout::SUB_PROJECTS.iter().map(|(name, _)| *name).collect();
@@ -825,7 +844,7 @@ mod tests {
     /// suite with its larger budget, and each of its command lines is one that exists.
     #[test]
     fn the_cycle_has_every_check() {
-        let checks = checks("latest", &[], &[], &deps::apart().collect::<Vec<_>>());
+        let checks = checks("latest", &[], &[], &deps::apart().collect::<Vec<_>>(), false);
         let ids: BTreeSet<&str> = checks.iter().map(|check| check.id.as_str()).collect();
         assert_eq!(ids.len(), checks.len(), "two checks share a reference");
         for id in crate::gates::landing_checks().chain(["inputs-latest", "replay-text", "compare-builds"]) {
@@ -845,6 +864,31 @@ mod tests {
             assert!(matches!(cli::parse(COMMANDS, words), Ok(Request::Run(..))), "{words:?}");
             assert!(words[0] != "conformance" || words.contains(&"cycle".to_string()), "{words:?}");
         }
+    }
+
+    /// spec 004 FR10: a release check has each suite as the cycle has it, and besides, with the release's budget, what the cycle cuts short: of test262 and of each suite that says how long such a case may take. Each of its command lines is one that exists.
+    #[test]
+    fn a_release_runs_every_suite_and_what_was_cut_short() {
+        let manifest = "[package]\nname = \"net-tests\"\n[package.metadata.suites.a]\nrunner = \"r\"\n[package.metadata.suites.b]\nrunner = \"r\"\nrelease = 60\n";
+        let tree = Tree::of(&[("subprojects/net/crates/net-tests/Cargo.toml", manifest)]);
+        let own = own_suites::all(&tree).unwrap();
+        let of = |is_release: bool| -> Vec<Vec<String>> {
+            let all = checks("latest", &own, &[], &[], is_release);
+            check_needs(&all);
+            let words = |check: &Check| match &check.line {
+                Line::Xtask(words) | Line::Cargo(words) => words.clone(),
+            };
+            all.iter().filter(|check| check.suite.is_some()).map(words).collect()
+        };
+        let with = |budget: &str, all: &[Vec<String>]| -> Vec<String> {
+            all.iter().filter(|words| words[3] == budget).map(|words| words[1].clone()).collect()
+        };
+        let (cycle, release) = (of(false), of(true));
+        assert_eq!(with("cycle", &cycle), ["test262", "net/a", "net/b"]);
+        assert_eq!(with("cycle", &release), with("cycle", &cycle));
+        assert!(with("release", &cycle).is_empty());
+        assert_eq!(with("release", &release), ["test262", "net/b"]);
+        assert!(release.iter().all(|words| matches!(cli::parse(COMMANDS, words), Ok(Request::Run(..)))));
     }
 
     /// What the checks say of each other: no two have a name or an id together, whoever is waited for is there, and nobody waits for themselves.
@@ -874,7 +918,7 @@ mod tests {
     /// spec 004 FR10: the tests of `cargo xtask` run as on other days too, each of which there is.
     #[test]
     fn the_cycle_tests_on_other_days() {
-        let all = checks("latest", &[], &[], &[]);
+        let all = checks("latest", &[], &[], &[], false);
         let check = all.iter().find(|check| check.id == "other-days").unwrap();
         let Line::Xtask(words) = &check.line else { panic!("{check:?}") };
         assert!(words.first().is_some_and(|word| word == "tests") && words.last().unwrap() == "xtask");
@@ -891,7 +935,7 @@ mod tests {
         let own = own_suites::tests::suites(&[("codecs", "a")]);
         let tree = Tree::load(&Repo::find().unwrap()).unwrap();
         let comparisons = own_comparisons::all(&tree).unwrap();
-        let mut all = checks("latest", &own, &comparisons, &apart);
+        let mut all = checks("latest", &own, &comparisons, &apart, false);
         let mut searches = searches("", "latest", &comparisons);
         behind_builds(&mut searches, &all);
         all.extend(searches);
@@ -960,7 +1004,7 @@ mod tests {
     #[test]
     fn the_cycle_of_a_sub_project_is_its_own() {
         let own = own_suites::tests::suites(&[("codecs", "a"), ("net", "b"), ("net", "c")]);
-        let whole = checks("latest", &own, &[], &[]);
+        let whole = checks("latest", &own, &[], &[], false);
         for (name, libraries) in layout::SUB_PROJECTS {
             let packages = ["tables", "vectors"].map(str::to_string);
             let all = checks_of(name, "latest", &packages, &own, &[]).into_iter();
@@ -1022,7 +1066,7 @@ mod tests {
             Reason { cause: Cause::of(&verdict, None, 0).unwrap(), runs, test: test.into() }
         };
         let reasons = [reason("x", 9, "a/b.js"), reason("y", 1, "c.js")];
-        let mut probes = of_reasons("test262", "latest", &reasons);
+        let mut probes = of_reasons("test262", "latest", Occasion::Cycle, &reasons);
         assert_eq!(probes[0].what, "test262: 9 runs: fail: x\n  tried with a/b.js");
         probes.extend(of_modules(&["Ecma.Laws".to_string()]));
         assert_eq!(probes.len(), 3);
@@ -1041,7 +1085,7 @@ mod tests {
             assert!(args.flag("if-present") && args.positional.iter().any(|a| a == subject), "{words:?}");
         }
         let many: Vec<Reason> = (0..PROBES + 5).map(|i| reason(&i.to_string(), 1, "a.js")).collect();
-        assert_eq!(of_reasons("test262", "latest", &many).len(), PROBES);
+        assert_eq!(of_reasons("test262", "latest", Occasion::Cycle, &many).len(), PROBES);
     }
 
     /// spec 004 FR10, spec 002 FR13: a commit is bad when the probe ends there as it did here. One where

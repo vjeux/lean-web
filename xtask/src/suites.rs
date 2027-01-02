@@ -2,7 +2,7 @@
 //! The suites are in `crates/conformance`; this file gives them the version set's inputs, the built
 //! runner and the limits.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use anyhow::{Context as _, Result, bail, ensure};
@@ -70,8 +70,8 @@ pub fn conformance(repo: &Repo, args: &Args) -> Result<Verdict> {
     let is_measuring = update && occasion == Occasion::Release;
     ensure!(is_measuring || args.value("why").is_none(), "--why is for `--budget release --update`");
     ensure!(
-        own.is_none() || occasion != Occasion::Release,
-        "{suite} has no steps, and one budget for all runs"
+        occasion != Occasion::Release || own.as_ref().is_none_or(own_suites::OwnSuite::has_long_cases),
+        "{suite} has one time for all cases: its crate names no `release`, the most seconds of those that the cycle does not wait for"
     );
     let resume = args.flag("resume");
     ensure!(
@@ -99,26 +99,30 @@ pub fn conformance(repo: &Repo, args: &Args) -> Result<Verdict> {
         None => test262(repo, set, settings)?,
     };
     if is_ours && suite == "test262" {
-        write_summary(repo, suite, set, &summary)?;
+        write_summary(repo, suite, set, occasion, &summary)?;
     }
     Ok(Verdict::pass_if(summary.unexpected == 0))
 }
 
-/// How the last run of a suite went, which the program of its crate writes, and this one for test262: whoever has started it as a process of its own reads it there.
-pub fn summary_file(repo: &Repo, suite: &str, set: &str) -> PathBuf {
-    repo.path(format!("target/conformance/{}-{set}.summary.json", suite.replace('/', "-")))
+/// How the last run of a suite went, which the program of its crate writes, and this one for test262: whoever has started it as a process of its own reads it there. What ran with the release's budget is not the whole suite, and has a file of its own, as its log has.
+pub fn summary_file(repo: &Repo, suite: &str, set: &str, occasion: Occasion) -> PathBuf {
+    let before = if occasion == Occasion::Release { ".release" } else { "" };
+    repo.path(format!("target/conformance/{}-{set}{before}.summary.json", suite.replace('/', "-")))
 }
 
-fn write_summary(repo: &Repo, suite: &str, set: &str, summary: &Summary) -> Result<()> {
-    let file = summary_file(repo, suite, set);
+fn write_summary(repo: &Repo, suite: &str, set: &str, occasion: Occasion, summary: &Summary) -> Result<()> {
+    let file = summary_file(repo, suite, set, occasion);
     std::fs::write(&file, serde_json::to_string(summary)?)
         .with_context(|| format!("writing {}", file.display()))
 }
 
 /// That of the last run.
-pub fn last_summary(repo: &Repo, suite: &str, set: &str) -> Result<Summary> {
-    let file = summary_file(repo, suite, set);
-    let text = std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?;
+pub fn last_summary(repo: &Repo, suite: &str, set: &str, occasion: Occasion) -> Result<Summary> {
+    read_summary(&summary_file(repo, suite, set, occasion))
+}
+
+pub fn read_summary(file: &Path) -> Result<Summary> {
+    let text = std::fs::read_to_string(file).with_context(|| format!("reading {}", file.display()))?;
     serde_json::from_str(&text).with_context(|| format!("reading {}", file.display()))
 }
 

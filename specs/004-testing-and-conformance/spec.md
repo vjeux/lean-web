@@ -64,7 +64,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 
   Annex D has the steps of each. How far a run goes in a landing, in the cycle and in a release is data with its reason, in `tests/expectations/<suite>/budgets.toml`. The expectations are written with the cycle's budget. A run that passes there with more steps than a landing waits for is listed as `long`; a landing leaves it to the cycle, and so it does with one that is listed there as out of memory. A run that does not end there either is listed as `timeout`, and only an update that names it or its directory runs it again. Whoever leaves runs out says how many.
 
-  What the cycle's budget cuts short, `cargo xtask conformance <suite> --budget release` runs with the release's, or with the limit that `tests/long-runs.toml` has for its test (spec 001 FR10), and it runs nothing else. With `--update` it writes how each ends: `release` for one that passes there, `named` for one that passes with a limit of its own, and `<status>-release` or `<status>-named` for one that ends otherwise (Annex A). The first two count as passing, in `coverage` and everywhere else: they reach their result within the budget that spec 001 FR10 gives them. Without `--update` each is held to its line. The cycle leaves all of them out and says how many. The release check (item 3) MUST run every one of them again, so that none stays unrun across a release, and a release MUST NOT claim a run that did not pass there. The largest such group is test262's `built-ins/RegExp/property-escapes`: each of its tests goes over all code points one by one, which L0 cannot do in the cycle's budget, and spec 030's compiled algorithms can.
+  What the cycle's budget cuts short, `cargo xtask conformance <suite> --budget release` runs with the release's, or with the limit that `tests/long-runs.toml` has for its test (spec 001 FR10), and it runs nothing else. The suite of a crate has no steps and one time for each case; one whose manifest says `release`, a longer time, has such cases too (`long_cases_run_before_a_release`), and any other refuses that budget. With `--update` it writes how each ends: `release` for one that passes there, `named` for one that passes with a limit of its own, and `<status>-release` or `<status>-named` for one that ends otherwise (Annex A). The first two count as passing, in `coverage` and everywhere else: they reach their result within the budget that spec 001 FR10 gives them. Without `--update` each is held to its line. The cycle leaves all of them out and says how many. The release check (item 3) MUST run every one of them again, so that none stays unrun across a release, and a release MUST NOT claim a run that did not pass there. The largest such group is test262's `built-ins/RegExp/property-escapes`: each of its tests goes over all code points one by one, which L0 cannot do in the cycle's budget, and spec 030's compiled algorithms can.
 
   Readers of texts, generators and builds that one command starts from many threads MUST share what is there of the memory (`xtask/src/room.rs`): each says in its manifest what it takes at the most with all that it starts (`takes`, spec 003 Annex B), three quarters of what is free are given away to them, and one waits as long as so much is not left. One that starts a program for each processor is told how many it has, so that it gets fewer where there is little memory. One that takes more than it says is named, with how much. On Dec 31 2026 a count of 28 branches took two machines down before that: it had 139 GB at the most, 128 of these in `node-source` and the clangs that it starts.
 
@@ -132,6 +132,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR10 | `a_program_has_the_features_of_the_whole_workspace` | integration, unit |
 | FR10 | `a_program_hears_what_it_has` | integration, unit |
 | FR10 | `a_program_runs_as_on_another_day` | integration, unit |
+| FR10 | `a_release_runs_every_suite_and_what_was_cut_short` | integration, unit |
 | FR10 | `a_release_runs_what_was_cut_short` | integration, unit |
 | FR10 | `a_runner_has_no_memory_before_its_program_begins` | integration, unit |
 | FR10 | `a_share_is_what_was_said` | integration, unit |
@@ -157,6 +158,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR10 | `landing_map_covers_the_repository` | integration, unit |
 | FR10 | `landing_plan_follows_the_map` | integration, unit |
 | FR10 | `lent_inputs_stay_as_they_are` | integration, unit |
+| FR10 | `long_cases_run_before_a_release` | integration, unit |
 | FR10 | `long_runs_do_not_go_all_at_once` | integration, unit |
 | FR10 | `long_runs_give_way_where_there_is_no_room` | integration, unit |
 | FR10 | `long_runs_have_to_pass` | integration, unit |
@@ -603,10 +605,10 @@ What fails is searched for. A check that fails becomes probes, command lines tha
 
 `--sub-project <name>` leaves out the other parts' libraries, crates, suites and comparisons.
 
-**A release check** runs on the commit of the release: a cycle for every version set; every comparison for an hour; every run that is listed as `timeout`, with the release's budget; `versions --check`; `bench`; `mutate`. It writes one report, `target/check/release.json`, and the notes of a release have no number that is not in it (spec 007 FR11):
+**A release check** runs on the commit of the release: a cycle for every version set, with its budget; every comparison for an hour; every run that the cycle's budget cuts short, with the release's, as checks of their own beside the suites in full (`a_release_runs_every_suite_and_what_was_cut_short`); `versions --check`; `bench`; `mutate`. It writes one report, `target/check/release.json`, and the notes of a release have no number that is not in it (spec 007 FR11):
 
 - the commit, the version sets, what `fetch --latest` finds newer than the pins, and each check with its time and its memory;
-- for each suite and version set, the runs by status and by reason: the skips with their reasons, and the runs that are timeouts with the release's budget too, each with the steps that it took;
+- for each suite and version set, the runs by status and by reason: the skips with their reasons; apart from these, those that the cycle cuts short, as they end with the release's budget (`long_runs`), each timeout with the steps that it took;
 - the programs of `tests/profiles/` that a profile does `not yet` do, by profile;
 - the benchmarks: the rows that lose and those that were not measured first, and each scenario that is 5% slower than at the last release, with why, which a commit since then says in a line `Slower: <scenario>: <why>`;
 - the mutations that no run noticed, by algorithm and step;
