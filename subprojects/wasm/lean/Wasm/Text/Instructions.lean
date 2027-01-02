@@ -27,27 +27,43 @@ def Around.orZero (I : Around) (s : Space) (nodes : List Node) : P (Idx × List 
   if isIndex nodes then I.index s nodes else pure (0, nodes)
 
 /-- What is behind a prefix that is part of a keyword, as in `offset=8`. -/
-def behind? (pre : String) (text : String) : Option (List Char) := if text.startsWith pre then some (text.toList.drop pre.length) else none
+def behind? (pre : String) (text : String) : Option (List Char) := if pre.toList <+: text.toList then some (text.toList.drop pre.toList.length) else none
 
-/-- `Tmemarg_`: an offset and an alignment, each of which can be left out. -/
+/-- `Toffset`, which is 0 where it is left out. -/
+def offsetOf (nodes : List Node) : P (U64 × List Node) :=
+  match nodes with
+  | .atom ⟨text, .word, source⟩ :: rest => match behind? "offset=" text with
+    | some digits => match unsigned? 64 digits with
+      | some (some n) => pure (n, rest)
+      | some none => fail (.indexRange 64) source
+      | none => fail (misplaced text) source
+    | none => pure (0, nodes)
+  | _ => pure (0, nodes)
+
+/-- `Talign_`: of which power of 2 it is. Where it is left out, it is as large as the access. -/
+def alignOf (natural : Nat) (nodes : List Node) : P (Nat × List Node) :=
+  match nodes with
+  | .atom ⟨text, .word, source⟩ :: rest => match behind? "align=" text with
+    | some digits => match unsigned? 64 digits with
+      | some (some n) => if n ≠ 0 ∧ 2 ^ n.toNat.log2 = n.toNat then pure (n.toNat.log2, rest) else fail .alignment source
+      | some none => fail (.indexRange 64) source
+      | none => fail (misplaced text) source
+    | none => pure (natural.log2, nodes)
+  | _ => pure (natural.log2, nodes)
+
+/-- `Tmemarg_` -/
 def memarg (natural : Nat) (nodes : List Node) : P (MemArg × List Node) := do
-  let (offset, rest) ← match nodes with
-    | .atom ⟨text, .word, source⟩ :: rest => match behind? "offset=" text with
-      | some digits => match unsigned? 64 digits with
-        | some (some n) => pure (n, rest)
-        | some none => fail (.indexRange 64) source
-        | none => fail (misplaced text) source
-      | none => pure (0, nodes)
-    | _ => pure (0, nodes)
-  let (align, rest) ← match rest with
-    | .atom ⟨text, .word, source⟩ :: more => match behind? "align=" text with
-      | some digits => match unsigned? 64 digits with
-        | some (some n) => if n ≠ 0 ∧ 2 ^ n.toNat.log2 = n.toNat then pure (n.toNat.log2, more) else fail .alignment source
-        | some none => fail (.indexRange 64) source
-        | none => fail (misplaced text) source
-      | none => pure (natural.log2, rest)
-    | _ => pure (natural.log2, rest)
+  let (offset, rest) ← offsetOf nodes
+  let (align, rest) ← alignOf natural rest
   pure (⟨BitVec.ofNat 32 align, offset⟩, rest)
+
+/-- Whether a word with this prefix stands there. -/
+def placeOf (pre : String) : List Node → Bool
+  | .atom ⟨text, .word, _⟩ :: _ => (behind? pre text).isSome
+  | _ => false
+
+/-- Whether `offset=…` or `align=…` stands there. -/
+def isPlace (nodes : List Node) : Bool := placeOf "offset=" nodes || placeOf "align=" nodes
 
 /-- Whether a number stands there, of any type. -/
 def isLiteral : List Node → Bool
@@ -64,33 +80,39 @@ def literal {α : Type} (read : List Char → Option (Option α)) (nodes : List 
   | nodes => unexpected nodes
 
 /-- Exactly `n` numbers of a type, with the bytes of each. -/
-def lanes (bytes : List Char → Option (Option (List Byte))) (n : Nat) (nodes : List Node) : P (List (List Byte) × List Node) := do
+def lanes (bytes : List Char → Option (Option (List Byte))) (n : Nat) (nodes : List Node) : P (List (List Byte) × List Node) :=
   let there := nodes.takeWhile fun node => isLiteral [node]
-  if there.length ≠ n then fail .laneLiterals ((nodes.head?.map Node.source).getD [])
-  pure (← there.mapM fun node => do pure (← literal bytes [node]).1, nodes.drop n)
+  if there.length = n then do let all ← there.mapM fun node => do { let (b, _) ← literal bytes [node]; pure b }; pure (all, nodes.drop n)
+  else fail .laneLiterals ((nodes.head?.map Node.source).getD [])
 
-/-- `Ti16`, the lanes of `i16x8`. -/
-def i16? (text : List Char) : Option (Option U16) := integer? 16 text
+/-- The bytes of an integer, and of a floating-point number. -/
+def integerBytes? (N : Nat) (text : List Char) : Option (Option (List Byte)) := (integer? N text).map (·.bind (Spec.ibytes_ N))
+def floatBytes? (N : Nat) (text : List Char) : Option (Option (List Byte)) := (float? N text).map (·.bind (Spec.fbytes_ N))
+
+/-- How many lanes a vector of this shape has, and what reads one of them. -/
+def lanesOf? : String → Option (Nat × (List Char → Option (Option (List Byte))))
+  | "i8x16" => some (16, integerBytes? 8)
+  | "i16x8" => some (8, integerBytes? 16)
+  | "i32x4" => some (4, integerBytes? 32)
+  | "i64x2" => some (2, integerBytes? 64)
+  | "f32x4" => some (4, floatBytes? 32)
+  | "f64x2" => some (2, floatBytes? 64)
+  | _ => none
 
 /-- The vector with these bytes, which are as many as it has. -/
 def vectorOf (bytes : List Byte) : Option I128 := Spec.inv_ibytes_ 128 bytes
 
-/-- `v128.const` -/
-def vector (nodes : List Node) : P (Instr × List Node) := do
-  let ints (N : Nat) (text : List Char) := (integer? N text).map (·.bind (Spec.ibytes_ N))
-  let floats (N : Nat) (text : List Char) := (float? N text).map (·.bind (Spec.fbytes_ N))
-  let (n, read, rest) ← match nodes with
-    | .atom ⟨"i8x16", .word, _⟩ :: rest => pure (16, ints 8, rest)
-    | .atom ⟨"i16x8", .word, _⟩ :: rest => pure (8, fun text => (i16? text).map (·.bind (Spec.ibytes_ 16)), rest)
-    | .atom ⟨"i32x4", .word, _⟩ :: rest => pure (4, ints 32, rest)
-    | .atom ⟨"i64x2", .word, _⟩ :: rest => pure (2, ints 64, rest)
-    | .atom ⟨"f32x4", .word, _⟩ :: rest => pure (4, floats 32, rest)
-    | .atom ⟨"f64x2", .word, _⟩ :: rest => pure (2, floats 64, rest)
-    | nodes => unexpected nodes
-  let (bytes, rest') ← lanes read n rest
-  match vectorOf (Spec.concat_ bytes) with
-  | some c => pure (.VCONST .V128 c, rest')
-  | none => unexpected rest
+/-- `v128.const`, whose bytes are those of its lanes. -/
+def vector (nodes : List Node) : P (Instr × List Node) :=
+  match nodes with
+  | .atom ⟨text, .word, _⟩ :: rest => match lanesOf? text with
+    | some (n, read) => do
+      let (bytes, rest') ← lanes read n rest
+      match vectorOf (Spec.concat_ bytes) with
+      | some c => pure (.VCONST .V128 c, rest')
+      | none => unexpected rest
+    | none => unexpected nodes
+  | _ => unexpected nodes
 
 /-- The lanes of `i8x16.shuffle`. -/
 def shuffleLanes : (n : Nat) → (acc : List LaneIdx) → List Node → P (List LaneIdx × List Node)
@@ -102,74 +124,86 @@ def labelList (I : Around) : (fuel : Nat) → (acc : List Idx) → List Node →
   | 0, acc, nodes => pure (acc, nodes)
   | n + 1, acc, nodes => if isIndex nodes then do let (l, rest) ← I.index .labelidx nodes; labelList I n (l :: acc) rest else pure (acc, nodes)
 
+/-- An index that can be left out where it counts tables or memories. -/
+def Around.operand (I : Around) (s : Space) (nodes : List Node) : P (Idx × List Node) := if s.isOptional then I.orZero s nodes else I.index s nodes
+
+/-- The memory in front of a place in it and of a lane. One number alone is the lane. -/
+def Around.memoryBeforeLane (I : Around) (nodes : List Node) : P (Idx × List Node) :=
+  if isIndex nodes = true ∧ (isIndex (nodes.drop 1) = true ∨ isPlace (nodes.drop 1) = true) then I.index .memidx nodes else pure (0, nodes)
+
+/-- Two indices. -/
+def Around.both (I : Around) (s_1 s_2 : Space) (f : Idx → Idx → Instr) (nodes : List Node) : P (Instr × List Node) := do
+  let (x, rest) ← I.index s_1 nodes
+  let (y, rest) ← I.index s_2 rest
+  pure (f x y, rest)
+
+/-- What stands behind a keyword with this row. -/
+def byRow (I : Around) (nodes : List Node) : Row → P (Instr × List Node)
+  | .alone i => pure (i, nodes)
+  | .index s f => do let (x, rest) ← I.operand s nodes; pure (f x, rest)
+  | .indices s_1 s_2 f =>
+    -- `table.copy` and `memory.copy` have both indices or none, `table.init` and `memory.init` can leave out the first one.
+    if s_1.isOptional ∧ s_2 = s_1 ∧ isIndex nodes = false then pure (f 0 0, nodes)
+    else if s_1.isOptional ∧ s_2 ≠ s_1 ∧ isIndex (nodes.drop 1) = false then do let (y, rest) ← I.index s_2 nodes; pure (f 0 y, rest)
+    else I.both s_1 s_2 f nodes
+  | .field f => do
+    let (x, rest) ← I.index .typeidx nodes
+    let (i, rest) ← index "field" ((I.scope.fields[x.toNat]?).getD []) rest
+    pure (f x i, rest)
+  | .lane f => do let (i, rest) ← natural 8 nodes; pure (f i, rest)
+  | .memory k f => do
+    let (x, rest) ← I.orZero .memidx nodes
+    let (ao, rest) ← memarg k rest
+    pure (f x ao, rest)
+  | .memoryLane k f => do
+    let (x, rest) ← I.memoryBeforeLane nodes
+    let (ao, rest) ← memarg k rest
+    let (i, rest) ← natural 8 rest
+    pure (f x ao i, rest)
+
+/-- A label and two reference types. -/
+def Around.cast (I : Around) (f : Idx → RefType → RefType → Instr) (nodes : List Node) : P (Instr × List Node) := do
+  let (l, rest) ← I.index .labelidx nodes
+  let (rt_1, rest) ← reftype I.scope rest
+  let (rt_2, rest) ← reftype I.scope rest
+  pure (f l rt_1 rt_2, rest)
+
+/-- The instructions whose operands no other has. -/
+def byHand (I : Around) (word : String) (source : List Char) (nodes : List Node) : P (Instr × List Node) := do
+  match word with
+  | "select" => do
+    let (results, rest) ← groups "result" (valtype I.scope) nodes.length [] nodes
+    if results.any (·.2.isSome) then unexpected nodes
+    else pure (.SELECT (if (group? "result" nodes).isSome then some (results.map (·.1)) else none), rest)
+  | "br_table" => do
+    let (ls, rest) ← labelList I (nodes.length + 1) [] nodes
+    match ls with
+    | [] => unexpected nodes
+    | l :: ls => pure (.BR_TABLE ls.reverse l, rest)
+  | "br_on_cast" => I.cast .BR_ON_CAST nodes
+  | "br_on_cast_fail" => I.cast .BR_ON_CAST_FAIL nodes
+  | "call_indirect" => do let (x, rest) ← I.orZero .tableidx nodes; let (y, rest) ← typeuseUnnamed I.scope rest; pure (.CALL_INDIRECT x (.IDX y), rest)
+  | "return_call_indirect" => do let (x, rest) ← I.orZero .tableidx nodes; let (y, rest) ← typeuseUnnamed I.scope rest; pure (.RETURN_CALL_INDIRECT x (.IDX y), rest)
+  | "ref.null" => do let (ht, rest) ← heaptype I.scope nodes; pure (.REF_NULL ht, rest)
+  | "ref.test" => do let (rt, rest) ← reftype I.scope nodes; pure (.REF_TEST rt, rest)
+  | "ref.cast" => do let (rt, rest) ← reftype I.scope nodes; pure (.REF_CAST rt, rest)
+  | "array.new_fixed" => do let (x, rest) ← I.index .typeidx nodes; let (n, rest) ← natural 32 rest; pure (.ARRAY_NEW_FIXED x n, rest)
+  | "i32.const" => do let (c, rest) ← literal (integer? 32) nodes; pure (.CONST .I32 c, rest)
+  | "i64.const" => do let (c, rest) ← literal (integer? 64) nodes; pure (.CONST .I64 c, rest)
+  | "f32.const" => do let (c, rest) ← literal (float? 32) nodes; pure (.CONST .F32 c, rest)
+  | "f64.const" => do let (c, rest) ← literal (float? 64) nodes; pure (.CONST .F64 c, rest)
+  | "v128.const" => vector nodes
+  | "i8x16.shuffle" => do
+    let (is, rest) ← shuffleLanes 16 [] nodes
+    if isIndex rest then fail .laneIndices ((rest.head?.map Node.source).getD [])
+    else if h : Instr.VSHUFFLE_ok ⟨.X .I8 ⟨16, by decide⟩ (by decide), by decide⟩ is then pure (.VSHUFFLE _ is h, rest) else fail .laneIndices source
+  | _ => fail (misplaced word) source
+
 /-- A plain instruction, whose keyword is `word`. -/
-def plain (I : Around) (word : String) (source : List Char) (nodes : List Node) : P (Instr × List Node) := do
+def plain (I : Around) (word : String) (source : List Char) (nodes : List Node) : P (Instr × List Node) :=
   match rowOf[word]? with
-  | some row => match row with
-    | .alone i => pure (i, nodes)
-    | .index s f => do
-      let (x, rest) ← if s = .tableidx ∨ s = .memidx then I.orZero s nodes else I.index s nodes
-      pure (f x, rest)
-    | .indices s_1 s_2 f => do
-      -- `table.copy` and `memory.copy` have both indices or none, `table.init` and `memory.init` can leave out the first one.
-      if s_1 = .tableidx ∨ s_1 = .memidx then
-        if ¬isIndex nodes ∧ s_2 = s_1 then pure (f 0 0, nodes)
-        else if s_2 ≠ s_1 ∧ ¬isIndex (nodes.drop 1) then do let (y, rest) ← I.index s_2 nodes; pure (f 0 y, rest)
-        else do let (x, rest) ← I.index s_1 nodes; let (y, rest) ← I.index s_2 rest; pure (f x y, rest)
-      else do let (x, rest) ← I.index s_1 nodes; let (y, rest) ← I.index s_2 rest; pure (f x y, rest)
-    | .field f => do
-      let (x, rest) ← I.index .typeidx nodes
-      let (i, rest) ← index "field" ((I.scope.fields[x.toNat]?).getD []) rest
-      pure (f x i, rest)
-    | .lane f => do let (i, rest) ← natural 8 nodes; pure (f i, rest)
-    | .memory k f => do
-      let (x, rest) ← I.orZero .memidx nodes
-      let (ao, rest) ← memarg k rest
-      pure (f x ao, rest)
-    | .memoryLane k f => do
-      -- One number alone is the lane.
-      let (x, rest) ← if isIndex nodes ∧ (isIndex (nodes.drop 1) ∨ isPlace (nodes.drop 1)) then I.index .memidx nodes else pure (0, nodes)
-      let (ao, rest) ← memarg k rest
-      let (i, rest) ← natural 8 rest
-      pure (f x ao i, rest)
-  | none => match word with
-    | "select" => do
-      let (results, rest) ← groups "result" (valtype I.scope) nodes.length [] nodes
-      if results.any (·.2.isSome) then unexpected nodes
-      pure (.SELECT (if (group? "result" nodes).isSome then some (results.map (·.1)) else none), rest)
-    | "br_table" => do
-      let (ls, rest) ← labelList I nodes.length [] nodes
-      match ls with
-      | [] => unexpected nodes
-      | l :: ls => pure (.BR_TABLE ls.reverse l, rest)
-    | "br_on_cast" => cast .BR_ON_CAST
-    | "br_on_cast_fail" => cast .BR_ON_CAST_FAIL
-    | "call_indirect" => do let (x, rest) ← I.orZero .tableidx nodes; let (y, rest) ← typeuseUnnamed I.scope rest; pure (.CALL_INDIRECT x (.IDX y), rest)
-    | "return_call_indirect" => do let (x, rest) ← I.orZero .tableidx nodes; let (y, rest) ← typeuseUnnamed I.scope rest; pure (.RETURN_CALL_INDIRECT x (.IDX y), rest)
-    | "ref.null" => do let (ht, rest) ← heaptype I.scope nodes; pure (.REF_NULL ht, rest)
-    | "ref.test" => do let (rt, rest) ← reftype I.scope nodes; pure (.REF_TEST rt, rest)
-    | "ref.cast" => do let (rt, rest) ← reftype I.scope nodes; pure (.REF_CAST rt, rest)
-    | "array.new_fixed" => do let (x, rest) ← I.index .typeidx nodes; let (n, rest) ← natural 32 rest; pure (.ARRAY_NEW_FIXED x n, rest)
-    | "i32.const" => do let (c, rest) ← literal (integer? 32) nodes; pure (.CONST .I32 c, rest)
-    | "i64.const" => do let (c, rest) ← literal (integer? 64) nodes; pure (.CONST .I64 c, rest)
-    | "f32.const" => do let (c, rest) ← literal (float? 32) nodes; pure (.CONST .F32 c, rest)
-    | "f64.const" => do let (c, rest) ← literal (float? 64) nodes; pure (.CONST .F64 c, rest)
-    | "v128.const" => vector nodes
-    | "i8x16.shuffle" => do
-      let (is, rest) ← shuffleLanes 16 [] nodes
-      if isIndex rest then fail .laneIndices ((rest.head?.map Node.source).getD [])
-      if h : Instr.VSHUFFLE_ok ⟨.X .I8 ⟨16, by decide⟩ (by decide), by decide⟩ is then pure (.VSHUFFLE _ is h, rest) else fail .laneIndices source
-    | _ => fail (misplaced word) source
-where
-  /-- Whether `offset=…` or `align=…` stands there. -/
-  isPlace : List Node → Bool
-    | .atom ⟨text, .word, _⟩ :: _ => text.startsWith "offset=" || text.startsWith "align="
-    | _ => false
-  cast (f : Idx → RefType → RefType → Instr) : P (Instr × List Node) := do
-    let (l, rest) ← I.index .labelidx nodes
-    let (rt_1, rest) ← reftype I.scope rest
-    let (rt_2, rest) ← reftype I.scope rest
-    pure (f l rt_1 rt_2, rest)
+  | some row => byRow I nodes row
+  | none => byHand I word source nodes
 
 /-- The context in a block: its label comes first. A name that is there already means this block from now on. -/
 def Around.inBlock (I : Around) (name : Option Name) : Around :=
@@ -185,32 +219,70 @@ def catches (I : Around) : (fuel : Nat) → (acc : List Catch) → List Node →
     | .list _ (.atom ⟨"catch_all_ref", .word, _⟩ :: inside) :: rest => do let (l, more) ← I.index .labelidx inside; done more; catches I n (.CATCH_ALL_REF l :: acc) rest
     | nodes => pure (acc.reverse, nodes)
 
+/-- Whether a token is a keyword, a number or a reserved word. -/
+def Token.isWord (t : Token) : Bool := match t.kind with | .word => true | _ => false
+
+/-- What a block that waits for its `end` is, as far as it is read. -/
+inductive Form where
+  /-- Nothing but `end` can follow: a `block`, a `loop`, a `try_table`, and what stands behind `else` and `catch_all`. -/
+  | last (close : List Instr → Instr)
+  /-- An `if` in front of its `else`. -/
+  | first (bt : BlockType)
+  /-- A legacy `try` in front of its clauses. -/
+  | tried (bt : BlockType)
+  /-- The clause of a legacy `try` for this tag, with what it tries and the clauses before, the last one first. -/
+  | caught (bt : BlockType) (body : List Instr) (before : List Clause) (x : TagIdx)
+
+namespace Form
+
+/-- What `end` makes of it, with the instructions in front of it. -/
+def close (is : List Instr) : Form → Instr
+  | .last f => f is
+  | .first bt => .IF_ELSE bt is []
+  | .tried bt => .TRY bt is []
+  | .caught bt body before x => .TRY bt body (.CATCH x is :: before).reverse
+
+/-- What `else` makes of it. -/
+def withElse (is : List Instr) : Form → Option Form
+  | .first bt => some (.last (.IF_ELSE bt is))
+  | _ => none
+
+/-- What `catch` makes of it, for a tag. -/
+def withCatch (is : List Instr) : Form → Option (TagIdx → Form)
+  | .tried bt => some (.caught bt is [])
+  | .caught bt body before y => some (.caught bt body (.CATCH y is :: before))
+  | _ => none
+
+/-- What `catch_all` makes of it. -/
+def withCatchAll (is : List Instr) : Form → Option Form
+  | .tried bt => some (.last fun js => .TRY bt is [.CATCH_ALL js])
+  | .caught bt body before y => some (.last fun js => .TRY bt body (.CATCH_ALL js :: .CATCH y is :: before).reverse)
+  | _ => none
+
+/-- What `delegate` makes of it, for a label. -/
+def withDelegate (is : List Instr) : Form → Option (LabelIdx → Instr)
+  | .tried bt => some (.TRY_DELEGATE bt is)
+  | _ => none
+
+end Form
+
 /-- A block that waits for its `end`. -/
 structure Open where
   around : Around
   name : Option Name
   /-- The instructions before it, the last one first. -/
-  before : List Instr := []
-  /-- What the block is, with the instructions in it. -/
-  close : List Instr → Instr
-  /-- What it is once an `else` came, for an `if`. -/
-  withElse : Option (List Instr → List Instr → Instr) := none
-  /-- What it is with clauses behind these instructions, for a legacy `try` that can have more of them. -/
-  withClauses : Option (List Instr → List Clause → Instr) := none
-  /-- What it is with `delegate` behind them, for a legacy `try` without clauses. -/
-  withDelegate : Option (List Instr → LabelIdx → Instr) := none
+  before : List Instr
+  form : Form
 
-/-- The head of a block: its label and its type, and the clauses of a `try_table`. -/
-def head (I : Around) (word : String) (nodes : List Node) : P (Open × List Node) := do
-  let (name, rest) := id? nodes
-  let (bt, rest) ← blocktype I.scope rest
-  let block (close : List Instr → Instr) : Open := { around := I, name, close }
+/-- The head of a block behind its label: its type, and the clauses of a `try_table`. -/
+def head (I : Around) (word : String) (nodes : List Node) : P (Form × List Node) := do
+  let (bt, rest) ← blocktype I.scope nodes
   match word with
-  | "block" => pure (block (.BLOCK bt), rest)
-  | "loop" => pure (block (.LOOP bt), rest)
-  | "if" => pure ({ block (.IF_ELSE bt · []) with withElse := some (.IF_ELSE bt) }, rest)
-  | "try" => pure ({ block (.TRY bt · []) with withClauses := some (.TRY bt), withDelegate := some (.TRY_DELEGATE bt) }, rest)
-  | _ => do let (cs, rest) ← catches I rest.length [] rest; pure (block (.TRY_TABLE bt cs), rest)
+  | "block" => pure (.last (.BLOCK bt), rest)
+  | "loop" => pure (.last (.LOOP bt), rest)
+  | "if" => pure (.first bt, rest)
+  | "try" => pure (.tried bt, rest)
+  | _ => do let (cs, rest) ← catches I rest.length [] rest; pure (.last (.TRY_TABLE bt cs), rest)
 
 /-- Whether a word begins a block. -/
 def isBlockWord (word : String) : Bool := word == "block" || word == "loop" || word == "if" || word == "try_table" || word == "try"
@@ -236,79 +308,69 @@ def instrs (fuel : Nat) (I : Around) (open_ : List Open) (acc : List Instr) (nod
     let more ← folded n I source inside
     instrs n I open_ (more.reverseAux acc) rest
   | n + 1, .atom t :: rest =>
-    match t.kind with
-    | .word =>
-      if isBlockWord t.text then do
-        let (b, rest) ← head I t.text rest
-        instrs n (I.inBlock b.name) ({ b with before := acc } :: open_) [] rest
-      else if t.text == "end" then match open_ with
-        | [] => unexpected nodes
-        | b :: open_ => do let rest ← sameLabel b.name rest; instrs n b.around open_ (b.close acc.reverse :: b.before) rest
-      else if t.text == "else" then match open_ with
-        | b :: open_ => match b.withElse with
-          | some f => do let rest ← sameLabel b.name rest; instrs n I ({ b with close := f acc.reverse, withElse := none } :: open_) [] rest
-          | none => unexpected nodes
-        | [] => unexpected nodes
-      else if t.text == "catch" || t.text == "catch_all" then match open_ with
-        | b :: open_ => match b.withClauses with
-          | some f =>
-            if t.text == "catch" then do
-              let rest ← labelBeforeIndex b.name rest
-              let (x, rest) ← b.around.index .tagidx rest
-              let more (is : List Instr) (cs : List Clause) : Instr := f acc.reverse (.CATCH x is :: cs)
-              instrs n I ({ b with close := (more · []), withClauses := some more, withDelegate := none } :: open_) [] rest
-            else do
-              let rest ← sameLabel b.name rest
-              instrs n I ({ b with close := fun is => f acc.reverse [.CATCH_ALL is], withClauses := none, withDelegate := none } :: open_) [] rest
-          | none => unexpected nodes
-        | [] => unexpected nodes
-      else if t.text == "delegate" then match open_ with
-        | b :: open_ => match b.withDelegate with
-          | some f => do
-            let rest ← labelBeforeIndex b.name rest
-            let (l, rest) ← b.around.index .labelidx rest
-            instrs n b.around open_ (f acc.reverse l :: b.before) rest
-          | none => unexpected nodes
-        | [] => unexpected nodes
-      else do let (i, rest) ← plain I t.text t.source rest; instrs n I open_ (i :: acc) rest
-    | _ => unexpected nodes
+    if t.isWord = false then unexpected nodes
+    else if isBlockWord t.text then do
+      let (form, more) ← head I t.text (id? rest).2
+      instrs n (I.inBlock (id? rest).1) (⟨I, (id? rest).1, acc, form⟩ :: open_) [] more
+    else match t.text, open_ with
+      | "end", b :: open_ => do
+        let rest ← sameLabel b.name rest
+        instrs n b.around open_ (b.form.close acc.reverse :: b.before) rest
+      | "else", b :: open_ => match b.form.withElse acc.reverse with
+        | some form => do let rest ← sameLabel b.name rest; instrs n I ({ b with form } :: open_) [] rest
+        | none => unexpected nodes
+      | "catch", b :: open_ => match b.form.withCatch acc.reverse with
+        | some form => do
+          let rest ← labelBeforeIndex b.name rest
+          let (x, rest) ← b.around.index .tagidx rest
+          instrs n I ({ b with form := form x } :: open_) [] rest
+        | none => unexpected nodes
+      | "catch_all", b :: open_ => match b.form.withCatchAll acc.reverse with
+        | some form => do let rest ← sameLabel b.name rest; instrs n I ({ b with form } :: open_) [] rest
+        | none => unexpected nodes
+      | "delegate", b :: open_ => match b.form.withDelegate acc.reverse with
+        | some f => do
+          let rest ← labelBeforeIndex b.name rest
+          let (l, rest) ← b.around.index .labelidx rest
+          instrs n b.around open_ (f l :: b.before) rest
+        | none => unexpected nodes
+      | _, _ => do let (i, rest) ← plain I t.text t.source rest; instrs n I open_ (i :: acc) rest
 termination_by fuel
 
 /-- `Tfoldedinstr_`: what is in the brackets comes before the instruction. -/
 def folded (fuel : Nat) (I : Around) (source : List Char) (nodes : List Node) : P (List Instr) := do
   match fuel, nodes with
   | n + 1, .atom t :: rest =>
-    match t.kind with
-    | .word =>
-      if t.text == "if" then do
-        let (b, behind) ← head I t.text rest
-        let (conditions, behind) ← foldedUpToThen n I [] behind
-        let inner := I.inBlock b.name
-        match b.withElse, behind with
-        | some f, .list _ (.atom ⟨"then", .word, _⟩ :: first) :: rest => do
-          let first ← instrs n inner [] [] first
-          match rest with
-          | [] => pure (conditions ++ [f first []])
-          | [.list _ (.atom ⟨"else", .word, _⟩ :: second)] => do let second ← instrs n inner [] [] second; pure (conditions ++ [f first second])
-          | nodes => unexpected nodes
-        | _, nodes => unexpected nodes
-      else if isBlockWord t.text then do
-        let (b, rest) ← head I t.text rest
-        let inner := I.inBlock b.name
-        match b.withClauses with
-        | some f => match rest with
-          | .list _ (.atom ⟨"do", .word, _⟩ :: inside) :: rest => do
-            let body ← instrs n inner [] [] inside
-            match b.withDelegate, rest with
-            | some g, [.list _ (.atom ⟨"delegate", .word, _⟩ :: inside)] => do let (l, more) ← I.index .labelidx inside; done more; pure [g body l]
-            | _, rest => do let cs ← foldedClauses n I inner [] rest; pure [f body cs]
-          | nodes => unexpected nodes
-        | none => do let body ← instrs n inner [] [] rest; pure [b.close body]
-      else do
-        let (i, operands) ← plain I t.text t.source rest
-        let before ← instrs n I [] [] operands
-        pure (before ++ [i])
-    | _ => unexpected nodes
+    if t.isWord = false then unexpected nodes
+    else if t.text = "if" then do
+      let (bt, behind) ← blocktype I.scope (id? rest).2
+      let (conditions, behind) ← foldedUpToThen n I [] behind
+      match group? "then" behind with
+      | none => unexpected behind
+      | some (inside, rest') => do
+        let first ← instrs n (I.inBlock (id? rest).1) [] [] inside
+        match group? "else" rest' with
+        | none => do done rest'; pure (conditions ++ [.IF_ELSE bt first []])
+        | some (inside, rest') => do
+          let second ← instrs n (I.inBlock (id? rest).1) [] [] inside
+          done rest'; pure (conditions ++ [.IF_ELSE bt first second])
+    else if t.text = "try" then do
+      let (bt, behind) ← blocktype I.scope (id? rest).2
+      match group? "do" behind with
+      | none => unexpected behind
+      | some (inside, rest') => do
+        let body ← instrs n (I.inBlock (id? rest).1) [] [] inside
+        match group? "delegate" rest' with
+        | some (inside, rest') => do let (l, more) ← I.index .labelidx inside; done more; done rest'; pure [.TRY_DELEGATE bt body l]
+        | none => do let cs ← foldedClauses n I (I.inBlock (id? rest).1) [] rest'; pure [.TRY bt body cs]
+    else if isBlockWord t.text then do
+      let (form, behind) ← head I t.text (id? rest).2
+      let body ← instrs n (I.inBlock (id? rest).1) [] [] behind
+      pure [form.close body]
+    else do
+      let (i, operands) ← plain I t.text t.source rest
+      let before ← instrs n I [] [] operands
+      pure (before ++ [i])
   | _, .list inner _ :: _ => fail (.unexpectedToken "(") inner
   | _, _ => fail (.unexpectedToken ")") source
 termination_by fuel
@@ -317,12 +379,15 @@ termination_by fuel
 def foldedClauses (fuel : Nat) (I inner : Around) (acc : List Clause) (nodes : List Node) : P (List Clause) := do
   match fuel, nodes with
   | _, [] => pure acc.reverse
-  | n + 1, .list _ (.atom ⟨"catch", .word, _⟩ :: inside) :: rest => do
-    let (x, inside) ← I.index .tagidx inside
-    let is ← instrs n inner [] [] inside
-    foldedClauses n I inner (.CATCH x is :: acc) rest
-  | n + 1, [.list _ (.atom ⟨"catch_all", .word, _⟩ :: inside)] => do let is ← instrs n inner [] [] inside; pure (.CATCH_ALL is :: acc).reverse
-  | _, nodes => unexpected nodes
+  | 0, _ => unexpected nodes
+  | n + 1, _ => match group? "catch" nodes with
+    | some (inside, rest) => do
+      let (x, inside) ← I.index .tagidx inside
+      let is ← instrs n inner [] [] inside
+      foldedClauses n I inner (.CATCH x is :: acc) rest
+    | none => match group? "catch_all" nodes with
+      | some (inside, rest) => do let is ← instrs n inner [] [] inside; done rest; pure (.CATCH_ALL is :: acc).reverse
+      | none => unexpected nodes
 termination_by fuel
 
 /-- The folded instructions in front of `(then …)`. -/

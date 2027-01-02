@@ -1,8 +1,8 @@
 //! The plain instructions of the text format in the form in which the parser reads them: a row for each production of `Tplaininstr_` by its
-//! keyword, with what follows it and the instruction that it is.
+//! keyword, with what follows it and the instruction that it is. And the theorems that the rows have all of them and no other.
 //!
 //! The productions that are abbreviations only say that an index is left out, and are read by hand (`Wasm.Text.Instructions`), as are the few
-//! instructions whose operands no other has.
+//! instructions whose operands no other has. `Wasm.Text.Plain` has the forms that the cases of the theorems use, by the kind of a row.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -135,10 +135,9 @@ pub fn module(cons: &[Con], words: &BTreeSet<String>) -> Result<String> {
     let mut out = String::from(
         "import Wasm.Text.Operands\n\n/-!\nThe plain instructions of the text format, by their keyword: what follows it, and which instruction it is.\nGenerated from the productions of `Tplaininstr_` in the WebAssembly specification. Do not edit.\n-/\n\nset_option maxRecDepth 8000\nset_option linter.unusedVariables false\n\nnamespace Wasm.Text\n\n",
     );
-    // One list of all of them is more than the compiler takes at once.
-    let parts: Vec<&[String]> = rows.chunks(100).collect();
+    let parts: Vec<&[String]> = rows.chunks(IN_ONE).collect();
     for (i, part) in parts.iter().enumerate() {
-        writeln!(out, "private def rows_{i} : List (String × Row) := [\n{}]\n", part.join(",\n"))?;
+        writeln!(out, "def rows_{i} : List (String × Row) := [\n{}]\n", part.join(",\n"))?;
     }
     let all = (0..parts.len()).map(|i| format!("rows_{i}")).collect::<Vec<_>>().join(" ++ ");
     let words: Vec<String> = words
@@ -154,4 +153,113 @@ pub fn module(cons: &[Con], words: &BTreeSet<String>) -> Result<String> {
         words.chunks(12).map(|line| line.join(", ")).collect::<Vec<_>>().join(",\n  ")
     )?;
     Ok(out)
+}
+
+/// What a production has behind its keyword, by the constructor of its row, or nothing where it is read by hand.
+fn kind(con: &Con) -> Result<Option<String>> {
+    let Some(row) = row(con)? else { return Ok(None) };
+    let kind = row.split_once(", .").context("a row")?.1;
+    Ok(Some(kind.split(' ').next().unwrap_or_default().to_string()))
+}
+
+/// The names of the premises of a production in a case, behind a hole for each proof that it takes.
+fn arguments(con: &Con) -> String {
+    let proofs = con.items.iter().filter(|item| matches!(item, Item::Proof(..))).count();
+    let premises = con.items.iter().filter(|item| matches!(item, Item::Premise(..))).count();
+    " _".repeat(proofs) + &(1..=premises).map(|i| format!(" g_{i}")).collect::<String>()
+}
+
+/// The constructor with the proofs that it takes.
+fn constructor(con: &Con) -> String {
+    let proof = |item: &Item| match item {
+        Item::Proof(_, prop) => {
+            Some(match prop.split(' ').next().filter(|name| name.starts_with(OF_OPERANDS)) {
+                Some(name) => format!(" (by unfold {name}; decide +kernel)"),
+                None => " (by decide +kernel)".to_string(),
+            })
+        }
+        _ => None,
+    };
+    let proofs: String = con.items.iter().filter_map(proof).collect();
+    if proofs.is_empty() { format!(".{}", con.name) } else { format!("(.{}{proofs})", con.name) }
+}
+
+/// How many rows one list of them has: the compiler doesn't take all at once.
+const IN_ONE: usize = 100;
+
+/// The module with the theorems that the rows, and what is read by hand, have every plain instruction of the grammar and no other, by cases.
+pub fn complete(cons: &[Con], abbreviations: &[Con]) -> Result<String> {
+    let short =
+        |keyword: &str| abbreviations.iter().find(|con| first_word(con).is_ok_and(|own| own == keyword));
+    let (mut sound, mut cases) = (vec![], vec![]);
+    let mut places = std::collections::BTreeMap::new();
+    for con in cons {
+        let (keyword, _) = conclusion(con)?;
+        let all = arguments(con);
+        let Some(kind) = kind(con).with_context(|| con.name.clone())? else {
+            cases.push(format!(
+                "  | {}{all} => exact .hand (hand_{}{})",
+                con.name,
+                con.name,
+                all.replace(" _", "")
+            ));
+            continue;
+        };
+        let place = format!("(in_{} {} rfl)", sound.len() / IN_ONE, sound.len() % IN_ONE);
+        cases.push(format!("  | {}{all} => exact .row {place} (.{kind}{})", con.name, all.replace(" _", "")));
+        places.insert(keyword, (place, kind.clone()));
+        let own = constructor(con);
+        let other = short(keyword).map(|con| format!(".{}", con.name));
+        sound.push(match (kind.as_str(), other) {
+            ("index", Some(other)) => format!("(.index_or_none {own} {other})"),
+            ("indices", Some(other)) if con.name.ends_with("_COPY") => format!("(.copy {own} {other})"),
+            ("indices", Some(other)) => format!("(.init (by decide) {own} {other})"),
+            ("memory" | "memoryLane", Some(other)) => format!("(.{kind} {own} {other})"),
+            ("index" | "indices", None) => format!("(.{kind} rfl {own})"),
+            (_, None) => format!("(.{kind} {own})"),
+            (_, Some(other)) => bail!("{other} is no abbreviation of an index"),
+        });
+    }
+    for con in abbreviations {
+        let all = arguments(con);
+        let (before, _) = all.rsplit_once(' ').context("an abbreviation without what it stands for")?;
+        let Some((place, kind)) = places.get(first_word(con)?) else {
+            cases.push(format!("  | {}{all} ih => exact .hand (hand_{}{before} ih)", con.name, con.name));
+            continue;
+        };
+        let by = match kind.as_str() {
+            "index" => format!("without_index {place} rfl ih"),
+            "indices" if con.name.ends_with("_copy") => format!("without_indices {place} rfl ih"),
+            "indices" => format!("without_first {place} rfl (by decide){before} ih"),
+            "memory" => format!("without_memory {place} ih"),
+            "memoryLane" => format!("without_memory_lane {place}{before} ih"),
+            _ => bail!("{} is no abbreviation of an index", con.name),
+        };
+        cases.push(format!("  | {}{all} ih => exact {by}", con.name));
+    }
+    let mut out = String::from(
+        "import Wasm.Text.Plain\n\n/-!\nThe plain instructions of the grammar are those of the rows and those that are read by hand.\nGenerated from the productions of `Tplaininstr_` in the WebAssembly specification. Do not edit.\n-/\n\nset_option maxRecDepth 8000\nset_option linter.unusedVariables false\n\nnamespace Wasm.Text\n\nvariable {I : IdCtxt}\n\n",
+    );
+    let parts: Vec<&[String]> = sound.chunks(IN_ONE).collect();
+    for (i, part) in parts.iter().enumerate() {
+        writeln!(
+            out,
+            "theorem in_{i} {{w : String}} {{row : Row}} (k : Nat) (h : rows_{i}[k]? = some (w, row)) : rowOf[w]? = some row := by\n  have := List.mem_of_getElem? h\n  exact row_of (by unfold plainRows; simp [this])\n\ntheorem sound_{i} : AllSound I rows_{i} :=\n  .cons {} .nil{}\n",
+            part.join(" (\n  .cons "),
+            ")".repeat(part.len() - 1)
+        )?;
+    }
+    let all: String = (1..parts.len()).map(|i| format!(".append sound_{i}")).collect::<Vec<_>>().join(" |>");
+    writeln!(
+        out,
+        "/-- spec 016 FR2: what the rows have, the grammar derives. -/\ntheorem rows_sound : AllSound I plainRows := by\n  unfold plainRows; exact sound_0 |>{all}\n\n/-- spec 016 FR2: and every plain instruction of the grammar has a row, or is read by hand. -/\ntheorem plain_found {{us : List String}} {{v : Instr}} (g : Spec.Tplaininstr_ I us v) : Found I us v := by\n  induction g with\n{}\n\nend Wasm.Text",
+        cases.join("\n")
+    )?;
+    Ok(out)
+}
+
+/// The keyword of an abbreviation, which its conclusion begins with.
+fn first_word(con: &Con) -> Result<&str> {
+    let rest = con.conclusion.split_once("[\"").context("no keyword")?.1;
+    Ok(rest.split_once('"').context("a keyword without its end")?.0)
 }

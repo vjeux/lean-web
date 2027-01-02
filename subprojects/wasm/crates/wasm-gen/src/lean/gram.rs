@@ -886,7 +886,11 @@ fn inductive(lang: &Lang, g: &Gram) -> Result<(String, Vec<String>)> {
         } else {
             let of = |f: &str, s: &str| app(f, &[args.clone(), vec![s.to_string()], value.clone()].concat());
             b.premise(of(&expansion(&g.id.it).map_or(name.clone(), |x| format!("Spec.{x}")), &right));
-            out += &b.finish(&con, of(&name, &left)).text();
+            let con = b.finish(&con, of(&name, &left));
+            out += &con.text();
+            if &*g.id.it == PLAIN {
+                lang.abbreviations.borrow_mut().push(con);
+            }
         }
     }
     if lang.phrases.contains(&g.id.it) {

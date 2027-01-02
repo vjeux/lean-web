@@ -622,8 +622,8 @@ inductive Spec.Top_.before_num_2 : (m : Nat) → List String → Prop where
     );
     assert_eq!(super::complete::missing(&source, &lang, &lean), Vec::<String>::new());
     // A production that is not before it, or one that is missing, is seen.
-    let other =
-        lean.replace("      Spec.Top_.before_num_2 m [\"add\"]", "      Spec.Top_.before_num_2 m [\"const\"]");
+    let other = lean
+        .replace("      Spec.Top_.before_num_2 m [\"add\"]", "      Spec.Top_.before_num_2 m [\"const\"]");
     let none = lean.replace("  | mk {m : Nat} :\n      Spec.Top_.before_num_2 m [\"add\"]\n", "");
     for wrong in [other, none] {
         assert!(wrong != lean && !super::complete::missing(&source, &lang, &wrong).is_empty());
@@ -878,4 +878,77 @@ fn keywords_have_rows() {
     let error = super::keywords::module(&[con(&[], &[], "Spec.Tplaininstr_ I [\"nop\"] Instr.NOP")], &words)
         .unwrap_err();
     assert!(error.to_string().contains("no production has the keyword select"), "{error}");
+}
+
+/// spec 016 FR2: each production of the plain instructions, and each abbreviation, has a case of its own in the theorem that the parser's rows have all of them, and each row
+/// one in the theorem that they have no other.
+#[test]
+fn every_plain_instruction_has_its_case() {
+    use super::con::{Con, Item};
+    let con = |name: &str, premises: &[&str], conclusion: &str| Con {
+        name: name.into(),
+        items: premises.iter().map(|premise| Item::Premise((*premise).into())).collect(),
+        conclusion: format!("Spec.Tplaininstr_ I {conclusion}"),
+    };
+    let productions = [
+        con("NOP", &[], "[\"nop\"] Instr.NOP"),
+        con("BR", &["Spec.Tlabelidx_ I bs l"], "([\"br\"] ++ bs) (Instr.BR l)"),
+        con("TABLE_GET", &["Spec.Ttableidx_ I bs x"], "([\"table.get\"] ++ bs) (Instr.TABLE_GET x)"),
+        con(
+            "TABLE_COPY",
+            &["Spec.Ttableidx_ I bs x", "Spec.Ttableidx_ I bs_1 y"],
+            "([\"table.copy\"] ++ bs ++ bs_1) (Instr.TABLE_COPY x y)",
+        ),
+        con(
+            "TABLE_INIT",
+            &["Spec.Ttableidx_ I bs x", "Spec.Telemidx_ I bs_1 y"],
+            "([\"table.init\"] ++ bs ++ bs_1) (Instr.TABLE_INIT x y)",
+        ),
+        con(
+            "LOAD",
+            &["Spec.Tmemidx_ I bs x", "Spec.Tmemarg_ 4 bs_1 ao"],
+            "([\"load\"] ++ bs ++ bs_1) (Instr.LOAD x ao)",
+        ),
+        con("REF_TEST", &["Spec.Treftype_ I bs rt"], "([\"ref.test\"] ++ bs) (Instr.REF_TEST rt)"),
+    ];
+    let short = [
+        con("abbrev_get", &["Spec.Tplaininstr_ I [\"table.get\", \"0\"] instr"], "[\"table.get\"] instr"),
+        con(
+            "abbrev_copy",
+            &["Spec.Tplaininstr_ I [\"table.copy\", \"0\", \"0\"] instr"],
+            "[\"table.copy\"] instr",
+        ),
+        con(
+            "abbrev_init",
+            &["Spec.Telemidx_ I bs y", "Spec.Tplaininstr_ I ([\"table.init\", \"0\"] ++ bs) instr"],
+            "([\"table.init\"] ++ bs) instr",
+        ),
+        con(
+            "abbrev_load",
+            &["Spec.Tmemarg_ 4 bs ao", "Spec.Tplaininstr_ I ([\"load\", \"0\"] ++ bs) instr"],
+            "([\"load\"] ++ bs) instr",
+        ),
+    ];
+    let lean = super::keywords::complete(&productions, &short).unwrap();
+    for case in [
+        // From the rows to the grammar.
+        "  .cons (.alone .NOP) (\n  .cons (.index rfl .BR) (\n  .cons (.index_or_none .TABLE_GET .abbrev_get) (\n  .cons (.copy .TABLE_COPY .abbrev_copy) (\n  .cons (.init (by decide) .TABLE_INIT .abbrev_init) (\n  .cons (.memory .LOAD .abbrev_load) .nil)))))\n",
+        // And the other way round.
+        "  | NOP => exact .row (in_0 0 rfl) (.alone)\n",
+        "  | BR g_1 => exact .row (in_0 1 rfl) (.index g_1)\n",
+        "  | LOAD g_1 g_2 => exact .row (in_0 5 rfl) (.memory g_1 g_2)\n",
+        "  | REF_TEST g_1 => exact .hand (hand_REF_TEST g_1)\n",
+        "  | abbrev_get g_1 ih => exact without_index (in_0 2 rfl) rfl ih\n",
+        "  | abbrev_copy g_1 ih => exact without_indices (in_0 3 rfl) rfl ih\n",
+        "  | abbrev_init g_1 g_2 ih => exact without_first (in_0 4 rfl) rfl (by decide) g_1 ih\n",
+        "  | abbrev_load g_1 g_2 ih => exact without_memory (in_0 5 rfl) ih\n",
+    ] {
+        assert!(lean.contains(case), "{case}\n{lean}");
+    }
+    // What stands for something else than an index that is left out has no form here.
+    let wrong = super::keywords::complete(
+        &productions,
+        &[con("abbrev_nop", &["Spec.Tplaininstr_ I [\"nop\", \"0\"] instr"], "[\"nop\"] instr")],
+    );
+    assert!(wrong.unwrap_err().to_string().contains("is no abbreviation of an index"));
 }

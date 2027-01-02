@@ -10,7 +10,7 @@ set_option linter.unusedVariables false
 
 namespace Wasm.Text
 
-private def rows_0 : List (String × Row) := [
+def rows_0 : List (String × Row) := [
   ("unreachable", .alone (Instr.UNREACHABLE)),
   ("nop", .alone (Instr.NOP)),
   ("drop", .alone (Instr.DROP)),
@@ -112,7 +112,7 @@ private def rows_0 : List (String × Row) := [
   ("i32.atomic.rmw8.add_u", .memory 1 fun x ao => (Instr.ATOMIC_RMW NumType.I32 (some (StoreOp.Inn.mk (Sz.mk 8 (by decide +kernel)) (by decide +kernel))) Atop.ADD x ao)),
   ("i32.atomic.rmw16.add_u", .memory 2 fun x ao => (Instr.ATOMIC_RMW NumType.I32 (some (StoreOp.Inn.mk (Sz.mk 16 (by decide +kernel)) (by decide +kernel))) Atop.ADD x ao))]
 
-private def rows_1 : List (String × Row) := [
+def rows_1 : List (String × Row) := [
   ("i64.atomic.rmw8.add_u", .memory 1 fun x ao => (Instr.ATOMIC_RMW NumType.I64 (some (StoreOp.Inn.mk (Sz.mk 8 (by decide +kernel)) (by decide +kernel))) Atop.ADD x ao)),
   ("i64.atomic.rmw16.add_u", .memory 2 fun x ao => (Instr.ATOMIC_RMW NumType.I64 (some (StoreOp.Inn.mk (Sz.mk 16 (by decide +kernel)) (by decide +kernel))) Atop.ADD x ao)),
   ("i64.atomic.rmw32.add_u", .memory 4 fun x ao => (Instr.ATOMIC_RMW NumType.I64 (some (StoreOp.Inn.mk (Sz.mk 32 (by decide +kernel)) (by decide +kernel))) Atop.ADD x ao)),
@@ -214,7 +214,7 @@ private def rows_1 : List (String × Row) := [
   ("f32.lt", .alone ((Instr.RELOP NumType.F32 RelOp.Fnn.LT))),
   ("f32.gt", .alone ((Instr.RELOP NumType.F32 RelOp.Fnn.GT)))]
 
-private def rows_2 : List (String × Row) := [
+def rows_2 : List (String × Row) := [
   ("f32.le", .alone ((Instr.RELOP NumType.F32 RelOp.Fnn.LE))),
   ("f32.ge", .alone ((Instr.RELOP NumType.F32 RelOp.Fnn.GE))),
   ("f64.eq", .alone ((Instr.RELOP NumType.F64 RelOp.Fnn.EQ))),
@@ -316,7 +316,7 @@ private def rows_2 : List (String × Row) := [
   ("i64.trunc_sat_f64_s", .alone ((Instr.CVTOP NumType.I64 NumType.F64 (CvtOp.Fnn_Inn.TRUNC_SAT Sx.S)))),
   ("i64.trunc_sat_f64_u", .alone ((Instr.CVTOP NumType.I64 NumType.F64 (CvtOp.Fnn_Inn.TRUNC_SAT Sx.U))))]
 
-private def rows_3 : List (String × Row) := [
+def rows_3 : List (String × Row) := [
   ("f32.demote_f64", .alone ((Instr.CVTOP NumType.F32 NumType.F64 (CvtOp.Fnn_Fnn.DEMOTE (by decide +kernel))))),
   ("f32.convert_i32_s", .alone ((Instr.CVTOP NumType.F32 NumType.I32 (CvtOp.Inn_Fnn.CONVERT Sx.S)))),
   ("f32.convert_i32_u", .alone ((Instr.CVTOP NumType.F32 NumType.I32 (CvtOp.Inn_Fnn.CONVERT Sx.U)))),
@@ -418,7 +418,7 @@ private def rows_3 : List (String × Row) := [
   ("i64x2.neg", .alone ((Instr.VUNOP (Shape.X LaneType.I64 (Dim.mk 2 (by decide +kernel)) (by decide +kernel)) VUnOp.Jnn.NEG))),
   ("f32x4.abs", .alone ((Instr.VUNOP (Shape.X LaneType.F32 (Dim.mk 4 (by decide +kernel)) (by decide +kernel)) VUnOp.Fnn.ABS)))]
 
-private def rows_4 : List (String × Row) := [
+def rows_4 : List (String × Row) := [
   ("f32x4.neg", .alone ((Instr.VUNOP (Shape.X LaneType.F32 (Dim.mk 4 (by decide +kernel)) (by decide +kernel)) VUnOp.Fnn.NEG))),
   ("f32x4.sqrt", .alone ((Instr.VUNOP (Shape.X LaneType.F32 (Dim.mk 4 (by decide +kernel)) (by decide +kernel)) VUnOp.Fnn.SQRT))),
   ("f32x4.ceil", .alone ((Instr.VUNOP (Shape.X LaneType.F32 (Dim.mk 4 (by decide +kernel)) (by decide +kernel)) VUnOp.Fnn.CEIL))),
@@ -520,7 +520,7 @@ private def rows_4 : List (String × Row) := [
   ("i8x16.narrow_i16x8_u", .alone ((Instr.VNARROW (IShape.mk (Shape.X LaneType.I8 (Dim.mk 16 (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (IShape.mk (Shape.X LaneType.I16 (Dim.mk 8 (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) Sx.U (by unfold Instr.VNARROW_ok; decide +kernel)))),
   ("i16x8.narrow_i32x4_s", .alone ((Instr.VNARROW (IShape.mk (Shape.X LaneType.I16 (Dim.mk 8 (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (IShape.mk (Shape.X LaneType.I32 (Dim.mk 4 (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) Sx.S (by unfold Instr.VNARROW_ok; decide +kernel))))]
 
-private def rows_5 : List (String × Row) := [
+def rows_5 : List (String × Row) := [
   ("i16x8.narrow_i32x4_u", .alone ((Instr.VNARROW (IShape.mk (Shape.X LaneType.I16 (Dim.mk 8 (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) (IShape.mk (Shape.X LaneType.I32 (Dim.mk 4 (by decide +kernel)) (by decide +kernel)) (by decide +kernel)) Sx.U (by unfold Instr.VNARROW_ok; decide +kernel)))),
   ("i16x8.extend_low_i8x16_s", .alone ((Instr.VCVTOP (Shape.X LaneType.I16 (Dim.mk 8 (by decide +kernel)) (by decide +kernel)) (Shape.X LaneType.I8 (Dim.mk 16 (by decide +kernel)) (by decide +kernel)) (VCvtOp.Jnn_Jnn.EXTEND HalfOp.LOW Sx.S (by decide +kernel))))),
   ("i16x8.extend_low_i8x16_u", .alone ((Instr.VCVTOP (Shape.X LaneType.I16 (Dim.mk 8 (by decide +kernel)) (by decide +kernel)) (Shape.X LaneType.I8 (Dim.mk 16 (by decide +kernel)) (by decide +kernel)) (VCvtOp.Jnn_Jnn.EXTEND HalfOp.LOW Sx.U (by decide +kernel))))),

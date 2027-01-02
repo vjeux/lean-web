@@ -14,6 +14,11 @@ inductive Space where
   | typeidx | tagidx | globalidx | memidx | tableidx | funcidx | dataidx | elemidx | localidx | labelidx
 deriving DecidableEq
 
+/-- "All table indices may be omitted from table instructions, defaulting to `0`", and "the memory index can be omitted in all memory instructions" (`text/instructions.rst`). -/
+def Space.isOptional : Space → Bool
+  | .tableidx | .memidx => true
+  | _ => false
+
 /-- The operands of a plain instruction. -/
 inductive Row where
   | alone (i : Instr)

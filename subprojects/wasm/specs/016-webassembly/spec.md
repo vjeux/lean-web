@@ -236,6 +236,7 @@ end Embed
 | FR2 | `a_phrase_can_stand_for_several_of_another_grammar` | conformance, proof |
 | FR2 | `declarations_stand_for_sequences` | conformance, proof |
 | FR2 | `equations_only_use_what_the_left_side_has` | conformance, proof |
+| FR2 | `every_plain_instruction_has_its_case` | conformance, proof |
 | FR2 | `keywords_have_rows` | conformance, proof |
 | FR2 | `repeated_texts_are_told_apart` | conformance, proof |
 | FR2 | `suite wasm/core` (every module in both formats, and every `assert_malformed`) | conformance, proof |
@@ -279,18 +280,22 @@ end Embed
 | FR2 | `theorem Wasm.Text.comptype_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.element_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.fieldtype_iff` | conformance, proof |
+| FR2 | `theorem Wasm.Text.float_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.globaltype_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.heaptype_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.hexnum_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.idchar_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.index_iff` | conformance, proof |
-| FR2 | `theorem Wasm.Text.integer_iff` and `theorem Wasm.Text.float_iff` (numbers) | conformance, proof |
+| FR2 | `theorem Wasm.Text.integer_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.IsLine.comment` (characters, numbers, strings and comments of a text are read exactly as their grammars have them, whatever stands behind them) | conformance, proof |
 | FR2 | `theorem Wasm.Text.memtype_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.nodes_spec` (brackets) | conformance, proof |
 | FR2 | `theorem Wasm.Text.number_iff` | conformance, proof |
+| FR2 | `theorem Wasm.Text.plain_found` | conformance, proof |
+| FR2 | `theorem Wasm.Text.plain_spec` (plain instructions) | conformance, proof |
 | FR2 | `theorem Wasm.Text.rectype_iff` (the definitions of types, with the names that they add) | conformance, proof |
 | FR2 | `theorem Wasm.Text.reftype_iff` | conformance, proof |
+| FR2 | `theorem Wasm.Text.rows_sound` | conformance, proof |
 | FR2 | `theorem Wasm.Text.string_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.subtype_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.tabletype_iff` (indices and types) | conformance, proof |
@@ -303,7 +308,6 @@ end Embed
 | FR2 | `TODO theorem Wasm.Text.implicit_spec` (the types that are inserted for uses without an index) | conformance, proof |
 | FR2 | `TODO theorem Wasm.Text.instrs_spec` (sequences of instructions, with blocks and folded ones) | conformance, proof |
 | FR2 | `TODO theorem Wasm.Text.parse_spec` (all of it: the parser answers with a module exactly where the grammars derive one, and with the one that is meant where they derive several) | conformance, proof |
-| FR2 | `TODO theorem Wasm.Text.plain_spec` (plain instructions) | conformance, proof |
 | FR2 | `Wasm.Test.comments_can_be_nested` | conformance, proof |
 | FR2 | `Wasm.Test.Corrections.annotations_are_nested` | conformance, proof |
 | FR2 | `Wasm.Test.Corrections.annotations_can_have_brackets` | conformance, proof |

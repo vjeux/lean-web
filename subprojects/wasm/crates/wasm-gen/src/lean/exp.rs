@@ -66,6 +66,8 @@ pub struct Lang {
     pub instructions: RefCell<Vec<super::con::Con>>,
     /// The productions of the plain instructions in the text format.
     pub keywords: RefCell<Vec<super::con::Con>>,
+    /// Their abbreviations.
+    pub abbreviations: RefCell<Vec<super::con::Con>>,
     /// The words that stand in the grammars of the text format.
     pub words: RefCell<BTreeSet<String>>,
 }

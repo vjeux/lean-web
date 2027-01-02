@@ -92,6 +92,7 @@ fn instructions(lang: &Lang, out: &mut Generated) -> Result<()> {
     let all = lang.keywords.borrow();
     if !all.is_empty() {
         out.modules.push(("Keywords.lean".to_string(), keywords::module(&all, &lang.words.borrow())?));
+        out.modules.push(("Plain.lean".to_string(), keywords::complete(&all, &lang.abbreviations.borrow())?));
     }
     Ok(())
 }
@@ -176,6 +177,7 @@ impl Lang {
             tried: RefCell::default(),
             instructions: RefCell::default(),
             keywords: RefCell::default(),
+            abbreviations: RefCell::default(),
             words: RefCell::default(),
         })
     }
@@ -220,6 +222,7 @@ fn write(source: &Source, lang: &mut Lang) -> Result<Generated> {
     lang.larger.borrow_mut().clear();
     lang.instructions.borrow_mut().clear();
     lang.keywords.borrow_mut().clear();
+    lang.abbreviations.borrow_mut().clear();
     let mut w = Writer {
         lang,
         text: String::new(),
