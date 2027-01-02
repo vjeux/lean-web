@@ -513,3 +513,6 @@ eecc952e5f0ea7f5: 2 of 3 passed
   GLSL_ES_3.00,_12.21/21/1 fail: {"error":"too many inputs of the fragment shader","line":0,"string":0} instead of {"links":true}
   GLSL_ES_3.00,_12.21/25/1 fail: {"error":"too many inputs of the fragment shader","line":0,"string":0} instead of {"links":true}
   GLSL_ES_3.00,_12.43/7/2 fail: {"compiles":true} instead of {"error":"refused"}
+
+23b86d561c175a52: 5 of 5 passed
+  GLSL_ES_3.00,_12.4/9/3 GLSL_ES_3.00,_12.12/16/4 GLSL_ES_3.00,_12.12/16/5 GLSL_ES_3.00,_12.12/16/6 GLSL_ES_3.00,_12.43/7/4
