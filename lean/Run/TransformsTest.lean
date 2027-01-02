@@ -54,8 +54,38 @@ def another_matrix_is_noticed (_ : Unit) : Bool :=
   | some other => others (programWith [matrix, { other with id := n%"The2DSkewXMatrix" }]) == [n%"skewx"]
   | none => false
 
+/-- `OfACalculation ( whole )`: `calc(25% + 3px)`, and `max(25%, 3px)` behind it, as an argument of a function whose percentages refer to `whole`. -/
+def calculated : Alg := alg n%"OfACalculation" [n%"whole"] [
+  .let_ 1 n%"parts" (.list [.call n%"ANumericValue" [.prim .toNumber [int 25], DrawingTest.text u%"%"], .call n%"ANumericValue" [.prim .toNumber [int 3], DrawingTest.text u%"px"]]),
+  .let_ 2 n%"out" (.list []),
+  .forEach 3 n%"name" (.list [DrawingTest.text u%"sum", DrawingTest.text u%"max"]) [
+    .let_ 0x0301 n%"function" (.record n%"math function" [n%"tree", n%"type", n%"range"] [.call n%"AnOperatorNode" [x n%"name", x n%"parts"], DrawingTest.text u%"<length-percentage>", .lit .null]),
+    .act 0x0302 .append [.call n%"TheNumberOfAnArgument" [x n%"function", x n%"whole", .lit .null], x n%"out"]],
+  .return_ 4 (x n%"out")]
+
+/-- What the steps of a calculation call of ES2026, which draw nothing and so aren't in `programWith`. -/
+def ofStrings : List Alg := [n%"StringToCodePoints", n%"CodePointAt", n%"UTF16SurrogatePairToCodePoint", n%"CodePointsToString", n%"UTF16EncodeCodePoint"].filterMap Ecma.Gen.Es2026.program.algs.find?
+
+/-- spec 023 FR10 (CSS Transforms 1 §9; CSS Values 4 §10.11): a percentage inside of a math function is one of the reference box, 2 and 5 of 8 and 20. -/
+def a_percentage_in_a_calculation_is_one_of_the_box (_ : Unit) : Bool :=
+  let program := programWith (calculated :: ofStrings)
+  same (gives program n%"OfACalculation" [8]) (.xs [5, 3]) && same (gives program n%"OfACalculation" [20]) (.xs [8, 5])
+
+/-- `TheNumberOfAnArgument` with the size of the box as a value of a property, which it was until Jan 2 2027; all else is the text's. -/
+def withADimension : List Alg := match Web.Gen.CssTransforms.R20190214.program.algs.find? n%"TheNumberOfAnArgument" with
+  | none => []
+  | some own => [{ own with id := n%"OfTheText" }, alg n%"TheNumberOfAnArgument" [n%"value", n%"whole", n%"element"] [
+    .let_ 1 n%"size" (.record n%"dimension" [n%"value", n%"unit"] [x n%"whole", DrawingTest.text u%"px"]),
+    .if_ 2 (.isA (x n%"value") (.record n%"math function")) [.return_ 0x0200 (.call n%"OfTheText" [.call n%"TheComputedValueOfAMathFunction" [x n%"value", x n%"element", .lit .null, x n%"size"], x n%"whole", x n%"element"])] [],
+    .return_ 3 (.call n%"OfTheText" [x n%"value", x n%"whole", x n%"element"])]]
+
+/-- spec 023 FR10, spec 005 FR13: with the steps as they were, none of the two has an answer. -/
+def another_size_of_the_box_is_noticed (_ : Unit) : Bool :=
+  match gives (programWith (calculated :: withADimension ++ ofStrings)) n%"OfACalculation" [8] with | .stops _ => true | _ => false
+
 /-- What the program answers for by its name, as those of `Run.DrawingTest`. -/
 def all : List (String × (Unit → Bool)) :=
-  [("functions_have_the_matrices_of_the_texts", functions_have_the_matrices_of_the_texts), ("another_matrix_is_noticed", another_matrix_is_noticed)]
+  [("functions_have_the_matrices_of_the_texts", functions_have_the_matrices_of_the_texts), ("another_matrix_is_noticed", another_matrix_is_noticed),
+    ("a_percentage_in_a_calculation_is_one_of_the_box", a_percentage_in_a_calculation_is_one_of_the_box), ("another_size_of_the_box_is_noticed", another_size_of_the_box_is_noticed)]
 
 end Run.TransformsTest

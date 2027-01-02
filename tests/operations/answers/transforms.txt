@@ -949,6 +949,82 @@
 = -*3 255,0,0,255 -*4
 [a stroke that doesn't scale, preserve-3d]
 = -*3 255,0,0,255 -*4
+[rotate: calc(1) 0 0 60deg]
+= 1 0*2 0.5 0*2
+[rotate: 0 calc(1) 0 60deg]
+= 0.5 0*2 1 0*2
+[rotate: 0 0 calc(1) 60deg]
+= 0.5 0.866 -0.866 0.5 0*2
+[rotate: 0 0 1 calc(30deg * 2)]
+= 0.5 0.866 -0.866 0.5 0*2
+[rotate: calc(1) calc(1) calc(0) calc(30deg * 2)]
+= 0.75 0.25*2 0.75 0*2
+[rotate: calc(30deg * 2) 0 0 1]
+= 0.5 0.866 -0.866 0.5 0*2
+[rotate: 60deg 0 0 calc(1)]
+= 0.5 0.866 -0.866 0.5 0*2
+[rotate: 60deg calc(1) 0 0]
+= 1 0*2 0.5 0*2
+[rotate: z calc(30deg * 2)]
+= 0.5 0.866 -0.866 0.5 0*2
+[rotate: calc(30deg * 2) z]
+= 0.5 0.866 -0.866 0.5 0*2
+[scale: calc(1 + 1)]
+= 2 0*2 2 0*2
+[scale: calc(50%)]
+= 0.5 0*2 0.5 0*2
+[scale: 2 calc(1 + 2)]
+= 2 0*2 3 0*2
+[scale: calc(100% + 50%)]
+= 1.5 0*2 1.5 0*2
+[translate: 1px calc(50% - 1px)]
+= 1 0*2 1*3
+[translate: calc(1px + 1px) 2px]
+= 1 0*2 1 2*2
+[translate: min(50%, 1px) max(50%, 1px)]
+= 1 0*2 1*2 2
+[translate: 1px 2px calc(1px + 1px)]
+= 1 0*2 1*2 2
+[transform-origin: calc(100% - 1px) bottom; transform: scale(2)]
+= 2 0*2 2 -7 -4
+[transform-origin: bottom calc(100% - 1px); transform: scale(2)]
+= 2 0*2 2 0*2
+[transform-origin: calc(100% - 1px) calc(50% + 1px); transform: scale(2)]
+= 2 0*2 2 -7 -3
+[transform-origin: right calc(50% + 1px); transform: scale(2)]
+= 2 0*2 2 -8 -3
+[transform-origin: calc(1px + 1px) 1px calc(1px + 1px); transform: scale(2)]
+= 2 0*2 2 -2 -1
+[transform: translate(1px, calc(50% - 1px))]
+= 1 0*2 1*3
+[transform: translateX(calc(50% + 1px))]
+= 1 0*2 1 5 0
+[transform: translateY(calc(50% + 1px))]
+= 1 0*2 1 0 3
+[transform: translate3d(calc(50% + 1px), calc(50% + 1px), calc(1px + 1px))]
+= 1 0*2 1 5 3
+[transform: translateX(clamp(1px, 50%, 3px))]
+= 1 0*2 1 3 0
+[transform: scale(calc(50%))]
+= 0.5 0*2 0.5 0*2
+[transform: scale(calc(1 + 1), 3)]
+= 2 0*2 3 0*2
+[transform: rotate(calc(1rad * 0))]
+= 1 0*2 1 0*2
+[transform: rotate3d(calc(1), 0, 0, 60deg)]
+= 1 0*2 0.5 0*2
+[transform: skew(calc(30deg + 15deg))]
+= 1 0 1*2 0*2
+[transform: matrix(1, calc(0), 0, 1, calc(1 + 1), 0)]
+= 1 0*2 1 2 0
+[transform: translate(calc(50% + 1em)); font-size: 2px]
+= 1 0*2 1 6 0
+[transform: translate(calc(50% + 1in))]
+= 1 0*2 1 100 0
+[transform: translate(calc(0px + 0%))]
+= 1 0*2 1 0*2
+[transform: translate(calc(50% + 1px)); transform-box: fill-box]
+= 1 0*2 1 3 0
 [new DOMMatrix("translateX(5px)")]
 = matrix(1, 0,*2 1, 5, 0)
 [new DOMMatrix("scale(50%)")]
@@ -989,6 +1065,23 @@
 = matrix3d(1, 0,*4 1, 0,*4 1, -0.25, 0,*3 1)
 [new DOMMatrix("matrix(1, 2, 3, 4, 5, 6)")]
 = matrix(1, 2, 3, 4, 5, 6)
+[new DOMMatrix("translate(calc(1px + 50%))")]
+= SyntaxError  (chromium, firefox)
+= 1 0*2 1*2 0 true  (webkit)
+[new DOMMatrix("translate(calc(1px + 1px), calc(50%))")]
+= SyntaxError
+[new DOMMatrix("translate(calc(1em + 1px))")]
+= SyntaxError
+[new DOMMatrix("translate(calc(1vw))")]
+= SyntaxError
+[new DOMMatrix("scale(calc(50%))")]
+= SyntaxError  (chromium)
+= 0.5 0*2 0.5 0*2 true  (firefox, webkit)
+[new DOMMatrix("translate(calc(1in + 1px))")]
+= 1 0*2 1 97 0 true  (chromium, firefox)
+= SyntaxError  (webkit)
+[new DOMMatrix("rotate(calc(45deg * 2))")]
+= 0 1 -1 0*3 true
 [a tspan with a transform]
 = 1 0*2 1 0*2  (chromium, firefox)
 = 1 0*2 1 4 0  (webkit)

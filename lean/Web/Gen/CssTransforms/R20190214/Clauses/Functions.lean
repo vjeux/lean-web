@@ -141,8 +141,8 @@ def «TheNumberOfAnArgument» : Alg :=
             .if_ 0x0302 (.not (.is (.var n%"whole") (.lit .null)))
               [
                 .set 0x030200 (.var n%"size")
-                  (.record n%"dimension" [n%"value", n%"unit"]
-                    [.var n%"whole", .lit (.string u%"px")])] [],
+                  (.call n%"ANumericValue" [.prim .toNumber [.var n%"whole"], .lit (.string u%"px")])]
+              [],
             .return_ 0x0303
               (.call n%"TheNumberOfAnArgument"
                 [

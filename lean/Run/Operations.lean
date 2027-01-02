@@ -181,7 +181,7 @@ def ownSteps : List Alg := [
           [.perform 0x050101 (.call n%"Operations.DeclareWithItsColor" [var n%"style", .call n%"ThePropertyOf" [var n%"attribute"], at_ n%"attribute" n%"value", var n%"above"])]] []],
     .perform 13 (.call n%"Operations.DeclareTheRules" [var n%"style", var n%"element", var n%"above"]),
     .perform 6 (.call n%"Operations.DeclareTheStyleAttribute" [var n%"style", var n%"element", var n%"above"]),
-    /- What CSS Transforms defines is read by its own grammars, and a length stays as it is written. -/
+    /- What CSS Transforms defines is read by its own grammars. -/
     .forEach 14 n%"declaration" (.call n%"Operations.TheDeclarationsOfTransforms" [var n%"element"]) [
       .let_ 0x0E01 n%"property" (.index (var n%"declaration") (.lit (.math 0 1))),
       .let_ 0x0E02 n%"text" (.index (var n%"declaration") (.lit (.math 1 1))),
@@ -190,6 +190,10 @@ def ownSteps : List Alg := [
       .let_ 0x0701 n%"color" (.call n%"TheComputedColorOf" [.call n%"TheColorFor" [at_ n%"place" n%"raw"], var n%"element"]),
       .perform 0x0702 (.call n%"Operations.PutTheColor" [var n%"place", var n%"color"])],
     .perform 8 (.call n%"Operations.Keep" [var n%"element", var n%"style"]),
+    /- What they compute to, by CSS Cascading 5: behind `Keep`, since a length in `em` asks for the `font-size` of this very style. -/
+    .forEach 15 n%"declaration" (.call n%"Operations.TheDeclarationsOfTransforms" [var n%"element"]) [
+      .let_ 0x0F01 n%"property" (.index (var n%"declaration") (.lit (.math 0 1))),
+      .perform 0x0F02 (.call n%"Operations.PutWhatWasRead" [var n%"style", var n%"property", .call n%"TheComputedValueOfASpecifiedValue" [.call n%"ItemAt" [var n%"style", var n%"property"], var n%"element", var n%"property"]])],
     /- What animations do to a property is above all other declarations; the value below stays under a name of its own (`TheValueWithoutAnimations`). -/
     .forEach 9 n%"animated" (.call n%"PairsOf" [.call n%"TheAnimatedDeclarationsFor" [var n%"element"]]) [
       .if_ 0x0902 (.is (.call n%"Operations.IsImportant" [var n%"element", .index (var n%"animated") (.lit (.math 0 1))]) yes) [] [
