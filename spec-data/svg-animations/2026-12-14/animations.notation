@@ -120,7 +120,7 @@ prose ValueAttributes: All three attributes must be parsed using the rules for p
     if IsAnSVGElementNamed(element, "animateTransform") is true then return ParseTheNumbersOfATransform(TheTransformTypeOf(element), text)
     let target = TheTargetElementOf(element)
     let name = TheAttributeNameOf(element)
-    if IsATransformAttribute(name) is true then return ParseAPropertyValue("transform", text)
+    if IsATransformAttribute(name) is true then return ParseATransformAttribute(text)
     let isOfAll = false
     if IsAnimatedAsAProperty(target, name) is true then set isOfAll = IsAWordOfAllProperties(text)
     if kind is ~other~ then
@@ -366,7 +366,7 @@ helper Inheritance: the same where an animation has an effect
 helper Inheritance: a list of transforms that `set` gives as text
 
   operation WithoutWords(value)
-    if value is a String then return ParseAPropertyValue("transform", value)
+    if value is a String then return ParseATransformAttribute(value)
     return value
 
 helper Inheritance: what an animation changes that a script or the page already has: the objects of `animVal`, and the shadow tree of a `use` whose `href` is animated
@@ -406,7 +406,7 @@ prose Inheritance: SVG allows both attributes and properties to be animated. If 
       perform SampleTheTimeline(timeline)
       for each timing in timeline.[[timings]]
         let name = TheAttributeNameOf(timing.[[element]])
-        if DoesAnAnimationElementAffect(timing.[[element]], element) is true and IsAPresentationAttribute(name) is true and IsAnimatedAsAProperty(element, name) is true and HasAnEffectNow(timing) is true then perform MapSet(declarations, name, TheAnimatedValueOf(element, name))
+        if DoesAnAnimationElementAffect(timing.[[element]], element) is true and IsAPresentationAttributeOf(Record { [[namespace]]: null, [[local name]]: name }, element) is true and IsAnimatedAsAProperty(element, name) is true and HasAnEffectNow(timing) is true then perform MapSet(declarations, ThePropertyOf(Record { [[local name]]: name }), TheAnimatedValueOf(element, name))
     return declarations
 
 prose complexDistances: Since paced animation is intended to produce an animation with an even pace of change, it does not make sense to define distance functions for all data types. Distance can be usefully defined for types whose values are _n_-dimensional vectors (including scalars, which are 1-dimensional vectors). For example, a <length> value is a scalar value, and a <color> value is a 3-dimensional vector. Thus attributes of these types can have paced animation applied to them. On the other hand, a <dasharray> (as used by 'stroke-dasharray') is a list of scalars (1-dimensional vectors), and <points> (as used by the 'points' attribute on a 'polygon') is a list of 2-dimensional vectors. Therefore, these types do not have a distance function defined and cannot have paced animation applied to them.
@@ -459,8 +459,8 @@ prose AnimateTransformElement: When an animation is active, the effect of non-ad
     if type is "translate" then let name = ~translate~
     else if type is "scale" then let name = ~scale~
     else if type is "rotate" then let name = ~rotate~
-    else if type is "skewX" then let name = ~skewX~
-    else let name = ~skewY~
+    else if type is "skewX" then let name = ~skewx~
+    else let name = ~skewy~
     return « ATransformFunction(name, numbers) »
 
 helper AnimateTransformElement: the list of functions that an attribute has without its animations
@@ -509,7 +509,7 @@ prose AnimateMotionElement: Indicates that the object is rotated over time by th
     if text is "auto" or text is "auto-reverse" then set angle = TheAngleOfADirection(TheDirectionAtADistance(path, distance))
     if text is "auto-reverse" then set angle = angle + 180
     if angle is ~failure~ then return Matrix2D(1, 0, 0, 1, 0, 0)
-    return TheMatrixOfATransformFunction(ATransformFunction(~rotate~, « angle »))
+    return InThePlane(TheMatrixOfAPrimitive(~rotate~, « angle »))
 
 helper AnimateMotionElement: “directional tangent vector” at a distance along the path: at a corner that of the segment in front of it, as in Chromium and WebKit
 
@@ -911,6 +911,8 @@ helper ClockValueSyntax: a clock value of a fragment identifier
 helper AnimationAttributesAndProperties: whether a property can be animated: not those that SVG 2 says so of
 
   operation IsAPropertyAnimatable(name)
+    note "Not `transform-origin`, which no browser animates: docs/spec-issues/svg-animated-transform-origin.md."
+    if name is "transform-origin" then return false
     if #isInTable(~svg2-properties~, 2, name) and #tableValue(~svg2-properties~, 2, name, 11) is "no" then return false
     return true
 
@@ -926,6 +928,6 @@ open AnimateTransformElement: From-to, from-by and by animations are defined in 
 
   operation TheNumbersOfTheTransformBelow(element, below)
     let type = TheTransformTypeOf(element)
-    if #listLength(below) = 1 and TheNameOfATransformType(below[0]) is type then return WithTheImpliedNumbers(type, below[0].[[arguments]])
+    if #listLength(below) = 1 and TheNameOfATransformType(below[0]) is type then return WithTheImpliedNumbers(type, TheNumbersOfAFunction(below[0], null, null, null))
     if type is "scale" then return « 1, 1 »
     return WithTheImpliedNumbers(type, « 0 »)

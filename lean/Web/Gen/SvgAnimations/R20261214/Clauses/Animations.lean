@@ -336,9 +336,7 @@ def «ParseAnAnimatedValue» : Alg :=
         .let_ 0x03 n%"target" (.call n%"TheTargetElementOf" [.var n%"element"]),
         .let_ 0x04 n%"name" (.call n%"TheAttributeNameOf" [.var n%"element"]),
         .if_ 0x05 (.is (.call n%"IsATransformAttribute" [.var n%"name"]) (.lit (.bool true)))
-          [
-            .return_ 0x0500
-              (.call n%"ParseAPropertyValue" [.lit (.string u%"transform"), .var n%"text"])] [],
+          [.return_ 0x0500 (.call n%"ParseATransformAttribute" [.var n%"text"])] [],
         .let_ 0x06 n%"isOfAll" (.lit (.bool false)),
         .if_ 0x07
           (.is (.call n%"IsAnimatedAsAProperty" [.var n%"target", .var n%"name"])
@@ -1096,9 +1094,7 @@ def «WithoutWords» : Alg :=
     body := .steps
       [
         .if_ 0x01 (.isA (.var n%"value") .string)
-          [
-            .return_ 0x0100
-              (.call n%"ParseAPropertyValue" [.lit (.string u%"transform"), .var n%"value"])] [],
+          [.return_ 0x0100 (.call n%"ParseATransformAttribute" [.var n%"value"])] [],
         .return_ 0x02 (.var n%"value")] }
 
 def «ShowTheAnimationsOf» : Alg :=
@@ -1217,7 +1213,12 @@ def «TheAnimatedDeclarationsFor» : Alg :=
                         (.call n%"DoesAnAnimationElementAffect"
                           [.field (.var n%"timing") n%"element", .var n%"element"])
                         (.lit (.bool true)),
-                      .is (.call n%"IsAPresentationAttribute" [.var n%"name"]) (.lit (.bool true)),
+                      .is
+                        (.call n%"IsAPresentationAttributeOf"
+                          [
+                            .record n%"Record" [n%"namespace", n%"local name"]
+                              [.lit .null, .var n%"name"],
+                            .var n%"element"]) (.lit (.bool true)),
                       .is (.call n%"IsAnimatedAsAProperty" [.var n%"element", .var n%"name"])
                         (.lit (.bool true)),
                       .is (.call n%"HasAnEffectNow" [.var n%"timing"]) (.lit (.bool true))])
@@ -1226,7 +1227,8 @@ def «TheAnimatedDeclarationsFor» : Alg :=
                       (.call n%"MapSet"
                         [
                           .var n%"declarations",
-                          .var n%"name",
+                          .call n%"ThePropertyOf"
+                            [.record n%"Record" [n%"local name"] [.var n%"name"]],
                           .call n%"TheAnimatedValueOf" [.var n%"element", .var n%"name"]])] []]],
         .return_ 0x03 (.var n%"declarations")] }
 
@@ -1368,8 +1370,8 @@ def «TheTransformOfAnAnimation» : Alg :=
                   [.let_ 0x0400 n%"name" (.lit (.enum n%"rotate"))]
                   [
                     .if_ 0x05 (.is (.var n%"type") (.lit (.string u%"skewX")))
-                      [.let_ 0x0500 n%"name" (.lit (.enum n%"skewX"))]
-                      [.let_ 0x0600 n%"name" (.lit (.enum n%"skewY"))]]]],
+                      [.let_ 0x0500 n%"name" (.lit (.enum n%"skewx"))]
+                      [.let_ 0x0600 n%"name" (.lit (.enum n%"skewy"))]]]],
         .return_ 0x07 (.list [.call n%"ATransformFunction" [.var n%"name", .var n%"numbers"]])] }
 
 def «TheFunctionsOfATransformAttribute» : Alg :=
@@ -1515,8 +1517,8 @@ def «TheRotationOnAMotionPath» : Alg :=
                   .lit (.math 0 1),
                   .lit (.math 0 1)])] [],
         .return_ 0x08
-          (.call n%"TheMatrixOfATransformFunction"
-            [.call n%"ATransformFunction" [.lit (.enum n%"rotate"), .list [.var n%"angle"]]])] }
+          (.call n%"InThePlane"
+            [.call n%"TheMatrixOfAPrimitive" [.lit (.enum n%"rotate"), .list [.var n%"angle"]]])] }
 
 def «TheDirectionAtADistance» : Alg :=
   { id := n%"TheDirectionAtADistance",
@@ -2631,13 +2633,16 @@ def «IsAPropertyAnimatable» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
+        .note 0x01,
+        .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"transform-origin")))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .if_ 0x03
           (.and
             [
               .pred .isInTable [.lit (.enum n%"svg2-properties:2"), .var n%"name"],
               .is (.prim .tableValue [.lit (.enum n%"svg2-properties:2:11"), .var n%"name"])
-                (.lit (.string u%"no"))]) [.return_ 0x0100 (.lit (.bool false))] [],
-        .return_ 0x02 (.lit (.bool true))] }
+                (.lit (.string u%"no"))]) [.return_ 0x0300 (.lit (.bool false))] [],
+        .return_ 0x04 (.lit (.bool true))] }
 
 def «TheModeForPacedAnimation» : Alg :=
   { id := n%"TheModeForPacedAnimation",
@@ -2675,7 +2680,12 @@ def «TheNumbersOfTheTransformBelow» : Alg :=
               (.call n%"WithTheImpliedNumbers"
                 [
                   .var n%"type",
-                  .field (.call n%"ItemAt" [.var n%"below", .lit (.math 0 1)]) n%"arguments"])] [],
+                  .call n%"TheNumbersOfAFunction"
+                    [
+                      .call n%"ItemAt" [.var n%"below", .lit (.math 0 1)],
+                      .lit .null,
+                      .lit .null,
+                      .lit .null]])] [],
         .if_ 0x03 (.is (.var n%"type") (.lit (.string u%"scale")))
           [.return_ 0x0300 (.list [.lit (.math 1 1), .lit (.math 1 1)])] [],
         .return_ 0x04 (.call n%"WithTheImpliedNumbers" [.var n%"type", .list [.lit (.math 0 1)]])] }

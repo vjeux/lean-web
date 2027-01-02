@@ -1,0 +1,100 @@
+# The transform functions of space (§12, §13, §16). A function is a Record as in CSS Transforms 1, and a matrix Geometry's 4x4 abstract matrix, whose elements are in the order of `matrix3d()`, one column behind the other.
+
+# What each function does, as the arguments of its primitive.
+
+prose three-d-transform-functions: specifies a 3D transformation as a 4x4 homogeneous matrix of 16 values in column-major order.
+
+  operation TheMatrixOfSixteenValues(given)
+    return AbstractMatrix(given)
+
+prose three-d-transform-functions: specifies a 3D translation by the vector [tx,ty,tz], with tx, ty and tz being the first, second and third translation-value parameters respectively.
+
+  operation TheVectorOfA3DTranslation(given)
+    return « given[0], given[1], given[2] »
+
+prose three-d-transform-functions: specifies a 3D translation by the vector [0,0,tz] with the given amount in the Z direction.
+
+  operation TheVectorInTheZDirection(tz)
+    return « 0, 0, tz »
+
+prose three-d-transform-functions: specifies a 3D scale operation by the [sx,sy,sz] scaling vector described by the 3 parameters.
+
+  operation TheScalingVectorOfSpace(given)
+    return « given[0], given[1], given[2] »
+
+prose three-d-transform-functions: specifies a 3D scale operation using the [1,1,sz] scaling vector, where sz is given as the parameter.
+
+  operation TheScalingVectorAlongZ(sz)
+    return « 1, 1, sz »
+
+prose three-d-transform-functions: specifies a 3D rotation by the angle specified in last parameter about the [x,y,z] direction vector described by the first three parameters. A direction vector that cannot be normalized, such as [0,0,0], will cause the rotation to not be applied.
+
+  operation TheMatrixOfARotationInSpace(given)
+    let (x, y, z, angle) = given
+    if x = 0 and y = 0 and z = 0 then return The4x4IdentityMatrix()
+    return The3DRotationMatrix(x, y, z, angle)
+
+prose three-d-transform-functions: same as rotate3d(1, 0, 0, <angle>).
+
+  operation TheRotationAboutTheXAxis(angle)
+    return « 1, 0, 0, angle »
+
+prose three-d-transform-functions: same as rotate3d(0, 1, 0, <angle>).
+
+  operation TheRotationAboutTheYAxis(angle)
+    return « 0, 1, 0, angle »
+
+prose three-d-transform-functions: same as rotate3d(0, 0, 1, <angle>), which is a 3d transform equivalent to the 2d transform rotate(<angle>).
+
+  operation TheRotationAboutTheZAxis(angle)
+    return « 0, 0, 1, angle »
+
+prose three-d-transform-functions: If the depth value is less than 1px, it must be treated as 1px for the purpose of rendering, for computing the resolved value of transform, and when used as the endpoint of interpolation.
+
+  operation TheDepthThatCounts(depth)
+    if depth is ~none~ then return ~none~
+    return #max(depth, 1)
+
+# Primitives (§13). Each takes the functions of the plane too, which have a third number there that changes nothing.
+
+prose transform-primitives: for <translateX()>, <translateY()>, translateZ() and <translate()>.
+
+  operation The3DTranslationThatItIs(name, given)
+    if name is ~translate3d~ then return TheVectorOfA3DTranslation(given)
+    if name is ~translatez~ then return TheVectorInTheZDirection(given[0])
+    let vector = TheTranslationThatItIs(name, given)
+    if vector is ~none~ then return ~none~
+    return AsA3DTranslation(vector)
+
+prose transform-primitives: for <scaleX()>, <scaleY()>, scaleZ() and <scale()>.
+
+  operation The3DScalingThatItIs(name, given)
+    if name is ~scale3d~ then return TheScalingVectorOfSpace(given)
+    if name is ~scalez~ then return TheScalingVectorAlongZ(given[0])
+    let vector = TheScalingThatItIs(name, given)
+    if vector is ~none~ then return ~none~
+    return AsA3DScale(vector)
+
+prose transform-primitives: for <rotate()>, rotateX(), rotateY() and rotateZ().
+
+  operation The3DRotationThatItIs(name, given)
+    if name is ~rotate3d~ then return given
+    if name is ~rotatex~ then return TheRotationAboutTheXAxis(given[0])
+    if name is ~rotatey~ then return TheRotationAboutTheYAxis(given[0])
+    if name is ~rotatez~ then return TheRotationAboutTheZAxis(given[0])
+    if name is ~rotate~ then return AsA3DRotation(given[0])
+    return ~none~
+
+helper mathematical-description: the matrix of a function that is a translation, a scaling, a rotation, a whole matrix or a perspective, with its arguments as numbers
+
+  operation TheMatrixOfAPrimitive(name, numbers)
+    let vector = The3DTranslationThatItIs(name, numbers)
+    if vector is not ~none~ then return The3DTranslationMatrix(vector[0], vector[1], vector[2])
+    set vector = The3DScalingThatItIs(name, numbers)
+    if vector is not ~none~ then return The3DScaleMatrix(vector[0], vector[1], vector[2])
+    set vector = The3DRotationThatItIs(name, numbers)
+    if vector is not ~none~ then return TheMatrixOfARotationInSpace(vector)
+    if name is ~matrix3d~ then return TheMatrixOfSixteenValues(numbers)
+    assert name is ~perspective~
+    if #isEmpty(numbers) then return ThePerspectiveProjectionMatrix(~none~)
+    return ThePerspectiveProjectionMatrix(TheDepthThatCounts(numbers[0]))

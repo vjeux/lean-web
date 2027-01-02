@@ -163,35 +163,9 @@ partial def G.several : G → Bool
   | .seq gs => (gs.filter fun | .mark _ | .opt (.mark _) => false | _ => true).length > 1 || gs.any several
   | .alt gs => gs.any several
   | .opt g => g.several
-  | .type t => t == "transform-list"
   | _ => false
 
 def angleUnits : List String := ["deg", "rad", "grad", "turn"]
-
-def transformFunction? : Tok → Option CV
-  | .fn name args =>
-    let value : Tok → Option CV := fun
-      | .num q => some (.n q)
-      | .pct q => some (.pct q)
-      | .dim q u =>
-        let degrees : Rat := if u.toLower == "turn" then q * 360 else if u.toLower == "grad" then q * 9 / 10 else if u.toLower == "rad" then q * 180 * 2 ^ 64 / (0x3243F6A8885A308D3 : Rat) else q
-        some (if angleUnits.contains u.toLower then .n degrees else if u.toLower == "px" then .n q else .dim q u)
-      | _ => none
-    some (.r "transform function" [("name", .e name), ("arguments", .l (args.filterMap value))])
-  | _ => none
-
-/-- Whether a function of a transform has a unit or a percentage, which the attribute of SVG doesn't take (CSS Transforms 1, 8). -/
-def hasAUnit : Tok → Bool
-  | .fn _ args => args.any fun | .dim .. | .pct _ => true | _ => false
-  | _ => false
-
-/-- Whether a function of a transform has a number where a style sheet wants a unit: an angle, or a length that isn't 0. -/
-def lacksAUnit : Tok → Bool
-  | .fn name args =>
-    let name := name.toLower
-    let numbers := (args.filterMap fun | .num q => some q | _ => none).filter (· != 0)
-    (name.startsWith "rotate" && name != "rotate3d" || name.startsWith "skew" || name.startsWith "translate" || name == "perspective") && !numbers.isEmpty
-  | _ => false
 
 def typed (type : String) (t : Tok) : Option CV :=
   match type, t with
@@ -202,17 +176,12 @@ def typed (type : String) (t : Tok) : Option CV :=
   | "percentage", .pct q | "length-percentage", .pct q => some (.pct q)
   | "angle", .dim q u => if angleUnits.contains u.toLower then some (.dim q u) else none
   | "string", .str s => some (.s s)
-  | "transform-list", t => transformFunction? t
   | _, _ => none
 
 partial def matched (g : G) (ts : List Tok) : List (List CV × List Tok) :=
   match g with
   | .key k => match ts with | .ident s :: r => if s.toLower == k.toLower then [([.s k], r)] else [] | _ => []
   | .mark c => match ts, c with | .comma :: r, ',' | .slash :: r, '/' => [([], r)] | _, _ => []
-  | .type "transform-list" => matched (.many (.type "transform function") 1 false) ts
-  | .type "transform function" => match ts with
-    | t :: r => (transformFunction? t).toList.map fun v => ([v], match r with | .comma :: r => r | r => r)
-    | [] => []
   | .type t => match ts with | one :: r => (typed t one).toList.map fun v => ([v], r) | [] => []
   | .seq gs => gs.foldl (fun found g => found.flatMap fun (vs, r) => (matched g r).map fun (ws, r) => (vs ++ ws, r)) [([], ts)]
   | .alt gs => gs.flatMap fun g => matched g ts
@@ -309,8 +278,10 @@ def properties : List (String × String × Bool × String) := [
   ("mask-border-source", "none", false, "url"), ("mask-border-slice", "0", false, "number"), ("mask-border-width", "auto", false, "word"), ("mask-border-outset", "0", false, "number"),
   ("mask-border-repeat", "stretch", false, "word"), ("filter", "none", false, "filter"), ("backdrop-filter", "none", false, "filter"), ("clip", "auto", false, "clip"),
   ("mix-blend-mode", "normal", false, "string"), ("isolation", "auto", false, "word"), ("background-blend-mode", "normal", false, "strings"), ("will-change", "auto", false, "names"),
-  ("visibility", "visible", true, "word"), ("display", "inline", false, "word"), ("overflow", "visible", false, "word"), ("transform", "none", false, "transform"),
-  ("transform-origin", "50% 50%", false, "pair"), ("transform-box", "view-box", false, "word"), ("vector-effect", "none", false, "word"), ("paint-order", "normal", true, "order"),
+  ("visibility", "visible", true, "word"), ("display", "inline", false, "word"), ("overflow", "visible", false, "word"), ("overflow-x", "visible", false, "word"), ("overflow-y", "visible", false, "word"),
+  ("transform", "none", false, "transform"),
+  ("transform-origin", "50% 50%", false, "pair"), ("perspective-origin", "50% 50%", false, "pair"), ("backface-visibility", "visible", false, "word"),
+  ("transform-box", "view-box", false, "word"), ("vector-effect", "none", false, "word"), ("paint-order", "normal", true, "order"),
   ("color-interpolation", "srgb", true, "word"), ("color-interpolation-filters", "linearrgb", true, "word"), ("shape-rendering", "auto", true, "word"), ("text-rendering", "auto", true, "word"),
   ("image-rendering", "auto", true, "word"), ("pointer-events", "auto", true, "word"),
   ("x", "0", false, "length"), ("y", "0", false, "length"), ("cx", "0", false, "length"), ("cy", "0", false, "length"), ("r", "0", false, "length"), ("rx", "auto", false, "length"),
@@ -326,19 +297,10 @@ def properties : List (String × String × Bool × String) := [
   ("z-index", "auto", false, "number or word"), ("translate", "none", false, "none or more"), ("rotate", "none", false, "none or more"), ("scale", "none", false, "none or more"), ("perspective", "none", false, "length"),
   ("offset-path", "none", false, "none or more"), ("transform-style", "flat", false, "word"), ("contain", "none", false, "words"), ("content-visibility", "visible", false, "word"), ("view-transition-name", "none", false, "none or more")]
 
-/-- Whether a function of a transform has the number of arguments that its production asks for (CSS Transforms 1, §8; 2, §12), and angles with a unit in a style sheet. -/
-def isATransform (units : Bool) : CV → Bool
-  | .r _ [("name", .e name), ("arguments", .l given)] =>
-    let counts : List (String × List Nat) := [("matrix", [6]), ("matrix3d", [16]), ("translate", [1, 2]), ("translatex", [1]), ("translatey", [1]), ("translatez", [1]), ("translate3d", [3]),
-      ("scale", [1, 2]), ("scalex", [1]), ("scaley", [1]), ("scalez", [1]), ("scale3d", [3]), ("rotate", if units then [1, 3] else [1]), ("rotatex", [1]), ("rotatey", [1]), ("rotatez", [1]), ("rotate3d", [4]),
-      ("skew", [1, 2]), ("skewx", [1]), ("skewy", [1]), ("perspective", [0, 1])]
-    (counts.find? (·.1 == name.toLower)).any fun (_, counts) => counts.contains given.length
-  | _ => false
-
 /-- The properties whose value is one word, with the words that they take, from the text that defines each (SVG 2, CSS Masking 1, Filter Effects 1, Writing Modes 4, Inline 3, Text 3 and 4, Fonts 4, Images 3, Position 3, Display 4, Overflow 3, UI 4, CSS 2 and SVG 1.1 for `tb`, `lr`, … of `writing-mode`). -/
 def wordsOfAProperty : List (String × String) := [
   ("fill-rule", "nonzero evenodd"), ("clip-rule", "nonzero evenodd"), ("stroke-linecap", "butt round square"), ("stroke-linejoin", "miter round bevel"), ("mask-type", "luminance alpha"),
-  ("isolation", "auto isolate"), ("visibility", "visible hidden force-hidden collapse"), ("overflow", "visible hidden clip scroll auto"), ("transform-box", "content-box border-box fill-box stroke-box view-box"),
+  ("isolation", "auto isolate"), ("visibility", "visible hidden force-hidden collapse"), ("overflow", "visible hidden clip scroll auto"), ("overflow-x", "visible hidden clip scroll auto"), ("overflow-y", "visible hidden clip scroll auto"), ("backface-visibility", "visible hidden"), ("transform-box", "content-box border-box fill-box stroke-box view-box"),
   ("display", "inline block inline-block contents none flow flow-root flex grid table list-item run-in ruby inline-flex inline-grid inline-table table-row table-cell table-column table-caption table-row-group table-header-group table-footer-group table-column-group"),
   ("vector-effect", "none non-scaling-stroke non-scaling-size non-rotation fixed-position"), ("color-interpolation", "auto srgb linearrgb"), ("color-interpolation-filters", "auto srgb linearrgb"),
   ("shape-rendering", "auto optimizespeed crispedges geometricprecision"), ("text-rendering", "auto optimizespeed optimizelegibility geometricprecision"), ("image-rendering", "auto smooth high-quality pixelated crisp-edges optimizequality optimizespeed"),
@@ -402,7 +364,7 @@ def propertyValue (name text : String) (units : Bool) (above : Rat := 16) : Opti
     | "words", ts => some (.l (ts.filterMap fun | .ident s => some (word s) | _ => none))
     -- `none`, one word, or several values of which a case asks only whether they are there.
     | "none or more", [.ident s] => some (word s)
-    | "none or more", _ => some (.l [])
+    | "none or more", _ => some (.l [.s text])
     | "number or word", [.num q] => some (.n q)
     | "number or word", [.ident s] => some (word s)
     | "string", [.ident s] => some (.s s.toLower)
@@ -441,9 +403,6 @@ def propertyValue (name text : String) (units : Bool) (above : Rat := 16) : Opti
     | "images", ts => some (.l (ts.filterMap fun | .url u => some (CV.r "Record" [("url function", .s u)]) | .ident s => some (word s) | _ => none))
     | "filter", [.ident s] | "transform", [.ident s] => if s.toLower == "none" then some (word s) else none
     | "filter", ts => (ts.mapM filterFunction?).map .l
-    | "transform", ts =>
-      if (if units then ts.any hasAUnit else ts.any lacksAUnit) then none else
-      ((ts.filter fun | .comma => false | _ => true).mapM transformFunction?).bind fun all => if all.all (isATransform units) then some (.l all) else none
     | "order", [.ident "normal"] => some (.e "normal")
     | "order", ts => (ts.mapM fun (t : Tok) => match t with | .ident s => if ["fill", "stroke", "markers"].contains s.toLower then some (word s) else none | _ => none).map .l
     | "clip", [.ident s] => some (word s)
@@ -459,8 +418,6 @@ def valueByGrammar (text grammar : String) : Option CV :=
   if grammar == "<paint>" then propertyValue "fill" text true else
   if grammar == "<'font'>" then some (.s text) else
   if grammar == "<color>" then (colorOfText text).bind fun | (v, none) => some v | _ => none else
-  if grammar == "<transform-list>" then propertyValue "transform" text true else
-  if grammar == "<'transform'>" then propertyValue "transform" text false else
   if grammar == "<'width'>" || grammar == "<'height'>" then parsedBy text "auto | [ <length-percentage> | <number> ] | stretch | min-content | max-content | fit-content" else
   if grammar.startsWith "<'" && grammar.endsWith "'>" then propertyValue ((grammar.drop 2).dropEnd 2).toString text true else
   parsedBy text grammar
@@ -468,6 +425,9 @@ def valueByGrammar (text grammar : String) : Option CV :=
 /-- What a shorthand sets: `mask: url(#m)`, `marker`, the two of `white-space` that a text here is asked for (CSS Text 4, §3), and `glyph-orientation-vertical` of SVG 1.1, which sets `text-orientation` (CSS Writing Modes 4, §5.1.3). -/
 def longhands (name value : String) : List (String × String) := match name with
   | "mask" => [("mask-image", value)]
+  | "overflow" =>
+    let words := (value.trimAscii.toString.splitOn " ").filter (· != "")
+    [("overflow", value), ("overflow-x", words.headD ""), ("overflow-y", words.getLastD "")]
   | "marker" => [("marker-start", value), ("marker-mid", value), ("marker-end", value)]
   | "white-space" => match value.trimAscii.toString.toLower with
     | "normal" => [("white-space-collapse", "collapse"), ("text-wrap-mode", "wrap")]

@@ -405,8 +405,8 @@ helper heading-46: the type that a transform function has
     if name is ~translate~ then return "translate"
     if name is ~scale~ then return "scale"
     if name is ~rotate~ then return "rotate"
-    if name is ~skewX~ then return "skewX"
-    if name is ~skewY~ then return "skewY"
+    if name is ~skewx~ then return "skewX"
+    if name is ~skewy~ then return "skewY"
     return "matrix"
 
 helper heading-36: a motion that goes on where the last iteration ended: the end of the path as often as it was gone through

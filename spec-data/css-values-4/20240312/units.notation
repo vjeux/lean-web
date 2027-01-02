@@ -14,7 +14,7 @@ helper compatible-units: the units that are a fixed number of a canonical one, b
     if name is "pt" then return « "length", "px", 96 / 72 »
     if name is "deg" then return « "angle", "deg", 1 »
     if name is "grad" then return « "angle", "deg", 360 / 400 »
-    if name is "rad" then return « "angle", "deg", 180 / #pi() »
+    if name is "rad" then return « "angle", "deg", 180 / Pi() »
     if name is "turn" then return « "angle", "deg", 360 »
     if name is "s" then return « "time", "s", 1 »
     if name is "ms" then return « "time", "s", 1 / 1000 »

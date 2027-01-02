@@ -17,11 +17,8 @@ ShouldRequestBeBlockedByContentSecurityPolicy: IsAccessPrevented
 TheColorOfTheBackgroundAt: TheColorAt
 TheColorOfTheBordersAt: TheColorAt
 TheColorOfTheContentAt: TheColorAt
-TheMatrixOfATransformFunction: TheElementsOfATransformFunction
-TheMatrixOfATransformList: TheMatrixOfAnAttribute, TheMatrixOfAnSVGView, TheTransformPropertyAsAMatrix
+TheLayersOfA3DRenderingContext: TheLayersOf
 TheMediaDataOf: TheDecodedImageOf
-TheTransformOriginOf: TheTransformPropertyAsAMatrix
-Turned: TheSystemOfTheLineAt
 
 # The aliases that the text begins with “Set” and not with “Let”: whoever reads the steps sees here that no name is one with a mistake.
 [begun with set]

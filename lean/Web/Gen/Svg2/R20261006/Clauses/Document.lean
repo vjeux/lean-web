@@ -762,7 +762,15 @@ def «TheMatrixOfAViewportsContent» : Alg :=
         .if_ 0x01
           (.is (.call n%"EstablishesANewSVGViewport" [.var n%"element"]) (.lit (.bool true)))
           [.return_ 0x0100 (.call n%"TheMatrixOfTheContentOf" [.var n%"element"])] [],
-        .return_ 0x02
+        .note 0x02,
+        .if_ 0x03
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"use")])
+            (.lit (.bool true)))
+          [
+            .return_ 0x0300
+              (.call n%"TheInverseOfA2DMatrix"
+                [.call n%"TheTranslationOfAUseElement" [.var n%"element"]])] [],
+        .return_ 0x04
           (.call n%"Matrix2D"
             [
               .lit (.math 1 1),
@@ -797,46 +805,19 @@ def «TheTransformPropertyAsAMatrix» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value"
-          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"transform")]),
-        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"none")))
-          [
-            .return_ 0x0200
-              (.call n%"Matrix2D"
-                [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1)])] [],
-        .let_ 0x03 n%"origin" (.call n%"TheTransformOriginOf" [.var n%"element"]),
-        .let_ 0x04 n%"moved"
-          (.call n%"Multiplied"
+        .note 0x01,
+        .return_ 0x02
+          (.call n%"InThePlane"
             [
-              .call n%"Matrix2D"
-                [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .call n%"ItemAt" [.var n%"origin", .lit (.math 0 1)],
-                  .call n%"ItemAt" [.var n%"origin", .lit (.math 1 1)]],
-              .call n%"TheMatrixOfATransformList" [.var n%"value"]]),
-        .return_ 0x05
-          (.call n%"Multiplied"
-            [
-              .var n%"moved",
-              .call n%"Matrix2D"
-                [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .prim .sub
-                    [.lit (.math 0 1), .call n%"ItemAt" [.var n%"origin", .lit (.math 0 1)]],
-                  .prim .sub
-                    [.lit (.math 0 1), .call n%"ItemAt" [.var n%"origin", .lit (.math 1 1)]]]])] }
+              .call n%"WithThePerspectiveAround"
+                [.var n%"element", .call n%"TheTransformationMatrixOf" [.var n%"element"]]])] }
+
+def «ParseATransformAttribute» : Alg :=
+  { id := n%"ParseATransformAttribute",
+    clause := n%"TransformProperty",
+    params := [{ name := n%"text" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.call n%"ParseATransformListOfSVG" [.var n%"text"])] }
 
 def «CanTheStyleBeResolved» : Alg :=
   { id := n%"CanTheStyleBeResolved",

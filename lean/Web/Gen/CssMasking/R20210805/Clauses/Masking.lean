@@ -212,57 +212,53 @@ def «TheShapeOfAChildOfAClipPath» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"place"
+        .let_ 0x01 n%"own"
           (.call n%"Multiplied"
             [.var n%"system", .call n%"TheMatrixOfAnElementInItsParent" [.var n%"child"]]),
-        .let_ 0x02 n%"drawn" (.var n%"child"),
-        .if_ 0x03
+        .let_ 0x02 n%"place" (.var n%"own"),
+        .let_ 0x03 n%"drawn" (.var n%"child"),
+        .if_ 0x04
           (.is (.call n%"IsAnSVGElementNamed" [.var n%"child", .lit (.string u%"use")])
             (.lit (.bool true)))
           [
-            .let_ 0x0301 n%"instance" (.call n%"TheInstanceRootOf" [.var n%"child"]),
-            .if_ 0x0302
+            .let_ 0x0401 n%"instance" (.call n%"TheInstanceRootOf" [.var n%"child"]),
+            .if_ 0x0402
               (.or
                 [
                   .is (.var n%"instance") (.lit .null),
                   .is (.call n%"IsLeftOutItself" [.var n%"instance"]) (.lit (.bool true))])
-              [.return_ 0x030200 (.call n%"AnEmptyShape" [])] [],
-            .set 0x0303 (.var n%"drawn") (.var n%"instance"),
-            .set 0x0304 (.var n%"place")
+              [.return_ 0x040200 (.call n%"AnEmptyShape" [])] [],
+            .set 0x0403 (.var n%"drawn") (.var n%"instance"),
+            .set 0x0404 (.var n%"place")
               (.call n%"Multiplied"
-                [
-                  .var n%"place",
-                  .call n%"Multiplied"
-                    [
-                      .call n%"TheMatrixOfTheContentOf" [.var n%"child"],
-                      .call n%"TheMatrixOfAnElementInItsParent" [.var n%"instance"]]])] [],
-        .if_ 0x04
+                [.var n%"own", .call n%"TheMatrixOfAnElementInItsParent" [.var n%"instance"]])] [],
+        .if_ 0x05
           (.and
             [
               .is (.call n%"IsAShape" [.var n%"drawn"]) (.lit (.bool false)),
               .is (.call n%"IsAnSVGElementNamed" [.var n%"drawn", .lit (.string u%"text")])
-                (.lit (.bool false))]) [.return_ 0x0400 (.call n%"AnEmptyShape" [])] [],
-        .if_ 0x05
+                (.lit (.bool false))]) [.return_ 0x0500 (.call n%"AnEmptyShape" [])] [],
+        .if_ 0x06
           (.and
             [
               .is (.call n%"IsAShape" [.var n%"drawn"]) (.lit (.bool true)),
               .not
                 (.is (.call n%"TheComputedValueOf" [.var n%"drawn", .lit (.string u%"visibility")])
-                  (.lit (.enum n%"visible")))]) [.return_ 0x0500 (.call n%"AnEmptyShape" [])] [],
-        .if_ 0x06 (.is (.call n%"IsAShape" [.var n%"drawn"]) (.lit (.bool true)))
+                  (.lit (.enum n%"visible")))]) [.return_ 0x0600 (.call n%"AnEmptyShape" [])] [],
+        .if_ 0x07 (.is (.call n%"IsAShape" [.var n%"drawn"]) (.lit (.bool true)))
           [
-            .let_ 0x0600 n%"shape"
+            .let_ 0x0700 n%"shape"
               (.call n%"TheShapeOfAPath"
                 [
                   .call n%"TransformedPath"
                     [.call n%"TheEquivalentPathOf" [.var n%"drawn"], .var n%"place"],
                   .call n%"TheComputedValueOf" [.var n%"drawn", .lit (.string u%"clip-rule")]])]
           [
-            .let_ 0x0600 n%"shape"
+            .let_ 0x0700 n%"shape"
               (.call n%"TheShapeOfATextInAClipPath" [.var n%"drawn", .var n%"place"])],
-        .return_ 0x07
+        .return_ 0x08
           (.call n%"ClippedByItsOwnClipPath"
-            [.var n%"shape", .var n%"child", .var n%"place", .var n%"seen"])] }
+            [.var n%"shape", .var n%"child", .var n%"own", .var n%"seen"])] }
 
 def «TheShapeOfATextInAClipPath» : Alg :=
   { id := n%"TheShapeOfATextInAClipPath",

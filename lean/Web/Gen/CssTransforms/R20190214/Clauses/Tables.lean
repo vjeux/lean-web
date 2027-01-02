@@ -588,4 +588,69 @@ def «css-transforms-properties:10:9» : List (Lit × Lit) :=
     (.string u%"by computed value", .string u%"per grammar"),
     (.string u%"discrete", .string u%"per grammar")]
 
+def «svg-transform-functions/table-1» : List (Lit × Lit) :=
+  [
+    (.string u%"translate", .string u%"<translate()>"),
+    (.string u%"scale", .string u%"<scale()>"),
+    (.string u%"rotate", .string u%"<rotate()>"),
+    (.string u%"skewX", .string u%"<skewX()>"),
+    (.string u%"skewY", .string u%"<skewY()>"),
+    (.string u%"matrix", .string u%"<matrix()>")]
+
+def «svg-transform-functions/table-1:1» : List (Lit × Lit) :=
+  [
+    (.string u%"translate", .string u%"<translate()>"),
+    (.string u%"scale", .string u%"<scale()>"),
+    (.string u%"rotate", .string u%"<rotate()>"),
+    (.string u%"skewX", .string u%"<skewX()>"),
+    (.string u%"skewY", .string u%"<skewY()>"),
+    (.string u%"matrix", .string u%"<matrix()>")]
+
+def «svg-transform-functions/table-1:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"translate", .string u%"<translate()>"),
+    (.string u%"scale", .string u%"<scale()>"),
+    (.string u%"rotate", .string u%"<rotate()>"),
+    (.string u%"skewX", .string u%"<skewX()>"),
+    (.string u%"skewY", .string u%"<skewY()>"),
+    (.string u%"matrix", .string u%"<matrix()>")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-transform-functions/table-1:1:3» : List (Lit × Lit) :=
+  [
+    (.string u%"translate", .string u%"Number values interpreted as CSS <length> types with px units."),
+    (.string u%"scale", .string u%""),
+    (.string u%"rotate", .string u%"Only single value version. Number value interpreted as CSS <angle> type with deg unit."),
+    (.string u%"skewX", .string u%"Number value interpreted as CSS <angle> type with deg unit."),
+    (.string u%"skewY", .string u%"Number value interpreted as CSS <angle> type with deg unit."),
+    (.string u%"matrix", .string u%"")]
+
+def «svg-transform-functions/table-1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"<translate()>", .string u%"translate"),
+    (.string u%"<scale()>", .string u%"scale"),
+    (.string u%"<rotate()>", .string u%"rotate"),
+    (.string u%"<skewX()>", .string u%"skewX"),
+    (.string u%"<skewY()>", .string u%"skewY"),
+    (.string u%"<matrix()>", .string u%"matrix")]
+
+def «svg-transform-functions/table-1:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"<translate()>", .string u%"translate"),
+    (.string u%"<scale()>", .string u%"scale"),
+    (.string u%"<rotate()>", .string u%"rotate"),
+    (.string u%"<skewX()>", .string u%"skewX"),
+    (.string u%"<skewY()>", .string u%"skewY"),
+    (.string u%"<matrix()>", .string u%"matrix")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg-transform-functions/table-1:2:3» : List (Lit × Lit) :=
+  [
+    (.string u%"<translate()>", .string u%"Number values interpreted as CSS <length> types with px units."),
+    (.string u%"<scale()>", .string u%""),
+    (.string u%"<rotate()>", .string u%"Only single value version. Number value interpreted as CSS <angle> type with deg unit."),
+    (.string u%"<skewX()>", .string u%"Number value interpreted as CSS <angle> type with deg unit."),
+    (.string u%"<skewY()>", .string u%"Number value interpreted as CSS <angle> type with deg unit."),
+    (.string u%"<matrix()>", .string u%"")]
+
 end Web.Gen.CssTransforms.R20190214

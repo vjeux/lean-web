@@ -486,6 +486,14 @@ What the Candidate Recommendation Draft of Oct 1 2026 leaves open, and what hold
 | §5.5, `parser-algorithms`, how it is known what is valid in a context | It “intentionally does not specify how sufficient context should be passed around to enable validity-checking” | No page sees it | A token stream has an algorithm that says it, and without one everything is valid |
 | §9, `serialization/requirement-1`, comments in the stream of tokens | “Implementations may preserve the contents of comments and their location in the token stream” | Not asked | They are not kept; the source of a custom property has them |
 
+## CSS Transforms Level 1
+
+What the Candidate Recommendation of Feb 14 2019 and the Working Draft of Level 2 of Nov 9 2021 leave open, and what holds here, the same everywhere (spec 023). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 were asked with `tests/operations/transforms.js` on Jan 2 2027.
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| Level 2, §4.1.1, `processing-of-perspective-transformed-boxes`, a corner of a box at which w is 0 | “_n_ is an implementation-dependent value that should be chosen so that _x_′ or _y_′ is much larger than the viewport size, if possible” | Not asked | The larger of x′ and y′ is a hundred million pixels |
+
 ## Selectors Level 4
 
 What the Working Draft of Jan 22 2026 leaves open, and what holds here, the same everywhere (spec 022). The same three were asked on Jan 1 2027 with pages made for it and with the script `tests/operations/selectors.js`.

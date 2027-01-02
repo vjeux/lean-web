@@ -27,8 +27,8 @@ def «get SVGTransform.type» : Alg :=
                     .lit (.enum n%"translate"),
                     .lit (.enum n%"scale"),
                     .lit (.enum n%"rotate"),
-                    .lit (.enum n%"skewX"),
-                    .lit (.enum n%"skewY")]]) (.lit (.bool true)))
+                    .lit (.enum n%"skewx"),
+                    .lit (.enum n%"skewy")]]) (.lit (.bool true)))
           [
             .return_ 0x0100
               (.call n%"TheConstantOfTheTransformTypeTable" [.field (.var n%"thisObject") n%"value"])]
@@ -49,7 +49,7 @@ def «get SVGTransform.angle» : Alg :=
             (.call n%"IsATransformFunctionOf"
               [
                 .field (.var n%"thisObject") n%"value",
-                .list [.lit (.enum n%"rotate"), .lit (.enum n%"skewX"), .lit (.enum n%"skewY")]])
+                .list [.lit (.enum n%"rotate"), .lit (.enum n%"skewx"), .lit (.enum n%"skewy")]])
             (.lit (.bool true)))
           [
             .return_ 0x0100
@@ -139,13 +139,13 @@ def «SetAnSVGTransform» : Alg :=
                       [
                         .set 0x020401 (.field (.var n%"thisObject") n%"value")
                           (.call n%"ATransformFunction"
-                            [.lit (.enum n%"skewX"), .list [.var n%"angle"]])]
+                            [.lit (.enum n%"skewx"), .list [.var n%"angle"]])]
                       [
                         .if_ 0x0205 (.is (.var n%"method") (.lit (.string u%"setSkewY")))
                           [
                             .set 0x020501 (.field (.var n%"thisObject") n%"value")
                               (.call n%"ATransformFunction"
-                                [.lit (.enum n%"skewY"), .list [.var n%"angle"]])] []]]]],
+                                [.lit (.enum n%"skewy"), .list [.var n%"angle"]])] []]]]],
         .perform 0x03 (.call n%"SynchronizeTheMatrixObject" [.var n%"thisObject"]),
         .if_ 0x04
           (.is (.field (.var n%"thisObject") n%"reflects")

@@ -1,13 +1,13 @@
 clause __svg__SVGTransform__type: The type IDL attribute represents the type of transform item that the SVGTransform's value is. On getting type, the following steps are run:
 
   operation get SVGTransform.type(thisObject)
-    if IsATransformFunctionOf(thisObject.[[value]], « ~matrix~, ~translate~, ~scale~, ~rotate~, ~skewX~, ~skewY~ ») is true then return TheConstantOfTheTransformTypeTable(thisObject.[[value]])
+    if IsATransformFunctionOf(thisObject.[[value]], « ~matrix~, ~translate~, ~scale~, ~rotate~, ~skewx~, ~skewy~ ») is true then return TheConstantOfTheTransformTypeTable(thisObject.[[value]])
     else return 0
 
 clause __svg__SVGTransform__angle: The angle IDL attribute represents the angle parameter of a rotate(…), skewX(…) or skewY(…) transform function. On getting, the following steps are run:
 
   operation get SVGTransform.angle(thisObject)
-    if IsATransformFunctionOf(thisObject.[[value]], « ~rotate~, ~skewX~, ~skewY~ ») is true then return TheAngleArgumentInDegreesOf(thisObject.[[value]])
+    if IsATransformFunctionOf(thisObject.[[value]], « ~rotate~, ~skewx~, ~skewy~ ») is true then return TheAngleArgumentInDegreesOf(thisObject.[[value]])
     else return 0
 
 clause __svg__SVGTransform__setMatrix: The setMatrix method is used to set the SVGTransform to a given matrix value. When setMatrix(_matrix_) is called, the following steps are run:
@@ -32,9 +32,9 @@ clause __svg__SVGTransform__setTranslate: The setTranslate, setScale, setRotate,
       else if method is "setRotate" then
         set thisObject.[[value]] = ATransformFunction(~rotate~, « angle, cx, cy »)
       else if method is "setSkewX" then
-        set thisObject.[[value]] = ATransformFunction(~skewX~, « angle »)
+        set thisObject.[[value]] = ATransformFunction(~skewx~, « angle »)
       else if method is "setSkewY" then
-        set thisObject.[[value]] = ATransformFunction(~skewY~, « angle »)
+        set thisObject.[[value]] = ATransformFunction(~skewy~, « angle »)
     perform SynchronizeTheMatrixObject(thisObject)
     if thisObject.[[reflects]] is ~an element of a presentation attribute value~ then perform ReserializeAReflectedContentAttribute(thisObject.[[reflected attribute]])
 

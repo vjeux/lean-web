@@ -1,0 +1,26 @@
+# What is wrong in the steps and the grammar of CSS Transforms 1, with the steps that stand there instead. The page of each correction is `docs/spec-issues/<name>.md`.
+
+# Every browser reads `translate(1)scale(2)`.
+correction svg-transform-grammar
+  in svg-syntax ConsumeTransforms
+  step 2.2
+    if next is ~failure~ or next = #listLength(text) then return at
+  becomes
+    if next is ~failure~ then set next = at
+    if next = #listLength(text) then return at
+
+# The production `skewX` begins with the name of `skewY`.
+correction svg-transform-grammar
+  in svg-syntax ConsumeASkewX
+  step 1
+    return ConsumeAFunctionWith(text, at, "skewY", 1, 0, numbers)
+  becomes
+    return ConsumeAFunctionWith(text, at, "skewX", 1, 0, numbers)
+
+# In every browser a form feed is white space there too.
+correction svg-transform-grammar
+  in svg-syntax BehindWhiteSpace
+  step 1
+    while TheCodePointAt(text, at) is one of (<U+000A LINE FEED>, <U+000D CARRIAGE RETURN>, <U+0009 CHARACTER TABULATION>, <U+0020 SPACE>) do set at = at + 1
+  becomes
+    while TheCodePointAt(text, at) is one of (<U+000A LINE FEED>, <U+000D CARRIAGE RETURN>, <U+0009 CHARACTER TABULATION>, <U+0020 SPACE>, <U+000C FORM FEED>) do set at = at + 1

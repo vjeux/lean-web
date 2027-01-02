@@ -5,3 +5,19 @@
 # In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
 # SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[line]
+for each function in functions do perform PostMultiply($a, TheMatrixOfATransformFunction(function, width, height, element))
+  Post-multiply all ⟦<transform-function>⟧(#typedef-transform-function)s in ⟦<transform-list>⟧(#typedef-transform-list) to $a.
+let $a = The4x4IdentityMatrix()
+  Let _$a_ be a 4x4 matrix initialized to the identity matrix. The elements _m11_, _m22_, _m33_ and _m44_ of _$a_ must be set to 1 all other elements of _$a_ must be set to 0.
+let matrix = The4x4IdentityMatrix()
+  Start with the identity matrix.
+return TheMatrixFunctionOf($a)
+  Serialize $a to a ⟦<matrix()>⟧(#funcdef-transform-matrix) function.
+return TheProductOf(matrix, The3DTranslationMatrix(0 - origin[0], 0 - origin[1], 0))
+  Translate by the negated computed X and Y values of ⟦transform-origin⟧(#propdef-transform-origin)
+set matrix = TheProductOf(matrix, The3DTranslationMatrix(origin[0], origin[1], 0))
+  Translate by the computed X and Y of ⟦transform-origin⟧(#propdef-transform-origin)
+set matrix = TheProductOf(matrix, TheMatrixOfTheTransformOf(element, box))
+  Multiply by each of the transform functions in ⟦transform⟧(#propdef-transform) property from left to right

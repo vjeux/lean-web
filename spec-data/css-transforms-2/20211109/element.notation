@@ -1,0 +1,140 @@
+# The transformation matrix of an element with all that says something of it (§3, §5, §6), and what these properties do beside it.
+
+clause ctm: The transformation matrix is computed from the transform, transform-origin, translate, rotate, scale, and offset properties as follows:
+
+  operation TheTransformationMatrixWithAllProperties(element, box, origin)
+    let matrix = The4x4IdentityMatrix()
+    set matrix = TheProductOf(matrix, The3DTranslationMatrix(origin[0], origin[1], origin[2]))
+    set matrix = TheProductOf(matrix, TheMatrixOfTheTranslateOf(element, box))
+    set matrix = TheProductOf(matrix, TheMatrixOfTheRotateOf(element))
+    set matrix = TheProductOf(matrix, TheMatrixOfTheScaleOf(element))
+    set matrix = TheProductOf(matrix, TheMatrixOfTheOffsetOf(element, box))
+    set matrix = TheProductOf(matrix, TheMatrixOfTheTransformOf(element, box))
+    return TheProductOf(matrix, The3DTranslationMatrix(0 - origin[0], 0 - origin[1], 0 - origin[2]))
+
+clause transformation-matrix-computation: With 3D transforms, the Z component of transform-origin affects the result, so the transformation matrix is computed from the transform and transform-origin properties as follows:
+
+  operation TheTransformationMatrixOfSpace(element, box, origin)
+    let matrix = The4x4IdentityMatrix()
+    set matrix = TheProductOf(matrix, The3DTranslationMatrix(origin[0], origin[1], origin[2]))
+    set matrix = TheProductOf(matrix, TheMatrixOfTheTransformOf(element, box))
+    return TheProductOf(matrix, The3DTranslationMatrix(0 - origin[0], 0 - origin[1], 0 - origin[2]))
+
+helper ctm: the transformation matrix of an element. Each of the three lists of steps adds something to the one before it, and the first that has all that an element has is enough: that of CSS Transforms 1, that “with 3D transforms”, and the one that is “amended”
+
+  operation TheTransformationMatrixOf(element)
+    let isTransformed = IsATransformedElement(element)
+    let isMoved = HasMoreThanATransform(element)
+    if isTransformed is false and isMoved is false then return The4x4IdentityMatrix()
+    return TheTransformationMatrixIn(TheReferenceBoxForTransformsOf(element), element)
+
+helper ctm: the same with a reference box that is known
+
+  operation TheTransformationMatrixIn(box, element)
+    let origin = TheOriginOfTransforms(element, box)
+    if HasMoreThanATransform(element) is true then return TheTransformationMatrixWithAllProperties(element, box, origin)
+    if IsA3DTransformedElement(element) is true then return TheTransformationMatrixOfSpace(element, box, origin)
+    return TheTransformationMatrixOfThePlane(element, box, origin)
+
+# `translate`, `rotate` and `scale` (§5).
+
+prose valdef-translate-none: All three properties accept (and default to) the value none, which produces no transform at all.
+
+  operation HasAnIndividualTransform(element)
+    if IsATransformableElement(element) is false then return false
+    for each name in « "translate", "rotate", "scale" »
+      if not #isEmpty(TheListOfValues(TheComputedValueOf(element, name))) then return true
+    return false
+
+helper ctm: whether an element has one of the properties that the amended computation adds to `transform`: the three, or an `offset-path`
+
+  operation HasMoreThanATransform(element)
+    if HasAnIndividualTransform(element) is true then return true
+    return HasAnOffset(element)
+
+helper ctm: whether “the transform specified by offset” is one: there is a path, on an element that can be transformed
+
+  operation HasAnOffset(element)
+    if IsATransformableElement(element) is false then return false
+    if #isEmpty(TheListOfValues(TheComputedValueOf(element, "offset-path"))) then return false
+    return true
+
+prose individual-transforms: The translate property accepts 1-3 values, each specifying a translation against one axis, in the order X, Y, then Z. When the second or third values are missing, they default to 0px.
+
+  operation TheMatrixOfTheTranslateOf(element, box)
+    let values = TheListOfValues(TheComputedValueOf(element, "translate"))
+    if #isEmpty(values) then return The4x4IdentityMatrix()
+    let x = TheNumberOfAnArgument(values[0], box.[[width]], element)
+    let y = 0
+    let z = 0
+    if #listLength(values) > 1 then set y = TheNumberOfAnArgument(values[1], box.[[height]], element)
+    if #listLength(values) > 2 then set z = TheNumberOfAnArgument(values[2], null, element)
+    return TheMatrixOfATranslation(x, y, z)
+
+prose individual-transforms: If the third value is omitted or zero, this specifies a 2d translation, equivalent to the translate() function. Otherwise, this specifies a 3d translation, equivalent to the translate3d() function.
+
+  operation TheMatrixOfATranslation(x, y, z)
+    if z = 0 then return TheMatrixOfAPrimitive(~translate~, « x, y »)
+    return TheMatrixOfAPrimitive(~translate3d~, « x, y, z »)
+
+prose individual-transforms: The rotate property accepts an angle to rotate an element, and optionally an axis to rotate it around.
+
+  operation TheMatrixOfTheRotateOf(element)
+    let values = TheListOfValues(TheComputedValueOf(element, "rotate"))
+    if #isEmpty(values) then return The4x4IdentityMatrix()
+    let axis = « »
+    let angle = 0
+    for each value in values
+      if value is a dimension or value is a math function then set angle = TheNumberOfAnArgument(value, null, element)
+      else #append(value, axis)
+    if #isEmpty(axis) then return TheMatrixOfAPrimitive(~rotate~, « angle »)
+    return TheMatrixOfARotationInSpace(#listConcat(TheAxisThatItNames(axis), « angle »))
+
+prose valdef-rotate-x: The axis can be specified with either the x, y, or z keywords, which specify a rotation around that axis, equivalent to the rotateX(), rotateY(), and rotateZ() transform functions. Alternately, the axis can be specified explicitly by giving three numbers representing the x, y, and z components of an origin-centered vector, equivalent to the rotate3d() function.
+
+  operation TheAxisThatItNames(axis)
+    if axis[0] is ~x~ then return « 1, 0, 0 »
+    if axis[0] is ~y~ then return « 0, 1, 0 »
+    if axis[0] is ~z~ then return « 0, 0, 1 »
+    return « TheNumberOfAnArgument(axis[0], null, null), TheNumberOfAnArgument(axis[1], null, null), TheNumberOfAnArgument(axis[2], null, null) »
+
+prose individual-transforms: The scale property accepts 1-3 values, each specifying a scale along one axis, in order X, Y, then Z.
+
+  operation TheMatrixOfTheScaleOf(element)
+    let values = TheListOfValues(TheComputedValueOf(element, "scale"))
+    if #isEmpty(values) then return The4x4IdentityMatrix()
+    let x = TheNumberOfAnArgument(values[0], null, element)
+    let y = TheSecondValueOfAScale(values, x, element)
+    return TheMatrixOfAScaling(x, y, TheThirdValueOfAScale(values, element))
+
+prose individual-transforms: If the Y value is not given, then it defaults to being the same as the X value.
+
+  operation TheSecondValueOfAScale(values, x, element)
+    if #listLength(values) < 2 then return x
+    return TheNumberOfAnArgument(values[1], null, element)
+
+prose individual-transforms: If the Z value is not given, then it defaults to 1.
+
+  operation TheThirdValueOfAScale(values, element)
+    if #listLength(values) < 3 then return 1
+    return TheNumberOfAnArgument(values[2], null, element)
+
+prose individual-transforms: If the third value is omitted, 1, or 100%, this specifies a 2d scaling, equivalent to the scale() function. Otherwise, this specifies a 3d scaling, equivalent to the scale3d() function.
+
+  operation TheMatrixOfAScaling(x, y, z)
+    if z = 1 then return TheMatrixOfAPrimitive(~scale~, « x, y »)
+    return TheMatrixOfAPrimitive(~scale3d~, « x, y, z »)
+
+helper individual-transforms: the values of one of these properties, none for `none`
+
+  operation TheListOfValues(value)
+    if value is ~none~ then return « »
+    if value is not a List then return « value »
+    if value[0] is ~none~ then return « »
+    return value
+
+helper ctm: “the transform specified by offset”, which Motion Path 1 gives; nothing where there is no path
+
+  operation TheMatrixOfTheOffsetOf(element, box)
+    if HasAnOffset(element) is false then return The4x4IdentityMatrix()
+    return TheTransformSpecifiedByAnOffset(element, box)

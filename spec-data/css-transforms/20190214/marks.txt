@@ -2,16 +2,88 @@
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
 terminology/prose-1 reader
   When used in this specification, terms have the meanings assigned in this
+transformable-element steps terminology/prose-3, terminology/prose-4
+  #77a7be0039fd1577
 terminology/prose-2 head
   A transformable element is an element in one of these categories:
+transformed-element steps terminology/prose-5
+  #ec5ba8516c52f486
+user-coordinate-system text svg2#TermUserCoordinateSystem
+  #b6f64ab868a4b309
+local-coordinate-system text svg2#TermUserCoordinateSystem
+  #fa1f0d892461ffb3
+terminology/prose-6 steps reference-box; text svg2#TermUserCoordinateSystem
+  #af7a560dff88bc32
+terminology/prose-7 steps transformation-matrix-computation
+  #55cc4568ca10d3e3
+terminology/prose-8 text svg2#TermUserCoordinateSystem
+  #57845009cf02f29e
+2d-matrix steps terminology/prose-9
+  #ae8a2267db1fb700
+post-multiply text geometry#post-multiply
+  #1bd2bc552b085b86
+post-multiplied text geometry#post-multiply
+  #bc6e0add535ecab7
+terminology/prose-11 text geometry#post-multiply
+  #f57eb6ee5e82ef48
+pre-multiply text geometry#pre-multiply
+  #1ce81bfa4ff3f7f9
+pre-multiplied text geometry#pre-multiply
+  #51b703e461cbaac0
+terminology/prose-12 text geometry#pre-multiply
+  #577541021af18bff
+multiply text geometry#multiply
+  #4a658105ca1038e5
+terminology/prose-13 text geometry#multiply
+  #1356155d58cb7f16
 transform-rendering/prose-1 out it says how standards are to be written
   This section is normative.
+transform-rendering/prose-2 text svg2#TermUserCoordinateSystem
+  #c6ed99a578325071
+transform-rendering/prose-4 text svg2#InitialCoordinateSystem
+  #ae6ba8710b82fe2a
+transform-rendering/prose-5 text svg2#TermUserCoordinateSystem
+  #31490ad18737b5b7
 transform-rendering/prose-7 reader
   From the perspective of the user, an element effectively accumulates all
+transform-rendering/prose-8 text svg2#TermUserCoordinateSystem
+  #214266262b158855
 transform-property/prose-2 reader
   Any computed value other than none for the transform affects containing
 transform-origin-property/prose-1 reader
   The values of the transform and transform-origin properties are used to
+transform-origin-property/prose-6 steps transform-origin-property/prose-4
+  #5ea679fbb02f4414
+valdef-transform-origin-top steps helper:ThePercentageOfAPosition
+  #56f9bc194465a83c
+transform-origin-property/prose-7 steps helper:ThePercentageOfAPosition
+  #921c47f35c3428a4
+valdef-transform-origin-right steps helper:ThePercentageOfAPosition
+  #76aaaa535714d805
+transform-origin-property/prose-8 steps helper:ThePercentageOfAPosition
+  #918aec1cd310442d
+valdef-transform-origin-bottom steps helper:ThePercentageOfAPosition
+  #e117b24625d0110a
+transform-origin-property/prose-9 steps helper:ThePercentageOfAPosition
+  #703e296d01da0c53
+valdef-transform-origin-left steps helper:ThePercentageOfAPosition
+  #24b070ada2041cb0
+transform-origin-property/prose-10 steps helper:ThePercentageOfAPosition
+  #098aee2a84c97266
+transform-origin-property/prose-11 steps helper:ThePercentageOfAPosition
+  #ca50090e8701e96b
+transform-origin-property/prose-12 text svg2#UAStyleSheet
+  #bcb7b80dd9033d99
+transform-origin-property/data-1 text svg2#UAStyleSheet
+  #46df37d2ceadc4ee
+transform-box/prose-6 steps transform-box/prose-7, transform-box/prose-8
+  #20d05f1c634e12aa
+transform-attribute-specificity/prose-1 text svg2#PresentationAttributes
+  #6a47768e7570bc99
+transform-attribute-specificity/prose-3 text css-cascade-5#preshint
+  #8076f0294be22009
+svg-syntax/prose-1 steps svg-syntax/data-8
+  #3fe2adf32cf00f84
 svg-syntax/prose-2 head
   The following list uses the Backus-Naur Form (BNF) to define values for
 svg-syntax/prose-3 reader
@@ -26,6 +98,12 @@ svg-syntax/prose-7 reader
   |: separates alternatives
 svg-syntax/prose-8 reader
   double quotes surround literals. Literals consists of letters, left
+svg-syntax/prose-11 steps helper:ConsumeAFunctionWith
+  #1ece45be548856a0
+svg-syntax/prose-13 steps helper:ConsumeAFunctionWith
+  #25e67f83b39f02b6
+svg-syntax/prose-15 steps svg-syntax/data-1
+  #18317ef065bd4e65
 svg-syntax/prose-18 reader
   space space \t \t \r \r \f \f
 svg-syntax/prose-20 reader
@@ -48,8 +126,52 @@ svg-syntax/prose-36 reader
   transform transform transform transform comma-wsp comma-wsp transforms
 svg-syntax/prose-38 reader
   wsp wsp transforms transforms wsp wsp
+svg-transform-functions/prose-1 steps helper:TheCSSTransformFunctionFor; data svg-transform-functions/table-1
+  #94c4691141cf613d
+svg-user-coordinate-space/prose-1 text svg2#PatternElementAttributes
+  #d65078c4b49cf520
+svg-user-coordinate-space/prose-2 text svg2#LinearGradientAttributes
+  #baf7d119476c0b2e
+svg-user-coordinate-space/prose-3 text css-masking#ClipPathElement
+  #ee9eeb39cbebc7ea
+svg-user-coordinate-space/prose-4 text svg2#TermUserCoordinateSystem
+  #699ef36609cf88ba
+transform-attribute-dom/requirement-1 text svg2#InterfaceSVGAnimatedTransformList
+  #8acbfa92f8ab7b02
+transform-attribute-dom/requirement-2 text svg2#TermReserialize
+  #e1e91568617ae0fd
+transform-attribute-dom/prose-1 issue animval-of-a-transform
+  #66c95d8246436b31
+two-d-transform-functions/prose-1 steps mathematical-description/prose-3
+  #31be74309974f3fd
+funcdef-transform-translate steps two-d-transform-functions/requirement-1; data css-transforms-productions
+  #48af44c481327e2d
+funcdef-transform-translatex steps two-d-transform-functions/prose-2; data css-transforms-productions
+  #c14415ad0a9b420d
+funcdef-transform-translatey steps two-d-transform-functions/prose-3; data css-transforms-productions
+  #5c16858746ff3d57
+funcdef-transform-scalex steps two-d-transform-functions/prose-5; data css-transforms-productions
+  #ffa345baebfbe9b5
+funcdef-transform-scaley steps two-d-transform-functions/prose-6; data css-transforms-productions
+  #5b071719c472d5ff
+two-d-transform-functions/prose-7 steps mathematical-description/prose-6
+  #075124b0c6646d63
+funcdef-transform-skew steps two-d-transform-functions/prose-8; data css-transforms-productions
+  #e2fd8441ae6216d5
 two-d-transform-functions/requirement-2 out it asks something of authors, and nothing of who reads what they make
   skew() exists for compatibility reasons, and should not be used in new
+funcdef-transform-skewx steps mathematical-description/prose-8; data css-transforms-productions
+  #e82aea9df3d68165
+two-d-transform-functions/prose-9 steps mathematical-description/prose-8
+  #2121f3e9d53a4975
+funcdef-transform-skewy steps mathematical-description/prose-9; data css-transforms-productions
+  #069d588ffdc5c25d
+two-d-transform-functions/prose-10 steps mathematical-description/prose-9
+  #3cf2b1080897a048
+transform-primitives/prose-1 steps transform-primitives/prose-3, transform-primitives/prose-5
+  #9fe8c72142dc293b
+transform-function-lists/prose-2 steps transform-property/prose-1
+  #67893a3b155fe5fb
 interpolation-of-transforms/prose-1 head
   Interpolation of transform function lists is performed as follows:
 matrix-interpolation/prose-2 reader
@@ -66,6 +188,8 @@ recomposing-to-a-2d-matrix/prose-2 reader
   Matrices in the pseudo code use the column-major order. The first index
 mathematical-description/prose-1 head
   Mathematically, all transform functions can be represented as 4x4
+mathematical-description/prose-2 steps helper:TheNumbersOfAFunction
+  #8202dbf55ee486bf
 priv-sec/requirement-1 out how long something takes is not part of what a program does
   UAs must implement transform operations in a way attackers can not infer
 priv-sec/prose-1 reader
@@ -88,10 +212,14 @@ conform-classes/prose-7 head
   A UA that writes a style sheet.
 conform-classes/prose-8 out it asks something of authors, and nothing of who reads what they make
   A style sheet is conformant to this specification if all of its
+conform-classes/requirement-1 reader
+  #f7ef52631733dac6
 conform-classes/prose-9 out it asks something of tools that check or write documents, or of user agents that are no browser
   An authoring tool is conformant to this specification if it writes style
 conform-responsible/prose-1 head
   The following sections define several conformance requirements for
+conform-partial/requirement-1 text css-syntax-3#error-handling
+  #d94fd917ce0ac829
 conform-future-proofing/prose-1 out it says how standards are to be written
   To avoid clashes with future stable CSS features, the CSSWG recommends
 conform-testing/requirement-1 out it says how standards are to be written

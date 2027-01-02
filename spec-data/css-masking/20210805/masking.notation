@@ -81,17 +81,18 @@ prose ClipPathElement: The raw geometry of each child element exclusive of rende
 prose ClipPathElement: A clipPath element can contain path elements, text elements, basic shapes (such as circle) or a use element. If a use element is a child of a clipPath element, it must directly reference path, text or basic shapes elements. Indirect references are an error and the clipPath element must be ignored.
 
   operation TheShapeOfAChildOfAClipPath(child, system, seen)
-    let place = Multiplied(system, TheMatrixOfAnElementInItsParent(child))
+    let own = Multiplied(system, TheMatrixOfAnElementInItsParent(child))
+    let place = own
     let drawn = child
     if IsAnSVGElementNamed(child, "use") is true then
       let instance = TheInstanceRootOf(child)
       if instance is null or IsLeftOutItself(instance) is true then return AnEmptyShape()
       set drawn = instance
-      set place = Multiplied(place, Multiplied(TheMatrixOfTheContentOf(child), TheMatrixOfAnElementInItsParent(instance)))
+      set place = Multiplied(own, TheMatrixOfAnElementInItsParent(instance))
     if IsAShape(drawn) is false and IsAnSVGElementNamed(drawn, "text") is false then return AnEmptyShape()
     if IsAShape(drawn) is true and TheComputedValueOf(drawn, "visibility") is not ~visible~ then return AnEmptyShape()
     if IsAShape(drawn) is true then let shape = TheShapeOfAPath(TransformedPath(TheEquivalentPathOf(drawn), place), TheComputedValueOf(drawn, "clip-rule")) else let shape = TheShapeOfATextInAClipPath(drawn, place)
-    return ClippedByItsOwnClipPath(shape, child, place, seen)
+    return ClippedByItsOwnClipPath(shape, child, own, seen)
 
 helper ClipPathElement: “the raw geometry of” a text element: the outlines of its glyphs
 

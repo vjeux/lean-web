@@ -812,7 +812,7 @@ def «TheConstantOfTheTransformTypeTable» : Alg :=
             .return_ 0x0500
               (.call n%"TheNumberOfAConstant"
                 [.lit (.string u%"SVGTransform"), .lit (.string u%"SVG_TRANSFORM_ROTATE")])] [],
-        .if_ 0x06 (.is (.var n%"name") (.lit (.enum n%"skewX")))
+        .if_ 0x06 (.is (.var n%"name") (.lit (.enum n%"skewx")))
           [
             .return_ 0x0600
               (.call n%"TheNumberOfAConstant"
@@ -827,7 +827,13 @@ def «TheAngleArgumentInDegreesOf» : Alg :=
     params := [{ name := n%"value" }],
     quantities := true,
     body := .steps
-      [.return_ 0x01 (.call n%"ItemAt" [.field (.var n%"value") n%"arguments", .lit (.math 0 1)])] }
+      [
+        .return_ 0x01
+          (.call n%"TheNumberOfAnArgument"
+            [
+              .call n%"ItemAt" [.field (.var n%"value") n%"arguments", .lit (.math 0 1)],
+              .lit .null,
+              .lit .null])] }
 
 def «TheTransformFunctionOf» : Alg :=
   { id := n%"TheTransformFunctionOf",
@@ -859,28 +865,11 @@ def «TheElementsOfATransformFunction» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.field (.var n%"value") n%"name") (.lit (.enum n%"matrix3d")))
-          [.return_ 0x0100 (.field (.var n%"value") n%"arguments")] [],
-        .let_ 0x02 n%"m" (.call n%"TheMatrixOfATransformFunction" [.var n%"value"]),
-        .return_ 0x03
-          (.list
+        .return_ 0x01
+          (.call n%"TheElementsInColumnMajorOrder"
             [
-              .field (.var n%"m") n%"a",
-              .field (.var n%"m") n%"b",
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .field (.var n%"m") n%"c",
-              .field (.var n%"m") n%"d",
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .lit (.math 0 1),
-              .lit (.math 1 1),
-              .lit (.math 0 1),
-              .field (.var n%"m") n%"e",
-              .field (.var n%"m") n%"f",
-              .lit (.math 0 1),
-              .lit (.math 1 1)])] }
+              .call n%"TheMatrixOfATransformFunction"
+                [.var n%"value", .lit .null, .lit .null, .lit .null]])] }
 
 def «TheProductOfTheMatrixObjectsOf» : Alg :=
   { id := n%"TheProductOfTheMatrixObjectsOf",
@@ -959,7 +948,8 @@ def «TheArgumentsThatSaySomething» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"given" (.field (.var n%"value") n%"arguments"),
+        .let_ 0x01 n%"given"
+          (.call n%"TheNumbersOfAFunction" [.var n%"value", .lit .null, .lit .null, .lit .null]),
         .if_ 0x02
           (.and
             [
@@ -1002,7 +992,7 @@ def «TheNameOfATransformFunction» : Alg :=
           [.return_ 0x0400 (.lit (.string u%"scale"))] [],
         .if_ 0x05 (.is (.var n%"name") (.lit (.enum n%"rotate")))
           [.return_ 0x0500 (.lit (.string u%"rotate"))] [],
-        .if_ 0x06 (.is (.var n%"name") (.lit (.enum n%"skewX")))
+        .if_ 0x06 (.is (.var n%"name") (.lit (.enum n%"skewx")))
           [.return_ 0x0600 (.lit (.string u%"skewX"))] [],
         .return_ 0x07 (.lit (.string u%"skewY"))] }
 

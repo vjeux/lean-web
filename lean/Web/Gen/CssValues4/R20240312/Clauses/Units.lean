@@ -84,7 +84,7 @@ def «TheCanonicalUnitOf» : Alg :=
                 [
                   .lit (.string u%"angle"),
                   .lit (.string u%"deg"),
-                  .prim .div [.lit (.math 180 1), .prim .pi []]])] [],
+                  .prim .div [.lit (.math 180 1), .call n%"Pi" []]])] [],
         .if_ 0x0D (.is (.var n%"name") (.lit (.string u%"turn")))
           [
             .return_ 0x0D00

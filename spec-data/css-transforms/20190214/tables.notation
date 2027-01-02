@@ -23,3 +23,13 @@ data css-transforms-properties: what the text says of each in its table
     "propdef-transform" => "transform" => "none | <transform-list>" => "none" => "transformable elements" => "no" => "refer to the size of reference box" => "as specified, but with lengths made absolute" => "per grammar" => "transform list, see interpolation rules"
     "propdef-transform-origin" => "transform-origin" => "[ left | center | right | top | bottom | <length-percentage> ] | [ left | center | right | <length-percentage> ] [ top | center | bottom | <length-percentage> ] <length>? | [[ center | left | right ] && [ center | top | bottom ]] <length>?" => "50% 50%" => "transformable elements" => "no" => "refer to the size of reference box" => "see background-position" => "per grammar" => "by computed value"
     "propdef-transform-box" => "transform-box" => "content-box | border-box | fill-box | stroke-box | view-box" => "view-box" => "transformable elements" => "no" => "N/A" => "specified keyword" => "per grammar" => "discrete"
+
+data svg-transform-functions/table-1: what the text says of each in its table
+
+  table svg-transform-functions/table-1 ("SVG transform function", "CSS <transform-function>", "Additional notes")
+    "translate" => "<translate()>" => "Number values interpreted as CSS <length> types with px units."
+    "scale" => "<scale()>" => ""
+    "rotate" => "<rotate()>" => "Only single value version. Number value interpreted as CSS <angle> type with deg unit."
+    "skewX" => "<skewX()>" => "Number value interpreted as CSS <angle> type with deg unit."
+    "skewY" => "<skewY()>" => "Number value interpreted as CSS <angle> type with deg unit."
+    "matrix" => "<matrix()>" => ""

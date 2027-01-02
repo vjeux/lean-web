@@ -1139,9 +1139,9 @@ def «TheNameOfATransformType» : Alg :=
           [.return_ 0x0300 (.lit (.string u%"scale"))] [],
         .if_ 0x04 (.is (.var n%"name") (.lit (.enum n%"rotate")))
           [.return_ 0x0400 (.lit (.string u%"rotate"))] [],
-        .if_ 0x05 (.is (.var n%"name") (.lit (.enum n%"skewX")))
+        .if_ 0x05 (.is (.var n%"name") (.lit (.enum n%"skewx")))
           [.return_ 0x0500 (.lit (.string u%"skewX"))] [],
-        .if_ 0x06 (.is (.var n%"name") (.lit (.enum n%"skewY")))
+        .if_ 0x06 (.is (.var n%"name") (.lit (.enum n%"skewy")))
           [.return_ 0x0600 (.lit (.string u%"skewY"))] [],
         .return_ 0x07 (.lit (.string u%"matrix"))] }
 

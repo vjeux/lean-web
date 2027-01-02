@@ -1,0 +1,109 @@
+# The transform functions of the plane (§8 to §10, §14). A function is a Record `transform function` { [[name]], [[arguments]] } as the cascade has it: its name in small letters as an enum, and the values that its
+# grammar matched. In a list of transforms that an attribute of SVG has they are plain numbers: pixels and degrees. A matrix is Geometry's 4x4 abstract matrix.
+
+prose transform-property: The final transformation value for a coordinate system is obtained by converting each function in the list to its corresponding matrix like defined in Mathematical Description of Transform Functions, then multiplying the matrices.
+
+  operation TheMatrixOfATransform(functions, width, height, element)
+    let product = The4x4IdentityMatrix()
+    for each function in functions do set product = TheProductOf(product, TheMatrixOfATransformFunction(function, width, height, element))
+    return product
+
+helper mathematical-description: “all transform functions can be represented as 4x4 transformation matrices”: the one of a function. Width and height are those of the reference box, or null where there is none; the element is the one that lengths in `em` are of, or null. A `rotate` with three values is SVG's own
+
+  operation TheMatrixOfATransformFunction(function, width, height, element)
+    let name = function.[[name]]
+    let numbers = TheNumbersOfAFunction(function, width, height, element)
+    if name is ~rotate~ and #listLength(numbers) = 3 then return TheMatrixOfARotationAround(numbers[0], numbers[1], numbers[2])
+    if name is ~matrix~ then return TheMatrixOfSixParameters(numbers)
+    if name is ~skew~ then return TheMatrixOfASkew(TheAnglesOfASkew(numbers))
+    if name is ~skewx~ then return The2DSkewXMatrix(numbers[0])
+    if name is ~skewy~ then return The2DSkewYMatrix(numbers[0])
+    return TheMatrixOfAPrimitive(name, numbers)
+
+# What the arguments are.
+
+helper typedef-transform-function: the arguments of a function as numbers: lengths in pixels, angles in degrees, and percentages of the reference box where the function moves and of 1 where it scales
+
+  operation TheNumbersOfAFunction(function, width, height, element)
+    let numbers = « »
+    for each index in IndicesOf(function.[[arguments]]) do #append(TheNumberOfAnArgument(function.[[arguments]][index], TheWholeForAPercentage(function.[[name]], index, width, height), element), numbers)
+    return numbers
+
+prose typedef-transform-function: A percentage for horizontal translations is relative to the width of the reference box. A percentage for vertical translations is relative to the height of the reference box.
+
+  operation TheWholeForAPercentage(name, index, width, height)
+    if name is ~translatey~ then return height
+    if name is not one of (~translate~, ~translatex~, ~translate3d~) then return null
+    if index = 0 then return width
+    return height
+
+prose typedef-transform-function: In the following functions, a <zero> behaves the same as 0deg (*"unitless 0"* angles are preserved for legacy compat).
+
+  operation TheNumberOfAnArgument(value, whole, element)
+    if value is ~none~ then return ~none~
+    if value is a mathematical value or value is a Number then return value
+    if value is a math function then
+      let size = null
+      if whole is not null then set size = dimension { [[value]]: whole, [[unit]]: "px" }
+      return TheNumberOfAnArgument(TheComputedValueOfAMathFunction(value, element, null, size), whole, element)
+    if value is a percentage then
+      if whole is null then return value.[[percentage]] / 100
+      return value.[[percentage]] * whole / 100
+    if TheBaseTypeOf(value.[[unit]]) is "angle" then return InTheCanonicalUnit(value).[[value]]
+    return TheLengthInPixelsOf(value, element)
+
+# What each function of the plane does (§9), as the arguments of its primitive (§9.1).
+
+prose two-d-transform-functions: specifies a 2D translation by the vector [tx, ty], where tx is the first translation-value parameter and ty is the optional second translation-value parameter. If <ty> is not provided, ty has zero as a value.
+
+  operation TheVectorOfATranslation(given)
+    if #listLength(given) > 1 then return « given[0], given[1] »
+    return « given[0], 0 »
+
+prose two-d-transform-functions: specifies a translation by the given amount in the X direction.
+
+  operation TheVectorInTheXDirection(amount)
+    return « amount, 0 »
+
+prose two-d-transform-functions: specifies a translation by the given amount in the Y direction.
+
+  operation TheVectorInTheYDirection(amount)
+    return « 0, amount »
+
+prose two-d-transform-functions: specifies a 2D scale operation by the [sx,sy] scaling vector described by the 2 parameters. If the second parameter is not provided, it takes a value equal to the first.
+
+  operation TheScalingVectorOf(given)
+    if #listLength(given) > 1 then return « given[0], given[1] »
+    return « given[0], given[0] »
+
+prose two-d-transform-functions: specifies a 2D scale operation using the [sx,1] scaling vector, where sx is given as the parameter.
+
+  operation TheScalingVectorAlongX(sx)
+    return « sx, 1 »
+
+prose two-d-transform-functions: specifies a 2D scale operation using the [1,sy] scaling vector, where sy is given as the parameter.
+
+  operation TheScalingVectorAlongY(sy)
+    return « 1, sy »
+
+prose two-d-transform-functions: specifies a 2D skew by [ax,ay] for X and Y. If the second parameter is not provided, it has a zero value.
+
+  operation TheAnglesOfASkew(given)
+    if #listLength(given) > 1 then return « given[0], given[1] »
+    return « given[0], 0 »
+
+prose transform-primitives: for <translateX()>, <translateY()> and <translate()>.
+
+  operation TheTranslationThatItIs(name, given)
+    if name is ~translate~ then return TheVectorOfATranslation(given)
+    if name is ~translatex~ then return TheVectorInTheXDirection(given[0])
+    if name is ~translatey~ then return TheVectorInTheYDirection(given[0])
+    return ~none~
+
+prose transform-primitives: for <scaleX()>, <scaleY()> and <scale()>.
+
+  operation TheScalingThatItIs(name, given)
+    if name is ~scale~ then return TheScalingVectorOf(given)
+    if name is ~scalex~ then return TheScalingVectorAlongX(given[0])
+    if name is ~scaley~ then return TheScalingVectorAlongY(given[0])
+    return ~none~

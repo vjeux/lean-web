@@ -94,13 +94,9 @@ def «TheMatrixOfTheContentOf» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"use")])
-            (.lit (.bool true)))
-          [.return_ 0x0100 (.call n%"TheTranslationOfAUseElement" [.var n%"element"])] [],
-        .if_ 0x02
           (.is (.call n%"EstablishesANewSVGViewport" [.var n%"element"]) (.lit (.bool false)))
           [
-            .return_ 0x0200
+            .return_ 0x0100
               (.call n%"Matrix2D"
                 [
                   .lit (.math 1 1),
@@ -109,17 +105,17 @@ def «TheMatrixOfTheContentOf» : Alg :=
                   .lit (.math 1 1),
                   .lit (.math 0 1),
                   .lit (.math 0 1)])] [],
-        .let_ 0x03 n%"document" (.field (.var n%"element") n%"node document"),
-        .if_ 0x04
+        .let_ 0x02 n%"document" (.field (.var n%"element") n%"node document"),
+        .if_ 0x03
           (.and
             [
               .is (.var n%"element") (.call n%"DocumentElement" [.var n%"document"]),
               .not (.is (.field (.var n%"document") n%"view") (.lit (.enum n%"none")))])
           [
-            .return_ 0x0400
+            .return_ 0x0300
               (.call n%"TheMatrixOfAnSVGView"
                 [.var n%"element", .field (.var n%"document") n%"view"])] [],
-        .return_ 0x05 (.call n%"TheTransformOfTheViewBoxOf" [.var n%"element"])] }
+        .return_ 0x04 (.call n%"TheTransformOfTheViewBoxOf" [.var n%"element"])] }
 
 def «TheMatrixOfAnElementInItsParent» : Alg :=
   { id := n%"TheMatrixOfAnElementInItsParent",
@@ -150,11 +146,19 @@ def «TheMatrixOfAnElementInItsParent» : Alg :=
                   .lit (.math 1 1),
                   .lit (.math 0 1),
                   .lit (.math 0 1)])] [],
-        .return_ 0x04
+        .let_ 0x04 n%"matrix"
           (.call n%"Multiplied"
             [
               .call n%"TheMotionTransformOf" [.var n%"element"],
-              .call n%"TheTransformPropertyAsAMatrix" [.var n%"element"]])] }
+              .call n%"TheTransformPropertyAsAMatrix" [.var n%"element"]]),
+        .if_ 0x05
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"use")])
+            (.lit (.bool true)))
+          [
+            .return_ 0x0500
+              (.call n%"Multiplied"
+                [.var n%"matrix", .call n%"TheTranslationOfAUseElement" [.var n%"element"]])] [],
+        .return_ 0x06 (.var n%"matrix")] }
 
 def «TheMatrixInto» : Alg :=
   { id := n%"TheMatrixInto",
@@ -1562,21 +1566,24 @@ def «TheLayersOf» : Alg :=
               .is (.call n%"IsRenderingDisabled" [.var n%"element"]) (.lit (.bool true))])
           [.return_ 0x0100 (.list [])] [],
         .if_ 0x02
+          (.is (.call n%"HasPlanesInA3DRenderingContext" [.var n%"element"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.call n%"TheLayersOfA3DRenderingContext" [.var n%"element"])] [],
+        .if_ 0x03
           (.is (.call n%"EstablishesAStackingContext" [.var n%"element"]) (.lit (.bool true)))
           [
-            .let_ 0x0201 n%"group"
+            .let_ 0x0301 n%"group"
               (.record n%"Record" [n%"kind", n%"element", n%"layers"]
                 [
                   .lit (.enum n%"group"),
                   .var n%"element",
                   .call n%"TheLayersInAStackingContext" [.var n%"element"]]),
-            .let_ 0x0202 n%"clip" (.lit (.enum n%"none")),
-            .if_ 0x0203
+            .let_ 0x0302 n%"clip" (.lit (.enum n%"none")),
+            .if_ 0x0303
               (.is (.call n%"EstablishesANewSVGViewport" [.var n%"element"]) (.lit (.bool true)))
-              [.set 0x020300 (.var n%"clip") (.call n%"TheClipOfAViewport" [.var n%"element"])] [],
-            .if_ 0x0204 (.is (.var n%"clip") (.lit (.enum n%"none")))
-              [.return_ 0x020400 (.list [.var n%"group"])] [],
-            .return_ 0x0205
+              [.set 0x030300 (.var n%"clip") (.call n%"TheClipOfAViewport" [.var n%"element"])] [],
+            .if_ 0x0304 (.is (.var n%"clip") (.lit (.enum n%"none")))
+              [.return_ 0x030400 (.list [.var n%"group"])] [],
+            .return_ 0x0305
               (.list
                 [
                   .call n%"ClippedToTheRectangle"
@@ -1584,7 +1591,7 @@ def «TheLayersOf» : Alg :=
                       .var n%"group",
                       .var n%"clip",
                       .call n%"TheUserCoordinateSystemOf" [.var n%"element"]]])] [],
-        .return_ 0x03
+        .return_ 0x04
           (.prim .listConcat
             [
               .call n%"TheOwnLayersOf" [.var n%"element"],

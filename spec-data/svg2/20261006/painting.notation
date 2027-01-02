@@ -508,7 +508,7 @@ prose LinearGradientAttributes: If gradientUnits=*"userSpaceOnUse"*, 'x1', 'y1',
   operation TheSystemOfAGradient(gradient, element)
     let units = TheTemplateValueOf(gradient, "gradientUnits")
     let system = TheSystemInUnits(Matrix2D(1, 0, 0, 1, 0, 0), units, element)
-    return Multiplied(system, TheMatrixOfAnAttribute(gradient, "gradientTransform"))
+    return Multiplied(system, TheTransformOfAPaintServer(gradient, TheReferenceBoxOfAGradient(gradient, element)))
 
 prose LinearGradientAttributes: If gradientUnits=*"objectBoundingBox"*, the user coordinate system for attributes 'x1', 'y1', 'x2' and 'y2' is established using the bounding box of the element to which the gradient is applied (see Object bounding box units) and then applying the transform specified by attribute 'gradientTransform'. Percentages represent values relative to the bounding box for the object.
 
@@ -520,12 +520,38 @@ prose LinearGradientAttributes: If gradientUnits=*"objectBoundingBox"*, the user
 
 prose LinearGradientAttributes: Contains the definition of an optional additional transformation from the gradient coordinate system onto the target coordinate system (i.e., 'userSpaceOnUse' or 'objectBoundingBox'). This allows for things such as skewing the gradient. This additional transformation matrix is post-multiplied to (i.e., inserted to the right of) any previously defined transformations, including the implicit transformation necessary to convert from object bounding box units to user coordinate system.
 
-  operation TheMatrixOfAnAttribute(element, name)
-    let text = TheTemplateValueOf(element, name)
-    if text is ~none~ then return Matrix2D(1, 0, 0, 1, 0, 0)
-    let value = WithoutWords(text)
-    if value is ~failure~ or value is ~none~ then return Matrix2D(1, 0, 0, 1, 0, 0)
-    return TheMatrixOfATransformList(value)
+  operation TheTransformOfAPaintServer(element, box)
+    note "Of a list that a template has, the origin of the element doesn't count: docs/spec-issues/svg-transforms-of-templates.md."
+    if TheComputedValueOf(element, "transform") is ~none~ and HasAnIndividualTransform(element) is false then return InThePlane(TheMatrixOfTheTransformOf(element, box))
+    return InThePlane(TheTransformationMatrixIn(box, element))
+
+prose PaintServerTemplates: For any of the specified attributes not defined on the current element, the user agent must determine the value of the attribute for the template element and use it as the value for the current element. The template value is derived from recursive cross-references if required. The initial value for the attribute is only substituted after all valid URL references are exhausted.
+
+  operation TheTransformOfTheTemplatesOf(element)
+    let name = TheTransformAttributeOf(element)
+    let one = TheTemplateOf(element)
+    while one is not null
+      if CanBeTakenFromATemplate(element, one, name) is true then
+        let functions = TheTransformInTheAttributeOf(one, name)
+        if functions is not ~none~ then return functions
+      set one = TheTemplateOf(one)
+    return ~none~
+
+helper PaintServerTemplates: “the value of the attribute for the template element”, with its animations. One that is wrong says nothing, as the one of an element itself
+
+  operation TheTransformInTheAttributeOf(element, name)
+    if IsAnimatedNow(element, name) is true then return TheValueByAnimationsOf(element, name, TheFunctionsOfATransformAttribute(element))
+    let attribute = AttributeWith(element, null, name)
+    if attribute is null then return ~none~
+    let functions = TheTransformOfAnAttribute(attribute.[[value]])
+    if functions is ~failure~ then return ~none~
+    return functions
+
+helper PresentationAttributes: the attribute of a paint server that is the presentation attribute for `transform`
+
+  operation TheTransformAttributeOf(element)
+    if IsAnSVGElementNamed(element, "pattern") is true then return "patternTransform"
+    return "gradientTransform"
 
 prose LinearGradientAttributes: 'x1', 'y1', 'x2' and 'y2' define a gradient vector for the linear gradient. This gradient vector provides starting and ending points onto which the gradient stops are mapped. The values of 'x1', 'y1', 'x2' and 'y2' can be either numbers or percentages.
 
@@ -679,7 +705,7 @@ prose Patterns: A pattern is used to fill or stroke an object using a pre-define
   operation TheColorOfAPatternAt(pattern, element, point)
     let tile = TheReferenceRectangleOf(pattern, element)
     if IsAPatternRendered(tile) is false then return ~nothing painted~
-    let system = TheSystemOfAPattern(pattern)
+    let system = TheSystemOfAPattern(pattern, element)
     if IsSingular(system) is true then return ~nothing painted~
     let place = InTheSystemBefore(system, point)
     let x = ThePlaceInATile(place[0], tile.[[x]], tile.[[width]])
@@ -713,8 +739,8 @@ prose PatternElementAttributes: If patternUnits=*"objectBoundingBox"*, the user 
 
 prose PatternElementAttributes: Contains the definition of an optional additional transformation from the pattern coordinate system onto the target coordinate system (i.e., 'userSpaceOnUse' or 'objectBoundingBox'). This allows for things such as skewing the pattern tiles. This additional transformation matrix is post-multiplied to (i.e., inserted to the right of) any previously defined transformations, including the implicit transformation necessary to convert from object bounding box units to user coordinate system.
 
-  operation TheSystemOfAPattern(pattern)
-    return TheMatrixOfAnAttribute(pattern, "patternTransform")
+  operation TheSystemOfAPattern(pattern, element)
+    return TheTransformOfAPaintServer(pattern, TheReferenceBoxOfAPattern(pattern, element))
 
 prose PatternElementAttributes: A negative value is an error (see Error processing). A value of zero disables rendering of the element (i.e., no paint is applied).
 

@@ -1426,64 +1426,6 @@ def «TheObjectWithTheValuesOf» : Alg :=
         .set 0x02 (.field (.var n%"object") n%"is 2D") (.field (.var n%"matrix") n%"is 2D"),
         .return_ 0x03 (.var n%"object")] }
 
-def «The3DTranslationMatrix» : Alg :=
-  { id := n%"The3DTranslationMatrix",
-    clause := n%"dom-dommatrix-translateself",
-    params := [{ name := n%"tx" }, { name := n%"ty" }, { name := n%"tz" }],
-    quantities := true,
-    body := .steps
-      [
-        .return_ 0x01
-          (.call n%"AbstractMatrix"
-            [
-              .list
-                [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .var n%"tx",
-                  .var n%"ty",
-                  .var n%"tz",
-                  .lit (.math 1 1)]])] }
-
-def «The3DScaleMatrix» : Alg :=
-  { id := n%"The3DScaleMatrix",
-    clause := n%"dom-dommatrix-scaleself",
-    params := [{ name := n%"x" }, { name := n%"y" }, { name := n%"z" }],
-    quantities := true,
-    body := .steps
-      [
-        .return_ 0x01
-          (.call n%"AbstractMatrix"
-            [
-              .list
-                [
-                  .var n%"x",
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .var n%"y",
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .var n%"z",
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1)]])] }
-
 def «TheElementsAfterATranslation» : Alg :=
   { id := n%"TheElementsAfterATranslation",
     clause := n%"dom-dommatrix-translateself",
@@ -1586,183 +1528,6 @@ def «InRadians» : Alg :=
       [
         .return_ 0x01
           (.prim .div [.prim .mul [.var n%"angle", .call n%"Pi" []], .lit (.math 180 1)])] }
-
-def «The3DRotationMatrix» : Alg :=
-  { id := n%"The3DRotationMatrix",
-    clause := n%"dom-dommatrix-rotateaxisangleself",
-    params := [{ name := n%"x" }, { name := n%"y" }, { name := n%"z" }, { name := n%"angle" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"length"
-          (.call n%"TheSquareRootOf"
-            [
-              .prim .add
-                [
-                  .prim .add
-                    [.prim .mul [.var n%"x", .var n%"x"], .prim .mul [.var n%"y", .var n%"y"]],
-                  .prim .mul [.var n%"z", .var n%"z"]]]),
-        .if_ 0x02 (.is (.var n%"length") (.lit (.math 0 1)))
-          [.return_ 0x0200 (.call n%"The4x4IdentityMatrix" [])] [],
-        .let_ 0x03 n%"u" (.prim .div [.var n%"x", .var n%"length"]),
-        .let_ 0x04 n%"v" (.prim .div [.var n%"y", .var n%"length"]),
-        .let_ 0x05 n%"w" (.prim .div [.var n%"z", .var n%"length"]),
-        .let_ 0x06 n%"half" (.prim .div [.call n%"InRadians" [.var n%"angle"], .lit (.math 2 1)]),
-        .let_ 0x07 n%"sc"
-          (.prim .mul [.call n%"TheSineOf" [.var n%"half"], .call n%"TheCosineOf" [.var n%"half"]]),
-        .let_ 0x08 n%"sq"
-          (.prim .mul [.call n%"TheSineOf" [.var n%"half"], .call n%"TheSineOf" [.var n%"half"]]),
-        .return_ 0x09
-          (.call n%"AbstractMatrix"
-            [
-              .list
-                [
-                  .prim .sub
-                    [
-                      .lit (.math 1 1),
-                      .prim .mul
-                        [
-                          .prim .mul
-                            [
-                              .lit (.math 2 1),
-                              .prim .add
-                                [
-                                  .prim .mul [.var n%"v", .var n%"v"],
-                                  .prim .mul [.var n%"w", .var n%"w"]]],
-                          .var n%"sq"]],
-                  .prim .mul
-                    [
-                      .lit (.math 2 1),
-                      .prim .add
-                        [
-                          .prim .mul [.prim .mul [.var n%"u", .var n%"v"], .var n%"sq"],
-                          .prim .mul [.var n%"w", .var n%"sc"]]],
-                  .prim .mul
-                    [
-                      .lit (.math 2 1),
-                      .prim .sub
-                        [
-                          .prim .mul [.prim .mul [.var n%"u", .var n%"w"], .var n%"sq"],
-                          .prim .mul [.var n%"v", .var n%"sc"]]],
-                  .lit (.math 0 1),
-                  .prim .mul
-                    [
-                      .lit (.math 2 1),
-                      .prim .sub
-                        [
-                          .prim .mul [.prim .mul [.var n%"u", .var n%"v"], .var n%"sq"],
-                          .prim .mul [.var n%"w", .var n%"sc"]]],
-                  .prim .sub
-                    [
-                      .lit (.math 1 1),
-                      .prim .mul
-                        [
-                          .prim .mul
-                            [
-                              .lit (.math 2 1),
-                              .prim .add
-                                [
-                                  .prim .mul [.var n%"u", .var n%"u"],
-                                  .prim .mul [.var n%"w", .var n%"w"]]],
-                          .var n%"sq"]],
-                  .prim .mul
-                    [
-                      .lit (.math 2 1),
-                      .prim .add
-                        [
-                          .prim .mul [.prim .mul [.var n%"v", .var n%"w"], .var n%"sq"],
-                          .prim .mul [.var n%"u", .var n%"sc"]]],
-                  .lit (.math 0 1),
-                  .prim .mul
-                    [
-                      .lit (.math 2 1),
-                      .prim .add
-                        [
-                          .prim .mul [.prim .mul [.var n%"u", .var n%"w"], .var n%"sq"],
-                          .prim .mul [.var n%"v", .var n%"sc"]]],
-                  .prim .mul
-                    [
-                      .lit (.math 2 1),
-                      .prim .sub
-                        [
-                          .prim .mul [.prim .mul [.var n%"v", .var n%"w"], .var n%"sq"],
-                          .prim .mul [.var n%"u", .var n%"sc"]]],
-                  .prim .sub
-                    [
-                      .lit (.math 1 1),
-                      .prim .mul
-                        [
-                          .prim .mul
-                            [
-                              .lit (.math 2 1),
-                              .prim .add
-                                [
-                                  .prim .mul [.var n%"u", .var n%"u"],
-                                  .prim .mul [.var n%"v", .var n%"v"]]],
-                          .var n%"sq"]],
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1)]])] }
-
-def «The2DSkewXMatrix» : Alg :=
-  { id := n%"The2DSkewXMatrix",
-    clause := n%"dom-dommatrix-skewxself",
-    params := [{ name := n%"angle" }],
-    quantities := true,
-    body := .steps
-      [
-        .return_ 0x01
-          (.call n%"AbstractMatrix"
-            [
-              .list
-                [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .call n%"TheTangentOf" [.call n%"InRadians" [.var n%"angle"]],
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1)]])] }
-
-def «The2DSkewYMatrix» : Alg :=
-  { id := n%"The2DSkewYMatrix",
-    clause := n%"dom-dommatrix-skewyself",
-    params := [{ name := n%"angle" }],
-    quantities := true,
-    body := .steps
-      [
-        .return_ 0x01
-          (.call n%"AbstractMatrix"
-            [
-              .list
-                [
-                  .lit (.math 1 1),
-                  .call n%"TheTangentOf" [.call n%"InRadians" [.var n%"angle"]],
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1)]])] }
 
 def «TheClockwiseAngleInDegreesFromTheXAxisTo» : Alg :=
   { id := n%"TheClockwiseAngleInDegreesFromTheXAxisTo",
@@ -2026,28 +1791,45 @@ def «HasALengthWithoutAnAbsoluteUnit» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.call n%"HasAPercentageOfALength" [.var n%"value"]) (.lit (.bool true)))
-          [.return_ 0x0100 (.lit (.bool true))] [],
-        .forEach 0x02 n%"function" (.call n%"TheFunctionsOfATransform" [.var n%"value"])
+        .forEach 0x01 n%"function" (.call n%"TheFunctionsOfATransform" [.var n%"value"])
           [
-            .if_ 0x0201
+            .if_ 0x0101 (.isA (.var n%"function") (.record n%"transform function"))
+              [
+                .forEach 0x010101 n%"argument" (.field (.var n%"function") n%"arguments")
+                  [
+                    .forEach 0x01010101 n%"unit" (.call n%"TheUnitsIn" [.var n%"argument"])
+                      [
+                        .if_ 0x0101010101
+                          (.and
+                            [
+                              .not (.is (.var n%"unit") (.lit (.string u%"%"))),
+                              .is (.call n%"IsAnAbsoluteUnit" [.var n%"unit"]) (.lit (.bool false))])
+                          [.return_ 0x010101010100 (.lit (.bool true))] []]]] []],
+        .return_ 0x02 (.lit (.bool false))] }
+
+def «TheUnitsIn» : Alg :=
+  { id := n%"TheUnitsIn",
+    clause := n%"parse-a-string-into-an-abstract-matrix",
+    params := [{ name := n%"argument" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"argument") (.record n%"dimension"))
+          [.return_ 0x0100 (.list [.field (.var n%"argument") n%"unit"])] [],
+        .if_ 0x02 (.isA (.var n%"argument") (.record n%"percentage"))
+          [.return_ 0x0200 (.list [.lit (.string u%"%")])] [],
+        .let_ 0x03 n%"units" (.list []),
+        .if_ 0x04 (.not (.isA (.var n%"argument") (.record n%"math function")))
+          [.return_ 0x0400 (.var n%"units")] [],
+        .forEach 0x05 n%"leaf" (.call n%"TheLeafNodesOf" [.field (.var n%"argument") n%"tree"])
+          [
+            .if_ 0x0501
               (.and
                 [
-                  .isA (.var n%"function") (.kind .record),
-                  .hasField (.var n%"function") n%"arguments"])
-              [
-                .forEach 0x020101 n%"argument" (.field (.var n%"function") n%"arguments")
-                  [
-                    .if_ 0x02010101
-                      (.and
-                        [
-                          .isA (.var n%"argument") (.kind .record),
-                          .hasField (.var n%"argument") n%"unit",
-                          .not (.is (.field (.var n%"argument") n%"unit") (.lit (.string u%"%"))),
-                          .is (.call n%"IsAnAbsoluteUnit" [.field (.var n%"argument") n%"unit"])
-                            (.lit (.bool false))]) [.return_ 0x0201010100 (.lit (.bool true))] []]]
-              []],
-        .return_ 0x03 (.lit (.bool false))] }
+                  .isA (.var n%"leaf") (.record n%"numeric value"),
+                  .not (.is (.field (.var n%"leaf") n%"unit") (.lit (.string u%"")))])
+              [.act 0x050100 .append [.field (.var n%"leaf") n%"unit", .var n%"units"]] []],
+        .return_ 0x06 (.var n%"units")] }
 
 def «HasAPercentageOfALength» : Alg :=
   { id := n%"HasAPercentageOfALength",
@@ -2056,20 +1838,30 @@ def «HasAPercentageOfALength» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"function" (.call n%"TheFunctionsOfATransform" [.var n%"value"])
+        .note 0x01,
+        .forEach 0x02 n%"function" (.call n%"TheFunctionsOfATransform" [.var n%"value"])
           [
-            .if_ 0x0101
+            .if_ 0x0201
               (.and
                 [
-                  .isA (.var n%"function") (.kind .record),
-                  .hasField (.var n%"function") n%"arguments"])
+                  .isA (.var n%"function") (.record n%"transform function"),
+                  .not
+                    (.isOneOf (.field (.var n%"function") n%"name")
+                      [
+                        .lit (.enum n%"scale"),
+                        .lit (.enum n%"scalex"),
+                        .lit (.enum n%"scaley"),
+                        .lit (.enum n%"scalez"),
+                        .lit (.enum n%"scale3d")])])
               [
-                .forEach 0x010101 n%"argument" (.field (.var n%"function") n%"arguments")
+                .forEach 0x020101 n%"argument" (.field (.var n%"function") n%"arguments")
                   [
-                    .if_ 0x01010101
-                      (.is (.call n%"IsAPercentage" [.var n%"argument"]) (.lit (.bool true)))
-                      [.return_ 0x0101010100 (.lit (.bool true))] []]] []],
-        .return_ 0x02 (.lit (.bool false))] }
+                    .if_ 0x02010101
+                      (.is
+                        (.call n%"IsAnItemOf"
+                          [.lit (.string u%"%"), .call n%"TheUnitsIn" [.var n%"argument"]])
+                        (.lit (.bool true))) [.return_ 0x0201010100 (.lit (.bool true))] []]] []],
+        .return_ 0x03 (.lit (.bool false))] }
 
 def «IsAnAbsoluteUnit» : Alg :=
   { id := n%"IsAnAbsoluteUnit",
@@ -2119,20 +1911,9 @@ def «ConsistsOfAnyThreeDimensionalTransformFunctions» : Alg :=
             .if_ 0x0101
               (.and
                 [
-                  .isA (.var n%"function") (.kind .record),
-                  .hasField (.var n%"function") n%"name",
-                  .isOneOf (.field (.var n%"function") n%"name")
-                    [
-                      .lit (.enum n%"matrix3d"),
-                      .lit (.enum n%"translate3d"),
-                      .lit (.enum n%"translateZ"),
-                      .lit (.enum n%"scale3d"),
-                      .lit (.enum n%"scaleZ"),
-                      .lit (.enum n%"rotate3d"),
-                      .lit (.enum n%"rotateX"),
-                      .lit (.enum n%"rotateY"),
-                      .lit (.enum n%"rotateZ"),
-                      .lit (.enum n%"perspective")]]) [.return_ 0x010100 (.lit (.bool true))] []],
+                  .isA (.var n%"function") (.record n%"transform function"),
+                  .is (.call n%"IsA3DTransformFunction" [.var n%"function"]) (.lit (.bool true))])
+              [.return_ 0x010100 (.lit (.bool true))] []],
         .return_ 0x02 (.lit (.bool false))] }
 
 def «The4x4AbstractMatricesOf» : Alg :=
@@ -2145,353 +1926,15 @@ def «The4x4AbstractMatricesOf» : Alg :=
         .let_ 0x01 n%"matrices" (.list []),
         .forEach 0x02 n%"function" (.call n%"TheFunctionsOfATransform" [.var n%"value"])
           [
-            .if_ 0x0201
-              (.and
-                [.isA (.var n%"function") (.kind .record), .hasField (.var n%"function") n%"name"])
+            .if_ 0x0201 (.isA (.var n%"function") (.record n%"transform function"))
               [
                 .act 0x020100 .append
                   [
-                    .call n%"The4x4AbstractMatrixOf"
-                      [
-                        .field (.var n%"function") n%"name",
-                        .call n%"NumbersOfTransformArguments"
-                          [.field (.var n%"function") n%"arguments"]],
+                    .call n%"TheMatrixOfATransformFunction"
+                      [.var n%"function", .lit .null, .lit .null, .lit .null],
                     .var n%"matrices"]]
               [.act 0x020200 .append [.var n%"function", .var n%"matrices"]]],
         .return_ 0x03 (.var n%"matrices")] }
-
-def «NumbersOfTransformArguments» : Alg :=
-  { id := n%"NumbersOfTransformArguments",
-    clause := n%"parse-a-string-into-an-abstract-matrix",
-    params := [{ name := n%"arguments" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"numbers" (.list []),
-        .forEach 0x02 n%"argument" (.var n%"arguments")
-          [
-            .if_ 0x0201
-              (.and
-                [.isA (.var n%"argument") (.kind .record), .hasField (.var n%"argument") n%"unit"])
-              [
-                .act 0x020100 .append
-                  [
-                    .prim .mul
-                      [
-                        .field (.var n%"argument") n%"value",
-                        .call n%"TheFactorOfAnAbsoluteUnit" [.field (.var n%"argument") n%"unit"]],
-                    .var n%"numbers"]] [.act 0x020100 .append [.var n%"argument", .var n%"numbers"]]],
-        .return_ 0x03 (.var n%"numbers")] }
-
-def «TheFactorOfAnAbsoluteUnit» : Alg :=
-  { id := n%"TheFactorOfAnAbsoluteUnit",
-    clause := n%"parse-a-string-into-an-abstract-matrix",
-    params := [{ name := n%"unit" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01 (.isOneOf (.var n%"unit") [.lit (.string u%"px"), .lit (.string u%"deg")])
-          [.return_ 0x0100 (.lit (.math 1 1))] [],
-        .if_ 0x02 (.is (.var n%"unit") (.lit (.string u%"in")))
-          [.return_ 0x0200 (.lit (.math 96 1))] [],
-        .if_ 0x03 (.is (.var n%"unit") (.lit (.string u%"cm")))
-          [
-            .return_ 0x0300
-              (.prim .div [.prim .mul [.lit (.math 96 1), .lit (.math 50 1)], .lit (.math 127 1)])]
-          [],
-        .if_ 0x04 (.is (.var n%"unit") (.lit (.string u%"mm")))
-          [
-            .return_ 0x0400
-              (.prim .div [.prim .mul [.lit (.math 96 1), .lit (.math 5 1)], .lit (.math 127 1)])]
-          [],
-        .if_ 0x05 (.is (.var n%"unit") (.lit (.string u%"q")))
-          [
-            .return_ 0x0500
-              (.prim .div [.prim .mul [.lit (.math 96 1), .lit (.math 5 1)], .lit (.math 508 1)])]
-          [],
-        .if_ 0x06 (.is (.var n%"unit") (.lit (.string u%"pt")))
-          [.return_ 0x0600 (.prim .div [.lit (.math 4 1), .lit (.math 3 1)])] [],
-        .if_ 0x07 (.is (.var n%"unit") (.lit (.string u%"pc")))
-          [.return_ 0x0700 (.lit (.math 16 1))] [],
-        .if_ 0x08 (.is (.var n%"unit") (.lit (.string u%"grad")))
-          [.return_ 0x0800 (.prim .div [.lit (.math 9 1), .lit (.math 10 1)])] [],
-        .if_ 0x09 (.is (.var n%"unit") (.lit (.string u%"turn")))
-          [.return_ 0x0900 (.lit (.math 360 1))] [],
-        .return_ 0x0A (.prim .div [.lit (.math 180 1), .call n%"Pi" []])] }
-
-def «The4x4AbstractMatrixOf» : Alg :=
-  { id := n%"The4x4AbstractMatrixOf",
-    clause := n%"parse-a-string-into-an-abstract-matrix",
-    params := [{ name := n%"name" }, { name := n%"given" }],
-    quantities := true,
-    body := .steps
-      [
-        .if_ 0x01
-          (.and
-            [
-              .is (.var n%"name") (.lit (.enum n%"perspective")),
-              .is (.call n%"HasNoItems" [.var n%"given"]) (.lit (.bool true))])
-          [.return_ 0x0100 (.call n%"The4x4IdentityMatrix" [])] [],
-        .if_ 0x02 (.is (.var n%"name") (.lit (.enum n%"matrix3d")))
-          [.return_ 0x0200 (.call n%"AbstractMatrix" [.var n%"given"])] [],
-        .if_ 0x03 (.is (.var n%"name") (.lit (.enum n%"matrix")))
-          [
-            .return_ 0x0300
-              (.call n%"AbstractMatrix"
-                [
-                  .list
-                    [
-                      .call n%"ItemAt" [.var n%"given", .lit (.math 0 1)],
-                      .call n%"ItemAt" [.var n%"given", .lit (.math 1 1)],
-                      .lit (.math 0 1),
-                      .lit (.math 0 1),
-                      .call n%"ItemAt" [.var n%"given", .lit (.math 2 1)],
-                      .call n%"ItemAt" [.var n%"given", .lit (.math 3 1)],
-                      .lit (.math 0 1),
-                      .lit (.math 0 1),
-                      .lit (.math 0 1),
-                      .lit (.math 0 1),
-                      .lit (.math 1 1),
-                      .lit (.math 0 1),
-                      .call n%"ItemAt" [.var n%"given", .lit (.math 4 1)],
-                      .call n%"ItemAt" [.var n%"given", .lit (.math 5 1)],
-                      .lit (.math 0 1),
-                      .lit (.math 1 1)]])] [],
-        .if_ 0x04
-          (.isOneOf (.var n%"name")
-            [
-              .lit (.enum n%"translate"),
-              .lit (.enum n%"translateX"),
-              .lit (.enum n%"translateY"),
-              .lit (.enum n%"translateZ"),
-              .lit (.enum n%"translate3d")])
-          [.return_ 0x0400 (.call n%"TheTranslationOfAFunction" [.var n%"name", .var n%"given"])] [],
-        .if_ 0x05
-          (.isOneOf (.var n%"name")
-            [
-              .lit (.enum n%"scale"),
-              .lit (.enum n%"scaleX"),
-              .lit (.enum n%"scaleY"),
-              .lit (.enum n%"scaleZ"),
-              .lit (.enum n%"scale3d")])
-          [.return_ 0x0500 (.call n%"TheScaleOfAFunction" [.var n%"name", .var n%"given"])] [],
-        .if_ 0x06 (.isOneOf (.var n%"name") [.lit (.enum n%"rotate"), .lit (.enum n%"rotateZ")])
-          [
-            .return_ 0x0600
-              (.call n%"The3DRotationMatrix"
-                [
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .call n%"ItemAt" [.var n%"given", .lit (.math 0 1)]])] [],
-        .if_ 0x07 (.is (.var n%"name") (.lit (.enum n%"rotateX")))
-          [
-            .return_ 0x0700
-              (.call n%"The3DRotationMatrix"
-                [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .call n%"ItemAt" [.var n%"given", .lit (.math 0 1)]])] [],
-        .if_ 0x08 (.is (.var n%"name") (.lit (.enum n%"rotateY")))
-          [
-            .return_ 0x0800
-              (.call n%"The3DRotationMatrix"
-                [
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .call n%"ItemAt" [.var n%"given", .lit (.math 0 1)]])] [],
-        .if_ 0x09 (.is (.var n%"name") (.lit (.enum n%"rotate3d")))
-          [
-            .return_ 0x0900
-              (.call n%"The3DRotationMatrix"
-                [
-                  .call n%"ItemAt" [.var n%"given", .lit (.math 0 1)],
-                  .call n%"ItemAt" [.var n%"given", .lit (.math 1 1)],
-                  .call n%"ItemAt" [.var n%"given", .lit (.math 2 1)],
-                  .call n%"ItemAt" [.var n%"given", .lit (.math 3 1)]])] [],
-        .if_ 0x0A (.is (.var n%"name") (.lit (.enum n%"skewX")))
-          [
-            .return_ 0x0A00
-              (.call n%"The2DSkewXMatrix" [.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)]])] [],
-        .if_ 0x0B (.is (.var n%"name") (.lit (.enum n%"skewY")))
-          [
-            .return_ 0x0B00
-              (.call n%"The2DSkewYMatrix" [.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)]])] [],
-        .if_ 0x0C (.is (.var n%"name") (.lit (.enum n%"skew")))
-          [.return_ 0x0C00 (.call n%"TheSkewOfAFunction" [.var n%"given"])] [],
-        .return_ 0x0D
-          (.call n%"ThePerspectiveOfADepth" [.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)]])] }
-
-def «TheTranslationOfAFunction» : Alg :=
-  { id := n%"TheTranslationOfAFunction",
-    clause := n%"parse-a-string-into-an-abstract-matrix",
-    params := [{ name := n%"name" }, { name := n%"given" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"x" (.lit (.math 0 1)),
-        .let_ 0x02 n%"y" (.lit (.math 0 1)),
-        .let_ 0x03 n%"z" (.lit (.math 0 1)),
-        .if_ 0x04
-          (.isOneOf (.var n%"name")
-            [.lit (.enum n%"translate"), .lit (.enum n%"translateX"), .lit (.enum n%"translate3d")])
-          [.set 0x0400 (.var n%"x") (.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)])] [],
-        .if_ 0x05 (.is (.var n%"name") (.lit (.enum n%"translateY")))
-          [.set 0x0500 (.var n%"y") (.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)])] [],
-        .if_ 0x06 (.is (.var n%"name") (.lit (.enum n%"translateZ")))
-          [.set 0x0600 (.var n%"z") (.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)])] [],
-        .if_ 0x07
-          (.and
-            [
-              .isOneOf (.var n%"name") [.lit (.enum n%"translate"), .lit (.enum n%"translate3d")],
-              .compare .gt (.call n%"SizeOf" [.var n%"given"]) (.lit (.math 1 1))])
-          [.set 0x0700 (.var n%"y") (.call n%"ItemAt" [.var n%"given", .lit (.math 1 1)])] [],
-        .if_ 0x08 (.is (.var n%"name") (.lit (.enum n%"translate3d")))
-          [.set 0x0800 (.var n%"z") (.call n%"ItemAt" [.var n%"given", .lit (.math 2 1)])] [],
-        .return_ 0x09
-          (.call n%"AbstractMatrix"
-            [
-              .list
-                [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .var n%"x",
-                  .var n%"y",
-                  .var n%"z",
-                  .lit (.math 1 1)]])] }
-
-def «TheScaleOfAFunction» : Alg :=
-  { id := n%"TheScaleOfAFunction",
-    clause := n%"parse-a-string-into-an-abstract-matrix",
-    params := [{ name := n%"name" }, { name := n%"given" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"x" (.lit (.math 1 1)),
-        .let_ 0x02 n%"y" (.lit (.math 1 1)),
-        .let_ 0x03 n%"z" (.lit (.math 1 1)),
-        .if_ 0x04
-          (.isOneOf (.var n%"name")
-            [.lit (.enum n%"scale"), .lit (.enum n%"scaleX"), .lit (.enum n%"scale3d")])
-          [.set 0x0400 (.var n%"x") (.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)])] [],
-        .if_ 0x05 (.isOneOf (.var n%"name") [.lit (.enum n%"scale"), .lit (.enum n%"scaleY")])
-          [.set 0x0500 (.var n%"y") (.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)])] [],
-        .if_ 0x06 (.is (.var n%"name") (.lit (.enum n%"scaleZ")))
-          [.set 0x0600 (.var n%"z") (.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)])] [],
-        .if_ 0x07
-          (.and
-            [
-              .isOneOf (.var n%"name") [.lit (.enum n%"scale"), .lit (.enum n%"scale3d")],
-              .compare .gt (.call n%"SizeOf" [.var n%"given"]) (.lit (.math 1 1))])
-          [.set 0x0700 (.var n%"y") (.call n%"ItemAt" [.var n%"given", .lit (.math 1 1)])] [],
-        .if_ 0x08 (.is (.var n%"name") (.lit (.enum n%"scale3d")))
-          [.set 0x0800 (.var n%"z") (.call n%"ItemAt" [.var n%"given", .lit (.math 2 1)])] [],
-        .return_ 0x09
-          (.call n%"AbstractMatrix"
-            [
-              .list
-                [
-                  .var n%"x",
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .var n%"y",
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .var n%"z",
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1)]])] }
-
-def «TheSkewOfAFunction» : Alg :=
-  { id := n%"TheSkewOfAFunction",
-    clause := n%"parse-a-string-into-an-abstract-matrix",
-    params := [{ name := n%"given" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"second" (.lit (.math 0 1)),
-        .if_ 0x02 (.compare .gt (.call n%"SizeOf" [.var n%"given"]) (.lit (.math 1 1)))
-          [.set 0x0200 (.var n%"second") (.call n%"ItemAt" [.var n%"given", .lit (.math 1 1)])] [],
-        .let_ 0x03 n%"alpha"
-          (.call n%"TheTangentOf"
-            [.call n%"InRadians" [.call n%"ItemAt" [.var n%"given", .lit (.math 0 1)]]]),
-        .let_ 0x04 n%"beta" (.call n%"TheTangentOf" [.call n%"InRadians" [.var n%"second"]]),
-        .return_ 0x05
-          (.call n%"AbstractMatrix"
-            [
-              .list
-                [
-                  .lit (.math 1 1),
-                  .var n%"beta",
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .var n%"alpha",
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1)]])] }
-
-def «ThePerspectiveOfADepth» : Alg :=
-  { id := n%"ThePerspectiveOfADepth",
-    clause := n%"parse-a-string-into-an-abstract-matrix",
-    params := [{ name := n%"depth" }],
-    quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"factor" (.lit (.math 0 1)),
-        .if_ 0x02 (.isA (.var n%"depth") (.kind .mathematicalValue))
-          [
-            .set 0x0200 (.var n%"factor")
-              (.prim .sub
-                [
-                  .lit (.math 0 1),
-                  .prim .div [.lit (.math 1 1), .prim .max [.lit (.math 1 1), .var n%"depth"]]])] [],
-        .return_ 0x03
-          (.call n%"AbstractMatrix"
-            [
-              .list
-                [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .var n%"factor",
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1)]])] }
 
 def «TheCurrentGlobalObject» : Alg :=
   { id := n%"TheCurrentGlobalObject",

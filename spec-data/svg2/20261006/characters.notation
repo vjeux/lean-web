@@ -400,7 +400,7 @@ helper TermFullGlyphCell: the system of a line in the one of its `text`, at the 
   operation TheSystemOfTheLineAt(one)
     let text = TheTextElementAround(one.[[element]])
     let information = one.[[information]]
-    return Multiplied(Matrix2D(1, 0, 0, 1, information.[[x]], information.[[y]]), Turned(InRadians(TheAngleIn(information) + TheAngleOfTheLinesOf(text)), 0, 0))
+    return Multiplied(Matrix2D(1, 0, 0, 1, information.[[x]], information.[[y]]), InThePlane(TheMatrixOfAPrimitive(~rotate~, « TheAngleIn(information) + TheAngleOfTheLinesOf(text) »)))
 
 helper TermFullGlyphCell: where the outline of a glyph is on its line: it begins at the edge of the cell, and a glyph that stands upright has its em box from the top of the cell on, in the middle across the line
 

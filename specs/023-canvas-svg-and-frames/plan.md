@@ -14,7 +14,7 @@ The drawings of the web platform: the steps of SVG 2, SVG 1.1, SVG Paths, SMIL a
 | `lean/Run/OperationsMain.lean` | the program `lean-web-operations`: it runs the cases of a script, and says of each operation whether a case entered it and whether it stopped there |
 | `tests/operations/` | the scripts, what the browsers show for them, and the page that asks them |
 | `crates/operations-tests/` | the suite `operations`, which holds ours against theirs |
-| `lean/Run/DrawingTest.lean`, `StrokesTest.lean`, `ArcsTest.lean`, `VerticesTest.lean` | what is drawn on a canvas and where a path has vertices, beside the bytes that engines gave, with steps that are wrong on purpose; the program answers for each by its name, `held/…` in the suite |
+| `lean/Run/DrawingTest.lean`, `StrokesTest.lean`, `ArcsTest.lean`, `TransformsTest.lean`, `VerticesTest.lean` | what is drawn on a canvas and where a path has vertices, beside the bytes that engines gave, with steps that are wrong on purpose; the program answers for each by its name, `held/…` in the suite |
 | `lean/Run/TextPlacesTest.lean` | where the letters of 1,152 texts stand by the layout algorithm of SVG 2, beside what the description of its attributes says, in the same way |
 | `lean/Run/ViewsTest.lean` | 5,743 places and times in the address of a drawing beside the grammar of Media Fragments URI 1.0, and 1,008 sizes of a picture beside CSS Images 3's algorithm in fractions, in the same way |
 | `lean/Web/Html/CanvasTest.lean`, `lean/Web/CompositingTest.lean` | small runs of the same operations, while Lean builds |

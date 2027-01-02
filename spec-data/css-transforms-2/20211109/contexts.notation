@@ -1,0 +1,186 @@
+# 3D rendering contexts (§4.1 to §4.1.5), `transform-style` with what overrides it (§7), and `backface-visibility` (§10).
+
+prose transform-style-property: A computed value of preserve-3d for transform-style on a transformable element establishes both a stacking context and a containing block for all descendants.
+
+  operation HasThePreserve3DStyle(element)
+    if CanHaveThreeDimensions(element) is false then return false
+    if TheComputedValueOf(element, "transform-style") is ~preserve-3d~ then return true
+    return false
+
+prose grouping-property-values: The following CSS property values require the user agent to create a flattened representation of the descendant elements before they can be applied, and therefore force the element to have a used style of flat for preserve-3d.
+
+  operation TheUsedTransformStyleOf(element)
+    if HasThePreserve3DStyle(element) is false or HasAGroupingPropertyValue(element) is true then return ~flat~
+    return ~preserve-3d~
+
+helper grouping-property-values: whether an element has one of the values in the list
+
+  operation HasAGroupingPropertyValue(element)
+    for each name in « "overflow-x", "overflow-y" »
+      if IsAGroupingOverflow(TheComputedValueOf(element, name)) is true then return true
+    if IsAGroupingOpacity(TheComputedValueOf(element, "opacity")) is true then return true
+    for each name in « "filter", "clip-path", "mask-border-source" »
+      if TheComputedValueOf(element, name) is not ~none~ then return true
+    for each image in TheListOfAProperty(element, "mask-image")
+      if image is not ~none~ then return true
+    if TheComputedValueOf(element, "clip") is not ~auto~ or TheComputedValueOf(element, "isolation") is ~isolate~ then return true
+    if TheComputedValueOf(element, "mix-blend-mode") is not one of ("normal", ~normal~) then return true
+    return HasPaintContainment(element)
+
+prose grouping-property-values: overflow: any value other than visible or clip.
+
+  operation IsAGroupingOverflow(value)
+    if value is one of (~visible~, ~clip~) then return false
+    return true
+
+prose grouping-property-values: opacity: any value less than 1.
+
+  operation IsAGroupingOpacity(value)
+    if value < 1 then return true
+    return false
+
+prose grouping-property-values: contain: paint and any other property/value combination that causes paint containment.
+
+  operation HasPaintContainment(element)
+    if TheComputedValueOf(element, "content-visibility") is one of (~auto~, ~hidden~) then return true
+    for each word in TheListOfAProperty(element, "contain")
+      if word is one of (~paint~, ~content~, ~strict~) then return true
+    return false
+
+# The contexts.
+
+prose 3d-rendering-contexts: A 3D rendering context is established by a transformable element whose used value for transform-style is preserve-3d and which itself is not part of a 3D rendering context.
+
+  operation EstablishesA3DRenderingContext(element)
+    if TheUsedTransformStyleOf(element) is not ~preserve-3d~ then return false
+    if ExtendsA3DRenderingContext(element) is true then return false
+    return true
+
+prose 3d-rendering-contexts: An element whose used value for transform-style is preserve-3d and which itself participates in a 3D rendering context, extends that 3D rendering context rather than establishing a new one.
+
+  operation ExtendsA3DRenderingContext(element)
+    if TheUsedTransformStyleOf(element) is not ~preserve-3d~ then return false
+    return IsInsideOfA3DRenderingContext(element)
+
+prose 3d-rendering-contexts: An element participates in a 3D rendering context if its parent establishes or extends a 3D rendering context.
+
+  operation IsInsideOfA3DRenderingContext(element)
+    let parent = TheParentInTheRenderedTreeOf(element)
+    if parent is null or IsAnElement(parent) is false then return false
+    if TheUsedTransformStyleOf(parent) is ~preserve-3d~ then return true
+    return false
+
+prose terminology: A set of elements with a common ancestor which share a common three-dimensional coordinate system, as described below.
+
+  operation TheElementThatEstablishesThe3DRenderingContextOf(element)
+    let one = element
+    while IsInsideOfA3DRenderingContext(one) is true do set one = TheParentInTheRenderedTreeOf(one)
+    if EstablishesA3DRenderingContext(one) is true then return one
+    return null
+
+helper accumulated-3d-transformation-matrix-computation: whether an element is in the context of another one, “up to and including the element that establishes” it. One in no context accumulates its own matrix alone
+
+  operation IsInThe3DRenderingContextOf(one, element)
+    if one is element then return true
+    if one is null or IsAnElement(one) is false then return false
+    let root = TheElementThatEstablishesThe3DRenderingContextOf(element)
+    if root is null then return false
+    return IsAnInclusiveDescendantOf(one, root)
+
+clause accumulated-3d-transformation-matrix-computation: The final value of the transform used to render an element in a 3D rendering context is computed by accumulating an accumulated 3D transformation matrix as follows:
+
+  operation AccumulateA3DTransformationMatrix(transform, element)
+    perform MakeTheIdentityMatrixOf(transform)
+    let currentElement = element
+    let parentElement = TheParentInTheRenderedTreeOf(element)
+    while IsInThe3DRenderingContextOf(currentElement, element) is true
+      if HasATransformationMatrix(currentElement) is true then perform PreMultiply(transform, TheTransformationMatrixOf(currentElement))
+      perform PreMultiply(transform, TheMatrixOfTheOffsetInItsParent(currentElement, parentElement))
+      if HasAPerspective(parentElement) is true then perform PreMultiply(transform, ThePerspectiveMatrixOf(parentElement))
+      set currentElement = parentElement
+      set parentElement = TheParentInTheRenderedTreeOf(currentElement)
+
+prose terminology: A matrix computed for an element relative to the root of its 3D rendering context, as described below.
+
+  operation TheAccumulated3DTransformationMatrixOf(element)
+    let matrix = The4x4IdentityMatrix()
+    perform AccumulateA3DTransformationMatrix(matrix, element)
+    return matrix
+
+helper accumulated-3d-transformation-matrix-computation: “the offset (including the scroll offset) of _currentElement_ from its _parentElement_”: what is in a drawing has none, for its matrix goes from its own coordinate system to the one of its parent
+
+  operation TheMatrixOfTheOffsetInItsParent(element, parent)
+    if HasAnAssociatedCSSLayoutBox(element) is false then return The4x4IdentityMatrix()
+    return TheMatrixOfTheOffsetOfABox(element, parent)
+
+helper accumulated-3d-transformation-matrix-computation: “Let _transform_ be the identity matrix.”
+
+  operation MakeTheIdentityMatrixOf(matrix)
+    perform SetTheElementsInColumnMajorOrder(matrix, TheElementsInColumnMajorOrder(The4x4IdentityMatrix()))
+
+helper accumulated-3d-transformation-matrix-computation: “has a value for transform which is not none”, or for one of the properties that are in the matrix too since §6
+
+  operation HasATransformationMatrix(element)
+    if IsATransformedElement(element) is true or HasMoreThanATransform(element) is true then return true
+    return false
+
+# What is around an element with one of these properties, for the texts that ask.
+
+helper valdef-translate-none: “all other values … create a stacking context and containing block for all descendants, per usual for transforms”: of boxes of CSS, as `transform` does
+
+  operation HasAnIndividualTransformWithABox(element)
+    if HasAnAssociatedCSSLayoutBox(element) is false then return false
+    return HasAnIndividualTransform(element)
+
+helper transform-style-property: whether `transform` or a property of this text establishes a stacking context for a box of CSS
+
+  operation DoTransformsEstablishAStackingContext(element)
+    if CreatesAStackingContextByATransform(element) is true or HasAnIndividualTransformWithABox(element) is true then return true
+    if HasAnAssociatedCSSLayoutBox(element) is false then return false
+    if HasAPerspective(element) is true or HasThePreserve3DStyle(element) is true then return true
+    return false
+
+helper transform-style-property: whether one of them establishes a containing block for all descendants: each that establishes a stacking context does this too
+
+  operation DoTransformsEstablishAContainingBlock(element)
+    if EstablishesAContainingBlockByATransform(element) is true or HasAnIndividualTransformWithABox(element) is true then return true
+    if HasAnAssociatedCSSLayoutBox(element) is false then return false
+    if HasAPerspective(element) is true or HasThePreserve3DStyle(element) is true then return true
+    return false
+
+prose transformed-element-hierarchies: Non-3D-transformed descendants of such elements are rendered into the plane of the element in step C above, but 3D-transformed elements in the same 3D rendering context will *"pop out"* into their own planes.
+
+  operation HasItsOwnPlane(element)
+    if EstablishesA3DRenderingContext(element) is true then return true
+    if IsInsideOfA3DRenderingContext(element) is false then return false
+    return IsA3DTransformedElement(element)
+
+prose 3d-rendering-contexts: The element establishing the 3D rendering context, and each other 3D transformed element participating in the 3D rendering context, is rendered into its own plane. This plane includes the element's backgrounds, borders, other box decorations, content, and descendant elements, excluding any descendant elements that have their own plane (and their descendants). This rendering is done according to CSS 2.1, Appendix E, Section E.2 Painting Order.
+
+  operation HasPlanesInA3DRenderingContext(element)
+    if EstablishesA3DRenderingContext(element) is false then return false
+    return HasA3DTransformedElementInItsContext(element)
+
+helper 3d-rendering-contexts: whether there is another “3D transformed element participating in the 3D rendering context”. If there is none, everything is in the plane of the element that establishes it
+
+  operation HasA3DTransformedElementInItsContext(element)
+    for each child in TheChildrenToRenderOf(element)
+      if IsAnElement(child) is true then
+        if IsA3DTransformedElement(child) is true then return true
+        if TheUsedTransformStyleOf(child) is ~preserve-3d~ and HasA3DTransformedElementInItsContext(child) is true then return true
+    return false
+
+# The back of an element.
+
+clause backface-visibility-property: The visibility of an element with backface-visibility: hidden is determined as follows:
+
+  operation IsVisibleWithAHiddenBackface(element)
+    let matrix = TheAccumulated3DTransformationMatrixOf(element)
+    if matrix.[[m33 element]] < 0 then return false
+
+prose backface-visibility: Visibility of the reverse side of an element is considered using the accumulated 3D transformation matrix, and is thus relative to the parent of the element that establishes the 3D rendering context.
+
+  operation IsHiddenByItsBackface(element)
+    if CanHaveThreeDimensions(element) is false or TheComputedValueOf(element, "backface-visibility") is not ~hidden~ then return false
+    if IsVisibleWithAHiddenBackface(element) is true then return false
+    return true

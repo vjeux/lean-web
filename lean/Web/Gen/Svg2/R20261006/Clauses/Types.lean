@@ -15,26 +15,28 @@ def «ParseAnAttributeValue» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"grammar" (.call n%"TheGrammarOfAnAttribute" [.var n%"element", .var n%"name"]),
-        .if_ 0x02 (.is (.var n%"grammar") (.lit (.enum n%"a property's")))
-          [.return_ 0x0200 (.call n%"ParseAPropertyValue" [.var n%"name", .var n%"text"])] [],
-        .if_ 0x03
+        .if_ 0x01 (.is (.call n%"IsATransformAttribute" [.var n%"name"]) (.lit (.bool true)))
+          [.return_ 0x0100 (.call n%"ParseATransformAttribute" [.var n%"text"])] [],
+        .let_ 0x02 n%"grammar" (.call n%"TheGrammarOfAnAttribute" [.var n%"element", .var n%"name"]),
+        .if_ 0x03 (.is (.var n%"grammar") (.lit (.enum n%"a property's")))
+          [.return_ 0x0300 (.call n%"ParseAPropertyValue" [.var n%"name", .var n%"text"])] [],
+        .if_ 0x04
           (.or
             [
               .is (.var n%"grammar") (.lit (.enum n%"a URL")),
-              .is (.var n%"grammar") (.lit (.enum n%"a text"))]) [.return_ 0x0300 (.var n%"text")]
+              .is (.var n%"grammar") (.lit (.enum n%"a text"))]) [.return_ 0x0400 (.var n%"text")]
           [],
-        .if_ 0x04 (.is (.var n%"grammar") (.lit (.enum n%"tokens between spaces")))
-          [.return_ 0x0400 (.call n%"SplitOnASCIIWhitespace" [.var n%"text"])] [],
-        .if_ 0x05 (.is (.var n%"grammar") (.lit (.enum n%"tokens between commas")))
-          [.return_ 0x0500 (.call n%"SetOfCommaSeparatedTokens" [.var n%"text"])] [],
-        .let_ 0x06 n%"value"
+        .if_ 0x05 (.is (.var n%"grammar") (.lit (.enum n%"tokens between spaces")))
+          [.return_ 0x0500 (.call n%"SplitOnASCIIWhitespace" [.var n%"text"])] [],
+        .if_ 0x06 (.is (.var n%"grammar") (.lit (.enum n%"tokens between commas")))
+          [.return_ 0x0600 (.call n%"SetOfCommaSeparatedTokens" [.var n%"text"])] [],
+        .let_ 0x07 n%"value"
           (.call n%"ParseSomethingAccordingToACSSGrammar" [.var n%"text", .var n%"grammar"]),
-        .note 0x07,
-        .if_ 0x08
-          (.and [.isA (.var n%"value") .string, .not (.is (.var n%"value") (.var n%"text"))])
-          [.return_ 0x0800 (.lit (.enum n%"failure"))] [],
+        .note 0x08,
         .if_ 0x09
+          (.and [.isA (.var n%"value") .string, .not (.is (.var n%"value") (.var n%"text"))])
+          [.return_ 0x0900 (.lit (.enum n%"failure"))] [],
+        .if_ 0x0A
           (.and
             [
               .is (.var n%"name") (.lit (.string u%"preserveAspectRatio")),
@@ -44,20 +46,20 @@ def «ParseAnAttributeValue» : Alg :=
                   (.is
                     (.call n%"IsAnItemOf"
                       [.var n%"word", .call n%"SplitOnASCIIWhitespace" [.var n%"text"]])
-                    (.lit (.bool true))))]) [.return_ 0x0900 (.lit (.enum n%"failure"))] [],
-        .if_ 0x0A
+                    (.lit (.bool true))))]) [.return_ 0x0A00 (.lit (.enum n%"failure"))] [],
+        .if_ 0x0B
           (.and
             [
               .not (.is (.var n%"value") (.lit (.enum n%"failure"))),
               .is (.var n%"name") (.lit (.string u%"points"))])
-          [.return_ 0x0A00 (.call n%"InPairs" [.var n%"value"])] [],
-        .if_ 0x0B
+          [.return_ 0x0B00 (.call n%"InPairs" [.var n%"value"])] [],
+        .if_ 0x0C
           (.or
             [
               .is (.var n%"value") (.lit (.enum n%"failure")),
               .not (.is (.var n%"name") (.lit (.string u%"preserveAspectRatio")))])
-          [.return_ 0x0B00 (.var n%"value")] [],
-        .return_ 0x0C (.call n%"TheAspectRatioWithTheWords" [.var n%"value"])] }
+          [.return_ 0x0C00 (.var n%"value")] [],
+        .return_ 0x0D (.call n%"TheAspectRatioWithTheWords" [.var n%"value"])] }
 
 def «TheAspectRatioWithTheWords» : Alg :=
   { id := n%"TheAspectRatioWithTheWords",
@@ -3694,7 +3696,39 @@ def «SVGGraphicsElement.getBBox» : Alg :=
                       .call n%"TheCornersOf" [.var n%"box"],
                       .call n%"TheInverseOfA2DMatrix"
                         [.call n%"TheMatrixOfTheContentOf" [.var n%"thisObject"]]]])] [],
-        .return_ 0x05 (.call n%"ANewSVGRect" [.var n%"box"])] }
+        .note 0x05,
+        .if_ 0x06
+          (.and
+            [
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"thisObject", .lit (.string u%"use")])
+                (.lit (.bool true)),
+              .is (.call n%"IsTheBoxOfNothing" [.var n%"box"]) (.lit (.bool false))])
+          [
+            .set 0x0600 (.var n%"box")
+              (.call n%"TheBoxAroundPoints"
+                [
+                  .call n%"TransformedPoints"
+                    [
+                      .call n%"TheCornersOf" [.var n%"box"],
+                      .call n%"TheTranslationOfAUseElement" [.var n%"thisObject"]]])] [],
+        .return_ 0x07 (.call n%"ANewSVGRect" [.var n%"box"])] }
+
+def «IsTheBoxOfNothing» : Alg :=
+  { id := n%"IsTheBoxOfNothing",
+    clause := n%"BoundingBoxes",
+    params := [{ name := n%"box" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.field (.var n%"box") n%"x") (.lit (.math 0 1)),
+              .is (.field (.var n%"box") n%"y") (.lit (.math 0 1)),
+              .is (.field (.var n%"box") n%"width") (.lit (.math 0 1)),
+              .is (.field (.var n%"box") n%"height") (.lit (.math 0 1))])
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
 
 set_option exponentiation.threshold 16777216 in
 def «SVGGeometryElement.isPointInFill» : Alg :=
@@ -4512,13 +4546,22 @@ def «TheDeclarationOfAPresentationAttribute» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value"
-          (.call n%"ParseAPropertyValue"
-            [.call n%"ThePropertyOf" [.var n%"attribute"], .field (.var n%"attribute") n%"value"]),
-        .note 0x02,
-        .if_ 0x03 (.is (.var n%"value") (.lit (.enum n%"failure")))
-          [.return_ 0x0300 (.lit (.enum n%"no declaration"))] [],
-        .return_ 0x04
+        .if_ 0x01
+          (.is (.call n%"IsATransformAttribute" [.field (.var n%"attribute") n%"local name"])
+            (.lit (.bool true)))
+          [
+            .let_ 0x0100 n%"value"
+              (.call n%"TheTransformOfAnAttribute" [.field (.var n%"attribute") n%"value"])]
+          [
+            .let_ 0x0200 n%"value"
+              (.call n%"ParseAPropertyValue"
+                [
+                  .call n%"ThePropertyOf" [.var n%"attribute"],
+                  .field (.var n%"attribute") n%"value"])],
+        .note 0x03,
+        .if_ 0x04 (.is (.var n%"value") (.lit (.enum n%"failure")))
+          [.return_ 0x0400 (.lit (.enum n%"no declaration"))] [],
+        .return_ 0x05
           (.record n%"Record" [n%"property", n%"value", n%"important"]
             [.call n%"ThePropertyOf" [.var n%"attribute"], .var n%"value", .lit (.bool false)])] }
 

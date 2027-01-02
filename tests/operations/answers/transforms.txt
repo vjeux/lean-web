@@ -1,0 +1,1000 @@
+[a style with matrix(1, 2, 3, 4, 5, 6)]
+= 1 2 3 4 5 6
+[an attribute with matrix(1, 2, 3, 4, 5, 6)]
+= 1 2 3 4 5 6
+[a style with translate(3px)]
+= 1 0*2 1 3 0
+[an attribute with translate(3px)]
+= 1 0*2 1 0*2
+[a style with translate(3px, 2px)]
+= 1 0*2 1 3 2
+[an attribute with translate(3px, 2px)]
+= 1 0*2 1 0*2
+[a style with translate(50%)]
+= 1 0*2 1 4 0
+[an attribute with translate(50%)]
+= 1 0*2 1 0*2
+[a style with translate(50%, 50%)]
+= 1 0*2 1 4 2
+[an attribute with translate(50%, 50%)]
+= 1 0*2 1 0*2
+[a style with translateX(3px)]
+= 1 0*2 1 3 0
+[an attribute with translateX(3px)]
+= 1 0*2 1 0*2
+[a style with translateX(50%)]
+= 1 0*2 1 4 0
+[an attribute with translateX(50%)]
+= 1 0*2 1 0*2
+[a style with translateY(3px)]
+= 1 0*2 1 0 3
+[an attribute with translateY(3px)]
+= 1 0*2 1 0*2
+[a style with translateY(50%)]
+= 1 0*2 1 0 2
+[an attribute with translateY(50%)]
+= 1 0*2 1 0*2
+[a style with scale(2)]
+= 2 0*2 2 0*2
+[an attribute with scale(2)]
+= 2 0*2 2 0*2
+[a style with scale(2, 3)]
+= 2 0*2 3 0*2
+[an attribute with scale(2, 3)]
+= 2 0*2 3 0*2
+[a style with scale(50%)]
+= 0.5 0*2 0.5 0*2
+[an attribute with scale(50%)]
+= 1 0*2 1 0*2
+[a style with scaleX(2)]
+= 2 0*2 1 0*2
+[an attribute with scaleX(2)]
+= 1 0*2 1 0*2
+[a style with scaleX(50%)]
+= 0.5 0*2 1 0*2
+[an attribute with scaleX(50%)]
+= 1 0*2 1 0*2
+[a style with scaleY(3)]
+= 1 0*2 3 0*2
+[an attribute with scaleY(3)]
+= 1 0*2 1 0*2
+[a style with rotate(90deg)]
+= 0 1 -1 0*3
+[an attribute with rotate(90deg)]
+= 1 0*2 1 0*2
+[a style with rotate(0)]
+= 1 0*2 1 0*2
+[an attribute with rotate(0)]
+= 1 0*2 1 0*2
+[a style with rotate(0.25turn)]
+= 0 1 -1 0*3
+[an attribute with rotate(0.25turn)]
+= 1 0*2 1 0*2
+[a style with rotate(100grad)]
+= 0 1 -1 0*3
+[an attribute with rotate(100grad)]
+= 1 0*2 1 0*2
+[a style with skew(45deg)]
+= 1 0 1*2 0*2
+[an attribute with skew(45deg)]
+= 1 0*2 1 0*2
+[a style with skew(45deg, 45deg)]
+= 1*4 0*2  (chromium, webkit)
+= 1 0*2 1 0*2  (firefox)
+[an attribute with skew(45deg, 45deg)]
+= 1 0*2 1 0*2
+[a style with skew(0, 45deg)]
+= 1*2 0 1 0*2
+[an attribute with skew(0, 45deg)]
+= 1 0*2 1 0*2
+[a style with skewX(45deg)]
+= 1 0 1*2 0*2
+[an attribute with skewX(45deg)]
+= 1 0*2 1 0*2
+[a style with skewY(45deg)]
+= 1*2 0 1 0*2
+[an attribute with skewY(45deg)]
+= 1 0*2 1 0*2
+[a style with matrix3d(1, 2, 0, 0, 3, 4, 0, 0, 0, 0, 1, 0, 5, 6, 0, 1)]
+= 1 2 3 4 5 6
+[an attribute with matrix3d(1, 2, 0, 0, 3, 4, 0, 0, 0, 0, 1, 0, 5, 6, 0, 1)]
+= 1 0*2 1 0*2
+[a style with translate3d(1px, 2px, 3px)]
+= 1 0*2 1*2 2
+[an attribute with translate3d(1px, 2px, 3px)]
+= 1 0*2 1 0*2
+[a style with translate3d(50%, 50%, 3px)]
+= 1 0*2 1 4 2
+[an attribute with translate3d(50%, 50%, 3px)]
+= 1 0*2 1 0*2
+[a style with translateZ(3px)]
+= 1 0*2 1 0*2
+[an attribute with translateZ(3px)]
+= 1 0*2 1 0*2
+[a style with scale3d(2, 3, 4)]
+= 2 0*2 3 0*2
+[an attribute with scale3d(2, 3, 4)]
+= 1 0*2 1 0*2
+[a style with scaleZ(4)]
+= 1 0*2 1 0*2
+[an attribute with scaleZ(4)]
+= 1 0*2 1 0*2
+[a style with rotate3d(0, 0, 1, 90deg)]
+= 0 1 -1 0*3
+[an attribute with rotate3d(0, 0, 1, 90deg)]
+= 1 0*2 1 0*2
+[a style with rotate3d(1, 0, 0, 60deg)]
+= 1 0*2 0.5 0*2
+[an attribute with rotate3d(1, 0, 0, 60deg)]
+= 1 0*2 1 0*2
+[a style with rotate3d(1, 1, 0, 60deg)]
+= 0.75 0.25*2 0.75 0*2
+[an attribute with rotate3d(1, 1, 0, 60deg)]
+= 1 0*2 1 0*2
+[a style with rotate3d(0, 0, 0, 60deg)]
+= 1 0*2 1 0*2
+[an attribute with rotate3d(0, 0, 0, 60deg)]
+= 1 0*2 1 0*2
+[a style with rotateX(60deg)]
+= 1 0*2 0.5 0*2
+[an attribute with rotateX(60deg)]
+= 1 0*2 1 0*2
+[a style with rotateY(60deg)]
+= 0.5 0*2 1 0*2
+[an attribute with rotateY(60deg)]
+= 1 0*2 1 0*2
+[a style with rotateZ(90deg)]
+= 0 1 -1 0*3
+[an attribute with rotateZ(90deg)]
+= 1 0*2 1 0*2
+[a style with perspective(4px)]
+= 1 0*2 1 0*2
+[an attribute with perspective(4px)]
+= 1 0*2 1 0*2
+[a style with perspective(none)]
+= 1 0*2 1 0*2
+[an attribute with perspective(none)]
+= 1 0*2 1 0*2
+[a style with “matrix(1, 2, 3, 4, 5)” over an attribute]
+= 3 0*2 3 0*2
+[a style with “translate(3)” over an attribute]
+= 3 0*2 3 0*2
+[a style with “translate(1px, 2px, 3px)” over an attribute]
+= 3 0*2 3 0*2
+[a style with “scale(2px)” over an attribute]
+= 3 0*2 3 0*2
+[a style with “rotate(90)” over an attribute]
+= 3 0*2 3 0*2
+[a style with “rotate(90deg, 1, 1)” over an attribute]
+= 3 0*2 3 0*2
+[a style with “skewX(45)” over an attribute]
+= 3 0*2 3 0*2
+[a style with “translate(1px) foo(2)” over an attribute]
+= 3 0*2 3 0*2
+[a style with “translate(1px), scale(2)” over an attribute]
+= 3 0*2 3 0*2
+[a style with “TRANSLATE(3px)” over an attribute]
+= 1 0*2 1 3 0
+[a style with “translate(calc(1px + 2px))” over an attribute]
+= 1 0*2 1 3 0
+[a style with “translate(1em)” over an attribute]
+= 1 0*2 1 2 0
+[a style with “none” over an attribute]
+= 1 0*2 1 0*2  (chromium, firefox)
+= 3 0*2 3 0*2  (webkit)
+[a style with “inherit” over an attribute]
+= 1 0*2 1 0*2  (chromium, firefox)
+= 3 0*2 3 0*2  (webkit)
+[a style with “” over an attribute]
+= 3 0*2 3 0*2
+[the attribute "translate(1)scale(2)"]
+= 2 0*2 2 1 0 23
+[the attribute "translate(1) scale(2)"]
+= 2 0*2 2 1 0 23
+[the attribute "translate(1),scale(2)"]
+= 2 0*2 2 1 0 23
+[the attribute "translate(1) , scale(2)"]
+= 2 0*2 2 1 0 23
+[the attribute "translate(1),,scale(2)"]
+= 1 0*2 1 0*2   (chromium, webkit)
+= 2 0*2 2 1 0 23  (firefox)
+[the attribute "translate(1),"]
+= 1 0*2 1 0*2 
+[the attribute ",translate(1)"]
+= 1 0*2 1 0*2 
+[the attribute "translate (1)"]
+= 1 0*2 1*2 0 2
+[the attribute "translate\n(1)"]
+= 1 0*2 1*2 0 2
+[the attribute "translate(1,2)"]
+= 1 0*2 1*2 2*2
+[the attribute "translate(1 2)"]
+= 1 0*2 1*2 2*2
+[the attribute "translate(1-2)"]
+= 1 0*2 1*2 -2 2
+[the attribute "translate(1,,2)"]
+= 1 0*2 1 0*2 
+[the attribute "translate(1,)"]
+= 1 0*2 1 0*2 
+[the attribute "translate( 1 , 2 )"]
+= 1 0*2 1*2 2*2
+[the attribute "translate()"]
+= 1 0*2 1 0*2 
+[the attribute "translate(1 2 3)"]
+= 1 0*2 1 0*2 
+[the attribute "translate(1e1)"]
+= 1 0*2 1 10 0 2
+[the attribute "translate(1.)"]
+= 1 0*2 1 0*2 
+[the attribute "translate(.5.5)"]
+= 1 0*2 1 0.5*2 2
+[the attribute "translate(+1)"]
+= 1 0*2 1*2 0 2
+[the attribute "rotate(90 1)"]
+= 1 0*2 1 0*2 
+[the attribute "rotate(90 1 2)"]
+= 0 1 -1 0 3 1 4
+[the attribute "rotate(90,1,2)"]
+= 0 1 -1 0 3 1 4
+[the attribute "skewX(45)"]
+= 1 0 1*2 0*2 5
+[the attribute "skewY(45)"]
+= 1*2 0 1 0*2 6
+[the attribute "skewx(45)"]
+= 1 0*2 1 0*2 
+[the attribute "scale(2)scale(2)"]
+= 4 0*2 4 0*2 33
+[the attribute "matrix(1 2 3 4 5 6)"]
+= 1 2 3 4 5 6 1
+[the attribute "matrix(1,2,3,4,5)"]
+= 1 0*2 1 0*2 
+[the attribute "scale(1)/**/scale(2)"]
+= 1 0*2 1 0*2 
+[the attribute ""]
+= 1 0*2 1 0*2 
+[the attribute " "]
+= 1 0*2 1 0*2 
+[the attribute "none"]
+= 1 0*2 1 0*2 
+[the attribute "translate(1) scale(2)"]
+= 1 0*2 1 0*2 
+[the attribute "translate(1)\fscale(2)"]
+= 2 0*2 2 1 0 23
+[the attribute "scale(2"]
+= 1 0*2 1 0*2 
+[the attribute "translate(1);"]
+= 1 0*2 1 0*2 
+[the attribute "translateX(1)"]
+= 1 0*2 1 0*2 
+[the attribute "translate(1px)"]
+= 1 0*2 1 0*2 
+[the attribute under a style of none]
+= 1 0*2 1 0*2  (chromium, firefox)
+= 3 0*2 3 0*2  (webkit)
+[an origin of left]
+= 2 0*2 2 -2 -1  (chromium, webkit)
+= 2 0*2 2 0 -1  (firefox)
+[an origin of center]
+= 2 0*2 2 -4 -1  (chromium, webkit)
+= 2 0*2 2 -2 -1  (firefox)
+[an origin of right]
+= 2 0*2 2 -6 -1  (chromium, webkit)
+= 2 0*2 2 -4 -1  (firefox)
+[an origin of top]
+= 2 0*2 2 -4 0  (chromium, webkit)
+= 2 0*2 2 -2 0  (firefox)
+[an origin of bottom]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2*2  (firefox)
+[an origin of 1px]
+= 2 0*2 2 -3 -1  (chromium, webkit)
+= 2 0*2 2 -1*2  (firefox)
+[an origin of 25%]
+= 2 0*2 2 -3 -1  (chromium, webkit)
+= 2 0*2 2 -1*2  (firefox)
+[an origin of left left]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of left center]
+= 2 0*2 2 -2 -1  (chromium, webkit)
+= 2 0*2 2 0 -1  (firefox)
+[an origin of left right]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of left top]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of left bottom]
+= 2 0*2 2 -2*2  (chromium, webkit)
+= 2 0*2 2 0 -2  (firefox)
+[an origin of left 1px]
+= 2 0*2 2 -2 -1  (chromium, webkit)
+= 2 0*2 2 0 -1  (firefox)
+[an origin of left 25%]
+= 2 0*2 2 -2 -0.5  (chromium, webkit)
+= 2 0*2 2 0 -0.5  (firefox)
+[an origin of center left]
+= 2 0*2 2 -2 -1  (chromium, webkit)
+= 2 0*2 2 0 -1  (firefox)
+[an origin of center center]
+= 2 0*2 2 -4 -1  (chromium, webkit)
+= 2 0*2 2 -2 -1  (firefox)
+[an origin of center right]
+= 2 0*2 2 -6 -1  (chromium, webkit)
+= 2 0*2 2 -4 -1  (firefox)
+[an origin of center top]
+= 2 0*2 2 -4 0  (chromium, webkit)
+= 2 0*2 2 -2 0  (firefox)
+[an origin of center bottom]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2*2  (firefox)
+[an origin of center 1px]
+= 2 0*2 2 -4 -1  (chromium, webkit)
+= 2 0*2 2 -2 -1  (firefox)
+[an origin of center 25%]
+= 2 0*2 2 -4 -0.5  (chromium, webkit)
+= 2 0*2 2 -2 -0.5  (firefox)
+[an origin of right left]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of right center]
+= 2 0*2 2 -6 -1  (chromium, webkit)
+= 2 0*2 2 -4 -1  (firefox)
+[an origin of right right]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of right top]
+= 2 0*2 2 -6 0  (chromium, webkit)
+= 2 0*2 2 -4 0  (firefox)
+[an origin of right bottom]
+= 2 0*2 2 -6 -2  (chromium, webkit)
+= 2 0*2 2 -4 -2  (firefox)
+[an origin of right 1px]
+= 2 0*2 2 -6 -1  (chromium, webkit)
+= 2 0*2 2 -4 -1  (firefox)
+[an origin of right 25%]
+= 2 0*2 2 -6 -0.5  (chromium, webkit)
+= 2 0*2 2 -4 -0.5  (firefox)
+[an origin of top left]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of top center]
+= 2 0*2 2 -4 0  (chromium, webkit)
+= 2 0*2 2 -2 0  (firefox)
+[an origin of top right]
+= 2 0*2 2 -6 0  (chromium, webkit)
+= 2 0*2 2 -4 0  (firefox)
+[an origin of top top]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of top bottom]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of top 1px]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of top 25%]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of bottom left]
+= 2 0*2 2 -2*2  (chromium, webkit)
+= 2 0*2 2 0 -2  (firefox)
+[an origin of bottom center]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2*2  (firefox)
+[an origin of bottom right]
+= 2 0*2 2 -6 -2  (chromium, webkit)
+= 2 0*2 2 -4 -2  (firefox)
+[an origin of bottom top]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of bottom bottom]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of bottom 1px]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of bottom 25%]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of 1px left]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of 1px center]
+= 2 0*2 2 -3 -1  (chromium, webkit)
+= 2 0*2 2 -1*2  (firefox)
+[an origin of 1px right]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of 1px top]
+= 2 0*2 2 -3 0  (chromium, webkit)
+= 2 0*2 2 -1 0  (firefox)
+[an origin of 1px bottom]
+= 2 0*2 2 -3 -2  (chromium, webkit)
+= 2 0*2 2 -1 -2  (firefox)
+[an origin of 1px 1px]
+= 2 0*2 2 -3 -1  (chromium, webkit)
+= 2 0*2 2 -1*2  (firefox)
+[an origin of 1px 25%]
+= 2 0*2 2 -3 -0.5  (chromium, webkit)
+= 2 0*2 2 -1 -0.5  (firefox)
+[an origin of 25% left]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of 25% center]
+= 2 0*2 2 -3 -1  (chromium, webkit)
+= 2 0*2 2 -1*2  (firefox)
+[an origin of 25% right]
+= 2 0*2 2 -2 0  (chromium, webkit)
+= 2 0*2 2 0*2  (firefox)
+[an origin of 25% top]
+= 2 0*2 2 -3 0  (chromium, webkit)
+= 2 0*2 2 -1 0  (firefox)
+[an origin of 25% bottom]
+= 2 0*2 2 -3 -2  (chromium, webkit)
+= 2 0*2 2 -1 -2  (firefox)
+[an origin of 25% 1px]
+= 2 0*2 2 -3 -1  (chromium, webkit)
+= 2 0*2 2 -1*2  (firefox)
+[an origin of 25% 25%]
+= 2 0*2 2 -3 -0.5  (chromium, webkit)
+= 2 0*2 2 -1 -0.5  (firefox)
+[an origin of 1px 1px 2px]
+= 2 0*2 1 -3 1.7321  (chromium, webkit)
+= 2 0*2 1 -1 1.7321  (firefox)
+[an origin of right bottom 2px]
+= 2 0*2 1 -6 1.7321  (chromium, webkit)
+= 2 0*2 1 -4 1.7321  (firefox)
+[an origin of 1px 1px 50%]
+= 2 0*2 1 -2 0  (chromium, webkit)
+= 2 0*2 1 0*2  (firefox)
+[an origin of 1px 2px 3px 4px]
+= 2 0*2 1 -2 0  (chromium, webkit)
+= 2 0*2 1 0*2  (firefox)
+[an origin of initial]
+= 2 0*2 1 -4 0  (chromium, webkit)
+= 2 0*2 1 -2 0  (firefox)
+[no origin]
+= 2 0*2 2 0*2
+[an origin in an attribute]
+= 2 0*2 2 -1*2
+[an origin in an attribute, in percent]
+= 2 0*2 2 -4 -2
+[rect, content-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2 -1  (firefox)
+[rect, border-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -3 -2  (firefox)
+[rect, fill-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2 -1  (firefox)
+[rect, stroke-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -3 -2  (firefox)
+[rect, view-box]
+= 2 0*2 2 -4 -2
+[path, content-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2 -1  (firefox)
+[path, border-box]
+= 2 0*2 2 -4.5 -1.5  (chromium, webkit)
+= 2 0*2 2 -2.5 -1.5  (firefox)
+[path, fill-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2 -1  (firefox)
+[path, stroke-box]
+= 2 0*2 2 -4.5 -1.5  (chromium, webkit)
+= 2 0*2 2 -2.5 -1.5  (firefox)
+[path, view-box]
+= 2 0*2 2 -4 -2
+[line, content-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2 -1  (firefox)
+[line, border-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2.45 -1.9  (firefox)
+[line, fill-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2 -1  (firefox)
+[line, stroke-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2.45 -1.9  (firefox)
+[line, view-box]
+= 2 0*2 2 -4 -2
+[g, content-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2 -1  (firefox)
+[g, border-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -3 -2  (firefox)
+[g, fill-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -2 -1  (firefox)
+[g, stroke-box]
+= 2 0*2 2 -4 -2  (chromium, webkit)
+= 2 0*2 2 -3 -2  (firefox)
+[g, view-box]
+= 2 0*2 2 -4 -2
+[an empty g, content-box]
+= 2 0*2 2 0*2
+[an empty g, border-box]
+= 2 0*2 2 0*2
+[an empty g, fill-box]
+= 2 0*2 2 0*2
+[an empty g, stroke-box]
+= 2 0*2 2 0*2
+[an empty g, view-box]
+= 2 0*2 2 -4 -2
+[use, content-box]
+= 2 0*2 2 -2 -1.5  (chromium, webkit)
+= 2 0*2 2 -1 -0.5  (firefox)
+[use, border-box]
+= 2 0*2 2 -2 -1.5
+[use, fill-box]
+= 2 0*2 2 -2 -1.5  (chromium, webkit)
+= 2 0*2 2 -1 -0.5  (firefox)
+[use, stroke-box]
+= 2 0*2 2 -2 -1.5
+[use, view-box]
+= 2 0*2 2 -4 -2
+[a svg in it, content-box]
+= 2 0*2 2 3.5 1.5  (chromium)
+= 2 0*2 2 -0.5*2  (firefox)
+= 1 0*2 1 2 1  (webkit)
+[a svg in it, border-box]
+= 2 0*2 2 3.5 1.5  (chromium)
+= 2 0*2 2 -1.5*2  (firefox)
+= 1 0*2 1 2 1  (webkit)
+[a svg in it, fill-box]
+= 2 0*2 2 3.5 1.5  (chromium)
+= 2 0*2 2 -0.5*2  (firefox)
+= 1 0*2 1 2 1  (webkit)
+[a svg in it, stroke-box]
+= 2 0*2 2 3.5 1.5  (chromium)
+= 2 0*2 2 -1.5*2  (firefox)
+= 1 0*2 1 2 1  (webkit)
+[a svg in it, view-box]
+= 2 0*2 2 0*2  (chromium)
+= 2 0*2 2 -4 -2  (firefox)
+= 1 0*2 1 2 1  (webkit)
+[foreignObject, content-box]
+= 2 0*2 2 -4 -2  (chromium)
+= 2 0*2 2 -2 -1  (firefox, webkit)
+[foreignObject, border-box]
+= 2 0*2 2 -4 -2  (chromium)
+= 2 0*2 2 -2 -1  (firefox, webkit)
+[foreignObject, fill-box]
+= 2 0*2 2 -4 -2  (chromium)
+= 2 0*2 2 -2 -1  (firefox, webkit)
+[foreignObject, stroke-box]
+= 2 0*2 2 -4 -2  (chromium)
+= 2 0*2 2 -2 -1  (firefox, webkit)
+[foreignObject, view-box]
+= 2 0*2 2 -4 -2  (chromium, firefox)
+= 2 0*2 2 -2 -1  (webkit)
+[a rect in a viewBox, content-box]
+= 4 0*2 4 -7 -5  (chromium, webkit)
+= 4 0*2 4 -3*2  (firefox)
+[a rect in a viewBox, border-box]
+= 4 0*2 4 -7 -5  (chromium, webkit)
+= 4 0*2 4 -5*2  (firefox)
+[a rect in a viewBox, fill-box]
+= 4 0*2 4 -7 -5  (chromium, webkit)
+= 4 0*2 4 -3*2  (firefox)
+[a rect in a viewBox, stroke-box]
+= 4 0*2 4 -7 -5  (chromium, webkit)
+= 4 0*2 4 -5*2  (firefox)
+[a rect in a viewBox, view-box]
+= 4 0*2 4 -6 -4
+[a picture of a rect with an origin in its fill-box]
+= -*4 0,0,0,255*2 -*2
+[a picture of a g with an origin in its fill-box]
+= -*4 0,0,0,255*2 -*2
+[a picture of a use with an origin in its fill-box]
+= -*3 0,0,0,255*2 -*3
+[a style with translate: 1px]
+= 1 0*2 1*2 0
+[a style with translate: 1px 2px]
+= 1 0*2 1*2 2
+[a style with translate: 50% 50%]
+= 1 0*2 1 4 2
+[a style with translate: 1px 2px 3px]
+= 1 0*2 1*2 2
+[a style with translate: none]
+= 1 0*2 1 0*2
+[a style with rotate: 90deg]
+= 0 1 -1 0*3
+[a style with rotate: x 60deg]
+= 1 0*2 0.5 0*2
+[a style with rotate: y 60deg]
+= 0.5 0*2 1 0*2
+[a style with rotate: z 90deg]
+= 0 1 -1 0*3
+[a style with rotate: 1 1 0 60deg]
+= 0.75 0.25*2 0.75 0*2
+[a style with rotate: 60deg x]
+= 1 0*2 0.5 0*2
+[a style with rotate: none]
+= 1 0*2 1 0*2
+[a style with scale: 2]
+= 2 0*2 2 0*2
+[a style with scale: 2 3]
+= 2 0*2 3 0*2
+[a style with scale: 2 3 4]
+= 2 0*2 3 0*2
+[a style with scale: 50%]
+= 0.5 0*2 0.5 0*2
+[a style with scale: none]
+= 1 0*2 1 0*2
+[a style with translate: 1px; rotate: 90deg; scale: 2]
+= 0 2 -2 0 1 0
+[a style with translate: 1px; rotate: 90deg; scale: 2; transform: translate(1px, 2px)]
+= 0 2 -2 0 -3 2
+[a style with scale: 2; transform-origin: 1px 1px]
+= 2 0*2 2 -1*2
+[a style with translate: 50% 50%; transform-box: fill-box]
+= 1 0*2 1 2 1
+[a style with rotate: 90deg; transform-origin: 50% 50%; transform-box: fill-box]
+= 0 1 -1 0 5 -3  (chromium, webkit)
+= 0 1 -1 0 3 -1  (firefox)
+[scale over an attribute]
+= 2 0*2 2*2 0
+[an attribute named translate]
+= 1 0*2 1 0*2
+[the matrix of a child in three dimensions]
+= 1 0*2 0.25 0*2
+[a picture of a child in three dimensions]
+= 0,0,0,255*2 -*10  (chromium, webkit)
+= 0,0,0,255*2 - 0,0,0,255*2 - 0,0,0,255*2 - 0,0,0,255*2 -  (firefox)
+[the matrix of a child in a flat one]
+= 1 0*2 0.25 0*2
+[a picture of a child in a flat one]
+= 0,0,0,255*2 -*10
+[the matrix of a child on its edge]
+= 0*3 1 0*2  (chromium, webkit)
+= 1 0*2 1 0*2  (firefox)
+[a picture of a child on its edge]
+= -*12
+[a z of an origin]
+= 1 0*2 0.5 0 1.7321
+[a picture with transform: scale(0)]
+= -*8
+[a picture with transform: scale(0, 1)]
+= -*8
+[a picture with transform: matrix(1, 1, 1, 1, 0, 0)]
+= -*8
+[a picture with scale: 0]
+= -*8
+[the matrix of an inverse that isn't there]
+= 0*6  (chromium, webkit)
+= 1 0*2 1 0*2  (firefox)
+[a gradient in user units with its attribute]
+= -*2 255,0,0,255 0,0,255,255*3 -*2
+[a gradient in user units with a style]
+= -*2 255,0,0,255 0,0,255,255*3 -*2  (chromium, firefox)
+= -*2 0,0,255,255*4 -*2  (webkit)
+[a gradient in user units with a style over the attribute]
+= -*2 255,0,0,255 0,0,255,255*3 -*2  (chromium, firefox)
+= -*2 255,0,0,255*3 0,0,255,255 -*2  (webkit)
+[a gradient in user units with a style of none over the attribute]
+= -*2 0,0,255,255*4 -*2  (chromium, firefox)
+= -*2 255,0,0,255 0,0,255,255*3 -*2  (webkit)
+[a gradient in user units with a style with translate]
+= -*2 255,0,0,255 0,0,255,255*3 -*2  (chromium, firefox)
+= -*2 0,0,255,255*4 -*2  (webkit)
+[a gradient in user units with a wrong attribute]
+= -*2 0,0,255,255*4 -*2
+[a gradient in the units of a box with its attribute]
+= -*2 255,0,0,255*4 -*2
+[a gradient in the units of a box with a style]
+= -*2 255,0,0,255*4 -*2  (chromium, firefox)
+= -*2 255,0,0,255*2 0,0,255,255*2 -*2  (webkit)
+[a gradient in the units of a box with a style over the attribute]
+= -*2 255,0,0,255*4 -*2
+[a gradient in the units of a box with a style of none over the attribute]
+= -*2 255,0,0,255*2 0,0,255,255*2 -*2  (chromium, firefox)
+= -*2 255,0,0,255*4 -*2  (webkit)
+[a gradient in the units of a box with a style with translate]
+= -*2 255,0,0,255*4 -*2  (chromium, firefox)
+= -*2 255,0,0,255*2 0,0,255,255*2 -*2  (webkit)
+[a gradient in the units of a box with a wrong attribute]
+= -*2 255,0,0,255*2 0,0,255,255*2 -*2
+[a pattern in user units with its attribute]
+= -*5 0,0,0,255 -*2
+[a pattern in user units with a style]
+= -*5 0,0,0,255 -*2  (chromium, firefox)
+= -*4 0,0,0,255 -*3  (webkit)
+[a pattern in user units with a style over the attribute]
+= -*5 0,0,0,255 -*2  (chromium, firefox)
+= -*3 0,0,0,255 -*3 0,0,0,255  (webkit)
+[a pattern in user units with a style of none over the attribute]
+= -*4 0,0,0,255 -*3  (chromium, firefox)
+= -*5 0,0,0,255 -*2  (webkit)
+[a pattern in user units with a style with translate]
+= -*5 0,0,0,255 -*2  (chromium, firefox)
+= -*4 0,0,0,255 -*3  (webkit)
+[a pattern in user units with a wrong attribute]
+= -*4 0,0,0,255 -*3
+[a clipping path in user units with its attribute]
+= - 0,0,0,255*2 -*5
+[a clipping path in user units with a style]
+= - 0,0,0,255*2 -*5
+[a clipping path in user units with a style over the attribute]
+= - 0,0,0,255*2 -*5
+[a clipping path in user units with a style of none over the attribute]
+= 0,0,0,255*2 -*6  (chromium, firefox)
+= - 0,0,0,255*2 -*5  (webkit)
+[a clipping path in user units with a style with translate]
+= - 0,0,0,255*2 -*5
+[a clipping path in user units with a wrong attribute]
+= 0,0,0,255*2 -*6
+[a clipping path in the units of a box with its attribute]
+= - 0,0,0,255*2 -*5
+[a clipping path in the units of a box with a style]
+= - 0,0,0,255*2 -*5
+[a clipping path in the units of a box with a style over the attribute]
+= - 0,0,0,255*2 -*5
+[a clipping path in the units of a box with a style of none over the attribute]
+= 0,0,0,255*2 -*6  (chromium, firefox)
+= - 0,0,0,255*2 -*5  (webkit)
+[a clipping path in the units of a box with a style with translate]
+= - 0,0,0,255*2 -*5
+[a clipping path in the units of a box with a wrong attribute]
+= 0,0,0,255*2 -*6
+[a gradient in user units moved by 25%]
+= -*2 255,0,0,255*2 0,0,255,255*2 -*2  (chromium, firefox)
+= -*2 0,0,255,255*4 -*2  (webkit)
+[a gradient in the units of a box moved by 25%]
+= -*2 255,0,0,255*4 -*2  (chromium, firefox)
+= -*2 255,0,0,255*2 0,0,255,255*2 -*2  (webkit)
+[a pattern in user units moved by 25%]
+= -*2 0,0,0,255 -*3 0,0,0,255 -  (chromium, firefox)
+= -*4 0,0,0,255 -*3  (webkit)
+[a clipping path in user units moved by 25%]
+= -*2 0,0,0,255*2 -*4
+[a clipping path in the units of a box moved by 25%]
+= -*2 0,0,0,255*2 -*4
+[a gradient in user units in space]
+= -*2 255,0,0,255 0,0,255,255*3 -*2  (chromium, firefox)
+= -*2 0,0,255,255*4 -*2  (webkit)
+[a gradient in the units of a box in space]
+= -*2 255,0,0,255*4 -*2  (chromium, firefox)
+= -*2 255,0,0,255*2 0,0,255,255*2 -*2  (webkit)
+[a pattern in user units in space]
+= -*5 0,0,0,255 -*2  (chromium, firefox)
+= -*4 0,0,0,255 -*3  (webkit)
+[a clipping path in user units in space]
+= - 0,0,0,255*2 -*5
+[a clipping path in the units of a box in space]
+= - 0,0,0,255*2 -*5
+[a gradient whose template has an attribute]
+= 255,0,0,255*2 0,0,255,255*6
+[a gradient whose template has a style]
+= 255,0,0,255*2 0,0,255,255*6  (chromium, firefox)
+= 0,0,255,255*8  (webkit)
+[a gradient whose template has translate]
+= 255,0,0,255*2 0,0,255,255*6  (chromium)
+= 0,0,255,255*8  (firefox, webkit)
+[a gradient whose template has an attribute, over which it has one]
+= 255,0,0,255 0,0,255,255*7
+[a gradient whose template has an attribute, and it a wrong one]
+= 255,0,0,255*2 0,0,255,255*6
+[a gradient whose template has an attribute, and it an empty one]
+= 255,0,0,255*2 0,0,255,255*6
+[a gradient whose template has an attribute, and it a style of none]
+= 255,0,0,255*2 0,0,255,255*6
+[a gradient whose template has an attribute, and it a style]
+= 255,0,0,255 0,0,255,255*7  (chromium, firefox)
+= 255,0,0,255*2 0,0,255,255*6  (webkit)
+[a gradient whose template has an attribute, and it translate]
+= 255,0,0,255 0,0,255,255*7  (chromium)
+= 255,0,0,255*2 0,0,255,255*6  (firefox, webkit)
+[a gradient whose template has a style, and it a style of none]
+= 255,0,0,255*2 0,0,255,255*6  (chromium, firefox)
+= 0,0,255,255*8  (webkit)
+[a gradient whose template has an attribute and a style]
+= 255,0,0,255*3 0,0,255,255*5  (chromium, firefox)
+= 255,0,0,255*2 0,0,255,255*6  (webkit)
+[a gradient whose template has an attribute, and it an origin]
+= 0,0,255,255*8
+[a gradient whose template has an attribute and an origin]
+= 255,0,0,255*3 0,0,255,255*5  (chromium, firefox)
+= 0,0,255,255*8  (webkit)
+[a pattern whose template has an attribute]
+= -*2 0,0,0,255 -*5
+[a pattern whose template has a style]
+= -*2 0,0,0,255 -*5  (chromium, firefox)
+= 0,0,0,255 -*7  (webkit)
+[a pattern whose template has translate]
+= -*2 0,0,0,255 -*5  (chromium)
+= 0,0,0,255 -*7  (firefox, webkit)
+[a pattern whose template has an attribute, over which it has one]
+= - 0,0,0,255 -*6
+[a pattern whose template has an attribute, and it a wrong one]
+= -*2 0,0,0,255 -*5
+[a pattern whose template has an attribute, and it an empty one]
+= -*2 0,0,0,255 -*5
+[a pattern whose template has an attribute, and it a style of none]
+= -*2 0,0,0,255 -*5
+[a pattern whose template has an attribute, and it a style]
+= - 0,0,0,255 -*6  (chromium, firefox)
+= -*2 0,0,0,255 -*5  (webkit)
+[a pattern whose template has an attribute, and it translate]
+= - 0,0,0,255 -*6  (chromium)
+= -*2 0,0,0,255 -*5  (firefox, webkit)
+[a pattern whose template has a style, and it a style of none]
+= -*2 0,0,0,255 -*5  (chromium, firefox)
+= 0,0,0,255 -*7  (webkit)
+[a pattern whose template has an attribute and a style]
+= -*3 0,0,0,255 -*4  (chromium, firefox)
+= -*2 0,0,0,255 -*5  (webkit)
+[a pattern whose template has an attribute, and it an origin]
+= 0,0,0,255*2 -*6
+[a pattern whose template has an attribute and an origin]
+= -*3 0,0,0,255*2 -*3  (chromium, firefox)
+= 0,0,0,255*2 -*6  (webkit)
+[a gradient with a transform and an origin]
+= 255,0,0,255*3 0,0,255,255*5  (chromium, firefox)
+= 0,0,255,255*8  (webkit)
+[a pattern with a transform and an origin]
+= -*3 0,0,0,255*2 -*3  (chromium, firefox)
+= 0,0,0,255*2 -*6  (webkit)
+[a symbol with view-box]
+= -*4 0,0,0,255*2 -*2  (chromium, firefox)
+= 0,0,0,255*2 -*6  (webkit)
+[a symbol with fill-box]
+= - 0,0,0,255*2 -*5  (chromium, firefox)
+= 0,0,0,255*2 -*6  (webkit)
+[a symbol with stroke-box]
+= - 0,0,0,255*2 -*5  (chromium, firefox)
+= 0,0,0,255*2 -*6  (webkit)
+[a mask with a transform]
+= 0,0,0,255*2 -*6
+[a pattern in the units of a box of 4 with “”]
+= -*2 0,0,0,255 -*5
+[a pattern in the units of a box of 4 with “transform: translate(1px)”]
+= -*3 0,0,0,255 -*4  (chromium, firefox)
+= -*2 0,0,0,255 -*5  (webkit)
+[a pattern in the units of a box of 4 with “transform: translate(25%)”]
+= -*4 0,0,0,255 -*3  (chromium, firefox)
+= -*2 0,0,0,255 -*5  (webkit)
+[a pattern in the units of a box of 4 with “transform: scale(2); transform-origin: 50% 0”]
+= -*8  (chromium, firefox)
+= -*2 0,0,0,255 -*5  (webkit)
+[a clipping path in the units of a box of 4, moved by 25%]
+= -*2 0,0,0,255*2 -*4
+[perspective on a clipping path]
+= 0,0,0,255*2 -*6
+[backface-visibility on a clipping path]
+= 0,0,0,255*2 -*6
+[perspective on a pattern]
+= 0,0,0,255*2 -*6
+[a picture with transform: scaleZ(0)]
+= 0,0,0,255*4 -*4  (chromium, webkit)
+= -*8  (firefox)
+[a picture with transform: scale3d(1, 1, 0)]
+= 0,0,0,255*4 -*4  (chromium, webkit)
+= -*8  (firefox)
+[a picture with scale: 1 1 0]
+= 0,0,0,255*4 -*4  (chromium, webkit)
+= -*8  (firefox)
+[a picture with transform: translateZ(2px)]
+= 0,0,0,255*4 -*4
+[a picture with transform: rotateX(60deg)]
+= 0,0,0,255*4 -*4
+[the matrix and the boxes of a use with a place]
+= 0.5 0*2 1 0*2 / 3 0 4 2 / 1.5 0 2*2
+[a use with a place and percentages of its box]
+= 1 0*2 1 2 0
+[a use with a place and a clip]
+= -*3 0,0,0,255 -*4
+[a use with a place and a clip in the units of its box]
+= -*3 0,0,0,255*2 -*3
+[a use with a place and a mask]
+= -*3 0,0,0,255*2 -*3
+[a use with a place and a mask in the units of its box]
+= -*3 0,0,0,255*2 -*3
+[a use with a place and a filter]
+= -*3 0,0,0,255*2 -*3  (chromium, firefox)
+= -*3 0,0,0,255*4 -  (webkit)
+[a use with a place and a basic shape]
+= -*3 0,0,0,255*2 -*3
+[a use with a place and a gradient]
+= -*2 255,0,0,255*2 0,0,255,255*4
+[a use in a clipping path, with a clip and a place]
+= -*3 0,0,0,255 -*4  (chromium)
+= -*8  (firefox)
+= -*3 0,0,0,255*4 -  (webkit)
+[a use in a clipping path, with a clip and a target with a transform]
+= -*8
+[a set of transform-origin on a rect with transform="scale(2)"]
+= 2 0*2 2 0*2
+[a set of transform-origin on a rect with transform="scale(2)" transform-origin="-3 0"]
+= 2 0*2 2 3 0
+[a set of transform-box on a rect with style="transform: translate(50%)"]
+= 1 0*2 1 4 0
+[a gradient with transform animated]
+= 255,0,0,255*2 0,0,255,255*6
+[a pattern with transform animated]
+= 0,0,0,255*2 -*6
+[a rect with transform animated]
+= -*2 0,0,0,255*2 -*4
+[a gradient with gradientTransform animated]
+= 255,0,0,255*4 0,0,255,255*4
+[a pattern with gradientTransform animated]
+= 0,0,0,255*2 -*6
+[a rect with gradientTransform animated]
+= 0,0,0,255*2 -*6
+[a gradient with patternTransform animated]
+= 255,0,0,255*2 0,0,255,255*6
+[a pattern with patternTransform animated]
+= -*2 0,0,0,255*2 -*4
+[a rect with patternTransform animated]
+= 0,0,0,255*2 -*6
+[baseVal and animVal of a rect with transform="translate(1)" style="transform: scale(2) scale(3)"]
+= 2 / 2
+[baseVal and animVal of a rect with style="transform: scale(2)"]
+=  / 
+[baseVal and animVal of a rect with transform="translate(1)" style="transform: none"]
+= 2 / 2
+[a rect from behind with backface-visibility="hidden" style="transform: translateX(4px) rotateY(180deg)"]
+= -*2 0,0,0,255*2 -*4
+[a rect from behind with style="transform: translateX(4px) rotateY(180deg); backface-visibility: hidden"]
+= -*2 0,0,0,255*2 -*4  (chromium, webkit)
+= -*8  (firefox)
+[an attribute named perspective]
+= 0,0,0,255*2 -*6
+[a stroke that doesn't scale, flat]
+= -*3 255,0,0,255 -*4
+[a stroke that doesn't scale, preserve-3d]
+= -*3 255,0,0,255 -*4
+[new DOMMatrix("translateX(5px)")]
+= matrix(1, 0,*2 1, 5, 0)
+[new DOMMatrix("scale(50%)")]
+= matrix(0.5, 0,*2 0.5, 0, 0)
+[new DOMMatrix("scale(50%, 2)")]
+= matrix(0.5, 0,*2 2, 0, 0)
+[new DOMMatrix("scale3d(50%, 1, 1)")]
+= matrix3d(0.5, 0,*4 1, 0,*4 1, 0,*4 1)
+[new DOMMatrix("scaleY(3)")]
+= matrix(1, 0,*2 3, 0, 0)
+[new DOMMatrix("translate(50%)")]
+= SyntaxError
+[new DOMMatrix("translateX(1em)")]
+= SyntaxError
+[new DOMMatrix("translate(1in)")]
+= matrix(1, 0,*2 1, 96, 0)
+[new DOMMatrix("translate(calc(1px + 1px))")]
+= matrix(1, 0,*2 1, 2, 0)
+[new DOMMatrix("translate3d(1px, 50%, 0)")]
+= SyntaxError
+[new DOMMatrix("translate3d(1px, 2px, 3px)")]
+= matrix3d(1, 0,*4 1, 0,*4 1, 0, 1, 2, 3, 1)
+[new DOMMatrix("scaleZ(0)")]
+= matrix3d(1, 0,*4 1, 0,*9 1)
+[new DOMMatrix("none")]
+= matrix(1, 0,*2 1, 0, 0)
+[new DOMMatrix("")]
+= matrix(1, 0,*2 1, 0, 0)
+[new DOMMatrix(" ")]
+= SyntaxError
+[new DOMMatrix("inherit")]
+= SyntaxError
+[new DOMMatrix("translate(1)")]
+= SyntaxError
+[new DOMMatrix("scale(calc(1 + 1))")]
+= matrix(2, 0,*2 2, 0, 0)
+[new DOMMatrix("perspective(4px)")]
+= matrix3d(1, 0,*4 1, 0,*4 1, -0.25, 0,*3 1)
+[new DOMMatrix("matrix(1, 2, 3, 4, 5, 6)")]
+= matrix(1, 2, 3, 4, 5, 6)
+[a tspan with a transform]
+= 1 0*2 1 0*2  (chromium, firefox)
+= 1 0*2 1 4 0  (webkit)
+[the content of a marker with a transform]
+= 1 0*2 1 0*2  (chromium, webkit)
+= 1 0*2 1 4 0  (firefox)
+[the content of a mask with a transform]
+= 1 0*2 1 0*2  (chromium, webkit)
+= 1 0*2 1 4 0  (firefox)

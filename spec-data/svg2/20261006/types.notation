@@ -7,6 +7,7 @@
 prose syntax: When any other attribute defined using the CSS Value Definition Syntax is parsed, this is done by parsing the attribute's value according to the grammar given in attribute definition table.
 
   operation ParseAnAttributeValue(element, name, text)
+    if IsATransformAttribute(name) is true then return ParseATransformAttribute(text)
     let grammar = TheGrammarOfAnAttribute(element, name)
     if grammar is ~a property's~ then return ParseAPropertyValue(name, text)
     if grammar is ~a URL~ or grammar is ~a text~ then return text
@@ -198,7 +199,15 @@ prose InterfaceSVGGraphicsElement: The getBBox method is used to compute the bou
     if HasInvalidGeometry(thisObject) is false and IsLeftOutItself(thisObject) is false then
       set box = ComputeABoundingBox(thisObject, thisObject, options["fill"], options["stroke"], options["markers"], options["clipped"])
     if EstablishesANewSVGViewport(thisObject) is true then set box = TheBoxAroundPoints(TransformedPoints(TheCornersOf(box), TheInverseOfA2DMatrix(TheMatrixOfTheContentOf(thisObject))))
+    note "Of a `use`, in the system that it stands in without its own place: docs/spec-issues/svg-box-and-matrix-of-a-use.md."
+    if IsAnSVGElementNamed(thisObject, "use") is true and IsTheBoxOfNothing(box) is false then set box = TheBoxAroundPoints(TransformedPoints(TheCornersOf(box), TheTranslationOfAUseElement(thisObject)))
     return ANewSVGRect(box)
+
+helper BoundingBoxes: “The union _box_ with a value of (0, 0, 0, 0) and an empty shape is _box_”: the box of what has nothing in it
+
+  operation IsTheBoxOfNothing(box)
+    if box.[[x]] is 0 and box.[[y]] is 0 and box.[[width]] is 0 and box.[[height]] is 0 then return true
+    return false
 
 prose InterfaceSVGGeometryElement: The isPointInFill method, when invoked, must return true if the point given by _point_ passed to the method, in the coordinate space of an element, is inside the intended path as determined by the winding rule indicated by the fill-rule property of an element; and must return false otherwise. Open subpaths must be implicitly closed when computing the area inside the path, without affecting the actual subpaths. Points on the path itself must be considered to be inside the path. The returned value is independent of any visual CSS property but fill-rule If either of the _x_ or _y_ properties on _point_ are infinite or NaN, then the method must return false. If current element is a non-rendered element, and the UA is not able to compute the geometry of the element, then throw an InvalidStateError.
 
@@ -485,7 +494,8 @@ prose ElementSpecificStyling: The 'style' attribute is used to supply a CSS decl
 prose PresentationAttributes: Since presentation attributes are parsed as CSS values, not declarations, an !important declaration within a presentation attribute will cause it to have an invalid value. See Attribute syntax for details on how presentation attributes are parsed.
 
   operation TheDeclarationOfAPresentationAttribute(attribute)
-    let value = ParseAPropertyValue(ThePropertyOf(attribute), attribute.[[value]])
+    if IsATransformAttribute(attribute.[[local name]]) is true then let value = TheTransformOfAnAttribute(attribute.[[value]])
+    else let value = ParseAPropertyValue(ThePropertyOf(attribute), attribute.[[value]])
     note "Not the initial value: docs/spec-issues/invalid-presentation-attributes.md."
     if value is ~failure~ then return ~no declaration~
     return Record { [[property]]: ThePropertyOf(attribute), [[value]]: value, [[important]]: false }

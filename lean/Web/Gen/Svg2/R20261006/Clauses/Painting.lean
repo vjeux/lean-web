@@ -1297,7 +1297,6 @@ def «TheElementsIn» : Alg :=
                         [.act 0x00 .append [.var n%"child", .var n%"the child there are"]] []],
                   .return_ 0x00 (.var n%"the child there are")]) []))] }
 
-set_option exponentiation.threshold 16777216 in
 def «TheSystemOfAGradient» : Alg :=
   { id := n%"TheSystemOfAGradient",
     clause := n%"LinearGradientAttributes",
@@ -1324,8 +1323,10 @@ def «TheSystemOfAGradient» : Alg :=
           (.call n%"Multiplied"
             [
               .var n%"system",
-              .call n%"TheMatrixOfAnAttribute"
-                [.var n%"gradient", .lit (.string u%"gradientTransform")]])] }
+              .call n%"TheTransformOfAPaintServer"
+                [
+                  .var n%"gradient",
+                  .call n%"TheReferenceBoxOfAGradient" [.var n%"gradient", .var n%"element"]]])] }
 
 def «TheNumberOfAGradient» : Alg :=
   { id := n%"TheNumberOfAGradient",
@@ -1362,42 +1363,89 @@ def «TheNumberOfAGradient» : Alg :=
               (.call n%"InUserUnits" [.var n%"value", .var n%"element", .var n%"direction"])] [],
         .return_ 0x04 (.call n%"AsAFractionOfTheBox" [.var n%"value"])] }
 
-def «TheMatrixOfAnAttribute» : Alg :=
-  { id := n%"TheMatrixOfAnAttribute",
+def «TheTransformOfAPaintServer» : Alg :=
+  { id := n%"TheTransformOfAPaintServer",
     clause := n%"LinearGradientAttributes",
+    params := [{ name := n%"element" }, { name := n%"box" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .if_ 0x02
+          (.and
+            [
+              .is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"transform")])
+                (.lit (.enum n%"none")),
+              .is (.call n%"HasAnIndividualTransform" [.var n%"element"]) (.lit (.bool false))])
+          [
+            .return_ 0x0200
+              (.call n%"InThePlane"
+                [.call n%"TheMatrixOfTheTransformOf" [.var n%"element", .var n%"box"]])] [],
+        .return_ 0x03
+          (.call n%"InThePlane"
+            [.call n%"TheTransformationMatrixIn" [.var n%"box", .var n%"element"]])] }
+
+def «TheTransformOfTheTemplatesOf» : Alg :=
+  { id := n%"TheTransformOfTheTemplatesOf",
+    clause := n%"PaintServerTemplates",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"name" (.call n%"TheTransformAttributeOf" [.var n%"element"]),
+        .let_ 0x02 n%"one" (.call n%"TheTemplateOf" [.var n%"element"]),
+        .while_ 0x03 (.not (.is (.var n%"one") (.lit .null)))
+          [
+            .if_ 0x0301
+              (.is
+                (.call n%"CanBeTakenFromATemplate" [.var n%"element", .var n%"one", .var n%"name"])
+                (.lit (.bool true)))
+              [
+                .let_ 0x030101 n%"functions"
+                  (.call n%"TheTransformInTheAttributeOf" [.var n%"one", .var n%"name"]),
+                .if_ 0x030102 (.not (.is (.var n%"functions") (.lit (.enum n%"none"))))
+                  [.return_ 0x03010200 (.var n%"functions")] []] [],
+            .set 0x0302 (.var n%"one") (.call n%"TheTemplateOf" [.var n%"one"])],
+        .return_ 0x04 (.lit (.enum n%"none"))] }
+
+def «TheTransformInTheAttributeOf» : Alg :=
+  { id := n%"TheTransformInTheAttributeOf",
+    clause := n%"PaintServerTemplates",
     params := [{ name := n%"element" }, { name := n%"name" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"text" (.call n%"TheTemplateValueOf" [.var n%"element", .var n%"name"]),
-        .if_ 0x02 (.is (.var n%"text") (.lit (.enum n%"none")))
+        .if_ 0x01
+          (.is (.call n%"IsAnimatedNow" [.var n%"element", .var n%"name"]) (.lit (.bool true)))
           [
-            .return_ 0x0200
-              (.call n%"Matrix2D"
+            .return_ 0x0100
+              (.call n%"TheValueByAnimationsOf"
                 [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1)])] [],
-        .let_ 0x03 n%"value" (.call n%"WithoutWords" [.var n%"text"]),
-        .if_ 0x04
-          (.or
-            [
-              .is (.var n%"value") (.lit (.enum n%"failure")),
-              .is (.var n%"value") (.lit (.enum n%"none"))])
-          [
-            .return_ 0x0400
-              (.call n%"Matrix2D"
-                [
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1),
-                  .lit (.math 1 1),
-                  .lit (.math 0 1),
-                  .lit (.math 0 1)])] [],
-        .return_ 0x05 (.call n%"TheMatrixOfATransformList" [.var n%"value"])] }
+                  .var n%"element",
+                  .var n%"name",
+                  .call n%"TheFunctionsOfATransformAttribute" [.var n%"element"]])] [],
+        .let_ 0x02 n%"attribute"
+          (.call n%"AttributeWith" [.var n%"element", .lit .null, .var n%"name"]),
+        .if_ 0x03 (.is (.var n%"attribute") (.lit .null)) [.return_ 0x0300 (.lit (.enum n%"none"))]
+          [],
+        .let_ 0x04 n%"functions"
+          (.call n%"TheTransformOfAnAttribute" [.field (.var n%"attribute") n%"value"]),
+        .if_ 0x05 (.is (.var n%"functions") (.lit (.enum n%"failure")))
+          [.return_ 0x0500 (.lit (.enum n%"none"))] [],
+        .return_ 0x06 (.var n%"functions")] }
+
+set_option exponentiation.threshold 16777216 in
+def «TheTransformAttributeOf» : Alg :=
+  { id := n%"TheTransformAttributeOf",
+    clause := n%"PresentationAttributes",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"pattern")])
+            (.lit (.bool true))) [.return_ 0x0100 (.lit (.string u%"patternTransform"))] [],
+        .return_ 0x02 (.lit (.string u%"gradientTransform"))] }
 
 def «TheGradientVectorOf» : Alg :=
   { id := n%"TheGradientVectorOf",
@@ -1892,7 +1940,7 @@ def «TheColorOfAPatternAt» : Alg :=
         .let_ 0x01 n%"tile" (.call n%"TheReferenceRectangleOf" [.var n%"pattern", .var n%"element"]),
         .if_ 0x02 (.is (.call n%"IsAPatternRendered" [.var n%"tile"]) (.lit (.bool false)))
           [.return_ 0x0200 (.lit (.enum n%"nothing painted"))] [],
-        .let_ 0x03 n%"system" (.call n%"TheSystemOfAPattern" [.var n%"pattern"]),
+        .let_ 0x03 n%"system" (.call n%"TheSystemOfAPattern" [.var n%"pattern", .var n%"element"]),
         .if_ 0x04 (.is (.call n%"IsSingular" [.var n%"system"]) (.lit (.bool true)))
           [.return_ 0x0400 (.lit (.enum n%"nothing painted"))] [],
         .let_ 0x05 n%"place" (.call n%"InTheSystemBefore" [.var n%"system", .var n%"point"]),
@@ -2003,12 +2051,15 @@ def «TheNumberOfAPattern» : Alg :=
 def «TheSystemOfAPattern» : Alg :=
   { id := n%"TheSystemOfAPattern",
     clause := n%"PatternElementAttributes",
-    params := [{ name := n%"pattern" }],
+    params := [{ name := n%"pattern" }, { name := n%"element" }],
     quantities := true,
     body := .steps
       [
         .return_ 0x01
-          (.call n%"TheMatrixOfAnAttribute" [.var n%"pattern", .lit (.string u%"patternTransform")])] }
+          (.call n%"TheTransformOfAPaintServer"
+            [
+              .var n%"pattern",
+              .call n%"TheReferenceBoxOfAPattern" [.var n%"pattern", .var n%"element"]])] }
 
 def «IsAPatternRendered» : Alg :=
   { id := n%"IsAPatternRendered",

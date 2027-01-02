@@ -1,5 +1,6 @@
 import Protocol.Batch
 import Run.ArcsTest
+import Run.TransformsTest
 import Run.AnimatedValuesTest
 import Run.CanvasTextTest
 import Run.IntervalsTest
@@ -103,7 +104,7 @@ def posted (o : Outcome) : Protocol.Json :=
   | .error (why, at_) => .obj [("stopped", .str s!"{Run.Interfaces.shown why}, in {" < ".intercalate ((at_.take 4).map Name.toString)}")]
 
 /-- What has to be so of the steps for drawings, by its name: no browser is asked, and Lean isn't either while it builds. -/
-def held : List (String × (Unit → Bool)) := Run.DrawingTest.all ++ Run.StrokesTest.all ++ Run.ArcsTest.all ++ Run.VerticesTest.all ++ Run.IntervalsTest.all ++ Run.CanvasTextTest.all ++ Run.AnimatedValuesTest.all ++ Run.TextPlacesTest.all ++
+def held : List (String × (Unit → Bool)) := Run.DrawingTest.all ++ Run.StrokesTest.all ++ Run.ArcsTest.all ++ Run.TransformsTest.all ++ Run.VerticesTest.all ++ Run.IntervalsTest.all ++ Run.CanvasTextTest.all ++ Run.AnimatedValuesTest.all ++ Run.TextPlacesTest.all ++
   Run.ViewsTest.all
 
 /-- A request `{"held"}` names one of these, and the answer is whether it `holds`. -/

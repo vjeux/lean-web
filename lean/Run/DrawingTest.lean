@@ -1,6 +1,9 @@
 import Ecma.Gen.Es2026.Program
 import Web.Gen.Compositing.R20240321.Program
 import Web.Gen.CssColor.R20261217.Program
+import Web.Gen.CssTransforms.R20190214.Program
+import Web.Gen.CssTransforms2.R20211109.Program
+import Web.Gen.CssValues4.R20240312.Program
 import Web.Gen.FilterEffects.R20181218.Program
 import Web.Gen.Geometry.R20251204.Program
 import Web.Gen.Html.R202607.Program
@@ -203,6 +206,7 @@ def programWith (more : List Alg) : Machine.Program :=
   let given := more ++ newContext :: RealsRun.ofTheHost ++ [n%"CreateByteDataBlock", n%"CopyDataBlockBytes", n%"Completion"].filterMap es.algs.find?
   let texts := Gen.Html.R202607.program.algs.toList ++ Gen.Compositing.R20240321.program.algs.toList ++ Gen.CssColor.R20261217.program.algs.toList ++
     Gen.Svg2.R20261006.program.algs.toList ++ Gen.FilterEffects.R20181218.program.algs.toList ++ Gen.Geometry.R20251204.program.algs.toList ++
+    Gen.CssTransforms.R20190214.program.algs.toList ++ Gen.CssTransforms2.R20211109.program.algs.toList ++ Gen.CssValues4.R20240312.program.algs.toList ++
     Gen.Svg11.R20110816.program.algs.toList ++ Gen.Infra.R202607.program.algs.toList
   let others := texts.filter fun (id, _) => !given.any fun one => Nat.beq one.id id
   lower { es with

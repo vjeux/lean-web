@@ -386,8 +386,8 @@ def «SVGMatrix.rotate» : Alg :=
           (.call n%"PostMultipliedBy"
             [
               .var n%"thisObject",
-              .call n%"Turned"
-                [.call n%"InRadians" [.var n%"angle"], .lit (.math 0 1), .lit (.math 0 1)]])] }
+              .call n%"InThePlane"
+                [.call n%"TheMatrixOfAPrimitive" [.lit (.enum n%"rotate"), .list [.var n%"angle"]]]])] }
 
 def «SVGMatrix.rotateFromVector» : Alg :=
   { id := n%"SVGMatrix.rotateFromVector",
@@ -404,11 +404,20 @@ def «SVGMatrix.rotateFromVector» : Alg :=
           (.call n%"PostMultipliedBy"
             [
               .var n%"thisObject",
-              .call n%"Turned"
+              .call n%"InThePlane"
                 [
-                  .call n%"TheAngleOfAVector" [.var n%"x", .var n%"y"],
-                  .lit (.math 0 1),
-                  .lit (.math 0 1)]])] }
+                  .call n%"TheMatrixOfAPrimitive"
+                    [
+                      .lit (.enum n%"rotate"),
+                      .list
+                        [
+                          .prim .div
+                            [
+                              .prim .mul
+                                [
+                                  .call n%"TheAngleOfAVector" [.var n%"x", .var n%"y"],
+                                  .lit (.math 180 1)],
+                              .call n%"Pi" []]]]]])] }
 
 def «TheAngleOfAVector» : Alg :=
   { id := n%"TheAngleOfAVector",
@@ -1301,9 +1310,7 @@ def «AReadOnlyListOfTransforms» : Alg :=
           (.call n%"NewObject" [.call n%"TheInterface" [.lit (.string u%"SVGTransformList")]]),
         .let_ 0x02 n%"functions" (.list []),
         .if_ 0x03 (.not (.is (.var n%"text") (.lit (.string u%""))))
-          [
-            .set 0x0300 (.var n%"functions")
-              (.call n%"ParseAPropertyValue" [.lit (.string u%"transform"), .var n%"text"])] [],
+          [.set 0x0300 (.var n%"functions") (.call n%"ParseATransformAttribute" [.var n%"text"])] [],
         .forEach 0x04 n%"function" (.var n%"functions")
           [
             .let_ 0x0401 n%"transform"

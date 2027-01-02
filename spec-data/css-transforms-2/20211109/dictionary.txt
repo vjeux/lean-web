@@ -5,3 +5,66 @@
 # In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
 # SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[line]
+else
+  ↪ Otherwise
+for each function in functions do perform PostMultiply($a, TheMatrixOfATransformFunction(function, width, height, element))
+  Post-multiply all ⟦<transform-function>⟧(#typedef-transform-function)s in ⟦<transform-list>⟧(css-transforms#typedef-transform-list) to $a.
+if HasAPerspective($a) is true then perform PreMultiply($b, ThePerspectiveMatrixOf($a))
+  If $a has a value for ⟦perspective⟧(#propdef-perspective) which is not ⟦none⟧(#valdef-perspective-none), pre-multiply the $a's ⟦perspective matrix⟧(#perspective-matrix) into the $b.
+if HasATransformationMatrix($a) is true then perform PreMultiply($b, TheTransformationMatrixOf($a))
+  If $a has a value for ⟦transform⟧(css-transforms#propdef-transform) which is not none, pre-multiply $a's ⟦transformation matrix⟧(css-transforms#transformation-matrix) with the $b.
+if IsA2DMatrix($a) is true then
+  ↪ If $a is a ⟦2D matrix⟧(css-transforms#2d-matrix)
+if matrix.[[m33 element]] < 0 then return false
+  If the component of the matrix in row 3, column 3 is negative, then the element should be hidden. Otherwise it is visible.
+in parts
+  Chose between ⟦<matrix()>⟧(css-transforms#funcdef-transform-matrix) or ⟦<matrix3d()>⟧(#funcdef-matrix3d) serialization:
+let $a = The4x4IdentityMatrix()
+  Let _$a_ be a 4x4 matrix initialized to the identity matrix. The elements _m11_, _m22_, _m33_ and _m44_ of _$a_ must be set to 1 all other elements of _$a_ must be set to 0.
+let $a = TheParentInTheRenderedTreeOf(element)
+  Let _$a_ be the parent element of the transformed element.
+let $a = element
+  Let _$a_ be the transformed element.
+let matrix = The4x4IdentityMatrix()
+  Start with the identity matrix.
+let matrix = TheAccumulated3DTransformationMatrixOf(element)
+  Compute the element's ⟦accumulated 3D transformation matrix⟧(#accumulated-3d-transformation-matrix).
+perform MakeTheIdentityMatrixOf($a)
+  Let $a be the identity matrix.
+perform PreMultiply($c, TheMatrixOfTheOffsetInItsParent($a, $b))
+  Compute a translation matrix which represents the offset (including the scroll offset) of $a from its $b, and pre-multiply that matrix into the $c.
+return TheMatrix3DFunctionOf($a)
+  Serialize $a to a ⟦<matrix3d()>⟧(#funcdef-matrix3d) function.
+return TheMatrixFunctionOf($a)
+  Serialize $a to a ⟦<matrix()>⟧(css-transforms#funcdef-transform-matrix) function.
+return TheProductOf(matrix, The3DTranslationMatrix(0 - origin[0], 0 - origin[1], 0 - origin[2]))
+  Translate by the negated computed X, Y and Z values of ⟦transform-origin⟧(css-transforms#propdef-transform-origin)
+  Translate by the negated computed X, Y and Z values of ⟦transform-origin⟧(css-transforms#propdef-transform-origin).
+return TheProductOf(matrix, The3DTranslationMatrix(0 - origin[0], 0 - origin[1], 0))
+  Translate by the negated computed X and Y values of ⟦perspective-origin⟧(#propdef-perspective-origin)
+set $a = $b
+  Let $a be the $b.
+set $a = TheParentInTheRenderedTreeOf($b)
+  Let $a be the $b's parent.
+set matrix = TheProductOf(matrix, The3DTranslationMatrix(origin[0], origin[1], 0))
+  Translate by the computed X and Y values of ⟦perspective-origin⟧(#propdef-perspective-origin)
+set matrix = TheProductOf(matrix, The3DTranslationMatrix(origin[0], origin[1], origin[2]))
+  Translate by the computed X, Y and Z of ⟦transform-origin⟧(css-transforms#propdef-transform-origin)
+  Translate by the computed X, Y, and Z values of ⟦transform-origin⟧(css-transforms#propdef-transform-origin).
+set matrix = TheProductOf(matrix, TheMatrixOfAPrimitive(~perspective~, « distance »))
+  Multiply by the matrix that would be obtained from the ⟦perspective()⟧(#funcdef-perspective) transform function, where the length is provided by the value of the ⟦perspective⟧(#propdef-perspective) property
+set matrix = TheProductOf(matrix, TheMatrixOfTheOffsetOf(element, box))
+  Translate and rotate by the transform specified by ⟦offset⟧(motion-1#propdef-offset).
+set matrix = TheProductOf(matrix, TheMatrixOfTheRotateOf(element))
+  Rotate by the computed ⟦<angle>⟧(css-values-4#angle-value) about the specified axis of ⟦rotate⟧(#propdef-rotate).
+set matrix = TheProductOf(matrix, TheMatrixOfTheScaleOf(element))
+  Scale by the computed X, Y, and Z values of ⟦scale⟧(#propdef-scale).
+set matrix = TheProductOf(matrix, TheMatrixOfTheTransformOf(element, box))
+  Multiply by each of the transform functions in ⟦transform⟧(css-transforms#propdef-transform) from left to right.
+  Multiply by each of the transform functions in ⟦transform⟧(css-transforms#propdef-transform) property from left to right
+set matrix = TheProductOf(matrix, TheMatrixOfTheTranslateOf(element, box))
+  Translate by the computed X, Y, and Z values of ⟦translate⟧(#propdef-translate).
+while IsInThe3DRenderingContextOf($a, element) is true
+  While $a is an element in the transformed element's ⟦3D rendering context⟧(#3d-rendering-context):

@@ -900,7 +900,14 @@ def «DoesATransformEstablishAStackingContext» : Alg :=
       [
         .if_ 0x01 (.is (.call n%"IsANonReplacedInlineBox" [.var n%"element"]) (.lit (.bool true)))
           [.return_ 0x0100 (.lit (.bool false))] [],
-        .forEach 0x02 n%"name"
+        .if_ 0x02
+          (.or
+            [
+              .is (.call n%"DoTransformsEstablishAStackingContext" [.var n%"element"])
+                (.lit (.bool true)),
+              .is (.call n%"HasAnOffset" [.var n%"element"]) (.lit (.bool true))])
+          [.return_ 0x0200 (.lit (.bool true))] [],
+        .forEach 0x03 n%"name"
           (.list
             [
               .lit (.string u%"transform"),
@@ -908,26 +915,12 @@ def «DoesATransformEstablishAStackingContext» : Alg :=
               .lit (.string u%"rotate"),
               .lit (.string u%"scale"),
               .lit (.string u%"perspective"),
-              .lit (.string u%"offset-path")])
+              .lit (.string u%"offset-path"),
+              .lit (.string u%"transform-style")])
           [
-            .if_ 0x0201
-              (.or
-                [
-                  .not
-                    (.is (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"])
-                      (.lit (.enum n%"none"))),
-                  .is (.call n%"IsNamedByWillChange" [.var n%"element", .var n%"name"])
-                    (.lit (.bool true))]) [.return_ 0x020100 (.lit (.bool true))] []],
-        .if_ 0x03
-          (.or
-            [
-              .is
-                (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"transform-style")])
-                (.lit (.enum n%"preserve-3d")),
-              .is
-                (.call n%"IsNamedByWillChange"
-                  [.var n%"element", .lit (.string u%"transform-style")]) (.lit (.bool true))])
-          [.return_ 0x0300 (.lit (.bool true))] [],
+            .if_ 0x0301
+              (.is (.call n%"IsNamedByWillChange" [.var n%"element", .var n%"name"])
+                (.lit (.bool true))) [.return_ 0x030100 (.lit (.bool true))] []],
         .return_ 0x04 (.lit (.bool false))] }
 
 def «IsANonReplacedInlineBox» : Alg :=
@@ -1091,26 +1084,7 @@ def «HasATransformInThreeDimensions» : Alg :=
     clause := n%"csscompositingrules_SVG",
     params := [{ name := n%"element" }],
     quantities := true,
-    body := .steps
-      [
-        .let_ 0x01 n%"value"
-          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"transform")]),
-        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"none")))
-          [.return_ 0x0200 (.lit (.bool false))] [],
-        .if_ 0x03
-          (.exists_ n%"function" (.var n%"value")
-            (.isOneOf (.field (.var n%"function") n%"name")
-              [
-                .lit (.enum n%"matrix3d"),
-                .lit (.enum n%"translate3d"),
-                .lit (.enum n%"translateZ"),
-                .lit (.enum n%"scale3d"),
-                .lit (.enum n%"scaleZ"),
-                .lit (.enum n%"rotate3d"),
-                .lit (.enum n%"rotateX"),
-                .lit (.enum n%"rotateY"),
-                .lit (.enum n%"perspective")])) [.return_ 0x0300 (.lit (.bool true))] [],
-        .return_ 0x04 (.lit (.bool false))] }
+    body := .steps [.return_ 0x01 (.call n%"IsA3DTransformedElement" [.var n%"element"])] }
 
 def «IsIsolatedByItself» : Alg :=
   { id := n%"IsIsolatedByItself",

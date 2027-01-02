@@ -1,0 +1,59 @@
+# The matrices of the plane (§14), and one function for a whole list (§4.1). The elements are in the order of `matrix3d()`, one column behind the other.
+
+prose mathematical-description: A 2D 3x2 matrix with six parameters a, b, c, d, e and f is equivalent to the matrix:
+
+  operation TheMatrixOfSixParameters(given)
+    let (a, b, c, d, e, f) = given
+    return AbstractMatrix(« a, b, 0, 0, c, d, 0, 0, 0, 0, 1, 0, e, f, 0, 1 »)
+
+prose mathematical-description: A 2D translation with the parameters tx and ty is equivalent to a 3D translation where tz has zero as a value.
+
+  operation AsA3DTranslation(vector)
+    return « vector[0], vector[1], 0 »
+
+prose mathematical-description: A 2D scaling with the parameters sx and sy is equivalent to a 3D scale where sz has one as a value.
+
+  operation AsA3DScale(vector)
+    return « vector[0], vector[1], 1 »
+
+prose mathematical-description: A 2D rotation with the parameter alpha is equivalent to a 3D rotation with vector [0,0,1] and parameter alpha.
+
+  operation AsA3DRotation(angle)
+    return « 0, 0, 1, angle »
+
+prose mathematical-description: A 2D skew like transformation with the parameters alpha and beta is equivalent to the matrix:
+
+  operation TheMatrixOfASkew(angles)
+    let (alpha, beta) = angles
+    return AbstractMatrix(« 1, TheTangentOf(InRadians(beta)), 0, 0, TheTangentOf(InRadians(alpha)), 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
+
+prose mathematical-description: A 2D skew transformation along the X axis with the parameter alpha is equivalent to the matrix:
+
+  operation The2DSkewXMatrix(alpha)
+    return AbstractMatrix(« 1, 0, 0, 0, TheTangentOf(InRadians(alpha)), 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
+
+prose mathematical-description: A 2D skew transformation along the Y axis with the parameter beta is equivalent to the matrix:
+
+  operation The2DSkewYMatrix(beta)
+    return AbstractMatrix(« 1, TheTangentOf(InRadians(beta)), 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 »)
+
+prose terminology: A 3x2 transformation matrix, or a 4x4 matrix where the items m<sub>31</sub>, m<sub>32</sub>, m<sub>13</sub>, m<sub>23</sub>, m<sub>43</sub>, m<sub>14</sub>, m<sub>24</sub>, m<sub>34</sub> are equal to 0 and m<sub>33</sub>, m<sub>44</sub> are equal to 1.
+
+  operation IsA2DMatrix(matrix)
+    let m = TheElementsInColumnMajorOrder(matrix)
+    for each index in « 8, 9, 2, 6, 14, 3, 7, 11 »
+      if m[index] is not 0 then return false
+    if m[10] is 1 and m[15] is 1 then return true else return false
+
+clause serialization-of-the-computed-value: A <transform-list> for the computed value is serialized to one <matrix()> function by the following algorithm:
+
+  operation TheTransformAsOneMatrixOfThePlane(functions, width, height, element)
+    let transform = The4x4IdentityMatrix()
+    for each function in functions do perform PostMultiply(transform, TheMatrixOfATransformFunction(function, width, height, element))
+    return TheMatrixFunctionOf(transform)
+
+helper serialization-of-the-computed-value: “a <matrix()> function”: the six elements that it has
+
+  operation TheMatrixFunctionOf(matrix)
+    let m = TheElementsInColumnMajorOrder(matrix)
+    return transform function { [[name]]: ~matrix~, [[arguments]]: « m[0], m[1], m[4], m[5], m[12], m[13] » }

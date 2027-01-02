@@ -1,0 +1,164 @@
+# What the attributes `transform`, `gradientTransform` and `patternTransform` of SVG take (§7.2), and what it means in CSS (§7.3). Each production of the grammar gives the place behind what it matches, or ~failure~;
+# `text` is a List of code points, and the numbers that a production has read go to the end of `numbers`.
+
+prose svg-syntax: wsp* transforms? wsp*
+
+  operation ParseATransformListOfSVG(string)
+    let text = StringToCodePoints(string)
+    let functions = « »
+    let at = BehindWhiteSpace(text, 0)
+    if at < #listLength(text) then set at = ConsumeTransforms(text, at, functions)
+    if at is ~failure~ then return ~failure~
+    if BehindWhiteSpace(text, at) = #listLength(text) then return functions
+    return ~failure~
+
+prose svg-syntax: transform | transform comma-wsp transforms
+
+  operation ConsumeTransforms(text, at, functions)
+    set at = ConsumeATransform(text, at, functions)
+    while at is not ~failure~
+      let next = ConsumeACommaAndWhiteSpace(text, at)
+      if next is ~failure~ or next = #listLength(text) then return at
+      set at = ConsumeATransform(text, next, functions)
+    return ~failure~
+
+prose svg-syntax: matrix | translate | scale | rotate | skewX | skewY
+
+  operation ConsumeATransform(text, at, functions)
+    for each name in « "matrix", "translate", "scale", "rotate", "skewX", "skewY" »
+      let numbers = « »
+      let behind = ConsumeTheProduction(text, at, name, numbers)
+      if behind is not ~failure~ then
+        #append(TheCSSTransformFunctionFor(name, numbers), functions)
+        return behind
+    return ~failure~
+
+helper svg-syntax: one of the six productions, by its name
+
+  operation ConsumeTheProduction(text, at, name, numbers)
+    if name is "matrix" then return ConsumeAMatrix(text, at, numbers)
+    if name is "translate" then return ConsumeATranslate(text, at, numbers)
+    if name is "scale" then return ConsumeAScale(text, at, numbers)
+    if name is "rotate" then return ConsumeARotate(text, at, numbers)
+    if name is "skewX" then return ConsumeASkewX(text, at, numbers)
+    return ConsumeASkewY(text, at, numbers)
+
+prose svg-syntax: *"matrix"* wsp* *"("* wsp* number comma-wsp? number comma-wsp? number comma-wsp? number comma-wsp? number comma-wsp? number wsp* *")"*
+
+  operation ConsumeAMatrix(text, at, numbers)
+    return ConsumeAFunctionWith(text, at, "matrix", 6, 0, numbers)
+
+prose svg-syntax: *"translate"* wsp* *"("* wsp* number ( comma-wsp? number )? wsp* *")"*
+
+  operation ConsumeATranslate(text, at, numbers)
+    return ConsumeAFunctionWith(text, at, "translate", 1, 1, numbers)
+
+prose svg-syntax: *"scale"* wsp* *"("* wsp* number ( comma-wsp? number )? wsp* *")"*
+
+  operation ConsumeAScale(text, at, numbers)
+    return ConsumeAFunctionWith(text, at, "scale", 1, 1, numbers)
+
+prose svg-syntax: *"rotate"* wsp* *"("* wsp* number ( comma-wsp? number comma-wsp? number )? wsp* *")"*
+
+  operation ConsumeARotate(text, at, numbers)
+    return ConsumeAFunctionWith(text, at, "rotate", 1, 2, numbers)
+
+prose svg-syntax: *"skewY"* wsp* *"("* wsp* number wsp* *")"*
+
+  operation ConsumeASkewX(text, at, numbers)
+    return ConsumeAFunctionWith(text, at, "skewY", 1, 0, numbers)
+
+helper svg-syntax: the same production once more, which the text has under `skewY`
+
+  operation ConsumeASkewY(text, at, numbers)
+    return ConsumeAFunctionWith(text, at, "skewY", 1, 0, numbers)
+
+helper svg-syntax: a name, `wsp* "(" wsp*`, as many numbers as there have to be, a group of more numbers that is there or isn't, and `wsp* ")"`; between two numbers stands `comma-wsp?`
+
+  operation ConsumeAFunctionWith(text, at, name, count, more, numbers)
+    set at = ConsumeAWord(text, at, name)
+    if at is not ~failure~ then set at = ConsumeAWord(text, BehindWhiteSpace(text, at), "(")
+    if at is ~failure~ then return ~failure~
+    set at = BehindWhiteSpace(text, at)
+    while at is not ~failure~
+      set at = ConsumeANumberToken(text, at, numbers)
+      if at is not ~failure~ and #listLength(numbers) is one of (count, count + more) then
+        let end = ConsumeAWord(text, BehindWhiteSpace(text, at), ")")
+        if end is not ~failure~ then return end
+      if at is ~failure~ or #listLength(numbers) >= count + more then return ~failure~
+      let next = ConsumeACommaAndWhiteSpace(text, at)
+      if next is not ~failure~ then set at = next
+    return ~failure~
+
+prose svg-syntax: <number-token> defined by the CSS Syntax module.
+
+  operation ConsumeANumberToken(text, at, numbers)
+    let stream = input stream { [[code points]]: text, [[position]]: at }
+    if WouldStartANumber(TheNthNext(stream, 1), TheNthNext(stream, 2), TheNthNext(stream, 3)) is false then return ~failure~
+    let number = ConsumeANumber(stream)
+    #append(number[0], numbers)
+    return stream.[[position]]
+
+prose svg-syntax: (wsp+ comma? wsp*) | (comma wsp*)
+
+  operation ConsumeACommaAndWhiteSpace(text, at)
+    let behind = BehindWhiteSpace(text, at)
+    let comma = ConsumeAWord(text, behind, ",")
+    if comma is not ~failure~ then return BehindWhiteSpace(text, comma)
+    if behind = at then return ~failure~
+    return behind
+
+prose svg-syntax: Either a U+000A LINE FEED, U+000D CARRIAGE RETURN, U+0009 CHARACTER TABULATION, or U+0020 SPACE.
+
+  operation BehindWhiteSpace(text, at)
+    while TheCodePointAt(text, at) is one of (<U+000A LINE FEED>, <U+000D CARRIAGE RETURN>, <U+0009 CHARACTER TABULATION>, <U+0020 SPACE>) do set at = at + 1
+    return at
+
+prose svg-syntax: double quotes surround literals. Literals consists of letters, left parenthesis and right parenthesis.
+
+  operation ConsumeAWord(text, at, word)
+    for each letter in StringToCodePoints(word)
+      if TheCodePointAt(text, at) is not letter then return ~failure~
+      set at = at + 1
+    return at
+
+helper svg-syntax: the code point at a place, or null behind the last one
+
+  operation TheCodePointAt(text, at)
+    if at >= #listLength(text) then return null
+    return text[at]
+
+prose transform-attribute-specificity: SVG 2 defines the transform, `patternTransform`, `gradientTransform` attributes as presentation attributes, represented by the CSS transform property.
+
+  operation TheTransformOfAnAttribute(text)
+    let functions = ParseATransformListOfSVG(text)
+    note "The attribute can have no function at all, and the property has `none` for that."
+    if functions is not ~failure~ and #isEmpty(functions) then return ~none~
+    return functions
+
+# What it means in CSS (§7.3).
+
+helper svg-transform-functions: the <transform-function> that the table has for a function of SVG: “Number values interpreted as CSS <length> types with px units”, or “as CSS <angle> type with deg unit”, by the notes there. Of a `rotate` with three values the text says so below the table
+
+  operation TheCSSTransformFunctionFor(name, numbers)
+    let notes = #tableValue(~svg-transform-functions/table-1~, "SVG transform function", name, "Additional notes")
+    let arguments = « »
+    for each index in IndicesOf(numbers)
+      let unit = TheUnitInANote(notes)
+      if name is "rotate" and index > 0 then set unit = "px"
+      if unit is null then #append(numbers[index], arguments) else #append(dimension { [[value]]: numbers[index], [[unit]]: unit }, arguments)
+    return transform function { [[name]]: TheNameAsAnEnum(AsciiLowercase(name)), [[arguments]]: arguments }
+
+helper svg-transform-functions: the unit that a note of the table names, or null
+
+  operation TheUnitInANote(notes)
+    if ContainsTheString(notes, "with px units") is true then return "px"
+    if ContainsTheString(notes, "with deg unit") is true then return "deg"
+    return null
+
+prose svg-transform-functions: The behavior is equivalent to an initial translation by cx, cy, a rotation defined by the first number value interpreted as <angle> type with deg unit followed by a translation by -cx, -cy.
+
+  operation TheMatrixOfARotationAround(angle, cx, cy)
+    let matrix = The3DTranslationMatrix(cx, cy, 0)
+    set matrix = TheProductOf(matrix, TheMatrixOfAPrimitive(~rotate~, « angle »))
+    return TheProductOf(matrix, The3DTranslationMatrix(0 - cx, 0 - cy, 0))

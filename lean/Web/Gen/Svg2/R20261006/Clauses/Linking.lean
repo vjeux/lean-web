@@ -2582,7 +2582,7 @@ def «TheTransformOfAnSVGView» : Alg :=
       [
         .if_ 0x01 (.is (.call n%"WithoutWhiteSpaceAround" [.var n%"text"]) (.lit (.string u%"")))
           [.return_ 0x0100 (.list [])] [],
-        .return_ 0x02 (.call n%"ParseAPropertyValue" [.lit (.string u%"transform"), .var n%"text"])] }
+        .return_ 0x02 (.call n%"ParseATransformAttribute" [.var n%"text"])] }
 
 def «TheMatrixOfAnSVGView» : Alg :=
   { id := n%"TheMatrixOfAnSVGView",
@@ -2598,7 +2598,10 @@ def «TheMatrixOfAnSVGView» : Alg :=
           (.call n%"Multiplied"
             [
               .var n%"matrix",
-              .call n%"TheMatrixOfATransformList" [.field (.var n%"view") n%"transform"]])] }
+              .call n%"InThePlane"
+                [
+                  .call n%"TheMatrixOfATransform"
+                    [.field (.var n%"view") n%"transform", .lit .null, .lit .null, .lit .null]]])] }
 
 def «TheViewAttributesOf» : Alg :=
   { id := n%"TheViewAttributesOf",

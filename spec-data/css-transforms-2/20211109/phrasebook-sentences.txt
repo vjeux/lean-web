@@ -1,0 +1,68 @@
+# What sentences of CSS Transforms 2 say, one by one.
+
+[line]
+let transform = The4x4IdentityMatrix()
+  Let _transform_ be a 4x4 matrix initialized to the identity matrix. The elements _m11_, _m22_, _m33_ and _m44_ of _transform_ must be set to 1 all other elements of _transform_ must be set to 0.
+for each function in functions do perform PostMultiply(transform, TheMatrixOfATransformFunction(function, width, height, element))
+  Post-multiply all <transform-function>s in <transform-list> to _transform_.
+return TheMatrixFunctionOf(transform)
+  Serialize _transform_ to a <matrix()> function.
+return TheMatrix3DFunctionOf(transform)
+  Serialize _transform_ to a <matrix3d()> function.
+in parts
+  Chose between <matrix()> or <matrix3d()> serialization:
+if IsA2DMatrix(transform) is true then
+  If _transform_ is a 2D matrix:
+let matrix = The4x4IdentityMatrix()
+  Start with the identity matrix.
+set matrix = TheProductOf(matrix, The3DTranslationMatrix(origin[0], origin[1], origin[2]))
+  Translate by the computed X, Y and Z of transform-origin.
+set matrix = TheProductOf(matrix, The3DTranslationMatrix(origin[0], origin[1], origin[2]))
+  Translate by the computed X, Y, and Z values of transform-origin.
+set matrix = TheProductOf(matrix, TheMatrixOfTheTranslateOf(element, box))
+  Translate by the computed X, Y, and Z values of translate.
+set matrix = TheProductOf(matrix, TheMatrixOfTheRotateOf(element))
+  Rotate by the computed <angle> about the specified axis of rotate.
+set matrix = TheProductOf(matrix, TheMatrixOfTheScaleOf(element))
+  Scale by the computed X, Y, and Z values of scale.
+set matrix = TheProductOf(matrix, TheMatrixOfTheOffsetOf(element, box))
+  Translate and rotate by the transform specified by offset.
+set matrix = TheProductOf(matrix, TheMatrixOfTheTransformOf(element, box))
+  Multiply by each of the transform functions in transform property from left to right.
+set matrix = TheProductOf(matrix, TheMatrixOfTheTransformOf(element, box))
+  Multiply by each of the transform functions in transform from left to right.
+return TheProductOf(matrix, The3DTranslationMatrix(0 - origin[0], 0 - origin[1], 0 - origin[2]))
+  Translate by the negated computed X, Y and Z values of transform-origin.
+set matrix = TheProductOf(matrix, The3DTranslationMatrix(origin[0], origin[1], 0))
+  Translate by the computed X and Y values of perspective-origin.
+set matrix = TheProductOf(matrix, TheMatrixOfAPrimitive(~perspective~, « distance »))
+  Multiply by the matrix that would be obtained from the perspective() transform function, where the length is provided by the value of the perspective property.
+return TheProductOf(matrix, The3DTranslationMatrix(0 - origin[0], 0 - origin[1], 0))
+  Translate by the negated computed X and Y values of perspective-origin.
+perform MakeTheIdentityMatrixOf(transform)
+  Let _transform_ be the identity matrix.
+let currentElement = element
+  Let _currentElement_ be the transformed element.
+let parentElement = TheParentInTheRenderedTreeOf(element)
+  Let _parentElement_ be the parent element of the transformed element.
+while IsInThe3DRenderingContextOf(currentElement, element) is true
+  While _currentElement_ is an element in the transformed element's 3D rendering context:
+if HasATransformationMatrix(currentElement) is true then perform PreMultiply(transform, TheTransformationMatrixOf(currentElement))
+  If _currentElement_ has a value for transform which is not none, pre-multiply _currentElement_'s transformation matrix with the _transform_.
+perform PreMultiply(transform, TheMatrixOfTheOffsetInItsParent(currentElement, parentElement))
+  Compute a translation matrix which represents the offset (including the scroll offset) of _currentElement_ from its _parentElement_, and pre-multiply that matrix into the _transform_.
+if HasAPerspective(parentElement) is true then perform PreMultiply(transform, ThePerspectiveMatrixOf(parentElement))
+  If _parentElement_ has a value for perspective which is not none, pre-multiply the _parentElement_'s perspective matrix into the _transform_.
+set currentElement = parentElement
+  Let _currentElement_ be the _parentElement_.
+set parentElement = TheParentInTheRenderedTreeOf(currentElement)
+  Let _parentElement_ be the _currentElement_'s parent.
+let matrix = TheAccumulated3DTransformationMatrixOf(element)
+  Compute the element's accumulated 3D transformation matrix.
+if matrix.[[m33 element]] < 0 then return false
+  If the component of the matrix in row 3, column 3 is negative, then the element should be hidden. Otherwise it is visible.
+
+[callers]
+DoTransformsEstablishAContainingBlock: css-position-3#absolute-positioning-containing-block
+HasItsOwnPlane: css-transforms-2#3d-rendering-contexts
+IsA3DMatrix: css-transforms-2#matrix-interpolation

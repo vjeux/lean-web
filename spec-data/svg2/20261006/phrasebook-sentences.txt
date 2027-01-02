@@ -169,9 +169,9 @@ else if IsAnSVGElementNamed(element, "foreignObject") is true or IsAnSVGElementN
   Otherwise, if the type of _element_ is 'foreignObject' or 'image':
 return viewbox.[[width]] / viewbox.[[height]]
   Return _viewbox_.width / _viewbox_.height.
-if IsATransformFunctionOf(thisObject.[[value]], « ~matrix~, ~translate~, ~scale~, ~rotate~, ~skewX~, ~skewY~ ») is true then return TheConstantOfTheTransformTypeTable(thisObject.[[value]])
+if IsATransformFunctionOf(thisObject.[[value]], « ~matrix~, ~translate~, ~scale~, ~rotate~, ~skewx~, ~skewy~ ») is true then return TheConstantOfTheTransformTypeTable(thisObject.[[value]])
   If the SVGTransform's value is a matrix(…), translate(…), scale(…), rotate(…), skewX(…) or skewY(…) function, then return the corresponding constant value from the transform type table above.
-if IsATransformFunctionOf(thisObject.[[value]], « ~rotate~, ~skewX~, ~skewY~ ») is true then return TheAngleArgumentInDegreesOf(thisObject.[[value]])
+if IsATransformFunctionOf(thisObject.[[value]], « ~rotate~, ~skewx~, ~skewy~ ») is true then return TheAngleArgumentInDegreesOf(thisObject.[[value]])
   If the SVGTransform object's value is a rotate(…), skewX(…) or skewY(…) function, return its angle argument in degrees.
 if thisObject.[[read only]] is true then return ThrowCompletion(NewDOMException("NoModificationAllowedError"))
   If the SVGTransform object is read only, then throw a NoModificationAllowedError.
@@ -1191,9 +1191,9 @@ set thisObject.[[value]] = ATransformFunction(~scale~, « sx, sy »)
   the new transform function value is scale(_sx_, _sy_)
 set thisObject.[[value]] = ATransformFunction(~rotate~, « angle, cx, cy »)
   the new transform function value is rotate(_angle_, _cx_, _cy_)
-set thisObject.[[value]] = ATransformFunction(~skewX~, « angle »)
+set thisObject.[[value]] = ATransformFunction(~skewx~, « angle »)
   the new transform function value is skewX(_angle_)
-set thisObject.[[value]] = ATransformFunction(~skewY~, « angle »)
+set thisObject.[[value]] = ATransformFunction(~skewy~, « angle »)
   the new transform function value is skewY(_angle_)
 if value is an Object with slot [[SVGLength]] then perform SetTheTextOf(attribute, ! algorithm "get SVGLength.valueAsString".(value)) else perform SetTheTextOf(attribute, ! algorithm "get SVGAngle.valueAsString".(value))
   Set the content attribute to the value that would be returned from getting _value_'s valueAsString member.

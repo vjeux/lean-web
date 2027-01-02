@@ -31,7 +31,6 @@ prose TermViewportCoordinateSystem: Each SVG viewport generates a viewport coord
 prose TermUserCoordinateSystem: Each SVG viewport generates a viewport coordinate system and a user coordinate system, initially identical. Providing a 'viewBox' on a viewport's element transforms the user coordinate system relative to the viewport coordinate system as described in The 'viewBox' attribute. Child elements of a viewport can further modify the user coordinate system, for example by specifying the transform property.
 
   operation TheMatrixOfTheContentOf(element)
-    if IsAnSVGElementNamed(element, "use") is true then return TheTranslationOfAUseElement(element)
     if EstablishesANewSVGViewport(element) is false then return Matrix2D(1, 0, 0, 1, 0, 0)
     let document = element.[[node document]]
     if element is DocumentElement(document) and document.[[view]] is not ~none~ then return TheMatrixOfAnSVGView(element, document.[[view]])
@@ -43,7 +42,9 @@ prose TermUserCoordinateSystem: Each SVG viewport generates a viewport coordinat
     if EstablishesANewSVGViewport(element) is true then return TheMatrixOfAViewportInItsParent(element)
     if IsAnSVGElementNamed(element, "clipPath") is true then return TheTransformPropertyAsAMatrix(element)
     if IsAReferencedEffect(element) is true or IsInsideOfAText(element) is true then return Matrix2D(1, 0, 0, 1, 0, 0)
-    return Multiplied(TheMotionTransformOf(element), TheTransformPropertyAsAMatrix(element))
+    let matrix = Multiplied(TheMotionTransformOf(element), TheTransformPropertyAsAMatrix(element))
+    if IsAnSVGElementNamed(element, "use") is true then return Multiplied(matrix, TheTranslationOfAUseElement(element))
+    return matrix
 
 helper TermUserCoordinateSystem: the current coordinate system that is active, as a matrix into the system of an element around it, or into that of the canvas for `null`; the contents of a marker go on with the element that shows it
 
@@ -583,6 +584,7 @@ prose RenderingOrder: Stacking contexts can contain further stacking contexts. A
 
   operation TheLayersOf(element)
     if IsDrawn(element) is false or IsRenderingDisabled(element) is true then return « »
+    if HasPlanesInA3DRenderingContext(element) is true then return TheLayersOfA3DRenderingContext(element)
     if EstablishesAStackingContext(element) is true then
       let group = Record { [[kind]]: ~group~, [[element]]: element, [[layers]]: TheLayersInAStackingContext(element) }
       let clip = ~none~

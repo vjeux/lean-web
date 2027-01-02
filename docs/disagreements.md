@@ -1822,6 +1822,31 @@ What the browsers do otherwise than the text of Oct 6 2026. Chromium 159.0.8154.
 | – | A unit keeps its letters in `valueAsString` (§4.5.2; a length of "1q") | as the text says | as the text says | `1Q` | |
 | – | `convertToSpecifiedUnits` of a length that is a `calc()` can't know its value, so it is 0 (§4.5.2; width calc(1px + 2px) converted to 1 and four more) | 3 pixels | as the text says | as the text says | |
 
+## CSS Transforms 1 and 2
+
+What the browsers do otherwise than the Candidate Recommendation of Level 1 of Feb 14 2019 and the Working Draft of Level 2 of Nov 9 2021, on elements of SVG. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 ran `tests/operations/transforms.js` on Jan 2 2027; in brackets is the name of a question of that script.
+
+| Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
+|---|---|---|---|---|---|
+| – | The origin is an offset from the corner of the reference box, wherever this box lies (Level 1 §5, §6; an origin of left and 55 more, rect, fill-box, and the same of a path, a line, a g, a use and a rect in a viewBox) | as the text says | `getCTM()` takes it from 0, 0 of the system. What is drawn has it where the text says (a picture of a rect with an origin in its fill-box) | as the text says | |
+| – | A style of `none` or `inherit` stands over the attribute (Level 1 §7.1; a style with “none” over an attribute, the attribute under a style of none) | as the text says | as the text says | the attribute counts | |
+| – | A style of a gradient or a pattern counts as the one of any other element (Level 1 §7.1, §7.4; a gradient in user units with a style and 20 more) | as the text says | as the text says | only the attribute counts | |
+| – | A percentage on a gradient in the units of a box is one of that box (Level 1 §6; a gradient in the units of a box moved by 25%) | of the viewport | of the viewport | no style counts | |
+| – | A percentage on a pattern in the units of a box is one of that box (Level 1 §6; a pattern in the units of a box of 4 with “transform: translate(25%)”) | of the viewport | of the viewport | no style counts | |
+| – | A list with a three-dimensional function is ignored on a gradient and a pattern (Level 2 §11; a gradient in user units in space) | it counts | it counts | no style counts | |
+| – | A template gives its attribute, and no style (SVG 2 §14.1.1, [the page](spec-issues/svg-transforms-of-templates.md); a gradient whose template has a style, and seven more) | its computed transform, its origin and its `translate` | its computed transform with its origin | as the text says | |
+| – | `translate` of an element counts beside the transform that it has from a template (Level 2 §6 with SVG 2 §14.1.1; a gradient whose template has an attribute, and it translate) | `translate` alone | the template's alone | no style counts | |
+| – | `transform` applies to an `svg` in an `svg` and to a `symbol`, with their own box (Level 1 §2, §6; a svg in it, fill-box; a symbol with fill-box) | as the text says | as the text says, and for `getCTM()` with an origin from 0, 0 | does nothing for either | |
+| – | The `view-box` of a `foreignObject` is the nearest viewport (Level 1 §6; foreignObject, view-box) | as the text says | as the text says | the box of the element | |
+| – | A `foreignObject` in a drawing has the box of its attributes as its reference box, at its place (Level 1 §5, §6; foreignObject, fill-box) | as the text says | takes the origin from 0, 0 for `getCTM()` | takes the origin from 0, 0 for `getCTM()` | |
+| – | Nothing but white space and one comma stands between two transforms of an attribute (Level 1 §7.2; the attribute "translate(1),,scale(2)") | as the text says | takes two commas | as the text says | |
+| – | `getCTM()` gives a matrix without an inverse as it is (SVG 2 §4.4.2; the matrix of an inverse that isn't there, a style with skew(45deg, 45deg), the matrix of a child on its edge) | as the text says | gives the one that changes nothing | as the text says | |
+| – | What isn't invertible isn't displayed, also where only its depth is 0 (Level 1 §10; a picture with transform: scaleZ(0), scale3d(1, 1, 0), scale: 1 1 0) | is displayed | as the text says | is displayed | |
+| – | A child of an element with `preserve-3d` is turned in space with it (Level 2 §4.1; a picture of a child in three dimensions) | each is put into the plane by itself | as the text says | as Chromium | a picture of a 3D rendering context |
+| – | `backface-visibility` hides an element in a drawing that is seen from behind (Level 2 §10; a rect from behind with a style) | doesn't | as the text says | doesn't | |
+| – | No descendant element of a text can be transformed (Level 1 §2; a tspan with a transform) | as the text says | as the text says | `getCTM()` of a `tspan` has its transform | |
+| – | A `marker` and a `mask` can't be transformed (Level 1 §2; the content of a marker with a transform, the content of a mask with a transform) | as the text says | `getCTM()` of what is in one has its transform, and the picture hasn't | as the text says | |
+
 ## CSS Masking 1
 
 What the browsers do otherwise than the Candidate Recommendation Draft of Aug 5 2021. The same three ran `tests/profiles/svg/masks`, `masks-2` and `masks-3` on Dec 31 2026.
@@ -1842,6 +1867,7 @@ What the browsers do otherwise than the Candidate Recommendation Draft of Aug 5 
 | – | `mask-mode: alpha` counts for a `mask` element too (§7.2; a mask by its alpha, as the element says) | as the text says | as the text says | nothing is drawn | |
 | – | Two `mask` elements are two layers, put together by `mask-composite` (§7.8; `operations/effects`, masks by mask-image: url(#a), url(#b)) | as the text says | as the text says | only the first one masks | |
 | – | A `use` of a group in a `clipPath`, beside a `rect` ([the page](spec-issues/clip-path-of-an-indirect-use.md); a clip by \<use href="#g"/>) | the `rect` clips, as here | nothing is drawn | the `rect` clips | |
+| – | `clip-path` of a `use` in a `clipPath` cuts what this shows (§6.1, “The clipPath element or any of its children can specify property clip-path”; `operations/transforms`, a use in a clipping path, with a clip and a place) | as the text says | with `x` or `y` on the `use` nothing is left | doesn't cut | |
 
 ## Filter Effects 1
 
@@ -1881,6 +1907,7 @@ What the browsers do otherwise than the Working Draft of Dec 18 2018. The same t
 | – | `setStdDeviation` of an `SVGFEDropShadowElement` sets the attribute (interface SVGFEDropShadowElement; SVGFEDropShadowElement.setStdDeviation) | does nothing | as the text says | does nothing | |
 | – | `filter()` is an image (§12) | has none | has none | has it | |
 | – | Two filters are added by putting one list behind the other (§14.2; `filters-2`, blur(1px) with url(#a)) | only the second one stays when one has a `url()` | as the text says | as the text says | |
+| – | The filter region cuts what it shows, also in user units (§9.1 with §9.4; `operations/transforms`, a use with a place and a filter) | as the text says | as the text says | doesn't cut the result of a `feOffset` | |
 
 ## Filter Effects 2
 

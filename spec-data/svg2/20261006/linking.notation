@@ -469,14 +469,14 @@ prose SVGFragmentIdentifiersDefinitions: TransformParams corresponds to the para
 
   operation TheTransformOfAnSVGView(text)
     if WithoutWhiteSpaceAround(text) is "" then return « »
-    return ParseAPropertyValue("transform", text)
+    return ParseATransformAttribute(text)
 
 prose SVGFragmentIdentifiersDefinitions: SVG view box parameters are applied in order, as defined in CSS Transforms specification (e.g. SVG view is transformed as defined in ViewBoxParams, then as defined in TransformParams).
 
   operation TheMatrixOfAnSVGView(element, view)
     let matrix = TheTransformOfTheViewBoxOf(element)
     if view.[[transform]] is ~not specified~ then return matrix
-    return Multiplied(matrix, TheMatrixOfATransformList(view.[[transform]]))
+    return Multiplied(matrix, InThePlane(TheMatrixOfATransform(view.[[transform]], null, null, null)))
 
 prose SVGFragmentIdentifiersDefinitions: Spaces are allowed in fragment specifications. Commas are used to separate numeric values within an SVG view specification (e.g., #svgView(viewBox(0,0,200,200))) and semicolons are used to separate attributes (e.g., #svgView(viewBox(0,0,200,200);preserveAspectRatio(none))).
 

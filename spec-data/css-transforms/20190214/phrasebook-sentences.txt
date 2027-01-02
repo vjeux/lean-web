@@ -1,0 +1,22 @@
+# What sentences of CSS Transforms 1 say, one by one.
+
+[line]
+let transform = The4x4IdentityMatrix()
+  Let _transform_ be a 4x4 matrix initialized to the identity matrix. The elements _m11_, _m22_, _m33_ and _m44_ of _transform_ must be set to 1 all other elements of _transform_ must be set to 0.
+for each function in functions do perform PostMultiply(transform, TheMatrixOfATransformFunction(function, width, height, element))
+  Post-multiply all <transform-function>s in <transform-list> to _transform_.
+return TheMatrixFunctionOf(transform)
+  Serialize _transform_ to a <matrix()> function.
+let matrix = The4x4IdentityMatrix()
+  Start with the identity matrix.
+set matrix = TheProductOf(matrix, The3DTranslationMatrix(origin[0], origin[1], 0))
+  Translate by the computed X and Y of transform-origin.
+set matrix = TheProductOf(matrix, TheMatrixOfTheTransformOf(element, box))
+  Multiply by each of the transform functions in transform property from left to right.
+return TheProductOf(matrix, The3DTranslationMatrix(0 - origin[0], 0 - origin[1], 0))
+  Translate by the negated computed X and Y values of transform-origin.
+
+[callers]
+TheStackLevelOfATransformedElement: css-position-4#painting-order
+TheUsedBackgroundAttachment: css-backgrounds#background-attachment
+TheOverflowAreaAfterATransform: css-overflow-3#scrollable-overflow-region

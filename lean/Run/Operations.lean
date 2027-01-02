@@ -150,6 +150,7 @@ def ownSteps : List Alg := [
   step n%"IsSameOrigin" [n%"a", n%"b"] [.if_ 1 (.is (at_ n%"a" n%"host") (at_ n%"b" n%"host")) [.return_ 0x0100 yes] [], .return_ 2 no],
   /- A list of filter functions has colors, and a property can be one, whose steps CSS Color has; `<color>` itself is read by the one who asked. -/
   step n%"ParseSomethingAccordingToACSSGrammar" [n%"input", n%"grammar"] [
+    .if_ 6 (.is (var n%"grammar") (str u%"<'transform'>")) [.return_ 0x0600 (.call n%"OfTheText.ParseSomethingAccordingToACSSGrammar" [var n%"input", var n%"grammar"])] [],
     .let_ 1 n%"value" (.call n%"Operations.Parsed" [var n%"input", var n%"grammar"]),
     .let_ 4 n%"raw" (.call n%"Operations.TheRawColorOf" [var n%"value"]),
     .if_ 5 (.is (var n%"raw") null) [] [
@@ -175,9 +176,16 @@ def ownSteps : List Alg := [
       .perform 0x0A01 (.call n%"Operations.Declare" [var n%"style", .index (var n%"rule") (.lit (.math 0 1)), .index (var n%"rule") (.lit (.math 1 1)), var n%"above"])],
     .forEach 5 n%"attribute" (at_ n%"element" n%"attribute list") [
       .if_ 0x0501 (.is (.call n%"IsAPresentationAttributeOf" [var n%"attribute", var n%"element"]) yes) [
-        .perform 0x050101 (.call n%"Operations.DeclareWithItsColor" [var n%"style", .call n%"ThePropertyOf" [var n%"attribute"], at_ n%"attribute" n%"value", var n%"above"])] []],
+        .if_ 0x050102 (.is (.call n%"IsATransformAttribute" [at_ n%"attribute" n%"local name"]) yes)
+          [.perform 0x05010201 (.call n%"Operations.PutWhatWasRead" [var n%"style", str u%"transform", .call n%"TheTransformOfAnAttribute" [at_ n%"attribute" n%"value"]])]
+          [.perform 0x050101 (.call n%"Operations.DeclareWithItsColor" [var n%"style", .call n%"ThePropertyOf" [var n%"attribute"], at_ n%"attribute" n%"value", var n%"above"])]] []],
     .perform 13 (.call n%"Operations.DeclareTheRules" [var n%"style", var n%"element", var n%"above"]),
     .perform 6 (.call n%"Operations.DeclareTheStyleAttribute" [var n%"style", var n%"element", var n%"above"]),
+    /- What CSS Transforms defines is read by its own grammars, and a length stays as it is written. -/
+    .forEach 14 n%"declaration" (.call n%"Operations.TheDeclarationsOfTransforms" [var n%"element"]) [
+      .let_ 0x0E01 n%"property" (.index (var n%"declaration") (.lit (.math 0 1))),
+      .let_ 0x0E02 n%"text" (.index (var n%"declaration") (.lit (.math 1 1))),
+      .perform 0x0E03 (.call n%"Operations.PutWhatWasRead" [var n%"style", var n%"property", .call n%"OfTheText.ParseSomethingAccordingToACSSGrammar" [var n%"text", .call n%"TheGrammarOfTheValueOf" [var n%"property"]]])],
     .forEach 7 n%"place" (.call n%"Operations.ThePlacesOfColorsIn" [var n%"style"]) [
       .let_ 0x0701 n%"color" (.call n%"TheComputedColorOf" [.call n%"TheColorFor" [at_ n%"place" n%"raw"], var n%"element"]),
       .perform 0x0702 (.call n%"Operations.PutTheColor" [var n%"place", var n%"color"])],
@@ -295,6 +303,7 @@ def ownAtoms : List Alg := ([
   (n%"Operations.TheTreeOf", [n%"markup"]), (n%"Operations.TheRawColorOf", [n%"value"]), (n%"Operations.Remember", [n%"document"]), (n%"Operations.TheDocuments", []), (n%"Operations.Forget", []), (n%"Operations.BeginAStyle", [n%"above"]),
   (n%"Operations.Declare", [n%"style", n%"name", n%"text", n%"above"]), (n%"Operations.DeclareTheStyleAttribute", [n%"style", n%"element", n%"above"]), (n%"Operations.ThePlacesOfColorsIn", [n%"style"]),
   (n%"Operations.PutTheColor", [n%"place", n%"color"]), (n%"Operations.Keep", [n%"element", n%"style"]), (n%"Operations.ThePlacesOfPixels", [n%"width", n%"height"]), (n%"Operations.TheBytesOf", [n%"colors"]),
+  (n%"Operations.PutWhatWasRead", [n%"style", n%"name", n%"value"]), (n%"Operations.TheDeclarationsOfTransforms", [n%"element"]),
   (n%"Operations.Called", [n%"name", n%"given"]), (n%"Operations.Shown", [n%"value"]), (n%"Operations.TheColorIn", [n%"text"]), (n%"Operations.TheMixtureOf", [n%"how", n%"first", n%"second"]),
   (n%"Operations.APoint", [n%"x", n%"y"]), (n%"Operations.PutTheAnimatedValue", [n%"style", n%"name", n%"value", n%"above"]), (n%"Operations.TheColorWordOf", [n%"name", n%"text"]), (n%"Operations.TheResolvedLengthAsText", [n%"name", n%"value"]),
   (n%"Operations.IsImportant", [n%"element", n%"name"]), (n%"Operations.DeclareTheRules", [n%"style", n%"element", n%"above"]),
@@ -545,6 +554,10 @@ def ratOf : Value M → Option Rat
   | .math x => x.rat?
   | .num x => (M.numMath x).bind (·.rat?)
   | _ => none
+
+/-- The properties that CSS Transforms 1 and 2 define with values of their own: a declaration of one is read by the grammar there, but for the keywords of every property. -/
+def isReadByItsText (name text : String) : Bool :=
+  ["transform", "transform-origin", "translate", "rotate", "scale", "perspective", "perspective-origin"].contains name && !wordsOfAll.contains text.trimAscii.toString.toLower
 
 def declare (style above : Value M) (name text : String) (units : Bool) (σ : M.Store) : M.Store :=
   match entryOf σ style name with
@@ -871,7 +884,7 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     give (.enum n%"unused") ((longhands (stringOf name) (stringOf text)).foldl (fun σ (name, text) => declare style above name text true σ) σ) s
   | n%"Operations.DeclareTheStyleAttribute", [style, element, above] => match qualified? σ element "style" with
     | none => done
-    | some one => give (.enum n%"unused") ((declarationsOf (stringOf (field σ n%"value" one))).foldl (fun σ (name, text) => declare style above name text false σ) σ) s
+    | some one => give (.enum n%"unused") ((declarationsOf (stringOf (field σ n%"value" one))).foldl (fun σ (name, text) => if isReadByItsText name text then σ else declare style above name text false σ) σ) s
   | n%"Operations.ThePlacesOfColorsIn", [style] =>
     let places := (elems σ (field σ n%"entries" style)).flatMap fun | .record e => placesOfColors σ e n%"value" (M.field σ e n%"value") | _ => []
     let (vs, σ) := places.foldl (fun (done, σ) (holder, name, raw) => let (r, σ) := M.alloc σ n%"place" [(n%"holder", .record holder), (n%"name", .enum name), (n%"raw", raw)]; ((.record r : Value M) :: done, σ)) (([] : List (Value M)), σ)
@@ -884,6 +897,12 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | .record r, .enum name => give (.enum n%"unused") (M.setField σ r name color) s
     | _, _ => halt (.stuck alg 0 n%"no place")
   | n%"Operations.Keep", [.obj element, style] => give (.enum n%"unused") σ { s with styles := s.styles.insert element (style, momentOf σ (.obj element)) }
+  | n%"Operations.PutWhatWasRead", [style, name, v] => match v, entryOf σ style (stringOf name) with
+    | .enum n%"failure", _ | _, none => done
+    | v, some e => give (.enum n%"unused") (M.setField σ e n%"value" v) s
+  | n%"Operations.TheDeclarationsOfTransforms", [element] =>
+    let own := ((qualified? σ element "style").map fun one => allDeclarationsOf (stringOf (field σ n%"value" one))).getD []
+    made (make (.l ((rulesFor σ element ++ own).filterMap fun (name, text, _) => if isReadByItsText name text then some (.l [.s name, .s text]) else none)) σ)
   /- The value is a computed one, or the text of an attribute, which is declared as another one is. -/
   /- What `getComputedStyle()` shows: a number of a length has the unit that it stands for (SVG 2, §13.5.3), and a `letter-spacing` of zero is `normal` (CSS Text 3, §7.2). -/
   | n%"Operations.TheResolvedLengthAsText", [name, v] =>
@@ -916,7 +935,7 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
   | n%"Operations.IsImportant", [element, name] =>
     let own := ((qualified? σ element "style").map fun one => allDeclarationsOf (stringOf (field σ n%"value" one))).getD []
     value (.bool ((rulesFor σ element ++ own).any fun (one, _, isImportant) => isImportant && one == stringOf name))
-  | n%"Operations.DeclareTheRules", [style, element, above] => give (.enum n%"unused") ((rulesFor σ element).foldl (fun σ (name, text, _) => declare style above name text false σ) σ) s
+  | n%"Operations.DeclareTheRules", [style, element, above] => give (.enum n%"unused") ((rulesFor σ element).foldl (fun σ (name, text, _) => if isReadByItsText name text then σ else declare style above name text false σ) σ) s
   | n%"Operations.PutTheAnimatedValue", [style, name, v, above] => match entryOf σ style (stringOf name), field σ n%"entries" style with
     | some e, .list l =>
       let (r, σ) := M.alloc σ n%"map entry" [(n%"key", .str (M.strLit (.ofString s!"without animations: {stringOf name}"))), (n%"value", M.field σ e n%"value")]

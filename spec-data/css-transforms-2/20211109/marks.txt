@@ -20,6 +20,16 @@ values/requirement-1 head
   This specification follows the CSS property definition conventions from
 values/prose-1 head
   In addition to the property-specific values listed in their definitions,
+3d-transformed-element steps terminology/prose-1
+  #c17b880694889ecf
+3d-matrix steps terminology/prose-2
+  #b51a337eab580dd3
+perspective-matrix steps terminology/prose-4
+  #b94f284e9cb59ef2
+accumulated-3d-transformation-matrix steps terminology/prose-5
+  #f365a1168a9967fe
+3d-rendering-context steps terminology/prose-6
+  #77f9c30d85e2f47d
 transform-rendering/prose-1 reader
   This specification extends CSS Transforms 1 § 3 The Transform Rendering
 transform-rendering/prose-2 reader
@@ -34,35 +44,139 @@ perspective/requirement-1 reader
   Normally the assumed position of the viewer's eye is centered on a
 3d-rendering-contexts/prose-1 reader
   This section specifies the rendering model for content that uses
+3d-rendering-contexts/prose-3 steps accumulated-3d-transformation-matrix-computation
+  #77521a1459961bf2
 3d-rendering-contexts/prose-4 head
   Elements establish and participate in 3D rendering contexts as follows:
+3d-rendering-contexts/prose-8 steps grouping-property-values/prose-1
+  #281cf2236e940d74
 3d-rendering-contexts/prose-9 head
   In a 3D rendering context, rendering and sorting of elements is done as
 3d-rendering-contexts/requirement-1 reader
   Note that elements with transforms which have a negative z-component will
 backface-visibility/prose-1 reader
   Using three-dimensional transforms, it's possible to transform an element
+processing-of-perspective-transformed-boxes/prose-2 steps accumulated-3d-transformation-matrix-computation
+  #e66cab95ea0c1a99
 individual-transforms/prose-1 reader
   The translate, rotate, and scale properties allow authors to specify
+individual-transforms/prose-5 steps individual-transforms/prose-4, mathematical-description/prose-8
+  #da745b0674263be4
+individual-transforms/prose-10 steps individual-transforms/prose-9
+  #0c43e210612a4b87
 individual-transform-serialization/requirement-1 head
   Because these properties have two distinct modes of behavior (no
 ctm/prose-1 head
   The transformation matrix computation is amended to the following:
+grouping-property-values/prose-4 steps helper:HasAGroupingPropertyValue
+  #c4fbdd29539db4c9
+grouping-property-values/prose-5 steps helper:HasAGroupingPropertyValue
+  #fb6b846ddc06a31e
+grouping-property-values/prose-6 steps helper:HasAGroupingPropertyValue
+  #93cd068d6046cadb
+grouping-property-values/prose-7 steps helper:HasAGroupingPropertyValue
+  #8a448aaccf791f6b
+grouping-property-values/prose-8 steps helper:HasAGroupingPropertyValue
+  #cce1585d1a35d863
+grouping-property-values/prose-9 steps helper:HasAGroupingPropertyValue
+  #7c0724d4a36615ca
+grouping-property-values/prose-10 steps helper:HasAGroupingPropertyValue
+  #1ee95478c7b8eeec
+perspective-property/prose-3 steps terminology/prose-4
+  #1698aa6d6fa3cd27
 perspective-property/prose-6 reader
   The values of the perspective and perspective-origin properties are used
+perspective-origin-property/prose-1 steps perspective-matrix-computation, perspective-origin-property/prose-4
+  #8a35d8baa4c2fa9c
 perspective-origin-property/prose-2 reader
   The values of the perspective and perspective-origin properties are used
+perspective-origin-property/prose-3 steps perspective-matrix-computation, perspective-origin-property/prose-4
+  #bfeda52af15a7e66
+perspective-origin-property/prose-5 steps perspective-matrix-computation, perspective-origin-property/prose-4
+  #5ea679fbb02f4414
+valdef-perspective-origin-top text css-values-4#combine-positions
+  #56f9bc194465a83c
+perspective-origin-property/prose-6 text css-values-4#combine-positions
+  #c739d48e1a599fb6
+valdef-perspective-origin-right text css-values-4#combine-positions
+  #76aaaa535714d805
+perspective-origin-property/prose-7 text css-values-4#combine-positions
+  #b4828397f2906dc8
+valdef-perspective-origin-bottom text css-values-4#combine-positions
+  #e117b24625d0110a
+perspective-origin-property/prose-8 text css-values-4#combine-positions
+  #d97010fad8d74f27
+valdef-perspective-origin-left text css-values-4#combine-positions
+  #24b070ada2041cb0
+perspective-origin-property/prose-9 text css-values-4#combine-positions
+  #ada05c7f455d7800
+perspective-origin-property/prose-10 text css-values-4#combine-positions
+  #ca50090e8701e96b
+svg-three-dimensional-functions/prose-1 steps svg-three-dimensional-functions/requirement-1; text css-transforms#transformable-element
+  #73bbd235966fd5f6
+svg-three-dimensional-functions/prose-2 issue vector-effect-in-three-dimensions
+  #ffce34804d1f9f13
+typedef-transform-function text css-transforms#typedef-transform-function; data css-transforms-2-productions
+  #865407a147bf21a1
 two-d-transform-functions/prose-1 reader
   The scale functions defined in now support percentages.
+funcdef-scalex text css-transforms#funcdef-transform-scalex; data css-transforms-2-productions
+  #0851f06c641c1409
+funcdef-scaley text css-transforms#funcdef-transform-scaley; data css-transforms-2-productions
+  #13e6563639a2b3ff
 two-d-transform-functions/prose-2 reader
   As defined in css-transforms-1, but also accepting percentages as
+funcdef-matrix3d steps three-d-transform-functions/prose-1; data css-transforms-2-productions
+  #2ba3d54419bfbc21
+funcdef-translate3d steps three-d-transform-functions/prose-2; data css-transforms-2-productions
+  #8feeeb93d75979f0
+funcdef-translatez steps three-d-transform-functions/prose-3; data css-transforms-2-productions
+  #11376489859afeae
+funcdef-scale3d steps three-d-transform-functions/prose-4; data css-transforms-2-productions
+  #1699ae78ef89926b
+funcdef-scalez steps three-d-transform-functions/prose-5; data css-transforms-2-productions
+  #251fb780119ae8fd
+funcdef-rotate3d steps three-d-transform-functions/prose-6; data css-transforms-2-productions
+  #2dfbf43daa16bd48
+funcdef-rotatex steps three-d-transform-functions/prose-7; data css-transforms-2-productions
+  #5a45fac17238b1f1
+funcdef-rotatey steps three-d-transform-functions/prose-8; data css-transforms-2-productions
+  #ee0567e9beebefe9
+funcdef-rotatez steps three-d-transform-functions/prose-9; data css-transforms-2-productions
+  #6fc682ee25d28385
+funcdef-perspective steps mathematical-description/prose-13; data css-transforms-2-productions
+  #f9430ff82a9a5660
+three-d-transform-functions/prose-10 steps mathematical-description/prose-13
+  #5dd21606a3cec3b6
+transform-primitives/prose-1 steps transform-primitives/prose-3, transform-primitives/prose-5, transform-primitives/prose-7
+  #d91c14a52e71b5b5
 decomposing-a-3d-matrix/prose-1 reader
   The pseudo code below is based upon the *"unmatrix"* method in *"Graphics
 decomposing-a-3d-matrix/prose-2 head
   The following pseudocode works on a 4x4 homogeneous matrix:
 mathematical-description/prose-1 head
   Mathematically, all transform functions can be represented as 4x4
+mathematical-description/prose-2 text geometry#4x4-abstract-matrix
+  #a9c8549ab3715c99
+mathematical-description/prose-3 text css-transforms#typedef-transform-function
+  #8202dbf55ee486bf
+mathematical-description/prose-5 steps mathematical-description/prose-4
+  #1ad0fe6c8c286d98
+mathematical-description/prose-7 steps mathematical-description/prose-6
+  #0ed16d4fc80f61ae
+mathematical-description/prose-9 steps mathematical-description/prose-8
+  #ab5eafe43fad5ed6
 mathematical-description/prose-10 head
   where:
+mathematical-description/prose-11 steps mathematical-description/prose-8
+  #3f877ea9a02742cc
+mathematical-description/prose-14 steps mathematical-description/prose-13
+  #810a9ddfa91a4e64
+svg-transform/prose-1 issue presentation-attributes-of-css-transforms-2
+  #e1c54be4a18b5d9a
+svg-transform/prose-2 issue presentation-attributes-of-css-transforms-2
+  #c8d63ccec9991463
+svg-animate-element/prose-1 issue presentation-attributes-of-css-transforms-2
+  #b1741bbefd240d85
 priv-sec/prose-1 reader
   This specification introduces no new security or privacy considerations.

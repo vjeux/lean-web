@@ -1,0 +1,117 @@
+# Perspective, and boxes that are transformed with it (§4.1.1, §9, §10).
+
+clause perspective-matrix-computation: The perspective matrix is computed as follows:
+
+  operation ThePerspectiveMatrixWith(distance, origin)
+    let matrix = The4x4IdentityMatrix()
+    set matrix = TheProductOf(matrix, The3DTranslationMatrix(origin[0], origin[1], 0))
+    set matrix = TheProductOf(matrix, TheMatrixOfAPrimitive(~perspective~, « distance »))
+    return TheProductOf(matrix, The3DTranslationMatrix(0 - origin[0], 0 - origin[1], 0))
+
+prose terminology: A matrix computed from the values of the perspective and perspective-origin properties as described below.
+
+  operation ThePerspectiveMatrixOf(element)
+    if HasAPerspective(element) is false then return The4x4IdentityMatrix()
+    return ThePerspectiveMatrixWith(TheDistanceToTheCenterOfProjection(element), TheOriginOfThePerspectiveOf(element, TheReferenceBoxForTransformsOf(element)))
+
+prose perspective-origin-property: A percentage for the horizontal perspective offset is relative to the width of the reference box. A percentage for the vertical offset is relative to height of the reference box. The value for the horizontal and vertical offset represent an offset from the top left corner of the reference box.
+
+  operation TheOriginOfThePerspectiveOf(element, box)
+    let (horizontal, vertical) = AsOffsetsFromTheTopLeftCorner(TheListOfValues(TheComputedValueOf(element, "perspective-origin")))
+    return « box.[[x]] + TheNumberOfAnArgument(horizontal, box.[[width]], element), box.[[y]] + TheNumberOfAnArgument(vertical, box.[[height]], element) »
+
+prose perspective-property: Distance to the center of projection.
+
+  operation TheDistanceToTheCenterOfProjection(element)
+    let value = TheComputedValueOf(element, "perspective")
+    if value is ~none~ then return ~none~
+    return TheUsedDistanceOfAPerspective(TheNumberOfAnArgument(value, null, element))
+
+prose perspective-property: As very small <length> values can produce bizarre rendering results and stress the numerical accuracy of transform calculations, values less than 1px must be treated as 1px for rendering purposes.
+
+  operation TheUsedDistanceOfAPerspective(length)
+    return #max(length, 1)
+
+prose perspective-property: The use of this property with any value other than none establishes a stacking context. It also establishes a containing block for all descendants, just like the transform property does.
+
+  operation HasAPerspective(element)
+    if CanHaveThreeDimensions(element) is false then return false
+    if TheComputedValueOf(element, "perspective") is ~none~ then return false
+    return true
+
+helper perspective: “the perspective and perspective-origin properties can be applied to an element to influence the rendering of its 3d-transformed children”: the matrix of a child behind the perspective matrix of its parent
+
+  operation WithThePerspectiveAround(element, matrix)
+    let parent = TheParentInTheRenderedTreeOf(element)
+    if parent is null or IsAnElement(parent) is false or HasAPerspective(parent) is false then return matrix
+    return TheProductOf(ThePerspectiveMatrixOf(parent), matrix)
+
+# A box after a matrix that can have a perspective.
+
+prose processing-of-perspective-transformed-boxes: To transform each corner (_a_, _b_) of a box, the matrix must first be applied to (_a_, _b_, 0, 1), which will result in a four-dimensional point (_x_, _y_, _z_, _w_).
+
+  operation TheTransformedCorners(box, matrix)
+    let corners = « »
+    for each corner in TheCornersOf(box)
+      let (a, b) = corner
+      #append(TheMappedPoint(matrix, a, b), corners)
+    return corners
+
+prose processing-of-perspective-transformed-boxes: If _w_ > 0, (_x_′, _y_′, _z_′) = (_x_/_w_, _y_/_w_, _z_/_w_).
+
+  operation InThreeDimensions(point)
+    let (x, y, z, w) = point
+    if w = 0 then return AsFarAsItGoes(x, y, z)
+    return « x / w, y / w, z / w »
+
+open processing-of-perspective-transformed-boxes: _n_ is an implementation-dependent value that should be chosen so that _x_′ or _y_′ is much larger than the viewport size, if possible.
+  chosen: a hundred million pixels for the larger one of x′ and y′, or for z′ where both are 0
+
+  operation AsFarAsItGoes(x, y, z)
+    let largest = #max(#abs(x), #abs(y))
+    if largest = 0 then set largest = #abs(z)
+    if largest = 0 then return « 0, 0, 0 »
+    let n = 100000000 / largest
+    return « x * n, y * n, z * n »
+
+prose processing-of-perspective-transformed-boxes: If _w_ < 0 for all four corners of the transformed box, the box is not rendered.
+
+  operation IsABoxBehindTheViewer(corners)
+    if every corner in corners satisfies (corner[3] < 0) then return true
+    return false
+
+prose processing-of-perspective-transformed-boxes: If _w_ < 0 for one to three corners of the transformed box, the box must be replaced by a polygon that has any parts with _w_ < 0 cut out.
+
+  operation TheVisiblePolygonOf(corners)
+    let polygon = « »
+    for each index in IndicesOf(corners)
+      let corner = corners[index]
+      let next = corners[(index + 1) modulo #listLength(corners)]
+      if corner[3] >= 0 then #append(corner, polygon)
+      if corner[3] < 0 and next[3] > 0 or corner[3] > 0 and next[3] < 0 then #append(WhereTheViewerIs(corner, next), polygon)
+    return polygon
+
+helper processing-of-perspective-transformed-boxes: the point between two corners at which w is 0
+
+  operation WhereTheViewerIs(first, second)
+    let part = first[3] / (first[3] - second[3])
+    let point = « »
+    for each index in « 0, 1, 2 » do #append(first[index] + part * (second[index] - first[index]), point)
+    #append(0, point)
+    return point
+
+helper processing-of-perspective-transformed-boxes: the polygon that is seen of a box after a matrix, in three dimensions, and nothing of one that is behind the viewer
+
+  operation TheTransformedPolygonOf(box, matrix)
+    let corners = TheTransformedCorners(box, matrix)
+    if IsABoxBehindTheViewer(corners) is true then return « »
+    let polygon = « »
+    for each point in TheVisiblePolygonOf(corners) do #append(InThreeDimensions(point), polygon)
+    return polygon
+
+helper processing-of-perspective-transformed-boxes: the box around that polygon in the plane of the screen
+
+  operation TheBoxAroundAFlatBox(box, matrix)
+    let points = « »
+    for each point in TheTransformedPolygonOf(box, matrix) do #append(« point[0], point[1] », points)
+    return TheBoxAroundPoints(points)

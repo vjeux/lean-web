@@ -477,9 +477,9 @@ if IsATextContentElement(element) is true and IsPartOfATextSelection(event) is t
   If the element is a ⟦text content element⟧(#TermTextContentElement), and the event type is one which the user agent recognizes as part of a text-selection operation (e.g., a mouse click and drag, or a double-click), then the ⟦text selection⟧(#TextSelection) algorithm is performed;
 if IsATextNode($a) is true then return #stringLength(TheTextWithNormalizedWhitespaceOf($a))
   If $a is a DOM text node, return the length of the text content of $a, after normalizing whitespace according to the value of the ⟦white-space⟧(css-text-3#white-space-property) property on its parent element.
-if IsATransformFunctionOf(thisObject.[[value]], « ~matrix~, ~translate~, ~scale~, ~rotate~, ~skewX~, ~skewY~ ») is true then return TheConstantOfTheTransformTypeTable(thisObject.[[value]])
+if IsATransformFunctionOf(thisObject.[[value]], « ~matrix~, ~translate~, ~scale~, ~rotate~, ~skewx~, ~skewy~ ») is true then return TheConstantOfTheTransformTypeTable(thisObject.[[value]])
   If the ⟦SVGTransform⟧(#InterfaceSVGTransform)'s ⟦value⟧(#TransformValue) is a matrix(…), translate(…), scale(…), rotate(…), skewX(…) or skewY(…) function, then return the corresponding constant value from the transform type table above.
-if IsATransformFunctionOf(thisObject.[[value]], « ~rotate~, ~skewX~, ~skewY~ ») is true then return TheAngleArgumentInDegreesOf(thisObject.[[value]])
+if IsATransformFunctionOf(thisObject.[[value]], « ~rotate~, ~skewx~, ~skewy~ ») is true then return TheAngleArgumentInDegreesOf(thisObject.[[value]])
   If the ⟦SVGTransform⟧(#InterfaceSVGTransform) object's ⟦value⟧(#TransformValue) is a rotate(…), skewX(…) or skewY(…) function, return its angle argument in degrees.
 if IsAddressableByAnAttribute($a[$b + $c], TheDOMCharactersIn(text)) is true then
   If the *"addressable"* flag of $a[$b + $c] is true, then:
@@ -1221,9 +1221,9 @@ set thisObject.[[value]] = ATransformFunction(~rotate~, « $a, $b, $c »)
   the new transform function value is rotate($a, $b, $c)
 set thisObject.[[value]] = ATransformFunction(~scale~, « $a, $b »)
   the new transform function value is scale($a, $b)
-set thisObject.[[value]] = ATransformFunction(~skewX~, « $a »)
+set thisObject.[[value]] = ATransformFunction(~skewx~, « $a »)
   the new transform function value is skewX($a)
-set thisObject.[[value]] = ATransformFunction(~skewY~, « $a »)
+set thisObject.[[value]] = ATransformFunction(~skewy~, « $a »)
   the new transform function value is skewY($a)
 set thisObject.[[value]] = ATransformFunction(~translate~, « $a, $b »)
   the new transform function value is translate($a, $b)

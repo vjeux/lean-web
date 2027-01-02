@@ -316,6 +316,7 @@ helper Sizing: “The CSS width and height properties”: whether a value of one
 helper RenderingOrder: “disables rendering”: a box without a size, and a `use` that has nothing to show
 
   operation IsRenderingDisabled(element)
+    if IsDisplayedWithTheMatrix(TheTransformationMatrixOf(element)) is false or IsHiddenByItsBackface(element) is true then return true
     if IsSingular(TheMatrixOfAnElementInItsParent(element)) is true then return true
     if IsAShapeWithoutASize(element) is true then return true
     if EstablishesANewSVGViewport(element) is true and DoesAViewBoxDisableRendering(element) is true then return true

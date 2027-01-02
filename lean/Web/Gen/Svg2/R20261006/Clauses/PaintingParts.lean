@@ -1779,22 +1779,30 @@ def «IsRenderingDisabled» : Alg :=
     body := .steps
       [
         .if_ 0x01
+          (.or
+            [
+              .is
+                (.call n%"IsDisplayedWithTheMatrix"
+                  [.call n%"TheTransformationMatrixOf" [.var n%"element"]]) (.lit (.bool false)),
+              .is (.call n%"IsHiddenByItsBackface" [.var n%"element"]) (.lit (.bool true))])
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .if_ 0x02
           (.is (.call n%"IsSingular" [.call n%"TheMatrixOfAnElementInItsParent" [.var n%"element"]])
-            (.lit (.bool true))) [.return_ 0x0100 (.lit (.bool true))] [],
-        .if_ 0x02 (.is (.call n%"IsAShapeWithoutASize" [.var n%"element"]) (.lit (.bool true)))
-          [.return_ 0x0200 (.lit (.bool true))] [],
-        .if_ 0x03
+            (.lit (.bool true))) [.return_ 0x0200 (.lit (.bool true))] [],
+        .if_ 0x03 (.is (.call n%"IsAShapeWithoutASize" [.var n%"element"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.lit (.bool true))] [],
+        .if_ 0x04
           (.and
             [
               .is (.call n%"EstablishesANewSVGViewport" [.var n%"element"]) (.lit (.bool true)),
               .is (.call n%"DoesAViewBoxDisableRendering" [.var n%"element"]) (.lit (.bool true))])
-          [.return_ 0x0300 (.lit (.bool true))] [],
-        .if_ 0x04
+          [.return_ 0x0400 (.lit (.bool true))] [],
+        .if_ 0x05
           (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"use")])
-            (.lit (.bool false))) [.return_ 0x0400 (.lit (.bool false))] [],
-        .if_ 0x05 (.is (.call n%"IsAUseElementRendered" [.var n%"element"]) (.lit (.bool false)))
-          [.return_ 0x0500 (.lit (.bool true))] [],
-        .return_ 0x06 (.call n%"DoesTheSizeOfAUseElementDisableRendering" [.var n%"element"])] }
+            (.lit (.bool false))) [.return_ 0x0500 (.lit (.bool false))] [],
+        .if_ 0x06 (.is (.call n%"IsAUseElementRendered" [.var n%"element"]) (.lit (.bool false)))
+          [.return_ 0x0600 (.lit (.bool true))] [],
+        .return_ 0x07 (.call n%"DoesTheSizeOfAUseElementDisableRendering" [.var n%"element"])] }
 
 def «ThePictureOf» : Alg :=
   { id := n%"ThePictureOf",

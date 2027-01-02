@@ -1,0 +1,96 @@
+# The transformation matrix of an element (§2, §3, §8), and what a transform does to its rendering.
+
+prose terminology: all elements whose layout is governed by the CSS box model except for non-replaced inline boxes, table-column boxes, and table-column-group boxes,
+
+  operation IsATransformableElement(element)
+    if HasAnAssociatedCSSLayoutBox(element) is false then return IsATransformableElementOfSVG(element)
+    if IsANonReplacedInlineBox(element) is true then return false
+    return true
+
+prose terminology: all SVG paint server elements, the clipPath element and SVG renderable elements with the exception of any descendant element of text content elements.
+
+  operation IsATransformableElementOfSVG(element)
+    if IsAPaintServerElement(element) is true then return true
+    if IsAnSVGElementNamed(element, "clipPath") is true then return true
+    if IsARenderableElement(element) is false then return false
+    if IsInsideOfAText(element) is true then return false
+    return true
+
+prose transform-rendering: Transforms apply to transformable elements.
+
+  operation TheTransformThatApplies(element)
+    if IsATransformableElement(element) is false then return ~none~
+    let value = TheComputedValueOf(element, "transform")
+    note "A paint server takes the attribute of a template (SVG 2, 14.1.1), also when it has `none` itself: docs/spec-issues/svg-transforms-of-templates.md."
+    if value is ~none~ and IsAPaintServerElement(element) is true then set value = TheTransformOfTheTemplatesOf(element)
+    if IsIgnoredWithThreeDimensions(element, value) is true then return ~none~
+    return value
+
+prose terminology: An element with a computed value other than none for the transform property.
+
+  operation IsATransformedElement(element)
+    if TheTransformThatApplies(element) is ~none~ then return false
+    return true
+
+clause transformation-matrix-computation: The transformation matrix is computed from the transform and transform-origin properties as follows:
+
+  operation TheTransformationMatrixOfThePlane(element, box, origin)
+    let matrix = The4x4IdentityMatrix()
+    set matrix = TheProductOf(matrix, The3DTranslationMatrix(origin[0], origin[1], 0))
+    set matrix = TheProductOf(matrix, TheMatrixOfTheTransformOf(element, box))
+    return TheProductOf(matrix, The3DTranslationMatrix(0 - origin[0], 0 - origin[1], 0))
+
+prose transform-function-lists: If a list of <transform-function>s is provided, then the net effect is as if each transform function had been specified separately in the order provided.
+
+  operation TheMatrixOfTheTransformOf(element, box)
+    let functions = TheTransformThatApplies(element)
+    if functions is ~none~ then return The4x4IdentityMatrix()
+    return TheMatrixOfATransform(functions, box.[[width]], box.[[height]], element)
+
+prose transform-rendering: To map a point p<sub>local</sub> with the coordinate pair x<sub>local</sub> and y<sub>local</sub> from the local coordinate system of an element into the parent's coordinate system, post-multiply the transformation matrix TM of the element by p<sub>local</sub>.
+
+  operation TheMappedPoint(matrix, x, y)
+    return TheProductWithAColumnVector(matrix, « x, y, 0, 1 »)
+
+prose transform-function-lists: If a transform function causes the current transformation matrix of an object to be non-invertible, the object and its content do not get displayed.
+
+  operation IsDisplayedWithTheMatrix(matrix)
+    let same = AbstractMatrix(TheElementsInColumnMajorOrder(matrix))
+    set same.[[is 2D]] = IsA2DMatrix(matrix)
+    return IsInvertible(same)
+
+# What is around a transformed element.
+
+prose transform-rendering: For elements whose layout is governed by the CSS box model, any value other than none for the transform property results in the creation of a stacking context.
+
+  operation CreatesAStackingContextByATransform(element)
+    if HasAnAssociatedCSSLayoutBox(element) is false then return false
+    return IsATransformedElement(element)
+
+prose transform-rendering: If an element with a transform is positioned, the z-index property applies as described in, except that auto is treated as 0 since a new stacking context is always created.
+
+  operation TheStackLevelOfATransformedElement(element)
+    let level = TheComputedValueOf(element, "z-index")
+    if level is ~auto~ or TheComputedValueOf(element, "position") is ~static~ then return 0
+    return level
+
+prose containing-block-for-all-descendants: For elements whose layout is governed by the CSS box model, any value other than none for the transform property also causes the element to establish a containing block for all descendants.
+
+  operation EstablishesAContainingBlockByATransform(element)
+    if HasAnAssociatedCSSLayoutBox(element) is false then return false
+    return IsATransformedElement(element)
+
+prose transform-rendering: For all other elements that are effected by a transform (i.e. have a transform applied to them, or to any of their ancestor elements), a value of fixed for the background-attachment property is treated as if it had a value of scroll.
+
+  operation TheUsedBackgroundAttachment(element, attachment)
+    if attachment is not ~fixed~ or element is DocumentElement(element.[[node document]]) then return attachment
+    let one = element
+    while one is not null and IsAnElement(one) is true
+      if IsATransformedElement(one) is true then return ~scroll~
+      set one = TheElementToInheritFrom(one)
+    return attachment
+
+prose transform-rendering: Specifically, transforms can extend (but do not shrink) the size of the overflow area, which is computed as the union of the bounds of the elements before and after the application of transforms.
+
+  operation TheOverflowAreaAfterATransform(box, matrix)
+    return TheUnionBoxOf(box, TheBoxAroundAFlatBox(box, matrix))

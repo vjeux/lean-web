@@ -1,0 +1,99 @@
+# The matrices (§16), and one function for a whole list (§4).
+
+prose mathematical-description: A 3D translation with the parameters tx, ty and tz is equivalent to the matrix:
+
+  operation The3DTranslationMatrix(tx, ty, tz)
+    return AbstractMatrix(« 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, tx, ty, tz, 1 »)
+
+prose mathematical-description: A 3D scaling with the parameters sx, sy and sz is equivalent to the matrix:
+
+  operation The3DScaleMatrix(sx, sy, sz)
+    return AbstractMatrix(« sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, 0, 0, 0, 1 »)
+
+prose mathematical-description: A 3D rotation with the vector [x,y,z] and the parameter alpha is equivalent to the matrix:
+
+  operation The3DRotationMatrix(x, y, z, angle)
+    if x = 0 and y = 0 and z = 0 then return The4x4IdentityMatrix()
+    let (u, v, w) = TheNormalizedVector(x, y, z)
+    let half = InRadians(angle) / 2
+    let sc = TheSineOf(half) * TheCosineOf(half)
+    let sq = TheSineOf(half) * TheSineOf(half)
+    let first = « 1 - 2 * (v * v + w * w) * sq, 2 * (u * v * sq + w * sc), 2 * (u * w * sq - v * sc), 0 »
+    let second = « 2 * (u * v * sq - w * sc), 1 - 2 * (u * u + w * w) * sq, 2 * (v * w * sq + u * sc), 0 »
+    let third = « 2 * (u * w * sq + v * sc), 2 * (v * w * sq - u * sc), 1 - 2 * (u * u + v * v) * sq, 0 »
+    return AbstractMatrix(#listConcat(first, second, third, « 0, 0, 0, 1 »))
+
+prose mathematical-description: and where x, y, and z have been normalized (that is, where the x, y, and z values given have been divided by the square root of the sum of their squares).
+
+  operation TheNormalizedVector(x, y, z)
+    let length = TheSquareRootOf(x * x + y * y + z * z)
+    return « x / length, y / length, z / length »
+
+prose mathematical-description: A perspective projection matrix with the parameter _d_ is equivalent to the matrix:
+
+  operation ThePerspectiveProjectionMatrix(d)
+    let factor = TheFactorOfAPerspective(d)
+    return AbstractMatrix(« 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, factor, 0, 0, 0, 1 »)
+
+prose mathematical-description: If the parameter _d_ is none it is treated as infinity (and the resulting matrix is the identity matrix).
+
+  operation TheFactorOfAPerspective(d)
+    if d is ~none~ then return 0
+    return 0 - 1 / d
+
+prose terminology: A 4x4 matrix which does not fulfill the requirements of an 2D matrix.
+
+  operation IsA3DMatrix(matrix)
+    if IsA2DMatrix(matrix) is true then return false else return true
+
+prose terminology: An element whose computed value for the transform property includes one of the 3D transform functions
+
+  operation IsA3DTransformedElement(element)
+    return HasA3DTransformFunction(TheTransformThatApplies(element))
+
+helper 3d-transform-functions: whether a list has one of the functions of §12.2
+
+  operation HasA3DTransformFunction(functions)
+    if functions is ~none~ then return false
+    if some function in functions satisfies (IsA3DTransformFunction(function) is true) then return true else return false
+
+prose 3d-transform-functions: In the following 3d transform functions, a <zero> behaves the same as 0deg.
+
+  operation IsA3DTransformFunction(function)
+    if function.[[name]] is one of (~matrix3d~, ~translate3d~, ~translatez~, ~scale3d~, ~scalez~, ~rotate3d~, ~rotatex~, ~rotatey~, ~rotatez~, ~perspective~) then return true else return false
+
+prose svg-three-dimensional-functions: If a transform list includes a three-dimensional transform function, the complete transform list must be ignored.
+
+  operation IsIgnoredWithThreeDimensions(element, functions)
+    note "Not on a `clipPath`, where they count in all browsers: docs/spec-issues/three-dimensions-on-a-clip-path.md."
+    if IsAPaintServerElement(element) is false then return false
+    return HasA3DTransformFunction(functions)
+
+prose svg-three-dimensional-functions: Three-dimensional transform functions and the properties perspective, perspective-origin, transform-style and backface-visibility can not be used for the elements: `clipPath`, `linearGradient`, `radialGradient` and `pattern`.
+
+  operation CanHaveThreeDimensions(element)
+    if IsATransformableElement(element) is false or IsAPaintServerElement(element) is true or IsAnSVGElementNamed(element, "clipPath") is true then return false
+    return true
+
+helper mathematical-description: a matrix as SVG's drawings take it, [a b c d e f]: what an element shows lies in a plane, and where a point of it is above or below the plane around it says nothing of its place there. One with a perspective is no such matrix
+
+  operation InThePlane(matrix)
+    let m = TheElementsInColumnMajorOrder(matrix)
+    if m[3] is not 0 or m[7] is not 0 or m[15] is not 1 then return TheMatrixOfAPlaneInPerspective(matrix)
+    return Matrix2D(m[0], m[1], m[4], m[5], m[12], m[13])
+
+clause serialization-of-the-computed-value: A <transform-list> for the computed value is serialized to either one <matrix()> or one <matrix3d()> function by the following algorithm:
+
+  operation TheTransformAsOneMatrix(functions, width, height, element)
+    let transform = The4x4IdentityMatrix()
+    for each function in functions do perform PostMultiply(transform, TheMatrixOfATransformFunction(function, width, height, element))
+    in parts
+      if IsA2DMatrix(transform) is true then
+        return TheMatrixFunctionOf(transform)
+      else
+        return TheMatrix3DFunctionOf(transform)
+
+helper serialization-of-the-computed-value: “a <matrix3d()> function”: all sixteen elements
+
+  operation TheMatrix3DFunctionOf(matrix)
+    return transform function { [[name]]: ~matrix3d~, [[arguments]]: TheElementsInColumnMajorOrder(matrix) }

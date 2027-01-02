@@ -1071,16 +1071,17 @@ def «TheSystemOfTheLineAt» : Alg :=
                   .lit (.math 1 1),
                   .field (.var n%"information") n%"x",
                   .field (.var n%"information") n%"y"],
-              .call n%"Turned"
+              .call n%"InThePlane"
                 [
-                  .call n%"InRadians"
+                  .call n%"TheMatrixOfAPrimitive"
                     [
-                      .prim .add
+                      .lit (.enum n%"rotate"),
+                      .list
                         [
-                          .call n%"TheAngleIn" [.var n%"information"],
-                          .call n%"TheAngleOfTheLinesOf" [.var n%"text"]]],
-                  .lit (.math 0 1),
-                  .lit (.math 0 1)]])] }
+                          .prim .add
+                            [
+                              .call n%"TheAngleIn" [.var n%"information"],
+                              .call n%"TheAngleOfTheLinesOf" [.var n%"text"]]]]]])] }
 
 def «TheSystemOfAGlyphOnItsLine» : Alg :=
   { id := n%"TheSystemOfAGlyphOnItsLine",

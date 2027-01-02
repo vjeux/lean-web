@@ -301,6 +301,8 @@ helper __svg__SVGGraphicsElement__getCTM: “the coordinate space of the current
 
   operation TheMatrixOfAViewportsContent(element)
     if EstablishesANewSVGViewport(element) is true then return TheMatrixOfTheContentOf(element)
+    note "Of a `use`, without its own place: docs/spec-issues/svg-box-and-matrix-of-a-use.md."
+    if IsAnSVGElementNamed(element, "use") is true then return TheInverseOfA2DMatrix(TheTranslationOfAUseElement(element))
     return Matrix2D(1, 0, 0, 1, 0, 0)
 
 helper __svg__SVGGraphicsElement__getCTM: the matrix that transforms the current element's coordinate system to the coordinate system of the viewport of the document
@@ -311,14 +313,16 @@ helper __svg__SVGGraphicsElement__getCTM: the matrix that transforms the current
     if outermost is null then return matrix
     return Multiplied(TheAdditionalTransformOf(outermost), matrix)
 
-helper TransformProperty: the computed value of `transform`, as a matrix around its origin
+prose TransformProperty: User agents must support the transform property and presentation attribute as defined in [css-transforms-1].
 
   operation TheTransformPropertyAsAMatrix(element)
-    let value = TheComputedValueOf(element, "transform")
-    if value is ~none~ then return Matrix2D(1, 0, 0, 1, 0, 0)
-    let origin = TheTransformOriginOf(element)
-    let moved = Multiplied(Matrix2D(1, 0, 0, 1, origin[0], origin[1]), TheMatrixOfATransformList(value))
-    return Multiplied(moved, Matrix2D(1, 0, 0, 1, 0 - origin[0], 0 - origin[1]))
+    note "Each in the plane by itself, also where `transform-style` keeps three dimensions: docs/spec-issues/svg-matrix-in-three-dimensions.md."
+    return InThePlane(WithThePerspectiveAround(element, TheTransformationMatrixOf(element)))
+
+helper TransformProperty: “and presentation attribute as defined in [css-transforms-1]”: the text of one of the three attributes is read by the grammar there, and only a style takes what CSS takes
+
+  operation ParseATransformAttribute(text)
+    return ParseATransformListOfSVG(text)
 
 helper __svg__SVGGraphicsElement__getCTM: not able to resolve the style on the element, which the engines can for every element of a document
 

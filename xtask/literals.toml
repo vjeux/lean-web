@@ -77,6 +77,7 @@
 " node::crypto::TLSWrap::OnStreamRead(" = "a function of `src/crypto/crypto_tls.cc`, in the same way"
 "virtual int node::crypto::TLSWrap::DoShutdown(" = "a function of `src/crypto/crypto_tls.cc`, in the same way"
 "virtual int node::crypto::TLSWrap::DoWrite(" = "a function of `src/crypto/crypto_tls.cc`, in the same way"
+"visible hidden" = "CSS Transforms 2 §10: the two values of `backface-visibility` in its table, `visible | hidden`, with a space between them in the list of `Run.OperationsCss`"
 "Node / ContextifyScript" = "the name of a class in a snapshot of the heap, which the macro `SET_CPPGC_NAME` of Node's `cppgc_helpers.h` puts together (spec 021 FR25)"
 "Use --allow-child-process to manage permissions." = "what a macro of Node's `permission/permission.cc` puts together from the option (spec 021 FR25)"
 "Use --allow-fs-write to manage permissions." = "the same with another option"

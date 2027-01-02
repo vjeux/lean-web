@@ -146,13 +146,13 @@ prose InterfaceSVGMatrix: Post-multiplies a non-uniform scale transformation on 
 prose InterfaceSVGMatrix: Post-multiplies a rotation transformation on the current matrix and returns the resulting matrix.
 
   operation SVGMatrix.rotate(thisObject, angle)
-    return PostMultipliedBy(thisObject, Turned(InRadians(angle), 0, 0))
+    return PostMultipliedBy(thisObject, InThePlane(TheMatrixOfAPrimitive(~rotate~, « angle »)))
 
 prose InterfaceSVGMatrix: Post-multiplies a rotation transformation on the current matrix and returns the resulting matrix. The rotation angle is determined by taking (+/-) atan(y/x). The direction of the vector (x, y) determines whether the positive or negative angle value is used.
 
   operation SVGMatrix.rotateFromVector(thisObject, x, y): normal | throw
     perform ? CheckThatAVectorHasADirection(x, y)
-    return PostMultipliedBy(thisObject, Turned(TheAngleOfAVector(x, y), 0, 0))
+    return PostMultipliedBy(thisObject, InThePlane(TheMatrixOfAPrimitive(~rotate~, « TheAngleOfAVector(x, y) * 180 / Pi() »)))
 
 helper InterfaceSVGMatrix: “(+/-) atan(y/x). The direction of the vector (x, y) determines whether the positive or negative angle value is used.”
 
@@ -490,7 +490,7 @@ helper InterfaceSVGViewSpec: a list of transforms that nobody can change
   operation AReadOnlyListOfTransforms(text)
     let list = NewObject(TheInterface("SVGTransformList"))
     let functions = « »
-    if text is not "" then set functions = ParseAPropertyValue("transform", text)
+    if text is not "" then set functions = ParseATransformAttribute(text)
     for each function in functions
       let transform = NewObject(TheInterface("SVGTransform"))
       set transform.[[value]] = function
