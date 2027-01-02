@@ -9,6 +9,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use anyhow::{Context as _, Result, bail, ensure};
 
 use crate::front::TAKEN;
+use crate::user;
 
 /// A browser, by the name that its input has in `external.toml`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -51,9 +52,23 @@ const FIREFOX_WITH_WEBGPU: &str = r#"user_pref("dom.webgpu.enabled", true);
 user_pref("gfx.webgpu.ignore-blocklist", true);
 "#;
 
+/// What Firefox is told when somebody is before it: how to be spoken to, and nothing that a new user is asked, for such a question takes the keys.
+const FIREFOX_WITH_A_USER: &str = r#"user_pref("browser.preonboarding.enabled", false);
+user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
+user_pref("marionette.port", 0);
+user_pref("remote.active-protocols", 1);
+user_pref("remote.prefs.recommended", false);
+user_pref("termsofuse.bypassNotification", true);
+"#;
+
+/// WebKit's build is spoken to through two pipes, which it has as its files 3 and 4: the shell opens them, and is the browser from then on.
+const THROUGH_PIPES: &str = "exec \"$0\" --headless --no-startup-window --inspector-pipe 3<\"$1\" 4>\"$2\"";
+
 /// What a browser is given beside what it has.
 #[derive(Clone, Debug, Default)]
 pub struct With {
+    /// Somebody is before it: it is started so that it can be spoken to (`crate::user`).
+    pub user: bool,
     /// The directory that has SwiftShader's driver: a page has WebGPU then, which computes on the processor.
     pub swiftshader: Option<PathBuf>,
     /// Where Firefox and WebKit's build for Linux look first for the libraries that they take from the system, and WebKit for modules of GIO.
@@ -128,7 +143,9 @@ impl Kind {
                 missing.join(", ")
             );
         }
-        let mut command = Command::new(&program);
+        // WebKit's build is spoken to through two pipes, and a shell opens these.
+        let is_through_pipes = with.user && self == Kind::Webkit;
+        let mut command = if is_through_pipes { Command::new("sh") } else { Command::new(&program) };
         // The proxies of whoever starts it are not for this server, and nor are any other settings.
         command.env_clear();
         for kept in ["PATH", "LD_LIBRARY_PATH"] {
@@ -157,16 +174,21 @@ impl Kind {
                 }
                 // A page is only shown and left open when something may still ask for it.
                 command.arg("--remote-debugging-port=0");
+                if with.user {
+                    // A WebSocket that no page opens has no origin that Chromium knows.
+                    command.arg("--remote-allow-origins=*");
+                }
                 command.arg([OsString::from("--user-data-dir="), profile.into()].join(&OsString::new()));
                 command.arg(address);
             }
             Kind::Firefox => {
                 let settings = profile.join("user.js");
                 let more = if swiftshader.is_some() { FIREFOX_WITH_WEBGPU } else { "" };
+                let asked = if with.user { FIREFOX_WITH_A_USER } else { "" };
                 let now = SystemTime::now().duration_since(UNIX_EPOCH).context("the clock is wrong")?;
                 // A profile in which nobody has ever looked for an update has Firefox look for one after half a minute, and for that it tries whether it can write beside itself: a lock stayed there, and the input was not as pinned any more.
                 let looked = format!("user_pref(\"{LOOKED_FOR_AN_UPDATE}\", {});\n", now.as_secs());
-                std::fs::write(&settings, format!("{FIREFOX}{looked}{more}"))
+                std::fs::write(&settings, format!("{FIREFOX}{looked}{more}{asked}"))
                     .with_context(|| format!("writing {}", settings.display()))?;
                 if !with.trusts.is_empty() {
                     std::fs::write(profile.join(TAKEN), with.trusts.concat())
@@ -182,6 +204,15 @@ impl Kind {
                     command.env("VK_ICD_FILENAMES", own.join(DRIVER));
                 }
                 command.args(["--headless", "--no-remote", "--profile"]).arg(profile).arg(address);
+                if with.user {
+                    // Marionette, which makes the session, WebDriver BiDi, and that both may ask the browser's own window. What stands behind the last of these is taken for its value, so the address is in front.
+                    command.env("MOZ_REMOTE_ALLOW_SYSTEM_ACCESS", "1");
+                    command.args([
+                        "--remote-debugging-port=0",
+                        "--marionette",
+                        "--remote-allow-system-access",
+                    ]);
+                }
             }
             Kind::Webkit => {
                 // What `minibrowser-wpe/MiniBrowser` sets, and no sandbox, which a container may not allow.
@@ -203,10 +234,25 @@ impl Kind {
                     .env("WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS", "1")
                     .env("LIBGL_ALWAYS_SOFTWARE", "1")
                     .env("LD_LIBRARY_PATH", libraries.join(&OsString::from(":")))
-                    .envs(with.modules.as_ref().map(|own| ("GIO_EXTRA_MODULES", own)))
-                    .args(["--headless"])
-                    .args((!with.trusts.is_empty()).then_some("--ignore-tls-errors"))
-                    .arg(address);
+                    .envs(with.modules.as_ref().map(|own| ("GIO_EXTRA_MODULES", own)));
+                if is_through_pipes {
+                    // It opens the page when it is told to (`user::User::of`).
+                    ensure!(
+                        with.trusts.is_empty(),
+                        "nobody has asked for a user of WebKit who trusts a server yet"
+                    );
+                    let pipes = user::pipes(profile);
+                    for pipe in &pipes {
+                        let made = Command::new("mkfifo").arg(pipe).status().context("running mkfifo")?;
+                        ensure!(made.success(), "no pipe at {}", pipe.display());
+                    }
+                    command.args(["-c", THROUGH_PIPES]).arg(&program).args(pipes);
+                } else {
+                    command
+                        .args(["--headless"])
+                        .args((!with.trusts.is_empty()).then_some("--ignore-tls-errors"))
+                        .arg(address);
+                }
             }
         }
         Ok(command)

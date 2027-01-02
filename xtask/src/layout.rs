@@ -116,7 +116,7 @@ pub struct Metadata {
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OfExamples {
-    /// What it reads of `external.toml`: the first one has the program that is asked.
+    /// What it reads of `external.toml`: each has a program that is asked, one after the other.
     pub inputs: Vec<String>,
 }
 

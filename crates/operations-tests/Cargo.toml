@@ -32,3 +32,17 @@ inputs = []
 seconds = 60
 megabytes = 4096
 together = 19000
+
+# What `spec-data/<text>/<version>/examples.txt` has of these texts (spec 006 FR17).
+[package.metadata.suites.examples]
+subsystem = "Web platform"
+runner = "lean-web-page"
+inputs = []
+examples = ["html", "uievents"]
+seconds = 60
+megabytes = 4096
+together = 19000
+
+# Who is asked for their answers: three browsers with somebody before them.
+[package.metadata.examples]
+inputs = ["chromium", "firefox", "webkit"]

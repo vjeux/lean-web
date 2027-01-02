@@ -19,12 +19,18 @@
 //!
 //! A question that has no answer in time, or takes the browser too much memory, or ends it, is never one that has an answer:
 //! that is what comes back, and the next question gets a new browser.
+//!
+//! With somebody before the browser (`Browser::with_a_user`), the script has `act(…)` besides: keys, the mouse, fingers and an input method, each as the browser's own remote protocol does
+//! it (`user`). `await act(["down", "a"], ["up", "a"])` goes on when the browser has dealt with both.
 
 mod front;
 mod group;
+mod keyboard;
 mod server;
+mod socket;
 mod start;
 mod text;
+mod user;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -46,9 +52,13 @@ use crate::server::Server;
 pub use crate::server::{Answers, Request, Response};
 use crate::start::With;
 pub use crate::start::{Kind, space};
+use crate::user::User;
 
 /// What the page does with its questions.
 const PAGE: &str = include_str!("page.js");
+
+/// What a page has when somebody is before the browser: `act(…)`, which asks its server for `/act?` with what they do. Any other server can do the same.
+pub const ACT: &str = include_str!("act.js");
 
 /// What a comparison gives a browser.
 #[derive(Clone)]
@@ -80,10 +90,11 @@ impl Site {
         Site { is_isolated: true, ..self }
     }
 
-    fn page(&self) -> String {
+    fn page(&self, has_a_user: bool) -> String {
         let Site { script, .. } = self;
+        let act = if has_a_user { ACT } else { "" };
         format!(
-            "<!doctype html>\n<meta charset=\"utf-8\">\n<body>\n<script>\n{script}\n</script>\n<script>\n{PAGE}</script>\n"
+            "<!doctype html>\n<meta charset=\"utf-8\">\n<body>\n<script>\n{act}{script}\n</script>\n<script>\n{PAGE}</script>\n"
         )
     }
 }
@@ -94,6 +105,8 @@ type Start = dyn Fn(&Path, &str, &With) -> Result<Command> + Send;
 /// One browser at a time, started when it is needed.
 pub struct Browser {
     start: Box<Start>,
+    /// Which one it is, for whoever speaks to it as a user would.
+    kind: Option<Kind>,
     site: Site,
     limits: Limits,
     /// With what the page comes over TLS, if it does.
@@ -120,7 +133,7 @@ impl Browser {
         let start = move |profile: &Path, address: &str, with: &With| {
             kind.command(&directory, profile, address, with)
         };
-        Browser::by(start, site, limits)
+        Browser { kind: Some(kind), ..Browser::by(start, site, limits) }
     }
 
     fn by(
@@ -128,7 +141,15 @@ impl Browser {
         site: Site,
         limits: Limits,
     ) -> Browser {
-        Browser { start: Box::new(start), site, limits, certificate: None, with: With::default(), open: None }
+        let start = Box::new(start);
+        Browser { start, kind: None, site, limits, certificate: None, with: With::default(), open: None }
+    }
+
+    /// The same with somebody before it, for what a page is not told by itself: its window is the one in front, and the script has `act(…)`, which has them press keys, move the mouse, touch
+    /// the screen or write with an input method (`user`).
+    pub fn with_a_user(mut self) -> Browser {
+        self.with.user = true;
+        self
     }
 
     /// The same with WebGPU on a machine without a GPU: SwiftShader computes on the processor. Its driver comes with Chromium, whose input is in this directory, for Firefox too.
@@ -205,11 +226,16 @@ impl Browser {
         let (answered, answers) = sync_channel(1);
         let asked = Mutex::new(asked);
         let site = self.site.clone();
+        let has_a_user = self.with.user;
+        let user: Arc<Mutex<Option<User>>> = Arc::default();
+        let their = Arc::clone(&user);
         let respond = move |request: &Request| match (request.method.as_str(), request.path.as_str()) {
-            ("GET", "/") if site.is_isolated => Response::new("text/html; charset=utf-8", site.page())
-                .with("Cross-Origin-Opener-Policy", "same-origin")
-                .with("Cross-Origin-Embedder-Policy", "require-corp"),
-            ("GET", "/") => Response::new("text/html; charset=utf-8", site.page()),
+            ("GET", "/") if site.is_isolated => {
+                Response::new("text/html; charset=utf-8", site.page(has_a_user))
+                    .with("Cross-Origin-Opener-Policy", "same-origin")
+                    .with("Cross-Origin-Embedder-Policy", "require-corp")
+            }
+            ("GET", "/") => Response::new("text/html; charset=utf-8", site.page(has_a_user)),
             ("GET", "/question") => {
                 // It waits here until there is a question, or nobody asks any more.
                 match asked.lock().unwrap_or_else(PoisonError::into_inner).recv() {
@@ -221,6 +247,7 @@ impl Browser {
                 let _ = answered.send(request.body.clone());
                 Response::new("text/plain", "")
             }
+            ("GET", path) if has_a_user && path.starts_with("/act?") => did(&their, &path["/act?".len()..]),
             _ => (site.answers)(request),
         };
         let server = Server::start(Arc::new(respond))?;
@@ -230,10 +257,43 @@ impl Browser {
             None => None,
         };
         let address = front.as_ref().map_or_else(|| server.address(), Front::address);
-        let mut command = (self.start)(&profile.0, &format!("{address}/"), &self.with)?;
+        let address = format!("{address}/");
+        let mut command = (self.start)(&profile.0, &address, &self.with)?;
         let group = Group::start(&mut command, &profile.0)?;
+        if has_a_user {
+            let kind = self.kind.context("nobody knows which browser this is")?;
+            *user.lock().unwrap_or_else(PoisonError::into_inner) =
+                Some(User::of(kind, &profile.0, &address)?);
+        }
         Ok(Open { group, questions, answers, _front: front, _server: server, _profile: profile })
     }
+}
+
+/// Whoever is before a browser does what its page asks for, the acts in a list of JSON behind `/act?`. The answer is why they could not, and nothing when they did.
+fn did(user: &Mutex<Option<User>>, acts: &str) -> Response {
+    let acts = || serde_json::from_str(&unescaped(acts)?).context("reading what somebody is to do");
+    let done = match &mut *user.lock().unwrap_or_else(PoisonError::into_inner) {
+        Some(user) => acts().and_then(|acts| user.act(&acts)),
+        None => Err(anyhow::anyhow!("nobody is before this browser yet")),
+    };
+    Response::new("text/plain; charset=utf-8", done.err().map_or_else(String::new, |why| format!("{why:#}")))
+}
+
+/// What `encodeURIComponent` has escaped (ECMA-262 §19.2.6.4).
+fn unescaped(text: &str) -> Result<String> {
+    let mut out = Vec::new();
+    let mut rest = text.as_bytes();
+    while let [first, after @ ..] = rest {
+        rest = after;
+        if *first != b'%' {
+            out.push(*first);
+            continue;
+        }
+        let digits = after.get(..2).and_then(|digits| std::str::from_utf8(digits).ok());
+        out.push(u8::from_str_radix(digits.context("two digits behind `%`")?, 16)?);
+        rest = &after[2..];
+    }
+    Ok(String::from_utf8(out)?)
 }
 
 impl Open {

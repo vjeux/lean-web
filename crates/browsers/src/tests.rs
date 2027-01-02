@@ -233,3 +233,14 @@ fn browsers_have_the_names_of_their_inputs() {
     }
     assert!(Kind::named("lynx").is_err());
 }
+
+/// spec 004 FR6: somebody before a browser does what its page asks for, and the page hears why they could not.
+#[test]
+fn somebody_is_before_a_browser() {
+    use super::{User, did, unescaped};
+    assert_eq!(unescaped("%5B%22down%22%2C%22%C3%A9%22%5D").unwrap(), r#"["down","é"]"#);
+    assert!(unescaped("%5").is_err() && unescaped("%zz").is_err());
+    let nobody: std::sync::Mutex<Option<User>> = std::sync::Mutex::new(None);
+    let said = did(&nobody, "%5B%5D");
+    assert_eq!(said.body, b"nobody is before this browser yet");
+}

@@ -80,7 +80,7 @@ pub fn examples(repo: &Repo, args: &Args) -> Result<Verdict> {
     Ok(verdict)
 }
 
-/// Have the program of a part asked, which writes what it says into these files.
+/// Have the programs of a part asked, one after the other, which write what they say into these files.
 fn ask(repo: &Repo, tree: &Tree, versions: &Versions, part: &str, files: &[PathBuf]) -> Result<()> {
     let of_part = |own: &Crate| layout::folder(own.sub_project) == part && own.metadata.examples.is_some();
     let all: Vec<Crate> = layout::crates(tree)?.into_iter().filter(of_part).collect();
@@ -88,12 +88,14 @@ fn ask(repo: &Repo, tree: &Tree, versions: &Versions, part: &str, files: &[PathB
         bail!("{} crates of {part} say whom to ask for examples, `[package.metadata.examples]`", all.len())
     };
     let inputs = metadata.examples.as_ref().map(|own| &own.inputs[..]).unwrap_or_default();
-    let input = inputs.first().with_context(|| format!("{name} names no input whose program is asked"))?;
-    let mut command = repo::cargo(repo);
-    command.args(programs::run_of(name)).args(["examples", "ask"]);
-    command.arg(versions.set(DEFAULT_SET)?.directory(input)?).args(files);
-    let status = command.status().context("running cargo")?;
-    ensure!(status.success(), "{name} could not ask ({status})");
+    ensure!(!inputs.is_empty(), "{name} names no input whose program is asked");
+    for input in inputs {
+        let mut command = repo::cargo(repo);
+        command.args(programs::run_of(name)).args(["examples", "ask"]);
+        command.arg(versions.set(DEFAULT_SET)?.directory(input)?).args(files);
+        let status = command.status().context("running cargo")?;
+        ensure!(status.success(), "{name} could not ask {input} ({status})");
+    }
     Ok(())
 }
 
