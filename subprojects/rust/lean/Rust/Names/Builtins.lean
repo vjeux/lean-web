@@ -413,12 +413,20 @@ def leadsToTool (first : Ident) : Bool :=
       | _ => false
     | _ => true
 
-/-- Whether the library's macros or an import give the name of an attribute of the language to another one: "user-defined attributes or derive macros may not shadow built-in non-macro attributes"
-(names.resolution.expansion.macros.ambiguity.built-in-attr). -/
+/-- Whether the library's macros, an import or a helper attribute give the name of an attribute of the language to another one: "User-defined attributes or derive macros may not shadow built-in non-macro
+attributes (e.g. inline)." (names.resolution.expansion.macros.ambiguity.built-in-attr/1) -/
 def isShadowed (name : Ident) : Bool :=
   !attributeMacros.contains name.name && match world.followHead .macro world.isAttribute world.modules.size module scope name with
     | .yes { res := .macro _, .. } => true
     | _ => false
+
+/-- Whether the name of a helper attribute is that of one of the language, too, by which it's ambiguous: "This applies regardless of the name the built-in attribute is a candidate for"
+(names.resolution.expansion.macros.ambiguity.built-in-attr/4). -/
+def isAmbiguousHelper (own : Attribute) : Bool := match own.path with
+  | [name] => match world.followHead .macro world.isAttribute world.modules.size module scope name with
+    | .yes { res := .attribute _, .. } => true
+    | _ => false
+  | _ => false
 
 /-- What is wrong with the `repr`s of a form, all together (layout.repr). -/
 def wrongReprs (target : Target) (all : List Attribute) : List Wrong :=
@@ -432,6 +440,22 @@ def wrongReprs (target : Target) (all : List Attribute) : List Wrong :=
     match wrong with
     | some own => [own]
     | none => ((wrongRepr? target (parsed.flatMap fun (own, _) => own.toOption.getD [])).map fun rule => (rule, ((parsed.head?).map (·.2)).getD 0)).toList
+
+/-- The rule by which a macro of attributes can't be where it stands: it was expanded already where it can. "Attribute macros can only be used on" items, those in `extern` blocks, implementations and the
+definitions of traits (macro.proc.attribute.use-positions/1), and "Attribute macros cannot be used as an inner attribute." (macro.proc.attribute.inner/1) -/
+def misplacedMacro? (own : Attribute) : Option String :=
+  let found := match own.path, own.isGlobal with
+    | [name], false => match world.followHead .macro world.isAttribute world.modules.size module scope name with
+      | .yes found => some found.res
+      | _ => none
+    | _, _ => match world.followPath module scope { isGlobal := own.isGlobal, names := own.path } .macro with
+      | .yes (found, [], _) => some found.res
+      | _ => none
+  match found with
+  | some (.macro id) => match (world.macros[id]!).body with
+    | .procedural .attribute _ _ => some (if own.isInner then "macro.proc.attribute.inner" else "macro.proc.attribute.use-positions")
+    | _ => none
+  | _ => none
 
 /-- What is wrong with an attribute of a tool where it stands. -/
 def wrongTool (target : Target) (allowsTools : Bool) (own : Attribute) : List Wrong :=
@@ -447,7 +471,6 @@ def wrongBuiltin (target : Target) (form : Builtin) (own : Attribute) : List Wro
   let problem (rule : String) : List Wrong := [(rule, own.offset)]
   let crate := world.crateAt module
   let edition := world.editionOf ((own.path.head?.map (·.mark)).getD 0) module
-  let isProcMacro := crate.attributes.any fun own => own.is "crate_type" && own.text? == some "proc-macro"
   let ofUnsafe := match unsafeAttributes.lookup form.name with
     | none => if own.isUnsafe then problem "attributes.safety" else []
     | some (rule, fromEdition) => if own.isUnsafe || (fromEdition && !edition.isFrom .e2024) then [] else problem rule
@@ -460,8 +483,9 @@ def wrongBuiltin (target : Target) (form : Builtin) (own : Attribute) : List Wro
     else if (own.isInner || target == .macroStatement) && attributeMacros.contains form.name then problem form.positionRule
     /- "When used on modules, the `macro_use` attribute uses the MetaWord syntax." (macro.decl.scope.macro_use.syntax) -/
     else if form.name == "macro_use" && target == .module && hasList then problem "macro.decl.scope.macro_use.syntax"
-    /- "Crates compiled with this crate type must only export procedural macros": in no other crate are there any (link.proc-macro). -/
-    else if form.name.startsWith "proc_macro" && target == .function && !isProcMacro then problem form.positionRule
+    /- "Procedural macros must be defined in the root of a crate with the crate type of `proc-macro`." (macro.proc.def/1) "It must be located in the root of the crate." (macro.proc.proc_macro.allowed-positions/4,
+    macro.proc.attribute.allowed-positions/4) "Procedural macros shall be defined in a crate subject to attribute `crate_type` where the type is `proc-macro`." (macros.fls_pcce9gmjpxba/1) -/
+    else if form.name.startsWith "proc_macro" && target == .function && !(crate.isProcMacro && module == crate.root) then problem "macro.proc.def"
     else []
   let ofInput := if form.forms.any (Form.holds grammar own) then (wrongValue? grammar own form.name).toList.map (·, own.offset) else problem form.syntaxRule
   /- "A path relative to the source file" (attributes.debugger.debugger_visualizer.natvis.path, attributes.debugger.debugger_visualizer.gdb.path). -/
@@ -480,18 +504,21 @@ def wrongAttributes (target : Target) (allowsTools : Bool) (helpers : List Strin
     let ofValue := match own.input with
       | .value tree => if isLiteralValue tree then [] else problem "attributes.meta.literal-expr"
       | _ => []
-    if !ofValue.isEmpty && target != .variadic then ofValue else
+    if !ofValue.isEmpty && target != .variadic && !own.isHelper then ofValue else
     match own.path, own.isGlobal with
     | [name], false =>
-      /- "You do this by placing the `#[default]` attribute on the variant." (core::default::Default) -/
-      if helpers.contains name.name then (if target == .variant then [] else problem "attributes.derive.built-in")
+      if own.isHelper || helpers.contains name.name then
+        if isAmbiguousHelper world module scope own then problem "names.resolution.expansion.macros.ambiguity.built-in-attr"
+        /- "You do this by placing the `#[default]` attribute on the variant." (core::default::Default) -/
+        else if name.name == "default" && target != .variant && !own.isHelper then problem "attributes.derive.built-in"
+        else []
       /- "Attributes on extern function parameters follow the same rules and restrictions as regular function parameters" (items.extern.attributes.fn-parameters), and of those on `...` `rustc` only asks
       whether there are such (`docs/spec-issues/rust-attributes-of-parameters.md`). -/
       else if target == .variadic && attributeNames.contains name.name && !attributeMacros.contains name.name && !own.isComment then []
       else if target == .variadic then problem "items.extern.attributes.fn-parameters"
       else if target == .param && !isForParams own then problem "items.fn.param-attributes.intro"
       else if name.isWord "Self" then problem "paths.simple.syntax"
-      else if !attributeNames.contains name.name then if world.isOfLibrary name.mark then [] else problem "attributes.kind"
+      else if !attributeNames.contains name.name then if world.isOfLibrary name.mark then [] else problem ((misplacedMacro? world module scope own).getD "attributes.kind")
       else if isShadowed world module scope name then problem "names.resolution.expansion.macros.ambiguity.built-in-attr"
       /- "Meta items … `(` MetaSeq? `)`" (attributes.meta.syntax): a list of an attribute of the language stands in parentheses. -/
       else if own.hasOtherBrackets then problem "attributes.meta.syntax"
@@ -506,8 +533,8 @@ def wrongAttributes (target : Target) (allowsTools : Bool) (helpers : List Strin
           if isLater then [] else wrongBuiltin world grammar module target form own
         | none => []
     | first :: _ :: _, false =>
-      if own.path.any (·.isWord "Self") then problem "paths.simple.syntax" else if leadsToTool world module scope first then wrongTool target allowsTools own else problem "attributes.kind"
-    | _, _ => problem "attributes.kind"
+      if own.path.any (·.isWord "Self") then problem "paths.simple.syntax" else if leadsToTool world module scope first then wrongTool target allowsTools own else problem ((misplacedMacro? world module scope own).getD "attributes.kind")
+    | _, _ => problem ((misplacedMacro? world module scope own).getD "attributes.kind")
   let twice := (List.range all.length).filterMap fun i => do
     let own ← all[i]?
     let name ← own.name?
@@ -525,13 +552,10 @@ where
     lintAttributes.any own.is || (own.is "doc" && own.text?.isSome && !own.isComment)
 end
 
-/-- The attributes that the derive macros of an item have: "derive macro helper attributes are in scope in the item where their corresponding `derive` attribute is specified" (names.scopes.derive.scope).
-Of the built-in ones only `Default` has one. -/
-def defaultHelper : List String := ["default"]
-
-/-- Which of them are there for what stands in an item with these attributes. -/
+/-- The attributes that the derive macros of an item have: "derive macro helper attributes are in scope in the item where their corresponding `derive` attribute is specified" (names.scopes.derive.scope/1).
+Of the built-in ones only `Default` has one, and a procedural one has those that it declares (macro.proc.derive.attributes.decl/1). `around` are the attributes of the item. -/
 def helpersOf (world : World) (grammar : Ready.Grammar) (module : ModId) (scope : ScopeId) (around : List Attribute) : List String :=
-  let isDefault (path : Path) : Bool :=
+  let of (path : Path) : List String :=
     let found := match path.names, path.isGlobal with
       | [name], false => match world.followHead .macro world.isDerive world.modules.size module scope name with
         | .yes own => some own.res
@@ -541,13 +565,13 @@ def helpersOf (world : World) (grammar : Ready.Grammar) (module : ModId) (scope 
         | _ => none
     match found with
     | some (.macro id) => match (world.macros[id]!).body with
-      | .builtin name => name == "Default"
-      | .rules _ => false
-    | _ => false
-  let hasDefault := around.any fun own => own.is "derive" && match read grammar .MetaListPaths (own.words grammar).toArray with
-    | .ok tree => ((partsNamed .SimplePath tree).map pathOf).any isDefault
-    | .error _ => false
-  if hasDefault then defaultHelper else []
+      | .builtin "Default" => ["default"]
+      | .procedural .derive _ helpers => helpers
+      | _ => []
+    | _ => []
+  around.flatMap fun own => if !own.is "derive" then [] else match read grammar .MetaListPaths (own.words grammar).toArray with
+    | .ok tree => ((partsNamed .SimplePath tree).map pathOf).flatMap of
+    | .error _ => []
 
 /-- Keep the attributes of a form until everything is expanded. The library has others, which are not looked at. -/
 def checkAttributes (module : ModId) (scope : ScopeId) (target : Target) (around : List Attribute) (these : List Attribute) (allowsTools : Bool := true) : M Unit := do

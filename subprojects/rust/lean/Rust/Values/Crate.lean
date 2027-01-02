@@ -17,7 +17,16 @@ def typesIn (id : ItemId) : I Unit := do
   match ← declaredOf id with
   | some (.data ..) => discard (fieldsOf id [])
   | some (.function _ own) => for one in own.result :: own.params do discard (typeOf Types.deep one)
-  | some (.const _ type) | some (.static type _) | some (.impl _ _ _ _ _ type) => discard (typeOf Types.deep type)
+  | some (.const _ type) | some (.static type _) => discard (typeOf Types.deep type)
+  | some (.impl _ _ _ _ trait type) =>
+    let of ← typeOf Types.deep type
+    /- "An implementing type must be defined within the same crate as the original type definition." (items.impl.inherent.coherence/2) "Inherent implementations of the same implementing type shall be defined
+    within the same crate." (implementations.fls_797etpdk5dyb/1) -/
+    let world := (← get).world
+    let isOfOther := match of with
+      | .data own _ => (world.modules[(world.items[own]!).parent]!).crate != (world.modules[item.parent]!).crate
+      | own => own.isScalar
+    if trait.isNone && isOfOther && !(world.crateAt item.parent).isLibrary then refuse "items.impl.inherent.coherence" item.name.offset
   | _ => return
   finish
 

@@ -215,7 +215,7 @@ def bodyTyped (id : ItemId) (own : Body) : I (Option Typed) := do
     | some (.function _ own) => pure (own.isConst, own.isUnsafe)
     | some (.const ..) | some (.static ..) => pure (true, false)
     | _ => pure (false, false)
-  modify fun state => { state with isConst, isUnsafe, leftOpen := [], negated := [] }
+  modify fun state => { state with isConst, isUnsafe, leftOpen := [], negated := [], module := (state.world.items[id]!).parent }
   modify fun state => { state with result, locals := .replicate own.variables.size .unknown, vars := #[], breaks := [], broken := [], isDiverging := false, mayDiverge := false, obligations := [], matchings := [], opens := [] }
   for (one, type) in own.params.zip params do pattern deep one type
   let value ← expr 10000 own.value (some result)

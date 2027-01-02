@@ -137,6 +137,8 @@ structure Infer where
   negated : List (Nat × Typ) := []
   /-- Where what is read stands, for the types in it, which have no places of their own. -/
   here : Nat := 0
+  /-- The module or block that it stands in, by which it's decided what it may use (vis.access). -/
+  module : ModId := 0
   /-- The fields of each struct and union that was met, with parameters for its arguments. -/
   shapes : Std.HashMap ItemId (List (String × Typ)) := {}
   /-- Whether what is read stands in a const context (const-eval.const-context), and whether in an unsafe one (expr.block.unsafe). -/

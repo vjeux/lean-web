@@ -27,6 +27,9 @@ inductive Value where
   | data (fields : List (Nat × Value))
   /-- "Unions have no notion of an "active field". Instead, every union access just interprets the storage as the type of the field used for the access." (items.union.fields.intro) -/
   | union (bytes : List Byte)
+  /-- What a `TokenStream` of the crate `proc_macro` has: "a token stream is roughly equivalent to `Vec<TokenTree>`" (macro.proc.proc_macro-crate.token-stream/3). Only the compiler makes one, and here the machine
+  does what it does there. -/
+  | tokens (trees : List Macro.TokenTree)
   deriving Inhabited
 
 /-- Why there's no value. -/

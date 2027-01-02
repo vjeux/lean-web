@@ -304,6 +304,8 @@ structure Found' where
   vis : Vis
   name : Ident
   tree : Node
+  /-- The words of who may use it. -/
+  visibility : List Word := []
 
 def Found'.offset (own : Found') : Nat := offsetOf own.tree
 
@@ -315,12 +317,52 @@ def Found'.define (own : Found') (kind : Kind) (spaces : List Space) : M ItemId 
     for space in spaces do addEntry own.module own.name.name space (.item id) own.vis own.offset
   return id
 
-/-- Put the derive macros of an item aside: "for each element in the list of derives, the corresponding derive macro expands to zero or more items" (attributes.derive.behavior). -/
+/-- Put the derive macros of an item aside: "for each element in the list of derives, the corresponding derive macro expands to zero or more items" (attributes.derive.behavior). A procedural one gets "the
+token stream of the item to which the `derive` attribute is applied" (macro.proc.derive.output/1), "without the invoking `derive` attribute as well as any preceding `derive` attributes"
+(macros.fls_grtiwf7q8jah/1), and as `cfg` leaves it. -/
 def Found'.derive (own : Found') (id : ItemId) : M Unit := do
   let grammar ← grammarOfModule own.module
-  for (path, offset) in ← ofChecked (derivesOf grammar own.attributes) do
-    let slot ← newSlot
-    modify fun world => { world with pending := world.pending.push { module := own.module, scope := own.scope, slot, path, place := .derived id, offset, expansion := world.inside } }
+  let crate := (← get).crateAt own.module
+  for (one, i) in own.attributes.zipIdx do
+    let paths ← ofChecked (derivesOf grammar [one])
+    if paths.isEmpty then continue
+    let words ← if crate.isLibrary then pure [] else do
+      let others := (own.attributes.zipIdx.filter fun (one, j) => !one.isInner && !(one.is "derive" && j ≤ i)).map (·.1)
+      let inside ← ofChecked (configured grammar crate.options own.tree)
+      pure (others.flatMap (·.wordsInFile grammar) ++ own.visibility ++ inside)
+    for (path, offset) in paths do
+      let slot ← newSlot
+      modify fun world => { world with pending := world.pending.push { module := own.module, scope := own.scope, slot, path, words, place := .derived id, offset, expansion := world.inside } }
+
+/-- The procedural macro that a function defines, if it does: which kind of macro, its name and its helper attributes. "The name of the derive macro is given by DeriveMacroName"
+(macro.proc.derive.syntax/5), and "a helper attribute for a derive macro is declared by adding its identifier to the `attributes` list" (macro.proc.derive.attributes.decl/1). -/
+def proceduralOf? (grammar : Ready.Grammar) (name : Ident) (attributes : List Attribute) : Option (Macro.Flavor × Ident × List String) :=
+  attributes.findSome? fun one =>
+    if one.is "proc_macro" then some (.function, name, [])
+    else if one.is "proc_macro_attribute" then some (.attribute, name, [])
+    else if one.is "proc_macro_derive" then match read grammar .ProcMacroDeriveAttribute (one.words grammar).toArray with
+      | .ok tree => ((part? .DeriveMacroName tree).bind ident?).map fun name =>
+        (.derive, name, (((part? .DeriveMacroAttributes tree).map (·.leaves)).getD []).filterMap fun (word : Word) => (word.ident?.map (·.name)).filter (· != "attributes"))
+      | .error _ => none
+    else none
+
+/-- Make the macro that a function defines: "The `proc_macro` attribute publicly defines the macro in the macro namespace in the root of the crate with the same name as the function"
+(macro.proc.proc_macro.namespace/1), "The `proc_macro_derive` attribute publicly defines the derive macro in the macro namespace in the root of the crate" (macro.proc.derive.namespace/1), and "The
+`proc_macro_attribute` attribute defines the attribute in the macro namespace in the root of the crate with the same name as the function" (macro.proc.attribute.namespace/1). Nobody else sees the
+function, for such a crate "must only export procedural macros" (link.proc-macro/2). -/
+def collectFunction (own : Found') : M Unit := do
+  let world ← get
+  let number ← crateOf own.module
+  let crate := world.crates[number]!
+  let grammar ← grammarOfModule own.module
+  match if crate.isProcMacro && own.module == crate.root then proceduralOf? grammar own.name own.attributes else none with
+  | none => discard (own.define .function [.value])
+  | some (flavor, name, helpers) =>
+    let id ← own.define .function []
+    addEntry own.module own.name.name .value (.item id) (.within own.module) own.offset
+    let made ← newMacro { name := name.name, body := .procedural flavor id helpers, crate := number, module := own.module, scope := own.scope, offset := own.offset }
+    if flavor != .function && reservedAttributes.contains name.name then problem "names.resolution.expansion.macros.reserved-names" own.offset
+    addEntry crate.root name.name .macro (.macro made) .everyone own.offset
 
 /-- The attributes inside of an item, if it's compiled. -/
 def Found'.inner? (own : Found') (tree : Node) : M (Option (List Attribute)) := do
@@ -495,7 +537,7 @@ def collectItem (go : Collect) (own : Found') : M ScopeId := do
   | .node .ExternCrate _ => collectExternCrate own
   | .node .UseDeclaration _ => collectUse own
   | .node .MacroDefinition _ => collectMacro own
-  | .node .Function _ => discard (own.define .function [.value])
+  | .node .Function _ => collectFunction own
   | .node .ConstantItem _ => discard (own.define .const [.value])
   | .node .StaticItem _ => discard (own.define .static [.value])
   | .node .TypeAlias _ => discard (own.define .typeAlias [.type])
@@ -514,7 +556,7 @@ def Attribute.hasSelf (own : Attribute) : Bool := !own.isFound && own.path.any (
 
 /-- Whether an attribute can be a macro: its name is none of the language's other ones, and its path doesn't begin with a tool. -/
 def Attribute.isOpen (own : Attribute) : Bool :=
-  !own.isFound && (own.isGlobal || match own.path with
+  !own.isFound && !own.isHelper && (own.isGlobal || match own.path with
     | [name] => !attributeNames.contains name.name || attributeMacros.contains name.name
     | first :: _ => !tools.contains first.name
     | [] => false)
@@ -540,6 +582,14 @@ def collectWith (go : Collect) (module : ModId) (place : Place') (scope : ScopeI
   let grammar ← grammarOfModule module
   let crate := (← get).crates[← crateOf module]!
   let target := targetOf (← get) place (formOf tree)
+  /- "The helper attributes introduced by that derive macro become in scope 1) for attributes that are applied to that item and are applied lexically after the derive macro invocation"
+  (macro.proc.derive.attributes.scope/1). Each attribute is looked at with those of the derives in front of it. -/
+  let inScope (world : World) (grammar : Ready.Grammar) (all : List Attribute) : List Attribute × List String :=
+    all.foldl (fun (done, helpers) one =>
+      let isHelper := one.isHelper || match one.path, one.isGlobal with
+        | [name], false => helpers.contains name.name && !one.isFound
+        | _, _ => false
+      (done ++ [{ one with isHelper }], if one.isFound && one.is "derive" then helpers ++ (helpersOf world grammar module scope [one]).filter (· != "default") else helpers)) ([], [])
   if !crate.isLibrary then
     if let some own := attributes.find? Attribute.hasSelf then refuse "paths.simple.syntax" own.offset
   /- What a test harness has is not compiled without it (cfg.test, attributes.testing.test). -/
@@ -547,8 +597,9 @@ def collectWith (go : Collect) (module : ModId) (place : Place') (scope : ScopeI
     if ["test", "bench", "test_case"].any (hasAttribute · attributes) then return scope
   else
     /- The macros among the attributes are taken in their order, and nobody looks at what stands behind `test`. -/
-    let before := attributes.takeWhile fun one => !(one.isFound && one.is "test")
     let world ← get
+    let attributes := (inScope world grammar attributes).1
+    let before := attributes.takeWhile fun one => !(one.isFound && one.is "test")
     if let some number := before.findIdx? fun one => one.isOpen && !(one.path.length == 1 && (one.path.head?).any fun name => world.isOfLibrary name.mark && !attributeMacros.contains name.name) then
       let own := attributes[number]!
       let slot ← newSlot
@@ -573,7 +624,8 @@ def collectWith (go : Collect) (module : ModId) (place : Place') (scope : ScopeI
       if isA .Implementation item then problem "items.impl.syntax" (offsetOf tree)
       if isA .ExternBlock item then problem "items.extern.syntax" (offsetOf tree)
     let vis ← visOf module scope (part? .Visibility (.node .VisItem parts))
-    collectItem go { module, scope, attributes, vis, name := (ident? item).getD { name := "_", offset := offsetOf item }, tree := item }
+    let visibility := ((part? .Visibility (.node .VisItem parts)).map (·.leaves)).getD []
+    collectItem go { module, scope, attributes, vis, name := (ident? item).getD { name := "_", offset := offsetOf item }, tree := item, visibility }
   | [.node .MacroItem [own]] => if isA .MacroRulesDefinition own then defineMacro module scope attributes own else invoke module place scope own
   | [.node .MacroInvocationSemi parts] => invoke module place scope (.node .MacroInvocationSemi parts)
   | _ =>

@@ -130,7 +130,7 @@ def advance : List Entry → L (List Entry × Bool)
         let world ← getThe World
         let isOwn := match (world.macros[id]!).body with
           | .builtin name => !["cfg_select", "core_panic", "std_panic", "unreachable"].contains name
-          | .rules _ => false
+          | _ => false
         let done (scope : ScopeId) : L Unit := (modify fun world => { world with slots := world.slots.set! slot (some scope), hasNews := true } : M Unit)
         let entries ← if isOwn then do
             (isSure : M Unit)

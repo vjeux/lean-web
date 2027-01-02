@@ -125,6 +125,13 @@ def typeOf : (most : Nat) → Ty → I Typ
         oblige (← get).here generics args
         return .data id args
       | _ => unwritten "type.name.path"
+    /- "`Self` … In a struct, enum, union … it refers to the type being defined" and "in an impl definition, the `Self` type refers to the type being implemented" (names.scopes.self.def-scope,
+    names.scopes.self.impl-scope). "Within an implementation, the type `Self` acts as a type alias for the implementing type." (implementations.fls_eIHc8Y9fBtr0/1) -/
+    | .path (.resolved (.selfOf id) _ []) =>
+      match ← declaredOf id with
+      | some (.impl _ _ _ _ _ of) => typeOf most of
+      | some (.data generics _) => return .data id ((List.range (generics.before + generics.params.size)).map .param)
+      | _ => unwritten "names.scopes.self.def-scope"
     | _ => unwritten "type.name.intro"
 
 def typesOf : (most : Nat) → List Ty → I (List Typ)

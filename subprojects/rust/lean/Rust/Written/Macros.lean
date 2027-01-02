@@ -56,6 +56,8 @@ def expand (env : Env) (path : Names.Path) (words : List Word) (offset : Nat) (n
       match rules.expand grammar words mark (if crate.isLibrary then fun _ => none else wrongAsRead? (world.editionOf · env.module) false) with
       | .ok out => return .words out grammar env
       | .error (rule, _) => wrong rule outer
+    /- "Function-like procedural macros may be invoked in any macro invocation position" (macro.proc.proc_macro.invocation/1). -/
+    | .procedural _ function _ => return .words (← (runProcedural id grammar function path [words] outer : M (List Word))) grammar env
     | .builtin "cfg_select" =>
       let grammar ← (grammarAt ((path.names.getLast?.map (·.mark)).getD 0) env.module : M Ready.Grammar)
       let isValid (words : List Word) : Bool :=

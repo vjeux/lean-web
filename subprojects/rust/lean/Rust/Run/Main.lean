@@ -1,6 +1,6 @@
 import Protocol.Batch
 import Rust.Names.Load
-import Rust.Values.Crate
+import Rust.Values.Procedural
 
 /-!
 # Reading Rust (spec 073 FR22)
@@ -83,14 +83,17 @@ def libraryCrates (library : String) : List Source :=
    { name := "panic_unwind", file := library ++ "/panic_unwind/src/lib.rs", isLibrary := true, externs := ["alloc", "libc", "unwind", "cfg_if"] },
    { name := "panic_abort", file := library ++ "/panic_abort/src/lib.rs", isLibrary := true, externs := ["alloc", "cfg_if", "libc"] },
    { name := "std", file := library ++ "/std/src/lib.rs", isLibrary := true, options := with' ["panic-unwind"] ["backtrace_in_libstd"],
-     externs := ["alloc", "cfg_if", "libc", "std_detect", "hashbrown", "rustc_demangle", "unwind", "panic_unwind", "panic_abort"] }]
+     externs := ["alloc", "cfg_if", "libc", "std_detect", "hashbrown", "rustc_demangle", "unwind", "panic_unwind", "panic_abort"] },
+   { name := "rustc_literal_escaper", file := vendor "rustc-literal-escaper-0.0.8", edition := .e2021, isLibrary := true, options := with' ["rustc-dep-of-std"] },
+   /- "Procedural macro crates almost always will link to the compiler-provided `proc_macro` crate." (macro.proc.proc_macro-crate.intro/1) -/
+   { name := "proc_macro", file := library ++ "/proc_macro/src/lib.rs", isLibrary := true, options := with' ["rustc-dep-of-std"], externs := ["rustc_literal_escaper"] }]
 
 /-- Load the library from its directory, or the crates of it that are wanted, and say of each what it has. -/
 def loadLibrary (library : String) (wanted : List String) (say : String → IO Unit) : IO (Except String World) := do
   let start ← IO.monoMsNow
   let mut files : Std.HashMap String ByteArray := {}
   for folder in ["core", "alloc", "std", "stdarch/crates/core_arch/src", "portable-simd/crates", "std_detect", "unwind", "panic_unwind", "panic_abort", "compiler-builtins", "backtrace",
-      "rustc-std-workspace-core", "rustc-std-workspace-alloc", "vendor"] do
+      "rustc-std-workspace-core", "rustc-std-workspace-alloc", "proc_macro", "vendor"] do
     let folder := library ++ "/" ++ folder
     if ← System.FilePath.pathExists folder then files ← filesBelow folder folder files
   let mut world : World := { files }
@@ -112,27 +115,44 @@ def loadLibrary (library : String) (wanted : List String) (say : String → IO U
   /- The grammars are made once for all programs. -/
   return .ok ([Edition.e2015, .e2018, .e2021, .e2024].foldl (fun world edition => (grammarOf edition false world).2) world)
 
-/-- What is wrong with a program, in the order in which it's found, and the world with it. -/
-def troublesOf (world : World) (edition : Edition) (program : String) (beside : List (String × String) := []) : World × List Written.Trouble :=
+/-- What is wrong with a program, in the order in which it's found, and the world with it. `macros` are crates of procedural macros that it's given, each with its name and its text, and `crateType` is what
+`--crate-type` says. -/
+def troublesOf (world : World) (edition : Edition) (program : String) (beside : List (String × String) := []) (macros : List (String × String) := []) (crateType : Option String := none) :
+    World × List Written.Trouble :=
+  let (world, wrong) := macros.foldl (fun (world, wrong) (name, text) =>
+    if !wrong.isEmpty then (world, wrong) else
+      let file := "macros/" ++ name ++ ".rs"
+      let first := world.items.size
+      let before := { world with files := world.files.insert file text.toUTF8 }
+      let (result, after) := loadCrate { name, file, edition := .e2024, crateType := some "proc-macro" } before
+      match Written.troubleOf result with
+      | some own => (after, [own])
+      | none =>
+        let (after, _, known) := Written.readFrom after first #[] (2 ^ 40)
+        let run := Values.runnerOf after known first
+        let before := world.run
+        ({ after with run := fun function => if function < first then before function else run function }, [])) (world, [])
+  if !wrong.isEmpty then (world, wrong) else
   let world := { world with files := (("x.rs", program) :: beside).foldl (fun files (name, text) => files.insert name text.toUTF8) world.files }
-  let (result, after) := loadCrate { name := "x", file := "x.rs", edition } world
+  let (result, after) := loadCrate { name := "x", file := "x.rs", edition, externs := macros.map (·.1), crateType } world
   match Written.troubleOf result with
   | some own => (after, [own])
   | none =>
     let ofProblems (world : World) : List Written.Trouble := world.problems.toList.map fun (rule, offset) => .refused rule offset
     if !after.problems.isEmpty then (after, ofProblems after) else
       let firsts := (after.imports.size, after.invocations.size, after.implementations.size)
-      let (after, troubles, known) := Written.readFrom after world.items.size #[] (2 ^ 40)
+      let first := world.items.size
+      let (after, troubles, known) := Written.readFrom after first #[] (2 ^ 40)
       let (after, ofValues) := Written.readValues after world.attributed.size
       /- What blocks import and invoke is looked at again once all of them are read, and so are all attributes. -/
       let after := after.complain (after.validated (after.crates.size - 1) firsts.1 firsts.2.1 firsts.2.2 ++ after.wrongInAttributed world.attributed.size)
       let all := ofProblems after ++ ofValues ++ troubles.toList.map (·.2)
       /- Types are asked only of a program whose names and forms are right. -/
-      (after, if all.isEmpty then Values.wrongTypes after known world.items.size else all)
+      (after, if all.isEmpty then Values.wrongInMacros after known first ++ Values.wrongTypes after known first else all)
 
 /-- What becomes of a program: `ok`, or the first rule that it breaks. -/
-def verdictOf (world : World) (edition : Edition) (program : String) (beside : List (String × String)) : String :=
-  match (troublesOf world edition program beside).2 with
+def verdictOf (world : World) (edition : Edition) (program : String) (beside macros : List (String × String)) (crateType : Option String) : String :=
+  match (troublesOf world edition program beside macros crateType).2 with
   | [] => "ok"
   | .refused rule _ :: _ => rule
   | .unsupported rule _ :: _ => "unsupported " ++ rule
@@ -145,13 +165,17 @@ def answer (kept : Option (String × World)) (request : Json) : Except String (I
     | some (.str program) => do
       let year ← request.get "edition" Json.str?
       let some edition := editionOf year | throw s!"`{year}` names none of the four editions"
-      let beside ← match request.field? "files" with
+      let texts (field : String) : Except String (List (String × String)) := match request.field? field with
         | some (.obj files) => files.mapM fun (name, text) => match text with
           | .str text => pure (name, text)
           | _ => throw s!"`{name}` is no text"
-        | some _ => throw "`files` has a text for each name"
+        | some _ => throw s!"`{field}` has a text for each name"
         | none => pure []
-      pure (some (program, edition, beside))
+      /- `rustc` is asked with `--crate-type lib` where nothing else is said. -/
+      let crateType := match request.field? "crate type" with
+        | some (.str type) => type
+        | _ => "lib"
+      pure (some (program, edition, ← texts "files", ← texts "with", some crateType))
     | _ => pure none
   return do
     let found ← match kept with
@@ -159,7 +183,7 @@ def answer (kept : Option (String × World)) (request : Json) : Except String (I
       | none => loadLibrary library [] fun _ => pure ()
     match found, checked with
     | .error why, _ => return (.obj [("wrong", .str why)], none)
-    | .ok world, some (program, edition, beside) => return (.obj [("verdict", .str (verdictOf world edition program beside))], some (library, world))
+    | .ok world, some (program, edition, beside, macros, crateType) => return (.obj [("verdict", .str (verdictOf world edition program beside macros crateType))], some (library, world))
     | .ok world, none =>
       /- Its signatures and bodies, too. -/
       let (after, troubles, _) := Written.readFrom world 0 #[] (2 ^ 40)

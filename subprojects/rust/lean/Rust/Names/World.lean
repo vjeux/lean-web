@@ -182,6 +182,9 @@ inductive MacroBody where
   | rules (own : Macro.Definition)
   /-- One that the compiler has inside: `#[rustc_builtin_macro]` in the library's source. -/
   | builtin (name : String)
+  /-- "Procedural macros allow creating syntax extensions as execution of a function" (macro.proc.intro/1): which function, and the helper attributes that a derive macro has
+  (macro.proc.derive.attributes.decl/1). -/
+  | procedural (flavor : Macro.Flavor) (function : ItemId) (helpers : List String)
   deriving Inhabited
 
 structure MacroDef where
@@ -237,6 +240,8 @@ structure Crate where
   /-- And what comes into it from `std` or `core` by itself. -/
   macroUseOfStd : List (String × MacroId) := []
   attributes : List Attribute := []
+  /-- "The crate type of `proc-macro`" (macro.proc.def/1). -/
+  isProcMacro : Bool := false
   /-- Whether `std` is among the crates that it's made of, which has a panic handler. -/
   hasStd : Bool := false
   deriving Inhabited
@@ -343,6 +348,9 @@ structure World where
   problems : Array (String × Nat) := #[]
   /-- What a macro has written that its place can't be, and the word at which that is seen. -/
   broken : List Word × Nat := ([], 0)
+  /-- "Procedural macros run during compilation" (macro.proc.result/5): what the function of one gives for these token streams. Words that it writes itself get this mark. Whoever loads the crates with
+  macros says it, for it takes their types. -/
+  run : ItemId → (mark : Nat) → List (List Macro.TokenTree) → Macro.Ran := fun _ _ _ => .isOpen
   deriving Inhabited
 
 /-- What is done to a world. It's still there when a rule is broken, for whoever is told of that wants to see the file. -/

@@ -37,6 +37,21 @@ def Machine.isLibrary (machine : Machine) (item : ItemId) (names : List String) 
   | some (.item id, _) => id == item
   | _ => false
 
+/-- The struct `TokenStream` of the crate `proc_macro`, if that crate is there: "`TokenStream` comes from the `proc_macro` crate" (macro.proc.proc_macro.allowed-positions/1). -/
+def tokenStream? (world : World) : Option ItemId := do
+  let crate ← world.crates.find? (·.name == "proc_macro")
+  let found ← ((world.modules[crate.root]!).entries["TokenStream"]?).bind (·.ofType)
+  match found.res with
+  | .item id => some id
+  | _ => none
+
+/-- Whether an item is this function of an implementation of `TokenStream`. -/
+def Machine.isOfStreams (machine : Machine) (item : ItemId) (name : String) : Bool :=
+  let own := machine.world.items[item]!
+  own.name.name == name && (machine.world.crateAt own.parent).name == "proc_macro" && match own.owner.bind (machine.known[·]?), tokenStream? machine.world with
+    | some (.impl _ _ _ _ none (.path (.resolved (.item of) _ [])), _), some stream => of == stream
+    | _, _ => false
+
 /-- "A union declared with `#[repr(C)]` will have the same size and alignment as an equivalent C union declaration" (layout.repr.c.union.intro): "a size of the maximum size of all of its fields rounded to its alignment,
 and an alignment of the maximum alignment of all of its fields" (layout.repr.c.union.size-align). "Each field lives at byte offset 0 from the beginning of the union." Another representation leaves the layout open, and
 a struct's isn't written yet. -/
@@ -167,6 +182,11 @@ def eval (machine : Machine) : (most : Nat) → TExpr → Eval Value
           let bytes ← (encode source value : E _)
           if machine.layoutOf source |>.any fun one => (machine.layoutOf target).any (·.size == one.size) then (decode target bytes : E _) else throw .isOpen
         | _, _ => throw .isOpen
+      /- `TokenStream::new` "Returns an empty `TokenStream` containing no token trees." (proc_macro::TokenStream::new) -/
+      else if machine.isOfStreams item "new" then return .tokens []
+      /- "Rust provides a mechanism to prevent a function from returning normally, and instead "panic"" (panic.intro/1), and what `panic!` calls never returns in another way. -/
+      else if (machine.world.crateAt (machine.world.items[item]!).parent).isLibrary && ["panic_fmt", "panic", "panic_default_msg", "panic_display", "begin_panic"].contains (machine.world.items[item]!).name.name
+        then throw .panic
       else
         let some body := machine.bodies[item]? | throw .isOpen
         let before ← get

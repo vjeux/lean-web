@@ -1,4 +1,5 @@
 import Rust.Macro.Transcribe
+import Rust.Macro.Tokens
 import Rust.Profile
 
 /-!
@@ -36,6 +37,10 @@ structure Attribute where
   isGlobal : Bool := false
   /-- Whether the path was followed to the macro of the library whose name it has now: `derive`, `test` or `global_allocator`. -/
   isFound : Bool := false
+  /-- Whether it's a helper attribute of a derive macro: "These attributes are inert." (macro.proc.derive.attributes.intro/2) -/
+  isHelper : Bool := false
+  /-- Its `Attr`, which a procedural macro gets as it stands there. -/
+  attr : Option Node := none
   offset : Nat := 0
   deriving Inhabited
 
@@ -86,7 +91,7 @@ def attrOf (isInner : Bool) (attr : Node) : Attribute :=
   let isComment := match part? .AttrInput attr with
     | some (.node _ [_, expression]) => (path.names.head?).any fun name => name.name == "doc" && name.offset == offsetOf expression
     | _ => false
-  { isInner, isUnsafe := hasSign "unsafe" attr, path := path.names, input, hasOtherBrackets, isComment, isGlobal := path.isGlobal, offset := offsetOf attr }
+  { isInner, isUnsafe := hasSign "unsafe" attr, path := path.names, input, hasOtherBrackets, isComment, isGlobal := path.isGlobal, attr := some attr, offset := offsetOf attr }
 
 /-- An `InnerAttribute` or an `OuterAttribute`. -/
 def attributeOf (tree : Node) : Attribute :=
@@ -268,6 +273,20 @@ def Attribute.expanded (own : Attribute) : Checked (List Attribute) := do
     | _ => .refuse "cfg.cfg_attr.syntax" ⟨0, own.offset⟩
   | .error _ => .refuse "cfg.cfg_attr.syntax" ⟨0, own.offset⟩
 
+/-- The words that an attribute has in a file, which a procedural macro gets with the item that it's on. -/
+def Attribute.wordsInFile (own : Attribute) : List Word :=
+  let sign (text : String) : Word := grammar.classes.word { is := .PUNCTUATION, body := text, offset := own.offset }
+  match own.attr with
+  | some attr => [sign "#"] ++ (if own.isInner then [sign "!"] else []) ++ [sign "["] ++ attr.leaves ++ [sign "]"]
+  | none => []
+
+/-- "The first `TokenStream` parameter is the delimited token tree following the attribute's name but not including the outer delimiters. If the applied attribute contains only the attribute name or the
+attribute name followed by empty delimiters, the `TokenStream` is empty." (macro.proc.attribute.behavior) -/
+def Attribute.inputOfMacro (own : Attribute) : List Word :=
+  match own.input with
+  | .list words => words
+  | _ => []
+
 /-- The attributes of a form after `cfg_attr`, or nothing if a `cfg` is false: "If any predicate is false, the form is removed from the source code." (cfg.attr.effect) "If the predicates are
 true, the form is rewritten to not have the `cfg` attributes on it." They are taken one after the other, so that nobody looks at what stands behind a `cfg` that is false, and "the `cfg_attr` can
 expand to another `cfg_attr`" (cfg.cfg_attr.attribute-list). -/
@@ -298,6 +317,26 @@ def prunedAll : List Node → Checked (List Node)
     if isOfHead part && !(attributesOf part).isEmpty && (← active grammar options (attributesOf part)).isNone then return rest
     if [Name.Item, .AssociatedItem, .ExternalItem, .BlockExpression, .OuterAttribute, .InnerAttribute].any (isA · part) then return part :: rest
     return (← pruned part) :: rest
+end
+
+mutual
+/-- The words of a tree as far as it's compiled: "If the predicates are true, the form is rewritten to not have the `cfg` attributes on it" (cfg.attr.effect), and if not, it's gone. -/
+def configured : Node → Checked (List Word)
+  | .leaf word => .ok [word]
+  | .node n parts => do
+    let own := attributesOf (.node n parts)
+    if !own.isEmpty && (← active grammar options own).isNone then return []
+    configuredAll false parts
+
+/-- `isGone` says that the part in front isn't compiled, and then the comma behind it isn't either. -/
+def configuredAll (isGone : Bool) : List Node → Checked (List Word)
+  | [] => .ok []
+  | part :: parts => do
+    if isGone && (wordOf? part).any (·.hasText ",") then return ← configuredAll false parts
+    let own ← if isA .OuterAttribute part || isA .InnerAttribute part then
+        return ((← active grammar options [attributeOf part]).getD []).flatMap (·.wordsInFile grammar) ++ (← configuredAll false parts)
+      else configured part
+    return own ++ (← configuredAll (own.isEmpty && !(attributesOf part).isEmpty) parts)
 end
 
 /-- The attributes of a crate, and whether its contents are compiled. "When a crate-level `cfg` has a false predicate, the crate itself still exists. Any crate attributes preceding the `cfg` are kept,

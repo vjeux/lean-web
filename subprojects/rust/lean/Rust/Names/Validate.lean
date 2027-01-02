@@ -56,15 +56,21 @@ def World.wrongInImport (world : World) (id : Nat) : List Wrong :=
         | .yes (_, [], wrong) => some (wrong.filter fun (rule, _) => rule != "vis.access")
         | _ => none
       if results.any List.isEmpty then [] else (results.head?).getD []
-    ambiguous ++ parent ++ onTheWay
+    /- "The names `cfg` and `cfg_attr` are reserved in the macro attribute sub-namespace." (names.resolution.expansion.macros.reserved-names/1) -/
+    let reserved := if !reservedAttributes.contains use.name then [] else match world.followPath use.module use.scope use.path .macro true with
+      | .yes (found, [], _) => if world.isAttribute found.res || world.isDerive found.res then [("names.resolution.expansion.macros.reserved-names", use.offset)] else []
+      | _ => []
+    ambiguous ++ parent ++ onTheWay ++ reserved
 
 /-- The macro that an invocation stands for now that all is there, and what is wrong with it. -/
 def World.wrongInInvocation (world : World) (own : Invocation) : List Wrong :=
   match own.path.names, own.path.isGlobal with
   | [name], false =>
     let (module, scope) := world.siteOf name.mark own.module own.scope
-    let wanted : Res → Bool := if world.isDerive (.macro own.found) then world.isDerive else world.isBang
-    let all := world.textualAt name own.module own.scope ++ world.candidates .macro wanted none world.modules.size module scope { name with mark := 0 }
+    let wanted : Res → Bool := if world.isDerive (.macro own.found) then world.isDerive else if world.isAttribute (.macro own.found) then world.isAttribute else world.isBang
+    /- "When an attribute is resolved, any bang-style macros in scope will be ignored." (names.namespaces.sub-namespaces.intro/2) -/
+    let textual := if world.isBang (.macro own.found) then world.textualAt name own.module own.scope else []
+    let all := textual ++ world.candidates .macro wanted none world.modules.size module scope { name with mark := 0 }
     match world.ambiguity? own.expansion all with
     | some rule => [(rule, own.offset)]
     | none => match all with

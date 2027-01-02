@@ -127,7 +127,7 @@ def World.ofLanguage? (world : World) (space : Space) (name : String) : Option R
     else if derivesOfPrelude.contains name then
       (world.macros.findIdx? fun own => match own.body with
         | .builtin other => other == name
-        | .rules _ => false).map .macro
+        | _ => false).map .macro
     else none
   | .value => none
 
@@ -387,13 +387,18 @@ def World.isBang (world : World) : Res → Bool
   | .macro id => match (world.macros[id]!).body with
     | .builtin name => !builtinDerives.contains name && !builtinAttributes.contains name
     | .rules _ => true
+    | .procedural flavor _ _ => flavor == .function
   | _ => false
 
 def World.isDerive (world : World) : Res → Bool
   | .macro id => match (world.macros[id]!).body with
     | .builtin name => builtinDerives.contains name
     | .rules _ => false
+    | .procedural flavor _ _ => flavor == .derive
   | _ => false
+
+/-- The names that no attribute macro can have (names.resolution.expansion.macros.reserved-names/1). -/
+def reservedAttributes : List String := ["cfg", "cfg_attr"]
 
 /-- The attributes that the library exports as macros (attributes.derive.stdlib, attributes.testing.test.stdlib, runtime.global_allocator.stdlib). They are names of the language, too, where no prelude is. -/
 def attributeMacros : List String := ["derive", "test", "global_allocator"]
@@ -402,6 +407,7 @@ def World.isAttribute (world : World) : Res → Bool
   | .macro id => match (world.macros[id]!).body with
     | .builtin name => builtinAttributes.contains name
     | .rules _ => false
+    | .procedural flavor _ _ => flavor == .attribute
   | .attribute _ => true
   | _ => false
 

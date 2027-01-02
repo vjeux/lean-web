@@ -38,7 +38,7 @@ def seek (module : ModId) (scope : ScopeId) (path : Path) (kind : Wanted := .ban
     if !path.isGlobal then
       let (site, inner) := world.siteOf name.mark module scope
       /- "Macros are split into two sub-namespaces": `macro_rules!` defines no attributes (names.resolution.expansion.macros.intro). -/
-      match if kind == .attribute then .ok none else world.textual name.name world.scopes.size inner with
+      match if kind != .bang then .ok none else world.textual name.name world.scopes.size inner with
       | .ok (some id) => return .found id
       | .error _ => return .wait
       | .ok none =>
@@ -144,6 +144,20 @@ def select (grammar : Ready.Grammar) (options : List Option') (offset : Nat) (is
   let some (_, payload) := arms.find? (·.1) | .refuse "cfg.cfg_select.fallthrough" ⟨0, offset⟩
   if arms.all fun (_, payload) => isValid payload then return payload else .refuse "cfg.cfg_select.well-formed" ⟨0, offset⟩
 
+/-- Call the function of a procedural macro: "As functions, they must either return syntax, panic, or loop endlessly." (macro.proc.result/1) "Panics are caught by the compiler and are turned into a compiler
+error." (macro.proc.result/3) "The first is to panic." (macro.proc.error/2) What comes back stands where it's invoked, and "Procedural macros are unhygienic" (macro.proc.hygiene/1): "they behave as if the
+output token stream was simply written inline to the code it's next to" (macro.proc.hygiene/2). So the words that the macro writes itself have the mark that the name of the macro has there, and the others
+keep theirs. -/
+def runProcedural (id : MacroId) (grammar : Ready.Grammar) (function : ItemId) (path : Path) (arguments : List (List Word)) (offset : Nat) : M (List Word) := do
+  let world ← get
+  /- "The macros may not be used from the crate where they are defined, and can only be used when imported in another crate." (macro.proc.def/2) -/
+  if (world.macros[id]!).crate + 1 == world.crates.size then refuse "macro.proc.def" offset
+  let mark := (path.names.getLast?.map (·.mark)).getD 0
+  match world.run function mark (arguments.map Macro.treesOf) with
+  | .returned trees => return Macro.wordsOf grammar.classes trees
+  | .panicked => refuse "macro.proc.result" offset
+  | .isOpen => ofChecked (.unsupported "macro.proc.intro" ⟨0, offset⟩)
+
 /-- Expand an invocation whose macro was found, and collect what comes out: "a macro invocation expands a macro at compile time and replaces the invocation with the result of the macro"
 (macro.invocation.intro). -/
 def expandOne (own : Pending) (id : MacroId) : M Unit := do
@@ -177,6 +191,10 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
       match rules.expand grammar own.words mark (if here.isLibrary then fun _ => none else wrongAsRead? (world.editionOf · own.module) false) with
       | .ok out => pure out
       | .error (rule, _) => refuse rule own.offset
+    /- "A function-like macro invocation of a function-like procedural macro will pass what is inside the delimiters of the macro invocation as the input `TokenStream` argument and replace the entire macro
+    invocation with the output `TokenStream` of the function." (macro.proc.proc_macro.behavior/1) "The output `TokenStream` must be a (possibly empty) set of items. These items are appended following the
+    input item within the same module or block." (macro.proc.derive.output/2, macro.proc.derive.output/3) -/
+    | .procedural _ function _, _ => runProcedural id grammar function own.path [own.words] own.offset
     | .builtin name, .derived item =>
       let mark ← newMarks id expansion [0]
       let world ← get
@@ -199,6 +217,29 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
     | other => other
   collected place trees
 
+/-- "Attribute macros can only be used on" (macro.proc.attribute.use-positions/1) "Items", "Items in `extern` blocks", "Inherent and trait implementations" and "Trait definitions", and here stands nothing else.
+"The item to which the attribute is applied is replaced by the zero or more items in the returned `TokenStream`." (macro.proc.attribute.behavior/4) The macro gets "the rest of the item, including other
+attributes on the item" (macro.proc.attribute.behavior/3). "For any outline modules present in the macro's input, only the tokens of the module declaration are passed" (macro.proc.attribute.outline-mod/1),
+and no file is read before. -/
+def expandAttribute (own : Pending) (id : MacroId) (function : ItemId) (place : Place') (tree : Node) (attributes : List Attribute) (number : Nat) : M Unit := do
+  let some invoking := attributes[number]? | return
+  /- "Attribute macros cannot be used as an inner attribute." (macro.proc.attribute.inner/1) -/
+  if invoking.isInner then refuse "macro.proc.attribute.inner" own.offset
+  /- "An attribute macro is invoked using an attribute of the form `#[SimplePath]`, or `#[SimplePath DelimitedTokenTree]`" (macros.fls_rzn48xylk4yj/1). -/
+  if let .value _ := invoking.input then refuse "macros.fls_rzn48xylk4yj" own.offset
+  let grammar ← grammarOfModule own.module
+  let others := (attributes.zipIdx.filter fun (one, i) => i != number && !one.isInner).map (·.1)
+  let inside := ((partsOf tree).filter fun part => !isA .OuterAttribute part).flatMap (·.leaves)
+  let words ← runProcedural id grammar function own.path [invoking.inputOfMacro, others.flatMap (·.wordsInFile grammar) ++ inside] own.offset
+  let expansion ← newExpansion own.expansion
+  let trees ← readAt grammar place words own.offset
+  let world ← get
+  if !(world.crateAt own.module).isLibrary then
+    if let some (rule, _) := wrongAsReadIn? (world.editionOf · own.module) (world.isTrait place) trees then refuse rule own.offset
+  modify fun world => { world with inside := expansion }
+  let scope ← collectAll deep own.module place own.scope trees
+  modify fun world => { world with inside := 0, slots := world.slots.set! own.slot (some scope), hasNews := true }
+
 /-- "The maximum depth for potentially infinitely-recursive compile-time operations like macro expansion or auto-dereference", which the attribute `recursion_limit` sets, and `rustc` takes 128 without
 one (attributes.limits.recursion_limit). -/
 def recursionLimit (attributes : List Attribute) : Nat :=
@@ -215,6 +256,24 @@ def goOnWith (own : Pending) (name : String) : M Unit := do
   let scope ← collectWith (collectAll deep) own.module place own.scope tree attributes
   modify fun world => { world with inside := 0, slots := world.slots.set! own.slot (some scope), hasNews := true }
 
+/-- Go on with an item whose attribute turned out to be a helper of a derive macro behind it: "`rustc` currently allows derive helpers to be used before the macro that introduces them."
+(macro.proc.derive.attributes.scope/2) -/
+def goOnWithHelper (own : Pending) : M Unit := do
+  let .attributed place tree attributes number := own.place | return
+  let attributes := attributes.mapIdx fun i one => if i == number then { one with isHelper := true } else one
+  modify fun world => { world with inside := own.expansion }
+  let scope ← collectWith (collectAll deep) own.module place own.scope tree attributes
+  modify fun world => { world with inside := 0, slots := world.slots.set! own.slot (some scope), hasNews := true }
+
+/-- Whether a derive macro on the same item has the attribute that an invocation is as a helper: one that stands behind it, or any of them. -/
+def isHelperOf (own : Pending) (isBehind : Bool) : M Bool := do
+  let .attributed _ _ attributes number := own.place | return false
+  let [name] := own.path.names | return false
+  let grammar ← grammarOfModule own.module
+  let world ← get
+  let derives := (attributes.zipIdx.filter fun (_, i) => !isBehind || number < i).map (·.1)
+  return !own.path.isGlobal && ((helpersOf world grammar own.module own.scope derives).filter (· != "default")).contains name.name
+
 /-- Expand what can be expanded, in the order of the text. Macros may be invoked in "`macro_rules` transcribers" (macro.invocation.nested), too, so what comes out is expanded again. What an invocation has written comes before what stands behind it, since it can define macros for that. Those whose macro can't be found yet
 are tried again once all others are done, until none gets on: these are left. Says whether any was expanded. -/
 def expandAll : (most : Nat) → (work : List Pending) → (waiting : Array Pending) → (hasMoved hasAny : Bool) → M (Array Pending × Bool)
@@ -226,7 +285,13 @@ def expandAll : (most : Nat) → (work : List Pending) → (waiting : Array Pend
       | .attributed .. => .attribute
       | _ => .bang
     match ← seek own.module own.scope own.path kind with
-    | .wait => expandAll most work (waiting.push own) hasMoved hasAny
+    | .wait =>
+      if !(← isHelperOf own false) then return ← expandAll most work (waiting.push own) hasMoved hasAny
+      isSure
+      goOnWithHelper own
+      let more := (← get).pending.toList
+      modify fun world => { world with pending := #[] }
+      expandAll most (more ++ work) waiting true true
     | .language name =>
       isSure
       goOnWith own name
@@ -239,10 +304,14 @@ def expandAll : (most : Nat) → (work : List Pending) → (waiting : Array Pend
       let crate := world.crates[(world.modules[own.module]!).crate]!
       if recursionLimit crate.attributes ≤ own.depth then refuse "attributes.limits.recursion_limit.intro" own.offset
       modify fun world => { world with invocations := world.invocations.push { module := own.module, scope := own.scope, path := own.path, expansion := own.expansion, found := id, offset := own.offset } }
-      if own.place matches .attributed .. then goOnWith own (match (world.macros[id]!).body with
-        | .builtin name => name
-        | .rules _ => "")
-      else expandOne own id
+      match own.place, (world.macros[id]!).body with
+        | .attributed place tree attributes number, .procedural _ function _ =>
+          /- "Such derive helpers used out of order may not shadow other attribute macros." (macro.proc.derive.attributes.scope/3) -/
+          if ← isHelperOf own true then refuse "macro.proc.derive.attributes.scope" own.offset
+          expandAttribute own id function place tree attributes number
+        | .attributed .., .builtin name => goOnWith own name
+        | .attributed .., .rules _ => goOnWith own ""
+        | _, _ => expandOne own id
       let more := (← get).pending.toList.map fun one => { one with depth := own.depth + 1 }
       modify fun world => { world with pending := #[] }
       expandAll most (more ++ work) waiting true true
@@ -274,16 +343,26 @@ structure Source where
   options : List Option' := linux.options
   /-- The crates that are "provided to the compiler (as with the `--extern` flag with `rustc`)" (names.preludes.extern.intro). -/
   externs : List String := []
+  /-- "If one or more command line flags are specified, all `crate_type` attributes will be ignored in favor of only building the artifacts specified by command line." (link.type/2) -/
+  crateType : Option String := none
 
 /-- Load a crate: its files, its modules, its items, with all macros that stand for items expanded. -/
 def loadCrate (source : Source) : M Nat := do
   let before ← get
   let (firstImport, firstInvocation, firstImplementation) := (before.imports.size, before.invocations.size, before.implementations.size)
   let number := before.crates.size
-  let options := source.options ++ if source.isLibrary then linux.libraryOptions else []
-  let crate : Crate := { name := source.name, root := 0, edition := source.edition, isLibrary := source.isLibrary, options, hasStd := source.name == "std" }
+  /- "`--crate-type=proc-macro`, `#![crate_type = "proc-macro"]`" (link.proc-macro/1): the attribute counts where no flag says it (link.type/2), and it stands in no `cfg_attr`
+  (cfg.cfg_attr.attr-restriction), so it's there before any condition is asked. "The compiler will automatically set the `proc_macro` configuration option." (link.proc-macro/3) "Set when the crate being
+  compiled is being compiled with the `proc_macro` crate type." (cfg.proc_macro/1) -/
+  let plain := source.options ++ if source.isLibrary then linux.libraryOptions else []
+  let crate : Crate := { name := source.name, root := 0, edition := source.edition, isLibrary := source.isLibrary, options := plain, hasStd := source.name == "std" }
   let grammar ← grammarOf source.edition source.isLibrary
   let tree ← readSource crate source.file
+  let isProcMacro := match source.crateType with
+    | some type => type == "proc-macro"
+    | none => (attributesOf tree).any fun own => own.is "crate_type" && own.text? == some "proc-macro"
+  let options := plain ++ if isProcMacro then [("proc_macro", none)] else []
+  let crate := { crate with options, isProcMacro }
   let (attributes, isThere) ← ofChecked (activeInCrate grammar options (attributesOf tree))
   /- The language with a feature that isn't stable is another one (spec 073 DEC-8). -/
   if !source.isLibrary then

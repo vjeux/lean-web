@@ -202,22 +202,34 @@ def valueAt (place : Nat) (ref : Ref) (own : List Segment) : I TExpr := do
     | _ => opened "expr.path.intro" place
   | _ => opened "expr.path.intro" place
 
-/-- A name behind a primitive type: "associated items … are not in scope" by their names alone, and a path `T::name` finds those of the type and of traits (names.scopes.associated-items.scope). If nothing that could be
-meant has the name there is none: "constructors are not associated to the type (e.g. `bool::true`)" (type.bool.use-in-lazy-operator/3). -/
-def associatedOf (place : Nat) (type : Typ) (name : String) : I TExpr := do
+/-- What an associated item of a type is, by its name: "An inherent implementation … associates the contained items to the implementing type" and the path to one "is any path to the implementing type, followed by
+the associated item's identifier as the final path component" (items.impl.inherent.associated-items/1, items.impl.inherent.associated-item-path/1). "For each inherent implementation in the set of inherent
+implementations of the trait or type where the implementing type unifies with the trait or type", "Try to locate a visible constant or a visible function in the inherent implementation whose name matches"
+(entities-and-resolution.fls_bcqe13q696zg/1, entities-and-resolution.fls_3sceutaqpqha/1). "Associated items are not scoped and can only be referred to by using a path leading from the type or trait they are
+associated with" (names.scopes.associated-items.scope/1), and a name that none of them has refers to nothing: "constructors are not associated to the type (e.g. `bool::true`)"
+(type.bool.use-in-lazy-operator/3). Those of traits aren't written yet, nor those of an implementation with parameters. -/
+def associatedOf (place : Nat) (type : Typ) (name : Ident) (own : List Segment) : I TExpr := do
   if !(type.isScalar || type matches .data ..) then return ← opened "names.resolution.type-relative" place
   let world := (← get).world
-  for own in world.items do
-    if own.name.name == name then
-      if let some owner := own.owner then
+  let mut mayBeElsewhere := false
+  let mut hidden := false
+  for (item, id) in world.items.zipIdx do
+    if item.name.name == name.name then
+      if let some owner := item.owner then
         match (world.items[owner]!).kind with
         | .impl => match ← declaredOf owner with
-          | some (.impl _ _ _ _ _ of) => match ← head (← typeOf deep of) with
-            | .param _ | .unknown | .var _ => return ← opened "names.resolution.type-relative" place
-            | of => if ← mayBe of type then return ← opened "names.resolution.type-relative" place
-          | _ => return ← opened "names.resolution.type-relative" place
-        | .trait _ | .traitAlias => return ← opened "names.resolution.type-relative" place
-        | _ => continue
+          | some (.impl generics _ _ _ none of) =>
+            let of ← typeOf deep of
+            if !(← mayBe of type) then continue
+            if !generics.params.isEmpty || !(← same of type) then mayBeElsewhere := true
+            else if !(world.isVisible item.vis (← get).module) then hidden := true
+            else return ← valueAt place (.item id) own
+          | _ => mayBeElsewhere := true
+        | .trait _ | .traitAlias => mayBeElsewhere := true
+        | _ => pure ()
+  if mayBeElsewhere then return ← opened "names.resolution.type-relative" place
+  /- "An item is private … may be accessed by the current module and its descendants." (vis.access) -/
+  if hidden then refuse "vis.access" place
   refuse "names.scopes.associated-items.scope" place
 
 /-- Read something in an unsafe context, if that is one. -/
@@ -308,11 +320,12 @@ def plain : (most : Nat) → Expr → Option Typ → I TExpr
         | _ => .isOpen)
     | .local id => node (((← get).locals[id]?).getD .unknown) (.local id)
     | .path (.resolved (.primitive name) _ [one]) => match primitive? name with
-      | some type => associatedOf place type one.name.name
+      | some type => associatedOf place type one.name [one]
       | none => opened "names.resolution.type-relative" place
-    | .path (.resolved (.item id) _ [one]) => match ← kindOfItem id with
-      | .struct | .union => associatedOf place (.data id []) one.name.name
+    | .path (.resolved (.item id) own [one]) => match ← kindOfItem id with
+      | .struct | .union | .enum _ => associatedOf place (← typeOf deep (.path (.resolved (.item id) own []))) one.name [one]
       | _ => opened "names.resolution.type-relative" place
+    | .path (.resolved (.selfOf id) own [one]) => associatedOf place (← typeOf deep (.path (.resolved (.selfOf id) own []))) one.name [one]
     | .path (.resolved ref segments []) => valueAt place ref segments
     /- "`!` | Bitwise NOT | Logical NOT" and "`-` | Negation* | | Negation", where "Only for signed integer types" (expr.negate.results). -/
     | .not of =>
