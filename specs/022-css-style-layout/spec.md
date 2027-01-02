@@ -97,7 +97,7 @@ The CSS Working Group's specifications, each at its latest published version (sp
 | FR5 | `Web.CssCascade.nothing_is_wrong`, `suite css`, `suite operations/cascade`, `suite operations/variables` and `suite css/shorthands` (what three browsers answer to our own pages); `TODO suite wpt/css/css-cascade`, `TODO suite wpt/css/css-variables`; `TODO suite wpt/css/css-values`; `TODO theorem Css.cascade_order` | conformance, proof |
 | FR6 | `TODO only_layout_reads_after_writes_force_layout`; `TODO theorem Css.invalidation_sound` | unit, proof |
 | FR7 | `suite pages` (`boxes`, `blocks`, `things` and `sentences`: where the boxes of blocks are, beside three browsers); `TODO suite wpt/css/css-display`, `TODO suite wpt/css/css-lists`, `TODO suite wpt/css/css-content` | conformance |
-| FR8 | `suite pages` (blocks, floats, clearance and margins that collapse); `TODO suite wpt/css/css-flexbox`, `TODO suite wpt/css/css-grid`, `TODO suite wpt/css/css-position`, `TODO suite wpt/css/CSS2`; `TODO suite wpt/mathml` | conformance |
+| FR8 | `suite pages` (blocks, floats, clearance and margins that collapse); `suite layout` (the 2,752 pages that web-platform-tests has for them in `css/CSS2/`, beside three browsers); `TODO suite wpt/css/css-flexbox`, `TODO suite wpt/css/css-grid`, `TODO suite wpt/css/css-position`, `TODO suite wpt/css/CSS2`; `TODO suite wpt/mathml` | conformance |
 | FR9 | `suite pages` (widths, heights and edges of blocks); `TODO suite wpt/css/css-sizing`, `TODO suite wpt/css/css-box` | conformance |
 | FR10 | `TODO suite wpt/css/css-overflow`, `TODO suite wpt/css/css-break`, `TODO suite wpt/css/css-writing-modes` | conformance |
 | FR11 | `TODO suite wpt/css/css-text`, `TODO suite wpt/css/css-fonts`; `TODO ahem_metrics_exact` | conformance, unit |

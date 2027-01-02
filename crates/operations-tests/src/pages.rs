@@ -32,13 +32,20 @@ const OF_A_LANDING: usize = 60;
 
 /// A file of a page: where it is beside the page, its type, and what is in it.
 #[derive(Clone, Debug, PartialEq, Serialize)]
-struct File(String, String, String);
+pub struct File(String, String, String);
+
+impl File {
+    /// A page alone.
+    pub fn html(text: String) -> File {
+        File("index.html".into(), "text/html; charset=utf-8".into(), text)
+    }
+}
 
 /// A page by its name. Its first file is the page itself.
 #[derive(Debug, PartialEq)]
-struct Page {
-    name: String,
-    files: Vec<File>,
+pub struct Page {
+    pub name: String,
+    pub files: Vec<File>,
 }
 
 /// The type that a server gives a file of this name.
@@ -86,8 +93,8 @@ fn read(text: &str) -> Result<Vec<Page>> {
 
 /// What a page shows, as a browser says it and our program.
 #[derive(Debug, Deserialize)]
-struct Shown {
-    printed: Vec<String>,
+pub struct Shown {
+    pub printed: Vec<String>,
     /// The classes of the errors that nobody caught, or what is no error as text.
     errors: Vec<String>,
     tree: String,
@@ -168,7 +175,7 @@ impl Suite for Pages {
     }
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
-        judge(&case.expected, answer)
+        judged(&case.expected, answer, Shown::line)
     }
 
     /// spec 022 FR5: what is worked out once for each text changes no answer. The cycle sees to that, and to most of the pages that a program has made (FR8), for each page takes seconds.
@@ -180,14 +187,15 @@ impl Suite for Pages {
     }
 }
 
-fn judge(expected: &Value, answer: &Value) -> Verdict {
+/// What is said of an answer, beside what three browsers show. `line` is what counts of it.
+pub fn judged(expected: &Value, answer: &Value, line: impl Fn(&Shown) -> String) -> Verdict {
     let name = expected["name"].as_str().unwrap_or_default();
     let said = |status, why: String| Verdict { status, why: excerpt(&format!("“{name}” {why}")) };
     let Ok(ours) = Shown::deserialize(answer) else {
         let why = answer["stopped"].as_str().unwrap_or("no answer that can be read");
         return said(Status::Crash, format!("stops: {why}"));
     };
-    let ours = ours.line();
+    let ours = line(&ours);
     let shown: Vec<&str> =
         expected["shown"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
     if shown.contains(&&*ours) {
@@ -238,28 +246,41 @@ pub fn ask(folder: &Path, directories: &[&str]) -> Result<()> {
         .filter(|(topic, _)| only.is_empty() || only.contains(&topic.as_str()))
         .map(|(topic, path)| Ok((topic, pages_of(&path)?)))
         .collect::<Result<_>>()?;
-    let mut asked: Vec<Script> = topics
-        .iter()
-        .map(|(_, pages)| pages.iter().map(|page| (page.name.clone(), None)).collect())
-        .collect();
+    let asked = asked(&topics, directories, Shown::line)?;
+    for ((topic, _), script) in topics.iter().zip(&asked) {
+        write(&folder.join(ANSWERS).join(format!("{topic}.txt")), script)?;
+    }
+    Ok(())
+}
+
+/// The file of answers to some pages.
+pub fn write(path: &Path, script: &Script) -> Result<()> {
+    let text = answers::print(script);
+    ensure!(answers::read(&text)? == *script, "{} would not say what the browsers show", path.display());
+    std::fs::write(path, text).with_context(|| format!("writing {}", path.display()))
+}
+
+/// How many browsers of one kind open pages beside each other.
+const BESIDE: usize = 12;
+
+/// What three browsers show for the pages of each topic. `line` is what is kept of it.
+pub fn asked(
+    topics: &[(String, Vec<Page>)],
+    directories: &[&str],
+    line: impl Fn(&Shown) -> String + Sync,
+) -> Result<Vec<Script>> {
+    let all: Vec<(&str, &Page)> =
+        topics.iter().flat_map(|(topic, pages)| pages.iter().map(move |page| (&**topic, page))).collect();
+    let mut shown: Vec<[String; BROWSERS.len()]> = vec![Default::default(); all.len()];
     for (at, name) in BROWSERS.iter().enumerate() {
         let directory = directories.iter().find_map(|one| one.strip_prefix(&format!("{name}=")));
         let directory = directory.with_context(|| format!("where is {name}? `{name}=<directory>`"))?;
-        let there = There::default();
-        let site = Site::new(OPENED).with({
-            let there = Arc::clone(&there);
-            move |request: &Request| {
-                let files = there.lock().unwrap_or_else(PoisonError::into_inner);
-                match files.get(request.path.trim_start_matches('/')) {
-                    Some((kind, body)) => Response::new(kind, body.as_bytes()),
-                    None => Response::status(404),
-                }
-            }
-        });
-        let limits = Limits { steps: 0, time: Duration::from_secs(30), memory: 8_192 };
-        let mut browser = Browser::new(Kind::named(name)?, Path::new(directory), site, limits);
-        for ((topic, pages), script) in topics.iter().zip(&mut asked) {
-            for (page, (_, shown)) in pages.iter().zip(script) {
+        // Each has every twelfth page, so that the slow ones of a topic are not all with one of them.
+        let some = |first: usize| -> Result<Vec<(usize, String)>> {
+            let there = There::default();
+            let mut browser = browser_of(name, Path::new(directory), &there)?;
+            let own = all.iter().enumerate().skip(first).step_by(BESIDE);
+            let show = |(i, (topic, page)): (usize, &(&str, &Page))| {
                 let files = page
                     .files
                     .iter()
@@ -269,17 +290,41 @@ pub fn ask(folder: &Path, directories: &[&str]) -> Result<()> {
                 let Outcome::Answer(said) = said else {
                     bail!("{name} on “{}” of {topic}: {said:?}", page.name)
                 };
-                shown.get_or_insert_default()[at] = said.line();
+                Ok((i, line(&said)))
+            };
+            own.map(show).collect()
+        };
+        let parts: Vec<Result<Vec<(usize, String)>>> = std::thread::scope(|scope| {
+            let going: Vec<_> =
+                (0..BESIDE.min(all.len())).map(|first| scope.spawn(move || some(first))).collect();
+            going.into_iter().map(|one| one.join().expect("no thread panicked")).collect()
+        });
+        for part in parts {
+            for (i, said) in part? {
+                shown[i][at] = said;
             }
         }
-        println!("{name}: {} pages", topics.iter().map(|(_, pages)| pages.len()).sum::<usize>());
+        println!("{name}: {} pages", all.len());
     }
-    for ((topic, _), script) in topics.iter().zip(&asked) {
-        let text = answers::print(script);
-        ensure!(answers::read(&text)? == *script, "the file of {topic} would not say what the browsers show");
-        std::fs::write(folder.join(ANSWERS).join(format!("{topic}.txt")), text)?;
-    }
-    Ok(())
+    let mut shown = shown.into_iter();
+    let with_what_they_show = |(_, pages): &(String, Vec<Page>)| {
+        pages.iter().map(|page| (page.name.clone(), shown.next())).collect()
+    };
+    Ok(topics.iter().map(with_what_they_show).collect())
+}
+
+/// A browser that opens a page by its address, whose files are `there` then.
+fn browser_of(name: &str, directory: &Path, there: &There) -> Result<Browser> {
+    let there = Arc::clone(there);
+    let site = Site::new(OPENED).with(move |request: &Request| {
+        let files = there.lock().unwrap_or_else(PoisonError::into_inner);
+        match files.get(request.path.trim_start_matches('/')) {
+            Some((kind, body)) => Response::new(kind, body.as_bytes()),
+            None => Response::status(404),
+        }
+    });
+    let limits = Limits { steps: 0, time: Duration::from_secs(30), memory: 8_192 };
+    Ok(Browser::new(Kind::named(name)?, directory, site, limits))
 }
 
 #[cfg(test)]
@@ -312,7 +357,7 @@ mod tests {
         let page =
             |printed: &[&str]| json!({ "printed": printed, "errors": ["Error"], "tree": "<html>\n</html>" });
         let expected = json!({ "name": "one", "shown": ["a ⏎ b ⏎ Error uncaught ⏎ <html>↵</html>", "b ⏎ <p>", "b ⏎ <p>"] });
-        let status = |answer: &Value| judge(&expected, answer).status;
+        let status = |answer: &Value| judged(&expected, answer, Shown::line).status;
         assert_eq!(status(&page(&["a", "b"])), Status::Pass);
         assert_eq!(status(&page(&["b", "a"])), Status::Fail);
         assert_eq!(status(&json!({ "stopped": "stuck" })), Status::Crash);

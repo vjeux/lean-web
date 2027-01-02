@@ -92,8 +92,15 @@ def «TheLengthInPixelsWithin» : Alg :=
         .if_ 0x01 (.isA (.var n%"value") (.record n%"dimension"))
           [
             .return_ 0x0100
-              (.call n%"InUnitsOfLayout" [.call n%"AsABinary32" [.field (.var n%"value") n%"value"]])]
-          [],
+              (.call n%"InUnitsOfLayout"
+                [
+                  .prim .max
+                    [
+                      .lit (.math (-33554430) 1),
+                      .prim .min
+                        [
+                          .lit (.math 33554428 1),
+                          .call n%"AsABinary32" [.field (.var n%"value") n%"value"]]]])] [],
         .if_ 0x02 (.isA (.var n%"value") (.record n%"percentage"))
           [
             .return_ 0x0200
@@ -138,19 +145,40 @@ def «InUnitsOfLayout» : Alg :=
         .if_ 0x01 (.compare .lt (.var n%"number") (.lit (.math 0 1)))
           [
             .return_ 0x0100
-              (.prim .sub
+              (.call n%"InTheRangeOfLayout"
                 [
-                  .lit (.math 0 1),
-                  .prim .div
+                  .prim .sub
                     [
-                      .prim .floor
+                      .lit (.math 0 1),
+                      .prim .div
                         [
-                          .prim .mul
-                            [.prim .sub [.lit (.math 0 1), .var n%"number"], .lit (.math 64 1)]],
-                      .lit (.math 64 1)]])] [],
+                          .prim .floor
+                            [
+                              .prim .mul
+                                [.prim .sub [.lit (.math 0 1), .var n%"number"], .lit (.math 64 1)]],
+                          .lit (.math 64 1)]]])] [],
         .return_ 0x02
-          (.prim .div
-            [.prim .floor [.prim .mul [.var n%"number", .lit (.math 64 1)]], .lit (.math 64 1)])] }
+          (.call n%"InTheRangeOfLayout"
+            [
+              .prim .div
+                [.prim .floor [.prim .mul [.var n%"number", .lit (.math 64 1)]], .lit (.math 64 1)]])] }
+
+def «InTheRangeOfLayout» : Alg :=
+  { id := n%"InTheRangeOfLayout",
+    clause := n%"10.2",
+    params := [{ name := n%"number" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.prim .max
+            [
+              .lit (.math (-33554432) 1),
+              .prim .min
+                [
+                  .prim .sub
+                    [.lit (.math 33554432 1), .prim .div [.lit (.math 1 1), .lit (.math 64 1)]],
+                  .var n%"number"]])] }
 
 def «AsABinary32» : Alg :=
   { id := n%"AsABinary32",
@@ -159,14 +187,24 @@ def «AsABinary32» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
+        .let_ 0x01 n%"largest"
+          (.call n%"TheLargestNumberSupported" [.lit (.string u%""), .lit (.string u%"<number>")]),
+        .return_ 0x02
           (.prim .toMath
             [
               .prim .numberOf
                 [
                   .prim .convert
                     [
-                      .prim .convert [.prim .toNumber [.var n%"number"], .lit (.enum n%"binary32")],
+                      .prim .convert
+                        [
+                          .prim .toNumber
+                            [
+                              .prim .max
+                                [
+                                  .prim .sub [.lit (.math 0 1), .var n%"largest"],
+                                  .prim .min [.var n%"largest", .var n%"number"]]],
+                          .lit (.enum n%"binary32")],
                       .lit (.enum n%"binary64")]]])] }
 
 def «StopAtAKeyword» : Alg :=
@@ -267,18 +305,21 @@ def «GiveABlockItsWidth» : Alg :=
         .if_ 0x04 (.is (.var n%"width") (.lit (.enum n%"auto")))
           [
             .set 0x0401 (.field (.var n%"box") n%"width")
-              (.call n%"NoLessThanZero"
+              (.call n%"InTheRangeOfLayout"
                 [
-                  .prim .sub
+                  .call n%"NoLessThanZero"
                     [
                       .prim .sub
                         [
                           .prim .sub
                             [
-                              .var n%"whole",
-                              .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 3 1)]],
-                          .call n%"TheEdgesAtTheSidesOf" [.var n%"box"]],
-                      .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 1 1)]]]),
+                              .prim .sub
+                                [
+                                  .var n%"whole",
+                                  .call n%"ItemAt"
+                                    [.field (.var n%"box") n%"margins", .lit (.math 3 1)]],
+                              .call n%"TheEdgesAtTheSidesOf" [.var n%"box"]],
+                          .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 1 1)]]]]),
             .set 0x0402 (.var n%"width") (.field (.var n%"box") n%"width")] [],
         .set 0x05 (.field (.var n%"box") n%"width")
           (.call n%"WithinTheLimitsOf"

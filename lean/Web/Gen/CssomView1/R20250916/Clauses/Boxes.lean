@@ -141,17 +141,39 @@ def «TheBorderAreasOf» : Alg :=
       [
         .let_ 0x01 n%"out" (.list []),
         .forEach 0x02 n%"box" (.call n%"TheBoxesOnThePageOf" [.var n%"element"])
-          [
-            .act 0x0200 .append
-              [
-                .call n%"ADOMRect"
-                  [
-                    .field (.var n%"box") n%"x",
-                    .field (.var n%"box") n%"y",
-                    .call n%"TheWidthOfTheBorderBoxOf" [.var n%"box"],
-                    .call n%"TheHeightOfTheBorderBoxOf" [.var n%"box"]],
-                .var n%"out"]],
+          [.act 0x0200 .append [.call n%"ADOMRectOfABox" [.var n%"box"], .var n%"out"]],
         .return_ 0x03 (.var n%"out")] }
+
+def «ADOMRectOfABox» : Alg :=
+  { id := n%"ADOMRectOfABox",
+    clause := n%"dom-element-getclientrects",
+    params := [{ name := n%"box" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"left" (.call n%"AsABinary32" [.field (.var n%"box") n%"x"]),
+        .let_ 0x02 n%"top" (.call n%"AsABinary32" [.field (.var n%"box") n%"y"]),
+        .let_ 0x03 n%"right"
+          (.call n%"AsABinary32"
+            [
+              .prim .add
+                [
+                  .var n%"left",
+                  .call n%"AsABinary32" [.call n%"TheWidthOfTheBorderBoxOf" [.var n%"box"]]]]),
+        .let_ 0x04 n%"bottom"
+          (.call n%"AsABinary32"
+            [
+              .prim .add
+                [
+                  .var n%"top",
+                  .call n%"AsABinary32" [.call n%"TheHeightOfTheBorderBoxOf" [.var n%"box"]]]]),
+        .return_ 0x05
+          (.call n%"ADOMRect"
+            [
+              .var n%"left",
+              .var n%"top",
+              .call n%"AsABinary32" [.prim .sub [.var n%"right", .var n%"left"]],
+              .call n%"AsABinary32" [.prim .sub [.var n%"bottom", .var n%"top"]]])] }
 
 def «TheSmallestRectangleThatIncludes» : Alg :=
   { id := n%"TheSmallestRectangleThatIncludes",

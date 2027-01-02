@@ -46,3 +46,12 @@ together = 19000
 # Who is asked for their answers: three browsers with somebody before them.
 [package.metadata.examples]
 inputs = ["chromium", "firefox", "webkit"]
+
+# WPT's pages for the boxes of CSS 2, which the input `wpt-css` has (spec 022 FR8).
+[package.metadata.suites.layout]
+subsystem = "Web platform"
+runner = "lean-web-page"
+inputs = ["wpt-css"]
+seconds = 60
+megabytes = 4096
+together = 19000

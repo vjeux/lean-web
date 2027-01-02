@@ -593,7 +593,8 @@ What the Working Draft of Mar 12 2024 leaves open, and what holds here, the same
 | Place | What the text leaves open | What the engines do | Here |
 |---|---|---|---|
 | §5, `numeric-types`, how fine a length of the layout is | “The precision and supported range of numeric values in CSS is implementation-defined, and can vary based on the property or other context a value is used in” | Chromium and WebKit keep multiples of 1/64 pixel, cut towards zero, and work out a percentage with numbers of 32 bits: the rule here gives both engines' answers to 689 percentages and 300 lengths that are next to such a multiple. Firefox rounds to 1/60 pixel, and no length above 0 gets less than that | As Chromium and WebKit |
-| §5, `numeric-types`, how large a number can get | The same sentence | A length has 33554428 pixels at most in WebKit and nearly so in Chromium; an integer goes from −2^31 to 2^31 − 1 in all three | 33554428 pixels, and the largest number of 32 bits for the others |
+| §5, `numeric-types`, how large a number can get | The same sentence | A length that is written has 33554428 pixels at most in Chromium and WebKit, and a margin −33554430 at least in Chromium and −33554432 in WebKit. A place on the page or a sum of lengths is a number of 1/64 pixels in 32 bits in both, and stays at the largest or the smallest one. Firefox has 17895698 pixels for all of these. An integer goes from −2^31 to 2^31 − 1 in all three | As Chromium: 33554428 and −33554430 pixels for a length, and the largest number of 32 bits for the others |
+| §5, `numeric-types`, how exact a rectangle is | The same sentence | The edges of a `DOMRect` are numbers of binary32 in all three, and its width and its height are what lies between them: a box 0.015625 pixels wide at 262144 pixels from the left has the width 0, and one of 10 pixels at 33554432 has 8 | As Chromium and WebKit |
 
 ## CSS Overflow Module Level 3
 

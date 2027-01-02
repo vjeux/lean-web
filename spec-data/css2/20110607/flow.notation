@@ -139,24 +139,24 @@ prose 9.4.1: In a block formatting context, each box's left outer edge touches t
     let margins = flow.[[margins]]
     if flow.[[is at the top]] is false then
       set margins = TheMarginsAtTheTopOf(box, inside, flow.[[margins]], flow.[[y]], « », context)
-      set top = flow.[[y]] + TheWidthOfMarginsTogether(margins)
+      set top = InTheRangeOfLayout(flow.[[y]] + TheWidthOfMarginsTogether(margins))
       set box.[[has clearance]] = HasClearance(box, containing, x, top, « », context)
     if box.[[has clearance]] is true then
       set top = BelowTheFloatsToClear(box, top, context)
       set margins = TheMarginsAtTheTopOf(box, inside, NoMargins(), top, « », context)
       if EstablishesABlockFormattingContext(box) is true then set top = PlaceABoxBesideTheFloats(box, containing, x, top, context)
-      else set box.[[x]] = x + box.[[margins]][3]
-      set flow.[[y]] = top - TheWidthOfMarginsTogether(margins)
+      else set box.[[x]] = InTheRangeOfLayout(x + box.[[margins]][3])
+      set flow.[[y]] = InTheRangeOfLayout(top - TheWidthOfMarginsTogether(margins))
       set flow.[[is at the top]] = false
       set flow.[[has clearance]] = true
     else if EstablishesABlockFormattingContext(box) is true then perform PlaceABoxBesideTheFloats(box, containing, x, top, context)
-    else set box.[[x]] = x + box.[[margins]][3]
+    else set box.[[x]] = InTheRangeOfLayout(x + box.[[margins]][3])
     set box.[[y]] = top
     let below = LayOutTheContentsOf(box, context)
     if CollapsesThrough(box) is true then
       if flow.[[is at the top]] is false then set flow.[[margins]] = WithAnotherMargin(margins, box.[[margins]][2])
       return ~unused~
-    set flow.[[y]] = box.[[y]] + TheHeightOfTheBorderBoxOf(box)
+    set flow.[[y]] = InTheRangeOfLayout(box.[[y]] + TheHeightOfTheBorderBoxOf(box))
     set flow.[[margins]] = WithAnotherMargin(below, box.[[margins]][2])
     set flow.[[is at the top]] = false
     set flow.[[has clearance]] = false
@@ -165,12 +165,12 @@ prose 9.4.1: In a block formatting context, each box's left outer edge touches t
 helper 8.1: “The four border edges define the box's border box”: its height
 
   operation TheHeightOfTheBorderBoxOf(box)
-    return box.[[height]] + TheEdgesAboveAndBelow(box)
+    return InTheRangeOfLayout(box.[[height]] + TheEdgesAboveAndBelow(box))
 
 helper 8.1: “The four border edges define the box's border box”: its width
 
   operation TheWidthOfTheBorderBoxOf(box)
-    return box.[[width]] + TheEdgesAtTheSidesOf(box)
+    return InTheRangeOfLayout(box.[[width]] + TheEdgesAtTheSidesOf(box))
 
 prose 10.6.3: If 'margin-top', or 'margin-bottom' are 'auto', their used value is 0. If 'height' is 'auto', the height depends on whether the element has any block-level children and whether it has padding or borders:
 

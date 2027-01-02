@@ -10,20 +10,21 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"Element.getClientRects" «Element.getClientRects»
-    (.node n%"TheClientRectsOf" «TheClientRectsOf»
+  .node n%"get Window.innerWidth" «get Window.innerWidth»
+    (.node n%"TheBorderAreasOf" «TheBorderAreasOf»
       (.node n%"ADOMRectList" «ADOMRectList» (.node n%"ADOMRect" «ADOMRect» .leaf .leaf)
-        (.node n%"TheBorderAreasOf" «TheBorderAreasOf» .leaf .leaf))
-      (.node n%"HasAnAssociatedBox" «HasAnAssociatedBox»
-        (.node n%"GetTheBoundingBox" «GetTheBoundingBox» .leaf .leaf)
-        (.node n%"get Window.innerWidth" «get Window.innerWidth» .leaf .leaf)))
-    (.node n%"Element.getBoundingClientRect" «Element.getBoundingClientRect»
-      (.node n%"TheContainerOfADocument" «TheContainerOfADocument»
-        (.node n%"get Window.innerHeight" «get Window.innerHeight» .leaf .leaf)
-        (.node n%"HasAnAssociatedSVGLayoutBox" «HasAnAssociatedSVGLayoutBox» .leaf .leaf))
-      (.node n%"TheSizeOfTheInitialContainingBlockOf" «TheSizeOfTheInitialContainingBlockOf»
-        (.node n%"TheSmallestRectangleThatIncludes" «TheSmallestRectangleThatIncludes» .leaf .leaf)
-        .leaf))
+        (.node n%"ADOMRectOfABox" «ADOMRectOfABox» .leaf .leaf))
+      (.node n%"GetTheBoundingBox" «GetTheBoundingBox»
+        (.node n%"TheClientRectsOf" «TheClientRectsOf» .leaf .leaf)
+        (.node n%"HasAnAssociatedBox" «HasAnAssociatedBox» .leaf .leaf)))
+    (.node n%"HasAnAssociatedSVGLayoutBox" «HasAnAssociatedSVGLayoutBox»
+      (.node n%"get Window.innerHeight" «get Window.innerHeight»
+        (.node n%"Element.getClientRects" «Element.getClientRects» .leaf .leaf)
+        (.node n%"TheContainerOfADocument" «TheContainerOfADocument» .leaf .leaf))
+      (.node n%"TheSmallestRectangleThatIncludes" «TheSmallestRectangleThatIncludes»
+        (.node n%"Element.getBoundingClientRect" «Element.getBoundingClientRect» .leaf .leaf)
+        (.node n%"TheSizeOfTheInitialContainingBlockOf" «TheSizeOfTheInitialContainingBlockOf» .leaf
+          .leaf)))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

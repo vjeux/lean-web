@@ -45,8 +45,17 @@ helper dom-element-getclientrects: “one for each box fragment, describing its 
 
   operation TheBorderAreasOf(element)
     let out = « »
-    for each box in TheBoxesOnThePageOf(element) do #append(ADOMRect(box.[[x]], box.[[y]], TheWidthOfTheBorderBoxOf(box), TheHeightOfTheBorderBoxOf(box)), out)
+    for each box in TheBoxesOnThePageOf(element) do #append(ADOMRectOfABox(box), out)
     return out
+
+helper dom-element-getclientrects: “describing its border area”, in numbers of binary32, as in all three browsers: the place and the size are such numbers first, the right and the bottom edge are their sums there, and the width and the height are what lies between two edges (CSS Values 4, 5: “The precision and supported range of numeric values in CSS is implementation-defined”). That is seen only far away from the corner of the page
+
+  operation ADOMRectOfABox(box)
+    let left = AsABinary32(box.[[x]])
+    let top = AsABinary32(box.[[y]])
+    let right = AsABinary32(left + AsABinary32(TheWidthOfTheBorderBoxOf(box)))
+    let bottom = AsABinary32(top + AsABinary32(TheHeightOfTheBorderBoxOf(box)))
+    return ADOMRect(left, top, AsABinary32(right - left), AsABinary32(bottom - top))
 
 helper element-get-the-bounding-box: “the smallest rectangle that includes all of the rectangles in list of which the height or width is not zero”
 

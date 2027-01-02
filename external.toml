@@ -1485,7 +1485,7 @@ license = "BSD-3-Clause (LICENSE.md)"
 
 [wpt-css]
 title = "web-platform-tests: all tests of CSS"
-used-by = ["conformance wpt"]
+used-by = ["conformance layout", "conformance wpt"]
 latest = { head = "https://github.com/web-platform-tests/wpt" }
 
 # At the commit of `wpt`, and apart from it: 60,000 files, which only who writes CSS needs.

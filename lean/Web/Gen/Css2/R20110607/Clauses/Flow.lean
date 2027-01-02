@@ -446,10 +446,12 @@ def «LayOutABlockInTheFlow» : Alg :=
                   .list [],
                   .var n%"context"]),
             .set 0x0502 (.var n%"top")
-              (.prim .add
+              (.call n%"InTheRangeOfLayout"
                 [
-                  .field (.var n%"flow") n%"y",
-                  .call n%"TheWidthOfMarginsTogether" [.var n%"margins"]]),
+                  .prim .add
+                    [
+                      .field (.var n%"flow") n%"y",
+                      .call n%"TheWidthOfMarginsTogether" [.var n%"margins"]]]),
             .set 0x0503 (.field (.var n%"box") n%"has clearance")
               (.call n%"HasClearance"
                 [
@@ -480,12 +482,15 @@ def «LayOutABlockInTheFlow» : Alg :=
                     [.var n%"box", .var n%"containing", .var n%"x", .var n%"top", .var n%"context"])]
               [
                 .set 0x060400 (.field (.var n%"box") n%"x")
-                  (.prim .add
+                  (.call n%"InTheRangeOfLayout"
                     [
-                      .var n%"x",
-                      .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 3 1)]])],
+                      .prim .add
+                        [
+                          .var n%"x",
+                          .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 3 1)]]])],
             .set 0x0605 (.field (.var n%"flow") n%"y")
-              (.prim .sub [.var n%"top", .call n%"TheWidthOfMarginsTogether" [.var n%"margins"]]),
+              (.call n%"InTheRangeOfLayout"
+                [.prim .sub [.var n%"top", .call n%"TheWidthOfMarginsTogether" [.var n%"margins"]]]),
             .set 0x0606 (.field (.var n%"flow") n%"is at the top") (.lit (.bool false)),
             .set 0x0607 (.field (.var n%"flow") n%"has clearance") (.lit (.bool true))]
           [
@@ -497,10 +502,12 @@ def «LayOutABlockInTheFlow» : Alg :=
                     [.var n%"box", .var n%"containing", .var n%"x", .var n%"top", .var n%"context"])]
               [
                 .set 0x0800 (.field (.var n%"box") n%"x")
-                  (.prim .add
+                  (.call n%"InTheRangeOfLayout"
                     [
-                      .var n%"x",
-                      .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 3 1)]])]],
+                      .prim .add
+                        [
+                          .var n%"x",
+                          .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 3 1)]]])]],
         .set 0x09 (.field (.var n%"box") n%"y") (.var n%"top"),
         .let_ 0x0A n%"below" (.call n%"LayOutTheContentsOf" [.var n%"box", .var n%"context"]),
         .if_ 0x0B (.is (.call n%"CollapsesThrough" [.var n%"box"]) (.lit (.bool true)))
@@ -514,8 +521,10 @@ def «LayOutABlockInTheFlow» : Alg :=
                       .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 2 1)]])] [],
             .return_ 0x0B02 (.lit (.enum n%"unused"))] [],
         .set 0x0C (.field (.var n%"flow") n%"y")
-          (.prim .add
-            [.field (.var n%"box") n%"y", .call n%"TheHeightOfTheBorderBoxOf" [.var n%"box"]]),
+          (.call n%"InTheRangeOfLayout"
+            [
+              .prim .add
+                [.field (.var n%"box") n%"y", .call n%"TheHeightOfTheBorderBoxOf" [.var n%"box"]]]),
         .set 0x0D (.field (.var n%"flow") n%"margins")
           (.call n%"WithAnotherMargin"
             [.var n%"below", .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 2 1)]]),
@@ -531,8 +540,10 @@ def «TheHeightOfTheBorderBoxOf» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.prim .add
-            [.field (.var n%"box") n%"height", .call n%"TheEdgesAboveAndBelow" [.var n%"box"]])] }
+          (.call n%"InTheRangeOfLayout"
+            [
+              .prim .add
+                [.field (.var n%"box") n%"height", .call n%"TheEdgesAboveAndBelow" [.var n%"box"]]])] }
 
 def «TheWidthOfTheBorderBoxOf» : Alg :=
   { id := n%"TheWidthOfTheBorderBoxOf",
@@ -542,8 +553,10 @@ def «TheWidthOfTheBorderBoxOf» : Alg :=
     body := .steps
       [
         .return_ 0x01
-          (.prim .add
-            [.field (.var n%"box") n%"width", .call n%"TheEdgesAtTheSidesOf" [.var n%"box"]])] }
+          (.call n%"InTheRangeOfLayout"
+            [
+              .prim .add
+                [.field (.var n%"box") n%"width", .call n%"TheEdgesAtTheSidesOf" [.var n%"box"]]])] }
 
 def «LayOutTheContentsOf» : Alg :=
   { id := n%"LayOutTheContentsOf",

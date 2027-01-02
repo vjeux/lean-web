@@ -126,11 +126,19 @@ def «PlaceAFloat» : Alg :=
                   .var n%"x",
                   .var n%"context"])],
         .set 0x08 (.field (.var n%"box") n%"x")
-          (.prim .add
-            [.var n%"left", .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 3 1)]]),
+          (.call n%"InTheRangeOfLayout"
+            [
+              .prim .add
+                [
+                  .var n%"left",
+                  .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 3 1)]]]),
         .set 0x09 (.field (.var n%"box") n%"y")
-          (.prim .add
-            [.var n%"top", .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 0 1)]]),
+          (.call n%"InTheRangeOfLayout"
+            [
+              .prim .add
+                [
+                  .var n%"top",
+                  .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 0 1)]]]),
         .act 0x0A .append
           [
             .record n%"placed float"
@@ -145,9 +153,9 @@ def «PlaceAFloat» : Alg :=
               [
                 .var n%"side",
                 .var n%"left",
-                .prim .add [.var n%"left", .var n%"width"],
+                .call n%"InTheRangeOfLayout" [.prim .add [.var n%"left", .var n%"width"]],
                 .var n%"top",
-                .prim .add [.var n%"top", .var n%"height"],
+                .call n%"InTheRangeOfLayout" [.prim .add [.var n%"top", .var n%"height"]],
                 .var n%"containing",
                 .var n%"topOfTheBlock"],
             .field (.var n%"context") n%"floats"],
@@ -466,8 +474,10 @@ def «HasSufficientSpaceBeside» : Alg :=
                   .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 1 1)],
                   .var n%"right"]]),
         .set 0x0C (.field (.var n%"box") n%"x")
-          (.prim .add
-            [.var n%"x", .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 3 1)]]),
+          (.call n%"InTheRangeOfLayout"
+            [
+              .prim .add
+                [.var n%"x", .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 3 1)]]]),
         .if_ 0x0D (.is (.call n%"HasNoItems" [.var n%"inside"]) (.lit (.bool true)))
           [.return_ 0x0D00 (.lit (.bool true))] [],
         .if_ 0x0E

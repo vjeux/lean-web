@@ -6,6 +6,7 @@
 
 mod answers;
 mod examples;
+mod layout;
 mod pages;
 mod same;
 mod suite;
@@ -32,10 +33,18 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
-        _ => {
-            conformance::examples::main(&[&suite::Operations, &pages::Pages, &examples::Examples], &|input| {
-                Ok(Box::new(examples::Asked::of(input)?))
-            })
+        ["ask-layout", input, ref directories @ ..] => {
+            match layout::ask(Path::new("tests"), Path::new(input), directories) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(why) => {
+                    eprintln!("operations-tests: {why:#}");
+                    ExitCode::FAILURE
+                }
+            }
         }
+        _ => conformance::examples::main(
+            &[&suite::Operations, &pages::Pages, &layout::Layout, &examples::Examples],
+            &|input| Ok(Box::new(examples::Asked::of(input)?)),
+        ),
     }
 }

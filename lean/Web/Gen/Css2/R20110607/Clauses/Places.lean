@@ -15,26 +15,46 @@ def «PlaceTheBoxesIn» : Alg :=
     body := .steps
       [
         .forEach 0x01 n%"child" (.field (.var n%"root") n%"children")
-          [.perform 0x0100 (.call n%"PlaceABoxOnThePage" [.var n%"child", .var n%"x", .var n%"y"])],
+          [
+            .perform 0x0100
+              (.call n%"PlaceABoxOnThePage"
+                [.var n%"child", .lit (.math 0 1), .lit (.math 0 1), .var n%"x", .var n%"y"])],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
 def «PlaceABoxOnThePage» : Alg :=
   { id := n%"PlaceABoxOnThePage",
     clause := n%"9.4.1",
-    params := [{ name := n%"box" }, { name := n%"x" }, { name := n%"y" }],
+    params := [
+      { name := n%"box" },
+      { name := n%"left" },
+      { name := n%"top" },
+      { name := n%"x" },
+      { name := n%"y" }],
     quantities := true,
     body := .steps
       [
-        .set 0x01 (.field (.var n%"box") n%"x")
-          (.prim .add [.field (.var n%"box") n%"x", .var n%"x"]),
-        .set 0x02 (.field (.var n%"box") n%"y")
-          (.prim .add [.field (.var n%"box") n%"y", .var n%"y"]),
-        .if_ 0x03 (.isA (.field (.var n%"box") n%"node") (.withSlot n%"Element"))
-          [.perform 0x0300 (.call n%"GiveABoxTo" [.field (.var n%"box") n%"node", .var n%"box"])] [],
-        .if_ 0x04
+        .let_ 0x01 n%"ownLeft" (.field (.var n%"box") n%"x"),
+        .let_ 0x02 n%"ownTop" (.field (.var n%"box") n%"y"),
+        .set 0x03 (.field (.var n%"box") n%"x")
+          (.call n%"InTheRangeOfLayout"
+            [
+              .prim .add
+                [
+                  .var n%"x",
+                  .call n%"InTheRangeOfLayout" [.prim .sub [.var n%"ownLeft", .var n%"left"]]]]),
+        .set 0x04 (.field (.var n%"box") n%"y")
+          (.call n%"InTheRangeOfLayout"
+            [
+              .prim .add
+                [
+                  .var n%"y",
+                  .call n%"InTheRangeOfLayout" [.prim .sub [.var n%"ownTop", .var n%"top"]]]]),
+        .if_ 0x05 (.isA (.field (.var n%"box") n%"node") (.withSlot n%"Element"))
+          [.perform 0x0500 (.call n%"GiveABoxTo" [.field (.var n%"box") n%"node", .var n%"box"])] [],
+        .if_ 0x06
           (.is (.call n%"EstablishesABlockFormattingContext" [.var n%"box"]) (.lit (.bool true)))
           [
-            .perform 0x0400
+            .perform 0x0600
               (.call n%"PlaceTheBoxesIn"
                 [
                   .var n%"box",
@@ -53,11 +73,17 @@ def «PlaceABoxOnThePage» : Alg :=
                           .call n%"ItemAt" [.field (.var n%"box") n%"borders", .lit (.math 0 1)]],
                       .call n%"ItemAt" [.field (.var n%"box") n%"paddings", .lit (.math 0 1)]]])]
           [
-            .forEach 0x0501 n%"child" (.field (.var n%"box") n%"children")
+            .forEach 0x0701 n%"child" (.field (.var n%"box") n%"children")
               [
-                .perform 0x050100
-                  (.call n%"PlaceABoxOnThePage" [.var n%"child", .var n%"x", .var n%"y"])]],
-        .return_ 0x06 (.lit (.enum n%"unused"))] }
+                .perform 0x070100
+                  (.call n%"PlaceABoxOnThePage"
+                    [
+                      .var n%"child",
+                      .var n%"ownLeft",
+                      .var n%"ownTop",
+                      .field (.var n%"box") n%"x",
+                      .field (.var n%"box") n%"y"])]],
+        .return_ 0x08 (.lit (.enum n%"unused"))] }
 
 def «GiveABoxTo» : Alg :=
   { id := n%"GiveABoxTo",

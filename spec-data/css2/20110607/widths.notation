@@ -12,10 +12,10 @@ helper 10.3: the widths of the borders, paddings and margins of a box: “The pe
         if margin is ~auto~ then set box.[[margins]][i] = 0 else set box.[[margins]][i] = TheLengthInPixelsWithin(margin, widthOfTheContainingBlock)
     return ~unused~
 
-helper 10.2: “Specifies the width of the content area using a length unit” and “Specifies a percentage width”: a length or a percentage of _whole_ in pixels. A used value has the precision of this layout (`InUnitsOfLayout`)
+helper 10.2: “Specifies the width of the content area using a length unit” and “Specifies a percentage width”: a length or a percentage of _whole_ in pixels. A used value has the precision of this layout (`InUnitsOfLayout`), and a length that somebody has written isn't above 33554428 and not below -33554430
 
   operation TheLengthInPixelsWithin(value, whole)
-    if value is a dimension then return InUnitsOfLayout(AsABinary32(value.[[value]]))
+    if value is a dimension then return InUnitsOfLayout(#max(-33554430, #min(33554428, AsABinary32(value.[[value]]))))
     if value is a percentage then return InUnitsOfLayout(AsABinary32(AsABinary32(whole * AsABinary32(value.[[percentage]])) / 100))
     if value is a math function then return TheLengthInPixelsWithin(TheComputedValueOfAMathFunction(value, null, null, ALengthInPixels(whole)), whole)
     if value is not a mathematical value then perform StopAtWhatIsNotWritten("a length that isn't one")
@@ -24,13 +24,19 @@ helper 10.2: “Specifies the width of the content area using a length unit” a
 helper 10.2: “The precision and supported range of numeric values in CSS is implementation-defined, and can vary based on the property or other context a value is used in” (CSS Values 4, 5). A length of the layout is a multiple of 1/64 pixel, cut towards zero, as in Chromium and WebKit; docs/open-points.md has Firefox's way
 
   operation InUnitsOfLayout(number)
-    if number < 0 then return 0 - #floor((0 - number) * 64) / 64
-    return #floor(number * 64) / 64
+    if number < 0 then return InTheRangeOfLayout(0 - #floor((0 - number) * 64) / 64)
+    return InTheRangeOfLayout(#floor(number * 64) / 64)
 
-helper 10.2: “The precision and supported range of numeric values in CSS is implementation-defined” (CSS Values 4, 5): a number with the precision of binary32, with which Chromium and WebKit work out a percentage (docs/open-points.md)
+helper 10.2: “When a value cannot be explicitly supported due to range/precision limitations, it must be converted to the closest value supported by the implementation” (CSS Values 4, 5): a length or a sum of some, which is a number of 1/64 pixels that 32 bits can have, as in Chromium and WebKit
+
+  operation InTheRangeOfLayout(number)
+    return #max(-33554432, #min(33554432 - 1 / 64, number))
+
+helper 10.2: “The precision and supported range of numeric values in CSS is implementation-defined” (CSS Values 4, 5): a number with the precision and the range of binary32, with which Chromium and WebKit work out a percentage (docs/open-points.md)
 
   operation AsABinary32(number)
-    return #toMath(#numberOf(#convert(#convert(#toNumber(number), ~binary32~), ~binary64~)))
+    let largest = TheLargestNumberSupported("", "<number>")
+    return #toMath(#numberOf(#convert(#convert(#toNumber(#max(0 - largest, #min(largest, number))), ~binary32~), ~binary64~)))
 
 helper 10.2: a stop by its name: what CSS Sizing 3 has after CSS 2 for a size, keywords such as `min-content` and `fit-content()`, has no steps yet
 
@@ -68,7 +74,7 @@ prose 10.3.3: 'margin-left' + 'border-left-width' + 'padding-left' + 'width' + '
       return ~unused~
     let width = TheWidthThatIsAskedFor(box, containing, "width")
     if width is ~auto~ then
-      set box.[[width]] = NoLessThanZero(whole - box.[[margins]][3] - TheEdgesAtTheSidesOf(box) - box.[[margins]][1])
+      set box.[[width]] = InTheRangeOfLayout(NoLessThanZero(whole - box.[[margins]][3] - TheEdgesAtTheSidesOf(box) - box.[[margins]][1]))
       set width = box.[[width]]
     set box.[[width]] = WithinTheLimitsOf(box, width, containing, "width")
     return TheMarginsThatMakeUpTheWidth(box, containing, whole)

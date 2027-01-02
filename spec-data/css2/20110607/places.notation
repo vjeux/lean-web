@@ -3,18 +3,20 @@
 helper 9.4.1: Bookkeeping for the places on the page: those of all boxes in a block formatting context are counted from the content edge of its box, and here from the initial containing block on
 
   operation PlaceTheBoxesIn(root, x, y)
-    for each child in root.[[children]] do perform PlaceABoxOnThePage(child, x, y)
+    for each child in root.[[children]] do perform PlaceABoxOnThePage(child, 0, 0, x, y)
     return ~unused~
 
-helper 9.4.1: Bookkeeping for the places on the page: one of these boxes with all inside of it; what establishes a block formatting context has a count of its own
+helper 9.4.1: Bookkeeping for the places on the page: one of these boxes with all inside of it; what establishes a block formatting context has a count of its own. _left_ and _top_ are where the box around it is in that context, and _x_ and _y_ where that one is on the page. Each place is counted from the box around it, for there it gets to the largest length first in Chromium and WebKit (`InTheRangeOfLayout`)
 
-  operation PlaceABoxOnThePage(box, x, y)
-    set box.[[x]] = box.[[x]] + x
-    set box.[[y]] = box.[[y]] + y
+  operation PlaceABoxOnThePage(box, left, top, x, y)
+    let ownLeft = box.[[x]]
+    let ownTop = box.[[y]]
+    set box.[[x]] = InTheRangeOfLayout(x + InTheRangeOfLayout(ownLeft - left))
+    set box.[[y]] = InTheRangeOfLayout(y + InTheRangeOfLayout(ownTop - top))
     if box.[[node]] is an Object with slot [[Element]] then perform GiveABoxTo(box.[[node]], box)
     if EstablishesABlockFormattingContext(box) is true then perform PlaceTheBoxesIn(box, box.[[x]] + box.[[borders]][3] + box.[[paddings]][3], box.[[y]] + box.[[borders]][0] + box.[[paddings]][0])
     else
-      for each child in box.[[children]] do perform PlaceABoxOnThePage(child, x, y)
+      for each child in box.[[children]] do perform PlaceABoxOnThePage(child, ownLeft, ownTop, box.[[x]], box.[[y]])
     return ~unused~
 
 helper 9.1: Bookkeeping for who asks for the boxes of an element: one more of them
