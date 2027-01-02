@@ -14,7 +14,7 @@ data of its kind at 8, and from 16 on four bytes each for its flags, whether it 
 
 namespace NodeHost.Openssl.Bio
 
-open Node.Cpp (M Ptr Byte load store alloc writeBytes missing undefined toInt)
+open Node.Cpp (M Ptr Byte load store alloc writeBytes unsupported toInt)
 open Node.Cpp.Library (bytesFrom bytesAt)
 open NodeProgram.Gen (at_buf_mem_st_length at_buf_mem_st_data size_of_buf_mem_st)
 
@@ -295,7 +295,20 @@ def controlFile (bio : Ptr) (command : Int32) (number : Int64) (place : Ptr) : M
   | 107 => -- `BIO_C_GET_FILE_PTR`
     if place != .null then store place (← data bio)
     return 1
-  | 108 => missing "the name of a file for a BIO that is there"
+  | 108 => -- `BIO_C_SET_FILENAME`
+    closeFile bio
+    let how := number.toInt32
+    setCloses bio (how &&& 1)
+    let some mode := (if how &&& 8 != 0 then some (if how &&& 2 != 0 then "a+" else "a") else if how &&& 6 == 6 then some "r+" else if how &&& 4 != 0 then some "w" else if how &&& 2 != 0 then some "r" else none)
+      | raise ofStreams 101  -- `BIO_R_BAD_FOPEN_MODE`
+        return 0
+    let own ← C.fopen place (← textOf mode)
+    if own == .null then
+      ofCall s!"calling fopen({← C.pathAt place}, {mode})"
+      return 0
+    setData bio own
+    setReady bio 1
+    return 1
   | 8 => return (← closes bio).toInt64
   | 9 => setCloses bio number.toInt32; return 1
   | 11 => -- `BIO_CTRL_FLUSH`
@@ -361,7 +374,7 @@ def new (kind : Ptr) : M Ptr := do
   if kind == memory || kind == secureMemory then return ← newInMemory kind
   let bio ← newEmpty kind
   if kind == file then return bio
-  if !(← isOwn bio) then missing "a BIO of this kind"
+  if !(← isOwn bio) then unsupported "a filter of OpenSSL's for streams"
   let create ← functionOf bio 5
   if create == .null then setReady bio 1 else if (← asked.choose create bio) == 0 then
     raise ofStreams (fatal 261)  -- `ERR_R_INIT_FAIL`
@@ -413,7 +426,7 @@ def read (bio to_ : Ptr) (n : Int32) : M Int32 := do
 def line (bio to_ : Ptr) (size : Int32) : M Int32 := do
   if bio == .null then return ← refused passedNull (-1)
   if size < 0 then
-    if (← isOwn bio) && (← functionOf bio 3) == .null then return ← refused unsupportedMethod (-2)
+    if ← isOwn bio then if (← functionOf bio 3) == .null then return ← refused unsupportedMethod (-2)
     return ← refused invalidArgument (-1)
   let n ← asking bio 3 (fun f => asked.bytes f bio to_ size) (lineOfMemory bio to_ size) (lineOfFile bio to_ size)
   return if n > size then -1 else n

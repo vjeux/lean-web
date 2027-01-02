@@ -24,8 +24,13 @@ const NAMES: &str = "crates/node-source/tests/openssl/names.cc";
 pub const TESTS: &str = "lean/NodeHost/Calls";
 
 /// Files of ours, each a test, and the name of its module.
-const CALLS: &[(&str, &str)] =
-    &[("bio", "Bio"), ("digests", "Digests"), ("errors", "Errors"), ("memory", "Memory")];
+const CALLS: &[(&str, &str)] = &[
+    ("bio", "Bio"),
+    ("ciphers", "Ciphers"),
+    ("digests", "Digests"),
+    ("errors", "Errors"),
+    ("memory", "Memory"),
+];
 
 /// The functions of the file that the library calls back, by their types, and who asks for them in Lean (`NodeHost.Asked`).
 const CALLED_BACK: &[(Signature, &str)] = &[
@@ -67,13 +72,17 @@ pub fn of_release(clang: &Clang, node: &Path, file: &str) -> Result<String> {
     let script = format!("require({:?}).run()", addon.display().to_string());
     // No variable says anything to the library.
     let output = Command::new(program(node)?).env_clear().args(["-e", &script]).output()?;
-    ensure!(
-        output.status.success(),
-        "{file}: {}: {} behind the line{}",
-        output.status,
-        String::from_utf8_lossy(&output.stderr),
-        String::from_utf8_lossy(&output.stdout).lines().last().unwrap_or_default()
-    );
+    if !output.status.success() {
+        let said = String::from_utf8_lossy(&output.stdout);
+        let last: Vec<&str> = said.lines().rev().take(9).collect();
+        let last: Vec<String> = last.iter().rev().map(|line| format!("\n{line}")).collect();
+        bail!(
+            "{file}: {}: {} behind{}",
+            output.status,
+            String::from_utf8_lossy(&output.stderr),
+            last.concat()
+        );
+    }
     String::from_utf8(output.stdout).with_context(|| format!("{file} prints no UTF-8"))
 }
 

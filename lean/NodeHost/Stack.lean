@@ -14,7 +14,7 @@ open Node.Cpp (M Ptr load store alloc)
 
 variable [Node.Cpp.Surroundings]
 
-/-- `sk_TYPE_new_null()` -/
+/-- `sk_TYPE_new_null()`, and `sk_TYPE_new()`, whose function to compare elements only those ask that look for one. -/
 def new : M Ptr := do
   let p ← alloc 24
   store p (0 : UInt64)

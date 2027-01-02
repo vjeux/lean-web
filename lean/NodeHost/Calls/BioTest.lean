@@ -125,8 +125,16 @@ structure OutsideOpenssl where
   BIO_set_shutdown : Ptr → Int32 → M Unit
   /-- `BIO_write` -/
   BIO_write : Ptr → Ptr → Int32 → M Int32
+  /-- `ERR_new` -/
+  ERR_new : M Unit
+  /-- `ERR_print_errors` -/
+  ERR_print_errors : Ptr → M Unit
   /-- `ERR_print_errors_cb` -/
   ERR_print_errors_cb : Ptr → Ptr → M Unit
+  /-- `ERR_set_debug` -/
+  ERR_set_debug : Ptr → Int32 → Ptr → M Unit
+  /-- `ERR_set_error` -/
+  ERR_set_error : Int32 → Int32 → Ptr → Ptr → M Unit
 
 /-- What is called here and stands elsewhere, by whose it is. -/
 structure Outside where
@@ -163,6 +171,11 @@ def cells_0 : List Object := [
   Node.Cpp.text 1 "rb",
   Node.Cpp.text 1 "q",
   Node.Cpp.text 1 "/nowhere/at/all",
+  Node.Cpp.text 1 "errors",
+  Node.Cpp.text 1 "function",
+  Node.Cpp.text 1 "%d",
+  Node.Cpp.text 1 "%c",
+  Node.Cpp.text 1 "another file",
   Node.Cpp.text 1 "filters",
   Node.Cpp.text 1 "own",
   Node.Cpp.text 1 "ours",
@@ -217,7 +230,7 @@ def std.initializer_list.end_ (this : Ptr) : M Ptr := do
 def unnamed.End (outside : Outside) : M Unit := do
   outside.openssl.ERR_print_errors_cb (Ptr.code 9) Ptr.null -- :32
   let t1 : Ptr ← alloc 0 -- :33
-  let t2 : Int32 ← outside.c.printf (Ptr.to 35 0) t1
+  let t2 : Int32 ← outside.c.printf (Ptr.to 40 0) t1
   let t3 : Ptr ← outside.c.place_of_stdout -- :34
   let t4 : Ptr ← load Ptr t3
   let t5 : Int32 ← outside.c.fflush t4
@@ -227,7 +240,7 @@ def unnamed.N (outside : Outside) (n : Int64) : M Unit := do
   let mut n' : Int64 := n
   let t1 : Ptr ← alloc 8 -- :13
   store t1 n'
-  let t2 : Int32 ← outside.c.printf (Ptr.to 43 0) t1
+  let t2 : Int32 ← outside.c.printf (Ptr.to 48 0) t1
 
 /-- `(anonymous namespace)::Bytes`, openssl/said.h:15 :17 -/
 def unnamed.Bytes.loop_17 (outside : Outside) (p' : Ptr) (n' : UInt64) (i₀ : UInt64) : M UInt64 := do
@@ -239,7 +252,7 @@ def unnamed.Bytes.loop_17 (outside : Outside) (p' : Ptr) (n' : UInt64) (i₀ : U
     let t4 : UInt8 ← load UInt8 t3
     let t5 : Ptr ← alloc 8
     store t5 (cast Int32 t4)
-    let t6 : Int32 ← outside.c.printf (Ptr.to 40 0) t5
+    let t6 : Int32 ← outside.c.printf (Ptr.to 45 0) t5
     let t7 : UInt64 := i
     let t8 : UInt64 := (t7 + (1 : UInt64))
     i := t8
@@ -250,7 +263,7 @@ def unnamed.Bytes (outside : Outside) (p : Ptr) (n : UInt64) : M Unit := do
   let mut p' : Ptr := p
   let mut n' : UInt64 := n
   let t1 : Ptr ← alloc 0 -- :16
-  let t2 : Int32 ← outside.c.printf (Ptr.to 39 0) t1
+  let t2 : Int32 ← outside.c.printf (Ptr.to 44 0) t1
   let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :17
   let loop_17 : UInt64 ← unnamed.Bytes.loop_17 outside p' n' i -- :17
   i := loop_17
@@ -259,8 +272,8 @@ def unnamed.Bytes (outside : Outside) (p : Ptr) (n : UInt64) : M Unit := do
 def unnamed.S (outside : Outside) (text : Ptr) : M Unit := do
   let mut text' : Ptr := text
   let t2 : Ptr ← alloc 8 -- :14
-  store t2 (if (text' == Ptr.null) then (Ptr.to 42 0) else text')
-  let t3 : Int32 ← outside.c.printf (Ptr.to 41 0) t2
+  store t2 (if (text' == Ptr.null) then (Ptr.to 47 0) else text')
+  let t3 : Int32 ← outside.c.printf (Ptr.to 46 0) t2
 
 /-- `(anonymous namespace)::Error`, openssl/said.h:21 :24 -/
 def unnamed.Error.loop_24 (p₀ : Ptr) (colons₀ : Int32) : M (Ptr × Int32) := do
@@ -284,12 +297,12 @@ def unnamed.Error (outside : Outside) (line : Ptr) (size : UInt64) (unnamed' : P
   let mut line' : Ptr := line
   let mut size' : UInt64 := size
   let mut unnamed'2 : Ptr := unnamed'
-  let t1 : Ptr ← outside.c.strstr line' (Ptr.to 36 0) -- :22
+  let t1 : Ptr ← outside.c.strstr line' (Ptr.to 41 0) -- :22
   let t2 : Ptr ← forward t1 (toInt (7 : Int32)) 1
   let mut p : Ptr := t2
   let t3 : Ptr ← alloc 8 -- :23
   store t3 p
-  let t4 : Int32 ← outside.c.printf (Ptr.to 37 0) t3
+  let t4 : Int32 ← outside.c.printf (Ptr.to 42 0) t3
   let mut colons : Int32 := (0 : Int32) -- :24
   let loop_24 : (Ptr × Int32) ← unnamed.Error.loop_24 p colons -- :24
   p := loop_24.1
@@ -299,10 +312,10 @@ def unnamed.Error (outside : Outside) (line : Ptr) (size : UInt64) (unnamed' : P
   let t13 : Int ← Node.Cpp.distance t12 p 1
   let mut rest : Int32 := (cast Int32 (ofInt t13 : Int64))
   let t15 : Ptr ← alloc 24 -- :26
-  store t15 (if (rest == (0 : Int32)) then (Ptr.to 4 0) else (Ptr.to 39 0))
+  store t15 (if (rest == (0 : Int32)) then (Ptr.to 4 0) else (Ptr.to 44 0))
   store (t15 +ₚ 8) rest
   store (t15 +ₚ 16) p
-  let t16 : Int32 ← outside.c.printf (Ptr.to 38 0) t15
+  let t16 : Int32 ← outside.c.printf (Ptr.to 43 0) t15
   return (1 : Int32) -- :27
 
 /-- `(anonymous namespace)::State`, openssl/bio.cc:11 -/
@@ -347,10 +360,10 @@ def unnamed.Memory.loop_53 (outside : Outside) (bio₀ : Ptr) (begin1₀ : Ptr) 
       break
     let t24 : Int32 ← load Int32 begin1
     let mut size : Int32 := t24
-    let t25 : Ptr ← outside.openssl.BIO_new_mem_buf (Ptr.to 34 0) size -- :54
+    let t25 : Ptr ← outside.openssl.BIO_new_mem_buf (Ptr.to 39 0) size -- :54
     let t26 : Ptr := t25
     bio := t26
-    let t27 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 18 0) (3 : Int32) -- :55
+    let t27 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 23 0) (3 : Int32) -- :55
     unnamed.N outside (cast Int64 t27)
     unnamed.State outside bio -- :56
     let t28 : Int64 ← outside.openssl.BIO_ctrl bio (1 : Int32) (cast Int64 (0 : Int32)) Ptr.null -- :57
@@ -366,22 +379,22 @@ def unnamed.Memory.loop_53 (outside : Outside) (bio₀ : Ptr) (begin1₀ : Ptr) 
 
 /-- `(anonymous namespace)::Memory`, openssl/bio.cc:27 -/
 def unnamed.Memory (outside : Outside) : M Unit := do
-  unnamed.S outside (Ptr.to 30 0) -- :28
+  unnamed.S outside (Ptr.to 35 0) -- :28
   let t1 : Ptr ← outside.openssl.BIO_s_mem -- :29
   let t2 : Ptr ← outside.openssl.BIO_new t1
   let mut bio : Ptr := t2
   unnamed.State outside bio -- :30
-  let t3 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 18 0) (3 : Int32) -- :31
+  let t3 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 23 0) (3 : Int32) -- :31
   unnamed.N outside (cast Int64 t3)
-  let t4 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 31 0) (4 : Int32) -- :32
+  let t4 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 36 0) (4 : Int32) -- :32
   unnamed.N outside (cast Int64 t4)
   unnamed.State outside bio -- :33
-  let t5 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 27 0) (0 : Int32) -- :34
+  let t5 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 32 0) (0 : Int32) -- :34
   unnamed.N outside (cast Int64 t5)
   let t6 : Int32 ← negate (1 : Int32) -- :35
-  let t7 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 27 0) t6
+  let t7 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 32 0) t6
   unnamed.N outside (cast Int64 t7)
-  let t8 : Int32 ← outside.openssl.BIO_write Ptr.null (Ptr.to 27 0) (1 : Int32) -- :36
+  let t8 : Int32 ← outside.openssl.BIO_write Ptr.null (Ptr.to 32 0) (1 : Int32) -- :36
   unnamed.N outside (cast Int64 t8)
   let t9 : Int64 ← outside.openssl.BIO_ctrl Ptr.null (10 : Int32) (cast Int64 (0 : Int32)) Ptr.null -- :37
   unnamed.N outside t9
@@ -390,7 +403,7 @@ def unnamed.Memory (outside : Outside) : M Unit := do
   let t11 : Int64 ← outside.openssl.BIO_ctrl bio (1 : Int32) (cast Int64 (0 : Int32)) Ptr.null -- :39
   unnamed.N outside (cast Int64 (cast Int32 t11))
   unnamed.State outside bio -- :40
-  let t12 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 32 0) (2 : Int32) -- :41
+  let t12 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 37 0) (2 : Int32) -- :41
   unnamed.N outside (cast Int64 t12)
   unnamed.State outside bio -- :42
   let t13 : Int64 ← outside.openssl.BIO_ctrl bio (9 : Int32) (cast Int64 (0 : Int32)) Ptr.null -- :43
@@ -408,7 +421,7 @@ def unnamed.Memory (outside : Outside) : M Unit := do
   outside.openssl.BIO_free_all bio -- :49
   outside.openssl.BIO_free_all Ptr.null -- :50
   unnamed.End outside -- :51
-  unnamed.S outside (Ptr.to 33 0) -- :52
+  unnamed.S outside (Ptr.to 38 0) -- :52
   let t19 : Ptr ← alloc size_of_std_initializer_list_int -- :53
   let t20 : Ptr ← alloc 12
   let t21 : Int32 ← negate (1 : Int32)
@@ -431,19 +444,19 @@ def unnamed.Memory (outside : Outside) : M Unit := do
 
 /-- `(anonymous namespace)::Own`, openssl/bio.cc:174 -/
 def unnamed.Own (outside : Outside) : M Unit := do
-  unnamed.S outside (Ptr.to 15 0) -- :175
-  let t1 : Ptr ← outside.openssl.BIO_meth_new ((1 : Int32) ||| (1024 : Int32)) (Ptr.to 16 0) -- :176
+  unnamed.S outside (Ptr.to 20 0) -- :175
+  let t1 : Ptr ← outside.openssl.BIO_meth_new ((1 : Int32) ||| (1024 : Int32)) (Ptr.to 21 0) -- :176
   let mut kind : Ptr := t1
   let t2 : Ptr ← outside.openssl.BIO_new kind -- :177
   let mut bio : Ptr := t2
   let t3 : Int32 ← outside.openssl.BIO_get_init bio -- :178
   unnamed.N outside (cast Int64 t3)
-  let t4 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 17 0) (1 : Int32) -- :179
+  let t4 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 22 0) (1 : Int32) -- :179
   unnamed.N outside (cast Int64 t4)
   let t5 : Int64 ← outside.openssl.BIO_ctrl bio (10 : Int32) (cast Int64 (0 : Int32)) Ptr.null -- :180
   unnamed.N outside (cast Int64 (cast Int32 t5))
   outside.openssl.BIO_set_init bio (0 : Int32) -- :181
-  let t6 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 17 0) (1 : Int32) -- :182
+  let t6 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 22 0) (1 : Int32) -- :182
   unnamed.N outside (cast Int64 t6)
   outside.openssl.BIO_free_all bio -- :183
   unnamed.End outside -- :184
@@ -472,7 +485,7 @@ def unnamed.Own (outside : Outside) : M Unit := do
   unnamed.N outside (cast Int64 (bio == Ptr.null)) -- :196
   let t18 : Int32 ← outside.openssl.BIO_get_init bio -- :197
   unnamed.N outside (cast Int64 t18)
-  let t19 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 18 0) (3 : Int32) -- :198
+  let t19 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 23 0) (3 : Int32) -- :198
   unnamed.N outside (cast Int64 t19)
   outside.openssl.BIO_set_data bio bio -- :199
   outside.openssl.BIO_free_all bio -- :200
@@ -482,16 +495,16 @@ def unnamed.Own (outside : Outside) : M Unit := do
   let t21 : Ptr ← outside.openssl.BIO_new kind -- :203
   let t22 : Ptr := t21
   bio := t22
-  let t23 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 18 0) (3 : Int32) -- :204
+  let t23 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 23 0) (3 : Int32) -- :204
   unnamed.N outside (cast Int64 t23)
-  let t24 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 18 0) (0 : Int32) -- :205
+  let t24 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 23 0) (0 : Int32) -- :205
   unnamed.N outside (cast Int64 t24)
   let t25 : Int64 ← outside.openssl.BIO_ctrl bio (10 : Int32) (cast Int64 (0 : Int32)) Ptr.null -- :206
   unnamed.N outside (cast Int64 (cast Int32 t25))
   let t26 : Int64 ← outside.openssl.BIO_ctrl bio (1 : Int32) (cast Int64 (0 : Int32)) Ptr.null -- :207
   unnamed.N outside (cast Int64 (cast Int32 t26))
   outside.openssl.BIO_set_init bio (0 : Int32) -- :208
-  let t27 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 18 0) (3 : Int32) -- :209
+  let t27 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 23 0) (3 : Int32) -- :209
   unnamed.N outside (cast Int64 t27)
   let t28 : Int64 ← outside.openssl.BIO_ctrl bio (10 : Int32) (cast Int64 (0 : Int32)) Ptr.null -- :210
   unnamed.N outside (cast Int64 (cast Int32 t28))
@@ -534,7 +547,7 @@ def unnamed.Places.loop_106 (outside : Outside) (bio' : Ptr) (memory : Ptr) (tex
 
 /-- `(anonymous namespace)::Places`, openssl/bio.cc:67 :95 -/
 def unnamed.Places.from_95 (outside : Outside) : M Unit := do
-  unnamed.S outside (Ptr.to 28 0) -- :95
+  unnamed.S outside (Ptr.to 33 0) -- :95
   let t36 : Ptr ← outside.openssl.BIO_s_mem -- :96
   let t37 : Ptr ← outside.openssl.BIO_new t36
   let mut bio' : Ptr := t37
@@ -584,7 +597,7 @@ def unnamed.Places.from_95 (outside : Outside) : M Unit := do
   let t66 : Ptr ← outside.openssl.BIO_s_mem -- :116
   let t67 : Ptr ← outside.openssl.BIO_new t66
   let mut other : Ptr := t67
-  let t68 : Int32 ← outside.openssl.BIO_write other (Ptr.to 29 0) (4 : Int32) -- :117
+  let t68 : Int32 ← outside.openssl.BIO_write other (Ptr.to 34 0) (4 : Int32) -- :117
   unnamed.N outside (cast Int64 t68)
   let t69 : Ptr ← load Ptr memory -- :118
   let t70 : Int64 ← outside.openssl.BIO_ctrl other (114 : Int32) (cast Int64 (0 : Int32)) t69
@@ -634,11 +647,11 @@ def unnamed.Places.loop_68 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : 
       break
     let t5 : Bool ← load Bool begin1
     let mut isOnlyRead : Bool := t5
-    unnamed.S outside (Ptr.to 25 0) -- :69
+    unnamed.S outside (Ptr.to 30 0) -- :69
     let mut t6 : Ptr := (default : Ptr) -- :70
     if isOnlyRead then
       let t7 : Int32 ← negate (1 : Int32)
-      let t8 : Ptr ← outside.openssl.BIO_new_mem_buf (Ptr.to 26 0) t7
+      let t8 : Ptr ← outside.openssl.BIO_new_mem_buf (Ptr.to 31 0) t7
       t6 := t8
     else
       let t9 : Ptr ← outside.openssl.BIO_s_mem
@@ -647,7 +660,7 @@ def unnamed.Places.loop_68 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : 
     let t11 : Ptr := t6
     let mut bio : Ptr := t11
     if (!isOnlyRead) then -- :71
-      let t12 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 26 0) (10 : Int32)
+      let t12 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 31 0) (10 : Int32)
       unnamed.N outside (cast Int64 t12)
     let t13 : Ptr ← alloc size_of_std_initializer_list_int -- :72
     let t14 : Ptr ← alloc 28
@@ -681,7 +694,7 @@ def unnamed.Places.loop_68 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : 
     unnamed.End outside -- :84
     let t29 : Int64 ← outside.openssl.BIO_ctrl bio (128 : Int32) (cast Int64 (5 : Int32)) Ptr.null -- :85
     unnamed.N outside (cast Int64 (cast Int32 t29))
-    let t30 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 27 0) (1 : Int32) -- :86
+    let t30 : Int32 ← outside.openssl.BIO_write bio (Ptr.to 32 0) (1 : Int32) -- :86
     unnamed.N outside (cast Int64 t30)
     unnamed.State outside bio -- :87
     outside.openssl.BIO_set_flags bio (1024 : Int32) -- :88
@@ -716,6 +729,66 @@ def unnamed.Places (outside : Outside) : M Unit := do
   let from_95 : Unit ← unnamed.Places.from_95 outside -- :95
   return from_95
 
+/-- `(anonymous namespace)::Print`, openssl/bio.cc:219 :276 -/
+def unnamed.Print.loop_276 (outside : Outside) (file : Ptr) (name : Ptr) (begin1'2₀ : Ptr) (end1'2 : Ptr) : M Ptr := do
+  let mut begin1'2 : Ptr := begin1'2₀
+  for _ in Rounds.mk do -- :276
+    if !(begin1'2 != end1'2) then
+      break
+    let t92 : Int32 ← load Int32 begin1'2
+    let mut how : Int32 := t92
+    let t93 : Int64 ← outside.openssl.BIO_ctrl file (108 : Int32) (cast Int64 how) name -- :277
+    unnamed.N outside t93
+    let t94 : Int64 ← outside.openssl.BIO_ctrl file (8 : Int32) (cast Int64 (0 : Int32)) Ptr.null -- :278
+    unnamed.N outside (cast Int64 (cast Int32 t94))
+    unnamed.End outside -- :279
+    let t95 : Ptr := begin1'2
+    let t96 : Ptr ← forward t95 1 4
+    let t97 : Ptr := t96
+    begin1'2 := t97
+  return begin1'2
+
+/-- `(anonymous namespace)::Print`, openssl/bio.cc:219 :273 -/
+def unnamed.Print.from_273 (outside : Outside) : M Unit := do
+  unnamed.S outside (Ptr.to 18 0) -- :273
+  let t85 : Ptr ← outside.c.place_of_stderr -- :274
+  let t86 : Ptr ← load Ptr t85
+  let t87 : Ptr ← outside.openssl.BIO_new_fp t86 (0 : Int32)
+  let mut file : Ptr := t87
+  let name : Ptr ← alloc 16 -- :275
+  copy 16 name (Ptr.to 13 0)
+  let t88 : Ptr ← alloc size_of_std_initializer_list_int -- :276
+  let t89 : Ptr ← alloc 28
+  store t89 (2 : Int32)
+  store (t89 +ₚ 4) (4 : Int32)
+  store (t89 +ₚ 8) (8 : Int32)
+  store (t89 +ₚ 12) ((2 : Int32) ||| (4 : Int32))
+  store (t89 +ₚ 16) (((8 : Int32) ||| (2 : Int32)) ||| (1 : Int32))
+  store (t89 +ₚ 20) (0 : Int32)
+  store (t89 +ₚ 24) ((16 : Int32) ||| (1 : Int32))
+  store t88 t89
+  store (t88 +ₚ 8) (7 : UInt64)
+  let range1'2 : Ptr := t88
+  let t90 : Ptr ← std.initializer_list.begin range1'2
+  let mut begin1'2 : Ptr := t90
+  let t91 : Ptr ← std.initializer_list_int.end_ range1'2
+  let mut end1'2 : Ptr := t91
+  let loop_276 : Ptr ← unnamed.Print.loop_276 outside file name begin1'2 end1'2 -- :276
+  begin1'2 := loop_276
+  outside.openssl.BIO_free_all file -- :281
+  unnamed.S outside (Ptr.to 19 0) -- :282
+  let t98 : Ptr ← outside.openssl.BIO_f_zlib -- :283
+  unnamed.N outside (cast Int64 (t98 == Ptr.null))
+  let t99 : Ptr ← outside.openssl.BIO_f_brotli -- :284
+  unnamed.N outside (cast Int64 (t99 == Ptr.null))
+  let t100 : Ptr ← outside.openssl.BIO_f_zstd -- :285
+  unnamed.N outside (cast Int64 (t100 == Ptr.null))
+  let t101 : Ptr ← outside.openssl.BIO_f_zlib -- :286
+  let t102 : Ptr ← outside.openssl.BIO_f_brotli
+  unnamed.N outside (cast Int64 (t101 == t102))
+  unnamed.End outside -- :287
+  return ()
+
 /-- `(anonymous namespace)::Print`, openssl/bio.cc:219 :249 -/
 def unnamed.Print.loop_249 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
   let mut begin1 : Ptr := begin1₀
@@ -733,8 +806,112 @@ def unnamed.Print.loop_249 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : 
     begin1 := t43
   return begin1
 
+/-- `(anonymous namespace)::Print`, openssl/bio.cc:219 :257 -/
+def unnamed.Print.loop_257 (outside : Outside) (begin2₀ : Ptr) (end2 : Ptr) : M Ptr := do
+  let mut begin2 : Ptr := begin2₀
+  for _ in Rounds.mk do -- :257
+    if !(begin2 != end2) then
+      break
+    let t59 : Int32 ← load Int32 begin2
+    let mut i : Int32 := t59
+    outside.openssl.ERR_new -- :258
+    outside.openssl.ERR_set_debug (Ptr.to 6 0) i (Ptr.to 15 0) -- :259
+    let t60 : Int32 ← add (100 : Int32) i -- :260
+    let t61 : Ptr ← alloc 8
+    store t61 i
+    outside.openssl.ERR_set_error (6 : Int32) t60 (Ptr.to 16 0) t61
+    let t62 : Ptr := begin2
+    let t63 : Ptr ← forward t62 1 4
+    let t64 : Ptr := t63
+    begin2 := t64
+  return begin2
+
+/-- `(anonymous namespace)::Print`, openssl/bio.cc:219 :266 -/
+def unnamed.Print.loop_266 (outside : Outside) (data : Ptr) (length : Int64) (i'₀ : Int64) (at_₀ : Int64) : M (Int64 × Int64) := do
+  let mut i' : Int64 := i'₀
+  let mut at_ : Int64 := at_₀
+  for _ in Rounds.mk do -- :266
+    if !(decide (i' < length)) then
+      break
+    if (decide (at_ ≥ (cast Int64 (16 : Int32)))) then -- :267
+      let t66 : Ptr ← load Ptr data
+      let t67 : Ptr ← forward t66 (toInt i') 1
+      let t68 : Int8 ← load Int8 t67
+      let t69 : Ptr ← alloc 8
+      store t69 (cast Int32 t68)
+      let t70 : Int32 ← outside.c.printf (Ptr.to 17 0) t69
+    let t71 : Ptr ← load Ptr data -- :268
+    let t72 : Ptr ← forward t71 (toInt i') 1
+    let t73 : Int8 ← load Int8 t72
+    if ((cast Int32 t73) == (cast Int32 (10 : Int8))) then
+      let t74 : Int32 ← negate (1 : Int32)
+      let t75 : Int64 := (cast Int64 t74)
+      at_ := t75
+    let t76 : Int64 := i'
+    let t77 : Int64 ← add t76 (1 : Int64)
+    let t78 : Int64 := t77
+    i' := t78
+    let t79 : Int64 := at_
+    let t80 : Int64 ← add t79 (1 : Int64)
+    let t81 : Int64 := t80
+    at_ := t81
+  return (i', at_)
+
+/-- `(anonymous namespace)::Print`, openssl/bio.cc:219 :255 -/
+def unnamed.Print.loop_255 (outside : Outside) (bio₀ : Ptr) (begin1'₀ : Ptr) (end1' : Ptr) : M (Ptr × Ptr) := do
+  let mut bio : Ptr := bio₀
+  let mut begin1' : Ptr := begin1'₀
+  for _ in Rounds.mk do -- :255
+    if !(begin1' != end1') then
+      break
+    let t48 : Bool ← load Bool begin1'
+    let mut isOnlyRead : Bool := t48
+    let mut t49 : Ptr := (default : Ptr) -- :256
+    if isOnlyRead then
+      let t50 : Ptr ← outside.openssl.BIO_new_mem_buf (Ptr.to 4 0) (0 : Int32)
+      t49 := t50
+    else
+      let t51 : Ptr ← outside.openssl.BIO_s_mem
+      let t52 : Ptr ← outside.openssl.BIO_new t51
+      t49 := t52
+    let t53 : Ptr := t49
+    let t54 : Ptr := t53
+    bio := t54
+    let t55 : Ptr ← alloc size_of_std_initializer_list_int -- :257
+    let t56 : Ptr ← alloc 12
+    store t56 (1 : Int32)
+    store (t56 +ₚ 4) (2 : Int32)
+    store (t56 +ₚ 8) (3 : Int32)
+    store t55 t56
+    store (t55 +ₚ 8) (3 : UInt64)
+    let range2 : Ptr := t55
+    let t57 : Ptr ← std.initializer_list.begin range2
+    let mut begin2 : Ptr := t57
+    let t58 : Ptr ← std.initializer_list_int.end_ range2
+    let mut end2 : Ptr := t58
+    let loop_257 : Ptr ← unnamed.Print.loop_257 outside begin2 end2 -- :257
+    begin2 := loop_257
+    outside.openssl.ERR_print_errors bio -- :262
+    let data : Ptr ← alloc 8 -- :263
+    store data Ptr.null
+    let t65 : Int64 ← outside.openssl.BIO_ctrl bio (3 : Int32) (cast Int64 (0 : Int32)) data -- :264
+    let mut length : Int64 := t65
+    let mut i' : Int64 := (cast Int64 (0 : Int32)) -- :266
+    let mut at_ : Int64 := (cast Int64 (0 : Int32))
+    let loop_266 : (Int64 × Int64) ← unnamed.Print.loop_266 outside data length i' at_ -- :266
+    i' := loop_266.1
+    at_ := loop_266.2
+    outside.openssl.BIO_free_all bio -- :270
+    unnamed.End outside -- :271
+    let t82 : Ptr := begin1'
+    let t83 : Ptr ← forward t82 1 1
+    let t84 : Ptr := t83
+    begin1' := t84
+  return (bio, begin1')
+
 /-- `(anonymous namespace)::Print`, openssl/bio.cc:219 :244 -/
-def unnamed.Print.from_244 (outside : Outside) (bio : Ptr) (own : Ptr) : M Unit := do
+def unnamed.Print.from_244 (outside : Outside) (bio₀ : Ptr) (own : Ptr) : M Unit := do
+  let mut bio : Ptr := bio₀
   let t31 : Ptr ← load Ptr own -- :244
   let t32 : Ptr ← outside.c.place_of_stderr
   let t33 : Ptr ← load Ptr t32
@@ -761,18 +938,23 @@ def unnamed.Print.from_244 (outside : Outside) (bio : Ptr) (own : Ptr) : M Unit 
   let mut end1 : Ptr := t38
   let loop_249 : Ptr ← unnamed.Print.loop_249 outside begin1 end1 -- :249
   begin1 := loop_249
-  unnamed.S outside (Ptr.to 14 0) -- :253
-  let t44 : Ptr ← outside.openssl.BIO_f_zlib -- :254
-  unnamed.N outside (cast Int64 (t44 == Ptr.null))
-  let t45 : Ptr ← outside.openssl.BIO_f_brotli -- :255
-  unnamed.N outside (cast Int64 (t45 == Ptr.null))
-  let t46 : Ptr ← outside.openssl.BIO_f_zstd -- :256
-  unnamed.N outside (cast Int64 (t46 == Ptr.null))
-  let t47 : Ptr ← outside.openssl.BIO_f_zlib -- :257
-  let t48 : Ptr ← outside.openssl.BIO_f_brotli
-  unnamed.N outside (cast Int64 (t47 == t48))
-  unnamed.End outside -- :258
-  return ()
+  unnamed.S outside (Ptr.to 14 0) -- :254
+  let t44 : Ptr ← alloc size_of_std_initializer_list_bool -- :255
+  let t45 : Ptr ← alloc 2
+  store t45 false
+  store (t45 +ₚ 1) true
+  store t44 t45
+  store (t44 +ₚ 8) (2 : UInt64)
+  let range1' : Ptr := t44
+  let t46 : Ptr ← std.initializer_list.begin range1'
+  let mut begin1' : Ptr := t46
+  let t47 : Ptr ← std.initializer_list_bool.end_ range1'
+  let mut end1' : Ptr := t47
+  let loop_255 : (Ptr × Ptr) ← unnamed.Print.loop_255 outside bio begin1' end1' -- :255
+  bio := loop_255.1
+  begin1' := loop_255.2
+  let from_273 : Unit ← unnamed.Print.from_273 outside -- :273
+  return from_273
 
 /-- `(anonymous namespace)::Print`, openssl/bio.cc:219 -/
 def unnamed.Print (outside : Outside) : M Unit := do
@@ -839,12 +1021,12 @@ def unnamed.Print (outside : Outside) : M Unit := do
   let from_244 : Unit ← unnamed.Print.from_244 outside bio own -- :244
   return from_244
 
-/-- `calls`, openssl/bio.cc:263 -/
+/-- `calls`, openssl/bio.cc:292 -/
 def calls_2 (outside : Outside) : M Unit := do
-  unnamed.Memory outside -- :264
-  unnamed.Places outside -- :265
-  unnamed.Own outside -- :266
-  unnamed.Print outside -- :267
+  unnamed.Memory outside -- :293
+  unnamed.Places outside -- :294
+  unnamed.Own outside -- :295
+  unnamed.Print outside -- :296
 
 /-- `(anonymous namespace)::Ctrl`, openssl/bio.cc:165 -/
 def unnamed.Ctrl (outside : Outside) (bio : Ptr) (command : Int32) (number : Int64) (place : Ptr) : M Int64 := do
@@ -852,7 +1034,7 @@ def unnamed.Ctrl (outside : Outside) (bio : Ptr) (command : Int32) (number : Int
   let mut command' : Int32 := command
   let mut number' : Int64 := number
   let mut place' : Ptr := place
-  unnamed.S outside (Ptr.to 19 0) -- :166
+  unnamed.S outside (Ptr.to 24 0) -- :166
   unnamed.N outside (cast Int64 command') -- :167
   unnamed.N outside number' -- :168
   unnamed.N outside (cast Int64 (place' == Ptr.null)) -- :169
@@ -871,7 +1053,7 @@ def unnamed.Gets (outside : Outside) (unnamed' : Ptr) (to : Ptr) (size : Int32) 
   let mut unnamed'2 : Ptr := unnamed'
   let mut to' : Ptr := to
   let mut size' : Int32 := size
-  unnamed.S outside (Ptr.to 20 0) -- :159
+  unnamed.S outside (Ptr.to 25 0) -- :159
   unnamed.N outside (cast Int64 size') -- :160
   let t1 : Ptr ← forward to' (toInt (0 : Int32)) 1 -- :161
   let t2 : Int8 := (cast Int8 (0 : Int32))
@@ -883,7 +1065,7 @@ def unnamed.Read (outside : Outside) (bio : Ptr) (to : Ptr) (size : Int32) : M I
   let mut bio' : Ptr := bio
   let mut to' : Ptr := to
   let mut size' : Int32 := size
-  unnamed.S outside (Ptr.to 21 0) -- :153
+  unnamed.S outside (Ptr.to 26 0) -- :153
   unnamed.N outside (cast Int64 size') -- :154
   let t1 : Ptr ← forward to' (toInt (0 : Int32)) 1 -- :155
   let t2 : Int8 := (97 : Int8)
@@ -903,7 +1085,7 @@ def unnamed.Write (outside : Outside) (unnamed' : Ptr) (data : Ptr) (size : Int3
   let mut unnamed'2 : Ptr := unnamed'
   let mut data' : Ptr := data
   let mut size' : Int32 := size
-  unnamed.S outside (Ptr.to 22 0) -- :147
+  unnamed.S outside (Ptr.to 27 0) -- :147
   unnamed.N outside (cast Int64 size') -- :148
   let t1 : Ptr ← forward data' (toInt (0 : Int32)) 1 -- :149
   let t2 : Int8 ← load Int8 t1
@@ -914,7 +1096,7 @@ def unnamed.Write (outside : Outside) (unnamed' : Ptr) (data : Ptr) (size : Int3
 /-- `(anonymous namespace)::Destroy`, openssl/bio.cc:141 -/
 def unnamed.Destroy (outside : Outside) (bio : Ptr) : M Int32 := do
   let mut bio' : Ptr := bio
-  unnamed.S outside (Ptr.to 23 0) -- :142
+  unnamed.S outside (Ptr.to 28 0) -- :142
   let t1 : Ptr ← outside.openssl.BIO_get_data bio' -- :143
   unnamed.N outside (cast Int64 (t1 == bio'))
   return (1 : Int32) -- :144
@@ -933,7 +1115,7 @@ def unnamed.Refuse (unnamed' : Ptr) : M Int32 := do
 /-- `(anonymous namespace)::Create`, openssl/bio.cc:130 -/
 def unnamed.Create (outside : Outside) (bio : Ptr) : M Int32 := do
   let mut bio' : Ptr := bio
-  unnamed.S outside (Ptr.to 24 0) -- :131
+  unnamed.S outside (Ptr.to 29 0) -- :131
   let t1 : Int32 ← outside.openssl.BIO_get_init bio' -- :132
   unnamed.N outside (cast Int64 t1)
   let t2 : Int32 ← outside.openssl.BIO_get_shutdown bio' -- :133
@@ -1098,7 +1280,11 @@ def others (c : NodeProgram.Gen.OutsideC) (openssl : NodeProgram.Gen.OutsideOpen
     BIO_set_init := openssl.BIO_set_init
     BIO_set_shutdown := openssl.BIO_set_shutdown
     BIO_write := openssl.BIO_write
-    ERR_print_errors_cb := openssl.ERR_print_errors_cb }
+    ERR_new := openssl.ERR_new
+    ERR_print_errors := openssl.ERR_print_errors
+    ERR_print_errors_cb := openssl.ERR_print_errors_cb
+    ERR_set_debug := openssl.ERR_set_debug
+    ERR_set_error := openssl.ERR_set_error }
   given := {
     byPointer_Ptr_Int32 := fun _ _ => missing "a function of others"
     byPointer_Ptr_Int32_Int32_Ptr_Int32 := fun _ _ _ _ _ => missing "a function of others"
@@ -1156,6 +1342,18 @@ def wanted : List String := [
   " 1 (80000002 calling fopen(/nowhere/at/all, rb)) (10000080)",
   " 1 (80000016 calling fopen(/nowhere/at/all, q)) (10080002)",
   " 1 (80000016 calling fopen(/nowhere/at/all, )) (10080002)",
+  " errors:error:03000065:digital envelope routines:function:different key types:file:1:1",
+  ":error:03000066:digital envelope routines:function:reason(102):file:2:2",
+  ":error:03000067:digital envelope routines:function:missing parameters:file:3:3",
+  "",
+  " (03000066 2) (03000067 3) (1000007E)",
+  " another file 0 0 (80000002 calling fopen(/nowhere/at/all, r)) (10080002)",
+  " 0 0 (80000002 calling fopen(/nowhere/at/all, w)) (10080002)",
+  " 0 0 (80000002 calling fopen(/nowhere/at/all, a)) (10080002)",
+  " 0 0 (80000002 calling fopen(/nowhere/at/all, r+)) (10080002)",
+  " 0 1 (80000002 calling fopen(/nowhere/at/all, a+)) (10080002)",
+  " 0 0 (10000065)",
+  " 0 1 (10000065)",
   " filters 0 0 0 0"]
 
 /-- spec 021 FR25: what the same calls print here is what they print in the release. -/

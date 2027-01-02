@@ -7,6 +7,7 @@ import NodeHost.Gen.Pieces
 import NodeHost.Gen.Stops
 import NodeHost.Json
 import NodeHost.Openssl.Bio
+import NodeHost.Openssl.Ciphers
 import NodeHost.Openssl.Digests
 import NodeHost.Openssl.Objects
 import NodeHost.Release
@@ -126,6 +127,18 @@ def opensslApi (asked : Asked) : OutsideOpenssl :=
     EVP_MD_CTX_new := Openssl.Digests.newContext, EVP_MD_CTX_free := Openssl.freeItem, EVP_MD_CTX_copy := Openssl.Digests.copy, EVP_MD_CTX_get0_md := Openssl.Digests.given
     EVP_MD_CTX_get_size_ex := Openssl.Digests.contextSize, EVP_DigestInit_ex := Openssl.Digests.begin_, EVP_DigestUpdate := Openssl.Digests.update
     EVP_DigestFinal_ex := Openssl.Digests.final, EVP_DigestFinalXOF := Openssl.Digests.finalOf, EVP_Digest := Openssl.Digests.whole, HMAC := Openssl.Digests.hmac
+    -- EVP_EncryptInit(3)
+    EVP_get_cipherbyname := Openssl.Ciphers.byName, EVP_enc_null := return Openssl.Ciphers.null, EVP_CIPHER_do_all_sorted := Openssl.Ciphers.allByName asked.eachByName
+    EVP_CIPHER_fetch := Openssl.Ciphers.fetch, EVP_CIPHER_up_ref := fun _ => return 1, EVP_CIPHER_free := fun _ => return ()
+    EVP_CIPHER_do_all_provided := Openssl.Ciphers.allProvided asked.each, EVP_CIPHER_names_do_all := Openssl.Ciphers.allNames asked.each
+    EVP_CIPHER_get_block_size := Openssl.Ciphers.blockSize, EVP_CIPHER_get_iv_length := Openssl.Ciphers.vectorSize, EVP_CIPHER_get_key_length := Openssl.Ciphers.keySize, EVP_CIPHER_get_flags := Openssl.Ciphers.flags
+    EVP_CIPHER_get_mode := Openssl.Ciphers.mode, EVP_CIPHER_get_nid := Openssl.Ciphers.type, EVP_CIPHER_get0_name := Openssl.Ciphers.name, EVP_CIPHER_get0_provider := Openssl.Ciphers.providerOf, EVP_CIPHER_is_a := Openssl.Ciphers.isA
+    EVP_CIPHER_CTX_new := Openssl.Ciphers.newContext, EVP_CIPHER_CTX_free := Openssl.freeItem, EVP_CIPHER_CTX_reset := Openssl.Ciphers.reset, EVP_CIPHER_CTX_get0_cipher := Openssl.Ciphers.cipherOf
+    EVP_CIPHER_CTX_get_block_size := Openssl.Ciphers.contextBlockSize, EVP_CIPHER_CTX_get_nid := Openssl.Ciphers.contextType, EVP_CIPHER_CTX_set_padding := Openssl.Ciphers.setPadding
+    EVP_CIPHER_CTX_set_flags := Openssl.Ciphers.setFlags, EVP_CIPHER_CTX_set_key_length := Openssl.Ciphers.setKeyLength, EVP_CIPHER_CTX_ctrl := Openssl.Ciphers.control
+    EVP_CIPHER_CTX_set_params := Openssl.Ciphers.setParameters, EVP_CIPHER_CTX_settable_params := Openssl.Ciphers.settable, EVP_CipherInit_ex := Openssl.Ciphers.begin_
+    EVP_EncryptInit_ex := fun context cipher engine key vector => Openssl.Ciphers.begin_ context cipher engine key vector 1, EVP_DecryptInit_ex := fun context cipher engine key vector => Openssl.Ciphers.begin_ context cipher engine key vector 0
+    EVP_CipherUpdate := Openssl.Ciphers.update, EVP_CipherFinal_ex := Openssl.Ciphers.final
     -- OBJ_nid2obj(3)
     OBJ_nid2obj := Openssl.Objects.ofNumber, OBJ_nid2sn := Openssl.Objects.shortName, OBJ_nid2ln := Openssl.Objects.longName, OBJ_sn2nid := Openssl.Objects.ofShortName
     OBJ_obj2nid := Openssl.Objects.number, OBJ_length := Openssl.Objects.length, OBJ_obj2txt := Openssl.Objects.text
@@ -145,8 +158,9 @@ def opensslApi (asked : Asked) : OutsideOpenssl :=
     OPENSSL_INIT_set_config_file_flags := fun _ _ => return ()
     OPENSSL_init_crypto := fun _ _ => return 1
     OPENSSL_init_ssl := fun _ _ => return 1
-    EVP_default_properties_is_fips_enabled := fun library => do Openssl.Digests.ofProcess library; Openssl.isFipsEnabled
-    EVP_default_properties_enable_fips := fun library on => do Openssl.Digests.ofProcess library; Openssl.enableFips on
+    EVP_default_properties_is_fips_enabled := Openssl.isFipsEnabled, EVP_default_properties_enable_fips := Openssl.enableFips
+    -- OSSL_LIB_CTX(3)
+    OSSL_LIB_CTX_new := Openssl.newItem (.context {}), OSSL_LIB_CTX_free := Openssl.freeItem
     OSSL_INDICATOR_set_callback := fun _ _ => return ()
     -- ERR_get_error(3) and the pages beside it
     ERR_peek_error := Openssl.peek, ERR_peek_last_error := Openssl.peekLast, ERR_get_error := Openssl.next, ERR_clear_error := Openssl.clear, ERR_set_mark := Openssl.mark
@@ -155,6 +169,7 @@ def opensslApi (asked : Asked) : OutsideOpenssl :=
     ERR_lib_error_string := fun e => do match Openssl.partText e with | some s => Openssl.textOf s | none => return .null
     ERR_reason_error_string := fun e => do match Openssl.reasonText e with | some s => Openssl.textOf s | none => return .null
     ERR_print_errors_cb := Openssl.printAll asked.line
+    ERR_print_errors := fun bio => Openssl.printAll (fun _ text n bio => Openssl.Bio.write asked bio text (Int32.ofNat n.toNat)) .null bio
     BIO_meth_new := Openssl.Bio.newKind, BIO_meth_set_write := Openssl.Bio.setFunction 0, BIO_meth_set_read := Openssl.Bio.setFunction 1, BIO_meth_set_puts := Openssl.Bio.setFunction 2, BIO_meth_set_gets := Openssl.Bio.setFunction 3
     BIO_meth_set_ctrl := Openssl.Bio.setFunction 4, BIO_meth_set_create := Openssl.Bio.setFunction 5, BIO_meth_set_destroy := Openssl.Bio.setFunction 6
     BIO_s_mem := return Openssl.Bio.memory, BIO_s_secmem := return Openssl.Bio.secureMemory, BIO_new := Openssl.Bio.new asked, BIO_new_mem_buf := Openssl.Bio.newOn, BIO_free_all := Openssl.Bio.free asked
@@ -176,7 +191,7 @@ def opensslApi (asked : Asked) : OutsideOpenssl :=
     OPENSSL_cleanse := fun p n => Node.Cpp.zero n.toNat p
     -- SSL_COMP_get_compression_methods(3): none.
     SSL_COMP_get_compression_methods := Stack.new
-    OPENSSL_sk_new_null := Stack.new, OPENSSL_sk_num := Stack.num, OPENSSL_sk_value := Stack.value, OPENSSL_sk_push := Stack.push, OPENSSL_sk_delete := Stack.delete, OPENSSL_sk_pop := Stack.pop
+    OPENSSL_sk_new_null := Stack.new, OPENSSL_sk_new := fun _ => Stack.new, OPENSSL_sk_num := Stack.num, OPENSSL_sk_value := Stack.value, OPENSSL_sk_push := Stack.push, OPENSSL_sk_delete := Stack.delete, OPENSSL_sk_pop := Stack.pop
     OPENSSL_sk_pop_free := Stack.popFree asked.finish
     ossl_check_ACCESS_DESCRIPTION_freefunc_type := Stack.same, ossl_check_ACCESS_DESCRIPTION_sk_type := Stack.same, ossl_check_ASN1_OBJECT_freefunc_type := Stack.same, ossl_check_ASN1_OBJECT_sk_type := Stack.same
     ossl_check_ASN1_TYPE_freefunc_type := Stack.same, ossl_check_ASN1_TYPE_sk_type := Stack.same, ossl_check_GENERAL_NAME_freefunc_type := Stack.same, ossl_check_GENERAL_NAME_sk_type := Stack.same

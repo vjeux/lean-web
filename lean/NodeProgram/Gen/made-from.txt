@@ -1,3 +1,3 @@
 # What the files here were made from, and what was made, each as one number. `cargo xtask gen node-program` writes this.
-made from a6b77025b306454ac00e2c982da70cf59bcb1432e9ece47c3ced26b0bb0a9365
+made from ea0fada31da9bf34cc9569c0e8d836ffdb6b4ca7d03f8e164df04fef9a3168e3
 made 2104c25baae7377de11351674d18595fd2061cefff64f615b84373de0acd30f0

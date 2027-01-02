@@ -394,7 +394,7 @@ nghttp2.nghttp2_submit_trailer	nghttp2_submit_trailer
 # nodessingleexecutables: 1 of 2
 nodessingleexecutables.node_sea_BuildSingleExecutable	node::sea::BuildSingleExecutable
 # nodessnapshot: 1 of 1
-# openssl: 136 of 662
+# openssl: 188 of 662
 openssl.ACCESS_DESCRIPTION_free	ACCESS_DESCRIPTION_free
 openssl.ASN1_INTEGER_new	ASN1_INTEGER_new
 openssl.ASN1_INTEGER_set_int64	ASN1_INTEGER_set_int64
@@ -414,10 +414,6 @@ openssl.ASN1_TYPE_new	ASN1_TYPE_new
 openssl.ASN1_TYPE_set1	ASN1_TYPE_set1
 openssl.ASN1_get_object	ASN1_get_object
 openssl.ASN1_item_pack	ASN1_item_pack
-openssl.BIO_ctrl	the name of a file for a BIO that is there
-openssl.BIO_new	a BIO of this kind
-openssl.BIO_new_file	the name of a file for a BIO that is there
-openssl.BIO_new_fp	the name of a file for a BIO that is there
 openssl.BIO_printf	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 openssl.BN_CTX_free	BN_CTX_free
 openssl.BN_CTX_new	BN_CTX_new
@@ -499,43 +495,7 @@ openssl.ENGINE_free	ENGINE_free
 openssl.ENGINE_init	ENGINE_init
 openssl.ENGINE_load_private_key	ENGINE_load_private_key
 openssl.ENGINE_set_default	ENGINE_set_default
-openssl.ERR_print_errors	ERR_print_errors
 openssl.ERR_set_error	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
-openssl.EVP_CIPHER_CTX_ctrl	EVP_CIPHER_CTX_ctrl
-openssl.EVP_CIPHER_CTX_free	EVP_CIPHER_CTX_free
-openssl.EVP_CIPHER_CTX_get0_cipher	EVP_CIPHER_CTX_get0_cipher
-openssl.EVP_CIPHER_CTX_get_block_size	EVP_CIPHER_CTX_get_block_size
-openssl.EVP_CIPHER_CTX_get_nid	EVP_CIPHER_CTX_get_nid
-openssl.EVP_CIPHER_CTX_new	EVP_CIPHER_CTX_new
-openssl.EVP_CIPHER_CTX_reset	EVP_CIPHER_CTX_reset
-openssl.EVP_CIPHER_CTX_set_flags	EVP_CIPHER_CTX_set_flags
-openssl.EVP_CIPHER_CTX_set_key_length	EVP_CIPHER_CTX_set_key_length
-openssl.EVP_CIPHER_CTX_set_padding	EVP_CIPHER_CTX_set_padding
-openssl.EVP_CIPHER_CTX_set_params	EVP_CIPHER_CTX_set_params
-openssl.EVP_CIPHER_CTX_settable_params	EVP_CIPHER_CTX_settable_params
-openssl.EVP_CIPHER_do_all_provided	EVP_CIPHER_do_all_provided
-openssl.EVP_CIPHER_do_all_sorted	EVP_CIPHER_do_all_sorted
-openssl.EVP_CIPHER_fetch	EVP_CIPHER_fetch
-openssl.EVP_CIPHER_free	EVP_CIPHER_free
-openssl.EVP_CIPHER_get0_name	EVP_CIPHER_get0_name
-openssl.EVP_CIPHER_get0_provider	EVP_CIPHER_get0_provider
-openssl.EVP_CIPHER_get_block_size	EVP_CIPHER_get_block_size
-openssl.EVP_CIPHER_get_flags	EVP_CIPHER_get_flags
-openssl.EVP_CIPHER_get_iv_length	EVP_CIPHER_get_iv_length
-openssl.EVP_CIPHER_get_key_length	EVP_CIPHER_get_key_length
-openssl.EVP_CIPHER_get_mode	EVP_CIPHER_get_mode
-openssl.EVP_CIPHER_get_nid	EVP_CIPHER_get_nid
-openssl.EVP_CIPHER_is_a	EVP_CIPHER_is_a
-openssl.EVP_CIPHER_names_do_all	EVP_CIPHER_names_do_all
-openssl.EVP_CIPHER_up_ref	EVP_CIPHER_up_ref
-openssl.EVP_CipherFinal_ex	EVP_CipherFinal_ex
-openssl.EVP_CipherInit_ex	EVP_CipherInit_ex
-openssl.EVP_CipherUpdate	EVP_CipherUpdate
-openssl.EVP_DecryptInit_ex	EVP_DecryptInit_ex
-openssl.EVP_Digest	an engine	the digest 
-openssl.EVP_DigestFinalXOF	the digest 
-openssl.EVP_DigestFinal_ex	the digest 
-openssl.EVP_DigestInit_ex	an engine
 openssl.EVP_DigestSign	EVP_DigestSign
 openssl.EVP_DigestSignFinal	EVP_DigestSignFinal
 openssl.EVP_DigestSignInit	EVP_DigestSignInit
@@ -544,7 +504,6 @@ openssl.EVP_DigestSignUpdate	EVP_DigestSignUpdate
 openssl.EVP_DigestVerify	EVP_DigestVerify
 openssl.EVP_DigestVerifyInit	EVP_DigestVerifyInit
 openssl.EVP_DigestVerifyInit_ex	EVP_DigestVerifyInit_ex
-openssl.EVP_EncryptInit_ex	EVP_EncryptInit_ex
 openssl.EVP_KDF_CTX_free	EVP_KDF_CTX_free
 openssl.EVP_KDF_CTX_new	EVP_KDF_CTX_new
 openssl.EVP_KDF_derive	EVP_KDF_derive
@@ -566,9 +525,6 @@ openssl.EVP_MAC_init	EVP_MAC_init
 openssl.EVP_MAC_is_a	EVP_MAC_is_a
 openssl.EVP_MAC_names_do_all	EVP_MAC_names_do_all
 openssl.EVP_MAC_update	EVP_MAC_update
-openssl.EVP_MD_CTX_get_size_ex	the digest 
-openssl.EVP_MD_do_all_provided	a library context of its own
-openssl.EVP_MD_fetch	a library context of its own
 openssl.EVP_PKCS82PKEY	EVP_PKCS82PKEY
 openssl.EVP_PKEY_CTX_ctrl_str	EVP_PKEY_CTX_ctrl_str
 openssl.EVP_PKEY_CTX_free	EVP_PKEY_CTX_free
@@ -641,12 +597,7 @@ openssl.EVP_PKEY_verify_recover_init	EVP_PKEY_verify_recover_init
 openssl.EVP_SIGNATURE_fetch	EVP_SIGNATURE_fetch
 openssl.EVP_SIGNATURE_free	EVP_SIGNATURE_free
 openssl.EVP_SIGNATURE_settable_ctx_params	EVP_SIGNATURE_settable_ctx_params
-openssl.EVP_default_properties_enable_fips	a library context of its own
-openssl.EVP_default_properties_is_fips_enabled	a library context of its own
-openssl.EVP_enc_null	EVP_enc_null
-openssl.EVP_get_cipherbyname	EVP_get_cipherbyname
 openssl.GENERAL_NAME_free	GENERAL_NAME_free
-openssl.HMAC	the digest 
 openssl.NETSCAPE_SPKI_b64_decode	NETSCAPE_SPKI_b64_decode
 openssl.NETSCAPE_SPKI_free	NETSCAPE_SPKI_free
 openssl.NETSCAPE_SPKI_get_pubkey	NETSCAPE_SPKI_get_pubkey
@@ -655,7 +606,6 @@ openssl.OBJ_length	an object of OpenSSL without a number
 openssl.OBJ_obj2nid	an object of OpenSSL without a number
 openssl.OBJ_obj2txt	an object of OpenSSL without a number
 openssl.OPENSSL_INIT_set_config_filename	a configuration for OpenSSL
-openssl.OPENSSL_sk_new	OPENSSL_sk_new
 openssl.OSSL_DECODER_CTX_add_decoder	OSSL_DECODER_CTX_add_decoder
 openssl.OSSL_DECODER_CTX_free	OSSL_DECODER_CTX_free
 openssl.OSSL_DECODER_CTX_get_construct	OSSL_DECODER_CTX_get_construct
@@ -677,8 +627,6 @@ openssl.OSSL_ENCODER_CTX_set_passphrase	OSSL_ENCODER_CTX_set_passphrase
 openssl.OSSL_ENCODER_to_bio	OSSL_ENCODER_to_bio
 openssl.OSSL_ENCODER_to_data	OSSL_ENCODER_to_data
 openssl.OSSL_INDICATOR_get_callback	OSSL_INDICATOR_get_callback
-openssl.OSSL_LIB_CTX_free	OSSL_LIB_CTX_free
-openssl.OSSL_LIB_CTX_new	OSSL_LIB_CTX_new
 openssl.OSSL_PARAM_BLD_free	OSSL_PARAM_BLD_free
 openssl.OSSL_PARAM_BLD_new	OSSL_PARAM_BLD_new
 openssl.OSSL_PARAM_BLD_push_BN	OSSL_PARAM_BLD_push_BN

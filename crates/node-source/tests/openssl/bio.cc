@@ -250,6 +250,35 @@ void Print() {
     N(BIO_new_file("/nowhere/at/all", mode) == nullptr);
     End();
   }
+  // Errors as lines in a BIO, and in one that takes nothing.
+  S("errors");
+  for (bool isOnlyRead : {false, true}) {
+    bio = isOnlyRead ? BIO_new_mem_buf("", 0) : BIO_new(BIO_s_mem());
+    for (int i : {1, 2, 3}) {
+      ERR_new();
+      ERR_set_debug("file", i, "function");
+      ERR_set_error(ERR_LIB_EVP, 100 + i, "%d", i);
+    }
+    ERR_print_errors(bio);
+    char* data = nullptr;
+    const long length = BIO_get_mem_data(bio, &data);
+    // Each line begins with the number of the thread, which is another one each time.
+    for (long i = 0, at = 0; i < length; i++, at++) {
+      if (at >= 16) printf("%c", data[i]);
+      if (data[i] == '\n') at = -1;
+    }
+    BIO_free_all(bio);
+    End();
+  }
+  S("another file");
+  BIO* file = BIO_new_fp(stderr, BIO_NOCLOSE);
+  char name[] = "/nowhere/at/all";
+  for (int how : {BIO_FP_READ, BIO_FP_WRITE, BIO_FP_APPEND, BIO_FP_READ | BIO_FP_WRITE, BIO_FP_APPEND | BIO_FP_READ | BIO_CLOSE, 0, BIO_FP_TEXT | BIO_CLOSE}) {
+    N(BIO_ctrl(file, BIO_C_SET_FILENAME, how, name));
+    N(BIO_get_close(file));
+    End();
+  }
+  BIO_free_all(file);
   S("filters");
   N(BIO_f_zlib() == nullptr);
   N(BIO_f_brotli() == nullptr);

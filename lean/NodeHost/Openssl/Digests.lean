@@ -11,7 +11,7 @@ older one leads to the provider's of the same name once it is used. What the pag
 
 namespace NodeHost.Openssl.Digests
 
-open Node.Cpp (M Ptr load store missing undefined)
+open Node.Cpp (M Ptr load store undefined)
 
 /-! ## What they compute -/
 
@@ -36,16 +36,14 @@ def functions : List (String × Function) := [
   ("SHAKE-128", .extendable 168 .xof), ("SHAKE-256", .extendable 136 .xof), ("KECCAK-KMAC-128", .extendable 168 .custom), ("KECCAK-KMAC-256", .extendable 136 .custom),
   ("BLAKE2S-256", .blake .blake2s256), ("BLAKE2B-512", .blake .blake2b512), ("SM3", .blocks .sm3), ("MD5", .blocks .md5), ("MD5-SHA1", .blocks .md5Sha1), ("RIPEMD-160", .blocks .ripemd160), ("NULL", .nothing)]
 
-/-- A digest of the provider: what it says of itself, and what it computes. -/
-structure Provided where
-  says : Digest
-  function : Option Function
+-- Each has one.
+#guard digests.all fun own => (functions.lookup own.name).isSome
 
-def provided : Array Provided := digests.map fun own => { says := own, function := functions.lookup own.name }
-def saidAt (i : Nat) : Digest := ((provided[i]?).map (·.says)).getD default
-def functionAt (i : Nat) : M Function := match provided[i]? with
-  | some { function := some function, .. } => return function
-  | some { says, .. } => missing s!"the digest {says.name}"
+/-- What each digest of the provider computes. -/
+def provided : Array (Option Function) := digests.map fun own => functions.lookup own.name
+def saidAt (i : Nat) : Digest := (digests[i]?).getD default
+def functionAt (i : Nat) : M Function := match (provided[i]?).join with
+  | some function => return function
   | none => undefined "a digest that is none"
 
 /-- The hash function that a digest is by itself, if it has a length of its own. -/
@@ -100,20 +98,14 @@ def allByName (call : (f own from_ to_ data : Ptr) → M Unit) (f data : Ptr) : 
 
 /-! ## From the provider -/
 
-/-- The library that somebody means: the one of the process, for Node makes no other. -/
-def ofProcess (library : Ptr) : M Unit := if library == .null then pure () else missing "a library context of its own"
 
 /-- `EVP_MD_fetch(3)`: nobody gives one back, for it is always the same. -/
-def fetch (library name query : Ptr) : M Ptr := do
-  ofProcess library
-  match ← Openssl.fetch .digest (← C.pathAt name) (← if query == .null then pure none else some <$> C.pathAt query) with
+def fetch (library name query : Ptr) : M Ptr := do match ← Openssl.fetch .digest (← C.pathAt name) (← if query == .null then pure none else some <$> C.pathAt query) library with
   | some i => return constant providedDigest i
   | none => return .null
 
 /-- `EVP_MD_do_all_provided(3)` -/
-def allProvided (call : (f own data : Ptr) → M Unit) (library f data : Ptr) : M Unit := do
-  ofProcess library
-  for i in ← inOrder .digest do call f (constant providedDigest i) data
+def allProvided (call : (f own data : Ptr) → M Unit) (library f data : Ptr) : M Unit := do for i in ← inOrder .digest library do call f (constant providedDigest i) data
 
 /-! ## What they say of themselves -/
 
@@ -181,7 +173,7 @@ def copy (to_ from_ : Ptr) : M Int32 := do
 /-- `EVP_DigestInit_ex(3)`, by `evp_md_init_internal`. An older digest is fetched by the name of its object, `EVP_md_null(3)` as `NULL`, without any query. What the context has for a digest stays when it is given the same one from the
 provider, or none, and with it the length that somebody has asked for; otherwise it goes first, also when no digest comes after it. -/
 def begin_ (context type engine : Ptr) : M Int32 := do
-  if engine != .null then missing "an engine"
+  if engine != .null then undefined "an engine, and nobody has one"
   let own := { ← hashingAt context with hasEnded := false }
   if type == .null then
     change context own

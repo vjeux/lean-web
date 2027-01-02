@@ -1,4 +1,5 @@
 import Node.Cpp.Memory
+import NodeHost.Openssl.CipherState
 import NodeHost.Openssl.Property
 import NodeHost.Openssl.SecureHeap
 
@@ -39,13 +40,6 @@ structure Hashing where
   hasEnded : Bool := false
 deriving Inhabited
 
-/-- What stands behind one of OpenSSL's pointers. -/
-inductive Item where
-  /-- Nothing any more: the number is free for another one. -/
-  | ended
-  | hashing (own : Hashing)
-deriving Inhabited
-
 /-- The kinds of algorithms: what `EVP_MD_fetch` and its like ask for. -/
 inductive Kind where
   | digest | cipher | code | derivation | generator | key | exchange | signature | encryption | encapsulation | decoder | encoder | store
@@ -61,17 +55,36 @@ structure Names where
   brought : List Kind := []
 deriving Inhabited
 
-/-- What the library keeps in a process. -/
-structure Library where
-  items : Array Item := #[]
-  /-- The numbers of those that have ended. -/
-  free : List Nat := []
+/-- A library context (`OSSL_LIB_CTX(3)`): what one part of a program has for itself. -/
+structure LibraryContext where
   /-- Nothing before the first question for a name. -/
   names : Option Names := none
   /-- The query that stands behind every one, when somebody has set any (`EVP_set_default_properties(3)`). -/
   defaults : Option (List Property.Clause) := none
   /-- What has been fetched: of a kind, by the number of the name and the query, the place of the algorithm. Who asks again gets that, and the query isn't read again. -/
   fetched : Std.HashMap (Kind × Nat × String) Nat := {}
+  /-- How many threads the library may begin (`OSSL_set_max_threads(3)`). -/
+  threads : Nat := 0
+deriving Inhabited
+
+/-- What stands behind one of OpenSSL's pointers. -/
+inductive Item where
+  /-- Nothing any more: the number is free for another one. -/
+  | ended
+  | hashing (own : Hashing)
+  | ciphering (own : Ciphering)
+  | context (own : LibraryContext)
+deriving Inhabited
+
+/-- What the library keeps in a process. -/
+structure Library where
+  items : Array Item := #[]
+  /-- The numbers of those that have ended. -/
+  free : List Nat := []
+  /-- The context of who names none. -/
+  main : LibraryContext := {}
+  /-- Where the arrays are that describe parameters, by the number of what takes them. -/
+  descriptions : Std.HashMap Nat Ptr := {}
   /-- The heap for secrets, if somebody has made it. -/
   secureHeap : Option SecureHeap := none
   /-- Where its texts are that nobody gives back, such as names. -/

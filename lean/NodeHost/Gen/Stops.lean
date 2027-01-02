@@ -1001,16 +1001,49 @@ structure GivenOpenssl where
   ERR_peek_error : M UInt64
   ERR_peek_last_error : M UInt64
   ERR_pop_to_mark : M Int32
+  ERR_print_errors : Ptr → M Unit
   ERR_print_errors_cb : Ptr → Ptr → M Unit
   ERR_reason_error_string : UInt64 → M Ptr
   ERR_set_debug : Ptr → Int32 → Ptr → M Unit
   ERR_set_error : Int32 → Int32 → Ptr → Ptr → M Unit
   ERR_set_mark : M Int32
+  EVP_CIPHER_CTX_ctrl : Ptr → Int32 → Int32 → Ptr → M Int32
+  EVP_CIPHER_CTX_free : Ptr → M Unit
+  EVP_CIPHER_CTX_get0_cipher : Ptr → M Ptr
+  EVP_CIPHER_CTX_get_block_size : Ptr → M Int32
+  EVP_CIPHER_CTX_get_nid : Ptr → M Int32
+  EVP_CIPHER_CTX_new : M Ptr
+  EVP_CIPHER_CTX_reset : Ptr → M Int32
+  EVP_CIPHER_CTX_set_flags : Ptr → Int32 → M Unit
+  EVP_CIPHER_CTX_set_key_length : Ptr → Int32 → M Int32
+  EVP_CIPHER_CTX_set_padding : Ptr → Int32 → M Int32
+  EVP_CIPHER_CTX_set_params : Ptr → Ptr → M Int32
+  EVP_CIPHER_CTX_settable_params : Ptr → M Ptr
+  EVP_CIPHER_do_all_provided : Ptr → Ptr → Ptr → M Unit
+  EVP_CIPHER_do_all_sorted : Ptr → Ptr → M Unit
+  EVP_CIPHER_fetch : Ptr → Ptr → Ptr → M Ptr
+  EVP_CIPHER_free : Ptr → M Unit
+  EVP_CIPHER_get0_name : Ptr → M Ptr
+  EVP_CIPHER_get0_provider : Ptr → M Ptr
+  EVP_CIPHER_get_block_size : Ptr → M Int32
+  EVP_CIPHER_get_flags : Ptr → M UInt64
+  EVP_CIPHER_get_iv_length : Ptr → M Int32
+  EVP_CIPHER_get_key_length : Ptr → M Int32
+  EVP_CIPHER_get_mode : Ptr → M Int32
+  EVP_CIPHER_get_nid : Ptr → M Int32
+  EVP_CIPHER_is_a : Ptr → Ptr → M Int32
+  EVP_CIPHER_names_do_all : Ptr → Ptr → Ptr → M Int32
+  EVP_CIPHER_up_ref : Ptr → M Int32
+  EVP_CipherFinal_ex : Ptr → Ptr → Ptr → M Int32
+  EVP_CipherInit_ex : Ptr → Ptr → Ptr → Ptr → Ptr → Int32 → M Int32
+  EVP_CipherUpdate : Ptr → Ptr → Ptr → Ptr → Int32 → M Int32
+  EVP_DecryptInit_ex : Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
   EVP_Digest : Ptr → UInt64 → Ptr → Ptr → Ptr → Ptr → M Int32
   EVP_DigestFinalXOF : Ptr → Ptr → UInt64 → M Int32
   EVP_DigestFinal_ex : Ptr → Ptr → Ptr → M Int32
   EVP_DigestInit_ex : Ptr → Ptr → Ptr → M Int32
   EVP_DigestUpdate : Ptr → Ptr → UInt64 → M Int32
+  EVP_EncryptInit_ex : Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
   EVP_MD_CTX_copy : Ptr → Ptr → M Int32
   EVP_MD_CTX_free : Ptr → M Unit
   EVP_MD_CTX_get0_md : Ptr → M Ptr
@@ -1030,6 +1063,8 @@ structure GivenOpenssl where
   EVP_MD_up_ref : Ptr → M Int32
   EVP_default_properties_enable_fips : Ptr → Int32 → M Int32
   EVP_default_properties_is_fips_enabled : Ptr → M Int32
+  EVP_enc_null : M Ptr
+  EVP_get_cipherbyname : Ptr → M Ptr
   EVP_get_digestbyname : Ptr → M Ptr
   EVP_md5 : M Ptr
   EVP_md_null : M Ptr
@@ -1054,6 +1089,7 @@ structure GivenOpenssl where
   OPENSSL_init_crypto : UInt64 → Ptr → M Int32
   OPENSSL_init_ssl : UInt64 → Ptr → M Int32
   OPENSSL_sk_delete : Ptr → Int32 → M Ptr
+  OPENSSL_sk_new : Ptr → M Ptr
   OPENSSL_sk_new_null : M Ptr
   OPENSSL_sk_num : Ptr → M Int32
   OPENSSL_sk_pop : Ptr → M Ptr
@@ -1061,6 +1097,8 @@ structure GivenOpenssl where
   OPENSSL_sk_push : Ptr → Ptr → M Int32
   OPENSSL_sk_value : Ptr → Int32 → M Ptr
   OSSL_INDICATOR_set_callback : Ptr → Ptr → M Unit
+  OSSL_LIB_CTX_free : Ptr → M Unit
+  OSSL_LIB_CTX_new : M Ptr
   OSSL_PARAM_construct_end : Ptr → M Unit
   OSSL_PARAM_construct_int : Ptr → Ptr → Ptr → M Unit
   OSSL_PARAM_construct_octet_string : Ptr → Ptr → Ptr → UInt64 → M Unit
@@ -1258,43 +1296,43 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   ERR_peek_error := there.ERR_peek_error
   ERR_peek_last_error := there.ERR_peek_last_error
   ERR_pop_to_mark := there.ERR_pop_to_mark
-  ERR_print_errors := fun _ => missing "ERR_print_errors"
+  ERR_print_errors := there.ERR_print_errors
   ERR_print_errors_cb := there.ERR_print_errors_cb
   ERR_reason_error_string := there.ERR_reason_error_string
   ERR_set_debug := there.ERR_set_debug
   ERR_set_error := there.ERR_set_error
   ERR_set_mark := there.ERR_set_mark
-  EVP_CIPHER_CTX_ctrl := fun _ _ _ _ => missing "EVP_CIPHER_CTX_ctrl"
-  EVP_CIPHER_CTX_free := fun _ => missing "EVP_CIPHER_CTX_free"
-  EVP_CIPHER_CTX_get0_cipher := fun _ => missing "EVP_CIPHER_CTX_get0_cipher"
-  EVP_CIPHER_CTX_get_block_size := fun _ => missing "EVP_CIPHER_CTX_get_block_size"
-  EVP_CIPHER_CTX_get_nid := fun _ => missing "EVP_CIPHER_CTX_get_nid"
-  EVP_CIPHER_CTX_new := missing "EVP_CIPHER_CTX_new"
-  EVP_CIPHER_CTX_reset := fun _ => missing "EVP_CIPHER_CTX_reset"
-  EVP_CIPHER_CTX_set_flags := fun _ _ => missing "EVP_CIPHER_CTX_set_flags"
-  EVP_CIPHER_CTX_set_key_length := fun _ _ => missing "EVP_CIPHER_CTX_set_key_length"
-  EVP_CIPHER_CTX_set_padding := fun _ _ => missing "EVP_CIPHER_CTX_set_padding"
-  EVP_CIPHER_CTX_set_params := fun _ _ => missing "EVP_CIPHER_CTX_set_params"
-  EVP_CIPHER_CTX_settable_params := fun _ => missing "EVP_CIPHER_CTX_settable_params"
-  EVP_CIPHER_do_all_provided := fun _ _ _ => missing "EVP_CIPHER_do_all_provided"
-  EVP_CIPHER_do_all_sorted := fun _ _ => missing "EVP_CIPHER_do_all_sorted"
-  EVP_CIPHER_fetch := fun _ _ _ => missing "EVP_CIPHER_fetch"
-  EVP_CIPHER_free := fun _ => missing "EVP_CIPHER_free"
-  EVP_CIPHER_get0_name := fun _ => missing "EVP_CIPHER_get0_name"
-  EVP_CIPHER_get0_provider := fun _ => missing "EVP_CIPHER_get0_provider"
-  EVP_CIPHER_get_block_size := fun _ => missing "EVP_CIPHER_get_block_size"
-  EVP_CIPHER_get_flags := fun _ => missing "EVP_CIPHER_get_flags"
-  EVP_CIPHER_get_iv_length := fun _ => missing "EVP_CIPHER_get_iv_length"
-  EVP_CIPHER_get_key_length := fun _ => missing "EVP_CIPHER_get_key_length"
-  EVP_CIPHER_get_mode := fun _ => missing "EVP_CIPHER_get_mode"
-  EVP_CIPHER_get_nid := fun _ => missing "EVP_CIPHER_get_nid"
-  EVP_CIPHER_is_a := fun _ _ => missing "EVP_CIPHER_is_a"
-  EVP_CIPHER_names_do_all := fun _ _ _ => missing "EVP_CIPHER_names_do_all"
-  EVP_CIPHER_up_ref := fun _ => missing "EVP_CIPHER_up_ref"
-  EVP_CipherFinal_ex := fun _ _ _ => missing "EVP_CipherFinal_ex"
-  EVP_CipherInit_ex := fun _ _ _ _ _ _ => missing "EVP_CipherInit_ex"
-  EVP_CipherUpdate := fun _ _ _ _ _ => missing "EVP_CipherUpdate"
-  EVP_DecryptInit_ex := fun _ _ _ _ _ => missing "EVP_DecryptInit_ex"
+  EVP_CIPHER_CTX_ctrl := there.EVP_CIPHER_CTX_ctrl
+  EVP_CIPHER_CTX_free := there.EVP_CIPHER_CTX_free
+  EVP_CIPHER_CTX_get0_cipher := there.EVP_CIPHER_CTX_get0_cipher
+  EVP_CIPHER_CTX_get_block_size := there.EVP_CIPHER_CTX_get_block_size
+  EVP_CIPHER_CTX_get_nid := there.EVP_CIPHER_CTX_get_nid
+  EVP_CIPHER_CTX_new := there.EVP_CIPHER_CTX_new
+  EVP_CIPHER_CTX_reset := there.EVP_CIPHER_CTX_reset
+  EVP_CIPHER_CTX_set_flags := there.EVP_CIPHER_CTX_set_flags
+  EVP_CIPHER_CTX_set_key_length := there.EVP_CIPHER_CTX_set_key_length
+  EVP_CIPHER_CTX_set_padding := there.EVP_CIPHER_CTX_set_padding
+  EVP_CIPHER_CTX_set_params := there.EVP_CIPHER_CTX_set_params
+  EVP_CIPHER_CTX_settable_params := there.EVP_CIPHER_CTX_settable_params
+  EVP_CIPHER_do_all_provided := there.EVP_CIPHER_do_all_provided
+  EVP_CIPHER_do_all_sorted := there.EVP_CIPHER_do_all_sorted
+  EVP_CIPHER_fetch := there.EVP_CIPHER_fetch
+  EVP_CIPHER_free := there.EVP_CIPHER_free
+  EVP_CIPHER_get0_name := there.EVP_CIPHER_get0_name
+  EVP_CIPHER_get0_provider := there.EVP_CIPHER_get0_provider
+  EVP_CIPHER_get_block_size := there.EVP_CIPHER_get_block_size
+  EVP_CIPHER_get_flags := there.EVP_CIPHER_get_flags
+  EVP_CIPHER_get_iv_length := there.EVP_CIPHER_get_iv_length
+  EVP_CIPHER_get_key_length := there.EVP_CIPHER_get_key_length
+  EVP_CIPHER_get_mode := there.EVP_CIPHER_get_mode
+  EVP_CIPHER_get_nid := there.EVP_CIPHER_get_nid
+  EVP_CIPHER_is_a := there.EVP_CIPHER_is_a
+  EVP_CIPHER_names_do_all := there.EVP_CIPHER_names_do_all
+  EVP_CIPHER_up_ref := there.EVP_CIPHER_up_ref
+  EVP_CipherFinal_ex := there.EVP_CipherFinal_ex
+  EVP_CipherInit_ex := there.EVP_CipherInit_ex
+  EVP_CipherUpdate := there.EVP_CipherUpdate
+  EVP_DecryptInit_ex := there.EVP_DecryptInit_ex
   EVP_Digest := there.EVP_Digest
   EVP_DigestFinalXOF := there.EVP_DigestFinalXOF
   EVP_DigestFinal_ex := there.EVP_DigestFinal_ex
@@ -1308,7 +1346,7 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   EVP_DigestVerify := fun _ _ _ _ _ => missing "EVP_DigestVerify"
   EVP_DigestVerifyInit := fun _ _ _ _ _ => missing "EVP_DigestVerifyInit"
   EVP_DigestVerifyInit_ex := fun _ _ _ _ _ _ _ => missing "EVP_DigestVerifyInit_ex"
-  EVP_EncryptInit_ex := fun _ _ _ _ _ => missing "EVP_EncryptInit_ex"
+  EVP_EncryptInit_ex := there.EVP_EncryptInit_ex
   EVP_KDF_CTX_free := fun _ => missing "EVP_KDF_CTX_free"
   EVP_KDF_CTX_new := fun _ => missing "EVP_KDF_CTX_new"
   EVP_KDF_derive := fun _ _ _ _ => missing "EVP_KDF_derive"
@@ -1421,8 +1459,8 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   EVP_SIGNATURE_settable_ctx_params := fun _ => missing "EVP_SIGNATURE_settable_ctx_params"
   EVP_default_properties_enable_fips := there.EVP_default_properties_enable_fips
   EVP_default_properties_is_fips_enabled := there.EVP_default_properties_is_fips_enabled
-  EVP_enc_null := missing "EVP_enc_null"
-  EVP_get_cipherbyname := fun _ => missing "EVP_get_cipherbyname"
+  EVP_enc_null := there.EVP_enc_null
+  EVP_get_cipherbyname := there.EVP_get_cipherbyname
   EVP_get_digestbyname := there.EVP_get_digestbyname
   EVP_md5 := there.EVP_md5
   EVP_md_null := there.EVP_md_null
@@ -1452,7 +1490,7 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   OPENSSL_init_crypto := there.OPENSSL_init_crypto
   OPENSSL_init_ssl := there.OPENSSL_init_ssl
   OPENSSL_sk_delete := there.OPENSSL_sk_delete
-  OPENSSL_sk_new := fun _ => missing "OPENSSL_sk_new"
+  OPENSSL_sk_new := there.OPENSSL_sk_new
   OPENSSL_sk_new_null := there.OPENSSL_sk_new_null
   OPENSSL_sk_num := there.OPENSSL_sk_num
   OPENSSL_sk_pop := there.OPENSSL_sk_pop
@@ -1481,8 +1519,8 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   OSSL_ENCODER_to_data := fun _ _ _ => missing "OSSL_ENCODER_to_data"
   OSSL_INDICATOR_get_callback := fun _ _ => missing "OSSL_INDICATOR_get_callback"
   OSSL_INDICATOR_set_callback := there.OSSL_INDICATOR_set_callback
-  OSSL_LIB_CTX_free := fun _ => missing "OSSL_LIB_CTX_free"
-  OSSL_LIB_CTX_new := missing "OSSL_LIB_CTX_new"
+  OSSL_LIB_CTX_free := there.OSSL_LIB_CTX_free
+  OSSL_LIB_CTX_new := there.OSSL_LIB_CTX_new
   OSSL_PARAM_BLD_free := fun _ => missing "OSSL_PARAM_BLD_free"
   OSSL_PARAM_BLD_new := missing "OSSL_PARAM_BLD_new"
   OSSL_PARAM_BLD_push_BN := fun _ _ _ => missing "OSSL_PARAM_BLD_push_BN"
