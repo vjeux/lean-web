@@ -354,6 +354,22 @@ void Bits() {
   X509_ALGOR_free(algorithm);
 }
 
+// The same by its version alone: "3, if it is self-signed X509 v1 certificate".
+void Versions() {
+  for (const char* version : {"", "a003020100", "a003020101", "a003020102"}) {
+    Fields own;
+    own.version = version;
+    own.inner = kEcdsa;
+    own.subject = own.issuer;
+    extensions[0] = 0;
+    X509* certificate = Certificate(own);
+    N(X509_check_ca(certificate));
+    Line();
+    End();
+    X509_free(certificate);
+  }
+}
+
 // A string in pieces seven deep, of which RFC 5280 says nothing, in a certificate without an algorithm for its signature: it is none, and which error comes first says how deep the release looks.
 void Deep() {
   for (const char* value : {"2c0f240d240b2409240724052403040178", "2c0d240b2409240724052403040178"}) {
@@ -528,4 +544,5 @@ void calls() {
   Unusual();
   Deep();
   Bits();
+  Versions();
 }
