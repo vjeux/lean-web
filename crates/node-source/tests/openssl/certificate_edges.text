@@ -1,0 +1,38 @@
+# What the texts give for these lines: RFC 5280, 4.2.1.1 and 7.1, with RFC 4518, 2, for names and issuers; X.680, 46 and 47, for times; X.690, 8.1.3.5, 8.7.3.2 and 8.19.2, for encodings; RFC 4055, 1.2 and 3.1, for RSASSA-PSS; and
+# X509_check_host(3), X509_NAME_print_ex(3), X509_check_ca(3), X509_get_version(3), d2i_X509(3) and X509v3_get_ext_by_NID(3) for what a caller sees. They were written before the release or the Lean was asked for these calls. Where no text says
+# it there is no line, and where a page says something else than the C that had been read, neither: `a-*` in front of a label, and a `#` that is a whole value.
+9 | *.example.com xn--ab.example.com 1
+13 | *-b.example.com a-b.example.com 1
+23 | *.*.example.com a.b.example.com 0
+31 | 1 0
+39 | 1 2.5.4.3=a
+41 | 1 CN=\7F
+45 | another-space 0
+47 | a-mark-behind-a-space 29
+49 | a-private-character 29
+51 | a-character-of-later 29
+53 | its-issuer's-issuer 0
+55 | another-issuer's-issuer 31
+57 | rsa-for-pss 0
+59 | rsa-for-rsa 0
+61 | 3
+63 | 0
+68 | 1 9223372036854775807
+69 | 1 -9223372036854775808
+70 | 260101003000+0100 1 125-11-31 23:30
+72 | 251231233000-0100 1 126-0-1 0:30
+74 | 240228233000-0100 1 124-1-29 0:30
+76 | 230301003000+0100 1 123-1-28 23:30
+78 | 20260102030405 1
+80 | 20260102030405.5 1
+82 | 300306012b 1
+84 | 300506032a8001 0
+86 | 300806032a03040a01ff 1
+87 | 0 10 1 3 0a01ff
+88 | 0 1 12
+90 | 2c0d240b2409240724052403040178 1
+92 | 2c0d240b24092407240524030c0178 0
+94 | 1 1 07
+98 | 0 1 -1
+104 | 1 1 1 1
+105 | 1 1 1 0
