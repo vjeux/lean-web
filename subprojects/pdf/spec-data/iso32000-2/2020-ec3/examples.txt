@@ -1,7 +1,9 @@
 # Examples of what ISO 32000-2 says, each a page of `pdf-tests/src/made.rs`, which says what the fonts in them are (spec 006 FR17).
 #
-# Who wrote the answers by the text: lane crypto those whose names are in `blind/9.5-9.6.key.txt`, from the text alone and without having seen the Lean or anybody's answers (`blind/9.5-9.6.answers.txt`); 176 of these 179
-# inputs had been run by lane pdf before. Lane pdf all others, by hand, which knows the Lean, before any program ran on them but for six that stood word for word among older ones. Where these rest on a reading:
+# Who wrote the answers by the text, from the text alone and without having seen the Lean or anybody's answers: the coordinator those of `blind/9.2-9.4.key.txt` (`blind/9.2-9.4.answers.txt`), and lane crypto those of
+# `blind/9.5-9.6.key.txt` (`blind/9.5-9.6.answers.txt`). Lane pdf had run 340 of the coordinator's 349 inputs before, and 176 of crypto's 179. Of ten of the coordinator's, 70 to 77, 81 and 82, a message had told it before.
+# 19 of the coordinator's answers are not here as they came: these refused a file whose widths are others than those of its program, and crypto showed it by the widths of the dictionary. By spec 070 DEC-12 the second is
+# right, so here is the picture that the coordinator had written below each of them, and for 79 crypto's of the same input. Lane pdf wrote all others, by hand, which knows the Lean, before any program ran on them but for six that stood word for word among older ones. Where these rest on a reading:
 # table_103/15: text of size 0 clips nothing away, so the page behind it is painted whole. table_104: what a mode adds to the clip is the outline, and not the line along it. table_107/17 and /18: the numbers of `TJ` are
 # thousandths of the size here as well, along the line.
 
@@ -10,13 +12,21 @@ asked firefox 162.0.2
 9.2.1/7
   {"draws":"BT /T 2 Tf 0 2 Td (e) Tj /S 2 Tf (b) Tj ET"}
     text {"page":[".........",".........","#..#.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....","#........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (b) Tj /S 2 Tf (e) Tj ET"}
     text {"page":[".........",".........",".##......","..#......",".........","........."]}
+    chromium {"page":[".........",".........",".##......","..#......",".........","........."]}
+    firefox {"page":[".........",".........",".##......","..#......",".........","........."]}
 9.2.1/10
   {"draws":"BT /S 2 Tf 0 2 Td (e) Tj /P 2 Tf (b) Tj ET"}
     text {"page":[".........",".........","#..#.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....","#........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (e) Tj /S 2 Tf (f) Tj ET"}
     text {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
 9.2.1/16
   {"draws":"BT /S 2 Tf 0 2 Td (cd) Tj ET"}
     text {"page":[".........",".........","##.......","..#......",".........","........."]}
@@ -26,6 +36,44 @@ asked firefox 162.0.2
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
     chromium {"page":[".........",".........","..##.....","#........",".........","........."]}
     firefox {"page":[".........",".........","..##.....","#........",".........","........."]}
+9.2.2/9
+  {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET"}
+    text {"page":[".........",".........","#........",".........",".........","........."]}
+  {"draws":"BT 0 2 Td (a) Tj ET 0 0 1 1 re f"}
+    text {"error":"9.2.2/9 0xb2f74cc8"}
+  {"draws":"BT 0 2 Td (a) Tj /S 2 Tf (b) Tj ET"}
+    text {"error":"9.2.2/9 0xb2f74cc8"}
+9.2.2/10
+  {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET"}
+    text {"page":[".........",".........","#........",".........",".........","........."]}
+  {"draws":"BT /X 2 Tf 0 2 Td (a) Tj ET 0 0 1 1 re f"}
+    text {"error":"9.2.2/10 0x54ad1aa8"}
+  {"draws":"BT /S 2 Tf 0 2 Td (a) Tj /P 2 Tf (a) Tj ET","P":{"/Encoding":"<</Differences[97/c]>>"}}
+    text {"page":[".........",".........","#.##.....",".........",".........","........."]}
+9.2.2/11
+  {"draws":"BT /X 2 Tf 0 2 Td (a) Tj ET 0 0 1 1 re f","fonts":"/X 15 0 R","S":{"/Name":"/S"}}
+    text {"page":[".........",".........","#........",".........",".........","#........"]}
+  {"draws":"BT /X 2 Tf 0 2 Td (a) Tj ET 0 0 1 1 re f","fonts":"/X 5"}
+    text {"error":"9.2.2/11 0x32afdd85"}
+  {"draws":"BT /X 2 Tf 0 2 Td (a) Tj ET 0 0 1 1 re f","fonts":"/X[15 0 R]","S":{"/Name":"/S"}}
+    text {"error":"9.2.2/11 0x32afdd85"}
+9.2.2/12
+  {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET"}
+    text {"page":[".........",".........","#........",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET","S":{"/BaseFont":null}}
+    text {"error":"9.2.2/12 0xda877d48"}
+  {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET","S":{"/Subtype":null}}
+    text {"error":"9.6.3 0x7b4a6e1b"}
+9.2.2/13
+  {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET"}
+    text {"page":[".........",".........","#........",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET","S":{"cmap":{"3 1":{"61":6}}}}
+    text {"page":[".........",".........",".#.......","#........",".........","........."]}
+9.2.2/14
+  {"draws":"BT /S 2 Tf 0 2 Td (c) Tj ET"}
+    text {"page":[".........",".........","##.......",".........",".........","........."]}
+  {"draws":"BT /S 4 Tf 0 2 Td (c) Tj ET"}
+    text {"page":["####.....","####.....",".........",".........",".........","........."]}
 9.2.2/16
   {"draws":"2 0 0 2 0 0 cm BT /S 1 Tf 0 1 Td (ca) Tj ET"}
     text {"page":[".........",".........","###......",".........",".........","........."]}
@@ -35,6 +83,263 @@ asked firefox 162.0.2
     text {"page":["######...","######...",".........",".........",".........","........."]}
     chromium {"page":["######...","######...",".........",".........",".........","........."]}
     firefox {"page":["######...","######...",".........",".........",".........","........."]}
+9.2.2/18
+  {"draws":"BT /P 2 Tf 0 2 Td (c) Tj ET"}
+    text {"page":[".........",".........","##.......",".........",".........","........."]}
+  {"draws":"BT /P 4 Tf 0 2 Td (c) Tj ET"}
+    text {"page":["####.....","####.....",".........",".........",".........","........."]}
+9.2.2/19
+  {"draws":"BT /K 2 Tf 0 2 Td <0003> Tj ET"}
+    text {"page":[".........",".........","##.......",".........",".........","........."]}
+  {"draws":"BT /K 4 Tf 0 2 Td <0003> Tj ET"}
+    text {"page":["####.....","####.....",".........",".........",".........","........."]}
+9.2.2/22
+  {"draws":"BT /S 2 Tf 1 2 Td (a) Tj ET"}
+    text {"page":[".........",".........",".#.......",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 4 0 Td (a) Tj ET"}
+    text {"page":[".........",".........",".........",".........","....#....","........."]}
+  {"draws":"BT /S 2 Tf 1 1 Td 3 2 Td (a) Tj ET"}
+    text {"page":[".........","....#....",".........",".........",".........","........."]}
+9.2.2/23
+  {"draws":"1 0 0 1 3 0 cm BT /S 2 Tf 1 2 Td (a) Tj ET"}
+    text {"page":[".........",".........","....#....",".........",".........","........."]}
+  {"draws":"2 0 0 2 0 0 cm BT /S 1 Tf 1 1 Td (a) Tj ET"}
+    text {"page":[".........",".........","..#......",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 1 2 Td (a) Tj ET BT 3 0 Td (a) Tj ET"}
+    text {"page":[".........",".........",".#.......",".........","...#.....","........."]}
+9.2.2/24
+  {"draws":"BT /S 2 Tf (a) Tj ET"}
+    text {"page":[".........",".........",".........",".........","#........","........."]}
+  {"draws":"BT /S 2 Tf 5 4 Td (a) Tj ET"}
+    text {"page":[".....#...",".........",".........",".........",".........","........."]}
+9.2.2/25
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET"}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td /a Tj ET 0 0 1 1 re f"}
+    text {"error":"9.2.2/25 0xf4d5d9c9"}
+  {"draws":"BT /S 2 Tf 0 2 Td 97 Tj ET 0 0 1 1 re f"}
+    text {"error":"9.2.2/25 0xf4d5d9c9"}
+  {"draws":"BT /S 2 Tf 0 2 Td [(ab)] Tj ET 0 0 1 1 re f"}
+    text {"error":"9.2.2/25 0xf4d5d9c9"}
+9.2.2/26
+  {"draws":"BT /S 2 Tf 0 2 Td (abd) Tj ET"}
+    text {"page":[".........",".........","#..#.....","....#....",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (dba) Tj ET"}
+    text {"page":[".........",".........","...##....","#........",".........","........."]}
+9.2.2/27
+  {"draws":"BT /P 2 Tf 0 2 Td (abd) Tj ET"}
+    text {"page":[".........",".........","#..#.....","....#....",".........","........."]}
+  {"draws":"BT /P 2 Tf 0 2 Td <646261> Tj ET"}
+    text {"page":[".........",".........","...##....","#........",".........","........."]}
+9.2.2/28
+  {"draws":"BT /S 2 Tf 0 2 Td <6161> Tj ET"}
+    text {"page":[".........",".........","#.#......",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 0 2 Td <00010002> Tj ET"}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 0 2 Td <0102> Tj ET"}
+    text {"page":[".........",".........","##.......","##.......",".........","........."]}
+9.2.2/29
+  {"draws":"BT /S 2 Tf 0 2 Td (c) Tj ET"}
+    text {"page":[".........",".........","##.......",".........",".........","........."]}
+  {"draws":"2 0 0 2 0 0 cm BT /S 2 Tf 0 1 Td (c) Tj ET"}
+    text {"page":["####.....","####.....",".........",".........",".........","........."]}
+  {"draws":"BT 2 0 0 2 0 2 Tm /S 2 Tf (c) Tj ET"}
+    text {"page":["####.....","####.....",".........",".........",".........","........."]}
+9.2.2/30
+  {"draws":"BT 2 0 0 1 0 2 Tm /S 2 Tf (c) Tj ET"}
+    text {"page":[".........",".........","####.....",".........",".........","........."]}
+  {"draws":"BT 1 0 0 2 0 2 Tm /S 2 Tf (c) Tj ET"}
+    text {"page":["##.......","##.......",".........",".........",".........","........."]}
+  {"draws":"2 0 0 1 0 0 cm BT 1 0 0 2 0 2 Tm /S 2 Tf (c) Tj ET"}
+    text {"page":["####.....","####.....",".........",".........",".........","........."]}
+9.2.3/3
+  {"draws":"1 0 0 rg 0 0 1 RG 1 w BT /S 8 Tf 1 1 Td (d) Tj ET"}
+    text {"page":[".........",".rrrr....",".rrrr....",".rrrr....",".rrrr....","........."]}
+  {"draws":"1 0 0 rg 0 0 1 RG 1 w BT /S 8 Tf 1 Tr 1.5 1.5 Td (d) Tj ET"}
+    text {"page":[".bbbbb...",".b...b...",".b...b...",".b...b...",".bbbbb...","........."]}
+  {"draws":"1 0 0 rg 0 0 1 RG 1 w BT /S 8 Tf 2 Tr 1.5 1.5 Td (d) Tj ET"}
+    text {"page":[".bbbbb...",".brrrb...",".brrrb...",".brrrb...",".bbbbb...","........."]}
+9.2.3/4
+  {"draws":"BT /S 2 Tf 0 2 Td (c) Tj ET"}
+    text {"page":[".........",".........","##.......",".........",".........","........."]}
+  {"draws":"1 0 0 rg BT /S 2 Tf 0 2 Td (c) Tj ET"}
+    text {"page":[".........",".........","rr.......",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf .5 g 0 2 Td (c) Tj ET"}
+    text {"page":[".........",".........","55.......",".........",".........","........."]}
+9.2.3/5
+  {"draws":"1 w BT /P 8 Tf 1 1 Td (d) Tj ET"}
+    text {"page":[".........",".####....",".####....",".####....",".####....","........."]}
+  {"draws":"1 w BT /P 8 Tf 1 Tr 1.5 1.5 Td (d) Tj ET"}
+    text {"page":[".#####...",".#...#...",".#...#...",".#...#...",".#####...","........."]}
+9.2.3/6
+  {"draws":"1.2 w BT /S 8 Tf 3 Tr 1 1 Td (d) Tj ET 1 0 0 rg 0 0 9 2 re f"}
+    text {"page":[".........",".........",".........",".........","rrrrrrrrr","rrrrrrrrr"]}
+  {"draws":"1.2 w BT /S 8 Tf 7 Tr 1 1 Td (d) Tj ET 1 0 0 rg 0 0 9 2 re f"}
+    text {"page":[".........",".........",".........",".........",".rrrr....","........."]}
+  {"draws":"1.6 w BT /S 8 Tf 5 Tr 1 1 Td (d) Tj ET 1 0 0 rg 0 0 9 3 re f"}
+    text {"page":["######...","######...","##..##...","#rrrr#...","#rrrr#...","######..."]}
+  {"draws":"1.2 w BT /S 8 Tf 4 Tr 1 1 Td (d) Tj ET 1 0 0 rg 0 0 9 2 re f"}
+    text {"page":[".........",".####....",".####....",".####....",".rrrr....","........."]}
+9.2.3/7
+  {"draws":"1.2 w BT /T 8 Tf 1 Tr 1 1 Td (d) Tj ET 1 0 0 rg 0 0 9 2 re f"}
+    text {"page":[".........",".####....",".####....",".####....","rrrrrrrrr","rrrrrrrrr"]}
+  {"draws":"1.2 w BT /T 8 Tf 3 Tr 1 1 Td (d) Tj ET 1 0 0 rg 0 0 9 2 re f"}
+    text {"page":[".........",".........",".........",".........","rrrrrrrrr","rrrrrrrrr"]}
+  {"draws":"1.2 w BT /T 8 Tf 7 Tr 1 1 Td (d) Tj ET 1 0 0 rg 0 0 9 2 re f"}
+    text {"page":[".........",".........",".........",".........","rrrrrrrrr","rrrrrrrrr"]}
+  {"draws":"1.2 w BT /T 8 Tf 4 Tr 1 1 Td (d) Tj ET 1 0 0 rg 0 0 9 2 re f"}
+    text {"page":[".........",".####....",".####....",".####....","rrrrrrrrr","rrrrrrrrr"]}
+9.2.4/1
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":"97","/LastChar":"98","/Widths":"[1000 1000]"}}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":"97","/LastChar":"98","/Widths":"[2000 1000]"}}
+    text {"page":[".........",".........","#....#...",".........",".........","........."]}
+9.2.4/2
+  {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/FirstChar":"97","/LastChar":"98","/Widths":"[1500 1000]"}}
+    text {"page":[".........",".........","#...#....",".........",".........","........."]}
+  {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/FirstChar":"97","/LastChar":"98","/Widths":"[3000 1000]"}}
+    text {"page":[".........",".........","#......#.",".........",".........","........."]}
+  {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/FirstChar":"97","/LastChar":"98","/Widths":"[0 1000]"}}
+    text {"page":[".........",".........","##.......",".........",".........","........."]}
+  {"draws":"BT /P 2 Tf 4 2 Td (ab) Tj ET","P":{"/FirstChar":"97","/LastChar":"98","/Widths":"[500 1000]"}}
+    text {"page":[".........",".........","....#.#..",".........",".........","........."]}
+9.2.4/8
+  {"draws":"BT /S 2 Tf 0 2 Td (aba) Tj ET","S":{"/FirstChar":"97","/LastChar":"98","/Widths":"[1000 2000]"}}
+    text {"page":[".........",".........","#..#..#..",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (baa) Tj ET","S":{"/FirstChar":"97","/LastChar":"98","/Widths":"[1000 2000]"}}
+    text {"page":[".........",".........",".#..#.#..",".........",".........","........."]}
+9.2.4/9
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":null,"/LastChar":null,"/Widths":null}}
+    text {"error":"9.2.4/9 0xf66eb1d1"}
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":null,"/LastChar":null,"/Widths":null,"advances":{"1":2000}}}
+    text {"error":"9.2.4/9 0xf66eb1d1"}
+  {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/FirstChar":null,"/LastChar":null,"/Widths":null,"advances":{"1":2000}}}
+    text {"error":"9.2.4/9 0xf66eb1d1"}
+9.2.4/10
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":"97","/LastChar":"98","/Widths":"[2000 1000]","advances":{"1":2000}}}
+    text {"page":[".........",".........","#....#...",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":"97","/LastChar":"98","/Widths":"[1000 1000]","advances":{"1":2000}}}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/FirstChar":"97","/LastChar":"98","/Widths":"[1000 1000]","advances":{"1":2000}}}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 0 2 Td <00010002> Tj ET","C":{"advances":{"1":2000}}}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 0 2 Td <00010002> Tj ET","C":{"descendant":{"/W":"[1[2000]]"}}}
+    text {"page":[".........",".........","#....#...",".........",".........","........."]}
+9.2.4/13
+  {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/FirstChar":"97","/LastChar":"98","/Widths":"[1000 1000]"}}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/FirstChar":"97","/LastChar":"98","/Widths":"[2000 1000]"}}
+    text {"page":[".........",".........","#....#...",".........",".........","........."]}
+9.2.4/15
+  {"draws":"BT /S 4 Tf 0 2 Td (ab) Tj ET","S":{"em":1000}}
+    text {"page":["##....##.","##....##.",".........",".........",".........","........."]}
+  {"draws":"BT /S 4 Tf 0 2 Td (ab) Tj ET","S":{"em":2000}}
+    text {"page":[".........",".........","#....#...",".........",".........","........."]}
+9.2.4/16
+  {"draws":"BT /P 4 Tf 0 2 Td (ab) Tj ET","P":{"em":2000}}
+    text {"page":["##....##.","##....##.",".........",".........",".........","........."]}
+  {"draws":"BT /P 4 Tf 0 2 Td (ab) Tj ET"}
+    text {"page":["##....##.","##....##.",".........",".........",".........","........."]}
+  {"draws":"BT /T 1 Tf 0 2 Td (ab) Tj ET","T":{"/FontMatrix":"[.002 0 0 .002 0 0]"}}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /T 1 Tf 0 2 Td (ab) Tj ET","T":{"/FontMatrix":"[.002 0 0 .004 0 0]"}}
+    text {"page":["#..#.....","#..#.....",".........",".........",".........","........."]}
+9.2.4/19
+  {"draws":"BT /S 2 Tf 3 2 Td (c) Tj ET"}
+    text {"page":[".........",".........","...##....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 1 0 0 1 5 4 Tm (c) Tj ET"}
+    text {"page":[".....##..",".........",".........",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 3 Tc 3 2 Td (c) Tj ET"}
+    text {"page":[".........",".........","...##....",".........",".........","........."]}
+9.2.4/20
+  {"draws":"BT /S 2 Tf 0 2 Td (aaa) Tj ET"}
+    text {"page":[".........",".........","#.#.#....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (aaa) Tj ET","S":{"/FirstChar":"97","/LastChar":"97","/Widths":"[1500]"}}
+    text {"page":[".........",".........","#..#..#..",".........",".........","........."]}
+9.2.4/21
+  {"draws":"BT /C 2 Tf 4 5 Td <00010001> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...#.....",".........","...#.....",".........","........."]}
+  {"draws":"BT /C 2 Tf 4 5 Td <00010001> Tj ET","C":{"/Encoding":"/Identity-H","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........",".........",".........",".........",".........","........."]}
+9.2.4/25
+  {"draws":"BT /C 2 Tf 4 5 Td <00010001> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/W2":"[1[-1500 500 1000]]"}}}
+    text {"page":[".........","...#.....",".........",".........","...#.....","........."]}
+  {"draws":"BT /C 2 Tf 4 5 Td <00010001> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/W2":"[1[-1000 0 1000]]"}}}
+    text {"page":[".........","....#....",".........","....#....",".........","........."]}
+9.2.4/26
+  {"draws":"BT /C 2 Tf 4 5 Td <00010001> Tj ET","C":{"map":"/WMode 0 def 1 begincodespacerange<0000><ffff>endcodespacerange 1 begincidrange<0000><ffff>0 endcidrange","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........",".........",".........",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 4 5 Td <00010001> Tj ET","C":{"map":"/WMode 1 def 1 begincodespacerange<0000><ffff>endcodespacerange 1 begincidrange<0000><ffff>0 endcidrange","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...#.....",".........","...#.....",".........","........."]}
+9.2.4/27
+  {"draws":"BT /S 2 Tf 4 3 Td (ab) Tj ET","S":{"/DW2":"[1000 -1000]","/WMode":"1"}}
+    text {"page":[".........","....#..#.",".........",".........",".........","........."]}
+  {"draws":"BT /K 2 Tf 4 5 Td <00010002> Tj ET","K":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...#.....",".........","....#....",".........","........."]}
+9.2.4/28
+  {"draws":"BT /C 2 Tf 4 5 Td <00010002> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/W":"[1[2000]]","/W2":"[1[-1000 0 1000]]","/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","....#....",".........","....#....",".........","........."]}
+  {"draws":"BT /C 2 Tf 4 3 Td <00010002> Tj ET","C":{"/Encoding":"/Identity-H","descendant":{"/W":"[1[2000]]","/W2":"[1[-1000 0 1000]]","/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","....#....",".........",".........",".........","........."]}
+9.2.4/29
+  {"draws":"BT /C 2 Tf 4 5 Td <0001> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/W2":"[1[-1000 0 0]]"}}}
+    text {"page":[".........",".........",".........",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 4 5 Td <0001> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/W2":"[1[-1000 1000 500]]"}}}
+    text {"page":["..#......",".........",".........",".........",".........","........."]}
+9.2.4/33
+  {"draws":"BT /C 2 Tf 0 2 Td <00010001> Tj ET","C":{"descendant":{"/W":"[1[1000]]"}}}
+    text {"page":[".........",".........","#.#......",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 0 2 Td <00010001> Tj ET","C":{"descendant":{"/W":"[1[2500]]"}}}
+    text {"page":[".........",".........","#....#...",".........",".........","........."]}
+9.2.4/35
+  {"draws":"BT /C 2 Tf 4 5 Td <00010001> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...#.....",".........","...#.....",".........","........."]}
+  {"draws":"BT /C 2 Tf 4 5 Td <00010001> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1500]"}}}
+    text {"page":[".........","...#.....",".........",".........","...#.....","........."]}
+9.2.4/36
+  {"draws":"BT /C 2 Tf 4 5 Td <0001> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...#.....",".........",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 4 5 Td <0001> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[500 -1000]"}}}
+    text {"page":["...#.....",".........",".........",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 4 5 Td <0001> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]","/W":"[1[2000]]"}}}
+    text {"page":[".........","..#......",".........",".........",".........","........."]}
+9.3.1/5
+  {"draws":"BT /S 2 Tf 1 Ts 0 2 Td (c) Tj ET"}
+    text {"page":[".........","##.......",".........",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td 1 Ts (c) Tj 2 Ts (c) Tj ET"}
+    text {"page":["..##.....","##.......",".........",".........",".........","........."]}
+9.3.1/6
+  {"draws":"BT /S 2 Tf 50 Tz 0 2 Td (cc) Tj ET"}
+    text {"page":[".........",".........","||.......",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 50 Tz 2 Tc 0 2 Td (cc) Tj ET"}
+    text {"page":[".........",".........","|.|......",".........",".........","........."]}
+9.3.1/8
+  {"draws":"BT /T 2 Tf 2 Tc 50 Tz 1 Ts 0 2 Td (cc) Tj ET"}
+    text {"page":[".........","|.|......",".........",".........",".........","........."]}
+  {"draws":"BT /T 2 Tf 0 2 Td (cc) Tj ET"}
+    text {"page":[".........",".........","####.....",".........",".........","........."]}
+  {"draws":"BT /T 2 Tf 2 Tw 0 2 Td (c c) Tj ET"}
+    text {"page":[".........",".........","##....##.",".........",".........","........."]}
+9.3.1/9
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs /F gs BT /S 2 Tf 0 2 Td 0 1 1 rg (c) Tj -2 0 Td ET","resources":"/ExtGState<</M<</BM/Multiply>>/F<</TK false>>>>"}
+    text {"page":["yyyyyyyyy","yyyyyyyyy","ggyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs BT /S 2 Tf 0 2 Td 0 1 1 rg (c) Tj 0 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>/F<</TK false>>>>"}
+    text {"page":["yyyyyyyyy","yyyyyyyyy","rryyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs /F gs BT /S 2 Tf 0 2 Td 0 1 1 rg (c) Tj 0 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>/F<</TK false>>>>"}
+    text {"page":["yyyyyyyyy","yyyyyyyyy","##yyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+9.3.1/11
+  {"draws":"/S 2 Tf 2 Tc BT 0 2 Td (ab) Tj ET"}
+    text {"page":[".........",".........","#....#...",".........",".........","........."]}
+  {"draws":"/S 2 Tf BT 2 Tc 0 2 Td (ab) Tj ET BT 0 0 Td (ab) Tj ET"}
+    text {"page":[".........",".........","#....#...",".........","#....#...","........."]}
+  {"draws":"q /S 2 Tf 2 Tc Q /S 2 Tf BT 0 2 Td (ab) Tj ET"}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+9.3.1/12
+  {"draws":"BT /S 2 Tf 0 2 Td (a b) Tj ET"}
+    text {"page":[".........",".........","#....#...",".........",".........","........."]}
+  {"draws":"2 Tc 2 Tw 50 Tz 1 Ts BT /S 4 Tf 0 1 Td (c c) Tj ET"}
+    text {"page":["##.....##","##.....##",".........",".........",".........","........."]}
 9.3.1/13
   {"draws":"BT 2 0 0 1 0 2 Tm /S 2 Tf 1 Tc (aa) Tj ET"}
     text {"page":[".........",".........","##....##.",".........",".........","........."]}
@@ -44,6 +349,29 @@ asked firefox 162.0.2
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
     chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
     firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
+9.3.1/14
+  {"draws":"BT 2 0 0 1 0 2 Tm /S 2 Tf 1 Tc (cc) Tj ET"}
+    text {"page":[".........",".........","####..###",".........",".........","........."]}
+  {"draws":"BT 1 0 0 1 0 2 Tm /S 4 Tf 1 Tc (cc) Tj ET"}
+    text {"page":["####.####","####.####",".........",".........",".........","........."]}
+  {"draws":"2 0 0 1 0 0 cm BT 1 0 0 1 0 2 Tm /S 2 Tf 1 Tc (cc) Tj ET"}
+    text {"page":[".........",".........","####..###",".........",".........","........."]}
+9.3.2/1
+  {"draws":"BT /S 2 Tf 50 Tz 2 Tc 0 2 Td (ccc) Tj ET"}
+    text {"page":[".........",".........","|.|.|....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 100 Tz 2 Tc 0 2 Td (ccc) Tj ET"}
+    text {"page":[".........",".........","##..##..#",".........",".........","........."]}
+  {"draws":"BT /C 4 Tf 50 Tz -1 Tc 4 6 Td <00030003> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":["...##....","...##....",".........",".........",".........","...##...."]}
+9.3.2/2
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET"}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 2 Tc 0 2 Td (ab) Tj ET"}
+    text {"page":[".........",".........","#....#...",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf -2 Tc 4 5 Td <00030003> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...##....",".........",".........",".........","...##...."]}
+  {"draws":"BT /C 2 Tf 1 Tc 4 5 Td <00030003> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...##....","...##....",".........",".........","........."]}
 9.3.2/4
   {"draws":"BT /S 2 Tf 1 Tc 1 2 Td (dd) Tj ET"}
     text {"page":[".........",".........",".........",".#..#....",".........","........."]}
@@ -53,6 +381,288 @@ asked firefox 162.0.2
     text {"page":[".........",".........",".........",".##......",".........","........."]}
     chromium {"page":[".........",".........",".........",".##......",".........","........."]}
     firefox {"page":[".........",".........",".........",".##......",".........","........."]}
+9.3.2/5
+  {"draws":"BT /P 2 Tf 1 Tc 0 2 Td (ccc) Tj ET"}
+    text {"page":[".........",".........","##.##.##.",".........",".........","........."]}
+  {"draws":"BT /P 2 Tf -1 Tc 0 2 Td (ccc) Tj ET"}
+    text {"page":[".........",".........","####.....",".........",".........","........."]}
+9.3.3/1
+  {"draws":"BT /S 2 Tf 2 Tw 0 2 Td (a b) Tj ET"}
+    text {"page":[".........",".........","#......#.",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 2 Tw 0 2 Td (aab) Tj ET"}
+    text {"page":[".........",".........","#.#..#...",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 2 Tw 0 2 Td (a\\240b) Tj ET"}
+    text {"page":[".........",".........","#....#...",".........",".........","........."]}
+9.3.3/2
+  {"draws":"BT /S 2 Tf 0 2 Td (a b) Tj ET"}
+    text {"page":[".........",".........","#....#...",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 2 Tw 0 2 Td (a b) Tj ET"}
+    text {"page":[".........",".........","#......#.",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 2 Tw 4 5 Td <032003> Tj ET","C":{"map":"/WMode 1 def 1 begincodespacerange<00><ff>endcodespacerange 1 begincidrange<00><1f>0 endcidrange 1 begincidchar<20>15 endcidchar","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...##....",".........","...##....",".........","........."]}
+9.3.3/3
+  {"draws":"BT /P 2 Tf 1 Tw 0 2 Td (a b) Tj ET"}
+    text {"page":[".........",".........","#.....#..",".........",".........","........."]}
+  {"draws":"BT /P 2 Tf 3 Tw 0 2 Td (a b) Tj ET"}
+    text {"page":[".........",".........","#.......#",".........",".........","........."]}
+  {"draws":"BT /P 2 Tf -1 Tw 0 2 Td (a b) Tj ET"}
+    text {"page":[".........",".........","#...#....",".........",".........","........."]}
+9.3.3/4
+  {"draws":"BT /C 2 Tf 1 Tw 4 5 Td <032003> Tj ET","C":{"map":"/WMode 1 def 1 begincodespacerange<00><ff>endcodespacerange 1 begincidrange<00><1f>0 endcidrange 1 begincidchar<20>15 endcidchar","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...##....",".........",".........","...##....","........."]}
+  {"draws":"BT /C 2 Tf -1 Tw 4 5 Td <032003> Tj ET","C":{"map":"/WMode 1 def 1 begincodespacerange<00><ff>endcodespacerange 1 begincidrange<00><1f>0 endcidrange 1 begincidchar<20>15 endcidchar","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...##....",".........",".........",".........","........."]}
+9.3.3/6
+  {"draws":"BT /T 2 Tf 2 Tw 0 2 Td (a b) Tj ET"}
+    text {"page":[".........",".........","#......#.",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 2 Tw 0 2 Td <032003> Tj ET","C":{"map":"1 begincodespacerange<00><ff>endcodespacerange 1 begincidrange<00><1f>0 endcidrange 1 begincidchar<20>15 endcidchar"}}
+    text {"page":[".........",".........","##....##.",".........",".........","........."]}
+  {"draws":"BT /K 2 Tf 2 Tw 0 2 Td <032003> Tj ET","K":{"map":"1 begincodespacerange<00><ff>endcodespacerange 1 begincidrange<00><1f>0 endcidrange 1 begincidchar<20>15 endcidchar"}}
+    text {"page":[".........",".........","##....##.",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 2 Tw 0 2 Td (a b) Tj ET","S":{"/Encoding":"<</Differences[32/c]>>"}}
+    text {"page":[".........",".........","#.##...#.",".........",".........","........."]}
+9.3.3/7
+  {"draws":"BT /C 2 Tf 3 Tw 0 2 Td <000300200003> Tj ET","C":{"map":"1 begincodespacerange<0000><ffff>endcodespacerange 2 begincidchar<0003>3<0020>15 endcidchar"}}
+    text {"page":[".........",".........","##..##...",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 3 Tw 0 2 Td <000320> Tj <0003> Tj ET","C":{"map":"2 begincodespacerange<20><20><0000><00ff>endcodespacerange 1 begincidchar<0003>3 endcidchar 1 begincidchar<20>15 endcidchar"}}
+    text {"page":[".........",".........","##.....##",".........",".........","........."]}
+9.3.4/1
+  {"draws":"BT /S 2 Tf 100 Tz 0 2 Td (cc) Tj ET"}
+    text {"page":[".........",".........","####.....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 200 Tz 0 2 Td (ca) Tj ET"}
+    text {"page":[".........",".........","######...",".........",".........","........."]}
+  {"draws":"BT /S 4 Tf 50 Tz 0 2 Td (cc) Tj ET"}
+    text {"page":["####.....","####.....",".........",".........",".........","........."]}
+9.3.4/2
+  {"draws":"BT /P 2 Tf 100 Tz 0 2 Td (cc) Tj ET"}
+    text {"page":[".........",".........","####.....",".........",".........","........."]}
+  {"draws":"BT /P 2 Tf 150 Tz 0 2 Td (cc) Tj ET"}
+    text {"page":[".........",".........","#|##|#...",".........",".........","........."]}
+  {"draws":"BT /P 2 Tf 0 Tz 0 2 Td (cc) Tj ET"}
+    text {"page":[".........",".........",".........",".........",".........","........."]}
+  {"draws":"BT /P 2 Tf -100 Tz 4 2 Td (ca) Tj ET"}
+    text {"page":[".........",".........",".###.....",".........",".........","........."]}
+9.3.4/3
+  {"draws":"BT /C 2 Tf 200 Tz 4 5 Td <00030003> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","..####...",".........","..####...",".........","........."]}
+  {"draws":"BT /C 2 Tf 100 Tz 4 5 Td <00030003> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...##....",".........","...##....",".........","........."]}
+9.3.4/4
+  {"draws":"BT /T 2 Tf 200 Tz 0 2 Td (ac) Tj ET"}
+    text {"page":[".........",".........","##..####.",".........",".........","........."]}
+  {"draws":"BT /T 2 Tf 100 Tz 0 2 Td (ac) Tj ET"}
+    text {"page":[".........",".........","#.##.....",".........",".........","........."]}
+9.3.4/5
+  {"draws":"BT /S 2 Tf 200 Tz 1 Tc 0 2 Td (cc) Tj ET"}
+    text {"page":[".........",".........","####..###",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 200 Tz -1 Tw 0 2 Td (c c) Tj ET"}
+    text {"page":[".........",".........","####..###",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 200 Tz 0 2 Td [(c) -500 (c)] TJ ET"}
+    text {"page":[".........",".........","####..###",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 200 Tz -1 Tc 4 5 Td <00030003> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","..####...",".........",".........","..####...","........."]}
+  {"draws":"BT /C 2 Tf 200 Tz 4 5 Td [<0003> 500 <0003>] TJ ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","..####...",".........",".........","..####...","........."]}
+9.3.5/1
+  {"draws":"BT 1 0 0 2 0 4 Tm /S 2 Tf 1 TL (a) Tj T* (a) Tj ET"}
+    text {"page":["#........","#........",".........",".........",".........","........."]}
+  {"draws":"BT 1 0 0 1 0 4 Tm /S 2 Tf 1 TL (a) Tj T* (a) Tj ET"}
+    text {"page":["#........","#........",".........",".........",".........","........."]}
+  {"draws":"BT 1 0 0 1 0 2 Tm /S 4 Tf 2 TL (a) Tj T* (a) Tj ET"}
+    text {"page":["##.......","##.......","##.......","##.......",".........","........."]}
+9.3.5/2
+  {"draws":"BT /S 2 Tf 0 4 Td 2 TL (c) Tj T* (c) Tj T* (c) Tj ET"}
+    text {"page":["##.......",".........","##.......",".........","##.......","........."]}
+  {"draws":"BT /S 2 Tf 0 4 Td 3 TL (c) Tj T* (c) Tj T* (c) Tj ET"}
+    text {"page":["##.......",".........",".........","##.......",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 0 Td -2 TL (c) Tj T* (c) Tj T* (d) Tj ET"}
+    text {"page":[".........","#........","##.......",".........","##.......","........."]}
+9.3.5/3
+  {"draws":"BT /S 2 Tf 0 4 Td 2 TL (c) Tj (c) ' 0 0 (d) \" ET"}
+    text {"page":["##.......",".........","##.......",".........",".........","#........"]}
+  {"draws":"BT /S 2 Tf 0 4 Td 1 TL (c) Tj 2 -2 TD (c) Tj T* (d) Tj ET"}
+    text {"page":["##.......",".........","..##.....",".........",".........","..#......"]}
+  {"draws":"BT /S 2 Tf 0 4 Td 1 TL (c) Tj 2 -2 Td (c) Tj T* (d) Tj ET"}
+    text {"page":["##.......",".........","..##.....",".........","..#......","........."]}
+9.3.5/4
+  {"draws":"BT /C 2 Tf 4 5 Td 2 TL <0003> Tj T* <0003> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...##....",".........","...##....",".........","........."]}
+  {"draws":"BT /C 2 Tf 4 5 Td 3 TL <0003> Tj T* <0003> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...##....",".........",".........","...##....","........."]}
+9.3.6/1
+  {"draws":"1.6 w BT /S 8 Tf 0 Tr 1 1 Td (d) Tj ET"}
+    text {"page":[".........",".####....",".####....",".####....",".####....","........."]}
+  {"draws":"1.6 w BT /S 8 Tf 1 Tr 1 1 Td (d) Tj ET"}
+    text {"page":["######...","######...","##..##...","##..##...","######...","######..."]}
+  {"draws":"1.6 w BT /S 8 Tf 3 Tr 1 1 Td (d) Tj ET"}
+    text {"page":[".........",".........",".........",".........",".........","........."]}
+  {"draws":"1.6 w BT /S 8 Tf 7 Tr 1 1 Td (d) Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":[".........",".gggg....",".gggg....",".gggg....",".gggg....","........."]}
+9.3.6/2
+  {"draws":"2 w [3 5] 0 d BT /P 8 Tf 1 Tr 2 2 Td (d) Tj ET","size":[9,9]}
+    text {"page":[".........",".........","...###...","...###...",".........",".........","..###....","..###....","........."]}
+  {"draws":"2 w BT /P 8 Tf 1 Tr 2 2 Td (d) Tj ET","size":[9,9]}
+    text {"page":[".........",".........",".######..",".######..",".##..##..",".##..##..",".######..",".######..","........."]}
+  {"draws":"2 w [3 5] 0 d 2 2 4 4 re S","size":[9,9]}
+    text {"page":[".........",".........","...###...","...###...",".........",".........","..###....","..###....","........."]}
+  {"draws":"q BT /S 8 Tf 7 Tr 1 1 Td (d) Tj ET 0 0 9 2 re W n 0 1 0 rg 0 0 9 6 re f Q"}
+    text {"page":[".........",".........",".........",".........",".gggg....","........."]}
+9.3.6/3
+  {"draws":"1.6 w BT /S 8 Tf 1 Tr 1 1 Td (d) Tj ET"}
+    text {"page":["######...","######...","##..##...","##..##...","######...","######..."]}
+  {"draws":"1.6 w BT 4 0 0 4 1 1 Tm /S 2 Tf 1 Tr (d) Tj ET"}
+    text {"page":["######...","######...","##..##...","##..##...","######...","######..."]}
+  {"draws":"4 0 0 4 0 0 cm .4 w BT /S 2 Tf 1 Tr .25 .25 Td (d) Tj ET"}
+    text {"page":["######...","######...","##..##...","##..##...","######...","######..."]}
+  {"draws":"4 0 0 4 0 0 cm 1.6 w BT /S 2 Tf 1 Tr .25 .25 Td (d) Tj ET"}
+    text {"page":["########.","########.","########.","########.","########.","########."]}
+9.3.6/4
+  {"draws":"1 0 0 rg 0 0 1 RG 1.6 w BT /S 8 Tf 0 Tr 1 1 Td (d) Tj ET"}
+    text {"page":[".........",".rrrr....",".rrrr....",".rrrr....",".rrrr....","........."]}
+  {"draws":"1 0 0 rg 0 0 1 RG 1.6 w BT /S 8 Tf 1 Tr 1 1 Td (d) Tj ET"}
+    text {"page":["bbbbbb...","bbbbbb...","bb..bb...","bb..bb...","bbbbbb...","bbbbbb..."]}
+  {"draws":"1 0 0 rg 0 0 1 RG 1.6 w BT /P 8 Tf 2 Tr 1 1 Td (d) Tj ET"}
+    text {"page":["bbbbbb...","bbbbbb...","bbrrbb...","bbrrbb...","bbbbbb...","bbbbbb..."]}
+9.3.6/5
+  {"draws":"1 0 0 rg 0 0 1 RG 1.6 w BT /S 8 Tf 2 Tr 1 1 Td (d) Tj ET"}
+    text {"page":["bbbbbb...","bbbbbb...","bbrrbb...","bbrrbb...","bbbbbb...","bbbbbb..."]}
+  {"draws":"1 0 0 rg 0 0 1 RG 1.6 w BT /S 8 Tf 1 1 Td (d) Tj 1 Tr (d) Tj ET"}
+    text {"page":["........b",".rrrr...b",".rrrr...b",".rrrr...b",".rrrr...b","........b"]}
+  {"draws":"1 0 0 rg 0 0 1 RG 1.6 w BT /S 8 Tf 1 1 Td (d) Tj 1 Tr 0 0 Td (d) Tj ET"}
+    text {"page":["bbbbbb...","bbbbbb...","bbrrbb...","bbrrbb...","bbbbbb...","bbbbbb..."]}
+9.3.6/6
+  {"draws":"1 0 0 rg 0 0 1 RG 1.6 w BT /S 8 Tf 2 Tr -6 Tc 1 1 Td (dd) Tj ET"}
+    text {"page":["bbbbbbbb.","bbbbbbbb.","bbbbrrbb.","bbbbrrbb.","bbbbbbbb.","bbbbbbbb."]}
+  {"draws":"1 0 0 rg 0 0 1 RG 1.6 w BT /S 8 Tf 0 Tr -6 Tc 1 1 Td (dd) Tj 1 Tr 0 0 Td (dd) Tj ET"}
+    text {"page":["bbbbbbbb.","bbbbbbbb.","bbbbbbbb.","bbbbbbbb.","bbbbbbbb.","bbbbbbbb."]}
+9.3.6/7
+  {"draws":"/M gs 1 1 0 rg 0 1 1 RG 2 w BT /S 8 Tf 2 Tr 1 1 Td (d) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>>>"}
+    text {"page":["cccccc...","cccccc...","ccyycc...","ccyycc...","cccccc...","cccccc..."]}
+  {"draws":"/M gs 1 1 0 rg 0 1 1 RG 2 w BT /S 8 Tf 0 Tr 1 1 Td (d) Tj ET BT 1 Tr /S 8 Tf 1 1 Td (d) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>>>"}
+    text {"page":["cccccc...","cggggc...","cgyygc...","cgyygc...","cggggc...","cccccc..."]}
+9.3.6/9
+  {"draws":"7 Tr BT /S 4 Tf 0 2 Td (ab) Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":["gg....gg.","gg....gg.",".........",".........",".........","........."]}
+  {"draws":"BT 7 Tr /S 4 Tf 0 2 Td (ab) Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":["gg....gg.","gg....gg.",".........",".........",".........","........."]}
+  {"draws":"BT /S 4 Tf 0 2 Td (a) Tj 7 Tr (b) Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":["##....gg.","##....gg.",".........",".........",".........","........."]}
+  {"draws":"7 Tr BT 0 Tr /S 4 Tf 0 2 Td (ab) Tj ET 0 1 0 rg 0 0 3 3 re f"}
+    text {"error":"9.3.6/10 0x005c490f"}
+9.3.6/10
+  {"draws":"BT 7 Tr /S 4 Tf 0 2 Td (a) Tj 0 1 0 rg (b) Tj ET 0 0 9 6 re f"}
+    text {"page":["gg....gg.","gg....gg.",".........",".........",".........","........."]}
+  {"draws":"BT 7 Tr /S 4 Tf 0 2 Td (a) Tj ET BT 7 Tr 4 2 Td (b) Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":[".........",".........",".........",".........",".........","........."]}
+  {"draws":"BT 7 Tr /S 4 Tf 0 2 Td (a) Tj 0 Tr (b) Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"error":"9.3.6/10 0x005c490f"}
+9.3.6/11
+  {"draws":"BT 7 Tr /S 4 Tf 0 2 Td (d) Tj 0 0 Td (d) Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":[".........",".........","gg.......","gg.......",".........","........."]}
+  {"draws":"BT 7 Tr /S 4 Tf 0 2 Td (d) Tj -1 0 0 1 2 2 Tm (d) Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":[".........",".........",".........",".........",".........","........."]}
+  {"draws":"0 2 2 2 re 2 2 -2 2 re W n 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":[".........",".........",".........",".........",".........","........."]}
+9.3.6/12
+  {"draws":"q 0 2 3 2 re W n BT 7 Tr /S 4 Tf 0 1 Td (e) Tj ET 0 1 0 rg 0 0 9 6 re f Q"}
+    text {"page":[".........",".........","gg.......","gg.......",".........","........."]}
+  {"draws":"q BT 7 Tr /S 4 Tf 0 1 Td (e) Tj ET 0 1 0 rg 0 0 9 6 re f Q"}
+    text {"page":[".........","gg.......","gg.......","gg.......","gg.......","........."]}
+9.3.6/13
+  {"draws":"1 0 0 rg BT 4 Tr /S 4 Tf 0 2 Td (a) Tj (b) Tj ET 0 1 0 rg 0 3 9 2 re f"}
+    text {"page":["rr....rr.","gg....gg.",".........",".........",".........","........."]}
+  {"draws":"1 0 0 rg 0 0 1 RG BT 6 Tr 1.6 w /S 8 Tf 1 1 Td (d) Tj ET 0 1 0 rg 0 3 9 1 re f"}
+    text {"page":["bbbbbb...","bbbbbb...","bggggb...","bbrrbb...","bbbbbb...","bbbbbb..."]}
+9.3.6/14
+  {"draws":"q BT 7 Tr /S 4 Tf 0 2 Td (a) Tj ET Q 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":["ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg"]}
+  {"draws":"q BT 7 Tr /S 4 Tf 0 2 Td (a) Tj ET 0 1 0 rg 0 0 9 6 re f Q"}
+    text {"page":["gg.......","gg.......",".........",".........",".........","........."]}
+9.3.6/15
+  {"draws":"BT 7 Tr /S 4 Tf 0 2 Td ( ) Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":["ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg"]}
+  {"draws":"BT 7 Tr /S 4 Tf 0 2 Td ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":["ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg"]}
+  {"draws":"BT 7 Tr /S 4 Tf 0 2 Td ( a) Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":["....gg...","....gg...",".........",".........",".........","........."]}
+  {"draws":"BT 7 Tr /S 4 Tf 0 2 Td () Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":["ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg"]}
+9.3.6/16
+  {"draws":"BT /S 2 Tf 3 Tr 0 2 Td (aa) Tj 0 Tr (c) Tj ET"}
+    text {"page":[".........",".........","....##...",".........",".........","........."]}
+  {"draws":"q BT /S 2 Tf 7 Tr 0 2 Td (aa) Tj (c) Tj ET 0 1 0 rg 0 0 9 6 re f Q"}
+    text {"page":[".........",".........","g.g.gg...",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 3 Tr 0 2 Td (a) Tj 0 Tr (c) Tj ET"}
+    text {"page":[".........",".........","..##.....",".........",".........","........."]}
+9.3.6/18
+  {"draws":"BT /T 4 Tf 3 Tr 0 2 Td (c) Tj ET"}
+    text {"page":[".........",".........",".........",".........",".........","........."]}
+  {"draws":"BT /T 4 Tf 7 Tr 0 2 Td (c) Tj ET"}
+    text {"page":[".........",".........",".........",".........",".........","........."]}
+  {"draws":"BT /T 4 Tf 0 Tr 0 2 Td (c) Tj ET"}
+    text {"page":["####.....","####.....",".........",".........",".........","........."]}
+9.3.6/19
+  {"draws":"1 0 0 rg 0 0 1 RG BT /T 4 Tf 1 Tr 0 2 Td (c) Tj ET"}
+    text {"page":["rrrr.....","rrrr.....",".........",".........",".........","........."]}
+  {"draws":"1 0 0 rg 0 0 1 RG BT /T 4 Tf 2 Tr 0 2 Td (c) Tj ET"}
+    text {"page":["rrrr.....","rrrr.....",".........",".........",".........","........."]}
+  {"draws":"1 0 0 rg 0 0 1 RG BT /T 4 Tf 3 Tr 0 2 Td (c) Tj ET"}
+    text {"page":[".........",".........",".........",".........",".........","........."]}
+9.3.6/20
+  {"draws":"BT /T 4 Tf 4 Tr 0 2 Td (c) Tj ET 0 1 0 rg 0 0 9 3 re f"}
+    text {"page":["####.....","####.....",".........","ggggggggg","ggggggggg","ggggggggg"]}
+  {"draws":"BT /T 4 Tf 5 Tr 0 2 Td (c) Tj ET 0 1 0 rg 0 0 9 2 re f"}
+    text {"page":["####.....","####.....",".........",".........","ggggggggg","ggggggggg"]}
+  {"draws":"BT /S 2 Tf 4 Tr 0 2 Td (c) Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":[".........",".........","gg.......",".........",".........","........."]}
+  {"draws":"BT /T 2 Tf 7 Tr 0 2 Td (c) Tj ET 0 1 0 rg 0 0 9 6 re f"}
+    text {"page":["ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg"]}
+9.3.7/1
+  {"draws":"BT /S 2 Tf 2 Ts 0 2 Td (c) Tj ET"}
+    text {"page":["##.......",".........",".........",".........",".........","........."]}
+  {"draws":"BT 1 0 0 2 0 2 Tm /S 1 Tf 1 Ts (c) Tj ET"}
+    text {"page":["|........",".........",".........",".........",".........","........."]}
+  {"draws":"BT 1 0 0 1 0 1 Tm /S 4 Tf 1 Ts (c) Tj ET"}
+    text {"page":["####.....","####.....",".........",".........",".........","........."]}
+9.3.7/2
+  {"draws":"BT /S 2 Tf 1 Ts 0 2 Td (c) Tj ET"}
+    text {"page":[".........","##.......",".........",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf -1 Ts 0 2 Td (c) Tj ET"}
+    text {"page":[".........",".........",".........","##.......",".........","........."]}
+  {"draws":"BT /S 2 Tf 1 Ts 0 2 Td (c) Tj 0 Ts (c) Tj ET"}
+    text {"page":[".........","##.......","..##.....",".........",".........","........."]}
+9.3.7/4
+  {"draws":"BT /C 2 Tf 1 Ts 4 4 Td <0003> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...##....",".........",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 0 Ts 4 4 Td <0003> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........",".........","...##....",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 50 Tz 1 Ts 2 4 Td <0003> Tj ET"}
+    text {"page":[".........",".........",".........",".........",".........","........."]}
+9.3.8/1
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs /F gs BT /S 4 Tf 0 2 Td 0 1 1 rg (c) Tj 2 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>/F<</TK false>>>>"}
+    text {"page":["gg##rryyy","gg##rryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs /T gs BT /S 4 Tf 0 2 Td 0 1 1 rg (c) Tj 2 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>/T<</TK true>>>>"}
+    text {"page":["ggrrrryyy","ggrrrryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+9.3.8/2
+  {"draws":"1 1 0 rg 0 0 9 6 re f /A gs BT /S 4 Tf 0 2 Td 0 1 1 rg (c) Tj 2 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</A<</BM/Multiply/TK false>>>>"}
+    text {"page":["gg##rryyy","gg##rryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs BT /S 4 Tf 0 2 Td 0 1 1 rg (c) Tj 2 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>>>"}
+    text {"page":["ggrrrryyy","ggrrrryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+9.3.8/3
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs BT /S 4 Tf 0 2 Td 0 1 1 rg (c) Tj ET BT 2 2 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>>>"}
+    text {"page":["gg##rryyy","gg##rryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs BT /S 4 Tf 0 2 Td 0 1 1 rg (c) Tj 2 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>>>"}
+    text {"page":["ggrrrryyy","ggrrrryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+9.3.8/4
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs /F gs BT /T gs /S 4 Tf 0 2 Td 0 1 1 rg (c) Tj 2 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>/F<</TK false>>/T<</TK true>>>>"}
+    text {"page":["gg##rryyy","gg##rryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs BT /F gs /S 4 Tf 0 2 Td 0 1 1 rg (c) Tj 2 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>/F<</TK false>>>>"}
+    text {"page":["ggrrrryyy","ggrrrryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+9.3.8/5
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs BT /T 4 Tf 0 2 Td 0 1 1 rg (c) Tj 2 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>>>"}
+    text {"page":["ggrrrryyy","ggrrrryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs /F gs BT /T 4 Tf 0 2 Td 0 1 1 rg (c) Tj 2 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>/F<</TK false>>>>"}
+    text {"page":["gg##rryyy","gg##rryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
 9.3.8/6
   {"draws":"/M gs BT /S 4 Tf 0 2 Td 0 1 1 rg (c) Tj 2 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>>>"}
     text {"page":["ccmmmm...","ccmmmm...",".........",".........",".........","........."]}
@@ -62,16 +672,155 @@ asked firefox 162.0.2
     text {"page":["ccbbmm...","ccbbmm...",".........",".........",".........","........."]}
     chromium {"page":["ccbbmm...","ccbbmm...",".........",".........",".........","........."]}
     firefox {"page":["ccbbmm...","ccbbmm...",".........",".........",".........","........."]}
+9.3.8/7
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs /F gs BT /S 4 Tf -2 Tc 0 2 Td 0 1 1 rg (cc) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>/F<</TK false>>>>"}
+    text {"page":["ggggggyyy","ggggggyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+  {"draws":"/H gs BT /S 4 Tf -2 Tc 0 2 Td (cc) Tj ET","resources":"/ExtGState<</H<</ca .5>>>>"}
+    text {"page":["555555...","555555...",".........",".........",".........","........."]}
+  {"draws":"/H gs /F gs BT /S 4 Tf -2 Tc 0 2 Td (cc) Tj ET","resources":"/ExtGState<</F<</TK false>>/H<</ca .5>>>>"}
+    text {"page":["55??55...","55??55...",".........",".........",".........","........."]}
+9.3.8/11
+  {"draws":"/H gs BT /S 4 Tf 0 2 Td (c) Tj ET","resources":"/ExtGState<</H<</ca .5>>>>"}
+    text {"page":["5555.....","5555.....",".........",".........",".........","........."]}
+  {"draws":"BT /S 4 Tf 0 2 Td (c) Tj ET"}
+    text {"page":["####.....","####.....",".........",".........",".........","........."]}
 9.3.8/12
   {"draws":"BT /S 2 Tf 1 0 0 rg ET 0 0 1 1 re f"}
     text {"page":[".........",".........",".........",".........",".........","r........"]}
+    chromium {"page":[".........",".........",".........",".........",".........","r........"]}
+    firefox {"page":[".........",".........",".........",".........",".........","r........"]}
   {"draws":"BT /S 2 Tf ET 0 0 1 1 re f"}
     text {"page":[".........",".........",".........",".........",".........","#........"]}
+    chromium {"page":[".........",".........",".........",".........",".........","#........"]}
+    firefox {"page":[".........",".........",".........",".........",".........","#........"]}
 9.3.8/13
   {"draws":"/H gs BT /S 4 Tf 0 2 Td (d) Tj ET","resources":"/ExtGState<</H<</ca .5>>>>"}
     text {"page":[".........",".........","55.......","55.......",".........","........."]}
+    chromium {"page":[".........",".........","55.......","55.......",".........","........."]}
+    firefox {"page":[".........",".........","55.......","55.......",".........","........."]}
   {"draws":"/H gs BT /S 4 Tf 0 2 Td (d) Tj ET","resources":"/ExtGState<</H<</ca 1>>>>"}
     text {"page":[".........",".........","##.......","##.......",".........","........."]}
+    chromium {"page":[".........",".........","##.......","##.......",".........","........."]}
+    firefox {"page":[".........",".........","##.......","##.......",".........","........."]}
+9.3.8/14
+  {"draws":"BT /H gs ET 0 0 4 2 re f","resources":"/ExtGState<</H<</ca .5>>>>"}
+    text {"page":[".........",".........",".........",".........","5555.....","5555....."]}
+  {"draws":"q BT /H gs ET Q 0 0 4 2 re f","resources":"/ExtGState<</H<</ca .5>>>>"}
+    text {"page":[".........",".........",".........",".........","####.....","####....."]}
+  {"draws":"BT 1 0 0 rg /S 2 Tf 0 4 Td ET 0 0 4 2 re f BT 0 3 Td (c) Tj ET"}
+    text {"page":[".........","rr.......",".........",".........","rrrr.....","rrrr....."]}
+9.3.8/15
+  {"draws":"1 1 0 rg 0 0 9 6 re f /M gs BT /S 4 Tf 0 2 Td 0 1 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>>>"}
+    text {"page":["ggggyyyyy","ggggyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+  {"draws":"1 1 0 rg 0 0 9 6 re f BT /S 4 Tf 0 2 Td 0 1 1 rg (c) Tj ET"}
+    text {"page":["ccccyyyyy","ccccyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+9.4.1/2
+  {"draws":"BT /S 2 Tf 1 0 0 1 3 3 Tm ET BT (c) Tj ET"}
+    text {"page":[".........",".........",".........",".........","##.......","........."]}
+  {"draws":"BT /S 2 Tf 1 0 0 1 3 3 Tm (c) Tj ET BT (c) Tj ET"}
+    text {"page":[".........","...##....",".........",".........","##.......","........."]}
+  {"draws":"1 0 0 1 3 3 Tm BT /S 2 Tf (c) Tj ET"}
+    text {"error":"9.4.2/5 0xd6fa49a0"}
+9.4.1/5
+  {"draws":"1 0 0 1 2 0 cm BT /S 2 Tf 1 0 0 1 0 2 Tm 1 Ts (c) Tj ET"}
+    text {"page":[".........","..##.....",".........",".........",".........","........."]}
+  {"draws":"1 0 0 1 2 0 cm BT /S 4 Tf 1 0 0 1 0 2 Tm 0 Ts (c) Tj ET"}
+    text {"page":["..####...","..####...",".........",".........",".........","........."]}
+9.4.1/6
+  {"draws":"BT /S 2 Tf 0 2 Td (c) Tj ET 0 0 1 1 re f"}
+    text {"page":[".........",".........","##.......",".........",".........","#........"]}
+  {"draws":"/S 2 Tf 0 2 Td (c) Tj 0 0 1 1 re f"}
+    text {"error":"9.4.2/5 0xd6fa49a0"}
+9.4.1/12
+  {"draws":"BT /S 2 Tf 0 2 Td .5 g 2 w (c) Tj /A BMC (c) Tj EMC ET"}
+    text {"page":[".........",".........","5555.....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (c) Tj 0 0 1 1 re f ET 0 1 0 rg 3 0 1 1 re f"}
+    text {"error":"9.4.1/12 0x04376cc5"}
+  {"draws":"BT /S 2 Tf 0 2 Td (c) Tj 2 0 0 2 0 0 cm (c) Tj ET 0 1 0 rg 3 0 1 1 re f"}
+    text {"error":"9.4.1/12 0x04376cc5"}
+9.4.1/13
+  {"draws":"q BT /S 2 Tf 0 2 Td (c) Tj ET Q 1 0 0 rg 0 0 1 1 re f"}
+    text {"page":[".........",".........","##.......",".........",".........","r........"]}
+  {"draws":"BT q /S 2 Tf 0 2 Td (c) Tj Q ET 1 0 0 rg 0 0 1 1 re f"}
+    text {"page":[".........",".........","##.......",".........",".........","r........"]}
+  {"draws":"q BT /S 2 Tf 0 2 Td (c) Tj Q ET 1 0 0 rg 0 0 1 1 re f"}
+    text {"error":"9.4.1/13 0xb248b1d9"}
+  {"draws":"BT q /S 2 Tf 0 2 Td (c) Tj ET Q 1 0 0 rg 0 0 1 1 re f"}
+    text {"error":"9.4.1/13 0xb248b1d9"}
+9.4.2/2
+  {"draws":"BT 1 0 0 1 1 1 Tm /S 4 Tf 50 Tz 1 Ts (ca) Tj ET"}
+    text {"page":[".###.....",".###.....",".........",".........",".........","........."]}
+  {"draws":"BT 1 0 0 1 1 1 Tm /S 4 Tf 100 Tz 0 Ts (ca) Tj ET"}
+    text {"page":[".........",".######..",".######..",".........",".........","........."]}
+9.4.2/3
+  {"draws":"BT /S 2 Tf 3 3 Td (c) Tj ET"}
+    text {"page":[".........","...##....",".........",".........",".........","........."]}
+  {"draws":"BT 1 0 0 1 5 1 Tm /S 2 Tf (c) Tj ET"}
+    text {"page":[".........",".........",".........",".....##..",".........","........."]}
+9.4.2/4
+  {"draws":"BT 0 1 -1 0 4 0 Tm /S 4 Tf (a) Tj (b) Tj ET"}
+    text {"page":[".........",".........",".........",".........","##.......","##......."]}
+  {"draws":"BT 2 0 0 1 1 2 Tm /S 2 Tf (ab) Tj ET"}
+    text {"page":[".........",".........",".##....##",".........",".........","........."]}
+  {"draws":"BT -1 0 0 -1 8 4 Tm /S 4 Tf (ab) Tj ET"}
+    text {"page":[".........",".........",".........",".........","##....##.","##....##."]}
+9.4.2/5
+  {"draws":"1 0 0 1 3 3 Tm BT /S 2 Tf (c) Tj ET"}
+    text {"error":"9.4.2/5 0xd6fa49a0"}
+  {"draws":"3 3 Td BT /S 2 Tf (c) Tj ET"}
+    text {"error":"9.4.2/5 0xd6fa49a0"}
+  {"draws":"BT 3 3 Td /S 2 Tf (c) Tj ET"}
+    text {"page":[".........","...##....",".........",".........",".........","........."]}
+9.4.2/6
+  {"draws":"BT /S 2 Tf (c) Tj ET"}
+    text {"page":[".........",".........",".........",".........","##.......","........."]}
+  {"draws":"1 0 0 1 4 3 cm BT /S 2 Tf (c) Tj ET"}
+    text {"page":[".........","....##...",".........",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 3 3 Td (c) Tj ET BT (c) Tj ET"}
+    text {"page":[".........","...##....",".........",".........","##.......","........."]}
+9.4.2/7
+  {"draws":"BT /S 2 Tf 1 3 Td (c) Tj 3 -2 Td (c) Tj ET"}
+    text {"page":[".........",".##......",".........","....##...",".........","........."]}
+  {"draws":"BT /S 2 Tf 1 3 Td (c) Tj 1 0 0 1 3 -2 Tm (c) Tj ET"}
+    text {"page":[".........",".##......",".........",".........",".........","........."]}
+9.4.2/8
+  {"draws":"BT /S 2 Tf 1 Tc 1 Tw 0 2 Td (c a) Tj (b) Tj ET"}
+    text {"page":[".........",".........","##.....#.",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (c a) Tj (b) Tj ET"}
+    text {"page":[".........",".........","##..#..#.",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf -1 Tc 4 5 Td <0003> Tj <0003> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...##....",".........",".........","...##....","........."]}
+9.4.2/9
+  {"draws":"BT /S 2 Tf 1 3 Td (cc) Tj 0 -2 Td (c) Tj ET"}
+    text {"page":[".........",".####....",".........",".##......",".........","........."]}
+  {"draws":"BT /S 2 Tf 1 3 Td (cc) Tj 1 0 0 1 2 1 Tm (c) Tj 1 -1 Td (c) Tj ET"}
+    text {"page":[".........",".####....",".........","..##.....","...##....","........."]}
+9.4.2/10
+  {"draws":"BT /S 2 Tf 2 TL 1 3 Td (cc) Tj T* (c) Tj ET"}
+    text {"page":[".........",".####....",".........",".##......",".........","........."]}
+  {"draws":"BT /S 2 Tf 2 TL 1 3 Td (cc) Tj (c) ' ET"}
+    text {"page":[".........",".####....",".........",".##......",".........","........."]}
+  {"draws":"BT /S 2 Tf 2 TL 1 3 Td (cc) Tj (c) Tj ET"}
+    text {"page":[".........",".######..",".........",".........",".........","........."]}
+9.4.3/1
+  {"draws":"BT /S 2 Tf 0 2 Td (c) Tj [(a)] TJ ET"}
+    text {"page":[".........",".........","###......",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 4 Td 2 TL (c) ' 0 0 (a) \" ET"}
+    text {"page":[".........",".........","##.......",".........","#........","........."]}
+9.4.3/2
+  {"draws":"BT /S 2 Tf 1 Tc 0 2 Td [(a)(b)] TJ ET"}
+    text {"page":[".........",".........","#...#....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 1 Tc 0 4 Td 2 TL (ab) ' ET"}
+    text {"page":[".........",".........","#...#....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 1 Tc 0 4 Td 2 TL 0 0 (ab) \" ET"}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+9.4.3/3
+  {"draws":"/S 2 Tf (c) Tj BT 0 2 Td (c) Tj ET"}
+    text {"error":"9.4.3/3 0xb7a2e802"}
+  {"draws":"/S 2 Tf [(c)] TJ BT 0 2 Td ET"}
+    text {"error":"9.4.3/3 0xb7a2e802"}
+  {"draws":"/S 2 Tf BT 0 2 Td (c) Tj ET"}
+    text {"page":[".........",".........","##.......",".........",".........","........."]}
 9.4.3/4
   {"draws":"BT /S 2 Tf 0 2 Td <6164> Tj ET"}
     text {"page":[".........",".........","#........","..#......",".........","........."]}
@@ -81,6 +830,20 @@ asked firefox 162.0.2
     text {"page":[".........",".........","..#......","#........",".........","........."]}
     chromium {"page":[".........",".........","..#......","#........",".........","........."]}
     firefox {"page":[".........",".........","..#......","#........",".........","........."]}
+9.4.3/5
+  {"draws":"BT /S 2 Tf 0 2 Td <6162> Tj ET"}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td <61> Tj ET"}
+    text {"page":[".........",".........","#........",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td <616> Tj ET","S":{"/Encoding":"<</Differences[96/c]>>"}}
+    text {"page":[".........",".........","#.##.....",".........",".........","........."]}
+9.4.3/6
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</Type/Encoding/BaseEncoding/WinAnsiEncoding/Differences[97/b/a]>>"}}
+    text {"page":[".........",".........",".##......",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET"}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</Type/Encoding/Differences[97/b/a]>>"}}
+    text {"page":[".........",".........",".##......",".........",".........","........."]}
 9.4.3/7
   {"draws":"BT /C 2 Tf 0 2 Td <00010004> Tj ET"}
     text {"page":[".........",".........","#........","..#......",".........","........."]}
@@ -90,6 +853,13 @@ asked firefox 162.0.2
     text {"page":[".........",".........","..#......","#........",".........","........."]}
     chromium {"page":[".........",".........","..#......","#........",".........","........."]}
     firefox {"page":[".........",".........","..#......","#........",".........","........."]}
+9.4.3/8
+  {"draws":"BT /C 2 Tf 0 2 Td <000300010002> Tj ET"}
+    text {"page":[".........",".........","###..#...",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 0 2 Td <030102> Tj ET","C":{"map":"1 begincodespacerange<00><ff>endcodespacerange 1 begincidrange<00><ff>0 endcidrange"}}
+    text {"page":[".........",".........","###..#...",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 0 2 Td <038102> Tj ET","C":{"map":"2 begincodespacerange<00><7f><8000><ffff>endcodespacerange 1 begincidrange<00><7f>0 endcidrange 1 begincidchar<8102>5 endcidchar"}}
+    text {"page":[".........",".........","###......","..#......",".........","........."]}
 9.4.3/9
   {"draws":"BT /C 2 Tf 0 2 Td <0103> Tj ET","C":{"map":"1 begincodespacerange<00><ff>endcodespacerange 1 begincidrange<00><0e>0 endcidrange"}}
     text {"page":[".........",".........","#.##.....",".........",".........","........."]}
@@ -103,450 +873,891 @@ asked firefox 162.0.2
     text {"page":[".........",".........","##.......","#........",".........","........."]}
     chromium {"page":[".........",".........","##.......","#........",".........","........."]}
     firefox {"page":[".........",".........","##.......","#........",".........","........."]}
+9.4.3/10
+  {"draws":"BT /S 2 Tf 0 2 Td (a\\142) Tj ET"}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (a\\\nb) Tj ET"}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (a\\qb) Tj ET","S":{"cmap":{"3 1":{"61":1,"62":2,"71":4}}}}
+    text {"page":[".........",".........","#....#...","..#......",".........","........."]}
 9.4.3/11
   {"draws":"BT /P 2 Tf 0 2 Td (a\r\nb) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[10/c 13/d]>>"}}
     text {"page":[".........",".........","#.##.#...",".........",".........","........."]}
+    chromium {"page":[".........",".........","#...##.#.","..#......",".........","........."]}
+    firefox {"page":[".........",".........","#...##.#.","..#......",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (a\\rb) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[10/c 13/d]>>"}}
     text {"page":[".........",".........","#....#...","..#......",".........","........."]}
+    chromium {"page":[".........",".........","#....#...","..#......",".........","........."]}
+    firefox {"page":[".........",".........","#....#...","..#......",".........","........."]}
+9.4.3/12
+  {"draws":"BT /S 2 Tf 0 2 Td () Tj (c) Tj () Tj ET"}
+    text {"page":[".........",".........","##.......",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 4 2 Td (c) Tj -2 0 Td (a) Tj -2 0 Td (b) Tj ET"}
+    text {"page":[".........",".........",".##.##...",".........",".........","........."]}
+9.4.3/14
+  {"draws":"BT /S 2 Tf 1 Tc 0 2 Td (abd) Tj ET"}
+    text {"page":[".........",".........","#...#....","......#..",".........","........."]}
+  {"draws":"BT /S 2 Tf 1 Tc 0 2 Td (a) Tj (b) Tj (d) Tj ET"}
+    text {"page":[".........",".........","#...#....","......#..",".........","........."]}
+  {"draws":"BT /S 2 Tf 1 Tc 0 2 Td (a) Tj (bd) Tj 0 Tc ET 0 0 1 1 re f"}
+    text {"page":[".........",".........","#...#....","......#..",".........","#........"]}
+9.4.4/1
+  {"draws":"BT 2 0 0 1 0 1 Tm /S 2 Tf 1 Ts 50 Tz (c) Tj ET"}
+    text {"page":[".........",".........","##.......",".........",".........","........."]}
+  {"draws":"BT 2 0 0 1 0 1 Tm /S 2 Tf 1 Ts 100 Tz (c) Tj ET"}
+    text {"page":[".........",".........","####.....",".........",".........","........."]}
+9.4.4/3
+  {"draws":"BT 2 0 0 1 0 2 Tm /S 2 Tf (ab) Tj ET"}
+    text {"page":[".........",".........","##....##.",".........",".........","........."]}
+  {"draws":"BT 1 0 0 1 0 2 Tm /S 2 Tf (ab) Tj ET"}
+    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+9.4.4/4
+  {"draws":"2 0 0 2 1 0 cm BT 1 0 0 1 1 1 Tm /S 2 Tf 50 Tz .5 Ts (c) Tj ET"}
+    text {"page":["...##....",".........",".........",".........",".........","........."]}
+  {"draws":"2 0 0 1 1 0 cm BT 1 0 0 2 1 1 Tm /S 2 Tf 100 Tz .5 Ts (c) Tj ET"}
+    text {"page":["...####..","...####..",".........",".........",".........","........."]}
+  {"draws":"0 1 1 0 0 0 cm BT 0 1 1 0 1 1 Tm /S 2 Tf 1 Ts (c) Tj ET"}
+    text {"page":[".........",".........",".##......",".........",".........","........."]}
+9.4.4/6
+  {"draws":"BT /S 2 Tf 1 Tc 0 2 Td (cc) Tj ET"}
+    text {"page":[".........",".........","##.##....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (cc) Tj ET"}
+    text {"page":[".........",".........","####.....",".........",".........","........."]}
+9.4.4/7
+  {"draws":"BT /S 2 Tf 1 Tc 1 Tw 100 Tz 0 2 Td [(c ) 1000 (c)] TJ ET"}
+    text {"page":[".........",".........","##...##..",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 2 Tc 2 Tw 50 Tz 0 2 Td [(c ) -1000 (c)] TJ ET"}
+    text {"page":[".........",".........","|.....|..",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf -1 Tc 4 5 Td [<0003> -500 <0003>] TJ ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...##....",".........","...##....",".........","........."]}
+  {"draws":"BT /C 2 Tf 4 5 Td [<0003> 500 <0003>] TJ ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
+    text {"page":[".........","...##....",".........",".........","...##....","........."]}
+9.4.4/9
+  {"draws":"BT /C 2 Tf 0 2 Td <00030003> Tj ET","C":{"descendant":{"/W":"[3[1500]]"}}}
+    text {"page":[".........",".........","##.##....",".........",".........","........."]}
+  {"draws":"BT /C 2 Tf 4 5 Td <00030003> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/W":"[3[1000]]","/DW2":"[1000 -1500]"}}}
+    text {"page":[".........","...##....",".........",".........","...##....","........."]}
+9.4.4/10
+  {"draws":"BT /S 2 Tf 0 2 Td [(c) -1000 (c)] TJ ET"}
+    text {"page":[".........",".........","##..##...",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td [(c) 1000 (b)] TJ ET"}
+    text {"page":[".........",".........","##.......",".........",".........","........."]}
+9.4.4/11
+  {"draws":"BT /S 4 Tf 50 Tz 0 2 Td (ca) Tj ET"}
+    text {"page":["###......","###......",".........",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 100 Tz 0 2 Td (ca) Tj ET"}
+    text {"page":[".........",".........","###......",".........",".........","........."]}
+9.4.4/12
+  {"draws":"BT /S 2 Tf 1 Tc 2 Tw 0 2 Td (c a) Tj ET"}
+    text {"page":[".........",".........","##......#",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 2 Tc 1 Tw 0 2 Td (ca) Tj ET"}
+    text {"page":[".........",".........","##..#....",".........",".........","........."]}
+9.4.4/13
+  {"draws":"BT 2 0 0 1 0 2 Tm /S 2 Tf (ab) Tj ET"}
+    text {"page":[".........",".........","##....##.",".........",".........","........."]}
+  {"draws":"BT 0 1 1 0 2 0 Tm /S 2 Tf (ab) Tj ET"}
+    text {"page":[".........",".........","...#.....",".........",".........","...#....."]}
 9.5/2
   {"draws":"BT /S 2 Tf 0 2 Td (c) Tj ET"}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (c) Tj ET","S":{"cmap":{"3 1":{"63":9}}}}
     text {"page":[".........",".........","#........",".#.......",".........","........."]}
+    chromium {"page":[".........",".........","#........",".#.......",".........","........."]}
+    firefox {"page":[".........",".........","#........",".#.......",".........","........."]}
 9.5/3
   {"draws":"BT /S 2 Tf 0 2 Td (c) Tj ET"}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (d) Tj ET"}
     text {"page":[".........",".........",".........","#........",".........","........."]}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
   {"draws":"BT /C 2 Tf 0 2 Td <0005> Tj ET"}
     text {"page":[".........",".........","#........","#........",".........","........."]}
+    chromium {"page":[".........",".........","#........","#........",".........","........."]}
+    firefox {"page":[".........",".........","#........","#........",".........","........."]}
 9.5/4
   {"draws":"BT /S 2 Tf 0 2 Td (c) Tj ET"}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (c) Tj ET 0 0 1 1 re f","S":{"/Subtype":"/Other"}}
     text {"error":"0x0033dd89"}
+    chromium {"page":[".........",".........","##.......",".........",".........","#........"]}
+    firefox {"page":[".........",".........","##.......",".........",".........","#........"]}
 9.5/5
   {"draws":"BT /C 2 Tf 0 2 Td <00010002> Tj ET"}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td <61006200> Tj ET","S":{"cmap":{"3 1":{"61":1,"62":2}}}}
+    chromium {"page":[".........",".........","#.##.###.","..##..##.",".........","........."]}
+    firefox {"page":[".........",".........","#.##.###.","..##..##.",".........","........."]}
 9.5/7
   {"draws":"BT /C 2 Tf 0 2 Td <0003> Tj ET"}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /X 2 Tf 0 2 Td <0003> Tj ET 0 0 1 1 re f","fonts":"/X 28 0 R","C":{"/Name":"/C"}}
     text {"error":"0xd975aa5d"}
+    chromium {"page":[".........",".........",".........",".........",".........","#........"]}
+    firefox {"page":[".........",".........","##.......","##.......",".........","#........"]}
 9.6.1/2
   {"draws":"BT /P 2 Tf 0 2 Td <616263> Tj ET"}
     text {"page":[".........",".........","#..###...",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..###...",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..###...",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td <616362> Tj ET"}
     text {"page":[".........",".........","#.##.#...",".........",".........","........."]}
+    chromium {"page":[".........",".........","#.##.#...",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.#...",".........",".........","........."]}
 9.6.1/3
   {"draws":"BT /P 2 Tf 0 2 Td <00FF> Tj ET","P":{"/Encoding":"<</Differences[0/a 255/b]>>"}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td <00FF> Tj ET","P":{"/Encoding":"<</Differences[0/b 255/a]>>"}}
     text {"page":[".........",".........",".##......",".........",".........","........."]}
+    chromium {"page":[".........",".........",".##......",".........",".........","........."]}
+    firefox {"page":[".........",".........",".##......",".........",".........","........."]}
 9.6.1/5
   {"draws":"BT /S 2 Tf 4 3 Td (ab) Tj ET","S":{"/WMode":"1"}}
     text {"page":[".........","....#..#.",".........",".........",".........","........."]}
+    chromium {"page":[".........","....#..#.",".........",".........",".........","........."]}
+    firefox {"page":[".........","....#..#.",".........",".........",".........","........."]}
   {"draws":"BT /C 2 Tf 4 5 Td <00010002> Tj ET","C":{"/Encoding":"/Identity-V","descendant":{"/DW2":"[1000 -1000]"}}}
     text {"page":[".........","...#.....",".........","....#....",".........","........."]}
+    chromium {"page":[".........","...#.....",".........","....#....",".........","........."]}
+    firefox {"page":[".........","...#.....",".........","....#....",".........","........."]}
 9.6.1/6
   {"draws":"BT /S 2 Tf 0 2 Td (cb) Tj ET","S":{"/FontDescriptor":null}}
     text {"error":"9.6.1/6"}
+    chromium {"page":[".........",".........","..?......","?.??.....",".........","........."]}
+    firefox {"page":[".........",".........","..?......","..?......",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (cb) Tj ET"}
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
 9.6.2.3/6
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Subtype":"/MMType1","/FirstChar":"97","/LastChar":"98","/Widths":"[2000 1000]"}}
     text {"page":[".........",".........","#....#...",".........",".........","........."]}
+    chromium {"page":[".........",".........","#....#...",".........",".........","........."]}
+    firefox {"page":[".........",".........","#....#...",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Subtype":"/MMType1","/FirstChar":"97","/LastChar":"98","/Widths":"[1000 1000]"}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.2.3/7
   {"draws":"BT /P 2 Tf 0 2 Td (c) Tj ET","P":{"/Subtype":"/MMType1"}}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (d) Tj ET","P":{"/Subtype":"/MMType1","/BaseFont":"/LEANWB+P_366_465_11_"}}
     text {"page":[".........",".........",".........","#........",".........","........."]}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
 9.6.3/1
   {"draws":"BT /S 2 Tf 0 2 Td (ec) Tj ET"}
     text {"page":[".........",".........","#.##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","#.##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.....","#........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ce) Tj ET"}
     text {"page":[".........",".........","###......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","###......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","###......","..#......",".........","........."]}
 9.6.3/2
   {"draws":"BT /S 2 Tf 0 2 Td (ec) Tj ET","S":{"key":"FontFile3","stream":{"/Subtype":"/OpenType"}}}
     text {"page":[".........",".........","#.##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","#.##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.....","#........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (fc) Tj ET"}
     text {"page":[".........",".........",".###.....","#........",".........","........."]}
+    chromium {"page":[".........",".........",".###.....","#........",".........","........."]}
+    firefox {"page":[".........",".........",".###.....","#........",".........","........."]}
 9.6.3/3
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":"97","/LastChar":"98","/Widths":"[1500 1000]"}}
     text {"page":[".........",".........","#...#....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#...#....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#...#....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":"97","/LastChar":"98","/Widths":"[2500 1000]"}}
     text {"page":[".........",".........","#.....#..",".........",".........","........."]}
+    chromium {"page":[".........",".........","#.....#..",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.....#..",".........",".........","........."]}
 9.6.3/4
   {"draws":"BT /S 2 Tf 0 2 Td (c) Tj ET","S":{"/Subtype":"/TrueType"}}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (d) Tj ET","S":{"/Subtype":"/TrueType"}}
     text {"page":[".........",".........",".........","#........",".........","........."]}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
 9.6.4/3
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 0 0 1000 500 re f endstream"]}
     text {"page":[".........",".........",".........","##.......",".........","........."]}
+    chromium {"page":[".........",".........",".........","##.......",".........","........."]}
+    firefox {"page":[".........",".........",".........","##.......",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 0 500 m 1000 500 l 1000 1000 l 0 1000 l f endstream"]}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
 9.6.4/4
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/CharProcs":"<</a 101 0 R/b 100 0 R>>"}}
     text {"page":[".........",".........",".##......",".........",".........","........."]}
+    chromium {"page":[".........",".........",".##......",".........",".........","........."]}
+    firefox {"page":[".........",".........",".##......",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/CharProcs":"<</a 100 0 R/b 101 0 R>>"}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.4/5
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/Encoding":"<</Differences[97/b/a]>>"}}
     text {"page":[".........",".........",".##......",".........",".........","........."]}
+    chromium {"page":[".........",".........",".##......",".........",".........","........."]}
+    firefox {"page":[".........",".........",".##......",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/Encoding":"<</Differences[97/a/b]>>"}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.4/7
   {"draws":"BT /T 2 Tf 0 2 Td (aab) Tj ET"}
     text {"page":[".........",".........","#.#..#...",".........",".........","........."]}
+    chromium {"page":[".........",".........","#.#..#...",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.#..#...",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (abb) Tj ET"}
     text {"page":[".........",".........","#..#.#...",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.#...",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.#...",".........",".........","........."]}
 9.6.4/8
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/Encoding":"<</Differences[97/one]>>","/CharProcs":"<</one 102 0 R/a 100 0 R>>"}}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/Encoding":"<</Differences[98/one]>>","/CharProcs":"<</one 102 0 R/a 100 0 R>>"}}
     text {"page":[".........",".........",".........",".........",".........","........."]}
+    chromium {"page":[".........",".........","#........",".........",".........","........."]}
+    firefox {"page":[".........",".........","#........",".........",".........","........."]}
 9.6.4/9
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/Encoding":"<</Differences[97/x]>>","/CharProcs":"<</x 103 0 R/a 100 0 R>>"}}
     text {"page":[".........",".........",".........","#........",".........","........."]}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/Encoding":"<</Differences[97/x]>>","/CharProcs":"<</x 104 0 R/a 100 0 R>>"}}
     text {"page":[".........",".........","#........","#........",".........","........."]}
+    chromium {"page":[".........",".........","#........","#........",".........","........."]}
+    firefox {"page":[".........",".........","#........","#........",".........","........."]}
 9.6.4/10
   {"draws":"BT /T 2 Tf 0 2 Td (aba) Tj ET","T":{"/CharProcs":"<</b 101 0 R/.notdef 105 0 R>>"}}
     text {"page":[".........",".........","...#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","...#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","...#.....",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (aba) Tj ET","T":{"/CharProcs":"<</a 100 0 R/b 101 0 R>>"}}
     text {"page":[".........",".........","#..##....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..##....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..##....",".........",".........","........."]}
 9.6.4/11
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 0 0 1000 1000 re f endstream"]}
     text {"page":[".........",".........","##.......","##.......",".........","........."]}
+    chromium {"page":[".........",".........","##.......","##.......",".........","........."]}
+    firefox {"page":[".........",".........","##.......","##.......",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 endstream"]}
     text {"page":[".........",".........",".........",".........",".........","........."]}
+    chromium {"page":[".........",".........",".........",".........",".........","........."]}
+    firefox {"page":[".........",".........",".........",".........",".........","........."]}
 9.6.4/12
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj (c) Tj ET 0 0 1 1 re f","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 d0 1 0 0 rg 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........","..##.....","r........",".........","#........"]}
+    chromium {"page":[".........",".........","..##.....","r........",".........","#........"]}
+    firefox {"page":[".........",".........","..##.....","r........",".........","#........"]}
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (a) Tj (c) Tj ET 0 0 1 1 re f","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 d0 0 0 1 rg .5 0 0 .5 0 0 cm 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........","..rr.....","|........",".........","r........"]}
+    chromium {"page":[".........",".........","..rr.....",".........",".........","r........"]}
+    firefox {"page":[".........",".........","..rr.....",".........",".........","r........"]}
 9.6.4/13
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>","/Resources":"<</XObject<</X 51 0 R>>>>"},"objects":["<<>> stream 1000 0 d0 /X Do endstream","<</Type/XObject/Subtype/Form/BBox[0 0 1000 1000]>> stream 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........",".........","#........",".........","........."]}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","resources":"/XObject<</X 51 0 R>>","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 d0 /X Do endstream","<</Type/XObject/Subtype/Form/BBox[0 0 1000 1000]>> stream 0 0 1000 500 re f endstream"]}
     text {"page":[".........",".........",".........","##.......",".........","........."]}
+    chromium {"page":[".........",".........",".........","##.......",".........","........."]}
+    firefox {"page":[".........",".........",".........","##.......",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","resources":"/XObject<</X 51 0 R>>","T":{"/CharProcs":"<</a 50 0 R>>","/Resources":"<</XObject<</X 52 0 R>>>>"},"objects":["<<>> stream 1000 0 d0 /X Do endstream","<</Type/XObject/Subtype/Form/BBox[0 0 1000 1000]>> stream 0 0 1000 500 re f endstream","<</Type/XObject/Subtype/Form/BBox[0 0 1000 1000]>> stream 0 0 500 1000 re f endstream"]}
     text {"page":[".........",".........","#........","#........",".........","........."]}
+    chromium {"page":[".........",".........","#........","#........",".........","........."]}
+    firefox {"page":[".........",".........","#........","#........",".........","........."]}
 9.6.4/14
   {"draws":"BT /T 1 Tf 0 2 Td (c) Tj ET","T":{"/FontMatrix":"[.002 0 0 .002 0 0]"}}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /T 1 Tf 0 2 Td (c) Tj ET","T":{"/FontMatrix":"[0 .002 -.002 0 2 0]","/Widths":"[1000]","/FirstChar":"99","/LastChar":"99"}}
     text {"page":[".........",".........","#........","#........",".........","........."]}
+    chromium {"page":[".........",".........","#........","#........",".........","........."]}
+    firefox {"page":[".........",".........","#........","#........",".........","........."]}
   {"draws":"2 0 0 2 0 0 cm BT 1 0 0 1 1 1 Tm /T 2 Tf (c) Tj ET","T":{"/FontMatrix":"[.0005 0 0 .0005 0 0]"}}
     text {"page":[".........",".........","..##.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","..##.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","..##.....",".........",".........","........."]}
 9.6.4/15
   {"draws":"2 0 0 2 0 0 cm BT /T 2 Tf 1 0 Td (c) Tj ET"}
     text {"page":[".........",".........","..####...","..####...",".........","........."]}
+    chromium {"page":[".........",".........","..####...","..####...",".........","........."]}
+    firefox {"page":[".........",".........","..####...","..####...",".........","........."]}
   {"draws":"2 0 0 1 0 0 cm BT /T 2 Tf 1 0 Td (c) Tj ET"}
     text {"page":[".........",".........",".........",".........","..####...","........."]}
+    chromium {"page":[".........",".........",".........",".........","..####...","........."]}
+    firefox {"page":[".........",".........",".........",".........","..####...","........."]}
 9.6.4/16
   {"draws":"BT /T 2 Tf 2 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 500 500 500 500 re f endstream"]}
     text {"page":[".........",".........","...#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","...#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","...#.....",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 2 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........",".........","..#......",".........","........."]}
+    chromium {"page":[".........",".........",".........","..#......",".........","........."]}
+    firefox {"page":[".........",".........",".........","..#......",".........","........."]}
 9.6.4/17
   {"draws":"BT /T 2 Tf 1 1 Td (a) Tj 3 2 Td (a) Tj ET"}
     text {"page":[".........","....#....",".........",".#.......",".........","........."]}
+    chromium {"page":[".........","....#....",".........",".#.......",".........","........."]}
+    firefox {"page":[".........","....#....",".........",".#.......",".........","........."]}
   {"draws":"BT /T 2 Tf 1 1 Td (aa) Tj ET"}
     text {"page":[".........",".........",".........",".#.#.....",".........","........."]}
+    chromium {"page":[".........",".........",".........",".#.#.....",".........","........."]}
+    firefox {"page":[".........",".........",".........",".#.#.....",".........","........."]}
 9.6.4/18
   {"draws":"1 0 0 RG 1.4 w BT /T 4 Tf 1 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 d0 0 500 m 1500 500 l S endstream"]}
     text {"page":[".........",".........",".........",".........",".........","........."]}
+    chromium {"page":[".........",".........",".........",".........",".........","........."]}
+    firefox {"page":[".........",".........",".........",".........",".........","........."]}
   {"draws":"0 0 1 RG 350 w BT /T 4 Tf 1 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 d0 0 500 m 1500 500 l S endstream"]}
     text {"page":[".........",".bbbbbb..",".bbbbbb..",".........",".........","........."]}
+    chromium {"page":[".........",".........",".........",".........",".........","........."]}
+    firefox {"page":[".........",".bbbbbb..",".bbbbbb..",".........",".........","........."]}
   {"draws":"/H gs BT /T 4 Tf 1 2 Td (c) Tj ET","resources":"/ExtGState<</H<</ca .5>>>>"}
     text {"page":[".5555....",".5555....",".........",".........",".........","........."]}
+    chromium {"page":[".5555....",".5555....",".........",".........",".........","........."]}
+    firefox {"page":[".5555....",".5555....",".........",".........",".........","........."]}
 9.6.4/19
   {"draws":"1 0 0 RG 9 w BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 d0 500 w 0 0 1 RG 0 250 m 1000 250 l S endstream"]}
     text {"page":[".........",".........",".........","bb.......",".........","........."]}
+    chromium {"page":[".........",".........",".........","bb.......",".........","........."]}
+    firefox {"page":[".........",".........",".........","bb.......",".........","........."]}
   {"draws":"1 0 0 RG 9 w BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 d0 500 w 0 250 m 1000 250 l S endstream"]}
     text {"page":[".........",".........",".........","rr.......",".........","........."]}
+    chromium {"page":[".........",".........",".........","##.......",".........","........."]}
+    firefox {"page":[".........",".........",".........","rr.......",".........","........."]}
 9.6.4/20
   {"draws":"2 J BT /T 4 Tf 2 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 d0 500 w 0 J 0 j [] 0 d 0 250 m 1000 250 l S endstream"]}
     text {"page":[".........",".........","..####...","..####...",".........","........."]}
+    chromium {"page":[".........",".........","..####...","..####...",".........","........."]}
+    firefox {"page":[".........",".........","..####...","..####...",".........","........."]}
   {"draws":"2 J BT /T 4 Tf 2 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 d0 500 w 0 250 m 1000 250 l S endstream"]}
     text {"page":[".........",".........",".######..",".######..",".........","........."]}
+    chromium {"page":[".........",".........","..####...","..####...",".........","........."]}
+    firefox {"page":[".........",".........",".######..",".######..",".........","........."]}
 9.6.4/21
   {"draws":"1 1 0 rg 0 0 9 6 re f /M gs BT /T 4 Tf 0 2 Td 0 1 1 rg (c) Tj 2 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>>>"}
     text {"page":["ggrrrryyy","ggrrrryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+    chromium {"page":["gg##rryyy","gg##rryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+    firefox {"page":["gg##rryyy","gg##rryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
   {"draws":"1 1 0 rg 0 0 9 6 re f /M gs /F gs BT /T 4 Tf 0 2 Td 0 1 1 rg (c) Tj 2 0 Td 1 0 1 rg (c) Tj ET","resources":"/ExtGState<</M<</BM/Multiply>>/F<</TK false>>>>"}
     text {"page":["gg##rryyy","gg##rryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+    chromium {"page":["gg##rryyy","gg##rryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
+    firefox {"page":["gg##rryyy","gg##rryyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy","yyyyyyyyy"]}
 9.6.4/22
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........","..rr.....","r........",".........","........."]}
+    chromium {"page":[".........",".........","..rr.....","r........",".........","........."]}
+    firefox {"page":[".........",".........","..rr.....","r........",".........","........."]}
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 0 0 500 500 re f endstream"]}
     text {"error":"0x7fc9f3ba"}
+    chromium {"page":[".........",".........","..rr.....","r........",".........","........."]}
+    firefox {"page":[".........",".........","..rr.....","r........",".........","........."]}
 9.6.4/23
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 0 1 0 rg 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........","..rr.....","r........",".........","........."]}
+    chromium {"page":[".........",".........","..rr.....","r........",".........","........."]}
+    firefox {"page":[".........",".........","..rr.....","r........",".........","........."]}
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 0 0 500 500 re f 1000 0 0 0 1000 1000 d1 endstream"]}
     text {"error":"0xf4d1ca6d"}
+    chromium {"page":[".........",".........","..rr.....","r........",".........","........."]}
+    firefox {"page":[".........",".........","..rr.....","r........",".........","........."]}
 9.6.5.1/4
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":null,"encoding":{"61":1,"62":2}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":null,"encoding":{"61":2,"62":1}}}
     text {"page":[".........",".........",".##......",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.5.1/5
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</Differences[97/b]>>","encoding":{"61":1,"62":2}}}
     text {"page":[".........",".........",".#.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........",".#.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........",".#.#.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":null,"encoding":{"61":1,"62":2}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.5.1/13
   {"draws":"BT /P 2 Tf 0 2 Td <6180> Tj ET","P":{"/Encoding":"/StandardEncoding","encoding":{"61":2,"80":1}}}
     text {"error":"0x21d46385"}
+    chromium {"page":[".........",".........","#........",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.....","..##.....",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td <6180> Tj ET","P":{"/Encoding":null,"encoding":{"61":2,"80":1}}}
     text {"page":[".........",".........",".##......",".........",".........","........."]}
+    chromium {"page":[".........",".........","#........",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.....","..##.....",".........","........."]}
 9.6.5.1/14
   {"draws":"BT /P 2 Tf 0 2 Td <80A7> Tj ET","P":{"/Encoding":"/MacRomanEncoding","names":["Adieresis","Euro","germandbls","section","d","e","f","g","h","i","j","k","l","m","space"]}}
     text {"page":[".........",".........","#.##.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#.##.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td <80A7> Tj ET","P":{"/Encoding":"/WinAnsiEncoding","names":["Adieresis","Euro","germandbls","section","d","e","f","g","h","i","j","k","l","m","space"]}}
     text {"page":[".........",".........",".#.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........",".#.......","..#......",".........","........."]}
+    firefox {"page":[".........",".........",".#.......","..#......",".........","........."]}
 9.6.5.1/18
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"1 0":{"61":5,"62":6}}}}
     text {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</Differences[97/b/a]>>","descriptor":{"/Flags":"32"},"cmap":{"1 0":{"61":5,"62":6}}}}
     text {"page":[".........",".........",".##......","#.#......",".........","........."]}
+    chromium {"page":[".........",".........",".##......","#.#......",".........","........."]}
+    firefox {"page":[".........",".........",".##......","#.#......",".........","........."]}
 9.6.5.1/22
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"/WinAnsiEncoding","encoding":{"61":2,"62":1}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":null,"encoding":{"61":2,"62":1}}}
     text {"page":[".........",".........",".##......",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.5.1/24
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"/MacExpertEncoding","names":["asuperior","bsuperior","Asmall","Bsmall","d","e","f","g","h","i","j","k","l","m","space"]}}
     text {"page":[".........",".........","##.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","####.....","####.....",".........","........."]}
+    firefox {"page":[".........",".........","##.......","..#......",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</BaseEncoding/MacExpertEncoding/Differences[97/bsuperior]>>","names":["asuperior","bsuperior","Asmall","Bsmall","d","e","f","g","h","i","j","k","l","m","space"]}}
     text {"page":[".........",".........",".#.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........",".#.......","..#......",".........","........."]}
+    firefox {"page":[".........",".........",".#.......","..#......",".........","........."]}
 9.6.5.1/26
   {"draws":"BT /P 2 Tf 0 2 Td (abc) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/c 99/a]>>"}}
     text {"page":[".........",".........","##.##....",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.##....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.##....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (abc) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/c/d/b]>>"}}
     text {"page":[".........",".........","##...#...","..#......",".........","........."]}
+    chromium {"page":[".........",".........","##...#...","..#......",".........","........."]}
+    firefox {"page":[".........",".........","##...#...","..#......",".........","........."]}
 9.6.5.1/27
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/d/c]>>"}}
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","..##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","..##.....","#........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/c/d]>>"}}
     text {"page":[".........",".........","##.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","##.......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","##.......","..#......",".........","........."]}
 9.6.5.1/28
   {"draws":"BT /P 2 Tf 0 2 Td (ac) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/d 99/a]>>"}}
     text {"page":[".........",".........","..#......","#........",".........","........."]}
+    chromium {"page":[".........",".........","..#......","#........",".........","........."]}
+    firefox {"page":[".........",".........","..#......","#........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ac) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/d 99/b]>>"}}
     text {"page":[".........",".........","...#.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","...#.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","...#.....","#........",".........","........."]}
 9.6.5.1/30
   {"draws":"BT /P 2 Tf 0 2 Td (abc) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/b 98/c 99/d]>>"}}
     text {"page":[".........",".........",".###.....","....#....",".........","........."]}
+    chromium {"page":[".........",".........",".###.....","....#....",".........","........."]}
+    firefox {"page":[".........",".........",".###.....","....#....",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (abc) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/b 98/c 99/a]>>"}}
     text {"page":[".........",".........",".####....",".........",".........","........."]}
+    chromium {"page":[".........",".........",".####....",".........",".........","........."]}
+    firefox {"page":[".........",".........",".####....",".........",".........","........."]}
 9.6.5.1/31
   {"draws":"BT /P 2 Tf 0 2 Td (abc) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[98/d]>>"}}
     text {"page":[".........",".........","#...##...","..#......",".........","........."]}
+    chromium {"page":[".........",".........","#...##...","..#......",".........","........."]}
+    firefox {"page":[".........",".........","#...##...","..#......",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (abc) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[99/d]>>"}}
     text {"page":[".........",".........","#..#.....","....#....",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....","....#....",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....","....#....",".........","........."]}
 9.6.5.1/32
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[98/d]>>"}}
     text {"page":[".........",".........","#........","..#......",".........","........."]}
+    chromium {"page":[".........",".........","#........","..#......",".........","........."]}
+    firefox {"page":[".........",".........","#........","..#......",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/d]>>"}}
     text {"page":[".........",".........","...#.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","...#.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","...#.....","#........",".........","........."]}
 9.6.5.1/33
   {"draws":"BT /P 2 Tf 0 2 Td (abc) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/d/e/f]>>"}}
     text {"page":[".........",".........","..#..#...","#.#.#....",".........","........."]}
+    chromium {"page":[".........",".........","..#..#...","#.#.#....",".........","........."]}
+    firefox {"page":[".........",".........","..#..#...","#.#.#....",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (abc) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/d 98 99/f]>>"}}
     text {"page":[".........",".........","...#.#...","#...#....",".........","........."]}
+    chromium {"page":[".........",".........","...#.#...","#...#....",".........","........."]}
+    firefox {"page":[".........",".........","...#.#...","#...#....",".........","........."]}
 9.6.5.1/34
   {"draws":"BT /P 2 Tf 0 2 Td (abc) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[99/a 97/c]>>"}}
     text {"page":[".........",".........","##.##....",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.##....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.##....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (abc) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/c/d 97/a]>>"}}
     text {"error":"0xdadcc80c"}
+    chromium {"page":[".........",".........","#...##...","..#......",".........","........."]}
+    firefox {"page":[".........",".........","#...##...","..#......",".........","........."]}
 9.6.5.2/1
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</Differences[97/y/x]>>","names":["x","y","c","d","e","f","g","h","i","j","k","l","m","n","space"]}}
     text {"page":[".........",".........",".##......",".........",".........","........."]}
+    chromium {"page":[".........",".........",".##......",".........",".........","........."]}
+    firefox {"page":[".........",".........",".##......",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</Differences[97/x/y]>>","names":["x","y","c","d","e","f","g","h","i","j","k","l","m","n","space"]}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.5.2/5
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":null,"encoding":{"61":3,"62":1}}}
     text {"page":[".........",".........","###......",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":null,"encoding":{"61":1,"62":3}}}
     text {"page":[".........",".........","#.##.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.5.2/6
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"/WinAnsiEncoding","encoding":{"61":4,"62":5}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</Differences[98/c]>>","encoding":{"61":4,"62":5}}}
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","#.##.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.....",".........",".........","........."]}
 9.6.5.2/7
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</Differences[97/own]>>","encoding":{"62":2},"names":["a","b","own","d","e","f","g","h","i","j","k","l","m","n","space"]}}
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</Differences[98/own]>>","encoding":{"62":2},"names":["a","b","own","d","e","f","g","h","i","j","k","l","m","n","space"]}}
     text {"page":[".........",".........","####.....","##.......",".........","........."]}
+    chromium {"page":[".........",".........","#.##.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.....",".........",".........","........."]}
 9.6.5.2/10
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/nothing]>>"}}
     text {"page":[".........",".........","##.#.....","##.......",".........","........."]}
+    chromium {"page":[".........",".........","##.#.....","##.......",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....","##.......",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/c]>>"}}
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (qb) Tj ET"}
     text {"page":[".........",".........","##.#.....","##.......",".........","........."]}
+    chromium {"page":[".........",".........","##.#.....","##.......",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....","##.......",".........","........."]}
 9.6.5.3/1
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/CharProcs":"<</a 101 0 R/b 103 0 R>>"}}
     text {"page":[".........",".........",".#.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........",".#.......","..#......",".........","........."]}
+    firefox {"page":[".........",".........",".#.......","..#......",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/CharProcs":"<</a 103 0 R/b 101 0 R>>"}}
     text {"page":[".........",".........","...#.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","...#.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","...#.....","#........",".........","........."]}
 9.6.5.3/2
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[98/b]>>"}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/Encoding":"<</Differences[98/b]>>"}}
     text {"page":[".........",".........","...#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/Encoding":"/WinAnsiEncoding"}}
     text {"error":"0x9163b209"}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.5.4/1
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"1 0":{"61":5,"62":6}}}}
     text {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"1 0":{"61":6,"62":5}}}}
     text {"page":[".........",".........",".##......","#.#......",".........","........."]}
+    chromium {"page":[".........",".........",".##......","#.#......",".........","........."]}
+    firefox {"page":[".........",".........",".##......","#.#......",".........","........."]}
 9.6.5.4/2
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/b]>>"}}
     text {"page":[".........",".........",".#.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........",".#.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........",".#.#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[98/a]>>"}}
     text {"page":[".........",".........","#.#......",".........",".........","........."]}
+    chromium {"page":[".........",".........","#.#......",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.#......",".........",".........","........."]}
 9.6.5.4/3
   {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"1 0":{"61":3},"3 1":{"61":4}}}}
     text {"page":[".........",".........",".........","#........",".........","........."]}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"1 0":{"61":3}}}}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
 9.6.5.4/4
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"1 0":{"61":5,"62":6},"3 1":{"61":1,"62":2}}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"1 0":{"61":5,"62":6},"3 0":{"F061":1,"F062":2}}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.5.4/5
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/own]>>","cmap":{"3 1":{"62":2}},"names":["x","own","c"]}}
     text {"page":[".........",".........",".#.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........",".#.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........",".#.#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/own]>>","cmap":{"3 1":{"62":2}},"names":["x","y","own"]}}
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
 9.6.5.4/6
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/Euro]>>","cmap":{"3 1":{"61":1,"62":2,"20AC":3}}}}
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/a]>>","cmap":{"3 1":{"61":1,"62":2,"20AC":3}}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.5.4/7
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/own]>>","cmap":{"3 1":{"61":1,"62":2}},"names":["x","y","own"]}}
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/own]>>","cmap":{"3 1":{"61":1,"62":2}},"names":["x","y","z","own"]}}
     text {"page":[".........",".........","...#.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","...#.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","...#.....","#........",".........","........."]}
 9.6.5.4/16
   {"draws":"BT /S 2 Tf 0 2 Td <80> Tj ET","S":{"/Encoding":"/WinAnsiEncoding","descriptor":{"/Flags":"4"},"cmap":{"3 1":{"20AC":3,"C4":5},"1 0":{"80":6}}}}
     text {"page":[".........",".........",".#.......","#........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........",".........",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td <80> Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"3 1":{"20AC":3,"C4":5},"1 0":{"80":6}}}}
     text {"page":[".........",".........",".#.......","#........",".........","........."]}
+    chromium {"page":[".........",".........",".#.......","#........",".........","........."]}
+    firefox {"page":[".........",".........",".#.......","#........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td <80> Tj ET","S":{"/Encoding":"<</BaseEncoding/MacRomanEncoding>>","descriptor":{"/Flags":"32"},"cmap":{"3 1":{"20AC":3,"C4":5},"1 0":{"80":6}}}}
     text {"page":[".........",".........","#........","#........",".........","........."]}
+    chromium {"page":[".........",".........","#........","#........",".........","........."]}
+    firefox {"page":[".........",".........","#........","#........",".........","........."]}
 9.6.5.4/17
   {"draws":"BT /S 2 Tf 0 2 Td <8092> Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"3 1":{"20AC":3,"C4":5,"2019":1,"ED":9}}}}
     text {"page":[".........",".........","###......",".........",".........","........."]}
+    chromium {"page":[".........",".........","###......",".........",".........","........."]}
+    firefox {"page":[".........",".........","###......",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td <8092> Tj ET","S":{"/Encoding":"/MacRomanEncoding","cmap":{"3 1":{"20AC":3,"C4":5,"2019":1,"ED":9}}}}
     text {"page":[".........",".........","#.#......","#..#.....",".........","........."]}
+    chromium {"page":[".........",".........","#.#......","#..#.....",".........","........."]}
+    firefox {"page":[".........",".........","#.#......","#..#.....",".........","........."]}
 9.6.5.4/18
   {"draws":"BT /S 2 Tf 0 2 Td <8092> Tj ET","S":{"/Encoding":"<</BaseEncoding/MacRomanEncoding>>","cmap":{"3 1":{"20AC":3,"C4":5,"2019":1,"ED":9}}}}
     text {"page":[".........",".........","#.#......","#..#.....",".........","........."]}
+    chromium {"page":[".........",".........","#.#......","#..#.....",".........","........."]}
+    firefox {"page":[".........",".........","#.#......","#..#.....",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td <8092> Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding>>","cmap":{"3 1":{"20AC":3,"C4":5,"2019":1,"ED":9}}}}
     text {"page":[".........",".........","###......",".........",".........","........."]}
+    chromium {"page":[".........",".........","###......",".........",".........","........."]}
+    firefox {"page":[".........",".........","###......",".........",".........","........."]}
 9.6.5.4/19
   {"draws":"BT /S 2 Tf 0 2 Td <8092> Tj ET","S":{"/Encoding":"<</BaseEncoding/MacRomanEncoding/Differences[128/Euro]>>","cmap":{"3 1":{"20AC":3,"C4":5,"2019":1,"ED":9}}}}
     text {"page":[".........",".........","###......","...#.....",".........","........."]}
+    chromium {"page":[".........",".........","###......","...#.....",".........","........."]}
+    firefox {"page":[".........",".........","###......","...#.....",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td <8092> Tj ET","S":{"/Encoding":"<</BaseEncoding/MacRomanEncoding/Differences[146/Euro]>>","cmap":{"3 1":{"20AC":3,"C4":5,"2019":1,"ED":9}}}}
     text {"page":[".........",".........","#.##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","#.##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.....","#........",".........","........."]}
 9.6.5.4/20
   {"draws":"BT /S 2 Tf 0 2 Td <27A6> Tj ET","S":{"/Encoding":"<</Differences[97/b]>>","cmap":{"3 1":{"2019":1,"27":2,"192":3,"A6":5,"B6":6}}}}
     text {"page":[".........",".........","#.##.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#.##.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td <27A6> Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/b]>>","cmap":{"3 1":{"2019":1,"27":2,"192":3,"A6":5,"B6":6}}}}
     text {"page":[".........",".........",".##......","..#......",".........","........."]}
+    chromium {"page":[".........",".........",".##......","..#......",".........","........."]}
+    firefox {"page":[".........",".........",".##......","..#......",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td <27A6> Tj ET","S":{"/Encoding":"<</BaseEncoding/MacRomanEncoding/Differences[97/b]>>","cmap":{"3 1":{"2019":1,"27":2,"192":3,"A6":5,"B6":6}}}}
     text {"page":[".........",".........",".#.#.....","..#......",".........","........."]}
+    chromium {"page":[".........",".........",".#.#.....","..#......",".........","........."]}
+    firefox {"page":[".........",".........",".#.#.....","..#......",".........","........."]}
 9.6.5.4/21
   {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"3 1":{"61":5}}}}
     text {"page":[".........",".........","#........","#........",".........","........."]}
+    chromium {"page":[".........",".........","#........","#........",".........","........."]}
+    firefox {"page":[".........",".........","#........","#........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"3 1":{"61":6},"1 0":{"61":5}}}}
     text {"page":[".........",".........",".#.......","#........",".........","........."]}
+    chromium {"page":[".........",".........",".#.......","#........",".........","........."]}
+    firefox {"page":[".........",".........",".#.......","#........",".........","........."]}
 9.6.5.4/22
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"3 1":{"61":4,"62":3}}}}
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","..##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","..##.....","#........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/b/a]>>","cmap":{"3 1":{"61":4,"62":3}}}}
     text {"page":[".........",".........","##.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","##.......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","##.......","..#......",".........","........."]}
 9.6.5.4/23
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/Euro/alpha]>>","cmap":{"3 1":{"20AC":4,"3B1":1}}}}
     text {"page":[".........",".........","..#......","#........",".........","........."]}
+    chromium {"page":[".........",".........","..#......","#........",".........","........."]}
+    firefox {"page":[".........",".........","..#......","#........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/alpha/Euro]>>","cmap":{"3 1":{"20AC":4,"3B1":1}}}}
     text {"page":[".........",".........","#........","..#......",".........","........."]}
+    chromium {"page":[".........",".........","#........","..#......",".........","........."]}
+    firefox {"page":[".........",".........","#........","..#......",".........","........."]}
 9.6.5.4/24
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/Omega/alpha]>>","cmap":{"3 1":{"3A9":3,"2126":5,"3B1":6}}}}
     text {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/uni03B1/alpha]>>","cmap":{"3 1":{"3A9":3,"2126":5,"3B1":6}}}}
+    chromium {"page":[".........",".........",".#.#.....","#.#......",".........","........."]}
+    firefox {"page":[".........",".........",".#.#.....","#.#......",".........","........."]}
 9.6.5.4/25
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"1 0":{"61":2,"62":1}}}}
     text {"page":[".........",".........",".##......",".........",".........","........."]}
+    chromium {"page":[".........",".........",".##......",".........",".........","........."]}
+    firefox {"page":[".........",".........",".##......",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"1 0":{"61":2,"62":1},"3 1":{"61":1,"62":2}}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.5.4/26
   {"draws":"BT /S 2 Tf 0 2 Td <E4> Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"1 0":{"8A":3,"E4":4}}}}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td <E4> Tj ET","S":{"/Encoding":"/MacRomanEncoding","cmap":{"1 0":{"8A":3,"E4":4}}}}
     text {"page":[".........",".........",".........","#........",".........","........."]}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
 9.6.5.4/27
   {"draws":"BT /S 2 Tf 0 2 Td <80C4> Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"1 0":{"80":1,"C4":2,"DB":3}}}}
     text {"page":[".........",".........","###......",".........",".........","........."]}
+    chromium {"page":[".........",".........","###......","##.......",".........","........."]}
+    firefox {"page":[".........",".........","..#......",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td <80C4> Tj ET","S":{"/Encoding":"/MacRomanEncoding","cmap":{"1 0":{"80":1,"C4":2,"DB":3}}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.5.4/28
   {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"1 0":{"61":4}}}}
     text {"page":[".........",".........",".........","#........",".........","........."]}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"1 0":{"61":5}}}}
     text {"page":[".........",".........","#........","#........",".........","........."]}
+    chromium {"page":[".........",".........","#........","#........",".........","........."]}
+    firefox {"page":[".........",".........","#........","#........",".........","........."]}
 9.6.5.4/29
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/own]>>","cmap":{"1 0":{"61":1,"62":2}},"names":["x","y","own"]}}
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","####.....","..##.....",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/other]>>","cmap":{"1 0":{"61":1,"62":2}},"names":["x","y","own"]}}
+    chromium {"page":[".........",".........","####.....","####.....",".........","........."]}
+    firefox {"page":[".........",".........","...#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"3 1":{"62":2}},"names":["x","y","a"]}}
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
 9.6.5.4/30
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/notequal/Euro]>>","cmap":{"1 0":{"AD":1,"DB":2}}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","####.....","####.....",".........","........."]}
+    firefox {"page":[".........",".........","#........",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/infinity/currency]>>","cmap":{"1 0":{"B0":1,"DB":2}}}}
+    chromium {"page":[".........",".........","##.#.....","##.......",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.5.4/31
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</Differences[97/b/a]>>","descriptor":{"/Flags":"4"},"cmap":{"1 0":{"61":1,"62":2},"3 0":{"F061":3,"F062":5}}}}
     text {"page":[".........",".........","###......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","###......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","###......","..#......",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</Differences[97/b/a]>>","descriptor":{"/Flags":"32"},"cmap":{"1 0":{"61":1,"62":2}}}}
     text {"page":[".........",".........",".##......",".........",".........","........."]}
+    chromium {"page":[".........",".........",".##......",".........",".........","........."]}
+    firefox {"page":[".........",".........",".##......",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"32"},"cmap":{"1 0":{"61":1,"62":2}}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"32"},"cmap":{"3 1":{"61":1,"62":2}}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 9.6.5.4/32
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"3 0":{"61":1,"62":2}}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"3 0":{"F061":3,"F062":5}}}}
     text {"page":[".........",".........","###......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","###......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","###......","..#......",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"3 0":{"F161":5,"F162":6}}}}
     text {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    firefox {"page":[".........",".........",".........",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"3 0":{"F261":6,"F262":9}}}}
     text {"page":[".........",".........",".##......","#..#.....",".........","........."]}
+    chromium {"page":[".........",".........",".##......","#..#.....",".........","........."]}
+    firefox {"page":[".........",".........",".........",".........",".........","........."]}
 9.6.5.4/33
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"3 0":{"F061":1,"F162":2}}}}
     text {"error":"0xf7e31547"}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#........",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"3 0":{"F061":1,"F062":5}}}}
     text {"page":[".........",".........","#.#......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","#.#......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","#.#......","..#......",".........","........."]}
 9.6.5.4/34
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"1 0":{"61":3,"62":5}}}}
     text {"page":[".........",".........","###......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","###......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","###......","..#......",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"1 0":{"61":3,"62":5},"3 0":{"F061":1}}}}
+    chromium {"page":[".........",".........","#.##.....","..##.....",".........","........."]}
+    firefox {"page":[".........",".........","#........",".........",".........","........."]}
 9.6.5.4/35
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"3 1":{"62":2}}}}
+    chromium {"page":[".........",".........","##.#.....","##.......",".........","........."]}
+    firefox {"page":[".........",".........","...#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"1 0":{"62":2}}}}
+    chromium {"page":[".........",".........","##.#.....","##.......",".........","........."]}
+    firefox {"page":[".........",".........","...#.....",".........",".........","........."]}
 table_103/1
   {"draws":"BT /S 2 Tf 2 Tc 0 2 Td (ad) Tj ET"}
     text {"page":[".........",".........","#........","....#....",".........","........."]}
@@ -572,8 +1783,12 @@ table_103/2
 table_103/3
   {"draws":"BT /S 2 Tf 0 2 Td (bb) Tj ET"}
     text {"page":[".........",".........",".#.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........",".#.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........",".#.#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 1 Tc 0 2 Td (bb) Tj ET"}
     text {"page":[".........",".........",".#..#....",".........",".........","........."]}
+    chromium {"page":[".........",".........",".#..#....",".........",".........","........."]}
+    firefox {"page":[".........",".........",".#..#....",".........",".........","........."]}
 table_103/4
   {"draws":"BT /S 2 Tf 2 Tw 0 2 Td (d d) Tj ET"}
     text {"page":[".........",".........",".........","#.....#..",".........","........."]}
@@ -595,8 +1810,12 @@ table_103/5
 table_103/6
   {"draws":"BT /S 2 Tf 0 2 Td (b b) Tj ET"}
     text {"page":[".........",".........",".#...#...",".........",".........","........."]}
+    chromium {"page":[".........",".........",".#...#...",".........",".........","........."]}
+    firefox {"page":[".........",".........",".#...#...",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 1 Tw 0 2 Td (b b) Tj ET"}
     text {"page":[".........",".........",".#....#..",".........",".........","........."]}
+    chromium {"page":[".........",".........",".#....#..",".........",".........","........."]}
+    firefox {"page":[".........",".........",".#....#..",".........",".........","........."]}
 table_103/7
   {"draws":"BT /S 2 Tf 200 Tz 0 2 Td (cd) Tj ET"}
     text {"page":[".........",".........","####.....","....##...",".........","........."]}
@@ -649,8 +1868,12 @@ table_103/11
 table_103/12
   {"draws":"BT /S 2 Tf 0 3 Td (b) Tj T* (a) Tj ET"}
     text {"page":[".........","##.......",".........",".........",".........","........."]}
+    chromium {"page":[".........","##.......",".........",".........",".........","........."]}
+    firefox {"page":[".........","##.......",".........",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 2 TL 0 3 Td (b) Tj T* (a) Tj ET"}
     text {"page":[".........",".#.......",".........","#........",".........","........."]}
+    chromium {"page":[".........",".#.......",".........","#........",".........","........."]}
+    firefox {"page":[".........",".#.......",".........","#........",".........","........."]}
 table_103/13
   {"draws":"BT /S 4 Tf 0 2 Td (d) Tj ET"}
     text {"page":[".........",".........","##.......","##.......",".........","........."]}
@@ -702,8 +1925,12 @@ table_103/16
 table_103/17
   {"draws":"1 0 0 rg 0 0 1 RG BT /S 2 Tf 0 2 Td (b) Tj ET"}
     text {"page":[".........",".........",".r.......",".........",".........","........."]}
+    chromium {"page":[".........",".........",".r.......",".........",".........","........."]}
+    firefox {"page":[".........",".........",".r.......",".........",".........","........."]}
   {"draws":"1 0 0 rg 0 0 1 RG BT /S 2 Tf 3 Tr 0 2 Td (b) Tj ET"}
     text {"page":[".........",".........",".........",".........",".........","........."]}
+    chromium {"page":[".........",".........",".........",".........",".........","........."]}
+    firefox {"page":[".........",".........",".........",".........",".........","........."]}
 table_103/18
   {"draws":"BT /S 2 Tf 1 Ts 0 2 Td (d) Tj ET"}
     text {"page":[".........",".........","#........",".........",".........","........."]}
@@ -720,8 +1947,12 @@ table_103/18
 table_103/19
   {"draws":"BT /S 2 Tf 0 2 Td (b) Tj ET"}
     text {"page":[".........",".........",".#.......",".........",".........","........."]}
+    chromium {"page":[".........",".........",".#.......",".........",".........","........."]}
+    firefox {"page":[".........",".........",".#.......",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 1 Ts 0 2 Td (b) Tj ET"}
     text {"page":[".........",".#.......",".........",".........",".........","........."]}
+    chromium {"page":[".........",".#.......",".........",".........",".........","........."]}
+    firefox {"page":[".........",".#.......",".........",".........",".........","........."]}
 table_104/1
   {"draws":"1 0 0 rg 0 0 1 RG 1.6 w BT /S 8 Tf 0 Tr 1 1 Td (d) Tj ET 0 1 0 rg 0 0 9 3 re f"}
     text {"page":[".........",".rrrr....",".rrrr....","ggggggggg","ggggggggg","ggggggggg"]}
@@ -1115,238 +2346,436 @@ table_107/18
 table_108/1
   {"draws":"BT /C 2 Tf 0 2 Td <00030004> Tj ET"}
     text {"page":[".........",".........","##.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","##.......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","##.......","..#......",".........","........."]}
   {"draws":"BT /C 2 Tf 0 2 Td <00040003> Tj ET"}
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","..##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","..##.....","#........",".........","........."]}
 table_108/2
   {"draws":"BT /P 2 Tf 0 2 Td (cd) Tj ET"}
     text {"page":[".........",".........","##.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","##.......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","##.......","..#......",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (dc) Tj ET"}
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","..##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","..##.....","#........",".........","........."]}
 table_108/3
   {"draws":"BT /P 2 Tf 0 2 Td (cd) Tj ET","P":{"/Subtype":"/MMType1"}}
     text {"page":[".........",".........","##.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","##.......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","##.......","..#......",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (dc) Tj ET","P":{"/Subtype":"/MMType1"}}
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","..##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","..##.....","#........",".........","........."]}
 table_108/4
   {"draws":"BT /T 2 Tf 0 2 Td (cd) Tj ET"}
     text {"page":[".........",".........","##.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","##.......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","##.......","..#......",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (dc) Tj ET"}
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","..##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","..##.....","#........",".........","........."]}
 table_108/5
   {"draws":"BT /S 2 Tf 0 2 Td (cd) Tj ET"}
     text {"page":[".........",".........","##.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","##.......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","##.......","..#......",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (dc) Tj ET"}
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","..##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","..##.....","#........",".........","........."]}
 table_108/6
   {"draws":"BT /K 2 Tf 0 2 Td <00030004> Tj ET"}
     text {"page":[".........",".........","##.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","##.......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","##.......","..#......",".........","........."]}
   {"draws":"BT /K 2 Tf 0 2 Td <00040003> Tj ET"}
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","..##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","..##.....","#........",".........","........."]}
 table_108/7
   {"draws":"BT /C 2 Tf 0 2 Td <00050004> Tj ET"}
     text {"page":[".........",".........","#........","#.#......",".........","........."]}
+    chromium {"page":[".........",".........","#........","#.#......",".........","........."]}
+    firefox {"page":[".........",".........","#........","#.#......",".........","........."]}
   {"draws":"BT /C 2 Tf 0 2 Td <00040005> Tj ET"}
     text {"page":[".........",".........","..#......","#.#......",".........","........."]}
+    chromium {"page":[".........",".........","..#......","#.#......",".........","........."]}
+    firefox {"page":[".........",".........","..#......","#.#......",".........","........."]}
 table_109/6
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":"97","/LastChar":"98","/Widths":"[2000 1000]"}}
     text {"page":[".........",".........","#....#...",".........",".........","........."]}
+    chromium {"page":[".........",".........","#....#...",".........",".........","........."]}
+    firefox {"page":[".........",".........","#....#...",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":"98","/LastChar":"99","/Widths":"[2000 1000]","descriptor":{"/MissingWidth":"1000"}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 table_109/7
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":"96","/LastChar":"97","/Widths":"[1000 2000]"}}
     text {"page":[".........",".........","#....#...",".........",".........","........."]}
+    chromium {"page":[".........",".........","#....#...",".........",".........","........."]}
+    firefox {"page":[".........",".........","#....#...",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":"96","/LastChar":"96","/Widths":"[1000 2000]","descriptor":{"/MissingWidth":"1000"}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#....#...",".........",".........","........."]}
 table_109/8
   {"draws":"BT /P 2 Tf 0 2 Td (aba) Tj ET","P":{"/FirstChar":"97","/LastChar":"98","/Widths":"[1500 2000]"}}
     text {"page":[".........",".........","#...#..#.",".........",".........","........."]}
+    chromium {"page":[".........",".........","#...#..#.",".........",".........","........."]}
+    firefox {"page":[".........",".........","#...#..#.",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (aba) Tj ET","P":{"/FirstChar":"97","/LastChar":"98","/Widths":"[2000 1500]"}}
     text {"page":[".........",".........","#....#.#.",".........",".........","........."]}
+    chromium {"page":[".........",".........","#....#.#.",".........",".........","........."]}
+    firefox {"page":[".........",".........","#....#.#.",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (aba) Tj ET","P":{"/FirstChar":"97","/LastChar":"98","/Widths":"[1500]"}}
     text {"error":"table_109/8"}
+    chromium {"page":[".........",".........","#..##....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..##....",".........",".........","........."]}
 table_109/9
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":"98","/LastChar":"98","/Widths":"[1000]","descriptor":{"/MissingWidth":"2000"}}}
+    chromium {"page":[".........",".........","#....#...",".........",".........","........."]}
+    firefox {"page":[".........",".........","#....#...",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/FirstChar":"98","/LastChar":"98","/Widths":"[1000]"}}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ba) Tj (b) Tj ET","P":{"/FirstChar":"98","/LastChar":"98","/Widths":"[1000]","descriptor":{"/MissingWidth":"1500"}}}
+    chromium {"page":[".........",".........",".##...#..",".........",".........","........."]}
+    firefox {"page":[".........",".........",".##...#..",".........",".........","........."]}
 table_109/10
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"em":2000,"/FirstChar":"97","/LastChar":"98","/Widths":"[1000 1000]","advances":{"1":2000}}}
     text {"page":[".........",".........",".........","|.|......",".........","........."]}
+    chromium {"page":[".........",".........",".........","..?......",".........","........."]}
+    firefox {"page":[".........",".........",".........",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"em":2000,"/FirstChar":"97","/LastChar":"98","/Widths":"[2000 1000]","advances":{"1":4000}}}
     text {"page":[".........",".........",".........","|...|....",".........","........."]}
+    chromium {"page":[".........",".........",".........","....?....",".........","........."]}
+    firefox {"page":[".........",".........",".........",".........",".........","........."]}
 table_109/15
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":null,"encoding":{"61":4,"62":3}}}
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"/WinAnsiEncoding","encoding":{"61":4,"62":3}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 table_109/16
   {"draws":"BT /P 2 Tf 0 2 Td (a) Tj <80> Tj ET","P":{"/Encoding":"/WinAnsiEncoding","names":["a","Euro","Adieresis","d","e","f","g","h","i","j","k","l","m","n","space"]}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (a) Tj <80> Tj ET","P":{"/Encoding":"/MacRomanEncoding","names":["a","Euro","Adieresis","d","e","f","g","h","i","j","k","l","m","n","space"]}}
     text {"page":[".........",".........","#.##.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#.##.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (a) Tj <80> Tj ET","P":{"/Encoding":"<</BaseEncoding/MacRomanEncoding/Differences[97/Euro]>>","names":["a","Euro","Adieresis","d","e","f","g","h","i","j","k","l","m","n","space"]}}
     text {"page":[".........",".........",".###.....",".........",".........","........."]}
+    chromium {"page":[".........",".........",".###.....",".........",".........","........."]}
+    firefox {"page":[".........",".........",".###.....",".........",".........","........."]}
 table_109/17
   {"asks":"text","draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/ToUnicode":"50 0 R"},"objects":["<<>> stream /CIDInit/ProcSet findresource begin 12 dict begin begincmap/CIDSystemInfo<</Registry(Adobe)/Ordering(UCS)/Supplement 0>>def/CMapName/Adobe-Identity-UCS def/CMapType 2 def 1 begincodespacerange<00><FF>endcodespacerange 2 beginbfchar<61><0058><62><0059>endbfchar endcmap CMapName currentdict/CMap defineresource pop end end endstream"]}
     text {"text":"XY"}
+    chromium {"text":"XY"}
+    firefox {"text":"XY"}
   {"asks":"text","draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET"}
     text {"text":"ab"}
+    chromium {"text":"ab"}
+    firefox {"text":"ab"}
 table_110/4
   {"draws":"BT /T 2 Tf 0 2 Td (c) Tj ET","T":{"/FontBBox":"[0 0 0 0]"}}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (d) Tj ET","T":{"/FontBBox":"[0 0 0 0]"}}
     text {"page":[".........",".........",".........","#........",".........","........."]}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
 table_110/7
   {"draws":"BT /T 2 Tf 0 2 Td (cc) Tj ET","T":{"/FontMatrix":"[.001 0 0 .001 0 0]"}}
     text {"page":[".........",".........","####.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","####.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","####.....",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (cc) Tj ET","T":{"/FontMatrix":"[.001 0 0 .002 0 0]"}}
     text {"page":["####.....","####.....",".........",".........",".........","........."]}
+    chromium {"page":["####.....","####.....",".........",".........",".........","........."]}
+    firefox {"page":["####.....","####.....",".........",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (cc) Tj ET","T":{"/FontMatrix":"[.002 0 0 .001 0 0]"}}
     text {"page":[".........",".........","########.",".........",".........","........."]}
+    chromium {"page":[".........",".........","########.",".........",".........","........."]}
+    firefox {"page":[".........",".........","########.",".........",".........","........."]}
 table_110/8
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/CharProcs":"<</a 102 0 R/b 102 0 R>>"}}
     text {"page":[".........",".........","####.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","####.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","####.....",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/CharProcs":"<</a 102 0 R/b 104 0 R>>"}}
     text {"page":[".........",".........","###......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","###......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","###......","..#......",".........","........."]}
 table_110/11
   {"draws":"BT /T 2 Tf 0 2 Td <0001> Tj ET","T":{"/Encoding":"<</Differences[0/c/d]>>"}}
     text {"page":[".........",".........","##.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","##.......","..#......",".........","........."]}
+    firefox {"page":[".........",".........","##.......","..#......",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td <0001> Tj ET","T":{"/Encoding":"<</Differences[0/d/c]>>"}}
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","..##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","..##.....","#........",".........","........."]}
 table_110/12
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/FirstChar":"97","/LastChar":"98","/Widths":"[2000 1000]"}}
     text {"page":[".........",".........","#....#...",".........",".........","........."]}
+    chromium {"page":[".........",".........","#....#...",".........",".........","........."]}
+    firefox {"page":[".........",".........","#....#...",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/FirstChar":"96","/LastChar":"97","/Widths":"[2000 1000]"}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 table_110/13
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/FirstChar":"96","/LastChar":"97","/Widths":"[1000 2000]"}}
     text {"page":[".........",".........","#....#...",".........",".........","........."]}
+    chromium {"page":[".........",".........","#....#...",".........",".........","........."]}
+    firefox {"page":[".........",".........","#....#...",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/FirstChar":"96","/LastChar":"96","/Widths":"[1000 2000]"}}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","#....#...",".........",".........","........."]}
+    firefox {"page":[".........",".........","#....#...",".........",".........","........."]}
 table_110/14
   {"draws":"BT /T 2 Tf 0 2 Td (aba) Tj ET","T":{"/FirstChar":"97","/LastChar":"98","/Widths":"[1500 2000]"}}
     text {"page":[".........",".........","#...#..#.",".........",".........","........."]}
+    chromium {"page":[".........",".........","#...#..#.",".........",".........","........."]}
+    firefox {"page":[".........",".........","#...#..#.",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (aba) Tj ET","T":{"/FirstChar":"97","/LastChar":"98","/Widths":"[2000 1500]"}}
     text {"page":[".........",".........","#....#.#.",".........",".........","........."]}
+    chromium {"page":[".........",".........","#....#.#.",".........",".........","........."]}
+    firefox {"page":[".........",".........","#....#.#.",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (aba) Tj ET","T":{"/FirstChar":"97","/LastChar":"98","/Widths":"[1500]"}}
     text {"error":"table_110/14"}
+    chromium {"page":[".........",".........","#...##...",".........",".........","........."]}
+    firefox {"page":[".........",".........","#..##....",".........",".........","........."]}
 table_110/15
   {"draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/FirstChar":"98","/LastChar":"98","/Widths":"[1000]"}}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (ba) Tj ET","T":{"/FirstChar":"98","/LastChar":"98","/Widths":"[1000]"}}
     text {"page":[".........",".........",".##......",".........",".........","........."]}
+    chromium {"page":[".........",".........",".##......",".........",".........","........."]}
+    firefox {"page":[".........",".........",".##......",".........",".........","........."]}
 table_110/16
   {"draws":"BT /T 1 Tf 0 2 Td (cc) Tj ET","T":{"/FontMatrix":"[.002 0 0 .002 0 0]","/FirstChar":"99","/LastChar":"99","/Widths":"[1000]"}}
     text {"page":[".........",".........","####.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","####.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","####.....",".........",".........","........."]}
   {"draws":"BT /T 1 Tf 0 2 Td (cc) Tj ET","T":{"/FontMatrix":"[.002 0 0 .002 0 0]","/FirstChar":"99","/LastChar":"99","/Widths":"[2000]"}}
     text {"page":[".........",".........","##..##...",".........",".........","........."]}
+    chromium {"page":[".........",".........","##..##...",".........",".........","........."]}
+    firefox {"page":[".........",".........","##..##...",".........",".........","........."]}
 table_110/17
   {"draws":"BT /T 2 Tf 2 2 Td (cb) Tj ET","T":{"/FontMatrix":"[0 .001 -.001 0 0 0]"}}
     text {"page":[".........",".........","#........","#........",".........","........."]}
+    chromium {"page":[".........",".........","#.#......","#........",".........","........."]}
+    firefox {"page":[".........",".........","#........","#........",".........","........."]}
   {"draws":"BT /T 2 Tf 4 4 Td (cb) Tj ET","T":{"/FontMatrix":"[-.001 0 0 -.001 0 0]"}}
     text {"page":[".........",".........",".........","#.##.....",".........","........."]}
+    chromium {"page":[".........",".........",".........","#.##.....",".........","........."]}
+    firefox {"page":[".........",".........",".........","#.##.....",".........","........."]}
 table_110/18
   {"draws":"BT /T 2 Tf 0 1.25 Td (cc) Tj ET","T":{"/FontMatrix":"[.001 .001 0 .001 0 0]"}}
     text {"page":[".........",".#.#.....","#.#......",".........",".........","........."]}
+    chromium {"page":[".........",".#.#.....","#.#......",".........",".........","........."]}
+    firefox {"page":[".........",".#.#.....","#.#......",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (cc) Tj ET"}
     text {"page":[".........",".........","####.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","####.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","####.....",".........",".........","........."]}
 table_110/20
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>","/Resources":"<</ExtGState<</H<</ca .5>>>>>>"},"objects":["<<>> stream 1000 0 d0 /H gs 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........",".........","5........",".........","........."]}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","5........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>","/Resources":"<</ExtGState<</H<</ca 1>>>>>>"},"objects":["<<>> stream 1000 0 d0 /H gs 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........",".........","#........",".........","........."]}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
 table_110/21
   {"asks":"text","draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET","T":{"/ToUnicode":"50 0 R"},"objects":["<<>> stream /CIDInit/ProcSet findresource begin 12 dict begin begincmap/CIDSystemInfo<</Registry(Adobe)/Ordering(UCS)/Supplement 0>>def/CMapName/Adobe-Identity-UCS def/CMapType 2 def 1 begincodespacerange<00><FF>endcodespacerange 2 beginbfchar<61><0058><62><0059>endbfchar endcmap CMapName currentdict/CMap defineresource pop end end endstream"]}
     text {"text":"XY"}
+    chromium {"text":"XY"}
+    firefox {"text":"XY"}
   {"asks":"text","draws":"BT /T 2 Tf 0 2 Td (ab) Tj ET"}
     text {"text":"ab"}
+    chromium {"text":"ab"}
+    firefox {"text":"ab"}
 table_111/1
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 d0 0 1 0 rg 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........","..rr.....","g........",".........","........."]}
+    chromium {"page":[".........",".........","..rr.....","g........",".........","........."]}
+    firefox {"page":[".........",".........","..rr.....","g........",".........","........."]}
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 d0 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........","..rr.....","r........",".........","........."]}
+    chromium {"page":[".........",".........","..rr.....","r........",".........","........."]}
+    firefox {"page":[".........",".........","..rr.....","r........",".........","........."]}
 table_111/2
   {"draws":"BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/FirstChar":"97","/LastChar":"99","/Widths":"[1000 1000 1000]","/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 2000 0 d0 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........","..##.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","..##.....","#........",".........","........."]}
+    firefox {"page":[".........",".........","..##.....","#........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/FirstChar":"97","/LastChar":"99","/Widths":"[2000 1000 1000]","/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 2000 0 d0 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........","....##...","#........",".........","........."]}
+    chromium {"page":[".........",".........","....##...","#........",".........","........."]}
+    firefox {"page":[".........",".........","....##...","#........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/FirstChar":null,"/LastChar":null,"/Widths":null,"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 2000 0 d0 0 0 500 500 re f endstream"]}
     text {"error":"0x1bd461ad"}
+    chromium {"page":[".........",".........","....##...","#........",".........","........."]}
+    firefox {"page":[".........",".........","##.......","#........",".........","........."]}
 table_111/3
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 500 d0 0 0 500 500 re f endstream"]}
     text {"error":"table_111/3"}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 d0 500 500 500 500 re f endstream"]}
     text {"page":[".........",".........",".#.......",".........",".........","........."]}
+    chromium {"page":[".........",".........",".#.......",".........",".........","........."]}
+    firefox {"page":[".........",".........",".#.......",".........",".........","........."]}
 table_111/4
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 0 0 500 500 re f 1000 0 d0 endstream"]}
     text {"error":"table_111/4"}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
   {"draws":"1 0 d0 0 0 1 1 re f"}
     text {"error":"table_111/4"}
+    chromium {"page":[".........",".........",".........",".........",".........","#........"]}
+    firefox {"page":[".........",".........",".........",".........",".........","#........"]}
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 d0 500 0 500 500 re f endstream"]}
     text {"page":[".........",".........",".........",".#.......",".........","........."]}
+    chromium {"page":[".........",".........",".........",".#.......",".........","........."]}
+    firefox {"page":[".........",".........",".........",".#.......",".........","........."]}
 table_111/6
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 0 1 0 rg 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........","..rr.....","r........",".........","........."]}
+    chromium {"page":[".........",".........","..rr.....","r........",".........","........."]}
+    firefox {"page":[".........",".........","..rr.....","r........",".........","........."]}
   {"draws":"0 0 1 rg BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 0 1 0 rg 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........","..bb.....","b........",".........","........."]}
+    chromium {"page":[".........",".........","..bb.....","b........",".........","........."]}
+    firefox {"page":[".........",".........","..bb.....","b........",".........","........."]}
 table_111/8
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 500 0 0 1000 1000 d1 0 0 500 500 re f endstream"]}
     text {"error":"table_111/8"}
+    chromium {"page":[".........",".........",".........","#........",".........","........."]}
+    firefox {"page":[".........",".........",".........","#........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 500 0 500 1000 re f endstream"]}
     text {"page":[".........",".........",".#.......",".#.......",".........","........."]}
+    chromium {"page":[".........",".........",".#.......",".#.......",".........","........."]}
+    firefox {"page":[".........",".........",".#.......",".#.......",".........","........."]}
 table_111/9
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 500 d1 0 0 1000 500 re f endstream"]}
     text {"page":[".........",".........",".........","##.......",".........","........."]}
+    chromium {"page":[".........",".........",".........","##.......",".........","........."]}
+    firefox {"page":[".........",".........",".........","##.......",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 500 d1 0 0 1000 1000 re f endstream"]}
+    chromium {"page":[".........",".........","##.......","##.......",".........","........."]}
+    firefox {"page":[".........",".........",".........","##.......",".........","........."]}
   {"draws":"BT /T 2 Tf 2 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 -500 0 2000 1000 re f endstream"]}
+    chromium {"page":[".........",".........",".####....",".####....",".........","........."]}
+    firefox {"page":[".........",".........","..##.....","..##.....",".........","........."]}
 table_111/11
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 500 1000 1000 d1 0 500 1000 500 re f endstream"]}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.......",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.......",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 500 0 1000 1000 d1 500 0 500 1000 re f endstream"]}
     text {"page":[".........",".........",".#.......",".#.......",".........","........."]}
+    chromium {"page":[".........",".........",".#.......",".#.......",".........","........."]}
+    firefox {"page":[".........",".........",".#.......",".#.......",".........","........."]}
 table_111/13
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (a) Tj ET","resources":"/ExtGState<</H<</ca .5>>>>","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 0 1 0 rg 0 0 500 500 re f 0 0 1 rg 500 500 500 500 re f endstream"]}
     text {"page":[".........",".........",".r.......","r........",".........","........."]}
+    chromium {"page":[".........",".........",".r.......","r........",".........","........."]}
+    firefox {"page":[".........",".........",".r.......","r........",".........","........."]}
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 d0 0 1 0 rg 0 0 500 500 re f 0 0 1 rg 500 500 500 500 re f endstream"]}
     text {"page":[".........",".........",".b.......","g........",".........","........."]}
+    chromium {"page":[".........",".........",".b.......","g........",".........","........."]}
+    firefox {"page":[".........",".........",".b.......","g........",".........","........."]}
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 /DeviceRGB cs 0 1 0 sc .5 g 0 0 0 1 k 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........",".........","r........",".........","........."]}
+    chromium {"page":[".........",".........",".........","r........",".........","........."]}
+    firefox {"page":[".........",".........",".........","r........",".........","........."]}
 table_111/14
   {"draws":"0 0 1 rg BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 1 0 0 rg 0 0 1000 500 re f endstream"]}
     text {"page":[".........",".........",".........","bb.......",".........","........."]}
+    chromium {"page":[".........",".........",".........","bb.......",".........","........."]}
+    firefox {"page":[".........",".........",".........","bb.......",".........","........."]}
   {"draws":"0 1 0 rg BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 1 0 0 rg 0 0 1000 500 re f endstream"]}
     text {"page":[".........",".........",".........","gg.......",".........","........."]}
+    chromium {"page":[".........",".........",".........","gg.......",".........","........."]}
+    firefox {"page":[".........",".........",".........","gg.......",".........","........."]}
 table_111/15
   {"draws":"BT /T 2 Tf 0 2 Td 1 0 0 rg (c) Tj 0 0 1 rg (c) Tj ET"}
     text {"page":[".........",".........","rrbb.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","rrbb.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","rrbb.....",".........",".........","........."]}
   {"draws":"BT /T 2 Tf 0 2 Td 0 1 0 rg (c) Tj 0 0 1 rg (c) Tj ET"}
     text {"page":[".........",".........","ggbb.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","ggbb.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","ggbb.....",".........",".........","........."]}
 table_111/16
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 1000 0 0 1000 0 0 cm BI /IM true/W 2/H 2/L 5/F/AHx ID 8040> EI endstream"]}
     text {"page":[".........",".........",".rrr.....","r........",".........","........."]}
+    chromium {"page":[".........",".........",".rrr.....","r........",".........","........."]}
+    firefox {"page":[".........",".........",".rrr.....","r........",".........","........."]}
   {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 1000 0 0 1000 0 0 cm BI /CS/G/BPC 8/W 1/H 1/L 3/F/AHx ID 00> EI endstream"]}
     text {"page":[".........",".........","..rr.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","..rr.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##rr.....","##.......",".........","........."]}
 table_111/17
   {"draws":"1 0 0 0 1 1 d1 0 0 1 1 re f"}
     text {"error":"table_111/17"}
+    chromium {"page":[".........",".........",".........",".........",".........","#........"]}
+    firefox {"page":[".........",".........",".........",".........",".........","#........"]}
   {"draws":"BT /T 2 Tf 0 2 Td (e) Tj ET"}
     text {"page":[".........",".........","#........","#........",".........","........."]}
+    chromium {"page":[".........",".........","#........","#........",".........","........."]}
+    firefox {"page":[".........",".........","#........","#........",".........","........."]}
 table_112/1
   {"draws":"BT /P 2 Tf 0 2 Td <8061> Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding>>","names":["a","Euro","Adieresis","d","e","f","g","h","i","j","k","l","m","n","space"]}}
     text {"page":[".........",".........",".##......",".........",".........","........."]}
+    chromium {"page":[".........",".........",".##......",".........",".........","........."]}
+    firefox {"page":[".........",".........",".##......",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td <8061> Tj ET","P":{"/Encoding":"<</BaseEncoding/MacRomanEncoding>>","names":["a","Euro","Adieresis","d","e","f","g","h","i","j","k","l","m","n","space"]}}
     text {"page":[".........",".........","###......",".........",".........","........."]}
+    chromium {"page":[".........",".........","###......",".........",".........","........."]}
+    firefox {"page":[".........",".........","###......",".........",".........","........."]}
 table_112/2
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</Differences[97/c]>>","encoding":{"61":1,"62":4}}}
     text {"page":[".........",".........","##.......","..#......",".........","........."]}
+    chromium {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</Differences[97/c]>>","encoding":{"61":1,"62":2}}}
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
 table_112/3
   {"draws":"BT /P 2 Tf 0 2 Td <0261> Tj ET","P":{"/Encoding":"<</Differences[97/b]>>","encoding":{"02":3,"61":1}}}
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","...#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....","##.......",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td <0261> Tj ET","P":{"/Encoding":"<</Differences[97/b]>>","encoding":{"02":5,"61":1}}}
     text {"page":[".........",".........","#..#.....","#........",".........","........."]}
+    chromium {"page":[".........",".........","...#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....","##.......",".........","........."]}
 table_112/5
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[98/c]>>"}}
     text {"page":[".........",".........","#.##.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","#.##.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.....",".........",".........","........."]}
   {"draws":"BT /P 2 Tf 0 2 Td (ab) Tj ET","P":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/c]>>"}}
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........","##.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
