@@ -3830,3 +3830,32 @@ items.mod.outlined.intro/2
   {"edition":"2024","check":"fn f() { mod b { mod a; } }","files":{"b/a.rs":"struct S;"}}
     text {"error":"items.mod.outlined.intro"}
     rustc {"error":"error"}
+
+# Written from the sentences, before this program or `rustc` was asked about them.
+attributes.safety/3
+  {"edition":"2024","check":"#[unsafe(no_mangle)] pub fn f() {}"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"#[no_mangle] pub fn f() {}"}
+    text {"error":["abi.no_mangle.unsafe","attributes.safety"]}
+  {"edition":"2024","check":"#[unsafe(inline)] fn f() {}"}
+    text {"error":"attributes.safety"}
+  {"edition":"2024","check":"#[unsafe(m::keep)] struct S;","with":["m"]}
+    text {"error":"attributes.safety"}
+  {"edition":"2024","check":"#[derive(m::Helps)] struct S { #[unsafe(help)] a: u8 }","with":["m"]}
+    text {"error":"attributes.safety"}
+
+items.impl.inherent.coherence/2
+  {"edition":"2024","check":"struct S; impl S { fn g() {} } trait T {} impl dyn T { fn h() {} }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"impl &u8 { fn g() {} }"}
+    text {"error":"items.impl.inherent.coherence"}
+  {"edition":"2024","check":"struct S; impl &S { fn g() {} }"}
+    text {"error":"items.impl.inherent.coherence"}
+  {"edition":"2024","check":"impl [u8] { fn g() {} }"}
+    text {"error":"items.impl.inherent.coherence"}
+  {"edition":"2024","check":"impl (u8, u8) { fn g() {} }"}
+    text {"error":"items.impl.inherent.coherence"}
+  {"edition":"2024","check":"impl [u8; 2] { fn g() {} }"}
+    text {"error":"items.impl.inherent.coherence"}
+  {"edition":"2024","check":"impl *const u8 { fn g() {} }"}
+    text {"error":"items.impl.inherent.coherence"}

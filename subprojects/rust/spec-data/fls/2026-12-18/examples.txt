@@ -1059,3 +1059,16 @@ implementations.fls_eIHc8Y9fBtr0/1
   {"edition":"2024","check":"struct S; struct R; impl S { fn new() -> Self { R } }"}
     text {"error":"types-and-traits.fls_so2cgqmawlm7"}
     rustc {"error":"E0308"}
+
+# Written from the sentences, before this program or `rustc` was asked about them.
+macros.fls_78400zh02sdq/1
+  {"edition":"2024","check":"#[m::keep] struct S; fn f(x: S) {}","with":["m"]}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"#[unsafe(m::keep)] struct S;","with":["m"]}
+    text {"error":["macros.fls_78400zh02sdq","attributes.safety"]}
+
+macros.fls_eyesmvuwpjn1/1
+  {"edition":"2024","check":"#[m::keep(a)] struct S; #[m::keep[]] struct T; #[m::keep{ a b }] struct R;","with":["m"]}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"#[unsafe(m::keep(a))] struct S;","with":["m"]}
+    text {"error":["macros.fls_eyesmvuwpjn1","attributes.safety"]}
