@@ -287,3 +287,12 @@ b9607b79b76330d0: 3 of 8 passed
 b6456a8224304b77: 2 of 3 passed
   RBNF_Syntax_Rule_Set/prose-9/5 RBNF_Syntax_Rule_Set/table-2/12
   Explicit_0_1_rules/prose-4/3 fail: {"texts":["0 centimeters","2 centimeters"]}, and the text has {"texts":["no centimeter at all","2 centimeters"]}
+
+2ecfc4247e23fd43: 5 of 11 passed
+  heading-295/prose-1/1 heading-295/prose-1/2 Special_Values/prose-2/1 Special_Values/prose-2/2 Number_Range_Formatting/1/item-2/3
+  nan---not-a-number/prose-1/1 fail: {"texts":[null]}, and the text has {"texts":["NaN"]}
+  nan---not-a-number/prose-1/2 fail: {"texts":[null]}, and the text has {"texts":["no number"]}
+  Special_Values/prose-1/1 fail: {"texts":[null,"50%"]}, and the text has {"texts":["NaN","50%"]}
+  Special_Values/prose-1/2 fail: {"texts":[null,"$5.00"]}, and the text has {"texts":["NaN","$5.00"]}
+  Number_Range_Formatting/1/item-2/1 fail: {"text":"5–5"}, and the text has {"text":"~5"}
+  Number_Range_Formatting/1/item-2/2 fail: {"text":"1–1"}, and the text has {"text":"~1"}
