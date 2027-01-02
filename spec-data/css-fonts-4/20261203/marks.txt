@@ -100,6 +100,8 @@ font-weight-prop/prose-12 reader
   800 - Extra Bold (Ultra Bold)
 font-weight-prop/prose-13 reader
   900 - Black (Heavy)
+relative-weights/table-1 steps relative-weights, helper:TheBolderWeight, helper:TheLighterWeight
+  #0558d41f564ca79f
 missing-weights/prose-1 reader
   Quite often there are only a few weights available for a particular font
 font-width-prop/prose-1 reader
@@ -110,8 +112,20 @@ font-style-prop/prose-2 head
   Values have the following meanings:
 font-size-prop/prose-2 head
   Values have the following meanings:
+font-size-prop/prose-3 steps absolute-size-mapping/requirement-1
+  #ef6252b3eae30b0c
 font-size-prop/prose-4 head
   Possible values are:
+font-size-prop/prose-5 steps font-size-prop/prose-7, font-size-prop/requirement-2
+  #f9ba4a57f483d5b3
+font-size-prop/requirement-1 choice font-size-prop
+  #24967de51745a962
+font-size-prop/prose-6 steps font-size-prop/prose-7
+  #0eaf3e836849af91
+absolute-size-mapping/table-1 choice absolute-size-mapping
+  #c787b464396b22d3
+absolute-size-mapping/requirement-2 steps absolute-size-mapping/requirement-1
+  #79addb1f6a836801
 font-prop/prose-1 reader
   The syntax of this property is based on a traditional typographical
 font-prop/prose-2 steps font-prop; text css-cascade-5#shorthand

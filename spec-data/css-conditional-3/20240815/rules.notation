@@ -1,0 +1,92 @@
+# Which rules are conditional group rules (CSS Conditional Rules 3, 2), and whether their conditions are true (3, 4 and 6; CSS Conditional Rules 5, 5).
+
+helper conditional-group-rule: “some CSS at-rules, called conditional group rules, that associate a condition with a group of other CSS rules”: `@media` and `@supports` here, and `@container` (“a conditional group rule whose condition contains a container query”, CSS Conditional Rules 5, 5.4)
+
+  operation IsAConditionalGroupRule(rule)
+    return IsAnASCIICaseInsensitiveMatchForOneOf(rule.[[name]], « "media", "supports", "container" »)
+
+helper conditional-group-rule: Bookkeeping for names: whether a String is one of some, without regard to the case of its letters
+
+  operation IsAnASCIICaseInsensitiveMatchForOneOf(name, names)
+    if names contains AsciiLowercase(name) then return true else return false
+
+helper conditional-group-rule: “the conditional group rule can evaluate differently for different elements in the document” (CSS Cascade 5, 6.4.3), which is so for a container query
+
+  operation IsAnElementSensitiveRule(rule)
+    return IsAnASCIICaseInsensitiveMatch(rule.[[name]], "container")
+
+prose processing: Each conditional group rule has a condition, which at any time evaluates to true or false. When the condition is true, CSS processors must apply the rules inside the group rule as though they were at the group rule's location; when the condition is false, CSS processors must not apply any of rules inside the group rule. The current state of the condition does not affect the CSS object model, in which the contents of the group rule always remain within the group rule.
+
+  operation IsTheConditionOfARuleTrue(rule, element)
+    if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "media") is true then return DoesAMediaQueryListMatch(ParseAMediaQueryList(rule.[[prelude]]), element.[[node document]])
+    if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "supports") is true then return IsASupportsConditionTrue(rule.[[prelude]])
+    return StopAtWhatIsNotWritten(#stringConcat("@", AsciiLowercase(rule.[[name]])))
+
+# `@supports` (6).
+
+prose at-supports: The condition of the @supports rule is the result of the <supports-condition> in its prelude.
+
+  operation IsASupportsConditionTrue(values)
+    let given = WithoutWhitespaceAround(values)
+    if #isEmpty(given) then return false
+    if IsTheWordInACondition(given[0], "not") is true then return TheNegationOf(IsTheOneInParenthesesSupported(TheRestOf(given)))
+    let parts = ThePartsBetweenTheWord(given, "and")
+    if #listLength(parts) > 1 then
+      if every part in parts satisfies (IsTheOneInParenthesesSupported(part) is true) then return true else return false
+    set parts = ThePartsBetweenTheWord(given, "or")
+    if some part in parts satisfies (IsTheOneInParenthesesSupported(part) is true) then return true else return false
+
+helper at-supports: “The result is the negation of the <supports-in-parens> term.”
+
+  operation TheNegationOf(condition)
+    if condition is true then return false else return true
+
+helper at-supports: “<supports-in-parens>”: a condition or a declaration in parentheses, or `selector()`, for which “The result is true if the UA supports the selector provided as an argument to the function” (CSS Conditional Rules 4, 2). Each other function stops by its name, for an engine can know it
+
+  operation IsTheOneInParenthesesSupported(values)
+    let given = WithoutWhitespaceAround(values)
+    if #listLength(given) is not 1 then return false
+    let one = given[0]
+    if one.[[type]] is "CSS function" then
+      if IsAnASCIICaseInsensitiveMatch(one.[[name]], "selector") is false then return StopAtWhatIsNotWritten(ConcatenationOf(« "@supports ", AsciiLowercase(one.[[name]]), "()" »))
+      if ParseASelectorList(one.[[value]], ASelectorContext(« »)) is ~failure~ then return false else return true
+    if one.[[type]] is not "simple block" or one.[[associated token]] is not "(-token" then return false
+    let declaration = ParseADeclaration(WithoutWhitespaceAround(one.[[value]]))
+    if declaration is a declaration then return IsASupportedDeclaration(declaration)
+    return IsASupportsConditionTrue(one.[[value]])
+
+prose dfn-support: A CSS processor is considered to support a declaration (consisting of a property and value) if it accepts that declaration (rather than discarding it as a parse error) within a style rule. If a processor does not implement, with a usable level of support, both the property and the value given, then it must not accept the declaration or claim support for it.
+
+  operation IsASupportedDeclaration(declaration)
+    let property = ThePropertyWithTheName(declaration.[[name]])
+    if StartsWith(property, "--") is true then return true
+    if WhoKnowsAProperty(property) is not ~both~ then return StopAtWhatIsNotWritten(ConcatenationOf(« "@supports (", property, ")" »))
+    if IsAPropertyWithAGrammar(property) is false and IsAShorthand(property) is false then return false
+    if #isEmpty(TheLonghandDeclarationsOf(declaration)) then return false else return true
+
+# Parts of a condition.
+
+helper at-supports: Bookkeeping for the grammar of a condition: whether a component value is this word
+
+  operation IsTheWordInACondition(value, word)
+    if value.[[type]] is "ident-token" and IsAnASCIICaseInsensitiveMatch(value.[[value]], word) is true then return true else return false
+
+helper at-supports: Bookkeeping for the grammar of a condition: all but the first of some values
+
+  operation TheRestOf(values)
+    let rest = #listConcat(values, « »)
+    #removeFirst(rest)
+    return rest
+
+helper at-supports: Bookkeeping for the grammar of a condition: the parts of some values between each `and`, or each `or`
+
+  operation ThePartsBetweenTheWord(values, word)
+    let parts = « »
+    let part = « »
+    for each one in values
+      if IsTheWordInACondition(one, word) is true then
+        #append(part, parts)
+        set part = « »
+      else #append(one, part)
+    #append(part, parts)
+    return parts

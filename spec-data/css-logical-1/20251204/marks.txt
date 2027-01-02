@@ -16,10 +16,30 @@ caption-side/prose-1 reader
   These two values are added only for implementations that support left and
 text-align/prose-1 reader
   These values are normatively defined in.
+logical-property-group steps logical-property-group, helper:TheMappedPartOfAProperty
+  #e65d7f2ac13ff549
+box/requirement-1 steps box/prose-1
+  #979601ff7520a053
+box/prose-2 text css-cascade-5#specified-value
+  #edc44485b55bb126
+box/prose-3 text css-cascade-5#shorthand
+  #1114c1f3a5d500fb
+dimension-properties/prose-1 steps box, helper:TheSidesAndAxesIn
+  #99d622565caa7bb9
+dimension-properties/prose-2 steps box, helper:TheSidesAndAxesIn
+  #f07f9dd6349c9703
+dimension-properties/prose-3 steps box, helper:TheSidesAndAxesIn
+  #4d5f5aa09d094e0f
+margin-properties/prose-1 steps box, helper:TheSidesAndAxesIn
+  #1651e3590e0bffe7
 margin-properties/prose-2 text css-cascade-5#shorthand
   #096602ff9fe13252
+padding-properties/prose-1 steps box, helper:TheSidesAndAxesIn
+  #522347cfc5292dbb
 padding-properties/prose-2 text css-cascade-5#shorthand
   #70d2eae8a716f4dc
+border-width/prose-1 steps box, helper:TheSidesAndAxesIn
+  #042d58fc48960b5d
 border-width/prose-2 text css-cascade-5#shorthand
   #fb7c161820dca69c
 border-style/prose-2 text css-cascade-5#shorthand

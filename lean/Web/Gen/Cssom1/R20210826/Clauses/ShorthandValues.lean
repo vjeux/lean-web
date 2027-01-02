@@ -173,9 +173,7 @@ def «TheInitialTextOf» : Alg :=
                   .call n%"TheComponentsJoined"
                     [
                       .call n%"TheComponentValuesOf"
-                        [
-                          .var n%"property",
-                          .call n%"TheInitialValueFor" [.var n%"property", .lit .null]]]])] [],
+                        [.var n%"property", .call n%"TheInitialValueFor" [.var n%"property"]]]])] [],
         .return_ 0x05 (.call n%"MapGet" [.var n%"known", .var n%"property"])] }
 
 def «HasTheInitialText» : Alg :=

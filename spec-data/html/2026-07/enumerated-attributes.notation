@@ -13,17 +13,17 @@ helper enumerated-attribute: “an attribute's value, a set of keyword/state map
 helper enumerated-attribute: “an attribute's value, a set of keyword/state mappings, and three possible special states”: the invalid value default, the missing value default and the empty value default, each ~none~ where the attribute has none
 
   fields enumerated attribute
-    [[missing value default]]: String | Enum default ~none~
+    [[missing value default]]: (String | Enum) default ~none~
 
 helper enumerated-attribute: “an attribute's value, a set of keyword/state mappings, and three possible special states”: the invalid value default, the missing value default and the empty value default, each ~none~ where the attribute has none
 
   fields enumerated attribute
-    [[invalid value default]]: String | Enum default ~none~
+    [[invalid value default]]: (String | Enum) default ~none~
 
 helper enumerated-attribute: “an attribute's value, a set of keyword/state mappings, and three possible special states”: the invalid value default, the missing value default and the empty value default, each ~none~ where the attribute has none
 
   fields enumerated attribute
-    [[empty value default]]: String | Enum default ~none~
+    [[empty value default]]: (String | Enum) default ~none~
 
 clause keywords-and-enumerated-attributes: To determine the state of an attribute, use the following steps:
 

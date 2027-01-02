@@ -176,7 +176,17 @@ def «a new enumerated attribute» : Alg :=
     clause := n%"enumerated-attribute",
     params := [{ name := n%"given" }],
     quantities := true,
-    body := .steps [.return_ 0x01 (.var n%"given")] }
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"missing value default"))
+          [.set 0x0100 (.field (.var n%"given") n%"missing value default") (.lit (.enum n%"none"))]
+          [],
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"invalid value default"))
+          [.set 0x0200 (.field (.var n%"given") n%"invalid value default") (.lit (.enum n%"none"))]
+          [],
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"empty value default"))
+          [.set 0x0300 (.field (.var n%"given") n%"empty value default") (.lit (.enum n%"none"))] [],
+        .return_ 0x04 (.var n%"given")] }
 
 def «a new event handler» : Alg :=
   { id := n%"a new event handler",

@@ -3,18 +3,8 @@
 # operation stops and names it. `notation web lists` writes this list, and `gen --check` compares it.
 
 [operations]
-DoesAMediaQueryListMatch: DoTheImportConditionsMatch
 DoesAPropertyApplyTo: TheUsedValueFor
-IsAConditionalGroupRule: CollectFromTheRules, DeclareTheLayersOf
-IsASupportedDeclaration: IsTheSupportsConditionOfAnImportTrue
-IsASupportsConditionTrue: IsTheSupportsConditionOfAnImportTrue
-IsAnElementSensitiveRule: DeclareTheLayersOf
-IsTheConditionOfARuleTrue: CollectFromTheRules, DeclareTheLayersOf
-ParseAMediaQueryList: DoTheImportConditionsMatch
 TheDeclaredValuesOfAnimationsOf: CollectFromTheElement
-TheNumberOfShadowTreesAround: CollectFromTheElement
-ThePresentationalHintsOf: CollectThePresentationalHints
 TheRulesOfAStyleSheetObject: CollectFromAnImport, DeclareTheLayersOfAnImport
 TheStyleSheetOfAnImport: CollectFromAnImport, DeclareTheLayersOfAnImport
-TheStyleSheetsThatApplyAround: TheDeclarationsThatApplyTo
 TheUsedValueOf: TheUsedValueFor

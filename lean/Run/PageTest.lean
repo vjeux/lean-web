@@ -26,6 +26,6 @@ def leavesTheRealm (a : Alg) : Bool := match a.body with
 of the running execution context. So each operation that gets the context of a page enters it first and leaves it last. -/
 theorem our_steps_run_in_the_realm_of_the_page :
     (Page.besideTheTexts.filter fun a => a.params.any fun p => Nat.beq p.name n%"context").map (fun a => (a.id, entersTheRealm a, leavesTheRealm a)) =
-      [(n%"Page.Open", true, true), (n%"Page.TheTree", true, true)] := by decide +kernel
+      [(n%"Page.Open", true, true), (n%"Page.TheTree", true, true), (n%"Page.ReadTheStyleSheets", true, true)] := by decide +kernel
 
 end Run.PageTest

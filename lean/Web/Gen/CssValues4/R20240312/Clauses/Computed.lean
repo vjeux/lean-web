@@ -21,7 +21,9 @@ def «TheComputedValueOfAMathFunction» : Alg :=
         .let_ 0x01 n%"known" (.call n%"NothingIsKnown" []),
         .set 0x02 (.field (.var n%"known") n%"element") (.var n%"element"),
         .set 0x03 (.field (.var n%"known") n%"property") (.var n%"property"),
-        .set 0x04 (.field (.var n%"known") n%"whole") (.var n%"whole"),
+        .if_ 0x04 (.not (.is (.var n%"whole") (.lit .null)))
+          [.set 0x0400 (.field (.var n%"known") n%"whole") (.call n%"TheTreeOf" [.var n%"whole"])]
+          [],
         .set 0x05 (.field (.var n%"known") n%"percentages")
           (.call n%"TheTypeThatPercentagesAre" [.field (.var n%"function") n%"type"]),
         .let_ 0x06 n%"tree"

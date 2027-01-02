@@ -10894,54 +10894,116 @@ introduction-17/prose-3 reader
   The suggestions in this section generally assume a visual output medium
 introduction-17/prose-4 out it asks something of tools that check or write documents, or of user agents that are no browser
   User agents that do not honor author-level CSS style sheets are
+hidden-elements/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #52060d429610d959
+the-page/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #927475f0531b38a2
+the-page/table-1 steps the-page, helper:TheSourcesOfABodyMargin
+  #8642e081f70a6d64
+container-frame-element steps the-page, helper:TheContainerFrameElementOf
+  #a9452db1b4a476f8
 the-page/prose-2 reader
   The above requirements imply that a page can change the margins of
+flow-content-3/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #b5599b87c894ad98
 flow-content-3/prose-1 head
   The following rules are also expected to apply, as presentational hints:
+flow-content-3/data-2 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #00075cf39be84bdf
 flow-content-3/prose-2 head
   In quirks mode, the following rules are also expected to apply:
+flow-content-3/data-3 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #9bf94d5beb1278b7
+phrasing-content-3/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #e80e7fa536c224fd
 phrasing-content-3/prose-1 head
   The following rules are also expected to apply, as presentational hints:
+phrasing-content-3/data-2 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #c1f1af093a0568be
 phrasing-content-3/prose-3 out it asks something of tools that check or write documents, or of user agents that are no browser
   User agents that do not support correct ruby rendering are expected to
+bidi-rendering/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #52c9802074ebfce1
 bidi-rendering/prose-3 head
   When the document's character encoding is ISO-8859-8, the following rules
+bidi-rendering/data-2 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #b5033e7825ef6309
+sections-and-headings/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #c6c0c4ed81d36c29
+lists/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #5c5fddb580da6a77
 lists/prose-1 head
   The following rules are also expected to apply, as presentational hints:
+lists/data-2 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #096de270bc35652e
 lists/prose-2 head
   In quirks mode, the following rules are also expected to apply:
+lists/data-3 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #382e0888ac9cc25e
 lists/prose-3 out it asks something of tools that check or write documents, or of user agents that are no browser
   When rendering `li` elements, non-CSS user agents are expected to use the
 lists/prose-4 head
   For CSS user agents, some aspects of rendering list items are defined by
+tables-2/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #55d843b690b90cc8
 tables-2/prose-1 head
   The following rules are also expected to apply, as presentational hints:
+tables-2/data-2 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #83f3ee145e9abc9a
 tables-2/prose-2 head
   In quirks mode, the following rules are also expected to apply:
+tables-2/data-3 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #3d6383bf044ba7d4
 tables-2/prose-6 head
   In HTML documents, the following rules are also expected to apply:
+tables-2/data-4 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #595a1b9fe99d69d2
+form-controls/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #f489488b42a5ee6d
 form-controls/prose-1 head
   In quirks mode, the following rules are also expected to apply:
+form-controls/data-2 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #a804e944bb17b1db
 form-controls/prose-2 reader
   Each kind of form control is also described in the Widgets section, which
 form-controls/prose-3 head
   For `input` elements where the `type` attribute is not in the Hidden
+the-hr-element-2/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #5d2637d578ff6840
 the-hr-element-2/prose-1 head
   The following rules are also expected to apply, as presentational hints:
+the-hr-element-2/data-2 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #ffed23a03af2216c
+the-fieldset-and-legend-elements/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #a836ce82694c4e73
 the-fieldset-and-legend-elements/prose-1 head
   The `fieldset` element, when it generates a CSS box, is expected to act
 the-fieldset-and-legend-elements/prose-3 head
   The 'display' property is expected to act as follows:
 the-fieldset-and-legend-elements/prose-28 head
   The 'display' property is expected to act as follows:
+embedded-content-rendering-rules/prose-1 steps embedded-content-rendering-rules, helper:IsReplacedByItsHTML
+  #0421f4282813c046
+embedded-content-rendering-rules/prose-2 steps embedded-content-rendering-rules, helper:IsReplacedByItsHTML
+  #5520d76999f63c32
+embedded-content-rendering-rules/prose-3 steps embedded-content-rendering-rules, helper:IsReplacedByItsHTML
+  #17b002d6694023f2
 embedded-content-rendering-rules/prose-8 head
   The following CSS rules are expected to apply:
+embedded-content-rendering-rules/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #b4d266751189d17c
 images-3/prose-3 head
   The following CSS rules are expected to apply:
+images-3/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #a0cef42c9c0f7694
 images-3/prose-4 head
   The following CSS rules are expected to apply when the `Document` is in
+images-3/data-2 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #a7aed4ea3c7e3963
 attributes-for-embedded-content-and-images/prose-1 head
   The following CSS rules are expected to apply as presentational hints:
+attributes-for-embedded-content-and-images/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #13502dd97f77fafe
 native-appearance-2/prose-1 reader
   The CSS Basic User Interface specification calls elements that can have a
 native-appearance-2/prose-2 head
@@ -10950,6 +11012,8 @@ writing-mode/prose-1 reader
   Several widgets have their rendering controlled by the 'writing-mode' CSS
 button-layout/prose-2 head
   If the element is a `button` element, then the 'display' property is
+the-details-and-summary-elements/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #95f3d535e029ecf4
 the-details-and-summary-elements/prose-1 head
   The `details` element is expected to have an internal shadow tree with
 the-details-and-summary-elements/prose-2 out it is about a user interface, which no program can see
@@ -10970,6 +11034,8 @@ the-input-element-as-a-checkbox-and-radio-button-widgets/prose-2 reader
   Need to detail the native appearance and primitive appearance.
 the-input-element-as-a-checkbox-and-radio-button-widgets/prose-4 reader
   Need to detail the native appearance and primitive appearance.
+the-marquee-element-2/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #64237f8f8b602187
 the-marquee-element-2/prose-1 head
   The `marquee` element, while turned on, is expected to render in an
 the-marquee-element-2/prose-2 head
@@ -10980,10 +11046,14 @@ the-marquee-element-2/prose-8 head
   If the element's `behavior` attribute is in the alternate state
 the-marquee-element-2/prose-12 head
   The `direction` attribute has the meanings described in the following
+the-meter-element-2/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #931de6ac73a05a56
 the-meter-element-2/prose-3 out it is about a user interface, which no program can see
   User agents are expected to use a presentation consistent with platform
 the-meter-element-2/prose-4 reader
   Need to detail the primitive appearance.
+the-progress-element-2/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #a6bc407b121802fa
 the-progress-element-2/prose-3 out it is about a user interface, which no program can see
   User agents are expected to use a presentation consistent with platform
 the-progress-element-2/prose-4 reader
@@ -11000,10 +11070,16 @@ the-select-element-2/prose-21 out it is about a user interface, which no program
   User agents are expected to render the labels in a `select` in such a
 the-select-element-2/prose-22 reader
   Need to detail the native appearance and primitive appearance.
+the-select-element-2/data-1 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #d9a019eafb34628d
 the-select-element-2/prose-23 head
   The following styles are expected to apply to `select` elements when they
+the-select-element-2/data-2 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #7af39b733a9d374a
 the-select-element-2/prose-24 head
   The following styles are expected to apply to `select` elements when they
+the-select-element-2/data-3 steps the-css-user-agent-style-sheet-and-presentational-hints, helper:TheOriginOfAStyleSheetOfHTML
+  #df336a66663de515
 the-select-element-2/prose-25 head
   The following styles are expected to apply to `select` elements when they
 the-select-element-2/prose-26 head

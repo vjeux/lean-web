@@ -636,6 +636,9 @@ def noArgs : List (Name × Op M (State M)) :=
 needs steps that run beside the ones that wait, which a page here does not have yet (spec 014 FR12): the run stops and says so. -/
 def waitUntilSomebodyMakesItTrue : Op M (State M) := Op.unsupported n%"steps that wait for others that run beside them"
 
+/-- `StopAtWhatIsNotWritten ( what )`: a place where the steps of a text go no further yet. The run stops and gives the name, so that no answer comes of what was passed over (spec 002 FR13). The name is the number that `Name.ofString` gives for it. -/
+def stopAtWhatIsNotWritten (what : M.Str) : Op M (State M) := Op.unsupported ((M.strUnits what).foldl (fun n unit => n * 256 + unit % 256) 0)
+
 /-- The operations with one argument. -/
 def oneArg (a : Value M) : List (Name × Op M (State M)) :=
   [(n%"#hostReferences", hostReferences a), (n%"#garbageToTake", garbageToTake a),
@@ -649,6 +652,7 @@ def oneArg (a : Value M) : List (Name × Op M (State M)) :=
    (n%"TakeTheFirstRunnableTask", match a with
       | .enum source => takeTheFirstRunnableTask source
       | _ => wrong n%"TakeTheFirstRunnableTask" n%"not a task queue"),
+   (n%"StopAtWhatIsNotWritten", match a with | .str what => stopAtWhatIsNotWritten what | _ => wrong n%"StopAtWhatIsNotWritten" n%"not a String"),
    (n%"WaitUntilSomebodyMakesItTrue", waitUntilSomebodyMakesItTrue), (n%"IsAProfileValid", isAProfileValid a),
    (n%"PublicSuffixByTheList", match a with | .str host => publicSuffixByTheList host | _ => wrong n%"PublicSuffixByTheList" n%"not a String"),
    (n%"RegistrableDomainByTheList", match a with | .str host => registrableDomainByTheList host | _ => wrong n%"RegistrableDomainByTheList" n%"not a String"),

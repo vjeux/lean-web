@@ -1,0 +1,7 @@
+# The computed value of `float` (CSS 2, 9.7).
+
+helper 9.7: “if 'position' has the value 'absolute' or 'fixed', the box is absolutely positioned, the computed value of 'float' is 'none'”
+
+  operation TheComputedFloat(value, element)
+    if TheComputedValueOf(element, "position") is one of (~absolute~, ~fixed~) then return ~none~
+    return value

@@ -3,6 +3,7 @@ import Ecma.Notation.Program
 import Web.Gen.CssBorders.R20251216.Clauses.Serializing
 import Web.Gen.CssBorders.R20251216.Clauses.Shorthands
 import Web.Gen.CssBorders.R20251216.Clauses.Tables
+import Web.Gen.CssBorders.R20251216.Clauses.Widths
 
 /-! The tables of CSS Borders and Box Decorations Module Level 4, 20251216, and its program. -/
 
@@ -12,12 +13,16 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheValuesOfTheRadii" «TheValuesOfTheRadii»
-    (.node n%"TheShortestSides" «TheShortestSides»
-      (.node n%"TheShortestRadii" «TheShortestRadii» .leaf .leaf)
-      (.node n%"TheShortestSlices" «TheShortestSlices» .leaf .leaf))
-    (.node n%"SerializeACornerRadius" «SerializeACornerRadius»
-      (.node n%"TheRadiiOfEachCorner" «TheRadiiOfEachCorner» .leaf .leaf) .leaf)
+  .node n%"IsTheWidthOfABorder" «IsTheWidthOfABorder»
+    (.node n%"TheShortestRadii" «TheShortestRadii»
+      (.node n%"TheStyleBeside" «TheStyleBeside» (.node n%"IsALineWidth" «IsALineWidth» .leaf .leaf)
+        .leaf)
+      (.node n%"TheShortestSlices" «TheShortestSlices»
+        (.node n%"TheShortestSides" «TheShortestSides» .leaf .leaf) .leaf))
+    (.node n%"TheRadiiOfEachCorner" «TheRadiiOfEachCorner»
+      (.node n%"TheComputedLineWidth" «TheComputedLineWidth»
+        (.node n%"TheValuesOfTheRadii" «TheValuesOfTheRadii» .leaf .leaf) .leaf)
+      (.node n%"SerializeACornerRadius" «SerializeACornerRadius» .leaf .leaf))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

@@ -1,0 +1,13 @@
+# What a property computes to where its “Computed value” line says more than that lengths are absolute (CSS Cascade 5, 4.4). Each text has the steps for its properties.
+
+helper computed-value: “as defined in the “Computed Value” line of the property definition table”: each text has the steps for its properties
+
+  operation TheComputedValueByItsLine(value, element, property)
+    if property is "font-size" then return TheComputedFontSize(value, element)
+    if property is "font-weight" then return TheComputedFontWeight(value, element)
+    if property is "display" then return TheComputedDisplay(value, element)
+    if property is "float" then return TheComputedFloat(value, element)
+    if property is "line-height" then return TheComputedLineHeight(value, element)
+    if property is "overflow-x" or property is "overflow-y" then return TheComputedOverflow(value, element, property)
+    if IsALineWidth(property) is true then return TheComputedLineWidth(value, element, property)
+    return TheComputedValueOfASpecifiedValue(value, element, property)

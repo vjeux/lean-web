@@ -57,7 +57,7 @@ def saidOf (over : Over) : Json := match over.stop with
   | _ => .obj [("stopped", .str over.why)]
 
 /-- The answer to a request whose files are on the disk. -/
-def answerServed (R : Ready) (request : Json) : IO Json := do
+def answerServed (R : Ready) (begun : Thunk (Except Over Live)) (request : Json) : IO Json := do
   let asked : Except String (String × List (String × String) × String × Nat) := do
     request.only ["page", "served", "expression", "steps"]
     let served ← (← request.get "served" Json.arr?).mapM fun one => match one with
@@ -66,21 +66,23 @@ def answerServed (R : Ready) (request : Json) : IO Json := do
     return (← request.get "page" Json.str?, served, ← request.get "expression" Json.str?, ← request.get "steps" Json.nat?)
   let (html, served, expression, steps) ← IO.ofExcept asked
   let routes ← served.mapM fun (path, file) => return routeOf (root ++ path) (typeOf file) (← IO.FS.readBinFile file)
-  return match Page.openAt R (root ++ "index.html") html routes (budget := steps) with
+  return match Page.openAt R (root ++ "index.html") html routes (budget := steps) (first := begun.get) with
   | .error over => saidOf over
   | .ok { over := some over, .. } => saidOf over
   | .ok { live, .. } => match live.run R expression with
     | .error over => saidOf over
     | .ok (t, v, _) => if Nat.beq t n%"normal" then .obj [("gives", .str (textOf v))] else .obj [("stopped", .str s!"throws {(Host.Test.describe live.store v).1}")]
 
-def answer (R : Ready) (request : Json) : Except String Json := do
-  request.only ["files"]
+def answer (R : Ready) (begun : Thunk (Except Over Live)) (each : Thunk (Except String Ready)) (request : Json) : Except String Json := do
+  request.only ["files", "keeps"]
+  let keeps := (request.field? "keeps").bind Json.bool? != some false
+  let R ← if keeps then pure R else each.get
   let files ← (← request.get "files" Json.arr?).mapM fun file => match file with
     | .arr [.str path, .str type, .str body] => .ok (path, type, body)
     | _ => .error "a file is `[path, type, text]`"
   let (name, _, html) :: _ := files | .error "no page"
   let routes := files.map fun (path, type, body) => routeOf (root ++ path) type body.toUTF8
-  match Page.openAt R (root ++ name) html routes with
+  match Page.openAt R (root ++ name) html routes (first := if keeps then begun.get else Live.new R "Window") with
   | .error why => return saidOf why
   | .ok { over := some why, .. } => return saidOf why
   | .ok { live, .. } => match Page.treeOf R live with
@@ -99,15 +101,18 @@ def main (args : List String) : IO UInt32 := do
     | file :: more => pages := pages ++ [file]; rest := more
     | [] => break
   if args.isEmpty then
-    match Page.ready () with
-    | .ok R => return ← Protocol.serve fun request => if (request.field? "served").isSome then .ok (answerServed R request) else pure <$> answer R request
+    match Page.ready (keeps := true) with
+    | .ok R =>
+      let begun := Thunk.mk fun _ => Page.begun R
+      let each := Thunk.mk fun _ => Page.ready (keeps := false)
+      return ← Protocol.serve fun request => if (request.field? "served").isSome then .ok (answerServed R begun request) else pure <$> answer R begun each request
     | .error why => IO.eprintln why; return 2
   let [page] := pages | IO.eprintln "lean-web-page [--throws] [--eval <expression>] <file>.html"; return 2
   let path : System.FilePath := page
   let some name := path.fileName | IO.eprintln s!"{page} is no file"; return 2
   let folder := path.parent.getD "."
   let folder : System.FilePath := if folder.toString.isEmpty then "." else folder
-  let R ← match Page.ready () with
+  let R ← match Page.ready (keeps := true) with
     | .ok R => pure R
     | .error why => IO.eprintln why; return 2
   let routes ← (← filesBelow folder root).mapM fun (address, file) => return routeOf address (typeOf file) (← IO.FS.readBinFile file)

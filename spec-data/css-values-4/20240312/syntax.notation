@@ -11,15 +11,12 @@ helper component-types: a part of a grammar
   operation AGrammar(kind, name, items)
     return grammar { [[kind]]: kind, [[name]]: name, [[items]]: items, [[least]]: 1, [[most]]: 1, [[commas]]: false, [[range]]: null, [[token]]: null }
 
-# The tree of a grammar is read once, and the agent keeps it in [[grammars]]: many values are held to the same few, and no step changes a tree.
+# The tree of a grammar is read once (`OnceForEachText` of CSS Cascade 5): many values are held to the same few, and no step changes a tree.
 
 prose component-types: Component value types are designated in several ways:
 
   operation TheGrammarOf(text)
-    if #agentRecord() has no field [[grammars]] then set #agentRecord().[[grammars]] = ordered map { [[entries]]: « » }
-    let known = #agentRecord().[[grammars]]
-    if MapHas(known, text) is false then set known[text] = TheGrammarIn(ParseAListOfComponentValues(text))
-    return MapGet(known, text)
+    return OnceForEachText("grammar", text, steps(return TheGrammarIn(ParseAListOfComponentValues(text))))
 
 prose component-combinators: Juxtaposition is stronger than the double ampersand, the double ampersand is stronger than the double bar, and the double bar is stronger than the bar. Thus, the following lines are equivalent:
 

@@ -1,0 +1,48 @@
+# The directions of a box (CSS Writing Modes 4, 6): which physical side is the block-start one and which the inline-start one.
+
+prose logical-directions: The side that comes earlier in the block flow direction, as determined by the writing-mode property: the physical top in horizontal-tb mode, the right in vertical-rl, and the left in vertical-lr.
+
+  operation TheBlockStartSideOf(writingMode)
+    if writingMode is ~horizontal-tb~ then return "top"
+    if writingMode is one of (~vertical-rl~, ~sideways-rl~) then return "right"
+    return "left"
+
+prose logical-directions: The side from which text of the inline base direction would start. For boxes with a used direction value of ltr, this means the line-left side. For boxes with a used direction value of rtl, this means the line-right side.
+
+  operation TheInlineStartSideOf(writingMode, direction)
+    if direction is ~ltr~ then return TheLineLeftSideOf(writingMode)
+    return TheOppositeSideOf(TheLineLeftSideOf(writingMode))
+
+helper line-directions: “The line-relative "left" side of a line box, which is nominally the side from which LTR text would start”: the left in lines that go across, the top in vertical ones, and the bottom in `sideways-lr`, where they go up
+
+  operation TheLineLeftSideOf(writingMode)
+    if writingMode is ~horizontal-tb~ then return "left"
+    if writingMode is ~sideways-lr~ then return "bottom"
+    return "top"
+
+helper logical-directions: Bookkeeping for the sides of a box: the block-start and the inline-start one by the computed values of an element
+
+  operation TheWritingModeOf(element)
+    let mode = TheComputedValueOf(element, "writing-mode")
+    return writing mode { [[block-start]]: TheBlockStartSideOf(mode), [[inline-start]]: TheInlineStartSideOf(mode, TheComputedValueOf(element, "direction")) }
+
+prose principal-flow: As a special case for handling HTML documents, if the root element has a `body` child element, the used value of the of writing-mode and direction properties on root element are taken from the computed writing-mode and direction of the first such child element instead of from the root element's own values. The UA may also propagate the value of text-orientation in this manner. Note that this does not affect the computed values of writing-mode, direction, or text-orientation of the root element itself.
+
+  operation ThePrincipalDirectionOf(document)
+    return TheComputedValueOf(TheElementThatGivesTheWritingMode(document), "direction")
+
+helper principal-flow: “the computed writing-mode and direction of the first such child element instead of from the root element's own values”; “when any containments are active on either the HTML html or body elements, propagation of properties from the body element to the initial containing block, the viewport, or the canvas background, is disabled” (CSS Containment 2, 2)
+
+  operation TheElementThatGivesTheWritingMode(document)
+    let root = DocumentElement(document)
+    if IsAnHTMLElementNamed(root, "html") is false or HasAnyContainment(root) is true then return root
+    for each child in root.[[children]]
+      if IsAnHTMLElementNamed(child, "body") is true then
+        if HasAnyContainment(child) is true then return root else return child
+    return root
+
+helper principal-flow: “any containments are active”: whether `contain` has any value but `none`, with which “no containment effects applied”
+
+  operation HasAnyContainment(element)
+    let value = TheComputedValueOf(element, "contain")
+    if value is ~none~ or value is a List and #listLength(value) = 1 and value[0] is ~none~ then return false else return true

@@ -1,0 +1,274 @@
+# The style sheets that apply to an element, from all levels (CSS Cascade 5, 6.1 and 6.2).
+
+helper filtering: “a style sheet that currently applies to this document”: those of the user agent, its presentational hints, and those of each tree around the element, the document's first, and of the shadow tree that the element has
+
+  operation TheStyleSheetsThatApplyAround(element)
+    let out = #listConcat(TheStyleSheetsOfTheUserAgentIn(element.[[node document]]), « »)
+    let roots = « »
+    let root = Root(element)
+    while root is an Object with slot [[ShadowRoot]]
+      #prepend(root, roots)
+      set root = Root(root.[[host]])
+    #prepend(root, roots)
+    if element.[[shadow root]] is not null then #append(element.[[shadow root]], roots)
+    let context = 0
+    for each tree in roots
+      for each sheet in TheStyleSheetsOfATree(tree, context) do #append(sheet, out)
+      set context = context + 1
+    return out
+
+helper cascade-context: “tree contexts are considered to be nested in shadow-including tree order”: how many shadow trees are around the tree of an element
+
+  operation TheNumberOfShadowTreesAround(element)
+    let number = 0
+    let root = Root(element)
+    while root is an Object with slot [[ShadowRoot]]
+      set number = number + 1
+      set root = Root(root.[[host]])
+    return number
+
+prose cascading-origins: Conforming user agents must apply a default style sheet (or behave as if they did). A user agent's default style sheet should present the elements of the document language in ways that satisfy general presentation expectations for the document language (e.g., for visual browsers, the EM element in HTML is presented using an italic font). See e.g. the HTML user agent style sheet.
+
+  operation TheStyleSheetsOfTheUserAgentIn(document)
+    let known = WhatIsKnownOf(document)
+    if known has field [[style sheets of the user agent]] then return known.[[style sheets of the user agent]]
+    let given = TheStyleSheetsOfTheUserAgentFor(document)
+    let kept = OnceForEachText("style sheets of the user agent", TheNamesOfTheStyleSheetsIn(given), steps(return TheStyleSheetsThatNobodyChanges(given)))
+    let out = « »
+    for each one in kept
+      let sheet = #copy(one)
+      set sheet.[[root]] = document
+      #append(sheet, out)
+    set known.[[style sheets of the user agent]] = out
+    return out
+
+helper cascade-origin-ua: Bookkeeping for speed: what tells the style sheets for one document from those for another: where each stands in its text, with a sign for the presentational hints
+
+  operation TheNamesOfTheStyleSheetsIn(given)
+    let names = ""
+    for each one in given
+      set names = #stringConcat(names, one.[[unit]])
+      if one.[[origin]] is ~user agent~ then set names = #stringConcat(names, " ") else set names = #stringConcat(names, "* ")
+    return names
+
+helper cascade-origin-ua: Bookkeeping for speed: these style sheets with their origins, in no document yet
+
+  operation TheStyleSheetsThatNobodyChanges(given)
+    let out = « »
+    for each one in given
+      let sheet = #copy(TheStyleSheetWrittenAs(one.[[text]]))
+      set sheet.[[origin]] = one.[[origin]]
+      #append(sheet, out)
+    return out
+
+helper cascade-origin-ua: Bookkeeping for the cascade: a style sheet with its origin, its context and its tree
+
+  operation ACascadingStyleSheet(rules, origin, context, root, sheet)
+    return cascading style sheet { [[rules]]: rules, [[origin]]: origin, [[context]]: context, [[root]]: root, [[layer]]: « », [[style sheet]]: sheet, [[layer order]]: null, [[selector context]]: null, [[can have layers]]: CanHaveLayers(rules), [[index]]: null }
+
+helper cascade-origin-ua: Bookkeeping for speed: whether there is an `@layer` or an `@import` among some rules or in one of them, also in a style rule (CSS Nesting 1, 3.3), without which a style sheet declares no layer
+
+  operation CanHaveLayers(rules)
+    for each rule in rules
+      if rule is an at rule and IsAnASCIICaseInsensitiveMatchForOneOf(rule.[[name]], « "layer", "import" ») is true then return true
+      if rule is an at rule or rule is a qualified rule then
+        if rule.[[child rules]] is not ~none~ and CanHaveLayers(rule.[[child rules]]) is true then return true
+    return false
+
+helper layer-ordering: “The namespace prefix is declared only within the style sheet in which its @namespace rule appears” (CSS Namespaces 3, 3.2): the namespaces for the selectors of a style sheet
+
+  operation TheSelectorContextOf(sheet)
+    if sheet.[[selector context]] is null then set sheet.[[selector context]] = ASelectorContext(TheNamespacesDeclaredBy(sheet.[[rules]]))
+    return sheet.[[selector context]]
+
+helper cascade-origin-author: Bookkeeping for speed: a style sheet by its text, with all that depends on the text alone. Nobody can reach these rules, so that no step changes them; who takes one makes a copy of the Record and says there whose it is
+
+  operation TheStyleSheetWrittenAs(text)
+    return OnceForEachText("style sheet", text, steps(return AStyleSheetThatNobodyChanges(text)))
+
+helper cascade-origin-author: Bookkeeping for speed: the style sheet that a text gives, in no document yet, with its index
+
+  operation AStyleSheetThatNobodyChanges(text)
+    let sheet = ACascadingStyleSheet(RulesThatNobodyChanges(ParseAStylesheet(text).[[rules]]), ~author~, 0, null, null)
+    set sheet.[[index]] = TheIndexOfTheRulesOf(sheet)
+    return sheet
+
+helper cascade-origin-author: Bookkeeping for speed: rules that keep what they give: their selectors and the longhands of their declarations depend on the text of the style sheet alone, with the place of a rule in it and the namespaces that it declares
+
+  operation RulesThatNobodyChanges(rules)
+    for each rule in rules
+      if rule is a List then perform DeclarationsThatNobodyChanges(rule)
+      else if rule is a nested declarations rule then perform DeclarationsThatNobodyChanges(rule.[[declarations]])
+      else
+        if rule is a qualified rule then
+          set rule.[[kept with it]] = what a rule gives { [[selectors]]: null }
+          perform DeclarationsThatNobodyChanges(rule.[[declarations]])
+        if rule.[[child rules]] is not ~none~ then perform RulesThatNobodyChanges(rule.[[child rules]])
+    return rules
+
+helper cascade-origin-author: Bookkeeping for speed: declarations that keep what they give
+
+  operation DeclarationsThatNobodyChanges(declarations)
+    for each declaration in declarations do set declaration.[[kept with it]] = what a declaration gives { [[longhand declarations]]: null }
+    return ~unused~
+
+helper cascade-origin-author: “The author specifies style sheets for a source document according to the conventions of the document language”: those of the `style` elements of a tree, by HTML's steps to update a `style` block (§4.2.6). One of a `link` element, and one that a script adds, come with the style sheet objects of CSSOM
+
+  operation TheStyleSheetsOfATree(root, context)
+    let known = WhatIsKnownOf(root)
+    if known has field [[style sheets]] then return known.[[style sheets]]
+    let out = « »
+    for each element in TheElementsOfATree(root)
+      if IsAnHTMLElementNamed(element, "link") is true and IsALinkToAStyleSheet(element) is true then perform StopAtWhatIsNotWritten("<link rel=stylesheet>")
+      if IsAStyleElementWithCSS(element) is true and Root(element) is root and DoesItsMediaAttributeMatch(element) is true then
+        let sheet = #copy(TheStyleSheetWrittenAs(ChildTextContent(element)))
+        set sheet.[[context]] = context
+        set sheet.[[root]] = root
+        set sheet.[[style sheet]] = element
+        #append(sheet, out)
+    set known.[[style sheets]] = out
+    return out
+
+helper cascade-origin-author: a stop by its name: whether a `link` element asks for a style sheet (HTML §4.6.8.23), which no steps here get
+
+  operation IsALinkToAStyleSheet(element)
+    if HasContentAttribute(element, "href") is false or HasContentAttribute(element, "rel") is false then return false
+    if SplitOnASCIIWhitespace(AsciiLowercase(AttributeValue(element, "rel"))) contains "stylesheet" then return true else return false
+
+helper cascade-origin-author: “The user agent must apply the styles when the `media` attribute's value matches the environment and the other relevant conditions apply, and must not apply them otherwise” (HTML §4.2.6)
+
+  operation DoesItsMediaAttributeMatch(element)
+    if HasContentAttribute(element, "media") is false then return true
+    return DoesAMediaQueryListMatch(ParseAMediaQueryList(ParseAListOfComponentValues(AttributeValue(element, "media"))), element.[[node document]])
+
+helper cascade-origin-author: “If element's `type` attribute is present and its value is neither the empty string nor an ASCII case-insensitive match for "text/css", then return” (HTML §4.2.6)
+
+  operation IsAStyleElementWithCSS(element)
+    if IsAnHTMLElementNamed(element, "style") is false and IsAnSVGElementNamed(element, "style") is false then return false
+    let type = AttributeWith(element, null, "type")
+    if type is null or type.[[value]] is "" then return true
+    return IsAnASCIICaseInsensitiveMatch(type.[[value]], "text/css")
+
+helper filtering: Bookkeeping for speed: the rules of a style sheet that can apply to an element: those that stand in the index under one of its names, and those that stand there under none, in the order that they have in the style sheet. None that matches is left out: a selector that asks for a name matches only what has it. The suite `pages` runs once more with all rules in the place of these, and has to show the same
+
+  operation TheRulesThatCanApplyTo(element, sheet)
+    if sheet.[[index]] is null then set sheet.[[index]] = TheIndexOfTheRulesOf(sheet)
+    let found = sheet.[[index]].[[under no name]]
+    for each name in TheNamesForTheIndexOf(element)
+      if MapHas(sheet.[[index]].[[by their names]], name) is true then set found = TheTwoInTheirOrder(found, MapGet(sheet.[[index]].[[by their names]], name))
+    let rules = « »
+    for each one in found do #append(one.[[rule]], rules)
+    return rules
+
+helper filtering: Bookkeeping for speed: the index of a style sheet: each rule with its place, under a name that each of its selectors asks for, or under no name
+
+  operation TheIndexOfTheRulesOf(sheet)
+    let index = index record { [[by their names]]: ordered map { [[entries]]: « » }, [[under no name]]: « » }
+    for each i in IndicesOf(sheet.[[rules]])
+      let one = rule in its place { [[rule]]: sheet.[[rules]][i], [[place]]: i }
+      if IsARuleForNoElement(one.[[rule]]) is true then let names = « » else let names = TheNamesThatARuleAsksFor(one.[[rule]], TheSelectorContextOf(sheet))
+      if names is ~no name~ then #append(one, index.[[under no name]])
+      else
+        for each name in names
+          if MapHas(index.[[by their names]], name) is false then set index.[[by their names]][name] = « »
+          #append(one, MapGet(index.[[by their names]], name))
+    return index
+
+helper filtering: Bookkeeping for speed: whether a rule is an at-rule that gives nothing to any element, such as `@namespace` and `@font-face`: none of those that are gone through for an element
+
+  operation IsARuleForNoElement(rule)
+    if rule is not an at rule then return false
+    if « "import", "layer", "scope" » contains AsciiLowercase(rule.[[name]]) then return false
+    if IsAConditionalGroupRule(rule) is true or IsARuleThatChangesValues(rule.[[name]]) is true then return false else return true
+
+helper filtering: Bookkeeping for speed: whether the condition of a conditional group rule is true, worked out once for a question and a document, but for one that “can evaluate differently for different elements in the document”
+
+  operation IsTheConditionTrueFor(rule, element)
+    if IsAnElementSensitiveRule(rule) is true then return IsTheConditionOfARuleTrue(rule, element)
+    let known = WhatIsKnownOf(rule)
+    let document = element.[[node document]]
+    if known has no field [[condition]] or known.[[condition]].[[document]] is not document then set known.[[condition]] = what a question finds { [[document]]: document, [[isTrue]]: IsTheConditionOfARuleTrue(rule, element) }
+    return known.[[condition]].[[isTrue]]
+
+helper filtering: Bookkeeping for speed: the names of which an element has to have one for a rule to apply to it, or ~no name~ where that can't be said: for an at-rule, a rule with others inside of it, and one of whose selectors asks for no name
+
+  operation TheNamesThatARuleAsksFor(rule, context)
+    if rule is not a qualified rule or not #isEmpty(TheRulesIn(rule.[[child rules]])) then return ~no name~
+    let names = « »
+    for each selector in TheSelectorsOfARule(rule, null, false, context)
+      let name = TheNameThatASelectorAsksFor(selector)
+      if name is ~no name~ then return ~no name~
+      if names does not contain name then #append(name, names)
+    return names
+
+helper filtering: Bookkeeping for speed: the id, a class or the type that the last compound selector asks for, in small letters, since a document in quirks mode compares ids and classes without regard to case, and HTML the names of its elements. A pseudo-element stands at another element than the one that is asked for
+
+  operation TheNameThatASelectorAsksFor(selector)
+    if selector.[[item]] is not ~valid~ then return ~no name~
+    let unit = #last(selector.[[units]])
+    if not #isEmpty(unit.[[pseudo-elements]]) then return ~no name~
+    for each one in unit.[[simple]]
+      if one is an ID selector then return #stringConcat("#", AsciiLowercase(one.[[value]]))
+    for each one in unit.[[simple]]
+      if one is a class selector then return #stringConcat(".", AsciiLowercase(one.[[value]]))
+    if unit.[[type]] is ~none~ or unit.[[type]].[[name]] is ~any~ then return ~no name~
+    return AsciiLowercase(unit.[[type]].[[name]])
+
+helper filtering: Bookkeeping for speed: the names of an element, as the index has them, once for a question
+
+  operation TheNamesForTheIndexOf(element)
+    let known = WhatIsKnownOf(element)
+    if known has field [[names for the index]] then return known.[[names for the index]]
+    let names = « AsciiLowercase(element.[[local name]]) »
+    let attribute = AttributeWith(element, null, "id")
+    if attribute is not null then #append(#stringConcat("#", AsciiLowercase(attribute.[[value]])), names)
+    for each name in ClassesOf(element)
+      let one = #stringConcat(".", AsciiLowercase(name))
+      if names does not contain one then #append(one, names)
+    set known.[[names for the index]] = names
+    return names
+
+helper filtering: Bookkeeping for speed: two lists of rules in their places as one, where a rule of both comes once
+
+  operation TheTwoInTheirOrder(first, second)
+    if #isEmpty(first) then return second
+    let out = « »
+    let (i, j) = « 0, 0 »
+    while i < #listLength(first) or j < #listLength(second)
+      if j = #listLength(second) or i < #listLength(first) and first[i].[[place]] < second[j].[[place]] then
+        #append(first[i], out)
+        set i = i + 1
+      else
+        if i < #listLength(first) and first[i].[[place]] = second[j].[[place]] then set i = i + 1
+        #append(second[j], out)
+        set j = j + 1
+    return out
+
+helper layer-ordering: Bookkeeping for speed: the order of the layers for a style sheet, which is made once for each question
+
+  operation TheLayersFor(sheet, sheets)
+    if sheet.[[layer order]] is null then set sheet.[[layer order]] = TheLayerOrderOf(sheet, sheets)
+    return sheet.[[layer order]]
+
+helper filtering: Bookkeeping for speed: the selectors of a rule, which are read once with a text, or else once for a question. The rule around it, whether it is in an `@scope` rule, and the namespaces are always the same for one rule, since they go with its place in its style sheet
+
+  operation TheSelectorsOfARule(rule, around, isInAScope, context)
+    if rule is not a qualified rule then return TheSelectorsOfAStyleRuleWithin(rule, around, isInAScope, context)
+    if rule has field [[kept with it]] then
+      let kept = rule.[[kept with it]]
+      if kept.[[selectors]] is null then set kept.[[selectors]] = TheSelectorsOfAStyleRuleWithin(rule, around, isInAScope, context)
+      return kept.[[selectors]]
+    let known = WhatIsKnownOf(rule)
+    if known has no field [[selectors]] then set known.[[selectors]] = TheSelectorsOfAStyleRuleWithin(rule, around, isInAScope, context)
+    return known.[[selectors]]
+
+helper filtering: Bookkeeping for speed: what a declaration gives to the longhands, which is worked out once for a question
+
+  operation TheLonghandsGivenBy(declaration)
+    if declaration has field [[kept with it]] then
+      let kept = declaration.[[kept with it]]
+      if kept.[[longhand declarations]] is null then set kept.[[longhand declarations]] = TheLonghandDeclarationsOf(declaration)
+      return kept.[[longhand declarations]]
+    let known = WhatIsKnownOf(declaration)
+    if known has no field [[longhand declarations]] then set known.[[longhand declarations]] = TheLonghandDeclarationsOf(declaration)
+    return known.[[longhand declarations]]

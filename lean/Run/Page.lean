@@ -113,33 +113,49 @@ def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%
   .perform 2 (.call n%"Idl.GiveADocument" [var n%"global"]),
   .return_ 3 unused]
 
+/-- How large the window is that shows the page, in CSS pixels: 800 to 600, as a test of WPT has it at least. -/
+def theSizeOfTheWindow : Alg := operation n%"TheSizeOfTheWindow" [] [.return_ 1 (.list [.lit (.math 800 1), .lit (.math 600 1)])]
+
+/-- HTML §7.3.1.3, where no navigable is inside of another one. -/
+def theTopLevelTraversable : Alg := operation n%"TopLevelTraversableOf" [n%"navigable"] [.return_ 1 (var n%"navigable")]
+
+/-- HTML §6.6.3: no step here gives the focus to anything yet, so the chain has the viewport of the page alone, for which no element stands. -/
+def noFocus : Alg := operation n%"CurrentFocusChain" [n%"traversable"] [.return_ 1 (.list [])]
+
 /-- What a program of a page has in the place of the texts' own. -/
 def inThePlaceOfTheTexts : List Alg := [fetch, spinTheEventLoop]
 
 /-- HTML is written for ES2026, whose operation ModuleRequestsEqual has another name in Deferred Imports Evaluation (`docs/spec-issues/another-name-for-module-requests-equal.md`). -/
 def moduleRequestsEqual : Alg := operation n%"ModuleRequestsEqual" [n%"left", n%"right"] [.return_ 1 (.call n%"ModuleRequestsKeyEqual" [var n%"left", var n%"right"])]
 
-/-- What it has besides: the steps above, and what of its host nobody else names. -/
-def besideTheTexts : List Alg := [printAll, takeTheAnswer, openAPage, theTreeOfThePage, moduleRequestsEqual, atomic n%"WaitForAnAnswer" [n%"method", n%"url", n%"steps"]]
+/-- `OnceForEachText` without what it keeps (CSS Cascade 5, `kept.notation`): the steps run each time. A page shows the same with it, only later. -/
+def eachTime : Alg := operation n%"OnceForEachText" [n%"name", n%"text", n%"steps"] [.return_ 1 (.apply (var n%"steps") [])]
 
-/-- The language of a page: ES2026 with the texts that came after it, as browsers have it. WebAssembly's modules in a graph are written for it: they ask for the source of a module (Source Phase Imports) and for a namespace by its phase
+/-- `TheRulesThatCanApplyTo` without its index (`sheets.notation` there): all rules of a style sheet, so that each selector is held against each element. A page shows the same with it, too. -/
+def allRules : Alg := operation n%"TheRulesThatCanApplyTo" [n%"element", n%"sheet"] [.return_ 1 (.field (var n%"sheet") n%"rules")]
+
+/-- What it has besides: the steps above, and what of its host nobody else names. -/
+def besideTheTexts : List Alg := [printAll, takeTheAnswer, openAPage, theTreeOfThePage, readTheStyleSheets, theSizeOfTheWindow, theTopLevelTraversable, noFocus, moduleRequestsEqual, atomic n%"WaitForAnAnswer" [n%"method", n%"url", n%"steps"]]
+
+/-- The language of a page: ES2026 with the texts that came after it, as browsers have it. WebAssembly's modules in a graph are written for it: they ask for the source of a module (Source Phase Imports) and for a namespace whose module runs later
 (Deferred Imports Evaluation). -/
 def language : Program := Ecma.Gen.Es2026.AnnexB.Next.Later.program
 
 /-- The programs of the texts for a page. -/
-def webs : List Program := (Interfaces.websFor language).map fun p => { p with members := .leaf, algs := .ofEntries (p.algs.toList.filter fun (id, _) => !inThePlaceOfTheTexts.any (·.id == id)) }
+def webs (own : List Alg := inThePlaceOfTheTexts) : List Program := (Interfaces.websFor language).map fun p => { p with members := .leaf, algs := .ofEntries (p.algs.toList.filter fun (id, _) => !own.any (·.id == id)) }
 
 /-- The shell of a window with the steps of a page, or the name of a stand-in that two of them have. -/
-def shell : Except String Program := do
-  let isDefined (id : AlgId) : Bool := webs.any (·.algs.contains id) || Interfaces.shell.algs.contains id
-  let own := inThePlaceOfTheTexts ++ besideTheTexts.filter fun a => !isDefined a.id
+def shell (place : List Alg := inThePlaceOfTheTexts) : Except String Program := do
+  let isDefined (id : AlgId) : Bool := (webs place).any (·.algs.contains id) || Interfaces.shell.algs.contains id
+  let own := place ++ besideTheTexts.filter fun a => !isDefined a.id
   return { Interfaces.shell with
     algs := ← withoutTwice ((Interfaces.shell.algs.toList.filter fun (id, _) => !own.any (·.id == id)) ++ own.map fun a => (a.id, a))
     fills := Interfaces.shell.fills.filter (·.id != defineGlobalProperties.id) ++ [defineGlobalProperties] }
 
-/-- The program of a page, made when somebody asks for it (`Interfaces.ready`). -/
-def ready (_ : Unit) : Except String Ready := do
-  match Program.link (language :: (← shell) :: webs) with
+/-- The program of a page, made when somebody asks for it (`Interfaces.ready`). Without `keeps`, no value that depends on a text alone is kept (`eachTime`), and every rule is asked for (`allRules`). -/
+def ready (keeps : Bool) : Except String Ready := do
+  let place := if keeps then inThePlaceOfTheTexts else eachTime :: allRules :: inThePlaceOfTheTexts
+  match Program.link (language :: (← shell place) :: webs place) with
   | .error (.definedTwice n) => .error s!"{Name.toString n} is defined twice"
   | .error (.notDeclared n) => .error s!"{Name.toString n} is not declared"
   | .ok p => .ok { program := lower p EcmaParse.Es2026.AnnexB.Next.Later.edition.ops, source := ← sourceOf p.algs }
@@ -222,9 +238,14 @@ def takeTurns (R : Ready) (budget : Nat) (watched : Bool) : Nat → Live → Ope
     | .ok (_, live) => takeTurns R budget watched most live
     | .error over => { live, over := some over }
 
-/-- Open a page, with the routes of its server, and take turns until it is idle. -/
-def openAt (R : Ready) (address html : String) (server : List Web.Route) (budget : Nat := Interfaces.budget) (most : Nat := turns) (watched : Bool := false) : Except Over Opened := do
+/-- What every page begins with: a realm with a window, where the style sheets of HTML have been read. -/
+def begun (R : Ready) : Except Over Live := do
   let live ← Live.new R "Window"
+  return (← perform R live n%"Page.ReadTheStyleSheets" [live.context] budget).2
+
+/-- Open a page, with the routes of its server, and take turns until it is idle. Who opens many gives each what they begin with, which is made once. -/
+def openAt (R : Ready) (address html : String) (server : List Web.Route) (budget : Nat := Interfaces.budget) (most : Nat := turns) (watched : Bool := false) (first : Except Over Live := Live.new R "Window") : Except Over Opened := do
+  let live ← first
   let live := { live with state := { live.state with page := { live.state.page with server } } }
   let (_, live) ← perform R live n%"Page.Open" [live.context, .str (M.strLit (.ofString address)), .str (M.strLit (.ofString html))] budget
   return takeTurns R budget watched most live

@@ -1,0 +1,145 @@
+# The display type of an element (CSS Display 4, 2). A Record `display type` has the [[outer]] and the [[inner]] one, [[list item]], and [[keyword]] for what stands alone: a layout-internal type such as
+# ~table-row~, ~none~ and ~contents~.
+
+helper the-display-properties: the display type that a value of `display` stands for, “Full display” in the table of this section
+
+  operation TheDisplayTypeIn(value)
+    if value is not a List then return TheDisplayTypeOfAKeyword(value)
+    if #listLength(value) = 1 and value[0] is a List then return TheDisplayTypeIn(value[0])
+    let type = ADisplayType(null, null)
+    for each one in value
+      if one is one of (~block~, ~inline~, ~run-in~) then set type.[[outer]] = one
+      else if one is ~list-item~ then set type.[[list item]] = true
+      else if one is one of (~flow~, ~flow-root~, ~table~, ~flex~, ~grid~, ~ruby~, ~math~, ~grid-lanes~) then set type.[[inner]] = one
+      else return TheDisplayTypeOfAKeyword(one)
+    return WithTheOmittedTypes(type)
+
+helper the-display-properties: Bookkeeping for display types: “the inner display type” and “the outer display type” in a Record
+
+  operation ADisplayType(outer, inner)
+    return display type { [[outer]]: outer, [[inner]]: inner, [[list item]]: false, [[keyword]]: null }
+
+prose outer-role: If a <display-outside> value is specified but <display-inside> is omitted, the element's inner display type defaults to flow.
+
+  operation WithTheOmittedTypes(type)
+    if type.[[inner]] is null then set type.[[inner]] = ~flow~
+    if type.[[outer]] is null then set type.[[outer]] = TheOuterTypeWithout(type.[[inner]])
+    return type
+
+prose inner-model: If a <display-inside> value is specified but <display-outside> is omitted, the element's outer display type defaults to block—​except for ruby, which defaults to inline.
+
+  operation TheOuterTypeWithout(inner)
+    if inner is ~ruby~ or inner is ~math~ then return ~inline~ else return ~block~
+
+prose legacy-display: Computes to inline flow-root.
+
+  operation TheDisplayTypeOfAKeyword(keyword)
+    if keyword is ~inline-block~ then return ADisplayType(~inline~, ~flow-root~)
+    if keyword is ~inline-table~ then return ADisplayType(~inline~, ~table~)
+    if keyword is ~inline-flex~ then return ADisplayType(~inline~, ~flex~)
+    if keyword is ~inline-grid~ then return ADisplayType(~inline~, ~grid~)
+    if keyword is ~inline-grid-lanes~ then return ADisplayType(~inline~, ~grid-lanes~)
+    if keyword is one of (~block~, ~inline~, ~run-in~) then return ADisplayType(keyword, ~flow~)
+    if keyword is one of (~flow~, ~flow-root~, ~table~, ~flex~, ~grid~, ~ruby~, ~math~, ~grid-lanes~) then return ADisplayType(TheOuterTypeWithout(keyword), keyword)
+    let type = ADisplayType(null, null)
+    if keyword is ~list-item~ then
+      set type.[[list item]] = true
+      return WithTheOmittedTypes(type)
+    set type.[[keyword]] = keyword
+    return type
+
+helper the-display-properties: the value for a display type: “Short display” in the table of this section for its “Full display”
+
+  operation TheValueOfADisplayType(type)
+    if type.[[keyword]] is not null then return « type.[[keyword]] »
+    let outer = type.[[outer]]
+    let inner = type.[[inner]]
+    if type.[[list item]] is true then return TheValueOfAListItem(outer, inner)
+    if outer is TheOuterTypeWithout(inner) then
+      if inner is ~flow~ then return « outer » else return « inner »
+    if inner is ~flow~ then return « outer »
+    if outer is ~inline~ then
+      for each tuple (one, legacy) in « « ~flow-root~, ~inline-block~ », « ~table~, ~inline-table~ », « ~flex~, ~inline-flex~ », « ~grid~, ~inline-grid~ », « ~grid-lanes~, ~inline-grid-lanes~ » »
+        if inner is one then return « legacy »
+    return « outer, inner »
+
+helper list-items: the same for a list item: “list-item” for “block flow list-item”, and “inline list-item” for “inline flow list-item”
+
+  operation TheValueOfAListItem(outer, inner)
+    let value = « »
+    if outer is not ~block~ then #append(outer, value)
+    if inner is not ~flow~ then #append(inner, value)
+    #append(~list-item~, value)
+    return value
+
+# Blockification (2.7), and what `display` computes to.
+
+helper blockify: “sets the box's computed outer display type to block”, which has no effect on `none` and `contents`; the inner type of a layout-internal one becomes `flow`, and an inline block becomes a block (2.7)
+
+  operation BlockifiedDisplayType(type)
+    if type.[[keyword]] is ~none~ or type.[[keyword]] is ~contents~ then return type
+    if type.[[keyword]] is not null then return ADisplayType(~block~, ~flow~)
+    let out = #copy(type)
+    set out.[[outer]] = ~block~
+    if type.[[outer]] is ~inline~ and type.[[inner]] is ~flow-root~ then set out.[[inner]] = ~flow~
+    return out
+
+prose root: The root element's display type is always blockified, and its principal box always establishes an independent formatting context. This box's containing block is the initial containing block.
+
+  operation TheComputedDisplay(value, element)
+    if IsForcedToComputeToNone(element) is true then return « ~none~ »
+    if IsAnHTMLElementNamed(element, "frameset") is true then
+      note "HTML §15.6 renders it “as a box with the height and width of the viewport”. Against appendix B here, and as all three browsers have it, `display` is `block` for it whatever it is given (DIFFERENCES.md)."
+      return « ~block~ »
+    let type = TheDisplayTypeIn(value)
+    let isRoot = false
+    if DocumentElement(element.[[node document]]) is element then set isRoot = true
+    if isRoot is true and type.[[keyword]] is ~contents~ then return « ~block~ »
+    if type.[[keyword]] is ~none~ or type.[[keyword]] is ~contents~ and IsNotEntirelyControlledByCSS(element) is true then return « ~none~ »
+    if isRoot is true or IsTheDisplayOfAnElementBlockified(element) is true then set type = BlockifiedDisplayType(type)
+    return TheValueOfADisplayType(type)
+
+helper blockify: “making a box out-of-flow causes it to blockify” (glossary; CSS 2, 9.7), and “If the computed display value of an element's nearest ancestor element (skipping display:contents ancestors) is grid or inline-grid, the element's own display value is blockified” (CSS Grid Layout 2, 6.1), as with `flex` and `inline-flex` (CSS Flexible Box Layout 1, 4)
+
+  operation IsTheDisplayOfAnElementBlockified(element)
+    if TheComputedValueOf(element, "position") is one of (~absolute~, ~fixed~) or TheComputedValueOf(element, "float") is not ~none~ then return true
+    let parent = TheElementToInheritFrom(element)
+    while parent is not null and IsAnElement(parent) is true
+      let type = TheDisplayTypeIn(TheComputedValueOf(parent, "display"))
+      if type.[[keyword]] is not ~contents~ then
+        if type.[[inner]] is one of (~flex~, ~grid~, ~grid-lanes~) then return true else return false
+      set parent = TheElementToInheritFrom(parent)
+    return false
+
+# `display: contents` on elements that are more than boxes (2.5 and appendix B).
+
+prose box-generation: This value computes to display: none on replaced elements and other elements whose rendering is not entirely controlled by CSS; see Appendix B: Effects of display: contents on Unusual Elements for details.
+
+  operation IsNotEntirelyControlledByCSS(element)
+    if element.[[namespace]] is "http://www.w3.org/1998/Math/MathML" then return true
+    if IsAnSVGElement(element) is true then return IsAnSVGElementWithoutContents(element)
+    return IsAnHTMLElementNamedOneOf(element, « "br", "wbr", "meter", "progress", "canvas", "embed", "object", "audio", "iframe", "img", "video", "frame", "input", "textarea", "select" »)
+
+helper unbox-svg: “An svg element that has CSS box layout (this includes all svg whose parent is an HTML element, as well as document root elements)” and “any other SVG elements”, where `display: contents` “computes to display: none”, and not “All other SVG container elements that are also renderable elements”, “SVG text content child elements” and `use`. Against the text, and as all three browsers have it, `switch` is among the others (DIFFERENCES.md)
+
+  operation IsAnSVGElementWithoutContents(element)
+    if IsAnSVGElementNamed(element, "svg") is true then
+      let parent = element.[[parent]]
+      if parent is not null and IsAnSVGElement(parent) is true and IsAnSVGElementNamed(parent, "foreignObject") is false then return false else return true
+    if element.[[local name]] is one of ("g", "a", "use", "tspan", "textPath") then return false else return true
+
+# Invisible boxes (4).
+
+prose visibility: The generated box is visible, as normal.
+
+  operation IsVisible(element)
+    return WhileNothingChanges(steps(if IsWithinAForceHiddenElement(element) is true or TheComputedValueOf(element, "visibility") is not ~visible~ then return false else return true))
+
+prose visibility: Any boxes generated by the element and its descendants are invisible (regardless of their visibility value).
+
+  operation IsWithinAForceHiddenElement(element)
+    let at = element
+    while at is not null and IsAnElement(at) is true
+      if TheComputedValueOf(at, "visibility") is ~force-hidden~ then return true
+      set at = TheElementToInheritFrom(at)
+    return false

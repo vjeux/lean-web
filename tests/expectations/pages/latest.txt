@@ -12,19 +12,215 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run blocks
+run boxes
+run each-time
 run elements
 run fetching
 run scripts
+run sentences
+run things
 run writing
+
+fail: “010” shows 8 and not -7.671875 at 21 (chromium), -7.671875 and not -7.6666717529296875 at 16 (firefox), 8 and not -7.671875 at 21 (webkit)
+  blocks/10
+
+fail: “084” shows 78 and not 75.34375 at 3 (chromium), 78.390625 and not 78.39999389648438 at 17 (firefox), 78 and not 75.34375 at 3 (webkit)
+  blocks/84
+
+fail: “158” shows 40.609375 and not 31.203125 at 3 (chromium), 40.609375 and not 40.616668701171875 at 3 (firefox), 40.609375 and not 31.203125 at 3 (webkit)
+  blocks/158
+
+fail: “176” shows 406.359375 and not 391.359375 at 10 (chromium), 13 and not 12 at 5 (firefox), 51 and not 47.859375 at 31 (webkit)
+  blocks/176
+
+fail: “310” shows 0 and not 15 at 8 (chromium), 87.203125 and not 110.73333740234375 at 3 (firefox), 12 and not 26 at 35 (webkit)
+  blocks/310
+
+fail: “315” shows 31 and not 39 at 3 (chromium), 31 and not 39 at 3 (firefox), 31 and not 27 at 3 (webkit)
+  blocks/315
+
+fail: “CSS 2 §10.6.7 prose-4: height-float-of-negative-height-by-its-bottom-margin” shows 13 and not 15 at 3 (chromium), 13 and not 15 at 3 (firefox), 13 and not 3 at 3 (webkit)
+  sentences/218
+
+fail: “CSS 2 §10.6.7 prose-4: height-float-of-negative-height-past-a-negative-margin” shows 7 and not 15 at 3 (chromium), 7 and not 15 at 3 (firefox), 7 and not 3 at 3 (webkit)
+  sentences/219
+
+fail: “CSS 2 §10.6.7 prose-4: height-float-of-negative-height-that-has-a-height” shows 13 and not 15 at 3 (chromium), 13 and not 15 at 3 (firefox), 13 and not 3 at 3 (webkit)
+  sentences/220
+
+fail: “CSS 2 §10.6.7 prose-4: height-float-with-a-height-above-the-end” shows 14 and not 15 at 3 (chromium), 14 and not 15 at 3 (firefox), 14 and not 13 at 3 (webkit)
+  sentences/222
 
 fail: “opened in DOMContentLoaded” shows closed and not complete at 2 (chromium), pageshow and not <html><head></head><body>a</body></html> at 8 (firefox), closed and not complete at 2 (webkit)
   writing/48
 
+skip: unsupported: ::after
+  things/30
+
+skip: unsupported: ::before
+  things/4
+  things/85
+
+skip: unsupported: ::marker
+  blocks/144
+  things/11
+  things/13
+
+skip: unsupported: <center>
+  things/40
+
+skip: unsupported: <details>
+  things/8
+
+skip: unsupported: <fieldset>
+  things/9
+
+skip: unsupported: <link rel=stylesheet>
+  things/12
+
+skip: unsupported: <select>
+  sentences/27
+
+skip: unsupported: @container
+  things/42
+
+skip: unsupported: @starting-style
+  things/21
+
 skip: unsupported: CreateANewChildNavigable
+  things/65
   writing/28
+
+skip: unsupported: DialogSetupSteps
+  things/43
+
+skip: unsupported: DoesAnObjectElementShowItsResource
+  things/77
 
 skip: unsupported: FormData
   fetching/11
 
+skip: unsupported: LayOutByTheRulesOf
+  sentences/64
+  things/100
+  things/101
+  things/109
+  things/39
+  things/54
+  things/57
+  things/99
+
+skip: unsupported: LayOutTheLinesOf
+  sentences/1
+  sentences/68
+  things/104
+  things/106
+  things/112
+  things/24
+  things/37
+  things/68
+  things/72
+  things/83
+  things/92
+  things/93
+  things/94
+  things/95
+
+skip: unsupported: MediaQueriesOfAPageWithoutLayout
+  things/98
+
+skip: unsupported: TheAdvanceMeasureOfAGlyph
+  things/49
+
+skip: unsupported: TheDeclaredValuesOfAnimationsOf
+  things/105
+  things/2
+
+skip: unsupported: TheMetricOfTheFirstAvailableFont
+  things/71
+
+skip: unsupported: TheStyleSheetOfAnImport
+  things/67
+
+skip: unsupported: UpdateTheImageData
+  things/66
+
+skip: unsupported: Window.getComputedStyle
+  sentences/188
+  sentences/195
+  sentences/196
+  sentences/197
+  sentences/198
+  sentences/199
+  sentences/200
+  sentences/201
+  sentences/202
+  sentences/203
+  sentences/4
+  sentences/66
+  sentences/67
+
+skip: unsupported: aspect-ratio
+  things/3
+
+skip: unsupported: attr()
+  things/31
+
+skip: unsupported: column-count
+  things/5
+
+skip: unsupported: contain: size
+  things/6
+
+skip: unsupported: content-visibility
+  sentences/87
+  things/61
+  things/7
+
+skip: unsupported: env()
+  things/48
+
+skip: unsupported: get HTMLElement.innerText
+  sentences/69
+
+skip: unsupported: get LinkStyle.sheet
+  things/69
+
 skip: unsupported: get Window.location
   scripts/28
+
+skip: unsupported: height with a keyword
+  things/10
+
+skip: unsupported: margin-trim
+  things/14
+
+skip: unsupported: position: absolute
+  things/1
+  things/53
+
+skip: unsupported: position: relative
+  things/19
+  things/22
+
+skip: unsupported: quirks mode
+  things/18
+
+skip: unsupported: scale
+  things/20
+
+skip: unsupported: shape-outside
+  things/90
+
+skip: unsupported: transform
+  things/25
+
+skip: unsupported: width with a keyword
+  things/27
+
+skip: unsupported: writing-mode
+  things/108
+
+skip: unsupported: zoom
+  things/28

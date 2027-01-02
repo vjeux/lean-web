@@ -1,0 +1,505 @@
+One page for each thing that says where a box is: what the layout of blocks has a rule of its own for, where the browsers differ, and what has no steps yet, where a run stops by the name of it and doesn't give a box as if nothing was asked (spec 002 FR13). Each prints the boxes of its elements as `x y width height`. What hasn't been measured with these pages can still be passed over in silence; the next one is added here.
+
+== absolute
+<!DOCTYPE html><div id=a style="position: absolute; height: 5px; width: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== animation
+<!DOCTYPE html><style>@keyframes k { from, to { height: 20px } } #a { animation: k 100s }</style><div id=a style="min-height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== aspect-ratio
+<!DOCTYPE html><div id=a style="width: 100px; aspect-ratio: 2"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== before
+<!DOCTYPE html><style>#a::before { content: ''; display: block; height: 15px }</style><div id=a></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== columns
+<!DOCTYPE html><div id=a style="column-count: 2"><div style="height: 10px"></div><div id=b style="height: 10px"></div></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== contain-size
+<!DOCTYPE html><div id=a style="contain: size"><div style="height: 20px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== content-visibility
+<!DOCTYPE html><div id=a style="content-visibility: hidden"><div style="height: 20px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== details
+<!DOCTYPE html><details id=a><div style="height: 20px"></div></details><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== fieldset
+<!DOCTYPE html><fieldset id=a><legend style="height: 20px; width: 10px; padding: 0"></legend></fieldset><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== height-stretch
+<!DOCTYPE html><div style="height: 50px"><div id=a style="height: stretch"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== li
+<!DOCTYPE html><ul><li id=a></li></ul><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== link
+<!DOCTYPE html><link rel=stylesheet href="data:text/css,div { padding-top: 3px }"><div id=a style="height: 10px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== list-item
+<!DOCTYPE html><div id=a style="display: list-item"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== margin-trim
+<!DOCTYPE html><div id=a style="margin-trim: block; overflow: hidden"><div style="margin: 9px; height: 5px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== media-print
+<!DOCTYPE html><style>@media print { #a { height: 20px } }</style><div id=a style="min-height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== media-width
+<!DOCTYPE html><style>@media (max-width: 100px) { #a { height: 20px } }</style><div id=a style="min-height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== overflow-scroll
+<!DOCTYPE html><div id=a style="overflow: scroll; height: 30px"><div id=c style="height: 10px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== quirks
+<div id=a style="height: 10px"></div><div id=b style="height: 10%"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== relative
+<!DOCTYPE html><div id=a style="position: relative; left: 5px; top: 7px; height: 10px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== rotate
+<!DOCTYPE html><div style="scale: 2"><div id=a style="height: 10px; width: 50px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== starting-style
+<!DOCTYPE html><style>@starting-style { #a { height: 20px } }</style><div id=a style="min-height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== sticky
+<!DOCTYPE html><div id=a style="position: sticky; top: 30px; height: 10px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== supports
+<!DOCTYPE html><style>@supports (nothing: x) { #a { height: 20px } }</style><div id=a style="min-height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== text
+<!DOCTYPE html><div id=a>x</div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== transform
+<!DOCTYPE html><div id=a style="transform: translate(5px, 7px); height: 10px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== viewport-scrolls
+<!DOCTYPE html><div id=a style="height: 2000px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== width-min
+<!DOCTYPE html><div id=a style="width: min-content; height: 5px"><div style="width: 30px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== zoom
+<!DOCTYPE html><div id=a style="zoom: 2; height: 10px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b, #c')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== address-nav
+<!DOCTYPE html><nav id=a><address><div style="height: 7px"></div></address></nav><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== after-none
+<!DOCTYPE html><style>#a::after { content: none }</style><div id=a><div style="height: 7px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== attr
+<!DOCTYPE html><div id=a data-h=12 style="height: attr(data-h px)"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== auto-margins
+<!DOCTYPE html><div id=a style="width: 100px; height: 5px; margin: 0 auto"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== blockquote
+<!DOCTYPE html><blockquote id=a><div style="height: 7px"></div></blockquote><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== body-attributes
+<!DOCTYPE html><body marginwidth=3 topmargin=4><div id=a style="height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== border-box
+<!DOCTYPE html><div id=a style="box-sizing: border-box; width: 50px; height: 20px; padding: 3px; border: 2px solid"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== border-thin
+<!DOCTYPE html><div id=a style="border: thin dotted"><div style="height: 7px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== br
+<!DOCTYPE html><br id=a><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== calc
+<!DOCTYPE html><div id=a style="width: calc(-10px + 50%); height: calc(2em + 1px)"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== canvas
+<!DOCTYPE html><canvas id=a width=20 height=30 style="display: block"></canvas><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== center
+<!DOCTYPE html><center><div id=a style="width: 50px; height: 5px"></div></center><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== clamp
+<!DOCTYPE html><div id=a style="width: clamp(10px, 50%, 200px); height: max(1em, 3px)"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== container-query
+<!DOCTYPE html><style>#w { container-type: inline-size } @container (width > 10px) { #a { height: 9px } }</style><div id=w><div id=a></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== dialog-open
+<!DOCTYPE html><dialog id=a open><div style="height: 7px"></div></dialog><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== dialog
+<!DOCTYPE html><dialog id=a><div style="height: 7px"></div></dialog><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== dl
+<!DOCTYPE html><dl id=a><dd><div style="height: 7px"></div></dd></dl><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== element-style
+<!DOCTYPE html><div id=a></div><script>document.getElementById('a').style.height = '9px'</script><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== empty-float
+<!DOCTYPE html><div id=a style="float: right"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== env
+<!DOCTYPE html><div id=a style="height: env(nothing, 12px)"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== ex-ch
+<!DOCTYPE html><div id=a style="height: 2ex; width: 3ch"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== figure
+<!DOCTYPE html><figure id=a><div style="height: 7px"></div></figure><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== filter
+<!DOCTYPE html><div id=a style="filter: blur(3px); height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== first-letter
+<!DOCTYPE html><style>#a::first-letter { font-size: 50px }</style><div id=a style="height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== fixed
+<!DOCTYPE html><div id=a style="position: fixed; top: 1px; height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== flex
+<!DOCTYPE html><div id=a style="display: flex"><div style="height: 7px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== float-and-clear
+<!DOCTYPE html><div style="float: left; width: 20px; height: 30px"></div><div id=a style="clear: both; height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== font-size-em
+<!DOCTYPE html><div style="font-size: 2em"><div id=a style="height: 1em"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== grid
+<!DOCTYPE html><div id=a style="display: grid"><div style="height: 7px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== h1
+<!DOCTYPE html><h1 id=a><div style="height: 7px"></div></h1><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== h2-in-section
+<!DOCTYPE html><section><h2 id=a><div style="height: 7px"></div></h2></section><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== has
+<!DOCTYPE html><style>div:has(> div) { padding: 3px }</style><div id=a><div style="height: 7px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== hidden-until-found
+<!DOCTYPE html><div id=a hidden=until-found><div style="height: 7px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== hidden
+<!DOCTYPE html><div id=a hidden style="height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== hr
+<!DOCTYPE html><hr id=a><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== html-styled
+<!DOCTYPE html><style>html { margin: 5px; padding: 3px; border: 1px solid }</style><div id=a style="height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== iframe
+<!DOCTYPE html><iframe id=a></iframe><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== img
+<!DOCTYPE html><img id=a width=20 height=30><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== import
+<!DOCTYPE html><style>@import url("data:text/css,%23a{height:9px}");</style><div id=a></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== inline-block
+<!DOCTYPE html><div id=a style="display: inline-block"><div style="height: 7px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== insert-rule
+<!DOCTYPE html><style id=s></style><div id=a></div><script>document.getElementById('s').sheet.insertRule('#a { height: 9px }')</script><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== layer
+<!DOCTYPE html><style>@layer x { #a { height: 9px } } @layer y { div { height: 4px } }</style><div id=a></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== lh
+<!DOCTYPE html><div id=a style="height: 2lh"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== math
+<!DOCTYPE html><math id=a></math><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== min-height-percent
+<!DOCTYPE html><style>html, body { height: 100%; margin: 0 }</style><div id=a style="min-height: 50%"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== min-over-max
+<!DOCTYPE html><div id=a style="min-width: 90px; max-width: 30px; height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== negative-margin
+<!DOCTYPE html><div id=a style="margin: -3px -4px; height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== noscript
+<!DOCTYPE html><noscript id=a><div style="height: 7px"></div></noscript><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== object
+<!DOCTYPE html><object id=a><div style="height: 7px"></div></object><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== p-empty
+<!DOCTYPE html><p id=a></p><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== percent-height-auto
+<!DOCTYPE html><div><div id=a style="height: 50%"><div style="height: 7px"></div></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== percent-height
+<!DOCTYPE html><div style="height: 40px"><div id=a style="height: 50%"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== percent-margin
+<!DOCTYPE html><div id=a style="margin: 5%"><div style="height: 7px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== popover
+<!DOCTYPE html><div id=a popover><div style="height: 7px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== pre-spaces
+<!DOCTYPE html><div id=a style="white-space: pre">  </div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== pre
+<!DOCTYPE html><pre id=a><div style="height: 7px"></div></pre><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== q
+<!DOCTYPE html><q id=a></q><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== relative-without
+<!DOCTYPE html><div id=a style="position: relative; height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== rem
+<!DOCTYPE html><style>html { font-size: 20px }</style><div id=a style="height: 2rem"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== rtl
+<!DOCTYPE html><div dir=rtl><div id=a style="width: 100px; height: 5px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== shadow
+<!DOCTYPE html><div id=a></div><script>document.getElementById('a').attachShadow({ mode: 'open' }).innerHTML = '<div style="height: 9px"></div>'</script><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== shape-outside
+<!DOCTYPE html><div style="float: left; width: 20px; height: 30px; shape-outside: inset(5px)"></div><div id=a style="overflow: hidden; height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== slot
+<!DOCTYPE html><div id=a><div style="height: 7px"></div></div><script>document.getElementById('a').attachShadow({ mode: 'open' }).innerHTML = '<div style="padding: 2px"><slot></slot></div>'</script><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== span-empty
+<!DOCTYPE html><span id=a></span><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== span-padding
+<!DOCTYPE html><span id=a style="padding: 5px"></span><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== span-with-block
+<!DOCTYPE html><span id=a><div style="height: 7px"></div></span><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== starting-text
+<!DOCTYPE html><div id=a>x</div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== style-by-script
+<!DOCTYPE html><div id=a></div><script>const s = document.createElement('style'); s.textContent = '#a { height: 9px }'; document.head.append(s)</script><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== style-in-body
+<!DOCTYPE html><div id=a></div><style>#a { height: 9px }</style><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== style-media
+<!DOCTYPE html><style media=print>#a { height: 9px }</style><div id=a></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== svg
+<!DOCTYPE html><svg id=a width=20 height=30 style="display: block"></svg><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== table-cell
+<!DOCTYPE html><div id=a style="display: table-cell"><div style="height: 7px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== table
+<!DOCTYPE html><table id=a><tr><td><div style="height: 7px"></div></table><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== template
+<!DOCTYPE html><template id=a></template><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== text-align-center
+<!DOCTYPE html><div style="text-align: center"><div id=a style="width: 50px; height: 5px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== text-size-0
+<!DOCTYPE html><div id=a style="font-size: 0">x</div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== transition
+<!DOCTYPE html><div id=a style="transition: height 1s; height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== unknown-element
+<!DOCTYPE html><my-thing id=a><div style="height: 7px"></div></my-thing><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== var
+<!DOCTYPE html><div style="--h: 12px"><div id=a style="height: var(--h)"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== vertical
+<!DOCTYPE html><div id=a style="writing-mode: vertical-rl; height: 20px"><div style="width: 9px"></div></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== video
+<!DOCTYPE html><video id=a style="display: block"></video><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== visibility
+<!DOCTYPE html><div id=a style="visibility: hidden; height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== vw
+<!DOCTYPE html><div id=a style="width: 10vw; height: 10vh"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== wbr
+<!DOCTYPE html><wbr id=a><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== will-change
+<!DOCTYPE html><div id=a style="will-change: transform; height: 5px"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== z-index
+<!DOCTYPE html><div id=a style="z-index: 3; opacity: 0.5; height: 5px; outline: 3px solid; box-shadow: 0 0 9px red"></div><div id=b style="height: 10px"></div><script>print([...document.querySelectorAll('#a, #b')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', document.documentElement.getBoundingClientRect().height)</script>
+
+== body-hidden-contain
+<!DOCTYPE html><style>body { overflow: hidden; contain: style; margin: 20px }</style><div style="margin: 10px 0; width: 100px; height: 5px"></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== body-rtl-contain-html
+<!DOCTYPE html><style>html { width: 500px; contain: style } body { direction: rtl; width: 300px }</style><div style="margin: 10px 0; width: 100px; height: 5px"></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== body-rtl-contain
+<!DOCTYPE html><style>html { width: 500px } body { direction: rtl; width: 300px; contain: layout }</style><div style="margin: 10px 0; width: 100px; height: 5px"></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== body-rtl-html-ltr
+<!DOCTYPE html><style>html { direction: ltr; width: 500px } body { direction: rtl; width: 300px }</style><div style="margin: 10px 0; width: 100px; height: 5px"></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== body-rtl
+<!DOCTYPE html><style>body { direction: rtl; width: 300px }</style><div style="margin: 10px 0; width: 100px; height: 5px"></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== empty-last--both
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="padding-top: 1px"><div style="height: 3px; margin-bottom: -20px"></div><div style="margin: 10px 0 20px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== empty-last--clamped
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="padding-top: 1px"><div style="margin: -10px 0 -20px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== empty-last
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="padding-top: 1px"><div style="margin: 10px 0 20px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== float-behind-an-empty-one--positive
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="height: 9px"></div><div style="margin: 20px 0"></div><div style="float: left; width: 9px; height: 9px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== float-behind-an-empty-one
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="height: 9px"></div><div style="margin: -20px 0"></div><div style="float: left; width: 9px; height: 9px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== float-in-an-empty-one--and-more
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="height: 9px"></div><div style="margin: -20px 0"><div style="float: left; width: 9px; height: 9px"></div></div><div style="margin-top: 30px; height: 2px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== float-in-an-empty-one
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="height: 9px"></div><div style="margin: -20px 0"><div style="float: left; width: 9px; height: 9px"></div></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== height-percent
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="height: 10%"><div style="margin-bottom: 30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== html-rtl-body-ltr
+<!DOCTYPE html><style>html { direction: rtl; width: 500px } body { direction: ltr; width: 300px }</style><div style="margin: 10px 0; width: 100px; height: 5px"></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== html-rtl
+<!DOCTYPE html><style>html { direction: rtl; width: 300px }</style><div style="margin: 10px 0; width: 100px; height: 5px"></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== max-height-0
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="max-height: 0"><div style="margin-bottom: 30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== max-height-larger
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="max-height: 30px"><div style="margin-bottom: 30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== max-height-smaller
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="max-height: 3px"><div style="margin-bottom: 30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== min-height-between
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="min-height: 20px"><div style="margin-bottom: 30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== min-height-larger
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="min-height: 50px"><div style="margin-bottom: 30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== min-height-same
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="min-height: 5px"><div style="margin-bottom: 30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== min-height-smaller
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="min-height: 2px"><div style="margin-bottom: 30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== negative-end--padding-at-top
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="padding-top: 2px"><div style="margin: -20px 0 30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== negative-end-and-min-height
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="min-height: 1px; padding-top: 2px"><div style="margin: -20px 0 30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== negative-end
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div><div style="margin: -20px 0 30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== negative-float-alone
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="float: left; width: 9px; height: 9px; margin: 6px 0 -30px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== negative-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="height: 9px"></div><div style="float: left; width: 9px; height: 9px; margin: -6px 0"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== negative-last-margin--min-height
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="min-height: 20px"><div style="margin-bottom: -30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== negative-last-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div><div style="margin-bottom: -30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== rule4-no-padding--lower
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="height: 50px"></div><div><div style="margin: -30px 0 10px; height: 5px"></div><div style="margin-top: -40px; height: 5px"></div><div style="float: left; width: 9px; height: 9px"></div></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== rule4-no-padding
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="height: 50px"></div><div><div style="margin-top: -30px; height: 5px"></div><div style="float: left; width: 9px; height: 9px"></div></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== rule4-pending
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="padding-top: 1px"><div style="margin-top: -30px"></div><div style="float: left; width: 9px; height: 9px"></div><div style="height: 3px"></div></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== rule4
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="padding-top: 1px"><div style="margin-top: -30px; height: 5px"></div><div style="float: left; width: 9px; height: 9px"></div></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== rule5-block
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="height: 50px"></div><div style="height: 10px; margin-bottom: -40px"></div><div style="float: left; width: 9px; height: 9px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== rule5-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root; width: 200px"><div style="height: 50px"></div><div style="margin-top: 30px; height: 10px; margin-bottom: -60px"></div><div style="float: left; width: 9px; height: 9px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== auto-margins-with-a-minimum
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="width: 200px"><div style="margin: 0 auto; max-width: 50px; height: 5px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== clearance-of-a-first-child
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root"><div style="float: left; width: 9px; height: 30px"></div><div style="margin-top: 10px"><div style="clear: left; margin-top: 20px; height: 5px"></div></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== clearance-of-an-empty-block
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root"><div style="float: left; width: 9px; height: 30px"></div><div style="clear: left; margin: 10px 0"></div><div style="height: 5px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== clearance-with-margins
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root"><div style="float: left; width: 9px; height: 30px"></div><div style="clear: left; margin-top: 50px; height: 5px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== float-above-its-container
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="padding-top: 1px"><div style="margin-top: -30px; height: 5px"></div><div style="float: left; width: 9px; height: 9px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== height-of-a-percentage-in-auto
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root"><div style="height: 50%; margin: 10px 0 20px"></div><div style="height: 5px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== layout-unit
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="width: 33.33px"><div style="width: 50%; height: 0.01px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== margin-behind-negative-content
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root"><div style="padding-top: 2px"><div style="margin: -20px 0 30px; height: 5px"></div></div><div style="height: 4px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== margin-of-a-percentage-in-a-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="float: left"><div style="margin: 0 10%; height: 9px; width: 50px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== max-height-of-a-percentage
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root"><div style="max-height: 50%"><div style="height: 9px; margin-bottom: 20px"></div></div><div style="height: 5px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== min-height-of-a-percentage
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="display: flow-root"><div style="min-height: 50%; margin: 10px 0 20px"></div><div style="height: 5px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== monospace
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="font-family: monospace"><div style="height: 1em"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== negative-margins-of-a-float-with-no-height
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="width: 200px"><div style="float: left; width: 20px; height: 0"></div><div style="overflow: hidden; height: 5px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== padding-of-a-percentage-in-a-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="float: left"><div style="padding: 0 10%; height: 9px"><div style="width: 50px"></div></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== principal-direction
+<!DOCTYPE html><style>html { direction: ltr; width: 500px } body { direction: rtl; width: 300px; margin: 0 }</style><div style="width: 100px; height: 5px"></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== relative-in-a-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="float: left; min-width: 20%"><div style="width: 50%; height: 5px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== root-beside-a-float-with-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="width: 200px"><div style="float: left; width: 20px; height: 9px"></div><div style="overflow: hidden; height: 5px; margin-right: -30px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== scroll-bar
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="overflow: scroll; width: 100px; height: 50px"><div style="height: 5px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== shrink-to-fit-with-two-floats
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="float: left"><div style="float: left; width: 50px; height: 5px"></div><div style="float: right; clear: left; width: 60px; height: 5px"></div></div><script>print([...document.querySelectorAll('html, body, div')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>

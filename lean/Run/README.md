@@ -106,7 +106,7 @@ def page := "<!DOCTYPE html><title>Tea</title><p id=a>green</p><script>a.append(
 def route (url type body : String) : Web.Route :=
   { method := .ofString "GET", url := .ofString url, responses := [.response { status := 200, headers := [("Content-Type".toUTF8, type.toUTF8)], body := body.toUTF8 }] }
 
-#eval match Page.ready () with
+#eval match Page.ready (keeps := true) with
   | .error why => IO.println why
   | .ok R => match Page.openAt R "http://localhost/tea.html" page [route "http://localhost/b.js" "text/javascript" "document.write('<b>black</b>')"] with
     | .error over => IO.println over.why

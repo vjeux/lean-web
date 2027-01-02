@@ -18,8 +18,6 @@ run fetch/api
 run own
 
 fail: ReferenceError
-  css/cssom/mediaquery-sort-dedup.html | Media queries are not deduplicated
-  css/cssom/mediaquery-sort-dedup.html | Media queries are not sorted lexicographically
   fetch/api/basic/mediasource.window.html | Cannot fetch blob: URL from a MediaSource
   fetch/api/basic/request-upload.any.html | Fetch with POST with Blob body
   fetch/api/basic/request-upload.any.html | Fetch with POST with Blob body with mime type
@@ -78,56 +76,15 @@ fail: ReferenceError
   fetch/api/response/response-init-contenttype.any.html | Default Content-Type for Response with Blob body (set type)
 
 fail: TypeError
-  css/cssom/CSS-supports.html | CSS.supports and implementation: keyword
-  css/cssom/CSS-supports.html | CSS.supports and implementation: min function
-  css/cssom/CSS-supports.html | CSS.supports and shorthand / longhand
-  css/cssom/CSS-supports.html | CSS.supports invalid value semi
-  css/cssom/CSS-supports.html | CSS.supports(conditionText) with logical operators
-  css/cssom/CSS-supports.html | CSS.supports(conditionText) with parentheses
-  css/cssom/CSS-supports.html | CSS.supports(conditionText) without parentheses
-  css/cssom/CSS-supports.html | CSS.supports(property, value) edge cases
-  css/cssom/CSS-supports.html | CSS.supports(property, value) with invalid inputs
-  css/cssom/CSS-supports.html | CSS.supports(property, value) with valid inputs
-  css/cssom/caretPositionFromPoint-in-flex-container.html | caretPositionFromPoint inside the short flex child resolves correctly
-  css/cssom/caretPositionFromPoint-in-flex-container.html | caretPositionFromPoint just inside a tall flex child resolves to that child
-  css/cssom/caretPositionFromPoint-in-flex-container.html | caretPositionFromPoint well inside a tall flex child resolves to that child
-  css/cssom/caretPositionFromPoint-textarea.html | Point at the start of the first line of a textarea resolves to offset 0
-  css/cssom/caretPositionFromPoint-textarea.html | Point in blank space below the text of a textarea resolves to the end of the value
-  css/cssom/caretPositionFromPoint-textarea.html | Point past the end of the first line of a textarea resolves to the end of the value
   css/cssom/caretRangeFromPoint-replace-document.tentative.html | document.caretRangeFromPoint(0, 0)
   css/cssom/caretRangeFromPoint-textarea-transform.tentative.html | document.caretRangeFromPoint(0, 0)
   css/cssom/caretRangeFromPoint-textarea-transform.tentative.html | document.caretRangeFromPoint(10, 10)
   css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() (no supplied coordinates) returns Range with 0 0 values
-  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() on a canvas should return a Range pointing at canvas
   css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() on a shadow should return a Range pointing at the same node as caretPositionFromPoint
-  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() on an input should return a Range pointing at input with offset 0
-  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() should return a Range at the specified location
-  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() should return a client rect close to the given coords
   css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() should return null for a document with no viewport
   css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() should return null if given coordinates outside of the viewport
-  css/cssom/font-variant-shorthand-serialization.html | CSS-wide keyword in one longhand
-  css/cssom/font-variant-shorthand-serialization.html | CSS-wide keyword in shorthand
-  css/cssom/font-variant-shorthand-serialization.html | font-variant-ligatures: none serialization with non-default value for another longhand
-  css/cssom/font-variant-shorthand-serialization.html | font-variant: none serialization
-  css/cssom/font-variant-shorthand-serialization.html | font-variant: normal serialization
-  css/cssom/font-variant-shorthand-serialization.html | font-variant: normal with non-default longhands
-  css/cssom/font-variant-shorthand-serialization.html | font: menu serialization
-  css/cssom/getComputedStyle-animations-replaced-into-ib-split.html | getComputedStyle() should return animation styles for nodes just inserted into the document, even if they're in an IB-split
-  css/cssom/getComputedStyle-layout-dependent-replaced-into-ib-split.html | getComputedStyle() should return used value correctly for nodes just inserted into the document, even if they're in an IB-split
   css/cssom/getComputedStyle-mutations.html | Removing an element updates the computed style
   css/cssom/getComputedStyle-mutations.html | Replacing an element updates the computed style
-  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: backdrop
-  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: file-selector-button
-  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: grammar-error
-  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: highlight(name)
-  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: marker
-  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: placeholder
-  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: spelling-error
-  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition
-  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition-group(name)
-  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition-image-pair(name)
-  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition-new(name)
-  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition-old(name)
   css/cssom/getComputedStyle-style-element-updates.html | Removing the inserted CSS element updates the computed style back to original value
   css/cssom/getComputedStyle-style-element-updates.html | Updating the inserted CSS element changes the computed style
 
@@ -283,7 +240,6 @@ fail: the harness: ReferenceError
   fetch/api/response/response-init-002.any.html
 
 fail: the harness: TypeError
-  css/cssom/getComputedStyle-inset-inline-containing-block-vertical.html
   css/cssom/getComputedStyle-insets-relpos-inline.html
 
 fail: the harness: Unhandled rejection
@@ -346,6 +302,19 @@ timeout: limit: steps
 timeout: out of time
   fetch/api/headers/header-values.any.html
 
+skip: unsupported: <input>
+  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() on a canvas should return a Range pointing at canvas
+  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() on an input should return a Range pointing at input with offset 0
+  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() should return a Range at the specified location
+  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() should return a client rect close to the given coords
+
+skip: unsupported: <link rel=stylesheet>
+  css/cssom/caretPositionFromPoint-in-flex-container.html/ (3 runs)
+  css/cssom/caretPositionFromPoint-textarea.html | Point at the start of the first line of a textarea resolves to offset 0
+  css/cssom/caretPositionFromPoint-textarea.html | Point in blank space below the text of a textarea resolves to the end of the value
+  css/cssom/caretPositionFromPoint-textarea.html | Point past the end of the first line of a textarea resolves to the end of the value
+  css/cssom/getComputedStyle-inset-inline-containing-block-vertical.html
+
 skip: unsupported: ABlobWith
   fetch/api/body/mime-type.any.html
   fetch/api/body/mime-type.any.html/ (10 runs)
@@ -395,6 +364,33 @@ skip: unsupported: AlgorithmForExtractingACharacterEncodingFromAMetaElement
   css/cssom/ttwf-cssom-doc-ext-load-count.html
   css/cssom/ttwf-cssom-doc-ext-load-tree-order.html
   css/cssom/ttwf-cssom-document-extension.html
+
+skip: unsupported: CSS.supports
+  css/cssom/CSS-supports.html | CSS.supports and implementation: keyword
+  css/cssom/CSS-supports.html | CSS.supports and implementation: min function
+  css/cssom/CSS-supports.html | CSS.supports and shorthand / longhand
+  css/cssom/CSS-supports.html | CSS.supports(property, value) edge cases
+  css/cssom/CSS-supports.html | CSS.supports(property, value) with invalid inputs
+  css/cssom/CSS-supports.html | CSS.supports(property, value) with valid inputs
+
+skip: unsupported: CSS.supports#2
+  css/cssom/CSS-supports.html | CSS.supports invalid value semi
+  css/cssom/CSS-supports.html | CSS.supports(conditionText) with logical operators
+  css/cssom/CSS-supports.html | CSS.supports(conditionText) with parentheses
+  css/cssom/CSS-supports.html | CSS.supports(conditionText) without parentheses
+  css/cssom/font-variant-shorthand-serialization.html/ (7 runs)
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: backdrop
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: file-selector-button
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: grammar-error
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: highlight(name)
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: marker
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: placeholder
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: spelling-error
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition-group(name)
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition-image-pair(name)
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition-new(name)
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition-old(name)
 
 skip: unsupported: CreateANewChildNavigable
   css/cssom/CSSStyleSheet-constructable.html | Stylesheet constructed on iframe cannot be used in the main Document
@@ -519,9 +515,15 @@ skip: unsupported: HTMLMediaElement.canPlayType
   fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=video fetches with a "video" Request.destination
   fetch/api/request/destination/fetch-destination.https.html | HTMLVideoElement fetches with a "video" Request.destination
 
+skip: unsupported: LayOutTheLinesOf
+  css/cssom/getComputedStyle-layout-dependent-replaced-into-ib-split.html | getComputedStyle() should return used value correctly for nodes just inserted into the document, even if they're in an IB-split
+
 skip: unsupported: ParseASandboxingDirective
   fetch/api/cors/sandboxed-iframe.html
   fetch/api/cors/sandboxed-iframe.html | CORS with sandboxed iframe
+
+skip: unsupported: TheDeclaredValuesOfAnimationsOf
+  css/cssom/getComputedStyle-animations-replaced-into-ib-split.html | getComputedStyle() should return animation styles for nodes just inserted into the document, even if they're in an IB-split
 
 skip: unsupported: TheTypeOfAFunctionOfAnotherText
   css/cssom/getComputedStyle-calc.html | getComputedStyle() returns computed value for calc(608px - env(safe-area-inset-top))
@@ -1152,10 +1154,6 @@ skip: unsupported: Window.getComputedStyle
   css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb rtl - Percentages resolve as-is
   css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb rtl - Pixels resolve as-is
   css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb rtl - Relative lengths are absolutized into pixels
-  css/cssom/getComputedStyle-insets-relative.html
-  css/cssom/getComputedStyle-insets-static.html
-  css/cssom/getComputedStyle-insets-sticky-container-for-abspos.html
-  css/cssom/getComputedStyle-insets-sticky.html
   css/cssom/getComputedStyle-layout-dependent-removed-ib-sibling.html | getComputedStyle() should return the correct used value for nodes that have had an IB-split sibling removed
   css/cssom/getComputedStyle-line-height.html/ (4 runs)
   css/cssom/getComputedStyle-live.html | getComputedStyle() returns live values
@@ -1232,6 +1230,10 @@ skip: unsupported: Window.getComputedStyle
   css/cssom/system-color-inherit.html | Test color inheritance
   css/cssom/system-color-lowercase.html
 
+skip: unsupported: Window.matchMedia
+  css/cssom/mediaquery-sort-dedup.html | Media queries are not deduplicated
+  css/cssom/mediaquery-sort-dedup.html | Media queries are not sorted lexicographically
+
 skip: unsupported: WindowOrWorkerGlobalScope.btoa
   fetch/api/credentials/authentication-basic.any.html/ (4 runs)
   fetch/api/credentials/authentication-redirection.any.html
@@ -1282,6 +1284,7 @@ skip: unsupported: get DocumentOrShadowRoot.styleSheets
   css/cssom/link-element-stylesheet-title.html | StyleSheet.title
   css/cssom/overflow-serialization.html
   css/cssom/page-descriptors.html
+  css/cssom/removerule-invalidation-crash.html
   css/cssom/rule-restrictions.html | @keyframe
   css/cssom/rule-restrictions.html | @page
   css/cssom/selectorText-modification-restyle-002.html | Check that color changes correctly after shadow stylesheet selector and #container class is changed.
@@ -1289,6 +1292,18 @@ skip: unsupported: get DocumentOrShadowRoot.styleSheets
   css/cssom/style-set-property.html
   css/cssom/stylesheet-title.html | StyleSheet.title
   css/cssom/stylesheets-in-non-rendered-document.html/ (3 runs)
+
+skip: unsupported: get Element.clientHeight
+  css/cssom/getComputedStyle-insets-relative.html
+  css/cssom/getComputedStyle-insets-static.html
+  css/cssom/getComputedStyle-insets-sticky-container-for-abspos.html
+  css/cssom/getComputedStyle-insets-sticky.html
+
+skip: unsupported: get HTMLElement.offsetTop
+  css/cssom/change-rule-with-layers-crash.html
+  css/cssom/getComputedStyle-insets-absolute-crash.html
+  css/cssom/insert-dir-rule-crash.html
+  css/cssom/insert-invalid-where-rule-crash.html
 
 skip: unsupported: get LinkStyle.sheet
   css/cssom/CSSContainerRule.tentative.html
@@ -1307,7 +1322,6 @@ skip: unsupported: get LinkStyle.sheet
   css/cssom/adoptedstylesheets-observablearray.html
   css/cssom/at-namespace.html | CSS Test: @namespace in CSSOM is not severely broken
   css/cssom/border-shorthand-serialization.html/ (3 runs)
-  css/cssom/change-rule-with-layers-crash.html
   css/cssom/css-style-reparse.html | style.innerHTML modification
   css/cssom/css-style-reparse.html | style.textContent modification
   css/cssom/cssstyledeclaration-nested.html | CSSNestedDeclarationBlock cssom interactions
@@ -1315,8 +1329,6 @@ skip: unsupported: get LinkStyle.sheet
   css/cssom/delete-namespace-rule-when-layer-statement-exists.html | Deleting a @namespace rule when a @layer statement rule precedes @import should throw InvalidStateError.
   css/cssom/grouping-rule-no-nested-declarations.html/ (5 runs)
   css/cssom/import-namespace-invalid-prelude.html/ (8 runs)
-  css/cssom/insert-dir-rule-crash.html
-  css/cssom/insert-invalid-where-rule-crash.html
   css/cssom/insertRule-import-no-sheet-crash.html
   css/cssom/insertRule-import-trailing-garbage-crash.html
   css/cssom/nested-import-namespace-invalid.html/ (4 runs)
@@ -1493,9 +1505,6 @@ skip: unsupported: new Worker
   fetch/api/policies/referrer-origin-when-cross-origin-worker.html
   fetch/api/policies/referrer-origin-worker.html
   fetch/api/policies/referrer-unsafe-url-worker.html
-
-skip: unsupported: set HTMLElement.innerText
-  css/cssom/getComputedStyle-insets-absolute-crash.html
 
 skip: unsupported: set HTMLTextAreaElement.value
   css/cssom/caretPositionFromPoint-textarea.html | Point in blank space below non-Latin text of a textarea resolves to the end of the value

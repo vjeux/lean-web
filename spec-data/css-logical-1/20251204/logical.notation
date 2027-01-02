@@ -1,0 +1,76 @@
+# Which flow-relative and which physical property have one value (CSS Logical Properties 1, 4), by the writing mode of the element. A name has the side or the axis in it: `margin-inline-start` is `margin-left` in
+# horizontal text that goes from left to right.
+
+prose box: Within each logical property group, corresponding flow-relative and physical properties are paired using the element's own computed writing mode. Although the specified value of each property remains distinct, paired properties share a computed value. This shared value is determined by cascading the declarations of both properties together as one; in other words, the computed value of both properties in the pair is derived from the specified value of the property declared with higher priority in the CSS cascade.
+
+  operation ThePairedPropertyOf(property, element)
+    let parts = TheMappedPartOfAProperty(property)
+    if parts is null then return null
+    let (before, part, behind) = parts
+    let mode = TheWritingModeOf(element)
+    for each tuple (logical, physical) in TheSidesAndAxesIn(mode)
+      if part is logical then return TheNameOfAMappedProperty(before, physical, behind)
+      if part is physical then return TheNameOfAMappedProperty(before, logical, behind)
+    return null
+
+helper logical-property-group: “Each set of parallel flow-relative properties and physical properties … related by setting equivalent styles on the various sides or dimensions of a box, forms a logical property group”: the name of a property in front of a side, an axis or a corner, that part, and what stands behind it; null for a property of no such group. The properties of the insets are only the side, and those of the sizes only the axis
+
+  operation TheMappedPartOfAProperty(property)
+    if « "top", "right", "bottom", "left" » contains property then return « "inset", property, "" »
+    for each tuple (before, behind) in « « "margin-", "" », « "padding-", "" », « "inset-", "" », « "border-", "-width" », « "border-", "-style" », « "border-", "-color" », « "scroll-margin-", "" », « "scroll-padding-", "" » »
+      let part = ThePartBetween(property, before, behind)
+      if « "top", "right", "bottom", "left", "block-start", "block-end", "inline-start", "inline-end" » contains part then
+        if before is "inset-" then return « "inset", part, "" »
+        return « before, part, behind »
+    for each tuple (before, behind) in « « "", "" », « "min-", "" », « "max-", "" », « "contain-intrinsic-", "" » »
+      let part = ThePartBetween(property, before, behind)
+      if « "width", "height", "inline-size", "block-size" » contains part then return « before, part, behind »
+    for each before in « "overflow-", "overscroll-behavior-" »
+      let part = ThePartBetween(property, before, "")
+      if « "x", "y", "inline", "block" » contains part then return « before, part, "" »
+    for each tuple (before, behind) in « « "border-", "-radius" », « "corner-", "-shape" » »
+      let part = ThePartBetween(property, before, behind)
+      if « "top-left", "top-right", "bottom-right", "bottom-left", "start-start", "start-end", "end-start", "end-end" » contains part then return « before, part, behind »
+    return null
+
+helper logical-property-group: what stands between the beginning and the end of a name, and "" where it has not both
+
+  operation ThePartBetween(name, before, behind)
+    if StartsWith(name, before) is false or EndsWith(name, behind) is false then return ""
+    let length = #stringLength(name) - #stringLength(before) - #stringLength(behind)
+    if length <= 0 then return ""
+    return #substring(name, #stringLength(before), #stringLength(before) + length)
+
+helper logical-property-group: Bookkeeping for names: one of its parts: an inset has only its side as a physical one, `left`, and `inset-inline-start` as the other
+
+  operation TheNameOfAMappedProperty(before, part, behind)
+    if before is not "inset" then return ConcatenationOf(« before, part, behind »)
+    if « "top", "right", "bottom", "left" » contains part then return part
+    return #stringConcat("inset-", part)
+
+helper box: “using the element's own computed writing mode”: each flow-relative side, axis and corner with the physical one
+
+  operation TheSidesAndAxesIn(mode)
+    let blockStart = mode.[[block-start]]
+    let blockEnd = TheOppositeSideOf(blockStart)
+    let inlineStart = mode.[[inline-start]]
+    let inlineEnd = TheOppositeSideOf(inlineStart)
+    let out = « « "block-start", blockStart », « "block-end", blockEnd », « "inline-start", inlineStart », « "inline-end", inlineEnd » »
+    if blockStart is "top" then let axes = « « "block-size", "height" », « "inline-size", "width" », « "block", "y" », « "inline", "x" » »
+    else let axes = « « "block-size", "width" », « "inline-size", "height" », « "block", "x" », « "inline", "y" » »
+    let corners = « « "start-start", TheCornerBetween(blockStart, inlineStart) », « "start-end", TheCornerBetween(blockStart, inlineEnd) », « "end-start", TheCornerBetween(blockEnd, inlineStart) », « "end-end", TheCornerBetween(blockEnd, inlineEnd) » »
+    return #listConcat(#listConcat(out, axes), corners)
+
+helper box: Bookkeeping for sides: the one across
+
+  operation TheOppositeSideOf(side)
+    if side is "top" then return "bottom"
+    if side is "bottom" then return "top"
+    if side is "left" then return "right"
+    return "left"
+
+helper border-radius-properties: “border-top-left-radius, border-top-right-radius, border-bottom-right-radius, border-bottom-left-radius” (CSS Backgrounds and Borders 3): the name of a corner, whose vertical side is said first
+
+  operation TheCornerBetween(a, b)
+    if a is one of ("top", "bottom") then return ConcatenationOf(« a, "-", b »)
+    return ConcatenationOf(« b, "-", a »)

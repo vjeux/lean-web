@@ -486,6 +486,12 @@ impl Parser {
     /// What follows `Name of`.
     fn sdo(&mut self, name: Term) -> Result<Term> {
         let node = self.postfix()?;
+        // `index of a style sheet { … }` would be an operation `index` of a Record `a style sheet`, which nobody means.
+        ensure!(
+            !node.is("record"),
+            "the name of a Record can't have `of` in it, for that calls an operation, in `{}`",
+            self.line
+        );
         let arguments = match self.take_word("with") {
             true => {
                 self.symbol("(")?;
@@ -686,6 +692,12 @@ impl Parser {
         while self.take_symbol("|") {
             types.push(self.simple_type()?);
         }
+        // What a value is at first is said of all of them together, and behind the last one it would be lost.
+        ensure!(
+            !types.iter().any(|one| one.is("tdefault")),
+            "a default for one of several types: put these in parentheses, `(a | b) default c`, in `{}`",
+            self.line
+        );
         Ok(Term::node("teither", vec![Term::List(types)]))
     }
 

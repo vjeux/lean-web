@@ -22,6 +22,14 @@ use crate::same::first_difference;
 const PAGES: &str = "pages";
 const ANSWERS: &str = "pages/answers";
 
+/// The topic whose pages run a second time without the values that are kept by their text (`OnceForEachText`), and the name of those runs.
+const WITHOUT_WHAT_IS_KEPT: &str = "boxes";
+const EACH_TIME: &str = "each-time";
+
+/// The topic with pages that a program has made, and how many of them a landing runs; the cycle runs them all.
+const MADE: &str = "blocks/";
+const OF_A_LANDING: usize = 60;
+
 /// A file of a page: where it is beside the page, its type, and what is in it.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 struct File(String, String, String);
@@ -141,10 +149,18 @@ impl Suite for Pages {
                     i + 1,
                     page.name
                 );
+                let expected = json!({ "name": name, "shown": shown });
+                if topic == WITHOUT_WHAT_IS_KEPT {
+                    all.push(Case {
+                        id: format!("{EACH_TIME}/{}", i + 1),
+                        request: json!({ "files": page.files, "keeps": false }),
+                        expected: expected.clone(),
+                    });
+                }
                 all.push(Case {
                     id: format!("{topic}/{}", i + 1),
                     request: json!({ "files": page.files }),
-                    expected: json!({ "name": name, "shown": shown }),
+                    expected,
                 });
             }
         }
@@ -153,6 +169,14 @@ impl Suite for Pages {
 
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
         judge(&case.expected, answer)
+    }
+
+    /// spec 022 FR5: what is worked out once for each text changes no answer. The cycle sees to that, and to most of the pages that a program has made (FR8), for each page takes seconds.
+    fn of_a_landing<'a>(&self, cases: Vec<&'a Case>) -> Vec<&'a Case> {
+        let is_made = |id: &str| {
+            id.strip_prefix(MADE).and_then(|n| n.parse::<usize>().ok()).is_some_and(|n| n > OF_A_LANDING)
+        };
+        cases.into_iter().filter(|case| !case.id.starts_with(EACH_TIME) && !is_made(&case.id)).collect()
     }
 }
 
@@ -176,12 +200,13 @@ fn judge(expected: &Value, answer: &Value) -> Verdict {
     said(Status::Fail, format!("shows {}", differences.collect::<Vec<_>>().join(", ")))
 }
 
-/// How a browser opens a page: in a frame with its address, whose window has `print` before the page comes and keeps it (HTML §7.5.1, the window of an initial `about:blank`). The page is there when nothing has happened in it for
+/// How a browser opens a page: in a frame of 800 to 600 pixels with its address, whose window has `print` before the page comes and keeps it (HTML §7.5.1, the window of an initial `about:blank`). The page is there when nothing has happened in it for
 /// a while after its `load` event.
 const OPENED: &str = r#"
 async function answer() {
   const frame = document.createElement("iframe");
   frame.src = "/index.html";
+  frame.style.cssText = "position: absolute; left: 0; top: 0; width: 800px; height: 600px; border: 0";
   document.body.append(frame);
   const own = frame.contentWindow, printed = [], errors = [];
   let last = performance.now();

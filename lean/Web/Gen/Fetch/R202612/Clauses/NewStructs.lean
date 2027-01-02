@@ -39,7 +39,11 @@ def «a new connection» : Alg :=
     clause := n%"concept-connection-timing-info",
     params := [{ name := n%"given" }],
     quantities := true,
-    body := .steps [.return_ 0x01 (.var n%"given")] }
+    body := .steps
+      [
+        .if_ 0x01 (.not (.hasField (.var n%"given") n%"made"))
+          [.set 0x0100 (.field (.var n%"given") n%"made") (.lit .null)] [],
+        .return_ 0x02 (.var n%"given")] }
 
 def «a new connection timing info» : Alg :=
   { id := n%"a new connection timing info",

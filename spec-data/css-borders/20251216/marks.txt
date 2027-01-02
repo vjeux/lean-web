@@ -24,6 +24,8 @@ border-style/prose-4 head
   The style is specified as a <line-style> keyword, where
 border-style/prose-5 head
   Values have the following meanings:
+border-width/prose-1 text css-logical-1#box
+  #088939130fb4d338
 border-width/prose-2 text css-cascade-5#shorthand
   #f6e23c4aa27b1782
 border-width/prose-3 text css-cascade-5#shorthand

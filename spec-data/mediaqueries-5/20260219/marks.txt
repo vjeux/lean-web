@@ -6,18 +6,62 @@ media/requirement-1 head
   The syntax of a media query consists of an optional media query modifier,
 media/prose-1 reader
   media condition only not media type and media condition
+media/prose-3 steps media/prose-2
+  #49573e9889370fd7
+media/prose-4 steps media/prose-2
+  #0312bd19047faab5
+media-query-list steps mq-list/prose-2, helper:ParseAMediaQueryList
+  #d9ea15bf135bc9a5
+mq-list/prose-1 steps mq-list/prose-2, helper:ParseAMediaQueryList
+  #3d02a238ad5c06d9
+mq-list/prose-3 steps mq-list/prose-2
+  #5a37ee9b194a188c
+media-query-modifier steps media/prose-2
+  #c55e381e7c61f4a3
+valdef-media-not steps media/prose-2
+  #c4732e3bdb3744a4
 mq-only/prose-1 reader
   The concept of media queries originates from HTML4. That specification
 mq-only/prose-2 reader
   Unfortunately, this means that legacy user agents using this
+valdef-media-only steps media/prose-2
+  #6641a14777d80fdf
 media-type reader
   A media type is a broad category of user-agent devices on which a
 media-types/prose-1 reader
   Unfortunately, media types have proven insufficient as a way of
 media-types/prose-2 head
   As such, the following media types are defined for use in media queries:
+valdef-media-all steps media-types/prose-5
+  #e6f09b190519daa4
+media-types/prose-3 steps media-types/prose-5
+  #f01b13ec914a8020
+valdef-media-print steps media-types/prose-5
+  #2f0792248c7d6068
+media-types/prose-4 steps media-types/prose-5
+  #857a5d171b12fab7
+valdef-media-screen steps media-types/prose-5
+  #8be4c62929b73271
 media-types/requirement-1 out it asks something of authors, and nothing of who reads what they make
   In addition, the following deprecated media types are defined. Authors
+media-types/requirement-2 steps media-types/prose-5
+  #8fb0671a0559741c
+valdef-media-tty steps media-types/prose-5
+  #571ec5194484d3c4
+valdef-media-tv steps media-types/prose-5
+  #08c84207b56acfef
+valdef-media-projection steps media-types/prose-5
+  #e6cb463920c97e60
+valdef-media-handheld steps media-types/prose-5
+  #be4a76918b42e3ef
+valdef-media-braille steps media-types/prose-5
+  #981eb5a860e56efe
+valdef-media-embossed steps media-types/prose-5
+  #358c05ca06e6236f
+valdef-media-aural steps media-types/prose-5
+  #2dfe798c8441e316
+valdef-media-speech steps media-types/prose-5
+  #c1d6288e168cb0d7
 media-feature reader
   A media feature is a more fine-grained test than media types, testing a
 mq-features/requirement-1 reader
@@ -36,26 +80,92 @@ mq-features/prose-5 reader
   Media features with “range” type can be written in a range context,
 mq-features/prose-6 reader
   Properties sometimes accept complex values, e.g., calculations that
+mq-features/requirement-3 steps helper:TheValueOfAMediaFeature
+  #d07d7e3d88ad89f5
+mq-ranges/prose-1 steps mq-ranges, helper:TheResultOfAComparison
+  #5411d1eb4e3c2461
 mq-ranges/requirement-1 reader
   “Discrete” media features, like pointer take their values from a set.
+mq-ranges/prose-2 steps mq-ranges, helper:TheResultOfAComparison
+  #6517d798a289cd0e
+mq-ranges/prose-3 steps mq-ranges, helper:TheResultOfAComparison
+  #22bd8e460dc4f1e0
 mq-boolean-context/prose-1 reader
   While media features normally have a syntax similar to CSS properties,
+boolean-context steps mq-boolean-context, helper:TheResultInABooleanContext
+  #3d4b095e6cb8e3b0
+range-context steps mq-range-context/prose-2
+  #0891e1295fba0edc
 mq-range-context/prose-1 head
   ( feature name/value > <= < = >= feature value/name value < <= feature
+mq-range-context/prose-3 steps mq-range-context/prose-2
+  #fa4022f5a2fecd78
+false-in-the-negative-range steps mq-ranges, helper:TheResultOfAComparison
+  #74b415c55ef8dcf9
 mq-range-context/requirement-1 reader
   This is a behavior change compared to Media Queries Level 3, where
+mq-min-max/requirement-1 steps mq-min-max/prose-2
+  #5f2bb5a678d4854f
 mq-min-max/prose-1 head
   This is equivalent to evaluating the feature in a range context, as
+mq-min-max/prose-3 steps mq-min-max/prose-2
+  #ad461a9c999a8761
+mq-min-max/prose-4 steps mq-ranges, helper:TheResultOfAComparison
+  #76483f24722c6fe1
+mq-min-max/prose-5 steps mq-boolean-context, helper:TheResultInABooleanContext
+  #227082c8037f7466
 media-condition reader
   Multiple media features can be combined together into a media condition
+media-conditions/prose-1 steps evaluating/prose-4
+  #2f96057f3e88e9f6
+media-conditions/prose-2 steps evaluating/prose-4
+  #75ed860a00736282
 media-conditions/requirement-1 reader
   Alternately, two or more media features can be chained together, such
+media-conditions/requirement-2 steps evaluating/prose-4
+  #f6fee78ebfa8f50b
+media-conditions/prose-3 text css-values-4#component-types
+  #e0c52060dab5ecb2
 mq-syntax/prose-1 reader
   Informal descriptions of the media query syntax appear in the prose and
+typedef-media-query-list steps mq-list/prose-2, helper:ParseAMediaQueryList
+  #29e17ea460f06ef5
+mq-syntax/prose-2 steps media/prose-2
+  #3639dda1809bc002
+mq-syntax/prose-3 text css-values-4#component-types
+  #ca68fea980fe6e90
+mq-syntax/requirement-1 steps evaluating/prose-6
+  #9fe3f721df259cf1
 evaluating/prose-1 head
   Each of the major subexpression of <media-condition> or
+evaluating/prose-14 steps evaluating/prose-6
+  #a5c9e3ddfe1b9799
 evaluating/requirement-1 out it asks something of authors, and nothing of who reads what they make
   Authors must not use <general-enclosed> in their stylesheets.
+error-handling/requirement-1 steps media/prose-2
+  #d91bba083a0690c2
+error-handling/requirement-2 steps media/prose-2
+  #cfe78d63c683f7a6
+error-handling/requirement-3 steps mq-ranges, helper:TheResultOfAComparison
+  #b1f9bd5a313163bf
+width/prose-1 steps helper:TheValueOfAMediaFeature
+  #e3fbb0de2edffbab
+width/prose-2 steps units, helper:TheLengthWithInitialUnits
+  #32f89d6a755c0341
+height/prose-1 steps helper:TheValueOfAMediaFeature
+  #a93647989f97a6f1
+height/prose-2 steps units, helper:TheLengthWithInitialUnits
+  #32f89d6a755c0341
+height/prose-3 steps mq-ranges, helper:TheResultOfAComparison
+  #eaa921f7ca9c5227
+orientation/prose-2 steps orientation/prose-1
+  #0a4cbc25d37fd3da
+display-modes/requirement-3 steps helper:TheValueOfADeviceFeature
+  #be2f5c8047730e69
+display-modes/prose-5 steps helper:TheValueOfADeviceFeature
+  #9430b064e5cff3c4
+resolution/prose-2 steps mq-ranges, helper:TheResultOfAComparison
+  #8bfdad381e071ce5
 scan/prose-2 reader
   CRT and some types of plasma TV screens used “interlaced” rendering,
 scan/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -64,6 +174,22 @@ scan/prose-3 reader
   A screen using “progressive” rendering displays each screen fully,
 scan/prose-4 reader
   Most modern screens, and all computer screens, use progressive rendering.
+update/requirement-2 steps helper:TheValueOfADeviceFeature
+  #131a2b4598ce24a7
+color/prose-1 steps helper:TheValueOfADeviceFeature
+  #73eb7766c8c8e0e7
+color/prose-2 steps mq-ranges, helper:TheResultOfAComparison
+  #6519370e00083be9
+color/prose-3 steps helper:TheValueOfADeviceFeature
+  #a1b9df53f58a86d3
+color-index/prose-1 steps helper:TheValueOfADeviceFeature
+  #accdc17f13859380
+color-index/prose-2 steps mq-ranges, helper:TheResultOfAComparison
+  #0cd90c19f36f848c
+monochrome/prose-1 steps helper:TheValueOfADeviceFeature
+  #8ed3b9159391a8d8
+monochrome/prose-2 steps mq-ranges, helper:TheResultOfAComparison
+  #48177fded2da1491
 color-gamut/prose-5 reader
   The following table lists the primary colors of these color spaces in
 dynamic-range/prose-2 head
@@ -76,5 +202,9 @@ mf-interaction/prose-1 reader
   The “interaction” media features reflect various aspects of how the
 video-prefixed-features/prose-1 reader
   Some user agents, including many TVs, render video and graphics in two
+scripting/prose-1 steps helper:TheValueOfADeviceFeature
+  #ee3d1d82c88f7a42
+scripting/prose-2 steps helper:TheValueOfADeviceFeature
+  #6163f3b7aa016a03
 prefers-color-scheme/prose-3 reader
   The method by which the user expresses their preference can vary. It

@@ -69,7 +69,7 @@ helper serialize-a-css-value: “Represent the value of the _declaration_ as a l
   operation TheComponentValuesOf(property, value)
     if value is a custom value then return « SerializeACustomValue(value) »
     if value is an unsubstituted value then return « TheTextOfAnUnsubstitutedValue(value) »
-    if value is ~left out~ then return TheComponentValuesOf(property, TheInitialValueFor(property, null))
+    if value is ~left out~ then return TheComponentValuesOf(property, TheInitialValueFor(property))
     if IsAWideKeywordAsAValue(value) is true then return « TheNameOfAnEnum(value) »
     if property is "display" and value is a List then return « TheShortDisplayOf(TheNamesOfTheEnums(value)) »
     return TheComponentValuesOfATree(TheGrammarOf(TheGrammarOfTheValueOf(property)), TheShortestValueOf(property, value))

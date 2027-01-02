@@ -1,0 +1,8 @@
+# Rules for boxes that no browser keeps
+
+- **Standard**: Cascading Style Sheets Level 2 Revision 1, Recommendation of Jun 7 2011, §8.3.1, §9.5.1, §9.5.2, §10.6.7 and §10.7.
+- **Places**: “bottom margin of a last in-flow child and bottom margin of its parent if the parent has 'auto' computed height” with “The change of used 'height' has no effect on margin collapsing”; “and no in-flow children”; “the bottom margin-edge of the bottommost block-level child box”; “below the bottom outer edge of any left-floating boxes”; rule 3 of the floats; and “must not overlap the margin box of any floats in the same block formatting context as the element itself” (§9.5).
+- **Not what anybody does**: in a block formatting context `<div style="min-height: 50px"><div style="height: 10px; margin-bottom: 20px"></div></div>` is followed by the next block at 50 pixels and not at 70. A block of 50 pixels and behind it one of 10 with `margin-top: -45px` make a height of 15 and not of 50. Behind a float of 10 pixels with `margin-top: -40px`, a block with `clear: left; margin-top: -10px` begins at 0 and not at −10. A left float that is wider than its containing block stands beside a right float of an outer containing block whose edge it goes past. And a box with `overflow: hidden; margin-left: -80px` stands over a float that is at the left of its containing block.
+- **Here**: as the browsers have it, in `spec-data/css2/20110607/flow.notation` (`LayOutTheContentsOf`, `CollapsesThrough`, `LayOutABlockFormattingContext`, `TheBottomToClearOf`) and `floats.notation` (`IsInTheWay`, `TheFloatsNextTo`, `HasNoWidthInABlockWithout`, `ReachesInto`).
+- **Profiles**: all.
+- **Reported upstream**: not searched yet.

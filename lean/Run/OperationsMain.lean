@@ -49,22 +49,16 @@ function viewed(markup, fragment, width, height) {
   image.setAttribute('href', `data:image/svg+xml,${markup.replaceAll('%', '%25').replaceAll('#', '%23')}${fragment}`);
   return picture(root, width, height);
 }
-function cascaded(css, markup, name) {
-  // CSSOM makes a style sheet of a `style` element, and its steps are not written: the element that has the sheet is one of another name here.
-  const html = '<!doctype html><body><div>' + markup.replace('<style>', '<b id=sheet>').replace('</style>', '</b>') + '</div>', parser = new DOMParser(), d = parser.parseFromString(html, 'text/html');
-  let owner = d.getElementById('sheet');
-  if (owner === null) { owner = d.createElement('b'); d.head.append(owner); owner.textContent = css; }
-  return [...d.querySelectorAll('[t]')].map((e) => cascadedValue(e, owner.textContent, owner, name) || '0px').join(' ');
+function documentWith(css, markup) {
+  const parser = new DOMParser(), d = parser.parseFromString('<!doctype html><body><div>' + markup + '</div>', 'text/html');
+  if (css !== null) { const sheet = d.createElement('style'); sheet.textContent = css; d.head.append(sheet); }
+  return d;
 }
-function computed(css, markup, names) {
-  const html = '<!doctype html><body><div>' + markup + '</div>', parser = new DOMParser(), d = parser.parseFromString(html, 'text/html'), owner = d.createElement('b');
-  d.head.append(owner);
-  return [...d.querySelectorAll('[t]')].map((e) => names.map((name) => computedValue(e, css, owner, name)));
-}
+function cascaded(css, markup, name) { return [...documentWith(css, markup).querySelectorAll('[t]')].map((e) => cascadedValue(e, name) || '0px').join(' '); }
+function computed(css, markup, names) { return [...documentWith(css, markup).querySelectorAll('[t]')].map((e) => names.map((name) => computedValue(e, name))); }
 function changing(css, markup, name, steps) {
-  const html = '<!doctype html><body><div>' + markup + '</div>', parser = new DOMParser(), d = parser.parseFromString(html, 'text/html'), owner = d.createElement('b');
-  d.head.append(owner);
-  const own = Object.fromEntries([...d.querySelectorAll('[id]')].map((e) => [e.id, e])), read = () => computedValue(own.t, css, owner, name), said = [read()];
+  const d = documentWith(css, markup);
+  const own = Object.fromEntries([...d.querySelectorAll('[id]')].map((e) => [e.id, e])), read = () => computedValue(own.t, name), said = [read()];
   for (const step of steps) { step(own); said.push(read()); }
   return said.join(' ');
 }
@@ -115,6 +109,13 @@ def held? (j : Protocol.Json) : Except String (Option Protocol.Json) := do
   let some holds := held.lookup name | throw s!"nothing is held under the name `{name}`"
   return some (.obj [("holds", .bool (holds ()))])
 
+/-- The names in `prelude` of what asks the cascade. -/
+def asksTheCascade : List String := ["cascaded", "computed", "changing"]
+
+/-- The realm for a script. One that calls one of these begins behind HTML's style sheets, which changes nothing but the time. -/
+def begunFor (R : Ready) (begun : Live) (source : String) : Except String Live :=
+  if asksTheCascade.any fun name => (source.splitOn (name.push '(')).length > 1 then begun.withStyleSheets R else .ok begun
+
 /-- The scripts that were asked for, with their cases' names and the realm behind each, or why it didn't come to that. -/
 abbrev Kept := List (String × Except String (List String × Live))
 
@@ -127,6 +128,7 @@ def answer (R : Ready) (request : Protocol.Json) (begun : Live) (kept : Kept) : 
       | some after => pure (after, kept)
       | none =>
         let source ← IO.FS.readFile script
+        let begun ← IO.ofExcept (begunFor R begun source)
         let o := begun.run R (prelude ++ source) {}
         let names := o.live.run R "toRun.map(one => one[0]).join('\\n')" {}
         let after := match o.value, valueText names with
@@ -177,6 +179,7 @@ def main (args : List String) : IO UInt32 := do
   let mut all : List (Case × Live) := []
   for file in files do
     let source ← IO.FS.readFile file
+    let begun ← IO.ofExcept (begunFor R begun source)
     let o := begun.run R (prelude ++ source) {}
     match valueText o with
     | .error (why, at_) => IO.eprintln s!"{file}: {why}, in {" < ".intercalate ((at_.take 12).map Name.toString)}"; return 2

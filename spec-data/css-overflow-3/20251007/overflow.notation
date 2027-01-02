@@ -1,0 +1,40 @@
+# What `overflow-x` and `overflow-y` compute to, and where they apply (CSS Overflow 3, 3).
+
+prose overflow-control: The visible/clip values of overflow compute to auto/hidden (respectively) if one of overflow-x or overflow-y is neither visible nor clip. On replaced elements, a computed hidden value further resolves to a used value of clip.
+
+  operation TheComputedOverflow(value, element, property)
+    let other = "overflow-x"
+    if property is other then set other = "overflow-y"
+    let beside = TheSpecifiedValueWithoutVariables(element, other)
+    if beside is ~visible~ or beside is ~clip~ then return value
+    if value is ~visible~ then return ~auto~
+    if value is ~clip~ then return ~hidden~
+    return value
+
+prose overflow-propagation: UAs must apply the overflow-* values set on the root element to the viewport when the root element's display value is not none. However, when the root element is an `html` element (including XML syntax for HTML) whose overflow value is visible (in both axes), and that element has as a child a `body` element whose display value is also not none, user agents must instead apply the overflow-* values of the first such child element to the viewport. The element from which the value is propagated must then have a used overflow value of visible.
+
+  operation TheElementWhoseOverflowTheViewportHas(document)
+    let root = DocumentElement(document)
+    if root is null or TheDisplayTypeIn(TheComputedValueOf(root, "display")).[[keyword]] is ~none~ then return null
+    if IsAnHTMLElementNamed(root, "html") is false or TheComputedValueOf(root, "overflow-x") is not ~visible~ or TheComputedValueOf(root, "overflow-y") is not ~visible~ then return root
+    for each child in root.[[children]]
+      if IsAnHTMLElementNamed(child, "body") is true then
+        if TheDisplayTypeIn(TheComputedValueOf(child, "display")).[[keyword]] is ~none~ or HasAnyContainment(root) is true or HasAnyContainment(child) is true then return root else return child
+    return root
+
+helper overflow-propagation: “The element from which the value is propagated must then have a used overflow value of visible.”
+
+  operation TheOverflowUsedFor(element, property)
+    if TheElementWhoseOverflowTheViewportHas(element.[[node document]]) is element then return ~visible~
+    return TheComputedValueOf(element, property)
+
+prose overflow-control: If the computed value of overflow on a block box is neither visible nor clip nor a combination thereof, it establishes an independent formatting context for its contents.
+
+  operation MakesItsOverflowAnIndependentContext(element)
+    let value = TheOverflowUsedFor(element, "overflow-x")
+    if value is ~visible~ or value is ~clip~ then return false else return true
+
+helper scroll-container: “the box is therefore still a scroll container”: with `hidden`, `scroll` or `auto`
+
+  operation IsAScrollContainer(element)
+    return MakesItsOverflowAnIndependentContext(element)

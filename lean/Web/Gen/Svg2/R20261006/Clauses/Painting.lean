@@ -984,7 +984,9 @@ def «TheElementToInheritFrom» : Alg :=
               .not (.is (.field (.var n%"node") n%"shown on") (.lit (.enum n%"none")))])
           [.return_ 0x0100 (.field (.field (.var n%"node") n%"corresponding element") n%"parent")]
           [],
-        .return_ 0x02 (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"])] }
+        .if_ 0x02 (.not (.is (.field (.var n%"node") n%"assigned slot") (.lit .null)))
+          [.return_ 0x0200 (.field (.var n%"node") n%"assigned slot")] [],
+        .return_ 0x03 (.call n%"TheParentInTheRenderedTreeOf" [.var n%"node"])] }
 
 def «CanBeInteractedWith» : Alg :=
   { id := n%"CanBeInteractedWith",

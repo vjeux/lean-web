@@ -1,0 +1,8 @@
+# The computed value of `line-height` (CSS Inline 3, 5.1).
+
+prose line-height-property: The preferred line height and computed value of the property is this percentage of the element's computed font-size. Negative values are illegal.
+
+  operation TheComputedLineHeight(value, element)
+    if value is a percentage then return ALengthInPixels(TheComputedFontSizeOf(element) * value.[[percentage]] / 100)
+    if value is a math function then return TheComputedValueOfAMathFunction(value, element, "line-height", ALengthInPixels(TheComputedFontSizeOf(element)))
+    return TheComputedValueOfASpecifiedValue(value, element, "line-height")

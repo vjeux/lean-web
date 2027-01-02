@@ -792,6 +792,30 @@ impl Forms {
         Ok(())
     }
 
+    /// Read the style sheet that has these pieces: a row with its unit and its text, in which single spaces stand for the white space.
+    pub fn add_style_sheet(
+        &mut self,
+        page: &Standard,
+        table: &str,
+        unit: &str,
+        pieces_of_it: &BTreeSet<usize>,
+    ) -> Read<()> {
+        let is_it =
+            |element: &Element| element.name == "pre" && !pieces(&[element]).is_disjoint(pieces_of_it);
+        let [block] = every(page.root(), &is_it)[..] else {
+            return Err(format!("`{unit}` is no block of the page"));
+        };
+        let columns = vec!["Unit".to_string(), "Style sheet".to_string()];
+        let own = self
+            .tables
+            .entry(table.to_string())
+            .or_insert_with(|| Table { columns: columns.clone(), rows: vec![] });
+        own.rows.push(vec![Cell::Words(unit.to_string()), Cell::Words(said(block))]);
+        let rows = vec![own.rows.len() - 1];
+        self.places.push(Place { table: table.to_string(), rows, lines: vec![(pieces(&[block]), columns)] });
+        Ok(())
+    }
+
     /// Read the table that has these pieces, whatever it is about: its first row has the names of the columns, and `wanted` are those that are asked for, from 0. A name over
     /// several columns is that of the first, and the others have it with their number: “Static Features”, “Static Features 2”.
     pub fn add_table(

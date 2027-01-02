@@ -14,15 +14,20 @@ def «TheDeclaredValuesFor» : Alg :=
     quantities := true,
     body := .steps
       [
-        .return_ 0x01
+        .let_ 0x01 n%"paired" (.call n%"ThePairedPropertyOf" [.var n%"property", .var n%"element"]),
+        .return_ 0x02
           (.mustBeNormal
             (.apply
-              (.closure true [] [n%"element", n%"property"]
+              (.closure true [] [n%"element", n%"paired", n%"property"]
                 [
                   .let_ 0x00 n%"the one there are" (.list []),
                   .forEach 0x00 n%"one" (.call n%"TheDeclarationsThatApplyTo" [.var n%"element"])
                     [
-                      .if_ 0x00 (.is (.field (.var n%"one") n%"property") (.var n%"property"))
+                      .if_ 0x00
+                        (.or
+                          [
+                            .is (.field (.var n%"one") n%"property") (.var n%"property"),
+                            .is (.field (.var n%"one") n%"property") (.var n%"paired")])
                         [.act 0x00 .append [.var n%"one", .var n%"the one there are"]] []],
                   .return_ 0x00 (.var n%"the one there are")]) []))] }
 
@@ -70,9 +75,12 @@ def «TheSpecifiedValueOfTheOutput» : Alg :=
             [
               .is (.var n%"value") (.lit (.enum n%"initial")),
               .is (.var n%"value") (.lit (.enum n%"left out"))])
-          [.return_ 0x0400 (.call n%"TheInitialValueFor" [.var n%"property", .var n%"element"])] [],
+          [.return_ 0x0400 (.call n%"TheInitialValueFor" [.var n%"property"])] [],
         .if_ 0x05 (.is (.var n%"value") (.lit (.enum n%"inherit")))
-          [.return_ 0x0500 (.call n%"TheInheritedValueOf" [.var n%"element", .var n%"property"])] [],
+          [
+            .return_ 0x0500
+              (.call n%"TheInheritedValueOf"
+                [.var n%"element", .field (.var n%"declared") n%"property"])] [],
         .if_ 0x06
           (.or
             [
@@ -109,7 +117,7 @@ def «TheDefaultValueFor» : Alg :=
       [
         .if_ 0x01 (.is (.call n%"IsAnInheritedProperty" [.var n%"property"]) (.lit (.bool true)))
           [.return_ 0x0100 (.call n%"TheInheritedValueOf" [.var n%"element", .var n%"property"])] [],
-        .return_ 0x02 (.call n%"TheInitialValueFor" [.var n%"property", .var n%"element"])] }
+        .return_ 0x02 (.call n%"TheInitialValueFor" [.var n%"property"])] }
 
 def «TheInheritedValueOf» : Alg :=
   { id := n%"TheInheritedValueOf",
@@ -124,7 +132,7 @@ def «TheInheritedValueOf» : Alg :=
             [
               .is (.var n%"parent") (.lit .null),
               .is (.call n%"IsAnElement" [.var n%"parent"]) (.lit (.bool false))])
-          [.return_ 0x0200 (.call n%"TheInitialValueFor" [.var n%"name", .var n%"element"])] [],
+          [.return_ 0x0200 (.call n%"TheInitialValueFor" [.var n%"name"])] [],
         .return_ 0x03 (.call n%"TheComputedValueOf" [.var n%"parent", .var n%"name"])] }
 
 def «IsAnInheritedProperty» : Alg :=
@@ -148,19 +156,36 @@ def «IsAnInheritedProperty» : Alg :=
 def «TheInitialValueFor» : Alg :=
   { id := n%"TheInitialValueFor",
     clause := n%"initial-value",
-    params := [{ name := n%"property" }, { name := n%"element" }],
+    params := [{ name := n%"property" }],
     quantities := true,
     body := .steps
       [
         .if_ 0x01
           (.is (.call n%"StartsWith" [.var n%"property", .lit (.string u%"--")]) (.lit (.bool true)))
           [.return_ 0x0100 (.lit (.enum n%"guaranteed-invalid value"))] [],
-        .let_ 0x02 n%"text"
+        .let_ 0x02 n%"value"
+          (.call n%"OnceForEachText"
+            [
+              .lit (.string u%"initial value"),
+              .var n%"property",
+              .closure false [] [n%"property"]
+                [.return_ 0x0200 (.call n%"TheInitialValueInTheTable" [.var n%"property"])]]),
+        .if_ 0x03 (.is (.var n%"value") (.lit (.enum n%"defined in prose")))
+          [.return_ 0x0300 (.call n%"TheInitialValueInProse" [.var n%"property"])] [],
+        .return_ 0x04 (.var n%"value")] }
+
+def «TheInitialValueInTheTable» : Alg :=
+  { id := n%"TheInitialValueInTheTable",
+    clause := n%"initial-value",
+    params := [{ name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"text"
           (.prim .tableValue [.lit (.enum n%"css-properties:1:2"), .var n%"property"]),
-        .if_ 0x03 (.is (.call n%"IsDefinedInProse" [.var n%"text"]) (.lit (.bool true)))
-          [.return_ 0x0300 (.call n%"TheInitialValueInProse" [.var n%"property", .var n%"element"])]
-          [],
-        .return_ 0x04
+        .if_ 0x02 (.is (.call n%"IsDefinedInProse" [.var n%"text"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.enum n%"defined in prose"))] [],
+        .return_ 0x03
           (.call n%"MatchAgainstTheGrammar"
             [
               .call n%"ParseAListOfComponentValues" [.var n%"text"],
@@ -272,7 +297,7 @@ def «TheComputedValueThen» : Alg :=
               (.call n%"TheComputedValueOfACustomProperty" [.var n%"element", .var n%"property"])]
           [
             .let_ 0x0400 n%"value"
-              (.call n%"TheComputedValueOfASpecifiedValue"
+              (.call n%"TheComputedValueByItsLine"
                 [
                   .call n%"TheSpecifiedValueWithoutVariables" [.var n%"element", .var n%"property"],
                   .var n%"element",
@@ -302,7 +327,7 @@ def «WhileNothingChanges» : Alg :=
 def «WhatIsKnownOf» : Alg :=
   { id := n%"WhatIsKnownOf",
     clause := n%"value-stages",
-    params := [{ name := n%"element" }],
+    params := [{ name := n%"something" }],
     quantities := true,
     body := .steps
       [
@@ -310,16 +335,18 @@ def «WhatIsKnownOf» : Alg :=
         .if_ 0x02
           (.or
             [
-              .is (.field (.var n%"element") n%"known") (.lit .null),
+              .not (.hasField (.var n%"something") n%"known"),
+              .is (.field (.var n%"something") n%"known") (.lit .null),
               .not
-                (.is (.field (.field (.var n%"element") n%"known") n%"question") (.var n%"question"))])
+                (.is (.field (.field (.var n%"something") n%"known") n%"question")
+                  (.var n%"question"))])
           [
-            .set 0x0200 (.field (.var n%"element") n%"known")
+            .set 0x0200 (.field (.var n%"something") n%"known")
               (.record n%"element knowledge"
                 [n%"question", n%"computed values", n%"custom properties"]
                 [.var n%"question", .record n%"ordered map" [n%"entries"] [.list []], .lit .null])]
           [],
-        .return_ 0x03 (.field (.var n%"element") n%"known")] }
+        .return_ 0x03 (.field (.var n%"something") n%"known")] }
 
 def «TheSpecifiedValueWithoutVariables» : Alg :=
   { id := n%"TheSpecifiedValueWithoutVariables",
@@ -351,7 +378,7 @@ def «TheSpecifiedValueOfAKeyword» : Alg :=
             [
               .is (.var n%"value") (.lit (.enum n%"initial")),
               .is (.var n%"value") (.lit (.enum n%"left out"))])
-          [.return_ 0x0100 (.call n%"TheInitialValueFor" [.var n%"property", .var n%"element"])] [],
+          [.return_ 0x0100 (.call n%"TheInitialValueFor" [.var n%"property"])] [],
         .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"inherit")))
           [.return_ 0x0200 (.call n%"TheInheritedValueOf" [.var n%"element", .var n%"property"])] [],
         .if_ 0x03

@@ -107,7 +107,8 @@ def «IsShownWithinItsCanvas» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.call n%"TheOwnDisplayOf" [.var n%"element"]) (.lit (.enum n%"contents")))
+        .if_ 0x01
+          (.is (.call n%"TheKeywordOfItsDisplay" [.var n%"element"]) (.lit (.enum n%"contents")))
           [.return_ 0x0100 (.lit (.bool false))] [],
         .let_ 0x02 n%"at" (.var n%"element"),
         .while_ 0x03

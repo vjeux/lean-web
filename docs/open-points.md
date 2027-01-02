@@ -430,6 +430,15 @@ What HTML leaves open about the canvas (§4.12.5), and what holds here, the same
 | §4.12.5.1.12, a text without any glyph, with an operator that changes what is outside of a shape | “Paint the shapes given in _glyphs_”, of which there are none | Firefox changes nothing. Chromium and WebKit clear the canvas for an empty text, and change nothing for a width of 0 (`operations/text`, fillText of nothing) | Nothing is painted, so nothing changes |
 | §4.12.5.1.12, the bounding rectangle of a text without any shape, such as one of spaces | “The left side of the bounding rectangle of the given text” | In Chromium and Firefox it has no size, and lies on the alphabetic baseline where the last character begins: for two spaces of 20 pixels from 20 to 20. In WebKit it is as wide as the text and has no height (`operations/text`, measure a space) | As in Chromium and Firefox |
 
+What HTML leaves open about which elements are being rendered (§15.1, §15.4, §15.5), and what holds here, the same everywhere (spec 022). The three browsers were asked on Jan 2 2027 with the pages `children-of-elements`, `focus-of-what-is-in-them` and `select-groups` of `tests/pages/sentences.txt`.
+
+| Section | What it leaves open | What browsers do | Here |
+|---|---|---|---|
+| §15.4.1 and §15.4.2, children of `br`, `wbr` and an `img` without a picture | No sentence says what becomes of them; the parser gives these elements none, and a script can | They have no boxes in all three | The same |
+| §15.4.1, children of `embed`, and of a `canvas` that “represents embedded content” | They “are expected to be treated as replaced elements”, whose content “is outside the scope of the CSS formatting model” (CSS Display 4) | No boxes in Chromium and WebKit; Firefox shows them | No boxes |
+| §15.5.16, a `select` with `multiple` and a display size of 1 | “then it may render as a multi-select drop-down box if the platform supports it; otherwise as a multi-select list box” | A list box in all three, on a desktop | A list box |
+| §15.5.16, children of a list box that are no options | “the element's items are expected to be the element's list of options, with the element's `optgroup` element children providing headers for groups of options where applicable” | No boxes in Chromium and WebKit; Firefox shows them, also in an `optgroup` and with an `option` in an `option` | No boxes in the `select`; those in an `optgroup` and an `option` have them |
+
 ## High Resolution Time
 
 What High Resolution Time leaves open about the clocks, and what holds here. What browsers do was measured on Jan 1 2027 in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, each without a window, on Linux: how `performance.now()` goes on for three seconds while a script does nothing else.
@@ -491,6 +500,20 @@ What the Working Draft of Dec 18 2018 leaves open, and what holds here, the same
 | §9.17, `feMorphologyElement`, a radius that isn't whole | The kernel is “a rectangle with a width of 2\*x-radius”, and nothing says which pixels are in it | Chromium takes the nearest whole number, Firefox the next larger and WebKit the next smaller one | The nearest |
 | §9.21, `feTurbulenceElement`, the point of a pixel | The code takes “point”, and nothing says which one of a pixel | Its middle in Chromium and WebKit, its corner in Firefox | Its corner |
 
+## Cascading Style Sheets Level 2
+
+What the Recommendation of Jun 7 2011 leaves open, and what holds here, the same everywhere (spec 022). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 were asked on Jan 2 2027 with the pages `sentences` of `tests/pages/`, whose names are in brackets.
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| §9.1, the table `layout-properties`, which properties of all texts of CSS don't say where a box is | No text has a list: each property says for itself what it does, in the words “applies to” and in its prose | 85 properties change how a box looks and not where it is, and 50 have an effect only beside another one, or beside a kind of box that stops these steps (`align-items`, `animation-delay`). Each of these was given every keyword of its grammar and some 40 values of other types in the three browsers, on nine elements of one page without text and on fourteen of another, and none moved a box | The table, in which each property has its kind. One that isn't there stops as soon as an element has another value than the initial one. It is ours, and what those two pages don't show can still be wrong |
+| §9.5, `9.5/requirement-2`, when a box that establishes a block formatting context stands beside a float, and how narrow it gets | “They may even make the border box of said element narrower than defined by section 10.3.3. CSS2 does not define when a UA may put said element next to the float or by how much said element may become narrower.” | The same in 58 of 77 pages (`beside-…`, `root-…`, `left-float-…`, `outside-…`, `lower-…`): the box is beside the float where its border box fits into the space that the floats leave, with an automatic width as narrow as that space. With an automatic width and a margin below 0 at a side, Chromium and Firefox put it there without that margin, as long as the space is no less than it (`beside-negative-margin-just-the-room`, `…-larger-than-the-room`), and WebKit below the float. Firefox goes below where the box would stand past the edge of its containing block (`beside-width-and-margin-past-the-edge`, `beside-float-wider-than-all`) | The rules of §10.3.3 hold for the space that the floats leave in place of the width of the containing block. Each margin is less by what the float at its side takes, and not below 0. The space is sufficient where the border box is no wider than it and stands between the floats, and with an automatic width where it is no less than the margins below 0. This is ours, chosen by these pages. Of 6,000 more questions with one to three floats and a random box behind them, the three agree on 4,132, and all of these are as here |
+| §9.5.1, `9.5.1/prose-8`, a float behind margins below 0 | “if, within the block formatting context, there is an in-flow negative vertical margin such that the float's position is above the position it would be at were all such negative margins set to zero, the position of the float is undefined” | Where the blocks before it have come, in all three (`float-behind-a-negative-bottom-margin`, `float-behind-a-negative-top-margin`) | The same, and not above its containing block (rule 4) |
+| §9.5.1, `9.5.1/requirement-2`, `float` on the root element | “User agents may treat float as 'none' on the root element” | Chromium and WebKit let it float, Firefox doesn't (`float-on-the-root`) | It is as `none` |
+| §9.5.2, `9.5.2/prose-17`, how large a clearance is | “the greater of” two amounts, or “Alternatively, clearance is set exactly to the amount necessary to place the border edge of the block even with the bottom outer edge of the lowest float that is to be cleared” | The latter in all three: `clear` and a margin of 200 pixels behind a float of 50 that adjoins it make 50 (`clearance-behind-an-adjoining-float`) | The latter |
+| §9.7, `9.7/1/item-4`, `display: list-item` on the root element | “it is undefined in CSS 2.1 whether a specified value of 'list-item' becomes a computed value of 'block' or 'list-item'” | It stays in Chromium and WebKit; Firefox has `block` (`list-item-on-the-root`) | It stays, as CSS Display 4 has it: blockified, a list item is one |
+| §10.3.5, `10.3.5/prose-3`, the preferred width and the preferred minimum width | “CSS 2.1 does not define the exact algorithm” | Floats that follow each other count together, until one has to be below it by its `clear` or a block comes; a block that establishes a block formatting context counts with the floats before it; and for the minimum each float counts alone. The same in all but one of these pages (`max-content-…`): only WebKit counts a right float no more behind a left one with `clear: left` (`max-content-clear-left`) | As Chromium and Firefox |
+
 ## CSS Syntax 3
 
 What the Candidate Recommendation Draft of Oct 1 2026 leaves open, and what holds here, the same everywhere (spec 022). Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 were asked with `tests/profiles/css/syntax` on Jan 1 2027.
@@ -541,6 +564,8 @@ What the Working Draft of Aug 26 2021 leaves open, and what holds here, the same
 
 | Where | What the text leaves open | What we chose |
 |---|---|---|
+| [§2.5.1](https://www.w3.org/TR/2026/WD-css-fonts-4-20261203/#absolute-size-mapping) `absolute-size-mapping` | How many pixels `medium` is, and the other keywords by it: “The following table provides user agent guidelines”, and “The user agent may fine-tune these values for different fonts or different types of display devices” | 9, 10, 13, 16, 18, 24, 32 and 48 pixels from `xx-small` to `xxx-large`, as in the three browsers on a machine without settings; 9, 10, 12, 13, 16, 20, 26 and 39 where the family is `monospace` alone, as in Chromium 159.0.8154.112 and WebKit 2413. Firefox 162.0.2 has 9, 9, 10, 12, 14, 18, 24 and 36 there (Jan 1 2027) |
+| [§2.5](https://www.w3.org/TR/2026/WD-css-fonts-4-20261203/#font-size-prop) `font-size-prop` | By how much `larger` and `smaller` change a size: “The specific ratio is unspecified, but should be around 1.2–1.5” | 1.2, as in the three browsers |
 | [§2.1](https://www.w3.org/TR/2026/WD-css-fonts-4-20261203/#font-family-prop) `font-family-prop` | The initial value of `font-family`, which “depends on user agent” | `serif`, as Firefox 162.0.2 computes it; Chromium 159.0.8154.112 gives `"Times New Roman"` and WebKit 2413 `-webkit-standard` (Jan 1 2027) |
 | [§2.7](https://www.w3.org/TR/2026/WD-css-fonts-4-20261203/#font-prop) `font-prop` | What `font: caption` and the other names of system fonts stand for, where the system has no preferences | each property has its initial value: in the three engines on a machine without a desktop the size, the weight and the style are those of the initial values, and the family is the one that the engine takes for no family |
 
@@ -549,6 +574,32 @@ What the Working Draft of Aug 26 2021 leaves open, and what holds here, the same
 | Where | What the text leaves open | What the engines do | Here |
 |---|---|---|---|
 | [§6.3.4](https://www.w3.org/TR/2026/WD-css-text-4-20260814/#hyphenate-char-limits) `valdef-hyphenate-limit-chars-auto`, what `auto` means in `hyphenate-limit-chars` | “The `auto` value means that the UA chooses a value that adapts to the current layout.” A note suggests 2 characters before and after the place, and 5 in the word | Chromium 159.0.8154.112 and Firefox 162.0.2 break “table” into “ta” and “ble”, and no word of four letters that was asked; with `6 2 2` they don't break “table” either (Jan 2 2027) | A value of its own: no word is broken by hyphenation here yet, and the one that does it has to choose, as the note says |
+
+## CSS Values and Units Module Level 4
+
+What the Working Draft of Mar 12 2024 leaves open, and what holds here, the same everywhere (spec 022).
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| §5, `numeric-types`, how fine a length of the layout is | “The precision and supported range of numeric values in CSS is implementation-defined, and can vary based on the property or other context a value is used in” | Chromium and WebKit keep multiples of 1/64 pixel, cut towards zero, and work out a percentage with numbers of 32 bits: the rule here gives both engines' answers to 689 percentages and 300 lengths that are next to such a multiple. Firefox rounds to 1/60 pixel, and no length above 0 gets less than that | As Chromium and WebKit |
+| §5, `numeric-types`, how large a number can get | The same sentence | A length has 33554428 pixels at most in WebKit and nearly so in Chromium; an integer goes from −2^31 to 2^31 − 1 in all three | 33554428 pixels, and the largest number of 32 bits for the others |
+
+## CSS Overflow Module Level 3
+
+What the Working Draft of Oct 7 2025 leaves open, and what holds here, the same everywhere (spec 022).
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| §4.2, `scrollbar-gutter-property/prose-4`, whether a scroll bar takes room, and how much | “Whether classic scrollbars or overlay scrollbars are used, the appearance and size of the scrollbar, and whether scrollbars appear on the start or end edge of the box, is UA defined” | 15 pixels at the right and below in Chromium, none in the two others, on a desktop without settings (the page `scroll-bar` of `things`) | None |
+
+## Media Queries Level 5
+
+What the Working Draft of Feb 19 2026 says of a device, and what the one here has (spec 022): what the three browsers gave on Jan 1 2027 on a desktop without settings, where they gave the same.
+
+| Place | What the text leaves open | What the engines do | Here |
+|---|---|---|---|
+| §5.4 `update`, §4.5 `overflow-block`, §4.6 `overflow-inline`, §6.1 `color`, §6.2 `color-index`, §6.3 `monochrome`, §9.1 `scripting`, §4.9 `display-mode`, §12.1 `prefers-reduced-motion`, §12.3 `prefers-contrast`, §12.4 `forced-colors`, §12.5 `prefers-color-scheme` | “A media feature is a more fine-grained test than media types, testing a single, specific feature of the user agent or display device” | `fast`, `scroll`, `scroll`, 8, 0, 0, `enabled`, `browser`, `no-preference`, `no-preference`, `none` and `light` in all three | The same |
+| §7 `hover`, `pointer`, `any-hover`, `any-pointer`; §5.1 `resolution`, §5.2 `scan`, §5.3 `grid`; §6.4 `color-gamut`, §8 and the others | The same sentence | `hover` and `pointer` are `none` in Chromium, and `hover` and `fine` in the two others; `color-gamut` is otherwise in Firefox | Each stops by its name, for no device here says it yet |
 
 ## CSS Color 4
 

@@ -800,6 +800,9 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · dsimp only; split
       · exact good_takeTheFirstRunnableTask _
       · exact .wrong _ _
+    · dsimp only; split
+      · exact .unsupported _
+      · exact .wrong _ _
     · exact .unsupported _
     · exact good_isAProfileValid _
     · dsimp only; split

@@ -1,0 +1,31 @@
+# What an `AnimationEvent` says beside what every event does: each value is the one that the event was made with (DOM 2.5, inner event creation steps).
+
+prose interface-animationevent-attributes: The value of the animation-name property of the animation that fired the event.
+
+  operation get AnimationEvent.animationName(thisObject)
+    return thisObject.[[animationName]]
+
+helper interface-animationevent-attributes: the value of `animationName` before somebody gives one, which is the default of the member of the dictionary
+
+  fields AnimationEvent
+    [[animationName]]: String default ""
+
+prose interface-animationevent-attributes: The amount of time the animation has been running, in seconds, when this event fired, excluding any time the animation was paused. The precise calculation for of this member is defined along with each event type.
+
+  operation get AnimationEvent.elapsedTime(thisObject)
+    return thisObject.[[elapsedTime]]
+
+helper interface-animationevent-attributes: the value of `elapsedTime` before somebody gives one, which is the default of the member of the dictionary
+
+  fields AnimationEvent
+    [[elapsedTime]]: Number default 0
+
+prose interface-animationevent-attributes: The name (beginning with two colons) of the CSS pseudo-element on which the animation runs (in which case the target of the event is that pseudo-element's corresponding element), or the empty string if the animation runs on an element (which means the target of the event is that element).
+
+  operation get AnimationEvent.pseudoElement(thisObject)
+    return thisObject.[[pseudoElement]]
+
+helper interface-animationevent-attributes: the value of `pseudoElement` before somebody gives one, which is the default of the member of the dictionary
+
+  fields AnimationEvent
+    [[pseudoElement]]: String default ""

@@ -1,0 +1,952 @@
+Pages of blocks and floats that a program has made: two to seven elements, each with some of the properties that the layout reads (CSS 2 §8.3.1, §9.4.1, §9.5, §10; CSS Box 4, Logical 1, Sizing 3, Overflow 3, Containment 2, Fonts 4 §2.5), some with a style for `body` or `html`. Each prints the `getBoundingClientRect()` of all its elements as `x y width height`, a line for the page. Where the browsers don't agree, a case is right when it is as one of them.
+
+== 001
+<!DOCTYPE html><div style="margin: -5px 30px calc(-9px + 5%) 20px; border-top: 2.7px dashed; display: block; font-size: 1.5em; font-family: monospace;"></div><div style="margin: 0 20px; padding: 1px; float: inline-end; font-family: monospace;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 002
+<!DOCTYPE html><div style="max-width: 80px;"></div><div style="height: 33.3%; float: none; clear: right;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 003
+<!DOCTYPE html><div style="height: 50px; padding: 7px; float: inline-start; font-size: x-large;"><div style="width: 50px; padding: 1in 1.3em 3px; float: left; clear: inline-start; display: list-item; list-style: none;"></div><div style="width: 50%; margin: auto 3% 30px 1em; margin-inline-start: -12px; max-width: 40%; font-size: 2rem;"><div style="margin: calc(-9px + 5%);"></div><div style="height: 50%;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 004
+<!DOCTYPE html><pre style="width: 10em; overflow: visible; max-width: 80px; min-height: 0;"></pre><div style="height: 100px; min-width: 50%; max-width: 40%; min-height: 0;"><div style="margin: -12px 20px -5px; color: red;"><div style="box-sizing: border-box; min-width: 31.7px;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 005
+<!DOCTYPE html><blockquote style="margin: auto -2%; margin-block: -12px;"></blockquote><section style="width: 33.3%; margin-inline: 3%; padding: 3px 1px 7.5%; border-inline-end: 0.4px hidden;"></section><div style="margin: auto 5px 0; margin-block-end: 10px; padding: 3px 3px; clear: both; box-sizing: border-box; max-width: 80px; max-height: 0;"><nav style="height: 50%; margin-inline-start: 3%;"></nav></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 006
+<!DOCTYPE html><div style="width: 10em; padding: 13px 1in 7px 7px;"><div style="margin: 20px -2%; clear: both; max-width: 40%;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 007
+<!DOCTYPE html><div style="width: 120%; height: 50%; margin: 3% -2%; margin-block-end: 5px;"><section style="width: 120%; padding: 1.3em; min-height: 0;"></section></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 008
+<!DOCTYPE html><style>html { margin: 5px }</style><div style="height: 120%; margin: 20px; padding: 0; border: medium none; max-width: none;"></div><div style="margin: 20px 0 10px 5px; border-left: medium solid;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 009
+<!DOCTYPE html><div style="width: 33.3%; margin: -12px -5px 30px; padding: 2% 7px; padding-block-start: 1px; overflow: hidden visible;"><div style="padding: 1px 7.5%; float: right; overflow: hidden visible; min-width: max(20px, 10%); font-size: x-large;"></div><h2 style="margin: -2% -2% 3% 20px; display: block; min-width: auto;"></h2></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 010
+<!DOCTYPE html><div style="height: 0; border-top: thin hidden; display: flow-root;"><h4 style="width: 31.7px; height: 33.3%; margin: -2% -5px 0;"></h4><div style="width: 33.3%; float: left; max-width: none; direction: ltr;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 011
+<!DOCTYPE html><style>body { float: inline-start; overflow: hidden;  }</style><div style="width: 10em; height: 0; margin: 20px 0 5px 0; max-height: 10px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 012
+<!DOCTYPE html><style>body { margin: 0; padding-left: 10px; display: contents;  }</style><div style="height: max(20px, 10%); margin: -5px; padding: 0.5em; padding-left: calc(1em + 3px); float: right; overflow: scroll; min-height: auto;"></div><div style="width: 31.7px; float: inline-start; font-size: 13.3px; position: relative; contain: paint;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 013
+<!DOCTYPE html><div style="width: calc(-7px + 50%); height: 10em; margin: 5px -12px 20px -12px; padding: 0.5em 0 2% calc(1em + 3px); border-bottom: 3px solid; float: left; overflow: clip;"><div style="margin: 20px auto 20px; overflow: visible;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 014
+<!DOCTYPE html><div style="height: 31.7px; margin: -2%; overflow: scroll;"></div><hr style="height: 100px; overflow: hidden visible; box-sizing: border-box;"><div style="width: auto; margin: -12px; padding: 7.5% calc(1em + 3px); overflow: hidden;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 015
+<!DOCTYPE html><article style="width: 31.7px; display: block flow-root; min-width: 0;"><div style="width: auto; padding: 0.5em 10px; border-bottom: 2.7px double; overflow: clip; box-sizing: border-box;"></div></article><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 016
+<!DOCTYPE html><div style="margin: 3% auto; border-left: 1px solid; max-height: 20%;"></div><div style="width: 100px; margin-inline: -2%;"><div style="height: 50px; margin: 20px 1em 20px;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 017
+<!DOCTYPE html><div style="height: 10em; box-sizing: border-box; direction: rtl;"><div style="width: 50px; margin: 30px 1em 1em -2%;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 018
+<!DOCTYPE html><div style="margin: -2% 3%; padding: calc(1em + 3px) 10px 0.5em 0; clear: left; box-sizing: border-box;"></div><div style="width: auto; height: auto; margin: calc(-9px + 5%) calc(-9px + 5%) 10px -2%; padding: 3px 10px calc(1em + 3px) 1.3em; border-bottom: 3px hidden; box-sizing: border-box; max-height: none; font-family: monospace, x;"></div><figure style="height: 15px; margin: 30px 0 -2%; padding: 0.5em 0.5em 7px 1px; max-height: 20%; font-size: 80%; color: red;"></figure><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 019
+<!DOCTYPE html><div style="width: 0; float: inline-end; min-width: 120%;"></div><div style="width: max(20px, 10%); height: 10em;"><div style="margin: 5px -2%;"><div style="height: calc(-7px + 50%); margin: calc(-9px + 5%) 5px 3% -12px; padding: 1px 1.3em 1in 7.5%;"></div><div style="height: auto; float: inline-start; clear: left; max-width: none; max-height: 20%;"><div style="border: 0.4px double; overflow: clip; display: flow-root;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 020
+<!DOCTYPE html><pre style="height: 10em; padding: 3px 0 2%; float: right; clear: both;"></pre><div style="margin: calc(-9px + 5%); border: thin hidden;"><div style="width: 33.3%; margin: 30px auto -2% 10px; padding-left: 10px; max-height: 10px; font-size: x-large;"></div><div style="height: 10em; margin: 20px 5px 0 10px;"><div style="width: 100px; margin: auto 5px -5px auto; padding: 10px 0; box-sizing: border-box; min-height: 20%; max-height: 20%; direction: rtl;"><div style="width: max(20px, 10%); height: 10em; margin: 20px; padding: 0 10px 0.37px 13px; font-size: 10px;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 021
+<!DOCTYPE html><div style="width: 31.7px; height: auto; margin: 20px 3%; padding-left: 13px; display: none; min-height: auto;"><div style="margin: 30px -5px; overflow: visible; display: flow-root;"></div></div><hr style="padding: 20px 0 3px 20px; float: left;"><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 022
+<!DOCTYPE html><style>body { clear: both; color: red;  }</style><div style="width: 10em; height: 33.3%; margin: 0; margin-inline-start: 20px; padding: 1px; border-bottom: 0.4px hidden;"><dd style="width: 50px; margin: 1em auto -5px 1em; float: left; clear: left; overflow: scroll; font-size: smaller;"></dd></div><figure></figure><div style="padding: 3px calc(1em + 3px); padding-left: 0.5em; box-sizing: border-box; min-height: 10px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 023
+<!DOCTYPE html><div style="width: auto; margin: 1em auto; clear: both; box-sizing: border-box;"><h4 style="padding-left: 7.5%;"><div style="float: left; overflow: visible; box-sizing: border-box; min-width: 0; position: relative;"></div><div style="width: auto; height: 33.3%; float: right; overflow: visible;"><div style="width: max(20px, 10%); padding: 3px 0.5em; float: left; box-sizing: border-box;"></div></div></h4></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 024
+<!DOCTYPE html><div style="width: 15px; height: max(20px, 10%); padding: 0.5em 10px; float: inline-start;"></div><main style="float: none; box-sizing: border-box; max-height: 20%;"></main><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 025
+<!DOCTYPE html><style>body { margin: 30px 30px auto calc(-9px + 5%); float: inline-start; box-sizing: border-box;  }</style><div style="width: 15px; height: auto; padding: 10px calc(1em + 3px) 1px 1in; padding-inline: 1in;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 026
+<!DOCTYPE html><style>body { margin: 3% 1em; float: left;  }</style><main style="width: 10em; height: 15px; margin: 10px;"><div style="width: 0; margin: 5px 0 1em; position: static;"><div style="width: 10em; height: 15px; border: 2.7px none; float: left;"><div style="width: 10em; border-bottom: 2.7px solid; max-width: 50px; max-height: 12px;"></div></div></div></main><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 027
+<!DOCTYPE html><div style="width: 50px; height: 15px; margin: 10px 3%; overflow: scroll;"><div style="margin: 30px 0 0 auto; padding: 0.37px 0.5em 13px; border: 0.4px dashed; clear: left; min-height: 25px;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 028
+<!DOCTYPE html><div style="height: 50%; margin: -12px 1em;"><div style="width: 10em; height: auto; margin-inline-start: 10px; border-inline-end: 0.2em solid; box-sizing: border-box; min-height: auto;"><div style="min-width: 50%; max-height: 12px; font-family: monospace, x;"><div style="height: 31.7px; margin: 20px; padding: 7.5% 20px; border-top: 3px none; clear: left;"></div><div style="float: left; contain: paint;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 029
+<!DOCTYPE html><div style="height: auto;"><blockquote style="height: 120%; margin: calc(-9px + 5%) calc(-9px + 5%) 10px 0; direction: ltr; font-size: smaller;"></blockquote><div style="width: 31.7px; height: 100px; padding: 1in; float: right;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 030
+<!DOCTYPE html><style>body { height: 120%; float: left;  }</style><div style="height: auto; margin: 10px auto; overflow: visible; contain: layout;"><div style="margin: 20px 3% -12px; padding: 7.5% 1.3em 13px;"><figure style="max-width: 40%;"><div style="width: auto; margin: 1em; padding: 2%; float: inline-start; overflow: visible;"></div><article style="margin: -2%; font-family: monospace, x;"></article><div style="margin: calc(-9px + 5%) 3%; margin-top: -2%; border-left: 2.7px dashed; min-height: 0; direction: rtl;"></div></figure></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 031
+<!DOCTYPE html><article style="height: 10em; margin: -5px 30px; padding: 13px 0 0 1.3em; max-height: 10px; font-size: x-large;"><main style="margin: 5px; padding-left: 3px; float: inline-end;"></main><div style="height: 0; margin: -12px; min-width: 33.3%;"><div style="width: max(20px, 10%); height: 50px; margin: -2% 30px calc(-9px + 5%); overflow: hidden visible;"></div><div style="margin: 0 3% -2% 0; contain: content;"></div></div></article><pre style="height: 15px;"></pre><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 032
+<!DOCTYPE html><style>body { height: calc(-7px + 50%); margin: 1em 20px -2% 10px; float: inline-start;  }</style><div style="width: auto; margin: calc(-9px + 5%) -2% -5px; min-width: calc(-7px + 50%);"><div style="height: 100px; margin: auto 0 10px 5px;"><div style="margin: auto 0 1em; float: inline-end; font-family: monospace;"><div style="margin: 20px; overflow: hidden visible; min-height: 10px;"></div><div style="contain: none;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 033
+<!DOCTYPE html><div style="height: 0; border-left: thin double; display: block; min-width: 50%;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 034
+<!DOCTYPE html><div style="width: 10em; color: red;"></div><h2 style="margin: 20px 3% 10px calc(-9px + 5%);"></h2><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 035
+<!DOCTYPE html><dl style="margin: 3%; padding: 0.5em;"></dl><section style="clear: both; min-width: 100px; min-height: 10px;"></section><address style="float: none; clear: both; display: contents; max-height: 12px; font-size: 80%;"><dl style="width: calc(-7px + 50%); margin: 10px; border-top: 0.2em double; min-height: 20%;"><div style="width: 33.3%; margin: 1em 1em; overflow: clip; max-width: 40%;"></div></dl></address><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 036
+<!DOCTYPE html><div style="margin: 20px 5px -5px 3%; float: left; display: contents;"><div style="width: 50px; height: calc(-7px + 50%); margin: auto 1em; border-inline-end: 1px none; clear: both;"><main style="height: 10em; padding: 13px 0.37px 20px; border-top: 0.4px solid; position: static;"></main></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 037
+<!DOCTYPE html><div style="width: 0; margin: 5px 10px auto 5px; padding: 0.5em 0 7.5%; min-width: 0;"><div style="float: left;"><div style="height: 33.3%; margin: -12px -12px calc(-9px + 5%); float: inline-end; display: block flow-root; min-width: 100px; max-height: 12px;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 038
+<!DOCTYPE html><dd style="height: max(20px, 10%); margin: calc(-9px + 5%); padding-left: 0.37px; overflow: visible;"><div style="margin: 10px; border-left: thin hidden; overflow: auto; min-height: 25px;"><div style="width: max(20px, 10%); margin: 1em 30px; overflow: clip; color: red;"></div></div></dd><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 039
+<!DOCTYPE html><div style="height: calc(-7px + 50%); padding: 2% 0; float: left;"><div style="width: 0; margin: 30px 10px; margin-inline-start: auto; display: list-item; list-style: none; box-sizing: border-box; min-width: 120%;"></div><div style="margin: 1em 5px 3%; box-sizing: border-box; max-width: 0; font-size: 80%;"><div style="margin: 3% -5px; border-top: 0.4px hidden; clear: right; font-family: serif; position: relative;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 040
+<!DOCTYPE html><style>body { margin: -2% 1em auto 0; padding-left: 13px;  }</style><div style="height: 0; margin: 3% 20px 30px 3%; margin-inline-start: -2%; display: block; direction: rtl;"><div style="height: 50px; float: inline-start;"></div><div style="padding: 20px; border-top: 2.7px double;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 041
+<!DOCTYPE html><main style="margin: calc(-9px + 5%) 5px; padding: 0.5em 0.5em 7.5% 1.3em;"><div style="height: calc(-7px + 50%); margin: -12px -2%; font-family: serif;"></div></main><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 042
+<!DOCTYPE html><div style="padding: 0.37px 7px; font-family: serif;"></div><div style="width: 33.3%; height: 15px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 043
+<!DOCTYPE html><style>body { width: 120%; height: 31.7px; padding: 1.3em 3px;  }</style><div style="width: max(20px, 10%); margin: 1em; clear: inline-start; min-height: 25px; font-size: 1.5em;"></div><div style="width: auto; height: 0; margin: 1em; margin-block: -2%; overflow: clip;"><div style="height: 120%; display: list-item; list-style: none;"></div></div><p style="min-height: 25px;"></p><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 044
+<!DOCTYPE html><style>body { width: 50px; height: 0; overflow: clip; font-size: 10px;  }</style><div style="height: 31.7px; margin: 30px; padding: 0 0.5em 1in 7px; border: 3px double; box-sizing: border-box;"><div style="width: max(20px, 10%); margin: 0 auto 5px 5px; border-bottom: thin solid; min-width: 10em; max-height: none; font-family: monospace;"><div style="height: max(20px, 10%); padding: 1.3em 1px 3px 0.37px; float: inline-end; max-width: 0;"><dl style="padding: 10px 1px 0; border-inline-end: 0.2em none; box-sizing: border-box; contain: none;"></dl><div style="width: calc(-7px + 50%); margin-block-end: 10px; min-height: 10px; max-height: none;"></div><search style="width: auto; float: left; overflow: auto;"></search></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 045
+<!DOCTYPE html><style>html { padding: 3px }</style><div style="margin: 3% 1em; margin-inline: 10px; border-top: 2.7px hidden; overflow: visible; max-width: 0;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 046
+<!DOCTYPE html><style>html { height: 100% }</style><div style="width: auto; height: 10em; margin: 20px 1em -2%; border-left: 3px none; overflow: auto; display: flow-root; max-width: 0; min-height: 0;"><article style="margin: calc(-9px + 5%); float: left; max-width: none;"></article></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 047
+<!DOCTYPE html><div style="clear: both; font-size: 10px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 048
+<!DOCTYPE html><div style="width: 0; padding: 3px 0.37px 7.5%; float: right; display: list-item; list-style: none; min-width: 10em;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 049
+<!DOCTYPE html><style>body { width: 50px; height: 100px; min-width: 50%;  }</style><div style="display: block flow-root;"><div style="width: 31.7px; direction: ltr; contain: style;"><div style="min-width: max(20px, 10%);"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 050
+<!DOCTYPE html><address style="margin: auto 1em auto 3%; min-width: 50%;"></address><div style="height: auto; padding: 7px 10px 1px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 051
+<!DOCTYPE html><blockquote style="margin: 10px -5px; float: none; box-sizing: border-box; font-family: serif; position: relative;"></blockquote><div style="margin: 20px -12px -5px; color: red;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 052
+<!DOCTYPE html><div style="height: auto; padding: 0 20px 1.3em; float: left; overflow: auto; max-width: 50px; font-family: serif;"></div><div style="width: max(20px, 10%); padding: 2% 10px 20px; overflow: hidden visible; box-sizing: border-box;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 053
+<!DOCTYPE html><div style="font-family: monospace;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 054
+<!DOCTYPE html><figure style="height: 50%; float: inline-start;"></figure><section style="width: max(20px, 10%); display: block; position: relative;"><div style="margin: -12px 20px 1em 30px; min-height: 0; contain: none;"><div style="width: 33.3%; height: auto; float: left; display: block flow-root; min-width: 0;"><div style="height: 0; float: left; max-height: 0;"></div><div style="overflow: hidden;"></div></div></div></section><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 055
+<!DOCTYPE html><div style="width: 0;"><div style="width: 0; float: inline-start; direction: rtl;"></div><div style="height: 50px; margin: -12px 10px 5px -2%; direction: rtl; color: red;"><div style="padding-left: calc(1em + 3px); font-family: monospace, x;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 056
+<!DOCTYPE html><div style="border-inline-end: medium dashed; max-width: 50px; position: relative;"></div><div style="border-top: thin double;"><div style="margin: -12px; clear: left;"><div style="padding: 0.5em 2%; border-bottom: 1px double; box-sizing: border-box;"><div style="width: 33.3%; clear: inline-start; font-family: monospace;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 057
+<!DOCTYPE html><nav style="width: 33.3%; height: auto; margin: -5px 20px; padding: 10px 20px 0.5em; overflow: visible;"><div style="width: 31.7px; margin: 30px 5px -5px 3%; font-size: larger;"></div><div style="float: none; display: block flow-root; direction: rtl;"></div></nav><div style="margin: -2% 1em 20px 5px; min-width: 0;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 058
+<!DOCTYPE html><p style="padding: 3px; clear: both; display: contents;"></p><hgroup style="width: 0; margin: auto 30px -2%; float: none; min-width: max(20px, 10%);"></hgroup><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 059
+<!DOCTYPE html><div style="margin: 1em;"></div><div><figure style="height: 50%; overflow: auto;"></figure><div style="margin: calc(-9px + 5%) -2% auto 0; display: contents;"><div style="margin: calc(-9px + 5%) 10px 30px; float: none; max-width: 0; font-family: monospace; position: static;"></div><div style="height: 33.3%; margin: 20px 3% -2%; padding: 0.5em 20px 1.3em; padding-left: 0.5em; max-height: 20%; color: red;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 060
+<!DOCTYPE html><div style="margin: calc(-9px + 5%) 5px calc(-9px + 5%) calc(-9px + 5%); padding: 1in 1.3em 1in 2%;"><div style="width: 33.3%; height: 31.7px; margin-block-end: auto; font-family: monospace, x;"></div><main style="margin: auto; max-width: 80px; font-size: smaller; contain: paint;"></main><div style="width: 120%; margin: 10px; display: flow-root;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 061
+<!DOCTYPE html><style>body { margin: 20px 10px auto -2%; padding: 3px 7.5%;  }</style><div style="width: 50%; height: 50%; max-width: 50px; font-size: larger;"><div style="width: calc(-7px + 50%); margin-block: 30px; border-bottom: 2.7px solid; float: right; clear: right; overflow: visible; font-size: 13.3px;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 062
+<!DOCTYPE html><div style="width: 0; margin: 30px -12px 0; padding: 7px 7px 0; box-sizing: border-box; min-width: 33.3%; position: relative;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 063
+<!DOCTYPE html><div style="margin: calc(-9px + 5%) calc(-9px + 5%) 3% 1em; padding: 13px 0 0.5em 20px; border: 0.4px double; max-height: 20%;"><section style="margin: 0 -2% 30px; border-left: medium none; float: inline-start; position: static;"><div style="margin: -12px 10px; overflow: visible; display: list-item; list-style: none; max-width: none; font-size: larger;"></div></section></div><div style="width: calc(-7px + 50%); margin-block: 30px; border: 2.7px double;"><hgroup style="width: 31.7px; height: 50px; margin: 5px 3% 1em; margin-block-end: -12px; padding: 2%; float: inline-end; box-sizing: border-box;"></hgroup><div style="width: 100px; height: 120%; margin: 20px 10px 3%; float: left; font-size: larger;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 064
+<!DOCTYPE html><address style="width: 120%; height: 15px; margin-top: -12px; padding: 7px 1in 7px; border-top: medium hidden; float: left;"><figure style="width: 0; height: 120%; box-sizing: border-box;"><div style="width: 31.7px; margin: calc(-9px + 5%) 1em -2%; float: left;"></div><div style="margin: -2% auto; min-width: 50px; min-height: 20%; position: relative;"></div></figure></address><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 065
+<!DOCTYPE html><style>body { font-size: 10px;  }</style><div style="margin: 5px; float: inline-end;"></div><address style="width: 50px; height: 50px; margin: -12px 5px 3%; max-height: 12px; font-size: 1.5em;"></address><div style="margin: 3% 1em; min-height: 20%;"><div style="padding: 2% 10px 7.5%; border-bottom: 2.7px double; min-height: 25px;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 066
+<!DOCTYPE html><div style="margin: 10px; max-width: 50px; font-family: monospace;"></div><div style="height: 50%; margin: -12px -5px 5px; padding: 0.5em 3px 0.5em 7px; overflow: auto;"><div style="width: 15px; padding: 0.5em 1px calc(1em + 3px); min-height: auto;"></div><div style="float: left;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 067
+<!DOCTYPE html><nav style="height: 31.7px; padding: 10px;"><div style="float: inline-start; clear: both; display: none; box-sizing: border-box; min-width: max(20px, 10%);"><div style="width: 50%;"><div></div></div></div></nav><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 068
+<!DOCTYPE html><div style="height: calc(-7px + 50%); margin: -12px 3% -12px; margin-inline-start: -12px; box-sizing: border-box; max-width: none; contain: none;"></div><h2 style="width: auto; min-width: max(20px, 10%);"><div style="height: 50%; margin: 3% auto calc(-9px + 5%) 5px; border-bottom: 0.2em dashed; float: left; direction: rtl;"><div style="height: 50%; margin: 1em -2% 30px; border-left: medium solid;"><search style="height: 0; padding: 0 1.3em 13px 13px; overflow: hidden visible; display: flow-root; contain: style;"></search></div><figure style="margin: -12px -2% -12px;"></figure></div></h2><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 069
+<!DOCTYPE html><style>body { width: 15px; margin-inline: 20px; padding: calc(1em + 3px) 1px 1.3em; display: block; max-height: 0; font-family: serif;  }</style><div style="margin: -2% -12px 30px -5px; overflow: clip; min-width: 0; max-width: 40%;"><h2 style="height: 31.7px; margin: 3% auto 3% 20px; min-width: 10em;"></h2></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 070
+<!DOCTYPE html><div style="border: thin hidden; position: static;"></div><div style="margin: 5px 1em; padding: 10px 1px 1px; float: right; font-size: x-large;"><div style="float: left; clear: both; font-size: 2rem;"></div><div style="margin: 30px 5px -12px 1em; padding: 13px 13px 13px; min-width: calc(-7px + 50%);"><div style="width: calc(-7px + 50%); margin: 1em; margin-top: 1em; padding: 7.5%; float: inline-start;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 071
+<!DOCTYPE html><div style="height: 50px; margin: 20px; min-height: 25px; max-height: 10px; font-size: 1.5em;"><div style="margin: 30px;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 072
+<!DOCTYPE html><div style="height: 120%;"><div style="width: 10em; height: 10em; font-family: monospace, x;"></div><div style="padding: 10px 1px 7.5% 0.5em; float: inline-end; max-width: none;"></div></div><div style="margin: 0 30px 3%; clear: both;"><div style="margin-top: 3%; overflow: scroll; box-sizing: border-box;"><div style="width: calc(-7px + 50%); border-inline-end: 0.2em hidden; overflow: clip; display: block;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 073
+<!DOCTYPE html><div style="width: 50px; height: max(20px, 10%); margin: 3% calc(-9px + 5%) auto;"></div><div style="width: 50px; margin: auto 10px 1em; border-bottom: 0.2em hidden; box-sizing: border-box; font-size: smaller;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 074
+<!DOCTYPE html><div style="display: contents; min-height: auto; max-height: 20%;"><div style="height: 31.7px; padding: 1px 1px 0 10px; display: list-item; list-style: none;"><nav style="height: 15px; display: block flow-root;"><div style="margin: 5px -2% -2%; border-bottom: 3px solid; float: right;"></div></nav></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 075
+<!DOCTYPE html><style>body { margin: 3% 20px -2% 30px; padding: 1in 7.5%; clear: left; max-width: 40%;  }</style><div style="margin: 20px 10px;"><hgroup style="width: max(20px, 10%); margin: -12px 30px -5px 0; overflow: hidden; max-width: 50px; color: red;"></hgroup></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 076
+<!DOCTYPE html><style>body { width: max(20px, 10%); border-bottom: 0.2em hidden; clear: both; position: relative;  }</style><div style="width: 100px; height: 120%; border: medium dashed;"><div style="height: auto; margin: 30px; color: red;"><article style="margin: 1em 5px 0; padding: 13px 2% 2% 10px; float: none; min-height: 25px;"></article><div style="height: 120%; border-bottom: thin dashed; float: left; font-family: monospace;"></div><div style="padding-left: 2%; font-size: 13.3px;"></div></div></div><div style="height: max(20px, 10%); direction: ltr; font-family: serif;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 077
+<!DOCTYPE html><main style="padding-left: 7.5%;"><div style="margin: auto -12px 10px; font-size: 10px;"><dl style="width: 10em;"></dl><div style="margin: 30px 3% 10px; float: inline-start; font-family: monospace;"></div></div></main><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 078
+<!DOCTYPE html><main style="padding: 7px 1.3em; clear: right;"></main><div style="width: 100px; max-width: none;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 079
+<!DOCTYPE html><div style="clear: inline-start; box-sizing: border-box;"><div style="height: max(20px, 10%); margin: 5px; margin-block: 10px; font-size: 2rem;"><div style="width: 0; height: 33.3%; padding: 1in 0.37px calc(1em + 3px) 10px;"></div><div style="width: 10em; margin: -5px 5px 0; margin-inline: 20px; clear: inline-start; overflow: hidden;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 080
+<!DOCTYPE html><div style="width: 50%; margin: -12px -2% 10px; padding-block-start: 1.3em; box-sizing: border-box; max-height: 12px;"><div style="height: 10em; margin: -2% 10px -2%; padding: 3px 0.5em 1in 13px; clear: left; display: block flow-root;"><div style="height: max(20px, 10%); padding: 20px 10px; float: left;"></div><div style="width: auto; height: 10em; float: inline-start; clear: both;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 081
+<!DOCTYPE html><main style="contain: paint;"><div style="margin: calc(-9px + 5%); max-height: 12px;"><dd style="height: 0; display: block;"></dd></div></main><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 082
+<!DOCTYPE html><div style="height: 0; padding: 3px 0.5em 7px; min-height: 25px;"><section style="height: 10em; display: flow-root;"></section></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 083
+<!DOCTYPE html><div style="width: 50px; height: 33.3%; margin: 5px; padding: 0.5em; float: right; display: list-item; list-style: none; color: red;"></div><div style="margin: 1em 30px -5px -2%; overflow: hidden visible;"><div style="height: 50px; margin: calc(-9px + 5%); direction: ltr;"><div style="border-inline-end: thin dashed; display: none; box-sizing: border-box;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 084
+<!DOCTYPE html><div style="width: 15px; height: 33.3%; margin: 1em; padding: 0.5em 0 3px; position: static;"></div><div style="width: 0; margin: auto 30px 20px; float: left; min-width: max(20px, 10%);"><div style="width: 0; margin: 3% -5px -5px -2%; max-height: 0;"></div><div style="height: 15px; float: left; overflow: hidden; display: list-item; list-style: none;"></div><div style="width: 50%; margin: -12px 10px; display: none; max-width: 40%;"><figure style="margin: 3% -5px; position: relative;"></figure></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 085
+<!DOCTYPE html><div style="width: 50%; height: 0; overflow: scroll; font-size: 1.5em;"></div><div style="width: 15px; margin: calc(-9px + 5%) -12px; padding: 0 1.3em 7.5% 3px; clear: right; overflow: hidden; max-height: 10px;"><div style="width: calc(-7px + 50%); margin: 1em 0 -12px; float: left; display: block; contain: paint;"></div><section style="margin: auto -5px; border-bottom: 1px double; overflow: hidden visible; display: contents; max-width: 50px;"></section><div style="margin: 30px; padding: 2% 2%; clear: inline-start; direction: ltr;"><div style="width: 120%; margin: -2% 10px; clear: inline-start; max-width: 50px;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 086
+<!DOCTYPE html><dd style="height: 10em; border-inline-end: 3px solid; float: left;"><div style="height: 15px; clear: right; box-sizing: border-box;"></div></dd><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 087
+<!DOCTYPE html><div style="width: 120%; margin: -2% 1em; margin-top: 0; clear: left; overflow: scroll; direction: rtl;"><div style="height: 15px; padding: 10px 13px; float: left; display: contents;"></div></div><div style="height: auto; margin: -12px 0; box-sizing: border-box; font-size: 10px;"><section style="height: 10em; margin: 3% calc(-9px + 5%); max-width: none;"></section></div><dl style="width: 10em;"></dl><div style="height: max(20px, 10%); margin: 1em; border-left: medium hidden; clear: both;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 088
+<!DOCTYPE html><section style="margin: 5px; max-height: 10px; position: relative;"><div style="padding: calc(1em + 3px) 0.37px 10px; border-bottom: 3px solid; float: right; clear: both; overflow: hidden visible; display: flow-root; max-height: 12px;"><hgroup style="border: thin double; box-sizing: border-box;"><div style="margin: 0 calc(-9px + 5%) auto -12px; clear: both;"></div></hgroup><div style="width: 100px; height: 50%; margin: 10px 3% 30px -2%; padding: 13px; position: static;"></div><hgroup style="width: 50%; height: 33.3%; border-inline-end: 0.2em solid; overflow: auto; display: none;"></hgroup></div></section><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 089
+<!DOCTYPE html><style>body { height: 31.7px; margin: auto -2% 3%; float: left; max-width: 40%;  }</style><div style="width: 15px; padding: 7.5%; float: inline-start; min-height: 25px; font-size: smaller;"><blockquote style="margin: calc(-9px + 5%) 20px;"></blockquote><div style="width: 50%; padding: 7px calc(1em + 3px) 0.5em 1in; clear: inline-start;"><div style="padding: 20px 1px 10px; float: inline-start;"><div style="height: max(20px, 10%); padding: 0.37px 0; min-height: 0;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 090
+<!DOCTYPE html><style>body { height: 31.7px; margin: -5px; float: block;  }</style><div style="height: 31.7px; margin: 3%; padding-inline: 10px;"><div style="height: 10em; padding: 1.3em 3px; box-sizing: border-box; position: static;"></div></div><div style="margin: 0 1em;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 091
+<!DOCTYPE html><div style="height: 10em; margin: 20px;"><div style="margin: 10px 1em;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 092
+<!DOCTYPE html><div style="margin: 5px calc(-9px + 5%) 10px; overflow: hidden visible; max-height: 20%; contain: paint;"><div style="height: 15px; padding-left: 7.5%;"></div><div style="width: 31.7px; height: 100px; margin: 30px -5px; border: 3px double; direction: rtl; color: red;"><div style="margin-block: -2%; min-width: 50px;"></div></div><div style="height: 50%; margin: calc(-9px + 5%) -2% 1em; float: right;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 093
+<!DOCTYPE html><div style="width: auto; margin: 30px; margin-inline-start: 5px; padding: 3px 10px 7.5%; display: none;"><div style="width: 33.3%; margin: 20px; padding-left: 1.3em; font-size: 80%; contain: none;"><div style="height: 120%; padding: 7.5%; float: left; max-width: 40%;"><div style="margin: 1em 0 20px; min-width: auto; min-height: 20%;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 094
+<!DOCTYPE html><style>body { min-height: 25px;  }</style><style>html { padding: 3px }</style><div style="margin: 0; padding: 2% 0.37px; border-bottom: 3px hidden; min-width: 100px;"></div><h4 style="width: 100px; margin: auto 5px;"><div style="height: calc(-7px + 50%); margin: -12px 10px; clear: left; min-height: 0;"></div></h4><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 095
+<!DOCTYPE html><div style="width: 100px; padding: 7.5%; border: 0.2em hidden; clear: right; font-family: monospace, x; contain: content;"><div style="height: max(20px, 10%); margin-block: -12px; border-bottom: medium dashed; direction: ltr; contain: none;"><div style="height: 0; margin-inline-start: 20px; clear: inline-start; max-width: 80px; max-height: 12px; font-family: monospace, x;"></div><div style="padding: calc(1em + 3px) 0 10px 1.3em;"><div style="padding: 1px 3px 1.3em;"></div><div style="float: inline-end; min-height: 25px; color: red;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 096
+<!DOCTYPE html><div style="height: 33.3%; margin: 1em; clear: both; min-width: max(20px, 10%);"></div><div style="width: 15px; margin: -5px -12px 20px; box-sizing: border-box;"></div><div style="width: 15px; height: 100px; margin: 1em; overflow: hidden; font-size: smaller;"></div><div style="height: 120%; margin: 20px -2% 30px -2%; margin-top: 5px; display: list-item; list-style: none;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 097
+<!DOCTYPE html><div style="min-height: 10px; font-size: smaller;"><div style="height: 50px; margin: 1em; padding: 0; overflow: auto;"><div style="height: max(20px, 10%); margin: -12px -2% 0 0; border-top: medium none; float: none; clear: left; color: red;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 098
+<!DOCTYPE html><style>html { margin: 5px }</style><div style="clear: left; box-sizing: border-box;"><div style="width: 100px; margin: 5px 5px; font-size: 2rem;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 099
+<!DOCTYPE html><div style="border: 3px solid; display: block;"><div style="margin: 3%; overflow: hidden visible; max-height: 20%;"></div><div style="width: 15px; height: 33.3%; margin: -5px -5px auto; display: list-item; list-style: none; min-width: calc(-7px + 50%);"></div><div style="font-size: 80%;"></div></div><div style="margin: 10px auto; float: none;"><div style="width: 50%; height: calc(-7px + 50%); margin: 30px auto;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 100
+<!DOCTYPE html><div style="width: calc(-7px + 50%); height: 31.7px; margin: 30px 1em -2%;"></div><p style="width: max(20px, 10%); border-inline-end: 2.7px double; font-size: smaller;"></p><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 101
+<!DOCTYPE html><div style="width: 15px;"><hgroup style="padding: 7px 0.5em 20px; border-left: thin solid; max-height: 10px;"></hgroup><section style="float: none;"></section></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 102
+<!DOCTYPE html><div style="width: 120%; height: 0; margin: 5px -2% 30px; overflow: hidden visible; max-height: 10px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 103
+<!DOCTYPE html><div style="float: left; overflow: scroll;"></div><div style="width: max(20px, 10%); margin: 20px 3% 10px; padding: calc(1em + 3px) 1px; overflow: hidden; display: flow-root; direction: rtl;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 104
+<!DOCTYPE html><div style="width: 10em; height: 100px; float: inline-end; clear: inline-start;"></div><div style="width: 15px; height: 31.7px; margin: auto; min-width: max(20px, 10%);"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 105
+<!DOCTYPE html><section style="float: left; box-sizing: border-box;"><blockquote style="width: 10em; border-top: 3px hidden; min-width: calc(-7px + 50%);"></blockquote><div style="width: 50%; margin: 5px 3% 10px; float: inline-end;"><div style="margin: 0 auto 1em; border-inline-end: medium double;"><div style="height: 50px; margin: 1em 30px 30px; max-width: 0; max-height: none;"></div></div></div></section><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 106
+<!DOCTYPE html><div style="clear: both; min-height: auto;"><div style="width: auto; padding-inline: 0.37px; float: inline-end; overflow: clip;"></div></div><div style="width: 50px; height: 15px; margin: 0 0 1em -12px; float: none;"><search></search></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 107
+<!DOCTYPE html><div style="height: 100px; margin: 20px auto 10px auto; display: none; contain: content;"></div><div style="margin: 30px 5px 5px; border: medium solid; max-height: 10px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 108
+<!DOCTYPE html><div style="width: auto; margin: 30px; padding: calc(1em + 3px) 0.37px; clear: left;"><div style="height: 10em; border-inline-end: medium dashed; float: right; max-width: 80px; max-height: none; font-size: x-large; color: red;"><div style="width: 0; height: 31.7px; overflow: visible; font-size: smaller;"><nav style="width: 10em; margin: 5px auto -12px; padding: 1in 7px calc(1em + 3px); border-left: thin double; overflow: visible;"></nav><div style="height: 120%; max-width: 0; contain: none;"></div></div><div style="width: 100px; font-family: serif;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 109
+<!DOCTYPE html><style>html { overflow: hidden }</style><div style="margin: calc(-9px + 5%) -5px; border: 0.4px hidden; box-sizing: border-box; font-size: 13.3px; font-family: monospace, x;"><div style="width: 0; margin: 1em -5px calc(-9px + 5%); border-left: 3px double; font-size: larger;"><div style="margin: 30px 5px 0 5px; float: inline-start; min-width: auto;"></div><div style="height: auto; margin: 5px 10px; padding: 7px 20px 2%; border: 0.2em hidden; float: inline-start; clear: inline-start; display: block flow-root; direction: ltr; font-size: 13.3px;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 110
+<!DOCTYPE html><main style="width: 120%; margin: 3% 0;"><div style="height: 0; margin: 3% 0; padding-left: 0.5em; float: right; overflow: visible;"><figure style="width: 31.7px;"><div style="margin: calc(-9px + 5%) -5px 1em -12px; direction: rtl; font-size: smaller;"></div><div style="width: 31.7px; height: 50%; margin: -2% 1em 1em; overflow: hidden; max-width: none; font-size: 10px;"></div></figure></div></main><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 111
+<!DOCTYPE html><main style="width: auto; margin: 1em 3% 5px -12px; border-top: 2.7px dashed; box-sizing: border-box;"><div style="border-inline-end: thin solid; float: left;"><div style="width: 0; margin: 30px 0;"></div><div style="width: auto; padding: 0.5em; font-family: monospace;"><div style="margin: calc(-9px + 5%) 3% 10px 1em; border-left: medium dashed; direction: ltr;"></div></div></div></main><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 112
+<!DOCTYPE html><div style="height: 50%; padding: 10px 1in; float: none; min-width: 0; max-width: 50px; direction: ltr;"><div style="height: max(20px, 10%); margin: 0; clear: right; max-height: 20%;"><div style="height: auto; margin: 5px 3% 1em -2%; overflow: auto;"><div style="width: 10em; margin: auto 1em auto 0; clear: inline-start; contain: layout;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 113
+<!DOCTYPE html><div style="width: 100px; margin: 1em 20px;"></div><article style="margin: 30px 30px; float: left; display: block;"></article><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 114
+<!DOCTYPE html><blockquote style="height: 100px; clear: right; direction: rtl; contain: layout;"><div style="margin: -2% 1em; padding: 20px 0 10px 10px; float: inline-start; max-height: 20%;"></div></blockquote><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 115
+<!DOCTYPE html><style>body { height: 10em; margin: 0; font-size: 1.5em;  }</style><div style="width: 0; border-top: 0.2em none; min-height: 0;"></div><section style="width: 100px; margin: auto; padding: 0.37px; position: static;"></section><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 116
+<!DOCTYPE html><div style="height: 0; margin: -2% -2%;"></div><div style="height: 120%; margin: 30px 5px; padding: 1.3em 7px 0.37px; float: inline-start; position: static; color: red;"><dd style="margin: 10px -5px; padding: 0.5em;"><search style="margin: 5px 0; box-sizing: border-box; max-width: none;"></search></dd><div style="margin-inline: 5px; border-left: 3px double; clear: inline-start;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 117
+<!DOCTYPE html><style>body { width: calc(-7px + 50%); margin: 30px 3%; padding: 13px 2%;  }</style><div style="margin: 5px 3% -12px; padding: 20px 0 0; padding-block-start: 0.5em; clear: both; min-height: auto;"></div><div style="height: max(20px, 10%); margin: -2% 3% 5px; padding: 3px 0.37px 3px 1px; min-width: 50%; max-height: 20%;"></div><div style="margin: 5px 1em -2%; float: inline-end; min-width: 100px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 118
+<!DOCTYPE html><div style="width: calc(-7px + 50%); margin: 3% -2%; float: right; display: none; min-height: 25px; max-height: none;"></div><div style="width: 100px; height: 50px; max-width: 0; direction: rtl;"><dd style="margin: 20px -2% 3%; margin-block-end: 10px; clear: inline-start;"><hgroup style="margin: 3% -5px -5px 0; float: inline-end; max-width: 40%; font-family: monospace, x;"><div style="width: 100px; margin: 20px 5px; float: right; min-height: auto; color: red;"></div></hgroup></dd></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 119
+<!DOCTYPE html><style>html { border: 2px solid }</style><div style="box-sizing: border-box;"></div><div style="margin: 30px 30px; float: left; min-width: max(20px, 10%);"><div style="width: calc(-7px + 50%); height: auto; margin: 5px; float: left; min-height: 25px;"></div></div><div style="width: 100px; padding: 13px 3px 1in; float: right; clear: left; font-size: x-large;"><div style="height: auto; margin: -2% auto; display: contents; max-width: 80px; max-height: 10px;"></div></div><div style="margin: 5px 1em -5px; padding: 1in; display: contents; font-size: 1.5em;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 120
+<!DOCTYPE html><style>body { margin: 20px 20px; max-width: 0; max-height: block; font-size: 2rem;  }</style><div style="margin: auto -12px; float: left; clear: left;"></div><div style="min-width: calc(-7px + 50%);"><div style="padding: 7px calc(1em + 3px) 0 13px; float: left; font-size: x-large;"><h2 style="width: 50px; height: 50px; margin: -12px calc(-9px + 5%) -2% -2%; overflow: auto; max-width: 80px;"><main style="padding-inline: 1.3em; border-top: 0.4px hidden; min-height: auto;"></main></h2></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 121
+<!DOCTYPE html><h2 style="margin: 5px; min-width: 120%;"><hgroup style="margin: 20px; padding-block-start: 2%;"><div style="height: 10em; margin: 20px 5px; padding: calc(1em + 3px) 20px 20px 1px; float: left; display: contents;"></div></hgroup></h2><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 122
+<!DOCTYPE html><div style="margin: calc(-9px + 5%) 10px 30px 0; color: red;"></div><blockquote style="margin: -12px calc(-9px + 5%) 1em 1em;"><dd style="width: 0; height: max(20px, 10%); min-height: 0;"></dd></blockquote><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 123
+<!DOCTYPE html><div style="box-sizing: border-box; max-height: none;"><figure style="position: relative;"></figure></div><div style="height: 33.3%; margin: -5px 30px; padding: 7px 7px 1in;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 124
+<!DOCTYPE html><div style="width: 31.7px; margin: 30px;"><div style="margin: calc(-9px + 5%); padding: 20px 13px; overflow: hidden visible;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 125
+<!DOCTYPE html><div style="min-width: max(20px, 10%); max-width: 80px;"><div style="height: 50px; margin: 0 -2%; float: none; font-size: 13.3px;"></div><div style="width: 15px; border: 0.2em dashed; display: block; box-sizing: border-box; max-width: 50px; min-height: 20%;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 126
+<!DOCTYPE html><hgroup style="height: 31.7px; margin: 1em -5px;"><div style="height: calc(-7px + 50%); border-inline-end: 3px hidden; min-height: 10px;"><div style="height: 33.3%; border-bottom: 1px dashed; overflow: auto;"></div><div style="width: auto; margin: 10px auto 20px 1em; padding: 1in 0.5em 0 10px; padding-block-start: 7.5%; min-width: 15px;"></div><div style="width: 50%; height: 50px; margin: -2% auto 10px; clear: inline-start; display: block;"></div></div></hgroup><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 127
+<!DOCTYPE html><blockquote style="width: calc(-7px + 50%); margin: auto -12px -2% -5px;"></blockquote><div style="width: 100px; padding: 1in 0.37px 13px 20px; box-sizing: border-box;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 128
+<!DOCTYPE html><style>body { height: 10em; margin: -2%; margin-inline: -2%; float: inline-end; box-sizing: border-box; position: relative;  }</style><div style="margin: 30px 20px 30px auto; float: inline-start; overflow: visible; display: flow-root;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 129
+<!DOCTYPE html><style>html { margin: 5px }</style><div style="width: max(20px, 10%); height: calc(-7px + 50%); display: contents;"><div style="width: 0;"><div style="padding: 7px 2%; border-bottom: 0.4px hidden; overflow: clip; max-width: 0;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 130
+<!DOCTYPE html><address style="margin-block: -5px; border: thin dashed; display: none;"></address><div style="height: 50%; margin: 30px -5px 10px -12px; float: left; direction: rtl; color: red;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 131
+<!DOCTYPE html><style>body { float: inline-end; min-width: 15px;  }</style><div style="width: 0; margin-block-end: 10px; clear: left; overflow: visible; box-sizing: border-box; min-width: calc(-7px + 50%);"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 132
+<!DOCTYPE html><div style="width: 50%; margin: 5px 3% -12px; float: right;"><div style="height: max(20px, 10%); padding: 1px; display: contents; direction: rtl;"><div style="margin: 1em -2%; overflow: visible; box-sizing: border-box; min-height: 0; font-size: 13.3px;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 133
+<!DOCTYPE html><div style="box-sizing: border-box;"></div><div style="margin: 30px -5px 0 -5px; padding: 20px 3px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 134
+<!DOCTYPE html><div style="height: 33.3%; margin: 0 10px 5px; border-left: 0.2em dashed; float: inline-end;"><div style="width: calc(-7px + 50%); margin: -12px calc(-9px + 5%) 5px -5px; overflow: scroll;"><div style="height: calc(-7px + 50%); margin-block: 5px; padding: 13px 10px 7.5% 1.3em;"><div style="width: 50px; margin: 30px 30px; padding: 13px 7.5% 3px; clear: both; max-width: 0;"></div></div><div style="padding: 3px calc(1em + 3px) 2% 1px; padding-left: 0.37px; float: left; min-height: 25px;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 135
+<!DOCTYPE html><div style="margin: 3% 5px 30px -2%; float: right; clear: both;"><div style="float: right; overflow: hidden visible;"></div><nav style="width: 31.7px; border-top: 1px solid; min-width: 100px;"></nav></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 136
+<!DOCTYPE html><style>body { margin: -5px;  }</style><div style="height: 31.7px; box-sizing: border-box; min-height: 20%; font-size: x-large;"><div style="padding: 7px 0.5em 0.5em;"></div><h2 style="width: calc(-7px + 50%); height: 120%;"></h2></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 137
+<!DOCTYPE html><div style="float: inline-end; overflow: hidden visible; display: flow-root;"><section style="margin: calc(-9px + 5%) 5px; margin-top: -12px; font-size: 80%;"><div style="width: 50%; padding: 13px 0.5em 0; float: left; clear: right; overflow: hidden; display: list-item; list-style: none;"></div></section></div><div style="color: red;"><div style="margin: 5px; margin-block: -2%; padding-left: 13px; display: flow-root;"><div style="margin: -2% 10px auto 20px; clear: left; min-height: 0; contain: style;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 138
+<!DOCTYPE html><div style="width: 0; height: 100px; padding-left: 20px;"></div><div style="margin: calc(-9px + 5%) 30px; position: static;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 139
+<!DOCTYPE html><style>body { height: 10em; margin: 1em 5px 10px calc(-9px + 5%); padding: 7.5% 10px; padding-inline: 0.37px; float: right; clear: right;  }</style><div style="height: 15px; margin: 1em -5px 20px; display: block; direction: ltr;"><dl style="width: 33.3%; height: auto; margin-top: 0; float: left; clear: right; overflow: visible; box-sizing: border-box; min-height: 10px; font-family: monospace;"></dl><div style="min-width: 33.3%; direction: ltr;"><div style="height: 10em; margin: 5px; float: inline-start; color: red;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 140
+<!DOCTYPE html><style>body { height: calc(-7px + 50%); margin: 10px 10px;  }</style><p style="margin: auto -2% 20px; padding: calc(1em + 3px) calc(1em + 3px) 20px 10px; clear: both;"></p><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 141
+<!DOCTYPE html><div style="height: 120%; margin: calc(-9px + 5%) 30px -12px calc(-9px + 5%); min-width: 50px;"></div><div style="height: 0; float: left; display: contents;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 142
+<!DOCTYPE html><div style="width: 50%; margin: 20px -12px 0 -12px; float: right;"><search style="margin: 20px calc(-9px + 5%); border: thin dashed;"><div style="width: 50px; float: inline-start; clear: both;"></div></search></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 143
+<!DOCTYPE html><div style="width: 50px; height: 50px; padding-inline: 3px; overflow: scroll; font-family: monospace;"><div style="height: max(20px, 10%); margin: -2%; display: contents;"></div><div style="width: 33.3%; height: 120%; padding-block-start: calc(1em + 3px); min-width: max(20px, 10%);"><div style="padding: 0.5em;"></div></div></div><div style="width: 120%; padding: 13px 13px 13px; clear: right; overflow: visible;"></div><nav style="height: 15px; margin: 10px; clear: right; max-width: 0; font-size: 10px;"></nav><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 144
+<!DOCTYPE html><style>body { width: 33.3%; margin: -12px 10px 3%; float: left; overflow: visible; display: list-item; list-style: block;  }</style><div style="width: 120%; padding: 0 7px 1in; float: inline-start; font-size: 13.3px;"><div style="width: 100px; margin: -5px 20px auto; clear: left; overflow: hidden; display: list-item; list-style: none; font-size: 13.3px;"><div style="height: 120%; clear: right; overflow: auto; font-size: 1.5em;"><address style="width: 100px; height: calc(-7px + 50%); margin: 0 -5px; padding-block-start: 13px; min-width: calc(-7px + 50%);"></address></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 145
+<!DOCTYPE html><div style="width: auto; height: 50px;"><div style="margin: -2% auto; padding: 2%;"><figure style="width: auto; margin: 1em 0 20px -5px; margin-block: 1em; padding: 1px; box-sizing: border-box;"><div style="margin: calc(-9px + 5%) auto; color: red;"></div><div style="margin: 20px -12px 5px; float: left;"></div></figure></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 146
+<!DOCTYPE html><div style="width: auto; padding: 3px 7px 0.37px; min-width: 33.3%;"><nav style="height: auto; margin: 0 1em -12px; max-width: 0;"></nav><div style="height: max(20px, 10%); margin: 3% 10px 0; padding: 2% 0 2% 0; float: none;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 147
+<!DOCTYPE html><style>body { margin: 1em auto calc(-9px + 5%); border: medium block; float: inline-start; overflow: clip;  }</style><div style="margin: 20px -5px; padding: 3px; float: none; min-width: auto; contain: style;"></div><hr style="margin: 20px 0; border-inline-end: medium hidden; overflow: clip;"><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 148
+<!DOCTYPE html><pre style="margin: 0; float: inline-start;"><div style="height: 15px; float: right; display: contents; min-height: 0; contain: content;"></div><p style="width: 10em; height: 31.7px; margin: calc(-9px + 5%);"></p></pre><div style="width: 15px; height: 15px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 149
+<!DOCTYPE html><article style="font-size: 1.5em;"><div style="width: 0;"><div style="width: 15px; margin: 3% 5px calc(-9px + 5%); min-width: 100px; color: red;"></div></div><div style="height: 31.7px; box-sizing: border-box;"></div></article><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 150
+<!DOCTYPE html><style>body {  }</style><div style="margin-block: auto; padding: 2%;"></div><div style="width: 0; float: left; font-size: smaller;"><div style="width: 31.7px; height: 50px; margin-block: calc(-9px + 5%); border-inline-end: thin none; max-width: 50px; min-height: 0; font-family: monospace;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 151
+<!DOCTYPE html><dd style="width: 31.7px; height: 31.7px; margin: calc(-9px + 5%) 20px 5px; overflow: auto;"><div style="width: calc(-7px + 50%); font-size: 80%;"></div></dd><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 152
+<!DOCTYPE html><style>body { float: left;  }</style><div style="width: max(20px, 10%); height: auto; float: inline-start; clear: inline-start; font-family: serif; color: red;"><div style="width: max(20px, 10%); height: 33.3%; margin: 3%;"><div style="height: auto;"><div style="width: 120%; margin: 3%; padding: 1px 7px; float: left; clear: both; min-height: 10px; direction: ltr;"></div><div style="border-left: 0.4px dashed; float: left;"></div></div><div style="width: 33.3%; height: 33.3%; padding: calc(1em + 3px) 0.5em 10px 20px; max-width: 40%; color: red;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 153
+<!DOCTYPE html><div style="border-inline-end: medium hidden; display: flow-root;"><div style="width: 33.3%; max-width: 0;"><nav style="width: auto; margin: 10px -2% -2%; float: left;"></nav></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 154
+<!DOCTYPE html><style>body { margin: auto; padding: 2% 0.5em; float: left;  }</style><div style="height: 10em; max-height: 20%;"><div style="width: 31.7px; height: 15px; margin: calc(-9px + 5%) 3%; border-left: 3px dashed;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 155
+<!DOCTYPE html><style>body { width: calc(-7px + 50%); display: block; min-height: auto;  }</style><style>html { font-size: 20px }</style><div style="margin: 0 30px; clear: both;"><div style="height: calc(-7px + 50%); margin: 20px 3% 30px; float: left; direction: rtl; position: relative;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 156
+<!DOCTYPE html><div style="width: max(20px, 10%); float: inline-start; box-sizing: border-box;"></div><div style="width: 120%; height: 50px; margin: -5px; float: right; max-height: none;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 157
+<!DOCTYPE html><dd style="width: 31.7px; margin: auto 30px -12px; padding-block-start: 13px; border-left: 3px hidden; clear: right; max-height: 10px;"></dd><search style="height: 33.3%; padding: 0.37px 3px 7px; float: right; display: block;"><blockquote style="height: calc(-7px + 50%); position: relative;"><pre style="margin: -5px 5px; padding: 1.3em 2% 7.5% calc(1em + 3px);"><dl></dl><div></div></pre></blockquote></search><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 158
+<!DOCTYPE html><div style="border-bottom: 0.2em none; box-sizing: border-box; font-size: larger;"></div><h4 style="height: calc(-7px + 50%); margin: 3% 10px -2%; border: 0.2em none; min-width: max(20px, 10%);"><div style="margin: 5px -12px 20px -5px; padding: 3px 1.3em 0.37px 10px; border-top: thin none; max-width: 80px; font-family: monospace, x; contain: content;"><div style="margin: -12px; clear: left; font-size: smaller;"><div style="display: block; min-height: 10px;"></div></div><div style="width: 10em; margin: -2% -12px 10px -12px; border-bottom: 1px dashed; float: left; contain: none;"></div></div></h4><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 159
+<!DOCTYPE html><div style="width: 120%; border-inline-end: 0.4px solid; overflow: hidden visible; display: flow-root; font-size: larger;"><address style="margin: 3% auto -5px; padding-inline: 1in; min-width: auto; direction: rtl;"></address></div><main style="padding: 13px 10px; padding-left: 1px; border-bottom: 2.7px solid; display: contents;"><div style="width: max(20px, 10%); margin: calc(-9px + 5%) 30px; border-left: medium hidden; float: inline-end;"><div style="height: 31.7px; margin: auto auto 5px auto; float: none; overflow: hidden; min-width: max(20px, 10%);"></div></div></main><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 160
+<!DOCTYPE html><div style="height: calc(-7px + 50%); border-inline-end: 3px solid;"><div style="width: 120%; float: left; display: block flow-root; max-height: 0;"><div style="height: 15px; min-height: 20%;"><div style="height: 10em; margin: -5px -5px auto; float: inline-start; direction: ltr;"></div></div><div style="margin: -2%; padding: 10px 7.5% 7.5% 0; padding-block-start: 3px;"></div></div><div style="height: 10em; margin: 10px 3%; padding: 1in 20px; max-height: 10px; font-size: x-large;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 161
+<!DOCTYPE html><blockquote style="width: 120%; height: 10em; margin: -2% auto 30px 20px; clear: inline-start;"><div></div><div style="width: auto; height: auto; float: left; overflow: visible; max-height: 12px; position: static;"></div></blockquote><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 162
+<!DOCTYPE html><style>body { margin: 30px -2% 3% 3%; display: flow-root;  }</style><p style="height: max(20px, 10%);"></p><div style="width: 31.7px; margin: 20px; border: 3px none;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 163
+<!DOCTYPE html><div style="margin: 1em -2% -12px;"><div style="height: 50%; position: relative;"><div style="margin: 1em 1em -12px 20px; clear: left; display: none; max-height: 12px;"></div><dl style="height: 0; margin: 1em auto 0 20px; direction: ltr;"><figure style="height: 10em; margin: -12px 30px -2% 1em; padding: calc(1em + 3px) 0.5em 1in 1px; border-inline-end: 0.2em dashed; clear: both; max-width: 40%;"></figure><div style="height: 100px; margin: 30px 30px 20px 1em; float: inline-start; max-width: 40%;"></div></dl></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 164
+<!DOCTYPE html><style>html { margin: 5px }</style><div style="height: 50%; margin: -5px; padding: 1.3em 7.5% 1in; float: left;"><div style="width: calc(-7px + 50%); border-bottom: 0.4px solid; min-width: 10em; font-size: 2rem;"><div style="width: auto; height: 15px; box-sizing: border-box;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 165
+<!DOCTYPE html><p style="margin-top: -12px; clear: right; display: contents;"></p><div style="padding: 10px 2%; border: thin double; clear: left; color: red;"><div style="padding: 3px 1px; max-width: 0;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 166
+<!DOCTYPE html><dd style="margin: 3%;"><div style="width: calc(-7px + 50%); border-left: 1px double; clear: both;"></div></dd><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 167
+<!DOCTYPE html><div style="width: 33.3%; clear: both; display: block flow-root; contain: layout;"></div><div style="height: 10em; padding: 1px 10px 3px; float: none; overflow: scroll; font-size: 13.3px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 168
+<!DOCTYPE html><div style="width: 50%; margin: 30px 3% 3%; margin-block: 20px; font-size: 1.5em;"><div style="width: 33.3%; height: 15px; margin: 20px calc(-9px + 5%) calc(-9px + 5%); padding: 1in 10px 1px 3px; min-width: auto; font-size: 2rem;"></div><div style="width: auto; height: calc(-7px + 50%); margin: calc(-9px + 5%) auto; margin-top: -5px; padding: 3px; border-left: medium dashed; float: left; clear: both; overflow: clip; box-sizing: border-box; max-width: none;"></div></div><div style="width: 50px; margin: 1em; padding: 0 2%; float: inline-end;"><div style="margin: -12px -12px 5px; padding: 0.37px 0; overflow: clip;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 169
+<!DOCTYPE html><div style="height: max(20px, 10%); margin: -2%; float: inline-end; max-width: 0;"></div><nav style="margin: 30px auto; padding: 20px 1px; float: inline-end; box-sizing: border-box;"></nav><div style="width: 31.7px; margin-inline-start: auto; padding: 2%; clear: right; box-sizing: border-box; max-height: 0;"></div><div style="width: auto; padding: 2% 1px calc(1em + 3px) 10px;"><address style="height: max(20px, 10%); float: inline-end;"></address></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 170
+<!DOCTYPE html><search style="width: 50px; min-height: 20%;"><div style="margin: 1em 20px; padding: 0 1px 7px;"><div style="height: 31.7px; border-bottom: thin solid; max-width: 40%;"></div></div><div style="height: max(20px, 10%); margin: 3% 30px; max-width: 40%;"></div></search><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 171
+<!DOCTYPE html><h2 style="margin: -12px 5px 0; color: red;"><div style="margin: 0 -5px -12px; padding-block-start: 0.37px; display: block; direction: rtl;"><p style="width: 0; padding: 13px 3px 1in; border-bottom: 1px solid; clear: right; display: block;"></p></div></h2><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 172
+<!DOCTYPE html><nav style="width: auto; margin: -2% 0 1em auto; float: right; overflow: auto; display: list-item; list-style: none;"><div style="height: 50px; margin: 1em 30px; float: inline-start; display: block; font-family: serif; contain: content;"></div><div style="width: 31.7px; margin: 1em calc(-9px + 5%) 0; padding: 20px 7px 13px 20px; float: inline-end;"></div></nav><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 173
+<!DOCTYPE html><hgroup style="width: 10em; height: 33.3%; float: none;"></hgroup><div style="width: calc(-7px + 50%); height: auto; margin: -5px calc(-9px + 5%) -5px 1em; float: left;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 174
+<!DOCTYPE html><style>html { height: 100% }</style><div></div><div style="margin-inline-start: -2%; padding: 0 7.5% 0; padding-inline: calc(1em + 3px); float: right;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 175
+<!DOCTYPE html><div style="width: auto; margin: 20px 3% -12px; border-bottom: medium dashed; clear: right; min-width: 100px;"></div><div style="height: 33.3%; padding: calc(1em + 3px); padding-inline: 2%; border-inline-end: 0.4px none; font-size: 1.5em;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 176
+<!DOCTYPE html><style>body { width: calc(-7px + 50%); margin: 3% 1em; padding: 7px 10px; padding-inline: 0.37px; min-width: 31.7px; font-family: monospace;  }</style><div style="height: 50px; border: 0.2em hidden; float: inline-end; overflow: scroll; display: list-item; list-style: none; box-sizing: border-box; max-height: 12px; font-size: x-large;"></div><div style="width: 120%; height: 120%; margin: 10px; padding: 10px; border-bottom: medium double;"><div style="width: 33.3%;"><div style="margin: -2% -12px -2% -5px;"></div></div><nav style="height: 15px; float: left; min-height: 20%; position: relative;"></nav></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 177
+<!DOCTYPE html><div style="margin: 20px 20px 30px calc(-9px + 5%);"><dd style="width: 15px; padding: 10px;"></dd><blockquote style="width: 100px; margin: auto 3% -2%;"></blockquote><address style="height: 50px;"></address></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 178
+<!DOCTYPE html><style>body { height: 50%; margin: 20px 5px 1em 3%; clear: both; max-width: 50px;  }</style><div style="margin: -12px 20px auto 20px; border-left: 3px double; display: none;"><div style="height: 0; padding: 0.5em; border: 3px hidden; direction: rtl;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 179
+<!DOCTYPE html><style>body { height: 33.3%; border: 2.7px solid; clear: inline-start;  }</style><div style="width: 50px; height: calc(-7px + 50%); margin: -12px -12px; float: left; max-width: 0;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 180
+<!DOCTYPE html><div style="height: calc(-7px + 50%); border-top: 2.7px solid; font-size: 10px;"><div style="border-inline-end: 2.7px none;"></div></div><main style="height: 50px; margin: 0 auto; border-inline-end: 1px double;"></main><div style="margin: auto calc(-9px + 5%) 0 5px; float: none; font-family: serif;"><div style="padding-left: 2%;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 181
+<!DOCTYPE html><div style="width: calc(-7px + 50%); height: 100px; margin: 0 10px 30px; padding-left: 1px; max-height: 10px;"></div><div style="margin: -5px 0 calc(-9px + 5%); position: relative;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 182
+<!DOCTYPE html><div style="margin: calc(-9px + 5%) -12px 5px -2%; clear: right; display: none; min-height: 0;"><div style="width: 100px; height: 31.7px; margin: -12px 5px auto calc(-9px + 5%); border-inline-end: medium hidden; clear: right;"></div><div style="width: 0; height: 10em; float: right; overflow: visible; max-height: 12px;"></div><div style="margin: 5px; padding: calc(1em + 3px) 3px 0; float: inline-end; display: block;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 183
+<!DOCTYPE html><div style="width: 50px; height: 31.7px; float: left;"><div style="width: max(20px, 10%); margin: calc(-9px + 5%) -12px; padding: 1px; box-sizing: border-box; max-width: 50px;"></div><div style="margin-inline: -5px; clear: both; display: block flow-root; min-height: 0;"></div></div><div style="width: 50%; height: calc(-7px + 50%); margin: 0 1em 1em; padding: 13px 2% 10px; box-sizing: border-box;"><div style="min-height: 25px;"><div style="height: 50px; padding: 1.3em 13px calc(1em + 3px) calc(1em + 3px); float: left; contain: layout;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 184
+<!DOCTYPE html><div style="width: 0; margin: 0 -2% auto; float: left; display: contents;"><div style="margin: 10px -2% 5px 10px; padding: 7.5% 1.3em 1.3em 0.37px; float: right;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 185
+<!DOCTYPE html><div style="height: 100px; clear: left;"><div style="width: 120%; margin-block: -2%; float: left;"></div></div><div style="height: 10em; margin-inline: 1em; border: 1px none; float: right; overflow: hidden;"><article style="margin: 0; padding: 0 3px; float: none; font-size: 13.3px;"><div style="width: 50px; margin: 5px -5px 30px; padding: 7px 7.5% 2%; float: inline-start; overflow: scroll;"></div></article></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 186
+<!DOCTYPE html><div style="margin: 3% 20px;"><address style="margin: 5px -12px auto; box-sizing: border-box; min-height: 0;"></address><h4 style="height: max(20px, 10%); float: left;"><div style="overflow: hidden; display: block;"><div></div></div></h4></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 187
+<!DOCTYPE html><div style="border-bottom: thin solid; min-width: 50%; font-family: monospace, x;"></div><hr style="margin: 30px 3% 1em; margin-top: auto; padding: 3px 2% 1px calc(1em + 3px);"><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 188
+<!DOCTYPE html><style>body { height: 120%; clear: inline-start; min-width: 10em; color: red;  }</style><div style="padding-inline: 1.3em; overflow: visible; display: none; min-width: max(20px, 10%); color: red;"></div><div style="margin: 0; padding: 1px 1px 7.5%; border-left: medium none; display: block flow-root; position: static;"><search style="border-left: 0.4px none; contain: paint;"><div style="margin: -5px; max-width: 50px; min-height: 0;"></div></search></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 189
+<!DOCTYPE html><article style="height: 15px; margin: 5px -5px; margin-inline: 20px; padding: 0.5em 7.5% 10px 0.37px; display: list-item; list-style: none; max-width: none; min-height: 25px;"></article><div style="height: 120%; margin: 3% -5px 3% 30px; clear: inline-start; max-height: none; font-size: 1.5em;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 190
+<!DOCTYPE html><nav style="height: 10em; margin: auto; padding: 1in 3px 10px; padding-inline: 0.37px; min-width: 120%; min-height: auto;"></nav><div style="display: flow-root;"><div style="width: 50%; margin: calc(-9px + 5%) -2% auto; float: left; display: block flow-root; min-height: auto;"><div style="margin: 30px 0;"><div style="width: auto; float: right; min-width: 10em; max-width: none;"></div></div></div></div><div style="height: 50px; margin: -12px; float: right;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 191
+<!DOCTYPE html><div style="width: calc(-7px + 50%); height: 15px; padding: 0 7px; display: block; max-width: none;"><div style="width: auto; margin: auto 3% calc(-9px + 5%); padding-inline: 1in;"><article style="width: 31.7px; padding: 1.3em 10px 0.37px 1.3em; float: inline-start; max-height: 12px; position: static; contain: layout;"><div style="height: 50%; margin: 20px -5px; padding: 3px; box-sizing: border-box; min-height: auto;"></div></article></div></div><div style="width: 50px; clear: right; max-width: 80px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 192
+<!DOCTYPE html><div style="height: max(20px, 10%); margin-inline-start: auto;"><div style="height: 50%; margin-top: 5px; position: relative;"></div><dl style="width: calc(-7px + 50%); min-height: 10px; max-height: 10px;"><div style="height: auto; margin: 1em;"><div style="height: auto; display: block;"></div></div></dl></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 193
+<!DOCTYPE html><div></div><main style="margin-inline: 0;"><div style="height: 120%; margin: -5px auto; margin-inline-start: -5px; padding: 0; overflow: hidden visible; display: block;"></div><address style="height: 100px; max-height: 20%;"></address></main><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 194
+<!DOCTYPE html><div style="width: calc(-7px + 50%); box-sizing: border-box; font-family: monospace;"><div style="height: 15px; margin: 30px; margin-block-end: 5px; float: inline-start; max-height: 12px;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 195
+<!DOCTYPE html><dl style="width: 100px; height: 10em; margin: 20px 1em 3%; min-height: 0;"></dl><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 196
+<!DOCTYPE html><div style="padding: 1.3em; float: none;"><div style="margin: 30px; padding: 3px 2%; display: block; min-width: 100px; position: static;"><hr style="height: 0; margin: 10px 1em 3%; margin-top: 10px; padding: 10px 1.3em 3px; float: inline-start; max-height: 0;"></div></div><div style="margin: -2%; box-sizing: border-box;"><div style="margin: 30px -2% 20px; clear: both; overflow: scroll;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 197
+<!DOCTYPE html><style>html { font-size: 20px }</style><section style="float: inline-end; display: list-item; list-style: none; max-width: 40%; font-family: monospace, x;"></section><div style="width: 10em; height: auto; margin: -2%; padding: 0 2%; float: left;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 198
+<!DOCTYPE html><div style="padding: calc(1em + 3px); border-bottom: 1px double; float: inline-end;"><div style="height: calc(-7px + 50%); padding: calc(1em + 3px);"></div></div><div style="display: list-item; list-style: none;"></div><blockquote style="width: 31.7px; margin: 20px 0; color: red;"></blockquote><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 199
+<!DOCTYPE html><style>body { margin: 1em 0 5px; position: static; contain: content;  }</style><div style="width: 10em; margin: 10px 1em 30px; padding: 0 1in 10px; overflow: clip; max-height: 10px;"><figure style="margin: 20px; padding: 0.5em 10px 20px 0.37px; border: medium double;"></figure><div style="width: 33.3%; padding: 0.5em 2% 2% 13px; float: inline-end; display: block; max-width: 0; font-size: 2rem; contain: layout;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 200
+<!DOCTYPE html><div style="height: calc(-7px + 50%); margin-block-end: 1em; padding: 2% 1in; padding-block-start: 0.5em;"><pre style="width: auto; padding-block-start: 0.5em; float: left; direction: rtl;"></pre><div style="font-size: 13.3px;"></div><div style="height: 10em; margin: 10px -12px; overflow: scroll;"><div style="height: 10em; padding: 1.3em 7px 13px 3px; border-inline-end: medium dashed; display: contents; max-height: 0;"><div style="margin: 5px -2% 0 10px; border-top: medium dashed; float: inline-start;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 201
+<!DOCTYPE html><style>body { width: 0; height: 15px; margin: 10px auto; min-height: auto;  }</style><hr style="height: 0; padding: 0.5em 1px; display: block; position: static;"><div style="padding: 13px calc(1em + 3px) 7px; display: flow-root;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 202
+<!DOCTYPE html><figure style="margin: -12px calc(-9px + 5%); float: right; min-height: 10px;"><div style="clear: right;"><div style="width: 15px; margin: -2% -2% 3%; padding: 10px 1in 0 1.3em; padding-inline: 0; min-height: 10px;"><hgroup style="padding-left: 0.37px; min-height: 25px; direction: ltr;"></hgroup></div><div style="width: 31.7px; margin: 5px 3% 1em; padding: 1.3em 13px; padding-inline: 1in; border-inline-end: 2.7px double; float: inline-start; display: list-item; list-style: none;"></div></div></figure><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 203
+<!DOCTYPE html><style>body { width: 100px; height: 10em; margin: 10px 5px; font-size: x-large; position: relative;  }</style><search style="height: 120%; margin: 1em -2% 1em; border: 3px dashed;"></search><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 204
+<!DOCTYPE html><div style="width: max(20px, 10%); padding: 1px; min-width: 31.7px;"></div><div style="margin: 10px 20px; overflow: auto; box-sizing: border-box; font-size: 10px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 205
+<!DOCTYPE html><div style="margin: 5px 30px;"><div style="height: 100px; margin: 30px 10px -2% 5px; border: 0.4px none; float: inline-start; font-size: x-large; position: relative;"></div><h4 style="width: 0; margin: -2%; margin-block-end: 0; padding-inline: 3px; box-sizing: border-box; max-height: 0;"></h4></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 206
+<!DOCTYPE html><div style="margin: -5px calc(-9px + 5%) 30px 1em; clear: left;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 207
+<!DOCTYPE html><div style="width: 31.7px; height: 120%; margin: 5px 10px -5px; font-family: monospace;"><div style="min-height: 0; font-size: smaller;"><div style="width: calc(-7px + 50%); height: 100px; float: left; overflow: scroll;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 208
+<!DOCTYPE html><style>html { padding: 3px }</style><nav style="width: max(20px, 10%); margin: 30px calc(-9px + 5%) -5px 30px; float: left; max-width: 80px; color: red;"><dl style="width: 50%; margin: 5px calc(-9px + 5%); float: left; clear: right; display: flow-root; min-width: auto;"><div style="height: 0; padding: 0 2% 10px; float: inline-end; box-sizing: border-box;"></div></dl></nav><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 209
+<!DOCTYPE html><style>html { overflow: hidden }</style><div style="margin: 1em; margin-inline-start: calc(-9px + 5%); min-height: 25px;"><div style="height: 31.7px; margin: -5px 10px -5px 5px; min-width: 31.7px; direction: ltr; font-family: monospace, x;"></div><h2 style="width: max(20px, 10%); margin: 10px 30px 30px;"></h2></div><div style="height: 50%; margin: -2% 20px -2% 20px; display: list-item; list-style: none;"></div><div style="width: auto; height: auto; min-height: 20%; font-family: monospace, x;"><div style="margin: calc(-9px + 5%) 30px auto 1em; float: right; position: static;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 210
+<!DOCTYPE html><main style="width: 10em; margin: -12px; padding-inline: 13px; border-top: 1px solid; clear: right;"><div style="width: 31.7px; margin: 10px; padding: 10px 10px 3px 0.5em; box-sizing: border-box;"></div><div style="height: 120%; float: inline-start;"></div></main><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 211
+<!DOCTYPE html><div style="height: 15px; margin: 5px 5px 30px; max-height: 0; direction: rtl;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 212
+<!DOCTYPE html><hr style="overflow: hidden visible; contain: layout;"><div style="width: 120%; padding: 0.37px 0.37px; float: none; min-height: 25px;"></div><dl style="height: 31.7px; margin: -12px 20px calc(-9px + 5%) 5px; float: right; display: flow-root; max-width: none; min-height: auto; max-height: 0;"></dl><div style="width: 10em; margin: 20px 1em auto -5px; direction: ltr;"><div style="height: 31.7px; margin: 30px 20px 5px; position: static;"></div><div style="height: 50%; padding: 13px;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 213
+<!DOCTYPE html><style>body { width: 31.7px; margin-block: 3%; border-inline-end: 2.7px solid; float: left; display: block; min-height: 0; max-height: 0;  }</style><div style="width: 15px; height: 120%; position: relative;"><div style="width: 10em; height: 50px; min-width: 120%;"><div style="padding-inline: calc(1em + 3px); display: contents; direction: rtl;"><div style="height: 31.7px; padding-block-start: 1in; font-size: 10px; position: relative;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 214
+<!DOCTYPE html><div style="width: 120%; height: calc(-7px + 50%); margin: 30px calc(-9px + 5%) -12px; display: list-item; list-style: none; box-sizing: border-box;"><blockquote style="height: calc(-7px + 50%); margin: calc(-9px + 5%); margin-top: -2%; clear: left; font-size: 2rem;"></blockquote><div style="margin: -12px 5px 0; border-top: medium dashed; display: list-item; list-style: none;"><div style="margin: auto 0 calc(-9px + 5%) -12px;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 215
+<!DOCTYPE html><style>html { direction: rtl }</style><div style="height: 100px; margin: 1em 30px; padding: 13px 1px;"><div style="width: auto; font-size: 10px;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 216
+<!DOCTYPE html><style>html { border: 2px solid }</style><div style="height: max(20px, 10%); margin: 5px -2% -2%; padding: 0 0 10px; min-height: auto; direction: rtl;"><dl style="width: 50px; margin-block-end: 20px; padding: calc(1em + 3px) 7.5% 0.5em; min-width: max(20px, 10%); contain: style;"><section style="width: 50px; clear: both;"><div style="border-bottom: 0.2em hidden; float: right; min-width: 50%;"></div></section></dl></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 217
+<!DOCTYPE html><div style="height: 0; margin: 3% -12px 20px 0; padding: 1px 0.5em 10px 1px; border-left: thin double;"><div style="width: auto; height: 50%; margin: -12px -5px 30px; padding: 2% 3px; overflow: hidden; min-height: 25px;"><div style="float: right; font-family: serif;"><div style="border: medium solid; clear: left; direction: ltr;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 218
+<!DOCTYPE html><section style="margin: -2% -2% calc(-9px + 5%) 0; border-top: medium none; min-height: auto;"></section><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 219
+<!DOCTYPE html><search style="height: max(20px, 10%); margin: -12px calc(-9px + 5%); margin-top: 20px; padding: 13px 2% 1.3em; overflow: clip; font-size: 2rem;"></search><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 220
+<!DOCTYPE html><style>body { width: max(20px, 10%); overflow: hidden visible;  }</style><div></div><div style="min-width: 50%;"><div style="height: 33.3%; margin: auto calc(-9px + 5%) 10px -12px; border: medium hidden; clear: right; display: block flow-root; min-height: auto;"><div style="width: 0; clear: left; overflow: scroll; display: list-item; list-style: none;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 221
+<!DOCTYPE html><div style="width: 100px; font-size: 1.5em;"><main style="padding: 0.37px; min-height: auto; max-height: 0;"><div style="height: 50px; padding-inline: 0.5em; box-sizing: border-box;"></div></main></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 222
+<!DOCTYPE html><dd style="border-top: medium hidden;"><dd style="margin: 0 calc(-9px + 5%) 1em; padding: 1px 1px 1.3em; max-height: none;"></dd><dd style="padding-block-start: 13px; border-top: medium dashed; float: inline-start; min-width: max(20px, 10%); font-size: x-large;"></dd></dd><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 223
+<!DOCTYPE html><div style="height: max(20px, 10%); margin: 1em; float: right; font-size: larger;"><div style="height: calc(-7px + 50%); padding: 1.3em 0.5em 10px 13px; clear: left; display: none;"><div style="width: max(20px, 10%); margin: 1em; overflow: scroll; font-size: smaller;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 224
+<!DOCTYPE html><div style="height: 31.7px; padding: 0; clear: left; min-width: 33.3%; color: red;"><div style="height: calc(-7px + 50%); margin: 10px auto; clear: left;"><div style="height: 50%; padding: 0.5em; float: inline-start; clear: right; overflow: auto; max-width: 40%;"></div><div style="padding-left: 0; min-width: auto; contain: content;"></div><pre style="width: 50px; margin: 3%; float: inline-end; display: block flow-root;"></pre></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 225
+<!DOCTYPE html><style>body { margin: -5px calc(-9px + 5%); padding: 0; padding-left: 1in; clear: left;  }</style><div style="height: 120%; margin: 3% 1em -5px 1em;"><section style="width: 31.7px; height: 0; margin-block-end: 3%; padding: 0.5em; display: contents; max-height: 10px;"><div style="margin: -5px 5px -12px; border-bottom: 0.2em dashed; display: none; direction: rtl;"></div></section></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 226
+<!DOCTYPE html><style>body { margin: 0 3% 30px 20px; box-sizing: border-box;  }</style><div style="height: calc(-7px + 50%);"></div><div style="margin: calc(-9px + 5%); margin-inline: calc(-9px + 5%); padding: 2% 0.5em 13px; float: inline-start; max-height: 20%;"><div style="max-width: 40%;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 227
+<!DOCTYPE html><div style="border-bottom: thin double; overflow: hidden;"></div><div style="height: 31.7px; margin: 20px 10px; float: right; overflow: clip; contain: style;"></div><div style="margin: -12px;"><hr style="height: 31.7px; clear: right; min-width: 100px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 228
+<!DOCTYPE html><div style="height: 50px; margin: 3% calc(-9px + 5%); min-width: 0;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 229
+<!DOCTYPE html><div style="width: 15px; height: 50%; float: none;"><div style="height: 0; margin: -2% -5px 5px 20px; padding: 1.3em 1px 3px 1px; border-left: 1px hidden; max-width: none;"><div style="height: auto; border-bottom: 2.7px hidden; box-sizing: border-box;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 230
+<!DOCTYPE html><div style="height: 31.7px; padding: 1.3em 10px; font-size: 2rem; contain: none;"><div style="width: 15px; height: 15px; margin: auto 0 calc(-9px + 5%) -5px; padding: 7px 7.5%;"><div style="width: calc(-7px + 50%); clear: inline-start; min-height: 0;"></div><div style="display: block;"></div></div><div style="margin: 1em 0 auto;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 231
+<!DOCTYPE html><div><div style="margin: calc(-9px + 5%); padding: 20px 0.5em 7px 0.5em; box-sizing: border-box; max-height: 20%; color: red;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 232
+<!DOCTYPE html><style>body { height: auto; border-top: 3px double; float: left; clear: inline-start; display: contents;  }</style><div style="margin: 1em; padding: 0; contain: paint;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 233
+<!DOCTYPE html><div style="margin-top: 20px; padding: 7px 1.3em;"><div style="height: 0; padding: 1px; float: left; clear: left; display: contents; direction: ltr; font-size: larger;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 234
+<!DOCTYPE html><div style="margin: 1em; padding-inline: 13px; min-width: max(20px, 10%); direction: ltr;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 235
+<!DOCTYPE html><style>body { width: 100px; margin: auto -2%; box-sizing: border-box;  }</style><div style="padding: 0 0 7px 1.3em; max-height: 12px;"><div style="height: 120%; margin: 0; max-height: 0;"><div style="width: 120%; padding: calc(1em + 3px) 2% calc(1em + 3px); color: red;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 236
+<!DOCTYPE html><main style="margin: -12px -2% 1em -12px; clear: left; max-width: 0; min-height: auto;"><div style="height: 33.3%; margin: 1em -12px; box-sizing: border-box;"><div style="width: 15px; float: inline-end; min-height: 20%;"></div></div></main><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 237
+<!DOCTYPE html><style>body { height: auto; float: inline-end; overflow: hidden;  }</style><div style="height: 0; margin: 20px -2% 10px 20px; border-inline-end: 3px hidden; clear: right;"></div><p style="height: 33.3%; margin: auto 1em -2%; padding: 3px 3px 7.5% 2%; clear: inline-start;"></p><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 238
+<!DOCTYPE html><div style="padding: 3px;"></div><div style="width: 31.7px; overflow: clip; min-width: 15px; font-size: 2rem;"><div style="width: 31.7px; margin: 5px 30px 5px; padding-block-start: 7.5%; display: block flow-root; color: red;"></div><div style="margin: -2% 1em auto; padding: 0.5em 0.5em 7.5% 10px; float: none;"><div style="height: calc(-7px + 50%); margin: 30px -2% calc(-9px + 5%) 20px; padding: calc(1em + 3px);"></div><h4 style="width: 50%; padding: calc(1em + 3px) 13px 2%; float: inline-start; min-width: 120%;"></h4></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 239
+<!DOCTYPE html><div style="margin: 10px 0 -12px 20px; border-top: 3px dashed; font-size: 80%;"><div style="border-top: 2.7px dashed; float: left; min-width: 15px;"></div><div style="padding: 7.5%; max-width: none;"></div><p style="padding: 1in; overflow: hidden visible; display: block; font-size: x-large;"></p></div><div style="width: 15px; height: auto; margin: 30px; padding: 0 1px 0; float: left; box-sizing: border-box; min-height: 10px; font-size: 10px; color: red;"></div><div style="width: 15px; margin: 10px; overflow: clip; box-sizing: border-box;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 240
+<!DOCTYPE html><div style="width: 0; height: 120%; margin: 5px calc(-9px + 5%) 0 10px; clear: right;"></div><div style="width: 100px; height: auto; overflow: hidden visible; max-height: none; font-size: larger;"><div style="width: 10em; height: 50%; margin-block: 1em;"><dd style="width: 33.3%; padding: 0.5em 1in; float: left; min-width: 0;"></dd></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 241
+<!DOCTYPE html><style>body { width: calc(-7px + 50%); height: 31.7px; display: block;  }</style><div style="float: left; overflow: visible; font-size: 13.3px;"></div><div style="height: 50px; padding-block-start: 0; float: inline-start; overflow: visible; font-family: serif;"><div style="height: calc(-7px + 50%); margin-block: 10px; font-size: 13.3px;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 242
+<!DOCTYPE html><style>body { margin: 10px; padding-left: 0.5em; float: inline-start; display: block flow-root; max-width: block;  }</style><div style="height: 0; overflow: clip; font-size: 13.3px;"><div style="height: 50%;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 243
+<!DOCTYPE html><style>body { width: max(20px, 10%); height: 15px; overflow: hidden visible; display: block flow-root; box-sizing: border-box;  }</style><hr style="margin: 0; border-left: thin dashed; float: right; box-sizing: border-box;"><div style="margin: -5px 20px -2% 1em; float: left;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 244
+<!DOCTYPE html><dl style="margin: 1em 5px 10px 20px; margin-block: -5px; clear: inline-start; font-size: 10px;"><div style="width: 50px; height: 10em; padding: 2% 13px 0.37px; position: relative;"></div><div style="width: 33.3%; margin: auto 0; border-inline-end: medium none; float: left; max-width: 80px;"><div style="float: none; clear: left;"></div></div></dl><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 245
+<!DOCTYPE html><style>body { margin: 0 30px; border-bottom: 0.4px dashed; clear: both;  }</style><div style="width: 120%; min-height: 0;"><dd style="margin: 5px; border-left: 3px none; overflow: clip; font-family: monospace, x;"><div style="width: max(20px, 10%); margin: -2%; padding: calc(1em + 3px) 7.5%; font-size: larger;"><div></div></div></dd></div><div style="height: calc(-7px + 50%); margin: 1em 30px 5px 20px;"><div style="margin: 0 1em 10px; font-size: x-large;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 246
+<!DOCTYPE html><p style="height: 50px;"></p><div style="width: max(20px, 10%); height: 0; margin: 30px 10px; overflow: clip; box-sizing: border-box; font-family: monospace;"><div style="width: 10em; padding: 10px 2% 7px;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 247
+<!DOCTYPE html><div style="width: calc(-7px + 50%); height: max(20px, 10%); margin: -5px 20px 3%; overflow: hidden visible; max-width: 0;"><div style="margin: -12px; padding-inline: 0.37px; float: inline-end; display: list-item; list-style: none; font-size: smaller; font-family: serif;"></div><div style="margin: -5px 10px;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 248
+<!DOCTYPE html><hr style="width: 0; margin: 1em 30px; border: thin solid; float: left;"><div style="margin: auto -5px -12px; float: inline-start; font-size: larger; position: relative;"></div><div style="height: 50px; padding: 10px 2%; float: left; overflow: visible; max-height: none;"></div><dl style="padding: 1in 1in 1.3em; padding-block-start: 7.5%; max-width: 0;"></dl><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 249
+<!DOCTYPE html><style>html { height: 100% }</style><div style="height: 0; padding-block-start: 0.37px; float: inline-end; box-sizing: border-box; min-width: max(20px, 10%); color: red;"></div><div style="margin: calc(-9px + 5%) calc(-9px + 5%) 5px; float: right; min-width: auto; direction: ltr;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 250
+<!DOCTYPE html><div style="height: max(20px, 10%); max-width: 80px;"><div style="height: 31.7px; padding-inline: 0.37px;"></div></div><div style="width: calc(-7px + 50%); margin: 30px 0 5px 20px; clear: inline-start;"><div style="width: 50%; height: 50px; padding: 1px 0.37px 0.37px;"><div style="margin: 30px 5px; position: relative;"></div></div><div style="height: 10em; margin: -5px -2% -12px; padding: 2% 20px 20px 2%; overflow: scroll; color: red;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 251
+<!DOCTYPE html><div style="height: calc(-7px + 50%); padding: 1.3em; font-family: serif;"><div style="margin: -2% calc(-9px + 5%) 20px 5px; padding-block-start: 20px; overflow: clip; min-height: auto;"><div style="width: 15px; margin: 1em 0; clear: inline-start; max-width: none;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 252
+<!DOCTYPE html><div style="height: 31.7px; margin: 5px; margin-block: 10px; float: right;"><div style="height: 120%; font-size: 10px;"></div></div><p style="width: 0; margin: 20px 20px 3%;"></p><div style="width: 10em; font-size: smaller;"><div style="margin: 3%; padding: 0.37px 7.5% 20px 7px; overflow: visible; min-height: 25px; direction: rtl; color: red;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 253
+<!DOCTYPE html><div style="width: 120%; margin: -2%; clear: left; display: list-item; list-style: none; box-sizing: border-box; contain: paint;"><h4 style="height: 31.7px; margin: 30px auto 20px calc(-9px + 5%); max-width: 50px;"><div style="margin: 20px 5px 30px; margin-inline-start: 0; float: right; min-width: max(20px, 10%); max-width: none;"></div><search style="height: 50px; margin: 10px calc(-9px + 5%) calc(-9px + 5%); font-size: 1.5em;"><div style="width: 15px; margin: -5px 30px 1em -12px; float: none; font-size: smaller;"></div></search></h4></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 254
+<!DOCTYPE html><div style="width: calc(-7px + 50%); height: 120%; clear: both; font-family: serif;"><div style="height: 33.3%; float: none;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 255
+<!DOCTYPE html><hr style="width: 50px;"><div style="height: 50px; padding-block-start: 3px; min-width: auto; max-height: none;"></div><h4 style="margin: auto 30px calc(-9px + 5%) calc(-9px + 5%); padding: 20px 7.5%; float: left;"><div style="height: 15px; float: inline-start;"><div style="height: 33.3%; overflow: hidden;"></div><div style="width: 31.7px; overflow: hidden visible; min-width: 120%; max-height: 12px; font-size: 10px;"></div></div></h4><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 256
+<!DOCTYPE html><div style="height: 50px; margin: 30px -5px; overflow: visible;"></div><div style="margin: 10px 20px auto; padding: 7.5% 0.37px; max-width: none; position: static;"><search style="max-width: 40%;"></search><blockquote style="margin-top: 30px; padding: 7.5% 7px; border-bottom: 0.4px none; font-size: 10px;"><div style="height: 10em; float: left;"></div></blockquote></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 257
+<!DOCTYPE html><div style="width: 10em; overflow: hidden visible;"><div style="height: calc(-7px + 50%); margin: 3%; float: inline-end; clear: inline-start;"><h2 style="width: 33.3%; clear: inline-start;"></h2></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 258
+<!DOCTYPE html><div style="height: 50%; margin: 3% 0; color: red;"></div><p style="margin: 10px -5px; box-sizing: border-box;"></p><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 259
+<!DOCTYPE html><section style="width: 50px; margin: -2% 30px -12px -5px; margin-top: -2%;"><div style="width: 33.3%; margin: 30px; float: right;"></div></section><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 260
+<!DOCTYPE html><article style="padding: calc(1em + 3px) 1.3em; border: 1px hidden; max-height: 20%;"></article><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 261
+<!DOCTYPE html><div style="width: 50%; height: 100px; padding: 1.3em; padding-block-start: 3px;"></div><div style="margin: 10px 5px; border-inline-end: 1px hidden; clear: right; contain: layout;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 262
+<!DOCTYPE html><div style="height: 120%; min-width: 33.3%; font-family: serif;"><article style="width: 50px; margin-block: -12px; border: 2.7px solid; overflow: auto;"></article></div><nav style="width: max(20px, 10%);"></nav><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 263
+<!DOCTYPE html><style>body { padding: 3px 20px 13px; clear: both;  }</style><div style="margin: calc(-9px + 5%) 10px 5px; overflow: hidden visible; min-width: 10em; min-height: 0; font-size: smaller;"></div><div style="width: auto; height: 31.7px; margin-inline-start: 3%;"><dl style="height: 120%; padding: 1in calc(1em + 3px) 1in; overflow: hidden;"><main style="height: 10em; margin: auto -5px; font-size: larger;"><div style="margin: -12px 3%; border-left: 0.4px double; float: none; min-width: 33.3%;"></div><div style="height: 15px; float: none; overflow: visible; box-sizing: border-box;"></div></main></dl></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 264
+<!DOCTYPE html><div style="margin: -2% -2%; padding: 1in 1.3em calc(1em + 3px) calc(1em + 3px); display: contents;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 265
+<!DOCTYPE html><div style="width: 100px; height: calc(-7px + 50%); font-size: 80%;"><div style="width: calc(-7px + 50%); float: inline-end; display: none; box-sizing: border-box;"><div style="padding: 2% 2% 13px 20px; border-inline-end: 1px double; float: none;"><hgroup style="padding: 0.37px 2% 10px 1px; max-height: 0; font-family: serif;"></hgroup></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 266
+<!DOCTYPE html><style>html { overflow: hidden }</style><h4 style="margin: -2%; min-height: 20%;"></h4><div style="height: calc(-7px + 50%); margin: calc(-9px + 5%) 30px; border-bottom: 3px hidden; float: right; clear: right; overflow: auto; display: contents;"><div style="width: 10em; height: max(20px, 10%); margin: 1em; padding: 7.5% 1in 7px 3px; float: inline-start; min-width: 15px;"><div style="margin: -12px;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 267
+<!DOCTYPE html><style>body { margin: calc(-9px + 5%) -2% 30px 30px; padding: 20px; overflow: hidden; max-width: 40%;  }</style><div style="margin: -2% -2%; padding: 20px 0.37px; padding-left: 13px; box-sizing: border-box; position: relative;"><hgroup style="width: 100px; margin: -5px 3%; padding: 10px; display: block; min-width: 0; min-height: auto;"></hgroup><div style="padding: 20px; float: inline-end;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 268
+<!DOCTYPE html><pre style="height: auto; margin: -2% -2% 10px -12px; padding: 10px; float: none; clear: inline-start; min-height: 20%; font-size: 2rem; font-family: serif; color: red;"><div style="width: 15px; margin: 3% -5px 10px; border-left: 2.7px double; overflow: hidden;"></div></pre><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 269
+<!DOCTYPE html><div style="width: 50%; height: 15px; margin: -12px; padding-block-start: 1in; font-family: monospace;"><div style="width: 33.3%; height: calc(-7px + 50%); margin: -12px 20px; border: medium hidden; float: left; clear: right; display: block flow-root; min-height: auto;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 270
+<!DOCTYPE html><div style="width: 50px; margin: 30px 30px; float: none; clear: inline-start; direction: rtl;"><div style="height: max(20px, 10%); margin: auto; margin-top: 3%; padding: 20px 1in 0.5em calc(1em + 3px); float: left; min-width: 50px; font-size: 1.5em;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 271
+<!DOCTYPE html><div style="width: 0; height: 15px; margin: -5px 0 3% 5px; padding: 2% 10px 1px; float: inline-start; clear: inline-start;"><search style="margin: -12px; float: left; max-width: 50px; direction: rtl;"></search><address style="height: 100px; box-sizing: border-box; max-width: 50px; position: static;"><hgroup style="width: max(20px, 10%); height: 100px; margin: -2% 5px; float: inline-start; overflow: visible;"></hgroup><div style="width: max(20px, 10%); border-left: 1px solid; float: right; clear: both;"></div></address></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 272
+<!DOCTYPE html><style>html { padding: 3px }</style><address style="height: 15px; margin: auto 1em 0; min-width: 10em; max-width: 40%; position: relative;"></address><div style="border-left: 2.7px double; box-sizing: border-box; font-size: 2rem;"><div style="margin: 3% -2%; clear: both; display: none;"></div></div><div style="border: 1px double; float: left; clear: both;"><div style="width: auto; height: 120%; float: inline-start; font-family: monospace, x;"><div style="width: 15px; height: 0; margin: -12px -2% auto; clear: left; font-size: 1.5em;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 273
+<!DOCTYPE html><dl style="font-size: larger;"><div style="border-inline-end: thin double; float: inline-start;"></div><div style="margin: 10px 30px 0; overflow: scroll;"></div></dl><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 274
+<!DOCTYPE html><div style="height: 10em; max-width: none; min-height: 10px;"><div style="height: auto; margin-top: 1em; clear: both;"><div style="width: 0; margin: 20px 10px; padding: 0.5em 1.3em 10px 3px; border-left: 2.7px double; min-height: 0; font-size: 1.5em; contain: content;"><div style="width: 10em; height: 10em; margin: auto; border-bottom: medium dashed; display: block; font-family: monospace;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 275
+<!DOCTYPE html><div style="padding: calc(1em + 3px) 1in 13px; overflow: scroll; font-size: smaller;"></div><div style="height: max(20px, 10%); margin: 20px 0 -5px; max-width: 0;"><div style="height: 31.7px; margin: -2% 5px calc(-9px + 5%) 3%; display: none;"><div style="height: 0; margin: 10px 1em; margin-top: 30px; border-inline-end: 3px double; float: inline-start; display: contents; color: red;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 276
+<!DOCTYPE html><div style="width: 0; margin: calc(-9px + 5%) calc(-9px + 5%); margin-top: calc(-9px + 5%); border-inline-end: 0.2em solid; clear: left; min-width: calc(-7px + 50%); max-height: 12px; direction: ltr; font-size: 13.3px;"><div style="margin: 3%; box-sizing: border-box; font-size: 1.5em; contain: content;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 277
+<!DOCTYPE html><div style="padding: 7.5% 0.37px 20px 0.37px; max-width: 50px; direction: rtl; font-size: 80%;"><div style="margin: 30px; clear: inline-start; display: contents;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 278
+<!DOCTYPE html><div style="padding: 10px;"><div style="height: 50%; margin: -2% 1em; padding: 1px; float: left; display: flow-root;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 279
+<!DOCTYPE html><address style="margin: 3%; overflow: clip; min-width: 120%; max-width: 0;"><div style="width: 15px; height: calc(-7px + 50%); margin: 3% -12px 30px; display: flow-root;"></div></address><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 280
+<!DOCTYPE html><div style="width: 33.3%; padding: 7.5% calc(1em + 3px); float: left;"><h2 style="margin: 0 1em 1em 20px; overflow: scroll;"></h2><div style="height: 100px; margin: 3%; float: inline-end; overflow: visible; display: flow-root; box-sizing: border-box;"><div style="height: 50%; float: right;"></div><div style="width: 31.7px; margin: 30px auto 3%; padding: 0.37px; display: contents; font-size: smaller;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 281
+<!DOCTYPE html><div style="max-width: none; max-height: 0;"></div><div style="height: 10em; margin: calc(-9px + 5%) 20px; padding: 0.37px 7px 0.37px 7px;"><nav style="margin: 5px; float: inline-start; clear: both;"></nav></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 282
+<!DOCTYPE html><p style="width: 15px; margin-top: 5px; float: left; max-width: 50px;"></p><div style="height: 15px; margin: -12px; margin-top: calc(-9px + 5%); max-width: 0;"></div><figure style="width: calc(-7px + 50%); height: 100px; margin: -2% -12px 10px 3%; padding: 13px 2%; border-inline-end: thin double;"><div style="height: 100px; overflow: auto; position: static;"><div style="margin: 30px; padding: 1.3em 2%; border-top: 0.4px hidden; float: inline-end; overflow: hidden visible;"></div></div></figure><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 283
+<!DOCTYPE html><div style="display: flow-root;"><address style="height: 10em; border-top: 2.7px double; float: none;"><div style="margin: 3% 3%; border: 3px solid;"><div style="height: 31.7px; margin: 10px calc(-9px + 5%) -5px -2%; padding: 1px 0 10px;"></div><div style="margin: 1em 0 -12px; float: inline-end; clear: right;"></div></div></address></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 284
+<!DOCTYPE html><div style="width: 10em; margin: 10px 5px;"><hgroup style="margin: 0 30px 1em; padding: 2% 13px 7.5%; clear: left; overflow: hidden;"><hr style="margin: -5px -2% 30px 10px;"></hgroup></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 285
+<!DOCTYPE html><div style="margin: -2% -5px; display: none; box-sizing: border-box; font-size: 13.3px;"></div><div style="margin: 10px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 286
+<!DOCTYPE html><div style="height: 33.3%; overflow: hidden visible; max-width: 80px;"><div style="width: max(20px, 10%); overflow: hidden; display: list-item; list-style: none; box-sizing: border-box;"><figure style="height: 120%; margin: 0; padding: 20px; border-bottom: 3px hidden; float: right; max-width: 40%; max-height: 12px;"></figure></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 287
+<!DOCTYPE html><div style="width: 0; margin: -5px 30px; display: none; min-height: auto; color: red;"><div style="border-left: 2.7px none;"><div style="width: calc(-7px + 50%); margin: 3% calc(-9px + 5%) 5px -12px; margin-inline: 20px; padding: 20px 0.37px 3px; padding-block-start: 0.37px; overflow: hidden; box-sizing: border-box; max-height: 0;"></div><div style="width: 50%; border: 0.4px dashed; clear: inline-start; max-height: 10px;"></div><div style="width: 15px; margin-block-end: 20px; padding-inline: 20px; contain: layout;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 288
+<!DOCTYPE html><style>body { width: 100px; clear: right; position: relative;  }</style><div style="margin: 10px calc(-9px + 5%); clear: both; display: block;"><div style="margin: 3%; float: left; min-height: 10px; font-size: 1.5em;"><address style="margin: 10px -2%; float: inline-start; display: block flow-root;"></address><h2 style="width: 15px; height: 120%; margin: calc(-9px + 5%); border: 1px double; display: block flow-root; min-height: 20%;"></h2></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 289
+<!DOCTYPE html><figure style="width: 33.3%; margin: 20px -5px 30px; padding: 7px 13px calc(1em + 3px) 0; float: none;"><article style="width: max(20px, 10%); padding: 2% 20px; display: block flow-root; max-width: 80px;"></article><div style="margin-block-end: -5px; direction: ltr;"><div style="height: 10em; margin: 0; padding: 0; border-left: medium double; contain: style;"></div></div></figure><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 290
+<!DOCTYPE html><div style="min-height: 10px; font-size: x-large;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 291
+<!DOCTYPE html><div style="width: auto; margin: calc(-9px + 5%) 5px; padding: calc(1em + 3px) 0; border: 2.7px solid; float: inline-start;"></div><div style="width: 100px; float: right;"><div style="height: 0; float: left;"><div style="max-width: 40%; position: relative;"></div><div style="margin: 3% calc(-9px + 5%); border-left: 1px dashed; clear: right; font-size: 10px;"></div><div style="float: inline-start;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 292
+<!DOCTYPE html><dl style="margin: calc(-9px + 5%); overflow: hidden;"><hgroup style="height: max(20px, 10%); margin: auto 1em; clear: right; font-size: 80%; contain: layout;"></hgroup><div style="width: max(20px, 10%); margin: 10px; display: contents; min-height: 10px;"><dl style="margin: 20px auto 1em; float: inline-start; overflow: hidden; max-height: 20%;"></dl></div></dl><div style="height: 100px; border: 2.7px none;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 293
+<!DOCTYPE html><nav style="width: 33.3%; margin: -2% -12px 20px 10px;"></nav><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 294
+<!DOCTYPE html><style>html { padding: 3px }</style><div style="margin: -12px; max-height: 0; position: static;"></div><div style="padding: 0 7.5% 7.5%; box-sizing: border-box; max-width: 0;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 295
+<!DOCTYPE html><div style="height: 31.7px; margin: 30px auto 3% 3%; max-width: 50px; min-height: 10px;"><div style="width: 120%; border-top: 3px double;"></div></div><div style="width: 33.3%; min-width: 31.7px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 296
+<!DOCTYPE html><div style="width: 100px; margin: 30px 20px 30px 10px; float: left;"><div style="padding: 1px; display: contents; max-width: none;"><div style="padding: 1in;"><div style="width: 15px; margin: auto -2% -12px; padding: 3px 13px 1.3em 1.3em; overflow: visible;"></div></div><div style="width: 50%; float: none; display: none; contain: content;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 297
+<!DOCTYPE html><div style="width: calc(-7px + 50%); height: 31.7px; margin: 3% 30px 0 5px; min-height: auto; font-family: monospace;"><div style="width: 33.3%;"><div style="width: 33.3%; height: auto; margin: 20px -5px; padding: 10px 0; overflow: scroll; max-width: none; min-height: 10px;"><div style="margin: 5px; padding: 13px 0.5em 13px; float: inline-start; font-size: smaller;"></div><div style="width: 50px; height: 120%; overflow: auto;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 298
+<!DOCTYPE html><div style="clear: both; overflow: scroll; max-height: 10px;"><div style="width: calc(-7px + 50%); height: 31.7px; clear: inline-start; overflow: hidden visible; min-width: max(20px, 10%); max-width: 40%;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 299
+<!DOCTYPE html><div style="width: 50px; height: 15px; margin: -2% auto; padding: 1px 7px 20px 20px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 300
+<!DOCTYPE html><style>body { width: 10em; margin: 20px 1em; float: right;  }</style><div style="height: 50px; margin: calc(-9px + 5%) 20px; float: right; min-width: auto;"></div><div style="width: calc(-7px + 50%); padding: 13px 0.5em 20px; min-width: 31.7px;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 301
+<!DOCTYPE html><div style="margin: -2% 3% 20px 0; padding: 0.37px 0.5em calc(1em + 3px);"></div><div style="height: 50%; margin: -12px; overflow: visible; font-size: 2rem; font-family: monospace, x;"><div style="height: 0; clear: right; min-width: auto;"><div style="height: auto; margin: 0; float: right; min-width: max(20px, 10%);"><div style="width: 50%; margin: 20px; border-left: medium double; float: inline-end;"></div><div style="height: 31.7px; margin: -12px 30px -5px 5px; overflow: scroll; box-sizing: border-box; max-width: 80px; font-family: serif;"></div></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 302
+<!DOCTYPE html><style>body { width: 0; margin: auto calc(-9px + 5%) 30px 3%; padding: 0.5em 7px 1.3em; float: left;  }</style><style>html { height: 100% }</style><div style="height: calc(-7px + 50%); margin: 20px; float: right; clear: both; min-width: 10em;"><figure style="width: 33.3%; height: 10em; margin: -2% 5px -5px; padding: calc(1em + 3px); border: 1px double; display: none;"></figure></div><div style="float: none; overflow: scroll; direction: ltr;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 303
+<!DOCTYPE html><style>body { height: 31.7px; margin: 30px -12px calc(-9px + 5%); border: medium block;  }</style><div style="width: 50%; margin: 10px 20px -12px auto; direction: ltr;"><div style="height: 50px; float: right; overflow: clip; direction: rtl;"></div></div><div style="height: 120%; position: relative;"><div style="margin: 0; overflow: hidden; contain: none;"><h4 style="width: 0; height: 50%; float: left; overflow: visible; min-width: calc(-7px + 50%); min-height: 20%; font-family: monospace;"></h4></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 304
+<!DOCTYPE html><div style="margin: 20px -12px 5px 30px; float: right; font-size: 80%;"></div><div style="width: 120%; height: 10em; margin: 0; float: left; overflow: clip; min-height: 20%;"></div><div style="height: 50%; margin: -12px; border-left: 3px double; overflow: hidden visible;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 305
+<!DOCTYPE html><style>html { font-size: 20px }</style><div style="width: 100px; height: 50%; border-left: 3px solid; float: inline-end; min-width: calc(-7px + 50%); min-height: 25px;"></div><div style="width: auto; margin: 0 -2% -12px; overflow: hidden; direction: rtl; font-size: x-large;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 306
+<!DOCTYPE html><style>body { height: 50%; margin: -12px -12px -12px; padding: 1.3em 1in 0 calc(1em + 3px); clear: right; max-width: 80px; direction: rtl; font-size: x-large;  }</style><div style="width: 31.7px; height: 50px; overflow: auto; min-height: auto;"></div><div style="border-bottom: thin double;"><div style="padding: 0.37px 0 2% calc(1em + 3px); float: none; overflow: visible; display: contents;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 307
+<!DOCTYPE html><div style="height: max(20px, 10%); padding: 7.5% 0.5em 0; box-sizing: border-box;"><div style="margin: 5px auto; font-size: 13.3px;"></div><div style="height: 0; margin: -12px 1em 30px 5px; border-top: 1px double;"><div style="font-size: larger;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 308
+<!DOCTYPE html><div style="height: max(20px, 10%); overflow: visible; min-height: 25px; direction: rtl; font-size: smaller;"><hgroup style="width: max(20px, 10%); margin: 0 auto; padding: 7.5% 13px 20px; max-width: 40%;"><div style="height: 0; float: inline-start;"></div><div style="height: 0; margin: -2% auto auto 5px; padding: 0 0.5em; display: block;"></div></hgroup></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 309
+<!DOCTYPE html><div style="width: max(20px, 10%);"></div><div style="width: 50px; margin-block-end: 0; display: flow-root; min-height: 0; max-height: 12px; direction: rtl;"><div style="width: 31.7px; margin: calc(-9px + 5%) 0 -5px -2%; position: relative;"><div style="margin: -5px 30px; padding: 10px; max-height: 0;"></div><div style="margin: -5px calc(-9px + 5%) 3%; float: none; overflow: hidden visible;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 310
+<!DOCTYPE html><hr style="margin: auto auto 30px 1em; float: inline-start;"><main style="width: 50px; margin: 3% -12px;"><div style="width: auto; height: 50%; max-width: 0;"><div style="height: 31.7px; margin: -2% 30px auto 5px; float: left;"></div><div style="margin: -2%;"></div><figure style="margin: -2% 10px; margin-inline: 1em; overflow: scroll; box-sizing: border-box;"></figure></div></main><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 311
+<!DOCTYPE html><div style="width: auto; margin: 20px 10px; display: list-item; list-style: none;"><h4 style="height: 120%; direction: rtl; font-family: monospace, x;"><div style="width: 0; height: 120%; margin-inline-start: -2%; float: right; direction: rtl;"><div style="height: 0; margin: 5px;"></div><div style="float: inline-end; display: list-item; list-style: none;"></div></div><figure style="width: calc(-7px + 50%); height: 10em; padding: 2%; border-top: 0.4px hidden; font-size: larger; contain: none;"></figure></h4></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 312
+<!DOCTYPE html><div style="float: inline-start; direction: rtl;"><div style="height: 50%; margin: -12px -2% 1em -5px; max-width: 50px;"><div style="width: calc(-7px + 50%); height: 33.3%; margin: auto 10px 0; padding: 10px 7.5% 10px;"><div style="margin: 1em 20px -12px 20px; margin-block-end: auto; overflow: hidden; direction: ltr;"></div></div><div style="width: max(20px, 10%); height: auto; clear: right; max-width: none;"></div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 313
+<!DOCTYPE html><div style="margin-top: 30px; clear: both; overflow: scroll;"></div><div style="width: 33.3%; margin: auto; clear: left; box-sizing: border-box; color: red;"></div><div style="width: 50px; height: calc(-7px + 50%); display: contents; max-height: none;"><div style="width: 0; height: 100px; margin-block: -2%; max-height: 12px; direction: rtl;"></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 314
+<!DOCTYPE html><div style="display: list-item; list-style: none; min-height: 20%; font-size: 2rem; font-family: monospace, x;"></div><div style="width: max(20px, 10%); margin: -2% auto; direction: ltr; font-size: larger;"><div></div></div><div style="margin: -5px 10px; float: left; clear: left; max-height: 0;"><dl style="float: none; display: block;"></dl></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 315
+<!DOCTYPE html><style>body { width: 100px; margin: 3% calc(-9px + 5%) -12px auto;  }</style><div style="height: 15px;"></div><div style="margin: calc(-9px + 5%); padding: 0 0; float: left; overflow: auto; box-sizing: border-box;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 316
+<!DOCTYPE html><style>body { width: 31.7px; margin: 20px -5px -2%; direction: rtl;  }</style><div style="width: calc(-7px + 50%); margin: 0 5px 1em -2%; margin-inline-start: 3%; float: inline-end; clear: left; max-height: 0; position: relative;"></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== 317
+<!DOCTYPE html><div style="width: 120%; margin: 3% 20px -12px 3%; float: left; direction: ltr; font-size: 2rem;"></div><div style="width: 10em; padding: 10px 10px; max-height: 12px;"><div style="float: right; box-sizing: border-box;"></div><div></div></div><script>print([...document.querySelectorAll('html, body, body :not(script)')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>

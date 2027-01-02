@@ -18,6 +18,12 @@ contain-property/prose-1 reader
   User agents are expected to support this property on all media, including
 contain-property/prose-2 reader
   The contain property allows an author to indicate that an element and its
+contain-property/prose-11 text css-writing-modes-4#principal-flow; text css-overflow-3#overflow-propagation
+  #79aec13a1ec2af89
+contain-property/prose-12 text css-writing-modes-4#principal-flow
+  #fa44a3dc41ae66c2
+contain-property/prose-13 text css-overflow-3#overflow-propagation
+  #cff36c89c71140af
 containment reader
   There are several varieties of containment that an element can be subject
 containment-types/prose-1 out it says how standards are to be written
@@ -32,6 +38,8 @@ paint-containment head
   Giving an element paint containment makes its principal box a paint
 paint-containment-box head
   Giving an element paint containment makes its principal box a paint
+containment-paint/prose-3 text css2#9.4.1
+  #a63b157da0ea6cd9
 containment-paint/prose-4 head
   However, giving an element paint containment has no effect if any of the
 content-visibility/prose-1 head

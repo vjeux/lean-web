@@ -7,7 +7,7 @@
 # A `compound selector` has its [[type]], a `type selector` or ~none~; its [[simple]] selectors, in their order; its [[default namespace]], which elements have to be in because there is no type selector, or ~none~; and its [[pseudo-elements]], a List of `pseudo-element selector` { [[name]], [[argument]], [[classes]] }, where
 # the classes are the pseudo-classes behind it.
 #
-# Simple selectors: `type selector` { [[namespace]], [[name]] } with ~any~ for an asterisk; `ID selector` { [[value]] }; `class selector` { [[value]] };
+# Simple selectors: `type selector` { [[namespace]], [[name]], [[name in small letters]] } with ~any~ for an asterisk; `ID selector` { [[value]] }; `class selector` { [[value]] };
 # `attribute selector` { [[namespace]], [[name]], [[matcher]], [[value]], [[flag]] }; `pseudo-class selector` { [[name]], [[argument]] } with its name in small letters; and `nesting selector` { [[parent]] }, with the selectors of the parent rule or null (CSS Nesting 1).
 #
 # What is known while parsing is a `selector context`: [[namespaces]], a List of `declared namespace` { [[prefix]], [[name]] } of the style sheet, null for the prefix of the default one; [[nesting]], whether `&` stands for a parent
@@ -183,7 +183,9 @@ prose type-nmsp: Type selectors and universal selectors allow an optional namesp
     let namespace = name.[[namespace]]
     if namespace is ~default~ then set namespace = TheNamespaceDeclaredFor(null, context.[[namespaces]])
     if namespace is ~none~ then set namespace = ~any~
-    return « type selector { [[namespace]]: namespace, [[name]]: name.[[name]] }, next »
+    let small = name.[[name]]
+    if small is not ~any~ then set small = AsciiLowercase(small)
+    return « type selector { [[namespace]]: namespace, [[name]]: name.[[name]], [[name in small letters]]: small }, next »
 
 prose type-nmsp: A type selector or universal selector containing a namespace prefix that has not been previously declared is an invalid selector.
 

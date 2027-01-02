@@ -44,7 +44,7 @@ helper td-fa-1: “the element is either being rendered, delegating its renderin
 helper being-used-as-relevant-canvas-fallback-content: an element with `display: none`, or within one, isn't such content, as WPT's canvas-descendants-focusability-005.html has it, and neither is a child of a shadow host that no slot takes. In all three browsers one that is invisible or has `display: contents` isn't either
 
   operation IsShownWithinItsCanvas(element)
-    if TheOwnDisplayOf(element) is ~contents~ then return false
+    if TheKeywordOfItsDisplay(element) is ~contents~ then return false
     let at = element
     while at is not null and IsAnHTMLElementNamed(at, "canvas") is false
       if HasNoBoxItself(at) is true then return false
@@ -54,7 +54,7 @@ helper being-used-as-relevant-canvas-fallback-content: an element with `display:
 helper the-canvas-element: in which media a page is shown (“In interactive visual media”), which whoever shows it says
 
   fields Document
-    [[media]]: ~interactive visual~ | ~static visual~ | ~not visual~ default ~interactive visual~
+    [[media]]: (~interactive visual~ | ~static visual~ | ~not visual~) default ~interactive visual~
 
 helper the-canvas-element: the media that the document of an element is shown in
 

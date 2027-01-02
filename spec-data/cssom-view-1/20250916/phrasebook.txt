@@ -1,0 +1,17 @@
+# What the steps of CSSOM View say, where the words are its own.
+
+[line]
+if HasAnAssociatedBox(element) is false then return ADOMRectList(« »)
+  If the element on which it was invoked does not have an associated box return an empty `DOMRectList` object and stop this algorithm.
+if HasAnAssociatedSVGLayoutBox(element) is true then return ADOMRectList(« TheBoundingBoxOnThePageOf(element) »)
+  If the element has an associated SVG layout box return a scaled `DOMRectList` object containing a single `DOMRect` object that describes the bounding box of the element as defined by the SVG specification, applying the transforms that apply to the element and its ancestors.
+return ADOMRectList(TheBorderAreasOf(element))
+  Return a `DOMRectList` object containing `DOMRect` objects in content order, one for each box fragment, describing its border area (including those with a height or width of zero) with the following constraints: • Apply the transforms that apply to the element and its ancestors. • If the element on which the method was invoked has a computed value for the display property of table or inline-table include both the table box and the caption box, if any, but not the anonymous container box. • Replace each anonymous block box with its child box(es) and repeat this until no anonymous block boxes are left in the final list.
+let list = TheClientRectsOf(element).[[rectangles]]
+  Let _list_ be the result of invoking `getClientRects()` on _element_.
+if #isEmpty(list) then return ADOMRect(0, 0, 0, 0)
+  If the _list_ is empty return a `DOMRect` object whose `x`, `y`, `width` and `height` members are zero.
+if every one in list satisfies (one.[[width dimension]] = 0 or one.[[height dimension]] = 0) then return list[0]
+  If all rectangles in _list_ have zero width or height, return the first rectangle in _list_.
+return TheSmallestRectangleThatIncludes(all one in list satisfying (one.[[width dimension]] is not 0 or one.[[height dimension]] is not 0))
+  Otherwise, return a `DOMRect` object describing the smallest rectangle that includes all of the rectangles in _list_ of which the height or width is not zero.

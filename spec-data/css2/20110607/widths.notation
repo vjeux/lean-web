@@ -1,0 +1,121 @@
+# The widths of boxes and their margins at the sides (CSS 2, 10.2 to 10.4), by what CSS Sizing 3 says of `width` and its company.
+
+helper 10.3: the widths of the borders, paddings and margins of a box: “The percentage is calculated with respect to the width of the generated box's containing block, even for 'padding-top' and 'padding-bottom'” and for all margins (8.3, 8.4), no padding is below 0 (8.4), and a margin that is `auto` is 0 until the rules for the box say otherwise (10.3.3, 10.3.5, 10.6.3)
+
+  operation TakeTheEdgesOf(box, widthOfTheContainingBlock)
+    let sides = « "top", "right", "bottom", "left" »
+    for each i in IndicesOf(sides)
+      if box.[[node]] is not null then
+        set box.[[borders]][i] = TheLengthInPixelsWithin(TheComputedValueOf(box.[[node]], ConcatenationOf(« "border-", sides[i], "-width" »)), 0)
+        set box.[[paddings]][i] = NoLessThanZero(TheLengthInPixelsWithin(TheComputedValueOf(box.[[node]], #stringConcat("padding-", sides[i])), widthOfTheContainingBlock))
+        let margin = TheComputedValueOf(box.[[node]], #stringConcat("margin-", sides[i]))
+        if margin is ~auto~ then set box.[[margins]][i] = 0 else set box.[[margins]][i] = TheLengthInPixelsWithin(margin, widthOfTheContainingBlock)
+    return ~unused~
+
+helper 10.2: “Specifies the width of the content area using a length unit” and “Specifies a percentage width”: a length or a percentage of _whole_ in pixels. A used value has the precision of this layout (`InUnitsOfLayout`)
+
+  operation TheLengthInPixelsWithin(value, whole)
+    if value is a dimension then return InUnitsOfLayout(AsABinary32(value.[[value]]))
+    if value is a percentage then return InUnitsOfLayout(AsABinary32(AsABinary32(whole * AsABinary32(value.[[percentage]])) / 100))
+    if value is a math function then return TheLengthInPixelsWithin(TheComputedValueOfAMathFunction(value, null, null, ALengthInPixels(whole)), whole)
+    if value is not a mathematical value then perform StopAtWhatIsNotWritten("a length that isn't one")
+    return value
+
+helper 10.2: “The precision and supported range of numeric values in CSS is implementation-defined, and can vary based on the property or other context a value is used in” (CSS Values 4, 5). A length of the layout is a multiple of 1/64 pixel, cut towards zero, as in Chromium and WebKit; docs/open-points.md has Firefox's way
+
+  operation InUnitsOfLayout(number)
+    if number < 0 then return 0 - #floor((0 - number) * 64) / 64
+    return #floor(number * 64) / 64
+
+helper 10.2: “The precision and supported range of numeric values in CSS is implementation-defined” (CSS Values 4, 5): a number with the precision of binary32, with which Chromium and WebKit work out a percentage (docs/open-points.md)
+
+  operation AsABinary32(number)
+    return #toMath(#numberOf(#convert(#convert(#toNumber(number), ~binary32~), ~binary64~)))
+
+helper 10.2: a stop by its name: what CSS Sizing 3 has after CSS 2 for a size, keywords such as `min-content` and `fit-content()`, has no steps yet
+
+  operation StopAtAKeyword(value, property)
+    if value is a dimension or value is a percentage or value is a math function then return ~unused~
+    return StopAtWhatIsNotWritten(#stringConcat(property, " with a keyword"))
+
+helper 10.2: “the inner size is always floored at zero” (CSS Sizing 3, 3.1)
+
+  operation NoLessThanZero(number)
+    if number < 0 then return 0 else return number
+
+helper 10.3.3: Bookkeeping for the sum of this section: “'border-left-width' + 'padding-left' + … + 'padding-right' + 'border-right-width'”
+
+  operation TheEdgesAtTheSidesOf(box)
+    return box.[[borders]][3] + box.[[paddings]][3] + box.[[paddings]][1] + box.[[borders]][1]
+
+helper 8.1: Bookkeeping for the border box: the borders and the paddings of a box at its top and its bottom
+
+  operation TheEdgesAboveAndBelow(box)
+    return box.[[borders]][0] + box.[[paddings]][0] + box.[[paddings]][2] + box.[[borders]][2]
+
+prose 10.3.3: If 'width' is set to 'auto', any other 'auto' values become '0' and 'width' follows from the resulting equality.
+
+  operation LayOutTheWidthOfABlock(box, containing)
+    perform TakeTheEdgesOf(box, containing.[[width]])
+    return GiveABlockItsWidth(box, containing, containing.[[width]])
+
+prose 10.3.3: 'margin-left' + 'border-left-width' + 'padding-left' + 'width' + 'padding-right' + 'border-right-width' + 'margin-right' = width of containing block
+
+  operation GiveABlockItsWidth(box, containing, whole)
+    note "_whole_ is the width of the containing block, or the space that floats leave of it (9.5)."
+    if box.[[node]] is null then
+      set box.[[width]] = whole
+      return ~unused~
+    let width = TheWidthThatIsAskedFor(box, containing, "width")
+    if width is ~auto~ then
+      set box.[[width]] = NoLessThanZero(whole - box.[[margins]][3] - TheEdgesAtTheSidesOf(box) - box.[[margins]][1])
+      set width = box.[[width]]
+    set box.[[width]] = WithinTheLimitsOf(box, width, containing, "width")
+    return TheMarginsThatMakeUpTheWidth(box, containing, whole)
+
+prose 10.3.3: If all of the above have a computed value other than 'auto', the values are said to be *"over-constrained"* and one of the used values will have to be different from its computed value. If the 'direction' property of the containing block has the value 'ltr', the specified value of 'margin-right' is ignored and the value is calculated so as to make the equality true. If the value of 'direction' is 'rtl', this happens to 'margin-left' instead.
+
+  operation TheMarginsThatMakeUpTheWidth(box, containing, whole)
+    let left = TheComputedValueOf(box.[[node]], "margin-left")
+    let right = TheComputedValueOf(box.[[node]], "margin-right")
+    let room = whole - box.[[width]] - TheEdgesAtTheSidesOf(box) - box.[[margins]][3] - box.[[margins]][1]
+    if room < 0 or left is not ~auto~ and right is not ~auto~ then
+      if TheDirectionOfABox(containing) is ~rtl~ then set box.[[margins]][3] = box.[[margins]][3] + room else set box.[[margins]][1] = box.[[margins]][1] + room
+    else if left is ~auto~ and right is ~auto~ then
+      note "Centers the element."
+      let half = InUnitsOfLayout(room / 2)
+      if TheDirectionOfABox(containing) is ~rtl~ then set half = room - half
+      set box.[[margins]][3] = half
+      set box.[[margins]][1] = room - half
+    else if left is ~auto~ then set box.[[margins]][3] = room
+    else set box.[[margins]][1] = room
+    return ~unused~
+
+helper 10.3.3: “the 'direction' property of the containing block”, which for the initial one is that of the root element
+
+  operation TheDirectionOfABox(box)
+    if box.[[style]] is null then
+      if #isEmpty(box.[[children]]) then return ~ltr~
+      return ThePrincipalDirectionOf(box.[[children]][0].[[node]].[[node document]])
+    if box.[[style]] is DocumentElement(box.[[style]].[[node document]]) then return ThePrincipalDirectionOf(box.[[style]].[[node document]])
+    return TheComputedValueOf(box.[[style]], "direction")
+
+helper 10.2: the value of `width`, `min-width` or `max-width` in pixels, ~auto~, or ~none~ for “No limit on the width of the box” (10.4). With `box-sizing: border-box` “the content box width and height are calculated by subtracting the border and padding in the corresponding axis from the specified <length-percentage>, and flooring the result at zero” (CSS Sizing 3, 3.3)
+
+  operation TheWidthThatIsAskedFor(box, containing, property)
+    let value = TheComputedValueOf(box.[[node]], property)
+    if value is ~auto~ or value is ~none~ then return value
+    perform StopAtAKeyword(value, property)
+    let size = TheLengthInPixelsWithin(value, containing.[[width]])
+    if TheComputedValueOf(box.[[node]], "box-sizing") is ~border-box~ then set size = size - TheEdgesAtTheSidesOf(box)
+    return NoLessThanZero(size)
+
+prose 10.4: Specifies a fixed minimum or maximum used width.
+
+  operation WithinTheLimitsOf(box, size, containing, property)
+    let most = TheWidthThatIsAskedFor(box, containing, #stringConcat("max-", property))
+    let least = TheWidthThatIsAskedFor(box, containing, #stringConcat("min-", property))
+    let out = size
+    if most is not ~none~ and out > most then set out = most
+    if least is not ~auto~ and out < least then set out = least
+    return out

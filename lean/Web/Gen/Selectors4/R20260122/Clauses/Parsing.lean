@@ -432,11 +432,14 @@ def «ATypeSelectorAt» : Alg :=
                 [.lit .null, .field (.var n%"context") n%"namespaces"])] [],
         .if_ 0x06 (.is (.var n%"namespace") (.lit (.enum n%"none")))
           [.set 0x0600 (.var n%"namespace") (.lit (.enum n%"any"))] [],
-        .return_ 0x07
+        .let_ 0x07 n%"small" (.field (.var n%"name") n%"name"),
+        .if_ 0x08 (.not (.is (.var n%"small") (.lit (.enum n%"any"))))
+          [.set 0x0800 (.var n%"small") (.call n%"AsciiLowercase" [.var n%"small"])] [],
+        .return_ 0x09
           (.list
             [
-              .record n%"type selector" [n%"namespace", n%"name"]
-                [.var n%"namespace", .field (.var n%"name") n%"name"],
+              .record n%"type selector" [n%"namespace", n%"name", n%"name in small letters"]
+                [.var n%"namespace", .field (.var n%"name") n%"name", .var n%"small"],
               .var n%"next"])] }
 
 def «AQualifiedNameAt» : Alg :=

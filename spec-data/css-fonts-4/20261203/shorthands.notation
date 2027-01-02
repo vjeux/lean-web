@@ -47,6 +47,6 @@ prose font-variant-prop: The value normal resets all subproperties of font-varia
 open font-family-prop: depends on user agent
   chosen: `serif`, as Firefox has it. Chromium has the name of a font there, and WebKit a name of its own
 
-  operation TheInitialValueInProse(property, element)
+  operation TheInitialValueInProse(property)
     assert property is "font-family"
     return « ~serif~ »

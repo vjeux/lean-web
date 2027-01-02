@@ -169,8 +169,7 @@ def «TheComponentValuesOf» : Alg :=
           [
             .return_ 0x0300
               (.call n%"TheComponentValuesOf"
-                [.var n%"property", .call n%"TheInitialValueFor" [.var n%"property", .lit .null]])]
-          [],
+                [.var n%"property", .call n%"TheInitialValueFor" [.var n%"property"]])] [],
         .if_ 0x04 (.is (.call n%"IsAWideKeywordAsAValue" [.var n%"value"]) (.lit (.bool true)))
           [.return_ 0x0400 (.list [.call n%"TheNameOfAnEnum" [.var n%"value"]])] [],
         .if_ 0x05

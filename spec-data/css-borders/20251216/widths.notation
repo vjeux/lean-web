@@ -1,0 +1,33 @@
+
+# Computed widths (3.3).
+
+helper border-width: the properties whose value is `<line-width>`, or a list of them, by their definition tables: the widths of the sides of the border here, `outline-width` of CSS UI 4, `column-rule-width` of CSS Multi-column Layout 2, and `row-rule-width` of CSS Gap Decorations 1. Each computes to “absolute length, snapped as a border width”
+
+  operation IsALineWidth(property)
+    if property is one of ("outline-width", "column-rule-width", "row-rule-width") then return true
+    return IsTheWidthOfABorder(property)
+
+helper border-width: “border-top-width, border-right-width, border-bottom-width, border-left-width, border-block-start-width, border-block-end-width, border-inline-start-width, border-inline-end-width”
+
+  operation IsTheWidthOfABorder(property)
+    if StartsWith(property, "border-") is true and EndsWith(property, "-width") is true and property is not "border-image-width" then return true else return false
+
+prose border-width-dfn: These properties specify the thickness of the border, i.e. the border width. Where
+
+  operation TheComputedLineWidth(value, element, property)
+    note "“Absolute length, snapped as a border width; zero if the border style is none or hidden.” An outline and a rule keep their width without a style."
+    if value is a List then
+      let out = « »
+      for each one in value do #append(TheComputedLineWidth(one, element, property), out)
+      return out
+    if IsTheWidthOfABorder(property) is true and TheStyleBeside(element, property) is one of (~none~, ~hidden~) then return dimension { [[value]]: 0, [[unit]]: "px" }
+    let width = value
+    if value is ~thin~ then set width = dimension { [[value]]: 1, [[unit]]: "px" }
+    if value is ~medium~ then set width = dimension { [[value]]: 3, [[unit]]: "px" }
+    if value is ~thick~ then set width = dimension { [[value]]: 5, [[unit]]: "px" }
+    return SnapALengthAsABorderWidth(TheComputedValueOfASpecifiedValue(width, element, property))
+
+helper border-width: “zero if the border style is none or hidden”: the style of the side whose width it is
+
+  operation TheStyleBeside(element, property)
+    return TheComputedValueOf(element, #stringConcat(#substring(property, 0, #stringLength(property) - 5), "style"))

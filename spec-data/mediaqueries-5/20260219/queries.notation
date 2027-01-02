@@ -1,0 +1,212 @@
+# Whether a media query is true (Media Queries 5, 2 and 3). A query is a List of component values, and its result is true, false or ~unknown~. The features with a value here are those that the size of the window and the
+# scripts of the page say; each other one that the text defines stops, by its name.
+
+prose mq-list: A media query list is true if any of its component media queries are true, and false only if all of its component media queries are false.
+
+  operation DoesAMediaQueryListMatch(queries, document)
+    if #isEmpty(queries) then return true
+    if some query in queries satisfies (TheResultOfAMediaQuery(query, document) is true) then return true else return false
+
+helper media-query-list: “To parse a <media-query-list> production, parse a comma-separated list of component values, then parse each entry in the returned list as a <media-query>”. Each is held to its grammar where its result is asked for
+
+  operation ParseAMediaQueryList(values)
+    if #isEmpty(WithoutWhitespaceAround(values)) then return « »
+    let queries = « »
+    for each part in SplitAtCommas(values) do #append(all one in part satisfying (one.[[type]] is not "whitespace-token"), queries)
+    return queries
+
+prose media: A media query is a logical expression that is either true or false. A media query is true if:
+
+  operation TheResultOfAMediaQuery(query, document)
+    if MatchAgainstTheGrammar(query, "<media-query>") is ~failure~ then return false
+    let given = #listConcat(query, « »)
+    let modifier = ~none~
+    if #listLength(given) > 1 and given[1].[[type]] is "ident-token" then
+      if IsTheWordInACondition(given[0], "not") is true then set modifier = ~not~
+      if IsTheWordInACondition(given[0], "only") is true then set modifier = ~only~
+      if modifier is not ~none~ then #removeFirst(given)
+    if given[0].[[type]] is not "ident-token" or IsTheWordInACondition(given[0], "not") is true then return WithoutUnknown(TheResultOfAMediaCondition(given, document))
+    let result = DoesAMediaTypeMatch(given[0].[[value]])
+    if #listLength(given) > 1 and result is true then set result = TheResultOfAMediaCondition(TheRestOf(TheRestOf(given)), document)
+    if result is ~unknown~ then return false
+    if modifier is ~not~ then return TheNegationOf(result)
+    return result
+
+prose evaluating: If the result of any of the above productions is used in any context that expects a two-valued boolean, “unknown” must be converted to “false”.
+
+  operation WithoutUnknown(result)
+    if result is ~unknown~ then return false else return result
+
+prose media-types: Matches all devices that aren't matched by print.
+
+  operation DoesAMediaTypeMatch(type)
+    note "`print` and the types that are deprecated match nothing here, for the page is on a screen; nor does a type that nobody knows (3.2)."
+    return IsAnASCIICaseInsensitiveMatchForOneOf(type, « "all", "screen" »)
+
+prose evaluating: The result is the result of the child subexpression.
+
+  operation TheResultOfAMediaCondition(values, document)
+    if IsTheWordInACondition(values[0], "not") is true then return TheNegationOfAResult(TheResultInParentheses(values[1], document))
+    let parts = ThePartsBetweenTheWord(values, "and")
+    if #listLength(parts) > 1 then return TheResultOfAll(parts, document)
+    return TheResultOfAny(ThePartsBetweenTheWord(values, "or"), document)
+
+prose evaluating: The result is the negation of the <media-in-parens> term. The negation of unknown is unknown.
+
+  operation TheNegationOfAResult(result)
+    if result is ~unknown~ then return ~unknown~
+    return TheNegationOf(result)
+
+prose evaluating: The result is true if the <media-in-parens> child term and all of the <media-in-parens> children of the <media-and> child terms are true, false if at least one of these <media-in-parens> terms are false, and unknown otherwise.
+
+  operation TheResultOfAll(parts, document)
+    let result = true
+    for each part in parts
+      let one = TheResultInParentheses(part[0], document)
+      if one is false then return false
+      if one is ~unknown~ then set result = ~unknown~
+    return result
+
+prose evaluating: The result is false if the <media-in-parens> child term and all of the <media-in-parens> children of the <media-or> child terms are false, true if at least one of these <media-in-parens> terms are true, and unknown otherwise.
+
+  operation TheResultOfAny(parts, document)
+    let result = false
+    for each part in parts
+      let one = TheResultInParentheses(part[0], document)
+      if one is true then return true
+      if one is ~unknown~ then set result = ~unknown~
+    return result
+
+prose evaluating: The result is the result of the child term.
+
+  operation TheResultInParentheses(value, document)
+    if value.[[type]] is not "simple block" or value.[[associated token]] is not "(-token" then return ~unknown~
+    let inside = all one in value.[[value]] satisfying (one.[[type]] is not "whitespace-token")
+    if MatchAgainstTheGrammar(inside, "<media-condition>") is not ~failure~ then return TheResultOfAMediaCondition(inside, document)
+    if MatchAgainstTheGrammar(« value », "<media-feature>") is ~failure~ then return ~unknown~
+    return TheResultOfAMediaFeature(inside, document)
+
+# Features (2.4).
+
+prose evaluating: The result is the result of evaluating the specified media feature.
+
+  operation TheResultOfAMediaFeature(inside, document)
+    if #listLength(inside) = 1 then return TheResultInABooleanContext(AsciiLowercase(inside[0].[[value]]), document)
+    if inside[0].[[type]] is "ident-token" and inside[1].[[type]] is "colon-token" then return TheResultOfAPlainFeature(AsciiLowercase(inside[0].[[value]]), TheRestOf(TheRestOf(inside)), document)
+    return TheResultInARangeContext(inside, document)
+
+helper mq-boolean-context: “If the feature would be true for any value other than the number 0, a <dimension> with the value 0, the keyword none, or a value explicitly defined by that media feature to evaluate as false in a boolean context, the media feature evaluates to true. Otherwise, it evaluates to false.” `no-preference` is such a value
+
+  operation TheResultInABooleanContext(name, document)
+    let value = TheValueOfAMediaFeature(name, document)
+    if value is ~unknown~ then return ~unknown~
+    if value is ~none~ or value is ~no-preference~ or value is a mathematical value and value = 0 then return false else return true
+
+prose mq-min-max: Using a “min-” prefix on a feature name is equivalent to using the “>=” operator. For example, (min-height: 600px) is equivalent to (height >= 600px).
+
+  operation TheResultOfAPlainFeature(name, values, document)
+    if StartsWith(name, "min-") is true then return TheResultOfAComparison(CodePointSubstringToTheEnd(name, 4), ~at least~, values, document)
+    if StartsWith(name, "max-") is true then return TheResultOfAComparison(CodePointSubstringToTheEnd(name, 4), ~at most~, values, document)
+    return TheResultOfAComparison(name, ~equal~, values, document)
+
+prose mq-range-context: The basic form, consisting of a feature name, a comparison operator, and a value, returns true if the relationship is true.
+
+  operation TheResultInARangeContext(inside, document)
+    let parts = TheSidesOfComparisons(inside)
+    if #listLength(parts.[[sides]]) = 2 then
+      if parts.[[sides]][0][0].[[type]] is "ident-token" then return TheResultOfAComparison(AsciiLowercase(parts.[[sides]][0][0].[[value]]), parts.[[comparisons]][0], parts.[[sides]][1], document)
+      return TheResultOfAComparison(AsciiLowercase(parts.[[sides]][1][0].[[value]]), TheComparisonTurnedAround(parts.[[comparisons]][0]), parts.[[sides]][0], document)
+    let name = AsciiLowercase(parts.[[sides]][1][0].[[value]])
+    let first = TheResultOfAComparison(name, TheComparisonTurnedAround(parts.[[comparisons]][0]), parts.[[sides]][0], document)
+    let second = TheResultOfAComparison(name, parts.[[comparisons]][1], parts.[[sides]][2], document)
+    if first is ~unknown~ or second is ~unknown~ then return ~unknown~
+    if first is true and second is true then return true else return false
+
+helper mq-range-context: Bookkeeping for the forms of this section: what stands around the signs of comparison, and these signs
+
+  operation TheSidesOfComparisons(inside)
+    let sides = « « » »
+    let comparisons = « »
+    for each one in inside
+      let sign = ~none~
+      if one.[[type]] is "delim-token" then
+        if one.[[value]] is "<" then set sign = ~less~
+        if one.[[value]] is ">" then set sign = ~greater~
+        if one.[[value]] is "=" then set sign = ~equal~
+      if sign is ~none~ then #append(one, #last(sides))
+      else if sign is ~equal~ and #isEmpty(#last(sides)) then
+        let before = #last(comparisons)
+        #removeLast(comparisons)
+        if before is ~less~ then #append(~at most~, comparisons) else #append(~at least~, comparisons)
+      else
+        #append(sign, comparisons)
+        #append(« », sides)
+    return range in its parts { [[sides]]: sides, [[comparisons]]: comparisons }
+
+helper mq-range-context: Bookkeeping for the forms of this section: a comparison whose sides change places
+
+  operation TheComparisonTurnedAround(comparison)
+    if comparison is ~less~ then return ~greater~
+    if comparison is ~greater~ then return ~less~
+    if comparison is ~at least~ then return ~at most~
+    if comparison is ~at most~ then return ~at least~
+    return comparison
+
+helper mq-ranges: a feature compared with a value: “Any two values can be compared to see which is lesser and which is greater”, where the feature is of the type “range” in the table; a discrete one is only equal or not (2.4.4)
+
+  operation TheResultOfAComparison(name, comparison, values, document)
+    if not #isInTable(~mediaqueries-5-properties~, "Name", name) then return ~unknown~
+    if comparison is not ~equal~ and #tableValue(~mediaqueries-5-properties~, "Name", name, "Type") is not "range" then return ~unknown~
+    let value = TheValueOfAMediaFeature(name, document)
+    let other = MatchAgainstTheGrammar(values, #tableValue(~mediaqueries-5-properties~, "Name", name, "Value"))
+    if other is ~failure~ then return ~unknown~
+    if value is not a mathematical value then
+      if value is other then return true else return false
+    let number = other
+    if number is not a mathematical value then set number = TheLengthWithInitialUnits(other)
+    if comparison is ~equal~ then
+      if value = number then return true else return false
+    if comparison is ~less~ then
+      if value < number then return true else return false
+    if comparison is ~greater~ then
+      if value > number then return true else return false
+    if comparison is ~at least~ then
+      if value >= number then return true else return false
+    if value <= number then return true else return false
+
+helper units: “Relative length units in media queries are based on the initial value, which means that units are never based on results of declarations.”
+
+  operation TheLengthWithInitialUnits(length)
+    if length is not a dimension then return StopAtWhatIsNotWritten("@media with a function of math")
+    let unit = AsciiLowercase(length.[[unit]])
+    if unit is one of ("em", "rem") then return length.[[value]] * 16
+    if TheCanonicalUnitOf(unit) is null then return StopAtWhatIsNotWritten(#stringConcat("@media with the unit ", unit))
+    return length.[[value]] * TheCanonicalUnitOf(unit)[2]
+
+helper mq-features: the value of a feature, and ~unknown~ for one that the text doesn't have. “For continuous media, this is the width of the viewport” (4.1), and the height (4.2); what the text says of the device and of the user is as `TheValueOfADeviceFeature` has it
+
+  operation TheValueOfAMediaFeature(name, document)
+    if not #isInTable(~mediaqueries-5-properties~, "Name", name) then return ~unknown~
+    if name is "width" then return TheSizeOfTheInitialContainingBlockOf(document).[[width]]
+    if name is "height" then return TheSizeOfTheInitialContainingBlockOf(document).[[height]]
+    if name is "orientation" then return TheOrientationOf(TheSizeOfTheInitialContainingBlockOf(document))
+    return TheValueOfADeviceFeature(name)
+
+prose orientation: The orientation media feature is portrait when the value of the height media feature is greater than or equal to the value of the width media feature.
+
+  operation TheOrientationOf(size)
+    if size.[[height]] >= size.[[width]] then return ~portrait~ else return ~landscape~
+
+helper mq-features: what the text says that a device has, for the one that the three browsers have here: a screen in color without a printer's or a book's limits, and a user without preferences. “Indicates that the user agent supports scripting of the page” (9.1); “The layout may change dynamically according to the usual rules of CSS” (5.4); “allowing users to scroll to it” (4.5, 4.6); “Forced colors mode is not active” (12.4). docs/open-points.md has each value, and each other feature stops by its name
+
+  operation TheValueOfADeviceFeature(name)
+    if name is "scripting" then return ~enabled~
+    if name is "color" then return 8
+    if name is one of ("color-index", "monochrome") then return 0
+    if name is "update" then return ~fast~
+    if name is one of ("overflow-block", "overflow-inline") then return ~scroll~
+    if name is "forced-colors" then return ~none~
+    if name is "prefers-color-scheme" then return ~light~
+    if name is one of ("prefers-contrast", "prefers-reduced-motion") then return ~no-preference~
+    if name is "display-mode" then return ~browser~
+    return StopAtWhatIsNotWritten(ConcatenationOf(« "@media (", name, ")" »))

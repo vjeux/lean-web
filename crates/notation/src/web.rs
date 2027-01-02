@@ -166,6 +166,8 @@ const OPEN: &[&str] = &[
     "an imposed limit",
     "is not defined in this specification",
     " is undefined",
+    // CSS 2 §10.3.5.
+    "does not define the exact algorithm",
     "an approximation can be used",
     // Streams §4.9.1, ReadableStreamPipeTo.
     "there is flexibility in how this is done",

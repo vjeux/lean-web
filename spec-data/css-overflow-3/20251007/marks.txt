@@ -26,10 +26,18 @@ scrollable/prose-1 head
   The scrollable overflow area is the union of:
 overflow-control/prose-1 reader
   These properties specify whether a box's overflow is clipped, and if so,
+overflow-control/prose-3 text css-logical-1#box
+  #3b545fafe089d612
+overflow-control/prose-4 text css-logical-1#box
+  #d318d323f629644f
 overflow-control/prose-5 text css-cascade-5#shorthand
   #85f207d7d0dce32f
 overflow-control/prose-6 head
   Values have the following meanings:
+overflow-control/prose-7 steps scroll-container, helper:IsAScrollContainer
+  #b6edc9a136ced204
+overflow-control/prose-8 steps overflow-control/prose-11
+  #8dddfc43522a700b
 valdef-overflow-overlay text css-cascade-5#css-legacy-value-alias
   #8c01547f302dd9ea
 corner-clipping/prose-1 head

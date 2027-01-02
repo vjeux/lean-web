@@ -135,7 +135,7 @@ def «TheValuesOfFontVariant» : Alg :=
 def «TheInitialValueInProse» : Alg :=
   { id := n%"TheInitialValueInProse",
     clause := n%"font-family-prop",
-    params := [{ name := n%"property" }, { name := n%"element" }],
+    params := [{ name := n%"property" }],
     quantities := true,
     body := .steps
       [

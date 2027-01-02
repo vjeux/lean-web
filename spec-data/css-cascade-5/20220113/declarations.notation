@@ -6,14 +6,24 @@
 prose filtering: In order to find the declared values, implementations must first identify all declarations that apply to each element.
 
   operation TheDeclarationsThatApplyTo(element)
+    return WhileNothingChanges(steps(return TheDeclarationsThatApplyThen(element)))
+
+helper filtering: Bookkeeping for speed: “all declarations that apply to each element”, collected once while a question is answered
+
+  operation TheDeclarationsThatApplyThen(element)
+    let known = WhatIsKnownOf(element)
+    if known has field [[declarations that apply]] then return known.[[declarations that apply]]
     let out = « »
-    for each sheet in TheStyleSheetsThatApplyAround(element)
-      let layers = TheLayerOrderOf(sheet, TheStyleSheetsThatApplyAround(element))
-      let context = ASelectorContext(TheNamespacesDeclaredBy(sheet.[[rules]]))
+    let sheets = TheStyleSheetsThatApplyAround(element)
+    let withLayers = all sheet in sheets satisfying (sheet.[[can have layers]] is true)
+    for each sheet in sheets
+      let layers = TheLayersFor(sheet, withLayers)
+      let context = TheSelectorContextOf(sheet)
       let walk = cascade walk { [[element]]: element, [[context]]: context, [[sheet]]: sheet, [[layers]]: layers, [[scopes]]: « null », [[out]]: out }
-      perform CollectFromTheRules(walk, sheet.[[rules]], sheet.[[layer]], null)
+      perform CollectFromTheRules(walk, TheRulesThatCanApplyTo(element, sheet), sheet.[[layer]], null)
     perform CollectThePresentationalHints(element, out)
     perform CollectFromTheElement(element, out)
+    set known.[[declarations that apply]] = out
     return out
 
 helper filtering: the declarations of some rules with those below them, where a condition is true and the selector matches
@@ -21,10 +31,13 @@ helper filtering: the declarations of some rules with those below them, where a 
   operation CollectFromTheRules(walk, rules, layer, around)
     for each rule in TheRulesIn(rules)
       if rule is an at rule then
-        if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "import") is true then perform CollectFromAnImport(walk, rule, layer)
-        else if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "layer") is true and rule.[[child rules]] is not ~none~ then perform CollectFromTheRules(walk, rule.[[child rules]], TheLayerNameWithin(layer, TheLayerNameOfABlockRule(rule)), around)
-        else if IsAnASCIICaseInsensitiveMatch(rule.[[name]], "scope") is true then perform CollectFromAScopeRule(walk, rule, layer, around)
-        else if IsAConditionalGroupRule(rule) is true and IsTheConditionOfARuleTrue(rule, walk.[[element]]) is true then perform CollectFromTheRules(walk, rule.[[child rules]], layer, around)
+        let name = AsciiLowercase(rule.[[name]])
+        if name is "import" then perform CollectFromAnImport(walk, rule, layer)
+        else if name is "layer" and rule.[[child rules]] is not ~none~ then perform CollectFromTheRules(walk, rule.[[child rules]], TheLayerNameWithin(layer, TheLayerNameOfABlockRule(rule)), around)
+        else if name is "scope" then perform CollectFromAScopeRule(walk, rule, layer, around)
+        else if IsAConditionalGroupRule(rule) is true then
+          if IsTheConditionTrueFor(rule, walk.[[element]]) is true then perform CollectFromTheRules(walk, rule.[[child rules]], layer, around)
+        else if IsARuleThatChangesValues(rule.[[name]]) is true then perform NoteWhatIsPassedOver(walk.[[element]], #stringConcat("@", AsciiLowercase(rule.[[name]])))
       else perform CollectFromAStyleRule(walk, rule, layer, around)
     return ~unused~
 
@@ -41,8 +54,9 @@ prose filtering: It belongs to a style rule whose selector matches the element. 
       if around is null and IsInAScopeRule(walk) is false then return ~unused~
       let selectors = TheSelectorsOfNestedDeclarations(around)
     else
-      let selectors = TheSelectorsOfAStyleRuleWithin(rule, around, IsInAScopeRule(walk), walk.[[context]])
+      let selectors = TheSelectorsOfARule(rule, around, IsInAScopeRule(walk), walk.[[context]])
     for each scope in walk.[[scopes]]
+      perform NoteThePseudoElementsIn(selectors, walk, scope)
       let specificity = TheSpecificityWithWhichTheSelectorsMatch(selectors, walk.[[element]], walk.[[sheet]].[[root]], scope)
       if specificity is not null then
         let hops = null
@@ -56,7 +70,9 @@ prose filtering: It is syntactically valid: the declaration's property is a know
   operation AddADeclaration(walk, declaration, layer, specificity, hops)
     let out = walk.[[out]]
     let place = ThePlaceOfALayer(walk.[[layers]], layer)
-    for each one in TheLonghandDeclarationsOf(declaration)
+    let longhands = TheLonghandsGivenBy(declaration)
+    perform NoteWhatADeclarationLacks(walk.[[element]], declaration, longhands)
+    for each one in longhands
       #append(declared value { [[property]]: one.[[property]], [[value]]: one.[[value]], [[origin]]: walk.[[sheet]].[[origin]], [[important]]: one.[[important]], [[context]]: walk.[[sheet]].[[context]], [[attached]]: false, [[layer]]: place, [[specificity]]: specificity, [[hops]]: hops, [[order]]: #listLength(out), [[style sheet]]: walk.[[sheet]].[[style sheet]] }, out)
     return ~unused~
 
@@ -86,11 +102,14 @@ helper filtering: the declarations that no style rule has: those of the `style` 
   operation CollectFromTheElement(element, out)
     let context = TheNumberOfShadowTreesAround(element)
     for each declaration in TheDeclarationsOfTheStyleAttributeOf(element)
-      for each one in TheLonghandDeclarationsOf(declaration)
+      let longhands = TheLonghandDeclarationsOf(declaration)
+      perform NoteWhatADeclarationLacks(element, declaration, longhands)
+      for each one in longhands
         #append(declared value { [[property]]: one.[[property]], [[value]]: one.[[value]], [[origin]]: ~author~, [[important]]: one.[[important]], [[context]]: context, [[attached]]: true, [[layer]]: 0, [[specificity]]: « 0, 0, 0 », [[hops]]: null, [[order]]: #listLength(out), [[style sheet]]: null }, out)
-    for each one in TheDeclaredValuesOfAnimationsOf(element)
-      set one.[[order]] = #listLength(out)
-      #append(one, out)
+    if CanHaveAnAnimation(out) is true then
+      for each one in TheDeclaredValuesOfAnimationsOf(element)
+        set one.[[order]] = #listLength(out)
+        #append(one, out)
     return ~unused~
 
 prose preshint: All document language-based styling must be translated to corresponding CSS rules and enter the cascade as rules in either the UA-origin or a special-purpose author presentational hint origin between the regular user origin and the author origin.
@@ -122,7 +141,7 @@ helper layer-ordering: the layer order of the origin and the context of a style 
   operation TheLayerOrderOf(sheet, sheets)
     let order = « »
     for each other in sheets
-      if other.[[origin]] is sheet.[[origin]] and other.[[root]] is sheet.[[root]] then perform DeclareTheLayersOf(order, other.[[rules]], other.[[layer]], other.[[root]])
+      if other.[[can have layers]] is true and other.[[origin]] is sheet.[[origin]] and other.[[root]] is sheet.[[root]] then perform DeclareTheLayersOf(order, other.[[rules]], other.[[layer]], other.[[root]])
     return order
 
 prose layer-ordering: Layers that are defined inside of a conditional group rule do not contribute to the layer order unless the condition is true or unless the conditional group rule can evaluate differently for different elements in the document.

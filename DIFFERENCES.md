@@ -3417,6 +3417,51 @@ The reference is PNG's third edition of June 24 2025. What the browsers do each 
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: the suite `idl`, `expressions/styles/…`.
 
+### Four rules of CSS 2 for boxes that no browser keeps (CSS 2 §8.3.1, §9.5.2, §10.6.7, §10.7)
+
+- **The reference**: (1) “bottom margin of a last in-flow child and bottom margin of its parent if the parent has 'auto' computed height” adjoin, and “The change of used 'height' has no effect on margin collapsing except as specifically required by rules for 'min-height' or 'max-height' in "Collapsing margins"”, which names none for this pair: the margin of the last child goes on below a parent that `min-height` or `max-height` makes higher or lower. (2) The fourth pair is “top and bottom margins of a box that […] has zero computed 'min-height', zero or 'auto' computed 'height', and no in-flow children”: with `height: 0` and a child whose margins collapse through it, the box has a child, and no other rule says that its own margins adjoin. (3) The height of a block formatting context with `height: auto` ends at “the bottom margin-edge of the bottommost block-level child box”, which isn't the last one where that has a margin below 0. (4) With `clear` the top border edge is “below the bottom outer edge of any left-floating boxes”, and a float whose outer height is below 0 has that edge above its top.
+- **Here** ([rules-for-boxes-that-no-browser-keeps](docs/spec-issues/rules-for-boxes-that-no-browser-keeps.md)): (1) the margin of the last child ends at a parent whose height `min-height` or `max-height` changes; (2) the margins of such a box collapse through it, as a note of §8.3.1 has it (“all of its in-flow children's margins (if any) collapse”); (3) the last child in the flow counts; (4) such a float ends no higher than the top of its containing block for a box that clears it in the same one. In every profile.
+- **Why**: the three browsers agree against the text. For (4) they agree where the float begins at that top or above it and the containing block has no border and no padding there; with one, WebKit counts from the border edge, and the two others, as the steps here, from the content edge. Where the float begins below the top, WebKit does as the text says and the two others don't (`docs/disagreements.md`).
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked with pages of one sentence each on Jan 2 2027: `min-height-child-margin`, `max-height-child-margin` and six more; `height-0-empty-child` and two more; `bottommost-is-not-the-last` and `bottommost-is-not-the-last-2`; `clear-block-with-a-negative-margin`, `clear-zero-height-and-a-negative-margin`.
+- **Approval**: vjeux's rule above for what every browser does against the text, Jan 1 2027.
+- **Tests**: the suite `pages`, `sentences/…`, by these names.
+
+### Floats of other containing blocks, and those without a width (CSS 2 §9.5, §9.5.1)
+
+- **The reference**: “The right outer edge of a left-floating box may not be to the right of the left outer edge of any right-floating box that is next to it. Analogous rules hold for right-floating elements.” And a box that establishes a block formatting context “must not overlap the margin box of any floats in the same block formatting context as the element itself”.
+- **Here** ([rules-for-boxes-that-no-browser-keeps](docs/spec-issues/rules-for-boxes-that-no-browser-keeps.md)): a float that stands outside of the containing block of such a box doesn't count for it, so that a margin below 0 can put the one over the other; a float of the other side that stands in another containing block counts only where it reaches into the containing block of the one that is placed; and in a containing block whose width is 0 a float without a width has a place beside any other, and no other float minds it. In every profile.
+- **Why**: the three browsers agree against the text.
+- **All three browsers**: as above: `rule-3-right-float-further-out`, `rule-3-left-float-further-out-too-wide`, `rule-3-right-float-at-the-edge` and its neighbors; `no-width-float-beside-a-right-one`, `float-beside-a-right-one-of-no-width`; `outside-left-float-under-a-negative-margin` and eight more. Of 958 questions with one to three floats in a containing block of width 0 the browsers agree on where the floats are in 510; the nine rules alone give other places in 23 of these.
+- **Approval**: vjeux's rule above, Jan 1 2027.
+- **Tests**: the suite `pages`, `sentences/…`, by these names.
+
+### A font size that changes with `monospace` (CSS Cascading and Inheritance 5 §7.2, CSS Fonts 4 §2.5)
+
+- **The reference**: “The inherited value of a property on an element is the computed value of the property on the element's parent element”, so that an element with `font-family: monospace` under one of 16 pixels has 16 pixels too.
+- **Here** ([font-size-that-changes-with-monospace](docs/spec-issues/font-size-that-changes-with-monospace.md)): an element whose family is the generic `monospace` alone, in a parent with another one, inherits the size that the same keyword has for its own family, 13 pixels for `medium`, and a size that came of a keyword by percentages and the like times 13/16; out of it times 16/13. A size that a length gave stays. In every profile.
+- **Why**: every browser does it, and a page with `<pre>` or `<code>` shows it: `getComputedStyle()` gives 13 pixels.
+- **All three browsers**: asked on Jan 1 2027 for 4,656 sizes in chains of two and three elements. The rule gives all of Chromium 159.0.8154.112's answers and 4,604 of WebKit 2413's, which has no size below 9 pixels that came of a keyword and forgets the keyword where `initial` gives the size; with 12 for 13 it gives 4,341 of Firefox 162.0.2's (`docs/disagreements.md`).
+- **Approval**: vjeux's rule above, Jan 1 2027.
+- **Tests**: the suite `pages`, `things/…`: monospace.
+
+### The attribute `hidden` is a presentational hint (HTML §15.3.1, §15.2)
+
+- **The reference**: `[hidden]:not([hidden=until-found i]):not(embed) { display: none; }`, the rule for `hidden=until-found` and the one for `embed` stand in a style sheet that is “used as part of the user-agent level style sheet defaults”, so that `display: revert` in a `style` attribute goes back to `none`.
+- **Here** ([hidden-is-a-presentational-hint](docs/spec-issues/hidden-is-a-presentational-hint.md)): these three rules are presentational hints, which count as rules of an author (CSS Cascade 5 §6.5) and which `revert` takes away. In every profile.
+- **Why**: the three browsers agree against the text: `<p hidden style="display: revert">` is a `block`.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked on Jan 2 2027 for `p`, `b` and `hidden=until-found` with `revert`, `revert !important`, `revert-layer` and `all: revert`; a `dialog` that isn't open, a popover, `datalist` and `title` keep `none`.
+- **Approval**: vjeux's rule above, Jan 1 2027.
+- **Tests**: `what_is_hidden_has_no_focus` of `lean/Run/FocusTest.lean`, in the suite `idl`.
+
+### `display` of `frameset` and `switch` (CSS Display 4, appendix B)
+
+- **The reference**: the appendix, which says of itself that it isn't normative, has `contents` computing to `none` for `frameset`, and strips “All other SVG container elements that are also renderable elements” from the tree, one of which is `switch`.
+- **Here** ([display-of-unusual-elements](docs/spec-issues/display-of-unusual-elements.md)): `display` computes to `block` for a `frameset`, whatever it is given, also `none`, and `contents` to `none` for a `switch`. In every profile.
+- **Why**: the three browsers agree against the text.
+- **All three browsers**: as above: `display-of-elements`, `contents-in-svg`, `contents-in-svg-2`.
+- **Approval**: vjeux's rule above, Jan 1 2027.
+- **Tests**: the suite `pages`, `sentences/…`, by these names; they stop until `getComputedStyle()` is there (CSSOM §7.2).
+
 ### `:scope` in a fragment, and `:lang()` (Selectors 4 §7.2, §8.5)
 
 - **The reference**: `:scope` stands for a fragment or a shadow root on which `querySelectorAll()` is called, as the parent of what is in it; `:lang()` compares language tags in their canonical extlang form, so that `:lang(zh)` matches `cmn`; and `:lang("")` matches what has no language.

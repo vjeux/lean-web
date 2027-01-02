@@ -1,0 +1,119 @@
+# Computed sizes and weights of fonts (CSS Fonts 4, 2.2 and 2.5).
+
+prose font-size-prop: A percentage value specifies an absolute font size relative to the parent element's computed font-size. Negative percentages are invalid.
+
+  operation TheComputedFontSize(value, element)
+    if value is a dimension and value has field [[size keyword]] then return TheInheritedFontSize(value, element)
+    let size = TheFontSizeOfTheParentOf(element)
+    if value is ~math~ then return ALengthInPixels(size)
+    if value is ~larger~ or value is ~smaller~ then return AFontSizeOfTheParent(TheRatioOfARelativeSize(value), element)
+    if IsAPercentageValue(value) is true then return AFontSizeOfTheParent(value.[[percentage]] / 100, element)
+    if value is a math function then
+      let simple = TheComputedValueOfAMathFunction(value, element, "font-size", null)
+      if IsAPercentageValue(simple) is true then return AFontSizeOfTheParent(simple.[[percentage]] / 100, element)
+      return AFontSize(TheComputedValueOfAMathFunction(value, element, "font-size", ALengthInPixels(size)).[[value]], null, true)
+    if value is a dimension then
+      if IsAnASCIICaseInsensitiveMatch(value.[[unit]], "em") is true then return AFontSizeOfTheParent(value.[[value]], element)
+      return AFontSize(TheComputedValueOfASpecifiedValue(value, element, "font-size").[[value]], null, true)
+    return AFontSize(TheSizeOfAnAbsoluteSizeKeyword(value, element), value, false)
+
+open font-size-prop: Instead of using next and previous items in the previous keyword table, User agents may instead use a simple ratio to increase or decrease the font size relative to the parent element. The specific ratio is unspecified, but should be around 1.2–1.5. This ratio may vary across different elements.
+  chosen: 1.2 for every element, as in the three browsers
+
+  operation TheRatioOfARelativeSize(keyword)
+    if keyword is ~larger~ then return 1.2 else return 1 / 1.2
+
+helper font-size-prop: “an absolute length” (the computed value of `font-size`) with what it came of: [[size keyword]], the keyword that gave it, or null, and [[is absolute]], whether a length did. Against CSS Cascade 5, 7.2 (“The inherited value of a property on an element is the computed value of the property on the element's parent element”), and as all three browsers have it, a size that no length gave is another one where `monospace` alone is the family (DIFFERENCES.md)
+
+  operation AFontSize(number, keyword, isAbsolute)
+    let size = ALengthInPixels(number)
+    set size.[[size keyword]] = keyword
+    set size.[[is absolute]] = isAbsolute
+    return size
+
+helper font-size-prop: what of that departure an element inherits: the size of the keyword that gave it, for the family of the element, or the parent's with the change of this one's family
+
+  operation TheInheritedFontSize(size, element)
+    if size.[[size keyword]] is not null then return AFontSize(TheSizeOfAnAbsoluteSizeKeyword(size.[[size keyword]], element), size.[[size keyword]], false)
+    return AFontSize(size.[[value]] * TheChangeOfTheFontSizeFor(size, element), null, size.[[is absolute]])
+
+helper font-size-prop: “relative to the parent element's computed font-size”: some times that size, with the same departure
+
+  operation AFontSizeOfTheParent(times, element)
+    let parent = TheElementToInheritFrom(element)
+    let size = null
+    if parent is null or IsAnElement(parent) is false then set size = AFontSize(16, ~medium~, false)
+    else set size = TheComputedValueOf(parent, "font-size")
+    return AFontSize(size.[[value]] * times * TheChangeOfTheFontSizeFor(size, element), null, size.[[is absolute]])
+
+helper font-size-prop: the number of that departure: 13 to 16 into `monospace` alone and 16 to 13 out of it, the two sizes of `medium`, as in Chromium and WebKit. Firefox has 12 for 13
+
+  operation TheChangeOfTheFontSizeFor(size, element)
+    let parent = TheElementToInheritFrom(element)
+    if size.[[is absolute]] is true then return 1
+    let before = false
+    if parent is not null and IsAnElement(parent) is true then set before = HasOnlyMonospaceForItsFamily(parent)
+    let now = HasOnlyMonospaceForItsFamily(element)
+    if before is now then return 1
+    if now is true then return 13 / 16 else return 16 / 13
+
+helper font-size-prop: Bookkeeping for values: a number of pixels
+
+  operation ALengthInPixels(number)
+    return dimension { [[value]]: number, [[unit]]: "px" }
+
+helper font-size-prop: Bookkeeping for values: whether one is a percentage
+
+  operation IsAPercentageValue(value)
+    if value is a percentage then return true else return false
+
+helper font-size-prop: “the parent element's computed font-size” in pixels, and without a parent the initial value `medium`, by which CSS Cascade 5, 7.2 has the root inherit
+
+  operation TheFontSizeOfTheParentOf(element)
+    let parent = TheElementToInheritFrom(element)
+    if parent is null or IsAnElement(parent) is false then return 16
+    return TheComputedValueOf(parent, "font-size").[[value]]
+
+open absolute-size-mapping: The following table provides user agent guidelines for the absolute-size scaling factor and their mapping to HTML heading and absolute font-sizes. The medium value is used as the reference middle value. The user agent may fine-tune these values for different fonts or different types of display devices.
+  chosen: 9, 10, 13, 16, 18, 24, 32 and 48 pixels, as in the three browsers, and 9, 10, 12, 13, 16, 20, 26 and 39 for `monospace` alone, as in Chromium and WebKit. Firefox has 9, 9, 10, 12, 14, 18, 24 and 36 there
+
+  operation TheSizeOfAnAbsoluteSizeKeyword(keyword, element)
+    let sizes = « « ~xx-small~, 9, 9 », « ~x-small~, 10, 10 », « ~small~, 13, 12 », « ~medium~, 16, 13 », « ~large~, 18, 16 », « ~x-large~, 24, 20 », « ~xx-large~, 32, 26 », « ~xxx-large~, 48, 39 » »
+    for each (name, size, ofMonospace) in sizes
+      if name is keyword then
+        if HasOnlyMonospaceForItsFamily(element) is true then return ofMonospace else return size
+    return 16
+
+helper absolute-size-mapping: “The user agent may fine-tune these values for different fonts”: whether the family of an element is the generic `monospace` alone, for which each of the three browsers has sizes of its own
+
+  operation HasOnlyMonospaceForItsFamily(element)
+    let family = TheComputedValueOf(element, "font-family")
+    if family is a List and #listLength(family) = 1 and family[0] is ~monospace~ then return true else return false
+
+prose relative-weights: Specified values of bolder and lighter indicate weights relative to the weight of the parent element. The computed weight is calculated based on the inherited font-weight value using the chart below.
+
+  operation TheComputedFontWeight(value, element)
+    if value is ~normal~ then return 400
+    if value is ~bold~ then return 700
+    if value is not one of (~bolder~, ~lighter~) then return TheComputedValueOfASpecifiedValue(value, element, "font-weight")
+    let weight = 400
+    let parent = TheElementToInheritFrom(element)
+    if parent is not null and IsAnElement(parent) is true then set weight = TheComputedValueOf(parent, "font-weight")
+    if value is ~bolder~ then return TheBolderWeight(weight)
+    return TheLighterWeight(weight)
+
+helper relative-weights: the column `bolder` of the table: “w < 100”, “100 ≤ w < 350”: 400; “350 ≤ w < 550”: 700; “550 ≤ w < 750”, “750 ≤ w < 900”: 900; “900 ≤ w”: “No change”
+
+  operation TheBolderWeight(weight)
+    if weight < 350 then return 400
+    if weight < 550 then return 700
+    if weight < 900 then return 900
+    return weight
+
+helper relative-weights: the column `lighter` of the table: “w < 100”: “No change”; “100 ≤ w < 350”, “350 ≤ w < 550”: 100; “550 ≤ w < 750”: 400; “750 ≤ w < 900”, “900 ≤ w”: 700
+
+  operation TheLighterWeight(weight)
+    if weight < 100 then return weight
+    if weight < 550 then return 100
+    if weight < 750 then return 400
+    return 700

@@ -7,7 +7,6 @@ ContentDocument: TheDocumentReferencedBy
 FollowTheHyperlink: WhenALinkIsActivated
 GetTrustedTypeCompliantString: set SVGAnimatedString.baseVal
 HasDecodingErrors: TheDecodedImageOf
-IsAScrollContainer: IsAFocusableElement
 LayOutAsIfAbsolutelyPositioned: TheCSSLayoutOf
 NewXMLParser: ParseADocumentFrom
 ParseXML: ParseADocumentFrom

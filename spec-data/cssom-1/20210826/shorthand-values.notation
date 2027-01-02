@@ -50,7 +50,7 @@ helper serialize-a-css-value: “Each property has an initial value, defined in 
     if IsAShorthand(property) is true then return TheInitialTextOf(TheLonghandsOf(property)[0])
     if #agentRecord() has no field [[initial texts]] then set #agentRecord().[[initial texts]] = ordered map { [[entries]]: « » }
     let known = #agentRecord().[[initial texts]]
-    if MapHas(known, property) is false then set known[property] = TheComponentsJoined(TheComponentValuesOf(property, TheInitialValueFor(property, null)))
+    if MapHas(known, property) is false then set known[property] = TheComponentsJoined(TheComponentValuesOf(property, TheInitialValueFor(property)))
     return MapGet(known, property)
 
 helper serialize-a-css-value: “When values are omitted from a shorthand form, unless otherwise defined, each “missing” sub-property is assigned its initial value.” (CSS Cascade 5, 3): whether a longhand, or all longhands of a shorthand, can be left out by that

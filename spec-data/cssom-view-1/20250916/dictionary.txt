@@ -5,3 +5,19 @@
 # In a web standard these words of the notation call what the Infra Standard defines (spec-data/infra/): x[i] is ItemAt, set x[i] = v is
 # SetItemAt, x contains i is IsAnItemOf, #isEmpty(x) is HasNoItems, #listLength(x) is SizeOf, #copy(x) is CloneOf, #remove(i, x) is
 # RemoveItem, and for each (k, v) in x goes through PairsOf(x).
+
+[line]
+if #isEmpty($a) then return ADOMRect(0, 0, 0, 0)
+  If the $a is empty return a ⟦`DOMRect`⟧(geometry#domrect) object whose ⟦`x`⟧(geometry#dom-domrect-x), ⟦`y`⟧(geometry#dom-domrect-y), ⟦`width`⟧(geometry#dom-domrect-width) and ⟦`height`⟧(geometry#dom-domrect-height) members are zero.
+if HasAnAssociatedBox(element) is false then return ADOMRectList(« »)
+  If the element on which it was invoked does not have an associated ⟦box⟧(css-display-4#box) return an empty ⟦`DOMRectList`⟧(geometry#domrectlist) object and stop this algorithm.
+if HasAnAssociatedSVGLayoutBox(element) is true then return ADOMRectList(« TheBoundingBoxOnThePageOf(element) »)
+  If the element has an associated ⟦SVG layout box⟧(#svg-layout-box) return a ⟦scaled⟧(css-viewport-1#scaled) ⟦`DOMRectList`⟧(geometry#domrectlist) object containing a single ⟦`DOMRect`⟧(geometry#domrect) object that describes the bounding box of the element as defined by the SVG specification, applying the ⟦transforms⟧(#transforms) that apply to the element and its ancestors.
+if every one in $a satisfies (one.[[width dimension]] = 0 or one.[[height dimension]] = 0) then return $a[0]
+  If all rectangles in $a have zero width or height, return the first rectangle in $a.
+let $b = TheClientRectsOf($a).[[rectangles]]
+  Let _$b_ be the result of invoking ⟦`getClientRects()`⟧(#dom-element-getclientrects) on $a.
+return ADOMRectList(TheBorderAreasOf(element))
+  Return a ⟦`DOMRectList`⟧(geometry#domrectlist) object containing ⟦`DOMRect`⟧(geometry#domrect) objects in content order, one for each ⟦box fragment⟧(css-break-4#box-fragment), describing its border area (including those with a height or width of zero) with the following constraints: • Apply the ⟦transforms⟧(#transforms) that apply to the element and its ancestors. • If the element on which the method was invoked has a computed value for the ⟦display⟧(css-display-4#propdef-display) property of ⟦table⟧(css-display-4#valdef-display-table) or ⟦inline-table⟧(css-display-4#valdef-display-inline-table) include both the table box and the caption box, if any, but not the anonymous container box. • Replace each ⟦anonymous⟧(css-display-4#anonymous) ⟦block box⟧(css-display-4#block-box) with its child box(es) and repeat this until no anonymous block boxes are left in the final list.
+return TheSmallestRectangleThatIncludes(all one in $a satisfying (one.[[width dimension]] is not 0 or one.[[height dimension]] is not 0))
+  Otherwise, return a ⟦`DOMRect`⟧(geometry#domrect) object describing the smallest rectangle that includes all of the rectangles in $a of which the height or width is not zero.

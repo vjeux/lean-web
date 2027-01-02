@@ -32,6 +32,9 @@ const LATER: &[&str] = &["html-constants"];
 /// The grammars that are words of texts whose words may not be here (spec 003 FR14). `cargo xtask words` finds another one.
 const QUOTES: &[&str] = &["uts35-productions"];
 
+/// The texts that say in style sheets what a page looks like without one of its own, and the section that has them: a table gets a row for each, with its unit and its text.
+const STYLE_SHEETS: &[(&str, &str)] = &[("html", "rendering")];
+
 /// What a page says in tables, as far as it is read. The tables of a fixed form have the name of their text in front, `svg2-properties`: several texts have them, and all of these can be
 /// parts of one program.
 pub fn forms(web: &Web, page: &Standard) -> Result<Forms> {
@@ -42,7 +45,8 @@ pub fn forms(web: &Web, page: &Standard) -> Result<Forms> {
     QUOTES.iter().for_each(|name| out.leave(name));
     // Those with all their columns have values in their cells (`values`).
     let asked: Vec<_> = book.tables.iter().filter(|asked| !asked.is_whole()).collect();
-    if asked.is_empty() {
+    let sheets = STYLE_SHEETS.iter().find(|(text, _)| *text == web.name).map(|(_, under)| *under);
+    if asked.is_empty() && sheets.is_none() {
         return Ok(out);
     }
     // The name of a table is that of its unit: the third under a heading. A block of a grammar is one, too: its productions with their definitions.
@@ -52,11 +56,19 @@ pub fn forms(web: &Web, page: &Standard) -> Result<Forms> {
         let kind = match other.kind {
             OtherKind::Table => "table",
             OtherKind::Production => "production",
+            OtherKind::Css | OtherKind::Code if sheets.is_some() => "data",
             _ => continue,
         };
         let n = counts.entry((&other.heading, kind)).or_default();
         *n += 1;
-        found.insert(format!("{}/{kind}-{n}", other.heading), (other.kind, pieces_of(&other.text)));
+        let unit = format!("{}/{kind}-{n}", other.heading);
+        if other.kind == OtherKind::Css
+            && sheets.is_some_and(|under| other.under.iter().any(|one| one == under))
+        {
+            out.add_style_sheet(page, &format!("{}-style-sheets", web.name), &unit, &pieces_of(&other.text))
+                .map_err(anyhow::Error::msg)?;
+        }
+        found.insert(unit, (other.kind, pieces_of(&other.text)));
     }
     for asked in asked {
         let (kind, pieces) =

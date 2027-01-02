@@ -3,7 +3,8 @@
 prose declared-value: Each property declaration applied to an element contributes a declared value for that property associated with the element.
 
   operation TheDeclaredValuesFor(element, property)
-    return all one in TheDeclarationsThatApplyTo(element) satisfying (one.[[property]] is property)
+    let paired = ThePairedPropertyOf(property, element)
+    return all one in TheDeclarationsThatApplyTo(element) satisfying (one.[[property]] is property or one.[[property]] is paired)
 
 prose cascaded-value: The cascaded value represents the result of the cascade: it is the declared value that wins the cascade (is sorted first in the output of the cascade).
 
@@ -21,8 +22,8 @@ helper specified-value: the specified value by a sorted list of declared values,
     let declared = TheCascadedValueIn(output)
     if declared is ~none~ then return TheDefaultValueFor(element, property)
     let value = declared.[[value]]
-    if value is ~initial~ or value is ~left out~ then return TheInitialValueFor(property, element)
-    if value is ~inherit~ then return TheInheritedValueOf(element, property)
+    if value is ~initial~ or value is ~left out~ then return TheInitialValueFor(property)
+    if value is ~inherit~ then return TheInheritedValueOf(element, declared.[[property]])
     if value is ~unset~ or value is ~revert~ and declared.[[origin]] is ~user agent~ then return TheDefaultValueFor(element, property)
     if value is ~revert~ then return TheSpecifiedValueOfTheOutput(TheOutputWithoutTheOriginOf(output, declared), element, property)
     if value is ~revert-layer~ then return TheSpecifiedValueOfTheOutput(TheOutputWithoutTheLayerOf(output, declared), element, property)
@@ -32,13 +33,13 @@ prose defaulting: When the cascade does not result in a value, the specified val
 
   operation TheDefaultValueFor(element, property)
     if IsAnInheritedProperty(property) is true then return TheInheritedValueOf(element, property)
-    return TheInitialValueFor(property, element)
+    return TheInitialValueFor(property)
 
 prose inherited-value: The inherited value of a property on an element is the computed value of the property on the element's parent element. For the root element, which has no parent element, the inherited value is the initial value of the property.
 
   operation TheInheritedValueOf(element, name)
     let parent = TheElementToInheritFrom(element)
-    if parent is null or IsAnElement(parent) is false then return TheInitialValueFor(name, element)
+    if parent is null or IsAnElement(parent) is false then return TheInitialValueFor(name)
     return TheComputedValueOf(parent, name)
 
 prose inherited-property: Some properties are inherited properties, as defined in their property definition table. This means that, unless the cascade results in a value, the value will be determined by inheritance.
@@ -50,10 +51,17 @@ prose inherited-property: Some properties are inherited properties, as defined i
 
 prose initial-value: Each property has an initial value, defined in the property's definition table.
 
-  operation TheInitialValueFor(property, element)
+  operation TheInitialValueFor(property)
     if StartsWith(property, "--") is true then return ~guaranteed-invalid value~
+    let value = OnceForEachText("initial value", property, steps(return TheInitialValueInTheTable(property)))
+    if value is ~defined in prose~ then return TheInitialValueInProse(property)
+    return value
+
+helper initial-value: “defined in the property's definition table”: the value of the line “Initial”
+
+  operation TheInitialValueInTheTable(property)
     let text = #tableValue(~css-properties~, "Name", property, "Initial")
-    if IsDefinedInProse(text) is true then return TheInitialValueInProse(property, element)
+    if IsDefinedInProse(text) is true then return ~defined in prose~
     return MatchAgainstTheGrammar(ParseAListOfComponentValues(text), TheGrammarOfTheValueOf(property))
 
 helper initial-value: an initial value that the table doesn't have as a value, such as “depends on user agent”
@@ -90,7 +98,7 @@ helper computed-value: the same while a question is answered, for which it is co
     let known = WhatIsKnownOf(element).[[computed values]]
     if MapHas(known, property) is true then return MapGet(known, property)
     if StartsWith(property, "--") is true then let value = TheComputedValueOfACustomProperty(element, property)
-    else let value = TheComputedValueOfASpecifiedValue(TheSpecifiedValueWithoutVariables(element, property), element, property)
+    else let value = TheComputedValueByItsLine(TheSpecifiedValueWithoutVariables(element, property), element, property)
     set known[property] = value
     return value
 
@@ -104,17 +112,21 @@ helper value-stages: does some steps that ask for computed values and change not
     set agent.[[question]] = null
     return result
 
-helper value-stages: what is known of an element for the question that is being answered: a Record of its own for each question, and nothing at first
+helper value-stages: what is known of an element, a document, a tree, a rule or a declaration for the question that is being answered: a Record of its own for each question, and nothing at first
 
-  operation WhatIsKnownOf(element)
+  operation WhatIsKnownOf(something)
     let question = #agentRecord().[[question]]
-    if element.[[known]] is null or element.[[known]].[[question]] is not question then set element.[[known]] = element knowledge { [[question]]: question, [[computed values]]: ordered map { [[entries]]: « » }, [[custom properties]]: null }
-    return element.[[known]]
+    if something has no field [[known]] or something.[[known]] is null or something.[[known]].[[question]] is not question then set something.[[known]] = element knowledge { [[question]]: question, [[computed values]]: ordered map { [[entries]]: « » }, [[custom properties]]: null }
+    return something.[[known]]
 
 helper value-stages: what an element has of it, and the computed style that SVG gives to a copy which stands in no document (SVG 2, 5.5 and 11.6.3)
 
-  fields Element
+  fields Node
     [[known]]: (null | element knowledge) default null
+
+helper value-stages: the computed style of a copy that stands in no document
+
+  fields Element
     [[computed style]]: (null | ordered map) default null
 
 helper computed-value: the specified value with each `var()` in it replaced (CSS Variables 1, 3)
@@ -127,7 +139,7 @@ helper computed-value: the specified value with each `var()` in it replaced (CSS
 helper computed-value: what a CSS-wide keyword stands for that came by substitution; the keywords that take a declaration away find none below it
 
   operation TheSpecifiedValueOfAKeyword(value, element, property)
-    if value is ~initial~ or value is ~left out~ then return TheInitialValueFor(property, element)
+    if value is ~initial~ or value is ~left out~ then return TheInitialValueFor(property)
     if value is ~inherit~ then return TheInheritedValueOf(element, property)
     if value is one of (~unset~, ~revert~, ~revert-layer~) then return TheDefaultValueFor(element, property)
     return value

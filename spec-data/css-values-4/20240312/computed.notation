@@ -6,7 +6,7 @@ prose calc-computed-value: The computed value of a math function is its calculat
     let known = NothingIsKnown()
     set known.[[element]] = element
     set known.[[property]] = property
-    set known.[[whole]] = whole
+    if whole is not null then set known.[[whole]] = TheTreeOf(whole)
     set known.[[percentages]] = TheTypeThatPercentagesAre(function.[[type]])
     let tree = WithoutADimensionThatIsZero(SimplifyACalculationTree(function.[[tree]], known))
     if tree is a numeric value then return TheValueOfANumericValue(ClampedToTheRange(AsItIsUsed(tree, function.[[type]]), function.[[type]], function.[[range]]))

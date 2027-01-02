@@ -1,141 +1,96 @@
-# Which elements are being rendered (§2.1.3, §15.1), and what of them is hidden. Until there is a layout, these four are answered by the `style` attribute and by what the user agent's own style sheet hides (§15.3.1, §15.3.3, §15.5). In a document
-# with a style sheet of its own a run stops here, for nobody asks these for an element yet.
+# Which elements are being rendered (§2.1.3 and §15.1), asked for one element and without a layout, and which are in contents that are skipped (CSS Containment 2, 4).
 
 prose being-rendered: An element is being rendered if it has any associated CSS layout boxes, SVG layout boxes, or some equivalent in other styling languages.
 
   operation IsBeingRendered(element)
+    return WhileNothingChanges(steps(return HasAnyLayoutBox(element)))
+
+helper being-rendered: “any associated CSS layout boxes, SVG layout boxes”: an element in a document that is shown has one unless it, or an element above it in the flat tree, has `display: none` (“The element and its descendants generate no boxes or text sequences”, CSS Display 4, 2.5); with `contents` “The element itself does not generate any boxes, but its children and pseudo-elements still generate boxes”
+
+  operation HasAnyLayoutBox(element)
     if IsConnected(element) is false or NodeNavigable(element) is null then return false
-    if TheOwnDisplayOf(element) is ~contents~ then return false
+    if TheKeywordOfItsDisplay(element) is ~contents~ then return false
     let at = element
-    while at is not null
+    while at is not null and IsAnElement(at) is true
       if HasNoBoxItself(at) is true or IsLeftOutOfWhatItsParentShows(at) is true then return false
-      set at = TheParentInTheFlatTree(at)
+      set at = TheElementToInheritFrom(at)
     return true
 
-helper being-rendered: whether an element has no box and nothing in it has one: `display: none`, and the elements of SVG that are never rendered (SVG 2 §3.2)
+helper being-rendered: an element without a box, in which nothing has one: “The element and its descendants generate no boxes or text sequences” for `none` (CSS Display 4, 2.5), and “Any element type that is never directly rendered, regardless of context or display style value” (SVG 2, 3.1)
 
   operation HasNoBoxItself(element)
-    if TheOwnDisplayOf(element) is ~none~ then return true
-    if element.[[namespace]] is not "http://www.w3.org/2000/svg" then return false
+    if TheKeywordOfItsDisplay(element) is ~none~ then return true
     return IsANeverRenderedElement(element)
 
-helper being-rendered: whether an element with a box can be seen, by its computed `visibility`, which is inherited
-
-  operation IsVisible(element)
-    let at = element
-    while at is not null
-      let value = TheValueInItsStyle(at, "visibility")
-      if value is not ~nothing~ and value is not one of (~inherit~, ~unset~, ~revert~, ~revert-layer~) then if value is ~visible~ or value is ~initial~ then return true else return false
-      set at = TheParentInTheFlatTree(at)
-    return true
-
-helper being-rendered: whether an element, or one above it in the flat tree, has `display: none`
+helper being-rendered: whether an element, or one above it in the flat tree, is such an element
 
   operation IsWithinWhatHasNoBox(element)
     let at = element
-    while at is not null
+    while at is not null and IsAnElement(at) is true
       if HasNoBoxItself(at) is true then return true
-      set at = TheParentInTheFlatTree(at)
+      set at = TheElementToInheritFrom(at)
     return false
 
-helper being-rendered: “the skipped contents” of an element with `content-visibility: hidden` (CSS Containment 2, 4), which a closed `details` has for all but its first `summary` (§15.5.5), and so has each element with `hidden="until-found"` (§15.3.1)
+helper being-rendered: Bookkeeping for `display`: what it is where it stands alone: ~none~, ~contents~ or a layout-internal type, and null for any other
 
-  operation IsPartOfSkippedContents(element)
-    let below = element
-    let at = TheParentInTheFlatTree(element)
-    while at is not null
-      if TheValueInItsStyle(at, "content-visibility") is ~hidden~ then return true
-      if IsHiddenUntilFound(at) is true and TheValueInItsStyle(at, "content-visibility") is ~nothing~ then return true
-      if IsAnHTMLElementNamed(at, "details") is true and HasContentAttribute(at, "open") is false and below is not TheFirstSummaryOf(at) then return true
-      set below = at
-      set at = TheParentInTheFlatTree(at)
-    return false
+  operation TheKeywordOfItsDisplay(element)
+    return TheDisplayTypeIn(TheComputedValueOf(element, "display")).[[keyword]]
 
-helper being-rendered: `display` of an element as its own declarations have it: ~none~, ~contents~, or another one
-
-  operation TheOwnDisplayOf(element)
-    if IsHiddenWhateverItsStyleSays(element) is true then return ~none~
-    let value = TheOneWordOf(TheValueInItsStyle(element, "display"))
-    if value is ~inherit~ then if TheParentInTheFlatTree(element) is null then return ~inline~ else return TheOwnDisplayOf(TheParentInTheFlatTree(element))
-    if value is one of (~initial~, ~unset~) then return ~inline~
-    if value is ~contents~ and HasNoBoxWithContents(element) is true then return ~none~
-    if value is not one of (~nothing~, ~revert~, ~revert-layer~) then return value
-    if value is not ~revert~ and IsHiddenByItsAttribute(element) is true or IsHiddenByTheUserAgent(element) is true then return ~none~
-    if IsAnHTMLElementNamed(element, "slot") is true then return ~contents~ else return ~inline~
-
-helper being-rendered: the grammar gives a value of `display` as a List of its keywords, and ~none~ and ~contents~ stand alone in theirs
-
-  operation TheOneWordOf(value)
-    if value is not a List then return value
-    if #listLength(value) = 1 then return value[0] else return ~inline~
-
-helper being-rendered: “`display: contents` computes to `display: none`” for these elements (CSS Display 4, B)
-
-  operation HasNoBoxWithContents(element)
-    return IsAnHTMLElementNamedOneOf(element, « "br", "wbr", "meter", "progress", "canvas", "embed", "object", "audio", "iframe", "img", "video", "frame", "frameset", "input", "textarea", "select" »)
-
-helper hidden-elements: “`input[type=hidden i] { display: none !important; }`” and, where scripting is enabled, “`noscript { display: none !important; }`”
-
-  operation IsHiddenWhateverItsStyleSays(element)
-    if IsAnHTMLElementNamed(element, "input") is true and TheStateOfAnInput(element) is "hidden" then return true
-    if IsAnHTMLElementNamed(element, "noscript") is true and IsScriptingEnabledFor(element) is true then return true
-    return false
-
-helper hidden-elements: “`[hidden]:not([hidden=until-found i]):not(embed) { display: none; }`”. All three browsers have it as a presentational hint, which `revert` takes away
-
-  operation IsHiddenByItsAttribute(element)
-    if element is not an Object with slot [[HTMLElement]] or HasContentAttribute(element, "hidden") is false then return false
-    if IsHiddenUntilFound(element) is true or IsAnHTMLElementNamed(element, "embed") is true then return false else return true
-
-helper hidden-elements: the other rules with `display: none`: fifteen elements (§15.3.1), a `dialog` that isn't open and a popover that isn't shown (§15.3.3)
-
-  operation IsHiddenByTheUserAgent(element)
-    if element is not an Object with slot [[HTMLElement]] then return false
-    if IsAnHTMLElementNamedOneOf(element, « "area", "base", "basefont", "datalist", "head", "link", "meta", "noembed", "noframes", "param", "rp", "script", "style", "template", "title" ») is true then return true
-    if IsAnHTMLElementNamed(element, "dialog") is true and HasContentAttribute(element, "open") is false then return true
-    if IsInNoPopoverState(element) is true or element.[[popover visibility state]] is ~showing~ then return false
-    if IsAnHTMLElementNamed(element, "dialog") is true and HasContentAttribute(element, "open") is true then return false else return true
-
-helper hidden-elements: “`[hidden=until-found i]:not(embed) { content-visibility: hidden; }`”
-
-  operation IsHiddenUntilFound(element)
-    if element is not an Object with slot [[HTMLElement]] or HasContentAttribute(element, "hidden") is false or IsAnHTMLElementNamed(element, "embed") is true then return false
-    if AsciiLowercase(AttributeValue(element, "hidden")) is "until-found" then return true else return false
-
-helper being-rendered: a child of a shadow host that no slot has taken, which isn't in the flat tree; and a child of an element that shows none
+helper being-rendered: a child without boxes because of what its parent is: one that isn't in the flat tree, where a shadow host has its shadow tree “instead of its normal light tree contents” and a slot what it has taken of these (CSS Shadow 1, 3.1); one in a replaced element or in a control that is drawn; and one in a `select` that isn't an option of a list box
 
   operation IsLeftOutOfWhatItsParentShows(element)
     let parent = element.[[parent]]
-    if parent is not an Object with slot [[Element]] then return false
-    if parent.[[shadow root]] is not null and element.[[assigned slot]] is null then return true
+    if parent is null or IsAnElement(parent) is false then return false
     if ShowsNoneOfItsChildren(parent) is true then return true
-    if IsAnHTMLElementNamed(parent, "select") is true then if IsAnHTMLElementNamedOneOf(element, « "option", "optgroup" ») is true and DisplaySize(parent) > 1 then return false else return true
-    return false
+    if IsAnHTMLElementNamed(parent, "select") is true and IsAnOptionOfAListBox(element, parent) is false then return true
+    if parent.[[shadow root]] is not null and element.[[assigned slot]] is null then return true else return false
 
-helper being-rendered: replaced elements and controls whose children have no boxes: “The following elements … are expected to be treated as replaced elements” (§15.4.1), `br` and `wbr` (§15.3.4) and the widgets of §15.5; a `select` has those of its options only as a list box (§15.5.16)
+helper being-rendered: the elements whose children generate no boxes. “The content of replaced elements is not considered in the CSS formatting model” (CSS Display 4, glossary), which are “The embed, iframe, and video elements”, “The audio element, when it is exposing a user interface” and “A canvas element that represents embedded content” (§15.4.1), and an `img`; `input`, `textarea`, `progress` and `meter` render as “a one-line text control”, “a multiline text control” and the like “with its contents depicting a gauge” (§15.5). For `br`, `wbr` and an `img` without a picture no sentence says it, and docs/open-points.md has them, with `embed` and `canvas` in Firefox
 
   operation ShowsNoneOfItsChildren(element)
-    return IsAnHTMLElementNamedOneOf(element, « "input", "img", "textarea", "br", "wbr", "progress", "meter", "iframe", "video", "audio", "embed" »)
+    return IsAnHTMLElementNamedOneOf(element, « "input", "img", "textarea", "br", "wbr", "progress", "meter", "iframe", "video", "audio", "embed", "canvas" »)
 
-helper being-rendered: the value that the `style` attribute gives to a property, or ~nothing~. Of several the last one counts, and one with `!important` before the others. In a document with a style sheet the sheets are asked for, which nobody gives for an element yet
+helper being-rendered: “the element's items are expected to be the element's list of options, with the element's optgroup element children providing headers for groups of options”, in a `select` that is a list box: “whose multiple attribute is present”, or whose “display size is greater than 1” (§15.5.16). With `multiple` and a display size of 1 “it may render as a multi-select drop-down box if the platform supports it; otherwise as a multi-select list box”, and here it is the latter
 
-  operation TheValueInItsStyle(element, property)
-    if HasAStyleSheet(element.[[node document]]) is true then perform TheStyleSheetsThatApplyAround(element)
-    let found = ~nothing~
-    let isImportant = false
-    for each declaration in TheDeclarationsOfTheStyleAttributeOf(element)
-      for each one in TheLonghandDeclarationsOf(declaration)
-        if one.[[property]] is property and (isImportant is false or one.[[important]] is true) then
-          set found = one.[[value]]
-          set isImportant = one.[[important]]
-    return found
-
-helper being-rendered: whether a document has a `style` element or a `link` to a style sheet that could say something about its elements
-
-  operation HasAStyleSheet(document)
-    if some one in ShadowIncludingDescendants(document) satisfies (IsAnHTMLElementNamed(one, "style") is true or IsAnSVGElementNamed(one, "style") is true or IsAnHTMLElementNamed(one, "link") is true and HasContentAttribute(one, "rel") is true and HasTheKeyword(AttributeValue(one, "rel"), "stylesheet") is true) then return true else return false
+  operation IsAnOptionOfAListBox(element, select)
+    if IsAnHTMLElementNamed(element, "option") is false and IsAnHTMLElementNamed(element, "optgroup") is false then return false
+    if HasContentAttribute(select, "multiple") is true then return true
+    if DisplaySize(select) > 1 then return true else return false
 
 prose delegating-its-rendering-to-its-children: An element is delegating its rendering to its children if it is not being rendered but its children (if any) could be rendered, as a result of CSS 'display: contents', or some equivalent in other styling languages.
 
   operation IsDelegatingItsRenderingToItsChildren(element)
-    if TheOwnDisplayOf(element) is ~contents~ and IsWithinWhatHasNoBox(element) is false then return true else return false
+    return WhileNothingChanges(steps(return IsShownByItsChildrenAlone(element)))
+
+helper delegating-its-rendering-to-its-children: “its children (if any) could be rendered, as a result of CSS 'display: contents'”, which they can't be within an element without a box
+
+  operation IsShownByItsChildrenAlone(element)
+    if TheKeywordOfItsDisplay(element) is ~contents~ and IsWithinWhatHasNoBox(element) is false then return true else return false
+
+# Skipped contents (CSS Containment 2, 4). What is in them is being rendered, and “must not be accessible to user-agent features, such as find-in-page, tab-order navigation, etc., nor be selectable or focusable”.
+
+helper skips-its-contents: whether an element “is part of skipped contents”: “its contents (the flat tree descendants of the element, including both text and elements …)”, for an element above it that skips them
+
+  operation IsPartOfSkippedContents(element)
+    return WhileNothingChanges(steps(return IsInSkippedContents(element)))
+
+helper skips-its-contents: Bookkeeping for speed: the same while a question is answered
+
+  operation IsInSkippedContents(element)
+    if IsConnected(element) is false then return false
+    let at = element
+    while at is not null and IsAnElement(at) is true
+      if IsInTheSecondSlotOfAClosedDetails(at) is true then return true
+      set at = TheElementToInheritFrom(at)
+      if at is not null and IsAnElement(at) is true and TheComputedValueOf(at, "content-visibility") is ~hidden~ then return true
+    return false
+
+helper skips-its-contents: “The second child element is a slot that is expected to take the details element's remaining descendants, if any”, and it is “expected to have its style attribute set to "display: block; content-visibility: hidden;" when the details element does not have an open attribute” (§15.5.5). The first one takes its first `summary`
+
+  operation IsInTheSecondSlotOfAClosedDetails(element)
+    let parent = element.[[parent]]
+    if parent is null or IsAnHTMLElementNamed(parent, "details") is false or HasContentAttribute(parent, "open") is true then return false
+    for each child in parent.[[children]]
+      if IsAnHTMLElementNamed(child, "summary") is true then
+        if child is element then return false else return true
+    return true

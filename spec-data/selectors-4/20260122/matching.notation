@@ -136,15 +136,15 @@ prose structural-pseudos: Standalone text and other non-element nodes are not co
 prose type-nmsp: if no default namespace has been declared for selectors, this is equivalent to *|E. Otherwise it is equivalent to ns|E where ns is the default namespace.
 
   operation MatchesATypeSelector(type, element)
-    if type.[[namespace]] is ~any~ then return MatchesTheLocalName(type.[[name]], element)
+    if type.[[namespace]] is ~any~ then return MatchesTheLocalName(type, element)
     if type.[[namespace]] is not element.[[namespace]] then return false
-    return MatchesTheLocalName(type.[[name]], element)
+    return MatchesTheLocalName(type, element)
 
 prose case-sensitive: All Selectors syntax is ASCII case-insensitive (i.e. [a-z] and [A-Z] are equivalent), except for the parts that are not under the control of Selectors: specifically, the case-sensitivity of document language element names, attribute names, and attribute values depends on the document language.
 
-  operation MatchesTheLocalName(name, element)
-    if name is ~any~ then return true
-    if IsAnHTMLElementInAnHTMLDocument(element) is true then set name = AsciiLowercase(name)
+  operation MatchesTheLocalName(type, element)
+    if type.[[name]] is ~any~ then return true
+    if IsAnHTMLElementInAnHTMLDocument(element) is true then let name = type.[[name in small letters]] else let name = type.[[name]]
     if name is element.[[local name]] then return true else return false
 
 helper case-sensitive: where HTML says that names are “ASCII lowercase” in a selector: its elements in an HTML document

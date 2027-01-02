@@ -8,14 +8,30 @@ auto-box-sizes/prose-1 reader
   There are four types of automatically-determined sizes in CSS (sizes
 auto-box-sizes/requirement-1 reader
   A max-content size or min-content size, i.e. a size arising primarily
+contributions/prose-1 text css2#10.3.5
+  #b50d9780d4cd80a1
+contributions/prose-2 text css2#10.3.5
+  #41ef9f9d140b3837
+contributions/prose-3 text css2#10.3.5
+  #9d4abe9a8fc64684
+contributions/prose-4 text css2#10.3.5
+  #62cb5d181350141d
 sizing-property reader
   This section defines the sizing properties, which specify the preferred,
 sizing-properties/prose-1 reader
   The flow-relative variants (inline-size, block-size, etc.) are mapped
+sizing-properties/prose-2 text css2#10.4; text css2#10.7
+  #a70226205a52e51c
 sizing-values/prose-1 head
   The following values are used in the sizing properties. Values other than
+box-sizing/prose-1 text css2#10.2; text css2#10.5
+  #befcb055c46f3fc7
 box-sizing/prose-2 head
   Values have the following meanings:
+box-sizing/prose-3 text css2#10.2; text css2#10.5
+  #1deec0b03e4762a8
+box-sizing/prose-4 text css2#10.2; text css2#10.5
+  #9fc4453e759610e0
 box-sizing/prose-7 reader
   In legacy CSS specifications, the terms width, height, minimum (min)
 box-sizing/prose-8 reader
@@ -38,6 +54,8 @@ intrinsic-sizes/prose-7 head
   For the max-content size:
 intrinsic-sizes/prose-12 head
   For both the min-content size and max-content size:
+intrinsic-contribution/prose-1 text css2#10.3.5
+  #0b7e5f8e63065ec1
 cyclic-percentage-contribution/prose-1 head
   Then, unless otherwise specified, when calculating the used sizes and
 privacy/prose-1 reader

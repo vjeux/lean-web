@@ -516,6 +516,26 @@ mod tests {
         assert!(member_of(&entries[0]).is_none());
     }
 
+    /// spec 020 FR1, spec 002 FR13: `index of a list { … }` is no Record, so a run would stop at an operation `index`.
+    #[test]
+    fn the_name_of_a_record_has_no_of_in_it() {
+        let of = |name: &str| {
+            parse(&format!("helper a: a hat\n\n  operation Hat(x)\n    return {name} {{ [[top]]: x }}\n"))
+        };
+        assert!(of("hat index").is_ok());
+        let why = format!("{:#}", of("index of a hat").unwrap_err());
+        assert!(why.contains("can't have `of` in it"), "{why}");
+    }
+
+    /// spec 020 FR1, spec 002 FR13: what a slot has at first is not lost when it can have values of several types: without parentheses around these the value belongs to the last one.
+    #[test]
+    fn what_a_slot_has_at_first_is_said_of_all_its_types() {
+        let of = |line: &str| parse(&format!("helper a: a hat\n\n  fields Hat\n    {line}\n"));
+        assert!(of("[[brim]]: (~wide~ | ~narrow~) default ~wide~").is_ok());
+        let why = format!("{:#}", of("[[brim]]: ~wide~ | ~narrow~ default ~wide~").unwrap_err());
+        assert!(why.contains("put these in parentheses"), "{why}");
+    }
+
     /// spec 020 FR1: under a list of terms, whose they are stands in what introduces the list.
     #[test]
     fn the_terms_of_a_list_are_fields_of_what_introduces_it() {

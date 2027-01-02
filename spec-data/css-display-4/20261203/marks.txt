@@ -2,36 +2,140 @@
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
 intro/prose-1 out it says how standards are to be written
   This section is normative.
+element-tree text dom#concept-tree
+  #ff6450bac6a297bb
+elements text dom#concept-tree
+  #ff6450bac6a297bb
+text-nodes text dom#concept-tree
+  #ff6450bac6a297bb
 intro/prose-2 reader
   To create the box tree, CSS first uses cascading and inheritance, to
+intro/prose-4 steps intro/prose-3
+  #ba7fe87b223db9d6
+intro/prose-5 steps box-tree, helper:TheBoxesOfTheContentsOf
+  #dc1422b0ce425b92
+css-parent-box steps box-tree, helper:AddABox
+  #9a26cccba4f81b47
+anonymous text css2#9.2.1.1
+  #27ddf85b775ca117
 placement/prose-1 reader
   This module replaces and extends and the definition of the display
 values/requirement-1 head
   This specification follows the CSS property definition conventions from
 values/prose-1 head
   In addition to the property-specific values listed in their definitions,
+display-type steps the-display-properties, helper:ADisplayType
+  #843daf42a4ef6a63
+inner-display-type steps the-display-properties, helper:ADisplayType
+  #a1ff726ee663d82b
+outer-display-type steps the-display-properties, helper:ADisplayType
+  #bd14d0fd05fb7c4a
 the-display-properties/prose-4 head
   Values are defined as follows:
 the-display-properties/prose-5 reader
   The following informative table summarizes the values of display:
+the-display-properties/table-1 steps the-display-properties, helper:TheDisplayTypeIn
+  #7fbe7c237c41001f
 outer-role/prose-1 head
   The <display-outside> keywords specify the element's outer display type,
+block-level-box steps inner-model/prose-2
+  #6af6b4f0366bb31f
+valdef-display-inline steps the-display-properties, helper:TheDisplayTypeIn
+  #0e43c3b14f8fd3d4
+inline-level-box steps inner-model/prose-2
+  #ab1579c6a0f40ad5
+valdef-display-run-in steps the-display-properties, helper:TheDisplayTypeIn
+  #0b55cb75a3a0a79e
 inner-model/prose-1 head
   The <display-inside> keywords specify the element's inner display type,
+valdef-display-flow steps the-display-properties, helper:TheDisplayTypeIn
+  #d5c3d07908649a55
+flow-layout text css2#9.4.1
+  #88628c9462a11bdb
+inner-model/prose-3 steps intro/prose-3
+  #770f700bc9cfe3e8
+inner-model/prose-4 text css2#9.4.1
+  #4318f7eca2fe7b06
+valdef-display-flow-root steps the-display-properties, helper:TheDisplayTypeIn
+  #45948ae641c32d20
+inner-model/prose-5 text css2#9.4.1
+  #3af5b058afcc3ac2
+valdef-display-flex steps the-display-properties, helper:TheDisplayTypeIn
+  #d5e5dd79088196d2
+valdef-display-grid steps the-display-properties, helper:TheDisplayTypeIn
+  #fb539f7243dbb831
 inner-model/prose-9 reader
   (Grids using subgrid might not generate a new grid formatting context;
+valdef-display-ruby steps the-display-properties, helper:TheDisplayTypeIn
+  #bfc4de1f6f354d2d
+list-items/prose-1 steps the-display-properties, helper:TheDisplayTypeIn
+  #c93fa092c8f421b8
+layout-specific-display/prose-1 steps the-display-properties, helper:TheDisplayTypeIn
+  #1f779330f66ce287
 layout-specific-display/requirement-2 out it asks something of authors, and nothing of who reads what they make
   Authors should not assign a layout-internal display value to replaced
 layout-specific-display/prose-2 head
   The <display-internal> keywords are defined as follows:
+valdef-display-table-row-group steps inner-model/prose-2
+  #8352f813e0b4d462
+valdef-display-table-header-group steps inner-model/prose-2
+  #8352f813e0b4d462
+valdef-display-table-footer-group steps inner-model/prose-2
+  #8352f813e0b4d462
+valdef-display-table-row steps inner-model/prose-2
+  #8352f813e0b4d462
+valdef-display-table-cell steps inner-model/prose-2
+  #8352f813e0b4d462
+valdef-display-table-column-group steps inner-model/prose-2
+  #8352f813e0b4d462
+valdef-display-table-column steps inner-model/prose-2
+  #8352f813e0b4d462
+valdef-display-table-caption steps inner-model/prose-2
+  #1b3e25396d747570
+valdef-display-ruby-base steps inner-model/prose-2
+  #a1e63b518b791745
+valdef-display-ruby-text steps inner-model/prose-2
+  #a1e63b518b791745
+valdef-display-ruby-base-container steps inner-model/prose-2
+  #a1e63b518b791745
+valdef-display-ruby-text-container steps inner-model/prose-2
+  #a1e63b518b791745
 box-generation/prose-1 reader
   While display can control the types of boxes an element will generate, it
 box-generation/prose-2 head
   The <display-box> keywords are defined as follows:
+box-generation/requirement-1 steps intro/prose-3
+  #49e0e6c8c5c4e1c9
+box-generation/prose-4 steps intro/prose-3
+  #334fc0ec0d0270dc
+box-generation/prose-6 steps intro/prose-3
+  #939efae996e8eee4
 box-generation/requirement-2 reader
   Markup-based relationships, however, are not affected by these values, as
 legacy-display/prose-1 head
   CSS level 2 used a single-keyword syntax for display, requiring separate
+valdef-display-inline-block steps the-display-properties, helper:TheDisplayTypeIn
+  #455330e3ba4b04b4
+valdef-display-inline-table steps the-display-properties, helper:TheDisplayTypeIn
+  #8e511253cab1341d
+legacy-display/prose-3 steps the-display-properties, helper:TheDisplayTypeIn
+  #748936e6ae16f7e5
+valdef-display-inline-flex steps the-display-properties, helper:TheDisplayTypeIn
+  #021e136f8ed2d98c
+legacy-display/prose-4 steps the-display-properties, helper:TheDisplayTypeIn
+  #bf7407586b7c099a
+valdef-display-inline-grid steps the-display-properties, helper:TheDisplayTypeIn
+  #1957416952eb9eff
+legacy-display/prose-5 steps the-display-properties, helper:TheDisplayTypeIn
+  #97cb4527e03c346f
+blockify steps blockify, helper:BlockifiedDisplayType
+  #c68316233cd9383a
+transformations/prose-3 steps blockify, helper:BlockifiedDisplayType
+  #daad282da5d2b578
+transformations/prose-4 steps blockify, helper:BlockifiedDisplayType
+  #959d675b13b209fb
+root/prose-2 steps root/prose-1
+  #758dc05fa8e9f205
 display-visibility/prose-1 reader
   User agents are expected to support this property on all media, including
 display-visibility/prose-2 reader
@@ -52,14 +156,66 @@ reading-order/requirement-1 out it asks something of authors, and nothing of who
   The source document should express the underlying logical order of
 glossary/prose-1 head
   The following terms are defined here for convenience:
+root-element text dom#concept-tree
+  #a46ab47ee4f5d421
+glossary/prose-2 text dom#concept-tree
+  #1a09af81b6a17297
+principal-box steps intro/prose-3
+  #c7e6f901c72a52dc
+glossary/prose-3 steps intro/prose-3
+  #96b428c50bae8607
+inline-level steps inner-model/prose-2
+  #b86aea6e1ff219db
+glossary/prose-4 steps inner-model/prose-2
+  #93c3bb2079f13421
+block-level steps inner-model/prose-2
+  #1787439375b981a5
+glossary/prose-5 steps inner-model/prose-2
+  #146a54886b6d639b
+inline-box steps inner-model/prose-2
+  #e5cca7786b785175
+glossary/prose-6 steps inner-model/prose-2
+  #0c7f25f9b6dbb537
+inline steps inner-model/prose-2
+  #0e43c3b14f8fd3d4
 glossary/prose-7 reader
   Used as a shorthand for inline box or inline-level box where unambiguous,
+block-container steps inner-model/prose-2
+  #4e337175285a25c5
+glossary/prose-10 text css2#9.4.1
+  #9998fd936fc080be
+glossary/prose-12 text css2#9.4.1
+  #701f1ac631f551ca
+block-box steps inner-model/prose-2
+  #37c39760cf1a48f3
+glossary/prose-13 steps inner-model/prose-2
+  #a6ab34d1f4bdac00
 glossary/prose-14 reader
   Used as a shorthand for block box, block-level box, or block container
+glossary/prose-15 steps replaced-element
+  #af38e11b7c1a75a7
 glossary/requirement-2 reader
   Replaced elements often have natural dimensions. For example, a bitmap
+containing-block text css2#10.1
+  #c7c288ea89cf2a78
+glossary/prose-17 text css2#10.1
+  #693c6e76286bedd7
+glossary/prose-18 text css2#10.1
+  #815975ffc0a47cc4
 glossary/prose-19 reader
   See Section 9.1.2 and Section 10.1 and CSS Positioned Layout 3 § 2.1
+containing-block-chain text css2#10.1
+  #089ec7defe7ec6d1
+glossary/prose-20 text css2#10.1
+  #0cb59f0d37f9b08a
+initial-containing-block text css2#10.1
+  #72fa1f2d026ebb6c
+glossary/prose-21 text css2#10.1
+  #bdfa45206f5ee1a6
+formatting-context text css2#9.4.1
+  #c57a91f6c470bb75
+glossary/prose-22 text css2#9.4.1
+  #beebc0e23fc6a1ab
 glossary/requirement-4 reader
   Abbreviation for block formatting context or block formatting context
 glossary/prose-29 reader

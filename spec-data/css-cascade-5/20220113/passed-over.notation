@@ -1,0 +1,441 @@
+# What the cascade passes over (CSS Cascade 5, 6), noted for whoever has to know it: rules that change values and have no steps yet, selectors of pseudo-elements that have none, and declarations that a browser takes.
+
+helper filtering: a stop by its name (spec 002 FR13) for an at-rule that can change a value, or what a page shows, and has no steps yet. `@font-face` and its company only say what a name of a font means
+
+  operation IsARuleThatChangesValues(name)
+    return IsAnASCIICaseInsensitiveMatchForOneOf(name, « "starting-style", "when", "else", "supports-condition", "property", "position-try", "function", "view-transition", "counter-style" »)
+
+helper filtering: Bookkeeping for the stops: one more name for an element, once for the question that is being answered
+
+  operation NoteWhatIsPassedOver(element, name)
+    let known = WhatIsKnownOf(element)
+    if known has no field [[passed over]] then set known.[[passed over]] = « »
+    if known.[[passed over]] does not contain name then #append(name, known.[[passed over]])
+    return ~unused~
+
+helper filtering: Bookkeeping for the stops: the names that were noted for an element
+
+  operation WhatTheCascadeHasPassedOver(element)
+    perform TheDeclarationsThatApplyTo(element)
+    let known = WhatIsKnownOf(element)
+    if known has field [[passed over]] then return known.[[passed over]] else return « »
+
+helper filtering: Bookkeeping for the stops: a declaration that isn't “syntactically valid: the declaration's property is a known property name, and the declaration's value matches the syntax for that property” here, and is in a browser. One of a property that a browser has is noted, also when the browser doesn't take this value either. A name with a prefix that an author writes beside the one without it isn't, for the other declaration has its value
+
+  operation NoteWhatADeclarationLacks(element, declaration, longhands)
+    let function = TheFunctionWithoutStepsIn(declaration.[[value]])
+    if function is not null then perform NoteWhatIsPassedOver(element, #stringConcat(function, "()"))
+    if not #isEmpty(longhands) then return ~unused~
+    let property = ThePropertyWithTheName(declaration.[[name]])
+    if WhoKnowsAProperty(property) is ~a browser~ then return NoteWhatIsPassedOver(element, property)
+    if HasAWordOfABrowser(declaration.[[value]]) is true then return NoteWhatIsPassedOver(element, #stringConcat(property, " with a word of a browser"))
+    return ~unused~
+
+helper filtering: Bookkeeping for the stops: the name of the first function in some component values that a browser computes and that has no steps here, such as `env()` or `attr()` of CSS Values 5, or a function that a page defines; null without one
+
+  operation TheFunctionWithoutStepsIn(values)
+    for each one in values
+      if one.[[type]] is "CSS function" then
+        let name = AsciiLowercase(one.[[name]])
+        if StartsWith(name, "--") is true or « "env", "attr", "if", "inherit", "random", "random-item", "calc-size", "calc-mix", "ident", "progress", "sibling-index", "sibling-count", "-webkit-calc" » contains name then return name
+      if one.[[type]] is one of ("CSS function", "simple block") then
+        let inside = TheFunctionWithoutStepsIn(one.[[value]])
+        if inside is not null then return inside
+    return null
+
+helper filtering: Bookkeeping for the stops: whether some component values have a keyword that only browsers know: one with a prefix, or one of the old ones that they still take
+
+  operation HasAWordOfABrowser(values)
+    for each one in values
+      if one.[[type]] is "ident-token" then
+        let word = AsciiLowercase(one.[[value]])
+        if StartsWith(word, "-webkit-") is true or StartsWith(word, "-moz-") is true then return true
+        if « "intrinsic", "min-intrinsic", "revert-rule", "lr", "rl", "tb", "lr-tb", "rl-tb", "tb-rl" » contains word then return true
+    return false
+
+helper filtering: Bookkeeping for the stops: who knows a property by the table below: ~a browser~ alone, ~a text~ alone, or ~both~, which is what it says of a name that isn't there
+
+  operation WhoKnowsAProperty(property)
+    if not #isInTable(~properties-of-browsers~, "Name", property) then return ~both~
+    if #tableValue(~properties-of-browsers~, "Name", property, "Known") is "in a browser" then return ~a browser~ else return ~a text~
+
+helper filtering: Bookkeeping for the stops: the pseudo-elements that some selectors give to an element. “When their computed content value is not none, these pseudo-elements generate boxes” (CSS Pseudo-Elements 4, 4.1), which `::before` and `::after` are; the others only change a text, a marker or what floats above the page
+
+  operation NoteThePseudoElementsIn(selectors, walk, scope)
+    for each selector in (all one in selectors satisfying (one.[[item]] is ~valid~ and not #isEmpty(#last(one.[[units]]).[[pseudo-elements]])))
+      for each name in « "before", "after" »
+        if HasThePseudoElement(selector, name) is true then
+          let pseudoElement = pseudo-element { [[name]]: name, [[argument]]: null, [[originating element]]: walk.[[element]] }
+          let roots = « »
+          if scope is not null then set roots = « scope.[[root]] »
+          if MatchesThePseudoElement(selector, pseudoElement, AMatchingContext(roots, walk.[[sheet]].[[root]])) is true then perform NoteWhatIsPassedOver(walk.[[element]], #stringConcat("::", name))
+      if walk.[[element]].[[shadow root]] is not null then
+        for each name in « "slotted", "part" »
+          if HasThePseudoElement(selector, name) is true then perform NoteWhatIsPassedOver(walk.[[element]], #stringConcat("::", name))
+      if HasThePseudoElement(selector, "-webkit-scrollbar") is true then perform NoteWhatIsPassedOver(walk.[[element]], "::-webkit-scrollbar")
+    return ~unused~
+
+helper filtering: Bookkeeping for the stops: whether the last unit of a selector has a pseudo-element of this name
+
+  operation HasThePseudoElement(selector, name)
+    if selector.[[item]] is not ~valid~ then return false
+    let unit = #last(selector.[[units]])
+    if some one in unit.[[pseudo-elements]] satisfies (one.[[name]] is name) then return true else return false
+
+helper filtering: Bookkeeping for speed: whether an animation or a transition can have given an element a value: where its declarations say so. By the letter each question would have to ask for its animations; without one of these it has none from CSS
+
+  operation CanHaveAnAnimation(declarations)
+    for each one in declarations
+      if one.[[property]] is "animation-name" and IsNoneOrLeftOut(one.[[value]]) is false then return true
+      if one.[[property]] is "transition-duration" and IsNoneOrLeftOut(one.[[value]]) is false then return true
+    return false
+
+helper filtering: Bookkeeping for speed: `none`, a value that was left out, or a keyword that gives the initial value, which is `none` and `0s`: `unset` does so for a property that isn't inherited (7.3.3), and what `revert` and `revert-layer` go back to is another declaration of the element, which is looked at by itself
+
+  operation IsNoneOrLeftOut(value)
+    if value is a List and #listLength(value) = 1 then return IsNoneOrLeftOut(value[0])
+    if value is one of (~none~, ~left out~, ~initial~, ~unset~, ~revert~, ~revert-layer~) then return true
+    if value is a dimension and value.[[value]] = 0 then return true else return false
+
+helper filtering: by `CSS.supports()` in these three browsers: the names of properties that one of them has and no text here defines, so that a declaration of one isn't passed over as one that nobody knows, and the properties of the texts that none of them has
+
+  table properties-of-browsers ("Name", "Known")
+    "-epub-caption-side" => "in a browser"
+    "-epub-hyphens" => "in a browser"
+    "-epub-text-combine" => "in a browser"
+    "-epub-text-emphasis" => "in a browser"
+    "-epub-text-emphasis-color" => "in a browser"
+    "-epub-text-emphasis-style" => "in a browser"
+    "-epub-text-orientation" => "in a browser"
+    "-epub-text-transform" => "in a browser"
+    "-epub-word-break" => "in a browser"
+    "-epub-writing-mode" => "in a browser"
+    "-moz-animation" => "in a browser"
+    "-moz-animation-delay" => "in a browser"
+    "-moz-animation-direction" => "in a browser"
+    "-moz-animation-duration" => "in a browser"
+    "-moz-animation-fill-mode" => "in a browser"
+    "-moz-animation-iteration-count" => "in a browser"
+    "-moz-animation-name" => "in a browser"
+    "-moz-animation-play-state" => "in a browser"
+    "-moz-animation-timing-function" => "in a browser"
+    "-moz-backface-visibility" => "in a browser"
+    "-moz-border-end" => "in a browser"
+    "-moz-border-end-color" => "in a browser"
+    "-moz-border-end-style" => "in a browser"
+    "-moz-border-end-width" => "in a browser"
+    "-moz-border-image" => "in a browser"
+    "-moz-border-start" => "in a browser"
+    "-moz-border-start-color" => "in a browser"
+    "-moz-border-start-style" => "in a browser"
+    "-moz-border-start-width" => "in a browser"
+    "-moz-box-align" => "in a browser"
+    "-moz-box-direction" => "in a browser"
+    "-moz-box-flex" => "in a browser"
+    "-moz-box-ordinal-group" => "in a browser"
+    "-moz-box-orient" => "in a browser"
+    "-moz-box-pack" => "in a browser"
+    "-moz-box-sizing" => "in a browser"
+    "-moz-float-edge" => "in a browser"
+    "-moz-font-feature-settings" => "in a browser"
+    "-moz-font-language-override" => "in a browser"
+    "-moz-force-broken-image-icon" => "in a browser"
+    "-moz-hyphens" => "in a browser"
+    "-moz-margin-end" => "in a browser"
+    "-moz-margin-start" => "in a browser"
+    "-moz-orient" => "in a browser"
+    "-moz-padding-end" => "in a browser"
+    "-moz-padding-start" => "in a browser"
+    "-moz-perspective" => "in a browser"
+    "-moz-perspective-origin" => "in a browser"
+    "-moz-tab-size" => "in a browser"
+    "-moz-text-size-adjust" => "in a browser"
+    "-moz-transform" => "in a browser"
+    "-moz-transform-origin" => "in a browser"
+    "-moz-transform-style" => "in a browser"
+    "-moz-transition" => "in a browser"
+    "-moz-transition-delay" => "in a browser"
+    "-moz-transition-duration" => "in a browser"
+    "-moz-transition-property" => "in a browser"
+    "-moz-transition-timing-function" => "in a browser"
+    "-moz-user-select" => "in a browser"
+    "-webkit-app-region" => "in a browser"
+    "-webkit-backdrop-filter" => "in a browser"
+    "-webkit-background-size" => "in a browser"
+    "-webkit-border-after" => "in a browser"
+    "-webkit-border-after-color" => "in a browser"
+    "-webkit-border-after-style" => "in a browser"
+    "-webkit-border-after-width" => "in a browser"
+    "-webkit-border-before" => "in a browser"
+    "-webkit-border-before-color" => "in a browser"
+    "-webkit-border-before-style" => "in a browser"
+    "-webkit-border-before-width" => "in a browser"
+    "-webkit-border-end" => "in a browser"
+    "-webkit-border-end-color" => "in a browser"
+    "-webkit-border-end-style" => "in a browser"
+    "-webkit-border-end-width" => "in a browser"
+    "-webkit-border-horizontal-spacing" => "in a browser"
+    "-webkit-border-image" => "in a browser"
+    "-webkit-border-start" => "in a browser"
+    "-webkit-border-start-color" => "in a browser"
+    "-webkit-border-start-style" => "in a browser"
+    "-webkit-border-start-width" => "in a browser"
+    "-webkit-border-vertical-spacing" => "in a browser"
+    "-webkit-box-align" => "in a browser"
+    "-webkit-box-decoration-break" => "in a browser"
+    "-webkit-box-direction" => "in a browser"
+    "-webkit-box-flex" => "in a browser"
+    "-webkit-box-flex-group" => "in a browser"
+    "-webkit-box-lines" => "in a browser"
+    "-webkit-box-ordinal-group" => "in a browser"
+    "-webkit-box-orient" => "in a browser"
+    "-webkit-box-pack" => "in a browser"
+    "-webkit-box-reflect" => "in a browser"
+    "-webkit-clip-path" => "in a browser"
+    "-webkit-column-axis" => "in a browser"
+    "-webkit-column-break-after" => "in a browser"
+    "-webkit-column-break-before" => "in a browser"
+    "-webkit-column-break-inside" => "in a browser"
+    "-webkit-column-count" => "in a browser"
+    "-webkit-column-fill" => "in a browser"
+    "-webkit-column-gap" => "in a browser"
+    "-webkit-column-progression" => "in a browser"
+    "-webkit-column-rule" => "in a browser"
+    "-webkit-column-rule-color" => "in a browser"
+    "-webkit-column-rule-style" => "in a browser"
+    "-webkit-column-rule-width" => "in a browser"
+    "-webkit-column-span" => "in a browser"
+    "-webkit-column-width" => "in a browser"
+    "-webkit-columns" => "in a browser"
+    "-webkit-cursor-visibility" => "in a browser"
+    "-webkit-font-feature-settings" => "in a browser"
+    "-webkit-font-kerning" => "in a browser"
+    "-webkit-font-smoothing" => "in a browser"
+    "-webkit-hyphenate-character" => "in a browser"
+    "-webkit-hyphenate-limit-after" => "in a browser"
+    "-webkit-hyphenate-limit-before" => "in a browser"
+    "-webkit-hyphenate-limit-lines" => "in a browser"
+    "-webkit-hyphens" => "in a browser"
+    "-webkit-initial-letter" => "in a browser"
+    "-webkit-justify-items" => "in a browser"
+    "-webkit-line-align" => "in a browser"
+    "-webkit-line-box-contain" => "in a browser"
+    "-webkit-line-break" => "in a browser"
+    "-webkit-line-grid" => "in a browser"
+    "-webkit-line-snap" => "in a browser"
+    "-webkit-locale" => "in a browser"
+    "-webkit-logical-height" => "in a browser"
+    "-webkit-logical-width" => "in a browser"
+    "-webkit-margin-after" => "in a browser"
+    "-webkit-margin-before" => "in a browser"
+    "-webkit-margin-end" => "in a browser"
+    "-webkit-margin-start" => "in a browser"
+    "-webkit-mask-position-x" => "in a browser"
+    "-webkit-mask-position-y" => "in a browser"
+    "-webkit-mask-source-type" => "in a browser"
+    "-webkit-max-logical-height" => "in a browser"
+    "-webkit-max-logical-width" => "in a browser"
+    "-webkit-min-logical-height" => "in a browser"
+    "-webkit-min-logical-width" => "in a browser"
+    "-webkit-nbsp-mode" => "in a browser"
+    "-webkit-opacity" => "in a browser"
+    "-webkit-padding-after" => "in a browser"
+    "-webkit-padding-before" => "in a browser"
+    "-webkit-padding-end" => "in a browser"
+    "-webkit-padding-start" => "in a browser"
+    "-webkit-perspective-origin-x" => "in a browser"
+    "-webkit-perspective-origin-y" => "in a browser"
+    "-webkit-print-color-adjust" => "in a browser"
+    "-webkit-rtl-ordering" => "in a browser"
+    "-webkit-ruby-position" => "in a browser"
+    "-webkit-shape-image-threshold" => "in a browser"
+    "-webkit-shape-margin" => "in a browser"
+    "-webkit-shape-outside" => "in a browser"
+    "-webkit-tap-highlight-color" => "in a browser"
+    "-webkit-text-combine" => "in a browser"
+    "-webkit-text-decoration" => "in a browser"
+    "-webkit-text-decoration-color" => "in a browser"
+    "-webkit-text-decoration-line" => "in a browser"
+    "-webkit-text-decoration-skip" => "in a browser"
+    "-webkit-text-decoration-style" => "in a browser"
+    "-webkit-text-decorations-in-effect" => "in a browser"
+    "-webkit-text-emphasis" => "in a browser"
+    "-webkit-text-emphasis-color" => "in a browser"
+    "-webkit-text-emphasis-position" => "in a browser"
+    "-webkit-text-emphasis-style" => "in a browser"
+    "-webkit-text-orientation" => "in a browser"
+    "-webkit-text-security" => "in a browser"
+    "-webkit-text-size-adjust" => "in a browser"
+    "-webkit-text-underline-position" => "in a browser"
+    "-webkit-text-zoom" => "in a browser"
+    "-webkit-transform-origin-x" => "in a browser"
+    "-webkit-transform-origin-y" => "in a browser"
+    "-webkit-transform-origin-z" => "in a browser"
+    "-webkit-user-drag" => "in a browser"
+    "-webkit-user-modify" => "in a browser"
+    "-webkit-user-select" => "in a browser"
+    "-webkit-writing-mode" => "in a browser"
+    "app-region" => "in a browser"
+    "buffered-rendering" => "in a browser"
+    "color-rendering" => "in a browser"
+    "column-height" => "in a browser"
+    "column-wrap" => "in a browser"
+    "dynamic-range-limit" => "in a browser"
+    "field-sizing" => "in a browser"
+    "fit-tolerance" => "in a browser"
+    "flex-line-count" => "in a browser"
+    "ime-mode" => "in a browser"
+    "mask-position-x" => "in a browser"
+    "mask-position-y" => "in a browser"
+    "object-view-box" => "in a browser"
+    "page-margin-safety" => "in a browser"
+    "page-orientation" => "in a browser"
+    "perspective-origin-x" => "in a browser"
+    "perspective-origin-y" => "in a browser"
+    "scroll-axis-lock" => "in a browser"
+    "scroll-initial-target" => "in a browser"
+    "scroll-target-group" => "in a browser"
+    "supported-color-schemes" => "in a browser"
+    "text-decoration-inset" => "in a browser"
+    "text-fit" => "in a browser"
+    "text-size-adjust" => "in a browser"
+    "transform-origin-x" => "in a browser"
+    "transform-origin-y" => "in a browser"
+    "transform-origin-z" => "in a browser"
+    "view-transition-scope" => "in a browser"
+    "window-drag" => "in a browser"
+    "zoom" => "in a browser"
+    "background-position-block" => "in none"
+    "background-position-inline" => "in none"
+    "background-repeat-block" => "in none"
+    "background-repeat-inline" => "in none"
+    "background-repeat-x" => "in none"
+    "background-repeat-y" => "in none"
+    "background-tbd" => "in none"
+    "bookmark-label" => "in none"
+    "bookmark-level" => "in none"
+    "bookmark-state" => "in none"
+    "border-block-clip" => "in none"
+    "border-block-end-clip" => "in none"
+    "border-block-start-clip" => "in none"
+    "border-bottom-clip" => "in none"
+    "border-boundary" => "in none"
+    "border-clip" => "in none"
+    "border-inline-clip" => "in none"
+    "border-inline-end-clip" => "in none"
+    "border-inline-start-clip" => "in none"
+    "border-left-clip" => "in none"
+    "border-limit" => "in none"
+    "border-right-clip" => "in none"
+    "border-top-clip" => "in none"
+    "box-shadow-blur" => "in none"
+    "box-shadow-color" => "in none"
+    "box-shadow-offset" => "in none"
+    "box-shadow-position" => "in none"
+    "box-shadow-spread" => "in none"
+    "caret" => "in none"
+    "corner" => "in none"
+    "corner-block-end" => "in none"
+    "corner-block-start" => "in none"
+    "corner-bottom" => "in none"
+    "corner-bottom-left" => "in none"
+    "corner-bottom-right" => "in none"
+    "corner-end-end" => "in none"
+    "corner-end-start" => "in none"
+    "corner-inline-end" => "in none"
+    "corner-inline-start" => "in none"
+    "corner-left" => "in none"
+    "corner-right" => "in none"
+    "corner-start-end" => "in none"
+    "corner-start-start" => "in none"
+    "corner-top" => "in none"
+    "corner-top-left" => "in none"
+    "corner-top-right" => "in none"
+    "cue" => "in none"
+    "cue-after" => "in none"
+    "cue-before" => "in none"
+    "event-trigger" => "in none"
+    "event-trigger-name" => "in none"
+    "event-trigger-source" => "in none"
+    "fill-break" => "in none"
+    "fill-color" => "in none"
+    "fill-image" => "in none"
+    "fill-origin" => "in none"
+    "fill-position" => "in none"
+    "fill-repeat" => "in none"
+    "fill-size" => "in none"
+    "hyphenate-limit-last" => "in none"
+    "hyphenate-limit-zone" => "in none"
+    "image-resolution" => "in none"
+    "initial-letter-align" => "in none"
+    "initial-letter-wrap" => "in none"
+    "inline-sizing" => "in none"
+    "item-cross" => "in none"
+    "item-direction" => "in none"
+    "item-flow" => "in none"
+    "item-pack" => "in none"
+    "item-track" => "in none"
+    "item-wrap" => "in none"
+    "line-fit-edge" => "in none"
+    "line-padding" => "in none"
+    "margin-break" => "in none"
+    "marker-side" => "in none"
+    "mask-border-mode" => "in none"
+    "max-size" => "in none"
+    "min-intrinsic-sizing" => "in none"
+    "min-size" => "in none"
+    "nav-down" => "in none"
+    "nav-left" => "in none"
+    "nav-right" => "in none"
+    "nav-up" => "in none"
+    "overflow-clip-margin-block" => "in none"
+    "overflow-clip-margin-block-end" => "in none"
+    "overflow-clip-margin-block-start" => "in none"
+    "overflow-clip-margin-bottom" => "in none"
+    "overflow-clip-margin-inline" => "in none"
+    "overflow-clip-margin-inline-end" => "in none"
+    "overflow-clip-margin-inline-start" => "in none"
+    "overflow-clip-margin-left" => "in none"
+    "overflow-clip-margin-right" => "in none"
+    "overflow-clip-margin-top" => "in none"
+    "path-length" => "in none"
+    "pause" => "in none"
+    "pause-after" => "in none"
+    "pause-before" => "in none"
+    "rest" => "in none"
+    "rest-after" => "in none"
+    "rest-before" => "in none"
+    "ruby-merge" => "in none"
+    "scroll-start-target" => "in none"
+    "shape-inside" => "in none"
+    "slider-orientation" => "in none"
+    "string-set" => "in none"
+    "stroke-align" => "in none"
+    "stroke-break" => "in none"
+    "stroke-dash-corner" => "in none"
+    "stroke-dash-justify" => "in none"
+    "stroke-image" => "in none"
+    "stroke-origin" => "in none"
+    "stroke-position" => "in none"
+    "stroke-repeat" => "in none"
+    "stroke-size" => "in none"
+    "text-align-all" => "in none"
+    "text-decoration-skip-box" => "in none"
+    "text-decoration-skip-inset" => "in none"
+    "text-decoration-skip-self" => "in none"
+    "text-decoration-skip-spaces" => "in none"
+    "text-emphasis-skip" => "in none"
+    "text-group-align" => "in none"
+    "text-spacing" => "in none"
+    "timeline-trigger-range" => "in none"
+    "voice-balance" => "in none"
+    "voice-duration" => "in none"
+    "voice-family" => "in none"
+    "voice-pitch" => "in none"
+    "voice-range" => "in none"
+    "voice-rate" => "in none"
+    "voice-stress" => "in none"
+    "voice-volume" => "in none"
+    "word-space-transform" => "in none"
+    "wrap-after" => "in none"
+    "wrap-before" => "in none"

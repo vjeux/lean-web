@@ -1,0 +1,95 @@
+# Anonymous block boxes (CSS 2, 9.2.1.1).
+
+prose 9.2.1.1: In other words: if a block container box (such as that generated for the DIV above) has a block-level box inside it (such as the P above), then we force it to have only block-level boxes inside it.
+
+  operation WithAnonymousBlocks(box)
+    if box.[[kind]] is not ~block container~ then return box
+    set box.[[children]] = WithoutBlocksInInlineBoxes(box.[[children]])
+    if some child in box.[[children]] satisfies (child.[[level]] is ~block~ and IsInTheNormalFlow(child) is true) then set box.[[children]] = TheBlocksWithTheInlineBoxesBetween(box)
+    return box
+
+helper 9.2.1.1: “we force it to have only block-level boxes inside it”: each run of inline boxes between two blocks goes into an anonymous block box
+
+  operation TheBlocksWithTheInlineBoxesBetween(box)
+    let out = « »
+    let run = « »
+    for each child in box.[[children]]
+      if child.[[level]] is ~block~ and IsInTheNormalFlow(child) is true then
+        perform AddAnAnonymousBlock(box, run, out)
+        set run = « »
+        #append(child, out)
+      else #append(child, run)
+    perform AddAnAnonymousBlock(box, run, out)
+    return out
+
+helper 9.2.1.1: a run of inline boxes as one anonymous block box. “White space content that would subsequently be collapsed away … does not generate any anonymous inline boxes” (9.2.2.1), so that a run of nothing else gives no block; what is out of flow stands by itself there
+
+  operation AddAnAnonymousBlock(box, run, out)
+    if every child in run satisfies (IsInTheNormalFlow(child) is false or IsCollapsibleWhiteSpace(child) is true) then
+      for each child in run
+        if IsInTheNormalFlow(child) is false then #append(child, out)
+      return ~unused~
+    let block = ALayoutBox(null, ~block container~, ~block~, box.[[style]])
+    set block.[[parent]] = box
+    for each child in run do perform AddABox(block, child)
+    #append(block, out)
+    return ~unused~
+
+prose 9.2.2.1: White space content that would subsequently be collapsed away according to the 'white-space' property does not generate any anonymous inline boxes.
+
+  operation IsCollapsibleWhiteSpace(box)
+    if box.[[kind]] is not ~text~ then return false
+    if TheComputedValueOf(box.[[style]], "white-space-collapse") is one of (~preserve~, ~break-spaces~) then return false
+    let preservesBreaks = false
+    if TheComputedValueOf(box.[[style]], "white-space-collapse") is ~preserve-breaks~ then set preservesBreaks = true
+    for each character in StringToCodePoints(box.[[node]].[[data]])
+      if character is not one of (<U+0020 SPACE>, <U+0009 TAB>, <U+000A LINE FEED>, <U+000D CARRIAGE RETURN>) then return false
+      if character is <U+000A LINE FEED> and preservesBreaks is true then return false
+    return true
+
+prose 9.2.1.1: When an inline box contains an in-flow block-level box, the inline box (and its inline ancestors within the same line box) are broken around the block-level box (and any block-level siblings that are consecutive or separated only by collapsible whitespace and/or out-of-flow elements), splitting the inline box into two boxes (even if either side is empty), one on each side of the block-level box(es). The line boxes before the break and after the break are enclosed in anonymous block boxes, and the block-level box becomes a sibling of those anonymous boxes. When such an inline box is affected by relative positioning, any resulting translation also affects the block-level box contained in the inline box.
+
+  operation WithoutBlocksInInlineBoxes(boxes)
+    let out = « »
+    for each box in boxes
+      if box.[[kind]] is ~inline box~ then
+        for each part in TheInlineBoxBrokenAround(box) do #append(part, out)
+      else #append(box, out)
+    return out
+
+helper 9.2.1.1: “splitting the inline box into two boxes (even if either side is empty), one on each side of the block-level box(es)”; the whole box where there is no block in it
+
+  operation TheInlineBoxBrokenAround(box)
+    let children = WithoutBlocksInInlineBoxes(box.[[children]])
+    if every child in children satisfies (child.[[level]] is ~inline~ or IsInTheNormalFlow(child) is false) then
+      set box.[[children]] = children
+      return « box »
+    let out = « »
+    let part = APartOfAnInlineBox(box)
+    for each child in children
+      if child.[[level]] is ~block~ and IsInTheNormalFlow(child) is true then
+        #append(part, out)
+        #append(child, out)
+        set part = APartOfAnInlineBox(box)
+      else perform AddABox(part, child)
+    #append(part, out)
+    return out
+
+helper 9.2.1.1: Bookkeeping for the two boxes into which an inline box is split: one of them, which is still empty
+
+  operation APartOfAnInlineBox(box)
+    return ALayoutBox(box.[[node]], box.[[kind]], box.[[level]], box.[[style]])
+
+helper 9.3: “An element is called out of flow if it is floated, absolutely positioned, or is the root element. An element is called in-flow if it is not out-of-flow.” The root has nobody around that asks
+
+  operation IsInTheNormalFlow(box)
+    if box.[[node]] is null or box.[[kind]] is ~text~ then return true
+    if TheComputedValueOf(box.[[node]], "float") is not ~none~ then return false
+    if IsAbsolutelyPositioned(box) is true then return false
+    return true
+
+helper 9.6: “References in this specification to an absolutely positioned element (or its box) imply that the element's 'position' property has the value 'absolute' or 'fixed'.”
+
+  operation IsAbsolutelyPositioned(box)
+    if box.[[node]] is null or box.[[kind]] is ~text~ then return false
+    if TheComputedValueOf(box.[[node]], "position") is one of (~absolute~, ~fixed~) then return true else return false

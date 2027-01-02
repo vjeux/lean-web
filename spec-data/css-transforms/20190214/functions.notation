@@ -44,7 +44,7 @@ prose typedef-transform-function: In the following functions, a <zero> behaves t
     if value is a mathematical value or value is a Number then return value
     if value is a math function then
       let size = null
-      if whole is not null then set size = ANumericValue(#toNumber(whole), "px")
+      if whole is not null then set size = dimension { [[value]]: whole, [[unit]]: "px" }
       return TheNumberOfAnArgument(TheComputedValueOfAMathFunction(value, element, null, size), whole, element)
     if value is a percentage then
       if whole is null then return value.[[percentage]] / 100

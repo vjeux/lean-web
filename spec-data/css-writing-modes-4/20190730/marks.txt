@@ -76,8 +76,32 @@ abstract-box/prose-2 head
   There are three sets of directional terms in CSS:
 abstract-dimensions head
   The abstract dimensions are defined below:
+abstract-axes/prose-1 text css-logical-1#box
+  #b916fa8c0e8e849b
+abstract-axes/prose-2 text css-logical-1#box
+  #5b41b832f3dbbdac
+abstract-axes/prose-3 text css-logical-1#box
+  #ff193b8188b7ef3f
+abstract-axes/prose-4 text css-logical-1#box
+  #2704c7e6ea7ca8d9
+logical-height text css-logical-1#box
+  #2c331ae7eede45df
+abstract-axes/prose-5 text css-logical-1#box
+  #fbdc42cab1d3cc7a
+logical-width text css-logical-1#box
+  #23555a9eb7e47128
+abstract-axes/prose-6 text css-logical-1#box
+  #ec68f537947403d6
+flow-relative-direction text css-logical-1#box
+  #1167bae9db0327f7
+logical-directions/prose-2 steps logical-directions, helper:TheWritingModeOf
+  #54c28bf5967633d2
+logical-directions/prose-4 steps logical-directions, helper:TheWritingModeOf
+  #8130d1ea8d230386
 logical-to-physical/prose-1 reader
   The following table summarizes the abstract-to-physical mappings (based
+logical-to-physical/table-1 text css-logical-1#box
+  #4fa0b2ae8b490291
 vertical-layout/prose-1 head
   CSS box layout in vertical writing modes is analogous to layout in the
 vertical-layout/prose-8 reader
@@ -92,6 +116,10 @@ logical-direction-layout/prose-2 reader
   For example, the margin that is dropped when a box's inline dimension is
 physical-only/prose-1 head
   The following values are purely physical in their definitions and do not
+principal-writing-mode steps principal-flow/requirement-1
+  #cff701e7c5a51c0d
+icb/prose-1 steps principal-flow/requirement-1
+  #ce730c77934d1237
 priv-sec/prose-1 reader
   This specification introduces no new privacy leaks, or security
 conform-classes/prose-1 head

@@ -357,29 +357,26 @@ def «MatchesATypeSelector» : Alg :=
     body := .steps
       [
         .if_ 0x01 (.is (.field (.var n%"type") n%"namespace") (.lit (.enum n%"any")))
-          [
-            .return_ 0x0100
-              (.call n%"MatchesTheLocalName" [.field (.var n%"type") n%"name", .var n%"element"])]
-          [],
+          [.return_ 0x0100 (.call n%"MatchesTheLocalName" [.var n%"type", .var n%"element"])] [],
         .if_ 0x02
           (.not
             (.is (.field (.var n%"type") n%"namespace") (.field (.var n%"element") n%"namespace")))
           [.return_ 0x0200 (.lit (.bool false))] [],
-        .return_ 0x03
-          (.call n%"MatchesTheLocalName" [.field (.var n%"type") n%"name", .var n%"element"])] }
+        .return_ 0x03 (.call n%"MatchesTheLocalName" [.var n%"type", .var n%"element"])] }
 
 def «MatchesTheLocalName» : Alg :=
   { id := n%"MatchesTheLocalName",
     clause := n%"case-sensitive",
-    params := [{ name := n%"name" }, { name := n%"element" }],
+    params := [{ name := n%"type" }, { name := n%"element" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.var n%"name") (.lit (.enum n%"any"))) [.return_ 0x0100 (.lit (.bool true))]
-          [],
+        .if_ 0x01 (.is (.field (.var n%"type") n%"name") (.lit (.enum n%"any")))
+          [.return_ 0x0100 (.lit (.bool true))] [],
         .if_ 0x02
           (.is (.call n%"IsAnHTMLElementInAnHTMLDocument" [.var n%"element"]) (.lit (.bool true)))
-          [.set 0x0200 (.var n%"name") (.call n%"AsciiLowercase" [.var n%"name"])] [],
+          [.let_ 0x0200 n%"name" (.field (.var n%"type") n%"name in small letters")]
+          [.let_ 0x0200 n%"name" (.field (.var n%"type") n%"name")],
         .if_ 0x03 (.is (.var n%"name") (.field (.var n%"element") n%"local name"))
           [.return_ 0x0300 (.lit (.bool true))] [.return_ 0x0300 (.lit (.bool false))],
         .return_ 0x04 (.lit (.enum n%"unused"))] }

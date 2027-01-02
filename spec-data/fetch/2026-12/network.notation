@@ -144,7 +144,7 @@ prose fetch-groups/prose-2: A list of fetch records.
 helper concept-connection: what the server and the host have agreed on; null until the connection is made
 
   fields connection
-    [[made]]: null | Record default null
+    [[made]]: (null | Record) default null
 
 prose concept-connection: A user agent has an associated connection pool.
 

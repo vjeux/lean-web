@@ -1,9 +1,12 @@
-# not yet: chromium, webkit
-# `screenX` of a `MouseEvent` is a `long` (Pointer Events §11.1), so 2^31 becomes -2^31 (Web IDL §3.2.4.5). Chromium and WebKit keep it as it is. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+# not yet: chromium, firefox, webkit
+# `screenX` of a `MouseEvent` is a `double` (CSSOM View 1 §10, in the place of the `long` of Pointer Events §11.1), so that it keeps 2^31 and 1.5. Chromium and WebKit keep 2^31, and no browser keeps 1.5.
+# Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, Jan 2 2027.
 
-new MouseEvent('x', { screenX: 2 ** 31 }).screenX
+[2 ** 31, 1.5].map((x) => new MouseEvent('x', { screenX: x }).screenX).join()
 
-standard, firefox:
--2147483648
+standard:
+"2147483648,1.5"
 chromium, webkit:
-2147483648
+"2147483648,1"
+firefox:
+"-2147483648,1"

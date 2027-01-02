@@ -1,0 +1,670 @@
+One page for each sentence about boxes: what CSS 2, CSS Sizing 3, CSS Display 4, CSS Containment 2 and HTML say, with the place of the sentence in front of each name. Whoever wrote the steps wrote these pages, after the sentences and not after what the steps do; the answers are those of three browsers. Each prints the boxes of its elements as `x y width height`. Where the browsers go against the sentence, or the text leaves it open, `DIFFERENCES.md`, `docs/disagreements.md` and `docs/open-points.md` have the name of the page.
+
+== HTML §15.1 being-rendered, children of each element: children-of-elements
+<!DOCTYPE html><body><script>for (const [n, more] of [['br'],['wbr'],['meter'],['progress'],['canvas'],['embed'],['object'],['audio'],['audio controls', (e) => { e.controls = true; }],['iframe'],['img'],['img with a picture', (e) => { e.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; }],['video'],['frameset'],['input'],['textarea'],['button'],['label'],['fieldset'],['legend'],['output'],['marquee'],['slot'],['map'],['picture'],['details'],['details open', (e) => { e.open = true; }],['select'],['select multiple', (e) => { e.multiple = true; }],['select size=3', (e) => { e.size = 3; }],['option'],['optgroup'],['datalist'],['noscript'],['template'],['ruby'],['rp'],['dialog'],['area'],['source'],['track'],['col'],['hr'],['p']]) { const e = document.createElement(n.split(' ')[0]); if (more) more(e); document.body.append(e); const i = document.createElement('i'); i.textContent = 'x'; e.append(i); const o = document.createElement('option'); e.append(o); const s = document.createElement('summary'); s.textContent = 's'; e.append(s); print(n + ': itself ' + e.getClientRects().length + ', i ' + i.getClientRects().length + ' ' + i.checkVisibility() + ', option ' + o.getClientRects().length + ' ' + o.checkVisibility() + ', summary ' + s.getClientRects().length + ' ' + s.checkVisibility()); e.remove(); }</script>
+
+== CSS 2 §9.5.2 prose-4: clear-negative-height-2
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="float: right; width: 200px; height: 50px; "></div><div class=x style="float: left; width: 50px; height: 10px; margin-top: -30px; "></div><div class=x style="height: 5px; clear: left"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-negative-height
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="float: right; width: 200px; height: 50px; "></div><div class=x style="float: left; width: 50px; height: 10px; margin-bottom: -30px; "></div><div class=x style="height: 5px; clear: left"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Display 4 §2.5 box-generation/prose-3, HTML: contents-of-elements
+<!DOCTYPE html><body><script>for (const n of ['br','wbr','meter','progress','canvas','embed','object','audio','iframe','img','video','frame','frameset','input','textarea','select','legend','button','details','fieldset','label','picture','optgroup','option','summary','svg','math','p']) { const e = n === 'svg' ? document.createElementNS('http://www.w3.org/2000/svg', n) : n === 'math' ? document.createElementNS('http://www.w3.org/1998/Math/MathML', n) : document.createElement(n); document.body.append(e); const was = getComputedStyle(e).display; e.style.display = 'contents'; print(n + ': ' + was + ' > ' + getComputedStyle(e).display + ', ' + e.getClientRects().length + ' boxes'); e.remove(); }</script>
+
+== CSS 2 §9.5.1 rule 2: float-no-outer-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="float: left; width: 100px; height: 10px; "></div><div class=x style="float: left; width: 50px; height: 50px; margin-right: -50px; "></div><div class=x style="float: left; width: 150px; height: 20px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 2: float-no-width-left
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="float: left; width: 100px; height: 10px; "></div><div class=x style="float: left; width: 0px; height: 50px; "></div><div class=x style="float: left; width: 150px; height: 20px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: float-no-width-other-side
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="float: left; width: 100px; height: 10px; "></div><div class=x style="float: left; width: 0px; height: 50px; "></div><div class=x style="float: right; width: 150px; height: 20px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 2: float-no-width-right
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="float: right; width: 100px; height: 10px; "></div><div class=x style="float: right; width: 0px; height: 50px; "></div><div class=x style="float: right; width: 150px; height: 20px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-4: height-negative-height
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="float: right; width: 200px; height: 5px; "></div><div class=x style="float: left; width: 50px; height: 40px; margin-bottom: -60px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.3.5 prose-3: max-content-float-block-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="width: 40px; height: 5px; "></div><div class=x style="float: left; width: 50px; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.3.5 prose-3: max-content-float-tall-block-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 50px; "></div><div class=x style="width: 40px; height: 5px; "></div><div class=x style="float: left; width: 50px; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.3.5 prose-3: max-content-float-then-block
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="width: 40px; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.3.5 prose-3: max-content-float-then-root-negative
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="width: 40px; height: 5px; display: flow-root; margin-left: -30px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.3.5 prose-3: max-content-float-then-root
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="width: 40px; height: 5px; display: flow-root"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Sizing 3 §5.2.1 cyclic-percentage-size: max-content-margin-calc
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="margin: 0 calc(10px + 10%); width: 80px; height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Sizing 3 §5.2.1 cyclic-percentage-size: max-content-max-width-percent
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="max-width: 50%; width: 80px; height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Sizing 3 §5.2.1 cyclic-percentage-size: max-content-min-width-percent
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="min-width: 50%; width: 20px; height: 5px"></div><div class=x style="width: 60px; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Sizing 3 §5.2 intrinsic-contribution/prose-1: max-content-nested-negative-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="float: left; margin-left: -80px"><div class=x style="width: 50px; height: 5px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Sizing 3 §5.2 intrinsic-contribution/prose-1: max-content-nested-negative
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="margin-left: -80px"><div class=x style="width: 50px; height: 5px; "></div></div><div class=x style="width: 20px; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Sizing 3 §5.2 intrinsic-contribution/prose-1: max-content-one-float-negative
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; margin-right: -80px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Sizing 3 §2.2 contributions/prose-4: max-content-padding-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="padding: 0 10px; margin: 0 -30px"><div style="width: 10px; height: 5px"></div></div><div class=x style="width: 5px; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Sizing 3 §5.2 intrinsic-contribution/prose-1: max-content-three-floats-negative
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="float: left; width: 60px; height: 5px; margin-right: -80px; "></div><div class=x style="float: left; width: 30px; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Sizing 3 §2.1 auto-box-sizes/prose-6: max-content-two-blocks-negative
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="width: 50px; height: 5px; "></div><div class=x style="width: 50px; height: 5px; margin-left: -80px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Sizing 3 §2.1 auto-box-sizes/prose-6: max-content-two-floats-negative
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="float: left; width: 50px; height: 5px; margin-right: -80px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.3.5 prose-3, the minimum: min-content-two-floats-negative
+<!DOCTYPE html><style>body { margin: 0 }</style><div style="width: 30px"><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="float: left; width: 60px; height: 5px; margin-right: -80px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-beside-float-no-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="float: left; width: 100px; height: 10px; "></div><div class=x style="float: left; width: 0px; height: 50px; "></div><div class=x style="overflow: hidden; width: 150px; height: 20px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== HTML §15.5.16 prose-4, options of a list box: select-groups
+<!DOCTYPE html><body><select id=a multiple><optgroup id=b label=g><option id=c>x</option><i id=d>y</i></optgroup><option id=e>z</option><i id=f>w</i></select><select id=g><optgroup id=h label=g><option id=i>x</option></optgroup><option id=j>z</option></select><script>print([...'abcdefghij'].map((x) => x + ' ' + document.getElementById(x)?.getClientRects().length).join(', '))</script>
+
+== CSS 2 §10.6.7 prose-3: bottommost-is-not-the-last-2
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 50px; margin-bottom: 9px"></div><div class=x style="margin-top: -45px; height: 10px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-3: bottommost-is-not-the-last
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 50px"></div><div class=x style="margin-top: -45px; height: 10px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-3: bottommost-with-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 50px"></div><div class=x style="height: 10px; margin-bottom: -40px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 prose-8: float-behind-a-negative-bottom-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 50px"></div><div class=x style="height: 5px; margin-bottom: -30px"></div><div class=x style="float: left; width: 9px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 prose-8: float-behind-a-negative-top-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 50px"></div><div class=x style="height: 5px; margin-top: -40px"></div><div class=x style="float: left; width: 9px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 4: float-behind-blocks-above-the-top
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 5px; margin-top: -30px"></div><div class=x style="float: left; width: 9px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 4: float-between-margins
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 5px; margin-bottom: 20px"></div><div class=x style="float: left; width: 9px; height: 9px; "></div><div class=x style="height: 5px; margin-top: 30px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 rule 10: float-clear-negative-height
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="float: right; width: 200px; height: 50px; "></div><div class=x style="float: left; width: 50px; height: 10px; margin-bottom: -30px"></div><div class=x style="float: left; width: 9px; height: 9px; clear: left"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 prose-8: float-in-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 50px"></div><div class=x style="margin-top: -40px"><div class=x style="float: left; width: 9px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 2: float-negative-outer-width-alone
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="float: left; width: 50px; height: 50px; margin-left: 30px; margin-right: -100px"></div><div class=x style="float: left; width: 150px; height: 20px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 2: float-negative-outer-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 240px"><div class=x style="float: left; width: 100px; height: 10px; "></div><div class=x style="float: left; width: 50px; height: 50px; margin-right: -80px"></div><div class=x style="float: left; width: 150px; height: 20px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 7: float-negative-width-in-no-room
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px"><div class=x style="float: left; width: 130px; height: 10px; "></div><div class=x style="float: left; width: 20px; height: 9px; margin-right: -60px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: float-no-width-in-just-the-room
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px"><div class=x style="float: left; width: 100px; height: 10px; "></div><div class=x style="float: left; width: 0px; height: 9px; "></div><div class=x style="float: right; width: 0px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 7: float-no-width-in-no-room
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px"><div class=x style="float: left; width: 130px; height: 10px; "></div><div class=x style="float: left; width: 0px; height: 9px; "></div><div class=x style="float: right; width: 0px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-13: height-0-child
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 5px"></div><div class=x style="height: 0; margin: 3px 0 4px"><div class=x style="height: 10px; margin: 20px 0 30px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-13: height-0-empty-child-first
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 0; margin: 3px 0 4px"><div class=x style="margin: 20px 0 30px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-13: height-0-empty-child
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 5px"></div><div class=x style="height: 0; margin: 3px 0 4px"><div class=x style="margin: 20px 0 30px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-13: height-0-percent-empty-child
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 5px"></div><div class=x style="height: 0%; margin: 3px 0 4px"><div class=x style="margin: 20px 0 30px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-13: height-auto-empty-child
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 5px"></div><div class=x style="margin: 3px 0 4px"><div class=x style="margin: 20px 0 30px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-13: height-calc-0-empty
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 5px"></div><div class=x style="height: calc(1px + -1px); margin: 3px 0 40px"></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.3 list 1: last-child-of-a-block
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style=""><div class=x style="height: 50px"></div><div class=x style="margin-top: -45px; height: 10px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-12: max-height-0-child-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="max-height: 0"><div class=x style="height: 10px; margin-bottom: 20px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-12: max-height-child-margin-own
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="max-height: 5px; margin-bottom: 7px"><div class=x style="height: 10px; margin-bottom: 20px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-12: max-height-child-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="max-height: 5px"><div class=x style="height: 10px; margin-bottom: 20px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-12: max-height-just-the-content
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="max-height: 10px"><div class=x style="height: 10px; margin-bottom: 20px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-12: min-height-below-the-content
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="min-height: 4px"><div class=x style="height: 10px; margin-bottom: 20px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-12: min-height-child-margin-own
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="min-height: 50px; margin-bottom: 7px"><div class=x style="height: 10px; margin-bottom: 20px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-12: min-height-child-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="min-height: 50px"><div class=x style="height: 10px; margin-bottom: 20px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-13: min-height-empty-child-first
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="min-height: 6px"><div class=x style="margin: 20px 0 30px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-13: min-height-empty-child
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 5px"></div><div class=x style="min-height: 6px"><div class=x style="margin: 20px 0 30px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-12: min-height-just-the-content
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="min-height: 10px"><div class=x style="height: 10px; margin-bottom: 20px"></div></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §8.3.1 prose-13: min-height-no-child
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 5px"></div><div class=x style="min-height: 6px; margin: 20px 0 30px"></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-over-a-float-without-height-2
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="float: right; width: 50px; height: 20px; "></div><div class=x style="float: right; width: 160px; height: 0px; margin-top: 30px"></div><div class=x style="overflow: hidden; height: 60px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-over-a-float-without-height
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="float: right; width: 200px; height: 20px; "></div><div class=x style="float: left; width: 50px; height: 0px; "></div><div class=x style="overflow: hidden; width: 0; height: 60px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-3: topmost-is-not-the-first
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="height: 50px"></div><div class=x style="margin-top: -70px; height: 10px"></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-3: topmost-with-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 200px"><div class=x style="margin-top: -20px; height: 50px"></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §17.2.1, all child boxes of a column: children-of-columns
+<!DOCTYPE html><body><div id=t style='display: table'><div id=g style='display: table-column-group'><div id=c style='display: table-column'><i>x</i></div><b>y</b></div><div style='display: table-row'><div style='display: table-cell'>z</div></div></div><div style='display: table-column'><u>x</u></div><div style='display: table-column-group'><s>x</s></div><script>print([...document.querySelectorAll('#t *, u, s')].map((e) => e.localName + ' ' + e.getClientRects().length + ' ' + e.checkVisibility()).join(', '))</script>
+
+== CSS 2 §9.5.2 rule 10: clear-float-below-negative
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: left; width: 60px; height: 30px; margin-bottom: -50px"></div><div class=x style="float: right; width: 9px; height: 40px; "></div><div class=x style="float: left; width: 9px; height: 9px; clear: both"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Display 4 appendix B unbox-svg: contents-in-svg
+<!DOCTYPE html><body><svg id=o><g></g><text><tspan>a</tspan></text><use></use><rect width=5 height=5 /><defs></defs><a></a><svg></svg><symbol></symbol><marker></marker><path d='M0 0L5 5'/><image></image><foreignObject width=5 height=5></foreignObject><switch></switch><title></title></svg><math><mi>x</mi><mrow></mrow></math><script>for (const e of document.querySelectorAll('#o, #o *, math, math *')) { e.style.display = 'contents'; print(e.parentNode.localName + ' ' + e.localName + ': ' + getComputedStyle(e).display); e.style.display = ''; }</script>
+
+== CSS Display 4 §2.5 box-generation/prose-3, values of display on unusual elements: display-of-elements
+<!DOCTYPE html><body><script>for (const n of ['frameset', 'frame', 'audio', 'audio controls', 'rp', 'img', 'br', 'wbr', 'legend']) for (const v of ['none', 'inline', 'block', 'flex', 'table-cell', 'contents', 'inline-block', 'list-item']) { const e = document.createElement(n.split(' ')[0]); if (n.includes(' ')) e.controls = true; document.body.append(e); e.style.display = v; print(n + ' ' + v + ': ' + getComputedStyle(e).display + ' ' + e.getClientRects().length); e.remove(); }</script>
+
+== CSS Containment 2 §4 content-visibility/requirement-1: focus-of-what-is-in-them
+<!DOCTYPE html><body><script>for (const [n, more] of [['p'],['details'],['details open', (e) => { e.open = true; }],['div hidden', (e) => { e.style.contentVisibility = 'hidden'; }],['div auto', (e) => { e.style.contentVisibility = 'auto'; }],['div none', (e) => { e.style.display = 'none'; }],['div contents', (e) => { e.style.display = 'contents'; }],['canvas'],['option'],['textarea'],['object'],['audio'],['video'],['iframe'],['meter'],['br'],['col'],['button'],['select'],['select multiple', (e) => { e.multiple = true; }],['embed']]) { const e = document.createElement(n.split(' ')[0]); if (more) more(e); document.body.append(e); const i = document.createElement('i'); i.textContent = 'x'; i.tabIndex = 0; e.append(i); i.focus(); const b = i.getBoundingClientRect(); print(n + ': focus ' + (document.activeElement === i) + ', ' + i.getClientRects().length + ' boxes, wide ' + (b.width > 0) + ', high ' + (b.height > 0) + ', visible ' + i.checkVisibility()); e.remove(); }</script>
+
+== HTML §3.2.7, text of what is being rendered: innertext-of-what-is-in-them
+<!DOCTYPE html><body><script>for (const [n, more] of [['p'],['details'],['details open', (e) => { e.open = true; }],['div hidden', (e) => { e.style.contentVisibility = 'hidden'; }],['div auto', (e) => { e.style.contentVisibility = 'auto'; }],['div none', (e) => { e.style.display = 'none'; }],['div contents', (e) => { e.style.display = 'contents'; }],['canvas'],['option'],['textarea'],['object'],['audio'],['video'],['iframe'],['meter'],['br'],['col'],['button'],['select'],['select multiple', (e) => { e.multiple = true; }],['embed']]) { const e = document.createElement(n.split(' ')[0]); if (more) more(e); document.body.append(e); const i = document.createElement('i'); i.innerHTML = '<b style="display: none">x</b>y'; e.append(i); print(n + ': ' + i.innerText); e.remove(); }</script>
+
+== CSS 2 §9.5.1 rule 2: negative-height-beside
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: left; width: 60px; height: 10px; margin-bottom: -20px"></div><div class=x style="float: left; width: 60px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 2: no-height-beside
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: left; width: 60px; height: 0px; "></div><div class=x style="float: left; width: 60px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-2-and-3
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: left; width: 30px; height: 50px; "></div><div class=x style="float: right; width: 40px; height: 20px; "></div><div class=x style="float: left; width: 50px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 2: rule-2-negative-outer-width-right
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: right; width: 50px; height: 50px; margin-left: -70px"></div><div class=x style="float: right; width: 60px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 2: rule-2-negative-outer-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: left; width: 50px; height: 50px; margin-right: -70px"></div><div class=x style="float: left; width: 60px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-just-fits
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: right; width: 40px; height: 50px; "></div><div class=x style="float: left; width: 60px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-left-without-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: left; width: 0px; height: 50px; "></div><div class=x style="float: right; width: 150px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-negative-outer-width-2
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: left; width: 80px; height: 50px; "></div><div class=x style="float: right; width: 50px; height: 9px; margin-left: -40px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-negative-outer-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: right; width: 50px; height: 50px; margin-left: -70px"></div><div class=x style="float: left; width: 110px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-one-too-wide
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: right; width: 40px; height: 50px; "></div><div class=x style="float: left; width: 61px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-right-without-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: right; width: 0px; height: 50px; "></div><div class=x style="float: left; width: 150px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-wider-than-all
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: right; width: 40px; height: 50px; "></div><div class=x style="float: left; width: 161px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 5: rule-5-after-one-below
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: left; width: 60px; height: 50px; "></div><div class=x style="float: left; width: 60px; height: 9px; "></div><div class=x style="float: right; width: 20px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 7: rule-7-left-without-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: left; width: 0px; height: 50px; "></div><div class=x style="float: left; width: 150px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 7: rule-7-nothing-beside
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: left; width: 150px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-7-right-float-that-sticks-out
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: right; width: 150px; height: 50px; "></div><div class=x style="float: left; width: 10px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 7: rule-7-right-without-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 100px; margin-left: 200px"><div class=x style="float: right; width: 0px; height: 50px; "></div><div class=x style="float: right; width: 150px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== HTML §15.5.5 prose-5: skipped-contents
+<!DOCTYPE html><body style='margin: 0'><div id=a style='content-visibility: hidden'><div id=b style='height: 20px'></div></div><details id=c><summary id=s style='height: 9px; width: 50px'></summary><div id=d style='height: 30px'></div></details><div id=e style='height: 5px'></div><script>print([...'abcsde'].map((x) => { const r = document.getElementById(x).getBoundingClientRect(); return [x, r.x, r.y, r.width, r.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-block-below-one-that-ends-above-the-top
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="margin-top: -60px"><div class=x style="float: left; width: 50px; height: 20px; "></div><div class=x style="height: 5px"></div><div class=x style="clear: left; height: 9px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-10: clear-block-with-a-negative-margin-no-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="clear: left; height: 9px; margin-top: -10px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-block-with-a-negative-margin-other-side
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 50px; height: 10px; margin-top: -40px"></div><div class=x style="clear: left; height: 9px; margin-top: -10px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-block-with-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 10px; margin-top: -40px"></div><div class=x style="clear: left; height: 9px; margin-top: -10px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 rule 10: clear-float-that-ends-above-the-top
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="margin-top: -60px"><div class=x style="float: left; width: 50px; height: 20px; "></div><div class=x style="height: 5px"></div><div class=x style="float: left; width: 9px; height: 9px; clear: left"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-root-below-one-that-ends-above-the-top
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="margin-top: -60px"><div class=x style="float: left; width: 50px; height: 20px; "></div><div class=x style="height: 5px"></div><div class=x style="clear: left; height: 9px; overflow: hidden"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 7: no-width-at-the-root
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 0; margin-left: 100px"><div class=x style="float: left; width: 0px; height: 40px; "></div><div class=x style="float: right; width: 30px; height: 9px; "></div><div class=x style="float: left; width: 30px; height: 9px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 7: no-width-inside-behind-one-of-no-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="width: 0"><div class=x style="float: left; width: 0px; height: 40px; "></div><div class=x style="float: right; width: 30px; height: 9px; "></div><div class=x style="float: left; width: 30px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: no-width-inside
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 50px; height: 40px; "></div><div class=x style="width: 0"><div class=x style="float: left; width: 0px; height: 9px; "></div><div class=x style="float: left; width: 30px; height: 9px; "></div><div class=x style="float: right; width: 0px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-in-a-block-of-no-width-beside-a-right-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 20px; height: 9px; "></div><div class=x style="width: 0"><div class=x style="overflow: hidden; width: 30px; height: 5px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-in-a-block-of-no-width-with-its-own
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 20px; height: 9px; "></div><div class=x style="width: 0"><div class=x style="overflow: hidden; width: 30px; height: 5px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-in-a-block-of-no-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 20px; height: 9px; "></div><div class=x style="width: 0"><div class=x style="overflow: hidden; height: 5px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-with-edges-and-a-negative-margin-2
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 270px; height: 9px; "></div><div class=x style="overflow: hidden; padding: 0 10px; margin-right: -11px; height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-with-edges-and-a-negative-margin-3
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 270px; height: 9px; "></div><div class=x style="overflow: hidden; padding: 0 10px; margin-left: -11px; height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-with-edges-and-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 270px; height: 9px; "></div><div class=x style="overflow: hidden; padding: 0 10px; margin-right: -9px; height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-with-edges-in-just-the-room
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 280px; height: 9px; "></div><div class=x style="overflow: hidden; padding: 0 10px; height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-with-edges-in-too-little-room
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 281px; height: 9px; "></div><div class=x style="overflow: hidden; padding: 0 10px; height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 2: rule-2-left-float-further-out
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 40px; "></div><div class=x style="width: 100px; margin-left: 80px"><div class=x style="float: left; width: 60px; height: 9px; "></div><div class=x style="float: left; width: 60px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-left-float-further-out-too-wide
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 40px; "></div><div class=x style="width: 100px; margin-left: 200px"><div class=x style="float: right; width: 260px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-right-float-further-out-too-wide
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 50px; height: 40px; "></div><div class=x style="width: 100px"><div class=x style="float: left; width: 260px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-right-float-further-out
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 50px; height: 40px; "></div><div class=x style="width: 100px"><div class=x style="float: left; width: 160px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 4: rule-4-after-margins-in-a-nested-block
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style=""><div class=x style="margin-top: 20px"></div><div class=x style="float: left; width: 9px; height: 9px; "></div><div class=x style="height: 5px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 4: rule-4-first-in-a-nested-block-with-margins
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="height: 5px"></div><div class=x style="margin-top: 20px"><div class=x style="float: left; width: 9px; height: 9px; "></div><div class=x style="margin-top: 30px; height: 5px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 5: rule-5-block-before-in-another-block
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="height: 20px"></div><div class=x style="float: left; width: 9px; height: 9px; "></div><div class=x style="height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 7: rule-7-left-float-further-out-fits
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 40px; "></div><div class=x style="width: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 7: rule-7-left-float-further-out
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 40px; "></div><div class=x style="width: 100px"><div class=x style="float: left; width: 70px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-negative-height-and-the-first-child
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="margin-top: 20px"><div class=x style="float: left; width: 50px; height: 10px; margin-top: -40px"></div><div class=x style="height: 9px; margin-top: -10px; clear: left"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-negative-height-below-the-top-2
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="height: 20px"></div><div class=x style="float: left; width: 50px; height: 10px; margin-top: -15px"></div><div class=x style="height: 9px; margin-top: -10px; clear: left"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-negative-height-below-the-top
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="height: 20px"></div><div class=x style="float: left; width: 50px; height: 10px; margin-top: -40px"></div><div class=x style="height: 9px; margin-top: -10px; clear: left"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-negative-height-from-outside-2
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 10px; margin-top: -40px"></div><div class=x style="border-top: 20px solid; margin-top: -15px"><div class=x style="height: 9px; margin-top: -10px; clear: left"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-negative-height-from-outside
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 10px; margin-top: -40px"></div><div class=x style="border-top: 7px solid"><div class=x style="height: 9px; margin-top: -10px; clear: left"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-negative-height-in-a-nested-block
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="border-top: 7px solid"><div class=x style="float: left; width: 50px; height: 10px; margin-top: -40px"></div><div class=x style="height: 9px; margin-top: -10px; clear: left"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-negative-height-that-ends-below-the-top
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 300px; height: 30px; "></div><div class=x style="float: left; width: 50px; height: 10px; margin-top: -15px"></div><div class=x style="height: 9px; clear: left"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-4: clear-zero-height-and-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 0px; "></div><div class=x style="height: 9px; margin-top: -10px; clear: left"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.3.5 prose-3: max-content-block-with-clear
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="float: right; width: 30px; height: 5px; "></div><div class=x style="clear: left; width: 20px; height: 5px"></div><div class=x style="float: left; width: 70px; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.3.5 prose-3: max-content-clear-both
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="float: right; width: 30px; height: 5px; "></div><div class=x style="float: left; width: 60px; height: 5px; clear: both"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.3.5 prose-3: max-content-clear-left
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="float: right; width: 30px; height: 5px; "></div><div class=x style="float: left; width: 60px; height: 5px; clear: left"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.3.5 prose-3: max-content-floats-in-a-block
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style=""><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="float: left; width: 40px; height: 5px; "></div></div><div class=x style="float: left; width: 70px; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.3.5 prose-3: max-content-root-with-clear
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="float: left"><div class=x style="float: left; width: 50px; height: 5px; "></div><div class=x style="float: right; width: 30px; height: 5px; "></div><div class=x style="clear: left; display: flow-root; width: 90px; height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-beside-a-float-of-no-height
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 0px; "></div><div class=x style="overflow: hidden; height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-beside-a-float-of-no-width-itself
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 0px; height: 9px; margin-right: 100px; margin-left: -100px"></div><div class=x style="overflow: hidden; height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-beside-a-float-of-no-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 0px; height: 9px; margin-right: 100px"></div><div class=x style="overflow: hidden; height: 5px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-of-no-height-above-a-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="height: 9px"></div><div class=x style="float: left; width: 50px; height: 9px; margin-top: 5px"></div><div class=x style="overflow: hidden; height: 0"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: root-of-no-height-beside-a-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 0"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-left-float-at-the-edge
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 200px; height: 40px; "></div><div class=x style="width: 100px; margin-left: 200px"><div class=x style="float: right; width: 160px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-left-float-one-inside
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 201px; height: 40px; "></div><div class=x style="width: 100px; margin-left: 200px"><div class=x style="float: right; width: 160px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-right-float-at-the-edge-fits
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 200px; height: 40px; "></div><div class=x style="width: 100px"><div class=x style="float: left; width: 100px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-right-float-at-the-edge
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 200px; height: 40px; "></div><div class=x style="width: 100px"><div class=x style="float: left; width: 160px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-right-float-of-no-width-outside
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 0px; height: 40px; margin-right: 200px"></div><div class=x style="width: 100px"><div class=x style="float: left; width: 160px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-right-float-one-inside
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 201px; height: 40px; "></div><div class=x style="width: 100px"><div class=x style="float: left; width: 160px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: rule-3-right-float-outside-beside-a-left-one
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 50px; height: 40px; "></div><div class=x style="width: 100px"><div class=x style="float: left; width: 20px; height: 30px; "></div><div class=x style="float: left; width: 80px; height: 9px; "></div><div class=x style="float: left; width: 260px; height: 9px; "></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-a-lower-wider-float-short
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="float: left; width: 260px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; height: 9px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-a-lower-wider-float-with-a-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="float: left; width: 260px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; height: 30px; width: 100px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-a-lower-wider-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="float: left; width: 260px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; height: 30px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-auto-margin-left-and-a-right-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="float: right; width: 40px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 100px; margin: 0 60px 0 auto"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-auto-margin-left
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="float: right; width: 40px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 100px; margin-left: auto"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-auto-margin-right
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="float: right; width: 40px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 100px; margin-right: auto"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-auto-margins-two-floats
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="float: right; width: 40px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 100px; margin: 0 auto"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-auto-margins
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 100px; margin: 0 auto"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-auto-no-room
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 300px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-auto-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-float-wider-than-all-no-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 310px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 0"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-float-wider-than-all
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 310px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-higher-when-narrower
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="float: left; width: 260px; height: 9px; "></div><div class=x style="overflow: hidden"><div style="float: left; width: 30px; height: 6px"></div><div style="float: left; width: 30px; height: 6px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-margin-at-the-other-side
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; margin-right: 70px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-margin-past-the-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; margin-left: 70px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-margin-under-the-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; margin-left: 30px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-max-width-centered
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; max-width: 100px; margin: 0 auto"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-min-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; min-width: 251px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-negative-margin-at-the-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; margin-left: -20px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-negative-margin-at-the-other-side
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; margin-right: -20px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-negative-margin-just-the-room
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 290px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; margin-right: -10px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-negative-margin-larger-than-the-room
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 290px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; margin-right: -11px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-no-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 300px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 0"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-percentage
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 50%"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-rtl-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px; direction: rtl"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="float: right; width: 40px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 100px; margin-right: 60px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-rtl-width-and-margin-past-the-edge
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px; direction: rtl"><div class=x style="float: right; width: 40px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 200px; margin-right: 150px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-rtl
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px; direction: rtl"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="float: right; width: 40px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 100px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-taller-than-the-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; height: 30px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-three-steps
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 20px; "></div><div class=x style="float: left; width: 260px; height: 20px; "></div><div class=x style="float: left; width: 280px; height: 20px; "></div><div class=x style="overflow: hidden; height: 5px; height: 50px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-two-floats
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="float: right; width: 40px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; "></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-width-and-margin-into-a-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="float: right; width: 40px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 200px; margin-left: 70px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-width-and-margin-past-the-edge
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 200px; margin-left: 150px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-width-and-right-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 200px; margin-right: 150px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-width-one-too-wide
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 251px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-width-that-just-fits
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 250px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: beside-width-with-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 9px; "></div><div class=x style="overflow: hidden; height: 5px; width: 251px; margin-right: -20px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: left-float-below-and-a-right-one
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 40px; height: 20px; margin: 0"></div><div class=x style="float: left; width: 30px; height: 20px; margin: 30px 0 0 0"></div><div class=x style="overflow: hidden; height: 60px; width: 50px; margin: 0 0 0 -60px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: left-float-below-auto
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 30px; height: 20px; margin: 30px 0 0 0"></div><div class=x style="overflow: hidden; height: 60px; margin: 0 0 0 -60px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: left-float-below-no-negative
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 30px; height: 20px; margin: 30px 0 0 0"></div><div class=x style="overflow: hidden; height: 60px; width: 50px; margin: 0"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: left-float-below-past-the-box
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 30px; height: 20px; margin: 30px 0 0 200px"></div><div class=x style="overflow: hidden; height: 60px; width: 50px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: left-float-below-past-the-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 30px; height: 20px; margin: 30px 0 0 0"></div><div class=x style="overflow: hidden; height: 60px; width: 50px; margin: 0 0 0 40px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: left-float-below
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 30px; height: 20px; margin: 30px 0 0 0"></div><div class=x style="overflow: hidden; height: 60px; width: 50px; margin: 0 0 0 -60px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: right-float-below-past-the-box-negative
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 30px; height: 20px; margin: 30px 0 0 0"></div><div class=x style="overflow: hidden; height: 60px; width: 50px; margin: 0 0 0 -60px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: right-float-below-past-the-box
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 30px; height: 20px; margin: 30px 0 0 0"></div><div class=x style="overflow: hidden; height: 60px; width: 50px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: right-float-below
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 170px; height: 20px; margin: 30px 0 0 0"></div><div class=x style="overflow: hidden; height: 60px; width: 50px; margin: 0 0 0 -60px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: right-float-beside-no-negative
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 170px; height: 20px; margin: 0"></div><div class=x style="overflow: hidden; height: 60px; width: 50px; margin: 0"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: right-float-beside
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 170px; height: 20px; margin: 0"></div><div class=x style="overflow: hidden; height: 60px; width: 50px; margin: 0 0 0 -60px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2, a lower float on the way: with-a-left-float-only
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 30px; height: 10px; margin: 30px 5px -20px 0px"></div><div class=x style="overflow: hidden; height: 60px; width: 50px; margin: -10px 10px 0 -60px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2, a margin below 0 past the edge: without-the-left-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 170px; height: 20px; margin: -20px 0px 0px -5px"></div><div class=x style="overflow: hidden; height: 60px; width: 50px; margin: -10px 10px 0 -60px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Display 4 appendix B unbox-svg: contents-in-svg-2
+<!DOCTYPE html><body><svg id=o><defs><symbol id=s><g></g></symbol><linearGradient></linearGradient><clipPath></clipPath><mask></mask><pattern></pattern></defs><foo></foo><text><a>x</a><textPath>y</textPath><foo>z</foo></text><desc></desc><metadata></metadata><view></view><style></style><animate></animate><circle></circle><use href='#s'></use></svg><script>for (const e of document.querySelectorAll('#o *')) { e.style.display = 'contents'; print(e.parentNode.localName + ' ' + e.localName + ': ' + getComputedStyle(e).display); e.style.display = ''; }</script>
+
+== CSS 2 §9.5.1 rule 3: float-beside-a-right-one-of-no-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style='display: flow-root; width: 0; margin-left: 200px'><div class=x style='float: right; width: 0; height: 40px'></div><div class=x style='float: left; width: 10px; height: 9px'></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 7: no-width-float-beside-a-left-one
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style='display: flow-root; width: 0; margin-left: 200px'><div class=x style='float: left; width: 100px; height: 40px'></div><div class=x style='float: right; width: 0; height: 9px'></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.1 rule 3: no-width-float-beside-a-right-one
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style='display: flow-root; width: 0; margin-left: 200px'><div class=x style='float: right; width: 100px; height: 40px'></div><div class=x style='float: left; width: 0; height: 9px'></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-17: clearance-behind-a-float-at-the-top
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style='display: flow-root; width: 200px'><div class=x style='float: left; width: 100px; height: 50px'></div><div class=x style='clear: left; margin-top: 200px; height: 5px'></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-17: clearance-behind-an-adjoining-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style='width: 200px'><div class=x style='float: left; width: 100px; height: 50px'></div><div class=x style='clear: left; margin-top: 200px; height: 5px'></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5.2 prose-17: clearance-between-margins
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style='display: flow-root; width: 200px'><div class=x style='height: 5px; margin-bottom: 20px'></div><div class=x style='float: left; width: 100px; height: 30px'></div><div class=x style='clear: left; margin-top: 40px; height: 5px'></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS Display 4 §2.8 root/prose-1: contents-on-the-root
+<!DOCTYPE html><style>html { display: contents } body { margin: 0 }</style><div class=x style='height: 9px'></div><script>print(getComputedStyle(document.documentElement).display, document.documentElement.getClientRects().length)</script>
+
+== CSS 2 §9.5.1 requirement-2: float-on-the-root-right
+<!DOCTYPE html><style>html { float: right; width: 200px } body { margin: 0 }</style><div class=x style='height: 9px'></div><script>print([...document.querySelectorAll('html, body, .x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', getComputedStyle(document.documentElement).float)</script>
+
+== CSS 2 §9.5.1 requirement-2: float-on-the-root
+<!DOCTYPE html><style>html { float: left } body { margin: 0 }</style><div class=x style='width: 100px; height: 9px'></div><script>print([...document.querySelectorAll('html, body, .x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '), '|', getComputedStyle(document.documentElement).float)</script>
+
+== CSS Display 4 §2.8 root/prose-1: flow-root-on-the-root
+<!DOCTYPE html><style>html { display: flow-root } body { margin: 0 }</style><div class=x style='height: 9px'></div><script>print(getComputedStyle(document.documentElement).display, document.documentElement.getClientRects().length)</script>
+
+== CSS Display 4 §2.8 root/prose-1: inline-block-on-the-root
+<!DOCTYPE html><style>html { display: inline-block } body { margin: 0 }</style><div class=x style='height: 9px'></div><script>print(getComputedStyle(document.documentElement).display, document.documentElement.getClientRects().length)</script>
+
+== CSS Display 4 §2.8 root/prose-1: inline-on-the-root
+<!DOCTYPE html><style>html { display: inline } body { margin: 0 }</style><div class=x style='height: 9px'></div><script>print(getComputedStyle(document.documentElement).display, document.documentElement.getClientRects().length)</script>
+
+== CSS 2 §9.7 item 4: list-item-on-the-root
+<!DOCTYPE html><style>html { display: list-item; list-style: none } body { margin: 0 }</style><div class=x style='height: 9px'></div><script>print(getComputedStyle(document.documentElement).display, document.documentElement.getClientRects().length)</script>
+
+== CSS Display 4 §2.5 valdef-display-none: none-on-the-root
+<!DOCTYPE html><style>html { display: none } body { margin: 0 }</style><div class=x style='height: 9px'></div><script>print(getComputedStyle(document.documentElement).display, document.documentElement.getClientRects().length)</script>
+
+== CSS Display 4 §2.8 root/prose-1: table-cell-on-the-root
+<!DOCTYPE html><style>html { display: table-cell } body { margin: 0 }</style><div class=x style='height: 9px'></div><script>print(getComputedStyle(document.documentElement).display, document.documentElement.getClientRects().length)</script>
+
+== CSS 2 §9.5 requirement-2: inside-and-outside
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 40px; "></div><div class=x style="margin-left: 100px"><div class=x style="float: left; width: 20px; height: 40px; "></div><div class=x style="overflow: hidden; height: 5px; margin-left: -80px; width: 30px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: lower-float-that-it-no-longer-reaches
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 150px; height: 10px; margin-top: 20px"></div><div class=x style="overflow: hidden; "><div style="padding-top: 10%"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: lower-floats-all-at-once
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 50px; height: 10px; margin-top: 10px"></div><div class=x style="float: right; width: 100px; height: 30px; margin-top: 12px"></div><div class=x style="overflow: hidden; "><div style="padding-top: 10%"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: lower-floats-that-narrow-it-past-the-second
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 150px; height: 10px; margin-top: 10px"></div><div class=x style="float: right; width: 20px; height: 30px; margin-top: 20px"></div><div class=x style="overflow: hidden; "><div style="padding-top: 10%"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: lower-floats-the-first-is-enough
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 50px; height: 10px; margin-top: 20px"></div><div class=x style="float: right; width: 100px; height: 30px; margin-top: 28px"></div><div class=x style="overflow: hidden; "><div style="padding-top: 10%"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: outside-left-float-at-the-edge
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 40px; "></div><div class=x style="margin-left: 50px"><div class=x style="overflow: hidden; height: 5px; margin-left: -20px; width: 30px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: outside-left-float-of-a-block-without-width
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 40px; "></div><div class=x style="width: 0; margin-left: 50px"><div class=x style="overflow: hidden; height: 5px; margin-left: -20px; width: 30px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: outside-left-float-under-a-negative-margin-auto
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 40px; "></div><div class=x style="margin-left: 100px"><div class=x style="overflow: hidden; height: 5px; margin-left: -80px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: outside-left-float-under-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 40px; "></div><div class=x style="margin-left: 100px"><div class=x style="overflow: hidden; height: 5px; margin-left: -80px; width: 30px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: outside-lower-float
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 50px; height: 40px; margin-top: 3px"></div><div class=x style="margin-left: 100px"><div class=x style="overflow: hidden; height: 5px; margin-left: -80px; width: 30px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: outside-right-float-under-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 50px; height: 40px; "></div><div class=x style="width: 100px"><div class=x style="overflow: hidden; height: 5px; margin-right: -170px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §9.5 requirement-2: outside-right-float-under-a-wide-box
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: right; width: 50px; height: 40px; "></div><div class=x style="width: 100px"><div class=x style="overflow: hidden; height: 5px; width: 260px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-4: height-float-of-negative-height-alone
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="float: left; width: 10px; margin: -4px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-4: height-float-of-negative-height-behind-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="height: 15px; margin-bottom: -12px"></div><div class=x style="float: left; width: 10px; margin: -4px"></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-4: height-float-of-negative-height-by-its-bottom-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="margin-bottom: -12px"><div class=x style="height: 15px"></div><div class=x style="float: left; width: 10px; height: 2px; margin: 4px 0 -8px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-4: height-float-of-negative-height-past-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="margin-bottom: -12px"><div class=x style="height: 15px"></div><div class=x style="float: left; width: 10px; margin: -4px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-4: height-float-of-negative-height-that-has-a-height
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="margin-bottom: -12px"><div class=x style="height: 15px"></div><div class=x style="float: left; width: 10px; height: 2px; margin-top: -4px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-4: height-float-of-no-height-past-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="margin-bottom: -12px"><div class=x style="height: 15px"></div><div class=x style="float: left; width: 10px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-4: height-float-with-a-height-above-the-end
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="margin-bottom: -2px"><div class=x style="height: 15px"></div><div class=x style="float: left; width: 10px; height: 5px; margin-top: -6px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>
+
+== CSS 2 §10.6.7 prose-4: height-float-with-a-height-past-a-negative-margin
+<!DOCTYPE html><style>body { margin: 0 }</style><div class=x style="display: flow-root; width: 300px; margin-left: 100px"><div class=x style="margin-bottom: -12px"><div class=x style="height: 15px"></div><div class=x style="float: left; width: 10px; height: 5px"></div></div></div><script>print([...document.querySelectorAll('.x')].map((e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }).join(' | '))</script>

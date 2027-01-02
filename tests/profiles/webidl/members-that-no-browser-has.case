@@ -3,10 +3,11 @@
 # `SVGSVGElement` includes `WindowEventHandlers` (SVG 2 §5.13.2), so it has `onafterprint`. No browser has any of them. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Dec 31 2026.
 # `WebAssembly.namespaceInstance` gives the instance behind the namespace of a module (WebAssembly's proposal for ECMAScript modules, The WebAssembly Namespace). None has it, Jan 1 2027. Nor has one
 # `CSS.elementSources` (CSS Images 4 §2.7.2) or `fontNamedInstance` in the descriptors of a font (CSS Fonts 4 §12.1); Chromium has no such interface at all.
+# Nor has one `getBoxQuads()` (CSSOM View 1 §11.1), `scrollParent` (§7), `navigator.preferences` with its interfaces (Media Queries 5 §13.1) or `CSSCustomMediaRule` (§10), Jan 2 2027.
 
-["onclose" in MessagePort.prototype, "controls" in HTMLImageElement.prototype, typeof SVGUseElementShadowRoot, "onafterprint" in SVGSVGElement.prototype, "namespaceInstance" in WebAssembly, "elementSources" in CSS, typeof CSSFontFaceDescriptors === "function" && "fontNamedInstance" in CSSFontFaceDescriptors.prototype].join()
+["onclose" in MessagePort.prototype, "controls" in HTMLImageElement.prototype, typeof SVGUseElementShadowRoot, "onafterprint" in SVGSVGElement.prototype, "namespaceInstance" in WebAssembly, "elementSources" in CSS, typeof CSSFontFaceDescriptors === "function" && "fontNamedInstance" in CSSFontFaceDescriptors.prototype, "getBoxQuads" in Document.prototype, "getBoxQuads" in Element.prototype, "getBoxQuads" in Text.prototype, "scrollParent" in HTMLElement.prototype, "preferences" in Navigator.prototype, typeof PreferenceManager, typeof PreferenceObject, typeof CSSCustomMediaRule].join()
 
 standard:
-"true,true,function,true,true,true,true"
+"true,true,function,true,true,true,true,true,true,true,true,true,function,function,function"
 chromium, firefox, webkit:
-"false,false,undefined,false,false,false,false"
+"false,false,undefined,false,false,false,false,false,false,false,false,false,undefined,undefined,undefined"

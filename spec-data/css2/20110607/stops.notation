@@ -1,0 +1,355 @@
+# Where the layout stops because something isn't written yet. Each stop has a name, which a run gives when it ends there, so that nothing is passed over in silence and a page says what it needs.
+
+helper 9.1: a stop by its name for everything that an element asks for and that these steps have no answer to (spec 002 FR13): the first one ends the run
+
+  operation StopAtWhatTheLayoutLacks(element)
+    if element.[[node document]].[[mode]] is "quirks" then perform StopAtWhatIsNotWritten("quirks mode")
+    perform StopAtWhatHTMLRendersInItsOwnWay(element)
+    for each name in WhatTheCascadeHasPassedOver(element) do perform StopAtWhatIsNotWritten(name)
+    for each one in TheDeclarationsThatApplyTo(element)
+      if IsAPropertyWithoutAnAnswer(one.[[property]]) is true then
+        if IsTheInitialValue(TheComputedValueOf(element, one.[[property]]), one.[[property]], element) is false then perform StopAtWhatIsNotWritten(one.[[property]])
+    return StopAtAValueThatIsNotRead(element)
+
+helper 9.1: Bookkeeping for the stops: a property that the table `layout-properties` doesn't have, and that some browser has
+
+  operation IsAPropertyWithoutAnAnswer(property)
+    if StartsWith(property, "--") is true or #isInTable(~layout-properties~, "Name", property) then return false
+    if WhoKnowsAProperty(property) is ~a text~ then return false
+    return true
+
+helper 9.1: Bookkeeping for the stops: whether a computed value is that of the initial value. What can't be compared counts as another one
+
+  operation IsTheInitialValue(value, property, element)
+    return AreEqualInCSS(value, TheComputedValueByItsLine(TheInitialValueFor(property), element, property))
+
+helper 9.1: Bookkeeping for the stops: two values that are the same in all their parts
+
+  operation AreEqualInCSS(a, b)
+    if a is a List and b is a List then
+      if #listLength(a) is not #listLength(b) then return false
+      for each i in IndicesOf(a)
+        if AreEqualInCSS(a[i], b[i]) is false then return false
+      return true
+    if a is a List and #listLength(a) = 1 then return AreEqualInCSS(a[0], b)
+    if b is a List and #listLength(b) = 1 then return AreEqualInCSS(a, b[0])
+    if a is a dimension and b is a dimension then
+      if a.[[value]] = b.[[value]] and (a.[[unit]] is b.[[unit]] or a.[[value]] = 0) then return true else return false
+    if a is a percentage and b is a percentage then
+      if a.[[percentage]] = b.[[percentage]] then return true else return false
+    if a is a mathematical value and b is a mathematical value then
+      if a = b then return true else return false
+    if a is b then return true else return false
+
+helper 9.1: stops by their names for values of the properties that are read, where these steps have only some of them
+
+  operation StopAtAValueThatIsNotRead(element)
+    let position = TheComputedValueOf(element, "position")
+    if position is ~absolute~ or position is ~fixed~ then return StopAtWhatIsNotWritten("position: absolute")
+    if position is not ~static~ then
+      for each side in « "top", "right", "bottom", "left" »
+        if TheComputedValueOf(element, side) is not ~auto~ then perform StopAtWhatIsNotWritten("position: relative")
+    for each property in « "column-count", "column-width" »
+      if IsJustTheKeyword(TheComputedValueOf(element, property), ~auto~) is false then perform StopAtWhatIsNotWritten(property)
+    if IsJustTheKeyword(TheComputedValueOf(element, "column-span"), ~none~) is false then perform StopAtWhatIsNotWritten("column-span")
+    if IsJustTheKeyword(TheComputedValueOf(element, "align-content"), ~normal~) is false then perform StopAtWhatIsNotWritten("align-content")
+    if TheComputedValueOf(element, "writing-mode") is not ~horizontal-tb~ then perform StopAtWhatIsNotWritten("writing-mode")
+    if HasSizeContainment(TheComputedValueOf(element, "contain")) is true then perform StopAtWhatIsNotWritten("contain: size")
+    if TheDisplayTypeIn(TheComputedValueOf(element, "display")).[[list item]] is true and HasAMarkerWithContent(element) is true then perform StopAtWhatIsNotWritten("::marker")
+    return ~unused~
+
+helper 9.1: “The value turns on size containment for the element” (`size`), “This value turns on inline-size containment” (`inline-size`), and `strict`, which “computes to size layout paint style” (CSS Containment 3, 2)
+
+  operation HasSizeContainment(value)
+    if value is a List then
+      if some one in value satisfies (HasSizeContainment(one) is true) then return true else return false
+    if value is one of (~size~, ~inline-size~, ~strict~) then return true else return false
+
+helper 9.1: whether the marker of a list item can have any contents by CSS Lists 3, 3.2: with `list-style-image: none` “the element has no marker image”, and with `list-style-type: none` it “has no marker string”
+
+  operation HasAMarkerWithContent(element)
+    if IsJustTheKeyword(TheComputedValueOf(element, "list-style-type"), ~none~) is true and IsJustTheKeyword(TheComputedValueOf(element, "list-style-image"), ~none~) is true then return false
+    return true
+
+helper 9.1: stops by their names for the elements that HTML's section “Rendering” lays out in words (§15.3.3, §15.3.11, §15.3.12, §15.5 and §15.6), and for the focus that `autofocus` gives
+
+  operation StopAtWhatHTMLRendersInItsOwnWay(element)
+    if element.[[namespace]] is not "http://www.w3.org/1999/xhtml" then return ~unused~
+    let name = element.[[local name]]
+    if name is one of ("details", "fieldset", "legend", "marquee", "button", "input", "select", "textarea", "meter", "progress", "center", "frameset", "frame") then return StopAtWhatIsNotWritten(ConcatenationOf(« "<", name, ">" »))
+    if name is "div" and HasContentAttribute(element, "align") is true then return StopAtWhatIsNotWritten("<div align>")
+    if name is "hr" then
+      for each attribute in « "color", "noshade", "size", "width" »
+        if HasContentAttribute(element, attribute) is true then perform StopAtWhatIsNotWritten(ConcatenationOf(« "<hr ", attribute, ">" »))
+    if HasContentAttribute(element, "autofocus") is true then return StopAtWhatIsNotWritten("autofocus")
+    return ~unused~
+
+helper 9.1: the properties that the layout knows. “read” is one whose value these steps use, or stop at. “paints” is one that changes how a box looks and not where it is. “lines” is one for the lines of a text, where these steps stop anyway. “beside another” is one that has an effect only where another property, or the kind of box that another one makes, stops them. A property that isn't here stops them as soon as an element has another value than the initial one. None but those that are read moved a box in Chromium 159.0.8154.112, Firefox 162.0.2 or WebKit 2413, when each was set to some 60 values on nine elements of a page without text
+
+  table layout-properties ("Name", "Kind")
+    "-webkit-text-fill-color" => "paints"
+    "-webkit-text-stroke-color" => "paints"
+    "-webkit-text-stroke-width" => "paints"
+    "accent-color" => "paints"
+    "align-content" => "read"
+    "align-items" => "beside another"
+    "align-self" => "beside another"
+    "alignment-baseline" => "lines"
+    "anchor-name" => "paints"
+    "animation-delay" => "beside another"
+    "animation-direction" => "beside another"
+    "animation-duration" => "beside another"
+    "animation-fill-mode" => "beside another"
+    "animation-iteration-count" => "beside another"
+    "animation-play-state" => "beside another"
+    "animation-timing-function" => "beside another"
+    "appearance" => "paints"
+    "backdrop-filter" => "paints"
+    "backface-visibility" => "paints"
+    "background-attachment" => "paints"
+    "background-blend-mode" => "paints"
+    "background-clip" => "paints"
+    "background-color" => "paints"
+    "background-image" => "paints"
+    "background-origin" => "paints"
+    "background-position-x" => "paints"
+    "background-position-y" => "paints"
+    "background-repeat" => "paints"
+    "background-size" => "paints"
+    "baseline-shift" => "lines"
+    "baseline-source" => "lines"
+    "block-size" => "read"
+    "border-block-end-color" => "paints"
+    "border-block-end-style" => "read"
+    "border-block-end-width" => "read"
+    "border-block-start-color" => "paints"
+    "border-block-start-style" => "read"
+    "border-block-start-width" => "read"
+    "border-bottom-color" => "paints"
+    "border-bottom-left-radius" => "paints"
+    "border-bottom-right-radius" => "paints"
+    "border-bottom-style" => "read"
+    "border-bottom-width" => "read"
+    "border-collapse" => "beside another"
+    "border-end-end-radius" => "paints"
+    "border-end-start-radius" => "paints"
+    "border-image-outset" => "paints"
+    "border-image-repeat" => "paints"
+    "border-image-slice" => "paints"
+    "border-image-source" => "paints"
+    "border-image-width" => "paints"
+    "border-inline-end-color" => "paints"
+    "border-inline-end-style" => "read"
+    "border-inline-end-width" => "read"
+    "border-inline-start-color" => "paints"
+    "border-inline-start-style" => "read"
+    "border-inline-start-width" => "read"
+    "border-left-color" => "paints"
+    "border-left-style" => "read"
+    "border-left-width" => "read"
+    "border-right-color" => "paints"
+    "border-right-style" => "read"
+    "border-right-width" => "read"
+    "border-spacing" => "beside another"
+    "border-start-end-radius" => "paints"
+    "border-start-start-radius" => "paints"
+    "border-top-color" => "paints"
+    "border-top-left-radius" => "paints"
+    "border-top-right-radius" => "paints"
+    "border-top-style" => "read"
+    "border-top-width" => "read"
+    "bottom" => "beside another"
+    "box-shadow" => "paints"
+    "box-sizing" => "read"
+    "caption-side" => "beside another"
+    "caret-color" => "paints"
+    "clear" => "read"
+    "clip" => "paints"
+    "clip-path" => "paints"
+    "color" => "paints"
+    "color-scheme" => "paints"
+    "column-count" => "read"
+    "column-fill" => "beside another"
+    "column-gap" => "beside another"
+    "column-rule-color" => "beside another"
+    "column-rule-style" => "beside another"
+    "column-rule-width" => "beside another"
+    "column-span" => "read"
+    "column-width" => "read"
+    "contain" => "read"
+    "container-name" => "paints"
+    "counter-increment" => "lines"
+    "counter-reset" => "lines"
+    "counter-set" => "lines"
+    "cursor" => "paints"
+    "direction" => "read"
+    "display" => "read"
+    "dominant-baseline" => "lines"
+    "empty-cells" => "beside another"
+    "filter" => "paints"
+    "flex-basis" => "beside another"
+    "flex-direction" => "beside another"
+    "flex-grow" => "beside another"
+    "flex-shrink" => "beside another"
+    "flex-wrap" => "beside another"
+    "float" => "read"
+    "font-family" => "read"
+    "font-feature-settings" => "lines"
+    "font-kerning" => "lines"
+    "font-language-override" => "lines"
+    "font-optical-sizing" => "lines"
+    "font-palette" => "lines"
+    "font-size" => "read"
+    "font-size-adjust" => "lines"
+    "font-style" => "lines"
+    "font-synthesis-position" => "lines"
+    "font-synthesis-small-caps" => "lines"
+    "font-synthesis-style" => "lines"
+    "font-synthesis-weight" => "lines"
+    "font-variant-alternates" => "lines"
+    "font-variant-caps" => "lines"
+    "font-variant-east-asian" => "lines"
+    "font-variant-emoji" => "lines"
+    "font-variant-ligatures" => "lines"
+    "font-variant-numeric" => "lines"
+    "font-variant-position" => "lines"
+    "font-variation-settings" => "lines"
+    "font-weight" => "lines"
+    "font-width" => "lines"
+    "forced-color-adjust" => "paints"
+    "grid-auto-columns" => "beside another"
+    "grid-auto-flow" => "beside another"
+    "grid-auto-rows" => "beside another"
+    "grid-column-end" => "beside another"
+    "grid-column-start" => "beside another"
+    "grid-row-end" => "beside another"
+    "grid-row-start" => "beside another"
+    "grid-template-areas" => "beside another"
+    "grid-template-columns" => "beside another"
+    "grid-template-rows" => "beside another"
+    "hanging-punctuation" => "lines"
+    "height" => "read"
+    "hyphenate-character" => "lines"
+    "hyphenate-limit-chars" => "lines"
+    "hyphens" => "lines"
+    "image-orientation" => "paints"
+    "image-rendering" => "paints"
+    "inline-size" => "read"
+    "inset-block-end" => "beside another"
+    "inset-block-start" => "beside another"
+    "inset-inline-end" => "beside another"
+    "inset-inline-start" => "beside another"
+    "isolation" => "paints"
+    "left" => "beside another"
+    "letter-spacing" => "lines"
+    "line-break" => "lines"
+    "line-height" => "lines"
+    "list-style-image" => "lines"
+    "list-style-position" => "lines"
+    "list-style-type" => "lines"
+    "margin-block-end" => "read"
+    "margin-block-start" => "read"
+    "margin-bottom" => "read"
+    "margin-inline-end" => "read"
+    "margin-inline-start" => "read"
+    "margin-left" => "read"
+    "margin-right" => "read"
+    "margin-top" => "read"
+    "mask-clip" => "paints"
+    "mask-composite" => "paints"
+    "mask-image" => "paints"
+    "mask-mode" => "paints"
+    "mask-origin" => "paints"
+    "mask-position" => "paints"
+    "mask-repeat" => "paints"
+    "mask-size" => "paints"
+    "max-block-size" => "read"
+    "max-height" => "read"
+    "max-inline-size" => "read"
+    "max-width" => "read"
+    "min-block-size" => "read"
+    "min-height" => "read"
+    "min-inline-size" => "read"
+    "min-width" => "read"
+    "mix-blend-mode" => "paints"
+    "object-fit" => "beside another"
+    "object-position" => "beside another"
+    "opacity" => "paints"
+    "order" => "beside another"
+    "orphans" => "lines"
+    "outline-color" => "paints"
+    "outline-offset" => "paints"
+    "outline-style" => "paints"
+    "outline-width" => "paints"
+    "overflow-block" => "read"
+    "overflow-inline" => "read"
+    "overflow-wrap" => "lines"
+    "overflow-x" => "read"
+    "overflow-y" => "read"
+    "overscroll-behavior-block" => "paints"
+    "overscroll-behavior-inline" => "paints"
+    "overscroll-behavior-x" => "paints"
+    "overscroll-behavior-y" => "paints"
+    "padding-block-end" => "read"
+    "padding-block-start" => "read"
+    "padding-bottom" => "read"
+    "padding-inline-end" => "read"
+    "padding-inline-start" => "read"
+    "padding-left" => "read"
+    "padding-right" => "read"
+    "padding-top" => "read"
+    "perspective-origin" => "beside another"
+    "pointer-events" => "paints"
+    "position" => "read"
+    "print-color-adjust" => "paints"
+    "quotes" => "lines"
+    "resize" => "paints"
+    "right" => "beside another"
+    "row-gap" => "beside another"
+    "ruby-align" => "lines"
+    "ruby-position" => "lines"
+    "scroll-behavior" => "paints"
+    "scroll-snap-align" => "paints"
+    "scroll-snap-stop" => "paints"
+    "scroll-snap-type" => "paints"
+    "scrollbar-color" => "paints"
+    "tab-size" => "lines"
+    "table-layout" => "beside another"
+    "text-align" => "lines"
+    "text-align-last" => "lines"
+    "text-combine-upright" => "lines"
+    "text-decoration-color" => "lines"
+    "text-decoration-line" => "lines"
+    "text-decoration-style" => "lines"
+    "text-decoration-thickness" => "lines"
+    "text-emphasis-color" => "lines"
+    "text-emphasis-position" => "lines"
+    "text-emphasis-style" => "lines"
+    "text-indent" => "lines"
+    "text-justify" => "lines"
+    "text-orientation" => "lines"
+    "text-overflow" => "lines"
+    "text-shadow" => "lines"
+    "text-transform" => "lines"
+    "text-underline-offset" => "lines"
+    "text-underline-position" => "lines"
+    "text-wrap-mode" => "lines"
+    "text-wrap-style" => "lines"
+    "top" => "beside another"
+    "touch-action" => "paints"
+    "transform-box" => "beside another"
+    "transform-origin" => "beside another"
+    "transform-style" => "beside another"
+    "unicode-bidi" => "lines"
+    "user-select" => "paints"
+    "view-transition-class" => "paints"
+    "view-transition-name" => "paints"
+    "visibility" => "paints"
+    "white-space-collapse" => "read"
+    "widows" => "lines"
+    "width" => "read"
+    "will-change" => "paints"
+    "word-break" => "lines"
+    "word-spacing" => "lines"
+    "writing-mode" => "read"
+    "z-index" => "paints"

@@ -1,0 +1,110 @@
+# The style sheets that HTML's section “Rendering” has (§15), at the level of the user agent, and the margins of `body`. The table `html-style-sheets` has their texts, and each applies as the words in front of it
+# say: for every document, as presentational hints, in quirks mode, or in a document of HTML.
+
+prose the-css-user-agent-style-sheet-and-presentational-hints: The CSS rules given in these subsections are, except where otherwise specified, expected to be used as part of the user-agent level style sheet defaults for all documents that contain HTML elements.
+
+  operation TheStyleSheetsOfTheUserAgentFor(document)
+    let out = « »
+    for each row in #tableRows(~html-style-sheets~)
+      let origin = TheOriginOfAStyleSheetOfHTML(row.[[Unit]], document)
+      if row.[[Unit]] is "hidden-elements/data-1" then
+        let ofTheAttribute = OnceForEachText("rules for the attribute hidden", row.[[Style sheet]], steps(return TheRulesForTheAttributeHidden(row.[[Style sheet]])))
+        let ofOthers = OnceForEachText("rules for other hidden elements", row.[[Style sheet]], steps(return TheRulesForOtherHiddenElements(row.[[Style sheet]])))
+        #append(user agent style sheet { [[unit]]: row.[[Unit]], [[origin]]: ~author presentational hint~, [[text]]: ofTheAttribute }, out)
+        #append(user agent style sheet { [[unit]]: row.[[Unit]], [[origin]]: origin, [[text]]: ofOthers }, out)
+      else if origin is not ~none~ then #append(user agent style sheet { [[unit]]: row.[[Unit]], [[origin]]: origin, [[text]]: row.[[Style sheet]] }, out)
+    #append(user agent style sheet { [[unit]]: "the-page/prose-1", [[origin]]: ~user agent~, [[text]]: "@namespace \"http://www.w3.org/1999/xhtml\"; body { margin: 8px }" }, out)
+    return out
+
+helper the-css-user-agent-style-sheet-and-presentational-hints: “The following rules are also expected to apply, as presentational hints”, “In quirks mode, the following rules are also expected to apply”, “In HTML documents, …” and the others by the words in front of them; ~none~ for one that applies to no element of this document. The sheets of `select` are for how it is rendered, and the second one of `details` for the tree that it has inside
+
+  operation TheOriginOfAStyleSheetOfHTML(unit, document)
+    if unit is one of ("flow-content-3/data-2", "phrasing-content-3/data-2", "lists/data-2", "tables-2/data-2", "the-hr-element-2/data-2", "attributes-for-embedded-content-and-images/data-1") then return ~author presentational hint~
+    if unit is one of ("flow-content-3/data-3", "lists/data-3", "tables-2/data-3", "form-controls/data-2", "images-3/data-2") then
+      if IsInQuirksMode(document) is true then return ~user agent~ else return ~none~
+    if unit is "tables-2/data-4" then
+      if IsAnHTMLDocument(document) is true then return ~user agent~ else return ~none~
+    if unit is "bidi-rendering/data-2" then
+      if document.[[encoding]] is "ISO-8859-8" then return ~user agent~ else return ~none~
+    if unit is "the-details-and-summary-elements/data-2" or unit is one of ("the-select-element-2/data-4", "the-select-element-2/data-5", "the-select-element-2/data-6") then return ~none~
+    return ~user agent~
+
+# The attribute `hidden` (§15.3.1).
+
+helper hidden-elements: the three rules of this style sheet that are about the attribute `hidden`, which stand together in it, behind its `@namespace`. Against the text, which has them “as part of the user-agent level style sheet defaults”, and as all three browsers have it, they are presentational hints, which `revert` takes away (DIFFERENCES.md)
+
+  operation TheRulesForTheAttributeHidden(sheet)
+    let first = StringIndexOf(sheet, "[hidden]", 0)
+    return #stringConcat(#substring(sheet, 0, StringIndexOf(sheet, ";", 0) + 1), #substring(sheet, first, StringIndexOf(sheet, "input[type=hidden i]", first)))
+
+helper hidden-elements: the other rules of this style sheet
+
+  operation TheRulesForOtherHiddenElements(sheet)
+    let first = StringIndexOf(sheet, "[hidden]", 0)
+    return #stringConcat(#substring(sheet, 0, first), #substringFrom(sheet, StringIndexOf(sheet, "input[type=hidden i]", first)))
+
+# The margins of `body` (§15.3.2).
+
+prose the-page: For each property in the table below, given a `body` element, the first attribute that exists maps to the pixel length property on the `body` element. If none of the attributes for a property are found, or if the value of the attribute that was found cannot be parsed successfully, then a default value of 8px is expected to be used for that property instead.
+
+  operation TheMarginOfABodyElement(body, property)
+    note "Gives ~none~ where the default value of 8px counts, which the style sheet of the user agent has."
+    for each tuple (from, name) in TheSourcesOfABodyMargin(body, property)
+      let attribute = AttributeWith(from, null, name)
+      if attribute is not null then
+        let value = RulesForParsingNonNegativeIntegers(attribute.[[value]])
+        if value is ~error~ then return ~none~
+        return value
+    return ~none~
+
+helper the-page: the rows of the table “Property”, “Source” for a property, in their order: which attribute of which element
+
+  operation TheSourcesOfABodyMargin(body, property)
+    let container = TheContainerFrameElementOf(body)
+    let (first, second) = « "marginwidth", "leftmargin" »
+    if property is one of ("margin-top", "margin-bottom") then set first = "marginheight"; set second = "topmargin"
+    let out = « « body, first », « body, second » »
+    if container is not null then #append(« container, first », out)
+    return out
+
+helper the-page: “container frame element”: the `frame` or `iframe` element that the document of a `body` element is shown in, or null
+
+  operation TheContainerFrameElementOf(body)
+    let navigable = NodeNavigable(body)
+    if navigable is null then return null
+    let container = navigable.[[container]]
+    if container is null or container.[[local name]] is not one of ("frame", "iframe") then return null
+    return container
+
+helper the-page: “then the user agent is expected to use the parsed value as a pixel length for a presentational hint” (§15.2): those that an element has by its attributes, as declarations: the margins of `body`
+
+  operation ThePresentationalHintsOf(element)
+    if IsAnHTMLElementNamed(element, "body") is false then return « »
+    let out = « »
+    for each property in « "margin-top", "margin-right", "margin-bottom", "margin-left" »
+      let margin = TheMarginOfABodyElement(element, property)
+      if margin is not ~none~ then #append(ADeclarationOfPixels(property, margin), out)
+    return out
+
+helper maps-to-the-pixel-length-property: Bookkeeping for declarations: one with a number of pixels
+
+  operation ADeclarationOfPixels(property, number)
+    return declaration { [[name]]: property, [[value]]: ParseAListOfComponentValues(#stringConcat(! ToString(#toNumber(number)), "px")), [[important]]: false, [[original text]]: null }
+
+# Replaced elements (§15.4.1).
+
+prose embedded-content-rendering-rules: When an `audio` element is not exposing a user interface, the user agent is expected to force its 'display' property to compute to 'none', irrespective of CSS rules.
+
+  operation IsForcedToComputeToNone(element)
+    if IsAnHTMLElementNamed(element, "audio") is true and HasContentAttribute(element, "controls") is false then return true else return false
+
+helper embedded-content-rendering-rules: whether an element of these is a replaced element: “The embed, iframe, and video elements are expected to be treated as replaced elements”, “A canvas element that represents embedded content”, “An object element that represents an image, plugin, or its content navigable”, “The audio element, when it is exposing a user interface”, an image that “represents an image”, and the button of an `input` in the state Image Button
+
+  operation IsReplacedByItsHTML(element)
+    if element.[[local name]] is one of ("iframe", "embed", "video", "canvas", "fencedframe") then return true
+    if element.[[local name]] is "audio" then return HasContentAttribute(element, "controls")
+    if element.[[local name]] is "input" then
+      let type = AttributeWith(element, null, "type")
+      if type is not null and IsAnASCIICaseInsensitiveMatch(type.[[value]], "image") is true then return true else return false
+    if element.[[local name]] is "img" then return DoesAnImageElementRepresentAnImage(element)
+    return DoesAnObjectElementShowItsResource(element)

@@ -564,6 +564,20 @@ def Live.new (R : Ready) (global : String) (features : Wasm.Features := {}) : Ex
   | .completion t context _ => if Nat.beq t n%"normal" then .ok { agent, context, store, state } else .error { why := "no realm: an error" }
   | context => .ok { agent, context, store, state }
 
+/-- Reads the style sheets that every document of HTML has. What they say depends on their texts alone and is kept with these (CSS Cascade 5, `kept.notation`), so a program for many pages begins each of them behind this, and every page shows the same as
+without it: the suite `pages` runs one of its topics in both ways. -/
+def readTheStyleSheets : Alg := operation n%"Page.ReadTheStyleSheets" [n%"context"] [
+  .act 1 .pushContext [var n%"context"],
+  .let_ 0x01FF n%"document" (.field (.field realm n%"GlobalObject") n%"associated Document"),
+  .forEach 2 n%"one" (.call n%"TheStyleSheetsOfTheUserAgentFor" [var n%"document"]) [
+    .let_ 0x0201 n%"sheet" (.call n%"TheStyleSheetWrittenAs" [.field (var n%"one") n%"text"]),
+    .forEach 0x0202 n%"rule" (.field (var n%"sheet") n%"rules") [
+      .if_ 0x020201 (.isA (var n%"rule") (.record n%"qualified rule")) [.forEach 0x02020100 n%"declaration" (.field (var n%"rule") n%"declarations") [.perform 0x0202010001 (.call n%"TheLonghandsGivenBy" [var n%"declaration"])]] [],
+      .if_ 0x020202 (.isA (var n%"rule") (.record n%"at rule")) [.if_ 0x02020200 (.is (.field (var n%"rule") n%"name") (text u%"media")) [
+        .perform 0x0202020000 (.call n%"DoesAMediaQueryListMatch" [.call n%"ParseAMediaQueryList" [.field (var n%"rule") n%"prelude"], var n%"document"])] []] []]],
+  .act 3 .removeContext [var n%"context"],
+  .return_ 4 unused]
+
 /-- What a page does next when nobody says otherwise: of the tasks that wait and of what runs in parallel and may go on, the one that was begun first, whatever its queue. When there is none, the clock moves to the next timer's
 time. Which queue goes next is “chosen in an implementation-defined manner” (HTML §8.1.7.3), and this is one of the orders that are allowed (`Web.State.offers`). -/
 def theNext (s : Web.State M) : Option Host.Choice :=

@@ -2,6 +2,7 @@ import Ecma.Gen.Es2026.Clauses.TypeConversion
 import Ecma.Gen.Es2026.Clauses.EcmascriptLanguageTypes
 import Web.CssSyntaxRun
 import Web.Gen.CssValues4.R20240312.Program
+import Web.Gen.CssCascade5.R20220113.Clauses.Kept
 import Web.Gen.CssColor.R20261217.Program
 import Web.Gen.Cssom1.R20210826.Program
 import Web.Gen.Svg2.R20261006.Program
@@ -64,7 +65,7 @@ def program : Machine.Program :=
   let numbers := [Ecma.Gen.Es2026.«ToString», Ecma.Gen.Es2026.«Number::toString»].map fun a => (a.id, a)
   let own := text.algs.toList.filter fun a => !(a.1 == n%"TheUsedLengthOfOne")
   let tables := .ofEntries (text.tables.toList ++ Web.Gen.CssColor.R20261217.program.tables.toList)
-  lower { text with tables := tables, algs := .ofEntries (language.map (fun a => (a.id, a)) ++ others ++ later ++ numbers ++ real ++ own ++ [lengthOfOne, written, between].map (fun a => (a.id, a))) } { parse := fun _ _ _ _ => .error .limit }
+  lower { text with tables := tables, algs := .ofEntries (language.map (fun a => (a.id, a)) ++ others ++ later ++ numbers ++ real ++ own ++ [Web.Gen.CssCascade5.R20220113.«OnceForEachText», lengthOfOne, written, between].map (fun a => (a.id, a))) } { parse := fun _ _ _ _ => .error .limit }
 
 /-- A rational number with at most four digits behind its point, and `~` in front when it has more. -/
 def decimal (q : Rat) : String :=

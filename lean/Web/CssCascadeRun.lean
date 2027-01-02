@@ -9,6 +9,7 @@ import Web.Gen.CssAnimations1.R20230302.Program
 import Web.Gen.CssBackgrounds4.R20251125.Program
 import Web.Gen.CssBorders.R20251216.Program
 import Web.Gen.CssBreak4.R20181218.Program
+import Web.Gen.CssConditional3.R20240815.Program
 import Web.Gen.CssFlexbox1.R20251014.Program
 import Web.Gen.CssFonts4.R20261203.Program
 import Web.Gen.CssGaps1.R20260624.Program
@@ -44,7 +45,16 @@ def stand : List Alg := [
   alg n%"TheStyleSheetsThatApplyAround" [n%"element"] [.return_ 1 (.field (v n%"element") n%"sheets")],
   alg n%"TheDeclarationsOfTheStyleAttributeOf" [n%"element"] [.return_ 1 (.field (v n%"element") n%"style")],
   alg n%"TheDeclaredValuesOfAnimationsOf" [n%"element"] [.return_ 1 (.field (v n%"element") n%"animated")],
+  -- The selectors of a case are tokens, which have no place in an index.
+  alg n%"TheRulesThatCanApplyTo" [n%"element", n%"sheet"] [.return_ 1 (.field (v n%"sheet") n%"rules")],
+  -- No selector of a case has a pseudo-element.
+  alg n%"NoteThePseudoElementsIn" [n%"selectors", n%"walk", n%"scope"] [.return_ 1 (.lit (.enum n%"unused"))],
+  -- A case has the value of its animation, and no property that says so.
+  alg n%"CanHaveAnAnimation" [n%"declarations"] [.return_ 1 (.lit (.bool true))],
   alg n%"ThePresentationalHintsOf" [n%"element"] [.return_ 1 (.list [])],
+  -- No case sets a logical property beside the physical one, and none asks for a property whose computed value is another than that of its value.
+  alg n%"ThePairedPropertyOf" [n%"property", n%"element"] [.return_ 1 (.lit .null)],
+  alg n%"TheComputedValueByItsLine" [n%"value", n%"element", n%"property"] [.return_ 1 (.call n%"TheComputedValueOfASpecifiedValue" [v n%"value", v n%"element", v n%"property"])],
   alg n%"TheNumberOfShadowTreesAround" [n%"element"] [.return_ 1 (.lit (.math 0 1))],
   alg n%"TheSelectorsOfAStyleRuleWithin" [n%"rule", n%"around", n%"isInAScope", n%"context"] [.return_ 1 (.field (v n%"rule") n%"prelude")],
   alg n%"IsAConditionalGroupRule" [n%"rule"] [.return_ 1 (.lit (.bool false))],
@@ -71,11 +81,9 @@ def stand : List Alg := [
   -- `sheets` has a List for each: the text, whether it is that of the shadow tree, and the origin.
   alg n%"Appending" [n%"item", n%"items"] [.act 1 .append [v n%"item", v n%"items"], .return_ 2 (v n%"items")],
   alg n%"Computed" [n%"property", n%"outer", n%"inner", n%"style", n%"animated"] [
-    .let_ 1 n%"sheets" (.list []), .let_ 2 n%"none" (.list []),
-    .perform 3 (.call n%"Appending" [made n%"cascading style sheet" [(n%"rules", .field (.call n%"ParseAStylesheet" [v n%"outer"]) n%"rules"), (n%"origin", .lit (.enum n%"author")), (n%"context", .lit (.math 0 1)),
-      (n%"root", .lit .null), (n%"layer", v n%"none"), (n%"style sheet", .lit .null)], v n%"sheets"]),
-    .perform 4 (.call n%"Appending" [made n%"cascading style sheet" [(n%"rules", .field (.call n%"ParseAStylesheet" [v n%"inner"]) n%"rules"), (n%"origin", .lit (.enum n%"author")), (n%"context", .lit (.math 1 1)),
-      (n%"root", .lit (.bool true)), (n%"layer", v n%"none"), (n%"style sheet", .lit .null)], v n%"sheets"]),
+    .let_ 1 n%"sheets" (.list []),
+    .perform 3 (.call n%"Appending" [.call n%"ACascadingStyleSheet" [.field (.call n%"ParseAStylesheet" [v n%"outer"]) n%"rules", .lit (.enum n%"author"), .lit (.math 0 1), .lit .null, .lit .null], v n%"sheets"]),
+    .perform 4 (.call n%"Appending" [.call n%"ACascadingStyleSheet" [.field (.call n%"ParseAStylesheet" [v n%"inner"]) n%"rules", .lit (.enum n%"author"), .lit (.math 1 1), .lit (.bool true), .lit .null], v n%"sheets"]),
     .let_ 5 n%"animations" (.list []),
     .if_ 6 (.not (.is (v n%"animated") (str u%""))) [
       .let_ 0x0601 n%"value" (.call n%"TheValueOfADeclaration" [v n%"property", .call n%"ParseAListOfComponentValues" [v n%"animated"]]),
@@ -99,7 +107,7 @@ def programOf (more : List Notation.Program) (stand : List Alg) (base : Notation
   let isStand (id : Name) : Bool := stand.any fun a => Nat.beq a.id id
   let language := [Ecma.Gen.Es2026.«StringToCodePoints», Ecma.Gen.Es2026.«CodePointsToString», Ecma.Gen.Es2026.«CodePointAt», Ecma.Gen.Es2026.«UTF16EncodeCodePoint», Ecma.Gen.Es2026.«UTF16SurrogatePairToCodePoint»]
   let text := Web.Gen.CssCascade5.R20220113.program
-  let others := [Web.Gen.Svg2.R20261006.program, Web.Gen.Webidl.R202609.program, Web.Gen.CssCascade6.R20240906.program, Web.Gen.CssVariables1.R20220616.program, Web.Gen.Infra.R202607.program, Web.Gen.Encoding.R202612.program, Web.Gen.Url.R202608.program, Web.Gen.CssSyntax3.R20261001.program, Web.Gen.CssValues4.R20240312.program, Web.Gen.CssColor.R20261217.program] ++ ofShorthands ++ more
+  let others := [Web.Gen.Svg2.R20261006.program, Web.Gen.Webidl.R202609.program, Web.Gen.CssCascade6.R20240906.program, Web.Gen.CssConditional3.R20240815.program, Web.Gen.CssVariables1.R20220616.program, Web.Gen.Infra.R202607.program, Web.Gen.Encoding.R202612.program, Web.Gen.Url.R202608.program, Web.Gen.CssSyntax3.R20261001.program, Web.Gen.CssValues4.R20240312.program, Web.Gen.CssColor.R20261217.program] ++ ofShorthands ++ more
   let real := Web.RealsRun.ofTheHost.map fun a => (a.id, a)
   let isReal (a : Name × Alg) : Bool := real.any fun one => Nat.beq one.1 a.1
   let below := others.flatMap fun p => p.algs.toList.filter (!isReal ·)

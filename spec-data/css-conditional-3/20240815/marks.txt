@@ -4,8 +4,18 @@ placement/prose-1 reader
   This module replaces and extends the @media rule feature defined in
 conditional-group-rule reader
   This specification defines some CSS at-rules, called conditional group
+processing/prose-1 text css-cascade-5#filtering
+  #d3442bc3b7c9c6a6
 at-ruledef-media head
   The @media rule is a conditional group rule whose condition is a media
+at-media/prose-1 steps processing/requirement-1
+  #60590c7d53c79477
+at-ruledef-supports steps dfn-support
+  #2fd0136859def756
+css-feature-queries steps dfn-support
+  #2fd0136859def756
+supports-queries steps dfn-support
+  #2fd0136859def756
 at-supports/prose-1 reader
   The syntax of the condition in the @supports rule is similar to that
 at-supports/requirement-1 reader
@@ -20,14 +30,36 @@ at-supports/prose-4 head
   The syntax of the @supports rule is:
 at-supports/prose-5 head
   with <supports-condition> defined as:
+at-supports/requirement-3 steps at-supports/prose-20
+  #b38c1a3ceaf92445
 at-supports/prose-6 head
   Each of these grammar terms is associated with a boolean result, as
+at-supports/prose-9 steps at-supports/prose-20
+  #871708794260bd13
+at-supports/prose-11 steps at-supports, helper:TheNegationOf
+  #a540233740c4e985
+at-supports/prose-13 steps at-supports/prose-20
+  #1b2f4f09ab9677c8
+at-supports/prose-15 steps at-supports/prose-20
+  #76aa146941a08d7b
+at-supports/prose-17 steps at-supports, helper:IsTheOneInParenthesesSupported
+  #f757e6509b7043cc
+at-supports/prose-19 steps at-supports, helper:IsTheOneInParenthesesSupported
+  #2f89129cd4d0d5ce
 at-supports/requirement-4 out it asks something of authors, and nothing of who reads what they make
   Authors must not use <general-enclosed> in their stylesheets.
 at-supports/prose-21 reader
   To avoid confusion between and and or, the syntax requires that both and
+at-supports/requirement-5 steps at-supports, helper:IsTheOneInParenthesesSupported
+  #b3d38bd5ab3b3387
 at-supports/requirement-6 reader
   The syntax allows extra parentheses when they are not needed. This
+at-supports/prose-22 steps at-supports, helper:IsTheOneInParenthesesSupported
+  #d04aeff9f8203091
+support-definition/requirement-1 steps dfn-support
+  #6895de1076c83bdd
+support-definition/requirement-2 steps dfn-support
+  #940d51cab6213064
 extensions-to-cssrule-interface/prose-1 head
   The `CSSRule` interface is extended as follows:
 the-cssconditionrule-interface/requirement-1 head

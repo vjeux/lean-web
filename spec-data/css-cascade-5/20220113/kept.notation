@@ -1,0 +1,13 @@
+# Values that depend on a text alone. Each is worked out once for each text, since no step changes what is given here and nothing else goes into it. A test runs the pages of the suite `pages` with this operation
+# replaced by one that runs the steps each time, and they have to answer the same.
+
+helper value-stages: Bookkeeping for speed: what some steps give for a text, worked out once. _name_ says which steps they are
+
+  operation OnceForEachText(name, text, steps)
+    let agent = #agentRecord()
+    if agent has no field [[kept by their texts]] then set agent.[[kept by their texts]] = ordered map { [[entries]]: « » }
+    let all = agent.[[kept by their texts]]
+    if MapHas(all, name) is false then set all[name] = ordered map { [[entries]]: « » }
+    let known = MapGet(all, name)
+    if MapHas(known, text) is false then set known[text] = steps.()
+    return MapGet(known, text)

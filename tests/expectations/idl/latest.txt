@@ -29,9 +29,6 @@ fail (docs/disagreements.md, webidl/cross-origin-of-an-fe-image): `.prototype.cr
 fail (docs/disagreements.md, webidl/members-of-the-first-svg): `.prototype.getPathSegAtLength` is "getPathSegAtLength"/1 wec, and "getPathSegAtLength"/0 wec in webkit
   window/SVGPathElement
 
-fail: it gives "undefined", and "function" in every browser
-  expressions/windows/37
-
 fail: it gives "undefined,undefined,function", and "function,function,function" in every browser
   expressions/windows/36
 
@@ -57,6 +54,11 @@ fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has
 fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.fontNamedInstance`, get "get fontNamedInstance"/0, set "set fontNamedInstance"/1 ec
   window/CSSFontFaceDescriptors
 
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.getBoxQuads`, "getBoxQuads"/0 wec
+  window/Document
+  window/Element
+  window/Text
+
 fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.onafterprint`, get "get onafterprint"/0, set "set onafterprint"/1 ec
   window/SVGSVGElement
 
@@ -64,32 +66,23 @@ fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has
   window/MessagePort
   worker/MessagePort
 
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.preferences`, get "get preferences"/0 ec
+  window/Navigator
+
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.scrollParent`, get "get scrollParent"/0 ec
+  window/HTMLElement
+
 fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `.prototype.timeline`, get "get timeline"/0, set "set timeline"/1 ec
   window/AnimationTrigger
 
 fail (docs/disagreements.md, webidl/members-of-the-first-svg): no browser has `.prototype.viewTarget`, get "get viewTarget"/0 ec
   window/SVGViewSpec
 
-fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `CSSFontFeatureValuesMap`, `SVGUseElementShadowRoot`
+fail (docs/disagreements.md, webidl/members-that-no-browser-has): no browser has `CSSFontFeatureValuesMap`, `CSSCustomMediaRule`, `PreferenceManager`, `PreferenceObject`, `SVGUseElementShadowRoot`
   names/window
-
-crash: stuck: InitializeTheAttribute, step 2.0: animationName, in InitializeTheAttribute < InnerEventCreationSteps < ConstructEvent < new Event < RunTheMethodSteps#01 < RunStepsOn < RunTheMethodSteps < Creat…
-  expressions/events/23
-
-crash: stuck: InitializeTheAttribute, step 2.0: elapsedTime, in InitializeTheAttribute < InnerEventCreationSteps < ConstructEvent < new Event < RunTheMethodSteps#01 < RunStepsOn < RunTheMethodSteps < CreateA…
-  expressions/events/24
-
-skip: no text here declares `SUPPORTS_RULE`
-  window/CSSRule
 
 skip: no text here declares `TEXTPATH_SIDETYPE_LEFT`, `TEXTPATH_SIDETYPE_RIGHT`, `TEXTPATH_SIDETYPE_UNKNOWN`, `TEXTPATH_SIDETYPE_LEFT`, `TEXTPATH_SIDETYPE_RIGHT`, `TEXTPATH_SIDETYPE_UNKNOWN`, `side`
   window/SVGTextPathElement
-
-skip: no text here declares `activeViewTransition`, `caretPositionFromPoint`, `caretRangeFromPoint`, `elementFromPoint`, `elementsFromPoint`, `exitFullscreen`, `exitPointerLock`, `fonts` and 19 more
-  window/Document
-
-skip: no text here declares `animate`, `ariaActiveDescendantElement`, `ariaAtomic`, `ariaAutoComplete`, `ariaBrailleLabel`, `ariaBrailleRoleDescription`, `ariaBusy`, `ariaChecked` and 66 more
-  window/Element
 
 skip: no text here declares `animation`
   window/AnimationEvent
@@ -101,12 +94,12 @@ skip: no text here declares `ariaActiveDescendantElement`, `ariaAtomic`, `ariaAu
 skip: no text here declares `async`
   window/SVGScriptElement
 
-skip: no text here declares `attributeStyleMap`, `offsetHeight`, `offsetLeft`, `offsetParent`, `offsetTop`, `offsetWidth`, `oncontentvisibilityautostatechange`, `onselectionchange` and 1 more
-  window/HTMLElement
-
 skip: no text here declares `attributeStyleMap`, `oncontentvisibilityautostatechange`, `onselectionchange`, `onselectstart`
   window/MathMLElement
   window/SVGElement
+
+skip: no text here declares `availLeft`, `availTop`, `orientation`
+  window/Screen
 
 skip: no text here declares `caches`, `crypto`, `fonts`, `indexedDB`, `trustedTypes`
   worker/WorkerGlobalScope
@@ -122,9 +115,6 @@ skip: no text here declares `clearMarks`, `clearMeasures`, `clearResourceTimings
 
 skip: no text here declares `clearMarks`, `clearMeasures`, `clearResourceTimings`, `getEntries`, `getEntriesByName`, `getEntriesByType`, `mark`, `measure` and 2 more
   worker/Performance
-
-skip: no text here declares `clipboard`, `geolocation`, `getGamepads`, `locks`, `mediaCapabilities`, `mediaDevices`, `mediaSession`, `permissions` and 5 more
-  window/Navigator
 
 skip: no text here declares `configuration`, `sourceBuffer`
   window/AudioTrack
@@ -147,9 +137,6 @@ skip: no text here declares `drawElementImageToTexture`
 skip: no text here declares `elementFromPoint`, `elementsFromPoint`, `fullscreenElement`, `getAnimations`, `pointerLockElement`
   window/ShadowRoot
 
-skip: no text here declares `getBoundingClientRect`, `getClientRects`
-  window/Range
-
 skip: no text here declares `getDirectory`
   window/StorageManager
   worker/StorageManager
@@ -167,7 +154,7 @@ skip: no text here declares `locks`, `mediaCapabilities`, `permissions`
 skip: no text here declares `mediaKeys`, `onencrypted`, `onwaitingforkey`, `setMediaKeys`
   window/HTMLMediaElement
 
-skip: no text here declares `movementX`, `movementY`, `offsetX`, `offsetY`, `x`, `y`
+skip: no text here declares `movementX`, `movementY`
   window/MouseEvent
 
 skip: no text here declares `ongamepadconnected`, `ongamepaddisconnected`
@@ -240,7 +227,6 @@ skip: no text here declares it yet
   window/BufferedChangeEvent
   window/CSPViolationReportBody
   window/CSSAnimation
-  window/CSSConditionRule
   window/CSSContainerRule
   window/CSSFunctionDeclarations
   window/CSSFunctionDescriptors
@@ -256,7 +242,6 @@ skip: no text here declares it yet
   window/CSSMathSum
   window/CSSMathValue
   window/CSSMatrixComponent
-  window/CSSMediaRule
   window/CSSMozDocumentRule
   window/CSSNumericArray
   window/CSSNumericValue
@@ -276,7 +261,6 @@ skip: no text here declares it yet
   window/CSSStartingStyleRule
   window/CSSStyleProperties
   window/CSSStyleValue
-  window/CSSSupportsRule
   window/CSSTransformComponent
   window/CSSTransformValue
   window/CSSTransition
@@ -293,7 +277,6 @@ skip: no text here declares it yet
   window/CanvasCaptureMediaStreamTrack
   window/CanvasPaintEvent
   window/CaptureController
-  window/CaretPosition
   window/ChannelMergerNode
   window/ChannelSplitterNode
   window/ChapterInformation
@@ -456,8 +439,6 @@ skip: no text here declares it yet
   window/MediaKeySystemAccess
   window/MediaKeys
   window/MediaMetadata
-  window/MediaQueryList
-  window/MediaQueryListEvent
   window/MediaRecorder
   window/MediaRecorderErrorEvent
   window/MediaSession
@@ -579,7 +560,6 @@ skip: no text here declares it yet
   window/SQLTransaction
   window/Scheduler
   window/Scheduling
-  window/Screen
   window/ScreenDetailed
   window/ScreenDetails
   window/ScreenOrientation
@@ -668,7 +648,6 @@ skip: no text here declares it yet
   window/Viewport
   window/VirtualKeyboard
   window/VirtualKeyboardGeometryChangeEvent
-  window/VisualViewport
   window/WakeLock
   window/WakeLockSentinel
   window/WaveShaperNode
@@ -975,6 +954,9 @@ skip: unsupported: CreateANewChildNavigable
 skip: unsupported: PerformanceEntry, which it inherits from
   window/VisibilityStateEntry
 
+skip: unsupported: WebDriverBiDiEmulatedUserAgent
+  expressions/windows/41
+
 skip: unsupported: get HTMLButtonElement.type
   expressions/controls/19
 
@@ -1004,9 +986,6 @@ skip: unsupported: get Window.history
 
 skip: unsupported: get Window.location
   expressions/windows/40
-
-skip: unsupported: get Window.navigator
-  expressions/windows/41
 
 skip: unsupported: get WindowLocalStorage.localStorage
   expressions/windows/42

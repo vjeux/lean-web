@@ -14,16 +14,34 @@ def «TheDeclarationsThatApplyTo» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"out" (.list []),
-        .forEach 0x02 n%"sheet" (.call n%"TheStyleSheetsThatApplyAround" [.var n%"element"])
+        .return_ 0x01
+          (.call n%"WhileNothingChanges"
+            [
+              .closure false [] [n%"element"]
+                [.return_ 0x0100 (.call n%"TheDeclarationsThatApplyThen" [.var n%"element"])]])] }
+
+def «TheDeclarationsThatApplyThen» : Alg :=
+  { id := n%"TheDeclarationsThatApplyThen",
+    clause := n%"filtering",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"known" (.call n%"WhatIsKnownOf" [.var n%"element"]),
+        .if_ 0x02 (.hasField (.var n%"known") n%"declarations that apply")
+          [.return_ 0x0200 (.field (.var n%"known") n%"declarations that apply")] [],
+        .let_ 0x03 n%"out" (.list []),
+        .let_ 0x04 n%"sheets" (.call n%"TheStyleSheetsThatApplyAround" [.var n%"element"]),
+        .let_ 0x05 n%"withLayers" (.list []),
+        .forEach 0x05 n%"sheet" (.var n%"sheets")
           [
-            .let_ 0x0201 n%"layers"
-              (.call n%"TheLayerOrderOf"
-                [.var n%"sheet", .call n%"TheStyleSheetsThatApplyAround" [.var n%"element"]]),
-            .let_ 0x0202 n%"context"
-              (.call n%"ASelectorContext"
-                [.call n%"TheNamespacesDeclaredBy" [.field (.var n%"sheet") n%"rules"]]),
-            .let_ 0x0203 n%"walk"
+            .if_ 0x05 (.is (.field (.var n%"sheet") n%"can have layers") (.lit (.bool true)))
+              [.act 0x05 .append [.var n%"sheet", .var n%"withLayers"]] []],
+        .forEach 0x06 n%"sheet" (.var n%"sheets")
+          [
+            .let_ 0x0601 n%"layers" (.call n%"TheLayersFor" [.var n%"sheet", .var n%"withLayers"]),
+            .let_ 0x0602 n%"context" (.call n%"TheSelectorContextOf" [.var n%"sheet"]),
+            .let_ 0x0603 n%"walk"
               (.record n%"cascade walk"
                 [n%"element", n%"context", n%"sheet", n%"layers", n%"scopes", n%"out"]
                 [
@@ -33,16 +51,17 @@ def «TheDeclarationsThatApplyTo» : Alg :=
                   .var n%"layers",
                   .list [.lit .null],
                   .var n%"out"]),
-            .perform 0x0204
+            .perform 0x0604
               (.call n%"CollectFromTheRules"
                 [
                   .var n%"walk",
-                  .field (.var n%"sheet") n%"rules",
+                  .call n%"TheRulesThatCanApplyTo" [.var n%"element", .var n%"sheet"],
                   .field (.var n%"sheet") n%"layer",
                   .lit .null])],
-        .perform 0x03 (.call n%"CollectThePresentationalHints" [.var n%"element", .var n%"out"]),
-        .perform 0x04 (.call n%"CollectFromTheElement" [.var n%"element", .var n%"out"]),
-        .return_ 0x05 (.var n%"out")] }
+        .perform 0x07 (.call n%"CollectThePresentationalHints" [.var n%"element", .var n%"out"]),
+        .perform 0x08 (.call n%"CollectFromTheElement" [.var n%"element", .var n%"out"]),
+        .set 0x09 (.field (.var n%"known") n%"declarations that apply") (.var n%"out"),
+        .return_ 0x0A (.var n%"out")] }
 
 def «CollectFromTheRules» : Alg :=
   { id := n%"CollectFromTheRules",
@@ -55,26 +74,20 @@ def «CollectFromTheRules» : Alg :=
           [
             .if_ 0x0101 (.isA (.var n%"rule") (.record n%"at rule"))
               [
-                .if_ 0x010101
-                  (.is
-                    (.call n%"IsAnASCIICaseInsensitiveMatch"
-                      [.field (.var n%"rule") n%"name", .lit (.string u%"import")])
-                    (.lit (.bool true)))
+                .let_ 0x010101 n%"name" (.call n%"AsciiLowercase" [.field (.var n%"rule") n%"name"]),
+                .if_ 0x010102 (.is (.var n%"name") (.lit (.string u%"import")))
                   [
-                    .perform 0x01010100
+                    .perform 0x01010200
                       (.call n%"CollectFromAnImport" [.var n%"walk", .var n%"rule", .var n%"layer"])]
                   [
-                    .if_ 0x010102
+                    .if_ 0x010103
                       (.and
                         [
-                          .is
-                            (.call n%"IsAnASCIICaseInsensitiveMatch"
-                              [.field (.var n%"rule") n%"name", .lit (.string u%"layer")])
-                            (.lit (.bool true)),
+                          .is (.var n%"name") (.lit (.string u%"layer")),
                           .not
                             (.is (.field (.var n%"rule") n%"child rules") (.lit (.enum n%"none")))])
                       [
-                        .perform 0x01010200
+                        .perform 0x01010300
                           (.call n%"CollectFromTheRules"
                             [
                               .var n%"walk",
@@ -83,33 +96,44 @@ def «CollectFromTheRules» : Alg :=
                                 [.var n%"layer", .call n%"TheLayerNameOfABlockRule" [.var n%"rule"]],
                               .var n%"around"])]
                       [
-                        .if_ 0x010103
-                          (.is
-                            (.call n%"IsAnASCIICaseInsensitiveMatch"
-                              [.field (.var n%"rule") n%"name", .lit (.string u%"scope")])
-                            (.lit (.bool true)))
+                        .if_ 0x010104 (.is (.var n%"name") (.lit (.string u%"scope")))
                           [
-                            .perform 0x01010300
+                            .perform 0x01010400
                               (.call n%"CollectFromAScopeRule"
                                 [.var n%"walk", .var n%"rule", .var n%"layer", .var n%"around"])]
                           [
-                            .if_ 0x010104
-                              (.and
-                                [
-                                  .is (.call n%"IsAConditionalGroupRule" [.var n%"rule"])
-                                    (.lit (.bool true)),
-                                  .is
-                                    (.call n%"IsTheConditionOfARuleTrue"
-                                      [.var n%"rule", .field (.var n%"walk") n%"element"])
-                                    (.lit (.bool true))])
+                            .if_ 0x010105
+                              (.is (.call n%"IsAConditionalGroupRule" [.var n%"rule"])
+                                (.lit (.bool true)))
                               [
-                                .perform 0x01010400
-                                  (.call n%"CollectFromTheRules"
-                                    [
-                                      .var n%"walk",
-                                      .field (.var n%"rule") n%"child rules",
-                                      .var n%"layer",
-                                      .var n%"around"])] []]]]]
+                                .if_ 0x01010501
+                                  (.is
+                                    (.call n%"IsTheConditionTrueFor"
+                                      [.var n%"rule", .field (.var n%"walk") n%"element"])
+                                    (.lit (.bool true)))
+                                  [
+                                    .perform 0x0101050100
+                                      (.call n%"CollectFromTheRules"
+                                        [
+                                          .var n%"walk",
+                                          .field (.var n%"rule") n%"child rules",
+                                          .var n%"layer",
+                                          .var n%"around"])] []]
+                              [
+                                .if_ 0x010106
+                                  (.is
+                                    (.call n%"IsARuleThatChangesValues"
+                                      [.field (.var n%"rule") n%"name"]) (.lit (.bool true)))
+                                  [
+                                    .perform 0x01010600
+                                      (.call n%"NoteWhatIsPassedOver"
+                                        [
+                                          .field (.var n%"walk") n%"element",
+                                          .prim .stringConcat
+                                            [
+                                              .lit (.string u%"@"),
+                                              .call n%"AsciiLowercase"
+                                                [.field (.var n%"rule") n%"name"]]])] []]]]]]
               [
                 .perform 0x010200
                   (.call n%"CollectFromAStyleRule"
@@ -145,7 +169,7 @@ def «CollectFromAStyleRule» : Alg :=
               (.call n%"TheSelectorsOfNestedDeclarations" [.var n%"around"])]
           [
             .let_ 0x0201 n%"selectors"
-              (.call n%"TheSelectorsOfAStyleRuleWithin"
+              (.call n%"TheSelectorsOfARule"
                 [
                   .var n%"rule",
                   .var n%"around",
@@ -153,24 +177,26 @@ def «CollectFromAStyleRule» : Alg :=
                   .field (.var n%"walk") n%"context"])],
         .forEach 0x03 n%"scope" (.field (.var n%"walk") n%"scopes")
           [
-            .let_ 0x0301 n%"specificity"
+            .perform 0x0301
+              (.call n%"NoteThePseudoElementsIn" [.var n%"selectors", .var n%"walk", .var n%"scope"]),
+            .let_ 0x0302 n%"specificity"
               (.call n%"TheSpecificityWithWhichTheSelectorsMatch"
                 [
                   .var n%"selectors",
                   .field (.var n%"walk") n%"element",
                   .field (.field (.var n%"walk") n%"sheet") n%"root",
                   .var n%"scope"]),
-            .if_ 0x0302 (.not (.is (.var n%"specificity") (.lit .null)))
+            .if_ 0x0303 (.not (.is (.var n%"specificity") (.lit .null)))
               [
-                .let_ 0x030201 n%"hops" (.lit .null),
-                .if_ 0x030202 (.not (.is (.var n%"scope") (.lit .null)))
+                .let_ 0x030301 n%"hops" (.lit .null),
+                .if_ 0x030302 (.not (.is (.var n%"scope") (.lit .null)))
                   [
-                    .set 0x03020200 (.var n%"hops")
+                    .set 0x03030200 (.var n%"hops")
                       (.call n%"TheHopsFrom"
                         [.field (.var n%"scope") n%"root", .field (.var n%"walk") n%"element"])] [],
-                .forEach 0x030203 n%"declaration" (.field (.var n%"rule") n%"declarations")
+                .forEach 0x030303 n%"declaration" (.field (.var n%"rule") n%"declarations")
                   [
-                    .perform 0x03020300
+                    .perform 0x03030300
                       (.call n%"AddADeclaration"
                         [
                           .var n%"walk",
@@ -204,9 +230,13 @@ def «AddADeclaration» : Alg :=
         .let_ 0x01 n%"out" (.field (.var n%"walk") n%"out"),
         .let_ 0x02 n%"place"
           (.call n%"ThePlaceOfALayer" [.field (.var n%"walk") n%"layers", .var n%"layer"]),
-        .forEach 0x03 n%"one" (.call n%"TheLonghandDeclarationsOf" [.var n%"declaration"])
+        .let_ 0x03 n%"longhands" (.call n%"TheLonghandsGivenBy" [.var n%"declaration"]),
+        .perform 0x04
+          (.call n%"NoteWhatADeclarationLacks"
+            [.field (.var n%"walk") n%"element", .var n%"declaration", .var n%"longhands"]),
+        .forEach 0x05 n%"one" (.var n%"longhands")
           [
-            .act 0x0301 .append
+            .act 0x0501 .append
               [
                 .record n%"declared value"
                   [
@@ -234,7 +264,7 @@ def «AddADeclaration» : Alg :=
                     .call n%"SizeOf" [.var n%"out"],
                     .field (.field (.var n%"walk") n%"sheet") n%"style sheet"],
                 .var n%"out"]],
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
 
 def «TheLonghandDeclarationsOf» : Alg :=
   { id := n%"TheLonghandDeclarationsOf",
@@ -301,9 +331,13 @@ def «CollectFromTheElement» : Alg :=
         .forEach 0x02 n%"declaration"
           (.call n%"TheDeclarationsOfTheStyleAttributeOf" [.var n%"element"])
           [
-            .forEach 0x0201 n%"one" (.call n%"TheLonghandDeclarationsOf" [.var n%"declaration"])
+            .let_ 0x0201 n%"longhands" (.call n%"TheLonghandDeclarationsOf" [.var n%"declaration"]),
+            .perform 0x0202
+              (.call n%"NoteWhatADeclarationLacks"
+                [.var n%"element", .var n%"declaration", .var n%"longhands"]),
+            .forEach 0x0203 n%"one" (.var n%"longhands")
               [
-                .act 0x020101 .append
+                .act 0x020301 .append
                   [
                     .record n%"declared value"
                       [
@@ -331,10 +365,12 @@ def «CollectFromTheElement» : Alg :=
                         .call n%"SizeOf" [.var n%"out"],
                         .lit .null],
                     .var n%"out"]]],
-        .forEach 0x03 n%"one" (.call n%"TheDeclaredValuesOfAnimationsOf" [.var n%"element"])
+        .if_ 0x03 (.is (.call n%"CanHaveAnAnimation" [.var n%"out"]) (.lit (.bool true)))
           [
-            .set 0x0301 (.field (.var n%"one") n%"order") (.call n%"SizeOf" [.var n%"out"]),
-            .act 0x0302 .append [.var n%"one", .var n%"out"]],
+            .forEach 0x0301 n%"one" (.call n%"TheDeclaredValuesOfAnimationsOf" [.var n%"element"])
+              [
+                .set 0x030101 (.field (.var n%"one") n%"order") (.call n%"SizeOf" [.var n%"out"]),
+                .act 0x030102 .append [.var n%"one", .var n%"out"]]] [],
         .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «CollectThePresentationalHints» : Alg :=
@@ -436,6 +472,7 @@ def «TheLayerOrderOf» : Alg :=
             .if_ 0x0201
               (.and
                 [
+                  .is (.field (.var n%"other") n%"can have layers") (.lit (.bool true)),
                   .is (.field (.var n%"other") n%"origin") (.field (.var n%"sheet") n%"origin"),
                   .is (.field (.var n%"other") n%"root") (.field (.var n%"sheet") n%"root")])
               [

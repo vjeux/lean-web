@@ -1,0 +1,15 @@
+# The layout of a document: the initial containing block, and what each element has of it.
+
+helper 10.1: “The containing block in which the root element lives is a rectangle called the initial containing block. For continuous media, it has the dimensions of the viewport and is anchored at the canvas origin”
+
+  operation TheLayoutOf(document)
+    let known = WhatIsKnownOf(document)
+    if known has field [[layout]] then return known.[[layout]]
+    let initial = TheBoxTreeOf(document)
+    let size = TheSizeOfTheInitialContainingBlockOf(document)
+    set initial.[[width]] = size.[[width]]
+    set initial.[[height]] = size.[[height]]
+    perform LayOutABlockFormattingContext(initial)
+    perform PlaceTheBoxesIn(initial, 0, 0)
+    set known.[[layout]] = initial
+    return initial

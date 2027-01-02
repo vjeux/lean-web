@@ -360,6 +360,7 @@ prose RenderingMarkers: Properties do not inherit from the element referencing t
 
   operation TheElementToInheritFrom(node)
     if IsAnSVGElement(node) is true and node.[[shown on]] is not ~none~ then return node.[[corresponding element]].[[parent]]
+    if node.[[assigned slot]] is not null then return node.[[assigned slot]]
     return TheParentInTheRenderedTreeOf(node)
 
 prose RenderingMarkers: Markers cannot be interacted with. Events such as click or mouseover, for example, are not dispatched to a 'marker' or its children when the mouse is clicked or moved over a rendered marker.

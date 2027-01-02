@@ -798,7 +798,8 @@ def members : NameMap (List Member) :=
           (.node n%"connection"
             [
               { name := n%"timing info", type := .record n%"connection timing info" },
-              { name := n%"made", type := .either [.null, .kind .record] }] .leaf .leaf) .leaf)
+              { name := n%"made", type := .either [.null, .kind .record], default := some .null }]
+            .leaf .leaf) .leaf)
         (.node n%"fetch record"
           [
             { name := n%"request", type := .record n%"request" },

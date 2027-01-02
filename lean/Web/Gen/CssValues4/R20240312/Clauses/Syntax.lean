@@ -34,21 +34,15 @@ def «TheGrammarOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.not (.hasField (.prim .agentRecord []) n%"grammars"))
-          [
-            .set 0x0100 (.field (.prim .agentRecord []) n%"grammars")
-              (.record n%"ordered map" [n%"entries"] [.list []])] [],
-        .let_ 0x02 n%"known" (.field (.prim .agentRecord []) n%"grammars"),
-        .if_ 0x03 (.is (.call n%"MapHas" [.var n%"known", .var n%"text"]) (.lit (.bool false)))
-          [
-            .perform 0x0300
-              (.call n%"SetItemAt"
+        .return_ 0x01
+          (.call n%"OnceForEachText"
+            [
+              .lit (.string u%"grammar"),
+              .var n%"text",
+              .closure false [] [n%"text"]
                 [
-                  .var n%"known",
-                  .var n%"text",
-                  .call n%"TheGrammarIn" [.call n%"ParseAListOfComponentValues" [.var n%"text"]]])]
-          [],
-        .return_ 0x04 (.call n%"MapGet" [.var n%"known", .var n%"text"])] }
+                  .return_ 0x0100
+                    (.call n%"TheGrammarIn" [.call n%"ParseAListOfComponentValues" [.var n%"text"]])]])] }
 
 def «TheGrammarIn» : Alg :=
   { id := n%"TheGrammarIn",
