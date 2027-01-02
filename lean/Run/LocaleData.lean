@@ -133,7 +133,7 @@ def scientific (v : Numbers.View) (pattern : String) (most : Option Nat) (n : Nu
 /-- A number in its compact form (`#Compact_Number_Formats`): two digits that count, or all of its integer where that has more, without a fraction then. The tests have been made by `min2` of ECMA-402, with a separator
 only where two digits stand before it. -/
 def compact (v : Numbers.View) (length : String) (n : Numbers.Rbnf.Number) : Option String := do
-  let c : Numbers.Compact := { length }
+  let c := v.compactFor .decimal length
   -- The number of a magnitude, rounded: its digits and the power of ten that is taken out.
   let rounded (exponent : Nat) : Nat × Nat :=
     let (digits, scale) := (n.digits, n.scale + exponent)
@@ -143,11 +143,11 @@ def compact (v : Numbers.View) (length : String) (n : Numbers.Rbnf.Number) : Opt
     let (digits, scale) := Numbers.roundTo most digits scale
     withoutZeros digits scale
   let magnitude : Int := if n.digits == 0 then 0 else (Nat.toDigits 10 n.digits).length - 1 - (n.scale : Int)
-  let exponent := v.exponentOf c magnitude.toNat
+  let exponent := c.exponentOf magnitude.toNat
   let (digits, scale) := rounded exponent
   -- What is rounded to the next power of ten has the pattern of that.
   let next := (Nat.toDigits 10 digits).length - 1 - (scale : Int) + exponent
-  let exponent := if magnitude < next && 0 ≤ next then v.exponentOf c next.toNat else exponent
+  let exponent := if magnitude < next && 0 ≤ next then c.exponentOf next.toNat else exponent
   let (digits, scale) := rounded exponent
   let shown : Numbers.Shown := { written := some { digits, scale }, exponent, isNegative := n.isNegative }
   let plain ← v.pattern? "decimal"

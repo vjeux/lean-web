@@ -1,4 +1,5 @@
 import Intl.Answers.Numbers
+import Intl.Numbers.ByIcu
 import Intl.Numbers.Digits
 import Intl.Numbers.Samples
 import Protocol.Json
@@ -28,15 +29,19 @@ def text? (name : String) (request : Json) : Option String := (request.field? na
 def nat? (name : String) (request : Json) : Option Nat := (request.field? name).bind (·.nat?)
 def flag (name : String) (request : Json) : Bool := (request.field? name).bind (·.bool?) == some true
 
-/-- A number as a text has it: whether it is negative, its digits, and how many of them stand behind the point. -/
+/-- A number as a text has it: whether it is negative, its digits, and how many of them stand behind the point; or infinity, or what is no number. -/
 structure Given where
   isNegative : Bool
   digits : Nat
   scale : Nat
+  isInfinite : Bool := false
+  isNaN : Bool := false
 
 def Given.read (s : String) : Option Given :=
   let (isNegative, s) := if s.startsWith "-" then (true, (s.drop 1).toString) else (false, s)
-  (Written.read s).map fun w => { isNegative, digits := w.digits, scale := w.scale }
+  if s == "Infinity" then some { isNegative, digits := 0, scale := 0, isInfinite := true }
+  else if s == "NaN" then some { isNegative := false, digits := 0, scale := 0, isNaN := true }
+  else (Written.read s).map fun w => { isNegative, digits := w.digits, scale := w.scale }
 
 /-- The style that a request names. -/
 def styleOf (request : Json) : Style :=
@@ -44,12 +49,6 @@ def styleOf (request : Json) : Style :=
   | some code, _ => .currency code ((text? "display" request).getD "symbol") ((text? "sign" request).getD "standard")
   | none, some unit => .unit unit ((text? "length" request).getD "short")
   | none, none => if flag "percent" request then .percent else .decimal
-
-/-- The pattern whose digits a style has. -/
-def patternOf (v : View) : Style → Option Pattern
-  | .currency code display sign => if display == "name" then v.pattern? "decimal" else v.ownCurrencyPattern? code <|> v.currencyPattern? sign (v.currencyText code display)
-  | .percent => v.pattern? "percent"
-  | _ => v.pattern? "decimal"
 
 /-- The digits and the separators that a style has: those for amounts of money are others in some locales. -/
 def signsOf (v : View) (style : Style) : DigitSigns :=
@@ -61,7 +60,7 @@ def signsOf (v : View) (style : Style) : DigitSigns :=
 
 /-- A number of an amount with what the locale needs to know of it, and its digits as they are written. -/
 def formatted (v : View) (style : Style) (request : Json) (g : Given) : Option Formatted := do
-  let pattern ← patternOf v style
+  let pattern ← v.digitsPattern? style (text? "compact" request)
   let g := match style with
     | .percent => { g with digits := g.digits * 100 }
     | _ => g
@@ -74,7 +73,7 @@ def formatted (v : View) (style : Style) (request : Json) (g : Given) : Option F
   let most := ((nat? "most" request <|> money).getD own.mostFraction)
   let exponent := match compact with
     | none => 0
-    | some length => v.exponentOf (v.compactOf style length) (if g.digits == 0 then 0 else (Nat.toDigits 10 g.digits).length - 1 - g.scale)
+    | some length => (v.compactFor style length).exponentOf (if g.digits == 0 then 0 else (Nat.toDigits 10 g.digits).length - 1 - g.scale)
   let (least, most) := if exponent == 0 then (least, max least most) else ((nat? "least" request).getD 0, (nat? "most" request).getD 0)
   let (digits, scale) := roundTo most g.digits (g.scale + exponent)
   -- The number as it is seen, with the zeros that it has at the least.
@@ -88,6 +87,9 @@ def formatted (v : View) (style : Style) (request : Json) (g : Given) : Option F
   let text := form.write (signsOf v style) groups digits scale
   let category := v.categoryOf { written with exponent }
   let signum : Signum := if g.isNegative then .negative else if text? "shows" request == some "always" then .positive else .zero
+  if g.isInfinite || g.isNaN then
+    let (type, symbol) := if g.isNaN then ("nan", "nan") else ("infinity", "infinity")
+    return { shown := { isNegative := g.isNegative }, signum, digits := [{ type, text := (v.symbol? symbol).getD "" }] }
   some { shown := { written := some written, first := text.toList.head?, last := text.toList.getLast?, exponent, isNegative := g.isNegative, category }, signum, digits := [{ type := "integer", text }] }
 
 /-- An amount, as one text. -/
@@ -96,16 +98,14 @@ def amount (I : Implementation) (v : View) (request : Json) (isNear : Bool) (g :
   let n ← formatted v style request g
   let compact := text? "compact" request
   let types := unitTypes I.data
-  if isNear then return textOf (← v.approximate? types style compact n)
-  let l ← v.layout? types style compact false n.shown
-  some (textOf (partsBy (v.textAt style compact l n.shown) n.digits (l.strings.of n.signum)))
+  some (textOf (← v.formatByText? types style compact isNear n))
 
 /-- Two amounts as a range. -/
 def range (I : Implementation) (v : View) (request : Json) (first last : Given) : Option String := do
   let style := styleOf request
   let (first, last) := (← formatted v style request first, ← formatted v style request last)
   let r ← v.range? (unitTypes I.data) style (text? "compact" request) first last
-  some (textOf r.before ++ textOf r.first ++ r.sign v.rangeSign ++ textOf r.last ++ textOf r.after)
+  some (textOf r.before ++ textOf r.first ++ r.sign ++ textOf r.last ++ textOf r.after)
 
 /-- A number by a pattern that the request has itself. -/
 def byPattern (v : View) (request : Json) (pattern : String) (g : Given) : Option String := do
@@ -124,7 +124,7 @@ def byPattern (v : View) (request : Json) (pattern : String) (g : Given) : Optio
   let d := p.positive.digits
   let d := if code == "" then d else { d with leastFraction := fractionDigits v.I.data code, mostFraction := fractionDigits v.I.data code }
   let groups := ((v.text? ["numbers", "minimumGroupingDigits"]).bind (·.toNat?)).getD 1
-  let signs := signsOf v (if code == "" then .decimal else .currency code "symbol" "standard")
+  let signs := (signsOf v (if code == "" then .decimal else .currency code "symbol" "standard")).by p.positive (v.currencySymbol code)
   some (pieces side.before ++ d.write signs groups (g.digits * times) g.scale ++ pieces side.after)
 
 /-- A number as it is written, with its zeros and the exponent of a compact form. -/
@@ -155,7 +155,7 @@ def answer? (I : Implementation) (grammars : Option Syntax.Texts) (locale : Stri
     let category (s : String) : String := ((Written.read s).map fun w => I.categoryOf (flag "ordinal" request) locale w).getD "no number"
     let numbers ← textsAt "numbers" request
     let ends ← if (request.field? "ends").isSome then textsAt "ends" request else .ok []
-    let own := if ends.isEmpty then numbers.map category else (numbers.zip ends).map fun (a, b) => rangeCategory I locale (category a) (category b)
+    let own := if ends.isEmpty then numbers.map category else (numbers.zip ends).map fun (a, b) => rangeCategoryOf I.toLocales locale (category a) (category b)
     return some (.obj [("categories", .arr (own.map .str))])
   | "system" => return some (.obj [("system", .str (systemFor I locale (text? "name" request)))])
   | "operands" =>

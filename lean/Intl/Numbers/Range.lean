@@ -4,21 +4,23 @@ import Unicode.Casing.Mappings
 /-!
 # Ranges and approximate numbers
 
-How a locale writes a range such as "3–5 km" (UTS #35 Part 3, `#Number_Range_Formatting`): both numbers, what they have in common once, and the sign between them; and a number that is not exact (`#Approximate_Number_Formatting`).
-The text leaves open how much is written once. Here it is as ICU has it, and with it every engine; where that is more than the text recommends is on the page `docs/spec-issues/intl-ambiguous-ranges.md`.
+How a locale writes a range such as `3–5 km` by UTS #35 Part 3, `#Number_Range_Formatting`: both numbers, what they have in common once, and between them what the range pattern of the locale has there. How much is there once the text leaves
+open; here it is what it recommends. The engines have another way, which is ICU's (`Intl.Numbers.ByIcu`, `docs/spec-issues/uts35-as-icu-finds-it.md`).
 -/
 
 namespace Intl.Numbers
 
-/-- What a part of a formatted number is. -/
+/-- What a part of a formatted number is, as far as a range looks at it.
+[Collapsing_Number_Ranges/1/intro/1 to 3; Collapsing_Number_Ranges/prose-2/1; Collapsing_Number_Ranges/prose-3/1; Collapsing_Number_Ranges/prose-4/1; Collapsing_Number_Ranges/prose-5/1] -/
 inductive PartKind where
-  /-- Digits with their separators. -/
+  /-- Digits with their separators. [Collapsing_Number_Ranges/1/item-1/1] -/
   | number
+  /-- [Collapsing_Number_Ranges/1/item-2/1] -/
   | sign
-  /-- What stands for a power of ten: `E3`, or `K`. -/
+  /-- What stands for a power of ten: `E3`, or `K`. [Collapsing_Number_Ranges/1/item-3/1] -/
   | scientific
   | compact
-  /-- A unit or a currency. -/
+  /-- A unit or a currency. [Collapsing_Number_Ranges/1/item-4/1] -/
   | unit
   | literal
 deriving DecidableEq, Repr, Inhabited
@@ -38,6 +40,9 @@ def Part.kind (p : Part) : PartKind :=
   | "unit" | "currency" => .unit
   | _ => .literal
 
+/-- White space and marks of direction, which say nothing by themselves. -/
+def Part.isBlank (p : Part) : Bool := p.kind == .literal && p.text.toList.all isSpacing
+
 /-- What stands in front of something, that itself, and what stands behind it. -/
 structure Parts where
   before : List Part
@@ -53,44 +58,86 @@ def Parts.of (isInner : PartKind → Bool) (parts : List Part) : Parts :=
 
 def textOf (parts : List Part) : String := String.join (parts.map (·.text))
 
-/-- Two numbers that are written as a range: what stands in front of both, what each has of its own, and what stands behind both. -/
+/-- Two numbers that are written as a range: what stands in front of both, what each has of its own, what stands between them, and what stands behind both. -/
 structure Range where
   before : List Part
   first : List Part
+  sign : String
   last : List Part
   after : List Part
 deriving DecidableEq, Repr, Inhabited
 
-/-- The category of a range between numbers of two categories (`#Plural_Ranges`): that of the end where nothing is said, and `other` as ICU has it. -/
-def rangeCategory (I : Locales) (name first last : String) : String :=
+/-- The category that the data have for a range between numbers of two categories. -/
+def categoryOfPair? (I : Locales) (name first last : String) : Option String := do
   let all := ((I.data.root "supplemental/pluralRanges").all "plurals").flatMap (·.all "pluralRanges")
   let own (name : String) : Option Data.Element := all.find? fun (e : Data.Element) => (Locale.words ((e.attribute? "locales").getD "")).contains name
-  let found := do
-    let e ← firstOfChain (Data.parentsOf I.data "plurals") I.aliases.likely own name
-    let range ← (e.all "pluralRange").find? fun (r : Data.Element) => r.attribute? "start" == some first && r.attribute? "end" == some last
-    range.attribute? "result"
-  found.getD (if I.asIcu then "other" else last)
+  let e ← firstOfChain (Data.parentsOf I.data "plurals") I.aliases.likely own name
+  let range ← (e.all "pluralRange").find? fun (r : Data.Element) => r.attribute? "start" == some first && r.attribute? "end" == some last
+  range.attribute? "result"
 
-/-- What stands between the two numbers of a range: what the pattern for one has there (`miscPatterns`). -/
-def View.rangeSign (v : View) : String :=
+/-- The category of a range between numbers of two categories: that of the end where nothing is said. [Plural_Ranges/prose-1/1 to 3; Plural_Ranges/prose-2/1, 2] -/
+def rangeCategory (I : Locales) (name first last : String) : String := (categoryOfPair? I name first last).getD last
+
+/-- What the range pattern of a locale has before the first number, between the two, and behind the second one.
+[heading-314/prose-1/1; Number_Range_Formatting/1/item-5/1; Number_Range_Formatting/1/item-6/1; Range_Pattern_Processing/1/item-1/1] -/
+def View.rangePattern (v : View) : String × String × String :=
   let pattern := (v.text? ["numbers", .of "miscPatterns" [("numberSystem", v.system)], .of "pattern" [("type", "range")]]).getD "{0}–{1}"
-  ((((pattern.splitOn "{0}")[1]?).getD "").splitOn "{1}").headD ""
+  match pattern.splitOn "{0}" with
+  | [before, rest] => match rest.splitOn "{1}" with
+    | [between, after] => (before, between, after)
+    | _ => ("", "–", "")
+  | _ => ("", "–", "")
 
-/-- The sign of a range with a space on each side (`#Range_Pattern_Processing`): where the first number has something of its own around it, as in `3K – 5K`, and there is no space yet. -/
-def Range.sign (r : Range) (sign : String) : String :=
+/-- What stands between two numbers, with a space on each side where the first one ends or the second one begins with something else than a digit, and the pattern has no white space on either side.
+[Range_Pattern_Processing/1/item-2/1; Range_Pattern_Processing/2/item-1/1; Range_Pattern_Processing/2/item-2/1; Range_Pattern_Processing/prose-1/1] -/
+def spaced (between : String) (isDigit : Char → Bool) (first last : String) : String :=
+  let isOther (c : Option Char) : Bool := c.any fun c => !isDigit c
   let isSpace (c : Option Char) : Bool := c.any fun c => Unicode.reference.isWhiteSpace c.toNat
-  if r.first.all fun p => p.kind == .number then sign
-  else (if isSpace sign.toList.head? then "" else " ") ++ sign ++ if isSpace sign.toList.getLast? then "" else " "
+  if (isOther first.toList.getLast? || isOther last.toList.head?) && !isSpace between.toList.head? && !isSpace between.toList.getLast? then "\u00a0" ++ between ++ "\u00a0" else between
 
-/-! ## Approximate numbers -/
+/-! ## What both numbers have -/
 
-/-- The pattern for an approximate number: with the place for its sign where a minus sign stands, or in front of the minus or the plus sign that the number has. -/
-def Pattern.approximately (p : Pattern) (isNegative hasPlus : Bool) : Subpattern :=
-  let replace (q : Piece) (others : List Piece) (s : Subpattern) : Subpattern :=
-    let all (ps : List Piece) : List Piece := ps.flatMap fun r => if r == q then others else [r]
-    { s with before := all s.before, after := all s.after }
-  if isNegative then replace .minus [.approximately, .minus] p.negative
-  else replace .plus (if hasPlus then [.approximately, .plus] else [.approximately]) p.withPlus
+/-- One side of a number in its tokens, from the outer end on: each part that says something, with the white space that stands behind it. What is blank at the outer end goes with the first one. -/
+def tokensFrom (parts : List Part) : List (List Part) :=
+  (parts.foldl (init := ([] : List (List Part))) fun done p => match done with
+    | t :: ts => if p.isBlank || t.all Part.isBlank then (t ++ [p]) :: ts else [p] :: done
+    | [] => [[p]]).reverse
+
+/-- Whether a token that both numbers have at the same end is there once: when it is the same and has more than one character, of which the marks of direction in the symbol for a sign are some, and when it is no compact form.
+[Collapsing_Number_Ranges/prose-6/1, 2; Collapsing_Number_Ranges/prose-8/1; Collapsing_Number_Ranges/2/item-1/1, 2; Collapsing_Number_Ranges/2/item-2/1, 2] -/
+def isThereOnce (a b : List Part) : Bool :=
+  let own (t : List Part) : Option Part := t.find? (!·.isBlank)
+  let marks := ((a.filter (·.isBlank)).flatMap (·.text.toList)).filter fun c => Unicode.reference.isBidiControl c.toNat
+  match own a, own b with
+  | some p, some q => p == q && p.kind != .compact && p.kind != .scientific && 1 < p.text.length + if p.kind == .sign then marks.length else 0
+  | _, _ => false
+
+/-- A number as a range takes it apart: the unit before and behind it, or the currency by its name, and inside of that its digits and what stands around these. One that a unit says by itself, as for two days in Hebrew, has nothing but the unit. -/
+structure Taken where
+  unitBefore : List Part := []
+  unitAfter : List Part := []
+  parts : Parts
+  hasNumber : Bool := true
+
+/-- Two numbers as a range. What both have at the same end is there once, from the outer end on: the token that is the closest one to the sign between them goes. `unit` is the unit, before and behind a number, in the form for the category of the range.
+[Collapsing_Number_Ranges/prose-1/1, 2; Collapsing_Number_Ranges/prose-7/1; Collapsing_Number_Ranges/prose-9/1 to 5; Collapsing_Number_Ranges/2/intro/1 to 4; Collapsing_Number_Ranges/2/item-3/1 to 3; Collapsing_Number_Ranges/2/item-4/1, 2;
+Number_Range_Formatting/1/item-1/1; Number_Range_Formatting/1/item-4/1] -/
+def Range.of (pattern : String × String × String) (isDigit : Char → Bool) (a b : Taken) (unit : Option (List Part × List Part)) : Range :=
+  let length (n : Taken) : Nat := (((n.unitBefore ++ n.unitAfter).filter (!·.isBlank)).map (·.text.length)).sum
+  let isSameSide := a.unitBefore.isEmpty == b.unitBefore.isEmpty && a.unitAfter.isEmpty == b.unitAfter.isEmpty
+  let once := if a.hasNumber && b.hasNumber && isSameSide && 1 < length a && 1 < length b then unit else none
+  let shared (isOpen : Bool) (x y : List (List Part)) : Nat := if isOpen then ((x.zip y).takeWhile fun (s, t) => isThereOnce s t).length else 0
+  let (before₁, before₂) := (tokensFrom a.parts.before, tokensFrom b.parts.before)
+  let (after₁, after₂) := (tokensFrom a.parts.after.reverse, tokensFrom b.parts.after.reverse)
+  let ahead := shared (once.isSome || a.unitBefore.isEmpty && b.unitBefore.isEmpty) before₁ before₂
+  let behind := shared (once.isSome || a.unitAfter.isEmpty && b.unitAfter.isEmpty) after₁ after₂
+  let own (n : Taken) (before after : List (List Part)) : List Part :=
+    (if once.isSome then [] else n.unitBefore) ++ (before.drop ahead).flatten ++ n.parts.inner ++ (after.drop behind).flatten.reverse ++ if once.isSome then [] else n.unitAfter
+  let (first, last) := (own a before₁ after₁, own b before₂ after₂)
+  let (unitBefore, unitAfter) := once.getD ([], [])
+  let text (s : String) : List Part := if s == "" then [] else [{ type := "literal", text := s }]
+  { before := text pattern.1 ++ unitBefore ++ (before₁.take ahead).flatten, first, sign := spaced pattern.2.1 isDigit (textOf first) (textOf last), last
+    after := (after₂.take behind).flatten.reverse ++ unitAfter ++ text pattern.2.2 }
 
 /-! ## Capitals by context (`#Context_Transform_Elements`) -/
 

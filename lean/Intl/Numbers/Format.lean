@@ -22,7 +22,7 @@ structure View where
 
 def View.text? (v : View) (path : Path) : Option String := v.I.text? v.name path
 
-/-- The numbering system that a locale uses when nothing else is said (`#Default_Numbering_System`). -/
+/-- The numbering system that a locale uses when nothing else is said (`#Default_Numbering_System`). [defaultNumberingSystem/requirement-1/1] -/
 def _root_.Intl.Locales.defaultSystem (I : Locales) (name : String) : String :=
   (I.text? name ["numbers", "defaultNumberingSystem"]).getD "latn"
 
@@ -31,7 +31,7 @@ def _root_.Intl.Locales.numbers (I : Locales) (name : String) (system : Option S
 
 /-! ## Numbering systems -/
 
-/-- The numbering systems that are only another set of digits, and these (`numberingSystems.xml`). -/
+/-- The numbering systems that are only another set of digits, and these (`numberingSystems.xml`). [Numbering_Systems/prose-3/1; Numbering_Systems/prose-4/1; Numbering_Systems/prose-5/1] -/
 def digitSystems (r : Data.Release) : List (String × String) :=
   ((r.root "supplemental/numberingSystems").path ["numberingSystems", "numberingSystem"]).filterMap fun e =>
     if e.attribute? "type" == some "numeric" then do some (← e.attribute? "id", ← e.attribute? "digits") else none
@@ -48,7 +48,7 @@ def View.category (v : View) (text : String) : String := ((Written.read text).ma
 
 /-! ## Symbols -/
 
-/-- `#Number_Symbols` [timeSeparator/requirement-3/1 to 7] -/
+/-- `#Number_Symbols` [timeSeparator/requirement-3/1 to 7; heading-283/prose-1/1; heading-284/requirement-1/1; percentSign/prose-1/1; minusSign/prose-1/1; heading-292/prose-1/1; perMille/prose-1/1; heading-295/prose-1/1, 2; nan---not-a-number/prose-1/1, 2] -/
 def View.symbol? (v : View) (symbol : String) : Option String :=
   v.text? ["numbers", .of "symbols" [("numberSystem", v.system)], symbol]
 
@@ -88,9 +88,24 @@ def withPlace (s : String) (name : String) : String :=
   let (before, middle, after) := splitSpacing s
   if middle == "" then s else before ++ place name ++ after
 
+/-! ## What stands beside a number -/
+
+/-- What is written beside a number: nothing, a percent sign, a currency by its code, as `code`, `symbol`, `narrowSymbol` or `name` and in the `standard` or the `accounting` form, or a unit in a length. -/
+inductive Style where
+  | decimal
+  | percent
+  | currency (code display sign : String)
+  | unit (unit length : String)
+deriving DecidableEq, Repr, Inhabited
+
+/-- The text that the data have for a number: that for exactly 0 or 1, if there is one, which no other one stands for, and then that of its category.
+[Explicit_0_1_rules/prose-4/1; Explicit_0_1_rules/prose-6/1, 2; Language_Plural_Rules/prose-19/1] -/
+def View.byCount? (v : View) (explicit : Option String) (category : String) (path : (count : String) → Path) : Option String :=
+  (explicit.bind fun count => v.I.source.exactText? v.name (path count)) <|> v.text? (path category)
+
 /-! ## Patterns of a locale (`#Number_Formats`) -/
 
-/-- The pattern of numbers of a kind, `decimal`, `percent` or `scientific`. -/
+/-- The pattern of numbers of a kind, `decimal`, `percent` or `scientific`. [decimalFormats/prose-1/1; percentFormats/prose-1/1; scientificFormats/prose-1/1; scientificFormats/requirement-1/1 to 4] -/
 def View.pattern? (v : View) (kind : String) : Option Pattern :=
   (v.text? ["numbers", .of (kind ++ "Formats") [("numberSystem", v.system)], (kind ++ "FormatLength" : String), .of (kind ++ "Format") [("type", "standard")],
     .of "pattern" [("type", "standard")]]).map Pattern.read
@@ -110,7 +125,7 @@ def Subpattern.currencyIsBefore (p : Subpattern) : Bool := p.before.any fun
   | _ => false
 
 /-- What stands between a currency and the character beside it when the pattern has nothing there (`#heading-331`): `insertBetween`, where the character `next` of the currency is one of `currencyMatch`, and the one of the
-number one of `surroundingMatch`, which are the digits. `isBefore` is for a currency before the number. -/
+number one of `surroundingMatch`, which are the digits. `isBefore` is for a currency before the number. [heading-331/prose-1/1 to 6; heading-331/prose-2/1 to 6] -/
 def View.currencySpacing (v : View) (isBefore : Bool) (next beside : Option Char) : List Piece :=
   let text (which : String) : Option String :=
     v.text? (v.currencyFormats ++ (["currencySpacing", if isBefore then "afterCurrency" else "beforeCurrency", which] : Path))
@@ -128,110 +143,117 @@ def View.withSpacing (v : View) (symbol : String) (first last : Option Char) (p 
     before := if isCurrency p.before.getLast? then p.before ++ v.currencySpacing true symbol.toList.getLast? first else p.before
     after := if isCurrency p.after.head? then v.currencySpacing false symbol.toList.head? last ++ p.after else p.after }
 
-/-- The pattern for amounts of money, `standard` or `accounting`, with this text for the currency: another one where the character of it that is next to the number is a letter (`alphaNextToNumber`), which ICU does not
-have. -/
+/-- The pattern for amounts of money, `standard` or `accounting`, with this text for the currency: the variant for a letter next to the number, if there is one and the character of the currency that is the closest one to the number is a letter.
+[Standard_and_Accounting_Currency_Format_Types/requirement-1/1, 2; the-altalphanexttonumber-pattern-variant/requirement-1/1, 2] -/
 def View.currencyPattern? (v : View) (sign symbol : String) : Option Pattern := do
   let p := Pattern.read (← v.currencyText? sign [])
   let next := if p.positive.currencyIsBefore then symbol.toList.getLast? else symbol.toList.head?
-  if next.any isLetter && !v.I.asIcu then (v.currencyText? sign [("alt", "alphaNextToNumber")]).map Pattern.read else some p
-
-/-! ## Compact numbers (`#Compact_Number_Formats`) -/
-
-/-- The pattern for amounts of money of a magnitude (`currencyFormatLength type="short"`), with this text for the currency: another one where the character of it that is next to the number is a letter. ICU does not have
-that one, and has the patterns for Latin digits where a numbering system has none. -/
-def View.compactCurrencyText? (v : View) (symbol : String) (magnitude : Nat) (category : String) : Option String :=
-  let of (system : String) (alt : List (String × String)) : Option String :=
-    v.text? ["numbers", .of "currencyFormats" [("numberSystem", system)], .of "currencyFormatLength" [("type", "short")], .of "currencyFormat" [("type", "standard")],
-      .of "pattern" (alt ++ [("count", category), ("type", toString (tenTo magnitude))])]
-  if v.I.asIcu then of v.system [] <|> of "latn" []
-  else (of v.system []).bind fun text =>
-    let p := (Pattern.read text).positive
-    let next := if p.currencyIsBefore then symbol.toList.getLast? else symbol.toList.head?
-    if next.any isLetter then of v.system [("alt", "alphaNextToNumber")] <|> some text else some text
-
-/-- Where the pattern for numbers of a magnitude is, `short` or `long`, by a plural category or a number. -/
-def compactPath (v : View) (length : String) (magnitude : Nat) (count : String) : Path :=
-  ["numbers", .of "decimalFormats" [("numberSystem", v.system)], .of "decimalFormatLength" [("type", length)], .of "decimalFormat" [("type", "standard")],
-    .of "pattern" [("count", count), ("type", toString (tenTo magnitude))]]
-
-/-- The pattern for numbers of a magnitude, `short` or `long`. -/
-def View.compactText? (v : View) (length : String) (magnitude : Nat) (category : String) : Option String := v.text? (compactPath v length magnitude category)
-
-/-- Which compact patterns are asked for: the short or the long ones for numbers, or those for amounts in a currency that is written as `currency`. These are short alone. -/
-structure Compact where
-  length : String
-  currency : Option String := none
-
-/-- The pattern that this is, for a magnitude. -/
-def View.compactTextOf? (v : View) (c : Compact) (magnitude : Nat) (category : String) : Option String :=
-  match c.currency with
-  | some symbol => v.compactCurrencyText? symbol magnitude category
-  | none => v.compactText? c.length magnitude category
-
-/-- The greatest magnitude, up to a given one, that has a pattern. -/
-def View.compactMagnitude? (v : View) (c : Compact) : (magnitude : Nat) → Option Nat
-  | 0 => none
-  | magnitude + 1 => match v.compactTextOf? c (magnitude + 1) "other" with
-    | some _ => some (magnitude + 1)
-    | none => v.compactMagnitude? c magnitude
-
-/-- No pattern goes beyond this magnitude. -/
-def greatestMagnitude : Nat := 24
-
-/-- The power of ten that a compact pattern stands for: its magnitude without the zeros after the first. `0` alone stands for none. -/
-def compactExponent (magnitude : Nat) (pattern : String) : Nat :=
-  if pattern == "0" then 0
-  else magnitude + 1 - ((Pattern.read pattern).positive.number.filter (· == '0')).length
-
-/-- By which power of ten a number of a magnitude is divided. -/
-def View.exponentOf (v : View) (c : Compact) (magnitude : Nat) : Nat :=
-  match v.compactMagnitude? c (min magnitude greatestMagnitude) with
-  | some m => match v.compactTextOf? c m "other" with
-    | some pattern => compactExponent m pattern
-    | none => 0
-  | none => 0
-
-/-- The magnitudes that are written with an exponent. -/
-def View.magnitudesWith (v : View) (c : Compact) (exponent : Nat) : List Nat :=
-  (List.range (greatestMagnitude + 1)).filter fun m => m ≥ exponent && match v.compactTextOf? c m "other" with
-    | some pattern => compactExponent m pattern == exponent
-    | none => false
-
-/-- The sub-pattern for numbers with an exponent (§16.2.3, [[notationSubPatterns]]): the number, and the place `name` for what stands for the power of ten. -/
-def View.compactSubPattern? (v : View) (c : Compact) (exponent : Nat) (name : String) : Option String := do
-  let p := (Pattern.read (← v.compactTextOf? c (← (v.magnitudesWith c exponent).head?) "other")).positive
-  let literal : Piece → String := fun
-    | .literal t => t
-    | _ => ""
-  some (withPlace (String.join (p.before.map literal)) name ++ place "number" ++ withPlace (String.join (p.after.map literal)) name)
+  if next.any isLetter then (v.currencyText? sign [("alt", "alphaNextToNumber")]).map Pattern.read else some p
 
 /-! ## Currencies (`#Currencies`) -/
 
 def currencyPath (code : String) : Path := ["numbers", "currencies", .of "currency" [("type", code)]]
 
-/-- The symbol for a currency, or the narrow one; the code where there is none. A locale that has the ordinary symbol alone has that for the narrow one, too (`#Lateral_Inheritance`); ICU looks for a narrow one in the
-parents first. -/
+/-- The symbol for a currency, or the narrow one; the code where there is none. A locale that has the ordinary symbol alone has that for the narrow one, too (`#Lateral_Inheritance`). [Currencies/prose-2/1 to 3] -/
 def View.currencySymbol (v : View) (code : String) (isNarrow : Bool := false) : String :=
-  let path := currencyPath code ++ ([if isNarrow then .of "symbol" [("alt", "narrow")] else "symbol"] : Path)
-  ((if isNarrow && v.I.asIcu then v.I.source.exactText? v.name path else none) <|> v.text? path).getD code
+  (v.text? (currencyPath code ++ ([if isNarrow then .of "symbol" [("alt", "narrow")] else "symbol"] : Path))).getD code
 
-/-- The name of a currency beside a number (`#heading-330`): that for exactly 0 or 1, if there is one, then that of the category, which any parent can have, and only then one for `other`, and then the one that no count is
-said of. Part 1 looks at each parent for all three (`docs/spec-issues/uts35-slips.md`), which no engine does. -/
+/-- What is written for a currency beside digits: the code, or a symbol. -/
+def View.currencyText (v : View) (code display : String) : String := if display == "code" then code else v.currencySymbol code (display == "narrowSymbol")
+
+/-- The name of a currency beside a number: that for exactly 0 or 1, if there is one, then that of the category, which any parent but `root` can have, then such a one for `other`, and then the one that no count is said of, for which
+`root` is asked, too. Without any it is the code. Part 1 looks at each parent for all three (`docs/spec-issues/uts35-slips.md`), which no engine does.
+[heading-330/1/item-1/1, 2; heading-330/1/item-2/1; heading-330/1/item-7/1; heading-330/1/item-8/1; heading-330/1/item-9/1; heading-330/1/item-10/1; heading-330/1/item-11/1; heading-330/prose-3/1, 2; Using_cardinals/requirement-1/1 to 3] -/
 def View.currencyName (v : View) (code : String) (explicit : Option String) (category : String) : String :=
-  let named (count : Option String) : Option String :=
-    v.I.source.exactText? v.name (currencyPath code ++ ([.of "displayName" (count.toList.map ("count", ·))] : Path))
-  (explicit.bind (named ∘ some) <|> named (some category) <|> named (some "other") <|> named none).getD code
+  let named (withRoot : Bool) (count : Option String) : Option String :=
+    v.I.source.exactText? v.name (currencyPath code ++ ([.of "displayName" (count.toList.map ("count", ·))] : Path)) withRoot
+  (explicit.bind (named true ∘ some) <|> named false (some category) <|> named false (some "other") <|> named true none).getD code
 
-/-- The pattern for a number, `{0}`, and the name of a currency, `{1}`: that for exactly 0 or 1, if there is one, then that of the category, and then that for `other`, each by all parents. ICU has the one of the locale's own
-numbering system for all of them, and that of `root` where the locale has none. -/
+/-- The pattern for a number, `{0}`, and the name of a currency, `{1}`: that for exactly 0 or 1, if there is one, then that of the category, which any parent but `root` can have, and then that for `other`, which `root` has for all.
+[heading-330/1/item-1/1, 2; heading-330/1/item-3/1; heading-330/1/item-4/1; heading-330/1/item-5/1; heading-330/1/item-6/1] -/
 def View.currencyNamePattern? (v : View) (explicit : Option String) (category : String) : Option String :=
-  let of (system count : String) : Path := ["numbers", .of "currencyFormats" [("numberSystem", system)], .of "unitPattern" [("count", count)]]
-  let exact (count : String) : Option String := v.I.source.exactText? v.name (of (if v.I.asIcu then v.I.defaultSystem v.name else v.system) count)
-  if v.I.asIcu then exact category <|> exact "other" <|> v.I.text? "root" (of "latn" "other")
-  else explicit.bind exact <|> exact category <|> v.text? (of v.system "other")
+  let of (count : String) : Path := v.currencyFormats ++ ([.of "unitPattern" [("count", count)]] : Path)
+  (explicit.bind fun count => v.I.source.exactText? v.name (of count)) <|> v.I.source.exactText? v.name (of category) (withRoot := false) <|> v.text? (of "other")
+
+/-! ## Compact numbers (`#Compact_Number_Formats`) -/
+
+/-- Does the currency have a letter on the side of the number? The marks on a letter are one character with it for whoever reads it. [Compact_Number_Formats/1/intro/1, 2; Compact_Number_Formats/1/item-4/1; Compact_Number_Formats/prose-4/1, 2] -/
+def Subpattern.hasLetterBeside (p : Subpattern) (symbol : String) : Bool :=
+  let isMark (c : Char) : Bool := [.Mn, .Mc, .Me].contains (Unicode.reference.generalCategory c.toNat)
+  (if p.currencyIsBefore then (symbol.toList.reverse.dropWhile isMark).head? else symbol.toList.head?).any isLetter
+
+/-- The compact pattern for amounts of money of a magnitude, with this text for the currency: the variant for a letter next to the number where the currency has one there, if there is such a variant.
+[Compact_Number_Formats/1/item-4/2, 3; Compact_Number_Formats/prose-8/1] -/
+def View.compactMoney? (v : View) (length symbol : String) (magnitude : Nat) (explicit : Option String) (category : String) : Option String :=
+  let of (alt : List (String × String)) : Option String := v.byCount? explicit category fun count =>
+    v.currencyFormats ++ ([.of "currencyFormatLength" [("type", length)], .of "currencyFormat" [("type", "standard")],
+      .of "pattern" (alt ++ [("count", count), ("type", toString (tenTo magnitude))])] : Path)
+  (of []).bind fun text => if (Pattern.read text).positive.hasLetterBeside symbol then of [("alt", "alphaNextToNumber")] <|> some text else some text
+
+/-- The compact pattern for numbers of a magnitude, in a length. [Compact_Number_Formats/1/item-2/1, 2; decimalFormats/prose-1/2] -/
+def View.compactNumber? (v : View) (length : String) (magnitude : Nat) (explicit : Option String) (category : String) : Option String :=
+  v.byCount? explicit category fun count => ["numbers", .of "decimalFormats" [("numberSystem", v.system)], .of "decimalFormatLength" [("type", length)],
+    .of "decimalFormat" [("type", "standard")], .of "pattern" [("count", count), ("type", toString (tenTo magnitude))]]
+
+/-- The compact patterns of a style: the one for a magnitude and exactly 0 or 1, or a category; and the place that what stands for the power of ten has in a pattern string. -/
+structure Compact where
+  place : String
+  text? : (magnitude : Nat) → (explicit : Option String) → (category : String) → Option String
+
+/-- The place for what stands for a power of ten in a pattern string, by the length of the compact form. -/
+def powerName (length : String) : String := if length == "short" then "compactSymbol" else "compactName"
+
+/-- The compact patterns that a style has in a length: amounts of money have their own, but where the currency is there by its name, and a percentage has none. What the data do not have stands for `0`, which is no compact form.
+[Compact_Number_Formats/requirement-2/1, 2] -/
+def View.compactOf (v : View) (style : Style) (length : String) : Compact :=
+  { place := powerName length
+    text? := match style with
+      | .currency code display _ => if display == "name" then v.compactNumber? length else v.compactMoney? length (v.currencyText code display)
+      | .percent => fun _ _ _ => none
+      | _ => v.compactNumber? length }
+
+/-- The greatest magnitude, up to a given one, that has a pattern. [Compact_Number_Formats/1/item-1/1, 2] -/
+def Compact.magnitude? (c : Compact) : (magnitude : Nat) → Option Nat
+  | 0 => none
+  | magnitude + 1 => match c.text? (magnitude + 1) none "other" with
+    | some _ => some (magnitude + 1)
+    | none => c.magnitude? magnitude
+
+/-- No pattern goes beyond this magnitude. -/
+def greatestMagnitude : Nat := 24
+
+/-- The power of ten that a compact pattern stands for: its magnitude without the zeros after the first. `0` alone stands for none.
+[Compact_Number_Formats/1/item-3/1, 2; Compact_Number_Formats/1/item-5/1, 2; Compact_Number_Formats/1/item-6/1, 2; Compact_Number_Formats/prose-6/1] -/
+def compactExponent (magnitude : Nat) (pattern : String) : Nat :=
+  if pattern == "0" then 0
+  else magnitude + 1 - ((Pattern.read pattern).positive.number.filter (· == '0')).length
+
+/-- By which power of ten a number of a magnitude is divided. [Compact_Number_Formats/1/item-7/1; Compact_Number_Formats/prose-5/1; Compact_Number_Formats/prose-7/1 to 4; Compact_Number_Formats/requirement-3/1 to 4; Compact_Number_Formats/requirement-1/1; Compact_Number_Formats/1/intro/3, 4] -/
+def Compact.exponentOf (c : Compact) (magnitude : Nat) : Nat :=
+  match c.magnitude? (min magnitude greatestMagnitude) with
+  | some m => match c.text? m none "other" with
+    | some pattern => compactExponent m pattern
+    | none => 0
+  | none => 0
+
+/-- The magnitudes that are written with an exponent. -/
+def Compact.magnitudesWith (c : Compact) (exponent : Nat) : List Nat :=
+  (List.range (greatestMagnitude + 1)).filter fun m => m ≥ exponent && match c.text? m none "other" with
+    | some pattern => compactExponent m pattern == exponent
+    | none => false
+
+/-- The sub-pattern for numbers with an exponent (§16.2.3, [[notationSubPatterns]]): the number, and the place for what stands for the power of ten. -/
+def Compact.subPattern? (c : Compact) (exponent : Nat) : Option String := do
+  let p := (Pattern.read (← c.text? (← (c.magnitudesWith exponent).head?) none "other")).positive
+  let literal : Piece → String := fun
+    | .literal t => t
+    | _ => ""
+  some (withPlace (String.join (p.before.map literal)) c.place ++ "{number}" ++ withPlace (String.join (p.after.map literal)) c.place)
+
+/-! ## Amounts of money -/
 
 /-- A symbol for amounts in a currency, `decimal` or `group`: that of the currency itself, then the one that the locale has for amounts of money, and then that of numbers
-(`#Currency-Specific_Decimal_and_Grouping_Overrides`). -/
+(`#Currency-Specific_Decimal_and_Grouping_Overrides`). [currencyDecimal/requirement-1/1, 2; currencyGroup/requirement-1/1, 2; Currency-Specific_Decimal_and_Grouping_Overrides/requirement-1/1 to 3; heading-330/1/item-12/3] -/
 def View.currencySymbolOf (v : View) (code symbol : String) : Option String :=
   v.text? (currencyPath code ++ ([symbol] : Path)) <|> v.symbol? (if symbol == "decimal" then "currencyDecimal" else "currencyGroup") <|> v.symbol? symbol
 
@@ -239,7 +261,7 @@ def View.currencySymbolOf (v : View) (code symbol : String) : Option String :=
 def View.ownCurrencyPattern? (v : View) (code : String) : Option Pattern :=
   (v.text? (currencyPath code ++ ([.of "pattern" [("type", "standard")]] : Path))).map Pattern.read
 
-/-- How many digits stand behind the point of an amount in a currency (`#Supplemental_Currency_Data`): 2 where nothing is said. -/
+/-- How many digits stand behind the point of an amount in a currency (`#Supplemental_Currency_Data`): 2 where nothing is said. [Special_Pattern_Characters/prose-9/1; Number_Patterns/requirement-2/3, 4; Currency_Codes_and_Currency_Amounts/prose-1/1 to 3; heading-335/prose-2/1, 2; heading-335/requirement-1/1 to 4] -/
 def fractionDigits (r : Data.Release) (code : String) : Nat :=
   let infos := (r.root "supplemental/supplementalData").path ["currencyData", "fractions", "info"]
   let digits (code : String) : Option Nat := (infos.find? fun e => e.attribute? "iso4217" == some code).bind fun e => (e.attribute? "digits").bind (·.toNat?)

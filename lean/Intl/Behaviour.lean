@@ -337,8 +337,8 @@ theorem Implementation.compares_consistently (I : Implementation) (o : CollatorO
 
 /-! ## The implementation -/
 
-theorem select_mem (rules asked : Numbers.Rules) (h : ∀ r ∈ asked, r ∈ rules) (w : Numbers.Written) (asIcu : Bool) : asked.select w asIcu ∈ rules.categories := by
-  unfold Numbers.Rules.select Numbers.Rules.categories
+theorem select_mem (rules asked : Numbers.Rules) (h : ∀ r ∈ asked, r ∈ rules) (operand : Nat → Option (Int × Nat)) : asked.selectBy operand ∈ rules.categories := by
+  unfold Numbers.Rules.selectBy Numbers.Rules.categories
   split
   · next category condition e => exact List.mem_append_left _ (List.mem_map.2 ⟨_, h _ (List.mem_of_find?_eq_some e), rfl⟩)
   · exact List.mem_append_right _ (List.mem_singleton.2 rfl)
@@ -354,10 +354,9 @@ theorem Implementation.holds (I : Implementation) : I.behaviour.Holds where
     obtain ⟨name, hn, w, _, rfl⟩ := h
     simp only [Implementation.behaviour, categoriesOf?, hn, Option.map_some, Option.getD_some]
     unfold Locales.categoryOf
-    refine select_mem _ _ (fun r hr => ?_) _ _
-    split at hr
-    · exact List.mem_mergeSort.1 hr
-    · exact hr
+    split
+    · exact select_mem _ _ (fun r hr => List.mem_mergeSort.1 hr) _
+    · exact select_mem _ _ (fun r hr => hr) _
   plural_of_range _ _ _ _ _ _ := rfl
   case_mapping upper l x h := by
     have h' : caseLocales.contains l = false := by simpa [Implementation.behaviour] using h

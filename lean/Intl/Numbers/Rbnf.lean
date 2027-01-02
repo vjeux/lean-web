@@ -16,7 +16,7 @@ open Data (Release Element)
 
 /-! ## Rules -/
 
-/-- What a substitution does with the number it is in. -/
+/-- What a substitution does with the number it is in. [RBNF_Syntax_Rule_Set/requirement-4/1 to 4] -/
 inductive Token where
   /-- `<<`: what is above the divisor. -/
   | above
@@ -30,7 +30,7 @@ inductive Token where
   | aboveWithZeros
 deriving DecidableEq, Repr, Inhabited
 
-/-- What writes the value of a substitution. -/
+/-- What writes the value of a substitution. [RBNF_Syntax_Rule_Set/table-3] -/
 inductive Writer where
   /-- The rule set that the rule is in. -/
   | own
@@ -38,7 +38,7 @@ inductive Writer where
   | pattern (p : Pattern)
 deriving DecidableEq, Repr, Inhabited
 
-/-- A part of the text of a rule. -/
+/-- A part of the text of a rule. [RBNF_Syntax_Rule_Set/requirement-3/1 to 5] -/
 inductive Part where
   | text (s : String)
   | substitution (token : Token) (by_ : Writer)
@@ -64,9 +64,12 @@ inductive Descriptor where
   | nan
 deriving DecidableEq, Repr, Inhabited
 
+/-- A rule. [RBNF_Syntax_Rule_Set/prose-2/2, 3] -/
 structure Rule where
   descriptor : Descriptor
   body : List Part
+  /-- Whether the text has no descriptor for it, so that its base value is the one behind that of the rule before, and in a set of fractions the same one. -/
+  isImplied : Bool := false
 deriving Repr, Inhabited
 
 /-- A set of rules by its name, `%spellout-cardinal`; the names of private ones begin with `%%`. -/
@@ -77,7 +80,7 @@ deriving Repr, Inhabited
 
 /-! ## Reading -/
 
-/-- The greatest power of a radix that is not greater than a number, made smaller by some steps, and 1 at least. -/
+/-- The greatest power of a radix that is not greater than a number, made smaller by some steps, and 1 at least. [RBNF_Syntax_Rule_Set/table-1] -/
 def divisorOf (radix value steps : Nat) : Nat :=
   if radix ≤ 1 then 1
   else
@@ -87,7 +90,7 @@ def divisorOf (radix value steps : Nat) : Nat :=
     let greatest := go value.log2.succ 1
     greatest / radix ^ (min steps greatest.log2.succ) |> max 1
 
-/-- What stands in front of the `:` of a rule. A base value can have commas, points and spaces, which mean nothing. -/
+/-- What stands in front of the `:` of a rule. A base value can have commas, points and spaces, which mean nothing. [RBNF_Syntax_Rule_Set/table-1] -/
 def readDescriptor (s : String) : Option Descriptor :=
   let s := s.trimAscii.toString
   match s.toList with
@@ -105,7 +108,7 @@ def readDescriptor (s : String) : Option Descriptor :=
     | [value, radix] => do let n ← value.toNat?; some (.base n (divisorOf (← radix.toNat?) n steps))
     | _ => none
 
-/-- What stands between the signs of a substitution. -/
+/-- What stands between the signs of a substitution. [RBNF_Syntax_Rule_Set/table-3] -/
 def readWriter (s : String) : Writer :=
   if s == "" then .own else if s.startsWith "%" then .named s else .pattern (Pattern.read s)
 
@@ -119,7 +122,7 @@ def addText (c : Char) : List Part → List Part
   | .text s :: ps => .text (String.ofList (c :: s.toList)) :: ps
   | ps => .text c.toString :: ps
 
-/-- The parts of a text up to its end, or up to a `|` or a `]` inside of brackets, with what follows these. -/
+/-- The parts of a text up to its end, or up to a `|` or a `]` inside of brackets, with what follows these. [RBNF_Syntax_Rule_Set/requirement-3/1 to 5; RBNF_Syntax_Rule_Set/requirement-4/1 to 4; RBNF_Syntax_Rule_Set/prose-15/4] -/
 def readParts : (fuel : Nat) → (isInside : Bool) → List Char → List Part × List Char
   | 0, _, cs => ([], cs)
   | _ + 1, _, [] => ([], [])
@@ -154,12 +157,12 @@ def readParts : (fuel : Nat) → (isInside : Bool) → List Char → List Part �
         | _ => next (.optional a []) (rest.drop 1)
       | c, cs => let (ps, rest) := readParts fuel isInside cs; (addText c ps, rest)
 
-/-- The text of a rule: a `'` at its beginning only says that spaces behind it count. -/
+/-- The text of a rule: a `'` at its beginning only says that spaces behind it count. [RBNF_Syntax_Rule_Set/prose-15/1, 2] -/
 def readBody (s : String) : List Part :=
   let cs := s.toList.dropWhile Char.isWhitespace
   (readParts (cs.length + 1) false (if cs.head? == some '\'' then cs.drop 1 else cs)).1
 
-/-- The rules of a set, each ended by a `;`. One without a descriptor is for the number behind the one before it. -/
+/-- The rules of a set, each ended by a `;`. One without a descriptor is for the number behind the one before it. [RBNF_Syntax_Rule_Set/prose-2/1 to 3; RBNF_Syntax_Rule_Set/prose-15/1, 3] -/
 def readRules (s : String) : List Rule :=
   ((s.splitOn ";").filter fun r => r.trimAscii.toString != "").foldl (init := []) fun rules text =>
     let (head, body) := match text.splitOn ":" with
@@ -170,17 +173,18 @@ def readRules (s : String) : List Rule :=
     let next : Nat := match rules.getLast? with
       | some { descriptor := .base n _, .. } => n + 1
       | _ => 0
-    rules ++ [{ descriptor := head.getD (.base next (divisorOf 10 next 0)), body := readBody body }]
+    rules ++ [{ descriptor := head.getD (.base next (divisorOf 10 next 0)), body := readBody body, isImplied := head.isNone }]
 
-/-- The sets of rules in a text. A line that is a name with a `:` behind it begins one; without any there is one set without a name. -/
+/-- The sets of rules in a text. A name, which begins with `%`, with a `:` behind it begins one, at the beginning or behind the `;` of a rule; without any there is one set without a name.
+[RBNF_Syntax_Rule_Set/requirement-1/1 to 7; RBNF_Syntax_Rule_Set/prose-15/1, 3] -/
 def readSets (s : String) : List RuleSet :=
-  let lines := (s.splitOn "\n").map (·.trimAscii.toString)
-  let sets := lines.foldl (init := ([] : List (String × String))) fun sets line =>
-    if line.startsWith "%" && line.endsWith ":" then (line.dropEnd 1).toString |> fun name => (name, "") :: sets
-    else match sets with
-      | (name, body) :: rest => (name, body ++ "\n" ++ line) :: rest
-      | [] => [("", line)]
-  (sets.reverse.filter fun (name, body) => name != "" || body.trimAscii.toString != "").map fun (name, body) => { name, rules := readRules body }
+  let sets := (s.splitOn ";").foldl (init := ([] : List (String × List String))) fun sets rule =>
+    match sets, if rule.trimAsciiStart.toString.startsWith "%" then rule.trimAsciiStart.toString.splitOn ":" else [] with
+    | _, name :: first :: more => (name.trimAscii.toString, [":".intercalate (first :: more)]) :: sets
+    | (name, rules) :: rest, _ => (name, rule :: rules) :: rest
+    | [], _ => [("", [rule])]
+  let all := sets.reverse.map fun (name, rules) => { name, rules := readRules (";".intercalate rules.reverse) : RuleSet }
+  all.filter fun s => s.name != "" || !s.rules.isEmpty
 
 /-! ## Writing a number -/
 
@@ -207,17 +211,20 @@ structure World where
 
 def World.set? (w : World) (name : String) : Option RuleSet := w.sets.find? (·.name == name)
 
+/-- How many substitutions a rule has, those inside of its brackets among them. -/
+def substitutionsOf : List Part → List Token
+  | [] => []
+  | .substitution token _ :: ps => token :: substitutionsOf ps
+  | .optional a b :: ps => substitutionsOf a ++ substitutionsOf b ++ substitutionsOf ps
+  | _ :: ps => substitutionsOf ps
+
 /-- The rule of a set for an integer, with those before it, the closest one first: the last one whose base value is not greater. When the number is a multiple of its divisor, its base value is none, and it has two substitutions,
-the rule before it is taken. -/
+the rule before it is taken. [RBNF_Syntax_Rule_Set/prose-9/1 to 3] -/
 def RuleSet.ruleFor? (s : RuleSet) (n : Nat) : Option (Rule × List Rule) :=
   let normal := s.rules.filter fun r => match r.descriptor with | .base .. => true | _ => false
   let sorted := normal.mergeSort fun a b => match a.descriptor, b.descriptor with | .base x _, .base y _ => decide (x ≤ y) | _, _ => true
   let own := sorted.filter fun r => match r.descriptor with | .base x _ => decide (x ≤ n) | _ => false
-  let substitutions (r : Rule) : Nat := (r.body.map fun
-    | .substitution .same _ => 0
-    | .substitution .. => 1
-    | .optional a b => ((a ++ b).filter fun | .substitution .same _ => false | .substitution .. => true | _ => false).length
-    | _ => 0).sum
+  let substitutions (r : Rule) : Nat := (substitutionsOf r.body).length
   match own.reverse with
   | [] => none
   | [r] => some (r, [])
@@ -226,9 +233,11 @@ def RuleSet.ruleFor? (s : RuleSet) (n : Nat) : Option (Rule × List Rule) :=
     | _ => some (r, before :: rest)
 
 /-- The rule of a set of fractions for a number between 0 and 1: the one whose base value is the denominator that comes closest, and the first of them. The one behind it is taken when it has the same base value and
-the numerator is not 1. -/
+the numerator is not 1. [RBNF_Syntax_Rule_Set/requirement-2/1, 2; RBNF_Syntax_Rule_Set/prose-11/1; RBNF_Syntax_Rule_Set/prose-12/1, 2; RBNF_Syntax_Rule_Set/prose-13/1 to 6; RBNF_Syntax_Rule_Set/table-1] -/
 def RuleSet.ruleForFraction? (s : RuleSet) (n : Number) : Option (Rule × Nat) :=
-  let bases := s.rules.filterMap fun r => match r.descriptor with | .base value _ => some (r, value) | _ => none
+  let bases := s.rules.foldl (init := ([] : List (Rule × Nat))) fun all r => match r.descriptor with
+    | .base value _ => all ++ [(r, if r.isImplied then ((all.getLast?).map (·.2)).getD value else value)]
+    | _ => all
   let unit := tenTo n.scale
   -- How far the number times the base value is from an integer, in parts of the scale.
   let off (value : Nat) : Nat := let r := n.digits * value % unit; min r (unit - r)
@@ -243,11 +252,12 @@ def RuleSet.ruleForFraction? (s : RuleSet) (n : Number) : Option (Rule × Nat) :
 
 /-- What a rule is applied to. -/
 inductive Applied where
-  /-- An integer, by the rule with this base value and this divisor. -/
-  | integer (n base divisor : Nat)
+  /-- An integer, by the rule with this base value and this divisor; `hasRest` says whether the rule writes what is left below the divisor. -/
+  | integer (n base divisor : Nat) (hasRest : Bool)
   /-- A number that a set has no rule for, negative or with a fraction, by the rule for the integer next to it: `==` takes it as it is. -/
   | whole (n : Number) (base divisor : Nat)
-  | fraction (n : Number)
+  /-- A number with a fraction; or any number by the rule `x.0`, `isDefault`. -/
+  | fraction (n : Number) (isDefault : Bool := false)
   | negative (n : Number)
   /-- A numerator over the denominator of a rule, and how many zeros stand before it behind the point. -/
   | numerator (n zeros : Nat)
@@ -257,9 +267,17 @@ inductive Applied where
 /-- The integer next to a number, and the higher one of two. -/
 def Number.nearest (n : Number) : Nat := (2 * n.digits + tenTo n.scale) / (2 * tenTo n.scale)
 
+def Rule.hasRest (r : Rule) : Bool := (substitutionsOf r.body).any fun t => t == .below || t == .belowByPrevious
+
+/-- A quotient with so many digits behind its point that a pattern rounds it as it would the whole one: what is cut off makes a last digit of 0 or 5 greater. -/
+def quotient (n divisor places : Nat) : Number :=
+  let digits := n * tenTo (places + 1) / divisor
+  { digits := if n * tenTo (places + 1) % divisor != 0 && digits % 5 == 0 then digits + 1 else digits, scale := places + 1 }
+
 mutual
 
-/-- A number by a set of rules. -/
+/-- A number by a set of rules. One that is written with a point goes by the rule `x.0`, if there is one.
+[RBNF_Syntax/prose-12/1, 2; RBNF_Syntax/prose-14/1; RBNF_Syntax_Rule_Set/prose-5/1, 2; RBNF_Syntax_Rule_Set/prose-6/1; RBNF_Syntax_Rule_Set/prose-7/1; RBNF_Syntax_Rule_Set/prose-8/1; RBNF_Syntax_Rule_Set/table-1] -/
 def World.format (w : World) : (fuel : Nat) → RuleSet → Number → String
   | 0, _, _ => ""
   | fuel + 1, s, n =>
@@ -268,7 +286,7 @@ def World.format (w : World) : (fuel : Nat) → RuleSet → Number → String
     let withPoint (make : Char → Descriptor) : Option Rule := special (· == make w.point) <|> special (· == make '.') <|> special (· == make ',')
     let byInteger : String := match s.ruleFor? n.nearest with
       | some (r, previous) => match r.descriptor with
-        | .base base divisor => w.body fuel s previous (if n.isInteger && !n.isNegative then .integer n.integer base divisor else .whole n base divisor) r.body
+        | .base base divisor => w.body fuel s previous (if n.isInteger && !n.isNegative then .integer n.integer base divisor r.hasRest else .whole n base divisor) r.body
         | _ => ""
       | none => toString n.integer
     -- What is no number and has no rule goes where the rule for 0 sends all, if that is another set.
@@ -277,9 +295,11 @@ def World.format (w : World) : (fuel : Nat) → RuleSet → Number → String
         | some other => w.format fuel other n
         | none => own
       | _ => own
+    let byDefault : Option Rule := if n.scale == 0 || n.isNaN || n.isInfinite then none else withPoint .default_
     if n.isNaN then match special (· == .nan) with
       | some r => w.body fuel s [] .nothing r.body
       | none => passedOn w.nan
+    else if let some r := byDefault then w.body fuel s [] (.fraction { n with isNegative := false } true) r.body
     else if n.isNegative then match special (· == .negative) with
       | some r => w.body fuel s [] (.negative { n with isNegative := false }) r.body
       | none => if n.isInfinite then passedOn ("-" ++ w.infinity) else byInteger
@@ -291,7 +311,8 @@ def World.format (w : World) : (fuel : Nat) → RuleSet → Number → String
       | some r => w.body fuel s [] (.fraction n) r.body
       | none => byInteger
 
-/-- The parts of a rule one after the other. `previous` has the rules before it, the closest one first. -/
+/-- The parts of a rule one after the other. `previous` has the rules before it, the closest one first.
+[RBNF_Syntax/prose-12/2; RBNF_Syntax/prose-14/2, 3; RBNF_Syntax_Rule_Set/table-2; RBNF_Syntax_Rule_Set/table-3] -/
 def World.body (w : World) : (fuel : Nat) → RuleSet → (previous : List Rule) → Applied → List Part → String
   | 0, _, _, _, _ => ""
   | _ + 1, _, _, _, [] => ""
@@ -301,15 +322,15 @@ def World.body (w : World) : (fuel : Nat) → RuleSet → (previous : List Rule)
       | .plural isOrdinal forms =>
         -- By what stands above the divisor. A number below 1 counts as the integer next to it.
         let n : Nat := match a with
-          | .integer n _ divisor => n / divisor
-          | .whole n _ _ | .fraction n | .negative n => if n.integer == 0 then n.nearest else n.integer
+          | .integer n _ divisor _ => n / divisor
+          | .whole n _ _ | .fraction n _ | .negative n => if n.integer == 0 then n.nearest else n.integer
           | .numerator n _ => n
           | .nothing => 0
         (forms.lookup (w.category isOrdinal n) <|> forms.lookup "other").getD ""
       | .optional rest multiple => match a with
         -- The rule for 0, and one whose base value is no multiple of its divisor, have what is in the brackets for every number (docs/spec-issues/uts35-slips.md).
-        | .integer n base divisor => w.body fuel s previous a (if base != 0 && base % divisor == 0 && n % divisor == 0 then multiple else rest)
-        | .fraction n => w.body fuel s previous a (if n.integer == 0 then multiple else rest)
+        | .integer n base divisor _ => w.body fuel s previous a (if base != 0 && base % divisor == 0 && n % divisor == 0 then multiple else rest)
+        | .fraction n isDefault => w.body fuel s previous a (if (if isDefault then n.isInteger else n.integer == 0) then multiple else rest)
         | .numerator n _ => w.body fuel s previous a (if n == 1 then multiple else rest)
         | .whole .. | .negative _ | .nothing => w.body fuel s previous a rest
       | .substitution token by_ =>
@@ -321,25 +342,23 @@ def World.body (w : World) : (fuel : Nat) → RuleSet → (previous : List Rule)
           | .pattern p => w.write p n
         match token, a with
         | _, .nothing => ""
-        | .same, .integer n _ _ => by' { digits := n }
-        | .same, .whole n _ _ | .same, .fraction n | .same, .negative n => by' n
-        | .above, .integer n _ divisor => match by_ with
+        | .same, .integer n _ _ _ => by' { digits := n }
+        | .same, .whole n _ _ | .same, .fraction n _ | .same, .negative n => by' n
+        | .above, .integer n _ divisor hasRest => match by_ with
           -- A pattern alone gets the quotient with its fraction, where nothing else says what is left.
-          | .pattern p =>
-            let places := (Nat.toDigits 10 divisor).length - 1
-            if (ps.any fun | .substitution .below _ => true | _ => false) || tenTo places != divisor then w.write p { digits := n / divisor } else w.write p { digits := n, scale := places }
+          | .pattern p => w.write p (if hasRest then { digits := n / divisor } else quotient n divisor p.positive.digits.mostFraction)
           | _ => by' { digits := n / divisor }
-        | .below, .integer n _ divisor => by' { digits := n % divisor }
-        | .belowByPrevious, .integer n _ divisor => match previous with
+        | .below, .integer n _ divisor _ => by' { digits := n % divisor }
+        | .belowByPrevious, .integer n _ divisor _ => match previous with
           -- Only the rule before this one, whatever is left, and the one before that for what it leaves.
           | r :: rest => match r.descriptor with
-            | .base base inner => w.body fuel s rest (.integer (n % divisor) base inner) r.body
+            | .base base inner => w.body fuel s rest (.integer (n % divisor) base inner r.hasRest) r.body
             | _ => ""
           | [] => by' { digits := n % divisor }
         | .above, .whole n _ divisor => by' { digits := n.integer / divisor }
         | .below, .whole n _ divisor | .belowByPrevious, .whole n _ divisor => by' { digits := n.integer % divisor }
-        | .above, .fraction n => by' { digits := n.integer }
-        | .below, .fraction n | .belowByPrevious, .fraction n =>
+        | .above, .fraction n _ => by' { digits := n.integer }
+        | .below, .fraction n _ | .belowByPrevious, .fraction n _ =>
           -- The digits behind the point, one by one, unless another set or a pattern takes them. Three signs leave out the spaces between them.
           let digits := digitsWith n.scale (n.digits % tenTo n.scale)
           let digits := (digits.reverse.dropWhile (· == 0)).reverse
@@ -366,8 +385,8 @@ def World.body (w : World) : (fuel : Nat) → RuleSet → (previous : List Rule)
             | none => ""
           | _ => by' { digits := n }
         | .aboveWithZeros, .numerator n zeros => String.join (List.replicate zeros (by' { digits := 0 } ++ " ")) ++ by' { digits := n }
-        | .aboveWithZeros, .integer n _ divisor => by' { digits := n / divisor }
-        | .aboveWithZeros, .whole n _ _ | .aboveWithZeros, .fraction n | .aboveWithZeros, .negative n => by' { digits := n.integer }
+        | .aboveWithZeros, .integer n _ divisor _ => by' { digits := n / divisor }
+        | .aboveWithZeros, .whole n _ _ | .aboveWithZeros, .fraction n _ | .aboveWithZeros, .negative n => by' { digits := n.integer }
         | .same, .numerator n _ => by' { digits := n }
         | .below, .numerator _ _ | .belowByPrevious, .numerator _ _ => ""
     own ++ w.body fuel s previous a ps
@@ -409,7 +428,7 @@ def format (I : Locales) (name kind : String) (set : Option String) (n : Number)
     | none => w.sets.find? fun s => !s.name.startsWith "%%"
   own.map fun s => w.format fuel s n
 
-/-- A number in a numbering system whose numbers are made by rules (`numberingSystems.xml`): those of `root`, or those of a locale, `zh/SpelloutRules/spellout-cardinal`. -/
+/-- A number in a numbering system whose numbers are made by rules (`numberingSystems.xml`): those of `root`, or those of a locale, `zh/SpelloutRules/spellout-cardinal`. [Numbering_Systems/prose-6/1 to 3] -/
 def inSystem? (I : Locales) (system : String) (n : Number) : Option String := do
   let e ← ((I.data.root "supplemental/numberingSystems").path ["numberingSystems", "numberingSystem"]).find? fun e => e.attribute? "id" == some system
   let rules ← e.attribute? "rules"

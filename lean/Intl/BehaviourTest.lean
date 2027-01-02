@@ -233,7 +233,7 @@ def compactNamesWithASign : Bool :=
     let v := hyphens.numbers locale
     let s : Numbers.Shown := { written := Numbers.Written.read "99", exponent := 6, isNegative }
     (v.layout? {} .decimal (some "long") false s).map fun l =>
-      (Numbers.partsBy (v.textAt .decimal (some "long") l s) [{ type := "integer", text := "99" }] (if isNegative then l.strings.negative else l.strings.zero)).map fun p => (p.type, p.text)
+      (Numbers.partsBy (v.textAt l) [{ type := "integer", text := "99" }] (if isNegative then l.strings.negative else l.strings.zero)).map fun p => (p.type, p.text)
   let named (byNumber isNegative : Bool) : List String := (Answers.namedParts (chosen { signsByNumber := byNumber }) isNegative [{ type := "minusSign", text := "-" }, { type := "compact", text := "ita" }]).map (·.type)
   parts "yrl" true == some [("minusSign", "−"), ("integer", "99"), ("literal", " "), ("compact", "miliãu"), ("minusSign", "−"), ("compact", "ita")] &&
     parts "yrl" false == some [("integer", "99"), ("literal", " "), ("compact", "miliãu"), ("minusSign", "−"), ("compact", "ita")] &&

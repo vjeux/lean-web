@@ -223,8 +223,8 @@ def Source.text? (d : Source) (locale : String) (path : Path) : Option String :=
   | some e => if e.text == noValue then none else some e.text
   | none => none
 
-/-- The text that a locale or one of its parents has at exactly this path, without lateral inheritance. -/
-def Source.exactText? (d : Source) (locale : String) (path : Path) : Option String :=
-  (d.asked locale path).findSome? fun locale => ((d.document s!"main/{locale}").bind (·.own? path)).map (·.text)
+/-- The text that a locale or one of its parents has at exactly this path, without lateral inheritance; `withRoot` says whether `root` is one of them. -/
+def Source.exactText? (d : Source) (locale : String) (path : Path) (withRoot : Bool := true) : Option String :=
+  ((d.asked locale path).filter fun locale => withRoot || locale != "root").findSome? fun locale => ((d.document s!"main/{locale}").bind (·.own? path)).map (·.text)
 
 end Intl.Data

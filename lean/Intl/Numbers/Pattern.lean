@@ -9,7 +9,7 @@ pattern a negative number has or one with an explicit plus sign.
 
 namespace Intl.Numbers
 
-/-- What a pattern has beside its digits (`#Special_Pattern_Characters`). -/
+/-- What a pattern has beside its digits (`#Special_Pattern_Characters`). [Special_Pattern_Characters/table-1] -/
 inductive Piece where
   /-- What stands for itself. -/
   | literal (text : String)
@@ -34,7 +34,7 @@ deriving DecidableEq, Repr, Inhabited
 /-- A character, and whether it is quoted: then it stands for itself. -/
 abbrev PatternChar := Char × Bool
 
-/-- The characters of a pattern without its quotation marks (`#Quoting_Rules`). `isIn` says whether one is open. -/
+/-- The characters of a pattern without its quotation marks (`#Quoting_Rules`). `isIn` says whether one is open. [Quoting_Rules/requirement-1/1 to 3; Special_Pattern_Characters/requirement-1/1 to 3] -/
 def readQuotes (isIn : Bool) : List Char → List PatternChar
   | '\'' :: '\'' :: cs => ('\'', true) :: readQuotes isIn cs
   | '\'' :: cs => readQuotes (!isIn) cs
@@ -51,7 +51,7 @@ def addPiece (p : Piece) : List Piece → List Piece
     | _ => p :: .currency n :: ps
   | ps => p :: ps
 
-/-- What stands before a number or behind it. -/
+/-- What stands before a number or behind it. [Special_Pattern_Characters/prose-1/1 to 6; Special_Pattern_Characters/table-1; Special_Pattern_Characters/prose-4/1 to 3; Number_Patterns/requirement-3/1; perMille/prose-1/2, 3; percentSign/prose-1/2, 3] -/
 def readPieces : List PatternChar → List Piece
   | [] => []
   | (c, isQuoted) :: cs =>
@@ -68,11 +68,20 @@ def readPieces : List PatternChar → List Piece
 def isOfNumber : PatternChar → Bool
   | (c, isQuoted) => !isQuoted && (c.isDigit || c == '#' || c == '@' || c == ',' || c == '.')
 
-/-- The pattern for one sign. The exponent of a scientific pattern is no part of the number here: `E0` is a literal behind it. -/
+/-- Does a character of a number stand for its decimal separator: a `.`, or the sign for the currency, which can have that place? -/
+def isPoint (c : Char) : Bool := c == '.' || c == '¤'
+
+/-- The pattern for one sign: what stands before the number, the number, and what stands behind it. The sign for the currency can be in any of the three; between two digits it is in the place of their separator, as in `0¤00`.
+The exponent of a scientific pattern is no part of the number here: `E0` is a literal behind it. [Special_Pattern_Characters/requirement-3/2; Special_Pattern_Characters/requirement-4/1, 2; Special_Pattern_Characters/table-2] -/
 def readSubpattern (cs : List PatternChar) : Subpattern :=
   let before := cs.takeWhile fun c => !isOfNumber c
   let rest := cs.dropWhile fun c => !isOfNumber c
-  { before := readPieces before, number := (rest.takeWhile isOfNumber).map (·.1), after := readPieces (rest.dropWhile isOfNumber) }
+  let (number, behind) := (rest.takeWhile isOfNumber, rest.dropWhile isOfNumber)
+  let more := behind.dropWhile (· == ('¤', false))
+  let fraction := more.takeWhile isOfNumber
+  if more.length < behind.length && !fraction.isEmpty && !number.contains ('.', false) then
+    { before := readPieces before, number := number.map (·.1) ++ '¤' :: fraction.map (·.1), after := readPieces (more.dropWhile isOfNumber) }
+  else { before := readPieces before, number := number.map (·.1), after := readPieces behind }
 
 /-- A pattern: that of positive numbers, and that of negative ones if it says it. -/
 structure Pattern where
@@ -80,6 +89,7 @@ structure Pattern where
   explicitNegative : Option Subpattern
 deriving DecidableEq, Repr, Inhabited
 
+/-- [Special_Pattern_Characters/requirement-3/1, 2; Special_Pattern_Characters/prose-2/2, 3; Special_Pattern_Characters/prose-3/1 to 3] -/
 def Pattern.read (s : String) : Pattern :=
   let cs := readQuotes false s.toList
   let isEnd (c : PatternChar) : Bool := c == (';', false)
@@ -89,16 +99,26 @@ def Pattern.read (s : String) : Pattern :=
   | [] => { positive, explicitNegative := none }
   | negative => { positive, explicitNegative := some { readSubpattern negative with number := positive.number } }
 
-/-- The pattern of negative numbers: without an explicit one, the positive one behind a minus sign. -/
+/-- The pattern of negative numbers: without an explicit one, the positive one behind a minus sign. [Special_Pattern_Characters/requirement-3/3 to 5; Special_Pattern_Characters/prose-2/1] -/
 def Pattern.negative (p : Pattern) : Subpattern := p.explicitNegative.getD { p.positive with before := .minus :: p.positive.before }
 
-/-- The pattern with an explicit plus sign (`#Explicit_Plus_Signs`): the negative one with plus signs for its minus signs. Where it has none, as
-one with parentheses, a plus sign stands in front of the positive one. -/
-def Pattern.withPlus (p : Pattern) : Subpattern :=
-  let replace (ps : List Piece) : List Piece := ps.map fun q => if q == .minus then .plus else q
+/-- A pattern with something else in the place of its minus signs. -/
+def Subpattern.instead (p : Subpattern) (others : List Piece) : Subpattern :=
+  let replace (ps : List Piece) : List Piece := ps.flatMap fun q => if q == .minus then others else [q]
+  { p with before := replace p.before, after := replace p.after }
+
+/-- The negative pattern with something else in the place of its minus signs, and the positive one where it has none, as one with parentheses. [Explicit_Plus/1/item-1/1; Explicit_Plus/1/item-3/1] -/
+def Pattern.instead (p : Pattern) (others : List Piece) : Subpattern :=
   let n := p.negative
-  if n.before.contains .minus || n.after.contains .minus then { n with before := replace n.before, after := replace n.after }
-  else { p.positive with before := .plus :: p.positive.before }
+  if n.before.contains .minus || n.after.contains .minus then n.instead others else p.positive
+
+/-- The pattern with a plus sign that is shown, where the one for negative numbers has its minus sign. [Explicit_Plus/1/intro/1, 2; Explicit_Plus/1/item-2/1; plusSign/prose-1/2 to 4] -/
+def Pattern.withPlus (p : Pattern) : Subpattern := p.instead [.plus]
+
+/-- The pattern for an approximate number: the sign for that is in the place of the minus sign, or before the minus or the plus sign that the number has.
+[approximatelySign/prose-1/1, 2; Approximate_Number_Formatting/prose-1/1; Approximate_Number_Formatting/prose-2/1; Approximate_Number_Formatting/requirement-1/1 to 3] -/
+def Pattern.approximately (p : Pattern) (isNegative hasPlus : Bool) : Subpattern :=
+  if isNegative then p.negative.instead [.approximately, .minus] else p.instead (if hasPlus then [.approximately, .plus] else [.approximately])
 
 /-! ## Grouping -/
 
@@ -108,9 +128,9 @@ structure Grouping where
   secondary : Nat
 deriving DecidableEq, Repr, Inhabited
 
-/-- The grouping that a pattern shows, if it has any: the digits behind its last separator are one group, and those between the last two show how many are in every other one. -/
+/-- The grouping that a pattern shows, if it has any: the digits behind its last separator are one group, and those between the last two show how many are in every other one. [Special_Pattern_Characters/prose-7/1 to 8; heading-284/requirement-1/1 to 4] -/
 def Subpattern.grouping (p : Subpattern) : Option Grouping :=
-  match ((String.ofList (p.number.takeWhile (· != '.'))).splitOn ",").reverse with
+  match ((String.ofList (p.number.takeWhile (!isPoint ·))).splitOn ",").reverse with
   | last :: before :: more => some { primary := last.length, secondary := if more.isEmpty then last.length else before.length }
   | _ => none
 
@@ -119,7 +139,7 @@ def groupsBack (size : Nat) : (fuel : Nat) → (reversed : List Nat) → List (L
   | 0, us => [us]
   | fuel + 1, us => if us.length ≤ size || size == 0 then [us] else us.take size :: groupsBack size fuel (us.drop size)
 
-/-- The groups of an integer, from left to right. There is no separator before fewer than `least` digits (`minimumGroupingDigits`). -/
+/-- The groups of an integer, from left to right. There is no separator before fewer than `least` digits (`minimumGroupingDigits`). [Special_Pattern_Characters/prose-7/1, 3; Special_Pattern_Characters/prose-11/1 to 3; Special_Pattern_Characters/prose-12/1, 2; Examples_of_minimumGroupingDigits/table-1] -/
 def Grouping.split (g : Grouping) (least : Nat) (integer : List Nat) : List (List Nat) :=
   if integer.length < g.primary + least || g.primary == 0 then [integer]
   else

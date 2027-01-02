@@ -24,10 +24,11 @@ deriving DecidableEq, Repr, Inhabited
 /-- A sample as it is written, `1.20` or `1.2c6`. -/
 def readSample (t : Tree) : Option Written := Written.read (t.text.replace "e" "c")
 
-/-- The numbers of a range `1.3~1.5`: those with as many digits behind the point, one after the other. -/
+/-- The numbers of a range `1.3~1.5`: those with as many digits behind the point, one after the other. [Samples/requirement-2/1 to 3; Samples/table-1] -/
 def expandRange (first last : Written) : List Written :=
   if first.scale == last.scale && first.exponent == last.exponent then (List.range (last.digits + 1 - first.digits)).map fun i => { first with digits := first.digits + i } else []
 
+/-- [Samples/requirement-3/1 to 3; Samples/table-1] -/
 def readSamples (list : Tree) : Samples :=
   { numbers := (list.all n%"sampleRange").flatMap fun range => match (range.all n%"sampleValue").filterMap readSample with
       | [one] => [one]
@@ -35,7 +36,7 @@ def readSamples (list : Tree) : Samples :=
       | _ => []
     isInfinite := list.own.contains 0x2026 || list.text.endsWith "..." }
 
-/-- The samples of a rule: the integers, and the numbers with a fraction. One of the two is missing where no such number has this category. -/
+/-- The samples of a rule: the integers, and the numbers with a fraction. One of the two is missing where no such number has this category. [Samples/prose-1/1, 2; Samples/requirement-1/1 to 3; Plural_rules_syntax/requirement-4/1 to 5] -/
 def samplesOf (texts : Texts) (rule : String) : Option (Option Samples × Option Samples) := do
   -- The white space between words means nothing.
   let samples := "@".intercalate (("" :: (rule.splitOn "@").drop 1).map fun s => String.ofList (s.toList.filter fun c => !c.isWhitespace))
@@ -62,7 +63,7 @@ def wrongSamples (texts : Texts) (rules : Data.Element) : List (String × Writte
 /-! ## Numbering systems by what they are for (`#otherNumberingSystems`) -/
 
 /-- The numbering system that a locale asks for: its default one, one by its name, or what the locale has for `native`, `traditio` and `finance`. Without one for traditional numbers the native digits are taken, and without one
-for amounts of money the default. -/
+for amounts of money the default. [otherNumberingSystems/prose-3/1 to 3; otherNumberingSystems/requirement-1/1 to 3; otherNumberingSystems/requirement-2/1 to 4; otherNumberingSystems/prose-7/1; otherNumberingSystems/prose-8/1; otherNumberingSystems/prose-9/1; otherNumberingSystems/prose-10/1] -/
 def systemFor (I : Locales) (name : String) (asked : Option String) : String :=
   let other (which : String) : Option String := I.text? name ["numbers", "otherNumberingSystems", .of which []]
   let default_ := I.defaultSystem name

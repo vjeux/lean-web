@@ -12,14 +12,6 @@ namespace Intl.Numbers
 
 open Data (Path Step)
 
-/-- What is written beside a number: nothing, a percent sign, a currency by its code, as `code`, `symbol`, `narrowSymbol` or `name` and in the `standard` or the `accounting` form, or a unit in a length. -/
-inductive Style where
-  | decimal
-  | percent
-  | currency (code display sign : String)
-  | unit (unit length : String)
-deriving DecidableEq, Repr, Inhabited
-
 /-! ## The number -/
 
 /-- What the pattern for a number depends on beside the format. -/
@@ -36,34 +28,27 @@ structure Shown where
   category : String := "other"
 deriving DecidableEq, Repr, Inhabited
 
-/-- `0` or `1` for a number that is exactly that, also with zeros behind its point (`#Explicit_0_1_rules`). -/
+/-- `0` or `1` for a number that is exactly that, also with zeros behind its point. [Explicit_0_1_rules/prose-5/1, 2; heading-330/1/item-1/1, 2] -/
 def Shown.explicit? (s : Shown) : Option String :=
   if s.isNegative then none
   else s.written.bind fun w => if w.digits % tenTo w.scale == 0 && w.digits / tenTo w.scale ≤ 1 then some (toString (w.digits / tenTo w.scale)) else none
 
-/-- The category for what stands for the power of ten, which is counted by the digits in front of it: `1,5 million` and `2 millions`. -/
+/-- The category for what stands for the power of ten, which is counted by the digits in front of it: `1,5 million` and `2 millions`. [Compact_Number_Formats/1/item-8/1 to 3] -/
 def View.powerCategory (v : View) (s : Shown) : String := (s.written.map v.categoryOf).getD "other"
 
-/-- What a formatted number is to its locale. The category of a unit is that of the number as it is written; `exact` is the number before it was rounded, which ICU goes by beside a compact form. -/
-def View.shown (v : View) (digits : String) (exponent : Int := 0) (isNegative : Bool := false) (exact : Option Written := none) : Shown :=
+/-- What a formatted number is to its locale. The category of a unit is that of the number as it is written, whose digits are those of the numbering system. [heading-330/1/item-2/1] -/
+def View.shown (v : View) (digits : String) (exponent : Int := 0) (isNegative : Bool := false) : Shown :=
   let written := Written.read digits
-  let whole := (if v.I.asIcu then exact else none) <|> written.map ({ · with exponent })
   let own := (((digitSystems v.I.data).lookup v.system).getD "").toList
   let inSystem (c : Char) : Char := ((digitValue [] c).bind (own[·]?)).getD c
-  { written, first := digits.toList.head?.map inSystem, last := digits.toList.getLast?.map inSystem, exponent, isNegative, category := (whole.map v.categoryOf).getD "other" }
+  { written, first := digits.toList.head?.map inSystem, last := digits.toList.getLast?.map inSystem, exponent, isNegative
+    category := (written.map fun w => v.categoryOf { w with exponent }).getD "other" }
 
-/-- The text that the data has for a number: that for exactly 0 or 1, if there is one, which no other one stands for, and then that of its category. -/
-def View.byCount? (v : View) (explicit : Option String) (category : String) (path : (count : String) → Path) : Option String :=
-  (explicit.bind fun count => v.I.source.exactText? v.name (path count)) <|> v.text? (path category)
-
-/-- The compact pattern for a number (`#Compact_Number_Formats`): of its magnitude, or the greatest below with the same power of ten. -/
+/-- The compact pattern for a number: of its magnitude, or the greatest below with the same power of ten. [Compact_Number_Formats/1/item-1/1, 2] -/
 def View.compactTextFor? (v : View) (c : Compact) (s : Shown) : Option String := do
-  let magnitudes := v.magnitudesWith c s.exponent.toNat
+  let magnitudes := c.magnitudesWith s.exponent.toNat
   let own := (((s.written.map Written.magnitude).getD 0) + s.exponent).toNat
-  let magnitude := (magnitudes.reverse.find? (· ≤ own)).getD (← magnitudes.head?)
-  match c.currency with
-  | some symbol => v.compactCurrencyText? symbol magnitude (v.powerCategory s)
-  | none => v.byCount? s.explicit? (v.powerCategory s) (compactPath v c.length magnitude)
+  c.text? ((magnitudes.reverse.find? (· ≤ own)).getD (← magnitudes.head?)) s.explicit? (v.powerCategory s)
 
 /-- The pieces of one side of a pattern, each with how many texts stand in front of it there. A compact pattern can have several on one side: in Tupi a hyphen, which is a sign, parts the name in `0 miliãu-ita`. -/
 def withTexts (ps : List Piece) : List (Nat × Piece) :=
@@ -72,7 +57,7 @@ def withTexts (ps : List Piece) : List (Nat × Piece) :=
     | _ => false
   (List.range ps.length).filterMap fun i => (ps[i]?).map (((ps.take i).filter isText).length, ·)
 
-/-- What stands for the power of ten in a compact pattern, on one side of the number: each text of it for itself. -/
+/-- What stands for the power of ten in a compact pattern, on one side of the number: each text of it for itself. [Compact_Number_Formats/1/item-9/1, 2] -/
 def powersIn (pattern : String) (isBefore : Bool) : List String :=
   let p := (Pattern.read pattern).positive
   (if isBefore then p.before else p.after).filterMap fun
@@ -82,9 +67,9 @@ def powersIn (pattern : String) (isBefore : Bool) : List String :=
 /-- The place for one of them, by how many stand in front of it. -/
 def powerPlace (name : String) (isBefore : Bool) (texts : Nat) : String := name ++ (if isBefore then "Prefix" else "Suffix") ++ if texts == 0 then "" else toString texts
 
-/-- What stands for the power of ten beside a number at such a place. -/
-def View.power? (v : View) (c : Compact) (s : Shown) (place : String) : Option String := do
-  let powers := powersIn (← v.compactTextFor? c s)
+/-- What stands for the power of ten beside a number at such a place, by its compact pattern. -/
+def powerAt (pattern place : String) : Option String := do
+  let powers := powersIn pattern
   let own (isBefore : Bool) : Option String := (List.range (powers isBefore).length).findSome? fun i => if place.endsWith (powerPlace "" isBefore i) then (powers isBefore)[i]? else none
   own true <|> own false
 
@@ -111,11 +96,21 @@ def View.write (v : View) (currency : Bool → String × String) (power : Option
 where
   symbol (name : String) : String := withPlace ((v.symbol? name).getD name) name
 
-/-- The pattern strings of a pattern, for exact numbers or for those that are only near (`#Approximate_Number_Formatting`). -/
-def View.signs (v : View) (isNear : Bool) (p : Pattern) (currency : Bool → String × String := fun _ => ("", "")) (power : Option String := none) : Signs :=
+/-- The patterns for a number whose plus sign is shown, for one without a sign, and for a negative one. -/
+structure BySign where
+  positive : Subpattern
+  zero : Subpattern
+  negative : Subpattern
+
+/-- Those of a pattern, for exact numbers or for those that are only near. [Approximate_Number_Formatting/prose-2/1; Special_Pattern_Characters/table-3] -/
+def Pattern.bySign (p : Pattern) (isNear : Bool) : BySign :=
+  if isNear then { positive := p.approximately false true, zero := p.approximately false false, negative := p.approximately true false }
+  else { positive := p.withPlus, zero := p.positive, negative := p.negative }
+
+/-- The pattern strings of three patterns. -/
+def View.signs (v : View) (by_ : BySign) (currency : Bool → String × String := fun _ => ("", "")) (power : Option String := none) : Signs :=
   let string (p : Subpattern) : String := p.string (v.write currency power)
-  if isNear then { positive := string (p.approximately false true), zero := string (p.approximately false false), negative := string (p.approximately true false) }
-  else { positive := string p.withPlus, zero := string p.positive, negative := string p.negative }
+  { positive := string by_.positive, zero := string by_.zero, negative := string by_.negative }
 
 /-- What a number is written with: its pattern strings, and what stands before and behind these where that is a unit or a currency by its name. -/
 structure Layout where
@@ -125,6 +120,10 @@ structure Layout where
   kind : String := ""
   /-- A unit can say all without the number, as for two days in Hebrew. -/
   hasNumber : Bool := true
+  /-- What stands for a currency or a unit that is in the pattern strings themselves. -/
+  inner : String := ""
+  /-- The compact pattern, whose texts stand for the power of ten. -/
+  compact : Option String := none
 deriving DecidableEq, Repr, Inhabited
 
 /-- Both together. -/
@@ -133,53 +132,38 @@ def Layout.strings (l : Layout) : Signs :=
   | some (before, after) => l.signs.map fun s => withPlace before (l.kind ++ "Prefix") ++ (if l.hasNumber then s else "") ++ withPlace after (l.kind ++ "Suffix")
   | none => l.signs
 
-/-- A number inside of the pattern of a unit. -/
-def Layout.within (signs : Signs) (pattern kind : String) : Layout :=
+/-- A number inside of the pattern of a unit, or of the name of a currency. [heading-330/1/item-6/1; heading-330/1/item-14/1; heading-330/prose-3/3] -/
+def Layout.within (l : Layout) (pattern kind : String) : Layout :=
   match pattern.splitOn "{0}" with
-  | [before, after] => { signs, around := some (before, after), kind }
-  | _ => { signs, around := some ("", pattern), kind, hasNumber := false }
-
-/-- What is written for a currency beside digits: the code, or a symbol. -/
-def View.currencyText (v : View) (code display : String) : String := if display == "code" then code else v.currencySymbol code (display == "narrowSymbol")
+  | [before, after] => { l with around := some (before, after), kind }
+  | _ => { l with around := some ("", pattern), kind, hasNumber := false }
 
 def View.percentSign (v : View) : String := (v.symbol? "percentSign").getD "%"
 
-/-- Which compact patterns a format has: amounts of money have their own, but where the currency is there by its name. -/
-def View.compactOf (v : View) (style : Style) (length : String) : Compact :=
-  match style with
-  | .currency code display _ => if display == "name" then { length } else { length := "short", currency := some (v.currencyText code display) }
-  | _ => { length }
+/-- An amount of money by its pattern, with a currency that is a code or a symbol, and the spaces that stand between it and the digits. -/
+def View.money (v : View) (by_ : BySign) (form : Option Compact) (text : Option String) (display symbol : String) (s : Shown) : Layout :=
+  let spaced := v.withSpacing symbol s.first s.last
+  let currency (isBefore : Bool) : String × String := (symbol, if display == "code" then "currencyCode" else if isBefore then "currencyPrefix" else "currencySuffix")
+  { signs := v.signs { positive := spaced by_.positive, zero := spaced by_.zero, negative := spaced by_.negative } currency (form.map (·.place)), inner := symbol, compact := text }
 
-/-- What a locale writes a number of a format with. `compact` is the length of its compact form, if it has one. -/
-def View.layout? (v : View) (types : Std.HashMap String String) (style : Style) (compact : Option String) (isNear : Bool) (s : Shown) : Option Layout := do
+/-- What a locale writes a number of a format with, by the text. `compact` is the length of its compact form, if it has one. [heading-330/1/item-12/1, 2; Compact_Number_Formats/1/item-3/1; Compact_Number_Formats/1/item-10/1] -/
+def View.layoutByText? (v : View) (types : Std.HashMap String String) (style : Style) (compact : Option String) (isNear : Bool) (s : Shown) : Option Layout := do
   let form := (if s.exponent == 0 then none else compact).map (v.compactOf style)
-  let power := form.map fun c => if c.length == "short" then "compactSymbol" else "compactName"
-  let own : Option Pattern := (form.bind (v.compactTextFor? · s)).map .read
-  let number : Option Signs := (own <|> v.pattern? "decimal").map (v.signs isNear · (power := power))
+  let text := form.bind (v.compactTextFor? · s)
+  let own := text.map Pattern.read
+  let number : Option Layout := (own <|> v.pattern? "decimal").map fun p => { signs := v.signs (p.bySign isNear) (power := form.map (·.place)), compact := text }
   -- A number that a power of ten stands beside is not exactly 0 or 1.
   let explicit := if s.exponent == 0 then s.explicit? else none
   match style with
-  | .decimal => some { signs := ← number }
-  -- Per cent beside a compact form is a unit in all engines.
-  | .percent =>
-    if compact.isSome && v.I.asIcu then some (.within (← number) (← v.unitPattern? types "percent" "short" s.category) "unit")
-    else some { signs := v.signs isNear (← v.pattern? "percent") (power := power) }
+  | .decimal => number
+  | .percent => some { signs := v.signs ((← v.pattern? "percent").bySign isNear) }
   | .currency code display sign =>
-    if display == "name" then some (.within (← number) (replaceAll (← v.currencyNamePattern? explicit s.category) "{1}" (v.currencyName code explicit s.category)) "currency")
+    if display == "name" then some ((← number).within (replaceAll (← v.currencyNamePattern? explicit s.category) "{1}" (v.currencyName code explicit s.category)) "currency")
     else
-      let text := v.currencyText code display
-      let p ← own <|> v.ownCurrencyPattern? code <|> v.currencyPattern? sign text
-      let spaced := v.withSpacing text s.first s.last
-      let currency (isBefore : Bool) : String × String := (text, if display == "code" then "currencyCode" else if isBefore then "currencyPrefix" else "currencySuffix")
-      some { signs := v.signs isNear { positive := spaced p.positive, explicitNegative := p.explicitNegative.map spaced } currency power }
-  | .unit unit length =>
-    -- A unit of per cent is written as a percentage in all engines, but by its name and beside a compact form.
-    if v.I.asIcu && unit == "percent" && length != "long" && compact.isNone then
-      let asUnit (p : Subpattern) : Subpattern := let all := List.map fun | .percent => .currency 1 | q => q; { p with before := all p.before, after := all p.after }
-      let p ← v.pattern? "percent"
-      let sign (isBefore : Bool) : String × String := (v.percentSign, if isBefore then "unitPrefix" else "unitSuffix")
-      some { signs := v.signs isNear { positive := asUnit p.positive, explicitNegative := p.explicitNegative.map asUnit } sign, kind := "unit" }
-    else some (.within (← number) (← v.unitPattern? types unit length s.category) "unit")
+      let symbol := v.currencyText code display
+      let p ← own <|> v.ownCurrencyPattern? code <|> v.currencyPattern? sign symbol
+      some (v.money (p.bySign isNear) form text display symbol s)
+  | .unit unit length => some ((← number).within (← v.unitPattern? types unit length explicit s.category) "unit")
 
 /-! ## Parts -/
 
@@ -198,16 +182,14 @@ def tokensOf (pattern : String) : List Token :=
 def typeOfPlace (name : String) : String :=
   if name.startsWith "currency" then "currency" else if name.startsWith "unit" then "unit" else if name.startsWith "compact" then "compact" else name
 
-/-- What a place of a pattern string stands for beside a number (§16.5.4, §16.5.5). The spacing around it is in the pattern string. -/
-def View.textAt (v : View) (style : Style) (compact : Option String) (l : Layout) (s : Shown) (name : String) : String :=
+/-- What a place of a pattern string stands for beside a number (§16.5.4, §16.5.5). The spacing around it is in the pattern string. [percentSign/prose-1/1; minusSign/prose-1/1; plusSign/prose-1/1] -/
+def View.textAt (v : View) (l : Layout) (name : String) : String :=
   let middle (t : String) : String := (splitSpacing t).2.1
   match typeOfPlace name with
-  | "compact" => (v.power? (v.compactOf style (compact.getD "short")) s name).getD ""
-  | "currency" | "unit" => match l.around, style with
-    | some (before, after), _ => middle (if name.endsWith "Prefix" then before else after)
-    | none, .currency code display _ => middle (v.currencyText code display)
-    | none, .unit "percent" _ => middle v.percentSign
-    | none, _ => ""
+  | "compact" => (l.compact.bind (powerAt · name)).getD ""
+  | "currency" | "unit" => match l.around with
+    | some (before, after) => middle (if name.endsWith "Prefix" then before else after)
+    | none => middle l.inner
   | symbol => middle ((v.symbol? symbol).getD symbol)
 
 /-- Literals next to each other are one. -/
@@ -217,7 +199,7 @@ def joinLiterals : List Part → List Part
     | [] => [p]
   | [] => []
 
-/-- The parts of a number by its pattern string: `text` is what stands for a place, and `digits` is what stands for the number. -/
+/-- The parts of a number by its pattern string: `text` is what stands for a place, and `digits` is what stands for the number. [Compact_Number_Formats/1/item-10/1, 2] -/
 def partsBy (text : (place : String) → String) (digits : List Part) (pattern : String) : List Part :=
   joinLiterals ((tokensOf pattern).flatMap fun
     | .text t => [{ type := "literal", text := t }]
@@ -243,31 +225,34 @@ structure Formatted where
   digits : List Part
 deriving DecidableEq, Repr, Inhabited
 
-/-- The parts of a number that is only near (`#Approximate_Number_Formatting`): the sign for it is where a minus or a plus sign is or would be. A negative amount in brackets has none, as in every engine. -/
-def View.approximate? (v : View) (types : Std.HashMap String String) (style : Style) (compact : Option String) (n : Formatted) : Option (List Part) := do
-  let l ← v.layout? types style compact true n.shown
-  some (partsBy (v.textAt style compact l n.shown) n.digits (l.strings.of n.signum))
+/-- What a unit, or the name of a currency, writes before and behind a number, in its parts. -/
+def View.unitParts (v : View) (l : Layout) : List Part × List Part :=
+  match l.around with
+  | none => ([], [])
+  | some (before, after) =>
+    let side (text name : String) : List Part := partsBy (v.textAt l) [] (withPlace text (l.kind ++ name))
+    (side before "Prefix", side after "Suffix")
 
-/-- Two numbers as a range (`#Collapsing_Number_Ranges`). A unit, or a currency by its name, is around all else, and is there once in the plural form of the range. What is left around the digits is one thing, a sign with a symbol and a
-compact form: it is there once if it is the same for both, without the spaces that depend on digits, and has more than one character. The power of a scientific form belongs to its number. -/
-def View.range? (v : View) (types : Std.HashMap String String) (style : Style) (compact : Option String) (first last : Formatted) : Option Range := do
-  let number (n : Formatted) (s : Shown) (digits : List Part) : Option (List Part) := do
-    let l ← v.layout? types style compact false s
-    some (partsBy (v.textAt style compact { l with around := none } s) digits (l.signs.of n.signum))
-  let mark : List Part := [{ type := "integer", text := "" }]
-  let around (n : Formatted) : Option (List Part) := number n { n.shown with first := none, last := none } mark
-  let (a, b) := (← around first, ← around last)
-  let r : Range ←
-    if a == b && (textOf a).length > 1 then do
-      let shared := Parts.of (· == .number) (← number first { first.shown with last := last.shown.last } mark)
-      some { before := shared.before, first := first.digits, last := last.digits, after := shared.after }
-    else do some { before := [], first := ← number first first.shown first.digits, last := ← number last last.shown last.digits, after := [] }
-  let whole ← v.layout? types style compact false { category := rangeCategory v.I v.name first.shown.category last.shown.category }
-  let (before, after) := whole.around.getD ("", "")
-  let side (text name : String) : List Part := partsBy (v.textAt style compact whole {}) [] (withPlace text (whole.kind ++ name))
-  -- ICU has a unit in front behind what else both have in front: `elfu asilimia 1.2–1.4` in Swahili.
-  let (unit, own) := (side before "Prefix", r.before)
-  some { r with before := joinLiterals (if v.I.asIcu then own ++ unit else unit ++ own), after := joinLiterals (r.after ++ side after "Suffix") }
+/-- A number with all that stands around it, by the text. What is no number, and has no digits for that, has nothing around it. [Special_Values/prose-1/1 to 3; Special_Values/prose-2/1, 2] -/
+def View.formatByText? (v : View) (types : Std.HashMap String String) (style : Style) (compact : Option String) (isNear : Bool) (n : Formatted) : Option (List Part) := do
+  if n.digits.any (·.type == "nan") then return n.digits
+  let l ← v.layoutByText? types style compact isNear n.shown
+  some (partsBy (v.textAt l) n.digits (l.strings.of n.signum))
+
+/-- Two numbers as a range by the text: both are formatted by themselves, then what they have in common is there once, and the unit has the form for the category of the range. Two that are the same then are one approximate number.
+[Number_Range_Formatting/1/item-1/1; Number_Range_Formatting/1/item-2/1; Number_Range_Formatting/1/item-4/1; Collapsing_Number_Ranges/2/item-4/1, 2] -/
+def View.rangeByText? (v : View) (types : Std.HashMap String String) (style : Style) (compact : Option String) (first last : Formatted) : Option Range := do
+  if first == last then return { before := [], first := [], sign := "", last := ← v.formatByText? types style compact true last, after := [] }
+  let taken (n : Formatted) : Option Taken := do
+    let l ← v.layoutByText? types style compact false n.shown
+    let (unitBefore, unitAfter) := v.unitParts l
+    let parts := if l.hasNumber then partsBy (v.textAt { l with around := none }) n.digits (l.signs.of n.signum) else []
+    some { unitBefore, unitAfter, parts := Parts.of (fun k => k == .number || k == .scientific) parts, hasNumber := l.hasNumber }
+  let whole ← v.layoutByText? types style compact false { category := rangeCategory v.I v.name first.shown.category last.shown.category }
+  let own := (((digitSystems v.I.data).lookup v.system).getD "").toList
+  let isDigit (c : Char) : Bool := own.contains c || Unicode.reference.generalCategory c.toNat == .Nd
+  let r := Range.of v.rangePattern isDigit (← taken first) (← taken last) (if whole.hasNumber && whole.around.isSome then some (v.unitParts whole) else none)
+  some { r with before := joinLiterals r.before, first := joinLiterals r.first, last := joinLiterals r.last, after := joinLiterals r.after }
 
 /-! ## Laws -/
 

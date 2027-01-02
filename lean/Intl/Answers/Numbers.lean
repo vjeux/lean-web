@@ -1,7 +1,7 @@
 import Intl.Answers.Values
 import Intl.Data.Gen.Currencies
 import Intl.Implementation
-import Intl.Numbers.Layout
+import Intl.Numbers.ByIcu
 import Intl.Numbers.Samples
 
 /-!
@@ -50,6 +50,9 @@ def layoutOf? (I : Implementation) (v : View) (σ : O.Store) (format : Val O.toS
 /-- The pattern strings of a style in the locale data: those for numbers of which nothing is known. The pattern of a number is asked for by `PatternInLocale`. -/
 def signsOfStyle (I : Implementation) (v : View) (style : Style) : Option Signs := (v.layout? (unitTypes I.data) style none false {}).map (·.strings)
 
+/-- The compact patterns of the format of an Intl.NumberFormat. -/
+def compactOfFormat? (I : Implementation) (v : View) (σ : O.Store) (format : Val O.toSorts) : Option Compact := (compactLength? σ format).map (v.compactFor (styleOf I σ format))
+
 /-- Every numbering system, the one of the locale first (§9.1). -/
 def systemsOf (I : Implementation) (name : String) : List String :=
   let own := I.defaultSystem name
@@ -85,10 +88,10 @@ def numberFormatField (I : Implementation) (locale name : String) (path : List S
     else .record n%"Record" [(n%"short", signs (.unit unit "short")), (n%"narrow", signs (.unit unit "narrow")), (n%"long", signs (.unit unit "long"))]
   | [length, exponent] => match readNumber exponent with
     | some e =>
-      match v.compactSubPattern? { length } e (if length == "short" then "compactSymbol" else "compactName") with
+      match (v.compactFor .decimal length).subPattern? e with
       | some pattern => .text pattern
       -- An amount of money can have a power of ten that numbers don't have.
-      | none => if ((List.range (greatestMagnitude + 1)).any fun m => v.compactTextOf? { length := "short", currency := some "" } m "other" |>.any fun p => compactExponent m p == e) then .text (if length == "short" then "{number}{compactSymbol}" else "{number} {compactName}") else .absent
+      | none => if !((v.compactFor (.currency "XXX" "code" "standard") "short").magnitudesWith e).isEmpty then .text (if length == "short" then "{number}{compactSymbol}" else "{number} {compactName}") else .absent
     | none => .absent
   | _ => .absent
 
@@ -115,7 +118,7 @@ is in no pattern, `mark before the minus sign` and `mark behind the minus sign` 
 def numberSymbol (I : Implementation) : Operation O
   | [format, .enum which] => fun σ => orMissing n%"NumberSymbol" (do
     let v ← viewOf I σ format
-    if which == n%"range separator" then some (.text v.rangeSign)
+    if which == n%"range separator" then some (.text v.rangePattern.2.1)
     else if which == n%"mark before the minus sign" then some (.text (splitSpacing (← v.symbol? "minusSign")).1)
     else if which == n%"mark behind the minus sign" then some (.text (splitSpacing (← v.symbol? "minusSign")).2.2)
     else
@@ -130,7 +133,7 @@ def numberSymbol (I : Implementation) : Operation O
 /-- What a formatted number is to its locale (`WithoutNotation`): `whole` has a sign for a negative one, and behind it the number as it is written without its compact form. -/
 def shownOf (v : View) (whole digits : String) (exponent : Int) : Shown :=
   let isNegative := whole.startsWith "-"
-  v.shown digits exponent isNegative (Written.read (if isNegative then (whole.drop 1).toString else whole))
+  v.shownOf digits exponent isNegative (Written.read (if isNegative then (whole.drop 1).toString else whole))
 
 /-- Which of the three pattern strings that the locale data have for the style of a format one is (§16.5.11): those are for the numbering system that the locale has by itself. -/
 def signumOf? (I : Implementation) (v : View) (σ : O.Store) (format : Val O.toSorts) (pattern : String) : Option Signum := do
@@ -153,7 +156,7 @@ def patternPartsInLocale (I : Implementation) : Operation O
     let s := shownOf v (← textOf whole) (← textOf digits) (← intOf exponent)
     let l ← layoutOf? I v σ format false s
     -- One part stands for all digits.
-    let parts := partsBy (v.textAt (styleOf I σ format) (compactLength? σ format) l s) [{ type := "integer", text := "" }] (l.strings.of (← signumOf? I v σ format (← textOf pattern)))
+    let parts := partsBy (v.textAt l) [{ type := "integer", text := "" }] (l.strings.of (← signumOf? I v σ format (← textOf pattern)))
     some (.listOf ((parts.zip (namedParts I s.isNegative parts)).map fun (p, q) => .record n%"Record" [(n%"Type", .text (if q.type == "integer" then "number" else q.type)),
       (n%"Value", if ["literal", "unit", "currency", "compact"].contains p.type || p.type != q.type then .text p.text else .pure .undefined)]))) σ
   | _ => .missing n%"PatternPartsInLocale"
@@ -162,16 +165,11 @@ def patternPartsInLocale (I : Implementation) : Operation O
 def compactExponentOf (I : Implementation) : Operation O
   | [format, magnitude] => fun σ => orMissing n%"CompactExponent" (do
     let v ← viewOf I σ format
-    some (.pure (.math (.int (v.exponentOf (v.compactOf (styleOf I σ format) (← compactLength? σ format)) (← intOf magnitude).toNat))))) σ
+    some (.pure (.math (.int ((← compactOfFormat? I v σ format).exponentOf (← intOf magnitude).toNat))))) σ
   | _ => .missing n%"CompactExponent"
 
 /-- The pattern that says how the digits of a format are grouped: that of its style, where the number stands in one of its own. -/
-def groupingPattern? (I : Implementation) (v : View) (σ : O.Store) (format : Val O.toSorts) : Option Pattern :=
-  match styleOf I σ format with
-  | .currency code display sign => if display == "name" then v.pattern? "decimal" else v.ownCurrencyPattern? code <|> v.currencyPattern? sign (v.currencyText code display)
-  | .percent => v.pattern? (if I.asIcu && (compactLength? σ format).isSome then "decimal" else "percent")
-  | .unit "percent" length => v.pattern? (if I.asIcu && length != "long" && (compactLength? σ format).isNone then "percent" else "decimal")
-  | _ => v.pattern? "decimal"
+def groupingPattern? (I : Implementation) (v : View) (σ : O.Store) (format : Val O.toSorts) : Option Pattern := v.digitsPattern? (styleOf I σ format) (compactLength? σ format)
 
 /-- `GroupsOf ( _numberFormat_, _integer_ )`: by the pattern of the locale and [[UseGrouping]]. `minimumGroupingDigits` is the locale's own
 preference, which `"always"` does without; `"min2"` asks for two digits at least. -/
@@ -237,7 +235,7 @@ def rangeInLocale (I : Implementation) : Operation O
     let (mark, last) := match r.last with
       | p :: ps => if p.kind == .literal then (p.text, ps) else ("", r.last)
       | [] => ("", [])
-    some (.listOf (of "shared" r.before ++ of "startRange" r.first ++ of "shared" [{ type := "literal", text := r.sign v.rangeSign ++ mark }] ++ of "endRange" last ++ of "shared" r.after))) σ
+    some (.listOf (of "shared" r.before ++ of "startRange" r.first ++ of "shared" [{ type := "literal", text := r.sign ++ mark }] ++ of "endRange" last ++ of "shared" r.after))) σ
   | _ => .missing n%"RangeInLocale"
 
 /-! ## Plural rules (clause 17) -/
@@ -246,7 +244,7 @@ def rangeInLocale (I : Implementation) : Operation O
 def notationExponent (v : View) (notation_ display : String) (w : Written) : Int :=
   if w.digits == 0 then 0
   else match notation_ with
-    | "compact" => v.exponentOf { length := display } w.magnitude.toNat
+    | "compact" => (v.compactFor .decimal display).exponentOf w.magnitude.toNat
     | "scientific" => w.magnitude
     | "engineering" => w.magnitude.fdiv 3 * 3
     | _ => 0
@@ -264,7 +262,7 @@ def pluralRuleSelect (I : Implementation) : Operation O
   | _ => .missing n%"PluralRuleSelect"
 
 /-- The category of a range between numbers of two categories. -/
-def categoryOfRange? (I : Implementation) (locale first last : String) : Option String := (nameOfTag I locale).map fun name => rangeCategory I name first last
+def categoryOfRange? (I : Implementation) (locale first last : String) : Option String := (nameOfTag I locale).map fun name => rangeCategoryOf I.toLocales name first last
 
 /-- `PluralRuleSelectRange ( _locale_, _type_, _notation_, _compactDisplay_, _xp_, _yp_ )` -/
 def pluralRuleSelectRange (I : Implementation) : Operation O

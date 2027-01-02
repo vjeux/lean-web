@@ -137,7 +137,7 @@ def relations : Bool :=
 /-! ## Units, and which data are taken -/
 
 /-- spec 017 FR17 (UTS #35 Part 2, `#Compound_Units`): the second unit of a quotient keeps its mark of direction. The answer is SpiderMonkey's and JavaScriptCore's, "1 אקר/Gb" with U+200F behind it. -/
-def markOfDirection : Bool := (I.numbers "he").unitPattern? (unitTypes small) "acre-per-gigabit" "short" "other" == some "{0} אקר/Gb\u200F"
+def markOfDirection : Bool := (I.numbers "he").unitPattern? (unitTypes small) "acre-per-gigabit" "short" none "other" == some "{0} אקר/Gb\u200F"
 
 /-- spec 017 FR3 (UTS #35 Part 1, `#Attribute_draft`): a value that was not confirmed is not there, unless it says something else of itself than what is around it. -/
 def confirmed : Bool :=

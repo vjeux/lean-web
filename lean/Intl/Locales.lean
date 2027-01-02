@@ -2,6 +2,7 @@ import Intl.Data.Lookup
 import Intl.Data.Taken
 import Intl.Locale.Valid
 import Intl.Numbers.Plural
+import Intl.Numbers.PluralByIcu
 
 /-!
 # The locales of a release
@@ -70,7 +71,7 @@ def tableOfLocales {α : Type} (elements : List Data.Element) (read : Data.Eleme
     let value : Thunk α := Thunk.mk fun _ => read e
     (Locale.words ((e.attribute? "locales").getD "")).foldl (init := all) fun all locale => all.insertIfNew locale value
 
-/-- The plural rules of a release: those for cardinals of `plurals.xml`, or those for ordinals of `ordinals.xml`. -/
+/-- The plural rules of a release: those for cardinals of `plurals.xml`, or those for ordinals of `ordinals.xml`. [Plural_rules_syntax/prose-2/1; Plural_rules_syntax/prose-3/1, 2; Language_Plural_Rules/prose-26/1] -/
 def pluralRulesOf (numbers : Grammar) (r : Release) (isOrdinal : Bool) : OfLocales Numbers.Rules :=
   let (file, type) := if isOrdinal then ("supplemental/ordinals", "ordinal") else ("supplemental/plurals", "cardinal")
   { table := tableOfLocales ((((r.root file).all "plurals").filter fun e => e.attribute? "type" == some type).flatMap (·.all "pluralRules")) (Numbers.readRules numbers)
@@ -172,9 +173,9 @@ def Locales.ofRelease (grammars : Grammars) (data : Release) (taken : Option Dat
 def Locales.text? (I : Locales) (name : String) (path : Path) : Option String := I.source.text? name path
 
 /-- The plural category of a number in a locale of the data. UTS #35 asks the rules in the order of `Numbers.categories`, and ICU in that of the alphabet: a number with a negative exponent is `many` in French then, and not
-`one`. Its operands have 18 digits or 19. -/
+`one`. Its operands have 18 digits or 19. [Language_Plural_Rules/prose-11/1 to 4] -/
 def Locales.categoryOf (I : Locales) (isOrdinal : Bool) (name : String) (w : Numbers.Written) : String :=
   let rules := I.pluralRules isOrdinal name
-  Numbers.Rules.select (if I.asIcu then rules.mergeSort fun a b => a.1 ≤ b.1 else rules) w I.asIcu
+  if I.asIcu then rules.selectByIcu w else rules.select w
 
 end Intl

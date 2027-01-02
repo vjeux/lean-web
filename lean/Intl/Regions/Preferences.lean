@@ -140,7 +140,7 @@ def paperSize? (r : Release) (region : String) : Option String :=
   ((withRegion own "territories" region) <|> withRegion own "territories" "001").bind (·.attribute? "type")
 
 /-- The first day of a week for a locale (`#First_Day_Overrides`): what the key `fw` says, then that of the region of `rg`, then Monday for the calendar of ISO 8601, and then that of the region
-that the identifier has, or its subdivision, or that is likely. [Week_Data/requirement-3/1, 4; First_Day_Overrides/1/item-1; First_Day_Overrides/1/item-2; First_Day_Overrides/1/item-3/1, 2; First_Day_Overrides/1/item-4; First_Day_Overrides/1/item-5; First_Day_Overrides/1/item-6; First_Day_Overrides/1/item-7; First_Day_Overrides/table-1] -/
+that the identifier has, or its subdivision, or that is likely. [Week_Data/requirement-3/1, 4; First_Day_Overrides/1/intro/1, 2; First_Day_Overrides/1/item-1; First_Day_Overrides/1/item-2; First_Day_Overrides/1/item-3/1, 2; First_Day_Overrides/1/item-4; First_Day_Overrides/1/item-5; First_Day_Overrides/1/item-6; First_Day_Overrides/1/item-7; First_Day_Overrides/table-1] -/
 def firstDayOf (I : Locales) (id : Locale.Id) : Option Nat :=
   (keyOf id "fw").bind dayNumber? <|>
     if (regionOfKey I id "rg").isNone && keyOf id "ca" == some "iso8601" then some 1 else firstDay? I.data (regionOf I id)
