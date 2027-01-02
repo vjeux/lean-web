@@ -29,3 +29,9 @@
   Part_1,_B.1.10/7/2 crash: the runner ended (exit status: 2): cannot answer `{"ask":"probably prime","draws":["02"],"op":"number facts","rounds":1,"value":"09"}`: nothing called `probably prime` to ask of numbers
   Part_1,_B.1.10/7/3 crash: the runner ended (exit status: 2): cannot answer `{"ask":"probably prime","draws":["01","08"],"op":"number facts","rounds":1,"value":"09"}`: nothing called `probably prime` to ask of numbers
   Part_1,_B.1.10/7/4 crash: the runner ended (exit status: 2): cannot answer `{"ask":"probably prime","draws":["0c","02"],"op":"number facts","rounds":2,"value":"0d"}`: nothing called `probably prime` to ask of numbers
+
+7d3c836eff145267: 6 of 9 passed
+  Part_1,_B.1.4/2/3 Part_1,_B.1.7/1/2 Part_1,_B.1.11/2/1 Part_1,_B.1.11/2/2 Part_1,_B.1.11/2/3 Part_1,_B.1.11/2/4
+  Part_1,_B.1.4/2/1 fail: it gives no result: no square root
+  Part_1,_B.1.4/2/2 fail: it gives no result: no more numbers of the generator
+  Part_1,_B.1.7/1/1 fail: another `correct`
