@@ -3,8 +3,7 @@
 These parts of the repository are ported from [Skia](https://skia.googlesource.com/skia) at `9512aca3e71f1f5b9d8148e3936b43e7213d3c91` (milestone 159), which is what the Chromium in `external.toml` is built from:
 
 - `Images.Browser.Chromium`: when a decoder changes colors, from `src/codec/SkCodec.cpp`;
-- `Images.Exif`: `Values.first` and `Values.of?`, from `rust/exif/exif_parse.rs`;
-- `Images.Jpeg.Exif.inChromium`, and which parts of an ICC profile count in `Images.Jpeg.Browser`, from `src/codec/SkJpegMetadataDecoderImpl.cpp`;
+- which parts of an ICC profile count in `Images.Jpeg.Browser`, from `src/codec/SkJpegMetadataDecoderImpl.cpp`;
 - `Images.Png.Browser.Order`: with which frame each one begins, from `src/codec/SkCodec.cpp`;
 - `Images.Png.Browser.Chromium`: what becomes of what the crate `png` reads, from `src/codec/SkPngRustCodec.cpp` and `src/codec/SkPngCodecBase.cpp`, how bright the brightest light of a picture is, from `src/codec/SkHdrAgtm.cpp`, and `overPipeline`, from `src/opts/SkRasterPipeline_opts.h`;
 - `overRow` in `Images.Png.Browser.Firefox`, from `src/opts/SkBlitRow_opts.h`, which Firefox has too;

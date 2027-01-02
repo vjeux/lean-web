@@ -81,7 +81,7 @@ def wide (said : List (String × Json)) (depth : Nat) (samples : Array Nat) : Sa
   bytes := (samples.foldl (init := (ByteArray.emptyWithCapacity (samples.size / 3 * 8), 0)) fun (out, i) (v : Nat) => let out := add 16 out v; if i = 2 then (add 16 out 65535, 0) else (out, i + 1)).1
 
 /-- The segments for applications, each with its number. -/
-def segmentsFor (data : ByteArray) : List Images.Jpeg.Exif.Segment := (segmentsOf data).filterMap fun (marker, own) => match marker with | .app n => some (n, own) | _ => none
+def segmentsFor (data : ByteArray) : List (Nat × ByteArray) := (segmentsOf data).filterMap fun (marker, own) => match marker with | .app n => some (n, own) | _ => none
 
 /-- The size of an element, where that isn't the one of its picture. -/
 def elementOf (size? : Option (Nat × Nat)) : List (String × Json) := match size? with | some (w, h) => [("element", .arr [.num w, .num h])] | none => []
@@ -93,9 +93,7 @@ def byText (data : ByteArray) (limits : Limits) (most : Nat) (hasPixels : Bool) 
   let problems := ("problems", Json.arr (d.problems.toList.map fun one => .str (nameOf one)))
   match if hasPixels then d.picture? else none, if hasPixels then d.gray? else none with
   | some p, _ =>
-    let said := ((Images.Jpeg.Exif.behind? (segmentsFor data) Images.Jpeg.Exif.name 6).map fun own => Images.Exif.ofText own d.width d.height).getD {}
-    let p := Images.Browser.turned said.way p
-    { json := .obj ([("ended", .str "done"), ("profile", .str "text"), ("width", .num p.width), ("height", .num p.height), problems] ++ elementOf said.size?), bytes := bytesOf { width := p.width, height := p.height, pixels := p.pixels } }
+    { json := .obj ([("ended", .str "done"), ("profile", .str "text"), ("width", .num p.width), ("height", .num p.height), problems]), bytes := bytesOf { width := p.width, height := p.height, pixels := p.pixels } }
   | none, some samples => wide [("ended", .str "done"), ("profile", .str "text"), ("width", .num d.width), ("height", .num d.height), problems] d.precision (samples.flatMap fun v => #[v.toNat, v.toNat, v.toNat])
   | none, none =>
   if hasPixels then { json := .obj [("ended", .str "noColors"), ("profile", .str "text"), ("width", .num d.width), ("height", .num d.height), problems] } else .mk (bytes := .empty) <| .obj [
@@ -105,12 +103,11 @@ def byText (data : ByteArray) (limits : Limits) (most : Nat) (hasPixels : Bool) 
     ("icc", (d.said.profile.map fun own => .str (sum own)).getD .null)]
 
 /-- What `djpeg` gives for it, with pixels where somebody asks for them, and with `isUpright` the way up that Exif says. -/
-def byLibjpeg (data : ByteArray) (limits : Limits) (hasPixels isUpright : Bool) : Said := match Libjpeg.show_ data limits with
+def byLibjpeg (data : ByteArray) (limits : Limits) (hasPixels _isUpright : Bool) : Said := match Libjpeg.show_ data limits with
   | .error why => { json := .obj [("ended", .str (nameOf why)), ("profile", .str "libjpeg")] }
   | .ok d => match if hasPixels then d.pixels? else none with
   | some pixels =>
-    let way := if isUpright then (Images.Jpeg.Exif.inFirefox (segmentsFor data) d.width d.height).way else {}
-    let p := Images.Browser.turned way { width := d.width, height := d.height, pixels }
+    let p : Images.Bmp.Picture := { width := d.width, height := d.height, pixels }
     { json := .obj [("ended", .str "done"), ("profile", .str "libjpeg"), ("width", .num p.width), ("height", .num p.height)], bytes := bytesOf { width := p.width, height := p.height, pixels := p.pixels } }
   | none => match if hasPixels then d.wide? else none with
   | some samples => wide [("ended", .str "done"), ("profile", .str "libjpeg"), ("width", .num d.width), ("height", .num d.height)] d.precision samples
@@ -126,8 +123,6 @@ def part (name : String) (data : ByteArray) : Except String (Option ByteArray) :
   let segments := segmentsFor data
   match name with
   | "icc" => return Browser.icc? .firefox segments
-  | "exif" => return Images.Jpeg.Exif.behind? segments (Images.Jpeg.Exif.name ++ [0]) 6
-  | "xmp" => return Images.Jpeg.Exif.behind? segments Images.Jpeg.Exif.xmp.toUTF8.toList Images.Jpeg.Exif.xmp.utf8ByteSize
   | other => throw s!"no part `{other}`"
 
 end Jpeg

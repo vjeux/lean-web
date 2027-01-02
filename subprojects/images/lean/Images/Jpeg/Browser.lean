@@ -1,7 +1,6 @@
 import Images.Browser.Chromium
 import Images.Browser.Firefox
 import Images.Browser.Webkit
-import Images.Jpeg.Exif
 import Images.Jpeg.Libjpeg.Page
 
 /-!
@@ -103,7 +102,7 @@ def iccName : ByteArray := "ICC_PROFILE".toUTF8.push 0
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsJPEGDecoder.cpp#L33-L44
 -- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L202-L251
 /-- The ICC profile in the segments of a file. In Chromium and Firefox each part has to be there once. WebKit puts them together as they stand. -/
-def icc? (profile : Profile) (segments : List Exif.Segment) : Option ByteArray :=
+def icc? (profile : Profile) (segments : List (Nat × ByteArray)) : Option ByteArray :=
   let least := if profile = .chromium then 15 else 14
   let parts := segments.filterMap fun (n, data) => if n = 2 && least ≤ data.size && data.extract 0 12 = iccName then some (data[12]!.toNat, data[13]!.toNat, data.extract 14 data.size) else none
   let whole (parts : List ByteArray) : Option ByteArray := let own := parts.foldl (· ++ ·) .empty; if own.isEmpty then none else some own
@@ -175,19 +174,14 @@ def film? (profile : Profile) (data : ByteArray) : Option Film := do
   let colors := r.colorsNow
   let ground : UInt32 := if profile = .firefox then 0xffffffff else 0
   if profile = .webkit then guard (!r.isLossless && r.precision = 8)
-  let segments : List Exif.Segment := r.saved.toList.map fun (n, start, stop) => (n, data.extract start stop)
-  let { way, size? } := match profile with
-    | .chromium => Exif.inChromium segments r.width r.height
-    | .firefox => Exif.inFirefox segments r.width r.height
-    | .webkit => Exif.inWebkit segments
+  let segments : List (Nat × ByteArray) := r.saved.toList.map fun (n, start, stop) => (n, data.extract start stop)
   -- Firefox knows how large a file is before it finds that it can't show it.
   if colors = .unknown || !fits r.width r.height then
     guard (profile = .firefox)
-    let (width, height) := way.size r.width r.height
-    return { still := blank width height, size? }
+    return { still := blank r.width r.height }
   let show_ (pixels : Array UInt32) (color : UInt32) : Film :=
     let all := pixels ++ Array.replicate (r.width * r.height - pixels.size) color
-    { still := turned way { width := r.width, height := r.height, pixels := all }, size? }
+    { still := { width := r.width, height := r.height, pixels := all } }
   let icc? := icc? profile segments
   -- Gray samples need no conversion in Firefox when qcms takes them.
   let isGrayByQcms := profile = .firefox && colors = .gray && ((icc?.bind Raster.Qcms.Profile.read?).any fun own => own.gray?.isSome)
