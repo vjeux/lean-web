@@ -106,15 +106,13 @@ helper filtering: the declarations that no style rule has: those of the `style` 
       perform NoteWhatADeclarationLacks(element, declaration, longhands)
       for each one in longhands
         #append(declared value { [[property]]: one.[[property]], [[value]]: one.[[value]], [[origin]]: ~author~, [[important]]: one.[[important]], [[context]]: context, [[attached]]: true, [[layer]]: 0, [[specificity]]: « 0, 0, 0 », [[hops]]: null, [[order]]: #listLength(out), [[style sheet]]: null }, out)
-    if CanHaveAnAnimation(out) is true then
-      for each one in TheDeclaredValuesOfAnimationsOf(element)
-        set one.[[order]] = #listLength(out)
-        #append(one, out)
     return ~unused~
 
 prose preshint: All document language-based styling must be translated to corresponding CSS rules and enter the cascade as rules in either the UA-origin or a special-purpose author presentational hint origin between the regular user origin and the author origin.
 
   operation CollectThePresentationalHints(element, out)
+    for each one in ThePresentationAttributesOf(element)
+      #append(declared value { [[property]]: one.[[property]], [[value]]: one.[[value]], [[origin]]: ~author presentational hint~, [[important]]: false, [[context]]: 0, [[attached]]: false, [[layer]]: 0, [[specificity]]: « 0, 0, 0 », [[hops]]: null, [[order]]: #listLength(out), [[style sheet]]: null }, out)
     for each declaration in ThePresentationalHintsOf(element)
       for each one in TheLonghandDeclarationsOf(declaration)
         #append(declared value { [[property]]: one.[[property]], [[value]]: one.[[value]], [[origin]]: ~author presentational hint~, [[important]]: false, [[context]]: 0, [[attached]]: false, [[layer]]: 0, [[specificity]]: « 0, 0, 0 », [[hops]]: null, [[order]]: #listLength(out), [[style sheet]]: null }, out)

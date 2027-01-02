@@ -43,6 +43,7 @@ run shapes
 run smil
 run speculation
 run strokes
+run styling
 run svginterfaces
 run svgscripts
 run svgtext
@@ -250,6 +251,12 @@ fail: “feSpecularLighting with 200” shows 255,255,255,0 and not 255,255,255,
 fail: “feSpotLight with 0.5” shows 0,0,0,255 and not 93,93,93,255 at 0 (chromium), 0,0,0,255 and not 84,84,84,255 at 0 (firefox), 82,82,82,255 and not 72,72,72,255 at 4 (webkit)
   effects/20
 
+fail (docs/disagreements.md, css/colors-from-others): “fill="color-mix(in srgb, red, blue)"” shows 0,255,0,255 and not 128,0,128,255 at 0 (chromium), 0,255,0,255 and not 128,0,128,255 at 0 (firefox), 0,255,0,255 and not 128,0,128,255 at 0 (webkit)
+  styling/83
+
+fail (docs/disagreements.md, css/colors-from-others): “fill="light-dark(red, blue)"” shows 0,255,0,255 and not 255,0,0,255 at 0 (chromium), 0,255,0,255 and not 255,0,0,255 at 0 (firefox), 0,255,0,255 and not 255,0,0,255 at 0 (webkit)
+  styling/84
+
 fail: “fillText between two pixels of a column” shows 0,0,0,128 and not 0,0,0,0 at 1 (chromium), 0,0,0,128 and not 0,0,0,0 at 1 (firefox), 0,0,0,128 and not 0,0,0,0 at 1 (webkit)
   text/67
 
@@ -309,6 +316,18 @@ fail (docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md): “late cli
 
 fail (docs/spec-issues/a-begin-that-is-over-when-it-is-resolved.md): “late click, an end still to come” shows 4 and not 1 at 3 (chromium), 4 and not 0 at 3 (firefox), 4 and not 1 at 3 (webkit)
   sandwich/84
+
+fail (docs/disagreements.md, svg/a-number-calculated-in-an-attribute): “lengths for r in an attribute” shows 0px and not -3px at 6 (chromium), 3px and not 0px at 34 (firefox), 3px and not 0px at 34 (webkit)
+  styling/105
+
+fail (docs/disagreements.md, svg/a-number-calculated-in-an-attribute): “lengths for rx in an attribute” shows auto and not -3px at 6 (chromium), 3px and not auto at 34 (firefox), 3px and not auto at 34 (webkit)
+  styling/103
+
+fail (docs/disagreements.md, svg/a-length-without-a-unit-in-a-style): “lengths for width in an style” shows 0px and not 3px at 0 (chromium), 0px and not auto at 0 (firefox), 0px and not 3px at 0 (webkit)
+  styling/100
+
+fail (docs/disagreements.md, svg/a-number-calculated-in-an-attribute): “lengths for x in an attribute” shows 3px and not calc(3px) at 34 (chromium), 3px and not 0px at 34 (firefox), 3px and not 0px at 34 (webkit)
+  styling/101
 
 fail (spec 023 FR10): “letters turned around, with letter-spacing” shows 90,20 and not 85,20 at 2 (chromium), 90,20 and not 85,20 at 2 (firefox), 100,20 and not 70,20 at 1 (webkit)
   svgtext/305
@@ -470,6 +489,9 @@ skip: unsupported: Selection.removeAllRanges
 skip: unsupported: TheLayersOfA3DRenderingContext
   transforms/272
   transforms/398
+
+skip: unsupported: TheStyleSheetOfAnImport
+  styling/278
 
 skip: unsupported: get HyperlinkElementUtils.origin
   links/58

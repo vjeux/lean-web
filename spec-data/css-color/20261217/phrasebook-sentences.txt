@@ -91,7 +91,6 @@ return TheNumberWithDigits(rounded, 3)
 [callers]
 DoColorsStayTheSame: css-transitions-1#starting
 IsAnAbsoluteColor: css-color-5#color-mix
-TheComputedOpacityFor: css-cascade-5#computed
 TheSpaceOfAnImage: css-images#image-processing
 TheComputedValueOfColor: css-cascade-5#computed
 TheQuirkyColorOf: css-syntax-3#css-parse-something-according-to-a-css-grammar

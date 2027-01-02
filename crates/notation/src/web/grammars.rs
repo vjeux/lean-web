@@ -72,6 +72,24 @@ const INSTEAD: &[(&str, &str, &str)] = &[
         "normal | fill [ stroke [ markers ]? | markers [ stroke ]? ]? | stroke [ fill [ markers ]? | markers [ fill ]? ]? | markers [ fill [ stroke ]? | stroke [ fill ]? ]?",
         "grammars-with-their-sentences",
     ),
+    // “A negative value for r is invalid” (SVG 2, 7.3), and the same of the others (7.4, 7.5, 13.5.3, 13.5.5, 13.5.6).
+    ("'r'", "<length-percentage [0,∞]>", "grammars-with-their-sentences"),
+    ("'rx'", "<length-percentage [0,∞]> | auto", "grammars-with-their-sentences"),
+    ("'ry'", "<length-percentage [0,∞]> | auto", "grammars-with-their-sentences"),
+    ("'stroke-width'", "<length-percentage [0,∞]> | <number [0,∞]>", "grammars-with-their-sentences"),
+    ("'stroke-miterlimit'", "<number [0,∞]>", "grammars-with-their-sentences"),
+    ("<dasharray>", "[ [ <length-percentage [0,∞]> | <number [0,∞]> ]+ ]#", "grammars-with-their-sentences"),
+    // “SVG1.1 defines some additional values: lr, lr-tb, rl, rl-tb, tb, and tb-rl”, for which there is a table of what they compute to (CSS Writing Modes 4, 3.2.1); “a user agent must accept them as valid values” (CSS Images 3, 5.2).
+    (
+        "'writing-mode'",
+        "horizontal-tb | vertical-rl | vertical-lr | sideways-rl | sideways-lr | lr | lr-tb | rl | rl-tb | tb | tb-rl",
+        "grammars-with-their-sentences",
+    ),
+    (
+        "'image-rendering'",
+        "auto | smooth | high-quality | pixelated | crisp-edges | optimizeSpeed | optimizeQuality",
+        "grammars-with-their-sentences",
+    ),
     // A comma behind the first place, and a function in the place of a string.
     (
         "<shape()>",

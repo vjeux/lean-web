@@ -13,7 +13,9 @@ helper filtering: “a style sheet that currently applies to this document”: t
     if element.[[shadow root]] is not null then #append(element.[[shadow root]], roots)
     let context = 0
     for each tree in roots
-      for each sheet in TheStyleSheetsOfATree(tree, context) do #append(sheet, out)
+      note "“style rules defined in the outer document do not match the elements in the shadow tree” (SVG 2, 5.5.3): those of its own tree do, and those of the shadow tree that it has, for `:host`."
+      if tree is Root(element) or tree is element.[[shadow root]] then
+        for each sheet in TheStyleSheetsOfATree(tree, context) do #append(sheet, out)
       set context = context + 1
     return out
 
@@ -118,6 +120,10 @@ helper cascade-origin-author: “The author specifies style sheets for a source 
     let known = WhatIsKnownOf(root)
     if known has field [[style sheets]] then return known.[[style sheets]]
     let out = « »
+    if root is an Object with slot [[SVGUseElementShadowRoot]] then
+      for each sheet in TheStyleSheetsForTheShadowTreeOfAUse(root) do #append(TheStyleSheetIn(sheet, root, context), out)
+      set known.[[style sheets]] = out
+      return out
     for each element in TheElementsOfATree(root)
       if IsAnHTMLElementNamed(element, "link") is true and IsALinkToAStyleSheet(element) is true then perform StopAtWhatIsNotWritten("<link rel=stylesheet>")
       if IsAStyleElementWithCSS(element) is true and Root(element) is root and DoesItsMediaAttributeMatch(element) is true then
@@ -128,6 +134,15 @@ helper cascade-origin-author: “The author specifies style sheets for a source 
         #append(sheet, out)
     set known.[[style sheets]] = out
     return out
+
+helper cascade-origin-author: a style sheet of one tree for another one
+
+  operation TheStyleSheetIn(given, root, context)
+    let sheet = #copy(given)
+    set sheet.[[context]] = context
+    set sheet.[[root]] = root
+    set sheet.[[layer order]] = null
+    return sheet
 
 helper cascade-origin-author: a stop by its name: whether a `link` element asks for a style sheet (HTML §4.6.8.23), which no steps here get
 

@@ -4,7 +4,7 @@
 
 [operations]
 DoesAPropertyApplyTo: TheUsedValueFor
-TheDeclaredValuesOfAnimationsOf: CollectFromTheElement
+TheDeclaredValuesOfAnimationsOf: TheValuesThatAnimationsDeclare
 TheRulesOfAStyleSheetObject: CollectFromAnImport, DeclareTheLayersOfAnImport
 TheStyleSheetOfAnImport: CollectFromAnImport, DeclareTheLayersOfAnImport
 TheUsedValueOf: TheUsedValueFor

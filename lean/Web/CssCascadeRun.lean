@@ -44,7 +44,10 @@ private def made (kind : Name) (fields : List (Name × Expr)) : Expr := .record 
 def stand : List Alg := [
   alg n%"TheStyleSheetsThatApplyAround" [n%"element"] [.return_ 1 (.field (v n%"element") n%"sheets")],
   alg n%"TheDeclarationsOfTheStyleAttributeOf" [n%"element"] [.return_ 1 (.field (v n%"element") n%"style")],
-  alg n%"TheDeclaredValuesOfAnimationsOf" [n%"element"] [.return_ 1 (.field (v n%"element") n%"animated")],
+  -- The animation of a case is of the property that the case asks for.
+  alg n%"TheDeclaredValuesOfAnimationsOf" [n%"element", n%"property"] [.return_ 1 (.field (v n%"element") n%"animated")],
+  -- No element of a case is one of SVG, which animation elements are for.
+  alg n%"TheValuesOfAnimationElementsFor" [n%"element", n%"property"] [.return_ 1 (.list [])],
   -- The selectors of a case are tokens, which have no place in an index.
   alg n%"TheRulesThatCanApplyTo" [n%"element", n%"sheet"] [.return_ 1 (.field (v n%"sheet") n%"rules")],
   -- No selector of a case has a pseudo-element.
@@ -94,7 +97,7 @@ def stand : List Alg := [
     .return_ 8 (.call n%"TheSpecifiedValueFor" [v n%"element", v n%"property"])],
   -- The computed value of an element, and the one that it has when its `style` attribute is another one.
   alg n%"ComputedAgain" [n%"property", n%"first", n%"second"] [
-    .let_ 1 n%"element" (made n%"case" [(n%"sheets", .list []), (n%"style", .call n%"DeclarationsOfARule" [.call n%"ParseABlocksContents" [v n%"first"]]), (n%"animated", .list []), (n%"computed style", .lit .null), (n%"known", .lit .null)]),
+    .let_ 1 n%"element" (made n%"case" [(n%"sheets", .list []), (n%"style", .call n%"DeclarationsOfARule" [.call n%"ParseABlocksContents" [v n%"first"]]), (n%"animated", .list []), (n%"computed style", .lit .null), (n%"known", .lit .null), (n%"element with its style", .lit .null)]),
     .let_ 2 n%"before" (.call n%"TheComputedValueOf" [v n%"element", v n%"property"]),
     .set 3 (.field (v n%"element") n%"style") (.call n%"DeclarationsOfARule" [.call n%"ParseABlocksContents" [v n%"second"]]),
     .return_ 4 (.list [v n%"before", .call n%"TheComputedValueOf" [v n%"element", v n%"property"]])]]

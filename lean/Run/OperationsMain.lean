@@ -116,7 +116,7 @@ def held? (j : Protocol.Json) : Except String (Option Protocol.Json) := do
   return some (.obj [("holds", .bool (holds ()))])
 
 /-- The names in `prelude` of what asks the cascade. -/
-def asksTheCascade : List String := ["cascaded", "computed", "changing"]
+def asksTheCascade : List String := ["cascaded", "computed", "changing", "svg"]
 
 /-- The realm for a script. One that calls one of these begins behind HTML's style sheets, which changes nothing but the time. -/
 def begunFor (R : Ready) (begun : Live) (source : String) : Except String Live :=

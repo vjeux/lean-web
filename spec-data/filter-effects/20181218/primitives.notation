@@ -266,7 +266,7 @@ helper feImageElement: “rendered according to the behavior of the use element�
     set root.[[mode]] = "closed"
     let instance = AnInstanceOf(target, element, root)
     note "It has the style of the element where that stands, as in Chromium and WebKit: docs/spec-issues/feimage-of-an-element.md."
-    set instance.[[computed style]] = TheComputedStyleOf(target)
+    set instance.[[element with its style]] = target
     return instance
 
 helper feImageElement: “the current user coordinate system depends on the value of attribute primitiveUnits on the filter element”, and the subregion moves what is shown, as `x` and `y` of a `use` do

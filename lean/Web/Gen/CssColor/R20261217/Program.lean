@@ -156,11 +156,12 @@ def algs : NameMap Alg :=
                 (.node n%"ThePredefinedSpaceNamed" «ThePredefinedSpaceNamed» .leaf .leaf) .leaf)
               (.node n%"IsTheAnalogousSetMissing" «IsTheAnalogousSetMissing» .leaf .leaf))))
         (.node n%"IsColorFunctionWellWritten" «IsColorFunctionWellWritten»
-          (.node n%"SerializeADeclaredOpacity" «SerializeADeclaredOpacity»
+          (.node n%"TheComputedColorOrOpacity" «TheComputedColorOrOpacity»
             (.node n%"TheSerializedAlphaBehind" «TheSerializedAlphaBehind»
               (.node n%"TheDefaultSpaceForMixing" «TheDefaultSpaceForMixing»
                 (.node n%"TheColorOfASystemColorOn" «TheColorOfASystemColorOn» .leaf .leaf) .leaf)
-              (.node n%"TheSerializedModernAlpha" «TheSerializedModernAlpha» .leaf .leaf))
+              (.node n%"SerializeADeclaredOpacity" «SerializeADeclaredOpacity»
+                (.node n%"TheSerializedModernAlpha" «TheSerializedModernAlpha» .leaf .leaf) .leaf))
             (.node n%"ConvertedToTheSpaceOfColor" «ConvertedToTheSpaceOfColor»
               (.node n%"TheSpaceOfAnUntaggedVideo" «TheSpaceOfAnUntaggedVideo»
                 (.node n%"TheSpaceOfAnUntaggedImage" «TheSpaceOfAnUntaggedImage» .leaf .leaf) .leaf)

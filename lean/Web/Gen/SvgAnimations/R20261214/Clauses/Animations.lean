@@ -368,7 +368,8 @@ def «ParseAnAnimatedValue» : Alg :=
                       .var n%"target",
                       .var n%"name",
                       .var n%"kind",
-                      .call n%"TheInheritedValueOf" [.var n%"target", .var n%"name"]])] [],
+                      .call n%"TheSingleValueIn"
+                        [.call n%"TheInheritedValueOf" [.var n%"target", .var n%"name"]]])] [],
             .note 0x0903,
             .if_ 0x0904
               (.is (.call n%"IsAGeometryPropertyOrAPath" [.var n%"name"]) (.lit (.bool true)))
@@ -441,7 +442,10 @@ def «TheValueOfAWordOfAllProperties» : Alg :=
             [
               .not (.is (.var n%"word") (.lit (.string u%"initial"))),
               .is (.call n%"IsInheritedByDefault" [.var n%"name"]) (.lit (.bool true))])
-          [.return_ 0x0100 (.call n%"TheInheritedValueOf" [.var n%"element", .var n%"name"])] [],
+          [
+            .return_ 0x0100
+              (.call n%"TheSingleValueIn"
+                [.call n%"TheInheritedValueOf" [.var n%"element", .var n%"name"]])] [],
         .return_ 0x02
           (.call n%"ParseAnAttributeValue"
             [.var n%"element", .var n%"name", .call n%"TheInitialValueOfAProperty" [.var n%"name"]])] }
@@ -1199,23 +1203,81 @@ def «AddAnimatedValues» : Alg :=
                 [.var n%"underlying", .var n%"value"])] [],
         .return_ 0x04 (.call n%"AddNumbers" [.var n%"kind", .var n%"underlying", .var n%"value"])] }
 
-def «TheAnimatedDeclarationsFor» : Alg :=
-  { id := n%"TheAnimatedDeclarationsFor",
+def «TheValuesOfAnimationElementsFor» : Alg :=
+  { id := n%"TheValuesOfAnimationElementsFor",
+    clause := n%"Inheritance",
+    params := [{ name := n%"element" }, { name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"out" (.list []),
+        .if_ 0x02 (.is (.call n%"IsAnSVGElement" [.var n%"element"]) (.lit (.bool false)))
+          [.return_ 0x0200 (.var n%"out")] [],
+        .forEach 0x03 n%"name" (.call n%"TheAttributesThatAreAnimatedNow" [.var n%"element"])
+          [
+            .if_ 0x0301
+              (.is (.call n%"ThePropertyOf" [.record n%"Record" [n%"local name"] [.var n%"name"]])
+                (.var n%"property"))
+              [
+                .forEach 0x030101 n%"one"
+                  (.call n%"TheDeclarationsOfAnAnimatedValue"
+                    [
+                      .var n%"property",
+                      .call n%"TheAnimatedValueOf" [.var n%"element", .var n%"name"]])
+                  [
+                    .if_ 0x030101
+                      (.not (.is (.field (.var n%"one") n%"property") (.var n%"property")))
+                      [.continue_ 0x030101] [],
+                    .act 0x03010101 .append
+                      [
+                        .record n%"declared value"
+                          [
+                            n%"property",
+                            n%"value",
+                            n%"origin",
+                            n%"important",
+                            n%"context",
+                            n%"attached",
+                            n%"layer",
+                            n%"specificity",
+                            n%"hops",
+                            n%"order",
+                            n%"style sheet"]
+                          [
+                            .var n%"property",
+                            .field (.var n%"one") n%"value",
+                            .lit (.enum n%"animation"),
+                            .lit (.bool false),
+                            .lit (.math 0 1),
+                            .lit (.bool false),
+                            .lit (.math 0 1),
+                            .list [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1)],
+                            .lit .null,
+                            .lit (.math 0 1),
+                            .lit .null],
+                        .var n%"out"]]] []],
+        .return_ 0x04 (.var n%"out")] }
+
+def «TheAttributesThatAreAnimatedNow» : Alg :=
+  { id := n%"TheAttributesThatAreAnimatedNow",
     clause := n%"Inheritance",
     params := [{ name := n%"element" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"declarations" (.call n%"MapOf" []),
-        .forEach 0x02 n%"timeline"
+        .let_ 0x01 n%"known" (.call n%"WhatIsKnownOf" [.var n%"element"]),
+        .if_ 0x02 (.hasField (.var n%"known") n%"animated attributes")
+          [.return_ 0x0200 (.field (.var n%"known") n%"animated attributes")] [],
+        .let_ 0x03 n%"names" (.list []),
+        .forEach 0x04 n%"timeline"
           (.field (.field (.var n%"element") n%"node document") n%"animation timelines")
           [
-            .perform 0x0201 (.call n%"SampleTheTimeline" [.var n%"timeline"]),
-            .forEach 0x0202 n%"timing" (.field (.var n%"timeline") n%"timings")
+            .perform 0x0401 (.call n%"SampleTheTimeline" [.var n%"timeline"]),
+            .forEach 0x0402 n%"timing" (.field (.var n%"timeline") n%"timings")
               [
-                .let_ 0x020201 n%"name"
+                .let_ 0x040201 n%"name"
                   (.call n%"TheAttributeNameOf" [.field (.var n%"timing") n%"element"]),
-                .if_ 0x020202
+                .if_ 0x040202
                   (.and
                     [
                       .is
@@ -1230,16 +1292,65 @@ def «TheAnimatedDeclarationsFor» : Alg :=
                             .var n%"element"]) (.lit (.bool true)),
                       .is (.call n%"IsAnimatedAsAProperty" [.var n%"element", .var n%"name"])
                         (.lit (.bool true)),
-                      .is (.call n%"HasAnEffectNow" [.var n%"timing"]) (.lit (.bool true))])
-                  [
-                    .perform 0x02020200
-                      (.call n%"MapSet"
-                        [
-                          .var n%"declarations",
-                          .call n%"ThePropertyOf"
-                            [.record n%"Record" [n%"local name"] [.var n%"name"]],
-                          .call n%"TheAnimatedValueOf" [.var n%"element", .var n%"name"]])] []]],
-        .return_ 0x03 (.var n%"declarations")] }
+                      .is (.call n%"HasAnEffectNow" [.var n%"timing"]) (.lit (.bool true)),
+                      .not
+                        (.is (.call n%"IsAnItemOf" [.var n%"name", .var n%"names"])
+                          (.lit (.bool true)))])
+                  [.act 0x04020200 .append [.var n%"name", .var n%"names"]] []]],
+        .set 0x05 (.field (.var n%"known") n%"animated attributes") (.var n%"names"),
+        .return_ 0x06 (.var n%"names")] }
+
+def «TheDeclarationsOfAnAnimatedValue» : Alg :=
+  { id := n%"TheDeclarationsOfAnAnimatedValue",
+    clause := n%"Inheritance",
+    params := [{ name := n%"property" }, { name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [.isA (.var n%"value") .string, .not (.is (.var n%"property") (.lit (.string u%"d")))])
+          [
+            .return_ 0x0100
+              (.call n%"TheDeclarationsOfAPresentationAttribute"
+                [.record n%"Record" [n%"local name", n%"value"] [.var n%"property", .var n%"value"]])]
+          [],
+        .return_ 0x02
+          (.list
+            [
+              .record n%"expanded declaration" [n%"property", n%"value", n%"important"]
+                [
+                  .var n%"property",
+                  .call n%"TheAnimatedValueInTheFormOf" [.var n%"property", .var n%"value"],
+                  .lit (.bool false)]])] }
+
+def «TheAnimatedValueInTheFormOf» : Alg :=
+  { id := n%"TheAnimatedValueInTheFormOf",
+    clause := n%"Inheritance",
+    params := [{ name := n%"property" }, { name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.var n%"property") (.lit (.string u%"stroke-dasharray")),
+              .isA (.var n%"value") (.kind .list)])
+          [
+            .return_ 0x0100
+              (.call n%"MappedWith"
+                [
+                  .var n%"value",
+                  .closure false [{ name := n%"one" }] [] [.return_ 0x010000 (.list [.var n%"one"])]])]
+          [],
+        .if_ 0x02
+          (.and
+            [
+              .not (.isA (.var n%"value") (.kind .list)),
+              .not (.is (.var n%"property") (.lit (.string u%"filter"))),
+              .isA (.call n%"TheInitialValueFor" [.var n%"property"]) (.kind .list)])
+          [.return_ 0x0200 (.list [.var n%"value"])] [],
+        .return_ 0x03 (.var n%"value")] }
 
 def «TheDistanceForPacing» : Alg :=
   { id := n%"TheDistanceForPacing",
@@ -2236,7 +2347,6 @@ def «IsAListThatGrowsFromZeros» : Alg :=
               .lit (.string u%"kernelMatrix")]) [.return_ 0x0100 (.lit (.bool true))] [],
         .return_ 0x02 (.lit (.bool false))] }
 
-set_option exponentiation.threshold 16777216 in
 def «TheValueWithoutAnimations» : Alg :=
   { id := n%"TheValueWithoutAnimations",
     clause := n%"DOMAnimationExample",
@@ -2244,21 +2354,29 @@ def «TheValueWithoutAnimations» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"style" (.call n%"TheComputedStyleOf" [.var n%"element"]),
+        .let_ 0x01 n%"value"
+          (.call n%"TheComputedValueWithoutAnimations" [.var n%"element", .var n%"name"]),
         .if_ 0x02
-          (.is
-            (.call n%"MapHas"
-              [
-                .var n%"style",
-                .prim .stringConcat [.lit (.string u%"without animations: "), .var n%"name"]])
-            (.lit (.bool true)))
+          (.and
+            [
+              .is (.var n%"name") (.lit (.string u%"stroke-dasharray")),
+              .isA (.var n%"value") (.kind .list)])
           [
             .return_ 0x0200
-              (.call n%"ItemAt"
+              (.call n%"MappedWith"
                 [
-                  .var n%"style",
-                  .prim .stringConcat [.lit (.string u%"without animations: "), .var n%"name"]])] [],
-        .return_ 0x03 (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"])] }
+                  .var n%"value",
+                  .closure false [{ name := n%"one" }] []
+                    [.return_ 0x020000 (.call n%"ItemAt" [.var n%"one", .lit (.math 0 1)])]])] [],
+        .if_ 0x03
+          (.and
+            [
+              .isA (.var n%"value") (.kind .list),
+              .compare .eq (.call n%"SizeOf" [.var n%"value"]) (.lit (.math 1 1)),
+              .not
+                (.isOneOf (.var n%"name") [.lit (.string u%"transform"), .lit (.string u%"filter")])])
+          [.return_ 0x0300 (.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)])] [],
+        .return_ 0x04 (.var n%"value")] }
 
 def «TheTimelineOfAnSVGFragment» : Alg :=
   { id := n%"TheTimelineOfAnSVGFragment",

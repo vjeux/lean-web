@@ -3,6 +3,11 @@
 helper computed-value: “as defined in the “Computed Value” line of the property definition table”: each text has the steps for its properties
 
   operation TheComputedValueByItsLine(value, element, property)
+    if property is one of ("color", "stop-color", "flood-color", "lighting-color", "opacity", "fill-opacity", "stroke-opacity", "stop-opacity", "flood-opacity") then return TheComputedColorOrOpacity(value, element, property)
+    if property is one of ("fill", "stroke", "stroke-width", "stroke-dashoffset", "stroke-dasharray") then return TheComputedValueOfAnSVGProperty(value, element, property)
+    if property is one of ("filter", "backdrop-filter") then return TheComputedFilters(value, element)
+    if property is "writing-mode" then return TheComputedWritingMode(value)
+    if property is one of ("letter-spacing", "word-spacing") then return TheComputedSpacing(value, element, property)
     if property is "font-size" then return TheComputedFontSize(value, element)
     if property is "font-weight" then return TheComputedFontWeight(value, element)
     if property is "display" then return TheComputedDisplay(value, element)

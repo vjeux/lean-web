@@ -505,8 +505,9 @@ prose DistanceAlongAPath: Exact mathematics exist for computing distance along a
 prose PathLengthAttribute: The author's computation of the total length of the path, in user units. This value is used to calibrate the user agent's own distance-along-a-path calculations with that of the author. The user agent will scale all distance-along-a-path computations by the ratio of 'pathLength' to the user agent's own computed value for total path length. 'pathLength' potentially affects calculations for text on a path, motion animation and various stroke operations.
 
   operation TheAuthorsPathLengthOf(element)
-    let value = TheComputedValueOf(element, "path-length")
-    if value is ~none~ then return ~no length by the author~
+    note "The attribute alone: no browser knows the property (docs/spec-issues/path-length-is-no-property.md)."
+    let value = TheSpecifiedValueOf(element, "pathLength")
+    if value is one of (~not specified~, ~failure~) then return ~no length by the author~
     if value < 0 then return ~no length by the author~
     return value
 

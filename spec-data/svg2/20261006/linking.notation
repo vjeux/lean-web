@@ -44,6 +44,7 @@ prose definitions: URL references that directly or indirectly reference themselv
 prose URLforms: <url> is different from URL and represents a CSS `url()` function value. (See CSS Values and Units for further details [css-values]). <url>s may be used for presentation attributes and their corresponding CSS properties [css-values].
 
   operation TheURLOfAURLFunction(value)
+    if value is a List and not #isEmpty(value) then return TheURLOfAURLFunction(value[0])
     if value is a Record and value has field [[url function]] then return value.[[url function]]
     return ~no url~
 

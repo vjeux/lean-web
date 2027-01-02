@@ -108,8 +108,8 @@ prose FontsGlyphs: Ligature formation should not be enabled when characters are 
 prose FontsGlyphs: Discretionary ligatures should not be used when the spacing between two characters is not the same as the default space (e.g. when letter-spacing has a non-default value, or text-align has a value of justify and text-justify has a value of distribute). (See CSS Text Module Level 3, ([css-text-3]).
 
   operation AreDiscretionaryLigaturesUsed(element)
-    if TheComputedValueOf(element, "letter-spacing") is not ~normal~ then return false
-    if TheComputedValueOf(element, "text-align") is ~justify~ and TheComputedValueOf(element, "text-justify") is ~distribute~ then return false
+    if TheResolvedLetterSpacing(TheComputedValueOf(element, "letter-spacing")) is not ~normal~ then return false
+    if TheComputedValueOf(element, "text-align") is ~justify~ and TheSingleValueOf(element, "text-justify") is ~inter-character~ then return false
     return true
 
 prose GlyphsMetrics: SVG assumes that the font tables will provide at least three font characteristics: an ascent, a descent and a set of baseline-tables. The ascent is the distance to the top of the EM box from the (0,0) point of the font; the descent is the distance to the bottom of the EM box from the (0.0) point of the font. The baseline-table is explained below.
@@ -251,7 +251,7 @@ prose TextLayoutAlgorithm: Text layout begins by passing to a CSS-based text ren
     let parts = « »
     let characters = TheDOMCharactersIn(text)
     for each node in TheTextNodesIn(text)
-      if IsATextNodeRendered(node) is true then #append(Record { [[characters]]: all character in characters satisfying (character.[[node]] is node), [[style]]: TheComputedStyleOf(node.[[parent]]) }, parts)
+      if IsATextNodeRendered(node) is true then #append(Record { [[characters]]: all character in characters satisfying (character.[[node]] is node), [[element]]: node.[[parent]] }, parts)
     return parts
 
 prose TextLayoutAlgorithm: The used value of each of the following properties on a text content element (and its pseudo-elements, if any) and on an 'a' element within a text content block element must be the property's initial values: 'border-style', 'float', 'margin', 'padding', 'position' and 'text-align'.
@@ -259,7 +259,7 @@ prose TextLayoutAlgorithm: The used value of each of the following properties on
   operation TheUsedValueOnText(element, name)
     if IsWithoutEffectOnText(name) is true then return ParseAPropertyValue(name, #tableValue(~svg2-properties~, "Name", name, "Initial"))
     if name is "display" then return TheUsedDisplayOfText(element)
-    return TheComputedValueOf(element, name)
+    return TheSingleValueOf(element, name)
 
 prose TextLayoutAlgorithm: The used value of each of the following properties on a text content element (and its pseudo-elements, if any) and on an 'a' element within a text content block element must be the property's initial values: 'border-style', 'float', 'margin', 'padding', 'position' and 'text-align'.
 
@@ -361,7 +361,7 @@ prose TextDecorationProperties: The fill and stroke of the text decoration are g
   operation ThePaintOfATextDecoration(element, name)
     let node = element
     while node is not null and IsATextContentElement(node) is true
-      if TheComputedValueOf(node, "text-decoration-line") is not ~none~ then return ThePaintOf(node, name)
+      if TheSingleValueOf(node, "text-decoration-line") is not ~none~ then return ThePaintOf(node, name)
       set node = TheParentInTheRenderedTreeOf(node)
     return Record { [[kind]]: ~none~ }
 
@@ -399,14 +399,12 @@ prose AlignmentBaselineProperty: SVG 2 introduces some changes to the definition
     if value is one of ("auto", "before-edge", "after-edge") then return ~invalid~
     return ParseAPropertyValue("alignment-baseline", value)
 
-prose LegacyXMLSpace: 'xml:space' is an inheritable attribute which can have one of two values:
+helper LegacyXMLSpace: “'xml:space' is an inheritable attribute which can have one of two values”: a declaration for each, as the style sheet of §6.8 has the one for `preserve`
 
-  operation TheCollapseForXMLSpace(element)
+  operation TheRuleForXMLSpace(value) -- [LegacyXMLSpace/prose-1]
     note "A line feed stays and becomes a space, where this section removes it: docs/spec-issues/a-line-feed-in-a-text.md."
-    let attribute = AttributeWith(element, "http://www.w3.org/XML/1998/namespace", "space")
-    if attribute is null or attribute.[[value]] is not one of ("default", "preserve") then return ~none~
-    if attribute.[[value]] is "preserve" then return "preserve-spaces"
-    return "collapse"
+    if value is "preserve" then let collapse = "preserve-spaces" else let collapse = "collapse"
+    return #stringConcat("@namespace svg url(http://www.w3.org/2000/svg); @namespace xml url(http://www.w3.org/XML/1998/namespace); svg|*[xml|space=", value, "] { white-space-collapse: ", collapse, " }")
 
 prose LegacyXMLSpace: When xml:space=*"preserve"*, the SVG user agent will do the following using a copy of the original character data content. It will convert all newline and tab characters into space characters. Then, it will draw all space characters, including leading, trailing and multiple contiguous space characters. Thus, when drawn with xml:space=*"preserve"*, the string *"a b"* (three spaces between *"a"* and *"b"*) will produce a larger separation between *"a"* and *"b"* than *"a b"* (one space between *"a"* and *"b"*).
 

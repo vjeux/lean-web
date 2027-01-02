@@ -617,3 +617,8 @@ data svg2-properties: what the text says of each in its table
     "StopColorProperty" => "stop-color" => "<‘color’>" => "black" => "‘stop’ elements" => "no" => "N/A" => "visual" => ~empty~ => ~empty~ => "yes"
     "StopOpacityProperty" => "stop-opacity" => "<‘opacity’>" => "1" => "‘stop’ elements" => "no" => "N/A" => "visual" => "the specified value converted to a number, clamped to the range [0,1]" => ~empty~ => "yes"
     "PointerEventsProperty" => "pointer-events" => "auto | bounding-box | visiblePainted | visibleFill | visibleStroke | visible | painted | fill | stroke | all | none" => "auto" => "container elements, graphics elements and ‘use’" => "yes" => "N/A" => "visual" => "as specified" => "discrete" => ~empty~
+
+data svg2-style-sheets: what the text says of each in its table
+
+  table svg2-style-sheets ("Unit", "Style sheet")
+    "UAStyleSheet/data-1" => "@namespace url(http://www.w3.org/2000/svg); @namespace xml url(http://www.w3.org/XML/1998/namespace); svg:not(:root), image, marker, pattern, symbol { overflow: hidden; } *:not(svg), *:not(foreignObject) > svg { transform-origin: 0 0; } *[xml|space=preserve] { white-space-collapse: preserve-spaces; } :link, :visited { cursor: pointer; }"

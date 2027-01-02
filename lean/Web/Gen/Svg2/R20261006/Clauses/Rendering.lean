@@ -35,7 +35,25 @@ def «InUserUnits» : Alg :=
             .return_ 0x0100
               (.call n%"ThePercentageOfTheViewport"
                 [.var n%"length", .var n%"element", .var n%"direction"])] [],
-        .return_ 0x02 (.call n%"TheLengthInPixelsOf" [.var n%"length", .var n%"element"])] }
+        .if_ 0x02 (.isA (.var n%"length") (.record n%"math function"))
+          [
+            .return_ 0x0201
+              (.call n%"TheLengthInPixelsOf"
+                [
+                  .call n%"TheComputedValueOfAMathFunction"
+                    [
+                      .var n%"length",
+                      .var n%"element",
+                      .lit .null,
+                      .call n%"TheUserUnits"
+                        [
+                          .call n%"ThePercentageOfTheViewport"
+                            [
+                              .call n%"PercentageOf" [.lit (.math 100 1)],
+                              .var n%"element",
+                              .var n%"direction"]]],
+                  .var n%"element"])] [],
+        .return_ 0x03 (.call n%"TheLengthInPixelsOf" [.var n%"length", .var n%"element"])] }
 
 def «TheInitialViewport» : Alg :=
   { id := n%"TheInitialViewport",
@@ -1291,12 +1309,15 @@ def «IsANeverRenderedElement» : Alg :=
                     .lit (.string u%"title")]]) (.lit (.bool true)))
           [.return_ 0x0100 (.lit (.bool true))] [],
         .if_ 0x02
-          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"symbol")])
-            (.lit (.bool false))) [.return_ 0x0200 (.lit (.bool false))] [],
+          (.is (.call n%"IsNeverRenderedForItsFilters" [.var n%"element"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.bool true))] [],
         .if_ 0x03
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"symbol")])
+            (.lit (.bool false))) [.return_ 0x0300 (.lit (.bool false))] [],
+        .if_ 0x04
           (.is (.call n%"IsTheInstanceRootOfItsTree" [.var n%"element"]) (.lit (.bool true)))
-          [.return_ 0x0300 (.lit (.bool false))] [.return_ 0x0300 (.lit (.bool true))],
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+          [.return_ 0x0400 (.lit (.bool false))] [.return_ 0x0400 (.lit (.bool true))],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
 
 def «IsTheInstanceRootOfItsTree» : Alg :=
   { id := n%"IsTheInstanceRootOfItsTree",
@@ -1674,7 +1695,8 @@ def «EstablishesAStackingContext» : Alg :=
               .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"svg")])
                 (.lit (.bool true)),
               .not
-                (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"overflow")])
+                (.is
+                  (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"overflow-x")])
                   (.lit (.enum n%"visible")))]) [.return_ 0x0300 (.lit (.bool true))] [],
         .if_ 0x04
           (.and
@@ -1739,7 +1761,7 @@ def «TheGroupAfterItsEffects» : Alg :=
         .set 0x03 (.var n%"result")
           (.call n%"FilteredBy"
             [
-              .call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"filter")],
+              .call n%"TheFiltersOf" [.var n%"element", .lit (.string u%"filter")],
               .var n%"result",
               .var n%"element"]),
         .set 0x04 (.var n%"result") (.call n%"ClippedBy" [.var n%"result", .var n%"element"]),
@@ -2022,16 +2044,17 @@ def «TheUsedOverflowOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value"
-          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"overflow")]),
-        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"auto")))
-          [.return_ 0x0200 (.lit (.enum n%"visible"))] [],
-        .if_ 0x03
+        .note 0x01,
+        .let_ 0x02 n%"value"
+          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"overflow-x")]),
+        .if_ 0x03 (.is (.var n%"value") (.lit (.enum n%"auto")))
+          [.return_ 0x0300 (.lit (.enum n%"visible"))] [],
+        .if_ 0x04
           (.and
             [
               .is (.var n%"value") (.lit (.enum n%"scroll")),
               .is (.call n%"CanScroll" [.var n%"element"]) (.lit (.bool false))])
-          [.return_ 0x0300 (.lit (.enum n%"hidden"))] [],
-        .return_ 0x04 (.var n%"value")] }
+          [.return_ 0x0400 (.lit (.enum n%"hidden"))] [],
+        .return_ 0x05 (.var n%"value")] }
 
 end Web.Gen.Svg2.R20261006

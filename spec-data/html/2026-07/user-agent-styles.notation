@@ -14,7 +14,7 @@ prose the-css-user-agent-style-sheet-and-presentational-hints: The CSS rules giv
         #append(user agent style sheet { [[unit]]: row.[[Unit]], [[origin]]: origin, [[text]]: ofOthers }, out)
       else if origin is not ~none~ then #append(user agent style sheet { [[unit]]: row.[[Unit]], [[origin]]: origin, [[text]]: row.[[Style sheet]] }, out)
     #append(user agent style sheet { [[unit]]: "the-page/prose-1", [[origin]]: ~user agent~, [[text]]: "@namespace \"http://www.w3.org/1999/xhtml\"; body { margin: 8px }" }, out)
-    return out
+    return #listConcat(out, TheStyleSheetsOfTheUserAgentForSVG())
 
 helper the-css-user-agent-style-sheet-and-presentational-hints: “The following rules are also expected to apply, as presentational hints”, “In quirks mode, the following rules are also expected to apply”, “In HTML documents, …” and the others by the words in front of them; ~none~ for one that applies to no element of this document. The sheets of `select` are for how it is rendered, and the second one of `details` for the tree that it has inside
 

@@ -1,5 +1,5 @@
 # What the definitions of CSS Shapes 1 are called that steps of other texts name. Its own steps nobody has written yet.
 
 [definitions]
-typedef-basic-shape: operation ThePathOfABasicShape(shape, referenceBox, element)
+typedef-basic-shape: operation ThePathOfABasicShape(shape, box)
 supported-basic-shapes/prose-17: operation TheFillRuleOfABasicShape(shape)

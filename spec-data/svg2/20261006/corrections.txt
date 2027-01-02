@@ -384,3 +384,24 @@ correction svg-get-char-num-at-position
     let characters = TheCharactersIn(thisObject)
   becomes
     let characters = TheAddressableCharactersIn(thisObject)
+
+correction radii-in-percentages
+  in RectElement TheUsedValuesOfRxAndRy
+  step 2.1
+    if TheComputedRyOf(element) is ~auto~ then let rx = ResolvedAgainst(TheComputedRxOf(element), TheUsedWidthOf(element)); let ry = rx
+  becomes
+    if TheComputedRyOf(element) is ~auto~ then let rx = ResolvedToUserUnits(TheComputedRxOf(element), element, "rx"); let ry = rx
+
+correction radii-in-percentages
+  in RectElement TheUsedValuesOfRxAndRy
+  step 2.2
+    else if TheComputedRxOf(element) is ~auto~ then let ry = ResolvedAgainst(TheComputedRyOf(element), TheUsedHeightOf(element)); let rx = ry
+  becomes
+    else if TheComputedRxOf(element) is ~auto~ then let ry = ResolvedToUserUnits(TheComputedRyOf(element), element, "ry"); let rx = ry
+
+correction radii-in-percentages
+  in RectElement TheUsedValuesOfRxAndRy
+  step 2.3
+    else let rx = ResolvedAgainst(TheComputedRxOf(element), TheUsedWidthOf(element)); let ry = ResolvedAgainst(TheComputedRyOf(element), TheUsedHeightOf(element))
+  becomes
+    else let rx = ResolvedToUserUnits(TheComputedRxOf(element), element, "rx"); let ry = ResolvedToUserUnits(TheComputedRyOf(element), element, "ry")

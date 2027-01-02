@@ -43,7 +43,7 @@ partial interface Element { Element? find(DOMString name); };"
 def ownSlots : List (Name × List Member) :=
   let one (name : Name) (default : Option Lit := some .null) : Member := { name, default }
   [(n%"Element", [one n%"associated CSS style sheet"]),
-   (n%"Document", [one n%"has style sheets" (some (.bool false)), one n%"node navigable", one n%"current document readiness" (some (.string u%"complete")), one n%"default document timeline", one n%"selection"]),
+   (n%"Document", [one n%"node navigable", one n%"current document readiness" (some (.string u%"complete")), one n%"default document timeline", one n%"selection"]),
    (n%"ProcessingInstruction", [one n%"associated CSS style sheet"])]
 
 /-- An operation, or the method steps of a member, which end with a completion as those of the texts do. -/
@@ -53,6 +53,10 @@ def step (id : Name) (params : List Name) (steps : List Step) : Alg :=
 /-- The tasks that wait. -/
 def tasks : Expr := .field Host.Test.agentRecord n%"tasks of the shell"
 def files : Expr := .field Host.Test.agentRecord n%"files of the shell"
+
+/-- What the text renderer here asks of an element, by the names of the properties. -/
+def propertiesOfAText : List Utf16 := [u%"font-size", u%"line-height", u%"letter-spacing", u%"word-spacing", u%"white-space-collapse", u%"text-wrap-mode", u%"writing-mode", u%"direction", u%"unicode-bidi", u%"text-orientation", u%"dominant-baseline",
+  u%"alignment-baseline", u%"baseline-shift"]
 
 -- A name is a number of eight bits for each letter.
 set_option exponentiation.threshold 1024 in
@@ -65,11 +69,11 @@ def ownSteps : List Alg := [
     .let_ 3 n%"url" (.call n%"URLParser" [str u%"https://example.org/page.svg"]),
     .set 4 (at_ n%"document" n%"URL") (var n%"url"),
     .set 5 (at_ n%"document" n%"origin") (.call n%"OriginOfURL" [var n%"url"]),
+    .perform 12 (.call n%"Operations.Remember" [var n%"document"]),
     .let_ 6 n%"tree" (.call n%"Operations.TheTreeOf" [var n%"markup"]),
     .let_ 7 n%"root" (.call n%"Operations.Built" [var n%"tree", null, var n%"document"]),
     .perform 8 (.call n%"Insert" [var n%"root", var n%"document", null]),
     .perform 9 (.call n%"WhenADocumentHasLoaded" [var n%"document"]),
-    .perform 11 (.call n%"Operations.Remember" [var n%"document"]),
     .return_ 10 (var n%"root")],
   /- `wait()`: what happens while a page waits: a frame, which brings the animations of each document up to date, and the tasks that are queued, one after the other. -/
   Host.Test.function n%"Operations.wait" [] [
@@ -136,10 +140,6 @@ def ownSteps : List Alg := [
     .if_ 11 (.is (var n%"parent") null) [] [.perform 0x0B01 (.call n%"AppendAChild" [var n%"element", var n%"parent"])],
     .forEach 12 n%"child" (at_ n%"tree" n%"children") [.perform 0x0C01 (.call n%"Operations.Built" [var n%"child", var n%"element", var n%"document"])],
     .return_ 13 (var n%"element")],
-  /- No style that was computed counts any longer when a node comes, goes or changes. The names stand in front of those of the texts, which compute some again. -/
-  step n%"attribute change steps of a run" [n%"element", n%"localName", n%"oldValue", n%"value", n%"namespace"] [.perform 1 (.call n%"Operations.Forget" [])],
-  step n%"insertion steps of a run" [n%"insertedNode"] [.perform 1 (.call n%"Operations.Forget" [])],
-  step n%"children changed steps of a run" [n%"node"] [.perform 1 (.call n%"Operations.Forget" [])],
   /- `element.find(name)`: the first element below with this local name, or `#name`, that with this ID, as a page gets it by `querySelector`. -/
   step n%"Element.find" [n%"thisObject", n%"name"] [
     .if_ 1 (.is (.prim .substring [var n%"name", .lit (.math 0 1), .lit (.math 1 1)]) (str u%"#")) [
@@ -161,55 +161,17 @@ def ownSteps : List Alg := [
       .forEach 0x0201 n%"place" (.call n%"Operations.ThePlacesOfColorsInAList" [var n%"value"]) [
         .perform 0x020101 (.call n%"Operations.PutTheColor" [var n%"place", .call n%"TheUsedColorWithoutAnElement" [.call n%"TheColorFor" [at_ n%"place" n%"raw"]]])]] [],
     .return_ 3 (var n%"value")],
-  /- What a declaration says, when CSS Color's steps take the color in it; an invalid one is none. -/
-  step n%"Operations.DeclareWithItsColor" [n%"style", n%"name", n%"text", n%"above"] [
-    .let_ 1 n%"word" (.call n%"Operations.TheColorWordOf" [var n%"name", var n%"text"]),
-    .if_ 2 (.and [.not (.is (var n%"word") null), .is (.call n%"TheColorFor" [var n%"word"]) (.lit (.enum n%"invalid"))]) [.return_ 0x0200 unused] [],
-    .perform 3 (.call n%"Operations.Declare" [var n%"style", var n%"name", var n%"text", var n%"above"])],
-  /- The cascade: what an element inherits, its presentation attributes, its `style` attribute. -/
-  step n%"Operations.Compute" [n%"element"] [
-    .let_ 1 n%"above" null,
-    .let_ 2 n%"parent" (.call n%"TheElementToInheritFrom" [var n%"element"]),
-    .if_ 3 (.is (.call n%"IsAnElement" [var n%"parent"]) yes) [.set 0x0300 (var n%"above") (.call n%"TheComputedStyleOf" [var n%"parent"])] [],
-    .let_ 4 n%"style" (.call n%"Operations.BeginAStyle" [var n%"above"]),
-    .forEach 10 n%"rule" (.call n%"PairsOf" [.call n%"TheDeclarationsOfTheUserAgentStyleSheetFor" [var n%"element"]]) [
-      .perform 0x0A01 (.call n%"Operations.Declare" [var n%"style", .index (var n%"rule") (.lit (.math 0 1)), .index (var n%"rule") (.lit (.math 1 1)), var n%"above"])],
-    .forEach 5 n%"attribute" (at_ n%"element" n%"attribute list") [
-      .if_ 0x0501 (.is (.call n%"IsAPresentationAttributeOf" [var n%"attribute", var n%"element"]) yes) [
-        .if_ 0x050102 (.is (.call n%"IsATransformAttribute" [at_ n%"attribute" n%"local name"]) yes)
-          [.perform 0x05010201 (.call n%"Operations.PutWhatWasRead" [var n%"style", str u%"transform", .call n%"TheTransformOfAnAttribute" [at_ n%"attribute" n%"value"]])]
-          [.perform 0x050101 (.call n%"Operations.DeclareWithItsColor" [var n%"style", .call n%"ThePropertyOf" [var n%"attribute"], at_ n%"attribute" n%"value", var n%"above"])]] []],
-    .perform 13 (.call n%"Operations.DeclareTheRules" [var n%"style", var n%"element", var n%"above"]),
-    .perform 6 (.call n%"Operations.DeclareTheStyleAttribute" [var n%"style", var n%"element", var n%"above"]),
-    /- What CSS Transforms defines is read by its own grammars. -/
-    .forEach 14 n%"declaration" (.call n%"Operations.TheDeclarationsOfTransforms" [var n%"element"]) [
-      .let_ 0x0E01 n%"property" (.index (var n%"declaration") (.lit (.math 0 1))),
-      .let_ 0x0E02 n%"text" (.index (var n%"declaration") (.lit (.math 1 1))),
-      .perform 0x0E03 (.call n%"Operations.PutWhatWasRead" [var n%"style", var n%"property", .call n%"OfTheText.ParseSomethingAccordingToACSSGrammar" [var n%"text", .call n%"TheGrammarOfTheValueOf" [var n%"property"]]])],
-    .forEach 7 n%"place" (.call n%"Operations.ThePlacesOfColorsIn" [var n%"style"]) [
-      .let_ 0x0701 n%"color" (.call n%"TheComputedColorOf" [.call n%"TheColorFor" [at_ n%"place" n%"raw"], var n%"element"]),
-      .perform 0x0702 (.call n%"Operations.PutTheColor" [var n%"place", var n%"color"])],
-    .perform 8 (.call n%"Operations.Keep" [var n%"element", var n%"style"]),
-    /- What they compute to, by CSS Cascading 5: behind `Keep`, since a length in `em` asks for the `font-size` of this very style. -/
-    .forEach 15 n%"declaration" (.call n%"Operations.TheDeclarationsOfTransforms" [var n%"element"]) [
-      .let_ 0x0F01 n%"property" (.index (var n%"declaration") (.lit (.math 0 1))),
-      .perform 0x0F02 (.call n%"Operations.PutWhatWasRead" [var n%"style", var n%"property", .call n%"TheComputedValueOfASpecifiedValue" [.call n%"ItemAt" [var n%"style", var n%"property"], var n%"element", var n%"property"]])],
-    /- What animations do to a property is above all other declarations; the value below stays under a name of its own (`TheValueWithoutAnimations`). -/
-    .forEach 9 n%"animated" (.call n%"PairsOf" [.call n%"TheAnimatedDeclarationsFor" [var n%"element"]]) [
-      .if_ 0x0902 (.is (.call n%"Operations.IsImportant" [var n%"element", .index (var n%"animated") (.lit (.math 0 1))]) yes) [] [
-        .perform 0x0901 (.call n%"Operations.PutTheAnimatedValue" [var n%"style", .index (var n%"animated") (.lit (.math 0 1)), .index (var n%"animated") (.lit (.math 1 1)), var n%"above"])]],
-    .forEach 11 n%"place" (.call n%"Operations.ThePlacesOfColorsIn" [var n%"style"]) [
-      .perform 0x0B01 (.call n%"Operations.PutTheColor" [var n%"place", .call n%"TheComputedColorOf" [.call n%"TheColorFor" [at_ n%"place" n%"raw"], var n%"element"]])],
-    .return_ 12 (var n%"style")],
   /- `picture(element, width, height)`: the bytes of a picture of the document, one color for each pixel, that of its middle. What it refers to is there by then, as in a page. -/
   Host.Test.function n%"Operations.picture" [n%"element", n%"width", n%"height"] [
     .perform 5 (.call n%"Operations.LetTheFilesArrive" []),
-    .let_ 1 n%"picture" (.call n%"PaintInOrder" [.call n%"TheLayersOf" [var n%"element"], .call n%"TheTransparentBackdrop" []]),
-    .let_ 2 n%"bytes" (.list []),
-    .forEach 3 n%"place" (.call n%"Operations.ThePlacesOfPixels" [var n%"width", var n%"height"]) [
-      .let_ 0x0301 n%"color" (.call n%"TheColorAt" [var n%"picture", var n%"place"]),
-      .act 0x0302 .append [var n%"color", var n%"bytes"]],
-    .return_ 4 (.call n%"Operations.TheBytesOf" [var n%"bytes"])],
+    -- All colors are one question to the cascade: nothing changes while they are read.
+    .return_ 1 (.call n%"WhileNothingChanges" [.closure false [] [n%"element", n%"width", n%"height"] [
+      .let_ 1 n%"picture" (.call n%"PaintInOrder" [.call n%"TheLayersOf" [var n%"element"], .call n%"TheTransparentBackdrop" []]),
+      .let_ 2 n%"bytes" (.list []),
+      .forEach 3 n%"place" (.call n%"Operations.ThePlacesOfPixels" [var n%"width", var n%"height"]) [
+        .let_ 0x0301 n%"color" (.call n%"TheColorAt" [var n%"picture", var n%"place"]),
+        .act 0x0302 .append [var n%"color", var n%"bytes"]],
+      .return_ 4 (.call n%"Operations.TheBytesOf" [var n%"bytes"])]])],
   /- `ask(name, …)`: what an operation gives, as text. -/
   { Host.Test.function n%"Operations.ask" [] [
     .let_ 1 n%"result" (.call n%"Operations.Called" [var n%"name", var n%"given"]),
@@ -226,31 +188,62 @@ def ownSteps : List Alg := [
     .return_ 6 (at_ n%"id" n%"value")],
   /- `cascadedValue(element, name)`: the value that wins the cascade of CSS Cascade 5 and 6 for an element, in a document whose `style` elements count, and the empty string where no declaration applies. -/
   Host.Test.function n%"Operations.cascadedValue" [n%"element", n%"name"] [
-    .set 1 (.field (at_ n%"element" n%"node document") n%"has style sheets") yes,
     .let_ 2 n%"won" (.call n%"TheCascadedValueIn" [.call n%"TheOutputOfTheCascade" [.call n%"TheDeclaredValuesFor" [var n%"element", var n%"name"]]]),
     .if_ 3 (.is (var n%"won") (.lit (.enum n%"none"))) [.return_ 0x0300 (str u%"")] [],
     .return_ 4 (.call n%"Operations.TheTextOfAValue" [at_ n%"won" n%"value"])],
   /- `computedValue(element, name)`: the text of the computed value of a property by CSS Cascade 5 and CSS Variables 1, in such a document. -/
   Host.Test.function n%"Operations.computedValue" [n%"element", n%"name"] [
-    .set 1 (.field (at_ n%"element" n%"node document") n%"has style sheets") yes,
     .if_ 2 (.is (.call n%"StartsWith" [var n%"name", str u%"--"]) yes) [.return_ 0x0200 (.call n%"SerializeACustomValue" [.call n%"TheComputedValueOf" [var n%"element", var n%"name"]])] [],
     .return_ 3 (.call n%"Operations.TheTextOfAValue" [.call n%"TheComputedValueOf" [var n%"element", var n%"name"]])],
-  /- The computed value of a property where a page has set what an element has: that value, or the initial one of SVG 2's table. -/
-  step n%"TheComputedValueOf" [n%"element", n%"name"] [
-    .if_ 1 (.is (at_ n%"element" n%"node document") null) [] [.if_ 0x0100 (.is (.field (at_ n%"element" n%"node document") n%"has style sheets") no) [] [.return_ 0x010000 (.call n%"OfTheText.TheComputedValueOf" [var n%"element", var n%"name"])]],
-    .let_ 2 n%"style" (.call n%"TheComputedStyleOf" [var n%"element"]),
-    .if_ 3 (.is (.call n%"MapHas" [var n%"style", var n%"name"]) yes) [.return_ 0x0300 (.call n%"ItemAt" [var n%"style", var n%"name"])] [],
-    .if_ 4 (.pred .isInTable [.lit (.enum n%"svg2-properties:2:4"), var n%"name"]) [.return_ 0x0400 (.prim .tableValue [.lit (.enum n%"svg2-properties:2:4"), var n%"name"])] [],
-    .return_ 5 (.call n%"TheInitialValueFor" [var n%"name"])],
+  /- “Text layout begins by passing to a CSS-based text renderer the content of the ‘text’ element … along with styling information” (SVG 2, §11.5): what the renderer here asks of an element and of each one around it, as CSS has computed it. -/
+  step n%"LayOutAsIfAbsolutelyPositioned" [n%"parts", n%"inlineSize", n%"blockSize"] [
+    .let_ 1 n%"styles" (.list []),
+    .forEach 2 n%"part" (var n%"parts") [
+      .let_ 0x0201 n%"element" (at_ n%"part" n%"element"),
+      .while_ 0x0202 (.is (.call n%"IsAnElement" [var n%"element"]) yes) [
+        .let_ 0x020201 n%"style" (.list []),
+        .forEach 0x020202 n%"name" (.list (propertiesOfAText.map fun name => .lit (.string name))) [
+          .let_ 0x02020201 n%"value" (.call n%"TheSingleValueOf" [var n%"element", var n%"name"]),
+          .if_ 0x02020202 (.or [.isA (var n%"value") (.record n%"dimension"), .isA (var n%"value") (.record n%"math function")]) [.set 0x0202020200 (var n%"value") (.call n%"TheLengthInPixelsOf" [var n%"value", var n%"element"])] [],
+          .act 0x02020203 .append [.list [var n%"name", var n%"value"], var n%"style"]],
+        .act 0x020203 .append [.list [var n%"element", var n%"style"], var n%"styles"],
+        .if_ 0x020204 (.is (at_ n%"element" n%"local name") (str u%"text")) [.set 0x02020400 (var n%"element") null] [.set 0x02020401 (var n%"element") (.call n%"TheParentInTheRenderedTreeOf" [var n%"element"])]]],
+    .return_ 3 (.call n%"Operations.LaidOut" [var n%"parts", var n%"inlineSize", var n%"styles"])],
   step n%"TheOwnerNodeOf" [n%"sheet"] [.return_ 1 (var n%"sheet")],
-  step n%"TheDeclaredValuesOfAnimationsOf" [n%"element"] [.return_ 1 (.list [])],
   /- `style(element, name)`: the text of a computed value. -/
   Host.Test.function n%"Operations.style" [n%"element", n%"name"] [
+    .let_ 1 n%"list" (.list []),
+    .forEach 2 n%"one" (.call n%"TheLonghandsOf" [var n%"name"]) [
+      .act 0x0201 .append [.call n%"ACSSDeclaration" [var n%"one", .call n%"Operations.TheResolvedValueOf" [var n%"element", var n%"one"], .lit (.bool false)], var n%"list"]],
+    .if_ 3 (.pred .isEmpty [var n%"list"]) [.return_ 0x0300 (.call n%"SerializeACSSValue" [.call n%"ACSSDeclaration" [var n%"name", .call n%"Operations.TheResolvedValueOf" [var n%"element", var n%"name"], .lit (.bool false)]])] [],
+    .return_ 4 (.call n%"SerializeACSSValue" [var n%"list"])],
+  /- The resolved value of a property (CSSOM §9) without a layout: the computed one, with `currentcolor` as the color that it is, a `transform` as one matrix (CSS Transforms 1, §11) and an origin in pixels (§6). -/
+  step n%"Operations.TheResolvedValueOf" [n%"element", n%"name"] [
     .let_ 1 n%"value" (.call n%"TheComputedValueOf" [var n%"element", var n%"name"]),
-    .if_ 2 (.is (var n%"value") (.lit (.enum n%"currentcolor"))) [.set 0x0200 (var n%"value") (.call n%"ResolvedColor" [var n%"value", var n%"element"])] [],
-    .let_ 3 n%"text" (.call n%"Operations.TheResolvedLengthAsText" [var n%"name", var n%"value"]),
-    .if_ 4 (.is (var n%"text") null) [.return_ 0x0400 (.call n%"Operations.TheTextOfAValue" [var n%"value"])] [],
-    .return_ 5 (var n%"text")],
+    .if_ 2 (.is (var n%"value") (.lit (.enum n%"currentcolor"))) [.return_ 0x0200 (.call n%"ResolvedColor" [.lit (.enum n%"currentcolor"), var n%"element"])] [],
+    -- A paint is a List of one.
+    .if_ 8 (.is (.call n%"TheSingleValueIn" [var n%"value"]) (.lit (.enum n%"currentcolor"))) [.return_ 0x0800 (.list [.call n%"ResolvedColor" [.lit (.enum n%"currentcolor"), var n%"element"]])] [],
+    .if_ 7 (.is (var n%"name") (str u%"letter-spacing")) [.return_ 0x0700 (.call n%"TheResolvedLetterSpacing" [var n%"value"])] [],
+    -- “If the property applies to the element … and the resolved value of the display property is not none or contents, then the resolved value is the used value.”
+    .if_ 9 (.and [.or [.is (var n%"name") (str u%"width"), .is (var n%"name") (str u%"height")], .is (.call n%"IsSizedByItsProperties" [var n%"element"]) yes, .not (.is (.call n%"TheSingleValueOf" [var n%"element", str u%"display"]) (.lit (.enum n%"none")))]) [
+      .return_ 0x0900 (.call n%"Operations.InPixels" [.call n%"TheUsedValueInUserUnits" [var n%"element", var n%"name"]])] [],
+    .if_ 3 (.and [.is (var n%"name") (str u%"d"), .isA (var n%"value") .string]) [.return_ 0x0300 (.record n%"function value" [n%"name", n%"arguments"] [.lit (.enum n%"path"), .list [.record n%"CSS string" [n%"string"] [var n%"value"]]])] [],
+    .if_ 4 (.and [.is (var n%"name") (str u%"transform"), .not (.is (var n%"value") (.lit (.enum n%"none")))]) [
+      .let_ 0x0401 n%"box" (.call n%"TheReferenceBoxForTransformsOf" [var n%"element"]),
+      .return_ 0x0402 (.list [.call n%"TheTransformAsOneMatrix" [var n%"value", at_ n%"box" n%"width", at_ n%"box" n%"height", var n%"element"]])] [],
+    .if_ 5 (.is (.call n%"IsTheOriginOfTransforms" [var n%"name"]) yes) [
+      .lets 0x0501 [n%"x", n%"y", n%"z"] (.call n%"TheOriginOfTransforms" [var n%"element", .call n%"TheReferenceBoxForTransformsOf" [var n%"element"]]),
+      .return_ 0x0502 (.list [.call n%"Operations.InPixels" [var n%"x"], .call n%"Operations.InPixels" [var n%"y"]])] [],
+    .return_ 6 (var n%"value")],
+  step n%"Operations.InPixels" [n%"number"] [.return_ 1 (.record n%"dimension" [n%"value", n%"unit"] [var n%"number", str u%"px"])],
+  step n%"TheSizeOfTheWindow" [] [.return_ 1 (.list [.lit (.math 800 1), .lit (.math 600 1)])],
+  /- A box of CSS without a layout: that of an `svg` is as large as the `svg`, which has no border and no padding here, and every other one is a square of 8 pixels. -/
+  step n%"TheRectangleOfABox" [n%"element", n%"box"] [
+    .if_ 1 (.is (.call n%"IsAnSVGElementNamed" [var n%"element", str u%"svg"]) yes) [
+      .return_ 0x0100 (.record n%"Record" [n%"x", n%"y", n%"width", n%"height"] [.lit (.math 0 1), .lit (.math 0 1), .call n%"TheUsedValueInUserUnits" [var n%"element", str u%"width"], .call n%"TheUsedValueInUserUnits" [var n%"element", str u%"height"]])] [],
+    .return_ 2 (.record n%"Record" [n%"x", n%"y", n%"width", n%"height"] [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 8 1), .lit (.math 8 1)])],
+  /- “a media query list that matches the user's environment” (HTML §2.3.10), by Media Queries 5: whoever asks has no element at hand, and the cases have one page. -/
+  step n%"DoesTheMediaQueryListMatch" [n%"string"] [.return_ 1 (.call n%"DoesAMediaQueryListMatch" [.call n%"ParseAMediaQueryList" [.call n%"ParseAListOfComponentValues" [var n%"string"]], .call n%"Operations.TheLastDocument" []])],
   /- `activate(element)`: what a click does to a link, whose event a page makes. -/
   Host.Test.function n%"Operations.activate" [n%"element"] [.perform 1 (.call n%"WhenALinkIsActivated" [var n%"element", str u%"activation"]), .return_ 2 (.lit .undefined)],
   /- `stacks(around, tag, style)`: whether an element of HTML with this style is a stacking context, in another one that has the style `around`. -/
@@ -311,31 +304,24 @@ def ownSteps : List Alg := [
 
 /-- What the host does in one step, by name with the names of its arguments. -/
 def ownAtoms : List Alg := ([
-  (n%"Operations.TheTreeOf", [n%"markup"]), (n%"Operations.TheRawColorOf", [n%"value"]), (n%"Operations.Remember", [n%"document"]), (n%"Operations.TheDocuments", []), (n%"Operations.Forget", []), (n%"Operations.BeginAStyle", [n%"above"]),
-  (n%"Operations.Declare", [n%"style", n%"name", n%"text", n%"above"]), (n%"Operations.DeclareTheStyleAttribute", [n%"style", n%"element", n%"above"]), (n%"Operations.ThePlacesOfColorsIn", [n%"style"]),
-  (n%"Operations.PutTheColor", [n%"place", n%"color"]), (n%"Operations.Keep", [n%"element", n%"style"]), (n%"Operations.ThePlacesOfPixels", [n%"width", n%"height"]), (n%"Operations.TheBytesOf", [n%"colors"]),
-  (n%"Operations.PutWhatWasRead", [n%"style", n%"name", n%"value"]), (n%"Operations.TheDeclarationsOfTransforms", [n%"element"]),
+  (n%"Operations.TheTreeOf", [n%"markup"]), (n%"Operations.TheRawColorOf", [n%"value"]), (n%"Operations.Remember", [n%"document"]), (n%"Operations.TheDocuments", []), (n%"Operations.TheLastDocument", []),
+  (n%"Operations.PutTheColor", [n%"place", n%"color"]), (n%"Operations.ThePlacesOfPixels", [n%"width", n%"height"]), (n%"Operations.TheBytesOf", [n%"colors"]),
   (n%"Operations.Called", [n%"name", n%"given"]), (n%"Operations.Shown", [n%"value"]), (n%"Operations.TheColorIn", [n%"text"]), (n%"Operations.TheMixtureOf", [n%"how", n%"first", n%"second"]),
-  (n%"Operations.APoint", [n%"x", n%"y"]), (n%"Operations.PutTheAnimatedValue", [n%"style", n%"name", n%"value", n%"above"]), (n%"Operations.TheColorWordOf", [n%"name", n%"text"]), (n%"Operations.TheResolvedLengthAsText", [n%"name", n%"value"]),
-  (n%"Operations.IsImportant", [n%"element", n%"name"]), (n%"Operations.DeclareTheRules", [n%"style", n%"element", n%"above"]),
+  (n%"Operations.APoint", [n%"x", n%"y"]), 
   (n%"DocumentBaseURL", [n%"document"]), (n%"TheDefaultURLSearchVariance", []), (n%"TheMediaDataOf", [n%"resource"]), (n%"HasDecodingErrors", [n%"media"]), (n%"Operations.TheXMLIn", [n%"text"]),
-  (n%"TheComputedStyleOf", [n%"element"]), (n%"TheDeclarationThatWinsFor", [n%"element", n%"name"]), (n%"Operations.Parsed", [n%"input", n%"grammar"]), (n%"Operations.ThePlacesOfColorsInAList", [n%"items"]), (n%"Operations.TheTextOfAValue", [n%"value"]),
+  (n%"Operations.Parsed", [n%"input", n%"grammar"]), (n%"Operations.ThePlacesOfColorsInAList", [n%"items"]), (n%"Operations.TheTextOfAValue", [n%"value"]),
   (n%"TheDefaultSizingAlgorithm", [n%"specified", n%"natural", n%"default"]), (n%"RulesForParsingIntegers", [n%"input"]), (n%"ContentDocument", [n%"element"]),
-  (n%"TheUsedColorSchemeOf", [n%"element"]), (n%"TheInheritedValueOf", [n%"element", n%"name"]), (n%"TheRectangleOfABox", [n%"element", n%"box"]), (n%"TheInkOverflowAreaOf", [n%"element"]),
+  (n%"TheUsedColorSchemeOf", [n%"element"]), (n%"TheInkOverflowAreaOf", [n%"element"]),
   (n%"TheColorOfTheBackgroundAt", [n%"element", n%"place"]), (n%"TheColorOfTheBordersAt", [n%"element", n%"place"]), (n%"TheColorOfTheContentAt", [n%"element", n%"block", n%"place"]),
-  (n%"TheFontWithExplicitValues", [n%"font", n%"size", n%"weight"]), (n%"TheFontSerializedWithoutLineHeight", [n%"font"]), (n%"TheSerializedFormOf", [n%"value"]), (n%"ThePathOfABasicShape", [n%"shape", n%"referenceBox", n%"element"]), (n%"TheFillRuleOfABasicShape", [n%"shape"]), (n%"MatchASelectorAgainstAnElement", [n%"selector", n%"element"]),
-  (n%"LayOutAsIfAbsolutelyPositioned", [n%"parts", n%"inlineSize", n%"blockSize"]),
+  (n%"TheFontWithExplicitValues", [n%"font", n%"size", n%"weight"]), (n%"TheFontSerializedWithoutLineHeight", [n%"font"]), (n%"TheSerializedFormOf", [n%"value"]), (n%"MatchASelectorAgainstAnElement", [n%"selector", n%"element"]),
+  (n%"Operations.LaidOut", [n%"parts", n%"inlineSize", n%"styles"]),
   (n%"TheInlineBoxInAnInfinitelyWideLineBox", [n%"text", n%"language", n%"properties", n%"faces"]), (n%"TheFontFaceSetOf", [n%"source"])] : List (Name × List Name)).map fun (id, params) => atomic id params
-
-
 /-! ## The host -/
 
 structure State where
   page : Run.Interfaces.State
   /-- The documents that a case made, in their order. -/
   documents : List (Value M) := []
-  /-- The computed style of each element that was asked for, by its address, with the moment for which it is so. -/
-  styles : Std.HashMap Nat (Value M × List (Option Rat × Bool)) := {}
 
 mutual
 partial def make : CV → M.Store → Value M × M.Store
@@ -387,32 +373,8 @@ def qualified? (σ : M.Store) (element : Value M) (name : String) : Option (Valu
     let own := stringOf (field σ n%"local name" one)
     (match field σ n%"namespace prefix" one with | .str p => Host.Test.textOf p ++ ":" ++ own | _ => own) == name
 
-/-- The root of an element's tree. -/
-def rootOf (σ : M.Store) : (fuel : Nat) → Value M → Value M
-  | 0, one => one
-  | fuel + 1, one => match field σ n%"parent" one with | .obj p => rootOf σ fuel (.obj p) | _ => one
 
-/-- The text of every style sheet of a `style` element below a node, in the order of the tree. -/
-def sheetsBelow (σ : M.Store) : (fuel : Nat) → Value M → List String
-  | 0, _ => []
-  | fuel + 1, one =>
-    let children := elems σ (field σ n%"children" one)
-    let own := match field σ n%"associated CSS style sheet" one with
-      | .record r => if M.field σ r n%"disabled flag" matches .bool true then [] else [String.join (children.map fun text => stringOf (field σ n%"data" text))]
-      | _ => []
-    own ++ children.flatMap (sheetsBelow σ fuel)
 
-/-- The declarations of the rules for an element, the one that counts last, for the few cases of animations that have a style sheet: a selector is a type, `*`, an ID or a class, alone. `cascadedValue` runs the steps of Selectors 4 and of
-CSS Cascade 5; they come here when SVG 2's steps take a value in the form that CSS Values 4 gives it. -/
-def rulesFor (σ : M.Store) (element : Value M) : List (String × String × Bool) :=
-  let wordsIn (name : String) : List String := ((qualified? σ element name).map fun one => (stringOf (field σ n%"value" one)).splitOn " ").getD []
-  let weight (selector : String) : Option Nat :=
-    if selector == "*" then some 0 else if selector == stringOf (field σ n%"local name" element) then some 1
-    else if selector.startsWith "." && (wordsIn "class").contains (selector.drop 1).toString then some 2 else if selector.startsWith "#" && (wordsIn "id").contains (selector.drop 1).toString then some 3 else none
-  let rules := (sheetsBelow σ 64 (rootOf σ 64 element)).flatMap fun sheet => (sheet.splitOn "}").flatMap fun one => match one.splitOn "{" with
-    | [selectors, declarations] => (selectors.splitOn ",").filterMap fun selector => (weight selector.trimAscii.toString).map (·, allDeclarationsOf declarations)
-    | _ => []
-  [0, 1, 2, 3].flatMap fun weight => (rules.filter (·.1 == weight)).flatMap (·.2)
 
 
 /-! ### Markup -/
@@ -550,43 +512,13 @@ def bitmapOf (picture : Images.Bmp.Picture) (σ : M.Store) : Value M × M.Store 
   make (.r "bitmap" [("width", .n (picture.width : Rat)), ("height", .n (picture.height : Rat)), ("color type", .s "unorm8"), ("color space", .s "srgb"), ("premultiplied", .b false),
     ("origin-clean", .b true), ("alpha is fixed", .b false), ("data", .l bytes)]) σ
 
-/-- Each property with the value that an element has when nothing says another one: that of the element above for an inherited one, or the initial one. -/
-def beginAStyle (above : Value M) (σ : M.Store) : Value M × M.Store :=
-  let (entries, σ) := properties.foldl (fun (done, σ) (name, initial, inherited, _) =>
-    let key : Value M := .str (M.strLit (.ofString name))
-    match inherited, entryOf σ above name with
-    | true, some e => ((key, M.field σ e n%"value") :: done, σ)
-    | _, _ => match propertyValue name initial true with
-      | some v => let (v, σ) := make v σ; ((key, v) :: done, σ)
-      | none => (done, σ)) (([] : List (Value M × Value M)), σ)
-  mapOf entries.reverse σ
 
 def ratOf : Value M → Option Rat
   | .math x => x.rat?
   | .num x => (M.numMath x).bind (·.rat?)
   | _ => none
 
-/-- The properties that CSS Transforms 1 and 2 define with values of their own: a declaration of one is read by the grammar there, but for the keywords of every property. -/
-def isReadByItsText (name text : String) : Bool :=
-  ["transform", "transform-origin", "translate", "rotate", "scale", "perspective", "perspective-origin"].contains name && !wordsOfAll.contains text.trimAscii.toString.toLower
 
-def declare (style above : Value M) (name text : String) (units : Bool) (σ : M.Store) : M.Store :=
-  match entryOf σ style name with
-  | none => σ
-  | some e =>
-    let size := ((entryOf σ above "font-size").bind fun up => ratOf (M.field σ up n%"value")).getD 16
-    let take (text : String) (units : Bool) (σ : M.Store) : M.Store := match propertyValue name text units size with
-      | some v => let (v, σ) := make v σ; M.setField σ e n%"value" v
-      | none => σ
-    let given := properties.find? (·.1 == name)
-    -- The keywords of every property (CSS Cascading 5, §7.3). Nothing of the user agent is below one of them here, so the last two are as `unset`.
-    let word := text.trimAscii.toString.toLower
-    if wordsOfAll.contains word then
-      if word == "inherit" || word != "initial" && given.any (·.2.2.1) then match entryOf σ above name with
-        | some up => M.setField σ e n%"value" (M.field σ up n%"value")
-        | none => given.elim σ fun own => take own.2.1 true σ
-      else given.elim σ fun own => take own.2.1 true σ
-    else take text units σ
 
 /-- Where a value has a color whose steps have not run: the Record with it and the field, for all values of a style. -/
 partial def placesOfColors (σ : M.Store) (holder : Nat) (name : Name) (v : Value M) : List (Nat × Name × Value M) := match v with
@@ -598,12 +530,6 @@ partial def placesOfColors (σ : M.Store) (holder : Nat) (name : Name) (v : Valu
 
 /-! ### Numbers, bytes and text -/
 
-/-- What the animations of an element's document are at: for each of its clocks the time, and for each animation its iteration, where its interval begins and ends and whether it is active; nothing without any. -/
-def momentOf (σ : M.Store) (element : Value M) : List (Option Rat × Bool) :=
-  (elems σ (field σ n%"animation timelines" (field σ n%"node document" element))).flatMap fun timeline =>
-    (ratOf (field σ n%"time" timeline), true) :: (elems σ (field σ n%"timings" timeline)).flatMap fun one =>
-      let interval := field σ n%"current interval" one
-      [(ratOf (field σ n%"iteration" one), field σ n%"is active" one matches .bool true), (ratOf (field σ n%"begin" interval), field σ n%"last interval" one matches .record _), (ratOf (field σ n%"end" interval), true)]
 
 /-- A number with at most six digits behind the point. -/
 def decimal (q : Rat) : String :=
@@ -722,7 +648,7 @@ def baselinesOfAhem : List (String × Rat) :=
 section
 variable (styleOf : Value M → Option (Value M)) (σ : M.Store)
 
-def propertyOf (style : Value M) (name : String) : Value M := ((entryOf σ style name).map fun e => M.field σ e n%"value").getD .null
+def propertyOf (style : Value M) (name : String) : Value M := ((elems σ style).findSome? fun one => match elems σ one with | [key, v] => if stringOf key == name then some v else none | _ => none).getD .null
 def wordOf (style : Value M) (name : String) : String := match propertyOf σ style name with | .enum word => word.toString | v => stringOf v
 def fontSizeOf (style : Value M) : Rat := let v := propertyOf σ style "font-size"; ((ratOf v).or (ratOf (field σ n%"value" v))).getD 16
 /-- A length of a style in pixels, `em` and percentages of a size. -/
@@ -786,7 +712,7 @@ end
 
 /-- “Laid out as if it were an absolutely positioned element” (SVG 2, §11.5): the typographic characters of a text, from left to right and from the top to the bottom. -/
 def layoutOf (styleOf : Value M → Option (Value M)) (parts limit : Value M) (σ : M.Store) : Value M × M.Store :=
-  let given := (elems σ parts).flatMap fun part => (elems σ (field σ n%"characters" part)).map fun one => (one, field σ n%"style" part)
+  let given := (elems σ parts).flatMap fun part => (elems σ (field σ n%"characters" part)).map fun one => (one, (styleOf (field σ n%"element" part)).getD .null)
   let element (one : Value M) : Value M := field σ n%"element" one
   let text := (given.head?.map fun (one, _) => textAround σ 64 (element one)).getD .null
   let whole := (styleOf text).getD .null
@@ -837,33 +763,6 @@ def layoutOf (styleOf : Value M → Option (Value M)) (parts limit : Value M) (�
 
 /-! ### The operations -/
 
-/-- “The path of a basic shape” (CSS Shapes 1 §3.1), whose reference box has a size: a rectangle, an ellipse of 256 lines, or a polygon. Lengths are in pixels, and a percentage is of the width or the height. -/
-def pathOfABasicShape (shape box : Value M) (σ : M.Store) : Value M × M.Store :=
-  let side (f : Name) : Rat := (ratOf (field σ f box)).getD 0
-  let (x, y, w, h) := (side n%"x", side n%"y", side n%"width", side n%"height")
-  let length (whole : Rat) (v : Value M) : Rat := match ratOf (field σ n%"percentage" v) with | some q => whole * q / 100 | none => (ratOf v).getD 0
-  let given := elems σ (field σ n%"arguments" shape)
-  let isAt (v : Value M) : Bool := match v with | .enum n => n == n%"at" | _ => false
-  let sizes := given.takeWhile fun v => !isAt v
-  let (cx, cy) := match (given.dropWhile fun v => !isAt v).drop 1 with | [a, b] => (x + length w a, y + length h b) | _ => (x + w / 2, y + h / 2)
-  let ellipse (rx ry : Rat) : List (Rat × Rat) := (List.range 256).map fun (i : Nat) =>
-    let angle := (Web.RealsRun.fixedPi * 2 * (i : Int)) / 256
-    (cx + rx * mkRat (Web.RealsRun.cosine angle) (2 ^ 64), cy + ry * mkRat (Web.RealsRun.sine angle) (2 ^ 64))
-  let corners : List (Rat × Rat) := match stringOf (field σ n%"name" shape) with
-    | "inset" =>
-      let (t, r, b, l) := match sizes with | [a] => (a, a, a, a) | [a, b] => (a, b, a, b) | [a, b, c] => (a, b, c, b) | a :: b :: c :: d :: _ => (a, b, c, d) | [] => (.null, .null, .null, .null)
-      let (left, top, right, bottom) := (x + length w l, y + length h t, x + w - length w r, y + h - length h b)
-      [(left, top), (right, top), (right, bottom), (left, bottom)]
-    | "circle" => let r := (sizes.head?.map (length w)).getD (min w h / 2); ellipse r r
-    | "ellipse" => match sizes with | [a, b] => ellipse (length w a) (length h b) | _ => ellipse (w / 2) (h / 2)
-    | _ =>
-      let rec pairs : List (Value M) → List (Rat × Rat) | a :: b :: more => (x + length w a, y + length h b) :: pairs more | _ => []
-      pairs (sizes.filter fun | .enum _ => false | _ => true)
-  let point (p : Rat × Rat) : CV := .l [.n p.1, .n p.2]
-  let segments : List CV := match corners with
-    | [] => []
-    | first :: more => .r "segment" [("kind", .e "point"), ("end", point first)] :: (more ++ [first]).map fun p => .r "segment" [("kind", .e "line"), ("end", point p)]
-  make (.r "path" [("subpaths", .l (if segments.isEmpty then [] else [.r "subpath" [("segments", .l segments), ("closed", .b true)]])), ("need new subpath", .b true)]) σ
 
 abbrev Answer := HostAnswer M State Host.Choice
 
@@ -871,14 +770,11 @@ def give (v : Value M) (σ : M.Store) (s : State) : Option Answer := some (.valu
 def goOnAs (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Option Answer := some (.call alg args σ s)
 def halt (why : Stop) : Option Answer := some (.stop why)
 
-/-- Whether the `style` elements in the document of an element count, for which CSS Cascade 5 has the steps. -/
-def hasASheet (σ : M.Store) (element : Value M) : Bool := field σ n%"has style sheets" (field σ n%"node document" element) matches .bool true
 
 /-- What an operation gives for its arguments, or nothing when the host has none of that name. -/
 def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Option Answer :=
   let value (v : Value M) : Option Answer := give v σ s
   let made (p : Value M × M.Store) : Option Answer := give p.1 p.2 s
-  let done : Option Answer := value (.enum n%"unused")
   match alg, args with
   | n%"Operations.TheTreeOf", [markup] => match xmlIn (stringOf markup) with
     | some root => made (make root σ)
@@ -887,19 +783,9 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | some root => made (make root σ)
     | none => value .null
   | n%"Operations.TheRawColorOf", [v] => value (match v with | .record r => if M.kind σ r == some n%"raw color" then M.field σ r n%"raw" else .null | _ => .null)
-  | n%"Operations.Forget", [] => give (.enum n%"unused") σ { s with styles := {} }
   | n%"Operations.Remember", [document] => give (.enum n%"unused") σ { s with documents := s.documents ++ [document] }
   | n%"Operations.TheDocuments", [] => made (list s.documents σ)
-  | n%"Operations.BeginAStyle", [above] => made (beginAStyle above σ)
-  | n%"Operations.Declare", [style, name, text, above] =>
-    give (.enum n%"unused") ((longhands (stringOf name) (stringOf text)).foldl (fun σ (name, text) => declare style above name text true σ) σ) s
-  | n%"Operations.DeclareTheStyleAttribute", [style, element, above] => match qualified? σ element "style" with
-    | none => done
-    | some one => give (.enum n%"unused") ((declarationsOf (stringOf (field σ n%"value" one))).foldl (fun σ (name, text) => if isReadByItsText name text then σ else declare style above name text false σ) σ) s
-  | n%"Operations.ThePlacesOfColorsIn", [style] =>
-    let places := (elems σ (field σ n%"entries" style)).flatMap fun | .record e => placesOfColors σ e n%"value" (M.field σ e n%"value") | _ => []
-    let (vs, σ) := places.foldl (fun (done, σ) (holder, name, raw) => let (r, σ) := M.alloc σ n%"place" [(n%"holder", .record holder), (n%"name", .enum name), (n%"raw", raw)]; ((.record r : Value M) :: done, σ)) (([] : List (Value M)), σ)
-    made (list vs.reverse σ)
+  | n%"Operations.TheLastDocument", [] => value (s.documents.getLast?.getD .null)
   | n%"Operations.ThePlacesOfColorsInAList", [items] =>
     let places := (elems σ items).flatMap fun | .record r => placesOfColors σ r n%"arguments" (.record r) | _ => []
     let (vs, σ) := places.foldl (fun (done, σ) (holder, name, raw) => let (r, σ) := M.alloc σ n%"place" [(n%"holder", .record holder), (n%"name", .enum name), (n%"raw", raw)]; ((.record r : Value M) :: done, σ)) (([] : List (Value M)), σ)
@@ -907,52 +793,10 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
   | n%"Operations.PutTheColor", [place, color] => match field σ n%"holder" place, field σ n%"name" place with
     | .record r, .enum name => give (.enum n%"unused") (M.setField σ r name color) s
     | _, _ => halt (.stuck alg 0 n%"no place")
-  | n%"Operations.Keep", [.obj element, style] => give (.enum n%"unused") σ { s with styles := s.styles.insert element (style, momentOf σ (.obj element)) }
-  | n%"Operations.PutWhatWasRead", [style, name, v] => match v, entryOf σ style (stringOf name) with
-    | .enum n%"failure", _ | _, none => done
-    | v, some e => give (.enum n%"unused") (M.setField σ e n%"value" v) s
-  | n%"Operations.TheDeclarationsOfTransforms", [element] =>
-    let own := ((qualified? σ element "style").map fun one => allDeclarationsOf (stringOf (field σ n%"value" one))).getD []
-    made (make (.l ((rulesFor σ element ++ own).filterMap fun (name, text, _) => if isReadByItsText name text then some (.l [.s name, .s text]) else none)) σ)
   /- The value is a computed one, or the text of an attribute, which is declared as another one is. -/
   /- What `getComputedStyle()` shows: a number of a length has the unit that it stands for (SVG 2, §13.5.3), and a `letter-spacing` of zero is `normal` (CSS Text 3, §7.2). -/
-  | n%"Operations.TheResolvedLengthAsText", [name, v] =>
-    let kind := ((properties.find? (·.1 == stringOf name)).map (·.2.2.2)).getD ""
-    -- A length with another unit than pixels is shown by `Operations.TheTextOfAValue`.
-    let pixels? (v : Value M) : Option Rat := match v with
-      | .record _ => if stringOf (field σ n%"unit" v) == "px" then ratOf (field σ n%"value" v) else none
-      | v => ratOf v
-    if !["length", "lengths"].contains kind then value .null else
-    match v with
-    | .list _ =>
-      let one (v : Value M) : Option String := match pixels? v with
-        | some q => some (decimal q ++ "px")
-        | none => match v with | .record _ => (ratOf (field σ n%"percentage" v)).map (decimal · ++ "%") | _ => none
-      match (elems σ v).mapM one with
-      | some all => value (.str (M.strLit (.ofString (", ".intercalate all))))
-      | none => value .null
-    | _ => match pixels? v with
-      | some q => value (.str (M.strLit (.ofString (if q == 0 && stringOf name == "letter-spacing" then "normal" else decimal q ++ "px"))))
-      | none => value .null
   /- What a property with a color has in its place: whether that is one is CSS Color's to say. -/
-  | n%"Operations.TheColorWordOf", [name, text] => match (properties.find? (·.1 == stringOf name)).map (·.2.2.2), tokensOf (stringOf text) with
-    | some kind, [t] =>
-      let isWord := match t with | .ident s => (wordsOfAll ++ if kind == "paint" then ["none", "context-fill", "context-stroke"] else []).contains s.toLower | _ => false
-      if !["color", "paint"].contains kind || isWord then value .null else match color? t with
-        | some v => made (make v σ)
-        | none => value .null
-    | _, _ => value .null
   /- Whether the `style` attribute declares a property with `!important`, which stands above animations (CSS Cascading 5, §6.1). -/
-  | n%"Operations.IsImportant", [element, name] =>
-    let own := ((qualified? σ element "style").map fun one => allDeclarationsOf (stringOf (field σ n%"value" one))).getD []
-    value (.bool ((rulesFor σ element ++ own).any fun (one, _, isImportant) => isImportant && one == stringOf name))
-  | n%"Operations.DeclareTheRules", [style, element, above] => give (.enum n%"unused") ((rulesFor σ element).foldl (fun σ (name, text, _) => if isReadByItsText name text then σ else declare style above name text false σ) σ) s
-  | n%"Operations.PutTheAnimatedValue", [style, name, v, above] => match entryOf σ style (stringOf name), field σ n%"entries" style with
-    | some e, .list l =>
-      let (r, σ) := M.alloc σ n%"map entry" [(n%"key", .str (M.strLit (.ofString s!"without animations: {stringOf name}"))), (n%"value", M.field σ e n%"value")]
-      let σ := M.setElems σ l (M.elems σ l ++ [.record r])
-      give (.enum n%"unused") (match v with | .str _ => declare style above (stringOf name) (stringOf v) true σ | _ => M.setField σ e n%"value" v) s
-    | _, _ => done
   | n%"Operations.ThePlacesOfPixels", [width, height] =>
     let (w, h) := ((ratOf width).map (·.floor.toNat) |>.getD 0, (ratOf height).map (·.floor.toNat) |>.getD 0)
     made (make (.l ((List.range h).flatMap fun (y : Nat) => (List.range w).map fun (x : Nat) => .l [.n ((x : Rat) + 7 / 18), .n ((y : Rat) + 19 / 30)])) σ)
@@ -982,19 +826,6 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
   /- “no-vary params is an empty list, vary params is *wildcard*, and vary on key order is true” (the draft of No-Vary-Search, §4), until that text has its own steps. -/
   | n%"TheDefaultURLSearchVariance", [] => made (make (.r "URL search variance" [("no-vary params", .l []), ("vary params", .e "wildcard"), ("vary on key order", .b true)]) σ)
   /- A style that was computed is that of a moment: what it was computed with is kept beside it, the time of the element's document and which of its animations are active. -/
-  | n%"TheInheritedValueOf", [element, name] => if hasASheet σ element then goOnAs n%"OfTheText.TheInheritedValueOf" [element, name] σ s else match field σ n%"parent" element with
-    | .obj p => goOnAs n%"TheComputedValueOf" [.obj p, name] σ s
-    | _ => value .null
-  | n%"TheComputedStyleOf", [.obj element] => if hasASheet σ (.obj element) then goOnAs n%"OfTheText.TheComputedStyleOf" [.obj element] σ s else match M.field σ element n%"computed style" with
-    | .record r => value (.record r)
-    | _ => match s.styles[element]? with
-      | some (style, moment) => if moment == momentOf σ (.obj element) then value style else goOnAs n%"Operations.Compute" [.obj element] σ s
-      | none => goOnAs n%"Operations.Compute" [.obj element] σ s
-  | n%"TheDeclarationThatWinsFor", [element, name] => if hasASheet σ element then goOnAs n%"OfTheText.TheDeclarationThatWinsFor" [element, name] σ s else
-    let own := (qualified? σ element "style").map fun one => declarationsOf (stringOf (field σ n%"value" one))
-    match ((own.getD []).find? (·.1 == stringOf name)).map (·.2) <|> (qualified? σ element (stringOf name)).map fun one => stringOf (field σ n%"value" one) with
-    | none => value (.enum n%"none")
-    | some text => made (make (.r "declaration" [("property", .s (stringOf name)), ("value", if text.toLower == "currentcolor" then .e "currentcolor" else .s text)]) σ)
   | n%"Operations.Parsed", [input, grammar] => match valueByGrammar (stringOf input) (stringOf grammar) with
     | some v => made (make v σ)
     | none => value (.enum n%"failure")
@@ -1017,7 +848,7 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | none => value (.enum n%"error")
   | n%"ContentDocument", [_] => value .null
   | n%"TheUsedColorSchemeOf", [_] => value (.str (M.strLit u%"light"))
-  | n%"TheRectangleOfABox", [_, _] | n%"TheInkOverflowAreaOf", [_] => made (make (.r "Record" [("x", .n 0), ("y", .n 0), ("width", .n 8), ("height", .n 8)]) σ)
+  | n%"TheInkOverflowAreaOf", [_] => made (make (.r "Record" [("x", .n 0), ("y", .n 0), ("width", .n 8), ("height", .n 8)]) σ)
   | n%"TheFontWithExplicitValues", [font, _, _] => value font
   | n%"TheFontSerializedWithoutLineHeight", [font] => value font
   | n%"TheSerializedFormOf", [v] => match ratOf v, ratOf (field σ n%"value" v) with
@@ -1025,10 +856,10 @@ def own (alg : AlgId) (args : List (Value M)) (σ : M.Store) (s : State) : Optio
     | _, some q => value (.str (M.strLit (.ofString (decimal q ++ stringOf (field σ n%"unit" v)))))
     | none, none => halt (.unsupported alg)
   | n%"TheInlineBoxInAnInfinitelyWideLineBox", [text, _, properties, _] => made (inlineBoxOf (stringOf text) properties σ)
-  | n%"LayOutAsIfAbsolutelyPositioned", [parts, width, _] => made (layoutOf (fun | .obj element => s.styles[element]?.map (·.1) | _ => none) parts width σ)
+  | n%"Operations.LaidOut", [parts, width, styles] =>
+    let given := (elems σ styles).filterMap fun one => match elems σ one with | [.obj element, style] => some (element, style) | _ => none
+    made (layoutOf (fun | .obj element => (given.find? (·.1 == element)).map (·.2) | _ => none) parts width σ)
   | n%"TheFontFaceSetOf", [_] => made (make (.r "Record" [("set entries", .l [])]) σ)
-  | n%"ThePathOfABasicShape", [shape, box, _] => made (pathOfABasicShape shape box σ)
-  | n%"TheFillRuleOfABasicShape", [shape] => value (.enum (match field σ n%"is evenodd" shape with | .bool true => n%"evenodd" | _ => n%"nonzero"))
   | n%"TheColorOfTheBackgroundAt", [_, _] | n%"TheColorOfTheBordersAt", [_, _] | n%"TheColorOfTheContentAt", [_, _, _] => made (make (.l [.n 0, .n 0, .n 0, .n 0]) σ)
   | _, _ => none
 
@@ -1064,6 +895,22 @@ def ofTheText (name : Name) : Name := Name.ofString s!"OfTheText.{name.toString}
 /-- The same steps under another name. -/
 def renamed (a : Alg) (name : Name) : Alg := { a with id := name }
 
+/-- The members of SVG's interfaces that only read what is there. All that one of them asks of the cascade is one question (`WhileNothingChanges`, CSS Cascade 5, §4), for nothing changes while it runs. -/
+def members : List Name :=
+  let byInterface : List (String × List String) := [
+    ("SVGGraphicsElement", ["getBBox", "getCTM", "getScreenCTM"]),
+    ("SVGGeometryElement", ["getPointAtLength", "isPointInFill", "isPointInStroke", "getTotalLength"]),
+    ("SVGPathElement", ["getPathSegmentAtLength"]),
+    ("SVGTextContentElement", ["getNumberOfChars", "getComputedTextLength", "getSubStringLength", "getStartPositionOfChar", "getEndPositionOfChar", "getExtentOfChar", "getRotationOfChar", "getCharNumAtPosition"]),
+    ("SVGSVGElement", ["getIntersectionList", "getEnclosureList", "checkIntersection", "checkEnclosure"])]
+  n%"TheTargetOfAPointer" :: byInterface.flatMap fun (interface, own) => own.map fun one => Name.ofString s!"{interface}.{one}"
+
+/-- Such a member as one question, and its steps under another name. -/
+def asOneQuestion (a : Alg) : List (Name × Alg) :=
+  let own := ofTheText a.id
+  let names := a.params.map (·.name)
+  [(own, renamed a own), (a.id, { a with body := .steps [.return_ 1 (.call n%"WhileNothingChanges" [.closure false [] names [.return_ 1 (.call own (names.map var))]])] })]
+
 structure Ready where
   program : Machine.Program
   source : Web.Bindings.Source
@@ -1073,13 +920,14 @@ def ready : Except String Ready := do
   let reals := Web.RealsRun.ofTheHost
   /- CSS Syntax 3 and CSS Values 4 have the steps of “parse something according to a CSS grammar”. They give a keyword as an enum, where many of SVG 2's steps take a String for one of an attribute. Until
   these take an enum too, the stand-in has the place of the whole. CSS Cascade 5 has the steps of the others: they need every property's own text. `cascadedValue` and `computedValue` run them. -/
-  let notYet : List Name := [n%"ParseSomethingAccordingToACSSGrammar", n%"TheComputedStyleOf", n%"TheDeclarationThatWinsFor", n%"TheInheritedValueOf", n%"TheComputedValueOf"]
+  let notYet : List Name := [n%"ParseSomethingAccordingToACSSGrammar"]
   /- The texts' own steps of these names are there as `OfTheText.…`, and the stand-ins go on with them for an element whose document has style sheets that count. -/
-  let texts := Run.Interfaces.webs.map fun p => { p with algs := .ofEntries (p.algs.toList.map fun (name, a) => if notYet.contains name then (ofTheText name, renamed a (ofTheText name)) else (name, a)) }
+  let texts := Run.Interfaces.webs.map fun p => { p with algs := .ofEntries (p.algs.toList.flatMap fun (name, a) =>
+    if notYet.contains name then [(ofTheText name, renamed a (ofTheText name))] else if members.contains name then asOneQuestion a else [(name, a)]) }
   let isTheTexts (id : Name) : Bool := texts.any (·.algs.contains id)
   let stand := (Run.Interfaces.readTheStyleSheets :: ownSteps ++ ownAtoms).filter fun a => !isTheTexts a.id
   let shell := { Run.Interfaces.shell with
-    algs := ← Run.Interfaces.withoutTwice (Run.Interfaces.shell.algs.toList ++ stand.map fun a => (a.id, a))
+    algs := ← Run.Interfaces.withoutTwice ((Run.Interfaces.shell.algs.toList.filter fun (id, _) => id != n%"DoesTheMediaQueryListMatch") ++ stand.map fun a => (a.id, a))
     fills := Run.Interfaces.shell.fills.filter (·.id != n%"HostDefineGlobalProperties") ++ [defineGlobalProperties] }
   let others := reals ++ [(n%"Operations.Fetch", n%"Fetch"), (n%"Operations.QueueAnElementTask", n%"QueueAnElementTask"), (n%"Operations.TheJustQueuedTask", n%"TheJustQueuedTask"),
       (n%"Operations.RemoveFromItsTaskQueue", n%"RemoveFromItsTaskQueue"), (n%"Operations.TheLanguagePreferencesOfTheUser", n%"TheLanguagePreferencesOfTheUser")].filterMap fun (own, theirs) =>

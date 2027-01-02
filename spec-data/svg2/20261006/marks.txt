@@ -2694,6 +2694,8 @@ LegacyXMLSpace/requirement-2 reader
   This section should be simplified to limit the discussion of xml:space
 LegacyXMLSpace/requirement-3 steps LegacyXMLSpace/prose-1
   Note that any child element of a 'text' element may also have an
+LegacyXMLSpace/prose-1 steps helper:TheRuleForXMLSpace
+  #1717c233b7dd4136
 LegacyXMLSpace/prose-2 head
   'default'
 LegacyXMLSpace/prose-3 issue a-line-feed-in-a-text

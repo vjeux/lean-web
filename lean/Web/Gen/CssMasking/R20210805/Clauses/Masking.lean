@@ -16,7 +16,8 @@ def «TheClippingPathOf» : Alg :=
       [
         .let_ 0x01 n%"value"
           (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"clip-path")]),
-        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"none")))
+        .if_ 0x02
+          (.is (.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)]) (.lit (.enum n%"none")))
           [.return_ 0x0200 (.lit (.enum n%"none"))] [],
         .if_ 0x03 (.is (.call n%"TheURLOfAURLFunction" [.var n%"value"]) (.lit (.enum n%"no url")))
           [.return_ 0x0300 (.call n%"TheClippingPathOfAShape" [.var n%"value", .var n%"element"])]
@@ -56,7 +57,7 @@ def «TheClipPathOf» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"clip-path")])
+          (.is (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"clip-path")])
             (.lit (.enum n%"none"))) [.return_ 0x0100 (.lit (.enum n%"none"))] [],
         .let_ 0x02 n%"clip"
           (.call n%"TheResourceThatAPropertyNeeds" [.var n%"element", .lit (.string u%"clip-path")]),
@@ -92,10 +93,7 @@ def «TheClippingPathOfAShape» : Alg :=
           [.return_ 0x0400 (.call n%"TheShapeOfAReferenceBox" [.var n%"element", .var n%"name"])] [],
         .let_ 0x05 n%"path"
           (.call n%"ThePathOfABasicShape"
-            [
-              .var n%"shape",
-              .call n%"TheReferenceBoxOf" [.var n%"element", .var n%"name"],
-              .var n%"element"]),
+            [.var n%"shape", .call n%"TheReferenceBoxOf" [.var n%"element", .var n%"name"]]),
         .return_ 0x06
           (.call n%"TheShapeOfAPath"
             [.var n%"path", .call n%"TheFillRuleOfABasicShape" [.var n%"shape"]])] }
@@ -341,7 +339,8 @@ def «TheClipOfAPartOfAClipPath» : Alg :=
       [
         .let_ 0x01 n%"value"
           (.call n%"TheComputedValueOf" [.var n%"part", .lit (.string u%"clip-path")]),
-        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"none")))
+        .if_ 0x02
+          (.is (.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)]) (.lit (.enum n%"none")))
           [.return_ 0x0200 (.lit (.enum n%"none"))] [],
         .if_ 0x03 (.is (.call n%"TheURLOfAURLFunction" [.var n%"value"]) (.lit (.enum n%"no url")))
           [.return_ 0x0300 (.call n%"TheClippingPathOfAShape" [.var n%"value", .var n%"element"])]
@@ -1175,7 +1174,7 @@ def «DoesMaskingEstablishAStackingContext» : Alg :=
           (.or
             [
               .not
-                (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"clip-path")])
+                (.is (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"clip-path")])
                   (.lit (.enum n%"none"))),
               .is (.call n%"IsMasked" [.var n%"element"]) (.lit (.bool true))])
           [.return_ 0x0100 (.lit (.bool true))] [],

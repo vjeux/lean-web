@@ -3,8 +3,25 @@
 prose declared-value: Each property declaration applied to an element contributes a declared value for that property associated with the element.
 
   operation TheDeclaredValuesFor(element, property)
+    return WhileNothingChanges(steps(return #listConcat(TheDeclaredValuesWithoutAnimations(element, property), TheValuesThatAnimationsDeclare(element, property))))
+
+helper declared-value: those of all style sheets and of the element itself. An animation begins with what they give, so this has none of animations in it
+
+  operation TheDeclaredValuesWithoutAnimations(element, property)
     let paired = ThePairedPropertyOf(property, element)
     return all one in TheDeclarationsThatApplyTo(element) satisfying (one.[[property]] is property or one.[[property]] is paired)
+
+helper cascade-sort: “CSS animations” and those of SVG's animation elements (SVG Animations 2, “the presentation value”), whose declared values are of an origin of their own: behind all other declarations of the element, in the order of their text
+
+  operation TheValuesThatAnimationsDeclare(element, property)
+    let out = TheValuesOfAnimationElementsFor(element, property)
+    if #isEmpty(out) and CanHaveAnAnimation(TheDeclarationsThatApplyTo(element)) is false then return out
+    if CanHaveAnAnimation(TheDeclarationsThatApplyTo(element)) is true then set out = #listConcat(out, TheDeclaredValuesOfAnimationsOf(element, property))
+    let order = #listLength(TheDeclarationsThatApplyTo(element))
+    for each one in out
+      set one.[[order]] = order
+      set order = order + 1
+    return out
 
 prose cascaded-value: The cascaded value represents the result of the cascade: it is the declared value that wins the cascade (is sorted first in the output of the cascade).
 
@@ -42,6 +59,18 @@ prose inherited-value: The inherited value of a property on an element is the co
     if parent is null or IsAnElement(parent) is false then return TheInitialValueFor(name)
     return TheComputedValueOf(parent, name)
 
+helper computed-value: what a property computes to without its animations, which these begin with
+
+  operation TheComputedValueWithoutAnimations(element, property)
+    return WhileNothingChanges(steps(return TheComputedValueWithoutAnimationsThen(element, property)))
+
+helper computed-value: the same while a question is answered
+
+  operation TheComputedValueWithoutAnimationsThen(element, property)
+    let value = TheSpecifiedValueOfTheOutput(TheOutputOfTheCascade(TheDeclaredValuesWithoutAnimations(element, property)), element, property)
+    if value is an unsubstituted value then set value = TheSpecifiedValueOfAKeyword(TheValueAfterSubstitution(value, element, property), element, property)
+    return TheComputedValueByItsLine(value, element, property)
+
 prose inherited-property: Some properties are inherited properties, as defined in their property definition table. This means that, unless the cascade results in a value, the value will be determined by inheritance.
 
   operation IsAnInheritedProperty(property)
@@ -75,7 +104,6 @@ helper initial-value: an initial value that the table doesn't have as a value, s
 prose computed-value: The computed value is the result of resolving the specified value as defined in the “Computed Value” line of the property definition table, generally absolutizing it in preparation for inheritance.
 
   operation TheComputedStyleOf(element)
-    if element.[[computed style]] is an ordered map then return element.[[computed style]]
     return WhileNothingChanges(steps(return AllComputedValuesOf(element)))
 
 helper computed-value: the computed values of all longhands, and of the custom properties that are declared for an element
@@ -86,10 +114,10 @@ helper computed-value: the computed values of all longhands, and of the custom p
     for each name in TheCustomPropertiesDeclaredFor(element) do perform TheComputedValueOf(element, name)
     return WhatIsKnownOf(element).[[computed values]]
 
-helper computed-value: the computed value of one property. Others are computed by it, such as those of a length in `em` by that of `font-size`
+helper computed-value: the computed value of one property. Others are computed by it, such as those of a length in `em` by that of `font-size`. A copy that SVG shows with the style of another element has that one's (SVG 2, 11.6.3)
 
   operation TheComputedValueOf(element, property)
-    if element.[[computed style]] is an ordered map and MapHas(element.[[computed style]], property) is true then return MapGet(element.[[computed style]], property)
+    if element.[[element with its style]] is not null then return TheComputedValueOf(element.[[element with its style]], property)
     return WhileNothingChanges(steps(return TheComputedValueThen(element, property)))
 
 helper computed-value: the same while a question is answered, for which it is computed once
@@ -119,15 +147,15 @@ helper value-stages: what is known of an element, a document, a tree, a rule or 
     if something has no field [[known]] or something.[[known]] is null or something.[[known]].[[question]] is not question then set something.[[known]] = element knowledge { [[question]]: question, [[computed values]]: ordered map { [[entries]]: « » }, [[custom properties]]: null }
     return something.[[known]]
 
-helper value-stages: what an element has of it, and the computed style that SVG gives to a copy which stands in no document (SVG 2, 5.5 and 11.6.3)
+helper value-stages: what an element has of it
 
   fields Node
     [[known]]: (null | element knowledge) default null
 
-helper value-stages: the computed style of a copy that stands in no document
+helper value-stages: for a copy that SVG shows and that stands in no document, such as that of a marker, the element whose style it has
 
   fields Element
-    [[computed style]]: (null | ordered map) default null
+    [[element with its style]]: (null | Element) default null
 
 helper computed-value: the specified value with each `var()` in it replaced (CSS Variables 1, 3)
 
@@ -151,6 +179,7 @@ helper computed-value: what all properties have in common: a URL is absolute, a 
       let out = « »
       for each one in value do #append(TheComputedValueOfASpecifiedValue(one, element, property), out)
       return out
+    if value is a function value then return function value { [[name]]: value.[[name]], [[arguments]]: TheComputedValueOfASpecifiedValue(value.[[arguments]], element, property) }
     if value is a math function then return TheComputedValueOfAMathFunction(value, element, property, null)
     if value is a dimension then return TheValueOfANumericValue(ClampedToTheRange(ConvertedToTheCanonicalUnit(TheTreeOf(value), known values { [[percentages]]: null, [[whole]]: null, [[element]]: element, [[property]]: property }), null, null))
     if value is a url value then return TheComputedURL(value, DocumentBaseURL(element.[[node document]]))

@@ -46,3 +46,12 @@ helper principal-flow: “any containments are active”: whether `contain` has 
   operation HasAnyContainment(element)
     let value = TheComputedValueOf(element, "contain")
     if value is ~none~ or value is a List and #listLength(value) = 1 and value[0] is ~none~ then return false else return true
+
+# The values that SVG 1.1 has for `writing-mode` (§3.2.1).
+
+helper svg-writing-mode-css: “UAs that wish to support these values in the context of CSS must compute them as follows”, by the table “Mapping of Obsolete SVG1.1 writing-mode values to modern CSS”
+
+  operation TheComputedWritingMode(value)
+    if value is one of (~lr~, ~lr-tb~, ~rl~, ~rl-tb~) then return ~horizontal-tb~
+    if value is one of (~tb~, ~tb-rl~) then return ~vertical-rl~
+    return value

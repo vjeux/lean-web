@@ -6,6 +6,4 @@
 TheColorOfABorderImageAt: TheValueOfTheMaskBorderAt
 TheColorOfATiledImageAt: TheValueOfAMaskLayerAt
 TheEdgesOfABox: TheShapeOfAReferenceBox
-TheFillRuleOfABasicShape: TheClippingPathOfAShape
-ThePathOfABasicShape: TheClippingPathOfAShape
 TheRectangleOfABox: TheBoxForUnits, TheClipRectangleOf, TheMaskPositioningAreaOf, TheReferenceBoxOf

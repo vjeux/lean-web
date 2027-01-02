@@ -202,6 +202,7 @@ helper RectElement: resolved to an absolute value
 
   operation ResolvedAgainst(value, size)
     if IsAPercentage(value) is true then return value.[[percentage]] * size / 100
+    if value is a math function then return TheLengthInPixelsOf(TheComputedValueOfAMathFunction(value, null, null, TheUserUnits(size)), null)
     return TheLengthInPixelsOf(value, null)
 
 helper Units: the value of an attribute, in user units

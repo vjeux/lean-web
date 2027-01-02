@@ -19,12 +19,11 @@ def «initial SVGElement» : Alg :=
         .set 0x03 (.field (.var n%"object") n%"corresponding element") (.lit (.enum n%"none")),
         .set 0x04 (.field (.var n%"object") n%"shown on") (.lit (.enum n%"none")),
         .set 0x05 (.field (.var n%"object") n%"system on the shape") (.lit (.enum n%"none")),
-        .set 0x06 (.field (.var n%"object") n%"computed style") (.lit (.enum n%"none")),
-        .set 0x07 (.field (.var n%"object") n%"reference") (.lit .null),
-        .set 0x08 (.field (.var n%"object") n%"timing") (.lit (.enum n%"none")),
-        .set 0x09 (.field (.var n%"object") n%"CSS layout") (.lit (.enum n%"none")),
-        .set 0x0A (.field (.var n%"object") n%"image") (.lit (.enum n%"none")),
-        .return_ 0x0B (.lit (.enum n%"unused"))] }
+        .set 0x06 (.field (.var n%"object") n%"reference") (.lit .null),
+        .set 0x07 (.field (.var n%"object") n%"timing") (.lit (.enum n%"none")),
+        .set 0x08 (.field (.var n%"object") n%"CSS layout") (.lit (.enum n%"none")),
+        .set 0x09 (.field (.var n%"object") n%"image") (.lit (.enum n%"none")),
+        .return_ 0x0A (.lit (.enum n%"unused"))] }
 
 def «initial SVGStyleElement» : Alg :=
   { id := n%"initial SVGStyleElement",

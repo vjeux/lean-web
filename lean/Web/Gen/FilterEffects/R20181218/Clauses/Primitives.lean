@@ -911,8 +911,7 @@ def «AnInstanceBelowAPrimitive» : Alg :=
         .let_ 0x04 n%"instance"
           (.call n%"AnInstanceOf" [.var n%"target", .var n%"element", .var n%"root"]),
         .note 0x05,
-        .set 0x06 (.field (.var n%"instance") n%"computed style")
-          (.call n%"TheComputedStyleOf" [.var n%"target"]),
+        .set 0x06 (.field (.var n%"instance") n%"element with its style") (.var n%"target"),
         .return_ 0x07 (.var n%"instance")] }
 
 def «TheSystemOfAReferencedElement» : Alg :=

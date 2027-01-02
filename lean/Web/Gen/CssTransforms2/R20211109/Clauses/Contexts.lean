@@ -75,7 +75,7 @@ def «HasAGroupingPropertyValue» : Alg :=
           [
             .if_ 0x0301
               (.not
-                (.is (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"])
+                (.is (.call n%"TheSingleValueOf" [.var n%"element", .var n%"name"])
                   (.lit (.enum n%"none")))) [.return_ 0x030100 (.lit (.bool true))] []],
         .forEach 0x04 n%"image"
           (.call n%"TheListOfAProperty" [.var n%"element", .lit (.string u%"mask-image")])

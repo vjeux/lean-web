@@ -53,7 +53,10 @@ helper numeric-types: the other end of what is supported: a length goes to -3355
 
 helper calc-ieee: “NaN does not escape a top-level calculation; it's censored into a zero value”: a numeric value as the value that a property has
 
-  operation TheValueOfANumericValue(node)
+  operation TheValueOfANumericValue(given)
+    note "“When a value cannot be explicitly supported due to range/precision limitations, it must be converted to the closest value supported by the implementation” (§5): an infinite one has no other value."
+    let node = given
+    if given.[[value]] is one of (+∞𝔽, -∞𝔽) then set node = ClampedToTheRange(given, "", null)
     let value = #toMath(node.[[value]])
     if node.[[unit]] is "" then return value -- [combine-integers/prose-1, combine-numbers/prose-1]
     if node.[[unit]] is "%" then return percentage { [[percentage]]: value } -- [combine-percentages/prose-1]

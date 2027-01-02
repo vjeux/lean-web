@@ -8,7 +8,6 @@ helper ReflectingAttributes: what an element keeps: the objects that it made for
     set object.[[corresponding element]] = ~none~
     set object.[[shown on]] = ~none~
     set object.[[system on the shape]] = ~none~
-    set object.[[computed style]] = ~none~
     set object.[[reference]] = null
     set object.[[timing]] = ~none~
     set object.[[CSS layout]] = ~none~

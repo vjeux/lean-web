@@ -158,16 +158,24 @@ def «TheLeastNumberSupported» : Alg :=
 def «TheValueOfANumericValue» : Alg :=
   { id := n%"TheValueOfANumericValue",
     clause := n%"calc-ieee",
-    params := [{ name := n%"node" }],
+    params := [{ name := n%"given" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value" (.prim .toMath [.field (.var n%"node") n%"value"]),
-        .if_ 0x02 (.is (.field (.var n%"node") n%"unit") (.lit (.string u%"")))
-          [.return_ 0x0200 (.var n%"value")] [],
-        .if_ 0x03 (.is (.field (.var n%"node") n%"unit") (.lit (.string u%"%")))
-          [.return_ 0x0300 (.record n%"percentage" [n%"percentage"] [.var n%"value"])] [],
-        .return_ 0x04
+        .note 0x01,
+        .let_ 0x02 n%"node" (.var n%"given"),
+        .if_ 0x03
+          (.isOneOf (.field (.var n%"given") n%"value")
+            [.lit (.number (.infinity false)), .lit (.number (.infinity true))])
+          [
+            .set 0x0300 (.var n%"node")
+              (.call n%"ClampedToTheRange" [.var n%"given", .lit (.string u%""), .lit .null])] [],
+        .let_ 0x04 n%"value" (.prim .toMath [.field (.var n%"node") n%"value"]),
+        .if_ 0x05 (.is (.field (.var n%"node") n%"unit") (.lit (.string u%"")))
+          [.return_ 0x0500 (.var n%"value")] [],
+        .if_ 0x06 (.is (.field (.var n%"node") n%"unit") (.lit (.string u%"%")))
+          [.return_ 0x0600 (.record n%"percentage" [n%"percentage"] [.var n%"value"])] [],
+        .return_ 0x07
           (.record n%"dimension" [n%"value", n%"unit"]
             [.var n%"value", .field (.var n%"node") n%"unit"])] }
 

@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# A number in a style is no length (CSS Values 4 §6). In the attribute `style` of an element of SVG, Chromium and WebKit take one for `width` as in quirks mode, and then give the used value; Firefox drops it and gives the
+# computed value, `auto`, where the used one is asked for. `tests/operations/styling.js` asks it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 2 2027.
+
+the resolved width of <rect style="width: 3"/>
+
+standard:
+0px
+chromium, webkit:
+3px
+firefox:
+auto

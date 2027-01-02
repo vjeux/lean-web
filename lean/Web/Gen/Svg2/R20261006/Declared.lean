@@ -161,7 +161,7 @@ def firstStates : List (Name × Name × List Name) :=
     (n%"SVGAngle", n%"initial SVGAngle", [n%"SVGAngle", n%"associated element", n%"read only", n%"reflected attribute", n%"reflects", n%"value"]),
     (n%"SVGTransform", n%"initial SVGTransform", [n%"SVGTransform", n%"associated element", n%"matrix object", n%"read only", n%"reflected attribute", n%"reflects", n%"value"]),
     (n%"SVGPoint", n%"initial SVGPoint of svg2", [n%"associated element", n%"read only", n%"reflected attribute", n%"reflects"]),
-    (n%"SVGElement", n%"initial SVGElement", [n%"CSS layout", n%"computed style", n%"corresponding element", n%"image", n%"kept objects", n%"read only", n%"reference", n%"shown on", n%"system on the shape", n%"timing"]),
+    (n%"SVGElement", n%"initial SVGElement", [n%"CSS layout", n%"corresponding element", n%"image", n%"kept objects", n%"read only", n%"reference", n%"shown on", n%"system on the shape", n%"timing"]),
     (n%"SVGStyleElement", n%"initial SVGStyleElement", [n%"associated CSS style sheet"]),
     (n%"HTMLLinkElement", n%"initial HTMLLinkElement of svg2", [n%"associated CSS style sheet"]),
     (n%"ProcessingInstruction", n%"initial ProcessingInstruction of svg2", [n%"associated CSS style sheet"]),

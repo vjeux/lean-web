@@ -7,6 +7,7 @@ namespace Web.Gen.CssCascade5.R20220113
 
 open Ecma Ecma.Notation
 
+set_option exponentiation.threshold 16777216 in
 def «TheComputedValueByItsLine» : Alg :=
   { id := n%"TheComputedValueByItsLine",
     clause := n%"computed-value",
@@ -14,31 +15,72 @@ def «TheComputedValueByItsLine» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.var n%"property") (.lit (.string u%"font-size")))
-          [.return_ 0x0100 (.call n%"TheComputedFontSize" [.var n%"value", .var n%"element"])] [],
-        .if_ 0x02 (.is (.var n%"property") (.lit (.string u%"font-weight")))
-          [.return_ 0x0200 (.call n%"TheComputedFontWeight" [.var n%"value", .var n%"element"])] [],
-        .if_ 0x03 (.is (.var n%"property") (.lit (.string u%"display")))
-          [.return_ 0x0300 (.call n%"TheComputedDisplay" [.var n%"value", .var n%"element"])] [],
-        .if_ 0x04 (.is (.var n%"property") (.lit (.string u%"float")))
-          [.return_ 0x0400 (.call n%"TheComputedFloat" [.var n%"value", .var n%"element"])] [],
-        .if_ 0x05 (.is (.var n%"property") (.lit (.string u%"line-height")))
-          [.return_ 0x0500 (.call n%"TheComputedLineHeight" [.var n%"value", .var n%"element"])] [],
-        .if_ 0x06
+        .if_ 0x01
+          (.isOneOf (.var n%"property")
+            [
+              .lit (.string u%"color"),
+              .lit (.string u%"stop-color"),
+              .lit (.string u%"flood-color"),
+              .lit (.string u%"lighting-color"),
+              .lit (.string u%"opacity"),
+              .lit (.string u%"fill-opacity"),
+              .lit (.string u%"stroke-opacity"),
+              .lit (.string u%"stop-opacity"),
+              .lit (.string u%"flood-opacity")])
+          [
+            .return_ 0x0100
+              (.call n%"TheComputedColorOrOpacity"
+                [.var n%"value", .var n%"element", .var n%"property"])] [],
+        .if_ 0x02
+          (.isOneOf (.var n%"property")
+            [
+              .lit (.string u%"fill"),
+              .lit (.string u%"stroke"),
+              .lit (.string u%"stroke-width"),
+              .lit (.string u%"stroke-dashoffset"),
+              .lit (.string u%"stroke-dasharray")])
+          [
+            .return_ 0x0200
+              (.call n%"TheComputedValueOfAnSVGProperty"
+                [.var n%"value", .var n%"element", .var n%"property"])] [],
+        .if_ 0x03
+          (.isOneOf (.var n%"property")
+            [.lit (.string u%"filter"), .lit (.string u%"backdrop-filter")])
+          [.return_ 0x0300 (.call n%"TheComputedFilters" [.var n%"value", .var n%"element"])] [],
+        .if_ 0x04 (.is (.var n%"property") (.lit (.string u%"writing-mode")))
+          [.return_ 0x0400 (.call n%"TheComputedWritingMode" [.var n%"value"])] [],
+        .if_ 0x05
+          (.isOneOf (.var n%"property")
+            [.lit (.string u%"letter-spacing"), .lit (.string u%"word-spacing")])
+          [
+            .return_ 0x0500
+              (.call n%"TheComputedSpacing" [.var n%"value", .var n%"element", .var n%"property"])]
+          [],
+        .if_ 0x06 (.is (.var n%"property") (.lit (.string u%"font-size")))
+          [.return_ 0x0600 (.call n%"TheComputedFontSize" [.var n%"value", .var n%"element"])] [],
+        .if_ 0x07 (.is (.var n%"property") (.lit (.string u%"font-weight")))
+          [.return_ 0x0700 (.call n%"TheComputedFontWeight" [.var n%"value", .var n%"element"])] [],
+        .if_ 0x08 (.is (.var n%"property") (.lit (.string u%"display")))
+          [.return_ 0x0800 (.call n%"TheComputedDisplay" [.var n%"value", .var n%"element"])] [],
+        .if_ 0x09 (.is (.var n%"property") (.lit (.string u%"float")))
+          [.return_ 0x0900 (.call n%"TheComputedFloat" [.var n%"value", .var n%"element"])] [],
+        .if_ 0x0A (.is (.var n%"property") (.lit (.string u%"line-height")))
+          [.return_ 0x0A00 (.call n%"TheComputedLineHeight" [.var n%"value", .var n%"element"])] [],
+        .if_ 0x0B
           (.or
             [
               .is (.var n%"property") (.lit (.string u%"overflow-x")),
               .is (.var n%"property") (.lit (.string u%"overflow-y"))])
           [
-            .return_ 0x0600
+            .return_ 0x0B00
               (.call n%"TheComputedOverflow" [.var n%"value", .var n%"element", .var n%"property"])]
           [],
-        .if_ 0x07 (.is (.call n%"IsALineWidth" [.var n%"property"]) (.lit (.bool true)))
+        .if_ 0x0C (.is (.call n%"IsALineWidth" [.var n%"property"]) (.lit (.bool true)))
           [
-            .return_ 0x0700
+            .return_ 0x0C00
               (.call n%"TheComputedLineWidth" [.var n%"value", .var n%"element", .var n%"property"])]
           [],
-        .return_ 0x08
+        .return_ 0x0D
           (.call n%"TheComputedValueOfASpecifiedValue"
             [.var n%"value", .var n%"element", .var n%"property"])] }
 

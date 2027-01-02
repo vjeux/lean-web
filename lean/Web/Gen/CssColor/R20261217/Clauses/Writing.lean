@@ -249,12 +249,7 @@ def «IsACSSColor» : Alg :=
         .if_ 0x02
           (.and [.isA (.var n%"value") (.kind .record), .hasField (.var n%"value") n%"space"])
           [.return_ 0x0200 (.lit (.bool true))] [],
-        .if_ 0x03
-          (.and
-            [
-              .isA (.var n%"value") (.kind .record),
-              .hasField (.var n%"value") n%"name",
-              .not (.hasField (.var n%"value") n%"arguments")])
+        .if_ 0x03 (.isA (.var n%"value") (.record n%"system color"))
           [.return_ 0x0300 (.lit (.bool true))] [],
         .return_ 0x04 (.lit (.bool false))] }
 

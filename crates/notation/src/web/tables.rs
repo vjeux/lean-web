@@ -33,7 +33,7 @@ const LATER: &[&str] = &["html-constants"];
 const QUOTES: &[&str] = &["uts35-productions"];
 
 /// The texts that say in style sheets what a page looks like without one of its own, and the section that has them: a table gets a row for each, with its unit and its text.
-const STYLE_SHEETS: &[(&str, &str)] = &[("html", "rendering")];
+const STYLE_SHEETS: &[(&str, &str)] = &[("html", "rendering"), ("svg2", "UAStyleSheet")];
 
 /// What a page says in tables, as far as it is read. The tables of a fixed form have the name of their text in front, `svg2-properties`: several texts have them, and all of these can be
 /// parts of one program.
@@ -62,8 +62,13 @@ pub fn forms(web: &Web, page: &Standard) -> Result<Forms> {
         let n = counts.entry((&other.heading, kind)).or_default();
         *n += 1;
         let unit = format!("{}/{kind}-{n}", other.heading);
-        if other.kind == OtherKind::Css
-            && sheets.is_some_and(|under| other.under.iter().any(|one| one == under))
+        // SVG 2 has one as a block of code without a language, which begins as a style sheet does.
+        let is_a_sheet = other.kind == OtherKind::Css
+            || other.kind == OtherKind::Code
+                && other.text.to_string().trim_start().starts_with("@namespace url(");
+        if is_a_sheet
+            && sheets
+                .is_some_and(|under| other.heading == under || other.under.iter().any(|one| one == under))
         {
             out.add_style_sheet(page, &format!("{}-style-sheets", web.name), &unit, &pieces_of(&other.text))
                 .map_err(anyhow::Error::msg)?;

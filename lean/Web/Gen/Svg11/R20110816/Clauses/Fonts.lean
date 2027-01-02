@@ -1331,10 +1331,12 @@ def «AreGlyphsKerned» : Alg :=
               .lit (.string u%"font-size-adjust")])
           [
             .if_ 0x0101
-              (.not
-                (.is (.call n%"TheComputedValueOf" [.var n%"first", .var n%"name"])
-                  (.call n%"TheComputedValueOf" [.var n%"second", .var n%"name"])))
-              [.return_ 0x010100 (.lit (.bool false))] []],
+              (.is
+                (.call n%"AreEqualInCSS"
+                  [
+                    .call n%"TheComputedValueOf" [.var n%"first", .var n%"name"],
+                    .call n%"TheComputedValueOf" [.var n%"second", .var n%"name"]])
+                (.lit (.bool false))) [.return_ 0x010100 (.lit (.bool false))] []],
         .return_ 0x02 (.lit (.bool true))] }
 
 def «TheArabicFormsOf» : Alg :=

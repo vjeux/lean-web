@@ -1343,7 +1343,7 @@ else if value is an Object with slot [[SVGNumberList]] or value is an Object wit
 # Whoever writes these texts calls these.
 [callers]
 UpdateHrefOfAnSVGAElement: html#update-href
-TheDeclarationOfAPresentationAttribute: css-cascade-5#preshint
+TheDeclarationsOfTheStyleAttribute: css-style-attr#interpret
 IsXLinkHrefAnimatable: svg-animations#TargetElement
 TheProcessingModeFor: html#navigate
 TheLonghandsOfMarker: css-cascade-5#shorthand
@@ -1368,6 +1368,5 @@ TheBoundariesWithinACluster: selection-api#user-interactions
 TheOrderOfASelection: selection-api#user-interactions
 TheTextForTheClipboard: clipboard-apis#copy-action
 TheTextFound: html#find-in-page
-TheDeclarationsOfTheStyleAttribute: css-style-attr#interpret
 TheStyleSheetsOfProcessingInstructions: cssom-1#the-stylesheet-interface
 TheConstrainedSize: css-sizing-3#min-size-properties

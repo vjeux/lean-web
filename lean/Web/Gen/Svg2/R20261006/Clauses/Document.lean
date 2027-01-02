@@ -262,7 +262,7 @@ def «TheBaseURLOfTheStyleSheetWith» : Alg :=
           (.or
             [
               .is (.var n%"declaration") (.lit (.enum n%"none")),
-              .not (.hasField (.var n%"declaration") n%"style sheet")])
+              .is (.field (.var n%"declaration") n%"style sheet") (.lit .null)])
           [
             .return_ 0x0200
               (.call n%"DocumentBaseURL" [.field (.var n%"element") n%"node document"])] [],

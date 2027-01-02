@@ -122,7 +122,7 @@ helper TermFindIntersectingOrEnclosedDescendants: “the shape … that is sensi
     let filled = TheFilledShapeOf(element)
     let shape = TheShapeOfAPath(filled.[[path]], filled.[[rule]])
     if value is one of (~visiblestroke~, ~stroke~) then return TheStrokeShapeOf(element)
-    if value is one of (~visiblefill~, ~fill~) or TheComputedValueOf(element, "stroke") is ~none~ then return shape
+    if value is one of (~visiblefill~, ~fill~) or TheSingleValueOf(element, "stroke") is ~none~ then return shape
     return TheUnionOf(shape, TheStrokeShapeOf(element))
 
 helper TermFindIntersectingOrEnclosedDescendants: “_region_ lies fully within _rectangle_”

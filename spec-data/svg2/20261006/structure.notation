@@ -79,6 +79,7 @@ prose SVGElement: The onblur, 'onerror', onfocus, 'onload', and 'onscroll' event
 prose DefsElement: Elements that are descendants of a 'defs' are not rendered directly; the display value for the 'defs' element must always be set to none by the user agent style sheet, and this declaration must have importance over any other CSS rule or presentation attribute. Note, however, that the descendants of a 'defs' are always present in the source tree and thus can always be referenced by other elements; thus, the value of the display property on the 'defs' element does not prevent those elements from being referenced by other elements.
 
   operation TheDeclarationsWithImportanceFor(element)
+    note "No browser shows them in the computed value: docs/spec-issues/display-of-never-rendered-elements.md."
     let declarations = MapOf()
     if IsAnSVGElementNamedOneOf(element, « "clipPath", "defs", "desc", "linearGradient", "marker", "mask", "metadata", "pattern", "radialGradient", "script", "style", "title" ») is true then perform MapSet(declarations, "display", ~none~)
     if IsAnSVGElementNamed(element, "symbol") is true then perform MapSet(declarations, "display", TheDisplayOfASymbol(element))
@@ -86,18 +87,14 @@ prose DefsElement: Elements that are descendants of a 'defs' are not rendered di
 
 prose UAStyleSheet: The following user agent style sheet must be applied in all SVG user agents.
 
-  operation TheDeclarationsOfTheUserAgentStyleSheetFor(element)
-    let declarations = MapOf()
-    if IsAnSVGElement(element) is false then return declarations
-    let isRoot = false
-    if element is DocumentElement(element.[[node document]]) then set isRoot = true
-    let isSVG = IsAnSVGElementNamed(element, "svg")
-    if (isSVG is true and isRoot is false) or IsAnSVGElementNamedOneOf(element, « "image", "marker", "pattern", "symbol" ») is true then perform MapSet(declarations, "overflow", "hidden")
-    if isSVG is false or (IsAnSVGElement(element.[[parent]]) is true and IsAnSVGElementNamed(element.[[parent]], "foreignObject") is false) then perform MapSet(declarations, "transform-origin", "0 0")
-    let collapse = TheCollapseForXMLSpace(element)
-    if collapse is not ~none~ then perform MapSet(declarations, "white-space-collapse", collapse)
-    if IsAnSVGElementNamed(element, "a") is true and TheURLReferenceAttributeOf(element) is not null then perform MapSet(declarations, "cursor", "pointer")
-    return declarations
+  operation TheStyleSheetsOfTheUserAgentForSVG()
+    let out = « »
+    for each row in #tableRows(~svg2-style-sheets~) do #append(user agent style sheet { [[unit]]: row.[[Unit]], [[origin]]: ~user agent~, [[text]]: row.[[Style sheet]] }, out)
+    note "The table of §3.11 has a `foreignObject` among what the sheet hides the rest of, and the sheet hasn't: docs/spec-issues/what-is-hidden-of-a-foreign-object.md."
+    #append(user agent style sheet { [[unit]]: "OverflowAndClipProperties", [[origin]]: ~user agent~, [[text]]: "@namespace url(http://www.w3.org/2000/svg); foreignObject { overflow: hidden }" }, out)
+    note "The sheet has no rule for `default`, which takes an inherited `preserve` back (§11.10.3.2)."
+    #append(user agent style sheet { [[unit]]: "LegacyXMLSpace", [[origin]]: ~user agent~, [[text]]: TheRuleForXMLSpace("default") }, out)
+    return out
 
 prose SymbolElement: The x, y, width, and height geometry properties have the same effect as on an 'svg' element, when the 'symbol' is instantiated by a 'use' element. In particular, if width and height compute to auto (and are not over-ridden by values on the instantiating 'use' element), then they will be treated as a value of 100%.
 
@@ -133,7 +130,9 @@ prose SymbolNotes: The user agent style sheet sets the overflow property for 'sy
 prose SymbolNotes: 'symbol' elements must never be rendered directly; their only usage is as something that can be referenced using the 'use' element. The user agent must set the display property on the 'symbol' element to none, as part of the user agent style sheet, and this declaration must have importance over any other CSS rule or presentation attribute.
 
   operation TheDisplayOfASymbol(element)
-    if IsTheInstanceOfADirectlyReferencedSymbol(element) is true then return ~inline~
+    note "An instance with `display: none` isn't drawn in any browser: docs/spec-issues/display-of-never-rendered-elements.md."
+    if IsTheInstanceOfADirectlyReferencedSymbol(element) is true then
+      if TheSingleValueOf(element, "display") is ~none~ then return ~none~ else return ~inline~
     return ~none~
 
 prose SymbolNotes: The generated instance of a 'symbol' that is the direct referenced element of a 'use' element must always have a computed value of inline for the display property. In other words, it must be rendered whenever the host 'use' element is rendered. The user agent style sheet again defines this declaration to have importance over any other CSS rule or presentation attribute. Any other 'symbol' that is cloned to create an element instance within the use-element shadow tree behaves as a symbol definition, and must not be rendered.
@@ -163,10 +162,10 @@ prose UseElement: The x, y, width and height geometric properties specify the po
 
   operation TheSizeForTheInstanceRoot(instance, name)
     let use = TheParentInTheRenderedTreeOf(instance)
-    let own = TheComputedValueOf(instance, name)
+    let own = TheValueThatCountsFor(instance, name)
     if IsAnSVGElementNamed(use, "use") is false then return own
     if IsAnSVGElementNamedOneOf(instance, « "svg", "symbol" ») is false then return own
-    let given = TheComputedValueOf(use, name)
+    let given = TheValueThatCountsFor(use, name)
     if given is ~auto~ then return own
     return given
 
@@ -175,7 +174,9 @@ prose UseElement: A negative value for width or height is invalid and must be ig
   operation DoesTheSizeOfAUseElementDisableRendering(use)
     let root = TheInstanceRootOf(use)
     if root is null or IsAnSVGElementNamedOneOf(root, « "svg", "symbol" ») is false then return false
-    if IsZeroLength(TheComputedValueOf(use, "width")) is true or IsZeroLength(TheComputedValueOf(use, "height")) is true then return true
+    for each name in « "width", "height" »
+      let given = TheSpecifiedValueOf(use, name)
+      if given is not one of (~not specified~, ~failure~, ~auto~) and IsZeroLength(given) is true then return true
     return false
 
 prose UseElement: An URL reference to the element/fragment within an SVG document to be cloned for rendering.
@@ -386,6 +387,14 @@ prose UseStyleInheritance: When the referenced element is from the same document
     if document is root.[[node document]] then set root.[[style sheets]] = TheStyleSheetsOfTheDocument(document)
     else set root.[[style sheets]] = TheStyleSheetsOfAnExternalDocument(document)
 
+helper UseStyleInheritance: “When the referenced element is from the same document as the 'use' element, the same document stylesheets will apply in both the original document and the shadow tree document fragment”, and from another one those of that document: as the cascade has them, for the shadow tree of a `use` or of an `feImage`
+
+  operation TheStyleSheetsForTheShadowTreeOfAUse(root)
+    let document = root.[[node document]]
+    for each node in root.[[children]]
+      if IsAnSVGElement(node) is true and node.[[corresponding element]] is not ~none~ then set document = node.[[corresponding element]].[[node document]]
+    return TheStyleSheetsOfATree(document, 0)
+
 prose UseStyleInheritance: When the referenced element is from an external document, the stylesheet objects generated when processing that document apply to the shadow tree, and are read-only. All URL references in the stylesheet, including fragment-only references, must be made absolute, relative to the URL of the document that contains the referenced element. User agents may re-use the same stylesheet objects for any shadow trees that reference that same external document.
 
   operation TheStyleSheetsOfAnExternalDocument(document)
@@ -495,7 +504,7 @@ prose ConditionalProcessingOverview: When an element is excluded because of cond
     let important = TheDeclarationsWithImportanceFor(element)
     if MapHas(important, "display") is true then return important["display"]
     if IsExcludedByConditionalProcessing(element) is true then return ~none~
-    return TheComputedValueOf(element, "display")
+    return TheSingleValueOf(element, "display")
 
 prose ConditionalProcessingOverview: When an element is excluded because of conditional processing, it is treated as if it had a used value of `none` for the display property. Similar to the display property, conditional processing attributes only affect the direct rendering of elements and do not prevent elements from being successfully referenced by other elements (such as via a 'use').
 

@@ -242,8 +242,9 @@ def «TheDeclarationsWithImportanceFor» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"declarations" (.call n%"MapOf" []),
-        .if_ 0x02
+        .note 0x01,
+        .let_ 0x02 n%"declarations" (.call n%"MapOf" []),
+        .if_ 0x03
           (.is
             (.call n%"IsAnSVGElementNamedOneOf"
               [
@@ -263,95 +264,68 @@ def «TheDeclarationsWithImportanceFor» : Alg :=
                     .lit (.string u%"style"),
                     .lit (.string u%"title")]]) (.lit (.bool true)))
           [
-            .perform 0x0200
+            .perform 0x0300
               (.call n%"MapSet"
                 [.var n%"declarations", .lit (.string u%"display"), .lit (.enum n%"none")])] [],
-        .if_ 0x03
+        .if_ 0x04
           (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"symbol")])
             (.lit (.bool true)))
           [
-            .perform 0x0300
+            .perform 0x0400
               (.call n%"MapSet"
                 [
                   .var n%"declarations",
                   .lit (.string u%"display"),
                   .call n%"TheDisplayOfASymbol" [.var n%"element"]])] [],
-        .return_ 0x04 (.var n%"declarations")] }
+        .return_ 0x05 (.var n%"declarations")] }
 
 set_option exponentiation.threshold 16777216 in
-def «TheDeclarationsOfTheUserAgentStyleSheetFor» : Alg :=
-  { id := n%"TheDeclarationsOfTheUserAgentStyleSheetFor",
+def «TheStyleSheetsOfTheUserAgentForSVG» : Alg :=
+  { id := n%"TheStyleSheetsOfTheUserAgentForSVG",
     clause := n%"UAStyleSheet",
-    params := [{ name := n%"element" }],
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"declarations" (.call n%"MapOf" []),
-        .if_ 0x02 (.is (.call n%"IsAnSVGElement" [.var n%"element"]) (.lit (.bool false)))
-          [.return_ 0x0200 (.var n%"declarations")] [],
-        .let_ 0x03 n%"isRoot" (.lit (.bool false)),
-        .if_ 0x04
-          (.is (.var n%"element")
-            (.call n%"DocumentElement" [.field (.var n%"element") n%"node document"]))
-          [.set 0x0400 (.var n%"isRoot") (.lit (.bool true))] [],
-        .let_ 0x05 n%"isSVG"
-          (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"svg")]),
-        .if_ 0x06
-          (.or
+        .let_ 0x01 n%"out" (.list []),
+        .forEach 0x02 n%"row"
+          (.list
             [
-              .and
+              .record n%"Record" [n%"Unit", n%"Style sheet"]
                 [
-                  .is (.var n%"isSVG") (.lit (.bool true)),
-                  .is (.var n%"isRoot") (.lit (.bool false))],
-              .is
-                (.call n%"IsAnSVGElementNamedOneOf"
+                  .lit (.string u%"UAStyleSheet/data-1"),
+                  .lit
+                    (.string
+                      u%"@namespace url(http://www.w3.org/2000/svg); @namespace xml url(http://www.w3.org/XML/1998/namespace); svg:not(:root), image, marker, pattern, symbol { overflow: hidden; } *:not(svg), *:not(foreignObject) > svg { transform-origin: 0 0; } *[xml|space=preserve] { white-space-collapse: preserve-spaces; } :link, :visited { cursor: pointer; }")]])
+          [
+            .act 0x0200 .append
+              [
+                .record n%"user agent style sheet" [n%"unit", n%"origin", n%"text"]
                   [
-                    .var n%"element",
-                    .list
-                      [
-                        .lit (.string u%"image"),
-                        .lit (.string u%"marker"),
-                        .lit (.string u%"pattern"),
-                        .lit (.string u%"symbol")]]) (.lit (.bool true))])
+                    .field (.var n%"row") n%"Unit",
+                    .lit (.enum n%"user agent"),
+                    .field (.var n%"row") n%"Style sheet"],
+                .var n%"out"]],
+        .note 0x03,
+        .act 0x04 .append
           [
-            .perform 0x0600
-              (.call n%"MapSet"
-                [.var n%"declarations", .lit (.string u%"overflow"), .lit (.string u%"hidden")])] [],
-        .if_ 0x07
-          (.or
-            [
-              .is (.var n%"isSVG") (.lit (.bool false)),
-              .and
-                [
-                  .is (.call n%"IsAnSVGElement" [.field (.var n%"element") n%"parent"])
-                    (.lit (.bool true)),
-                  .is
-                    (.call n%"IsAnSVGElementNamed"
-                      [.field (.var n%"element") n%"parent", .lit (.string u%"foreignObject")])
-                    (.lit (.bool false))]])
+            .record n%"user agent style sheet" [n%"unit", n%"origin", n%"text"]
+              [
+                .lit (.string u%"OverflowAndClipProperties"),
+                .lit (.enum n%"user agent"),
+                .lit
+                  (.string
+                    u%"@namespace url(http://www.w3.org/2000/svg); foreignObject { overflow: hidden }")],
+            .var n%"out"],
+        .note 0x05,
+        .act 0x06 .append
           [
-            .perform 0x0700
-              (.call n%"MapSet"
-                [.var n%"declarations", .lit (.string u%"transform-origin"), .lit (.string u%"0 0")])]
-          [],
-        .let_ 0x08 n%"collapse" (.call n%"TheCollapseForXMLSpace" [.var n%"element"]),
-        .if_ 0x09 (.not (.is (.var n%"collapse") (.lit (.enum n%"none"))))
-          [
-            .perform 0x0900
-              (.call n%"MapSet"
-                [.var n%"declarations", .lit (.string u%"white-space-collapse"), .var n%"collapse"])]
-          [],
-        .if_ 0x0A
-          (.and
-            [
-              .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"a")])
-                (.lit (.bool true)),
-              .not (.is (.call n%"TheURLReferenceAttributeOf" [.var n%"element"]) (.lit .null))])
-          [
-            .perform 0x0A00
-              (.call n%"MapSet"
-                [.var n%"declarations", .lit (.string u%"cursor"), .lit (.string u%"pointer")])] [],
-        .return_ 0x0B (.var n%"declarations")] }
+            .record n%"user agent style sheet" [n%"unit", n%"origin", n%"text"]
+              [
+                .lit (.string u%"LegacyXMLSpace"),
+                .lit (.enum n%"user agent"),
+                .call n%"TheRuleForXMLSpace" [.lit (.string u%"default")]],
+            .var n%"out"],
+        .return_ 0x07 (.var n%"out")] }
 
 def «TheUsedSizeOfAnInstanceOfASymbol» : Alg :=
   { id := n%"TheUsedSizeOfAnInstanceOfASymbol",
@@ -439,10 +413,16 @@ def «TheDisplayOfASymbol» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
+        .note 0x01,
+        .if_ 0x02
           (.is (.call n%"IsTheInstanceOfADirectlyReferencedSymbol" [.var n%"element"])
-            (.lit (.bool true))) [.return_ 0x0100 (.lit (.enum n%"inline"))] [],
-        .return_ 0x02 (.lit (.enum n%"none"))] }
+            (.lit (.bool true)))
+          [
+            .if_ 0x0201
+              (.is (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"display")])
+                (.lit (.enum n%"none"))) [.return_ 0x020100 (.lit (.enum n%"none"))]
+              [.return_ 0x020100 (.lit (.enum n%"inline"))]] [],
+        .return_ 0x03 (.lit (.enum n%"none"))] }
 
 def «IsTheInstanceOfADirectlyReferencedSymbol» : Alg :=
   { id := n%"IsTheInstanceOfADirectlyReferencedSymbol",
@@ -491,7 +471,7 @@ def «TheSizeForTheInstanceRoot» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"use" (.call n%"TheParentInTheRenderedTreeOf" [.var n%"instance"]),
-        .let_ 0x02 n%"own" (.call n%"TheComputedValueOf" [.var n%"instance", .var n%"name"]),
+        .let_ 0x02 n%"own" (.call n%"TheValueThatCountsFor" [.var n%"instance", .var n%"name"]),
         .if_ 0x03
           (.is (.call n%"IsAnSVGElementNamed" [.var n%"use", .lit (.string u%"use")])
             (.lit (.bool false))) [.return_ 0x0300 (.var n%"own")] [],
@@ -500,7 +480,7 @@ def «TheSizeForTheInstanceRoot» : Alg :=
             (.call n%"IsAnSVGElementNamedOneOf"
               [.var n%"instance", .list [.lit (.string u%"svg"), .lit (.string u%"symbol")]])
             (.lit (.bool false))) [.return_ 0x0400 (.var n%"own")] [],
-        .let_ 0x05 n%"given" (.call n%"TheComputedValueOf" [.var n%"use", .var n%"name"]),
+        .let_ 0x05 n%"given" (.call n%"TheValueThatCountsFor" [.var n%"use", .var n%"name"]),
         .if_ 0x06 (.is (.var n%"given") (.lit (.enum n%"auto"))) [.return_ 0x0600 (.var n%"own")] [],
         .return_ 0x07 (.var n%"given")] }
 
@@ -520,17 +500,20 @@ def «DoesTheSizeOfAUseElementDisableRendering» : Alg :=
                 (.call n%"IsAnSVGElementNamedOneOf"
                   [.var n%"root", .list [.lit (.string u%"svg"), .lit (.string u%"symbol")]])
                 (.lit (.bool false))]) [.return_ 0x0200 (.lit (.bool false))] [],
-        .if_ 0x03
-          (.or
-            [
-              .is
-                (.call n%"IsZeroLength"
-                  [.call n%"TheComputedValueOf" [.var n%"use", .lit (.string u%"width")]])
-                (.lit (.bool true)),
-              .is
-                (.call n%"IsZeroLength"
-                  [.call n%"TheComputedValueOf" [.var n%"use", .lit (.string u%"height")]])
-                (.lit (.bool true))]) [.return_ 0x0300 (.lit (.bool true))] [],
+        .forEach 0x03 n%"name" (.list [.lit (.string u%"width"), .lit (.string u%"height")])
+          [
+            .let_ 0x0301 n%"given" (.call n%"TheSpecifiedValueOf" [.var n%"use", .var n%"name"]),
+            .if_ 0x0302
+              (.and
+                [
+                  .not
+                    (.isOneOf (.var n%"given")
+                      [
+                        .lit (.enum n%"not specified"),
+                        .lit (.enum n%"failure"),
+                        .lit (.enum n%"auto")]),
+                  .is (.call n%"IsZeroLength" [.var n%"given"]) (.lit (.bool true))])
+              [.return_ 0x030200 (.lit (.bool true))] []],
         .return_ 0x04 (.lit (.bool false))] }
 
 def «TheReferenceOfAUseElement» : Alg :=
@@ -1013,6 +996,27 @@ def «UseTheStyleSheetsOf» : Alg :=
               (.call n%"TheStyleSheetsOfAnExternalDocument" [.var n%"document"])],
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 
+def «TheStyleSheetsForTheShadowTreeOfAUse» : Alg :=
+  { id := n%"TheStyleSheetsForTheShadowTreeOfAUse",
+    clause := n%"UseStyleInheritance",
+    params := [{ name := n%"root" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"document" (.field (.var n%"root") n%"node document"),
+        .forEach 0x02 n%"node" (.field (.var n%"root") n%"children")
+          [
+            .if_ 0x0201
+              (.and
+                [
+                  .is (.call n%"IsAnSVGElement" [.var n%"node"]) (.lit (.bool true)),
+                  .not
+                    (.is (.field (.var n%"node") n%"corresponding element") (.lit (.enum n%"none")))])
+              [
+                .set 0x020100 (.var n%"document")
+                  (.field (.field (.var n%"node") n%"corresponding element") n%"node document")] []],
+        .return_ 0x03 (.call n%"TheStyleSheetsOfATree" [.var n%"document", .lit (.math 0 1)])] }
+
 def «TheStyleSheetsOfAnExternalDocument» : Alg :=
   { id := n%"TheStyleSheetsOfAnExternalDocument",
     clause := n%"UseStyleInheritance",
@@ -1289,7 +1293,7 @@ def «TheUsedDisplayOf» : Alg :=
         .if_ 0x03
           (.is (.call n%"IsExcludedByConditionalProcessing" [.var n%"element"]) (.lit (.bool true)))
           [.return_ 0x0300 (.lit (.enum n%"none"))] [],
-        .return_ 0x04 (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"display")])] }
+        .return_ 0x04 (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"display")])] }
 
 def «IsExcludedByConditionalProcessing» : Alg :=
   { id := n%"IsExcludedByConditionalProcessing",

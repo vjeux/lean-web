@@ -389,6 +389,35 @@ def «TheInitialArgumentOf» : Alg :=
               .lit (.string u%"saturate")]) [.return_ 0x0400 (.lit (.math 1 1))] [],
         .return_ 0x05 (.lit (.math 0 1))] }
 
+def «TheComputedFilters» : Alg :=
+  { id := n%"TheComputedFilters",
+    clause := n%"computed-values-of-filter-functions",
+    params := [{ name := n%"value" }, { name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.isA (.var n%"value") (.kind .list))) [.return_ 0x0100 (.var n%"value")] [],
+        .let_ 0x02 n%"out" (.list []),
+        .forEach 0x03 n%"one" (.var n%"value")
+          [
+            .if_ 0x0301 (.isA (.var n%"one") (.record n%"filter function"))
+              [
+                .act 0x030100 .append
+                  [
+                    .record n%"filter function" [n%"name", n%"arguments"]
+                      [
+                        .field (.var n%"one") n%"name",
+                        .list
+                          [
+                            .call n%"TheComputedArgumentOf"
+                              [
+                                .field (.var n%"one") n%"name",
+                                .call n%"ItemAt"
+                                  [.field (.var n%"one") n%"arguments", .lit (.math 0 1)],
+                                .var n%"element"]]],
+                    .var n%"out"]] [.act 0x030100 .append [.var n%"one", .var n%"out"]]],
+        .return_ 0x04 (.var n%"out")] }
+
 def «TheComputedArgumentOf» : Alg :=
   { id := n%"TheComputedArgumentOf",
     clause := n%"computed-values-of-filter-functions",
@@ -422,7 +451,11 @@ def «TheComputedArgumentOf» : Alg :=
           [.return_ 0x0500 (.call n%"TheNumberOfAPercentage" [.var n%"value"])] [],
         .let_ 0x06 n%"color" (.field (.var n%"value") n%"color"),
         .if_ 0x07 (.is (.var n%"color") (.lit (.enum n%"left out")))
-          [.set 0x0700 (.var n%"color") (.lit (.enum n%"currentcolor"))] [],
+          [.set 0x0700 (.var n%"color") (.lit (.enum n%"currentcolor"))]
+          [
+            .set 0x0700 (.var n%"color")
+              (.call n%"TheComputedColorOrOpacity"
+                [.var n%"color", .var n%"element", .lit (.string u%"flood-color")])],
         .return_ 0x08
           (.record n%"Record" [n%"color", n%"offset-x", n%"offset-y", n%"blur"]
             [

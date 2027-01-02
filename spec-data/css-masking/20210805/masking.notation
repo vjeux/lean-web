@@ -8,7 +8,7 @@ prose the-clip-path: Specifies a basic shape or references a clipPath element to
 
   operation TheClippingPathOf(element)
     let value = TheComputedValueOf(element, "clip-path")
-    if value is ~none~ then return ~none~
+    if value[0] is ~none~ then return ~none~
     if TheURLOfAURLFunction(value) is ~no url~ then return TheClippingPathOfAShape(value, element)
     let clip = TheClipPathOf(element)
     if clip is ~none~ then return ~none~
@@ -24,7 +24,7 @@ prose ClipPathElement: A clipPath element can contain path elements, text elemen
 prose the-clip-path: If the URI reference is not valid (e.g it points to an object that doesn't exist or the object is not a clipPath element), no clipping is applied.
 
   operation TheClipPathOf(element)
-    if TheComputedValueOf(element, "clip-path") is ~none~ then return ~none~
+    if TheSingleValueOf(element, "clip-path") is ~none~ then return ~none~
     let clip = TheResourceThatAPropertyNeeds(element, "clip-path")
     if clip is one of (~none~, ~unresolved~, ~invalid~) then return ~none~
     return clip
@@ -37,7 +37,7 @@ prose the-clip-path: If specified in combination with a <basic-shape> it provide
     for each one in values
       if one is one of (~border-box~, ~padding-box~, ~content-box~, ~margin-box~, ~fill-box~, ~stroke-box~, ~view-box~) then set name = one else set shape = one
     if shape is ~none~ then return TheShapeOfAReferenceBox(element, name)
-    let path = ThePathOfABasicShape(shape, TheReferenceBoxOf(element, name), element)
+    let path = ThePathOfABasicShape(shape, TheReferenceBoxOf(element, name))
     return TheShapeOfAPath(path, TheFillRuleOfABasicShape(shape))
 
 prose the-clip-path: If specified by itself, uses the edges of the specified box, including any corner shaping (e.g. defined by border-radius ), as clipping path. See also “Shapes from box values”.
@@ -124,7 +124,7 @@ helper ClipPathElement: what the `clip-path` of a `clipPath` or of one of its ch
 
   operation TheClipOfAPartOfAClipPath(part, element, seen)
     let value = TheComputedValueOf(part, "clip-path")
-    if value is ~none~ then return ~none~
+    if value[0] is ~none~ then return ~none~
     if TheURLOfAURLFunction(value) is ~no url~ then return TheClippingPathOfAShape(value, element)
     let clip = TheClipPathOf(part)
     if clip is ~none~ or seen contains clip then return ~none~
@@ -392,7 +392,7 @@ prose the-mask-border-source: mask-border-source and mask-image can be specified
 prose the-clip-path: A computed value of other than none results in the creation of a stacking context the same way that CSS opacity does for values other than 1.
 
   operation DoesMaskingEstablishAStackingContext(element)
-    if TheComputedValueOf(element, "clip-path") is not ~none~ or IsMasked(element) is true then return true
+    if TheSingleValueOf(element, "clip-path") is not ~none~ or IsMasked(element) is true then return true
     return false
 
 prose priv-sec: User agents must use the potentially CORS-enabled fetch method defined by the specification for all <mask-source>, <clip-source> and <image> values on the mask-image, mask-border-source and clip-path properties. When fetching, user agents must use “Anonymous” mode, set the referrer source to the stylesheet's URL and set the origin to the URL of the containing document. If this results in network errors, the effect is as if the value none had been specified.

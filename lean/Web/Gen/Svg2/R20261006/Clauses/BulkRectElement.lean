@@ -24,32 +24,36 @@ def «TheUsedValuesOfRxAndRy» : Alg :=
             .if_ 0x0201 (.is (.call n%"TheComputedRyOf" [.var n%"element"]) (.lit (.enum n%"auto")))
               [
                 .let_ 0x020100 n%"rx"
-                  (.call n%"ResolvedAgainst"
+                  (.call n%"ResolvedToUserUnits"
                     [
                       .call n%"TheComputedRxOf" [.var n%"element"],
-                      .call n%"TheUsedWidthOf" [.var n%"element"]]),
+                      .var n%"element",
+                      .lit (.string u%"rx")]),
                 .let_ 0x020100 n%"ry" (.var n%"rx")]
               [
                 .if_ 0x0202
                   (.is (.call n%"TheComputedRxOf" [.var n%"element"]) (.lit (.enum n%"auto")))
                   [
                     .let_ 0x020200 n%"ry"
-                      (.call n%"ResolvedAgainst"
+                      (.call n%"ResolvedToUserUnits"
                         [
                           .call n%"TheComputedRyOf" [.var n%"element"],
-                          .call n%"TheUsedHeightOf" [.var n%"element"]]),
+                          .var n%"element",
+                          .lit (.string u%"ry")]),
                     .let_ 0x020200 n%"rx" (.var n%"ry")]
                   [
                     .let_ 0x020300 n%"rx"
-                      (.call n%"ResolvedAgainst"
+                      (.call n%"ResolvedToUserUnits"
                         [
                           .call n%"TheComputedRxOf" [.var n%"element"],
-                          .call n%"TheUsedWidthOf" [.var n%"element"]]),
+                          .var n%"element",
+                          .lit (.string u%"rx")]),
                     .let_ 0x020300 n%"ry"
-                      (.call n%"ResolvedAgainst"
+                      (.call n%"ResolvedToUserUnits"
                         [
                           .call n%"TheComputedRyOf" [.var n%"element"],
-                          .call n%"TheUsedHeightOf" [.var n%"element"]])]]],
+                          .var n%"element",
+                          .lit (.string u%"ry")])]]],
         .if_ 0x0301
           (.compare .gt (.var n%"rx")
             (.prim .div [.call n%"TheUsedWidthOf" [.var n%"element"], .lit (.math 2 1)]))

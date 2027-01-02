@@ -13,6 +13,9 @@ prose TermUserUnits: All SVG content is drawn inside SVG viewports. Every SVG vi
 
   operation InUserUnits(length, element, direction)
     if IsAPercentage(length) is true then return ThePercentageOfTheViewport(length, element, direction)
+    if length is a math function then
+      note "“the value to use must be the percentage, in user units, of the width parameter” also where the percentage is in a calculation (§4.2, CSS Values 4, 10.11)."
+      return TheLengthInPixelsOf(TheComputedValueOfAMathFunction(length, element, null, TheUserUnits(ThePercentageOfTheViewport(PercentageOf(100), element, direction))), element)
     return TheLengthInPixelsOf(length, element)
 
 prose TermInitialViewport: The initial viewport is a top-level SVG viewport that establishes a mapping between the coordinate system used by the containing environment (for example, CSS pixels in web browsers) and user units. Establishing an initial viewport is described in more detail in The initial viewport.
@@ -470,6 +473,7 @@ prose Definitions: Any element type that is never directly rendered, regardless 
 
   operation IsANeverRenderedElement(element)
     if IsAnSVGElementNamedOneOf(element, « "clipPath", "defs", "desc", "linearGradient", "marker", "mask", "metadata", "pattern", "radialGradient", "script", "style", "title" ») is true then return true
+    if IsNeverRenderedForItsFilters(element) is true then return true
     if IsAnSVGElementNamed(element, "symbol") is false then return false
     if IsTheInstanceRootOfItsTree(element) is true then return false else return true
 
@@ -615,7 +619,7 @@ prose EstablishingStackingContex: A new stacking context must be established at 
   operation EstablishesAStackingContext(element)
     if IsTheOutermostSVGElement(element) is true then return true
     if IsAnSVGElementNamedOneOf(element, « "foreignObject", "image", "marker", "mask", "pattern", "symbol", "use" ») is true then return true
-    if IsAnSVGElementNamed(element, "svg") is true and TheComputedValueOf(element, "overflow") is not ~visible~ then return true
+    if IsAnSVGElementNamed(element, "svg") is true and TheComputedValueOf(element, "overflow-x") is not ~visible~ then return true
     if TheComputedValueOf(element, "clip") is not ~auto~ and DoesClipApplyTo(element) is true then return true
     if DoesMaskingEstablishAStackingContext(element) is true or TheComputedValueOf(element, "filter") is not ~none~ then return true
     if TheComputedValueOf(element, "opacity") is not 1 then return true
@@ -643,7 +647,7 @@ prose Grouping: filters and other effects that modify the group canvas are appli
   operation TheGroupAfterItsEffects(element, contents)
     let result = contents
     if element is ~none~ then return result
-    set result = FilteredBy(TheComputedValueOf(element, "filter"), result, element)
+    set result = FilteredBy(TheFiltersOf(element, "filter"), result, element)
     set result = ClippedBy(result, element)
     set result = MaskedBy(result, element)
     if DoesOpacityApplyTo(element) is false then return result
@@ -747,7 +751,8 @@ prose OverflowAndClipProperties: For those elements to which the overflow proper
 prose OverflowAndClipProperties: Within SVG content, the value auto implies that all rendered content for child elements must be visible, either through a scrolling mechanism, or by rendering with no clip. For elements where the value of scroll results in a scrolling mechanism being used by the user agent, then a value of auto may be treated as scroll. If the user agent has no scrolling mechanism, the content would not be clipped, or the value 'scroll' is treated as hidden, then the value auto must be treated as visible
 
   operation TheUsedOverflowOf(element)
-    let value = TheComputedValueOf(element, "overflow")
+    note "No browser clips one axis alone, and the first one counts."
+    let value = TheComputedValueOf(element, "overflow-x")
     if value is ~auto~ then return ~visible~
     if value is ~scroll~ and CanScroll(element) is false then return ~hidden~
     return value

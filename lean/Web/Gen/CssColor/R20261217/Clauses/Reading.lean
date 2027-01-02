@@ -1048,6 +1048,35 @@ def «TheComputedOpacityFor» : Alg :=
           (.prim .clamp
             [.call n%"TheOpacityFor" [.var n%"value"], .lit (.math 0 1), .lit (.math 1 1)])] }
 
+def «TheComputedColorOrOpacity» : Alg :=
+  { id := n%"TheComputedColorOrOpacity",
+    clause := n%"transparency",
+    params := [{ name := n%"value" }, { name := n%"element" }, { name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"EndsWith" [.var n%"property", .lit (.string u%"opacity")])
+            (.lit (.bool true)))
+          [.return_ 0x0100 (.call n%"TheComputedOpacityFor" [.var n%"value"])] [],
+        .if_ 0x02
+          (.or
+            [
+              .is (.var n%"value") (.lit (.enum n%"currentcolor")),
+              .and [.isA (.var n%"value") (.kind .record), .hasField (.var n%"value") n%"space"]])
+          [.let_ 0x0200 n%"color" (.var n%"value")]
+          [.let_ 0x0200 n%"color" (.call n%"TheColorFor" [.var n%"value"])],
+        .let_ 0x03 n%"computed" (.call n%"TheComputedColorOf" [.var n%"color", .var n%"element"]),
+        .if_ 0x04
+          (.and
+            [
+              .is (.var n%"property") (.lit (.string u%"color")),
+              .is (.var n%"computed") (.lit (.enum n%"currentcolor"))])
+          [
+            .return_ 0x0400
+              (.call n%"TheInheritedValueOf" [.var n%"element", .lit (.string u%"color")])] [],
+        .return_ 0x05 (.var n%"computed")] }
+
 def «TheSpaceOfAnImage» : Alg :=
   { id := n%"TheSpaceOfAnImage",
     clause := n%"tagged-image",

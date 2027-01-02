@@ -31,7 +31,7 @@ prose backdrop-root: A Backdrop Root is formed, anywhere in the document, by an 
   operation IsABackdropRoot(element)
     if element is DocumentElement(element.[[node document]]) then return true
     if TheComputedValueOf(element, "filter") is not ~none~ or TheComputedValueOf(element, "backdrop-filter") is not ~none~ then return true
-    if TheComputedValueOf(element, "opacity") < 1 or TheComputedValueOf(element, "mix-blend-mode") is not "normal" then return true
+    if TheComputedValueOf(element, "opacity") < 1 or TheBlendModeOf(element) is not "normal" then return true
     if DoesMaskingEstablishAStackingContext(element) is true then return true
     return WillChangeSomethingThatMakesABackdropRoot(element)
 
@@ -48,7 +48,7 @@ prose backdrop-filter-operation: The first filter function or filter reference i
 
   operation TheFilteredBackdrop(element, backdrop)
     let region = TheBorderBoxOnTheScreen(element)
-    return APictureWithFilters(backdrop, TheComputedValueOf(element, "backdrop-filter"), region, element, "mirror")
+    return APictureWithFilters(backdrop, TheFiltersOf(element, "backdrop-filter"), region, element, "mirror")
 
 helper backdrop-filter-operation: “the border box of element B”; of an element of SVG its object bounding box
 

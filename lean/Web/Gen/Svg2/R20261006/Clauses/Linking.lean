@@ -88,9 +88,18 @@ def «TheURLOfAURLFunction» : Alg :=
     body := .steps
       [
         .if_ 0x01
+          (.and
+            [
+              .isA (.var n%"value") (.kind .list),
+              .not (.is (.call n%"HasNoItems" [.var n%"value"]) (.lit (.bool true)))])
+          [
+            .return_ 0x0100
+              (.call n%"TheURLOfAURLFunction" [.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)]])]
+          [],
+        .if_ 0x02
           (.and [.isA (.var n%"value") (.kind .record), .hasField (.var n%"value") n%"url function"])
-          [.return_ 0x0100 (.field (.var n%"value") n%"url function")] [],
-        .return_ 0x02 (.lit (.enum n%"no url"))] }
+          [.return_ 0x0200 (.field (.var n%"value") n%"url function")] [],
+        .return_ 0x03 (.lit (.enum n%"no url"))] }
 
 def «IsAReferenceInAFunction» : Alg :=
   { id := n%"IsAReferenceInAFunction",

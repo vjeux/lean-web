@@ -103,7 +103,7 @@ helper color-syntax: whether a value of a property is a color, not a keyword of 
   operation IsACSSColor(value)
     if value is ~currentcolor~ then return true
     if value is a Record and value has field [[space]] then return true
-    if value is a Record and value has field [[name]] and value has no field [[arguments]] then return true
+    if value is a system color then return true
     return false
 
 # Numbers.

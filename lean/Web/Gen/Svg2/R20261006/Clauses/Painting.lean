@@ -15,22 +15,130 @@ def «ThePaintOf» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"value" (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"]),
-        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"none")))
-          [.return_ 0x0200 (.record n%"Record" [n%"kind"] [.lit (.enum n%"none")])] [],
-        .if_ 0x03
-          (.isOneOf (.var n%"value")
+        .let_ 0x02 n%"first" (.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)]),
+        .if_ 0x03 (.is (.var n%"first") (.lit (.enum n%"none")))
+          [.return_ 0x0300 (.record n%"Record" [n%"kind"] [.lit (.enum n%"none")])] [],
+        .if_ 0x04
+          (.isOneOf (.var n%"first")
             [.lit (.enum n%"context-fill"), .lit (.enum n%"context-stroke")])
           [
-            .return_ 0x0300
-              (.call n%"ThePaintOfTheContextElement" [.var n%"element", .var n%"value"])] [],
-        .if_ 0x04 (.is (.call n%"IsACSSColor" [.var n%"value"]) (.lit (.bool true)))
-          [
             .return_ 0x0400
+              (.call n%"ThePaintOfTheContextElement" [.var n%"element", .var n%"first"])] [],
+        .if_ 0x05 (.is (.call n%"IsACSSColor" [.var n%"first"]) (.lit (.bool true)))
+          [
+            .return_ 0x0500
               (.record n%"Record" [n%"kind", n%"color"]
-                [.lit (.enum n%"color"), .call n%"ResolvedColor" [.var n%"value", .var n%"element"]])]
+                [.lit (.enum n%"color"), .call n%"ResolvedColor" [.var n%"first", .var n%"element"]])]
           [],
-        .return_ 0x05
+        .return_ 0x06
           (.call n%"ThePaintOfAReference" [.var n%"element", .var n%"name", .var n%"value"])] }
+
+def «TheComputedValueOfAnSVGProperty» : Alg :=
+  { id := n%"TheComputedValueOfAnSVGProperty",
+    clause := n%"SpecifyingPaint",
+    params := [{ name := n%"value" }, { name := n%"element" }, { name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.var n%"property") [.lit (.string u%"fill"), .lit (.string u%"stroke")])
+          [
+            .let_ 0x0101 n%"parts" (.var n%"value"),
+            .if_ 0x0102 (.not (.isA (.var n%"value") (.kind .list)))
+              [.set 0x010200 (.var n%"parts") (.list [.var n%"value"])] [],
+            .return_ 0x0103
+              (.call n%"MappedWith"
+                [
+                  .var n%"parts",
+                  .closure false [{ name := n%"one" }] [n%"element", n%"property"]
+                    [
+                      .return_ 0x010300
+                        (.call n%"TheComputedValueOfAPartOfAPaint"
+                          [.var n%"one", .var n%"element", .var n%"property"])]])] [],
+        .if_ 0x02 (.not (.is (.var n%"property") (.lit (.string u%"stroke-dasharray"))))
+          [
+            .return_ 0x0200
+              (.call n%"TheComputedLengthOfANumber"
+                [.var n%"value", .var n%"element", .var n%"property"])] [],
+        .if_ 0x03 (.not (.isA (.var n%"value") (.kind .list))) [.return_ 0x0300 (.var n%"value")] [],
+        .let_ 0x04 n%"out" (.list []),
+        .forEach 0x05 n%"item" (.var n%"value")
+          [
+            .let_ 0x0501 n%"numbers" (.var n%"item"),
+            .if_ 0x0502 (.not (.isA (.var n%"item") (.kind .list)))
+              [.set 0x050200 (.var n%"numbers") (.list [.var n%"item"])] [],
+            .forEach 0x0503 n%"one" (.var n%"numbers")
+              [
+                .act 0x050300 .append
+                  [
+                    .list
+                      [
+                        .call n%"TheComputedLengthOfANumber"
+                          [.var n%"one", .var n%"element", .var n%"property"]],
+                    .var n%"out"]]],
+        .return_ 0x06 (.var n%"out")] }
+
+def «TheComputedValueOfAPartOfAPaint» : Alg :=
+  { id := n%"TheComputedValueOfAPartOfAPaint",
+    clause := n%"SpecifyingPaint",
+    params := [{ name := n%"one" }, { name := n%"element" }, { name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .isA (.var n%"one") .string,
+              .isA (.var n%"one") (.record n%"hex"),
+              .isA (.var n%"one") (.record n%"color function"),
+              .is (.call n%"IsACSSColor" [.var n%"one"]) (.lit (.bool true))])
+          [
+            .return_ 0x0100
+              (.call n%"TheComputedColorOrOpacity"
+                [.var n%"one", .var n%"element", .var n%"property"])] [],
+        .return_ 0x02
+          (.call n%"TheComputedValueOfASpecifiedValue"
+            [.var n%"one", .var n%"element", .var n%"property"])] }
+
+def «TheComputedLengthOfANumber» : Alg :=
+  { id := n%"TheComputedLengthOfANumber",
+    clause := n%"StrokeWidth",
+    params := [{ name := n%"value" }, { name := n%"element" }, { name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"computed"
+          (.call n%"TheComputedValueOfASpecifiedValue"
+            [.var n%"value", .var n%"element", .var n%"property"]),
+        .if_ 0x02 (.isA (.var n%"computed") (.kind .mathematicalValue))
+          [.return_ 0x0200 (.call n%"TheUserUnits" [.var n%"computed"])] [],
+        .return_ 0x03 (.var n%"computed")] }
+
+def «TheSingleValueOf» : Alg :=
+  { id := n%"TheSingleValueOf",
+    clause := n%"SpecifyingPaint",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"TheSingleValueIn"
+            [.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"]])] }
+
+def «TheSingleValueIn» : Alg :=
+  { id := n%"TheSingleValueIn",
+    clause := n%"SpecifyingPaint",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .isA (.var n%"value") (.kind .list),
+              .compare .eq (.call n%"SizeOf" [.var n%"value"]) (.lit (.math 1 1))])
+          [.return_ 0x0100 (.call n%"ItemAt" [.var n%"value", .lit (.math 0 1)])] [],
+        .return_ 0x02 (.var n%"value")] }
 
 def «TheKindsOfPaint» : Alg :=
   { id := n%"TheKindsOfPaint",
@@ -105,15 +213,15 @@ def «TheFallbackPaintOf» : Alg :=
         .if_ 0x01
           (.or
             [
-              .not (.isA (.var n%"value") (.kind .record)),
-              .not (.hasField (.var n%"value") n%"fallback"),
-              .is (.field (.var n%"value") n%"fallback") (.lit (.enum n%"none"))])
+              .compare .lt (.call n%"SizeOf" [.var n%"value"]) (.lit (.math 2 1)),
+              .is (.call n%"ItemAt" [.var n%"value", .lit (.math 1 1)]) (.lit (.enum n%"none"))])
           [.return_ 0x0100 (.record n%"Record" [n%"kind"] [.lit (.enum n%"none")])] [],
         .return_ 0x02
           (.record n%"Record" [n%"kind", n%"color"]
             [
               .lit (.enum n%"color"),
-              .call n%"ResolvedColor" [.field (.var n%"value") n%"fallback", .var n%"element"]])] }
+              .call n%"ResolvedColor"
+                [.call n%"ItemAt" [.var n%"value", .lit (.math 1 1)], .var n%"element"]])] }
 
 def «TheContextElementOf» : Alg :=
   { id := n%"TheContextElementOf",
@@ -442,7 +550,10 @@ def «TheEvenNumberOfDashesOf» : Alg :=
                 .call n%"ADashOfTheAuthor"
                   [
                     .call n%"InUserUnits"
-                      [.var n%"one", .var n%"element", .lit (.enum n%"unspecified")],
+                      [
+                        .call n%"ItemAt" [.var n%"one", .lit (.math 0 1)],
+                        .var n%"element",
+                        .lit (.enum n%"unspecified")],
                     .var n%"element"],
                 .var n%"dashes"]],
         .if_ 0x05
@@ -966,8 +1077,7 @@ def «ACloneForAMarker» : Alg :=
         .set 0x06 (.field (.var n%"copy") n%"system on the shape")
           (.call n%"TheSystemOfAMarker"
             [.var n%"one", .var n%"element", .lit (.enum n%"the contents")]),
-        .set 0x07 (.field (.var n%"copy") n%"computed style")
-          (.call n%"TheComputedStyleOf" [.var n%"marker"]),
+        .set 0x07 (.field (.var n%"copy") n%"element with its style") (.var n%"marker"),
         .return_ 0x08 (.var n%"copy")] }
 
 def «TheElementToInheritFrom» : Alg :=
@@ -1015,10 +1125,13 @@ def «ThePaintOrderOf» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"given"
-          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"paint-order")]),
+          (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"paint-order")]),
         .let_ 0x02 n%"order" (.list []),
-        .if_ 0x03 (.not (.is (.var n%"given") (.lit (.enum n%"normal"))))
-          [.set 0x0300 (.var n%"order") (.call n%"CloneOf" [.var n%"given"])] [],
+        .if_ 0x03 (.isA (.var n%"given") (.kind .list))
+          [.set 0x0300 (.var n%"order") (.call n%"CloneOf" [.var n%"given"])]
+          [
+            .if_ 0x0300 (.not (.is (.var n%"given") (.lit (.enum n%"normal"))))
+              [.set 0x030000 (.var n%"order") (.list [.var n%"given"])] []],
         .forEach 0x04 n%"kind"
           (.list [.lit (.enum n%"fill"), .lit (.enum n%"stroke"), .lit (.enum n%"markers")])
           [
@@ -2186,7 +2299,7 @@ def «TheConcreteObjectOf» : Alg :=
             [
               .call n%"TheIntrinsicDimensionsOfAnImage" [.var n%"image"],
               .call n%"ThePositioningRectangleOf" [.var n%"element"],
-              .call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"object-fit")],
+              .call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"object-fit")],
               .call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"object-position")]])] }
 
 def «TheContainingBlockOfAForeignObject» : Alg :=
@@ -3417,7 +3530,7 @@ def «IsOnTheFill» : Alg :=
           (.and
             [
               .isOneOf (.var n%"value") [.lit (.enum n%"visiblepainted"), .lit (.enum n%"painted")],
-              .is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"fill")])
+              .is (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"fill")])
                 (.lit (.enum n%"none"))]) [.return_ 0x0100 (.lit (.bool false))] [],
         .let_ 0x02 n%"shape" (.call n%"TheFilledShapeOf" [.var n%"element"]),
         .return_ 0x03
@@ -3435,7 +3548,7 @@ def «IsOnTheStroke» : Alg :=
           (.and
             [
               .isOneOf (.var n%"value") [.lit (.enum n%"visiblepainted"), .lit (.enum n%"painted")],
-              .is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"stroke")])
+              .is (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"stroke")])
                 (.lit (.enum n%"none"))]) [.return_ 0x0100 (.lit (.bool false))] [],
         .return_ 0x02
           (.call n%"IsInTheShape" [.call n%"TheStrokeShapeOf" [.var n%"element"], .var n%"place"])] }
@@ -3462,9 +3575,9 @@ def «IsATextHit» : Alg :=
           (.and
             [
               .isOneOf (.var n%"value") [.lit (.enum n%"visiblepainted"), .lit (.enum n%"painted")],
-              .is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"fill")])
+              .is (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"fill")])
                 (.lit (.enum n%"none")),
-              .is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"stroke")])
+              .is (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"stroke")])
                 (.lit (.enum n%"none"))]) [.return_ 0x0400 (.lit (.bool false))] [],
         .if_ 0x05 (.is (.var n%"value") (.lit (.enum n%"bounding-box")))
           [

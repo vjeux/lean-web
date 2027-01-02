@@ -450,11 +450,13 @@ prose css-legacy-value-alias: Some property values have legacy value aliases: at
       if word is null then #append(one, out) else #append(ANewTokenWithTheValue("ident-token", word), out)
     return out
 
-helper css-legacy-value-alias: the keyword that an old one stands for in a property, by the texts that say so: CSS Overflow 3 (3.1) and CSS Text 4 (7.5); null for any other
+helper css-legacy-value-alias: the keyword that an old one stands for in a property, by the texts that say so: CSS Overflow 3 (3.1), CSS Text 4 (7.5) and CSS Inline 3 (4.2.2.1); null for any other
 
   operation TheKeywordForALegacyOne(property, keyword)
     if keyword is "overlay" and StartsWith(property, "overflow") is true then return "auto"
     if keyword is "distribute" and property is "text-justify" then return "inter-character"
+    if property is one of ("dominant-baseline", "alignment-baseline") and keyword is "text-before-edge" then return "text-top"
+    if property is one of ("dominant-baseline", "alignment-baseline") and keyword is "text-after-edge" then return "text-bottom"
     return null
 
 prose aliasing: When the old property's value syntax is identical to that of the new property, the two names are aliased with an operation on par with case-mapping: at parse time, the old property is converted into the new property.

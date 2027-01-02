@@ -381,6 +381,15 @@ prose transparency: Opacity values outside the range [0,1] are not invalid, and 
   operation TheComputedOpacityFor(value)
     return #clamp(TheOpacityFor(value), 0, 1)
 
+helper transparency: the line *"Computed value"* of the properties with a color, “computed color, see resolving color values” (§3.1), and of those with an opacity, “specified number, clamped to the range [0,1]” (§3.2)
+
+  operation TheComputedColorOrOpacity(value, element, property)
+    if EndsWith(property, "opacity") is true then return TheComputedOpacityFor(value)
+    if value is ~currentcolor~ or value is a Record and value has field [[space]] then let color = value else let color = TheColorFor(value)
+    let computed = TheComputedColorOf(color, element)
+    if property is "color" and computed is ~currentcolor~ then return TheInheritedValueOf(element, "color")
+    return computed
+
 prose tagged-image: An tagged image is an image that is explicitly assigned a color profile, as defined by the image format. This is usually done by including an International Color Consortium (ICC) profile.
 
   operation TheSpaceOfAnImage(image)

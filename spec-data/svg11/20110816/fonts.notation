@@ -506,7 +506,7 @@ prose KernElements: Kern pairs identify pairs of glyphs within a single font who
 
   operation AreGlyphsKerned(first, second)
     for each name in « "font-family", "font-size", "font-style", "font-weight", "font-variant", "font-stretch", "font-size-adjust" »
-      if TheComputedValueOf(first, name) is not TheComputedValueOf(second, name) then return false
+      if AreEqualInCSS(TheComputedValueOf(first, name), TheComputedValueOf(second, name)) is false then return false
     return true
 
 # What the characters of Arabic join to (DerivedJoiningType.txt of the Unicode Character Database 18.0.0).

@@ -21,45 +21,46 @@ open Ecma Ecma.Notation
 def algs : NameMap Alg :=
   .node n%"TheThreeCoordinatesOf" «TheThreeCoordinatesOf»
     (.node n%"TheKernelUnitsOf" «TheKernelUnitsOf»
-      (.node n%"FeTurbulence" «FeTurbulence»
-        (.node n%"IsTainted" «IsTainted»
-          (.node n%"FeMerge" «FeMerge»
-            (.node n%"AnImage" «AnImage»
+      (.node n%"LightedImage" «LightedImage»
+        (.node n%"SetupSeed" «SetupSeed»
+          (.node n%"Lighted" «Lighted»
+            (.node n%"Blurred" «Blurred»
               (.node n%"FeTile" «FeTile»
                 (.node n%"Norm" «Norm» (.node n%"Lerp" «Lerp» .leaf .leaf) .leaf)
-                (.node n%"Noise2" «Noise2» .leaf .leaf))
-              (.node n%"FeFlood" «FeFlood»
-                (.node n%"FeBlend" «FeBlend» (.node n%"Blurred" «Blurred» .leaf .leaf) .leaf)
-                (.node n%"FeImage" «FeImage» .leaf .leaf)))
-            (.node n%"Remapped" «Remapped»
-              (.node n%"HasNoURL" «HasNoURL»
-                (.node n%"FeOffset" «FeOffset» (.node n%"Lighted" «Lighted» .leaf .leaf) .leaf)
-                (.node n%"InPixels" «InPixels» .leaf .leaf))
-              (.node n%"Convolved" «Convolved»
-                (.node n%"BlurredBy" «BlurredBy» (.node n%"Stitched" «Stitched» .leaf .leaf) .leaf)
-                (.node n%"InDegrees" «InDegrees» .leaf .leaf))))
-          (.node n%"TheOrderOf" «TheOrderOf»
-            (.node n%"AddFilters" «AddFilters»
-              (.node n%"TheSeedOf" «TheSeedOf»
-                (.node n%"TheSCurve" «TheSCurve» (.node n%"SetupSeed" «SetupSeed» .leaf .leaf) .leaf)
-                (.node n%"ABoxKernel" «ABoxKernel» .leaf .leaf))
-              (.node n%"ReadALight" «ReadALight»
-                (.node n%"NextRandom" «NextRandom» (.node n%"Arithmetic" «Arithmetic» .leaf .leaf)
-                  .leaf) (.node n%"TheDotWith" «TheDotWith» .leaf .leaf)))
-            (.node n%"TheInputsOf" «TheInputsOf»
-              (.node n%"ResampledTo" «ResampledTo»
-                (.node n%"FeComposite" «FeComposite» (.node n%"Turbulence" «Turbulence» .leaf .leaf)
-                  .leaf) (.node n%"TheInputFor" «TheInputFor» .leaf .leaf))
-              (.node n%"ClampedColor" «ClampedColor»
-                (.node n%"TheTargetOf" «TheTargetOf»
-                  (.node n%"TheKernelOf" «TheKernelOf» .leaf .leaf) .leaf)
-                (.node n%"FeMorphology" «FeMorphology» .leaf .leaf)))))
+                (.node n%"AnImage" «AnImage» (.node n%"Noise2" «Noise2» .leaf .leaf) .leaf))
+              (.node n%"FeImage" «FeImage»
+                (.node n%"FeFlood" «FeFlood» (.node n%"FeBlend" «FeBlend» .leaf .leaf) .leaf)
+                (.node n%"FeMerge" «FeMerge» .leaf .leaf)))
+            (.node n%"Stitched" «Stitched»
+              (.node n%"InPixels" «InPixels»
+                (.node n%"HasNoURL" «HasNoURL» (.node n%"FeOffset" «FeOffset» .leaf .leaf) .leaf)
+                (.node n%"Remapped" «Remapped» .leaf .leaf))
+              (.node n%"InDegrees" «InDegrees»
+                (.node n%"Convolved" «Convolved» (.node n%"BlurredBy" «BlurredBy» .leaf .leaf) .leaf)
+                (.node n%"IsTainted" «IsTainted» .leaf .leaf))))
+          (.node n%"Turbulence" «Turbulence»
+            (.node n%"Arithmetic" «Arithmetic»
+              (.node n%"ABoxKernel" «ABoxKernel»
+                (.node n%"TheSeedOf" «TheSeedOf» (.node n%"TheSCurve" «TheSCurve» .leaf .leaf) .leaf)
+                (.node n%"AddFilters" «AddFilters» .leaf .leaf))
+              (.node n%"TheDotWith" «TheDotWith»
+                (.node n%"ReadALight" «ReadALight» (.node n%"NextRandom" «NextRandom» .leaf .leaf)
+                  .leaf) (.node n%"TheOrderOf" «TheOrderOf» .leaf .leaf)))
+            (.node n%"TheKernelOf" «TheKernelOf»
+              (.node n%"TheInputFor" «TheInputFor»
+                (.node n%"ResampledTo" «ResampledTo»
+                  (.node n%"FeComposite" «FeComposite» .leaf .leaf) .leaf)
+                (.node n%"TheInputsOf" «TheInputsOf» .leaf .leaf))
+              (.node n%"FeMorphology" «FeMorphology»
+                (.node n%"ClampedColor" «ClampedColor»
+                  (.node n%"TheTargetOf" «TheTargetOf» .leaf .leaf) .leaf)
+                (.node n%"FeTurbulence" «FeTurbulence» .leaf .leaf)))))
         (.node n%"AWiderRectangle" «AWiderRectangle»
           (.node n%"TheSobelSumAt" «TheSobelSumAt»
             (.node n%"InFilterUnits" «InFilterUnits»
               (.node n%"TheMixtureOf" «TheMixtureOf»
-                (.node n%"TheDivisorOf" «TheDivisorOf»
-                  (.node n%"LightedImage" «LightedImage» .leaf .leaf) .leaf)
+                (.node n%"TheFiltersOf" «TheFiltersOf»
+                  (.node n%"TheDivisorOf" «TheDivisorOf» .leaf .leaf) .leaf)
                 (.node n%"FeColorMatrix" «FeColorMatrix» .leaf .leaf))
               (.node n%"TheGradientAt" «TheGradientAt»
                 (.node n%"TheEdgeModeOf" «TheEdgeModeOf»
@@ -93,7 +94,7 @@ def algs : NameMap Alg :=
                 (.node n%"TheDifferencesAt" «TheDifferencesAt»
                   (.node n%"TheColorMatrixOf" «TheColorMatrixOf» .leaf .leaf) .leaf)
                 (.node n%"TheHalfwayVector" «TheHalfwayVector» .leaf .leaf))))))
-      (.node n%"TheShadowOfAnImage" «TheShadowOfAnImage»
+      (.node n%"TheScalarProductOf" «TheScalarProductOf»
         (.node n%"TheGaussianKernel" «TheGaussianKernel»
           (.node n%"FeDisplacementMap" «FeDisplacementMap»
             (.node n%"TheStandardInput" «TheStandardInput»
@@ -124,54 +125,55 @@ def algs : NameMap Alg :=
                 (.node n%"IsAFilterPrimitive" «IsAFilterPrimitive»
                   (.node n%"InterpolateFilters" «InterpolateFilters» .leaf .leaf) .leaf)
                 (.node n%"RemappedWithAGamma" «RemappedWithAGamma» .leaf .leaf)))
-            (.node n%"TheKernelsForABlur" «TheKernelsForABlur»
-              (.node n%"TheGrayscaleMatrix" «TheGrayscaleMatrix»
-                (.node n%"TheFirstPixelAlong" «TheFirstPixelAlong»
-                  (.node n%"TheDefaultValuesOf" «TheDefaultValuesOf» .leaf .leaf) .leaf)
-                (.node n%"TheHueRotateMatrix" «TheHueRotateMatrix» .leaf .leaf))
-              (.node n%"TheNextIntegerFrom" «TheNextIntegerFrom»
-                (.node n%"TheLightingColorOf" «TheLightingColorOf»
-                  (.node n%"TheLengthOfAVector" «TheLengthOfAVector» .leaf .leaf) .leaf)
-                (.node n%"TheScalarProductOf" «TheScalarProductOf» .leaf .leaf)))))
-        (.node n%"TheRequestForAFilter" «TheRequestForAFilter»
-          (.node n%"TheConeOfASpotLight" «TheConeOfASpotLight»
-            (.node n%"ClippedToARectangle" «ClippedToARectangle»
-              (.node n%"TheUnpremultiplied" «TheUnpremultiplied»
-                (.node n%"TheSurfaceNormalAt" «TheSurfaceNormalAt»
-                  (.node n%"TheSpecularColorAt" «TheSpecularColorAt» .leaf .leaf) .leaf)
-                (.node n%"APictureWithFilters" «APictureWithFilters» .leaf .leaf))
-              (.node n%"InPixelsByAFontSize" «InPixelsByAFontSize»
-                (.node n%"FeComponentTransfer" «FeComponentTransfer»
-                  (.node n%"ConvertedToTheSpace" «ConvertedToTheSpace» .leaf .leaf) .leaf)
-                (.node n%"TheAxisOfASpotLight" «TheAxisOfASpotLight» .leaf .leaf)))
-            (.node n%"InterpolatedInATable" «InterpolatedInATable»
-              (.node n%"ThePixelOfAnImageAt" «ThePixelOfAnImageAt»
-                (.node n%"TheIdentityFunction" «TheIdentityFunction»
-                  (.node n%"TheDisplacedPixelAt" «TheDisplacedPixelAt» .leaf .leaf) .leaf)
-                (.node n%"TheSideOfASubregion" «TheSideOfASubregion» .leaf .leaf))
-              (.node n%"TheInitialArgumentOf" «TheInitialArgumentOf»
-                (.node n%"TheDefaultArgumentOf" «TheDefaultArgumentOf»
-                  (.node n%"IsAPrimitiveDisabled" «IsAPrimitiveDisabled» .leaf .leaf) .leaf)
-                (.node n%"TheRemappedComponent" «TheRemappedComponent» .leaf .leaf))))
-          (.node n%"ReadATransferFunction" «ReadATransferFunction»
-            (.node n%"AnAnimatedNumberOfTwo" «AnAnimatedNumberOfTwo»
-              (.node n%"TheTextOfAnAttribute" «TheTextOfAnAttribute»
-                (.node n%"TheSumOfTwoArguments" «TheSumOfTwoArguments»
-                  (.node n%"TheStitchedFrequency" «TheStitchedFrequency» .leaf .leaf) .leaf)
-                (.node n%"TheUnitVectorInSpace" «TheUnitVectorInSpace» .leaf .leaf))
-              (.node n%"InterpolatedAsANumber" «InterpolatedAsANumber»
-                (.node n%"InterpolatedAsALength" «InterpolatedAsALength»
-                  (.node n%"FeCompositeArithmetic" «FeCompositeArithmetic» .leaf .leaf) .leaf)
-                (.node n%"IsAMorphologyDisabled" «IsAMorphologyDisabled» .leaf .leaf)))
-            (.node n%"TheInitialFunctionsOf" «TheInitialFunctionsOf»
-              (.node n%"TheHeightOfTheSurface" «TheHeightOfTheSurface»
-                (.node n%"TheEffectOfAPrimitive" «TheEffectOfAPrimitive»
-                  (.node n%"TheComputedArgumentOf" «TheComputedArgumentOf» .leaf .leaf) .leaf)
-                (.node n%"TheImageOfAFilterList" «TheImageOfAFilterList» .leaf .leaf))
+            (.node n%"TheHueRotateMatrix" «TheHueRotateMatrix»
+              (.node n%"TheFirstPixelAlong" «TheFirstPixelAlong»
+                (.node n%"TheDefaultValuesOf" «TheDefaultValuesOf»
+                  (.node n%"TheComputedFilters" «TheComputedFilters» .leaf .leaf) .leaf)
+                (.node n%"TheGrayscaleMatrix" «TheGrayscaleMatrix» .leaf .leaf))
+              (.node n%"TheLightingColorOf" «TheLightingColorOf»
+                (.node n%"TheLengthOfAVector" «TheLengthOfAVector»
+                  (.node n%"TheKernelsForABlur" «TheKernelsForABlur» .leaf .leaf) .leaf)
+                (.node n%"TheNextIntegerFrom" «TheNextIntegerFrom» .leaf .leaf)))))
+        (.node n%"TheRemappedComponent" «TheRemappedComponent»
+          (.node n%"TheAxisOfASpotLight" «TheAxisOfASpotLight»
+            (.node n%"APictureWithFilters" «APictureWithFilters»
+              (.node n%"TheSurfaceNormalAt" «TheSurfaceNormalAt»
+                (.node n%"TheSpecularColorAt" «TheSpecularColorAt»
+                  (.node n%"TheShadowOfAnImage" «TheShadowOfAnImage» .leaf .leaf) .leaf)
+                (.node n%"TheUnpremultiplied" «TheUnpremultiplied» .leaf .leaf))
+              (.node n%"FeComponentTransfer" «FeComponentTransfer»
+                (.node n%"ConvertedToTheSpace" «ConvertedToTheSpace»
+                  (.node n%"ClippedToARectangle" «ClippedToARectangle» .leaf .leaf) .leaf)
+                (.node n%"InPixelsByAFontSize" «InPixelsByAFontSize» .leaf .leaf)))
+            (.node n%"TheSideOfASubregion" «TheSideOfASubregion»
+              (.node n%"TheIdentityFunction" «TheIdentityFunction»
+                (.node n%"TheDisplacedPixelAt" «TheDisplacedPixelAt»
+                  (.node n%"TheConeOfASpotLight" «TheConeOfASpotLight» .leaf .leaf) .leaf)
+                (.node n%"ThePixelOfAnImageAt" «ThePixelOfAnImageAt» .leaf .leaf))
+              (.node n%"TheDefaultArgumentOf" «TheDefaultArgumentOf»
+                (.node n%"IsAPrimitiveDisabled" «IsAPrimitiveDisabled»
+                  (.node n%"InterpolatedInATable" «InterpolatedInATable» .leaf .leaf) .leaf)
+                (.node n%"TheInitialArgumentOf" «TheInitialArgumentOf» .leaf .leaf))))
+          (.node n%"IsAMorphologyDisabled" «IsAMorphologyDisabled»
+            (.node n%"TheUnitVectorInSpace" «TheUnitVectorInSpace»
+              (.node n%"TheSumOfTwoArguments" «TheSumOfTwoArguments»
+                (.node n%"TheStitchedFrequency" «TheStitchedFrequency»
+                  (.node n%"TheRequestForAFilter" «TheRequestForAFilter» .leaf .leaf) .leaf)
+                (.node n%"TheTextOfAnAttribute" «TheTextOfAnAttribute» .leaf .leaf))
+              (.node n%"InterpolatedAsALength" «InterpolatedAsALength»
+                (.node n%"FeCompositeArithmetic" «FeCompositeArithmetic»
+                  (.node n%"AnAnimatedNumberOfTwo" «AnAnimatedNumberOfTwo» .leaf .leaf) .leaf)
+                (.node n%"InterpolatedAsANumber" «InterpolatedAsANumber» .leaf .leaf)))
+            (.node n%"TheImageOfAFilterList" «TheImageOfAFilterList»
+              (.node n%"TheEffectOfAPrimitive" «TheEffectOfAPrimitive»
+                (.node n%"TheComputedArgumentOf" «TheComputedArgumentOf»
+                  (.node n%"ReadATransferFunction" «ReadATransferFunction» .leaf .leaf) .leaf)
+                (.node n%"TheHeightOfTheSurface" «TheHeightOfTheSurface» .leaf .leaf))
               (.node n%"ThePixelBeyondTheEdge" «ThePixelBeyondTheEdge»
-                (.node n%"ThePixelBetweenPixels" «ThePixelBetweenPixels» .leaf .leaf)
+                (.node n%"ThePixelBetweenPixels" «ThePixelBetweenPixels»
+                  (.node n%"TheInitialFunctionsOf" «TheInitialFunctionsOf» .leaf .leaf) .leaf)
                 (.node n%"TheResultOfAPrimitive" «TheResultOfAPrimitive» .leaf .leaf)))))))
-    (.node n%"get SVGFEColorMatrixElement.in1" «get SVGFEColorMatrixElement.in1»
+    (.node n%"TheFunctionsWithLengthsInPixels" «TheFunctionsWithLengthsInPixels»
       (.node n%"TheRegionOfAFilterElement" «TheRegionOfAFilterElement»
         (.node n%"TheExponentOfASpotLight" «TheExponentOfASpotLight»
           (.node n%"ThePictureInARectangle" «ThePictureInARectangle»
@@ -213,7 +215,7 @@ def algs : NameMap Alg :=
                   (.node n%"TheColorSpaceOfAPrimitive" «TheColorSpaceOfAPrimitive» .leaf .leaf)
                   .leaf)
                 (.node n%"TheLuminanceToAlphaMatrix" «TheLuminanceToAlphaMatrix» .leaf .leaf)))))
-        (.node n%"TheColorOfAFilteredPictureAt" «TheColorOfAFilteredPictureAt»
+        (.node n%"IsNeverRenderedForItsFilters" «IsNeverRenderedForItsFilters»
           (.node n%"TheResultOfAFilterFunction" «TheResultOfAFilterFunction»
             (.node n%"get SVGFEBlendElement.in2" «get SVGFEBlendElement.in2»
               (.node n%"TransformedByAColorMatrix" «TransformedByAColorMatrix»
@@ -237,168 +239,169 @@ def algs : NameMap Alg :=
                   (.node n%"get SVGFESpotLightElement.x" «get SVGFESpotLightElement.x» .leaf .leaf)
                   .leaf)
                 (.node n%"get SVGFilterElement.height" «get SVGFilterElement.height» .leaf .leaf))))
-          (.node n%"get SVGFECompositeElement.in2" «get SVGFECompositeElement.in2»
-            (.node n%"get SVGFEPointLightElement.x" «get SVGFEPointLightElement.x»
-              (.node n%"get SVGFECompositeElement.k3" «get SVGFECompositeElement.k3»
-                (.node n%"get SVGFECompositeElement.k2" «get SVGFECompositeElement.k2»
-                  (.node n%"get SVGFECompositeElement.k1" «get SVGFECompositeElement.k1» .leaf .leaf)
+          (.node n%"get SVGFECompositeElement.in1" «get SVGFECompositeElement.in1»
+            (.node n%"get SVGFECompositeElement.k4" «get SVGFECompositeElement.k4»
+              (.node n%"get SVGFECompositeElement.k2" «get SVGFECompositeElement.k2»
+                (.node n%"get SVGFECompositeElement.k1" «get SVGFECompositeElement.k1»
+                  (.node n%"TheColorOfAFilteredPictureAt" «TheColorOfAFilteredPictureAt» .leaf .leaf)
                   .leaf)
-                (.node n%"get SVGFECompositeElement.k4" «get SVGFECompositeElement.k4» .leaf .leaf))
-              (.node n%"TheSystemOfAReferencedElement" «TheSystemOfAReferencedElement»
-                (.node n%"get SVGFEPointLightElement.z" «get SVGFEPointLightElement.z»
-                  (.node n%"get SVGFEPointLightElement.y" «get SVGFEPointLightElement.y» .leaf .leaf)
+                (.node n%"get SVGFECompositeElement.k3" «get SVGFECompositeElement.k3» .leaf .leaf))
+              (.node n%"get SVGFEPointLightElement.z" «get SVGFEPointLightElement.z»
+                (.node n%"get SVGFEPointLightElement.y" «get SVGFEPointLightElement.y»
+                  (.node n%"get SVGFEPointLightElement.x" «get SVGFEPointLightElement.x» .leaf .leaf)
                   .leaf)
-                (.node n%"get SVGFECompositeElement.in1" «get SVGFECompositeElement.in1» .leaf .leaf)))
-            (.node n%"TheConstantsOfAFilterInterface" «TheConstantsOfAFilterInterface»
-              (.node n%"get SVGFEMergeNodeElement.in1" «get SVGFEMergeNodeElement.in1»
-                (.node n%"get SVGFEDropShadowElement.dy" «get SVGFEDropShadowElement.dy»
-                  (.node n%"get SVGFEDropShadowElement.dx" «get SVGFEDropShadowElement.dx» .leaf
+                (.node n%"TheSystemOfAReferencedElement" «TheSystemOfAReferencedElement» .leaf .leaf)))
+            (.node n%"InterpolatedFunctionByFunction" «InterpolatedFunctionByFunction»
+              (.node n%"get SVGFEDropShadowElement.dy" «get SVGFEDropShadowElement.dy»
+                (.node n%"get SVGFEDropShadowElement.dx" «get SVGFEDropShadowElement.dx»
+                  (.node n%"get SVGFECompositeElement.in2" «get SVGFECompositeElement.in2» .leaf
                     .leaf) .leaf)
-                (.node n%"InterpolatedFunctionByFunction" «InterpolatedFunctionByFunction» .leaf
-                  .leaf))
-              (.node n%"IsTheDefaultSubregionTheUnionOf" «IsTheDefaultSubregionTheUnionOf»
-                (.node n%"get SVGFEMorphologyElement.in1" «get SVGFEMorphologyElement.in1»
-                  (.node n%"get SVGFEDropShadowElement.in1" «get SVGFEDropShadowElement.in1» .leaf
+                (.node n%"get SVGFEMergeNodeElement.in1" «get SVGFEMergeNodeElement.in1» .leaf .leaf))
+              (.node n%"get SVGFEMorphologyElement.in1" «get SVGFEMorphologyElement.in1»
+                (.node n%"get SVGFEDropShadowElement.in1" «get SVGFEDropShadowElement.in1»
+                  (.node n%"TheConstantsOfAFilterInterface" «TheConstantsOfAFilterInterface» .leaf
                     .leaf) .leaf)
-                (.node n%"TheFunctionsWithLengthsInPixels" «TheFunctionsWithLengthsInPixels» .leaf
+                (.node n%"IsTheDefaultSubregionTheUnionOf" «IsTheDefaultSubregionTheUnionOf» .leaf
                   .leaf))))))
-      (.node n%"SVGFEGaussianBlurElement.setStdDeviation" «SVGFEGaussianBlurElement.setStdDeviation»
-        (.node n%"get SVGFEMorphologyElement.operator" «get SVGFEMorphologyElement.operator»
-          (.node n%"HaveTheSameFunctionsInTheSameOrder" «HaveTheSameFunctionsInTheSameOrder»
-            (.node n%"get SVGFEColorMatrixElement.type" «get SVGFEColorMatrixElement.type»
-              (.node n%"TheAttributesOfTheFilterElements" «TheAttributesOfTheFilterElements»
-                (.node n%"get SVGFETurbulenceElement.type" «get SVGFETurbulenceElement.type»
-                  (.node n%"get SVGFETurbulenceElement.seed" «get SVGFETurbulenceElement.seed» .leaf
+      (.node n%"get SVGFEConvolveMatrixElement.edgeMode" «get SVGFEConvolveMatrixElement.edgeMode»
+        (.node n%"get SVGFEDisplacementMapElement.in2" «get SVGFEDisplacementMapElement.in2»
+          (.node n%"DoesAPropertyComputeToCurrentColor" «DoesAPropertyComputeToCurrentColor»
+            (.node n%"TheInterfacesOfTheFilterElements" «TheInterfacesOfTheFilterElements»
+              (.node n%"get SVGFETurbulenceElement.type" «get SVGFETurbulenceElement.type»
+                (.node n%"get SVGFETurbulenceElement.seed" «get SVGFETurbulenceElement.seed»
+                  (.node n%"get SVGFEColorMatrixElement.in1" «get SVGFEColorMatrixElement.in1» .leaf
                     .leaf) .leaf)
-                (.node n%"TheInterfacesOfTheFilterElements" «TheInterfacesOfTheFilterElements» .leaf
+                (.node n%"TheAttributesOfTheFilterElements" «TheAttributesOfTheFilterElements» .leaf
                   .leaf))
-              (.node n%"get SVGFEImageElement.crossOrigin" «get SVGFEImageElement.crossOrigin»
-                (.node n%"get SVGFilterElement.filterUnits" «get SVGFilterElement.filterUnits»
-                  (.node n%"get SVGFEGaussianBlurElement.in1" «get SVGFEGaussianBlurElement.in1»
+              (.node n%"get SVGFilterElement.filterUnits" «get SVGFilterElement.filterUnits»
+                (.node n%"get SVGFEGaussianBlurElement.in1" «get SVGFEGaussianBlurElement.in1»
+                  (.node n%"get SVGFEColorMatrixElement.type" «get SVGFEColorMatrixElement.type»
                     .leaf .leaf) .leaf)
-                (.node n%"DoesAPropertyComputeToCurrentColor" «DoesAPropertyComputeToCurrentColor»
+                (.node n%"get SVGFEImageElement.crossOrigin" «get SVGFEImageElement.crossOrigin»
                   .leaf .leaf)))
-            (.node n%"get SVGFEMorphologyElement.radiusY" «get SVGFEMorphologyElement.radiusY»
-              (.node n%"get SVGFEConvolveMatrixElement.in1" «get SVGFEConvolveMatrixElement.in1»
-                (.node n%"get SVGFECompositeElement.operator" «get SVGFECompositeElement.operator»
-                  (.node n%"get SVGFEColorMatrixElement.values" «get SVGFEColorMatrixElement.values»
+            (.node n%"get SVGFEMorphologyElement.radiusX" «get SVGFEMorphologyElement.radiusX»
+              (.node n%"get SVGFECompositeElement.operator" «get SVGFECompositeElement.operator»
+                (.node n%"get SVGFEColorMatrixElement.values" «get SVGFEColorMatrixElement.values»
+                  (.node n%"HaveTheSameFunctionsInTheSameOrder" «HaveTheSameFunctionsInTheSameOrder»
                     .leaf .leaf) .leaf)
-                (.node n%"get SVGFEMorphologyElement.radiusX" «get SVGFEMorphologyElement.radiusX»
+                (.node n%"get SVGFEConvolveMatrixElement.in1" «get SVGFEConvolveMatrixElement.in1»
                   .leaf .leaf))
-              (.node n%"get SVGFEDisplacementMapElement.in1" «get SVGFEDisplacementMapElement.in1»
-                (.node n%"get SVGFEDiffuseLightingElement.in1" «get SVGFEDiffuseLightingElement.in1»
-                  (.node n%"get SVGFEConvolveMatrixElement.bias"
-                    «get SVGFEConvolveMatrixElement.bias» .leaf .leaf) .leaf)
-                (.node n%"get SVGFEDisplacementMapElement.in2" «get SVGFEDisplacementMapElement.in2»
+              (.node n%"get SVGFEDiffuseLightingElement.in1" «get SVGFEDiffuseLightingElement.in1»
+                (.node n%"get SVGFEConvolveMatrixElement.bias" «get SVGFEConvolveMatrixElement.bias»
+                  (.node n%"get SVGFEMorphologyElement.radiusY" «get SVGFEMorphologyElement.radiusY»
+                    .leaf .leaf) .leaf)
+                (.node n%"get SVGFEDisplacementMapElement.in1" «get SVGFEDisplacementMapElement.in1»
                   .leaf .leaf))))
-          (.node n%"get SVGFEDisplacementMapElement.scale" «get SVGFEDisplacementMapElement.scale»
-            (.node n%"get SVGFEDistantLightElement.azimuth" «get SVGFEDistantLightElement.azimuth»
-              (.node n%"get SVGFESpotLightElement.pointsAtZ" «get SVGFESpotLightElement.pointsAtZ»
-                (.node n%"get SVGFESpotLightElement.pointsAtY" «get SVGFESpotLightElement.pointsAtY»
-                  (.node n%"get SVGFESpotLightElement.pointsAtX"
-                    «get SVGFESpotLightElement.pointsAtX» .leaf .leaf) .leaf)
-                (.node n%"get SVGFilterElement.primitiveUnits" «get SVGFilterElement.primitiveUnits»
+          (.node n%"get SVGFEConvolveMatrixElement.orderY" «get SVGFEConvolveMatrixElement.orderY»
+            (.node n%"get SVGFilterElement.primitiveUnits" «get SVGFilterElement.primitiveUnits»
+              (.node n%"get SVGFESpotLightElement.pointsAtY" «get SVGFESpotLightElement.pointsAtY»
+                (.node n%"get SVGFESpotLightElement.pointsAtX" «get SVGFESpotLightElement.pointsAtX»
+                  (.node n%"get SVGFEMorphologyElement.operator"
+                    «get SVGFEMorphologyElement.operator» .leaf .leaf) .leaf)
+                (.node n%"get SVGFESpotLightElement.pointsAtZ" «get SVGFESpotLightElement.pointsAtZ»
                   .leaf .leaf))
-              (.node n%"get SVGFEConvolveMatrixElement.orderX"
-                «get SVGFEConvolveMatrixElement.orderX»
-                (.node n%"get SVGFEComponentTransferElement.in1"
-                  «get SVGFEComponentTransferElement.in1»
-                  (.node n%"get SVGFESpecularLightingElement.in1"
-                    «get SVGFESpecularLightingElement.in1» .leaf .leaf) .leaf)
-                (.node n%"get SVGFEConvolveMatrixElement.orderY"
-                  «get SVGFEConvolveMatrixElement.orderY» .leaf .leaf)))
-            (.node n%"get SVGFEConvolveMatrixElement.targetX"
-              «get SVGFEConvolveMatrixElement.targetX»
-              (.node n%"SVGFEDropShadowElement.setStdDeviation"
-                «SVGFEDropShadowElement.setStdDeviation»
-                (.node n%"get SVGFETurbulenceElement.numOctaves"
-                  «get SVGFETurbulenceElement.numOctaves»
-                  (.node n%"get SVGFEGaussianBlurElement.edgeMode"
-                    «get SVGFEGaussianBlurElement.edgeMode» .leaf .leaf) .leaf)
-                (.node n%"get SVGFEConvolveMatrixElement.divisor"
-                  «get SVGFEConvolveMatrixElement.divisor» .leaf .leaf))
-              (.node n%"get SVGFETurbulenceElement.stitchTiles"
-                «get SVGFETurbulenceElement.stitchTiles»
-                (.node n%"get SVGFEDistantLightElement.elevation"
-                  «get SVGFEDistantLightElement.elevation»
-                  (.node n%"get SVGFEConvolveMatrixElement.targetY"
-                    «get SVGFEConvolveMatrixElement.targetY» .leaf .leaf) .leaf)
-                (.node n%"get SVGFEConvolveMatrixElement.edgeMode"
-                  «get SVGFEConvolveMatrixElement.edgeMode» .leaf .leaf)))))
-        (.node n%"get SVGComponentTransferFunctionElement.offset"
-          «get SVGComponentTransferFunctionElement.offset»
-          (.node n%"get SVGFESpotLightElement.specularExponent"
-            «get SVGFESpotLightElement.specularExponent»
-            (.node n%"get SVGFETurbulenceElement.baseFrequencyX"
-              «get SVGFETurbulenceElement.baseFrequencyX»
-              (.node n%"get SVGFEDropShadowElement.stdDeviationY"
-                «get SVGFEDropShadowElement.stdDeviationY»
-                (.node n%"get SVGFEDropShadowElement.stdDeviationX"
-                  «get SVGFEDropShadowElement.stdDeviationX»
-                  (.node n%"WithInitialFunctionsAppendedToTheShorter"
-                    «WithInitialFunctionsAppendedToTheShorter» .leaf .leaf) .leaf)
-                (.node n%"get SVGFEImageElement.preserveAspectRatio"
-                  «get SVGFEImageElement.preserveAspectRatio» .leaf .leaf))
-              (.node n%"get SVGFEGaussianBlurElement.stdDeviationX"
-                «get SVGFEGaussianBlurElement.stdDeviationX»
-                (.node n%"IsAContainingBlockForPositionedDescendants"
-                  «IsAContainingBlockForPositionedDescendants»
-                  (.node n%"get SVGFETurbulenceElement.baseFrequencyY"
-                    «get SVGFETurbulenceElement.baseFrequencyY» .leaf .leaf) .leaf)
-                (.node n%"get SVGFEGaussianBlurElement.stdDeviationY"
-                  «get SVGFEGaussianBlurElement.stdDeviationY» .leaf .leaf)))
-            (.node n%"get SVGComponentTransferFunctionElement.type"
-              «get SVGComponentTransferFunctionElement.type»
-              (.node n%"get SVGFEConvolveMatrixElement.kernelMatrix"
-                «get SVGFEConvolveMatrixElement.kernelMatrix»
-                (.node n%"get SVGFilterPrimitiveStandardAttributes.y"
-                  «get SVGFilterPrimitiveStandardAttributes.y»
-                  (.node n%"get SVGFilterPrimitiveStandardAttributes.x"
-                    «get SVGFilterPrimitiveStandardAttributes.x» .leaf .leaf) .leaf)
-                (.node n%"get SVGFESpotLightElement.limitingConeAngle"
-                  «get SVGFESpotLightElement.limitingConeAngle» .leaf .leaf))
-              (.node n%"get SVGComponentTransferFunctionElement.slope"
-                «get SVGComponentTransferFunctionElement.slope»
-                (.node n%"get SVGFEDiffuseLightingElement.surfaceScale"
-                  «get SVGFEDiffuseLightingElement.surfaceScale»
-                  (.node n%"get SVGFEConvolveMatrixElement.preserveAlpha"
-                    «get SVGFEConvolveMatrixElement.preserveAlpha» .leaf .leaf) .leaf)
-                (.node n%"get SVGFESpecularLightingElement.surfaceScale"
-                  «get SVGFESpecularLightingElement.surfaceScale» .leaf .leaf))))
-          (.node n%"get SVGComponentTransferFunctionElement.amplitude"
-            «get SVGComponentTransferFunctionElement.amplitude»
-            (.node n%"get SVGComponentTransferFunctionElement.exponent"
-              «get SVGComponentTransferFunctionElement.exponent»
-              (.node n%"get SVGFilterPrimitiveStandardAttributes.height"
-                «get SVGFilterPrimitiveStandardAttributes.height»
-                (.node n%"get SVGFEDiffuseLightingElement.diffuseConstant"
-                  «get SVGFEDiffuseLightingElement.diffuseConstant»
-                  (.node n%"get SVGFilterPrimitiveStandardAttributes.width"
-                    «get SVGFilterPrimitiveStandardAttributes.width» .leaf .leaf) .leaf)
-                (.node n%"get SVGFilterPrimitiveStandardAttributes.result"
-                  «get SVGFilterPrimitiveStandardAttributes.result» .leaf .leaf))
-              (.node n%"get SVGFEDisplacementMapElement.xChannelSelector"
-                «get SVGFEDisplacementMapElement.xChannelSelector»
-                (.node n%"get SVGFEConvolveMatrixElement.kernelUnitLengthY"
-                  «get SVGFEConvolveMatrixElement.kernelUnitLengthY»
-                  (.node n%"get SVGFEConvolveMatrixElement.kernelUnitLengthX"
-                    «get SVGFEConvolveMatrixElement.kernelUnitLengthX» .leaf .leaf) .leaf)
-                (.node n%"get SVGFEDisplacementMapElement.yChannelSelector"
-                  «get SVGFEDisplacementMapElement.yChannelSelector» .leaf .leaf)))
-            (.node n%"get SVGFESpecularLightingElement.specularExponent"
-              «get SVGFESpecularLightingElement.specularExponent»
-              (.node n%"get SVGFEDiffuseLightingElement.kernelUnitLengthY"
-                «get SVGFEDiffuseLightingElement.kernelUnitLengthY»
-                (.node n%"get SVGFEDiffuseLightingElement.kernelUnitLengthX"
-                  «get SVGFEDiffuseLightingElement.kernelUnitLengthX»
-                  (.node n%"get SVGComponentTransferFunctionElement.intercept"
-                    «get SVGComponentTransferFunctionElement.intercept» .leaf .leaf) .leaf)
-                (.node n%"get SVGFESpecularLightingElement.specularConstant"
-                  «get SVGFESpecularLightingElement.specularConstant» .leaf .leaf))
+              (.node n%"get SVGFEComponentTransferElement.in1"
+                «get SVGFEComponentTransferElement.in1»
+                (.node n%"get SVGFESpecularLightingElement.in1"
+                  «get SVGFESpecularLightingElement.in1»
+                  (.node n%"get SVGFEDistantLightElement.azimuth"
+                    «get SVGFEDistantLightElement.azimuth» .leaf .leaf) .leaf)
+                (.node n%"get SVGFEConvolveMatrixElement.orderX"
+                  «get SVGFEConvolveMatrixElement.orderX» .leaf .leaf)))
+            (.node n%"get SVGFEConvolveMatrixElement.divisor"
+              «get SVGFEConvolveMatrixElement.divisor»
+              (.node n%"get SVGFETurbulenceElement.numOctaves"
+                «get SVGFETurbulenceElement.numOctaves»
+                (.node n%"get SVGFEGaussianBlurElement.edgeMode"
+                  «get SVGFEGaussianBlurElement.edgeMode»
+                  (.node n%"get SVGFEDisplacementMapElement.scale"
+                    «get SVGFEDisplacementMapElement.scale» .leaf .leaf) .leaf)
+                (.node n%"SVGFEDropShadowElement.setStdDeviation"
+                  «SVGFEDropShadowElement.setStdDeviation» .leaf .leaf))
+              (.node n%"get SVGFEDistantLightElement.elevation"
+                «get SVGFEDistantLightElement.elevation»
+                (.node n%"get SVGFEConvolveMatrixElement.targetY"
+                  «get SVGFEConvolveMatrixElement.targetY»
+                  (.node n%"get SVGFEConvolveMatrixElement.targetX"
+                    «get SVGFEConvolveMatrixElement.targetX» .leaf .leaf) .leaf)
+                (.node n%"get SVGFETurbulenceElement.stitchTiles"
+                  «get SVGFETurbulenceElement.stitchTiles» .leaf .leaf)))))
+        (.node n%"get SVGFESpecularLightingElement.surfaceScale"
+          «get SVGFESpecularLightingElement.surfaceScale»
+          (.node n%"get SVGFEGaussianBlurElement.stdDeviationY"
+            «get SVGFEGaussianBlurElement.stdDeviationY»
+            (.node n%"get SVGFEImageElement.preserveAspectRatio"
+              «get SVGFEImageElement.preserveAspectRatio»
+              (.node n%"get SVGFEDropShadowElement.stdDeviationX"
+                «get SVGFEDropShadowElement.stdDeviationX»
+                (.node n%"WithInitialFunctionsAppendedToTheShorter"
+                  «WithInitialFunctionsAppendedToTheShorter»
+                  (.node n%"SVGFEGaussianBlurElement.setStdDeviation"
+                    «SVGFEGaussianBlurElement.setStdDeviation» .leaf .leaf) .leaf)
+                (.node n%"get SVGFEDropShadowElement.stdDeviationY"
+                  «get SVGFEDropShadowElement.stdDeviationY» .leaf .leaf))
+              (.node n%"IsAContainingBlockForPositionedDescendants"
+                «IsAContainingBlockForPositionedDescendants»
+                (.node n%"get SVGFETurbulenceElement.baseFrequencyY"
+                  «get SVGFETurbulenceElement.baseFrequencyY»
+                  (.node n%"get SVGFETurbulenceElement.baseFrequencyX"
+                    «get SVGFETurbulenceElement.baseFrequencyX» .leaf .leaf) .leaf)
+                (.node n%"get SVGFEGaussianBlurElement.stdDeviationX"
+                  «get SVGFEGaussianBlurElement.stdDeviationX» .leaf .leaf)))
+            (.node n%"get SVGFESpotLightElement.limitingConeAngle"
+              «get SVGFESpotLightElement.limitingConeAngle»
+              (.node n%"get SVGFilterPrimitiveStandardAttributes.y"
+                «get SVGFilterPrimitiveStandardAttributes.y»
+                (.node n%"get SVGFilterPrimitiveStandardAttributes.x"
+                  «get SVGFilterPrimitiveStandardAttributes.x»
+                  (.node n%"get SVGFESpotLightElement.specularExponent"
+                    «get SVGFESpotLightElement.specularExponent» .leaf .leaf) .leaf)
+                (.node n%"get SVGFEConvolveMatrixElement.kernelMatrix"
+                  «get SVGFEConvolveMatrixElement.kernelMatrix» .leaf .leaf))
+              (.node n%"get SVGFEDiffuseLightingElement.surfaceScale"
+                «get SVGFEDiffuseLightingElement.surfaceScale»
+                (.node n%"get SVGFEConvolveMatrixElement.preserveAlpha"
+                  «get SVGFEConvolveMatrixElement.preserveAlpha»
+                  (.node n%"get SVGComponentTransferFunctionElement.type"
+                    «get SVGComponentTransferFunctionElement.type» .leaf .leaf) .leaf)
+                (.node n%"get SVGComponentTransferFunctionElement.slope"
+                  «get SVGComponentTransferFunctionElement.slope» .leaf .leaf))))
+          (.node n%"get SVGFEDisplacementMapElement.yChannelSelector"
+            «get SVGFEDisplacementMapElement.yChannelSelector»
+            (.node n%"get SVGFilterPrimitiveStandardAttributes.result"
+              «get SVGFilterPrimitiveStandardAttributes.result»
+              (.node n%"get SVGFEDiffuseLightingElement.diffuseConstant"
+                «get SVGFEDiffuseLightingElement.diffuseConstant»
+                (.node n%"get SVGFilterPrimitiveStandardAttributes.width"
+                  «get SVGFilterPrimitiveStandardAttributes.width»
+                  (.node n%"get SVGComponentTransferFunctionElement.offset"
+                    «get SVGComponentTransferFunctionElement.offset» .leaf .leaf) .leaf)
+                (.node n%"get SVGFilterPrimitiveStandardAttributes.height"
+                  «get SVGFilterPrimitiveStandardAttributes.height» .leaf .leaf))
+              (.node n%"get SVGFEConvolveMatrixElement.kernelUnitLengthY"
+                «get SVGFEConvolveMatrixElement.kernelUnitLengthY»
+                (.node n%"get SVGFEConvolveMatrixElement.kernelUnitLengthX"
+                  «get SVGFEConvolveMatrixElement.kernelUnitLengthX»
+                  (.node n%"get SVGComponentTransferFunctionElement.exponent"
+                    «get SVGComponentTransferFunctionElement.exponent» .leaf .leaf) .leaf)
+                (.node n%"get SVGFEDisplacementMapElement.xChannelSelector"
+                  «get SVGFEDisplacementMapElement.xChannelSelector» .leaf .leaf)))
+            (.node n%"get SVGFESpecularLightingElement.specularConstant"
+              «get SVGFESpecularLightingElement.specularConstant»
+              (.node n%"get SVGFEDiffuseLightingElement.kernelUnitLengthX"
+                «get SVGFEDiffuseLightingElement.kernelUnitLengthX»
+                (.node n%"get SVGComponentTransferFunctionElement.intercept"
+                  «get SVGComponentTransferFunctionElement.intercept»
+                  (.node n%"get SVGComponentTransferFunctionElement.amplitude"
+                    «get SVGComponentTransferFunctionElement.amplitude» .leaf .leaf) .leaf)
+                (.node n%"get SVGFEDiffuseLightingElement.kernelUnitLengthY"
+                  «get SVGFEDiffuseLightingElement.kernelUnitLengthY» .leaf .leaf))
               (.node n%"get SVGFESpecularLightingElement.kernelUnitLengthY"
                 «get SVGFESpecularLightingElement.kernelUnitLengthY»
                 (.node n%"get SVGFESpecularLightingElement.kernelUnitLengthX"
-                  «get SVGFESpecularLightingElement.kernelUnitLengthX» .leaf .leaf)
+                  «get SVGFESpecularLightingElement.kernelUnitLengthX»
+                  (.node n%"get SVGFESpecularLightingElement.specularExponent"
+                    «get SVGFESpecularLightingElement.specularExponent» .leaf .leaf) .leaf)
                 (.node n%"get SVGComponentTransferFunctionElement.tableValues"
                   «get SVGComponentTransferFunctionElement.tableValues» .leaf .leaf)))))))
 

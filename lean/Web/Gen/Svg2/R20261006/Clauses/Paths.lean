@@ -2043,13 +2043,15 @@ def «TheAuthorsPathLengthOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value"
-          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"path-length")]),
-        .if_ 0x02 (.is (.var n%"value") (.lit (.enum n%"none")))
-          [.return_ 0x0200 (.lit (.enum n%"no length by the author"))] [],
-        .if_ 0x03 (.compare .lt (.var n%"value") (.lit (.math 0 1)))
+        .note 0x01,
+        .let_ 0x02 n%"value"
+          (.call n%"TheSpecifiedValueOf" [.var n%"element", .lit (.string u%"pathLength")]),
+        .if_ 0x03
+          (.isOneOf (.var n%"value") [.lit (.enum n%"not specified"), .lit (.enum n%"failure")])
           [.return_ 0x0300 (.lit (.enum n%"no length by the author"))] [],
-        .return_ 0x04 (.var n%"value")] }
+        .if_ 0x04 (.compare .lt (.var n%"value") (.lit (.math 0 1)))
+          [.return_ 0x0400 (.lit (.enum n%"no length by the author"))] [],
+        .return_ 0x05 (.var n%"value")] }
 
 def «ScaledByTheAuthor» : Alg :=
   { id := n%"ScaledByTheAuthor",

@@ -2,6 +2,7 @@
 import Ecma.Notation.Program
 import Web.Gen.CssText4.R20260814.Clauses.Serializing
 import Web.Gen.CssText4.R20260814.Clauses.Shorthands
+import Web.Gen.CssText4.R20260814.Clauses.Spacing
 import Web.Gen.CssText4.R20260814.Clauses.Tables
 
 /-! The tables of CSS Text Module Level 4, 20260814, and its program. -/
@@ -13,8 +14,10 @@ open Ecma Ecma.Notation
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
   .node n%"TheValuesOfWhiteSpace" «TheValuesOfWhiteSpace»
-    (.node n%"TheShortestLimits" «TheShortestLimits» .leaf .leaf)
-    (.node n%"TheLimitsOfHyphenation" «TheLimitsOfHyphenation» .leaf .leaf)
+    (.node n%"TheComputedSpacing" «TheComputedSpacing»
+      (.node n%"TheShortestLimits" «TheShortestLimits» .leaf .leaf) .leaf)
+    (.node n%"TheResolvedLetterSpacing" «TheResolvedLetterSpacing»
+      (.node n%"TheLimitsOfHyphenation" «TheLimitsOfHyphenation» .leaf .leaf) .leaf)
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

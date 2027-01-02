@@ -177,6 +177,17 @@ def «BlendedOver» : Alg :=
               .call n%"TheSourceAfterTheBlend" [.var n%"mode", .var n%"source", .var n%"backdrop"],
               .var n%"backdrop"])] }
 
+def «TheBlendModeOf» : Alg :=
+  { id := n%"TheBlendModeOf",
+    clause := n%"mix-blend-mode",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"TheNameOfAnEnum"
+            [.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"mix-blend-mode")]])] }
+
 def «IsABlendMode» : Alg :=
   { id := n%"IsABlendMode",
     clause := n%"mix-blend-mode",
@@ -734,8 +745,7 @@ def «TheElementInItsGroup» : Alg :=
       [
         .let_ 0x01 n%"picture"
           (.call n%"ThePictureWithItsBackdrop" [.var n%"element", .var n%"contents"]),
-        .let_ 0x02 n%"mode"
-          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"mix-blend-mode")]),
+        .let_ 0x02 n%"mode" (.call n%"TheBlendModeOf" [.var n%"element"]),
         .if_ 0x03
           (.or
             [
@@ -881,7 +891,7 @@ def «IsAFlexOrAGridContainer» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"display"
-          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"display")]),
+          (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"display")]),
         .if_ 0x02
           (.isOneOf (.var n%"display")
             [
@@ -931,7 +941,7 @@ def «IsANonReplacedInlineBox» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"display"
-          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"display")]),
+          (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"display")]),
         .if_ 0x02
           (.isOneOf (.var n%"display")
             [.lit (.enum n%"table-column"), .lit (.enum n%"table-column-group")])
@@ -970,7 +980,7 @@ def «DoesContainmentEstablishAStackingContext» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"display")])
+          (.is (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"display")])
             (.lit (.enum n%"inline"))) [.return_ 0x0100 (.lit (.bool false))] [],
         .if_ 0x02
           (.or
@@ -1000,7 +1010,7 @@ def «HasAValueThatMakesAStackingContext» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"value" (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"]),
+        .let_ 0x01 n%"value" (.call n%"TheSingleValueOf" [.var n%"element", .var n%"name"]),
         .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"opacity")))
           [
             .if_ 0x0201 (.is (.var n%"value") (.lit (.math 1 1)))
@@ -1009,7 +1019,7 @@ def «HasAValueThatMakesAStackingContext» : Alg :=
           [.return_ 0x0300 (.call n%"IsMasked" [.var n%"element"])] [],
         .if_ 0x04
           (.isOneOf (.var n%"value")
-            [.lit (.enum n%"none"), .lit (.enum n%"auto"), .lit (.string u%"normal")])
+            [.lit (.enum n%"none"), .lit (.enum n%"auto"), .lit (.enum n%"normal")])
           [.return_ 0x0400 (.lit (.bool false))] [],
         .return_ 0x05 (.lit (.bool true))] }
 
@@ -1026,13 +1036,15 @@ def «IsNamedByWillChange» : Alg :=
           [.return_ 0x0200 (.lit (.bool false))] [],
         .forEach 0x03 n%"one" (.var n%"names")
           [
-            .let_ 0x0301 n%"word" (.call n%"AsciiLowercase" [.var n%"one"]),
-            .if_ 0x0302
+            .if_ 0x0301 (.not (.isA (.var n%"one") .string))
+              [.return_ 0x030100 (.lit (.bool false))] [],
+            .let_ 0x0302 n%"word" (.call n%"AsciiLowercase" [.var n%"one"]),
+            .if_ 0x0303
               (.or
                 [
                   .is (.var n%"word") (.var n%"name"),
                   .is (.call n%"TheLegacyNameAliasOf" [.var n%"word"]) (.var n%"name")])
-              [.return_ 0x030200 (.lit (.bool true))] []],
+              [.return_ 0x030300 (.lit (.bool true))] []],
         .return_ 0x04 (.lit (.bool false))] }
 
 def «IsAnIsolatedGroup» : Alg :=
@@ -1066,10 +1078,8 @@ def «HasAFeatureThatIsolates» : Alg :=
           (.is (.call n%"HasATransformInThreeDimensions" [.var n%"element"]) (.lit (.bool true)))
           [.return_ 0x0200 (.lit (.bool true))] [],
         .if_ 0x03
-          (.not
-            (.is
-              (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"mix-blend-mode")])
-              (.lit (.string u%"normal")))) [.return_ 0x0300 (.lit (.bool true))] [],
+          (.not (.is (.call n%"TheBlendModeOf" [.var n%"element"]) (.lit (.string u%"normal"))))
+          [.return_ 0x0300 (.lit (.bool true))] [],
         .if_ 0x04
           (.or
             [
@@ -1110,10 +1120,8 @@ def «DoesBlendingEstablishAStackingContext» : Alg :=
     body := .steps
       [
         .if_ 0x01
-          (.not
-            (.is
-              (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"mix-blend-mode")])
-              (.lit (.string u%"normal")))) [.return_ 0x0100 (.lit (.bool true))] [],
+          (.not (.is (.call n%"TheBlendModeOf" [.var n%"element"]) (.lit (.string u%"normal"))))
+          [.return_ 0x0100 (.lit (.bool true))] [],
         .if_ 0x02
           (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"isolation")])
             (.lit (.enum n%"isolate"))) [.return_ 0x0200 (.lit (.bool true))] [],
@@ -1180,8 +1188,10 @@ def «TheModeOfABackgroundLayer» : Alg :=
         .let_ 0x01 n%"modes"
           (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"background-blend-mode")]),
         .return_ 0x02
-          (.call n%"ItemAt"
-            [.var n%"modes", .prim .modulo [.var n%"index", .call n%"SizeOf" [.var n%"modes"]]])] }
+          (.call n%"TheNameOfAnEnum"
+            [
+              .call n%"ItemAt"
+                [.var n%"modes", .prim .modulo [.var n%"index", .call n%"SizeOf" [.var n%"modes"]]]])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheValueAfterTheBackgroundShorthand» : Alg :=

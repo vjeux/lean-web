@@ -2438,6 +2438,7 @@ def «TheValuesWithoutLegacyAliases» : Alg :=
                     .var n%"out"]]],
         .return_ 0x03 (.var n%"out")] }
 
+set_option exponentiation.threshold 16777216 in
 def «TheKeywordForALegacyOne» : Alg :=
   { id := n%"TheKeywordForALegacyOne",
     clause := n%"css-legacy-value-alias",
@@ -2457,7 +2458,21 @@ def «TheKeywordForALegacyOne» : Alg :=
               .is (.var n%"keyword") (.lit (.string u%"distribute")),
               .is (.var n%"property") (.lit (.string u%"text-justify"))])
           [.return_ 0x0200 (.lit (.string u%"inter-character"))] [],
-        .return_ 0x03 (.lit .null)] }
+        .if_ 0x03
+          (.and
+            [
+              .isOneOf (.var n%"property")
+                [.lit (.string u%"dominant-baseline"), .lit (.string u%"alignment-baseline")],
+              .is (.var n%"keyword") (.lit (.string u%"text-before-edge"))])
+          [.return_ 0x0300 (.lit (.string u%"text-top"))] [],
+        .if_ 0x04
+          (.and
+            [
+              .isOneOf (.var n%"property")
+                [.lit (.string u%"dominant-baseline"), .lit (.string u%"alignment-baseline")],
+              .is (.var n%"keyword") (.lit (.string u%"text-after-edge"))])
+          [.return_ 0x0400 (.lit (.string u%"text-bottom"))] [],
+        .return_ 0x05 (.lit .null)] }
 
 def «ThePropertyWithTheName» : Alg :=
   { id := n%"ThePropertyWithTheName",

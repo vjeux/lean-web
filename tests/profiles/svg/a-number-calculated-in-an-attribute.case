@@ -1,0 +1,12 @@
+# not yet: chromium, firefox, webkit
+# A math function with the value 3 in an attribute for a length (SVG 2 §4.2: “Replace all instances of <length> in grammar with [<length> | <number>]”). Chromium takes it and writes the unit into it, Firefox
+# and WebKit take no such function. `tests/operations/styling.js` asks it. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 2 2027.
+
+the computed x of <rect x="calc(3)"/>
+
+standard:
+3px
+chromium:
+calc(3px)
+firefox, webkit:
+0px

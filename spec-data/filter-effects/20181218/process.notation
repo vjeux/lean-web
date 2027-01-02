@@ -11,6 +11,11 @@ prose FilterProperty: Conceptually, any parts of the drawing are effected by fil
     let y = #floor((place[1] - picture.[[region]].[[y]]) * picture.[[scale]][1])
     return TheUnpremultiplied(ThePixelOfAnImageAt(picture.[[image]], x, y))
 
+prose FilterElement: filter elements are never rendered directly; their only usage is as something that can be referenced using the filter property. The display property does not apply to the filter element; thus, filter elements are not directly rendered even if the display property is set to a value other than none, and filter elements are available for referencing even when the display property on the filter element or any of its ancestors is set to none.
+
+  operation IsNeverRenderedForItsFilters(element)
+    return IsAnSVGElementNamed(element, "filter")
+
 helper FilterProperty: the picture of an element after its filters, with its pixels computed once
 
   operation APictureWithFilters(layer, filter, region, element, edgeMode)
@@ -99,6 +104,16 @@ prose FilterProperty: The first filter function or filter reference in the list 
         if image is ~nothing drawn~ then return ~nothing drawn~
       else set image = TheResultOfAFilterFunction(function, image, process)
     return image
+
+helper FilterProperty: the computed value of `filter` and of `backdrop-filter`, where a “filter reference” is a function with its URL as the argument
+
+  operation TheFiltersOf(element, name)
+    let value = TheComputedValueOf(element, name)
+    if value is not a List then return value
+    let out = « »
+    for each one in value
+      if one is a url value then #append(filter function { [[name]]: "url", [[arguments]]: « one.[[url function]] » }, out) else #append(one, out)
+    return out
 
 prose FilterProperty: A filter reference to a filter element. For example url(commonfilters.svg#filter). If the filter references a non-existent object or the referenced object is not a filter element, then the whole filter chain is ignored. No filter is applied to the object.
 

@@ -11,12 +11,13 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"TheBlockStartSideOf" «TheBlockStartSideOf»
-    (.node n%"HasAnyContainment" «HasAnyContainment»
-      (.node n%"TheWritingModeOf" «TheWritingModeOf» .leaf .leaf)
-      (.node n%"TheLineLeftSideOf" «TheLineLeftSideOf» .leaf .leaf))
+  .node n%"TheInlineStartSideOf" «TheInlineStartSideOf»
+    (.node n%"TheLineLeftSideOf" «TheLineLeftSideOf»
+      (.node n%"HasAnyContainment" «HasAnyContainment»
+        (.node n%"TheWritingModeOf" «TheWritingModeOf» .leaf .leaf) .leaf)
+      (.node n%"TheBlockStartSideOf" «TheBlockStartSideOf» .leaf .leaf))
     (.node n%"ThePrincipalDirectionOf" «ThePrincipalDirectionOf»
-      (.node n%"TheInlineStartSideOf" «TheInlineStartSideOf» .leaf .leaf)
+      (.node n%"TheComputedWritingMode" «TheComputedWritingMode» .leaf .leaf)
       (.node n%"TheElementThatGivesTheWritingMode" «TheElementThatGivesTheWritingMode» .leaf .leaf))
 
 /-- The syntax-directed operations, by name. -/

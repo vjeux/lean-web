@@ -4041,4 +4041,29 @@ def «svg2-properties:2:11» : List (Lit × Lit) :=
     (.string u%"stop-opacity", .string u%"yes"),
     (.string u%"pointer-events", .enum n%"empty")]
 
+set_option exponentiation.threshold 16777216 in
+def «svg2-style-sheets» : List (Lit × Lit) :=
+  [
+    (.string u%"UAStyleSheet/data-1", .string u%"@namespace url(http://www.w3.org/2000/svg); @namespace xml url(http://www.w3.org/XML/1998/namespace); svg:not(:root), image, marker, pattern, symbol { overflow: hidden; } *:not(svg), *:not(foreignObject) > svg { transform-origin: 0 0; } *[xml|space=preserve] { white-space-collapse: preserve-spaces; } :link, :visited { cursor: pointer; }")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg2-style-sheets:1» : List (Lit × Lit) :=
+  [
+    (.string u%"UAStyleSheet/data-1", .string u%"@namespace url(http://www.w3.org/2000/svg); @namespace xml url(http://www.w3.org/XML/1998/namespace); svg:not(:root), image, marker, pattern, symbol { overflow: hidden; } *:not(svg), *:not(foreignObject) > svg { transform-origin: 0 0; } *[xml|space=preserve] { white-space-collapse: preserve-spaces; } :link, :visited { cursor: pointer; }")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg2-style-sheets:1:2» : List (Lit × Lit) :=
+  [
+    (.string u%"UAStyleSheet/data-1", .string u%"@namespace url(http://www.w3.org/2000/svg); @namespace xml url(http://www.w3.org/XML/1998/namespace); svg:not(:root), image, marker, pattern, symbol { overflow: hidden; } *:not(svg), *:not(foreignObject) > svg { transform-origin: 0 0; } *[xml|space=preserve] { white-space-collapse: preserve-spaces; } :link, :visited { cursor: pointer; }")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg2-style-sheets:2» : List (Lit × Lit) :=
+  [
+    (.string u%"@namespace url(http://www.w3.org/2000/svg); @namespace xml url(http://www.w3.org/XML/1998/namespace); svg:not(:root), image, marker, pattern, symbol { overflow: hidden; } *:not(svg), *:not(foreignObject) > svg { transform-origin: 0 0; } *[xml|space=preserve] { white-space-collapse: preserve-spaces; } :link, :visited { cursor: pointer; }", .string u%"UAStyleSheet/data-1")]
+
+set_option exponentiation.threshold 16777216 in
+def «svg2-style-sheets:2:1» : List (Lit × Lit) :=
+  [
+    (.string u%"@namespace url(http://www.w3.org/2000/svg); @namespace xml url(http://www.w3.org/XML/1998/namespace); svg:not(:root), image, marker, pattern, symbol { overflow: hidden; } *:not(svg), *:not(foreignObject) > svg { transform-origin: 0 0; } *[xml|space=preserve] { white-space-collapse: preserve-spaces; } :link, :visited { cursor: pointer; }", .string u%"UAStyleSheet/data-1")]
+
 end Web.Gen.Svg2.R20261006

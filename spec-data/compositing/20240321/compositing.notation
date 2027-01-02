@@ -48,6 +48,11 @@ helper blendingseparable: “all the examples in this chapter use source-over co
   operation BlendedOver(mode, source, backdrop)
     return TheColorAfterCompositing("source-over", TheSourceAfterTheBlend(mode, source, backdrop), backdrop)
 
+helper mix-blend-mode: the computed value of the property as the word that a canvas and a filter have for it, too
+
+  operation TheBlendModeOf(element)
+    return TheNameOfAnEnum(TheComputedValueOf(element, "mix-blend-mode"))
+
 helper mix-blend-mode: one of the modes, by the words of the grammar
 
   operation IsABlendMode(word)
@@ -205,7 +210,7 @@ prose compositingandblendingorder: The compositing model must follow the SVG com
 
   operation TheElementInItsGroup(element, contents, backdrop)
     let picture = ThePictureWithItsBackdrop(element, contents)
-    let mode = TheComputedValueOf(element, "mix-blend-mode")
+    let mode = TheBlendModeOf(element)
     if mode is "normal" or DoBlendingPropertiesApplyTo(element) is false then return ThePaintedOver(picture, backdrop)
     return Record { [[kind]]: ~over~, [[layer]]: picture, [[backdrop]]: backdrop, [[mode]]: mode }
 
@@ -260,7 +265,7 @@ helper csscompositingrules_CSS: “any positioned element … having a computed 
 helper csscompositingrules_CSS: whether the boxes of its children are items
 
   operation IsAFlexOrAGridContainer(element)
-    let display = TheComputedValueOf(element, "display")
+    let display = TheSingleValueOf(element, "display")
     if display is one of (~flex~, ~inline-flex~, ~grid~, ~inline-grid~) then return true
     return false
 
@@ -276,7 +281,7 @@ helper csscompositingrules_CSS: “any value other than none for the transform p
 helper csscompositingrules_CSS: “all elements whose layout is governed by the CSS box model except for non-replaced inline boxes, table-column boxes, and table-column-group boxes” (CSS Transforms 1, 2)
 
   operation IsANonReplacedInlineBox(element)
-    let display = TheComputedValueOf(element, "display")
+    let display = TheSingleValueOf(element, "display")
     if display is one of (~table-column~, ~table-column-group~) then return true
     if display is not ~inline~ then return false
     if IsAnHTMLElementNamedOneOf(element, « "img", "canvas", "video", "audio", "iframe", "embed", "object", "input", "textarea", "select" ») is true or IsAnSVGElementNamed(element, "svg") is true then return false
@@ -285,7 +290,7 @@ helper csscompositingrules_CSS: “all elements whose layout is governed by the 
 helper csscompositingrules_CSS: “The layout containment box creates a stacking context”, and that of paint containment too (CSS Containment 2, 3.2 and 3.4): of a box that isn't an inline one, and for `content-visibility` as for `contain`
 
   operation DoesContainmentEstablishAStackingContext(element)
-    if TheComputedValueOf(element, "display") is ~inline~ then return false
+    if TheSingleValueOf(element, "display") is ~inline~ then return false
     if TheComputedValueOf(element, "content-visibility") is one of (~auto~, ~hidden~) or IsNamedByWillChange(element, "contain") is true then return true
     for each word in TheListOfAProperty(element, "contain")
       if word is one of (~layout~, ~paint~, ~content~, ~strict~) then return true
@@ -294,11 +299,11 @@ helper csscompositingrules_CSS: “The layout containment box creates a stacking
 helper csscompositingrules_CSS: whether a property has a value with which it makes a stacking context of any element
 
   operation HasAValueThatMakesAStackingContext(element, name)
-    let value = TheComputedValueOf(element, name)
+    let value = TheSingleValueOf(element, name)
     if name is "opacity" then
       if value is 1 then return false else return true
     if name is "mask-image" then return IsMasked(element)
-    if value is one of (~none~, ~auto~, "normal") then return false
+    if value is one of (~none~, ~auto~, ~normal~) then return false
     return true
 
 helper csscompositingrules_CSS: “If any non-initial value of a property would create a stacking context on the element, specifying that property in will-change must create a stacking context on the element” (CSS Will Change 1, 2)
@@ -307,6 +312,7 @@ helper csscompositingrules_CSS: “If any non-initial value of a property would 
     let names = TheComputedValueOf(element, "will-change")
     if names is not a List then return false
     for each one in names
+      if one is not a String then return false
       let word = AsciiLowercase(one)
       if word is name or TheLegacyNameAliasOf(word) is name then return true
     return false
@@ -322,7 +328,7 @@ prose csscompositingrules_SVG: However, certain operations in SVG will create is
   operation HasAFeatureThatIsolates(element)
     if TheComputedValueOf(element, "opacity") is not 1 or TheComputedValueOf(element, "filter") is not ~none~ then return true
     if HasATransformInThreeDimensions(element) is true then return true
-    if TheComputedValueOf(element, "mix-blend-mode") is not "normal" then return true
+    if TheBlendModeOf(element) is not "normal" then return true
     if DoesMaskingEstablishAStackingContext(element) is true or IsIsolatedByItself(element) is true then return true
     return IsTheOutermostSVGElement(element)
 
@@ -340,7 +346,7 @@ prose isolation: In SVG, this defines whether an element is isolated or not. For
 prose mix-blend-mode: Applying a blendmode other than normal to the element must establish a new stacking context. This group must then be blended and composited with the stacking context that contains the element.
 
   operation DoesBlendingEstablishAStackingContext(element)
-    if TheComputedValueOf(element, "mix-blend-mode") is not "normal" then return true
+    if TheBlendModeOf(element) is not "normal" then return true
     if TheComputedValueOf(element, "isolation") is ~isolate~ then return true
     return false
 
@@ -371,7 +377,7 @@ prose background-blend-mode: The background-blend-mode list must be applied in t
 
   operation TheModeOfABackgroundLayer(element, index)
     let modes = TheComputedValueOf(element, "background-blend-mode")
-    return modes[index modulo #listLength(modes)]
+    return TheNameOfAnEnum(modes[index modulo #listLength(modes)])
 
 prose background-blend-mode: If the background shorthand is used, the background-blend-mode property for that element must be reset to its initial value.
 

@@ -108,11 +108,8 @@ def «IsABackdropRoot» : Alg :=
               .compare .lt
                 (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"opacity")])
                 (.lit (.math 1 1)),
-              .not
-                (.is
-                  (.call n%"TheComputedValueOf"
-                    [.var n%"element", .lit (.string u%"mix-blend-mode")])
-                  (.lit (.string u%"normal")))]) [.return_ 0x0300 (.lit (.bool true))] [],
+              .not (.is (.call n%"TheBlendModeOf" [.var n%"element"]) (.lit (.string u%"normal")))])
+          [.return_ 0x0300 (.lit (.bool true))] [],
         .if_ 0x04
           (.is (.call n%"DoesMaskingEstablishAStackingContext" [.var n%"element"])
             (.lit (.bool true))) [.return_ 0x0400 (.lit (.bool true))] [],
@@ -158,7 +155,7 @@ def «TheFilteredBackdrop» : Alg :=
           (.call n%"APictureWithFilters"
             [
               .var n%"backdrop",
-              .call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"backdrop-filter")],
+              .call n%"TheFiltersOf" [.var n%"element", .lit (.string u%"backdrop-filter")],
               .var n%"region",
               .var n%"element",
               .lit (.string u%"mirror")])] }

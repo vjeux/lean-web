@@ -3,7 +3,6 @@
 InTheCanonicalUnit: that one is for dimensions of a property, with mathematical values; in a calculation tree `ConvertedToTheCanonicalUnit`, `TheProductOfTheChildren` and the operations of the functions do it with Numbers, where more is known than the unit
   if $a.[[unit]] is not "" then let one = ANumericValue(1𝔽, $a.[[unit]])
   if IsACalcOperatorNode($a) is false and CanItBeComputed($a, known) is true then return TheResultOfTheOperation($a)
-  if IsANumericValue($a) is true and CanItBeConvertedToTheCanonicalUnit($a, known) is true then return ConvertedToTheCanonicalUnit($a, known)
   if IsANumericValue($a) is true and CanThePercentageBeResolved($a, known) is true then return ThePercentageResolved($a, known)
   if TheNumericValueOfALeaf(root, known) is not null then return TheNumericValueOfALeaf(root, known)
   if TheProductOfTheChildren($a.[[children]], known) is not null then return TheProductOfTheChildren($a.[[children]], known)

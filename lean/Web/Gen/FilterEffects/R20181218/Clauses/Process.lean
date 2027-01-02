@@ -46,6 +46,14 @@ def «TheColorOfAFilteredPictureAt» : Alg :=
               .call n%"ThePixelOfAnImageAt"
                 [.field (.var n%"picture") n%"image", .var n%"x", .var n%"y"]])] }
 
+def «IsNeverRenderedForItsFilters» : Alg :=
+  { id := n%"IsNeverRenderedForItsFilters",
+    clause := n%"FilterElement",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [.return_ 0x01 (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"filter")])] }
+
 def «APictureWithFilters» : Alg :=
   { id := n%"APictureWithFilters",
     clause := n%"FilterProperty",
@@ -437,6 +445,27 @@ def «TheResultOfAFilterList» : Alg :=
                   (.call n%"TheResultOfAFilterFunction"
                     [.var n%"function", .var n%"image", .var n%"process"])]],
         .return_ 0x04 (.var n%"image")] }
+
+def «TheFiltersOf» : Alg :=
+  { id := n%"TheFiltersOf",
+    clause := n%"FilterProperty",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"value" (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"]),
+        .if_ 0x02 (.not (.isA (.var n%"value") (.kind .list))) [.return_ 0x0200 (.var n%"value")] [],
+        .let_ 0x03 n%"out" (.list []),
+        .forEach 0x04 n%"one" (.var n%"value")
+          [
+            .if_ 0x0401 (.isA (.var n%"one") (.record n%"url value"))
+              [
+                .act 0x040100 .append
+                  [
+                    .record n%"filter function" [n%"name", n%"arguments"]
+                      [.lit (.string u%"url"), .list [.field (.var n%"one") n%"url function"]],
+                    .var n%"out"]] [.act 0x040100 .append [.var n%"one", .var n%"out"]]],
+        .return_ 0x05 (.var n%"out")] }
 
 def «IsTheChainIgnored» : Alg :=
   { id := n%"IsTheChainIgnored",

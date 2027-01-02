@@ -1,0 +1,13 @@
+# The spaces between words and letters (CSS Text 4, 8.1 and 8.2).
+
+prose word-spacing-property: No additional spacing is applied. Computes to zero.
+
+  operation TheComputedSpacing(value, element, property)
+    if value is ~normal~ then return dimension { [[value]]: 0, [[unit]]: "px" }
+    return TheComputedValueOfASpecifiedValue(value, element, property)
+
+prose letter-spacing-property: For legacy reasons, a computed letter-spacing of zero yields a resolved value (`getComputedStyle()` return value) of normal.
+
+  operation TheResolvedLetterSpacing(value)
+    if value is a dimension and value.[[value]] = 0 then return ~normal~
+    return value

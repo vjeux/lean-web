@@ -14,6 +14,26 @@ def «TheDeclaredValuesFor» : Alg :=
     quantities := true,
     body := .steps
       [
+        .return_ 0x01
+          (.call n%"WhileNothingChanges"
+            [
+              .closure false [] [n%"element", n%"property"]
+                [
+                  .return_ 0x0100
+                    (.prim .listConcat
+                      [
+                        .call n%"TheDeclaredValuesWithoutAnimations"
+                          [.var n%"element", .var n%"property"],
+                        .call n%"TheValuesThatAnimationsDeclare"
+                          [.var n%"element", .var n%"property"]])]])] }
+
+def «TheDeclaredValuesWithoutAnimations» : Alg :=
+  { id := n%"TheDeclaredValuesWithoutAnimations",
+    clause := n%"declared-value",
+    params := [{ name := n%"element" }, { name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
         .let_ 0x01 n%"paired" (.call n%"ThePairedPropertyOf" [.var n%"property", .var n%"element"]),
         .return_ 0x02
           (.mustBeNormal
@@ -30,6 +50,42 @@ def «TheDeclaredValuesFor» : Alg :=
                             .is (.field (.var n%"one") n%"property") (.var n%"paired")])
                         [.act 0x00 .append [.var n%"one", .var n%"the one there are"]] []],
                   .return_ 0x00 (.var n%"the one there are")]) []))] }
+
+def «TheValuesThatAnimationsDeclare» : Alg :=
+  { id := n%"TheValuesThatAnimationsDeclare",
+    clause := n%"cascade-sort",
+    params := [{ name := n%"element" }, { name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"out"
+          (.call n%"TheValuesOfAnimationElementsFor" [.var n%"element", .var n%"property"]),
+        .if_ 0x02
+          (.and
+            [
+              .is (.call n%"HasNoItems" [.var n%"out"]) (.lit (.bool true)),
+              .is
+                (.call n%"CanHaveAnAnimation"
+                  [.call n%"TheDeclarationsThatApplyTo" [.var n%"element"]]) (.lit (.bool false))])
+          [.return_ 0x0200 (.var n%"out")] [],
+        .if_ 0x03
+          (.is
+            (.call n%"CanHaveAnAnimation" [.call n%"TheDeclarationsThatApplyTo" [.var n%"element"]])
+            (.lit (.bool true)))
+          [
+            .set 0x0300 (.var n%"out")
+              (.prim .listConcat
+                [
+                  .var n%"out",
+                  .call n%"TheDeclaredValuesOfAnimationsOf" [.var n%"element", .var n%"property"]])]
+          [],
+        .let_ 0x04 n%"order"
+          (.call n%"SizeOf" [.call n%"TheDeclarationsThatApplyTo" [.var n%"element"]]),
+        .forEach 0x05 n%"one" (.var n%"out")
+          [
+            .set 0x0501 (.field (.var n%"one") n%"order") (.var n%"order"),
+            .set 0x0502 (.var n%"order") (.prim .add [.var n%"order", .lit (.math 1 1)])],
+        .return_ 0x06 (.var n%"out")] }
 
 def «TheDeclarationThatWinsFor» : Alg :=
   { id := n%"TheDeclarationThatWinsFor",
@@ -135,6 +191,48 @@ def «TheInheritedValueOf» : Alg :=
           [.return_ 0x0200 (.call n%"TheInitialValueFor" [.var n%"name"])] [],
         .return_ 0x03 (.call n%"TheComputedValueOf" [.var n%"parent", .var n%"name"])] }
 
+def «TheComputedValueWithoutAnimations» : Alg :=
+  { id := n%"TheComputedValueWithoutAnimations",
+    clause := n%"computed-value",
+    params := [{ name := n%"element" }, { name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"WhileNothingChanges"
+            [
+              .closure false [] [n%"element", n%"property"]
+                [
+                  .return_ 0x0100
+                    (.call n%"TheComputedValueWithoutAnimationsThen"
+                      [.var n%"element", .var n%"property"])]])] }
+
+def «TheComputedValueWithoutAnimationsThen» : Alg :=
+  { id := n%"TheComputedValueWithoutAnimationsThen",
+    clause := n%"computed-value",
+    params := [{ name := n%"element" }, { name := n%"property" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"value"
+          (.call n%"TheSpecifiedValueOfTheOutput"
+            [
+              .call n%"TheOutputOfTheCascade"
+                [.call n%"TheDeclaredValuesWithoutAnimations" [.var n%"element", .var n%"property"]],
+              .var n%"element",
+              .var n%"property"]),
+        .if_ 0x02 (.isA (.var n%"value") (.record n%"unsubstituted value"))
+          [
+            .set 0x0200 (.var n%"value")
+              (.call n%"TheSpecifiedValueOfAKeyword"
+                [
+                  .call n%"TheValueAfterSubstitution"
+                    [.var n%"value", .var n%"element", .var n%"property"],
+                  .var n%"element",
+                  .var n%"property"])] [],
+        .return_ 0x03
+          (.call n%"TheComputedValueByItsLine" [.var n%"value", .var n%"element", .var n%"property"])] }
+
 def «IsAnInheritedProperty» : Alg :=
   { id := n%"IsAnInheritedProperty",
     clause := n%"inherited-property",
@@ -229,13 +327,11 @@ def «TheComputedStyleOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.isA (.field (.var n%"element") n%"computed style") (.record n%"ordered map"))
-          [.return_ 0x0100 (.field (.var n%"element") n%"computed style")] [],
-        .return_ 0x02
+        .return_ 0x01
           (.call n%"WhileNothingChanges"
             [
               .closure false [] [n%"element"]
-                [.return_ 0x0200 (.call n%"AllComputedValuesOf" [.var n%"element"])]])] }
+                [.return_ 0x0100 (.call n%"AllComputedValuesOf" [.var n%"element"])]])] }
 
 def «AllComputedValuesOf» : Alg :=
   { id := n%"AllComputedValuesOf",
@@ -260,17 +356,11 @@ def «TheComputedValueOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.and
-            [
-              .isA (.field (.var n%"element") n%"computed style") (.record n%"ordered map"),
-              .is
-                (.call n%"MapHas" [.field (.var n%"element") n%"computed style", .var n%"property"])
-                (.lit (.bool true))])
+        .if_ 0x01 (.not (.is (.field (.var n%"element") n%"element with its style") (.lit .null)))
           [
             .return_ 0x0100
-              (.call n%"MapGet" [.field (.var n%"element") n%"computed style", .var n%"property"])]
-          [],
+              (.call n%"TheComputedValueOf"
+                [.field (.var n%"element") n%"element with its style", .var n%"property"])] [],
         .return_ 0x02
           (.call n%"WhileNothingChanges"
             [
@@ -405,14 +495,23 @@ def «TheComputedValueOfASpecifiedValue» : Alg :=
                       [.var n%"one", .var n%"element", .var n%"property"],
                     .var n%"out"]],
             .return_ 0x0103 (.var n%"out")] [],
-        .if_ 0x02 (.isA (.var n%"value") (.record n%"math function"))
+        .if_ 0x02 (.isA (.var n%"value") (.record n%"function value"))
           [
             .return_ 0x0200
-              (.call n%"TheComputedValueOfAMathFunction"
-                [.var n%"value", .var n%"element", .var n%"property", .lit .null])] [],
-        .if_ 0x03 (.isA (.var n%"value") (.record n%"dimension"))
+              (.record n%"function value" [n%"name", n%"arguments"]
+                [
+                  .field (.var n%"value") n%"name",
+                  .call n%"TheComputedValueOfASpecifiedValue"
+                    [.field (.var n%"value") n%"arguments", .var n%"element", .var n%"property"]])]
+          [],
+        .if_ 0x03 (.isA (.var n%"value") (.record n%"math function"))
           [
             .return_ 0x0300
+              (.call n%"TheComputedValueOfAMathFunction"
+                [.var n%"value", .var n%"element", .var n%"property", .lit .null])] [],
+        .if_ 0x04 (.isA (.var n%"value") (.record n%"dimension"))
+          [
+            .return_ 0x0400
               (.call n%"TheValueOfANumericValue"
                 [
                   .call n%"ClampedToTheRange"
@@ -425,23 +524,23 @@ def «TheComputedValueOfASpecifiedValue» : Alg :=
                             [.lit .null, .lit .null, .var n%"element", .var n%"property"]],
                       .lit .null,
                       .lit .null]])] [],
-        .if_ 0x04 (.isA (.var n%"value") (.record n%"url value"))
+        .if_ 0x05 (.isA (.var n%"value") (.record n%"url value"))
           [
-            .return_ 0x0400
+            .return_ 0x0500
               (.call n%"TheComputedURL"
                 [
                   .var n%"value",
                   .call n%"DocumentBaseURL" [.field (.var n%"element") n%"node document"]])] [],
-        .if_ 0x05
+        .if_ 0x06
           (.or
             [
               .isA (.var n%"value") (.record n%"color function"),
               .isA (.var n%"value") (.record n%"hex")])
           [
-            .return_ 0x0500
+            .return_ 0x0600
               (.call n%"TheComputedColorOf"
                 [.call n%"TheColorFor" [.var n%"value"], .var n%"element"])] [],
-        .return_ 0x06 (.var n%"value")] }
+        .return_ 0x07 (.var n%"value")] }
 
 def «TheUsedValueFor» : Alg :=
   { id := n%"TheUsedValueFor",

@@ -493,12 +493,34 @@ prose ElementSpecificStyling: The 'style' attribute is used to supply a CSS decl
 
 prose PresentationAttributes: Since presentation attributes are parsed as CSS values, not declarations, an !important declaration within a presentation attribute will cause it to have an invalid value. See Attribute syntax for details on how presentation attributes are parsed.
 
-  operation TheDeclarationOfAPresentationAttribute(attribute)
-    if IsATransformAttribute(attribute.[[local name]]) is true then let value = TheTransformOfAnAttribute(attribute.[[value]])
-    else let value = ParseAPropertyValue(ThePropertyOf(attribute), attribute.[[value]])
-    note "Not the initial value: docs/spec-issues/invalid-presentation-attributes.md."
-    if value is ~failure~ then return ~no declaration~
-    return Record { [[property]]: ThePropertyOf(attribute), [[value]]: value, [[important]]: false }
+  operation TheDeclarationsOfAPresentationAttribute(attribute)
+    let property = ThePropertyOf(attribute)
+    note "An invalid one gives none, and not the initial value: docs/spec-issues/invalid-presentation-attributes.md."
+    if IsATransformAttribute(attribute.[[local name]]) is true then
+      let functions = TheTransformOfAnAttribute(attribute.[[value]])
+      if functions is ~failure~ then return « »
+      return « expanded declaration { [[property]]: property, [[value]]: functions, [[important]]: false } »
+    if property is "d" then return « expanded declaration { [[property]]: property, [[value]]: attribute.[[value]], [[important]]: false } »
+    let values = ParseAListOfComponentValues(attribute.[[value]])
+    perform NoteThatTheyAreOfAnAttribute(values)
+    return TheLonghandDeclarationsOf(declaration { [[name]]: property, [[value]]: values, [[important]]: false, [[original text]]: null })
+
+helper presentation-attribute-css-value: “Replace all instances of <length> in _grammar_ with [<length> | <number>]”: where a number can stand for a length, for whoever reads a value by a type of its grammar (CSS Values 4, `TheValueOfAType`)
+
+  operation NoteThatTheyAreOfAnAttribute(values)
+    for each one in values
+      if one.[[type]] is one of ("number-token", "CSS function") then set one.[[of an attribute]] = true
+      if one.[[type]] is one of ("CSS function", "simple block") then perform NoteThatTheyAreOfAnAttribute(one.[[value]])
+    return ~unused~
+
+prose TermPresentationAttribute: Presentation attributes contribute to the author level of the cascade, followed by all other author-level style sheets, and have specificity 0.
+
+  operation ThePresentationAttributesOf(element)
+    let out = « »
+    if IsAnSVGElement(element) is false then return out
+    for each attribute in element.[[attribute list]]
+      if IsAPresentationAttributeOf(attribute, element) is true then set out = #listConcat(out, TheDeclarationsOfAPresentationAttribute(attribute))
+    return out
 
 prose PresentationAttributes: Not all style properties that can affect SVG rendering have a corresponding presentation attribute. Other attributes (which happen to share the name of a style property) must not be parsed as a presentation attribute and must not affect CSS cascading and inheritance. Also, only elements in the SVG namespace support presentation attributes. Most SVG presentation attributes may be specified on any element in the SVG namespace where there is not a name clash with an existing attribute. However, the geometry properties only have equivalent presentation attributes on designated elements. Attributes of the same name on other elements must not affect CSS cascading and inheritance.
 
@@ -510,18 +532,17 @@ prose PresentationAttributes: Not all style properties that can affect SVG rende
     if name is "gradientTransform" then return IsAnSVGElementNamedOneOf(element, « "linearGradient", "radialGradient" »)
     if name is "fill" and IsAnAnimationElement(element) is true then return false
     if name is one of ("cx", "cy", "r", "rx", "ry", "x", "y", "width", "height") then
+      if name is one of ("width", "height") and IsSizedByItsProperties(element) is false then return false
       let row = TheRowOfAnElement(element)
       if row is null then return false
       if row.[[Geometry properties]] contains name then return true else return false
     if name is "d" then return IsAnSVGElementNamed(element, "path")
-    if name is "pathLength" then return IsAnSVGElementNamedOneOf(element, « "path", "rect", "circle", "ellipse", "line", "polyline", "polygon" »)
     return IsAPresentationAttribute(name)
 
 prose PresentationAttributes: Except as noted in the table for the transform presentation attributes, the presentation attribute name is the same as the property name, in lower-case letters.
 
   operation ThePropertyOf(attribute)
     if attribute.[[local name]] is one of ("patternTransform", "gradientTransform") then return "transform"
-    if attribute.[[local name]] is "pathLength" then return "path-length"
     return attribute.[[local name]]
 
 prose PresentationAttributes: Animation of presentation attributes is equivalent to animating the corresponding property.
@@ -589,9 +610,24 @@ prose Sizing: The CSS width and height properties are used for sizing some SVG e
   operation TheUsedValueInUserUnits(element, name)
     if name is one of ("width", "height") and IsShownAsAnImage(element) is true then return TheSizeAsAnImage(element, name)
     if name is one of ("width", "height") and IsAnSVGElementNamedOneOf(element, « "svg", "symbol" ») is true and IsTheInstanceRootOfItsTree(element) is true then return TheUsedSizeOfAnInstanceRoot(element, name)
-    let value = TheValueOfAGeometryProperty(name, TheComputedValueOf(element, name))
+    let value = TheValueThatCountsFor(element, name)
     if IsAnAutomaticSize(value) is true then return TheSizeForAuto(element, name)
     return ResolvedToUserUnits(value, element, name)
+
+prose Sizing: The CSS width and height properties are used for sizing some SVG elements. Specifically, they are used to size 'rect', 'image', 'foreignObject', and the outermost 'svg' element. All of these elements have 'width' and 'height' presentation attributes.
+
+  operation IsSizedByItsProperties(element)
+    note "The others have their attributes alone, and no property with the same name: docs/spec-issues/sizes-by-attributes-alone.md."
+    if IsAnSVGElementNamed(element, "svg") is true then return IsTheOutermostSVGElement(element)
+    return IsAnSVGElementNamedOneOf(element, « "rect", "image", "foreignObject" »)
+
+helper Sizing: the value of a geometry property, or of the attribute where no property sizes an element
+
+  operation TheValueThatCountsFor(element, name)
+    if name is not one of ("width", "height") or IsSizedByItsProperties(element) is true or element.[[namespace]] is not "http://www.w3.org/2000/svg" then return TheValueOfAGeometryProperty(name, TheComputedValueOf(element, name))
+    let given = TheSpecifiedValueOf(element, name)
+    if given is one of (~not specified~, ~failure~) then return ~auto~
+    return TheValueOfAGeometryProperty(name, given)
 
 prose Sizing: The used value of width may be constrained by the value of the max-width and min-width properties. The used value of height may be constrained by the value of the max-height and min-height properties.
 

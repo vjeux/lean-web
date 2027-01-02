@@ -336,7 +336,7 @@ def «TheShapeThatIsSensitiveToHitDetection» : Alg :=
           (.or
             [
               .isOneOf (.var n%"value") [.lit (.enum n%"visiblefill"), .lit (.enum n%"fill")],
-              .is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"stroke")])
+              .is (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"stroke")])
                 (.lit (.enum n%"none"))]) [.return_ 0x0900 (.var n%"shape")] [],
         .return_ 0x0A
           (.call n%"TheUnionOf" [.var n%"shape", .call n%"TheStrokeShapeOf" [.var n%"element"]])] }

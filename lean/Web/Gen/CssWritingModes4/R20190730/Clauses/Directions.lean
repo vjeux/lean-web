@@ -125,4 +125,22 @@ def «HasAnyContainment» : Alg :=
           [.return_ 0x0200 (.lit (.bool false))] [.return_ 0x0200 (.lit (.bool true))],
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 
+def «TheComputedWritingMode» : Alg :=
+  { id := n%"TheComputedWritingMode",
+    clause := n%"svg-writing-mode-css",
+    params := [{ name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.isOneOf (.var n%"value")
+            [
+              .lit (.enum n%"lr"),
+              .lit (.enum n%"lr-tb"),
+              .lit (.enum n%"rl"),
+              .lit (.enum n%"rl-tb")]) [.return_ 0x0100 (.lit (.enum n%"horizontal-tb"))] [],
+        .if_ 0x02 (.isOneOf (.var n%"value") [.lit (.enum n%"tb"), .lit (.enum n%"tb-rl")])
+          [.return_ 0x0200 (.lit (.enum n%"vertical-rl"))] [],
+        .return_ 0x03 (.var n%"value")] }
+
 end Web.Gen.CssWritingModes4.R20190730

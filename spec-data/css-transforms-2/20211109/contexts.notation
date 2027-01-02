@@ -25,7 +25,7 @@ helper grouping-property-values: whether an element has one of the values in the
       if IsAGroupingOverflow(TheComputedValueOf(element, name)) is true then return true
     if IsAGroupingOpacity(TheComputedValueOf(element, "opacity")) is true then return true
     for each name in « "filter", "clip-path", "mask-border-source" »
-      if TheComputedValueOf(element, name) is not ~none~ then return true
+      if TheSingleValueOf(element, name) is not ~none~ then return true
     for each image in TheListOfAProperty(element, "mask-image")
       if image is not ~none~ then return true
     if TheComputedValueOf(element, "clip") is not ~auto~ or TheComputedValueOf(element, "isolation") is ~isolate~ then return true

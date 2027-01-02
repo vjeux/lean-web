@@ -1,0 +1,146 @@
+# The path of a basic shape in the user units of its reference box (§3.1), a path of HTML's canvas as SVG 2 has one. An argument is what the grammar of the function gave. `shape()` stops by the name of its commands.
+
+prose typedef-basic-shape: The coordinate system for the shape has its origin on the top-left corner of the reference box with the x-axis running to the right and the y-axis running downwards.
+
+  operation ThePathOfABasicShape(shape, box)
+    let name = shape.[[name]]
+    let values = shape.[[arguments]]
+    if name is ~circle~ then return ThePathOfACircleInABox(values, box)
+    if name is ~ellipse~ then return ThePathOfAnEllipseInABox(values, box)
+    if name is ~polygon~ then return ThePathOfAPolygonInABox(values, box)
+    if name is ~path~ then return TransformedPath(ThePathOfSVGPathData(#last(values).[[string]]), Matrix2D(1, 0, 0, 1, box.[[x]], box.[[y]]))
+    if name is ~shape~ then return ThePathOfTheShapeFunction(values, box)
+    return ThePathOfARectangleInABox(name, values, box)
+
+prose supported-basic-shapes: The <'fill-rule'> specifies the filling rule used to determine the interior. Defaults to nonzero if omitted.
+
+  operation TheFillRuleOfABasicShape(shape)
+    if shape.[[arguments]] contains ~evenodd~ then return ~evenodd~ else return ~nonzero~
+
+prose supported-basic-shapes: The four <length-percentage>s define the position of the top, right, bottom, and left edges of a rectangle, respectively, as insets from the corresponding edges of the reference box.
+
+  operation ThePathOfARectangleInABox(name, values, box)
+    let edges = « »
+    let radii = null
+    for each one in values
+      if one is a List then set radii = one else if one is not ~round~ then #append(one, edges)
+    let (w, h) = « box.[[width]], box.[[height]] »
+    if name is ~inset~ then
+      set edges = TheFourSidesOf(edges)
+      let (top, bottom) = TheInsetsThatFit(ResolvedAgainst(edges[0], h), ResolvedAgainst(edges[2], h), h)
+      let (left, right) = TheInsetsThatFit(ResolvedAgainst(edges[3], w), ResolvedAgainst(edges[1], w), w)
+      return TheRoundedRectanglePath(Rectangle(box.[[x]] + left, box.[[y]] + top, w - left - right, h - top - bottom), radii)
+    if name is ~xywh~ then return TheRoundedRectanglePath(Rectangle(box.[[x]] + ResolvedAgainst(edges[0], w), box.[[y]] + ResolvedAgainst(edges[1], h), ResolvedAgainst(edges[2], w), ResolvedAgainst(edges[3], h)), radii)
+    let top = TheEdgeOfARect(edges[0], h, 0)
+    let left = TheEdgeOfARect(edges[3], w, 0)
+    let right = #max(TheEdgeOfARect(edges[1], w, w), left)
+    let bottom = #max(TheEdgeOfARect(edges[2], h, h), top)
+    return TheRoundedRectanglePath(Rectangle(box.[[x]] + left, box.[[y]] + top, right - left, bottom - top), radii)
+
+prose supported-basic-shapes: An auto value makes the edge of the box coincide with the corresponding edge of the reference box
+
+  operation TheEdgeOfARect(value, size, automatic)
+    if value is ~auto~ then return automatic else return ResolvedAgainst(value, size)
+
+prose supported-basic-shapes: A pair of insets in either dimension that add up to more than the used dimension (such as left and right insets of 75% apiece) use the CSS Backgrounds 3 § 4.5 Overlapping Curves rules to proportionally reduce the inset effect to 100%.
+
+  operation TheInsetsThatFit(first, second, size)
+    if first + second <= size or first + second = 0 then return « first, second »
+    return « first * size / (first + second), second * size / (first + second) »
+
+prose supported-basic-shapes: The optional <'border-radius'> argument(s) define rounded corners for the rectangle using the border-radius shorthand syntax.
+
+  operation TheRoundedRectanglePath(rectangle, radii)
+    let (x, y, w, h) = « rectangle.[[x]], rectangle.[[y]], rectangle.[[width]], rectangle.[[height]] »
+    let (across, down) = « « 0, 0, 0, 0 », « 0, 0, 0, 0 » »
+    if radii is not null then
+      set across = MappedWith(TheFourSidesOf(radii[0]), steps(given one: return ResolvedAgainst(one, w)))
+      set down = MappedWith(TheFourSidesOf(#last(radii)), steps(given one: return ResolvedAgainst(one, h)))
+    let factor = 1
+    for each tuple (sum, side) in « « across[0] + across[1], w », « across[2] + across[3], w », « down[0] + down[3], h », « down[1] + down[2], h » »
+      if sum > side then set factor = #min(factor, side / sum)
+    let a = MappedWith(across, steps(given one: return one * factor))
+    let d = MappedWith(down, steps(given one: return one * factor))
+    let commands = « « "M", x + a[0], y », « "L", x + w - a[1], y » »
+    if a[1] > 0 and d[1] > 0 then #append(« "A", a[1], d[1], 0, 0, 1, x + w, y + d[1] », commands)
+    #append(« "L", x + w, y + h - d[2] », commands)
+    if a[2] > 0 and d[2] > 0 then #append(« "A", a[2], d[2], 0, 0, 1, x + w - a[2], y + h », commands)
+    #append(« "L", x + a[3], y + h », commands)
+    if a[3] > 0 and d[3] > 0 then #append(« "A", a[3], d[3], 0, 0, 1, x, y + h - d[3] », commands)
+    #append(« "L", x, y + d[0] », commands)
+    if a[0] > 0 and d[0] > 0 then #append(« "A", a[0], d[0], 0, 0, 1, x + a[0], y », commands)
+    #append(« "Z" », commands)
+    return ThePathOfCommands(commands)
+
+prose supported-basic-shapes: The <radial-size> argument defines the circle's radius. Rather than referring to the gradient box, values are resolved against the reference box.
+
+  operation ThePathOfACircleInABox(values, box)
+    let (x, y) = TheCenterOfAShape(values, box)
+    let size = ~closest-side~
+    if not #isEmpty(values) and values[0] is not ~at~ then set size = values[0]
+    let radius = TheRadiusOfACircleFor(size, « x, y », box)
+    return ThePathOfFourArcs(box.[[x]] + x, box.[[y]] + y, radius, radius)
+
+prose supported-basic-shapes: The <position> argument defines the center of the circle. Unless otherwise specified, this defaults to center if omitted.
+
+  operation TheCenterOfAShape(values, box)
+    let position = « ~center~ »
+    let isBehind = false
+    for each one in values
+      if isBehind is true then set position = TheListOfValues(one)
+      if one is ~at~ then set isBehind = true
+    let (x, y) = AsOffsetsFromTheTopLeftCorner(position)
+    return « ResolvedAgainst(x, box.[[width]]), ResolvedAgainst(y, box.[[height]]) »
+
+prose direction-agnostic-size: The direction-agnostic size of a box is equal to the length of the diagonal of the box, divided by sqrt(2).
+
+  operation TheDirectionAgnosticSizeOf(box)
+    return TheSquareRootOf((box.[[width]] * box.[[width]] + box.[[height]] * box.[[height]]) / 2)
+
+helper supported-basic-shapes: the radius of a circle for a `<radial-size>`: a length, or by the sides or the corners of the box, the nearest or the farthest of the center (CSS Images 3, 3.2.1)
+
+  operation TheRadiusOfACircleFor(size, center, box)
+    let across = TheDistancesFromTheSides(center[0], box.[[width]])
+    let down = TheDistancesFromTheSides(center[1], box.[[height]])
+    if size is ~closest-side~ then return #min(across[0], down[0])
+    if size is ~farthest-side~ then return #max(across[1], down[1])
+    if size is ~closest-corner~ then return TheSquareRootOf(across[0] * across[0] + down[0] * down[0])
+    if size is ~farthest-corner~ then return TheSquareRootOf(across[1] * across[1] + down[1] * down[1])
+    return #max(ResolvedAgainst(size, TheDirectionAgnosticSizeOf(box)), 0)
+
+helper supported-basic-shapes: how far the center is from the nearer and from the farther one of two sides
+
+  operation TheDistancesFromTheSides(at, size)
+    let (a, b) = « #abs(at), #abs(size - at) »
+    return « #min(a, b), #max(a, b) »
+
+prose supported-basic-shapes: The <radial-size> argument defines the horizontal and vertical radiuses of the ellipse.
+
+  operation ThePathOfAnEllipseInABox(values, box)
+    let (x, y) = TheCenterOfAShape(values, box)
+    let sizes = « ~closest-side~, ~closest-side~ »
+    if #listLength(values) > 1 and values[0] is not ~at~ then set sizes = #take(values, 2)
+    let rx = TheRadiusAlongAnAxis(sizes[0], x, box.[[width]])
+    let ry = TheRadiusAlongAnAxis(sizes[1], y, box.[[height]])
+    return ThePathOfFourArcs(box.[[x]] + x, box.[[y]] + y, rx, ry)
+
+helper supported-basic-shapes: a radius of an ellipse along one axis
+
+  operation TheRadiusAlongAnAxis(size, at, side)
+    let distances = TheDistancesFromTheSides(at, side)
+    if size is ~closest-side~ then return distances[0]
+    if size is ~farthest-side~ then return distances[1]
+    return #max(ResolvedAgainst(size, side), 0)
+
+prose supported-basic-shapes: Each <length-percentage> pair specifies a vertex of the polygon, as a horizontal and vertical offset from the left and top edges of the reference box.
+
+  operation ThePathOfAPolygonInABox(values, box)
+    let commands = « »
+    for each one in values
+      if one is a List then
+        let letter = "L"
+        if #isEmpty(commands) then set letter = "M"
+        #append(« letter, box.[[x]] + ResolvedAgainst(one[0], box.[[width]]), box.[[y]] + ResolvedAgainst(one[1], box.[[height]]) », commands)
+      else if one is ~round~ then return ThePolygonWithRoundedVertices(values, box)
+    #append(« "Z" », commands)
+    return ThePathOfCommands(commands)

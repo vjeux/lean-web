@@ -4542,31 +4542,88 @@ def «TheDeclarationsOfTheStyleAttribute» : Alg :=
         .if_ 0x02 (.is (.var n%"attribute") (.lit .null)) [.return_ 0x0200 (.list [])] [],
         .return_ 0x03 (.call n%"ParseACSSDeclarationBlock" [.field (.var n%"attribute") n%"value"])] }
 
-def «TheDeclarationOfAPresentationAttribute» : Alg :=
-  { id := n%"TheDeclarationOfAPresentationAttribute",
+def «TheDeclarationsOfAPresentationAttribute» : Alg :=
+  { id := n%"TheDeclarationsOfAPresentationAttribute",
     clause := n%"PresentationAttributes",
     params := [{ name := n%"attribute" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
+        .let_ 0x01 n%"property" (.call n%"ThePropertyOf" [.var n%"attribute"]),
+        .note 0x02,
+        .if_ 0x03
           (.is (.call n%"IsATransformAttribute" [.field (.var n%"attribute") n%"local name"])
             (.lit (.bool true)))
           [
-            .let_ 0x0100 n%"value"
-              (.call n%"TheTransformOfAnAttribute" [.field (.var n%"attribute") n%"value"])]
-          [
-            .let_ 0x0200 n%"value"
-              (.call n%"ParseAPropertyValue"
+            .let_ 0x0301 n%"functions"
+              (.call n%"TheTransformOfAnAttribute" [.field (.var n%"attribute") n%"value"]),
+            .if_ 0x0302 (.is (.var n%"functions") (.lit (.enum n%"failure")))
+              [.return_ 0x030200 (.list [])] [],
+            .return_ 0x0303
+              (.list
                 [
-                  .call n%"ThePropertyOf" [.var n%"attribute"],
-                  .field (.var n%"attribute") n%"value"])],
-        .note 0x03,
-        .if_ 0x04 (.is (.var n%"value") (.lit (.enum n%"failure")))
-          [.return_ 0x0400 (.lit (.enum n%"no declaration"))] [],
-        .return_ 0x05
-          (.record n%"Record" [n%"property", n%"value", n%"important"]
-            [.call n%"ThePropertyOf" [.var n%"attribute"], .var n%"value", .lit (.bool false)])] }
+                  .record n%"expanded declaration" [n%"property", n%"value", n%"important"]
+                    [.var n%"property", .var n%"functions", .lit (.bool false)]])] [],
+        .if_ 0x04 (.is (.var n%"property") (.lit (.string u%"d")))
+          [
+            .return_ 0x0400
+              (.list
+                [
+                  .record n%"expanded declaration" [n%"property", n%"value", n%"important"]
+                    [.var n%"property", .field (.var n%"attribute") n%"value", .lit (.bool false)]])]
+          [],
+        .let_ 0x05 n%"values"
+          (.call n%"ParseAListOfComponentValues" [.field (.var n%"attribute") n%"value"]),
+        .perform 0x06 (.call n%"NoteThatTheyAreOfAnAttribute" [.var n%"values"]),
+        .return_ 0x07
+          (.call n%"TheLonghandDeclarationsOf"
+            [
+              .record n%"declaration" [n%"name", n%"value", n%"important", n%"original text"]
+                [.var n%"property", .var n%"values", .lit (.bool false), .lit .null]])] }
+
+def «NoteThatTheyAreOfAnAttribute» : Alg :=
+  { id := n%"NoteThatTheyAreOfAnAttribute",
+    clause := n%"presentation-attribute-css-value",
+    params := [{ name := n%"values" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"one" (.var n%"values")
+          [
+            .if_ 0x0101
+              (.isOneOf (.field (.var n%"one") n%"type")
+                [.lit (.string u%"number-token"), .lit (.string u%"CSS function")])
+              [.set 0x010100 (.field (.var n%"one") n%"of an attribute") (.lit (.bool true))] [],
+            .if_ 0x0102
+              (.isOneOf (.field (.var n%"one") n%"type")
+                [.lit (.string u%"CSS function"), .lit (.string u%"simple block")])
+              [
+                .perform 0x010200
+                  (.call n%"NoteThatTheyAreOfAnAttribute" [.field (.var n%"one") n%"value"])] []],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «ThePresentationAttributesOf» : Alg :=
+  { id := n%"ThePresentationAttributesOf",
+    clause := n%"TermPresentationAttribute",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"out" (.list []),
+        .if_ 0x02 (.is (.call n%"IsAnSVGElement" [.var n%"element"]) (.lit (.bool false)))
+          [.return_ 0x0200 (.var n%"out")] [],
+        .forEach 0x03 n%"attribute" (.field (.var n%"element") n%"attribute list")
+          [
+            .if_ 0x0301
+              (.is (.call n%"IsAPresentationAttributeOf" [.var n%"attribute", .var n%"element"])
+                (.lit (.bool true)))
+              [
+                .set 0x030100 (.var n%"out")
+                  (.prim .listConcat
+                    [
+                      .var n%"out",
+                      .call n%"TheDeclarationsOfAPresentationAttribute" [.var n%"attribute"]])] []],
+        .return_ 0x04 (.var n%"out")] }
 
 set_option exponentiation.threshold 16777216 in
 def «IsAPresentationAttributeOf» : Alg :=
@@ -4627,34 +4684,25 @@ def «IsAPresentationAttributeOf» : Alg :=
               .lit (.string u%"width"),
               .lit (.string u%"height")])
           [
-            .let_ 0x0701 n%"row" (.call n%"TheRowOfAnElement" [.var n%"element"]),
-            .if_ 0x0702 (.is (.var n%"row") (.lit .null)) [.return_ 0x070200 (.lit (.bool false))]
+            .if_ 0x0701
+              (.and
+                [
+                  .isOneOf (.var n%"name") [.lit (.string u%"width"), .lit (.string u%"height")],
+                  .is (.call n%"IsSizedByItsProperties" [.var n%"element"]) (.lit (.bool false))])
+              [.return_ 0x070100 (.lit (.bool false))] [],
+            .let_ 0x0702 n%"row" (.call n%"TheRowOfAnElement" [.var n%"element"]),
+            .if_ 0x0703 (.is (.var n%"row") (.lit .null)) [.return_ 0x070300 (.lit (.bool false))]
               [],
-            .if_ 0x0703
+            .if_ 0x0704
               (.is
                 (.call n%"IsAnItemOf" [.var n%"name", .field (.var n%"row") n%"Geometry properties"])
-                (.lit (.bool true))) [.return_ 0x070300 (.lit (.bool true))]
-              [.return_ 0x070300 (.lit (.bool false))]] [],
+                (.lit (.bool true))) [.return_ 0x070400 (.lit (.bool true))]
+              [.return_ 0x070400 (.lit (.bool false))]] [],
         .if_ 0x08 (.is (.var n%"name") (.lit (.string u%"d")))
           [
             .return_ 0x0800
               (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"path")])] [],
-        .if_ 0x09 (.is (.var n%"name") (.lit (.string u%"pathLength")))
-          [
-            .return_ 0x0900
-              (.call n%"IsAnSVGElementNamedOneOf"
-                [
-                  .var n%"element",
-                  .list
-                    [
-                      .lit (.string u%"path"),
-                      .lit (.string u%"rect"),
-                      .lit (.string u%"circle"),
-                      .lit (.string u%"ellipse"),
-                      .lit (.string u%"line"),
-                      .lit (.string u%"polyline"),
-                      .lit (.string u%"polygon")]])] [],
-        .return_ 0x0A (.call n%"IsAPresentationAttribute" [.var n%"name"])] }
+        .return_ 0x09 (.call n%"IsAPresentationAttribute" [.var n%"name"])] }
 
 set_option exponentiation.threshold 16777216 in
 def «ThePropertyOf» : Alg :=
@@ -4668,9 +4716,7 @@ def «ThePropertyOf» : Alg :=
           (.isOneOf (.field (.var n%"attribute") n%"local name")
             [.lit (.string u%"patternTransform"), .lit (.string u%"gradientTransform")])
           [.return_ 0x0100 (.lit (.string u%"transform"))] [],
-        .if_ 0x02 (.is (.field (.var n%"attribute") n%"local name") (.lit (.string u%"pathLength")))
-          [.return_ 0x0200 (.lit (.string u%"path-length"))] [],
-        .return_ 0x03 (.field (.var n%"attribute") n%"local name")] }
+        .return_ 0x02 (.field (.var n%"attribute") n%"local name")] }
 
 def «TheTargetOfAnAnimatedAttribute» : Alg :=
   { id := n%"TheTargetOfAnAnimatedAttribute",
@@ -4868,13 +4914,59 @@ def «TheUsedValueInUserUnits» : Alg :=
           [
             .return_ 0x0200
               (.call n%"TheUsedSizeOfAnInstanceRoot" [.var n%"element", .var n%"name"])] [],
-        .let_ 0x03 n%"value"
-          (.call n%"TheValueOfAGeometryProperty"
-            [.var n%"name", .call n%"TheComputedValueOf" [.var n%"element", .var n%"name"]]),
+        .let_ 0x03 n%"value" (.call n%"TheValueThatCountsFor" [.var n%"element", .var n%"name"]),
         .if_ 0x04 (.is (.call n%"IsAnAutomaticSize" [.var n%"value"]) (.lit (.bool true)))
           [.return_ 0x0400 (.call n%"TheSizeForAuto" [.var n%"element", .var n%"name"])] [],
         .return_ 0x05
           (.call n%"ResolvedToUserUnits" [.var n%"value", .var n%"element", .var n%"name"])] }
+
+def «IsSizedByItsProperties» : Alg :=
+  { id := n%"IsSizedByItsProperties",
+    clause := n%"Sizing",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .note 0x01,
+        .if_ 0x02
+          (.is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"svg")])
+            (.lit (.bool true)))
+          [.return_ 0x0200 (.call n%"IsTheOutermostSVGElement" [.var n%"element"])] [],
+        .return_ 0x03
+          (.call n%"IsAnSVGElementNamedOneOf"
+            [
+              .var n%"element",
+              .list
+                [
+                  .lit (.string u%"rect"),
+                  .lit (.string u%"image"),
+                  .lit (.string u%"foreignObject")]])] }
+
+set_option exponentiation.threshold 16777216 in
+def «TheValueThatCountsFor» : Alg :=
+  { id := n%"TheValueThatCountsFor",
+    clause := n%"Sizing",
+    params := [{ name := n%"element" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .not (.isOneOf (.var n%"name") [.lit (.string u%"width"), .lit (.string u%"height")]),
+              .is (.call n%"IsSizedByItsProperties" [.var n%"element"]) (.lit (.bool true)),
+              .not
+                (.is (.field (.var n%"element") n%"namespace")
+                  (.lit (.string u%"http://www.w3.org/2000/svg")))])
+          [
+            .return_ 0x0100
+              (.call n%"TheValueOfAGeometryProperty"
+                [.var n%"name", .call n%"TheComputedValueOf" [.var n%"element", .var n%"name"]])] [],
+        .let_ 0x02 n%"given" (.call n%"TheSpecifiedValueOf" [.var n%"element", .var n%"name"]),
+        .if_ 0x03
+          (.isOneOf (.var n%"given") [.lit (.enum n%"not specified"), .lit (.enum n%"failure")])
+          [.return_ 0x0300 (.lit (.enum n%"auto"))] [],
+        .return_ 0x04 (.call n%"TheValueOfAGeometryProperty" [.var n%"name", .var n%"given"])] }
 
 def «TheConstrainedSize» : Alg :=
   { id := n%"TheConstrainedSize",

@@ -3777,6 +3777,15 @@ The reference is CIPA DC-008, edition 2024, whose sentences are called by their 
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `suite operations/embedded`, `operations/views`, `operations/switches`, `operations/svgscripts`.
 
+### What gives a drawing its styles, where no browser does as SVG 2 says (SVG 2 §3.11, §5.3.2, §5.4.2, §5.5, §6.6, §7.8, §9.6.2, §10.2)
+
+- **The reference**: `width` and `height` are presentation attributes of a nested `svg`, a `symbol` and a `use`, too; `display` of `defs`, `symbol`, `marker` and eight others computes to `none` over every rule, and that of the instance of a `symbol` to `inline`; percentages of `rx` and `ry` are of the rectangle; `path-length` is a property.
+- **Here** ([sizes-by-attributes-alone](docs/spec-issues/sizes-by-attributes-alone.md), [display-of-never-rendered-elements](docs/spec-issues/display-of-never-rendered-elements.md), [radii-in-percentages](docs/spec-issues/radii-in-percentages.md), [path-length-is-no-property](docs/spec-issues/path-length-is-no-property.md), [what-is-hidden-of-a-foreign-object](docs/spec-issues/what-is-hidden-of-a-foreign-object.md), [numbers-in-presentation-attributes](docs/spec-issues/numbers-in-presentation-attributes.md)): these three elements have the size of their attributes, and a rule changes nothing; `display` computes to what the style says, and what is in these elements isn't drawn all the same; the percentages are of the viewport; the attribute `pathLength` is all there is. What lies outside of a `foreignObject` is hidden, as a table says and the style sheet doesn't, and a number counts as a length inside of a function of an attribute, which the text leaves open. The radii are in `spec-data/svg2/20261006/corrections.txt`, the others in their steps. All hold in every profile.
+- **Why**: the three engines agree against the text.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2 (Playwright's build 2413), asked with `tests/operations/styling.js` on Jan 2 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `suite operations/styling`.
+
 ### An attribute of SVG with a wrong value, or with a word in capitals (SVG 2 §4.2)
 
 - **The reference**: a presentation attribute that is wrong counts as the initial value, and overrides the style sheet of the user agent. The value of every other attribute is read by CSS's syntax, in which `gradientUnits="USERSPACEONUSE"` and `mode=" screen"` are right.

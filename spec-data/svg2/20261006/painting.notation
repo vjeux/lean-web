@@ -11,10 +11,51 @@ prose TermPaint: The fill and stroke properties, defined below, are used to spec
 
   operation ThePaintOf(element, name)
     let value = TheComputedValueOf(element, name)
-    if value is ~none~ then return Record { [[kind]]: ~none~ }
-    if value is one of (~context-fill~, ~context-stroke~) then return ThePaintOfTheContextElement(element, value)
-    if IsACSSColor(value) is true then return Record { [[kind]]: ~color~, [[color]]: ResolvedColor(value, element) }
+    let first = value[0]
+    if first is ~none~ then return Record { [[kind]]: ~none~ }
+    if first is one of (~context-fill~, ~context-stroke~) then return ThePaintOfTheContextElement(element, first)
+    if IsACSSColor(first) is true then return Record { [[kind]]: ~color~, [[color]]: ResolvedColor(first, element) }
     return ThePaintOfAReference(element, name, value)
+
+helper SpecifyingPaint: the line *"Computed value"* of five properties: “as specified, but with <color> values computed and <url> values made absolute” for a paint, “an absolute length or percentage, numbers converted to absolute lengths first”, and for dashes “as comma separated list of absolute lengths or percentages, numbers converted to absolute lengths first, or keyword specified”
+
+  operation TheComputedValueOfAnSVGProperty(value, element, property)
+    if property is one of ("fill", "stroke") then
+      let parts = value
+      if value is not a List then set parts = « value »
+      return MappedWith(parts, steps(given one: return TheComputedValueOfAPartOfAPaint(one, element, property)))
+    if property is not "stroke-dasharray" then return TheComputedLengthOfANumber(value, element, property)
+    if value is not a List then return value
+    let out = « »
+    for each item in value
+      let numbers = item
+      if item is not a List then set numbers = « item »
+      for each one in numbers do #append(« TheComputedLengthOfANumber(one, element, property) », out)
+    return out
+
+helper SpecifyingPaint: a color of a paint as a computed one, and every other part as all properties have it
+
+  operation TheComputedValueOfAPartOfAPaint(one, element, property)
+    if one is a String or one is a hex or one is a color function or IsACSSColor(one) is true then return TheComputedColorOrOpacity(one, element, property)
+    return TheComputedValueOfASpecifiedValue(one, element, property)
+
+helper StrokeWidth: “A <number> value represents a value in user units”, and “numbers converted to absolute lengths first”
+
+  operation TheComputedLengthOfANumber(value, element, property)
+    let computed = TheComputedValueOfASpecifiedValue(value, element, property)
+    if computed is a mathematical value then return TheUserUnits(computed)
+    return computed
+
+helper SpecifyingPaint: the value of a property whose grammar can have several, where it has one, such as `none` of `clip-path`
+
+  operation TheSingleValueOf(element, name)
+    return TheSingleValueIn(TheComputedValueOf(element, name))
+
+helper SpecifyingPaint: such a value by itself
+
+  operation TheSingleValueIn(value)
+    if value is a List and #listLength(value) = 1 then return value[0]
+    return value
 
 prose DataTypePaint: <paint> = none | <color> | <url> [none | <color>]? | context-fill | context-stroke
 
@@ -40,8 +81,8 @@ prose SpecifyingPaint: A <paint> allows a paint server reference, to be optional
 prose SpecifyingPaint: If a paint server reference in a <paint> is invalid, and no fall-back value is given, no paint is rendered for that layer.
 
   operation TheFallbackPaintOf(value, element)
-    if value is not a Record or value has no field [[fallback]] or value.[[fallback]] is ~none~ then return Record { [[kind]]: ~none~ }
-    return Record { [[kind]]: ~color~, [[color]]: ResolvedColor(value.[[fallback]], element) }
+    if #listLength(value) < 2 or value[1] is ~none~ then return Record { [[kind]]: ~none~ }
+    return Record { [[kind]]: ~color~, [[color]]: ResolvedColor(value[1], element) }
 
 prose TermContextElement: The context-fill and context-stroke values are a reference to the paint layers generated for the fill or stroke property, respectively, of the context element of the element being painted. The context element of an element is defined as follows: • If the element is within a 'marker', and is being rendered as part of that marker due to being referenced via a marker property, then the context element is the element referencing that 'marker'. • If the element is within a sub-tree that is instantiated with a 'use' element, then the context element is that 'use' element. • Otherwise, there is no context element.
 
@@ -173,7 +214,7 @@ prose StrokeDashing: Specifies a dashing pattern to use. A <dasharray> is a list
     let value = TheComputedValueOf(element, "stroke-dasharray")
     if value is ~none~ then return « »
     let dashes = « »
-    for each one in value do #append(ADashOfTheAuthor(InUserUnits(one, element, ~unspecified~), element), dashes)
+    for each one in value do #append(ADashOfTheAuthor(InUserUnits(one[0], element, ~unspecified~), element), dashes)
     if #listLength(dashes) modulo 2 = 1 then return #listConcat(dashes, dashes)
     return dashes
 
@@ -353,7 +394,7 @@ prose RenderingMarkers: The rendering effect of a marker is as if the contents o
     set copy.[[shown on]] = element
     set copy.[[corresponding element]] = marker
     set copy.[[system on the shape]] = TheSystemOfAMarker(one, element, ~the contents~)
-    set copy.[[computed style]] = TheComputedStyleOf(marker)
+    set copy.[[element with its style]] = marker
     return copy
 
 prose RenderingMarkers: Properties do not inherit from the element referencing the 'marker' into the contents of the marker. However, by using the context-stroke value for the fill or stroke on elements in its definition, a single marker can be designed to match the style of the element referencing the marker.
@@ -377,9 +418,9 @@ prose RenderingMarkers: Markers cannot be interacted with. Events such as click 
 prose PaintOrder: The paint-order property controls the order that the three paint operations that shapes and text are rendered with: their fill, their stroke and any markers they might have.
 
   operation ThePaintOrderOf(element)
-    let given = TheComputedValueOf(element, "paint-order")
+    let given = TheSingleValueOf(element, "paint-order")
     let order = « »
-    if given is not ~normal~ then set order = #copy(given)
+    if given is a List then set order = #copy(given) else if given is not ~normal~ then set order = « given »
     for each kind in « ~fill~, ~stroke~, ~markers~ »
       if order contains kind then continue else #append(kind, order)
     return order
@@ -784,7 +825,7 @@ prose TermPositioningRectangle: The x, y, width, and height geometry properties 
 prose Placement: When the embedded content consists of a single referenced resource (e.g., an 'image'), the dimensions of the positioning rectangle, in the current coordinate system after applying all transforms, define the specified size for the embedded object. A concrete object size and final position must be determined for the object using the Default Sizing Algorithm defined for replaced elements in CSS layout [css-images-3]. The object-fit and object-position affect the final position and size of the object, and may cause it to be extend beyond the positioning rectangle. In that case, the overflow property determines whether the rendered object should be clipped to its positioning rectangle.
 
   operation TheConcreteObjectOf(element, image)
-    return PlacedByObjectFit(TheIntrinsicDimensionsOfAnImage(image), ThePositioningRectangleOf(element), TheComputedValueOf(element, "object-fit"), TheComputedValueOf(element, "object-position"))
+    return PlacedByObjectFit(TheIntrinsicDimensionsOfAnImage(image), ThePositioningRectangleOf(element), TheSingleValueOf(element, "object-fit"), TheComputedValueOf(element, "object-position"))
 
 prose Placement: When the embedded content consists of a document fragment (e.g., a 'foreignObject'), the positioning rectangle defines the bounds of a containing block for laying out the child content using CSS. The scale of the containing block is defined in the current coordinate system, including all explicit and implicit (e.g., 'viewBox') transformations. The 'foreignObject', or other element that is positioned using SVG layout attributes, is implicitly absolutely-positioned for the purposes of CSS layout. As a result, any absolutely-positioned child elements are positioned relative to this containing block. Again, the overflow property determines whether content that extends outside the positioning rectangle will be hidden.
 
@@ -1206,14 +1247,14 @@ prose PointerEventsProp: The given element can be the target element for pointer
 prose PointerEventsProp: The given element can be the target element for pointer events when the pointer is over a *"painted"* area. The pointer is over a painted area if it is over the interior (i.e., fill) of the element and the fill property has an actual value other than none or it is over the perimeter (i.e., stroke) of the element and the stroke property has an actual value other than none. The value of the visibility property does not affect event processing.
 
   operation IsOnTheFill(element, place, value)
-    if value is one of (~visiblepainted~, ~painted~) and TheComputedValueOf(element, "fill") is ~none~ then return false
+    if value is one of (~visiblepainted~, ~painted~) and TheSingleValueOf(element, "fill") is ~none~ then return false
     let shape = TheFilledShapeOf(element)
     return IsInside(place, shape.[[path]], shape.[[rule]])
 
 prose PointerEventsProp: The given element can be the target element for pointer events when the pointer is over a *"painted"* area. The pointer is over a painted area if it is over the interior (i.e., fill) of the element and the fill property has an actual value other than none or it is over the perimeter (i.e., stroke) of the element and the stroke property has an actual value other than none. The value of the visibility property does not affect event processing.
 
   operation IsOnTheStroke(element, place, value)
-    if value is one of (~visiblepainted~, ~painted~) and TheComputedValueOf(element, "stroke") is ~none~ then return false
+    if value is one of (~visiblepainted~, ~painted~) and TheSingleValueOf(element, "stroke") is ~none~ then return false
     return IsInTheShape(TheStrokeShapeOf(element), place)
 
 prose PointerEventsProp: For text elements, hit-testing is performed on a character cell basis:
@@ -1222,7 +1263,7 @@ prose PointerEventsProp: For text elements, hit-testing is performed on a charac
     let value = ThePointerEventsOf(element)
     if value is ~none~ then return false
     if DoesAskForVisibility(value) is true and TheComputedValueOf(element, "visibility") is not ~visible~ then return false
-    if value is one of (~visiblepainted~, ~painted~) and TheComputedValueOf(element, "fill") is ~none~ and TheComputedValueOf(element, "stroke") is ~none~ then return false
+    if value is one of (~visiblepainted~, ~painted~) and TheSingleValueOf(element, "fill") is ~none~ and TheSingleValueOf(element, "stroke") is ~none~ then return false
     if value is ~bounding-box~ then return IsInTheRectangle(TheObjectBoundingBoxOf(element), place)
     return IsInTheShape(TheShapeOfItsOwnGlyphCells(element), place)
 

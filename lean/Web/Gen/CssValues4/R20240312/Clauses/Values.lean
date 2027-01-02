@@ -194,13 +194,24 @@ def «TheValueOfAType» : Alg :=
         .if_ 0x01
           (.and
             [
+              .hasField (.var n%"value") n%"of an attribute",
+              .isOneOf (.call n%"TheBaseTypeOfAType" [.var n%"type"])
+                [.lit (.string u%"length"), .lit (.string u%"angle")]])
+          [
+            .let_ 0x0101 n%"number"
+              (.call n%"TheNumberInPlaceOfALength" [.var n%"value", .var n%"type", .var n%"range"]),
+            .if_ 0x0102 (.not (.is (.var n%"number") (.lit (.enum n%"failure"))))
+              [.return_ 0x010200 (.var n%"number")] []] [],
+        .if_ 0x02
+          (.and
+            [
               .is (.field (.var n%"value") n%"type") (.lit (.string u%"CSS function")),
               .is (.call n%"IsAMathFunction" [.field (.var n%"value") n%"name"]) (.lit (.bool true))])
           [
-            .return_ 0x0100
+            .return_ 0x0200
               (.call n%"TheValueOfAMathFunctionFor" [.var n%"value", .var n%"type", .var n%"range"])]
           [],
-        .if_ 0x02
+        .if_ 0x03
           (.is
             (.call n%"IsAnItemOf"
               [
@@ -213,28 +224,65 @@ def «TheValueOfAType» : Alg :=
                     .lit (.string u%"<percentage>"),
                     .lit (.string u%"<number-percentage>")]]) (.lit (.bool true)))
           [
-            .return_ 0x0200
+            .return_ 0x0300
               (.call n%"TheNumberOrPercentageIn" [.var n%"value", .var n%"type", .var n%"range"])]
           [],
-        .if_ 0x03
+        .if_ 0x04
           (.and
             [
               .is (.call n%"EndsWith" [.var n%"type", .lit (.string u%"-percentage>")])
                 (.lit (.bool true)),
               .is (.field (.var n%"value") n%"type") (.lit (.string u%"percentage-token"))])
           [
-            .return_ 0x0300
+            .return_ 0x0400
               (.call n%"TheNumberOrPercentageIn"
                 [.var n%"value", .lit (.string u%"<percentage>"), .var n%"range"])] [],
-        .if_ 0x04
+        .if_ 0x05
           (.or
             [
               .not (.is (.call n%"TheBaseTypeOfAType" [.var n%"type"]) (.lit .null)),
               .is (.var n%"type") (.lit (.string u%"<dimension>"))])
           [
-            .return_ 0x0400
+            .return_ 0x0500
               (.call n%"TheDimensionOf" [.var n%"value", .var n%"type", .var n%"range"])] [],
-        .return_ 0x05 (.call n%"TheTextualValueOf" [.var n%"value", .var n%"type"])] }
+        .return_ 0x06 (.call n%"TheTextualValueOf" [.var n%"value", .var n%"type"])] }
+
+def «TheNumberInPlaceOfALength» : Alg :=
+  { id := n%"TheNumberInPlaceOfALength",
+    clause := n%"numeric-types",
+    params := [{ name := n%"value" }, { name := n%"type" }, { name := n%"range" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"number" (.lit (.enum n%"failure")),
+        .if_ 0x02 (.is (.field (.var n%"value") n%"type") (.lit (.string u%"number-token")))
+          [
+            .set 0x0200 (.var n%"number")
+              (.call n%"TheNumberOrPercentageIn"
+                [.var n%"value", .lit (.string u%"<number>"), .var n%"range"])] [],
+        .if_ 0x03
+          (.and
+            [
+              .is (.field (.var n%"value") n%"type") (.lit (.string u%"CSS function")),
+              .is (.call n%"IsAMathFunction" [.field (.var n%"value") n%"name"]) (.lit (.bool true))])
+          [
+            .let_ 0x0301 n%"calculated"
+              (.call n%"TheValueOfAMathFunctionFor"
+                [.var n%"value", .lit (.string u%"<number>"), .var n%"range"]),
+            .if_ 0x0302 (.not (.is (.var n%"calculated") (.lit (.enum n%"failure"))))
+              [
+                .set 0x030200 (.var n%"number")
+                  (.call n%"TheComputedValueOfAMathFunction"
+                    [.var n%"calculated", .lit .null, .lit .null, .lit .null])] []] [],
+        .if_ 0x04 (.not (.isA (.var n%"number") (.kind .mathematicalValue)))
+          [.return_ 0x0400 (.lit (.enum n%"failure"))] [],
+        .if_ 0x05 (.is (.call n%"TheBaseTypeOfAType" [.var n%"type"]) (.lit (.string u%"angle")))
+          [
+            .return_ 0x0500
+              (.record n%"dimension" [n%"value", n%"unit"] [.var n%"number", .lit (.string u%"deg")])]
+          [],
+        .return_ 0x06
+          (.record n%"dimension" [n%"value", n%"unit"] [.var n%"number", .lit (.string u%"px")])] }
 
 def «TheBaseTypeOfAType» : Alg :=
   { id := n%"TheBaseTypeOfAType",

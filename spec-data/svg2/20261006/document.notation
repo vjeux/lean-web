@@ -123,7 +123,7 @@ helper processingURL-absolute: the base URL of the style sheet: that of the docu
 
   operation TheBaseURLOfTheStyleSheetWith(element, name)
     let declaration = TheDeclarationThatWinsFor(element, name)
-    if declaration is ~none~ or declaration has no field [[style sheet]] then return DocumentBaseURL(element.[[node document]])
+    if declaration is ~none~ or declaration.[[style sheet]] is null then return DocumentBaseURL(element.[[node document]])
     if declaration.[[style sheet]].[[location]] is null then return declaration.[[style sheet]].[[stylesheet base URL]]
     return declaration.[[style sheet]].[[location]]
 

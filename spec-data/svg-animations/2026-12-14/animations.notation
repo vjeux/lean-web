@@ -128,7 +128,7 @@ prose ValueAttributes: All three attributes must be parsed using the rules for p
       return text
     if isOfAll is true then
       let word = AsciiLowercase(WithoutWhiteSpaceAround(text))
-      if word is "inherit" then return TheNumbersOfAValue(target, name, kind, TheInheritedValueOf(target, name))
+      if word is "inherit" then return TheNumbersOfAValue(target, name, kind, TheSingleValueIn(TheInheritedValueOf(target, name)))
       note "No geometry property goes to or from another word: docs/spec-issues/words-for-an-animated-size.md."
       if IsAGeometryPropertyOrAPath(name) is true then return ~failure~
       return TheNumbersOfAValue(target, name, kind, TheValueOfAWordOfAllProperties(target, name, word))
@@ -150,7 +150,7 @@ helper ValueAttributes: what every property takes: the keywords of CSS Cascading
 helper ValueAttributes: `initial` is the initial value and `unset` the inherited one of an inherited property and the initial one of another (CSS Cascading 5, 7.3); nothing is below an animation to go back to, so `revert` and `revert-layer` are as `unset`
 
   operation TheValueOfAWordOfAllProperties(element, name, word)
-    if word is not "initial" and IsInheritedByDefault(name) is true then return TheInheritedValueOf(element, name)
+    if word is not "initial" and IsInheritedByDefault(name) is true then return TheSingleValueIn(TheInheritedValueOf(element, name))
     return ParseAnAttributeValue(element, name, TheInitialValueOfAProperty(name))
 
 helper ValueAttributes: the column *"Inherited"* of a property; those of other texts that can be animated as numbers or colors are `color` (CSS Color 4), `font-size`, `font-weight`, `font-size-adjust` (CSS Fonts 4), `letter-spacing` and `word-spacing` (CSS Text 3)
@@ -401,14 +401,41 @@ helper AnimateElement: “add to the underlying value”: transforms are multipl
 
 prose Inheritance: SVG allows both attributes and properties to be animated. If a given attribute or property is inheritable by descendants, then animations on a parent element such as a 'g' element has the effect of propagating the attribute or property animation values to descendant elements as the animation proceeds; thus, descendant elements can inherit animated attributes and properties from their ancestors.
 
-  operation TheAnimatedDeclarationsFor(element)
-    let declarations = MapOf()
+  operation TheValuesOfAnimationElementsFor(element, property)
+    let out = « »
+    if IsAnSVGElement(element) is false then return out
+    for each name in TheAttributesThatAreAnimatedNow(element)
+      if ThePropertyOf(Record { [[local name]]: name }) is property then
+        for each one in TheDeclarationsOfAnAnimatedValue(property, TheAnimatedValueOf(element, name)) satisfying (one.[[property]] is property)
+          #append(declared value { [[property]]: property, [[value]]: one.[[value]], [[origin]]: ~animation~, [[important]]: false, [[context]]: 0, [[attached]]: false, [[layer]]: 0, [[specificity]]: « 0, 0, 0 », [[hops]]: null, [[order]]: 0, [[style sheet]]: null }, out)
+    return out
+
+helper Inheritance: the presentation attributes of an element that an animation has an effect on, looked up once while a question is answered: the clock stands still in it
+
+  operation TheAttributesThatAreAnimatedNow(element)
+    let known = WhatIsKnownOf(element)
+    if known has field [[animated attributes]] then return known.[[animated attributes]]
+    let names = « »
     for each timeline in element.[[node document]].[[animation timelines]]
       perform SampleTheTimeline(timeline)
       for each timing in timeline.[[timings]]
         let name = TheAttributeNameOf(timing.[[element]])
-        if DoesAnAnimationElementAffect(timing.[[element]], element) is true and IsAPresentationAttributeOf(Record { [[namespace]]: null, [[local name]]: name }, element) is true and IsAnimatedAsAProperty(element, name) is true and HasAnEffectNow(timing) is true then perform MapSet(declarations, ThePropertyOf(Record { [[local name]]: name }), TheAnimatedValueOf(element, name))
-    return declarations
+        if DoesAnAnimationElementAffect(timing.[[element]], element) is true and IsAPresentationAttributeOf(Record { [[namespace]]: null, [[local name]]: name }, element) is true and IsAnimatedAsAProperty(element, name) is true and HasAnEffectNow(timing) is true and names does not contain name then #append(name, names)
+    set known.[[animated attributes]] = names
+    return names
+
+helper Inheritance: what an animation gives a property, as the declaration of an attribute would: a text that `set` or a discrete animation has is read as one, and a value that was calculated stands as it is
+
+  operation TheDeclarationsOfAnAnimatedValue(property, value)
+    if value is a String and property is not "d" then return TheDeclarationsOfAPresentationAttribute(Record { [[local name]]: property, [[value]]: value })
+    return « expanded declaration { [[property]]: property, [[value]]: TheAnimatedValueInTheFormOf(property, value), [[important]]: false } »
+
+helper Inheritance: a calculated value, or the one below it, in the form that the grammar of its property gives: a List of one for a paint and for what can have several parts, and one for each dash
+
+  operation TheAnimatedValueInTheFormOf(property, value)
+    if property is "stroke-dasharray" and value is a List then return MappedWith(value, steps(given one: return « one »))
+    if value is not a List and property is not "filter" and TheInitialValueFor(property) is a List then return « value »
+    return value
 
 prose complexDistances: Since paced animation is intended to produce an animation with an even pace of change, it does not make sense to define distance functions for all data types. Distance can be usefully defined for types whose values are _n_-dimensional vectors (including scalars, which are 1-dimensional vectors). For example, a <length> value is a scalar value, and a <color> value is a 3-dimensional vector. Thus attributes of these types can have paced animation applied to them. On the other hand, a <dasharray> (as used by 'stroke-dasharray') is a list of scalars (1-dimensional vectors), and <points> (as used by the 'points' attribute on a 'polygon') is a list of 2-dimensional vectors. Therefore, these types do not have a distance function defined and cannot have paced animation applied to them.
 
@@ -745,9 +772,10 @@ helper DOMAnimationExample: a list that isn't there, for an animation with `to` 
 helper DOMAnimationExample: “the base value” of a property: its computed value without what animations add, which the cascade keeps in an origin of its own
 
   operation TheValueWithoutAnimations(element, name)
-    let style = TheComputedStyleOf(element)
-    if MapHas(style, #stringConcat("without animations: ", name)) is true then return style[#stringConcat("without animations: ", name)]
-    return TheComputedValueOf(element, name)
+    let value = TheComputedValueWithoutAnimations(element, name)
+    if name is "stroke-dasharray" and value is a List then return MappedWith(value, steps(given one: return one[0]))
+    if value is a List and #listLength(value) = 1 and name is not one of ("transform", "filter") then return value[0]
+    return value
 
 helper InterfaceSVGSVGElement: “the timeline that controls SVG animations for the SVG document fragment”, which waits for its begin at first
 

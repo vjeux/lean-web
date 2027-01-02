@@ -31,9 +31,15 @@ def «TheStyleSheetsThatApplyAround» : Alg :=
         .let_ 0x07 n%"context" (.lit (.math 0 1)),
         .forEach 0x08 n%"tree" (.var n%"roots")
           [
-            .forEach 0x0801 n%"sheet"
-              (.call n%"TheStyleSheetsOfATree" [.var n%"tree", .var n%"context"])
-              [.act 0x080100 .append [.var n%"sheet", .var n%"out"]],
+            .if_ 0x0801
+              (.or
+                [
+                  .is (.var n%"tree") (.call n%"Root" [.var n%"element"]),
+                  .is (.var n%"tree") (.field (.var n%"element") n%"shadow root")])
+              [
+                .forEach 0x080101 n%"sheet"
+                  (.call n%"TheStyleSheetsOfATree" [.var n%"tree", .var n%"context"])
+                  [.act 0x08010100 .append [.var n%"sheet", .var n%"out"]]] [],
             .set 0x0802 (.var n%"context") (.prim .add [.var n%"context", .lit (.math 1 1)])],
         .return_ 0x09 (.var n%"out")] }
 
@@ -294,35 +300,59 @@ def «TheStyleSheetsOfATree» : Alg :=
         .if_ 0x02 (.hasField (.var n%"known") n%"style sheets")
           [.return_ 0x0200 (.field (.var n%"known") n%"style sheets")] [],
         .let_ 0x03 n%"out" (.list []),
-        .forEach 0x04 n%"element" (.call n%"TheElementsOfATree" [.var n%"root"])
+        .if_ 0x04 (.isA (.var n%"root") (.withSlot n%"SVGUseElementShadowRoot"))
           [
-            .if_ 0x0401
+            .forEach 0x0401 n%"sheet"
+              (.call n%"TheStyleSheetsForTheShadowTreeOfAUse" [.var n%"root"])
+              [
+                .act 0x040100 .append
+                  [
+                    .call n%"TheStyleSheetIn" [.var n%"sheet", .var n%"root", .var n%"context"],
+                    .var n%"out"]],
+            .set 0x0402 (.field (.var n%"known") n%"style sheets") (.var n%"out"),
+            .return_ 0x0403 (.var n%"out")] [],
+        .forEach 0x05 n%"element" (.call n%"TheElementsOfATree" [.var n%"root"])
+          [
+            .if_ 0x0501
               (.and
                 [
                   .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"link")])
                     (.lit (.bool true)),
                   .is (.call n%"IsALinkToAStyleSheet" [.var n%"element"]) (.lit (.bool true))])
               [
-                .perform 0x040100
+                .perform 0x050100
                   (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"<link rel=stylesheet>")])] [],
-            .if_ 0x0402
+            .if_ 0x0502
               (.and
                 [
                   .is (.call n%"IsAStyleElementWithCSS" [.var n%"element"]) (.lit (.bool true)),
                   .is (.call n%"Root" [.var n%"element"]) (.var n%"root"),
                   .is (.call n%"DoesItsMediaAttributeMatch" [.var n%"element"]) (.lit (.bool true))])
               [
-                .let_ 0x040201 n%"sheet"
+                .let_ 0x050201 n%"sheet"
                   (.call n%"CloneOf"
                     [
                       .call n%"TheStyleSheetWrittenAs"
                         [.call n%"ChildTextContent" [.var n%"element"]]]),
-                .set 0x040202 (.field (.var n%"sheet") n%"context") (.var n%"context"),
-                .set 0x040203 (.field (.var n%"sheet") n%"root") (.var n%"root"),
-                .set 0x040204 (.field (.var n%"sheet") n%"style sheet") (.var n%"element"),
-                .act 0x040205 .append [.var n%"sheet", .var n%"out"]] []],
-        .set 0x05 (.field (.var n%"known") n%"style sheets") (.var n%"out"),
-        .return_ 0x06 (.var n%"out")] }
+                .set 0x050202 (.field (.var n%"sheet") n%"context") (.var n%"context"),
+                .set 0x050203 (.field (.var n%"sheet") n%"root") (.var n%"root"),
+                .set 0x050204 (.field (.var n%"sheet") n%"style sheet") (.var n%"element"),
+                .act 0x050205 .append [.var n%"sheet", .var n%"out"]] []],
+        .set 0x06 (.field (.var n%"known") n%"style sheets") (.var n%"out"),
+        .return_ 0x07 (.var n%"out")] }
+
+def «TheStyleSheetIn» : Alg :=
+  { id := n%"TheStyleSheetIn",
+    clause := n%"cascade-origin-author",
+    params := [{ name := n%"given" }, { name := n%"root" }, { name := n%"context" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"sheet" (.call n%"CloneOf" [.var n%"given"]),
+        .set 0x02 (.field (.var n%"sheet") n%"context") (.var n%"context"),
+        .set 0x03 (.field (.var n%"sheet") n%"root") (.var n%"root"),
+        .set 0x04 (.field (.var n%"sheet") n%"layer order") (.lit .null),
+        .return_ 0x05 (.var n%"sheet")] }
 
 def «IsALinkToAStyleSheet» : Alg :=
   { id := n%"IsALinkToAStyleSheet",

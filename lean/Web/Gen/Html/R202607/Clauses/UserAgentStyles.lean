@@ -301,7 +301,8 @@ def «TheStyleSheetsOfTheUserAgentFor» : Alg :=
                 .lit (.enum n%"user agent"),
                 .lit (.string u%"@namespace \"http://www.w3.org/1999/xhtml\"; body { margin: 8px }")],
             .var n%"out"],
-        .return_ 0x04 (.var n%"out")] }
+        .return_ 0x04
+          (.prim .listConcat [.var n%"out", .call n%"TheStyleSheetsOfTheUserAgentForSVG" []])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheOriginOfAStyleSheetOfHTML» : Alg :=

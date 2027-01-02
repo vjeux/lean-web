@@ -365,13 +365,7 @@ def «CollectFromTheElement» : Alg :=
                         .call n%"SizeOf" [.var n%"out"],
                         .lit .null],
                     .var n%"out"]]],
-        .if_ 0x03 (.is (.call n%"CanHaveAnAnimation" [.var n%"out"]) (.lit (.bool true)))
-          [
-            .forEach 0x0301 n%"one" (.call n%"TheDeclaredValuesOfAnimationsOf" [.var n%"element"])
-              [
-                .set 0x030101 (.field (.var n%"one") n%"order") (.call n%"SizeOf" [.var n%"out"]),
-                .act 0x030102 .append [.var n%"one", .var n%"out"]]] [],
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «CollectThePresentationalHints» : Alg :=
   { id := n%"CollectThePresentationalHints",
@@ -380,11 +374,41 @@ def «CollectThePresentationalHints» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"declaration" (.call n%"ThePresentationalHintsOf" [.var n%"element"])
+        .forEach 0x01 n%"one" (.call n%"ThePresentationAttributesOf" [.var n%"element"])
           [
-            .forEach 0x0101 n%"one" (.call n%"TheLonghandDeclarationsOf" [.var n%"declaration"])
+            .act 0x0101 .append
               [
-                .act 0x010101 .append
+                .record n%"declared value"
+                  [
+                    n%"property",
+                    n%"value",
+                    n%"origin",
+                    n%"important",
+                    n%"context",
+                    n%"attached",
+                    n%"layer",
+                    n%"specificity",
+                    n%"hops",
+                    n%"order",
+                    n%"style sheet"]
+                  [
+                    .field (.var n%"one") n%"property",
+                    .field (.var n%"one") n%"value",
+                    .lit (.enum n%"author presentational hint"),
+                    .lit (.bool false),
+                    .lit (.math 0 1),
+                    .lit (.bool false),
+                    .lit (.math 0 1),
+                    .list [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1)],
+                    .lit .null,
+                    .call n%"SizeOf" [.var n%"out"],
+                    .lit .null],
+                .var n%"out"]],
+        .forEach 0x02 n%"declaration" (.call n%"ThePresentationalHintsOf" [.var n%"element"])
+          [
+            .forEach 0x0201 n%"one" (.call n%"TheLonghandDeclarationsOf" [.var n%"declaration"])
+              [
+                .act 0x020101 .append
                   [
                     .record n%"declared value"
                       [
@@ -412,7 +436,7 @@ def «CollectThePresentationalHints» : Alg :=
                         .call n%"SizeOf" [.var n%"out"],
                         .lit .null],
                     .var n%"out"]]],
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «CollectFromAnImport» : Alg :=
   { id := n%"CollectFromAnImport",

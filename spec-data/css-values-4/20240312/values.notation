@@ -67,11 +67,26 @@ helper component-functions: all the values of a list that a part of a grammar ma
 helper numeric-types: the value of a component value by one of the types that no grammar defines, or failure
 
   operation TheValueOfAType(value, type, range)
+    if value has field [[of an attribute]] and TheBaseTypeOfAType(type) is one of ("length", "angle") then
+      let number = TheNumberInPlaceOfALength(value, type, range)
+      if number is not ~failure~ then return number
     if value.[[type]] is "CSS function" and IsAMathFunction(value.[[name]]) is true then return TheValueOfAMathFunctionFor(value, type, range) -- [math/prose-2..11]
     if « "<number>", "<integer>", "<zero>", "<percentage>", "<number-percentage>" » contains type then return TheNumberOrPercentageIn(value, type, range)
     if EndsWith(type, "-percentage>") is true and value.[[type]] is "percentage-token" then return TheNumberOrPercentageIn(value, "<percentage>", range)
     if TheBaseTypeOfAType(type) is not null or type is "<dimension>" then return TheDimensionOf(value, type, range)
     return TheTextualValueOf(value, type)
+
+helper numeric-types: “Replace all instances of <length> in _grammar_ with [<length> | <number>]”, and the same of `<length-percentage>` and `<angle>` (SVG 2, 4.1): a number in a presentation attribute, which is one of pixels or of degrees. All browsers do so inside of functions, too: docs/spec-issues/numbers-in-presentation-attributes.md
+
+  operation TheNumberInPlaceOfALength(value, type, range)
+    let number = ~failure~
+    if value.[[type]] is "number-token" then set number = TheNumberOrPercentageIn(value, "<number>", range)
+    if value.[[type]] is "CSS function" and IsAMathFunction(value.[[name]]) is true then
+      let calculated = TheValueOfAMathFunctionFor(value, "<number>", range)
+      if calculated is not ~failure~ then set number = TheComputedValueOfAMathFunction(calculated, null, null, null)
+    if number is not a mathematical value then return ~failure~
+    if TheBaseTypeOfAType(type) is "angle" then return dimension { [[value]]: number, [[unit]]: "deg" }
+    return dimension { [[value]]: number, [[unit]]: "px" }
 
 helper numeric-types: what a type of dimensions measures: `<length>` and `<length-percentage>` a length. Null for other types
 

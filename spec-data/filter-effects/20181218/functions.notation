@@ -102,6 +102,15 @@ prose supported-filter-functions: The initial value for interpolation is 0px.
     if name is one of ("brightness", "contrast", "opacity", "saturate") then return 1
     return 0
 
+prose computed-values-of-filter-functions: The values in a <filter-function> are computed as specified, with these exceptions:
+
+  operation TheComputedFilters(value, element)
+    if value is not a List then return value
+    let out = « »
+    for each one in value
+      if one is a filter function then #append(filter function { [[name]]: one.[[name]], [[arguments]]: « TheComputedArgumentOf(one.[[name]], one.[[arguments]][0], element) » }, out) else #append(one, out)
+    return out
+
 prose computed-values-of-filter-functions: <drop-shadow()> starts with the computed value of <color> followed by the computed value of the <length> values.
 
   operation TheComputedArgumentOf(name, value, element)
@@ -111,7 +120,7 @@ prose computed-values-of-filter-functions: <drop-shadow()> starts with the compu
     if name is one of ("grayscale", "invert", "opacity", "sepia") then return #min(TheNumberOfAPercentage(value), 1)
     if name is not "drop-shadow" then return TheNumberOfAPercentage(value)
     let color = value.[[color]]
-    if color is ~left out~ then set color = ~currentcolor~
+    if color is ~left out~ then set color = ~currentcolor~ else set color = TheComputedColorOrOpacity(color, element, "flood-color")
     return Record { [[color]]: ResolvedColor(color, element), [[offset-x]]: TheUserUnits(TheLengthInPixelsOf(value.[[offset-x]], element)), [[offset-y]]: TheUserUnits(TheLengthInPixelsOf(value.[[offset-y]], element)), [[blur]]: TheUserUnits(TheLengthInPixelsOf(value.[[blur]], element)) }
 
 prose serialization-of-filter-functions: To serialize the <filter-function>, serialize as per their individual grammars, in the order the grammars are written in, avoiding <calc()> expressions where possible, serialize filter arguments as specified, avoiding <calc()> transformations, joining space-separated tokens with a single space, and following each serialized comma with a single space.

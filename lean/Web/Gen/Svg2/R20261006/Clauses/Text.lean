@@ -262,15 +262,16 @@ def «AreDiscretionaryLigaturesUsed» : Alg :=
         .if_ 0x01
           (.not
             (.is
-              (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"letter-spacing")])
+              (.call n%"TheResolvedLetterSpacing"
+                [.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"letter-spacing")]])
               (.lit (.enum n%"normal")))) [.return_ 0x0100 (.lit (.bool false))] [],
         .if_ 0x02
           (.and
             [
               .is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"text-align")])
                 (.lit (.enum n%"justify")),
-              .is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"text-justify")])
-                (.lit (.enum n%"distribute"))]) [.return_ 0x0200 (.lit (.bool false))] [],
+              .is (.call n%"TheSingleValueOf" [.var n%"element", .lit (.string u%"text-justify")])
+                (.lit (.enum n%"inter-character"))]) [.return_ 0x0200 (.lit (.bool false))] [],
         .return_ 0x03 (.lit (.bool true))] }
 
 def «TheHeightOfTheEMBoxOf» : Alg :=
@@ -612,7 +613,7 @@ def «TheTextWithItsInlineElements» : Alg :=
               [
                 .act 0x030100 .append
                   [
-                    .record n%"Record" [n%"characters", n%"style"]
+                    .record n%"Record" [n%"characters", n%"element"]
                       [
                         .mustBeNormal
                           (.apply
@@ -627,7 +628,7 @@ def «TheTextWithItsInlineElements» : Alg :=
                                         .act 0x00 .append
                                           [.var n%"character", .var n%"the character there are"]] []],
                                 .return_ 0x00 (.var n%"the character there are")]) []),
-                        .call n%"TheComputedStyleOf" [.field (.var n%"node") n%"parent"]],
+                        .field (.var n%"node") n%"parent"],
                     .var n%"parts"]] []],
         .return_ 0x04 (.var n%"parts")] }
 
@@ -647,7 +648,7 @@ def «TheUsedValueOnText» : Alg :=
                   .prim .tableValue [.lit (.enum n%"svg2-properties:2:4"), .var n%"name"]])] [],
         .if_ 0x02 (.is (.var n%"name") (.lit (.string u%"display")))
           [.return_ 0x0200 (.call n%"TheUsedDisplayOfText" [.var n%"element"])] [],
-        .return_ 0x03 (.call n%"TheComputedValueOf" [.var n%"element", .var n%"name"])] }
+        .return_ 0x03 (.call n%"TheSingleValueOf" [.var n%"element", .var n%"name"])] }
 
 def «IsWithoutEffectOnText» : Alg :=
   { id := n%"IsWithoutEffectOnText",
@@ -910,7 +911,7 @@ def «ThePaintOfATextDecoration» : Alg :=
             .if_ 0x0201
               (.not
                 (.is
-                  (.call n%"TheComputedValueOf"
+                  (.call n%"TheSingleValueOf"
                     [.var n%"node", .lit (.string u%"text-decoration-line")])
                   (.lit (.enum n%"none"))))
               [.return_ 0x020100 (.call n%"ThePaintOf" [.var n%"node", .var n%"name"])] [],
@@ -998,31 +999,27 @@ def «TheAlignmentBaselineForAnOldValue» : Alg :=
           (.call n%"ParseAPropertyValue" [.lit (.string u%"alignment-baseline"), .var n%"value"])] }
 
 set_option exponentiation.threshold 16777216 in
-def «TheCollapseForXMLSpace» : Alg :=
-  { id := n%"TheCollapseForXMLSpace",
+def «TheRuleForXMLSpace» : Alg :=
+  { id := n%"TheRuleForXMLSpace",
     clause := n%"LegacyXMLSpace",
-    params := [{ name := n%"element" }],
+    params := [{ name := n%"value" }],
     quantities := true,
     body := .steps
       [
         .note 0x01,
-        .let_ 0x02 n%"attribute"
-          (.call n%"AttributeWith"
+        .if_ 0x02 (.is (.var n%"value") (.lit (.string u%"preserve")))
+          [.let_ 0x0200 n%"collapse" (.lit (.string u%"preserve-spaces"))]
+          [.let_ 0x0200 n%"collapse" (.lit (.string u%"collapse"))],
+        .return_ 0x03
+          (.prim .stringConcat
             [
-              .var n%"element",
-              .lit (.string u%"http://www.w3.org/XML/1998/namespace"),
-              .lit (.string u%"space")]),
-        .if_ 0x03
-          (.or
-            [
-              .is (.var n%"attribute") (.lit .null),
-              .not
-                (.isOneOf (.field (.var n%"attribute") n%"value")
-                  [.lit (.string u%"default"), .lit (.string u%"preserve")])])
-          [.return_ 0x0300 (.lit (.enum n%"none"))] [],
-        .if_ 0x04 (.is (.field (.var n%"attribute") n%"value") (.lit (.string u%"preserve")))
-          [.return_ 0x0400 (.lit (.string u%"preserve-spaces"))] [],
-        .return_ 0x05 (.lit (.string u%"collapse"))] }
+              .lit
+                (.string
+                  u%"@namespace svg url(http://www.w3.org/2000/svg); @namespace xml url(http://www.w3.org/XML/1998/namespace); svg|*[xml|space="),
+              .var n%"value",
+              .lit (.string u%"] { white-space-collapse: "),
+              .var n%"collapse",
+              .lit (.string u%" }")])] }
 
 set_option exponentiation.threshold 16777216 in
 def «TheCodeUnitShownFor» : Alg :=

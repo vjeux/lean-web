@@ -446,7 +446,15 @@ def «ResolvedAgainst» : Alg :=
                 [
                   .prim .mul [.field (.var n%"value") n%"percentage", .var n%"size"],
                   .lit (.math 100 1)])] [],
-        .return_ 0x02 (.call n%"TheLengthInPixelsOf" [.var n%"value", .lit .null])] }
+        .if_ 0x02 (.isA (.var n%"value") (.record n%"math function"))
+          [
+            .return_ 0x0200
+              (.call n%"TheLengthInPixelsOf"
+                [
+                  .call n%"TheComputedValueOfAMathFunction"
+                    [.var n%"value", .lit .null, .lit .null, .call n%"TheUserUnits" [.var n%"size"]],
+                  .lit .null])] [],
+        .return_ 0x03 (.call n%"TheLengthInPixelsOf" [.var n%"value", .lit .null])] }
 
 def «TheUserUnitsOfAnAttribute» : Alg :=
   { id := n%"TheUserUnitsOfAnAttribute",

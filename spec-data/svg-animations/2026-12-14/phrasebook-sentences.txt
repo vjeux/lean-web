@@ -36,5 +36,4 @@ else set TheTimelineOfAnSVGFragment(thisObject).[[time to seek to]] = seconds
   Otherwise, the timeline has not begun. _seconds_ is recorded on the current SVG document fragment as the time to be seeked to once the timeline has begun. If multiple calls to setCurrentTime are made before the timeline has begun, the most recent call's time will be used to seek the timeline once it begins.
 
 [callers]
-TheAnimatedDeclarationsFor: css-cascade-5#cascade-sort
 WhenTheClockMoves: html#update-animations-and-send-events
