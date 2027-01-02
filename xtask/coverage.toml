@@ -88,8 +88,6 @@
     "css-images-4",
     "css-shapes",
     "css-shapes-2",
-    "css-transforms",
-    "css-transforms-2",
     "css2",
     "graphics-aam-1-0",
     "graphics-aria-1-0",
@@ -98,7 +96,7 @@
     "svg-aam-1-0",
 ]
 # The suites of the canvas and of SVG need blend modes and colors, so these two count here and not with Raster (spec 006 DEC-20).
-"Canvas, SVG and frames" = ["compositing", "css-color", "css-masking", "filter-effects", "filter-effects-2", "smil-animation", "svg-animations", "svg-integration", "svg-paths", "svg2"]
+"Canvas, SVG and frames" = ["compositing", "css-color", "css-masking", "css-transforms", "css-transforms-2", "filter-effects", "filter-effects-2", "smil-animation", "svg-animations", "svg-integration", "svg-paths", "svg2"]
 "Workers, storage and devices" = [
     "ambient-light",
     "ctap",
