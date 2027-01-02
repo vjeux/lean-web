@@ -14,20 +14,28 @@
   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
 2.1/1 head
   Last paragraph on Page 5.
+2.1/2 head
+  Old:
 2.1/3 reader
   If the certReq field is present and set to true, the TSA's public key
 2.1/4 reader
   That field may also contain other certificates.
+2.1/5 head
+  New:
 2.1/6 Crypto.Tsp.Response.accept
   If the certReq field is present and set to true, the TSA's public key
 2.1/7 Crypto.Tsp.Authority
   That field may also contain other certificates.
 2.2.1/1 head
   Fifth paragraph on Page 8, just before the definition of TSTInfo.
+2.2.1/2 head
+  Old:
 2.2.1/3 reader
   The time-stamp token MUST NOT contain any signatures other than the
 2.2.1/4 reader
   The certificate identifier (ESSCertID) of the TSA certificate MUST be
+2.2.1/5 head
+  New:
 2.2.1/8 Crypto.Cms.signingCertificateAttribute
   Note: As mentioned in RFC 5035 [ESSV2], the SigningCertificateV2
 2.2.1/9 Crypto.Cms.signingCertificates
@@ -36,10 +44,14 @@
   Systems MAY ignore ESSCertIDv2 if RFC 5035 has not been implemented.
 2.2.2/1 head
   Third paragraph on Page 11.
+2.2.2/2 head
+  Old:
 2.2.2/3 reader
   The purpose of the tsa field is to give a hint in identifying the name of
 2.2.2/5 reader
   However, the actual identification of the entity that signed the response
+2.2.2/6 head
+  New:
 2.2.2/7 Crypto.Tsp.TstInfo
   The purpose of the tsa field is to give a hint in identifying the name of
 2.2.2/9 Crypto.Tsp.Token.signer

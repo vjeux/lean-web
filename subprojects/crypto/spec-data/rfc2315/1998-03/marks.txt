@@ -42,7 +42,7 @@
   The data content type is intended to refer to arbitrary octet strings,
 8/5 reader
   Such strings need not have any internal structure (although they may;
-9.4/1 Crypto.Cms.signatureOf
+9.4/1 Crypto.Rsa.digestInfo
   The input to the digest-encryption process--the value supplied to the
 9.4/2 head
   The result of the digest-encryption process is the encryption with the

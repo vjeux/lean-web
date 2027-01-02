@@ -31,7 +31,7 @@ def Token.signer (own : Token) (others : List Pkix.Certificate := []) (rule : Si
   -- [RFC 3161: 2.4.2/39]
   if (← signingCertificates signer).isEmpty then throw ⟨"RFC 5816, 2.2.1", "the token doesn't say by which certificate it is signed"⟩
   let all := (← own.signed.material.x509) ++ others
-  -- [RFC 3161: 2.2/5; 2.4.2/87]
+  -- [RFC 3161: 2.2/5; 2.4.2/87; RFC 5816: 2.2.2/9]
   let certificate ← signerIn signer all prepare
   isForStamping certificate
   signer.verify (some own.signed.content.type) own.content (← Cms.keyOf certificate all prepare) rule
@@ -86,7 +86,7 @@ def Response.accept (own : Response) (request : Request) (others : List Pkix.Cer
   -- [RFC 3161: B/12]
   let certificate ← token.signer others rule.signatures rule.prepare
   -- "[T]he TSA's public key certificate that is referenced by the ESSCertID identifier inside a SigningCertificate attribute in the response MUST be provided by the TSA in the certificates field" (2.4.1).
-  -- [RFC 3161: 2.4.1/18, 19]
+  -- [RFC 3161: 2.4.1/18, 19; RFC 5816: 2.1/6]
   if request.wantsCertificate && !(← token.signed.material.x509).any (·.encoded = certificate.encoded) then throw ⟨"RFC 3161, 2.4.1", "the token has other certificates than the one that was asked for"⟩
   return (token, certificate)
 

@@ -24,7 +24,7 @@ def signatureOf (own digest : AlgorithmIdentifier) : Result SignatureAlgorithm :
   let same (one : Hash) : Result Unit := if one.digest .empty = hash.hash.digest .empty then return else throw ⟨"RFC 5652, 5.3", "the signature has another hash function than the signer names"⟩
   if own.algorithm = rsaEncryption then
     if own.parameters.any (· != nullParameters) then throw ⟨"RFC 3370, 3.2", "the parameters have to be NULL"⟩
-    -- [RFC 3370: 3.2/12]
+    -- [RFC 3370: 3.2/12; RFC 2315: 9.4/7]
     return .pkcs1 hash
   if own.algorithm = idDsa && own.parameters.isNone then return .dsa hash.hash
   if own.algorithm = idEcPublicKey then return .ecdsa hash.hash
@@ -34,7 +34,7 @@ def signatureOf (own digest : AlgorithmIdentifier) : Result SignatureAlgorithm :
   | some algorithm => do
     let algorithm ← algorithm
     match algorithm with
-    -- [RFC 3370: 3.2/12]
+    -- [RFC 3370: 3.2/12; RFC 2315: 9.4/7]
     | .pkcs1 of => same of.hash
     | .pss of => same of.hash.hash
     | .dsa of | .ecdsa of => same of
@@ -91,7 +91,7 @@ def checkAttributes (own : SignerInfo) (type : Option (List Nat)) (digest : Byte
 def SignerInfo.verify (own : SignerInfo) (type : Option (List Nat)) (content : ByteArray) (key : PublicKey) (rule : SignatureRule := {}) : Result Unit := do
   -- [RFC 5652: 5/16; 5.1/16; 5.3/25; 11.2/2]
   let hash ← messageDigestOf own.digestAlgorithm
-  -- [RFC 5652: 5/16; 5.4/2 to 4; 5.6/6; 11.2/2]
+  -- [RFC 5652: 5/16; 5.4/2 to 4; 5.6/6; 11.2/2; RFC 2315: 7/16]
   checkAttributes own type (hash.hash.digest content)
   let algorithm ← signatureOf own.signatureAlgorithm own.digestAlgorithm
   -- [RFC 5652: 5/17; 5.6/1]
@@ -188,7 +188,7 @@ def Signer.sign (own : Signer) (type : Option (List Nat)) (content : ByteArray) 
 /-- Signed data over a content (RFC 5652, 5), which the message has or leaves out (5.2). The hash functions of all signers are named in front (5.1), each once. With an `element` it is a message of PKCS #7, whose content is that element with these octets inside: "Implementations MAY examine the value of the
 eContentType, and then adjust the expected DER encoding of eContent based on the object identifier value" (5.2.1), and `elementOf` takes an element apart. -/
 def SignedData.make (content : ByteArray) (signers : List Signer) (type : List Nat := idData) (isExternal : Bool := false) (material : Material := {}) (element : Option Element := none) : Result SignedData := do
-  -- [RFC 5652: 5/13, 15; 5.1/14; 5.2/11; 5.3/24]
+  -- [RFC 5652: 5/13, 15; 5.1/14; 5.2/11; 5.3/24; RFC 2315: 7/19, 20]
   let own : SignedData := { version := 1, digestAlgorithms := (signers.map (·.digestAlgorithm)).eraseDups, content := { type, content := if isExternal then none else some content, element }, material, signers := ← signers.mapM (·.sign (some type) content) }
   -- [RFC 5652: 5.1/10]
   return { own with version := own.versionFor }

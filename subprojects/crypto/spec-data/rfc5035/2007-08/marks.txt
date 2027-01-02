@@ -265,4 +265,4 @@
 A/1 head
   Replace the ASN.1 module in RFC 2634 with this one.
 erratum_1007 reader
-erratum_6566 Crypto.Cms.SigningCertificate.read
+erratum_6566 Crypto.Cms.missingIn

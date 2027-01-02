@@ -86,6 +86,7 @@ def signingCertificates (own : SignerInfo) : Result (List SigningCertificate) :=
   let second ← (← single signed idSigningCertificateV2 "RFC 5035, 3").mapM (SigningCertificate.read true)
   -- [RFC 5035: 2/8; 5/26]
   let first ← (← single signed idSigningCertificate "RFC 5035, 5").mapM (SigningCertificate.read false)
+  -- [RFC 5816: 2.2.1/9]
   return second.toList ++ first.toList
 
 /-- The signer's certificate among some, as the attributes want it. "The first certificate identified in the sequence of certificate identifiers MUST be the certificate used to verify the signature", and "[i]f the hash of the certificate does not match the certificate used to verify the signature, the signature MUST be considered invalid" (RFC 5035, 3 and 5). So each
@@ -117,7 +118,7 @@ def SignedData.verify (own : SignedData) (content : Option ByteArray := none) (o
   let certificates := (← own.material.x509) ++ others
   -- Without signers there is nothing to check, and no content either.
   if own.signers.isEmpty then return []
-  -- [RFC 5652: 5.2/11]
+  -- [RFC 5652: 5.2/11; RFC 2315: 7/19, 20]
   let some content := own.content.content.or content | throw ⟨"RFC 5652, 5.2", "the content isn't in the message"⟩
   return own.signers.map fun signer =>
     -- [RFC 5035: 3/12; 5/13]
@@ -130,9 +131,11 @@ first version (RFC 5035, 5). Others can be in the path as well, for the attribut
 there nor among `others` nobody can say whether a path has it. [EN 319 122-1: 5.2.2.1/3] -/
 def missingIn (own : List SigningCertificate) (others : List Pkix.Certificate) (attributes : List ByteArray := []) (prepare : Preparation := asciiOnly) (byHash : Bool := false) (path : List Pkix.Certificate) : Option Fault :=
   let isAmong (all : List Pkix.Certificate) (one : CertificateId) : Bool := all.any (one.isOf · prepare byHash)
+  -- [RFC 5035: erratum 6566]
   let missing := (own.flatMap (·.certificates)).filter fun one => !isAmong path one && !attributes.any fun octets => one.hash.hash.digest octets = one.digest
-  -- [RFC 5035: 3/17; 5/18]
+  -- [RFC 5035: 3/17; 5/15, 18]
   if missing.isEmpty then none
+  -- [RFC 5035: 5/15; erratum 6566]
   else if missing.any (isAmong others) then some ⟨"RFC 5035, 3", "a certificate that the signature names is none of its path"⟩
   else some ⟨"spec 063 FR11", "nobody has a certificate that the signature names"⟩
 
@@ -141,8 +144,10 @@ def policiesOf (own : List SigningCertificate) : Option (List (List Nat)) := (ow
 
 /-- The attribute for a signature: "When the SHA-1 hash function is used, the SigningCertificate attribute MUST be used. The SigningCertificateV2 attribute MUST be used if any algorithm other than SHA-1 is used and SHOULD NOT be used for SHA-1" (RFC 5035, 2). -/
 def signingCertificateAttribute (certificate : Pkix.Certificate) (hash : Rsa.DigestAlgorithm := .sha256) (others : List Pkix.Certificate := []) : Result Attribute := do
+  -- [RFC 5816: 2.2.1/8]
   let isV2 := hash.oid ≠ Rsa.DigestAlgorithm.sha1.oid
   let value ← ({ certificates := (certificate :: others).map (CertificateId.of · hash) } : SigningCertificate).write isV2
+  -- [RFC 5816: 2.2.1/8]
   return { type := if isV2 then idSigningCertificateV2 else idSigningCertificate, values := [value] }
 
 end Crypto.Cms

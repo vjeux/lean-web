@@ -190,7 +190,7 @@ structure SignerInfo where
   signedAttributes : Option (List Attribute) := none
   /-- [RFC 5652: 5.3/36] -/
   signatureAlgorithm : AlgorithmIdentifier
-  /-- [RFC 5652: 5.3/37] -/
+  /-- [RFC 5652: 5.3/37; RFC 2315: 9.4/11, 12] -/
   signature : ByteArray
   /-- [RFC 5652: 5.3/39] -/
   unsignedAttributes : Option (List Attribute) := none
@@ -286,6 +286,7 @@ def inElement (own : Tlv) : Octets × Element := match definite own with
   | .constructed tag _ parts => (Tlv.writeAll parts, tag, true)
 
 @[inherit_doc inElement] def elementOf (own : ByteArray) : Result (ByteArray × Element) := do
+  -- [RFC 2315: 7/16]
   let (octets, element) := inElement (← readTree own.toList)
   return (⟨octets.toArray⟩, element)
 

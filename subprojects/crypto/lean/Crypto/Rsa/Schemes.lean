@@ -150,7 +150,7 @@ def DigestAlgorithm.sha3_512 : DigestAlgorithm := ⟨.sha3_512, [2, 16, 840, 1, 
 is to write that (see B.1, the exception for EMSA-PKCS1-v1_5), and `pkcs1Verify` can accept it. -/
 def digestInfo (algorithm : DigestAlgorithm) (message : ByteArray) (hasNull : Bool := true) : ByteArray :=
   if algorithm.oid.isEmpty then algorithm.hash.digest message else
-  -- [RFC 3279: 2.2.1/5 to 8; RFC 4055: 5/10 to 12]
+  -- [RFC 3279: 2.2.1/5 to 8; RFC 4055: 5/10 to 12; RFC 2315: 9.4/1]
   Der.sequence [Der.sequence (Der.objectIdentifier algorithm.oid :: if hasNull then [Der.null] else []), Der.octetString (algorithm.hash.digest message)]
 
 /-- EMSA-PKCS1-v1_5-ENCODE (9.2): `none` when emLen is less than tLen + 11. -/

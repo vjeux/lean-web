@@ -53,7 +53,9 @@ def idFriendlyName : List Nat := [1, 2, 840, 113549, 1, 9, 20]
 /-- The one value of an attribute: "friendlyName attributes must have a single attribute value" (RFC 2985, 5.5.1), and so "localKeyId attributes" (5.5.2). None for no such attribute. -/
 def only (own : List Attribute) (type : List Nat) (rule : String) : Result (Option ByteArray) := match own.filter (·.type = type) with
   | [] => return none
+  -- [RFC 2985: 5.5.2/5]
   | [⟨_, [value]⟩] => return some value
+  -- [RFC 2985: 5.5.2/5]
   | _ => throw ⟨rule, "the attribute has to be there once, with one value"⟩
 
 /-- "[A] user-friendly name of the object it belongs to" (see RFC 2985, 5.5.1). Programs write characters that a BMPString hasn't as two surrogates, which are one character here. -/
@@ -86,7 +88,9 @@ def localKeyIdMatches (a b : ByteArray) : Bool := a == b
 /-- The rule pkcs9CaseIgnoreMatch, which "compares for equality a presented string with an attribute value of type PKCS9String, without regard to the case": "TRUE if the strings are the same length and corresponding characters are identical except possibly with regard to case"; "[w]here the strings being matched are of different ASN.1
 syntax, the comparison proceeds as normal so long as the corresponding characters are in both character sets. Otherwise matching fails" (RFC 2985, 6.1). `fold` is what makes two cases one: of ASCII's letters, if nobody has Unicode's data for the others. -/
 def caseIgnoreMatches (a b : Pkix.Attribute) (fold : Nat → Nat := lowerAscii) : Bool := match a.string?, b.string? with
+  -- [RFC 2985: 6.1/4]
   | some (kind, own), some (other, theirs) => isPkcs9 kind && isPkcs9 other && own.length = theirs.length && own.map fold == theirs.map fold && own.all (isIn other) && theirs.all (isIn kind)
+  -- [RFC 2985: 6.1/5]
   | _, _ => false
 where
   isPkcs9 (kind : StringKind) : Bool := kind != .visible
