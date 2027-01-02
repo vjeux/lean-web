@@ -1,0 +1,146 @@
+# What the texts give for these lines: RFC 5280, 4.2 and its modules for which extensions are values of their types; X509V3_get_d2i(3), X509_check_ca(3), X509_check_issued(3), ASN1_TYPE_get(3), X509_ALGOR_dup(3) and d2i_X509(3) for what a
+# caller sees; X.680 and X.690 for values of any type and headers; RFC 4055 for the identifiers of RSASSA-PSS and MGF1. They were written before the release or any Lean was asked for one of them. Where no text says it there is no line: the
+# errors, the length of a value that says none, whether the parameters of a digest are NULL or absent, what is left in a BIO behind a certificate that is none, how lines of PEM end, and the library's own paths.
+1 | other-name 1
+2 | 1 0 7 1.2.3.4 12 12 1 78
+3 | other-name-ia5 1
+4 | 1 0 7 1.2.3.4 22 22 1 78
+5 | other-name-octets 1
+6 | 1 0 7 1.2.3.4 4
+7 | mail 1
+8 | 1 1 22 1 6d
+9 | host 1
+10 | 1 2 22 1 68
+11 | x400 1
+12 | 1 3
+13 | x400-without-anything 0
+15 | directory 1
+16 | 1 4 1
+17 | edi-party 1
+18 | 1 5
+19 | uri 1
+20 | 1 6 22 1 75
+21 | address 1
+22 | 1 7 4 4 7f000001
+23 | registered 1
+24 | 1 8 7 1.2.3.4
+25 | several 1
+26 | 3 2 22 1 68 2 22 1 69 7 4 1 7f
+27 | none 0
+29 | no-form 0
+31 | no-ia5 0
+33 | no-sequence 0
+35 | cut 0
+37 | more-behind 0
+39 | no-extensions -1 0
+41 | another-one -1 0
+43 | one 0 1
+44 | 1 17 1.3.6.1.5.5.7.3.1
+45 | twice -2 0
+47 | critical 1 1
+48 | 3 17 1.3.6.1.5.5.7.3.1 7 1.2.3.4 5 1.2.3
+49 | none 0 0
+51 | broken 1 0
+53 | one-way 1
+54 | 1 18 1.3.6.1.5.5.7.48.1 6 22 3 783a79
+55 | two-ways 1
+56 | 2 18 1.3.6.1.5.5.7.48.1 6 22 0 18 1.3.6.1.5.5.7.48.2 6 22 1 78
+57 | none 0
+59 | no-sequence 0
+61 | nothing 0
+63 | ca 1
+65 | ca-that-signs-no-certificates 0
+67 | ca-that-signs-certificates 1
+69 | no-ca 0
+71 | usage-alone 4
+73 | netscape 5
+75 | netscape-client 0
+77 | broken 0
+79 | usage-of-nothing 0
+81 | version-1-of-another-issuer 0
+83 | version-1-of-itself 3
+85 | its-issuer 0
+87 | another-name 29
+89 | the-same-name-otherwise 0
+91 | the-same-key 0
+93 | another-key 30
+95 | a-key-that-the-issuer-has-not 0
+97 | the-same-number 0
+99 | another-number 31
+101 | may-sign 0
+103 | may-not-sign 32
+109 | none -1
+110 | 0500 5 1 5 2 2 2 0500
+111 | 0101ff 1 1 1 3 3 3 0101ff
+112 | 010100 1 1 1 3 3 3 010100
+113 | 020105 2 1 2 3 3 3 020105
+114 | 0201ff 2 1 2 3 3 3 0201ff
+115 | 02020080 2 1 2 4 4 4 02020080
+116 | 06032a0305 6 1 6 5 5 5 06032a0305
+117 | 0c0178 12 1 12 3 3 3 0c0178
+118 | 040178 4 1 4 3 3 3 040178
+119 | 0303040010 3 1 3 5 5 5 0303040010
+120 | 3000 16 1 16 2 2 2 3000
+121 | 3003020105 16 1 16 5 5 5 3003020105
+122 | 3103020105 17 1 17 5 5 5 3103020105
+123 | a003020105 -3 1 -3 5 5 5 a003020105
+124 | 800178 -3 1 -3 3 3 3 800178
+125 | 0a0105 10 1 10 3 3 3 0a0105
+126 | 1e0400610062 30 1 30 6 6 6 1e0400610062
+127 | 020105 1
+128 | 0 1 2 0 2
+129 | 3003020105 1
+130 | 32 3 16 0 2
+131 | 3080 1
+133 | 0280 0
+135 | a10100 1
+136 | 32 1 1 128 2
+137 | 81810178 1
+138 | 0 1 1 128 3
+139 | 1f810100 1
+140 | 0 0 129 0 4
+141 | 5f1f0100 1
+142 | 0 1 31 64 3
+143 | df7f0100 1
+144 | 0 1 127 192 3
+145 | 3003 0
+147 | 30 0
+149 | 04820001aa 1
+150 | 0 1 4 0 4
+151 | 04850000000001aa 1
+152 | 0 1 4 0 7
+153 | 0484ffffffff 0
+155 | 04ff 0
+157 | 1f 0
+159 | 1 0
+160 | 1 01
+161 | 1 -01
+162 | 1 7F
+163 | 1 80
+164 | 1 -80
+165 | 1 0100
+166 | 1 7FFFFFFFFFFFFFFF
+167 | 1 -8000000000000000
+168 | 1 13 300b06092a864886f70d01010a
+169 | 1 15 300d06092a864886f70d0101080500
+173 | 3000 1
+174 | 2 0
+175 | 300d310b3009060355040613025345 1
+176 | 15 1 17
+177 | 3006020105020106 1
+178 | 8 2 2 2
+179 | 31020500 0
+181 | 30 0
+183 | 3003020105ff 1
+184 | 5 1 2
+185 | 258 1
+186 | 0
+187 | 257 0
+189 | 2 0
+191 | 1 0
+193 | 0 0
+195 | 1 1 516
+196 | 1 258
+197 | 0 0
+200 | 1 1
+201 | 0
