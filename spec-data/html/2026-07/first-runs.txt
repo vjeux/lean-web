@@ -183,3 +183,11 @@ b8b552126347505d: 0 of 13 passed
   focus-update-steps/1 fail: prints ["throws ReferenceError"], and ["input i insertText/a, change i, blur i"] is right; uncaught: []
   focus-update-steps/2 fail: prints ["throws ReferenceError"], and ["input i insertText/a, input i deleteContentBackward/null, blur i"] is right; uncaught: []
   focus-update-steps/3 fail: prints ["throws ReferenceError"], and ["change i, blur i"] is right; uncaught: []
+58255345ff5e94a6: 1 of 7 passed
+  the-button-element/prose-41/2
+  disabled-elements/prose-5/1 skip: unsupported: HTMLSelectElement.remove
+  disabled-elements/prose-5/2 skip: unsupported: HTMLSelectElement.remove
+  disabled-elements/prose-5/3 skip: unsupported: HTMLSelectElement.remove
+  disabled-elements/prose-6/1 skip: unsupported: HTMLSelectElement.remove
+  disabled-elements/prose-6/2 skip: unsupported: HTMLSelectElement.remove
+  the-button-element/prose-41/1 skip: unsupported: HTMLSelectElement.remove

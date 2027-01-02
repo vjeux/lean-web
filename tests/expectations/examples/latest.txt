@@ -40,6 +40,9 @@ skip: unsupported: SubmitAFormElement
   html/implicit-submission/requirement-1/1
   html/implicit-submission:concept-submit-button-2/1
   html/implicit-submission:concept-submit-button-2/3
+skip: unsupported: HTMLSelectElement.remove
+  html/disabled-elements/ (5 runs)
+  html/the-button-element/prose-41/1
 
 skip: unsupported: new DataTransfer
   html/common-input-element-apis/prose-7/2
