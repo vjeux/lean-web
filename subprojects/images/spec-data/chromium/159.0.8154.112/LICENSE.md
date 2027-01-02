@@ -4,9 +4,9 @@ These parts of the repository are ported from [Chromium](https://chromium.google
 
 - `Images.Browser.Chromium`: when colors are changed (`Change.of`), from `graphics/decoding_image_generator.cc`;
 - `Images.Png.Browser.Chromium` and `Images.Gif.Browser.Chromium`: which frames a page gets, and which of them fail, from `image-decoders/skia/skia_image_decoder_base.cc`;
-- `Images.Bmp.Browser.ImageReader`: what is for icons in Chromium (`isBlink`), from `image-decoders/bmp/bmp_image_reader.cc` and `image-decoders/ico/ico_image_decoder.cc`;
+- `Images.Bmp.Browser.ImageReader`: what is for icons in Chromium (`isBlink`), from `image-decoders/bmp/bmp_image_reader.cc` and `image-decoders/ico/ico_image_decoder.cc`, and `Images.Png.Browser.Chromium.entry?`: what becomes of a PNG file in an icon, from the last one;
 - `Images.Exif.Browser.Chromium`: which size an element has by a resolution, from `image-decoders/image_decoder.cc`, which has the third notice;
-- `Images.Jpeg.Browser`: what is for Chromium, from `image-decoders/jpeg/jpeg_image_decoder.cc`, which has the fourth;
+- `Images.Jpeg.Browser`: what is for Chromium, and `Images.Jpeg.Libjpeg.Page`: which rows it shows of a file that isn't whole, from `image-decoders/jpeg/jpeg_image_decoder.cc`, which has the fourth;
 - `Heif.Property`: `Nclx.known`, from `image-decoders/avif/avif_image_decoder.cc`.
 
 The changes: they are written in Lean, on values that do not change, and have only what a page can see of a file: its picture, its frames with their times, and its size.

@@ -14,7 +14,7 @@ open Images.Gen.Jpeg
 
 /-! ## The beginning of a scan -/
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L46-L157
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L54-L92
 /-- What the frame has to be for this decoder when its header is read, … -/
 def checkFrame : R Unit := do
   let r ← get
@@ -23,7 +23,10 @@ def checkFrame : R Unit := do
   if if r.isLossless then r.precision < 2 || 16 < r.precision else r.precision ≠ 8 && r.precision ≠ 12 then throw .precision
   if r.parts.any fun p => p.header.H = 0 || 4 < p.header.H || p.header.V = 0 || 4 < p.header.V then throw .sampling
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmaster.c#L513-L783
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L110-L157
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmaster.c#L539-L677
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdsample.c#L550-L557
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcolor.c#L716-L717
 /-- … and when it begins to decode, and the room for its components. -/
 def beginFrame : R Unit := do
   let r ← get
@@ -39,6 +42,7 @@ def beginFrame : R Unit := do
   let states : ByteArray := ⟨.replicate 5121 0⟩
   modify fun r => { r with colors, parts, numbers, states := Compression.setByte states fixed 113 }
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdphuff.c#L126-L144
 /-- The bits that a scan of a progressive frame gives, and which ones were there before it. -/
 def noteBand (r : Reader) (p : Part) : Part :=
   let before := (List.range (max r.Se 9 + 1)).foldl (init := p.before) fun before k => if min r.Ss 1 ≤ k then before.set! k (if 1 < r.scans then p.known[k]! else 0) else before
@@ -47,6 +51,7 @@ def noteBand (r : Reader) (p : Part) : Part :=
 /-- The tables that a scan decodes with, for each of its components. -/
 abbrev Tables := Array (Codes × Codes)
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L209-L226
 /-- The contexts of the tables of a scan as they are at its beginning, and at that of each restart interval. -/
 def clearContexts (r : Reader) : Reader :=
   let clear (states : ByteArray) (first count : Nat) : ByteArray := (List.range count).foldl (init := states) fun states i => Compression.setByte states (first + i) 0
@@ -58,9 +63,14 @@ def clearContexts (r : Reader) : Reader :=
   let zeros := .replicate r.members.size 0
   { r with states, C := 0, A := 0, CT := -16, last := if hasDc then zeros.map Int.ofNat else r.last, contexts := if hasDc then zeros else r.contexts }
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L160-L304
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L160-L237
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L261-L285
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L78-L132
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdphuff.c#L81-L191
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jstdhuff.c#L19-L144
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdlossls.c#L241-L272
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdlhuff.c#L82-L125
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jddiffct.c#L92-L116
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jstdhuff.c#L53-L144
 /-- The beginning of a scan: whether it can be one, its quantization tables, which stay for all later scans of a component, and its codes. -/
 def beginScan : R Tables := do
   modify fun r => { r with finished := 0 }
@@ -100,6 +110,7 @@ def beginScan : R Tables := do
 /-! ## Units of blocks -/
 
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L511-L542
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L198-L230
 /-- Behind so many units there's a restart marker. The bits that are left don't count. -/
 def restartNow : R Unit := do
   modify fun r => { r with hasPassed := r.hasPassed || 8 ≤ r.left, left := 0 }
@@ -114,7 +125,12 @@ def Reader.isStuck (r : Reader) : Bool := r.interval = 0 || !r.isArithmetic && 0
 /-- The units of a group, each with where it is in the first one. -/
 def placesOf (order : Order) : Array DataUnit := (Array.range order.size).map (order.unit 0)
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L216-L291
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L551-L653
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdphuff.c#L289-L357
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdphuff.c#L451-L494
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L402-L428
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L461-L463
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L504-L624
 /-- The next block of component `c` of the scan. The answer is whether the data go on. -/
 def block (tables : Tables) (c : Nat) : R Bool := do
   let r ← get
@@ -157,7 +173,8 @@ where
     | 0 => 0
     | k + 1 => if r.numbers.get (place (k + 1)) ≠ 0 then k + 1 else lastOf r k
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L88-L370
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L216-L291
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L769-L806
 /-- A scan of a frame with a transform. `after` is done behind each row of units of the image. -/
 def scanOfBlocks (tables : Tables) (after : Reader → Reader := id) : R Unit := do
   let r ← get
@@ -214,7 +231,9 @@ where
 
 /-! ## Lossless frames -/
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdlossls.c#L107-L213
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdlossls.c#L58-L67
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdlossls.c#L85-L97
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jlossls.h#L37-L43
 /-- The samples of a row from its differences, by the predictor `kind`, or from the left `alone`. Each one keeps 16 bits. A row above that has no room has `start` everywhere. -/
 def undone (kind : Nat) (alone : Bool) (start : UInt16) (above row : ByteArray) (count : Nat) : ByteArray :=
   let number (v : UInt16) : Int64 := v.toUInt64.toInt64
@@ -239,7 +258,8 @@ def undone (kind : Nat) (alone : Bool) (start : UInt16) (above row : ByteArray) 
     let v := if x = 0 then first else step x last
     ((out.push v.toUInt8).push (v >>> 8).toUInt8, v)).1
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jddiffct.c#L162-L337
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jddiffct.c#L124-L138
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jddiffct.c#L162-L241
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdlhuff.c#L206-L275
 /-- A scan of a lossless frame. Each row of units is decoded whole, and then the samples of it are made from the differences. The first row, and the one behind each restart marker, is predicted from the left alone. So is each one
 behind the end of the data, where all differences are 0: it has the same number everywhere, and gets no room. -/
@@ -320,7 +340,8 @@ def scan (after : Reader → Reader := id) : R Unit := do
 /-- Whether a component of a lossless frame had no scan. Nothing was made for it then, and nothing can be shown. -/
 def Reader.lacks (r : Reader) : Bool := r.isLossless && r.parts.any (·.start = 0)
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapistd.c#L54-L172
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapistd.c#L69-L81
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L330-L374
 /-- Read a file up to its last scan. -/
 def readImage : R Unit := do
   if !(← toScan) then throw .noScan

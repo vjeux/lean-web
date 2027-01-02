@@ -99,15 +99,15 @@ def halved? : Bmp.Header → Option Bmp.Header
   | .v5 own => some (.v5 { own with bV5Height := own.bV5Height.tdiv 2 })
   | .core _ => none
 
-/-- A bitmap of an entry, and what stands behind its rows: "Each image is stored in a `BITMAPINFO` structure followed by the color device-independent bitmap (DIB) bits of the icon's XOR mask. The monochrome DIB bits of the AND mask follow the
+/-- A bitmap of an entry, and what stands behind its rows or runs: "Each image is stored in a `BITMAPINFO` structure followed by the color device-independent bitmap (DIB) bits of the icon's XOR mask. The monochrome DIB bits of the AND mask follow the
 color DIB bits." (*Resource File Formats*) -/
 def bitmapOf (data : ByteArray) : Except Bmp.Stop (Bmp.Bitmap × ByteArray) := do
   let (header, masks, table, start) ← (Bmp.beginning data 0).mapError .file
   let some half := halved? header | throw (.file (.header header.saysSize))
   let b : Bmp.Bitmap := { header := half, masks, table, bits := data.extract start data.size }
   if b.height = 0 then throw (.file .empty)
-  -- The header can say the size of both parts, of one, or 0. The rows say where the mask begins.
-  return (b, data.extract (start + Bmp.strideOf b.width b.header.bitCount * b.height) data.size)
+  -- The header can say the size of both parts, of one, or 0. The rows or runs say where the mask begins.
+  return (b, data.extract (half.stop data start) data.size)
 
 /-- Whether a pixel has the bit of the mask, which leaves what is behind it as it is. Where the mask is not there, it has none. -/
 def isMasked (b : Bmp.Bitmap) (mask : ByteArray) (x y : Nat) : Bool := Bmp.pixelAt? mask (b.rowOf y * Bmp.strideOf b.width 1) 1 x = some 1
@@ -125,7 +125,11 @@ def picture (data : ByteArray) (limits : Limits := Bmp.usual) : Except Stop Bmp.
   let p ← (b.picture limits).mapError .bitmap
   let usesMask := !(hasAlpha && p.pixels.any (· >>> 24 ≠ 0))
   if !usesMask then return p
-  return { p with pixels := p.pixels.mapIdx fun i pixel => if isMasked b mask (i % p.width) (i / p.width) then 0 else pixel ||| 0xff000000 }
+  -- A pixel that the file says nothing of stays transparent, and one whose alpha value is 0 as all others becomes opaque.
+  let seen (i : Nat) (pixel : UInt32) : UInt32 :=
+    let (x, y) := (i % p.width, i / p.width)
+    if isMasked b mask x y then 0 else if hasAlpha && (b.color? x y).isSome then pixel ||| 0xff000000 else pixel
+  return { p with pixels := p.pixels.mapIdx seen }
 
 /-! ## Rules -/
 

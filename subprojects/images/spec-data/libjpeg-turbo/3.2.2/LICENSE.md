@@ -1,17 +1,19 @@
 # Copyright and license of what is taken from libjpeg-turbo
 
-The modules of `Images.Jpeg.Libjpeg` are ported from [libjpeg-turbo](https://github.com/libjpeg-turbo/libjpeg-turbo) 3.2.2:
+These modules are ported from [libjpeg-turbo](https://github.com/libjpeg-turbo/libjpeg-turbo) 3.2.2:
 
-- `Images.Jpeg.Libjpeg.Reader`, from `src/jdmarker.c`, `src/jdinput.c` and `src/jdapimin.c`;
-- `Images.Jpeg.Libjpeg.Coders`, from `src/jdhuff.c`, `src/jdphuff.c`, `src/jdlhuff.c`, `src/jdarith.c` and `src/jstdhuff.c`;
-- `Images.Jpeg.Libjpeg.Scans`, from `src/jdinput.c`, `src/jdmaster.c`, `src/jdcoefct.c`, `src/jddiffct.c` and `src/jdlossls.c`;
-- `Images.Jpeg.Libjpeg.Samples`, from `src/jidctint.c`, and what the instructions of a processor do otherwise, from `simd/x86_64/jidctint-sse2.asm` and `simd/x86_64/jidctint-avx2.asm`;
-- `Images.Jpeg.Libjpeg.Colors`, from `src/jdsample.c`, `src/jdcolor.c` and `src/jdcolext.c`;
-- `Images.Jpeg.Libjpeg.Shown`, from `src/jdcoefct.c`, `src/jdsample.c` and `src/jdapistd.c`.
+- `Images.Jpeg.Libjpeg.Reader`, from `src/jdmarker.c` and `src/jdapimin.c`;
+- `Images.Jpeg.Libjpeg.Coders`, from `src/jdhuff.c`, `src/jdhuff.h`, `src/jdphuff.c`, `src/jdarith.c`, `src/jaricom.c` and `src/jutils.c`;
+- `Images.Jpeg.Libjpeg.Scans`, from `src/jdinput.c`, `src/jdmaster.c`, `src/jdapistd.c`, `src/jdcoefct.c`, `src/jddiffct.c`, `src/jdlossls.c`, `src/jlossls.h`, `src/jdhuff.c`, `src/jdlhuff.c`, `src/jdphuff.c`, `src/jdarith.c`, `src/jstdhuff.c`, `src/jdsample.c` and `src/jdcolor.c`;
+- `Images.Jpeg.Libjpeg.Samples`, from `src/jidctint.c` and `src/jdmaster.c`, and what the instructions of a processor do otherwise, from `simd/x86_64/jidctint-sse2.asm` and `simd/x86_64/jidctint-avx2.asm`;
+- `Images.Jpeg.Libjpeg.Colors`, from `src/jdsample.c`, `src/jdcolor.c`, `src/jdcolext.c` and `src/jdmainct.c`;
+- `Images.Jpeg.Libjpeg.Shown`, from `src/jdcoefct.c`, `src/jddiffct.c`, `src/jdlossls.c`, `src/jdsample.c` and `src/jdapistd.c`;
+- `Images.Jpeg.Libjpeg.Page`: when a picture is there that is not whole, from `src/jdapistd.c`, `src/jdcoefct.c` and `src/jdmainct.c`;
+- `Images.Jpeg.Browser`: how a profile is put together from its segments, from `src/jdicc.c`.
 
 **This software is based in part on the work of the Independent JPEG Group.**
 
-**The changes to the original files:** nothing of them is here as it was. Their functions are written in Lean, on values that do not change, in six modules by what they do. What compresses is left out, and so are smaller pictures, other forms of colors than one byte or two for each sample, dithering, the cropping of a picture, and what only makes them faster. A row of an image has room only when something comes for it. `Images.Jpeg.Libjpeg.Numbers` is not from there.
+**The changes to the original files:** nothing of them is here as it was. Their functions are written in Lean, on values that do not change, in seven modules by what they do, and for profiles in an eighth. What compresses is left out, and so are smaller pictures, other forms of colors than one byte or two for each sample, dithering, the cropping of a picture, and what only makes them faster. A row of an image has room only when something comes for it. `Images.Jpeg.Libjpeg.Numbers` is not from there.
 
 They are under the licenses of libjpeg-turbo, and not under the MIT license of the rest of the repository: that of the Independent JPEG Group, whose `README.ijg` stands [beside this page](README.ijg) as it is in libjpeg-turbo, and for what is from `simd/` the one at the end of this page. libjpeg-turbo says of its licenses:
 

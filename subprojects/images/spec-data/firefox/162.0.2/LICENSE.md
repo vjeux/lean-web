@@ -5,7 +5,7 @@ These parts of the repository are ported from [Firefox](https://github.com/mozil
 - `Images.Browser.Firefox`: `divided`, from `gfx/2d/Swizzle.cpp`;
 - `Images.Png.Browser.Firefox`, from `image/decoders/nsPNGDecoder.cpp`, `image/Decoder.cpp`, `image/SurfaceFilters.h` and `image/imgFrame.cpp`;
 - `Images.Exif.Browser.Firefox`, from `image/decoders/EXIF.cpp`;
-- what is for Firefox in `Images.Jpeg.Browser`, from `image/decoders/nsJPEGDecoder.cpp`;
+- what is for Firefox in `Images.Jpeg.Browser`, from `image/decoders/nsJPEGDecoder.cpp`, `image/decoders/EXIF.cpp` and `gfx/2d/Swizzle.cpp`;
 - `Images.Gif.Browser.Firefox`, from `image/decoders/nsGIFDecoder2.cpp`, `image/Decoder.cpp` and `image/SurfaceFilters.h`;
 - `Images.Bmp.Browser.Firefox`, from `image/decoders/nsBMPDecoder.cpp` and `image/decoders/nsICODecoder.cpp`.
 

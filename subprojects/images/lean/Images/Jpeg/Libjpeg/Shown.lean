@@ -20,9 +20,11 @@ open Images.Gen.Jpeg
 
 /-! ## Blocks of which not everything is known -/
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L385-L393
 /-- Of the coefficients 0 to 9 of the zig-zag sequence, but in another order, the place in a block. -/
 def guessed : List Nat := [0, 1, 8, 16, 9, 2, 3, 10, 17, 24]
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L657-L829
 /-- What the DC coefficients around a block count for each of these, row by row: when nothing but DC coefficients is known, … -/
 def farWeights : List (List Int64) := [
   [-2, -6, -8, -6, -2, -6, 6, 42, 6, -6, -8, 42, 152, 42, -8, -6, 6, 42, 6, -6, -2, -6, -8, -6, -2],
@@ -36,6 +38,7 @@ def farWeights : List (List Int64) := [
   [0, 0, 0, 0, 0, 0, 1, 0, -1, 0, 0, -3, 0, 3, 0, 0, 1, 0, -1, 0, 0, 0, 0, 0, 0],
   [0, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, -1, -2, -1, 0, 0, 0, 0, 0, 0]]
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L657-L739
 /-- … and when more is known, for the first six; the DC coefficient stays then. -/
 def nearWeights : List (List Int64) := [
   [],
@@ -45,11 +48,12 @@ def nearWeights : List (List Int64) := [
   [0, -1, 0, 1, 0, -1, 10, 0, -10, 1, 0, 0, 0, 0, 0, 1, -10, 0, 10, -1, 0, 1, 0, -1, 0],
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 13, -24, 13, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L403-L465
 /-- Whether an image has blocks to guess in: a progressive one whose first coefficients are not all known to their last bit, though each component has its DC coefficients, and no step for them is 0. -/
 def isGuessed (r : Reader) : Bool :=
   r.isProgressive && r.parts.all (fun p => p.steps.any (fun steps => guessed.all fun k => numberAt steps k ≠ 0) && 0 ≤ p.known[0]!) && r.parts.any fun p => (List.range 9).any fun k => p.known[k + 1]! ≠ 0
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L403-L858
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L556-L829
 /-- The coefficients of the block in column `x` and row `y` of a component, with guesses where the first ones are 0 and not known to be. Rows behind the last good one go by what was known before the last scan. -/
 def guess (r : Reader) (p : Part) (steps : ByteArray) (rows : Array ByteArray) (x y : Nat) : ByteArray :=
   let own := rows[y]!
@@ -108,6 +112,9 @@ def Reader.isBlankAt (r : Reader) (image : Nat) : Bool :=
     let first := image * p.header.V - around
     (List.range (p.header.V + 2 * around)).all fun k => (rows.getD (first + k) .empty).isEmpty
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L302-L370
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdlossls.c#L218-L225
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jddiffct.c#L294-L337
 /-- The samples of a strip. -/
 def Reader.strip (r : Reader) (blank : Strip) (isGuessed : Bool) (image : Nat) : Strip :=
   let of (p : Part) (rows : Array ByteArray) (band : Band) : Band :=
@@ -147,6 +154,7 @@ def Shown.lines (s : Shown) : Array ByteArray := s.runs.flatMap fun (count, line
 /-- How many samples of each component a line of the image has, and how many lines there are. -/
 def Reader.sizes (r : Reader) : Array (Nat × Nat) := let headers := r.headers; r.parts.map fun p => (columns headers r.width p.header, lines headers r.height p.header)
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdsample.c#L65-L132
 /-- Line `y` of the image, which is in strip `image`. It looks for the neighbors of a sample in the two lines around it, which can be in the strip before or behind. -/
 def Reader.line (r : Reader) (sizes : Array (Nat × Nat)) (before here after : Strip) (image y : Nat) : ByteArray :=
   let headers := r.headers
@@ -163,7 +171,6 @@ def Reader.line (r : Reader) (sizes : Array (Nat × Nat)) (before here after : S
   converted r.colors r.precision r.width (r.parts.mapIdx fun i p => ofPart p i) .empty
 
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapistd.c#L325-L373
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdsample.c#L65-L132
 /-- The pixels of what has been read. -/
 def Reader.shown (r : Reader) : Shown :=
   let isGuessed := isGuessed r

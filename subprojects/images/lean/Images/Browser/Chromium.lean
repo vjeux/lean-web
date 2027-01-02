@@ -40,6 +40,8 @@ structure Change where
   framed? : Option (UInt32 → UInt32) := none
   /-- … and with those of a file of 16 bits, which is kept in binary16 until then. -/
   wide? : Option (Skcms.Pixel → UInt32) := none
+  /-- What becomes of colors that are multiplied by alpha when the picture is copied into one that has sRGB's, as that of an icon is. Light beyond white is cut then. -/
+  copied? : Option (UInt32 → UInt32) := none
 
 -- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/graphics/decoding_image_generator.cc#L153-L250
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkCodec.cpp#L835-L893
@@ -51,9 +53,11 @@ def Change.of (profile : Skcms.Profile) (hasAlpha : Bool) (peak : Float32 := 100
     argb (Skcms.toByte p.a) (Skcms.toByte p.r) (Skcms.toByte p.g) (Skcms.toByte p.b)
   let drawn? := colors.drawn? hasAlpha peak
   let stored (p : Skcms.Pixel) : UInt32 := argb (Skia.Pipeline.toByte p.a) (Skia.Pipeline.toByte p.r) (Skia.Pipeline.toByte p.g) (Skia.Pipeline.toByte p.b)
+  let changed (alpha : Skia.AlphaType) : UInt32 → UInt32 := let steps : Skia.Steps := .between colors.space .srgb alpha .multiplied; fun c => if c >>> 24 = 0 then 0 else stored (steps.run (numbersOf c))
   { straight? := decoded? .straight, multiplied? := decoded? (if hasAlpha then .multiplied else .straight)
     drawn? := drawn?.map fun drawn => (drawn.isMultiplied, fun c => if c >>> 24 = 0 then 0 else stored (drawn.run (numbersOf c)))
-    framed? := if hasAlpha && (drawn?.any fun drawn => !drawn.isMultiplied) then let steps : Skia.Steps := .between colors.space .srgb .multiplied .multiplied; some fun c => if c >>> 24 = 0 then 0 else stored (steps.run (numbersOf c)) else none
+    framed? := if hasAlpha && (drawn?.any fun drawn => !drawn.isMultiplied) then some (changed .multiplied) else none
+    copied? := if colors.space == .srgb then none else some (changed (if hasAlpha then .multiplied else .opaque))
     wide? := (drawn?.filter (·.isWide)).map fun drawn p => stored (drawn.run ⟨Skia.half (p.r * p.a), Skia.half (p.g * p.a), Skia.half (p.b * p.a), Skia.half p.a⟩) }
 
 /-- What becomes of an opaque color: it is decoded by the profile, and drawn. -/

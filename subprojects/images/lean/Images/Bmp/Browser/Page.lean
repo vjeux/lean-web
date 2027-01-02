@@ -19,9 +19,9 @@ def bitmap? (profile : Profile) (data : ByteArray) : Option Picture := match pro
   | .webkit => Webkit.bitmap? data
 
 /-- What a page has of an icon or a cursor file. -/
-def icon? (profile : Profile) (data : ByteArray) (limits : Limits := usual) : Option Picture := match profile with
-  | .chromium => Chromium.icon? data limits
-  | .firefox => Firefox.icon? data limits
-  | .webkit => Webkit.icon? data limits
+def icon? (profile : Profile) (data : ByteArray) : Option Picture := match profile with
+  | .chromium => Chromium.icon? data
+  | .firefox => Firefox.icon? data
+  | .webkit => Webkit.icon? data
 
 end Images.Bmp.Browser

@@ -302,7 +302,7 @@ def sayer (request : Json) : Except String (ByteArray → Said) := do
   | "bmp", "text" => return fun data => Bmp.Said.breaking (Bmp.shown hasSum ofBitmaps data) (if asksRules then ((Images.Bmp.problems data).toOption.getD []) else [])
   | "ico", "text" => return fun data => Bmp.Said.breaking (Bmp.icons hasSum ofBitmaps data) (if asksRules then ((Images.Ico.read data).toOption.map (·.problems ofBitmaps)).getD [] else [])
   | "bmp", name => return Bmp.onPage hasSum (Images.Bmp.Browser.bitmap? (← profile name))
-  | "ico", name => return Bmp.onPage hasSum (Images.Bmp.Browser.icon? (← profile name) · ofBitmaps)
+  | "ico", name => return Bmp.onPage hasSum (Images.Bmp.Browser.icon? (← profile name))
   | "png", "text" => return Png.shown limits
   | "png", name => do let profile ← profile name; return fun data => Png.onPage hasSum (Images.Png.Browser.film? profile data)
   | "gif", "text" => return Gif.shown limits asksRules

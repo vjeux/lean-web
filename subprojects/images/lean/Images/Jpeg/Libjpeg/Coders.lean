@@ -15,6 +15,7 @@ namespace Images.Jpeg.Libjpeg
 
 open Images.Gen.Jpeg
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jutils.c#L59-L70
 /-- The place of coefficient `k` of the zig-zag sequence in its block. Those behind the last one have its place. -/
 @[inline] def place (k : Nat) : Nat := if h : k < 64 then places[k] else 63
 where
@@ -45,6 +46,7 @@ def codesOf (table : Huffman) (highest : Nat := 255) : Option Codes := Id.run do
     code := code * 2
   return if table.HUFFVAL.any (highest < ·) then none else some own
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L322-L331
 /-- The place of the first byte that is not `FF`. -/
 def Reader.behindFill (r : Reader) (i : Nat) : Nat := go (r.data.size + 3 - min i r.data.size) i
 where
@@ -52,7 +54,7 @@ where
     | 0, i => i
     | more + 1, i => if r.at_ i = 0xFF then go more (i + 1) else i
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L286-L384
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L301-L354
 /-- Read data until there are at least 57 bits, or a marker stands there. -/
 def gather : Nat → Reader → Reader
   | 0, r => r
@@ -65,6 +67,7 @@ def gather : Nat → Reader → Reader
         let i := r.behindFill (r.next + 1)
         if r.at_ i = 0 then gather more { r with next := i + 1, bits := r.bits <<< 8 ||| 0xFF, left := r.left + 8 } else { r with next := i + 1, unread := r.at_ i }
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L391-L409
 /-- So many bytes as the faster decoder reads them. In front of a marker it goes on with zeros. -/
 def gatherFast : Nat → Reader → Reader
   | 0, r => r
@@ -76,11 +79,14 @@ def gatherFast : Nat → Reader → Reader
     else if own = 0 then gatherFast more { r with next := r.next + 2, bits := r.bits <<< 8 ||| 0xFF, left }
     else gatherFast more { r with bits := r.bits <<< 8, left, unread := own }
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L414-L417
 /-- What the faster decoder does in front of each code and each number: it has at least 17 bits then. -/
 @[inline] def fillFast : R Unit := do
   let r ← get
   if r.isFast && r.left ≤ 16 then modify (gatherFast 6)
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.h#L160-L166
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L361-L374
 /-- There are at least `n` bits then, up to 57. Those behind a marker are zeros. -/
 @[inline] def need (n : Nat) : R Unit := do
   if (← get).left < n then
@@ -96,6 +102,7 @@ where
   need n
   modifyGet fun r => ((r.bits >>> (r.left - n).toUInt64) &&& ((1 <<< n.toUInt64) - 1), { r with left := r.left - n })
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.h#L200-L244
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L435-L471
 /-- What the next code stands for. When no code has these bits, 17 of them are passed over and stand for 0. -/
 def symbol (t : Codes) : R Nat := do
@@ -121,6 +128,7 @@ where
         return 0
       else return t.symbols.getD (code + t.offset[l]!).toNat 0
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L483-L484
 /-- The next number of a category: `s` bits, of which the smaller half stands for the numbers below 0. -/
 @[inline] def number (s : Nat) : R Int64 := do
   if s = 0 then return 0
@@ -129,13 +137,14 @@ where
   let half : UInt64 := 1 <<< (s - 1).toUInt64
   return if x < half then x.toInt64 - (2 * half).toInt64 + 1 else x.toInt64
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L572-L592
 /-- The DC coefficient of a component's next block. -/
 @[inline] def dcNumber (c : Nat) (t : Codes) : R Int64 := do
   let v := (← number (← symbol t)) + (← get).last[c]!.toInt64
   modify fun r => { r with last := r.last.set! c v.toInt }
   return v
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L551-L806
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdhuff.c#L603-L624
 /-- The AC coefficients of a block, from `k` on. -/
 def sequentialBand (t : Codes) : Nat → Nat → R Unit
   | 0, _ => return
@@ -153,7 +162,7 @@ def sequentialBand (t : Codes) : Nat → Nat → R Unit
   if run = 0 then return 1
   return ((1 <<< run.toUInt64) + (← take run)).toNat
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdphuff.c#L289-L442
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdphuff.c#L396-L428
 /-- The first scan of a band. -/
 def firstBand (Se : Nat) (one : Int64) (t : Codes) : Nat → Nat → R Unit
   | 0, _ => return
@@ -169,10 +178,12 @@ def firstBand (Se : Nat) (one : Int64) (t : Codes) : Nat → Nat → R Unit
       let run ← endRun run
       modify fun r => { r with run := run - 1 }
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdphuff.c#L580-L587
 /-- One more bit for a coefficient that is not 0, if the next bit says so and it doesn't have it already. -/
 @[inline] def refine (k : Nat) (one value : Int64) : R Unit := do
   if (← take 1) = 1 then if value &&& one = 0 then put k (if 0 ≤ value then value + one else value - one)
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdphuff.c#L576-L593
 /-- Go over the coefficients from `k` on, each of which gets its bit unless it is 0, up to the one that is 0 behind `zeros` others. It answers where that is. -/
 def passOver (Se : Nat) (one : Int64) : Nat → Nat → Nat → R Nat
   | 0, k, _ => return k
@@ -185,7 +196,7 @@ def passOver (Se : Nat) (one : Int64) : Nat → Nat → Nat → R Nat
     else if zeros = 0 then return k
     else passOver Se one more (k + 1) (zeros - 1)
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdphuff.c#L451-L645
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdphuff.c#L547-L626
 /-- A later scan of a band. -/
 def laterBand (Se : Nat) (one : Int64) (t : Codes) : Nat → Nat → R Unit
   | 0, _ => return
@@ -214,10 +225,12 @@ def laterBand (Se : Nat) (one : Int64) (t : Codes) : Nat → Nat → R Unit
 
 /-! ## The arithmetic coder -/
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jaricom.c#L35-L157
 /-- For each state Qe, the next one after the more probable symbol and after the other one, and whether that changes the more probable symbol: `Qe * 2¹⁶ + next * 2⁸ + changes * 2⁷ + next`. The last one stays. -/
 def estimates : Array UInt32 :=
   (states.map fun s => (s.qe * 65536 + s.nextMps * 256 + s.switchMps * 128 + s.nextLps).toUInt32).push (0x5A1D * 65536 + 113 * 256 + 113)
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L123-L155
 /-- Read as many bits as it takes to have the interval above a half again. -/
 def widen : Nat → Reader → Reader
   | 0, r => r
@@ -241,7 +254,7 @@ def widen : Nat → Reader → Reader
         else if CT = -1 then widen more { r with C, CT := 0, A := 0x10000 }
         else widen more { r with C, CT := CT + 1, A := 2 * r.A }
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L73-L191
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L160-L190
 /-- The next decision with the context at a place. -/
 def decide (at_ : Nat) : R Bool := modifyGet fun r =>
   let r := if 0x8000 ≤ r.A then r else widen 40 r
@@ -287,6 +300,7 @@ def lower (at_ : Nat) : Nat → Nat → Nat → R Nat
     if m = 0 then return v
     lower at_ more m (if ← decide at_ then v + m else v)
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L276-L313
 /-- The next DC difference of a component. The answer is whether the data go on. -/
 def dcDecision (c table : Nat) : R Bool := do
   let at_ := dcAt table + (← get).contexts[c]!
@@ -309,7 +323,7 @@ def coefficientSize (at_ more : Nat) : R (Option (Nat × Nat)) := do
   if !(← decide at_) then return some (1, at_)
   growing 16 2 more
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L249-L395
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L353-L392
 /-- The coefficients of a block from `k` to `Se`. -/
 def bandDecisions (Se table : Nat) (one : Int64) : Nat → Nat → R Bool
   | 0, _ => return true
@@ -332,7 +346,7 @@ where
       if Se ≤ k then return none
       zeros more (k + 1)
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L402-L497
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdarith.c#L465-L495
 /-- A later scan of a band. `last` is where its last number is that is not 0 yet. -/
 def laterDecisions (Se table last : Nat) (one : Int64) : Nat → Nat → R Bool
   | 0, _ => return true

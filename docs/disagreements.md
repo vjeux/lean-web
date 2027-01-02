@@ -1265,6 +1265,7 @@ What browsers do with JPEG files otherwise than the texts, or where these say no
 | `jpeg/hundred-scans` | No limit | Chromium shows nothing of a file with 100 scans, and Firefox none with 1,000. Wuffs stops behind 32 | |
 | `jpeg/byte-behind-the-first-marker` | A file goes on with a marker (T.81 §B.1.1, §B.2.1) | Chromium and WebKit look at three bytes before they take it for a JPEG file | |
 | `jpeg/unknown-marker` | Some markers are kept for later (T.81, table B.1). Here they are passed over | Chromium and WebKit refuse the file where one comes in front of the first scan | |
+| `jpeg/length-below-two` | The length of a segment counts its own two bytes (T.81 §B.1.1.4). Here a file with a smaller one is refused | The segment has nothing in it, and the next marker is looked for behind the two bytes. Firefox, which looks for Exif only in the first segment with the marker APP1, doesn't count it as one | |
 | `jpeg/second-frame` | One frame, outside of annex J (T.81 §B.2.1). Here the second header is passed over | The file is refused | |
 | `jpeg/restart-marker-of-another-number` | A decoder can find its way by the numbers of these markers (T.81 §F.2.4.4). Here up to four intervals count as lost | libjpeg-turbo takes one as the right one that is more than two away from it | |
 | `jpeg/code-that-no-table-has` | Nothing of how a scan goes on behind it. Here it goes on behind the next restart marker | It is taken for a 0 of 17 bits, and the scan goes on behind these | |
@@ -1298,7 +1299,7 @@ What browsers do otherwise than the text, edition 2024, or where it says nothing
 
 ## Microsoft's pages on bitmaps, icons and cursors
 
-What browsers do otherwise than the pages on `wingdi.h` and on resource files. Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 on Dec 31 2026 with the 398 files of the suite `images/bmp`, and read in their sources; `Images.Bmp.Browser` has all rules of the three. What the pages leave open is in [open points](open-points.md#image-formats). BMP Suite 2.8 has a picture for each of its files, and where that is none of Microsoft's pages and of no browser the suite holds our answer to the pages.
+What browsers do otherwise than the pages on `wingdi.h` and on resource files. Seen in Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 on Dec 31 2026 with the 398 files of the suite `images/bmp`, and read in their sources; `Images.Bmp.Browser` has all rules of the three. On Jan 2 2027 it gave the sizes and pixels of each of the three for 64,500 small bitmaps and icons that were made by chance, most of them with something odd, and for 3,948 icons with PNG files in them. What the pages leave open is in [open points](open-points.md#image-formats). BMP Suite 2.8 has a picture for each of its files, and where that is none of Microsoft's pages and of no browser the suite holds our answer to the pages.
 
 | Case | What the text says | What they do | Not yet here |
 |---|---|---|---|
@@ -1306,11 +1307,22 @@ What browsers do otherwise than the pages on `wingdi.h` and on resource files. S
 | `win32-docs/rows-of-a-fax` | there are six numbers for a compression, and two of them are for runs (*BITMAPINFOHEADER*) | BMP Suite has a picture for a file with the rows of a fax machine, `pal1huffmsb`, which OS/2 had. No browser shows it | |
 | `win32-docs/pixels-of-64-bits` | a pixel has 0, 1, 4, 8, 16, 24 or 32 bits (*BITMAPINFOHEADER*) | BMP Suite has a picture for a file with 64, `rgba64`, which GDI+ writes. No browser shows it | |
 | `win32-docs/array-of-bitmaps` | a file begins with `BM` (*BITMAPFILEHEADER*) | BMP Suite has a picture for an array of bitmaps, `ba-bm`, which begins with `BA` and is from OS/2. No browser shows it | |
+| `win32-docs/header-that-ends-early` | a header has as many bytes as it says (*BITMAPV4HEADER*) | Chromium knows a header of up to 108 bytes after 40 of them, and with 32 bits for a pixel after 56, and shows a picture of its size without a pixel where the file ends behind these | |
+| `win32-docs/masks-at-the-end-of-a-file` | the header of 108 bytes has the masks in itself (*BITMAPV4HEADER*) | Chromium shows a picture without a pixel when the file ends within the 12 bytes behind it, or 16, where a shorter header has the masks | |
+| `win32-docs/mask-behind-runs` | the mask of an icon follows the bits of its colors (*Resource File Formats*), and the mark 0 1 is the end of the bitmap (*Bitmap Compression*) | Chromium and WebKit read the mask from this mark on | |
+| `win32-docs/runs-without-their-size` | the same | Firefox reads the mask from as many bytes behind the beginning of the runs on as the header says that they have | |
+| `win32-docs/mask-beside-a-move` | the mask counts for every pixel | none of the three asks it where the runs have a move: Chromium reads it from the mark on, and the others don't look at it | |
+| `win32-docs/icon-that-begins-with-one` | the first two bytes are 0 (*NEWHEADER*) | Firefox doesn't look at them | |
+| `win32-docs/second-picture-that-is-missing` | each entry has a picture | Firefox refuses the file where it has to look for the size of each picture, since two entries say the same | |
+| `win32-docs/png-file-with-a-gamma` | a picture can be a PNG file (*Resource File Formats*) | Firefox and WebKit show it in the colors that it has as a file of its own. Chromium shows a picture without a pixel where the file is the only entry and says other colors than sRGB's | |
+| `win32-docs/png-file-with-a-gamma-beside-another` | the same | beside another entry Chromium shows it in its colors, too. Firefox shows the last one of two that have the same size | |
+| `win32-docs/png-file-that-is-turned` | the same | Firefox turns it by its Exif, and the others don't | |
+| `win32-docs/picture-of-another-size-with-more-bits` | each entry says its size | Firefox gives the element the size of one entry, draws another one that has more bits, and shows nothing of it where its size is another | |
 | – | the pixels can be a JPEG or a PNG file (*BITMAPINFOHEADER*, `BI_JPEG` and `BI_PNG`) | none of the three shows such a bitmap. With 24 bits Chromium and WebKit take the number of `BI_JPEG` for runs of whole colors, which OS/2 had; Chromium only with a header of OS/2 | |
 | – | a bitmap whose first row is the topmost one can't be compressed (*BITMAPINFOHEADER*) | Chromium and Firefox show it, and WebKit does not | |
 | – | a pixel has 0, 1, 4, 8, 16, 24 or 32 bits (*BITMAPINFOHEADER*) | Chromium also shows bitmaps with 2 | |
 | – | there are six numbers for a compression (*BITMAPINFOHEADER*) | Chromium also knows 6, with which four masks stand behind the header, the last one for alpha | |
-| – | coordinates of three colors and three exponents, or a profile, say what the numbers mean (*BITMAPV4HEADER*, *BITMAPV5HEADER*) | Firefox goes by both, Chromium by a profile, and in an icon by both, and WebKit by neither. Chromium shows no bitmap whose profile is not in the file. None of them looks for one in another file | all three: no profile gives colors yet (spec 065 FR14), so a picture has the numbers of the file |
+| – | coordinates of three colors and three exponents, or a profile, say what the numbers mean (*BITMAPV4HEADER*, *BITMAPV5HEADER*) | Firefox goes by both, Chromium by a profile, and in an icon by both, and WebKit by neither. Chromium shows no bitmap whose profile is not in the file. None of them looks for one in another file | all three: a bitmap has the numbers of the file, whatever its header says of colors |
 | – | an entry of an icon says how many bytes its picture has (*RESDIR*) | Chromium and WebKit don't look at that, and read on up to the end of the file | |
 
 ## AVIF, with HEIF and MIAF

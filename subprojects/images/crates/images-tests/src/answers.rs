@@ -367,13 +367,15 @@ impl Ours {
             }
         }
         ensure!(bytes.is_empty(), "{} bytes more than it says", bytes.len());
+        // An icon has the size of its first picture, which stands at each of its entries.
+        let size = pictures.first().map_or([answer.width, answer.height], |own| [own.width, own.height]);
         Ok(Ours {
             senseless: None,
             pictures,
             ended: answer.ended,
             problems: answer.problems,
             depth: answer.depth,
-            element: answer.element.unwrap_or([answer.width, answer.height]),
+            element: answer.element.unwrap_or(size),
             frames,
             shown,
             plays: answer.plays.unwrap_or(0),

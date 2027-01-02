@@ -1,4 +1,5 @@
 import Images.Bmp.Browser.ImageReader
+import Images.Png.Browser.Webkit
 
 /-!
 # What WebKit makes of bitmaps and icons (spec 066 FR6, FR9, FR15)
@@ -15,6 +16,6 @@ def bitmap? (data : ByteArray) : Option Picture :=
     | .ok p => some (p.turned (p.draw (.webkit false) data).1.pixels)
 
 /-- What a page has of an icon or a cursor file. -/
-def icon? (data : ByteArray) (limits : Limits) : Option Picture := iconOf false data limits
+def icon? (data : ByteArray) : Option Picture := iconOf false (fun own _ => (Images.Png.Browser.Webkit.film? own).map (·.still)) data
 
 end Images.Bmp.Browser.Webkit

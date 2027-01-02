@@ -60,7 +60,8 @@ notice = "subprojects/images/spec-data/chromium/159.0.8154.112/LICENSE.md"
 "subprojects/images/lean/Images/Browser/Chromium.lean" = ["decoding_image_generator.cc"]
 "subprojects/images/lean/Images/Exif/Browser/Chromium.lean" = ["image_decoder.cc"]
 "subprojects/images/lean/Images/Gif/Browser/Chromium.lean" = ["skia_image_decoder_base.cc"]
-"subprojects/images/lean/Images/Jpeg/Browser.lean" = ["jpeg_image_decoder.cc"]
+"subprojects/images/lean/Images/Jpeg/Browser.lean" = ["image_decoder.cc", "jpeg_image_decoder.cc"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Page.lean" = ["jpeg_image_decoder.cc"]
 "subprojects/images/lean/Images/Png/Browser/Chromium.lean" = ["skia_image_decoder_base.cc"]
 "subprojects/images/lean/Heif/Property.lean" = ["avif_image_decoder.cc"]
 
@@ -130,7 +131,7 @@ notice = "subprojects/images/spec-data/firefox/162.0.2/LICENSE.md"
 "subprojects/images/lean/Images/Browser/Firefox.lean" = ["Swizzle.cpp"]
 "subprojects/images/lean/Images/Exif/Browser/Firefox.lean" = ["EXIF.cpp"]
 "subprojects/images/lean/Images/Gif/Browser/Firefox.lean" = ["Decoder.cpp", "SurfaceFilters.h", "nsGIFDecoder2.cpp"]
-"subprojects/images/lean/Images/Jpeg/Browser.lean" = ["EXIF.cpp", "nsJPEGDecoder.cpp"]
+"subprojects/images/lean/Images/Jpeg/Browser.lean" = ["EXIF.cpp", "Swizzle.cpp", "nsJPEGDecoder.cpp"]
 "subprojects/images/lean/Images/Png/Browser/Firefox.lean" = ["Decoder.cpp", "SurfaceFilters.h", "imgFrame.cpp", "nsPNGDecoder.cpp"]
 
 [[port]]
@@ -270,12 +271,14 @@ version = "3.2.2"
 license = "IJG AND Zlib"
 notice = "subprojects/images/spec-data/libjpeg-turbo/3.2.2/LICENSE.md"
 [port.modules]
-"subprojects/images/lean/Images/Jpeg/Libjpeg/Coders.lean" = ["jdarith.c", "jdhuff.c", "jdphuff.c"]
-"subprojects/images/lean/Images/Jpeg/Libjpeg/Colors.lean" = ["jdcolext.c", "jdcolor.c", "jdsample.c"]
-"subprojects/images/lean/Images/Jpeg/Libjpeg/Reader.lean" = ["jdapimin.c", "jdinput.c", "jdmarker.c"]
-"subprojects/images/lean/Images/Jpeg/Libjpeg/Samples.lean" = ["jidctint-avx2.asm", "jidctint-sse2.asm", "jidctint.c"]
-"subprojects/images/lean/Images/Jpeg/Libjpeg/Scans.lean" = ["jdcoefct.c", "jddiffct.c", "jdhuff.c", "jdinput.c", "jdlhuff.c", "jdlossls.c", "jdmaster.c", "jdphuff.c", "jstdhuff.c"]
-"subprojects/images/lean/Images/Jpeg/Libjpeg/Shown.lean" = ["jdapistd.c", "jdcoefct.c", "jdsample.c"]
+"subprojects/images/lean/Images/Jpeg/Browser.lean" = ["jdicc.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Coders.lean" = ["jaricom.c", "jdarith.c", "jdhuff.c", "jdhuff.h", "jdphuff.c", "jutils.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Colors.lean" = ["jdcolext.c", "jdcolor.c", "jdmainct.c", "jdsample.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Page.lean" = ["jdapistd.c", "jdcoefct.c", "jdmainct.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Reader.lean" = ["jdapimin.c", "jdmarker.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Samples.lean" = ["jdmaster.c", "jidctint-avx2.asm", "jidctint-sse2.asm", "jidctint.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Scans.lean" = ["jdapistd.c", "jdarith.c", "jdcoefct.c", "jdcolor.c", "jddiffct.c", "jdhuff.c", "jdinput.c", "jdlhuff.c", "jdlossls.c", "jdmaster.c", "jdphuff.c", "jdsample.c", "jlossls.h", "jstdhuff.c"]
+"subprojects/images/lean/Images/Jpeg/Libjpeg/Shown.lean" = ["jdapistd.c", "jdcoefct.c", "jddiffct.c", "jdlossls.c", "jdsample.c"]
 
 [[port]]
 program = "libjxl"
@@ -575,7 +578,7 @@ notice = "subprojects/images/spec-data/webkit/2413/LICENSE.md"
 [port.modules]
 "subprojects/images/lean/Images/Png/Browser/Webkit.lean" = ["PNGImageDecoder.cpp"]
 "subprojects/images/lean/Images/Exif/Browser/Webkit.lean" = ["JPEGImageDecoder.cpp"]
-"subprojects/images/lean/Images/Jpeg/Browser.lean" = ["JPEGImageDecoder.cpp"]
+"subprojects/images/lean/Images/Jpeg/Browser.lean" = ["JPEGImageDecoder.cpp", "ScalableImageDecoder.cpp"]
 
 [[port]]
 program = "webkit-compression"

@@ -219,7 +219,7 @@ def across (r : Reader) : Nat := overUp r.width (mostH r.headers * r.side)
 def down (r : Reader) : Nat := overUp r.height (mostV r.headers * r.side)
 def hasManyScans (r : Reader) (first : Nat) : Bool := first < r.parts.size || r.isProgressive
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapimin.c#L138-L245
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapimin.c#L144-L220
 /-- What the components of a file are by what has been read so far: by JFIF's segment, by the number that Adobe's has, and without both by the identifiers. T.872 says the same of Adobe's segment (§6.5.3). -/
 def colorsNow (r : Reader) : Colors :=
   match r.parts.toList.map (·.header.C), r.adobe with
@@ -248,7 +248,7 @@ def byte : R Nat := do
   return v
 def two : R Nat := do return (← byte) * 256 + (← byte)
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L890-L958
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L890-L934
 /-- The next marker, wherever it is. What stands in front of it is passed over. -/
 def nextMarker : R Unit := do
   modify fun r =>
@@ -355,19 +355,24 @@ def readConditions (_ : Int) : R Nat := do
   modify fun r => { r with conditions := r.conditions.modify (place % 16) fun own => if place < 16 then { own with L := value % 16, U := value / 16 } else { own with Kx := value } }
   return 2
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L709-L878
-/-- A segment that is passed over, or read for the colors. -/
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L605-L675
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L678-L706
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L709-L752
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L861-L878
+/-- A segment that is passed over, or read for the colors. One whose length doesn't even count itself is never saved. -/
 def readOther (marker : Nat) : R Unit := do
-  let length := (← two) - 2
+  let word ← two
+  let length := word - 2
   modify fun r =>
     let begins (letters : List Nat) : Bool := (letters.zipIdx.all fun (c, i) => r.at_ (r.next + i) = c)
     let r := if marker = 0xE0 && 14 ≤ length && begins [0x4A, 0x46, 0x49, 0x46, 0] then { r with hasJfif := true } else r
     let r := if marker = 0xEE && 12 ≤ length && begins [0x41, 0x64, 0x6F, 0x62, 0x65] then { r with adobe := some (r.at_ (r.next + 11)) } else r
-    let r := if r.scans = 0 && (marker = 0xE1 || marker = 0xE2) then { r with saved := r.saved.push (marker - 0xE0, r.next, r.next + length) } else r
+    let r := if r.scans = 0 && (marker = 0xE1 || marker = 0xE2) && 2 ≤ word then { r with saved := r.saved.push (marker - 0xE0, r.next, r.next + length) } else r
     { r with next := r.next + length }
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L937-L958
 -- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L968-L1122
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdinput.c#L330-L374
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L569-L590
 /-- Read markers up to the next scan, whose header is read then, or to the end of the image. It answers whether there is a scan. -/
 def toScan : R Bool := do
   for _ in [0:(← get).data.size + 4] do
@@ -405,7 +410,8 @@ def toScan : R Bool := do
     modify fun r => { r with unread := 0 }
   throw .noScan
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L1137-L1259
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L1137-L1164
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmarker.c#L1216-L1259
 /-- Read the next restart marker. When it is another one, it's looked at which one it is: one that should have come before is passed over, one of the next two and any marker that is none for a restart waits until the
 data come to it, and with any other one decoding goes on there. -/
 def nextRestart : R Unit := do

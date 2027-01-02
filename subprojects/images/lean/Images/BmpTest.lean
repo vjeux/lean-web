@@ -231,6 +231,15 @@ def masks_are_beside_alpha_values : Bool :=
   of { kind := .v5, bits := 32, compression := .BI_BITFIELDS, masks } [0xff, 0, 0, 0] = some pixels && of { bits := 32 } [0x80, 0, 0, 0] = some #[0, 0xff00ff00] && of { bits := 32 } [] = some #[0xffff0000, 0xff00ff00]
 #guard masks_are_beside_alpha_values
 
+/-- spec 066 FR6: the mask of an entry stands behind the runs of its bitmap, also where these have fewer bytes than whole rows or more, and a pixel that no run has is transparent whatever the mask says. Here are four pixels in red with 8 bits, and a mask
+with the second of them. -/
+def masks_are_behind_runs : Bool :=
+  let header : Header := .info { (default : BITMAPINFOHEADER) with biWidth := 4, biHeight := 2, biBitCount := 8, biCompression := Compression.BI_RLE8.number }
+  let of (runs : Array UInt8) : Option (Array UInt32) := (Ico.picture ({ header, table := .replicate 256 { rgbBlue := 0, rgbGreen := 0, rgbRed := 255, rgbReserved := 0 }, bits := ⟨runs ++ #[0x40, 0, 0, 0]⟩ } : Bitmap).dib).toOption.map (·.pixels)
+  let red : UInt32 := 0xffff0000
+  of #[4, 1, 0, 1] = some #[red, 0, red, red] && of #[1, 1, 1, 1, 1, 1, 1, 1, 0, 1] = some #[red, 0, red, red] && of #[2, 1, 0, 2, 1, 0, 1, 1, 0, 1] = some #[red, 0, 0, red]
+#guard masks_are_behind_runs
+
 /-- spec 066 FR6: a file of icons that is written breaks no rule, and one that does says which: a number of colors that no entry can say, a reserved byte, bytes beyond the end, another size than that of the picture, and an entry with the oldest of the
 headers, which has no picture. -/
 def icons_break_rules : Bool :=
@@ -275,9 +284,8 @@ def browsers_read_more_headers : Bool :=
 
 /-- spec 066 FR6, FR15: 9 of 31 is 74.03 of 255; its bits again and again are 01001010, and with zeros behind them 01001000. Alpha values that are all 0 are none in WebKit, and with the first other one all pixels before it are gone. -/
 def browsers_round_in_three_ways : Bool :=
-  let v5 (alpha : Nat) (pixels : ByteArray) : ByteArray :=
-    let b := small 124 32 3 (words [0xff0000, 0xff00, 0xff, alpha, 0x73524742] ++ ⟨.replicate 64 0⟩) pixels
-    b
+  -- Chromium shows nothing of a file that ends within 12 bytes behind such a header.
+  let v5 (alpha : Nat) (pixels : ByteArray) : ByteArray := small 124 32 3 (words [0xff0000, 0xff00, 0xff, alpha, 0x73524742] ++ ⟨.replicate 64 0⟩) (pixels ++ words [0])
   seen (small 40 16 0 .empty (words [9 ||| 31 * 1024])) = [some [0xffff004a, 0xff000000], some [0xffff004a, 0xff000000], some [0xfff80048, 0xff000000]] &&
     seen (small 40 16 0 .empty (words [3])) = [some [0xff000019, 0xff000000], some [0xff000018, 0xff000000], some [0xff000018, 0xff000000]] &&
     seen (v5 0xff000000 (words [0x00010203, 0x00040506])) = [some [0x00010203, 0x00040506], some [0x00010203, 0x00040506], some [0xff010203, 0xff040506]] &&

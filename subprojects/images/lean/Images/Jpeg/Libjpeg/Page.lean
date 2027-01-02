@@ -1,3 +1,4 @@
+/- Ported from libjpeg-turbo 3.2.2 and from Chromium, and under their licenses, which are in `spec-data/libjpeg-turbo/3.2.2/LICENSE.md` with what is changed and in `spec-data/chromium/159.0.8154.112/LICENSE.md`. This software is based in part on the work of the Independent JPEG Group. -/
 import Images.Jpeg.Libjpeg.Shown
 
 /-!
@@ -11,6 +12,7 @@ A strip is made when its row is asked for, with what was known of the coefficien
 
 namespace Images.Jpeg.Libjpeg
 
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdmainct.c#L334-L400
 /-- How many lines are there when so many rows of units are. The last line of each group waits for its neighbor where a component has half as many lines. -/
 def linesIn (r : Reader) (rows : Nat) : Nat :=
   if r.down ≤ rows then r.height else
@@ -19,6 +21,7 @@ def linesIn (r : Reader) (rows : Nat) : Nat :=
       2 * p.header.V = v && (p.header.H = h || 2 * p.header.H = h && 2 < columns r.headers r.width p.header)
     min r.height (rows * r.side * v - if waits then v else 0)
 
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L590-L604
 /-- Whether every component of a progressive file has a DC coefficient. -/
 def isSeen (r : Reader) : Bool := r.isProgressive && r.parts.all fun p => 0 ≤ p.known[0]!
 
@@ -47,7 +50,10 @@ def Page.strip (r : Reader) (page : Page) : Page :=
 def Page.begin (r : Reader) (page : Page) (pass : Nat) : Page :=
   { page with pass, isOpen := true, row := 0, isAsked := false, parts := r.parts, scans := r.scans, hasGuesses := isGuessed r, above := page.blank }
 
--- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapistd.c#L772-L817
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L605-L677
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdcoefct.c#L500-L515
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapistd.c#L772-L786
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdapistd.c#L796-L817
 /-- Go on for as long as what has been read is enough. -/
 def Page.go (r : Reader) : Nat → Page → Page
   | 0, page => page

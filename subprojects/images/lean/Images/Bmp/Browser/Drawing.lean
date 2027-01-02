@@ -122,6 +122,8 @@ structure Drawn where
   hasAlpha : Bool := false
   /-- Whether one before had one that is. -/
   hasZero : Bool := false
+  /-- Whether a move was among the runs. -/
+  hasMoved : Bool := false
 deriving Inhabited
 
 /-- What two bytes or more of the runs say. -/
@@ -207,15 +209,15 @@ def op? (depth : Option Depth) (color? : Nat → Option UInt32) (data : ByteArra
       | none => (List.range n).map fun k => whole (i + 2 + 3 * k)
     return (.literal colors (data[i + 1 + size]?.getD 0), i + 2 + size)
 
-/-- Draw runs from byte `i` on, on rows in the order of the file: the pixels, the place where the next one would be, and how they ended. A run beyond the end of its row is cut by all. -/
-def runs (way : Way) (depth : Option Depth) (width height : Nat) (color? : Nat → Option UInt32) (data : ByteArray) : (fuel i x y : Nat) → (out : Drawn) → Drawn × Nat × Nat × End
-  | 0, _, x, y, out => (out, x, y, .cut)
+/-- Draw runs from byte `i` on, on rows in the order of the file: the pixels, the byte at which they ended, which is that of the mark for it, the place where the next pixel would be, and how they ended. A run beyond the end of its row is cut by all. -/
+def runs (way : Way) (depth : Option Depth) (width height : Nat) (color? : Nat → Option UInt32) (data : ByteArray) : (fuel i x y : Nat) → (out : Drawn) → Drawn × Nat × Nat × Nat × End
+  | 0, i, x, y, out => (out, i, x, y, .cut)
   | fuel + 1, i, x, y, out =>
-    if !way.isStrict && height ≤ y then (out, x, y, .whole) else
+    if !way.isStrict && height ≤ y then (out, i, x, y, .whole) else
       match op? depth color? data i with
-      | none => (out, x, y, .cut)
+      | none => (out, i, x, y, .cut)
       | some (op, next) =>
-        if way.isStrict && height ≤ y && !(op matches .endOfBitmap) then (out, x, y, .cut) else
+        if way.isStrict && height ≤ y && !(op matches .endOfBitmap) then (out, i, x, y, .cut) else
           let go := runs way depth width height color? data fuel next
           let put (x : Nat) (colors : List (Option UInt32)) (out : Drawn) : Drawn × Nat × Bool :=
             colors.foldl (init := (out, x, true)) fun (out, x, isRight) c => if !isRight || width ≤ x then (out, x, isRight) else match c with
@@ -223,29 +225,29 @@ def runs (way : Way) (depth : Option Depth) (width height : Nat) (color? : Nat �
               | none => (out, x, false)
           match op with
           | .run count first second =>
-            if first.isNone || second.isNone then (out, x, y, .cut) else
+            if first.isNone || second.isNone then (out, i, x, y, .cut) else
               let (out, x, _) := put x ((List.range count).map fun k => if k % 2 = 0 then first else second) out
               go x y out
           | .literal colors last =>
-            if width < x + colors.length && !way.cuts depth colors.length (width - x) last then (out, x, y, .cut) else
+            if width < x + colors.length && !way.cuts depth colors.length (width - x) last then (out, i, x, y, .cut) else
               let (out, x, isRight) := put x colors out
-              if isRight then go x y out else (out, x, y, .cut)
+              if isRight then go x y out else (out, i, x, y, .cut)
           | .endOfLine => go 0 (y + 1) { out with isClear := out.isClear || x < width }
-          | .endOfBitmap => (if x < width || y + 1 < height then { out with isClear := true } else out, x, y, .whole)
+          | .endOfBitmap => (if x < width || y + 1 < height then { out with isClear := true } else out, i, x, y, .whole)
           | .move right up =>
-            let out := if right ≠ 0 || up ≠ 0 then { out with isClear := true } else out
-            if way.isStrict && (width < x + right || height ≤ y + up) then (out, x, y, .cut)
+            let out := { out with isClear := out.isClear || right ≠ 0 || up ≠ 0, hasMoved := true }
+            if way.isStrict && (width < x + right || height ≤ y + up) then (out, i, x, y, .cut)
             else go (min width (x + right)) (min height (y + up)) out
 
-/-- The pixels of a bitmap, rows in the order of the file, whether a pixel is known that isn't opaque or has alpha, where the rows end, and whether all are there. -/
+/-- The pixels of a bitmap, rows in the order of the file, whether a pixel is known that isn't opaque or has alpha, where the rows or the runs end, and whether all are there. -/
 def Plan.draw (p : Plan) (way : Way) (data : ByteArray) : Drawn × Nat × Bool :=
   let size := p.width * p.height
   let color? (index : Nat) : Option UInt32 := p.table[index]?.or way.other?
   let filled (out : Drawn) (first : Nat) (c : UInt32) : Drawn := { out with pixels := Nat.fold (size - first) (init := out.pixels) fun k _ out => out.set! (first + k) c }
   match p.form with
   | .runs depth =>
-    let (out, x, y, how) := runs way depth p.width p.height color? data (data.size + 1) p.start 0 0 { pixels := .replicate size way.ground }
-    (match way.rest? how (y * p.width + x) (y * p.width) with | some (first, c) => filled out first c | none => out, data.size, how = .whole)
+    let (out, i, x, y, how) := runs way depth p.width p.height color? data (data.size + 1) p.start 0 0 { pixels := .replicate size way.ground }
+    (match way.rest? how (y * p.width + x) (y * p.width) with | some (first, c) => filled out first c | none => out, i, how = .whole)
   | _ =>
     let (bits, doesWait) := match p.form with
       | .masks bits own => (bits, own.alpha ≠ 0 && way.waits own.alpha)

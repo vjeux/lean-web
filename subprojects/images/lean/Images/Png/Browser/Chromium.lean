@@ -164,19 +164,31 @@ def Opened.frames (own : Opened) (crate : Crate) (count : Nat) : List (fcTL × O
 
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkPngRustCodec.cpp#L1309-L1332
 -- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/skia/skia_image_decoder_base.cc#L131-L202
+/-- What a page has of a file whose image data begin somewhere. -/
+def Opened.film (own : Opened) : Film := match own.said.animation, own.front.foldlM (init := ({ said := { header := own.header } } : Crate)) Crate.chunk with
+  | some (count, plays), some crate =>
+    -- The colors are changed when a frame is drawn.
+    let seen : UInt32 → UInt32 := match own.change.drawn? with
+      | some (isMultiplied, draw) => fun c => raised (draw (if isMultiplied then multiplied c else c))
+      | none => fun c => raised (multiplied c)
+    let framed : UInt32 → UInt32 := (own.change.framed?.map fun draw c => raised (draw (multiplied c))).getD seen
+    let show_ (f : UInt32 → UInt32) (p : Picture) : Picture := turned (wayOf own.said) { p with pixels := converted f p.pixels }
+    let (all, still) := own.frames crate count
+    { still := show_ seen still, frames := all.map fun (c, p) => { picture? := p.map (show_ framed), milliseconds := timeOf c }, plays := if count = 1 then some 1 else if plays = 0 then none else some plays }
+  | _, _ => { still := own.still }
+
 /-- What a page has of a file. -/
 def film? (data : ByteArray) : Option Film := (open? data).map fun
   | .inr (width, height) => { still := { width, height, pixels := .replicate (width * height) 0 } }
-  | .inl own => match own.said.animation, own.front.foldlM (init := ({ said := { header := own.header } } : Crate)) Crate.chunk with
-    | some (count, plays), some crate =>
-      -- The colors are changed when a frame is drawn.
-      let seen : UInt32 → UInt32 := match own.change.drawn? with
-        | some (isMultiplied, draw) => fun c => raised (draw (if isMultiplied then multiplied c else c))
-        | none => fun c => raised (multiplied c)
-      let framed : UInt32 → UInt32 := (own.change.framed?.map fun draw c => raised (draw (multiplied c))).getD seen
-      let show_ (f : UInt32 → UInt32) (p : Picture) : Picture := turned (wayOf own.said) { p with pixels := converted f p.pixels }
-      let (all, still) := own.frames crate count
-      { still := show_ seen still, frames := all.map fun (c, p) => { picture? := p.map (show_ framed), milliseconds := timeOf c }, plays := if count = 1 then some 1 else if plays = 0 then none else some plays }
-    | _, _ => { still := own.still }
+  | .inl own => own.film
+
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/ico/ico_image_decoder.cc#L195-L246
+/-- The picture of an icon that has the file as an entry. Exif doesn't turn it. The colors are those of sRGB in an icon, and a file with others has to be copied for it. That is done where the icon has more than one entry; the picture of the only one is to be
+made right where it is drawn, and a file with other colors doesn't fit there. -/
+def entry? (data : ByteArray) (isAlone : Bool) : Option Picture := (open? data).bind fun
+  | .inr _ => none
+  | .inl own =>
+    if isAlone && own.change.copied?.isSome then none
+    else some { own with said := { own.said with exif := none }, change := { own.change with drawn? := own.change.copied?.map (true, ·), framed? := none, wide? := none } }.film.still
 
 end Images.Png.Browser.Chromium

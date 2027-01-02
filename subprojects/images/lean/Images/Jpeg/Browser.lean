@@ -1,3 +1,4 @@
+/- Ported from Chromium, Firefox, WebKit, Skia and libjpeg-turbo, and under their licenses, which are in `spec-data/chromium/159.0.8154.112/LICENSE.md`, `spec-data/firefox/162.0.2/LICENSE.md`, `spec-data/webkit/2413/LICENSE.md`, `spec-data/skia/m159/LICENSE.md` and `spec-data/libjpeg-turbo/3.2.2/LICENSE.md`. -/
 import Images.Browser.Chromium
 import Images.Browser.Firefox
 import Images.Browser.Webkit
@@ -56,6 +57,7 @@ def scansOf : Nat → Ended → Ended
         if !e.isMany then { e with reader := r, why? := some (.marker 0xDA) }
         else scansOf more { e with reader := { r with wasDamaged := r.isDamaged }, why? := some .noScan }
 
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsJPEGDecoder.cpp#L208-L211
 /-- A file up to its first scan: what the header says. -/
 def headerOf? (manner : Manner) (data : ByteArray) : Option Reader :=
   let read : R Bool := do
@@ -71,9 +73,11 @@ def headerOf? (manner : Manner) (data : ByteArray) : Option Reader :=
 /-- How many rows of units can be shown of the scan that is read. Where coefficients are guessed, the DC coefficients have to be two rows ahead. -/
 def rowsIn (r : Reader) : Nat := r.finished - if isGuessed r && r.Ss = 0 then 2 else 0
 
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L1248-L1308
--- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsJPEGDecoder.cpp#L710-L739
--- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L713-L732
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L588-L677
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsJPEGDecoder.cpp#L517-L631
+-- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L438-L488
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L195-L204
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsJPEGDecoder.cpp#L776-L785
 /-- How many lines a browser shows by the time when nothing more comes. It has read all that there is before it shows the first one, so that the same coefficients give all of them. None where nothing is shown. -/
 def Ended.lines? (e : Ended) (profile : Profile) : Option Nat :=
   let r := e.reader
@@ -89,6 +93,9 @@ def Ended.lines? (e : Ended) (profile : Profile) : Option Nat :=
       | some first, some .cut => some (if first < n then r.height else linesIn r (rowsIn r))
       | _, _ => none
 
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L611-L613
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L628-L650
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L784-L801
 /-- What a browser shows of a file whose reader is `r` in front of its first scan, and how many lines of it. Chromium shows one with many scans as they come once it has found damage in it. -/
 def Ended.shown? (e : Ended) (profile : Profile) (r : Reader) (fuel : Nat) : Option (Shown × Nat) :=
   if profile = .chromium && e.isMany && e.reader.wasDamaged then
@@ -101,10 +108,12 @@ def Ended.shown? (e : Ended) (profile : Profile) (r : Reader) (fuel : Nat) : Opt
 /-- The name in front of Exif's segment as far as Chromium and WebKit look at it: they take any byte behind that. -/
 def exifName : ByteArray := "Exif".toUTF8.push 0
 
--- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkJpegMetadataDecoderImpl.cpp#L253-L449
+-- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkJpegMetadataDecoderImpl.cpp#L253-L267
+-- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkJpegMetadataDecoderImpl.cpp#L292-L414
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsJPEGDecoder.cpp#L685-L703
--- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/EXIF.cpp#L96-L127
--- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L128-L199
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/EXIF.cpp#L96-L120
+-- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L128-L156
+-- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L158-L199
 /-- What the segments in front of the image data say of a picture with this width and height. Chromium takes the first one that is Exif's, Firefox looks only at the first one of its kind, whatever that is, and WebKit takes the first of
 Exif's that has an entry for the way up. -/
 def exif (profile : Profile) (segments : List (Nat × ByteArray)) (width height : Nat) : Images.Exif.Said :=
@@ -121,8 +130,9 @@ def exif (profile : Profile) (segments : List (Nat × ByteArray)) (width height 
 def iccName : ByteArray := "ICC_PROFILE".toUTF8.push 0
 
 -- From https://github.com/google/skia/blob/9512aca3e71f1f5b9d8148e3936b43e7213d3c91/src/codec/SkJpegMetadataDecoderImpl.cpp#L292-L414
--- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsJPEGDecoder.cpp#L33-L44
--- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L202-L251
+-- From https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.2/src/jdicc.c#L69-L167
+-- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L202-L220
+-- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L222-L251
 /-- The ICC profile in the segments of a file. In Chromium and Firefox each part has to be there once. WebKit puts them together as they stand. -/
 def icc? (profile : Profile) (segments : List (Nat × ByteArray)) : Option ByteArray :=
   let least := if profile = .chromium then 15 else 14
@@ -150,6 +160,9 @@ def Change.apply : Change → UInt32 → UInt32
   | .blink own, v => own.apply v
   | .other f, v => f v
 
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L481-L504
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsJPEGDecoder.cpp#L319-L358
+-- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L735-L747
 def changeOf (profile : Profile) (colors : Colors) (data : ByteArray) : Change :=
   let space := Raster.bigEndian data 16 4
   let isInk := colors = .cmyk || colors = .ycck
@@ -162,8 +175,9 @@ def changeOf (profile : Profile) (colors : Colors) (data : ByteArray) : Change :
   | .firefox => if space = Raster.Icc.code "RGB " || space = Raster.Icc.code "GRAY" && colors = .gray then (((Raster.Qcms.Profile.read? data).bind Images.Browser.Firefox.Change.of?).map (.other ·.change)).getD .none else .none
   | .webkit => if !isInk && space = Raster.Icc.code "RGB " then ((Images.Browser.Webkit.change? data).map .other).getD .none else .none
 
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L1131-L1149
--- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L593-L617
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L1130-L1149
+-- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/gfx/2d/Swizzle.cpp#L1189-L1253
+-- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L592-L617
 /-- A line of pixels as colors. Inks are what they let through, each times that of black, as Adobe's files have them. -/
 def colorsOf (s : Shown) (line : ByteArray) (out : Array UInt32) : Array UInt32 :=
   let of (i : Nat) : UInt8 := line[i]?.getD 0
@@ -184,9 +198,11 @@ def paint (change : UInt32 → UInt32) (s : Shown) (count : Nat) (out : Array UI
 
 /-! ## Pages -/
 
--- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L854-L901
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/image_decoder.cc#L130-L133
+-- From https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/platform/image-decoders/jpeg/jpeg_image_decoder.cc#L377-L689
 -- From https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/image/decoders/nsJPEGDecoder.cpp#L185-L676
--- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L735-L747
+-- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/ScalableImageDecoder.cpp#L76-L79
+-- From https://github.com/WebKit/WebKit/blob/89ba57fa07876230a8da067603e79e30281af544/Source/WebCore/platform/image-decoders/jpeg/JPEGImageDecoder.cpp#L330-L502
 /-- What a page has of a file: the picture that an element gives a canvas. None for a file that isn't shown. -/
 def film? (profile : Profile) (data : ByteArray) : Option Film := do
   -- Two of them look at the first three bytes before they take it for a JPEG file.
