@@ -40,3 +40,55 @@
     text {"texts":[[0,6],[0,3],[0,4]]}
   {"ask":"clusters","version":"18.0.0","texts":[["0023","FE0F","20E3","200D","1F468"],["1F1E9","1F1EA","200D","1F468"]]}
     text {"texts":[[0,4,5],[0,3,4]]}
+
+# The two variants of §3.1.1 and what §3 says of them: `"variant": "legacy"` is the one without GB9a, GB9b and GB9c. The texts are those of table 1a, and for the others one on either side of each sentence.
+2/prose-5
+  {"ask":"clusters","version":"18.0.0","variant":"legacy","texts":[["0937","093F"],["0067","0308"]]}
+    text {"texts":[[0,1,2],[0,2]]}
+  {"ask":"clusters","version":"18.0.0","texts":[["0937","093F"],["0067","0308"]]}
+    text {"texts":[[0,2],[0,2]]}
+3/table-1
+  {"ask":"clusters","version":"18.0.0","texts":[["0067","0308"],["AC01"],["1100","1161","11A8"],["0E01"],["0BA8","0BBF"],["0E40"],["0E01","0E33"],["0937","093F"],["0915","094D","0937","093F"]]}
+    text {"texts":[[0,2],[0,1],[0,3],[0,1],[0,2],[0,1],[0,2],[0,2],[0,4]]}
+  {"ask":"clusters","version":"18.0.0","variant":"legacy","texts":[["0067","0308"],["AC01"],["1100","1161","11A8"],["0E01"],["0BA8","0BBF"],["0E01","0E33"],["0937","093F"],["0915","094D","0937","093F"]]}
+    text {"texts":[[0,2],[0,1],[0,3],[0,1],[0,1,2],[0,1,2],[0,1,2],[0,2,3,4]]}
+3/prose-7
+  {"ask":"clusters","version":"18.0.0","variant":"legacy","texts":[["0041","0300","0301"],["30AB","3099"],["0041"]]}
+    text {"texts":[[0,3],[0,2],[0,1]]}
+  {"ask":"clusters","version":"18.0.0","variant":"legacy","texts":[["0041","0042","0300"],["30AB","30AB","3099"]]}
+    text {"texts":[[0,1,3],[0,1,3]]}
+3/prose-8
+  {"ask":"clusters","version":"18.0.0","variant":"legacy","texts":[["1100","1161","11A8","0300"],["1F1E6","1F1E7","0300"]]}
+    text {"texts":[[0,4],[0,3]]}
+  {"ask":"clusters","version":"18.0.0","variant":"legacy","texts":[["1161","1100"],["1F1E6","1F1E7","1F1E8","1F1E9"],["1F1E6","0300","1F1E7"]]}
+    text {"texts":[[0,1,2],[0,2,4],[0,2,3]]}
+3/requirement-9
+  {"ask":"clusters","version":"18.0.0","variant":"legacy","texts":[["0061","0300"],["0061","200D"],["0995","200C","09CD"],["0995","09BE"],["000A"],["0300"]]}
+    text {"texts":[[0,2],[0,2],[0,3],[0,2],[0,1],[0,1]]}
+  {"ask":"clusters","version":"18.0.0","variant":"legacy","texts":[["0915","093E"],["0061","200B"]]}
+    text {"texts":[[0,1,2],[0,1,2]]}
+3/requirement-10
+  {"ask":"clusters","version":"18.0.0","texts":[["0937","093F"],["0915","093E"],["0E40","0E01"]]}
+    text {"texts":[[0,2],[0,2],[0,1,2]]}
+  {"ask":"clusters","version":"18.0.0","variant":"legacy","texts":[["0937","093F"],["0915","093E"],["0E40","0E01"]]}
+    text {"texts":[[0,1,2],[0,1,2],[0,1,2]]}
+3.1.1/requirement-1
+  {"ask":"clusters","version":"18.0.0","variant":"legacy","texts":[["000D","000A"],["000A","0300"],["1100","1161"],["0061","0300"],["1F468","200D","1F469"],["1F1E6","1F1E7"],["0061","0062"]]}
+    text {"texts":[[0,2],[0,1,2],[0,2],[0,2],[0,3],[0,2],[0,1,2]]}
+  {"ask":"clusters","version":"18.0.0","variant":"legacy","texts":[["0600","0031"],["0915","0903"],["0915","094D","0937"]]}
+    text {"texts":[[0,1,2],[0,1,2],[0,2,3]]}
+3.1.1/table-1
+  {"ask":"clusters","version":"18.0.0","variant":"legacy","texts":[["0915","0903"],["0600","0031"],["0915","094D","0937"]]}
+    text {"texts":[[0,1,2],[0,1,2],[0,2,3]]}
+  {"ask":"clusters","version":"18.0.0","variant":"extended","texts":[["0915","0903"],["0600","0031"],["0915","094D","0937"]]}
+    text {"texts":[[0,2],[0,2],[0,3]]}
+3.1.1/prose-4
+  {"ask":"clusters","version":"18.0.0","texts":[["0023","FE0F","20E3"],["1F1EB","1F1F7"],["1F469","1F3FD","200D","1F91D","200D","1F468","1F3FF"],["1F3F4","E0067","E0062","E0065","E006E","E0067","E007F"]]}
+    text {"texts":[[0,3],[0,2],[0,7],[0,7]]}
+  {"ask":"clusters","version":"18.0.0","texts":[["1F469","1F468"],["1F1EB","1F1F7","1F1EB","1F1F7"]]}
+    text {"texts":[[0,1,2],[0,2,4]]}
+3.1.1/prose-5
+  {"ask":"clusters","version":"18.0.0","texts":[["16D67","16D67"],["16D63","16D67"],["1161","16D67"]]}
+    text {"texts":[[0,2],[0,2],[0,2]]}
+  {"ask":"clusters","version":"18.0.0","texts":[["16D67","16D43"],["16D43","16D67"]]}
+    text {"texts":[[0,1,2],[0,1,2]]}
