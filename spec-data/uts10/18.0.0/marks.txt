@@ -808,13 +808,13 @@ heading-17/requirement-2 reader
   #b62fa83811e2d486
 6.7/requirement-1 Unicode.Collation.withoutPrefixes, Unicode.Collation.isWellFormed_ofDatabase
   #f768668239e35e39
-6.7/data-1 Unicode.Collation.ofDatabase, Unicode.Collation.isWellFormed_ofDatabase
+6.7/data-1 Unicode.Database.collationEntry?
   #d22d3f29de0ae321
 6.7/prose-1 reader
   #2daff2b3cca380c5
 6.7/prose-2 reader
   #a008611d75a404ef
-6.7/data-2 Unicode.Collation.ofDatabase, Unicode.Collation.isWellFormed_ofDatabase
+6.7/data-2 Unicode.Database.collationEntry?
   #586284e8ea35703f
 6.7/prose-3 reader
   #01bfcb097c7dd4a2
@@ -956,7 +956,7 @@ heading-17/requirement-2 reader
   #89a9a8e73774107e
 7.5/prose-5 Unicode.CollationTest.ill_formed_tables_sort_wrongly
   #9c7c32a77f4de479
-7.5/data-1 Unicode.CollationTest.ill_formed_tables_sort_wrongly
+7.5/data-1 reader
   #37fd555db34f5b5e
 7.5/prose-6 Unicode.CollationTest.ill_formed_tables_sort_wrongly
   #e4dc6732c537ea2d
@@ -1456,7 +1456,7 @@ heading-17/requirement-2 reader
   #ca56a3c88ea88803
 12.1/prose-1 reader
   #bdac592ea214bfef
-12.1/data-1 Unicode.Collation.ofDatabase
+12.1/data-1 Unicode.Collation.ofDatabase; Unicode.Collation.implicitElements
   #9eba98d839003b28
 12.1/prose-2 reader
   #ed2ef41e4313fc76
@@ -1468,7 +1468,7 @@ heading-17/requirement-2 reader
   #0c7f0bd1cbc17894
 12.1/prose-4 reader
   #90f2e2f44db066c8
-12.1/data-4 Unicode.Collation.ofDatabase
+12.1/data-4 Unicode.Database.collationEntry?
   #047408bf935dba92
 12.1/prose-5 Unicode.CollationElement.isVariable, Unicode.CollationTest.reserved_weights
   #c137653d9eb9f2b8

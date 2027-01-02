@@ -90,7 +90,7 @@ def derived (base offset c : Nat) : List CollationElement :=
 
 /-- Table 16. The scripts whose characters are derived from their code points are a part of the data of a version, by ranges
 with a base for each; the offset is where the first range with that base begins. A Han ideograph has one of two bases, by its
-block, and any other character the last one. -/
+block, and any other character the last one. [UTS #10: 12.1/data-1] -/
 def implicitElements (db : Database) (c : Nat) : List CollationElement :=
   let ofScript := db.implicitWeights.find? fun (first, last, _) => Nat.ble first c && Nat.ble c last
   match ofScript, db.generalCategory c with
@@ -104,7 +104,7 @@ def implicitElements (db : Database) (c : Nat) : List CollationElement :=
     let offset := ((db.implicitWeights.find? fun (_, _, own) => Nat.beq own base).map (·.1)).getD 0
     derived base offset c
 
-/-- The Default Unicode Collation Element Table (§6) of a version. -/
+/-- The Default Unicode Collation Element Table (§6) of a version. [UTS #10: 12.1/data-1] -/
 def ofDatabase (db : Database) : ElementTable where
   db
   find? := db.collationEntry?

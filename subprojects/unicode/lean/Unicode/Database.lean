@@ -49,7 +49,7 @@ def collationElements (number : Nat) : List CollationElement :=
     let place := Nat.sub number 0x80000000
     (db.collationPoolTable.slice (Nat.mod place 32) (Nat.div place 32)).map .ofNumber
 
-/-- The entry of the default table of collation elements (DUCET) for a string, if it has one: a character, or a contraction. -/
+/-- The entry of the default table of collation elements (DUCET) for a string, if it has one: a character, or a contraction. [UTS #10: 6.7/data-1; 6.7/data-2; 12.1/data-4/1, 2] -/
 def collationEntry? : (string : List Nat) → Option (List CollationElement)
   | [] => none
   | [c] => match db.collationTable.get c with
