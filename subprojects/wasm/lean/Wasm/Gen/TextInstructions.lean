@@ -2121,6 +2121,270 @@ inductive Spec.Tplaininstr_ : (I : IdCtxt) → List String → Instr → Prop wh
       Spec.Tdataidx_ I bs dataidx →
       Spec.Tplaininstr_ I (["memory.init", "0"] ++ bs) instr →
       Spec.Tplaininstr_ I (["memory.init"] ++ bs) instr
+  | abbrev_memory_atomic_notify {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["memory.atomic.notify", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["memory.atomic.notify"] ++ bs) instr
+  | abbrev_memory_atomic_wait32 {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["memory.atomic.wait32", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["memory.atomic.wait32"] ++ bs) instr
+  | abbrev_memory_atomic_wait64 {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 8 bs memarg →
+      Spec.Tplaininstr_ I (["memory.atomic.wait64", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["memory.atomic.wait64"] ++ bs) instr
+  | abbrev_i32_atomic_load {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.load", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.load"] ++ bs) instr
+  | abbrev_i64_atomic_load {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 8 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.load", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.load"] ++ bs) instr
+  | abbrev_i32_atomic_load8_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.load8_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.load8_u"] ++ bs) instr
+  | abbrev_i32_atomic_load16_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.load16_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.load16_u"] ++ bs) instr
+  | abbrev_i64_atomic_load8_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.load8_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.load8_u"] ++ bs) instr
+  | abbrev_i64_atomic_load16_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.load16_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.load16_u"] ++ bs) instr
+  | abbrev_i64_atomic_load32_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.load32_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.load32_u"] ++ bs) instr
+  | abbrev_i32_atomic_store {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.store", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.store"] ++ bs) instr
+  | abbrev_i64_atomic_store {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 8 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.store", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.store"] ++ bs) instr
+  | abbrev_i32_atomic_store8 {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.store8", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.store8"] ++ bs) instr
+  | abbrev_i32_atomic_store16 {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.store16", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.store16"] ++ bs) instr
+  | abbrev_i64_atomic_store8 {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.store8", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.store8"] ++ bs) instr
+  | abbrev_i64_atomic_store16 {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.store16", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.store16"] ++ bs) instr
+  | abbrev_i64_atomic_store32 {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.store32", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.store32"] ++ bs) instr
+  | abbrev_i32_atomic_rmw_add {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.add", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.add"] ++ bs) instr
+  | abbrev_i64_atomic_rmw_add {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 8 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.add", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.add"] ++ bs) instr
+  | abbrev_i32_atomic_rmw8_add_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.add_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.add_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw16_add_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.add_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.add_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw8_add_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.add_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.add_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw16_add_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.add_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.add_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw32_add_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.add_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.add_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw_sub {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.sub", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.sub"] ++ bs) instr
+  | abbrev_i64_atomic_rmw_sub {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 8 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.sub", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.sub"] ++ bs) instr
+  | abbrev_i32_atomic_rmw8_sub_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.sub_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.sub_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw16_sub_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.sub_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.sub_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw8_sub_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.sub_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.sub_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw16_sub_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.sub_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.sub_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw32_sub_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.sub_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.sub_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw_and {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.and", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.and"] ++ bs) instr
+  | abbrev_i64_atomic_rmw_and {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 8 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.and", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.and"] ++ bs) instr
+  | abbrev_i32_atomic_rmw8_and_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.and_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.and_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw16_and_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.and_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.and_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw8_and_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.and_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.and_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw16_and_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.and_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.and_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw32_and_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.and_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.and_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw_or {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.or", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.or"] ++ bs) instr
+  | abbrev_i64_atomic_rmw_or {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 8 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.or", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.or"] ++ bs) instr
+  | abbrev_i32_atomic_rmw8_or_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.or_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.or_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw16_or_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.or_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.or_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw8_or_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.or_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.or_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw16_or_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.or_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.or_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw32_or_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.or_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.or_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw_xor {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.xor", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.xor"] ++ bs) instr
+  | abbrev_i64_atomic_rmw_xor {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 8 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.xor", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.xor"] ++ bs) instr
+  | abbrev_i32_atomic_rmw8_xor_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.xor_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.xor_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw16_xor_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.xor_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.xor_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw8_xor_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.xor_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.xor_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw16_xor_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.xor_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.xor_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw32_xor_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.xor_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.xor_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw_xchg {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.xchg", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.xchg"] ++ bs) instr
+  | abbrev_i64_atomic_rmw_xchg {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 8 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.xchg", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.xchg"] ++ bs) instr
+  | abbrev_i32_atomic_rmw8_xchg_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.xchg_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.xchg_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw16_xchg_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.xchg_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.xchg_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw8_xchg_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.xchg_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.xchg_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw16_xchg_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.xchg_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.xchg_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw32_xchg_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.xchg_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.xchg_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw_cmpxchg {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.cmpxchg", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw.cmpxchg"] ++ bs) instr
+  | abbrev_i64_atomic_rmw_cmpxchg {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 8 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.cmpxchg", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw.cmpxchg"] ++ bs) instr
+  | abbrev_i32_atomic_rmw8_cmpxchg_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.cmpxchg_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw8.cmpxchg_u"] ++ bs) instr
+  | abbrev_i32_atomic_rmw16_cmpxchg_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.cmpxchg_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i32.atomic.rmw16.cmpxchg_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw8_cmpxchg_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 1 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.cmpxchg_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw8.cmpxchg_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw16_cmpxchg_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 2 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.cmpxchg_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw16.cmpxchg_u"] ++ bs) instr
+  | abbrev_i64_atomic_rmw32_cmpxchg_u {I : IdCtxt} {bs : List String} {memarg : MemArg} {instr : Instr} :
+      Spec.Tmemarg_ 4 bs memarg →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.cmpxchg_u", "0"] ++ bs) instr →
+      Spec.Tplaininstr_ I (["i64.atomic.rmw32.cmpxchg_u"] ++ bs) instr
 
 mutual
 /-- `Tfoldedinstr_` -/

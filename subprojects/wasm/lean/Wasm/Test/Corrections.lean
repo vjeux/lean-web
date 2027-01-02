@@ -1079,6 +1079,30 @@ theorem short_segments_can_have_names {s : List String} {name : Name} (hs : Lexe
       exact .mk (zero_is_read _)) (by decide)) ?_
   simpa [nothing, Spec.concat_idctxt] using long
 
+/-! ## Atomic instructions without a memory -/
+
+/-- "As an abbreviation, the memory index can be omitted in all memory instructions, defaulting to `0`" (`text/instructions.rst`), and the atomic ones of the proposal for threads are such instructions: its tests have `(i32.atomic.load (local.get $addr))`.
+So each of these words alone is the instruction on memory 0, aligned to its width. -/
+def AtomicsWithoutAMemory (I : IdCtxt) : Prop :=
+  Spec.Tplaininstr_ I ["i32.atomic.load"] (.ATOMIC_LOAD .I32 none 0 ⟨2, 0⟩) ∧ Spec.Tplaininstr_ I ["memory.atomic.notify"] (.MEMORY_NOTIFY 0 ⟨2, 0⟩) ∧ Spec.Tplaininstr_ I ["i64.atomic.rmw.cmpxchg", "offset=8"] (.ATOMIC_CMPXCHG .I64 none 0 ⟨3, 8⟩)
+
+theorem eight_is_read : Lexeme Spec.Toffset ["offset=8"] (8 : U64) := .token (by decide) (by
+  have := Spec.Toffset.u64 (m := (8 : U64)) (bs := ['8']) (.mk (.num (.digit .mk_9) (by decide) rfl))
+  simpa using this)
+
+/-- Without an offset and an alignment: the alignment is the width of the access, which is `2 ^ n` bytes. -/
+theorem nothing_is_read {n : Nat} (small : n < 2 ^ 32) {m : U64} {us : List String} (offset : Lexeme Spec.Toffset us m) : Spec.Tmemarg_ (2 ^ n) us ⟨BitVec.ofNat 32 n, m⟩ := by
+  have := Spec.Tmemarg_.mk offset (.nothing (.mk (N := 2 ^ n) (c := BitVec.ofNat 32 n) rfl (by simp [uN.mk?, small])))
+  simpa using this
+
+/-- spec 016 FR2: the grammar derives the three. -/
+theorem atomics_without_a_memory (I : IdCtxt) : AtomicsWithoutAMemory I := by
+  have zero : Spec.Tmemidx_ I ["0"] 0 := .mk (zero_is_read _)
+  have four := nothing_is_read (n := 2) (by decide) (.nothing .mk)
+  have eight := nothing_is_read (n := 3) (by decide) eight_is_read
+  exact ⟨.abbrev_i32_atomic_load (bs := []) four (.ATOMIC_LOAD_I32 (bs := ["0"]) (bs_1 := []) zero four), .abbrev_memory_atomic_notify (bs := []) four (.MEMORY_NOTIFY (bs := ["0"]) (bs_1 := []) zero four),
+    .abbrev_i64_atomic_rmw_cmpxchg eight (.ATOMIC_CMPXCHG_I64 (bs := ["0"]) zero eight)⟩
+
 /-! ## Imports of several things -/
 
 /-- An imported global of the type `i32`, without a name. -/
