@@ -94,6 +94,26 @@ SymbolEuro
 #0-3
   0 -  1 -  2 -  3 -
 
+# OpenOffice's font for formulas, in the two texts of GLSL ES: GLSL ES 1.00 §4.5.2, §8.1, §8.2 and §8.4, and GLSL ES 3.00 §8.1 to §8.9. Of its
+# maps those for some signs are empty. Both files number the glyphs in the order in which they come, so each has its own.
+GAAAAA+OpenSymbol
+  2 (  4 )  5 π  10 >  12 √  13 +
+HAAAAA+OpenSymbol
+  12 π  15 >  17 +  18 (  19 )  21 √  23 δ
+
+# OpenGL ES: a piece of the tall bars around a fraction (3.0 §3.6.2), the ϵ for no descriptor of a type (3.0 §2.3), a tick in a table (3.0
+# §3.8.3), and the patterns that fill the figures of lines (3.0 §3.5).
+CMEX10
+  12 ⎪
+CMMI10
+  15 ϵ
+wasyb10
+  8 ✓
+#0-0
+  0 -
+#0-24
+  0 -  1 -  2 -  3 -  4 -  5 -  6 -  7 -  8 -  9 -  10 -  11 -  12 -  13 -  14 -  15 -  16 -  17 -  18 -  19 -  20 -  21 -  22 -  23 -  24 -
+
 # Pieces of lines, circles and arrows.
 LINE10
   0 -  2 -  8 -  10 -  16 -  18 -  45 -  63 -  64 -  66 -  72 -  74 -  82 -  190 -

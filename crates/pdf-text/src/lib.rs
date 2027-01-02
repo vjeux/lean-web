@@ -142,6 +142,9 @@ fn is_pdf(path: &Path) -> bool {
 /// The PDFs of an input, with how each is cited: those in its directory, or, where it has none, those in the archives that it came in.
 fn parts(name: &str, directory: &Path) -> Result<Vec<(Text, PathBuf)>> {
     let mut files: Vec<PathBuf> = inside(directory)?.into_iter().filter(|path| is_pdf(path)).collect();
+    if name == GLES {
+        return texts_of_gles(directory);
+    }
     if files.is_empty() {
         let text = Text { name: name.to_string(), cited: name.to_string(), part: String::new() };
         return Ok(vec![(text, in_archives(name, directory)?)]);
@@ -165,6 +168,25 @@ fn parts(name: &str, directory: &Path) -> Result<Vec<(Text, PathBuf)>> {
         (Text { name: name.to_string(), cited, part }, path)
     };
     Ok(files.into_iter().map(of).collect())
+}
+
+/// The input with four texts of the Khronos Group, which lie in directories by their versions: two of OpenGL ES, and two of its shading language.
+const GLES: &str = "khronos-gles";
+
+/// Those texts, each by the name that comments have for it: `GLSL ES 1.00, §4.5.2`.
+fn texts_of_gles(directory: &Path) -> Result<Vec<(Text, PathBuf)>> {
+    let of = |(file, name, cited): (&str, &str, &str)| {
+        let path = directory.join("specs/es").join(file);
+        ensure!(path.is_file(), "{GLES} has no {file}");
+        Ok((Text { name: GLES.to_string(), cited: cited.to_string(), part: format!("{name}, ") }, path))
+    };
+    let files = [
+        ("2.0/es_full_spec_2.0.pdf", "OpenGL ES 2.0", "opengl-es-2.0"),
+        ("2.0/GLSL_ES_Specification_1.00.pdf", "GLSL ES 1.00", "glsl-es-1.00"),
+        ("3.0/es_spec_3.0.pdf", "OpenGL ES 3.0", "opengl-es-3.0"),
+        ("3.0/GLSL_ES_Specification_3.00.pdf", "GLSL ES 3.00", "glsl-es-3.00"),
+    ];
+    files.into_iter().map(of).collect()
 }
 
 #[cfg(test)]

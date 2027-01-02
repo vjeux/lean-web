@@ -391,6 +391,14 @@ fn without_edges(mut pages: Vec<Vec<Line>>, marked: &[Vec<Line>]) -> (Vec<Vec<Li
         at_an_edge.for_each(|(_, line)| add(line, false));
     }
     let least = if has_marks { 2 } else { (pages.len() / 4).max(3) };
+    // The header of GLSL ES has the chapter that a page is in, `10 Errors`, whose heading has larger letters.
+    let mut titles: BTreeMap<String, f64> = BTreeMap::new();
+    let has_number = |line: &&Line| line.is_bold && numbered(&line.text()).is_some();
+    for line in pages.iter().flatten().filter(has_number) {
+        let size = titles.entry(line.text()).or_default();
+        *size = size.max(line.size);
+    }
+    let is_a_title = |line: &Line| titles.get(&line.text()).is_some_and(|size| *size > 1.5 * line.size);
     let is_edge = |line: &Line| {
         let near = [height(line) - 1, height(line), height(line) + 1];
         let times = |cell: &str| {
@@ -416,6 +424,7 @@ fn without_edges(mut pages: Vec<Vec<Line>>, marked: &[Vec<Line>]) -> (Vec<Vec<Li
         let is_page = |cell: &str| cell.split_whitespace().all(is_number);
         let is_forgotten = cells.iter().all(|cell| is_mostly_marked(cell));
         is_forgotten
+            || !has_marks && is_a_title(line)
             || (line.is_artifact || !has_marks)
                 && (has_name
                     || cells.iter().all(|cell| is_page(cell) && (line.is_artifact || is_often(cell))))
@@ -465,8 +474,14 @@ fn without_edges(mut pages: Vec<Vec<Line>>, marked: &[Vec<Line>]) -> (Vec<Vec<Li
         at_heights.iter().filter(|(_, words)| is_running(words)).map(|(at, _)| *at).collect();
     let mut taken = Vec::new();
     for (i, lines) in pages.iter_mut().enumerate() {
-        let is_one =
-            |line: &Line| is_edge(line) || has_its_number(line, i) || of_headers.contains(&height(line));
+        // The caption of a table that lies on its side can stand as high as the last line of other pages, above that of its own: table 6.29 of OpenGL ES 3.0.
+        let has_turned = lines.iter().any(|line| line.is_turned);
+        let feet: Vec<f64> = lines.iter().filter(|line| is_edge(line)).map(|line| line.base).collect();
+        let is_running = |line: &Line| {
+            let is_caption = has_turned && feet.iter().any(|foot| *foot > line.base);
+            of_headers.contains(&height(line)) && !is_caption
+        };
+        let is_one = |line: &Line| is_edge(line) || has_its_number(line, i) || is_running(line);
         for _ in 0..EDGE {
             if lines.first().is_some_and(is_one) {
                 taken.push(Placed { line: lines.remove(0), page: i + 1 });
@@ -542,6 +557,7 @@ fn is_of_contents(line: &Line) -> bool {
 fn contents(lines: &[Placed], last: usize) -> Vec<(Number, String)> {
     const OTHERS: [&str; 4] = ["figures", "tables", "list of figures", "list of tables"];
     let mut found: Vec<(Number, String)> = Vec::new();
+    // OpenGL ES 3.0 has a table 6.3 and no such section, so that the numbers of its tables seem to go on.
     let is_of_others = |placed: &Placed| OTHERS.contains(&placed.line.text().trim().to_lowercase().as_str());
     let front =
         lines.iter().take_while(|placed| placed.page < 30 && placed.page <= last && !is_of_others(placed));
@@ -595,7 +611,8 @@ fn headings(lines: &[Placed], outline: &[Entry]) -> Headings {
     let candidates: Vec<Candidate> = lines
         .iter()
         .enumerate()
-        .filter(|(_, placed)| !is_of_contents(&placed.line))
+        // A table that lies on its side has none.
+        .filter(|(_, placed)| !is_of_contents(&placed.line) && !placed.line.is_turned)
         .filter_map(|(at, placed)| {
             let line = &placed.line;
             if let Some(annex) = annex(lines, at, body) {
@@ -637,6 +654,7 @@ fn headings(lines: &[Placed], outline: &[Entry]) -> Headings {
                 from = heading.at + heading.lines;
                 found.push(heading);
             }
+            None if is_of_a_table(entry, lines) => {}
             None if numbered(&entry.title).is_some() => missing.push(entry.title.clone()),
             None => {}
         }
@@ -646,6 +664,7 @@ fn headings(lines: &[Placed], outline: &[Entry]) -> Headings {
     let is_taken =
         |i: usize| found.iter().any(|heading| (heading.at..heading.at + heading.lines).contains(&i));
     let free: Vec<Candidate> = candidates.into_iter().filter(|candidate| !is_taken(candidate.at)).collect();
+    let free = in_appendices(free, &fixed);
     let chosen = if fixed.iter().any(|(_, number)| number.is_some()) {
         between(&free, &fixed)
     } else {
@@ -668,6 +687,48 @@ fn headings(lines: &[Placed], outline: &[Entry]) -> Headings {
     // The items of an announcement stand in front of the first clause, with numbers of their own.
     let first = found.iter().find(|heading| heading.number.is_some()).map_or(0, |heading| heading.at);
     Headings { found, missing, passed_over: others.into_iter().filter(|at| *at > first).collect() }
+}
+
+/// Whether an entry of the outline is about a table and not about a section, which its page says: `6.3 Vertex Array Data` in OpenGL ES 3.0, whose page has `Table 6.3. Vertex
+/// Array Data`.
+fn is_of_a_table(entry: &Entry, lines: &[Placed]) -> bool {
+    let Some((number, _)) = numbered(&entry.title) else { return false };
+    let caption = format!("Table {number}");
+    let is_its = |placed: &Placed| {
+        let text = placed.line.text();
+        let behind = text.trim_start().strip_prefix(&caption);
+        behind.is_some_and(|behind| behind.starts_with(['.', ':', ' ']))
+    };
+    let of_page = lines
+        .iter()
+        .filter(|placed| entry.page.is_some_and(|page| placed.page + 1 >= page && placed.page <= page + 1));
+    of_page.into_iter().any(is_its)
+}
+
+/// The sections of an appendix that counts its own from 1, as Appendix A of GLSL ES 1.00 does, by what everybody cites them: `A.4` for `4 Control Flow`. It is one if the first
+/// heading behind it is a 1.
+fn in_appendices(candidates: Vec<Candidate>, fixed: &[(usize, Option<Number>)]) -> Vec<Candidate> {
+    let numbered = |(at, number): &(usize, Option<Number>)| number.clone().map(|number| (*at, number));
+    let mut all: Vec<(usize, Number)> = fixed.iter().filter_map(numbered).collect();
+    all.extend(candidates.iter().map(|candidate| (candidate.at, candidate.number.clone())));
+    all.sort_by_key(|(at, _)| *at);
+    // From each such appendix to the one behind it, or to the end. A section 1 stands in front of the first one too: RIPEMD-160's title is `A Strengthened Version of RIPEMD`.
+    let is_first = |number: &Number| number.to_string() == "1";
+    let first = all.iter().find(|(_, number)| is_first(number)).map_or(usize::MAX, |(at, _)| *at);
+    let begins =
+        |two: &[(usize, Number)]| two[0].0 > first && two[0].1.is_whole_appendix() && is_first(&two[1].1);
+    let starts: Vec<(usize, Number)> =
+        all.windows(2).filter(|two| begins(two)).map(|two| two[0].clone()).collect();
+    let end = |from: usize| {
+        let behind = all.iter().find(|(at, number)| *at > from && number.is_whole_appendix());
+        behind.map_or(usize::MAX, |(at, _)| *at)
+    };
+    let own = |candidate: Candidate| {
+        let of = starts.iter().find(|(at, _)| candidate.at > *at && candidate.at < end(*at));
+        let within = of.and_then(|(_, appendix)| candidate.number.within(appendix));
+        Candidate { number: within.unwrap_or(candidate.number), ..candidate }
+    };
+    candidates.into_iter().map(own).collect()
 }
 
 /// The text of a line that can be a heading. TeX writes `A   Glossary` for an appendix, and NIST `A Security` in large letters. In a
@@ -1059,7 +1120,7 @@ mod tests {
     use super::*;
 
     /// A PDF with these pages, each a list of texts with their places and the font: `F1` is Times, `F2` its bold one, and `F3` a font of
-    /// two bytes with a map. A text whose font has a `*` behind it is one that the file marks as a header.
+    /// two bytes with a map. A text whose font has a `*` behind it is one that the file marks as a header, and one with a `+` lies on its side.
     fn pdf(pages: &[&[(&str, f64, f64, &str)]], outline: &[(&str, usize)]) -> Vec<u8> {
         let mut objects: Vec<String> = Vec::new();
         let kids: Vec<String> = (0..pages.len()).map(|i| format!("{} 0 R", 10 + 2 * i)).collect();
@@ -1093,9 +1154,10 @@ mod tests {
         objects.push(format!("8 0 obj << /Length {} >> stream\n{map}\nendstream endobj\n", map.len()));
         for (i, texts) in pages.iter().enumerate() {
             let show = |(text, x, y, font): &(&str, f64, f64, &str)| {
-                let own = font.trim_end_matches('*');
-                let shown = format!("BT /{own} 10 Tf 1 0 0 1 {x} {y} Tm {text} Tj ET\n");
-                let is_marked = own.len() < font.len();
+                let own = font.trim_end_matches(['*', '+']);
+                let turn = if font.ends_with('+') { "0 1 -1 0" } else { "1 0 0 1" };
+                let shown = format!("BT /{own} 10 Tf {turn} {x} {y} Tm {text} Tj ET\n");
+                let is_marked = font.ends_with('*');
                 if is_marked { format!("/Artifact << /Type /Pagination >> BDC {shown}EMC\n") } else { shown }
             };
             let contents: String = texts.iter().map(show).collect();
@@ -1231,6 +1293,41 @@ mod tests {
         let expected =
             ["1 Scope: ", "A Models: (This annex is for those who build.)", "A.1 Models: Of keys."];
         assert_eq!(shown(&document), expected);
+    }
+
+    /// spec 004 FR25: an appendix that counts its sections from 1 has them as everybody cites them, as Appendix A of GLSL ES 1.00. One whose first section is no 1 has the numbers that stand there, and so has a text whose
+    /// title begins with a letter.
+    #[test]
+    fn appendices_count_their_own_sections() {
+        let page = |title: &'static str, first: &'static str, second: &'static str| {
+            vec![
+                (title, 60.0, 740.0, "F2"),
+                ("(1   Scope)", 60.0, 700.0, "F2"),
+                ("(2   Keys)", 60.0, 660.0, "F2"),
+                ("(A   Limits)", 60.0, 620.0, "F2"),
+                (first, 60.0, 580.0, "F2"),
+                (second, 60.0, 540.0, "F2"),
+                ("(Of keys.)", 60.0, 520.0, "F1"),
+            ]
+        };
+        let outline = [("1 Scope", 1), ("2 Keys", 1), ("A Limits", 1)];
+        let own = page("(Of keys)", "(1   Loops)", "(2   Arrays)");
+        assert_eq!(names(&read(&[&own], &outline)), ["1", "2", "A", "A.1", "A.2"]);
+        let whole = page("(Of keys)", "(A.1   Loops)", "(A.2   Arrays)");
+        assert_eq!(names(&read(&[&whole], &outline)), ["1", "2", "A", "A.1", "A.2"]);
+    }
+
+    /// spec 004 FR25: an entry of the outline that is a table's, as `6.3 Vertex Array Data` of OpenGL ES 3.0, is no section that is missing. Another entry that is nowhere is.
+    #[test]
+    fn tables_of_the_outline_are_no_sections() {
+        let page: &[(&str, f64, f64, &str)] = &[
+            ("(1   Scope)", 60.0, 700.0, "F2"),
+            ("(Of keys.)", 60.0, 680.0, "F1"),
+            ("(Table 6.3. Keys)", 60.0, 660.0, "F1"),
+        ];
+        let missing = |title: &str| read(&[page], &[("1 Scope", 1), (title, 1)]).missing;
+        assert_eq!(missing("6.3 Keys"), [""; 0]);
+        assert_eq!(missing("6.4 Keys"), ["6.4 Keys"]);
     }
 
     /// spec 004 FR25: an appendix with a Roman number is called by that and not by its title, as Appendix II of T.4.

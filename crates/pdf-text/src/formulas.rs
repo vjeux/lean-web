@@ -754,7 +754,15 @@ pub fn left_over(
                 && [other.low, other.high].iter().any(|own| ends.iter().any(|end| meets(*own, *end)))
         };
         let is_at_line = rules.iter().any(|rule| ends.iter().any(|end| is_near(*end, rule, 1.5)));
-        let is_arrow = slant.is_of_a_head || slants.iter().filter(is_head).count() == 1 && is_at_line;
+        // A short line that ends inside of a head is that arrow's: OpenGL ES 2.0, figure 2.3.
+        let has_head = slants.iter().filter(|other| other.is_of_a_head).any(|other| {
+            let (low, high) = (other.low, other.high);
+            let place =
+                Rule { left: low.0.min(high.0), right: low.0.max(high.0), top: high.1, bottom: low.1 };
+            ends.iter().any(|end| is_near(*end, &place, 0.0))
+        });
+        let is_arrow =
+            slant.is_of_a_head || has_head || slants.iter().filter(is_head).count() == 1 && is_at_line;
         // A thick line is drawn as a thin box, two strokes beside each other: in X.501 the dashes of a curve.
         let is_edge = slants.iter().any(|other| {
             // The other edge is the same stroke moved by less than a point and a half.

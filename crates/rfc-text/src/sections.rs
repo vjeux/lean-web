@@ -78,6 +78,17 @@ impl Number {
         all.find(|number| number.depth() == self.depth() && number.is_followed_by(after))
     }
 
+    /// Whether this is an appendix itself, and no part of one.
+    pub fn is_whole_appendix(&self) -> bool {
+        self.is_appendix && self.depth() == 1
+    }
+
+    /// The part of an appendix whose own sections count from 1: `A.4.1` for its 4.1. None for a number with a letter.
+    pub fn within(&self, appendix: &Number) -> Option<Number> {
+        let path = appendix.path.iter().chain(&self.path).copied().collect();
+        (!self.is_appendix && appendix.is_appendix).then_some(Number { is_appendix: true, path })
+    }
+
     pub fn is_below(&self, other: &Number) -> bool {
         self.is_appendix == other.is_appendix
             && self.depth() > other.depth()
@@ -504,6 +515,19 @@ mod tests {
 
     fn names(text: &str) -> String {
         read(text).into_iter().map(|(name, _)| name).collect::<Vec<_>>().join(", ")
+    }
+
+    /// spec 004 FR25: a section of an appendix that counts from 1 is called by both, and one that has a letter stays as it is.
+    #[test]
+    fn numbers_within_an_appendix() {
+        let number = |text: &str| Number::parse(text).unwrap();
+        let within =
+            |text: &str, appendix: &str| number(text).within(&number(appendix)).map(|all| all.to_string());
+        assert_eq!(within("4.1", "A").as_deref(), Some("A.4.1"));
+        assert_eq!(within("4", "B.2").as_deref(), Some("B.2.4"));
+        assert_eq!((within("B.1", "A"), within("1", "2")), (None, None));
+        let is_whole = ["A", "A.1", "1"].map(|text| number(text).is_whole_appendix());
+        assert_eq!(is_whole, [true, false, false]);
     }
 
     /// spec 004 FR25: numbers of sections, and which one can follow which.

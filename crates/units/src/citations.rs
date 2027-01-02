@@ -356,12 +356,16 @@ impl<'a> Cursor<'a> {
             }
         }
         // Texts whose number says nothing of their name here, and papers.
-        const NAMES: [(&str, &str); 19] = [
+        const NAMES: [(&str, &str); 23] = [
             // Adobe's Technical Notes, and its manual.
             ("#5176", "cff-5176"),
             ("#5177", "cff-5177"),
             ("[PLRM]", "postscript"),
             ("Khronos Data Format Specification", "khronos-data-format"),
+            ("OpenGL ES 2.0", "opengl-es-2.0"),
+            ("OpenGL ES 3.0", "opengl-es-3.0"),
+            ("GLSL ES 1.00", "glsl-es-1.00"),
+            ("GLSL ES 3.00", "glsl-es-3.00"),
             // Its third edition, and not the name of the format.
             ("PNG 3", "png"),
             ("GB/T 32918.1", "sm2-1"),
@@ -991,6 +995,8 @@ mod tests {
             ("GB/T 32918.1, 4.2.8, and GB/T 32918.5, A.2", "sm2-1:4.2.8 sm2-5:A.2"),
             ("GB/T 32905, 5.3; GB/T 32907, 6.1", "sm3:5.3 sm4:6.1"),
             ("the Khronos Data Format Specification, §23.14.2", "khronos-data-format:23.14.2"),
+            ("GLSL ES 3.00, §5.9, and OpenGL ES 2.0, §3.8.2", "glsl-es-3.00:5.9 opengl-es-2.0:3.8.2"),
+            ("§4 of GLSL ES 1.00 and OpenGL ES 3.0 (§2.9)", "glsl-es-1.00:4 opengl-es-3.0:2.9"),
             ("PKCS #3, 7.1; WAP-261-WTLS, 11.2", "pkcs3:7.1 wtls:11.2"),
             (
                 "[MS-NLMP], 3.3.1; [BLAKE2], 2.1; [SipHash], 2; [RIPEMD-160], 3.1",

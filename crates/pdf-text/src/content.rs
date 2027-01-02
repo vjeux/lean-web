@@ -698,8 +698,9 @@ impl<'a> Reading<'a> {
                         let is_closed = path.first().zip(path.last()).is_some_and(|(first, last)| {
                             (first[0].0 - last[1].0).abs() < 0.3 && (first[0].1 - last[1].1).abs() < 0.3
                         });
+                        // Those of OpenGL ES 2.0, figure 2.3, have sides of 9.3.
                         let is_small =
-                            path.iter().all(|[from, to]| (from.0 - to.0).hypot(from.1 - to.1) < 8.0);
+                            path.iter().all(|[from, to]| (from.0 - to.0).hypot(from.1 - to.1) < 10.0);
                         // Its corners, without a part that goes back to where it began or is no part at all.
                         let is_point =
                             |[from, to]: &&[(f64, f64); 2]| (from.0 - to.0).hypot(from.1 - to.1) < 0.05;
