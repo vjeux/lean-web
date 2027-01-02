@@ -26,8 +26,14 @@
   This document references the procedure to _Fail the WebSocket
 2.1/7 reader
   This procedure is defined in Section 7.1.7.
+2.1/8 Net.WebSocket.Address.of?
+  _Converting a string to ASCII lowercase_ means replacing all characters
+2.1/9 Net.WebSocket.Address.of?
+  Comparing two strings in an _ASCII case-insensitive_ manner means
 2.1/10 reader
   The term "URI" is used in this document as defined in [RFC3986].
+2.1/11 Net.WebSocket.Step.frames
+  When an implementation is required to _send_ data as part of the
 2.1/12 reader
   Note that this document uses both [RFC5234] and [RFC2616] variants of
 3/1 reader
@@ -36,18 +42,54 @@
   ws-URI = "ws:" "//" host [ ":" port ] path [ "?" query ] wss-URI = "wss:"
 3/3 Net.Grammar.WebSocket.host, Net.Grammar.WebSocket.path, Net.Grammar.WebSocket.port, Net.Grammar.WebSocket.query
   host = <host, defined in [RFC3986], Section 3.2.2> port = <port, defined
+3/4 Net.WebSocket.Address.of?
+  The port component is OPTIONAL; the default for "ws" is port 80, while
+3/5 Net.WebSocket.Address.isSecure, Net.WebSocket.Address.of?
+  The URI is called "secure" (and it is said that "the secure flag is set")
 3/6 head
   The "resource-name" (also known as /resource name/ in Section 4.1) can be
+3/7 Net.WebSocket.Address.resource, Net.WebSocket.Address.of?
+  o "/" if the path component is empty
+3/8 Net.WebSocket.Address.resource, Net.WebSocket.Address.of?
+  o the path component
+3/9 Net.WebSocket.Address.resource, Net.WebSocket.Address.of?
+  o "?" if the query component is non-empty
+3/10 Net.WebSocket.Address.resource, Net.WebSocket.Address.of?
+  o the query component
+3/11 Net.WebSocket.Address.of?
+  Fragment identifiers are meaningless in the context of WebSocket URIs and
+3/12 Net.WebSocket.Address.of?
+  As with any URI scheme, the character "#", when not indicating the start
 4.1/1 reader
   To _Establish a WebSocket Connection_, a client opens a connection and
+4.1/2 Net.WebSocket.State, Net.WebSocket.Client.start
+  A connection is defined to initially be in a CONNECTING state.
+4.1/3 Net.WebSocket.Address
+  A client will need to supply a /host/, /port/, /resource name/, and a
+4.1/4 Net.WebSocket.Offer.origin
+  Additionally, if the client is a web browser, it supplies /origin/.
 4.1/5 out it says what others may consider
   Clients running in controlled environments, e.g., browsers on mobile
 4.1/6 reader
   In such a situation, the client for the purposes of this specification is
+4.1/7 Net.WebSocket.Address, Net.WebSocket.Client.start
+  When the client is to _Establish a WebSocket Connection_ given a set of
 4.1/8 reader
   The exact requirements of how the connection should be opened, what
 4.1/9 reader
   In the following text, we will use terms from Section 3, such as "/host/"
+4.1/11 Net.WebSocket.Address.of?
+  The components of the WebSocket URI passed into this algorithm (/host/,
+4.1/12 Net.WebSocket.Address.of?
+  If any of the components are invalid, the client MUST _Fail the WebSocket
+4.1/14 Net.WebSocket.mayConnect
+  If the client already has a WebSocket connection to the remote host (IP
+4.1/15 Net.WebSocket.mayConnect
+  There MUST be no more than one connection in a CONNECTING state.
+4.1/16 Net.WebSocket.mayConnect
+  If multiple connections to the same IP address are attempted
+4.1/17 Net.WebSocket.mayConnect
+  If the client cannot determine the IP address of the remote host (for
 4.1/18 reader
   For example, in a web browser context, the client needs to consider the
 4.1/19 reader
@@ -58,28 +100,130 @@
   NOTE: There is no limit to the number of established WebSocket
 4.1/22 reader
   Servers can refuse to accept connections from hosts/IP addresses with an
+4.1/24 Net.WebSocket.Address.route
+  _Proxy Usage_: If the client is configured to use a proxy when using the
 4.1/25 reader
   EXAMPLE: For example, if the client uses an HTTP proxy for all traffic,
 4.1/26 reader
   CONNECT example.com:80 HTTP/1.1 Host: example.com
 4.1/27 head
   If there was a password, the connection might look like:
+4.1/28 Net.WebSocket.Address.route
+  CONNECT example.com:80 HTTP/1.1 Host: example.com Proxy-authorization:
+4.1/29 Net.WebSocket.Address.route
+  If the client is not configured to use a proxy, then a direct TCP
+4.1/30 Net.WebSocket.Proxies.choose
+  NOTE: Implementations that do not expose explicit UI for selecting a
+4.1/31 Net.WebSocket.Address.write
+  For the purpose of proxy autoconfiguration scripts, the URI to pass the
 4.1/32 reader
   NOTE: The WebSocket Protocol can be identified in proxy autoconfiguration
+4.1/34 Net.WebSocket.refused, Net.WebSocket.Client.ended
+  If the connection could not be opened, either because a direct connection
+4.1/36 Net.WebSocket.Address.route
+  If /secure/ is true, the client MUST perform a TLS handshake over the
+4.1/37 Net.WebSocket.Address.route, Net.WebSocket.refused
+  If this fails (e.g., the server's certificate could not be verified),
+4.1/38 Net.WebSocket.Address.route
+  Otherwise, all further communication on this channel MUST run through the
+4.1/39 Net.WebSocket.Address.route
+  Clients MUST use the Server Name Indication extension in the TLS
+4.1/40 Net.WebSocket.Address.route, Net.WebSocket.Client.start
+  Once a connection to the server has been established (including a
 4.1/41 reader
   The handshake consists of an HTTP Upgrade request, along with a list of
 4.1/42 reader
   The requirements for this handshake are as follows.
+4.1/44 Net.WebSocket.Offer.request
+  The handshake MUST be a valid HTTP request as specified by [RFC2616].
+4.1/46 Net.WebSocket.Offer.request
+  The method of the request MUST be GET, and the HTTP version MUST be at
+4.1/47 Net.WebSocket.Offer.request
+  For example, if the WebSocket URI is "ws://example.com/chat", the first
+4.1/49 Net.WebSocket.Offer.request
+  The "Request-URI" part of the request MUST match the /resource name/
+4.1/51 Net.WebSocket.Offer.request
+  The request MUST contain a |Host| header field whose value contains
+4.1/53 Net.WebSocket.Offer.request
+  The request MUST contain an |Upgrade| header field whose value MUST
+4.1/55 Net.WebSocket.Offer.request
+  The request MUST contain a |Connection| header field whose value MUST
+4.1/57 Net.WebSocket.Offer.key, Net.WebSocket.Offer.request
+  The request MUST include a header field with the name
+4.1/58 Net.WebSocket.Offer.nonce, Net.WebSocket.Offer.key, Net.WebSocket.Offer.request
+  The value of this header field MUST be a nonce consisting of a randomly
+4.1/59 Net.WebSocket.Offer.nonce
+  The nonce MUST be selected randomly for each connection.
+4.1/60 Net.WebSocket.Offer.key
+  NOTE: As an example, if the randomly selected value was the sequence of
+4.1/62 Net.WebSocket.Offer.origin, Net.WebSocket.Offer.request
+  The request MUST include a header field with the name |Origin| [RFC6454]
+4.1/63 Net.WebSocket.Offer.origin
+  If the connection is from a non-browser client, the request MAY include
+4.1/64 Net.WebSocket.Offer.origin
+  The value of this header field is the ASCII serialization of origin of
 4.1/65 reader
   See [RFC6454] for the details of how this header field value is
 4.1/66 reader
   As an example, if code downloaded from www.example.com attempts to
+4.1/68 Net.WebSocket.Offer.request
+  The request MUST include a header field with the name
+4.1/69 Net.WebSocket.Offer.request
+  The value of this header field MUST be 13.
 4.1/70 reader
   NOTE: Although draft versions of this document (-09, -10, -11, and -12)
 4.1/71 reader
   These values were reserved in the IANA registry but were not and will not
+4.1/73 Net.WebSocket.Offer.protocols, Net.WebSocket.Offer.request
+  The request MAY include a header field with the name
+4.1/74 Net.WebSocket.Offer.protocols, Net.WebSocket.Offer.request
+  If present, this value indicates one or more comma-separated subprotocol
+4.1/75 Net.WebSocket.Offer.isValid
+  The elements that comprise this value MUST be non-empty strings with
+4.1/76 Net.WebSocket.Offer.isValid
+  The ABNF for the value of this header field is 1#token, where the
+4.1/78 Net.WebSocket.Offer.deflates, Net.WebSocket.Offer.request
+  The request MAY include a header field with the name
+4.1/79 Net.WebSocket.Offer.deflates, Net.WebSocket.Offer.request
+  If present, this value indicates the protocol-level extension(s) the
+4.1/80 Net.WebSocket.extensionsOf
+  The interpretation and format of this header field is described in
+4.1/82 Net.WebSocket.Offer.others, Net.WebSocket.Offer.request
+  The request MAY include any other header fields, for example, cookies
+4.1/83 Net.WebSocket.Client.start
+  Once the client's opening handshake has been sent, the client MUST wait
+4.1/84 Net.WebSocket.Offer.answered, Net.WebSocket.Client.receive
+  The client MUST validate the server's response as follows:
+4.1/86 Net.WebSocket.Refusal.http, Net.WebSocket.Offer.answered, Net.WebSocket.Client.receive
+  If the status code received from the server is not 101, the client
+4.1/87 Net.WebSocket.Refusal.http
+  In particular, the client might perform authentication if it receives a
+4.1/89 Net.WebSocket.Offer.answered
+  If the response lacks an |Upgrade| header field or the |Upgrade| header
+4.1/91 Net.WebSocket.Offer.answered
+  If the response lacks a |Connection| header field or the |Connection|
+4.1/93 Net.WebSocket.Offer.answered
+  If the response lacks a |Sec-WebSocket-Accept| header field or the
+4.1/95 Net.WebSocket.Offer.agree, Net.WebSocket.Offer.answered
+  If the response includes a |Sec-WebSocket-Extensions| header field and
 4.1/96 reader
   (The parsing of this header field to determine which extensions are
+4.1/98 Net.WebSocket.Offer.answered
+  If the response includes a |Sec-WebSocket-Protocol| header field and this
+4.1/99 Net.WebSocket.Offer.answered, Net.WebSocket.Client.answered, Net.WebSocket.Client.receive
+  If the server's response does not conform to the requirements for the
+4.1/100 Net.WebSocket.Offer.answered
+  Please note that according to [RFC2616], all header field names in both
+4.1/101 Net.WebSocket.Offer.answered, Net.WebSocket.State, Net.WebSocket.Client.answered, Net.WebSocket.Client.receive
+  If the server's response is validated as provided for above, it is said
+4.1/102 Net.WebSocket.Opened.extensions
+  The _Extensions In Use_ is defined to be a (possibly empty) string, the
+4.1/103 Net.WebSocket.Opened.protocol
+  The _Subprotocol In Use_ is defined to be the value of the
+4.1/104 Net.WebSocket.Opened.cookies
+  Additionally, if any header fields in the server's handshake indicate
+4.3/1 Net.WebSocket.extensionsOf
+  This section is using ABNF syntax/rules from Section 2.1 of [RFC2616],
 4.3/2 reader
   Note that the following ABNF conventions are used in this section.
 4.3/3 reader
@@ -92,8 +236,14 @@
   For example, the ABNF rule Sec-WebSocket-Protocol-Client describes syntax
 4.3/7 head
   The following new header fields can be sent during the handshake from the
+4.3/8 Net.WebSocket.extensionsOf, Net.WebSocket.Offer.request
+  Sec-WebSocket-Key = base64-value-non-empty Sec-WebSocket-Extensions =
+4.3/9 Net.WebSocket.extensionsOf
+  base64-value-non-empty = (1*base64-data [ base64-padding ]) |
 4.3/10 head
   The following new header fields can be sent during the handshake from the
+4.3/11 Net.WebSocket.extensionsOf, Net.WebSocket.versionsOf
+  Sec-WebSocket-Extensions = extension-list Sec-WebSocket-Accept =
 4.4/1 reader
   This section provides some guidance on supporting multiple versions of
 4.4/2 reader
@@ -102,6 +252,8 @@
   If the server supports the requested version and the handshake message is
 4.4/4 out what a server does is a choice
   If the server doesn't support the requested version, it MUST respond with
+4.4/5 Net.WebSocket.versionsOf
+  At this point, if the client supports one of the advertised versions, it
 4.4/6 head
   The following example demonstrates version negotiation described above:
 4.4/7 reader
@@ -126,6 +278,8 @@
   Sec-WebSocket-Version: 13
 5.1/1 reader
   In the WebSocket Protocol, data is transmitted using a sequence of
+5.1/2 Net.WebSocket.Frame.writeAll
+  To avoid confusing network intermediaries (such as intercepting proxies)
 5.1/3 reader
   (Note that masking is done whether or not the WebSocket Protocol is
 5.1/4 out what a server does is a choice
@@ -134,12 +288,18 @@
   In this case, a server MAY send a Close frame with a status code of 1002
 5.1/6 out what a server does is a choice
   A server MUST NOT mask any frames that it sends to the client.
+5.1/7 Net.WebSocket.Connection.wrong
+  A client MUST close a connection if it detects a masked frame.
+5.1/8 Net.WebSocket.Connection.wrong
+  In this case, it MAY use the status code 1002 (protocol error) as defined
 5.1/9 reader
   (These rules might be relaxed in a future specification.)
 5.1/10 reader
   The base framing protocol defines a frame type with an opcode, a payload
 5.1/11 reader
   Certain bits and opcodes are reserved for future expansion of the
+5.1/12 Net.WebSocket.Connection.send
+  A data frame MAY be transmitted by either the client or the server at any
 5.2/1 reader
   This wire format for the data transfer part is described by the ABNF
 5.2/2 reader
@@ -152,14 +312,96 @@
   A high-level overview of the framing is given in the following figure.
 5.2/6 reader
   In a case of conflict between the figure below and the ABNF specified
+5.2/7 Net.WebSocket.Head
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
+5.2/8 Net.WebSocket.Head
+  + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - + |
+5.2/9 Net.WebSocket.Head
+  FIN: 1 bit
+5.2/10 Net.WebSocket.Head
+  Indicates that this is the final fragment in a message.
+5.2/11 Net.WebSocket.Head
+  The first fragment MAY also be the final fragment.
+5.2/12 Net.WebSocket.Head
+  RSV1, RSV2, RSV3: 1 bit each
+5.2/13 Net.WebSocket.Connection.wrong
+  MUST be 0 unless an extension is negotiated that defines meanings for
+5.2/14 Net.WebSocket.Connection.wrong
+  If a nonzero value is received and none of the negotiated extensions
+5.2/15 Net.WebSocket.Opcode
+  Opcode: 4 bits
+5.2/16 Net.WebSocket.Opcode
+  Defines the interpretation of the "Payload data".
+5.2/17 Net.WebSocket.Opcode, Net.WebSocket.Connection.wrong
+  If an unknown opcode is received, the receiving endpoint MUST _Fail the
 5.2/18 reader
   The following values are defined.
+5.2/19 Net.WebSocket.Opcode
+  * %x0 denotes a continuation frame
+5.2/20 Net.WebSocket.Opcode
+  * %x1 denotes a text frame
+5.2/21 Net.WebSocket.Opcode
+  * %x2 denotes a binary frame
+5.2/22 Net.WebSocket.Opcode
+  * %x3-7 are reserved for further non-control frames
+5.2/23 Net.WebSocket.Opcode
+  * %x8 denotes a connection close
+5.2/24 Net.WebSocket.Opcode
+  * %x9 denotes a ping
+5.2/25 Net.WebSocket.Opcode
+  * %xA denotes a pong
+5.2/26 Net.WebSocket.Opcode
+  * %xB-F are reserved for further control frames
+5.2/27 Net.WebSocket.Head
+  Mask: 1 bit
+5.2/28 Net.WebSocket.Head
+  Defines whether the "Payload data" is masked.
+5.2/29 Net.WebSocket.Head.mask
+  If set to 1, a masking key is present in masking-key, and this is used to
+5.2/30 Net.WebSocket.Frame.writeAll
+  All frames sent from client to server have this bit set to 1.
+5.2/31 Net.WebSocket.Head, Net.WebSocket.rest
+  Payload length: 7 bits, 7+16 bits, or 7+64 bits
+5.2/32 Net.WebSocket.Head.length, Net.WebSocket.rest
+  The length of the "Payload data", in bytes: if 0-125, that is the payload
+5.2/33 Net.WebSocket.rest
+  If 126, the following 2 bytes interpreted as a 16-bit unsigned integer
+5.2/34 Net.WebSocket.rest
+  If 127, the following 8 bytes interpreted as a 64-bit unsigned integer
+5.2/35 Net.WebSocket.rest
+  Multibyte length quantities are expressed in network byte order.
+5.2/36 Net.WebSocket.rest
+  Note that in all cases, the minimal number of bytes MUST be used to
+5.2/37 Net.WebSocket.Head.length
+  The payload length is the length of the "Extension data" + the length of
 5.2/38 reader
   The length of the "Extension data" may be zero, in which case the payload
+5.2/39 Net.WebSocket.Head
+  Masking-key: 0 or 4 bytes
+5.2/40 Net.WebSocket.Head, Net.WebSocket.Frame.writeAll
+  All frames sent from the client to the server are masked by a 32-bit
+5.2/41 Net.WebSocket.Head.mask
+  This field is present if the mask bit is set to 1 and is absent if the
 5.2/42 reader
   See Section 5.3 for further information on client- to-server masking.
+5.2/43 Net.WebSocket.Frame.payload
+  Payload data: (x+y) bytes
+5.2/44 Net.WebSocket.Frame.payload
+  The "Payload data" is defined as "Extension data" concatenated with
+5.2/45 Net.WebSocket.Frame.payload
+  Extension data: x bytes
+5.2/46 Net.WebSocket.Frame.payload
+  The "Extension data" is 0 bytes unless an extension has been negotiated.
 5.2/47 out it says how standards are to be written
   Any extension MUST specify the length of the "Extension data", or how
+5.2/48 Net.WebSocket.Frame.payload
+  If present, the "Extension data" is included in the total payload length.
+5.2/49 Net.WebSocket.Frame.payload
+  Application data: y bytes
+5.2/50 Net.WebSocket.Frame.payload
+  Arbitrary "Application data", taking up the remainder of the frame after
+5.2/51 Net.WebSocket.Frame.payload
+  The length of the "Application data" is equal to the payload length minus
 5.2/52 reader
   The base framing protocol is formally defined by the following ABNF
 5.2/53 reader
@@ -176,18 +418,74 @@
   In certain contexts, a specific mapping (encoding) of values into a
 5.2/59 reader
   Here, the specified encoding is a binary encoding where each terminal
+5.2/60 Net.WebSocket.Head
+  ws-frame = frame-fin ; 1 bit in length frame-rsv1 ; 1 bit in length
+5.2/61 Net.WebSocket.Head
+  frame-fin = %x0 ; more frames of this message follow / %x1 ; final frame
+5.2/62 Net.WebSocket.Head, Net.WebSocket.Connection.wrong
+  frame-rsv1 = %x0 / %x1 ; 1 bit in length, MUST be 0 unless ; negotiated
+5.2/63 Net.WebSocket.Head, Net.WebSocket.Connection.wrong
+  frame-rsv2 = %x0 / %x1 ; 1 bit in length, MUST be 0 unless ; negotiated
+5.2/64 Net.WebSocket.Head, Net.WebSocket.Connection.wrong
+  frame-rsv3 = %x0 / %x1 ; 1 bit in length, MUST be 0 unless ; negotiated
+5.2/65 Net.WebSocket.Opcode
+  frame-opcode = frame-opcode-non-control / frame-opcode-control /
+5.2/66 Net.WebSocket.Opcode
+  frame-opcode-cont = %x0 ; frame continuation
+5.2/67 Net.WebSocket.Opcode
+  frame-opcode-non-control= %x1 ; text frame / %x2 ; binary frame / %x3-7 ;
+5.2/68 Net.WebSocket.Opcode
+  frame-opcode-control = %x8 ; connection close / %x9 ; ping / %xA ; pong /
+5.2/69 Net.WebSocket.Head
+  frame-masked = %x0 ; frame is not masked, no frame-masking-key / %x1 ;
+5.2/70 Net.WebSocket.Head, Net.WebSocket.rest
+  frame-payload-length = ( %x00-7D ) / ( %x7E frame-payload-length-16 ) / (
+5.2/71 Net.WebSocket.Head, Net.WebSocket.rest
+  frame-payload-length-16 = %x0000-FFFF ; 16 bits in length
+5.2/72 Net.WebSocket.Head, Net.WebSocket.rest
+  frame-payload-length-63 = %x0000000000000000-7FFFFFFFFFFFFFFF ; 64 bits
+5.2/73 Net.WebSocket.Head
+  frame-masking-key = 4( %x00-FF ) ; present only if frame-masked is 1 ; 32
+5.2/74 Net.WebSocket.Frame.payload
+  frame-payload-data = (frame-masked-extension-data
+5.2/75 Net.WebSocket.Frame.payload
+  frame-masked-extension-data = *( %x00-FF ) ; reserved for future
+5.2/76 Net.WebSocket.Frame.payload
+  frame-masked-application-data = *( %x00-FF ) ; n*8 bits in length, where
+5.2/77 Net.WebSocket.Frame.payload
+  frame-unmasked-extension-data = *( %x00-FF ) ; reserved for future
+5.2/78 Net.WebSocket.Frame.payload
+  frame-unmasked-application-data = *( %x00-FF ) ; n*8 bits in length,
+5.3/1 Net.WebSocket.Head.mask, Net.WebSocket.Frame.writeAll
+  A masked frame MUST have the field frame-masked set to 1, as defined in
 5.3/2 reader
   The masking key is contained completely within the frame, as defined in
 5.3/3 reader
   It is used to mask the "Payload data" defined in the same section as
+5.3/4 Net.WebSocket.Frame.writeAll
+  The masking key is a 32-bit value chosen at random by the client.
+5.3/5 Net.WebSocket.Frame.writeAll
+  When preparing a masked frame, the client MUST pick a fresh masking key
+5.3/6 Net.WebSocket.Frame.writeAll
+  The masking key needs to be unpredictable; thus, the masking key MUST be
 5.3/7 reader
   The unpredictability of the masking key is essential to prevent authors
 5.3/8 reader
   RFC 4086 [RFC4086] discusses what entails a suitable source of entropy
+5.3/9 Net.WebSocket.masked
+  The masking does not affect the length of the "Payload data".
+5.3/10 Net.WebSocket.masked
+  To convert masked data into unmasked data, or vice versa, the following
 5.3/11 reader
   The same algorithm applies regardless of the direction of the
 5.3/12 head
   Octet i of the transformed data ("transformed-octet-i") is the XOR of
+5.3/13 Net.WebSocket.masked
+  j = i MOD 4 transformed-octet-i = original-octet-i XOR
+5.3/14 Net.WebSocket.Head.length
+  The payload length, indicated in the framing as frame-payload-length,
+5.3/15 Net.WebSocket.Head.length
+  It is the length of the "Payload data", e.g., the number of bytes
 5.4/1 reader
   The primary purpose of fragmentation is to allow sending a message that
 5.4/2 reader
@@ -202,12 +500,36 @@
   Unless specified otherwise by an extension, frames have no semantic
 5.4/7 reader
   An intermediary might coalesce and/or split frames, if no extensions were
+5.4/8 Net.WebSocket.Connection.take
+  One implication of this is that in absence of extensions, senders and
 5.4/9 head
   The following rules apply to fragmentation:
+5.4/10 Net.WebSocket.framesOf, Net.WebSocket.Connection.wrong
+  o An unfragmented message consists of a single frame with the FIN bit set
+5.4/11 Net.WebSocket.framesOf, Net.WebSocket.Connection.wrong
+  o A fragmented message consists of a single frame with the FIN bit clear
+5.4/12 Net.WebSocket.Connection.take
+  A fragmented message is conceptually equivalent to a single larger
+5.4/13 reader
+  For instance, "Extension data" may only be present at the beginning of
 5.4/14 reader
   In the absence of "Extension data", the following example demonstrates
 5.4/15 reader
   EXAMPLE: For a text message sent as three fragments, the first fragment
+5.4/16 Net.WebSocket.Connection.take
+  o Control frames (see Section 5.5) MAY be injected in the middle of a
+5.4/17 Net.WebSocket.Connection.wrong
+  Control frames themselves MUST NOT be fragmented.
+5.4/18 Net.WebSocket.framesOf
+  o Message fragments MUST be delivered to the recipient in the order sent
+5.4/19 Net.WebSocket.framesOf, Net.WebSocket.Connection.wrong
+  o The fragments of one message MUST NOT be interleaved between the
+5.4/20 Net.WebSocket.Connection.take
+  o An endpoint MUST be capable of handling control frames in the middle of
+5.4/21 Net.WebSocket.Choices.mostInFrame
+  o A sender MAY create fragments of any size for non-control messages.
+5.4/22 Net.WebSocket.Connection.take
+  o Clients and servers MUST support receiving both fragmented and
 5.4/23 out what an intermediary does is outside of the browser
   o As control frames cannot be fragmented, an intermediary MUST NOT
 5.4/24 out what an intermediary does is outside of the browser
@@ -216,6 +538,10 @@
   o An intermediary MUST NOT change the fragmentation of any message in the
 5.4/26 out what an intermediary does is outside of the browser
   Similarly, an intermediary that didn't see the WebSocket handshake (and
+5.4/27 Net.WebSocket.framesOf
+  o As a consequence of these rules, all fragments of a message are of the
+5.4/28 Net.WebSocket.framesOf, Net.WebSocket.Connection.wrong
+  Since control frames cannot be fragmented, the type for all fragments in
 5.4/29 reader
   NOTE: If control frames could not be interjected, the latency of a ping,
 5.4/30 reader
@@ -226,32 +552,132 @@
   For example, if a streaming API is used, a part of a frame can be
 5.4/33 reader
   However, note that this assumption might not hold true for all future
+5.5/1 Net.WebSocket.Opcode.isControl
+  Control frames are identified by opcodes where the most significant bit
+5.5/2 Net.WebSocket.Opcode
+  Currently defined opcodes for control frames include 0x8 (Close), 0x9
+5.5/3 Net.WebSocket.Opcode
+  Opcodes 0xB-0xF are reserved for further control frames yet to be
 5.5/4 reader
   Control frames are used to communicate state about the WebSocket.
 5.5/5 reader
   Control frames can be interjected in the middle of a fragmented message.
+5.5/6 Net.WebSocket.Connection.signal, Net.WebSocket.Connection.wrong
+  All control frames MUST have a payload length of 125 bytes or less and
+5.5.1/1 Net.WebSocket.Opcode, Net.WebSocket.Connection.take
+  The Close frame contains an opcode of 0x8.
+5.5.1/2 Net.WebSocket.Close
+  The Close frame MAY contain a body (the "Application data" portion of the
+5.5.1/3 Net.WebSocket.Close
+  If there is a body, the first two bytes of the body MUST be a 2-byte
+5.5.1/4 Net.WebSocket.Close
+  Following the 2-byte integer, the body MAY contain UTF-8-encoded data
 5.5.1/5 reader
   This data is not necessarily human readable but may be useful for
 5.5.1/6 out it is about a user interface, which no program can see
   As the data is not guaranteed to be human readable, clients MUST NOT show
+5.5.1/7 Net.WebSocket.Frame.writeAll
+  Close frames sent from client to server must be masked as per Section
+5.5.1/8 Net.WebSocket.Connection.send
+  The application MUST NOT send any more data frames after sending a Close
+5.5.1/9 Net.WebSocket.Connection.take
+  If an endpoint receives a Close frame and did not previously send a Close
 5.5.1/10 reader
   (When sending a Close frame in response, the endpoint typically echos the
+5.5.1/11 Net.WebSocket.Connection.take
+  It SHOULD do so as soon as practical.
+5.5.1/12 Net.WebSocket.Connection.close
+  An endpoint MAY delay sending a Close frame until its current message is
 5.5.1/13 reader
   However, there is no guarantee that the endpoint that has already sent a
+5.5.1/14 Net.WebSocket.Connection.expired
+  After both sending and receiving a Close message, an endpoint considers
+5.5.1/15 Net.WebSocket.Connection.expired
+  The server MUST close the underlying TCP connection immediately; the
+5.5.1/16 Net.WebSocket.Connection.expired, Net.WebSocket.Connection.take
+  If a client and server both send a Close message at the same time, both
+5.5.2/1 Net.WebSocket.Opcode, Net.WebSocket.Connection.take
+  The Ping frame contains an opcode of 0x9.
+5.5.2/2 Net.WebSocket.Connection.signal
+  A Ping frame MAY include "Application data".
+5.5.2/3 Net.WebSocket.Connection.take
+  Upon receipt of a Ping frame, an endpoint MUST send a Pong frame in
+5.5.2/4 Net.WebSocket.Connection.take
+  It SHOULD respond with Pong frame as soon as is practical.
 5.5.2/5 reader
   Pong frames are discussed in Section 5.5.3.
+5.5.2/6 Net.WebSocket.Connection.signal
+  An endpoint MAY send a Ping frame any time after the connection is
 5.5.2/7 reader
   NOTE: A Ping frame may serve either as a keepalive or as a means to
+5.5.3/1 Net.WebSocket.Opcode, Net.WebSocket.Connection.take
+  The Pong frame contains an opcode of 0xA.
 5.5.3/2 reader
   Section 5.5.2 details requirements that apply to both Ping and Pong
+5.5.3/3 Net.WebSocket.Connection.take
+  A Pong frame sent in response to a Ping frame must have identical
+5.5.3/4 Net.WebSocket.Choices.answersEveryPing
+  If an endpoint receives a Ping frame and has not yet sent Pong frame(s)
+5.5.3/5 Net.WebSocket.Event.pong, Net.WebSocket.Connection.signal
+  A Pong frame MAY be sent unsolicited.
 5.5.3/6 reader
   This serves as a unidirectional heartbeat.
+5.5.3/7 Net.WebSocket.Event.pong
+  A response to an unsolicited Pong frame is not expected.
+5.6/1 Net.WebSocket.Opcode.isControl
+  Data frames (e.g., non-control frames) are identified by opcodes where
+5.6/2 Net.WebSocket.Opcode
+  Currently defined opcodes for data frames include 0x1 (Text), 0x2
+5.6/3 Net.WebSocket.Opcode
+  Opcodes 0x3-0x7 are reserved for further non-control frames yet to be
 5.6/4 reader
   Data frames carry application-layer and/or extension-layer data.
 5.6/5 head
   The opcode determines the interpretation of the data:
+5.6/6 Net.WebSocket.Connection.delivered
+  Text
+5.6/7 Net.WebSocket.Connection.send, Net.WebSocket.Connection.delivered
+  The "Payload data" is text data encoded as UTF-8.
+5.6/8 Net.WebSocket.Connection.delivered
+  Note that a particular text frame might include a partial UTF-8 sequence;
+5.6/9 Net.WebSocket.Connection.delivered
+  Invalid UTF-8 in reassembled messages is handled as described in Section
+5.6/10 Net.WebSocket.Connection.delivered
+  Binary
+5.6/11 Net.WebSocket.Connection.delivered
+  The "Payload data" is arbitrary binary data whose interpretation is
+5.7/1 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  o A single-frame unmasked text message
+5.7/2 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  * 0x81 0x05 0x48 0x65 0x6c 0x6c 0x6f (contains "Hello")
+5.7/3 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  o A single-frame masked text message
+5.7/4 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  * 0x81 0x85 0x37 0xfa 0x21 0x3d 0x7f 0x9f 0x4d 0x51 0x58 (contains
+5.7/5 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  o A fragmented unmasked text message
+5.7/6 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  * 0x01 0x03 0x48 0x65 0x6c (contains "Hel")
+5.7/7 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  * 0x80 0x02 0x6c 0x6f (contains "lo")
+5.7/8 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  o Unmasked Ping request and masked Ping response
+5.7/9 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  * 0x89 0x05 0x48 0x65 0x6c 0x6c 0x6f (contains a body of "Hello", but the
+5.7/10 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  * 0x8a 0x85 0x37 0xfa 0x21 0x3d 0x7f 0x9f 0x4d 0x51 0x58 (contains a body
+5.7/11 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  o 256 bytes binary message in a single unmasked frame
+5.7/12 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  * 0x82 0x7E 0x0100 [256 bytes of binary data]
+5.7/13 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  o 64KiB binary message in a single unmasked frame
+5.7/14 Net.WebSocket.Frame.write?, Net.WebSocket.Frame.read
+  * 0x82 0x7F 0x0000000000010000 [65536 bytes of binary data]
 5.8/1 reader
   The protocol is designed to allow for extensions, which will add
+5.8/2 Net.WebSocket.Offer.request, Net.WebSocket.Offer.agree
+  The endpoints of a connection MUST negotiate the use of any extensions
 5.8/3 reader
   This specification provides opcodes 0x3 through 0x7 and 0xB through 0xF,
 5.8/4 reader
@@ -270,22 +696,86 @@
   o Reserved bits can be allocated to the opcode field if more opcode
 5.8/11 reader
   o A reserved bit or an "extension" opcode can be defined that allocates
+6.1/1 Net.WebSocket.Connection.send
+  To _Send a WebSocket Message_ comprising of /data/ over a WebSocket
+6.1/3 Net.WebSocket.Connection.send
+  The endpoint MUST ensure the WebSocket connection is in the OPEN state
+6.1/4 Net.WebSocket.Connection.send
+  If at any point the state of the WebSocket connection changes, the
+6.1/6 Net.WebSocket.framesOf, Net.WebSocket.Connection.send
+  An endpoint MUST encapsulate the /data/ in a WebSocket frame as defined
+6.1/7 Net.WebSocket.Choices.mostInFrame, Net.WebSocket.framesOf
+  If the data to be sent is large or if the data is not available in its
+6.1/9 Net.WebSocket.framesOf, Net.WebSocket.Connection.send
+  The opcode (frame-opcode) of the first frame containing the data MUST be
+6.1/11 Net.WebSocket.framesOf, Net.WebSocket.Connection.send
+  The FIN bit (frame-fin) of the last frame containing the data MUST be set
+6.1/13 Net.WebSocket.Frame.writeAll
+  If the data is being sent by the client, the frame(s) MUST be masked as
 6.1/15 reader
   If any extensions (Section 9) have been negotiated for the WebSocket
+6.1/17 Net.WebSocket.Connection.send
+  The frame(s) that have been formed MUST be transmitted over the
 6.2/1 reader
   To receive WebSocket data, an endpoint listens on the underlying network
+6.2/2 Net.WebSocket.Connection.take, Net.WebSocket.Connection.receive
+  Incoming data MUST be parsed as WebSocket frames as defined in Section
+6.2/3 Net.WebSocket.Connection.take
+  If a control frame (Section 5.5) is received, the frame MUST be handled
+6.2/4 Net.WebSocket.Connection.take
+  Upon receiving a data frame (Section 5.6), the endpoint MUST note the
+6.2/5 Net.WebSocket.Connection.delivered, Net.WebSocket.Connection.take
+  The "Application data" from this frame is defined as the /data/ of the
+6.2/6 Net.WebSocket.Connection.delivered, Net.WebSocket.Connection.take
+  If the frame comprises an unfragmented message (Section 5.4), it is said
+6.2/7 Net.WebSocket.Connection.delivered, Net.WebSocket.Connection.take
+  If the frame is part of a fragmented message, the "Application data" of
+6.2/8 Net.WebSocket.Connection.delivered, Net.WebSocket.Connection.take
+  When the last fragment is received as indicated by the FIN bit
+6.2/9 Net.WebSocket.Connection.take
+  Subsequent data frames MUST be interpreted as belonging to a new
 6.2/10 out it says how standards are to be written
   Extensions (Section 9) MAY change the semantics of how data is read,
 6.2/11 out it says how standards are to be written
   Extensions, in addition to adding "Extension data" before the
 6.2/12 out what a server does is a choice
   A server MUST remove masking for data frames received from a client as
+7.1.1/1 Net.WebSocket.Step.ends, Net.WebSocket.Connection.fail
+  To _Close the WebSocket Connection_, an endpoint closes the underlying
+7.1.1/2 Net.WebSocket.Step.ends, Net.WebSocket.Connection.expired
+  An endpoint SHOULD use a method that cleanly closes the TCP connection,
+7.1.1/3 Net.WebSocket.Connection.fail
+  An endpoint MAY close the connection via any means available when
+7.1.1/4 Net.WebSocket.Connection.expired
+  The underlying TCP connection, in most normal cases, SHOULD be closed
+7.1.1/5 Net.WebSocket.Connection.expired
+  In abnormal cases (such as not having received a TCP Close from the
+7.1.1/6 Net.WebSocket.Connection.expired
+  As such, when a server is instructed to _Close the WebSocket Connection_
 7.1.1/7 reader
   As an example of how to obtain a clean closure in C using Berkeley
+7.1.2/1 Net.WebSocket.Connection.close
+  To _Start the WebSocket Closing Handshake_ with a status code (Section
+7.1.2/2 Net.WebSocket.Connection.expired
+  Once an endpoint has both sent and received a Close control frame, that
+7.1.3/1 Net.WebSocket.State
+  Upon either sending or receiving a Close control frame, it is said that
+7.1.4/1 Net.WebSocket.State, Net.WebSocket.Connection.closedEvent, Net.WebSocket.Connection.ended
+  When the underlying TCP connection is closed, it is said that _The
+7.1.4/2 Net.WebSocket.Connection.closedEvent
+  If the TCP connection was closed after the WebSocket closing handshake
+7.1.4/3 Net.WebSocket.Connection.closedEvent, Net.WebSocket.refused
+  If the WebSocket connection could not be established, it is also said
 7.1.5/1 reader
   As defined in Sections 5.5.1 and 7.4, a Close control frame may contain a
 7.1.5/2 reader
   A closing of the WebSocket connection may be initiated by either
+7.1.5/3 Net.WebSocket.Connection.closedEvent
+  _The WebSocket Connection Close Code_ is defined as the status code
+7.1.5/4 Net.WebSocket.Connection.closedEvent
+  If this Close control frame contains no status code, _The WebSocket
+7.1.5/5 Net.WebSocket.Connection.closedEvent
+  If _The WebSocket Connection is Closed_ and no Close control frame was
 7.1.5/6 reader
   NOTE: Two endpoints may not agree on the value of _The WebSocket
 7.1.5/7 reader
@@ -294,16 +784,38 @@
   Each endpoint will see the status code sent by the other end as _The
 7.1.5/9 reader
   As such, it is possible that the two endpoints may not agree on the value
+7.1.6/1 Net.WebSocket.Close
+  As defined in Sections 5.5.1 and 7.4, a Close control frame may contain a
 7.1.6/2 reader
   A closing of the WebSocket connection may be initiated by either
+7.1.6/3 Net.WebSocket.Connection.closedEvent
+  _The WebSocket Connection Close Reason_ is defined as the UTF-8-encoded
+7.1.6/4 Net.WebSocket.Connection.closedEvent
+  If there is no such data in the Close control frame, _The WebSocket
 7.1.6/5 reader
   NOTE: Following the same logic as noted in Section 7.1.5, two endpoints
 7.1.7/1 reader
   Certain algorithms and specifications require an endpoint to _Fail the
+7.1.7/2 Net.WebSocket.Connection.fail
+  To do so, the client MUST _Close the WebSocket Connection_, and MAY
 7.1.7/3 out what a server does is a choice
   Similarly, to do so, the server MUST _Close the WebSocket Connection_,
+7.1.7/4 Net.WebSocket.Connection.fail
+  If _The WebSocket Connection is Established_ prior to the point where the
+7.1.7/5 Net.WebSocket.refused
+  An endpoint MAY omit sending a Close frame if it believes the other side
+7.1.7/6 Net.WebSocket.Connection.fail
+  An endpoint MUST NOT continue to attempt to process data (including a
+7.1.7/7 Net.WebSocket.Connection.expired
+  Except as indicated above or as specified by the application layer (e.g.,
 7.2.1/1 reader
   Certain algorithms, in particular during the opening handshake, require
+7.2.1/2 Net.WebSocket.Connection.fail
+  To do so, the client MUST _Fail the WebSocket Connection_ as defined in
+7.2.1/3 Net.WebSocket.Connection.ended, Net.WebSocket.Client.ended
+  If at any point the underlying transport layer connection is unexpectedly
+7.2.1/4 Net.WebSocket.Connection.expired
+  Except as indicated above or as specified by the application layer (e.g.,
 7.2.2/1 out what a server does is a choice
   Certain algorithms require or recommend that the server _Abort the
 7.2.2/2 out what a server does is a choice
@@ -316,40 +828,140 @@
   Such closures may also be the result of a nontransient problem, in which
 7.2.3/4 reader
   The end result of such a scenario could be that the service is unable to
+7.2.3/5 Net.WebSocket.delayBefore
+  To prevent this, clients SHOULD use some form of backoff when trying to
+7.2.3/6 Net.WebSocket.delayBefore
+  The first reconnect attempt SHOULD be delayed by a random amount of time.
+7.2.3/7 Net.WebSocket.delayBefore
+  The parameters by which this random delay is chosen are left to the
+7.2.3/8 Net.WebSocket.delayBefore
+  Should the first reconnect attempt fail, subsequent reconnect attempts
 7.3/1 out what a server does is a choice
   Servers MAY close the WebSocket connection whenever desired.
+7.3/2 Net.WebSocket.Connection.expired
+  Clients SHOULD NOT close the WebSocket connection arbitrarily.
+7.3/3 Net.WebSocket.Connection.close
+  In either case, an endpoint initiates a closure by following the
+7.4/1 Net.WebSocket.Close
+  When closing an established connection (e.g., when sending a Close frame,
 7.4/2 reader
   The interpretation of this reason by an endpoint, and the action an
 7.4/3 reader
   This specification defines a set of pre-defined status codes and
 7.4/4 reader
   The status code and any associated textual message are optional
+7.4.1/1 Net.WebSocket.Code, Net.WebSocket.Connection.close
+  Endpoints MAY use the following pre-defined status codes when sending a
+7.4.1/2 Net.WebSocket.Code
+  1000
+7.4.1/3 Net.WebSocket.Code
+  1000 indicates a normal closure, meaning that the purpose for which the
+7.4.1/4 Net.WebSocket.Code
+  1001
+7.4.1/5 Net.WebSocket.Code
+  1001 indicates that an endpoint is "going away", such as a server going
+7.4.1/6 Net.WebSocket.Code
+  1002
+7.4.1/7 Net.WebSocket.Code
+  1002 indicates that an endpoint is terminating the connection due to a
+7.4.1/8 Net.WebSocket.Code
+  1003
+7.4.1/9 Net.WebSocket.Code
+  1003 indicates that an endpoint is terminating the connection because it
+7.4.1/10 Net.WebSocket.maySend
+  1004
 7.4.1/11 reader
   Reserved.
 7.4.1/12 reader
   The specific meaning might be defined in the future.
+7.4.1/13 Net.WebSocket.neverSent
+  1005
+7.4.1/14 Net.WebSocket.neverSent
+  1005 is a reserved value and MUST NOT be set as a status code in a Close
 7.4.1/15 reader
   It is designated for use in applications expecting a status code to
+7.4.1/16 Net.WebSocket.neverSent
+  1006
+7.4.1/17 Net.WebSocket.neverSent
+  1006 is a reserved value and MUST NOT be set as a status code in a Close
 7.4.1/18 reader
   It is designated for use in applications expecting a status code to
+7.4.1/19 Net.WebSocket.Code
+  1007
+7.4.1/20 Net.WebSocket.Code
+  1007 indicates that an endpoint is terminating the connection because it
+7.4.1/21 Net.WebSocket.Code
+  1008
+7.4.1/22 Net.WebSocket.Code
+  1008 indicates that an endpoint is terminating the connection because it
 7.4.1/23 reader
   This is a generic status code that can be returned when there is no other
+7.4.1/24 Net.WebSocket.Code
+  1009
+7.4.1/25 Net.WebSocket.Code
+  1009 indicates that an endpoint is terminating the connection because it
+7.4.1/26 Net.WebSocket.Code, Net.WebSocket.Client.answered
+  1010
+7.4.1/27 Net.WebSocket.Code, Net.WebSocket.Client.answered
+  1010 indicates that an endpoint (client) is terminating the connection
 7.4.1/28 out what a server does is a choice
   The list of extensions that are needed SHOULD appear in the /reason/ part
 7.4.1/29 reader
   Note that this status code is not used by the server, because it can fail
+7.4.1/30 Net.WebSocket.Code
+  1011
+7.4.1/31 Net.WebSocket.Code
+  1011 indicates that a server is terminating the connection because it
+7.4.1/32 Net.WebSocket.neverSent
+  1015
+7.4.1/33 Net.WebSocket.neverSent
+  1015 is a reserved value and MUST NOT be set as a status code in a Close
 7.4.1/34 reader
   It is designated for use in applications expecting a status code to
+7.4.2/1 Net.WebSocket.maySend
+  0-999
+7.4.2/2 Net.WebSocket.maySend
+  Status codes in the range 0-999 are not used.
+7.4.2/3 Net.WebSocket.maySend
+  1000-2999
+7.4.2/4 Net.WebSocket.maySend
+  Status codes in the range 1000-2999 are reserved for definition by this
+7.4.2/5 Net.WebSocket.maySend
+  3000-3999
+7.4.2/6 Net.WebSocket.maySend
+  Status codes in the range 3000-3999 are reserved for use by libraries,
 7.4.2/7 reader
   These status codes are registered directly with IANA.
 7.4.2/8 reader
   The interpretation of these codes is undefined by this protocol.
+7.4.2/9 Net.WebSocket.maySend
+  4000-4999
+7.4.2/10 Net.WebSocket.maySend
+  Status codes in the range 4000-4999 are reserved for private use and thus
 7.4.2/11 reader
   Such codes can be used by prior agreements between WebSocket
 7.4.2/12 reader
   The interpretation of these codes is undefined by this protocol.
+8.1/1 Net.WebSocket.Connection.delivered
+  When an endpoint is to interpret a byte stream as UTF-8 but finds that
+8.1/2 Net.WebSocket.Offer.answered, Net.WebSocket.Connection.delivered
+  This rule applies both during the opening handshake and during subsequent
+9/1 Net.WebSocket.Offer.deflates
+  WebSocket clients MAY request extensions to this specification, and
 9/2 out what a server does is a choice
   A server MUST NOT respond with any extension not requested by the client.
+9/3 Net.WebSocket.Offer.isValid
+  If extension parameters are included in negotiations between the client
+9.1/1 Net.WebSocket.extensionsOf
+  A client requests extensions by including a |Sec-WebSocket- Extensions|
+9.1/2 Net.WebSocket.extensionsOf
+  Note that this section is using ABNF syntax/rules from [RFC2616],
+9.1/3 Net.WebSocket.extensionsOf
+  If a value is received by either the client or the server during
+9.1/4 Net.WebSocket.extensionsOf
+  Sec-WebSocket-Extensions = extension-list extension-list = 1#extension
+9.1/5 Net.WebSocket.extensionsOf
+  Note that like other HTTP header fields, this header field MAY be split
 9.1/6 reader
   Ergo, the following are equivalent:
 9.1/7 reader
@@ -362,8 +974,18 @@
   Any extension-token used MUST be a registered token (see Section 11.4).
 9.1/11 out it says how standards are to be written
   The parameters supplied with any given extension MUST be defined for that
+9.1/12 Net.WebSocket.Offer.agree
+  Note that the client is only offering to use any advertised extensions
+9.1/13 Net.WebSocket.extensionsOf
+  Note that the order of extensions is significant.
 9.1/14 out it says how standards are to be written
   Any interactions between multiple extensions MAY be defined in the
+9.1/15 Net.WebSocket.Offer.deflates
+  In the absence of such definitions, the interpretation is that the header
+9.1/16 Net.WebSocket.extensionsOf, Net.WebSocket.Opened.extensions
+  The extensions listed by the server in response represent the extensions
+9.1/17 Net.WebSocket.Offer.agree
+  Should the extensions modify the data and/or framing, the order of
 9.1/18 reader
   For example, if there are two extensions "foo" and "bar" and if the
 9.1/19 reader
@@ -376,6 +998,8 @@
   The interpretation of any extension parameters, and what constitutes a
 9.2/1 reader
   Extensions provide a mechanism for implementations to opt-in to
+9.2/2 Net.WebSocket.Offer.deflates
+  This document doesn't define any extension, but implementations MAY use
 10/1 reader
   This section describes some security considerations applicable to the
 10/2 reader
@@ -404,14 +1028,22 @@
   To avoid such attacks on deployed intermediaries, it is not sufficient to
 10.3/7 reader
   Thus, the defense adopted is to mask all data from the client to the
+10.3/8 Net.WebSocket.Frame.writeAll
+  Clients MUST choose a new masking key for each frame, using an algorithm
 10.3/9 reader
   For example, each masking could be drawn from a cryptographically strong
 10.3/10 reader
   If the same key is used or a decipherable pattern exists for how the next
+10.3/11 Net.WebSocket.Connection.send, Net.WebSocket.Frame.writeAll
+  It is also necessary that once the transmission of a frame from a client
 10.3/12 reader
   Otherwise, an attacker could send a long frame where the initial data was
 10.3/13 reader
   (This is essentially the same problem described in the previous paragraph
+10.3/14 Net.WebSocket.Connection.send, Net.WebSocket.Frame.writeAll
+  If additional data is to be sent or data to be sent is somehow changed,
+10.3/15 Net.WebSocket.Connection.send, Net.WebSocket.Frame.writeAll
+  In short, once transmission of a frame begins, the contents must not be
 10.3/16 reader
   The threat model being protected against is one in which the client sends
 10.3/17 reader
@@ -422,22 +1054,36 @@
   As such, it was not deemed necessary to mask data in both directions (the
 10.3/20 reader
   Despite the protection provided by masking, non-compliant HTTP proxies
+10.4/1 Net.WebSocket.Choices.mostMessage, Net.WebSocket.Connection.wrong
+  Implementations that have implementation- and/or platform-specific
 10.4/2 reader
   (For example, a malicious endpoint can try to exhaust its peer's memory
+10.4/3 Net.WebSocket.Choices.mostMessage, Net.WebSocket.Connection.wrong
+  Such an implementation SHOULD impose a limit on frame sizes and the total
 10.5/1 reader
   This protocol doesn't prescribe any particular way that servers can
 10.5/2 reader
   The WebSocket server can use any client authentication mechanism
 10.6/1 reader
   Connection confidentiality and integrity is provided by running the
+10.6/2 Net.WebSocket.Address.route
+  WebSocket implementations MUST support TLS and SHOULD employ it when
 10.6/3 reader
   For connections using TLS, the amount of benefit provided by TLS depends
 10.6/4 reader
   For example, some TLS cipher mechanisms don't provide connection
+10.6/5 Net.Tls.Advice.weakSuite
+  To achieve reasonable levels of protection, clients should use only
 10.6/6 reader
   "Web Security Context: User Interface Guidelines"
 10.6/7 reader
   [RFC5246] provides additional guidance in Appendix A.5 and Appendix D.3.
+10.7/1 Net.WebSocket.Connection.wrong, Net.WebSocket.Connection.receive
+  Incoming data MUST always be validated by both clients and servers.
+10.7/2 Net.WebSocket.Connection.wrong
+  If, at any time, an endpoint is faced with data that it does not
+10.7/3 Net.WebSocket.Connection.fail
+  If the invalid data was received after a successful WebSocket handshake,
 10.7/4 reader
   Use of a Close frame with an appropriate status code can help in
 10.7/5 out what a server does is a choice
@@ -446,6 +1092,8 @@
   A common class of security problems arises when sending text data using
 10.7/7 reader
   This protocol specifies that messages with a Text data type (as opposed
+10.7/8 Net.WebSocket.Connection.send
+  Although the length is still indicated and applications implementing this
 11.3.1/1 reader
   This section describes a header field registered in the Permanent Message
 11.3.1/2 reader
@@ -466,6 +1114,8 @@
   It is sent from the client to the server to provide part of the
 11.3.1/10 reader
   This helps ensure that the server does not accept connections from
+11.3.1/11 Net.WebSocket.Offer.key, Net.WebSocket.Offer.request
+  The |Sec-WebSocket-Key| header field MUST NOT appear more than once in an
 11.3.2/1 reader
   This section describes a header field for registration in the Permanent
 11.3.2/2 reader
@@ -484,6 +1134,10 @@
   The |Sec-WebSocket-Extensions| header field is used in the WebSocket
 11.3.2/9 reader
   It is initially sent from the client to the server, and then subsequently
+11.3.2/10 Net.WebSocket.extensionsOf
+  The |Sec-WebSocket-Extensions| header field MAY appear multiple times in
+11.3.2/11 Net.WebSocket.extensionsOf
+  However, the |Sec-WebSocket-Extensions| header field MUST NOT appear more
 11.3.3/1 reader
   This section describes a header field registered in the Permanent Message
 11.3.3/2 reader
@@ -502,6 +1156,8 @@
   The |Sec-WebSocket-Accept| header field is used in the WebSocket opening
 11.3.3/9 reader
   It is sent from the server to the client to confirm that the server is
+11.3.3/10 Net.WebSocket.Offer.answered
+  The |Sec-WebSocket-Accept| header MUST NOT appear more than once in an
 11.3.4/1 reader
   This section describes a header field registered in the Permanent Message
 11.3.4/2 reader
@@ -522,6 +1178,10 @@
   It is sent from the client to the server and back from the server to the
 11.3.4/10 reader
   This enables scripts to both select a subprotocol and be sure that the
+11.3.4/11 Net.WebSocket.Offer.request
+  The |Sec-WebSocket-Protocol| header field MAY appear multiple times in an
+11.3.4/12 Net.WebSocket.Offer.answered
+  However, the |Sec-WebSocket-Protocol| header field MUST NOT appear more
 11.3.5/1 reader
   This section describes a header field registered in the Permanent Message
 11.3.5/2 reader
@@ -548,6 +1208,10 @@
   In such a case, the header field includes the protocol version(s)
 11.3.5/13 reader
   Note that there is no expectation that higher version numbers are
+11.3.5/14 Net.WebSocket.versionsOf
+  The |Sec-WebSocket-Version| header field MAY appear multiple times in an
+11.3.5/15 Net.WebSocket.Offer.request
+  However, the |Sec-WebSocket-Version| header field MUST NOT appear more
 12/1 reader
   The WebSocket Protocol is intended to be used by another specification to
 12/2 head
@@ -564,6 +1228,8 @@
   o Optionally, a string identifying a protocol that is to be layered over
 12/8 reader
   The /host/, /port/, /resource name/, and /secure/ flag are usually
+12/9 Net.WebSocket.Address, Net.WebSocket.Address.of?
+  These steps fail if the URI does not specify a WebSocket.
 12/10 reader
   If at any time the connection is to be closed, then the specification
 12/11 reader
@@ -572,5 +1238,8 @@
   While a connection is open, the specification will need to handle the
 12/13 reader
   To send some data /data/ to an open connection, the specification needs
+erratum_3150 Net.WebSocket.Offer.key
+erratum_3227 Net.WebSocket.Code
 erratum_3432 reader
+erratum_3433 Net.WebSocket.extensionsOf
 erratum_4398 reader

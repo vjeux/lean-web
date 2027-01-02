@@ -10,6 +10,7 @@ import Net.Run.QuicRecovery
 import Net.Run.Secured
 import Net.Run.Tls
 import Net.Run.TlsServer
+import Net.Run.WebSocket
 
 /-!
 # The program that answers about protocols
@@ -26,6 +27,7 @@ import Net.Run.TlsServer
 - the keys of QUIC's packets, acknowledgments and connection IDs, `quic-packets`: `Net.Run.QuicPackets`;
 - which packets of QUIC were lost, and how many may be on their way, `quic-recovery`: `Net.Run.QuicRecovery`;
 - one end of a connection of QUIC with its datagrams, `quic-connection`: `Net.Run.QuicConnection`;
+- a client of WebSocket, which lasts until the next one, `websocket`: `Net.Run.WebSocket`;
 - names of domains, and which servers have a service: `Net.Run.Dns`;
 - every structure, rule, table and range of codes by the name that its text gives it: `Net.Run.Named`.
 
@@ -53,6 +55,7 @@ structure All where
   sender : QuicSender := {}
   packets : QuicPackets := {}
   ending : QuicEnd := {}
+  webSocket : Option WebSocket.Client := none
   /-- Which connection the last one was that began. -/
   over : Over := .tls
 
@@ -75,6 +78,9 @@ def respondAll (own : All) (r : Json) : Except String (IO (Json × All)) := do
   if ask == "quic-connection" then
     let (said, ending) ← askQuicConnection own.ending r
     return pure (said, { own with ending })
+  if ask == "websocket" then
+    let (said, webSocket) ← askWebSocket own.webSocket r
+    return pure (said, { own with webSocket })
   if ask == "quic-recovery" then
     let (said, sender) ← askQuicRecovery own.sender r
     return pure (said, { own with sender })

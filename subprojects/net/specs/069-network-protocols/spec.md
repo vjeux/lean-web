@@ -637,7 +637,28 @@ end Cookies
 | FR11 | `TODO suite crypto/x509` (its `limbo` and `pkits` slices); `TODO certificate_errors_are_blocked_effects` | conformance, unit |
 | FR12 | where a service is (RFC 2782): `Net.Test.Dns.names_of_domains`, `Net.Test.Dns.servers_of_rfc2782`, `Net.Test.Dns.weights_of_rfc2782`, `Net.Test.Dns.records_of_a_name`, `Net.Run.DnsTest.answers_about_names`, `theorem Net.Dns.Srv.ordered_perm`, `theorem Net.Dns.Srv.ordered_sorted`; `TODO happy_eyeballs_cases`; `TODO svcb_rfc9460_appendix_d` | unit, proof |
 | FR13 | `TODO suite wpt/cookies`; `TODO theorem Net.secure_cookies_never_cleartext`, `TODO theorem Net.strict_cookies_same_site` | conformance, proof |
-| FR14 | `TODO suite wpt/websockets`; `TODO autobahn_client_cases`; `TODO theorem Net.client_frames_masked` | conformance, proof |
+| FR14 | its addresses: `Net.Test.WebSocket.addresses_of_rfc6455` | unit |
+| FR14 | `Net.Test.WebSocket.answers_of_rfc6455` | unit |
+| FR14 | permessage-deflate: `Net.Test.WebSocket.compressed_messages_of_rfc7692` | unit |
+| FR14 | `Net.Test.WebSocket.connection_of_rfc6455` | unit |
+| FR14 | close codes and the closing handshake: `Net.Test.WebSocket.ends_of_rfc6455` | unit |
+| FR14 | `Net.Test.WebSocket.extensions_of_rfc6455` | unit |
+| FR14 | the frames that the text shows: `Net.Test.WebSocket.frames_of_rfc6455` | unit |
+| FR14 | `Net.Test.WebSocket.handshake_of_rfc6455` | unit |
+| FR14 | `Net.Test.WebSocket.lengths_of_frames` | unit |
+| FR14 | `Net.Test.WebSocket.masks_of_rfc6455` | unit |
+| FR14 | `Net.Test.WebSocket.messages_that_go_out` | unit |
+| FR14 | `Net.Test.WebSocket.messages_that_go_out_compressed` | unit |
+| FR14 | what a server may not say: `Net.Test.WebSocket.mistakes_of_rfc6455` | unit |
+| FR14 | `Net.Test.WebSocket.offers_of_rfc6455` | unit |
+| FR14 | over HTTP/2: `Net.Test.WebSocket.streams_of_rfc8441` | unit |
+| FR14 | `Net.Test.WebSocket.waits_of_rfc6455` | unit |
+| FR14 | proxies, and one connection at a time: `Net.Test.WebSocket.ways_of_rfc6455` | unit |
+| FR14 | every frame of a client is masked: `theorem Net.WebSocket.client_frames_masked` | proof |
+| FR14 | a frame is read as it was written: `theorem Net.WebSocket.read_write` | proof |
+| FR14 | `TODO autobahn_client_cases` | conformance |
+| FR14 | `TODO suite wpt/websockets` | conformance |
+| FR14 | what three browsers do: with `xtask conformance net/examples` | conformance |
 | FR15 | `TODO suite wpt/webtransport` | conformance |
 | FR16 | `TODO suite wpt/webrtc` (transport tests); `TODO ice_dtls_sctp_cases` | conformance, unit |
 | FR17 | `TODO pac_script_cases` | unit |
@@ -658,7 +679,7 @@ end Cookies
 | FR21 | `xtask differential net/openssl` (a client and a server of TLS 1.2 and 1.3) | conformance, differential |
 | FR21 | `xtask differential net/quic` (a client and a server of QUIC, each with OpenSSL's other end) | conformance, differential |
 | FR22 | `xtask conformance net/profiles` (Node's client and server, each case here and in Node), `lines_of_http1`, `lines_of_requests`, `lines_of_messages`, `lines_of_http2`, `lines_of_tls`, `hellos_by_their_words`, `answers_of_servers`, `connections_that_go_back`, `servers_that_are_strange`, `what_node_does_is_for_the_comparison_alone`, `nobody_switches_on_what_goes_against_a_text`, `Net.Test.Http1.departures_of_node`, `Net.Test.Http1.leeway_stands_alone`, `Net.Test.Http2.departures_of_node`, `Net.Test.TlsRules.offers_that_nobody_may_make`; `TODO stack_rules_match_their_stacks` (the browsers) | conformance, unit |
-| FR23 | `theorem Net.codecs_round_trip`, `theorem Net.wholes_round_trip`, `theorem Net.Hpack.readNumber_writeNumber`, `theorem Net.Hpack.Representation.read_write`, `theorem Net.Hpack.Encoder.run_pickAll`, `theorem Net.h2_states_respected`, `TODO theorem Net.quic_states_respected`, `theorem Net.flow_control_respected`, `TODO theorem Net.secure_cookies_never_cleartext`, `TODO theorem Net.strict_cookies_same_site`, `theorem Net.no_store_never_reused`; no byte of a request's content is a part of another one: `theorem Net.Http1.nothing_behind_unread`, `theorem Net.Http1.begins_behind_ends`, `theorem Net.Http1.content_is_content`, `theorem Net.Http1.chunk_is_content`; `TODO theorem Net.client_frames_masked`, `TODO theorem Net.tls13_traces` | proof |
+| FR23 | `theorem Net.codecs_round_trip`, `theorem Net.wholes_round_trip`, `theorem Net.Hpack.readNumber_writeNumber`, `theorem Net.Hpack.Representation.read_write`, `theorem Net.Hpack.Encoder.run_pickAll`, `theorem Net.h2_states_respected`, `TODO theorem Net.quic_states_respected`, `theorem Net.flow_control_respected`, `TODO theorem Net.secure_cookies_never_cleartext`, `TODO theorem Net.strict_cookies_same_site`, `theorem Net.no_store_never_reused`; no byte of a request's content is a part of another one: `theorem Net.Http1.nothing_behind_unread`, `theorem Net.Http1.begins_behind_ends`, `theorem Net.Http1.content_is_content`, `theorem Net.Http1.chunk_is_content`; `theorem Net.WebSocket.client_frames_masked`, `TODO theorem Net.tls13_traces` | proof |
 
 ## Decision log
 

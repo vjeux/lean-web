@@ -38,7 +38,8 @@ inductive Advice where
   /-- "TLS 1.2 implementations MUST support the extended_master_secret extension" (RFC 9325, 3.5). -/
   | extendedSecret
   /-- "Implementations MUST NOT negotiate the cipher suites with NULL encryption", nor "RC4 cipher suites", nor "cipher suites
-  offering less than 112 bits of security" (RFC 9325, 4.1). -/
+  offering less than 112 bits of security" (RFC 9325, 4.1). A connection of WebSocket has the same suites: "clients should use only Strong TLS algorithms"
+  (RFC 6455, 10.6). [RFC 6455: 10.6/5] -/
   | weakSuite
   /-- "Implementations SHOULD NOT negotiate cipher suites that use algorithms offering less than 128 bits of security" (RFC 9325,
   4.1), which is Triple DES. -/
