@@ -65,7 +65,8 @@ const OTHERS: [&str; 18] = [
 ];
 
 /// The texts on pages that print assignments beside what they say, each with its file, and with what stands before the names of its sections in the list of what counts.
-pub const PAGES: [(&str, &str, &str); 6] = [
+pub const PAGES: [(&str, &str, &str); 7] = [
+    ("etsi-en-319122-1", "etsi-en-319122-1", ""),
     ("pkcs3", "pkcs3", ""),
     ("sec1", "sec1", ""),
     ("sec2", "sec2", ""),
@@ -108,7 +109,8 @@ pub enum Sections {
 
 /// The sections whose assignments beside a module are here, of the texts of which not all count. What decides that is `spec-data/scope.txt`, which changes with other decisions, too, so that no
 /// generator may read it; the suite `crypto/modules` holds this to it (`sections_that_differ`).
-pub const COUNTED: [(&str, Sections); 11] = [
+pub const COUNTED: [(&str, Sections); 12] = [
+    ("etsi-en-319122-1", Sections::Without(&["5.5", "6", "A", "B"])),
     ("rfc2315", Sections::Only(&["7", "8", "9.4", "13", "14"])),
     ("rfc2630", Sections::Only(&["12.6"])),
     ("rfc2985", Sections::Only(&["1", "2", "5.3", "5.5", "5.6", "6.1"])),
@@ -251,10 +253,24 @@ fn has_others(section: &Section, own: &[&str]) -> bool {
             return asks_in_a_comment(&one.text());
         }
         let text = bare(&one.text());
-        // `where` stands between two assignments, and what stands behind the end of a module is a comment on that.
-        let is_nothing = text == "where" || text.starts_with("END--");
+        // `where` stands between two assignments, as other words by themselves stand above them, and what stands behind the end of a module is a comment on that.
+        let is_nothing = is_of_words(one) || is_a_note(one) || text.starts_with("END--");
         !is_nothing && !own.iter().any(|written| written.contains(&text))
     })
+}
+
+/// Whether a paragraph is words without a sign of the notation: one by itself, `where` or `Syntax` above what it is a heading of, or the end of a sentence from the page before, `round boxes.`
+fn is_of_words(own: &Paragraph) -> bool {
+    let text = own.text();
+    let text = text.trim();
+    let end = text.strip_suffix('.');
+    let words = end.unwrap_or(text);
+    !words.is_empty() && words.chars().all(|c| c.is_alphabetic() || end.is_some() && c == ' ')
+}
+
+/// Whether a paragraph is a note in words, which can have an assignment in the middle of a sentence: `NOTE: A lid is known by lid INTEGER ::= 1.`
+fn is_a_note(own: &Paragraph) -> bool {
+    own.text().trim_start().starts_with("NOTE")
 }
 
 /// The modules of all texts, in their order, and the pieces of the sections that count.
@@ -353,10 +369,11 @@ fn pieces_in(
         let mut runs: Vec<Vec<String>> = vec![vec![]];
         let mut depth = 0_i32;
         for paragraph in &section.paragraphs {
-            // `where` stands between two assignments, and a table can have `::=` in a row.
+            // Words such as `where` stand between two assignments, a table can have `::=` in a row, and a note in the middle of a sentence.
             let is_other = || {
                 paragraph.is_prose()
-                    || paragraph.text().trim() == "where"
+                    || is_of_words(paragraph)
+                    || is_a_note(paragraph)
                     || paragraph.text().contains("--+--")
             };
             if depth <= 0 && is_other() {
@@ -723,10 +740,24 @@ B.  Another
             has_others(&section, &["Lid ::= INTEGER"])
         };
         assert!(!has("   where"));
+        assert!(!has("   Semantics"));
+        assert!(!has("   round boxes."));
+        assert!(has("   round boxes"));
+        assert!(!has("   NOTE: A lid is known by lid INTEGER ::= 1."));
         assert!(!has("   -- a lid is a number"));
         assert!(has("   -- Lids of boxes\n   -- Parameters\n   -- are ABSENT"));
         assert!(!has("   -- Example: parameters are Lid ::= INTEGER"));
         assert!(has("   +-----+-----+\n   | Lid | Box |\n   +-----+-----+"));
+    }
+
+    /// spec 063 FR8: what stands above an assignment as one word, or in a note around one, is none of its piece.
+    #[test]
+    fn words_and_notes_are_no_assignments() {
+        let text = "1.  Boxes\n\n   Syntax\n\n   Lid ::= INTEGER\n\n   NOTE: A lid is known by lid INTEGER ::= 1.\n\n   Box ::= NULL\n";
+        let pieces = pieces_in(("rfc1", "rfc1", ""), &Rfc::read(text).sections, &[]);
+        let written: Vec<&str> = pieces.iter().map(|own| own.written.trim()).collect();
+        assert_eq!(written, ["Lid ::= INTEGER", "Box ::= NULL"]);
+        assert!(pieces.iter().all(|own| !own.is_beside_others));
     }
 
     /// spec 063 FR8: a table of object identifiers is assignments, and another table, or a line of hyphens in a comment, is none.

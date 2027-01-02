@@ -4,3 +4,8 @@ correction asn1-modules (§D)
     DirectoryString{maxSize}
   becomes
     DirectoryString
+
+correction asn1-modules (§5.2.5)
+    DirectoryString{maxSize}
+  becomes
+    DirectoryString

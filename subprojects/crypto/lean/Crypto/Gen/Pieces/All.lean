@@ -41,6 +41,7 @@ import Crypto.Gen.Pieces.Rfc5758
 import Crypto.Gen.Pieces.Rfc7468
 import Crypto.Gen.Pieces.Rfc7693
 import Crypto.Gen.Pieces.Rfc9919
+import Crypto.Gen.Pieces.En319122
 import Crypto.Gen.Pieces.Pkcs3
 import Crypto.Gen.Pieces.Sec1
 import Crypto.Gen.Pieces.Sec2
@@ -372,6 +373,18 @@ def all : List (String × String × String) := [
   ("rfc9919", "3.1.1", Rfc9919.section_3_1_1),
   ("rfc9919", "3.2.1", Rfc9919.section_3_2_1),
   ("rfc9919", "3.2.1", Rfc9919.section_3_2_1'1),
+  ("etsi-en-319122-1", "5.2.3", En319122.section_5_2_3),
+  ("etsi-en-319122-1", "5.2.4.2", En319122.section_5_2_4_2),
+  ("etsi-en-319122-1", "5.2.5", En319122.section_5_2_5),
+  ("etsi-en-319122-1", "5.2.6.1", En319122.section_5_2_6_1),
+  ("etsi-en-319122-1", "5.2.6.2", En319122.section_5_2_6_2),
+  ("etsi-en-319122-1", "5.2.6.3", En319122.section_5_2_6_3),
+  ("etsi-en-319122-1", "5.2.8", En319122.section_5_2_8),
+  ("etsi-en-319122-1", "5.2.9.1", En319122.section_5_2_9_1),
+  ("etsi-en-319122-1", "5.2.9.2", En319122.section_5_2_9_2),
+  ("etsi-en-319122-1", "5.2.9.2", En319122.section_5_2_9_2'1),
+  ("etsi-en-319122-1", "5.2.10", En319122.section_5_2_10),
+  ("etsi-en-319122-1", "5.3", En319122.section_5_3),
   ("pkcs3", "9", Pkcs3.section_9),
   ("pkcs3", "9", Pkcs3.section_9'1),
   ("pkcs3", "9", Pkcs3.section_9'2),

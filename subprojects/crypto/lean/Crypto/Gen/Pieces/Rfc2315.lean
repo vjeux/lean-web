@@ -6,13 +6,13 @@ Written by `asn1-gen` from the text with its errata. Not a file to change. The s
 
 namespace Crypto.Pieces.Rfc2315
 
-/-- (see RFC 2315, 7) -/
+/-- (RFC 2315, 7) -/
 def section_7.part1 : String := "   ContentInfo ::= SEQUENCE {
      contentType ContentType,
      content
        [0] EXPLICIT ANY DEFINED BY contentType OPTIONAL }"
 
-/-- (see RFC 2315, 7) -/
+/-- (RFC 2315, 7) -/
 def section_7.part2 : String := "   ContentType ::= OBJECT IDENTIFIER"
 
 /-- All of it. -/
@@ -21,12 +21,12 @@ def section_7 : String := "\n\n".intercalate ([section_7.part1, section_7.part2]
 /-- (RFC 2315, 8) -/
 def section_8 : String := "   Data ::= OCTET STRING"
 
-/-- (see RFC 2315, 9.4) -/
+/-- (RFC 2315, 9.4) -/
 def section_9_4.part1 : String := "   DigestInfo ::= SEQUENCE {
      digestAlgorithm DigestAlgorithmIdentifier,
      digest Digest }"
 
-/-- (see RFC 2315, 9.4) -/
+/-- (RFC 2315, 9.4) -/
 def section_9_4.part2 : String := "   Digest ::= OCTET STRING"
 
 /-- All of it. -/
