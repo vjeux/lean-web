@@ -3,9 +3,12 @@ asked firefox 162.0.2
 # Examples of what ISO 32000-2 says, each a page of `pdf-tests/src/made.rs`, which says what the fonts in them are (spec 006 FR17).
 #
 # Who wrote the answers by the text, from the text alone and without having seen the Lean or anybody's answers: the coordinator those of `blind/9.2-9.4.key.txt` (`blind/9.2-9.4.answers.txt`), and lane crypto those of
-# `blind/9.5-9.6.key.txt` (`blind/9.5-9.6.answers.txt`). Lane pdf had run 340 of the coordinator's 349 inputs before, and 176 of crypto's 179. Of ten of the coordinator's, 70 to 77, 81 and 82, a message had told it before.
+# `blind/9.5-9.6.key.txt` (`blind/9.5-9.6.answers.txt`). Those of 9.8 and 9.9 with tables 120 to 125 are the coordinator's, too, and among `blind/9.7-9.10.key.txt`. Lane pdf had run 340 of the coordinator's 349 inputs before, and 176 of crypto's 179. Of ten of the coordinator's, 70 to 77, 81 and 82, a message had told it before.
 # 19 of the coordinator's answers are not here as they came: these refused a file whose widths are others than those of its program, and crypto showed it by the widths of the dictionary. By spec 070 DEC-12 the second is
-# right, so here is the picture that the coordinator had written below each of them, and for 79 crypto's of the same input. Lane pdf wrote all others, by hand, which knows the Lean, before any program ran on them but for six that stood word for word among older ones. Where these rest on a reading:
+# right, so here is the picture that the coordinator had written below each of them, and for 79 crypto's of the same input. Lane pdf wrote all others, by hand, which knows the Lean, before any program ran on them but for six that stood word for word among older ones, and for 13 of Jan 2, 11:55 Paris: 9.2.4/9/1, 9.3.1/6/1, 9.3.1/6/2, 9.3.1/8/1,
+# 9.3.2/1/1, 9.3.4/2/2, 9.3.6/2/1, 9.3.6/2/3, 9.3.7/1/2, 9.4.4/7/2, 9.6.5.1/13/2, table_109/10/1 and table_109/10/2. Nine of them took the place of inputs with an edge in the middle of a square. 9.3.6/2/1, 9.3.6/2/3 and 9.6.5.1/13/2 took that of blind ones without any, on each of which a profile of ours was wrong; those
+# stand behind the others again, as 9.3.6/2/5, 9.3.6/2/6 and 9.6.5.1/13/3. Of these 13 it had seen what both viewers and our program show before it wrote the answer by the text, so they
+# are no evidence that the Lean was right by itself. The two of table_109/10 were the viewers' picture then and not the text's, and were corrected at 13:55. At 13:58 a small program worked all 13 out from the formulas of 9.4.4 and from what 8.4.3.6 says of dashes: they are as it says. Where answers rest on a reading:
 # table_103/15: text of size 0 clips nothing away, so the page behind it is painted whole. table_104: what a mode adds to the clip is the outline, and not the line along it. table_107/17 and /18: the numbers of `TJ` are
 # thousandths of the size here as well, along the line.
 
@@ -346,6 +349,7 @@ asked firefox 162.0.2
     text {"page":[".........",".........",".#..#.#..",".........",".........","........."]}
     chromium {"page":[".........",".........",".#..#.#..",".........",".........","........."]}
     firefox {"page":[".........",".........",".#..#.#..",".........",".........","........."]}
+# 9.2.4/9/1 is no evidence for the Lean: its answer was written after both viewers' pictures and ours had been seen.
 9.2.4/9
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET"}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
@@ -535,6 +539,7 @@ asked firefox 162.0.2
     text {"page":["..##.....","##.......",".........",".........",".........","........."]}
     chromium {"page":["..##.....","##.......",".........",".........",".........","........."]}
     firefox {"page":["..##.....","##.......",".........",".........",".........","........."]}
+# 9.3.1/6/1 and 9.3.1/6/2 are no evidence for the Lean: their answers were written after both viewers' pictures and ours had been seen.
 9.3.1/6
   {"draws":"BT /S 4 Tf 50 Tz 0 2 Td (cc) Tj ET"}
     text {"page":["####.....","####.....",".........",".........",".........","........."]}
@@ -544,6 +549,7 @@ asked firefox 162.0.2
     text {"page":["##.##....","##.##....",".........",".........",".........","........."]}
     chromium {"page":["##.##....","##.##....",".........",".........",".........","........."]}
     firefox {"page":["##.##....","##.##....",".........",".........",".........","........."]}
+# 9.3.1/8/1 is no evidence for the Lean: its answer was written after both viewers' pictures and ours had been seen.
 9.3.1/8
   {"draws":"BT /T 4 Tf 2 Tc 50 Tz 1 Ts 0 1 Td (cc) Tj ET"}
     text {"page":["##.##....","##.##....",".........",".........",".........","........."]}
@@ -614,6 +620,7 @@ asked firefox 162.0.2
     text {"page":[".........",".........","####..###",".........",".........","........."]}
     chromium {"page":[".........",".........","####..###",".........",".........","........."]}
     firefox {"page":[".........",".........","####..###",".........",".........","........."]}
+# 9.3.2/1/1 is no evidence for the Lean: its answer was written after both viewers' pictures and ours had been seen.
 9.3.2/1
   {"draws":"BT /S 4 Tf 50 Tz 2 Tc 0 2 Td (ccc) Tj ET"}
     text {"page":["##.##.##.","##.##.##.",".........",".........",".........","........."]}
@@ -749,6 +756,7 @@ asked firefox 162.0.2
     text {"page":["####.....","####.....",".........",".........",".........","........."]}
     chromium {"page":["####.....","####.....",".........",".........",".........","........."]}
     firefox {"page":["####.....","####.....",".........",".........",".........","........."]}
+# 9.3.4/2/2 is no evidence for the Lean: its answer was written after both viewers' pictures and ours had been seen.
 9.3.4/2
   {"draws":"BT /P 2 Tf 100 Tz 0 2 Td (cc) Tj ET"}
     text {"page":[".........",".........","####.....",".........",".........","........."]}
@@ -870,6 +878,7 @@ asked firefox 162.0.2
     text {"page":[".........",".gggg....",".gggg....",".gggg....",".gggg....","........."]}
     chromium {"page":[".........",".gggg....",".gggg....",".gggg....",".gggg....","........."]}
     firefox {"page":[".........",".gggg....",".gggg....",".gggg....",".gggg....","........."]}
+# 9.3.6/2/1 and 9.3.6/2/3 are no evidence for the Lean: their answers were written after both viewers' pictures and ours had been seen.
 9.3.6/2
   {"draws":"2 w [1 99] 1 d BT /P 8 Tf 1 Tr 2 2 Td (d) Tj ET","size":[9,9]}
     text {"page":[".........",".........",".........",".........",".........",".........",".........",".........","........."]}
@@ -887,6 +896,14 @@ asked firefox 162.0.2
     text {"page":[".........",".........",".........",".........",".gggg....","........."]}
     chromium {"page":[".........",".........",".........",".........",".gggg....","........."]}
     firefox {"page":[".........",".........",".........",".........",".gggg....","........."]}
+  {"draws":"2 w [3 5] 0 d BT /P 8 Tf 1 Tr 2 2 Td (d) Tj ET","size":[9,9]}
+    text {"page":[".........",".........","...###...","...###...",".........",".........","..###....","..###....","........."]}
+    chromium {"page":[".........",".........","...####..","...##3...",".........",".........","..###....","..###....","........."]}
+    firefox {"page":[".........",".........","....##...",".##.##...",".........",".....##..","..#..##..","..#......","........."]}
+  {"draws":"2 w [3 5] 0 d 2 2 4 4 re S","size":[9,9]}
+    text {"page":[".........",".........","...###...","...###...",".........",".........","..###....","..###....","........."]}
+    chromium {"page":[".........",".........","...####..","...##3...",".........",".........","..###....","..###....","........."]}
+    firefox {"page":[".........",".........","...###...","...###...",".........",".........","..###....","..###....","........."]}
 9.3.6/3
   {"draws":"1.6 w BT /S 8 Tf 1 Tr 1 1 Td (d) Tj ET"}
     text {"page":["######...","######...","##..##...","##..##...","######...","######..."]}
@@ -1091,6 +1108,7 @@ asked firefox 162.0.2
     text {"page":["ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg"]}
     chromium {"page":["ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg"]}
     firefox {"page":["ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg","ggggggggg"]}
+# 9.3.7/1/2 is no evidence for the Lean: its answer was written after both viewers' pictures and ours had been seen.
 9.3.7/1
   {"draws":"BT /S 2 Tf 2 Ts 0 2 Td (c) Tj ET"}
     text {"page":["##.......",".........",".........",".........",".........","........."]}
@@ -1597,6 +1615,7 @@ asked firefox 162.0.2
     text {"page":[".........",".........","####.....",".........",".........","........."]}
     chromium {"page":[".........",".........","####.....",".........",".........","........."]}
     firefox {"page":[".........",".........","####.....",".........",".........","........."]}
+# 9.4.4/7/2 is no evidence for the Lean: its answer was written after both viewers' pictures and ours had been seen.
 9.4.4/7
   {"draws":"BT /S 2 Tf 1 Tc 1 Tw 100 Tz 0 2 Td [(c ) 1000 (c)] TJ ET"}
     text {"page":[".........",".........","##...##..",".........",".........","........."]}
@@ -1874,10 +1893,14 @@ asked firefox 162.0.2
     text {"page":[".........",".........","..##.....","r........",".........","#........"]}
     chromium {"page":[".........",".........","..##.....","r........",".........","#........"]}
     firefox {"page":[".........",".........","..##.....","r........",".........","#........"]}
-  {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (a) Tj (c) Tj ET 0 0 1 1 re f","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 d0 0 0 1 rg .5 0 0 .5 0 0 cm 0 0 500 500 re f endstream"]}
-    text {"page":[".........",".........","..rr.....","|........",".........","r........"]}
-    chromium {"page":[".........",".........","..rr.....",".........",".........","r........"]}
-    firefox {"page":[".........",".........","..rr.....",".........",".........","r........"]}
+  {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 d0 0 1 0 rg 0 0 500 500 re f endstream"]}
+    text {"page":[".........",".........","..rr.....","g........",".........","........."]}
+    chromium {"page":[".........",".........","..rr.....","g........",".........","........."]}
+    firefox {"page":[".........",".........","..rr.....","g........",".........","........."]}
+  {"draws":"1 0 0 rg BT /T 2 Tf 0 2 Td (ac) Tj ET","T":{"/CharProcs":"<</a 50 0 R/c 102 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 1000 0 0 1000 0 0 cm BI /IM true/W 2/H 2/L 5/F/AHx ID 8040> EI endstream"]}
+    text {"page":[".........",".........",".rrr.....","r........",".........","........."]}
+    chromium {"page":[".........",".........",".rrr.....","r........",".........","........."]}
+    firefox {"page":[".........",".........",".rrr.....","r........",".........","........."]}
 9.6.4/13
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>","/Resources":"<</XObject<</X 51 0 R>>>>"},"objects":["<<>> stream 1000 0 d0 /X Do endstream","<</Type/XObject/Subtype/Form/BBox[0 0 1000 1000]>> stream 0 0 500 500 re f endstream"]}
     text {"page":[".........",".........",".........","#........",".........","........."]}
@@ -2007,6 +2030,7 @@ asked firefox 162.0.2
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
     chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
     firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
+# 9.6.5.1/13/2 is no evidence for the Lean: its answer was written after both viewers' pictures and ours had been seen.
 9.6.5.1/13
   {"draws":"BT /P 2 Tf 0 2 Td <6180> Tj ET","P":{"/Encoding":"/StandardEncoding","encoding":{"61":2,"80":1}}}
     text {"error":"0x21d46385"}
@@ -2016,6 +2040,10 @@ asked firefox 162.0.2
     text {"page":[".........",".........","#........",".........",".........","#........"]}
     chromium {"page":[".........",".........",".........",".........",".........","#........"]}
     firefox {"page":[".........",".........","##.......","##.......",".........","#........"]}
+  {"draws":"BT /P 2 Tf 0 2 Td <6180> Tj ET","P":{"/Encoding":null,"encoding":{"61":2,"80":1}}}
+    text {"page":[".........",".........",".##......",".........",".........","........."]}
+    chromium {"page":[".........",".........","#........",".........",".........","........."]}
+    firefox {"page":[".........",".........","#.##.....","..##.....",".........","........."]}
 9.6.5.1/14
   {"draws":"BT /P 2 Tf 0 2 Td <80A7> Tj ET","P":{"/Encoding":"/MacRomanEncoding","names":["Adieresis","Euro","germandbls","section","d","e","f","g","h","i","j","k","l","m","space"]}}
     text {"page":[".........",".........","#.##.....",".........",".........","........."]}
@@ -2231,6 +2259,10 @@ asked firefox 162.0.2
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
     chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
     firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (a) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"3 1":{"61":6},"1 0":{"61":5}}}}
+    text {"page":[".........",".........",".#.......","#........",".........","........."]}
+    chromium {"page":[".........",".........",".#.......","#........",".........","........."]}
+    firefox {"page":[".........",".........",".#.......","#........",".........","........."]}
 9.6.5.4/5
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/own]>>","cmap":{"3 1":{"62":2}},"names":["x","own","c"]}}
     text {"page":[".........",".........",".#.#.....",".........",".........","........."]}
@@ -2387,21 +2419,23 @@ asked firefox 162.0.2
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
     chromium {"page":[".........",".........","####.....","..##.....",".........","........."]}
     firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
-  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/other]>>","cmap":{"1 0":{"61":1,"62":2}},"names":["x","y","own"]}}
-    chromium {"page":[".........",".........","####.....","####.....",".........","........."]}
-    firefox {"page":[".........",".........","...#.....",".........",".........","........."]}
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"3 1":{"62":2}},"names":["x","y","a"]}}
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
     chromium {"page":[".........",".........","##.#.....",".........",".........","........."]}
     firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/own]>>","cmap":{"3 1":{"62":2}},"names":["x","own","c"]}}
+    text {"page":[".........",".........",".#.#.....",".........",".........","........."]}
+    chromium {"page":[".........",".........",".#.#.....",".........",".........","........."]}
+    firefox {"page":[".........",".........",".#.#.....",".........",".........","........."]}
 9.6.5.4/30
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/notequal/Euro]>>","cmap":{"1 0":{"AD":1,"DB":2}}}}
     text {"page":[".........",".........","#..#.....",".........",".........","........."]}
     chromium {"page":[".........",".........","####.....","####.....",".........","........."]}
     firefox {"page":[".........",".........","#........",".........",".........","........."]}
-  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</BaseEncoding/WinAnsiEncoding/Differences[97/infinity/currency]>>","cmap":{"1 0":{"B0":1,"DB":2}}}}
-    chromium {"page":[".........",".........","##.#.....","##.......",".........","........."]}
-    firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td <80C4> Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"1 0":{"80":1,"C4":2,"DB":3}}}}
+    text {"page":[".........",".........","###......",".........",".........","........."]}
+    chromium {"page":[".........",".........","###......","##.......",".........","........."]}
+    firefox {"page":[".........",".........","..#......",".........",".........","........."]}
 9.6.5.4/31
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</Differences[97/b/a]>>","descriptor":{"/Flags":"4"},"cmap":{"1 0":{"61":1,"62":2},"3 0":{"F061":3,"F062":5}}}}
     text {"page":[".........",".........","###......","..#......",".........","........."]}
@@ -2450,16 +2484,11 @@ asked firefox 162.0.2
     text {"page":[".........",".........","###......","..#......",".........","........."]}
     chromium {"page":[".........",".........","###......","..#......",".........","........."]}
     firefox {"page":[".........",".........","###......","..#......",".........","........."]}
-  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"1 0":{"61":3,"62":5},"3 0":{"F061":1}}}}
-    chromium {"page":[".........",".........","#.##.....","..##.....",".........","........."]}
-    firefox {"page":[".........",".........","#........",".........",".........","........."]}
-9.6.5.4/35
-  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"/WinAnsiEncoding","cmap":{"3 1":{"62":2}}}}
-    chromium {"page":[".........",".........","##.#.....","##.......",".........","........."]}
-    firefox {"page":[".........",".........","...#.....",".........",".........","........."]}
-  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"1 0":{"62":2}}}}
-    chromium {"page":[".........",".........","##.#.....","##.......",".........","........."]}
-    firefox {"page":[".........",".........","...#.....",".........",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"1 0":{"61":5,"62":6}}}}
+    text {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+9.6.5.4/35 none: it leaves to whoever shows the page what is shown, and docs/open-points.md says what that is here
 table_103/1
   {"draws":"BT /S 2 Tf 2 Tc 0 2 Td (ad) Tj ET"}
     text {"page":[".........",".........","#........","....#....",".........","........."]}
@@ -3149,13 +3178,14 @@ table_109/9
   {"draws":"BT /P 2 Tf 0 2 Td (ba) Tj (b) Tj ET","P":{"/FirstChar":"98","/LastChar":"98","/Widths":"[1000]","descriptor":{"/MissingWidth":"1500"}}}
     chromium {"page":[".........",".........",".##...#..",".........",".........","........."]}
     firefox {"page":[".........",".........",".##...#..",".........",".........","........."]}
+# table_109/10/1 and table_109/10/2 are no evidence for the Lean: their answers were written after both viewers' pictures and ours had been seen.
 table_109/10
   {"draws":"BT /P 4 Tf 0 2 Td (ab) Tj ET","P":{"em":2000,"/FirstChar":"97","/LastChar":"98","/Widths":"[1000 1000]","advances":{"1":2000}}}
-    text {"page":[".........",".........","#....#...",".........",".........","........."]}
+    text {"page":["##....##.","##....##.",".........",".........",".........","........."]}
     chromium {"page":[".........",".........","#....#...",".........",".........","........."]}
     firefox {"page":[".........",".........","#....#...",".........",".........","........."]}
   {"draws":"BT /P 4 Tf 0 2 Td (ab) Tj ET","P":{"em":2000,"/FirstChar":"97","/LastChar":"98","/Widths":"[500 1000]","advances":{"1":4000}}}
-    text {"page":[".........",".........","#..#.....",".........",".........","........."]}
+    text {"page":["##..##...","##..##...",".........",".........",".........","........."]}
     chromium {"page":[".........",".........","#..#.....",".........",".........","........."]}
     firefox {"page":[".........",".........","#..#.....",".........",".........","........."]}
 table_109/15
@@ -3381,12 +3411,10 @@ table_111/9
     text {"page":[".........",".........",".........","##.......",".........","........."]}
     chromium {"page":[".........",".........",".........","##.......",".........","........."]}
     firefox {"page":[".........",".........",".........","##.......",".........","........."]}
-  {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 500 d1 0 0 1000 1000 re f endstream"]}
-    chromium {"page":[".........",".........","##.......","##.......",".........","........."]}
-    firefox {"page":[".........",".........",".........","##.......",".........","........."]}
-  {"draws":"BT /T 2 Tf 2 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 0 1000 1000 d1 -500 0 2000 1000 re f endstream"]}
-    chromium {"page":[".........",".........",".####....",".####....",".........","........."]}
-    firefox {"page":[".........",".........","..##.....","..##.....",".........","........."]}
+  {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 500 0 1000 1000 d1 500 0 500 1000 re f endstream"]}
+    text {"page":[".........",".........",".#.......",".#.......",".........","........."]}
+    chromium {"page":[".........",".........",".#.......",".#.......",".........","........."]}
+    firefox {"page":[".........",".........",".#.......",".#.......",".........","........."]}
 table_111/11
   {"draws":"BT /T 2 Tf 0 2 Td (a) Tj ET","T":{"/CharProcs":"<</a 50 0 R>>"},"objects":["<<>> stream 1000 0 0 500 1000 1000 d1 0 500 1000 500 re f endstream"]}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
@@ -3481,7 +3509,6 @@ table_112/5
     text {"page":[".........",".........","##.#.....",".........",".........","........."]}
     chromium {"page":[".........",".........","##.#.....",".........",".........","........."]}
     firefox {"page":[".........",".........","##.#.....",".........",".........","........."]}
-
 9.8.1/4
   {"draws":"BT /C 2 Tf 0 2 Td <0003> Tj ET","C":{"/FontDescriptor":"26 0 R"}}
     text {"page":[".........",".........","##.......",".........",".........","........."]}
@@ -3522,6 +3549,10 @@ table_112/5
     text {"page":[".........",".........","###......","..#......",".........","........."]}
     chromium {"page":[".........",".........","###......","..#......",".........","........."]}
     firefox {"page":[".........",".........","###......","..#......",".........","........."]}
+  {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":null,"descriptor":{"/Flags":"4"},"cmap":{"1 0":{"61":5,"62":6}}}}
+    text {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    chromium {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
+    firefox {"page":[".........",".........","#..#.....","#.#......",".........","........."]}
 9.8.2/2
   {"draws":"BT /S 2 Tf 0 2 Td (ab) Tj ET","S":{"/Encoding":"<</Differences[97/b/a]>>","descriptor":{"/Flags":"4"},"cmap":{"1 0":{"61":3,"62":5}}}}
     text {"page":[".........",".........","###......","..#......",".........","........."]}
