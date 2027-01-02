@@ -52,6 +52,7 @@ test("getHTML with what is no tree", shown(() => named(() => element("p").getHTM
 for (const [parent, text] of [["div", "a<b>b<i>c"], ["table", "<tr><td>x"], ["table", "<td>x"], ["tr", "<td>x<tr><td>y"], ["select", "<option>a<p>b"], ["p", "<p>x"], ["title", "<b>&amp;"], ["textarea", "\n<b>"], ["script", "<b>"], ["template", "<td>x"], ["html", "<p>x"], ["body", "<body a=1>x"], ["br", "x"], ["div", "<!DOCTYPE a><html b=1><head><body c=1>y"]]) {
   test(`innerHTML of ${parent}: ${text.trim()}`, shown(() => { const e = element(parent); e.innerHTML = text; return [e.innerHTML, e.childNodes.length, e.outerHTML]; }));
 }
+for (const text of ["<a b=1 c=2 b=3>x", "<a b b=1>x", "<a b=1 B=2>x", "<a b=1/b>x", "<a b =1 b = 2 c>x", "<a b=1 b='2'/>x"]) test(`an attribute that comes twice: ${text}`, shown(() => { const e = element("div"); e.innerHTML = text; return [e.innerHTML, e.firstChild.attributes.length]; }));
 test("innerHTML of a tree", shown(() => { const [, root] = host({ mode: "open" }); root.innerHTML = "<td>a</td><p>b"; return root.innerHTML; }));
 for (const text of ["<i>1</i><td>2</td>", "", "text", "<!--c-->"]) test(`outerHTML of a child: ${text}`, shown(() => { const e = element("div", {}, "a", element("b"), "c"); e.childNodes[1].outerHTML = text; return [e.innerHTML, e.childNodes.length]; }));
 test("outerHTML without a parent", shown(() => { const e = element("div"); e.outerHTML = "<i>1</i>"; return e.outerHTML; }));

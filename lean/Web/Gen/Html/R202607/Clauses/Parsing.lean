@@ -1130,8 +1130,15 @@ def «SwitchTo» : Alg :=
     quantities := true,
     body := .steps
       [
-        .set 0x01 (.field (.call n%"TheParser" []) n%"state") (.var n%"state"),
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+        .let_ 0x01 n%"parser" (.call n%"TheParser" []),
+        .if_ 0x02
+          (.and
+            [
+              .is (.field (.var n%"parser") n%"state") (.lit (.enum n%"attribute name state")),
+              .not (.is (.var n%"state") (.lit (.enum n%"attribute name state")))])
+          [.perform 0x0200 (.call n%"LeaveTheAttributeNameState" [])] [],
+        .set 0x03 (.field (.var n%"parser") n%"state") (.var n%"state"),
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «AreTheNextCharacters» : Alg :=
   { id := n%"AreTheNextCharacters",

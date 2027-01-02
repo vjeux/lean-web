@@ -422,10 +422,12 @@ prose reconsume: When a state says to reconsume a matched character in a specifi
     perform SwitchTo(state)
     set TheParser().[[reconsume]] = true
 
-helper reconsume: “Switch to the tag open state.”
+helper reconsume: “Switch to the tag open state.” Whoever switches to another state leaves the one before, and something happens when that is the attribute name state.
 
   operation SwitchTo(state)
-    set TheParser().[[state]] = state
+    let parser = TheParser()
+    if parser.[[state]] is ~attribute name state~ and state is not ~attribute name state~ then perform LeaveTheAttributeNameState()
+    set parser.[[state]] = state
 
 helper markup-declaration-open-state: “If the next few characters are”: whether the input goes on with these, in any case where `ignoresCase` is true
 
