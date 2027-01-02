@@ -1,4 +1,4 @@
-import Pdf.Graphics.Machine
+import Pdf.Graphics.Glyph
 
 /-!
 # Text (ISO 32000-2, 9.3 and 9.4)
@@ -45,8 +45,8 @@ def glyphsAt (machine : Machine) (font : Font) (program : Program) (shown : List
       fun (before, texts, machine) one =>
     let base := Matrix.concatenated (Matrix.translation (-one.position.1) (-one.position.2)) machine.renderingMatrix
     let glyph : Option ShownGlyph := match font, one.glyph with
-      -- 9.6.4, 0xb010fa51
-      | .type3 matrix .., some (.inr stream) => some (.content stream (Matrix.concatenated matrix base))
+
+      | .type3 font, some (.inr stream) => some (.content stream (Matrix.concatenated font.matrix base))
       | _, some (.inl glyph) => match program.outline? glyph with
         | .ok path => path.map fun path => .outline (path.transform (Matrix.concatenated program.matrix base))
         | .error stop => some (.unread stop)

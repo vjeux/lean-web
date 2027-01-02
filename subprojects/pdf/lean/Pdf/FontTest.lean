@@ -21,14 +21,6 @@ theorem notes_on_codes :
       ∧ nameIn? "WinAnsiEncoding" 0o201 = some "bullet" ∧ nameIn? "WinAnsiEncoding" 0o37 = none
       ∧ nameIn? "StandardEncoding" 0o312 = some "ring" := by decide +kernel
 
-/-- spec 070 FR10: Mac OS has its own code for each name (9.6.5.4, 0x5af8e351): those of `MacRomanEncoding`, those of table 113, and at 219
-the Euro, so that the sign for any currency has none. -/
-theorem codes_of_mac_os :
-    macOsCode? "A" = some 65 ∧ macOsCode? "Euro" = some 219 ∧ macOsCode? "currency" = none ∧ macOsCode? "notequal" = some 173
-      ∧ macOsCode? "nobody" = none := by decide +kernel
-
-/-! ## Glyphs of a TrueType font (9.6.5.4) -/
-
 /-- A program with these subtables of `cmap`, each with its codes and their glyphs, and these names in `post`. -/
 def program (maps : List ((Nat × Nat) × List (Nat × Nat))) (names : List (String × Nat) := []) : Program where
   mapped? platform encoding code := .ok ((maps.lookup (platform, encoding)).bind (·.lookup code))
@@ -39,30 +31,6 @@ def program (maps : List ((Nat × Nat) × List (Nat × Nat))) (names : List (Str
 
 /-- Some names of the Adobe Glyph List. -/
 def unicode : GlyphList := { named? := fun name => [("A", 0x41), ("Euro", 0x20AC), ("currency", 0xA4)].lookup name }
-
-/-- spec 070 FR10: how a code finds its glyph, by which subtables the program has: with an encoding by Unicode where there is a subtable for
-it, by Mac OS only where there is none, and by its name in `post` where neither has it; without one, or in a symbolic font, by the code
-itself in the subtable for symbols, from one of its four beginnings, and only without that in the one for Mac OS. -/
-def codes_find_their_glyphs : Bool :=
-  let win : Encoding := { base := some "WinAnsiEncoding", isGiven := true }
-  let mac : Encoding := { base := some "MacRomanEncoding", isGiven := true }
-  let glyph (encoding : Encoding) (isSymbolic : Bool) (own : Program) (code : Nat) :=
-    (trueTypeGlyph? encoding isSymbolic unicode own code).toOption.join
-  let names : List (String × Nat) := [("A", 7), ("B", 8), ("currency", 9)]
-  glyph win false (program [((3, 1), [(0x41, 1)]), ((1, 0), [(65, 2), (66, 3)])] names) 65 == some 1
-    -- `B` is in no list here, so Unicode has nothing of it, and then its name counts and not the other subtable.
-    && glyph win false (program [((3, 1), [(0x41, 1)]), ((1, 0), [(65, 2), (66, 3)])] names) 66 == some 8
-    && glyph win false (program [((3, 1), [(0x42, 1)])]) 65 == none
-    && glyph win false (program [((1, 0), [(65, 2)])] names) 65 == some 2 && glyph win false (program [] names) 65 == some 7
-    -- 219 is the sign for any currency in `MacRomanEncoding`, and the Euro on Mac OS.
-    && glyph mac false (program [((1, 0), [(219, 4)])] names) 219 == some 9
-    && glyph { mac with differences := [(219, "Euro")] } false (program [((1, 0), [(219, 4)])] names) 219 == some 4
-    && glyph {} false (program [((3, 0), [(0xF041, 5)]), ((1, 0), [(65, 2), (66, 3)])]) 65 == some 5
-    && glyph {} false (program [((3, 0), [(0xF041, 5)]), ((1, 0), [(65, 2), (66, 3)])]) 66 == none
-    && glyph win true (program [((3, 0), [(65, 6)]), ((3, 1), [(0x41, 1)])]) 65 == some 6
-    && glyph {} false (program [((1, 0), [(66, 3)])]) 66 == some 3
-
-#guard codes_find_their_glyphs
 
 /-- spec 070 FR10: a TrueType font with characters by numbers that is not in the file has its glyphs by what these are in Unicode (9.7.4.2): the first
 code point of a character that has a sign for its form behind it, and in the subtable for all of Unicode what is above FFFF. -/

@@ -48,7 +48,7 @@ def ofFont (place : Place) (characters : List Nat) (name : String) (object : Obj
     | some (.stream own data) => (decoded place own data limits).map some
     | _ => pure none
   let (called, own) : String × Json := match font with
-    | .simple _ name descriptor .. | .composite _ name descriptor .. => (name, ofDescriptor descriptor)
+    | .simple { name, descriptor, .. } | .composite _ name descriptor .. => (name, ofDescriptor descriptor)
     -- One of type 3 can have a descriptor, too, for whoever looks for another font (table 110, 0x84486e42).
     | .type3 .. => ("", if descriptor.isEmpty then .null else
       orStop (fun (one, _) => ofDescriptor one) (Font.descriptorOf place (some (.dictionary descriptor)) limits))

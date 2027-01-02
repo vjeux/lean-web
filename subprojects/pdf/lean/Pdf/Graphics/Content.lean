@@ -311,9 +311,7 @@ def paintObject (context : Context) : (depth budget : Nat) → (machine : Machin
     return ({ painted with marks := .part (.xobject (context.place.identifier? object) entries) isSeen painted.marks.reverse
                                 :: machine.marks }, left)
 
-/-- Paint what a string has shown: outlines, or the streams of a font of type 3, each with the state of now (9.6.4: 0x72afec16, 0x281f34f4,
-0x01e21d8b, 0xba11e637, 0xdc2e70e9, 0x33fb0572; 9.3.6: 0xdfc9bb82, 0xc3d5de61). A glyph that refers to itself, by its own text or by what that paints, has
-nothing in that place (remark 4134, `docs/open-points.md`). -/
+/-- Paint what a string has shown: outlines, or the streams of a font of type 3 (`glyphRun?`). -/
 def paintGlyphs (context : Context) : (depth budget : Nat) → (machine : Machine) → (font : Font) → List ShownGlyph → Except Stop (Machine × Nat)
   | 0, _, _, _, _ => .error (.limit "content streams in each other")
   | depth + 1, budget, machine, font, glyphs => do
@@ -330,15 +328,9 @@ def paintGlyphs (context : Context) : (depth budget : Nat) → (machine : Machin
       -- What is neither painted nor a part of the clip isn't needed.
       | .unread stop => if mode = 3 then return (machine, budget) else throw stop
       | .content stream matrix => do
-        let own := context.place.identifier? stream
-        if mode = 3 || mode = 7 || own.any context.glyphs.contains then return (machine, budget)
-        let .stream entries data := context.place.follow stream | throw (.wrong ⟨0, .font⟩)
-        -- 9.6.4, 0xa73ab9a9
-        let ofFont := match font with | .type3 _ _ _ _ _ resources _ => resources | _ => none
-        let resources := context.glyphResources ((context.place.find? entries "Resources").map fun object => (context.place.follow object).entries) ofFont
-        let inner := { state with matrix }
-        let (marks, left) ← runStream { context with resources, first := inner, glyphs := own.toList ++ context.glyphs } depth budget inner
-            machine.isUncolored (← decoded context.place entries data context.limits)
+        let some own ← glyphRun? context machine font stream matrix | return (machine, budget)
+        let inside := { context with resources := own.resources, first := own.state, glyphs := (context.place.identifier? stream).toList ++ context.glyphs }
+        let (marks, left) ← runStream inside depth budget own.state own.isUncolored own.data
         return ({ machine with marks := marks.reverse ++ machine.marks }, left)
 
 /-- One operator with its operands (7.8.2: 0x1e55a231, 0xca4fc5e7). A text object begins with both matrices as they are in the beginning,
@@ -392,10 +384,7 @@ def step (context : Context) : (depth budget : Nat) → (machine : Machine) → 
       let some space := context.spaceFor shading.space | return (machine, budget)
       return (machine.paint (.object (.shading { shading with space, background := none } machine.state.matrix) .own machine.state.look), budget)
     | "Do", [.name name] => paintObject context depth budget machine (← context.resource "XObject" name)
-    -- Table 111: 0x88b73711, 0xbf513fdb, 0x19f432c6, 0x3b5f44a5, 0x29247de4, 0x1143fc05, 0xcd36f52c, 0xe36ef23f, 0xb882b329, 0x078d3e30,
-    -- 0x50a4521a, 0x0b5f58ba, 0xaa2b510f, 0x853ed881; 9.6.4, 0x7fc9f3ba; table 110, 0x8f2d16ae
-    | "d0", [_, _] => return (machine, budget)
-    | "d1", [_, _, _, _, _, _] => return ({ machine with isUncolored := true }, budget)
+    | "d0", _ | "d1", _ => (·, budget) <$> glyphOperator context machine operator operands
     -- Table 107
     | "Tj", [.string string] => shows machine budget string
     -- 0x0aede9c7, 0x94ef157c, 0x6c1e9a19, 0x6f47b3fd

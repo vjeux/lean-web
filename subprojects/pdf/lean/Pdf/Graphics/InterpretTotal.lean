@@ -430,24 +430,19 @@ theorem budget_le_all (depth : Nat) :
                 · cases hg
               | content stream matrix =>
                 dsimp only at hg
-                by_cases hm : (decide (machine.state.text.mode = 3) || decide (machine.state.text.mode = 7)
-                    || (context.place.identifier? stream).any context.glyphs.contains) = true
-                · simp only [hm, ↓reduceIte, Except.ok.injEq, Prod.mk.injEq] at hg; omega
-                · simp only [hm, Bool.false_eq_true, ↓reduceIte] at hg
-                  cases hst : context.place.follow stream with
-                  | stream entries data =>
-                    simp only [hst] at hg
-                    cases hdec : decoded context.place entries data context.limits with
-                    | error e => simp [hdec] at hg
-                    | ok bytes =>
-                      simp only [hdec] at hg
-                      split at hg
-                      · cases hg
-                      · simp only [Except.ok.injEq, Prod.mk.injEq] at hg
-                        rename_i pair hrun
-                        have hle := ihStream _ (by exact helse) b _ m.isUncolored bytes pair.1 pair.2 hrun
-                        omega
-                  | _ => simp [hst] at hg) glyphs machine budget out left h
+                cases hrunOf : glyphRun? context m font stream matrix with
+                | error e => simp [hrunOf] at hg
+                | ok found =>
+                  cases found with
+                  | none => simp only [hrunOf, Except.ok.injEq, Prod.mk.injEq] at hg; omega
+                  | some own =>
+                    simp only [hrunOf] at hg
+                    split at hg
+                    · cases hg
+                    · simp only [Except.ok.injEq, Prod.mk.injEq] at hg
+                      rename_i pair hrun
+                      have hle := ihStream _ (by exact helse) b _ own.isUncolored own.data pair.1 pair.2 hrun
+                      omega) glyphs machine budget out left h
     · -- step
       intro context helse budget machine operator operands out left h
       rw [step] at h

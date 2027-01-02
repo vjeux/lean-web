@@ -30,7 +30,7 @@ def Font.codes (font : Font) (program : Program) (unicode : Font.GlyphList) : Ex
 has none (9.6.2.2). A font that does not say it has three quarters above its line and one below it (`docs/open-points.md`). -/
 def Font.lineMetrics (font : Font) (program : Program) : Rat × Rat :=
   let descriptor : Descriptor := match font with
-    | .simple _ _ descriptor .. | .composite _ _ descriptor .. => descriptor
+    | .simple { descriptor, .. } | .composite _ _ descriptor .. => descriptor
     | .type3 .. => {}
   let ascent := if 0 < descriptor.ascent then descriptor.ascent / 1000 else if 0 < program.ascent then program.ascent / 1000 else 3 / 4
   let descent := if descriptor.descent < 0 then -descriptor.descent / 1000 else if program.descent < 0 then -program.descent / 1000 else 1 / 4
@@ -48,7 +48,7 @@ box, which files write as `4` (`docs/open-points.md`). Any other character that 
 which other font it would come. -/
 def setText (font : Font) (codes : List (Option String × ByteArray × Rat)) (text : String) : Except Stop (List SetCharacter) :=
   let isOfSigns : Bool := match font with
-    | .simple _ name descriptor .. => descriptor.isSymbolic || name == "ZapfDingbats" || name == "Symbol"
+    | .simple { name, descriptor, .. } => descriptor.isSymbolic || name == "ZapfDingbats" || name == "Symbol"
     | _ => false
   text.toList.mapM fun c =>
     let c := if c == '\t' then ' ' else c

@@ -648,7 +648,7 @@ private def glyphsAtStep (font : Font) (program : Program)
   let base := Matrix.concatenated (Matrix.translation (-one.position.1) (-one.position.2))
     machine.renderingMatrix
   let glyph : Option ShownGlyph := match font, one.glyph with
-    | .type3 matrix .., some (.inr stream) => some (.content stream (Matrix.concatenated matrix base))
+    | .type3 font, some (.inr stream) => some (.content stream (Matrix.concatenated font.matrix base))
     | _, some (.inl glyph) => match program.outline? glyph with
       | .ok path => path.map fun path => .outline (path.transform (Matrix.concatenated program.matrix base))
       | .error stop => some (.unread stop)
@@ -673,8 +673,8 @@ private theorem foldl_glyphsAtStep_acc (font : Font) (program : Program)
   | cons one rest ih =>
     simp only [List.foldl_cons, glyphsAtStep]
     have h1 := ih ((match font, one.glyph with
-      | .type3 matrix .., some (.inr stream) =>
-        some (ShownGlyph.content stream (Matrix.concatenated matrix
+      | .type3 font, some (.inr stream) =>
+        some (ShownGlyph.content stream (Matrix.concatenated font.matrix
           (Matrix.concatenated (Matrix.translation (-one.position.1) (-one.position.2)) m.renderingMatrix)))
       | _, some (.inl glyph) => match program.outline? glyph with
         | .ok path => path.map fun (path : Raster.Path) =>
@@ -686,8 +686,8 @@ private theorem foldl_glyphsAtStep_acc (font : Font) (program : Program)
       (m.moved (advance m.state.text font.isVertical one.isSpace one.advance).1
         (advance m.state.text font.isVertical one.isSpace one.advance).2)
     have h2 := ih ((match font, one.glyph with
-      | .type3 matrix .., some (.inr stream) =>
-        some (ShownGlyph.content stream (Matrix.concatenated matrix
+      | .type3 font, some (.inr stream) =>
+        some (ShownGlyph.content stream (Matrix.concatenated font.matrix
           (Matrix.concatenated (Matrix.translation (-one.position.1) (-one.position.2)) m.renderingMatrix)))
       | _, some (.inl glyph) => match program.outline? glyph with
         | .ok path => path.map fun (path : Raster.Path) =>
@@ -801,13 +801,10 @@ theorem glyphsAt_singleton_texts_and_machine (machine : Machine) (font : Font) (
   simp [glyphsAt]
 
 /-- For a Type 3 glyph stream, `glyphsAt` applies the font matrix composed with shifted `Trm`. -/
-theorem glyphsAt_singleton_type3_content (machine : Machine) (matrix : Transform)
-    (glyphs : Dictionary) (encoding : List (Nat × String)) (firstChar : Nat)
-    (widths : List Rat) (resources : Option Dictionary) (toUnicode : Option CMap)
+theorem glyphsAt_singleton_type3_content (machine : Machine) (font : Type3Font)
     (program : Program) (one : Font.Shown) (stream : Object) (h : one.glyph = some (.inr stream)) :
-    (glyphsAt machine (.type3 matrix glyphs encoding firstChar widths resources toUnicode)
-      program [one]).1 =
-    [.content stream (Matrix.concatenated matrix
+    (glyphsAt machine (.type3 font) program [one]).1 =
+    [.content stream (Matrix.concatenated font.matrix
       (Matrix.concatenated (Matrix.translation (-one.position.1) (-one.position.2))
         machine.renderingMatrix))] := by
   simp [glyphsAt, h]
