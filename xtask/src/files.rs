@@ -58,18 +58,6 @@ pub fn check_repo(repo: &Repo, tree: &Tree) -> Result<Vec<Finding>> {
     let (ported, open) = ports::check(tree, false)?;
     findings.extend(ported);
     open.iter().for_each(|what| println!("open, and no failure: {what}"));
-    let of_generators: BTreeSet<String> = versions
-        .inputs()
-        .filter(|(_, input)| {
-            input.used_by.iter().any(|user| user.starts_with("gen") || user.ends_with("-gen"))
-        })
-        .map(|(name, _)| name.to_string())
-        .collect();
-    let open_inputs = ports::open_inputs(tree)?;
-    open_inputs.iter().for_each(|(input, asked)| {
-        println!("open, and no failure: {input}, which a generator reads: {asked}")
-    });
-    findings.extend(ports::check_inputs(tree, &of_generators, &open_inputs));
     Ok(findings)
 }
 

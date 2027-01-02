@@ -3,13 +3,14 @@
 //! `xtask/ports.toml` lists each module that does, with the program, its version, the files that it follows and the license that the header of each file names. A module whose text names a source
 //! file of a program (`SkScan_AAAPath.cpp`, `cmsgamma.c`, `iccread.rs` in backquotes) and is in no entry is refused, with the entry to write; so is a program without its notice. An entry that says
 //! `open` names what is asked of whom or what is not known: it is said, and fails nothing. Tests, `Gen/` and modules that name only the system's headers (`errno.h`) or our own crates
-//! (`crates/…/src/…`) follow no program. Which files have no link yet is said and refused nowhere, until the modules that were there on Jan 1 2027 have theirs.
+//! (`crates/…/src/…`) follow no program. Which files have no link yet is said, and refused in the directories that the list names as `linked`. A file that Lean is made of is looked at as Lean is.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::{Context as _, Result};
 use serde::Deserialize;
 
+use crate::layout;
 use crate::tree::{Finding, Tree};
 
 /// The list.
@@ -51,9 +52,6 @@ pub struct Ports {
     /// says of it.
     #[serde(default)]
     pub mentions: BTreeMap<String, Mention>,
-    /// Inputs under a license that may not be followed and that a generator reads, each with what is asked of whom: they are said and fail nothing.
-    #[serde(default)]
-    pub open_inputs: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -139,6 +137,61 @@ fn is_looked_at(path: &str) -> bool {
     path.ends_with(".lean") && !path.contains("/Gen/") && !path.contains("/Test/") && !name.ends_with("Test")
 }
 
+/// What is looked at besides, for Lean is made of it: what is transcribed in `spec-data/`, and the sources of the crates that generate. (On Jan 1 2027 six files of the notation followed V8's, and nothing asked for an entry.)
+fn is_made_of(path: &str, generators: &[String]) -> bool {
+    let is_data = layout::part(path).1.starts_with("spec-data/")
+        && (path.ends_with(".notation") || path.ends_with(".txt"));
+    is_data || path.ends_with(".rs") && generators.iter().any(|directory| path.starts_with(directory))
+}
+
+/// The source files that the notation has as clauses: of V8 and of ada, `clause deps/v8/src/objects/value-serializer.cc`.
+fn clauses(text: &str) -> impl Iterator<Item = String> + '_ {
+    let all = text.lines().filter_map(|line| line.strip_prefix("clause ")?.split_whitespace().next());
+    all.filter(|clause| SOURCES.iter().any(|end| clause.ends_with(end))).map(str::to_string)
+}
+
+/// Programs of other projects that do what something of ours does, as a text names them without a file. Who asked one from outside, or says that it does something otherwise, follows nobody; who wrote down what its source does, follows it.
+const PROGRAMS: [&str; 26] = [
+    "libaom",
+    "dav1d",
+    "libjxl",
+    "jxl-rs",
+    "zlib-rs",
+    "mbrotli",
+    "OpenJPEG",
+    "PDFium",
+    "pdf.js",
+    "libvpx",
+    "OpenSSL",
+    "BoringSSL",
+    "NSS",
+    "nghttp2",
+    "c-ares",
+    "simdutf",
+    "simdjson",
+    "skcms",
+    "libpng",
+    "libjpeg-turbo",
+    "libwebp",
+    "FreeType",
+    "HarfBuzz",
+    "skrifa",
+    "undici",
+    "ICU",
+];
+
+/// The programs that a text names, for whoever has to say whether it follows them.
+fn named_programs(text: &str) -> BTreeSet<&'static str> {
+    let ends_a_word = |c: Option<char>| c.is_none_or(|c| !c.is_alphanumeric() && c != '_' && c != '-');
+    let is_named = |name: &str| {
+        let is_a_word = |at: usize| {
+            ends_a_word(text[..at].chars().next_back()) && ends_a_word(text[at + name.len()..].chars().next())
+        };
+        text.match_indices(name).any(|(at, _)| is_a_word(at))
+    };
+    PROGRAMS.into_iter().filter(|name| is_named(name)).collect()
+}
+
 /// What is wrong with the list and with the modules, and what is open; and, if somebody wants these names, which files have no link.
 pub fn check(tree: &Tree, names: bool) -> Result<(Vec<Finding>, Vec<String>)> {
     let ports = Ports::of(tree)?;
@@ -212,8 +265,35 @@ pub fn check(tree: &Tree, names: bool) -> Result<(Vec<Finding>, Vec<String>)> {
         }
         listed.entry(module).or_default().extend(mention.files.iter().map(String::as_str));
     }
-    for (path, text) in tree.files.iter().filter(|(path, _)| is_looked_at(path)) {
-        let named = named_sources(text);
+    let generators = layout::all_crates(tree)?.into_iter().filter(|own| own.metadata.generates.is_some());
+    let generators: Vec<String> = generators.map(|own| own.directory).collect();
+    // A name of a file of ours is that one: `marks.rs` of any crate, or a program in C that lies in the same one.
+    let is_ours = |path: &str, file: &str| {
+        let of_crate = generators.iter().map(String::as_str).find(|directory| path.starts_with(directory));
+        let beside = of_crate.unwrap_or_else(|| path.rsplit_once('/').map_or("", |(directory, _)| directory));
+        let is_it =
+            |own: &String| own.strip_suffix(file).is_some_and(|rest| rest.is_empty() || rest.ends_with('/'));
+        tree.files.keys().any(|own| is_it(own) && (file.ends_with(".rs") || own.starts_with(beside)))
+    };
+    // The programs that are named without a file, each with the modules that do, of which the list says nothing.
+    let mut questions: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+    for (path, text) in &tree.files {
+        let is_lean = is_looked_at(path);
+        if !is_lean && !is_made_of(path, &generators) {
+            continue;
+        }
+        if is_lean && !listed.contains_key(path.as_str()) {
+            named_programs(text)
+                .into_iter()
+                .for_each(|program| questions.entry(program).or_default().push(path));
+        }
+        // The tests of a crate name what they are held to.
+        let program = if path.ends_with(".rs") { text.split("#[cfg(test)]").next() } else { None };
+        let mut named = named_sources(program.unwrap_or(text));
+        if path.ends_with(".notation") {
+            named.extend(clauses(text));
+        }
+        named.retain(|file| is_lean || !is_ours(path, file));
         let own = listed.get(path.as_str());
         let left: Vec<&String> = named
             .iter()
@@ -241,40 +321,19 @@ pub fn check(tree: &Tree, names: bool) -> Result<(Vec<Finding>, Vec<String>)> {
             open.extend(all_without.into_iter().map(of));
         }
     }
-    Ok((found, open))
-}
-
-/// The inputs that the list says are open, with what is asked.
-pub fn open_inputs(tree: &Tree) -> Result<BTreeMap<String, String>> {
-    Ok(Ports::of(tree)?.open_inputs)
-}
-
-/// The inputs of `external.toml` under the LGPL or the GPL, which a generator reads: what it writes is made of their text. Words under the MPL are allowed as data, with their notice (FR14).
-pub fn check_inputs(
-    tree: &Tree,
-    of_generators: &BTreeSet<String>,
-    open: &BTreeMap<String, String>,
-) -> Vec<Finding> {
-    let Some(text) = tree.files.get("external.toml") else { return Vec::new() };
-    let Ok(all) = text.parse::<toml::Table>() else { return Vec::new() };
-    let mut found = Vec::new();
-    for (input, entry) in &all {
-        let Some(versions) = entry.get("versions").and_then(toml::Value::as_table) else { continue };
-        for (version, own) in versions {
-            let license = own.get("license").and_then(toml::Value::as_str).unwrap_or_default();
-            // Words of texts under the MPL are allowed as data (FR14's first part), with their notice; the LGPL and the GPL are not.
-            let is_copyleft = ["LGPL", "GPL"].iter().any(|word| license.contains(word))
-                && !license.contains(" or ")
-                && !license.contains(" OR ");
-            if is_copyleft && of_generators.contains(input) && !open.contains_key(input) {
-                let message = format!(
-                    "{input} {version} is under {license}, and a generator reads it: what it writes is made of its text (spec 003 FR14)"
-                );
-                found.push(Finding::new("external.toml", 0, message));
-            }
+    let asked: BTreeSet<&str> = questions.values().flatten().copied().collect();
+    if !asked.is_empty() {
+        open.push(format!(
+            "{} modules name another program, and {FILE} says nothing of them: does one follow its source (then it gets an entry), or was it asked from outside (then nothing is to be done)? `cargo xtask files --links` names them",
+            asked.len()
+        ));
+        if names {
+            open.extend(
+                questions.iter().map(|(program, modules)| format!("  {program}? {}", modules.join("; "))),
+            );
         }
     }
-    found
+    Ok((found, open))
 }
 
 #[cfg(test)]
@@ -374,6 +433,44 @@ mod tests {
         }
     }
 
+    /// spec 003 FR14: what Lean is made of is looked at like the Lean: a file of the notation, and the source of a generator, where a name of one of our own files is that one. A module that names a program and no file of it is a question for its author, and no fault.
+    #[test]
+    fn what_lean_is_made_of_is_looked_at_too() {
+        let of = |files: &[(&str, &str)]| {
+            let (found, open) = check(&Tree::of(files), true).unwrap();
+            (found.iter().map(|one| one.path.clone()).collect::<Vec<_>>(), open)
+        };
+        let manifest = |name: &str, more: &str| format!("[package]\nname = \"{name}\"\n{more}");
+        let (generates, tests) =
+            (manifest("v8-gen", "[package.metadata.gen]\nwrites = []\n"), manifest("v8-tests", ""));
+        let crates =
+            [("crates/v8-gen/Cargo.toml", &generates[..]), ("crates/v8-tests/Cargo.toml", &tests[..])];
+        let with = |more: &[(&'static str, &'static str)]| of(&[&crates[..], more].concat());
+        let (found, _) = with(&[
+            ("spec-data/node-source/26/v8-data.notation", "# As it is there.\n\nclause deps/v8/src/api.cc\n"),
+            ("spec-data/node-source/26/marks.txt", "1/2 none: `api.cc`, and the clause `marks.rs`\n"),
+            ("crates/v8-tests/src/api.cc", "a program of ours with the same name"),
+            (
+                "crates/v8-gen/src/main.rs",
+                "//! `uloc.cpp`, and `marks.rs` beside it.\n#[cfg(test)]\n// `tests.cc`\n",
+            ),
+            ("crates/v8-gen/src/marks.rs", ""),
+            ("crates/v8-tests/src/main.rs", "//! `driver.cc` of another project.\n"),
+        ]);
+        let at = "spec-data/node-source/26/";
+        assert_eq!(
+            found,
+            ["crates/v8-gen/src/main.rs", &format!("{at}marks.txt"), &format!("{at}v8-data.notation")]
+        );
+        let (found, open) =
+            with(&[("lib/Codecs/Av1.lean", "/-! libaom and dav1d do it so; `dav1d_x` is no name. -/\n")]);
+        assert!(
+            found.is_empty() && open[0].starts_with("1 modules name another program"),
+            "{found:?} {open:?}"
+        );
+        assert_eq!(open[1..], ["  dav1d? lib/Codecs/Av1.lean", "  libaom? lib/Codecs/Av1.lean"]);
+    }
+
     /// spec 003 FR14: a link leads to the file at a commit, or at a tag that has the entry's version in its name; a branch goes on, and what it has tomorrow nobody has converted.
     #[test]
     fn a_link_leads_to_a_revision_that_stays() {
@@ -411,19 +508,5 @@ mod tests {
         ] {
             assert!(!leads(address, version), "{address}");
         }
-    }
-
-    /// spec 003 FR14: an input under a license that may not be followed and that a generator reads is refused; one that may be taken under another license beside it is not.
-    #[test]
-    fn a_generator_reads_no_copyleft() {
-        let toml = "[a]\nused-by = [\"gen\"]\n[a.versions.\"1\"]\nlicense = \"LGPL-2.1\"\n\n[b]\n[b.versions.\"1\"]\nlicense = \"FTL or GPL-2.0-or-later\"\n\n[c]\n[c.versions.\"1\"]\nlicense = \"MPL-2.0\"\n";
-        let tree = Tree::of(&[("external.toml", toml)]);
-        let of = |names: &[&str]| {
-            check_inputs(&tree, &names.iter().map(ToString::to_string).collect(), &BTreeMap::new())
-        };
-        assert_eq!(of(&["a"]).len(), 1);
-        assert!(of(&["b"]).is_empty() && of(&["c"]).is_empty() && of(&[]).is_empty());
-        let asked = [("a".to_string(), "asked vjeux".to_string())].into();
-        assert!(check_inputs(&tree, &["a".to_string()].into(), &asked).is_empty());
     }
 }

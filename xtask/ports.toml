@@ -183,6 +183,15 @@ notice = "spec-data/icu/79.1/LICENSE.md"
 "lean/Intl/Zones/ByIcu.lean" = ["icu4c/source/i18n/zonemeta.cpp"]
 "lean/Intl/Zones/Formatter.lean" = ["icu4c/source/i18n/zonemeta.cpp"]
 "lean/Intl/Zones/Names.lean" = ["icu4c/source/i18n/tzgnames.cpp"]
+"crates/cldr/src/icu_codes.rs" = ["icu4c/source/common/ucurr.cpp", "icu4c/source/common/uloc.cpp", "icu4c/source/common/uloc_tag.cpp"]
+
+[[port]]
+program = "ada"
+version = "4.1.1"
+license = "MIT"
+notice = "spec-data/node-source/26.15.1/LICENSE.md"
+[port.modules]
+"spec-data/node-source/26.15.1/ada.notation" = ["ada.h"]
 
 # No file is named for these modules, for nobody has written down where their rules and numbers come from.
 
@@ -327,6 +336,7 @@ license = "Apache-2.0"
 notice = "subprojects/net/spec-data/openssl/3.5.10/LICENSE.md"
 
 [port.modules]
+"subprojects/crypto/crates/curve-gen/src/lean.rs" = ["crypto/ec/ec_curve.c"]
 "subprojects/crypto/lean/Crypto/Curve/Gen/OpenSsl.lean" = ["crypto/ec/ec_curve.c", "crypto/objects/objects.txt"]
 "subprojects/crypto/lean/Crypto/Rsa/More.lean" = ["crypto/rsa/rsa_x931.c"]
 "subprojects/net/lean/Net/Tls/Advice.lean" = ["ssl/t1_lib.c"]
@@ -444,6 +454,14 @@ notice = "spec-data/v8/14.6.202.34/LICENSE.md"
 "lean/EcmaEngine/V8/Power.lean" = ["src/numbers/ieee754.cc"]
 "lean/Intl/Answers/Services.lean" = ["src/objects/intl-objects.cc"]
 "lean/Intl/Zones/Formatter.lean" = ["src/objects/js-date-time-format.cc"]
+"spec-data/node-source/26.15.1/v8-data.notation" = ["include/v8-data.h", "include/v8-function-callback.h", "include/v8-initialization.h", "include/v8-internal.h", "include/v8-isolate.h", "include/v8-platform.h", "include/v8-primitive.h", "include/v8-profiler.h", "include/v8-template.h", "include/v8-value.h", "wasm-limits.h"]
+"spec-data/node-source/26.15.1/v8-isolate.notation" = ["include/v8-context.h", "include/v8-fast-api-calls.h", "include/v8-initialization.h", "include/v8-isolate.h", "include/v8-microtask-queue.h", "src/builtins/accessors.cc", "src/builtins/builtins-error.cc", "src/execution/isolate.cc"]
+"spec-data/node-source/26.15.1/v8-more.notation" = ["src/api/api.cc", "include/cppgc/persistent.h", "include/libplatform/v8-tracing.h", "include/v8-array-buffer.h", "include/v8-debug.h", "include/v8-inspector.h", "include/v8-isolate.h", "include/v8-local-handle.h", "include/v8-memory-span.h", "include/v8-object.h", "include/v8-primitive.h", "include/v8-profiler.h", "include/v8-snapshot.h", "include/v8-statistics.h", "include/v8-template.h"]
+"spec-data/node-source/26.15.1/v8-scripts.notation" = ["include/v8-callbacks.h", "include/v8-message.h", "include/v8-script.h", "src/execution/isolate.cc"]
+"spec-data/node-source/26.15.1/v8-serializer.notation" = ["include/v8-value-serializer.h", "src/api/api.cc", "src/objects/value-serializer.cc"]
+"spec-data/node-source/26.15.1/v8-templates.notation" = ["include/v8-template.h", "src/api/api-natives.cc", "src/builtins/accessors.cc", "src/builtins/builtins-api.cc", "src/objects/js-objects.cc"]
+"spec-data/node-source/26.15.1/v8-values.notation" = ["include/v8-array-buffer.h", "include/v8-container.h", "include/v8-data.h", "include/v8-exception.h", "include/v8-function.h", "include/v8-object.h", "include/v8-primitive.h", "include/v8-promise.h", "include/v8-typed-array.h", "include/v8-value.h", "src/api/api-inl.h", "src/api/api.cc", "src/execution/isolate.cc", "src/objects/objects.cc"]
+"crates/node-program/src/main.rs" = ["include/v8-callbacks.h", "include/v8-script.h", "include/v8-template.h"]
 
 [[port]]
 program = "webkit"
@@ -508,6 +526,9 @@ notice = "subprojects/images/spec-data/wuffs/0.3.3/LICENSE.md"
 "subprojects/images/lean/Images/Gif/Browser/Chromium.lean" = ["std/gif/decode_gif.wuffs", "std/lzw/decode_lzw.wuffs"]
 
 # Modules that name a source file of a program and follow nothing of it.
+[mentions."crates/node-program/src/main.rs"]
+files = ["src/node_file.cc"]
+why = "an example of how a place in Node's C++ is written"
 [mentions."lean/Intl/Zones/Source.lean"]
 files = ["zic.c"]
 why = "the rule is in the file `NEWS` of the same code (Release 2024a), which the module cites; the code is in the public domain, by its `LICENSE`"
@@ -535,6 +556,9 @@ why = "it names where OpenSSL says the numbers of questions and of errors, and w
 [mentions."lean/NodeHost/Others.lean"]
 files = ["tools/js2c.cc"]
 why = "the same tool"
+[mentions."spec-data/node-source/26.15.1/v8-more.notation"]
+files = ["tools/js2c.cc"]
+why = "it names the tool that puts Node's JavaScript into the program, which stays Node's data"
 [mentions."subprojects/codecs/lean/Codecs/Notation/Noted.lean"]
 files = ["carried.rs"]
 why = "a file of our own crate `codecs-notation`"
@@ -553,11 +577,9 @@ why = "the name of a file that the Rust Reference's rules for modules are about"
 [mentions."subprojects/rust/lean/Rust/Names/Load.lean"]
 files = ["src/lib.rs"]
 why = "the first file of a crate, as the Rust Reference names it"
+[mentions."subprojects/rust/spec-data/rust-reference/1.101.0/marks.txt"]
+files = ["src/a/b.rs", "util.rs", "util/mod.rs"]
+why = "files of examples in the Rust Reference, by whose names its rules find a module"
 [mentions."subprojects/wasm/lean/Wasm/Document.lean"]
 files = ["numerics.rs"]
 why = "a file of our own crate `wasm-gen`"
-
-# Inputs under a license that may not be followed and that a generator reads, each with what is asked of whom.
-[open_inputs]
-
-zig = "its headers of glibc are under LGPL-2.1-or-later, and the generator of C reads them: asked vjeux, Jan 1 2027"
