@@ -4,7 +4,8 @@ import Node.Cpp.Library
 # Stacks of pointers
 
 The `sk_TYPE_…` functions of OpenSSL by their page `DEFINE_STACK_OF(3)`: a list that a program of C++ asks for by its pointer. In memory it is its length, how many pointers there is room for, and where these are. Nobody reads
-that but this file, for the type `OPENSSL_STACK` is only declared in OpenSSL's headers. A stack that is null has no elements, and its length is -1.
+that but this file, for the type `OPENSSL_STACK` is only declared in OpenSSL's headers. A stack that is null has no elements, and its length is -1. What a stack does with an element that is null is from
+[`crypto/stack/stack.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/stack/stack.c).
 -/
 
 namespace NodeHost.Stack
@@ -34,9 +35,9 @@ def value (stack : Ptr) (i : Int32) : M Ptr := do
   if i.toNatClampNeg ≥ (← size stack) then return .null
   load Ptr ((← items stack) +ₚ 8 * i.toNatClampNeg)
 
-/-- `sk_TYPE_push(sk, ptr)`: an element behind the last one. It gives how many there are then, or -1 when `sk` is null. -/
+/-- `sk_TYPE_push(sk, ptr)`: an element behind the last one. It gives how many there are then, or 0 when `sk` is null. -/
 def push (stack p : Ptr) : M Int32 := do
-  if stack == .null then return -1
+  if stack == .null then return 0
   let n ← size stack
   let room := (← load UInt64 (stack +ₚ 8)).toNat
   if n ≥ room then

@@ -106,7 +106,7 @@ def icuApi : OutsideIcu :=
 def opensslApi (asked : Asked) : OutsideOpenssl :=
   Gen.openssl {
     -- OSSL_PROVIDER(3): one provider is there. Legacy algorithms and FIPS are others, which a program of Node only has when an option or the system's configuration loads them.
-    OSSL_PROVIDER_do_all := fun _ f data => asked.compare f Openssl.provider data
+    OSSL_PROVIDER_do_all := fun _ f data => do return if (← asked.compare f Openssl.provider data) == 0 then 0 else 1
     OSSL_PROVIDER_available := fun _ name => return if (← C.pathAt name) == "default" then 1 else 0
     -- It gives how a key is written in PKCS #8 (`ml-kem.output_formats`). The functions that write one say what they take from it.
     OSSL_PROVIDER_add_conf_parameter := fun provider name value => do
@@ -145,8 +145,8 @@ def opensslApi (asked : Asked) : OutsideOpenssl :=
     OPENSSL_INIT_set_config_file_flags := fun _ _ => return ()
     OPENSSL_init_crypto := fun _ _ => return 1
     OPENSSL_init_ssl := fun _ _ => return 1
-    EVP_default_properties_is_fips_enabled := fun _ => return if (← Openssl.library).onlyFips then 1 else 0
-    EVP_default_properties_enable_fips := fun _ n => do Openssl.modifyLibrary fun l => { l with onlyFips := n != 0 }; return 1
+    EVP_default_properties_is_fips_enabled := fun library => do Openssl.Digests.ofProcess library; Openssl.isFipsEnabled
+    EVP_default_properties_enable_fips := fun library on => do Openssl.Digests.ofProcess library; Openssl.enableFips on
     OSSL_INDICATOR_set_callback := fun _ _ => return ()
     -- ERR_get_error(3) and the pages beside it
     ERR_peek_error := Openssl.peek, ERR_peek_last_error := Openssl.peekLast, ERR_get_error := Openssl.next, ERR_clear_error := Openssl.clear, ERR_set_mark := Openssl.mark
@@ -171,8 +171,8 @@ def opensslApi (asked : Asked) : OutsideOpenssl :=
     CRYPTO_realloc := fun p n _ _ => Openssl.changeMemory p n, CRYPTO_free := fun p _ _ => Node.Cpp.free p, CRYPTO_clear_free := fun p n _ _ => Openssl.clearFree p n
     CRYPTO_memcmp := Openssl.compare
     -- OPENSSL_secure_malloc(3)
-    CRYPTO_secure_malloc_init := Openssl.initSecureHeap, CRYPTO_secure_malloc_initialized := Openssl.hasSecureHeap, CRYPTO_secure_allocated := fun _ => return 0
-    CRYPTO_secure_zalloc := fun n _ _ => Openssl.newZeros n, CRYPTO_secure_clear_free := fun p n _ _ => Openssl.clearFree p n
+    CRYPTO_secure_malloc_init := Openssl.initSecureHeap, CRYPTO_secure_malloc_initialized := Openssl.hasSecureHeap, CRYPTO_secure_allocated := Openssl.isSecure
+    CRYPTO_secure_zalloc := fun n _ _ => Openssl.newSecure n, CRYPTO_secure_clear_free := fun p n _ _ => Openssl.secureClearFree p n, CRYPTO_secure_used := Openssl.secureUsed
     OPENSSL_cleanse := fun p n => Node.Cpp.zero n.toNat p
     -- SSL_COMP_get_compression_methods(3): none.
     SSL_COMP_get_compression_methods := Stack.new

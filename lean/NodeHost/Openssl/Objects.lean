@@ -19,27 +19,27 @@ def find (n : Int32) : M (Option Gen.Object) := do
   | some own => return some own
   | none => raise ofObjects unknownNumber; return none
 
-/-- `OBJ_nid2obj()` -/
+/-- `OBJ_nid2obj(3)` -/
 def ofNumber (n : Int32) : M Ptr := do match ← find n with
   | some own => return constant object own.nid
   | none => return .null
-/-- `OBJ_nid2sn()` -/
+/-- `OBJ_nid2sn(3)` -/
 def shortName (n : Int32) : M Ptr := do match ← find n with
   | some own => textOf own.short
   | none => return .null
-/-- `OBJ_nid2ln()` -/
+/-- `OBJ_nid2ln(3)` -/
 def longName (n : Int32) : M Ptr := do match ← find n with
   | some own => textOf own.long
   | none => return .null
-/-- `OBJ_sn2nid()`: 0 for a name that nothing has, without an error. -/
-def ofShortName (name : Ptr) : M Int32 := do return Int32.ofNat (((objectsByShort[← C.pathAt name]?).map (·.nid)).getD 0)
+/-- `OBJ_sn2nid(3)`: 0 for a name that nothing has, without an error. -/
+def ofShortName (name : Ptr) : M Int32 := return Int32.ofNat (numberOf (← C.pathAt name))
 
 /-- The object that a pointer leads to. -/
 def objectAt (p : Ptr) : M Gen.Object := match constant? object p with
   | some n => return (objectsByNumber[n]?).getD default
   | none => missing "an object of OpenSSL without a number"
 
-/-- `OBJ_obj2nid()` -/
+/-- `OBJ_obj2nid(3)` -/
 def number (p : Ptr) : M Int32 := if p == .null then return 0 else return Int32.ofNat (← objectAt p).nid
 
 /-- The octets of an identifier (X.690, 8.19). -/
@@ -47,10 +47,10 @@ def octetsOf (arcs : List Nat) : ByteArray := match arcs with
   | x :: y :: rest => rest.foldl (fun bytes arc => bytes ++ Crypto.Der.subidentifier arc) (Crypto.Der.subidentifier (40 * x + y))
   | _ => .empty
 
-/-- `OBJ_length()` -/
+/-- `OBJ_length(3)` -/
 def length (p : Ptr) : M UInt64 := do return UInt64.ofNat (octetsOf (← objectAt p).arcs).size
 
-/-- `OBJ_obj2txt()`: how long the text is, and as much of it as there is room for. An object without an identifier has no text. -/
+/-- `OBJ_obj2txt(3)`: how long the text is, and as much of it as there is room for. An object without an identifier has no text. -/
 def text (to_ : Ptr) (size : Int32) (p : Ptr) (onlyNumbers : Int32) : M Int32 := do
   let own ← if p == .null then pure default else objectAt p
   let whole := if own.arcs.isEmpty then "" else if onlyNumbers == 0 then own.long else dotted own.arcs

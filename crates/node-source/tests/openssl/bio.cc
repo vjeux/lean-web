@@ -63,6 +63,69 @@ void Memory() {
   End();
 }
 
+// Where one reads from, how much room it takes, and one that gets the memory of another one.
+void Places() {
+  for (bool isOnlyRead : {false, true}) {
+    S("places");
+    BIO* bio = isOnlyRead ? BIO_new_mem_buf("0123456789", -1) : BIO_new(BIO_s_mem());
+    if (!isOnlyRead) N(BIO_write(bio, "0123456789", 10));
+    for (int at : {3, 0, 10, 11, -1, 7, 2}) {
+      N(BIO_seek(bio, at));
+      N(BIO_tell(bio));
+      N(BIO_pending(bio));
+      N(BIO_eof(bio));
+    }
+    End();
+    char* data = nullptr;
+    N(BIO_get_mem_data(bio, &data));
+    Bytes(reinterpret_cast<const unsigned char*>(data), 8);
+    State(bio);
+    N(BIO_tell(bio));
+    End();
+    N(BIO_seek(bio, 5));
+    N(BIO_write(bio, "x", 1));
+    State(bio);
+    BIO_set_flags(bio, BIO_FLAGS_NONCLEAR_RST);
+    N(BIO_seek(bio, 2));
+    N(BIO_reset(bio));
+    State(bio);
+    End();
+    BIO_free_all(bio);
+  }
+  S("room");
+  BIO* bio = BIO_new(BIO_s_mem());
+  BUF_MEM* memory = nullptr;
+  N(BIO_reset(bio));
+  N(BIO_get_mem_ptr(bio, nullptr));
+  N(BIO_get_mem_ptr(bio, &memory));
+  N(memory->max);
+  N(memory->data == nullptr);
+  char text[300];
+  memset(text, 't', sizeof text);
+  char* last = nullptr;
+  for (int n : {1, 1, 2, 3, 1, 50, 20, 300, 5}) {
+    N(BIO_write(bio, text, n));
+    N(memory->length);
+    N(memory->max);
+    N(memory->data == last);
+    last = memory->data;
+  }
+  N(BIO_write(bio, nullptr, 3));
+  N(BIO_write(bio, nullptr, 0));
+  End();
+  BIO* other = BIO_new(BIO_s_mem());
+  N(BIO_write(other, "gone", 4));
+  N(BIO_set_mem_buf(other, memory, BIO_NOCLOSE));
+  N(BIO_get_close(other));
+  N(BIO_pending(other));
+  N(BIO_seek(other, 380));
+  State(other);
+  BIO_free_all(other);
+  N(memory->length);
+  BIO_free_all(bio);
+  End();
+}
+
 // A kind of our own, which notes what it is asked for.
 int Create(BIO* bio) {
   S("create");
@@ -74,6 +137,7 @@ int Create(BIO* bio) {
   return 1;
 }
 int Refuse(BIO*) { return 0; }
+int Odd(BIO*) { return -1; }
 int Destroy(BIO* bio) {
   S("destroy");
   N(BIO_get_data(bio) == bio);
@@ -127,6 +191,14 @@ void Own() {
   N(BIO_meth_set_create(kind, Refuse));
   N(BIO_new(kind) == nullptr);
   End();
+  N(BIO_meth_set_create(kind, Odd));
+  bio = BIO_new(kind);
+  N(bio == nullptr);
+  N(BIO_get_init(bio));
+  N(BIO_write(bio, "abc", 3));
+  BIO_set_data(bio, bio);
+  BIO_free_all(bio);
+  End();
   N(BIO_meth_set_create(kind, Create));
   bio = BIO_new(kind);
   N(BIO_write(bio, "abc", 3));
@@ -160,11 +232,24 @@ void Print() {
   N(BIO_eof(bio));
   N(BIO_flush(bio));
   N(BIO_reset(bio) == 0);
+  N(BIO_tell(bio));
+  N(BIO_seek(bio, 3));
+  N(BIO_ctrl(bio, 12345, 0, nullptr));
+  FILE* own = nullptr;
+  N(BIO_get_fp(bio, &own));
+  N(own == stdout);
+  N(BIO_set_fp(bio, stderr, 7));
+  N(BIO_get_close(bio));
+  N(BIO_get_fp(bio, &own));
+  N(own == stderr);
+  N(BIO_set_close(bio, BIO_NOCLOSE));
   BIO_free_all(bio);
   End();
   S("none");
-  N(BIO_new_file("/nowhere/at/all", "r") == nullptr);
-  End();
+  for (const char* mode : {"r", "w", "a+", "rb", "q", ""}) {
+    N(BIO_new_file("/nowhere/at/all", mode) == nullptr);
+    End();
+  }
   S("filters");
   N(BIO_f_zlib() == nullptr);
   N(BIO_f_brotli() == nullptr);
@@ -177,6 +262,7 @@ void Print() {
 
 void calls() {
   Memory();
+  Places();
   Own();
   Print();
 }

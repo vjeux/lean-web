@@ -71,18 +71,20 @@ deriving Repr, Inhabited
 /-- A parameter that an algorithm takes: its name, the number of its type and how many bytes it has (`OSSL_PARAM(3)`). -/
 abbrev Setting := String × Nat × Nat
 
-/-- A digest of the provider: its names, the sizes of a block and of what comes out, its flags `PROV_DIGEST_FLAG_…`, and what a context takes. -/
+/-- A digest of the provider: its names, its properties, the sizes of a block and of what comes out, its flags `PROV_DIGEST_FLAG_…`, and what a context takes. -/
 structure Digest where
   names : List String
+  properties : String
   blockSize : Nat
   size : Nat
   flags : Nat
   settings : List Setting
 deriving Repr, Inhabited
 
-/-- A cipher of the provider: its names, its mode `EVP_CIPH_…_MODE`, its flags `PROV_CIPHER_FLAG_…`, the bits of a key, a block and a vector, whether a function of its own takes a whole text, and what a context takes. -/
+/-- A cipher of the provider: its names, its properties, its mode `EVP_CIPH_…_MODE`, its flags `PROV_CIPHER_FLAG_…`, the bits of a key, a block and a vector, whether a function of its own takes a whole text, and what a context takes. -/
 structure Cipher where
   names : List String
+  properties : String
   mode : Nat
   flags : Nat
   keyBits : Nat
@@ -92,24 +94,19 @@ structure Cipher where
   settings : List Setting
 deriving Repr, Inhabited
 
-/-- Another algorithm of the provider: its names, and what a context takes. -/
+/-- Another algorithm of the provider: its names, its properties, and what a context takes. What reads or writes keys has the names of the keys, and its properties say from what or to what. -/
 structure Algorithm where
-  names : List String
-  settings : List Setting
-deriving Repr, Inhabited
-
-/-- A kind of key of the provider: its names, what a key takes, and what the making of one takes. -/
-structure KeyKind where
-  names : List String
-  settings : List Setting
-  forNew : List Setting
-deriving Repr, Inhabited
-
-/-- What reads or writes keys in the provider: the names of the keys, its properties, which say from what or to what, and what a context takes. -/
-structure Coder where
   names : List String
   properties : String
   settings : List Setting
+deriving Repr, Inhabited
+
+/-- A kind of key of the provider: its names, its properties, what a key takes, and what the making of one takes. -/
+structure KeyKind where
+  names : List String
+  properties : String
+  settings : List Setting
+  forNew : List Setting
 deriving Repr, Inhabited
 
 /-- A curve: its number, what is said of it, and NIST's name for it if it has one. -/
@@ -130,7 +127,7 @@ fn added(all: &[Added]) -> Vec<String> {
 }
 
 fn provided(kind: &str, own: &Provided) -> Result<String> {
-    let (all, takes) = (names(&own.names), settings(&own.takes));
+    let (all, takes) = (format!("{}, {}", names(&own.names), quoted(&own.properties)), settings(&own.takes));
     Ok(match (kind, &own.says[..]) {
         ("digest", [block, size, flags]) => format!("⟨{all}, {block}, {size}, {flags}, {takes}⟩"),
         ("cipher", [says @ .., whole]) if says.len() == 5 => {
@@ -138,7 +135,7 @@ fn provided(kind: &str, own: &Provided) -> Result<String> {
         }
         ("digest" | "cipher", says) => bail!("{all} says {says:?} of itself"),
         ("key", _) => format!("⟨{all}, {takes}, {}⟩", settings(&own.takes_for_new)),
-        ("decoder" | "encoder" | "store", _) => format!("⟨{all}, {}, {takes}⟩", quoted(&own.properties)),
+
         _ => format!("⟨{all}, {takes}⟩"),
     })
 }
@@ -155,9 +152,9 @@ const PROVIDED: [(&str, &str, &str, &str, &str); 13] = [
     ("signature", "signatures", "Algorithm", "deflt_signature", "The signatures"),
     ("encryption", "encryptions", "Algorithm", "deflt_asym_cipher", "The ciphers with a public key"),
     ("encapsulation", "encapsulations", "Algorithm", "deflt_asym_kem", "The key encapsulations"),
-    ("decoder", "decoders", "Coder", "deflt_decoder", "What reads keys"),
-    ("encoder", "encoders", "Coder", "deflt_encoder", "What writes keys"),
-    ("store", "stores", "Coder", "deflt_store", "What opens an address"),
+    ("decoder", "decoders", "Algorithm", "deflt_decoder", "What reads keys"),
+    ("encoder", "encoders", "Algorithm", "deflt_encoder", "What writes keys"),
+    ("store", "stores", "Algorithm", "deflt_store", "What opens an address"),
 ];
 
 /// The modules, by their names. `at` is the address of the library's files at the pinned commit.
@@ -366,16 +363,25 @@ mod tests {
             ),
             (names, "def nullCipher : OlderCipher := ⟨0, 1, 0, 0, 0⟩"),
             (names, "  ⟨6, 6, 4, some \"RSA\"⟩,\n  ⟨19, 6, 1, none⟩]"),
-            (names, "def digests : List Digest := [\n  ⟨[\"A\", \"1.2\"], 64, 20, 1, [(\"key\", 5, 0)]⟩]"),
             (
                 names,
-                "def ciphers : List Cipher := [\n  ⟨[\"A\", \"1.2\"], 2, 4, 128, 64, 32, true, [(\"key\", 5, 0)]⟩]",
+                "def digests : List Digest := [\n  ⟨[\"A\", \"1.2\"], \"provider=default\", 64, 20, 1, [(\"key\", 5, 0)]⟩]",
             ),
-            (names, "def macs : List Algorithm := [\n  ⟨[\"A\", \"1.2\"], [(\"key\", 5, 0)]⟩]"),
-            (names, "def keys : List KeyKind := [\n  ⟨[\"A\", \"1.2\"], [(\"key\", 5, 0)], []⟩]"),
             (
                 names,
-                "def stores : List Coder := [\n  ⟨[\"A\", \"1.2\"], \"provider=default\", [(\"key\", 5, 0)]⟩]",
+                "def ciphers : List Cipher := [\n  ⟨[\"A\", \"1.2\"], \"provider=default\", 2, 4, 128, 64, 32, true, [(\"key\", 5, 0)]⟩]",
+            ),
+            (
+                names,
+                "def macs : List Algorithm := [\n  ⟨[\"A\", \"1.2\"], \"provider=default\", [(\"key\", 5, 0)]⟩]",
+            ),
+            (
+                names,
+                "def keys : List KeyKind := [\n  ⟨[\"A\", \"1.2\"], \"provider=default\", [(\"key\", 5, 0)], []⟩]",
+            ),
+            (
+                names,
+                "def stores : List Algorithm := [\n  ⟨[\"A\", \"1.2\"], \"provider=default\", [(\"key\", 5, 0)]⟩]",
             ),
             (names, "⟨704, \"a\\n\\tcurve\", none⟩"),
             (

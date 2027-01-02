@@ -352,8 +352,15 @@ notice = "spec-data/openssl/3.5.10/LICENSE.md"
 [port.modules]
 "lean/NodeHost/Gen/OpensslErrors.lean" = ["crypto/err/err.c", "crypto/err/err_all.c", "crypto/x509/x509_txt.c"]
 "lean/NodeHost/Gen/OpensslNames.lean" = ["crypto/asn1/standard_methods.h", "crypto/ec/ec_curve.c", "crypto/evp/c_allc.c", "crypto/evp/c_alld.c", "crypto/evp/e_null.c", "crypto/evp/ec_support.c", "crypto/evp/m_null.c", "crypto/objects/obj_mac.num", "crypto/objects/objects.txt", "providers/defltprov.c"]
-"lean/NodeHost/Openssl/Basic.lean" = ["crypto/evp/names.c"]
-"lean/NodeHost/Openssl/Names.lean" = ["crypto/core_fetch.c", "crypto/core_namemap.c", "crypto/evp/digest.c", "crypto/evp/evp_enc.c", "crypto/evp/evp_lib.c", "crypto/evp/names.c", "crypto/init.c", "crypto/lhash/lhash.c", "crypto/objects/o_names.c"]
+"lean/NodeHost/Openssl/Basic.lean" = ["crypto/err/err.c", "crypto/err/err_blocks.c", "crypto/err/err_local.h", "crypto/err/err_prn.c", "crypto/evp/evp_fetch.c", "crypto/evp/names.c", "crypto/property/property.c"]
+"lean/NodeHost/Openssl/Bio.lean" = ["crypto/bio/bio_lib.c", "crypto/bio/bio_meth.c", "crypto/bio/bss_file.c", "crypto/bio/bss_mem.c", "crypto/buffer/buffer.c"]
+"lean/NodeHost/Openssl/Digests.lean" = ["crypto/evp/digest.c", "crypto/evp/evp_fetch.c", "crypto/evp/evp_lib.c", "crypto/evp/names.c", "crypto/hmac/hmac.c", "providers/implementations/digests/blake2_prov.c", "providers/implementations/digests/null_prov.c", "providers/implementations/digests/sha3_prov.c", "providers/implementations/include/prov/digestcommon.h"]
+"lean/NodeHost/Openssl/Memory.lean" = ["crypto/mem.c", "crypto/mem_sec.c", "crypto/o_str.c", "crypto/x86_64cpuid.pl"]
+"lean/NodeHost/Openssl/Names.lean" = ["crypto/bsearch.c", "crypto/core_fetch.c", "crypto/core_namemap.c", "crypto/evp/digest.c", "crypto/evp/evp_enc.c", "crypto/evp/evp_lib.c", "crypto/evp/names.c", "crypto/init.c", "crypto/lhash/lhash.c", "crypto/objects/o_names.c", "crypto/objects/obj_dat.pl"]
+"lean/NodeHost/Openssl/Property.lean" = ["crypto/property/property.c", "crypto/property/property_parse.c", "include/internal/propertyerr.h"]
+"lean/NodeHost/Openssl/SecureHeap.lean" = ["crypto/mem_sec.c"]
+"lean/NodeHost/Openssl/Types.lean" = ["crypto/evp/evp_local.h"]
+"lean/NodeHost/Stack.lean" = ["crypto/stack/stack.c"]
 
 [[port]]
 program = "glibc"

@@ -38,7 +38,7 @@ def provided (what : String) (kind : Kind) (cells : Nat → List String) : List 
 def ofAlgorithm (all : List Gen.Algorithm) (i : Nat) : List String := match all[i]? with
   | some own => [own.names.headD "", settings own.settings]
   | none => []
-def ofCoder (all : List Gen.Coder) (i : Nat) : List String := match all[i]? with
+def ofCoder (all : List Gen.Algorithm) (i : Nat) : List String := match all[i]? with
   | some own => [own.properties, settings own.settings]
   | none => []
 

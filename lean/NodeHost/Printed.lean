@@ -39,9 +39,11 @@ def printed (variables : Store) (back : OutsideC → OutsideOpenssl → Asked) (
     modifyKernel fun k => { k with stdout := out, stderr := err }
     calls there.1 there.2
   let world : World := { inner := { store := Js.empty, agent := 0, contexts := [], handles := #[], blocks := [], weak := [], kernel := { files } } }
-  let text (w : World) : String := .ofList (w.inner.kernel.effects.reverse.flatMap fun
-    | .write .stdout bytes => bytes.toList.map fun b => Char.ofNat b.toNat
-    | _ => [])
+  let text (w : World) : String :=
+    let bytes := w.inner.kernel.effects.reverse.foldl (init := ByteArray.empty) fun all effect => match effect with
+      | .write .stdout bytes => all ++ bytes
+      | _ => all
+    (String.fromUTF8? bytes).getD "no UTF-8\n"
   match program ⟨variables, world⟩ with
   | .ok _ s => lines (text s.world)
   | .error why s => lines (text s.world) ++ [s!"{repr why}"]

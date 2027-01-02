@@ -27,10 +27,11 @@ int Error(const char* line, size_t size, void*) {
   return 1;
 }
 
-// The end of a line: the errors that are there, the earliest first. Then there are none.
+// The end of a line: the errors that are there, the earliest first. Then there are none. Whoever reads the lines has this one also when the process ends in the next one.
 void End() {
   ERR_print_errors_cb(Error, nullptr);
   printf("\n");
+  fflush(stdout);
 }
 
 }  // namespace

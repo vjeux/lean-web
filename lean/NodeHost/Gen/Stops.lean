@@ -986,6 +986,7 @@ structure GivenOpenssl where
   CRYPTO_secure_clear_free : Ptr → UInt64 → Ptr → Int32 → M Unit
   CRYPTO_secure_malloc_init : UInt64 → UInt64 → M Int32
   CRYPTO_secure_malloc_initialized : M Int32
+  CRYPTO_secure_used : M UInt64
   CRYPTO_secure_zalloc : UInt64 → Ptr → Int32 → M Ptr
   CRYPTO_zalloc : UInt64 → Ptr → Int32 → M Ptr
   ENGINE_load_builtin_engines : M Unit
@@ -1210,7 +1211,7 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   CRYPTO_secure_clear_free := there.CRYPTO_secure_clear_free
   CRYPTO_secure_malloc_init := there.CRYPTO_secure_malloc_init
   CRYPTO_secure_malloc_initialized := there.CRYPTO_secure_malloc_initialized
-  CRYPTO_secure_used := missing "CRYPTO_secure_used"
+  CRYPTO_secure_used := there.CRYPTO_secure_used
   CRYPTO_secure_zalloc := there.CRYPTO_secure_zalloc
   CRYPTO_zalloc := there.CRYPTO_zalloc
   ECDSA_SIG_free := fun _ => missing "ECDSA_SIG_free"

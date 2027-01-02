@@ -1,31 +1,31 @@
 import Crypto.Mac.Hmac
-import NodeHost.Openssl.Basic
+import NodeHost.Openssl.Memory
 
 /-!
 # OpenSSL's digests
 
-`EVP_DigestInit(3)` and `HMAC(3)` over the hash functions of `Crypto`. A digest is known in two ways: by the older functions, which have a table of names (`EVP_get_digestbyname`), and from the provider (`EVP_MD_fetch`). An older
-one leads to the provider's of the same name once it is used. What no page says is in the lines of `NodeHost.Calls.DigestsTest`: what a context does before its beginning and after its end, and what each digest makes of a length that is
-not its own.
+`EVP_DigestInit(3)` and `HMAC(3)` over the hash functions of `Crypto`. A digest is known in two ways: by the older functions, which have a table of names (`EVP_get_digestbyname(3)`), and from the provider (`EVP_MD_fetch(3)`). An
+older one leads to the provider's of the same name once it is used. What the pages leave open is from the library's own files: what a context does in [`crypto/evp/digest.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/digest.c), what a digest says of itself in
+[`crypto/evp/evp_lib.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/evp_lib.c), and what each digest makes of a length in `providers/implementations/digests/`. `NodeHost.Calls.DigestsTest` holds it to the release.
 -/
 
 namespace NodeHost.Openssl.Digests
 
-open Node.Cpp (M Ptr load store missing)
+open Node.Cpp (M Ptr load store missing undefined)
 
 /-! ## What they compute -/
 
-/-- How a digest gives its bytes. They differ when somebody asks for another length than its own (`EVP_DigestFinalXOF`). -/
+/-- How a digest gives its bytes, which shows when somebody asks for another length than its own (`EVP_DigestFinalXOF(3)`). -/
 inductive Function where
-  /-- One over words in blocks: nothing for a length that is too short. -/
+  /-- One over words in blocks ([`digestcommon.h`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/providers/implementations/include/prov/digestcommon.h)): nothing for a length that is too short. -/
   | blocks (own : Crypto.Hash)
-  /-- A sponge with a length of its own: the whole digest for any length, and nothing for none. -/
+  /-- A sponge with a length of its own ([`sha3_prov.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/providers/implementations/digests/sha3_prov.c)): the whole digest for any length, and nothing for none. -/
   | sponge (own : Crypto.Hash)
-  /-- BLAKE2: a length that is too short is an error of the provider. -/
+  /-- BLAKE2 ([`blake2_prov.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/providers/implementations/digests/blake2_prov.c)): nothing for no length, and an error for one that is too short. -/
   | blake (own : Crypto.Hash)
   /-- As many bytes as somebody asks for (FIPS 202, 6.2; SP 800-185, 3.3): the rate and the bits behind the message. -/
   | extendable (rate : Nat) (suffix : Crypto.Sha3.Suffix)
-  /-- No bytes at all. -/
+  /-- No bytes at all ([`null_prov.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/providers/implementations/digests/null_prov.c)). -/
   | nothing
 
 /-- The digests of the provider by their names there (`OSSL_PROVIDER-default(7)`, "Hashing Algorithms / Message Digests"). -/
@@ -42,31 +42,55 @@ structure Provided where
   function : Option Function
 
 def provided : Array Provided := digests.map fun own => { says := own, function := functions.lookup own.name }
-
-/-- Its flag `EVP_MD_FLAG_XOF`: it gives as many bytes as somebody asks for. -/
-def isExtendable (own : Digest) : Bool := own.flags / 2 % 2 == 1
+def saidAt (i : Nat) : Digest := ((provided[i]?).map (·.says)).getD default
+def functionAt (i : Nat) : M Function := match provided[i]? with
+  | some { function := some function, .. } => return function
+  | some { says, .. } => missing s!"the digest {says.name}"
+  | none => undefined "a digest that is none"
 
 /-- The hash function that a digest is by itself, if it has a length of its own. -/
 def Function.hash? : Function → Option Crypto.Hash
   | .blocks own | .sponge own | .blake own => some own
   | .extendable .. | .nothing => none
+/-- Whether a context says how long its digest is, and not the digest: `get_ctx_params` of SHAKE and BLAKE2. -/
+def Function.saysLength : Function → Bool
+  | .blake _ | .extendable .. => true
+  | _ => false
 
-/-! ## The older names -/
+/-- The function of a digest for its end, `OSSL_FUNC_digest_final` of provider-digest(7), with a place for `room` bytes: whether all went well, the bytes, and how many it says that there are. -/
+def Function.end_ (function : Function) (state : HashState) (room : Nat) : M (Bool × ByteArray × Nat) := do
+  let message := state.message
+  match function with
+  | .blocks hash => return if room < hash.outputSize then (false, .empty, 0) else (true, hash.digest message, hash.outputSize)
+  | .sponge hash => return (true, if room = 0 then .empty else hash.digest message, hash.outputSize)
+  | .blake hash =>
+    if 0 < room && room < hash.outputSize then
+      raise ofProvider 218  -- `PROV_R_INVALID_DIGEST_SIZE`
+      return (false, .empty, hash.outputSize)
+    return (true, if room = 0 then .empty else hash.digest message, hash.outputSize)
+  | .extendable rate suffix => match state.length with
+    | none =>
+      raise ofProvider 166  -- `PROV_R_INVALID_DIGEST_LENGTH`
+      return (false, .empty, 0)
+    | some n => return (true, if room = 0 then .empty else Crypto.Sha3.keccak rate suffix message (8 * message.size) (8 * n), n)
+  | .nothing => return (true, .empty, 0)
 
-/-- What the library adds when it begins, where a name that leads to another one is no digest, and behind it `EVP_md_null()`. -/
+/-! ## The older ones -/
+
+/-- What the library adds when it begins, where a name that leads to another one is no digest, and behind it `EVP_md_null(3)`. -/
 def older : Array (Option Digest) := (Gen.addedDigests.map fun
   | .method own => some (ofOlderDigest own)
   | .alias .. => none).toArray.push (some (ofOlderDigest Gen.nullDigest))
 
-/-- `EVP_get_digestbyname()` -/
+/-- `EVP_get_digestbyname(3)` -/
 def byName (name : Ptr) : M Ptr := do match ← olderBy .digest olderDigestPlaces (← C.pathAt name) with
   | some i => return constant olderDigest i
   | none => return .null
 
-/-- `EVP_sha256()` and its like: an older one by its name, and by no name `EVP_md_null()`. -/
+/-- `EVP_sha256(3)` and its like: an older one by its name, and by no name `EVP_md_null(3)`. -/
 def named (name : String) : Ptr := constant olderDigest (if name.isEmpty then older.size - 1 else (placeBy olderDigestPlaces name).getD 0)
 
-/-- `EVP_MD_do_all_sorted()`: a name that leads to another one comes without a digest, and with the other one. -/
+/-- `EVP_MD_do_all_sorted` in [`crypto/evp/names.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/names.c): a name that leads to another one comes without a digest, and with the other one. -/
 def allByName (call : (f own from_ to_ data : Ptr) → M Unit) (f data : Ptr) : M Unit := do
   for own in olderInOrder .digest do
     let from_ ← textOf own.name
@@ -76,180 +100,186 @@ def allByName (call : (f own from_ to_ data : Ptr) → M Unit) (f data : Ptr) : 
 
 /-! ## From the provider -/
 
-/-- `EVP_MD_fetch()`: nobody gives one back, for it is always the same. -/
-def fetch (_library name query : Ptr) : M Ptr := do
+/-- The library that somebody means: the one of the process, for Node makes no other. -/
+def ofProcess (library : Ptr) : M Unit := if library == .null then pure () else missing "a library context of its own"
+
+/-- `EVP_MD_fetch(3)`: nobody gives one back, for it is always the same. -/
+def fetch (library name query : Ptr) : M Ptr := do
+  ofProcess library
   match ← Openssl.fetch .digest (← C.pathAt name) (← if query == .null then pure none else some <$> C.pathAt query) with
   | some i => return constant providedDigest i
   | none => return .null
 
-/-- `EVP_MD_do_all_provided()` -/
-def allProvided (call : (f own data : Ptr) → M Unit) (_library f data : Ptr) : M Unit := do
+/-- `EVP_MD_do_all_provided(3)` -/
+def allProvided (call : (f own data : Ptr) → M Unit) (library f data : Ptr) : M Unit := do
+  ofProcess library
   for i in ← inOrder .digest do call f (constant providedDigest i) data
 
 /-! ## What they say of themselves -/
 
-def says (own : Ptr) : Option Digest := match constant? olderDigest own with
+/-- What a pointer leads to, if it is a digest. -/
+def says? (own : Ptr) : Option Digest := match constant? olderDigest own with
   | some i => (older[i]?).join
-  | none => (constant? providedDigest own).bind fun i => (provided[i]?).map (·.says)
+  | none => (constant? providedDigest own).map saidAt
+def says (own : Ptr) : M Digest := match says? own with
+  | some says => return says
+  | none => undefined "a digest that is none"
 
-/-- The reason `EVP_R_MESSAGE_DIGEST_IS_NULL`. -/
-def isNull : Nat := 159
-
-/-- `EVP_MD_get_size()` -/
-def size (own : Ptr) : M Int32 := do match says own with
-  | some says => return Int32.ofNat says.size
-  | none => raise ofDigests isNull; return -1
-/-- `EVP_MD_get_type()` -/
-def type (own : Ptr) : M Int32 := return ((says own).map fun says => Int32.ofNat says.nid).getD 0
-/-- `EVP_MD_get_flags()` -/
-def flags (own : Ptr) : M UInt64 := return ((says own).map fun says => UInt64.ofNat says.flags).getD 0
-/-- `EVP_MD_get0_name()` -/
-def name (own : Ptr) : M Ptr := match says own with
-  | some says => textOf says.name
-  | none => return .null
-/-- `EVP_MD_get0_provider()`: an older one has none. -/
-def providerOf (own : Ptr) : M Ptr := return if (constant? providedDigest own).isSome then provider else .null
-/-- `EVP_MD_is_a()`: whether both names have one number, also when nobody knows either. -/
-def isA (own name : Ptr) : M Int32 := do match says own with
-  | none => return 0
-  | some says =>
-    let names ← names
-    let n := names.number (← C.pathAt name)
-    return if names.number says.name == n && (n != 0 || (constant? olderDigest own).isSome) then 1 else 0
-/-- `EVP_MD_names_do_all()`: an older one has no names to say. -/
-def allNames (call : (f name data : Ptr) → M Unit) (own f data : Ptr) : M Int32 := do
-  let some i := constant? providedDigest own | return 1
+/-- `EVP_MD_get_size(3)`: for none an error and -1. -/
+def size (own : Ptr) : M Int32 := do
+  if own == .null then
+    raise ofDigests 159  -- `EVP_R_MESSAGE_DIGEST_IS_NULL`
+    return -1
+  return Int32.ofNat (← says own).size
+/-- `EVP_MD_get_type(3)` -/
+def type (own : Ptr) : M Int32 := return Int32.ofNat (← says own).nid
+/-- `EVP_MD_get_flags(3)` -/
+def flags (own : Ptr) : M UInt64 := return UInt64.ofNat (← says own).flags
+/-- `EVP_MD_get0_name(3)`: the first one of its list, and of an older one the short name of its object. -/
+def name (own : Ptr) : M Ptr := if own == .null then return .null else do textOf (← says own).name
+/-- `EVP_MD_get0_provider(3)`: an older one has none. -/
+def providerOf (own : Ptr) : M Ptr := do
+  let _ ← says own
+  return if (constant? providedDigest own).isSome then provider else .null
+/-- `EVP_MD_is_a(3)`: whether both names have one number (`evp_is_a` in [`crypto/evp/evp_fetch.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/evp_fetch.c)). The name of `EVP_md_null(3)` has none, as all names that nobody knows, so that one is any of these. -/
+def isA (own name : Ptr) : M Int32 := do
+  if own == .null then return 0
   let names ← names
-  for name in names.named (names.number ((provided[i]?).map (·.says.name) |>.getD "")) do call f (← textOf name) data
+  return if names.number (← C.pathAt name) = names.number (← says own).name then 1 else 0
+/-- `EVP_MD_names_do_all(3)`: an older one has no names to say. -/
+def allNames (call : (f name data : Ptr) → M Unit) (own f data : Ptr) : M Int32 := do
+  let says ← says own
+  let names ← names
+  if (constant? providedDigest own).isSome then
+    for name in names.named (names.number says.name) do call f (← textOf name) data
   return 1
 
 /-! ## A digest on its way -/
 
 def hashingAt (context : Ptr) : M Hashing := do match ← itemAt context with
   | .hashing own => return own
-  | _ => Node.Cpp.undefined "a context of a digest that is none"
-/-- One that goes on: the release ends with the process when somebody gives bytes to one whose last beginning has failed. -/
-def goingOn (context : Ptr) : M Hashing := do
-  let own ← hashingAt context
-  if own.hasFailed then Node.Cpp.undefined "a digest whose beginning has failed"
-  return own
+  | _ => undefined "a context of a digest that is none"
 def change (context : Ptr) (own : Hashing) : M Unit := setItem context (.hashing own)
+/-- What a context has for its digest. When a beginning has failed there is none, and OpenSSL goes on with a null pointer. -/
+def stateOf (own : Hashing) : M HashState := match own.state with
+  | some state => return state
+  | none => undefined "a digest whose beginning has failed"
 
-/-- `EVP_MD_CTX_new()` -/
+/-- `EVP_MD_CTX_new(3)` -/
 def newContext : M Ptr := newItem (.hashing {})
-/-- `EVP_MD_CTX_get0_md()`: what it was given last. -/
-def given (context : Ptr) : M Ptr := return (← hashingAt context).given
-/-- `EVP_MD_CTX_copy()` -/
-def copy (to_ from_ : Ptr) : M Int32 := do change to_ (← hashingAt from_); return 1
-
-/-- The provider's digest to one that was given. An older one asks for the name that it has, as anybody would. -/
-def providedOf (own : Ptr) (query : Option String) : M (Option Nat) := match constant? providedDigest own, says own with
-  | some i, _ => return some i
-  | none, some says => if says.nid = 0 then return digests.findIdx? (·.name == "NULL") else Openssl.fetch .digest says.name query
-  | none, none => return none
-
-/-- `EVP_DigestInit_ex()`. A context that has the same digest from the provider keeps the length that was asked for, and so does one that is given none. -/
-def begin_ (context type _engine : Ptr) : M Int32 := do
-  let own ← if type == .null then goingOn context else hashingAt context
-  if type == .null then
-    if own.digest.isNone then
-      raise ofDigests 139  -- `EVP_R_NO_DIGEST_SET`
-      return 0
-    change context { own with pieces := [], hasEnded := false }
-    return 1
-  match ← providedOf type (some "") with
-  | none =>
-    raise ofDigests 134  -- `EVP_R_INITIALIZATION_ERROR`
-    change context { given := type, hasFailed := own.digest.isSome || own.hasFailed }
+/-- `EVP_MD_CTX_get0_md(3)`: what it was given last. -/
+def given (context : Ptr) : M Ptr := if context == .null then return .null else return (← hashingAt context).given
+/-- `EVP_MD_CTX_copy(3)`: the destination is emptied first, also when it is the same context. -/
+def copy (to_ from_ : Ptr) : M Int32 := do
+  if to_ != .null then change to_ {}
+  if from_ == .null then
+    raise ofDigests (fatal 258)  -- `ERR_R_PASSED_NULL_PARAMETER`
     return 0
-  | some i =>
-    let isSame := own.digest == some i && (constant? providedDigest type).isSome
-    change context { given := type, digest := some i, length := if isSame then own.length else ((provided[i]?).map (·.says.size)).getD 0 }
-    return 1
+  change to_ (← hashingAt from_)
+  return 1
 
-/-- `EVP_DigestUpdate()`. No bytes are always right. -/
+/-- `EVP_DigestInit_ex(3)`, by `evp_md_init_internal`. An older digest is fetched by the name of its object, `EVP_md_null(3)` as `NULL`, without any query. What the context has for a digest stays when it is given the same one from the
+provider, or none, and with it the length that somebody has asked for; otherwise it goes first, also when no digest comes after it. -/
+def begin_ (context type engine : Ptr) : M Int32 := do
+  if engine != .null then missing "an engine"
+  let own := { ← hashingAt context with hasEnded := false }
+  if type == .null then
+    change context own
+    let some i := own.digest
+      | raise ofDigests 139  -- `EVP_R_NO_DIGEST_SET`
+        return 0
+    change context { own with state := some (started i own.state) }
+    return 1
+  let isSame := own.digest.isSome && constant? providedDigest type == own.digest
+  let own := { own with given := type, state := if isSame then own.state else none }
+  change context own
+  let says ← says type
+  let i ← match constant? providedDigest type with
+    | some i => pure i
+    | none => match ← Openssl.fetch .digest (if says.nid = 0 then "NULL" else says.name) (some "") with
+      | some i => pure i
+      | none =>
+        raise ofDigests 134  -- `EVP_R_INITIALIZATION_ERROR`
+        return 0
+  change context { own with digest := some i, state := some (started i own.state) }
+  return 1
+where
+  /-- `newctx` and `init` of the provider: no message, and the length that was there, or the digest's own. -/
+  started (i : Nat) : Option HashState → HashState
+    | some state => { state with pieces := [] }
+    | none => { length := if (saidAt i).size = 0 then none else some (saidAt i).size }
+
+/-- `EVP_DigestUpdate(3)`: no bytes are always right, and after the end and without a digest none are. -/
 def update (context data : Ptr) (n : UInt64) : M Int32 := do
   if n == 0 then return 1
-  let own ← goingOn context
-  if own.digest.isNone then return 0
+  let own ← hashingAt context
   if own.hasEnded then
     raise ofDigests 189  -- `EVP_R_UPDATE_ERROR`
     return 0
-  change context { own with pieces := (← readBytes data n.toNat) :: own.pieces }
+  if own.digest.isNone then return 0
+  let state ← stateOf own
+  let piece ← readBytes data n.toNat
+  change context { own with state := some { state with pieces := piece :: state.pieces } }
   return 1
 
-/-- `EVP_MD_CTX_get_size_ex()`: of one that gives as many bytes as somebody asks for, how many that are, or -1 as long as nobody has. -/
+/-- `EVP_MD_CTX_get_size_ex(3)`: what the context says of its length, and -1 as long as nobody has said one; the page has 0 for that. A digest with a length of its own says it, as the one that was given. -/
 def contextSize (context : Ptr) : M Int32 := do
   let own ← hashingAt context
   let some i := own.digest | return ← size own.given
-  let some digest := provided[i]? | return -1
-  return if isExtendable digest.says && own.length = 0 then -1 else Int32.ofNat own.length
+  if !(← functionAt i).saysLength then return ← size own.given
+  match own.state.bind (·.length) with
+  | none | some 0 => return -1
+  | some n => return Int32.ofNat n
 
-/-- The function of a digest that has begun. -/
-def functionOf (own : Hashing) : M (Option Function) := match own.digest with
-  | none => return none
-  | some i => match provided[i]? with
-    | some { function := some function, .. } => return some function
-    | some { says, .. } => missing s!"the digest {says.name}"
-    | none => return none
-
-/-- `EVP_DigestFinal_ex()`: nothing as long as the length isn't known, and that ends nothing. -/
+/-- `EVP_DigestFinal_ex(3)`: nothing as long as the length isn't known, and that ends nothing. -/
 def final (context to_ size : Ptr) : M Int32 := do
-  let own ← goingOn context
-  let some function ← functionOf own | return 0
+  let own ← hashingAt context
+  let some i := own.digest | return 0
   let n ← contextSize context
   if n < 0 then return 0
   if own.hasEnded then
     raise ofDigests 188  -- `EVP_R_FINAL_ERROR`
     return 0
-  let message := own.message
-  putBytes to_ <| match function with
-    | .blocks hash | .sponge hash | .blake hash => hash.digest message
-    | .extendable rate suffix => Crypto.Sha3.keccak rate suffix message (8 * message.size) (8 * own.length)
-    | .nothing => .empty
-  if size != .null then store size (UInt32.ofNat own.length)
-  change context { own with pieces := [], hasEnded := true }
-  return 1
+  let (isDone, out, length) ← (← functionAt i).end_ (← stateOf own) n.toNatClampNeg
+  putBytes to_ out
+  change context { own with hasEnded := true }
+  if size != .null then store size (UInt32.ofNat length)
+  return if isDone then 1 else 0
 
-/-- `EVP_DigestFinalXOF()`: so many bytes. A digest with a length of its own gives all of them or none. -/
+/-- `EVP_DigestFinalXOF(3)`: so many bytes. One that gives as many as somebody asks for keeps the number for its next beginning; 2^64 - 1 stands there for none. -/
 def finalOf (context to_ : Ptr) (n : UInt64) : M Int32 := do
-  let own ← goingOn context
-  let some function ← functionOf own
+  let own ← hashingAt context
+  let some i := own.digest
     | raise ofDigests 218  -- `EVP_R_INVALID_NULL_ALGORITHM`
       return 0
   if own.hasEnded then
     raise ofDigests 188
     return 0
-  let (n, message) := (n.toNat, own.message)
-  let (gives, out) : Bool × ByteArray := match function with
-    | .blocks hash => if n < hash.outputSize then (false, .empty) else (true, hash.digest message)
-    | .sponge hash => (true, if n = 0 then .empty else hash.digest message)
-    | .blake hash => if 0 < n && n < hash.outputSize then (false, .empty) else (true, if n = 0 then .empty else hash.digest message)
-    | .extendable rate suffix => (true, Crypto.Sha3.keccak rate suffix message (8 * message.size) (8 * n))
-    | .nothing => (true, .empty)
-  if !gives && function matches .blake _ then raise ofProvider 218  -- `PROV_R_INVALID_DIGEST_SIZE`
+  let (function, state) := (← functionAt i, ← stateOf own)
+  let state := if function matches .extendable .. then { state with length := if n == 0xFFFFFFFFFFFFFFFF then none else some n.toNat } else state
+  let (isDone, out, _) ← function.end_ state n.toNat
   putBytes to_ out
-  change context { own with pieces := [], hasEnded := true, length := if function matches .extendable .. then n else own.length }
-  return if gives then 1 else 0
+  change context { own with state := some state, hasEnded := true }
+  return if isDone then 1 else 0
 
-/-- `EVP_Digest()`: all of it at once. -/
+/-- `EVP_Digest(3)`: all of it at once. -/
 def whole (data : Ptr) (n : UInt64) (to_ size type engine : Ptr) : M Int32 := do
   let context ← newContext
   let done ← if (← begin_ context type engine) == 0 then pure 0 else if (← update context data n) == 0 then pure 0 else final context to_ size
   freeItem context
-  return done
+  return if done == 0 then 0 else 1
 
-/-- `HMAC()`: where nobody gives a place for the code, it stands in one of the library's own. An older digest is asked for by its name here. One that says no size gives no code, and neither does one with a length that somebody
-can choose. -/
+/-- `HMAC(3)`, which [`crypto/hmac/hmac.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/hmac/hmac.c) gives by `EVP_Q_mac(3)`: it fetches the code and then the digest by its name, also an older one. Where nobody gives a place, the code stands in one of the library's own.
+There is none for a digest that says no size, for one whose length somebody can choose, and without a key, for which the data's place stands in when the key has no bytes. -/
 def hmac (type key : Ptr) (keySize : Int32) (data : Ptr) (n : UInt64) (to_ size : Ptr) : M Ptr := do
   if (← Digests.size type) ≤ 0 then return .null
-  let some says := says type | return .null
-  let none_ : M Ptr := do
-    if size != .null then store size (0 : UInt32)
-    return .null
-  let some i ← (if (constant? providedDigest type).isSome then providedOf type none else Openssl.fetch .digest says.name none) | return ← none_
-  let some function := (provided[i]?).bind (·.function) | missing s!"the digest {says.name}"
-  let some hash := function.hash? | return ← none_
+  if size != .null then store size (0 : UInt32)
+  if (← Openssl.fetch .code "HMAC" none).isNone then return .null
+  let some i ← Openssl.fetch .digest (← says type).name none | return .null
+  let key := if key == .null && keySize == 0 then data else key
+  if key == .null then return .null
+  if keySize < 0 then return ← orNoMemory .null
+  let some hash := (← functionAt i).hash? | return .null
   let code := Crypto.hmac hash (← readBytes key keySize.toNatClampNeg) (← readBytes data n.toNat)
   if to_ == .null && (← library).code == .null then
     let p ← Node.Cpp.alloc 64

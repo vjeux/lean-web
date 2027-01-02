@@ -259,6 +259,133 @@ void Codes() {
   }
 }
 
+// What no beginning, no key and no other context give.
+void Corners() {
+  unsigned char out[64];
+  unsigned int size = 9;
+  EVP_MD_CTX* own = EVP_MD_CTX_new();
+  const EVP_MD* md4 = EVP_get_digestbyname("md4");
+  S("another beginning behind a failed one");
+  N(EVP_DigestInit_ex(own, md4, nullptr));
+  N(EVP_DigestUpdate(own, "abc", 3));
+  N(EVP_DigestFinal_ex(own, out, nullptr));
+  N(EVP_DigestInit_ex(own, nullptr, nullptr));
+  End();
+  N(EVP_DigestInit_ex(own, EVP_sha256(), nullptr));
+  N(EVP_DigestUpdate(own, "a", 1));
+  N(EVP_DigestInit_ex(own, md4, nullptr));
+  N(EVP_DigestUpdate(own, "a", 0));
+  N(EVP_MD_CTX_get_size_ex(own));
+  N(EVP_DigestInit_ex(own, nullptr, nullptr));
+  N(EVP_MD_CTX_get0_md(own) == md4);
+  N(EVP_MD_CTX_get_size_ex(own));
+  N(EVP_DigestUpdate(own, "abc", 3));
+  // The place is as large as the digest that was given last, and too small for the one that goes on.
+  N(EVP_DigestFinal_ex(own, out, &size));
+  N(size);
+  End();
+  // One that says its length by its context, which there is none of.
+  N(EVP_DigestInit_ex(own, EVP_get_digestbyname("shake256"), nullptr));
+  N(EVP_DigestFinalXOF(own, out, 5));
+  N(EVP_MD_CTX_get_size_ex(own));
+  N(EVP_DigestInit_ex(own, md4, nullptr));
+  N(EVP_MD_CTX_get_size_ex(own));
+  N(EVP_DigestFinal_ex(own, out, &size));
+  N(EVP_DigestInit_ex(own, nullptr, nullptr));
+  N(EVP_MD_CTX_get_size_ex(own));
+  N(EVP_DigestFinal_ex(own, out, &size));
+  N(EVP_DigestFinalXOF(own, out, size_t{0} - 1));
+  N(EVP_MD_CTX_get_size_ex(own));
+  End();
+  S("copies");
+  N(EVP_DigestInit_ex(own, EVP_sha1(), nullptr));
+  N(EVP_MD_CTX_copy(own, own));
+  N(EVP_MD_CTX_get0_md(own) == nullptr);
+  N(EVP_DigestInit_ex(own, EVP_sha1(), nullptr));
+  N(EVP_MD_CTX_copy(own, nullptr));
+  N(EVP_MD_CTX_get0_md(own) == nullptr);
+  N(EVP_MD_CTX_get0_md(nullptr) == nullptr);
+  End();
+  EVP_MD_CTX_free(own);
+  S("names that nobody knows");
+  for (const char* name : {"nope", "NULL", "UNDEF", "undefined", "MD4", ""}) N(EVP_MD_is_a(EVP_md_null(), name));
+  End();
+  S("HMAC without a key");
+  const unsigned char* code = HMAC(EVP_md5(), nullptr, 0, text, 3, out, &size);
+  N(size);
+  Bytes(code, size);
+  N(HMAC(EVP_md5(), nullptr, 0, nullptr, 0, out, &size) == nullptr);
+  N(size);
+  End();
+  for (int n : {5, -1}) {
+    size = 9;
+    N(HMAC(EVP_md5(), nullptr, n, text, 3, out, &size) == nullptr);
+    N(size);
+    End();
+  }
+  size = 9;
+  N(HMAC(EVP_md5(), "key", -1, text, 3, out, &size) == nullptr);
+  N(size);
+  End();
+  N(HMAC(nullptr, "key", 3, text, 3, out, &size) == nullptr);
+  End();
+  // The text of an error has room for so many bytes.
+  for (size_t n : {953, 954, 955, 2000}) {
+    char name[2001];
+    memset(name, 'n', n);
+    name[n] = 0;
+    N(EVP_MD_fetch(nullptr, name, nullptr) == nullptr);
+    End();
+  }
+}
+
+// Which properties somebody asks for, in the words of property(7) and in others. Who asks for the same twice gets what is there already.
+void Ask(const char* query) {
+  S("query");
+  S(query);
+  for (int i = 0; i < 2; i++) {
+    N(EVP_MD_fetch(nullptr, "sha256", query) == nullptr);
+    End();
+  }
+}
+
+void Queries() {
+  for (const char* query :
+       {"provider=default", "provider=legacy", "provider!=default", "provider!=legacy", "?provider=legacy", "?provider!=default,fips=no", "fips=no", "fips=yes", "fips!=no", "fips!=yes", "fips", "?fips", "-fips", "-provider",
+        "nope=3", "nope!=3", "nope=no", "nope!=no", "my.name", "my.name=no", "my.name!=yes", "my.name!=no", " PROVIDER =  Default ", "\tprovider\n=\v'default'\f", "provider='Default'", "provider=\"default\"", "provider=\"d'f\"",
+        "provider=\xC3\xA4", "provider=d\xC3\xA4", "version=1", "version!=1", "version=no", "version!=no", "version=0", "provider=", "provider=,fips=no", "provider!=", "provider!=,", "provider=0x1F", "provider=017", "provider=+5,fips=no",
+        "provider!=-5", "provider!=0", "provider!=00", "provider=default,version=no,fips=no", "provider=default fips=no", "provider=default,", ",provider=default", "=", ",", "-", "?", "?-fips", "-?fips", "- fips", "? fips", "-fips=no",
+        "provider = = default", "provider!default", "provider=08", "provider=18", "provider=0x", "provider=0xG", "provider=0xAG", "provider=12a", "provider=+", "provider=-", "provider='default", "provider=\"default'", "provider=''",
+        "fips=no,fips=no", "fips,provider,fips,provider", "foo=1,bar=2", "foo=1,provider=default,bar=2,fips,fips", "my.a,my.b,my.b,my.a", "a..b", "a.", ".a", "a.1", "1a", "_a", "a_1", "a_1.b_2=3", "provider=9223372036854775807",
+        "provider=9223372036854775808", "provider=0x7FFFFFFFFFFFFFFF", "provider=0x8000000000000000", "provider=0777777777777777777777", "provider=01000000000000000000000", "provider=de\x01" "f", "provider=\x7F"}) {
+    Ask(query);
+  }
+  char query[1100] = "";
+  for (size_t n : {99, 100}) {
+    memset(query, 'a', n);
+    query[n] = 0;
+    Ask(query);
+    query[1] = '.';
+    Ask(query);
+  }
+  for (size_t n : {999, 1000}) {
+    for (char mark : {'\'', 'x'}) {
+      strcpy(query, "fips!=");
+      memset(query + 6, mark == 'x' ? 'x' : '-', n + 2);
+      query[6] = mark;
+      query[6 + n + 1] = mark == 'x' ? 0 : mark;
+      query[6 + n + (mark == 'x' ? 0 : 2)] = 0;
+      Ask(query);
+    }
+  }
+  // A name that only another kind brings has no number before.
+  S("numbers");
+  N(EVP_MD_fetch(nullptr, "sha256", "provider=nobody") == nullptr);
+  N(EVP_MD_fetch(nullptr, "HKDF", nullptr) == nullptr);
+  N(EVP_MD_fetch(nullptr, "HMAC", "a..b") == nullptr);
+  End();
+}
+
 // What goes over all digests.
 void Lists() {
   EVP_MD_do_all_sorted(
@@ -282,10 +409,16 @@ void Fips() {
   N(EVP_MD_fetch(nullptr, "sha256", nullptr) == nullptr);
   EVP_MD_CTX* own = EVP_MD_CTX_new();
   N(EVP_DigestInit_ex(own, EVP_sha256(), nullptr));
+  N(HMAC(EVP_sha256(), "key", 3, text, 100, nullptr, nullptr) == nullptr);
+  End();
+  for (const char* query : {"", "-fips", "fips=no", "provider=default", "?fips", "fips!=yes", "a..b", "-provider"}) Ask(query);
+  N(EVP_default_properties_enable_fips(nullptr, 7));
   N(EVP_default_properties_enable_fips(nullptr, 0));
+  N(EVP_default_properties_is_fips_enabled(nullptr));
   N(EVP_DigestInit_ex(own, EVP_sha256(), nullptr));
   EVP_MD_CTX_free(own);
   End();
+  for (const char* query : {"", "fips=yes", "fips"}) Ask(query);
 }
 
 }  // namespace
@@ -301,6 +434,8 @@ void calls() {
   EVP_MD_do_all_provided(nullptr, Lengths, nullptr);
   Contexts();
   Codes();
+  Corners();
+  Queries();
   Lists();
   Fips();
 }

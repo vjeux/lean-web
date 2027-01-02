@@ -17,13 +17,23 @@ def key (name : String) : String := .ofList (name.toList.map Char.toLower)
 /-! ## Objects -/
 
 def objectsByNumber : Std.HashMap Nat Gen.Object := .ofList (Gen.objects.map fun own => (own.nid, own))
-/-- The short names as they are written: capitals count here. -/
-def objectsByShort : Std.HashMap String Gen.Object := Gen.objects.foldl (fun map own => map.insertIfNew own.short own) (Std.HashMap.emptyWithCapacity Gen.objects.length)
+/-- The objects in the order of their short names, in which capitals count, and of several with one name by their numbers (`sn_objs` in [`crypto/objects/obj_dat.pl`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/objects/obj_dat.pl)). -/
+def objectsInOrder : Array Gen.Object := (Gen.objects.mergeSort fun a b => a.short < b.short || (a.short == b.short && a.nid ≤ b.nid)).toArray
+/-- The object with a short name: of several, which are three without an entry of their own, the one that a search by halves meets first ([`crypto/bsearch.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/bsearch.c)). -/
+def objectByShort? (short : String) : Option Gen.Object := go 64 0 objectsInOrder.size
+where
+  go : Nat → (from_ to_ : Nat) → Option Gen.Object
+    | 0, _, _ => none
+    | fuel + 1, from_, to_ =>
+      if from_ ≥ to_ then none else
+        let i := from_ + (to_ - from_) / 2
+        let own := objectsInOrder[i]!
+        if own.short == short then some own else if short < own.short then go fuel from_ i else go fuel (i + 1) to_
 
 def shortName (nid : Nat) : String := ((objectsByNumber[nid]?).map (·.short)).getD ""
 def longName (nid : Nat) : String := ((objectsByNumber[nid]?).map (·.long)).getD ""
 /-- The number of an object by its short name, and 0 for none. -/
-def numberOf (short : String) : Nat := ((objectsByShort[short]?).map (·.nid)).getD 0
+def numberOf (short : String) : Nat := ((objectByShort? short).map (·.nid)).getD 0
 
 /-- An identifier in numbers with points. -/
 def dotted (arcs : List Nat) : String := ".".intercalate (arcs.map toString)
@@ -175,23 +185,31 @@ def Names.stored : Names :=
     | _ => none
   Gen.keyMethods.foldl Names.addKey ((ciphers ++ digests).foldl (fun own nid => own.addObject nid) ({} : Names))
 
-/-- All names of the algorithms of a kind. -/
-def namesOf : Kind → List (List String)
-  | .digest => Gen.digests.map (·.names)
-  | .cipher => Gen.ciphers.map (·.names)
-  | .code => Gen.macs.map (·.names)
-  | .derivation => Gen.derivations.map (·.names)
-  | .generator => Gen.generators.map (·.names)
-  | .key => Gen.keys.map (·.names)
-  | .exchange => Gen.exchanges.map (·.names)
-  | .signature => Gen.signatures.map (·.names)
-  | .encryption => Gen.encryptions.map (·.names)
-  | .encapsulation => Gen.encapsulations.map (·.names)
-  | .decoder => Gen.decoders.map (·.names)
-  | .encoder => Gen.encoders.map (·.names)
-  | .store => Gen.stores.map (·.names)
+/-- The algorithms of a kind in the provider's order, each with its names and its properties. -/
+def algorithmsOf : Kind → List (List String × String)
+  | .digest => Gen.digests.map fun own => (own.names, own.properties)
+  | .cipher => Gen.ciphers.map fun own => (own.names, own.properties)
+  | .code => ofAll Gen.macs
+  | .derivation => ofAll Gen.derivations
+  | .generator => ofAll Gen.generators
+  | .key => Gen.keys.map fun own => (own.names, own.properties)
+  | .exchange => ofAll Gen.exchanges
+  | .signature => ofAll Gen.signatures
+  | .encryption => ofAll Gen.encryptions
+  | .encapsulation => ofAll Gen.encapsulations
+  | .decoder => ofAll Gen.decoders
+  | .encoder => ofAll Gen.encoders
+  | .store => ofAll Gen.stores
+where
+  ofAll (all : List Gen.Algorithm) : List (List String × String) := all.map fun own => (own.names, own.properties)
+def namesOf (kind : Kind) : List (List String) := (algorithmsOf kind).map (·.1)
 
-/-- Each kind brings the names of its algorithms when somebody asks for one of that kind first (`ossl_method_construct` in [`crypto/core_fetch.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/core_fetch.c)). -/
+/-- The definitions in the provider's lists as clauses, each once. -/
+def definitions : Std.HashMap String (List Property.Clause) :=
+  let all := [Kind.digest, .cipher, .code, .derivation, .generator, .key, .exchange, .signature, .encryption, .encapsulation, .decoder, .encoder, .store].flatMap fun kind => (algorithmsOf kind).map (·.2)
+  .ofList (all.eraseDups.map fun own => (own, ((Property.read (Property.definition own.toList)).1).getD []))
+
+/-- Each kind brings the names of its algorithms when somebody asks for one of that kind for the first time (`ossl_method_construct` in [`crypto/core_fetch.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/core_fetch.c)). -/
 def Names.bring (own : Names) (kind : Kind) : Names :=
   if own.brought.contains kind then own else { (namesOf kind).foldl Names.add own with brought := kind :: own.brought }
 

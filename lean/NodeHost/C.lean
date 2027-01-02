@@ -512,13 +512,19 @@ def poll (fds : Ptr) (n : UInt64) (timeout : Int32) : M Int32 := do
   for row in rows do store (fds +ₚ (8 * row.getD 0 0 + at_pollfd_revents)) (UInt16.ofNat (row.getD 1 0))
   return Int32.ofNat rows.length
 
-/-! ## `stdio.h`: a `FILE` is 8 bytes, its descriptor first. Nothing is kept back. -/
+/-! ## `stdio.h`: a `FILE` is 8 bytes, its descriptor first. Nothing is kept back.
+
+Behind the descriptor is what ferror(3) speaks of: 1 when somebody has read to the end, and 2 when a call has failed. -/
 
 def fileOf (fd : Nat) : M Ptr := do
   let p ← alloc 8
   store p (Int32.ofNat fd)
   store (p +ₚ 4) (0 : Int32)
   return p
+def marks (file : Ptr) : M Int32 := load Int32 (file +ₚ 4)
+def setMark (file : Ptr) (n : Int32) : M Unit := do store (file +ₚ 4) ((← marks file) ||| n)
+def feof (file : Ptr) : M Int32 := return (← marks file) &&& 1
+def ferror (file : Ptr) : M Int32 := return (← marks file) &&& 2
 def fprintf (file format rest : Ptr) : M Int32 := do
   let list ← alloc 24
   Node.Cpp.Library.vaStart list rest
@@ -527,13 +533,26 @@ def fprintf (file format rest : Ptr) : M Int32 := do
   let n ← put (toInt fd) all none
   return cast Int32 n
 def printf (format rest : Ptr) : M Int32 := do fprintf (← load Ptr (← kernel).stdout) format rest
+/-- fwrite(3): how many things were written whole. -/
 def fwrite (from_ : Ptr) (size n : UInt64) (file : Ptr) : M UInt64 := do
+  if size == 0 || n == 0 then return 0
   let fd ← load Int32 file
   let r ← put (toInt fd) (← bytesFrom from_ (size.toNat * n.toNat)) none
-  return if r < 0 then 0 else n
+  if r < 0 then
+    setMark file 2
+    return 0
+  return UInt64.ofNat (r.toNatClampNeg / size.toNat)
+/-- The flags of open(2) for a mode of fopen(3): what its first letter says, `+` for reading and writing, and glibc's `e` and `x`. -/
+def flagsOfMode (mode : List UInt8) : Option Nat := do
+  let (how, rest) ← match mode with
+    | 114 :: rest => some (0, rest)
+    | 119 :: rest => some (0o1100, rest)
+    | 97 :: rest => some (0o2100, rest)
+    | _ => none
+  let way := if rest.contains 43 then 2 else if how = 0 then 0 else 1
+  return how + way + (if rest.contains 101 then 0o2000000 else 0) + (if rest.contains 120 then 0o200 else 0)
 def fopen (path mode : Ptr) : M Ptr := do
-  let how := (← bytesAt mode).head?
-  let flags := match how with | some 119 => 577 | some 97 => 1089 | _ => 0
+  let some flags := flagsOfMode (← bytesAt mode) | return ← failed 22 .null
   let path ← pathAt path
   match ← onFiles (-1) (Disk.openFile path flags 438) with
   | .ok fd => fileOf fd
@@ -542,23 +561,63 @@ def fdopen (fd : Int32) (_mode : Ptr) : M Ptr := fileOf fd.toNatClampNeg
 def fclose (file : Ptr) : M Int32 := do close (← load Int32 file)
 def fflush (_file : Ptr) : M Int32 := return 0
 def setvbuf (_file _buffer : Ptr) (_mode : Int32) (_n : UInt64) : M Int32 := return 0
-/-- `fgets`: a line, byte by byte, so that the next read goes on behind it. -/
-def fgets (to_ : Ptr) (n : Int32) (file : Ptr) : M Ptr := do
+/-- fread(3): what there is up to so many bytes, and how many things that is. -/
+def fread (to_ : Ptr) (size n : UInt64) (file : Ptr) : M UInt64 := do
+  let count := size.toNat * n.toNat
+  if count = 0 then return 0
+  let bytes ← go (toInt (← load Int32 file)) count count .empty
+  writeBytes to_ (bytes.toList.map .number)
+  return UInt64.ofNat (bytes.size / size.toNat)
+where
+  go (fd : Int) (count : Nat) : Nat → ByteArray → M ByteArray
+    | 0, all => return all
+    | fuel + 1, all => do
+      if all.size ≥ count then return all
+      match ← onFiles fd (Disk.readOpen fd (count - all.size) none) with
+      | .ok bytes =>
+        if bytes.isEmpty then
+          setMark file 1
+          return all
+        go fd count fuel (all ++ bytes)
+      | .error n =>
+        setMark file 2
+        failed n all
+/-- fseek(3): with it nobody is at the end any more. -/
+def fseek (file : Ptr) (n : Int64) (whence : Int32) : M Int32 := do
   let fd := toInt (← load Int32 file)
-  let line ← go fd (n.toNatClampNeg - 1) []
-  if line.isEmpty then return .null
+  if whence < 0 || 2 < whence then return ← failed 22 (-1)
+  match ← onFiles fd (Disk.seek fd (toInt n) whence.toNatClampNeg) with
+  | .ok _ =>
+    store (file +ₚ 4) ((← marks file) &&& 2)
+    return 0
+  | .error n => failed n (-1)
+/-- ftell(3) -/
+def ftell (file : Ptr) : M Int64 := do
+  let fd := toInt (← load Int32 file)
+  match ← onFiles fd (Disk.seek fd 0 1) with
+  | .ok n => return Int64.ofNat n
+  | .error n => failed n (-1)
+/-- fgets(3): a line, byte by byte, so that the next read goes on behind it; nothing when there is none, and after an error. -/
+def fgets (to_ : Ptr) (n : Int32) (file : Ptr) : M Ptr := do
+  if n ≤ 0 then return .null
+  let some line ← go (toInt (← load Int32 file)) (n.toNatClampNeg - 1) [] | return .null
+  if line.isEmpty && n ≠ 1 then return .null
   writeBytes to_ ((line ++ [0]).map .number)
   return to_
 where
-  go (fd : Int) : Nat → List UInt8 → M (List UInt8)
-    | 0, out => return out.reverse
+  go (fd : Int) : Nat → List UInt8 → M (Option (List UInt8))
+    | 0, out => return some out.reverse
     | n + 1, out => do
       match ← onFiles fd (Disk.readOpen fd 1 none) with
       | .ok bytes => match bytes.toList with
-        | 10 :: _ => return (10 :: out).reverse
+        | 10 :: _ => return some (10 :: out).reverse
         | b :: _ => go fd n (b :: out)
-        | [] => return out.reverse
-      | .error _ => return out.reverse
+        | [] =>
+          setMark file 1
+          return some out.reverse
+      | .error n =>
+        setMark file 2
+        failed n none
 
 /-- `fscanf`: what follows in the file is looked at, and only what the format takes is read. -/
 def fscanf (file format places : Ptr) : M Int32 := do

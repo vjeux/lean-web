@@ -15,6 +15,9 @@ variable [Surroundings]
 /-- How many bytes a `std::initializer_list<const char *>` has. -/
 @[simp] abbrev size_of_std_initializer_list : Nat := 16
 
+/-- How many bytes a `std::initializer_list<char>` has. -/
+@[simp] abbrev size_of_std_initializer_list_char : Nat := 16
+
 /-- How many bytes a `std::initializer_list<int>` has. -/
 @[simp] abbrev size_of_std_initializer_list_int : Nat := 16
 
@@ -26,6 +29,10 @@ variable [Surroundings]
 
 /-- What is called here and stands elsewhere, of `c`. -/
 structure OutsideC where
+  /-- `fflush` -/
+  fflush : Ptr → M Int32
+  /-- `stdout` -/
+  place_of_stdout : M Ptr
   /-- `printf` -/
   printf : Ptr → Ptr → M Int32
   /-- `strstr` -/
@@ -158,8 +165,115 @@ def cells_0 : List Object := [
   Node.Cpp.text 1 "2.16.840.1.101.3.4.2.1",
   Node.Cpp.text 1 "lengths",
   Node.Cpp.text 1 "FIPS",
-  Node.Cpp.text 1 "HMAC",
   Node.Cpp.text 1 "key",
+  Node.Cpp.text 1 "-fips",
+  Node.Cpp.text 1 "fips=no",
+  Node.Cpp.text 1 "provider=default",
+  Node.Cpp.text 1 "?fips",
+  Node.Cpp.text 1 "fips!=yes",
+  Node.Cpp.text 1 "a..b",
+  Node.Cpp.text 1 "-provider",
+  Node.Cpp.text 1 "fips=yes",
+  Node.Cpp.text 1 "fips",
+  Node.Cpp.text 1 "provider=legacy",
+  Node.Cpp.text 1 "provider!=default",
+  Node.Cpp.text 1 "provider!=legacy",
+  Node.Cpp.text 1 "?provider=legacy",
+  Node.Cpp.text 1 "?provider!=default,fips=no",
+  Node.Cpp.text 1 "fips!=no",
+  Node.Cpp.text 1 "nope=3",
+  Node.Cpp.text 1 "nope!=3",
+  Node.Cpp.text 1 "nope=no",
+  Node.Cpp.text 1 "nope!=no",
+  Node.Cpp.text 1 "my.name",
+  Node.Cpp.text 1 "my.name=no",
+  Node.Cpp.text 1 "my.name!=yes",
+  Node.Cpp.text 1 "my.name!=no",
+  Node.Cpp.text 1 " PROVIDER =  Default ",
+  Node.Cpp.numbers 23 1 [9, 112, 114, 111, 118, 105, 100, 101, 114, 10, 61, 11, 39, 100, 101, 102, 97, 117, 108, 116, 39, 12, 0],
+  Node.Cpp.text 1 "provider='Default'",
+  Node.Cpp.text 1 "provider=\"default\"",
+  Node.Cpp.text 1 "provider=\"d'f\"",
+  Node.Cpp.numbers 12 1 [112, 114, 111, 118, 105, 100, 101, 114, 61, 195, 164, 0],
+  Node.Cpp.numbers 13 1 [112, 114, 111, 118, 105, 100, 101, 114, 61, 100, 195, 164, 0],
+  Node.Cpp.text 1 "version=1",
+  Node.Cpp.text 1 "version!=1",
+  Node.Cpp.text 1 "version=no",
+  Node.Cpp.text 1 "version!=no",
+  Node.Cpp.text 1 "version=0",
+  Node.Cpp.text 1 "provider=",
+  Node.Cpp.text 1 "provider=,fips=no",
+  Node.Cpp.text 1 "provider!=",
+  Node.Cpp.text 1 "provider!=,",
+  Node.Cpp.text 1 "provider=0x1F",
+  Node.Cpp.text 1 "provider=017",
+  Node.Cpp.text 1 "provider=+5,fips=no",
+  Node.Cpp.text 1 "provider!=-5",
+  Node.Cpp.text 1 "provider!=0",
+  Node.Cpp.text 1 "provider!=00",
+  Node.Cpp.text 1 "provider=default,version=no,fips=no",
+  Node.Cpp.text 1 "provider=default fips=no",
+  Node.Cpp.text 1 "provider=default,",
+  Node.Cpp.text 1 ",provider=default",
+  Node.Cpp.text 1 "=",
+  Node.Cpp.text 1 ",",
+  Node.Cpp.text 1 "-",
+  Node.Cpp.text 1 "?",
+  Node.Cpp.text 1 "?-fips",
+  Node.Cpp.text 1 "-?fips",
+  Node.Cpp.text 1 "- fips",
+  Node.Cpp.text 1 "? fips",
+  Node.Cpp.text 1 "-fips=no",
+  Node.Cpp.text 1 "provider = = default",
+  Node.Cpp.text 1 "provider!default",
+  Node.Cpp.text 1 "provider=08",
+  Node.Cpp.text 1 "provider=18",
+  Node.Cpp.text 1 "provider=0x",
+  Node.Cpp.text 1 "provider=0xG",
+  Node.Cpp.text 1 "provider=0xAG",
+  Node.Cpp.text 1 "provider=12a",
+  Node.Cpp.text 1 "provider=+",
+  Node.Cpp.text 1 "provider=-",
+  Node.Cpp.text 1 "provider='default",
+  Node.Cpp.text 1 "provider=\"default'",
+  Node.Cpp.text 1 "provider=''",
+  Node.Cpp.text 1 "fips=no,fips=no",
+  Node.Cpp.text 1 "fips,provider,fips,provider",
+  Node.Cpp.text 1 "foo=1,bar=2",
+  Node.Cpp.text 1 "foo=1,provider=default,bar=2,fips,fips",
+  Node.Cpp.text 1 "my.a,my.b,my.b,my.a",
+  Node.Cpp.text 1 "a.",
+  Node.Cpp.text 1 ".a",
+  Node.Cpp.text 1 "a.1",
+  Node.Cpp.text 1 "1a",
+  Node.Cpp.text 1 "_a",
+  Node.Cpp.text 1 "a_1",
+  Node.Cpp.text 1 "a_1.b_2=3",
+  Node.Cpp.text 1 "provider=9223372036854775807",
+  Node.Cpp.text 1 "provider=9223372036854775808",
+  Node.Cpp.text 1 "provider=0x7FFFFFFFFFFFFFFF",
+  Node.Cpp.text 1 "provider=0x8000000000000000",
+  Node.Cpp.text 1 "provider=0777777777777777777777",
+  Node.Cpp.text 1 "provider=01000000000000000000000",
+  Node.Cpp.numbers 14 1 [112, 114, 111, 118, 105, 100, 101, 114, 61, 100, 101, 1, 102, 0],
+  Node.Cpp.numbers 11 1 [112, 114, 111, 118, 105, 100, 101, 114, 61, 127, 0],
+  Node.Cpp.text 1 "fips!=",
+  Node.Cpp.text 1 "numbers",
+  Node.Cpp.text 1 "provider=nobody",
+  Node.Cpp.text 1 "HKDF",
+  Node.Cpp.text 1 "HMAC",
+  Node.Cpp.text 1 "query",
+  Node.Cpp.text 1 "another beginning behind a failed one",
+  Node.Cpp.text 1 "abc",
+  Node.Cpp.text 1 "a",
+  Node.Cpp.text 1 "shake256",
+  Node.Cpp.text 1 "copies",
+  Node.Cpp.text 1 "names that nobody knows",
+  Node.Cpp.text 1 "NULL",
+  Node.Cpp.text 1 "UNDEF",
+  Node.Cpp.text 1 "undefined",
+  Node.Cpp.text 1 "MD4",
+  Node.Cpp.text 1 "HMAC without a key",
   Node.Cpp.text 1 "sha3-256",
   Node.Cpp.text 1 "blake2b512",
   Node.Cpp.text 1 "sm3",
@@ -168,18 +282,14 @@ def cells_0 : List Object := [
   Node.Cpp.text 1 "SHA2-256",
   Node.Cpp.text 1 "RSA-SHA1",
   Node.Cpp.text 1 "sizes",
-  Node.Cpp.text 1 "NULL",
   Node.Cpp.text 1 "nothing",
   Node.Cpp.text 1 "no digest",
-  Node.Cpp.text 1 "a",
   Node.Cpp.text 1 "another",
-  Node.Cpp.text 1 "abc",
   Node.Cpp.text 1 "a failed beginning",
   Node.Cpp.text 1 "lengths again",
   Node.Cpp.text 1 "SHAKE128",
   Node.Cpp.text 1 "digest",
   Node.Cpp.text 1 "fetched",
-  Node.Cpp.text 1 "MD4",
   Node.Cpp.text 1 "1.2.840.113549.2.4",
   Node.Cpp.text 1 "RSA-MD4",
   Node.Cpp.text 1 "md4WithRSAEncryption",
@@ -191,7 +301,6 @@ def cells_0 : List Object := [
   Node.Cpp.text 1 "SHA1-2",
   Node.Cpp.text 1 "whirlpool",
   Node.Cpp.text 1 "1.0.10118.3.0.55",
-  Node.Cpp.text 1 "UNDEF",
   Node.Cpp.text 1 "Md5-Sha1",
   Node.Cpp.text 1 "RSA-SHA512/256",
   Node.Cpp.text 1 "RSA-SHA2-256",
@@ -230,6 +339,10 @@ def std.initializer_list_int.end_ (this : Ptr) : M Ptr := do
   return (← Std.InitializerList.end_ (Ep := Std.Element.plain 4 "Int32") this)
 
 /-- `std::initializer_list::end`, initializer_list:85 -/
+def std.initializer_list_char.end_ (this : Ptr) : M Ptr := do
+  return (← Std.InitializerList.end_ (Ep := Std.Element.plain 1 "Int8") this)
+
+/-- `std::initializer_list::end`, initializer_list:85 -/
 def std.initializer_list_unsigned_long.end_ (this : Ptr) : M Ptr := do
   return (← Std.InitializerList.end_ (Ep := Std.Element.plain 8 "UInt64") this)
 
@@ -243,7 +356,7 @@ def unnamed.Bytes.loop_17 (outside : Outside) (p' : Ptr) (n' : UInt64) (i₀ : U
     let t4 : UInt8 ← load UInt8 t3
     let t5 : Ptr ← alloc 8
     store t5 (cast Int32 t4)
-    let t6 : Int32 ← outside.c.printf (Ptr.to 68 0) t5
+    let t6 : Int32 ← outside.c.printf (Ptr.to 170 0) t5
     let t7 : UInt64 := i
     let t8 : UInt64 := (t7 + (1 : UInt64))
     i := t8
@@ -254,7 +367,7 @@ def unnamed.Bytes (outside : Outside) (p : Ptr) (n : UInt64) : M Unit := do
   let mut p' : Ptr := p
   let mut n' : UInt64 := n
   let t1 : Ptr ← alloc 0 -- :16
-  let t2 : Int32 ← outside.c.printf (Ptr.to 67 0) t1
+  let t2 : Int32 ← outside.c.printf (Ptr.to 169 0) t1
   let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :17
   let loop_17 : UInt64 ← unnamed.Bytes.loop_17 outside p' n' i -- :17
   i := loop_17
@@ -263,21 +376,24 @@ def unnamed.Bytes (outside : Outside) (p : Ptr) (n : UInt64) : M Unit := do
 def unnamed.End (outside : Outside) : M Unit := do
   outside.openssl.ERR_print_errors_cb (Ptr.code 4) Ptr.null -- :32
   let t1 : Ptr ← alloc 0 -- :33
-  let t2 : Int32 ← outside.c.printf (Ptr.to 63 0) t1
+  let t2 : Int32 ← outside.c.printf (Ptr.to 165 0) t1
+  let t3 : Ptr ← outside.c.place_of_stdout -- :34
+  let t4 : Ptr ← load Ptr t3
+  let t5 : Int32 ← outside.c.fflush t4
 
 /-- `(anonymous namespace)::N`, openssl/said.h:13 -/
 def unnamed.N (outside : Outside) (n : Int64) : M Unit := do
   let mut n' : Int64 := n
   let t1 : Ptr ← alloc 8 -- :13
   store t1 n'
-  let t2 : Int32 ← outside.c.printf (Ptr.to 70 0) t1
+  let t2 : Int32 ← outside.c.printf (Ptr.to 172 0) t1
 
 /-- `(anonymous namespace)::S`, openssl/said.h:14 -/
 def unnamed.S (outside : Outside) (text : Ptr) : M Unit := do
   let mut text' : Ptr := text
   let t2 : Ptr ← alloc 8 -- :14
   store t2 (if (text' == Ptr.null) then (Ptr.to 8 0) else text')
-  let t3 : Int32 ← outside.c.printf (Ptr.to 69 0) t2
+  let t3 : Int32 ← outside.c.printf (Ptr.to 171 0) t2
 
 /-- `(anonymous namespace)::Error`, openssl/said.h:21 :24 -/
 def unnamed.Error.loop_24 (p₀ : Ptr) (colons₀ : Int32) : M (Ptr × Int32) := do
@@ -301,12 +417,12 @@ def unnamed.Error (outside : Outside) (line : Ptr) (size : UInt64) (unnamed' : P
   let mut line' : Ptr := line
   let mut size' : UInt64 := size
   let mut unnamed'2 : Ptr := unnamed'
-  let t1 : Ptr ← outside.c.strstr line' (Ptr.to 64 0) -- :22
+  let t1 : Ptr ← outside.c.strstr line' (Ptr.to 166 0) -- :22
   let t2 : Ptr ← forward t1 (toInt (7 : Int32)) 1
   let mut p : Ptr := t2
   let t3 : Ptr ← alloc 8 -- :23
   store t3 p
-  let t4 : Int32 ← outside.c.printf (Ptr.to 65 0) t3
+  let t4 : Int32 ← outside.c.printf (Ptr.to 167 0) t3
   let mut colons : Int32 := (0 : Int32) -- :24
   let loop_24 : (Ptr × Int32) ← unnamed.Error.loop_24 p colons -- :24
   p := loop_24.1
@@ -316,16 +432,16 @@ def unnamed.Error (outside : Outside) (line : Ptr) (size : UInt64) (unnamed' : P
   let t13 : Int ← Node.Cpp.distance t12 p 1
   let mut rest : Int32 := (cast Int32 (ofInt t13 : Int64))
   let t15 : Ptr ← alloc 24 -- :26
-  store t15 (if (rest == (0 : Int32)) then (Ptr.to 9 0) else (Ptr.to 67 0))
+  store t15 (if (rest == (0 : Int32)) then (Ptr.to 9 0) else (Ptr.to 169 0))
   store (t15 +ₚ 8) rest
   store (t15 +ₚ 16) p
-  let t16 : Int32 ← outside.c.printf (Ptr.to 66 0) t15
+  let t16 : Int32 ← outside.c.printf (Ptr.to 168 0) t15
   return (1 : Int32) -- :27
 
-/-- `calls`, openssl/digests.cc:293 :294 -/
-def calls_2.loop_294 (i₀ : Int32) : M Int32 := do
+/-- `calls`, openssl/digests.cc:426 :427 -/
+def calls_2.loop_427 (i₀ : Int32) : M Int32 := do
   let mut i : Int32 := i₀
-  for _ in Rounds.mk do -- :294
+  for _ in Rounds.mk do -- :427
     if !(decide (i < (200 : Int32))) then
       break
     let t1 : Ptr ← forward (Ptr.to 0 0) (toInt i) 1
@@ -363,7 +479,7 @@ def unnamed.Xof (outside : Outside) (from_ : Ptr) (n : UInt64) : M Unit := do
   let t2 : Int32 ← outside.openssl.EVP_MD_CTX_copy own from_' -- :16
   let out : Ptr ← alloc 200 -- :17
   let t3 : Ptr ← Library.memset out (238 : Int32) (200 : UInt64) -- :18
-  unnamed.S outside (Ptr.to 61 0) -- :19
+  unnamed.S outside (Ptr.to 163 0) -- :19
   unnamed.N outside (cast Int64 n') -- :20
   let t4 : Int32 ← outside.openssl.EVP_DigestFinalXOF own out n' -- :21
   unnamed.N outside (cast Int64 t4)
@@ -374,7 +490,7 @@ def unnamed.Xof (outside : Outside) (from_ : Ptr) (n : UInt64) : M Unit := do
   unnamed.End outside -- :25
   let size : Ptr ← alloc 4 -- :26
   store size (cast UInt32 (77 : Int32))
-  unnamed.S outside (Ptr.to 62 0) -- :27
+  unnamed.S outside (Ptr.to 164 0) -- :27
   let t11 : Int32 ← outside.openssl.EVP_MD_CTX_get_size_ex own -- :28
   unnamed.N outside (cast Int64 t11)
   let t12 : Int32 ← outside.openssl.EVP_DigestUpdate own (Ptr.to 0 0) (cast UInt64 (1 : Int32)) -- :29
@@ -412,7 +528,7 @@ def unnamed.Digest.loop_73 (outside : Outside) (copy_ : Ptr) (begin2₀ : Ptr) (
 
 /-- `(anonymous namespace)::Digest`, openssl/digests.cc:40 :52 -/
 def unnamed.Digest.part_52 (outside : Outside) (context : Ptr) (out : Ptr) (size : Ptr) : M Unit := do
-  unnamed.S outside (Ptr.to 57 0) -- :52
+  unnamed.S outside (Ptr.to 159 0) -- :52
   let t6 : Int32 ← outside.openssl.EVP_MD_CTX_get_size_ex context -- :53
   unnamed.N outside (cast Int64 t6)
   let t7 : Int32 ← outside.openssl.EVP_DigestUpdate context (Ptr.to 0 0) (cast UInt64 (150 : Int32)) -- :54
@@ -424,7 +540,7 @@ def unnamed.Digest.part_52 (outside : Outside) (context : Ptr) (out : Ptr) (size
   let t10 : Int32 ← outside.openssl.EVP_DigestUpdate context (Ptr.to 0 0) (cast UInt64 (0 : Int32)) -- :57
   unnamed.N outside (cast Int64 t10)
   unnamed.End outside -- :58
-  unnamed.S outside (Ptr.to 58 0) -- :59
+  unnamed.S outside (Ptr.to 160 0) -- :59
   let t11 : Int32 ← outside.openssl.EVP_DigestFinal_ex context out size -- :60
   let mut ended : Int32 := t11
   unnamed.N outside (cast Int64 ended) -- :61
@@ -439,7 +555,7 @@ def unnamed.Digest.part_52 (outside : Outside) (context : Ptr) (out : Ptr) (size
   let t15 : UInt32 := t13
   unnamed.Bytes outside out (cast UInt64 t15)
   unnamed.End outside -- :64
-  unnamed.S outside (Ptr.to 59 0) -- :65
+  unnamed.S outside (Ptr.to 161 0) -- :65
   let t16 : Int32 ← outside.openssl.EVP_DigestFinal_ex context out size -- :66
   unnamed.N outside (cast Int64 t16)
   let t17 : Int32 ← outside.openssl.EVP_DigestUpdate context (Ptr.to 0 0) (cast UInt64 (3 : Int32)) -- :67
@@ -482,7 +598,7 @@ def unnamed.Digest (outside : Outside) (own : Ptr) : M Unit := do
   let out : Ptr ← alloc 200 -- :42
   let size : Ptr ← alloc 4 -- :43
   store size (cast UInt32 (77 : Int32))
-  unnamed.S outside (Ptr.to 56 0) -- :44
+  unnamed.S outside (Ptr.to 158 0) -- :44
   let t2 : Ptr ← outside.openssl.EVP_MD_CTX_get0_md context -- :45
   unnamed.N outside (cast Int64 (t2 == Ptr.null))
   let t3 : Int32 ← outside.openssl.EVP_MD_CTX_get_size_ex context -- :46
@@ -498,7 +614,7 @@ def unnamed.Digest (outside : Outside) (own : Ptr) : M Unit := do
   outside.openssl.EVP_MD_CTX_free context -- :76
   let t30 : UInt32 := (cast UInt32 (77 : Int32)) -- :77
   store size t30
-  unnamed.S outside (Ptr.to 60 0) -- :78
+  unnamed.S outside (Ptr.to 162 0) -- :78
   let t31 : Int32 ← outside.openssl.EVP_Digest (Ptr.to 0 0) (cast UInt64 (3 : Int32)) out size own' Ptr.null -- :79
   let mut once : Int32 := t31
   unnamed.N outside (cast Int64 once) -- :80
@@ -555,16 +671,16 @@ def unnamed.calls_by_name.loop_119 (outside : Outside) (own : Ptr) (fetched : Pt
     let t17 : Ptr ← alloc size_of_std_initializer_list -- :126
     let t18 : Ptr ← alloc 104
     store t18 (Ptr.to 1 0)
-    store (t18 +ₚ 8) (Ptr.to 23 0)
+    store (t18 +ₚ 8) (Ptr.to 130 0)
     store (t18 +ₚ 16) (Ptr.to 13 0)
     store (t18 +ₚ 24) (Ptr.to 11 0)
     store (t18 +ₚ 32) (Ptr.to 10 0)
-    store (t18 +ₚ 40) (Ptr.to 37 0)
-    store (t18 +ₚ 48) (Ptr.to 38 0)
-    store (t18 +ₚ 56) (Ptr.to 39 0)
-    store (t18 +ₚ 64) (Ptr.to 40 0)
-    store (t18 +ₚ 72) (Ptr.to 41 0)
-    store (t18 +ₚ 80) (Ptr.to 26 0)
+    store (t18 +ₚ 40) (Ptr.to 123 0)
+    store (t18 +ₚ 48) (Ptr.to 141 0)
+    store (t18 +ₚ 56) (Ptr.to 142 0)
+    store (t18 +ₚ 64) (Ptr.to 143 0)
+    store (t18 +ₚ 72) (Ptr.to 144 0)
+    store (t18 +ₚ 80) (Ptr.to 120 0)
     store (t18 +ₚ 88) (Ptr.to 4 0)
     store (t18 +ₚ 96) (Ptr.to 9 0)
     store t17 t18
@@ -588,7 +704,7 @@ def unnamed.calls_by_name.loop_119 (outside : Outside) (own : Ptr) (fetched : Pt
 /-- `(anonymous namespace)::calls_by_name`, openssl/digests.cc:109 -/
 def unnamed.calls_by_name (outside : Outside) (name : Ptr) : M Unit := do
   let mut name' : Ptr := name
-  unnamed.S outside (Ptr.to 35 0) -- :110
+  unnamed.S outside (Ptr.to 139 0) -- :110
   unnamed.S outside name' -- :111
   let t1 : Ptr ← outside.openssl.EVP_get_digestbyname name' -- :112
   let mut own : Ptr := t1
@@ -601,7 +717,7 @@ def unnamed.calls_by_name (outside : Outside) (name : Ptr) : M Unit := do
   let t4 : Ptr := t2
   unnamed.S outside t4
   unnamed.End outside -- :114
-  unnamed.S outside (Ptr.to 36 0) -- :115
+  unnamed.S outside (Ptr.to 140 0) -- :115
   let t5 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null name' Ptr.null -- :116
   let mut fetched : Ptr := t5
   let mut t6 : Ptr := (default : Ptr) -- :117
@@ -622,10 +738,10 @@ def unnamed.calls_by_name (outside : Outside) (name : Ptr) : M Unit := do
     unnamed.Digest outside fetched
   outside.openssl.EVP_MD_free fetched -- :132
 
-/-- `calls`, openssl/digests.cc:293 :298 -/
-def calls_2.loop_298 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
+/-- `calls`, openssl/digests.cc:426 :431 -/
+def calls_2.loop_431 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
   let mut begin1 : Ptr := begin1₀
-  for _ in Rounds.mk do -- :298
+  for _ in Rounds.mk do -- :431
     if !(begin1 != end1) then
       break
     let t11 : Ptr ← load Ptr begin1
@@ -654,7 +770,7 @@ def unnamed.Codes.loop_251 (outside : Outside) (out : Ptr) (size : Ptr) (name : 
       t16 := t18
     let t19 : Ptr := t16
     let mut own : Ptr := t19
-    let t20 : Ptr ← outside.openssl.HMAC own (Ptr.to 17 0) (3 : Int32) (Ptr.to 0 0) (cast UInt64 (100 : Int32)) out size -- :254
+    let t20 : Ptr ← outside.openssl.HMAC own (Ptr.to 16 0) (3 : Int32) (Ptr.to 0 0) (cast UInt64 (100 : Int32)) out size -- :254
     unnamed.N outside (cast Int64 (t20 == Ptr.null))
     let t21 : UInt32 ← load UInt32 size -- :255
     unnamed.N outside (cast Int64 t21)
@@ -692,9 +808,9 @@ def unnamed.Codes (outside : Outside) : M Unit := do
   let out : Ptr ← alloc 64 -- :236
   let size : Ptr ← alloc 4 -- :237
   store size (cast UInt32 (9 : Int32))
-  unnamed.S outside (Ptr.to 16 0) -- :238
+  unnamed.S outside (Ptr.to 112 0) -- :238
   let t1 : Ptr ← outside.openssl.EVP_sha256 -- :239
-  let t2 : Ptr ← outside.openssl.HMAC t1 (Ptr.to 17 0) (3 : Int32) (Ptr.to 0 0) (cast UInt64 (100 : Int32)) out size
+  let t2 : Ptr ← outside.openssl.HMAC t1 (Ptr.to 16 0) (3 : Int32) (Ptr.to 0 0) (cast UInt64 (100 : Int32)) out size
   let mut code : Ptr := t2
   let t3 : UInt32 ← load UInt32 size -- :240
   unnamed.N outside (cast Int64 t3)
@@ -717,10 +833,10 @@ def unnamed.Codes (outside : Outside) : M Unit := do
   store t11 (Ptr.to 2 0)
   store (t11 +ₚ 8) (Ptr.to 10 0)
   store (t11 +ₚ 16) (Ptr.to 8 0)
-  store (t11 +ₚ 24) (Ptr.to 18 0)
-  store (t11 +ₚ 32) (Ptr.to 19 0)
-  store (t11 +ₚ 40) (Ptr.to 20 0)
-  store (t11 +ₚ 48) (Ptr.to 21 0)
+  store (t11 +ₚ 24) (Ptr.to 125 0)
+  store (t11 +ₚ 32) (Ptr.to 126 0)
+  store (t11 +ₚ 40) (Ptr.to 127 0)
+  store (t11 +ₚ 48) (Ptr.to 128 0)
   store t10 t11
   store (t10 +ₚ 8) (7 : UInt64)
   let range1 : Ptr := t10
@@ -763,14 +879,14 @@ def unnamed.Contexts.loop_218 (outside : Outside) (other : Ptr) (out : Ptr) (sha
 
 /-- `(anonymous namespace)::Contexts`, openssl/digests.cc:156 :193 -/
 def unnamed.Contexts.from_193 (outside : Outside) (empty : Ptr) (other : Ptr) (out : Ptr) : M Unit := do
-  let t28 : Int32 ← outside.openssl.EVP_DigestUpdate other (Ptr.to 31 0) (cast UInt64 (3 : Int32)) -- :193
+  let t28 : Int32 ← outside.openssl.EVP_DigestUpdate other (Ptr.to 115 0) (cast UInt64 (3 : Int32)) -- :193
   unnamed.N outside (cast Int64 t28)
   let t29 : Ptr ← outside.openssl.EVP_sha1 -- :194
   let t30 : Int32 ← outside.openssl.EVP_DigestInit_ex other t29 Ptr.null
   unnamed.N outside (cast Int64 t30)
   let t31 : Int32 ← outside.openssl.EVP_MD_CTX_get_size_ex other -- :195
   unnamed.N outside (cast Int64 t31)
-  let t32 : Int32 ← outside.openssl.EVP_DigestUpdate other (Ptr.to 31 0) (cast UInt64 (3 : Int32)) -- :196
+  let t32 : Int32 ← outside.openssl.EVP_DigestUpdate other (Ptr.to 115 0) (cast UInt64 (3 : Int32)) -- :196
   unnamed.N outside (cast Int64 t32)
   let t33 : Int32 ← outside.openssl.EVP_DigestFinal_ex other out Ptr.null -- :197
   unnamed.N outside (cast Int64 t33)
@@ -782,7 +898,7 @@ def unnamed.Contexts.from_193 (outside : Outside) (empty : Ptr) (other : Ptr) (o
   unnamed.End outside -- :201
   let t36 : Ptr ← outside.openssl.EVP_get_digestbyname (Ptr.to 10 0) -- :203
   let mut md4 : Ptr := t36
-  unnamed.S outside (Ptr.to 32 0) -- :204
+  unnamed.S outside (Ptr.to 136 0) -- :204
   let t37 : Ptr ← outside.openssl.EVP_sha256 -- :205
   let t38 : Int32 ← outside.openssl.EVP_DigestInit_ex other t37 Ptr.null
   unnamed.N outside (cast Int64 t38)
@@ -795,14 +911,14 @@ def unnamed.Contexts.from_193 (outside : Outside) (empty : Ptr) (other : Ptr) (o
   let t42 : Ptr ← outside.openssl.EVP_sha256 -- :209
   let t43 : Int32 ← outside.openssl.EVP_DigestInit_ex other t42 Ptr.null
   unnamed.N outside (cast Int64 t43)
-  let t44 : Int32 ← outside.openssl.EVP_DigestUpdate other (Ptr.to 31 0) (cast UInt64 (3 : Int32)) -- :210
+  let t44 : Int32 ← outside.openssl.EVP_DigestUpdate other (Ptr.to 115 0) (cast UInt64 (3 : Int32)) -- :210
   unnamed.N outside (cast Int64 t44)
   let t45 : Int32 ← outside.openssl.EVP_DigestFinal_ex other out Ptr.null -- :211
   unnamed.N outside (cast Int64 t45)
   unnamed.Bytes outside out (cast UInt64 (32 : Int32)) -- :212
   unnamed.End outside -- :213
-  unnamed.S outside (Ptr.to 33 0) -- :215
-  let t46 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null (Ptr.to 34 0) Ptr.null -- :216
+  unnamed.S outside (Ptr.to 137 0) -- :215
+  let t46 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null (Ptr.to 138 0) Ptr.null -- :216
   let mut shake : Ptr := t46
   let t47 : Ptr ← outside.openssl.EVP_get_digestbyname (Ptr.to 2 0) -- :217
   let mut older : Ptr := t47
@@ -817,37 +933,37 @@ def unnamed.Contexts.from_193 (outside : Outside) (empty : Ptr) (other : Ptr) (o
 
 /-- `(anonymous namespace)::Contexts`, openssl/digests.cc:156 -/
 def unnamed.Contexts (outside : Outside) : M Unit := do
-  unnamed.S outside (Ptr.to 22 0) -- :157
+  unnamed.S outside (Ptr.to 129 0) -- :157
   let t1 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null (Ptr.to 1 0) Ptr.null -- :158
   let mut one : Ptr := t1
-  let t2 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null (Ptr.to 23 0) Ptr.null -- :159
+  let t2 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null (Ptr.to 130 0) Ptr.null -- :159
   unnamed.N outside (cast Int64 (one == t2))
   let t3 : Int32 ← outside.openssl.EVP_MD_up_ref one -- :160
   unnamed.N outside (cast Int64 t3)
   let t4 : Ptr ← outside.openssl.EVP_get_digestbyname (Ptr.to 1 0) -- :161
   let t5 : Ptr ← outside.openssl.EVP_sha256
   unnamed.N outside (cast Int64 (t4 == t5))
-  let t6 : Ptr ← outside.openssl.EVP_get_digestbyname (Ptr.to 24 0) -- :162
+  let t6 : Ptr ← outside.openssl.EVP_get_digestbyname (Ptr.to 131 0) -- :162
   let t7 : Ptr ← outside.openssl.EVP_sha1
   unnamed.N outside (cast Int64 (t6 == t7))
   let t8 : Ptr ← outside.openssl.EVP_sha1 -- :163
   unnamed.N outside (cast Int64 (t8 == one))
   unnamed.End outside -- :164
-  unnamed.S outside (Ptr.to 25 0) -- :165
+  unnamed.S outside (Ptr.to 132 0) -- :165
   let t9 : Int32 ← outside.openssl.EVP_MD_get_size Ptr.null -- :166
   unnamed.N outside (cast Int64 t9)
   let t10 : Ptr ← outside.openssl.EVP_md_null -- :167
   let t11 : Int32 ← outside.openssl.EVP_MD_get_size t10
   unnamed.N outside (cast Int64 t11)
   let t12 : Ptr ← outside.openssl.EVP_md_null -- :168
-  let t13 : Int32 ← outside.openssl.EVP_MD_is_a t12 (Ptr.to 26 0)
+  let t13 : Int32 ← outside.openssl.EVP_MD_is_a t12 (Ptr.to 120 0)
   unnamed.N outside (cast Int64 t13)
-  let t14 : Int32 ← outside.openssl.EVP_MD_is_a Ptr.null (Ptr.to 26 0) -- :169
+  let t14 : Int32 ← outside.openssl.EVP_MD_is_a Ptr.null (Ptr.to 120 0) -- :169
   unnamed.N outside (cast Int64 t14)
   let t15 : Ptr ← outside.openssl.EVP_MD_get0_name Ptr.null -- :170
   unnamed.S outside t15
   unnamed.End outside -- :171
-  unnamed.S outside (Ptr.to 27 0) -- :172
+  unnamed.S outside (Ptr.to 133 0) -- :172
   unnamed.End outside -- :173
   let t16 : Ptr ← outside.openssl.EVP_md_null -- :174
   unnamed.Digest outside t16
@@ -856,13 +972,13 @@ def unnamed.Contexts (outside : Outside) : M Unit := do
   let t18 : Ptr ← outside.openssl.EVP_MD_CTX_new -- :176
   let mut other : Ptr := t18
   let out : Ptr ← alloc 64 -- :177
-  unnamed.S outside (Ptr.to 28 0) -- :178
+  unnamed.S outside (Ptr.to 134 0) -- :178
   let t19 : Int32 ← outside.openssl.EVP_DigestInit_ex empty Ptr.null Ptr.null -- :179
   unnamed.N outside (cast Int64 t19)
   unnamed.End outside -- :180
-  let t20 : Int32 ← outside.openssl.EVP_DigestUpdate empty (Ptr.to 29 0) (cast UInt64 (1 : Int32)) -- :181
+  let t20 : Int32 ← outside.openssl.EVP_DigestUpdate empty (Ptr.to 116 0) (cast UInt64 (1 : Int32)) -- :181
   unnamed.N outside (cast Int64 t20)
-  let t21 : Int32 ← outside.openssl.EVP_DigestUpdate empty (Ptr.to 29 0) (cast UInt64 (0 : Int32)) -- :182
+  let t21 : Int32 ← outside.openssl.EVP_DigestUpdate empty (Ptr.to 116 0) (cast UInt64 (0 : Int32)) -- :182
   unnamed.N outside (cast Int64 t21)
   let t22 : Int32 ← outside.openssl.EVP_DigestFinal_ex empty out Ptr.null -- :183
   unnamed.N outside (cast Int64 t22)
@@ -875,55 +991,383 @@ def unnamed.Contexts (outside : Outside) : M Unit := do
   let t25 : Ptr ← outside.openssl.EVP_MD_CTX_get0_md other -- :188
   unnamed.N outside (cast Int64 (t25 == Ptr.null))
   unnamed.End outside -- :189
-  unnamed.S outside (Ptr.to 30 0) -- :191
+  unnamed.S outside (Ptr.to 135 0) -- :191
   let t26 : Ptr ← outside.openssl.EVP_sha256 -- :192
   let t27 : Int32 ← outside.openssl.EVP_DigestInit_ex other t26 Ptr.null
   unnamed.N outside (cast Int64 t27)
   let from_193 : Unit ← unnamed.Contexts.from_193 outside empty other out -- :193
   return from_193
 
-/-- `(anonymous namespace)::Fips`, openssl/digests.cc:277 -/
-def unnamed.Fips (outside : Outside) : M Unit := do
-  unnamed.S outside (Ptr.to 15 0) -- :278
-  let t1 : Int32 ← outside.openssl.EVP_default_properties_is_fips_enabled Ptr.null -- :279
-  unnamed.N outside (cast Int64 t1)
-  let t2 : Int32 ← outside.openssl.EVP_default_properties_enable_fips Ptr.null (1 : Int32) -- :280
-  unnamed.N outside (cast Int64 t2)
-  let t3 : Int32 ← outside.openssl.EVP_default_properties_is_fips_enabled Ptr.null -- :281
+/-- `(anonymous namespace)::Corners`, openssl/digests.cc:263 :320 -/
+def unnamed.Corners.loop_320 (outside : Outside) (out : Ptr) (size : Ptr) (begin1'₀ : Ptr) (end1' : Ptr) : M Ptr := do
+  let mut begin1' : Ptr := begin1'₀
+  for _ in Rounds.mk do -- :320
+    if !(begin1' != end1') then
+      break
+    let t62 : Int32 ← load Int32 begin1'
+    let mut n : Int32 := t62
+    let t63 : UInt32 := (cast UInt32 (9 : Int32)) -- :321
+    store size t63
+    let t64 : Ptr ← outside.openssl.EVP_md5 -- :322
+    let t65 : Ptr ← outside.openssl.HMAC t64 Ptr.null n (Ptr.to 0 0) (cast UInt64 (3 : Int32)) out size
+    unnamed.N outside (cast Int64 (t65 == Ptr.null))
+    let t66 : UInt32 ← load UInt32 size -- :323
+    unnamed.N outside (cast Int64 t66)
+    unnamed.End outside -- :324
+    let t67 : Ptr := begin1'
+    let t68 : Ptr ← forward t67 1 4
+    let t69 : Ptr := t68
+    begin1' := t69
+  return begin1'
+
+/-- `(anonymous namespace)::Corners`, openssl/digests.cc:263 :333 -/
+def unnamed.Corners.loop_333 (outside : Outside) (begin1'2₀ : Ptr) (end1'2 : Ptr) : M Ptr := do
+  let mut begin1'2 : Ptr := begin1'2₀
+  for _ in Rounds.mk do -- :333
+    if !(begin1'2 != end1'2) then
+      break
+    let t80 : Int32 ← load Int32 begin1'2
+    let mut n' : UInt64 := (cast UInt64 t80)
+    let name' : Ptr ← alloc 2001 -- :334
+    let t81 : Ptr ← Library.memset name' (cast Int32 (110 : Int8)) n' -- :335
+    let t82 : Ptr ← forward name' (toInt n') 1 -- :336
+    let t83 : Int8 := (cast Int8 (0 : Int32))
+    store t82 t83
+    let t84 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null name' Ptr.null -- :337
+    unnamed.N outside (cast Int64 (t84 == Ptr.null))
+    unnamed.End outside -- :338
+    let t85 : Ptr := begin1'2
+    let t86 : Ptr ← forward t85 1 4
+    let t87 : Ptr := t86
+    begin1'2 := t87
+  return begin1'2
+
+/-- `(anonymous namespace)::Corners`, openssl/digests.cc:263 :317 -/
+def unnamed.Corners.from_317 (outside : Outside) (out : Ptr) (size : Ptr) : M Unit := do
+  let t54 : Ptr ← outside.openssl.EVP_md5 -- :317
+  let t55 : Ptr ← outside.openssl.HMAC t54 Ptr.null (0 : Int32) Ptr.null (cast UInt64 (0 : Int32)) out size
+  unnamed.N outside (cast Int64 (t55 == Ptr.null))
+  let t56 : UInt32 ← load UInt32 size -- :318
+  unnamed.N outside (cast Int64 t56)
+  unnamed.End outside -- :319
+  let t57 : Ptr ← alloc size_of_std_initializer_list_int -- :320
+  let t58 : Ptr ← alloc 8
+  store t58 (5 : Int32)
+  let t59 : Int32 ← negate (1 : Int32)
+  store (t58 +ₚ 4) t59
+  store t57 t58
+  store (t57 +ₚ 8) (2 : UInt64)
+  let range1' : Ptr := t57
+  let t60 : Ptr ← std.initializer_list.begin range1'
+  let mut begin1' : Ptr := t60
+  let t61 : Ptr ← std.initializer_list_int.end_ range1'
+  let mut end1' : Ptr := t61
+  let loop_320 : Ptr ← unnamed.Corners.loop_320 outside out size begin1' end1' -- :320
+  begin1' := loop_320
+  let t70 : UInt32 := (cast UInt32 (9 : Int32)) -- :326
+  store size t70
+  let t71 : Ptr ← outside.openssl.EVP_md5 -- :327
+  let t72 : Int32 ← negate (1 : Int32)
+  let t73 : Ptr ← outside.openssl.HMAC t71 (Ptr.to 16 0) t72 (Ptr.to 0 0) (cast UInt64 (3 : Int32)) out size
+  unnamed.N outside (cast Int64 (t73 == Ptr.null))
+  let t74 : UInt32 ← load UInt32 size -- :328
+  unnamed.N outside (cast Int64 t74)
+  unnamed.End outside -- :329
+  let t75 : Ptr ← outside.openssl.HMAC Ptr.null (Ptr.to 16 0) (3 : Int32) (Ptr.to 0 0) (cast UInt64 (3 : Int32)) out size -- :330
+  unnamed.N outside (cast Int64 (t75 == Ptr.null))
+  unnamed.End outside -- :331
+  let t76 : Ptr ← alloc size_of_std_initializer_list_int -- :333
+  let t77 : Ptr ← alloc 16
+  store t77 (953 : Int32)
+  store (t77 +ₚ 4) (954 : Int32)
+  store (t77 +ₚ 8) (955 : Int32)
+  store (t77 +ₚ 12) (2000 : Int32)
+  store t76 t77
+  store (t76 +ₚ 8) (4 : UInt64)
+  let range1'2 : Ptr := t76
+  let t78 : Ptr ← std.initializer_list.begin range1'2
+  let mut begin1'2 : Ptr := t78
+  let t79 : Ptr ← std.initializer_list_int.end_ range1'2
+  let mut end1'2 : Ptr := t79
+  let loop_333 : Ptr ← unnamed.Corners.loop_333 outside begin1'2 end1'2 -- :333
+  begin1'2 := loop_333
+  return ()
+
+/-- `(anonymous namespace)::Corners`, openssl/digests.cc:263 :311 -/
+def unnamed.Corners.loop_311 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
+  let mut begin1 : Ptr := begin1₀
+  for _ in Rounds.mk do -- :311
+    if !(begin1 != end1) then
+      break
+    let t44 : Ptr ← load Ptr begin1
+    let mut name : Ptr := t44
+    let t45 : Ptr ← outside.openssl.EVP_md_null
+    let t46 : Int32 ← outside.openssl.EVP_MD_is_a t45 name
+    unnamed.N outside (cast Int64 t46)
+    let t47 : Ptr := begin1
+    let t48 : Ptr ← forward t47 1 8
+    let t49 : Ptr := t48
+    begin1 := t49
+  return begin1
+
+/-- `(anonymous namespace)::Corners`, openssl/digests.cc:263 :297 -/
+def unnamed.Corners.from_297 (outside : Outside) (out : Ptr) (size : Ptr) (own : Ptr) : M Unit := do
+  let t29 : Int32 ← outside.openssl.EVP_DigestFinalXOF own out ((cast UInt64 (0 : Int32)) - (cast UInt64 (1 : Int32))) -- :297
+  unnamed.N outside (cast Int64 t29)
+  let t30 : Int32 ← outside.openssl.EVP_MD_CTX_get_size_ex own -- :298
+  unnamed.N outside (cast Int64 t30)
+  unnamed.End outside -- :299
+  unnamed.S outside (Ptr.to 118 0) -- :300
+  let t31 : Ptr ← outside.openssl.EVP_sha1 -- :301
+  let t32 : Int32 ← outside.openssl.EVP_DigestInit_ex own t31 Ptr.null
+  unnamed.N outside (cast Int64 t32)
+  let t33 : Int32 ← outside.openssl.EVP_MD_CTX_copy own own -- :302
+  unnamed.N outside (cast Int64 t33)
+  let t34 : Ptr ← outside.openssl.EVP_MD_CTX_get0_md own -- :303
+  unnamed.N outside (cast Int64 (t34 == Ptr.null))
+  let t35 : Ptr ← outside.openssl.EVP_sha1 -- :304
+  let t36 : Int32 ← outside.openssl.EVP_DigestInit_ex own t35 Ptr.null
+  unnamed.N outside (cast Int64 t36)
+  let t37 : Int32 ← outside.openssl.EVP_MD_CTX_copy own Ptr.null -- :305
+  unnamed.N outside (cast Int64 t37)
+  let t38 : Ptr ← outside.openssl.EVP_MD_CTX_get0_md own -- :306
+  unnamed.N outside (cast Int64 (t38 == Ptr.null))
+  let t39 : Ptr ← outside.openssl.EVP_MD_CTX_get0_md Ptr.null -- :307
+  unnamed.N outside (cast Int64 (t39 == Ptr.null))
+  unnamed.End outside -- :308
+  outside.openssl.EVP_MD_CTX_free own -- :309
+  unnamed.S outside (Ptr.to 119 0) -- :310
+  let t40 : Ptr ← alloc size_of_std_initializer_list -- :311
+  let t41 : Ptr ← alloc 48
+  store t41 (Ptr.to 4 0)
+  store (t41 +ₚ 8) (Ptr.to 120 0)
+  store (t41 +ₚ 16) (Ptr.to 121 0)
+  store (t41 +ₚ 24) (Ptr.to 122 0)
+  store (t41 +ₚ 32) (Ptr.to 123 0)
+  store (t41 +ₚ 40) (Ptr.to 9 0)
+  store t40 t41
+  store (t40 +ₚ 8) (6 : UInt64)
+  let range1 : Ptr := t40
+  let t42 : Ptr ← std.initializer_list.begin range1
+  let mut begin1 : Ptr := t42
+  let t43 : Ptr ← std.initializer_list.end_ range1
+  let mut end1 : Ptr := t43
+  let loop_311 : Ptr ← unnamed.Corners.loop_311 outside begin1 end1 -- :311
+  begin1 := loop_311
+  unnamed.End outside -- :312
+  unnamed.S outside (Ptr.to 124 0) -- :313
+  let t50 : Ptr ← outside.openssl.EVP_md5 -- :314
+  let t51 : Ptr ← outside.openssl.HMAC t50 Ptr.null (0 : Int32) (Ptr.to 0 0) (cast UInt64 (3 : Int32)) out size
+  let mut code : Ptr := t51
+  let t52 : UInt32 ← load UInt32 size -- :315
+  unnamed.N outside (cast Int64 t52)
+  let t53 : UInt32 ← load UInt32 size -- :316
+  unnamed.Bytes outside code (cast UInt64 t53)
+  let from_317 : Unit ← unnamed.Corners.from_317 outside out size -- :317
+  return from_317
+
+/-- `(anonymous namespace)::Corners`, openssl/digests.cc:263 -/
+def unnamed.Corners (outside : Outside) : M Unit := do
+  let out : Ptr ← alloc 64 -- :264
+  let size : Ptr ← alloc 4 -- :265
+  store size (cast UInt32 (9 : Int32))
+  let t1 : Ptr ← outside.openssl.EVP_MD_CTX_new -- :266
+  let mut own : Ptr := t1
+  let t2 : Ptr ← outside.openssl.EVP_get_digestbyname (Ptr.to 10 0) -- :267
+  let mut md4 : Ptr := t2
+  unnamed.S outside (Ptr.to 114 0) -- :268
+  let t3 : Int32 ← outside.openssl.EVP_DigestInit_ex own md4 Ptr.null -- :269
   unnamed.N outside (cast Int64 t3)
-  let t4 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null (Ptr.to 1 0) Ptr.null -- :282
+  let t4 : Int32 ← outside.openssl.EVP_DigestUpdate own (Ptr.to 115 0) (cast UInt64 (3 : Int32)) -- :270
+  unnamed.N outside (cast Int64 t4)
+  let t5 : Int32 ← outside.openssl.EVP_DigestFinal_ex own out Ptr.null -- :271
+  unnamed.N outside (cast Int64 t5)
+  let t6 : Int32 ← outside.openssl.EVP_DigestInit_ex own Ptr.null Ptr.null -- :272
+  unnamed.N outside (cast Int64 t6)
+  unnamed.End outside -- :273
+  let t7 : Ptr ← outside.openssl.EVP_sha256 -- :274
+  let t8 : Int32 ← outside.openssl.EVP_DigestInit_ex own t7 Ptr.null
+  unnamed.N outside (cast Int64 t8)
+  let t9 : Int32 ← outside.openssl.EVP_DigestUpdate own (Ptr.to 116 0) (cast UInt64 (1 : Int32)) -- :275
+  unnamed.N outside (cast Int64 t9)
+  let t10 : Int32 ← outside.openssl.EVP_DigestInit_ex own md4 Ptr.null -- :276
+  unnamed.N outside (cast Int64 t10)
+  let t11 : Int32 ← outside.openssl.EVP_DigestUpdate own (Ptr.to 116 0) (cast UInt64 (0 : Int32)) -- :277
+  unnamed.N outside (cast Int64 t11)
+  let t12 : Int32 ← outside.openssl.EVP_MD_CTX_get_size_ex own -- :278
+  unnamed.N outside (cast Int64 t12)
+  let t13 : Int32 ← outside.openssl.EVP_DigestInit_ex own Ptr.null Ptr.null -- :279
+  unnamed.N outside (cast Int64 t13)
+  let t14 : Ptr ← outside.openssl.EVP_MD_CTX_get0_md own -- :280
+  unnamed.N outside (cast Int64 (t14 == md4))
+  let t15 : Int32 ← outside.openssl.EVP_MD_CTX_get_size_ex own -- :281
+  unnamed.N outside (cast Int64 t15)
+  let t16 : Int32 ← outside.openssl.EVP_DigestUpdate own (Ptr.to 115 0) (cast UInt64 (3 : Int32)) -- :282
+  unnamed.N outside (cast Int64 t16)
+  let t17 : Int32 ← outside.openssl.EVP_DigestFinal_ex own out size -- :284
+  unnamed.N outside (cast Int64 t17)
+  let t18 : UInt32 ← load UInt32 size -- :285
+  unnamed.N outside (cast Int64 t18)
+  unnamed.End outside -- :286
+  let t19 : Ptr ← outside.openssl.EVP_get_digestbyname (Ptr.to 117 0) -- :288
+  let t20 : Int32 ← outside.openssl.EVP_DigestInit_ex own t19 Ptr.null
+  unnamed.N outside (cast Int64 t20)
+  let t21 : Int32 ← outside.openssl.EVP_DigestFinalXOF own out (cast UInt64 (5 : Int32)) -- :289
+  unnamed.N outside (cast Int64 t21)
+  let t22 : Int32 ← outside.openssl.EVP_MD_CTX_get_size_ex own -- :290
+  unnamed.N outside (cast Int64 t22)
+  let t23 : Int32 ← outside.openssl.EVP_DigestInit_ex own md4 Ptr.null -- :291
+  unnamed.N outside (cast Int64 t23)
+  let t24 : Int32 ← outside.openssl.EVP_MD_CTX_get_size_ex own -- :292
+  unnamed.N outside (cast Int64 t24)
+  let t25 : Int32 ← outside.openssl.EVP_DigestFinal_ex own out size -- :293
+  unnamed.N outside (cast Int64 t25)
+  let t26 : Int32 ← outside.openssl.EVP_DigestInit_ex own Ptr.null Ptr.null -- :294
+  unnamed.N outside (cast Int64 t26)
+  let t27 : Int32 ← outside.openssl.EVP_MD_CTX_get_size_ex own -- :295
+  unnamed.N outside (cast Int64 t27)
+  let t28 : Int32 ← outside.openssl.EVP_DigestFinal_ex own out size -- :296
+  unnamed.N outside (cast Int64 t28)
+  let from_297 : Unit ← unnamed.Corners.from_297 outside out size own -- :297
+  return from_297
+
+/-- `(anonymous namespace)::Ask`, openssl/digests.cc:343 :346 -/
+def unnamed.Ask.loop_346 (outside : Outside) (query' : Ptr) (i₀ : Int32) : M Int32 := do
+  let mut i : Int32 := i₀
+  for _ in Rounds.mk do -- :346
+    if !(decide (i < (2 : Int32))) then
+      break
+    let t1 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null (Ptr.to 1 0) query' -- :347
+    unnamed.N outside (cast Int64 (t1 == Ptr.null))
+    unnamed.End outside -- :348
+    let t2 : Int32 := i
+    let t3 : Int32 ← add t2 (1 : Int32)
+    let t4 : Int32 := t3
+    i := t4
+  return i
+
+/-- `(anonymous namespace)::Ask`, openssl/digests.cc:343 -/
+def unnamed.Ask (outside : Outside) (query : Ptr) : M Unit := do
+  let mut query' : Ptr := query
+  unnamed.S outside (Ptr.to 113 0) -- :344
+  unnamed.S outside query' -- :345
+  let mut i : Int32 := (0 : Int32) -- :346
+  let loop_346 : Int32 ← unnamed.Ask.loop_346 outside query' i -- :346
+  i := loop_346
+
+/-- `(anonymous namespace)::Fips`, openssl/digests.cc:404 :414 -/
+def unnamed.Fips.loop_414 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
+  let mut begin1 : Ptr := begin1₀
+  for _ in Rounds.mk do -- :414
+    if !(begin1 != end1) then
+      break
+    let t14 : Ptr ← load Ptr begin1
+    let mut query : Ptr := t14
+    unnamed.Ask outside query
+    let t15 : Ptr := begin1
+    let t16 : Ptr ← forward t15 1 8
+    let t17 : Ptr := t16
+    begin1 := t17
+  return begin1
+
+/-- `(anonymous namespace)::Fips`, openssl/digests.cc:404 :421 -/
+def unnamed.Fips.loop_421 (outside : Outside) (begin1'₀ : Ptr) (end1' : Ptr) : M Ptr := do
+  let mut begin1' : Ptr := begin1'₀
+  for _ in Rounds.mk do -- :421
+    if !(begin1' != end1') then
+      break
+    let t27 : Ptr ← load Ptr begin1'
+    let mut query' : Ptr := t27
+    unnamed.Ask outside query'
+    let t28 : Ptr := begin1'
+    let t29 : Ptr ← forward t28 1 8
+    let t30 : Ptr := t29
+    begin1' := t30
+  return begin1'
+
+/-- `(anonymous namespace)::Fips`, openssl/digests.cc:404 -/
+def unnamed.Fips (outside : Outside) : M Unit := do
+  unnamed.S outside (Ptr.to 15 0) -- :405
+  let t1 : Int32 ← outside.openssl.EVP_default_properties_is_fips_enabled Ptr.null -- :406
+  unnamed.N outside (cast Int64 t1)
+  let t2 : Int32 ← outside.openssl.EVP_default_properties_enable_fips Ptr.null (1 : Int32) -- :407
+  unnamed.N outside (cast Int64 t2)
+  let t3 : Int32 ← outside.openssl.EVP_default_properties_is_fips_enabled Ptr.null -- :408
+  unnamed.N outside (cast Int64 t3)
+  let t4 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null (Ptr.to 1 0) Ptr.null -- :409
   unnamed.N outside (cast Int64 (t4 == Ptr.null))
-  let t5 : Ptr ← outside.openssl.EVP_MD_CTX_new -- :283
+  let t5 : Ptr ← outside.openssl.EVP_MD_CTX_new -- :410
   let mut own : Ptr := t5
-  let t6 : Ptr ← outside.openssl.EVP_sha256 -- :284
+  let t6 : Ptr ← outside.openssl.EVP_sha256 -- :411
   let t7 : Int32 ← outside.openssl.EVP_DigestInit_ex own t6 Ptr.null
   unnamed.N outside (cast Int64 t7)
-  let t8 : Int32 ← outside.openssl.EVP_default_properties_enable_fips Ptr.null (0 : Int32) -- :285
-  unnamed.N outside (cast Int64 t8)
-  let t9 : Ptr ← outside.openssl.EVP_sha256 -- :286
-  let t10 : Int32 ← outside.openssl.EVP_DigestInit_ex own t9 Ptr.null
-  unnamed.N outside (cast Int64 t10)
-  outside.openssl.EVP_MD_CTX_free own -- :287
-  unnamed.End outside -- :288
+  let t8 : Ptr ← outside.openssl.EVP_sha256 -- :412
+  let t9 : Ptr ← outside.openssl.HMAC t8 (Ptr.to 16 0) (3 : Int32) (Ptr.to 0 0) (cast UInt64 (100 : Int32)) Ptr.null Ptr.null
+  unnamed.N outside (cast Int64 (t9 == Ptr.null))
+  unnamed.End outside -- :413
+  let t10 : Ptr ← alloc size_of_std_initializer_list -- :414
+  let t11 : Ptr ← alloc 64
+  store t11 (Ptr.to 9 0)
+  store (t11 +ₚ 8) (Ptr.to 17 0)
+  store (t11 +ₚ 16) (Ptr.to 18 0)
+  store (t11 +ₚ 24) (Ptr.to 19 0)
+  store (t11 +ₚ 32) (Ptr.to 20 0)
+  store (t11 +ₚ 40) (Ptr.to 21 0)
+  store (t11 +ₚ 48) (Ptr.to 22 0)
+  store (t11 +ₚ 56) (Ptr.to 23 0)
+  store t10 t11
+  store (t10 +ₚ 8) (8 : UInt64)
+  let range1 : Ptr := t10
+  let t12 : Ptr ← std.initializer_list.begin range1
+  let mut begin1 : Ptr := t12
+  let t13 : Ptr ← std.initializer_list.end_ range1
+  let mut end1 : Ptr := t13
+  let loop_414 : Ptr ← unnamed.Fips.loop_414 outside begin1 end1 -- :414
+  begin1 := loop_414
+  let t18 : Int32 ← outside.openssl.EVP_default_properties_enable_fips Ptr.null (7 : Int32) -- :415
+  unnamed.N outside (cast Int64 t18)
+  let t19 : Int32 ← outside.openssl.EVP_default_properties_enable_fips Ptr.null (0 : Int32) -- :416
+  unnamed.N outside (cast Int64 t19)
+  let t20 : Int32 ← outside.openssl.EVP_default_properties_is_fips_enabled Ptr.null -- :417
+  unnamed.N outside (cast Int64 t20)
+  let t21 : Ptr ← outside.openssl.EVP_sha256 -- :418
+  let t22 : Int32 ← outside.openssl.EVP_DigestInit_ex own t21 Ptr.null
+  unnamed.N outside (cast Int64 t22)
+  outside.openssl.EVP_MD_CTX_free own -- :419
+  unnamed.End outside -- :420
+  let t23 : Ptr ← alloc size_of_std_initializer_list -- :421
+  let t24 : Ptr ← alloc 24
+  store t24 (Ptr.to 9 0)
+  store (t24 +ₚ 8) (Ptr.to 24 0)
+  store (t24 +ₚ 16) (Ptr.to 25 0)
+  store t23 t24
+  store (t23 +ₚ 8) (3 : UInt64)
+  let range1' : Ptr := t23
+  let t25 : Ptr ← std.initializer_list.begin range1'
+  let mut begin1' : Ptr := t25
+  let t26 : Ptr ← std.initializer_list.end_ range1'
+  let mut end1' : Ptr := t26
+  let loop_421 : Ptr ← unnamed.Fips.loop_421 outside begin1' end1' -- :421
+  begin1' := loop_421
 
-/-- `(anonymous namespace)::Lists::::operator void (*)(const evp_md_st *, const char *, const char *, void *)`, openssl/digests.cc:265 -/
+/-- `(anonymous namespace)::Lists::::operator void (*)(const evp_md_st *, const char *, const char *, void *)`, openssl/digests.cc:392 -/
 def unnamed.Lists.operator_void_CallStarCallconst_evp_md_st_Star__const_char_Star__const_char_Star__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 2) -- :265
+  return (Ptr.code 2) -- :392
 
-/-- `(anonymous namespace)::Lists::::operator void (*)(evp_md_st *, void *)`, openssl/digests.cc:272 -/
+/-- `(anonymous namespace)::Lists::::operator void (*)(evp_md_st *, void *)`, openssl/digests.cc:399 -/
 def unnamed.Lists.operator_void_CallStarCallevp_md_st_Star__void_Star (this : Ptr) : M Ptr := do
-  return (Ptr.code 1) -- :272
+  return (Ptr.code 1) -- :399
 
-/-- `(anonymous namespace)::Lists`, openssl/digests.cc:263 -/
+/-- `(anonymous namespace)::Lists`, openssl/digests.cc:390 -/
 def unnamed.Lists (outside : Outside) : M Unit := do
-  let t1 : Ptr ← alloc size_of_unnamed_Lists -- :264
+  let t1 : Ptr ← alloc size_of_unnamed_Lists -- :391
   let t2 : Ptr ← unnamed.Lists.operator_void_CallStarCallconst_evp_md_st_Star__const_char_Star__const_char_Star__void_Star t1
   outside.openssl.EVP_MD_do_all_sorted t2 Ptr.null
-  unnamed.End outside -- :271
-  let t3 : Ptr ← alloc size_of_unnamed_Lists -- :272
+  unnamed.End outside -- :398
+  let t3 : Ptr ← alloc size_of_unnamed_Lists -- :399
   let t4 : Ptr ← unnamed.Lists.operator_void_CallStarCallevp_md_st_Star__void_Star t3
   outside.openssl.EVP_MD_do_all_provided Ptr.null t4 (Ptr.to 0 0)
-  unnamed.End outside -- :273
+  unnamed.End outside -- :400
 
 /-- `(anonymous namespace)::Names`, openssl/digests.cc:89 :90 -/
 def unnamed.Names.loop_90 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
@@ -933,7 +1377,7 @@ def unnamed.Names.loop_90 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M
       break
     let t5 : Ptr ← load Ptr begin1
     let mut name : Ptr := t5
-    unnamed.S outside (Ptr.to 42 0) -- :91
+    unnamed.S outside (Ptr.to 145 0) -- :91
     let t6 : Ptr ← outside.openssl.EVP_sha256 -- :92
     let t7 : Int32 ← outside.openssl.EVP_MD_is_a t6 name
     unnamed.N outside (cast Int64 t7)
@@ -944,7 +1388,7 @@ def unnamed.Names.loop_90 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M
     let t11 : Ptr ← outside.openssl.EVP_MD_get0_name t10
     unnamed.S outside t11
     let t12 : Ptr ← outside.openssl.EVP_sha256 -- :95
-    let t13 : Int32 ← outside.openssl.EVP_MD_is_a t12 (Ptr.to 23 0)
+    let t13 : Int32 ← outside.openssl.EVP_MD_is_a t12 (Ptr.to 130 0)
     unnamed.N outside (cast Int64 t13)
     unnamed.End outside -- :96
     let t14 : Ptr := begin1
@@ -961,7 +1405,7 @@ def unnamed.Names.loop_98 (outside : Outside) (begin1'₀ : Ptr) (end1' : Ptr) :
       break
     let t21 : Ptr ← load Ptr begin1'
     let mut name' : Ptr := t21
-    unnamed.S outside (Ptr.to 54 0) -- :99
+    unnamed.S outside (Ptr.to 156 0) -- :99
     unnamed.S outside name' -- :100
     let t22 : Ptr ← outside.openssl.EVP_get_digestbyname name' -- :101
     let mut own : Ptr := t22
@@ -989,7 +1433,7 @@ def unnamed.Names.loop_98 (outside : Outside) (begin1'₀ : Ptr) (end1' : Ptr) :
 def unnamed.Names (outside : Outside) : M Unit := do
   let t1 : Ptr ← alloc size_of_std_initializer_list -- :90
   let t2 : Ptr ← alloc 16
-  store t2 (Ptr.to 23 0)
+  store t2 (Ptr.to 130 0)
   store (t2 +ₚ 8) (Ptr.to 1 0)
   store t1 t2
   store (t1 +ₚ 8) (2 : UInt64)
@@ -1002,18 +1446,18 @@ def unnamed.Names (outside : Outside) : M Unit := do
   begin1 := loop_90
   let t17 : Ptr ← alloc size_of_std_initializer_list -- :98
   let t18 : Ptr ← alloc 96
-  store t18 (Ptr.to 43 0)
-  store (t18 +ₚ 8) (Ptr.to 38 0)
-  store (t18 +ₚ 16) (Ptr.to 44 0)
-  store (t18 +ₚ 24) (Ptr.to 45 0)
-  store (t18 +ₚ 32) (Ptr.to 46 0)
-  store (t18 +ₚ 40) (Ptr.to 47 0)
-  store (t18 +ₚ 48) (Ptr.to 48 0)
-  store (t18 +ₚ 56) (Ptr.to 49 0)
-  store (t18 +ₚ 64) (Ptr.to 50 0)
-  store (t18 +ₚ 72) (Ptr.to 51 0)
-  store (t18 +ₚ 80) (Ptr.to 52 0)
-  store (t18 +ₚ 88) (Ptr.to 53 0)
+  store t18 (Ptr.to 146 0)
+  store (t18 +ₚ 8) (Ptr.to 141 0)
+  store (t18 +ₚ 16) (Ptr.to 147 0)
+  store (t18 +ₚ 24) (Ptr.to 148 0)
+  store (t18 +ₚ 32) (Ptr.to 149 0)
+  store (t18 +ₚ 40) (Ptr.to 150 0)
+  store (t18 +ₚ 48) (Ptr.to 151 0)
+  store (t18 +ₚ 56) (Ptr.to 121 0)
+  store (t18 +ₚ 64) (Ptr.to 152 0)
+  store (t18 +ₚ 72) (Ptr.to 153 0)
+  store (t18 +ₚ 80) (Ptr.to 154 0)
+  store (t18 +ₚ 88) (Ptr.to 155 0)
   store t17 t18
   store (t17 +ₚ 8) (12 : UInt64)
   let range1' : Ptr := t17
@@ -1024,14 +1468,254 @@ def unnamed.Names (outside : Outside) : M Unit := do
   let loop_98 : Ptr ← unnamed.Names.loop_98 outside begin1' end1' -- :98
   begin1' := loop_98
 
-/-- `calls`, openssl/digests.cc:293 -/
+/-- `(anonymous namespace)::Queries`, openssl/digests.cc:352 :364 -/
+def unnamed.Queries.loop_364 (outside : Outside) (query' : Ptr) (begin1'₀ : Ptr) (end1' : Ptr) : M Ptr := do
+  let mut begin1' : Ptr := begin1'₀
+  for _ in Rounds.mk do -- :364
+    if !(begin1' != end1') then
+      break
+    let t13 : Int32 ← load Int32 begin1'
+    let mut n : UInt64 := (cast UInt64 t13)
+    let t14 : Ptr ← Library.memset query' (cast Int32 (97 : Int8)) n -- :365
+    let t15 : Ptr ← forward query' (toInt n) 1 -- :366
+    let t16 : Int8 := (cast Int8 (0 : Int32))
+    store t15 t16
+    unnamed.Ask outside query' -- :367
+    let t17 : Ptr ← forward query' (toInt (1 : Int32)) 1 -- :368
+    let t18 : Int8 := (46 : Int8)
+    store t17 t18
+    unnamed.Ask outside query' -- :369
+    let t19 : Ptr := begin1'
+    let t20 : Ptr ← forward t19 1 4
+    let t21 : Ptr := t20
+    begin1' := t21
+  return begin1'
+
+/-- `(anonymous namespace)::Queries`, openssl/digests.cc:352 :372 -/
+def unnamed.Queries.loop_372 (outside : Outside) (query' : Ptr) (n' : UInt64) (begin2₀ : Ptr) (end2 : Ptr) : M Ptr := do
+  let mut begin2 : Ptr := begin2₀
+  for _ in Rounds.mk do -- :372
+    if !(begin2 != end2) then
+      break
+    let t31 : Int8 ← load Int8 begin2
+    let mut mark : Int8 := t31
+    let t32 : Ptr ← Library.strcpy query' (Ptr.to 108 0) -- :373
+    let t33 : Ptr ← forward query' (toInt (6 : Int32)) 1 -- :374
+    let t35 : Ptr ← Library.memset t33 (cast Int32 (if ((cast Int32 mark) == (cast Int32 (120 : Int8))) then (120 : Int8) else (45 : Int8))) (n' + (cast UInt64 (2 : Int32)))
+    let t36 : Ptr ← forward query' (toInt (6 : Int32)) 1 -- :375
+    let t37 : Int8 := mark
+    store t36 t37
+    let t39 : Ptr ← forward query' (toInt (((cast UInt64 (6 : Int32)) + n') + (cast UInt64 (1 : Int32)))) 1 -- :376
+    let t40 : Int8 := (cast Int8 (if ((cast Int32 mark) == (cast Int32 (120 : Int8))) then (0 : Int32) else (cast Int32 mark)))
+    store t39 t40
+    let t42 : Ptr ← forward query' (toInt (((cast UInt64 (6 : Int32)) + n') + (cast UInt64 (if ((cast Int32 mark) == (cast Int32 (120 : Int8))) then (0 : Int32) else (2 : Int32))))) 1 -- :377
+    let t43 : Int8 := (cast Int8 (0 : Int32))
+    store t42 t43
+    unnamed.Ask outside query' -- :378
+    let t44 : Ptr := begin2
+    let t45 : Ptr ← forward t44 1 1
+    let t46 : Ptr := t45
+    begin2 := t46
+  return begin2
+
+/-- `(anonymous namespace)::Queries`, openssl/digests.cc:352 :371 -/
+def unnamed.Queries.loop_371 (outside : Outside) (query' : Ptr) (begin1'2₀ : Ptr) (end1'2 : Ptr) : M Ptr := do
+  let mut begin1'2 : Ptr := begin1'2₀
+  for _ in Rounds.mk do -- :371
+    if !(begin1'2 != end1'2) then
+      break
+    let t26 : Int32 ← load Int32 begin1'2
+    let mut n' : UInt64 := (cast UInt64 t26)
+    let t27 : Ptr ← alloc size_of_std_initializer_list_char -- :372
+    let t28 : Ptr ← alloc 2
+    store t28 (39 : Int8)
+    store (t28 +ₚ 1) (120 : Int8)
+    store t27 t28
+    store (t27 +ₚ 8) (2 : UInt64)
+    let range2 : Ptr := t27
+    let t29 : Ptr ← std.initializer_list.begin range2
+    let mut begin2 : Ptr := t29
+    let t30 : Ptr ← std.initializer_list_char.end_ range2
+    let mut end2 : Ptr := t30
+    let loop_372 : Ptr ← unnamed.Queries.loop_372 outside query' n' begin2 end2 -- :372
+    begin2 := loop_372
+    let t47 : Ptr := begin1'2
+    let t48 : Ptr ← forward t47 1 4
+    let t49 : Ptr := t48
+    begin1'2 := t49
+  return begin1'2
+
+/-- `(anonymous namespace)::Queries`, openssl/digests.cc:352 :363 -/
+def unnamed.Queries.from_363 (outside : Outside) : M Unit := do
+  let query' : Ptr ← alloc 1100 -- :363
+  copy 1 query' (Ptr.to 9 0)
+  zero 1099 (query' +ₚ 1)
+  let t9 : Ptr ← alloc size_of_std_initializer_list_int -- :364
+  let t10 : Ptr ← alloc 8
+  store t10 (99 : Int32)
+  store (t10 +ₚ 4) (100 : Int32)
+  store t9 t10
+  store (t9 +ₚ 8) (2 : UInt64)
+  let range1' : Ptr := t9
+  let t11 : Ptr ← std.initializer_list.begin range1'
+  let mut begin1' : Ptr := t11
+  let t12 : Ptr ← std.initializer_list_int.end_ range1'
+  let mut end1' : Ptr := t12
+  let loop_364 : Ptr ← unnamed.Queries.loop_364 outside query' begin1' end1' -- :364
+  begin1' := loop_364
+  let t22 : Ptr ← alloc size_of_std_initializer_list_int -- :371
+  let t23 : Ptr ← alloc 8
+  store t23 (999 : Int32)
+  store (t23 +ₚ 4) (1000 : Int32)
+  store t22 t23
+  store (t22 +ₚ 8) (2 : UInt64)
+  let range1'2 : Ptr := t22
+  let t24 : Ptr ← std.initializer_list.begin range1'2
+  let mut begin1'2 : Ptr := t24
+  let t25 : Ptr ← std.initializer_list_int.end_ range1'2
+  let mut end1'2 : Ptr := t25
+  let loop_371 : Ptr ← unnamed.Queries.loop_371 outside query' begin1'2 end1'2 -- :371
+  begin1'2 := loop_371
+  unnamed.S outside (Ptr.to 109 0) -- :382
+  let t50 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null (Ptr.to 1 0) (Ptr.to 110 0) -- :383
+  unnamed.N outside (cast Int64 (t50 == Ptr.null))
+  let t51 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null (Ptr.to 111 0) Ptr.null -- :384
+  unnamed.N outside (cast Int64 (t51 == Ptr.null))
+  let t52 : Ptr ← outside.openssl.EVP_MD_fetch Ptr.null (Ptr.to 112 0) (Ptr.to 22 0) -- :385
+  unnamed.N outside (cast Int64 (t52 == Ptr.null))
+  unnamed.End outside -- :386
+  return ()
+
+/-- `(anonymous namespace)::Queries`, openssl/digests.cc:352 :353 -/
+def unnamed.Queries.loop_353 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
+  let mut begin1 : Ptr := begin1₀
+  for _ in Rounds.mk do -- :353
+    if !(begin1 != end1) then
+      break
+    let t5 : Ptr ← load Ptr begin1
+    let mut query : Ptr := t5
+    unnamed.Ask outside query -- :361
+    let t6 : Ptr := begin1
+    let t7 : Ptr ← forward t6 1 8
+    let t8 : Ptr := t7
+    begin1 := t8
+  return begin1
+
+/-- `(anonymous namespace)::Queries`, openssl/digests.cc:352 -/
+def unnamed.Queries (outside : Outside) : M Unit := do
+  let t1 : Ptr ← alloc size_of_std_initializer_list -- :353
+  let t2 : Ptr ← alloc 728
+  store t2 (Ptr.to 19 0)
+  store (t2 +ₚ 8) (Ptr.to 26 0)
+  store (t2 +ₚ 16) (Ptr.to 27 0)
+  store (t2 +ₚ 24) (Ptr.to 28 0)
+  store (t2 +ₚ 32) (Ptr.to 29 0)
+  store (t2 +ₚ 40) (Ptr.to 30 0)
+  store (t2 +ₚ 48) (Ptr.to 18 0)
+  store (t2 +ₚ 56) (Ptr.to 24 0)
+  store (t2 +ₚ 64) (Ptr.to 31 0)
+  store (t2 +ₚ 72) (Ptr.to 21 0)
+  store (t2 +ₚ 80) (Ptr.to 25 0)
+  store (t2 +ₚ 88) (Ptr.to 20 0)
+  store (t2 +ₚ 96) (Ptr.to 17 0)
+  store (t2 +ₚ 104) (Ptr.to 23 0)
+  store (t2 +ₚ 112) (Ptr.to 32 0)
+  store (t2 +ₚ 120) (Ptr.to 33 0)
+  store (t2 +ₚ 128) (Ptr.to 34 0)
+  store (t2 +ₚ 136) (Ptr.to 35 0)
+  store (t2 +ₚ 144) (Ptr.to 36 0)
+  store (t2 +ₚ 152) (Ptr.to 37 0)
+  store (t2 +ₚ 160) (Ptr.to 38 0)
+  store (t2 +ₚ 168) (Ptr.to 39 0)
+  store (t2 +ₚ 176) (Ptr.to 40 0)
+  store (t2 +ₚ 184) (Ptr.to 41 0)
+  store (t2 +ₚ 192) (Ptr.to 42 0)
+  store (t2 +ₚ 200) (Ptr.to 43 0)
+  store (t2 +ₚ 208) (Ptr.to 44 0)
+  store (t2 +ₚ 216) (Ptr.to 45 0)
+  store (t2 +ₚ 224) (Ptr.to 46 0)
+  store (t2 +ₚ 232) (Ptr.to 47 0)
+  store (t2 +ₚ 240) (Ptr.to 48 0)
+  store (t2 +ₚ 248) (Ptr.to 49 0)
+  store (t2 +ₚ 256) (Ptr.to 50 0)
+  store (t2 +ₚ 264) (Ptr.to 51 0)
+  store (t2 +ₚ 272) (Ptr.to 52 0)
+  store (t2 +ₚ 280) (Ptr.to 53 0)
+  store (t2 +ₚ 288) (Ptr.to 54 0)
+  store (t2 +ₚ 296) (Ptr.to 55 0)
+  store (t2 +ₚ 304) (Ptr.to 56 0)
+  store (t2 +ₚ 312) (Ptr.to 57 0)
+  store (t2 +ₚ 320) (Ptr.to 58 0)
+  store (t2 +ₚ 328) (Ptr.to 59 0)
+  store (t2 +ₚ 336) (Ptr.to 60 0)
+  store (t2 +ₚ 344) (Ptr.to 61 0)
+  store (t2 +ₚ 352) (Ptr.to 62 0)
+  store (t2 +ₚ 360) (Ptr.to 63 0)
+  store (t2 +ₚ 368) (Ptr.to 64 0)
+  store (t2 +ₚ 376) (Ptr.to 65 0)
+  store (t2 +ₚ 384) (Ptr.to 66 0)
+  store (t2 +ₚ 392) (Ptr.to 67 0)
+  store (t2 +ₚ 400) (Ptr.to 68 0)
+  store (t2 +ₚ 408) (Ptr.to 69 0)
+  store (t2 +ₚ 416) (Ptr.to 70 0)
+  store (t2 +ₚ 424) (Ptr.to 71 0)
+  store (t2 +ₚ 432) (Ptr.to 72 0)
+  store (t2 +ₚ 440) (Ptr.to 73 0)
+  store (t2 +ₚ 448) (Ptr.to 74 0)
+  store (t2 +ₚ 456) (Ptr.to 75 0)
+  store (t2 +ₚ 464) (Ptr.to 76 0)
+  store (t2 +ₚ 472) (Ptr.to 77 0)
+  store (t2 +ₚ 480) (Ptr.to 78 0)
+  store (t2 +ₚ 488) (Ptr.to 79 0)
+  store (t2 +ₚ 496) (Ptr.to 80 0)
+  store (t2 +ₚ 504) (Ptr.to 81 0)
+  store (t2 +ₚ 512) (Ptr.to 82 0)
+  store (t2 +ₚ 520) (Ptr.to 83 0)
+  store (t2 +ₚ 528) (Ptr.to 84 0)
+  store (t2 +ₚ 536) (Ptr.to 85 0)
+  store (t2 +ₚ 544) (Ptr.to 86 0)
+  store (t2 +ₚ 552) (Ptr.to 87 0)
+  store (t2 +ₚ 560) (Ptr.to 88 0)
+  store (t2 +ₚ 568) (Ptr.to 89 0)
+  store (t2 +ₚ 576) (Ptr.to 90 0)
+  store (t2 +ₚ 584) (Ptr.to 91 0)
+  store (t2 +ₚ 592) (Ptr.to 92 0)
+  store (t2 +ₚ 600) (Ptr.to 22 0)
+  store (t2 +ₚ 608) (Ptr.to 93 0)
+  store (t2 +ₚ 616) (Ptr.to 94 0)
+  store (t2 +ₚ 624) (Ptr.to 95 0)
+  store (t2 +ₚ 632) (Ptr.to 96 0)
+  store (t2 +ₚ 640) (Ptr.to 97 0)
+  store (t2 +ₚ 648) (Ptr.to 98 0)
+  store (t2 +ₚ 656) (Ptr.to 99 0)
+  store (t2 +ₚ 664) (Ptr.to 100 0)
+  store (t2 +ₚ 672) (Ptr.to 101 0)
+  store (t2 +ₚ 680) (Ptr.to 102 0)
+  store (t2 +ₚ 688) (Ptr.to 103 0)
+  store (t2 +ₚ 696) (Ptr.to 104 0)
+  store (t2 +ₚ 704) (Ptr.to 105 0)
+  store (t2 +ₚ 712) (Ptr.to 106 0)
+  store (t2 +ₚ 720) (Ptr.to 107 0)
+  store t1 t2
+  store (t1 +ₚ 8) (91 : UInt64)
+  let range1 : Ptr := t1
+  let t3 : Ptr ← std.initializer_list.begin range1
+  let mut begin1 : Ptr := t3
+  let t4 : Ptr ← std.initializer_list.end_ range1
+  let mut end1 : Ptr := t4
+  let loop_353 : Ptr ← unnamed.Queries.loop_353 outside begin1 end1 -- :353
+  begin1 := loop_353
+  let from_363 : Unit ← unnamed.Queries.from_363 outside -- :363
+  return from_363
+
+/-- `calls`, openssl/digests.cc:426 -/
 def calls_2 (outside : Outside) : M Unit := do
-  let mut i : Int32 := (0 : Int32) -- :294
-  let loop_294 : Int32 ← calls_2.loop_294 i -- :294
-  i := loop_294
-  let t6 : Int32 ← outside.openssl.RAND_status -- :296
-  unnamed.Names outside -- :297
-  let t7 : Ptr ← alloc size_of_std_initializer_list -- :298
+  let mut i : Int32 := (0 : Int32) -- :427
+  let loop_427 : Int32 ← calls_2.loop_427 i -- :427
+  i := loop_427
+  let t6 : Int32 ← outside.openssl.RAND_status -- :429
+  unnamed.Names outside -- :430
+  let t7 : Ptr ← alloc size_of_std_initializer_list -- :431
   let t8 : Ptr ← alloc 104
   store t8 (Ptr.to 1 0)
   store (t8 +ₚ 8) (Ptr.to 2 0)
@@ -1053,38 +1737,40 @@ def calls_2 (outside : Outside) : M Unit := do
   let mut begin1 : Ptr := t9
   let t10 : Ptr ← std.initializer_list.end_ range1
   let mut end1 : Ptr := t10
-  let loop_298 : Ptr ← calls_2.loop_298 outside begin1 end1 -- :298
-  begin1 := loop_298
-  unnamed.S outside (Ptr.to 14 0) -- :299
-  unnamed.End outside -- :300
-  outside.openssl.EVP_MD_do_all_provided Ptr.null (Ptr.code 0) Ptr.null -- :301
-  unnamed.Contexts outside -- :302
-  unnamed.Codes outside -- :303
-  unnamed.Lists outside -- :304
-  unnamed.Fips outside -- :305
+  let loop_431 : Ptr ← calls_2.loop_431 outside begin1 end1 -- :431
+  begin1 := loop_431
+  unnamed.S outside (Ptr.to 14 0) -- :432
+  unnamed.End outside -- :433
+  outside.openssl.EVP_MD_do_all_provided Ptr.null (Ptr.code 0) Ptr.null -- :434
+  unnamed.Contexts outside -- :435
+  unnamed.Codes outside -- :436
+  unnamed.Corners outside -- :437
+  unnamed.Queries outside -- :438
+  unnamed.Lists outside -- :439
+  unnamed.Fips outside -- :440
 
-/-- `(anonymous namespace)::Lists::::operator()`, openssl/digests.cc:272 -/
+/-- `(anonymous namespace)::Lists::::operator()`, openssl/digests.cc:399 -/
 def unnamed.Lists.operatorCall (outside : Outside) (this : Ptr) (own : Ptr) (data : Ptr) : M Unit := do
   let mut own' : Ptr := own
   let mut data' : Ptr := data
-  let t1 : Ptr ← outside.openssl.EVP_MD_get0_name own' -- :272
+  let t1 : Ptr ← outside.openssl.EVP_MD_get0_name own' -- :399
   unnamed.S outside t1
   unnamed.N outside (cast Int64 (data' == (Ptr.to 0 0)))
 
-/-- `(anonymous namespace)::Lists::::__invoke`, openssl/digests.cc:272 -/
+/-- `(anonymous namespace)::Lists::::__invoke`, openssl/digests.cc:399 -/
 def unnamed.Lists.invoke (outside : Outside) (a0 : Ptr) (a1 : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_unnamed_Lists
   unnamed.Lists.operatorCall outside t1 a0 a1
 
-/-- `(anonymous namespace)::Lists::::operator()`, openssl/digests.cc:265 -/
+/-- `(anonymous namespace)::Lists::::operator()`, openssl/digests.cc:392 -/
 def unnamed.Lists.operatorCall_2 (outside : Outside) (this : Ptr) (own : Ptr) (from_ : Ptr) (to : Ptr) (unnamed' : Ptr) : M Unit := do
   let mut own' : Ptr := own
   let mut from_' : Ptr := from_
   let mut to' : Ptr := to
   let mut unnamed'2 : Ptr := unnamed'
-  unnamed.S outside from_' -- :266
-  unnamed.S outside to' -- :267
-  let mut t1 : Ptr := (default : Ptr) -- :268
+  unnamed.S outside from_' -- :393
+  unnamed.S outside to' -- :394
+  let mut t1 : Ptr := (default : Ptr) -- :395
   if (own' == Ptr.null) then
     t1 := Ptr.null
   else
@@ -1093,7 +1779,7 @@ def unnamed.Lists.operatorCall_2 (outside : Outside) (this : Ptr) (own : Ptr) (f
   let t3 : Ptr := t1
   unnamed.S outside t3
 
-/-- `(anonymous namespace)::Lists::::__invoke`, openssl/digests.cc:265 -/
+/-- `(anonymous namespace)::Lists::::__invoke`, openssl/digests.cc:392 -/
 def unnamed.Lists.invoke_2 (outside : Outside) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) : M Unit := do
   let t1 : Ptr ← alloc size_of_unnamed_Lists
   unnamed.Lists.operatorCall_2 outside t1 a0 a1 a2 a3
@@ -1182,7 +1868,7 @@ def unnamed.AddName (outside : Outside) (name : Ptr) (unnamed' : Ptr) : M Unit :
   let mut unnamed'2 : Ptr := unnamed'
   let t1 : Ptr ← alloc 8 -- :86
   store t1 name'
-  let t2 : Int32 ← outside.c.printf (Ptr.to 55 0) t1
+  let t2 : Int32 ← outside.c.printf (Ptr.to 157 0) t1
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) : M Int32 := do
@@ -1295,6 +1981,8 @@ def begin_ (outside : Outside) : M Unit := do
 /-- Whom it calls. -/
 def others (c : NodeProgram.Gen.OutsideC) (openssl : NodeProgram.Gen.OutsideOpenssl) : Outside where
   c := {
+    fflush := c.fflush
+    place_of_stdout := c.place_of_stdout
     printf := c.printf
     strstr := c.strstr }
   openssl := {
@@ -1677,9 +2365,246 @@ def wanted : List String := [
   " blake2b512 0 64 751a1d3f95de31ad6557a0b759f73ab4d2c713f8e33cd549afae58aab376a97be9d468f0409f38e66b1a104ba217be47f8fb10d9c8176e55c4f1d2d399d39de9 0 64 751a1d3f95de31ad6557a0b759f73ab4d2c713f8e33cd549afae58aab376a97be9d468f0409f38e66b1a104ba217be47f8fb10d9c8176e55c4f1d2d399d39de9",
   " sm3 0 32 b0e510338e9f63527bc4f658d1514e6af058b29fb043816281393810b1ec1328 0 32 b0e510338e9f63527bc4f658d1514e6af058b29fb043816281393810b1ec1328",
   " KECCAK-KMAC-128 1 9 1 0 (0300009F)",
+  " another beginning behind a failed one 0 0 0 0 (0308010C Global default library context, Algorithm (MD4 : 100), Properties ()) (03000086) (0300008B)",
+  " 1 1 0 1 16 1 1 16 1 0 0 (0308010C Global default library context, Algorithm (MD4 : 100), Properties ()) (03000086)",
+  " 1 1 5 0 -1 0 1 -1 0 0 -1 (0308010C Global default library context, Algorithm (MD4 : 100), Properties ()) (03000086) (1C8000A6)",
+  " copies 1 1 1 1 0 1 1 (030C0102)",
+  " names that nobody knows 1 0 1 1 0 1",
+  " HMAC without a key 16 d176d5f7e7f60a72031c0fce685c842e 1 0",
+  " 1 0",
+  " 1 0",
+  " 1 0 (078C0100)",
+  " 1 (0300009F)",
+  " 1 (0308010C Global default library context, Algorithm (nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn : 0), Properties (<null>))",
+  " 1 (0308010C Global default library context, Algorithm (nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn : 0), Properties (<null>))",
+  " 1 (0308010C)",
+  " 1 (0308010C)",
+  " query provider=default 0",
+  " 0",
+  " query provider=legacy 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=legacy))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=legacy))",
+  " query provider!=default 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider!=default))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider!=default))",
+  " query provider!=legacy 0",
+  " 0",
+  " query ?provider=legacy 0",
+  " 0",
+  " query ?provider!=default,fips=no 0",
+  " 0",
+  " query fips=no 0",
+  " 0",
+  " query fips=yes 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (fips=yes))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (fips=yes))",
+  " query fips!=no 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (fips!=no))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (fips!=no))",
+  " query fips!=yes 0",
+  " 0",
+  " query fips 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (fips))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (fips))",
+  " query ?fips 0",
+  " 0",
+  " query -fips 0",
+  " 0",
+  " query -provider 0",
+  " 0",
+  " query nope=3 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (nope=3))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (nope=3))",
+  " query nope!=3 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (nope!=3))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (nope!=3))",
+  " query nope=no 0",
+  " 0",
+  " query nope!=no 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (nope!=no))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (nope!=no))",
+  " query my.name 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (my.name))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (my.name))",
+  " query my.name=no 0",
+  " 0",
+  " query my.name!=yes 0",
+  " 0",
+  " query my.name!=no 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (my.name!=no))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (my.name!=no))",
+  " query  PROVIDER =  Default  0",
+  " 0",
+  " query \tprovider",
+  "=\x0b'default'\x0c 0",
+  " 0",
+  " query provider='Default' 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider='Default'))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider='Default'))",
+  " query provider=\"default\" 0",
+  " 0",
+  " query provider=\"d'f\" 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=\"d'f\"))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=\"d'f\"))",
+  " query provider=ä 0 (1B80006E HERE-->ä)",
+  " 0",
+  " query provider=dä 0 (1B800065 HERE-->ä) (1B80006E HERE-->dä)",
+  " 0",
+  " query version=1 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (version=1))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (version=1))",
+  " query version!=1 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (version!=1))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (version!=1))",
+  " query version=no 0",
+  " 0",
+  " query version!=no 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (version!=no))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (version!=no))",
+  " query version=0 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (version=0))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (version=0))",
+  " query provider= 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=))",
+  " query provider=,fips=no 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=,fips=no))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=,fips=no))",
+  " query provider!= 0",
+  " 0",
+  " query provider!=, 0 (1B800067 HERE-->)",
+  " 0",
+  " query provider=0x1F 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=0x1F))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=0x1F))",
+  " query provider=017 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=017))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=017))",
+  " query provider=+5,fips=no 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=+5,fips=no))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=+5,fips=no))",
+  " query provider!=-5 0",
+  " 0",
+  " query provider!=0 0",
+  " 0",
+  " query provider!=00 0",
+  " 0",
+  " query provider=default,version=no,fips=no 0",
+  " 0",
+  " query provider=default fips=no 0 (1B80006E HERE-->fips=no)",
+  " 0",
+  " query provider=default, 0 (1B800067 HERE-->)",
+  " 0",
+  " query ,provider=default 0 (1B800067 HERE-->,provider=default)",
+  " 0",
+  " query = 0 (1B800067 HERE-->=)",
+  " 0",
+  " query , 0 (1B800067 HERE-->,)",
+  " 0",
+  " query - 0 (1B800067 HERE-->)",
+  " 0",
+  " query ? 0 (1B800067 HERE-->)",
+  " 0",
+  " query ?-fips 0 (1B800067 HERE-->-fips)",
+  " 0",
+  " query -?fips 0 (1B800067 HERE-->?fips)",
+  " 0",
+  " query - fips 0",
+  " 0",
+  " query ? fips 0",
+  " 0",
+  " query -fips=no 0 (1B80006E HERE-->=no)",
+  " 0",
+  " query provider = = default 0 (1B80006E HERE-->= default)",
+  " 0",
+  " query provider!default 0 (1B80006E HERE-->!default)",
+  " 0",
+  " query provider=08 0 (1B800068 HERE-->8) (1B80006E HERE-->08)",
+  " 0",
+  " query provider=18 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=18))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=18))",
+  " query provider=0x 0 (1B800066) (1B80006E HERE-->0x)",
+  " 0",
+  " query provider=0xG 0 (1B800066 G) (1B80006E HERE-->0xG)",
+  " 0",
+  " query provider=0xAG 0 (1B800066 HERE-->AG) (1B80006E HERE-->0xAG)",
+  " 0",
+  " query provider=12a 0 (1B800069 HERE-->12a) (1B80006E HERE-->12a)",
+  " 0",
+  " query provider=+ 0 (1B800069 HERE-->) (1B80006E HERE-->+)",
+  " 0",
+  " query provider=- 0 (1B800069 HERE-->) (1B80006E HERE-->-)",
+  " 0",
+  " query provider='default 0 (1B80006A HERE-->'default) (1B80006E HERE-->'default)",
+  " 0",
+  " query provider=\"default' 0 (1B80006A HERE-->\"default') (1B80006E HERE-->\"default')",
+  " 0",
+  " query provider='' 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=''))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=''))",
+  " query fips=no,fips=no 0 (1B80006C Duplicated name `fips')",
+  " 0",
+  " query fips,provider,fips,provider 0 (1B80006C Duplicated name `provider')",
+  " 0",
+  " query foo=1,bar=2 0 (1B80006C Duplicated name `<NULL>')",
+  " 0",
+  " query foo=1,provider=default,bar=2,fips,fips 0 (1B80006C Duplicated name `<NULL>')",
+  " 0",
+  " query my.a,my.b,my.b,my.a 0 (1B80006C Duplicated name `my.a')",
+  " 0",
+  " query a..b 0 (1B800067 HERE-->a..b)",
+  " 0",
+  " query a. 0 (1B800067 HERE-->a.)",
+  " 0",
+  " query .a 0 (1B800067 HERE-->.a)",
+  " 0",
+  " query a.1 0 (1B800067 HERE-->a.1)",
+  " 0",
+  " query 1a 0 (1B800067 HERE-->1a)",
+  " 0",
+  " query _a 0 (1B800067 HERE-->_a)",
+  " 0",
+  " query a_1 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (a_1))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (a_1))",
+  " query a_1.b_2=3 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (a_1.b_2=3))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (a_1.b_2=3))",
+  " query provider=9223372036854775807 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=9223372036854775807))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=9223372036854775807))",
+  " query provider=9223372036854775808 0 (1B80006C Property 9223372036854775808 overflows) (1B80006E HERE-->9223372036854775808)",
+  " 0",
+  " query provider=0x7FFFFFFFFFFFFFFF 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=0x7FFFFFFFFFFFFFFF))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=0x7FFFFFFFFFFFFFFF))",
+  " query provider=0x8000000000000000 0 (1B80006C Property 8000000000000000 overflows) (1B80006E HERE-->0x8000000000000000)",
+  " 0",
+  " query provider=0777777777777777777777 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=0777777777777777777777))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=0777777777777777777777))",
+  " query provider=01000000000000000000000 0 (1B80006C Property 1000000000000000000000 overflows) (1B80006E HERE-->01000000000000000000000)",
+  " 0",
+  " query provider=de\x01f 0 (1B800065 HERE-->\x01f) (1B80006E HERE-->de\x01f)",
+  " 0",
+  " query provider=\x7f 0 (1B80006E HERE-->\x7f)",
+  " 0",
+  " query aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa))",
+  " query a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa))",
+  " query aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 0 (1B800064 HERE-->aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+  " 0",
+  " query a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 0 (1B800064 HERE-->a.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)",
+  " 0",
+  " query fips!='---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------' 0",
+  " 0",
+  " query fips!=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 0",
+  " 0",
+  " query fips!='----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------' 0 (1B80006D HERE-->----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------') (1B80006E HERE-->'----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------')",
+  " 0",
+  " query fips!=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 0 (1B80006D HERE-->xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)",
+  " 0",
+  " numbers 1 1 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=nobody)) (0308010C Global default library context, Algorithm (HKDF : 0), Properties (<null>)) (0308010C Global default library context, Algorithm (HMAC : 194), Properties (a..b))",
   " RSA-MD4 MD4 null RSA-MD5 MD5 null RSA-MDC2 MDC2 null RSA-RIPEMD160 RIPEMD160 null RSA-SHA1 SHA1 null RSA-SHA1-2 RSA-SHA1 null RSA-SHA224 SHA224 null RSA-SHA256 SHA256 null RSA-SHA3-224 SHA3-224 null RSA-SHA3-256 SHA3-256 null RSA-SHA3-384 SHA3-384 null RSA-SHA3-512 SHA3-512 null RSA-SHA384 SHA384 null RSA-SHA512 SHA512 null RSA-SHA512/224 SHA512-224 null RSA-SHA512/256 SHA512-256 null RSA-SM3 SM3 null blake2b512 null BLAKE2b512 blake2s256 null BLAKE2s256 id-rsassa-pkcs1-v1_5-with-sha3-224 SHA3-224 null id-rsassa-pkcs1-v1_5-with-sha3-256 SHA3-256 null id-rsassa-pkcs1-v1_5-with-sha3-384 SHA3-384 null id-rsassa-pkcs1-v1_5-with-sha3-512 SHA3-512 null md4 null MD4 md4WithRSAEncryption MD4 null md5 null MD5 md5-sha1 null MD5-SHA1 md5WithRSAEncryption MD5 null mdc2 null MDC2 mdc2WithRSA MDC2 null ripemd RIPEMD160 null ripemd160 null RIPEMD160 ripemd160WithRSA RIPEMD160 null rmd160 RIPEMD160 null sha1 null SHA1 sha1WithRSAEncryption SHA1 null sha224 null SHA224 sha224WithRSAEncryption SHA224 null sha256 null SHA256 sha256WithRSAEncryption SHA256 null sha3-224 null SHA3-224 sha3-256 null SHA3-256 sha3-384 null SHA3-384 sha3-512 null SHA3-512 sha384 null SHA384 sha384WithRSAEncryption SHA384 null sha512 null SHA512 sha512-224 null SHA512-224 sha512-224WithRSAEncryption SHA512-224 null sha512-256 null SHA512-256 sha512-256WithRSAEncryption SHA512-256 null sha512WithRSAEncryption SHA512 null shake128 null SHAKE128 shake256 null SHAKE256 sm3 null SM3 sm3WithRSAEncryption SM3 null ssl3-md5 MD5 null ssl3-sha1 SHA1 null whirlpool null whirlpool",
   " SHA3-512 1 SHA2-512/256 1 SHA2-224 1 SHA1 1 SHA3-224 1 SHA3-384 1 RIPEMD-160 1 SHA2-512 1 SHA2-512/224 1 SHAKE-256 1 SHA2-384 1 SM3 1 SHA3-256 1 MD5 1 BLAKE2S-256 1 SHA2-256 1 BLAKE2B-512 1 MD5-SHA1 1 SHAKE-128 1 NULL 1 SHA2-256/192 1 KECCAK-224 1 KECCAK-256 1 KECCAK-384 1 KECCAK-512 1 KECCAK-KMAC-128 1 KECCAK-KMAC-256 1",
-  " FIPS 0 1 1 1 0 1 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (<null>)) (0308010C Global default library context, Algorithm (SHA256 : 103), Properties ()) (03000086)"]
+  " FIPS 0 1 1 1 0 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (<null>)) (0308010C Global default library context, Algorithm (SHA256 : 103), Properties ()) (03000086) (0308010C Global default library context, Algorithm (HMAC : 194), Properties (<null>))",
+  " query  1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties ())",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties ())",
+  " query -fips 0",
+  " 0",
+  " query fips=no 0",
+  " 0",
+  " query provider=default 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=default))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (provider=default))",
+  " query ?fips 0",
+  " 0",
+  " query fips!=yes 0",
+  " 0",
+  " query a..b 1 (1B800067 HERE-->a..b) (0308010C Global default library context, Algorithm (sha256 : 103), Properties (a..b))",
+  " 1 (1B800067 HERE-->a..b) (0308010C Global default library context, Algorithm (sha256 : 103), Properties (a..b))",
+  " query -provider 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (-provider))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (-provider))",
+  " 1 1 0 1",
+  " query  0",
+  " 0",
+  " query fips=yes 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (fips=yes))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (fips=yes))",
+  " query fips 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (fips))",
+  " 1 (0308010C Global default library context, Algorithm (sha256 : 103), Properties (fips))"]
 
 /-- spec 021 FR25: what the same calls print here is what they print in the release. -/
 def are_as_released : Bool := (printed variables back fun c openssl => do

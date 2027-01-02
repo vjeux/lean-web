@@ -394,7 +394,7 @@ nghttp2.nghttp2_submit_trailer	nghttp2_submit_trailer
 # nodessingleexecutables: 1 of 2
 nodessingleexecutables.node_sea_BuildSingleExecutable	node::sea::BuildSingleExecutable
 # nodessnapshot: 1 of 1
-# openssl: 140 of 662
+# openssl: 136 of 662
 openssl.ACCESS_DESCRIPTION_free	ACCESS_DESCRIPTION_free
 openssl.ASN1_INTEGER_new	ASN1_INTEGER_new
 openssl.ASN1_INTEGER_set_int64	ASN1_INTEGER_set_int64
@@ -414,8 +414,10 @@ openssl.ASN1_TYPE_new	ASN1_TYPE_new
 openssl.ASN1_TYPE_set1	ASN1_TYPE_set1
 openssl.ASN1_get_object	ASN1_get_object
 openssl.ASN1_item_pack	ASN1_item_pack
-openssl.BIO_ctrl	BIO_set_mem_buf
+openssl.BIO_ctrl	the name of a file for a BIO that is there
 openssl.BIO_new	a BIO of this kind
+openssl.BIO_new_file	the name of a file for a BIO that is there
+openssl.BIO_new_fp	the name of a file for a BIO that is there
 openssl.BIO_printf	a `long double` in a format	a number that is no number, or too large, in a format	the conversion  …  of a format
 openssl.BN_CTX_free	BN_CTX_free
 openssl.BN_CTX_new	BN_CTX_new
@@ -465,8 +467,6 @@ openssl.BN_sub	BN_sub
 openssl.BN_sub_word	BN_sub_word
 openssl.BN_ucmp	BN_ucmp
 openssl.BN_value_one	BN_value_one
-openssl.CRYPTO_secure_malloc_init	a secure heap
-openssl.CRYPTO_secure_used	CRYPTO_secure_used
 openssl.ECDSA_SIG_free	ECDSA_SIG_free
 openssl.ECDSA_SIG_get0	ECDSA_SIG_get0
 openssl.ECDSA_SIG_new	ECDSA_SIG_new
@@ -532,10 +532,10 @@ openssl.EVP_CipherFinal_ex	EVP_CipherFinal_ex
 openssl.EVP_CipherInit_ex	EVP_CipherInit_ex
 openssl.EVP_CipherUpdate	EVP_CipherUpdate
 openssl.EVP_DecryptInit_ex	EVP_DecryptInit_ex
-openssl.EVP_Digest	a query for properties of an algorithm	the digest 
+openssl.EVP_Digest	an engine	the digest 
 openssl.EVP_DigestFinalXOF	the digest 
 openssl.EVP_DigestFinal_ex	the digest 
-openssl.EVP_DigestInit_ex	a query for properties of an algorithm
+openssl.EVP_DigestInit_ex	an engine
 openssl.EVP_DigestSign	EVP_DigestSign
 openssl.EVP_DigestSignFinal	EVP_DigestSignFinal
 openssl.EVP_DigestSignInit	EVP_DigestSignInit
@@ -566,7 +566,9 @@ openssl.EVP_MAC_init	EVP_MAC_init
 openssl.EVP_MAC_is_a	EVP_MAC_is_a
 openssl.EVP_MAC_names_do_all	EVP_MAC_names_do_all
 openssl.EVP_MAC_update	EVP_MAC_update
-openssl.EVP_MD_fetch	a query for properties of an algorithm
+openssl.EVP_MD_CTX_get_size_ex	the digest 
+openssl.EVP_MD_do_all_provided	a library context of its own
+openssl.EVP_MD_fetch	a library context of its own
 openssl.EVP_PKCS82PKEY	EVP_PKCS82PKEY
 openssl.EVP_PKEY_CTX_ctrl_str	EVP_PKEY_CTX_ctrl_str
 openssl.EVP_PKEY_CTX_free	EVP_PKEY_CTX_free
@@ -639,10 +641,12 @@ openssl.EVP_PKEY_verify_recover_init	EVP_PKEY_verify_recover_init
 openssl.EVP_SIGNATURE_fetch	EVP_SIGNATURE_fetch
 openssl.EVP_SIGNATURE_free	EVP_SIGNATURE_free
 openssl.EVP_SIGNATURE_settable_ctx_params	EVP_SIGNATURE_settable_ctx_params
+openssl.EVP_default_properties_enable_fips	a library context of its own
+openssl.EVP_default_properties_is_fips_enabled	a library context of its own
 openssl.EVP_enc_null	EVP_enc_null
 openssl.EVP_get_cipherbyname	EVP_get_cipherbyname
 openssl.GENERAL_NAME_free	GENERAL_NAME_free
-openssl.HMAC	a query for properties of an algorithm	the digest 
+openssl.HMAC	the digest 
 openssl.NETSCAPE_SPKI_b64_decode	NETSCAPE_SPKI_b64_decode
 openssl.NETSCAPE_SPKI_free	NETSCAPE_SPKI_free
 openssl.NETSCAPE_SPKI_get_pubkey	NETSCAPE_SPKI_get_pubkey

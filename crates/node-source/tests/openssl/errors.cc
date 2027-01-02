@@ -5,6 +5,7 @@
 #include <openssl/params.h>
 
 #include <cstring>
+#include <pthread.h>
 
 #include "said.h"
 
@@ -36,6 +37,68 @@ void Texts() {
     }
     End();
   }
+}
+
+// Lines of more than there is room for, the number of the thread at their beginning, and an error without a number, which ends them.
+int Measure(const char* line, size_t size, void*) {
+  const unsigned long own = pthread_self();
+  unsigned char bytes[8];
+  memcpy(bytes, &own, 8);
+  char number[17];
+  for (int i = 0; i < 8; i++) snprintf(number + 2 * i, 3, "%02X", bytes[i]);
+  N(strncmp(line, number, 16) == 0);
+  N(size);
+  N(line[size - 1] == '\n');
+  printf("%.20s", line + 16);
+  return 1;
+}
+
+void Long() {
+  char name[5000];
+  for (size_t n : {3000, 3900, 4000, 4090, 4900}) {
+    memset(name, 'n', n);
+    name[n] = 0;
+    S("long");
+    for (int i = 0; i < 2; i++) {
+      ERR_new();
+      ERR_set_debug(i == 0 ? name : "a", 3, i == 1 ? name : "b");
+      ERR_set_error(ERR_LIB_EVP, 100, "%s", "text");
+    }
+    ERR_print_errors_cb(Measure, nullptr);
+    End();
+  }
+  for (size_t n : {1023, 1024}) {
+    memset(name, 'n', n);
+    name[n] = 0;
+    ERR_new();
+    ERR_set_error(ERR_LIB_EVP, 100, "%s", name);
+    ERR_print_errors_cb(Measure, nullptr);
+    End();
+  }
+  S("no number");
+  ERR_raise(ERR_LIB_EVP, 100);
+  ERR_new();
+  ERR_raise(ERR_LIB_EVP, 101);
+  ERR_print_errors_cb(Measure, nullptr);
+  N(ERR_peek_error());
+  End();
+  ERR_new();
+  ERR_raise(ERR_LIB_EVP, 102);
+  N(ERR_get_error());
+  N(ERR_get_error());
+  N(ERR_get_error());
+  End();
+  S("bits");
+  for (int n : {0x12345678, 0x7FFFFFFF, 0x800000, 0x40000, -5}) {
+    for (int part : {ERR_LIB_SYS, ERR_LIB_EVP, 0, 300, -1}) {
+      ERR_raise(part, n);
+      char out[256];
+      const unsigned long own = ERR_get_error();
+      ERR_error_string_n(own, out, sizeof out);
+      S(out);
+    }
+  }
+  End();
 }
 
 // The errors of the system, whose texts are those of C's library.
@@ -205,6 +268,7 @@ void Memory() {
 
 void calls() {
   Texts();
+  Long();
   OfSystem();
   Marks();
   Printed();

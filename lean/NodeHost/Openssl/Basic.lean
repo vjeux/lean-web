@@ -4,10 +4,10 @@ import NodeHost.Gen.OpensslErrors
 import NodeHost.Openssl.Names
 
 /-!
-# OpenSSL: objects, constants, parameters, errors and memory
+# OpenSSL: objects, constants, parameters, errors, and the algorithms of the provider
 
 What all other modules of this directory stand on (`NodeHost.Openssl.Types` says where it comes from), by the pages `OSSL_PARAM(3)`, `OSSL_PARAM_int(3)`, `ERR_get_error(3)`, `ERR_set_mark(3)`, `ERR_new(3)`, `ERR_error_string(3)`,
-`ERR_print_errors(3)`, `OPENSSL_malloc(3)`, `OPENSSL_secure_malloc(3)` and `CRYPTO_memcmp(3)`.
+`ERR_print_errors(3)`, `crypto(7)` and `property(7)`.
 -/
 
 namespace NodeHost.Openssl
@@ -97,7 +97,7 @@ def typeOfOctets : UInt32 := 5
 /-- What nobody has answered: `OSSL_PARAM_UNMODIFIED`. -/
 def unmodified : UInt64 := 0xFFFFFFFFFFFFFFFF
 
-/-- `OSSL_PARAM_construct_TYPE()` -/
+/-- `OSSL_PARAM_construct_TYPE(3)` -/
 def construct (kind : UInt32) (to_ name data : Ptr) (size : UInt64) : M Unit := do
   Node.Cpp.zero size_of_ossl_param_st to_
   store (to_ +ₚ at_ossl_param_st_key) name
@@ -105,16 +105,16 @@ def construct (kind : UInt32) (to_ name data : Ptr) (size : UInt64) : M Unit := 
   store (to_ +ₚ at_ossl_param_st_data) data
   store (to_ +ₚ at_ossl_param_st_data_size) size
   store (to_ +ₚ at_ossl_param_st_return_size) unmodified
-/-- `OSSL_PARAM_construct_utf8_string()`: a size of 0 stands for the length of the text. -/
+/-- `OSSL_PARAM_construct_utf8_string(3)`: a size of 0 stands for the length of the text. -/
 def constructText (to_ name data : Ptr) (size : UInt64) : M Unit := do
   let size ← if size == 0 && data != .null then (do return UInt64.ofNat (← bytesAt data).length) else pure size
   construct typeOfText to_ name data size
-/-- `OSSL_PARAM_construct_end()` -/
+/-- `OSSL_PARAM_construct_end(3)` -/
 def constructEnd (to_ : Ptr) : M Unit := Node.Cpp.zero size_of_ossl_param_st to_
 
-/-- `OSSL_PARAM_locate_const()`: capitals count. -/
+/-- `OSSL_PARAM_locate_const(3)`: capitals count. -/
 def locate (all name : Ptr) : M Ptr := do
-  if all == .null then return .null
+  if all == .null || name == .null then return .null
   let wanted ← bytesAt name
   go wanted 1000000 all
 where
@@ -125,39 +125,49 @@ where
       if own == .null then return .null
       if (← bytesAt own) == wanted then return p
       go wanted fuel (p +ₚ size_of_ossl_param_st)
-/-- `OSSL_PARAM_modified()` -/
+/-- `OSSL_PARAM_modified(3)` -/
 def isModified (p : Ptr) : M Int32 := do
   if p == .null then return 0
   return if (← load UInt64 (p +ₚ at_ossl_param_st_return_size)) == unmodified then 0 else 1
 
 /-! ## Errors: the queue of a thread, the earliest one first (`ERR_get_error(3)`) -/
 
-/-- The parts of the library that raise errors here. -/
+/-- The parts of the library that raise errors here, `ERR_LIB_EVP`, `ERR_LIB_OBJ`, `ERR_LIB_CRYPTO`, `ERR_LIB_PROP` and `ERR_LIB_PROV` of `openssl/err.h`. -/
 def ofDigests : Nat := 6
 def ofObjects : Nat := 8
+def ofLibrary : Nat := 15
+def ofProperties : Nat := 55
 def ofProvider : Nat := 57
+/-- The reasons that every part has, `ERR_R_…` of `openssl/err.h`: with the bit `ERR_RFLAG_COMMON`, and those after which nothing goes on with `ERR_RFLAG_FATAL`. -/
+def common (n : Nat) : Nat := 2 ^ 19 + n
+def fatal (n : Nat) : Nat := 2 ^ 18 + 2 ^ 19 + n
 
 /-- A part and a reason as one number (`ERR_PACK` of `openssl/err.h`); an error of the system has the highest bit, and its number (`ERR_put_error(3)`, `ERR_LIB_SYS`). -/
 def packed (part reason : Nat) : UInt64 := UInt64.ofNat (if part = 2 then 2 ^ 31 + reason % 2 ^ 31 else part % 256 * 2 ^ 23 + reason % 2 ^ 23)
 
-/-- How many errors a queue has room for: the release keeps 15, and the earliest one goes when another one comes. -/
+/-- How many errors a queue has room for: one less than `ERR_NUM_ERRORS` of `openssl/err.h`. The earliest one goes when another one comes (`err_get_slot` in
+[`crypto/err/err_local.h`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/err/err_local.h)). -/
 def room : Nat := 15
 
-/-- `ERR_new()`: room for one more error, the latest one. -/
+/-- `ERR_new(3)`: room for one more error, the latest one. -/
 def newFault (own : Fault) : M Unit := modify fun w => { w with errors := (if w.errors.length ≥ room then w.errors.drop (w.errors.length + 1 - room) else w.errors) ++ [own] }
 def onLatest (f : Fault → Fault) : M Unit := modify fun w => { w with errors := match w.errors.reverse with | own :: before => (f own :: before).reverse | [] => [] }
 
-/-- `ERR_raise(lib, reason)`, and with a text `ERR_raise_data()`. The file and the line of OpenSSL's own code are not said here. -/
-def raise (part reason : Nat) (text : String := "") : M Unit := newFault { code := packed part reason, text }
+/-- The text of an error, for which there is room for 1,023 bytes: of a longer one nothing is left (`ERR_vset_error` in
+[`crypto/err/err_blocks.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/err/err_blocks.c)). -/
+def asText (text : String) : String := if text.length < 1024 then text else ""
 
-/-- `ERR_set_debug()` -/
+/-- `ERR_raise(3)`, and with a text `ERR_raise_data(3)`. In which file, line and function of OpenSSL's own code an error was raised is not said here (`docs/open-points.md`). -/
+def raise (part reason : Nat) (text : String := "") : M Unit := newFault { code := packed part reason, text := asText text }
+
+/-- `ERR_set_debug(3)` -/
 def setDebug (file : Ptr) (line : Int32) (function : Ptr) : M Unit := do
   let text (p : Ptr) : M String := if p == .null then pure "" else C.pathAt p
   let (file, function) := (← text file, ← text function)
   onLatest fun own => { own with file, line := toInt line, function }
-/-- `ERR_set_error()`: the text is a format with its arguments. -/
+/-- `ERR_set_error(3)`: the text is a format with its arguments, and without one there is none. -/
 def setError (part reason : Int32) (format rest : Ptr) : M Unit := do
-  let text ← if format == .null then pure "" else said
+  let text ← if format == .null then pure "" else asText <$> said
   onLatest fun own => { own with code := packed part.toUInt32.toNat reason.toUInt32.toNat, text }
 where
   said : M String := do
@@ -167,23 +177,23 @@ where
     Node.Cpp.free list
     return .ofList (all.map fun b => Char.ofNat b.toNat)
 
-/-- `ERR_peek_error()`: the earliest one, or 0. -/
+/-- `ERR_peek_error(3)`: the earliest one, or 0. -/
 def peek : M UInt64 := return ((← inner).errors.head?.map (·.code)).getD 0
-/-- `ERR_peek_last_error()` -/
+/-- `ERR_peek_last_error(3)` -/
 def peekLast : M UInt64 := return ((← inner).errors.getLast?.map (·.code)).getD 0
-/-- `ERR_get_error()` takes the earliest one away. -/
+/-- `ERR_get_error(3)` takes the earliest one away. -/
 def next : M UInt64 := do
   let n ← peek
   modify fun w => { w with errors := w.errors.tail }
   return n
-/-- `ERR_clear_error()` -/
+/-- `ERR_clear_error(3)` -/
 def clear : M Unit := modify fun w => { w with errors := [] }
-/-- `ERR_set_mark()`: a mark on the latest error; 0 when there is none. -/
+/-- `ERR_set_mark(3)`: a mark on the latest error; 0 when there is none. -/
 def mark : M Int32 := do
   if (← inner).errors.isEmpty then return 0
   onLatest fun own => { own with marks := own.marks + 1 }
   return 1
-/-- `ERR_pop_to_mark()`: what came behind the last mark is gone, and so is the mark. -/
+/-- `ERR_pop_to_mark(3)`: what came behind the last mark is gone, and so is the mark. -/
 def popToMark : M Int32 := do
   match (← inner).errors.reverse.dropWhile (·.marks == 0) with
   | [] => clear; return 0
@@ -192,44 +202,51 @@ def popToMark : M Int32 := do
     return 1
 
 def isOfSystem (error : UInt64) : Bool := error.toNat / 2 ^ 31 % 2 == 1
-/-- `ERR_GET_LIB()` -/
+/-- `ERR_GET_LIB(3)` -/
 def partOf (error : UInt64) : Nat := if isOfSystem error then 2 else error.toNat / 2 ^ 23 % 256
-/-- `ERR_GET_REASON()` -/
+/-- `ERR_GET_REASON(3)` -/
 def reasonOf (error : UInt64) : Nat := if isOfSystem error then error.toNat % 2 ^ 31 else error.toNat % 2 ^ 23
 
-/-- `ERR_lib_error_string()` -/
+/-- `ERR_lib_error_string(3)` -/
 def partText (error : UInt64) : Option String := Gen.parts.lookup (partOf error)
-/-- `ERR_reason_error_string()`: the part's own reason, or one that all parts have; none for the system. -/
+/-- `ERR_reason_error_string(3)`: the part's own reason, or one that all parts have; none for the system. Parts and reasons stand in one table ([`crypto/err/err.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/err/err.c)),
+so that the reason 0 is the name of the part. -/
 def reasonText (error : UInt64) : Option String :=
   if isOfSystem error then none else
     let (part, reason) := (partOf error, reasonOf error)
+    if reason = 0 then partText error else
     (Gen.reasons.find? fun (p, r, _) => p == part && r == reason).or (Gen.reasons.find? fun (p, r, _) => p == 0 && r == reason) |>.map (·.2.2)
 
 def hexadecimal (n : Nat) (width : Nat := 0) (isLarge : Bool := false) : String :=
   let digits := Nat.toDigits 16 n
   .ofList (List.replicate (width - digits.length) '0' ++ (if isLarge then digits.map Char.toUpper else digits))
 
-/-- What `ERR_error_string(3)` says of an error, with the name of a function between its part and its reason, as `ERR_print_errors(3)` has it, and with room for `size` bytes: when it has to be cut, the release gives the numbers
-alone. A reason that has no text is said without the bits that say that it is one of all parts. -/
+/-- What `ERR_error_string(3)` says of an error, with the name of a function between its part and its reason, as `ERR_print_errors(3)` has it, and with room for `size` bytes. What the page leaves open is from `ossl_err_string_int` in
+[`crypto/err/err.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/err/err.c): a text that fills the whole room counts as one that has to be cut, and then the numbers stand there alone; and a
+reason without a text is said without the bits that say that it is one of all parts. -/
 def whole (error : UInt64) (function : String := "") (size : Nat := 1024) : String :=
   let (part, reason) := (partOf error, reasonOf error)
   let partSays := (partText error).getD s!"lib({part})"
-  let reasonSays := if isOfSystem error then (C.errorText reason).getD s!"reason({reason})" else (reasonText error).getD s!"reason({reason % 2 ^ 18})"
+  let reasonSays := (if isOfSystem error then C.errorText reason else reasonText error).getD s!"reason({reason / 2 ^ 23 * 2 ^ 23 + reason % 2 ^ 18})"
   let text := s!"error:{hexadecimal error.toNat 8 true}:{partSays}:{function}:{reasonSays}"
-  if text.utf8ByteSize + 1 < size then text else .ofList ((s!"err:{hexadecimal error.toNat}:{hexadecimal part}:0:{hexadecimal reason}".toList).take (size - 1))
+  if text.length + 1 < size then text else .ofList ((s!"err:{hexadecimal error.toNat}:{hexadecimal part}:0:{hexadecimal reason}".toList).take (size - 1))
 
-/-- `ERR_error_string_n()` -/
+/-- `ERR_error_string_n(3)` -/
 def putWhole (error : UInt64) (to_ : Ptr) (size : UInt64) : M Unit := if size == 0 then pure () else C.putText to_ (whole error (size := size.toNat))
 
-/-- `ERR_print_errors_cb()`: a line for each error, up to one for which the function gives 0. The line begins with the number of the thread. -/
+/-- `ERR_print_errors_cb(3)`: a line for each error, up to one for which the function gives 0. From [`crypto/err/err_prn.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/err/err_prn.c): the
+line begins with the bytes of the thread's number in the order of the memory, has 4,095 bytes at most, and an error with the number 0 ends them. -/
 def printAll (call : (f text : Ptr) → UInt64 → Ptr → M Int32) (f data : Ptr) : M Unit := do
-  let thread := hexadecimal ((← C.pthread_self).toNat) 16 true
+  let n := (← C.pthread_self).toNat
+  let thread := String.join ((List.range 8).map fun i => hexadecimal (n / 256 ^ i % 256) 2 true)
   for _ in (← inner).errors do
     let some own := (← inner).errors.head? | return
     let _ ← next
-    let line := s!"{thread}:{whole own.code own.function}:{own.file}:{own.line}:{own.text}\n"
+    if own.code == 0 then return
+    let head := thread ++ ":"
+    let line := String.ofList (s!"{head}{whole own.code own.function (4096 - head.length)}:{own.file}:{own.line}:{own.text}\n".toList.take 4095)
     let text ← C.newText line
-    let more ← call f text (UInt64.ofNat line.utf8ByteSize) data
+    let more ← call f text (UInt64.ofNat line.length) data
     Node.Cpp.free text
     if more ≤ 0 then return
 
@@ -242,55 +259,45 @@ def bring (kind : Kind) : M Names := do
   modifyLibrary fun l => { l with names := some own }
   return own
 
-/-- The reason of all parts that there is nothing of the kind (`ERR_R_UNSUPPORTED`). -/
-def unsupportedReason : Nat := 524556
-
-/-- `EVP_MD_fetch()` and its like: the place of an algorithm in the list of its kind. With `query` somebody asks for properties that it has to have (`property(7)`). -/
+/-- `EVP_MD_fetch(3)` and its like: the place of an algorithm in the list of its kind. `query` says which properties it has to have, and what was asked before is there already. The order of all this, and that the number in the error's
+text is the one from before, is that of `inner_evp_generic_fetch` in [`crypto/evp/evp_fetch.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/evp_fetch.c) and of
+`ossl_method_store_fetch` in [`crypto/property/property.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/property/property.c). A query that is refused leaves its error and is none. -/
 def fetch (kind : Kind) (name : String) (query : Option String) : M (Option Nat) := do
+  let n := (← names).number name
+  let asked := query.getD ""
+  if let some i := (← library).fetched[(kind, n, asked)]? then return some i
   let names ← bring kind
-  let n := names.number name
-  if (query.getD "") != "" then missing "a query for properties of an algorithm"
-  let found := if n = 0 || (← library).onlyFips then none else (namesOf kind).findIdx? fun all => all.any fun own => names.number own == n
-  if found.isNone then raise ofDigests unsupportedReason s!"Global default library context, Algorithm ({name} : {n}), Properties ({query.getD "<null>"})"
-  return found
+  let known := names.number name
+  let all := (algorithmsOf kind).zipIdx.filterMap fun ((own, properties), i) => if known ≠ 0 && names.number (own.headD "") = known then some (i, (definitions[properties]?).getD []) else none
+  if !all.isEmpty then
+    let (own, faults) := Property.read (Property.query asked.toList)
+    for (reason, text) in faults do raise ofProperties reason text
+    let defaults := (← library).defaults
+    let whole := (own.map fun own => Property.merge own (defaults.getD [])) <|> defaults
+    if let some i := Property.choose whole all then
+      modifyLibrary fun l => { l with fetched := l.fetched.insert (kind, known, asked) i }
+      return some i
+  raise ofDigests (common 268) s!"Global default library context, Algorithm ({name} : {n}), Properties ({query.getD "<null>"})"  -- `ERR_R_UNSUPPORTED`
+  return none
+
+/-- `EVP_default_properties_enable_fips(3)`: `fips=yes` stands behind every query, or nothing that is said of `fips`, and what was fetched before is asked again (`evp_default_properties_merge` in
+[`crypto/evp/evp_fetch.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/evp_fetch.c)). -/
+def enableFips (on : Int32) : M Int32 := do
+  let own : Property.Clause := { name := "fips", test := if on != 0 then .equal else .overrides }
+  modifyLibrary fun l => { l with defaults := some (Property.merge [own] (l.defaults.getD [])), fetched := {} }
+  return 1
+/-- `EVP_default_properties_is_fips_enabled(3)` -/
+def isFipsEnabled : M Int32 := return if Property.asksFor ((← library).defaults.getD []) "fips" then 1 else 0
 
 /-- The algorithms of a kind in the order of `EVP_MD_do_all_provided(3)` and its like. -/
 def inOrder (kind : Kind) : M (List Nat) := return (← bring kind).inOrder kind
 
-/-- `EVP_get_digestbyname()` and its like: the place of an older method, for which `EVP_MD_fetch(3)` says what they do. First the name itself counts. When nothing has it, all names with the same number do, and a name that nobody knows
+/-- `EVP_get_digestbyname(3)` and its like: the place of an older method, for which `EVP_MD_fetch(3)` says what they do. First the name itself counts. When nothing has it, all names with the same number do, and a name that nobody knows
 makes the kind bring its names ([`crypto/evp/names.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/names.c)). -/
 def olderBy (kind : Kind) (places : Std.HashMap String (Nat ⊕ String)) (name : String) : M (Option Nat) := do
   if let some i := placeBy places name then return some i
   let known ← names
   let known ← if known.number name = 0 then bring kind else pure known
   return (known.named (known.number name)).findSome? (placeBy places)
-
-/-! ## Memory (`OPENSSL_malloc(3)`): none for no bytes, as in the release -/
-
-def newMemory (n : UInt64) : M Ptr := if n == 0 then pure .null else Node.Cpp.Library.malloc n
-def newZeros (n : UInt64) : M Ptr := if n == 0 then pure .null else Node.Cpp.Library.calloc 1 n
-def newCopy (p : Ptr) (n : UInt64) : M Ptr := do
-  if p == .null || n == 0 then return .null
-  let to_ ← newMemory n
-  if to_ != .null then Node.Cpp.copy n.toNat to_ p
-  return to_
-/-- `OPENSSL_realloc()`: with 0 the memory is given back. -/
-def changeMemory (p : Ptr) (n : UInt64) : M Ptr := do
-  if p == .null then return ← newMemory n
-  if n == 0 then
-    Node.Cpp.free p
-    return .null
-  Node.Cpp.Library.realloc p n
-def clearFree (p : Ptr) (n : UInt64) : M Unit := do
-  if p == .null then return
-  Node.Cpp.zero n.toNat p
-  Node.Cpp.free p
-/-- `CRYPTO_memcmp()`: 0 for the same bytes, and here 1 for others; the page says only that it is not 0. -/
-def compare (p q : Ptr) (n : UInt64) : M Int32 := return if (← bytesFrom p n.toNat) == (← bytesFrom q n.toNat) then 0 else 1
-
-/-- `CRYPTO_secure_malloc_init()`: a heap of its own for keys, which Node makes for `--secure-heap`. -/
-def initSecureHeap (_size _least : UInt64) : M Int32 := missing "a secure heap"
-/-- `CRYPTO_secure_malloc_initialized()`: without that heap the functions for it are the plain ones, and nothing is in it. -/
-def hasSecureHeap : M Int32 := return 0
 
 end NodeHost.Openssl

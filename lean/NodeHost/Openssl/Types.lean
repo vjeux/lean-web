@@ -1,5 +1,6 @@
 import Node.Cpp.Memory
-import Std.Data.HashMap
+import NodeHost.Openssl.Property
+import NodeHost.Openssl.SecureHeap
 
 /-!
 # What OpenSSL keeps for Node's C++
@@ -16,22 +17,27 @@ namespace NodeHost.Openssl
 
 open Node.Cpp (Ptr)
 
-/-- A digest on its way (`EVP_MD_CTX`). -/
-structure Hashing where
-  /-- What `EVP_DigestInit_ex` was given last. -/
-  given : Ptr := .null
-  /-- The number of the digest among those of the provider. -/
-  digest : Option Nat := none
+/-- What a digest of the provider keeps of a message (`algctx` of an `EVP_MD_CTX`). -/
+structure HashState where
   /-- The pieces of the message, the last one first. -/
   pieces : List ByteArray := []
-  /-- How many bytes come out. Of a function that gives as many as somebody asks for, 0 as long as nobody has. -/
-  length : Nat := 0
-  hasEnded : Bool := false
-  /-- A beginning has failed, after which nothing but another one has a meaning. -/
-  hasFailed : Bool := false
+  /-- How many bytes come out. Of a function that gives as many as somebody asks for, nothing as long as nobody has. -/
+  length : Option Nat := none
 deriving Inhabited
 
-def Hashing.message (own : Hashing) : ByteArray := own.pieces.foldr (fun piece all => all ++ piece) .empty
+def HashState.message (own : HashState) : ByteArray := own.pieces.foldr (fun piece all => all ++ piece) .empty
+
+/-- A digest on its way: an `EVP_MD_CTX`, whose fields are in [`crypto/evp/evp_local.h`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/evp_local.h). -/
+structure Hashing where
+  /-- What `EVP_DigestInit_ex` was given last (`reqdigest`). -/
+  given : Ptr := .null
+  /-- The digest that it came to, by its place among those of the provider (`digest`). -/
+  digest : Option Nat := none
+  /-- What that one keeps. There is none when a beginning has failed on the way. -/
+  state : Option HashState := none
+  /-- `EVP_MD_CTX_FLAG_FINALISED` -/
+  hasEnded : Bool := false
+deriving Inhabited
 
 /-- What stands behind one of OpenSSL's pointers. -/
 inductive Item where
@@ -43,7 +49,7 @@ deriving Inhabited
 /-- The kinds of algorithms: what `EVP_MD_fetch` and its like ask for. -/
 inductive Kind where
   | digest | cipher | code | derivation | generator | key | exchange | signature | encryption | encapsulation | decoder | encoder | store
-deriving DecidableEq, Repr, Inhabited
+deriving DecidableEq, Repr, Inhabited, Hashable
 
 /-- The names of algorithms that the library knows. All names of one algorithm have one number, from 1 on. -/
 structure Names where
@@ -62,8 +68,12 @@ structure Library where
   free : List Nat := []
   /-- Nothing before the first question for a name. -/
   names : Option Names := none
-  /-- Whether only implementations are asked for that FIPS allows (`EVP_default_properties_enable_fips(3)`). -/
-  onlyFips : Bool := false
+  /-- The query that stands behind every one, when somebody has set any (`EVP_set_default_properties(3)`). -/
+  defaults : Option (List Property.Clause) := none
+  /-- What has been fetched: of a kind, by the number of the name and the query, the place of the algorithm. Who asks again gets that, and the query isn't read again. -/
+  fetched : Std.HashMap (Kind × Nat × String) Nat := {}
+  /-- The heap for secrets, if somebody has made it. -/
+  secureHeap : Option SecureHeap := none
   /-- Where its texts are that nobody gives back, such as names. -/
   texts : Std.HashMap String Ptr := {}
   /-- The place for a code for which nobody gives one (`HMAC(3)`). -/

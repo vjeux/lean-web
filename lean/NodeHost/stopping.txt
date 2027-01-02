@@ -66,6 +66,8 @@ deps/ncrypto/ncrypto.cc:2115: openssl
 deps/ncrypto/ncrypto.cc:2119: openssl
 deps/ncrypto/ncrypto.cc:2128: openssl
 deps/ncrypto/ncrypto.cc:213: openssl
+deps/ncrypto/ncrypto.cc:2137: openssl
+deps/ncrypto/ncrypto.cc:2141: openssl
 deps/ncrypto/ncrypto.cc:2145: openssl
 deps/ncrypto/ncrypto.cc:2198: openssl
 deps/ncrypto/ncrypto.cc:2226: openssl
@@ -107,9 +109,7 @@ deps/ncrypto/ncrypto.cc:4265: openssl
 deps/ncrypto/ncrypto.cc:4357: openssl
 deps/ncrypto/ncrypto.cc:4377: openssl
 deps/ncrypto/ncrypto.cc:4387: openssl
-deps/ncrypto/ncrypto.cc:443: openssl
 deps/ncrypto/ncrypto.cc:4442: openssl
-deps/ncrypto/ncrypto.cc:447: openssl
 deps/ncrypto/ncrypto.cc:4489: openssl
 deps/ncrypto/ncrypto.cc:4521: openssl
 deps/ncrypto/ncrypto.cc:4540: openssl
@@ -117,6 +117,7 @@ deps/ncrypto/ncrypto.cc:4606: openssl
 deps/ncrypto/ncrypto.cc:4699: openssl
 deps/ncrypto/ncrypto.cc:4889: openssl
 deps/ncrypto/ncrypto.cc:4997: openssl
+deps/ncrypto/ncrypto.cc:5069: openssl
 deps/ncrypto/ncrypto.cc:5131: openssl
 deps/ncrypto/ncrypto.cc:5136: openssl
 deps/ncrypto/ncrypto.cc:5163: openssl
@@ -135,9 +136,11 @@ deps/ncrypto/ncrypto.cc:5278: openssl
 deps/ncrypto/ncrypto.cc:5311: openssl
 deps/ncrypto/ncrypto.cc:5327: openssl
 deps/ncrypto/ncrypto.cc:5335: openssl
+deps/ncrypto/ncrypto.cc:537: openssl
 deps/ncrypto/ncrypto.cc:5401: openssl
 deps/ncrypto/ncrypto.cc:5405: openssl
 deps/ncrypto/ncrypto.cc:5410: openssl
+deps/ncrypto/ncrypto.cc:551: openssl
 deps/ncrypto/ncrypto.cc:5583: openssl
 deps/ncrypto/ncrypto.cc:5618: openssl
 deps/ncrypto/ncrypto.cc:5630: openssl
@@ -256,6 +259,7 @@ deps/ncrypto/ncrypto.cc:8042: openssl
 deps/ncrypto/ncrypto.cc:8058: openssl
 deps/ncrypto/ncrypto.cc:8100: openssl
 deps/ncrypto/ncrypto.cc:8133: openssl
+deps/ncrypto/ncrypto.cc:8148: openssl
 deps/ncrypto/ncrypto.cc:8173: openssl
 deps/ncrypto/ncrypto.cc:8182: openssl
 deps/ncrypto/ncrypto.cc:8191: openssl
@@ -491,6 +495,7 @@ src/crypto/crypto_dh.cc:392: node
 src/crypto/crypto_dh.cc:81: openssl
 src/crypto/crypto_dh.h:35: node
 src/crypto/crypto_ec.cc:338: openssl
+src/crypto/crypto_hash.cc:240: openssl
 src/crypto/crypto_hash.cc:391: openssl
 src/crypto/crypto_keygen.h:252: openssl
 src/crypto/crypto_keys.cc:1291: openssl
