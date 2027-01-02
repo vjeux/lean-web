@@ -1,0 +1,77 @@
+page standard  Latn latn ltr  x=0061 y=0062 m=0301 n=0302
+page thaana    Thaa thaa rtl  x=0780 y=0781 m=07A6 n=07A7
+page lao       Laoo lao  ltr  x=0E81 y=0E82 m=0EB4 n=0EC8
+
+# Written by the lane wasm on Jan 2 2027 from the page on Lao alone, before any program ran on it.
+#
+# How I have read what the page leaves open:
+# - The analysis comes before ccmp (shaping-engine, stages 1 and 2), so ccmp finds what the analysis has made of AM, in its new order.
+# - A tone mark is a character that Unicode calls one: U+0EC8 to U+0ECB. Of U+0ECC, a cancellation mark of the same class, the page doesn't say whether sentence 7 is for it, so there is no example.
+# - Not shown: AM on a letter without an above mark, in a font whose ccmp has no rule for it. Sentence 5 leaves it to ccmp, which does nothing then (850, `am-without-a-rule` in the first file). The table of classes says without
+#   a condition that AM is decomposed (800). The page doesn't decide between the two.
+
+# The tone mark sits on the NIGGAHITA, so that has come in front of it. NIGGAHITA is at (300, 400), the tone mark on it at (300, 500), and AA begins at 500. In the order of the text no mark stands before the tone mark, which stays
+# at (500, 0) then, and the box is 0 0 550 450.
+example am-puts-niggahita-under-the-tone-mark
+for lao analyze-characters/7 invalid-combining-marks/16
+glyphs x:500 0EB2:300 0EB3:350 0EC8:0:mark 0ECD:0:mark
+rule GPOS own mark attach 0ECD 0 0 x 300 400
+rule GPOS own mkmk attach-mark 0EC8 0 0 0ECD 0 100
+text x 0EC8 0EB3
+gives width 800 box 0 0 550 550
+
+# Only a NIGGAHITA right behind the letter makes this ligature: 100 + 300. With the tone mark between the two it is 500 + 300, and with AM in one piece 500 + 350.
+example am-puts-niggahita-behind-the-letter
+for lao analyze-characters/7
+glyphs x:500 0EB2:300 0EB3:350 0EC8:0:mark 0ECD:0:mark c:-:100
+rule GSUB own ccmp ligature x+0ECD>c
+text x 0EC8 0EB3
+gives width 400
+
+# The same with the last of the tone marks.
+example am-behind-the-last-tone-mark
+for lao analyze-characters/7
+glyphs x:500 0EB2:300 0EB3:350 0ECB:0:mark 0ECD:0:mark c:-:100
+rule GSUB own ccmp ligature x+0ECD>c
+text x 0ECB 0EB3
+gives width 400
+
+# Only a NIGGAHITA right in front of the tone mark makes this one: 500 + 100 + 300. In the order of the text it is 500 + 300.
+example am-puts-niggahita-in-front-of-the-tone-mark
+for lao analyze-characters/7
+glyphs x:500 0EB2:300 0EB3:350 0EC8:0:mark 0ECD:0:mark c:-:100
+rule GSUB own ccmp ligature 0ECD+0EC8>c
+text x 0EC8 0EB3
+gives width 900
+
+# A mark below the letter changes nothing: there is a tone mark on it. On which side of the mark below NIGGAHITA goes, the page doesn't say, and the width is the same.
+example am-behind-a-mark-below-and-a-tone-mark
+for lao analyze-characters/7 invalid-combining-marks/16
+glyphs x:500 0EB2:300 0EB3:350 0EB8:0:mark 0EC8:0:mark 0ECD:0:mark
+text x 0EB8 0EC8 0EB3
+gives width 800
+
+# The second of the two glyphs is that of AA: ccmp finds it and makes c of it. 500 + 100.
+example am-leaves-an-aa
+for lao invalid-combining-marks/16
+glyphs x:500 0EB2:300 0EB3:350 0EC8:0:mark 0ECD:0:mark c:-:100
+rule GSUB own ccmp single 0EB2>c
+text x 0EC8 0EB3
+gives width 600
+
+# Without a letter in front neither sentence 5 nor sentence 7 speaks of AM, and only the table of classes says what becomes of it. NIGGAHITA is a mark without a base then, so it gets a circle: 700 + 300. It is at (200, 300), and AA
+# begins at 700.
+example am-without-a-letter
+for lao invalid-combining-marks/16
+glyphs 25CC:700 0EB2:300 0EB3:350 0ECD:0:mark
+rule GPOS own mark attach 0ECD 0 0 25CC 200 300
+text 0EB3
+gives width 1000 box 0 0 750 350
+
+# The letter has an above mark that is no tone mark: again only the table speaks. NIGGAHITA is the second one of ABOVE1, so it is on a circle: 500 + 700 + 300. The circle begins at 500, NIGGAHITA is at (700, 300), and AA begins at 1200.
+example am-behind-a-vowel-has-its-niggahita-on-a-circle
+for lao invalid-combining-marks/16
+glyphs x:500 25CC:700 0EB2:300 0EB3:350 0EB4:0:mark 0ECD:0:mark
+rule GPOS own mark attach 0ECD 0 0 25CC 200 300
+text x 0EB4 0EB3
+gives width 1500 box 0 0 1250 350
