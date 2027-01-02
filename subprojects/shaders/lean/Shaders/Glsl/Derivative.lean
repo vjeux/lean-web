@@ -42,15 +42,29 @@ def mostRequests : Nat := 1000000
 /-- The places around a fragment: how far to the right of it, and how far above. -/
 def around : List (Int × Int) := [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1)]
 
+/-- What a request needs of the fragments around: a derivative, or the coordinates of a lookup whose level of detail rests on how they change [8.8/34, 35, 37, 38]. -/
+private def Request.shared (needs : String → Bool) : Request → Option (List Value)
+  | .derivative _ _ _ v => some [v]
+  | .texture name _ _ all _ _ => if needs name then some all else none
+
+/-- What one gets of it, if the values of all nine are there. -/
+abbrev Answer := Request → Option (Int → Int → List Value) → Option Value
+
+/-- What an answer of `beside` is made with: the derivative, and what a texture function gives. Of something that isn't there for all fragments, both are undefined. -/
+private def answerOf (isEven : Bool × Bool) (texture : Answer) (r : Request) (values : Option (Int → Int → List Value)) : Option Value := match r, values with
+  | .derivative name t p _, some at_ => some (derivativeOf name t p isEven fun x y => (at_ x y).headD (.array []))
+  | .derivative _ t _ _, none => some (Wgsl.Value.unsure (t.ofScalars (List.replicate t.size (.ofFloat 0))))
+  | r, values => texture r values
+
 /-- A fragment, which is the first one, with the eight around it. All of them run, and the ones that are behind go on first. Where all are at the same point, control flow is uniform, and a derivative is what
 their values say; anywhere else it is undefined [3.10.2/1 to 3, 6, 7; 8.9/4, 21]. The text means all fragments, and no derivative looks at those that are farther away. What the others get as a derivative is
 open, so that one of something with a derivative in it is undefined [8.9/18, 31]. -/
-private def beside (isEven : Bool × Bool) : (fuel : Nat) → List (Task Memory) → Task Memory
+private def beside (needs : String → Bool) (answer : Answer) : (fuel : Nat) → List (Task Memory) → Task Memory
   | 0, _ => .left (some "limit: requests of a fragment") false
   | fuel + 1, all =>
     -- Where the text leaves the way of one of them open, it does so for all.
     match all.findIdx? fun task => task matches .either _ with
-    | some i => .either fun isFirst => beside isEven fuel (all.modify i fun | .either next => next isFirst | task => task)
+    | some i => .either fun isFirst => beside needs answer fuel (all.modify i fun | .either next => next isFirst | task => task)
     | none =>
       let stopped := all.findSome? fun | .left (some why) _ => some why | _ => none
       match all.head?, stopped with
@@ -63,27 +77,37 @@ private def beside (isEven : Bool × Bool) : (fuel : Nat) → List (Task Memory)
         match all.findIdx? (·.point? = some first) with
         | none => .left (some "limit: no request") false
         | some i => match all[i]? with
-          | some (.ask (.derivative name t p _) _ _) =>
-            let values := all.map fun
-              | .ask (.derivative _ _ _ v) point _ => if point = first then some v else none
-              | _ => none
-            let (derivative, isUniform) : Value × Bool := match values.mapM id with
-              | some values => (derivativeOf name t p isEven fun x y => ((((0, 0) :: around).zip values).lookup (x, y)).getD (.array []), true)
-              | none => (t.ofScalars (List.replicate t.size (.ofFloat 0)), false)
-            beside isEven fuel (all.zipIdx.map fun (task, i) => match task with
-              | .ask (.derivative ..) point next => if point ≠ first then task else next (if i = 0 ∧ isUniform then derivative else derivative.unsure)
-              | _ => task)
-          | some (.ask r point next) => .ask r point fun v => beside isEven fuel (all.set i (next v))
+          | some (.ask r point next) =>
+            if (r.shared needs).isNone then
+              -- Nobody else has to do with it.
+              match answer r none with
+              | some v => beside needs answer fuel (all.set i (next v))
+              | none => .ask r point fun v => beside needs answer fuel (all.set i (next v))
+            else
+              let values := all.map fun
+                | .ask r point _ => if point = first then r.shared needs else none
+                | _ => none
+              let known : Option (Int → Int → List Value) := (values.mapM id).map fun values => fun x y => ((((0, 0) :: around).zip values).lookup (x, y)).getD []
+              -- The first fragment gets what it asked for. What the others get from derivatives is open, for not all around them are here.
+              let own (i : Nat) (r : Request) : Option Value := if i = 0 then answer r known else (answer r none).map Wgsl.Value.unsure
+              let next : List (Option (Task Memory)) := all.zipIdx.map fun (task, i) => match task with
+                | .ask r point next => if point ≠ first ∨ (r.shared needs).isNone then some task else (own i r).map next
+                | _ => some task
+              match next.mapM id with
+              | some next => beside needs answer fuel next
+              | none => .left (some "limit: a request without an answer") false
           | _ => .left (some "limit: no request") false
 
-/-- Run a fragment shader for one fragment: `outside` has the values that come from outside for the fragment so many to the right and so many above it. The ones around it run as soon as it asks for a
-derivative. -/
-def Shader.shade (s : Shader) (isEven : Bool × Bool) (outside : Int → Int → List (Variable × Value)) : Task Memory := go (s.run (outside 0 0))
+/-- Run a fragment shader for one fragment: `outside` has the values that come from outside for the fragment so many to the right and so many above it. `texture` answers for the texture functions, and `needs`
+says which of them need the coordinates of all. The ones around it run as soon as it asks for something that rests on them. -/
+def Shader.shade (s : Shader) (isEven : Bool × Bool) (needs : String → Bool) (texture : Answer) (outside : Int → Int → List (Variable × Value)) : Task Memory := go (s.run (outside 0 0))
 where
   go : Task Memory → Task Memory
-    | .ask (.derivative name t p v) point next =>
-      beside isEven mostRequests (.ask (.derivative name t p v) point next :: around.map fun (x, y) => s.run (outside x y))
-    | .ask r point next => .ask r point fun v => go (next v)
+    | .ask r point next =>
+      if (r.shared needs).isSome then beside needs (answerOf isEven texture) mostRequests (.ask r point next :: around.map fun (x, y) => s.run (outside x y))
+      else match texture r none with
+        | some v => go (next v)
+        | none => .ask r point fun v => go (next v)
     | .either next => .either fun isFirst => go (next isFirst)
     | task => task
 

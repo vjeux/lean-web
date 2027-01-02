@@ -210,7 +210,13 @@ mod tests {
     use crate::page::Cell;
 
     fn line(left: f64, text: &str, is_italic: bool, is_fixed: bool) -> Line {
-        Line { page: 1, cells: vec![Cell { left, text: text.into() }], is_bold: false, is_italic, is_fixed }
+        Line {
+            page: 1,
+            cells: vec![Cell { left, right: left + 100.0, text: text.into() }],
+            is_bold: false,
+            is_italic,
+            is_fixed,
+        }
     }
 
     fn lines(all: &[(f64, &str)]) -> Vec<Line> {

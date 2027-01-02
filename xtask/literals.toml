@@ -185,6 +185,23 @@
 
 # Of shaders (spec 067).
 "vertex_id" = "a field of a request to `lean-web-shaders`, which its head names (`Shaders/Run/Glsl.lean`)"
+"VertexAttrib1f" = "a command of OpenGL ES 3.0, 2.8, which declares several with braces (2.3)"
+"VertexAttrib2f" = "a command of OpenGL ES 3.0, 2.8, which declares several with braces (2.3)"
+"VertexAttrib3f" = "a command of OpenGL ES 3.0, 2.8, which declares several with braces (2.3)"
+"VertexAttrib4f" = "a command of OpenGL ES 3.0, 2.8, which declares several with braces (2.3)"
+"VertexAttrib1fv" = "a command of OpenGL ES 3.0, 2.8, which declares several with braces (2.3)"
+"VertexAttrib2fv" = "a command of OpenGL ES 3.0, 2.8, which declares several with braces (2.3)"
+"VertexAttrib3fv" = "a command of OpenGL ES 3.0, 2.8, which declares several with braces (2.3)"
+"VertexAttrib4fv" = "a command of OpenGL ES 3.0, 2.8, which declares several with braces (2.3)"
+"Uniform1fv" = "a command of OpenGL ES 3.0, 2.12.6.1, which declares several with braces (2.3)"
+"Uniform2iv" = "a command of OpenGL ES 3.0, 2.12.6.1, which declares several with braces (2.3)"
+"Uniform2fv" = "a command of OpenGL ES 3.0, 2.12.6.1, which declares several with braces (2.3)"
+"Uniform3iv" = "a command of OpenGL ES 3.0, 2.12.6.1, which declares several with braces (2.3)"
+"Uniform3fv" = "a command of OpenGL ES 3.0, 2.12.6.1, which declares several with braces (2.3)"
+"Uniform4iv" = "a command of OpenGL ES 3.0, 2.12.6.1, which declares several with braces (2.3)"
+"Uniform4fv" = "a command of OpenGL ES 3.0, 2.12.6.1, which declares several with braces (2.3)"
+"UniformMatrix2fv" = "a command of OpenGL ES 3.0, 2.12.6.1, which declares several with braces (2.3)"
+"UniformMatrix4fv" = "a command of OpenGL ES 3.0, 2.12.6.1, which declares several with braces (2.3)"
 "x + (y - x) * z" = "how Chromium and Firefox compute `mix`, as their results say (`docs/spec-issues/wgsl-other-formulas.md`)"
 
 # Of Rust (spec 073). The name of a statement of the FLS, which its file and its `:dp:` give together.

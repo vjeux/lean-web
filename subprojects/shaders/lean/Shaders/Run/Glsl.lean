@@ -1,6 +1,5 @@
-import Protocol.Batch
-import Shaders.Glsl.Derivative
 import Shaders.Glsl.Link
+import Shaders.Run.Gles
 
 /-!
 # What the program answers about GLSL
@@ -9,6 +8,7 @@ Requests of `lean-web-shaders` that need no device (spec 067 FR4). A shader is a
 
 - `{"ask": "compile", "stage", "source"}`: whether a shader compiles, with the number of its warnings if it has any.
 - `{"ask": "link", "vertex", "fragment"}`: whether two shaders make a program.
+- `{"ask": "calls", "calls"}`: commands of OpenGL ES (`Gles.lean`), which can also stand in front of a shader that runs.
 - `{"ask": "shade", "vertex", "fragment", "pixel"}`, each shader or both: run the shaders for one vertex and one fragment. With both, the fragment gets what the vertex has written. The answer has in `out` the
   components of all outputs, truth values as 0 and 1, and in `open` the places of those that the text leaves open. `isUnsure`: something that it leaves open has decided what ran. `vertex_id`, `instance`,
   `at`, `front`, `point` and `depth_range` are what the built-in variables have. A fragment is in the middle of its pixel, the first one without `pixel` and `at`, and has others around it at the
@@ -88,7 +88,15 @@ private def builtIns (request : Json) (stage : Stage) (right up : Int := 0) : Ex
       pure [("gl_FragCoord", .vec .f32 place), ("gl_FrontFacing", .scalar .bool (.ofBool (← request.getD "front" Json.bool? true))), ("gl_PointCoord", if right = 0 ∧ up = 0 then inPoint else inPoint.unsure)]
   return (("gl_DepthRange", depths) :: more).map fun (name, v) => (.global name, v)
 
-/-- Run a task that nobody else answers for: there are no textures. -/
+/-- Answer the texture functions of a vertex shader, which has no fragments around it. -/
+private def answered (texture : Answer) : Glsl.Task Memory → Glsl.Task Memory
+  | .ask r point next => match texture r none with
+    | some v => answered texture (next v)
+    | none => .ask r point fun v => answered texture (next v)
+  | .either next => .either fun isFirst => answered texture (next isFirst)
+  | task => task
+
+/-- Run a task that nobody else answers for. -/
 private def finished (task : Glsl.Task Memory) : Except Json Memory := match task.ending with
   | .memory m => .ok m
   | .discarded isUnsure => .error (.obj (("discarded", .bool true) :: if isUnsure then [("isUnsure", .bool true)] else []))
@@ -120,18 +128,23 @@ private def shade (request : Json) : Except String Json := do
   let forFragment ← ((0, 0) :: around).mapM fun (x, y) => do pure ((x, y), ← builtIns request .fragment x y)
   let (x, y) ← pixelOf request
   let isEven : Bool × Bool := (x % 2 = 0, y % 2 = 0)
+  let calls ← Gles.ran {} (← request.getD "calls" Json.arr? [])
+  let samplers ← request.getD "samplers" (fun | .obj all => all.mapM fun (name, j) => j.nat?.map (name, ·) | _ => none) []
   let answer : Except Json Json := do
+    let state := (← calls).state
+    let run (v : Shader) : Glsl.Task Memory := answered (Gles.texture state samplers .vertex isEven) (v.run forVertex)
+    let shade (f : Shader) := f.shade isEven needsChanges (Gles.texture state samplers .fragment isEven)
     let first : Option Shader ← vertex.mapM (compiled .vertex)
     let second : Option Shader ← fragment.mapM (compiled .fragment)
     match first, second with
     | some v, some f =>
       if let .error why := link own v f then throw (refusal why)
-      let after ← finished (v.run forVertex)
+      let after ← finished (run v)
       -- An input has the value of the output with its name.
       let passed := (outputs v after).map fun (o, value) => (Variable.global o.name, value)
-      return said f (← finished (f.shade isEven fun x y => (forFragment.lookup (x, y)).getD [] ++ passed))
-    | some v, none => return said v (← finished (v.run forVertex))
-    | none, some f => return said f (← finished (f.shade isEven fun x y => (forFragment.lookup (x, y)).getD []))
+      return said f (← finished (shade f fun x y => (forFragment.lookup (x, y)).getD [] ++ passed))
+    | some v, none => return said v (← finished (run v))
+    | none, some f => return said f (← finished (shade f fun x y => (forFragment.lookup (x, y)).getD []))
     | none, none => throw (.obj [("error", .str "no shader")])
   return match answer with
     | .ok j | .error j => j
@@ -156,6 +169,7 @@ def respond (ask : String) (request : Json) : Except String (Option Json) := do
         | .error why => refusal why
       | .error j, _ | _, .error j => j)
   | "shade" => return some (← shade request)
+  | "calls" => return some (← Gles.respond {} request)
   | _ => return none
 
 end Shaders.Run.Glsl

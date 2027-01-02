@@ -5,10 +5,11 @@ use std::path::Path;
 use anyhow::{Context as _, Result};
 use pdf_text::{Document, Names};
 
-/// A piece of a line, and how far from the left edge of the page it begins.
+/// A piece of a line, and how far from the left edge of the page it begins and ends.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Cell {
     pub left: f64,
+    pub right: f64,
     pub text: String,
 }
 
@@ -46,7 +47,7 @@ impl Page {
                 .line
                 .cells
                 .iter()
-                .map(|cell| Cell { left: cell.left, text: cell.text.clone() })
+                .map(|cell| Cell { left: cell.left, right: cell.right, text: cell.text.clone() })
                 .collect(),
             is_bold: placed.line.is_bold,
             is_italic: placed.line.is_italic,
@@ -61,6 +62,11 @@ impl Page {
     pub fn section(&self, name: &str) -> Result<&[Line]> {
         let found = self.sections.iter().find(|(own, _)| own == name);
         found.map(|(_, lines)| lines.as_slice()).with_context(|| format!("no section {name}"))
+    }
+
+    /// All sections by their names.
+    pub fn all(&self) -> impl Iterator<Item = (&str, &[Line])> {
+        self.sections.iter().map(|(name, lines)| (name.as_str(), lines.as_slice()))
     }
 
     /// The sections of a chapter by their names, without what stands in the chapter itself.

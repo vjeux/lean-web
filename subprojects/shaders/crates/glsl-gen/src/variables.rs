@@ -94,7 +94,7 @@ mod tests {
     fn lines(all: &[&str]) -> Vec<Line> {
         let line = |text: &&str| Line {
             page: 1,
-            cells: vec![Cell { left: 130.0, text: text.to_string() }],
+            cells: vec![Cell { left: 130.0, right: 230.0, text: text.to_string() }],
             is_bold: false,
             is_italic: false,
             is_fixed: true,

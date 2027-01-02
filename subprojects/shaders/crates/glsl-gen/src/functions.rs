@@ -155,7 +155,10 @@ mod tests {
     use crate::page::Cell;
 
     fn line(cells: &[(f64, &str)]) -> Line {
-        let cells = cells.iter().map(|(left, text)| Cell { left: *left, text: text.to_string() }).collect();
+        let cells = cells
+            .iter()
+            .map(|(left, text)| Cell { left: *left, right: *left + 100.0, text: text.to_string() })
+            .collect();
         Line { page: 1, cells, is_bold: false, is_italic: false, is_fixed: false }
     }
 

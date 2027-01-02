@@ -7,10 +7,12 @@
 //!
 //! Exit status: 0 all is well, 1 a module is not as it would be written, 2 could not run.
 
+mod commands;
 mod functions;
 mod grammar;
 mod lean;
 mod page;
+mod tables;
 mod variables;
 
 use std::path::Path;
@@ -22,6 +24,9 @@ use versions::{DEFAULT_SET, Versions};
 
 /// Where the modules go, from the root of the repository.
 const OUT: &str = "subprojects/shaders/lean/Shaders/Glsl/Gen";
+/// Where the one with the tables of OpenGL ES 3.0 goes, and the file that it's read from.
+const GLES: &str = "subprojects/shaders/lean/Shaders/Gles/Gen";
+const GLES_FILE: &str = "specs/es/3.0/es_spec_3.0.pdf";
 
 /// A version of the language: its name in Lean, its file, and the section with its keywords.
 struct Edition {
@@ -100,11 +105,17 @@ fn run(arguments: &[&str]) -> Result<bool> {
             variables,
         });
     }
-    let modules = generated::files(lean::modules(&all)?)?;
-    let out = Path::new(OUT);
-    if is_check {
-        return generated::is_right(out, &modules);
+    let path = directory.join(GLES_FILE);
+    let tables = page::Page::read(&path, &names).and_then(|page| tables::module(&page));
+    let tables = tables.with_context(|| path.display().to_string())?;
+    let mut is_right = true;
+    for (out, modules) in [(OUT, lean::modules(&all)?), (GLES, vec![("Tables.lean".to_string(), tables)])] {
+        let modules = generated::files(modules)?;
+        if is_check {
+            is_right &= generated::is_right(Path::new(out), &modules)?;
+        } else {
+            println!("{out}: {}", generated::write(Path::new(out), &modules)?);
+        }
     }
-    println!("{OUT}: {}", generated::write(out, &modules)?);
-    Ok(true)
+    Ok(is_right)
 }
