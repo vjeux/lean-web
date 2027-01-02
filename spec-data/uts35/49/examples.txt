@@ -2286,8 +2286,8 @@ Interpretation_reordering/table-1
     text {"relations":["<1","<1"]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-kr-others-digit","strings":[[97],[49],[1073]]}
     text {"relations":["<1",">1"]}
-  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"fr-u-kr-arab-cyrl-others-symbol","strings":[[1575],[1073],[49],[97],[96]]}
-    text {"relations":["<1",">1","<1","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"fr-u-kr-cyrl-arab-others-symbol","strings":[[1575],[1073],[49],[97],[96]]}
+    text {"relations":[">1",">1","<1","<1"]}
   {"ask":"compare","data":{"collation/cs":{"collation[standard]/cr":"[reorder others digit]"},"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"cs-u-kr-others","strings":[[1073],[49]]}
     text {"relations":[">1"]}
 Interpretation_reordering/1/item-1
