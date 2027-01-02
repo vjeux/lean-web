@@ -131,12 +131,6 @@ theorem label_iff (f : I.Fits J) (ok : OkAll ns) : Reads (label I ns) (name, I',
 
 /-! ## Block types -/
 
-/-- Neither a type nor a parameter nor a result stands here. -/
-structure NoUse (rest : List Node) : Prop where
-  type : group? "type" rest = none
-  param : group? "param" rest = none
-  result : group? "result" rest = none
-
 theorem blocktype_eq : blocktype I.scope ns = if (group? "type" ns).isSome then typeuseUnnamed I.scope ns >>= fun p => pure (.IDX p.1, p.2)
     else signature I.scope ns >>= fun p => match p.1, p.2.1 with
       | [], [] => pure (.RESULT none, p.2.2)

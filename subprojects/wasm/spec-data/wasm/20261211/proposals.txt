@@ -137,8 +137,10 @@ correction proposal-compact-imports
     grammar Timports_(I, J : idctxt)/abbrev : (decl, idctxt)* =
       | "(" "import" nm_1:Tname ("(" "item" nm_2:Tname Texterntype_(I) ")")* ")" ==
         ("(" "import" nm_1:Tname nm_2:Tname Texterntype_(I) ")")*
-      | "(" "import" nm_1:Tname ("(" "item" nm_2:Tname ")")* Texterntype_(I) ")" ==
+      | "(" "import" nm_1:Tname ("(" "item" nm_2:Tname ")")* (xt,I'):Texterntype_(I) ")" ==
         ("(" "import" nm_1:Tname nm_2:Tname Texterntype_(I) ")")*
+        ----
+        -- if $concatopt_(name, I'.TAGS ++ I'.GLOBALS ++ I'.MEMS ++ I'.TABLES ++ I'.FUNCS) = eps
 
     grammar Tdecldots_(I, J : idctxt) : (decl, idctxt)* hint(show $dots) =
 

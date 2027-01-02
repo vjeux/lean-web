@@ -281,8 +281,11 @@ end Embed
 | FR2 | `theorem Wasm.Text.catches_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.char_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.comptype_iff` | conformance, proof |
+| FR2 | `theorem Wasm.Text.declarations_spec` (the declarations of a module, with their names, in an order that is allowed) | conformance, proof |
+| FR2 | `theorem Wasm.Text.decls_iff` (declarations one behind the other, with what an abbreviation is written out as) | conformance, proof |
 | FR2 | `theorem Wasm.Text.derived_seq` | conformance, proof |
 | FR2 | `theorem Wasm.Text.element_iff` | conformance, proof |
+| FR2 | `theorem Wasm.Text.entries_iff` (what one declaration adds) | conformance, proof |
 | FR2 | `theorem Wasm.Text.expr_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.fieldtype_iff` | conformance, proof |
 | FR2 | `theorem Wasm.Text.float_iff` | conformance, proof |
@@ -314,7 +317,6 @@ end Embed
 | FR2 | `theorem Wasm.Text.typeuse_spec` (the uses of types, where all types of the module are there) | conformance, proof |
 | FR2 | `theorem Wasm.Text.typeuse_words` | conformance, proof |
 | FR2 | `theorem Wasm.Text.valtype_iff` | conformance, proof |
-| FR2 | `TODO theorem Wasm.Text.declarations_spec` (the declarations of a module, with their names) | conformance, proof |
 | FR2 | `TODO theorem Wasm.Text.implicit_spec` (the types that are inserted for uses without an index) | conformance, proof |
 | FR2 | `TODO theorem Wasm.Text.parse_spec` (all of it: the parser answers with a module exactly where the grammars derive one, and with the one that is meant where they derive several) | conformance, proof |
 | FR2 | `Wasm.Test.comments_can_be_nested` | conformance, proof |
@@ -329,6 +331,7 @@ end Embed
 | FR2 | `Wasm.Test.Corrections.data_can_be_inline` | conformance, proof |
 | FR2 | `Wasm.Test.Corrections.elements_can_be_inline` | conformance, proof |
 | FR2 | `Wasm.Test.Corrections.empty_context_is_ok` | conformance, proof |
+| FR2 | `Wasm.Test.Corrections.every_table_has_an_initializer` | conformance, proof |
 | FR2 | `Wasm.Test.Corrections.exponents_can_be_left_out` | conformance, proof |
 | FR2 | `Wasm.Test.Corrections.exponents_can_be_negative` | conformance, proof |
 | FR2 | `Wasm.Test.Corrections.exponents_have_signs` | conformance, proof |
@@ -353,6 +356,7 @@ end Embed
 | FR2 | `Wasm.Test.Corrections.unknown_types_have_no_parameters` | conformance, proof |
 | FR2 | `Wasm.Test.Corrections.unnamed_blocks_count` | conformance, proof |
 | FR2 | `Wasm.Test.Corrections.unnamed_memory` | conformance, proof |
+| FR2 | `Wasm.Test.Proposals.one_type_has_no_name` | conformance, proof |
 | FR2 | `Wasm.Test.Reading.load` | conformance, proof |
 | FR2 | `Wasm.Test.Reading.minus_one` | conformance, proof |
 | FR2 | `Wasm.Test.Reading.numbers_are_in_range` | conformance, proof |

@@ -113,19 +113,6 @@ theorem id_lexeme {t : String} {nm : Name} (g : Spec.Tid t.toList nm) : Lexeme S
   rintro rfl
   obtain ⟨_, ⟨e, _⟩ | ⟨u, e, _⟩⟩ := id_iff.mp g <;> cases e
 
-/-- Groups of one thing each, one behind the other. -/
-theorem grouped_ones {word : String} {G : List String → β → Prop} {uss : List (List String)} {bs : List β} {rest : List String} {vs : List (β × Option Name)} (same : uss.length = bs.length)
-    (each : ∀ us b, (us, b) ∈ List.zip uss bs → G us b) (one : ∀ {us b rest vs}, G us b → Grouped word G rest vs → Grouped word G (["(", word] ++ us ++ [")"] ++ rest) ((b, none) :: vs)) (h : Grouped word G rest vs) :
-    Grouped word G ((uss.map fun us => ["(", word] ++ us ++ [")"]).flatten ++ rest) (bs.map (·, none) ++ vs) := by
-  induction uss generalizing bs with
-  | nil => cases bs with | nil => exact h | cons => cases same
-  | cons us uss ih =>
-    cases bs with
-    | nil => cases same
-    | cons b bs =>
-      have := one (each us b (by simp)) (ih (by simpa using same) fun us' b' h => each us' b' (by simp [h]))
-      simpa using this
-
 /-- What one plain group stands for, taken apart into groups of one thing. -/
 theorem ones_of_plain {word : String} {G : List String → β → Prop} {us : List String} {v : β × Option Name} {rest : List String} {vs : List (β × Option Name)} {b : β} {id? : Option Name} {ids : List String}
     (hid : id? = none ∧ ids = [] ∨ ∃ nm t, id? = some nm ∧ ids = [t] ∧ Spec.Tid t.toList nm) (g : G us b) (h : Grouped word G rest vs) (e : v = (b, id?)) : Grouped word G (["(", word] ++ ids ++ us ++ [")"] ++ rest) (v :: vs) := by

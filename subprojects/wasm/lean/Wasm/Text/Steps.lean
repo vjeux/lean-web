@@ -174,9 +174,6 @@ theorem Tail.stops {is : List Instr} {form : Form} {i : Instr} (h : Tail J J' na
   | catchAll w e _ _ _ _ => exact next_stops ok.1.1 w (next_of (by rw [e]; decide)) _
   | delegate w e _ _ _ => exact next_stops ok.1.1 w (next_of (by rw [e]; decide)) _
 
-/-- What begins with no operand begins with no identifier and no clause either, where instructions or their end stand there. -/
-def NoName (ns : List Node) : Prop := (id? ns).1 = none
-
 theorem index_no_name (h : isIndex ns = false) : (id? ns).1 = none := by
   unfold isIndex at h; unfold id?
   split at h

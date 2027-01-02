@@ -2498,6 +2498,15 @@ The reference is the source of the core specification in SpecTec, at the commit 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". The text itself asks for it of blocks.
 - **Tests**: `Wasm.Test.Corrections.one_meaning`; `corrections_have_a_page_and_an_entry`.
 
+### A table without an initializer has one meaning (`6.4-text.modules.spectec`, lines 33 to 41)
+
+- **The reference**: the grammar gives two meanings to `(table 1 funcref)`: a table whose elements are null, and one whose expression has no instructions, which is never valid.
+- **Here** ([wasm-omitted-initializer](docs/spec-issues/wasm-omitted-initializer.md)): it has the first one.
+- **Why**: the document says what an omitted expression defaults to, and has one attribute for each production.
+- **Who does so**: the reference interpreter and SpiderMonkey 162.0.2, both asked on Jan 2 2027. V8 and JavaScriptCore have no parser of the text format.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". The text itself asks for it.
+- **Tests**: `Wasm.Test.Corrections.every_table_has_an_initializer`; `corrections_have_a_page_and_an_entry`.
+
 ### A block without a name counts for the labels (`6.3-text.instructions.spectec`, line 8)
 
 - **The reference**: a block without a name adds no entry to the labels, so in `(block $l (block (br $l)))` the branch leaves the inner block.
@@ -2812,6 +2821,15 @@ The reference for each is the proposal's own document or source at its pin. Each
 - **Who does so**: SpiderMonkey 162.0.2 and JavaScriptCore 331672, both without a flag, run on Dec 31 2026. They validate a module with each of the four numbers of the overview and give the sum, the difference and the two products, and to both 13 to 16 are `elem.drop`, `table.copy`, `table.grow` and `table.size`. V8 (Node 26.15.1) has no such proposal and refuses the modules, so its profile is without it (spec 016 FR4).
 - **Approval**: vjeux's rule above, Dec 28 2026. The decisions inbox, Dec 31 2026: it covers a proposal where every engine that has it agrees.
 - **Tests**: `Wasm.Test.Proposals.wide_arithmetic`, `Wasm.Sentences.wide_addition`, `wide_subtraction`, `wide_multiplication`.
+
+### Several imports with one type have no identifier (the proposal for compact imports, `6.4-text.modules.spectec`, lines 142 to 144)
+
+- **The reference**: the identifier of an external type that stands behind several items is that of each of the imports.
+- **Here** ([wasm-one-type-for-several-imports](docs/spec-issues/wasm-one-type-for-several-imports.md)): there can't be one, also where there is one item or none.
+- **Why**: the proposal's own tests want it refused, with the words “Shared-type form does not allow identifiers”.
+- **Who does so**: SpiderMonkey 162.0.2, asked on Jan 2 2027, which alone has the proposal and a parser of the text format.
+- **Approval**: vjeux's rule above, Dec 28 2026. The decisions inbox, Dec 31 2026: it covers a proposal where every engine that has it agrees.
+- **Tests**: `Wasm.Test.Proposals.one_type_has_no_name`; the three texts are in the suite `wasm/proposals`.
 
 ### How far a delegated exception goes (the document on legacy exceptions, `exec.rst`), and three slips beside it
 

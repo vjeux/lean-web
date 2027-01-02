@@ -1014,7 +1014,13 @@ theorem table_is_read : Spec.Tdecl_ I ["(", "table", "1", "1", "funcref", ")"] t
     .mk (folded_alone (folded (s := ["ref.null", "func"]) (.REF_NULL (bs := ["func"]) (.absheaptype .FUNC))))
   exact .table (v := (.TABLE _ _, _)) (.abbrev_table (bs? := none) (name? := none) (bs_1 := ["1", "1", "funcref"]) (bs_3 := ["func"])
     rfl (by simp [zip?]) type rfl (.absheaptype .FUNC)
-    (.mk (id? := none) (bs? := none) (bs_1 := ["1", "1", "funcref"]) rfl (by simp [zip?]) type null))
+    (.mk (id? := none) (bs? := none) (bs_1 := ["1", "1", "funcref"]) rfl (by simp [zip?]) type null (by simp)))
+
+/-- spec 016 FR2 (`wasm-omitted-initializer`): every table that the grammar derives has an initializer with an instruction in it, also where the text leaves it out. -/
+theorem every_table_has_an_initializer {us : List String} {v : Table × IdCtxt} (g : Spec.Ttable_ I us v) : v.1.expr ≠ [] := by
+  induction g with
+  | mk _ _ _ _ some_ => exact some_
+  | abbrev_table _ _ _ _ _ _ ih => exact ih
 
 /-- A list with one element, a reference to the function 0. -/
 theorem one_function : Spec.Tlist (Spec.Telemexpr_ I) ["(", "ref.func", "0", ")"] [[.REF_FUNC 0]] := by
@@ -1202,7 +1208,7 @@ theorem two_imports_as_one (I J : IdCtxt) : TwoItemsAreTwoImports I J ∧ TwoNam
       simp only [List.zip_cons_cons, List.zip_nil_right, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false]
       rintro _ _ (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> exact global_is_read) two_imports
   · refine several .decldots_9 ?_
-    exact .abbrev_import_2 (bs := ["\"m\""]) (bs_1s := [["\"a\""], ["\"b\""]]) (bs_2 := ["(", "global", "i32", ")"]) module_is_read rfl names global_is_read two_imports
+    exact .abbrev_import_2 (bs := ["\"m\""]) (bs_1s := [["\"a\""], ["\"b\""]]) (bs_2 := ["(", "global", "i32", ")"]) module_is_read rfl names global_is_read rfl two_imports
 
 /-! ## The chapter on numerics -/
 

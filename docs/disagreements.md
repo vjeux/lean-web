@@ -2593,6 +2593,7 @@ What its two parsers do otherwise than the core specification, or than each othe
 | A segment of functions inside of a table of `funcref`: `(table funcref (elem $f))` | its type is that of the table | that of the table | `(ref func)`; in a table of another type that of the table |
 | An annotation in which another one has an empty id, `(@x (@""))`, or in which a dollar sign has no name after it, `(@x $)` and `(@x $"")` | reads them | refuses them | reads them |
 | An annotation with an id in quotation marks and no space after it: `(@"x"y)` | reads it | reads it | refuses it |
+| The order of the types that are inserted for blocks inside of each other: `(func (i64.const 1) (block (param i64) (f32.const 2) (block (param f32) (drop)) (drop)))` | “in the order they appear”: the one of `i64` first. Of a folded `if` with such blocks in both of its parts, those of `then` come first | the inner one first, and those of `else` before those of `then`; seen on Jan 2 2027 | as the text says |
 | A text with nothing in it | a module without anything | the same | refuses it |
 
 ## WebAssembly, its binary format

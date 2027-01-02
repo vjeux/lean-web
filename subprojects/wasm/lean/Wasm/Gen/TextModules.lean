@@ -207,6 +207,7 @@ inductive Spec.Ttable_ : (I : IdCtxt) → List String → Table × IdCtxt → Pr
       (∀ name bs, (name, bs) ∈ zip? id? bs? → Lexeme Spec.Tid bs name) →
       Spec.Ttabletype_ I bs_1 tt →
       Spec.Texpr_ I bs_2 e →
+      e ≠ [] →
       Spec.Ttable_ I (["(", "table"] ++ bs?.getD [] ++ bs_1 ++ bs_2 ++ [")"]) (Table.TABLE tt e, { TYPES := [], TAGS := [], GLOBALS := [], MEMS := [], TABLES := [id?], FUNCS := [], DATAS := [], ELEMS := [], LOCALS := [], LABELS := [], FIELDS := [], TYPEDEFS := [] : IdCtxt })
   | abbrev_table {I : IdCtxt} {tt : TableType} {ht : HeapType} {at_ : AddrType} {lim : Limits}
       {bs? : Option (List String)} {name? : Option Name} {bs_1 : List String} {null? : Option Null} {bs_3 : List String}
@@ -753,12 +754,13 @@ inductive Spec.Timports_ : (I : IdCtxt) → (J : IdCtxt) → List String → Lis
       (∀ bs_2 v, (bs_2, v) ∈ List.zip bs_2s vs → Spec.Texterntype_ I bs_2 v) →
       Spec.Tdecldots_ I J ((List.zip bs_1s bs_2s).map fun (bs_3, bs_4) => ["(", "import"] ++ bs ++ bs_3 ++ bs_4 ++ [")"]).flatten vs_1 →
       Spec.Timports_ I J (["(", "import"] ++ bs ++ ((List.zip bs_1s bs_2s).map fun (bs_1, bs_2) => ["(", "item"] ++ bs_1 ++ bs_2 ++ [")"]).flatten ++ [")"]) vs_1
-  | abbrev_import_2 {I J : IdCtxt} {nm_1 : Name} {nm_2s : List Name} {bs : List String} {bs_1s : List (List String)}
-      {bs_2 : List String} {v : ExternType × IdCtxt} {vs : List (Decl × IdCtxt)} :
+  | abbrev_import_2 {I J : IdCtxt} {nm_1 : Name} {nm_2s : List Name} {xt : ExternType} {I' : IdCtxt} {bs : List String}
+      {bs_1s : List (List String)} {bs_2 : List String} {vs : List (Decl × IdCtxt)} :
       Lexeme Spec.Tname bs nm_1 →
       nm_2s.length = bs_1s.length →
       (∀ nm_2 bs_1, (nm_2, bs_1) ∈ List.zip nm_2s bs_1s → Lexeme Spec.Tname bs_1 nm_2) →
-      Spec.Texterntype_ I bs_2 v →
+      Spec.Texterntype_ I bs_2 (xt, I') →
+      Spec.concatopt_ (I'.TAGS ++ I'.GLOBALS ++ I'.MEMS ++ I'.TABLES ++ I'.FUNCS) = [] →
       Spec.Tdecldots_ I J (bs_1s.map fun bs_3 => ["(", "import"] ++ bs ++ bs_3 ++ bs_2 ++ [")"]).flatten vs →
       Spec.Timports_ I J (["(", "import"] ++ bs ++ (bs_1s.map fun bs_1 => ["(", "item"] ++ bs_1 ++ [")"]).flatten ++ bs_2 ++ [")"]) vs
 

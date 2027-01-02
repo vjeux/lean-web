@@ -1123,8 +1123,6 @@ theorem gives_annotation {inside : List Nat} {id cs : List Char} {ws : List Stri
     obtain ⟨ts, e, e'⟩ := g n acc (by simp at enough; omega)
     exact ⟨ts, by rw [tokensFrom, found]; simpa using e, e'⟩
 
-theorem not_bracket {cs : List Char} {c : Char} (h : cs.head? ≠ some c) (r : List Char) : cs ≠ c :: r := by rintro rfl; exact h rfl
-
 /-- What the reader does at an opening bracket that begins no comment and no annotation. -/
 theorem open_step {n : Nat} {inside : List Nat} {acc : List Token} {cs : List Char} (semi : cs.head? ≠ some ';') (at_ : cs.head? ≠ some '@') : tokensFrom false (n + 1) inside acc ('(' :: cs) = match inside with
     | [] => tokensFrom false n [] (⟨"(", .opening, '(' :: cs⟩ :: acc) cs

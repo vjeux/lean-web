@@ -230,15 +230,18 @@ def Declared.add (ids : Bool) (d : Declared) (n : Node) : Except Fault Declared 
     | some (inside, _) => do let (nm, rest) ← binding ids .type inside; pure { d with types := d.types.push (nm, ← typeNames ids rest) }
     | none => do nothing [n]; pure d
   match n with
-  | .list source (.atom ⟨word, .word, _⟩ :: inside) => match word with
+  | .list _ (.atom ⟨word, .word, _⟩ :: inside) => match word with
     | "type" => type d n
     | "rec" => inside.foldlM type d
     | "import" => do
       match inside.findSome? note? with
       | some (source, _) => throw ⟨.misplacedName, source⟩
-      | none => (← writtenOut ⟨source, word, inside⟩).foldlM (init := d) fun d one => one.nodes.foldlM (init := d) fun d n => match n with
-        | .list _ (.atom ⟨word, .word, _⟩ :: inside) => d.thing ids word inside
-        | n => do nothing [n]; pure d
+      | none =>
+        -- The items of an import of several things, each with the type that stands behind all of them.
+        let all := if isCompact inside then (itemsOf (inside.drop 1)).1.flatMap fun item => item ++ (itemsOf (inside.drop 1)).2 else inside
+        all.foldlM (init := d) fun d n => match n with
+          | .list _ (.atom ⟨word, .word, _⟩ :: inside) => d.thing ids word inside
+          | n => do nothing [n]; pure d
     | "elem" => do let (nm, rest) ← binding ids .elem inside; nothing rest; pure { d with elems := d.elems.push nm }
     | "data" => do let (nm, rest) ← binding ids .data inside; nothing rest; pure { d with datas := d.datas.push nm }
     | word => d.thing ids word inside

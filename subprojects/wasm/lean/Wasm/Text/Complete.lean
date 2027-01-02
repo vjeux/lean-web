@@ -50,8 +50,6 @@ theorem head_reads (f : I.Fits J) {word : String} {hd : List Node} {form : Form}
 
 /-! ## Nothing that begins instructions begins a clause -/
 
-theorem word_no_clause (rest : List Node) : isClause (.atom t :: rest) = false := rfl
-
 theorem list_no_clause {source : List Char} {inside : List Node} (h : ∀ t rest, inside = .atom t :: rest → isCatchWord t.text = false) (rest : List Node) : isClause (.list source inside :: rest) = false := by
   unfold isClause; split
   · next e => cases e; exact h _ _ rfl

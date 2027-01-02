@@ -282,6 +282,12 @@ correction wasm-imports-first
     def $ordered(export decl*) = $ordered(decl*)
     def $ordered(decl*) = false  -- otherwise
 
+correction wasm-omitted-initializer
+  in 6.4-text.modules.spectec
+      | "(" "table" id?:Tid? tt:Ttabletype_(I) e:Texpr_(I) ")" => (TABLE tt e, {TABLES (id?)})
+  becomes
+      | "(" "table" id?:Tid? tt:Ttabletype_(I) e:Texpr_(I) ")" => (TABLE tt e, {TABLES (id?)})  -- if e =/= eps
+
 correction wasm-named-elements
   in 6.4-text.modules.spectec
       | "(" "elem" Toffsetexpr_(I) Tlist(Tfuncidx_(I)) ")" ==

@@ -161,12 +161,6 @@ inductive Used (I : IdCtxt) (s : Scope) : List String → Idx → List (Option N
       s.functionAt x = some (ps.map (·.1), ts) → Used I s (["(", "type", w, ")"] ++ us ++ vs) x (ps.map (·.2))
   | inline {x : Idx} {us vs : List String} {ps : List (ValType × Option Name)} {ts : List ValType} : Spec.Tparam_.many I us ps → Spec.Tresult_.many I vs ts → Reads (implicit s (ps.map (·.1)) ts) x → Used I s (us ++ vs) x (ps.map (·.2))
 
-theorem locals_ok {names : List (Option Name)} : Spec.Idctxt_ok (withLocals names) ↔ Once names := by
-  rw [← once_iff]
-  constructor
-  · intro h; cases h with | mk _ _ _ _ _ _ _ _ h => exact h
-  · intro h; exact .mk rfl rfl rfl rfl rfl rfl rfl rfl h rfl (by simp [withLocals]) rfl
-
 theorem names_zip {ids : List (Option Name)} {ts : List ValType} (same : ids.length = ts.length) :
     ((List.zip ids ts).map fun (id?, t_1) => (t_1, id?)).map (·.1) = ts ∧ ((List.zip ids ts).map fun (id?, t_1) => (t_1, id?)).map (·.2) = ids := by
   constructor
@@ -177,8 +171,6 @@ theorem zip_names (ps : List (ValType × Option Name)) : (List.zip (ps.map (·.2
   induction ps with
   | nil => rfl
   | cons p ps ih => simpa using ih
-
-theorem once_none (n : Nat) : Once (List.replicate n none) := fun i j x hi _ => by rw [List.getElem?_replicate] at hi; split at hi <;> cases hi
 
 /-- Parameters and results have one reading, and nothing of them is in front of the other. -/
 theorem signature_unique {I : IdCtxt} (once : Once I.TYPES) {us us' vs vs' : List String} {ps ps' : List (ValType × Option Name)} {ts ts' : List ValType} (g : Spec.Tparam_.many I us ps) (h : Spec.Tresult_.many I vs ts)
@@ -192,15 +184,6 @@ theorem signature_unique {I : IdCtxt} (once : Once I.TYPES) {us us' vs vs' : Lis
   have := congrArg (List.map (·.1)) e
   rw [List.map_map, List.map_map, show ((·.1) ∘ fun t : ValType => (t, (none : Option Name))) = id from rfl, List.map_id, List.map_id] at this
   exact ⟨rfl, rfl, rfl, this⟩
-
-theorem param_nil {I : IdCtxt} (once : Once I.TYPES) {ps : List (ValType × Option Name)} (g : Spec.Tparam_.many I [] ps) : ps = [] := by
-  rcases grouped_cases ((param_grouped once).mp g) with ⟨_, e⟩ | ⟨_, _, _, _, e, _⟩
-  · exact e
-  · cases e
-theorem result_nil {I : IdCtxt} (once : Once I.TYPES) {ts : List ValType} (g : Spec.Tresult_.many I [] ts) : ts = [] := by
-  rcases grouped_cases ((result_grouped once).mp g) with ⟨_, e⟩ | ⟨_, _, _, _, e, _⟩
-  · simpa using e
-  · cases e
 
 /-- No parameter and no result begins as a type does. -/
 theorem signature_no_type {I : IdCtxt} (once : Once I.TYPES) {us vs : List String} {ps : List (ValType × Option Name)} {ts : List ValType} (g : Spec.Tparam_.many I us ps) (h : Spec.Tresult_.many I vs ts) {r : List String} : us ++ vs ≠ "(" :: "type" :: r := by

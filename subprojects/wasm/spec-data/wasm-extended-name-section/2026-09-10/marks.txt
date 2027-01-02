@@ -210,9 +210,9 @@ core/syntax/modules:_Modules,_Indices/6 Wasm.Extended.Context, Wasm.Extended.bod
   There are two index spaces for labels: one tracks the stack of active
 core/syntax/modules:_Modules,_Indices/7 Wasm.Extended.moduleContext, Wasm.Extended.bodyContext, Wasm.Extended.space
   It takes out: Definitions are referenced with zero-based indices. Each
-core/text/modules:_Modules,_Imports/1 Wasm.Text.Scope.add, Wasm.Extended.Declared.thing
+core/text/modules:_Modules,_Imports/1 Wasm.Text.externName, Wasm.Text.namesIn, Wasm.Extended.Declared.thing
   The external type in imports can bind a symbolic tag, global, memory,
-core/text/modules:_Modules,_Imports/2 Wasm.Text.Scope.add, Wasm.Extended.Declared.thing
+core/text/modules:_Modules,_Imports/2 Wasm.Text.externName, Wasm.Text.namesIn, Wasm.Extended.Declared.thing
   It takes out: The external type in imports can bind a symbolic tag,
 core/valid/conventions:_Conventions,_Contexts/1 Wasm.Extended.moduleContext
   Types: the list of types defined in the current module.

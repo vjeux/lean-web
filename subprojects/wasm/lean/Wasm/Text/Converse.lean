@@ -55,8 +55,6 @@ theorem structure_word (ok : t.Ok) (h : t.text ∈ structure_) : t.isWord = true
   have all : ∀ w ∈ structure_, (w.toList.head?.any fun c => 'a' ≤ c && c ≤ 'z') = true := by decide
   exact letter_word ok (all _ h)
 
-/-- The token `end`, which a folded block leaves out. -/
-def endToken : Token := ⟨"end", .word, []⟩
 theorem keyword_ok {w : String} (h : (w.toList.head?.any fun c => 'a' ≤ c && c ≤ 'z') = true) : Token.Ok ⟨w, .word, []⟩ := by
   refine ⟨by rintro rfl; exact absurd h (by decide), by rintro rfl; exact absurd h (by decide), fun nm g => ?_, fun bs g => ?_⟩
   · obtain ⟨_, ⟨e, _⟩ | ⟨_, e, _⟩⟩ := id_iff.mp g <;> (rw [e] at h; exact absurd h (by simp))
@@ -76,17 +74,6 @@ theorem node_cut {a b x y : List Node} {v w : Token} (ha : Closed (wordsOf a)) (
   · cases c with
     | nil => cases e'; exact ⟨by simp, rfl, rfl⟩
     | cons n c => cases e'; rw [wordsOf_append, words_atom] at ha; exact absurd ha (not_closed hb hw)
-
-/-- A node with its words is where those words are. -/
-theorem words_end {ms : List Node} (ok : OkAll ms) {a : List String} {more : List String} (ha : Balanced a) (hw : w ≠ "(" ∧ w ≠ ")") (e : wordsOf ms = a ++ w :: more) : ∃ ms₁ t ms₂, ms = ms₁ ++ .atom t :: ms₂ ∧ wordsOf ms₁ = a ∧ t.text = w ∧ wordsOf ms₂ = more := by
-  obtain ⟨ms₁, rest, rfl, e₁, e₂⟩ := nodes_cut ok ha e
-  obtain ⟨t, ms₂, rfl, ht, e₃⟩ := words_cons (okAll_append.mp ok).2 hw.1 e₂
-  exact ⟨ms₁, t, ms₂, rfl, e₁, ht, e₃⟩
-
-theorem words_cut {ms : List Node} (ok : OkAll ms) {a b c : List String} (ha : Balanced a) (hb : Balanced b) (e : wordsOf ms = a ++ (b ++ c)) : ∃ m₁ m₂ m₃, ms = m₁ ++ (m₂ ++ m₃) ∧ wordsOf m₁ = a ∧ wordsOf m₂ = b ∧ wordsOf m₃ = c := by
-  obtain ⟨m₁, rest, rfl, e₁, e₂⟩ := nodes_cut ok ha e
-  obtain ⟨m₂, m₃, rfl, e₂, e₃⟩ := nodes_cut (okAll_append.mp ok).2 hb e₂
-  exact ⟨m₁, m₂, m₃, rfl, e₁, e₂, e₃⟩
 
 /-- A group in brackets is one node. -/
 theorem cut_group {ms : List Node} (ok : OkAll ms) {word : String} {inner more : List String} (letter : (word.toList.head?.any fun c => 'a' ≤ c && c ≤ 'z') = true) (balanced : Balanced inner) (e : wordsOf ms = "(" :: word :: (inner ++ ")" :: more)) :
@@ -275,12 +262,8 @@ theorem block_inv {pre post : List Node} {v : Token} {js : List Instr} (ok : OkA
 def SeqOf (J : IdCtxt) (us : List String) (is : List Instr) : Prop := ∀ (I : Around) (ns : List Node), I.Fits J → OkAll ns → wordsOf ns = us → Seq J ns is
 /-- The same for a folded instruction, which is one node. -/
 def FoldOf (J : IdCtxt) (us : List String) (is : List Instr) : Prop := ∀ (I : Around) (inside : List Node), I.Fits J → OkAll inside → us = "(" :: (wordsOf inside ++ [")"]) → Fold J inside is
-def TailOf (J J' : IdCtxt) (name : Option Name) (form : Form) (is : List Instr) (us : List String) (i : Instr) : Prop := ∀ {I I' : Around} {ns : List Node}, I.Fits J → I'.Fits J' → OkAll ns → wordsOf ns = us → Tail J J' name form is ns i
-
 /-- What stands in the brackets of a folded instruction. -/
 theorem in_brackets {us vs : List String} {inside : List Node} (e : us = "(" :: (wordsOf inside ++ [")"])) (e' : us = "(" :: (vs ++ [")"])) : wordsOf inside = vs := List.append_cancel_right (List.cons.inj (e.symm.trans e')).2
-
-theorem closed_seq {ns : List Node} (h : IsSeq (wordsOf ns)) : Closed (wordsOf ns) := h.closed
 
 /-- The label and the type of a block, which are read before anything else of it. -/
 theorem head_apart (f : I.Fits J) {lab lab' hd hd' body body' : List Node} {name' : Option Name} {form : Form} (ok : OkAll (lab ++ (hd ++ body))) (e : lab ++ (hd ++ body) = lab' ++ (hd' ++ body')) {v : (Option Name) × IdCtxt} (gl : Spec.Tlabel_ J (wordsOf lab) v) (gl' : Spec.Tlabel_ J (wordsOf lab') (name', J'))

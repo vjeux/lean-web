@@ -75,6 +75,17 @@ def compact_imports : Bool :=
 
 #guard compact_imports
 
+/-- spec 016 FR2, FR4: several imports with one type have no identifier, as in the proposal's own tests (`imports-compact.wast`: "Shared-type form does not allow identifiers"), also where there is one of them or none. Each with a type of its own can have one. -/
+def one_type_has_no_name : Bool :=
+  let read (text : String) := Text.parse text { compactImports := true }
+  let isRefused (text : String) : Bool := match read text with
+    | .error e => e.why = .sharedId
+    | .ok _ => false
+  isRefused "(import \"test\" (func $foo))" ∧ isRefused "(import \"test\" (item \"foo\") (func $foo))" ∧ isRefused "(import \"test\" (item \"foo\") (item \"bar\") (func $foo))" ∧
+  (read "(import \"test\" (item \"foo\") (item \"bar\") (func))").toOption.isSome ∧ (read "(import \"test\" (item \"foo\" (func $foo)) (item \"bar\" (func $bar))) (start $bar)").toOption.isSome
+
+#guard one_type_has_no_name
+
 /-- spec 016 FR4: a `try` that catches what it throws. V8: 1, and with `--no-experimental-wasm-legacy-eh` `invalid opcode 0x6`. A `rethrow` that is in no clause: V8 refuses it, `rethrow not
 targeting catch or catch-all`. -/
 def legacy_exceptions : Bool :=
