@@ -1,3 +1,4 @@
+import NodeHost.Gen.Errors
 import NodeHost.System
 import NodeProgram.Gen.All
 
@@ -241,14 +242,10 @@ def memrchr (p : Ptr) (c : Int32) (n : UInt64) : M Ptr := do
   | some i => return p +ₚ (all.length - 1 - i)
   | none => return .null
 
-/-- The texts of glibc for the numbers from 0 on, where a program of Node can meet them: strerror(3) leaves them to the library, and glibc 2.39 gives these. -/
-def errors : List String := ["Success", "Operation not permitted", "No such file or directory", "No such process", "Interrupted system call", "Input/output error", "No such device or address",
-  "Argument list too long", "Exec format error", "Bad file descriptor", "No child processes", "Resource temporarily unavailable", "Cannot allocate memory", "Permission denied", "Bad address",
-  "Block device required", "Device or resource busy", "File exists", "Invalid cross-device link", "No such device", "Not a directory", "Is a directory", "Invalid argument",
-  "Too many open files in system", "Too many open files", "Inappropriate ioctl for device", "Text file busy", "File too large", "No space left on device", "Illegal seek", "Read-only file system",
-  "Too many links", "Broken pipe", "Numerical argument out of domain", "Numerical result out of range", "Resource deadlock avoided", "File name too long", "No locks available",
-  "Function not implemented", "Directory not empty", "Too many levels of symbolic links"]
-def strerror (n : Int32) : M Ptr := newText (if n < 0 then s!"Unknown error {n}" else errors[n.toNatClampNeg]?.getD s!"Unknown error {n}")
+/-- The text of an error of the system. strerror(3) leaves it to the library, and these are glibc's (`docs/open-points.md`). -/
+def errorTexts : Std.HashMap Nat String := .ofList Gen.errors
+def errorText (n : Nat) : Option String := errorTexts[n]?
+def strerror (n : Int32) : M Ptr := newText ((if n < 0 then none else errorText n.toNatClampNeg).getD s!"Unknown error {n}")
 
 def isxdigit (c : Int32) : M Int32 :=
   let n := toInt c

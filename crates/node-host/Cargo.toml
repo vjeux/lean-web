@@ -7,16 +7,22 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
-# It reads the list of what the program in C++ calls of others, which `node-program` writes, and what is written by hand between that and V8 and the other libraries.
+# It reads the list of what the program in C++ calls of others, which `node-program` writes, and what is written by hand between that and V8 and the other libraries. The names, numbers and texts of OpenSSL and the texts of
+# glibc's errors are from their own files: `node-source` has the headers that OpenSSL's build makes, and `zig` the numbers that Linux gives the errors.
 [package.metadata.gen]
 writes = "lean/NodeHost/Gen/"
+reads = ["glibc", "node-source", "openssl", "zig"]
+# 380 MB with 4 processors, 880 with 16 and 4,355 with 160, measured on Jan 2 2027.
+takes = { megabytes = 512, of-each = 32 }
 sees = ["lean/NodeHost/Ada.lean", "lean/NodeHost/Hand", "lean/NodeHost/Json.lean", "lean/NodeHost/Others.lean", "lean/NodeProgram/Gen"]
-checks = ["lean/NodeHost/Ada.lean", "lean/NodeHost/Hand/*.lean", "lean/NodeHost/Json.lean", "lean/NodeHost/Others.lean", "lean/NodeProgram/Gen/outside.txt", "spec-data/openssl/3.5.10/names.txt"]
+checks = ["lean/NodeHost/Ada.lean", "lean/NodeHost/Hand/*.lean", "lean/NodeHost/Json.lean", "lean/NodeHost/Others.lean", "lean/NodeProgram/Gen/outside.txt"]
 
 [dependencies]
 anyhow.workspace = true
 generated.workspace = true
+node-source = { path = "../node-source" }
 notation = { path = "../notation" }
+versions.workspace = true
 
 [lints]
 workspace = true

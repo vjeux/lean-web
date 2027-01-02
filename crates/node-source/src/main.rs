@@ -41,9 +41,6 @@ const JOINED: &str = "crates/node-source/tests/joined";
 #[cfg(test)]
 const API: [&str; 2] = ["crates/node-source/tests/api.cc", "lean/NodeHost/ApiTest.lean"];
 
-/// What the OpenSSL of the pinned Node says of itself: its names, its numbers and its texts.
-const NAMES: &str = "spec-data/openssl/3.5.10/names.txt";
-
 /// Calls of `std::filesystem` in a program, and the same calls in Lean with the lines that the program prints.
 #[cfg(test)]
 const FILESYSTEM: [&str; 2] = ["crates/node-source/tests/filesystem.cc", "lean/NodeHost/FilesystemTest.lean"];
@@ -108,12 +105,10 @@ fn run(args: &[String]) -> Result<bool> {
         // What the OpenSSL of the release says of itself, and what it answers to the calls of `tests/openssl`, as tests in Lean.
         ["openssl"] => {
             let (clang, node) = (clang()?, set.directory("node")?);
-            let names = said::of_release(&clang, &node, said::NAMES)?;
-            std::fs::write(NAMES, &names).with_context(|| format!("writing {NAMES}"))?;
-            println!("{NAMES}: {} lines", names.lines().count());
             println!("{}", generated::write(Path::new(said::TESTS), &said::tests(&clang, &node)?)?);
             Ok(true)
         }
+
         // The files of `tests/forms` as tests in Lean.
         ["forms"] => {
             let clang = clang()?;
@@ -317,19 +312,6 @@ mod tests {
         let made = Clang::new(&package, &source, &scratch).and_then(|clang| make(&clang, &node));
         std::fs::remove_dir_all(&scratch).ok();
         Some(made.unwrap())
-    }
-
-    /// spec 021 FR25: the names, the numbers and the texts of OpenSSL that we have are those that the release gives.
-    #[test]
-    fn the_release_says_this_of_openssl() {
-        let said = with_the_release("names", |clang, node| said::of_release(clang, node, said::NAMES));
-        let Some(said) = said else { return };
-        assert!(said.lines().count() > 3000);
-        let ours = std::fs::read_to_string(NAMES).unwrap();
-        for (ours, theirs) in ours.lines().zip(said.lines()) {
-            assert_eq!(ours, theirs);
-        }
-        assert_eq!(ours.lines().count(), said.lines().count());
     }
 
     /// spec 021 FR25: what OpenSSL answers in the release is what the same calls are held to in Lean, which is made from the same file (`NodeHost.Calls`).

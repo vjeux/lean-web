@@ -22,7 +22,7 @@ Nothing builds it by itself, for it needs all of `NodeProgram`, which is large. 
 | `C.lean`, `System.lean` | C's library and the calls of Linux, by the pages of the Linux manual, and what of them has to wait or to ask |
 | `Others.lean`, `Base64.lean`, `Ada.lean`, `Json.lean` | every other library that Node's C++ calls, one value for each: simdutf, ada, simdjson, ICU, OpenSSL |
 | `Openssl/` | OpenSSL between Node's C++ and our `Crypto`, by its manual: its objects and errors, its names, digests and streams of bytes (BIO) |
-| `Gen/OpensslNames.lean`, `Gen/OpensslErrors.lean` | the names, numbers and texts that the release says of itself, from `spec-data/openssl/` |
+| `Gen/OpensslNames.lean`, `Gen/OpensslErrors.lean`, `Gen/Errors.lean` | OpenSSL's names, numbers and texts from its own files, and the texts that glibc has for the errors of the system |
 | `Asked.lean` | what others call back in Node's C++ by a pointer |
 | `Printed.lean`, `Calls/` | files of calls in C++ that print the same lines as addons in the release and as Lean here (spec 021 DEC-15) |
 | `Filesystem.lean`, `Stack.lean` | what `std::filesystem` asks the system, by the C++ draft; and OpenSSL's stacks of pointers |

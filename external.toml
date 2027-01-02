@@ -4776,27 +4776,29 @@ license = "Apache-2.0 (LICENSE)"
 # calls them; and Chromium's decryption of media for ISO/IEC 23001-7.
 
 [openssl]
-title = "OpenSSL: the curves, names and rules that the pinned Node has from it and no free text gives"
+title = "OpenSSL: the names, numbers, texts, curves and rules that the pinned Node has from it and no free text gives"
 used-by = ["gen"]
 latest = { fixed = "the version that `process.versions.openssl` of the Node above gives" }
 
 [openssl.versions."3.5.10"]
 git = "https://github.com/openssl/openssl"
 commit = "938b2b47eb2a7c2d12fd0f23aa14b560249883ca"
-paths = [
-  "LICENSE.txt", "crypto/asn1/x_spki.c", "crypto/bn/bn_prime.c", "crypto/bn/bn_rsa_fips186_4.c",
-  "crypto/bn/bn_x931p.c", "crypto/ec/curve25519.c", "crypto/ec/curve448/eddsa.c", "crypto/ec/ec_curve.c",
-  "crypto/evp/evp_key.c", "crypto/objects/objects.txt", "crypto/pem/pem_lib.c", "crypto/pkcs12/p12_key.c",
-  "crypto/rsa/rsa_ossl.c", "crypto/rsa/rsa_pk1.c", "crypto/rsa/rsa_x931.c", "crypto/x509/v3_ncons.c",
-  "crypto/x509/v3_purp.c", "crypto/x509/v3_utl.c", "crypto/x509/x509_vfy.c",
-  "providers/implementations/ciphers/cipher_chacha20.c", "providers/implementations/ciphers/cipher_cts.c",
-  "providers/implementations/digests/sha3_prov.c", "providers/implementations/kem/ec_kem.c",
-  "providers/implementations/kem/ecx_kem.c", "providers/implementations/kem/mlx_kem.c",
-  "providers/implementations/kem/rsa_kem.c", "providers/implementations/macs/blake2_mac_impl.c",
-  "providers/implementations/macs/siphash_prov.c", "ssl/s3_lib.c", "ssl/t1_lib.c",
-]
-hash = "sha256:7fb47e9faf6c621abef902bfa97cd786cd3b9fcdc1b8abe5b19206ea3c8bf9f4"
+paths = ["LICENSE.txt", "crypto", "include", "providers", "ssl"]
+hash = "sha256:46ef0b4711ef2703dda852bd278275664145375d47e9fcea7a2e434da3b795c0"
 license = "Apache-2.0 (LICENSE.txt)"
+
+# The texts of the system's errors: `strerror(3)` leaves them to the library, and glibc has them as a table. The repository is the mirror of the one on sourceware.org, with the same commits.
+[glibc]
+title = "GNU C Library: the texts of the system's errors"
+used-by = ["gen"]
+latest = { fixed = "the version whose headers the Zig above has" }
+
+[glibc.versions."2.42"]
+git = "https://github.com/bminor/glibc"
+commit = "d2097651cc57834dbfcaa102ddfacae0d86cfb66"
+paths = ["COPYING.LIB", "sysdeps/gnu/errlist.h"]
+hash = "sha256:68b210fba9aa19b249cf64d471a46d689927fcde3ac55c11293d25db7b21af8f"
+license = "LGPL-2.1-or-later (COPYING.LIB)"
 
 # What the functions of OpenSSL do that Node's C++ calls: what is between them and our own library is written from these pages by hand (`lean/NodeHost/`, spec 021 FR25), cited by the page's name and section, as `BIO_ctrl(3)`.
 [openssl-manual]

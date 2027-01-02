@@ -43,6 +43,8 @@ variable [Surroundings]
 structure OutsideC where
   /-- `printf` -/
   printf : Ptr → Ptr → M Int32
+  /-- `strerror` -/
+  strerror : Int32 → M Ptr
   /-- `strstr` -/
   strstr : Ptr → Ptr → M Ptr
 
@@ -211,6 +213,7 @@ def cells_0 : List Object := [
   Node.Cpp.text 1 "a text",
   Node.Cpp.text 1 "other.c",
   Node.Cpp.text 1 "marks",
+  Node.Cpp.text 1 "system %d",
   Node.Cpp.text 1 "error %lx",
   Node.Cpp.text 1 "|",
   Node.Cpp.text 1 "[%d]%.*s|",
@@ -231,21 +234,21 @@ def variables : Store := (List.flatten [cells_0]).toArray
 def unnamed.End (outside : Outside) : M Unit := do
   outside.openssl.ERR_print_errors_cb (Ptr.code 1) Ptr.null -- :32
   let t1 : Ptr ← alloc 0 -- :33
-  let t2 : Int32 ← outside.c.printf (Ptr.to 39 0) t1
+  let t2 : Int32 ← outside.c.printf (Ptr.to 40 0) t1
 
 /-- `(anonymous namespace)::N`, openssl/said.h:13 -/
 def unnamed.N (outside : Outside) (n : Int64) : M Unit := do
   let mut n' : Int64 := n
   let t1 : Ptr ← alloc 8 -- :13
   store t1 n'
-  let t2 : Int32 ← outside.c.printf (Ptr.to 47 0) t1
+  let t2 : Int32 ← outside.c.printf (Ptr.to 48 0) t1
 
 /-- `(anonymous namespace)::S`, openssl/said.h:14 -/
 def unnamed.S (outside : Outside) (text : Ptr) : M Unit := do
   let mut text' : Ptr := text
   let t2 : Ptr ← alloc 8 -- :14
-  store t2 (if (text' == Ptr.null) then (Ptr.to 46 0) else text')
-  let t3 : Int32 ← outside.c.printf (Ptr.to 45 0) t2
+  store t2 (if (text' == Ptr.null) then (Ptr.to 47 0) else text')
+  let t3 : Int32 ← outside.c.printf (Ptr.to 46 0) t2
 
 /-- `(anonymous namespace)::Error`, openssl/said.h:21 :24 -/
 def unnamed.Error.loop_24 (p₀ : Ptr) (colons₀ : Int32) : M (Ptr × Int32) := do
@@ -269,12 +272,12 @@ def unnamed.Error (outside : Outside) (line : Ptr) (size : UInt64) (unnamed' : P
   let mut line' : Ptr := line
   let mut size' : UInt64 := size
   let mut unnamed'2 : Ptr := unnamed'
-  let t1 : Ptr ← outside.c.strstr line' (Ptr.to 40 0) -- :22
+  let t1 : Ptr ← outside.c.strstr line' (Ptr.to 41 0) -- :22
   let t2 : Ptr ← forward t1 (toInt (7 : Int32)) 1
   let mut p : Ptr := t2
   let t3 : Ptr ← alloc 8 -- :23
   store t3 p
-  let t4 : Int32 ← outside.c.printf (Ptr.to 41 0) t3
+  let t4 : Int32 ← outside.c.printf (Ptr.to 42 0) t3
   let mut colons : Int32 := (0 : Int32) -- :24
   let loop_24 : (Ptr × Int32) ← unnamed.Error.loop_24 p colons -- :24
   p := loop_24.1
@@ -284,10 +287,10 @@ def unnamed.Error (outside : Outside) (line : Ptr) (size : UInt64) (unnamed' : P
   let t13 : Int ← Node.Cpp.distance t12 p 1
   let mut rest : Int32 := (cast Int32 (ofInt t13 : Int64))
   let t15 : Ptr ← alloc 24 -- :26
-  store t15 (if (rest == (0 : Int32)) then (Ptr.to 18 0) else (Ptr.to 43 0))
+  store t15 (if (rest == (0 : Int32)) then (Ptr.to 18 0) else (Ptr.to 44 0))
   store (t15 +ₚ 8) rest
   store (t15 +ₚ 16) p
-  let t16 : Int32 ← outside.c.printf (Ptr.to 42 0) t15
+  let t16 : Int32 ← outside.c.printf (Ptr.to 43 0) t15
   return (1 : Int32) -- :27
 
 /-- `(anonymous namespace)::Bytes`, openssl/said.h:15 :17 -/
@@ -300,7 +303,7 @@ def unnamed.Bytes.loop_17 (outside : Outside) (p' : Ptr) (n' : UInt64) (i₀ : U
     let t4 : UInt8 ← load UInt8 t3
     let t5 : Ptr ← alloc 8
     store t5 (cast Int32 t4)
-    let t6 : Int32 ← outside.c.printf (Ptr.to 44 0) t5
+    let t6 : Int32 ← outside.c.printf (Ptr.to 45 0) t5
     let t7 : UInt64 := i
     let t8 : UInt64 := (t7 + (1 : UInt64))
     i := t8
@@ -311,7 +314,7 @@ def unnamed.Bytes (outside : Outside) (p : Ptr) (n : UInt64) : M Unit := do
   let mut p' : Ptr := p
   let mut n' : UInt64 := n
   let t1 : Ptr ← alloc 0 -- :16
-  let t2 : Int32 ← outside.c.printf (Ptr.to 43 0) t1
+  let t2 : Int32 ← outside.c.printf (Ptr.to 44 0) t1
   let mut i : UInt64 := (cast UInt64 (0 : Int32)) -- :17
   let loop_17 : UInt64 ← unnamed.Bytes.loop_17 outside p' n' i -- :17
   i := loop_17
@@ -347,21 +350,21 @@ def ERR_GET_REASON (errcode : UInt64) : M Int32 := do
     return (cast Int32 (errcode' &&& (cast UInt64 (cast UInt32 (2147483647 : Int32))))) -- :260
   return (cast Int32 (errcode' &&& (cast UInt64 (8388607 : Int32)))) -- :261
 
-/-- `(anonymous namespace)::Print`, openssl/errors.cc:12 -/
+/-- `(anonymous namespace)::Print`, openssl/errors.cc:14 -/
 def unnamed.Print (outside : Outside) (line : Ptr) (size : UInt64) (data : Ptr) : M Int32 := do
   let mut line' : Ptr := line
   let mut size' : UInt64 := size
   let mut data' : Ptr := data
-  let t1 : Ptr ← Library.strchr line' (cast Int32 (58 : Int8)) -- :13
+  let t1 : Ptr ← Library.strchr line' (cast Int32 (58 : Int8)) -- :15
   let mut colon : Ptr := t1
-  let t2 : Int ← Node.Cpp.distance colon line' 1 -- :14
+  let t2 : Int ← Node.Cpp.distance colon line' 1 -- :16
   let t3 : Int ← Node.Cpp.distance colon line' 1
   let t4 : Ptr ← alloc 24
   store t4 (cast Int32 (ofInt t2 : Int64))
   store (t4 +ₚ 8) (cast Int32 ((size' - (cast UInt64 (ofInt t3 : Int64))) - (cast UInt64 (1 : Int32))))
   store (t4 +ₚ 16) colon
-  let t5 : Int32 ← outside.c.printf (Ptr.to 38 0) t4
-  return (if (data' == Ptr.null) then (1 : Int32) else (0 : Int32)) -- :15
+  let t5 : Int32 ← outside.c.printf (Ptr.to 39 0) t4
+  return (if (data' == Ptr.null) then (1 : Int32) else (0 : Int32)) -- :17
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) : M Int32 := do
@@ -417,171 +420,189 @@ def called.byPointer__Unit (outside : Outside) (f : Ptr) : M Unit := do
     undefined "a call of null"
   return (← outside.given.byPointer__Unit f)
 
-/-- `(anonymous namespace)::Marks`, openssl/errors.cc:39 -/
+/-- `(anonymous namespace)::Marks`, openssl/errors.cc:51 -/
 def unnamed.Marks (outside : Outside) : M Unit := do
-  unnamed.S outside (Ptr.to 35 0) -- :40
-  let t1 : Int32 ← outside.openssl.ERR_set_mark -- :41
+  unnamed.S outside (Ptr.to 35 0) -- :52
+  let t1 : Int32 ← outside.openssl.ERR_set_mark -- :53
   unnamed.N outside (cast Int64 t1)
-  let t2 : Int32 ← outside.openssl.ERR_pop_to_mark -- :42
+  let t2 : Int32 ← outside.openssl.ERR_pop_to_mark -- :54
   unnamed.N outside (cast Int64 t2)
-  outside.openssl.ERR_new -- :43
-  outside.openssl.ERR_set_debug (Ptr.to 1 0) (43 : Int32) (Ptr.to 28 0)
+  outside.openssl.ERR_new -- :55
+  outside.openssl.ERR_set_debug (Ptr.to 1 0) (55 : Int32) (Ptr.to 28 0)
   let t3 : Ptr ← alloc 0
   outside.openssl.ERR_set_error (6 : Int32) (100 : Int32) Ptr.null t3
-  let t4 : Int32 ← outside.openssl.ERR_set_mark -- :44
+  let t4 : Int32 ← outside.openssl.ERR_set_mark -- :56
   unnamed.N outside (cast Int64 t4)
-  let t5 : UInt64 ← outside.openssl.ERR_peek_error -- :45
+  let t5 : UInt64 ← outside.openssl.ERR_peek_error -- :57
   unnamed.N outside (cast Int64 t5)
-  let t6 : UInt64 ← outside.openssl.ERR_peek_last_error -- :46
+  let t6 : UInt64 ← outside.openssl.ERR_peek_last_error -- :58
   unnamed.N outside (cast Int64 t6)
-  let t7 : Int32 ← outside.openssl.ERR_set_mark -- :47
+  let t7 : Int32 ← outside.openssl.ERR_set_mark -- :59
   unnamed.N outside (cast Int64 t7)
-  outside.openssl.ERR_new -- :48
-  outside.openssl.ERR_set_debug (Ptr.to 1 0) (48 : Int32) (Ptr.to 28 0)
+  outside.openssl.ERR_new -- :60
+  outside.openssl.ERR_set_debug (Ptr.to 1 0) (60 : Int32) (Ptr.to 28 0)
   let t8 : Ptr ← alloc 0
   outside.openssl.ERR_set_error (57 : Int32) (101 : Int32) Ptr.null t8
-  outside.openssl.ERR_new -- :49
-  outside.openssl.ERR_set_debug (Ptr.to 1 0) (49 : Int32) (Ptr.to 28 0)
+  outside.openssl.ERR_new -- :61
+  outside.openssl.ERR_set_debug (Ptr.to 1 0) (61 : Int32) (Ptr.to 28 0)
   let t9 : Ptr ← alloc 0
   outside.openssl.ERR_set_error (57 : Int32) (102 : Int32) Ptr.null t9
-  let t10 : Int32 ← outside.openssl.ERR_pop_to_mark -- :50
+  let t10 : Int32 ← outside.openssl.ERR_pop_to_mark -- :62
   unnamed.N outside (cast Int64 t10)
-  let t11 : UInt64 ← outside.openssl.ERR_peek_last_error -- :51
+  let t11 : UInt64 ← outside.openssl.ERR_peek_last_error -- :63
   unnamed.N outside (cast Int64 t11)
-  outside.openssl.ERR_new -- :52
-  outside.openssl.ERR_set_debug (Ptr.to 1 0) (52 : Int32) (Ptr.to 28 0)
+  outside.openssl.ERR_new -- :64
+  outside.openssl.ERR_set_debug (Ptr.to 1 0) (64 : Int32) (Ptr.to 28 0)
   let t12 : Ptr ← alloc 0
   outside.openssl.ERR_set_error (57 : Int32) (102 : Int32) Ptr.null t12
-  let t13 : UInt64 ← outside.openssl.ERR_peek_last_error -- :53
+  let t13 : UInt64 ← outside.openssl.ERR_peek_last_error -- :65
   unnamed.N outside (cast Int64 t13)
-  let t14 : Int32 ← outside.openssl.ERR_pop_to_mark -- :54
+  let t14 : Int32 ← outside.openssl.ERR_pop_to_mark -- :66
   unnamed.N outside (cast Int64 t14)
-  let t15 : UInt64 ← outside.openssl.ERR_peek_last_error -- :55
+  let t15 : UInt64 ← outside.openssl.ERR_peek_last_error -- :67
   unnamed.N outside (cast Int64 t15)
-  let t16 : Int32 ← outside.openssl.ERR_pop_to_mark -- :56
+  let t16 : Int32 ← outside.openssl.ERR_pop_to_mark -- :68
   unnamed.N outside (cast Int64 t16)
-  let t17 : UInt64 ← outside.openssl.ERR_peek_last_error -- :57
+  let t17 : UInt64 ← outside.openssl.ERR_peek_last_error -- :69
   unnamed.N outside (cast Int64 t17)
-  unnamed.End outside -- :58
+  unnamed.End outside -- :70
 
-/-- `(anonymous namespace)::Memory`, openssl/errors.cc:163 -/
+/-- `(anonymous namespace)::Memory`, openssl/errors.cc:175 -/
 def unnamed.Memory (outside : Outside) : M Unit := do
-  unnamed.S outside (Ptr.to 0 0) -- :164
-  let t1 : Ptr ← outside.openssl.CRYPTO_malloc (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (165 : Int32) -- :165
+  unnamed.S outside (Ptr.to 0 0) -- :176
+  let t1 : Ptr ← outside.openssl.CRYPTO_malloc (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (177 : Int32) -- :177
   unnamed.N outside (cast Int64 (t1 == Ptr.null))
-  let t2 : Ptr ← outside.openssl.CRYPTO_zalloc (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (166 : Int32) -- :166
+  let t2 : Ptr ← outside.openssl.CRYPTO_zalloc (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (178 : Int32) -- :178
   unnamed.N outside (cast Int64 (t2 == Ptr.null))
-  let t3 : Ptr ← outside.openssl.CRYPTO_memdup (Ptr.to 2 0) (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (167 : Int32) -- :167
+  let t3 : Ptr ← outside.openssl.CRYPTO_memdup (Ptr.to 2 0) (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (179 : Int32) -- :179
   unnamed.N outside (cast Int64 (t3 == Ptr.null))
-  let t4 : Ptr ← outside.openssl.CRYPTO_memdup Ptr.null (cast UInt64 (3 : Int32)) (Ptr.to 1 0) (168 : Int32) -- :168
+  let t4 : Ptr ← outside.openssl.CRYPTO_memdup Ptr.null (cast UInt64 (3 : Int32)) (Ptr.to 1 0) (180 : Int32) -- :180
   unnamed.N outside (cast Int64 (t4 == Ptr.null))
-  let t5 : Ptr ← outside.openssl.CRYPTO_realloc Ptr.null (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (169 : Int32) -- :169
+  let t5 : Ptr ← outside.openssl.CRYPTO_realloc Ptr.null (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (181 : Int32) -- :181
   unnamed.N outside (cast Int64 (t5 == Ptr.null))
-  let t6 : Ptr ← outside.openssl.CRYPTO_malloc (cast UInt64 (4 : Int32)) (Ptr.to 1 0) (170 : Int32) -- :170
-  let t7 : Ptr ← outside.openssl.CRYPTO_realloc t6 (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (170 : Int32)
+  let t6 : Ptr ← outside.openssl.CRYPTO_malloc (cast UInt64 (4 : Int32)) (Ptr.to 1 0) (182 : Int32) -- :182
+  let t7 : Ptr ← outside.openssl.CRYPTO_realloc t6 (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (182 : Int32)
   unnamed.N outside (cast Int64 (t7 == Ptr.null))
-  let t8 : Ptr ← outside.openssl.CRYPTO_secure_zalloc (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (171 : Int32) -- :171
+  let t8 : Ptr ← outside.openssl.CRYPTO_secure_zalloc (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (183 : Int32) -- :183
   unnamed.N outside (cast Int64 (t8 == Ptr.null))
-  let t9 : Int32 ← outside.openssl.CRYPTO_memcmp (Ptr.to 2 0) (Ptr.to 2 0) (cast UInt64 (2 : Int32)) -- :172
+  let t9 : Int32 ← outside.openssl.CRYPTO_memcmp (Ptr.to 2 0) (Ptr.to 2 0) (cast UInt64 (2 : Int32)) -- :184
   unnamed.N outside (cast Int64 t9)
-  let t10 : Int32 ← outside.openssl.CRYPTO_memcmp (Ptr.to 2 0) (Ptr.to 3 0) (cast UInt64 (2 : Int32)) -- :173
+  let t10 : Int32 ← outside.openssl.CRYPTO_memcmp (Ptr.to 2 0) (Ptr.to 3 0) (cast UInt64 (2 : Int32)) -- :185
   unnamed.N outside (cast Int64 (t10 != (0 : Int32)))
-  let t11 : Int32 ← outside.openssl.CRYPTO_memcmp (Ptr.to 2 0) (Ptr.to 3 0) (cast UInt64 (1 : Int32)) -- :174
+  let t11 : Int32 ← outside.openssl.CRYPTO_memcmp (Ptr.to 2 0) (Ptr.to 3 0) (cast UInt64 (1 : Int32)) -- :186
   unnamed.N outside (cast Int64 t11)
-  let t12 : Int32 ← outside.openssl.CRYPTO_memcmp (Ptr.to 2 0) (Ptr.to 3 0) (cast UInt64 (0 : Int32)) -- :175
+  let t12 : Int32 ← outside.openssl.CRYPTO_memcmp (Ptr.to 2 0) (Ptr.to 3 0) (cast UInt64 (0 : Int32)) -- :187
   unnamed.N outside (cast Int64 t12)
-  let t13 : Int32 ← outside.openssl.CRYPTO_secure_malloc_initialized -- :176
+  let t13 : Int32 ← outside.openssl.CRYPTO_secure_malloc_initialized -- :188
   unnamed.N outside (cast Int64 t13)
-  let t14 : Ptr ← outside.openssl.CRYPTO_secure_zalloc (cast UInt64 (10 : Int32)) (Ptr.to 1 0) (177 : Int32) -- :177
+  let t14 : Ptr ← outside.openssl.CRYPTO_secure_zalloc (cast UInt64 (10 : Int32)) (Ptr.to 1 0) (189 : Int32) -- :189
   let mut p : Ptr := t14
-  let t15 : Int32 ← outside.openssl.CRYPTO_secure_allocated p -- :178
+  let t15 : Int32 ← outside.openssl.CRYPTO_secure_allocated p -- :190
   unnamed.N outside (cast Int64 t15)
-  outside.openssl.CRYPTO_secure_clear_free p (cast UInt64 (10 : Int32)) (Ptr.to 1 0) (179 : Int32) -- :179
-  let t16 : Ptr ← outside.openssl.CRYPTO_malloc (cast UInt64 (3 : Int32)) (Ptr.to 1 0) (180 : Int32) -- :180
-  outside.openssl.CRYPTO_clear_free t16 (cast UInt64 (3 : Int32)) (Ptr.to 1 0) (180 : Int32)
-  outside.openssl.CRYPTO_clear_free Ptr.null (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (181 : Int32) -- :181
-  let t17 : Ptr ← outside.openssl.CRYPTO_memdup (Ptr.to 4 0) (cast UInt64 (4 : Int32)) (Ptr.to 1 0) (182 : Int32) -- :182
+  outside.openssl.CRYPTO_secure_clear_free p (cast UInt64 (10 : Int32)) (Ptr.to 1 0) (191 : Int32) -- :191
+  let t16 : Ptr ← outside.openssl.CRYPTO_malloc (cast UInt64 (3 : Int32)) (Ptr.to 1 0) (192 : Int32) -- :192
+  outside.openssl.CRYPTO_clear_free t16 (cast UInt64 (3 : Int32)) (Ptr.to 1 0) (192 : Int32)
+  outside.openssl.CRYPTO_clear_free Ptr.null (cast UInt64 (0 : Int32)) (Ptr.to 1 0) (193 : Int32) -- :193
+  let t17 : Ptr ← outside.openssl.CRYPTO_memdup (Ptr.to 4 0) (cast UInt64 (4 : Int32)) (Ptr.to 1 0) (194 : Int32) -- :194
   let mut copy_ : Ptr := t17
-  let t18 : Ptr ← outside.openssl.CRYPTO_realloc copy_ (cast UInt64 (8 : Int32)) (Ptr.to 1 0) (183 : Int32) -- :183
+  let t18 : Ptr ← outside.openssl.CRYPTO_realloc copy_ (cast UInt64 (8 : Int32)) (Ptr.to 1 0) (195 : Int32) -- :195
   let t19 : Ptr := t18
   copy_ := t19
-  unnamed.S outside copy_ -- :184
-  outside.openssl.OPENSSL_cleanse copy_ (cast UInt64 (2 : Int32)) -- :185
-  let t20 : Ptr ← forward copy_ (toInt (0 : Int32)) 1 -- :186
+  unnamed.S outside copy_ -- :196
+  outside.openssl.OPENSSL_cleanse copy_ (cast UInt64 (2 : Int32)) -- :197
+  let t20 : Ptr ← forward copy_ (toInt (0 : Int32)) 1 -- :198
   let t21 : Int8 ← load Int8 t20
   unnamed.N outside (cast Int64 t21)
-  let t22 : Ptr ← forward copy_ (toInt (2 : Int32)) 1 -- :187
+  let t22 : Ptr ← forward copy_ (toInt (2 : Int32)) 1 -- :199
   let t23 : Int8 ← load Int8 t22
   unnamed.N outside (cast Int64 t23)
-  outside.openssl.CRYPTO_free copy_ (Ptr.to 1 0) (188 : Int32) -- :188
-  unnamed.End outside -- :189
+  outside.openssl.CRYPTO_free copy_ (Ptr.to 1 0) (200 : Int32) -- :200
+  unnamed.End outside -- :201
 
-/-- `(anonymous namespace)::Objects`, openssl/errors.cc:98 :117 -/
-def unnamed.Objects.loop_117 (outside : Outside) (own : Ptr) (room : Int32) (numbers₀ : Int32) : M Int32 := do
+/-- `(anonymous namespace)::Objects`, openssl/errors.cc:110 :111 -/
+def unnamed.Objects.loop_111 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
+  let mut begin1 : Ptr := begin1₀
+  for _ in Rounds.mk do -- :111
+    if !(begin1 != end1) then
+      break
+    let t5 : Ptr ← load Ptr begin1
+    let mut name : Ptr := t5
+    unnamed.S outside name -- :112
+    let t6 : Int32 ← outside.openssl.OBJ_sn2nid name -- :113
+    unnamed.N outside (cast Int64 t6)
+    unnamed.End outside -- :114
+    let t7 : Ptr := begin1
+    let t8 : Ptr ← forward t7 1 8
+    let t9 : Ptr := t8
+    begin1 := t9
+  return begin1
+
+/-- `(anonymous namespace)::Objects`, openssl/errors.cc:110 :129 -/
+def unnamed.Objects.loop_129 (outside : Outside) (own : Ptr) (room : Int32) (numbers₀ : Int32) : M Int32 := do
   let mut numbers : Int32 := numbers₀
-  for _ in Rounds.mk do -- :117
+  for _ in Rounds.mk do -- :129
     if !(decide (numbers < (2 : Int32))) then
       break
-    let out'4 : Ptr ← alloc 80 -- :118
+    let out'4 : Ptr ← alloc 80 -- :130
     copy 2 out'4 (Ptr.to 26 0)
     zero 78 (out'4 +ₚ 2)
-    let t30 : Int32 ← outside.openssl.OBJ_obj2txt out'4 room own numbers -- :119
+    let t30 : Int32 ← outside.openssl.OBJ_obj2txt out'4 room own numbers -- :131
     unnamed.N outside (cast Int64 t30)
-    unnamed.S outside out'4 -- :120
+    unnamed.S outside out'4 -- :132
     let t31 : Int32 := numbers
     let t32 : Int32 ← add t31 (1 : Int32)
     let t33 : Int32 := t32
     numbers := t33
   return numbers
 
-/-- `(anonymous namespace)::Objects`, openssl/errors.cc:98 :116 -/
-def unnamed.Objects.loop_116 (outside : Outside) (own : Ptr) (begin2₀ : Ptr) (end2 : Ptr) : M Ptr := do
+/-- `(anonymous namespace)::Objects`, openssl/errors.cc:110 :128 -/
+def unnamed.Objects.loop_128 (outside : Outside) (own : Ptr) (begin2₀ : Ptr) (end2 : Ptr) : M Ptr := do
   let mut begin2 : Ptr := begin2₀
-  for _ in Rounds.mk do -- :116
+  for _ in Rounds.mk do -- :128
     if !(begin2 != end2) then
       break
     let t29 : Int32 ← load Int32 begin2
     let mut room : Int32 := t29
-    let mut numbers : Int32 := (0 : Int32) -- :117
-    let loop_117 : Int32 ← unnamed.Objects.loop_117 outside own room numbers -- :117
-    numbers := loop_117
+    let mut numbers : Int32 := (0 : Int32) -- :129
+    let loop_129 : Int32 ← unnamed.Objects.loop_129 outside own room numbers -- :129
+    numbers := loop_129
     let t34 : Ptr := begin2
     let t35 : Ptr ← forward t34 1 4
     let t36 : Ptr := t35
     begin2 := t36
   return begin2
 
-/-- `(anonymous namespace)::Objects`, openssl/errors.cc:98 :104 -/
-def unnamed.Objects.loop_104 (outside : Outside) (begin1'₀ : Ptr) (end1' : Ptr) : M Ptr := do
+/-- `(anonymous namespace)::Objects`, openssl/errors.cc:110 :116 -/
+def unnamed.Objects.loop_116 (outside : Outside) (begin1'₀ : Ptr) (end1' : Ptr) : M Ptr := do
   let mut begin1' : Ptr := begin1'₀
-  for _ in Rounds.mk do -- :104
+  for _ in Rounds.mk do -- :116
     if !(begin1' != end1') then
       break
     let t15 : Int32 ← load Int32 begin1'
     let mut n : Int32 := t15
-    unnamed.S outside (Ptr.to 25 0) -- :105
-    unnamed.N outside (cast Int64 n) -- :106
-    let t16 : Ptr ← outside.openssl.OBJ_nid2obj n -- :107
+    unnamed.S outside (Ptr.to 25 0) -- :117
+    unnamed.N outside (cast Int64 n) -- :118
+    let t16 : Ptr ← outside.openssl.OBJ_nid2obj n -- :119
     let mut own : Ptr := t16
-    let t17 : Ptr ← outside.openssl.OBJ_nid2obj n -- :108
+    let t17 : Ptr ← outside.openssl.OBJ_nid2obj n -- :120
     unnamed.N outside (cast Int64 (own == t17))
-    unnamed.N outside (cast Int64 (own == Ptr.null)) -- :109
-    let t18 : Ptr ← outside.openssl.OBJ_nid2sn n -- :110
+    unnamed.N outside (cast Int64 (own == Ptr.null)) -- :121
+    let t18 : Ptr ← outside.openssl.OBJ_nid2sn n -- :122
     unnamed.S outside t18
-    let t19 : Ptr ← outside.openssl.OBJ_nid2ln n -- :111
+    let t19 : Ptr ← outside.openssl.OBJ_nid2ln n -- :123
     unnamed.S outside t19
-    unnamed.End outside -- :112
-    if (own == Ptr.null) then -- :113
+    unnamed.End outside -- :124
+    if (own == Ptr.null) then -- :125
       let t20 : Ptr := begin1'
       let t21 : Ptr ← forward t20 1 4
       let t22 : Ptr := t21
       begin1' := t22
       continue
-    let t23 : Int32 ← outside.openssl.OBJ_obj2nid own -- :114
+    let t23 : Int32 ← outside.openssl.OBJ_obj2nid own -- :126
     unnamed.N outside (cast Int64 t23)
-    let t24 : UInt64 ← outside.openssl.OBJ_length own -- :115
+    let t24 : UInt64 ← outside.openssl.OBJ_length own -- :127
     unnamed.N outside (cast Int64 t24)
-    let t25 : Ptr ← alloc size_of_std_initializer_list_int -- :116
+    let t25 : Ptr ← alloc size_of_std_initializer_list_int -- :128
     let t26 : Ptr ← alloc 12
     store t26 (80 : Int32)
     store (t26 +ₚ 4) (10 : Int32)
@@ -593,38 +614,20 @@ def unnamed.Objects.loop_104 (outside : Outside) (begin1'₀ : Ptr) (end1' : Ptr
     let mut begin2 : Ptr := t27
     let t28 : Ptr ← std.initializer_list_int.end_ range2
     let mut end2 : Ptr := t28
-    let loop_116 : Ptr ← unnamed.Objects.loop_116 outside own begin2 end2 -- :116
-    begin2 := loop_116
-    let t37 : Int32 ← outside.openssl.OBJ_obj2txt Ptr.null (0 : Int32) own (1 : Int32) -- :123
+    let loop_128 : Ptr ← unnamed.Objects.loop_128 outside own begin2 end2 -- :128
+    begin2 := loop_128
+    let t37 : Int32 ← outside.openssl.OBJ_obj2txt Ptr.null (0 : Int32) own (1 : Int32) -- :135
     unnamed.N outside (cast Int64 t37)
-    unnamed.End outside -- :124
+    unnamed.End outside -- :136
     let t38 : Ptr := begin1'
     let t39 : Ptr ← forward t38 1 4
     let t40 : Ptr := t39
     begin1' := t40
   return begin1'
 
-/-- `(anonymous namespace)::Objects`, openssl/errors.cc:98 :99 -/
-def unnamed.Objects.loop_99 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
-  let mut begin1 : Ptr := begin1₀
-  for _ in Rounds.mk do -- :99
-    if !(begin1 != end1) then
-      break
-    let t5 : Ptr ← load Ptr begin1
-    let mut name : Ptr := t5
-    unnamed.S outside name -- :100
-    let t6 : Int32 ← outside.openssl.OBJ_sn2nid name -- :101
-    unnamed.N outside (cast Int64 t6)
-    unnamed.End outside -- :102
-    let t7 : Ptr := begin1
-    let t8 : Ptr ← forward t7 1 8
-    let t9 : Ptr := t8
-    begin1 := t9
-  return begin1
-
-/-- `(anonymous namespace)::Objects`, openssl/errors.cc:98 -/
+/-- `(anonymous namespace)::Objects`, openssl/errors.cc:110 -/
 def unnamed.Objects (outside : Outside) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_initializer_list -- :99
+  let t1 : Ptr ← alloc size_of_std_initializer_list -- :111
   let t2 : Ptr ← alloc 64
   store t2 (Ptr.to 19 0)
   store (t2 +ₚ 8) (Ptr.to 20 0)
@@ -641,9 +644,9 @@ def unnamed.Objects (outside : Outside) : M Unit := do
   let mut begin1 : Ptr := t3
   let t4 : Ptr ← std.initializer_list.end_ range1
   let mut end1 : Ptr := t4
-  let loop_99 : Ptr ← unnamed.Objects.loop_99 outside begin1 end1 -- :99
-  begin1 := loop_99
-  let t10 : Ptr ← alloc size_of_std_initializer_list_int -- :104
+  let loop_111 : Ptr ← unnamed.Objects.loop_111 outside begin1 end1 -- :111
+  begin1 := loop_111
+  let t10 : Ptr ← alloc size_of_std_initializer_list_int -- :116
   let t11 : Ptr ← alloc 36
   let t12 : Int32 ← negate (1 : Int32)
   store t11 t12
@@ -662,26 +665,55 @@ def unnamed.Objects (outside : Outside) : M Unit := do
   let mut begin1' : Ptr := t13
   let t14 : Ptr ← std.initializer_list_int.end_ range1'
   let mut end1' : Ptr := t14
-  let loop_104 : Ptr ← unnamed.Objects.loop_104 outside begin1' end1' -- :104
-  begin1' := loop_104
+  let loop_116 : Ptr ← unnamed.Objects.loop_116 outside begin1' end1' -- :116
+  begin1' := loop_116
   return ()
 
-/-- `(anonymous namespace)::Parameters`, openssl/errors.cc:128 :147 -/
-def unnamed.Parameters.loop_147 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
+/-- `(anonymous namespace)::OfSystem`, openssl/errors.cc:42 :43 -/
+def unnamed.OfSystem.loop_43 (outside : Outside) (n₀ : Int32) : M Int32 := do
+  let mut n : Int32 := n₀
+  for _ in Rounds.mk do -- :43
+    if !(decide (n < (140 : Int32))) then
+      break
+    let t2 : Ptr ← alloc 8 -- :44
+    store t2 n
+    let t3 : Int32 ← outside.c.printf (Ptr.to 36 0) t2
+    let t4 : Ptr ← outside.c.strerror n -- :45
+    unnamed.S outside t4
+    outside.openssl.ERR_new -- :46
+    outside.openssl.ERR_set_debug (Ptr.to 1 0) (46 : Int32) (Ptr.to 28 0)
+    let t5 : Ptr ← alloc 0
+    outside.openssl.ERR_set_error (2 : Int32) n Ptr.null t5
+    unnamed.End outside -- :47
+    let t6 : Int32 := n
+    let t7 : Int32 ← add t6 (1 : Int32)
+    let t8 : Int32 := t7
+    n := t8
+  return n
+
+/-- `(anonymous namespace)::OfSystem`, openssl/errors.cc:42 -/
+def unnamed.OfSystem (outside : Outside) : M Unit := do
+  let t1 : Int32 ← negate (1 : Int32) -- :43
+  let mut n : Int32 := t1
+  let loop_43 : Int32 ← unnamed.OfSystem.loop_43 outside n -- :43
+  n := loop_43
+
+/-- `(anonymous namespace)::Parameters`, openssl/errors.cc:140 :159 -/
+def unnamed.Parameters.loop_159 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
   let mut begin1 : Ptr := begin1₀
-  for _ in Rounds.mk do -- :147
+  for _ in Rounds.mk do -- :159
     if !(begin1 != end1) then
       break
     let own : Ptr := begin1
-    let t2 : Ptr ← load Ptr (own +ₚ at_ossl_param_st_key) -- :148
+    let t2 : Ptr ← load Ptr (own +ₚ at_ossl_param_st_key) -- :160
     unnamed.S outside t2
-    let t3 : UInt32 ← load UInt32 (own +ₚ at_ossl_param_st_data_type) -- :149
+    let t3 : UInt32 ← load UInt32 (own +ₚ at_ossl_param_st_data_type) -- :161
     unnamed.N outside (cast Int64 t3)
-    let t4 : UInt64 ← load UInt64 (own +ₚ at_ossl_param_st_data_size) -- :150
+    let t4 : UInt64 ← load UInt64 (own +ₚ at_ossl_param_st_data_size) -- :162
     unnamed.N outside (cast Int64 t4)
-    let t5 : UInt64 ← load UInt64 (own +ₚ at_ossl_param_st_return_size) -- :151
+    let t5 : UInt64 ← load UInt64 (own +ₚ at_ossl_param_st_return_size) -- :163
     unnamed.N outside (cast Int64 t5)
-    let t6 : Ptr ← load Ptr (own +ₚ at_ossl_param_st_data) -- :152
+    let t6 : Ptr ← load Ptr (own +ₚ at_ossl_param_st_data) -- :164
     unnamed.N outside (cast Int64 (t6 == Ptr.null))
     let t7 : Ptr := begin1
     let t8 : Ptr ← forward t7 1 40
@@ -689,17 +721,17 @@ def unnamed.Parameters.loop_147 (outside : Outside) (begin1₀ : Ptr) (end1 : Pt
     begin1 := t9
   return begin1
 
-/-- `(anonymous namespace)::Parameters`, openssl/errors.cc:128 :155 -/
-def unnamed.Parameters.loop_155 (outside : Outside) (all : Ptr) (begin1'₀ : Ptr) (end1' : Ptr) : M Ptr := do
+/-- `(anonymous namespace)::Parameters`, openssl/errors.cc:140 :167 -/
+def unnamed.Parameters.loop_167 (outside : Outside) (all : Ptr) (begin1'₀ : Ptr) (end1' : Ptr) : M Ptr := do
   let mut begin1' : Ptr := begin1'₀
-  for _ in Rounds.mk do -- :155
+  for _ in Rounds.mk do -- :167
     if !(begin1' != end1') then
       break
     let t15 : Ptr ← load Ptr begin1'
     let mut name : Ptr := t15
-    let t16 : Ptr ← outside.openssl.OSSL_PARAM_locate_const all name -- :156
+    let t16 : Ptr ← outside.openssl.OSSL_PARAM_locate_const all name -- :168
     let mut own' : Ptr := t16
-    let mut t17 : Int64 := (default : Int64) -- :157
+    let mut t17 : Int64 := (default : Int64) -- :169
     if (own' == Ptr.null) then
       let t18 : Int32 ← negate (1 : Int32)
       t17 := (cast Int64 t18)
@@ -714,20 +746,20 @@ def unnamed.Parameters.loop_155 (outside : Outside) (all : Ptr) (begin1'₀ : Pt
     begin1' := t23
   return begin1'
 
-/-- `(anonymous namespace)::Parameters`, openssl/errors.cc:128 -/
+/-- `(anonymous namespace)::Parameters`, openssl/errors.cc:140 -/
 def unnamed.Parameters (outside : Outside) : M Unit := do
-  let n : Ptr ← alloc 4 -- :129
+  let n : Ptr ← alloc 4 -- :141
   store n (3 : Int32)
-  let size : Ptr ← alloc 8 -- :130
+  let size : Ptr ← alloc 8 -- :142
   store size (cast UInt64 (4 : Int32))
-  let small : Ptr ← alloc 4 -- :131
+  let small : Ptr ← alloc 4 -- :143
   store small (cast UInt32 (5 : Int32))
-  let large : Ptr ← alloc 8 -- :132
+  let large : Ptr ← alloc 8 -- :144
   store large (cast UInt64 (6 : Int32))
-  let word : Ptr ← alloc 5 -- :133
+  let word : Ptr ← alloc 5 -- :145
   copy 5 word (Ptr.to 5 0)
-  unnamed.S outside (Ptr.to 6 0) -- :134
-  let all : Ptr ← alloc (10 * size_of_ossl_param_st) -- :135
+  unnamed.S outside (Ptr.to 6 0) -- :146
+  let all : Ptr ← alloc (10 * size_of_ossl_param_st) -- :147
   outside.openssl.OSSL_PARAM_construct_int all (Ptr.to 7 0) n
   outside.openssl.OSSL_PARAM_construct_size_t (all +ₚ 40) (Ptr.to 8 0) size
   outside.openssl.OSSL_PARAM_construct_uint32 (all +ₚ 80) (Ptr.to 9 0) small
@@ -738,15 +770,15 @@ def unnamed.Parameters (outside : Outside) : M Unit := do
   outside.openssl.OSSL_PARAM_construct_octet_string (all +ₚ 280) (Ptr.to 14 0) Ptr.null (cast UInt64 (0 : Int32))
   outside.openssl.OSSL_PARAM_construct_utf8_string (all +ₚ 320) (Ptr.to 15 0) Ptr.null (cast UInt64 (0 : Int32))
   outside.openssl.OSSL_PARAM_construct_end (all +ₚ 360)
-  let range1 : Ptr := all -- :147
+  let range1 : Ptr := all -- :159
   let mut begin1 : Ptr := range1
   let t1 : Ptr ← forward range1 (toInt (10 : Int64)) 40
   let mut end1 : Ptr := t1
-  let loop_147 : Ptr ← unnamed.Parameters.loop_147 outside begin1 end1 -- :147
-  begin1 := loop_147
-  let t10 : Int32 ← outside.openssl.OSSL_PARAM_modified all -- :154
+  let loop_159 : Ptr ← unnamed.Parameters.loop_159 outside begin1 end1 -- :159
+  begin1 := loop_159
+  let t10 : Int32 ← outside.openssl.OSSL_PARAM_modified all -- :166
   unnamed.N outside (cast Int64 t10)
-  let t11 : Ptr ← alloc size_of_std_initializer_list -- :155
+  let t11 : Ptr ← alloc size_of_std_initializer_list -- :167
   let t12 : Ptr ← alloc 40
   store t12 (Ptr.to 7 0)
   store (t12 +ₚ 8) (Ptr.to 11 0)
@@ -760,89 +792,57 @@ def unnamed.Parameters (outside : Outside) : M Unit := do
   let mut begin1' : Ptr := t13
   let t14 : Ptr ← std.initializer_list.end_ range1'
   let mut end1' : Ptr := t14
-  let loop_155 : Ptr ← unnamed.Parameters.loop_155 outside all begin1' end1' -- :155
-  begin1' := loop_155
-  let t24 : Ptr ← outside.openssl.OSSL_PARAM_locate_const Ptr.null (Ptr.to 7 0) -- :159
+  let loop_167 : Ptr ← unnamed.Parameters.loop_167 outside all begin1' end1' -- :167
+  begin1' := loop_167
+  let t24 : Ptr ← outside.openssl.OSSL_PARAM_locate_const Ptr.null (Ptr.to 7 0) -- :171
   unnamed.N outside (cast Int64 (t24 == Ptr.null))
-  unnamed.End outside -- :160
+  unnamed.End outside -- :172
 
-/-- `(anonymous namespace)::Printed`, openssl/errors.cc:61 :63 -/
-def unnamed.Printed.loop_63 (outside : Outside) (i₀ : Int32) : M Int32 := do
+/-- `(anonymous namespace)::Printed`, openssl/errors.cc:73 :75 -/
+def unnamed.Printed.loop_75 (outside : Outside) (i₀ : Int32) : M Int32 := do
   let mut i : Int32 := i₀
-  for _ in Rounds.mk do -- :63
+  for _ in Rounds.mk do -- :75
     if !(decide (i < (2 : Int32))) then
       break
-    let data : Ptr ← alloc 4 -- :64
+    let data : Ptr ← alloc 4 -- :76
     store data (0 : Int32)
-    outside.openssl.ERR_new -- :65
-    outside.openssl.ERR_set_debug (Ptr.to 30 0) (12 : Int32) (Ptr.to 31 0) -- :66
-    let t1 : Ptr ← alloc 16 -- :67
+    outside.openssl.ERR_new -- :77
+    outside.openssl.ERR_set_debug (Ptr.to 30 0) (12 : Int32) (Ptr.to 31 0) -- :78
+    let t1 : Ptr ← alloc 16 -- :79
     store t1 (Ptr.to 33 0)
     store (t1 +ₚ 8) (7 : Int32)
     outside.openssl.ERR_set_error (6 : Int32) (100 : Int32) (Ptr.to 32 0) t1
-    outside.openssl.ERR_new -- :68
-    outside.openssl.ERR_set_debug (Ptr.to 34 0) (3 : Int32) Ptr.null -- :69
-    let t2 : Ptr ← alloc 0 -- :70
+    outside.openssl.ERR_new -- :80
+    outside.openssl.ERR_set_debug (Ptr.to 34 0) (3 : Int32) Ptr.null -- :81
+    let t2 : Ptr ← alloc 0 -- :82
     outside.openssl.ERR_set_error (2 : Int32) (2 : Int32) Ptr.null t2
-    outside.openssl.ERR_new -- :71
-    let t3 : Int32 ← shiftLeft (2 : Int32) (18 : Int64) -- :72
+    outside.openssl.ERR_new -- :83
+    let t3 : Int32 ← shiftLeft (2 : Int32) (18 : Int64) -- :84
     let t4 : Ptr ← alloc 0
     outside.openssl.ERR_set_error (6 : Int32) ((268 : Int32) ||| t3) Ptr.null t4
-    outside.openssl.ERR_print_errors_cb (Ptr.code 0) (if (i == (0 : Int32)) then Ptr.null else data) -- :73
-    unnamed.End outside -- :74
+    outside.openssl.ERR_print_errors_cb (Ptr.code 0) (if (i == (0 : Int32)) then Ptr.null else data) -- :85
+    unnamed.End outside -- :86
     let t6 : Int32 := i
     let t7 : Int32 ← add t6 (1 : Int32)
     let t8 : Int32 := t7
     i := t8
   return i
 
-/-- `(anonymous namespace)::Printed`, openssl/errors.cc:61 -/
+/-- `(anonymous namespace)::Printed`, openssl/errors.cc:73 -/
 def unnamed.Printed (outside : Outside) : M Unit := do
-  unnamed.S outside (Ptr.to 29 0) -- :62
-  let mut i : Int32 := (0 : Int32) -- :63
-  let loop_63 : Int32 ← unnamed.Printed.loop_63 outside i -- :63
-  i := loop_63
+  unnamed.S outside (Ptr.to 29 0) -- :74
+  let mut i : Int32 := (0 : Int32) -- :75
+  let loop_75 : Int32 ← unnamed.Printed.loop_75 outside i -- :75
+  i := loop_75
 
-/-- `(anonymous namespace)::Room`, openssl/errors.cc:79 :83 -/
-def unnamed.Room.loop_83 (outside : Outside) (i₀ : Int32) : M Int32 := do
-  let mut i : Int32 := i₀
-  for _ in Rounds.mk do -- :83
-    if !(decide (i ≤ (20 : Int32))) then
-      break
-    outside.openssl.ERR_new
-    outside.openssl.ERR_set_debug (Ptr.to 1 0) (83 : Int32) (Ptr.to 28 0)
-    let t3 : Ptr ← alloc 0
-    outside.openssl.ERR_set_error (6 : Int32) i Ptr.null t3
-    let t4 : Int32 := i
-    let t5 : Int32 ← add t4 (1 : Int32)
-    let t6 : Int32 := t5
-    i := t6
-  return i
-
-/-- `(anonymous namespace)::Room`, openssl/errors.cc:79 :87 -/
-def unnamed.Room.loop_87 (outside : Outside) (i'₀ : Int32) : M Int32 := do
-  let mut i' : Int32 := i'₀
-  for _ in Rounds.mk do -- :87
-    if !(decide (i' ≤ (20 : Int32))) then
-      break
-    outside.openssl.ERR_new
-    outside.openssl.ERR_set_debug (Ptr.to 1 0) (87 : Int32) (Ptr.to 28 0)
-    let t9 : Ptr ← alloc 0
-    outside.openssl.ERR_set_error (6 : Int32) i' Ptr.null t9
-    let t10 : Int32 := i'
-    let t11 : Int32 ← add t10 (1 : Int32)
-    let t12 : Int32 := t11
-    i' := t12
-  return i'
-
-/-- `(anonymous namespace)::Room`, openssl/errors.cc:79 :90 -/
-def unnamed.Room.loop_90 (outside : Outside) (i'2₀ : Int32) : M Int32 := do
+/-- `(anonymous namespace)::Room`, openssl/errors.cc:91 :102 -/
+def unnamed.Room.loop_102 (outside : Outside) (i'2₀ : Int32) : M Int32 := do
   let mut i'2 : Int32 := i'2₀
-  for _ in Rounds.mk do -- :90
+  for _ in Rounds.mk do -- :102
     if !(decide (i'2 ≤ (3 : Int32))) then
       break
     outside.openssl.ERR_new
-    outside.openssl.ERR_set_debug (Ptr.to 1 0) (90 : Int32) (Ptr.to 28 0)
+    outside.openssl.ERR_set_debug (Ptr.to 1 0) (102 : Int32) (Ptr.to 28 0)
     let t14 : Ptr ← alloc 0
     outside.openssl.ERR_set_error (6 : Int32) i'2 Ptr.null t14
     let t15 : Int32 := i'2
@@ -851,87 +851,119 @@ def unnamed.Room.loop_90 (outside : Outside) (i'2₀ : Int32) : M Int32 := do
     i'2 := t17
   return i'2
 
-/-- `(anonymous namespace)::Room`, openssl/errors.cc:79 -/
+/-- `(anonymous namespace)::Room`, openssl/errors.cc:91 :95 -/
+def unnamed.Room.loop_95 (outside : Outside) (i₀ : Int32) : M Int32 := do
+  let mut i : Int32 := i₀
+  for _ in Rounds.mk do -- :95
+    if !(decide (i ≤ (20 : Int32))) then
+      break
+    outside.openssl.ERR_new
+    outside.openssl.ERR_set_debug (Ptr.to 1 0) (95 : Int32) (Ptr.to 28 0)
+    let t3 : Ptr ← alloc 0
+    outside.openssl.ERR_set_error (6 : Int32) i Ptr.null t3
+    let t4 : Int32 := i
+    let t5 : Int32 ← add t4 (1 : Int32)
+    let t6 : Int32 := t5
+    i := t6
+  return i
+
+/-- `(anonymous namespace)::Room`, openssl/errors.cc:91 :99 -/
+def unnamed.Room.loop_99 (outside : Outside) (i'₀ : Int32) : M Int32 := do
+  let mut i' : Int32 := i'₀
+  for _ in Rounds.mk do -- :99
+    if !(decide (i' ≤ (20 : Int32))) then
+      break
+    outside.openssl.ERR_new
+    outside.openssl.ERR_set_debug (Ptr.to 1 0) (99 : Int32) (Ptr.to 28 0)
+    let t9 : Ptr ← alloc 0
+    outside.openssl.ERR_set_error (6 : Int32) i' Ptr.null t9
+    let t10 : Int32 := i'
+    let t11 : Int32 ← add t10 (1 : Int32)
+    let t12 : Int32 := t11
+    i' := t12
+  return i'
+
+/-- `(anonymous namespace)::Room`, openssl/errors.cc:91 -/
 def unnamed.Room (outside : Outside) : M Unit := do
-  unnamed.S outside (Ptr.to 27 0) -- :80
-  outside.openssl.ERR_new -- :81
-  outside.openssl.ERR_set_debug (Ptr.to 1 0) (81 : Int32) (Ptr.to 28 0)
+  unnamed.S outside (Ptr.to 27 0) -- :92
+  outside.openssl.ERR_new -- :93
+  outside.openssl.ERR_set_debug (Ptr.to 1 0) (93 : Int32) (Ptr.to 28 0)
   let t1 : Ptr ← alloc 0
   outside.openssl.ERR_set_error (6 : Int32) (1 : Int32) Ptr.null t1
-  let t2 : Int32 ← outside.openssl.ERR_set_mark -- :82
-  let mut i : Int32 := (2 : Int32) -- :83
-  let loop_83 : Int32 ← unnamed.Room.loop_83 outside i -- :83
-  i := loop_83
-  unnamed.End outside -- :84
-  outside.openssl.ERR_new -- :85
-  outside.openssl.ERR_set_debug (Ptr.to 1 0) (85 : Int32) (Ptr.to 28 0)
+  let t2 : Int32 ← outside.openssl.ERR_set_mark -- :94
+  let mut i : Int32 := (2 : Int32) -- :95
+  let loop_95 : Int32 ← unnamed.Room.loop_95 outside i -- :95
+  i := loop_95
+  unnamed.End outside -- :96
+  outside.openssl.ERR_new -- :97
+  outside.openssl.ERR_set_debug (Ptr.to 1 0) (97 : Int32) (Ptr.to 28 0)
   let t7 : Ptr ← alloc 0
   outside.openssl.ERR_set_error (6 : Int32) (1 : Int32) Ptr.null t7
-  let t8 : Int32 ← outside.openssl.ERR_set_mark -- :86
-  let mut i' : Int32 := (2 : Int32) -- :87
-  let loop_87 : Int32 ← unnamed.Room.loop_87 outside i' -- :87
-  i' := loop_87
-  let t13 : Int32 ← outside.openssl.ERR_pop_to_mark -- :88
+  let t8 : Int32 ← outside.openssl.ERR_set_mark -- :98
+  let mut i' : Int32 := (2 : Int32) -- :99
+  let loop_99 : Int32 ← unnamed.Room.loop_99 outside i' -- :99
+  i' := loop_99
+  let t13 : Int32 ← outside.openssl.ERR_pop_to_mark -- :100
   unnamed.N outside (cast Int64 t13)
-  unnamed.End outside -- :89
-  let mut i'2 : Int32 := (1 : Int32) -- :90
-  let loop_90 : Int32 ← unnamed.Room.loop_90 outside i'2 -- :90
-  i'2 := loop_90
-  let t18 : UInt64 ← outside.openssl.ERR_get_error -- :91
+  unnamed.End outside -- :101
+  let mut i'2 : Int32 := (1 : Int32) -- :102
+  let loop_102 : Int32 ← unnamed.Room.loop_102 outside i'2 -- :102
+  i'2 := loop_102
+  let t18 : UInt64 ← outside.openssl.ERR_get_error -- :103
   unnamed.N outside (cast Int64 t18)
-  let t19 : UInt64 ← outside.openssl.ERR_get_error -- :92
+  let t19 : UInt64 ← outside.openssl.ERR_get_error -- :104
   unnamed.N outside (cast Int64 t19)
-  outside.openssl.ERR_clear_error -- :93
-  let t20 : UInt64 ← outside.openssl.ERR_get_error -- :94
+  outside.openssl.ERR_clear_error -- :105
+  let t20 : UInt64 ← outside.openssl.ERR_get_error -- :106
   unnamed.N outside (cast Int64 t20)
-  unnamed.End outside -- :95
+  unnamed.End outside -- :107
 
-/-- `(anonymous namespace)::Texts`, openssl/errors.cc:18 :29 -/
-def unnamed.Texts.loop_29 (outside : Outside) (e : UInt64) (begin2₀ : Ptr) (end2 : Ptr) : M Ptr := do
+/-- `(anonymous namespace)::Texts`, openssl/errors.cc:20 :31 -/
+def unnamed.Texts.loop_31 (outside : Outside) (e : UInt64) (begin2₀ : Ptr) (end2 : Ptr) : M Ptr := do
   let mut begin2 : Ptr := begin2₀
-  for _ in Rounds.mk do -- :29
+  for _ in Rounds.mk do -- :31
     if !(begin2 != end2) then
       break
     let t17 : UInt64 ← load UInt64 begin2
     let mut room : UInt64 := t17
-    let less : Ptr ← alloc 256 -- :30
+    let less : Ptr ← alloc 256 -- :32
     copy 2 less (Ptr.to 26 0)
     zero 254 (less +ₚ 2)
-    outside.openssl.ERR_error_string_n e less room -- :31
-    unnamed.S outside less -- :32
-    let t18 : Ptr ← alloc 0 -- :33
-    let t19 : Int32 ← outside.c.printf (Ptr.to 37 0) t18
+    outside.openssl.ERR_error_string_n e less room -- :33
+    unnamed.S outside less -- :34
+    let t18 : Ptr ← alloc 0 -- :35
+    let t19 : Int32 ← outside.c.printf (Ptr.to 38 0) t18
     let t20 : Ptr := begin2
     let t21 : Ptr ← forward t20 1 8
     let t22 : Ptr := t21
     begin2 := t22
   return begin2
 
-/-- `(anonymous namespace)::Texts`, openssl/errors.cc:18 :19 -/
-def unnamed.Texts.loop_19 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
+/-- `(anonymous namespace)::Texts`, openssl/errors.cc:20 :21 -/
+def unnamed.Texts.loop_21 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M Ptr := do
   let mut begin1 : Ptr := begin1₀
-  for _ in Rounds.mk do -- :19
+  for _ in Rounds.mk do -- :21
     if !(begin1 != end1) then
       break
     let t5 : UInt64 ← load UInt64 begin1
     let mut e : UInt64 := t5
-    let t6 : Ptr ← alloc 8 -- :20
+    let t6 : Ptr ← alloc 8 -- :22
     store t6 e
-    let t7 : Int32 ← outside.c.printf (Ptr.to 36 0) t6
-    let t8 : Int32 ← ERR_GET_LIB e -- :21
+    let t7 : Int32 ← outside.c.printf (Ptr.to 37 0) t6
+    let t8 : Int32 ← ERR_GET_LIB e -- :23
     unnamed.N outside (cast Int64 t8)
-    let t9 : Int32 ← ERR_GET_REASON e -- :22
+    let t9 : Int32 ← ERR_GET_REASON e -- :24
     unnamed.N outside (cast Int64 t9)
-    let t10 : Ptr ← outside.openssl.ERR_lib_error_string e -- :23
+    let t10 : Ptr ← outside.openssl.ERR_lib_error_string e -- :25
     unnamed.S outside t10
-    let t11 : Ptr ← outside.openssl.ERR_reason_error_string e -- :24
+    let t11 : Ptr ← outside.openssl.ERR_reason_error_string e -- :26
     unnamed.S outside t11
-    unnamed.End outside -- :25
-    let out' : Ptr ← alloc 256 -- :26
-    outside.openssl.ERR_error_string_n e out' (256 : UInt64) -- :27
-    let t12 : UInt64 ← Library.strlen out' -- :28
+    unnamed.End outside -- :27
+    let out' : Ptr ← alloc 256 -- :28
+    outside.openssl.ERR_error_string_n e out' (256 : UInt64) -- :29
+    let t12 : UInt64 ← Library.strlen out' -- :30
     let mut whole : UInt64 := t12
-    let t13 : Ptr ← alloc size_of_std_initializer_list_unsigned_long -- :29
+    let t13 : Ptr ← alloc size_of_std_initializer_list_unsigned_long -- :31
     let t14 : Ptr ← alloc 64
     store t14 (whole + (cast UInt64 (2 : Int32)))
     store (t14 +ₚ 8) (whole + (cast UInt64 (1 : Int32)))
@@ -948,18 +980,18 @@ def unnamed.Texts.loop_19 (outside : Outside) (begin1₀ : Ptr) (end1 : Ptr) : M
     let mut begin2 : Ptr := t15
     let t16 : Ptr ← std.initializer_list_unsigned_long.end_ range2
     let mut end2 : Ptr := t16
-    let loop_29 : Ptr ← unnamed.Texts.loop_29 outside e begin2 end2 -- :29
-    begin2 := loop_29
-    unnamed.End outside -- :35
+    let loop_31 : Ptr ← unnamed.Texts.loop_31 outside e begin2 end2 -- :31
+    begin2 := loop_31
+    unnamed.End outside -- :37
     let t23 : Ptr := begin1
     let t24 : Ptr ← forward t23 1 8
     let t25 : Ptr := t24
     begin1 := t25
   return begin1
 
-/-- `(anonymous namespace)::Texts`, openssl/errors.cc:18 -/
+/-- `(anonymous namespace)::Texts`, openssl/errors.cc:20 -/
 def unnamed.Texts (outside : Outside) : M Unit := do
-  let t1 : Ptr ← alloc size_of_std_initializer_list_unsigned_long -- :19
+  let t1 : Ptr ← alloc size_of_std_initializer_list_unsigned_long -- :21
   let t2 : Ptr ← alloc 96
   store t2 (0 : UInt64)
   store (t2 +ₚ 8) (50860031 : UInt64)
@@ -980,18 +1012,19 @@ def unnamed.Texts (outside : Outside) : M Unit := do
   let mut begin1 : Ptr := t3
   let t4 : Ptr ← std.initializer_list_unsigned_long.end_ range1
   let mut end1 : Ptr := t4
-  let loop_19 : Ptr ← unnamed.Texts.loop_19 outside begin1 end1 -- :19
-  begin1 := loop_19
+  let loop_21 : Ptr ← unnamed.Texts.loop_21 outside begin1 end1 -- :21
+  begin1 := loop_21
 
-/-- `calls`, openssl/errors.cc:194 -/
+/-- `calls`, openssl/errors.cc:206 -/
 def calls_2 (outside : Outside) : M Unit := do
-  unnamed.Texts outside -- :195
-  unnamed.Marks outside -- :196
-  unnamed.Printed outside -- :197
-  unnamed.Room outside -- :198
-  unnamed.Objects outside -- :199
-  unnamed.Parameters outside -- :200
-  unnamed.Memory outside -- :201
+  unnamed.Texts outside -- :207
+  unnamed.OfSystem outside -- :208
+  unnamed.Marks outside -- :209
+  unnamed.Printed outside -- :210
+  unnamed.Room outside -- :211
+  unnamed.Objects outside -- :212
+  unnamed.Parameters outside -- :213
+  unnamed.Memory outside -- :214
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_UInt64_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : UInt64) (a2 : Ptr) : M Int32 := do
@@ -1045,6 +1078,7 @@ def begin_ (outside : Outside) : M Unit := do
 def others (c : NodeProgram.Gen.OutsideC) (openssl : NodeProgram.Gen.OutsideOpenssl) : Outside where
   c := {
     printf := c.printf
+    strerror := c.strerror
     strstr := c.strstr }
   openssl := {
     CRYPTO_clear_free := openssl.CRYPTO_clear_free
@@ -1143,6 +1177,147 @@ def wanted : List String := [
   " error:1E08010C:DECODER routines::unsupported| err:1e08010c:3c:0:8010c| err:1e08010c:3c:0:8010c| err:1e08010c:3c:0:8010c| err:1e0| e| | ?|",
   "error b080003 22 524291 null BN lib",
   " error:0B080003:lib(22)::BN lib| err:b080003:16:0:80003| err:b080003:16:0:80003| err:b080003:16:0:80003| err:b08| e| | ?|",
+  "system -1 Unknown error -1 (FFFFFFFF)",
+  "system 0 Success (80000000)",
+  "system 1 Operation not permitted (80000001)",
+  "system 2 No such file or directory (80000002)",
+  "system 3 No such process (80000003)",
+  "system 4 Interrupted system call (80000004)",
+  "system 5 Input/output error (80000005)",
+  "system 6 No such device or address (80000006)",
+  "system 7 Argument list too long (80000007)",
+  "system 8 Exec format error (80000008)",
+  "system 9 Bad file descriptor (80000009)",
+  "system 10 No child processes (8000000A)",
+  "system 11 Resource temporarily unavailable (8000000B)",
+  "system 12 Cannot allocate memory (8000000C)",
+  "system 13 Permission denied (8000000D)",
+  "system 14 Bad address (8000000E)",
+  "system 15 Block device required (8000000F)",
+  "system 16 Device or resource busy (80000010)",
+  "system 17 File exists (80000011)",
+  "system 18 Invalid cross-device link (80000012)",
+  "system 19 No such device (80000013)",
+  "system 20 Not a directory (80000014)",
+  "system 21 Is a directory (80000015)",
+  "system 22 Invalid argument (80000016)",
+  "system 23 Too many open files in system (80000017)",
+  "system 24 Too many open files (80000018)",
+  "system 25 Inappropriate ioctl for device (80000019)",
+  "system 26 Text file busy (8000001A)",
+  "system 27 File too large (8000001B)",
+  "system 28 No space left on device (8000001C)",
+  "system 29 Illegal seek (8000001D)",
+  "system 30 Read-only file system (8000001E)",
+  "system 31 Too many links (8000001F)",
+  "system 32 Broken pipe (80000020)",
+  "system 33 Numerical argument out of domain (80000021)",
+  "system 34 Numerical result out of range (80000022)",
+  "system 35 Resource deadlock avoided (80000023)",
+  "system 36 File name too long (80000024)",
+  "system 37 No locks available (80000025)",
+  "system 38 Function not implemented (80000026)",
+  "system 39 Directory not empty (80000027)",
+  "system 40 Too many levels of symbolic links (80000028)",
+  "system 41 Unknown error 41 (80000029)",
+  "system 42 No message of desired type (8000002A)",
+  "system 43 Identifier removed (8000002B)",
+  "system 44 Channel number out of range (8000002C)",
+  "system 45 Level 2 not synchronized (8000002D)",
+  "system 46 Level 3 halted (8000002E)",
+  "system 47 Level 3 reset (8000002F)",
+  "system 48 Link number out of range (80000030)",
+  "system 49 Protocol driver not attached (80000031)",
+  "system 50 No CSI structure available (80000032)",
+  "system 51 Level 2 halted (80000033)",
+  "system 52 Invalid exchange (80000034)",
+  "system 53 Invalid request descriptor (80000035)",
+  "system 54 Exchange full (80000036)",
+  "system 55 No anode (80000037)",
+  "system 56 Invalid request code (80000038)",
+  "system 57 Invalid slot (80000039)",
+  "system 58 Unknown error 58 (8000003A)",
+  "system 59 Bad font file format (8000003B)",
+  "system 60 Device not a stream (8000003C)",
+  "system 61 No data available (8000003D)",
+  "system 62 Timer expired (8000003E)",
+  "system 63 Out of streams resources (8000003F)",
+  "system 64 Machine is not on the network (80000040)",
+  "system 65 Package not installed (80000041)",
+  "system 66 Object is remote (80000042)",
+  "system 67 Link has been severed (80000043)",
+  "system 68 Advertise error (80000044)",
+  "system 69 Srmount error (80000045)",
+  "system 70 Communication error on send (80000046)",
+  "system 71 Protocol error (80000047)",
+  "system 72 Multihop attempted (80000048)",
+  "system 73 RFS specific error (80000049)",
+  "system 74 Bad message (8000004A)",
+  "system 75 Value too large for defined data type (8000004B)",
+  "system 76 Name not unique on network (8000004C)",
+  "system 77 File descriptor in bad state (8000004D)",
+  "system 78 Remote address changed (8000004E)",
+  "system 79 Can not access a needed shared library (8000004F)",
+  "system 80 Accessing a corrupted shared library (80000050)",
+  "system 81 .lib section in a.out corrupted (80000051)",
+  "system 82 Attempting to link in too many shared libraries (80000052)",
+  "system 83 Cannot exec a shared library directly (80000053)",
+  "system 84 Invalid or incomplete multibyte or wide character (80000054)",
+  "system 85 Interrupted system call should be restarted (80000055)",
+  "system 86 Streams pipe error (80000056)",
+  "system 87 Too many users (80000057)",
+  "system 88 Socket operation on non-socket (80000058)",
+  "system 89 Destination address required (80000059)",
+  "system 90 Message too long (8000005A)",
+  "system 91 Protocol wrong type for socket (8000005B)",
+  "system 92 Protocol not available (8000005C)",
+  "system 93 Protocol not supported (8000005D)",
+  "system 94 Socket type not supported (8000005E)",
+  "system 95 Operation not supported (8000005F)",
+  "system 96 Protocol family not supported (80000060)",
+  "system 97 Address family not supported by protocol (80000061)",
+  "system 98 Address already in use (80000062)",
+  "system 99 Cannot assign requested address (80000063)",
+  "system 100 Network is down (80000064)",
+  "system 101 Network is unreachable (80000065)",
+  "system 102 Network dropped connection on reset (80000066)",
+  "system 103 Software caused connection abort (80000067)",
+  "system 104 Connection reset by peer (80000068)",
+  "system 105 No buffer space available (80000069)",
+  "system 106 Transport endpoint is already connected (8000006A)",
+  "system 107 Transport endpoint is not connected (8000006B)",
+  "system 108 Cannot send after transport endpoint shutdown (8000006C)",
+  "system 109 Too many references: cannot splice (8000006D 46:)",
+  "system 110 Connection timed out (8000006E)",
+  "system 111 Connection refused (8000006F)",
+  "system 112 Host is down (80000070)",
+  "system 113 No route to host (80000071)",
+  "system 114 Operation already in progress (80000072)",
+  "system 115 Operation now in progress (80000073)",
+  "system 116 Stale file handle (80000074)",
+  "system 117 Structure needs cleaning (80000075)",
+  "system 118 Not a XENIX named type file (80000076)",
+  "system 119 No XENIX semaphores available (80000077)",
+  "system 120 Is a named type file (80000078)",
+  "system 121 Remote I/O error (80000079)",
+  "system 122 Disk quota exceeded (8000007A)",
+  "system 123 No medium found (8000007B)",
+  "system 124 Wrong medium type (8000007C)",
+  "system 125 Operation canceled (8000007D)",
+  "system 126 Required key not available (8000007E)",
+  "system 127 Key has expired (8000007F)",
+  "system 128 Key has been revoked (80000080)",
+  "system 129 Key was rejected by service (80000081)",
+  "system 130 Owner died (80000082)",
+  "system 131 State not recoverable (80000083)",
+  "system 132 Operation not possible due to RF-kill (80000084)",
+  "system 133 Memory page has hardware error (80000085)",
+  "system 134 Unknown error 134 (80000086)",
+  "system 135 Unknown error 135 (80000087)",
+  "system 136 Unknown error 136 (80000088)",
+  "system 137 Unknown error 137 (80000089)",
+  "system 138 Unknown error 138 (8000008A)",
+  "system 139 Unknown error 139 (8000008B)",
   " marks 0 0 1 50331748 50331748 1 1 50331748 478150758 1 50331748 0 0",
   " printed[16]:error:03000064:digital envelope routines:a_function:bad decrypt:file.c:12:a text and 7|[16]:error:80000002:system library::No such file or directory:other.c:3:|[16]:error:0308010C:digital envelope routines::unsupported::-1:|",
   "[16]:error:03000064:digital envelope routines:a_function:bad decrypt:file.c:12:a text and 7| (80000002) (0308010C)",

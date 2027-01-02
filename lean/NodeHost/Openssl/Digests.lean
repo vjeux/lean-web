@@ -38,13 +38,13 @@ def functions : List (String × Function) := [
 
 /-- A digest of the provider: what it says of itself, and what it computes. -/
 structure Provided where
-  says : Gen.Digest
+  says : Digest
   function : Option Function
 
-def provided : Array Provided := (Gen.digests.map fun own => { says := own.own, function := functions.lookup own.own.name }).toArray
+def provided : Array Provided := digests.map fun own => { says := own, function := functions.lookup own.name }
 
 /-- Its flag `EVP_MD_FLAG_XOF`: it gives as many bytes as somebody asks for. -/
-def isExtendable (own : Gen.Digest) : Bool := own.flags / 2 % 2 == 1
+def isExtendable (own : Digest) : Bool := own.flags / 2 % 2 == 1
 
 /-- The hash function that a digest is by itself, if it has a length of its own. -/
 def Function.hash? : Function → Option Crypto.Hash
@@ -53,25 +53,26 @@ def Function.hash? : Function → Option Crypto.Hash
 
 /-! ## The older names -/
 
-def older : Array (Gen.Older Gen.Digest) := Gen.digestNames.toArray
-def olderPlaces : Std.HashMap String Nat := placesOf Gen.digestNames
+/-- What the library adds when it begins, where a name that leads to another one is no digest, and behind it `EVP_md_null()`. -/
+def older : Array (Option Digest) := (Gen.addedDigests.map fun
+  | .method own => some (ofOlderDigest own)
+  | .alias .. => none).toArray.push (some (ofOlderDigest Gen.nullDigest))
 
 /-- `EVP_get_digestbyname()` -/
-def byName (name : Ptr) : M Ptr := do match ← olderBy Gen.digestNames olderPlaces .digest (← C.pathAt name) with
+def byName (name : Ptr) : M Ptr := do match ← olderBy .digest olderDigestPlaces (← C.pathAt name) with
   | some i => return constant olderDigest i
   | none => return .null
 
 /-- `EVP_sha256()` and its like: an older one by its name, and by no name `EVP_md_null()`. -/
-def named (name : String) : Ptr := constant olderDigest (if name.isEmpty then Gen.digestNames.length - 1 else (olderPlaces[name]?).getD 0)
+def named (name : String) : Ptr := constant olderDigest (if name.isEmpty then older.size - 1 else (placeBy olderDigestPlaces name).getD 0)
 
 /-- `EVP_MD_do_all_sorted()`: a name that leads to another one comes without a digest, and with the other one. -/
 def allByName (call : (f own from_ to_ data : Ptr) → M Unit) (f data : Ptr) : M Unit := do
-  for (own, i) in Gen.digestNames.zipIdx do
-    if own.name.isEmpty then continue
+  for own in olderInOrder .digest do
     let from_ ← textOf own.name
     match own.leads with
-    | .own _ => call f (constant olderDigest i) from_ .null data
-    | .alias to_ _ => call f .null from_ (← textOf to_) data
+    | .inl i => call f (constant olderDigest i) from_ .null data
+    | .inr to_ => call f .null from_ (← textOf to_) data
 
 /-! ## From the provider -/
 
@@ -87,10 +88,8 @@ def allProvided (call : (f own data : Ptr) → M Unit) (_library f data : Ptr) :
 
 /-! ## What they say of themselves -/
 
-def says (own : Ptr) : Option Gen.Digest := match constant? olderDigest own with
-  | some i => do match (← older[i]?).leads with
-    | .own says => some says
-    | .alias .. => none
+def says (own : Ptr) : Option Digest := match constant? olderDigest own with
+  | some i => (older[i]?).join
   | none => (constant? providedDigest own).bind fun i => (provided[i]?).map (·.says)
 
 /-- The reason `EVP_R_MESSAGE_DIGEST_IS_NULL`. -/
@@ -121,8 +120,7 @@ def isA (own name : Ptr) : M Int32 := do match says own with
 def allNames (call : (f name data : Ptr) → M Unit) (own f data : Ptr) : M Int32 := do
   let some i := constant? providedDigest own | return 1
   let names ← names
-  let n := names.number ((provided[i]?).map (·.says.name) |>.getD "")
-  for name in (names.all[n - 1]?).getD [] do call f (← textOf name) data
+  for name in names.named (names.number ((provided[i]?).map (·.says.name) |>.getD "")) do call f (← textOf name) data
   return 1
 
 /-! ## A digest on its way -/
@@ -147,7 +145,7 @@ def copy (to_ from_ : Ptr) : M Int32 := do change to_ (← hashingAt from_); ret
 /-- The provider's digest to one that was given. An older one asks for the name that it has, as anybody would. -/
 def providedOf (own : Ptr) (query : Option String) : M (Option Nat) := match constant? providedDigest own, says own with
   | some i, _ => return some i
-  | none, some says => if says.nid = 0 then return Gen.digests.findIdx? (·.own.name == "NULL") else Openssl.fetch .digest says.name query
+  | none, some says => if says.nid = 0 then return digests.findIdx? (·.name == "NULL") else Openssl.fetch .digest says.name query
   | none, none => return none
 
 /-- `EVP_DigestInit_ex()`. A context that has the same digest from the provider keeps the length that was asked for, and so does one that is given none. -/

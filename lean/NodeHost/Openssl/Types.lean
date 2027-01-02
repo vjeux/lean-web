@@ -4,11 +4,9 @@ import Std.Data.HashMap
 /-!
 # What OpenSSL keeps for Node's C++
 
-Node's C++ calls OpenSSL 3.5.10. In this directory those functions stand over our own `Crypto`, by hand: what an algorithm computes comes from its standard, what a function does from its page in the manual (`openssl-manual`), and
-what that leaves open from the lines that the pinned release gives for the same calls (`NodeHost.Calls`, made from the files in `crates/node-source/tests/openssl`). Names, numbers and texts are what the release says of
-itself (`spec-data/openssl/`, `NodeHost.Gen.OpensslNames`, `NodeHost.Gen.OpensslErrors`).
-
-Whoever wrote this had read C files of OpenSSL on Jan 1 2027, which `spec-data/openssl/3.5.10/LICENSE.md` names. Nothing here is made from them.
+Node's C++ calls OpenSSL 3.5.10. In this directory those functions stand over our own `Crypto`, by hand: what an algorithm computes comes from its standard, and what a function does from its page in the manual (`openssl-manual`).
+What no page says comes from OpenSSL's own files, each with its link (spec 021 DEC-15): names, numbers and texts from its tables (`NodeHost.Gen.OpensslNames`, `NodeHost.Gen.OpensslErrors`), and how the library finds an algorithm by
+its name (`NodeHost.Openssl.Names`). The pinned release runs the same calls for the comparison (`NodeHost.Calls`, made from the files in `crates/node-source/tests/openssl`).
 
 Nearly all types of OpenSSL are only declared in its headers, so that C++ has a pointer and never looks behind it. Such an object is 16 bytes of C++'s memory here: how many have it, and a number, by which a list of the process has
 what it is.

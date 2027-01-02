@@ -1417,8 +1417,8 @@ mod tests {
             (changed.generators, plan.libraries().join(" "))
         };
         // `cldr`, `node-source`, `tzdb` and `wgsl-gen` are built from the library of `notation`, which reads pages and lays out generated Lean, and that from the tables of `unicode`, whose files of the
-        // Character Database `cldr` reads, too. `node-program` is built from `node-source`. `heif-texts` reads classes with `boxes`, and that, `icc-texts` and `jxl-texts` the lines of a PDF with `codecs-notation`.
-        // `node-host` writes algorithms with `notation`.
+        // Character Database `cldr` reads, too. `node-program` is built from `node-source`, and so is `node-host`, which writes algorithms with `notation`. `heif-texts` reads classes with `boxes`, and that, `icc-texts` and
+        // `jxl-texts` the lines of a PDF with `codecs-notation`.
         for (package, path) in generate::sources(&tree) {
             let (generators, libraries) = of(&path);
             let others: BTreeSet<String> = generators.into_iter().filter(|other| *other != package).collect();
@@ -1427,7 +1427,7 @@ mod tests {
                 "unicode" => {
                     set(&["cldr", "node-host", "node-program", "node-source", "notation", "tzdb", "wgsl-gen"])
                 }
-                "node-source" => set(&["node-program"]),
+                "node-source" => set(&["node-host", "node-program"]),
                 "codecs-notation" => set(&["boxes", "heif-texts", "icc-texts", "jxl-texts"]),
                 "boxes" => set(&["heif-texts"]),
                 _ => set(&[]),

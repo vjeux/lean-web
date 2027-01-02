@@ -1318,11 +1318,12 @@ What the pages of the Linux manual leave to the machine, for the calls that Node
 | Where | What the page says | What a machine has | Here |
 |---|---|---|---|
 | getifaddrs(3), which networks there are | Nothing | The loopback and its own ones | The loopback alone, with 127.0.0.1 and ::1: a run has no other network |
+| strerror(3), the words for an error | One example, and how it says a number that has none | In glibc those of its table [`errlist.h`](https://github.com/bminor/glibc/blob/d2097651cc57834dbfcaa102ddfacae0d86cfb66/sysdeps/gnu/errlist.h), the same from 2.39 to 2.42; musl has others | glibc's, from that table (`C.errorText`) |
 | signal(7), between which two instructions of a thread a signal comes that has a function or ends the process | That any function can be interrupted (signal-safety(7)) | Between any two | Where the thread waits, and between two steps of the machine: two system calls that a function of C++ makes without waiting are never torn apart by it (spec 021 DEC-16) |
 
 ## OpenSSL's functions
 
-What the pages of OpenSSL's manual leave open for the functions that Node's own C++ calls (spec 021 FR25, DEC-15), and what the OpenSSL 3.5.10 in Node 26.15.1 answers when the same calls run as an addon (`crates/node-source/tests/openssl/`).
+What the pages of OpenSSL's manual leave open for the functions that Node's own C++ calls (spec 021 FR25, DEC-15), and what the OpenSSL 3.5.10 in Node 26.15.1 does by its own files and answers when the same calls run as an addon (`crates/node-source/tests/openssl/`).
 
 | Where | What the page says | What OpenSSL does | Here |
 |---|---|---|---|
@@ -1332,7 +1333,8 @@ What the pages of OpenSSL's manual leave open for the functions that Node's own 
 | EVP_DigestInit(3), bytes for a context whose last beginning has failed | This “can lead to undefined behavior” | The process ends | The run stops as `undefined` (`Digests.goingOn`) |
 | EVP_DigestInit(3), a digest that is asked for its end twice, or that gets bytes after it | Nothing | It refuses, with the reasons `final error` and `update error` | The same |
 | EVP_DigestInit(3), another length than a digest's own | That is what the functions with a length of their own are for | A shorter one is refused by those over blocks, SHA-3 gives the whole digest, and BLAKE2 refuses it with an error of the provider | The same (`Digests.finalOf`) |
-| provider(7), in which order a library goes through the algorithms of a kind | “unspecified” is which of several it takes, and of the order nothing | By numbers that names have from the first question for them on | The same (`Openssl.inOrder`), so that lists and the text of an error are the release's |
+| provider(7), in which order a library goes through the algorithms of a kind | “unspecified” is which of several it takes, and of the order nothing | By numbers that names have from the first question for them on ([`core_namemap.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/core_namemap.c)) | The same (`Names.inOrder`), so that lists and the text of an error are the release's |
+| crypto(7), which names are known before anybody has asked for an algorithm | That an algorithm has several, and that capitals count as small letters | Those of the methods that are older than providers, in the order of a table with chains ([`o_names.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/objects/o_names.c), [`lhash.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/lhash/lhash.c)), then the kinds of keys | The same (`Names.stored`) |
 | OPENSSL_malloc(3), no bytes | Nothing | Null | The same |
 | BIO_read(3), a BIO that is not ready yet | “-1 on other errors” | The reason `uninitialized`, and no function of its kind is called | The same (`Bio.write`) |
 | BIO_s_file(3), which errors a file has that can't be opened | “NULL if an error occurred” | Two: the system's, with the text `calling fopen(path, mode)`, and then `no such file` for ENOENT and ENXIO, and `system lib` for all others | The same (`Bio.newFile`) |

@@ -18,7 +18,7 @@ const ADDON: &str = "crates/node-source/tests/addon.cc";
 
 /// The files with calls of OpenSSL, and the one that asks it for its names.
 const OPENSSL: &str = "crates/node-source/tests/openssl";
-pub const NAMES: &str = "crates/node-source/tests/openssl/names.cc";
+const NAMES: &str = "crates/node-source/tests/openssl/names.cc";
 
 /// Where their tests are.
 pub const TESTS: &str = "lean/NodeHost/Calls";
@@ -91,7 +91,27 @@ pub fn tests(clang: &Clang, node: &Path) -> Result<generated::Files> {
         let whole = linked::link(vec![part], owner, &called_back, &[])?;
         Ok((format!("{title}Test.lean"), module(&file, title, whole, &said)?))
     };
-    in_parallel(CALLS, one).into_iter().collect()
+    let mut out: generated::Files = in_parallel(CALLS, one).into_iter().collect::<Result<_>>()?;
+    out.insert("NamesTest.lean".to_string(), names(&of_release(clang, node, NAMES)?)?);
+    Ok(out)
+}
+
+/// The test of what the library says of itself: the lines of the release, which `NodeHost.Openssl.Lines` has from the library's own files.
+fn names(said: &str) -> Result<String> {
+    let lines: Vec<String> = said.lines().map(quoted).collect();
+    ensure!(!lines.is_empty(), "{NAMES} says nothing");
+    // Lean takes much longer for one large literal.
+    let parts: Vec<String> = lines
+        .chunks(100)
+        .enumerate()
+        .map(|(i, part)| format!("def wanted{i} : List String := [\n  {}]\n", part.join(",\n  ")))
+        .collect();
+    let all: Vec<String> = (0..parts.len()).map(|i| format!("wanted{i}")).collect();
+    Ok(format!(
+        "import NodeHost.Openssl.Lines\n\n/-! What `{NAMES}` prints in the pinned release, as `cargo run -p node-source -- openssl` makes it: change that file, and run this. -/\n\nset_option linter.all false\n\nnamespace NodeHost.Calls.NamesTest\n\n{}\n/-- spec 021 FR25: what OpenSSL's own files say here of its objects, its algorithms, its errors and its curves is what the release says of itself. -/\ndef are_as_released : Bool := NodeHost.Openssl.Lines.differ ({}) == []\n\n#guard are_as_released\n\nend NodeHost.Calls.NamesTest\n",
+        parts.join("\n"),
+        all.join(" ++ ")
+    ))
 }
 
 /// A text as Lean writes it.

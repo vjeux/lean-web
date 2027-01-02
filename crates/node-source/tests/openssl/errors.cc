@@ -4,6 +4,8 @@
 #include <openssl/objects.h>
 #include <openssl/params.h>
 
+#include <cstring>
+
 #include "said.h"
 
 namespace {
@@ -32,6 +34,16 @@ void Texts() {
       S(less);
       printf("|");
     }
+    End();
+  }
+}
+
+// The errors of the system, whose texts are those of C's library.
+void OfSystem() {
+  for (int n = -1; n < 140; n++) {
+    printf("system %d", n);
+    S(strerror(n));
+    ERR_raise(ERR_LIB_SYS, n);
     End();
   }
 }
@@ -193,6 +205,7 @@ void Memory() {
 
 void calls() {
   Texts();
+  OfSystem();
   Marks();
   Printed();
   Room();

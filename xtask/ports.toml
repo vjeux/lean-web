@@ -343,6 +343,26 @@ notice = "subprojects/net/spec-data/openssl/3.5.10/LICENSE.md"
 "subprojects/crypto/lean/Crypto/Rsa/More.lean" = ["crypto/rsa/rsa_x931.c"]
 "subprojects/net/lean/Net/Tls/Advice.lean" = ["ssl/t1_lib.c"]
 
+# The names, numbers and texts of the OpenSSL in Node, and how it finds an algorithm by its name.
+[[port]]
+program = "openssl"
+version = "3.5.10"
+license = "Apache-2.0"
+notice = "spec-data/openssl/3.5.10/LICENSE.md"
+[port.modules]
+"lean/NodeHost/Gen/OpensslErrors.lean" = ["crypto/err/err.c", "crypto/err/err_all.c", "crypto/x509/x509_txt.c"]
+"lean/NodeHost/Gen/OpensslNames.lean" = ["crypto/asn1/standard_methods.h", "crypto/ec/ec_curve.c", "crypto/evp/c_allc.c", "crypto/evp/c_alld.c", "crypto/evp/e_null.c", "crypto/evp/ec_support.c", "crypto/evp/m_null.c", "crypto/objects/obj_mac.num", "crypto/objects/objects.txt", "providers/defltprov.c"]
+"lean/NodeHost/Openssl/Basic.lean" = ["crypto/evp/names.c"]
+"lean/NodeHost/Openssl/Names.lean" = ["crypto/core_fetch.c", "crypto/core_namemap.c", "crypto/evp/digest.c", "crypto/evp/evp_enc.c", "crypto/evp/evp_lib.c", "crypto/evp/names.c", "crypto/init.c", "crypto/lhash/lhash.c", "crypto/objects/o_names.c"]
+
+[[port]]
+program = "glibc"
+version = "2.42"
+license = "LGPL-2.1-or-later"
+notice = "spec-data/glibc/2.42/LICENSE.md"
+[port.modules]
+"lean/NodeHost/Gen/Errors.lean" = ["sysdeps/gnu/errlist.h"]
+
 [[port]]
 program = "optimized-routines"
 version = "v26.07"

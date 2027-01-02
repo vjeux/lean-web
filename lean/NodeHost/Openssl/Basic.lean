@@ -1,7 +1,7 @@
 import Crypto.Der.Write
 import NodeHost.C
 import NodeHost.Gen.OpensslErrors
-import NodeHost.Gen.OpensslNames
+import NodeHost.Openssl.Names
 
 /-!
 # OpenSSL: objects, constants, parameters, errors and memory
@@ -86,23 +86,6 @@ def textOf (s : String) : M Ptr := do
   modifyLibrary fun l => { l with texts := l.texts.insert s p }
   return p
 
-/-! ## Names -/
-
-/-- A name as the library compares it: capitals count as small letters. -/
-def key (name : String) : String := .ofList (name.toList.map Char.toLower)
-
-/-- Lists that are asked by name, as a map from `key`; the first element with a name stands. -/
-def byName {α : Type} (all : List (String × α)) : Std.HashMap String α :=
-  all.foldl (fun map (name, own) => map.insertIfNew (key name) own) (Std.HashMap.emptyWithCapacity all.length)
-
-
-def objectsByNumber : Std.HashMap Nat Gen.Object := .ofList (Gen.objects.map fun own => (own.nid, own))
-/-- The short names as they are written: capitals count here. -/
-def objectsByShort : Std.HashMap String Gen.Object := Gen.objects.foldl (fun map own => map.insertIfNew own.short own) (Std.HashMap.emptyWithCapacity Gen.objects.length)
-
-/-- An identifier in numbers with points. -/
-def dotted (arcs : List Nat) : String := ".".intercalate (arcs.map toString)
-
 /-! ## Parameters (`OSSL_PARAM(3)`): an array of structures up to one without a name -/
 
 /-- The types, by their numbers. -/
@@ -175,7 +158,7 @@ def setDebug (file : Ptr) (line : Int32) (function : Ptr) : M Unit := do
 /-- `ERR_set_error()`: the text is a format with its arguments. -/
 def setError (part reason : Int32) (format rest : Ptr) : M Unit := do
   let text ← if format == .null then pure "" else said
-  onLatest fun own => { own with code := packed part.toNatClampNeg reason.toNatClampNeg, text }
+  onLatest fun own => { own with code := packed part.toUInt32.toNat reason.toUInt32.toNat, text }
 where
   said : M String := do
     let list ← alloc 24
@@ -231,7 +214,7 @@ alone. A reason that has no text is said without the bits that say that it is on
 def whole (error : UInt64) (function : String := "") (size : Nat := 1024) : String :=
   let (part, reason) := (partOf error, reasonOf error)
   let partSays := (partText error).getD s!"lib({part})"
-  let reasonSays := if isOfSystem error then C.errors[reason]?.getD s!"reason({reason})" else (reasonText error).getD s!"reason({reason % 2 ^ 18})"
+  let reasonSays := if isOfSystem error then (C.errorText reason).getD s!"reason({reason})" else (reasonText error).getD s!"reason({reason % 2 ^ 18})"
   let text := s!"error:{hexadecimal error.toNat 8 true}:{partSays}:{function}:{reasonSays}"
   if text.utf8ByteSize + 1 < size then text else .ofList ((s!"err:{hexadecimal error.toNat}:{hexadecimal part}:0:{hexadecimal reason}".toList).take (size - 1))
 
@@ -250,43 +233,7 @@ def printAll (call : (f text : Ptr) → UInt64 → Ptr → M Int32) (f data : Pt
     Node.Cpp.free text
     if more ≤ 0 then return
 
-/-! ## Algorithms by their names (`crypto(7)`, "ALGORITHM FETCHING")
-
-What the manual doesn't say, and the release's answers do: the library knows the names of its older algorithms from the beginning, and each kind of algorithm brings its own names when somebody asks for one of that kind. All names of
-one algorithm have one number, by which the library goes from there on: to the algorithm of a kind, in an order for all of a kind, and into the text of an error. -/
-
-/-- The number of a name, or 0 when nobody knows it. -/
-def Names.number (own : Names) (name : String) : Nat := (own.numbers[key name]?).getD 0
-
-/-- Names that belong together: they get the number of those among them that are known, or the next one. -/
-def Names.add (own : Names) (names : List String) : Names :=
-  let (n, own) := match names.findSome? fun name => own.numbers[key name]? with
-    | some n => (n, own)
-    | none => (own.all.size + 1, { own with all := own.all.push [] })
-  names.foldl (init := own) fun own name =>
-    if own.numbers.contains (key name) then own else { own with numbers := own.numbers.insert (key name) n, all := own.all.modify (n - 1) (· ++ [name]) }
-
-/-- All names of the algorithms of a kind. -/
-def namesOf : Kind → List (List String)
-  | .digest => Gen.digests.map (·.names)
-  | .cipher => Gen.ciphers.map (·.names)
-  | .code => Gen.macs.map (·.names)
-  | .derivation => Gen.derivations.map (·.names)
-  | .generator => Gen.generators.map (·.names)
-  | .key => Gen.keys.map (·.names)
-  | .exchange => Gen.exchanges.map (·.names)
-  | .signature => Gen.signatures.map (·.names)
-  | .encryption => Gen.encryptions.map (·.names)
-  | .encapsulation => Gen.encapsulations.map (·.names)
-  | .decoder => Gen.decoders.map (·.names)
-  | .encoder => Gen.encoders.map (·.names)
-  | .store => Gen.stores.map (·.names)
-
-/-- The names that are there when a script begins. Random numbers have brought those of two kinds by then: Node asks for some before it does anything else with the library, and they come from a generator over a cipher. -/
-def Names.first : Names := { Gen.known.foldl (fun own (_, names) => own.add names) ({} : Names) with brought := [.generator, .cipher] }
-
-def Names.bring (own : Names) (kind : Kind) : Names :=
-  if own.brought.contains kind then own else { (namesOf kind).foldl Names.add own with brought := kind :: own.brought }
+/-! ## Algorithms by their names (`crypto(7)`, "ALGORITHM FETCHING"; `NodeHost.Openssl.Names`) -/
 
 def names : M Names := return ((← library).names).getD .first
 /-- The names with those of a kind. -/
@@ -307,30 +254,16 @@ def fetch (kind : Kind) (name : String) (query : Option String) : M (Option Nat)
   if found.isNone then raise ofDigests unsupportedReason s!"Global default library context, Algorithm ({name} : {n}), Properties ({query.getD "<null>"})"
   return found
 
-/-- The algorithms of a kind by the numbers of their names, in which order `EVP_MD_do_all_provided()` and its like go over them: each with its place in the list of its kind. -/
-def inOrder (kind : Kind) : M (List Nat) := do
-  let names ← bring kind
-  let all := (namesOf kind).zipIdx.map fun (own, i) => (names.number (own.headD ""), i)
-  return (all.mergeSort fun a b => a.1 ≤ b.1).map (·.2)
+/-- The algorithms of a kind in the order of `EVP_MD_do_all_provided(3)` and its like. -/
+def inOrder (kind : Kind) : M (List Nat) := return (← bring kind).inOrder kind
 
-/-- What one of the older names leads to, in a list of them: `EVP_get_digestbyname()` and its like. First the name itself counts, and when nothing has it, the kind brings its names and all names with the same number count. -/
-def olderBy {α : Type} (all : List (Gen.Older α)) (places : Std.HashMap String Nat) (kind : Kind) (name : String) : M (Option Nat) := do
-  let direct (name : String) : Option Nat := places[key name]?.bind (follow all.length)
-  if let some i := direct name then return some i
-  let names ← bring kind
-  match names.number name with
-  | 0 => return none
-  | n + 1 => return ((names.all[n]?).getD []).findSome? direct
-where
-  /-- From another name to the algorithm. -/
-  follow : Nat → Nat → Option Nat
-    | 0, _ => none
-    | fuel + 1, i => do match (← all[i]?).leads with
-      | .own _ => some i
-      | .alias to_ _ => follow fuel (← places[key to_]?)
-
-/-- Where each older name is in its list. The last one is an algorithm without a name. -/
-def placesOf {α : Type} (all : List (Gen.Older α)) : Std.HashMap String Nat := byName (all.zipIdx.filterMap fun (own, i) => if own.name.isEmpty then none else some (own.name, i))
+/-- `EVP_get_digestbyname()` and its like: the place of an older method, for which `EVP_MD_fetch(3)` says what they do. First the name itself counts. When nothing has it, all names with the same number do, and a name that nobody knows
+makes the kind bring its names ([`crypto/evp/names.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/names.c)). -/
+def olderBy (kind : Kind) (places : Std.HashMap String (Nat ⊕ String)) (name : String) : M (Option Nat) := do
+  if let some i := placeBy places name then return some i
+  let known ← names
+  let known ← if known.number name = 0 then bring kind else pure known
+  return (known.named (known.number name)).findSome? (placeBy places)
 
 /-! ## Memory (`OPENSSL_malloc(3)`): none for no bytes, as in the release -/
 

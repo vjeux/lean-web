@@ -1,5 +1,5 @@
-// What the OpenSSL in the pinned Node says of itself by its public functions: each object, each algorithm with its names and numbers, each text of an error, each curve and each cipher suite. A line has its parts with
-// a tab between them, and a list its elements with `|`. `cargo run -p node-source -- openssl` writes what comes out to `spec-data/openssl/`, and `the_release_says_this_of_openssl` of this crate holds the file to it.
+// What the OpenSSL in the pinned Node says of itself by its public functions: each object, each algorithm with its names and numbers, each text of an error, and each curve. A line has its parts with a tab between them, and a
+// list its elements with `|`. In Lean all of this is from OpenSSL's own files, and `cargo run -p node-source -- openssl` makes a test of these lines that holds it to them (`lean/NodeHost/Calls/NamesTest.lean`).
 
 #include <openssl/decoder.h>
 #include <openssl/ec.h>
@@ -9,7 +9,6 @@
 #include <openssl/kdf.h>
 #include <openssl/objects.h>
 #include <openssl/params.h>
-#include <openssl/ssl.h>
 #include <openssl/store.h>
 #include <openssl/x509_vfy.h>
 
@@ -90,6 +89,13 @@ void AtFirst() {
   }
   EVP_MD_do_all_sorted([](const EVP_MD*, const char* from, const char*, void*) { Keep(from, nullptr); }, nullptr);
   EVP_CIPHER_do_all_sorted([](const EVP_CIPHER*, const char* from, const char*, void*) { Keep(from, nullptr); }, nullptr);
+  // The names of keys in PEM, and one more that the library knows.
+  for (int i = 0; i < EVP_PKEY_asn1_get_count(); i++) {
+    const char* name = nullptr;
+    EVP_PKEY_asn1_get0_info(nullptr, nullptr, nullptr, nullptr, &name, EVP_PKEY_asn1_get0(i));
+    Keep(name, nullptr);
+  }
+  Keep("DHX", nullptr);
   // A program has used these two before its first script: the one makes its random numbers by the other.
   EVP_RAND_do_all_provided(nullptr, [](EVP_RAND* own, void*) { EVP_RAND_names_do_all(own, Keep, nullptr); }, nullptr);
   EVP_CIPHER_do_all_provided(nullptr, [](EVP_CIPHER* own, void*) { EVP_CIPHER_names_do_all(own, Keep, nullptr); }, nullptr);
@@ -178,9 +184,7 @@ void Provided() {
     Parameters(EVP_CIPHER_settable_ctx_params(own));
   });
   Kind<EVP_MAC>("provided-mac", EVP_MAC_do_all_provided, EVP_MAC_names_do_all, [](EVP_MAC* own) {
-    EVP_MAC_CTX* context = EVP_MAC_CTX_new(own);
-    printf("\t%s\t%zu", Text(EVP_MAC_get0_name(own)), EVP_MAC_CTX_get_mac_size(context));
-    EVP_MAC_CTX_free(context);
+    printf("\t%s", Text(EVP_MAC_get0_name(own)));
     Parameters(EVP_MAC_settable_ctx_params(own));
   });
   Kind<EVP_KDF>("provided-kdf", EVP_KDF_do_all_provided, EVP_KDF_names_do_all, [](EVP_KDF* own) {
@@ -221,7 +225,8 @@ void Provided() {
     printf("\t%s", Text(OSSL_ENCODER_get0_properties(own)));
     Parameters(OSSL_ENCODER_settable_ctx_params(own));
   });
-  Kind<OSSL_STORE_LOADER>("provided-store", OSSL_STORE_LOADER_do_all_provided, OSSL_STORE_LOADER_names_do_all, [](OSSL_STORE_LOADER* own) { printf("\t%s\t", Text(OSSL_STORE_LOADER_get0_properties(own))); });
+  // No function asks a store for its parameters.
+  Kind<OSSL_STORE_LOADER>("provided-store", OSSL_STORE_LOADER_do_all_provided, OSSL_STORE_LOADER_names_do_all, [](OSSL_STORE_LOADER* own) { printf("\t%s", Text(OSSL_STORE_LOADER_get0_properties(own))); });
 }
 
 // A reason that every part knows comes with the same text from each: it stands here once, for the part 0.
@@ -253,36 +258,15 @@ void Curves() {
   EC_builtin_curve* curves = static_cast<EC_builtin_curve*>(malloc(all * sizeof(EC_builtin_curve)));
   EC_get_builtin_curves(curves, all);
   for (size_t i = 0; i < all; i++) {
-    EC_GROUP* group = EC_GROUP_new_by_curve_name(curves[i].nid);
     printf("curve\t%d\t", curves[i].nid);
     // A comment can have more than a line, and begin one with a tab: both stand here in words.
     for (const char* c = Text(curves[i].comment); *c != 0; c++) {
       const char own[] = {*c, 0};
       printf("%s", *c == '\n' ? "\\n" : *c == '\t' ? "\\t" : own);
     }
-    printf("\t%s\t%d\t%d\t%d\n", Text(EC_curve_nid2nist(curves[i].nid)), EC_GROUP_get_degree(group), EC_GROUP_order_bits(group), EC_GROUP_get_asn1_flag(group));
-    EC_GROUP_free(group);
+    printf("\t%s\n", Text(EC_curve_nid2nist(curves[i].nid)));
   }
   free(curves);
-}
-
-// The cipher suites of TLS: first those that a context has by itself, in its order, and then all.
-void Suites() {
-  SSL_CTX* context = SSL_CTX_new(TLS_method());
-  for (const char* what : {"suite-by-itself", "suite"}) {
-    STACK_OF(SSL_CIPHER)* all = SSL_CTX_get_ciphers(context);
-    for (int i = 0; i < sk_SSL_CIPHER_num(all); i++) {
-      const SSL_CIPHER* own = sk_SSL_CIPHER_value(all, i);
-      int room = 0;
-      const int bits = SSL_CIPHER_get_bits(own, &room);
-      printf("%s\t%x\t%s\t%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\n", what, SSL_CIPHER_get_protocol_id(own), SSL_CIPHER_get_name(own), SSL_CIPHER_standard_name(own), SSL_CIPHER_get_version(own), bits, room,
-             SSL_CIPHER_get_kx_nid(own), SSL_CIPHER_get_auth_nid(own), SSL_CIPHER_get_cipher_nid(own), SSL_CIPHER_get_digest_nid(own));
-    }
-    SSL_CTX_set_security_level(context, 0);
-    SSL_CTX_set_ciphersuites(context, "TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256:TLS_AES_128_CCM_SHA256:TLS_AES_128_CCM_8_SHA256");
-    SSL_CTX_set_cipher_list(context, "ALL:COMPLEMENTOFALL:@SECLEVEL=0");
-  }
-  SSL_CTX_free(context);
 }
 
 }  // namespace
@@ -294,6 +278,5 @@ void calls() {
   Provided();
   Errors();
   Curves();
-  Suites();
   ERR_clear_error();
 }

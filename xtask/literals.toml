@@ -369,11 +369,6 @@
 "4943435f50524f46494c4500" = "T.872 §6.5.2: ICC_PROFILE in ASCII with a zero behind it"
 "8040201008040201" = "FIPS 204, algorithm 41: how far apart the numbers are that each layer of NTT joins, half as far as in the one before it"
 
-# A file of ours with what a program gives to who asks it: for the library in a directory, and with the test that asks the program again.
-[answers."spec-data/openssl/3.5.10/names.txt"]
-library = "lean/NodeHost/"
-test = "the_release_says_this_of_openssl"
-why = "the names, numbers and texts that the OpenSSL in the pinned Node says of itself, asked by its public functions (`crates/node-source/tests/openssl/names.cc`)"
 
 [suites.brotli]
 modules = ["lean/NodeHost/Gen/OpensslNames.lean", "lean/NodeProgram/Gen/Variables*.lean", "subprojects/compression/lean/Compression/Encoders/Given.lean", "subprojects/compression/lean/Compression/Run/Main.lean", "subprojects/net/lean/Net/Gen/Tls/Tls.lean"]

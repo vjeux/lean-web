@@ -588,7 +588,9 @@ version = "0.0.0"
 dependencies = [
  "anyhow",
  "generated",
+ "node-source",
  "notation",
+ "versions",
 ]
 
 [[package]]
