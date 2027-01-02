@@ -163,7 +163,7 @@ structure Arrived where
   seen : Ranges := {}
   /-- Those that still have to stand in an ACK frame. -/
   pending : Ranges := {}
-  /-- "Receivers can discard all ACK Ranges, but they MUST retain the largest packet number that has been successfully processed, as that is used to recover packet numbers from subsequent packets; see Section 17.1" (RFC 9000, 13.2.3), and when it came. -/
+  /-- The largest number, and when its packet came. "Receivers can discard all ACK Ranges, but they MUST retain the largest packet number that has been successfully processed, as that is used to recover packet numbers from subsequent packets; see Section 17.1" (RFC 9000, 13.2.3), and when it came. -/
   largest : Option (Nat × Nat) := none
   /-- The largest one that had to be acknowledged. -/
   largestEliciting : Option Nat := none
@@ -192,15 +192,17 @@ It waits for nothing when something looks lost: "In order to assist loss detecti
 and "Similarly, packets marked with the ECN Congestion Experienced (CE) codepoint in the IP header SHOULD be acknowledged immediately, to reduce the peer's response time to congestion events" (RFC 9000, 13.2.1).
 
 A packet that doesn't have to be acknowledged changes no time: "An endpoint MUST NOT send a non-ack-eliciting packet in response to a non-ack-eliciting packet, even if there are packet gaps that precede the received packet" (RFC 9000, 13.2.1). "Packets that are not ack-eliciting are only
-acknowledged when an ACK frame is sent for other reasons" (RFC 9000, 13.2). -/
-def take (own : Arrived) (choices : AckChoices) (number : Nat) (isEliciting : Bool) (codepoint : Codepoint) (delay now : Nat) : Arrived :=
+acknowledged when an ACK frame is sent for other reasons" (RFC 9000, 13.2).
+
+`cameAt` is when its datagram came, which is before `now` for a packet that has waited for its keys. The delay that the peer hears counts from then: "However, endpoints SHOULD include buffering delays caused by unavailability of decryption keys, since these delays can be large and are likely to be non-repeating" (RFC 9000, 13.2.5). -/
+def take (own : Arrived) (choices : AckChoices) (number : Nat) (isEliciting : Bool) (codepoint : Codepoint) (delay now : Nat) (cameAt : Nat := now) : Arrived :=
   let isLate := own.largestEliciting.any (number < ·)
   let isBehindGap := own.largestEliciting.any fun largest => largest + 1 < number && own.seen.reach (largest + 1) < number
   let waiting := own.waiting + 1
   let isNow := isLate || isBehindGap || codepoint == .ce || choices.every ≤ waiting
   let own := { own with
     seen := (own.seen.add number (number + 1)).fill (8 * choices.mostRanges), pending := (own.pending.add number (number + 1)).latest choices.mostRanges
-    largest := if own.largest.any (number < ·.1) then own.largest else some (number, now), counts := own.counts.add codepoint }
+    largest := if own.largest.any (number < ·.1) then own.largest else some (number, cameAt), counts := own.counts.add codepoint }
   if !isEliciting then own
   else { own with
     largestEliciting := some (max number (own.largestEliciting.getD 0)), waiting

@@ -50,6 +50,8 @@ deriving DecidableEq
 structure HandshakeChoices where
   /-- How many bytes of CRYPTO frames wait at most for those before them: "Implementations MUST support buffering at least 4096 bytes of data received in out-of-order CRYPTO frames. Endpoints MAY choose to allow more data to be buffered during the handshake" (RFC 9000, 7.5). -/
   mostBuffered : Nat := 65536
+  /-- How many it may be until the handshake is complete, where that is more: "If an endpoint's buffer is exceeded during the handshake, it can expand its buffer temporarily to complete the handshake" (RFC 9000, 7.5). Here it has all of that room from the beginning. -/
+  mostInHandshake : Nat := 65536
   /-- Whether more than that behind the handshake is thrown away, and all that follows it, where else the connection ends: "Once the handshake completes, if an endpoint is unable to buffer all data in a CRYPTO frame, it MAY discard that CRYPTO frame and all CRYPTO frames received in the future, or it MAY close the connection with a CRYPTO_BUFFER_EXCEEDED error code" (RFC 9000, 7.5). Its packet counts as one that came: "Packets containing discarded CRYPTO frames MUST be acknowledged because the packet has been received and processed by the transport even though the CRYPTO frame was discarded" (RFC 9000, 7.5). -/
   dropsLate : Bool := false
   /-- Whether the peer hears only that the handshake has failed: "QUIC permits the use of a generic code in place of a specific error code; see Section 11 of [QUIC-TRANSPORT]. For TLS alerts, this includes replacing any alert with a generic alert, such as handshake_failure (0x0128 in QUIC). Endpoints MAY use a generic error code to avoid possibly exposing confidential information" (RFC 9001, 4.8). -/
@@ -312,7 +314,7 @@ def deliver (now : Nat) : (fuel : Nat) → Handshake → List HandshakeEvent →
 * "* If the packet is from a new encryption level, it is saved for later processing by TLS" (RFC 9001, 4.1.3).
 
 "The largest offset delivered on a stream -- the sum of the offset and data length -- cannot exceed 2^62-1. Receipt of a frame that exceeds this limit MUST be treated as a connection error of type FRAME_ENCODING_ERROR or CRYPTO_BUFFER_EXCEEDED" (RFC 9000, 19.6). "QUIC does not provide any means of flow control for CRYPTO frames; see Section 7.5 of [QUIC-TRANSPORT]" (RFC 9001, 4.1.3), so what waits has a limit of its own: "If an endpoint does not expand
-its buffer, it MUST close the connection with a CRYPTO_BUFFER_EXCEEDED error code" (RFC 9000, 7.5), also behind the handshake. -/
+its buffer, it MUST close the connection with a CRYPTO_BUFFER_EXCEEDED error code" (RFC 9000, 7.5), also behind the handshake, where the room can be less than in it. -/
 def receive (own : Handshake) (space : NumberSpace) (place : Nat) (data : Bytes) (now : Nat) : HandshakeStep := do
   let stop := place + data.size
   if 2 ^ 62 ≤ stop then throw ErrorCode.FRAME_ENCODING_ERROR
@@ -322,7 +324,8 @@ def receive (own : Handshake) (space : NumberSpace) (place : Nat) (data : Bytes)
     if one.pieces.start < stop then throw ErrorCode.PROTOCOL_VIOLATION
     return (own, [])
   let pieces := one.pieces.add place data
-  if own.choices.mostBuffered < pieces.size - pieces.ready then
+  let most := if own.isComplete then own.choices.mostBuffered else max own.choices.mostBuffered own.choices.mostInHandshake
+  if most < pieces.size - pieces.ready then
     if own.isComplete && own.choices.dropsLate then return ({ own with isDeaf := true }, [])
     throw ErrorCode.CRYPTO_BUFFER_EXCEEDED
   let own := { own with streams := own.streams.set space { one with pieces } }

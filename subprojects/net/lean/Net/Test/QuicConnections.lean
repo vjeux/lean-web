@@ -20,6 +20,23 @@ def asks (ways : Ways) (size : Nat := 20000) (after : Nat := 200000) (until' : N
 def isWell (size : Nat) (own : World) : Bool :=
   own.shown == (["complete", "confirmed"], ["complete", "confirmed"]) && own.got true 0 == some (data size) && own.got false 0 == some (data size) && own.client.streams.all.isEmpty && own.server.any (·.streams.all.isEmpty)
 
+/-! ## Suites -/
+
+/-- spec 069 FR9: whole connections with each suite of QUIC, which both ends have for themselves, and none with the one whose tag is short: no client offers it there, and a server passes over it in a ClientHello and takes another one (RFC 9001, 5.3). -/
+def suites_of_connections : Bool :=
+  let of (suites : List Tls.CipherSuite) : Option Bool := do
+    let ways : Ways := { service := { suites } }
+    let own ← begin ways {} .one { offer with suites }
+    return isWell 20000 (asks ways (own := own))
+  let names (suites : List Tls.CipherSuite) : Option (List String × Option Nat) := do
+    let ways : Ways := { service := { suites := [.TLS_AES_256_GCM_SHA384] } }
+    let own := (← begin ways {} .one { offer with suites }).run ways 1000000
+    return (own.shown.1, own.client.handshake.application.map (·.write.suite.mostPackets))
+  [Tls.CipherSuite.TLS_AES_128_GCM_SHA256, .TLS_AES_256_GCM_SHA384, .TLS_CHACHA20_POLY1305_SHA256, .TLS_AES_128_CCM_SHA256].all (fun suite => of [suite] == some true) &&
+    of [.TLS_AES_128_CCM_8_SHA256] == none && of [.TLS_AES_128_CCM_SHA256, .TLS_AES_128_CCM_8_SHA256] == none && names [.TLS_AES_128_CCM_SHA256, .TLS_AES_256_GCM_SHA384] == some (["complete", "confirmed"], some (2 ^ 23))
+
+#guard suites_of_connections
+
 /-! ## Versions -/
 
 /-- spec 069 FR9: a client that begins with version 1 and speaks version 2 too: a server that speaks both goes on with the one that it likes best, and both have that; a server with version 1 alone stays there; and the other way round (RFC 9368, 2.3; RFC 9369, 4.1). -/
@@ -181,6 +198,34 @@ def protocols_of_connections : Bool :=
 
 #guard protocols_of_connections
 
+/-- spec 069 FR9: how many bytes of the handshake wait for those before them: until it is complete as many as were said for that time, and behind it as many as else (RFC 9000, 7.5). -/
+def bytes_of_handshakes_that_wait : Bool :=
+  let ways : Ways := { choices := { handshake := { mostBuffered := 5000, mostInHandshake := 9000 } } }
+  (begin ways |>.map fun own =>
+    let hears (own : Handshake) (space : NumberSpace) (size : Nat) : Option Nat := match own.receive space ((own.streams.get space).pieces.start + 1) (data size) 1 with
+      | .ok _ => none
+      | .error why => some why
+    let begun := own.client.handshake
+    let done := (own.run ways 1000000).client.handshake
+    done.isComplete && !begun.isComplete && [5001, 9000].all (fun size => (hears begun .initial size).isNone) && hears begun .initial 9001 == some ErrorCode.CRYPTO_BUFFER_EXCEEDED &&
+      (hears done .application 5000).isNone && hears done .application 5001 == some ErrorCode.CRYPTO_BUFFER_EXCEEDED).getD false
+
+#guard bytes_of_handshakes_that_wait
+
+/-- spec 069 FR9: packets of the server that came before the client had their keys: what it says of their delay counts from when they came (RFC 9000, 13.2.5). -/
+def packets_that_waited_for_keys : Bool :=
+  -- The server's first datagram takes 30 ms longer than what it writes next, so that this overtakes its handshake.
+  let ways : Ways := { network := fun number toServer bytes => [(if !toServer && number = 0 then 30000 else 0, bytes)] }
+  (begin ways |>.map fun own =>
+    let begun := (own.run ways 10000).flush ways true 60
+    let wrote := { begun with server := begun.server.map fun (own : Connection) => let (id, own) := own.openStream true; own.write (id.getD 99) (data 50) true }
+    let early := wrote.run ways 20000
+    let done := early.run ways 50000
+    !early.client.handshake.isComplete && early.client.stored.map (fun (one : Stored) => one.receivedAt) == [20000] && done.client.handshake.isComplete && done.client.stored.isEmpty &&
+      done.got false 3 == some (data 50) && done.client.arrived.application.largest.map (·.2) == some 20000).getD false
+
+#guard packets_that_waited_for_keys
+
 /-! ## Paths -/
 
 /-- spec 069 FR9: a client comes from another place without knowing it: the server sends there, asks both places, and both ends go on; and until the answer it sends at most three times what came, so that its first question there is a small datagram, and a second one of 1,200 bytes follows (RFC 9000, 8.2.1 and 9.3). -/
@@ -195,6 +240,37 @@ def client_that_was_moved : Bool :=
       more.got false 4 == some (data 30000)).getD false
 
 #guard client_that_was_moved
+
+/-- All that happens until the server is as is asked for, or up to a time. -/
+def World.turns (own : World) (isThere : Connection → Bool) (ways : Ways) (until' : Nat) : (fuel : Nat := 2000) → World
+  | 0 => own
+  | fuel + 1 => if own.server.any isThere then own else match own.turn ways until' with
+    | some next => World.turns next isThere ways until' fuel
+    | none => own
+
+/-- spec 069 FR9: somebody sends a datagram of the client once more, from another place, before the client's own one comes. The server goes there, and nobody answers; so it goes back, and has the round trips and the window again that it knew there. A server that doesn't keep them begins anew (RFC 9000, 9.3 and 9.3.3). -/
+def client_that_was_not_moved : Bool :=
+  [true, false].all fun remembers =>
+    let ways : Ways := { choices := { recovery := { remembersPaths := remembers } } }
+    (begin ways |>.map fun own =>
+      -- The server has sent something, and so its window is larger than at the beginning.
+      let before := ((own.run ways 300000).ask (data 30000)).run ways 2000000
+      let asked := (before.ask (data 100)).flush ways false 60
+      let copied := { asked with flying := (asked.flying.map fun (one : Flying) => { one with path := 1, at' := one.at' - 1 }) ++ asked.flying }
+      -- All that goes to the other place is lost.
+      let there := copied.run ways (copied.now + 15000)
+      let back := there.run ways 9000000
+      let rtt (own : World) : Nat := (own.server.map (·.recovery.rtt.smoothed_rtt)).getD 0
+      let window (own : World) : Nat := (own.server.map (·.recovery.congestion.congestion_window)).getD 0
+      let size (own : World) : Nat := ((own.server.bind (·.paths.path? 0)).map (·.sizes.size)).getD 0
+      -- How large a datagram may be is known there, too: who goes back has no need to look for it again.
+      let atOnce := World.turns there (fun (own : Connection) => own.paths.active == 0) ways 9000000
+      there.server.any (·.paths.active == 1) && rtt there == kInitialRtt && window there < window before && back.server.any (·.paths.active == 0) && back.got false 4 == some (data 100) &&
+        back.shown.2.drop 2 == ["moved 1", "path 0 true", "moved 0", "path 1 false"] && rtt back == 20000 &&
+        1400 < size before && size atOnce == (if remembers then size before else 1200) &&
+        (if remembers then window before ≤ window back else window back < window before)).getD false
+
+#guard client_that_was_not_moved
 
 /-- spec 069 FR9: the same where an answer takes 3.2 seconds, which is longer than three times the first time of a probe: the server waits for it and never goes back, also when the first large datagrams on the new path are lost (RFC 9000, 8.2.4). -/
 def client_that_was_moved_far_away : Bool :=

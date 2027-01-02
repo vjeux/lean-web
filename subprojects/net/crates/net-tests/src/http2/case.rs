@@ -602,7 +602,8 @@ impl Case {
             || self.steps.iter().any(|step| matches!(step, Step::Frames(all) if all.iter().any(is_cut)))
     }
 
-    /// Whether a frame is wrong in two ways: too short for its priority, and too long in its padding. Which one a client names is its own choice.
+    /// Whether a frame is wrong in two ways, for which one a client names is its own choice: too short for its priority, and too long in its padding; or the first one of all, which is no beginning since it acknowledges settings, and
+    /// has something in it.
     pub fn is_twice_wrong(&self) -> bool {
         let is_twice = |own: &Frame| {
             own.kind == HEADERS
@@ -610,7 +611,11 @@ impl Case {
                 && own.flags & PRIORITIZED != 0
                 && own.payload.len() < 6
         };
-        self.steps.iter().any(|step| matches!(step, Step::Frames(all) if all.iter().any(is_twice)))
+        let of = |step: &Step| if let Step::Frames(all) = step { all.clone() } else { Vec::new() };
+        let frames: Vec<Frame> = self.steps.iter().flat_map(of).collect();
+        let is_no_beginning =
+            |own: &Frame| own.kind == SETTINGS && own.flags & ACK != 0 && !own.payload.is_empty();
+        frames.first().is_some_and(is_no_beginning) || frames.iter().any(is_twice)
     }
 
     /// Whether something else stands behind a part of a block than the next one, or there are so many parts that Node takes no more, nine behind the first one.

@@ -1,4 +1,5 @@
 import Crypto.Cipher.Aes
+import Crypto.Cipher.Ccm
 import Crypto.Cipher.ChaCha20Poly1305
 import Crypto.Cipher.Gcm
 import Crypto.Kdf.Hkdf
@@ -56,12 +57,19 @@ structure Suite where
   aead : (key : Bytes) → Option Aead
   /-- How many records one key may protect: "For AES-GCM, up to 2^24.5 full-size records (about 24 million) may be encrypted
   under a given set of keys", and with ChaCha20 and Poly1305 "the record sequence number would wrap before the safety limit is
-  reached" (RFC 9846, 5.5). -/
+  reached" (RFC 9846, 5.5). Of CCM that text says nothing. The one for datagrams does: "[TLS13] does not specify a limit for
+  AEAD_AES_128_CCM, but the analysis in Appendix B shows that a limit of 2^23 packets can be used to obtain the same confidentiality
+  protection as the limits specified in TLS" (RFC 9147, 4.5.3), which are of no more bytes than a record of TLS has. -/
   mostRecords : Nat
 
 /-- AES in Galois/Counter Mode under a key. -/
 def aesGcm (key : Bytes) : Option Aead :=
   (Aes.withKey key).map Gcm.aead
+
+/-- AES in Counter with CBC-MAC mode under a key, with a tag of so many bytes: 16 are AEAD_AES_128_CCM, and 8 are
+AEAD_AES_128_CCM_8 (see RFC 9846, B.4). -/
+def aesCcm (tag : Nat) (key : Bytes) : Option Aead :=
+  (Aes.withKey key).map fun cipher => Ccm.aead cipher 12 tag
 
 /-- ChaCha20 with Poly1305 under a key of 32 bytes. -/
 def chaCha20Poly1305 (key : Bytes) : Option Aead :=
@@ -69,14 +77,22 @@ def chaCha20Poly1305 (key : Bytes) : Option Aead :=
 
 /-- The suites that a client of TLS 1.3 has here, with the labels of what carries it: "A TLS-compliant application MUST
 implement the TLS_AES_128_GCM_SHA256 [GCM] cipher suite and SHOULD implement the TLS_AES_256_GCM_SHA384 [GCM] and
-TLS_CHACHA20_POLY1305_SHA256 [RFC8439] cipher suites" (RFC 9846, 9.1). Those with CCM are in no browser, and no suite of TLS 1.2
-is one of TLS 1.3: "cipher suites for TLS 1.2 and lower cannot be used with TLS 1.3" (RFC 9846, B.4). -/
+TLS_CHACHA20_POLY1305_SHA256 [RFC8439] cipher suites" (RFC 9846, 9.1). The two with CCM are the others that the table has (RFC 9846, B.4).
+No list here names them unless somebody asks. No suite of TLS 1.2 is one of TLS 1.3: "cipher suites for TLS 1.2 and lower cannot be used
+with TLS 1.3" (RFC 9846, B.4).
+
+The one with a tag of 8 bytes is for records over a stream alone: "TLS_AES_128_CCM_8_SHA256 MUST NOT be used in DTLS without additional
+safeguards against forgery" (RFC 9147, 4.5.3), of which there are none here, and "QUIC can use any of the cipher suites defined in [TLS13]
+with the exception of TLS_AES_128_CCM_8_SHA256" (RFC 9001, 5.3). -/
 def Suite.of (suite : Tls.CipherSuite) (carrier : Carrier := .records) : Option Suite :=
   let (sha256, sha384) := (carrier.kdf .sha256, carrier.kdf .sha384)
   match suite with
   | .TLS_AES_128_GCM_SHA256 => some { hash := sha256, keySize := 16, aead := aesGcm, mostRecords := 23726566 }
   | .TLS_AES_256_GCM_SHA384 => some { hash := sha384, keySize := 32, aead := aesGcm, mostRecords := 23726566 }
   | .TLS_CHACHA20_POLY1305_SHA256 => some { hash := sha256, keySize := 32, aead := chaCha20Poly1305, mostRecords := 2 ^ 64 }
+  | .TLS_AES_128_CCM_SHA256 => some { hash := sha256, keySize := 16, aead := aesCcm 16, mostRecords := 2 ^ 23 }
+  | .TLS_AES_128_CCM_8_SHA256 =>
+    if carrier == .records then some { hash := sha256, keySize := 16, aead := aesCcm 8, mostRecords := 2 ^ 23 } else none
   | _ => none
 
 /-! ## The transcript -/

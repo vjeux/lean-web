@@ -48,9 +48,7 @@ def Server.agreed (own : Server) (exchange : ClientKeyExchange) : Except Failure
       if 1 < y && y < p - 1 then .ok (numberBytes (Nat.powMod y (toNatBE random) p)) else .error .handshake_failure
     | _ => .error .internal_error
   | .ec_diffie_hellman theirs, some (group, random) =>
-    match Tls13.agree group random theirs.ecdh_Yc.point with
-    | some secret => .ok secret
-    | none => .error .illegal_parameter
+    Tls13.agree group random theirs.ecdh_Yc.point
   | _, _ => .error .illegal_parameter
 
 /-- The ClientKeyExchange: the master secret comes out of it, the extended one over all messages up to this one (RFC 7627, 4), and the premaster

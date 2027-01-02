@@ -179,7 +179,7 @@ def agreeOnCurve (groups : List Tls.NamedGroup) (chance : Chance) (params : Serv
   if !groups.contains group || !isCurve then throw .illegal_parameter
   let random := chance.share group
   let some own := Tls13.offer group random | throw .internal_error
-  let some secret := Tls13.agree group random params.public.point | throw .illegal_parameter
+  let secret ← Tls13.agree group random params.public.point
   return (.ec_diffie_hellman { ecdh_Yc := { point := own.key_exchange } }, secret)
 
 /-- Over a finite field with the server's parameters: "the client should verify that the DH group is of suitable size as defined

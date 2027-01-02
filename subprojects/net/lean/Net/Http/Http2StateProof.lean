@@ -948,7 +948,7 @@ theorem Connection.takeFields_closedMono (c : Connection) (id : Nat) (fields : F
     · simp only [h1, ↓reduceIte]
       exact Connection.failed_closedMono c (.stream id ErrorCode.REFUSED_STREAM)
     · simp only [h1, Bool.false_eq_true, ↓reduceIte]
-      by_cases h2 : c.ours.maxHeaderListSize.any (· < listSize fields)
+      by_cases h2 : c.ours.maxHeaderListSize.any (· < listSize fields) || c.choices.mostFields.any (· < listSize fields)
       · simp only [h2, ↓reduceIte]
         exact Connection.reset_closedMono c id ErrorCode.CANCEL
       · simp only [h2, Bool.false_eq_true, ↓reduceIte]

@@ -580,7 +580,7 @@
   The next packet that contains an acknowledgment will cause the key update
 6.2/15 reader
   This indicates that a peer has received and acknowledged a packet that
-6.3/2 Net.Quic.KeyPhases.take
+6.3/2 reader
   Endpoints can use randomized packet protection keys in place of discarded
 6.3/3 reader
   Using randomized keys ensures that attempting to remove packet protection
@@ -822,9 +822,9 @@
   Similarly, guesses for the packet number length can be tried and exposed.
 9.5/3 reader
   If the recipient of a packet discards packets with duplicate packet
-9.5/4 Net.Quic.KeyPhases.take
+9.5/4 out how long something takes is not part of what a program does
   For authentication to be free from side channels, the entire process of
-9.5/5 Net.Quic.PacketKeys.seal
+9.5/5 out how long something takes is not part of what a program does
   For the sending of packets, construction and protection of packet
 9.5/6 reader
   During a key update, the time taken to generate new keys could reveal

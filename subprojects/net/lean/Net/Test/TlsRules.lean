@@ -53,7 +53,10 @@ def offers : Bool :=
                versions := [0x0304, 0x0303] }.isValid &&
     !{ own with suites := [.TLS_RSA_WITH_AES_128_CBC_SHA, .TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256], versions :=
                 [0x0304, 0x0303] }.isValid &&
-    !{ own with suites := [.TLS_AES_128_CCM_SHA256] }.isValid &&
+    { own with suites := [.TLS_AES_128_CCM_SHA256, .TLS_AES_128_CCM_8_SHA256] }.isValid &&
+    -- The short tag is for records alone (RFC 9001, 5.3; RFC 9147, 4.5.3).
+    [Carrier.quic, .datagrams].all (fun carrier => (Suite.of .TLS_AES_128_CCM_SHA256 carrier).isSome && (Suite.of .TLS_AES_128_CCM_8_SHA256 carrier).isNone) &&
+    !{ own with suites := [.TLS_SM4_GCM_SM3] }.isValid &&
   -- Versions (E.5), and extensions that may not be there: a cookie (4.3.2), `truncated_hmac` (E.5), one twice (4.3),
   -- `trusted_ca_keys` (4.3.4).
   !{ own with versions := [0x0304, 0x0302] }.isValid && !{ own with others := [extension .cookie (hex "0001 00")] }.isValid &&
@@ -423,6 +426,18 @@ def limits_of_records : Bool :=
 
 #guard limits_of_records
 
+/-- spec 069 FR10: what the suites of TLS 1.3 put around a content, and how many full records there are for one key (RFC 9846, 5.5 and B.4): a tag of 16 bytes, or of 8 where the name says it, and for CCM 2^23
+records, which RFC 9147, 4.5.3 has. -/
+def sizes_and_limits_of_suites : Bool :=
+  let of (suite : Tls.CipherSuite) : Option (Nat × Nat) := do
+    let own ← Direction.of (← Suite.of suite) ⟨Array.replicate 48 1⟩
+    let (_, sealed) ← own.seal .application_data "abc".toUTF8
+    return (sealed.size - 5 - 3 - 1, own.suite.mostRecords)
+  [Tls.CipherSuite.TLS_AES_128_GCM_SHA256, .TLS_AES_256_GCM_SHA384, .TLS_CHACHA20_POLY1305_SHA256, .TLS_AES_128_CCM_SHA256, .TLS_AES_128_CCM_8_SHA256].map of ==
+    [some (16, 23726566), some (16, 23726566), some (16, 2 ^ 64), some (16, 2 ^ 23), some (8, 2 ^ 23)]
+
+#guard sizes_and_limits_of_suites
+
 /-- spec 069 FR10: how many bytes a protected record has at most by the extensions of both sides: `record_size_limit` in each
 direction by itself (RFC 8449, 4) and never more than 2^14 + 1, and `max_fragment_length` in both, with the type and the padding
 in it (RFC 6066, 4; 5.4). What is longer goes out in several records, and one that comes is an overflow (6.2). -/
@@ -600,18 +615,30 @@ def secrets_of_groups : Bool :=
     let theirs : Bytes := ⟨(Array.range (randomSize false group)).map fun i => (i * 5 + 3).toUInt8⟩
     let share ← offer group ours
     let (answer, secret) ← respond group theirs share.key_exchange
-    return (← agree group ours answer.key_exchange) == secret && secret.size = size) == some true
+    return (← (agree group ours answer.key_exchange).toOption) == secret && secret.size = size) == some true
+  let fails (group : Tls.NamedGroup) (own share : Bytes) : Option Tls.AlertDescription :=
+    match agree group own share with | .ok _ => none | .error why => some why
   same .x25519 32 && same .x448 56 && same .secp256r1 32 && same .secp384r1 48 && same .secp521r1 66 && same .ffdhe2048 256 &&
     same .X25519MLKEM768 64 &&
     same .SecP256r1MLKEM768 64 && same .SecP384r1MLKEM1024 80 &&
   (let own : Bytes := ⟨Array.replicate 256 1⟩
    let prime := (finiteFields.lookup "ffdhe2048").elim 0 (·.2.2)
-   [0, 1, prime - 1, prime].all (fun n => (agree .ffdhe2048 own (Crypto.ofNatBE 256 n)).isNone) &&
-     (agree .ffdhe2048 own (Crypto.ofNatBE 256 2)).isSome &&
-     (agree .ffdhe2048 own (Crypto.ofNatBE 255 2)).isNone) &&
-  (agree .secp256r1 ⟨Array.replicate 32 1⟩ (hex "04" ++ ⟨Array.replicate 64 1⟩)).isNone &&
-    (agree .x25519 ⟨Array.replicate 32 1⟩ ⟨Array.replicate 32 0⟩).isNone &&
-    (agree .x448 ⟨Array.replicate 56 1⟩ ⟨Array.replicate 56 0⟩).isNone
+   [0, 1, prime - 1, prime].all (fun n => fails .ffdhe2048 own (Crypto.ofNatBE 256 n) == some .illegal_parameter) &&
+     fails .ffdhe2048 own (Crypto.ofNatBE 256 2) == none &&
+     fails .ffdhe2048 own (Crypto.ofNatBE 255 2) == some .illegal_parameter) &&
+  fails .secp256r1 ⟨Array.replicate 32 1⟩ (hex "04" ++ ⟨Array.replicate 64 1⟩) == some .illegal_parameter &&
+    fails .x25519 ⟨Array.replicate 32 1⟩ ⟨Array.replicate 32 0⟩ == some .illegal_parameter &&
+    fails .x448 ⟨Array.replicate 56 1⟩ ⟨Array.replicate 56 0⟩ == some .illegal_parameter &&
+  -- ML-KEM (RFC 10024, 4.2): a ciphertext of another length, one that nobody has made, and the two parts one after the other; and a key of
+  -- ours that is none, which no share can be at fault for.
+  (let own : Bytes := ⟨Array.replicate 96 1⟩
+   let share (ciphertext point : Nat) : Bytes := ⟨Array.replicate ciphertext 5⟩ ++ ⟨Array.replicate point 9⟩
+   fails .X25519MLKEM768 own (share 1088 32) == none && fails .X25519MLKEM768 own (share 1087 32) == some .illegal_parameter &&
+     fails .X25519MLKEM768 own (⟨Array.replicate 1088 5⟩ ++ ⟨Array.replicate 32 0⟩) == some .illegal_parameter &&
+     fails .X25519MLKEM768 ⟨Array.replicate 95 1⟩ (share 1088 32) == some .internal_error &&
+     (match Part.agree ⟨Array.replicate 63 1⟩ ⟨Array.replicate 1088 5⟩ (.mlKem Crypto.MlKem.mlKem768) with
+       | .error why => why == .internal_error
+       | .ok _ => false))
 
 #guard secrets_of_groups
 

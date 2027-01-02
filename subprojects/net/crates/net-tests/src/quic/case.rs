@@ -5,16 +5,17 @@ use serde::{Deserialize, Serialize};
 use crate::openssl::GROUPS;
 use crate::random::Random;
 
-/// The suites that QUIC has with OpenSSL (RFC 9001, 5.3).
+/// The suites that QUIC has with OpenSSL (RFC 9001, 5.3), which takes no other one there.
 pub const SUITES: [(u16, &str); 3] = [
     (0x1301, "TLS_AES_128_GCM_SHA256"),
     (0x1302, "TLS_AES_256_GCM_SHA384"),
     (0x1303, "TLS_CHACHA20_POLY1305_SHA256"),
 ];
 
-/// At most so many of the first datagrams are lost or changed: each of them costs twice the time of the one before, and behind 30 seconds nobody waits for a handshake any more.
+/// At most so many of the first datagrams are lost, changed or a second late: each of them costs twice the time of the one before, which is longer when one of them was late, and behind 30 seconds nobody waits for a handshake any more.
 const FIRST: usize = 10;
 const MOST: usize = 3;
+const LATE: u64 = 1_000_000;
 
 const KINDS: [&str; 5] = ["p256", "p384", "ed25519", "rsa", "ml-dsa-44"];
 
@@ -273,6 +274,14 @@ impl Act {
     }
 }
 
+impl Happens {
+    /// Whether a handshake takes longer for it.
+    fn is_slow(&self) -> bool {
+        let is_late = matches!(self.fate, Fate::Late(time) if time >= LATE);
+        self.number < FIRST && (is_late || matches!(self.fate, Fate::Lost | Fate::Changed(_)))
+    }
+}
+
 impl Case {
     pub fn random(random: &mut Random) -> Case {
         let (client, server) = (Told::random(random), Told::random(random));
@@ -288,9 +297,8 @@ impl Case {
             .collect();
         let mut first = 0;
         network.retain(|own| {
-            let is_bad = own.number < FIRST && matches!(own.fate, Fate::Lost | Fate::Changed(_));
-            first += usize::from(is_bad);
-            !is_bad || first <= MOST
+            first += usize::from(own.is_slow());
+            !own.is_slow() || first <= MOST
         });
         let mut steps: Vec<Step> = (0..random.below(6))
             .map(|_| Step {

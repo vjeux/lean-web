@@ -23,7 +23,10 @@ def datagrams_of_connections : Bool :=
   let named := (({} : Places).add "12345678".toUTF8 here 3).bind (·.add "abcdefgh".toUTF8 here 4)
   let nameless := ({ idSize := 0 } : Places).add .empty here 5
   named.any (fun own => own.find (short "abcdefgh") there == some 4 && own.find (long (hex "00000001") "12345678") there == some 3 && own.find (long (hex "0a0a0a0a") "12345678") there == some 3 && own.find (short "abcdefgi") here == none && own.find .empty here == none &&
-      (own.add "12345678".toUTF8 there 6).isNone && (own.add "1234567".toUTF8 there 6).isNone && (own.drop "12345678".toUTF8).find (short "12345678") here == none && (own.without 4).find (short "abcdefgh") here == none && (own.without 4).find (short "12345678") here == some 3) &&
+      (own.add "12345678".toUTF8 there 6).isNone && (own.add "1234567".toUTF8 there 6).isNone && (own.drop "12345678".toUTF8).find (short "12345678") here == none &&
+      -- What a connection has had is for no other one (RFC 9000, 10.3.2).
+      ((own.drop "12345678".toUTF8).add "12345678".toUTF8 there 6).isNone && ((own.without 4).add "abcdefgh".toUTF8 there 6).isNone &&
+      ((own.without 4).add "abcdefgi".toUTF8 there 6).isSome  && (own.without 4).find (short "abcdefgh") here == none && (own.without 4).find (short "12345678") here == some 3) &&
     nameless.any fun own => own.find (short "") here == some 5 && own.find (short "") there == none && (own.add .empty here 6).isNone && (own.add .empty there 6).isSome && (own.without 5).find (short "") here == none
 
 #guard datagrams_of_connections

@@ -86,9 +86,11 @@ def key_of_retry_packets : Bool :=
 
 /-- spec 069 FR9: how many packets a key may protect and how many may fail (RFC 9001, 6.6), and a suite of TLS 1.2 is none (RFC 9001, 5.3). -/
 theorem limits_of_algorithms :
-    [Tls.CipherSuite.TLS_AES_128_GCM_SHA256, .TLS_AES_256_GCM_SHA384, .TLS_CHACHA20_POLY1305_SHA256, .TLS_AES_128_CCM_8_SHA256, .TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256].map
+    [Tls.CipherSuite.TLS_AES_128_GCM_SHA256, .TLS_AES_256_GCM_SHA384, .TLS_CHACHA20_POLY1305_SHA256, .TLS_AES_128_CCM_SHA256, .TLS_AES_128_CCM_8_SHA256, .TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256].map
       (fun suite => (PacketSuite.of suite).map fun own => (own.mostPackets, own.mostForgeries)) =
-    [some (2 ^ 23, 2 ^ 52), some (2 ^ 23, 2 ^ 52), some (2 ^ 62, 2 ^ 36), none, none] := by
+    [some (2 ^ 23, 2 ^ 52), some (2 ^ 23, 2 ^ 52), some (2 ^ 62, 2 ^ 36), some (2965820, 2965820), none, none] ∧
+    -- The largest number whose square is no more than 2^43.
+    2965820 ^ 2 ≤ 2 ^ 43 ∧ 2 ^ 43 < 2965821 ^ 2 := by
   decide +kernel
 
 /-! ## New keys -/

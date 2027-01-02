@@ -177,11 +177,14 @@ def onAck (own : Connection) (space : NumberSpace) (frame : AckFrame) (phase rec
 
 /-! ## All frames -/
 
-/-- Packets go over another path from now on: with an ID that was not used on another one, and with nothing known of the new one: "Packets sent on the old path MUST NOT contribute to congestion control or RTT estimation for the new path" (RFC 9000, 9.4). -/
+/-- Packets go over another path from now on: with an ID that was not used on another one, and with nothing known of a new one: "Packets sent on the old path MUST NOT contribute to congestion control or RTT estimation for the new path" (RFC 9000, 9.4). The one that was left for a place where nobody has answered is known, with its size of datagrams (`Recovery.changePath`). -/
 def enter (own : Connection) (path now : Nat) (rtt : Option Nat := none) : Connection × List ConnectionEvent :=
   let theirs := own.theirParameters.getD {}
-  let paths := own.paths.update path fun path => { path with sizes := .start own.choices.paths theirs.max_udp_payload_size }
-  ({ own with paths := { paths with active := path }, recovery := own.recovery.changePath path paths.now.sizes.size now rtt }, [.moved path])
+  let isSpurious := !(own.paths.path? own.recovery.path).any (·.isFree)
+  let isBack := isSpurious && own.choices.recovery.remembersPaths && own.recovery.left.any (·.1 = path)
+  let paths := own.paths.update path fun path => if isBack then path else { path with sizes := .start own.choices.paths theirs.max_udp_payload_size }
+  let paths := { paths with active := path }
+  ({ own with paths, recovery := own.recovery.changePath path paths.now.sizes.size now rtt isSpurious }, [.moved path])
 
 /-- Go to another path, once it is known which one that is (`Paths.goal?`). The IDs of the one before and of those that were asked for with it are retired. -/
 def goOn (own : Connection) (now : Nat) (took : Option Nat := none) : Connection × List ConnectionEvent :=

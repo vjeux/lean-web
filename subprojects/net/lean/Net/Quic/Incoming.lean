@@ -141,7 +141,7 @@ def hasReserved (kind : PacketKind) (first : UInt8) : Bool :=
 * A packet with a long header comes from the ID that the first one came from: "Any further changes to the Destination Connection ID are only permitted if the values are taken from NEW_CONNECTION_ID frames; if subsequent Initial packets include a different Source Connection ID, they MUST be discarded" (RFC 9000, 7.2).
 * "clients that receive an Initial packet with a non-zero Token Length field MUST either discard the packet or generate a connection error of type PROTOCOL_VIOLATION" (see RFC 9000, 17.2.2). -/
 def isMeant (own : Connection) (packet : Sealed) : Bool :=
-  let isToUs := own.ours.has packet.destination || own.isServer && packet.kind ≠ .oneRtt && (packet.destination == own.original || own.retrySource == some packet.destination)
+  let isToUs := if packet.kind = .oneRtt then own.ours.has packet.destination else own.takes packet.destination
   (packet.fixedBit || own.parameters.grease_quic_bit) && isToUs && (packet.kind = .oneRtt || own.peerSource.all (· == packet.source)) && (own.isServer || packet.token.isEmpty)
 
 /-- The peer has changed its address when a packet does more than probe and is the newest one: "An endpoint only changes the address to which it sends packets in response to the highest-numbered non-probing packet" (RFC 9000, 9.3). A server follows its client, and nobody follows a server: "If a client receives packets from an unknown server address, the client MUST discard these packets" (RFC 9000, 9), which whoever has the sockets does.
@@ -173,7 +173,7 @@ def runFrames (own : Connection) (stored : Stored) (phase now : Nat) (frames : L
 * A server needs no Initial keys any more then: "a server MUST discard Initial keys when it first successfully processes a Handshake packet" (see RFC 9001, 4.9.1).
 * "An endpoint restarts its idle timer when a packet from its peer is received and processed successfully" (RFC 9000, 10.1). -/
 def onOpened (own : Connection) (stored : Stored) (number : Nat) (payload : Bytes) (first : UInt8) (phase now : Nat) : ConnectionStep := do
-  let { packet, path, codepoint, .. } := stored
+  let { packet, path, codepoint, receivedAt } := stored
   if hasReserved packet.kind first then throw ErrorCode.PROTOCOL_VIOLATION
   if payload.isEmpty then throw ErrorCode.PROTOCOL_VIOLATION
   let some frames := (PacketPayload.codec.parse payload).toOption.map (·.frame) | throw ErrorCode.FRAME_ENCODING_ERROR
@@ -185,7 +185,7 @@ def onOpened (own : Connection) (stored : Stored) (number : Nat) (payload : Byte
   let delay := if space = .application then 1000 * own.parameters.max_ack_delay - own.choices.acks.alarms else 0
   -- Before the frames, for one of them can end the keys of this level, and then nobody acknowledges it.
   let own := { own with
-    arrived := own.arrived.modify space (·.take own.choices.acks number (frames.any (·.isEliciting)) codepoint delay now), activeAt := now, hasAsked := false, opened := own.opened + 1
+    arrived := own.arrived.modify space (·.take own.choices.acks number (frames.any (·.isEliciting)) codepoint delay now receivedAt), activeAt := now, hasAsked := false, opened := own.opened + 1
     ours := own.ours.use packet.destination, useless := own.useless + 1 }
   let (own, events, why) ← own.runFrames stored phase now frames
   if own.choices.mostUseless < own.useless then throw ErrorCode.PROTOCOL_VIOLATION

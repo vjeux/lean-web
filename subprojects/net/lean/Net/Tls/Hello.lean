@@ -311,7 +311,7 @@ def Offer.isValid (own : Offer) : Bool :=
   let olders := own.suites.filter fun suite => !isNew suite && !isGrease suite.value &&
     suite != .TLS_EMPTY_RENEGOTIATION_INFO_SCSV
   let isKnown (suite : Tls.CipherSuite) : Bool :=
-    if isNew suite then own.versions.contains new && (Suite.of suite).isSome
+    if isNew suite then own.versions.contains new && (Suite.of suite own.carrier).isSome
     else isGrease suite.value || own.versions.contains old && nameOf suite != ""
   let compressions := ((extension? .compress_certificate own.others).bind fun data =>
     (CertificateCompressionAlgorithms.codec.parse data).toOption).elim [] (·.algorithms)

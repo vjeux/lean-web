@@ -964,4 +964,32 @@ mod tests {
         assert!(wrong(head(9), 2, false, true).is_some() && wrong(head(9), 2, true, false).is_some());
         assert!(wrong(head(9), 3, true, true).is_some());
     }
+
+    /// spec 069 FR21: a first frame that acknowledges settings is no beginning of a server (RFC 9113, 3.4), and with something in it its size is wrong too (RFC 9113, 6.5). Which of the two a client names is no difference; without anything in
+    /// it, or as a later frame, it is one.
+    #[test]
+    fn first_frames_that_are_wrong_twice() {
+        let acknowledges =
+            |payload: &[u8]| Frame { kind: case::SETTINGS, flags: 1, stream: 0, payload: payload.to_vec() };
+        let wrong = |frames: Vec<Frame>| {
+            let case = Case {
+                settings: Vec::new(),
+                steps: vec![Step::Frames(frames)],
+                answers: Vec::new(),
+                piece: 0,
+            };
+            let ours = Seen { failed: Some(6), is_over: true, ..Seen::default() };
+            let theirs = Seen {
+                error: Some(("ERR_HTTP2_ERROR".to_string(), vec![1])),
+                is_over: true,
+                ..Seen::default()
+            };
+            crate::compare::Ran::wrong(&Ran { case, ours, theirs, wrong: None })
+        };
+        let settings = Frame { kind: case::SETTINGS, flags: 0, stream: 0, payload: Vec::new() };
+        assert_eq!(wrong(vec![acknowledges(&[0])]), None);
+        assert!(
+            wrong(vec![acknowledges(&[])]).is_some() && wrong(vec![settings, acknowledges(&[0])]).is_some()
+        );
+    }
 }

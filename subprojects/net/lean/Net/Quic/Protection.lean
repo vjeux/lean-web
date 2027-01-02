@@ -137,13 +137,16 @@ def chaCha20Mask (key sample : Bytes) : Option Bytes := do
   ChaCha20.apply key (toNatLE (sample.extract 0 4)) (sample.extract 4 16) (zeros 5)
 
 /-- The suites that QUIC has here: "QUIC can use any of the cipher suites defined in [TLS13] with the exception of TLS_AES_128_CCM_8_SHA256. A cipher suite MUST NOT be negotiated unless a header protection scheme is defined for the cipher suite" (RFC 9001, 5.3). "These cipher suites have a 16-byte
-authentication tag and produce an output 16 bytes larger than their input" (RFC 9001, 5.3). -/
+authentication tag and produce an output 16 bytes larger than their input" (RFC 9001, 5.3).
+
+For both limits of CCM the text has 2^21.5, which is 2,965,820.8: "For AEAD_AES_128_CCM, the confidentiality limit is 2^21.5 encrypted packets; see Appendix B.2" and "For AEAD_AES_128_CCM, the integrity limit is 2^21.5 invalid packets; see Appendix B.2" (RFC 9001, 6.6). -/
 def PacketSuite.of (suite : Tls.CipherSuite) (version : Version := .one) : Option PacketSuite := do
   let own ← Tls13.Suite.of suite .quic
   let label := version.label
   match suite with
   | .TLS_AES_128_GCM_SHA256 | .TLS_AES_256_GCM_SHA384 => some { own with label, mask := aesMask, mostPackets := 2 ^ 23, mostForgeries := 2 ^ 52 }
   | .TLS_CHACHA20_POLY1305_SHA256 => some { own with label, mask := chaCha20Mask, mostPackets := 2 ^ 62, mostForgeries := 2 ^ 36 }
+  | .TLS_AES_128_CCM_SHA256 => some { own with label, mask := aesMask, mostPackets := 2965820, mostForgeries := 2965820 }
   | _ => none
 
 /-! ## Keys -/

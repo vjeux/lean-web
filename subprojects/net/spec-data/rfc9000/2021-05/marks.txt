@@ -638,7 +638,7 @@
   An endpoint's buffer size does not need to remain constant during the
 7.5/7 reader
   Being unable to buffer CRYPTO frames during the handshake can lead to a
-7.5/8 Net.Quic.HandshakeChoices
+7.5/8 Net.Quic.Handshake.receive, Net.Quic.HandshakeChoices
   If an endpoint's buffer is exceeded during the handshake, it can expand
 7.5/10 Net.Quic.Handshake.receive
   Once the handshake completes, if an endpoint is unable to buffer all data
@@ -974,7 +974,7 @@
   This ensures that an endpoint does not send packets to an old peer
 9.3/6 Net.Quic.Path.room, Net.Quic.Connection.follow
   An endpoint MAY send data to an unvalidated peer address, but it MUST
-9.3/8 Net.Quic.PathChoices
+9.3/8 Net.Quic.Recovery.changePath, Net.Quic.Connection.enter
   In particular, if an endpoint returns to a previously validated path
 9.3/10 reader
   Receiving a packet from a new peer address could be the result of a NAT
@@ -1170,7 +1170,7 @@
   An endpoint MAY discard connection state if it does not have a validated
 10.1/1 Net.Quic.Connection.idleTime, Net.Quic.Connection.expire
   If a max_idle_timeout is specified by either endpoint in its transport
-10.1/3 Net.Quic.Connection.idleTime
+10.1/3 Net.Quic.Connection.close
   By announcing a max_idle_timeout, an endpoint commits to initiating an
 10.1/6 reader
   Restarting this timer when sending a packet ensures that connections are
@@ -1430,11 +1430,11 @@
   In addition, it cannot provide a zero-length connection ID.
 10.3.2/13 reader
   Revealing the stateless reset token allows any entity to terminate the
-10.3.2/14 Net.Quic.Places.add
+10.3.2/14 Net.Quic.Places.add, Net.Quic.Places.follow
   This method for choosing the stateless reset token means that the
 10.3.2/15 reader
   A denial-of-service attack is possible if the same connection ID is used
-10.3.2/16 Net.Quic.Places.add
+10.3.2/16 Net.Quic.Places.add, Net.Quic.Places.follow
   A connection ID from a connection that is reset by revealing the
 10.3.2/17 Net.Quic.OwnIds.issue
   The same stateless reset token MUST NOT be used for multiple connection
@@ -1770,7 +1770,7 @@
   This allows the receiver of the ACK frame to adjust for any intentional
 13.2.5/4 reader
   A packet might be held in the OS kernel or elsewhere on the host before
-13.2.5/6 Net.Quic.Arrived.frame?
+13.2.5/6 Net.Quic.Arrived.take, Net.Quic.Connection.onOpened
   However, endpoints SHOULD include buffering delays caused by
 13.2.5/8 reader
   This information is especially useful during the handshake when delays

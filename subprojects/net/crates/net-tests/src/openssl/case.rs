@@ -9,10 +9,11 @@ pub const NEW: u16 = 0x0304;
 pub const OLD: u16 = 0x0303;
 
 /// The cipher suites of TLS 1.3, and those of TLS 1.2 that a browser can be told to offer: their numbers, and what OpenSSL calls them.
-pub const SUITES: [(u16, &str); 29] = [
+pub const SUITES: [(u16, &str); 30] = [
     (0x1301, "TLS_AES_128_GCM_SHA256"),
     (0x1302, "TLS_AES_256_GCM_SHA384"),
     (0x1303, "TLS_CHACHA20_POLY1305_SHA256"),
+    (0x1304, "TLS_AES_128_CCM_SHA256"),
     (0xc02b, "ECDHE-ECDSA-AES128-GCM-SHA256"),
     (0xc02f, "ECDHE-RSA-AES128-GCM-SHA256"),
     (0xc02c, "ECDHE-ECDSA-AES256-GCM-SHA384"),
@@ -41,8 +42,8 @@ pub const SUITES: [(u16, &str); 29] = [
     (0x0039, "DHE-RSA-AES256-SHA"),
     (0x0067, "DHE-RSA-AES128-SHA256"),
 ];
-const NEW_SUITES: usize = 3;
-const PREFERRED: usize = 12;
+const NEW_SUITES: usize = 4;
+const PREFERRED: usize = 13;
 
 pub fn suite(number: u16) -> &'static str {
     SUITES.iter().find(|(own, _)| *own == number).map_or("", |(_, name)| name)

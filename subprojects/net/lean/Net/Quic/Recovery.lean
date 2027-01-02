@@ -75,6 +75,9 @@ structure RecoveryChoices where
   ignoresEarlyLosses : Bool := true
   /-- A sample that is less than any before once the delay of the peer is taken off counts for nothing until the handshake is confirmed (`RoundTrips.isImplausible`). -/
   ignoresImplausible : Bool := false
+  /-- Whether the round trips and the window of a path count again when the peer turns out never to have left it (`changePath`): "In particular, if an endpoint returns to a previously validated path after detecting some form of spurious migration, skipping address validation and
+  restoring loss detection and congestion state can reduce the performance impact of the attack" (RFC 9000, 9.3). -/
+  remembersPaths : Bool := true
   congestion : CongestionChoices := {}
   ecn : EcnChoices := {}
 deriving DecidableEq, Repr
@@ -102,6 +105,8 @@ structure Recovery (α : Type) where
   path : Nat := 0
   /-- The application had nothing more to send while there was room in the window. -/
   isUnderused : Bool := false
+  /-- What was known of the last path that the peer had answered on, by its number, for who has to go back to it. -/
+  left : Option (Nat × RoundTrips × Congestion) := none
   /-- When the packets were sent whose end is known and that can still be part of a long time without an acknowledgment, each with whether it was acknowledged. -/
   ends : List (Nat × Bool) := []
   /-- "loss_detection_timer: Multi-modal timer used for loss detection" (RFC 9002, A.3): "QUIC loss detection uses a single timer for all timeout loss detection" (RFC 9002, A.8). It is the time at which somebody has to call
@@ -364,10 +369,23 @@ def restart (own : Recovery α) (now : Nat) (initialRtt : Option Nat := none) : 
   { start own.choices own.isServer own.congestion.max_datagram_size now with
     rtt := .start (initialRtt.getD own.choices.initialRtt), max_ack_delay := own.max_ack_delay }
 
-/-- From now on packets go on another path, of which nothing is known; `initialRtt` is the time between a PATH_CHALLENGE and its answer. -/
-def changePath (own : Recovery α) (path size now : Nat) (initialRtt : Option Nat := none) : Recovery α :=
-  { own with
-    path, rtt := .start (initialRtt.getD own.choices.initialRtt), congestion := .start own.choices.congestion size now, ecn := own.ecn.test, pto_count := 0, ends := [] }.arm now
+/-- How many bytes these packets have that are in flight on a path. -/
+def bytesOf (path : Nat) (packets : List (SentPacket α)) : Nat :=
+  ((packets.filter fun packet => packet.in_flight && packet.path = path).map (·.sent_bytes)).sum
+
+/-- And all that were sent and that nobody has acknowledged or given up. -/
+def onTheWay (own : Recovery α) : Nat :=
+  bytesOf own.path own.spaces.initial.sent_packets + bytesOf own.path own.spaces.handshake.sent_packets + bytesOf own.path own.spaces.application.sent_packets
+
+/-- From now on packets go on another path, of which nothing is known: "On confirming a peer's ownership of its new address, an endpoint MUST immediately reset the congestion controller and round-trip time estimator for the new path to initial values" (see RFC 9000, 9.4).
+`initialRtt` is the time between a PATH_CHALLENGE and its answer. `isSpurious` says that nobody has ever answered on the path that is left, so that the peer has not moved: then the one before has its round trips and its window again (`RecoveryChoices.remembersPaths`). In both
+cases the controller counts the packets that are still on their way there. -/
+def changePath (own : Recovery α) (path size now : Nat) (initialRtt : Option Nat := none) (isSpurious : Bool := false) : Recovery α :=
+  let known := if isSpurious && own.choices.remembersPaths then own.left.filter (·.1 = path) else none
+  let (rtt, congestion) := (known.map (·.2)).getD (.start (initialRtt.getD own.choices.initialRtt), .start own.choices.congestion size now)
+  let left := if isSpurious then own.left else some (own.path, own.rtt, own.congestion)
+  let next := { own with path, rtt, left, ecn := own.ecn.test, pto_count := 0, ends := [] }
+  { next with congestion := { congestion.resize size true with bytes_in_flight := next.onTheWay } }.arm now
 
 /-- Datagrams have another size from now on (`Congestion.resize`). -/
 def resize (own : Recovery α) (size : Nat) : Recovery α :=
@@ -393,14 +411,6 @@ def rest (own : Recovery α) (isHeld : Bool) : Recovery α :=
 
 /-! ## The bytes in flight are those of the packets on their way -/
 
-/-- How many bytes these packets have that are in flight on a path. -/
-def bytesOf (path : Nat) (packets : List (SentPacket α)) : Nat :=
-  ((packets.filter fun packet => packet.in_flight && packet.path = path).map (·.sent_bytes)).sum
-
-/-- And all that were sent and that nobody has acknowledged or given up. -/
-def onTheWay (own : Recovery α) : Nat :=
-  bytesOf own.path own.spaces.initial.sent_packets + bytesOf own.path own.spaces.handshake.sent_packets + bytesOf own.path own.spaces.application.sent_packets
-
 theorem bytesOf_partition (path : Nat) (packets : List (SentPacket α)) (is : SentPacket α → Bool) :
     bytesOf path (packets.partition is).1 + bytesOf path (packets.partition is).2 = bytesOf path packets := by
   rw [List.partition_eq_filter_filter]
@@ -423,6 +433,10 @@ def Good (own : Recovery α) : Prop :=
 theorem good_arm {own : Recovery α} (h : own.Good) (now : Nat) : (own.arm now).Good := h
 
 theorem good_forgetEnds {own : Recovery α} (h : own.Good) : own.forgetEnds.Good := h
+
+/-- spec 069 FR9: also behind a change of the path, to a new one or back to one that was used before. -/
+theorem good_changePath (own : Recovery α) (path size now : Nat) (initialRtt : Option Nat) (isSpurious : Bool) : (own.changePath path size now initialRtt isSpurious).Good :=
+  rfl
 
 /-- spec 069 FR9: a packet that goes out is counted when it is in flight on the path that is used (RFC 9002, B.4). -/
 theorem good_sent {own : Recovery α} (h : own.Good) (space : NumberSpace) (packet : SentPacket α) : (own.sent space packet).Good := by

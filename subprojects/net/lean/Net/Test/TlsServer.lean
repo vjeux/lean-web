@@ -140,8 +140,8 @@ def whole_connections : Bool :=
   let well := (["accepted h2", "complete"], ["greeted", "complete"])
   let isWell (own : Option Both) : Bool := shown own == well && agree own
   isWell (meet offer) &&
-  [Tls.CipherSuite.TLS_AES_128_GCM_SHA256, .TLS_AES_256_GCM_SHA384, .TLS_CHACHA20_POLY1305_SHA256].all (fun suite =>
-    let own := meet offer { suites := [suite] }
+  [Tls.CipherSuite.TLS_AES_128_GCM_SHA256, .TLS_AES_256_GCM_SHA384, .TLS_CHACHA20_POLY1305_SHA256, .TLS_AES_128_CCM_SHA256, .TLS_AES_128_CCM_8_SHA256].all (fun suite =>
+    let own := meet { offer with suites := [suite] } { suites := [suite] }
     isWell own && own.any (·.client.client.suite == suite)) &&
   -- The server prefers a group for which the client has sent no share.
   (let own := meet offer { groups := [.secp384r1, .x25519], savesRoundTrip := false }

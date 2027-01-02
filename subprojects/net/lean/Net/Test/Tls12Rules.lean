@@ -611,7 +611,7 @@ def Pair.agree (own : Pair) (isExtended : Bool := true) : Option Pair := do
   let before := own.server.messages ++ flight.takeWhile (· != keyExchange) ++ [keyExchange]
   -- The share of the client is a point of P-256 behind the header and the length of the point.
   let point := keyExchange.extract 5 keyExchange.size
-  let secret ← Tls13.agree .secp256r1 ⟨Array.replicate 32 8⟩ point
+  let secret ← (Tls13.agree .secp256r1 ⟨Array.replicate 32 8⟩ point).toOption
   let hash := own.server.suite.hash
   let master := if isExtended then extendedMasterSecret hash secret (handshakeHash hash before)
     else masterSecret hash secret clientRandom serverRandom

@@ -97,8 +97,8 @@ def Service.isValid (own : Service) : Bool :=
   let (new, old) := (own.carrier.version13, own.carrier.version12)
   let isOnce {α : Type} [BEq α] (all : List α) : Bool := all.all fun one => all.count one = 1
   !own.versions.isEmpty && own.versions.all [new, old].contains && isOnce own.versions &&
-    isOnce own.suites && (!own.versions.contains new || own.suites.any fun suite => (Suite.of suite).isSome) &&
-    own.suites.all (fun suite => (Suite.of suite).isSome || own.versions.contains old && !Offer.isValid.isWeak suite) &&
+    isOnce own.suites && (!own.versions.contains new || own.suites.any fun suite => (Suite.of suite own.carrier).isSome) &&
+    own.suites.all (fun suite => (Suite.of suite own.carrier).isSome || own.versions.contains old && !Offer.isValid.isWeak suite) &&
     isOnce own.groups && own.groups.all isGroup && own.pskModes.all [.psk_ke, .psk_dhe_ke].contains && isOnce own.pskModes &&
     own.recordLimit.all fun limit => 64 ≤ limit && limit ≤ largestContent + 1
 
@@ -341,10 +341,10 @@ recognize, support, or wish to use, the server MUST ignore those cipher suites a
 4.2.2). -/
 def Service.suiteAndKey (own : Service) (greeting : Greeting) (known : List (Nat × PreShared)) :
     Except Failure (Tls.CipherSuite × Option (Nat × PreShared)) :=
-  let suites := (own.shared own.suites greeting.suites).filter fun suite => (Suite.of suite).isSome
+  let suites := (own.shared own.suites greeting.suites).filter fun suite => (Suite.of suite own.carrier).isSome
   let known := if (own.mode? greeting).isSome then known else []
   let isFor (suite : Tls.CipherSuite) (one : Nat × PreShared) : Bool :=
-    (Suite.of suite).any fun suite => one.2.isFor suite.hash
+    (Suite.of suite own.carrier).any fun suite => one.2.isFor suite.hash
   let external := known.filter (·.2.kind == .external)
   match suites.find? (fun suite => external.any (isFor suite)) <|> suites.head? with
   | none => .error (if greeting.suites.any own.weakSuites.contains then .insufficient_security else .handshake_failure)

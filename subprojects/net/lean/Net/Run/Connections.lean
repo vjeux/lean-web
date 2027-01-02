@@ -269,14 +269,14 @@ def choices (r : Json) : Except String Http2.Choices := do
   let own : Http2.Choices := {}
   let r ← r.getD "choices" some (.obj [])
   r.only ["isStrict", "checksPadding", "takesPushes", "mostReserved", "leastRoom", "mostIdle", "mostBlock", "endsForStreams",
-    "detectsLate", "longestValue"]
+    "detectsLate", "longestValue", "mostFields"]
   return { own with
     hpack := { own.hpack with string := ← r.getD "longestValue" Json.nat? own.hpack.string }
     isStrict := ← flag r "isStrict" own.isStrict, checksPadding := ← flag r "checksPadding" own.checksPadding
     takesPushes := ← flag r "takesPushes" own.takesPushes, mostReserved := ← r.getD "mostReserved" Json.nat? own.mostReserved
     leastRoom := ← r.getD "leastRoom" Json.nat? own.leastRoom, mostIdle := ← r.getD "mostIdle" Json.nat? own.mostIdle
     mostBlock := ← r.getD "mostBlock" Json.nat? own.mostBlock, endsForStreams := ← flag r "endsForStreams" own.endsForStreams
-    detectsLate := ← flag r "detectsLate" own.detectsLate }
+    detectsLate := ← flag r "detectsLate" own.detectsLate, mostFields := ← nat? r "mostFields" }
 
 /-- What a client does with frames where the texts say nothing. -/
 def leeway2 (r : Json) : Except String Http2.Leeway := do

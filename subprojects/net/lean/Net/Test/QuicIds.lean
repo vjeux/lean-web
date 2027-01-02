@@ -55,6 +55,8 @@ def frames_that_acknowledge : Bool :=
     let own := behind [(0, true, .ect0), (1, true, .ect0), (4, true, .ce), (7, false, .ect1)]
     
     says own 9 == some (7, 50, some [(7, 7), (4, 4), (0, 1)], some { ect0 := 2, ect1 := 1, ce := 1 }) && says own 2 == some (7, 50, some [(7, 7), (4, 4)], some { ect0 := 2, ect1 := 1, ce := 1 }) &&
+    -- One that waited 400 for its keys, which the delay has in it and the deadline has not (RFC 9000, 13.2.5).
+    (let late := ({} : Arrived).take {} 3 true .notEct 25 1000 600; says late 9 == some (3, 103, some [(3, 3)], none) && late.deadline == some 1025) &&
     says (own.forget 4) 9 == some (7, 50, some [(7, 7)], some { ect0 := 2, ect1 := 1, ce := 1 }) && says (own.forget 7) 0 == some (7, 50, some [(7, 7)], some { ect0 := 2, ect1 := 1, ce := 1 }) &&
     (own.frame? 3 false 9 1030).any (·.ecn_counts.isNone) && says {} 9 == none &&
     [0, 1, 2, 4, 7, 8].map own.isDuplicate == [true, true, false, true, true, false]

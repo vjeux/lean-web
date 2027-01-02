@@ -199,6 +199,10 @@ namespace Connection
 def isServer (own : Connection) : Bool :=
   own.handshake.isServer
 
+/-- Whether an ID is one of this end: one that we gave and that is not retired, and for a server also the one that the client chose for its first packets, and that of a Retry packet, which only packets with a long header go to. -/
+def takes (own : Connection) (id : Bytes) : Bool :=
+  own.ours.has id || own.isServer && (id == own.original || own.retrySource == some id)
+
 /-- How long the peer's acknowledgments may take, and how its delays are written: "These delays are decoded from the ACK Delay field of ACK frames as described in Section 19.3 of [QUIC-TRANSPORT]" (RFC 9002, 5.3). -/
 def theirExponent (own : Connection) : Nat :=
   (own.theirParameters.getD {}).ack_delay_exponent

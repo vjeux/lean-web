@@ -943,6 +943,18 @@ mod tests {
         assert!(wrong(&Case { network: lost, ..served }, &silent, 0).is_none());
     }
 
+    /// spec 069 FR21: at most three things happen to the first datagrams that make a handshake last twice as long, one that is late among them, for behind 30 seconds both ends are idle.
+    #[test]
+    fn networks_through_which_a_handshake_comes() {
+        let mut random = Random(7);
+        for _ in 0..10_000 {
+            let case = Case::random(&mut random);
+            let is_slow = |fate| matches!(fate, Fate::Lost | Fate::Changed(_) | Fate::Late(1_500_000));
+            let slow = case.network.iter().filter(|own| own.number < 10 && is_slow(own.fate)).count();
+            assert!(slow <= 3, "{:?}", case.network);
+        }
+    }
+
     /// spec 069 FR21: numbers of variable length as RFC 9000, A.1 has them.
     #[test]
     fn numbers_of_variable_length() {

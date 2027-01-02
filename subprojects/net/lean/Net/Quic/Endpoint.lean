@@ -20,6 +20,8 @@ structure Places where
   ids : List (Bytes × Nat) := []
   /-- For an empty ID the address of the peer stands for it: "If the Destination Connection ID is zero length and the addressing information in the packet matches the addressing information the endpoint uses to identify a connection with a zero-length connection ID, QUIC processes the packet as part of that connection" (RFC 9000, 5.2). -/
   addresses : List (Bytes × Nat) := []
+  /-- The IDs of connections that are over, or that the peer has retired. They stay as long as the key for the tokens of resets is the same; with another one all of this begins anew. -/
+  gone : List Bytes := []
 deriving DecidableEq, Repr
 
 namespace Places
@@ -30,18 +32,27 @@ def find (own : Places) (datagram address : Bytes) : Option Nat := do
   let (first, _) ← Outer.next datagram own.idSize
   if first.destination.isEmpty then own.addresses.lookup address else own.ids.lookup first.destination
 
-/-- With an ID of a connection, or another one that it has retired. An address has one connection with empty IDs: "An endpoint MUST NOT use the same IP address and port for multiple concurrent connections with zero-length connection IDs, unless it is certain that those protocol features are not in use" (RFC 9000, 5.1). `none` says that this ID is taken. -/
+/-- With an ID of a connection, or another one that it has retired. An address has one connection with empty IDs: "An endpoint MUST NOT use the same IP address and port for multiple concurrent connections with zero-length connection IDs, unless it is certain that those protocol features are not in use" (RFC 9000, 5.1). `none` says that this ID is taken.
+
+An ID that a connection has had is for no other one, for its token comes from it and from a key (`resetToken`): "This method for choosing the stateless reset token means that the combination of connection ID and static key MUST NOT be used for another connection", and "A connection ID from a connection that is reset by revealing the stateless reset token MUST NOT be reused for new connections at nodes that share a static key" (RFC 9000, 10.3.2). -/
 def add (own : Places) (id address : Bytes) (connection : Nat) : Option Places :=
   if id.isEmpty then
     if own.addresses.any (·.1 == address) then none else some { own with addresses := (address, connection) :: own.addresses }
-  else if own.ids.any (·.1 == id) || id.size ≠ own.idSize then none else some { own with ids := (id, connection) :: own.ids }
+  else if own.ids.any (·.1 == id) || own.gone.contains id || id.size ≠ own.idSize then none else some { own with ids := (id, connection) :: own.ids }
 
+/-- Without an ID that the peer has retired. -/
 def drop (own : Places) (id : Bytes) : Places :=
-  { own with ids := own.ids.filter (·.1 != id) }
+  { own with ids := own.ids.filter (·.1 != id), gone := id :: own.gone }
 
 /-- Without a connection that is over. -/
 def without (own : Places) (connection : Nat) : Places :=
-  { own with ids := own.ids.filter (·.2 ≠ connection), addresses := own.addresses.filter (·.2 ≠ connection) }
+  let (over, ids) := own.ids.partition (·.2 = connection)
+  { own with ids, addresses := own.addresses.filter (·.2 ≠ connection), gone := over.map (·.1) ++ own.gone }
+
+/-- Behind a step of a connection, without what it no longer takes: an ID that the peer has retired, for "[w]hen an endpoint issues a connection ID, it MUST accept packets that carry this connection ID for the duration of the connection or until its peer invalidates the connection ID via a RETIRE_CONNECTION_ID frame (Section 19.16)" (RFC 9000, 5.1.1); and all of them once the connection is over, whose closing or draining state has kept them until then. -/
+def follow (own : Places) (number : Nat) (connection : Connection) : Places :=
+  if connection.phase = .over then own.without number
+  else (own.ids.filter fun (id, other) => other = number && !connection.takes id).foldl (fun own (id, _) => own.drop id) own
 
 end Places
 

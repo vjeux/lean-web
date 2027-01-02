@@ -36,6 +36,9 @@ structure Choices where
   SHOULD track the use of these features and set limits on their use. An endpoint MAY treat activity that is suspicious as a
   connection error (Section 5.4.1) of type ENHANCE_YOUR_CALM" (RFC 9113, 10.5). -/
   mostIdle : Nat := 10000
+  /-- How large a list of fields may be, where that is less than what our `SETTINGS` say: "For any given request, a lower limit than what is
+  advertised MAY be enforced" (RFC 9113, 6.5.2), whose size is counted as there (`listSize`). -/
+  mostFields : Option Nat := none
   /-- How long a field block can get while it is put together, before it is decoded. -/
   mostBlock : Nat := 1048576
   hpack : Hpack.Limits := {}
@@ -309,7 +312,7 @@ def Connection.takeFields (own : Connection) (id : Nat) (fields : Fields) (isEnd
     -- this as a stream error (Section 5.4.2) of type PROTOCOL_ERROR or REFUSED_STREAM" (RFC 9113, 5.1.2).
     if stream.state = .reservedRemote && own.ours.maxConcurrentStreams.any (· ≤ own.active false) then
       own.failed (.stream id ErrorCode.REFUSED_STREAM)
-    else if own.ours.maxHeaderListSize.any (· < listSize fields) then own.reset id ErrorCode.CANCEL
+    else if own.ours.maxHeaderListSize.any (· < listSize fields) || own.choices.mostFields.any (· < listSize fields) then own.reset id ErrorCode.CANCEL
     else match stream.inbound.fields own.choices.isStrict fields isEnd with
       | .error _ => own.failed (.stream id ErrorCode.PROTOCOL_ERROR)
       | .ok (inbound, part) =>

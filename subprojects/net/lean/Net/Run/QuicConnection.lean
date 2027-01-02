@@ -188,8 +188,9 @@ def QuicEnd.flush : Nat → QuicEnd → List Json → QuicEnd × List Json
       | none => ({ own with connection := some more.1.rest }, out)
       | some (datagram, connection) => flush fuel ({ own with connection := some connection }.see "out" fun _ => wentOut more.1 connection datagram) (out ++ [datagramIn datagram.path datagram.bytes datagram.codepoint])
 
-/-- The answer to a line: what goes out, what happened, and when to come back. -/
+/-- The answer to a line: what goes out, what happened, and when to come back. Which datagrams are for the connection follows from what it has become. -/
 def QuicEnd.said (own : QuicEnd) (events : List ConnectionEvent) (more : List (String × Json) := []) : Json × QuicEnd :=
+  let own := { own with places := own.connection.elim own.places (own.places.follow 0) }
   let (own, out) := own.flush 200 []
   let deadline := own.connection.bind (·.deadline)
   let shown := if own.shows then [("shown", .arr own.shown)] else []

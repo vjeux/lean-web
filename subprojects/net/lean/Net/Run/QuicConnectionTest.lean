@@ -131,6 +131,23 @@ def answers_to_first_datagrams : Bool :=
 
 #guard answers_to_first_datagrams
 
+/-- spec 069 FR9, FR21: an ID that the client has retired is for nobody any more at the server, and all of them are for nobody once the connection is over, which is some time behind its end (RFC 9000, 5.1.1 and 10.2); none of them is given again, for its token comes from the same key (RFC 9000, 10.3.2). -/
+def answers_about_ids_that_are_gone : Bool :=
+  let (first, chosen) := ("serving.".toUTF8, "first ID".toUTF8)
+  let ids (own : Both) : List Bytes := own.server.places.ids.map (·.1)
+  let own := connected
+  let changed := own.ask false [text "do" "change"]
+  let ended := changed.ask true [text "do" "close", number "code" 0]
+  let over := ({ ended with now := ended.now + 10000000 }.say true [text "do" "expire"]).2
+  (ids own).contains first && (ids own).contains chosen && own.server.places.gone == [] &&
+    !(ids changed).contains first && (ids changed).contains chosen && changed.server.places.gone == [first] && (ids changed).length == (ids own).length &&
+    ids ended == ids changed && ids over == [] && ended.server.connection.any (·.phase != .over) && over.server.connection.any (·.phase == .over) &&
+    (ids changed).all over.server.places.gone.contains && (over.server.places.add first "there".toUTF8 1).isNone &&
+    -- Those of another connection stay, whatever becomes of this one.
+    [changed, over].all fun own => own.server.connection.any fun connection => (own.server.places.add "others 8".toUTF8 "there".toUTF8 1).any fun both => (both.follow 0 connection).ids.contains ("others 8".toUTF8, 1)
+
+#guard answers_about_ids_that_are_gone
+
 /-- spec 069 FR9, FR21: the next connection goes on with the ticket, its question goes out with the first datagram, and the server has it before its handshake is complete (RFC 9001, 4.6). -/
 def answers_about_early_data : Bool :=
   let before := connected

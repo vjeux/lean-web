@@ -139,6 +139,21 @@ def beginnings_of_recovery : Bool :=
 
 #guard beginnings_of_recovery
 
+/-- spec 069 FR9: back from a place where nobody has answered, the round trips and the window of the path before count again, less what came of it meanwhile, also from a second such place; where the peer had really moved, or where a stack doesn't want that, all begins anew (RFC 9000, 9.3 and 9.4). -/
+def paths_that_are_known : Bool :=
+  let own := sentAt (sentAt (ackAt (sentAt { confirmed with rtt := known } 0 0) [0] 20000).2 1 30000) 2 30000
+  let moved := (own.changePath 1 1200 40000).sent .application { packet 3 41000 with path := 1 }
+  let heard := (ackAt moved [1] 60000).2
+  let back (isSpurious : Bool) (own : Recovery Unit := heard) := own.changePath 0 1200 70000 none isSpurious
+  let again := back true
+  own.congestion.congestion_window == 13200 && own.congestion.bytes_in_flight == 2400 &&
+  again.rtt == own.rtt && again.congestion.congestion_window == 13200 && again.congestion.bytes_in_flight == 1200 && again.pto_count == 0 &&
+    again.left.map (·.1) == some 0 && (back true (heard.changePath 2 1200 65000 none true)).rtt == own.rtt && (heard.changePath 2 1200 65000 none true).rtt == .start && (back false).left.map (·.1) == some 1 &&
+  [back false, back true { heard with choices := { heard.choices with remembersPaths := false } }].all fun own =>
+    own.rtt == .start && own.congestion.congestion_window == 12000 && own.congestion.bytes_in_flight == 1200
+
+#guard paths_that_are_known
+
 /-! ## Congestion -/
 
 /-- spec 069 FR9: the window of a new connection, for datagrams of 1,200, 1,472, 1,500 and 9,000 bytes: "ten times the maximum datagram size (max_datagram_size), while limiting the window to the larger of 14,720 bytes or twice the maximum datagram

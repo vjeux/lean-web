@@ -118,26 +118,32 @@ def pointOf (own : Curve) (share : Bytes) : Option (Point own) := do
 secret elliptic curve point represented as an octet string", whose "leading zeros […] MUST NOT be truncated"; for X25519 and
 X448 the output "is used raw, with no processing", and "[i]mplementations MUST check whether the computed Diffie-Hellman shared
 secret is the all-zero value and abort if so" (RFC 9846, 7.4.2); for ML-KEM what the client decapsulates (RFC 10024, 4.3).
-`none` ends the handshake with `illegal_parameter` (RFC 10024, 4.2 and 4.3). -/
-def Part.agree (random share : Bytes) : Part → Option Bytes
+
+Whatever is wrong with a share ends the handshake with `illegal_parameter`. The length of a ciphertext is looked at before (`agree`). "If ML-KEM decapsulation fails for any other reason, the connection MUST be aborted
+with an internal_error alert" (RFC 10024, 4.2): that is for a key of our own that is none, for a ciphertext that nobody has made gives a
+secret that the other side hasn't, and no error. -/
+def Part.agree (random share : Bytes) : Part → Except Tls.AlertDescription Bytes
   -- "Peers MUST validate each other's public key Y by ensuring that 1 < Y < p-1" (RFC 9846, 4.3.8.1), and the secret is
   -- "left-padded with zeros up to the size of the prime" (RFC 9846, 7.4.1).
   | .field p _ =>
     let theirs := toNatBE share
-    if 1 < theirs && theirs < p - 1 then some (ofNatBE ((p.log2 + 8) / 8) (Nat.powMod theirs (toNatBE random) p)) else none
-  | .curve own => do Ecdh.derive own (scalarOf own random) (← pointOf own share)
-  | .x25519 => (X25519.derive random share).filter fun secret => !X25519.isAllZero secret
-  | .x448 => (X448.derive random share).filter fun secret => !X25519.isAllZero secret
-  | .mlKem own => do
-    let (_, private_) ← MlKem.keyGen own (random.extract 0 32) (random.extract 32 64)
-    MlKem.decaps own private_ share
+    of (if 1 < theirs && theirs < p - 1 then some (ofNatBE ((p.log2 + 8) / 8) (Nat.powMod theirs (toNatBE random) p)) else none)
+  | .curve own => of do Ecdh.derive own (scalarOf own random) (← pointOf own share)
+  | .x25519 => of ((X25519.derive random share).filter fun secret => !X25519.isAllZero secret)
+  | .x448 => of ((X448.derive random share).filter fun secret => !X25519.isAllZero secret)
+  | .mlKem own =>
+    match (MlKem.keyGen own (random.extract 0 32) (random.extract 32 64)).bind fun (_, private_) => MlKem.decaps own private_ share with
+      | some secret => .ok secret
+      | none => .error .internal_error
+where
+  of (secret : Option Bytes) : Except Tls.AlertDescription Bytes := secret.elim (.error .illegal_parameter) .ok
 
 /-- What a server sends for a part of a client's share, and the secret. A client needs it only to play the other side in tests;
 of ML-KEM "the server MUST perform the encapsulation key check described in Section 7.2 of [NIST-FIPS-203]", which `encaps` does
 (RFC 10024, 4.2). -/
 def Part.respond (random share : Bytes) : Part → Option (Bytes × Bytes)
   | .mlKem own => (MlKem.encaps own share random).map fun (secret, ciphertext) => (ciphertext, secret)
-  | part => do return (← part.offer random, ← part.agree random share)
+  | part => do return (← part.offer random, ← (part.agree random share).toOption)
 
 /-- Bytes cut into pieces of these sizes, when they have just as many. -/
 def cut : List Nat → Bytes → Option (List Bytes)
@@ -160,13 +166,14 @@ def offer (group : Tls.NamedGroup) (random : Bytes) : Option KeyShareEntry := do
   let shares ← (parts.zip pieces).mapM fun (part, own) => part.offer own
   return { group, key_exchange := together shares }
 
-/-- The shared secret of a client from what it kept and the server's share (RFC 9846, 7.4; RFC 10024, 4.3). A share that is too
-long or too short, or that is no point, gives none: "abort with an illegal_parameter alert" (RFC 10024, 4.2). -/
-def agree (group : Tls.NamedGroup) (random share : Bytes) : Option Bytes := do
+/-- The shared secret of a client from what it kept and the server's share (RFC 9846, 7.4; RFC 10024, 4.3). For a share that is too
+long or too short, or that is no point, "abort with an illegal_parameter alert" (RFC 10024, 4.2); what else can fail is in `Part.agree`, and
+what the client kept is of its own making. -/
+def agree (group : Tls.NamedGroup) (random share : Bytes) : Except Tls.AlertDescription Bytes := do
   let parts := partsOf group
-  guard (!parts.isEmpty)
-  let own ← cut (parts.map (·.randomSize true)) random
-  let theirs ← cut (parts.map (·.size false)) share
+  if parts.isEmpty then throw .internal_error
+  let some own := cut (parts.map (·.randomSize true)) random | throw .internal_error
+  let some theirs := cut (parts.map (·.size false)) share | throw .illegal_parameter
   return together (← ((parts.zip own).zip theirs).mapM fun ((part, own), theirs) => part.agree own theirs)
 
 /-- The server's side: its share for a client's, and the secret. -/

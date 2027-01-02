@@ -182,8 +182,15 @@ def choices_of_a_server : Bool :=
   let update : Frame := .priority_update { stream_identifier := 0, prioritized_stream_id := 1, priority_field_value := "u=".toUTF8 }
   let long := get 1 false [("a", String.ofList (List.replicate 200 'x'))]
   let silent (ours : List Setting) : Server := served [] {} ours { answersFaults := false }
+  let strict (ours : List Setting) : Server := served [] { mostFields := some 200 } ours { answersFaults := false }
   answered (silent []) [get 1 false [("A", "b")]] == [(1, 1)] && answered (silent []) [get 1 true [("A", "b")]] == [(1, 1)] &&
     answered (silent small) [long] == [(1, 8)] && (got (silent small) [long]).2.2 == [] &&
+    -- A limit that nobody was told, and one below what was told (RFC 9113, 6.5.2).
+    answered (strict []) [long] == [(1, 8)] && answered (silent []) [long] == [] && answered (strict []) [get 1 false] == [] &&
+    answered (strict [{ identifier := SettingId.MAX_HEADER_LIST_SIZE, value := 1000 }]) [long] == [(1, 8)] &&
+    -- The list of `get 1 false` has 178 bytes as it is counted there, and one that is just as large as the limit is none too many.
+    (let limited (n : Nat) : Server := served [] { mostFields := some n } [] { answersFaults := false }
+     answered (limited 178) [get 1 false] == [] && answered (limited 177) [get 1 false] == [(1, 8)]) &&
   answered (served [] {} one) [get 1 false, get 3] == [(3, 7)] &&
     answered (served [] {} one { letsRetry := false }) [get 1 false, get 3] == [(3, 1)] &&
   answered served [update] == [(1001, 0)] && answered (served [] {} [] { endsForPriorities := false }) [update] == []

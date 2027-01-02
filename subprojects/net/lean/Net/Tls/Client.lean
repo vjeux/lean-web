@@ -235,7 +235,7 @@ def Client.start (offer : Offer) (chance : Chance) (psks : List (PreShared × Na
   -- age forbids.
   guard (psks.isEmpty || !offer.pskModes.isEmpty && offer.versions.contains offer.carrier.version13 &&
     psks.all fun (psk, age) =>
-    psk.isAlive age && offer.suites.any fun suite => (Suite.of suite).any fun suite => psk.isFor suite.hash)
+    psk.isAlive age && offer.suites.any fun suite => (Suite.of suite offer.carrier).any fun suite => psk.isFor suite.hash)
   guard (!hasEarly || (psks.head?.map (·.1)).any fun psk =>
     0 < psk.mostEarly && offer.suites.contains psk.suite && psk.protocol.all offer.protocols.contains)
   Client.firstFlight offer chance psks hasEarly now
@@ -347,7 +347,7 @@ def Client.accept (own : Client) (raw : Bytes) (hello : ServerHello) : Step := d
       -- "This value MUST be in the same group as the KeyShareEntry value offered by the client that the server has selected"
       -- (RFC 9846, 4.3.8).
       let some (group, random) := own.shares.find? (·.1 == share.group) | throw .illegal_parameter
-      let some secret := agree group random share.key_exchange | throw .illegal_parameter
+      let secret ← agree group random share.key_exchange
       pure (some secret)
   let early := earlySecret hash (chosen.map (·.2.key))
   let handshake ← sure (nextSecret hash early shared)
