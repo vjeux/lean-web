@@ -168,7 +168,7 @@ pub const COMMANDS: &[Command] = &[
                 name: "show",
                 value: "text",
                 help: "show units of a text (`<unit>...`) and those below them with what accounts for them: the comments that name them and their rules, or \
-                       their marks with the Lean that these name; without one, all whose marks wait for a second reader",
+                       their marks with the Lean that these name; without one, all whose marks wait for a second reader. Of several texts in one call: `--show x690:8.1.3 x680:8 rfc9110`",
             },
             Arg::Value {
                 name: "rules",
@@ -178,7 +178,7 @@ pub const COMMANDS: &[Command] = &[
             Arg::Value {
                 name: "sentences",
                 value: "text",
-                help: "print every sentence of a text with its name, `5.3/2`, by which a mark calls it",
+                help: "print every sentence of a text, or of several (`<text>...`), with its name, `5.3/2`, by which a mark calls it",
             },
             Arg::Value {
                 name: "left-out",

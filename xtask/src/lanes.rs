@@ -14,7 +14,7 @@ use crate::cli::{Args, Verdict};
 use crate::coverage::{
     self, CALLER, DEFINITION, Explains, Listed, Listing, State, THEOREM, Texts, UNSEEN, what_does_nothing,
 };
-use crate::measures::{All, Gate, Lack, Measured, Progress};
+use crate::measures::{All, Gate, Lack, Measured, Measures, Progress};
 use crate::progress;
 use crate::repo::Repo;
 use crate::tree::Tree;
@@ -668,25 +668,31 @@ pub fn next(repo: &Repo, args: &Args) -> Result<Verdict> {
     if args.flag("marks") {
         return only_marked(repo, name, lane, &texts, most, args.flag("words"));
     }
-    let gate = gate_of(repo, &texts, &lanes)?;
-    let unused = Unused::at(repo, "HEAD")?;
     let missing = |step: &Step| texts.missing(&|text, subsystem| step.is_for(text, subsystem));
-    let read = |steps: &[Step]| -> Result<(Vec<Listed>, All)> {
+    let measures = Measures::of(&Tree::load(repo)?)?.unwrap_or_default();
+    let unused = Unused::at(repo, "HEAD")?;
+    let read = |steps: &[Step]| -> Result<Vec<Listed>> {
         let is_own = |text: &str, subsystem: &str| steps.iter().any(|step| step.is_for(text, subsystem));
         let own = texts.names().filter(|(text, subsystem)| is_own(text, subsystem));
-        let waited_for = gate.measures.waited_for(own);
+        let waited_for = measures.waited_for(own);
         let is_asked = |text: &str, subsystem: &str| is_own(text, subsystem) || waited_for.contains(text);
         let mut all = texts.units(repo, &is_asked)?;
         unused.iter().for_each(|unused| unused.say_of(&mut all));
         has_units(name, steps, &all, &missing)?;
-        let measured = gate.all(&all);
-        Ok((all, measured))
+        Ok(all)
     };
-    // The first step is where a lane is nearly always, and the others are read when nothing of it is to be written.
-    let (mut all, mut measured) = read(&lane.steps[..1])?;
-    if Numbers::of(&lane.steps[0].units(&all)).to_write == 0 && lane.steps.len() > 1 {
-        (all, measured) = read(&lane.steps)?;
-    }
+    // What measures the texts needs nothing of their units, and takes as long.
+    let (gate, all) = std::thread::scope(|scope| {
+        let gate = scope.spawn(|| gate_of(repo, &texts, &lanes));
+        // The first step is where a lane is nearly always, and the others are read when nothing of it is to be written.
+        let all = read(&lane.steps[..1]).and_then(|all| {
+            let is_written = Numbers::of(&lane.steps[0].units(&all)).to_write == 0;
+            if is_written && lane.steps.len() > 1 { read(&lane.steps) } else { Ok(all) }
+        });
+        (gate.join().expect("no thread panicked"), all)
+    });
+    let (gate, all) = (gate?, all?);
+    let measured = gate.all(&all);
     let at = lane.at(name, &all, &measured);
     let end = at.as_ref().map_or(lane.steps.len(), |at| at.step + 1);
     for step in &lane.steps[..end] {

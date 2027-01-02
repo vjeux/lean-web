@@ -19,7 +19,7 @@ use std::os::unix::fs::{PermissionsExt as _, symlink};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Mutex, OnceLock, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use anyhow::{Context as _, Result, ensure};
 use serde::de::DeserializeOwned;
@@ -99,8 +99,8 @@ pub struct Answers<'a> {
     paths: Vec<&'a str>,
     /// A number for when each of them was written last, before anything of them was read.
     state: u64,
-    /// It is read when the first question comes.
-    questions: OnceLock<Result<Questions, String>>,
+    /// It is read when the first question comes, and once for all that one call asks of the same files: `next` asks for the units of a lane's first step, and then for those of all.
+    questions: Arc<OnceLock<Result<Questions, String>>>,
     /// Whether every reader is asked here, whatever was kept: on a machine that lands.
     asks_all: bool,
     /// Where the answers are, and how many of each reader stay there.
@@ -113,16 +113,32 @@ pub struct Answers<'a> {
 impl<'a> Answers<'a> {
     pub fn of(repo: &'a Repo, tree: &'a Tree, versions: &'a Versions) -> Answers<'a> {
         let paths: Vec<&str> = tree.files.keys().chain(&tree.binary).map(String::as_str).collect();
+        let state = state_of(repo, &paths);
         Answers {
-            state: state_of(repo, &paths),
+            state,
             repo,
             versions,
             paths,
-            questions: OnceLock::new(),
+            questions: Answers::questions_of(repo, state),
             asks_all: counts::is_own(),
             place: repo.path(KEPT),
             most: MOST,
             seen: Mutex::default(),
+        }
+    }
+
+    /// What was read of this checkout for the one before, when nobody has written anything since.
+    fn questions_of(repo: &Repo, state: u64) -> Arc<OnceLock<Result<Questions, String>>> {
+        type Last = Option<(PathBuf, u64, Arc<OnceLock<Result<Questions, String>>>)>;
+        static LAST: Mutex<Last> = Mutex::new(None);
+        let mut last = LAST.lock().unwrap_or_else(PoisonError::into_inner);
+        match &*last {
+            Some((root, then, known)) if *root == repo.root && *then == state => known.clone(),
+            _ => {
+                let new = Arc::default();
+                *last = Some((repo.root.clone(), state, Arc::clone(&new)));
+                new
+            }
         }
     }
 

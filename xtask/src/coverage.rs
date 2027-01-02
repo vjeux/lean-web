@@ -173,17 +173,28 @@ impl Scoped {
             names.push(&unit.unit);
             names.extend(unit.under.iter().map(String::as_str));
         }
-        for (text, units) in names {
-            for (line, section) in self.lines.gone(text, units.into_iter()) {
+        let names: Vec<(&str, Vec<&str>)> = names.into_iter().collect();
+        let gone =
+            processors::in_parallel(&names, |(text, units)| self.lines.gone(text, units.iter().copied()));
+        for ((text, _), gone) in names.iter().zip(gone) {
+            for (line, section) in gone {
                 found.push(self.find(text, line, &format!("{text} has no `{section}`")));
             }
         }
+        // Which line leaves each of them out takes longest, and changes nothing.
+        let pieces: Vec<&[Unit]> = units.chunks(MANY_LINES).collect();
+        let lines = processors::in_parallel(&pieces, |piece| -> Vec<Option<&scope::Line>> {
+            let line = |unit: &Unit| {
+                let about = if scope::is_a_correction(&unit.unit) { &unit.uses[..] } else { &[] };
+                self.lines.of(&unit.text, &unit.unit, &unit.under, about)
+            };
+            piece.iter().map(line).collect()
+        });
+        let lines: Vec<Option<&scope::Line>> = lines.into_iter().flatten().collect();
         let mut ours: BTreeMap<(String, usize, String, String), usize> = BTreeMap::new();
         // How many units a text has, and which line leaves how many of them out.
         let mut whole: BTreeMap<String, (usize, BTreeMap<usize, usize>)> = BTreeMap::new();
-        for unit in units {
-            let about = if scope::is_a_correction(&unit.unit) { &unit.uses[..] } else { &[] };
-            let line = self.lines.of(&unit.text, &unit.unit, &unit.under, about);
+        for (unit, line) in units.iter_mut().zip(lines) {
             let (count, by) = whole.entry(unit.text.clone()).or_default();
             *count += 1;
             let Some(line) = line else { continue };
@@ -784,6 +795,33 @@ impl Known {
         let (of_each, _) = readers(all, std::slice::from_ref(text), files_of)?;
         let reader = of_each.iter().find(|(_, own)| !own.is_empty()).map(|(reader, _)| *reader);
         Ok((text, reader.with_context(|| format!("no crate reads {name}"))?))
+    }
+
+    /// The texts that `--show <text> …` is about, each with the units that are asked for: `x690 8.1.3 8.1.4`, or `x690:8.1.3 x680:8 x680:9`, as messages have it. A name can have such a sign itself, so what
+    /// stands in front of it has to be a text.
+    fn texts_asked<'a>(&self, first: &'a str, more: &'a [String]) -> Result<Vec<(&'a str, Vec<&'a str>)>> {
+        let is_text = |name: &str| self.there.iter().chain(&self.gone).any(|text| text.name == name);
+        let apart = |word: &'a str| match word.split_once(':') {
+            Some((text, unit)) if is_text(text) => (Some(text), Some(unit)),
+            _ if is_text(word) => (Some(word), None),
+            _ => (None, Some(word)),
+        };
+        let (Some(text), unit) = apart(first) else {
+            bail!("no text `{}` in external.toml", first.split(':').next().unwrap_or(first))
+        };
+        let mut found: Vec<(&str, Vec<&str>)> = vec![(text, unit.into_iter().collect())];
+        let mut last = text;
+        for word in more {
+            let (text, unit) = apart(word);
+            // A unit without a text is of the one that was named last.
+            let text = text.unwrap_or(last);
+            last = text;
+            match found.iter_mut().find(|(own, _)| *own == text) {
+                Some((_, units)) => units.extend(unit),
+                None => found.push((text, unit.into_iter().collect())),
+            }
+        }
+        Ok(found)
     }
 
     /// What the reader of a text says to `<command> <text> <word> …`: the crate that counts its units.
@@ -2813,6 +2851,33 @@ struct Wrong {
 /// The files of each text that its reader has read.
 type AllRead = BTreeMap<String, BTreeMap<String, usize>>;
 
+/// How many lines of a reader one processor takes apart at a time.
+const MANY_LINES: usize = 2_000;
+
+/// What one line of a reader says.
+enum Printed {
+    Unit(Box<Unit>),
+    Wrong(Wrong),
+    Cited,
+    Read(Read),
+}
+
+impl Printed {
+    fn of(package: &str, line: &str) -> Result<Printed> {
+        let context = || format!("{package} prints `{line}`");
+        let value: serde_json::Value = serde_json::from_str(line).with_context(context)?;
+        Ok(if value.get("wrong").is_some() {
+            Printed::Wrong(serde_json::from_value(value).with_context(context)?)
+        } else if value.get("cited").is_some() {
+            Printed::Cited
+        } else if value.get("read").is_none() {
+            Printed::Unit(serde_json::from_value(value).with_context(context)?)
+        } else {
+            Printed::Read(serde_json::from_value(value).with_context(context)?)
+        })
+    }
+}
+
 /// What a reader has printed: the units of its texts, which files of each it has read, and what is wrong. `with_rules` are the texts whose
 /// sentences are named by their places, each with the file of these.
 fn said(
@@ -2823,28 +2888,27 @@ fn said(
 ) -> Result<(Vec<Unit>, AllRead, Vec<Finding>)> {
     let (mut units, mut read, mut findings) = (Vec::<Unit>::new(), BTreeMap::new(), Vec::new());
     let mut held = BTreeSet::new();
-    for line in lines.lines() {
-        let context = || format!("{package} prints `{line}`");
-        let value: serde_json::Value = serde_json::from_str(line).with_context(context)?;
-        if value.get("wrong").is_some() {
-            let Wrong { text, wrong } = serde_json::from_value(value).with_context(context)?;
-            findings.extend(wrong.into_iter().map(|message| Finding::new(&text, 0, message)));
-            held.insert(text);
-            continue;
+    // A line says all by itself, and the largest reader has two hundred thousand.
+    let lines: Vec<&str> = lines.lines().collect();
+    let pieces: Vec<&[&str]> = lines.chunks(MANY_LINES).collect();
+    let of_a_piece =
+        |lines: &&[&str]| lines.iter().map(|line| Printed::of(package, line)).collect::<Result<Vec<_>>>();
+    for piece in processors::in_parallel(&pieces, of_a_piece) {
+        for one in piece? {
+            match one {
+                Printed::Unit(unit) => units.push(*unit),
+                Printed::Wrong(Wrong { text, wrong }) => {
+                    findings.extend(wrong.into_iter().map(|message| Finding::new(&text, 0, message)));
+                    held.insert(text);
+                }
+                // Only `callers` goes by these.
+                Printed::Cited => {}
+                Printed::Read(Read { text, read: files }) => ensure!(
+                    read.insert(text.clone(), files).is_none(),
+                    "{package} says twice what it has read of {text}"
+                ),
+            }
         }
-        if value.get("cited").is_some() {
-            // Only `callers` goes by these.
-            continue;
-        }
-        if value.get("read").is_none() {
-            units.push(serde_json::from_value(value).with_context(context)?);
-            continue;
-        }
-        let Read { text, read: files } = serde_json::from_value(value).with_context(context)?;
-        ensure!(
-            read.insert(text.clone(), files).is_none(),
-            "{package} says twice what it has read of {text}"
-        );
     }
     if let Some(unit) = units.iter().find(|unit| unit.kind.is_none() && unit.excluded.is_none()) {
         bail!("{package} does not say what kind of unit `{}` of {} is", unit.unit, unit.text);
@@ -3669,31 +3733,40 @@ fn of_one_text(repo: &Repo, args: &Args, known: &Known) -> Result<Option<Verdict
             sections => hold::show(repo, name, sections).map(Some),
         };
     }
+    if ["show", "sentences", "left-out"].contains(&ask) {
+        let texts = known.texts_asked(name, &args.positional)?;
+        ensure!(ask == "show" || texts.iter().all(|(_, units)| units.is_empty()), "`--{ask}` is about texts");
+        // Each reader reads all comments of the repository, whatever it is asked, so they do that beside each other.
+        let said = processors::in_parallel(&texts, |(name, units)| known.ask_of(repo, ask, name, units));
+        for ((name, _), said) in texts.iter().zip(said) {
+            let said = said?;
+            if texts.len() > 1 {
+                println!("# {name}");
+            }
+            print!("{said}");
+        }
+        return Ok(Some(Verdict::Pass));
+    }
     // `--show x690:8.1.3`, as messages have it.
     let (name, unit) = name.split_once(':').map_or((name, None), |(name, unit)| (name, Some(unit)));
     let words: Vec<&str> = unit.into_iter().chain(args.positional.iter().map(String::as_str)).collect();
     let but = args.values("but").iter().map(String::as_str);
     let but: Vec<&str> = but.clone().next().map(|_| "--but").into_iter().chain(but).collect();
     let (command, file, words) = match (ask, by) {
-        ("show", _) => ("show", None, words),
         ("mark", _) => {
             ensure!(words.len() == 1 && unit.is_none(), "`--mark <text> <file>` takes one file of marks");
-            ("marks", Some("marks.txt"), words)
+            ("marks", "marks.txt", words)
         }
-        ("sign", Some(by)) => ("sign", Some("readings.txt"), [vec![by], words, but].concat()),
+        ("sign", Some(by)) => ("sign", "readings.txt", [vec![by], words, but].concat()),
         _ => {
             ensure!(words.is_empty(), "`--{ask}` is about one text");
-            (ask, (ask == "rules").then_some("rules.txt"), words)
+            (ask, "rules.txt", words)
         }
     };
     if ask == "mark" {
         known.has_places(repo, name)?;
     }
     let said = known.ask_of(repo, command, name, &words)?;
-    let Some(file) = file else {
-        print!("{said}");
-        return Ok(Some(Verdict::Pass));
-    };
     let path = known.place_of(name, file)?;
     let changes = if ask == "rules" {
         known.what_rules_change(name, &path, &said)
@@ -5956,6 +6029,18 @@ mod tests {
             directory: directory.into(),
             counts: Counts::default(),
         };
+        // What `--show` asks for: each text with its units, in one call.
+        let words = |words: &[&str]| words.iter().map(ToString::to_string).collect::<Vec<_>>();
+        let asked = |first: &str, more: &[&str]| -> Result<Vec<String>> {
+            let more = words(more);
+            let found = known.texts_asked(first, &more)?;
+            Ok(found.into_iter().map(|(text, units)| format!("{text} {}", units.join(" "))).collect())
+        };
+        assert_eq!(asked("one:5.1", &["5.2", "two:3", "one:4", "7"]).unwrap(), ["one 5.1 5.2 4 7", "two 3"]);
+        assert_eq!(asked("one", &["two", "three"]).unwrap(), ["one ", "two ", "three "]);
+        // A name of a unit can have such a sign.
+        assert_eq!(asked("one", &["filters:dom-2"]).unwrap(), ["one filters:dom-2"]);
+        assert!(asked("four:5", &[]).unwrap_err().to_string().contains("no text `four`"));
         let with = Known {
             tree: Tree::of(&[
                 ("crates/a/src/texts.rs", "units::run(arguments, read)"),

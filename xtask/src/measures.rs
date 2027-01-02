@@ -9,6 +9,7 @@ use std::thread::ScopedJoinHandle;
 
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::{Cause, Compared, DEPTH, NO_EDITION, NO_TEST, Status, Whole, grouped, is_in};
+use processors::in_parallel;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 use versions::{DEFAULT_SET, Versions};
@@ -150,14 +151,16 @@ impl Measures {
 
     /// The lanes whose entry it is: the one that it names, or else whoever writes its texts. None of them signs what it says of its own Lean.
     pub fn lanes_of(&self, entry: &str, lanes: &Lanes, texts: &Texts) -> BTreeSet<String> {
-        let mut found: BTreeSet<String> =
-            self.0.get(entry).and_then(|own| own.by.clone()).into_iter().collect();
-        for (text, subsystem) in texts.names() {
-            if self.get(text, subsystem).is_some_and(|(own, _)| own == entry) {
-                found.extend(lanes.of_text(text, subsystem).into_iter().map(str::to_string));
-            }
-        }
-        found
+        let is_its =
+            |(text, subsystem): &(&str, &str)| self.get(text, subsystem).is_some_and(|(own, _)| own == entry);
+        self.lanes_by(entry, lanes, &texts.names().filter(is_its).collect::<Vec<_>>())
+    }
+
+    /// The same for an entry of which somebody knows the texts.
+    fn lanes_by(&self, entry: &str, lanes: &Lanes, texts: &[(&str, &str)]) -> BTreeSet<String> {
+        let by = self.0.get(entry).and_then(|own| own.by.clone());
+        let others = texts.iter().flat_map(|(text, subsystem)| lanes.of_text(text, subsystem));
+        by.into_iter().chain(others.map(str::to_string)).collect()
     }
 
     /// Every entry by its name.
@@ -220,22 +223,35 @@ impl Measures {
     /// which of them measures it. `texts` has every text, each with a subsystem.
     fn wrong_lanes(&self, lanes: &Lanes, texts: &BTreeSet<(&str, &str)>) -> Vec<String> {
         let mut found = Vec::new();
+        let of_each = self.texts_of_each(texts);
         for (entry, measure) in &self.0 {
             for lane in measure.by.iter().chain(measure.by_lane.values()) {
                 if !lanes.is_writing(lane) {
                     found.push(format!("{entry}: `{lane}` is no lane that writes texts"));
                 }
             }
-            let own = texts
-                .iter()
-                .filter(|(text, subsystem)| self.get(text, subsystem).is_some_and(|(own, _)| own == entry));
-            let several =
-                own.map(|(text, subsystem)| lanes.of_text(text, subsystem)).find(|own| own.len() > 1);
-            if let Some(several) = several.filter(|_| measure.by.is_none()) {
+            let own = of_each.get(entry.as_str()).into_iter().flatten();
+            let mut several = own.map(|(text, subsystem)| lanes.of_text(text, subsystem));
+            let several = measure.by.is_none().then(|| several.find(|own| own.len() > 1)).flatten();
+            if let Some(several) = several {
                 found.push(format!(
                     "{entry}: {} write it, so `by` has to say who measures it",
                     several.join(" and ")
                 ));
+            }
+        }
+        found
+    }
+
+    /// The texts that each entry is for, each with a subsystem: every text is looked for among all names once, and not once for each entry.
+    fn texts_of_each<'t>(
+        &self,
+        texts: &BTreeSet<(&'t str, &'t str)>,
+    ) -> BTreeMap<&str, Vec<(&'t str, &'t str)>> {
+        let mut found: BTreeMap<&str, Vec<(&str, &str)>> = BTreeMap::new();
+        for (text, subsystem) in texts {
+            if let Some((entry, _)) = self.get(text, subsystem) {
+                found.entry(entry).or_default().push((text, subsystem));
             }
         }
         found
@@ -249,18 +265,27 @@ impl Measures {
         wrong.extend(self.wrong_lanes(lanes, &names));
         let mut found: Vec<Finding> =
             wrong.into_iter().map(|what| Finding::new(FILE, 0, format!("{what} (spec 006 FR16)"))).collect();
-        for entry in self.0.keys() {
-            let Some(record) = mutated_of(repo, entry)? else { continue };
-            let mut signed = Same::of(repo, entry)?.signed(&self.lanes_of(entry, lanes, texts)).len();
+        // What each entry has signed, with whose it is. Whoever asks what comes next waits for this, so all of it is done side by side.
+        let entries: Vec<&String> = self.0.keys().collect();
+        let of_each = self.texts_of_each(&names);
+        let of_all: Vec<(Same, BTreeSet<String>)> = in_parallel(&entries, |entry| {
+            let own = of_each.get(entry.as_str()).map_or(&[][..], Vec::as_slice);
+            anyhow::Ok((Same::of(repo, entry)?, self.lanes_by(entry, lanes, own)))
+        })
+        .into_iter()
+        .collect::<Result<_>>()?;
+        let numbered: Vec<usize> = (0..entries.len()).collect();
+        let too_many = in_parallel(&numbered, |i| -> Result<_> {
+            let (entry, (same, own)) = (entries[*i], &of_all[*i]);
+            let Some(record) = mutated_of(repo, entry)? else { return Ok(None) };
+            let mut signed = same.signed(own).len();
             if record.same > signed {
-                let others: Vec<(Same, BTreeSet<String>)> = self
-                    .0
-                    .keys()
-                    .map(|entry| Ok((Same::of(repo, entry)?, self.lanes_of(entry, lanes, texts))))
-                    .collect::<Result<_>>()?;
-                signed = self.signed_about(entry, &modules, &others);
+                signed = self.signed_about(entry, &modules, &of_all);
             }
-            found.extend(too_many_signed(entry, &record, signed));
+            Ok(too_many_signed(entry, &record, signed))
+        });
+        for own in too_many {
+            found.extend(own?);
         }
         Ok(found)
     }
@@ -288,16 +313,14 @@ impl Measures {
                 found.push(format!("{entry}: `{name}` has another entry too"));
             }
         }
+        let of_each = self.texts_of_each(texts);
         for (entry, measure) in &self.0 {
             let is_none = |start: &&String| !modules.iter().any(|module| is_within(&module.name, start));
             found.extend(
                 measure.lean.iter().filter(is_none).map(|start| format!("{entry}: no module `{start}`")),
             );
-            let own: Vec<&str> = texts
-                .iter()
-                .filter(|(text, subsystem)| self.get(text, subsystem).is_some_and(|(own, _)| own == entry))
-                .map(|(text, _)| *text)
-                .collect();
+            let own: Vec<&str> =
+                of_each.get(entry.as_str()).into_iter().flatten().map(|(text, _)| *text).collect();
             for (name, after) in &measure.after {
                 if own.contains(&after.as_str()) || !texts.iter().any(|(text, _)| text == after) {
                     found.push(format!("{entry}: {name} waits for `{after}`, which is no other text"));
@@ -1011,8 +1034,10 @@ impl Gate {
         let is_asked = |entry: &String, own: &Measure| {
             own.comparisons.named().next().is_some() || there.mutated.contains_key(entry)
         };
-        let asked = measures.0.iter().filter(|(entry, own)| is_asked(entry, own));
-        let lean = asked.map(|(entry, own)| (entry.clone(), number_of_lean(modules, &own.lean))).collect();
+        let asked: Vec<_> = measures.0.iter().filter(|(entry, own)| is_asked(entry, own)).collect();
+        let number =
+            |(entry, own): &(&String, &Measure)| ((*entry).clone(), number_of_lean(modules, &own.lean));
+        let lean = in_parallel(&asked, number).into_iter().collect();
         Ok(Gate { measures, asks: true, there, explained, lean })
     }
 
