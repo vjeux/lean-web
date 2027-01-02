@@ -33,6 +33,7 @@ inductive SignatureAlgorithm where
 def idMd2WithRsa : List Nat := [1, 2, 840, 113549, 1, 1, 2]
 def pkcs1Algorithms : List (List Nat × Rsa.DigestAlgorithm) :=
   let id (n : Nat) : List Nat := [1, 2, 840, 113549, 1, 1, n]
+  -- [RFC 3370: 3.2/14, 16; 7/11, 12]
   [(id 4, .md5), (id 5, .sha1), (id 14, .sha224), (id 11, .sha256), (id 12, .sha384), (id 13, .sha512), (id 15, .sha512_224), (id 16, .sha512_256)]
 
 /-- ECDSA (RFC 3279, 2.2.3; RFC 5758, 3.2) and DSA (RFC 3279, 2.2.2; RFC 5758, 3.1): "Conforming client implementations that process ECDSA signatures with any of the SHA2 hash algorithms when processing
@@ -40,6 +41,7 @@ certificates and CRLs MUST recognize the corresponding OIDs". -/
 def ecdsaAlgorithms : List (List Nat × Hash) :=
   -- [SEC 1: C.5/5]
   [([1, 2, 840, 10045, 4, 1], .sha1), ([1, 2, 840, 10045, 4, 3, 1], .sha224), ([1, 2, 840, 10045, 4, 3, 2], .sha256), ([1, 2, 840, 10045, 4, 3, 3], .sha384), ([1, 2, 840, 10045, 4, 3, 4], .sha512)]
+/-- [RFC 3370: 3.1/13; 7/9] -/
 def dsaAlgorithms : List (List Nat × Hash) := [([1, 2, 840, 10040, 4, 3], .sha1), ([2, 16, 840, 1, 101, 3, 4, 3, 1], .sha224), ([2, 16, 840, 1, 101, 3, 4, 3, 2], .sha256)]
 
 /-- The algorithm that an AlgorithmIdentifier names: `none` for one that is not here, among them `id-alg-unsigned`: "When verifying X.509 signatures, receivers MUST reject id-alg-unsigned" and are
@@ -56,6 +58,7 @@ def signatureAlgorithmOf (own : AlgorithmIdentifier) : Option (Result SignatureA
     return .pss (← pssParametersOf parameters)
   -- "When the id-dsa-with-sha1 algorithm identifier appears as the algorithm field in an AlgorithmIdentifier, the encoding SHALL omit the parameters field" (RFC 3279, 2.2.2; RFC 5758, 3.1), and so for
   -- ECDSA (RFC 3279, 2.2.3; RFC 5758, 3.2).
+  -- [RFC 3370: 3.1/14]
   else if let some hash := dsaAlgorithms.lookup id then some do noParameters own "RFC 5758, 3.1"; return .dsa hash
   -- [SEC 1: C.5/5, 6]
   else if let some hash := ecdsaAlgorithms.lookup id then some do noParameters own "RFC 5758, 3.2"; return .ecdsa hash
@@ -82,8 +85,9 @@ structure SignatureRule where
 /-- The two numbers of a signature of DSA or ECDSA: "they SHALL be ASN.1 encoded using the following ASN.1 structure: Dss-Sig-Value ::= SEQUENCE { r INTEGER, s INTEGER }" (RFC 3279, 2.2.2, and 2.2.3
 for ECDSA). -/
 def pairOf (type : String) (own : ByteArray) : Option (Nat × Nat) := do
-  -- [SEC 1: C.5/66]
+  -- [SEC 1: C.5/66; RFC 3370: 3.1/15]
   let value ← (readIn "PKIX1Algorithms88" type own).toOption
+  -- [RFC 3370: 3.1/16; 7/27]
   return (← ((part value "r") >>= natural).toOption, ← ((part value "s") >>= natural).toOption)
 
 /-- Whether a signature by ECDSA is one of a message, on P-256, P-384 and P-521 (see SP 800-186, 3.2.1) with the arithmetic of `Curve`, which is the one with theorems, and on the others with that of `Ec`. -/

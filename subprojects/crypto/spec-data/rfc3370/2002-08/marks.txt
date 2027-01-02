@@ -56,7 +56,7 @@
   Implementations MUST accept SHA-1 AlgorithmIdentifiers with absent
 2.1/12 Crypto.Cms.messageDigestOf
   Implementations MUST accept SHA-1 AlgorithmIdentifiers with NULL
-2.1/13 Crypto.Cms.messageDigestOf
+2.1/13 Crypto.Cms.writtenDigest
   Implementations SHOULD generate SHA-1 AlgorithmIdentifiers with absent
 2.2/1 reader
   The MD5 digest algorithm is defined in RFC 1321 [MD5].
@@ -74,36 +74,50 @@
   Also, signature values are located in the SignerInfo signature field of
 3.1/1 reader
   The DSA signature algorithm is defined in FIPS Pub 186 [DSS].
-3.1/2 Crypto.Cms.signatureOf
+3.1/2 Crypto.Cms.signatureToWrite; text rfc5758#3.1
   DSA MUST be used with the SHA-1 message digest algorithm.
 3.1/3 head
   The algorithm identifier for DSA subject public keys in certificates is:
+3.1/4 Crypto.Pkix.idDsa
+  id-dsa OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) x9-57
 3.1/5 Crypto.Cms.keyAmong
   DSA signature validation requires three parameters, commonly called p, q,
 3.1/6 Crypto.Pkix.publicKeyOf
   If present, the AlgorithmIdentifier parameters field MUST contain the
+3.1/8 Crypto.Pkix.publicKeyOf, Crypto.Pkix.writeDss
+  Dss-Parms ::= SEQUENCE { p INTEGER, q INTEGER, g INTEGER }
 3.1/9 Crypto.Pkix.publicKeyOf
   When the id-dsa algorithm identifier is used, the DSA public key,
 3.1/10 reader
   The output of this encoding is carried in the certificate subject public
+3.1/11 Crypto.Pkix.publicKeyOf
+  Dss-Pub-Key ::= INTEGER -- Y
 3.1/12 head
   The algorithm identifier for DSA with SHA-1 signature values is:
+3.1/13 Crypto.Pkix.dsaAlgorithms
+  id-dsa-with-sha1 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
 3.1/14 Crypto.Pkix.signatureAlgorithmOf
   When the id-dsa-with-sha1 algorithm identifier is used, the
 3.1/15 Crypto.Cms.signWith, Crypto.Pkix.pairOf
   When signing, the DSA algorithm generates two values, commonly called r
+3.1/16 Crypto.Cms.signWith, Crypto.Pkix.pairOf
+  Dss-Sig-Value ::= SEQUENCE { r INTEGER, s INTEGER }
 3.2/1 reader
   The RSA (PKCS #1 v1.5) signature algorithm is defined in RFC 2437
 3.2/2 reader
   RFC 2437 specifies the use of the RSA signature algorithm with the SHA-1
 3.2/3 head
   The algorithm identifier for RSA subject public keys in certificates is:
-3.2/5 Crypto.Pkix.publicKeyOf
+3.2/4 Crypto.Pkix.rsaEncryption
+  rsaEncryption OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+3.2/5 Crypto.Pkix.publicKeyOf, Crypto.Pkix.RsaUse.algorithm
   When the rsaEncryption algorithm identifier is used, the
 3.2/6 Crypto.Pkix.publicKeyOf
   When the rsaEncryption algorithm identifier is used, the RSA public key,
 3.2/7 reader
   The output of this encoding is carried in the certificate subject public
+3.2/8 Crypto.Pkix.publicKeyOf
+  RSAPublicKey ::= SEQUENCE { modulus INTEGER, -- n publicExponent INTEGER
 3.2/9 Crypto.Cms.messageDigestOf
   CMS implementations that include the RSA (PKCS #1 v1.5) signature
 3.2/10 Crypto.Cms.messageDigestOf
@@ -114,9 +128,13 @@
   CMS implementations that include the RSA (PKCS #1 v1.5) signature
 3.2/13 head
   The algorithm identifier for RSA (PKCS #1 v1.5) with SHA-1 signature
+3.2/14 Crypto.Pkix.pkcs1Algorithms
+  sha1WithRSAEncryption OBJECT IDENTIFIER ::= { iso(1) member-body(2)
 3.2/15 head
   The algorithm identifier for RSA (PKCS #1 v1.5) with MD5 signature values
-3.2/17 Crypto.Cms.signatureOf
+3.2/16 Crypto.Pkix.pkcs1Algorithms
+  md5WithRSAEncryption OBJECT IDENTIFIER ::= { iso(1) member-body(2)
+3.2/17 Crypto.Cms.signatureToWrite
   When the rsaEncryption, sha1WithRSAEncryption, or md5WithRSAEncryption
 3.2/18 Crypto.Cms.signWith
   When signing, the RSA algorithm generates a single value, and that value
@@ -152,6 +170,8 @@
   The originatorKey publicKey field MUST contain the sender's ephemeral
 4.1.1/7 head
   The dh-public-number object identifier is:
+4.1.1/8 Crypto.Pkix.dhPublicNumber
+  dh-public-number OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
 4.1.1/9 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
   ukm may be present or absent.
 4.1.1/10 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
@@ -168,6 +188,10 @@
   Triple-DES and RC2 key wrap algorithms are described in RFC 3217 [WRAP].
 4.1.1/16 head
   The id-alg-ESDH algorithm identifier and parameter syntax is:
+4.1.1/17 Crypto.Cms.idEphemeralStatic
+  id-alg-ESDH OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+4.1.1/18 Crypto.Cms.agreedKey
+  KeyWrapAlgorithm ::= AlgorithmIdentifier
 4.1.1/19 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
   recipientEncryptedKeys contains an identifier and an encrypted key for
 4.1.1/20 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
@@ -190,6 +214,8 @@
   RFC 3279 [CERTALGS] specifies the AlgorithmIdentifier parameters syntax
 4.1.2/7 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
   The originator's certificate subject public key information field MUST
+4.1.2/8 Crypto.Pkix.dhPublicNumber
+  dh-public-number OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
 4.1.2/9 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
   ukm MUST be present.
 4.1.2/10 reader
@@ -204,6 +230,10 @@
   Triple-DES and RC2 key wrap algorithms are described in RFC 3217 [WRAP].
 4.1.2/15 head
   The id-alg-SSDH algorithm identifier and parameter syntax is:
+4.1.2/16 Crypto.Cms.idStaticStatic
+  id-alg-SSDH OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+4.1.2/17 Crypto.Cms.agreedKey
+  KeyWrapAlgorithm ::= AlgorithmIdentifier
 4.1.2/18 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
   recipientEncryptedKeys contains an identifier and an encrypted key for
 4.1.2/19 Crypto.Cms.To.recipient, Crypto.Cms.agreedKey
@@ -238,7 +268,7 @@
   When RC2 is supported, RC2 128-bit keys MUST be used as key-encryption
 4.3/3 Crypto.Cms.KeyWrap.wrap
   A CMS implementation MAY support mixed key-encryption and content-
-4.3/4 Crypto.Cms.KeyWrap.wrap
+4.3/4 Crypto.Cms.KeyWrap.wrap; choice
   For example, a 40-bit RC2 content-encryption key MAY be wrapped with a
 4.3/5 reader
   Key wrap algorithm identifiers are located in the EnvelopedData
@@ -256,7 +286,7 @@
   Wrapped content-encryption keys are located in the EnvelopedData
 4.3.1/1 Crypto.Cms.KeyWrap.wrap
   A CMS implementation MAY support mixed key-encryption and content-
-4.3.1/2 Crypto.Cms.KeyWrap.wrap
+4.3.1/2 Crypto.Cms.KeyWrap.wrap; choice
   For example, a 128-bit RC2 content-encryption key MAY be wrapped with a
 4.3.1/3 head
   Triple-DES key encryption has the algorithm identifier:
@@ -270,14 +300,20 @@
   Out-of-band distribution of the Triple-DES key-encryption key used to
 4.3.2/1 Crypto.Cms.KeyWrap.wrap
   A CMS implementation MAY support mixed key-encryption and content-
-4.3.2/2 Crypto.Cms.KeyWrap.wrap
+4.3.2/2 Crypto.Cms.KeyWrap.wrap; choice
   For example, a 128-bit RC2 content-encryption key MAY be wrapped with a
 4.3.2/3 Crypto.Cms.KeyWrap.wrap
   Similarly, a 40-bit RC2 content-encryption key MAY be wrapped with a
 4.3.2/4 head
   RC2 key encryption has the algorithm identifier:
+4.3.2/5 Crypto.Cms.idRc2Wrap
+  id-alg-CMSRC2wrap OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
 4.3.2/6 Crypto.Cms.keyWrapOf
   The AlgorithmIdentifier parameter field MUST be RC2wrapParameter:
+4.3.2/7 Crypto.Cms.rc2WrapParameter
+  RC2wrapParameter ::= RC2ParameterVersion
+4.3.2/8 Crypto.Cms.rc2WrapParameter
+  RC2ParameterVersion ::= INTEGER
 4.3.2/9 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
   The RC2 effective-key-bits (key size) greater than 32 and less than 256
 4.3.2/10 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
@@ -334,25 +370,35 @@
   Three-Key Triple-DES uses a different key for each DES operation.
 5.1/4 Crypto.TripleDes.withKey
   Two-Key Triple-DES uses one key for the two encrypt operations and a
-5.1/5 Crypto.TripleDes.withKey
+5.1/5 Crypto.Pkix.PasswordCipher.keyLength, Crypto.Pkix.passwordCiphers
   The same algorithm identifiers are used for Three-Key Triple-DES and
 5.1/6 head
   The algorithm identifier for Triple-DES in Cipher Block Chaining (CBC)
+5.1/7 Crypto.Pkix.passwordCiphers
+  des-ede3-cbc OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
 5.1/8 Crypto.Cms.contentCipherOf
   The AlgorithmIdentifier parameters field MUST be present, and the
+5.1/9 Crypto.Cms.contentCipherOf
+  CBCParameter ::= IV
+5.1/10 Crypto.Cms.contentCipherOf
+  IV ::= OCTET STRING -- exactly 8 octets
 5.2/1 reader
   The RC2 algorithm is described in RFC 2268 [RC2].
 5.2/2 head
   The algorithm identifier for RC2 in CBC mode is:
+5.2/3 Crypto.Cms.idRc2Cbc
+  rc2-cbc OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
 5.2/4 Crypto.Cms.rc2Of
   The AlgorithmIdentifier parameters field MUST be present, and the
+5.2/5 Crypto.Cms.rc2Of
+  RC2CBCParameter ::= SEQUENCE { rc2ParameterVersion INTEGER, iv OCTET
 5.2/6 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
   The RC2 effective-key-bits (key size) greater than 32 and less than 256
 5.2/7 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
   For the effective-key- bits of 40, 64, and 128, the rc2ParameterVersion
 5.2/8 reader
   These values are not simply the RC2 key length.
-5.2/9 Crypto.Rc2.bitsOfVersion, Crypto.Rc2.versionOfBits
+5.2/9 Crypto.Ber.writeInteger
   Note that the value 160 must be encoded as two octets (00 A0), since the
 6/1 reader
   This section specifies the conventions employed by CMS implementations
@@ -378,8 +424,86 @@
   If present, the parameters field MUST contain a NULL.
 6.1/11 Crypto.Cms.macOf
   Implementations MUST accept HMAC with SHA-1 AlgorithmIdentifiers with
-6.1/12 Crypto.Cms.macOf
+6.1/12 Crypto.Cms.usualCode
   Implementations SHOULD generate HMAC with SHA-1 AlgorithmIdentifiers with
+7/1 reader
+  CryptographicMessageSyntaxAlgorithms { iso(1) member-body(2) us(840)
+7/2 reader
+  DEFINITIONS IMPLICIT TAGS ::= BEGIN
+7/3 reader
+  -- EXPORTS All -- The types and values defined in this module are
+7/4 reader
+  IMPORTS -- Imports from RFC 3280 [PROFILE], Appendix A.1
+7/5 head
+  -- Algorithm Identifiers
+7/6 Crypto.Rsa.DigestAlgorithm.sha1
+  sha-1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3) oiw(14)
+7/7 Crypto.Rsa.DigestAlgorithm.md5
+  md5 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) rsadsi(113549)
+7/8 Crypto.Pkix.idDsa
+  id-dsa OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) x9-57(10040)
+7/9 Crypto.Pkix.dsaAlgorithms
+  id-dsa-with-sha1 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+7/10 Crypto.Pkix.rsaEncryption
+  rsaEncryption OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+7/11 Crypto.Pkix.pkcs1Algorithms
+  md5WithRSAEncryption OBJECT IDENTIFIER ::= { iso(1) member-body(2)
+7/12 Crypto.Pkix.pkcs1Algorithms
+  sha1WithRSAEncryption OBJECT IDENTIFIER ::= { iso(1) member-body(2)
+7/13 Crypto.Pkix.dhPublicNumber
+  dh-public-number OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+7/14 Crypto.Cms.idEphemeralStatic
+  id-alg-ESDH OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+7/15 Crypto.Cms.idStaticStatic
+  id-alg-SSDH OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+7/16 Crypto.Cms.idTripleDesWrap
+  id-alg-CMS3DESwrap OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+7/17 Crypto.Cms.idRc2Wrap
+  id-alg-CMSRC2wrap OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+7/18 Crypto.Pkix.passwordCiphers
+  des-ede3-cbc OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+7/19 Crypto.Cms.idRc2Cbc
+  rc2-cbc OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+7/20 Crypto.Cms.idHmacSha1
+  hMAC-SHA1 OBJECT IDENTIFIER ::= { iso(1) identified-organization(3)
+7/21 Crypto.Pkix.idPbkdf2
+  id-PBKDF2 OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
+7/22 head
+  -- Public Key Types
+7/23 Crypto.Pkix.publicKeyOf
+  Dss-Pub-Key ::= INTEGER -- Y
+7/24 Crypto.Pkix.publicKeyOf
+  RSAPublicKey ::= SEQUENCE { modulus INTEGER, -- n publicExponent INTEGER
+7/25 Crypto.Pkix.publicKeyOf
+  DHPublicKey ::= INTEGER -- y = g^x mod p
+7/26 head
+  -- Signature Value Types
+7/27 Crypto.Pkix.pairOf
+  Dss-Sig-Value ::= SEQUENCE { r INTEGER, s INTEGER }
+7/28 head
+  -- Algorithm Identifier Parameter Types
+7/29 Crypto.Pkix.publicKeyOf
+  Dss-Parms ::= SEQUENCE { p INTEGER, q INTEGER, g INTEGER }
+7/30 Crypto.Pkix.dhParametersOf
+  DHDomainParameters ::= SEQUENCE { p INTEGER, -- odd prime, p=jq +1 g
+7/31 Crypto.Pkix.dhParametersOf
+  ValidationParms ::= SEQUENCE { seed BIT STRING, pgenCounter INTEGER }
+7/32 Crypto.Cms.agreedKey
+  KeyWrapAlgorithm ::= AlgorithmIdentifier
+7/33 Crypto.Cms.rc2WrapParameter
+  RC2wrapParameter ::= RC2ParameterVersion
+7/34 Crypto.Cms.rc2WrapParameter
+  RC2ParameterVersion ::= INTEGER
+7/35 Crypto.Cms.contentCipherOf
+  CBCParameter ::= IV
+7/36 Crypto.Cms.contentCipherOf
+  IV ::= OCTET STRING -- exactly 8 octets
+7/37 Crypto.Cms.rc2Of
+  RC2CBCParameter ::= SEQUENCE { rc2ParameterVersion INTEGER, iv OCTET
+7/38 Crypto.Pkix.pbkdf2Of
+  PBKDF2-params ::= SEQUENCE { salt CHOICE { specified OCTET STRING,
+7/39 reader
+  END -- of CryptographicMessageSyntaxAlgorithms
 9/1 reader
   The CMS provides a method for digitally signing data, digesting data,
 9/2 reader

@@ -15,6 +15,7 @@ namespace Crypto.Pkix
 open Crypto.Asn1 Crypto.Ber
 open Crypto.Cms (ContentCipher contentCipherOf lacks)
 
+/-- [RFC 3370: 4.4.1/4; 7/21] -/
 def idPbkdf2 : List Nat := [1, 2, 840, 113549, 1, 5, 12]
 def idPbes2 : List Nat := [1, 2, 840, 113549, 1, 5, 13]
 def idPbmac1 : List Nat := [1, 2, 840, 113549, 1, 5, 14]
@@ -22,7 +23,7 @@ def idPbmac1 : List Nat := [1, 2, 840, 113549, 1, 5, 14]
 /-- "The object identifier id-scrypt identifies the scrypt key derivation function." (RFC 7914, 7) -/
 def idScrypt : List Nat := [1, 3, 6, 1, 4, 1, 11591, 4, 11]
 
-/-- "The object identifier id-hmacWithSHA1 identifies the HMAC-SHA-1" functions (RFC 8018, B.1.1), and it is the default of PBKDF2. -/
+/-- "The object identifier id-hmacWithSHA1 identifies the HMAC-SHA-1" functions (RFC 8018, B.1.1), and it is the default of PBKDF2. [RFC 3211: A/9] -/
 def idHmacWithSha1 : List Nat := [1, 2, 840, 113549, 2, 7]
 
 /-- The pseudorandom functions of PBKDF2, which are the codes of PBMAC1 too: HMAC with each of these hash functions by its identifier (RFC 8018, B.1.1, B.1.2, B.3.1 and B.3.2). -/
@@ -61,18 +62,22 @@ PKCS #5", so that a salt is one that is written here. -/
 def pbkdf2Of (own : AlgorithmIdentifier) (rules : Rules := .distinguished) (renamed : AlgorithmIdentifier → AlgorithmIdentifier := id) : Result Pbkdf2Parameters := do
   if own.algorithm != idPbkdf2 then throw ⟨"RFC 8018, A.4", "the key derivation function has to be PBKDF2"⟩
   let some parameters := own.parameters | throw ⟨"RFC 8018, A.2", "PBKDF2 needs its parameters"⟩
+  -- [RFC 3370: 4.4.1/5]
   let value ← readPassword "PBKDF2-params" parameters rules
   let salt ← match ← part value "salt" with
+    -- [RFC 3370: 4.4.1/7]
     | .choice "specified" salt => octets salt
     | _ => throw ⟨"RFC 8018, A.2", "there is no source of salts"⟩
   let prf := renamed (← passwordAlgorithm (← part value "prf"))
   let _ ← hmacOf prf
+  -- [RFC 3370: 4.4.1/6; 7/38]
   return { salt, iterations := ← natural (← part value "iterationCount"), length := ← optional value "keyLength" natural, prf := prf.algorithm }
 
 /-- The derived key: "DK = KDF (P, S, c, dkLen)" (RFC 8018, 6.2.1, step 3; 6.2.2, step 4), whose length has to be that of the scheme also where the parameters have one. -/
 def Pbkdf2Parameters.derive (own : Pbkdf2Parameters) (password : ByteArray) (length : Nat) : Result ByteArray := do
   if own.length.any (· != length) then throw ⟨"RFC 8018, A.2", "the key has another length than its scheme needs"⟩
   let some hash := hmacs.lookup own.prf | throw ⟨"RFC 8018, B.1", "this is no pseudorandom function that is here"⟩
+  -- [RFC 3211: 3/3, 7, 8, 11, 12, 23, 24]
   let some key := Pbkdf2.derive hash password own.salt own.iterations length | throw ⟨"RFC 8018, 5.2", "there is no key with this iteration count"⟩
   return key
 

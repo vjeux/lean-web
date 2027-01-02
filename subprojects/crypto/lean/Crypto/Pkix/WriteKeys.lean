@@ -94,10 +94,12 @@ def EcUse.identifier : EcUse → List Nat
 def setIdentifier {α : Type} (all : List (List Nat × α)) (is : α → Bool) : List Nat := ((all.find? fun (_, set) => is set).map (·.1)).getD []
 
 def RsaUse.algorithm : RsaUse → Result AlgorithmIdentifier
+  -- [RFC 3370: 3.2/5]
   | .any => return { algorithm := rsaEncryption, parameters := some nullParameters }
   | .pss own => do return { algorithm := idRsassaPss, parameters := ← own.mapM writePss }
   | .oaep own => do return { algorithm := idRsaesOaep, parameters := ← own.mapM writeOaep }
 
+/-- [RFC 3370: 3.1/8] -/
 def writeDss (own : Dsa.Domain) : Result ByteArray := writeAs algorithmModules.get "PKIX1Algorithms88" "Dss-Parms" (.components [("p", number own.p), ("q", number own.q), ("g", number own.g)])
 
 def writeDh (own : DhParameters) : Result ByteArray :=

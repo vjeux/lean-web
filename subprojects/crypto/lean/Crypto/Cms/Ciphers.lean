@@ -31,6 +31,7 @@ deriving DecidableEq
 /-- How many octets the key has. "DES-EDE3-CBC-Pad has a 24-octet encryption key and an eight-octet initialization vector." (RFC 8018, B.2.2) -/
 def PasswordCipher.keyLength : PasswordCipher → Nat
   | .of128 _ n => n
+  -- [RFC 3370: 5.1/5]
   | .desEde3 => 24
 
 @[inherit_doc PasswordCipher.keyLength] def PasswordCipher.ivLength : PasswordCipher → Nat
@@ -46,6 +47,7 @@ def passwordCiphers : List (List Nat × PasswordCipher) :=
   let aes (n : Nat) : List Nat := [2, 16, 840, 1, 101, 3, 4, 1, n]
   let camellia (n : Nat) : List Nat := [1, 2, 392, 200011, 61, 1, 1, 1, n]
   let aria (n : Nat) : List Nat := [1, 2, 410, 200046, 1, 1, n]
+  -- [RFC 3211: 2.2/9; RFC 3370: 5.1/5, 7; 7/18]
   [(aes 2, .of128 .aes 16), (aes 22, .of128 .aes 24), (aes 42, .of128 .aes 32), ([1, 2, 840, 113549, 3, 7], .desEde3),
    (camellia 2, .of128 .camellia 16), (camellia 3, .of128 .camellia 24), (camellia 4, .of128 .camellia 32), (aria 2, .of128 .aria 16), (aria 7, .of128 .aria 24), (aria 12, .of128 .aria 32),
    (idSm4 ++ [2], .of128 .sm4 16)]
@@ -77,7 +79,7 @@ def octetsIn (own : ByteArray) (rules : Rules) : Result ByteArray := do octets (
 
 /-- RC4, whose parameters say nothing, so that any are taken. -/
 def idRc4 : List Nat := [1, 2, 840, 113549, 3, 4]
-/-- `rc2-cbc` (RFC 3370, 5.2; RFC 2268, 6). -/
+/-- `rc2-cbc` (RFC 3370, 5.2; RFC 2268, 6). [RFC 3370: 5.2/3; 7/19] -/
 def idRc2Cbc : List Nat := [1, 2, 840, 113549, 3, 2]
 /-- "The object identifier desCBC […] identifies the DES-CBC-Pad encryption scheme" (RFC 8018, B.2.1), which ISO 32000-2, 7.6.5.3 lets an envelope have. -/
 def idDesCbc : List Nat := [1, 3, 14, 3, 2, 7]
@@ -95,12 +97,15 @@ deriving DecidableEq
 rc2ParameterVersion field is omitted, the "effective key bits" defaults to 32" (RFC 8018, B.2.3). -/
 def rc2Of (parameters : ByteArray) (rules : Rules) : Result (Nat × ByteArray) := do
   if let .ok iv := octetsIn parameters rules then return (32, iv)
+  -- [RFC 3370: 5.2/4]
   let value ← readPassword "RC2-CBC-Parameter" parameters rules
+  -- [RFC 3370: 5.2/5; 7/37]
   let bits ← match ← optional value "rc2ParameterVersion" natural with
     | none => pure 32
     | some version => match Rc2.bitsOfVersion version with
       | some bits => pure bits
       | none => throw ⟨"RFC 2268, 6", "no number of key bits has this version number"⟩
+  -- [RFC 3370: 5.2/5; 7/37]
   return (bits, ← octets (← part value "iv"))
 
 /-- The cipher of a content with its parameters: AES (RFC 3565, 4.1), Triple DES (RFC 3370, 5.1) and RC2 (5.2), Camellia (RFC 3713, 3), ARIA and SM4, and DES and RC4 of old messages. "The AlgorithmIdentifier parameters field MUST be present" for all that have a vector, "exactly 8 octets" for Triple DES
@@ -109,6 +114,7 @@ def contentCipherOf (own : AlgorithmIdentifier) (rules : Rules := .basic) : Resu
   let parameters : Result ByteArray := match own.parameters with
     | some parameters => .ok parameters
     | none => throw ⟨"RFC 3370, 5.1", "the cipher needs its parameters"⟩
+  -- [RFC 3370: 5.1/10; 7/36]
   let vector (size : Nat) (iv : ByteArray) : Result ByteArray := if iv.size = size then return iv else throw ⟨"RFC 3370, 5.1", s!"the initialization vector has to have {size} octets"⟩
   if own.algorithm = idRc4 then return .rc4
   if own.algorithm = idRc2Cbc then
@@ -116,6 +122,7 @@ def contentCipherOf (own : AlgorithmIdentifier) (rules : Rules := .basic) : Resu
     return .rc2 bits (← vector 8 iv)
   if own.algorithm = idDesCbc then return .des (← vector 8 (← octetsIn (← parameters) rules))
   match passwordCiphers.lookup own.algorithm with
+  -- [RFC 3370: 5.1/9, 10; 7/35, 36]
   | some cipher => return .of cipher (← vector cipher.ivLength (← octetsIn (← parameters) rules))
   | none => lacks "cipher" own.algorithm
 
@@ -147,7 +154,7 @@ def ContentCipher.takes (own : ContentCipher) (keySize : Nat) : Bool := match ow
   | .rc2 .. => 1 ≤ keySize && keySize ≤ 128
   | .rc4 => 1 ≤ keySize && keySize ≤ 256
 
-/-- "The data to be protected is padded as described below, then the padded data is encrypted using the content-encryption key" (RFC 5652, 6.3). -/
+/-- "The data to be protected is padded as described below, then the padded data is encrypted using the content-encryption key" (RFC 5652, 6.3). [RFC 5652: 6.3/3] -/
 def ContentCipher.encrypt (own : ContentCipher) (key content : ByteArray) : Option ByteArray := match own with
   | .of cipher iv => cipher.encrypt key iv content
   | .des iv => if key.size = 8 ∧ iv.size = 8 then some (Cbc.encryptPadded (Des.cipher (read64BE key 0)) (read64BE iv 0) content) else none

@@ -22,7 +22,7 @@ def pkcs7 (n : Nat) : List Nat := [1, 2, 840, 113549, 1, 7, n]
 @[inherit_doc pkcs7] def idAuthenticatedData : List Nat := [1, 2, 840, 113549, 1, 9, 16, 1, 2]
 @[inherit_doc pkcs7] def idContentInfo : List Nat := [1, 2, 840, 113549, 1, 9, 16, 1, 6]
 
-/-- A type of the module of CMS from its octets, by BER, or by DER for what is signed (RFC 5652, 5.3 and 9.1). -/
+/-- A type of the module of CMS from its octets, by BER, or by DER for what is signed (RFC 5652, 5.3 and 9.1). [RFC 5652: 5.2/8] -/
 def readType (type : String) (own : ByteArray) (rules : Rules := .basic) : Result Val := do read? messages.get rules (← messages.get.type? "CryptographicMessageSyntax2004" type) own
 def writeType (type : String) (own : Val) : Result ByteArray := writeAs messages.get "CryptographicMessageSyntax2004" type own
 
@@ -30,15 +30,17 @@ def writeType (type : String) (own : Val) : Result ByteArray := writeAs messages
 
 /-- An attribute of a message: "attrType indicates the type of attribute", and "attrValues is a set of values that comprise the attribute" (RFC 5652, 5.3), each as its octets. -/
 structure Attribute where
+  /-- [RFC 5652: 5.3/44] -/
   type : List Nat
   values : List ByteArray
 deriving DecidableEq
 
+/-- [RFC 5652: 5.3/44] -/
 def attributeOf (own : Val) : Result Attribute := do return { type := ← arcs (← part own "attrType"), values := ← each encoded (← part own "attrValues") }
 def Attribute.value (own : Attribute) : Val := .components [("attrType", .arcs own.type), ("attrValues", .bag (own.values.map .encoded))]
 
 /-- Attributes as what a digest is computed of: "the DER encoding of the EXPLICIT SET OF tag, rather than of the IMPLICIT [0] tag, MUST be included in the message digest calculation along with the length and content octets of the SignedAttributes value" (RFC 5652, 5.4), and so for
-authenticated ones (9.2). Their order in DER is that of their octets (X.690, 11.6), whatever order the message has. [EN 319 122-1: 4.9/7] -/
+authenticated ones (9.2). Their order in DER is that of their octets (X.690, 11.6), whatever order the message has. [EN 319 122-1: 4.9/7; RFC 5652: 5.3/28; 5.4/10, 11; 9.1/28; 9.2/6 to 8] -/
 def attributesEncoded (own : List Attribute) : Result ByteArray := writeType "SignedAttributes" (.bag (own.map Attribute.value))
 
 /-- The identifiers of the attributes that RFC 5652, 11 defines. -/
@@ -53,13 +55,18 @@ time (RFC 5652, 11.1 to 11.3). -/
 def single (own : List Attribute) (type : List Nat) (rule : String) : Result (Option ByteArray) := match own.filter (·.type = type) with
   | [] => return none
   | [one] => match one.values with
+    -- [RFC 5652: 11.2/11, 12; 11.3/19, 20]
     | [value] => return some value
+    -- [RFC 5652: 11.2/11, 12; 11.3/19, 20]
     | _ => throw ⟨rule, "the attribute has to have one value"⟩
+  -- [RFC 5652: 11.2/14, 15; 11.3/22, 23]
   | _ => throw ⟨rule, "the attribute is there more than once"⟩
 
 /-- The content type among the attributes (RFC 5652, 11.1). [EN 319 122-1: 5.1.1/3, 5; RFC 2985: 5.3.1/1, 5] -/
 def contentTypeIn (own : List Attribute) : Result (Option (List Nat)) := do
+  -- [RFC 5652: 11.1/1]
   let some value ← single own idContentType "RFC 5652, 11.1" | return none
+  -- [RFC 5652: 11.1/1]
   return some (← arcs (← readType "ContentType" value .distinguished))
 
 /-- The digest among them (RFC 5652, 11.2). [EN 319 122-1: 5.1.2/3, 5; RFC 2985: 5.3.2/5] -/
@@ -71,6 +78,7 @@ def digestIn (own : List Attribute) : Result (Option ByteArray) := do
 def signingTimeIn (own : List Attribute) : Result (Option Moment) := do
   let some value ← single own idSigningTime "RFC 5652, 11.3" | return none
   let (isUtc, moment) ← match ← readType "SigningTime" value .distinguished with
+    -- [RFC 5652: 11.3/11]
     | .choice "utcTime" own => pure (true, ← timeOf true own)
     -- The module's name for it (RFC 5652, 12.1); 11.3 has another one.
     | .choice "generalTime" own => pure (false, ← timeOf false own)
@@ -82,14 +90,18 @@ def signingTimeIn (own : List Attribute) : Result (Option Moment) := do
 
 /-- "IssuerAndSerialNumber […] identifies a certificate, and thereby an entity and a public key, by the distinguished name of the certificate issuer and an issuer-specific certificate serial number" (RFC 5652, 10.2.4), or a certificate or a key by its identifier (5.3, 6.2.1). -/
 inductive Identifier where
+  /-- [RFC 5652: 5.3/16; 6.2.1/11] -/
   | issuerAndSerial (issuer : Name) (serial : Int)
+  /-- [RFC 5652: 5.3/16; 6.2.1/11] -/
   | subjectKey (own : ByteArray)
 deriving DecidableEq
 
 def issuerAndSerialOf (own : Val) : Result Identifier := do return .issuerAndSerial (← nameOf (← part own "issuer")) (← integer (← part own "serialNumber"))
 
 def identifierOf : Val → Result Identifier
+  -- [RFC 5652: 5.3/19]
   | .choice "issuerAndSerialNumber" own => issuerAndSerialOf own
+  -- [RFC 5652: 5.3/19]
   | .choice "subjectKeyIdentifier" own => do return .subjectKey (← octets own)
   | _ => wrongShape "an identifier"
 
@@ -99,7 +111,9 @@ def Identifier.value : Identifier → Val
 
 /-- Whether a certificate is the one that is meant: by its issuer and its number, or "the key identifier matches the X.509 subjectKeyIdentifier extension value" (RFC 5652, 5.3, 6.2.1 and 6.2.2). Names are compared as RFC 5280, 7.1 says. -/
 def Identifier.isOf (own : Identifier) (certificate : Pkix.Certificate) (prepare : Preparation := asciiOnly) : Bool := match own with
+  -- [RFC 5652: 6.2.1/14, 17; 6.2.2/35]
   | .issuerAndSerial issuer serial => certificate.serial = serial && certificate.issuer.matches prepare issuer
+  -- [RFC 5652: 6.2.1/14, 17; 6.2.2/39]
   | .subjectKey key => certificate.subjectKeyIdentifier = some key
 
 /-! ## Certificates and lists -/
@@ -111,7 +125,9 @@ deriving DecidableEq, Repr
 
 /-- And of what tells whether they are revoked (RFC 5652, 10.2.1): lists, or something else. -/
 structure Material where
+  /-- [RFC 5652: 9.1/14; 10.2.3/3] -/
   certificates : Option (List (CertificateKind × ByteArray)) := none
+  /-- [RFC 5652: 6.1/22, 24; 9.1/14] -/
   lists : Option (List (Bool × ByteArray)) := none
 deriving DecidableEq
 
@@ -122,7 +138,9 @@ def certificateKinds : List (String × CertificateKind) :=
 def materialOf (own : Val) (certificates : String) : Result Material := do
   let typeOf : CertificateKind → String × String
     | .certificate => ("PKIX1Explicit88", "Certificate")
+    -- [RFC 5652: 10.2.2/3]
     | .extended => ("CryptographicMessageSyntax2004", "ExtendedCertificate")
+    -- [RFC 5652: 10.2.2/5]
     | .attributeV1 => ("AttributeCertificateVersion1", "AttributeCertificateV1")
     | .attributeV2 => ("PKIXAttributeCertificate", "AttributeCertificate")
     | .other => ("CryptographicMessageSyntax2004", "OtherCertificateFormat")
@@ -138,7 +156,7 @@ def materialOf (own : Val) (certificates : String) : Result Material := do
     | _ => wrongShape "a list"
   return { certificates := ← optional own certificates (each one), lists := ← optional own "crls" (each list) }
 
-/-- The certificates of X.509 among them, and the lists. -/
+/-- The certificates of X.509 among them, and the lists. [RFC 5652: 10.2.2/3, 5] -/
 def Material.x509 (own : Material) : Result (List Pkix.Certificate) := ((own.certificates.getD []).filter (·.1 = .certificate)).mapM fun (_, one) => Pkix.Certificate.read one
 @[inherit_doc Material.x509] def Material.crls (own : Material) : Result (List RevocationList) := ((own.lists.getD []).filter (·.1)).mapM fun (_, one) => RevocationList.read one
 
@@ -162,12 +180,19 @@ def Material.components (own : Material) (certificates : String) : Result (List 
 
 /-- "Per-signer information is represented in the type SignerInfo" (RFC 5652, 5.3). [EN 319 122-1: 4.6/1, 2; 4.9/6] -/
 structure SignerInfo where
+  /-- [RFC 5652: 5.3/10] -/
   version : Nat
+  /-- [RFC 5652: 5.3/13] -/
   signer : Identifier
+  /-- [RFC 5652: 5.3/22] -/
   digestAlgorithm : AlgorithmIdentifier
+  /-- [RFC 5652: 5.3/26] -/
   signedAttributes : Option (List Attribute) := none
+  /-- [RFC 5652: 5.3/36] -/
   signatureAlgorithm : AlgorithmIdentifier
+  /-- [RFC 5652: 5.3/37] -/
   signature : ByteArray
+  /-- [RFC 5652: 5.3/39] -/
   unsignedAttributes : Option (List Attribute) := none
 deriving DecidableEq
 
@@ -184,6 +209,7 @@ def signerInfoOf (own : Val) : Result SignerInfo := do
 def attributeComponents (name : String) (own : Option (List Attribute)) : List (String × Val) := (own.map fun all => (name, Val.bag (all.map Attribute.value))).toList
 
 def SignerInfo.value (own : SignerInfo) : Val := .components ([("version", number own.version), ("sid", own.signer.value), ("digestAlgorithm", algorithmValue own.digestAlgorithm)] ++
+  -- [RFC 5652: 5.5/3, 4]
   attributeComponents "signedAttrs" own.signedAttributes ++ [("signatureAlgorithm", algorithmValue own.signatureAlgorithm), ("signature", .octets own.signature)] ++ attributeComponents "unsignedAttrs" own.unsignedAttributes)
 
 /-- What stands for an OCTET STRING in a message of PKCS #7: the tag of another type, and whether it is made of other elements. -/
@@ -191,30 +217,42 @@ abbrev Element := Tag × Bool
 
 /-- A content with its type: `eContentType`, an object identifier that "uniquely specifies the content type", and "eContent is the content itself, carried as an octet string", or is absent: "external signatures" (RFC 5652, 5.2). [EN 319 122-1: 4.5/1] -/
 structure Content where
+  /-- [RFC 5652: 5.2/5] -/
   type : List Nat := idData
+  /-- [RFC 5652: 5.2/10] -/
   content : Option ByteArray := none
   /-- PKCS #7 has "content [0] EXPLICIT ANY DEFINED BY contentType OPTIONAL" (RFC 5652, 5.2.1): where that is no OCTET STRING, `content` is what is inside of it. -/
   element : Option Element := none
 deriving DecidableEq
 
+/-- [RFC 5652: 5.4/4, 13; 9.2/3, 12] -/
 def contentOf (own : Val) : Result Content := do return { type := ← arcs (← part own "eContentType"), content := ← optional own "eContent" octets }
 def Content.value (own : Content) : Val := .components ([("eContentType", .arcs own.type)] ++ (own.content.map fun own => ("eContent", Val.octets own)).toList)
 
 /-- SignedData (RFC 5652, 5.1). [EN 319 122-1: 4.1/2; 4.3/1; 4.4/1] -/
 structure SignedData where
+  /-- [RFC 5652: 5.1/8] -/
   version : Nat
+  /-- [RFC 5652: 5.1/12, 13] -/
   digestAlgorithms : List AlgorithmIdentifier := []
+  /-- [RFC 5652: 5.1/18] -/
   content : Content
+  /-- [RFC 5652: 5.1/20, 24, 26, 29] -/
   material : Material := {}
+  /-- [RFC 5652: 5.1/30, 31] -/
   signers : List SignerInfo := []
 deriving DecidableEq
 
-/-- The version that it has to have (RFC 5652, 5.1), and 1 for one of PKCS #7, which is older than the others. [EN 319 122-1: 4.4/2] -/
+/-- The version that it has to have (RFC 5652, 5.1), and 1 for one of PKCS #7, which is older than the others. [EN 319 122-1: 4.4/2; RFC 5652: 5.1/9] -/
 def SignedData.versionFor (own : SignedData) : Nat :=
   if own.content.element.isSome then 1
+  -- [RFC 5652: 5.1/11]
   else if own.material.hasOther then 5
+  -- [RFC 5652: 5.1/11]
   else if own.material.has .attributeV2 then 4
+  -- [RFC 5652: 5.1/11]
   else if own.material.has .attributeV1 || own.signers.any (·.version = 3) || own.content.type ≠ idData then 3
+  -- [RFC 5652: 5.1/11]
   else 1
 
 def signedDataOf (own : Val) : Result SignedData := do
@@ -263,7 +301,7 @@ def withContent {α : Type} (own : ByteArray) (change : Tlv → Result (Tlv × �
   return (⟨(definite (.constructed whole .indefinite (version :: digests :: .constructed info .indefinite [type, .constructed zero .indefinite [content]] :: rest))).write.toArray⟩, more)
 
 /-- SignedData from its octets. "If the implementation is unable to ASN.1 decode the SignedData type using the CMS SignedData encapContentInfo eContent OCTET STRING syntax, then the implementation MAY attempt to decode the SignedData type using the PKCS #7 SignedData contentInfo content ANY syntax and compute
-the message digest accordingly" (RFC 5652, 5.2.1): an OCTET STRING then stands for the element, with what is inside of it. -/
+the message digest accordingly" (RFC 5652, 5.2.1): an OCTET STRING then stands for the element, with what is inside of it. [RFC 5652: 5.1/3] -/
 def readSigned (own : ByteArray) : Result SignedData := match readType "SignedData" own with
   | .ok own => signedDataOf own
   | .error why =>
@@ -277,6 +315,7 @@ def readSigned (own : ByteArray) : Result SignedData := match readType "SignedDa
       return { signed with content := { signed.content with element := some element } }
 
 def SignedData.write (own : SignedData) : Result ByteArray := do
+  -- [RFC 5652: 5.1/3]
   let octets ← writeType "SignedData" (← own.value)
   match own.content.element, own.content.content with
   | some element, some content => (·.1) <$> withContent octets fun _ => do return (← ofElement content.toList element, ())
@@ -286,6 +325,7 @@ def SignedData.write (own : SignedData) : Result ByteArray := do
 
 /-- A date or something else beside an identifier, which "contains additional information used by the recipient" (RFC 5652, 6.2.2 and 6.2.3; 10.2.7 for its shape). -/
 structure KeyHint where
+  /-- [RFC 5652: 6.2.2/43; 6.2.3/15] -/
   date : Option Val := none
   other : Option (List Nat × Option ByteArray) := none
 
@@ -297,30 +337,37 @@ def KeyHint.components (own : KeyHint) : List (String × Val) := (own.date.map f
 
 /-- "[O]riginator is a CHOICE with three alternatives specifying the sender's key agreement public key" (RFC 5652, 6.2.2). -/
 inductive Originator where
+  /-- [RFC 5652: 6.2.2/14] -/
   | identified (own : Identifier)
+  /-- [RFC 5652: 6.2.2/14, 21] -/
   | key (own : SubjectPublicKeyInfo)
 
 /-- For whom a key is, and how: "RecipientInfo has a different format for each of the supported key management techniques" (RFC 5652, 6.2). -/
 inductive Recipient where
-  /-- KeyTransRecipientInfo (RFC 5652, 6.2.1). -/
+  /-- KeyTransRecipientInfo (RFC 5652, 6.2.1). [RFC 5652: 6.2.1/6] -/
   | transport (version : Nat) (recipient : Identifier) (algorithm : AlgorithmIdentifier) (key : ByteArray)
-  /-- KeyAgreeRecipientInfo (RFC 5652, 6.2.2): the same agreement for several readers, each with the key for them. -/
+  /-- KeyAgreeRecipientInfo (RFC 5652, 6.2.2): the same agreement for several readers, each with the key for them. [RFC 5652: 6.2.2/12, 30] -/
   | agreement (version : Nat) (originator : Originator) (ukm : Option ByteArray) (algorithm : AlgorithmIdentifier) (keys : List (Identifier × KeyHint × ByteArray))
-  /-- KEKRecipientInfo (RFC 5652, 6.2.3). -/
+  /-- KEKRecipientInfo (RFC 5652, 6.2.3). [RFC 5652: 6.2.3/6] -/
   | symmetric (version : Nat) (identifier : ByteArray) (hint : KeyHint) (algorithm : AlgorithmIdentifier) (key : ByteArray)
-  /-- PasswordRecipientInfo (RFC 5652, 6.2.4; RFC 3211, 1.2.1). -/
+  /-- PasswordRecipientInfo (RFC 5652, 6.2.4; RFC 3211, 1.2.1). [RFC 5652: 6.2.4/7; RFC 3211: 1.2.1/5] -/
   | password (version : Nat) (derivation : Option AlgorithmIdentifier) (algorithm : AlgorithmIdentifier) (key : ByteArray)
-  /-- OtherRecipientInfo (RFC 5652, 6.2.5). -/
+  /-- OtherRecipientInfo (RFC 5652, 6.2.5). [RFC 5652: 6.2/9; 6.2.5/3, 6, 7] -/
   | other (type : List Nat) (value : ByteArray)
   /-- An alternative that is newer than the text: "all implementations MUST gracefully handle unimplemented alternatives within the RecipientInfo CHOICE" (RFC 5652, 6.2). -/
   | unknown
 
 /-- The version that it has to have: 0 or 2 by the identifier (RFC 5652, 6.2.1), 3 (6.2.2), 4 (6.2.3) and 0 (6.2.4). -/
 def Recipient.versionFor : Recipient → Option Nat
+  -- [RFC 5652: 6.2.1/7]
   | .transport _ (.issuerAndSerial ..) _ _ => some 0
+  -- [RFC 5652: 6.2.1/8]
   | .transport _ (.subjectKey _) _ _ => some 2
+  -- [RFC 5652: 6.2.2/13]
   | .agreement .. => some 3
+  -- [RFC 5652: 6.2.3/7]
   | .symmetric .. => some 4
+  -- [RFC 5652: 6.2.4/8; RFC 3211: 1.2.1/6]
   | .password .. => some 0
   | .other .. | .unknown => none
 
@@ -329,23 +376,31 @@ def Recipient.version? : Recipient → Option Nat
   | .other .. | .unknown => none
 
 def recipientOf : Val → Result Recipient
+  -- [RFC 3211: 1.2/2]
   | .choice "ktri" own => do
     return .transport (← natural (← part own "version")) (← identifierOf (← part own "rid")) (← algorithmOf (← part own "keyEncryptionAlgorithm")) (← octets (← part own "encryptedKey"))
+  -- [RFC 3211: 1.2/2]
   | .choice "kari" own => do
     let originator ← match ← part own "originator" with
       | .choice "originatorKey" own => pure (.key { algorithm := ← algorithmOf (← part own "algorithm"), key := ← bits (← part own "publicKey") })
       | own => .identified <$> identifierOf own
     let one (own : Val) : Result (Identifier × KeyHint × ByteArray) := do
       let (identifier, hint) ← match ← part own "rid" with
+        -- [RFC 5652: 6.2.2/31, 37]
         | .choice "rKeyId" own => do pure (.subjectKey (← octets (← part own "subjectKeyIdentifier")), ← hintOf own)
+        -- [RFC 5652: 6.2.2/31, 37]
         | own => do pure (← identifierOf own, {})
       return (identifier, hint, ← octets (← part own "encryptedKey"))
     return .agreement (← natural (← part own "version")) originator (← optional own "ukm" octets) (← algorithmOf (← part own "keyEncryptionAlgorithm")) (← each one (← part own "recipientEncryptedKeys"))
+  -- [RFC 3211: 1.2/2]
   | .choice "kekri" own => do
     let id ← part own "kekid"
     return .symmetric (← natural (← part own "version")) (← octets (← part id "keyIdentifier")) (← hintOf id) (← algorithmOf (← part own "keyEncryptionAlgorithm")) (← octets (← part own "encryptedKey"))
+  -- [RFC 3211: 1.2/1, 2; 1.2.1/1; 3/20, 33]
   | .choice "pwri" own => do
+    -- [RFC 3211: 1.2.1/2; 2.2/3; 3/20, 33; A/15 to 17; B/8]
     return .password (← natural (← part own "version")) (← optional own "keyDerivationAlgorithm" algorithmOf) (← algorithmOf (← part own "keyEncryptionAlgorithm")) (← octets (← part own "encryptedKey"))
+  -- [RFC 5652: 6.2.5/6, 7]
   | .choice "ori" own => do return .other (← arcs (← part own "oriType")) (← encoded (← part own "oriValue"))
   | .unknown _ => return .unknown
   | _ => wrongShape "a recipient"
@@ -371,8 +426,11 @@ def Recipient.value : Recipient → Result Val
 
 /-- EncryptedContentInfo (RFC 5652, 6.1): "The field is optional, and if the field is not present, its intended value must be supplied by other means." -/
 structure Encrypted where
+  /-- [RFC 5652: 6.1/32] -/
   type : List Nat := idData
+  /-- [RFC 5652: 6.1/33] -/
   algorithm : AlgorithmIdentifier
+  /-- [RFC 5652: 6.1/36] -/
   content : Option ByteArray := none
 deriving DecidableEq
 
@@ -383,21 +441,29 @@ def Encrypted.value (own : Encrypted) : Val := .components ([("contentType", .ar
 
 /-- EnvelopedData (RFC 5652, 6.1). -/
 structure EnvelopedData where
+  /-- [RFC 5652: 6.1/11] -/
   version : Nat
+  /-- [RFC 5652: 6.1/15] -/
   originator : Option Material := none
-  /-- "There MUST be at least one element in the collection." -/
+  /-- "There MUST be at least one element in the collection." [RFC 5652: 6.1/25] -/
   recipients : List Recipient
+  /-- [RFC 5652: 6.1/27] -/
   encrypted : Encrypted
+  /-- [RFC 5652: 6.1/28] -/
   unprotectedAttributes : Option (List Attribute) := none
 
-/-- The version that it has to have (RFC 5652, 6.1). -/
+/-- The version that it has to have (RFC 5652, 6.1). [RFC 5652: 6.1/12] -/
 def EnvelopedData.versionFor (own : EnvelopedData) : Nat :=
   let isNew : Recipient → Bool
     | .password .. | .other .. | .unknown => true
     | _ => false
+  -- [RFC 5652: 6.1/14]
   if own.originator.any (·.hasOther) then 4
+  -- [RFC 5652: 6.1/14]
   else if own.originator.any (·.has .attributeV2) || own.recipients.any isNew then 3
+  -- [RFC 5652: 6.1/14]
   else if own.originator.isNone && own.unprotectedAttributes.isNone && own.recipients.all (·.version? = some 0) then 0
+  -- [RFC 5652: 6.1/14]
   else 2
 
 def envelopedDataOf (own : Val) : Result EnvelopedData := do
@@ -412,8 +478,11 @@ def EnvelopedData.value (own : EnvelopedData) : Result Val := do
 
 /-- EncryptedData (RFC 5652, 8): it "has neither recipients nor encrypted content-encryption keys. Keys MUST be managed by other means". -/
 structure EncryptedData where
+  /-- [RFC 5652: 8/10] -/
   version : Nat
+  /-- [RFC 5652: 8/13] -/
   encrypted : Encrypted
+  /-- [RFC 5652: 8/14] -/
   unprotectedAttributes : Option (List Attribute) := none
 deriving DecidableEq
 
@@ -422,9 +491,13 @@ def EncryptedData.versionFor (own : EncryptedData) : Nat := if own.unprotectedAt
 
 /-- DigestedData (RFC 5652, 7). -/
 structure DigestedData where
+  /-- [RFC 5652: 7/15] -/
   version : Nat
+  /-- [RFC 5652: 7/17] -/
   digestAlgorithm : AlgorithmIdentifier
+  /-- [RFC 5652: 7/1, 19] -/
   content : Content
+  /-- [RFC 5652: 7/1, 20] -/
   digest : ByteArray
 deriving DecidableEq
 
@@ -433,18 +506,28 @@ def DigestedData.versionFor (own : DigestedData) : Nat := if own.content.type = 
 
 /-- AuthenticatedData (RFC 5652, 9.1). -/
 structure AuthenticatedData where
+  /-- [RFC 5652: 9.1/9] -/
   version : Nat
+  /-- [RFC 5652: 9.1/12] -/
   originator : Option Material := none
+  /-- [RFC 5652: 9/1, 3; 9.1/15] -/
   recipients : List Recipient
+  /-- [RFC 5652: 9.1/17, 18] -/
   macAlgorithm : AlgorithmIdentifier
+  /-- [RFC 5652: 9.1/20] -/
   digestAlgorithm : Option AlgorithmIdentifier := none
+  /-- [RFC 5652: 9/1, 3; 9.1/24] -/
   content : Content
+  /-- [RFC 5652: 9.1/25] -/
   authenticatedAttributes : Option (List Attribute) := none
+  /-- [RFC 5652: 9/1; 9.1/35] -/
   mac : ByteArray
+  /-- [RFC 5652: 9.1/36, 37] -/
   unauthenticatedAttributes : Option (List Attribute) := none
 
 /-- The version that it has to have (RFC 5652, 9.1). -/
 def AuthenticatedData.versionFor (own : AuthenticatedData) : Nat :=
+  -- [RFC 5652: 9.1/11]
   if own.originator.any (·.hasOther) then 3 else if own.originator.any (·.has .attributeV2) then 1 else 0
 
 /-! ## Any of them -/
@@ -459,18 +542,27 @@ inductive Message where
   | authenticated (own : AuthenticatedData)
   | other (type : List Nat) (content : ByteArray)
 
-/-- A content by its type, as the octets that `content` in a ContentInfo has. -/
+/-- A content by its type, as the octets that `content` in a ContentInfo has. [RFC 5652: 3/11] -/
 def messageOf (type : List Nat) (own : ByteArray) : Result Message := do
+  -- [RFC 5652: 2/6]
   if type = idData then return .data (← octets (← readIn "PKIX1Algorithms88" "FieldElement" own .basic))
+  -- [RFC 5652: 2/6]
   if type = idSignedData then return .signed (← readSigned own)
+  -- [RFC 5652: 2/6; 6.1/3]
   if type = idEnvelopedData then return .enveloped (← envelopedDataOf (← readType "EnvelopedData" own))
+  -- [RFC 5652: 2/7]
   if type = idDigestedData then
+    -- [RFC 5652: 7/11]
     let own ← readType "DigestedData" own
     return .digested { version := ← natural (← part own "version"), digestAlgorithm := ← algorithmOf (← part own "digestAlgorithm"), content := ← contentOf (← part own "encapContentInfo"), digest := ← octets (← part own "digest") }
+  -- [RFC 5652: 2/7]
   if type = idEncryptedData then
+    -- [RFC 5652: 8/7]
     let own ← readType "EncryptedData" own
     return .encrypted { version := ← natural (← part own "version"), encrypted := ← encryptedOf (← part own "encryptedContentInfo"), unprotectedAttributes := ← optional own "unprotectedAttrs" (each attributeOf) }
+  -- [RFC 5652: 2/7]
   if type = idAuthenticatedData then
+    -- [RFC 5652: 9.1/3]
     let own ← readType "AuthenticatedData" own
     return .authenticated {
       version := ← natural (← part own "version"), originator := ← optional own "originatorInfo" (materialOf · "certs"), recipients := ← each recipientOf (← part own "recipientInfos"), macAlgorithm := ← algorithmOf (← part own "macAlgorithm")
@@ -481,16 +573,21 @@ def messageOf (type : List Nat) (own : ByteArray) : Result Message := do
 /-- "The syntax MUST have ASN.1 type ContentInfo" (RFC 5652, 3). -/
 def Message.read (own : ByteArray) : Result Message := do
   let info ← readType "ContentInfo" own
+  -- [RFC 5652: 3/8 to 10]
   messageOf (← arcs (← part info "contentType")) (← encoded (← part info "content"))
 
 /-- The type of a content and its octets. -/
 def Message.content : Message → Result (List Nat × ByteArray)
   | .data own => do return (idData, ← writeAs algorithmModules.get "PKIX1Algorithms88" "FieldElement" (.octets own))
   | .signed own => do return (idSignedData, ← own.write)
+  -- [RFC 5652: 6.1/3]
   | .enveloped own => do return (idEnvelopedData, ← writeType "EnvelopedData" (← own.value))
+  -- [RFC 5652: 7/11]
   | .digested own => do return (idDigestedData, ← writeType "DigestedData" (.components [("version", number own.version), ("digestAlgorithm", algorithmValue own.digestAlgorithm), ("encapContentInfo", own.content.value), ("digest", .octets own.digest)]))
+  -- [RFC 5652: 8/7]
   | .encrypted own => do return (idEncryptedData, ← writeType "EncryptedData" (.components ([("version", number own.version), ("encryptedContentInfo", own.encrypted.value)] ++ attributeComponents "unprotectedAttrs" own.unprotectedAttributes)))
   | .authenticated own => do
+    -- [RFC 5652: 9.1/3]
     return (idAuthenticatedData, ← writeType "AuthenticatedData" (.components ([("version", number own.version)] ++ (← originatorComponents own.originator) ++ [("recipientInfos", .bag (← own.recipients.mapM Recipient.value)), ("macAlgorithm", algorithmValue own.macAlgorithm)] ++
       (own.digestAlgorithm.map fun own => ("digestAlgorithm", algorithmValue own)).toList ++ [("encapContentInfo", own.content.value)] ++ attributeComponents "authAttrs" own.authenticatedAttributes ++ [("mac", .octets own.mac)] ++
       attributeComponents "unauthAttrs" own.unauthenticatedAttributes)))

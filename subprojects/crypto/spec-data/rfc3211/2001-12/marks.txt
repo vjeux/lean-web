@@ -8,7 +8,7 @@ Abstract/2 reader
   This document describes a password-based content encryption mechanism for
 1/2 reader
   This is implemented as a new RecipientInfo type and is an extension to
-1/3 Crypto.Cms.recipientOf
+1/3 reader
   The format of the messages are described in ASN.1 [ASN1].
 1/4 reader
   The key words "MUST", "MUST NOT", "REQUIRED", "SHOULD", "SHOULD NOT",
@@ -30,7 +30,7 @@ Abstract/2 reader
   Each instance of PasswordRecipientInfo will transfer the content-
 1.2.1/4 head
   The fields of type PasswordRecipientInfo have the following meanings:
-1.2.1/5 Crypto.Cms.Recipient.versionFor
+1.2.1/5 Crypto.Cms.Recipient
   version is the syntax version number.
 1.2.1/6 Crypto.Cms.Recipient.versionFor
   It MUST be 0.
@@ -78,15 +78,19 @@ Abstract/2 reader
   These algorithms are used to encrypt the CEK using the derived KEK.
 2.2/2 head
   The key encryption algorithms are:
+2.2/3 Crypto.Cms.recipientOf
+  KeyEncryptionAlgorithmIdentifier ::= AlgorithmIdentifier
 2.2/4 head
   The PasswordRecipientInfo key encryption algorithm identifier is:
+2.2/5 Crypto.Cms.idPasswordWrap
+  id-alg-PWRI-KEK OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840)
 2.2/6 Crypto.Cms.keyWrapOf
   The AlgorithmIdentifier parameters field for this algorithm contains the
 2.2/7 out it says what others may consider
   There is no requirement that the CEK algorithm match the KEK encryption
 2.2/8 Crypto.Cms.keyWrapOf
   Conforming implementations MUST implement the id-alg-PWRI-KEK key wrap
-2.2/9 Crypto.Cms.keyWrapOf
+2.2/9 Crypto.Pkix.passwordCiphers, Crypto.Cms.keyWrapOf
   For the KEK encryption algorithms used by id-alg- PWRI-KEK, conforming
 2.2/10 Crypto.Cms.keyWrapOf
   Implementations SHOULD NOT include any KSG (keystream generator) ciphers

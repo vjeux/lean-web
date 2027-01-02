@@ -239,10 +239,13 @@ inductive PublicKey where
   /-- For a hybrid mechanism by its label (`Hybrid.named`). No text has an identifier for one, so that only JSON Web Keys have such keys. -/
   | hybridKem (label : String) (own : ByteArray)
 
+/-- [RFC 3370: 3.2/4; 7/10] -/
 def rsaEncryption : List Nat := [1, 2, 840, 113549, 1, 1, 1]
 def idRsaesOaep : List Nat := [1, 2, 840, 113549, 1, 1, 7]
 def idRsassaPss : List Nat := [1, 2, 840, 113549, 1, 1, 10]
+/-- [RFC 3370: 3.1/4; 7/8] -/
 def idDsa : List Nat := [1, 2, 840, 10040, 4, 1]
+/-- [RFC 3370: 4.1.1/8; 4.1.2/8; 7/13] -/
 def dhPublicNumber : List Nat := [1, 2, 840, 10046, 2, 1]
 
 /-- "The object identifier dhKeyAgreement identifies the Diffie-Hellman key agreement method defined in Sections 7 and 8" (PKCS #3, 9), behind that of pkcs-3, which "identifies this standard" (PKCS #3, 9). -/
@@ -289,7 +292,9 @@ def pkcs3Of (own : AlgorithmIdentifier) (rules : Rules := .distinguished) : Resu
 /-- DomainParameters: "p identifies the prime p defining the Galois field", g "the generator of the multiplicative subgroup" of order q (erratum 4036) and q "the prime factor of p-1", with j and what they came from where these are there (RFC 3279, 2.3.3). -/
 def dhParametersOf (own : ByteArray) (rules : Rules := .distinguished) : Result DhParameters := do
   let value ← readIn "PKIX1Algorithms88" "DomainParameters" own rules
+  -- [RFC 3370: 7/31]
   let validation ← optional value "validationParms" fun own => do return (← bits (← part own "seed"), ← natural (← part own "pgenCounter"))
+  -- [RFC 3370: 7/30]
   return { p := ← natural (← part value "p"), g := ← natural (← part value "g"), q := ← natural (← part value "q"), j := ← optional value "j" natural, validation }
 
 /-- What a SubjectPublicKeyInfo says: `none` for an algorithm that is not here, and an error for one whose parameters or key are not what its text asks for. -/
@@ -298,7 +303,9 @@ def publicKeyOf (own : SubjectPublicKeyInfo) : Option (Result PublicKey) :=
   let parameters := own.algorithm.parameters
   let rsa (use : RsaUse) : Result PublicKey := do
     -- "The RSA public key MUST be encoded using the ASN.1 type RSAPublicKey" (RFC 3279, 2.3.1; RFC 4055, 1.2).
+    -- [RFC 3370: 3.2/6]
     let value ← insideOfKey own.key "RSAPublicKey" "RFC 3279, 2.3.1"
+    -- [RFC 3370: 3.2/6, 8; 7/24]
     return .rsa use ⟨← natural (← part value "modulus"), ← natural (← part value "publicExponent")⟩
   let ec (use : EcUse) : Result PublicKey := do
     -- "If the elliptic curve domain parameters are not present, then clients MUST reject the certificate" (RFC 5480, 2.1.1).
@@ -314,21 +321,26 @@ def publicKeyOf (own : SubjectPublicKeyInfo) : Option (Result PublicKey) :=
     return .ec use curve point
   if id = rsaEncryption then some do
     -- "The parameters field MUST have ASN.1 type NULL for this algorithm identifier" (RFC 3279, 2.3.1). A key without the field is read, and `wrongKey` says that it has none.
+    -- [RFC 3370: 3.2/5]
     if parameters.any (· != nullParameters) then throw ⟨"RFC 3279, 2.3.1", "the parameters have to be NULL"⟩
     rsa .any
   else if id = idRsassaPss then some do rsa (.pss (← parameters.mapM pssParametersOf))
   else if id = idRsaesOaep then some do rsa (.oaep (← parameters.mapM oaepParametersOf))
   else if id = idDsa then some do
     -- "The DSA public key MUST be ASN.1 DER encoded as an INTEGER" (RFC 3279, 2.3.2).
+    -- [RFC 3370: 3.1/9, 11; 7/23]
     let y ← natural (← insideOfKey own.key "DSAPublicKey" "RFC 3279, 2.3.2")
     match parameters with
     | none => return .dsa none y
     | some own =>
       -- "When omitted, the parameters component MUST be omitted entirely" (RFC 3279, 2.3.2).
+      -- [RFC 3370: 3.1/6]
       let value ← readIn "PKIX1Algorithms88" "Dss-Parms" own
+      -- [RFC 3370: 3.1/6, 8; 7/29]
       return .dsa (some ⟨← natural (← part value "p"), ← natural (← part value "q"), ← natural (← part value "g")⟩) y
   else if id = dhPublicNumber then some do
     let some parameters := parameters | throw ⟨"RFC 3279, 2.3.3", "the key has no parameters"⟩
+    -- [RFC 3370: 7/25]
     return .dh (← dhParametersOf parameters) (← natural (← insideOfKey own.key "DHPublicKey" "RFC 3279, 2.3.3"))
   else if id = idDhKeyAgreement then some do
     -- PKCS #3 says nothing of a SubjectPublicKeyInfo. The public value is an INTEGER, as RFC 3279, 2.3.3 has it, and so does every program.

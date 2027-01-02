@@ -107,6 +107,7 @@ deriving DecidableEq
 def nullParameters : ByteArray := ⟨#[5, 0]⟩
 
 def algorithmOf (own : Val) : Result AlgorithmIdentifier := do
+  -- [RFC 3211: B/16, 17]
   return { algorithm := ← arcs (← part own "algorithm"), parameters := ← optional own "parameters" encoded }
 
 /-! ## Distinguished names -/

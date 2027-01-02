@@ -129,6 +129,7 @@ def bySigner (signers : List SignerInfo) (judge : SignerInfo → Judgment Unit) 
   let best (who : Crypto.Cms.Identifier) : Judgment Unit :=
     let own := (all.filter (·.1 = who)).map (·.2)
     let of (isIt : Judgment Unit → Bool) := own.find? isIt
+    -- [RFC 5652: 5.1/32]
     ((of fun | .good _ => true | _ => false).or (of fun | .unknown _ => true | _ => false)).getD (allGood own)
   allGood ((all.map (·.1)).eraseDups.map best)
 

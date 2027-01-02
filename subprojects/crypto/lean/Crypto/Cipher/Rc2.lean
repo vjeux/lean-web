@@ -159,29 +159,36 @@ def cipher (keys : Array UInt16) : CipherOn UInt64 :=
       rw [List.reverse_reverse] at this
       rw [ofBlock_toBlock, this, toBlock_ofBlock] }
 
-/-- RC2 under a key of 1 to 128 bytes, of which so many bits count, 1 to 1,024 (2): "regardless of T, the algorithm has a maximum effective key length in bits, denoted T1". -/
+/-- RC2 under a key of 1 to 128 bytes, of which so many bits count, 1 to 1,024 (2): "regardless of T, the algorithm has a maximum effective key length in bits, denoted T1". [RFC 2631: 2.1.4/3] -/
 def withKey (key : ByteArray) (bits : Nat := 8 * key.size) : Option (CipherOn UInt64) :=
+  -- [RFC 3217: erratum 639]
   if 1 ≤ key.size ∧ key.size ≤ 128 ∧ 1 ≤ bits ∧ bits ≤ 1024 then some (cipher (expand key bits)) else none
 
-/-- The number of effective key bits that a version number says (6): by the table below 256, and itself from there to 1,024. -/
+/-- The number of effective key bits that a version number says (6): by the table below 256, and itself from there to 1,024. [RFC 3370: 4.3.2/9, 10; 5.2/6, 7] -/
 def bitsOfVersion (version : Nat) : Option Nat :=
   if version < 256 then (Gen.versions.toList.idxOf? version.toUInt8).filter (1 ≤ ·) else if version ≤ 1024 then some version else none
 
-/-- The version number for so many bits (6): "If the number EKB of effective key bits is in the range 1-255, then the version number is given by Table[EKB]", and "in the range 256-1024, then the version number is simply EKB". -/
+/-- The version number for so many bits (6): "If the number EKB of effective key bits is in the range 1-255, then the version number is given by Table[EKB]", and "in the range 256-1024, then the version number is simply EKB". [RFC 3370: 4.3.2/9, 10; 5.2/6, 7] -/
 def versionOfBits (bits : Nat) : Option Nat :=
+  -- [RFC 3217: 4.3/7 to 9]
   if 1 ≤ bits ∧ bits < 256 then some Gen.versions[bits]!.toNat else if 256 ≤ bits ∧ bits ≤ 1024 then some bits else none
 
 /-! ## Key wrap (RFC 3217, 4) -/
 
-/-- The RC2 key wrap (RFC 3217, 4.1) of a key of any length that a byte can say, with the octets for its padding, as many as make whole blocks, and the vector; both are drawn by who calls. -/
+/-- The RC2 key wrap (RFC 3217, 4.1) of a key of any length that a byte can say, with the octets for its padding, as many as make whole blocks, and the vector; both are drawn by who calls. [RFC 3217: 4/2; 4.1/1, 17, 30] -/
 def wrap (kek : CipherOn UInt64) (iv : UInt64) (padding key : ByteArray) : Option ByteArray :=
+  -- [RFC 3217: 4.1/4, 7, 9; 4.4/3; RFC 3370: 4.3.2/14]
   let text := ByteArray.empty.push key.size.toUInt8 ++ key ++ padding
+  -- [RFC 3217: 4/3; 4.1/5, 10, 11; 4.4/3]
   if key.size < 256 ∧ padding.size < 8 ∧ text.size % 8 = 0 then TripleDesWrap.wrapText kek iv text else none
 
-/-- The RC2 key unwrap (RFC 3217, 4.2): `none` for a length that isn't one of whole blocks (step 1), another checksum (step 7) and more padding than seven octets (step 9), as for a length that there isn't. -/
+/-- The RC2 key unwrap (RFC 3217, 4.2): `none` for a length that isn't one of whole blocks (step 1), another checksum (step 7) and more padding than seven octets (step 9), as for a length that there isn't. [RFC 3370: 4.3.2/15] -/
 def unwrap (kek : CipherOn UInt64) (wrapped : ByteArray) : Option ByteArray := do
+  -- [RFC 3217: 4.2/1]
   let text ← TripleDesWrap.unwrapText kek wrapped
+  -- [RFC 3217: 4.2/28, 29]
   let size := text[0]!.toNat
+  -- [RFC 3217: 4.2/28, 30, 31, 33]
   if size + 1 ≤ text.size ∧ text.size - (size + 1) ≤ 7 then some (text.extract 1 (size + 1)) else none
 
 end Crypto.Rc2

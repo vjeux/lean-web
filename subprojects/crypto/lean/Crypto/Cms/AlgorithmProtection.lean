@@ -81,6 +81,7 @@ def checkProtection (attributes : List Attribute) (actual : AlgorithmProtection)
 /-- The attributes that have to be protected, each with the rule: "The content-type attribute MUST be a signed attribute or an authenticated attribute; it MUST NOT be an unsigned attribute, unauthenticated attribute, or unprotected attribute", and so the message digest and the time (RFC 5652, 11.1 to 11.3), and the one of this module (RFC 6211, 2).
 [RFC 5652: 11.1/4; 11.2/6; 11.3/3; RFC 6211: 2/17] -/
 def protectedOnly : List (List Nat × String) :=
+  -- [RFC 5652: 11.2/6; 11.3/3]
   [(idContentType, "RFC 5652, 11.1"), (idMessageDigest, "RFC 5652, 11.2"), (idSigningTime, "RFC 5652, 11.3"), (idAlgorithmProtection, "RFC 6211, 2")]
 
 /-- The five places in which a message can have attributes (RFC 5652, 5.3, 6.1, 8 and 9.1): two of a signature, two of authenticated data, and one beside an encrypted content. -/
@@ -93,6 +94,7 @@ deriving DecidableEq, Repr
 def misplacedIn (place : AttributePlace) (all : List Attribute) : Option Fault := all.findSome? fun one =>
   if one.type = idCountersignature then if place = .unsigned then none else some ⟨"RFC 5652, 11.4", "a signature on a signature stands among other attributes than unsigned ones"⟩
   else if place = .signed || place = .authenticated then none
+  -- [RFC 5652: 11.2/6; 11.3/3]
   else (protectedOnly.lookup one.type).map fun rule => ⟨rule, "the attribute isn't protected"⟩
 
 /-- Whether the attributes beside an encrypted content, which nothing protects, may stand there. -/

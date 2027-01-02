@@ -29,15 +29,19 @@ variable {B : Type} [BlockType B]
 
 /-- CBC encryption (6.2) with an initialization vector; `none` when the plaintext is not whole blocks. -/
 @[specialize] def encrypt (cipher : CipherOn B) (iv : B) (plaintext : ByteArray) : Option ByteArray :=
+  -- [RFC 5652: 6.3/5]
   if plaintext.size % size B = 0 then some (encryptBlocks cipher plaintext (plaintext.size / size B) 0 iv .empty) else none
 
 /-- CBC decryption (6.2) with an initialization vector; `none` when the ciphertext is not whole blocks. -/
 @[specialize] def decrypt (cipher : CipherOn B) (iv : B) (ciphertext : ByteArray) : Option ByteArray :=
+  -- [RFC 3217: 4.2/4]
   if ciphertext.size % size B = 0 then some (decryptBlocks cipher ciphertext (ciphertext.size / size B) 0 iv .empty) else none
 
 /-- The input with its padding (RFC 5652, 6.3), for a cipher whose blocks have `k` bytes: 1 to `k` bytes that each say how many they are. -/
 def pad (input : ByteArray) (k : Nat := 16) : ByteArray :=
+  -- [RFC 5652: 6/19; 6.3/6]
   let n := k - input.size % k
+  -- [RFC 5652: 6.3/6]
   input ++ tabulate n fun _ => n.toUInt8
 
 /-- What has this padding, without it. -/

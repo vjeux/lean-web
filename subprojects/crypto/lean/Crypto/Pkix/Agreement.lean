@@ -30,6 +30,7 @@ def agree? (own : PrivateKey) (other : PublicKey) (takesZeros : Bool := false) :
   | .dh parameters x, .dh of y =>
     let group : Group.Domain := ⟨parameters.p, parameters.q, parameters.g⟩
     -- The other key has to be one of the group, "[i]n order to resist small subgroup attacks" (RFC 2631, 2.3).
+    -- [RFC 2631: 2.3/5; 2.4/5]
     if parameters == of && group.isPublicKey y then group.agree x y else none
   | .dhKeyAgreement parameters x, .dhKeyAgreement of y => do
     -- Both have the same prime and base. A length is only for who makes a private value, and a number that is too large for its octets is none of the range.

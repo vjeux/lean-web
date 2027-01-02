@@ -62,15 +62,17 @@ Abstract/3 reader
   Use the random value generated in the previous step as the initialization
 3.1/14 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
   Call the ciphertext TEMP1.
+3.1/15 Crypto.TripleDesWrap.wrapText
+  6. Let TEMP2 = IV || TEMP1.
 3.1/17 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
   Reverse the order of the octets in TEMP2.
-3.1/18 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+3.1/18 Crypto.TripleDesWrap.reverse
   That is, the most significant (first) octet is swapped with the least
 3.1/19 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
   Call the result TEMP3.
 3.1/21 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
   Encrypt TEMP3 in CBC mode using the key-encryption key.
-3.1/22 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
+3.1/22 Crypto.TripleDesWrap.secondIv
   Use an initialization vector (IV) of 0x4adda22c79e82105.
 3.1/23 Crypto.TripleDesWrap.wrap, Crypto.TripleDesWrap.wrapText
   The ciphertext is 40 octets long.
@@ -90,7 +92,7 @@ Abstract/3 reader
   Call the output TEMP3.
 3.2/10 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
   Reverse the order of the octets in TEMP3.
-3.2/11 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+3.2/11 Crypto.TripleDesWrap.reverse
   That is, the most significant (first) octet is swapped with the least
 3.2/12 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
   Call the result TEMP2.
@@ -116,7 +118,7 @@ Abstract/3 reader
   Check for odd parity each of the DES key octets comprising CEK.
 3.2/28 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
   If parity is incorrect, then error.
-3.2/30 Crypto.TripleDesWrap.unwrap, Crypto.TripleDesWrap.unwrapText
+3.2/30 Crypto.Cms.KeyWrap.unwrap
   Use CEK as a Triple-DES key.
 3.3/1 reader
   Some security protocols employ ASN.1 [X.208-88, X.209-88], and these
@@ -134,11 +136,11 @@ Abstract/3 reader
   This section specifies the algorithms for wrapping and unwrapping one RC2
 4/2 Crypto.Rc2.wrap, Crypto.Cms.keyWrapOf
   RC2 supports variable length keys.
-4/3 Crypto.Rc2.wrap, Crypto.Cms.keyWrapOf
+4/3 Crypto.Cms.KeyWrap.keySize, Crypto.Rc2.wrap
   RC2 128-bit keys MUST be used as key-encryption keys; however, the
 4.1/1 Crypto.Rc2.wrap
   The RC2 key wrap algorithm encrypts a RC2 key with a RC2 key- encryption
-4.1/2 Crypto.Rc2.wrap
+4.1/2 head
   The RC2 key wrap algorithm is:
 4.1/4 Crypto.Rc2.wrap
   Let the RC2 key be called CEK, and let the length of CEK in octets be
@@ -152,67 +154,69 @@ Abstract/3 reader
   If the length of LCEK is a multiple of 8, the PAD has a length of zero.
 4.1/11 Crypto.Rc2.wrap
   If the length of LCEK is not a multiple of 8, then PAD contains the
-4.1/13 Crypto.Rc2.wrap
+4.1/13 Crypto.TripleDesWrap.wrapText
   Compute an 8 octet key checksum value on LCEKPAD as described above in
-4.1/15 Crypto.Rc2.wrap
+4.1/15 Crypto.TripleDesWrap.wrapText
   Let LCEKPADICV = LCEKPAD || ICV.
 4.1/17 Crypto.Rc2.wrap
   Generate 8 octets at random, call the result IV.
-4.1/19 Crypto.Rc2.wrap
+4.1/19 Crypto.TripleDesWrap.wrapText
   Encrypt LCEKPADICV in CBC mode using the key-encryption key.
-4.1/20 Crypto.Rc2.wrap
+4.1/20 Crypto.TripleDesWrap.wrapText
   Use the random value generated in the previous step as the initialization
-4.1/21 Crypto.Rc2.wrap
+4.1/21 Crypto.TripleDesWrap.wrapText
   Call the ciphertext TEMP1.
-4.1/24 Crypto.Rc2.wrap
+4.1/22 Crypto.TripleDesWrap.wrapText
+  8. Let TEMP2 = IV || TEMP1.
+4.1/24 Crypto.TripleDesWrap.wrapText
   Reverse the order of the octets in TEMP2.
-4.1/25 Crypto.Rc2.wrap
+4.1/25 Crypto.TripleDesWrap.reverse
   That is, the most significant (first) octet is swapped with the least
-4.1/26 Crypto.Rc2.wrap
+4.1/26 Crypto.TripleDesWrap.wrapText
   Call the result TEMP3.
-4.1/28 Crypto.Rc2.wrap
+4.1/28 Crypto.TripleDesWrap.wrapText
   Encrypt TEMP3 in CBC mode using the key-encryption key.
-4.1/29 Crypto.Rc2.wrap
+4.1/29 Crypto.TripleDesWrap.secondIv
   Use an initialization vector (IV) of 0x4adda22c79e82105.
 4.1/30 Crypto.Rc2.wrap
   Note: When the same RC2 key is wrapped in different key-encryption keys,
 4.2/1 Crypto.Rc2.unwrap
   The RC2 key unwrap algorithm decrypts a RC2 key using a RC2 key-
-4.2/2 Crypto.Rc2.unwrap
+4.2/2 head
   The RC2 key unwrap algorithm is:
-4.2/4 Crypto.Rc2.unwrap
+4.2/4 Crypto.Cbc.decrypt
   If the wrapped key is not a multiple of 8 octets, then error.
-4.2/6 Crypto.Rc2.unwrap
+4.2/6 Crypto.TripleDesWrap.unwrapText
   Decrypt the wrapped key in CBC mode using the key-encryption key.
-4.2/7 Crypto.Rc2.unwrap
+4.2/7 Crypto.TripleDesWrap.unwrapText
   Use an initialization vector (IV) of 0x4adda22c79e82105.
-4.2/8 Crypto.Rc2.unwrap
+4.2/8 Crypto.TripleDesWrap.unwrapText
   Call the output TEMP3.
-4.2/10 Crypto.Rc2.unwrap
+4.2/10 Crypto.TripleDesWrap.unwrapText
   Reverse the order of the octets in TEMP3.
-4.2/11 Crypto.Rc2.unwrap
+4.2/11 Crypto.TripleDesWrap.reverse
   That is, the most significant (first) octet is swapped with the least
-4.2/12 Crypto.Rc2.unwrap
+4.2/12 Crypto.TripleDesWrap.unwrapText
   Call the result TEMP2.
-4.2/14 Crypto.Rc2.unwrap
+4.2/14 Crypto.TripleDesWrap.unwrapText
   Decompose the TEMP2 into IV and TEMP1.
-4.2/15 Crypto.Rc2.unwrap
+4.2/15 Crypto.TripleDesWrap.unwrapText
   IV is the most significant (first) 8 octets, and TEMP1 is the remaining
-4.2/17 Crypto.Rc2.unwrap
+4.2/17 Crypto.TripleDesWrap.unwrapText
   Decrypt TEMP1 in CBC mode using the key-encryption key.
-4.2/18 Crypto.Rc2.unwrap
+4.2/18 Crypto.TripleDesWrap.unwrapText
   Use the IV value from the previous step as the initialization vector.
-4.2/19 Crypto.Rc2.unwrap
+4.2/19 Crypto.TripleDesWrap.unwrapText
   Call the plaintext LCEKPADICV.
-4.2/21 Crypto.Rc2.unwrap
+4.2/21 Crypto.TripleDesWrap.unwrapText
   Decompose the LCEKPADICV into LCEKPAD, and ICV.
-4.2/22 Crypto.Rc2.unwrap
+4.2/22 Crypto.TripleDesWrap.unwrapText
   ICV is the least significant (last) octet 8 octets.
-4.2/23 Crypto.Rc2.unwrap
+4.2/23 Crypto.TripleDesWrap.unwrapText
   LCEKPAD is the remaining octets.
-4.2/25 Crypto.Rc2.unwrap
+4.2/25 Crypto.TripleDesWrap.unwrapText
   Compute an 8 octet key checksum value on LCEKPAD as described above in
-4.2/26 Crypto.Rc2.unwrap
+4.2/26 Crypto.TripleDesWrap.unwrapText
   If the computed key checksum value does not match the decrypted key
 4.2/28 Crypto.Rc2.unwrap
   Decompose the LCEKPAD into LENGTH, CEK, and PAD.
@@ -224,11 +228,11 @@ Abstract/3 reader
   PAD is the remaining octets, if any.
 4.2/33 Crypto.Rc2.unwrap
   If the length of PAD is more than 7 octets, then error.
-4.2/35 Crypto.Rc2.unwrap
+4.2/35 Crypto.Cms.KeyWrap.unwrap
   Use CEK as an RC2 key.
-4.3/1 Crypto.Cms.keyWrapOf, Crypto.Rc2.versionOfBits
+4.3/1 reader
   Some security protocols employ ASN.1 [X.208-88, X.209-88], and these
-4.3/2 Crypto.Cms.keyWrapOf, Crypto.Rc2.versionOfBits
+4.3/2 head
   To support these protocols, the RC2 key wrap algorithm has been assigned
 4.3/4 Crypto.Cms.keyWrapOf, Crypto.Rc2.versionOfBits
   The AlgorithmIdentifier parameter field MUST be RC2wrapParameter:
@@ -238,11 +242,11 @@ Abstract/3 reader
   For the effective-key- bits of 40, 64, and 128, the rc2ParameterVersion
 4.3/9 Crypto.Cms.keyWrapOf, Crypto.Rc2.versionOfBits
   These values are not simply the RC2 key length.
-4.3/10 Crypto.Cms.keyWrapOf, Crypto.Rc2.versionOfBits
+4.3/10 Crypto.Ber.writeInteger
   Note that the value 160 must be encoded as two octets (00 A0), because
-4.4/1 Crypto.Rc2.wrap
+4.4/1 reader
   This section contains a RC2 Key Wrap example.
-4.4/2 Crypto.Rc2.wrap
+4.4/2 reader
   Intermediate values corresponding to the named items in section 4.1 are
 4.4/3 Crypto.Rc2.wrap
   CEK: b70a 25fb c9d8 6a86 050c e0d7 11ea d4d9 KEK: fd04 fd08 0607 07fb
@@ -272,4 +276,4 @@ Abstract/3 reader
   Russell Housley RSA Laboratories 918 Spring Knoll Drive Herndon, VA 20170
 8/2 reader
   EMail: rhousley@rsasecurity.com
-erratum_639 Crypto.Rc2.wrap
+erratum_639 Crypto.Rc2.withKey

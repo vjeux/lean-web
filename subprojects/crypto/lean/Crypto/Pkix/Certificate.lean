@@ -28,9 +28,11 @@ fractional seconds" (RFC 5280, 4.1.2.5.1 and 4.1.2.5.2). -/
 def timeOf (isUtc : Bool) (own : Val) : Result Moment := do
   let wrong {α : Type} : Result α := throw ⟨if isUtc then "RFC 5280, 4.1.2.5.1" else "RFC 5280, 4.1.2.5.2", "this is no time in UTC with its seconds"⟩
   let .string codes := own | wrongShape "a time"
+  -- [RFC 5652: 11.3/13]
   let some time := GeneralTime.read isUtc (codes.map Char.ofNat) | wrong
   let (some minute, some second) := (time.clock.minute, time.clock.second) | wrong
   if time.clock.zone != .utc || !time.clock.fraction.isEmpty then wrong
+  -- [RFC 5652: 11.3/11, 14 to 16]
   let year := if !isUtc then time.year else if 50 ≤ time.year then 1900 + time.year else 2000 + time.year
   return momentAt year time.month time.day time.clock.hour minute second
 

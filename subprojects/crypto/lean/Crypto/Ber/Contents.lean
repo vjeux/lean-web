@@ -23,7 +23,9 @@ def signedCount (n : Int) : Nat :=
 
 /-- A whole number as two's complement in the fewest octets (X.690, 8.3.2 and 8.3.3). -/
 def writeInteger (n : Int) : Octets :=
+  -- [RFC 3217: 4.3/10; RFC 3370: 4.3.2/12; 5.2/9]
   let count := signedCount n
+  -- [RFC 3370: 4.3.2/12]
   octetsOf count (n % (2 ^ (8 * count) : Nat)).toNat
 
 /-- The number that octets are in two's complement: bit 8 of the first one counts below zero (X.690, 8.3.3, sentences 2 to 4). -/

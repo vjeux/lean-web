@@ -36,7 +36,7 @@
   ZZ = (yb ^ xa) mod p = (ya ^ xb) mod p
 2.1.1/5 reader
   where ^ denotes exponentiation
-2.1.1/6 Crypto.Group.Domain
+2.1.1/6 Crypto.Group.Domain, Crypto.Group.Domain.publicKey
   ya is party a's public key; ya = g ^ xa mod p yb is party b's public key;
 2.1.1/7 reader
   In [CMS], the recipient's key is identified by the CMS
@@ -46,13 +46,21 @@
   X9.42 provides an algorithm for generating an essentially arbitrary
 2.1.2/2 reader
   Our algorithm is derived from that algorithm by mandating some optional
+2.1.2/3 Crypto.Cms.keyMaterial
+  KM = H ( ZZ || OtherInfo)
 2.1.2/4 Crypto.Cms.keyMaterial
   H is the message digest function SHA-1 [FIPS-180] ZZ is the shared secret
 2.1.2/5 Crypto.Group.Domain.agree
   Leading zeros MUST be preserved, so that ZZ occupies as many octets as p.
 2.1.2/6 Crypto.Cms.otherInfo
   OtherInfo is the DER encoding of the following structure:
-2.1.2/11 Crypto.Cms.otherInfo
+2.1.2/7 Crypto.Cms.otherInfo
+  OtherInfo ::= SEQUENCE { keyInfo KeySpecificInfo, partyAInfo [0] OCTET
+2.1.2/8 Crypto.Cms.otherInfo
+  }
+2.1.2/9 Crypto.Cms.otherInfo
+  KeySpecificInfo ::= SEQUENCE { algorithm OBJECT IDENTIFIER, counter OCTET
+2.1.2/11 Crypto.Cms.keyMaterialModule
   (In ASN.1, EXPLICIT tagging is implicit unless IMPLICIT is explicitly
 2.1.2/12 Crypto.Cms.otherInfo
   algorithm is the ASN.1 algorithm OID of the CEK wrapping algorithm with
@@ -60,7 +68,7 @@
   Note that this is NOT an AlgorithmIdentifier, but simply the OBJECT
 2.1.2/14 reader
   No parameters are used.
-2.1.2/15 Crypto.Cms.keyMaterial
+2.1.2/15 Crypto.Cms.otherInfo
   counter is a 32 bit number, represented in network byte order.
 2.1.2/16 Crypto.Cms.keyMaterial
   Its initial value is 1 for any ZZ, i.e. the byte sequence 00 00 00 01
@@ -96,11 +104,11 @@
   Similarly, for RC2-40, which requires 40 bits of keying material, the
 2.1.4/1 Crypto.Cms.KeyWrap.keySize
   Some common key encryption algorithms have KEKs of the following lengths.
-2.1.4/3 Crypto.Cms.KeyWrap.keySize
+2.1.4/3 Crypto.Rc2.withKey
   RC2 effective key lengths are equal to RC2 real key lengths.
 2.1.5/1 Crypto.Group.Domain.isPublicKey
   The following algorithm MAY be used to validate a received public key y.
-2.1.5/3 Crypto.Group.Domain.isPublicKey
+2.1.5/3 Crypto.Group.isInRange
   Verify that y lies within the interval [2,p-1].
 2.1.5/4 Crypto.Group.Domain.isPublicKey
   If it does not, the key is invalid.
@@ -118,43 +126,43 @@
   Note that this procedure may be subject to pending patents.
 2.1.6/1 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
   ZZ is the 20 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11
-2.1.6/2 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
+2.1.6/2 Crypto.Cms.KeyWrap.keySize
   The key wrap algorithm is 3DES-EDE wrap.
 2.1.6/3 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
   No partyAInfo is used.
-2.1.6/4 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
+2.1.6/4 head
   Consequently, the input to the first invocation of SHA-1 is:
 2.1.6/5 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
   00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 ; ZZ 30 1d 30
-2.1.6/6 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
+2.1.6/6 head
   And the output is the 20 bytes:
 2.1.6/7 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
   a0 96 61 39 23 76 f7 04 4d 90 52 a3 97 88 32 46 b6 7f 5f 1e
-2.1.6/8 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
+2.1.6/8 head
   The input to the second invocation of SHA-1 is:
 2.1.6/9 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
   00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 ; ZZ 30 1d 30
-2.1.6/10 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
+2.1.6/10 head
   And the output is the 20 bytes:
 2.1.6/11 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
   f6 3e b5 fb 5f 56 d9 b6 a8 34 03 91 c2 d3 45 34 93 2e 11 30
 2.1.6/12 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
   Consequently, K1'=a0 96 61 39 23 76 f7 04 K2'=4d 90 52 a3 97 88 32 46
-2.1.6/13 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
+2.1.6/13 reader
   Note: These keys are not parity adjusted
 2.1.7/1 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
   ZZ is the 20 bytes 00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11
-2.1.7/2 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
+2.1.7/2 Crypto.Cms.KeyWrap.keySize
   The key wrap algorithm is RC2-128 key wrap, so we need 128 bits (16
 2.1.7/3 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
   The partyAInfo used is the 64 bytes
 2.1.7/4 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
   01 23 45 67 89 ab cd ef fe dc ba 98 76 54 32 01 01 23 45 67 89 ab cd ef
-2.1.7/5 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
+2.1.7/5 head
   Consequently, the input to SHA-1 is:
 2.1.7/6 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
   00 01 02 03 04 05 06 07 08 09 0a 0b 0c 0d 0e 0f 10 11 12 13 ; ZZ 30 61 30
-2.1.7/7 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
+2.1.7/7 head
   And the output is the 20 bytes:
 2.1.7/8 Crypto.Cms.keyMaterial, Crypto.Cms.otherInfo
   48 95 0c 46 e0 53 00 75 40 3c ce 72 88 96 04 e0 3e 7b 5d e9
@@ -176,15 +184,15 @@
   This algorithm generates a p, q pair where q is of length m and p is of
 2.2.1.1/3 Crypto.Dsa.agreementQ, Crypto.Dsa.agreementMost
   Set m' = m/160 where / represents integer division with rounding upwards.
-2.2.1.1/4 Crypto.Dsa.agreementQ, Crypto.Dsa.agreementMost
+2.2.1.1/4 reader
   I.e. 200/160 = 2.
-2.2.1.1/5 Crypto.Dsa.agreementQ, Crypto.Dsa.agreementMost
+2.2.1.1/5 Crypto.Dsa.agreementP
   2. Set L'= L/160
 2.2.1.1/6 Crypto.Dsa.agreementQ, Crypto.Dsa.agreementMost
   3. Set N'= L/1024
-2.2.1.1/8 Crypto.Dsa.agreementQ
+2.2.1.1/8 Crypto.Dsa.agreementPrimes
   Select an arbitrary bit string SEED such that the length of SEED >= m
-2.2.1.1/9 Crypto.Dsa.agreementQ
+2.2.1.1/9 Crypto.Dsa.sumOf
   5. Set U = 0
 2.2.1.1/10 Crypto.Dsa.agreementQ
   6. For i = 0 to m' - 1
@@ -202,11 +210,11 @@
   Use a robust primality algorithm to test whether q is prime.
 2.2.1.1/20 Crypto.Dsa.agreementPrimes
   If q is not prime then go to 4.
-2.2.1.1/21 Crypto.Dsa.agreementP
+2.2.1.1/21 Crypto.Dsa.agreementPrimes
   8. Let counter = 0
 2.2.1.1/22 Crypto.Dsa.agreementP
   9. Set R = seed + 2*m' + (L' * counter)
-2.2.1.1/23 Crypto.Dsa.agreementP
+2.2.1.1/23 Crypto.Dsa.sumOf
   10. Set V = 0
 2.2.1.1/24 Crypto.Dsa.agreementP
   12. For i = 0 to L'-1 do
@@ -232,7 +240,7 @@
   20. Output "failure"
 2.2.1.1/38 reader
   Note: A robust primality test is one where the probability of a non-
-2.2.1.1/39 Crypto.Dsa.agreementPrimes
+2.2.1.1/39 reader
   [FIPS-186] provides a suitable algorithm, as does [X942].
 2.2.1.2/1 reader
   This section gives an algorithm (derived from [FIPS-186]) for generating
@@ -280,7 +288,7 @@
   Thus, partyAInfo MUST be used (and different for each message) in order
 2.4/4 Crypto.Cms.agreedKey
   Implementations MAY implement Static-Static mode.
-2.4/5 Crypto.Group.Domain.isPublicKey
+2.4/5 Crypto.Pkix.agree?
   In order to prevent small subgroup attacks, both originator and recipient
 2.4/6 reader
   See also [LL97] for a method of generating keys which are not subject to
@@ -312,6 +320,6 @@ Security_Considerations/13 reader
   In any case, the overall security is limited by the lowest of the three
 erratum_2506 Crypto.Dsa.agreementQ
 erratum_5480 Crypto.Dsa.agreementGenerator
-erratum_5897 Crypto.Cms.otherInfo
+erratum_5897 Crypto.Cms.keyMaterialModule
 erratum_5954 Crypto.Cms.agreedKey
 erratum_6302 Crypto.Dsa.agreementMost

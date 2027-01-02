@@ -144,7 +144,7 @@ theorem transform_transform (keys : List UInt64) (w : UInt64) : transform keys.r
   rw [List.map_id] at back
   rw [transform, transform, ip_ipInverse, ofWord_toWord, back, show ∀ s : State, s.turn.turn = s from fun _ => rfl, toWord_ofWord, ipInverse_ip]
 
-/-- The engine under a key: F and I of 3.1. -/
+/-- The engine under a key: F and I of 3.1. [RFC 3211: 3/4] -/
 def cipher (key : UInt64) : CipherOn UInt64 :=
   let keys := schedule key
   let reversed := keys.reverse
@@ -167,6 +167,7 @@ namespace Crypto.TripleDes
 /-- Triple DES under the three keys of a bundle (3.1): O = F_Key3(I_Key2(F_Key1(d))), and back O = I_Key1(F_Key2(I_Key3(d))). -/
 def ofKeys (key1 key2 key3 : UInt64) : CipherOn UInt64 :=
   let (c1, c2, c3) := (Des.cipher key1, Des.cipher key2, Des.cipher key3)
+  -- [RFC 3370: 5.1/2]
   { encrypt := fun d => c3.encrypt (c2.decrypt (c1.encrypt d))
     decrypt := fun d => c1.decrypt (c2.encrypt (c3.decrypt d))
     decrypt_encrypt := fun d => by rw [c3.decrypt_encrypt, c2.encrypt_decrypt, c1.decrypt_encrypt]
@@ -175,7 +176,9 @@ def ofKeys (key1 key2 key3 : UInt64) : CipherOn UInt64 :=
 /-- Triple DES under a key of 24 bytes, three keys, or of 16, of which the first is the third too (3.1). Whether the keys may be a bundle is another question: see `isBundle`. -/
 def withKey (key : ByteArray) : Option (CipherOn UInt64) :=
   match key.size with
+  -- [RFC 3370: 5.1/3]
   | 24 => some (ofKeys (read64BE key 0) (read64BE key 8) (read64BE key 16))
+  -- [RFC 3370: 5.1/4]
   | 16 => some (ofKeys (read64BE key 0) (read64BE key 8) (read64BE key 0))
   | _ => none
 

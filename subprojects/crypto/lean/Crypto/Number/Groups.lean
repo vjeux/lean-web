@@ -14,22 +14,25 @@ open Crypto.Number
 
 /-- The domain parameters (p, q, g) of a group: g generates the numbers modulo p whose q-th power is 1. -/
 structure Domain where
+  -- [RFC 2631: 2.1.1/6]
   (p q g : Nat)
 deriving DecidableEq
 
 /-- "Verify that 2 ≤ y ≤ p − 2" (SP 800-56A, 5.6.2.3.2): all that is asked of "a candidate FFC public key" where the parameters are "safe", p = 2q + 1, for then the order of y is q or 2q. Peers of TLS ask the same "by ensuring that
-1 < Y < p-1" (RFC 7919, 5.1). -/
+1 < Y < p-1" (RFC 7919, 5.1). [RFC 2631: 2.1.5/3] -/
 def isInRange (p y : Nat) : Bool := 2 ≤ y && y ≤ p - 2
 
-/-- FFC full public-key validation (SP 800-56A, 5.6.2.3.1): 2 ≤ y ≤ p - 2, and 1 = y^q mod p. -/
+/-- FFC full public-key validation (SP 800-56A, 5.6.2.3.1): 2 ≤ y ≤ p - 2, and 1 = y^q mod p. [RFC 2631: 2.1.5/1, 4, 6, 7] -/
 def Domain.isPublicKey (own : Domain) (y : Nat) : Bool := isInRange own.p y && Nat.powMod y own.q own.p = 1
 
-/-- The public key of a private one, y = g^x mod p (RFC 2631, 2.1.1). -/
+/-- The public key of a private one, y = g^x mod p (RFC 2631, 2.1.1). [RFC 2631: 2.1.1/6] -/
 def Domain.publicKey (own : Domain) (x : Nat) : Nat := Nat.powMod own.g x own.p
 
 /-- The FFC DH primitive (SP 800-56A, 5.7.1.1): z = y_B^{x_A} mod p, as as many octets as p has. `none` is the error indicator, for z ≤ 1 and z = p - 1. Whoever asks has checked the public key. -/
 def Domain.agree (own : Domain) (x y : Nat) : Option ByteArray :=
+  -- [RFC 2631: 2.1.1/2, 4]
   let z := Nat.powMod y x own.p
+  -- [RFC 2631: 2.1.2/5]
   if z ≤ 1 ∨ z = own.p - 1 then none else some (ofNatBE (ceilDiv (len own.p) 8) z)
 
 /-- spec 063 FR19: both sides have the same secret: "z = (y')^x = (g^{x'})^x = (g^x)^{x'} = y^{x'} mod p" (PKCS #3, 8.2). -/
