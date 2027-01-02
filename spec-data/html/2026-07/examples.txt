@@ -1252,6 +1252,11 @@ number-state-(type=number)/prose-4
     chromium {"printed":["","","","","","","",""]}
     firefox {"printed":["","","","","","","",""]}
     webkit {"printed":["","","","","","","",""]}
+  {"html":"<input type=number id=i>","script":"for (const v of ['1e308', '1e400', '-1e400']) { i.value = v; print(JSON.stringify(i.value)); }"}
+    text {"printed":["\"1e308\"","\"1e400\"","\"-1e400\""]}
+    chromium {"printed":["\"1e308\"","\"\"","\"\""]}
+    firefox {"printed":["\"1e308\"","\"\"","\"\""]}
+    webkit {"printed":["\"1e308\"","\"\"","\"\""]}
 number-state-(type=number)/prose-5
   {"html":"<input type=number id=i value=1.5>","script":"i.value = '2.5'; print(i.validity.stepMismatch); i.removeAttribute('value'); print(i.validity.stepMismatch);"}
     text {"printed":["false","true"]}
@@ -1727,12 +1732,12 @@ dom-form-elements
     webkit {"printed":["0"]}
 dom-fieldset-elements
   {"html":"<fieldset id=f><input><p><select></select></p></fieldset><input>","script":"print(f.elements.length, f.type, f.elements.constructor.name);"}
-    text {"printed":["2 fieldset HTMLCollection"]}
+    text {"printed":["3 fieldset HTMLCollection"]}
     chromium {"printed":["2 fieldset HTMLCollection"]}
     firefox {"printed":["2 fieldset HTMLCollection"]}
     webkit {"printed":["2 fieldset HTMLCollection"]}
   {"html":"<fieldset id=f><p></p></fieldset>","script":"print(f.elements.length);"}
-    text {"printed":["0"]}
+    text {"printed":["1"]}
     chromium {"printed":["0"]}
     firefox {"printed":["0"]}
     webkit {"printed":["0"]}
@@ -2000,3 +2005,163 @@ dom-tr-insertcell
     chromium {"printed":["IndexSizeError","IndexSizeError","fine","-1"]}
     firefox {"printed":["IndexSizeError","IndexSizeError","fine","-1"]}
     webkit {"printed":["IndexSizeError","IndexSizeError","fine","-1"]}
+
+# The `data-*` attributes of an element as an object (§3.2.6.6).
+
+dom-dataset
+  {"html":"<p id=p data-a=1 data-b-c=2 title=t></p>","script":"print(p.dataset.a, p.dataset.bC, p.dataset.title, p.dataset === p.dataset, p.dataset.constructor.name); p.setAttribute('data-d', '3'); print(p.dataset.d);"}
+    text {"printed":["1 2 undefined true DOMStringMap","3"]}
+    chromium {"printed":["1 2 undefined true DOMStringMap","3"]}
+    firefox {"printed":["1 2 undefined true DOMStringMap","3"]}
+    webkit {"printed":["1 2 undefined true DOMStringMap","3"]}
+  {"html":"<p id=p title=t></p>","script":"print(Object.keys(p.dataset).length, 'a' in p.dataset);"}
+    text {"printed":["0 false"]}
+    chromium {"printed":["0 false"]}
+    firefox {"printed":["0 false"]}
+    webkit {"printed":["0 false"]}
+
+concept-domstringmap-pairs
+  {"html":"<p id=p data-one-two=1 data-x=2 data-a-1=3 data--q=4 data-=5></p>","script":"print(JSON.stringify(Object.entries(p.dataset)));"}
+    text {"printed":["[[\"oneTwo\",\"1\"],[\"x\",\"2\"],[\"a-1\",\"3\"],[\"Q\",\"4\"],[\"\",\"5\"]]"]}
+    chromium {"printed":["[[\"oneTwo\",\"1\"],[\"x\",\"2\"],[\"a-1\",\"3\"],[\"Q\",\"4\"],[\"\",\"5\"]]"]}
+    firefox {"printed":["[[\"oneTwo\",\"1\"],[\"x\",\"2\"],[\"a-1\",\"3\"],[\"Q\",\"4\"],[\"\",\"5\"]]"]}
+    webkit {"printed":["[[\"oneTwo\",\"1\"],[\"x\",\"2\"],[\"a-1\",\"3\"],[\"Q\",\"4\"],[\"\",\"5\"]]"]}
+  {"html":"<p id=p></p>","script":"p.setAttributeNS(null, 'data-Ab', '1'); p.setAttributeNS('u', 'data-c', '2'); print(Object.keys(p.dataset).join('|'));"}
+    text {"printed":["c"]}
+    chromium {"printed":["c"]}
+    firefox {"printed":["Ab"]}
+    webkit {"printed":["c"]}
+
+dom-domstringmap-setitem
+  {"html":"<p id=p></p>","script":"p.dataset.fooBar = 1; p.dataset.x = null; p.dataset[''] = ''; print(p.getAttributeNames().join(), p.getAttribute('data-foo-bar'), p.getAttribute('data-x'));"}
+    text {"printed":["id,data-foo-bar,data-x,data- 1 null"]}
+    chromium {"printed":["id,data-foo-bar,data-x,data- 1 null"]}
+    firefox {"printed":["id,data-foo-bar,data-x,data- 1 null"]}
+    webkit {"printed":["id,data-foo-bar,data-x,data- 1 null"]}
+  {"html":"<p id=p></p>","script":"for (const name of ['a-b', 'a-B', 'a b', 'a-1', 'é']) try { p.dataset[name] = ''; print(p.getAttributeNames().pop()); } catch (e) { print(e.name); }"}
+    text {"printed":["SyntaxError","data-a--b","InvalidCharacterError","data-a-1","data-é"]}
+    chromium {"printed":["SyntaxError","data-a--b","InvalidCharacterError","data-a-1","data-é"]}
+    firefox {"printed":["SyntaxError","data-a--b","InvalidCharacterError","data-a-1","data-é"]}
+    webkit {"printed":["SyntaxError","data-a--b","InvalidCharacterError","data-a-1","data-é"]}
+
+dom-domstringmap-removeitem
+  {"html":"<p id=p data-foo-bar=1 data-x=2></p>","script":"print(delete p.dataset.fooBar, p.getAttributeNames().join(), delete p.dataset.nothing);"}
+    text {"printed":["true id,data-x true"]}
+    chromium {"printed":["true id,data-x true"]}
+    firefox {"printed":["true id,data-x true"]}
+    webkit {"printed":["true id,data-x true"]}
+  {"html":"<p id=p data-a-b=1></p>","script":"print(delete p.dataset['a-b'], p.hasAttribute('data-a-b'), 'aB' in p.dataset);"}
+    text {"printed":["true true true"]}
+    chromium {"printed":["true true true"]}
+    firefox {"printed":["true true true"]}
+    webkit {"printed":["true true true"]}
+
+embedding-custom-non-visible-data-with-the-data-*-attributes/prose-2
+  {"html":"<p id=p data-b=1 data-a=2></p>","script":"p.setAttribute('data-c', ''); print(Object.getOwnPropertyNames(p.dataset).join()); const seen = []; for (const name in p.dataset) seen.push(name); print(seen.join());"}
+    text {"printed":["b,a,c","b,a,c"]}
+    chromium {"printed":["b,a,c","b,a,c"]}
+    firefox {"printed":["b,a,c","b,a,c"]}
+    webkit {"printed":["b,a,c","b,a,c"]}
+  {"html":"<p id=p data-to-string=1></p>","script":"print(Object.keys(p.dataset).join(), p.dataset.valueOf === Object.prototype.valueOf);"}
+    text {"printed":["toString true"]}
+    chromium {"printed":["toString true"]}
+    firefox {"printed":["toString true"]}
+    webkit {"printed":["toString true"]}
+
+embedding-custom-non-visible-data-with-the-data-*-attributes/prose-3
+  {"html":"<p id=p data-a data-to-string=own></p>","script":"print(p.dataset.a === '', p.dataset.toString);"}
+    text {"printed":["true own"]}
+    chromium {"printed":["true own"]}
+    firefox {"printed":["true own"]}
+    webkit {"printed":["true own"]}
+  {"html":"<p id=p data-a=1></p>","script":"p.setAttributeNS('u', 'data-a', 'other'); print(p.dataset.a, p.dataset.b);"}
+    text {"printed":["1 undefined"]}
+    chromium {"printed":["1 undefined"]}
+    firefox {"printed":["1 undefined"]}
+    webkit {"printed":["1 undefined"]}
+
+# The encoding that a `meta` element names (§2.6.5).
+
+algorithm-for-extracting-a-character-encoding-from-a-meta-element
+  {"html":"","script":"const ask = (content) => new Promise((resolve) => { const x = new XMLHttpRequest(); x.open('GET', 'data:text/html,' + encodeURIComponent('<meta http-equiv=content-type content=' + content + '>')); x.responseType = 'document'; x.onload = () => resolve(x.response.characterSet); x.send(); }); for (const content of ['\"text/html; charset=koi8-r\"', '\"xCHARSET=koi8-r y\"', '\"charset=koi8-r;x\"']) print(await ask(content));"}
+    text {"printed":["KOI8-R","KOI8-R","KOI8-R"]}
+    chromium {"printed":["KOI8-R","KOI8-R","KOI8-R"]}
+    firefox {"printed":["KOI8-R","KOI8-R","KOI8-R"]}
+    webkit {"printed":["KOI8-R","KOI8-R","KOI8-R"]}
+  {"html":"","script":"const ask = (content) => new Promise((resolve) => { const x = new XMLHttpRequest(); x.open('GET', 'data:text/html,' + encodeURIComponent('<meta http-equiv=content-type content=' + content + '>')); x.responseType = 'document'; x.onload = () => resolve(x.response.characterSet); x.send(); }); for (const content of ['\"text/html\"', '\"charset\"', '\"charset=\"', '\"charset koi8-r\"']) print(await ask(content));"}
+    text {"printed":["UTF-8","UTF-8","UTF-8","UTF-8"]}
+    chromium {"printed":["UTF-8","UTF-8","UTF-8","UTF-8"]}
+    firefox {"printed":["UTF-8","UTF-8","UTF-8","UTF-8"]}
+    webkit {"printed":["UTF-8","UTF-8","UTF-8","UTF-8"]}
+  {"html":"","script":"const ask = (content) => new Promise((resolve) => { const x = new XMLHttpRequest(); x.open('GET', 'data:text/html,' + encodeURIComponent('<meta http-equiv=content-type content=' + content + '>')); x.responseType = 'document'; x.onload = () => resolve(x.response.characterSet); x.send(); }); for (const content of [\"'charset charset = \\\"koi8-r\\\"'\", \"'charset=\\\"koi8-r'\", \"\\\"charset='koi8-r'x\\\"\"]) print(await ask(content));"}
+    text {"printed":["KOI8-R","UTF-8","KOI8-R"]}
+    chromium {"printed":["KOI8-R","UTF-8","KOI8-R"]}
+    firefox {"printed":["UTF-8","UTF-8","KOI8-R"]}
+    webkit {"printed":["KOI8-R","UTF-8","KOI8-R"]}
+  {"html":"<meta http-equiv=content-type content='charset charset=\"utf-8'>","script":"print(document.characterSet);"}
+    text {"printed":["UTF-8"]}
+    chromium {"printed":["UTF-8"]}
+    firefox {"printed":["UTF-8"]}
+    webkit {"printed":["UTF-8"]}
+
+# The text of an element as it is shown (§3.2.7).
+
+get-the-text-steps
+  {"html":"<div id=d>a <b>b</b>  c<br>d<p>e</p><p>f</p>g<span style='display:none'>h</span></div>","script":"print(JSON.stringify(d.innerText));"}
+    text {"printed":["\"a b c\\nd\\n\\ne\\n\\nf\\n\\ng\""]}
+    chromium {"printed":["\"a b c\\nd\\n\\ne\\n\\nf\\n\\ng\""]}
+    firefox {"printed":["\"a b c\\nd\\n\\ne\\n\\nf\\n\\ng\""]}
+    webkit {"printed":["\"a b c\\nd\\n\\ne\\n\\nf\\n\\ng\""]}
+  {"html":"<div id=d>x</div>","script":"const own = document.createElement('div'); own.innerHTML = 'a  <br>b<p>c</p>'; print(JSON.stringify(own.innerText), JSON.stringify(own.outerText));"}
+    text {"printed":["\"a  bc\" \"a  bc\""]}
+    chromium {"printed":["\"a  bc\" \"a  bc\""]}
+    firefox {"printed":["\"a  bc\" \"a  bc\""]}
+    webkit {"printed":["\"a  \\nbc\" \"a  \\nbc\""]}
+
+set-the-inner-text-steps
+  {"html":"<div id=d>x</div>","script":"d.innerText = 'a\\nb\\r\\nc\\r\\rd'; print(d.innerHTML); d.innerText = ''; print(d.childNodes.length);"}
+    text {"printed":["a<br>b<br>c<br><br>d","0"]}
+    chromium {"printed":["a<br>b<br>c<br><br>d","0"]}
+    firefox {"printed":["a<br>b<br>c<br><br>d","0"]}
+    webkit {"printed":["a<br>b<br>c<br><br>d","0"]}
+  {"html":"<div id=d>x</div>","script":"d.innerText = '<b>&amp;'; print(d.innerHTML, d.childNodes.length); d.innerText = null; print(d.childNodes.length);"}
+    text {"printed":["&lt;b&gt;&amp;amp; 1","0"]}
+    chromium {"printed":["&lt;b&gt;&amp;amp; 1","0"]}
+    firefox {"printed":["&lt;b&gt;&amp;amp; 1","0"]}
+    webkit {"printed":["&lt;b&gt;&amp;amp; 1","0"]}
+
+the-innertext-idl-attribute:dom-outertext-2
+  {"html":"<div id=d>a<i id=i>b</i>c</div>","script":"i.outerText = 'x\\ny'; print(d.innerHTML, d.childNodes.length, JSON.stringify(d.firstChild.data));"}
+    text {"printed":["ax<br>yc 3 \"ax\""]}
+    chromium {"printed":["ax<br>yc 3 \"ax\""]}
+    firefox {"printed":["ax<br>yc 3 \"ax\""]}
+    webkit {"printed":["ax<br>yc 3 \"ax\""]}
+  {"html":"<div id=d>a<i id=i>b</i>c</div>","script":"try { document.createElement('p').outerText = 'x'; } catch (e) { print(e.name); } i.outerText = ''; print(d.childNodes.length, d.textContent);"}
+    text {"printed":["NoModificationAllowedError","1 ac"]}
+    chromium {"printed":["NoModificationAllowedError","1 ac"]}
+    firefox {"printed":["NoModificationAllowedError","1 ac"]}
+    webkit {"printed":["NoModificationAllowedError","1 ac"]}
+
+rendered-text-fragment
+  {"html":"<div id=d></div>","script":"d.innerText = '\\n'; print(d.innerHTML); d.innerText = 'a\\r'; print(d.innerHTML); d.innerText = ' a\\tb '; print(JSON.stringify(d.innerHTML));"}
+    text {"printed":["<br>","a<br>","\" a\\tb \""]}
+    chromium {"printed":["<br>","a<br>","\" a\\tb \""]}
+    firefox {"printed":["<br>","a<br>","\" a\\tb \""]}
+    webkit {"printed":["<br>","a<br>","\" a\\tb \""]}
+  {"html":"<div id=d></div>","script":"d.innerText = 'a\\n\\nb'; print(d.childNodes.length, [...d.childNodes].map((n) => n.nodeName).join());"}
+    text {"printed":["4 #text,BR,BR,#text"]}
+    chromium {"printed":["4 #text,BR,BR,#text"]}
+    firefox {"printed":["4 #text,BR,BR,#text"]}
+    webkit {"printed":["4 #text,BR,BR,#text"]}
+
+merge-with-the-next-text-node
+  {"html":"<div id=d>a<i id=i></i>c</div>","script":"const first = d.firstChild, last = d.lastChild; i.outerText = 'b'; print(d.childNodes.length, d.firstChild === first, first.data, last.parentNode);"}
+    text {"printed":["1 true abc null"]}
+    chromium {"printed":["1 true abc null"]}
+    firefox {"printed":["1 true abc null"]}
+    webkit {"printed":["1 true abc null"]}
+  {"html":"<div id=d><b></b><i id=i></i><b></b></div>","script":"i.outerText = 'x'; print(d.innerHTML, d.childNodes.length);"}
+    text {"printed":["<b></b>x<b></b> 3"]}
+    chromium {"printed":["<b></b>x<b></b> 3"]}
+    firefox {"printed":["<b></b>x<b></b> 3"]}
+    webkit {"printed":["<b></b>x<b></b> 3"]}
