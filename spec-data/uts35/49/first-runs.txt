@@ -260,3 +260,11 @@ cac066066c34d560: 217 of 224 passed
   Collapsing_Number_Ranges/2/item-1/3 fail: {"text":"3–5 million"}, and the text has {"text":"3 million – 5 million"}
   Collapsing_Number_Ranges/2/item-3/4 fail: {"text":"2–5M EUR"}, and the text has {"text":"2M – 5M EUR"}
   Collapsing_Number_Ranges/2/item-3/5 fail: {"text":"2K EUR – 5M EUR"}, and the text has {"text":"2K – 5M EUR"}
+
+b9607b79b76330d0: 3 of 8 passed
+  heading-330/1/item-9/3 heading-330/1/item-10/3 Collapsing_Number_Ranges/2/item-2/5
+  heading-330/1/item-8/3 fail: {"texts":["1 root dollar"]}, and the text has {"texts":["1 Zimbabwe dollars"]}
+  RBNF_Syntax_Rule_Set/prose-5/1 fail: {"texts":["two","two"]}, and the text has {"texts":["2.0","two"]}
+  RBNF_Syntax_Rule_Set/prose-5/2 fail: {"texts":["minus two"]}, and the text has {"texts":["any"]}
+  Number_Range_Formatting/1/item-6/3 fail: {"text":"7 to 8"}, and the text has {"text":"from 7 to 8"}
+  Collapsing_Number_Ranges/2/item-2/4 fail: {"text":"3% – 5%"}, and the text has {"text":"3% – 5%"}
