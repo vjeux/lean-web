@@ -302,8 +302,60 @@ pub fn needs_counts(repo: &Repo, base: &str, is_counted: bool) -> Result<bool> {
 
 /// What each commit has to say, by itself: `cargo xtask pre-push` asks for it too, with the form of the lines that say what it does besides writing units.
 pub fn check_named(repo: &Repo, base: &str, commits: &[Commit]) -> Result<Vec<Finding>> {
-    let of_lanes = order_at(repo, base)?.map(|lanes| by_lanes(commits, &lanes).1).unwrap_or_default();
-    Ok(of_lanes.into_iter().chain(without_a_form(commits)).collect())
+    let order = order_at(repo, base)?;
+    let of_lanes = order.as_ref().map(|lanes| by_lanes(commits, lanes).1).unwrap_or_default();
+    // Without an order there are no lanes that somebody could name.
+    let of_finders = order.map(|lanes| without_a_finder(commits, &lanes.names())).unwrap_or_default();
+    Ok(of_lanes.into_iter().chain(without_a_form(commits)).chain(of_finders).collect())
+}
+
+/// The form of the line that says who found what a commit repairs.
+const FOUND_BY: &str = "`Found-by: <another lane, or coordinator>, <how>`, `Found-by: a suite, <which one of others>`, `Found-by: a report, <whose>`, or of a lane itself `Found-by: this lane, by <its text, a theorem, an example or a comparison>: <how>`";
+
+/// By what a lane finds a mistake of its own.
+const BY_ITSELF: [&str; 4] = ["its text", "a theorem", "an example", A_COMPARISON];
+const A_COMPARISON: &str = "a comparison";
+
+/// From Jan 2 2027, 15:00 UTC, by the date of its author, a repair says who found it in this form.
+const FOUND_FROM: u64 = 1_798_902_000;
+
+/// Whether a line says who found what a commit of this lane repairs, and if so whether the lane did by comparing with a program.
+fn is_by_a_comparison(line: &str, lane: &str, names: &BTreeSet<String>) -> Option<bool> {
+    let (who, how) = line.split_once(", ").map(|(who, how)| (who.trim(), how.trim()))?;
+    if who == "this lane" {
+        let (by, how) = how.strip_prefix("by ")?.split_once(": ")?;
+        let by = BY_ITSELF.into_iter().find(|own| by == *own || by.starts_with(&format!("{own} ")))?;
+        return (!how.trim().is_empty() && !how.starts_with('<')).then_some(by == A_COMPARISON);
+    }
+    let is_other = who != lane && (names.contains(who) || who == "coordinator");
+    let is_outside = ["a suite", "a report"].contains(&who);
+    ((is_other || is_outside) && !how.is_empty() && !how.starts_with('<')).then_some(false)
+}
+
+/// The lines `Found-by:` of a commit that repairs something, each with whether it says who did.
+fn finders(commit: &Commit, names: &BTreeSet<String>) -> Vec<(String, Option<bool>)> {
+    let lane = commits::labelled(&commit.message, "Lane:").into_iter().next().unwrap_or_default();
+    let lines = commits::labelled(&commit.message, "Found-by:").into_iter();
+    lines.map(|line| (line.clone(), is_by_a_comparison(&line, &lane, names))).collect()
+}
+
+/// The repairs that don't say who found them (DEC-26): a lane that looks for its mistakes with a program, while sentences of its text wait to be written, goes from the code to the text.
+fn without_a_finder(commits: &[Commit], names: &BTreeSet<String>) -> Vec<Finding> {
+    let of = |commit: &Commit| {
+        let (ways, _) = Way::of(&commit.message);
+        if commit.written < FOUND_FROM || !ways.iter().any(|way| matches!(way, Way::Repair)) {
+            return Vec::new();
+        }
+        let lines = finders(commit, names);
+        let wrong = lines.iter().filter(|(_, says)| says.is_none());
+        let wrong =
+            wrong.map(|(line, _)| format!("`Found-by: {line}` is not {FOUND_BY} (spec 006 FR14, DEC-26)"));
+        let none = lines.is_empty().then(|| {
+            format!("repairs something and doesn't say who found it: {FOUND_BY} (spec 006 FR14, DEC-26)")
+        });
+        wrong.chain(none).map(|what| found(commit, what)).collect()
+    };
+    commits.iter().flat_map(of).collect()
 }
 
 /// How many lines of Lean go out at least for each that comes, where a commit says that no unit goes with them. What called them changes with them.
@@ -716,6 +768,18 @@ impl Judge<'_> {
         let (old, new) = (step.units(&before.units), step.units(&now.units));
         let moved = Moved::of(&by_name(old.iter().copied()), &by_name(new.iter().copied()));
         judged.says.push(format!("{name}: {step}: {}", show(&moved)));
+        let left = old.iter().filter(|unit| matches!(unit.state, State::ToWrite(_))).count();
+        // A known mistake is repaired at any time. That the lane has looked for it with a program is for the coordinator to see: while sentences wait, it is to begin at these (DEC-26).
+        let names = self.lanes.names();
+        let compared =
+            commits.iter().filter(|commit| finders(commit, &names).iter().any(|(_, by)| *by == Some(true)));
+        let compared = compared.count();
+        if compared > 0 && left > 0 {
+            judged.says.push(format!(
+                "{name}: {compared} of its commits repair what it has found itself by {A_COMPARISON} with a program, while {} units of {step} are to be written (spec 006 FR14, DEC-26)",
+                grouped(left)
+            ));
+        }
         // What measures a text that is written and was begun before the others had to be written first is not thrown away.
         let further = measuring.further();
         if !further.is_empty() {
@@ -746,7 +810,7 @@ impl Judge<'_> {
         }
         // One unit does not carry a hundred commits of something else.
         if without.len() > carries(&moved) && further.is_empty() {
-            let left = grouped(old.iter().filter(|unit| matches!(unit.state, State::ToWrite(_))).count());
+            let left = grouped(left);
             let count = match carries(&moved) {
                 0 => "writes no unit".to_string(),
                 carries => format!(
@@ -1108,6 +1172,58 @@ mod tests {
     fn with(line: &str) -> Vec<&str> {
         let place = line.split_once(' ').unwrap().0;
         BEFORE.iter().map(|own| if own.starts_with(&format!("{place} ")) { line } else { *own }).collect()
+    }
+
+    /// spec 006 FR14, DEC-26: a repair says who found it, in a form that a program reads: another lane, the coordinator, a suite of others, a report, or the lane itself, and then by what. One that the lane found with a program while units are left is repaired all the same, and said.
+    #[test]
+    fn repairs_say_who_found_them() {
+        let names: BTreeSet<String> = ["media", "crypto"].map(String::from).into();
+        let repair = |more: &str, written: u64| {
+            let message =
+                format!("Read it so\n\nLane: media\nRepair: a stream gave 3; av1, 7.2 says 4\n{more}");
+            let own = Commit { written, ..commit("1", &message, &[]) };
+            without_a_finder(&[own], &names).into_iter().map(|one| one.message).collect::<Vec<_>>()
+        };
+        for right in [
+            "crypto, reading the text a second time",
+            "coordinator, in the landing check",
+            "a suite, libaom's own",
+            "a report, of somebody who plays films",
+            "this lane, by its text: a table says it in 7.2",
+            "this lane, by a theorem: that what was written is read back",
+            "this lane, by a theorem about frames: it was refused",
+            "this lane, by an example: av1:7.2/3",
+            "this lane, by a comparison with dav1d: 40 streams",
+        ] {
+            assert_eq!(repair(&format!("Found-by: {right}\n"), FOUND_FROM), [""; 0], "{right}");
+        }
+        for wrong in [
+            "another lane",
+            "media, reading it again",
+            "the lane itself, by its text: 7.2",
+            "this lane, by its text",
+            "this lane, by looking: it was wrong",
+            "nobody, in no way",
+            "crypto, <how>",
+        ] {
+            let found = repair(&format!("Found-by: {wrong}\n"), FOUND_FROM);
+            assert!(
+                found.len() == 1 && found[0].contains(&format!("`Found-by: {wrong}` is not")),
+                "{wrong}: {found:?}"
+            );
+        }
+        assert!(repair("", FOUND_FROM)[0].contains("doesn't say who found it"));
+        assert_eq!(repair("", FOUND_FROM - 1), [""; 0], "its author could not know");
+        let other = Commit { written: FOUND_FROM, ..commit("1", "Write it\n\nLane: media", &[]) };
+        assert!(without_a_finder(&[other], &names).is_empty(), "it repairs nothing");
+        // While units are left, what the lane has found with a program is said.
+        let says = |by: &str| {
+            let message = format!("Read it so\n\nRepair: a stream gave 3; av1, 7.2 says 4\nFound-by: {by}");
+            let (found, says) = judged(&listing(&BEFORE), &listing(&BEFORE), &[&message], None);
+            assert_eq!(found, [""; 0]);
+            says.into_iter().filter(|line| line.contains("with a program")).count()
+        };
+        assert_eq!([says("this lane, by a comparison: dav1d"), says("this lane, by its text: 7.2")], [1, 0]);
     }
 
     /// spec 006 FR14, FR17: what a theorem ties to what runs counts once `callers` knows it of this commit, and where that is known of another one only, somebody hears it. A commit without Lean ties nothing, and one with the same files is the same.
