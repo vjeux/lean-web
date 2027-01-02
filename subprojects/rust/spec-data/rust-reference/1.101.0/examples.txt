@@ -74,7 +74,7 @@ macro.invocation.pattern/1
   {"edition":"2024","check":"fn f(x: bool) { match x { cfg!(unix) => {} _ => {} } }"}
     text {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) { match x { cfg!(unix) => {} _ => {} } }"}
-    text {"error":["type.bool.expr.intro","types-and-traits.fls_dhksyjrvx9a","patterns.literal.intro"]}
+    text {"error":"expr.match.scrutinee-constraint"}
   {"edition":"2024","check":"fn f(x: bool) { match x { assert!(true) => {} _ => {} } }"}
     text {"error":"macro.invocation.pattern"}
 
