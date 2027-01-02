@@ -1,6 +1,7 @@
 import Crypto.Curve.Parameters
 import Crypto.Curve.Shapes
 import Crypto.Curve.Sm2
+import Crypto.Curve.Sm2Numbers
 import Crypto.Dsa.Dsa
 import Crypto.Run.Primes
 import Crypto.Run.Rsa
@@ -20,17 +21,21 @@ open Crypto.Number Crypto.Ec
 
 /-! ## Curves -/
 
-/-- The curve of a request: one by its name, or one that is written out: `p`, or `exponents` of the polynomial of a binary field, and `a`, `b`, `gx`, `gy`, `n`, `h`, and a `seed`. -/
+/-- The field of a request: `p`, or `exponents` of the polynomial of a binary field. -/
+def fieldOf (r : Json) : Except String Ec.BaseField := do
+  match (r.field? "exponents").bind Json.arr? with
+  | some all =>
+    let exponents := all.filterMap Json.nat?
+    return .binary (exponents.headD 0) (BinaryPolynomial.ofExponents exponents)
+  | none => return .prime (← number r "p")
+
+/-- The curve of a request: one by its name, or one that is written out: its field, and `a`, `b`, `gx`, `gy`, `n`, `h`, and a `seed`. -/
 def curveOf (r : Json) : Except String Ec.Domain := do
   if (r.field? "curve").isSome then
     let name ← string r "curve"
     let some own := curveNamed name | throw s!"no curve `{name}`"
     return own
-  let field ← match (r.field? "exponents").bind Json.arr? with
-    | some all => do
-      let exponents := all.filterMap Json.nat?
-      pure (Ec.BaseField.binary (exponents.headD 0) (BinaryPolynomial.ofExponents exponents))
-    | none => pure (Ec.BaseField.prime (← number r "p"))
+  let field ← fieldOf r
   let seed ← if (r.field? "seed").isSome then some <$> bytes r "seed" else pure none
   return { field, a := ← number r "a", b := ← number r "b", gx := ← number r "gx", gy := ← number r "gy", n := ← number r "n", h := ← nat r "h", seed }
 
@@ -139,7 +144,7 @@ def iteratedLadder (r : Json) : Answer := do
 
 /-! ## SM2 -/
 
-/-- The identifier of a signer: `id` in octets, or as text, or the one that GM/T 0009 gives where nobody says another, which is OpenSSL's too when it is told none. -/
+/-- The identifier of a signer: `id` in octets, or the one that GM/T 0009 gives where nobody says another. OpenSSL takes the empty one then. -/
 def signerOf (r : Json) : Except String ByteArray := do
   if (r.field? "id").isSome then bytes r "id" else return "1234567812345678".toUTF8
 
@@ -151,6 +156,7 @@ def sm2Sign (r : Json) : Answer := do
   | none => return failed "no signature"
   | some (one, two) =>
     let own := [("r", ofNumber one), ("s", ofNumber two)]
+    if flag r "as bytes" then return .obj [("signature", .ofHex (Sm2.octetsOf T (one, two)))]
     if !flag r "steps" then return .obj own
     let own' := T.mul d T.base
     let shown (name : String) (q : Ec.Point) : List (String × Json) := match q with
@@ -160,9 +166,11 @@ def sm2Sign (r : Json) : Answer := do
     return .obj (own ++ shown "public" own' ++ [("z", .ofHex ((Sm2.identity T h id own').getD .empty)), ("e", ofNumber ((Sm2.number T h id own' message).getD 0))] ++ shown "kG" (T.mul k T.base) ++
       [("inverse", ofNumber ((Number.inverse (1 + d) T.n).getD 0)), ("t", ofNumber t)] ++ shown "sG" (T.mul two T.base) ++ shown "tP" (T.mul t own') ++ shown "sum" (T.add (T.mul two T.base) (T.mul t own')))
 
-/-- Whether r and s are a signature with SM2 of a message, or of the number e by itself, by a public key that is one (GB/T 32918.2, 7.1). -/
+/-- Whether r and s, or the bytes of both in `signature`, are a signature with SM2 of a message, or of the number e by itself, by a public key that is one (GB/T 32918.2, 7.1). -/
 def sm2Verify (r : Json) : Answer := do
-  let (T, one, two) := (← curveOf r, ← number r "r", ← number r "s")
+  let T ← curveOf r
+  let pair ← if (r.field? "signature").isSome then pure (Sm2.ofOctets? T (← bytes r "signature")) else pure (some (← number r "r", ← number r "s"))
+  let some (one, two) := pair | return .obj [("valid", .bool false)]
   let some q ← pointOf T r | return .obj [("valid", .bool false)]
   if (r.field? "e").isSome then return .obj [("valid", .bool (T.isPublicKey q && Sm2.verifyNumber T (← number r "e") q one two))]
   let h ← hashNamed ((r.field? "hash").bind Json.str? |>.getD "SM3")
@@ -234,8 +242,21 @@ def numberFacts (r : Json) : Answer := do
     | some (u, _) => return .obj [("element", ofNumber u)]
     | none => return failed "no more numbers of the generator"
   | "lucas sequence" =>
-    let (u, v) := lucasSequence (← number r "p") (← signed "x") (← signed "y") (← number r "k")
+    let (x, y, k) := (← signed "x", ← signed "y", ← number r "k")
+    let p ← number r "p"
+    -- By the recurrence for a small k, and for one that is 0, which the other way does not take.
+    let (u, v) := if flag r "by recurrence" ∨ k = 0 then let (u, v) := Ec.Sm2.lucasByRecurrence x y k; (u % p, v % p) else lucasSequence p x y k
     return .obj [("u", ofNumber u.toNat), ("v", ofNumber v.toNat)]
+  | "octets of bits" =>
+    let text ← string r "bits"
+    unless text.all fun c => c == '0' || c == '1' do throw "`bits` has something else than 0 and 1"
+    return .obj [("octets", .ofHex (octetsOfBits (text.toList.map (· == '1'))))]
+  | "bits of octets" => return .obj [("bits", .str (String.ofList ((bitsOfOctets (← bytes r "octets")).map fun b => if b then '1' else '0')))]
+  | "power" => return .obj [("power", ofNumber (Ec.Sm2.power (← fieldOf r) (← number r "g") (← number r "a")))]
+  | "inverse by a power" => return .obj [("inverse", ofNumber (Ec.Sm2.inverseByPower (← fieldOf r) (← number r "g")))]
+  | "probably prime" => match Ec.Sm2.isProbablyPrime (← number r "value") (← nat r "rounds") (← numbers r "draws") with
+    | some (isPrime, _) => return .obj [("prime", .bool isPrime)]
+    | none => return failed "no more numbers of the generator"
   | "root by powers" => return root? (rootByPowers (← number r "p") (← number r "g"))
   | "root by lucas" => match rootByLucas (← number r "p") (← number r "g") (← numbers r "draws") with
     | some (own, _) => return root? own

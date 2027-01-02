@@ -32,6 +32,7 @@ run rfc8452
 run rfc9106
 run sec1
 run siphash
+run sm2
 run sm3-draft
 run sp800-38a
 run sp800-38b

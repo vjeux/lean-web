@@ -240,13 +240,16 @@ These two are the largest subsystems of the map, and one agent alone has them. W
 | FR15 | `a_lanes_work_is_on_its_branches` | unit, review |
 | FR15 | `a_program_is_built_once` | unit, review |
 | FR15 | `a_program_is_what_its_crates_have` | unit, review |
+| FR15 | `a_reader_says_something_of_each_sentence` | unit, review |
 | FR15 | `a_sentence_is_looked_at_once` | unit, review |
 | FR15 | `a_text_is_taken_apart_as_whoever_changed_it_does` | unit, review |
 | FR15 | `a_text_is_taken_apart_once` | unit, review |
 | FR15 | `a_unit_is_what_its_branches_make_of_it` | unit, review |
 | FR15 | `counts_are_kept_with_their_times` | unit, review |
+| FR15 | `lists_are_read_back` | unit, review |
 | FR15 | `marks_follow_from_their_rules` | unit, review |
 | FR15 | `names_with_spaces_are_read_back` | unit, review |
+| FR15 | `numbers_go_to_the_lines_that_are_named` | unit, review |
 | FR15 | `review: units written and read by each lane, every half hour; fifty marks of each lane that say that there is nothing to do, every day` | unit, review |
 | FR15 | `rules_say_what_a_sentence_is` | unit, review |
 | FR15 | `sentences_are_listed_with_their_marks` | unit, review |
@@ -256,6 +259,7 @@ These two are the largest subsystems of the map, and one agent alone has them. W
 | FR15 | `unknown_options_sign_nothing` | unit, review |
 | FR15 | `web_refuses_options` | unit, review |
 | FR15 | `what_comments_account_for_is_read_too` | unit, review |
+| FR15 | `what_does_nothing_holds_nothing` | unit, review |
 | FR15 | `what_is_accounted_for_is_signed` | unit, review |
 | FR15 | `what_is_not_counted_is_said` | unit, review |
 | FR15 | `what_rules_catch_is_shown` | unit, review |

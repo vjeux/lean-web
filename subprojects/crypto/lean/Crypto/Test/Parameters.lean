@@ -3,6 +3,7 @@ import Crypto.Curve.Ed448
 import Crypto.Curve.Parameters
 import Crypto.Curve.Shapes
 import Crypto.Curve.Sm2
+import Crypto.Curve.Sm2Numbers
 import Crypto.Curve.X25519
 import Crypto.Curve.X448
 import Crypto.Dsa.Parameters
@@ -210,15 +211,22 @@ def small : List Nat := (List.range 400).filter isPrimeByDivision
 #guard ((List.range 97).filter fun k => 0 < k && 96 % k == 0).all fun t => ((withOrder 97 t).from? [1, 0, 96, 127, 5]).any fun u => u == 1 && t == 1 || order u 97 == some t
 #guard (withOrder 97 96).from? [96, 2] == none && primeDivisors 360 == [2, 3, 5] && primeDivisors 97 == [97] && primeDivisors 1 == []
 
-/-- U_k and V_k by what defines them. -/
-def lucasByRecurrence (x y : Int) : (k : Nat) → (Int × Int) × (Int × Int)
-  | 0 => ((0, 1), (2, x))
-  | k + 1 => let ((u0, u1), (v0, v1)) := lucasByRecurrence x y k; ((u1, x * u1 - y * u0), (v1, x * v1 - y * v0))
-
 -- spec 063 FR3: Lucas' sequences by halves are those of their recurrences, for numbers of either sign.
 #guard [3, 7, 101, 65537].all fun p => [(1, 1), (1, -1), (3, 5), (-4, 7), (100, -99)].all fun ((x, y) : Int × Int) => ((List.range 40).drop 1).all fun k =>
-  let ((u, _), (v, _)) := lucasByRecurrence x y k
+  let (u, v) := Sm2.lucasByRecurrence x y k
   lucasSequence p x y k == (u % p, v % p)
+
+-- spec 063 FR19: the powers and inverses of SM2's first part are those of the library, in prime and binary fields; and bits and bytes give each other.
+#guard [Ec.BaseField.prime 19, .prime 31, .binary 5 0b100101, .binary 3 0b1011].all fun F => ((List.range F.order).drop 1).all fun g =>
+  Sm2.inverseByPower F g == F.inv g && ((List.range (2 * F.order)).drop 1).all fun a => Sm2.power F g a == (List.range a).foldl (fun own _ => F.mul own g) 1
+#guard (List.range 70000).all fun n => n % 977 != 0 || [n.toUInt8, (n / 256).toUInt8].all fun b => bitsOfOctets ⟨#[b, 5]⟩ == toBits 16 (b.toNat * 256 + 5)
+#guard (List.range 20).all fun size => octetsOfBits (List.replicate size false ++ [true]) == (zeros (size / 8)).push 1
+-- Its test for primes tells each odd number from 3 to 401 by all the bases that there are, and never calls a prime composite: the base u - 1 shows nothing.
+#guard (List.range 200).all fun i => let u := 2 * i + 3; (Sm2.isProbablyPrime u (u - 2)).from? ((List.range u).drop 2) == some (isPrimeByDivision u)
+#guard [9, 15, 21, 25, 561].all fun u => (Sm2.isProbablyPrime u 1).from? [u - 1] == some true && (Sm2.isProbablyPrime u 1).from? [u] == none && (Sm2.isProbablyPrime u 2).from? [0, 1, u - 1, 2] == some false
+
+-- spec 063 FR19: the bytes of a signature with SM2 give its numbers, and another length gives none.
+#guard let T := Sm2.sm2p256v1.domain; [(1, 2), (T.n - 1, 255), (7, T.n - 1)].all fun pair => Sm2.ofOctets? T (Sm2.octetsOf T pair) == some pair && (Sm2.octetsOf T pair).size == 64 && (Sm2.ofOctets? T ((Sm2.octetsOf T pair).push 0)).isNone
 
 -- spec 063 FR3: a square root by two powers, for primes that are 5 modulo 8, and by Lucas' sequences, for those that are 1, is one, and each finds none where there is none.
 #guard (small.filter (· % 8 == 5)).all fun p => ((List.range p).drop 1).all fun g => match rootByPowers p g with

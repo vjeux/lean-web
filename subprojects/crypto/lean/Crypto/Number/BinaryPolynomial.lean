@@ -50,7 +50,7 @@ def mulModRounds (m f a b : Nat) : (i : Nat) → (sum : Nat) → Nat
     let sum := if sum.testBit m then sum ^^^ f else sum
     mulModRounds m f a b i (if b.testBit i then sum ^^^ a else sum)
 
-/-- The product in the field of the polynomials modulo f, for a and b of a lower degree than f. -/
+/-- The product in the field of the polynomials modulo f, for a and b of a lower degree than f. [GB/T 32918.1: Part 1, 3.1.3/10, 11; Part 1, A.2.1.1/6] -/
 def mulMod (m f a b : Nat) : Nat := mulModRounds m f a b (Number.len b) 0
 
 /-- a squared `count` times, which is a to the power 2^count. -/
@@ -72,10 +72,13 @@ def inverseRounds : (fuel : Nat) → (u v g h : Nat) → Nat
 def inverse (m f a : Nat) : Nat := mod (inverseRounds (4 * m + 4) a f 1 0) f
 
 /-- Whether a polynomial over the two numbers has no divisor but 1 and itself: whether x^(2^i) - x and f have no common divisor for each i up to half its degree
-(GB/T 32918.1, B.2.4). -/
+(GB/T 32918.1, B.2.4). [GB/T 32918.1: Part 1, B.2.4/2, 3] -/
 def isIrreducible (f : Nat) : Bool :=
+  -- [GB/T 32918.1: Part 1, B.2.4/4]
   let m := degree f
+  -- [GB/T 32918.1: Part 1, B.2.4/7 to 9]
   let step := fun (u, isSo) _ => let u := mod (mul u u) f; (u, isSo && gcd (u ^^^ 2) f == 1)
+  -- [GB/T 32918.1: Part 1, B.2.4/5, 6, 10]
   decide (1 ≤ m) && ((List.range (m / 2)).foldl step (2, true)).2
 
 /-- The polynomial with these exponents. -/
@@ -88,6 +91,7 @@ def terms (f : Nat) : Nat := (List.range (Number.len f)).countP f.testBit
 three terms is as irreducible as the one read from its other end, so that half of them are enough. -/
 def isForBasis (m f : Nat) : Bool :=
   let hasTrinomial := fun (_ : Unit) => ((List.range (m / 2 + 1)).drop 1).any fun k => isIrreducible (ofExponents [m, k, 0])
+  -- [GB/T 32918.1: Part 1, 5.3.2/5]
   degree f == m && isIrreducible f && (terms f == 3 || terms f == 5 && !hasTrinomial ())
 
 end Crypto.BinaryPolynomial

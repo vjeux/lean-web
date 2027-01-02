@@ -98,7 +98,7 @@ def mulGo (q : Point c) (k : Nat) : (n : Nat) → (acc : Point c) → Point c
     let acc := acc + acc
     mulGo q k n (if k.testBit n then acc + q else acc)
 
-/-- [k]Q, Q added to itself k times (SEC 1, 2.2.1), by double-and-add. -/
+/-- [k]Q, Q added to itself k times (SEC 1, 2.2.1), by double-and-add. [GB/T 32918.1: Part 1, 3.2.4/1 to 3, 5, 7] -/
 def mul (k : Nat) (q : Point c) : Point c := mulGo q k (k.log2 + 1) .infinity
 
 /-- spec 063 FR5: the steps of double-and-add for the bits from n + m - 1 down to n are those for the m lowest bits of k >>> n: so the

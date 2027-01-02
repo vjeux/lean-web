@@ -64,6 +64,12 @@ theorem mul_add (hassoc : ∀ P Q R : Point c, P + Q + R = P + (Q + R)) (a b : N
     mul (a + b) q = mul a q + mul b q := by
   simp only [mul_eq_times hassoc, times_add hassoc]
 
+/-- spec 063 FR5: each multiple of a point is the one before it and the point once more. -/
+theorem mul_succ (hassoc : ∀ P Q R : Point c, P + Q + R = P + (Q + R)) (k : Nat) (q : Point c) :
+    -- [GB/T 32918.1: Part 1, 3.2.4/3 to 6; Part 1, A.3.1/3]
+    mul (k + 1) q = mul k q + q := by
+  rw [mul_eq_times hassoc, mul_eq_times hassoc]; rfl
+
 /-- spec 063 FR5: (a b)·Q = a·(b·Q), when addition is associative. -/
 theorem mul_mul (hassoc : ∀ P Q R : Point c, P + Q + R = P + (Q + R)) (a b : Nat) (q : Point c) :
     mul (a * b) q = mul a (mul b q) := by

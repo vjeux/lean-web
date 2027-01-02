@@ -33,7 +33,8 @@ use crate::seen::{self, Seen};
 use crate::specs::{self, Entry, Spec};
 use crate::tree::{self, Finding, Tree};
 use crate::{
-    branches, callers, commits, counts, fetch, generate, own_suites, reach, second_tree, suites, texts, words,
+    branches, callers, commits, counts, fetch, generate, hold, own_suites, reach, second_tree, suites, texts,
+    words,
 };
 
 /// What the specs do not say.
@@ -3632,10 +3633,10 @@ fn is_a_part(name: &str) -> bool {
     place.is_some_and(|place| !place.is_empty() && place.bytes().all(|byte| byte.is_ascii_digit()))
 }
 
-/// `coverage --show`, `--sentences`, `--left-out`, `--rules`, `--mark` and `--sign`: what one text says, and what is said of it. None of these when it is asked for
+/// `coverage --show`, `--sentences`, `--left-out`, `--rules`, `--mark`, `--hold` and `--sign`: what one text says, and what is said of it. None of these when it is asked for
 /// nothing of one text.
 fn of_one_text(repo: &Repo, args: &Args, known: &Known) -> Result<Option<Verdict>> {
-    const ASKS: [&str; 6] = ["show", "sentences", "left-out", "rules", "mark", "sign"];
+    const ASKS: [&str; 7] = ["show", "sentences", "left-out", "rules", "mark", "hold", "sign"];
     let asked: Vec<(&str, &str)> = ASKS.iter().filter_map(|ask| Some((*ask, args.value(ask)?))).collect();
     let by = args.value("by");
     ensure!(
@@ -3645,10 +3646,14 @@ fn of_one_text(repo: &Repo, args: &Args, known: &Known) -> Result<Option<Verdict
     let [(ask, name)] = asked[..] else {
         ensure!(
             asked.is_empty(),
-            "one of `--show`, `--sentences`, `--left-out`, `--rules`, `--mark` and `--sign` at a time"
+            "one of `--show`, `--sentences`, `--left-out`, `--rules`, `--mark`, `--hold` and `--sign` at a time"
         );
         return Ok(None);
     };
+    if ask == "hold" {
+        let [file] = &args.positional[..] else { bail!("`--hold <text> <file>` takes one file") };
+        return hold::hold(repo, name, file).map(Some);
+    }
     // `--show x690:8.1.3`, as messages have it.
     let (name, unit) = name.split_once(':').map_or((name, None), |(name, unit)| (name, Some(unit)));
     let words: Vec<&str> = unit.into_iter().chain(args.positional.iter().map(String::as_str)).collect();
@@ -3768,6 +3773,14 @@ impl<'a> Marker<'a> {
         let text = &self.texts[i];
         let number = || format!("#{:016x}", units::marks::number_of(words));
         text.is_web.then(|| if text.has_words { beginning.to_string() } else { number() })
+    }
+
+    /// Where the files of a text are, unless it is a web standard: these are in no text's directory of their own.
+    pub fn directory(&self, i: usize) -> Result<Option<PathBuf>> {
+        let own = &self.texts[i];
+        let text = self.known.there.iter().find(|text| text.name == own.name);
+        let text = text.with_context(|| format!("no text `{}` is here", own.name))?;
+        Ok((!own.is_web).then(|| text.place()))
     }
 
     /// The file of what somebody has looked at in a text: where it is or goes, and what it has.

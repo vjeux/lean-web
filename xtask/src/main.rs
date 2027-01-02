@@ -26,6 +26,7 @@ mod files;
 mod gates;
 mod generate;
 mod going;
+mod hold;
 mod keep;
 mod lake;
 mod landed;
@@ -187,6 +188,12 @@ pub const COMMANDS: &[Command] = &[
                 value: "text",
                 help: "put the marks of a file (`<file>`) into `spec-data/<text>/<version>/marks.txt`: a unit or a sentence with its mark in each line; when \
                        one is wrong, none is taken",
+            },
+            Arg::Value {
+                name: "hold",
+                value: "text",
+                help: "say which line of the Lean does each sentence, from a file (`<file>`) of who has held them against each other, whose form `xtask/src/hold.rs` says: the numbers of the \
+                       sentences go beside these lines",
             },
             Arg::Value {
                 name: "sign",

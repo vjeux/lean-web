@@ -61,14 +61,18 @@ def lucas (c : Nat) : Bool :=
 
 /-- Steps 4.5.1 to 4.5.3: whether no square of z in so many rounds is w - 1. -/
 def isWitnessBySquares (w : Nat) : (rounds : Nat) → (z : Nat) → Bool
+  -- [GB/T 32918.1: Part 1, B.1.10/14]
   | 0, _ => true
   | rounds + 1, z =>
+    -- [GB/T 32918.1: Part 1, B.1.10/10]
     let z := z * z % w
+    -- [GB/T 32918.1: Part 1, B.1.10/11 to 13]
     if z = w - 1 then false else if z = 1 then true else isWitnessBySquares w rounds z
 
 /-- Whether b shows that w is composite, with w - 1 = 2^a m and m odd: steps 4.3 to 4.6 (FIPS 186-5, B.3.1). -/
 def isWitness (w a m b : Nat) : Bool :=
   let z := Nat.powMod b m w
+  -- [GB/T 32918.1: Part 1, B.1.10/8, 9]
   if z = 1 ∨ z = w - 1 then false else isWitnessBySquares w (a - 1) z
 
 /-- The test of Miller and Rabin with so many bases, which are drawn: whether an odd number is probably a prime (FIPS 186-5, B.3.1; FIPS 186-4, C.3.1; GB/T 32918.1, B.1.10).
@@ -229,9 +233,10 @@ def sieveProgression (y h j : Nat) (primes : List Nat) : Array Bool :=
 /-- The least k with g^k = 1 modulo p, from b = g^j on, in at most `fuel` steps. -/
 def orderFrom (g p : Nat) : (fuel : Nat) → (b j : Nat) → Option Nat
   | 0, _, _ => none
+  -- [GB/T 32918.1: Part 1, B.1.8/5 to 7]
   | fuel + 1, b, j => if b ≤ 1 then some j else orderFrom g p fuel (g * b % p) (j + 1)
 
-/-- The order of g modulo a prime p, for 1 < g < p, one power after the other (GB/T 32918.1, B.1.8). -/
+/-- The order of g modulo a prime p, for 1 < g < p, one power after the other (GB/T 32918.1, B.1.8). [GB/T 32918.1: Part 1, B.1.8/1 to 4] -/
 def order (g p : Nat) : Option Nat := orderFrom g p p g 1
 
 /-- The different prime divisors of a number, from d on, in at most `fuel` steps. -/
@@ -246,40 +251,59 @@ def primeDivisorsFrom : (fuel : Nat) → (n d : Nat) → List Nat
 
 def primeDivisors (n : Nat) : List Nat := primeDivisorsFrom (n + 1) n 2
 
-/-- Whether k is the order of g modulo p, for a k that divides p - 1 (GB/T 32918.1, B.1.7). -/
-def isOrder (g p k : Nat) : Bool := Nat.powMod g k p == 1 && (primeDivisors k).all fun l => Nat.powMod g (k / l) p != 1
+/-- Whether k is the order of g modulo p, for a k that divides p - 1 (GB/T 32918.1, B.1.7). [GB/T 32918.1: Part 1, B.1.7/1 to 9] -/
+def isOrder (g p k : Nat) : Bool := 0 < k && Nat.powMod g k p == 1 && (primeDivisors k).all fun l => Nat.powMod g (k / l) p != 1
 
-/-- A number whose order modulo p is t, a divisor of p - 1: g is drawn until t divides its order (GB/T 32918.1, B.1.9). -/
+/-- A number whose order modulo p is t, a divisor of p - 1: g is drawn until t divides its order (GB/T 32918.1, B.1.9). [GB/T 32918.1: Part 1, B.1.9/1, 3, 4] -/
 def withOrder (p t : Nat) : Draws Nat :=
+  -- [GB/T 32918.1: Part 1, B.1.9/2]
   Draws.again do
+    -- [GB/T 32918.1: Part 1, B.1.9/5]
     let g ← Draws.bitsWith (len p) fun g => 1 < g && g < p
+    -- [GB/T 32918.1: Part 1, B.1.9/6 to 8]
     pure ((order g p).bind fun k => if k % t = 0 then some (Nat.powMod g (k / t) p) else none)
 
 /-- (U, V) after the bits of k below the first `i`: step d of Lucas' sequences. -/
 def lucasSequenceRounds (p : Nat) (x delta : Int) (k : Nat) : (i : Nat) → (u v : Int) → Int × Int
+  -- [GB/T 32918.1: Part 1, B.1.3/15]
   | 0, u, v => (u, v)
+  -- [GB/T 32918.1: Part 1, B.1.3/12]
   | i + 1, u, v =>
+    -- [GB/T 32918.1: Part 1, B.1.3/13]
     let u' := u * v % p
+    -- [GB/T 32918.1: Part 1, B.1.3/13]
     let v' := half (v * v + delta * (u * u)) p
+    -- [GB/T 32918.1: Part 1, B.1.3/14]
     if k.testBit i then lucasSequenceRounds p x delta k i (half (u' * x + v') p) (half (x * v' + delta * u') p)
     else lucasSequenceRounds p x delta k i u' v'
 
-/-- (U_k mod p, V_k mod p) of Lucas' sequences for x and y, with k above 0 (GB/T 32918.1, B.1.3). -/
+/-- (U_k mod p, V_k mod p) of Lucas' sequences for x and y, with k above 0 (GB/T 32918.1, B.1.3). [GB/T 32918.1: Part 1, B.1.3/6 to 8] -/
 def lucasSequence (p : Nat) (x y : Int) (k : Nat) : Int × Int :=
+  -- [GB/T 32918.1: Part 1, B.1.3/9 to 12]
   lucasSequenceRounds p x (x * x - 4 * y) k k.log2 1 (x % p)
 
-/-- A square root of g modulo a prime p that is 5 modulo 8, by two powers, or `none` when g has none (GB/T 32918.1, B.1.4, the second algorithm). -/
+/-- A square root of g modulo a prime p that is 5 modulo 8, by two powers, or `none` when g has none (GB/T 32918.1, B.1.4, the second algorithm). [GB/T 32918.1: Part 1, B.1.4/11] -/
 def rootByPowers (p g : Nat) : Option Nat :=
+  -- 0 has one root, itself. [GB/T 32918.1: Part 1, B.1.4/2]
+  if g = 0 then some 0 else
+  -- [GB/T 32918.1: Part 1, B.1.4/11]
   let u := p / 8
+  -- [GB/T 32918.1: Part 1, B.1.4/12]
   let z := Nat.powMod g (2 * u + 1) p
+  -- [GB/T 32918.1: Part 1, B.1.4/13 to 15]
   if z = 1 then some (Nat.powMod g (u + 1) p) else if z = p - 1 then some (2 * g * Nat.powMod (4 * g) u p % p) else none
 
 /-- A square root of g modulo a prime p that is 1 modulo 8, by Lucas' sequences for numbers that are drawn, or `none` when g has none (GB/T 32918.1, B.1.4, the third
-algorithm). -/
+algorithm). [GB/T 32918.1: Part 1, B.1.4/16] -/
 def rootByLucas (p g : Nat) : Draws (Option Nat) :=
+  if g = 0 then pure (some 0) else
+  -- [GB/T 32918.1: Part 1, B.1.4/22]
   Draws.again do
+    -- [GB/T 32918.1: Part 1, B.1.4/18]
     let x ← Draws.bitsWith (len p) fun x => 0 < x && x < p
+    -- [GB/T 32918.1: Part 1, B.1.4/17, 19]
     let (u, v) := lucasSequence p x g (4 * (p / 8) + 1)
+    -- [GB/T 32918.1: Part 1, B.1.4/20, 21]
     pure (if (v * v - 4 * g) % p = 0 then some (some (half v p).toNat) else if u % p ≠ 1 ∧ u % p ≠ p - 1 then some none else none)
 
 /-- The parts of u by the numbers from l on up to `most`: what is left of u, and the product of what was taken out. -/
@@ -287,18 +311,25 @@ def takeOut (least : Nat) : (count : Nat) → (l v h : Nat) → Option (Nat × N
   | 0, _, v, h => some (v, h)
   | count + 1, l, v, h =>
     let (v, h) := divideOut l v v h
+    -- [GB/T 32918.1: Part 1, B.1.11/7, 11, 12]
     if v < least then none else takeOut least count (l + 1) v h
 where
   /-- v without its factors l, and h with them. -/
   divideOut (l : Nat) : (fuel : Nat) → (v h : Nat) → Nat × Nat
     | 0, v, h => (v, h)
+    -- [GB/T 32918.1: Part 1, B.1.11/8 to 10]
     | fuel + 1, v, h => if 1 < l ∧ v % l = 0 ∧ v ≠ 0 then divideOut l fuel (v / l) (h * l) else (v, h)
 
 /-- (h, v) with u = h v, h without a prime divisor above `most`, and v that is probably a prime and not below `least`, or `none` when u is no such number (GB/T 32918.1,
-B.1.11). -/
+B.1.11). [GB/T 32918.1: Part 1, B.1.11/2 to 5] -/
 def nearlyPrime (u most least : Nat) (test : Test) : Draws (Option (Nat × Nat)) :=
+  -- [GB/T 32918.1: Part 1, B.1.11/1, 6, 7]
   match takeOut least (most - 1) 2 u 1 with
   | none => pure none
-  | some (v, h) => do if ← test.run v then pure (some (h, v)) else pure none
+  -- [GB/T 32918.1: Part 1, B.1.11/13, 14]
+  | some (v, h) => do
+    -- The test is for odd numbers, and 1 is no prime.
+    let isPrime ← if v < 2 ∨ v % 2 = 0 then pure (v == 2) else test.run v
+    return if isPrime then some (h, v) else none
 
 end Crypto.Number

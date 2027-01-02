@@ -136,7 +136,7 @@ theorem add_comm (P Q : Point c) : P + Q = Q + P := by
             grind
           grind
 
-/-- spec 063 FR5: a point and its negative give the point at infinity. -/
+/-- spec 063 FR5: a point and its negative give the point at infinity. [GB/T 32918.1: Part 1, 3.2.3.1/4] -/
 theorem add_neg_self (P : Point c) : P + (-P) = .infinity := by
   cases P with
   | infinity => rfl

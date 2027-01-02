@@ -21,11 +21,15 @@ def binaryFields : List (Nat × List Nat) :=
   let f := BinaryPolynomial.ofExponents
   [(163, [f [163, 7, 6, 3, 0]]), (233, [f [233, 74, 0]]), (239, [f [239, 36, 0], f [239, 158, 0]]), (283, [f [283, 12, 7, 5, 0]]), (409, [f [409, 87, 0]]), (571, [f [571, 10, 5, 2, 0]])]
 
-/-- Whether b^B is not 1 modulo n for all B from 1 to `most`, which keeps logarithms out of a field that is not much larger (see SEC 1, 3.1.1.2.1, step 8; 3.1.2.2.1, step 9). -/
+/-- Whether b^B is not 1 modulo n for all B from 1 to `most`, which keeps logarithms out of a field that is not much larger (see SEC 1, 3.1.1.2.1, step 8; 3.1.2.2.1, step 9). [GB/T 32918.1: Part 1, A.4.2.1/10, 11] -/
 def hasLargeDegree (b n : Nat) : (most : Nat) → (power : Nat) → Bool
+  -- [GB/T 32918.1: Part 1, A.4.2.1/16]
   | 0, _ => true
+  -- [GB/T 32918.1: Part 1, A.4.2.1/13]
   | most + 1, power =>
+    -- [GB/T 32918.1: Part 1, 5.2.2/13; Part 1, 5.3.2/13; Part 1, A.4.2.1/14]
     let power := power * b % n
+    -- [GB/T 32918.1: Part 1, A.4.2.1/15]
     power ≠ 1 && hasLargeDegree b n most power
 
 /-- What is wrong with the field of a curve for a security level, if something is: the prime has the level's length (see SEC 1, 3.1.1.2.1, step 1), or the degree is one of the list between twice the level and twice the next
@@ -39,7 +43,9 @@ def BaseField.isFor (F : BaseField) (level : Nat) (isPrime : Nat → Draws Bool)
 /-- Whether y² = x³ + a x + b, or y² + x y = x³ + a x² + b, is a curve without a point where it has no tangent: 4 a³ + 27 b² is not 0, or b is not (see SEC 1, 2.2). -/
 def Domain.isSmooth (T : Domain) : Bool :=
   match T.field with
+  -- [GB/T 32918.1: Part 1, 3.2.1/2; Part 1, 5.2.2/8; Part 1, A.1.2.2/1]
   | .prime p => (4 * T.a ^ 3 + 27 * T.b ^ 2) % p ≠ 0
+  -- [GB/T 32918.1: Part 1, 3.2.2/2; Part 1, 5.3.2/8; Part 1, A.2.2.2/1]
   | .binary .. => T.b ≠ 0
 
 /-- Whether the parameters are valid for a security level: the field, coefficients and coordinates in it, a smooth curve with the base point on it, a prime order n that is the base point's, the cofactor that Hasse's bound leaves, at
@@ -57,17 +63,25 @@ def Domain.isValid (T : Domain) (level : Nat) (isPrime : Nat → Draws Bool) : D
   isPrime T.n
 
 /-- The same by GB/T 32918.1 (see 3.1.1, 5.2.2 and 5.3.2), which has no levels: a prime above 2^191, or a prime degree above 192 with a trinomial, or a pentanomial where there is none; an order above 2^191 and above 4 √p, or 2^(2 + m/2);
-and powers up to 27 for the field that logarithms may not go to. The cofactor is checked where a caller wants it, for that is "optional". -/
+and powers up to 27 for the field that logarithms may not go to. The cofactor is checked where a caller wants it, for that is "optional". [GB/T 32918.1: Part 1, 5.2.2/3; Part 1, 5.3.2/3; GB/T 32918.2: Part 2, 5.2/6, 7] -/
 def Domain.isValidForSm2 (T : Domain) (isPrime : Nat → Draws Bool) (checksCofactor : Bool := true) : Draws Bool := do
   let q := T.field.order
   let isInField := fun x => decide (x < q)
+  -- [GB/T 32918.1: Part 1, 5.2.1/5; Part 1, 5.2.2/6, 14; Part 1, 5.3.1/5; Part 1, 5.3.2/6, 14; Part 1, C.2/5 to 13, 18 to 26; Part 1, C.3/5 to 13, 19 to 27]
   if !([T.a, T.b, T.gx, T.gy].all isInField && T.isSmooth && T.isOn T.base) then return false
+  -- [GB/T 32918.1: Part 1, 5.2.1/6, 7; Part 1, 5.2.2/2, 10, 12, 14; Part 1, 5.3.1/6; Part 1, 5.3.2/2, 10, 12, 14; Part 1, A.4.2.3/1; Part 1, C.2/14, 15, 27, 28; Part 1, C.3/14, 15, 28, 29]
   if !(2 ^ 191 < T.n && 16 * q < T.n * T.n && (!checksCofactor || T.h = cofactorOf q T.n)) then return false
+  -- [GB/T 32918.1: Part 1, 3.2.6/2; Part 1, A.4.1/13]
   let isHard := match T.field with
+    -- [GB/T 32918.1: Part 1, 3.1.1/2; Part 1, 3.2.6/3; Part 1, 5.2.1/2; Part 1, 5.2.2/5, 13; Part 1, A.4.2.1/7, 12; Part 1, A.4.2.2/4, 6 to 8; Part 1, C.2/3, 4, 16, 17]
     | .prime p => p % 2 = 1 && 2 ^ 191 < p && T.n ≠ p && hasLargeDegree p T.n 27 1
+    -- [GB/T 32918.1: Part 1, 3.1.1/3; Part 1, 3.2.6/3; Part 1, 5.3.2/13; Part 1, A.4.2.1/7, 12; Part 1, A.4.2.3/1; Part 1, C.3/3, 4, 17, 18]
     | .binary m f => 192 < m && isPrimeByDivision m && BinaryPolynomial.isForBasis m f && hasLargeDegree (2 ^ m) T.n 27 1
+  -- [GB/T 32918.1: Part 1, 3.2.6/2; Part 1, 5.2.2/11, 14; Part 1, 5.3.2/11, 14; Part 1, A.4.1/13; Part 1, C.2/9, 22; Part 1, C.3/9, 23]
   if !isHard || T.mul T.n T.base != .infinity then return false
+  -- [GB/T 32918.1: Part 1, 5.2.2/5; Part 1, C.2/3, 4, 16, 17]
   if let .prime p := T.field then if !(← isPrime p) then return false
+  -- [GB/T 32918.1: Part 1, 5.2.2/4, 10, 14; Part 1, 5.3.2/4, 10, 14; Part 1, A.4.2.3/1; Part 1, C.2/14, 15, 27, 28; Part 1, C.3/14, 15, 28, 29]
   isPrime T.n
 
 /-! ## Coefficients and base points from a seed -/

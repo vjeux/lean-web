@@ -54,9 +54,10 @@ and 6.4). HMAC is not defined with them: the block size is the rate, for complet
 def shake128_256 : Hash := ⟨168, 32, fun m => Sha3.shake128 m 256, fun _ => Sha3.size_keccak (by decide) (by decide) ..⟩
 def shake256_512 : Hash := ⟨136, 64, fun m => Sha3.shake256 m 512, fun _ => Sha3.size_keccak (by decide) (by decide) ..⟩
 
-/-- RIPEMD-160 and SM3. -/
+/-- RIPEMD-160. -/
 def ripemd160 : Hash := ⟨64, 20, fun m => Ripemd160.digest ⟨m, 0⟩, by simp⟩
-@[inherit_doc ripemd160] def sm3 : Hash := ⟨64, 32, fun m => Sm3.digest ⟨m, 0⟩, by simp⟩
+/-- SM3, a hash function with digests of 256 bits. [GB/T 32918.2: Part 2, A.1/1 to 3; GB/T 32918.5: Part 5, A.1/1 to 3] -/
+def sm3 : Hash := ⟨64, 32, fun m => Sm3.digest ⟨m, 0⟩, by simp⟩
 
 /-- BLAKE2b and BLAKE2s without a key, with a digest of `size` bytes. -/
 def blake2b (size : Nat) (h : size ≤ 64) : Hash := ⟨128, size, fun m => Blake2.final UInt64 size {} m, fun m => Blake2.size_final64 size {} m h⟩

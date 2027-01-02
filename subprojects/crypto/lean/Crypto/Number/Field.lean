@@ -15,6 +15,7 @@ namespace Crypto
 /-- A number modulo `p`, as the number from 0 to p - 1 that stands for it. -/
 structure Field (p : Nat) where
   val : Nat
+  /-- [GB/T 32918.1: Part 1, 3.1.2/1] -/
   lt : val < p
 deriving DecidableEq
 
@@ -72,7 +73,9 @@ instance [NeZero p] : HPow (Field p) Int (Field p) :=
 instance [NeZero p] : SMul Nat (Field p) := ⟨fun n a => (n : Field p) * a⟩
 instance [NeZero p] : SMul Int (Field p) := ⟨fun i a => (i : Field p) * a⟩
 
+/-- [GB/T 32918.1: Part 1, 3.1.2/4] -/
 @[simp] theorem val_add (a b : Field p) : (a + b).val = (a.val + b.val) % p := rfl
+/-- [GB/T 32918.1: Part 1, 3.1.2/5] -/
 @[simp] theorem val_mul (a b : Field p) : (a * b).val = (a.val * b.val) % p := rfl
 @[simp] theorem val_neg (a : Field p) : (-a).val = (p - a.val) % p := rfl
 @[simp] theorem val_sub (a b : Field p) : (a - b).val = (a.val + (p - b.val)) % p := rfl
@@ -89,6 +92,7 @@ theorem add_assoc (a b c : Field p) : a + b + c = a + (b + c) := by
 theorem add_comm (a b : Field p) : a + b = b + a := by
   apply ext; simp [Nat.add_comm]
 
+/-- [GB/T 32918.1: Part 1, 3.1.2/2] -/
 theorem add_zero [NeZero p] (a : Field p) : a + 0 = a := by
   apply ext; simp only [val_add, val_zero, Nat.add_zero]; exact Nat.mod_eq_of_lt a.lt
 
@@ -103,6 +107,7 @@ theorem mul_assoc (a b c : Field p) : a * b * c = a * (b * c) := by
 theorem mul_comm (a b : Field p) : a * b = b * a := by
   apply ext; simp [Nat.mul_comm]
 
+/-- [GB/T 32918.1: Part 1, 3.1.2/3] -/
 theorem mul_one [NeZero p] (a : Field p) : a * 1 = a := by
   apply ext
   have one : (1 : Field p).val = 1 % p := rfl

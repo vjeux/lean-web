@@ -72,21 +72,21 @@ const NEXT: usize = 300;
 const LETTERS: usize = 300;
 
 /// How many letters stand under a mark, and of how many sentences that a pattern has caught anew the beginnings are shown.
-const BEGINNING: usize = 72;
+pub const BEGINNING: usize = 72;
 const SHOWN: usize = 3;
 
 /// A sentence as its reader lists it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct Sentence<'a> {
-    name: &'a str,
+pub struct Sentence<'a> {
+    pub name: &'a str,
     kind: &'a str,
-    waits: &'a str,
-    mark: &'a str,
-    words: &'a str,
+    pub waits: &'a str,
+    pub mark: &'a str,
+    pub words: &'a str,
 }
 
 impl<'a> Sentence<'a> {
-    fn read(line: &'a str) -> Result<Sentence<'a>> {
+    pub fn read(line: &'a str) -> Result<Sentence<'a>> {
         let mut cells = line.splitn(5, '\t');
         let mut next = || {
             cells.next().with_context(|| format!("no sentence with its kind, state, mark and words: {line}"))
@@ -114,7 +114,7 @@ impl<'a> Sentence<'a> {
         self.kind == "prose"
     }
 
-    fn beginning(&self, most: usize) -> &'a str {
+    pub fn beginning(&self, most: usize) -> &'a str {
         let Some((end, _)) = self.words.char_indices().nth(most) else { return self.words };
         self.words[..end].rsplit_once(' ').map_or(&self.words[..end], |(own, _)| own)
     }
