@@ -395,9 +395,9 @@ def algs : NameMap Alg :=
                     (.node n%"Range.setStartBefore" «Range.setStartBefore» .leaf .leaf) .leaf)
                   (.node n%"TheReferredCharacter" «TheReferredCharacter» .leaf .leaf))))))))
     (.node n%"FirstFollowingSiblingNotIn" «FirstFollowingSiblingNotIn»
-      (.node n%"Element.toggleAttribute" «Element.toggleAttribute»
-        (.node n%"get Event.returnValue" «get Event.returnValue»
-          (.node n%"FirstDescendantWithID" «FirstDescendantWithID»
+      (.node n%"EnsurePreInsertValidity" «EnsurePreInsertValidity»
+        (.node n%"get NodeIterator.root" «get NodeIterator.root»
+          (.node n%"HasOnlyNameCodePoints" «HasOnlyNameCodePoints»
             (.node n%"new MutationObserver" «new MutationObserver»
               (.node n%"get Node.isConnected" «get Node.isConnected»
                 (.node n%"get Event.cancelable" «get Event.cancelable»
@@ -409,108 +409,109 @@ def algs : NameMap Alg :=
                   (.node n%"get Node.textContent" «get Node.textContent»
                     (.node n%"get Node.nextSibling" «get Node.nextSibling» .leaf .leaf) .leaf)
                   (.node n%"new DocumentFragment" «new DocumentFragment» .leaf .leaf)))
-              (.node n%"DOMTokenList.contains" «DOMTokenList.contains»
+              (.node n%"DOMTokenList.supports" «DOMTokenList.supports»
                 (.node n%"ChildNode.replaceWith" «ChildNode.replaceWith»
                   (.node n%"AbortController.abort" «AbortController.abort»
                     (.node n%"set Node.textContent" «set Node.textContent» .leaf .leaf) .leaf)
-                  (.node n%"ConvertNodesIntoANode" «ConvertNodesIntoANode» .leaf .leaf))
-                (.node n%"Element.hasAttributes" «Element.hasAttributes»
-                  (.node n%"DescendantTextContent" «DescendantTextContent»
-                    (.node n%"DOMTokenList.supports" «DOMTokenList.supports» .leaf .leaf) .leaf)
-                  (.node n%"Event.stopPropagation" «Event.stopPropagation» .leaf .leaf))))
-            (.node n%"TheListWithClassNames" «TheListWithClassNames»
-              (.node n%"ParentNode.moveBefore" «ParentNode.moveBefore»
-                (.node n%"IsInLimitedQuirksMode" «IsInLimitedQuirksMode»
-                  (.node n%"IsAnExclusiveTextNode" «IsAnExclusiveTextNode»
-                    (.node n%"HasOnlyNameCodePoints" «HasOnlyNameCodePoints» .leaf .leaf) .leaf)
-                  (.node n%"NodeIterator.nextNode" «NodeIterator.nextNode»
-                    (.node n%"IsInclusiveDescendant" «IsInclusiveDescendant» .leaf .leaf) .leaf))
-                (.node n%"RemoveAnEventListener" «RemoveAnEventListener»
-                  (.node n%"RegisteredObserversOf" «RegisteredObserversOf»
-                    (.node n%"Range.extractContents" «Range.extractContents» .leaf .leaf) .leaf)
-                  (.node n%"TheIteratorCollection" «TheIteratorCollection» .leaf .leaf)))
-              (.node n%"get Attr.ownerElement" «get Attr.ownerElement»
-                (.node n%"TreeWalker.parentNode" «TreeWalker.parentNode»
-                  (.node n%"TreeWalker.firstChild" «TreeWalker.firstChild»
-                    (.node n%"TheStringsAsTextNodes" «TheStringsAsTextNodes» .leaf .leaf) .leaf)
-                  (.node n%"get Attr.namespaceURI" «get Attr.namespaceURI» .leaf .leaf))
-                (.node n%"get Element.className" «get Element.className»
-                  (.node n%"get Element.classList" «get Element.classList»
-                    (.node n%"get DocumentType.name" «get DocumentType.name» .leaf .leaf) .leaf)
-                  (.node n%"get Element.localName" «get Element.localName» .leaf .leaf)))))
-          (.node n%"TreeWalker.nextSibling" «TreeWalker.nextSibling»
-            (.node n%"Element.hasAttributeNS" «Element.hasAttributeNS»
-              (.node n%"DefinesSupportedTokens" «DefinesSupportedTokens»
-                (.node n%"set Element.className" «set Element.className»
-                  (.node n%"get TreeWalker.filter" «get TreeWalker.filter»
-                    (.node n%"get NodeIterator.root" «get NodeIterator.root» .leaf .leaf) .leaf)
-                  (.node n%"AStrongReferenceFromTo" «AStrongReferenceFromTo»
-                    (.node n%"set Event.returnValue" «set Event.returnValue» .leaf .leaf) .leaf))
-                (.node n%"Document.createElement" «Document.createElement»
-                  (.node n%"Document.createComment" «Document.createComment»
-                    (.node n%"DescendantElementsWith" «DescendantElementsWith» .leaf .leaf) .leaf)
-                  (.node n%"Element.getAttributeNS" «Element.getAttributeNS» .leaf .leaf)))
-              (.node n%"IsInADocumentTreeInDom" «IsInADocumentTreeInDom»
-                (.node n%"InitializeTheAttribute" «InitializeTheAttribute»
-                  (.node n%"HandleAttributeChanges" «HandleAttributeChanges»
-                    (.node n%"Element.setAttributeNS" «Element.setAttributeNS» .leaf .leaf) .leaf)
-                  (.node n%"IsAValidShadowHostName" «IsAValidShadowHostName» .leaf .leaf))
-                (.node n%"RemoveAnAbortAlgorithm" «RemoveAnAbortAlgorithm»
-                  (.node n%"Range.surroundContents" «Range.surroundContents»
-                    (.node n%"LocateANamespacePrefix" «LocateANamespacePrefix» .leaf .leaf) .leaf)
-                  (.node n%"StartRecordingTaskTime" «StartRecordingTaskTime» .leaf .leaf))))
-            (.node n%"set DOMTokenList.value" «set DOMTokenList.value»
-              (.node n%"get Element.shadowRoot" «get Element.shadowRoot»
-                (.node n%"get CustomEvent.detail" «get CustomEvent.detail»
-                  (.node n%"get CharacterData.data" «get CharacterData.data»
-                    (.node n%"get AbortSignal.reason" «get AbortSignal.reason» .leaf .leaf) .leaf)
-                  (.node n%"get Element.attributes" «get Element.attributes»
-                    (.node n%"get DOMTokenList.value" «get DOMTokenList.value» .leaf .leaf) .leaf))
-                (.node n%"get Node.parentElement" «get Node.parentElement»
-                  (.node n%"get Node.ownerDocument" «get Node.ownerDocument»
-                    (.node n%"get Event.cancelBubble" «get Event.cancelBubble» .leaf .leaf) .leaf)
-                  (.node n%"set CharacterData.data" «set CharacterData.data» .leaf .leaf)))
-              (.node n%"CreateADocumentFragment" «CreateADocumentFragment»
-                (.node n%"ContainsASCIIWhitespace" «ContainsASCIIWhitespace»
-                  (.node n%"static AbortSignal.any" «static AbortSignal.any»
-                    (.node n%"set Event.cancelBubble" «set Event.cancelBubble» .leaf .leaf) .leaf)
-                  (.node n%"CreateACDATASectionNode" «CreateACDATASectionNode» .leaf .leaf))
-                (.node n%"Document.createTextNode" «Document.createTextNode»
-                  (.node n%"DescendantElementsNamed" «DescendantElementsNamed»
-                    (.node n%"CreateAnElementInternal" «CreateAnElementInternal» .leaf .leaf) .leaf)
-                  (.node n%"Element.removeAttribute" «Element.removeAttribute» .leaf .leaf))))))
+                  (.node n%"DOMTokenList.contains" «DOMTokenList.contains»
+                    (.node n%"ConvertNodesIntoANode" «ConvertNodesIntoANode» .leaf .leaf) .leaf))
+                (.node n%"Event.stopPropagation" «Event.stopPropagation»
+                  (.node n%"Element.hasAttributes" «Element.hasAttributes»
+                    (.node n%"DescendantTextContent" «DescendantTextContent» .leaf .leaf) .leaf)
+                  (.node n%"FirstDescendantWithID" «FirstDescendantWithID» .leaf .leaf))))
+            (.node n%"TheStringsAsTextNodes" «TheStringsAsTextNodes»
+              (.node n%"Range.extractContents" «Range.extractContents»
+                (.node n%"IsInclusiveDescendant" «IsInclusiveDescendant»
+                  (.node n%"IsInLimitedQuirksMode" «IsInLimitedQuirksMode»
+                    (.node n%"IsAnExclusiveTextNode" «IsAnExclusiveTextNode» .leaf .leaf) .leaf)
+                  (.node n%"ParentNode.moveBefore" «ParentNode.moveBefore»
+                    (.node n%"NodeIterator.nextNode" «NodeIterator.nextNode» .leaf .leaf) .leaf))
+                (.node n%"TheIteratorCollection" «TheIteratorCollection»
+                  (.node n%"RemoveAnEventListener" «RemoveAnEventListener»
+                    (.node n%"RegisteredObserversOf" «RegisteredObserversOf» .leaf .leaf) .leaf)
+                  (.node n%"TheListWithClassNames" «TheListWithClassNames» .leaf .leaf)))
+              (.node n%"get DocumentType.name" «get DocumentType.name»
+                (.node n%"get Attr.namespaceURI" «get Attr.namespaceURI»
+                  (.node n%"TreeWalker.parentNode" «TreeWalker.parentNode»
+                    (.node n%"TreeWalker.firstChild" «TreeWalker.firstChild» .leaf .leaf) .leaf)
+                  (.node n%"get Attr.ownerElement" «get Attr.ownerElement» .leaf .leaf))
+                (.node n%"get Element.localName" «get Element.localName»
+                  (.node n%"get Element.className" «get Element.className»
+                    (.node n%"get Element.classList" «get Element.classList» .leaf .leaf) .leaf)
+                  (.node n%"get Event.returnValue" «get Event.returnValue» .leaf .leaf)))))
+          (.node n%"get AbortSignal.reason" «get AbortSignal.reason»
+            (.node n%"Element.setAttributeNS" «Element.setAttributeNS»
+              (.node n%"DescendantElementsWith" «DescendantElementsWith»
+                (.node n%"set Event.returnValue" «set Event.returnValue»
+                  (.node n%"set Element.className" «set Element.className»
+                    (.node n%"get TreeWalker.filter" «get TreeWalker.filter» .leaf .leaf) .leaf)
+                  (.node n%"DefinesSupportedTokens" «DefinesSupportedTokens»
+                    (.node n%"AStrongReferenceFromTo" «AStrongReferenceFromTo» .leaf .leaf) .leaf))
+                (.node n%"Element.getAttributeNS" «Element.getAttributeNS»
+                  (.node n%"Document.createElement" «Document.createElement»
+                    (.node n%"Document.createComment" «Document.createComment» .leaf .leaf) .leaf)
+                  (.node n%"Element.hasAttributeNS" «Element.hasAttributeNS» .leaf .leaf)))
+              (.node n%"LocateANamespacePrefix" «LocateANamespacePrefix»
+                (.node n%"IsAValidShadowHostName" «IsAValidShadowHostName»
+                  (.node n%"InitializeTheAttribute" «InitializeTheAttribute»
+                    (.node n%"HandleAttributeChanges" «HandleAttributeChanges» .leaf .leaf) .leaf)
+                  (.node n%"IsInADocumentTreeInDom" «IsInADocumentTreeInDom» .leaf .leaf))
+                (.node n%"StartRecordingTaskTime" «StartRecordingTaskTime»
+                  (.node n%"RemoveAnAbortAlgorithm" «RemoveAnAbortAlgorithm»
+                    (.node n%"Range.surroundContents" «Range.surroundContents» .leaf .leaf) .leaf)
+                  (.node n%"TreeWalker.nextSibling" «TreeWalker.nextSibling» .leaf .leaf))))
+            (.node n%"set Event.cancelBubble" «set Event.cancelBubble»
+              (.node n%"get Event.cancelBubble" «get Event.cancelBubble»
+                (.node n%"get DOMTokenList.value" «get DOMTokenList.value»
+                  (.node n%"get CustomEvent.detail" «get CustomEvent.detail»
+                    (.node n%"get CharacterData.data" «get CharacterData.data» .leaf .leaf) .leaf)
+                  (.node n%"get Element.shadowRoot" «get Element.shadowRoot»
+                    (.node n%"get Element.attributes" «get Element.attributes» .leaf .leaf) .leaf))
+                (.node n%"set CharacterData.data" «set CharacterData.data»
+                  (.node n%"get Node.parentElement" «get Node.parentElement»
+                    (.node n%"get Node.ownerDocument" «get Node.ownerDocument» .leaf .leaf) .leaf)
+                  (.node n%"set DOMTokenList.value" «set DOMTokenList.value» .leaf .leaf)))
+              (.node n%"CreateAnElementInternal" «CreateAnElementInternal»
+                (.node n%"CreateACDATASectionNode" «CreateACDATASectionNode»
+                  (.node n%"ContainsASCIIWhitespace" «ContainsASCIIWhitespace»
+                    (.node n%"static AbortSignal.any" «static AbortSignal.any» .leaf .leaf) .leaf)
+                  (.node n%"CreateADocumentFragment" «CreateADocumentFragment» .leaf .leaf))
+                (.node n%"Element.removeAttribute" «Element.removeAttribute»
+                  (.node n%"Document.createTextNode" «Document.createTextNode»
+                    (.node n%"DescendantElementsNamed" «DescendantElementsNamed» .leaf .leaf) .leaf)
+                  (.node n%"Element.toggleAttribute" «Element.toggleAttribute» .leaf .leaf))))))
         (.node n%"ParentNode.querySelector" «ParentNode.querySelector»
-          (.node n%"get Document.compatMode" «get Document.compatMode»
-            (.node n%"RemoveAllEventListeners" «RemoveAllEventListeners»
-              (.node n%"IsAValidNamespacePrefix" «IsAValidNamespacePrefix»
-                (.node n%"GetTheParentOfADocument" «GetTheParentOfADocument»
-                  (.node n%"FindFlattenedSlottables" «FindFlattenedSlottables»
-                    (.node n%"EnsurePreInsertValidity" «EnsurePreInsertValidity» .leaf .leaf) .leaf)
-                  (.node n%"IsAPotentialEventTarget" «IsAPotentialEventTarget»
-                    (.node n%"InnerEventCreationSteps" «InnerEventCreationSteps» .leaf .leaf) .leaf))
-                (.node n%"Node.lookupNamespaceURI" «Node.lookupNamespaceURI»
-                  (.node n%"Node.isDefaultNamespace" «Node.isDefaultNamespace»
-                    (.node n%"LiveRangePreRemoveSteps" «LiveRangePreRemoveSteps» .leaf .leaf) .leaf)
-                  (.node n%"NotifyMutationObservers" «NotifyMutationObservers» .leaf .leaf)))
-              (.node n%"TheNodeOfABoundaryPoint" «TheNodeOfABoundaryPoint»
-                (.node n%"TheActivationBehaviorOf" «TheActivationBehaviorOf»
-                  (.node n%"ShadowIncludingPreorder" «ShadowIncludingPreorder»
-                    (.node n%"RemoveAnAttributeByName" «RemoveAnAttributeByName» .leaf .leaf) .leaf)
-                  (.node n%"TheAlgorithmsOfAllTexts" «TheAlgorithmsOfAllTexts» .leaf .leaf))
-                (.node n%"get AbortSignal.aborted" «get AbortSignal.aborted»
-                  (.node n%"WhenADOMTokenListObject" «WhenADOMTokenListObject»
-                    (.node n%"TreeWalker.previousNode" «TreeWalker.previousNode» .leaf .leaf) .leaf)
-                  (.node n%"get DOMTokenList.length" «get DOMTokenList.length» .leaf .leaf))))
+          (.node n%"get Event.currentTarget" «get Event.currentTarget»
+            (.node n%"RemoveAnAttributeByName" «RemoveAnAttributeByName»
+              (.node n%"LiveRangePreRemoveSteps" «LiveRangePreRemoveSteps»
+                (.node n%"InnerEventCreationSteps" «InnerEventCreationSteps»
+                  (.node n%"GetTheParentOfADocument" «GetTheParentOfADocument»
+                    (.node n%"FindFlattenedSlottables" «FindFlattenedSlottables» .leaf .leaf) .leaf)
+                  (.node n%"IsAValidNamespacePrefix" «IsAValidNamespacePrefix»
+                    (.node n%"IsAPotentialEventTarget" «IsAPotentialEventTarget» .leaf .leaf) .leaf))
+                (.node n%"NotifyMutationObservers" «NotifyMutationObservers»
+                  (.node n%"Node.lookupNamespaceURI" «Node.lookupNamespaceURI»
+                    (.node n%"Node.isDefaultNamespace" «Node.isDefaultNamespace» .leaf .leaf) .leaf)
+                  (.node n%"RemoveAllEventListeners" «RemoveAllEventListeners» .leaf .leaf)))
+              (.node n%"TreeWalker.previousNode" «TreeWalker.previousNode»
+                (.node n%"TheAlgorithmsOfAllTexts" «TheAlgorithmsOfAllTexts»
+                  (.node n%"TheActivationBehaviorOf" «TheActivationBehaviorOf»
+                    (.node n%"ShadowIncludingPreorder" «ShadowIncludingPreorder» .leaf .leaf) .leaf)
+                  (.node n%"TheNodeOfABoundaryPoint" «TheNodeOfABoundaryPoint» .leaf .leaf))
+                (.node n%"get DOMTokenList.length" «get DOMTokenList.length»
+                  (.node n%"get AbortSignal.aborted" «get AbortSignal.aborted»
+                    (.node n%"WhenADOMTokenListObject" «WhenADOMTokenListObject» .leaf .leaf) .leaf)
+                  (.node n%"get Document.compatMode" «get Document.compatMode» .leaf .leaf))))
             (.node n%"CharacterData.deleteData" «CharacterData.deleteData»
-              (.node n%"get ShadowRoot.clonable" «get ShadowRoot.clonable»
-                (.node n%"get NamedNodeMap.length" «get NamedNodeMap.length»
-                  (.node n%"get MutationRecord.type" «get MutationRecord.type»
-                    (.node n%"get Event.currentTarget" «get Event.currentTarget» .leaf .leaf) .leaf)
-                  (.node n%"get ParentNode.children" «get ParentNode.children»
-                    (.node n%"get NodeIterator.filter" «get NodeIterator.filter» .leaf .leaf) .leaf))
+              (.node n%"the first lists of Node" «the first lists of Node»
+                (.node n%"get NodeIterator.filter" «get NodeIterator.filter»
+                  (.node n%"get NamedNodeMap.length" «get NamedNodeMap.length»
+                    (.node n%"get MutationRecord.type" «get MutationRecord.type» .leaf .leaf) .leaf)
+                  (.node n%"get ShadowRoot.clonable" «get ShadowRoot.clonable»
+                    (.node n%"get ParentNode.children" «get ParentNode.children» .leaf .leaf) .leaf))
                 (.node n%"AssignSlottablesForATree" «AssignSlottablesForATree»
-                  (.node n%"the first path of Event" «the first path of Event»
-                    (.node n%"the first lists of Node" «the first lists of Node» .leaf .leaf) .leaf)
+                  (.node n%"AppendAnAttributeOfACopy" «AppendAnAttributeOfACopy»
+                    (.node n%"the first path of Event" «the first path of Event» .leaf .leaf) .leaf)
                   (.node n%"CharacterData.appendData" «CharacterData.appendData» .leaf .leaf)))
               (.node n%"Element.setAttributeNode" «Element.setAttributeNode»
                 (.node n%"Document.createElementNS" «Document.createElementNS»
@@ -963,6 +964,7 @@ def members : NameMap (List Member) :=
               { name := n%"shadow root",
                 type := .either [.null, .withSlot n%"ShadowRoot"],
                 default := some .null },
+              { name := n%"is being made", type := .boolean, default := some (.bool false) },
               { name := n%"attribute list",
                 type := .listOf (.withSlot n%"Attr"),
                 steps := some n%"the first attribute list of Element" },

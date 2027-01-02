@@ -171,9 +171,28 @@ def «WhatTheAttributeDoes» : Alg :=
             [
               .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"input")])
                 (.lit (.bool true)),
-              .isOneOf (.var n%"localName") [.lit (.string u%"name"), .lit (.string u%"type")]])
+              .is (.var n%"localName") (.lit (.string u%"name"))])
           [.perform 0x0300 (.call n%"ItsGroupHasChanged" [.var n%"element"])] [],
         .if_ 0x04
+          (.and
+            [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"input")])
+                (.lit (.bool true)),
+              .is (.var n%"localName") (.lit (.string u%"type"))])
+          [
+            .perform 0x0400
+              (.call n%"TheTypeAttributeHasChanged"
+                [.var n%"element", .var n%"oldValue", .var n%"value"])] [],
+        .if_ 0x05
+          (.and
+            [
+              .is
+                (.call n%"IsAnInputInOneOfTheseStates"
+                  [.var n%"element", .list [.lit (.string u%"email")]]) (.lit (.bool true)),
+              .is (.var n%"localName") (.lit (.string u%"multiple")),
+              .or [.is (.var n%"oldValue") (.lit .null), .is (.var n%"value") (.lit .null)]])
+          [.perform 0x0500 (.call n%"ValueSanitizationAlgorithm" [.var n%"element"])] [],
+        .if_ 0x06
           (.and
             [
               .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"option")])
@@ -181,38 +200,38 @@ def «WhatTheAttributeDoes» : Alg :=
               .is (.var n%"localName") (.lit (.string u%"selected")),
               .is (.field (.var n%"element") n%"dirtiness") (.lit (.bool false))])
           [
-            .if_ 0x0401 (.is (.var n%"oldValue") (.lit .null))
-              [.set 0x040100 (.field (.var n%"element") n%"selectedness") (.lit (.bool true))] [],
-            .if_ 0x0402 (.is (.var n%"value") (.lit .null))
-              [.set 0x040200 (.field (.var n%"element") n%"selectedness") (.lit (.bool false))] []]
+            .if_ 0x0601 (.is (.var n%"oldValue") (.lit .null))
+              [.set 0x060100 (.field (.var n%"element") n%"selectedness") (.lit (.bool true))] [],
+            .if_ 0x0602 (.is (.var n%"value") (.lit .null))
+              [.set 0x060200 (.field (.var n%"element") n%"selectedness") (.lit (.bool false))] []]
           [],
-        .if_ 0x05
+        .if_ 0x07
           (.and
             [
               .is (.call n%"IsAListedElement" [.var n%"element"]) (.lit (.bool true)),
               .is (.var n%"localName") (.lit (.string u%"form"))])
           [
-            .perform 0x0501 (.call n%"ResetTheFormOwner" [.var n%"element"]),
-            .perform 0x0502 (.call n%"ItsGroupHasChanged" [.var n%"element"])] [],
-        .if_ 0x06
+            .perform 0x0701 (.call n%"ResetTheFormOwner" [.var n%"element"]),
+            .perform 0x0702 (.call n%"ItsGroupHasChanged" [.var n%"element"])] [],
+        .if_ 0x08
           (.and
             [
               .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"canvas")])
                 (.lit (.bool true)),
               .isOneOf (.var n%"localName") [.lit (.string u%"width"), .lit (.string u%"height")]])
-          [.perform 0x0600 (.call n%"WhenTheSizeOfACanvasIsSet" [.var n%"element"])] [],
-        .if_ 0x07
+          [.perform 0x0800 (.call n%"WhenTheSizeOfACanvasIsSet" [.var n%"element"])] [],
+        .if_ 0x09
           (.and
             [
               .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"base")])
                 (.lit (.bool true)),
               .is (.var n%"localName") (.lit (.string u%"href"))])
           [
-            .set 0x0700 (.field (.var n%"element") n%"frozen base URL") (.lit .null),
-            .perform 0x0700
+            .set 0x0900 (.field (.var n%"element") n%"frozen base URL") (.lit .null),
+            .perform 0x0900
               (.call n%"TheBaseElementsHaveChanged" [.field (.var n%"element") n%"node document"])]
           [],
-        .if_ 0x08
+        .if_ 0x0A
           (.and
             [
               .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"img")])
@@ -225,8 +244,8 @@ def «WhatTheAttributeDoes» : Alg :=
                   .lit (.string u%"sizes"),
                   .lit (.string u%"crossorigin"),
                   .lit (.string u%"referrerpolicy")]])
-          [.perform 0x0800 (.call n%"CountAsARelevantMutation" [.var n%"element"])] [],
-        .return_ 0x09 (.lit (.enum n%"unused"))] }
+          [.perform 0x0A00 (.call n%"CountAsARelevantMutation" [.var n%"element"])] [],
+        .return_ 0x0B (.lit (.enum n%"unused"))] }
 
 def «AttributeChangeStepsForEventHandlers» : Alg :=
   { id := n%"AttributeChangeStepsForEventHandlers",

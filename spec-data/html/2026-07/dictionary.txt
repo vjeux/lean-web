@@ -547,6 +547,7 @@ $a.[[url]]
 $a.[[user validity]]
   $a's ⟦user validity⟧(#user-validity)
 $a.[[value]]
+  $a's ⟦value⟧(#concept-fe-value)
   $a's ⟦value⟧(#event-handler-value)
   $a's ⟦value⟧(dom#concept-attribute-value)
 $a.[[width]]
@@ -1120,6 +1121,8 @@ new speculation rule set { }
   a new ⟦speculation rule set⟧(#speculation-rule-set)
 new speculative mock element { }
   a new ⟦speculative mock element⟧(#speculative-mock-element)
+newValue
+  the new value
 null
   null
 thisObject
@@ -2534,6 +2537,10 @@ else if TheFirstScrollableRegionOf($a) is not null then
   ↪ If $a is an element with one or more scrollable regions that are ⟦focusable areas⟧(#focusable-area)
 else if TheInterfaceOfTheElementType($a) is not null then return TheInterfaceOfTheElementType($a)
   Otherwise, if this specification defines an interface appropriate for the ⟦element type⟧(#element-type) corresponding to the local name $a, then return that interface.
+else if TheModeOfTheValueAttribute(previousState) is not ~filename~ and TheModeOfTheValueAttribute(newState) is ~filename~ then set element.[[value]] = ""
+  Otherwise, if the previous state of the element's ⟦`type`⟧(#attr-input-type) attribute put the ⟦`value`⟧(#dom-input-value) IDL attribute in any mode other than the ⟦filename⟧(#dom-input-value-filename) mode, and the new state of the element's ⟦`type`⟧(#attr-input-type) attribute puts the ⟦`value`⟧(#dom-input-value) IDL attribute in the ⟦filename⟧(#dom-input-value-filename) mode, then set the ⟦value⟧(#concept-fe-value) of the element to the empty string.
+else if TheModeOfTheValueAttribute(previousState) is not ~value~ and TheModeOfTheValueAttribute(newState) is ~value~ then set element.[[value]] = TheValueOfItsAttribute(element); set element.[[dirty value flag]] = false
+  Otherwise, if the previous state of the element's ⟦`type`⟧(#attr-input-type) attribute put the ⟦`value`⟧(#dom-input-value) IDL attribute in any mode other than the ⟦value⟧(#dom-input-value-value) mode, and the new state of the element's ⟦`type`⟧(#attr-input-type) attribute puts the ⟦`value`⟧(#dom-input-value) IDL attribute in the ⟦value⟧(#dom-input-value-value) mode, then set the ⟦value⟧(#concept-fe-value) of the element to the value of the ⟦`value`⟧(#attr-input-value) content attribute, if there is one, or the empty string otherwise, and then set the control's ⟦dirty value flag⟧(#concept-fe-dirty) to false.
 else if TheNavigableAround($a) is not null then set $a = TheNavigableAround($a)
   Otherwise, if $a is a ⟦`Document`⟧(#document) whose ⟦node navigable⟧(#node-navigable)'s ⟦parent⟧(#nav-parent) is non-null, then set $a to $a's ⟦node navigable⟧(#node-navigable)'s ⟦parent⟧(#nav-parent).
 else if TheNearestAncestorForm($a) is not null then perform AssociateWithAForm($a, TheNearestAncestorForm($a))
@@ -2964,6 +2971,8 @@ if $a is an abrupt then
   If $a is an ⟦abrupt completion⟧(ecma262#sec-completion-record-specification-type):
 if $a is an area shape then #append($a.[[area element]], $b)
   If $a is an ⟦`area`⟧(#the-area-element) element's shape, then ⟦append⟧(infra#list-append) that ⟦`area`⟧(#the-area-element) element to $b.
+if $a is false and $b is true then perform PutTheCursorAt(element, 0)
+  If $a is false and $b is true, set the element's ⟦text entry cursor position⟧(#concept-textarea/input-cursor) to the beginning of the text control, and ⟦set its selection direction⟧(#set-the-selection-direction) to *"none"*.
 if $a is false or #listLength(CloseWatcherManagerOf($b).[[groups]]) < CloseWatcherManagerOf($b).[[allowed number of groups]] and HasHistoryActionActivation($b) is true then let $c = true else let $c = false
   Let _$c_ be true if $a is false, or if $b's ⟦close watcher manager⟧(#close-watcher-manager)'s ⟦groups⟧(#close-watcher-manager-groups)'s ⟦size⟧(infra#list-size) is less than $b's ⟦close watcher manager⟧(#close-watcher-manager)'s ⟦allowed number of groups⟧(#close-watcher-manager-allowed-number-of-groups), and $b has ⟦history-action activation⟧(#history-action-activation); otherwise false.
 if $a is false then perform ? UponRejection($b, steps(given $e: perform ReportAnException($c, GlobalObjectOf($d.[[settings object]]))))
@@ -4053,6 +4062,8 @@ if StringIndexOf(string, "#", 0) is ~not-found~ or StringIndexOf(string, "#", 0)
   If the string being parsed does not contain a U+0023 NUMBER SIGN character, or if the first such character in the string is the last character in the string, then return null.
 if TextNodeBefore($a) is not null then perform AppendToTheDataOf(TextNodeBefore($a), $b)
   If there is a ⟦`Text`⟧(dom#interface-text) node immediately before $a, then append $b to that ⟦`Text`⟧(dom#interface-text) node's ⟦data⟧(dom#concept-cd-data).
+if TheAPIValueOf(thisObject) is not $a then perform PutTheCursorAt(thisObject, #stringLength(TheAPIValueOf(thisObject)))
+  If the new ⟦API value⟧(#concept-fe-api-value) is different from $a, then move the ⟦text entry cursor position⟧(#concept-textarea/input-cursor) to the end of the text control, unselecting any selected text and ⟦resetting the selection direction⟧(#set-the-selection-direction) to *"none"*.
 if TheActiveParser($a) is not null and TheActiveParser($a).[[script nesting level]] > 0 then return $a
   If $a has an ⟦active parser⟧(#active-parser) whose ⟦script nesting level⟧(#script-nesting-level) is greater than 0, then return $a.
 if TheAgentClusterOf($a) is not $b.[[$c]] then return ThrowCompletion(NewDOMException("DataCloneError"))
@@ -4101,6 +4112,8 @@ if TheInterfaceInOtherSpecifications($a) is not null then return TheInterfaceInO
   If ⟦other applicable specifications⟧(#other-applicable-specifications) define an appropriate interface for $a, then return the interface they define.
 if TheLikelyEncodingOfThePage(d) is not null then return Record { [[encoding]]: TheLikelyEncodingOfThePage(d), [[confidence]]: ~tentative~ }
   Otherwise, if the user agent has information on the likely encoding for this page, e.g. based on the encoding of the page when it was last visited, then return that encoding, with the ⟦confidence⟧(#concept-encoding-confidence) tentative.
+if TheModeOfTheValueAttribute(previousState) is ~value~ and element.[[value]] is not "" and TheModeOfTheValueAttribute(newState) is one of (~default~, ~default/on~) then perform SetAnAttributeValue(element, "value", element.[[value]])
+  If the previous state of the element's ⟦`type`⟧(#attr-input-type) attribute put the ⟦`value`⟧(#dom-input-value) IDL attribute in the ⟦value⟧(#dom-input-value-value) mode, and the element's ⟦value⟧(#concept-fe-value) is not the empty string, and the new state of the element's ⟦`type`⟧(#attr-input-type) attribute puts the ⟦`value`⟧(#dom-input-value) IDL attribute in either the ⟦default⟧(#dom-input-value-default) mode or the ⟦default/on⟧(#dom-input-value-default-on) mode, then set the element's ⟦`value`⟧(#attr-input-value) content attribute to the element's ⟦value⟧(#concept-fe-value).
 if TheNaturalWidthOf($a) is 0 or TheNaturalHeightOf($a) is 0 then return ~bad~
   If $a has a ⟦natural width⟧(css-images#natural-width) or ⟦natural height⟧(css-images#natural-height) (or both) equal to zero, then return bad.
 if TheNumericValueOf($a, "height") is not $b then perform SetAnAttributeValue($a, "height", ShortestNonNegativeInteger($b))
@@ -4261,6 +4274,8 @@ if element.[[selection]].[[start]] > #stringLength(RelevantValue(element)) then 
   If the start of the selection is now past the end of the ⟦relevant value⟧(#concept-textarea/input-relevant-value), set it to the end of the ⟦relevant value⟧(#concept-textarea/input-relevant-value).
 if element.[[the user asked to download]] is true then set $a = "browser UI"
   If the user has expressed a preference to download the hyperlink, then set $a to ⟦*"browser UI"*⟧(#uni-browser-ui).
+if element.[[value]] is not $a and HasATextEntryCursorPosition(element) is true then perform PutTheCursorAt(element, #stringLength(element.[[value]]))
+  If the element's ⟦value⟧(#concept-fe-value) (after applying the ⟦value sanitization algorithm⟧(#value-sanitization-algorithm)) is different from $a, and the element has a ⟦text entry cursor position⟧(#concept-textarea/input-cursor), move the ⟦text entry cursor position⟧(#concept-textarea/input-cursor) to the end of the text control, unselecting any selected text and ⟦resetting the selection direction⟧(#set-the-selection-direction) to *"none"*.
 if element.[[what it represents]] is not element.[[content navigable]] then perform OnceTheResourceIsLoaded(request, steps(perform QueueAnElementTask(~DOM manipulation task source~, element, steps(perform FireAnEvent("load", element, TheInterface("Event"), Record {  })))))
   If the ⟦`object`⟧(#the-object-element) element does not represent its ⟦content navigable⟧(#content-navigable), then once the resource is completely loaded, ⟦queue an element task⟧(#queue-an-element-task) on the ⟦DOM manipulation task source⟧(#dom-manipulation-task-source) given the ⟦`object`⟧(#the-object-element) element to ⟦fire an event⟧(dom#concept-event-fire) named ⟦`load`⟧(#event-load) at the element.
 if encoding is TheParser().[[encoding]] then set TheParser().[[confidence]] = ~certain~; return ~unused~
@@ -4501,6 +4516,10 @@ let $a = CurrentNode()
   Initialize _$a_ to be the ⟦current node⟧(#current-node) (the bottommost node of the stack).
 let $a = CurrentlyFocusedArea(traversable)
   Let _$a_ be the ⟦currently focused area of the top-level traversable⟧(#currently-focused-area-of-a-top-level-traversable).
+let $a = DoesSetRangeTextApplyIn(newState)
+  Let _$a_ be true if ⟦`setRangeText()`⟧(#dom-textarea/input-setrangetext) now ⟦applies⟧(#concept-input-apply) to the element, and false otherwise.
+let $a = DoesSetRangeTextApplyIn(previousState)
+  Let _$a_ be true if ⟦`setRangeText()`⟧(#dom-textarea/input-setrangetext) previously ⟦applied⟧(#concept-input-apply) to the element, and false otherwise.
 let $a = EncodingParseAURL(AttributeValue(element, "data"), element.[[node document]])
   Let _$a_ be the result of ⟦encoding-parsing a URL⟧(#encoding-parsing-a-url) given the ⟦`data`⟧(#attr-object-data) attribute's value, relative to the element's ⟦node document⟧(dom#concept-node-document).
 let $a = EncodingParseAURL(AttributeValue(element, "href"), element.[[node document]])
@@ -4544,6 +4563,8 @@ let $a = ResultOf(closure())
   Let _$a_ be the result of running these steps:
 let $a = RulesForParsingAHashNameReference(AttributeValue(image, "usemap"), "map", image)
   Parse the attribute's value using the ⟦rules for parsing a hash-name reference⟧(#rules-for-parsing-a-hash-name-reference) to a ⟦`map`⟧(#the-map-element) element, with the element as the context node. This will return either an element (the _$a_) or null.
+let $a = TheAPIValueOf(thisObject)
+  Let _$a_ be this element's ⟦API value⟧(#concept-fe-api-value).
 let $a = TheDOMAnchorOf(TheFocusedAreaOf(thisObject.[[node document]]))
   Let _$a_ be ⟦this⟧(webidl#this)'s ⟦node document⟧(dom#concept-node-document)'s ⟦focused area⟧(#focused-area-of-the-document)'s ⟦DOM anchor⟧(#dom-anchor).
 let $a = TheDOMAnchorOfWhatIsFocusedAround(focusTarget)
@@ -5681,6 +5702,8 @@ perform InvokeWebDriverBiDiDOMContentLoaded(document.[[browsing context]], Recor
   Invoke ⟦WebDriver BiDi DOM content loaded⟧(webdriver-bidi#webdriver-bidi-dom-content-loaded) with the ⟦`Document`⟧(#document)'s ⟦browsing context⟧(#concept-document-bc), and a new ⟦WebDriver BiDi navigation status⟧(webdriver-bidi#webdriver-bidi-navigation-status) whose ⟦id⟧(webdriver-bidi#navigation-status-id) is the ⟦`Document`⟧(#document) object's ⟦during-loading navigation ID for WebDriver BiDi⟧(#concept-document-navigation-id), ⟦status⟧(webdriver-bidi#navigation-status-status) is ⟦*"pending"*⟧(webdriver-bidi#navigation-status-pending), and ⟦url⟧(webdriver-bidi#navigation-status-url) is the ⟦`Document`⟧(#document) object's ⟦URL⟧(dom#concept-document-url).
 perform InvokeWebDriverBiDiLoadComplete(document.[[browsing context]], Record { [[id]]: document.[[during-loading navigation ID for WebDriver BiDi]], [[status]]: "complete", [[url]]: document.[[URL]] })
   Invoke ⟦WebDriver BiDi load complete⟧(webdriver-bidi#webdriver-bidi-load-complete) with the ⟦`Document`⟧(#document)'s ⟦browsing context⟧(#concept-document-bc), and a new ⟦WebDriver BiDi navigation status⟧(webdriver-bidi#webdriver-bidi-navigation-status) whose ⟦id⟧(webdriver-bidi#navigation-status-id) is the ⟦`Document`⟧(#document) object's ⟦during-loading navigation ID for WebDriver BiDi⟧(#concept-document-navigation-id), ⟦status⟧(webdriver-bidi#navigation-status-status) is ⟦*"complete"*⟧(webdriver-bidi#navigation-status-complete), and ⟦url⟧(webdriver-bidi#navigation-status-url) is the ⟦`Document`⟧(#document) object's ⟦URL⟧(dom#concept-document-url).
+perform ItsGroupHasChanged(element)
+  ⟦Signal a type change⟧(=signal-a-type-change) for the element.
 perform KeepForWhatTheUserDoes(document, group)
   When deciding whether to execute this *"may"* step, user agents should consider _prefetchCandidate_'s ⟦eagerness⟧(#sl-candidate-eagerness), in accordance to the current behavior of the user and the definitions of ⟦speculation rule eagerness⟧(#speculation-rule-eagerness). _prefetchCandidate_'s ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint) can also be useful in implementing the heuristics defined for the ⟦speculation rule eagerness⟧(#speculation-rule-eagerness) values. For example, a user hovering of a link whose ⟦URL⟧(#concept-hyperlink-url) is ⟦equivalent modulo search variance⟧(https://httpwg.org/http-extensions/draft-ietf-httpbis-no-vary-search.html#name-comparing) to _prefetchCandidate_'s ⟦URL⟧(#sl-candidate-url) given _prefetchCandidate_'s ⟦No-Vary-Search hint⟧(#sl-candidate-nvs-hint) could indicate to the user agent that performing this step would be useful. When deciding whether to execute this *"may"* step, user agents should prioritize user preferences (express or implied, such as data-saver or battery-saver modes) over the eagerness supplied by the web developer.
 perform MapRemove($a, $b)
@@ -6128,8 +6151,13 @@ perform UpdateTheCurrentDocumentReadiness(document, $a)
   ⟦Update the current document readiness⟧(#update-the-current-document-readiness) to $a.
 perform UpdateThePseudoClassesOfLinks(document)
   Ensure that the CSS ⟦`:link`⟧(#selector-link)/⟦`:visited`⟧(#selector-visited)/etc. ⟦pseudo-classes⟧(selectors-4#pseudo-class) are updated appropriately.
+perform UpdateTheRenderingAndBehaviorOfAnInput(element, newState)
+  Update the element's rendering and behavior to the new state's.
 perform UpdateUserInterfaceElementsWithAffectedURLs(document)
   The user agent should update any user interface elements which are displaying affected URLs, or data derived from such URLs, to the user. Examples of such user interface elements would be a status bar that displays a ⟦hyperlink⟧(#hyperlink)'s ⟦url⟧(#concept-hyperlink-url), or some user interface which displays the URL specified by a ⟦`q`⟧(#the-q-element), ⟦`blockquote`⟧(#the-blockquote-element), ⟦`ins`⟧(#the-ins-element), or ⟦`del`⟧(#the-del-element) element's `cite` attribute.
+perform ValueSanitizationAlgorithm(element)
+  Invoke the ⟦value sanitization algorithm⟧(#value-sanitization-algorithm), if one is defined for the ⟦`type`⟧(#attr-input-type) attribute's new state.
+  Invoke the ⟦value sanitization algorithm⟧(#value-sanitization-algorithm), if the element's ⟦`type`⟧(#attr-input-type) attribute's current state defines one.
 perform WaitAWhile()
   Optionally, wait a further ⟦implementation-defined⟧(infra#implementation-defined) length of time.
 perform WaitBeforeTheSpeculationRules()
@@ -6772,6 +6800,8 @@ set thisObject.[[explicitly set attr-elements]][attribute.[[reflected content at
   Set ⟦this⟧(webidl#this)'s ⟦explicitly set _attr_-elements⟧(#explicitly-set-attr-elements) to $a.
 set thisObject.[[explicitly set attr-elements]][attribute.[[reflected content attribute name]]] = null
   Set ⟦this⟧(webidl#this)'s ⟦explicitly set _attr_-elements⟧(#explicitly-set-attr-elements) to null.
+set thisObject.[[raw value]] = givenValue
+  Set this element's ⟦raw value⟧(#concept-textarea-raw-value) to the new value.
 set thisObject.[[transformation matrix]] = The2DMatrixOf($a)
   Reset the pattern's transformation matrix to $a.
 set traversable.[[sequential focus navigation starting point]] = null
@@ -6832,6 +6862,7 @@ anything default $a
 (Newlines at the start of `textarea` elements are ignored as an authoring convenience.)
 (No script is executed, and _el_'s type is left as null.)
 (See below.)
+(The Radio Button state uses this, in particular.)
 (The parser will handle executing the script.)
 (This can throw an exception.)
 (This does not set the current DOCTYPE token's force-quirks flag to on.)

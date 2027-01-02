@@ -150,3 +150,8 @@
   the-textarea-element/requirement-5/2 skip: unsupported: get HTMLTextAreaElement.value
   the-textarea-element/requirement-6/1 skip: unsupported: get HTMLTextAreaElement.value
   the-textarea-element/requirement-6/2 skip: unsupported: get HTMLTextAreaElement.value
+
+d0dd88f1fa0846e1: 2 of 4 passed
+  the-input-element:the-input-element-25/7 the-input-element:the-input-element-25/8
+  the-input-element/requirement-4/3 fail: prints ["\"ab\" \"ab\" 1 3"], and ["\"a\\nb\" \"a\\nb\" 1 3"] is right; uncaught: []
+  the-input-element/requirement-4/4 fail: prints ["\"ab\" \"ab\""], and ["\"a\\nb\" \"a\\nb\""] is right; uncaught: []

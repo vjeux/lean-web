@@ -260,6 +260,18 @@ def «CloneTheChildren» : Alg :=
                     .var n%"excludeDescendant"]))],
         .return_ 0x02 (.lit (.enum n%"unused"))] }
 
+def «AppendAnAttributeOfACopy» : Alg :=
+  { id := n%"AppendAnAttributeOfACopy",
+    clause := n%"clone-a-single-node#2.6.2",
+    params := [{ name := n%"attribute" }, { name := n%"copy" }],
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01 (.field (.var n%"copy") n%"is being made") (.lit (.bool true)),
+        .perform 0x02 (.call n%"AppendAnAttribute" [.var n%"attribute", .var n%"copy"]),
+        .set 0x03 (.field (.var n%"copy") n%"is being made") (.lit (.bool false)),
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
 def «CloneASingleNode» : Alg :=
   { id := n%"CloneASingleNode",
     clause := n%"clone-a-single-node",
@@ -302,7 +314,7 @@ def «CloneASingleNode» : Alg :=
                 .let_ 0x020601 n%"copyAttribute"
                   (.call n%"CloneASingleNode" [.var n%"attribute", .var n%"document", .lit .null]),
                 .perform 0x020602
-                  (.call n%"AppendAnAttribute" [.var n%"copyAttribute", .var n%"copy"])]]
+                  (.call n%"AppendAnAttributeOfACopy" [.var n%"copyAttribute", .var n%"copy"])]]
           [
             .if_ 0x03 (.isA (.var n%"node") (.withSlot n%"Document"))
               [

@@ -180,12 +180,6 @@ def «AttributeValue» : Alg :=
         .if_ 0x02 (.is (.var n%"attribute") (.lit .null)) [.return_ 0x0200 (.lit .null)] [],
         .return_ 0x03 (.field (.var n%"attribute") n%"value")] }
 
-def «the first list of selected files of HTMLInputElement» : Alg :=
-  { id := n%"the first list of selected files of HTMLInputElement",
-    clause := n%"concept-input-checked-dirty-flag",
-    quantities := true,
-    body := .steps [.return_ 0x01 (.list [])] }
-
 set_option exponentiation.threshold 16777216 in
 def «TheResetAlgorithm» : Alg :=
   { id := n%"TheResetAlgorithm",
@@ -232,7 +226,7 @@ def «ResetAnInputElement» : Alg :=
             [
               .var n%"element",
               .call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"checked")]]),
-        .set 0x04 (.field (.var n%"element") n%"list of selected files") (.list []),
+        .set 0x04 (.field (.var n%"element") n%"selected files") (.list []),
         .perform 0x05 (.call n%"ValueSanitizationAlgorithm" [.var n%"element"]),
         .return_ 0x06 (.lit (.enum n%"unused"))] }
 
@@ -302,52 +296,47 @@ def «ValueSanitizationAlgorithm» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"type" (.call n%"AttributeValue" [.var n%"element", .lit (.string u%"type")]),
-        .if_ 0x02 (.is (.var n%"type") (.lit .null))
-          [.set 0x0200 (.var n%"type") (.lit (.string u%"text"))]
-          [.set 0x0200 (.var n%"type") (.call n%"AsciiLowercase" [.var n%"type"])],
-        .if_ 0x03
-          (.isOneOf (.var n%"type")
+        .let_ 0x01 n%"state" (.call n%"TheStateOfAnInput" [.var n%"element"]),
+        .if_ 0x02
+          (.isOneOf (.var n%"state")
             [
-              .lit (.string u%"hidden"),
-              .lit (.string u%"checkbox"),
-              .lit (.string u%"radio"),
-              .lit (.string u%"file"),
-              .lit (.string u%"submit"),
-              .lit (.string u%"image"),
-              .lit (.string u%"reset"),
-              .lit (.string u%"button")]) [.return_ 0x0300 (.lit (.enum n%"unused"))] [],
-        .if_ 0x04
-          (.isOneOf (.var n%"type")
-            [
-              .lit (.string u%"date"),
-              .lit (.string u%"month"),
-              .lit (.string u%"week"),
-              .lit (.string u%"time"),
-              .lit (.string u%"datetime-local"),
-              .lit (.string u%"number"),
-              .lit (.string u%"range"),
-              .lit (.string u%"color")])
+              .lit (.string u%"text"),
+              .lit (.string u%"search"),
+              .lit (.string u%"tel"),
+              .lit (.string u%"password")])
+          [.perform 0x0200 (.call n%"SanitizeAText" [.var n%"element"])]
           [
-            .perform 0x0400 (.call n%"SanitizeAValueWithASyntax" [.var n%"element", .var n%"type"]),
-            .return_ 0x0400 (.lit (.enum n%"unused"))] [],
-        .set 0x05 (.field (.var n%"element") n%"value")
-          (.call n%"StripNewlines" [.field (.var n%"element") n%"value"]),
-        .if_ 0x06
-          (.or
-            [
-              .is (.var n%"type") (.lit (.string u%"url")),
-              .and
+            .if_ 0x03
+              (.or
                 [
-                  .is (.var n%"type") (.lit (.string u%"email")),
-                  .is
-                    (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"multiple")])
-                    (.lit (.bool false))]])
-          [
-            .set 0x0600 (.field (.var n%"element") n%"value")
-              (.call n%"StripLeadingAndTrailingASCIIWhitespace"
-                [.field (.var n%"element") n%"value"])] [],
-        .return_ 0x07 (.lit (.enum n%"unused"))] }
+                  .is (.var n%"state") (.lit (.string u%"url")),
+                  .and
+                    [
+                      .is (.var n%"state") (.lit (.string u%"email")),
+                      .is
+                        (.call n%"HasContentAttribute"
+                          [.var n%"element", .lit (.string u%"multiple")]) (.lit (.bool false))]])
+              [.perform 0x0300 (.call n%"SanitizeAURL" [.var n%"element"])]
+              [
+                .if_ 0x04 (.is (.var n%"state") (.lit (.string u%"email")))
+                  [.perform 0x0400 (.call n%"SanitizeAListOfAddresses" [.var n%"element"])]
+                  [
+                    .if_ 0x05
+                      (.isOneOf (.var n%"state")
+                        [
+                          .lit (.string u%"date"),
+                          .lit (.string u%"month"),
+                          .lit (.string u%"week"),
+                          .lit (.string u%"time"),
+                          .lit (.string u%"datetime-local"),
+                          .lit (.string u%"number"),
+                          .lit (.string u%"range"),
+                          .lit (.string u%"color")])
+                      [
+                        .perform 0x0500
+                          (.call n%"SanitizeAValueWithASyntax" [.var n%"element", .var n%"state"])]
+                      []]]],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
 
 def «SanitizeAValueWithASyntax» : Alg :=
   { id := n%"SanitizeAValueWithASyntax",

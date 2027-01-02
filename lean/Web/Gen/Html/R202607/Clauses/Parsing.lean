@@ -1553,9 +1553,10 @@ def «AppendEachAttribute» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"own" (.field (.var n%"token") n%"attributes")
+        .set 0x01 (.field (.var n%"element") n%"is being made") (.lit (.bool true)),
+        .forEach 0x02 n%"own" (.field (.var n%"token") n%"attributes")
           [
-            .perform 0x0101
+            .perform 0x0201
               (.call n%"AppendAnAttribute"
                 [
                   .call n%"CreateAnAttribute"
@@ -1566,10 +1567,11 @@ def «AppendEachAttribute» : Alg :=
                       .field (.var n%"own") n%"prefix",
                       .field (.var n%"own") n%"value"],
                   .var n%"element"])],
-        .set 0x02 (.field (.var n%"element") n%"start tag token") (.var n%"token"),
-        .set 0x03 (.field (.var n%"element") n%"the document whose parser created it")
+        .set 0x03 (.field (.var n%"element") n%"is being made") (.lit (.bool false)),
+        .set 0x04 (.field (.var n%"element") n%"start tag token") (.var n%"token"),
+        .set 0x05 (.field (.var n%"element") n%"the document whose parser created it")
           (.field (.call n%"TheParser" []) n%"document"),
-        .return_ 0x04 (.lit (.enum n%"unused"))] }
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
 
 def «SwitchTheInsertionModeTo» : Alg :=
   { id := n%"SwitchTheInsertionModeTo",

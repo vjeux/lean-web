@@ -627,6 +627,15 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: none yet: a load that lasts is nothing that a page of ours can have.
 
+### Line breaks in a list of email addresses (HTML §4.10.5.1.5, with `multiple`)
+
+- **The reference**: the value is split on commas, and a line break inside of an address stays in it.
+- **Here** ([email-list-with-line-breaks](docs/spec-issues/email-list-with-line-breaks.md)): the newlines are stripped first, as in the other states whose value is a text.
+- **Why**: the same section doesn't allow a user to write one, and its sanitization without `multiple` strips them.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027.
+- **Approval**: vjeux, Jan 1 2027: where all browsers agree against a standard, they are followed.
+- **Tests**: `html/email-state-(type=email):email-state-(type=email)-2/4` of the suite `examples`.
+
 ### Which elements can have the focus, and what `focus()` and `blur()` do (HTML §6.6.2; §6.6.4, the unfocusing steps, steps 2 and 6; §6.6.6, `activeElement`, step 1, `focus()`, step 2, and `Window`'s `focus()`, step 4)
 
 - **The reference**: an element with `display: contents` or `visibility: hidden` can have the focus. `blur()` does nothing at an element that was disabled or made inert meanwhile, and `focus()` nothing at a label. `window.focus()` takes the focus from an element of its page. Of an `area` with the focus the active element is the image. Behind a modal dialog the viewport is inert, so nothing in the dialog can give up the focus.

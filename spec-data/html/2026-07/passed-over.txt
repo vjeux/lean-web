@@ -211,3 +211,8 @@ StringLength: `SelectTheCodeUnits` has all that the sentence says of the selecti
   let before = WhatIsSelectedIn(element); perform SelectTheCodeUnits(element, $a, $b)
 RemoveItemsThat: a list without the items that are empty is the same as the one from which they were removed: nobody else holds it
   set $a.[[groups]] = all group in $a.[[groups]] satisfying (not #isEmpty(group))
+SetTheValueOfAnInput: “the value mode” is a mode of the attribute, which `TheModeOfTheValueAttribute` gives, and `SetTheValueOfAnInput` is what setting does in it
+  else if TheModeOfTheValueAttribute(previousState) is not ~value~ and TheModeOfTheValueAttribute(newState) is ~value~ then set element.[[value]] = TheValueOfItsAttribute(element); set element.[[dirty value flag]] = false
+  if TheModeOfTheValueAttribute(previousState) is ~value~ and element.[[value]] is not "" and TheModeOfTheValueAttribute(newState) is one of (~default~, ~default/on~) then perform SetAnAttributeValue(element, "value", element.[[value]])
+ValueSanitizationAlgorithm: the step in front of this one has run it
+  if element.[[value]] is not $a and HasATextEntryCursorPosition(element) is true then perform PutTheCursorAt(element, #stringLength(element.[[value]]))

@@ -3318,9 +3318,12 @@ fn check_entry(language: Language, page: Option<&Standard>, entry: &Entry) -> Re
             .wrong
             .push("it asks something and answers the same either way: write what the words say".to_string());
     }
-    // “When the suspendRedraw method is called, it must return 1.”
+    // “When the suspendRedraw method is called, it must return 1.” “The `type` IDL attribute must return the value *"textarea"*.”
     let says_so = lines.last().is_some_and(|line| {
-        matches!(&line.step, Term::Node("return", value) if entry.words.contains(&format!("return {}", print::expr(&value[0]))))
+        let Term::Node("return", value) = &line.step else { return false };
+        let answer = print::expr(&value[0]);
+        entry.words.contains(&format!("return {answer}"))
+            || entry.words.contains(&format!("return the value *{answer}*"))
     });
     // The default of what a host defines can be one answer, where its words say that it is the default. And a method answers for the kind of Record that it is of.
     let is_default = header.kind == Kind::Host && entry.words.contains("default");

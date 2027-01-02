@@ -1711,10 +1711,10 @@ perform AddTransientRegisteredObservers($a, $b)
   ⟦Add transient registered observers⟧(#add-transient-registered-observers) given $a and $b.
 perform Adopt($a, $b)
   ⟦Adopt⟧(#concept-node-adopt) $a into $b.
-perform AppendAnAttribute($a, $b)
-  ⟦Append⟧(#concept-element-attributes-append) $a to $b.
 perform AppendAnAttribute($a, thisObject)
   ⟦Append⟧(#concept-element-attributes-append) $a to ⟦this⟧(webidl#this).
+perform AppendAnAttributeOfACopy($a, $b)
+  ⟦Append⟧(#concept-element-attributes-append) $a to $b.
 perform AppendToAnEventPath($a, $b, $c, $d, $e, $f)
   ⟦Append to an event path⟧(#concept-event-path-append) with $a, $b, $c, $d, $e, and $f.
 perform AssignASlot($a)

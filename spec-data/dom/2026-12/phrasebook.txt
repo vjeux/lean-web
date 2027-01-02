@@ -509,6 +509,8 @@ perform RemoveAnEventListener($t, $l)
   remove an event listener given $t and $l {given}
 
 [line]
+perform AppendAnAttributeOfACopy(copyAttribute, copy)
+  Append _copyAttribute_ to _copy_.
 if $x is an Object with slot [[$a]] then
   If the interface $x implements is `$a`: {interface}
 else if $x is an Object with slot [[$a]] then

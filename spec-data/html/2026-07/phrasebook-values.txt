@@ -1,0 +1,37 @@
+# The words of what the value of a control with a text is (values.notation).
+
+[slots]
+selected files
+values
+
+[line]
+perform ValueSanitizationAlgorithm(element)
+  Invoke the value sanitization algorithm, if the element's `type` attribute's current state defines one.
+  Invoke the value sanitization algorithm, if one is defined for the `type` attribute's new state.
+if element.[[value]] is not oldValue and HasATextEntryCursorPosition(element) is true then perform PutTheCursorAt(element, #stringLength(element.[[value]]))
+  If the element's value (after applying the value sanitization algorithm) is different from _oldValue_, and the element has a text entry cursor position, move the text entry cursor position to the end of the text control, unselecting any selected text and resetting the selection direction to *"none"*.
+if TheModeOfTheValueAttribute(previousState) is ~value~ and element.[[value]] is not "" and TheModeOfTheValueAttribute(newState) is one of (~default~, ~default/on~) then perform SetAnAttributeValue(element, "value", element.[[value]])
+  If the previous state of the element's `type` attribute put the `value` IDL attribute in the value mode, and the element's value is not the empty string, and the new state of the element's `type` attribute puts the `value` IDL attribute in either the default mode or the default/on mode, then set the element's `value` content attribute to the element's value.
+else if TheModeOfTheValueAttribute(previousState) is not ~value~ and TheModeOfTheValueAttribute(newState) is ~value~ then set element.[[value]] = TheValueOfItsAttribute(element); set element.[[dirty value flag]] = false
+  Otherwise, if the previous state of the element's `type` attribute put the `value` IDL attribute in any mode other than the value mode, and the new state of the element's `type` attribute puts the `value` IDL attribute in the value mode, then set the value of the element to the value of the `value` content attribute, if there is one, or the empty string otherwise, and then set the control's dirty value flag to false.
+else if TheModeOfTheValueAttribute(previousState) is not ~filename~ and TheModeOfTheValueAttribute(newState) is ~filename~ then set element.[[value]] = ""
+  Otherwise, if the previous state of the element's `type` attribute put the `value` IDL attribute in any mode other than the filename mode, and the new state of the element's `type` attribute puts the `value` IDL attribute in the filename mode, then set the value of the element to the empty string.
+perform UpdateTheRenderingAndBehaviorOfAnInput(element, newState)
+  Update the element's rendering and behavior to the new state's.
+perform ItsGroupHasChanged(element)
+  Signal a type change for the element.
+let previouslySelectable = DoesSetRangeTextApplyIn(previousState)
+  Let _previouslySelectable_ be true if `setRangeText()` previously applied to the element, and false otherwise.
+let nowSelectable = DoesSetRangeTextApplyIn(newState)
+  Let _nowSelectable_ be true if `setRangeText()` now applies to the element, and false otherwise.
+if previouslySelectable is false and nowSelectable is true then perform PutTheCursorAt(element, 0)
+  If _previouslySelectable_ is false and _nowSelectable_ is true, set the element's text entry cursor position to the beginning of the text control, and set its selection direction to *"none"*.
+let oldAPIValue = TheAPIValueOf(thisObject)
+  Let _oldAPIValue_ be this element's API value.
+set thisObject.[[raw value]] = givenValue
+  Set this element's raw value to the new value.
+if TheAPIValueOf(thisObject) is not oldAPIValue then perform PutTheCursorAt(thisObject, #stringLength(TheAPIValueOf(thisObject)))
+  If the new API value is different from _oldAPIValue_, then move the text entry cursor position to the end of the text control, unselecting any selected text and resetting the selection direction to *"none"*.
+
+[notes]
+(The Radio Button state uses this, in particular.)

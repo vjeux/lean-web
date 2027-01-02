@@ -1,0 +1,145 @@
+# The value of a control with a text: `value` of an `input` in its four modes (§4.10.5.4), the sanitization of the states whose value is a text (§4.10.5.1.1 to §4.10.5.1.6), a `type` that changes (§4.10.5), and `textarea` (§4.10.11).
+
+# `value` of an `input`.
+
+prose dom-input-value: The `value` IDL attribute allows scripts to manipulate the value of an `input` element. The attribute is in one of the following modes, which define its behavior:
+
+  operation TheModeOfTheValueAttribute(state)
+    if state is one of ("hidden", "submit", "image", "reset", "button") then return ~default~
+    if state is one of ("checkbox", "radio") then return ~default/on~
+    if state is "file" then return ~filename~
+    return ~value~
+
+helper dom-input-value: what `value` gives in each of the modes: “return the current value of the element”, “if the element has a `value` content attribute, return that attribute's value; otherwise, return the empty string”, and the same with *"on"*, and “the string *"C:\fakepath\"* followed by the name of the first file in the list of selected files, if any, or the empty string if the list is empty”
+
+  operation get HTMLInputElement.value(thisObject)
+    let mode = TheModeOfTheValueAttribute(TheStateOfAnInput(thisObject))
+    if mode is ~value~ then return thisObject.[[value]]
+    if mode is ~filename~ then
+      if #isEmpty(thisObject.[[selected files]]) then return "" else return #stringConcat("C:", <U+005C REVERSE SOLIDUS>, "fakepath", <U+005C REVERSE SOLIDUS>, #first(thisObject.[[selected files]]).[[name]])
+    if AttributeValue(thisObject, "value") is not null then return AttributeValue(thisObject, "value")
+    if mode is ~default/on~ then return "on" else return ""
+
+helper dom-input-value: what `value` does in each of the modes when somebody sets it: “set the value of the element's `value` content attribute to the new value”, and “if the new value is the empty string, empty the list of selected files; otherwise, throw an *"InvalidStateError"* `DOMException`”
+
+  operation set HTMLInputElement.value(thisObject, givenValue): normal | throw
+    let mode = TheModeOfTheValueAttribute(TheStateOfAnInput(thisObject))
+    if mode is ~value~ then perform SetTheValueOfAnInput(thisObject, givenValue)
+    else if mode is ~filename~ then
+      if givenValue is not "" then return ThrowCompletion(NewDOMException("InvalidStateError"))
+      set thisObject.[[selected files]] = « »
+    else perform SetAnAttributeValue(thisObject, "value", givenValue)
+
+clause dom-input-value-value: On setting:
+
+  operation SetTheValueOfAnInput(element, newValue)
+    let oldValue = element.[[value]]
+    set element.[[value]] = newValue
+    set element.[[dirty value flag]] = true
+    perform ValueSanitizationAlgorithm(element)
+    if element.[[value]] is not oldValue and HasATextEntryCursorPosition(element) is true then perform PutTheCursorAt(element, #stringLength(element.[[value]]))
+
+helper dom-input-value-value#5: “the element has a text entry cursor position”, as all have “to which these APIs apply” (§4.10.20)
+
+  operation HasATextEntryCursorPosition(element)
+    return HasTextThatCanBeSelected(element)
+
+# A state that changes.
+
+clause the-input-element:the-input-element-25: When an `input` element's `type` attribute changes state, the user agent must run the following steps:
+
+  operation WhenTheTypeOfAnInputChanges(element, previousState, newState)
+    if TheModeOfTheValueAttribute(previousState) is ~value~ and element.[[value]] is not "" and TheModeOfTheValueAttribute(newState) is one of (~default~, ~default/on~) then perform SetAnAttributeValue(element, "value", element.[[value]])
+    else if TheModeOfTheValueAttribute(previousState) is not ~value~ and TheModeOfTheValueAttribute(newState) is ~value~ then set element.[[value]] = TheValueOfItsAttribute(element); set element.[[dirty value flag]] = false
+    else if TheModeOfTheValueAttribute(previousState) is not ~filename~ and TheModeOfTheValueAttribute(newState) is ~filename~ then set element.[[value]] = ""
+    perform UpdateTheRenderingAndBehaviorOfAnInput(element, newState)
+    in one step
+      perform ItsGroupHasChanged(element)
+      note "(The Radio Button state uses this, in particular.)"
+    perform ValueSanitizationAlgorithm(element)
+    let previouslySelectable = DoesSetRangeTextApplyIn(previousState)
+    let nowSelectable = DoesSetRangeTextApplyIn(newState)
+    if previouslySelectable is false and nowSelectable is true then perform PutTheCursorAt(element, 0)
+
+helper the-input-element:the-input-element-25#2: “the value of the `value` content attribute, if there is one, or the empty string otherwise”
+
+  operation TheValueOfItsAttribute(element)
+    if AttributeValue(element, "value") is null then return "" else return AttributeValue(element, "value")
+
+helper the-input-element:the-input-element-25#4: “Update the element's rendering and behavior to the new state's.” Whoever asks for its state finds the new one in the attribute, and what was selected in the old one goes on only where both are texts
+
+  operation UpdateTheRenderingAndBehaviorOfAnInput(element, newState)
+    if DoesSetRangeTextApplyIn(newState) is false then set element.[[selection]] = null
+
+helper the-input-element:the-input-element-25#7: “if `setRangeText()` previously applied to the element”, by its state: the sections of the states say so, “`select()`, `setRangeText()`, and `setSelectionRange()` methods” (§4.10.5.1.2 to §4.10.5.1.4, §4.10.5.1.6)
+
+  operation DoesSetRangeTextApplyIn(state)
+    if state is one of ("text", "search", "tel", "url", "password") then return true else return false
+
+helper the-input-element:the-input-element-25: an attribute that is new, other or gone may have changed the state. One that an element is made with changes none: it has the state “when an `input` element is first created”
+
+  operation TheTypeAttributeHasChanged(element, oldValue, value)
+    if element.[[is being made]] is true then return ~unused~
+    let previousState = StateOfAnEnumeratedAttribute(TheEnumeratedAttribute(element, "type"), oldValue)
+    let newState = StateOfAnEnumeratedAttribute(TheEnumeratedAttribute(element, "type"), value)
+    if previousState is not newState then perform WhenTheTypeOfAnInputChanges(element, previousState, newState)
+
+# What the sanitization makes of a text.
+
+prose text-(type=text)-state-and-search-state-(type=search): The value sanitization algorithm is as follows: Strip newlines from the value.
+
+  operation SanitizeAText(element)
+    set element.[[value]] = StripNewlines(element.[[value]])
+
+prose url-state-(type=url): The value sanitization algorithm is as follows: Strip newlines from the value, then strip leading and trailing ASCII whitespace from the value.
+
+  operation SanitizeAURL(element)
+    set element.[[value]] = StripLeadingAndTrailingASCIIWhitespace(StripNewlines(element.[[value]]))
+
+helper email-state-(type=email):email-state-(type=email)-2#2: “Split on commas the element's value, strip leading and trailing ASCII whitespace from each resulting token, if any, and let the element's values be the (possibly empty) resulting list of (possibly empty) tokens, maintaining the original order. Set the element's value to the result of concatenating the element's values, separating each value from the next by a single U+002C COMMA character (,), maintaining the list's order.” Its line breaks go first, as in the other states (docs/spec-issues/email-list-with-line-breaks.md)
+
+  operation SanitizeAListOfAddresses(element)
+    set element.[[value]] = StripNewlines(element.[[value]])
+    set element.[[values]] = « »
+    for each token in SplitOnCommas(element.[[value]]) do #append(StripLeadingAndTrailingASCIIWhitespace(token), element.[[values]])
+    set element.[[value]] = Concatenate(element.[[values]], ",")
+
+prose concept-fe-values: To define the behavior of constraint validation in the face of the `input` element's `multiple` attribute, `input` elements can also have separately defined values.
+
+  fields HTMLInputElement
+    [[values]]: List of String default « »
+
+# `textarea`.
+
+clause dom-textarea-value: The `value` IDL attribute must, on getting, return the element's API value. On setting, it must perform the following steps:
+
+  operation set HTMLTextAreaElement.value(thisObject, givenValue)
+    let oldAPIValue = TheAPIValueOf(thisObject)
+    set thisObject.[[raw value]] = givenValue
+    set thisObject.[[dirty value flag]] = true
+    if TheAPIValueOf(thisObject) is not oldAPIValue then perform PutTheCursorAt(thisObject, #stringLength(TheAPIValueOf(thisObject)))
+
+prose dom-textarea-value: The `value` IDL attribute must, on getting, return the element's API value.
+
+  operation get HTMLTextAreaElement.value(thisObject)
+    return TheAPIValueOf(thisObject)
+
+prose dom-textarea-type: The `type` IDL attribute must return the value *"textarea"*.
+
+  operation get HTMLTextAreaElement.type(thisObject)
+    return "textarea"
+
+prose dom-textarea-defaultvalue: The `defaultValue` attribute's getter must return the element's child text content.
+
+  operation get HTMLTextAreaElement.defaultValue(thisObject)
+    return ChildTextContent(thisObject)
+
+prose the-textarea-element: The `defaultValue` attribute's setter must string replace all with the given value within this element.
+
+  operation set HTMLTextAreaElement.defaultValue(thisObject, givenValue)
+    perform StringReplaceAll(givenValue, thisObject)
+
+prose dom-textarea-textlength: The `textLength` IDL attribute must return the length of the element's API value.
+
+  operation get HTMLTextAreaElement.textLength(thisObject)
+    return #stringLength(TheAPIValueOf(thisObject))

@@ -615,8 +615,10 @@ helper insert-a-character: “If there is a `Text` node immediately before _inse
 prose create-an-element-for-the-token#11: Append each attribute in the given token to _element_.
 
   operation AppendEachAttribute(token, element)
+    set element.[[is being made]] = true
     for each own in token.[[attributes]]
       perform AppendAnAttribute(CreateAnAttribute(element.[[node document]], own.[[name]], own.[[namespace]], own.[[prefix]], own.[[value]]), element)
+    set element.[[is being made]] = false
     set element.[[start tag token]] = token
     set element.[[the document whose parser created it]] = TheParser().[[document]]
 

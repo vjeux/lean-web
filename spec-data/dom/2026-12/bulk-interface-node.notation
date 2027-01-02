@@ -57,6 +57,18 @@ clause clone-the-children: To clone the children of _node_ (a node) into _parent
       if excludeDescendant is not null and excludeDescendant.(child) is true then continue
       perform ? CloneANode(child, document, true, parent, fallbackRegistry, excludeDescendant)
 
+helper clone-a-single-node#2.6.2: “Append _copyAttribute_ to _copy_”, which is still being made: what a text does when an element “is first created” it does with all of its attributes (HTML §4.10.5)
+
+  operation AppendAnAttributeOfACopy(attribute, copy)
+    set copy.[[is being made]] = true
+    perform AppendAnAttribute(attribute, copy)
+    set copy.[[is being made]] = false
+
+helper clone-a-single-node#2.6.2: whether an element gets the attributes with which it is made, by a parser or as a copy
+
+  fields Element
+    [[is being made]]: Boolean default false
+
 clause clone-a-single-node: To clone a single node given _node_ (a node), _document_ (a document), and _fallbackRegistry_ (null or a `CustomElementRegistry` object):
 
   operation CloneASingleNode(node, document, fallbackRegistry)
@@ -69,7 +81,7 @@ clause clone-a-single-node: To clone a single node given _node_ (a node), _docum
       set copy.[[keep custom element registry null]] = node.[[keep custom element registry null]]
       for each attribute in node.[[attribute list]]
         let copyAttribute = CloneASingleNode(attribute, document, null)
-        perform AppendAnAttribute(copyAttribute, copy)
+        perform AppendAnAttributeOfACopy(copyAttribute, copy)
     else if node is an Object with slot [[Document]] then set copy = CreateADocument(TheInterfaceOf(node), document.[[Realm]])
     else set copy = CreateANode(TheInterfaceOf(node), document)
     in parts
