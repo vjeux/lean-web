@@ -1,0 +1,358 @@
+# Examples for sentences of OpenType's pages about standard scripts, Thaana and Lao that ask something of who lays out a text (spec 064 FR6).
+#
+# What an example gives was worked out by hand from the sentence. Those above the line `asked before` were in the history before any program ran on them (spec 006 DEC-27).
+#
+#   for      the sentences that it is about, for each page; it is run with the characters of each of these pages
+#   glyphs   each glyph with its character, `-` for none, and its width; `mark` behind it says so in GDEF. Each draws a square from (0, 0) to (50, 50); an em has 1000 units
+#   rule     the table, the script with its language behind a `/`, the feature, and what is done. The lookups stand in the font in this order
+#   text     its characters, and what else is asked: `lang`, `size` in pixels (1000 where nothing is said), a feature with its value
+#   gives    `width` is how far the pen goes, and `box` the left, lower, right and upper edge of all that is drawn, in pixels
+#
+# Of `adjust` and `pair` the three numbers are the placement across and up, and what the advance changes by. `attach` puts the point of a mark on a point of another glyph, `parts` has a point for each
+# component of a ligature, `join` has the exit of the first glyph and the entry of the second one, and `device` a size in pixels and how many the advance changes by there.
+
+page standard  Latn latn ltr  x=0061 y=0062 m=0301 n=0302  language=DEU  lang=de  upper=LATN lower=deu   other=cyrl
+page thaana    Thaa thaa rtl  x=0780 y=0781 m=07A6         language=DIV  lang=dv  upper=THAA lower=div   other=latn
+page lao       Laoo lao  ltr  x=0E81 y=0E82 m=0EB4 n=0EC8  language=LAO  lang=lo  upper=LAO  lower=lao   other=latn
+
+example each-character-has-its-glyph
+for standard shaping-with-otls/1
+for thaana shape-glyphs-with-otls/1
+for lao shape-glyphs-with-otls/1
+glyphs x:500 y:600
+text x y
+gives width 1100
+
+# The second rule would count if the glyphs were put somewhere before other ones took their place.
+example substitution-and-then-positioning
+for standard shaping-engine/3,4 shaping-with-otls/2 positioning-glyphs-with-otls/1
+for thaana shaping-engine/8,9 shape-glyphs-with-otls/2 position-glyphs-with-otls/1
+for lao shaping-engine/8,9 shape-glyphs-with-otls/2 position-glyphs-with-otls/1
+glyphs x:500 c:-:100
+rule GSUB own ccmp single x>c
+rule GPOS own kern adjust c 0 0 30
+rule GPOS own kern adjust x 0 0 70
+text x
+gives width 130
+
+example ccmp-is-on
+for standard shaping-with-otls/8
+glyphs x:500 y:600 c:-:100
+rule GSUB own ccmp single x>c
+text x
+gives width 100
+
+example liga-is-on
+for standard shaping-with-otls/8
+glyphs x:500 y:600 d:-:200
+rule GSUB own liga ligature x+y>d
+text x y
+gives width 200
+
+example clig-is-on
+for standard shaping-with-otls/8
+glyphs x:500 y:600 d:-:200
+rule GSUB own clig ligature x+y>d
+text x y
+gives width 200
+
+example the-language-of-the-text
+for standard appendix-writing-system-tags/1
+for thaana appendix-a-writing-system-tags/1
+for lao appendix-a-writing-system-tags/1
+glyphs x:500 c:-:100 d:-:200
+rule GSUB own ccmp single x>c
+rule GSUB own/language ccmp single x>d
+text x lang=own
+gives width 200
+
+example a-language-that-the-font-has-not
+for standard appendix-writing-system-tags/7
+for thaana appendix-a-writing-system-tags/6
+for lao appendix-a-writing-system-tags/6
+glyphs x:500 c:-:100 d:-:200
+rule GSUB own ccmp single x>c
+rule GSUB own/language ccmp single x>d
+text x lang=fr
+gives width 100
+
+example the-script-of-the-text
+for standard appendix-writing-system-tags/1
+for thaana appendix-a-writing-system-tags/1
+for lao appendix-a-writing-system-tags/1
+glyphs x:500 c:-:100 d:-:200
+rule GSUB other ccmp single x>d
+rule GSUB own ccmp single x>c
+text x
+gives width 100
+
+example a-script-in-capitals
+for standard appendix-writing-system-tags/11
+for thaana appendix-a-writing-system-tags/10
+for lao appendix-a-writing-system-tags/10
+glyphs x:500 c:-:100
+rule GSUB upper ccmp single x>c
+text x
+gives width 500
+
+example a-language-in-small-letters
+for standard appendix-writing-system-tags/11
+for thaana appendix-a-writing-system-tags/10
+for lao appendix-a-writing-system-tags/10
+glyphs x:500 c:-:100 d:-:200
+rule GSUB own ccmp single x>c
+rule GSUB own/lower ccmp single x>d
+text x lang=own
+gives width 100
+
+example two-lookups-of-one-feature
+for standard features/4
+for thaana features/4
+for lao features/4
+glyphs x:500 c:-:100 d:-:200
+rule GSUB own ccmp single x>c
+rule GSUB own ccmp single c>d
+text x
+gives width 200
+
+example two-lookups-the-other-way-round
+for standard features/4
+for thaana features/4
+for lao features/4
+glyphs x:500 c:-:100 d:-:200
+rule GSUB own ccmp single c>d
+rule GSUB own ccmp single x>c
+text x
+gives width 100
+
+example liga-turned-off
+for standard features/7 standard-ligatures/4
+glyphs x:500 y:600 d:-:200
+rule GSUB own liga ligature x+y>d
+text x y liga=0
+gives width 1100
+
+example dlig-that-nobody-asked-for
+for standard features/7
+glyphs x:500 y:600 d:-:200
+rule GSUB own dlig ligature x+y>d
+text x y
+gives width 1100
+
+example dlig-turned-on
+for standard features/7
+glyphs x:500 y:600 d:-:200
+rule GSUB own dlig ligature x+y>d
+text x y dlig=1
+gives width 200
+
+example a-pair-comes-closer
+for standard kerning/4
+for thaana kerning/4 analyze-characters/1
+for lao kerning/4 analyze-characters/1
+glyphs x:500 y:600
+rule GPOS own kern pair x y 0 0 -100
+text x y
+gives width 1000
+
+example kerning-moves-a-glyph-and-not-the-pen
+for standard kerning/4
+for thaana kerning/4
+for lao kerning/4
+glyphs x:500
+rule GPOS own kern adjust x 120 0 0
+text x
+gives width 500 box 120 0 170 50
+
+example kerning-across-the-line
+for standard kerning/4
+for thaana kerning/4
+for lao kerning/4
+glyphs x:500
+rule GPOS own kern adjust x 0 80 0
+text x
+gives width 500 box 0 80 50 130
+
+example kerning-for-one-size
+for standard kerning/4
+for thaana kerning/4
+for lao kerning/4
+glyphs x:500
+rule GPOS own kern device x 20 2
+text x size=20
+gives width 12
+
+example a-mark-on-a-letter
+for standard mark-to-base-positioning/2
+for thaana mark-to-base-positioning/2
+for lao mark-to-base-positioning/2
+glyphs x:500 m:0:mark
+rule GPOS own mark attach m 0 0 x 300 400
+text x m
+gives width 500 box 0 0 350 450
+
+example a-mark-on-a-ligature
+for standard mark-to-base-positioning/2
+for thaana mark-to-base-positioning/2
+for lao mark-to-base-positioning/2
+glyphs x:500 y:600 m:0:mark d:-:200:ligature
+rule GSUB own ccmp ligature x+y>d
+rule GPOS own mark parts m 0 0 d 100 400 300 400
+text x y m
+gives width 200 box 0 0 350 450
+
+example a-mark-on-a-mark
+for standard mark-to-mark-positioning/2
+for lao mark-to-mark-positioning/2
+glyphs x:500 m:0:mark n:0:mark
+rule GPOS own mark attach m 0 0 x 300 400
+rule GPOS own mkmk attach-mark n 0 0 m 0 100
+text x m n
+gives width 500 box 0 0 350 550
+
+# No example: `script-standard#shaping-with-otls/9` lets a client choose more features, and says nothing of what comes then. That kerning can also go "in vertical direction" (`kerning/4`) has none
+# either: the page of the feature says that it "is not intended for use in vertical text layout" (`features_ko#tag-kern/7`).
+
+asked before
+# These had been run in the browsers and with our program on Jan 2 2027, 06:18 to 06:22 Paris, before they stood here, and the fonts of some were changed in between. So they show what is done, and not that the
+# sentence was read without knowing it.
+
+example kern-behind-a-joint
+for standard shaping-with-otls/4-6 features/2,3,9
+for lao shape-glyphs-with-otls/4-6 features/2,3,6
+glyphs x:500 y:600
+rule GPOS own mark join x 400 0 y 0 0
+rule GPOS own kern adjust x 0 0 300
+text x y
+gives width 1000
+
+example kern-before-a-joint
+for standard shaping-with-otls/4-6 features/2,3,9
+for lao shape-glyphs-with-otls/4-6 features/2,3,6
+glyphs x:500 y:600
+rule GPOS own mark adjust x 0 0 300
+rule GPOS own kern join x 400 0 y 0 0
+text x y
+gives width 1300
+
+# From right to left the advance of the second glyph goes to its entry.
+example kern-behind-a-joint-to-the-left
+for thaana shape-glyphs-with-otls/4-6 features/2,3,6
+glyphs x:500 y:600
+rule GPOS own mark join x 0 0 y 400 0
+rule GPOS own kern adjust y 0 0 300
+text x y
+gives width 900
+
+example kern-before-a-joint-to-the-left
+for thaana shape-glyphs-with-otls/4-6 features/2,3,6
+glyphs x:500 y:600
+rule GPOS own mark adjust y 0 0 300
+rule GPOS own kern join x 0 0 y 400 0
+text x y
+gives width 1200
+
+example mark-is-on
+for standard features/6
+for thaana features/7
+for lao features/7
+glyphs x:500
+rule GPOS own mark adjust x 0 0 300
+text x
+gives width 800
+
+example mark-turned-off
+for standard features/6
+for thaana features/7
+for lao features/7
+glyphs x:500
+rule GPOS own mark adjust x 0 0 300
+text x mark=0
+gives width 800
+
+example ccmp-behind-a-ligature
+for standard character-composition-and-decomposition/3
+for lao character-composition-and-decomposition/3
+glyphs x:500 d:-:200 e:-:400
+rule GSUB own liga single x>d
+rule GSUB own ccmp single x>e
+text x
+gives width 400
+
+example liga-behind-clig
+for standard shaping-with-otls/4-6 features/2,3,9
+glyphs x:500 d:-:200 e:-:400
+rule GSUB own clig single x>e
+rule GSUB own liga single x>d
+text x
+gives width 200
+
+example sara-am-on-a-letter
+for lao analyze-characters/5
+glyphs 0E81:500 0EB3:400 0ECD:0 0EB2:300 0EC8:0 h:-:7
+rule GSUB own ccmp ligature 0EC8+0ECD+0EB2>h
+text 0E81 0EB3
+gives width 900
+
+example sara-am-behind-a-tone-mark
+for lao analyze-characters/7 invalid-combining-marks/16
+glyphs 0E81:500 0EB3:400 0ECD:0 0EB2:300 0EC8:0 h:-:13 i:-:11
+rule GSUB own ccmp ligature 0EC8+0ECD+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0EC8+0EB2>i
+text 0E81 0EC8 0EB3
+gives width 511
+
+example sara-am-behind-a-vowel-above
+for lao invalid-combining-marks/14,17
+glyphs 0E81:500 0EB3:400 0ECD:0 0EB2:300 0EB4:0 25CC:70
+text 0E81 0EB4 0EB3
+gives width 970
+
+example two-vowels-above
+for lao analyze-characters/2 shaping-engine/7 invalid-combining-marks/2,9,13,14
+glyphs 0E81:500 0EB4:0 0EB5:0 25CC:70
+text 0E81 0EB4 0EB5
+gives width 570
+
+example a-vowel-on-a-space
+for lao invalid-combining-marks/1,2
+glyphs 0E81:500 0EB4:0 0020:7 25CC:70
+text 0E81 0020 0EB4
+gives width 577
+
+example a-vowel-at-the-start
+for lao invalid-combining-marks/1,2
+glyphs 0E81:500 0EB4:0 25CC:70
+text 0EB4
+gives width 70
+
+# The glyph for missing characters is 1000 wide.
+example two-vowels-in-a-font-without-a-circle
+for lao invalid-combining-marks/4
+glyphs 0E81:500 0EB4:0 0EB5:0
+text 0E81 0EB4 0EB5
+gives width 1500
+
+example two-filis
+for thaana analyze-characters/2 shaping-engine/7 invalid-combining-marks/2,7,12
+glyphs 0780:500 07A6:0 07A7:0 25CC:70
+text 0780 07A6 07A7
+gives width 570
+
+example a-fili-on-a-space
+for thaana invalid-combining-marks/1,2
+glyphs 0780:500 07A6:0 0020:7 25CC:70
+text 0780 0020 07A6
+gives width 577
+
+example a-fili-at-the-start
+for thaana invalid-combining-marks/1,2
+glyphs 0780:500 07A6:0 25CC:70
+text 07A6
+gives width 70
+
+example two-filis-in-a-font-without-a-circle
+for thaana invalid-combining-marks/4
+glyphs 0780:500 07A6:0 07A7:0
+text 0780 07A6 07A7
+gives width 1500
