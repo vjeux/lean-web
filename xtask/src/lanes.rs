@@ -346,6 +346,11 @@ pub struct Lacks {
 const USED: &str = "what uses its units";
 const HELD: &str = "its marks, held against their sentences";
 
+/// Whether what comes further is of the text itself, and nothing that measures it.
+pub fn is_of_the_text(name: &str) -> bool {
+    [USED, HELD].contains(&name)
+}
+
 impl Lacks {
     /// Of all texts of a step, as this lane has them.
     pub fn of(lane: &str, step: &Step, all: &[Listed], measured: &All) -> Lacks {
@@ -454,7 +459,12 @@ impl Lacks {
 
     /// Whether nobody measures this of an entry yet, so that nothing is known of it.
     pub fn is_begun(&self, entry: &str, name: &str) -> bool {
-        ![USED, HELD].contains(&name) && self.begun.contains(entry)
+        !is_of_the_text(name) && self.begun.contains(entry)
+    }
+
+    /// How many units only have a mark that nobody has held against its sentence, or do nothing and have no line that says when they will.
+    pub fn of_the_text(&self) -> usize {
+        self.unused.values().chain(self.marked.values()).sum()
     }
 
     /// How many suites, comparisons and mutations are lacking.

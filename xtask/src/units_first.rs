@@ -1,8 +1,8 @@
 //! Whether what a lane hands over writes units of its text (spec 006 FR14, DEC-11, DEC-15): `cargo xtask units-first`, a step of every landing. Where a lane is goes by
 //! the order, the counts and the files of the commit that the hand-off starts from (`Lane::at`). While a text of its subsystem has a unit that nobody has written, what the
-//! lane hands over writes some, or each of its commits has a line that says what else it is, and that is held to the counts too; what brings a suite of a written text
-//! further still lands. When all texts of the subsystem are written and something has to measure them (FR16), the lane brings some of that further, and units of
-//! the next subsystem carry nothing.
+//! lane hands over writes some, or each of its commits has a line that says what else it is, and that is held to the counts too. What measures a text, a suite, a row, a record or a
+//! comparison, carries nothing then, and neither does a repair of what the lane has found by comparing. When all texts of the subsystem are written and something has to measure them (FR16), the lane
+//! brings some of that further, and units of the next subsystem carry nothing.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -19,7 +19,7 @@ use crate::measures::{self, Lack, Measures, Progress};
 use crate::repo::{self, Repo};
 use crate::tree::{self, Finding, Tree};
 use crate::written::{self, Homes, Moved, by_name};
-use crate::{examples, layout};
+use crate::{examples, layout, ports};
 
 /// `cargo xtask units-first`.
 pub fn units_first(repo: &Repo, args: &Args) -> Result<Verdict> {
@@ -315,6 +315,9 @@ const FOUND_BY: &str = "`Found-by: <another lane, or coordinator>, <how>`, `Foun
 /// By what a lane finds a mistake of its own.
 const BY_ITSELF: [&str; 4] = ["its text", "a theorem", "an example", A_COMPARISON];
 const A_COMPARISON: &str = "a comparison";
+
+/// From Jan 2 2027, 12:00 UTC, by the date of its author, nothing that measures a text lands while its subsystem has a unit to write (DEC-28). Until then a suite that somebody had begun did when it had come further.
+const TEXT_FROM: u64 = 1_798_891_200;
 
 /// From Jan 2 2027, 15:00 UTC, by the date of its author, a repair says who found it in this form.
 const FOUND_FROM: u64 = 1_798_902_000;
@@ -615,21 +618,55 @@ fn is_only_of_scope(commit: &Commit) -> bool {
 /// Whether a commit can stand before the units that it is for, and writes none: it says which sections do not count, how something is to be done, or what a text asks for by example. Examples come before the Lean that they are about, and how
 /// they went the first time does, too (FR17, DEC-27), so that whoever brings them can't say yet what they repair. And a theorem that a requirement of the specs asks for by its name is asked for before the next unit rests on it (FR14).
 fn is_by_itself(commit: &Commit) -> bool {
-    let is_of_examples = || commit.changed.iter().all(|path| examples::is_of_examples(path));
+    let is_of_examples = || {
+        commit.changed.iter().all(|path| match commit.written < TEXT_FROM {
+            true => examples::is_of_examples(path),
+            false => examples::is_of_a_text(path),
+        })
+    };
     is_only_of_scope(commit)
         || is_a_decision(commit)
         || !commit.proved.is_empty()
         || !commit.changed.is_empty() && is_of_examples()
 }
 
-/// Whether a commit brings nothing but cases of `tests/profiles/` with their rows, or calls of a library that Node has, and one behind it in the same hand-off the Lean that they are about: cases come first (FR17, DEC-27), and that other one says what it is for. By themselves they are what a comparison has found, which waits until a text is
-/// written like every other one.
+/// Whether a commit brings nothing but rows of `tests/programs/`, cases of `tests/profiles/` with their rows, or calls of a library that Node has, and one behind it in the same hand-off the Lean that they are about: they come first (FR17, DEC-27), and that other one says what it is for. By
+/// themselves they are what a comparison has found, which waits until a text is written like every other one.
 fn comes_before_its_lean(commit: &Commit, all: &[&Commit]) -> bool {
-    let is_one = |path: &String| examples::is_case(path) || path == examples::DISAGREEMENTS;
+    let is_example = |path: &String| {
+        examples::is_case(path) || examples::is_of_examples(path) || layout::inside(path, SENTENCES).is_some()
+    };
+    let is_one = |path: &String| is_example(path) || path == examples::DISAGREEMENTS;
     let mut behind = all.iter().skip_while(|one| one.hash != commit.hash).skip(1);
-    commit.changed.iter().any(|path| examples::is_case(path))
+    commit.changed.iter().any(is_example)
         && commit.changed.iter().all(is_one)
         && behind.any(|one| one.changed.iter().any(|path| commits::is_lean_by_hand(path)))
+}
+
+/// Examples of sentences that a lane has in a form of its own, for a program that draws.
+const SENTENCES: &str = "tests/sentences/";
+
+/// What is wrong with a commit that only tests, whatever else comes with it.
+const ONLY_TESTS: &str = "only tests: it brings nothing but a suite, cases, rows, links or records";
+
+/// Whether a commit brings nothing but what shows whether something is right: what is below `tests/` and in crates that run suites and comparisons, the rows of what somebody does otherwise, and the links of a module to the files that it follows. What is said about that in specs and pages goes
+/// with it.
+fn only_tests(commit: &Commit) -> bool {
+    let is_one = |path: &String| {
+        let inside = layout::part(path).1;
+        let of_a_crate = inside.strip_prefix("crates/").and_then(|inside| inside.split('/').next());
+        inside.starts_with("tests/")
+            || of_a_crate.is_some_and(|name| name.ends_with("-tests") || name.ends_with("-check"))
+            || [examples::DISAGREEMENTS, measures::FILE, ports::FILE].contains(&path.as_str())
+    };
+    let is_about_it = |path: &String| {
+        let inside = layout::part(path).1;
+        inside.starts_with("specs/")
+            || inside.starts_with("docs/")
+            || inside.ends_with(".md")
+            || ["Cargo.lock", "Cargo.toml", "external.toml", "versions.toml"].contains(&inside)
+    };
+    commit.changed.iter().any(is_one) && commit.changed.iter().all(|path| is_one(path) || is_about_it(path))
 }
 
 /// The page of what the texts leave open.
@@ -686,14 +723,34 @@ impl<'a> Measuring<'a> {
     }
 
     /// What has come further. A text whose units are open again is not measured now, and nothing of it has come further by that.
-    fn further(&self) -> Vec<String> {
+    fn further(&self, is_it: &dyn Fn(&str) -> bool) -> Vec<String> {
         let mut old = Self::by_name(&self.old);
-        old.retain(|(entry, name), _| !self.new.iter().any(|own| own.is_begun(entry, name)));
+        old.retain(|(entry, name), _| is_it(name) && !self.new.iter().any(|own| own.is_begun(entry, name)));
         further(&old, &Self::by_name(&self.new))
     }
 
+    /// Of the texts themselves: a mark that somebody has held against its sentence is written by that (DEC-26), and so is what something uses now (FR17).
+    fn written(&self) -> Vec<String> {
+        self.further(&lanes::is_of_the_text)
+    }
+
+    /// Of what shows whether they are right: suites, comparisons and mutations.
+    fn measured(&self) -> Vec<String> {
+        self.further(&|name| !lanes::is_of_the_text(name))
+    }
+
+    /// How many units of them only have a mark, or do nothing.
+    fn to_finish(&self) -> usize {
+        self.old.iter().map(Lacks::of_the_text).sum()
+    }
+
+    /// How many of these are held or used now.
+    fn finished(&self) -> usize {
+        self.to_finish().saturating_sub(self.new.iter().map(Lacks::of_the_text).sum())
+    }
+
     fn lacked(&self, entry: &str, what: &str) -> bool {
-        Self::by_name(&self.old).contains_key(&(entry, what))
+        !lanes::is_of_the_text(what) && Self::by_name(&self.old).contains_key(&(entry, what))
     }
 
     /// What is wrong with a commit that says that it builds what a suite or a comparison needs, `Unlocks: <entry>: <suite>`: nothing lacks that, or an earlier commit
@@ -768,33 +825,43 @@ impl Judge<'_> {
         let (old, new) = (step.units(&before.units), step.units(&now.units));
         let moved = Moved::of(&by_name(old.iter().copied()), &by_name(new.iter().copied()));
         judged.says.push(format!("{name}: {step}: {}", show(&moved)));
-        let left = old.iter().filter(|unit| matches!(unit.state, State::ToWrite(_))).count();
-        // A known mistake is repaired at any time. That the lane has looked for it with a program is for the coordinator to see: while sentences wait, it is to begin at these (DEC-26).
+        let left = grouped(old.iter().filter(|unit| matches!(unit.state, State::ToWrite(_))).count());
+        // What the lane looks for with a program waits until no sentence of its subsystem does (FR14): so it is with the mistakes that it has found in that way.
         let names = self.lanes.names();
-        let compared =
-            commits.iter().filter(|commit| finders(commit, &names).iter().any(|(_, by)| *by == Some(true)));
-        let compared = compared.count();
-        if compared > 0 && left > 0 {
-            judged.says.push(format!(
-                "{name}: {compared} of its commits repair what it has found itself by {A_COMPARISON} with a program, while {} units of {step} are to be written (spec 006 FR14, DEC-26)",
-                grouped(left)
-            ));
-        }
-        // What measures a text that is written and was begun before the others had to be written first is not thrown away.
-        let further = measuring.further();
-        if !further.is_empty() {
-            judged.says.push(format!("{name}: measured further: {}", further.join(", ")));
+        // What was written before that was so is not thrown away.
+        let is_from_before = |commit: &Commit| commit.written < TEXT_FROM;
+        let is_compared = |commit: &Commit| {
+            !is_from_before(commit) && finders(commit, &names).iter().any(|(_, by)| *by == Some(true))
+        };
+        let (written, measured) = (measuring.written(), measuring.measured());
+        for (how, further) in [("written", &written), ("measured", &measured)] {
+            if !further.is_empty() {
+                judged.says.push(format!("{name}: {how} further: {}", further.join(", ")));
+            }
         }
         // A line is for its own commit: one repair would carry fifty commits of something else.
         let mut unlocked = BTreeSet::new();
         let mut late = Vec::new();
         let mut without: Vec<&Commit> = Vec::new();
         for (commit, ways) in commits.iter().zip(&ways).rev() {
+            if ways.contains(&Way::Repair) && is_compared(commit) {
+                late.push(found(
+                    commit,
+                    format!(
+                        "repairs what {name} has found itself by {A_COMPARISON} with a program, while {left} units of {step} are to be written: until none is, it looks for no mistake in that way. \
+                         What is known to be wrong is open again, {}, and is written from its sentence when its turn comes (spec 006 FR14)",
+                        Undone::FORM
+                    ),
+                ));
+            }
             for way in ways {
                 let wrong = match way {
-                    Way::Unlocks(entry, what) if measuring.lacked(entry, what) => {
+                    Way::Unlocks(entry, what) if measuring.lacked(entry, what) && is_from_before(commit) => {
                         measuring.is_not_so(entry, what, earlier)?
                     }
+                    Way::Unlocks(entry, what) if measuring.lacked(entry, what) => Some(format!(
+                        "builds what {what} of {entry} needs, while {left} units of {step} are to be written: what measures a text comes when none is left in its subsystem"
+                    )),
                     way => {
                         let earlier = (carries(&moved) == 0).then_some(earlier);
                         self.is_not_so(way, &old, earlier, &mut unlocked)?
@@ -804,14 +871,25 @@ impl Judge<'_> {
             }
             // What only says which sections do not count writes no unit, and is no less needed: how much is left is not known without it. A second agent reads it.
             // A theorem that a requirement of the specs asks for by its name is asked for before the next unit rests on it (FR14).
-            if ways.is_empty() && !is_by_itself(commit) && !comes_before_its_lean(commit, commits) {
+            if !ways.is_empty() || is_by_itself(commit) || comes_before_its_lean(commit, commits) {
+                continue;
+            }
+            if !is_from_before(commit) && only_tests(commit) {
+                late.push(found(
+                    commit,
+                    format!(
+                        "{}, while {left} units of {step} are to be written (spec 006 FR14, DEC-28)",
+                        ONLY_TESTS
+                    ),
+                ));
+            } else if measured.is_empty() || !is_from_before(commit) {
                 without.push(commit);
             }
         }
-        // One unit does not carry a hundred commits of something else.
-        if without.len() > carries(&moved) && further.is_empty() {
-            let left = grouped(left);
-            let count = match carries(&moved) {
+        // One unit does not carry a hundred commits of something else, and neither does one that was held against its sentence, or that something uses now.
+        let carries = carries(&moved).saturating_add(measuring.finished());
+        if without.len() > carries {
+            let count = match carries {
                 0 => "writes no unit".to_string(),
                 carries => format!(
                     "is one of {} that say nothing else, and together they write {} units",
@@ -823,8 +901,8 @@ impl Judge<'_> {
                 late.push(found(
                     commit,
                     format!(
-                        "{count}: {name} writes {step}, of which {left} are to be written. `cargo xtask next {name}` shows them. Tests, comparisons \
-                         and speed come when none is left. What else can land has a line that says so: `Unlocks: <text>: <what its units wait for>`, \
+                        "{count}: {name} writes {step}, of which {left} are to be written. `cargo xtask next {name}` shows them. Suites, rows, records, comparisons \
+                         and speed come when none is left in the subsystem. What else can land has a line that says so: `Unlocks: <text>: <what its units wait for>`, \
                          `Repair: <what was asked> gave <what came>; <text>, <section> says <what>`, `Second-reading: <text>`, or {} for what is taken out (spec 006 FR14)",
                         Undone::FORM
                     ),
@@ -846,20 +924,40 @@ impl Judge<'_> {
         earlier: &Earlier<'_>,
     ) -> Result<Judged> {
         let Judge { name, before, .. } = *self;
-        let further = measuring.further();
+        let (written, measured) = (measuring.written(), measuring.measured());
         let mut judged = Judged::default();
-        let how = match &further[..] {
+        let all: Vec<String> = written.iter().chain(&measured).cloned().collect();
+        let how = match &all[..] {
             [] => "nothing that measures it has come further".to_string(),
-            _ => format!("measured further: {}", further.join(", ")),
+            _ => format!("measured further: {}", all.join(", ")),
         };
         let left: usize = Measuring::by_name(&measuring.new).values().map(Vec::len).sum();
         judged.says.push(format!("{name}: {measuring} is written, and {how}; {left} things are left"));
         let units: Vec<&Listed> = measuring.steps.iter().flat_map(|step| step.units(&before.units)).collect();
+        // A mark that nobody has held against its sentence is no writing yet, and neither is what nothing uses: these come before all that measures, too.
+        let (to_finish, finished) = (measuring.to_finish(), measuring.finished());
+        let mut others: Vec<&Commit> = Vec::new();
+        let is_first = |commit: &Commit| to_finish > 0 && commit.written >= TEXT_FROM;
+        let waits = || {
+            format!(
+                "while {} units of {measuring} only have a mark that nobody has held against its sentence, or do nothing: these come first (`cargo xtask next {name} --marks`, `cargo xtask callers`)",
+                grouped(to_finish)
+            )
+        };
+        let names = self.lanes.names();
         for (commit, ways) in commits.iter().zip(ways) {
             let mut is_said = false;
+            let is_compared = || finders(commit, &names).iter().any(|(_, by)| *by == Some(true));
             for way in ways {
                 let wrong = match way {
+                    Way::Repair if is_first(commit) && is_compared() => Some(format!(
+                        "repairs what {name} has found itself by {A_COMPARISON} with a program, {}",
+                        waits()
+                    )),
                     Way::Repair => None,
+                    Way::Unlocks(entry, what) if is_first(commit) => {
+                        Some(format!("builds what {what} of {entry} needs, {}", waits()))
+                    }
                     Way::SecondReading(_) | Way::Recounted(_) | Way::Undone(_) => {
                         self.is_not_so(way, &units, None, &mut BTreeSet::new())?
                     }
@@ -871,7 +969,17 @@ impl Judge<'_> {
             // What brings a suite further is often several commits: its runner, its expectations, what it found.
             // And a theorem that a requirement asks for by its name measures nothing and is no less part of it (FR14).
             let is_apart = || is_by_itself(commit) || comes_before_its_lean(commit, commits);
-            if ways.is_empty() && !is_said && further.is_empty() && !is_apart() {
+            if !ways.is_empty() || is_said || is_apart() {
+                continue;
+            }
+            if is_first(commit) {
+                match only_tests(commit) {
+                    true => judged
+                        .findings
+                        .push(found(commit, format!("{ONLY_TESTS}, {} (spec 006 FR14, DEC-28)", waits()))),
+                    false => others.push(commit),
+                }
+            } else if written.is_empty() && measured.is_empty() {
                 judged.findings.push(found(
                     commit,
                     format!(
@@ -882,6 +990,22 @@ impl Judge<'_> {
                     ),
                 ));
             }
+        }
+        // Each unit that is held or used now carries one.
+        if others.len() > finished {
+            let count = match finished {
+                0 => "holds no mark and finds no use".to_string(),
+                _ => format!(
+                    "is one of {} that say nothing else, and together they hold or use {}",
+                    others.len(),
+                    grouped(finished)
+                ),
+            };
+            judged.findings.extend(
+                others
+                    .into_iter()
+                    .map(|commit| found(commit, format!("{count}, {} (spec 006 FR14, DEC-28)", waits()))),
+            );
         }
         Ok(judged)
     }
@@ -1216,14 +1340,143 @@ mod tests {
         assert_eq!(repair("", FOUND_FROM - 1), [""; 0], "its author could not know");
         let other = Commit { written: FOUND_FROM, ..commit("1", "Write it\n\nLane: media", &[]) };
         assert!(without_a_finder(&[other], &names).is_empty(), "it repairs nothing");
-        // While units are left, what the lane has found with a program is said.
-        let says = |by: &str| {
+        // While units are left, what the lane has found with a program waits (DEC-28).
+        let found = |by: &str, written: u64| {
             let message = format!("Read it so\n\nRepair: a stream gave 3; av1, 7.2 says 4\nFound-by: {by}");
-            let (found, says) = judged(&listing(&BEFORE), &listing(&BEFORE), &[&message], None);
-            assert_eq!(found, [""; 0]);
-            says.into_iter().filter(|line| line.contains("with a program")).count()
+            let all = listing(&BEFORE);
+            judged_all(&all, &all, &[Commit { written, ..commit("1", &message, &["lean/A.lean"]) }])
         };
-        assert_eq!([says("this lane, by a comparison: dav1d"), says("this lane, by its text: 7.2")], [1, 0]);
+        let by_a_program = found("this lane, by a comparison: dav1d", TEXT_FROM);
+        assert!(
+            by_a_program.len() == 1 && by_a_program[0].contains("looks for no mistake in that way"),
+            "{by_a_program:?}"
+        );
+        for by in ["this lane, by its text: 7.2", "a suite, libaom's own", "net, with a stream of theirs"] {
+            assert_eq!(found(by, TEXT_FROM), [""; 0], "{by}");
+        }
+        assert_eq!(found("this lane, by a comparison: dav1d", TEXT_FROM - 1), [""; 0]);
+    }
+
+    /// The same of commits with what they change and when somebody wrote them.
+    fn judged_all(before: &Listing, now: &Listing, commits: &[Commit]) -> Vec<String> {
+        let lanes = Lanes::read(ORDER).unwrap();
+        let subsystems = BTreeMap::from(["av1", "vp8", "opus"].map(|text| (text, vec!["Codecs"])));
+        let lane = lanes.lane("media").unwrap();
+        let judge = Judge { name: "media", lane, lanes: &lanes, before, now, subsystems: &subsystems };
+        let judged = judge.judge(&commits.iter().collect::<Vec<_>>(), &|_, _| Ok(None)).unwrap();
+        judged.findings.into_iter().map(|own| own.message).collect()
+    }
+
+    /// spec 006 FR14, DEC-28: while a subsystem has a unit that nobody has written, or a mark that nobody has held against its sentence, a lane hands over nothing that only tests: neither a suite that has come further, nor cases, rows, links and records, nor what builds them, and no unit carries such a
+    /// commit. What was written before that was decided lands.
+    #[test]
+    fn what_only_tests_waits_for_the_writing() {
+        let measured = |passing: usize, open: usize| measures::gate_of(&[], &measures::suite(passing, open));
+        let (two, one) = (measured(100, 2), measured(101, 1));
+        let with = |units: &[&str], gate: &Gate| {
+            let all = listing(units);
+            Listing { measured: gate.all(&all.units), ..all }
+        };
+        let of = |message: &str, changed: &[&str], written: u64| Commit {
+            written,
+            ..commit("1", message, changed)
+        };
+        let suite =
+            ["subprojects/codecs/tests/expectations/av1/latest.txt", "docs/open-points.md", "Cargo.lock"];
+        let lean = ["subprojects/codecs/lean/Codecs/Vp8.lean"];
+        let builds = "Build a runner\n\nUnlocks: av1: codecs/av1";
+        // VP8 and Opus are to be written. A suite of AV1, which is written, has come further.
+        let some = ["av1:1 done", "av1:2 read once", "vp8:1 a table", "opus:1 a table"];
+        let next = ["av1:1 done", "av1:2 read once", "vp8:1 done", "opus:1 a table"];
+        for (now, commit, what) in [
+            (&some, of("Run it", &suite, TEXT_FROM), ["only tests", "2 units of vp8, opus"]),
+            (&next, of("Run it", &suite, TEXT_FROM), ["only tests", "2 units of vp8, opus"]),
+            (&some, of("Repair a run", &lean, TEXT_FROM), ["writes no unit", "2 are to be written"]),
+            (
+                &some,
+                of(builds, &suite, TEXT_FROM),
+                ["builds what codecs/av1 of av1 needs", "2 units of vp8, opus"],
+            ),
+        ] {
+            let found = judged_all(&with(&some, &two), &with(now, &one), std::slice::from_ref(&commit));
+            assert!(
+                found.len() == 1 && what.iter().all(|what| found[0].contains(what)),
+                "{what:?}: {found:?}"
+            );
+            let before = Commit { written: TEXT_FROM - 1, ..commit };
+            assert_eq!(judged_all(&with(&some, &two), &with(now, &one), &[before]), [""; 0]);
+        }
+        assert_eq!(
+            judged_all(&with(&some, &two), &with(&next, &two), &[of("Write VP8", &lean, TEXT_FROM)]),
+            [""; 0]
+        );
+        // All of it is written, and two marks of it are held by nobody: that is what comes first, and each that is held carries one commit.
+        let marked = format!("vp8:1 {}", coverage::UNHELD);
+        let other = format!("opus:1 {}", coverage::UNHELD);
+        let marks = ["av1:1 done", "av1:2 read once", marked.as_str(), other.as_str()];
+        let held = ["av1:1 done", "av1:2 read once", "vp8:1 done", other.as_str()];
+        let on =
+            |now: &[&str], commits: &[Commit]| judged_all(&with(&marks, &two), &with(now, &one), commits);
+        assert_eq!(on(&held, &[of("Hold a mark", &lean, TEXT_FROM)]), [""; 0]);
+        let carried = on(&held, &[of("Hold a mark", &lean, TEXT_FROM), of("And more", &lean, TEXT_FROM)]);
+        assert!(
+            carried.len() == 2
+                && carried[0].contains("is one of 2 that say nothing else, and together they hold or use 1"),
+            "{carried:?}"
+        );
+        for (commit, what) in [
+            (of("Run it", &suite, TEXT_FROM), "only tests"),
+            (of("Repair a run", &lean, TEXT_FROM), "holds no mark and finds no use"),
+            (of(builds, &suite, TEXT_FROM), "builds what codecs/av1 of av1 needs"),
+            (
+                of(
+                    "R\n\nRepair: a stream gave 3; av1, 7.2 says 4\nFound-by: this lane, by a comparison: dav1d",
+                    &lean,
+                    TEXT_FROM,
+                ),
+                "found itself by a comparison",
+            ),
+        ] {
+            let found = on(&marks, std::slice::from_ref(&commit));
+            assert!(
+                found.len() == 1
+                    && found[0].contains(what)
+                    && found[0].contains("2 units of av1, vp8, opus only have a mark"),
+                "{what}: {found:?}"
+            );
+            assert_eq!(on(&marks, &[Commit { written: TEXT_FROM - 1, ..commit }]), [""; 0]);
+        }
+        // Nothing is left of it: now it is measured.
+        let all = ["av1:1 done", "av1:2 read once", "vp8:1 done", "opus:1 done"];
+        let measures = |commit: Commit| judged_all(&with(&all, &two), &with(&all, &one), &[commit]);
+        assert_eq!(measures(of("Run it", &suite, TEXT_FROM)), [""; 0]);
+        assert_eq!(measures(of(builds, &suite, TEXT_FROM)), [""; 0]);
+    }
+
+    /// spec 006 FR14, DEC-28: what only tests is known by its files, wherever the part of the project is.
+    #[test]
+    fn what_only_tests_is_known_by_its_files() {
+        let is_one = |changed: &[&str]| only_tests(&commit("1", "Do it", changed));
+        for all in [
+            &["tests/profiles/rfc9112/a.case", "docs/disagreements.md"][..],
+            &["docs/disagreements.md"],
+            &["xtask/ports.toml", "docs/open-points.md"],
+            &["crates/webgpu-tests/src/suite.rs", "Cargo.lock", "specs/026-gpu/spec.md"],
+            &["subprojects/fonts/crates/fonts-check/src/rows.rs"],
+            &["tests/measured/av1/codecs/dav1d.toml"],
+            &["subprojects/rust/tests/programs/macros.txt"],
+        ] {
+            assert!(is_one(all), "{all:?}");
+        }
+        for some in [
+            &["specs/026-gpu/spec.md", "docs/open-points.md"][..],
+            &["lean/Web/A.lean", "tests/profiles/rfc9112/a.case"],
+            &["crates/notation/src/web.rs", "tests/forms/a.txt"],
+            &["spec-data/html/2026-07/marks.txt", "docs/disagreements.md"],
+            &[],
+        ] {
+            assert!(!is_one(some), "{some:?}");
+        }
     }
 
     /// spec 006 FR14, FR17: what a theorem ties to what runs counts once `callers` knows it of this commit, and where that is known of another one only, somebody hears it. A commit without Lean ties nothing, and one with the same files is the same.
@@ -1351,6 +1604,11 @@ mod tests {
             0
         );
         assert_eq!(judged(&[("1", &calls, "Write calls")]), 1);
+        for first in
+            ["subprojects/codecs/tests/programs/levels.txt", "subprojects/codecs/tests/sentences/levels.txt"]
+        {
+            assert_eq!(judged(&[("1", &[first], "Bring rows"), ("2", &lean, repair)]), 0, "{first}");
+        }
         // Also when it is about texts of a later step: that nobody has to write a section is no unit of it.
         let before = listing(&["av1:1 a table", "vp8:1 a table", "vp8:2 a table"]);
         let out = "it only introduces, compares or registers";

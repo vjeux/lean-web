@@ -195,11 +195,20 @@ pub fn is_case(path: &str) -> bool {
     matches!(kind(path), Some(Kind::Case | Kind::Calls))
 }
 
+/// Whether a file has the examples of a text's sentences, or how they went the first time: `spec-data/<text>/<version>/examples.txt`.
+pub fn is_of_a_text(path: &str) -> bool {
+    kind(path) == Some(Kind::OfText) || is_first_runs_of_a_text(path)
+}
+
+fn is_first_runs_of_a_text(path: &str) -> bool {
+    layout::inside(path, "spec-data/").is_some_and(|inside| inside.ends_with(&format!("/{FIRST}")))
+}
+
 /// Whether a file has examples of what a text asks for, or says how they went the first time. A case is none of these: it says what somebody does otherwise, and has its row in `docs/disagreements.md`.
 pub fn is_of_examples(path: &str) -> bool {
     !is_case(path) && kind(path).is_some()
         || layout::inside(path, FIRST_OF_ROWS).is_some()
-        || layout::inside(path, "spec-data/").is_some_and(|inside| inside.ends_with(&format!("/{FIRST}")))
+        || is_first_runs_of_a_text(path)
 }
 
 /// What lines and runs call a file: the text, or the name of a file with rows.
