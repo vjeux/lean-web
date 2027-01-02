@@ -5037,6 +5037,11 @@ GLSL_ES_3.00,_4.6.3/2
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;const float a=1.0/3.0;void main(){const float b=2.0/3.0;o=a==b?1:0;}"]}
     text {"out":[0]}
     chromium {"out":[0]}
+GLSL_ES_3.00,_4.6.4/5
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float a=sin(1.0);int b=3;if(a>0.5)b=4;else b=4;o=b;}"]}
+    text {"out":[4]}
+  {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){float a;int b=3;if(a>0.5)b=4;else b=4;o=b;}"]}
+    text {"open":[0],"out":[4]}
 GLSL_ES_3.00,_4.7/3
   {"ask":"compile","stage":"vertex","source":["#version 300 es\nprecision highp float;precision highp int;invariant smooth centroid out highp vec2 a; void main(){}"]}
     text {"compiles":true}
