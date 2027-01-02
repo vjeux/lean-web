@@ -76,10 +76,16 @@ def Meaning.hasNumber (m : Meaning) (light : Rat) : Bool := match m.transfer wit
   | 4 | 5 | 16 | 17 => 0 ≤ light
   | _ => 0 ≤ light && light ≤ 1
 
-/-- `( x )′`, the function of Table E-4. Which one the number 13 has goes by the matrix, too. -/
+/-- Whether the signals of red, green and blue are from 0 to 1, whatever light the function has a number for: but for 11 and 12, and for 13 with a matrix that is not 0, they are. For those of the
+matrices 14 and 15 the text has no range. [H.264: E.2.1/65, 66] -/
+def Meaning.isWithin (m : Meaning) (signal : Interval) : Bool :=
+  m.transfer = 11 || m.transfer = 12 || m.transfer = 13 && m.matrix != 0 || m.matrix = 14 || m.matrix = 15 || 0 ≤ signal.high && signal.low ≤ 1
+
+/-- `( x )′`, the function of Table E-4. Which one the number 13 has goes by the matrix, too. [H.264: 5.7/23/1, 2] -/
 def Meaning.curve? (m : Meaning) : Option Coded := (Curve.ofCode? m.transfer m.matrix).map (.of · digits)
 
-/-- `( x )′` for a number between two bounds: the functions grow. Full light is exactly 1 but in two of them: that of 17 is meant for less light, and the constants of 18 make a number near to it. -/
+/-- `( x )′` for a number between two bounds: the functions grow. Full light is exactly 1 but in two of them: that of 17 is meant for less light, and the constants of 18 make a number near to it.
+[H.264: E.2.1/59, 61 to 63] -/
 def prime (curve : Coded) (x : Interval) : Option Interval :=
   if x.isPoint && x.low = 1 && curve.curve != .hybrid && !(curve.curve matches .power _ 1 | .power _ _) then some (.point 1)
   else do return ⟨(← curve.number x.low.toRat).low, (← curve.number x.high.toRat).high⟩
@@ -87,12 +93,12 @@ def prime (curve : Coded) (x : Interval) : Option Interval :=
 /-- The light that has this number. -/
 def unprime (curve : Coded) (v : Interval) : Option Interval := do return ⟨(← curve.light v.low.toRat).low, (← curve.light v.high.toRat).high⟩
 
-/-- `EL`, `EM` and `ES` from red, green and blue, in parts of 4096: for the matrix 14 (E-4 to E-6), and for 15 (E-7 to E-9). -/
+/-- `EL`, `EM` and `ES` from red, green and blue, in parts of 4096: for the matrix 14 (E-4 to E-6), and for 15 (E-7 to E-9). [H.264: E.2.1/69 to 76] -/
 def cones (matrix : Nat) : Rows :=
   if matrix = 14 then ((1688, 2146, 262), (683, 2951, 462), (99, 309, 3688))
   else ((1747, 2169, 180), (673, 3029, 394), (50, 207, 3839))
 
-/-- The signals of some light: `E′R`, `E′G` and `E′B` (E-1 to E-3), or with the matrices 14 and 15 `E′L`, `E′M` and `E′S` (E-10 to E-12). -/
+/-- The signals of some light: `E′R`, `E′G` and `E′B` (E-1 to E-3), or with the matrices 14 and 15 `E′L`, `E′M` and `E′S` (E-10 to E-12). [H.264: E.2.1/67, 78 to 80] -/
 def signals? (m : Meaning) (curve : Coded) (light : Three) : Option Three :=
   each (prime curve) (if m.matrix = 14 || m.matrix = 15 then (cones m.matrix).apply 4096 light else light)
 
@@ -103,7 +109,7 @@ def light? (m : Meaning) (curve : Coded) (signals : Three) : Option Three := do
 
 /-! ## How much of red and blue is in luma (E-29 to E-34, Table E-5) -/
 
-/-- `KR` and `KB`: those of Table E-5, and for the matrices 12 and 13 those of the primaries. -/
+/-- `KR` and `KB`: those of Table E-5, and for the matrices 12 and 13 those of the primaries. [H.264: E.2.1/118 to 128; E.2.1/202/1 to 8] -/
 def Meaning.weights? (m : Meaning) : Option (Rat × Rat) := match m.matrix with
   | 1 => some (2126 / 10000, 722 / 10000)
   | 4 => some (30 / 100, 11 / 100)
@@ -125,12 +131,12 @@ def Meaning.weights? (m : Meaning) : Option (Rat × Rat) := match m.matrix with
 /-- The bounds of a constant that is made of one number of light (E-62 to E-65). -/
 def ofWeight (curve : Coded) (k : Rat) : Option Interval := curve.number k
 
-/-- `NB`, `PB`, `NR` and `PR` (E-62 to E-65). -/
+/-- `NB`, `PB`, `NR` and `PR` (E-62 to E-65). [H.264: E.2.1/176 to 180] -/
 def constants? (curve : Coded) (kr kb : Rat) : Option (Interval × Interval × Interval × Interval) := do
   let one := Interval.point 1
   return (← ofWeight curve (1 - kb), one.sub (← ofWeight curve kb), ← ofWeight curve (1 - kr), one.sub (← ofWeight curve kr))
 
-/-- A difference over twice the constant for its sign (E-58 to E-61). Where the bounds do not say its sign it is next to 0, and between what comes of both. -/
+/-- A difference over twice the constant for its sign (E-58 to E-61). Where the bounds do not say its sign it is next to 0, and between what comes of both. [H.264: E.2.1/172 to 175] -/
 def part (difference below above : Interval) : Interval :=
   let of (constant : Interval) : Interval := difference.div (digits + 32) ((Interval.point 2).mul constant)
   match difference.less (.point 0) with
@@ -138,13 +144,14 @@ def part (difference below above : Interval) : Interval :=
   | some false => of above
   | none => (of below).hull (of above)
 
-/-- `E′Y`, `E′PB` and `E′PR` from `E′L`, `E′M` and `E′S`, in parts of 4096: E-69 to E-71, E-72 to E-74 where the function is 18, and E-75 to E-77 for the matrix 15. -/
+/-- `E′Y`, `E′PB` and `E′PR` from `E′L`, `E′M` and `E′S`, in parts of 4096: E-69 to E-71, E-72 to E-74 where the function is 18, and E-75 to E-77 for the matrix 15. [H.264: E.2.1/186 to 194,
+197 to 200] -/
 def opponents (m : Meaning) : Rows :=
   if m.matrix = 15 then ((1638, 1638, 820), (18248, -19870, 1622), (3300, 1463, -4763))
   else if m.transfer = 18 then ((2048, 2048, 0), (3625, -7465, 3840), (9500, -9212, -288))
   else ((2048, 2048, 0), (6610, -13613, 7003), (17933, -17390, -543))
 
-/-- `E′Y`, `E′PB` and `E′PR`, for the matrices that have them. -/
+/-- `E′Y`, `E′PB` and `E′PR`, for the matrices that have them. [H.264: E.2.1/131 to 133, 166 to 168, 181 to 184] -/
 def lumaChroma? (m : Meaning) (curve : Coded) (light signals : Three) : Option Three :=
   let (r, g, b) := signals
   match m.matrix with
@@ -184,26 +191,27 @@ def unlumaChroma? (m : Meaning) (curve : Coded) (own : Three) : Option Three :=
 
 /-! ## As samples (E-13 to E-28, E-38 to E-55) -/
 
-/-- `bitDepthRGB` (E-13 to E-15), for the matrices that are made of whole numbers. -/
+/-- `bitDepthRGB` (E-13 to E-15), for the matrices that are made of whole numbers. [H.264: E.2.1/84, 86, 88] -/
 def Meaning.colorDepth (m : Meaning) : Nat := if m.matrix = 16 then m.lumaDepth - 2 else if m.matrix = 17 then m.lumaDepth - 1 else m.lumaDepth
 
 /-- Whether the matrix 8 is the one that comes back exactly, with one bit more for chroma: then its formulas are those of 16 and 17 (E-48 to E-51), and otherwise E-41 to E-43. -/
 def Meaning.isReversible (m : Meaning) : Bool := m.matrix = 16 || m.matrix = 17 || m.matrix = 8 && m.chromaDepth != m.lumaDepth
 
-/-- `R`, `G` or `B`: a signal as a number of the color's depth, without being rounded (E-16, E-20 to E-22, E-26 to E-28). -/
+/-- `R`, `G` or `B`: a signal as a number of the color's depth, without being rounded (E-16, E-20 to E-22, E-26 to E-28). [H.264: E.2.1/90, 98 to 100, 109 to 111] -/
 def scaled (m : Meaning) (signal : Interval) : Interval :=
   let most : Rat := (2 ^ m.colorDepth : Nat) - 1
   let own := if m.isFull then (exact most).mul signal else (exact ((2 : Rat) ^ ((m.colorDepth : Int) - 8))).mul (((exact 219).mul signal).add (exact 16))
   let inside (x : Dyadic) : Dyadic := if x < 0 then 0 else if x.toRat > most then (Real.ofRat 0 most).low else x
   ⟨inside own.low, inside own.high⟩
 
-/-- The samples of luma and chroma for some light: `Y`, `Cb` and `Cr`. None for a matrix that says nothing, for light that the function has no number for, and where the bounds do not say on which
-side of a half a number is. -/
+/-- The samples of luma and chroma for some light: `Y`, `Cb` and `Cr`. None for a matrix that says nothing, for light that the function has no number for or one above 1 where there is none, and where
+the bounds do not say on which side of a half a number is. [H.264: E.2.1/56 to 58, 94 to 96, 105 to 107, 140 to 142, 144 to 146, 156 to 159] -/
 def Meaning.samples? (m : Meaning) (light : Rat × Rat × Rat) : Option (Int × Int × Int) := do
   let curve ← m.curve?
   if !(m.hasNumber light.1 && m.hasNumber light.2.1 && m.hasNumber light.2.2) then none else
   let light : Three := (exact light.1, exact light.2.1, exact light.2.2)
   let signals ← signals? m curve light
+  if !(m.isWithin signals.1 && m.isWithin signals.2.1 && m.isWithin signals.2.2) then none else
   let half : Int := (2 ^ (m.chromaDepth - 1) : Nat)
   let (r, g, b) := (scaled m signals.1, scaled m signals.2.1, scaled m signals.2.2)
   if m.matrix = 0 then
@@ -232,7 +240,8 @@ def Meaning.samples? (m : Meaning) (light : Rat × Rat × Rat) : Option (Int × 
     return (← of m.lumaDepth ((2 ^ m.lumaDepth : Nat) - 1, 0) (luma * 219, luma * 16) y,
             ← of m.chromaDepth (most, half) (chroma * 224, chroma * 128) pb, ← of m.chromaDepth (most, half) (chroma * 224, chroma * 128) pr)
 
-/-- The light that three samples stand for. The functions have no light for some numbers that samples can have, such as those below black: there it is none. -/
+/-- The light that three samples stand for. The functions have no light for some numbers that samples can have, such as those below black: there it is none. [H.264: E.2.1/151 to 154, 162 to
+165] -/
 def Meaning.color? (m : Meaning) (y cb cr : Int) : Option Three := do
   let curve ← m.curve?
   let half : Int := (2 ^ (m.chromaDepth - 1) : Nat)

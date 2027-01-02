@@ -238,6 +238,7 @@ def Between.op : Between → Option Two
   | .bitOr => some .bitOr
   | .real | .and | .or => none
 
+/-- [H.264: 5.5/2, 5, 6; VP9: 4.5/1, 4, 5] -/
 def Assign.op : Assign → Option Two
   | .is => none
   | .plus => some .plus
@@ -406,6 +407,7 @@ def isPrimitive (f : String) : Bool :=
   f ∈ ["read_bit", "get_position", "bit_at", "length", "advance", "without_counts", "show", "Abs", "Min", "Max"]
 
 mutual
+/-- [H.264: 5.5/3, 4; VP9: 4.5/2/1, 2; 4.5/3/1, 2] -/
 def Expr.code (names : Names) (site : Site) : Expr → Make Value
   | .num n => pure (.number (.constant n))
   | .decimal .. => throw "a number with a point, which no process of a decoder has"

@@ -2769,6 +2769,15 @@ The reference is ITU-T H.264, edition of June 2026. It may not be quoted here, s
 - **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris, for what all agree on against the text; for streams the decoders take the place of the browsers, as the coordinator said with it.
 - **Tests**: `zeros_behind_the_last_unit_are_none_of_it`; the suite `codecs/h264` with the 17 streams; the suite `codecs/examples` with `h264/B.1.2/7` and `h264/B.1.2/8` for who holds a stream to its text.
 
+### A power is done before the minus sign in front of it (H.264 §5.8)
+
+- **The reference**: a table with the order of operations has the minus sign of one operand above the power, and the text has many ranges that begin with such a sign and a power of two.
+- **Here** ([h264-minus-before-a-power](docs/spec-issues/h264-minus-before-a-power.md)): the power first, so that these ranges begin below zero. All other rows of the table are as they stand (`Codecs.Notation.Expr.isOrdered`).
+- **Why**: by the table no level at all would be allowed for samples of 9 bits, not even 0.
+- **Who does so**: the JM reference software 19.1 and FFmpeg 9.1, run on Jan 2 2027 on a picture with 9 bits whose levels are the largest and the least one. Both give the samples that we have.
+- **Approval**: vjeux's rule of Jan 1 2027, 23:24 Paris: "we should follow what all the browsers agree on if they do and the spec is wrong". For media the decoders are in the place of the browsers.
+- **Tests**: the examples of §8.5.12.1, unit 5; the suite `codecs/notation`, which asks each tree for the order of its operations.
+
 ### Each loop of a message counts the buffers of its own set (H.264 §D.1.2)
 
 - **The reference**: a message at the start of a period has numbers for the buffers of one set of parameters and then of another. Both loops of its syntax end at the same element, which by then has the count of the set that was read last.

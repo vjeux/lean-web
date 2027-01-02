@@ -152,7 +152,8 @@ fn units_of(text: &text::Text) -> Result<(Vec<Unit>, BTreeMap<String, usize>)> {
                         readings.number(&name).is_some()
                             || lean.hold(
                                 &[marks::Mark::Lean(names.clone())],
-                                &Sentence::of_itself(words, &name, unit.kind != units::Kind::Table),
+                                &Sentence::of_itself(words, &name, unit.kind != units::Kind::Table)
+                                    .of_text(text.spec.input),
                             )
                     }
                     _ => true,

@@ -33,7 +33,7 @@ def headersLinked : Except String Linked := (checked.without isOfProfile).link
 /-- The conditions that a decoder takes no notice of: some flags of a sequence parameter set are reserved and have to be 0, and it ignores what they are (§7.4.2.1.1, 15, 20, 25 and 29).
 How many decisions the bytes of a picture allow is for whoever makes a stream, and one of the ITU's own has more (docs/spec-issues/h264-more-decisions-than-bytes.md). And another one has the order
 counts of other pictures in frames that only stand in for missing ones (docs/spec-issues/h264-frames-that-stand-in.md). A message that is shorter than it says changes no picture, and neither do bytes
-behind what a unit carries (§7.4.1, unit 69; §7.4.2.5, unit 2; §7.4.2.6, unit 2). -/
+behind what a unit carries (§7.4.1, unit 69; §7.4.2.5, unit 2; §7.4.2.6, unit 2). [H.264: 7.4.2.1.1/15, 20, 25, 29] -/
 def ignored : List String :=
   ["7.4.1/69", "7.4.2.1.1/14", "7.4.2.1.1/19", "7.4.2.1.1/24", "7.4.2.1.1/27", "7.4.2.3.1/3", "7.4.2.5/2", "7.4.2.6/2", "7.4.2.10/4", "8.2.1/22"]
 
@@ -41,7 +41,8 @@ def ignored : List String :=
 not wrong by that; and what the parameters beside a sequence say of its colors, its clock and its buffers (§E.1), and what messages say (§D.2), on which no picture depends. -/
 def isOutOfDecoder (place : String) : Bool := isOfProfile place || place.startsWith "D." || place.startsWith "E." || ignored.contains place
 
-/-- The program of a decoder: with what the text asks of streams, but for what a decoder does not ask. -/
+/-- The program of a decoder: with what the text asks of streams, but for what a decoder does not ask. [H.264: A.1/1; A.2.1/14; A.2.1.1/6 to 8; A.2.2/13; A.2.3/11, 12; A.2.4/14, 15;
+A.2.4.1/4 to 8; A.2.4.2/4 to 8; A.2.5/14, 15; A.2.5.1/4 to 8; A.2.6/14, 15; A.2.7/12, 13; A.2.8/11 to 13; A.2.9/11 to 13; A.2.10/11 to 13; A.2.11/7, 8] -/
 def decoderLinked : Except String Linked := (checked.without isOutOfDecoder).link
 
 /-- A NAL unit with what is wrong in it. Where a question of the text fails, it is noted and the unit read again without it, so that everything that is wrong is found. -/

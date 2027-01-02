@@ -84,7 +84,7 @@ def passesOver (s : State) (data : ByteArray) : Bool :=
 def stopped (s : Notation.State) (function : String) : Notation.State := s.stop (.nothing function .skip)
 
 /-- The place in the text whose condition the bytes of a unit do not keep to, from the byte `i` on: they have no start code among them, and nothing that could become one but a byte 3 behind two zeros,
-which has a byte of at most 3 behind it, or none; and the last one is not zero (§7.4.1). -/
+which has a byte of at most 3 behind it, or none; and the last one is not zero (§7.4.1). [H.264: 7.4.1/76 to 79, 81 to 84] -/
 def wrongBytes (data : @& ByteArray) (i : Nat := 0) : Option String :=
   if h : i + 2 < data.size then
     if data[i] == 0 && data[i + 1] == 0 && data[i + 2] ≤ 3 then
@@ -109,7 +109,7 @@ structure Standing where
 deriving Repr, DecidableEq, Inhabited
 
 /-- One unit more, or the place whose condition it does not keep to. A delimiter is the first unit of its access unit; what ends a sequence stands behind a picture, with nothing of the next access
-unit between; and behind the end of the stream there is nothing (§7.4.1.2.2, §7.4.1.2.3). -/
+unit between; and behind the end of the stream there is nothing (§7.4.1.2.2, §7.4.1.2.3). [H.264: 7.4.1/22; 7.4.1.2.3/12, 17; 7.4.1.2.5/24 to 26; 7.4.2.6/1; C/60] -/
 def Standing.next (s : Standing) (type : Nat) : Except String Standing :=
   let isBehind := s.hasPicture && !s.hasBegun
   if s.hasStopped then .error "7.4.1.2.2/9" else
@@ -124,7 +124,7 @@ def Standing.next (s : Standing) (type : Nat) : Except String Standing :=
   | _ => .ok { s with isTooEarly := s.isTooEarly || !isBehind }
 
 /-- Put the parameter sets into effect to which a slice refers, or a picture parameter set alone: first the sequence, for the other one is read by it (§7.4.1.2.1). What
-is shown of the sequence is of its own unit, and of no other. -/
+is shown of the sequence is of its own unit, and of no other. [H.264: 7.4.1.2.1/17] -/
 def activate (l : Linked) (picture : ByteArray) (s : State) : State :=
   match (ask l "sequence_of_picture" picture s.own).bind (s.sequences.lookup ·) with
   | none => { s with own := stopped s.own "pic_parameter_set_rbsp" }
@@ -149,13 +149,20 @@ def messagesOf (l : Linked) (bytes : ByteArray) (s : Notation.State) : List Mess
     | _ => none
   (all, left)
 
+/-- The sequence that a unit of messages puts into effect: a message about a buffering period begins with the number of one (§7.4.1.2.1, unit 17; §D.1.2), and that is the one that is known by it then. None inside where
+no parameter set has come with this number yet, and none at all where no message is about such a period. -/
+def namedBy (l : Linked) (s : State) (bytes : ByteArray) : Option (Option ByteArray) :=
+  (run l "sei_rbsp" [] bytes { s.own with shown := #[] }).shown.toList.findSome? fun (numbers, _) => match numbers with
+    | [0, first, size] => some ((ask l "ue" (bytes.extract first.toNat (first + size).toNat) s.own).bind (s.sequences.lookup ·))
+    | _ => none
+
 /-- How a unit of messages ended: one whose last message goes on behind the bytes that it has says more of them than there are (§7.4.2.3.1, unit 3). -/
 def endedInMessages (s : Notation.State) : Option Notation.State := match s.signal, s.why with
   | .on, _ => none
   | .stopped, .input => some (s.stop (.refused "7.4.2.3.1/3" .skip))
   | _, _ => some s
 
-/-- Read the messages that wait, for the parameter sets of their picture are in effect now. What they leave in the state is theirs alone: it stays as it was. -/
+/-- Read the messages that wait, for the parameter sets of their picture are in effect now. What they leave in the state is theirs alone: it stays as it was. [H.264: 7.4.1.2.1/35] -/
 def hear (l : Linked) (s : State) : State :=
   if s.messages.isEmpty then { s with said := [] } else
     let (said, wrong, own) := s.messages.foldl (init := ([], s.wrong, s.own)) fun (said, wrong, state) bytes =>
@@ -164,7 +171,7 @@ def hear (l : Linked) (s : State) : State :=
       (said ++ own, wrong.orElse fun _ => endedInMessages left, carry l broken left (carry l noted left state))
     { s with messages := [], said, wrong, own }
 
-/-- One NAL unit: what is known behind it, and what it leaves itself. A slice is read up to its data. -/
+/-- One NAL unit: what is known behind it, and what it leaves itself. A slice is read up to its data. [H.264: 8.1/1 to 3; C/20] -/
 def unit (l : Linked) (data : ByteArray) (s : State) : State × Notation.State :=
   let type := (byte data 0).elim 0 (·.toNat % 32)
   let isNone := isPassedOver type || goesWithPrefix s.before type

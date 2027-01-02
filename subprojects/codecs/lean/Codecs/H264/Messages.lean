@@ -105,14 +105,15 @@ structure OfSequence where
   transfer : Option Nat := none
 deriving Repr, DecidableEq, Inhabited
 
-/-- What is known of a sequence behind one message more. -/
+/-- What is known of a sequence behind one message more. [H.264: D.2.29/8; D.2.31/12; D.2.32/4] -/
 def OfSequence.hear (s : OfSequence) : Message → OfSequence
   | .mastering colors white most least => { s with mastering := some (colors, white, most, least) }
   | .light most mean => { s with light := some (most, mean) }
   | .transfer own => { s with transfer := some own }
   | _ => s
 
-/-- The place whose condition a message does not keep to, `isFirst` when its picture begins the sequence: what is said of a sequence is said at its first picture, and no other time otherwise. -/
+/-- The place whose condition a message does not keep to, `isFirst` when its picture begins the sequence: what is said of a sequence is said at its first picture, and no other time otherwise.
+[H.264: 7.4.1.2.2/8] -/
 def OfSequence.wrong (s : OfSequence) (isFirst : Bool) (own : Message) : Option String :=
   let is (isThere isSame : Bool) (first same : String) : Option String := if !isThere && !isFirst then some first else if isThere && !isSame then some same else none
   match own with
@@ -133,7 +134,7 @@ def delaysOf (l : Linked) (s : Notation.State) (delay offset last : String) (isT
   let count := if isThere then ((l.number last s).getD 0).toNat + 1 else 0
   (List.range count).map fun i : Nat => (((l.array delay s).number i).toNat, ((l.array offset s).number i).toNat)
 
-/-- The time with this number of the message that was read last (§D.2.3). -/
+/-- The time with this number of the message that was read last (§D.2.3). [H.264: D.2.3/66, 70, 72, 73, 77] -/
 def clockOf (l : Linked) (s : Notation.State) (i : Nat) : Option ClockTime :=
   let at_ (x : String) : Option Nat := let v := (l.array x s).number i; if v == nothing || v < 0 then none else some v.toNat
   let signed (x : String) : Int := let v := (l.array x s).number i; if v == nothing then 0 else v
@@ -142,7 +143,8 @@ def clockOf (l : Linked) (s : Notation.State) (i : Nat) : Option ClockTime :=
              isInFields := at_ "ClockInFields" == some 1, frames := ← at_ "ClockFrames", seconds := at_ "ClockSeconds", minutes := at_ "ClockMinutes", hours := at_ "ClockHours"
              offset := signed "ClockOffset" }
 
-/-- What the message says that was read last, by its type and its bytes. None when a value is missing that its table has. -/
+/-- What the message says that was read last, by its type and its bytes. None when a value is missing that its table has. [H.264: D.2.2/6, 10, 13, 15; D.2.3/56; D.2.6/2, 4; D.2.7/2, 3;
+D.2.8/6, 10, 30 to 32; D.2.21/13, 17, 18, 35, 36, 38, 39, 41, 42, 44, 45, 54, 65, 67, 86; D.2.29/9 to 12, 14 to 17, 21, 22, 26, 27; D.2.31/13 to 16; D.2.32/6, 7] -/
 def Message.of (l : Linked) (s : Notation.State) (type : Nat) (payload : ByteArray) : Option Message := do
   let number (x : String) : Option Nat := (l.number x s).map (·.toNat)
   let at_ (x : String) (i : Nat) : Nat := ((l.array x s).number i).toNat

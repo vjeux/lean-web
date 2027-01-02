@@ -14,13 +14,13 @@
 3 1-5 reader
 
 # Conventions
-4 1 lean Codecs.Notation.quotient Codecs.Notation.Stmt
+4 1 lean Codecs.Notation.quotient Codecs.Notation.Expr.isOrdered
 4 2 lean Codecs.Notation.sameNumbers Codecs.Notation.Place.put
 4.1 1,3 lean Codecs.Notation.Two.op
 4.1 2 lean Codecs.Notation.Two.op Codecs.Notation.One.op
 4.1 4 lean Codecs.Notation.quotient
 4.1 5 lean Codecs.Notation.remainder
-4.2 1-2 lean Codecs.Notation.Two.op
+4.2 1-2 lean Codecs.Notation.Num.eval
 4.2 3 lean Codecs.Notation.One.op
 4.3 1-6 lean Codecs.Notation.Two.op
 4.4 1 lean Codecs.Notation.andBits
@@ -36,7 +36,8 @@
 4.6 picture-4 uses Min
 4.6 picture-5 uses Max
 4.6 picture-6 uses Round2
-4.7 1-2 lean Codecs.Notation.Routine Codecs.Notation.Stmt
+4.7 1 lean Codecs.Notation.Stmt
+4.7 2 lean Codecs.Notation.Routine Codecs.Notation.Program
 4.7 3-4 lean Codecs.Notation.Constant Codecs.Notation.Table
 4.7 5-6 lean Codecs.Notation.Expr
 4.7 7 lean Codecs.Notation.truth Codecs.Notation.Cmd.run

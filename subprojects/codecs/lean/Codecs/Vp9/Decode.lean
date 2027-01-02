@@ -53,7 +53,7 @@ def start (limits : Limits := {}) : State :=
 def colocated : Nat := 2
 
 /-- What `color_space` and `color_range` say (§7.2.2), by the numbers of ITU-T H.273. BT.601 has two sets of primaries, and the text does not say which: it is read
-as the one for 525 lines. -/
+as the one for 525 lines. [VP9: 7.2.2/note-3/1, 2] -/
 def signals (space range : Int) : Signals :=
   let (primaries, transfer, matrix) : Nat × Nat × Nat := match space with
     | 1 | 3 => (6, 6, 6)
@@ -64,12 +64,12 @@ def signals (space range : Int) : Signals :=
     | _ => (2, 2, 2)
   { primaries, transfer, «matrix» := matrix, isFull := range = 1, chromaPlace := some colocated }
 
-/-- The least and the most value of luma and of chroma when a stream says that its samples do not use all of theirs (§7.2.2). A decoder changes no sample for it. -/
+/-- The least and the most value of luma and of chroma when a stream says that its samples do not use all of theirs (§7.2.2). A decoder changes no sample for it. [VP9: 7.2.2/table-2] -/
 def studio (bitDepth : Nat) : (Nat × Nat) × (Nat × Nat) :=
   let scale := 1 <<< (bitDepth - 8)
   ((16 * scale, 235 * scale), (16 * scale, 240 * scale))
 
-/-- The size at which the frame that was read last wants to be shown (§7.2.4): a hint for who shows it, and no part of decoding. -/
+/-- The size at which the frame that was read last wants to be shown (§7.2.4): a hint for who shows it, and no part of decoding. [VP9: 7.2.4/1/1, 2] -/
 def renderSize (l : Linked) (s : Notation.State) : Option (Nat × Nat) := do
   let number (x : String) := (l.number x s).map (·.toNat)
   if (← number "render_and_frame_size_different") = 1 then return ((← number "render_width_minus_1") + 1, (← number "render_height_minus_1") + 1)
@@ -97,14 +97,14 @@ def frames : List (List Int × List Arr) → List Frame × Bool
       let (all, isMissing) := frames rest
       (f :: all, isMissing)
 
-/-- One frame of so many bytes from here on, with all that is done behind it (§8.1). What it leaves of its bytes is passed over. -/
+/-- One frame of so many bytes from here on, with all that is done behind it (§8.1). What it leaves of its bytes is passed over. [VP9: 7.1/2] -/
 def one (l : Linked) (size : Nat) (s : Notation.State) : Notation.State :=
   if s.signal != .on then s else
     let first := s.position
     let s := l.call "process_8_1" [] ((l.set "Frame_Size" size s).getD s)
     if s.signal = .on then { s with position := first + 8 * size } else s
 
-/-- How many bytes each frame of a chunk has: those that its index says (§B.2.1), or all of them. -/
+/-- How many bytes each frame of a chunk has: those that its index says (§B.2.1), or all of them. [VP9: 7.1/3/1, 2; B.1/1; B.1/2/1, 2; B.3/2; B.4/1] -/
 def sizes (l : Linked) (data : ByteArray) (s : Notation.State) : List Nat :=
   let s := l.call "is_superframe" [data.size] s
   let number (x : String) := ((l.number x s).getD 0).toNat
@@ -118,7 +118,7 @@ def sizes (l : Linked) (data : ByteArray) (s : Notation.State) : List Nat :=
   let s := { s with signal := .on, why := .none, input := data, position := 0, shown := #[] }
   (sizes l data s).foldl (init := s) fun s size => one l size s
 
-/-- Decode a chunk: a frame, or a superframe with several. The state that it gives goes on with the next one. -/
+/-- Decode a chunk: a frame, or a superframe with several. The state that it gives goes on with the next one. [VP9: 7.1/1; 8.1/1; B.3/1] -/
 def decode (data : ByteArray) (s : State) : Decoded (State × List Frame) Error :=
   match linked with
   | .error why => { output := (s, []), used := 0, ended := .unsupported why }

@@ -63,7 +63,7 @@ def stop (s : State) (why : Stop) : State := { s with signal := .stopped, why }
 def bitAt (s : @& State) (n : Nat) : Int :=
   if h : n / 8 < s.input.size then ((s.input[n / 8].toNat >>> (7 - n % 8)) % 2 : Nat) else nothing
 
-/-- The next bit of the input into a variable, the highest of a byte first. -/
+/-- The next bit of the input into a variable, the highest of a byte first. [VP9: 4.8/2/1, 2; 9.1/4/1, 2] -/
 def readBit (s : State) (x : Nat) : State :=
   if h : s.position / 8 < s.input.size then
     let byte := s.input[s.position / 8]

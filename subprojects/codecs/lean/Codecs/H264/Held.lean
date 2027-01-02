@@ -51,6 +51,8 @@ structure Seen where
   /-- How many bits a count of ticks has (§E.2.2). -/
   delayBits : Nat
   messages : List Message
+  /-- The sequence that a message in front of it has put into effect, as `namedBy` has it. -/
+  named : Option (Option ByteArray) := none
   /-- Its macroblocks, and what its level has of them in a second, of slices, and as least compression; none where the level has no limit (§A.3). -/
   blocks : Nat
   level : Nat
@@ -113,7 +115,7 @@ def Seen.buffering (s : Seen) : Option Buffering := s.messages.findSome? fun
   | .buffering own => some own
   | _ => none
 
-/-- A tick of the clock, in seconds (C-1). -/
+/-- A tick of the clock, in seconds (C-1). [H.264: C/82, 85; E.2.1/215, 219] -/
 def Seen.tick (s : Seen) : Option Rat := s.clock.map fun (units, scale) => (units : Rat) / scale
 
 /-! ## Times -/
@@ -130,13 +132,14 @@ structure Times where
   hours : Option Nat := none
 deriving Inhabited
 
-/-- A count of ticks of which only so many of the lowest bits are said (§D.2.3, unit 9), and which grows: the first one from the last one on that has these. -/
+/-- A count of ticks of which only so many of the lowest bits are said (§D.2.3, unit 9), and which grows: the first one from the last one on that has these. [H.264: D.2.3/9] -/
 def growing (bits last said : Nat) : Nat :=
   let own := last / 2 ^ bits * 2 ^ bits + said
   if own < last then own + 2 ^ bits else own
 
 /-- When a picture leaves the buffer of coded pictures (C-7 to C-10), and when it is shown (C-12), with what is known behind it. The first picture with a buffering period begins the count of
-time. None where the messages do not say it. That a picture of a stream with a low delay can be late is not asked, for it goes by when its bits come in (§C.1.1). -/
+time. None where the messages do not say it. That a picture of a stream with a low delay can be late is not asked, for it goes by when its bits come in (§C.1.1). [H.264: C/58, 59; C.1.2/1 to
+4, 6, 7, 10, 11, 15; D.2.2/5; D.2.3/7, 11, 12] -/
 def Times.next (t : Times) (s : Seen) : Option (Rat × Rat) × Times :=
   match s.tick, s.timing with
   | some tick, some (some removal, some output, _) => match t.period, s.buffering with
@@ -150,7 +153,8 @@ def Times.next (t : Times) (s : Seen) : Option (Rat × Rat) × Times :=
     | none, none => (none, t)
   | _, _ => (none, t)
 
-/-- A time of day in units of the clock (D-1), with what the times before it say where it says nothing itself, and what is known behind it. -/
+/-- A time of day in units of the clock (D-1), with what the times before it say where it says nothing itself, and what is known behind it. [H.264: D.2.3/59, 60, 71, 93, 95, 97, 99, 101,
+103, 104, 106] -/
 def Times.stamp (t : Times) (clock : Option (Nat × Nat)) (own : ClockTime) : Option Int × Times :=
   let t := { t with seconds := own.seconds <|> t.seconds, minutes := own.minutes <|> t.minutes, hours := own.hours <|> t.hours }
   let value : Option Int := do
@@ -168,7 +172,7 @@ structure Timed extends Seen where
   counts : Nat
 deriving Inhabited
 
-/-- The pictures of a stream with their times, in the order of the stream. -/
+/-- The pictures of a stream with their times, in the order of the stream. [H.264: A.3/2, 3] -/
 def timed (all : List Seen) : List Timed :=
   let (_, out) := all.foldl (init := (({} : Times), ([] : List Timed))) fun (t, out) s =>
     let (times, t) := t.next s
@@ -192,7 +196,7 @@ def atMost (a b : Option Rat) : Bool := match a, b with
   | _, _ => true
 
 /-- Whether its messages about buffers and times are there, once, and only where the sequence has such (§D.2.2, units 2 and 3; §D.2.3, units 5 and 6), and are of the sequence that is active
-(§D.2.2, unit 7). -/
+(§D.2.2, unit 7). A message about a buffer puts the sequence that it names into effect: that one has to be there before it, and stays what it is up to the picture (§7.4.1.2.1, units 17, 19 and 22). -/
 def Seen.wrongPresence (s : Seen) : Option String :=
   let periods := s.messages.countP (· matches .buffering _)
   let timings := s.messages.countP (· matches .timing ..)
@@ -201,12 +205,15 @@ def Seen.wrongPresence (s : Seen) : Option String :=
     ("D.2.2/2", !s.hasPeriods || periods ≤ 1 && (periods = 1 || !needsPeriod)),
     ("D.2.2/3", s.hasPeriods || periods = 0),
     ("D.2.2/7", s.buffering.all (·.sequence == s.sequenceNumber)),
+    ("7.4.1.2.1/19", s.named != some none),
+    ("7.4.1.2.1/22", s.named.join.all (· == s.sequence)),
     -- The message about the buffer is the first one of all (§7.4.1.2.3, unit 19).
     ("7.4.1.2.3/19", periods = 0 || s.messages.head?.any (· matches .buffering _)),
     ("D.2.3/5", !(s.hasDelays || s.hasShape) || timings = 1),
     ("D.2.3/6", s.hasDelays || s.hasShape || timings = 0)]
 
-/-- Whether a picture can be shown as its message says: as a frame or as this field, with the field first that is earlier, and several times only at a fixed rate (Table D-1). -/
+/-- Whether a picture can be shown as its message says: as a frame or as this field, with the field first that is earlier, and several times only at a fixed rate (Table D-1). [H.264:
+D.2.3/25, 35] -/
 def Seen.fits (s : Seen) (shape : Nat) : Bool := match shape with
   | 0 => !s.isField && s.top == s.bottom
   | 1 => s.isField && !s.isBottom
@@ -243,7 +250,7 @@ def wrongGrain (out : List Timed) : Option String :=
       if grain.period > 1 && !within.any (saysGrain ·.toSeen) && later.length > within.length then some "D.2.21/159" else none
     | _ => none
 
-/-- The least time that a level has for a picture (§A.3, units 4 to 7): that of its macroblocks, and a part of a second for even the smallest. -/
+/-- The least time that a level has for a picture (§A.3, units 4 to 7): that of its macroblocks, and a part of a second for even the smallest. [H.264: A.3/4 to 7] -/
 def Seen.least (s : Seen) : Option Rat := s.blockRate.map fun rate =>
   let part : Rat := if s.level ≥ 60 then 1 / 300 else if s.isField then 1 / 344 else 1 / 172
   max ((s.blocks : Rat) / rate) part
@@ -275,7 +282,7 @@ def Timed.wrongOrder (isShown : Bool) (a b : Timed) : Option String := do
   if first < second || !isShown && a.counts != b.counts then none else
     return if !isShown then "D.2.3/20" else if a.sequences != b.sequences then "D.2.3/17" else if a.number == b.number && !a.isReference then "D.2.3/18" else "D.2.3/19"
 
-/-- By how much the time of a picture is divided to have that of one field or frame (Table E-6). -/
+/-- By how much the time of a picture is divided to have that of one field or frame (Table E-6). [H.264: D.2.3/22; E.2.1/229] -/
 def Seen.divisor (s : Seen) : Option Nat := if !s.hasShape then some (if s.isField then 1 else 2) else match s.shape with
   | some 1 | some 2 => some 1
   | some 0 | some 3 | some 4 => some 2
@@ -285,7 +292,7 @@ def Seen.divisor (s : Seen) : Option Nat := if !s.hasShape then some (if s.isFie
   | _ => none
 
 /-- At a fixed rate the time up to the next picture (C-13) is so many ticks as its fields are (E-78), when the next one is of the same sequence, or of one that has the same rate (§E.2.1, units 223 to
-228); and for each picture there is the least time of its level (§A.3.1, b; §A.3.2, b). -/
+228); and for each picture there is the least time of its level (§A.3.1, b; §A.3.2, b). [H.264: A.3.2/5; E.2.1/221, 223 to 225, 227, 228] -/
 def Timed.wrongDistance (a b : Timed) : Option String :=
   let distance : Option Rat := do return Hrd.shownFor (← a.times).2 (← b.times).2
   let isAsked := a.isFixed && (a.sequences == b.sequences || b.isFixed && a.tick == b.tick)
@@ -294,7 +301,8 @@ def Timed.wrongDistance (a b : Timed) : Option String :=
     ("E.2.1/226", !isAsked || atMost distance fields && atMost fields distance),
     (if a.isOfFirst then "A.3.1/3" else "A.3.2/4", atMost a.least distance)]
 
-/-- Which field was the last one that was shown, behind a picture, where it is known: whether it was the lower one. At a fixed rate the two kinds come by turns (§D.2.3, units 41 to 53). -/
+/-- Which field was the last one that was shown, behind a picture, where it is known: whether it was the lower one. At a fixed rate the two kinds come by turns (§D.2.3, units 41 to 53).
+[H.264: D.2.3/43, 44, 46, 48, 50, 52, 53] -/
 def Seen.lastField (last : Option Bool) (s : Seen) : Except String (Option Bool) :=
   let next (place : String) (isNot now : Bool) : Except String (Option Bool) := if last == some isNot then .error place else .ok (some now)
   if s.isField then next "D.2.3/42" s.isBottom s.isBottom else match s.shape with
@@ -304,7 +312,7 @@ def Seen.lastField (last : Option Bool) (s : Seen) : Except String (Option Bool)
     | some 6 => next "D.2.3/47" true true
     | _ => if s.top < s.bottom then next "D.2.3/49" false true else if s.top > s.bottom then next "D.2.3/51" true false else .ok last
 
-/-- The same over all pictures that are shown. It begins anew with a sequence that is another one than that before it. -/
+/-- The same over all pictures that are shown. It begins anew with a sequence that is another one than that before it. [H.264: D.2.3/36, 38, 39, 41] -/
 def wrongFields (all : List Timed) : Option String :=
   let out := all.foldl (init := (Except.ok (none, none) : Except String (Option Bool × Option ByteArray))) fun own s => do
     let (last, sequence) ← own
@@ -330,7 +338,7 @@ def wrongDrop (s : Seen) (own : ClockTime) (seconds minutes : Option Nat) (befor
   | _ => none
 
 /-- The times of day of a picture: they don't go back from one field of it to the next, nor from the picture that was shown before it, unless a time says that it stands apart; and two fields that were
-taken at two times have two (§D.2.3, units 65, 69 and 76). -/
+taken at two times have two (§D.2.3, units 65, 69 and 76). [H.264: D.2.3/75] -/
 def Timed.wrongStamps (before : Option Timed) (s : Timed) : Option String :=
   let values (own : Timed) : List Int := own.stamps.filterMap (·.2)
   let fields (own : Timed) : List (ClockTime × Option Int) := if own.shape.any fun n => 1 ≤ n && n ≤ 6 then own.stamps else []
@@ -414,20 +422,24 @@ structure Followed where
   count : Nat := 0
   first : Option Nat := none
   firsts : List Nat := []
+  /-- The sequence that a message has named since the last picture began. -/
+  named : Option (Option ByteArray) := none
   /-- The references behind the last picture. -/
   behind : Hrd.References := {}
   /-- The conditions that did not hold, by their numbers, where the program notes them. -/
   broken : List Nat := []
 deriving Inhabited
 
-/-- One unit more: `isNew` when a picture began with it, and `d` is the decoder behind it. A unit belongs to the picture that is there, or to the next one where that has begun (§7.4.1.2.3). -/
+/-- One unit more: `isNew` when a picture began with it, and `d` is the decoder behind it. A unit belongs to the picture that is there, or to the next one where that has begun (§7.4.1.2.3).
+[H.264: 7.4.1.2.3/6; C/22, 87, 88] -/
 def Followed.next (l : Linked) (f : Followed) (data : ByteArray) (d : Decoder) (isNew : Bool) : Followed :=
   let type := (byte data 0).elim 0 (·.toNat % 32)
   let first := if 1 ≤ type && type ≤ 5 then none else f.first <|> if [6, 7, 8, 9, 14, 15, 16, 17, 18].contains type then some f.count else none
-  let f := { f with count := f.count + 1, first, firsts := if isNew then f.first.getD f.count :: f.firsts else f.firsts }
+  let named := f.named <|> if type = 6 then d.own.messages.getLast?.bind (namedBy l d.own) else none
+  let f := { f with count := f.count + 1, first, firsts := if isNew then f.first.getD f.count :: f.firsts else f.firsts, named := if isNew then none else named }
   let isSlice := (type = 1 || type = 2 || type = 5) && d.redundant = 0
   let (slices, bytes) := (if isSlice then 1 else 0, data.size)
-  if isNew then { f with seen := { Seen.of l d.own with slices := f.slices + slices, bytes := f.bytes + bytes } :: f.seen, slices := 0, bytes := 0 }
+  if isNew then { f with seen := { Seen.of l d.own with slices := f.slices + slices, bytes := f.bytes + bytes, named } :: f.seen, slices := 0, bytes := 0 }
   else match f.seen with
     | last :: others =>
       if d.standing.hasBegun || (1 ≤ type && type ≤ 5 && d.last.isNone) then { f with slices := f.slices + slices, bytes := f.bytes + bytes }
@@ -474,7 +486,7 @@ def assuming (l : Linked) (order cycles : Int) (own : List Decoder) : List Decod
   own.map fun d => { d with own.own := let s := (l.set "Assumed_Order" order d.own.own).getD d.own.own; (l.set "Assumed_Cycles" cycles s).getD s }
 
 /-- Where a stream can begin besides its first picture, and what it promises there: for each message about a point of recovery the units from its access unit on, with the parameter sets that came
-before it in front, the number of its picture among those that begin, and its message (§D.2.8, units 2, 8 and 9). -/
+before it in front, the number of its picture among those that begin, and its message (§D.2.8, units 2, 8 and 9). [H.264: D.2.8/2, 8, 9] -/
 def recoveries (l : Linked) (all : List ByteArray) : List (List ByteArray × Nat × Message) :=
   let type (data : ByteArray) : Nat := (byte data 0).elim 0 (·.toNat % 32)
   let (_, out) := all.zipIdx.foldl (init := (({ own := beginning l } : Decoder), ([] : List (List ByteArray × Nat × Message)))) fun (d, out) (data, at_) =>
@@ -491,7 +503,7 @@ def recoveries (l : Linked) (all : List ByteArray) : List (List ByteArray × Nat
   out.reverse
 
 /-- Whether the pictures from the point of recovery on, in the order in which they are shown, are those of the whole stream, where the message promises that: with these counts for the pictures that
-are not there, and with others (§D.2.8, units 11 to 14 and 28). `whole` has the frames of the stream and `seen` its pictures. -/
+are not there, and with others (§D.2.8, units 11 to 14 and 28). `whole` has the frames of the stream and `seen` its pictures. [H.264: D.2.8/12] -/
 def wrongRecovery (l : Linked) (whole : List (Int × Frame)) (seen : List Seen) (own : List ByteArray × Nat × Message) : Option String :=
   let (units, number, message) := own
   match message with
@@ -527,7 +539,7 @@ def brokenBy (all : List ByteArray) (stream : Option ByteArray := none) : Except
   return (own.eraseDups.mergeSort (· ≤ ·), last)
 
 /-- Hold a stream to everything that its text asks of it: how many of its frames are shown, or the first place that it does not keep to, be that of a unit, of a message, of its times or of what it
-promises to who begins in its middle. `stream` is the byte stream that the units are in, when they come in one, and `isOut` says which places are not asked. -/
+promises to who begins in its middle. `stream` is the byte stream that the units are in, when they come in one, and `isOut` says which places are not asked. [H.264: A.3.1/1; A.3.2/2] -/
 def held (l : Linked) (all : List ByteArray) (stream : Option ByteArray := none) (isOut : String → Bool := fun _ => false) : Nat × End Error :=
   let l := l.without isOut
   let hasRecovery := all.any fun data => (byte data 0).any (·.toNat % 32 = 6)
@@ -539,7 +551,7 @@ def held (l : Linked) (all : List ByteArray) (stream : Option ByteArray := none)
     | none, none => .done)
 
 /-- The pictures of a stream with the grain that its messages describe (§D.2.21), for random numbers `noise` of each frame, by its number. A frame for which the text does not say how its grain
-comes to it stays as it is. -/
+comes to it stays as it is. [H.264: D.2.21/4] -/
 def decodeWithGrain (l : Linked) (all : List ByteArray) (noise : Nat → (component block place : Nat) → Rat) : List Frame × End Error :=
   let (frames, f, _, last) := following l all (fun all number frame => (number, frame) :: all) []
   let seen := timed f.seen

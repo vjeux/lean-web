@@ -48,6 +48,7 @@ structure Signals where
   chromaPlaceBelow : Option Nat := none
 deriving Repr, DecidableEq, Inhabited
 
+/-- [VP9: 7.2.2/table-3] -/
 structure Frame where
   /-- How many bits a sample has: one of luma, where chroma has another depth. -/
   bitDepth : Nat

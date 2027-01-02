@@ -198,7 +198,7 @@
 3/10 reader
 3/11 reader
 3/12 reader
-3/13 Codecs.H264.isPassedOver
+3/13 out nothing that a browser or Node does reaches it
 3/14 reader
 3/15 reader
 3/16 reader
@@ -388,7 +388,7 @@
 3/200 reader
 3/201 reader
 3/202 reader
-3/203 Codecs.H264.decodeUnit
+3/203 Codecs.H264.decodeInOrder
 3/204 reader
 3/205 reader
 3/206 reader
@@ -509,7 +509,7 @@
 5.1/1 head
 5.1/2 Codecs.Notation.Two.op
 5.1/3 Codecs.Notation.Two.op, Codecs.Notation.One.op
-5.1/4 Codecs.Notation.Two.op
+5.1/4 Codecs.Notation.Two.op, Codecs.H264.process_8_5_10
 5.1/5 Codecs.Notation.shiftLeft
 5.1/6 Codecs.Notation.shiftLeft
 5.1/7 Codecs.Notation.quotient
@@ -591,11 +591,11 @@
 5.7/35 out nothing that a browser or Node does reaches it
 5.7/36 reader
 5.8/1 head
-5.8/2 Codecs.Notation.Expr
-5.8/3 Codecs.Notation.Expr
-5.8/4 Codecs.Notation.Expr
+5.8/2 Codecs.Notation.Expr.isOrdered, Codecs.Notation.Between.rank, Codecs.Notation.Expr.rank
+5.8/3 Codecs.Notation.Expr.isOrdered, Codecs.Notation.Between.rank, Codecs.Notation.Expr.rank
+5.8/4 Codecs.Notation.Expr.isOrdered, Codecs.Notation.Between.rank, Codecs.Notation.Expr.rank
 5.8/5 reader
-5.8/6 Codecs.Notation.Expr
+5.8/6 Codecs.Notation.Expr.isOrdered, Codecs.Notation.Between.rank, Codecs.Notation.Expr.rank
 5.9/1 reader
 5.9/2 reader
 5.9/3 reader
@@ -981,7 +981,7 @@
 7.4.1/18 Codecs.H264.rbsp
 7.4.1/19 reader
 7.4.1/20 reader
-7.4.1/22 Codecs.H264.isPassedOver
+7.4.1/22 Codecs.H264.Standing.next, Codecs.H264.isPassedOver
 7.4.1/27 Codecs.H264.goesWithPrefix, Codecs.H264.isPassedOver
 7.4.1/28 Codecs.H264.rbsp, Codecs.H264.isPassedOver
 7.4.1/29 Codecs.H264.isPassedOver
@@ -1045,19 +1045,19 @@
 7.4.1.2.1/7 Codecs.H264.activate, Codecs.H264.picture_of_slice, Codecs.H264.State
 7.4.1.2.1/8 Codecs.H264.activate, Codecs.H264.picture_of_slice, Codecs.H264.State
 7.4.1.2.1/9 Codecs.H264.activate, Codecs.H264.picture_of_slice, Codecs.H264.State
-7.4.1.2.1/10 Codecs.H264.decodeUnit
+7.4.1.2.1/10 Codecs.H264.wrongBefore, Codecs.H264.changesPicture
 7.4.1.2.1/11 Codecs.H264.unit, Codecs.H264.put
 7.4.1.2.1/12 reader
 7.4.1.2.1/13 reader
 7.4.1.2.1/14 reader
 7.4.1.2.1/15 Codecs.H264.activate, Codecs.H264.sequence_of_picture, Codecs.H264.State
 7.4.1.2.1/16 Codecs.H264.activate, Codecs.H264.sequence_of_picture, Codecs.H264.State
-7.4.1.2.1/17 Codecs.H264.activate
+7.4.1.2.1/17 Codecs.H264.activate, Codecs.H264.namedBy
 7.4.1.2.1/18 Codecs.H264.activate, Codecs.H264.sequence_of_picture, Codecs.H264.State
-7.4.1.2.1/19 Codecs.H264.activate, Codecs.H264.sequence_of_picture, Codecs.H264.State
+7.4.1.2.1/19 Codecs.H264.activate, Codecs.H264.Seen.wrongPresence
 7.4.1.2.1/20 Codecs.H264.wrongBefore, Codecs.H264.changes
 7.4.1.2.1/21 reader
-7.4.1.2.1/22 Codecs.H264.wrongBefore, Codecs.H264.changes
+7.4.1.2.1/22 Codecs.H264.wrongBefore, Codecs.H264.changes, Codecs.H264.Seen.wrongPresence
 7.4.1.2.1/23 reader
 7.4.1.2.1/24 reader
 7.4.1.2.1/25 Codecs.H264.unit, Codecs.H264.put
@@ -1074,7 +1074,7 @@
 7.4.1.2.2/1 reader
 7.4.1.2.2/2 reader
 7.4.1.2.2/3 reader
-7.4.1.2.2/5 Codecs.H264.Header.differs
+7.4.1.2.2/5 Codecs.H264.decodeInOrder, Codecs.H264.Header.differs
 7.4.1.2.2/7 Codecs.H264.wrongBefore
 7.4.1.2.2/8 Codecs.H264.OfSequence.wrong
 7.4.1.2.2/9 Codecs.H264.Standing.next
@@ -1083,7 +1083,7 @@
 7.4.1.2.3/3 reader
 7.4.1.2.3/4 reader
 7.4.1.2.3/5 reader
-7.4.1.2.3/6 Codecs.H264.foldUnits
+7.4.1.2.3/6 Codecs.H264.Followed.next
 7.4.1.2.3/7 head
 7.4.1.2.3/8 Codecs.H264.endsPicture, Codecs.H264.decodeUnit
 7.4.1.2.3/9 Codecs.H264.decodeUnit, Codecs.H264.Header.differs
@@ -4828,8 +4828,8 @@ E.2.1/61 Codecs.H264.Color.prime, Codecs.H264.Color.signals?
 E.2.1/62 Codecs.H264.Color.prime, Codecs.H264.Color.signals?
 E.2.1/63 Codecs.H264.Color.prime, Codecs.H264.Color.signals?
 E.2.1/64 head
-E.2.1/65 Codecs.H264.Color.Meaning.hasNumber
-E.2.1/66 Codecs.H264.Color.Meaning.hasNumber
+E.2.1/65 Codecs.H264.Color.Meaning.isWithin
+E.2.1/66 Codecs.H264.Color.Meaning.isWithin
 E.2.1/67 Codecs.H264.Color.signals?
 E.2.1/68 head
 E.2.1/69 Codecs.H264.Color.cones

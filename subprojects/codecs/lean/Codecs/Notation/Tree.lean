@@ -33,6 +33,7 @@ inductive Assign where
   | is | plus | minus | times | bitOr | bitAnd | bitXor | left | right
 deriving Repr, DecidableEq
 
+/-- [H.264: 5.9/20, 24, 26, 28; VP9: 4.7/5/1, 2; 4.7/6/1 to 5] -/
 inductive Expr where
   | num (value : Nat)
   /-- A number with a point: `12.5` is 125 with one digit behind it. Only models of decoders have such numbers. -/
@@ -68,6 +69,7 @@ structure Output where
   merged : Bool
 deriving Repr, Inhabited
 
+/-- [H.264: 7.1/6; VP9: 4.7/1/1 to 6] -/
 inductive Stmt where
   /-- Nothing: the `else` that is not there, and a part of the head of a loop that is empty. -/
   | skip
@@ -101,7 +103,7 @@ inductive Stmt where
   | said (place : String) (all : List Stmt)
 deriving Repr, Inhabited
 
-/-- A syntax table, or a function in pseudo-code. -/
+/-- A syntax table, or a function in pseudo-code. [H.264: 5.11/3, 4] -/
 structure Function where
   name : String
   /-- The section of its text. -/
@@ -127,7 +129,7 @@ structure Table where
   values : Values
 deriving Repr, Inhabited
 
-/-- A name for a number, from the table of constants or from one that gives the values of a syntax element their names. -/
+/-- A name for a number, from the table of constants or from one that gives the values of a syntax element their names. [VP9: 4.7/3, 4] -/
 structure Constant where
   name : String
   «section» : String

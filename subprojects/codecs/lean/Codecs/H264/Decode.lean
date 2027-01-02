@@ -37,6 +37,7 @@ structure Header where
   idr : Option Int
 deriving Inhabited
 
+/-- [H.264: 7.4.1.2.4/4] -/
 def Header.of (l : Linked) (s : Notation.State) : Header :=
   let number (x : String) := l.number x s
   let orderKind := number "pic_order_cnt_type"
@@ -48,7 +49,7 @@ def Header.of (l : Linked) (s : Notation.State) : Header :=
   { frame := number "frame_num", parameters := number "pic_parameter_set_id", isField := number "field_pic_flag", isBottom := number "bottom_field_flag"
     reference := number "nal_ref_idc", orderKind, orders, isIdr := number "IdrPicFlag", idr := number "idr_pic_id" }
 
-/-- Whether two slices that follow each other are of two pictures (§7.4.1.2.4). -/
+/-- Whether two slices that follow each other are of two pictures (§7.4.1.2.4). [H.264: 7.4.3/73] -/
 def Header.differs (a b : Header) : Bool :=
   a.frame != b.frame || a.parameters != b.parameters || a.isField != b.isField
     || (a.isBottom.isSome && b.isBottom.isSome && a.isBottom != b.isBottom)
@@ -57,7 +58,7 @@ def Header.differs (a b : Header) : Bool :=
     || a.isIdr != b.isIdr || (a.isIdr == some 1 && b.isIdr == some 1 && a.idr != b.idr)
 
 /-- Whether a unit of this type stands behind the last slice of a picture (§7.4.1.2.3): messages, a delimiter, and the ends of a sequence and of a stream. Parameter sets can stand between
-two slices, too, and there the next slice says whether it is of another picture. -/
+two slices, too, and there the next slice says whether it is of another picture. [H.264: 7.4.1.2.3/18] -/
 def endsPicture (type : Nat) : Bool := type = 6 || 9 ≤ type && type ≤ 11
 
 /-- A slice whose levels are in units of their own (§7.3.2.9), or one that came behind such a slice. -/
@@ -92,7 +93,7 @@ def Decoded.with (first second : Decoded) : Decoded := match first, second with
   | .field true bottom, .field false top => .frame (weave top bottom)
   | _, _ => second
 
-/-- The same with another transfer function where a message prefers one to that of the sequence (§D.2.32, unit 8). -/
+/-- The same with another transfer function where a message prefers one to that of the sequence (§D.2.32, unit 8). [H.264: D.2.32/8] -/
 def Decoded.preferring (transfer : Option Nat) (own : Decoded) : Decoded :=
   let of (f : Frame) : Frame := match transfer with
     | some n => { f with signals := { f.signals with transfer := knownTransfer n } }
@@ -144,7 +145,8 @@ def ended (s : Notation.State) : End Error := match s.signal, s.why with
   | .stopped, .unsupported what => .unsupported what
   | _, _ => .done
 
-/-- What a sequence says of its colors (§E.2.1). A number for the matrix that is reserved says as little as 2 does. Where chroma samples stand is asked for 4:2:0 alone. -/
+/-- What a sequence says of its colors (§E.2.1). A number for the matrix that is reserved says as little as 2 does. Where chroma samples stand is asked for 4:2:0 alone. [H.264: E.2.1/25, 28,
+38, 44, 115] -/
 def colorsSaid (l : Linked) (s : Notation.State) : Option Signals := do
   let number (x : String) := (l.number x s).map (·.toNat)
   let (transfer, matrix) := (← number "transfer_characteristics", ← number "matrix_coefficients")
@@ -155,7 +157,7 @@ def colorsSaid (l : Linked) (s : Notation.State) : Option Signals := do
            chromaPlaceBelow := if bottom == top then none else bottom }
 
 /-- The picture that is decoded, without what is cut off at its edges (§7.4.2.1.1). None when a sample of it was never written. A field has half of the lines, and of those that are cut off. One
-plane of three that are coded apart is at its place among empty ones. -/
+plane of three that are coded apart is at its place among empty ones. [H.264: 7.4.2.1.1/133, 136, 137; C.2.2/20] -/
 def picture (l : Linked) (s : Notation.State) : Option Decoded := do
   let number (x : String) := (l.number x s).map (·.toNat)
   let format ← number "ChromaArrayType"
@@ -259,7 +261,7 @@ def attach (l : Linked) (type before : Nat) (number : Option Int) (part : ByteAr
     else put { own with inter := some part }
 
 /-- The picture that is open, when there is one, goes into the buffer behind its deblocking filter (§8.7), which looks at all of its macroblocks. It comes out when its turn is, or never when
-a later picture says so (§C.4.4). A sample that no macroblock has written is an error, and not a picture less. -/
+a later picture says so (§C.4.4). A sample that no macroblock has written is an error, and not a picture less. [H.264: A.2.8/17; A.2.9/14; A.2.10/14; A.2.11/9] -/
 def close (l : Linked) (d : Decoder) : Decoder × List (Int × Frame) × End Error :=
   -- A picture has each macroblock in all three planes (§6.3).
   if d.last.isNone then (d, [], if d.besides.isSome then .error (.refused "6.3/11") else .done) else
@@ -295,7 +297,7 @@ def isForLater (l : Linked) (s : State) (left : Notation.State) (type : Nat) : B
 
 /-- Which condition on what came before it a slice does not keep to. In the slices of one picture the parameter sets stay what they are, and up to the next IDR picture the sequence does; no
 parameter set says something else under the number of an active one (§7.4.1.2.1); behind the end of a sequence a new one begins (§7.4.1.2.2); behind a slice of a redundant picture there is none
-of the first one; and what fills, and types of units without a meaning, do not stand before a picture (§7.4.1.2.3). -/
+of the first one; and what fills, and types of units without a meaning, do not stand before a picture (§7.4.1.2.3). [H.264: 7.4.2.5/1] -/
 def wrongBefore (d : Decoder) (before : Standing) (s : State) (isNew isIdr : Bool) : Option String :=
   let sequence (s : State) := s.active.map (·.1)
   if !isNew && (d.isPictureChanged || s.active != d.own.active) then some "7.4.1.2.1/10"
@@ -319,7 +321,8 @@ def changes (before s : State) (type : Nat) : Bool := type = 7 && before.active.
 def changesPicture (before s : State) (type : Nat) : Bool := type = 8 && before.active.any fun active => isOtherThan active.2 before.pictures s.pictures
 
 /-- One NAL unit whose place in the order of units is right, and the pictures that come out with it, each by its number: a slice of another picture ends the one before it, and so does a unit that
-stands behind a picture. The slices of a picture can come in any order (§7.4.3); each begins with the macroblock that it names, and one that was there already is refused (`macroblock_layer`). -/
+stands behind a picture. The slices of a picture can come in any order (§7.4.3); each begins with the macroblock that it names, and one that was there already is refused (`macroblock_layer`).
+[H.264: 3/203; 7.4.1.2.2/5] -/
 def decodeInOrder (l : Linked) (data : ByteArray) (before : Standing) (d : Decoder) : Decoder × List (Int × Frame) × End Error :=
   let isNone := passesOver d.own data
   let (s, left) := unit l data d.own
@@ -379,7 +382,7 @@ def decodeInOrder (l : Linked) (data : ByteArray) (before : Standing) (d : Decod
       let own := readSlice l none own
       ({ d with own.own := own }, frames ++ more, ended own)
 
-/-- One NAL unit: its bytes, its place among the others, and what it does there. -/
+/-- One NAL unit: its bytes, its place among the others, and what it does there. [H.264: C.2.2/5] -/
 def decodeUnit (l : Linked) (data : ByteArray) (d : Decoder) : Decoder × List (Int × Frame) × End Error :=
   let wrong (place : String) : Decoder × List (Int × Frame) × End Error :=
     -- The picture before it is given when it is whole.
@@ -420,7 +423,7 @@ def together (run : Decoder → Decoder × List (Int × Frame) × End Error) (al
   (ran.map (·.1), frames, end_)
 
 /-- Something made of the pictures of some NAL units, one after the other as they come out, up to the first unit that does not end well. With the program that has the text's conditions, a stream
-that does not keep to one of them ends there; the pictures before that come out all the same. -/
+that does not keep to one of them ends there; the pictures before that come out all the same. [H.264: 7.4.1.2/4] -/
 def foldUnits {α : Type} (l : Linked) (all : List ByteArray) (give : α → Frame → α) (start : α) : α × End Error :=
   let first := decoders l all
   let (own, waiting, out, end_) := all.foldl (init := (first, first.map fun _ => [], start, (.done : End Error))) fun (own, waiting, out, end_) data =>
@@ -436,7 +439,7 @@ def foldUnits {α : Type} (l : Linked) (all : List ByteArray) (give : α → Fra
 /-- The same of a byte stream (§B). -/
 def foldFrames {α : Type} (l : Linked) (stream : ByteArray) (give : α → Frame → α) (start : α) : α × End Error := foldUnits l (units stream) give start
 
-/-- The pictures of some NAL units, as a file has them that says the length of each, and how they ended. -/
+/-- The pictures of some NAL units, as a file has them that says the length of each, and how they ended. [H.264: C.4/2] -/
 def decodeUnits (l : Linked) (all : List ByteArray) : List Frame × End Error :=
   let (frames, end_) := foldUnits l all (fun all frame => frame :: all) []
   (frames.reverse, end_)

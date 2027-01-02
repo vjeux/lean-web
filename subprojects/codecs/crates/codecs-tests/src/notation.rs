@@ -1,6 +1,7 @@
 //! `codecs/notation`: every function, table and constant that the library has of a text, against the text itself, sign by sign (spec 068 FR21).
 //! The library's Lean is made from the same pages (`codecs-notation`), so what this finds is a part of the way from the page to the program that
-//! loses or changes something. One more case asks for what the library has and the text does not.
+//! loses or changes something. One more case asks for what the library has and the text does not. Signs alone do not say which operation is done first, so each answer says whether
+//! its tree has the order that the text gives them (`Codecs.Notation.Order`).
 //!
 //! Two things may be written in another way: a number (`0x1F` is 31), and a list, which can have a comma behind its last item. A descriptor that the text explains by a
 //! function of its own has that function's name here, `read_literal( 8 )` for `L(8)`.
@@ -38,6 +39,9 @@ impl Suite for Notation {
         if answer["section"] != case.expected["section"] {
             return Verdict::fail("another section");
         }
+        if answer["signs"] == case.expected["signs"] {
+            return Verdict::fail("another order of operations");
+        }
         Verdict::fail("other signs than the text")
     }
 }
@@ -61,7 +65,7 @@ fn of_text(text: &Text) -> Result<Vec<Case>> {
             cases.push(Case {
                 id: format!("{own}/{}/{name}", piece.section),
                 request: json!({ "text": own, kind: name }),
-                expected: json!({ "section": piece.section, "signs": plain(&signs) }),
+                expected: json!({ "section": piece.section, "signs": plain(&signs), "isOrdered": true }),
             });
         }
     }
@@ -73,7 +77,7 @@ fn of_text(text: &Text) -> Result<Vec<Case>> {
         cases.push(Case {
             id: format!("{own}/{section}/{name}"),
             request: json!({ "text": own, "table": name }),
-            expected: json!({ "section": section, "signs": plain(&signs) }),
+            expected: json!({ "section": section, "signs": plain(&signs), "isOrdered": true }),
         });
     }
     for constant in &text.constants {
@@ -83,7 +87,7 @@ fn of_text(text: &Text) -> Result<Vec<Case>> {
         cases.push(Case {
             id: format!("{own}/{}/constants/{}", constant.section, constant.name),
             request: json!({ "text": own, "constant": constant.name }),
-            expected: json!({ "section": constant.section, "signs": plain(&signs) }),
+            expected: json!({ "section": constant.section, "signs": plain(&signs), "isOrdered": true }),
         });
     }
     ensure!(!cases.is_empty(), "nothing in the text of {own}");

@@ -13,44 +13,44 @@ less can be calculated: where that gives this one, the run ends as if nothing we
 which no product of others and no shift gives; AV1's warped prediction does calculate the round numbers beside it (§7.11.3.6). -/
 def nothing : Int := -2147483629
 
-/-- 1 for a condition that holds, 0 for one that does not. -/
+/-- 1 for a condition that holds, 0 for one that does not. [H.264: 5.9/29, 30; VP9: 4.7/7/1, 2] -/
 @[inline] def truth (b : Bool) : Int := if b then 1 else 0
 
 /-! ## Calculations
 
 Bits are those of numbers in two's complement, which go on to the left with their sign. -/
 
-/-- `a & b` -/
+/-- `a & b` [H.264: 5.4/2 to 4; VP9: 4.4/1] -/
 def andBits : Int → Int → Int
   | .ofNat a, .ofNat b => .ofNat (a &&& b)
   | .ofNat a, .negSucc b => .ofNat (a - (a &&& b))
   | .negSucc a, .ofNat b => .ofNat (b - (b &&& a))
   | .negSucc a, .negSucc b => .negSucc (a ||| b)
 
-/-- `a | b`: all but what neither of them has. -/
+/-- `a | b`: all but what neither of them has. [H.264: 5.4/5 to 7; VP9: 4.4/2] -/
 def orBits (a b : Int) : Int := ~~~(andBits (~~~a) (~~~b))
 
-/-- `a ^ b` -/
+/-- `a ^ b` [H.264: 5.4/8 to 10] -/
 def xorBits : Int → Int → Int
   | .ofNat a, .ofNat b => .ofNat (a ^^^ b)
   | .ofNat a, .negSucc b => .negSucc (a ^^^ b)
   | .negSucc a, .ofNat b => .negSucc (a ^^^ b)
   | .negSucc a, .negSucc b => .ofNat (a ^^^ b)
 
-/-- `a << b`; nothing when `b` is below zero, or so large that no text means it. -/
+/-- `a << b`; nothing when `b` is below zero, or so large that no text means it. [H.264: 5.1/5, 6; 5.4/13, 14; VP9: 4.4/5/1 to 3] -/
 def shiftLeft (a b : Int) : Int := match b with
   | .ofNat b => if b ≤ 4096 then a * ((1 <<< b : Nat) : Int) else nothing
   | .negSucc _ => nothing
 
-/-- `a >> b`, which rounds down; nothing when `b` is below zero. -/
+/-- `a >> b`, which rounds down; nothing when `b` is below zero. [H.264: 5.4/11, 12; VP9: 4.4/4/1 to 3] -/
 def shiftRight (a b : Int) : Int := match b with
   | .ofNat b => a >>> b
   | .negSucc _ => nothing
 
-/-- `a / b`, cut towards zero; nothing when `b` is zero. -/
+/-- `a / b`, cut towards zero; nothing when `b` is zero. [H.264: 5.1/7, 8; VP9: 4/1/1, 2; 4.1/4/1, 2] -/
 def quotient (a b : Int) : Int := if b = 0 then nothing else a.tdiv b
 
-/-- `a % b`, which the texts have for positive numbers alone; nothing for others. -/
+/-- `a % b`, which the texts have for positive numbers alone; nothing for others. [H.264: 5.1/14, 15; VP9: 4.1/5] -/
 def remainder (a b : Int) : Int := if a < 0 then nothing else if b ≤ 0 then nothing else a.tmod b
 
 /-! ## Arrays -/

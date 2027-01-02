@@ -22,7 +22,7 @@ open Real (Interval)
 def d65 : Chromaticity := ⟨3127 / 10000, 3290 / 10000⟩
 def illuminantC : Chromaticity := ⟨310 / 1000, 316 / 1000⟩
 
-/-- The chromaticities for a number (Table 2): none for 2, which says nothing, and for those that are reserved. -/
+/-- The chromaticities for a number (Table 2): none for 2, which says nothing, and for those that are reserved. [H.264: E.2.1/30/1 to 3] -/
 def Primaries.ofCode? (number : Nat) : Option Primaries := match number with
   | 1 => some { white := d65, green := ⟨300 / 1000, 600 / 1000⟩, blue := ⟨150 / 1000, 60 / 1000⟩, red := ⟨640 / 1000, 330 / 1000⟩ }
   | 4 => some { white := illuminantC, green := ⟨21 / 100, 71 / 100⟩, blue := ⟨14 / 100, 8 / 100⟩, red := ⟨67 / 100, 33 / 100⟩ }
@@ -142,7 +142,8 @@ inductive Curve where
   | hybrid
 deriving Repr, DecidableEq, Inhabited
 
-/-- The function for a number (Table 3): none for 2, which says nothing, and for those that are reserved. The number 13 has two, and the one for all other matrices than 0 goes below 0. -/
+/-- The function for a number (Table 3): none for 2, which says nothing, and for those that are reserved. The number 13 has two, and the one for all other matrices than 0 goes below 0.
+[H.264: E.2.1/31; E.2.1/41/1, 2] -/
 def Curve.ofCode? (number : Nat) (matrix : Nat := 0) : Option Curve := match number with
   | 1 | 6 | 14 | 15 => some (.line (45 / 10) (45 / 100))
   | 4 => some (.power (22 / 10))
@@ -199,7 +200,8 @@ def power (p : Nat) (x : Interval) (y : Rat) : Option Interval :=
     let at_ (x : Dyadic) : Option Interval := if x = 0 then some (.point 0) else (Interval.pow p (.point x) y).map (·.round (p + 32))
     if x.isPoint then at_ x.low else do return ⟨(← at_ x.low).low, (← at_ x.high).high⟩
 
-/-- Where a line and a power meet: `β` is where `slope * β ^ (1 - exponent) = α * exponent`. The left side is below the right one for all smaller numbers, so halving finds it. -/
+/-- Where a line and a power meet: `β` is where `slope * β ^ (1 - exponent) = α * exponent`. The left side is below the right one for all smaller numbers, so halving finds it. [H.264:
+E.2.1/32] -/
 def joint (p : Nat) (slope exponent : Rat) : Interval :=
   let isBelow (b : Dyadic) : Option Bool := do ((Real.ofRat p slope).mul (← power p (.point b) (1 - exponent))).less ((Curve.alphaOf p slope exponent (.point b)).mul (Real.ofRat p exponent))
   let rec go : (fuel : Nat) → (low high : Dyadic) → Interval
@@ -361,7 +363,8 @@ end Coding
 
 /-! ## The place of chroma (8.7) -/
 
-/-- Where the middle of the first sample of chroma is in a picture with a quarter as many of them, from the middle of the first pixel on: across and down, in pixels (Table 8). -/
+/-- Where the middle of the first sample of chroma is in a picture with a quarter as many of them, from the middle of the first pixel on: across and down, in pixels (Table 8). [H.264:
+E.2.1/213] -/
 def chromaPlace? (number : Nat) : Option (Rat × Rat) := match number with
   | 0 => some (0, 1 / 2)
   | 1 => some (1 / 2, 1 / 2)

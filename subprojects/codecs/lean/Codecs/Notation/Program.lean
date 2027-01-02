@@ -21,7 +21,7 @@ structure Parameter extends Variable where
   isReference : Bool := false
 deriving Repr, Inhabited
 
-/-- A function that can run, or a process that its text describes in words. -/
+/-- A function that can run, or a process that its text describes in words. [H.264: 5.9/5 to 9; 5.11/5 to 9; VP9: 4.7/2/1 to 5] -/
 structure Routine where
   function : Function
   parameters : List Parameter

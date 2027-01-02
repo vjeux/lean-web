@@ -46,6 +46,13 @@ def whole_numbers_come_back : Bool :=
     (m.color? y cb cr).any fun (r, g, b) => m.samples? (middle r, middle g, middle b) == some (y, cb, cr)
 #guard whole_numbers_come_back
 
+/-- spec 068 FR9, FR14: where a function has a number above 1 for light above full, there are samples only when the signals may be above 1: with the matrices 14 and 15, and not for red, green and blue
+themselves (H.264 units E.2.1/65 and 66). The function of cinemas reaches 1 at 52.37 parts of 48. -/
+def signals_end_at_one : Bool :=
+  let of (transfer matrix : Nat) (light : Rat) := (({ lumaDepth := 10, chromaDepth := 10, isFull := true, primaries := 9, transfer, matrix } : Meaning).samples? (light, 1 / 2, 1 / 2)).isSome
+  of 16 0 1 && !of 16 0 (101 / 100) && !of 16 9 (101 / 100) && of 16 14 (101 / 100) && of 17 0 (109 / 100) && !of 17 0 (110 / 100) && of 11 0 (101 / 100) && !of 4 0 (101 / 100)
+#guard signals_end_at_one
+
 /-- spec 068 FR9, FR14: a function has numbers for the light that Table E-4 gives it: below none and above full light some have one, and others have none. -/
 def light_outside_has_its_number : Bool :=
   let of (transfer matrix : Nat) (light : Rat) := ({ lumaDepth := 10, chromaDepth := 10, isFull := false, primaries := 1, transfer, matrix } : Meaning).hasNumber light

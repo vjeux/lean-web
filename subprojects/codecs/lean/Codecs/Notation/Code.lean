@@ -27,12 +27,14 @@ inductive Two where
   | min | max
 deriving Repr, DecidableEq
 
+/-- [H.264: 5.2/5; VP9: 4.2/3; 4.4/3] -/
 @[inline] def One.op : One → Int → Int
   | .minus, a => - a
   | .not, a => truth (a == 0)
   | .flip, a => ~~~ a
   | .abs, a => if a < 0 then - a else a
 
+/-- [H.264: 5.1/2, 3; 5.3/2 to 7; VP9: 4.1/1 to 3; 4.3/1 to 6] -/
 @[inline] def Two.op : Two → Int → Int → Int
   | .times, a, b => a * b
   | .over, a, b => quotient a b
@@ -115,7 +117,7 @@ end
 instance : Inhabited Num := ⟨.constant 0⟩
 instance : Inhabited Ref := ⟨.own 0⟩
 
-/-- Whether two arrays have the same numbers; nothing when one of them lacks one. -/
+/-- Whether two arrays have the same numbers; nothing when one of them lacks one. [VP9: 4/2/1 to 5] -/
 def sameNumbers (a b : Arr) : Int :=
   let (low, items, _) := a.allNumbers
   let (other, others, _) := b.allNumbers
@@ -123,6 +125,7 @@ def sameNumbers (a b : Arr) : Int :=
   else truth (low == other && items == others)
 
 mutual
+/-- [H.264: 5.2/2, 3, 6; VP9: 4.2/1, 2] -/
 def Num.eval (s : @& State) : (@& Num) → Int
   | .constant n => n
   | .own x => if h : x < s.numbers.size then s.numbers[x] else nothing

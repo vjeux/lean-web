@@ -56,7 +56,7 @@ def withoutZeros (data : @& ByteArray) (first : Nat) : (last : Nat) → Nat
   | last + 1 => if first ≤ last && byte data last == some 0 then withoutZeros data first last else last + 1
 
 /-- The steps of §B.2, again and again until the stream ends (unit 5): where each NAL unit is, from `i` on, which is the first byte of the stream at the beginning (unit 3). Behind a unit the process
-goes on at its end, as many bytes further as the unit has (unit 16). What stands before the first one, and zeros between two, belong to none (§B.1.1). -/
+goes on at its end, as many bytes further as the unit has (unit 16). What stands before the first one, and zeros between two, belong to none (§B.1.1). [H.264: B/7, 8] -/
 def places (data : @& ByteArray) (i : Nat := 0) : List Place :=
   match _h : startOf data i with
   | none => []
@@ -84,7 +84,7 @@ def areZeros (data : @& ByteArray) (i to : Nat) : Bool := (List.range (to - i)).
 
 /-- The first sentence that a byte stream does not keep to, but for those that are not asked. What stands before the first start code, `leading_zero_8bits`, and behind each unit, `trailing_zero_8bits`,
 is zero (units 3 and 11). And `zero_byte` is there before the start code of a parameter set (unit 7) and of the first unit of an access unit (unit 8): `isFirst` says which units these are, by their
-numbers. -/
+numbers. [H.264: B.1.2/6] -/
 def wrongAround (data : ByteArray) (isFirst : Nat → Bool) (isAsked : String → Bool) : Option String :=
   let all := places data
   let codes := all.map (·.first - 3) ++ [data.size]
