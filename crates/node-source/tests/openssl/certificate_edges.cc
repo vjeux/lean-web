@@ -335,6 +335,25 @@ void Encodings() {
   }
 }
 
+// Octets that are said to be bits: nobody has said how many of the last octet count, so the zeros at the end don't (X.690, 11.2.2).
+void Bits() {
+  X509_ALGOR* algorithm = X509_ALGOR_new();
+  N(X509_ALGOR_set0(algorithm, OBJ_nid2obj(NID_sha256), V_ASN1_NULL, nullptr));
+  ASN1_STRING* octets = ASN1_item_pack(algorithm, ASN1_ITEM_rptr(X509_ALGOR), nullptr);
+  ASN1_TYPE* any = ASN1_TYPE_new();
+  N(ASN1_TYPE_set1(any, V_ASN1_BIT_STRING, octets));
+  Line();
+  unsigned char encoded[40];
+  unsigned char* p = encoded;
+  N(i2d_ASN1_TYPE(any, &p));
+  Bytes(encoded, p - encoded);
+  Line();
+  End();
+  ASN1_TYPE_free(any);
+  ASN1_STRING_free(octets);
+  X509_ALGOR_free(algorithm);
+}
+
 // A string in pieces seven deep, of which RFC 5280 says nothing, in a certificate without an algorithm for its signature: it is none, and which error comes first says how deep the release looks.
 void Deep() {
   for (const char* value : {"2c0f240d240b2409240724052403040178", "2c0d240b2409240724052403040178"}) {
@@ -508,4 +527,5 @@ void calls() {
   Nameless();
   Unusual();
   Deep();
+  Bits();
 }
