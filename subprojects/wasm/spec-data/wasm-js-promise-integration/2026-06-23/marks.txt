@@ -208,7 +208,7 @@ Overview:_Examples,_Supporting_Responsive_Applications_with_Reentrancy/9 reader
 Overview:_Examples,_Supporting_Responsive_Applications_with_Reentrancy/10 reader
 Overview:_Examples,_Supporting_Responsive_Applications_with_Reentrancy/11 reader
 Overview:_Examples,_Supporting_Responsive_Applications_with_Reentrancy/12 reader
-Overview:_Specification,_WebIDL_Interface/1 text wasm-js-api#webassembly-namespace
+Overview:_Specification,_WebIDL_Interface/1 text wasm-js-api#webassembly-namespace; Web.Gen.WasmJsApi.R20261211.Declared.declarations
 Overview:_Specification,_WebIDL_Interface/2 reader
 Overview:_Specification,_WebIDL_Interface/3 text wasm-js-api#webassembly-namespace
 Overview:_Specification,_WebIDL_Interface/4 text wasm-js-api#webassembly-namespace
@@ -335,7 +335,7 @@ js-api/index:_The_WebAssembly_Namespace,_JavaScript_Promise_Integration/10 text 
 js-api/index:_The_WebAssembly_Namespace,_JavaScript_Promise_Integration/11 text wasm-js-api#object-caches; text wasm-js-api#create-a-host-function
 js-api/index:_The_WebAssembly_Namespace,_JavaScript_Promise_Integration/12 text wasm-js-api#object-caches; text wasm-js-api#create-a-host-function
 js-api/index:_The_WebAssembly_Namespace,_JavaScript_Promise_Integration/13 text wasm-js-api#object-caches
-js-api/index:_The_WebAssembly_Namespace,_JavaScript_Promise_Integration/14 text wasm-js-api#webassembly-namespace
+js-api/index:_The_WebAssembly_Namespace,_JavaScript_Promise_Integration/14 text wasm-js-api#webassembly-namespace; Web.Gen.WasmJsApi.R20261211.Declared.declarations
 js-api/index:_The_WebAssembly_Namespace,_JavaScript_Promise_Integration/15 text wasm-js-api#webassembly-namespace
 js-api/index:_The_WebAssembly_Namespace,_JavaScript_Promise_Integration/16 text wasm-js-api#call-an-exported-function; issue wasm-js-promise-integration
 js-api/index:_The_WebAssembly_Namespace,_JavaScript_Promise_Integration/17 text wasm-js-api#call-an-exported-function; issue wasm-js-promise-integration

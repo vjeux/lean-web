@@ -145,31 +145,40 @@ def ClosedPrincipalForwardTypes : Prop := ∀ C is t_1s xs t_2s, Spec.Instrs_ok 
   Valid C is ⟨⟨none, t_1s.map .given⟩, xs, ⟨var, ts.map .given⟩⟩ ∧ ∀ t'_2s, Spec.Instrs_ok C is ⟨t_1s, xs, t'_2s⟩ →
     ∃ (σ : Substitution) (us : List ValType), ((⟨var, ts.map .given⟩ : OpenResultType).subst σ).closed? = some us ∧ Spec.Resulttype_sub C us t'_2s
 
-/-- "**Theorem (Greatest Lower Bounds for Value Types).** For any two value types `t_1` and `t_2` that are valid, there exists a valid value type `t` that is a subtype of both, such that *every* valid value type `t'` that also is a subtype of both is a
-subtype of `t`." -/
+/-- What the theorem on greatest lower bounds says of `t`: it is valid, a subtype of both, and every valid value type that is one is a subtype of it. -/
 def GreatestLowerBound (C : Context) (t_1 t_2 t : ValType) : Prop := Spec.Valtype_ok C t ∧ Spec.Valtype_sub C t t_1 ∧ Spec.Valtype_sub C t t_2 ∧
   ∀ t', Spec.Valtype_ok C t' → Spec.Valtype_sub C t' t_1 → Spec.Valtype_sub C t' t_2 → Spec.Valtype_sub C t' t
 
+/-- "**Theorem (Greatest Lower Bounds for Value Types).** For any two value types … there exists a valid value type … that is a subtype of both … such that *every* valid value type … that also is a subtype of both … is a subtype of …" The context is
+valid, as the appendix has it of what it speaks of. -/
 def GreatestLowerBounds : Prop := ∀ C t_1 t_2, Spec.Context_ok C → Spec.Valtype_ok C t_1 → Spec.Valtype_ok C t_2 → ∃ t, GreatestLowerBound C t_1 t_2 t
 
-/-- "**Theorem (Conditional Least Upper Bounds for Value Types).** Any two value types `t_1` and `t_2` that are valid either have no common supertype, or there exists a valid value type `t` that is a supertype of both, such that *every* valid value type
-`t'` that also is a supertype of both is a supertype of `t`." -/
+/-- What the theorem on least upper bounds says of `t`: it is valid, a supertype of both, and every valid value type that is one is a supertype of it. -/
 def LeastUpperBound (C : Context) (t_1 t_2 t : ValType) : Prop := Spec.Valtype_ok C t ∧ Spec.Valtype_sub C t_1 t ∧ Spec.Valtype_sub C t_2 t ∧
   ∀ t', Spec.Valtype_ok C t' → Spec.Valtype_sub C t_1 t' → Spec.Valtype_sub C t_2 t' → Spec.Valtype_sub C t t'
 
+/-- "**Theorem (Conditional Least Upper Bounds for Value Types).** Any two value types … either have no common supertype, or there exists a valid value type … that is a supertype of both … such that *every* valid value type … that also is a supertype of
+both … is a supertype of …" -/
 def ConditionalLeastUpperBounds : Prop := ∀ C t_1 t_2, Spec.Context_ok C → Spec.Valtype_ok C t_1 → Spec.Valtype_ok C t_2 →
   (¬∃ t, Spec.Valtype_ok C t ∧ Spec.Valtype_sub C t_1 t ∧ Spec.Valtype_sub C t_2 t) ∨ ∃ t, LeastUpperBound C t_1 t_2 t
 
-/-- "**Corollary (Type Lattice).** Assuming the addition of a provisional top type, value types form a lattice with respect to their subtype relation": with `none` for the top, any two have both bounds. -/
-def TypeLattice : Prop := ∀ C t_1 t_2, Spec.Context_ok C → Spec.Valtype_ok C t_1 → Spec.Valtype_ok C t_2 →
-  (∃ t, GreatestLowerBound C t_1 t_2 t) ∧ ∃ t? : Option ValType, match t? with
-    | some t => LeastUpperBound C t_1 t_2 t
-    | none => ¬∃ t, Spec.Valtype_ok C t ∧ Spec.Valtype_sub C t_1 t ∧ Spec.Valtype_sub C t_2 t
+/-- The value types with a provisional top type, which is `none`: all are below it, and it is below itself alone. -/
+def BelowWithTop (C : Context) : Option ValType → Option ValType → Prop
+  | _, none => True
+  | none, some _ => False
+  | some t_1, some t_2 => Spec.Valtype_sub C t_1 t_2
+
+/-- "**Corollary (Type Lattice).** Assuming the addition of a provisional top type, … form a lattice with respect to their …" subtype relation: that is an order, and in it any two have a greatest lower bound and a least upper bound. Two types that are
+below each other need not be written alike, as two indices of one definition are not, so it is an order of types up to that (`wasm-words-beside-rules`). -/
+def TypeLattice : Prop := ∀ C, Spec.Context_ok C → ∀ Ok : Option ValType → Prop, (Ok = fun t? => ∀ t, t? = some t → Spec.Valtype_ok C t) →
+  (∀ a, Ok a → BelowWithTop C a a) ∧ (∀ a b c, Ok a → Ok b → Ok c → BelowWithTop C a b → BelowWithTop C b c → BelowWithTop C a c) ∧
+  (∀ a b, Ok a → Ok b → ∃ m, Ok m ∧ BelowWithTop C m a ∧ BelowWithTop C m b ∧ ∀ d, Ok d → BelowWithTop C d a → BelowWithTop C d b → BelowWithTop C d m) ∧
+  ∀ a b, Ok a → Ok b → ∃ j, Ok j ∧ BelowWithTop C a j ∧ BelowWithTop C b j ∧ ∀ d, Ok d → BelowWithTop C a d → BelowWithTop C b d → BelowWithTop C j d
 
 /-- `BOT` and `REF BOT`, which are below types of every hierarchy. -/
 def IsBottom (t : ValType) : Prop := t = .BOT ∨ ∃ null?, t = .REF null? .BOT
 
-/-- "**Theorem (Disjoint Subtype Hierarchies).** The greatest lower bound of two value types is `BOT` or `REF BOT` if and only if they do not have a least upper bound." It has to be about other types than these two: `BOT` and
+/-- "**Theorem (Disjoint Subtype Hierarchies).** The greatest lower bound of two … is … or … if and only if they do not have a least upper bound." The two are `BOT` and `REF BOT`. It has to be about other types than these two: `BOT` and
 `I32` have the lower bound `BOT` and the upper bound `I32` (`wasm-words-beside-rules`). -/
 def DisjointHierarchies : Prop := ∀ C t_1 t_2, Spec.Context_ok C → Spec.Valtype_ok C t_1 → Spec.Valtype_ok C t_2 → ¬IsBottom t_1 → ¬IsBottom t_2 →
   ((∃ null?, GreatestLowerBound C t_1 t_2 (.REF null? .BOT)) ∨ GreatestLowerBound C t_1 t_2 .BOT ↔ ¬∃ t, LeastUpperBound C t_1 t_2 t)

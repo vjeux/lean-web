@@ -376,10 +376,6 @@
     "Try instantiating the module in the store with external addresses as imports",
     "Try invoking the function in the store with values as arguments",
 ]
-"subprojects/wasm/lean/Wasm/Lattice.lean" = [
-    "**Theorem (Conditional Least Upper Bounds for Value Types).** Any two value types `t_1` and `t_2` that are valid either have no common supertype, or there exists a valid value type `t` that is a supertype of both, such that *every* valid value type `t'` that also is a supertype of both is a supertype of `t`.",
-    "**Theorem (Greatest Lower Bounds for Value Types).** For any two value types `t_1` and `t_2` that are valid, there exists a valid value type `t` that is a subtype of both, such that *every* valid value type `t'` that also is a subtype of both is a subtype of `t`.",
-]
 "subprojects/wasm/lean/Wasm/Numbers.lean" = [
     "A *limit* number is a positive or negative number whose magnitude is the smallest power of 2 that is not exactly representable.",
 ]
@@ -390,9 +386,7 @@
     "**Corollary (Soundness).** If a configuration `S;T` is valid, then it either diverges or takes a finite number of steps to reach a terminal configuration `S';T'` that is valid with the same result type and where `S'` is an extension of `S`.",
     "**Theorem (Closed Principal Forward Types).** If closed input type `[t_1*]` is given and the instruction sequence is valid with instruction type `[t_1*] →_x* [t_2*]`, then it is also valid with instruction type `[t_1*] →_x* [α_valtype* t*]`, where all `t*` are closed, such that for *every* closed result type `[t'_2*]` with which it is valid, there exists a substitution `σ`, such that `[t'_2*] = [σ(α_valtype*) t*]`.",
     "**Theorem (Composition).** If two instruction sequences are valid with types `[t_1*] →_x_1* [t*]` and `[t*] →_x_2* [t_2*]`, respectively, then the concatenated instruction sequence is valid with type `[t_1*] →_x_1*x_2* [t_2*]`.",
-    "**Theorem (Conditional Least Upper Bounds for Value Types).** Any two value types `t_1` and `t_2` that are valid either have no common supertype, or there exists a valid value type `t` that is a supertype of both, such that *every* valid value type `t'` that also is a supertype of both is a supertype of `t`.",
     "**Theorem (Decomposition).** If an instruction sequence that is valid with type `[t_1*] →_x* [t_2*]` is split into two instruction sequences at any point, then these are separately valid with some types `[t_1*] →_x_1* [t*]` and `[t*] →_x_2* [t_2*]`, respectively, where `x* = x_1* x_2*`.",
-    "**Theorem (Greatest Lower Bounds for Value Types).** For any two value types `t_1` and `t_2` that are valid, there exists a valid value type `t` that is a subtype of both, such that *every* valid value type `t'` that also is a subtype of both is a subtype of `t`.",
     "**Theorem (Principal Types).** If an instruction sequence is valid with some closed instruction type, then it is also valid with a possibly open instruction type `instrtype_min`, such that for *every* closed type `instrtype'` with which it is valid, there exists a substitution `σ`, such that `σ(instrtype_min)` is a subtype of `instrtype'`.",
     "**Theorem (Progress).** If a configuration `S;T` is valid, then either it is terminal, or it can step to some configuration `S';T'`.",
 ]

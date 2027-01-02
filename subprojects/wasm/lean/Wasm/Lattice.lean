@@ -473,21 +473,62 @@ theorem least_upper_bound (v : ValidTypes C) {a b : ValType} (ha : Spec.Valtype_
     · exact absurd h zb
     · subst h; exact ⟨b, ha, val_refl, val_refl, fun _ _ h _ => h⟩
 
-/-- spec 016 FR16: "**Theorem (Greatest Lower Bounds for Value Types).** For any two value types `t_1` and `t_2` that are valid, there exists a valid value type `t` that is a subtype of both, such that *every* valid value type `t'` that also is a subtype
-of both is a subtype of `t`." (`appendix/properties`) -/
+/-- spec 016 FR16: "**Theorem (Greatest Lower Bounds for Value Types).** For any two value types … there exists a valid value type … that is a subtype of both … such that *every* valid value type … that also is a subtype of both … is a subtype of …"
+(`appendix/properties`) -/
 theorem greatestLowerBounds : GreatestLowerBounds := fun _ _ _ ok => greatest_lower_bound (validTypes ok)
 
-/-- spec 016 FR16: "**Theorem (Conditional Least Upper Bounds for Value Types).** Any two value types `t_1` and `t_2` that are valid either have no common supertype, or there exists a valid value type `t` that is a supertype of both, such that *every*
-valid value type `t'` that also is a supertype of both is a supertype of `t`." (`appendix/properties`) -/
+/-- spec 016 FR16: "**Theorem (Conditional Least Upper Bounds for Value Types).** Any two value types … either have no common supertype, or there exists a valid value type … that is a supertype of both … such that *every* valid value type … that also is
+a supertype of both … is a supertype of …" (`appendix/properties`) -/
 theorem conditionalLeastUpperBounds : ConditionalLeastUpperBounds := fun _ _ _ ok ha hb =>
   (Classical.em _).symm.imp id (least_upper_bound (validTypes ok) ha hb)
 
-/-- spec 016 FR16: "**Corollary (Type Lattice).** Assuming the addition of a provisional top type, value types form a lattice with respect to their subtype relation." (`appendix/properties`) -/
-theorem typeLattice : TypeLattice := fun C a b ok ha hb => by
-  refine ⟨greatestLowerBounds C a b ok ha hb, ?_⟩
-  rcases conditionalLeastUpperBounds C a b ok ha hb with h | ⟨t, h⟩
-  · exact ⟨none, h⟩
-  · exact ⟨some t, h⟩
+/-- A valid type between two can be left out. -/
+theorem val_trans {a b c : ValType} (ok : Spec.Valtype_ok C b) (h : Spec.Valtype_sub C a b) (k : Spec.Valtype_sub C b c) : Spec.Valtype_sub C a c := by
+  rcases val_cases.mp h with rfl | ⟨rfl, _⟩ | ⟨n, x, n', y, rfl, rfl, l, s⟩
+  · exact .bot
+  · exact k
+  · obtain ⟨m, z, rfl, l', s'⟩ := above_ref k
+    exact val_cases.mpr (.inr (.inr ⟨_, _, _, _, rfl, rfl, by rcases l with l | l; exact .inl l; exact .inr (l'.resolve_left l), .trans (ref_ok.mp ok) s s'⟩))
+
+/-- spec 016 FR16: "**Corollary (Type Lattice).** Assuming the addition of a provisional top type, … form a lattice with respect to their …" subtype relation (`appendix/properties`). -/
+theorem typeLattice : TypeLattice := fun C ok Ok hOk => by
+  subst hOk
+  refine ⟨fun a _ => ?_, fun a b c _ hb _ h k => ?_, fun a b ha hb => ?_, fun a b ha hb => ?_⟩
+  · cases a with
+    | none => trivial
+    | some t => exact val_refl
+  · cases c with
+    | none => cases a <;> trivial
+    | some c => cases b with
+      | none => cases k
+      | some b => cases a with
+        | none => cases h
+        | some a => exact val_trans (hb b rfl) h k
+  · -- The top is above all, so the other one is the bound.
+    cases a with
+    | none => exact ⟨b, hb, by cases b <;> trivial, by cases b with | none => trivial | some t => exact val_refl, fun _ _ _ h => h⟩
+    | some a => cases b with
+      | none => exact ⟨some a, ha, val_refl, trivial, fun _ _ h _ => h⟩
+      | some b =>
+        obtain ⟨t, o, l, l', most⟩ := greatestLowerBounds C a b ok (ha a rfl) (hb b rfl)
+        refine ⟨some t, fun _ e => by cases e; exact o, l, l', fun d hd h h' => ?_⟩
+        cases d with
+        | none => cases h
+        | some d => exact most d (hd d rfl) h h'
+  · cases a with
+    | none => exact ⟨none, nofun, trivial, by cases b <;> trivial, fun _ _ h _ => h⟩
+    | some a => cases b with
+      | none => exact ⟨none, nofun, trivial, trivial, fun _ _ _ h => h⟩
+      | some b =>
+        rcases conditionalLeastUpperBounds C a b ok (ha a rfl) (hb b rfl) with h | ⟨t, o, l, l', least⟩
+        · refine ⟨none, nofun, trivial, trivial, fun d hd k k' => ?_⟩
+          cases d with
+          | none => trivial
+          | some d => exact absurd ⟨d, hd d rfl, k, k'⟩ h
+        · refine ⟨some t, fun _ e => by cases e; exact o, l, l', fun d hd k k' => ?_⟩
+          cases d with
+          | none => trivial
+          | some d => exact least d (hd d rfl) k k'
 
 /-- A type below one that is a bottom is one. -/
 theorem bottom_down {a b : ValType} (h : Spec.Valtype_sub C a b) (n : IsBottom b) (v : ValidTypes C) (ha : Spec.Valtype_ok C a) : IsBottom a := by
@@ -603,7 +644,7 @@ theorem disjoint_hierarchies (v : ValidTypes C) {a b : ValType} (ha : Spec.Valty
     · exact .inr low
     · exact .inl ⟨n, low⟩
 
-/-- spec 016 FR16: "**Theorem (Disjoint Subtype Hierarchies).** The greatest lower bound of two value types is `BOT` or `REF BOT` if and only if they do not have a least upper bound", of types that are none of these two
+/-- spec 016 FR16: "**Theorem (Disjoint Subtype Hierarchies).** The greatest lower bound of two … is … or … if and only if they do not have a least upper bound", of types that are none of these two, `BOT` and `REF BOT`,
 themselves (`appendix/properties`, and `docs/spec-issues/wasm-words-beside-rules.md`). -/
 theorem disjointHierarchies : DisjointHierarchies := fun _ _ _ ok => disjoint_hierarchies (validTypes ok)
 

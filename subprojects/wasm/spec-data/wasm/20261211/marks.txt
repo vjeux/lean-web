@@ -936,7 +936,7 @@ appendix/properties:_Type_System_Properties,_Compositionality,_paragraph_3 head
 appendix/properties:_Type_System_Properties,_Compositionality,_paragraph_4,_a_note reader
 appendix/properties:_Theorem_(Greatest_Lower_Bounds_for_Value_Types) Wasm.Principal.greatestLowerBounds
 appendix/properties:_Theorem_(Conditional_Least_Upper_Bounds_for_Value_Types) Wasm.Principal.conditionalLeastUpperBounds
-appendix/properties:_Corollary_(Type_Lattice) Wasm.Principal.typeLattice
+appendix/properties:_Corollary_(Type_Lattice) Wasm.Principal.typeLattice, Wasm.Principal.TypeLattice; issue wasm-words-beside-rules
 appendix/properties:_Theorem_(Disjoint_Subtype_Hierarchies) Wasm.Principal.disjointHierarchies; issue wasm-words-beside-rules
 appendix/properties:_Type_Soundness,_Results,_Results_val^ast Wasm.Result_ok
 appendix/properties:_Type_Soundness,_Results,_Results_(REFEXNADDR~a)~THROWREF Wasm.Result_ok

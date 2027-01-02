@@ -350,7 +350,12 @@ impl Mark {
             }
             _ => {
                 let names: Vec<String> = text.split(", ").map(str::to_string).collect();
-                let is_name = |name: &String| name.contains('.') && !name.contains(' ');
+                // `«new Suspending»` is one name.
+                let is_name = |name: &String| {
+                    let outside =
+                        name.split('«').map(|part| part.split_once('»').map_or(part, |part| part.1));
+                    name.contains('.') && !outside.collect::<String>().contains(' ')
+                };
                 ensure!(names.iter().all(is_name), "not a mark: `{text}`");
                 Mark::Lean(names)
             }
@@ -400,9 +405,9 @@ impl Beside {
     }
 }
 
-/// The words that declare something.
+/// The words that declare something. `idl_fragment` defines what a text declares in IDL (`lean/Web/Meta/Fragment.lean`).
 const DECLARE: &[&str] =
-    &["theorem", "def", "structure", "inductive", "abbrev", "instance", "class", "opaque"];
+    &["theorem", "def", "structure", "inductive", "abbrev", "instance", "class", "opaque", "idl_fragment"];
 
 /// The words with which a declaration goes on at the start of a line, also behind an empty one.
 const GOES_ON: &[&str] = &["where", "deriving", "termination_by", "decreasing_by", "with", "|"];
@@ -729,8 +734,7 @@ impl Declared {
             }
             // Attributes and modifiers stand in front.
             let declares = words.iter().position(|word| DECLARE.contains(word)).filter(|_| !is_inner);
-            let name = declares.and_then(|at| words.get(at + 1)).copied().unwrap_or_default();
-            let name = name.split(['(', '{', '[', ':']).next().unwrap_or_default();
+            let name = declares.map_or("", |at| name_behind(line, at + 1));
             let Some(at) = declares.filter(|_| !name.is_empty()) else {
                 if line.starts_with('@') {
                     first.get_or_insert(start);
@@ -960,6 +964,20 @@ fn proof_of(statement: &str) -> Option<usize> {
         }
     }
     None
+}
+
+/// The name behind the first `n` words of a line. In `«…»` it can have any signs, also spaces.
+fn name_behind(line: &str, n: usize) -> &str {
+    let mut rest = line.trim_start();
+    for _ in 0..n {
+        rest = rest.find(char::is_whitespace).map_or("", |at| rest[at..].trim_start());
+    }
+    let mut is_quoted = false;
+    let end = rest.find(|c: char| {
+        is_quoted = c == '«' || is_quoted && c != '»';
+        !is_quoted && (c.is_whitespace() || "({[:".contains(c))
+    });
+    &rest[..end.unwrap_or(rest.len())]
 }
 
 /// The fields or constructors among the lines of a declaration, each with where it is, from its comment on.
@@ -1494,6 +1512,14 @@ mod tests {
         assert_eq!(lean.said("A.B.G.k"), Some("structure G where\n  /-- It is\n  no field. -/\n  k : Nat"));
         assert_eq!(lean.said("A.B.G.no"), None);
         assert_eq!(lean.said("A.B.top"), None);
+        // A name in `«…»` can have spaces, and a mark can name it; and what a text declares in IDL has a name, too.
+        lean.add("namespace A\n\n/-- It is made. -/\ndef «new Made: it» : Nat := 1\n\nidl_fragment declarations :=\n  \"a\"\n\nend A\n");
+        assert_eq!(lean.said("A.«new Made: it»"), Some("/-- It is made. -/\ndef «new Made: it» : Nat := 1"));
+        assert_eq!(lean.said("A.declarations"), Some("idl_fragment declarations :=\n  \"a\""));
+        assert!(
+            matches!(marks("A.«new Made: it», A.f").unwrap()[..], [Mark::Lean(ref names)] if names.len() == 2)
+        );
+        assert!(marks("A.new Made").is_err());
         // A name from the root is that name in every namespace.
         lean.add("namespace A\n\ndef _root_.Z.f : Nat := 1\n\nend A\n");
         assert_eq!(lean.said("Z.f"), Some("def _root_.Z.f : Nat := 1"));
