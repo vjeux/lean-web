@@ -55,3 +55,8 @@
 # These two were written with the Lean already there, after a breakage of it that nothing noticed, and before the release or the Lean was asked. 2: a file can have several blocks, also with CR alone at the end of its lines, and the next one begins behind the line that ends this one.
 235 | 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4
 236 | 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4
+# Written before the release or the Lean was asked for it: the same of a file, by the same sentence.
+239 | 84 1 000102 41 1 030405 80
+# Written after a breakage of the Lean that nothing noticed, and before the release or the Lean was asked for it. 2: whitespace between the boundaries is passed over, so how long a line behind an empty one is doesn't matter. Of headers the text says nothing but that there are none.
+250 | 1 A 63 0 0 (0480006C Expecting: A)
+251 | 1 A 12 000102000102000102030405 0 0 (0480006C Expecting: A)

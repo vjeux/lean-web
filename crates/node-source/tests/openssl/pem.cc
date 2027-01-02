@@ -230,6 +230,80 @@ void Left() {
   }
 }
 
+// The same of a file, which is read from its beginning each time: what the second of two readers gets behind the first one.
+void InFile() {
+  for (const char* end : {"\n", "\r\n", "\r"}) {
+    snprintf(text, sizeof text, "x%s-----BEGIN A-----%sAAEC%s-----END A-----%s-----BEGIN A-----%sAwQF%s-----END A-----%smore", end, end, end, end, end, end, end);
+    BIO* bio = BIO_new_file("pem", "w");
+    N(BIO_write(bio, text, static_cast<int>(strlen(text))));
+    BIO_free_all(bio);
+    bio = BIO_new_file("pem", "r");
+    for (int i = 0; i < 2; i++) {
+      unsigned char* data = nullptr;
+      long n = 0;
+      N(PEM_bytes_read_bio(&data, &n, nullptr, "A", bio, Nothing, nullptr));
+      if (n > 0) Bytes(data, n);
+      N(BIO_tell(bio));
+      OPENSSL_free(data);
+    }
+    BIO_free_all(bio);
+    End();
+  }
+}
+
+// A BIO of somebody else's kind, as Node has one: it gives the lines of a text.
+const char* source = nullptr;
+int place = 0;
+int Create(BIO* bio) {
+  BIO_set_init(bio, 1);
+  return 1;
+}
+int Gets(BIO*, char* to, int size) {
+  int n = 0;
+  while (n < size - 1 && source[place] != 0) {
+    const char c = source[place++];
+    to[n++] = c;
+    if (c == '\n') break;
+  }
+  to[n] = 0;
+  return n;
+}
+void Foreign() {
+  BIO_METHOD* kind = BIO_meth_new(BIO_TYPE_MEM, "ours");
+  N(BIO_meth_set_create(kind, Create));
+  N(BIO_meth_set_gets(kind, Gets));
+  End();
+  for (const char* from : {"x\n-----BEGIN A-----\nAAEC\nAwQF\n-----END A-----\n-----BEGIN A-----\nBgcI\n-----END A-----\n", "x\r\n-----BEGIN A-----\r\nAAEC\r\nAwQF\r\n-----END A-----\r\n-----BEGIN A-----\r\nBgcI\r\n-----END A-----\r\n",
+                           "-----BEGIN A-----\r\nProc-Type: 4,ENCRYPTED\r\nDEK-Info: AES-128-CBC,00112233445566778899AABBCCDDEEFF\r\n\r\nouyx/RVCWn/xG2Zj2dXW8g==\r\n-----END A-----\r\n"}) {
+    source = from;
+    place = 0;
+    BIO* bio = BIO_new(kind);
+    for (int i = 0; i < 3; i++) {
+      unsigned char* data = nullptr;
+      long n = 0;
+      char password[] = "secret";
+      N(PEM_bytes_read_bio(&data, &n, nullptr, "A", bio, nullptr, password));
+      if (n > 0) Bytes(data, n);
+      OPENSSL_free(data);
+    }
+    BIO_free_all(bio);
+    End();
+  }
+  // A line without a colon stands in front of a header, and all lines end with CRLF.
+  Blocks("-----BEGIN A-----\r\nAAEC\r\nKey: value\r\n\r\nAwQF\r\n-----END A-----\r\n", -1, "A", Nothing, nullptr);
+}
+
+// How long a line can be behind an empty one: behind headers, which RFC 7468 doesn't permit, and behind data, where it says that whitespace is passed over.
+void Behind() {
+  const char data[] = "gGlVC/sfig2dX+tIPsLgrs13p9rn0vBSs16wHIDsvmUkUtVK0NRdJAjg2rdnret+Va4rOffPh69dNrcA58xV4w==";
+  for (int first : {60, 63, 64, 65, 88}) {
+    snprintf(text, sizeof text, "-----BEGIN A-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00112233445566778899AABBCCDDEEFF\n\n%.*s\n%s%s-----END A-----\n", first, data, data + first, first == 88 ? "" : "\n");
+    char password[] = "secret";
+    Blocks(text, -1, "A", nullptr, password);
+  }
+  Each({"-----BEGIN A-----\nAAEC\n\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n-----END A-----\n", "-----BEGIN A-----\nAAEC\n\nAAEC\nAAECAwQF\n-----END A-----\n"});
+}
+
 }  // namespace
 
 void calls() {
@@ -247,4 +321,7 @@ void calls() {
   Encrypted();
   More();
   Left();
+  InFile();
+  Foreign();
+  Behind();
 }
