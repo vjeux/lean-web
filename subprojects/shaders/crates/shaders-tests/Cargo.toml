@@ -35,6 +35,12 @@ landing = [
 runner = "lean-web-shaders"
 reads = ["tests/profiles/wgsl/", "tests/profiles/webgpu/", "tests/profiles/khronos/"]
 
+# What `spec-data/<text>/<version>/examples.txt` has of each text (spec 006 FR17).
+[package.metadata.suites.examples]
+runner = "lean-web-shaders"
+seconds = 60
+megabytes = 2048
+
 # Decoders of compressed textures that are read from the same text by somebody else.
 [package.metadata.comparisons.second-decoder]
 runner = "lean-web-shaders"

@@ -1,0 +1,103 @@
+# shaders/examples with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance shaders/examples --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run khronos-gles
+
+fail: {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_4.1.7/4/2
+  khronos-gles/GLSL_ES_3.00,_4.1.8/19/2
+  khronos-gles/GLSL_ES_3.00,_4.1.8/19/3
+  khronos-gles/GLSL_ES_3.00,_4.1.8/19/4
+  khronos-gles/GLSL_ES_3.00,_4.1.8/19/5
+  khronos-gles/GLSL_ES_3.00,_4.3.2/8/1
+
+fail: {"error":": is not expected here","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_6.4/5/2
+
+fail: {"error":"dFdx is not declared","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_8.9/1/2
+
+fail: {"error":"g is not declared","line":4,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_3.3/11/1
+
+fail: {"error":"gl_DepthRangeParameters is not expected here","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_7.4/2/2
+
+fail: {"error":"nothing makes a value of this type","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_4.1.1/3/1
+
+fail: {"error":"there is no method length","line":2,"string":0} instead of {"compiles":true}
+  khronos-gles/GLSL_ES_3.00,_5.9/43/3
+
+fail: {"error":"there is no method length","line":2,"string":0} instead of {"out":[2]}
+  khronos-gles/GLSL_ES_3.00,_4.1.6/2/2
+
+fail: {"error":"there is no method length","line":2,"string":0} instead of {"out":[3]}
+  khronos-gles/GLSL_ES_3.00,_4.1.6/2/1
+
+fail: {"open":[0,3],"out":[0,1,2,0]} instead of {"out":[0,1,2,0]}
+  khronos-gles/GLSL_ES_3.00,_8.3/17/2
+
+fail: {"open":[0],"out":[-8388608]} instead of {"out":[-8388608]}
+  khronos-gles/GLSL_ES_3.00,_4.5.1/2/2
+
+fail: {"open":[0],"out":[0]} instead of {"open":[0],"out":[-155]}
+  khronos-gles/GLSL_ES_3.00,_8.1/13/2
+
+fail: {"open":[0],"out":[0]} instead of {"open":[0],"out":[155]}
+  khronos-gles/GLSL_ES_3.00,_8.1/13/1
+
+fail: {"open":[0],"out":[0]} instead of {"out":[0]}
+  khronos-gles/GLSL_ES_3.00,_4.1.4/25/1
+  khronos-gles/GLSL_ES_3.00,_8.2/6/2
+
+fail: {"open":[0],"out":[1065353216]} instead of {"out":[1065353216]}
+  khronos-gles/GLSL_ES_3.00,_4.1.4/25/2
+
+fail: {"open":[0],"out":[1]} instead of {"out":[1]}
+  khronos-gles/GLSL_ES_3.00,_5.9/26/2
+  khronos-gles/GLSL_ES_3.00,_8.4/12/1
+  khronos-gles/GLSL_ES_3.00,_8.4/13/1
+  khronos-gles/GLSL_ES_3.00,_8.4/24/1
+  khronos-gles/GLSL_ES_3.00,_8.4/25/1
+
+fail: {"open":[0],"out":[2139095039]} instead of {"out":[2139095039]}
+  khronos-gles/GLSL_ES_3.00,_4.1.4/24/2
+
+fail: {"open":[0],"out":[2139095040]} instead of {"out":[2139095040]}
+  khronos-gles/GLSL_ES_3.00,_4.1.4/24/1
+  khronos-gles/GLSL_ES_3.00,_4.5.1/2/1
+
+fail: {"open":[0],"out":[2]} instead of {"out":[2]}
+  khronos-gles/GLSL_ES_3.00,_5.6/6/1
+
+fail: {"open":[1],"out":[84,100,0,0]} instead of {"out":[84,100,0,0]}
+  khronos-gles/GLSL_ES_3.00,_8.3/36/2
+
+fail: {"open":[2],"out":[0,100,50,15]} instead of {"out":[0,100,50,15]}
+  khronos-gles/GLSL_ES_3.00,_8.3/36/1
+
+fail: {"open":[3],"out":[1,2,2,0]} instead of {"out":[1,2,2,0]}
+  khronos-gles/GLSL_ES_3.00,_8.3/17/1
+
+fail: {"out":[0]} instead of {"open":[0],"out":[0]}
+  khronos-gles/GLSL_ES_3.00,_8.1/17/1
+  khronos-gles/GLSL_ES_3.00,_8.2/12/1
+  khronos-gles/GLSL_ES_3.00,_8.2/15/1
+  khronos-gles/GLSL_ES_3.00,_8.2/18/1
+  khronos-gles/GLSL_ES_3.00,_8.2/5/1
+  khronos-gles/GLSL_ES_3.00,_8.2/6/1
+  khronos-gles/GLSL_ES_3.00,_8.2/9/1
+  khronos-gles/GLSL_ES_3.00,_8.2/9/2
+  khronos-gles/GLSL_ES_3.00,_8.3/37/1

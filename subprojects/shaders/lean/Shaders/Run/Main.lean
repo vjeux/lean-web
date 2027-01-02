@@ -1,4 +1,5 @@
 import Shaders.DataFormat.Pvrtc
+import Shaders.Run.Glsl
 import Shaders.Run.Known
 
 /-!
@@ -27,6 +28,7 @@ import Shaders.Run.Known
   `{"outside": n}` for the first byte that is none that the text allows, `"exact"` when there is no other, and else `"bounds"` (FR13).
 - `{"ask": "draw", "pipeline", "call", "colors", "depthStencil", "viewport", "scissor", "constant for blending", "reference for the stencil", "buffers of vertices", "buffer of indices", "bindings", "immediates"}`: a draw into some views. The answer has
   how many samples passed all tests, too.
+- `compile`, `link` and `shade` are about GLSL: see `Shaders/Run/Glsl.lean`.
 -/
 
 namespace Shaders.Run
@@ -316,6 +318,7 @@ def readCall (j : Json) : Except String DrawCall := do
 /-- The answer to a request, and what is kept. -/
 def respond (d : Gpu) (request : Json) : Except String (IO (Json × Gpu)) := do
   let ask ← request.get "ask" Json.str?
+  if let some answer ← Glsl.respond ask request then return pure (answer, d)
   let of (name : String) := request.get name Json.nat?
   match ask with
   | "reset" => return pure (done, { known := d.known })

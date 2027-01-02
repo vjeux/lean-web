@@ -1,0 +1,241 @@
+import Shaders.Glsl.Type
+import Shaders.Wgsl.Pack
+import Shaders.Wgsl.Reorder
+
+/-!
+# Numbers
+
+What operators and conversions make of scalars (GLSL ES 3.00 §4.1.3, §4.5.1, §4.5.2, §5.4.1, §5.9 and §5.11), each result with bounds of all that the text allows. A result that the text calls undefined has
+no bounds, and a number is taken all the same. The units are those of GLSL ES 3.00.
+-/
+
+namespace Shaders.Glsl
+
+open Raster.Real
+open Shaders.Wgsl (Accuracy)
+
+/-! ## Floating point numbers -/
+
+/-- How a result is rounded in a precision. Of `highp` the numbers are those of binary32 [4.5.1/1, 33, 42]. Of `mediump` a number has 10 digits behind its first one at least [4.5.1/45, 47], and as many
+as `highp` at most [4.5.1/34, 55, 56]: rounded up or down to 10 digits are bounds of all of these. -/
+def Precision.format : Precision → Format
+  | .highp => binary32
+  | _ => ⟨8, 10⟩
+
+/-- Bounds of what some exact results can be in a precision. `highp` has infinities beyond its greatest number [4.5.1/2, 3], and flushes what is less than its least normal number to 0 if it likes [4.5.1/5].
+`mediump` goes up to 2^14 and down to 2^-14 at least [4.5.1/46], and `lowp` up to 2, with an error of 2^-8 [4.5.1/49 to 52]; beyond that there are no bounds. -/
+def Precision.holds (p : Precision) (i : Interval) : Option Interval := match p with
+  | .highp => Wgsl.roundedRange binary32 i
+  | .mediump => if i.abs.high ≥ twoTo 14 then none else
+      let r : Interval := ⟨p.format.down i.low, p.format.up i.high⟩
+      some (if 0 < r.low ∧ r.low < twoTo (-14) then ⟨0, r.high⟩ else if r.high < 0 ∧ -twoTo (-14) < r.high then ⟨r.low, 0⟩ else r)
+  | .lowp => if i.abs.high ≥ 2 then none else some (i.widen (twoTo (-8)))
+
+/-- The table of §4.5.1: how far the result of an operation with highp numbers can be from the exact one [4.5.1/11, 12]. What it does not have, and what is no equation of these, has no defined precision
+[4.5.1/29, 30]. -/
+def accuracyOf : String → Option Accuracy
+  -- [4.5.1/14], with the rounding mode that nobody knows [4.5.1/6, 26]
+  | "+" | "-" | "*" => some .rounded
+  -- [4.5.1/16]
+  | "/" => some (.ulp (5 / 2))
+  -- [4.5.1/20]
+  | "exp" | "exp2" => some (.ulpOf 3 2)
+  -- [4.5.1/24]
+  | "inverseSqrt" => some (.ulp 2)
+  | _ => none
+
+/-- The value and the bounds of a number. -/
+def numberOf : Approx → Extended × Option Interval
+  | .float x i _ => (x, i)
+  | _ => (.nan none, none)
+
+/-- Any number, of which this one is taken. -/
+def open_ (x : Extended) : Approx := .float x none none
+
+/-- An operation of highp numbers by its name in the library. The result that is taken is the one nearest to the exact one. -/
+def highpOperation (name : String) (all : List Approx) : Approx :=
+  let values := all.map (numberOf · |>.1)
+  match Wgsl.operation binary32 name with
+  | none => open_ (.nan none)
+  | some o =>
+    let x := (o.exact values).nearest binary32
+    let ranges := (all.map (numberOf · |>.2)).mapM id
+    let exact := (ranges.map (·.map (Wgsl.flushed binary32))).bind o.bounds
+    let of (a : Accuracy) : Option Interval := (a.allows binary32 (fun _ => none) exact (fun _ => .any)).range
+    let range := match name, ranges with
+      -- Between 0.5 and 2 the error of a logarithm is less than 2^-21, and outside 3 units in the last place [4.5.1/21, 22].
+      | "log", some [i] | "log2", some [i] =>
+        let inside : Interval := ⟨greatest i.low (twoTo (-1)), least i.high 2⟩
+        if inside.high < inside.low then of (.ulp 3)
+        else if twoTo (-1) ≤ i.low ∧ i.high ≤ 2 then of (.absolute (1 / 2 ^ 21))
+        else do return (← of (.ulp 3)).hull (← of (.absolute (1 / 2 ^ 21)))
+      -- The quotient's bounds are for divisors between 2^-126 and 2^126 [4.5.1/16].
+      | "/", some [_, b] => if b.abs.low < twoTo (-126) ∨ twoTo 126 < b.abs.high then none else of (.ulp (5 / 2))
+      | "exp", some [i] | "exp2", some [i] => ((Accuracy.ulpOf 3 2).allows binary32 (fun _ => some i) exact (fun _ => .any)).range
+      -- Results that are numbers of the type again: no rounding is needed for them.
+      | _, _ => if name ∈ ["neg", "abs", "max", "min", "clamp", "sign", "floor", "ceil", "trunc", "step"] then exact else (accuracyOf name).bind of
+    Wgsl.Approx.madeBy binary32 name all (.float x (match x with | .finite _ => range | _ => none) none)
+
+/-- An operation in a precision: a result of `highp`, which each implementation may have for the others too [4.5.3/15; 4.5.1/55, 56], and with the bounds of less precision. -/
+def operation (p : Precision) (name : String) (all : List Approx) : Approx := match p, highpOperation name all with
+  | .highp, x => x
+  | p, .float x _ made =>
+    let exact := ((all.map (numberOf · |>.2)).mapM id).bind fun ranges => (Wgsl.operation binary32 name).bind (·.bounds ranges)
+    let range := (exact.bind p.holds).bind fun i => (accuracyOf name).elim (some i) fun _ => some i
+    match p with
+    -- Three factors in another order can have a greater error than these.
+    | .lowp => .float x (if name = "*" ∧ made.any (·.roundings > 1) then none else range) none
+    | _ => Wgsl.Approx.madeBy p.format name all (.float x range none)
+  | _, x => x
+
+/-- A number of the text, rounded. -/
+def constantOf (i : Interval) : Approx := .float (Wgsl.roundNearest binary32 i.middle) (Wgsl.roundedRange binary32 i) none
+
+def ofNat (n : Nat) : Approx := .ofFloat (n : Dyadic)
+
+/-- A comparison of numbers, which is right [4.5.1/15]. What is no number is not like any other. -/
+def compareNumbers (name : String) (a b : Approx) : Approx :=
+  let ((x, i), (y, j)) := (numberOf a, numberOf b)
+  .bool (Wgsl.compareBy name (x.compare y)) (match i, j with
+    | some i, some j => Wgsl.isDecided name i.low i.high j.low j.high
+    | _, _ => false)
+
+/-! ## Integers -/
+
+/-- The least and the greatest integer that each implementation has in a precision [4.5.1/36 to 39, 43, 46, 50]. -/
+def Precision.integers (p : Precision) (b : Basic) : Int × Int := match p, b with
+  | .highp, .uint => (0, 2 ^ 32 - 1)
+  | .highp, _ => (-2 ^ 31, 2 ^ 31 - 1)
+  | .mediump, .uint => (0, 2 ^ 16 - 1)
+  | .mediump, _ => (-2 ^ 15, 2 ^ 15 - 1)
+  | .lowp, .uint => (0, 2 ^ 9 - 1)
+  | .lowp, _ => (-2 ^ 8, 2 ^ 8 - 1)
+
+/-- An integer that was worked out, where the low bits are kept [4.1.3/6; 12.5/16]. How many there are, nobody knows but of `highp` [4.1.3/3 to 5], so that what does not fit into a lower precision can be
+anything. -/
+def integer (b : Basic) (p : Precision) (n low high : Int) : Approx :=
+  let s := b.scalar
+  let (least, greatest) := p.integers b
+  if least ≤ low ∧ high ≤ greatest then .int n low high
+  else if low = high ∧ p = .highp then .ofInt (Wgsl.wrap s n)
+  else .int (Wgsl.wrap s n) s.range.1 s.range.2
+
+/-- Any integer, of which this one is taken. -/
+def openInteger (b : Basic) (n : Int) : Approx := .int (Wgsl.wrap b.scalar n) b.scalar.range.1 b.scalar.range.2
+
+/-- The operators of two integers of a type [5.9/14, 35, 78, 89]. -/
+def integerOperator (b : Basic) (p : Precision) (name : String) (x y : Int × Int × Int) : Approx :=
+  let ((a, a₁, a₂), (c, c₁, c₂)) := (x, y)
+  let isSure := a₁ = a₂ ∧ c₁ = c₂
+  let ends (f : Int → Int → Int) : Approx :=
+    let all := [f a₁ c₁, f a₁ c₂, f a₂ c₁, f a₂ c₂]
+    integer b p (f a c) (all.foldl min (f a c)) (all.foldl max (f a c))
+  let (m, n) := (Wgsl.toBits b.scalar a, Wgsl.toBits b.scalar c)
+  let bits (k : Nat) : Approx := if isSure then integer b p (Wgsl.ofBits b.scalar k) (Wgsl.ofBits b.scalar k) (Wgsl.ofBits b.scalar k) else openInteger b (Wgsl.ofBits b.scalar k)
+  match name with
+  | "+" => ends (· + ·)
+  | "-" => ends (· - ·)
+  | "*" => ends (· * ·)
+  | "/" =>
+    -- Anything for a division by zero [5.9/33].
+    if c = 0 ∨ !isSure then openInteger b (if c = 0 then 0 else a.tdiv c)
+    -- The least number divided by -1 is itself or the greatest one [4.1.3/8].
+    else if c = -1 ∧ a = b.scalar.range.1 then .int a a b.scalar.range.2
+    -- Which way a quotient is rounded is open where an operand is negative [12.33/10].
+    else integer b p (a.tdiv c) (min (a.fdiv c) (-((-a).fdiv c))) (max (a.fdiv c) (-((-a).fdiv c))) |> fun q => if 0 ≤ a ∧ 0 < c then .ofInt (a.tdiv c) else q
+  -- It is undefined for a divisor of 0 and for negative operands [5.9/40, 42], and not negative for others [5.9/41].
+  | "%" => if c = 0 ∨ a < 0 ∨ c < 0 ∨ !isSure then openInteger b (if c = 0 then 0 else a.tmod c) else .ofInt (a.tmod c)
+  -- The bits move, and zeros come in [5.9/85]; to the right the sign comes in for a signed one and zeros for an unsigned one [5.9/86 to 88]. So far as there are bits [5.9/84].
+  | "<<" => if c < 0 ∨ 32 ≤ c ∨ !isSure then openInteger b 0 else integer b p (Wgsl.wrap b.scalar (a * 2 ^ c.toNat)) (Wgsl.wrap b.scalar (a * 2 ^ c.toNat)) (Wgsl.wrap b.scalar (a * 2 ^ c.toNat))
+  | ">>" => if c < 0 ∨ 32 ≤ c ∨ !isSure then openInteger b 0 else .ofInt (a >>> c.toNat)
+  -- [5.9/94 to 96]
+  | "&" => bits (m &&& n)
+  | "^" => bits (m ^^^ n)
+  | "|" => bits (m ||| n)
+  | _ => openInteger b 0
+
+/-! ## Operators of scalars -/
+
+private def triple : Approx → Int × Int × Int
+  | .int n low high => (n, low, high)
+  | _ => (0, 0, 0)
+
+private def truth : Approx → Bool × Bool
+  | .bool b isSure => (b, isSure)
+  | _ => (false, false)
+
+/-- An operator of two scalars of one type, `<` and its like too; a shift has an operand of any integer type behind it. -/
+def binaryScalar (b : Basic) (p : Precision) (name : String) (x y : Approx) : Approx := match b with
+  | .float => if name ∈ ["==", "!=", "<", ">", "<=", ">="] then compareNumbers name x y else operation p name [x, y]
+  | .bool =>
+    let ((a, isSure), (c, isSure')) := (truth x, truth y)
+    -- [5.9/59 to 62]
+    Wgsl.boolOperator (if name = "^^" then "!=" else name) a isSure c isSure'
+  | b =>
+    let (a, c) := (triple x, triple y)
+    if name ∈ ["==", "!=", "<", ">", "<=", ">="] then .bool (Wgsl.compareBy name (some (compare a.1 c.1))) (Wgsl.isDecided name a.2.1 a.2.2 c.2.1 c.2.2)
+    else integerOperator b p name a c
+
+/-- `-`, `+`, `!` and `~` [5.9/44 to 46, 63, 64, 77]. -/
+def unaryScalar (b : Basic) (p : Precision) (name : String) (x : Approx) : Approx := match name, b with
+  | "-", .float => operation p "neg" [x]
+  | "-", b => let (n, low, high) := triple x; integer b p (-n) (-high) (-low)
+  | "~", b => let (n, low, high) := triple x; integer b p (-n - 1) (-high - 1) (-low - 1) |> fun y => if b = .uint ∧ low = high then .ofInt (2 ^ 32 - 1 - n) else y
+  | "!", _ => let (b, isSure) := truth x; .bool (!b) isSure
+  | _, _ => x
+
+/-! ## Conversions (§5.4.1) -/
+
+/-- What a constructor of a scalar makes of another one [5.4.1/2]. -/
+def convertScalar (from_ to : Basic) (x : Approx) : Approx :=
+  if from_ = to then x
+  else match from_, to, x with
+    -- What is 0 is false, and everything else true [5.4.1/5].
+    | .float, .bool, .float v i _ => .bool (!v.isZero) (i.any fun i => i = .point 0 || !i.has 0)
+    | _, .bool, .int n low high => .bool (n ≠ 0) (low = high ∨ 0 < low ∨ high < 0)
+    -- [5.4.1/6]
+    | .bool, .float, .bool b isSure => .float (.finite (if b then 1 else 0)) (some (if isSure then .point (if b then 1 else 0) else ⟨0, 1⟩)) none
+    | .bool, _, .bool b isSure => .int (if b then 1 else 0) (if isSure ∧ b then 1 else 0) (if isSure ∧ !b then 0 else 1)
+    -- What is behind the point is dropped [5.4.1/3]. A negative number is undefined as an unsigned one [5.4.1/4], and so is what is out of range.
+    | .float, to, .float v i _ =>
+      let n := match Wgsl.toInteger binary32 to.scalar v none with | .int n _ _ => n | _ => 0
+      let (least, greatest) := to.scalar.range
+      match i with
+      | some i => if truncate i.low < least ∨ greatest < truncate i.high ∨ to = .uint ∧ i.low < 0 then openInteger to n else .int n (truncate i.low) (truncate i.high)
+      | none => openInteger to n
+    -- Rounded up or down [4.5.1/25, 26].
+    | _, .float, .int n low high => .float (Wgsl.roundNearest binary32 (n : Dyadic)) (Wgsl.preserved binary32 ⟨(low : Dyadic), (high : Dyadic)⟩) none
+    -- The bits stay the same [5.4.1/7, 8].
+    | _, to, .int n low high => if low = high then .ofInt (Wgsl.wrap to.scalar n) else if to.scalar.range.1 ≤ low ∧ high ≤ to.scalar.range.2 then .int n low high else openInteger to n
+    | _, _, x => x
+
+/-- A scalar that goes into a variable of a precision. What fits into it is the same [4.5.2/1, 2]; of an integer that does not, the bits that are kept are open [4.5.2/3 to 5], and a floating point number
+can be rounded [4.5.2/6]. -/
+def stored (b : Basic) (p : Precision) (x : Approx) : Approx := match b, x with
+  | .float, .float v i _ => if p = .highp then .float v i none else .float v ((i.bind p.holds).map fun j => (i.map j.hull).getD j) none
+  | .float, x => x
+  | .bool, x => x
+  | b, .int n low high => if p = .highp then x else integer b p n low high
+  | _, x => x
+
+/-! ## Literals -/
+
+/-- An integer literal: its bits, as a signed number without a suffix [4.1.3/29, 37, 43, 48, 53]. -/
+def literalInteger (n : Nat) (isUnsigned : Bool) : Value :=
+  let b : Basic := if isUnsigned then .uint else .int
+  .scalar b.scalar (.ofInt (Wgsl.wrap b.scalar n))
+
+/-- A floating point literal. What is too great is an infinity [4.1.4/24; 12.42/25], what is too small is 0 [4.1.4/25; 12.42/26], and what is subnormal can be [4.1.4/26]. -/
+def literalFloat (digits : Nat) (exponent : Int) : Value :=
+  -- Far outside of the type the power of ten is not worked out.
+  let size : Int := (toString digits).length + exponent
+  let x : Approx :=
+    if digits = 0 ∨ size < -60 then .ofFloat 0
+    else if size > 60 then open_ (.infinity false)
+    else
+      let i := ofRat 200 (if exponent < 0 then mkRat digits (10 ^ exponent.natAbs) else (digits * 10 ^ exponent.toNat : Nat))
+      let v := Wgsl.roundNearest binary32 i.middle
+      .float v (match v with | .finite _ => Wgsl.roundedRange binary32 i | _ => none) none
+  .scalar .f32 x
+
+end Shaders.Glsl

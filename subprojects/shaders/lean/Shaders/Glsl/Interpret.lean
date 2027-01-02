@@ -1,0 +1,364 @@
+import Shaders.Glsl.Compile
+import Shaders.Wgsl.Run.Memory
+
+/-!
+# Running a shader
+
+What expressions, statements and calls do for one vertex or one fragment (GLSL ES 3.00 §5, §6). What a shader cannot know by itself, a texel or what its neighbors have, it asks for. The units are those of
+GLSL ES 3.00.
+-/
+
+namespace Shaders.Glsl
+
+/-- What an invocation cannot do alone: a texture function (§8.8) with the variable of its sampler, or a derivative (§8.9). -/
+inductive Request where
+  | texture (name : String) (sampler : String) (type : Ty) (arguments : List Value) (types : List Ty) (result : Ty)
+  | derivative (name : String) (value : Value)
+deriving Inhabited
+
+/-- An invocation, or a part of it: what it does next depends on the answers. -/
+inductive Task (α : Type) where
+  | done (is : α)
+  /-- It was left: by `discard`, or because something is not there, with why. -/
+  | left (why : Option String)
+  | ask (request : Request) (next : Value → Task α)
+
+namespace Task
+
+def bind {α β : Type} : Task α → (α → Task β) → Task β
+  | done a, f => f a
+  | left why, _ => left why
+  | ask r next, f => ask r fun v => (next v).bind f
+
+instance : Monad Task where
+  pure := done
+  bind := bind
+
+end Task
+
+/-- The memory of an invocation: the variables of the functions that run, by their numbers, and those of the outermost scope. Both are its own [4.3.1/2, 3]. -/
+structure Memory where
+  locals : Std.HashMap Nat Value := {}
+  globals : Std.HashMap Variable Value := {}
+deriving Inhabited
+
+abbrev Run := StateT Memory Task
+
+def Run.ask (r : Request) : Run Value := fun s => .ask r fun v => .done (v, s)
+def Run.leave {α : Type} (why : Option String) : Run α := fun _ => .left why
+
+/-- What does not change while a shader runs. -/
+structure World where
+  structures : Structures
+  routines : List Routine
+
+/-- A place in memory: a variable, the way into it, and for a swizzle its components [5.8/3, 8]. A way with an index that is out of bounds leads nowhere. -/
+structure Pointer where
+  base : Variable
+  path : List Wgsl.Step := []
+  components : Option (List Nat) := none
+  isInside : Bool := true
+deriving Inhabited
+
+/-- What a variable has. -/
+def variableValue (v : Variable) : Run Value := do
+  let s ← get
+  let found := match v with
+    | .local n => s.locals[n]?
+    | v => s.globals[v]?
+  match found with
+  | some v => return v
+  | none => .leave (some "limit: a variable without memory")
+
+/-- Read a place. What is out of bounds is undefined [4.1.9/7; 5.5/35; 5.6/7]. -/
+def Pointer.read (w : World) (t : Ty) (p : Pointer) : Run Value := do
+  let v ← variableValue p.base
+  if !p.isInside then return w.structures.undefined t
+  match Wgsl.Value.follow p.path v, p.components with
+  | some v, none => return v
+  | some v, some components => return t.ofScalars (components.map fun i => (scalarsOf v).getD i (.ofInt 0))
+  | none, _ => return w.structures.undefined t
+
+/-- Write to a place [5.8/4]; with a swizzle only its components change [5.5/24 to 26]. What is out of bounds goes nowhere. -/
+def Pointer.write (p : Pointer) (new : Value) : Run Unit := do
+  if !p.isInside then return
+  let old ← variableValue p.base
+  let new := match p.components with
+    | none => new
+    | some components => match Wgsl.Value.follow p.path old with
+      | some (.vec s all) => .vec s ((components.zip (scalarsOf new)).foldl (fun all (i, x) => all.set i x) all)
+      | _ => new
+  let new := (Wgsl.Value.replace p.path new old).getD old
+  modify fun s => match p.base with
+    | .local n => { s with locals := s.locals.insert n new }
+    | v => { s with globals := s.globals.insert v new }
+
+/-- The element of a place with a number, of so many. A component of a swizzle is one of those that it has. -/
+def Pointer.element (p : Pointer) (count : Nat) (n : Int) : Pointer :=
+  let isInside : Bool := p.isInside && 0 ≤ n && n < count
+  match p.components with
+  | some components => { p with components := none, path := p.path ++ [.at (components.getD n.toNat 0)], isInside }
+  | none => { p with path := p.path ++ [.at n.toNat], isInside }
+
+/-- How many elements, columns or components a type has. -/
+def Ty.count : Ty → Nat
+  | .array _ n | .vec _ n => n
+  | .mat c _ => c
+  | _ => 0
+
+/-- Whether an expression is a place, and not only a value. -/
+def Term.isStored : Term → Bool
+  | .variable .. => true
+  | .index a _ _ _ | .member a _ _ _ | .swizzle a _ _ _ => a.isStored
+  | _ => false
+
+/-- The integer that an index is. -/
+private def indexOf : Value → Int
+  | .scalar _ (.int n _ _) => n
+  | _ => -1
+
+/-- The truth value of a condition. -/
+private def truthOf : Value → Bool
+  | .scalar _ (.bool b _) => b
+  | _ => false
+
+private def boolean (b : Bool) : Value := .scalar .bool (.ofBool b)
+
+/-- The name by which a sampler is found: its variable, with the way into it. A parameter has the name of the sampler that was passed. -/
+def Pointer.sampler (p : Pointer) : Run String := do
+  let name ← match p.base with
+    | .global name => pure name
+    | .member block name => pure (block ++ "." ++ name)
+    | v => match ← variableValue v with
+      | .struct [(name, _)] => pure name
+      | _ => .leave (some "limit: no sampler")
+  return p.path.foldl (fun name step => match step with | .at i => name ++ s!"[{i}]" | .member field => name ++ "." ++ field) name
+
+/-- What a parameter is given: a value, or for a sampler its place. -/
+abbrev CallFunction := Signature → List Value → Run (Value × List (Nat × Value))
+
+/-- The precision of an operation that nothing says: the highest one [4.5.3/16, 22]. -/
+private def or_ (p : Option Precision) : Precision := p.getD .highp
+
+mutual
+/-- The place that an expression is [5.8/3]. What is on the left is worked out before what is on the right [5.8/12]. -/
+def place (w : World) (call : CallFunction) : Term → Run Pointer
+  | .variable v _ _ => return { base := v }
+  | .index a i _ _ => do
+    let p ← place w call a
+    return p.element a.type.count (indexOf (← eval w call i))
+  | .member a name _ _ => do let p ← place w call a; return { p with path := p.path ++ [.member name] }
+  | .swizzle a components _ _ => do
+    let p ← place w call a
+    return { p with components := some (match p.components with
+      | some own => components.map fun i => own.getD i 0
+      | none => components) }
+  | _ => .leave (some "limit: no place")
+
+/-- The value of an expression. -/
+def eval (w : World) (call : CallFunction) : Term → Run Value
+  | .constant _ v _ => return v
+  | .variable v t _ => if t.isOpaque then return .array [] else variableValue v
+  | .index a i t _ => do
+    if t.isOpaque then return .array []
+    -- Of a place it is read there, and of any other value it is taken from it.
+    if a.isStored then
+      let p ← place w call a
+      (p.element a.type.count (indexOf (← eval w call i))).read w t
+    else
+      let v ← eval w call a
+      let n := indexOf (← eval w call i)
+      return if n < 0 then w.structures.undefined t else ((v.elements)[n.toNat]?).getD (w.structures.undefined t)
+  | .member a name t _ => do match ← eval w call a with
+    | .struct members => return (members.lookup name).getD (w.structures.undefined t)
+    | _ => return w.structures.undefined t
+  | .swizzle a components t _ => do let v := scalarsOf (← eval w call a); return t.ofScalars (components.map fun i => v.getD i (.ofInt 0))
+  | .unary operator a t p => do return unaryValue (or_ p) operator t (← eval w call a)
+  | .step isAfter isUp a t p => do
+    let q ← place w call a
+    let old ← q.read w t
+    let one : Value := construct w.structures t [.scalar .int] [.scalar .i32 (.ofInt 1)]
+    -- Every component of a matrix goes up by one, not only those of its diagonal [5.9/45, 48].
+    let one := match t with | .mat .. => t.ofScalars (List.replicate t.size (.ofFloat 1)) | _ => one
+    let new := storedValue p t (each t (binaryScalar (t.basic?.getD .int) (or_ p) (if isUp then "+" else "-")) old one)
+    q.write new
+    return if isAfter then old else new
+  | .binary operator a b t p => do
+    let x ← eval w call a
+    -- The second operand only where the first one leaves it open [5.9/60, 61].
+    if operator = "&&" ∧ !truthOf x then return boolean false
+    if operator = "||" ∧ truthOf x then return boolean true
+    let y ← eval w call b
+    if operator = "&&" ∨ operator = "||" then return y
+    return binaryValue (or_ p) operator a.type b.type t x y
+  | .assign operator a b t p => do
+    let q ← place w call a
+    let old ← match operator with
+      | some _ => q.read w t
+      | none => pure (.array [])
+    let y ← eval w call b
+    let new := match operator with
+      | some operator => binaryValue (or_ p) operator t b.type t old y
+      | none => y
+    let new := storedValue p t new
+    q.write new
+    -- The value is what was stored [5.8/4].
+    return new
+  | .choose c a b _ _ => do if truthOf (← eval w call c) then eval w call a else eval w call b
+  | .comma a b _ _ => do let _ ← eval w call a; eval w call b
+  | .construct t all _ => do return construct w.structures t (all.map (·.type)) (← evalAll w call all)
+  | .builtin name all t p => do
+    let values ← evalAll w call all
+    let types := all.map (·.type)
+    match builtinValue (or_ p) name t types (if name = "modf" then values.take 1 else values) with
+    | some (v, none) => return v
+    | some (v, some out) => match all with
+      | [_, target] => do let q ← place w call target; q.write (storedValue target.precision target.type out); return v
+      | _ => return v
+    | none => match all with
+      | first :: _ =>
+        if first.type.isOpaque then do
+          let sampler ← (← place w call first).sampler
+          Run.ask (.texture name sampler first.type (values.drop 1) (types.drop 1) t)
+        else Run.ask (.derivative name (values.headD (.array [])))
+      | [] => .leave (some s!"limit: {name}")
+  | .call f all _ _ => do
+    -- The arguments are worked out at the call, each once and from left to right [6.1.1/10], those that are written to as places [6.1.1/12, 13].
+    let some routine := w.routines.find? (·.signature = f) | .leave (some s!"{f.1} has no body")
+    let given ← arguments w call routine.parameters all
+    let (v, outs) ← call f (given.map (·.2))
+    for (i, out) in outs do
+      if let some (some q, _) := given[i]? then
+        let target := (all[i]?).getD (.constant .void (.array []))
+        q.write (storedValue target.precision target.type out)
+    return v
+
+def evalAll (w : World) (call : CallFunction) : List Term → Run (List Value)
+  | [] => return []
+  | t :: rest => do return (← eval w call t) :: (← evalAll w call rest)
+
+/-- What a call gives to its parameters. One that is only written to begins with any value [4.4/5; 6.1.1/6]. -/
+def arguments (w : World) (call : CallFunction) : List (Nat × Passing × Ty × Option Precision) → List Term → Run (List (Option Pointer × Value))
+  | (_, passing, t, p) :: parameters, a :: rest => do
+    let isSampler : Bool := match t with | .array of _ => of.isOpaque | t => t.isOpaque
+    let one : Option Pointer × Value ← match passing with
+      | .in =>
+        if isSampler then
+          let q ← place w call a
+          pure (none, .struct [(← q.sampler, .array [])])
+        else pure (none, storedValue p t (← eval w call a))
+      | .out => do pure (some (← place w call a), w.structures.undefined t)
+      | .inout => do
+        let q ← place w call a
+        pure (some q, storedValue p t (← q.read w t))
+    return one :: (← arguments w call parameters rest)
+  | _, _ => return []
+end
+
+/-! ## Statements (§6) -/
+
+/-- How a statement ends [6.4/1, 11]. -/
+inductive Outcome where
+  | next
+  | broken
+  | continued
+  | returned (value : Option Value)
+deriving Inhabited
+
+/-- Do something again and again, until it says how it ends. How often it can be, the text leaves open [6.3/19]; here it is a limit. -/
+def again (one : Run (Option Outcome)) : (fuel : Nat) → Run Outcome
+  | 0 => .leave (some "limit: iterations of a loop")
+  | fuel + 1 => do match ← one with
+    | some outcome => return outcome
+    | none => again one fuel
+
+def mostIterations : Nat := 10000000
+
+mutual
+def exec (w : World) (call : CallFunction) : Command → Run Outcome
+  | .declare n t p value => do
+    -- Each time that it is come by, a variable without an initializer has any value [5.8/28].
+    let v ← match value with
+      | some e => do pure (storedValue p t (← eval w call e))
+      | none => pure (w.structures.undefined t)
+    modify fun s => { s with locals := s.locals.insert n v }
+    return .next
+  | .expression e => do let _ ← eval w call e; return .next
+  | .block body => execFrom w call 0 body
+  -- [6.2/2 to 4]
+  | .if c yes no => do if truthOf (← eval w call c) then execFrom w call 0 yes else execFrom w call 0 no
+  | .switch selector body => do
+    let n := indexOf (← eval w call selector)
+    -- The label with this value, or else `default` [6.2/16, 17]; on from there through all that follow, until a `break` [6.2/19, 25; 6.4/7].
+    let labels := body.zipIdx.filterMap fun | (.case v, i) => some (v, i) | _ => none
+    match (labels.lookup (some n)).or (labels.lookup none) with
+    | none => return .next
+    | some i => match ← execFrom w call i body with
+      | .broken => return .next
+      | outcome => return outcome
+  | .case _ => return .next
+  | .loop isLate (before, condition) after body =>
+    -- The condition is asked for before the body, and in a `do` behind it [6.3/2 to 9, 12 to 14, 17]. `continue` goes on with what comes behind the body [6.4/2 to 5].
+    let goesOn : Run Bool := do
+      let _ ← execFrom w call 0 before
+      return truthOf (← eval w call condition)
+    let rest : Run (Option Outcome) := do
+      match ← execFrom w call 0 body with
+      | .broken => return some .next
+      | .returned v => return some (.returned v)
+      | .next | .continued =>
+        if let some e := after then let _ ← eval w call e
+        if isLate then return if ← goesOn then none else some .next else return none
+    again (if isLate then rest else do if ← goesOn then rest else return some .next) mostIterations
+  | .continue => return .continued
+  | .break => return .broken
+  | .return none => return .returned none
+  | .return (some e) => do return .returned (some (← eval w call e))
+  -- It ends the fragment, and nothing is written for it [6.4/13].
+  | .discard => .leave none
+
+/-- The statements behind the first ones. -/
+def execFrom (w : World) (call : CallFunction) (skipped : Nat) : List Command → Run Outcome
+  | [] => return .next
+  | c :: rest => match skipped with
+    | n + 1 => execFrom w call n rest
+    | 0 => do match ← exec w call c with
+      | .next => execFrom w call 0 rest
+      | outcome => return outcome
+end
+
+/-- Call a function: its parameters get the values [6.1.1/2, 11], it runs, and what it has written to those that are copied back comes with what it returns [6.1.1/3, 12]. None calls itself, so there are never
+more calls inside of each other than there are functions. -/
+def callFunction (w : World) : (fuel : Nat) → CallFunction
+  | 0, _, _ => .leave (some "limit: calls")
+  | fuel + 1, f, values => do
+    let some routine := w.routines.find? fun r => r.signature = f && r.body.isSome | .leave (some s!"{f.1} has no body")
+    modify fun s => { s with locals := (routine.parameters.zip values).foldl (fun all ((n, _), v) => all.insert n v) s.locals }
+    let outcome ← execFrom w (callFunction w fuel) 0 (routine.body.getD [])
+    let written := routine.parameters.zipIdx.filter fun ((_, passing, _), _) => passing ≠ .in
+    let outs ← written.mapM fun ((n, _), i) => do pure (i, ← variableValue (.local n))
+    return match outcome with
+      | .returned (some v) => (storedValue routine.precision routine.returns v, outs)
+      -- Nothing was returned, so that the value is undefined [6.1/20].
+      | _ => (if routine.returns = .void then .array [] else w.structures.undefined routine.returns, outs)
+
+/-- Run a shader: `outside` is what the variables have that come from outside. What comes back is what all variables of the outermost scope have behind `main` [6.1/38]. Uniforms without a value are 0
+[4.3.5/3], and all others without one have any value [4.3/24]. -/
+def Shader.run (s : Shader) (outside : List (Variable × Value)) : Task (Std.HashMap Variable Value) :=
+  let w : World := { structures := s.structures, routines := s.routines }
+  let call := callFunction w (s.routines.length + 1)
+  let own : List (Variable × Value) := s.variables.map fun v => (.global v.name, if v.storage = .uniform then s.structures.zero v.type else s.structures.undefined v.type)
+  let blocks : List (Variable × Value) := s.blocks.flatMap fun b =>
+    let names := match b.count with
+      | some n => (List.range n).map fun i => s!"{b.name}[{i}]"
+      | none => [b.name]
+    names.flatMap fun name => b.members.map fun (f, _) => (.member name f.name, s.structures.zero f.type)
+  let run : Run Unit := do
+    for g in s.variables do
+      if let some e := g.initializer then
+        let x ← eval w call e
+        modify fun m => { m with globals := m.globals.insert (.global g.name) (storedValue g.precision g.type x) }
+    let _ ← call ("main", []) []
+  (run { globals := Std.HashMap.ofList (own ++ blocks ++ outside) }).bind fun (_, memory) => .done memory.globals
+
+end Shaders.Glsl
