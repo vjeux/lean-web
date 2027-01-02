@@ -58,7 +58,9 @@ impl Suite for Examples {
         // What is wrong with the data of one says nothing of the others, and whoever writes many wants to know all of it.
         let mut wrong = Vec::new();
         for Case { id, request, .. } in &mut cases {
-            if let Some(own) = request.as_object_mut().and_then(|own| own.remove("data")) {
+            // What an RFC says of a tag rests on no data, and the program wants some to read: the root alone.
+            let none = json!({ "main/root": { "calendar[gregorian]/dateFormatItem[y]": "y" } });
+            if let Some(own) = request.as_object_mut().map(|own| own.remove("data").unwrap_or(none)) {
                 match release(version, directory, &own) {
                     Ok(release) => request["release"] = json!(release),
                     Err(why) => wrong.push(format!("{id}: {why:#}")),

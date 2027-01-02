@@ -1,0 +1,9 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:
+# whoever knows how these went writes that behind it, with the commit or the file where it stands.
+
+306b9b07611ea38e: 82 of 82 passed
+  2.1/2/1 2.1/2/2 2.1/4/1 2.1/4/2 2.1/5/1 2.1/5/2 2.1/5/3 2.1/5/4 2.1/8/1 2.1/8/2 2.1/8/3 2.1/9/1 2.1/9/2 2.1/10/1 2.1/10/2 2.1/11/1 2.1/11/2 2.1/17/1 2.1/17/2 2.1/17/3 2.1/18/1
+  2.1/18/2 2.1/18/3 2.1/19/1 2.1/19/2 2.1/20/1 2.1/20/2 2.1/22/1 2.1/22/2 2.1/26/1 2.1/26/2 2.1/26/3 2.2/2/1 2.2/2/2 2.2/2/3 2.2/2/4 2.2/3/1 2.2/3/2 2.2/3/3 2.2/4/1 2.2/4/2 2.2/4/3
+  2.2/5/1 2.2/5/2 2.2/5/3 2.2/8/1 2.2/8/2 2.2/9/1 2.2/9/2 2.2/10/1 2.2/10/2 2.2/10/3 2.2/11/1 2.2/11/2 2.2/12/1 2.2/12/2 2.2/14/1 2.2/14/2 2.2/15/1 2.2/15/2 2.3/1/1 2.3/1/2 2.3/2/1
+  2.3/2/2 2.3/3/1 2.3/3/2 2.5/10/1 2.5/10/2 2.5/10/3 2.5/11/1 2.5/11/2 2.5/11/3 2.5/11/4 2.2/6/1 2.2/6/2 2.9/8/1 2.9/8/2 2.9/8/3 2.9/9/1 2.9/9/2 2.9/11/1 2.9/11/2

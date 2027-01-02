@@ -1,5 +1,6 @@
 import Intl.Behaviour
 import Intl.Collation.Tailored
+import Intl.Matching
 import Protocol.Batch
 import Run.LocaleData
 import Run.LocalesTest
@@ -22,6 +23,9 @@ JSON for each line of JSON. A request has the `"file"` with the data (`cldr data
 * `collation`, with a `"locale"` of the data and maybe a `"type"`: `{"locale", "type"}` of the collation that it gets, the root without a tailoring where it gets none; `collation types`, with a `"locale"`: `{"types"}`, those that users can choose, in the order
   of their names;
 * `chain`, with a `"locale"` of the data: `{"chain"}`, where its data are looked for; `region chain`, with a `"tag"`: the same for what belongs to a region more than to a language;
+* `filter`, with a `"range"` between `<` and `>` and `"tags"`: `{"tags"}`, those that it matches by extended filtering (RFC 4647 §3.3.2);
+* `well-formed`, with a `"tag"`: `{"isWellFormed"}`, whether it is a Unicode locale identifier; `parts`, with a `"tag"`: `{"extensions"}`, what each of them means, a key and an attribute once: `-u-` has `"attributes"` and `"fields"`, `-t-` has
+  `"fields"` and, where there is one, a `"source"`, and any other has `"subtags"`;
 * `compare`, with `"strings"` as lists of code points, and with a collator: that of a `"locale"`, whose tag can have keys for a type and for settings, or that of `"rules"` on top of the root. `"settings"` such as `strength 2`, if there are any, hold after those of the rules.
   `{"relations": […]}` says how each string but the first one stands to the one before it: `=`, or `<` or `>` with the level that makes the difference, where `c` is the one for cases and `i` that of the strings themselves. Rules that are none give
   `{"refused": "<why>"}`.
@@ -138,6 +142,14 @@ def collatorOf (I : Intl.Implementation) (root : RootData) (wanted : Wanted) (se
       return own ++ keys.filterMap fun key => (fields.lookup key).map (.key key)
   source.byRules I.grammars.sets root true fun db => return (← rulesOf db) ++ settings.map fun setting => .setting (setting.splitOn " ")
 
+/-- An extension by its parts. -/
+def partsOf (extension : Intl.Locale.Extension) : Json :=
+  let pairs (fields : List (String × String)) : Json := .arr (fields.map fun (key, value) => .arr [.str key, .str value])
+  match extension with
+  | .unicode attributes fields => .obj [("singleton", .str "u"), ("attributes", texts attributes), ("fields", pairs fields)]
+  | .transformed language fields => .obj ([("singleton", .str "t")] ++ (language.map fun own => ("source", Json.str own.toString.toLower)).toList ++ [("fields", pairs fields)])
+  | .other singleton subtags => .obj [("singleton", .str singleton), ("subtags", texts subtags)]
+
 /-- The answer to a request about an implementation. -/
 def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
   let A := I.behaviour
@@ -176,6 +188,18 @@ def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
       let own := every parts (← request.get "part" Json.nat?) (A.available "Collator")
       if own.isEmpty then .error "no locale is in this part"
       else return .obj [("wrong", texts ((A.wrongOfService "Collator").map ("Collator: " ++ ·) ++ own.flatMap fun locale => (A.wrongIn Intl.isDecimal "Collator" locale).map (locale ++ ": " ++ ·)))]
+  | "filter" =>
+    let range ← request.get "range" Json.str?
+    if !(range.startsWith "<" && range.endsWith ">") then .error "a range stands between `<` and `>`"
+    else
+      let subtagsOf (s : String) := Intl.Matching.subtags (s.toList.map Char.toNat)
+      let wanted := subtagsOf ((range.drop 1).dropEnd 1).toString
+      return .obj [("tags", texts ((← textsAt "tags" request).filter fun tag => Intl.Matching.matchesExtended wanted (subtagsOf tag)))]
+  | "well-formed" => return .obj [("isWellFormed", .bool (Intl.Locale.isA I.grammars.core n%"unicode_locale_id" (← request.get "tag" Json.str?)))]
+  | "parts" =>
+    let tag ← request.get "tag" Json.str?
+    let some id := Intl.Locale.Id.read I.grammars.core tag | .error s!"`{tag}` is no locale"
+    return .obj [("extensions", .arr (id.extensions.map partsOf))]
   | "compare" =>
     let strings ← (← request.get "strings" Json.arr?).mapM fun s => (s.arr?.bind (·.mapM Json.nat?)).elim (.error "something in strings is no list of code points") .ok
     let settings ← if (request.field? "settings").isSome then textsAt "settings" request else .ok []
