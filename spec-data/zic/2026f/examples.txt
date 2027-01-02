@@ -61,6 +61,8 @@ FILES/16
     text {"refused":true}
   {"ask":"source","at":[946684800],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R \"\" only - Jan 1 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"refused":true}
+  {"ask":"source","at":[946684800],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 \"\" - Jan 1 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"refused":true}
 FILES/17
   {"ask":"source","at":[646790400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 1 2:00 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"found":[[3600,1,"WST"]]}
@@ -111,6 +113,8 @@ FILES/27
     text {"found":[[3600,1,"WST"],[0,0,"WT"]]}
   {"ask":"source","at":[962409600,975628800],"lines":["Rule R 1980 max - Oct 1 0 0 -","Rule R 1980 max - Apr 1 0 1:00 S","Zone A/B 0 R W%sT 300000000000","1:00 - BBB"],"zone":"A/B"}
     text {"found":[[3600,1,"WST"],[0,0,"WT"]]}
+  {"ask":"source","at":[-6373541894400,962409600,975628800],"lines":["Rule R -300000000000 1999 - Oct 1 0 0 X","Rule R -300000000000 1999 - Apr 1 0 1:00 Y","Rule R 2000 max - Oct 1 0 0 -","Rule R 2000 max - Apr 1 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"found":[[3600,1,"WYT"],[3600,1,"WST"],[0,0,"WT"]]}
 FILES/28
   {"ask":"source","at":[804556800,836179200],"lines":["Rule R 1980 max - Oct 1 0 0 -","Rule R 1990 1995 - Apr 1 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"found":[[3600,1,"WST"],[0,0,"WT"]]}
@@ -152,6 +156,10 @@ FILES/34
   {"ask":"source","at":[1088640000],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 2004 only - Feb 29 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"found":[[3600,1,"WST"]]}
   {"ask":"source","at":[993945600],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 2001 only - Feb 29 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"refused":true}
+  {"ask":"source","at":[993945600],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 2001 only - Feb Sun>=29 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
+    text {"refused":true}
+  {"ask":"source","at":[1088640000],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 2004 2005 - Feb 29 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
     text {"refused":true}
 FILES/36
   {"ask":"source","at":[639273599,639273600],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 5 0 1:00 S","Zone A/B 0 R W%sT"],"zone":"A/B"}
@@ -350,10 +358,10 @@ FILES/67
   {"ask":"source","at":[946684800],"lines":["Zone A/B 3:30s - AAA"],"zone":"A/B"}
     text {"refused":true}
 FILES/68
-  {"ask":"source","at":[946684800],"lines":["Zone A/B 1:00 0:30 W%sT"],"zone":"A/B"}
-    text {"found":[[5400,1,"WT"]]}
-  {"ask":"source","at":[946684800],"lines":["Zone A/B 1:00 0:30s W%sT"],"zone":"A/B"}
-    text {"found":[[5400,0,"WT"]]}
+  {"ask":"source","at":[946684800],"lines":["Zone A/B 1:00 0:30 AAA"],"zone":"A/B"}
+    text {"found":[[5400,1,"AAA"]]}
+  {"ask":"source","at":[946684800],"lines":["Zone A/B 1:00 0:30s AAA"],"zone":"A/B"}
+    text {"found":[[5400,0,"AAA"]]}
   {"ask":"source","at":[646790400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 1 0 1:00 S","Zone A/B 1:00 R W%sT"],"zone":"A/B"}
     text {"found":[[7200,1,"WST"]]}
   {"ask":"source","at":[646790400],"lines":["Rule s 1980 only - Jan 1 0 0 -","Rule s 1990 only - Apr 1 0 1:00 S","Zone A/B 0 s W%sT"],"zone":"A/B"}
@@ -384,6 +392,10 @@ FILES/72
     text {"refused":true}
   {"ask":"source","at":[632361600,646790400],"lines":["Rule R 1990 only - Apr 1 0 1:00 S","Zone A/B 0 R AAA/BBB"],"zone":"A/B"}
     text {"found":[[0,0,"AAA"],[3600,1,"BBB"]]}
+  {"ask":"source","at":[946684800],"lines":["Zone A/B 1:00 - W%sT"],"zone":"A/B"}
+    text {"refused":true}
+  {"ask":"source","at":[633830400],"lines":["Rule R 1980 only - Apr 1 0 1:00 S","Zone A/B 0 - AAA 1990","0 R W%sT"],"zone":"A/B"}
+    text {"found":[[3600,1,"WST"]]}
 FILES/73
   {"ask":"source","at":[946684800],"lines":["Zone A/B 3:00 - %z"],"zone":"A/B"}
     text {"found":[[10800,0,"+03"]]}
@@ -417,6 +429,10 @@ FILES/79
     text {"found":[[7200,1,"WST"],[3600,0,"CCC"]]}
   {"ask":"source","at":[646786799,646786800],"lines":["Zone A/B 1:00 - AAA 1990 Jul 1","2:00 - CCC"],"zone":"A/B"}
     text {"found":[[3600,0,"AAA"],[7200,0,"CCC"]]}
+  {"ask":"source","at":[1414274399,1414274400],"lines":["Zone Europe/Moscow 4:00 - MSK 2014 Oct 26 2:00s","3:00 - MSK"],"zone":"Europe/Moscow"}
+    text {"found":[[14400,0,"MSK"],[10800,0,"MSK"]]}
+  {"ask":"source","at":[102236399,102236400],"lines":["Rule US 1967 2006 - Oct lastSun 2:00 0 S","Rule US 1967 1973 - Apr lastSun 2:00 1:00 D","Zone A/B -5:00 - EST 1973 Mar 29 2:00","-6:00 US C%sT"],"zone":"A/B"}
+    text {"found":[[-18000,0,"EST"],[-21600,0,"CST"]]}
 FILES/80
   {"ask":"source","at":[646185599,646185600],"lines":["Zone A/B 0 - AAA 1990 Jun lastSun","1:00 - BBB"],"zone":"A/B"}
     text {"found":[[0,0,"AAA"],[3600,0,"BBB"]]}
@@ -735,7 +751,7 @@ tzset-DESCRIPTION/23
 tzset-DESCRIPTION/24
   {"ask":"machine","at":[991353600],"files":{},"tz":"AAA5"}
     text {"found":[[-18000,0,"AAA"]]}
-  {"ask":"machine","at":[991353600],"files":{},"tz":"AAA:30"}
+  {"ask":"machine","at":[991353600],"files":{},"tz":"AAA-:30"}
     text {"found":[[0,0,"UTC"]]}
 tzset-DESCRIPTION/25
   {"ask":"machine","at":[991353600],"files":{},"tz":"AAA"}
@@ -911,3 +927,8 @@ tzset-FILES/1
     text {"found":[[3600,0,"AAA"]]}
   {"ask":"machine","at":[946684800],"files":{"/etc/GMT0":"x545a69660000000000000000000000000000000000000000000000000000000000000000000000010000000400000e10000041414100","/usr/lib/zoneinfo/GMT0":"x545a69660000000000000000000000000000000000000000000000000000000000000000000000010000000400001c20000042424200"},"tz":"GMT0"}
     text {"found":[[0,0,"GMT"]]}
+NOTES/3
+  {"ask":"source","at":[104914799,104914800,104918399,104918400],"lines":["Rule US 1967 2006 - Oct lastSun 2:00 0 S","Rule US 1967 1973 - Apr lastSun 2:00 1:00 D","Zone A/B -5:00 - EST 1973 Apr 29 7:00u","-6:00 - CST 1973 Apr 29 8:00u","-6:00 US C%sT"],"zone":"A/B"}
+    text {"found":[[-18000,0,"EST"],[-21600,0,"CST"],[-21600,0,"CST"],[-18000,1,"CDT"]]}
+  {"ask":"source","at":[104914799,104914800,104918399,104918400],"lines":["Rule US 1967 2006 - Oct lastSun 2:00 0 S","Rule US 1967 1973 - Apr lastSun 2:00 1:00 D","Zone A/B -5:00 - EST 1973 Apr 29 2:00","-6:00 US C%sT"],"zone":"A/B"}
+    text {"found":[[-18000,0,"EST"],[-18000,1,"CDT"],[-18000,1,"CDT"],[-18000,1,"CDT"]]}
