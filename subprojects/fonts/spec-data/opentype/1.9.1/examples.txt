@@ -241,3 +241,108 @@ ttch01#display-device-characteristics/22
     text {"scaled":[6]}
   {"widths":[1],"points":13,"resolution":[72,72],"font":{"head":{"unitsPerEm":2048},"glyphs":[{},{"character":"A","width":1024}]}}
     text {"scaled":[6.5]}
+# The names of a font: in families of four styles, in families of a design, and in those whose styles differ by weight, width and slope alone.
+name/Name_IDs/1
+  {"face":"all","font":{"name":[[3,1,1033,1,"Arial"],[3,1,1033,2,"Bold"]]}}
+    text {"names":{"four":["Arial","Bold"]}}
+  {"face":"all","font":{"name":[[3,1,1033,1,"Arial Black"],[3,1,1033,2,"Regular"],[3,1,1033,16,"Arial"],[3,1,1033,17,"Black"]]}}
+    text {"names":{"four":["Arial Black","Regular"]}}
+name/Name_IDs/14 none: what it asks is what the examples of `name/Name_IDs/1` have on both sides
+name/Name_IDs/60
+  {"face":"all","font":{"name":[[3,1,1033,1,"Arial Black"],[3,1,1033,2,"Regular"],[3,1,1033,16,"Arial"],[3,1,1033,17,"Black"]]}}
+    text {"names":{"typographic":["Arial","Black"]}}
+  {"face":"all","font":{"name":[[3,1,1033,1,"Arial Black"],[3,1,1033,2,"Regular"],[3,1,1033,16,"Arial Wide"],[3,1,1033,17,"Heavy"]]}}
+    text {"names":{"typographic":["Arial Wide","Heavy"]}}
+name/Name_IDs/62
+  {"face":"all","font":{"name":[[3,1,1033,1,"Arial"],[3,1,1033,2,"Bold"]]}}
+    text {"names":{"typographic":["Arial","Bold"]}}
+  {"face":"all","font":{"name":[[3,1,1033,1,"Arial Black"],[3,1,1033,2,"Bold"],[3,1,1033,16,"Arial Wide"]]}}
+    text {"names":{"typographic":["Arial Wide","Bold"]}}
+name/Name_IDs/67
+  {"face":"all","font":{"name":[[3,1,1033,1,"Arial Black"],[3,1,1033,2,"Regular"],[3,1,1033,16,"Arial"]]}}
+    text {"names":{"typographic":["Arial","Regular"]}}
+  {"face":"all","font":{"name":[[3,1,1033,1,"Arial"],[3,1,1033,2,"Regular"],[3,1,1033,17,"Black"]]}}
+    text {"names":{"typographic":["Arial","Black"]}}
+name/Name_IDs/64 none: what it asks is what the examples of `name/Name_IDs/60` have on both sides
+name/Name_IDs/8 none: what it asks is what the examples of `name/Name_IDs/60` have on both sides
+name/Name_IDs/81
+  {"face":"all","font":{"name":[[3,1,1033,1,"Minion Cap"],[3,1,1033,2,"Bold"],[3,1,1033,16,"Minion"],[3,1,1033,17,"Caption Bold"],[3,1,1033,21,"Minion Caption"],[3,1,1033,22,"Semibold"]]}}
+    text {"names":{"wws":["Minion Caption","Semibold"]}}
+  {"face":"all","font":{"name":[[3,1,1033,1,"Minion Cap"],[3,1,1033,2,"Regular"],[3,1,1033,16,"Minion"],[3,1,1033,17,"Bold"]]}}
+    text {"names":{"wws":["Minion","Bold"]}}
+name/Name_IDs/80 none: what it asks is what the examples of `name/Name_IDs/81` have on both sides
+name/Name_IDs/88 none: what it asks is what the examples of `name/Name_IDs/81` have on both sides
+name/Name_IDs/89 none: what it asks is what the examples of `name/Name_IDs/81` have on both sides
+name/Name_IDs/25
+  {"face":"all","font":{"name":[[3,1,1033,1,"Gill Sans"],[3,1,1033,4,"Gill Sans Bold"]]}}
+    text {"full":"Gill Sans Bold"}
+  {"face":"all","font":{"name":[[3,1,1033,1,"Gill Sans"],[3,1,1033,2,"Bold"]]}}
+    text {"full":null}
+name/Name_IDs/38
+  {"face":"all","font":{"name":[[3,1,1033,4,"Gill Sans Bold"],[3,1,1033,6,"GillSans-Bold"]]}}
+    text {"postScript":"GillSans-Bold"}
+  {"face":"all","font":{"name":[[3,1,1033,4,"Gill Sans Bold"]]}}
+    text {"postScript":null}
+# The version of a font is the first one in its name 5, and not `fontRevision`.
+head#/20
+  {"face":"all","font":{"head":{"fontRevision":3},"name":[[3,1,1033,5,"Version 1.25"]]}}
+    text {"version":[1,25]}
+  {"face":"all","font":{"head":{"fontRevision":3},"name":[[3,1,1033,5,"no version"]]}}
+    text {"version":null}
+head#/21 none: what it asks is what the examples of `head#/20` have on both sides
+name/Name_IDs/34
+  {"face":"all","font":{"head":{"fontRevision":1},"name":[[3,1,1033,5,"Version 2.103a4"]]}}
+    text {"version":[2,103]}
+  {"face":"all","font":{"head":{"fontRevision":1},"name":[[3,1,1033,5,"Version 2.1034"]]}}
+    text {"version":[2,1034]}
+  {"face":"all","font":{"head":{"fontRevision":1},"name":[[3,1,1033,5,"version 2.103;build 7.1"]]}}
+    text {"version":[2,103]}
+name/Name_IDs/36
+  {"face":"all","font":{"head":{"fontRevision":1},"name":[[3,1,1033,5,"Version 1.5 of 2.7"]]}}
+    text {"version":[1,5]}
+  {"face":"all","font":{"head":{"fontRevision":1},"name":[[3,1,1033,5,"Version of 2.7"]]}}
+    text {"version":[2,7]}
+# Whether a font is bold, italic or oblique.
+head#/18
+  {"face":"all","font":{"OS/2":{"fsSelection":33},"head":{"macStyle":0}}}
+    text {"isBold":true,"isItalic":true}
+  {"face":"all","font":{"OS/2":{"fsSelection":64},"head":{"macStyle":3}}}
+    text {"isBold":false,"isItalic":false}
+head#/19
+  {"face":"all","font":{"OS/2":{"fsSelection":64,"panose":[2,0,9,0,0,0,0,9]},"post":{"italicAngle":-12}}}
+    text {"isBold":false,"isItalic":false}
+  {"face":"all","font":{"OS/2":{"fsSelection":1,"panose":[2,0,5]}}}
+    text {"isBold":false,"isItalic":true}
+recom#style-bits/1
+  {"face":"all","font":{"OS/2":null,"head":{"macStyle":1}}}
+    text {"isBold":true,"isItalic":false}
+  {"face":"all","font":{"OS/2":null,"head":{"macStyle":2}}}
+    text {"isBold":false,"isItalic":true}
+  {"face":"all","font":{"OS/2":null}}
+    text {"isBold":false,"isItalic":false}
+recom#style-bits/3 none: what it asks is what the examples of `head#/18` have on both sides
+os2#fsselection/37
+  {"face":"all","font":{"OS/2":{"fsSelection":512}}}
+    text {"isOblique":true}
+  {"face":"all","font":{"OS/2":{"fsSelection":256}}}
+    text {"isOblique":false}
+os2#fsselection/39
+  {"face":"all","font":{"OS/2":{"fsSelection":1}}}
+    text {"isOblique":false}
+  {"face":"all","font":{"OS/2":{"fsSelection":513}}}
+    text {"isOblique":true}
+  {"face":"all","font":{"OS/2":{"version":3,"fsSelection":513}}}
+    text {"isOblique":false}
+os2#fsselection/42
+  {"face":"all","font":{"OS/2":{"fsSelection":513}}}
+    text {"isItalic":true,"isOblique":true}
+  {"face":"all","font":{"OS/2":{"fsSelection":512}}}
+    text {"isItalic":false,"isOblique":true}
+  {"face":"all","font":{"OS/2":{"fsSelection":1}}}
+    text {"isItalic":true,"isOblique":false}
+os2#fsselection/41 none: what it asks is what the examples of `os2#fsselection/42` have on both sides
+os2#fsselection/36
+  {"face":"all","font":{"OS/2":{"usWeightClass":300,"usWidthClass":3,"fsSelection":512},"name":[[3,1,1033,1,"Example Light"],[3,1,1033,16,"Example"]]}}
+    text {"names":{"typographic":["Example",null]},"weight":300,"width":3,"isItalic":false,"isOblique":true}
+  {"face":"all","font":{"OS/2":{"usWeightClass":700,"usWidthClass":5,"fsSelection":33},"name":[[3,1,1033,1,"Example"]]}}
+    text {"names":{"typographic":["Example",null]},"weight":700,"width":5,"isItalic":true,"isOblique":false}
