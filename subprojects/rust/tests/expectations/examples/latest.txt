@@ -26,3 +26,6 @@ fail (docs/spec-issues/rust-inputs-of-attributes.md): "ok" in place of "macro.de
 
 fail (docs/spec-issues/rust-dollars-in-macros.md): "ok" in place of "macro.decl.transcription.syntax"
   rust-reference/macro.decl.transcription.syntax/5/2
+
+fail (spec 073 FR11): "ok" in place of ["expr.move.deinitialization","expr.move.movable-place"]
+  rust-reference/items.const.behavior/2/2

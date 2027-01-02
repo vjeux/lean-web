@@ -58,19 +58,11 @@ fail: "ok" in place of "dynamic-sized.struct-field"
 fail: "ok" in place of "entities-and-resolution.fls_nm06mru40tyg"
   bodies.unheld/await-2015
 
-fail: "ok" in place of "expr.block.value-no-trailing-expr"
-  attributes/cfg-tail-before
-  attributes/inner-cfg-block-tail
-  bodies/tail-semi
-
 fail: "ok" in place of "expr.struct.field.union-constraint"
   bodies.unheld/union-expr-none
   bodies.unheld/union-expr-two
 
 fail: "ok" in place of "expressions.fls_jTMQa6AJSMpE"
-  attributes.unheld/cfg-fragment-arg
-  attributes.unheld/cfg-written-arg
-  attributes.unheld/cfg-written-inner
   attributes.unheld/variadic-pointer-cfg-call
 
 fail: "ok" in place of "expressions.fls_pivpdyr4seez"
@@ -116,7 +108,6 @@ fail: "ok" in place of "names.scopes.associated-items.duplicate"
 
 fail: "ok" in place of "names.scopes.associated-items.scope"
   bodies/prim-module-missing
-  bodies/prim-struct-assoc
   bodies/value-variant-missing
 
 fail: "ok" in place of "panic.panic_handler.allowed-positions"
@@ -142,12 +133,6 @@ fail: "ok" in place of "patterns.struct.constraint-union"
 
 fail: "ok" in place of "runtime.global_allocator.allowed-positions"
   attributes/allocator-in-module
-
-fail: "ok" in place of "statement.expr.constraint-block"
-  attributes/start-call
-  attributes/start-index
-  bodies/nest-brace-mid
-  bodies/stmt-brace-value
 
 fail: "ok" in place of "statement.let.constraint"
   bodies/pattern-const-let

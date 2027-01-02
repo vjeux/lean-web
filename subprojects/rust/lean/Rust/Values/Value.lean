@@ -10,8 +10,8 @@ namespace Rust.Values
 
 open Names Written Syntax Types
 
-/-- "Each byte may have one of the following values" (memory.bytes.contents): "An initialized byte containing a `u8` value and optional provenance" (memory.bytes.init), which nothing written here has yet, and "an
-uninitialized byte" (memory.bytes.uninit). -/
+/-- "Each byte may have one of the following values" (memory.bytes.contents): "An initialized byte containing a `u8` value and optional provenance" (memory.bytes.init), which nothing written here has yet, and
+"An uninitialized byte." (memory.bytes.uninit/1) -/
 inductive Byte where
   | init (value : UInt8)
   | uninit
@@ -20,6 +20,8 @@ inductive Byte where
 inductive Value where
   | bool (value : Bool)
   | int (value : Int)
+  /-- A value that isn't written yet. What needs it stops. -/
+  | isOpen
   | tuple (parts : List Value)
   | array (items : List Value)
   | data (fields : List (Nat × Value))
@@ -43,13 +45,34 @@ structure Layout where
   align : Nat
   deriving DecidableEq, Repr, Inhabited
 
-/-- "The size of most primitives is given in this table" (layout.primitive.size): "An object with the boolean type has a size and alignment of 1 each." (type.bool.layout) "The unit tuple (`()`) … is guaranteed as a
-zero-sized type to have a size of 0 and an alignment of 1." (layout.tuple.unit) Integers are aligned to their size on this target (`ByTarget`, layout.primitive.platform-specific-alignment). -/
-def layout? : Typ → Option Layout
+/-- "The size of most primitives is given in this table" (layout.primitive.size/1, layout.primitive.size/2): "An object with the boolean type has a size and alignment of 1 each." (type.bool.layout) "The unit tuple (`()`) … is guaranteed as a
+zero-sized type to have a size of 0 and an alignment of 1." (layout.tuple.unit) "In most cases, their alignment is equal to their size" (layout.primitive.platform-specific-alignment), and on this target it's so for
+each. -/
+def primitiveLayout? : Typ → Option Layout
   | .bool => some ⟨1, 1⟩
+  | .char => some ⟨4, 4⟩
+  /- "`usize` and `isize` have a size big enough to contain every address on the target platform." (layout.primitive.size-minimum) -/
   | .int ⟨width, _⟩ => let bytes := (if width == 0 then 64 else width) / 8; some ⟨bytes, bytes⟩
-  | .tuple [] => some ⟨0, 1⟩
+  | .float width => some ⟨width / 8, width / 8⟩
+  /- "The `!` type has a size of 0 and an alignment of 1." (type.never.layout) -/
+  | .never | .tuple [] => some ⟨0, 1⟩
   | _ => none
+
+/-- Whether a type is sized, where that is written: "Slices, trait objects, and str are examples of DSTs." (dynamic-sized.intro) -/
+def isSized? : Typ → Option Bool
+  | .slice _ | .str => some false
+  | .param _ | .unknown | .var _ | .data .. => none
+  | _ => some true
+
+/-- The size and the alignment of a type: an array of `[T; N]` "has a size of `size_of::<T>() * N` and the same alignment of `T`" (layout.array), and "Pointers to sized types have the same size and alignment as `usize`"
+(layout.pointer.thin). That of a struct or a union comes from `ofData`. -/
+def layout? (ofData : ItemId → List Typ → Option Layout) : (most : Nat) → Typ → Option Layout
+  | 0, _ => none
+  | most + 1, own => match own with
+    | .array of length => (layout? ofData most of).map fun one => ⟨one.size * length, one.align⟩
+    | .reference _ to | .pointer _ to => if isSized? to == some true then some ⟨8, 8⟩ else none
+    | .data item args => ofData item args
+    | own => primitiveLayout? own
 
 /-- The bytes of a number, the least significant one first, as the target has it. -/
 def bytesOf : (count : Nat) → Nat → List Byte
@@ -67,7 +90,7 @@ def patternOfBool (value : Bool) : UInt8 := if value then 0x01 else 0x00
 /-- The bytes of a value of a type. "The single byte of a `bool` is guaranteed to be initialized" (type.bool.validity). -/
 def encode : Typ → Value → E (List Byte)
   | .bool, .bool value => return [.init (patternOfBool value)]
-  | .int kind, .int value => match layout? (.int kind) with
+  | .int kind, .int value => match primitiveLayout? (.int kind) with
     | some own => return bytesOf own.size (value % (2 ^ (8 * own.size) : Nat)).toNat
     | none => throw .isOpen
   | .tuple [], .tuple [] => return []

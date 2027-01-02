@@ -18,9 +18,19 @@ inductive TIs where
   | bool (value : Bool)
   | char (value : Char)
   | int (value : Nat)
+  /-- Its value isn't written yet, and nothing is computed from it. -/
+  | float
   | local (id : LocalId)
   | const (item : ItemId)
+  /-- "They read the initial value of that static" (items.static.init). -/
+  | static (item : ItemId)
   | not (of : TExpr)
+  /-- `isLiteral`: "unless the operand is a literal expression" (expr.operator.int-overflow.unary-neg). -/
+  | negate (isLiteral : Bool) (of : TExpr)
+  /-- A value that was coerced to the type of this expression. -/
+  | coerced (of : TExpr)
+  /-- "`[a; b]` creates an array containing `b` copies of the value of `a`." (expr.array.repeat-behavior) -/
+  | repeated (item : TExpr) (length : Nat)
   | binary (op : BinaryOp) (left right : TExpr)
   | lazy (isAnd : Bool) (left right : TExpr)
   | tuple (parts : List TExpr)
@@ -76,6 +86,18 @@ def argumentsFor (generics : Written.Generics) (those : List Typ) : I (List Typ)
     | _, _, _ => all := all ++ [.unknown]
   return all
 
+/-- The obligations of a generic item: "Bounds on an item must be satisfied when using the item." (bound.satisfaction/1) "Generic functions and types with a `T: Trait` bounds can be used with `Ty` being used for `T`." (bound.satisfaction/7) -/
+def oblige (place : Nat) (generics : Written.Generics) (args : List Typ) : I Unit := do
+  let traits (bounds : List Bound) : List ItemId := bounds.filterMap fun own => match own with
+    | .trait _ false _ id _ => some id
+    | _ => none
+  let ofParams := generics.params.toList.zipIdx.flatMap fun (param, i) => (traits param.bounds).map fun trait => (generics.before + i, trait)
+  let ofClauses := generics.wheres.flatMap fun own => match own with
+    | .type _ (.path (.resolved (.typeParam index _) _ [])) bounds => (traits bounds).map (index, ·)
+    | _ => []
+  for (index, trait) in ofParams ++ ofClauses do
+    if let some type := args[index]? then modify fun own => { own with obligations := { type, trait, place } :: own.obligations }
+
 mutual
 /-- "A type expression as defined in the Type grammar rule above is the syntax for referring to a type." (type.name.intro) -/
 def typeOf : (most : Nat) → Ty → I Typ
@@ -98,7 +120,10 @@ def typeOf : (most : Nat) → Ty → I Typ
       match ← kindOfItem id with
       | .struct | .union | .enum _ =>
         let some (.data generics _) ← declaredOf id | unwritten "items.struct.intro"
-        return .data id (← argumentsFor generics (← givenTypes most own))
+        let args ← argumentsFor generics (← givenTypes most own)
+        /- "Bounds on an item must be satisfied when using the item" (bound.satisfaction), also in a type. -/
+        oblige (← get).here generics args
+        return .data id args
       | _ => unwritten "type.name.path"
     | _ => unwritten "type.name.intro"
 
@@ -119,10 +144,14 @@ end
 
 /-- The fields of a struct or a union, with their types for these arguments. -/
 def fieldsOf (id : ItemId) (args : List Typ) : I (Option (List (String × Typ))) := do
+  if let some known := (← get).shapes[id]? then return some (known.map fun (name, type) => (name, type.with args))
   let some (.data _ variants) ← declaredOf id | return none
   let kind ← kindOfItem id
   match kind, variants.toList with
-  | .struct, [one] | .union, [one] => return some (← one.fields.toList.mapM fun field => return (field.name.name, (← typeOf deep field.type).with args))
+  | .struct, [one] | .union, [one] =>
+    let fields ← one.fields.toList.mapM fun field => return (field.name.name, ← typeOf deep field.type)
+    modify fun own => { own with shapes := own.shapes.insert id fields }
+    return some (fields.map fun (name, type) => (name, type.with args))
   | _, _ => return none
 
 end Rust.Types

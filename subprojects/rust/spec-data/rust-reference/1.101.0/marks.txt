@@ -1094,6 +1094,8 @@ attributes.type-system.non_exhaustive.match/12 reader
   #[non_exhaustive] pub enum EnumWithNonExhaustiveVariants { First,
 attributes.type-system.non_exhaustive.match/13 reader
   use othercrate::EnumWithNonExhaustiveVariants; // Error: cannot cast an
+undefined.validity.scalar/1 Rust.Values.decode
+  * An integer (`i*`/`u*`), floating point value (`f*`), or raw pointer
 comments.syntax/1 Rust.Grammar.Reference.Name.COMMENT, Rust.Lexer.pieces
   @root COMMENT -> LINE_COMMENT | INNER_LINE_DOC | OUTER_LINE_DOC |
 comments.syntax/2 Rust.Grammar.Reference.Name.LINE_COMMENT, Rust.Lexer.pieces
@@ -1524,6 +1526,12 @@ cfg.cfg_select.fallthrough/1 Rust.Names.select
   It is a compile error if none of the predicates evaluate to true.
 cfg.cfg_select.well-formed/1 Rust.Names.select; issue rust-arms-of-cfg-select
   Each right-hand side must be a syntactically valid expansion for the
+const-eval.const-expr.const-fn/1 Rust.Types.call
+  * Calls of const functions and const methods.
+const-eval.const-context.init/1 head
+  * The initializer of
+const-eval.const-context.block/1 Rust.Types.plain
+  * A const block
 crate.syntax/1 Rust.Grammar.Reference.Name.Crate, Rust.Syntax.read
   @root Crate -> InnerAttribute* Item*
 crate.syntax/2 reader
@@ -1572,6 +1580,52 @@ crate.crate_name.restriction/3 reader
   Static checks like syntactic analysis, type checking, and lints should
 crate.crate_name.restriction/4 reader
   Footnote: A crate is somewhat analogous to an assembly in the ECMA-335
+divergence.intro/1 reader
+  A diverging expression is an expression that never completes normal
+divergence.intro/2 reader
+  fn diverges() -> ! { panic!("This function never returns!"); } fn
+divergence.intro/3 head
+  See the following rules for specific expression divergence behavior:
+divergence.intro/4 head
+  - expr.block.diverging — Block expressions.
+divergence.intro/5 head
+  - expr.if.diverging — `if` expressions.
+divergence.intro/6 head
+  - expr.loop.block-labels.type — Labeled block expressions with `break`.
+divergence.intro/7 head
+  - expr.loop.break-value.diverging — `loop` expressions with `break`.
+divergence.intro/8 head
+  - expr.loop.break.diverging — `break` expressions.
+divergence.intro/9 head
+  - expr.loop.continue.diverging — `continue` expressions.
+divergence.intro/10 head
+  - expr.loop.infinite.diverging — Infinite `loop` expressions.
+divergence.intro/11 head
+  - expr.match.diverging — `match` expressions.
+divergence.intro/12 head
+  - expr.match.empty — Empty `match` expressions.
+divergence.intro/13 head
+  - expr.return.diverging — `return` expressions.
+divergence.never/1 Rust.Types.expr
+  Any expression of type `!` is a diverging expression.
+divergence.never/3 reader
+  Note: Though `!` is considered an uninhabited type, a type being
+divergence.never/4 reader
+  enum Empty {} fn make_never() -> ! {loop{}} fn make_empty() -> Empty
+divergence.never/5 reader
+  Note: Divergence can propagate to the surrounding block.
+divergence.never/6 reader
+  See expr.block.diverging.
+divergence.fallback/1 Rust.Types.settled, Rust.Types.meetsNever
+  If a type to be inferred is only unified with diverging expressions, then
+divergence.fallback/2 reader
+  fn foo() -> i32 { 22 } match foo() { // ERROR: The trait bound `!:
+divergence.fallback/3 reader
+  Note: Importantly, type unification may happen structurally, so the
+divergence.fallback/4 reader
+  The following compiles:
+divergence.fallback/5 reader
+  fn foo() -> i32 { 22 } // This has the type `Option<!>`, not `!` match
 expr.syntax/1 Rust.Grammar.Reference.Name.Expression, Rust.Syntax.read
   Expression -> ExpressionWithoutBlock | ExpressionWithBlock
 expr.syntax/2 Rust.Grammar.Reference.Name.ExpressionWithoutBlock, Rust.Syntax.read
@@ -1582,6 +1636,8 @@ expr.syntax/4 Rust.Grammar.Reference.Name.ExpressionWithBlock, Rust.Syntax.read
   ExpressionWithBlock -> OuterAttribute* ExpressionWithBlockNoAttrs
 expr.syntax/5 Rust.Grammar.Reference.Name.ExpressionWithBlockNoAttrs, Rust.Syntax.read; issue rust-what-is-not-compiled
   ExpressionWithBlockNoAttrs -> BlockExpression | ConstBlockExpression |
+expr.intro/1 reader
+  An expression may have two roles: it always produces a value, and it may
 expr.precedence/1 Rust.Grammar.Reference.precedence, Rust.Syntax.Form.allows
   The precedence of Rust operators and expressions is ordered as follows,
 expr.precedence/2 Rust.Grammar.Reference.precedence, Rust.Syntax.Form.allows
@@ -1642,8 +1698,16 @@ expr.array.length-restriction/2 reader
   const C: usize = 1; let _: [u8; C] = [0; 1]; // Literal. let _: [u8; C] =
 expr.array.length-restriction/3 reader
   Note: In an array expression, an inferred const is parsed as an
+expr.array.repeat-behavior/2 Rust.Types.plain, Rust.Types.TIs
+  That is, `[a; b]` creates an array containing `b` copies of the value of
 expr.array.index.syntax/1 Rust.Grammar.Reference.Name.IndexExpression, Rust.Syntax.read
   IndexExpression -> Expression `[` Expression `]`
+expr.array.index.array/1 Rust.Types.plain
+  Array and slice-typed values can be indexed by writing a
+expr.array.index.trait/3 reader
+  // The temporary holding the result of `vec![()]` is extended to // live
+expr.array.index.trait/4 reader
+  // The temporary holding the result of `vec![()]` is dropped at the //
 expr.await.syntax/1 Rust.Grammar.Reference.Name.AwaitExpression, Rust.Syntax.read
   AwaitExpression -> Expression `.` `await`
 expr.await.construct/1 Rust.Grammar.Reference.Name.AwaitExpression
@@ -1674,6 +1738,28 @@ expr.block.statements/4 Rust.Grammar.Reference.Name.Statement, Rust.Grammar.Refe
   Expression statements usually require a following semicolon except if its
 expr.block.null-statement/1 Rust.Written.gather
   Furthermore, extra semicolons between statements are allowed, but these
+expr.block.value-trailing-expr/1 Rust.Types.block
+  When a block contains a final operand, the block has the type and value
+expr.block.value-trailing-expr/2 reader
+  let x: u8 = { 0u8 }; // `0u8` is the final operand. assert_eq!(x, 0); let
+expr.block.value-no-trailing-expr/1 Rust.Types.block
+  When a block does not contain a final operand and the block does not
+expr.block.value-no-trailing-expr/2 reader
+  let x: () = {}; // Has no final operand. assert_eq!(x, ()); let x: () = {
+expr.block.value-diverges-no-trailing-expr/1 Rust.Types.block
+  When a block does not contain a final operand and the block diverges, the
+expr.block.value-diverges-no-trailing-expr/2 reader
+  fn f() -> ! { loop {}; } // Diverges and has no final operand. //
+expr.block.value-diverges-no-trailing-expr/3 reader
+  Note: Observe that a block having no final operand is distinct from
+expr.block.value-diverges-no-trailing-expr/5 reader
+  fn f() -> ! { loop {}; () } // ERROR: Mismatched types. //
+expr.block.diverging/1 Rust.Types.Infer, Rust.Types.statementsOf, Rust.Types.branches
+  A block is considered to be diverging if all reachable control flow paths
+expr.block.diverging/2 reader
+  fn no_control_flow() -> ! { // There are no conditional statements, so
+expr.block.diverging/3 reader
+  fn diverging_place_not_read(x: !) -> ! { // Assignment to `_` means the
 expr.block.async.syntax/1 Rust.Grammar.Reference.Name.AsyncBlockExpression, Rust.Syntax.read
   AsyncBlockExpression -> `async` `move`? BlockExpression
 expr.block.async.context/1 Rust.Written.exprIn, Rust.Written.bodyOf
@@ -1798,6 +1884,18 @@ expr.if.syntax/5 Rust.Grammar.Reference.Name.ExcludedConditions, Rust.Syntax.rea
   @root ExcludedConditions -> StructExpression | LazyBooleanExpression |
 expr.if.intro/1 Rust.Grammar.Reference.Name.IfExpression
   The syntax of an `if` expression is a sequence of one or more condition
+expr.if.condition/1 Rust.Types.plain
+  Condition operands must be either an Expression with a boolean type or a
+expr.if.result/1 Rust.Types.branches
+  An `if` expression evaluates to the same value as the executed block, or
+expr.if.type/1 Rust.Types.branches
+  An `if` expression must have the same type in all situations.
+expr.if.type/2 reader
+  # let x = 3; if x == 4 { println!("x is four"); } else if x == 3 {
+expr.if.diverging/1 Rust.Types.branches
+  An `if` expression diverges if either the condition expression diverges
+expr.if.diverging/2 reader
+  fn diverging_condition() -> ! { // Diverges because the condition
 expr.if.let.intro/2 reader
   The following examples illustrate bindings using `let` patterns:
 expr.if.let.intro/3 reader
@@ -2042,8 +2140,18 @@ expr.literal.int.intro/1 Rust.Syntax.literalOf
   An integer literal expression consists of a single INTEGER_LITERAL token.
 expr.literal.int.suffix/1 Rust.Syntax.integerKinds, Rust.Syntax.literalOf
   If the token has a suffix, the suffix must be the name of one of the
+expr.literal.int.infer/1 Rust.Types.typeOfLiteral
+  If the token has no suffix, the expression's type is determined by type
+expr.literal.int.inference-unique-type/1 Rust.Types.unifyVar
+  * If an integer type can be uniquely determined from the surrounding
+expr.literal.int.inference-default/1 Rust.Types.settled
+  * If the program context under-constrains the type, it defaults to the
+expr.literal.int.inference-error/1 Rust.Types.unifyVar
+  * If the program context over-constrains the type, it is considered a
 expr.literal.int.inference-error/2 head
   Examples of integer literal expressions:
+expr.literal.int.inference-error/3 reader
+  123; // type i32 123i32; // type i32 123u32; // type u32 123_u32; // type
 expr.literal.int.representation/1 head
   The value of the expression is determined from the string representation
 expr.literal.int.radix/1 Rust.Lexer.radixOf
@@ -2066,6 +2174,8 @@ expr.literal.int.u128-value/1 Rust.Lexer.integerOf
   * The string is converted to a `u128` value as if by
 expr.literal.int.u128-value/2 Rust.Lexer.Token.literal?
   If the value does not fit in `u128`, it is a compiler error.
+expr.literal.int.cast/1 Rust.Values.eval
+  * The `u128` value is converted to the expression's type via a numeric
 expr.literal.int.cast/2 reader
   Note: The final cast will truncate the value of the literal if it does
 expr.literal.int.cast/3 reader
@@ -2082,8 +2192,16 @@ expr.literal.float.intro/3 Rust.Syntax.literalOf
   * a single INTEGER_LITERAL token which has a suffix and no radix
 expr.literal.float.suffix/1 Rust.Syntax.floatKinds, Rust.Syntax.literalOf
   If the token has a suffix, the suffix must be the name of one of the
+expr.literal.float.inference-unique-type/1 Rust.Types.unifyVar
+  * If a floating-point type can be uniquely determined from the
+expr.literal.float.inference-default/1 Rust.Types.settled
+  * If the program context under-constrains the type, it defaults to `f64`.
+expr.literal.float.inference-error/1 Rust.Types.unifyVar
+  * If the program context over-constrains the type, it is considered a
 expr.literal.float.inference-error/2 head
   Examples of floating-point literal expressions:
+expr.literal.float.inference-error/3 reader
+  123.0f64; // type f64 0.1f64; // type f64 0.1f32; // type f32 12E+99_f64;
 expr.literal.float.result/1 head
   The value of the expression is determined from the string representation
 expr.literal.float.type-suffix-stripped/1 Rust.Lexer.divided
@@ -2126,6 +2244,10 @@ expr.loop.explicit-result/1 Rust.Written.jumpIn
   Only `loop` and labeled block expressions support evaluation to
 expr.loop.infinite.syntax/1 Rust.Grammar.Reference.Name.InfiniteLoopExpression, Rust.Syntax.read
   InfiniteLoopExpression -> `loop` BlockExpression
+expr.loop.infinite.diverging/1 Rust.Types.loop
+  A `loop` expression without an associated `break` expression is diverging
+expr.loop.infinite.break/1 Rust.Types.loop
+  A `loop` expression containing associated `break` expression(s) may
 expr.loop.while.syntax/1 Rust.Grammar.Reference.Name.PredicateLoopExpression, Rust.Syntax.read
   PredicateLoopExpression -> `while` Conditions BlockExpression
 expr.loop.while.condition/1 Rust.Grammar.Reference.Name.LetChainCondition
@@ -2208,6 +2330,8 @@ expr.loop.label.ref/4 Rust.Grammar.Reference.Name.LIFETIME_OR_LABEL
   `'_` is not a valid loop label.
 expr.loop.break.syntax/1 Rust.Grammar.Reference.Name.BreakExpression, Rust.Syntax.read
   BreakExpression -> `break` LIFETIME_OR_LABEL? Expression?
+expr.loop.break.diverging/1 Rust.Types.plain
+  A `break` expression is diverging and has a type of `!`.
 expr.loop.break.label/1 Rust.Written.loop?, Rust.Written.label?
   A `break` expression is normally associated with the innermost `loop`,
 expr.loop.break.label/2 reader
@@ -2216,6 +2340,8 @@ expr.loop.break.label/3 reader
   'outer: loop { while true { break 'outer; } }
 expr.loop.break.value/1 Rust.Written.loop?
   A `break` expression is only permitted in the body of a loop, and has one
+expr.loop.break-value.implicit-value/1 Rust.Types.plain
+  In a `loop` with break expressions or a labeled block expression, a
 expr.loop.block-labels.syntax/1 Rust.Grammar.Reference.Name.LabelBlockExpression, Rust.Syntax.read
   LabelBlockExpression -> BlockExpression
 expr.loop.block-labels.intro/1 Rust.Written.loopIn
@@ -2252,6 +2378,8 @@ expr.match.syntax/9 Rust.Grammar.Reference.Name.MatchGuardScrutinee, Rust.Syntax
   MatchGuardScrutinee -> Expression _except [ExcludedMatchConditions]_
 expr.match.syntax/10 Rust.Grammar.Reference.Name.ExcludedMatchConditions, Rust.Syntax.read
   @root ExcludedMatchConditions -> LazyBooleanExpression | RangeExpr |
+expr.match.scrutinee-constraint/1 Rust.Types.armsOf
+  The scrutinee expression and the patterns must have the same type.
 expr.match.pattern-vars/1 Rust.Written.matchIn
   Variables bound within the pattern are scoped to the match guard and the
 expr.match.or-pattern/4 reader
@@ -2260,6 +2388,12 @@ expr.match.or-pattern/5 reader
   Thus, only those types of ranges supported by range patterns can be used
 expr.match.or-patterns-restriction/1 Rust.Written.alternativesIn
   Every binding in each `|` separated pattern must appear in all of the
+expr.match.type/1 Rust.Types.armsOf
+  The type of the overall `match` expression is the least upper bound of
+expr.match.empty/1 Rust.Types.armsOf
+  If there are no match arms, then the `match` expression is diverging and
+expr.match.diverging/1 Rust.Types.armsOf
+  If either the scrutinee expression or all of the match arms diverge, then
 expr.match.guard.condition/1 Rust.Grammar.Reference.Name.MatchGuardCondition
   Pattern guards appear after the pattern following the `if` keyword and
 expr.match.guard.bound-variables/1 Rust.Written.matchIn
@@ -2302,6 +2436,24 @@ expr.operator.syntax/1 Rust.Grammar.Reference.Name.OperatorExpression, Rust.Synt
   OperatorExpression -> BorrowExpression | DereferenceExpression |
 expr.operator.intro/1 reader
   Operators are defined for built in types by the Rust language.
+expr.operator.int-overflow.intro/1 Rust.Values.fitting
+  Integer operators will panic when they overflow when compiled in debug
+expr.operator.int-overflow.binary-arith/1 Rust.Values.fitting
+  * When `+`, `*` or binary `-` create a value greater than the maximum
+expr.operator.int-overflow.unary-neg/1 Rust.Types.TIs, Rust.Values.negated
+  * Applying unary `-` to the most negative value of any signed integer
+expr.operator.int-overflow.div/1 Rust.Values.onIntegers
+  * Using `/` or `%`, where the left-hand argument is the smallest integer
+expr.operator.int-overflow.shift/1 Rust.Values.shifted
+  * Using `<<` or `>>` where the right-hand argument is greater than or
+expr.operator.int-overflow.shift/2 reader
+  Note: The exception for literal expressions behind unary `-` means that
+expr.operator.int-overflow.shift/3 reader
+  In these cases, the literal expression already has the most negative
+expr.operator.int-overflow.shift/4 reader
+  Negation of these most negative values leaves the value unchanged due to
+expr.operator.int-overflow.shift/5 reader
+  In `rustc`, these most negative expressions are also ignored by the
 expr.operator.borrow.syntax/1 Rust.Grammar.Reference.Name.BorrowExpression, Rust.Syntax.read
   BorrowExpression -> (`&`|`&&`) Expression | (`&`|`&&`) `mut` Expression |
 expr.operator.borrow.intro/1 Rust.Written.borrowIn
@@ -2316,6 +2468,8 @@ expr.deref.syntax/1 Rust.Grammar.Reference.Name.DereferenceExpression, Rust.Synt
   DereferenceExpression -> `*` Expression
 expr.deref.intro/1 reader
   The `*` (dereference) operator is also a unary prefix operator.
+expr.deref.safety/1 Rust.Types.plain
+  Dereferencing a raw pointer requires `unsafe`.
 expr.try.syntax/1 Rust.Grammar.Reference.Name.TryPropagationExpression, Rust.Syntax.read
   TryPropagationExpression -> Expression `?`
 expr.try.intro/5 reader
@@ -2328,8 +2482,38 @@ expr.try.intro/8 reader
   Note: The try propagation operator is sometimes called the question mark
 expr.negate.syntax/1 Rust.Grammar.Reference.Name.NegationExpression, Rust.Syntax.read
   NegationExpression -> `-` Expression | `!` Expression
+expr.negate.results/1 head
+  This table summarizes the behavior of them on primitive types and which
+expr.negate.results/2 Rust.Values.wrapped
+  Remember that signed integers are always represented using two's
+expr.negate.results/5 Rust.Types.plain, Rust.Types.finish
+  * Only for signed integer types.
+expr.negate.results/6 reader
+  Here are some example of these operators
+expr.negate.results/7 reader
+  let x = 6; assert_eq!(-x, -6); assert_eq!(!x, -7); assert_eq!(true,
 expr.arith-logic.syntax/1 Rust.Grammar.Reference.Name.ArithmeticOrLogicalExpression, Rust.Syntax.read
   ArithmeticOrLogicalExpression -> Expression `+` Expression | Expression
+expr.arith-logic.intro/1 reader
+  Binary operators expressions are all written with infix notation.
+expr.arith-logic.behavior/1 head
+  This table summarizes the behavior of arithmetic and logical binary
+expr.arith-logic.behavior/2 Rust.Values.wrapped
+  Remember that signed integers are always represented using two's
+expr.arith-logic.behavior/5 Rust.Values.onIntegers
+  * Integer division rounds towards zero.
+expr.arith-logic.behavior/6 Rust.Values.onIntegers
+  ** Rust uses a remainder defined with truncating division.
+expr.arith-logic.behavior/7 Rust.Values.onIntegers
+  Given `remainder = dividend % divisor`, the remainder will have the same
+expr.arith-logic.behavior/8 Rust.Values.shifted
+  *** Arithmetic right shift on signed integer types, logical right shift
+expr.arith-logic.behavior/9 Rust.Values.onIntegers
+  † For integer types, division by zero panics.
+expr.arith-logic.behavior/10 reader
+  Here are examples of these operators being used.
+expr.arith-logic.behavior/11 reader
+  assert_eq!(3 + 6, 9); assert_eq!(5.5 - 1.25, 4.25); assert_eq!(-5 * 14,
 expr.cmp.syntax/1 Rust.Grammar.Reference.Name.ComparisonExpression, Rust.Syntax.read
   ComparisonExpression -> Expression `==` Expression | Expression `!=`
 expr.cmp.paren-chaining/1 Rust.Syntax.Form.allows, Rust.Grammar.Reference.precedence
@@ -2338,6 +2522,16 @@ expr.cmp.paren-chaining/2 Rust.Syntax.Form.allows, Rust.Grammar.Reference.preced
   For example, the expression `a == b == c` is invalid and may be written
 expr.bool-logic.syntax/1 Rust.Grammar.Reference.Name.LazyBooleanExpression, Rust.Syntax.read
   LazyBooleanExpression -> Expression `||` Expression | Expression `&&`
+expr.bool-logic.intro/1 Rust.Types.plain
+  The operators `||` and `&&` may be applied to operands of boolean type.
+expr.bool-logic.intro/2 Rust.Values.eval
+  The `||` operator denotes logical 'or', and the `&&` operator denotes
+expr.bool-logic.conditional-evaluation/1 Rust.Values.eval
+  They differ from `|` and `&` in that the right-hand operand is only
+expr.bool-logic.conditional-evaluation/2 Rust.Values.eval
+  That is, `||` only evaluates its right-hand operand when the left-hand
+expr.bool-logic.conditional-evaluation/3 reader
+  let x = false || true; // true let y = false && panic!(); // false,
 expr.as.syntax/1 Rust.Grammar.Reference.Name.TypeCastExpression, Rust.Syntax.read; issue rust-plus-behind-one-bound
   TypeCastExpression -> Expression `as` TypeNoBounds
 expr.assign.syntax/1 Rust.Grammar.Reference.Name.AssignmentExpression, Rust.Syntax.read
@@ -2430,6 +2624,12 @@ expr.return.syntax/1 Rust.Grammar.Reference.Name.ReturnExpression, Rust.Syntax.r
   ReturnExpression -> `return` Expression?
 expr.return.intro/1 Rust.Grammar.Reference.Name.ReturnExpression
   Return expressions are denoted with the keyword `return`.
+expr.return.diverging/1 Rust.Types.plain
+  A `return` expression is diverging and has a type of `!`.
+expr.return.diverging/2 reader
+  An example of a `return` expression:
+expr.return.diverging/3 reader
+  fn max(a: i32, b: i32) -> i32 { if a > b { return a; } return b; }
 expr.struct.syntax/1 Rust.Grammar.Reference.Name.StructExpression, Rust.Syntax.read
   StructExpression -> PathInExpression `{` (StructExprFields | StructBase)?
 expr.struct.syntax/2 Rust.Grammar.Reference.Name.StructExprFields, Rust.Syntax.read
@@ -2444,6 +2644,16 @@ expr.struct.intro/3 reader
   The following are examples of struct expressions:
 expr.struct.intro/4 reader
   # struct Point { x: f64, y: f64 } # struct NothingInMe { } # mod game {
+expr.struct.intro/5 reader
+  Note: Tuple structs and tuple enum variants are typically instantiated
+expr.struct.intro/7 reader
+  struct Position(i32, i32, i32); Position(0, 0, 0); // Typical way of
+expr.struct.intro/9 reader
+  trait Tr { type T; } impl<T> Tr for T { type T = T; } struct Tuple();
+expr.struct.intro/10 reader
+  —-
+expr.struct.intro/12 reader
+  struct Gamma; // Gamma unit value, referring to the const in the value
 expr.struct.field.intro/2 Rust.Grammar.Reference.Name.StructExprField
   The field name is separated from its value with a colon.
 expr.struct.update.intro/1 Rust.Grammar.Reference.Name.StructBase
@@ -2942,6 +3152,8 @@ items.const.unnamed.repetition/2 reader
   For example, the following should not produce an error:
 items.const.unnamed.repetition/3 reader
   macro_rules! m { ($item: item) => { $item $item } } m!(const _: () =
+items.const.eval/1 Rust.Values.wrongTypes, Rust.Values.wrongConstant?
+  Free constants are always evaluated at compile-time to surface panics.
 items.const.eval/2 reader
   This happens even within an unused function:
 items.const.eval/3 reader
@@ -3904,6 +4116,12 @@ items.static.syntax/2 reader
   Footnote: The `safe` and `unsafe` function qualifiers are only allowed
 items.static.namespace/1 Rust.Names.collectItem
   The static declaration defines a static value in the value namespace of
+items.static.init/1 Rust.Values.wrongTypes
+  The static initializer is a constant expression evaluated at compile
+items.static.init/2 Rust.Values.eval
+  Static initializers may refer to and read from other statics.
+items.static.init/3 Rust.Types.TIs, Rust.Values.eval
+  When reading from mutable statics, they read the initial value of that
 items.static.init-omission/1 Rust.Written.wrongForm
   The initializer expression must be omitted in an external block, and must
 items.static.safety-qualifiers/1 Rust.Written.wrongForm
@@ -4120,10 +4338,20 @@ items.union.init.intro/2 reader
   # union MyUnion { f1: u32, f2: f32 } # let u = MyUnion { f1: 1 };
 items.union.init.result/3 reader
   # union MyUnion { f1: u32, f2: f32 } # # let u = MyUnion { f1: 1 }; let f
+items.union.fields.intro/1 Rust.Values.Value
+  Unions have no notion of an "active field".
+items.union.fields.intro/2 Rust.Values.Value
+  Instead, every union access just interprets the storage as the type of
+items.union.fields.read/1 Rust.Values.eval
+  Reading a union field reads the bits of the union at the field's type.
+items.union.fields.read-safety/1 Rust.Types.fieldIn
+  Consequently, all reads of union fields have to be placed in `unsafe`
 items.union.fields.read-safety/2 reader
   # union MyUnion { f1: u32, f2: f32 } # let u = MyUnion { f1: 1 }; #
 items.union.fields.read-safety/3 reader
   Commonly, code using unions will provide safe wrappers around unsafe
+items.union.fields.write-safety/1 Rust.Types.assignee
+  In contrast, writes to union fields are safe, since they just overwrite
 items.union.pattern.safety/2 reader
   # union MyUnion { f1: u32, f2: f32 } # fn f(u: MyUnion) { unsafe { match
 items.union.pattern.safety/3 reader
@@ -5222,6 +5450,16 @@ macro.invocation.name-resolution/5 head
   - Path-based scope `macro_rules`
 macro.invocation.name-resolution/6 head
   - Procedural macros
+memory.bytes.intro/2 reader
+  Note: While bytes are typically lowered to hardware bytes, Rust uses an
+memory.bytes.intro/3 reader
+  Those distinctions can affect whether your program has undefined
+memory.bytes.contents/1 head
+  Each byte may have one of the following values:
+memory.bytes.uninit/1 Rust.Values.Byte
+  * An uninitialized byte.
+memory.bytes.uninit/2 reader
+  Note: The above list is not yet guaranteed to be exhaustive.
 names.intro/1 reader
   An entity is a language construct that can be referred to in some way
 names.intro/2 reader
@@ -6264,10 +6502,28 @@ patterns.ident.precedent/4 reader
   const EXPECTED_VALUE: u8 = 42; // ^^^^^^^^^^^^^^ That this constant is in
 patterns.ident.constraint/1 Rust.Written.identifierIn
   It is an error if `ref` or `ref mut` is specified and the identifier
+patterns.ident.binding.intro/1 reader
+  To service better ergonomics, patterns operate in different binding modes
+patterns.ident.binding.intro/2 reader
+  When a reference value is matched by a non-reference pattern, it will be
 patterns.ident.binding.intro/3 reader
   Example:
 patterns.ident.binding.intro/4 reader
   let x: &Option<i32> = &Some(3); if let Some(y) = x { // y was converted
+patterns.ident.binding.default-mode/1 Rust.Types.Mode
+  If a binding pattern does not explicitly have `ref`, `ref mut`, or `mut`,
+patterns.ident.binding.move/1 Rust.Types.Mode
+  The default binding mode starts in "move" mode which uses move semantics.
+patterns.ident.binding.top-down/1 Rust.Types.pattern
+  When matching a pattern, the compiler starts from the outside of the
+patterns.ident.binding.auto-deref/1 Rust.Types.pattern
+  Each time a reference is matched using a non-reference pattern, it will
+patterns.ident.binding.ref/1 Rust.Types.Mode.behind
+  References will set the default binding mode to `ref`.
+patterns.ident.binding.ref-mut/1 Rust.Types.Mode.behind
+  Mutable references will set the mode to `ref mut` unless the mode is
+patterns.ident.binding.nested-references/1 Rust.Types.pattern
+  If the automatically dereferenced value is still a reference, it is
 patterns.ident.binding.mixed/6 reader
   Example:
 patterns.ident.binding.mixed/7 reader
@@ -6578,6 +6834,14 @@ statement.expr.restriction-semicolon/1 Rust.Grammar.Reference.Name.ExpressionSta
   An expression that consists of only a block expression or control flow
 statement.expr.restriction-semicolon/2 Rust.Syntax.beginsStatement, Rust.Syntax.grow; issue rust-blocks-that-end-statements
   This can cause an ambiguity between it being parsed as a standalone
+statement.expr.constraint-block/1 Rust.Types.statementsOf
+  The type of ExpressionWithBlock expressions when used as statements must
+statement.expr.constraint-block/2 reader
+  # let mut v = vec![1, 2, 3]; v.pop(); // Ignore the element returned from
+statement.expr.constraint-block/3 Rust.Types.statementsOf
+  When the trailing semicolon is omitted, the result must be type `()`.
+statement.expr.constraint-block/4 reader
+  // bad: the block's type is i32, not () // Error: expected `()` because
 statement.attribute/1 Rust.Written.gather, Rust.Written.isCompiled
   Statements accept outer attributes.
 statement.attribute/2 Rust.Written.gather, Rust.Names.wrongAttributes
@@ -7108,8 +7372,12 @@ bound.intro/2 Rust.Written.genericsIn
   Bounds can be provided on any type in a where clause.
 bound.intro/3 head
   There are also shorter forms for certain common cases:
+bound.satisfaction/1 Rust.Types.oblige, Rust.Types.finish
+  Bounds on an item must be satisfied when using the item.
 bound.satisfaction/3 reader
   For example, given `Ty: Trait`
+bound.satisfaction/7 Rust.Types.oblige
+  * Generic functions and types with a `T: Trait` bounds can be used with
 bound.satisfaction/8 reader
   # type Surface = i32; trait Shape { fn draw(&self, surface: Surface); fn
 bound.special/4 reader
@@ -7148,6 +7416,104 @@ bound.use/1 Rust.Written.wrongBounds?
   Certain bounds lists may include a `use<..>` bound to control which
 bound.use/2 reader
   See precise capturing for more details.
+coerce.intro/1 reader
+  Type coercions are implicit operations that change the type of a value.
+coerce.site.intro/2 head
+  Possible coercion sites are:
+coerce.site.let/2 reader
+  For example, `&mut 42` is coerced to have type `&i8` in the following:
+coerce.site.let/3 reader
+  let _: &i8 = &mut 42;
+coerce.site.argument/1 Rust.Types.valuesFor
+  * Arguments for function calls
+coerce.site.argument/2 Rust.Types.valuesFor
+  The value being coerced is the actual parameter, and it is coerced to the
+coerce.site.argument/3 reader
+  For example, `&mut 42` is coerced to have type `&i8` in the following:
+coerce.site.argument/4 reader
+  fn bar(_: &i8) { } fn main() { bar(&mut 42); }
+coerce.site.constructor/1 Rust.Types.valuesFor
+  * Instantiations of struct, union, or enum variant fields
+coerce.site.constructor/2 reader
+  For example, `&mut 42` is coerced to have type `&i8` in the following:
+coerce.site.constructor/3 reader
+  struct Foo<'a> { x: &'a i8 } fn main() { Foo { x: &mut 42 }; }
+coerce.site.return/2 reader
+  For example, `x` is coerced to have type `&dyn Display` in the following:
+coerce.site.return/3 reader
+  use std::fmt::Display; fn foo(x: &u32) -> &dyn Display { x }
+coerce.site.assignment/2 reader
+  For example, `y` is coerced to have type `&i8` in the following:
+coerce.site.assignment/3 reader
+  let mut x = &0i8; let y = &mut 42i8; x = y;
+coerce.site.repeat/2 Rust.Types.plain
+  The repeated sub-expression is a coercion site for coercion to type `U`.
+coerce.site.tuple/2 Rust.Types.plain
+  Each sub-expression is a coercion site to the respective type, e.g. the
+coerce.types.intro/1 head
+  Coercion is allowed between the following types:
+coerce.types.mut-reborrow/1 Rust.Types.pointee
+  * `&mut T` to `&T`
+coerce.types.mut-pointer/1 Rust.Types.pointee
+  * `*mut T` to `*const T`
+coerce.types.ref-to-pointer/1 Rust.Types.pointee
+  * `&T` to `*const T`
+coerce.types.mut-to-pointer/1 Rust.Types.pointee
+  * `&mut T` to `*mut T`
+coerce.types.deref/2 reader
+  For example:
+coerce.types.deref/3 reader
+  use std::ops::Deref; struct CharContainer { value: char, } impl Deref for
+coerce.types.never/1 Rust.Types.coerce
+  * `!` to any `T`
+coerce.unsize.slice/1 Rust.Types.pointee
+  * `[T; n]` to `[T]`.
+coerce.unsized.pointer/3 reader
+  Note: While the definition of the unsized coercions and their
+coerce.least-upper-bound.intro/1 reader
+  In some contexts, the compiler must coerce together multiple types to try
+coerce.least-upper-bound.intro/2 reader
+  This is called a "Least Upper Bound" coercion.
+coerce.least-upper-bound.intro/3 head
+  LUB coercion is used and only used in the following situations:
+coerce.least-upper-bound.intro/4 Rust.Types.plain
+  + To find the common type for a series of if branches.
+coerce.least-upper-bound.intro/5 Rust.Types.plain
+  + To find the common type for a series of match arms.
+coerce.least-upper-bound.intro/6 Rust.Types.plain
+  + To find the common type for array elements.
+coerce.least-upper-bound.intro/7 Rust.Types.plain
+  + To find the common type for a labeled block expression among the break
+coerce.least-upper-bound.intro/8 Rust.Types.plain
+  + To find the common type for an `loop` expression with break expressions
+coerce.least-upper-bound.target/1 head
+  In each such case, there are a set of types `T0..Tn` to be mutually
+coerce.least-upper-bound.computation/1 Rust.Types.join
+  Computing the LUB coercion is done iteratively.
+coerce.least-upper-bound.computation/2 Rust.Types.join
+  The target type `T_t` begins as the type `T0`.
+coerce.least-upper-bound.computation/3 head
+  For each new type `Ti`, we consider whether
+coerce.least-upper-bound.computation-identity/1 Rust.Types.join
+  + If `Ti` can be coerced to the current target type `T_t`, then no change
+coerce.least-upper-bound.computation-replace/1 Rust.Types.join
+  + Otherwise, check whether `T_t` can be coerced to `Ti`; if so, the `T_t`
+layout.primitive.size/1 Rust.Values.primitiveLayout?
+  The size of most primitives is given in this table.
+layout.primitive.size/2 Rust.Values.primitiveLayout?
+  Type | `size_of::<Type>()` `bool` | 1 `u8` / `i8` | 1 `u16` / `i16` | 2
+layout.primitive.size-minimum/1 Rust.Values.primitiveLayout?
+  `usize` and `isize` have a size big enough to contain every address on
+layout.primitive.size-minimum/2 reader
+  For example, on a 32 bit target, this is 4 bytes, and on a 64 bit target,
+layout.primitive.platform-specific-alignment/2 Rust.Values.primitiveLayout?
+  In most cases, their alignment is equal to their size, but it may be
+layout.primitive.platform-specific-alignment/3 reader
+  In particular, `i128` and `u128` are often aligned to 4 or 8 bytes even
+layout.array/1 Rust.Values.layout?
+  An array of `[T; N]` has a size of `size_of::<T>() * N` and the same
+layout.tuple.unit/1 Rust.Values.primitiveLayout?
+  The exception to this is the unit tuple (`()`), which is guaranteed as a
 layout.repr.kinds/1 head
   The possible representations for a type are:
 layout.repr.kinds/2 Rust.Names.reprOf
@@ -7176,6 +7542,14 @@ layout.repr.c.constraint/1 Rust.Names.wrongRepr?
   This representation can be applied to structs, unions, and enums.
 layout.repr.c.constraint/2 Rust.Written.wrongByAttributes
   The exception is zero-variant enums for which the `C` representation is
+layout.repr.c.union.intro/1 Rust.Values.Machine.ofData
+  A union declared with `#[repr(C)]` will have the same size and alignment
+layout.repr.c.union.size-align/1 Rust.Values.Machine.ofData
+  The union will have a size of the maximum size of all of its fields
+layout.repr.c.union.size-align/3 Rust.Values.Machine.ofData
+  Each field lives at byte offset 0 from the beginning of the union.
+layout.repr.c.union.size-align/4 reader
+  #[repr(C)] union Union { f1: u16, f2: [u8; 4], }
 layout.repr.primitive.intro/1 Rust.Names.reprOf
   The primitive representations are the representations with the same names
 layout.repr.primitive.intro/2 Rust.Names.reprOf
@@ -7486,14 +7860,32 @@ type.impl-trait.constraint/2 Rust.Written.implType
   It cannot be the type of a `let` binding, field type, or appear inside a
 type.inferred.syntax/1 Rust.Grammar.Reference.Name.InferredType, Rust.Syntax.read
   InferredType -> `_`
+type.inferred.intro/1 Rust.Types.typeOf
+  The inferred type asks the compiler to infer the type if possible based
 type.inferred.intro/2 reader
   Example: The inferred type is often used in generic arguments:
 type.inferred.intro/3 reader
   let x: Vec<_> = (0..10).collect();
 type.inferred.constraint/1 Rust.Written.typeIn
   The inferred type cannot be used in item signatures.
+type.never.intro/1 reader
+  The never type `!` is a type with no values, representing computations
+type.never.intro/2 reader
+  fn foo() -> ! { loop {} }
+type.never.intro/3 reader
+  unsafe extern "C" { pub safe fn no_return_extern_func() -> !; }
+type.never.intro/4 reader
+  let _: ! = loop {};
+type.never.intro/5 reader
+  fn always_ok() -> Result<u32, !> { Ok(42) }
+type.never.intro/6 reader
+  # use std::str::FromStr; struct Anything(String); impl FromStr for
 type.never.syntax/1 Rust.Grammar.Reference.Name.NeverType, Rust.Syntax.read
   NeverType -> `!`
+type.never.layout/1 Rust.Values.primitiveLayout?
+  The `!` type has a size of 0 and an alignment of 1.
+type.never.layout/2 reader
+  Note: The standard library type `Infallible` is a type alias for `!`.
 type.generic/1 Rust.Written.envOf
   Within the body of an item that has type parameter declarations, the
 type.generic/2 reader
@@ -7652,6 +8044,10 @@ unsafe.fn.intro/3 reader
   For example, `get_unchecked` has the extra safety condition that the
 unsafe.fn.intro/4 reader
   The unsafe function should come with documentation explaining what those
+unsafe.fn.safety/1 Rust.Types.call
+  Such a function must be prefixed with the keyword `unsafe` and can only
+unsafe.block.fn-body/1 Rust.Types.bodyTyped
+  By default, the body of an unsafe function is also considered to be an
 unsafe.block.fn-body/2 reader
   By putting operations into an unsafe block, the programmer states that
 unsafe.block.fn-body/3 reader

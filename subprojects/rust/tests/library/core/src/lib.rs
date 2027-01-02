@@ -1,6 +1,9 @@
 //! What the programs of `tests/programs` use of `core`: so little of it that a landing needn't wait for the real one, which the suite `rust/library` runs.
 #![no_core]
 
+#[prelude_import]
+use prelude::rust_2024::*;
+
 pub mod alloc {
     pub struct Layout(());
     pub unsafe trait GlobalAlloc {
@@ -25,6 +28,14 @@ pub mod cmp {
     pub trait PartialEq<Rhs: ?Sized = Self> {
         fn eq(&self, other: &Rhs) -> bool;
     }
+    pub enum Ordering {
+        Less = -1,
+        Equal = 0,
+        Greater = 1,
+    }
+    pub trait PartialOrd<Rhs: ?Sized = Self>: PartialEq<Rhs> {
+        fn partial_cmp(&self, other: &Rhs) -> super::option::Option<Ordering>;
+    }
     #[rustc_builtin_macro]
     pub macro PartialEq($item:item) {}
 }
@@ -40,15 +51,47 @@ pub mod fmt {
     pub trait Debug {}
     pub struct Arguments<'a>(&'a ());
     impl<'a> Arguments<'a> {
-        pub fn new(template: &'a [u8], args: &'a [rt::Argument<'a>]) -> Self {
+        pub const fn new(template: &'a [u8], args: &'a [rt::Argument<'a>]) -> Self {
             loop {}
         }
-        pub fn from_str(text: &'static str) -> Self {
+        pub const fn from_str(text: &'static str) -> Self {
             loop {}
         }
     }
     pub mod rt {
         pub struct Argument<'a>(&'a ());
+        impl Argument<'_> {
+            pub const fn new_display<T>(x: &T) -> Argument<'_> {
+                loop {}
+            }
+            pub const fn new_debug<T>(x: &T) -> Argument<'_> {
+                loop {}
+            }
+            pub const fn new_lower_hex<T>(x: &T) -> Argument<'_> {
+                loop {}
+            }
+            pub const fn new_upper_hex<T>(x: &T) -> Argument<'_> {
+                loop {}
+            }
+            pub const fn new_octal<T>(x: &T) -> Argument<'_> {
+                loop {}
+            }
+            pub const fn new_binary<T>(x: &T) -> Argument<'_> {
+                loop {}
+            }
+            pub const fn new_pointer<T>(x: &T) -> Argument<'_> {
+                loop {}
+            }
+            pub const fn new_lower_exp<T>(x: &T) -> Argument<'_> {
+                loop {}
+            }
+            pub const fn new_upper_exp<T>(x: &T) -> Argument<'_> {
+                loop {}
+            }
+            pub const fn from_usize(x: &usize) -> Argument<'_> {
+                loop {}
+            }
+        }
     }
 }
 pub mod iter {
@@ -95,6 +138,91 @@ pub mod marker {
     pub macro Copy($item:item) {}
 }
 pub mod ops {
+    pub const trait Add<Rhs = Self> {
+        type Output;
+        fn add(self, rhs: Rhs) -> Self::Output;
+    }
+    pub const trait AddAssign<Rhs = Self> {
+        fn add_assign(&mut self, rhs: Rhs);
+    }
+    pub const trait Sub<Rhs = Self> {
+        type Output;
+        fn sub(self, rhs: Rhs) -> Self::Output;
+    }
+    pub const trait SubAssign<Rhs = Self> {
+        fn sub_assign(&mut self, rhs: Rhs);
+    }
+    pub const trait Mul<Rhs = Self> {
+        type Output;
+        fn mul(self, rhs: Rhs) -> Self::Output;
+    }
+    pub const trait MulAssign<Rhs = Self> {
+        fn mul_assign(&mut self, rhs: Rhs);
+    }
+    pub const trait Div<Rhs = Self> {
+        type Output;
+        fn div(self, rhs: Rhs) -> Self::Output;
+    }
+    pub const trait DivAssign<Rhs = Self> {
+        fn div_assign(&mut self, rhs: Rhs);
+    }
+    pub const trait Rem<Rhs = Self> {
+        type Output;
+        fn rem(self, rhs: Rhs) -> Self::Output;
+    }
+    pub const trait RemAssign<Rhs = Self> {
+        fn rem_assign(&mut self, rhs: Rhs);
+    }
+    pub const trait BitAnd<Rhs = Self> {
+        type Output;
+        fn bitand(self, rhs: Rhs) -> Self::Output;
+    }
+    pub const trait BitAndAssign<Rhs = Self> {
+        fn bitand_assign(&mut self, rhs: Rhs);
+    }
+    pub const trait BitOr<Rhs = Self> {
+        type Output;
+        fn bitor(self, rhs: Rhs) -> Self::Output;
+    }
+    pub const trait BitOrAssign<Rhs = Self> {
+        fn bitor_assign(&mut self, rhs: Rhs);
+    }
+    pub const trait BitXor<Rhs = Self> {
+        type Output;
+        fn bitxor(self, rhs: Rhs) -> Self::Output;
+    }
+    pub const trait BitXorAssign<Rhs = Self> {
+        fn bitxor_assign(&mut self, rhs: Rhs);
+    }
+    pub const trait Shl<Rhs = Self> {
+        type Output;
+        fn shl(self, rhs: Rhs) -> Self::Output;
+    }
+    pub const trait ShlAssign<Rhs = Self> {
+        fn shl_assign(&mut self, rhs: Rhs);
+    }
+    pub const trait Shr<Rhs = Self> {
+        type Output;
+        fn shr(self, rhs: Rhs) -> Self::Output;
+    }
+    pub const trait ShrAssign<Rhs = Self> {
+        fn shr_assign(&mut self, rhs: Rhs);
+    }
+    pub const trait Not {
+        type Output;
+        fn not(self) -> Self::Output;
+    }
+    pub const trait Neg {
+        type Output;
+        fn neg(self) -> Self::Output;
+    }
+    pub const trait Deref {
+        type Target: ?Sized;
+        fn deref(&self) -> &Self::Target;
+    }
+    pub const trait DerefMut: Deref {
+        fn deref_mut(&mut self) -> &mut Self::Target;
+    }
     pub trait Fn<Args> {}
     pub enum ControlFlow<B, C = ()> {
         Continue(C),
@@ -140,19 +268,24 @@ pub mod option {
     }
 }
 pub mod panicking {
-    pub fn panic(text: &'static str) -> ! {
+    pub const fn panic_default_msg() -> ! {
         loop {}
     }
-    pub fn panic_fmt(text: super::fmt::Arguments<'_>) -> ! {
+    pub const fn panic(text: &'static str) -> ! {
+        loop {}
+    }
+    pub const fn panic_fmt(text: super::fmt::Arguments<'_>) -> ! {
         loop {}
     }
 }
 pub mod panic {
     pub struct PanicInfo<'a>(&'a ());
     pub macro panic_2015 {
+        () => { $crate::panicking::panic_default_msg() },
         ($($t:tt)*) => { $crate::panicking::panic_fmt($crate::format_args!($($t)*)) },
     }
     pub macro panic_2021 {
+        () => { $crate::panicking::panic_default_msg() },
         ($($t:tt)*) => { $crate::panicking::panic_fmt($crate::format_args!($($t)*)) },
     }
 }
@@ -248,7 +381,7 @@ macro_rules! panic {
 pub mod prelude {
     pub mod v1 {
         pub use crate::clone::Clone;
-        pub use crate::cmp::PartialEq;
+        pub use crate::cmp::{PartialEq, PartialOrd};
         pub use crate::default::Default;
         pub use crate::iter::{IntoIterator, Iterator};
         pub use crate::macros::builtin::{derive, global_allocator, test};

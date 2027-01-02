@@ -79,7 +79,7 @@ def load (program : String) : World :=
   (loadCrate { name := "x", file := "x.rs" } { files := .ofList [("x.rs", program.toUTF8)] }).2
 
 def wrongIn (program : String) : List (String × Nat) :=
-  (readFrom (load program) 0 #[] 1000).2.toList.filterMap fun (_, trouble) => match trouble with
+  (readFrom (load program) 0 #[] 1000).2.1.toList.filterMap fun (_, trouble) => match trouble with
     | .refused rule offset => some (rule, offset)
     | .unsupported .. => none
 

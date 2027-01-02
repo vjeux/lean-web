@@ -82,6 +82,70 @@ entities-and-resolution.fls_lyw4t098sxrj/1 Rust.Names.collectUse, Rust.Written.g
   A use import brings entities in scope within the block expression of an
 entities-and-resolution.fls_Mt6xKI08viYw/1 Rust.Written.resolve?
   * If the candidate direct entity is a module, and the namespace context
+expressions.fls_gz67ju6l7uhn/1 Rust.Types.valueAt
+  A path expression that resolves to a mutable static shall require unsafe
+expressions.fls_plcut8vzdwox/1 Rust.Types.plain
+  The type of the operand of a negation expression with a
+expressions.fls_3m4mgqnzqhri/1 Rust.Types.plain
+  The type of the operand of a negation expression with a
+expressions.fls_8imzo7agyx0k/1 Rust.Types.traitOf
+  The type of the left operand of an addition expression shall implement
+expressions.fls_f1puss9t4btz/1 Rust.Types.traitOf
+  The type of the left operand of a division expression shall implement the
+expressions.fls_hrml95g2txcj/1 Rust.Types.traitOf
+  The type of the left operand of a multiplication expression shall
+expressions.fls_8fbhreyynhid/1 Rust.Types.traitOf
+  The type of the left operand of a remainder expression shall implement
+expressions.fls_fjcv1nm8tlgf/1 Rust.Types.traitOf
+  The type of the left operand of a subtraction expression shall implement
+expressions.fls_cmowpfrcelke/1 Rust.Types.traitOf
+  The type of the left operand of a bit and expression shall implement the
+expressions.fls_oo2ynd8e1ys6/1 Rust.Types.traitOf
+  The type of the left operand of a bit or expression shall implement the
+expressions.fls_fnywefl9nty2/1 Rust.Types.traitOf
+  The type of the left operand of a bit xor expression shall implement the
+expressions.fls_1f4pc612f2a8/1 Rust.Types.traitOf
+  The type of the left operand of a shift left expression shall implement
+expressions.fls_onutb0b9p9zj/1 Rust.Types.traitOf
+  The type of the left operand of a shift right expression shall implement
+expressions.fls_8echqk9po1cf/1 Rust.Types.traitOf
+  The type of the left operand of an equals expression shall implement the
+expressions.fls_x2s6ydvj5zyd/1 Rust.Types.traitOf
+  The type of the left operand of a greater-than expression shall implement
+expressions.fls_hholzcbp5u3n/1 Rust.Types.traitOf
+  The type of the left operand of a greater-than-or-equals expression shall
+expressions.fls_ynibdcke3etb/1 Rust.Types.traitOf
+  The type of the left operand of a less-than expression shall implement
+expressions.fls_6dgfieyxdan0/1 Rust.Types.traitOf
+  The type of the left operand of a less-than-or-equals expression shall
+expressions.fls_qzo1torhv5i3/1 Rust.Types.traitOf
+  The type of the left operand of a not-equals expression shall implement
+expressions.fls_657knnsobdyu/1 Rust.Types.traitOfAssigning?
+  The type of the assigned operand of an addition assignment shall
+expressions.fls_m942dwwmr2cl/1 Rust.Types.traitOfAssigning?
+  The type of the assigned operand of a bit and assignment shall implement
+expressions.fls_np33oqrz33mp/1 Rust.Types.traitOfAssigning?
+  The type of the assigned operand of a bit or assignment shall implement
+expressions.fls_atdpr8be2o2r/1 Rust.Types.traitOfAssigning?
+  The type of the assigned operand of a bit xor assignment shall implement
+expressions.fls_fbgwb3pdfgz/1 Rust.Types.traitOfAssigning?
+  The type of the assigned operand of a division assignment shall implement
+expressions.fls_8tbxq95x06yt/1 Rust.Types.traitOfAssigning?
+  The type of the assigned operand of a multiplication assignment shall
+expressions.fls_9oy9zo3x3fy3/1 Rust.Types.traitOfAssigning?
+  The type of the assigned operand of a remainder assignment shall
+expressions.fls_pdgj2xekdead/1 Rust.Types.traitOfAssigning?
+  The type of the assigned operand of a shift left assignment shall
+expressions.fls_4uoi6k8r7mvc/1 Rust.Types.traitOfAssigning?
+  The type of the assigned operand of a shift right assignment shall
+expressions.fls_fjaz4m90cagr/1 Rust.Types.traitOfAssigning?
+  The type of the assigned operand of a subtraction assignment shall
+expressions.fls_8ljrgdept7s8/1 Rust.Types.call
+  A call expression whose callee type is either an external function item
+expressions.fls_jTMQa6AJSMpE/1 Rust.Types.call
+  The number of argument operands shall be equal to the number of fields or
+expressions.fls_e02um1gb89d0/1 Rust.Types.coversAll, Rust.Types.isExhaustive?
+  The patterns of all match arms without a match arm guard taken together
 ffi.fls_m7tu4w4lk8v/1 Rust.Written.wrongFunction
   An external block function shall not specify a `GenericParameterList`
 functions.fls_nwywh1vjt6rr/1 Rust.Written.wrongFunction
@@ -116,6 +180,8 @@ generics.fls_9n1ejjili06h/1 Rust.Written.argsOf
   A `LifetimeArgument` shall precede `BindingArguments`,
 generics.fls_al4dhmqodvwc/1 Rust.Written.constOf, Rust.Written.resolve?
   A constant argument may only appear as a single segment path expression,
+glossary.unsafe-context/1 Rust.Types.needsUnsafe
+  An unsafe context is either an unsafe block or an unsafe function.
 implementations.fls_agitlryvyc16/1 Rust.Written.traitOf
   The type path of a trait implementation shall resolve to a trait.
 implementations.fls_mx5xjcejwa6u/1 Rust.Written.wrongImplementation
@@ -538,3 +604,223 @@ macros.fls_3qzes4lr8yuv/5 Rust.Macro.Fragment.take; issue rust-fragments-that-br
   It is a static error if matching a candidate macro matcher fails while
 macros.fls_jgitbqmyixem/1 Rust.Macro.transcribersOf
   Unresolved metavariable indications are kept as tokens in the output
+patterns.fls_cma5t8waon0x/1 Rust.Types.pattern
+  The expected type of a pattern is the type the pattern is being matched
+types-and-traits.fls_69zyas59o8ff/1 Rust.Types.Typ.isScalar
+  * Scalar types
+types-and-traits.fls_zge99l49az8w/1 Rust.Types.Typ
+  * `Char` type
+types-and-traits.fls_ne6bgnh1eyrj/1 Rust.Types.Typ
+  * Floating-point type
+types-and-traits.fls_jvj8l8366kl2/1 Rust.Types.Typ
+  * Integer type
+types-and-traits.fls_s0aduyvz4i7f/1 Rust.Types.Typ
+  * Array types
+types-and-traits.fls_zb5e79ai7w5i/1 Rust.Types.Typ
+  * Slice types
+types-and-traits.fls_yjp19vt46asy/1 Rust.Types.Typ
+  * `Str` type
+types-and-traits.fls_xflj5df6upc7/1 Rust.Types.Typ
+  * Tuple types
+types-and-traits.fls_lric8bf631nw/1 Rust.Types.Typ
+  * Enum types
+types-and-traits.fls_98djh9avlqc0/1 Rust.Types.Typ
+  * Struct types
+types-and-traits.fls_b3ymsm8dmo4/1 Rust.Types.Typ
+  * Union types
+types-and-traits.fls_s7ndqc5sizdy/1 Rust.Types.Typ
+  * Function item types
+types-and-traits.fls_bw8zutjcteki/1 Rust.Types.Typ
+  * Raw pointer types
+types-and-traits.fls_nqezuc9u6wpn/1 Rust.Types.Typ
+  * Reference types
+types-and-traits.fls_jxn63ow9xby3/1 Rust.Types.Typ
+  * Never type
+types-and-traits.fls_cokwseo3nnr/1 Rust.Values.least, Rust.Values.greatest
+  Unsigned integer types define the following inclusive ranges over the
+types-and-traits.fls_iikexw8ps6mk/1 Rust.Values.ranges
+  `u8` | 0 | 2^8 - 1
+types-and-traits.fls_cavasxxlgs7g/1 Rust.Values.ranges
+  `u16` | 0 | 2^16 - 1
+types-and-traits.fls_7sx92xsjx3pl/1 Rust.Values.ranges
+  `u32` | 0 | 2^32 - 1
+types-and-traits.fls_q9f95uet7gq4/1 Rust.Values.ranges
+  `u64` | 0 | 2^64 - 1
+types-and-traits.fls_yjb3kzijd19v/1 Rust.Values.ranges
+  `u128` | 0 | 2^128 - 1
+types-and-traits.fls_75lntwhg20l/1 Rust.Syntax.IntKind.bits
+  Type `usize` has the same number of bits as the platform's pointer type,
+types-and-traits.fls_p2shoji3xg5a/1 Rust.Values.least, Rust.Values.greatest
+  Signed integer types define the following inclusive ranges over the
+types-and-traits.fls_p9ffvtajr832/1 Rust.Values.ranges
+  `i8` | - (2^7) | 2^7 - 1
+types-and-traits.fls_j6xan9f8udw7/1 Rust.Values.ranges
+  `i16` | - (2^15) | 2^15 - 1
+types-and-traits.fls_4t39p3ibkzu7/1 Rust.Values.ranges
+  `i32` | - (2^31) | 2^31 - 1
+types-and-traits.fls_egfoxke0lzje/1 Rust.Values.ranges
+  `i64` | - (2^63) | 2^63 - 1
+types-and-traits.fls_4c4qpel1tbqs/1 Rust.Values.ranges
+  `i128` | - (2^127) | 2^127 - 1
+types-and-traits.fls_ryvdhkgm7vzj/1 Rust.Types.unify
+  Type unification is the process by which type inference propagates known
+types-and-traits.fls_67VZrx6dw68H/1 Rust.Types.ruleOf
+  A type is said to unify with another type when the domains, ranges, and
+types-and-traits.fls_tIiw5WkTRNf7/1 Rust.Types.unifyVar
+  If one of the two types is a type variable, type unification proceeds as
+types-and-traits.fls_EoEbldkKBQW0/1 Rust.Types.unifyVar
+  #) If either type is a global type variable, the global type variable is
+types-and-traits.fls_16ZDp8PaKi5P/1 Rust.Types.unifyVar
+  #) Otherwise, if either type is a diverging type variable, the diverging
+types-and-traits.fls_fTy3FVt0fK9g/1 Rust.Types.unifyVar
+  #) If `U` is an integer type or an integer type variable, the integer
+types-and-traits.fls_7IsrfUoPXSZU/1 Rust.Types.unifyVar
+  #) Otherwise, type unification fails.
+types-and-traits.fls_jEZVWlfVPevb/1 Rust.Types.unifyVar
+  #) If `U` is a floating-point type or an floating-point type variable,
+types-and-traits.fls_nKcqFo7yIDBe/1 Rust.Types.unifyVar
+  #) Otherwise, type unification fails.
+types-and-traits.fls_dhksyjrvx9a/1 Rust.Types.ruleOf, Rust.Types.unify
+  A scalar type is unifiable only with itself.
+types-and-traits.fls_hf0cfkrmt655/1 Rust.Types.coerce; issue rust-never-type-in-inference
+  The never type is unifiable with any other type.
+types-and-traits.fls_k9dag68qpe93/1 Rust.Types.ruleOf
+  An array type is unifiable only with another array type when
+types-and-traits.fls_m6d9qj9q9u1i/1 Rust.Types.unify
+  * The element types of both array types are unifiable, and
+types-and-traits.fls_gg3x25qvymmq/1 Rust.Types.unify
+  * The sizes of both array types are the same.
+types-and-traits.fls_ni296ev8x9v9/1 Rust.Types.ruleOf
+  A slice type is unifiable only with another slice type when the element
+types-and-traits.fls_i1m41c4wkfc0/1 Rust.Types.ruleOf
+  Type `str` is unifiable only with itself.
+types-and-traits.fls_mpq64eal9jo3/1 Rust.Types.ruleOf
+  A tuple type is unifiable only with another tuple type when:
+types-and-traits.fls_kcr8npsmy0e5/1 Rust.Types.unify
+  * The arity of both tuple types is the same, and
+types-and-traits.fls_kq3lv1zbangz/1 Rust.Types.unify
+  * The types of the corresponding tuple fields are unifiable.
+types-and-traits.fls_so2cgqmawlm7/1 Rust.Types.ruleOf
+  An abstract data type is unifiable only with another abstract data type
+types-and-traits.fls_vsax8w6y794m/1 Rust.Types.unify
+  * The two abstract data types are the same type, and
+types-and-traits.fls_1j1wc3uxs7h6/1 Rust.Types.unify
+  * The corresponding generic substitutions are unifiable.
+types-and-traits.fls_i221hm7rssik/1 Rust.Types.ruleOf
+  A function item type is unifiable only with another function item type
+types-and-traits.fls_74cug5zfv2wv/1 Rust.Types.unify
+  * The two function item types are the same function, and
+types-and-traits.fls_keezxl8v4snf/1 Rust.Types.unify
+  * The corresponding generic substitutions are unifiable.
+types-and-traits.fls_ismr7wwvek4q/1 Rust.Types.ruleOf
+  A raw pointer type is unifiable only with another raw pointer type when:
+types-and-traits.fls_x9933rjecrna/1 Rust.Types.unify
+  * The mutability is the same, and
+types-and-traits.fls_mizmcykgdisb/1 Rust.Types.unify
+  * The target types are unifiable.
+types-and-traits.fls_paoh0wttde2z/1 Rust.Types.ruleOf
+  A reference type is unifiable only with another reference type when:
+types-and-traits.fls_akko4dmp4nkw/1 Rust.Types.unify
+  * The mutability is the same, and
+types-and-traits.fls_8gldjjxbyyb4/1 Rust.Types.unify
+  * The target types are unifiable.
+types-and-traits.fls_5d4hw3gj4w4n/1 Rust.Types.expectedOf
+  * The expected type of the expression of a constant initializer is the
+types-and-traits.fls_qlovdtcj1v1b/1 Rust.Types.expectedOf
+  * The expected type of the expression of a static initializer is the type
+types-and-traits.fls_gDalJm1XS0mi/1 Rust.Types.VarKind
+  A global type variable is a type variable that can refer to any type.
+types-and-traits.fls_7ov36fpd9mwe/1 Rust.Types.VarKind
+  An integer type variable is a type variable that can refer only to
+types-and-traits.fls_3hv3wxkhjjp1/1 Rust.Types.VarKind
+  A floating-point type variable is a type variable that can refer only to
+types-and-traits.fls_bXQ63GYYDuMp/1 Rust.Types.VarKind
+  A diverging type variable is a type variable that can refer to any type
+types-and-traits.fls_rvj3XspFZ1u3/1 Rust.Types.unify
+  The type inference algorithm uses type unification to propagate known
+types-and-traits.fls_rvj3XspFZ1u3/2 Rust.Types.unify
+  In the rules detailed below, a static error occurs when type unification
+types-and-traits.fls_9dSltJ6U98Fo/1 Rust.Types.propagate
+  If insufficient type information is available at the time an obligation
+types-and-traits.fls_ZFQhOxO3jpby/1 Rust.Types.settled
+  #) If there are any remaining floating-point type variables that have not
+types-and-traits.fls_l1G52a0qqEes/1 Rust.Types.settled; issue rust-never-type-in-inference
+  #) If there are any remaining diverging type variables that have not been
+types-and-traits.fls_Tx4Sx4Qy8y2d/1 Rust.Types.finish, Rust.Types.bodyTyped
+  #) If there are any remaining global type variables that have not been
+types-and-traits.fls_97Fxlv2KN6QF/1 Rust.Types.statementsOf
+  * Expression statements apply the expression inference rules outlined
+types-and-traits.fls_Kv0dzoMODtdy/1 Rust.Types.statementsOf
+  #) If the let statement has a type ascription, unify that type with the
+types-and-traits.fls_5v6TR7oqOwFM/1 Rust.Types.statementsOf
+  #) If the let statement has a let initializer, apply the expression
+types-and-traits.fls_Gwx0Kfx68DXL/1 Rust.Types.statementsOf
+  #) If the let statement has a let initializer with a block expression,
+types-and-traits.fls_J6ydUCCJp1Sn/1 Rust.Types.expr
+  Type inference of expressions may incorporate an expected type, derived
+types-and-traits.fls_J6ydUCCJp1Sn/2 Rust.Types.expr
+  If the expression is a coercion site or a coercion-propagating
+types-and-traits.fls_J6ydUCCJp1Sn/3 Rust.Types.expr
+  If no type coercion to the expected type is possible, or the expression
+types-and-traits.fls_0HHC1iOk5dwz/1 Rust.Types.branches
+  * An if expression is inferred by inferring its subject expression with
+types-and-traits.fls_0HHC1iOk5dwz/2 Rust.Types.branches
+  Then, if the if expression has an else expression, apply the inference
+types-and-traits.fls_KRQxdSav1KBA/1 Rust.Types.branches
+  * If the else expression has a block expression, infer the block
+types-and-traits.fls_st9onPgDrc8y/1 Rust.Types.armsOf
+  #) Infer each match arm guard operand and each match arm guard condition
+types-and-traits.fls_F999gqcBfff9/1 Rust.Types.armsOf
+  #) Infer the match arm body of every match arm with the expected type of
+types-and-traits.fls_0eATa6RtDNtA/1 Rust.Types.plain
+  * An array expression using an array element constructor is inferred by
+types-and-traits.fls_0eATa6RtDNtA/2 Rust.Types.plain
+  If no such type coercion is possible, all element types are unified
+types-and-traits.fls_zRdxowO4eDMN/1 Rust.Types.plain
+  `!` | `core::ops::Not`
+types-and-traits.fls_IoceMi7HfqsK/1 Rust.Types.plain
+  `-` | `core::ops::Neg`
+types-and-traits.fls_hPZmcfQiNasT/1 Rust.Types.traitOf
+  `+` | `core::ops::Add`
+types-and-traits.fls_rgC3Iea5p9Kr/1 Rust.Types.traitOf
+  `-` | `core::ops::Sub`
+types-and-traits.fls_5jDBPymVKzDv/1 Rust.Types.traitOf
+  `*` | `core::ops::Mul`
+types-and-traits.fls_f21GNntBOxaz/1 Rust.Types.traitOf
+  `/` | `core::ops::Div`
+types-and-traits.fls_56J8BlLOuvr4/1 Rust.Types.traitOf
+  `&` | `core::ops::BitAnd`
+types-and-traits.fls_jK2pIVxOmtJ8/1 Rust.Types.traitOf
+  `|` | `core::ops::BitOr`
+types-and-traits.fls_fjV22WcosNnt/1 Rust.Types.traitOf
+  `^` | `core::ops::BitXor`
+types-and-traits.fls_h3OVuCdsKPhV/1 Rust.Types.traitOf
+  `<<` | `core::ops::Shl`
+types-and-traits.fls_be2djziKJw3I/1 Rust.Types.traitOf
+  `>>` | `core::ops::Shr`
+types-and-traits.fls_b96Zca6oFn82/1 Rust.Types.traitOfAssigning?
+  `+=` | `core::ops::AddAssign`
+types-and-traits.fls_07AIc06bGnZt/1 Rust.Types.traitOfAssigning?
+  `-=` | `core::ops::SubAssign`
+types-and-traits.fls_A36NBOl1FTCb/1 Rust.Types.traitOfAssigning?
+  `*=` | `core::ops::MulAssign`
+types-and-traits.fls_h3mmmIBR72kV/1 Rust.Types.traitOfAssigning?
+  `/=` | `core::ops::DivAssign`
+types-and-traits.fls_lUg26vFuSePP/1 Rust.Types.traitOfAssigning?
+  `&=` | `core::ops::BitAndAssign`
+types-and-traits.fls_21ay7EUUUmhx/1 Rust.Types.traitOfAssigning?
+  `|=` | `core::ops::BitOrAssign`
+types-and-traits.fls_8VgAhOgDOk0y/1 Rust.Types.traitOfAssigning?
+  `^=` | `core::ops::BitXorAssign`
+types-and-traits.fls_OVVY9CE0pGtJ/1 Rust.Types.traitOfAssigning?
+  `<<=` | `core::ops::ShlAssign`
+types-and-traits.fls_FojOvB6l3lAh/1 Rust.Types.traitOfAssigning?
+  `>>=` | `core::ops::ShrAssign`
+types-and-traits.fls_CVfHkJq1PixR/1 Rust.Types.traitOfAssigning?
+  #) Introduce an obligation `L: $Trait<R>`, where `L` is the type of the
+types-and-traits.fls_YppNCEPMYqWJ/1 Rust.Types.binary
+  * A comparison expression is inferred by introducing an obligation `L:
+types-and-traits.fls_YppNCEPMYqWJ/2 Rust.Types.binary
+  The type of the expression is `bool`.
+types-and-traits.fls_SZmiJjI43fQL/1 Rust.Types.plain
+  * An assignment expression is inferred by unifying the type of its

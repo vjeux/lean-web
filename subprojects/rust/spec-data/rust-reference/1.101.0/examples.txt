@@ -1247,206 +1247,285 @@ macro.decl.follow-set.repetition/6
 type.bool.intro/1
   {"edition":"2024","check":"fn f() { let b: bool = true; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { let b: bool = 1; }"}
     text {"error":"types-and-traits.fls_7IsrfUoPXSZU"}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f() { let b: bool = 'a'; }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 type.bool.intro/2
   {"edition":"2024","check":"fn f(x: bool) -> u8 { match x { true => 1, false => 2 } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: bool) -> u8 { match x { true => 1 } }"}
     text {"error":"expressions.fls_e02um1gb89d0"}
+    rustc {"error":"E0004"}
   {"edition":"2024","check":"fn f(x: bool) -> u8 { match x { false => 1 } }"}
     text {"error":"expressions.fls_e02um1gb89d0"}
+    rustc {"error":"E0004"}
 
 type.bool.literal/1
   {"edition":"2024","check":"fn f() -> bool { true }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if false { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if true { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"fn f() -> u8 { true }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 type.bool.namespace/1
   {"edition":"2024","check":"#![no_implicit_prelude] fn f(x: bool) {}"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct bool; fn f() -> bool { bool }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct bool; fn f() -> bool { true }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_so2cgqmawlm7"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(x: Bool) {}"}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 type.bool.layout/1
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<bool>() != 1 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::align_of::<bool>() != 1 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<bool>() == 1 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if core::mem::align_of::<bool>() == 1 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 type.bool.repr/1
   {"edition":"2024","check":"#[repr(C)] union U { b: bool, n: u8 } const _: () = if unsafe { U { b: true }.n } != 1 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[repr(C)] union U { b: bool, n: u8 } const _: () = if unsafe { U { b: false }.n } != 0 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[repr(C)] union U { b: bool, n: u8 } const _: () = if unsafe { U { b: true }.n } == 1 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 type.bool.repr/2
   {"edition":"2024","check":"#[repr(C)] union U { b: bool, n: u8 } const A: bool = unsafe { U { n: 1 }.b };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[repr(C)] union U { b: bool, n: u8 } fn f() -> bool { unsafe { U { n: 2 }.b } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[repr(C)] union U { b: bool, n: u8 } const A: bool = unsafe { U { n: 2 }.b };"}
     text {"error":["type.bool.repr","undefined.validity.bool"]}
+    rustc {"error":"E0080"}
 
 type.bool.use-in-condition/1
   {"edition":"2024","check":"fn f(x: bool) { if x {} while x {} }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) { if x {} }"}
     text {"error":"expr.if.condition"}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(x: u8) { while x {} }"}
     text {"error":"expr.loop.while.condition"}
+    rustc {"error":"E0308"}
 
 type.bool.use-in-lazy-operator/1
   {"edition":"2024","check":"fn f(x: bool, y: bool) -> bool { x && y || x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: bool, y: u8) -> bool { x && y }"}
     text {"error":["expr.bool-logic.intro","expressions.fls_u0gwo0s2l0tn"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(x: u8, y: bool) -> bool { x || y }"}
     text {"error":["expr.bool-logic.intro","expressions.fls_u0gwo0s2l0tn"]}
+    rustc {"error":"E0308"}
 
 type.bool.use-in-lazy-operator/3
   {"edition":"2024","check":"enum E { A } fn f() -> E { E::A }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> bool { bool::true }"}
     text {"error":"crate.syntax"}
+    rustc {"error":"error"}
   {"edition":"2024","check":"fn f() -> bool { bool::r#true }"}
     text {"error":"names.scopes.associated-items.scope"}
+    rustc {"error":"E0599"}
 
 type.bool.traits/1
   {"edition":"2024","check":"fn g<T: Clone + Copy + Sized + Send + Sync>(_: T) {} fn f(x: bool) { g(x) }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: bool) -> (bool, bool) { (x, x) }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"trait T {} fn g<A: T>(_: A) {} fn f(x: bool) { g(x) }"}
     text {"error":"bound.satisfaction"}
+    rustc {"error":"E0277"}
 
 type.bool.expr.intro/1
   {"edition":"2024","check":"const _: () = if (!(true & false)) != (!true | !false) { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if (!(true | false)) == (!true & !false) { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"fn f(x: bool) -> bool { x + x }"}
     text {"error":"expr.arith-logic.behavior"}
+    rustc {"error":"E0369"}
   {"edition":"2024","check":"fn f(x: bool) -> bool { -x }"}
     text {"error":"expr.negate.results"}
+    rustc {"error":"E0600"}
 
 type.bool.expr.not/1
   {"edition":"2024","check":"const _: () = if !true { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if !false { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 type.bool.expr.or/1
   {"edition":"2024","check":"const _: () = if true | true { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if true | false { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if false | true { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if false | false { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 type.bool.expr.and/1
   {"edition":"2024","check":"const _: () = if true & true { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if true & false { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if false & true { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if false & false { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 type.bool.expr.xor/1
   {"edition":"2024","check":"const _: () = if true ^ true { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if true ^ false { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if false ^ true { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if false ^ false { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 type.bool.expr.cmp.eq/1
   {"edition":"2024","check":"const _: () = if true == true { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if true == false { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if false == true { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if false == false { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 type.bool.expr.cmp.greater/1
   {"edition":"2024","check":"const _: () = if true > true { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if true > false { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if false > true { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if false > false { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 type.bool.expr.cmp.not-eq/1
   {"edition":"2024","check":"const fn f(a: bool, b: bool) -> bool { (a != b) == !(a == b) } const _: () = if !f(true, true) | !f(true, false) | !f(false, true) | !f(false, false) { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if true != false { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if true != true { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 type.bool.expr.cmp.greater-eq/1
   {"edition":"2024","check":"const fn f(a: bool, b: bool) -> bool { (a >= b) == ((a == b) | (a > b)) } const _: () = if !f(true, true) | !f(true, false) | !f(false, true) | !f(false, false) { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if true >= true { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if false >= true { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: bool, b: bool) -> bool { a == b | a > b }"}
     text {"error":["crate.syntax","expr.cmp.paren-chaining"]}
+    rustc {"error":"error"}
 
 type.bool.expr.cmp.less/1
   {"edition":"2024","check":"const fn f(a: bool, b: bool) -> bool { (a < b) == !(a >= b) } const _: () = if !f(true, true) | !f(true, false) | !f(false, true) | !f(false, false) { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if false < true { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if true < true { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 type.bool.expr.cmp.less-eq/1
   {"edition":"2024","check":"const fn f(a: bool, b: bool) -> bool { (a <= b) == ((a == b) | (a < b)) } const _: () = if !f(true, true) | !f(true, false) | !f(false, true) | !f(false, false) { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if false <= true { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if true <= false { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 type.bool.validity/1
   {"edition":"2024","check":"const A: u8 = unsafe { core::mem::transmute::<bool, u8>(true) };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: bool = unsafe { core::mem::transmute::<u8, bool>(0) };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: bool = unsafe { core::mem::transmute::<u8, bool>(3) };"}
     text {"error":["type.bool.repr","undefined.validity.bool"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"#[repr(C)] union U { n: (), b: bool } const A: bool = unsafe { U { n: () }.b };"}
     text {"error":["type.bool.validity","undefined.validity.bool","undefined.validity.undef"]}
+    rustc {"error":"E0080"}
 
 # The base that every type needs: expressions, items, layout and names, 213 examples, written from the sentences on Jan 2 2027. The Lean for these sentences was there before them, which is the wrong order; neither
 # this program nor `rustc` had been asked for any of them. A refused program has every sentence that forbids it.
@@ -1454,594 +1533,814 @@ type.bool.validity/1
 undefined.validity.scalar/1
   {"edition":"2024","check":"#[repr(C)] union U { a: u8, b: u8 } const A: u8 = unsafe { U { a: 1 }.b };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[repr(C)] union U { a: (), b: u8 } const A: u8 = unsafe { U { a: () }.b };"}
     text {"error":["undefined.validity.scalar","undefined.validity.undef"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"#[repr(C)] union U { a: u8, b: u16 } const A: u16 = unsafe { U { a: 1 }.b };"}
     text {"error":["undefined.validity.scalar","undefined.validity.undef"]}
+    rustc {"error":"E0080"}
 
 const-eval.intro/1
   {"edition":"2024","check":"const A: u8 = 1; const _: () = if A != 1 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: u8 = 1; const _: () = if A == 1 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 const-eval.intro/2
   {"edition":"2024","check":"const fn g() -> u8 { 1 } const A: u8 = g();"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn g() -> u8 { 1 } const A: u8 = g();"}
     text {"error":["const-eval.intro","const-eval.const-expr.const-context","const-eval.const-expr.const-fn"]}
+    rustc {"error":"E0015"}
 
 const-eval.const-expr.error/1
   {"edition":"2024","check":"const A: u8 = [1, 2][1];"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: u8 = [1, 2][2];"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const A: u8 = 255 + 1;"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 const-eval.const-expr.error/2
   {"edition":"2024","check":"fn f() -> u8 { [1, 2][2] }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"static A: u8 = [1, 2][2];"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 divergence.fallback/1
   {"edition":"2024","check":"trait T {} impl T for ! {} fn g<A: T>() -> A { loop {} } fn f(b: bool) { if b { g() } else { return }; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"trait T {} impl T for () {} fn g<A: T>() -> A { loop {} } fn f(b: bool) { if b { g() } else { return }; }"}
     text {"error":"bound.satisfaction"}
+    rustc {"error":"E0277"}
 
 expr.array.index.array/1
   {"edition":"2024","check":"fn f(a: [u8; 2], i: usize) -> u8 { a[i] }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: [u8; 2], i: u8) -> u8 { a[i] }"}
     text {"error":"expr.array.index.array"}
+    rustc {"error":"E0277"}
   {"edition":"2024","check":"fn f(a: bool, i: usize) -> u8 { a[i] }"}
     text {"error":"expr.array.index.trait"}
+    rustc {"error":"E0608"}
 
 expr.array.index.const/1
   {"edition":"2024","check":"const A: u8 = [1, 2][0];"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const N: usize = 2; const A: u8 = [1, 2][N];"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.array.index.const/2
   {"edition":"2024","check":"fn f(i: usize) -> u8 { [1, 2][i] }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const fn g(i: usize) -> u8 { [1, 2][i] } const A: u8 = g(2);"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.block.value-trailing-expr/1
   {"edition":"2024","check":"fn f() -> u8 { { 0u8 } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> u8 { { 0u16 } }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"const A: u8 = { (); 5u8 }; const _: () = if A == 5 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.block.value-no-trailing-expr/1
   {"edition":"2024","check":"fn f() { 0u8; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> u8 { 0u8; }"}
     text {"error":["expr.block.value-no-trailing-expr","types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0308"}
 
 expr.block.value-diverges-no-trailing-expr/1
   {"edition":"2024","check":"fn f() -> ! { loop {}; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> u8 { return 1; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> ! { (); }"}
     text {"error":["expr.block.value-no-trailing-expr","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0308"}
 
 expr.block.value-diverges-no-trailing-expr/4
   {"edition":"2024","check":"fn f() { loop {}; () }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> ! { loop {}; () }"}
     text {"error":["expr.block.value-diverges-no-trailing-expr","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0308"}
 
 expr.block.diverging/1
   {"edition":"2024","check":"fn f(b: bool) -> ! { if b { loop {}; } else { loop {}; } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(b: bool) -> u8 { if b { return 1; } else { return 2; } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(b: bool) -> u8 { if b { return 1; } }"}
     text {"error":["expr.if.type","expr.if.result","types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0317"}
   {"edition":"2024","check":"fn f(b: bool) -> u8 { if b { return 1; } else {} }"}
     text {"error":["expr.block.value-no-trailing-expr","expr.if.type","types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(x: !) -> ! { let _ = x; }"}
     text {"error":["expr.block.diverging","expr.block.value-no-trailing-expr","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0308"}
 
 expr.if.condition/1
   {"edition":"2024","check":"fn f(x: bool) { if x {} }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: Option<u8>) { if let Some(y) = x {} }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) { if x {} }"}
     text {"error":["expr.if.condition","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
 
 expr.if.result/1
   {"edition":"2024","check":"const A: u8 = if false { 1 } else { 2 }; const _: () = if A == 1 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: u8 = if true { 1 } else { 2 }; const _: () = if A == 1 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const A: () = if false {};"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 expr.if.type/1
   {"edition":"2024","check":"fn f(b: bool) -> u8 { if b { 1 } else { 2 } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(b: bool) { let x = if b { 1u8 } else { 2u16 }; }"}
     text {"error":["expr.if.type","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(b: bool) { let x = if b { 1u8 }; }"}
     text {"error":["expr.if.type","expr.if.result","types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0317"}
 
 expr.if.diverging/1
   {"edition":"2024","check":"fn f() -> ! { if loop {} { () } else { () }; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(b: bool) -> ! { if b { loop {} } else { loop {} } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(b: bool) -> ! { if b { loop {} }; }"}
     text {"error":["expr.block.value-no-trailing-expr","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0308"}
 
 expr.loop.infinite.diverging/1
   {"edition":"2024","check":"fn f() -> ! { loop {} }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> ! { loop { break; } }"}
     text {"error":["expr.loop.infinite.break","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0308"}
 
 expr.loop.infinite.break/1
   {"edition":"2024","check":"fn f() -> u8 { loop { break 1; } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> u8 { loop { break 1u16; } }"}
     text {"error":["expr.loop.infinite.break","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(b: bool) { let x = loop { if b { break 1u8; } break 2u16; }; }"}
     text {"error":["expr.loop.infinite.break","expr.loop.break-value.type","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
 
 expr.loop.while.condition/1
   {"edition":"2024","check":"fn f(x: bool) { while x {} }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: Option<u8>) { while let Some(y) = x {} }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) { while x {} }"}
     text {"error":["expr.loop.while.condition","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
 
 expr.loop.while.eval/1
   {"edition":"2024","check":"fn f() { let x: () = while false {}; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> u8 { while false {} }"}
     text {"error":["expr.loop.while.eval","types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0308"}
 
 expr.loop.break.diverging/1
   {"edition":"2024","check":"fn f() { loop { let x: ! = break; } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> u8 { loop { let x: u8 = break 1; } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { loop { let x: u8 = { break; () }; } }"}
     text {"error":["expr.block.value-trailing-expr","types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0308"}
 
 expr.loop.break-value.implicit-value/1
   {"edition":"2024","check":"fn f() { let x: () = loop { break }; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { let x: () = 'a: { break 'a }; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { let x: u8 = loop { break }; }"}
     text {"error":["expr.loop.break-value.implicit-value","types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f() { let x: u8 = 'a: { break 'a }; }"}
     text {"error":["expr.loop.break-value.implicit-value","types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0308"}
 
 expr.match.scrutinee-constraint/1
   {"edition":"2024","check":"fn f(x: u8) { match x { 1 => {} _ => {} } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) { match x { 'a' => {} _ => {} } }"}
     text {"error":["expr.match.scrutinee-constraint","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(x: bool) { match x { 1 => {} _ => {} } }"}
     text {"error":["expr.match.scrutinee-constraint","types-and-traits.fls_7IsrfUoPXSZU"]}
+    rustc {"error":"E0308"}
 
 expr.match.type/1
   {"edition":"2024","check":"fn f(x: bool) -> u8 { match x { true => 1, false => 2 } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: bool) -> u8 { match x { true => 1, false => return 2 } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: bool) { let y = match x { true => 1u8, false => 2u16 }; }"}
     text {"error":["expr.match.type","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
 
 expr.match.diverging/1
   {"edition":"2024","check":"fn f(x: bool) -> ! { match x { true => loop {}, false => loop {} } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> ! { match loop {} { _ => {} }; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: bool) -> ! { match x { true => loop {}, false => {} }; }"}
     text {"error":["expr.block.value-no-trailing-expr","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0308"}
 
 expr.match.guard.condition/1
   {"edition":"2024","check":"fn f(x: u8, b: bool) { match x { 1 if b => {} _ => {} } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) { match x { 1 if x => {} _ => {} } }"}
     text {"error":["expr.match.guard.condition","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
 
 expr.return.diverging/1
   {"edition":"2024","check":"fn f(b: bool) -> u8 { let x: u8 = if b { 1 } else { return 2 }; x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> u8 { return 1u16 }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f() -> u8 { return; }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_mpq64eal9jo3"]}
+    rustc {"error":"E0069"}
 
 expr.negate.results/4
   {"edition":"2024","check":"fn f(x: i8) -> i8 { -x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) -> u8 { !x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: f32) -> f32 { -x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: char) -> char { !x }"}
     text {"error":"expr.negate.results"}
+    rustc {"error":"E0600"}
   {"edition":"2024","check":"fn f(x: f32) -> f32 { !x }"}
     text {"error":"expr.negate.results"}
+    rustc {"error":"E0600"}
 
 expr.negate.results/5
   {"edition":"2024","check":"fn f(x: i64) -> i64 { -x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) -> u8 { -x }"}
     text {"error":"expr.negate.results"}
+    rustc {"error":"E0600"}
   {"edition":"2024","check":"fn f() -> u8 { -1 }"}
     text {"error":"expr.negate.results"}
+    rustc {"error":"E0600"}
 
 expr.arith-logic.behavior/4
   {"edition":"2024","check":"fn f(a: u8, b: u8) -> u8 { a + b - a * b / a % b }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: u8, b: u8) -> u8 { a & b | a ^ b }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: f32, b: f32) -> f32 { a + b * a / b % a - b }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: u8, b: i64) -> u8 { a << b >> b }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: f32, b: f32) -> f32 { a & b }"}
     text {"error":"expr.arith-logic.behavior"}
+    rustc {"error":"E0369"}
   {"edition":"2024","check":"fn f(a: bool, b: bool) -> bool { a + b }"}
     text {"error":"expr.arith-logic.behavior"}
+    rustc {"error":"E0369"}
   {"edition":"2024","check":"fn f(a: char, b: char) -> char { a + b }"}
     text {"error":"expr.arith-logic.behavior"}
+    rustc {"error":"E0369"}
   {"edition":"2024","check":"fn f(a: u8, b: u16) -> u8 { a + b }"}
     text {"error":["expr.arith-logic.behavior","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(a: bool, b: u8) -> bool { a << b }"}
     text {"error":"expr.arith-logic.behavior"}
+    rustc {"error":"E0369"}
   {"edition":"2024","check":"fn f(a: f32) -> f32 { a << 1 }"}
     text {"error":"expr.arith-logic.behavior"}
+    rustc {"error":"E0369"}
   {"edition":"2024","check":"const _: () = if 2 + 3 != 5 || 2 - 3 != -1 || 2 * 3 != 6 || 1 << 3 != 8 || 7 / 2 != 3 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if 6 & 3 == 2 && 6 | 3 == 7 && 6 ^ 3 == 5 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.cmp.behavior/1
   {"edition":"2024","check":"fn f(a: u8, b: u8) -> bool { a == b }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: f64, b: f64) -> bool { a <= b }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: char) -> bool { a < 'b' }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: u8, b: u16) -> bool { a == b }"}
     text {"error":["expr.cmp.behavior","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(a: bool) -> bool { a == 1 }"}
     text {"error":["expr.cmp.behavior","types-and-traits.fls_7IsrfUoPXSZU"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(a: u8, b: u8) -> u8 { a < b }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"const _: () = if 1 > 2 || 2 < 1 || 1 >= 2 || 2 <= 1 || 1 != 1 || 1 == 2 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if -1 < 1 && 2 >= 2 && 2 <= 2 && 3 > 2 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.bool-logic.intro/1
   {"edition":"2024","check":"fn f(a: bool, b: bool) -> bool { a || b && a }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: u8, b: bool) -> bool { a || b }"}
     text {"error":["expr.bool-logic.intro","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(a: bool) -> bool { a && 1 }"}
     text {"error":["expr.bool-logic.intro","types-and-traits.fls_7IsrfUoPXSZU"]}
+    rustc {"error":"E0308"}
 
 expr.bool-logic.intro/2
   {"edition":"2024","check":"const _: () = if false || false { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if false || true { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if true && false { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if true && true { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.bool-logic.conditional-evaluation/1
   {"edition":"2024","check":"const A: bool = true || [true][1];"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: bool = true | [true][1];"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const A: bool = false && [true][1];"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: bool = false & [true][1];"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.bool-logic.conditional-evaluation/2
   {"edition":"2024","check":"const A: bool = false || [true][1];"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const A: bool = true && [true][1];"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const A: bool = false || [true][0];"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 expr.literal.int.infer/1
   {"edition":"2024","check":"fn f() -> u64 { 1 }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { let x = 1; let y: u16 = x; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> bool { 1 }"}
     text {"error":["types-and-traits.fls_7IsrfUoPXSZU","expr.literal.int.inference-error"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f() { let x = 1; let y: u16 = x; let z: u8 = x; }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","expr.literal.int.inference-error"]}
+    rustc {"error":"E0308"}
 
 statement.expr.constraint-block/1
   {"edition":"2024","check":"fn f(b: bool) { if b { } else { } let x = 1; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(b: bool) { if b { 1 } else { 2 } let x = 1; }"}
     text {"error":["statement.expr.constraint-block","expr.if.type"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f() { { 1 } let x = 1; }"}
     text {"error":"statement.expr.constraint-block"}
+    rustc {"error":"E0308"}
 
 statement.expr.constraint-block/3
   {"edition":"2024","check":"fn f() { { 1 }; let x = 1; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(b: bool) { match b { _ => 1u8 } let x = 1; }"}
     text {"error":"statement.expr.constraint-block"}
+    rustc {"error":"E0308"}
 
 bound.satisfaction/1
   {"edition":"2024","check":"trait T {} impl T for u8 {} fn g<A: T>(a: A) {} fn f() { g(1u8) }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"trait T {} impl T for u8 {} fn g<A: T>(a: A) {} fn f() { g(1u16) }"}
     text {"error":"bound.satisfaction"}
+    rustc {"error":"E0277"}
   {"edition":"2024","check":"trait T {} fn g<A>(a: A) where A: T {} fn f() { g('a') }"}
     text {"error":"bound.satisfaction"}
+    rustc {"error":"E0277"}
 
 bound.satisfaction/7
   {"edition":"2024","check":"trait T {} impl T for bool {} struct S<A: T>(A); fn f(s: S<bool>) {}"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"trait T {} impl T for bool {} struct S<A: T>(A); fn f(s: S<char>) {}"}
     text {"error":"bound.satisfaction"}
+    rustc {"error":"E0277"}
   {"edition":"2024","check":"trait T {} impl T for bool {} struct S<A: T>(A); struct R(S<char>);"}
     text {"error":"bound.satisfaction"}
+    rustc {"error":"E0277"}
   {"edition":"2024","check":"trait T {} impl T for bool {} struct S<A: T>(A); fn f() { let x: Option<S<bool>> = None; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"trait T {} impl T for bool {} struct S<A: T>(A); fn f() { let x: Option<S<char>> = None; }"}
     text {"error":"bound.satisfaction"}
+    rustc {"error":"E0277"}
 
 coerce.site.argument/1
   {"edition":"2024","check":"fn g(a: &u8) {} fn f(a: &mut u8) { g(a) }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn g(a: u8) {} fn f(a: u16) { g(a) }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 coerce.site.argument/2
   {"edition":"2024","check":"fn g(a: *const u8) {} fn f(a: &u8) { g(a) }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn g(a: &mut u8) {} fn f(a: &u8) { g(a) }"}
     text {"error":["types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_J6ydUCCJp1Sn"]}
+    rustc {"error":"E0308"}
 
 coerce.site.tuple/2
   {"edition":"2024","check":"fn f(a: &mut u8) { let x: (u8, &u8) = (1, a); }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: u16) { let x: (u8, u8) = (1, a); }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 coerce.types.never/1
   {"edition":"2024","check":"fn f(x: !) -> u8 { x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) -> ! { x }"}
     text {"error":["types-and-traits.fls_J6ydUCCJp1Sn","types-and-traits.fls_dhksyjrvx9a","coerce.types.never"]}
+    rustc {"error":"E0308"}
 
 items.const.behavior/1
   {"edition":"2024","check":"const A: [u8; 2] = [1, 2]; const B: u8 = A[1]; const _: () = if B != 2 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: [u8; 2] = [1, 2]; const B: u8 = A[1]; const _: () = if B == 2 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 items.const.behavior/2
   {"edition":"2024","check":"struct S(u8); const A: S = S(1); fn f() { let x = A; let y = A; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S(u8); fn f(a: S) { let x = a; let y = a; }"}
     text {"error":["expr.move.deinitialization","expr.move.movable-place"]}
+    rustc {"error":"E0382"}
 
 items.const.eval/1
   {"edition":"2024","check":"const A: u8 = [1][1];"}
-    text {"error":"items.const.eval"}
+    text {"error":["items.const.eval","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const A: u8 = [1][0];"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 items.const.eval/2
   {"edition":"2024","check":"fn unused() { const A: u8 = [1][1]; }"}
-    text {"error":"items.const.eval"}
+    text {"error":["items.const.eval","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"fn unused<T>() { const A: u8 = [1][1]; }"}
-    text {"error":"items.const.eval"}
+    text {"error":["items.const.eval","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"fn unused() { let a: u8 = [1][1]; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 items.fn.generics.explicit-arguments/1
   {"edition":"2024","check":"fn g<A>(a: A) {} fn f() { g::<u8>(1) }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn g<A>(a: A) {} fn f() { g::<u8>(1u16) }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 items.fn.generics.explicit-arguments/2
   {"edition":"2024","check":"fn g<A>() {} fn f() { g::<u8>() }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn g<A>() {} fn f() { g() }"}
     text {"error":["items.fn.generics.explicit-arguments","types-and-traits.fls_Tx4Sx4Qy8y2d"]}
+    rustc {"error":"E0282"}
 
 items.fn.generics.explicit-arguments/3
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<u32>() != 4 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<u32>() == 4 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 items.static.init/1
   {"edition":"2024","check":"static A: u8 = [1][0];"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"static A: u8 = [1][1];"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"fn g() -> u8 { 1 } static A: u8 = g();"}
     text {"error":["const-eval.const-expr.const-context","const-eval.const-expr.const-fn","items.static.init"]}
+    rustc {"error":"E0015"}
 
 items.static.init/2
   {"edition":"2024","check":"static A: u8 = 1; static B: [u8; 1] = [[7, 8][A as usize]];"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"static A: usize = 2; static B: u8 = [7, 8][A];"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 items.static.init/3
   {"edition":"2024","check":"static mut A: usize = 1; static B: u8 = [7, 8][unsafe { A }];"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"static mut A: usize = 2; static B: u8 = [7, 8][unsafe { A }];"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 items.union.fields.intro/2
   {"edition":"2024","check":"#[repr(C)] union U { a: u8, b: bool } const A: bool = unsafe { U { a: 1 }.b };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[repr(C)] union U { a: u8, b: bool } const A: bool = unsafe { U { a: 2 }.b };"}
     text {"error":["undefined.validity.bool","type.bool.repr","items.union.fields.validity"]}
+    rustc {"error":"E0080"}
 
 items.union.fields.read/1
   {"edition":"2024","check":"#[repr(C)] union U { a: bool, b: u8 } const _: () = if unsafe { U { a: true }.b } != 1 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[repr(C)] union U { a: bool, b: u8 } const _: () = if unsafe { U { a: true }.b } == 1 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"#[repr(C)] union U { a: u8, b: i8 } const _: () = if unsafe { U { a: 255 }.b } != -1 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 items.union.fields.write-safety/1
   {"edition":"2024","check":"union U { a: u8, b: bool } fn f(mut u: U) { u.a = 3; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"union U { a: u8, b: bool } fn f(u: U) -> u8 { u.a }"}
     text {"error":"items.union.fields.read-safety"}
+    rustc {"error":"E0133"}
 
 memory.bytes.init/1
   {"edition":"2024","check":"#[repr(C)] union U { a: u16, b: u8 } const A: u8 = unsafe { U { a: 0x0102 }.b };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[repr(C)] union U { a: u16, b: u8 } const _: () = if unsafe { U { a: 0x0102 }.b } == 2 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 memory.bytes.uninit/1
   {"edition":"2024","check":"#[repr(C)] union U { a: (), b: u8 } const A: U = U { a: () };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[repr(C)] union U { a: (), b: bool } const A: bool = unsafe { U { a: () }.b };"}
     text {"error":["undefined.validity.bool","undefined.validity.undef"]}
+    rustc {"error":"E0080"}
 
 names.preludes.lang.entities/3
   {"edition":"2024","check":"fn f(x: bool) {}"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: boolean) {}"}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
 
 names.preludes.lang.entities/4
   {"edition":"2024","check":"fn f() -> char { 'a' }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> char { 1u8 }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 names.preludes.lang.entities/5
   {"edition":"2024","check":"fn f() -> &'static str { \"a\" }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> &'static str { &1u8 }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_i1m41c4wkfc0"]}
+    rustc {"error":"E0308"}
 
 names.preludes.lang.entities/6
   {"edition":"2024","check":"fn f(a: i8, b: i16, c: i32, d: i64, e: i128) { let x: i8 = a; let x: i16 = b; let x: i32 = c; let x: i64 = d; let x: i128 = e; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: u8, b: u16, c: u32, d: u64, e: u128) { let x: u8 = a; let x: u16 = b; let x: u32 = c; let x: u64 = d; let x: u128 = e; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: i8) -> u8 { a }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(a: i64) -> i128 { a }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 names.preludes.lang.entities/7
   {"edition":"2024","check":"fn f(a: usize, b: isize) { let x: usize = a; let x: isize = b; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: usize) -> u64 { a }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(a: isize) -> i64 { a }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 names.preludes.lang.entities/8
   {"edition":"2024","check":"fn f(a: f32, b: f64) { let x: f32 = a; let x: f64 = b; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: f32) -> f64 { a }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 names.scopes.associated-items.scope/1
   {"edition":"2024","check":"struct S; impl S { const A: u8 = 1; fn g() -> u8 { S::A } } fn f() -> u8 { S::g() }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S; impl S { const A: u8 = 1; fn g() -> u8 { A } }"}
     text {"error":"names.scopes.intro"}
+    rustc {"error":"E0425"}
   {"edition":"2024","check":"struct S; fn f() -> u8 { S::A }"}
     text {"error":"names.scopes.associated-items.scope"}
+    rustc {"error":"E0599"}
 
 layout.primitive.size/2
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<u8>() != 1 || core::mem::size_of::<i16>() != 2 || core::mem::size_of::<i32>() != 4 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<u64>() != 8 || core::mem::size_of::<u128>() != 16 || core::mem::size_of::<f32>() != 4 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<f64>() != 8 || core::mem::size_of::<char>() != 4 || core::mem::size_of::<!>() != 0 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<char>() == 4 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<i128>() == 16 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 layout.primitive.platform-specific-alignment/2
   {"edition":"2024","check":"const _: () = if core::mem::align_of::<u32>() > 4 || core::mem::align_of::<f64>() > 8 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::align_of::<u32>() <= 4 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 layout.tuple.unit/1
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<()>() != 0 || core::mem::align_of::<()>() != 1 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<()>() == 0 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if core::mem::align_of::<()>() == 1 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 layout.repr.c.union.size-align/1
   {"edition":"2024","check":"#[repr(C)] union U { a: u16, b: [u8; 3] } const _: () = if core::mem::size_of::<U>() != 4 || core::mem::align_of::<U>() != 2 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[repr(C)] union U { a: u16, b: u8 } const _: () = if core::mem::size_of::<U>() == 2 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"#[repr(C)] union U { a: u8, b: u32 } const _: () = if core::mem::align_of::<U>() == 4 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 layout.repr.c.union.size-align/3
   {"edition":"2024","check":"#[repr(C)] union U { a: u8, b: bool, c: u32 } const A: bool = unsafe { U { a: 1 }.b };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[repr(C)] union U { a: u8, b: u8, c: u32 } const _: () = if unsafe { U { a: 7 }.b } == 7 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 type.name.intro/1
   {"edition":"2024","check":"fn f(a: (u8, [bool; 2]), b: &[u8]) { let x: (u8, [bool; 2]) = a; let y: &[u8] = b; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: (u8, [bool; 2])) { let x: (u8, [char; 2]) = a; }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 type.inferred.intro/1
   {"edition":"2024","check":"fn f() -> u8 { let x: _ = 1; x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() -> bool { let x: _ = 1; x }"}
     text {"error":["types-and-traits.fls_7IsrfUoPXSZU","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f() { let x: _; }"}
     text {"error":"types-and-traits.fls_Tx4Sx4Qy8y2d"}
+    rustc {"error":"E0282"}
 
 patterns.ident.binding.default-mode/1
   {"edition":"2024","check":"fn f(x: &(u8, u8)) -> &u8 { match x { (a, _) => a } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &(u8, u8)) -> u8 { match x { (a, _) => a } }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(x: (u8, u8)) -> &'static u8 { match x { (a, _) => a } }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]}
+    rustc {"error":"E0308"}
 
 # What operators give and when they overflow, coercions and where they happen, layouts of arrays and pointers, and literals whose type is found: written from the sentences on Jan 2 2027, before there was any Lean for
 # them and before this program or `rustc` was asked.
@@ -2049,363 +2348,490 @@ patterns.ident.binding.default-mode/1
 expr.arith-logic.behavior/5
   {"edition":"2024","check":"const _: () = if -7 / 2 != -3 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if -7 / 2 == -3 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.arith-logic.behavior/6
   {"edition":"2024","check":"const _: () = if 7 % -2 != 1 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if 7 % -2 == 1 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.arith-logic.behavior/7
   {"edition":"2024","check":"const _: () = if -7 % 2 != -1 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if -7 % 2 == -1 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.arith-logic.behavior/8
   {"edition":"2024","check":"const _: () = if -8i8 >> 1 != -4 || 0xf8u8 >> 1 != 0x7c { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if -8i8 >> 1 == -4 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if 0xf8u8 >> 1 == 0x7c { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.arith-logic.behavior/9
   {"edition":"2024","check":"const A: u8 = 1 / 0;"}
     text {"error":["expr.arith-logic.behavior","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const A: u8 = 1 % 0;"}
     text {"error":["expr.arith-logic.behavior","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const A: f32 = 1.0 / 0.0;"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 expr.operator.int-overflow.binary-arith/1
   {"edition":"2024","check":"const A: u8 = 254 + 1;"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: u8 = 254 + 2;"}
     text {"error":["expr.operator.int-overflow.binary-arith","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const A: u8 = 16 * 16;"}
     text {"error":["expr.operator.int-overflow.binary-arith","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const A: u8 = 1 - 2;"}
     text {"error":["expr.operator.int-overflow.binary-arith","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const A: i8 = -127 - 1;"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: i8 = -127 - 2;"}
     text {"error":["expr.operator.int-overflow.binary-arith","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
 
 expr.operator.int-overflow.unary-neg/1
   {"edition":"2024","check":"const A: i8 = -128;"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: i8 = -(128);"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const M: i8 = -128; const A: i8 = -M;"}
     text {"error":["expr.operator.int-overflow.unary-neg","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
 
 expr.operator.int-overflow.div/1
   {"edition":"2024","check":"const M: i8 = -127; const A: i8 = M / -1;"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const M: i8 = -128; const A: i8 = M / -1;"}
     text {"error":["expr.operator.int-overflow.div","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const M: i8 = -128; const A: i8 = M % -1;"}
     text {"error":["expr.operator.int-overflow.div","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
 
 expr.operator.int-overflow.shift/1
   {"edition":"2024","check":"const A: u8 = 1 << 7;"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: u8 = 1 << 8;"}
     text {"error":["expr.operator.int-overflow.shift","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const A: u8 = 1 >> 8;"}
     text {"error":["expr.operator.int-overflow.shift","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const N: i8 = -1; const A: u8 = 1 << N;"}
     text {"error":["expr.operator.int-overflow.shift","const-eval.const-expr.error"]}
+    rustc {"error":"E0080"}
 
 expr.negate.results/2
   {"edition":"2024","check":"const _: () = if !0i8 != -1 || !5i8 != -6 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if !0i8 == -1 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if !0u8 == 255 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.deref.result/1
   {"edition":"2024","check":"fn f(x: &u8) -> u8 { *x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &u8) -> u16 { *x }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(x: u8) -> u8 { *x }"}
     text {"error":["expr.deref.result","expr.deref.traits"]}
+    rustc {"error":"E0614"}
 
 const-eval.const-expr.const-fn/1
   {"edition":"2024","check":"const fn g(x: u8) -> u8 { x } const A: [u8; 1] = [g(1)];"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn g(x: u8) -> u8 { x } const A: [u8; 1] = [g(1)];"}
     text {"error":["const-eval.const-expr.const-fn","const-eval.const-expr.const-context"]}
+    rustc {"error":"E0015"}
   {"edition":"2024","check":"fn g() -> u8 { 1 } fn f() -> u8 { g() }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
 
 coerce.types.transitive/1
   {"edition":"2024","check":"fn f(x: &mut u8) -> *const u8 { x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &mut u8) -> *const u16 { x }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_ismr7wwvek4q"]}
+    rustc {"error":"E0308"}
 
 coerce.types.mut-reborrow/1
   {"edition":"2024","check":"fn f(x: &mut u8) -> &u8 { x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &bool) { let y: &mut bool = x; }"}
     text {"error":"types-and-traits.fls_paoh0wttde2z"}
+    rustc {"error":"E0308"}
 
 coerce.types.mut-pointer/1
   {"edition":"2024","check":"fn f(x: *mut u8) -> *const u8 { x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: *const bool) { let y: *mut bool = x; }"}
     text {"error":"types-and-traits.fls_ismr7wwvek4q"}
+    rustc {"error":"E0308"}
 
 coerce.types.ref-to-pointer/1
   {"edition":"2024","check":"fn f(x: &u8) -> *const u8 { x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &u8) -> *mut u8 { x }"}
     text {"error":["types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_ismr7wwvek4q"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(x: *const u8) { let y: &u8 = x; }"}
     text {"error":["types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_ismr7wwvek4q"]}
+    rustc {"error":"E0308"}
 
 coerce.types.mut-to-pointer/1
   {"edition":"2024","check":"fn f(x: &mut u8) -> *mut u8 { x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &mut u8) -> *mut u16 { x }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_ismr7wwvek4q"]}
+    rustc {"error":"E0308"}
 
 coerce.types.deref/1
   {"edition":"2024","check":"fn f<'a>(x: &'a &'a u8) -> &'a u8 { x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f<'a>(x: &'a u8) -> &'a &'a u8 { x }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]}
+    rustc {"error":"E0308"}
 
 coerce.unsize.slice/1
   {"edition":"2024","check":"fn f(x: &[u8; 2]) -> &[u8] { x }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &[u8; 2]) -> &[u16] { x }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_k9dag68qpe93","types-and-traits.fls_ni296ev8x9v9"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(x: &[u8]) -> &[u8; 2] { x }"}
     text {"error":["types-and-traits.fls_k9dag68qpe93","types-and-traits.fls_ni296ev8x9v9"]}
+    rustc {"error":"E0308"}
 
 coerce.site.let/1
   {"edition":"2024","check":"fn f() { let x: &i8 = &mut 42; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { let x: &bool = &mut 42; }"}
     text {"error":"types-and-traits.fls_7IsrfUoPXSZU"}
+    rustc {"error":"E0308"}
 
 coerce.site.value/1
   {"edition":"2024","check":"const A: *const i8 = &42;"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: *const bool = &42;"}
     text {"error":["types-and-traits.fls_7IsrfUoPXSZU","types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_ismr7wwvek4q"]}
+    rustc {"error":"E0308"}
 
 coerce.site.constructor/1
   {"edition":"2024","check":"struct S<'a> { x: &'a i8 } fn f() { S { x: &mut 42 }; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"struct S<'a> { x: &'a bool } fn f() { S { x: &mut 42 }; }"}
     text {"error":"types-and-traits.fls_7IsrfUoPXSZU"}
+    rustc {"error":"E0308"}
 
 coerce.site.return/1
   {"edition":"2024","check":"fn f(x: &mut u8) -> &u8 { return x; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &mut u8) -> &u16 { return x; }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 coerce.site.assignment/1
   {"edition":"2024","check":"fn f() { let mut x = &0i8; let y = &mut 42i8; x = y; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { let mut x = &mut 0i8; let y = &42i8; x = y; }"}
     text {"error":"types-and-traits.fls_paoh0wttde2z"}
+    rustc {"error":"E0308"}
 
 coerce.site.array/2
   {"edition":"2024","check":"fn f(a: &mut u8, b: &u8) { let x: [&u8; 2] = [a, b]; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: &mut u8, b: &u8) { let x: [&mut u8; 2] = [a, b]; }"}
     text {"error":"types-and-traits.fls_paoh0wttde2z"}
+    rustc {"error":"E0308"}
 
 coerce.site.parenthesis/1
   {"edition":"2024","check":"fn f(a: &mut u8) { let x: &u8 = (a); }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: &mut u8) { let x: &u16 = (a); }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 coerce.site.block/1
   {"edition":"2024","check":"fn f(a: &mut u8) { let x: &u8 = { a }; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: &mut u8) { let x: &u16 = { a }; }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 coerce.site.block/2
   {"edition":"2024","check":"fn f(b: bool, x: &mut u8, y: &u8) { let z: &u8 = if b { x } else { y }; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(b: bool, x: &mut u8, y: &u8) { let z: &mut u8 = if b { x } else { y }; }"}
     text {"error":"types-and-traits.fls_paoh0wttde2z"}
+    rustc {"error":"E0308"}
 
 coerce.least-upper-bound.computation-identity/1
   {"edition":"2024","check":"fn f(b: bool, x: &u8, y: &mut u8) { let z = if b { x } else { y }; let w: &u8 = z; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(b: bool, x: &u8, y: &mut u8) { let z = if b { x } else { y }; let w: &mut u8 = z; }"}
     text {"error":"types-and-traits.fls_paoh0wttde2z"}
+    rustc {"error":"E0308"}
 
 coerce.least-upper-bound.computation-replace/1
   {"edition":"2024","check":"fn f(b: bool, x: &u8, y: &mut u8) { let z = if b { y } else { x }; let w: &u8 = z; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(b: bool, x: &u8, y: &mut u8) { let z = if b { y } else { x }; let w: &mut u8 = z; }"}
     text {"error":"types-and-traits.fls_paoh0wttde2z"}
+    rustc {"error":"E0308"}
 
 layout.array/1
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<[u16; 3]>() != 6 || core::mem::align_of::<[u16; 3]>() != 2 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<[u16; 3]>() == 6 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if core::mem::align_of::<[u16; 3]>() == core::mem::align_of::<u16>() { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 layout.pointer.thin/1
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<&u8>() != core::mem::size_of::<usize>() { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<&u8>() == core::mem::size_of::<usize>() { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
   {"edition":"2024","check":"const _: () = if core::mem::align_of::<*const u8>() == core::mem::align_of::<usize>() { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 layout.primitive.size-align/1
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<usize>() != core::mem::size_of::<isize>() { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::align_of::<usize>() == core::mem::align_of::<isize>() { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 layout.primitive.integer-alignment/1
   {"edition":"2024","check":"const _: () = if core::mem::align_of::<u64>() != core::mem::align_of::<i64>() { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::align_of::<u64>() == core::mem::align_of::<i64>() { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 type.never.layout/1
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<!>() != 0 || core::mem::align_of::<!>() != 1 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<!>() == 0 && core::mem::align_of::<!>() == 1 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.literal.int.suffix/1
   {"edition":"2024","check":"fn f() { let x: u8 = 1u8; let y: isize = 1isize; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f() { let x: u8 = 1i8; }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 expr.literal.int.inference-unique-type/1
   {"edition":"2024","check":"const fn g<A: Copy>(a: A) -> usize { core::mem::size_of::<A>() } const _: () = { let x = 1; let y: u8 = x; if g(x) != 1 { [()][1] } };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const fn g<A: Copy>(a: A) -> usize { core::mem::size_of::<A>() } const _: () = { let x = 1; let y: u8 = x; if g(x) == 1 { [()][1] } };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.literal.int.inference-default/1
   {"edition":"2024","check":"const fn g<A: Copy>(a: A) -> usize { core::mem::size_of::<A>() } const _: () = if g(1) != 4 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const fn g<A: Copy>(a: A) -> usize { core::mem::size_of::<A>() } const _: () = if g(1) == 4 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.literal.int.inference-error/1
   {"edition":"2024","check":"fn f(a: u8, b: u8) { let x = 1; let y = [x, a]; let z = [x, b]; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: u8, b: u16) { let x = 1; let y = [x, a]; let z = [x, b]; }"}
     text {"error":["expr.literal.int.inference-error","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
 
 expr.literal.float.inference-unique-type/1
   {"edition":"2024","check":"const fn g<A: Copy>(a: A) -> usize { core::mem::size_of::<A>() } const _: () = { let x = 1.5; let y: f32 = x; if g(x) != 4 { [()][1] } };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const fn g<A: Copy>(a: A) -> usize { core::mem::size_of::<A>() } const _: () = { let x = 1.5; let y: f32 = x; if g(x) == 4 { [()][1] } };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.literal.float.inference-default/1
   {"edition":"2024","check":"const fn g<A: Copy>(a: A) -> usize { core::mem::size_of::<A>() } const _: () = if g(1.5) != 8 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const fn g<A: Copy>(a: A) -> usize { core::mem::size_of::<A>() } const _: () = if g(1.5) == 8 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.literal.float.inference-error/1
   {"edition":"2024","check":"fn f(a: f32, b: f32) { let x = 1.5; let y = [x, a]; let z = [x, b]; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(a: f32, b: f64) { let x = 1.5; let y = [x, a]; let z = [x, b]; }"}
     text {"error":["expr.literal.float.inference-error","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
 
 # How a pattern binds behind references, what needs `unsafe`, and repeated arrays: written from the sentences on Jan 2 2027, before there was any Lean for them and before this program or `rustc` was asked.
 
 patterns.ident.binding.move/1
   {"edition":"2024","check":"fn f(x: (u8, u8)) -> u8 { match x { (a, _) => a } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: (u8, u8)) -> &'static u8 { match x { (a, _) => a } }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]}
+    rustc {"error":"E0308"}
 
 patterns.ident.binding.auto-deref/1
   {"edition":"2024","check":"fn f(x: &(u8, bool)) -> &bool { match x { (1, a) => a, (_, b) => b } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &(u8, bool)) { match x { (_, 1) => {} _ => {} } }"}
     text {"error":["types-and-traits.fls_7IsrfUoPXSZU","expr.match.scrutinee-constraint"]}
+    rustc {"error":"E0308"}
 
 patterns.ident.binding.ref/1
   {"edition":"2024","check":"fn f(x: &(u8, u8)) -> &u8 { let (a, b) = x; b }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &(u8, bool)) { let (a, b) = x; let c: &mut bool = b; }"}
     text {"error":"types-and-traits.fls_paoh0wttde2z"}
+    rustc {"error":"E0308"}
 
 patterns.ident.binding.ref-mut/1
   {"edition":"2024","check":"fn f(x: &mut (u8, u8)) -> &mut u8 { let (a, b) = x; b }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &mut (u8, u8)) -> u8 { let (a, b) = x; b }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"fn f(x: &(u8, &mut (bool, u8))) { let (_, (a, _)) = x; let c: &mut bool = a; }"}
     text {"error":"types-and-traits.fls_paoh0wttde2z"}
+    rustc {"error":"E0308"}
 
 patterns.ident.binding.nested-references/1
   {"edition":"2024","check":"fn f<'a>(x: &'a &'a (u8, u8)) -> &'a u8 { let (a, b) = x; b }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &&(u8, u8)) -> u8 { let (a, b) = x; b }"}
     text {"error":["types-and-traits.fls_dhksyjrvx9a","types-and-traits.fls_paoh0wttde2z"]}
+    rustc {"error":"E0308"}
 
 expr.deref.safety/1
   {"edition":"2024","check":"fn f(x: *const u8) -> u8 { unsafe { *x } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: *const u8) -> u8 { *x }"}
     text {"error":"expr.deref.safety"}
+    rustc {"error":"E0133"}
 
 items.union.fields.read-safety/1
   {"edition":"2024","check":"union U { a: u8, b: bool } fn f(u: U) -> u8 { unsafe { u.a } }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"union U { a: u8, b: bool } fn f(u: U) -> u8 { u.a }"}
     text {"error":"items.union.fields.read-safety"}
+    rustc {"error":"E0133"}
 
 expr.operator.borrow.result/1
   {"edition":"2024","check":"fn f(x: &u8) { let y: &&u8 = &x; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) { let y: u8 = &x; }"}
     text {"error":["types-and-traits.fls_paoh0wttde2z","types-and-traits.fls_dhksyjrvx9a"]}
+    rustc {"error":"E0308"}
 
 expr.array.repeat-behavior/1
   {"edition":"2024","check":"const A: [u8; 3] = [7; 3]; const _: () = if A[2] != 7 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const A: [u8; 3] = [7; 2];"}
     text {"error":"types-and-traits.fls_k9dag68qpe93"}
+    rustc {"error":"E0308"}
   {"edition":"2024","check":"const A: u8 = [7; 3][3];"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 expr.array.repeat-behavior/2
   {"edition":"2024","check":"fn f(x: u8) { let y: [u8; 2] = [x; 2]; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: u8) { let y: [u16; 2] = [x; 2]; }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
 
 expr.array.array-behavior/1
   {"edition":"2024","check":"const _: () = if [1, 2, 3][0] != 1 || [1, 2, 3][2] != 3 { [()][1] };"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"const _: () = if [1, 2, 3][1] == 2 { [()][1] };"}
     text {"error":"const-eval.const-expr.error"}
+    rustc {"error":"E0080"}
 
 coerce.site.repeat/2
   {"edition":"2024","check":"fn f(x: &'static u8) { let y: [*const u8; 2] = [x; 2]; }"}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"fn f(x: &'static u8) { let y: [*const u16; 2] = [x; 2]; }"}
     text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+    rustc {"error":"E0308"}
