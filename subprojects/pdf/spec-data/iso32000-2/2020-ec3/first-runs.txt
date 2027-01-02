@@ -1,0 +1,171 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:
+# whoever knows how these went writes that behind it, with the commit or the file where it stands.
+
+not recorded: our program had been asked for 340 of the 349 inputs of `blind/9.2-9.4.key.txt` before these were examples, and nobody wrote down how each went. Lane pdf wrote the other inputs here, and of those nobody wrote it down either. What follows is the answer of the Lean that main had before this hand-off, asked for all of them on Jan 2 2027: 473 of 511 passed
+  9.2.1/7/1 9.2.1/7/2 9.2.1/10/1 9.2.1/10/2 9.2.1/16/1 9.2.1/16/2 9.2.2/9/1 9.2.2/10/1 9.2.2/10/3 9.2.2/11/1 9.2.2/12/1 9.2.2/12/2 9.2.2/13/1 9.2.2/13/2 9.2.2/14/1 9.2.2/14/2
+  9.2.2/16/1 9.2.2/16/2 9.2.2/18/1 9.2.2/18/2 9.2.2/19/1 9.2.2/19/2 9.2.2/22/1 9.2.2/22/2 9.2.2/22/3 9.2.2/23/1 9.2.2/23/2 9.2.2/23/3 9.2.2/24/1 9.2.2/24/2 9.2.2/25/1 9.2.2/26/1
+  9.2.2/26/2 9.2.2/27/1 9.2.2/27/2 9.2.2/28/1 9.2.2/28/2 9.2.2/29/1 9.2.2/29/2 9.2.2/29/3 9.2.2/30/1 9.2.2/30/2 9.2.2/30/3 9.2.3/3/1 9.2.3/3/2 9.2.3/3/3 9.2.3/4/1 9.2.3/4/2
+  9.2.3/4/3 9.2.3/5/1 9.2.3/5/2 9.2.3/6/1 9.2.3/6/2 9.2.3/6/3 9.2.3/6/4 9.2.3/7/1 9.2.3/7/2 9.2.3/7/4 9.2.4/1/1 9.2.4/1/2 9.2.4/2/1 9.2.4/2/2 9.2.4/2/3 9.2.4/2/4 9.2.4/8/1 9.2.4/8/2
+  9.2.4/9/1 9.2.4/10/1 9.2.4/10/2 9.2.4/10/3 9.2.4/10/4 9.2.4/10/5 9.2.4/13/1 9.2.4/13/2 9.2.4/15/1 9.2.4/15/2 9.2.4/16/2 9.2.4/16/3 9.2.4/16/4 9.2.4/19/1 9.2.4/19/2 9.2.4/19/3
+  9.2.4/20/1 9.2.4/20/2 9.2.4/21/1 9.2.4/21/2 9.2.4/25/1 9.2.4/25/2 9.2.4/26/1 9.2.4/26/2 9.2.4/27/1 9.2.4/27/2 9.2.4/28/1 9.2.4/28/2 9.2.4/29/1 9.2.4/29/2 9.2.4/33/1 9.2.4/33/2
+  9.2.4/35/1 9.2.4/35/2 9.2.4/36/1 9.2.4/36/2 9.2.4/36/3 9.3.1/5/1 9.3.1/5/2 9.3.1/6/1 9.3.1/6/2 9.3.1/8/1 9.3.1/8/2 9.3.1/8/3 9.3.1/9/1 9.3.1/9/2 9.3.1/9/3 9.3.1/11/1 9.3.1/11/2
+  9.3.1/11/3 9.3.1/12/1 9.3.1/12/2 9.3.1/13/1 9.3.1/13/2 9.3.1/14/1 9.3.1/14/2 9.3.1/14/3 9.3.2/1/1 9.3.2/1/2 9.3.2/1/3 9.3.2/2/1 9.3.2/2/2 9.3.2/2/3 9.3.2/2/4 9.3.2/4/1 9.3.2/4/2
+  9.3.2/5/1 9.3.2/5/2 9.3.3/1/1 9.3.3/1/2 9.3.3/1/3 9.3.3/2/1 9.3.3/2/2 9.3.3/2/3 9.3.3/3/1 9.3.3/3/2 9.3.3/3/3 9.3.3/4/1 9.3.3/4/2 9.3.3/6/1 9.3.3/6/2 9.3.3/6/3 9.3.3/6/4 9.3.3/7/1
+  9.3.3/7/2 9.3.4/1/1 9.3.4/1/2 9.3.4/1/3 9.3.4/2/1 9.3.4/2/2 9.3.4/2/3 9.3.4/2/4 9.3.4/3/1 9.3.4/3/2 9.3.4/4/1 9.3.4/4/2 9.3.4/5/1 9.3.4/5/2 9.3.4/5/3 9.3.4/5/4 9.3.4/5/5 9.3.5/1/1
+  9.3.5/1/2 9.3.5/1/3 9.3.5/2/1 9.3.5/2/2 9.3.5/2/3 9.3.5/3/1 9.3.5/3/2 9.3.5/3/3 9.3.5/4/1 9.3.5/4/2 9.3.6/1/1 9.3.6/1/2 9.3.6/1/3 9.3.6/1/4 9.3.6/2/1 9.3.6/2/2 9.3.6/2/3 9.3.6/2/4
+  9.3.6/3/1 9.3.6/3/2 9.3.6/3/3 9.3.6/3/4 9.3.6/4/1 9.3.6/4/2 9.3.6/4/3 9.3.6/5/1 9.3.6/5/2 9.3.6/5/3 9.3.6/6/1 9.3.6/6/2 9.3.6/7/1 9.3.6/7/2 9.3.6/9/1 9.3.6/9/2 9.3.6/9/3 9.3.6/9/4
+  9.3.6/10/1 9.3.6/10/2 9.3.6/11/1 9.3.6/11/2 9.3.6/11/3 9.3.6/12/1 9.3.6/12/2 9.3.6/13/1 9.3.6/13/2 9.3.6/14/1 9.3.6/14/2 9.3.6/15/2 9.3.6/15/3 9.3.6/15/4 9.3.6/16/1 9.3.6/16/2
+  9.3.6/16/3 9.3.6/18/1 9.3.6/18/3 9.3.6/19/1 9.3.6/19/2 9.3.6/19/3 9.3.6/20/1 9.3.6/20/2 9.3.6/20/3 9.3.6/20/4 9.3.7/1/1 9.3.7/1/2 9.3.7/1/3 9.3.7/2/1 9.3.7/2/2 9.3.7/2/3 9.3.7/4/1
+  9.3.7/4/2 9.3.7/4/3 9.3.8/1/1 9.3.8/1/2 9.3.8/2/1 9.3.8/2/2 9.3.8/3/1 9.3.8/3/2 9.3.8/4/1 9.3.8/4/2 9.3.8/5/1 9.3.8/5/2 9.3.8/6/1 9.3.8/6/2 9.3.8/7/1 9.3.8/7/2 9.3.8/7/3
+  9.3.8/11/1 9.3.8/11/2 9.3.8/12/1 9.3.8/12/2 9.3.8/13/1 9.3.8/13/2 9.3.8/14/1 9.3.8/14/2 9.3.8/14/3 9.3.8/15/1 9.3.8/15/2 9.4.1/2/1 9.4.1/2/2 9.4.1/5/1 9.4.1/5/2 9.4.1/6/1
+  9.4.1/12/1 9.4.1/13/1 9.4.1/13/2 9.4.2/2/1 9.4.2/2/2 9.4.2/3/1 9.4.2/3/2 9.4.2/4/1 9.4.2/4/2 9.4.2/4/3 9.4.2/5/3 9.4.2/6/1 9.4.2/6/2 9.4.2/6/3 9.4.2/7/1 9.4.2/7/2 9.4.2/8/1
+  9.4.2/8/2 9.4.2/8/3 9.4.2/9/1 9.4.2/9/2 9.4.2/10/1 9.4.2/10/2 9.4.2/10/3 9.4.3/1/1 9.4.3/1/2 9.4.3/2/1 9.4.3/2/2 9.4.3/2/3 9.4.3/3/3 9.4.3/4/1 9.4.3/4/2 9.4.3/5/1 9.4.3/5/2
+  9.4.3/5/3 9.4.3/6/1 9.4.3/6/2 9.4.3/6/3 9.4.3/7/1 9.4.3/7/2 9.4.3/8/1 9.4.3/8/2 9.4.3/8/3 9.4.3/9/1 9.4.3/9/2 9.4.3/9/3 9.4.3/10/1 9.4.3/10/2 9.4.3/10/3 9.4.3/11/2 9.4.3/12/1
+  9.4.3/12/2 9.4.3/14/1 9.4.3/14/2 9.4.3/14/3 9.4.4/1/1 9.4.4/1/2 9.4.4/3/1 9.4.4/3/2 9.4.4/4/1 9.4.4/4/2 9.4.4/4/3 9.4.4/6/1 9.4.4/6/2 9.4.4/7/1 9.4.4/7/2 9.4.4/7/3 9.4.4/7/4
+  9.4.4/9/1 9.4.4/9/2 9.4.4/10/1 9.4.4/10/2 9.4.4/11/1 9.4.4/11/2 9.4.4/12/1 9.4.4/12/2 9.4.4/13/1 9.4.4/13/2 table_103/1/1 table_103/1/2 table_103/2/1 table_103/2/2 table_103/2/3
+  table_103/3/1 table_103/3/2 table_103/4/1 table_103/4/2 table_103/5/1 table_103/5/2 table_103/6/1 table_103/6/2 table_103/7/1 table_103/7/2 table_103/8/1 table_103/8/2
+  table_103/9/1 table_103/9/2 table_103/10/1 table_103/10/2 table_103/11/1 table_103/11/2 table_103/11/3 table_103/12/1 table_103/12/2 table_103/13/1 table_103/13/2 table_103/13/3
+  table_103/14/2 table_103/15/1 table_103/15/2 table_103/16/1 table_103/16/2 table_103/16/3 table_103/17/1 table_103/17/2 table_103/18/1 table_103/18/2 table_103/18/3 table_103/19/1
+  table_103/19/2 table_104/1/1 table_104/1/2 table_104/2/1 table_104/2/2 table_104/3/1 table_104/3/2 table_104/4/1 table_104/4/2 table_104/5/1 table_104/5/2 table_104/6/1
+  table_104/6/2 table_104/7/1 table_104/7/2 table_104/8/1 table_104/8/2 table_105/1/1 table_105/1/2 table_105/2/2 table_105/3/1 table_105/3/2 table_106/1/1 table_106/1/2
+  table_106/2/1 table_106/2/2 table_106/2/3 table_106/3/1 table_106/3/2 table_106/4/1 table_106/4/2 table_106/5/1 table_106/5/2 table_106/6/1 table_106/6/2 table_106/6/3
+  table_106/9/1 table_106/9/2 table_106/9/3 table_106/10/1 table_106/11/2 table_106/12/1 table_106/12/2 table_106/12/3 table_106/13/1 table_106/13/2 table_106/14/1 table_106/14/2
+  table_106/14/3 table_106/17/1 table_106/17/2 table_106/18/1 table_106/18/2 table_107/1/1 table_107/1/2 table_107/2/1 table_107/2/2 table_107/3/1 table_107/3/2 table_107/3/3
+  table_107/6/1 table_107/6/2 table_107/6/3 table_107/6/4 table_107/7/2 table_107/7/3 table_107/8/1 table_107/8/2 table_107/8/3 table_107/12/1 table_107/12/2 table_107/12/3
+  table_107/13/2 table_107/14/1 table_107/14/2 table_107/15/1 table_107/15/2 table_107/15/3 table_107/16/1 table_107/16/2 table_107/17/1 table_107/17/2 table_107/18/1 table_107/18/2
+  9.2.2/9/2 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  9.2.2/9/3 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  9.2.2/10/2 fail: chromium, firefox: no picture: {"place":0,"wrong":"resource "X""}
+  9.2.2/11/2 fail: chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  9.2.2/11/3 fail: chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  9.2.2/12/3 fail: chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  9.2.2/25/2 fail: chromium, firefox: no picture: {"place":0,"wrong":"operands "Tj""}
+  9.2.2/25/3 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"operands "Tj""}
+  9.2.2/25/4 fail: chromium, firefox: no picture: {"place":0,"wrong":"operands "Tj""}
+  9.2.2/28/3 fail: standard, chromium, firefox: _/_/##......./##......./_/_
+  9.2.3/7/3 fail: standard, chromium, firefox: _/_/_/_/rrrrrrrrr/rrrrrrrrr
+  9.2.4/9/2 fail: standard, firefox: _/_/#..#...../_/_/_
+  9.2.4/9/3 fail: standard, firefox: _/_/#....#.../_/_/_
+  9.2.4/9/4 fail: standard, firefox: _/_/#....#.../_/_/_
+  9.2.4/16/1 fail: standard, chromium, firefox: ##....##./##....##./_/_/_/_
+  9.3.6/2/5 fail: chromium, firefox: _/_/...###.../...###.../_/_/..###..../..###..../_
+  9.3.6/2/6 fail: chromium: _/_/...###.../...###.../_/_/..###..../..###..../_
+  9.3.6/10/3 fail: standard, chromium: gg....##./gg....##./_/_/_/_
+  9.3.6/15/1 fail: chromium: ggggggggg/ggggggggg/ggggggggg/ggggggggg/ggggggggg/ggggggggg
+  9.3.6/18/2 fail: standard, chromium, firefox: _/_/_/_/_/_
+  9.4.1/2/3 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"misplaced "Tm""}
+  9.4.1/6/2 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"misplaced "Td""}
+  9.4.1/12/2 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"misplaced "re""}
+  9.4.1/12/3 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"misplaced "cm""}
+  9.4.1/13/3 fail: standard: no picture: {"place":0,"wrong":"unbalanced "Q""}
+  9.4.1/13/4 fail: standard: no picture: {"place":0,"wrong":"unbalanced "ET""}
+  9.4.2/5/1 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"misplaced "Tm""}
+  9.4.2/5/2 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"misplaced "Td""}
+  9.4.3/3/1 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"misplaced "Tj""}
+  9.4.3/3/2 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"misplaced "TJ""}
+  9.4.3/11/1 fail: standard, chromium, firefox: _/_/#.##.#.../_/_/_
+  table_103/14/1 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_103/15/3 fail: chromium: ggggggggg/ggggggggg/ggggggggg/ggggggggg/ggggggggg/ggggggggg
+  table_105/2/1 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"misplaced "BT""}
+  table_106/10/2 fail: chromium, firefox: no picture: {"place":0,"wrong":"operands "Tm""}
+  table_106/11/1 fail: chromium, firefox: no picture: {"place":0,"wrong":"operands "Tm""}
+  table_107/7/1 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"operands "Tw""}
+  table_107/13/1 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"operands "TJ""}
+
+not recorded: our program had been asked for 176 of the 179 inputs of `blind/9.5-9.6.key.txt` before these were examples, and nobody wrote down how each went. Lane pdf wrote the other inputs here, and of those nobody wrote it down either. What follows is the answer of the Lean that main had before this hand-off, asked for all of them on Jan 2 2027: 236 of 280 passed
+  9.5/2/1 9.5/2/2 9.5/3/1 9.5/3/2 9.5/3/3 9.5/4/1 9.5/5/1 9.5/7/1 9.6.1/2/1 9.6.1/2/2 9.6.1/3/1 9.6.1/3/2 9.6.1/5/1 9.6.1/5/2 9.6.1/6/2 9.6.2.3/6/1 9.6.2.3/6/2 9.6.2.3/7/1
+  9.6.2.3/7/2 9.6.3/1/1 9.6.3/1/2 9.6.3/2/1 9.6.3/2/2 9.6.3/3/1 9.6.3/3/2 9.6.3/4/1 9.6.3/4/2 9.6.4/3/1 9.6.4/3/2 9.6.4/4/1 9.6.4/4/2 9.6.4/5/1 9.6.4/5/2 9.6.4/7/1 9.6.4/7/2
+  9.6.4/8/1 9.6.4/9/1 9.6.4/9/2 9.6.4/10/1 9.6.4/10/2 9.6.4/11/1 9.6.4/11/2 9.6.4/12/1 9.6.4/12/2 9.6.4/12/3 9.6.4/13/1 9.6.4/13/2 9.6.4/13/3 9.6.4/14/1 9.6.4/14/2 9.6.4/14/3
+  9.6.4/15/1 9.6.4/15/2 9.6.4/16/1 9.6.4/16/2 9.6.4/17/1 9.6.4/17/2 9.6.4/18/1 9.6.4/18/3 9.6.4/19/1 9.6.4/20/1 9.6.4/21/1 9.6.4/21/2 9.6.4/22/1 9.6.4/22/2 9.6.4/23/1 9.6.4/23/2
+  9.6.5.1/4/1 9.6.5.1/5/1 9.6.5.1/5/2 9.6.5.1/14/1 9.6.5.1/14/2 9.6.5.1/18/1 9.6.5.1/18/2 9.6.5.1/22/1 9.6.5.1/24/2 9.6.5.1/26/1 9.6.5.1/26/2 9.6.5.1/27/1 9.6.5.1/27/2 9.6.5.1/28/1
+  9.6.5.1/28/2 9.6.5.1/30/1 9.6.5.1/30/2 9.6.5.1/31/1 9.6.5.1/31/2 9.6.5.1/32/1 9.6.5.1/32/2 9.6.5.1/33/1 9.6.5.1/33/2 9.6.5.1/34/1 9.6.5.1/34/2 9.6.5.2/1/1 9.6.5.2/1/2 9.6.5.2/6/1
+  9.6.5.2/7/1 9.6.5.2/10/1 9.6.5.2/10/2 9.6.5.2/10/3 9.6.5.3/1/1 9.6.5.3/1/2 9.6.5.4/1/1 9.6.5.4/1/2 9.6.5.4/2/1 9.6.5.4/2/2 9.6.5.4/3/1 9.6.5.4/3/2 9.6.5.4/4/1 9.6.5.4/4/2
+  9.6.5.4/4/3 9.6.5.4/5/1 9.6.5.4/5/2 9.6.5.4/6/1 9.6.5.4/6/2 9.6.5.4/7/1 9.6.5.4/7/2 9.6.5.4/16/2 9.6.5.4/16/3 9.6.5.4/17/1 9.6.5.4/17/2 9.6.5.4/18/1 9.6.5.4/18/2 9.6.5.4/19/1
+  9.6.5.4/19/2 9.6.5.4/20/1 9.6.5.4/20/2 9.6.5.4/20/3 9.6.5.4/21/1 9.6.5.4/21/2 9.6.5.4/22/1 9.6.5.4/22/2 9.6.5.4/23/1 9.6.5.4/23/2 9.6.5.4/24/1 9.6.5.4/25/1 9.6.5.4/25/2
+  9.6.5.4/26/1 9.6.5.4/26/2 9.6.5.4/27/2 9.6.5.4/28/1 9.6.5.4/28/2 9.6.5.4/29/2 9.6.5.4/29/3 9.6.5.4/31/1 9.6.5.4/31/2 9.6.5.4/31/3 9.6.5.4/32/1 9.6.5.4/32/2 9.6.5.4/33/2
+  9.6.5.4/34/1 9.6.5.4/34/2 table_108/1/1 table_108/1/2 table_108/2/1 table_108/2/2 table_108/3/1 table_108/3/2 table_108/4/1 table_108/4/2 table_108/5/1 table_108/5/2 table_108/6/1
+  table_108/6/2 table_108/7/1 table_108/7/2 table_109/6/1 table_109/6/2 table_109/7/1 table_109/8/1 table_109/8/2 table_109/8/3 table_109/9/1 table_109/9/2 table_109/9/3
+  table_109/15/2 table_109/16/1 table_109/16/2 table_109/16/3 table_109/17/1 table_109/17/2 table_110/4/1 table_110/4/2 table_110/7/1 table_110/7/2 table_110/7/3 table_110/8/1
+  table_110/8/2 table_110/11/1 table_110/11/2 table_110/12/1 table_110/12/2 table_110/13/1 table_110/13/2 table_110/14/1 table_110/14/2 table_110/15/2 table_110/16/1 table_110/16/2
+  table_110/17/2 table_110/18/1 table_110/18/2 table_110/20/2 table_110/21/1 table_110/21/2 table_111/1/1 table_111/1/2 table_111/2/1 table_111/2/2 table_111/3/1 table_111/3/2
+  table_111/4/1 table_111/4/2 table_111/4/3 table_111/6/1 table_111/6/2 table_111/8/1 table_111/8/2 table_111/9/1 table_111/9/2 table_111/11/1 table_111/11/2 table_111/13/1
+  table_111/13/2 table_111/13/3 table_111/14/1 table_111/14/2 table_111/15/1 table_111/15/2 table_111/16/1 table_111/17/1 table_111/17/2 table_112/1/1 table_112/1/2 table_112/2/2
+  table_112/5/1 table_112/5/2
+  9.5/4/2 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  9.5/5/2 fail: standard, chromium, firefox: _/_/#....#.../_/_/_
+  9.5/7/2 fail: chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  9.6.1/6/1 fail: chromium, firefox: no picture: {"unsupported":"a font that is not in the file (9.8)
+  9.6.4/8/2 fail: standard, chromium, firefox: _/_/_/_/_/_
+  9.6.4/18/2 fail: chromium: _/.bbbbbb../.bbbbbb../_/_/_
+  9.6.4/19/2 fail: chromium: _/_/_/rr......./_/_
+  9.6.4/20/2 fail: chromium: _/_/.######../.######../_/_
+  9.6.5.1/4/2 fail: standard, chromium, firefox: _/_/.##....../_/_/_
+  9.6.5.1/13/1 fail: standard, chromium, firefox: _/_/.##....../_/_/_
+  9.6.5.1/13/2 fail: chromium, firefox: _/_/#......../_/_/#........
+  9.6.5.1/13/3 fail: chromium, firefox: _/_/.##....../_/_/_
+  9.6.5.1/22/2 fail: standard, chromium, firefox: _/_/.##....../_/_/_
+  9.6.5.1/24/1 fail: chromium: _/_/##......./..#....../_/_
+  9.6.5.2/5/1 fail: standard, chromium, firefox: _/_/###....../_/_/_
+  9.6.5.2/5/2 fail: standard, chromium, firefox: _/_/#.##...../_/_/_
+  9.6.5.2/6/2 fail: standard, chromium, firefox: _/_/..##...../#......../_/_
+  9.6.5.2/7/2 fail: standard, chromium, firefox: _/_/..##...../_/_/_
+  9.6.5.3/2/1 fail: standard, chromium, firefox: _/_/...#...../_/_/_
+  9.6.5.3/2/2 fail: standard, chromium, firefox: _/_/...#...../_/_/_
+  9.6.5.3/2/3 fail: standard, chromium, firefox: _/_/_/_/_/_
+  9.6.5.4/16/1 fail: chromium, firefox: _/_/.#......./#......../_/_
+  9.6.5.4/24/2 fail: standard, chromium, firefox: _/_/...#...../..#....../_/_
+  9.6.5.4/27/1 fail: chromium, firefox: _/_/###....../_/_/_
+  9.6.5.4/29/1 fail: chromium: _/_/##.#...../_/_/_
+  9.6.5.4/30/1 fail: chromium, firefox: _/_/#..#...../_/_/_
+  9.6.5.4/30/2 fail: chromium, firefox: _/_/###....../_/_/_
+  9.6.5.4/31/4 fail: standard, chromium, firefox: _/_/_/_/_/_
+  9.6.5.4/32/3 fail: firefox: _/_/#..#...../#.#....../_/_
+  9.6.5.4/32/4 fail: firefox: _/_/.##....../#..#...../_/_
+  9.6.5.4/33/1 fail: standard, firefox: _/_/#..#...../_/_/_
+  table_109/7/2 fail: standard, chromium: _/_/#....#.../_/_/_
+  table_109/10/1 fail: standard, chromium, firefox: ##....##./##....##./_/_/_/_
+  table_109/10/2 fail: standard, chromium, firefox: ##..##.../##..##.../_/_/_/_
+  table_109/15/1 fail: standard, chromium, firefox: _/_/..##...../#......../_/_
+  table_110/14/3 fail: standard, chromium: _/_/#..##..../_/_/_
+  table_110/15/1 fail: chromium: _/_/##......./_/_/_
+  table_110/17/1 fail: chromium: _/_/#......../#......../_/_
+  table_110/20/1 fail: chromium: _/_/_/5......../_/_
+  table_111/2/3 fail: standard, chromium: _/_/##......./#......../_/_
+  table_111/16/2 fail: firefox: _/_/..rr...../_/_/_
+  table_112/2/1 fail: standard, chromium, firefox: _/_/##......./..#....../_/_
+  table_112/3/1 fail: chromium, firefox: _/_/##.#...../_/_/_
+  table_112/3/2 fail: chromium, firefox: _/_/#..#...../#......../_/_
+
+not recorded: our program had been asked for about 210 of the 450 inputs of `blind/9.7-9.10.key.txt`, which these are from, before these were examples, and nobody wrote down how each went. What follows is the answer of the Lean that main had before this hand-off, asked for all of them on Jan 2 2027: 80 of 105 passed
+  9.8.1/4/1 9.8.1/4/2 9.8.1/9/1 9.8.1/9/2 9.8.1/11/1 9.8.2/1/1 9.8.2/1/2 9.8.2/1/3 9.8.2/2/1 9.8.2/2/3 9.8.2/5/1 9.8.2/5/2 9.8.2/7/1 9.8.2/7/2 9.8.2/11/1 9.8.2/11/2 9.9.1/13/1
+  9.9.1/13/2 9.9.1/13/4 9.9.1/14/1 9.9.1/14/2 9.9.1/17/1 9.9.1/17/2 9.9.1/19/1 9.9.1/19/2 9.9.1/21/2 9.9.1/22/1 9.9.1/22/3 9.9.1/23/1 9.9.1/23/2 9.9.1/24/1 9.9.1/24/2 9.9.1/25/1
+  9.9.1/25/2 9.9.1/25/3 9.9.1/27/1 9.9.1/27/2 9.9.1/28/1 9.9.1/28/2 9.9.1/30/2 9.9.1/31/1 9.9.1/31/2 9.9.2/5/1 9.9.2/5/2 table_120/3/1 table_120/3/2 table_120/8/1 table_120/8/2
+  table_120/19/1 table_120/19/2 table_120/24/1 table_120/24/2 table_120/31/1 table_120/31/2 table_120/34/2 table_120/35/2 table_121/5/1 table_121/5/2 table_121/8/1 table_121/8/2
+  table_124/2/2 table_124/5/2 table_124/7/7 table_124/10/1 table_124/10/2 table_124/13/1 table_124/13/2 table_124/17/2 table_124/18/6 table_124/21/1 table_124/21/2 table_124/22/1
+  table_124/22/2 table_124/23/1 table_124/23/2 table_125/1/1 table_125/1/2 table_125/1/3 table_125/5/1 table_125/5/2
+  9.8.1/11/2 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  9.8.1/11/3 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  9.8.2/2/2 fail: chromium: _/_/#.##...../#......../_/_
+  9.8.2/11/3 fail: chromium: _/_/#.##...../#......../_/_
+  9.8.2/11/4 fail: standard, chromium, firefox: _/_/###....../..#....../_/_
+  9.9.1/13/3 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  9.9.1/21/1 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  9.9.1/22/2 fail: standard, chromium: _/_/_/_/_/_
+  9.9.1/30/1 fail: chromium: _/_/##......./..#....../_/_
+  table_120/34/1 fail: standard, chromium, firefox: no picture: {"unsupported":"Type 1 font programs (9.6.2, table 124
+  table_120/35/1 fail: standard, chromium, firefox: no picture: {"unsupported":"Type 1 font programs (9.6.2, table 124
+  table_124/2/1 fail: standard, chromium, firefox: no picture: {"unsupported":"Type 1 font programs (9.6.2, table 124
+  table_124/5/1 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_124/7/1 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_124/7/2 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_124/7/3 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_124/7/4 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_124/7/5 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_124/7/6 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_124/17/1 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_124/18/1 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_124/18/2 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_124/18/3 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_124/18/4 fail: standard, chromium, firefox: no picture: {"place":0,"wrong":"font"}
+  table_124/18/5 fail: chromium, firefox: no picture: {"place":0,"wrong":"font"}
