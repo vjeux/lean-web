@@ -5,6 +5,10 @@ import Compression.Decoders.Inflate
 
 `decompression_stream.cc` and `inflate_transformer.cc` of the pinned Chromium. What comes out for a chunk are pieces of 65,536 bytes and one with the rest. When a call of zlib fails, the pieces of the calls before it come out, and what that
 call itself has written is lost.
+
+It follows these files of Chromium 159.0.8154.112, in `third_party/blink/renderer/modules/compression`:
+<https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/compression/decompression_stream.cc>,
+<https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/compression/inflate_transformer.cc>.
 -/
 
 namespace Compression.Decoders.Chromium

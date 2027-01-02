@@ -9,8 +9,7 @@ import Compression.Loops
 between an input and the bits of a series of elements that this library reads as such, whatever choices were made for them, and
 these are all the streams that there are (`Format.allows_iff`). RFC 7932 has nothing that it forbids to compressors only.
 
-"This section describes some of the issues that compressor implementers may need to consider" is what §11 is about, whose three
-algorithms are here: a compressor that only stores, meta-blocks that begin where a byte does, and parts of a stream that stand
+§11 is about what whoever writes a compressor should think of. Its three algorithms are here: a compressor that only stores, meta-blocks that begin where a byte does, and parts of a stream that stand
 alone.
 -/
 

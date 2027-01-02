@@ -6,6 +6,13 @@ import Compression.Encoders.Brotli.Costs
 
 `static_dict.c`, `static_dict_lut.c`, `find_match_length.h` and `hash_to_binary_tree_inc.h` of Brotli as Firefox has it: the words of the static dictionary that the input has at a place, and the longest of each string that came before. Positions
 are those of the whole input here. The source keeps the last 8 MiB of it in a ring (`ringbuffer.h`), which shows in one place (`tryShort`), and counts in 32 bits, which shows behind 3 GiB (`wrapped`).
+
+The files, at the commit of Firefox that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/find_match_length.h>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/hash_to_binary_tree_inc.h>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/ringbuffer.h>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/static_dict.c>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/static_dict_lut.c>.
 -/
 
 namespace Compression.Encoders.Brotli

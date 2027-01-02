@@ -41,7 +41,9 @@ def streams_end_where_their_input_does : Bool :=
   chromium [] == ([[]], some "Compressed input was truncated.") && webkit [] == ([[]], some "Incomplete compressed input.") &&
   chromium [junk] == ([[20000]], some "Junk found after end of compressed data.") && webkit [junk] == ([[20000]], some "Extra bytes past the end.") &&
   chromium [zeros, .empty, ⟨#[1]⟩, ⟨#[2]⟩] == ([[20000], [], []], some "Junk found after end of compressed data.") &&
-  webkit [zeros, .empty, ⟨#[1]⟩, ⟨#[2]⟩] == ([[20000], [], []], some "Extra bytes past the end.")
+  webkit [zeros, .empty, ⟨#[1]⟩, ⟨#[2]⟩] == ([[20000], [], []], some "Extra bytes past the end.") &&
+  -- The last bit of this one is the first one of its last byte.
+  webkit [(hex? "5b4c18b40000").getD .empty] == ([[36], []], none)
 
 #guard streams_end_where_their_input_does
 

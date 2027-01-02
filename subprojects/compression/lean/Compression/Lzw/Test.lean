@@ -116,6 +116,18 @@ def series_through_every_place : Bool :=
 
 #guard series_through_every_place
 
+/-- spec 062 FR13: a code that the table has no entry for is one of zeros in Firefox, the first value and what leads there too. And the place of the Clear code keeps what an image before has put there, for it is no value: here an image of a size of 1, whose first entry is 4, comes before one of a size of 2, whose Clear code that is. -/
+theorem entries_that_nobody_made :
+    ending [(7, 3), (7, 3)] .firefox = (.needsInput, [0, 0, 0, 7]) ∧
+    ending [(7, 3), (7, 3)] .firefox (memory := #[⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 9⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨4, 8⟩]) = (.needsInput, [8, 0, 9, 8, 7]) := by
+  decide +kernel
+
+/-- spec 062 FR2: how many bytes of an image's codes are used: all that End of Information ends in, here after 24, 9 and 15 bits with another byte behind them, and none when the code size is none that the decoder takes. -/
+theorem bytes_that_codes_take :
+    let used (codes : List Nat) (size : Nat) := (decode size (stream (codes.map (·, 3) ++ [(0, 16)]))).used
+    used [4, 4, 4, 4, 4, 4, 4, 5] 2 = 3 ∧ used [4, 4, 5] 2 = 2 ∧ used [4, 4, 4, 4, 5] 2 = 2 ∧ used [4, 4, 5] 12 = 0 := by
+  decide +kernel
+
 /-- spec 062 FR1, FR2: when an image has all of its values, what follows is not looked at, and a series that has too many is
 cut. -/
 theorem an_image_ends_with_its_last_value :
@@ -150,9 +162,10 @@ the same. -/
 def a_full_table_stays : Bool :=
   [Rules.standard, .wuffs, .firefox, .webkit].all fun rules =>
     let values := (List.range 6000).map fun i => (i % 4, min 12 (Nat.log2 (i + 5) + 1))
-    let d := decode 2 (stream ([(4, 3)] ++ values ++ [(4095, 12), (4095, 12), (4, 12), (1, 3), (5, 3)])) {} rules
+    let d := expand 2 (stream ([(4, 3)] ++ values ++ [(4095, 12), (4095, 12), (4, 12), (1, 3), (5, 3)])) {} rules
     d.ended == .done && d.output.size == 6005 && d.output.extract 0 6 == ⟨#[0, 1, 2, 3, 0, 1]⟩ &&
-      d.output.extract 6000 6005 == ⟨#[1, 2, 1, 2, 1]⟩
+      -- No code of 12 bits stands for a 4,097th entry, and there is none.
+      d.output.extract 6000 6005 == ⟨#[1, 2, 1, 2, 1]⟩ && d.table.size == 4096
 
 #guard a_full_table_stays
 

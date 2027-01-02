@@ -4,6 +4,11 @@ import Compression.Gen.Brotli.Tables
 # Commands of Brotli's encoder
 
 `command.h`, `prefix.h` and `metablock.c` of Brotli as Firefox has it: what a command is for the encoder, and the symbols that stand for its lengths and its distance.
+
+The files, at the commit of Firefox that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/command.h>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/metablock.c>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/prefix.h>.
 -/
 
 namespace Compression.Encoders.Brotli

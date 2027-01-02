@@ -198,24 +198,6 @@
 "spec-data/webidl/2026-09/types.notation" = [
     "the value that is used by default when author code or specification text does not provide a value for that member",
 ]
-"subprojects/compression/lean/Compression/Brotli/Compress.lean" = [
-    "This section describes some of the issues that compressor implementers may need to consider",
-]
-"subprojects/compression/lean/Compression/Brotli/SharedStream.lean" = [
-    "NTRANSFORMS times the data for each transform listed below: 1 byte: Index of prefix in prefix/suffix data; must be less than NUM_PREFIX_SUFFIX. 1 byte: Operation index; must be an index in the table of operations listed in Section 3.1.1. 1 byte: Index of suffix in prefix/suffix data; must be less than NUM_PREFIX_SUFFIX",
-]
-"subprojects/compression/lean/Compression/Encoders/Brotli/Costs.lean" = [
-    "The cost of the entropy coded symbols",
-]
-"subprojects/compression/lean/Compression/Encoders/Brotli/Zopfli.lean" = [
-    "For each iterated short distance, look at the matches only for the first two candidates",
-]
-"subprojects/compression/lean/Compression/Zstd/Fse.lean" = [
-    "If the number of symbols decoded is larger than the expected, the header should be considered corrupt",
-]
-"subprojects/compression/lean/Compression/Zstd/Sequences.lean" = [
-    "must not be larger than Window_Size",
-]
 "subprojects/crypto/lean/Crypto/Curve/Ed448.lean" = [
     "Check the group equation [4][S]B = [4]R + [4][k]A'. It's sufficient, but not required, to instead check [S]B = R + [k]A'",
 ]

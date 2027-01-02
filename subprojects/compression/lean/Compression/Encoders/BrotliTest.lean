@@ -6,7 +6,7 @@ import Compression.Encoders.Firefox
 # Tests of what `CompressionStream("brotli")` writes in Firefox
 
 What is expected was written by the pinned Brotli, compiled from its sources, with the calls that Firefox makes. `cargo xtask differential compression/firefox` holds the browser itself to these functions, with texts that nobody wrote. Most of it is a program's work and
-not the kernel's, since costs are numbers of binary64.
+not the kernel's, since costs are numbers of binary64; and where that takes Lean's interpreter seconds, the suite `compression/written` asks the compiled program.
 -/
 
 namespace Compression.Encoders.BrotliTest
@@ -24,15 +24,6 @@ def small_texts : Bool :=
     fun (text, bytes) => hex? bytes == some (all [text.toUTF8])
 
 #guard small_texts
-
-/-- spec 062 FR17: the chunks make no difference to the bytes: they come at the end, in pieces of 16,384 bytes and a last one with the rest. What is like noise is stored, with four bytes more. -/
-def pieces_come_at_the_end : Bool :=
-  let sizes (chunks : List ByteArray) := (Firefox.compressBrotli chunks).map (·.map (·.size))
-  sizes [noise.extract 0 10000, .empty, noise.extract 10000 40000] == [[], [], [], [16384, 16384, 7236]] && sizes [] == [[1]] && all [noise.extract 0 10000, noise.extract 10000 40000] == all [noise] &&
-  let d := Brotli.decode (all [noise])
-  d.output == noise && d.ended == .done && d.used == 40004
-
-#guard pieces_come_at_the_end
 
 /-- spec 062 FR17: what waits from the meta-blocks before makes no difference to one: a chunk of more than 2²⁰ literals ends several, and all but the first were stored, since everything that waited was held against the size of one. -/
 def meta_blocks_are_measured_by_themselves : Bool :=

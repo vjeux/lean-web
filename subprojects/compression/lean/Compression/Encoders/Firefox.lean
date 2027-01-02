@@ -15,6 +15,11 @@ MTIME of 0, an XFL of 0 and an OS of 3; and buffers of 16,384 bytes. The bytes d
 For `brotli` the chunks go to its copy of Brotli without any parameter being set, and the pieces have up to 16,384 bytes too. What that pins: Brotli as Firefox has it in the pinned version; its default quality, which is 11; a window of 22 bits;
 blocks of 2¹⁸ bytes, and meta-blocks of 2²³ at most; the mode for anything; no large window, no dictionary but its own; and buffers of 16,384 bytes. Nothing comes out before a meta-block ends, so the chunks make no difference to the bytes, but for
 where they end: the last block isn't looked at again when it was just full (`Compression.Encoders.Brotli.Stream`).
+
+It follows these files of Firefox, at the commit that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/dom/compression/CompressionStream.cpp>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/dom/compression/FormatBrotli.cpp>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/dom/compression/FormatZlib.cpp>.
 -/
 
 namespace Compression.Encoders.Firefox

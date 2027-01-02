@@ -95,6 +95,12 @@ theorem smallest_codes_are_those_of_the_example :
     smallestCodes (Gen.Deflate.Examples.lengths ++ [0, 0]) 4 1 0 = Gen.Deflate.Examples.nextCodes.map (·.2) := by
   decide +kernel
 
+/-- spec 062 FR1: the steps of RFC 1951 §3.2.2 by themselves: bl_count for each N up to MAX_BITS, and the codes. "Codes that are never used (which have a bit length of zero) must not be assigned a value", and stay as they are. -/
+theorem steps_by_themselves :
+    blCount 4 Gen.Deflate.Examples.lengths = #[0, 0, 1, 5, 2] ∧ codesByText 2 [0, 1, 0, 2, 2] = #[0, 0, 0, 2, 3] ∧
+    withLengths 5 [0, 1, 2] [7, 7, 7] = [(6, 1, 1), (7, 2, 3)] := by
+  decide +kernel
+
 /-- spec 062 FR1: RFC 7932 §3.2 has the examples of RFC 1951 §3.2.2. -/
 theorem both_texts_have_the_same_examples :
     Gen.Brotli.Examples.lengthsByRules = Gen.Deflate.Examples.lengthsByRules ∧

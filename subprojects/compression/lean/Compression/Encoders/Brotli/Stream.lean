@@ -8,6 +8,9 @@ import Compression.Encoders.Brotli.Zopfli
 
 What the encoder holds back until there is more is only whole blocks of 2¹⁸ bytes, and a meta-block has up to 2²³ bytes, so nothing of what it writes depends on how the input was cut into chunks, but for the last block: one that is just full is
 looked at before the end is known.
+
+The file, at the commit of Firefox that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/encode.c>.
 -/
 
 namespace Compression.Encoders.Brotli

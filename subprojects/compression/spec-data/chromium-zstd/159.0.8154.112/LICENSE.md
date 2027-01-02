@@ -5,7 +5,8 @@ These modules are ported from the decoder of [Zstandard](https://github.com/face
 
 - `Compression.Zstd.Loose`, from `lib/common/bitstream.h` and `lib/decompress/huf_decompress.c`;
 - `Compression.Zstd.Wrapped`, from `FSE_readNCount_body` in `lib/common/entropy_common.c`;
-- `Compression.Zstd.History`, from `ZSTD_checkContinuity` in `lib/decompress/zstd_decompress_block.c`.
+- `Compression.Zstd.History`, `Context.inBuffer` and `copyOver` in `Compression.Zstd.Sequences`, from `ZSTD_decompressStream` in `lib/decompress/zstd_decompress.c`, and `ZSTD_checkContinuity` and `ZSTD_execSequence` in
+  `lib/decompress/zstd_decompress_block.c`.
 
 They are altered: written in Lean, with whole numbers in the place of the hardware's and with functions that give a new state in the place of memory that changes. What else is otherwise than there stands at the top of
 each module.

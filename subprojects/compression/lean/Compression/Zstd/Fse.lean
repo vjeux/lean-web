@@ -85,8 +85,8 @@ be used specifies an expected number of symbols." "If the number of symbols deco
 should be considered corrupt" (§4.1.1).
 
 Fewer symbols than expected are no error, for the description ends with "the last present one", and an encoder needs no more. So
-the last of these sentences is corrected (`docs/spec-issues/zstandard-number-of-symbols.md`): "If the number of symbols decoded is
-larger than the expected, the header should be considered corrupt". -/
+the last of these sentences is corrected here (`docs/spec-issues/zstandard-number-of-symbols.md`). It is read with "is larger than the expected"
+in the place of "is not equal to the expected", and then "the header should be considered corrupt". -/
 def readDistribution (mostLog symbols fewest : Nat) : Reader Error Distribution := do
   let log := (← .number Gen.Zstd.low4bits.count) + Gen.Zstd.leastLog
   if mostLog < log then .fail .accuracy

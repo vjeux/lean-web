@@ -259,6 +259,7 @@ cargo xtask conformance compression/vectors
 cargo xtask conformance compression/encoders
 cargo xtask conformance compression/corpora
 cargo xtask conformance compression/words
+cargo xtask conformance compression/written
 cargo xtask conformance compression/messages
 cargo xtask conformance compression/xxhash
 cargo xtask conformance compression/shared

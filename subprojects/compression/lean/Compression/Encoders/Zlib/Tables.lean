@@ -3,6 +3,10 @@
 
 They are the same in Chromium's copy and in Ubuntu's zlib 1.3. What `trees.h` has was taken from the file by a program, and `Compression.Encoders.Zlib.SymbolsLaws` holds these
 tables to those of RFC 1951.
+
+The files in zlib 1.3:
+<https://github.com/madler/zlib/blob/v1.3/trees.c>,
+<https://github.com/madler/zlib/blob/v1.3/trees.h>.
 -/
 
 namespace Compression.Encoders.Zlib

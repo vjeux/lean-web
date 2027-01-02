@@ -105,9 +105,9 @@ def stringlets : (fuel : Nat) → (bytes : List UInt8) → Option (List (List UI
 * "2 bytes: PREFIX_SUFFIX_LENGTH. The length of prefix/suffix data. Must be at least 1 because the list must always end with a
   zero-length stringlet even if it is empty", and the stringlets;
 * "1 byte: NTRANSFORMS. Number of transformation triplets", and "NTRANSFORMS times the data for each transform listed below: 1 byte:
-  Index of prefix in prefix/suffix data; must be less than NUM_PREFIX_SUFFIX. 1 byte: Operation index; must be an index in the table of
-  operations listed in Section 3.1.1. 1 byte: Index of suffix in prefix/suffix data; must be less than NUM_PREFIX_SUFFIX", where the text has
-  the last two the other way round (`docs/spec-issues/brotli-transform-triplets.md`);
+  Index of prefix in prefix/suffix data; must be less than NUM_PREFIX_SUFFIX. 1 byte: Index of suffix in prefix/suffix data; must be less
+  than NUM_PREFIX_SUFFIX. 1 byte: Operation index; must be an index in the table of operations listed in Section 3.1.1", of which the last
+  two are read the other way round here (`docs/spec-issues/brotli-transform-triplets.md`);
 * "If and only if at least one transform has operation index ShiftFirst or ShiftAll, then NTRANSFORMS times the following: 2 bytes:
   Parameters for the transform. If the transform does not have type ShiftFirst or ShiftAll, the value must be 0. ShiftFirst and
   ShiftAll interpret these bytes as an unsigned 16-bit integer" (§5). -/

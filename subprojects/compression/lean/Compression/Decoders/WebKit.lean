@@ -6,6 +6,10 @@ import Compression.Encoders.WebKit
 
 `DecompressionStreamDecoder.cpp` and `ZStream.cpp` of the pinned WebKit. What comes out for a chunk is one piece. When a call of zlib fails, nothing comes out for this chunk, whatever the calls before it have written. When a room is full and
 the input has been read, what waits comes with the next chunk, or at the end.
+
+It follows these files of WebKit, at the commit that `external.toml` has:
+<https://github.com/WebKit/WebKit/blob/d90afc05b2e541c8ea55c2e74e6a71e940c34a6c/Source/WebCore/Modules/compression/DecompressionStreamDecoder.cpp>,
+<https://github.com/WebKit/WebKit/blob/d90afc05b2e541c8ea55c2e74e6a71e940c34a6c/Source/WebCore/Modules/compression/ZStream.cpp>.
 -/
 
 namespace Compression.Decoders.WebKit

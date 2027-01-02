@@ -30,6 +30,7 @@ mod rfc7692;
 mod shared;
 mod vectors;
 mod words;
+mod written;
 mod wuffs;
 mod xxhash;
 mod zstd;
@@ -52,6 +53,7 @@ fn main() -> ExitCode {
         &made,
         &corpora,
         &words::Words,
+        &written::Written,
         &xxhash::Digests,
         &messages,
         &published::Shared,

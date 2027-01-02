@@ -58,6 +58,8 @@ What is no stream by itself has a format and an answer of its own:
 * `"compress"` has the `"chunks"` that a page writes to a `CompressionStream` with the format `"to"`, and the rules `"chromium"`, `"firefox"` or `"webkit"`. The answer has the `"pieces"`: a list for each chunk, and one for the end.
 * `"decompress"` has the `"chunks"` that a page writes to a `DecompressionStream` with the format `"from"`, and the same rules. The answer has the `"pieces"` too, up to those of the chunk with which the stream fails, and then the `"message"` of
   its `TypeError`.
+* `"blocks"` and `"clusters"` are two steps of Firefox's Brotli by themselves, which the suite `written` asks for: `"blocks"` has some `"symbols"` `"of"` the `literals`, the `commands` or the `distances`, and the answer how many `"types"` of blocks there
+  are and the `"blocks"`, each `[<type>, <length>]`; `"clusters"` has `"histograms"`, each a list of how often each symbol comes up, and the answer the `"clusters"` that are left and `"which"` of them each histogram has.
 * `"given"` is what a page gives a browser of `"rules"`: a `"name"` of a format for a stream on the `"side"` `"compress"` or `"decompress"`, or a `"chunk"` that it writes, `{"kind": …, "size": …, "view": …}` with the kinds
   `buffer`, `shared`, `resizable`, `other` and `hasBuffer`. The answer has the `"thrown"` error as the page shows it, or `null`.
 * `"xxhash"` has the `"digest"`: `xxh32`, `xxh64`, `xxh3` or `xxh128`, and the `"seed"` or the `"secret"` or both.
@@ -242,7 +244,7 @@ def digest (request : Json) (data : ByteArray) : Except String String := do
 /-! ## The answer to a request -/
 
 /-- The formats whose requests have no `"data"`. -/
-def withoutData : List String := ["gif", "messages", "compress-messages", "compress", "decompress", "negotiation", "given"]
+def withoutData : List String := ["gif", "messages", "compress-messages", "compress", "decompress", "negotiation", "given", "blocks", "clusters"]
 
 /-- The answer to a request. -/
 def respond (request : Json) : Except String (IO Json) := do
@@ -323,6 +325,18 @@ def respond (request : Json) : Except String (IO Json) := do
       | none => .error "no such format"
     return pure (.obj (("pieces", .arr (given.map fun own => .arr (own.pieces.map .ofHex))) ::
       (given.getLast?.bind (·.failed)).toList.map fun message => ("message", .str message)))
+  | "blocks" =>
+    let splitter ← match ← request.get "of" Json.str? with
+      | "literals" => pure Encoders.Brotli.ofLiterals
+      | "commands" => pure Encoders.Brotli.ofCommands
+      | "distances" => pure Encoders.Brotli.ofDistances
+      | other => .error s!"no blocks of `{other}`"
+    let found := Encoders.Brotli.split splitter (← items "symbols" Json.nat? request).toArray
+    return pure (.obj [("types", .num found.types), ("blocks", .arr (found.blocks.map fun (type, length) => .arr [.num type, .num length]))])
+  | "clusters" =>
+    let histograms ← items "histograms" (fun h => h.arr? >>= (·.mapM Json.nat?)) request
+    let (clusters, which) := Encoders.Brotli.cluster (histograms.map fun counts => { counts := counts.toArray, total := counts.sum }).toArray
+    return pure (.obj [("clusters", .arr (clusters.toList.map fun c => .arr (c.counts.toList.map fun (n : Nat) => .num n))), ("which", .arr (which.toList.map fun (n : Nat) => .num n))])
   | "negotiation" => let answered ← negotiation request; return pure answered
   | "given" =>
     let side : Encoders.Side := if (← optional "side" Json.str? request) = some "compress" then .compress else .decompress

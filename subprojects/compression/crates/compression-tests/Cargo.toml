@@ -26,6 +26,10 @@ landing = []
 runner = "lean-web-compression"
 inputs = ["node"]
 
+[package.metadata.suites.written]
+runner = "lean-web-compression"
+reads = ["subprojects/compression/tests/written-by-brotli.txt"]
+
 [package.metadata.suites.xxhash]
 runner = "lean-web-compression"
 inputs = ["xxhash-source"]

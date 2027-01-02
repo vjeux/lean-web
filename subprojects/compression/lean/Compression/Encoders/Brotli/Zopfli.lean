@@ -6,6 +6,10 @@ import Compression.Encoders.Brotli.Search
 
 `backward_references_hq.c` of Brotli as Firefox has it, for the quality 11: of all strings that came before, those whose commands cost the least, by dynamic programming over the bytes of a block. It goes over them twice: first with what a literal
 costs by the bytes around it, and then with what the commands of the first time say. Costs are numbers of binary32, and their operations come in the order of the source.
+
+The files, at the commit of Firefox that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/backward_references_hq.c>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/ringbuffer.h>.
 -/
 
 namespace Compression.Encoders.Brotli
@@ -223,7 +227,7 @@ def updateNodes (p : DistanceParams) (input : ByteArray) (size start : Nat) (fir
     let inscode := insertCode (pos - s.pos)
     let base := s.more + (Gen.Brotli.insertLengths[inscode]!).2.toUInt32.toFloat32 + m.between 0 pos
     let (nodes, reached) := tryShort input size start pos m s inscode base 16 0 (least - 1) nodes reached
-    -- "For each iterated short distance, look at the matches only for the first two candidates": "if (k >= 2) continue;"
+    -- The matches that the table has are tried for the first two starts only: `if (k >= 2) continue;`
     let (nodes, reached) := if k < 2 then tryFound p start pos m s inscode base found least nodes reached else (nodes, reached)
     (nodes, reached, k + 1)
   (reached, starts, nodes)

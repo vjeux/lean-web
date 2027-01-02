@@ -7,6 +7,10 @@ import Compression.Encoders.Brotli.Search
 
 The symbols of `prefix.h` and `command.h` are those of the text: what a decoder makes of the symbol of a command and its extra bits are the two lengths, and of a distance
 symbol the distance.
+
+The files, at the commit of Firefox that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/command.h>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/prefix.h>.
 -/
 
 namespace Compression.Encoders.Brotli

@@ -8,7 +8,8 @@ These modules are ported from [Firefox](https://github.com/mozilla-firefox/firef
 - `Compression.Encoders.Brotli`, all of its modules, from `modules/brotli/enc/`;
 - `Compression.Zstd.Loose`, `Compression.Zstd.Wrapped` and `Compression.Zstd.History`, from `third_party/zstd/lib/`, as `spec-data/chromium-zstd/159.0.8154.112/LICENSE.md` says with the
   notice of Zstandard;
-- all else of `Compression.Encoders.Firefox` and `Compression.Decoders.Firefox`, and the namespace `Compression.Encoders.Firefox` of `Compression.Encoders.Given`, from `dom/compression/`.
+- all else of `Compression.Encoders.Firefox` and `Compression.Decoders.Firefox`, and the namespace `Compression.Encoders.Firefox` of `Compression.Encoders.Given`, from `dom/compression/`;
+- in `Compression.Coding` `buffersOf`, `given`, `gzipHeader` and `inflateIn`, from `netwerk/streamconv/converters/nsHTTPCompressConv.cpp`, which is under the Mozilla Public License, too.
 
 They are altered: written in Lean, without what Firefox doesn't ask for, with whole numbers in the place of the hardware's and with functions that give a new state in the place of memory that changes. What else is otherwise than there stands at the
 top of each module.

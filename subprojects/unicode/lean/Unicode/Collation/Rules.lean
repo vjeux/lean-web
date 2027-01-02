@@ -70,7 +70,8 @@ def skipSpace (text : List Nat) : List Nat := text.dropWhile db.isPatternWhiteSp
 
 /-! ## Escapes
 
-They are resolved before the rules are read, so an escaped character of the syntax still needs apostrophes. The text goes to the documentation of ICU's `UnicodeString::unescape()` for the details. -/
+UTS #35 Part 5, `#Rules`, names `\uhhhh`, `\U00hhhhhh` and the usual ones, two of them, `\t` and `\n`. For all others it goes to the documentation of ICU's `UnicodeString::unescape()`, from which they are (`docs/open-points.md`). They are resolved before the rules are
+read, as it says, so an escaped character of the syntax still needs apostrophes. -/
 
 def hexDigit? (c : Nat) : Option Nat :=
   if Nat.ble 0x30 c && Nat.ble c 0x39 then some (c - 0x30)

@@ -7288,7 +7288,7 @@ Rules/prose-4 Unicode.Collation.Rules.takeString
   #123369229fc0b089
 Rules/prose-5 Unicode.Collation.Rules.takeString
   #0b501f3e7222a9a3
-Rules/prose-6 Unicode.Collation.Rules.unescape
+Rules/prose-6 Unicode.Collation.Rules.unescape, Unicode.Collation.escapes; choice Rules
   #9c6c9de74a4a8c24
 Rules/requirement-1 Unicode.Collation.Rules.unescape
   #5e9daf9f32199c5c

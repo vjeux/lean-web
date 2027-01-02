@@ -162,6 +162,16 @@ def trailer (checks : Checks) (out : ByteArray) : Reader Error (Next State) := d
     let size ← .number (8 * Gen.Gzip.isizeBytes)
     if checks.trailer ∧ size ≠ out.size % 2 ^ 32 then .fail .lengthCheck else pure (.last .nothing)
 
+/-- spec 062 FR1: "This contains the size of the original (uncompressed) input data modulo 2^32" (§2.3.1, ISIZE). Where a member's CRC32 is that of its output, the member ends there if its ISIZE is this remainder, and fails otherwise,
+however large the output is. -/
+theorem isize_is_the_size_modulo (out data : ByteArray) (pos crc size crcStop stop : Nat)
+    (hc : (Reader.number (8 * Gen.Gzip.crc32Bytes) : Reader Error Nat) data (8 * ((pos + 7) / 8)) = .ok crc crcStop) (hr : crc.toUInt32 = Crc32.of out)
+    (hs : (Reader.number (8 * Gen.Gzip.isizeBytes) : Reader Error Nat) data crcStop = .ok size stop) :
+    trailer {} out data pos = if size = out.size % 4294967296 then .ok (.last .nothing) stop else .error .lengthCheck := by
+  simp only [trailer, Reader.align, bind, Reader.bind, hc, hr]
+  simp only [ne_eq, not_true_eq_false, and_false, ite_false, Reader.bind, hs, true_and]
+  by_cases h : size = out.size % 4294967296 <;> simp [h, pure, Reader.pure, Reader.fail]
+
 /-- The next element of a member, whose output is what `out` has from `start` on. "XLEN (eXtra LENgth) If FLG.FEXTRA is set, this
 gives the length of the optional extra field" (§2.3.1). -/
 def next (rules : Deflate.Rules) (checks : Checks) (start : Nat) : State → (out : ByteArray) → Reader Error (Next State)

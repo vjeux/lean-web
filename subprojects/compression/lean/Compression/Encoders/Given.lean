@@ -8,6 +8,9 @@ and to a chunk that is no buffer, comes from its bindings of Web IDL and from it
 they look at things. A page's value is told by what it is; of a string, the name itself.
 
 What the page gets is a `TypeError` with these words, or, where it says so, another error.
+
+What Chromium says to a name follows this file of Chromium 159.0.8154.112; the rest was seen in the browsers:
+<https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/compression/compression_format.cc>.
 -/
 
 namespace Compression.Encoders

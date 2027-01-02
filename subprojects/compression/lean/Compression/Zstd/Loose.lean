@@ -7,6 +7,10 @@ A browser takes some frames that RFC 8878 calls corrupted, since the reference d
 for them is in no text but its own (spec 006 FR13): the functions here do what those of its version 1.6.0 do, by the names that they have there
 (`lib/common/bitstream.h`, `lib/decompress/huf_decompress.c`). They are asked only where the text's own reader refuses a stream
 (`Rules.looseLiterals`).
+
+The files, at the commit that the pinned Chromium has:
+<https://github.com/facebook/zstd/blob/10da6ba6de05e29169261fa4b68eb99239f770dd/lib/common/bitstream.h>,
+<https://github.com/facebook/zstd/blob/10da6ba6de05e29169261fa4b68eb99239f770dd/lib/decompress/huf_decompress.c>.
 -/
 
 namespace Compression.Zstd

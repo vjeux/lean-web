@@ -14,6 +14,11 @@ the end, as much as there is room for; where there is no room it stops. So what 
 
 A meta-block whose commands go beyond its length fails in two ways there. The decoder takes the literals of the command first, and the copy, and finds that it went too far at the end of the meta-block (`BLOCK_LENGTH_2`), or, before
 that, when it gives out what it has (`BLOCK_LENGTH_1`): because the input ends, or because its ring buffer is full. That one is as large as the window, or smaller while the output is (`BrotliCalculateRingBufferSize`).
+
+It follows these files of Firefox, at the commit that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/dom/compression/BaseAlgorithms.cpp>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/dom/compression/FormatBrotli.cpp>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/include/brotli/decode.h>.
 -/
 
 namespace Compression.Decoders.Firefox

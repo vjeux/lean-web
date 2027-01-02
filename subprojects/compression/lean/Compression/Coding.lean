@@ -13,7 +13,7 @@ What `Rules.chromium`, `Rules.firefox` and `Rules.webkit` choose was seen in the
 cases in `tests/profiles/`, and the comparisons with the three hold the library to them. What Zstandard's decoder lets through is by its source
 (`Compression.Zstd.Loose`, `Compression.Zstd.Wrapped`, `Compression.Zstd.History`).
 
-Two of the rules also say how something works inside, and it isn't recorded where they come from: how large the buffers of Firefox's converters are, and what
+Two of the rules also say how something works inside, by the sources that have a link where they are: how large the buffers of Firefox's converters are, and what
 they begin with (`buffersOf`, `gzipHeader`), and in which calls libsoup undoes a coding for WebKit (`undoInCalls`, with `brotliCalls`, `zlibCalls` and
 `Rules.comesFirst`). What comes of them was compared with the two browsers like the rest.
 -/
@@ -245,6 +245,9 @@ def inflate (rules : Rules) (body : ByteArray) (limits : Limits) : Decoded Zlib.
 
 /-! ## Codings that give their output in buffers
 
+After `OnDataAvailable` and `check_header` of Firefox's `nsHTTPCompressConv.cpp`:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/netwerk/streamconv/converters/nsHTTPCompressConv.cpp>.
+
 Firefox's converters do so (`Rules.hasBuffers`). Each has a buffer for its output of three times the first piece of input that it gets, and again three times a
 larger piece when the buffer is less than twice that one; it gives out a buffer when it is full, and what is in it when its piece of input is through. A body
 comes to the first coding as one piece. A stream of `deflate` that fails as zlib is read again without the wrapper from the beginning of the piece of input in
@@ -413,6 +416,11 @@ def undo (rules : Rules) (dictionary : Option DictionaryCoding.Raw) (limits : Li
 
 /-! ## Codings that are undone in calls
 
+After libsoup 3.6.6, which the pinned WebKit has: `soup_brotli_decompressor_convert` and `soup_converter_wrapper_real_convert`,
+<https://github.com/GNOME/libsoup/blob/3.6.6/libsoup/content-decoder/soup-brotli-decompressor.c> and
+<https://github.com/GNOME/libsoup/blob/3.6.6/libsoup/content-decoder/soup-converter-wrapper.c>. A call of the first one that has given something keeps an error, and "more input required" is one, for
+the next call, which then gives nothing else.
+
 libsoup undoes a coding with a decoder that it calls again and again, with a piece of the input and with room for 8,192 bytes (`Rules.givesAtATime`). A body whose
 first call fails is given as it came. And when Brotli says that it needs more input, it is not called again without any: so of a stream that is cut short, what the
 decoder still has beyond that room is lost. -/
@@ -517,7 +525,8 @@ def undoIn (rules : Rules) (dictionary : Option DictionaryCoding.Raw) (limits : 
 def Rules.named (rules : Rules) (name : String) : Option Coding :=
   if rules.hasCases ∧ name.toLower ≠ name then none else (Coding.named name).filter rules.isKnown
 
-/-- Whether the media type of a body, as its header has it, is that of a gzip file. Its parameters don't count, nor do the cases of its letters. -/
+/-- Whether the media type of a body, as its header has it, is that of a gzip file, by which libsoup passes over a coding (`soup_content_decoder_get_decoders_for_msg`,
+<https://github.com/GNOME/libsoup/blob/3.6.6/libsoup/content-decoder/soup-content-decoder.c>). Its parameters don't count, nor do the cases of its letters. -/
 def isGzipFile (mediaType : String) : Bool :=
   let essence := ((mediaType.takeWhile (· != ';')).trimAscii.toString).toLower
   essence = "application/gzip" || essence = "application/x-gzip"

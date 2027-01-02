@@ -37,4 +37,8 @@ theorem sums_of_known_codes :
     (codesOf 2 [1, 1, 2]).length = 3 := by
   decide +kernel
 
+/-- spec 062 FR4: a symbol without a code, whose length is 0, adds nothing to the sum. -/
+theorem symbols_without_a_code_add_nothing : kraft 2 [0, 1, 0, 1] = 2 ^ 2 ∧ kraft 2 [0, 0, 0] = 0 ∧ kraft 15 [] = 0 := by
+  decide +kernel
+
 end Compression.KraftTest

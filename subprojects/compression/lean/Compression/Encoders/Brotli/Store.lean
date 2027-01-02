@@ -6,6 +6,10 @@ import Compression.Encoders.Zlib.Trees
 
 `entropy_encode.c` and `brotli_bit_stream.c` of Brotli as Firefox has it: the prefix codes of some symbols, what describes them, and a meta-block with its header and its commands (RFC 7932 §9.2, §9.3). Everything is a list of `Field`s, each a
 number in so many bits, as the source calls `BrotliWriteBits`.
+
+The files, at the commit of Firefox that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/brotli_bit_stream.c>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/entropy_encode.c>.
 -/
 
 namespace Compression.Encoders.Brotli

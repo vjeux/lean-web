@@ -8,6 +8,10 @@ piece, however large it is. The zlib is that of the system for which the pinned 
 
 What a stream pins (spec 062 FR17): zlib 1.3 with Ubuntu's changes, of which none is about `deflate`; the level 5; a window of 15 bits; the memory level 8; `Z_DEFAULT_STRATEGY`; the header of gzip without flags, with an MTIME of 0, an
 XFL of 0 and an OS of 3; and rooms for the output that begin as large as the chunk, or with 16,384 bytes, and double. The bytes depend on the chunks, as in Chromium.
+
+It follows these files of WebKit, at the commit that `external.toml` has:
+<https://github.com/WebKit/WebKit/blob/d90afc05b2e541c8ea55c2e74e6a71e940c34a6c/Source/WebCore/Modules/compression/CompressionStreamEncoder.cpp>,
+<https://github.com/WebKit/WebKit/blob/d90afc05b2e541c8ea55c2e74e6a71e940c34a6c/Source/WebCore/Modules/compression/ZStream.cpp>.
 -/
 
 namespace Compression.Encoders.WebKit

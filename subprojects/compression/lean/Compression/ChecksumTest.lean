@@ -16,6 +16,16 @@ theorem checksums :
     Adler32.update (Adler32.of (digits.extract 0 4)) (digits.extract 4 9) = Adler32.of digits := by
   decide +kernel
 
+/-- spec 062 FR18: "Table of CRCs of all 8-bit messages" (RFC 1952 §8): 256 of them, those that the code of the text makes. -/
+def table_of_all_messages : Bool :=
+  Crc32.table.size == 256 && (Gen.Gzip.make_crc_table Gen.Gzip.crc_table_at_first Gen.Gzip.crc_table_computed_at_first).1 == Crc32.table
+
+#guard table_of_all_messages
+
+/-- spec 062 FR18: a loop goes on from its first number, one by one, as often as it says, which is how the codes of the texts are written. -/
+theorem loops_count_on : count (fun i found => found ++ [i]) 3 5 [] = [5, 6, 7] ∧ count (fun i found => found ++ [i]) 0 5 [] = [] := by
+  decide +kernel
+
 /-- spec 062 FR18: the code of RFC 7932, appendix C, gives the same, as `Crc32.of_eq_brotli` says of every byte string. -/
 theorem check_values_of_brotli :
     let digits := "123456789".toUTF8

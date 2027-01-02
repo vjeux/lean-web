@@ -14,6 +14,13 @@ What is otherwise than there, and nobody can tell from the bytes:
 * A match is kept with its distance, not with its place (`match_start`, `prev_match`), so nothing changes in it when the window slides.
 * `insert` is 0 all the time: it is for strings before a flush, and no browser asks for one.
 * `high_water` only has bytes set to 0 that nobody has written yet, and here the window begins with zeros, as Chromium's does.
+
+The file in zlib 1.3:
+<https://github.com/madler/zlib/blob/v1.3/deflate.c>.
+
+The hash of Chromium's copy is in this file of Chromium 159.0.8154.112, and that of zlib-rs in this one of Firefox:
+<https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/zlib/contrib/optimizations/insert_string.h>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/third_party/rust/zlib-rs/src/deflate/hash_calc.rs>.
 -/
 
 namespace Compression.Encoders.Zlib

@@ -5,6 +5,12 @@ import Compression.Bytes
 
 `fast_log.h`, `bit_cost.c`, `literal_cost.c` and `utf8_util.c` of Brotli as Firefox has it. These numbers decide what the encoder writes and never whether it is right, so the theorem about its streams says nothing of them. They are binary64
 and binary32 as in the source, whose operations come in the same order, for that decides how they are rounded. `log2` is the one of the system's library there and here.
+
+The files, at the commit of Firefox that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/bit_cost.c>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/fast_log.h>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/literal_cost.c>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/utf8_util.c>.
 -/
 
 namespace Compression.Encoders.Brotli
@@ -98,7 +104,7 @@ def populationCost (counts : Array Nat) (total : Nat) : Float :=
     | _ =>
       let size := counts.size
       let all := fastLog2 total
-      -- "The cost of the entropy coded symbols", a "simplified Huffman tree" for the lengths of its code, and how long the longest one is.
+      -- What the symbols cost by their entropy, how many of each length a simplified code for them has, and how long the longest one is.
       let rec go : (fuel i : Nat) → (bits : Float) → (lengths : Array Nat) → (most : Nat) → Float × Array Nat × Nat
         | 0, _, bits, lengths, most => (bits, lengths, most)
         | fuel + 1, i, bits, lengths, most =>

@@ -7,6 +7,14 @@ import Compression.Encoders.Brotli.Costs
 
 `histogram.h`, `cluster_inc.h`, `block_splitter_inc.h`, `block_splitter.c`, `histogram.c` and `metablock.c` of Brotli as Firefox has it, for the quality 11: which symbols share a prefix code. As with what a command costs, the theorem about the
 encoder's streams needs nothing of what is chosen here, but that each block has a type and each context a code.
+
+The files, at the commit of Firefox that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/block_splitter.c>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/block_splitter_inc.h>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/cluster_inc.h>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/histogram.c>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/histogram.h>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/metablock.c>.
 -/
 
 namespace Compression.Encoders.Brotli

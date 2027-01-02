@@ -147,6 +147,7 @@ lean = ["Compression.Encoders", "Compression.Decoders", "Compression.Zstd.Loose"
 
 [browsers-compression.suites]
 "compression/encoders" = "11,470 streams that Node's encoders write, at each of their settings, which are also those of the browsers' zlib and Brotli"
+"compression/written" = "119 cases, all that `tests/written-by-brotli.txt` has of what Firefox's Brotli wrote: streams, blocks and clusters, the shortest that together tell its encoder from each single change of it"
 
 [browsers-compression.comparisons]
 "compression/chromium" = "10,000 cases at least, as a minute with Chromium has them: texts that a page writes to `CompressionStream` in chunks, the streams of `DecompressionStream` piece by piece, names of formats and chunks of each kind, right and damaged"

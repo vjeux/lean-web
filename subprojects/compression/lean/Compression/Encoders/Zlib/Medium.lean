@@ -12,6 +12,9 @@ What is otherwise than there, and nobody can tell from the bytes:
 * `prev_length` and `match_start` say nothing here: the first is always 0 with this function, and so a match has to be longer than 2 bytes, and the second one is only looked at when no match was found.
 * The next match is forgotten at the end of a step, and not at the beginning of the next one, when so little is left that the window will be filled.
 * What a level below 5 leaves out (`early_exit`) isn't here, since Firefox asks for 6.
+
+The file in zlib-rs, at the commit of Firefox that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/third_party/rust/zlib-rs/src/deflate/algorithm/medium.rs>.
 -/
 
 namespace Compression.Encoders.Zlib

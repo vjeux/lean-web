@@ -7,6 +7,10 @@ import Compression.Decoders.Inflate
 
 `DecompressionStream.cpp` and `FormatZlib.cpp` of the pinned Firefox. What comes out for a chunk are pieces of up to 16,384 bytes, and nothing at all when a call of zlib fails, whatever the calls before it have written. Its zlib is zlib-rs, whose
 `inflate` stops where that of zlib does. It says the same too, but not of an error that its fast loop has found: `inflate` goes on after that one, and finds the stream in a bad state.
+
+It follows these files of Firefox, at the commit that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/dom/compression/DecompressionStream.cpp>,
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/dom/compression/FormatZlib.cpp>.
 -/
 
 namespace Compression.Decoders.Firefox

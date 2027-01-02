@@ -582,9 +582,10 @@ fn in_no_text(
             sources.insert(format!("{name} {version}"), Source { key, files });
         }
     }
-    // Comments quote the project's own specs, too, which change with every commit.
-    let specs: Vec<PathBuf> =
-        Tree::load(repo)?.under("", "/spec.md").map(|(path, _)| repo.path(path)).collect();
+    // Comments quote the project's own specs, too, which change with every commit; and a sentence as it is read where a text has a mistake, which its file of corrections says.
+    let tree = Tree::load(repo)?;
+    let named = ["/spec.md", "/corrections.txt"].map(|name| tree.under("", name));
+    let specs: Vec<PathBuf> = named.into_iter().flatten().map(|(path, _)| repo.path(path)).collect();
     let says: Vec<String> = specs.iter().map(|path| Ok(fs::read_to_string(path)?)).collect::<Result<_>>()?;
     let key = fetch::sha256(format!("{own}\n{}", says.join("\n")).as_bytes())[..32].to_string();
     sources.insert("specs".to_string(), Source { key, files: specs });

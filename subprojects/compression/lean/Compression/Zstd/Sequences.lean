@@ -154,6 +154,10 @@ def Recent.resolve (r : Recent) (value literalsLength : Nat) : Nat × Recent :=
 
 /-! ## Execution (§3.1.1.4) -/
 
+/-! What the reference decoder's buffer does, `History`, `Context.inBuffer` and `copyOver`, is after `ZSTD_decompressStream`, `ZSTD_checkContinuity` and `ZSTD_execSequence` of Zstandard, as Chromium has it:
+<https://github.com/facebook/zstd/blob/10da6ba6de05e29169261fa4b68eb99239f770dd/lib/decompress/zstd_decompress.c> and
+<https://github.com/facebook/zstd/blob/10da6ba6de05e29169261fa4b68eb99239f770dd/lib/decompress/zstd_decompress_block.c>. -/
+
 /-- What the buffer of a frame that comes in pieces has of its content (`Rules.ring`): the content since the decoder began to fill it again from its beginning,
 and what lies behind that from the time before. -/
 structure History where
@@ -227,8 +231,9 @@ sequence consists of a tuple of (literals_length, offset_value, match_length), d
 match_length bytes are copied from previous decoded data." "The offset is defined as from the current position (after copying the
 literals), so an offset of 6 and a match length of 3 means that 3 bytes should be copied from 6 bytes back. Note that all offsets
 leading to previously decoded data must be smaller than Window_Size defined in Frame_Header_Descriptor (Section 3.1.1.1.1)"
-(§3.1.1.4). One of Window_Size is right too, so that is corrected (`docs/spec-issues/zstandard-offsets-of-the-window.md`): they
-"must not be larger than Window_Size". `content` is what the block has so far, and `used` how many of its literals are in there.
+(§3.1.1.4). One of Window_Size is right too, so that is corrected (`docs/spec-issues/zstandard-offsets-of-the-window.md`): "all offsets
+leading to previously decoded data must … Window_Size defined in Frame_Header_Descriptor" is read with "not be larger than" in the middle.
+`content` is what the block has so far, and `used` how many of its literals are in there.
 
 "As long as the amount of data decoded from this frame is less than or equal to Window_Size, sequence commands may specify offsets
 longer than the total length of decoded output so far to reference back to the dictionary, even parts of the dictionary with

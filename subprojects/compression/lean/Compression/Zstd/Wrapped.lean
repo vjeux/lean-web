@@ -9,6 +9,9 @@ RFC 8878 says nothing of them. The reference decoder looks less closely there, s
 
 It reads a description from four bytes at a time, and at the end of the block these are the last four. A position beyond them becomes one in them again, and
 bits that are not there are zeros.
+
+The file, at the commit that the pinned Chromium has:
+<https://github.com/facebook/zstd/blob/10da6ba6de05e29169261fa4b68eb99239f770dd/lib/common/entropy_common.c>.
 -/
 
 namespace Compression.Zstd

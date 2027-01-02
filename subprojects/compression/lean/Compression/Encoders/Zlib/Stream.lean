@@ -9,6 +9,9 @@ Whoever compresses calls `deflate` with a piece of the input and with room for s
 checksum behind them. Chromium's copy of zlib, Ubuntu's zlib 1.3 and Firefox's zlib-rs do the same here but for one thing (`Stream.endsAtOnce`).
 
 The errors that `deflate` has for whoever calls it wrongly are not here, since no browser does.
+
+The file in zlib 1.3:
+<https://github.com/madler/zlib/blob/v1.3/deflate.c>.
 -/
 
 namespace Compression.Encoders

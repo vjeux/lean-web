@@ -8,6 +8,10 @@ what zlib gives comes out in pieces of up to 16,384 bytes. Nothing comes out for
 
 What a stream pins (spec 062 FR17): zlib as Chromium has it in the pinned version; the level 6; a window of 15 bits; the memory level 8; `Z_DEFAULT_STRATEGY`; the header of gzip without flags, with an MTIME of 0, an XFL of 0 and an
 OS of 3; and buffers of 16,384 bytes. The bytes depend on the chunks (`Compression.Encoders.ChromiumTest`): the window slides one byte earlier when the input ends there.
+
+It follows these files of Chromium 159.0.8154.112:
+<https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/compression/compression_stream.cc>,
+<https://github.com/chromium/chromium/blob/159.0.8154.112/third_party/blink/renderer/modules/compression/deflate_transformer.cc>.
 -/
 
 namespace Compression.Encoders

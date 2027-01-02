@@ -136,7 +136,7 @@ inductive Full where
   | node (zero one : Full)
 deriving Repr, DecidableEq
 
-instance : Inhabited Full := ⟨.symbol 0⟩
+instance instInhabitedFull : Inhabited Full := ⟨.symbol 0⟩
 
 /-- Reads a symbol. -/
 def Full.read {ε : Type} : Full → Reader ε Nat

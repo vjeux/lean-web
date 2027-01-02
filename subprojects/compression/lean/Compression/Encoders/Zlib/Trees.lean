@@ -12,6 +12,9 @@ Two things are otherwise than there, and nobody can tell from the bytes:
 
 * The symbols of a block are counted when it ends (`tally`), and not one after the other.
 * `send_bits` keeps up to 64 bits, or 16, before it writes them. `Bits` keeps fewer than 8. `_tr_flush_bits` leaves no more than that before anybody takes what is written (`flush_pending`).
+
+The file in zlib 1.3:
+<https://github.com/madler/zlib/blob/v1.3/trees.c>.
 -/
 
 namespace Compression.Encoders.Zlib

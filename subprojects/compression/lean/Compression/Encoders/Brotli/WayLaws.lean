@@ -6,6 +6,9 @@ import Compression.Encoders.Brotli.Zopfli
 
 `backward_references_hq.c` looks for the cheapest way through a block. What it takes each time is one of several right commands, so nothing here is about costs: every place of the block has a command that ends there and begins where
 another one ends, or nothing leads to it.
+
+The file, at the commit of Firefox that `external.toml` has:
+<https://github.com/mozilla-firefox/firefox/blob/240969af5975604545e2a230c17bcb3868808f45/modules/brotli/enc/backward_references_hq.c>.
 -/
 
 namespace Compression.Encoders.Brotli
