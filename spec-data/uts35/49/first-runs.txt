@@ -74,3 +74,27 @@ cac066066c34d560: 217 of 224 passed
   Date_Format_Patterns/table-3/5 fail: {"text":"0 0 00"}, and the text has {"text":"1 0 00"}
   Date_Format_Patterns/table-3/29 fail: {"text":"GMT-8|GMT-8|GMT-08:00"}, and the text has {"text":"PST|PST|Pacific Standard Time"}
   Date_Format_Patterns/table-3/34 fail: {"text":"GMT-8|GMT-08:00|Los Angeles Time|Los Angeles Time"}, and the text has {"text":"GMT-8|GMT-08:00|PT|Pacific Time"}
+
+8936b5b29c5be5ab: 11 of 30 passed
+  Date_Format_Patterns/table-3/45 Date_Format_Patterns/table-3/48 Date_Format_Patterns/table-3/49 Date_Format_Patterns/table-3/50 Date_Format_Patterns/table-3/53
+  Date_Format_Patterns/table-3/54 Date_Format_Patterns/table-3/55 Date_Format_Patterns/table-3/56 Date_Format_Patterns/table-3/57 Element_dayOfMonth/prose-5/2
+  Element_dayOfMonth/prose-7/2
+  Date_Format_Patterns/table-3/41 fail: {"text":"March 001"}, and the text has {"text":"March 1st"}
+  Date_Format_Patterns/table-3/42 fail: {"text":"011 11"}, and the text has {"text":"11th 11"}
+  Date_Format_Patterns/table-3/43 fail: {"text":"023"}, and the text has {"text":"23rd"}
+  Date_Format_Patterns/table-3/44 fail: {"text":"002"}, and the text has {"text":"2"}
+  Date_Format_Patterns/table-3/46 fail: {"patterns":["ddd MMMM"]}, and the text has {"patterns":["d MMMM"]}
+  Date_Format_Patterns/table-3/47 fail: {"text":"2026|2026|2026|2026"}, and the text has {"text":"2026|26|2026|02026"}
+  Date_Format_Patterns/table-3/51 fail: {"text":"51333"}, and the text has {"text":"2451334"}
+  Date_Format_Patterns/table-3/52 fail: {"text":null}, and the text has {"text":"unk|Unknown Location"}
+  Element_dayOfMonth/prose-3/1 fail: {"text":"022"}, and the text has {"text":"22nd"}
+  Element_dayOfMonth/prose-3/2 fail: {"text":"012"}, and the text has {"text":"12th"}
+  Element_dayOfMonth/prose-4/1 fail: {"text":"001 mars"}, and the text has {"text":"1er mars"}
+  Element_dayOfMonth/prose-4/2 fail: {"text":"002 mars"}, and the text has {"text":"2 mars"}
+  Element_dayOfMonth/prose-5/1 fail: {"text":"March 001"}, and the text has {"text":"March 1st"}
+  Element_dayOfMonth/prose-6/1 fail: {"text":"001 March"}, and the text has {"text":"1 March"}
+  Element_dayOfMonth/prose-6/2 fail: {"text":"March 001"}, and the text has {"text":"1 March"}
+  Element_dayOfMonth/prose-6/3 fail: {"text":"March 001"}, and the text has {"text":"March 1st"}
+  Element_dayOfMonth/prose-7/1 fail: {"patterns":["ddd MMMM y"]}, and the text has {"patterns":["d MMMM y"]}
+  Element_dayOfMonth/prose-8/1 fail: {"patterns":["ddd. MMM"]}, and the text has {"patterns":["dd. MMM"]}
+  Element_dayOfMonth/prose-8/2 fail: {"patterns":["ddd. MMM","dd. MMM"]}, and the text has {"patterns":["d. MMM","dd. MMM"]}
