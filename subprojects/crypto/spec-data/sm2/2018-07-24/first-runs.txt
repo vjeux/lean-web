@@ -35,3 +35,6 @@
   Part_1,_B.1.4/2/1 fail: it gives no result: no square root
   Part_1,_B.1.4/2/2 fail: it gives no result: no more numbers of the generator
   Part_1,_B.1.7/1/1 fail: another `correct`
+
+c100f6b0ac0d17c2: 2 of 2 passed
+  Part_2,_5.5/1/1 Part_2,_5.5/1/2
