@@ -2348,6 +2348,29 @@ commit = "d2631437ac370a3a231be9f1d71aa8bfbf91a007"
 hash = "sha256:394572ea253ff08950fe99e112f65beececefba8c7ed1ace0ea816328a12fdd9"
 license = "BSD-3-Clause, the IETF Trust's (LICENSE.md)"
 
+# h2spec is a program in Go, and so is the runner of BoringSSL's tests. Each is built from its source, without the network: the modules that it names stand beside it, as Go's own server of modules has them.
+[go]
+title = "Go: its compiler and its library"
+used-by = ["conformance net/h2spec"]
+latest = { page = "https://go.dev/dl/?mode=json", pattern = '"version": "go{version}"' }
+
+[go.versions."1.27.5"]
+archives = { release = "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz" }
+hash = "sha256:b36c9121130ebcce5c6ab222007dbf0260d9160bc18cd65a8cd9139865eedaff"
+license = "BSD-3-Clause (release/go/LICENSE)"
+
+[h2spec]
+title = "h2spec: 147 tests of a server of HTTP/2 and 57 of a client"
+used-by = ["conformance net/h2spec"]
+latest = { head = "https://github.com/summerwind/h2spec" }
+
+[h2spec.versions.2022-06-25]
+git = "https://github.com/summerwind/h2spec"
+commit = "af83a65f0b6273ef38bf778d400d98892e7653d8"
+archives = { module-color = "https://proxy.golang.org/github.com/fatih/color/@v/v0.0.0-20161025120501-bf82308e8c85.zip", module-mousetrap = "https://proxy.golang.org/github.com/inconshreveable/mousetrap/@v/v1.0.0.zip", module-colorable = "https://proxy.golang.org/github.com/mattn/go-colorable/@v/v0.1.0.zip", module-isatty = "https://proxy.golang.org/github.com/mattn/go-isatty/@v/v0.0.4.zip", module-cobra = "https://proxy.golang.org/github.com/spf13/cobra/@v/v0.0.0-20170118185516-dc208f4211e7.zip", module-pflag = "https://proxy.golang.org/github.com/spf13/pflag/@v/v1.0.3.zip", module-net = "https://proxy.golang.org/golang.org/x/net/@v/v0.0.0-20161104230106-55a3084c9119.zip", module-sys = "https://proxy.golang.org/golang.org/x/sys/@v/v0.0.0-20190209173611-3b5209105503.zip" }
+hash = "sha256:5f4950efccb8f215fe3d513a7e85ce5129300945d4b30ca73d345a478b2d147a"
+license = "MIT (LICENSE), and those of its modules beside them: MIT, Apache-2.0 and BSD-3-Clause"
+
 [autobahn-testsuite]
 title = "The Autobahn test suite for WebSocket: its cases with compressed messages, 12.* and 13.*, and the texts that these send"
 used-by = ["conformance compression/messages"]

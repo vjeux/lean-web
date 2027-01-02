@@ -607,7 +607,7 @@ fn in_no_text(
 
 /// What nobody quotes, and has hundreds of megabytes: browsers and engines as they are built, compilers, and the data of all locales.
 fn is_large(input: &str) -> bool {
-    ["chromium", "firefox", "webkit", "spidermonkey", "javascriptcore", "lean", "zig", "cldr"]
+    ["chromium", "firefox", "webkit", "spidermonkey", "javascriptcore", "lean", "zig", "go", "cldr"]
         .contains(&input)
 }
 

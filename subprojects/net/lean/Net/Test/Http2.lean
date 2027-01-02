@@ -424,6 +424,33 @@ def beginnings_of_wrong_frames : Bool :=
 
 #guard beginnings_of_wrong_frames
 
+/-- spec 069 FR8: eleven rules that no other test here held, each with the frame that breaks it, as a client answers it. h2spec holds seven of them too; the two about the length of SETTINGS and the two about CONTINUATION it doesn't (RFC 9113, 4.1, 6.1, 6.3, 6.5, 6.5.2, 6.7, 6.9, 6.9.2 and 6.10). -/
+def rules_that_one_frame_breaks : Bool :=
+  let own := open_
+  let begins (fragment : Bytes) : Connection := behind own [.headers { stream_identifier := 1, field_block_fragment := fragment }]
+  let settings (id value : Nat) : Bytes := bytes [.settings { setting := [{ identifier := id, value }] }]
+  let answers (own : Connection) (bytes : Bytes) : List Frame := (own.received (fun _ => true) bytes).1.2.1
+  -- The bit beside the number of a stream is ignored: a reset of stream 1 is one, and a PING with it is for the whole connection.
+  (let now := own.received (fun _ => true) (raw 4 3 0 (2 ^ 31 + 1)); !now.1.1.isClosed && now.1.2.2.map short == ["reset 1 0 false"]) &&
+  answers own (raw 8 6 0 (2 ^ 31)) == answers own (raw 8 6 0 0) &&
+  -- Padding that is as long as the payload, and longer.
+  [2, 1].all (fun length => answered own (⟨#[0, 0, length, 0, 8, 0, 0, 0, 1, length] ++ Array.replicate (length.toNat - 1) 0⟩) == [(1001, 0)]) &&
+  -- A PRIORITY for the whole connection.
+  answered own (raw 5 2 0 0) == [(1001, 0)] &&
+  -- SETTINGS whose length is no multiple of 6, and an acknowledgment with something in it.
+  answered own (raw 7 4 0 0) == [(1006, 0)] && answered own (raw 6 4 1 0) == [(1006, 0)] &&
+  -- A largest frame that is larger than any can be, and a first window too, without a stream that would get it.
+  answered begun (settings 5 (2 ^ 24)) == [(1001, 0)] && answered begun (settings 5 (2 ^ 24 - 1)) == [] &&
+  answered begun (settings 4 (2 ^ 31)) == [(1003, 0)] && answered begun (settings 4 (2 ^ 31 - 1)) == [] &&
+  -- A PING that is an answer gets none, and the other one the same eight bytes.
+  answers own (raw 8 6 1 0) == [] && answers own (raw 8 6 0 0) == [.ping { ack_flag := true, opaque_data := ⟨Array.replicate 8 0⟩ }] &&
+  -- No more room for the whole connection.
+  answered own (raw 4 8 0 0) == [(1001, 0)] &&
+  -- A piece of a block where none has begun, and one of another stream.
+  answered own (raw 0 9 4 1) == [(1001, 0)] && answered (begins .empty) (raw 0 9 4 3) == [(1001, 0)]
+
+#guard rules_that_one_frame_breaks
+
 /-- spec 069 FR8: a frame that is refused counts all the same for the window of the connection (RFC 9113, 6.9), its room can be
 given back, and what still comes of it is no frame: the same in one piece and byte by byte. -/
 def rest_of_a_refused_frame : Bool :=

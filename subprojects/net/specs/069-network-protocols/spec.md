@@ -268,7 +268,64 @@ end Cookies
 | FR5 | `TODO suite wpt/fetch/range` | conformance, unit |
 | FR6 | `Net.Test.Caching.lifetimes_of_rfc9111`, `Net.Test.Caching.storage_of_rfc9111`, `Net.Test.Caching.limits_of_rfc9111`, `Net.Test.Caching.updates_of_rfc9111`, `Net.Test.Caching.conditions_of_rfc9111`, `Net.Test.Caching.stale_if_error_of_rfc5861`, `Net.Test.Caching.reload_of_rfc8246`, `Net.Test.Caching.targeted_fields_of_rfc9213`, `Net.Test.Http2.pushed_responses_in_a_cache`; `TODO suite http-tests/cache-tests`, `TODO suite wpt/fetch/http-cache`, `TODO suite wpt/fetch/stale-while-revalidate` | conformance |
 | FR7 | `Net.Test.Http1.requests_of_rfc9112`, `Net.Test.Http1.request_in_chunks`, `Net.Test.Http1.requests_that_nobody_sends`, `Net.Test.Http1.messages_that_rfc9110_refuses`, `Net.Test.Http1.habits_of_a_client`, `Net.Test.Http1.responses_of_http1`, `Net.Test.Http1.requests_behind_the_last_response`, `Net.Test.Http1.requests_that_wait`, `Net.Test.Http1.ends_of_a_client`, `Net.Test.Http1.kinds_of_messages`, `Net.Test.Http1.faults_of_http1`, `Net.Test.Http1.responses_as_they_come`, `Net.Test.Http1.faults_that_llhttp_has_shown`, `Net.Test.Http1.addresses_of_the_url_standard`, `Net.Test.Http1.targets_of_another_method`, `Net.Test.Http1.fields_that_are_not_told`; messages one after the other: `Net.Test.Http1Messages.fields_that_are_not_told`, `Net.Test.Http1Messages.heads_that_are_too_long`, `Net.Test.Http1Messages.requests_as_they_come`, `Net.Test.Http1Messages.faulty_requests`, `Net.Test.Http1Messages.hosts_of_requests`, `Net.Test.Http1Messages.last_requests`, `Net.Test.Http1Messages.what_follows_a_head`, `Net.Test.Http1Messages.places_of_errors`; `xtask differential net/http1`, `xtask differential net/messages`; `TODO suite wpt/fetch/h1-parsing`, `TODO suite wpt/fetch/content-length`, `TODO suite wpt/fetch/connection-pool` | conformance |
-| FR8 | `codes_are_read_from_lists_and_registries`, `tables_of_registries_are_read_with_their_heads`, `header_blocks_say_the_same_in_each_part`; `Net.Test.Hpack.blocks_of_rfc7541`, `Net.Test.Hpack.numbers_of_rfc7541`, `Net.Test.Hpack.faults_in_header_blocks`, `Net.Test.Hpack.sizes_in_header_blocks`, `suite net/hpack` (the blocks of six other programs), `stories_of_hpack`, `Net.Test.Http2.requests_of_rfc9113`, `Net.Test.Http2.responses_of_rfc9113`, `Net.Test.Http2.cookies_of_rfc9113`, `Net.Test.Http2.tunnels_of_rfc9113`, `Net.Test.Http2.websocket_of_rfc8441`, `Net.Test.Http2.priorities_of_rfc9218`, `Net.Test.Http2.faults_of_a_peer`, `Net.Test.Http2.connection_from_start_to_end`, `Net.Test.Http2.beginnings_of_wrong_frames`, `Net.Test.Http2.rest_of_a_refused_frame`, `Net.Test.Http2.data_that_nobody_gets`, `Net.Test.Http2.tables_of_both_sides`, `Net.Test.Http2.streams_that_are_over`, `Net.Test.Http2.promises_in_other_places`, `Net.Test.Http2.faults_that_nghttp2_has_shown`, `Net.Test.Http2.limits_of_a_connection`, `Net.Test.Http2.messages_that_go_out`, `Net.Test.Http2.pushed_responses_in_a_cache`, `Net.Test.Http2.fields_that_are_never_indexed`, `Net.Test.Http2.settings_that_are_told`, `Net.Test.Http2.ends_that_a_program_says`, `Net.Test.Http2.errors_of_streams_can_end_the_connection`, `Net.Test.Http2.heads_with_padding`; an encoder of HPACK: `theorem Net.Hpack.Encoder.run_pickAll`, `theorem Net.Hpack.Encoder.run_updates`, `theorem Net.Hpack.Encoder.pick_sensitive`, `theorem Net.Http2.Connection.encode_pick`; its server: `Net.Test.Http2Server.client_and_server`, `Net.Test.Http2Server.beginning_of_a_server`, `Net.Test.Http2Server.wrong_requests`, `Net.Test.Http2Server.clients_that_break_rules`, `Net.Test.Http2Server.limits_of_a_server`, `Net.Test.Http2Server.choices_of_a_server`, `Net.Test.Http2Server.responses_of_a_server`, `Net.Test.Http2Server.tunnels_of_a_server`, `Net.Test.Http2Server.pushes_of_a_server`, `Net.Test.Http2Server.ends_of_a_server`, `Net.Test.Http2Server.errors_of_streams_can_end_a_server`, `Net.Test.Http2Server.ends_that_a_server_says`, `Net.Test.Http2Server.priorities_at_a_server`, `Net.Test.Http2Server.windows_of_a_server`, `Net.Test.Http2Server.handshakes_below_a_server`; what it asks of TLS: `Net.Test.TlsAdvice.advice_on_versions`, `Net.Test.TlsAdvice.advice_on_suites`, `Net.Test.TlsAdvice.advice_on_keys` | conformance, unit |
+| FR8 | `codes_are_read_from_lists_and_registries` | conformance, unit |
+| FR8 | `ends_of_h2spec` | conformance, unit |
+| FR8 | `header_blocks_say_the_same_in_each_part` | conformance, unit |
+| FR8 | `Net.Test.Hpack.blocks_of_rfc7541` | conformance, unit |
+| FR8 | `Net.Test.Hpack.faults_in_header_blocks` | conformance, unit |
+| FR8 | `Net.Test.Hpack.numbers_of_rfc7541` | conformance, unit |
+| FR8 | `Net.Test.Hpack.sizes_in_header_blocks` | conformance, unit |
+| FR8 | `Net.Test.Http2.beginnings_of_wrong_frames` | conformance, unit |
+| FR8 | `Net.Test.Http2.connection_from_start_to_end` | conformance, unit |
+| FR8 | `Net.Test.Http2.cookies_of_rfc9113` | conformance, unit |
+| FR8 | `Net.Test.Http2.data_that_nobody_gets` | conformance, unit |
+| FR8 | `Net.Test.Http2.ends_that_a_program_says` | conformance, unit |
+| FR8 | `Net.Test.Http2.errors_of_streams_can_end_the_connection` | conformance, unit |
+| FR8 | `Net.Test.Http2.faults_of_a_peer` | conformance, unit |
+| FR8 | `Net.Test.Http2.faults_that_nghttp2_has_shown` | conformance, unit |
+| FR8 | `Net.Test.Http2.fields_that_are_never_indexed` | conformance, unit |
+| FR8 | `Net.Test.Http2.heads_with_padding` | conformance, unit |
+| FR8 | `Net.Test.Http2.limits_of_a_connection` | conformance, unit |
+| FR8 | `Net.Test.Http2.messages_that_go_out` | conformance, unit |
+| FR8 | `Net.Test.Http2.priorities_of_rfc9218` | conformance, unit |
+| FR8 | `Net.Test.Http2.promises_in_other_places` | conformance, unit |
+| FR8 | `Net.Test.Http2.pushed_responses_in_a_cache` | conformance, unit |
+| FR8 | `Net.Test.Http2.requests_of_rfc9113` | conformance, unit |
+| FR8 | `Net.Test.Http2.responses_of_rfc9113` | conformance, unit |
+| FR8 | `Net.Test.Http2.rest_of_a_refused_frame` | conformance, unit |
+| FR8 | `Net.Test.Http2.rules_that_one_frame_breaks` | conformance, unit |
+| FR8 | `Net.Test.Http2.settings_that_are_told` | conformance, unit |
+| FR8 | `Net.Test.Http2.streams_that_are_over` | conformance, unit |
+| FR8 | `Net.Test.Http2.tables_of_both_sides` | conformance, unit |
+| FR8 | `Net.Test.Http2.tunnels_of_rfc9113` | conformance, unit |
+| FR8 | `Net.Test.Http2.websocket_of_rfc8441` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.beginning_of_a_server` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.choices_of_a_server` | conformance, unit |
+| FR8 | its server: `Net.Test.Http2Server.client_and_server` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.clients_that_break_rules` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.ends_of_a_server` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.ends_that_a_server_says` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.errors_of_streams_can_end_a_server` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.handshakes_below_a_server` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.limits_of_a_server` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.priorities_at_a_server` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.pushes_of_a_server` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.responses_of_a_server` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.tunnels_of_a_server` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.windows_of_a_server` | conformance, unit |
+| FR8 | `Net.Test.Http2Server.wrong_requests` | conformance, unit |
+| FR8 | `Net.Test.TlsAdvice.advice_on_keys` | conformance, unit |
+| FR8 | `Net.Test.TlsAdvice.advice_on_suites` | conformance, unit |
+| FR8 | what it asks of TLS: `Net.Test.TlsAdvice.advice_on_versions` | conformance, unit |
+| FR8 | `stories_of_hpack` | conformance, unit |
+| FR8 | `suite net/h2spec` (a client and a server that break rules) | conformance, unit |
+| FR8 | `suite net/hpack` (the blocks of six other programs) | conformance, unit |
+| FR8 | `tables_of_registries_are_read_with_their_heads` | conformance, unit |
+| FR8 | `theorem Net.Hpack.Encoder.pick_sensitive` | conformance, unit |
+| FR8 | an encoder of HPACK: `theorem Net.Hpack.Encoder.run_pickAll` | conformance, unit |
+| FR8 | `theorem Net.Hpack.Encoder.run_updates` | conformance, unit |
+| FR8 | `theorem Net.Http2.Connection.encode_pick` | conformance, unit |
+| FR8 | `words_of_h2spec` | conformance, unit |
 | FR9 | the codes and tables of the texts: `codes_can_be_ranges` | conformance, unit |
 | FR9 | `Net.Run.QuicConnectionTest.answers_about_choices` | conformance, unit |
 | FR9 | by the program, `Net.Run.QuicConnectionTest.answers_about_connections` | conformance, unit |

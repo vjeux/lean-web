@@ -138,7 +138,7 @@ impl Record {
 }
 
 /// A name without signs that a path cannot have.
-fn slug(name: &str) -> String {
+pub fn slug(name: &str) -> String {
     let is_sign = |sign: char| sign.is_ascii_alphanumeric() || sign == '.';
     let words: Vec<&str> = name.split(|sign| !is_sign(sign)).filter(|word| !word.is_empty()).collect();
     words.join("-")

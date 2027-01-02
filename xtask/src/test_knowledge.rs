@@ -83,6 +83,9 @@ const PARTS: &[(&str, &[&str], &[&str])] = &[
     ("dct-filters", &[], &[""]),
     ("ebu-tech-3306", &[], &[""]),
     ("g711", &[], &[""]),
+    // The compiler with which a suite is built that is a program in Go, and its library. Beside that suite stand the modules that it names.
+    ("go", &[], &[]),
+    ("h2spec", &["client/", "generic/", "hpack/", "http2/", "spec/"], &[]),
     ("h222-0", &[], &[""]),
     ("h265", &[], &[""]),
     ("h273", &[], &[""]),

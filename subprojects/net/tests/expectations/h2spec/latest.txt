@@ -1,0 +1,25 @@
+# net/h2spec with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance net/h2spec --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run client
+run server
+
+fail (subprojects/net/tests/h2spec-and-rfc7540.md): waits for GOAWAY Frame (Error Code: PROTOCOL_ERROR) or RST_STREAM Frame (Error Code: PROTOCOL_ERROR) or Connection closed, and the last thing that came is DATA Frame (length:11, flags:0x01, stream_id:1)
+  server/http2/5.3.1/1-Sends-HEADERS-frame-that-depends-on-itself
+
+fail (subprojects/net/tests/h2spec-and-rfc7540.md): waits for GOAWAY Frame (Error Code: PROTOCOL_ERROR) or RST_STREAM Frame (Error Code: PROTOCOL_ERROR) or Connection closed, and the last thing that came is Timeout
+  server/http2/5.3.1/2-Sends-PRIORITY-frame-that-depend-on-itself
+
+fail (subprojects/net/tests/h2spec-and-rfc7540.md): waits for GOAWAY Frame (Error Code: STREAM_CLOSED) or Connection closed, and the last thing that came is RST_STREAM Frame (length:4, flags:0x00, stream_id:1)
+  client/5.1/8-closed-Sends-a-DATA-frame

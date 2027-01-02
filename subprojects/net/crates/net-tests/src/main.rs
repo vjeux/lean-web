@@ -10,10 +10,11 @@
 //! - `chromium`, `firefox` and `webkit` have each of these browsers ask a server here that does something strange, beside the client here with its profile.
 //!
 //! `net-tests <suite> …` runs a suite, as `cargo xtask conformance net/<suite>` calls it: `profiles` has the cases of `tests/profiles/` about HTTP, `hpack` those
-//! of http2jp/hpack-test-case, and `structured-fields` those of httpwg/structured-field-tests. `net-tests given --input
+//! of http2jp/hpack-test-case, `structured-fields` those of httpwg/structured-field-tests, and `h2spec` the tests of h2spec. `net-tests given --input
 //! node=<directory> <text> <line>` says what Node gives for such a line.
 
 mod compare;
+mod h2spec;
 mod hpack;
 mod http1;
 mod http2;
@@ -62,7 +63,12 @@ fn main() -> ExitCode {
     } else if arguments.next_if(|first| first == "given").is_some() {
         given(arguments.collect())
     } else {
-        return conformance::main(&[&hpack::Hpack, &profiles::Profiles::default(), &structured::Structured]);
+        return conformance::main(&[
+            &h2spec::H2spec::default(),
+            &hpack::Hpack,
+            &profiles::Profiles::default(),
+            &structured::Structured,
+        ]);
     };
     match done {
         Ok(true) => ExitCode::SUCCESS,
