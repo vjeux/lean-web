@@ -47,10 +47,12 @@ def twoDigits (n : Nat) : String := if n < 10 then s!"0{n}" else toString n
 
 /-- The fields that can be left out, each with its dot. -/
 def optional (own : Parameter) : String :=
+  -- [codecsparam/data-1/1, 2]
   s!".{if own.isMonochrome then 1 else 0}.{own.subX}{own.subY}{own.chromaPlace}.{twoDigits own.primaries}.{twoDigits own.transfer}.{twoDigits own.matrix}.{if own.isFull then 1 else 0}"
 
 /-- The string. What a string without these fields says is left out at its end. -/
 def write (own : Parameter) : String :=
+  -- [codecsparam/data-1/1]
   let first := s!"av01.{own.profile}.{twoDigits own.level}{if own.isHigh then "H" else "M"}.{twoDigits own.bitDepth}"
   let last := own.optional
   if last = optional { profile := 0, level := 0, bitDepth := 8 } then first else first ++ last
@@ -80,6 +82,7 @@ def number? (digits : Nat) (own : List Char) : Option Nat :=
 /-- Read a string. None where one of the first five fields is missing or outside of its range, or where some of the others are there, and not all. That AV1 has a tier only from the ninth level on is part of the range
 (AV1, 5.5.1), and so are the levels that it has (A.3). -/
 def read (own : String) : Option Parameter := do
+  -- [codecsparam/data-1/1]
   let kind :: profile :: level :: bitDepth :: more := fieldsOf (counted own.toList) | none
   guard (kind = "av01".toList)
   let profile ← (← number? 1 profile) |> fun n => if n ≤ 2 then some n else none
@@ -92,6 +95,7 @@ def read (own : String) : Option Parameter := do
   let first : Parameter := { profile, level, isHigh, bitDepth }
   match more with
   | [] => return first
+  -- [codecsparam/data-1/1, 2]
   | [mono, chroma, primaries, transfer, «matrix», range] =>
     let bit (n : Nat) : Option Bool := if n ≤ 1 then some (n = 1) else none
     let chroma ← number? 3 chroma

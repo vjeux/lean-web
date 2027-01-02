@@ -26,6 +26,7 @@ def light? (data : ByteArray) : Option (Nat × Nat) := do
           if data.size < stop then found else
             let found := if l.number "obu_type" s != some 5 then found else
               match saysNow l (l.call "metadata_obu" [] s) (8 * stop) with
+              -- [av1codecconfigurationbox-semantics/requirement-14/1, 2]
               | some (.light most mean) => some (most, mean)
               | _ => found
             if data.size ≤ stop then found else go count stop found

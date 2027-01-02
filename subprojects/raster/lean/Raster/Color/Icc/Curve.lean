@@ -28,7 +28,7 @@ def read? (data : ByteArray) (start width count : Nat) : Option Numbers := if st
 /-- A number as it stands there. -/
 def raw (own : Numbers) (k : Nat) : Nat := bigEndian own.data (own.start + own.width * k) own.width
 
-/-- What the largest one stands for 1 with. -/
+/-- What the largest one stands for 1 with. [ICC.1:2022: 10.10/32, 33, 35; 10.11/29, 30, 32; 10.12.1/18, 19; 10.13.1/18, 19; A.4/5, 6; ICC.1:2001-04: 6.5.3/10; A.2/5 to 8] -/
 def most (own : Numbers) : Nat := if own.width = 4 then 1 else 256 ^ own.width - 1
 
 /-- A number before it is divided by `most`; an infinity and what is no number, which no profile has (4.3), count as 0. -/
@@ -50,12 +50,17 @@ namespace Curve
 /-- How many numbers each kind of formula has (10.18, Table 68). -/
 def parameters : List Nat := [1, 3, 4, 5, 7]
 
-/-- The formula of a kind. In the kinds 1 and 2 the two parts meet where `a * x + b` is 0, so there is none where `a` is 0. -/
+/-- The formula of a kind. In the kinds 1 and 2 the two parts meet where `a * x + b` is 0, so there is none where `a` is 0. [ICC.1:2022: 10.18/28] -/
 def ofKind? : (kind : Nat) → List Rat → Option Curve
+  -- [ICC.1:2022: 10.18/9]
   | 0, [g] => some (.formula g 1 0 0 0 0 0)
+  -- [ICC.1:2022: 10.18/10, 11]
   | 1, [g, a, b] => if a = 0 then none else some (.formula g a b 0 (-b / a) 0 0)
+  -- [ICC.1:2022: 10.18/12 to 14]
   | 2, [g, a, b, c] => if a = 0 then none else some (.formula g a b 0 (-b / a) c c)
+  -- [ICC.1:2022: 10.18/15 to 19]
   | 3, [g, a, b, c, d] => some (.formula g a b c d 0 0)
+  -- [ICC.1:2022: 10.18/20]
   | 4, [g, a, b, c, d, e, f] => some (.formula g a b c d e f)
   | _, _ => none
 
@@ -64,17 +69,25 @@ def read? (data : ByteArray) (i : Nat) : Option (Curve × Nat) := do
   guard (i + 12 ≤ data.size)
   let type := bigEndian data i 4
   if type = code "curv" then
+    -- [ICC.1:2022: 10.6/1; ICC.1:2001-04: 6.5.3/1]
     let count := bigEndian data (i + 8) 4
     let values ← Numbers.read? data (i + 12) 2 count
     return (match count with
+      -- [ICC.1:2022: 10.6/11; ICC.1:2001-04: 6.5.3/7]
       | 0 => .power 1
+      -- [ICC.1:2022: 10.6/8, 12, 13; ICC.1:2001-04: 6.5.3/8, 9]
       | 1 => .power (smallFixed data (i + 12))
+      -- [ICC.1:2022: 10.6/4; ICC.1:2001-04: 6.5.3/4 to 6]
       | _ => .sampled values, i + 12 + 2 * count)
   else
+    -- [ICC.1:2022: 10.18/4]
     guard (type = code "para")
+    -- [ICC.1:2022: 10.18/1, 5]
     let kind := bigEndian data (i + 8) 2
+    -- [ICC.1:2022: 10.18/6]
     let count ← parameters[kind]?
     guard (i + 12 + 4 * count ≤ data.size)
+    -- [ICC.1:2022: 10.18/7, 21]
     return (← ofKind? kind ((List.range count).map fun k => fixed data (i + 12 + 4 * k)), i + 12 + 4 * count)
 
 /-! ## Its values -/
@@ -107,30 +120,41 @@ def between (values : Numbers) (x : Dyadic) : Dyadic :=
 
 /-- All values of such a curve for the numbers of an interval between 0 and 1: those at its ends, and those of the table in between. -/
 def sampledAt (p : Nat) (values : Numbers) (x : Interval) : Interval :=
+  -- [ICC.1:2022: 10.6/18]
   let (first, last) := (between values x.low, between values x.high)
+  -- [ICC.1:2022: 10.6/16; 10.10/27 to 29; 10.11/22, 23, 25; 10.12.1/15, 16; 10.13.1/15, 16; ICC.1:2001-04: 6.5.7/11 to 13; 6.5.8/11, 12]
   let (from_, to) := (Real.ceil (x.low * .ofInt (values.count - 1)), Real.floor (x.high * .ofInt (values.count - 1)))
+  -- [ICC.1:2001-04: 6.5.7/15; 6.5.8/15]
   let inside := (List.range (to + 1 - from_).toNat).map fun k => values.scaled (from_.toNat + k)
   let all : Interval := inside.foldl (fun i v => i.hull (.point v)) ⟨Real.least first last, Real.greatest first last⟩
+  -- [ICC.1:2022: 10.6/17]
   all.div p (.point (.ofInt values.most))
 
 /-- The value of a formula, before it is cut: for numbers on both sides of the joint those of both parts. None where it has none. -/
 def formulaAt (p : Nat) (g a b c d e f : Rat) (x : Interval) : Option Interval :=
   let of (q : Rat) := Real.ofRat p q
+  -- [ICC.1:2022: 10.17/42, 43; 10.18/9, 12, 15, 17, 20, 24 to 26]
   let upper (x : Interval) : Option Interval := (raised p (((of a).mul x).add (of b)) g).map (·.add (of e))
+  -- [ICC.1:2022: 10.18/11, 14, 19]
   let lower (x : Interval) : Interval := ((of c).mul x).add (of f)
   let joint := of d
+  -- [ICC.1:2022: 10.18/16]
   if joint.high ≤ x.low then upper x
+  -- [ICC.1:2022: 10.18/10, 13, 18]
   else if x.high < joint.low then some (lower x)
   -- At the joint itself the upper part counts.
   else if x.isPoint && x.low.toRat = d then upper x
   else do return (lower ⟨x.low, Real.least x.high joint.high⟩).hull (← upper ⟨Real.greatest x.low joint.low, Real.greatest x.high joint.high⟩)
 
-/-- The value for a number between 0 and 1, which is between them too: what would be outside is cut (10.6, 10.18). None where the numbers of a formula have no value, of which the text says nothing. -/
+/-- The value for a number between 0 and 1, which is between them too: what would be outside is cut (10.6, 10.18). None where the numbers of a formula have no value, of which the text says nothing. [ICC.1:2022: 10.6/9] -/
 def at_ (own : Curve) (p : Nat) (x : Interval) : Option Interval :=
+  -- [ICC.1:2022: 10.6/10; 10.12.1/14; 10.13.1/14; 10.18/22]
   let x := clip 0 1 p x
   match own with
   | .power exponent => (raised p x exponent).map (clip 0 1 p)
+  -- [ICC.1:2022: 10.10/31; 10.11/28; ICC.1:2001-04: 6.5.7/16, 18; 6.5.8/16, 18]
   | .sampled values => some (sampledAt p values x)
+  -- [ICC.1:2022: 10.12.5/7; 10.13.3/7; 10.18/23]
   | .formula g a b c d e f => (formulaAt p g a b c d e f x).map (clip 0 1 p)
 
 /-! ## Its inverse (Annex F.1) -/
@@ -155,13 +179,17 @@ def sampledInverse (p : Nat) (values : Numbers) (isRising : Bool) (y : Dyadic) :
   let part := if a < b then Interval.div p (.point (Real.least y b - a)) (.point (b - a)) else .point 0
   (part.add (.point (.ofInt k))).div p (.point (.ofInt (values.count - 1)))
 
-/-- The number whose value this is, or whose value is nearest to it. None for a curve that is flat everywhere, or rises and falls. -/
+/-- The number whose value this is, or whose value is nearest to it. None for a curve that is flat everywhere, or rises and falls. [ICC.1:2022: F.1/3] -/
 def inverse? (own : Curve) (p : Nat) (y : Interval) : Option Interval := do
+  -- [ICC.1:2022: F.1/6]
   let y := clip 0 1 p y
   match own with
+  -- [ICC.1:2022: F.1/2]
   | .power exponent => guard (0 < exponent); raised p y (1 / exponent)
   | .sampled values =>
+    -- [ICC.1:2022: F.1/1; F.2/9, 10; F.3/14, 15]
     let isRising ← risesOf? values
+    -- [ICC.1:2022: F.1/4, 5]
     return (sampledInverse p values isRising y.low).hull (sampledInverse p values isRising y.high)
   | .formula g a b c d e f =>
     guard (g ≠ 0 && a ≠ 0)

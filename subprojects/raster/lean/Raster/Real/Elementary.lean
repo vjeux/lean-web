@@ -382,7 +382,7 @@ def exp (p : Nat) (x : Interval) : Option Interval := x.risingBounds (Real.exp p
 /-- Bounds of `2ˣ`. -/
 def exp2 (p : Nat) (x : Interval) : Option Interval := x.risingBounds (Real.exp2 p)
 
-/-- Bounds of `ln x`, for positive numbers. -/
+/-- Bounds of `ln x`, for positive numbers. [H.273: 5.4/9] -/
 def ln (p : Nat) (x : Interval) : Option Interval := x.risingBounds (Real.ln p)
 
 /-- Bounds of `log₂ x`, for positive numbers. -/
@@ -391,7 +391,7 @@ def log2 (p : Nat) (x : Interval) : Option Interval := x.risingBounds (Real.log2
 /-- Bounds of `xʸ = 2^(y log₂ x)`, for a positive `x`. -/
 def pow (p : Nat) (x y : Interval) : Option Interval := do ((← x.log2 p).mul y).exp2 p
 
-/-- Bounds of `√x`, for numbers that are not negative. -/
+/-- Bounds of `√x`, for numbers that are not negative. [H.273: 5.4/13] -/
 def sqrt (p : Nat) (x : Interval) : Option Interval := x.risingBounds (Real.sqrt p)
 
 /-- spec 065 FR5: the root of every square in the interval is between the bounds. -/

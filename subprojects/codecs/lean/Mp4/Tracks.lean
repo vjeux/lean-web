@@ -243,6 +243,7 @@ def samplesOf (all : List Box) (data : ByteArray) (most : Nat) (hides : Bool := 
   let durations ← durationsOf all data sizes.size
   let offsets ← offsetsOf all data sizes.size
   let chunks ← chunkPlacesOf all data
+  -- [brands/requirement-6]
   let runs ← chunkRunsOf all data
   let places ← orWrong "stsc" do placesOf ((← chunksOf chunks.size runs).zip chunks) sizes
   let sync ← syncOf all data

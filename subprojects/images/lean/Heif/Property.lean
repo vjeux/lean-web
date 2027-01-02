@@ -170,9 +170,14 @@ def of (box : Box) (data : ByteArray) : Property :=
   | "irot" => read ImageRotation fun own => rotation (own.get ImageRotation.angle)
   | "imir" => read ImageMirror fun own => mirror (own.get ImageMirror.axis)
   | "lsel" => read LayerSelectorProperty fun own => layer (own.get LayerSelectorProperty.layer_id)
+  -- [operating-point-selector-property-definition/data-1; operating-point-selector-property-syntax/data-1]
   | "a1op" => read OperatingPointSelectorProperty fun own => operatingPoint (own.get OperatingPointSelectorProperty.op_index)
+  -- [layered-image-indexing-property-definition/data-1; layered-image-indexing-property-syntax/data-1]
   | "a1lx" => read AV1LayeredImageIndexingProperty fun own => layerSizes (numbers (own.get AV1LayeredImageIndexingProperty.layer_size))
+  -- [av1codecconfigurationbox-definition/data-1]
+  -- [av1-item-configuration-property/data-1]
   | "av1C" => read AV1CodecConfigurationBox fun own =>
+    -- [av1codecconfigurationbox-syntax/data-1]
     let own := (own.get AV1CodecConfigurationBox.av1Config).fields
     configuration {
       bitDepth := if own.get AV1CodecConfigurationRecord.high_bitdepth = 0 then 8 else if own.get AV1CodecConfigurationRecord.twelve_bit = 0 then 10 else 12
@@ -224,6 +229,7 @@ def nclx? (all : List Owned) : Option Nclx := first all fun | .colors own => som
 def profile? (all : List Owned) : Option ByteArray := first all fun | .profile icc => some icc | _ => none
 def channels? (all : List Owned) : Option (List ChannelInformation) := first all fun | .channels own => some own | _ => none
 def auxiliary? (all : List Owned) : Option ByteArray := first all fun | .auxiliary own => some own | _ => none
+/-- [av1codecconfigurationbox-definition/data-1] -/
 def configuration? (all : List Owned) : Option Configuration := first all fun | .configuration own => some own | _ => none
 def operatingPoint? (all : List Owned) : Option Nat := first all fun | .operatingPoint n => some n | _ => none
 def layer? (all : List Owned) : Option Nat := first all fun | .layer n => some n | _ => none

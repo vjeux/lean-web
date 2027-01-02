@@ -648,7 +648,7 @@
   profileSequenceDescTag An array of descriptions of the profile sequence
 6.3.4.1/8 Raster.Icc.Profile.way?
   The single AToB0Tag may contain any of the four possible rendering
-6.3.4.1/9 Raster.Icc.Profile.way?
+6.3.4.1/9 Raster.Icc.Header.of
   The rendering intent used is indicated in the header of the profile.
 6.3.4.1/10 Raster.Icc.Profile.stepsOf?
   The AToB0Tag represents a device model described in 6.5.7 or 6.5.8.
@@ -1162,7 +1162,7 @@
   The byte stream is given below.
 6.5.3/3 head
   Byte Offset Content Encoded as...
-6.5.3/4 Raster.Icc.Curve.read?
+6.5.3/4 Raster.Icc.Curve.read?, Raster.Icc.Profile.problemsOfTypes
   0..3 ‘curv’ (63757276h) type signature 4..7 reserved, must be set to
 6.5.3/5 Raster.Icc.Curve.read?
   ending with the entry count-1.
@@ -1188,11 +1188,11 @@
   Byte Offset Content Encoded as... 0..3 ‘mft2’ (6D667432h)
 6.5.7/6 Raster.Icc.Element.older?
   with 2-byte precision] type signature
-6.5.7/7 Raster.Icc.Element.older?
+6.5.7/7 Raster.Icc.Element.older?, Raster.Icc.Profile.problemsOfTypes
   4..7 reserved, must be set to 0 8 Number of Input Channels uInt8Number 9
 6.5.7/8 Raster.Icc.Element.older?
   each side)
-6.5.7/9 Raster.Icc.Element.older?
+6.5.7/9 Raster.Icc.Element.older?, Raster.Icc.Profile.problemsOfContents
   11 Reserved for padding (required to be 00h) 12..15 Encoded e00 parameter
 6.5.7/10 reader
   The input, output, and grid tables contained in a lut16Type each embodies
@@ -1202,7 +1202,7 @@
   The first entry is located at 0.0, the last entry at 65535.0, and
 6.5.7/13 Raster.Icc.Curve.sampledAt
   For the input and output tables, M is the number of entries in the table.
-6.5.7/14 Raster.Icc.Curve.sampledAt
+6.5.7/14 Raster.Icc.Element.interpolated
   For the CLUT, M is the number of grid points along each dimension.
 6.5.7/15 Raster.Icc.Curve.sampledAt
   Note that since the incre- ment of 65535.0/(M-1) is not necessarily an
@@ -1310,11 +1310,11 @@
   Byte Offset Content Encoded as... 0..3 ‘mft1’ (6D667431h)
 6.5.8/6 Raster.Icc.Element.older?
   with 1-byte precision] type signature
-6.5.8/7 Raster.Icc.Element.older?
+6.5.8/7 Raster.Icc.Element.older?, Raster.Icc.Profile.problemsOfTypes
   4..7 reserved, must be set to 0 8 Number of Input Channels uInt8Number 9
 6.5.8/8 Raster.Icc.Element.older?
   each side)
-6.5.8/9 Raster.Icc.Element.older?
+6.5.8/9 Raster.Icc.Element.older?, Raster.Icc.Profile.problemsOfContents
   11 Reserved for padding (fill with 00h) 12..15 Encoded e00 parameter
 6.5.8/10 reader
   The input, output, and grid tables contained in a lut8Type each embodies
@@ -1322,9 +1322,9 @@
   The domain of each of these tables is defined to consist of all real
 6.5.8/12 Raster.Icc.Curve.sampledAt
   The first entry is located at 0.0, the last entry at 255.0, and
-6.5.8/13 Raster.Icc.Curve.sampledAt
+6.5.8/13 Raster.Icc.Element.older?
   For the input and output tables, M is 256.
-6.5.8/14 Raster.Icc.Curve.sampledAt
+6.5.8/14 Raster.Icc.Element.interpolated
   For the CLUT, M is the num- ber of grid points along each dimension.
 6.5.8/15 Raster.Icc.Curve.sampledAt
   Note that since the increment of 255.0/(M-1) is not necessarily an
@@ -1438,7 +1438,7 @@
   If this field is 0, device coordinates are not provided.
 6.5.11/7 Raster.Icc.Profile.placeOf?
   The PCS rep- resentation corresponds to the header’s PCS field.
-6.5.11/8 Raster.Icc.Profile.placeOf?
+6.5.11/8 Raster.Icc.Profile.named?
   The PCS representation is always provided.
 6.5.11/9 Raster.Icc.Profile.named?
   Color names are fixed-length, 32-byte fields including null termination.
@@ -1446,9 +1446,9 @@
   In order to maintain maximum portability, it is strongly recommended that
 6.5.11/11 out it asks something of authors, and nothing of who reads what they make
   The namedColorType should no longer be used.
-6.5.11/12 Raster.Icc.Profile.named?
+6.5.11/12 Raster.Icc.Profile.named?, Raster.Icc.Profile.problemsOfTypes
   Byte Offset Content Encoded as... 0..3 ‘ncl2’ (6E636C32h) type
-6.5.11/13 Raster.Icc.Profile.named?
+6.5.11/13 out nothing that a browser or Node does reaches it
   reserved for ICC use)
 6.5.11/14 Raster.Icc.Profile.named?
   12..15 count of named colors uInt32Number 16..19 number of device
@@ -1470,7 +1470,7 @@
   116..121 first named color’s PCS coordinates.
 6.5.11/23 Raster.Icc.Profile.placeOf?
   The uInt16Number[] encoding is the same as the encodings for the PCS
-6.5.11/24 Raster.Icc.Profile.placeOf?
+6.5.11/24 Raster.Icc.Profile.named?
   The number of coordinates is consistent with the header’s PCS.
 6.5.11/25 Raster.Icc.Profile.named?
   122..y first named color’s device coordinates.
@@ -1488,11 +1488,11 @@
   The number of values is deter- mined from the size of the tag.
 6.5.14/3 head
   Byte Offset Content
-6.5.14/4 Raster.Icc.Profile.adaptation?
+6.5.14/4 Raster.Icc.Profile.adaptation?, Raster.Icc.Profile.problemsOfTypes
   0..3 ‘sf32’ (73663332h) type signature 4..7 reserved, must be set to
 6.5.26/1 Raster.Icc.Profile.point?
   The XYZType contains an array of three encoded values for the XYZ
-6.5.26/2 Raster.Icc.Profile.point?
+6.5.26/2 Raster.Icc.Profile.problemsOfContents
   The number of sets of values is determined from the size of the tag.
 6.5.26/3 head
   The byte stream is given below.
@@ -1764,11 +1764,11 @@ B.4/4 reader
   Given that there are only 15 supported APP markers, there is a chance of
 B.4/5 Images.Jpeg.Files.joined, Images.Jpeg.Files.isOfProfile
   ICC tags are thus identified by beginning the data with a special null
-B.4/6 Images.Jpeg.Files.joined, Images.Jpeg.Files.isOfProfile
+B.4/6 reader
   The length field of a JPEG marker is only two bytes long; the length of
-B.4/7 Images.Jpeg.Files.joined, Images.Jpeg.Files.isOfProfile
+B.4/7 reader
   Hence, the values 0 and 1 are not legal lengths.
-B.4/8 Images.Jpeg.Files.joined, Images.Jpeg.Files.isOfProfile
+B.4/8 reader
   This would limit maximum data length to 65533.
 B.4/9 reader
   The identification sequence would lower this even further.

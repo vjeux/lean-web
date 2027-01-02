@@ -22,18 +22,28 @@ open Real (Interval)
 def d65 : Chromaticity := ⟨3127 / 10000, 3290 / 10000⟩
 def illuminantC : Chromaticity := ⟨310 / 1000, 316 / 1000⟩
 
-/-- The chromaticities for a number (Table 2): none for 2, which says nothing, and for those that are reserved. [H.264: E.2.1/30/1 to 3] -/
+/-- The chromaticities for a number (Table 2): none for 2, which says nothing, and for those that are reserved. [H.264: E.2.1/30/1 to 3] [H.273: 8.1/2] -/
 def Primaries.ofCode? (number : Nat) : Option Primaries := match number with
+  -- [H.273: 8.1/4]
   | 1 => some { white := d65, green := ⟨300 / 1000, 600 / 1000⟩, blue := ⟨150 / 1000, 60 / 1000⟩, red := ⟨640 / 1000, 330 / 1000⟩ }
+  -- [H.273: 8.1/4]
   | 4 => some { white := illuminantC, green := ⟨21 / 100, 71 / 100⟩, blue := ⟨14 / 100, 8 / 100⟩, red := ⟨67 / 100, 33 / 100⟩ }
+  -- [H.273: 8.1/4]
   | 5 => some { white := d65, green := ⟨29 / 100, 60 / 100⟩, blue := ⟨15 / 100, 6 / 100⟩, red := ⟨64 / 100, 33 / 100⟩ }
+  -- [H.273: 8.1/4]
   | 6 | 7 => some { white := d65, green := ⟨310 / 1000, 595 / 1000⟩, blue := ⟨155 / 1000, 70 / 1000⟩, red := ⟨630 / 1000, 340 / 1000⟩ }
+  -- [H.273: 8.1/4]
   | 8 => some { white := illuminantC, green := ⟨243 / 1000, 692 / 1000⟩, blue := ⟨145 / 1000, 49 / 1000⟩, red := ⟨681 / 1000, 319 / 1000⟩ }
+  -- [H.273: 8.1/5]
   | 9 => some { white := d65, green := ⟨170 / 1000, 797 / 1000⟩, blue := ⟨131 / 1000, 46 / 1000⟩, red := ⟨708 / 1000, 292 / 1000⟩ }
   -- X, Y and Z of CIE 1931 themselves.
+  -- [H.273: 8.1/5]
   | 10 => some { white := ⟨1 / 3, 1 / 3⟩, green := ⟨0, 1⟩, blue := ⟨0, 0⟩, red := ⟨1, 0⟩ }
+  -- [H.273: 8.1/5]
   | 11 => some { white := ⟨314 / 1000, 351 / 1000⟩, green := ⟨265 / 1000, 690 / 1000⟩, blue := ⟨150 / 1000, 60 / 1000⟩, red := ⟨680 / 1000, 320 / 1000⟩ }
+  -- [H.273: 8.1/5]
   | 12 => some { white := d65, green := ⟨265 / 1000, 690 / 1000⟩, blue := ⟨150 / 1000, 60 / 1000⟩, red := ⟨680 / 1000, 320 / 1000⟩ }
+  -- [H.273: 8.1/5]
   | 22 => some { white := d65, green := ⟨295 / 1000, 605 / 1000⟩, blue := ⟨155 / 1000, 77 / 1000⟩, red := ⟨630 / 1000, 340 / 1000⟩ }
   | _ => none
 
@@ -105,16 +115,19 @@ def toXyz? (p : Primaries) : Option Matrix3 := do
   let ((a, b', c), (d, e, f), (g', h, i)) := plain.rows
   return ⟨((r * a, g * b', b * c), (r * d, g * e, b * f), (r * g', g * h, b * i))⟩
 
-/-- The matrix that ICC.1:2022 recommends for one white in the place of another one (Annex E.3, equation E.1). -/
+/-- The matrix that ICC.1:2022 recommends for one white in the place of another one (Annex E.3, equation E.1). [ICC.1:2022: E.3/3; ICC.1:2001-04: E.1.2/4, 5] -/
 def bradford : Matrix3 := ⟨((8951 / 10000, 2664 / 10000, -1614 / 10000), (-7502 / 10000, 17135 / 10000, 367 / 10000), (389 / 10000, -685 / 10000, 10296 / 10000))⟩
 
 /-- X, Y and Z that look under one white as others do under another one (equation E.2): the same when the two are the same. -/
 def adapted? (from_ to : Chromaticity) : Option Matrix3 := do
   if from_ = to then return ⟨((1, 0, 0), (0, 1, 0), (0, 0, 1))⟩
   guard (from_.y ≠ 0 && to.y ≠ 0)
+  -- [ICC.1:2022: E.3/2, 7; ICC.1:2001-04: 6.4.11/9; E.1.2/10, 11]
   let cone (c : Chromaticity) : Rat × Rat × Rat := let (x, y, z) := pointOf c; bradford.apply (x / y, 1, z / y)
+  -- [ICC.1:2022: E.3/8]
   let (a, b) := (cone from_, cone to)
   guard (a.1 ≠ 0 && a.2.1 ≠ 0 && a.2.2 ≠ 0)
+  -- [ICC.1:2022: E.2/8, 10; E.3/1, 4, 5; ICC.1:2001-04: 6.4.11/8, 10, 11; E.1.2/6 to 8]
   return (← bradford.inverse?).times (Matrix3.times ⟨((b.1 / a.1, 0, 0), (0, b.2.1 / a.2.1, 0), (0, 0, b.2.2 / a.2.2))⟩ bradford)
 
 /-- From light of one set of primaries to light of another. White stays white: `adapted?` changes the whites if they are not the same. -/
@@ -145,18 +158,31 @@ deriving Repr, DecidableEq, Inhabited
 /-- The function for a number (Table 3): none for 2, which says nothing, and for those that are reserved. The number 13 has two, and the one for all other matrices than 0 goes below 0.
 [H.264: E.2.1/31; E.2.1/41/1, 2] -/
 def Curve.ofCode? (number : Nat) (matrix : Nat := 0) : Option Curve := match number with
+  -- [H.273: 8.2/8, 9]
   | 1 | 6 | 14 | 15 => some (.line (45 / 10) (45 / 100))
+  -- [H.273: 8.2/8]
   | 4 => some (.power (22 / 10))
+  -- [H.273: 8.2/8]
   | 5 => some (.power (28 / 10))
+  -- [H.273: 8.2/8]
   | 7 => some (.line 4 (45 / 100))
+  -- [H.273: 8.2/8]
   | 8 => some (.power 1)
+  -- [H.273: 8.2/8]
   | 9 => some (.logarithm 2)
+  -- [H.273: 8.2/8]
   | 10 => some (.logarithm (25 / 10))
+  -- [H.273: 8.2/8]
   | 11 => some (.line (45 / 10) (45 / 100) true)
+  -- [H.273: 8.2/8]
   | 12 => some (.extended (45 / 10) (45 / 100))
+  -- [H.273: 8.2/8]
   | 13 => some (.line (1292 / 100) (10 / 24) (matrix != 0))
+  -- [H.273: 8.2/9]
   | 16 => some .quantizer
+  -- [H.273: 8.2/9]
   | 17 => some (.power (26 / 10) (5237 / 4800))
+  -- [H.273: 8.2/9]
   | 18 => some .hybrid
   | _ => none
 
@@ -177,7 +203,7 @@ def quantizerN : Rat := 1305 / 8192
 end Curve
 
 /-- `α` of the line and the power that meet at a number `β` with one value and one slope (8.2). The slopes are the same when `slope = α * exponent * β ^ (exponent - 1)`, and the values when
-`slope * β = α * β ^ exponent - (α - 1)`; the two together say `α = 1 + slope * (1 ÷ exponent - 1) * β`, which for the numbers 1, 6, 14 and 15 is `1 + 5.5 * β`. -/
+`slope * β = α * β ^ exponent - (α - 1)`; the two together say `α = 1 + slope * (1 ÷ exponent - 1) * β`, which for the numbers 1, 6, 14 and 15 is `1 + 5.5 * β`. [H.273: 8.2/3] -/
 def Curve.alphaOf (p : Nat) (slope exponent : Rat) (beta : Interval) : Interval := (Interval.point 1).add ((Real.ofRat p (slope * (1 / exponent - 1))).mul beta)
 
 /-- A function with the numbers of its joint worked out, so that nobody does that again for each pixel. All that it gives is right to about so many binary digits behind the point. -/
@@ -203,6 +229,7 @@ def power (p : Nat) (x : Interval) (y : Rat) : Option Interval :=
 /-- Where a line and a power meet: `β` is where `slope * β ^ (1 - exponent) = α * exponent`. The left side is below the right one for all smaller numbers, so halving finds it. [H.264:
 E.2.1/32] -/
 def joint (p : Nat) (slope exponent : Rat) : Interval :=
+  -- [H.273: 8.2/3]
   let isBelow (b : Dyadic) : Option Bool := do ((Real.ofRat p slope).mul (← power p (.point b) (1 - exponent))).less ((Curve.alphaOf p slope exponent (.point b)).mul (Real.ofRat p exponent))
   let rec go : (fuel : Nat) → (low high : Dyadic) → Interval
     | 0, low, high => ⟨low, high⟩
@@ -237,29 +264,35 @@ def unbent (own : Coded) (slope exponent number : Rat) : Option Interval := do
   if (v.less ((Real.ofRat own.digits slope).mul own.beta)).getD true then return Real.ofRat own.digits (number / slope)
   power own.digits ((v.add (own.alpha.sub (.point 1))).div own.digits own.alpha) (1 / exponent)
 
-/-- The number for some light (Table 3): for `Lc` or `Lo`, whichever the text has for the function. None for light that it has no number for. -/
+/-- The number for some light (Table 3): for `Lc` or `Lo`, whichever the text has for the function. None for light that it has no number for. [H.273: 8.2/2] -/
 def number (own : Coded) (light : Rat) : Option Interval :=
   let p := own.digits
   let x := Real.ofRat p light
   match own.curve with
+  -- [H.273: 8.3/19]
   | .line slope exponent isOdd => if 0 ≤ light then own.bent slope exponent light else if isOdd then (own.bent slope exponent (-light)).map (·.neg) else none
   -- `-(α * (-4 * Lc) ^ 0.45 - (α - 1)) ÷ 4`; a quarter of the way to `β` it meets the line, which goes on until there.
+  -- [H.273: 8.3/19]
   | .extended slope exponent => if 0 ≤ light then own.bent slope exponent light else if light < -1 / 4 then none else (own.bent slope exponent (-4 * light)).map fun v => (v.div p (.point 4)).neg
+  -- [H.273: 8.2/9]
   | .power exponent scale => if light < 0 then none else power p (Real.ofRat p (light / scale)) (1 / exponent)
   | .logarithm divisor =>
     if light < 0 then none else if light = 0 then some (.point 0) else do
       -- The light from which on it isn't 0 is the one for which the sum is.
+      -- [H.273: 5.4/10]
       let v := (Interval.point 1).add (((← x.ln p).div p (← (Interval.point 10).ln p)).div p (Real.ofRat p divisor))
       return ⟨Real.greatest v.low 0, Real.greatest v.high 0⟩
   | .quantizer => if light < 0 then none else do
     let v ← power p x Curve.quantizerN
+    -- [H.273: 8.2/9]
     power p (((Real.ofRat p Curve.quantizerC1).add ((Real.ofRat p Curve.quantizerC2).mul v)).div p ((Interval.point 1).add ((Real.ofRat p Curve.quantizerC3).mul v))) Curve.quantizerM
   | .hybrid =>
     if light < 0 then none
     else if light ≤ 1 / 12 then (Real.ofRat p (3 * light)).sqrt p
+    -- [H.273: 8.2/9]
     else do return ((Real.ofRat p Curve.hybridA).mul (← (Real.ofRat p (12 * light - Curve.hybridB)).ln p)).add (Real.ofRat p Curve.hybridC)
 
-/-- The light for a number, which is what whoever shows a picture asks for: that of the display where the text has a display's function, and where it has a camera's what the camera saw. -/
+/-- The light for a number, which is what whoever shows a picture asks for: that of the display where the text has a display's function, and where it has a camera's what the camera saw. [H.273: 8.2/2] -/
 def light (own : Coded) (number : Rat) : Option Interval :=
   let p := own.digits
   let v := Real.ofRat p number
@@ -337,6 +370,7 @@ def light (own : Coding) (color : Rat × Rat × Rat) : Option Light := do
     | .line _ _ true => v
     | .extended _ _ => max (-1 / 4) v
     | _ => max 0 (min 1 v)
+  -- [H.273: 8.3/11, 12]
   let one (v : Rat) : Option Interval := own.curve.light (inside v)
   let v : Light := (← one color.1, ← one color.2.1, ← one color.2.2)
   let v ← if own.curve.curve = .hybrid then shownByHybrid p own.primaries (2 / 10) v else some v
@@ -355,7 +389,9 @@ def numbers (own : Coding) (light : Light) : Option Light := do
   let inside (x : Dyadic) : Rat := match own.curve.curve with
     | .line _ _ true => x.toRat
     | .extended _ _ => max (-1 / 4) (min (133 / 100) x.toRat)
+    -- [H.273: 8.3/20]
     | _ => max 0 (min 1 x.toRat)
+  -- [H.273: 8.3/15 to 17]
   let one (x : Interval) : Option Interval := if x.isPoint then own.curve.number (inside x.low) else do return ⟨(← own.curve.number (inside x.low)).low, (← own.curve.number (inside x.high)).high⟩
   return (← one v.1, ← one v.2.1, ← one v.2.2)
 
@@ -366,11 +402,17 @@ end Coding
 /-- Where the middle of the first sample of chroma is in a picture with a quarter as many of them, from the middle of the first pixel on: across and down, in pixels (Table 8). [H.264:
 E.2.1/213] -/
 def chromaPlace? (number : Nat) : Option (Rat × Rat) := match number with
+  -- [H.273: 8.7/8]
   | 0 => some (0, 1 / 2)
+  -- [H.273: 8.7/8]
   | 1 => some (1 / 2, 1 / 2)
+  -- [H.273: 8.7/8]
   | 2 => some (0, 0)
+  -- [H.273: 8.7/8]
   | 3 => some (1 / 2, 0)
+  -- [H.273: 8.7/8]
   | 4 => some (0, 1)
+  -- [H.273: 8.7/8]
   | 5 => some (1 / 2, 1)
   | _ => none
 

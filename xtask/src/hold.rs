@@ -406,6 +406,9 @@ fn called(name: &str, of: &str, first_page: &dyn Fn() -> Result<String>) -> Resu
         "pkcs3" => "PKCS #3".to_string(),
         "etsi-en-319122-1" => "EN 319 122-1".to_string(),
         "wtls" => "WAP-261-WTLS".to_string(),
+        "iso23008-12" => "ISO/IEC 23008-12".to_string(),
+        "icc" => "ICC.1:2022".to_string(),
+        "icc-v2" => "ICC.1:2001-04".to_string(),
         _ => {
             if let Some(number) = number("rfc") {
                 format!("RFC {number}")
@@ -419,6 +422,8 @@ fn called(name: &str, of: &str, first_page: &dyn Fn() -> Result<String>) -> Resu
                 version.map_or(format!("SEC {number}"), |own| format!("SEC {number} version {own}"))
             } else if let Some(number) = number("x") {
                 format!("X.{number}")
+            } else if let Some(number) = number("h") {
+                format!("H.{number}")
             } else {
                 let page = first_page()?;
                 let own = page
@@ -868,6 +873,9 @@ end Box
             ("sm3", "4.1", "sm3"),
             ("pkcs3", "4", "pkcs3"),
             ("etsi-en-319122-1", "5.2.1", "etsi-en-319122-1"),
+            ("icc", "10.16.2.2", "icc"),
+            ("icc-v2", "6.5.11", "icc-v2"),
+            ("h273", "8.3", "h273"),
             ("old-cipher", "2", "draft-author-old-cipher"),
         ] {
             let own = called(name, of, &page).unwrap();

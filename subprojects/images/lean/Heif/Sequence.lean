@@ -37,14 +37,17 @@ deriving Inhabited
 [ISO/IEC 14496-12: 8.5.2.1/3, 5, 17, 18, 20; 12.1.3.1/1; 12.1.3.3/8] -/
 def entry? (box : Box) (data : ByteArray) : Option Entry := do
   guard (box.payload + 78 ≤ box.stop)
+  -- [av1sampleentry-syntax/data-1]
   let fields ← VisualSampleEntry.read language data box.payload (box.payload + 78) { numbers := [("codingname", box.type), ("format", box.type)] }
   let behind := (box.inside data 78).all
   let auxi := (known? behind data "auxi" Gen.Iso23008_12.AuxiliaryTypeInfoBox).bind fun one => Gen.Iso23008_12.AuxiliaryTypeInfoBox.read language data one.payload one.stop
+  -- [av1sampleentry-syntax/data-1]
   let av1C := (first? behind "av1C").bind fun one => Mp4.Gen.Av1Isobmff.AV1CodecConfigurationBox.read language data one.payload one.stop
   return {
     type := box.type, width := fields.get VisualSampleEntry.width, height := fields.get VisualSampleEntry.height
     properties := behind.map fun one => { isEssential := false, type := one.type, own := .of one data }
     auxiliary := auxi.map (·.get Gen.Iso23008_12.AuxiliaryTypeInfoBox.aux_track_type)
+    -- [av1codecconfigurationbox-syntax/data-1]
     header := (av1C.map fun own => (own.get Mp4.Gen.Av1Isobmff.AV1CodecConfigurationBox.av1Config).fields.get Mp4.Gen.Av1Isobmff.AV1CodecConfigurationRecord.configOBUs).getD .empty }
 
 /-! ## Decoding a track -/
@@ -162,6 +165,7 @@ def output (own : Pictures) (sample : Nat) (frame : Codecs.Frame) (said? : Optio
   return {
     image := if l = whole then image else image.laid l
     colors := (nclx? entry.properties).elim (Nclx.known { primaries := frame.signals.primaries, transfer := frame.signals.transfer, «matrix» := frame.signals.matrix, isFull := frame.signals.isFull }) (·.known)
+    -- [av1codecconfigurationbox-semantics/requirement-14/1, 2]
     profile := profile? entry.properties, light := said? <|> light? entry.properties
     -- A track's shape goes before that of a pixel, as its size does (ISO/IEC 14496-12, 8.3.2.1, units 18, 23 and 24).
     aspect := own.orientation.aspect ((shape? own.track l.part.width l.part.height <|> aspect? entry.properties).getD (1, 1)), size? := (size? own.track).map fun (w, h) => own.orientation.size w h }
@@ -247,6 +251,7 @@ def open_ (file : ByteArray) (profile : Profile := .text) (limits : Limits := {}
   let items := source file profile limits
   let brands := (items.toOption.map (·.brands)).getD brands
   if !brands.has "avif" && !brands.has "avis" then throw .brand
+  -- [ISO/IEC 23008-12: 10.3.1.2/2]
   return { brands, around := { file }, items, movie := fullMovie? file all (limits.frames.getD (2 ^ 32)), profile, limits }
 
 namespace File
@@ -261,6 +266,7 @@ def pictures (f : File) (m : Movie) (own : Track) : Except NoTrack Pictures := d
   if let some why := own.noSamples then throw (.noSamples why)
   if own.samples.isEmpty then throw .noPictures
   if own.timescale = 0 then throw .wrong
+  -- [av1sampleentry-definition/data-1]
   let isKnown (one : Entry) : Bool := one.type = code "av01" && (configuration? one.properties).isSome
   let some orientation := (do Pictures.orientation? ((← own.matrix).then_ (← m.matrix))) | throw .wrong
   let out : Pictures := { track := own, entries := (own.entries.map fun box => (entry? box f.around.file).filter isKnown).toArray, orientation }

@@ -6,11 +6,6 @@ Written by `cargo xtask gen` from the text. Do not edit.
 
 namespace Raster.Icc.Gen.V4
 
-/-- The types of tags (10). -/
-def types : List String := [
-  "XYZ ", "chrm", "cicp", "clro", "clrt", "curv", "data", "dtim", "dict", "mft2", "mft1", "mAB ", "mBA ", "meas", "mluc", "mpet", "ncl2", "para",
-  "pseq", "psid", "rcs2", "sf32", "sig ", "text", "uf32", "ui16", "ui32", "ui64", "ui08", "view"]
-
 /-- The tags, each with the types that it can have (9.2). -/
 def tags : List (String × List String) := [
   ("A2B0", ["mft1", "mft2", "mAB "]), ("A2B1", ["mft1", "mft2", "mAB "]), ("A2B2", ["mft1", "mft2", "mAB "]), ("bXYZ", ["XYZ "]),
@@ -36,23 +31,6 @@ def spaces : List String := [
 /-- Platforms (7.2.10). -/
 def platforms : List String := [
   "APPL", "MSFT", "SGI ", "SUNW"]
-
-/-- What the colorimetry of a profile is of (9.2.21). -/
-def states : List String := [
-  "scoe", "sape", "fpce", "rhoc", "rpoc"]
-
-/-- Gamuts that a perceptual transform is made for (9.2.39). -/
-def gamuts : List String := [
-  "prmg"]
-
-/-- Kinds of devices (9.2.49). -/
-def technologies : List String := [
-  "fscn", "dcam", "rscn", "ijet", "twax", "epho", "esta", "dsub", "rpho", "fprn", "vidm", "vidc", "pjtv", "CRT ", "PMD ", "AMD ", "LCD ", "OLED",
-  "KPCD", "imgs", "grav", "offs", "silk", "flex", "mpfs", "mpfr", "dmpc", "dcpj"]
-
-/-- Ways to measure a density (10.21). -/
-def units : List String := [
-  "StaA", "StaE", "StaI", "StaT", "StaM", "DN  ", "DN P", "DNN ", "DNNP"]
 
 /-! Tags that a profile has to have, by the clauses that say so. -/
 

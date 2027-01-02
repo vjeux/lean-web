@@ -134,12 +134,15 @@ def adobe : ByteArray := ⟨#[0x41, 0x64, 0x6F, 0x62, 0x65, 0x00]⟩
 /-- The pieces of a profile in their order. Behind the identifier stand the number of a piece, from 1, and how many there are, by the ICC's own specification, which T.872 leads to but does not repeat (§6.5.2;
 `docs/open-points.md`). Where a piece has no such numbers, all of them follow each other as they are. -/
 def joined (pieces : List ByteArray) : Option ByteArray :=
+  -- [ICC.1:2001-04: B.4/12]
   let numbered := pieces.map fun p => (((p[0]?).getD 0).toNat, ((p[1]?).getD 0).toNat, p.extract 2 p.size)
+  -- [ICC.1:2001-04: B.4/13]
   let isCounted := numbered.all fun (i, count, _) => 1 ≤ i && i ≤ count && count = pieces.length
   let ordered := if isCounted then (numbered.mergeSort fun a b => a.1 ≤ b.1).map (·.2.2) else pieces
+  -- [ICC.1:2001-04: B.4/10]
   if pieces.isEmpty then none else some (ordered.foldl (· ++ ·) .empty)
 
-/-- Whether a segment has a piece of a profile. -/
+/-- Whether a segment has a piece of a profile. [ICC.1:2001-04: B.4/3, 5] -/
 def isOfProfile (segment : Marker × ByteArray) : Bool := segment.1 = .app 2 && begins segment.2 iccProfile
 
 /-- What the segments of a file say that stand in front of its first scan, in their order. An APP0 segment of another application is none of JFIF's (T.871 §6.5), and so is any other segment (T.872 §6.5.4). -/

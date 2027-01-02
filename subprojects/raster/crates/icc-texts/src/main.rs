@@ -63,20 +63,6 @@ const TEXTS: &[Text] = &[
             List { clause: "7.2.5", name: "classes", count: 7, says: "Classes of profiles" },
             List { clause: "7.2.6", name: "spaces", count: 25, says: "Color spaces of data" },
             List { clause: "7.2.10", name: "platforms", count: 4, says: "Platforms" },
-            List {
-                clause: "9.2.21",
-                name: "states",
-                count: 5,
-                says: "What the colorimetry of a profile is of",
-            },
-            List {
-                clause: "9.2.39",
-                name: "gamuts",
-                count: 1,
-                says: "Gamuts that a perceptual transform is made for",
-            },
-            List { clause: "9.2.49", name: "technologies", count: 28, says: "Kinds of devices" },
-            List { clause: "10.21", name: "units", count: 9, says: "Ways to measure a density" },
         ],
         required: &[
             ("8.2", "common"),
@@ -104,9 +90,6 @@ const TEXTS: &[Text] = &[
             List { clause: "6.1.4", name: "classes", count: 7, says: "Classes of profiles" },
             List { clause: "6.1.5", name: "spaces", count: 25, says: "Color spaces of data" },
             List { clause: "6.1.7", name: "platforms", count: 5, says: "Platforms" },
-            List { clause: "6.4.44", name: "technologies", count: 22, says: "Kinds of devices" },
-            List { clause: "6.5.6", name: "settings", count: 3, says: "Settings of a device" },
-            List { clause: "6.5.13", name: "units", count: 9, says: "Ways to measure a density" },
         ],
         required: &[
             ("6.3.1.1", "inputGray"),
@@ -251,13 +234,6 @@ fn lean(text: &Text, sections: &[Section]) -> Result<String> {
         text.title, text.name
     );
     let quoted = |all: &[String]| all.iter().map(|own| format!("\"{own}\"")).collect::<Vec<_>>();
-    let all: Vec<String> = types.values().cloned().collect();
-    write!(
-        out,
-        "\n/-- The types of tags ({}). -/\ndef types : List String := [{}]\n",
-        text.types,
-        lines(&quoted(&all))
-    )?;
     let mut tags: BTreeMap<&str, String> = BTreeMap::new();
     let mut rows = Vec::new();
     for own in below(text.tags) {
@@ -295,10 +271,6 @@ fn lean(text: &Text, sections: &[Section]) -> Result<String> {
         let words = words(find(list.clause)?);
         let all: Vec<String> =
             signatures(text.input, list.clause, &words)?.into_iter().map(|(own, _)| own).collect();
-        // The tag or the type itself comes first where the clause is one's own.
-        let is_own = list.clause.starts_with(&format!("{}.", text.tags))
-            || list.clause.starts_with(&format!("{}.", text.types));
-        let all = &all[usize::from(is_own)..];
         ensure!(
             all.len() == list.count,
             "{}: {} {}, and not {}",
@@ -313,7 +285,7 @@ fn lean(text: &Text, sections: &[Section]) -> Result<String> {
             list.says,
             list.clause,
             list.name,
-            lines(&quoted(all))
+            lines(&quoted(&all))
         )?;
     }
     write!(

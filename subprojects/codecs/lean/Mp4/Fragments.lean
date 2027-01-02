@@ -169,6 +169,8 @@ def fullMovie? (data : ByteArray) (all : List Box) (most : Nat) : Option Movie :
   if fragments.isEmpty then return own
   let extends_ := (((first? all "moov").bind fun box => first? (box.inside data).all "mvex").map fun box => (box.inside data).all).getD []
   let defaults := (ofType extends_ "trex").filterMap (·.defaults? data)
+  -- [brands/requirement-6]
+  -- [ISO/IEC 23008-12: 10.3.1.2/2]
   let grown : Array Growing := fragments.foldl (added data defaults most) (own.tracks.map Growing.of).toArray
   let said? := (read? extends_ data "mehd" MovieExtendsHeaderBox).map fun (box, fields) => (fields.get? MovieExtendsHeaderBox.fragment_duration).bind (durationOf (box.version data))
   let isOpen := own.duration.getD 0 = 0

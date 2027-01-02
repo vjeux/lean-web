@@ -48,6 +48,7 @@ structure Layout (e : Extent) (α : Type) where
 /-- The number in the `count` bytes from byte `i` on, the most significant one first. -/
 def bigEndian (data : ByteArray) (i : Nat) : (count : Nat) → Nat
   | 0 => 0
+  -- [ICC.1:2022: 3.1/10, 11; 4.10/1; 4.11/1; 4.12/1; 4.13/1; 7.1.2/5; ICC.1:2001-04: 4.3/1; 4.4/1; 5.3.6/1; 5.3.7/1; 5.3.8/1; 5.3.9/1; 6/14]
   | count + 1 => 256 * bigEndian data i count + data[i + count]!.toNat
 
 /-- The `count` bytes of a number, the most significant one first. -/

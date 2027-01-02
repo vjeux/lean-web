@@ -224,7 +224,7 @@ subsample-encryption-illustration/prose-2 reader
   #65810d2bb83b6f0e
 codecsparam/prose-1 head
   #0a10d3072fb2da41
-codecsparam/data-1 Codecs.Av1.Parameter.write, Codecs.Av1.Parameter.read
+codecsparam/data-1 Codecs.Av1.Parameter.write, Codecs.Av1.Parameter.optional, Codecs.Av1.Parameter.read
   #048a2fc2999ad4ac
 codecsparam/prose-2 Codecs.Av1.Parameter.twoDigits, Codecs.Av1.Parameter.number?
   #7202ecb413cb3a19

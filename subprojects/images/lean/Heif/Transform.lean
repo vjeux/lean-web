@@ -92,8 +92,11 @@ def Program.isValid (own : Program) (inputs : Nat) : Bool := !own.tokens.isEmpty
 def read (body : ByteArray) (inputs : Nat) : Except Wrong Program := do
   -- What stands behind the version may be another one's.
   if (body[0]?.getD 0).toNat / 64 != 0 && 0 < body.size then throw .unknown
+  -- [sample-transform-syntax/data-1/1, 2]
   let some own := SampleTransform.read (.of classes) body 0 body.size | throw .invalid
+  -- [sample-transform-syntax/data-1/2, 3, 5]
   let some tokens := (own.get SampleTransform.i).mapM fun one => Token.of (one.get SampleTransform.token) (one.get SampleTransform.constant) | throw .unknown
+  -- [sample-transform-syntax/data-1/1]
   let program : Program := { bits := 8 * 2 ^ own.get SampleTransform.bit_depth, tokens }
   if program.isValid inputs then return program else throw .invalid
 
@@ -139,11 +142,13 @@ def run (bits : Nat) (sample : Nat → Int) : List Token → List Int → List I
   | [], stack => stack
   | .constant n :: more, stack => run bits sample more (n :: stack)
   | .sample i :: more, stack => run bits sample more (sample i :: stack)
+  -- [sample-transform-syntax/data-1/4, 7]
   | .unary own :: more, a :: stack => run bits sample more (own.of bits a :: stack)
+  -- [sample-transform-syntax/data-1/6, 7]
   | .binary own :: more, b :: a :: stack => run bits sample more (own.of bits a b :: stack)
   | _, stack => stack
 
-/-- What an expression gives for a place. -/
+/-- What an expression gives for a place. [sample-transform-syntax/data-1/8] -/
 def Program.at_ (own : Program) (sample : Nat → Int) : Int := (run own.bits sample own.tokens []).headD 0
 
 /-- spec 066 FR5: the check before is enough: a valid expression has each operand where it needs it, and leaves as many numbers as `height?` says. -/

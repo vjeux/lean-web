@@ -178,7 +178,7 @@ def properties? (s : Source) (item : Nat) : Option (List Owned) :=
   let isKnown (one : Owned) : Bool := one.own != .other && (s.profile.known ++ s.profile.changes).contains (characters one.type)
   if all.any fun one => one.isEssential && !isKnown one then none else some (all.filter isKnown)
 
-/-- What the texts ask of the properties of an item: at most one of a kind (6.5), but two of the colors, a profile and numbers (6.5.5.1), and any number of places of the camera (6.5.39.1). -/
+/-- What the texts ask of the properties of an item: at most one of a kind (6.5), but two of the colors, a profile and numbers (6.5.5.1), and any number of places of the camera (6.5.39.1). [av1-item-configuration-property/data-1; layered-image-indexing-property-definition/data-1; operating-point-selector-property-definition/data-1] -/
 def areDistinct (all : List Owned) : Bool := ((all.filter (·.type != code "cmex")).map fun one => (one.type, one.own matches .profile _)).Nodup
 
 /-- How an image lies by its properties, one after the other as the item has them (6.3). Of those that are not essential any set can be applied; here it is all of them. Nothing else turns an image: what
@@ -267,6 +267,7 @@ def reconstructed (s : Source) : (steps : Nat) → (item : Nat) → List Owned �
     let type := s.typeOf item
     if type == "av01" then
       -- Without its configuration no decoder starts (6.5.2).
+      -- [av1-item-configuration-property/data-1]
       if (configuration? all).isNone then throw (.wrong item)
       let frame ← frame? s item all (← bytes s item)
       -- Where chroma is, by the property if there is one, and else as the frame says it.

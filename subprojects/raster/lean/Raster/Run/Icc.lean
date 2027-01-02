@@ -40,6 +40,7 @@ def profileAnswer (data : ByteArray) (other? : Option ByteArray) (request : Json
   let isHashed ← request.getD "hashed" Json.bool? false
   let digits := 60
   let one (color : List Nat) : Option (List Interval) := do
+    -- [ICC.1:2022: 6.5/2]
     let color : List Rat := color.map fun (n : Nat) => (n : Rat) / most
     match other? with
     | some other => convert? own (← Profile.read? other) intent color digits

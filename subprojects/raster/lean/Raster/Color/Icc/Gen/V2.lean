@@ -6,11 +6,6 @@ Written by `cargo xtask gen` from the text. Do not edit.
 
 namespace Raster.Icc.Gen.V2
 
-/-- The types of tags (6.5). -/
-def types : List String := [
-  "XYZ ", "chrm", "crdi", "curv", "data", "dtim", "devs", "mft2", "mft1", "meas", "ncl2", "ncol", "pseq", "rcs2", "sf32", "scrn", "sig ", "desc",
-  "text", "uf32", "ui16", "ui32", "ui64", "ui08", "bfd ", "view"]
-
 /-- The tags, each with the types that it can have (6.4). -/
 def tags : List (String × List String) := [
   ("A2B0", ["mft1", "mft2"]), ("A2B1", ["mft1", "mft2"]), ("A2B2", ["mft1", "mft2"]), ("bXYZ", ["XYZ "]), ("bTRC", ["curv"]),
@@ -34,19 +29,6 @@ def spaces : List String := [
 /-- Platforms (6.1.7). -/
 def platforms : List String := [
   "APPL", "MSFT", "SGI ", "SUNW", "TGNT"]
-
-/-- Kinds of devices (6.4.44). -/
-def technologies : List String := [
-  "fscn", "dcam", "rscn", "ijet", "twax", "epho", "esta", "dsub", "rpho", "fprn", "vidm", "vidc", "pjtv", "CRT ", "PMD ", "AMD ", "KPCD", "imgs",
-  "grav", "offs", "silk", "flex"]
-
-/-- Settings of a device (6.5.6). -/
-def settings : List String := [
-  "rsln", "mtyp", "hftn"]
-
-/-- Ways to measure a density (6.5.13). -/
-def units : List String := [
-  "StaA", "StaE", "StaI", "StaT", "StaM", "DN  ", "DN P", "DNN ", "DNNP"]
 
 /-! Tags that a profile has to have, by the clauses that say so. -/
 
