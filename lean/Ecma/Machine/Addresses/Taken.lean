@@ -292,7 +292,7 @@ theorem take_of_collect (h : collect home σ roots chosen = some (registries, σ
 
 /-- spec 013 FR5: after a collection nothing leads out of what is there for the agent, but by an [[UnregisterToken]]. -/
 theorem shut_after {agent : Ref} (hM : CellLaws M) (h : collect home σ roots chosen = some (registries, σ')) (hc : Collectable home σ roots chosen agent) :
-    Shut hidden (Around home σ roots (NotChosen chosen)) σ' := fun {r x} hr hx t ht => by
+    Shut afterwards (Around home σ roots (NotChosen chosen)) σ' := fun {r x} hr hx t ht => by
   obtain ⟨t', _, hσ', _⟩ := take_of_collect h
   obtain ⟨hf, he, hp, hb, hs⟩ := collect_cuts_off h hc.well hc.near hr
   obtain ⟨xf, xe, _, _, _⟩ := parts_of_cell hx
@@ -305,11 +305,11 @@ theorem shut_after {agent : Ref} (hM : CellLaws M) (h : collect home σ roots ch
     obtain ⟨hq, hn⟩ := List.mem_filter.1 hq
     have hv := field_of_mem once hq
     refine hf f (fun e => ?_) t (by rw [hv]; exact ht)
-    rw [show hidden f = true from by rw [e]; rfl] at hn; cases hn
+    rw [show afterwards.hides f = true from by rw [e]; rfl] at hn; cases hn
   · rw [xe] at hv; exact he v hv t ht
   · rw [e₁, cp] at hq; exact hp q hq t ht
   · rw [e₂, cb] at hq; exact hb q hq t ht
-  · obtain ⟨g, hg, ht⟩ := List.mem_flatMap.1 ht
+  · obtain ⟨g, hg, ht⟩ := List.mem_flatMap.1 (View.stillIn_sub ht)
     rw [e₃, cs] at hg; exact hs g hg t ht
 
 /-- What waits in a cell stays as it is. -/
@@ -393,7 +393,7 @@ variable [Holds H.State]
 theorem shut_there (hM : CellLaws M) {registries : List Ref} {σ' : M.Store} (h : collect home c.store (roots fs c.context c.agent ++ Val.refsOfList (M.elems c.store held)) (M.elems c.store chosen) = some (registries, σ'))
     (hc : Collectable home c.store (roots fs c.context c.agent ++ Val.refsOfList (M.elems c.store held)) (M.elems c.store chosen) c.agent)
     (at_ : AboutToTake c L dst fs home held chosen list) :
-    Shut hidden (fun r => There c fs home held chosen r ∨ r = list) (M.setElems σ' list (M.elems σ' list ++ registries.map .obj)) := by
+    Shut afterwards (fun r => There c fs home held chosen r ∨ r = list) (M.setElems σ' list (M.elems σ' list ++ registries.map .obj)) := by
   obtain ⟨t, ht, hσ', hr⟩ := take_of_collect h
   have less : HoldsLess c.store σ' := hσ' ▸ holdsLess_take _ _
   have else_ : SameElse c.store σ' := hσ' ▸ sameElse_take hM _ _
@@ -419,22 +419,15 @@ theorem shut_there (hM : CellLaws M) {registries : List Ref} {σ' : M.Store} (h 
       rw [hσ']; exact none_take (absent_not_taken ht) _ _ nf
     simp only [Cell.leads, hf, nf', e₁, zp, np, e₂, zb, nb, e₃, zs, ns, followed, List.filter_nil] at hs
     rw [show Holds.refs ([] : List (Name × Value M)) = [] from rfl, List.nil_append] at hs
-    simp only [Holds.refs, allRefs, List.flatMap_nil, List.append_nil] at hs
+    simp only [Holds.refs, View.stillIn, List.flatMap_nil, List.append_nil] at hs
     obtain ⟨v, hv, hs⟩ := List.mem_flatMap.1 hs
     exact .inl (inList v hv s hs)
   · next hne => exact .inl (shut_after hM h hc (hr'.resolve_right hne) hx s hs)
 
-theorem local_of_mem {n : Nat} {v : Value M} (h : v ∈ L.toList.drop n) : ∃ i, n ≤ i ∧ local? L i = v := by
-  obtain ⟨j, hj⟩ := List.mem_iff_getElem?.1 h
-  rw [List.getElem?_drop] at hj
-  refine ⟨n + j, Nat.le_add_right _ _, ?_⟩
-  unfold local?
-  rw [nth_eq, List.getD_eq_getElem?_getD, hj]; rfl
-
 /-- A configuration `d` that a run comes to after the collection that ended in `c'` has nothing of `o`. -/
 structure IsGone (o : Ref) (c' d : Config M H) : Prop where
-  /-- No activation has it in a local that is still read. The algorithm that collects has the garbage in its first four locals until it returns, and reads none of them any more (`readsFrom`). -/
-  frames : ∀ f ∈ d.frames, o ∉ still f
+  /-- No activation has it in a local that is still read. The algorithm that collects has the garbage in its first four locals until it returns, and reads none of them any more (`afterwards`). -/
+  frames : ∀ f ∈ d.frames, o ∉ afterwards.still f
   context : o ∉ d.context
   agent : o ≠ d.agent
   host : o ∉ Holds.refs d.host
@@ -442,8 +435,7 @@ structure IsGone (o : Ref) (c' d : Config M H) : Prop where
   cell : cellAt d.store o = cellAt c'.store o
 
 /-- So no other activation has it in any local. -/
-theorem IsGone.not_in {o : Ref} {d : Config M H} (h : IsGone o c' d) {f : Frame M.toSorts} (hf : f ∈ d.frames) (hn : isAsking f = false) : o ∉ f.refs :=
-  refs_still hn ▸ h.frames f hf
+theorem IsGone.not_in {o : Ref} {d : Config M H} (h : IsGone o c' d) {f : Frame M.toSorts} (hf : f ∈ d.frames) (hn : isAsking f = false) : o ∉ f.refs := fun ho => h.frames f hf (refs_still hn ho)
 
 /-- spec 013 FR5 (§9.9.2, §9.9.3): **after a collection no run gets to what was out of reach.** `c` is a configuration in which `#collectGarbage` is about to take what was chosen, and `c'` the one after
 that step. However the run goes on from there, nothing in it has a cell `o` that was not there for the agent (`IsGone`).
@@ -457,10 +449,10 @@ theorem never_again (hM : CellLaws M) (hA : AnswersAdd M) (hP : Keeps P) (hH : R
     (hc : Collectable home c.store (roots fs c.context c.agent ++ Val.refsOfList (M.elems c.store held)) (M.elems c.store chosen) c.agent)
     {x : Option H.Choice} (h : Step P H c x c') {cs : List H.Choice} {d : Config M H} (run : Reaches P H c' cs d)
     {o : Ref} (ho : Has c.store o) (out : ¬There c fs home held chosen o) (hne : o ≠ list) : IsGone o c' d := by
-  have quiet (r : Ref) : NoneAsks (M.suspended c.store r) := (reaches_fine hP hH before (rest.fine hM hA) fun _ _ => hJ rest).1.good.2.2 r (.inl trivial)
+  have quiet (r : Ref) : NoneAsks (M.suspended c.store r) := (reaches_fine rfl hP hH before (rest.fine hM hA) fun _ _ => hJ rest).1.good.2.2.1 r (.inl trivial)
   have calm : ∀ cs e, Reaches P H c' cs e → Reach.IsCalm P e := fun _ _ after => hJ rest (reaches_append before (.step h after))
   obtain ⟨registries, σ', hcol, rfl⟩ := taking none_ hl at_.frames at_.one at_.three at_.four at_.home h
-  have shut : Shut hidden (fun r => There c fs home held chosen r ∨ r = list) (M.setElems σ' list (M.elems σ' list ++ registries.map .obj)) := shut_there hM hcol hc at_
+  have shut : Shut afterwards (fun r => There c fs home held chosen r ∨ r = list) (M.setElems σ' list (M.elems σ' list ++ registries.map .obj)) := shut_there hM hcol hc at_
   obtain ⟨t, ht, hσ', _⟩ := take_of_collect hcol
   have less : HoldsLess c.store σ' := hσ' ▸ holdsLess_take _ _
   generalize hσ₁ : M.setElems σ' list (M.elems σ' list ++ registries.map (.obj · : Ref → Value M)) = σ₁ at shut run calm
@@ -504,7 +496,7 @@ theorem never_again (hM : CellLaws M) (hA : AnswersAdd M) (hP : Keeps P) (hH : R
     obtain ⟨⟨f, v⟩, hq, hs'⟩ := List.mem_flatMap.1 hs
     obtain ⟨y, hy, he⟩ := cell_of_fields hq
     refine shut hr hy s (List.mem_append_left _ (List.mem_flatMap.2 ⟨(f, v), List.mem_filter.2 ⟨he ▸ hq, ?_⟩, hs'⟩))
-    cases hh : hidden f with
+    cases hh : afterwards.hides f with
     | false => rfl
     | true =>
       have hf : f = n%"UnregisterToken" := Nat.eq_of_beq_eq_true hh
@@ -517,7 +509,7 @@ theorem never_again (hM : CellLaws M) (hA : AnswersAdd M) (hP : Keeps P) (hH : R
   have agent : There c fs home held chosen c.agent := root (List.mem_append_left _ (List.mem_append_left _ (.head _)))
   have fine : (Reach.from hM hA (fun r => There c fs home held chosen r ∨ r = list) σ₁).Fine
       ({ tick c with frames := .alg collector 7 L dst :: fs, store := σ₁ } : Config M H) := by
-    refine ⟨⟨.refl shut, fun r is hr hm => ?_, fun r _ => waits r⟩, ?_, fun r hr => .inl (.inl (root (List.mem_append_left _ (List.mem_append_left _ (.tail _ hr))))), .inl (.inl agent),
+    refine ⟨⟨.refl shut, fun r is hr hm => ?_, fun r _ => waits r, fun _ _ _ _ _ => .inr trivial⟩, ?_, fun r hr => .inl (.inl (root (List.mem_append_left _ (List.mem_append_left _ (.tail _ hr))))), .inl (.inl agent),
       whole (.inl agent) (hc.tokens _ (.inl rfl)), fun r hr => ?_⟩
     · rw [andNew_self] at hr
       have hm' := field_of_mem (once hr) hm
@@ -526,19 +518,20 @@ theorem never_again (hM : CellLaws M) (hA : AnswersAdd M) (hP : Keeps P) (hH : R
       · obtain ⟨y, hy, he⟩ := cell_of_fields hm
         refine whole (shut (.inl hr) hy is (List.mem_append_left _ (List.mem_flatMap.2 ⟨_, List.mem_filter.2 ⟨he ▸ hm, rfl⟩, .head _⟩))) (hc.tokens is (.inr ⟨r, hr, hm''⟩))
       · rw [noField] at hm; cases hm
-    · rw [Reach.in_cons, Reach.in_activation, readsFrom_asking rfl (Nat.le_refl _)]
-      refine ⟨Reach.in_list.2 fun v hv r hr => .inl ?_, Reach.in_list.2 fun f hf r hr => .inl (.inl (root (List.mem_append_left _ (List.mem_append_right _ (mem_addFrames.2 (.inl ⟨f, hf, still_sub hr⟩))))))⟩
-      obtain ⟨i, hi, rfl⟩ := local_of_mem hv
-      rcases Nat.eq_or_lt_of_le hi with rfl | hi
-      · have hr' : r ∈ (local? L 4).refs := hr
-        rw [at_.four] at hr'; exact .inr (List.mem_singleton.1 hr')
-      · have hr' : r ∈ (local? L i).refs := hr
-        rw [at_.others i hi] at hr'; cases hr'
+    · refine Reach.kept_alg.2 ⟨fun i r hr hd => .inl ?_, fun r hr => ?_⟩
+      · have hi : 4 ≤ i := Nat.le_of_not_lt fun hlt => by
+          change (Nat.beq collector collector && Nat.ble 7 7 && Nat.blt i 4) = false at hd
+          rw [show Nat.blt i 4 = true from Nat.ble_eq_true_of_le hlt] at hd; cases hd
+        rcases Nat.eq_or_lt_of_le hi with rfl | hi
+        · rw [at_.four] at hr; exact .inr (List.mem_singleton.1 hr)
+        · rw [at_.others i hi] at hr; cases hr
+      · obtain ⟨f, hf, hr⟩ := List.mem_flatMap.1 (View.stillIn_sub hr)
+        exact .inl (.inl (root (List.mem_append_left _ (List.mem_append_right _ (mem_addFrames.2 (.inl ⟨f, hf, hr⟩))))))
     · obtain ⟨v, hv, hr⟩ := at_.host r hr
       exact .inl (.inl (root (List.mem_append_right _ (Val.mem_refsOfList.2 ⟨v, hv, hr⟩))))
-  have done := reaches_fine hP hH run fine calm
+  have done := reaches_fine rfl hP hH run fine calm
   have no (hn : AndNew (fun r => There c fs home held chosen r ∨ r = list) σ₁ d.store o) : False := hn.elim (fun hn => hn.elim out hne) fun hn => hn.1 (has ho)
-  exact ⟨fun f hf h => no (Reach.in_list.1 done.1.frames f hf o h), fun h => no (done.1.context o h), fun h => no (h ▸ done.1.agent), fun h => no (done.1.host o h),
+  exact ⟨fun f hf h => no (done.1.frames o (List.mem_flatMap.2 ⟨f, hf, h⟩)), fun h => no (done.1.context o h), fun h => no (h ▸ done.1.agent), fun h => no (done.1.host o h),
     done.1.good.1.others o (has ho) fun hn => hn.elim out hne⟩
 
 end

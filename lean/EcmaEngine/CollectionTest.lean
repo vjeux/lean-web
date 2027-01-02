@@ -52,12 +52,16 @@ def main (after : List Notation.Step) : Alg := alg n%"Main" [] (holder n%"regist
   .let_ 7 n%"weakRef" (.call n%"Fill" [var n%"registry", var n%"map", var n%"set"]),
   .perform 8 (.call n%"#collectGarbage" [.lit (.bool true)])] ++ after)
 
-def text (after : List Notation.Step) : Notation.Program :=
-  { algs := .ofEntries (([Ecma.Gen.Es2026.«%FinalizationRegistry.prototype.register%», Ecma.Gen.Es2026.«%WeakMap.prototype.set%», Ecma.Gen.Es2026.«%WeakSet.prototype.add%»,
+/-- What the programs here have of the standard. -/
+def standard : List Alg := [Ecma.Gen.Es2026.«%FinalizationRegistry.prototype.register%», Ecma.Gen.Es2026.«%WeakMap.prototype.set%», Ecma.Gen.Es2026.«%WeakSet.prototype.add%»,
       Ecma.Gen.Es2026.«WeakRefDeref», Ecma.Gen.Es2026.«AddToKeptObjects», Ecma.Gen.Es2026.«RequireInternalSlot», Ecma.Gen.Es2026.«CanBeHeldWeakly», Ecma.Gen.Es2026.«SameValue»,
       Ecma.Gen.Es2026.«SameType», Ecma.Gen.Es2026.«SameValueNonNumber», Ecma.Gen.Es2026.«ThrowCompletion»,
-      { id := n%"HostEnqueueFinalizationRegistryCleanupJob", clause := n%"test", params := [{ name := n%"registry" }], body := .hostDefined },
-      fill, clean, main after]).map fun (a : Alg) => (a.id, a)) }
+      { id := n%"HostEnqueueFinalizationRegistryCleanupJob", clause := n%"test", params := [{ name := n%"registry" }], body := .hostDefined }]
+
+/-- A text with these algorithms. -/
+def textOf (algs : List Alg) : Notation.Program := { algs := .ofEntries ((standard ++ algs).map fun a => (a.id, a)) }
+
+def text (after : List Notation.Step) : Notation.Program := textOf [fill, clean, main after]
 
 def program (after : List Notation.Step) : Machine.Program := lower (text after) PrimTest.parser
 
@@ -134,22 +138,22 @@ theorem cleansAtOnce_keeps : Reach.HostKeeps (host cleansAtOnce) := host_keeps f
 section
 variable {job : Job}
 
-/-- The configuration in which the first collection is about to take what the host chose. -/
-def moment (P : Machine.Program) (H : HostOps M) [Holds H.State] : Nat → Config M H → List H.Choice → Option (Config M H)
+/-- The first configuration of a run that `is` says yes to. -/
+def moment (P : Machine.Program) (H : HostOps M) (is : Config M H → Bool) : Nat → Config M H → List H.Choice → Option (Config M H)
   | 0, _, _ => none
-  | n + 1, c, cs => match moment? c with
-    | some _ => some c
-    | none => match step P H c, cs with
-      | .next c', _ => moment P H n c' cs
-      | .needs _ k, x :: cs => (k x).bind fun c' => moment P H n c' cs
+  | n + 1, c, cs => match is c with
+    | true => some c
+    | false => match step P H c, cs with
+      | .next c', _ => moment P H is n c' cs
+      | .needs _ k, x :: cs => (k x).bind fun c' => moment P H is n c' cs
       | _, _ => none
 
-/-- The run of `program` up to there, when everything is chosen. -/
+/-- The run of `program` up to where the first collection is about to take what the host chose, when everything is chosen. -/
 def first (after : List Notation.Step) (job : Job) : Option (Config M (host job)) := match start (program after) (host job) n%"Main" [] (0 : Nat) with
   | .error _ => none
-  | .ok c => moment (program after) (host job) 1000 c [true]
+  | .ok c => moment (program after) (host job) (moment? · |>.isSome) 1000 c [true]
 
-theorem moment_reaches {P : Machine.Program} {H : HostOps M} [Holds H.State] : ∀ {n : Nat} {c d : Config M H} {cs : List H.Choice}, moment P H n c cs = some d → ∃ cs, Reaches P H c cs d
+theorem moment_reaches {P : Machine.Program} {H : HostOps M} {is : Config M H → Bool} : ∀ {n : Nat} {c d : Config M H} {cs : List H.Choice}, moment P H is n c cs = some d → ∃ cs, Reaches P H c cs d
   | 0, _, _, _, h => by cases h
   | n + 1, c, d, cs, h => by
     unfold moment at h
@@ -192,7 +196,7 @@ def isGood (c : Config M (host job)) : Bool := isReady c && (chosen c).all (isOu
 /-- Whether a run that always takes everything comes to an activation with something that was out of reach in `c`. -/
 def readsLost (after : List Notation.Step) (c : Config M (host job)) : Nat → Config M (host job) → Bool
   | 0, _ => false
-  | n + 1, d => (Holds.refs d.frames).any (isOut c) || match step (program after) (host job) d with
+  | n + 1, d => (afterwards.stillIn d.frames).any (isOut c) || match step (program after) (host job) d with
     | .next d' => readsLost after c n d'
     | .needs _ k => match k true with
       | some d' => readsLost after c n d'
@@ -259,7 +263,7 @@ def lonely : M.Store := (M.alloc M.empty n%"Object" []).2
 /-- What somebody gets to in it who has nothing. -/
 abbrev nobody : Reach M := .from (exact_cells _ _) (answers_add _ _) (fun _ => False) lonely
 
-theorem good_lonely : nobody.Good lonely := ⟨.refl nofun, fun _ _ hr => (hr.elim id fun h => h.1 h.2).elim, fun _ hr => (hr.elim id fun h => h.1 h.2).elim⟩
+theorem good_lonely : nobody.Good lonely := ⟨.refl nofun, fun _ _ hr => (hr.elim id fun h => h.1 h.2).elim, fun _ hr => (hr.elim id fun h => h.1 h.2).elim, fun _ _ _ _ _ => .inr trivial⟩
 
 /-- A host that gives the first object of the store to whoever asks. -/
 def finder : HostOps M := { State := Unit, Choice := Empty, op := fun _ _ _ σ _ => .value (.obj 0) σ () }

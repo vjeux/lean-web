@@ -62,7 +62,7 @@ theorem withRoom_gives {op : BigIntOperator} {x y : Int} {result : M.Store → R
 @[grind ←] theorem mapCodePoints_gives {f : List Nat → List Nat} {args : List (Value M)} : G.Gives σ (Machine.Prim.mapCodePoints f args σ) := by
   unfold Machine.Prim.mapCodePoints; gives
 @[grind ←] theorem newBlock_gives {kind : Name} {args : List (Value M)} : G.Gives σ (Machine.Prim.newBlock kind args σ) := by unfold Machine.Prim.newBlock; gives
-@[grind ←] theorem fieldOf_gives {r : Ref} {f : Name} (hr : G.Has σ r) (hf : f ≠ n%"UnregisterToken") : G.Gives σ (Machine.Prim.fieldOf σ r f) := by unfold Machine.Prim.fieldOf; gives
+@[grind ←] theorem fieldOf_gives {r : Ref} {f : Name} (hr : G.Has σ r) (hf : G.V.hides f = false) : G.Gives σ (Machine.Prim.fieldOf σ r f) := by unfold Machine.Prim.fieldOf; gives
 @[grind ←] theorem closestOf_gives {nts : List Name} {t : Ref} {n : ParseNode} (ht : G.Has σ t) : G.Gives σ (Machine.Prim.closestOf nts t n σ) := by
   unfold Machine.Prim.closestOf; gives
 @[grind ←] theorem dataDescriptor_gives {v : Value M} {w e c : Bool} (hv : G.In σ v) : G.Gives σ (Machine.Prim.dataDescriptor v w e c σ) := by
@@ -222,22 +222,21 @@ theorem getD_in {vs : List (Value M)} {i : Nat} (h : G.In σ vs) : G.In σ (vs.g
   | none => rw [Option.getD_none, in_absent]; trivial
   | some v => exact in_list.1 h v (List.mem_of_getElem? hv)
 
-/-- The Parse Node that is evaluated can be got to. The algorithm that collects has none. -/
-theorem nodeOfFrames_in {P : Ecma.Machine.Program} (hP : ∀ {q}, P.def? collector = some (.proc q) → q.node = none) :
-    ∀ {fs : List (Frame M.toSorts)} {v : Value M}, G.In σ fs → Machine.Prim.nodeOfFrames P fs = some v → G.In σ v
+/-- The Parse Node that is evaluated can be got to. All locals of an algorithm that has one count. -/
+theorem nodeOfFrames_in {P : Ecma.Machine.Program} (hP : ∀ {a q}, P.def? a = some (.proc q) → q.node ≠ none → ∀ pc i r, G.V.drops a pc i r = false) :
+    ∀ {fs : List (Frame M.toSorts)} {v : Value M}, G.Kept σ fs → Machine.Prim.nodeOfFrames P fs = some v → G.In σ v
   | [], _, _, h => by cases h
-  | .resumed .. :: fs, v, hf, h => by rw [in_cons] at hf; exact nodeOfFrames_in hP hf.2 h
+  | .resumed .. :: fs, v, hf, h => nodeOfFrames_in hP (kept_resumed.1 hf).2 h
   | .alg id pc L _ :: fs, v, hf, h => by
-    rw [in_cons, in_activation] at hf
+    rw [kept_alg] at hf
     unfold Machine.Prim.nodeOfFrames at h
     split at h
     · next p hp =>
       split at h
       · next slot hs =>
         cases h
-        have hid : ¬(id = collector ∧ 7 ≤ pc) := fun ha => by rw [ha.1] at hp; rw [hP hp] at hs; cases hs
-        rw [readsFrom_else hid] at hf
-        exact getD_in hf.1
+        have hid := hP hp (by rw [hs]; exact Option.some_ne_none _)
+        exact fun r hr => hf.1 slot r (by unfold local?; rw [nth_eq]; exact hr) (hid pc slot r)
       · exact nodeOfFrames_in hP hf.2 h
     · exact nodeOfFrames_in hP hf.2 h
 

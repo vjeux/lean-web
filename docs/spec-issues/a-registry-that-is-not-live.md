@@ -44,6 +44,14 @@ later(() => {
 });
 ```
 
+`tests/profiles/an-object-that-only-a-callback-would-have.js` has a collection of all objects, after which `x` is gone and `y` is there. What that program runs has no collection of `y` alone: `$262.gc()` is a collection of all.
+
 **What the transcription does.** Both, as a choice of the run. `Ecma.Machine.Garbage.together` lets a collection take `x`, since only a registry that is out of reach itself has it. A collection of `y` alone gives the registry a job (`Ecma.Machine.Garbage.collect`).
 
-**Known elsewhere.** Not looked for yet.
+Both readings are defined, and nothing is chosen between them: `Ecma.Machine.Liveness.LiveByTheLetter` has the words of §9.9.2, and `Ecma.Machine.Liveness.Live` also says which callbacks are omitted. What is proved of them (`theorem EcmaEngine.LiveCorrect.taken_was_not_live`, spec 013 FR5):
+
+- What a collection takes is not live when the callbacks of registries that are out of reach are omitted, as the note has it.
+- By the letter it is not live either, unless an execution asks for the callback of a registry that is out of reach itself. So where the two readings differ about what a collection takes, such a callback is the reason.
+- They do differ: `EcmaEngine.LiveTest.the_readings_differ` has a run in which what is taken is live by the letter, and not when those callbacks are omitted.
+
+**Known elsewhere.** We found no issue about it on Jan 1 2027, by keyword in the issues and pull requests of tc39/ecma262. The text comes from [tc39/ecma262#2089](https://github.com/tc39/ecma262/pull/2089), and the draft of Dec 23 2026 has the same definition and the same note. There the request for the job is “an implementation-defined choice of either *true* or *false*”. Mozilla's [bug 1615362](https://bugzilla.mozilla.org/show_bug.cgi?id=1615362) reads the text as the note does: “it was not intended for target objects registered with a finalization group to keep that group alive”. It still keeps a group alive whose callbacks are queued already, since to cancel them “adds complexity”.

@@ -103,7 +103,7 @@ theorem activate_goes {P : Program} {alg : AlgId} {args : List (Value M)} {frame
   · next q _ =>
     have hb := bindArgs_gives (G := G) (lenient := false) (ps := q.params) hσ ha
     split at h
-    · next hv => cases h; rw [hv] at hb; exact ⟨⟨hb.1, hb.2.1⟩, Bool.and_false _⟩
+    · next hv => cases h; rw [hv] at hb; exact ⟨⟨hb.1, hb.2.1⟩, afterwards.rests⟩
     · cases h
   · cases h
 
@@ -116,7 +116,7 @@ abbrev everything (hM : CellLaws M) (hA : AnswersAdd M) (σ : M.Store) : Reach M
 
 /-- What holds of a store in which everything can be got to, and nothing is missing. -/
 theorem good_everything (hM : CellLaws M) (hA : AnswersAdd M) (hi : ∀ r is, (n%"Intrinsics", .record is) ∈ M.fields σ r → Has σ is) (hw : ∀ r, NoneAsks (M.suspended σ r)) : (everything hM hA σ).Good σ :=
-  ⟨.refl fun _ _ _ _ => trivial, fun r is _ hm => ⟨hi r is hm, fun _ _ => .inl trivial⟩, fun r _ => hw r⟩
+  ⟨.refl fun _ _ _ _ => trivial, fun r is _ hm => ⟨hi r is hm, fun _ _ => .inl trivial⟩, fun r _ => hw r, fun _ _ _ _ _ => .inr trivial⟩
 
 /-- spec 013 FR5: whatever a host starts next in the store that is there is at rest, when that store is. -/
 theorem next_atRest (hM : CellLaws M) (hA : AnswersAdd M) {c : Config M H} (hc : AtRest c) {alg : AlgId} {args : List (Value M)} {frame : Frame M.toSorts} (h : activate P alg args c.store = .ok (frame, τ))
@@ -124,7 +124,7 @@ theorem next_atRest (hM : CellLaws M) (hA : AnswersAdd M) {c : Config M H} (hc :
   have all {υ : M.Store} {r : Ref} : AndNew (fun _ => True) c.store υ r := .inl trivial
   have g := Reach.activate_goes (G := everything hM hA c.store) (good_everything hM hA hc.intrinsics hc.waits) (fun _ _ => all) h
   have agent : (everything hM hA c.store).Whole c.store c.agent := ⟨hc.agent, fun _ _ => all⟩
-  exact ⟨fun f hf => by rw [List.mem_singleton.1 hf]; exact g.2, fun r => g.1.1.2.2 r all, (g.1.2.whole all agent).1, fun r is hm => (g.1.1.2.1 r is all hm).1⟩
+  exact ⟨fun f hf => by rw [List.mem_singleton.1 hf]; exact g.2, fun r => g.1.1.2.2.1 r all, (g.1.2.whole all agent).1, fun r is hm => (g.1.1.2.1 r is all hm).1⟩
 
 /-- When the main algorithm returns, there is no activation any more. -/
 theorem done_frames {c d : Config M H} {v : Value M} (h : step P H c = .done v d) : d.frames = [] := by
@@ -159,10 +159,10 @@ theorem done_frames {c d : Config M H} {v : Value M} (h : step P H c = .done v d
 theorem done_atRest [Holds H.State] (hM : CellLaws M) (hA : AnswersAdd M) (hP : Keeps P) (hH : Reach.HostKeeps H) (hJ : CollectsAtomically P H) {c₀ c d : Config M H} {cs : List H.Choice} {v : Value M}
     (rest : AtRest c₀) (run : Reaches P H c₀ cs c) (h : step P H c = .done v d) : AtRest d := by
   have all {υ : M.Store} {r : Ref} : AndNew (fun _ => True) c₀.store υ r := .inl trivial
-  have fine := (reaches_fine hP hH run (rest.fine hM hA) fun _ _ => hJ rest).1
-  have last := Reach.step_ends hP hH fine (hJ rest run)
+  have fine := (reaches_fine rfl hP hH run (rest.fine hM hA) fun _ _ => hJ rest).1
+  have last := Reach.step_ends rfl hP hH fine (hJ rest run)
   rw [h] at last
-  exact ⟨by rw [done_frames h]; exact nofun, fun r => last.1.good.2.2 r all, last.1.whole.1, fun r is hm => (last.1.good.2.1 r is all hm).1⟩
+  exact ⟨by rw [done_frames h]; exact nofun, fun r => last.1.good.2.2.1 r all, last.1.whole.1, fun r is hm => (last.1.good.2.1 r is all hm).1⟩
 
 /-- spec 013 FR5: where a run starts, no collection is at its last steps. -/
 theorem start_atRest (hM : CellLaws M) (hA : AnswersAdd M) {main : AlgId} {args : List (Value M)} {s : H.State} {c : Config M H} (h : start P H main args s = .ok c) : AtRest c := by
@@ -174,7 +174,7 @@ theorem start_atRest (hM : CellLaws M) (hA : AnswersAdd M) {main : AlgId} {args 
     (good_everything hM hA (fun r is hm => by rw [(none_ r).1] at hm; cases hm) (fun r => by rw [(none_ r).2]; exact nofun)) nofun
   -- who has nothing at first gets only to what is new, so the Agent Record is there
   have new := (Reach.createAgent_goes (G := .from hM hA (fun _ => False) M.empty) (P := P) (signifier := 0) (first := none)
-    ⟨.refl nofun, fun _ _ hr => (hr.elim id fun h => h.1 h.2).elim, fun _ hr => (hr.elim id fun h => h.1 h.2).elim⟩ nofun).2
+    ⟨.refl nofun, fun _ _ hr => (hr.elim id fun h => h.1 h.2).elim, fun _ hr => (hr.elim id fun h => h.1 h.2).elim, fun _ _ _ _ _ => .inr trivial⟩ nofun).2
   unfold start at h
   generalize createAgent P M 0 none M.empty = e at g h new
   obtain ⟨agent, σ⟩ := e
@@ -183,7 +183,7 @@ theorem start_atRest (hM : CellLaws M) (hA : AnswersAdd M) {main : AlgId} {args 
   · next frame τ ha =>
     cases h
     have rest : AtRest (⟨[], [], agent, σ, s, 0⟩ : Config M H) :=
-      ⟨nofun, fun r => g.1.1.2.2 r all, (new.elim False.elim And.right : Has σ agent), fun r is hm => (g.1.1.2.1 r is all hm).1⟩
+      ⟨nofun, fun r => g.1.1.2.2.1 r all, (new.elim False.elim And.right : Has σ agent), fun r is hm => (g.1.1.2.1 r is all hm).1⟩
     exact next_atRest hM hA rest ha [] s 0
   · cases h
 

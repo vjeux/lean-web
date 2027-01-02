@@ -287,7 +287,7 @@ variable {H : HostOps M} {P : Program}
 def isCalm (P : Program) (c : Config M H) : Bool := !Reach.looksBelow P c || (c.frames.drop 1).all fun f => !isAsking f
 
 theorem isCalm_iff {c : Config M H} : isCalm P c = true ↔ Reach.IsCalm P c := by
-  unfold isCalm Reach.IsCalm NoneAsks
+  unfold isCalm Reach.IsCalm NoneAsks View.NoneBusy
   cases Reach.looksBelow P c <;> simp
 
 /-- Whether a run with these choices comes, within `n` steps, to a configuration in which something else goes on while a collection asks for its jobs. -/

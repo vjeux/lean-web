@@ -147,12 +147,12 @@ theorem newWrapper_gives (hn : ∀ x v, args ≠ [x, .enum n%"Intrinsics", v]) :
   · exact ⟨hσ, .refl σ⟩
 
 /-- A component of an execution context has a name that is written in the step. -/
-theorem component_gives (hn : ∀ r, args ≠ [.record r, .enum n%"UnregisterToken"]) : G.Gives σ (Machine.Prim.component E args σ) := by
+theorem component_gives (hn : ∀ r f, args = [.record r, .enum f] → G.V.hides f = false) : G.Gives σ (Machine.Prim.component E args σ) := by
   unfold Machine.Prim.component
   split
   · next c f =>
     rw [in_cons, in_record] at ha
-    exact fieldOf_gives hσ ha.1 fun hf => hn c (by rw [hf])
+    exact fieldOf_gives hσ ha.1 (hn c f rfl)
   · exact ⟨hσ, .refl σ⟩
 
 /-- Primitives that a step has to be looked at for by itself: they read a field whose name only the run knows, or all of them, or look for garbage. -/
@@ -166,15 +166,15 @@ def takesName : Notation.Prim → Bool
   | _ => false
 
 /-- What a step may not ask of a primitive that gets the name of a field as an operand. -/
-def Names (p : Notation.Prim) (args : List (Value M)) : Prop :=
-  (p = .component → ∀ r, args ≠ [.record r, .enum n%"UnregisterToken"]) ∧ (p = .newWrapper → ∀ x v, args ≠ [x, .enum n%"Intrinsics", v])
+def Names (hides : Name → Bool) (p : Notation.Prim) (args : List (Value M)) : Prop :=
+  (p = .component → ∀ r f, args = [.record r, .enum f] → hides f = false) ∧ (p = .newWrapper → ∀ x v, args ≠ [x, .enum n%"Intrinsics", v])
 
 omit hσ ha in
-theorem names_of {p : Notation.Prim} (h : takesName p = false) : Names p args := ⟨fun e => (by rw [e] at h; cases h), fun e => (by rw [e] at h; cases h)⟩
+theorem names_of {p : Notation.Prim} {hides : Name → Bool} (h : takesName p = false) : Names hides p args := ⟨fun e => (by rw [e] at h; cases h), fun e => (by rw [e] at h; cases h)⟩
 
 include hE in
 /-- spec 013 FR5: what a primitive gives comes from its operands. -/
-theorem run_gives (p : Notation.Prim) (hp : readsAny p = false) (hn : Names p args) : G.Gives σ (Machine.Prim.run p E args σ) := by
+theorem run_gives (p : Notation.Prim) (hp : readsAny p = false) (hn : Names G.V.hides p args) : G.Gives σ (Machine.Prim.run p E args σ) := by
   cases p <;> first
     | (cases hp; done)
     | (unfold Machine.Prim.run; exact component_gives hσ ha (hn.1 rfl))

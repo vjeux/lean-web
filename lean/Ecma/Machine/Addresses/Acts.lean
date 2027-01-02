@@ -66,7 +66,7 @@ attribute [grind →] language_in key_in
 @[grind =] theorem in_propertyKey {k : Key M.toSorts} : G.In σ k.val = G.In σ k := rfl
 @[grind .] theorem undefined_in : G.In σ (.undefined : LanguageValue M.toSorts) := by rw [in_lang]; exact in_undefined.mpr trivial
 
-theorem fieldOr_in (hσ : G.Good σ) {d : Ref} {f : Name} {v w : LanguageValue M.toSorts} (hd : G.Has σ d) (hv : G.In σ v) (hf : f ≠ n%"UnregisterToken") (h : Act.fieldOr σ d f v = some w) : G.In σ w := by
+theorem fieldOr_in (hσ : G.Good σ) {d : Ref} {f : Name} {v w : LanguageValue M.toSorts} (hd : G.Has σ d) (hv : G.In σ v) (hf : G.V.hides f = false) (h : Act.fieldOr σ d f v = some w) : G.In σ w := by
   unfold Act.fieldOr at h
   revert h; gives
 
@@ -78,14 +78,14 @@ grind_pattern fieldOr_in => G.Good σ, Act.fieldOr σ d f v, some w
     unfold Act.written at h
     simp only at h
     split at h
-    · next hv => cases h; rw [in_data] at hp ⊢; exact fieldOr_in hσ hd hp (by decide) hv
+    · next hv => cases h; rw [in_data] at hp ⊢; exact fieldOr_in hσ hd hp (G.V.follows (by decide)) hv
     · cases h
   | accessor g s e c =>
     unfold Act.written at h
     simp only at h
     rw [in_accessor] at hp
     split at h
-    · next hg hs => cases h; rw [in_accessor]; exact ⟨fieldOr_in hσ hd hp.1 (by decide) hg, fieldOr_in hσ hd hp.2 (by decide) hs⟩
+    · next hg hs => cases h; rw [in_accessor]; exact ⟨fieldOr_in hσ hd hp.1 (G.V.follows (by decide)) hg, fieldOr_in hσ hd hp.2 (G.V.follows (by decide)) hs⟩
     · cases h
 
 theorem forgetDepth_goes {cx : List Ref} (hσ : G.Good σ) (hc : G.All σ cx) : G.Goes σ (Act.forgetDepth σ cx) := by
@@ -131,8 +131,8 @@ theorem initialLocals_in {vs : List (Value M)} {n : Nat} (h : G.In σ vs) : G.In
 @[grind ←] theorem startOf_acts {q : Proc} {c : Ref} {cx : List Ref} {r : Res M (List (Value M))} (h : G.Gives σ r) (hc : G.Has σ c) (hx : G.All σ cx) : G.Acts σ (Act.startOf q c cx r) := by
   cases r with
   | ok vs τ =>
-    have := setSuspended_goes (G := G) (fs := [.alg q.id 0 (initialLocals vs q.size) 0]) h.1 (h.2.1.has hc) (full_cons.2 ⟨fun r hr => initialLocals_in h.2.2 r (mem_refs_vals.2 hr), by rw [full_nil]; trivial⟩)
-      fun f hf => by rw [List.mem_singleton.1 hf]; exact Bool.and_false _
+    have := setSuspended_goes (G := G) (fs := [.alg q.id 0 (initialLocals vs q.size) 0]) h.1 (h.2.1.has hc) (kept_alg.2 ⟨fun i r hr _ => initialLocals_in h.2.2 r (mem_refs_vals.2 (mem_locals.2 ⟨i, hr⟩)), kept_nil⟩)
+      fun f hf => by rw [List.mem_singleton.1 hf]; exact G.V.rests
     exact ⟨this.1, h.2.1.trans this.2, (h.2.1.trans this.2).all hx⟩
   | fail => trivial
 
@@ -299,14 +299,14 @@ theorem createIntrinsics_acts (hp : E.prog.intrinsics.all intrinsicIsPlain = tru
   · exact ⟨hσ, .refl σ⟩
 
 /-- A collection begins at all activations below it, so these have to be looked at, too. -/
-theorem takeGarbage_acts (hf : G.Full σ E.callers) : G.Acts σ (Act.takeGarbage E args σ cx) := by
+theorem takeGarbage_acts (hV : G.V = afterwards) (hf : G.Full σ E.callers) : G.Acts σ (Act.takeGarbage E args σ cx) := by
   unfold Act.takeGarbage
   split
   · next chosen held registries home _ =>
     rw [in_cons, in_listRef, in_cons, in_listRef, in_cons, in_listRef] at ha
     split
     · next fgs τ h =>
-      have h := collect_goes hσ (all_append.mpr ⟨roots_all hf hc hE.agent, refs_all (elems_in hσ ha.2.1)⟩) h
+      have h := collect_goes hV hσ (all_append.mpr ⟨roots_all hf hc hE.agent, refs_all (elems_in hσ ha.2.1)⟩) h
       have h₂ := setElems_goes (G := G) (vs := M.elems τ registries ++ fgs.map .obj) h.1.1 (h.1.2.has ha.2.2.1) (by
         rw [in_append, in_map]
         exact ⟨elems_in h.1.1 (h.1.2.has ha.2.2.1), fun r hr => by rw [in_obj]; exact h.1.2.has (h.2 r hr)⟩)
@@ -351,7 +351,7 @@ theorem actsNamed_of {σ τ : M.Store} {L : Locals M} {a : Notation.Action} {es 
     · obtain ⟨v, ws, υ, rfl, h'⟩ := evalArgs_first h
       obtain ⟨g, hg, hne⟩ := evalArgs_name hp h'
       refine ⟨nofun, nofun, nofun, fun _ r w e => ?_⟩
-      cases e; cases hg; exact hne rfl
+      cases e; cases hg; rw [Nat.beq_refl] at hne; cases hne
     · cases hp
   · next h₁ h₂ h₃ h₄ => exact ⟨h₁, h₂, h₃, fun e => absurd e h₄⟩
 

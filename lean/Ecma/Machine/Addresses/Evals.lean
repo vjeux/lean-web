@@ -68,10 +68,10 @@ theorem makeList_gives (h : G.Gives σ s) : G.Gives σ (makeList s) := by
 theorem completionField_gives {f t : Name} {v w : Value M} (hσ : G.Good σ) (hv : G.In σ v) (hw : G.In σ w) : G.Gives σ (completionField f t v w σ) := by
   unfold completionField; gives
 
-theorem internalMethodOf_in {o : Ref} {m : Name} (hσ : G.Good σ) (ho : G.Has σ o) (hm : m ≠ n%"UnregisterToken") : G.In σ (internalMethodOf E σ o m) := by unfold internalMethodOf; gives
+theorem internalMethodOf_in {o : Ref} {m : Name} (hσ : G.Good σ) (ho : G.Has σ o) (hm : G.V.hides m = false) : G.In σ (internalMethodOf E σ o m) := by unfold internalMethodOf; gives
 grind_pattern internalMethodOf_in => G.Good σ, internalMethodOf E σ o m
 
-theorem getField_gives {f : Name} (h : G.Gives σ r) (hf : f ≠ n%"UnregisterToken") : G.Gives σ (getField E f r) := by
+theorem getField_gives {f : Name} (h : G.Gives σ r) (hf : G.V.hides f = false) : G.Gives σ (getField E f r) := by
   cases r with
   | ok v τ =>
     obtain ⟨hτ, hl, hv⟩ := h
@@ -158,7 +158,7 @@ theorem operands_in {p : Notation.Prim} {vs : List (Value M)} (h : G.In σ vs) :
   · rw [in_map]; exact fun v hv => asQuantity_in (in_list.1 h v hv)
   · exact h
 
-theorem runPrim_gives {p : Notation.Prim} (hE : G.Around σ E) (h : G.Gives σ s) (hp : readsAny p = false) (hn : ∀ vs τ, s = .ok vs τ → Names p vs) : G.Gives σ (runPrim p E s) := by
+theorem runPrim_gives {p : Notation.Prim} (hE : G.Around σ E) (h : G.Gives σ s) (hp : readsAny p = false) (hn : ∀ vs τ, s = .ok vs τ → Names G.V.hides p vs) : G.Gives σ (runPrim p E s) := by
   cases s with
   | ok vs τ => exact (run_gives h.1 (h.2.1.around hE) h.2.2 p hp (hn vs τ rfl)).before h.2.1
   | fail => trivial
@@ -192,19 +192,19 @@ theorem evalArgs_first {σ τ : M.Store} {e : Exp} {es : List Exp} {vs : List (V
     · cases h
 
 /-- A name that stands in a step is the operand that the primitive gets. -/
-theorem evalArgs_name {σ τ : M.Store} {f : Name} {e : Exp} {es : List Exp} {vs : List (Value M)} (he : isOther f e = true) (h : evalArgs E L (e :: es) σ = .ok vs τ) : ∃ ws, vs.head? = some (.enum ws) ∧ ws ≠ f := by
-  have ne {g : Name} (hg : (!Nat.beq g f) = true) : g ≠ f := fun h => by rw [h, Nat.beq_refl] at hg; cases hg
-  unfold isOther at he
+theorem evalArgs_name {σ τ : M.Store} {ok : Name → Bool} {e : Exp} {es : List Exp} {vs : List (Value M)} (he : isNamed ok e = true) (h : evalArgs E L (e :: es) σ = .ok vs τ) :
+    ∃ g, vs.head? = some (.enum g) ∧ ok g = true := by
+  unfold isNamed at he
   split at he
   · next g =>
-    refine ⟨g, ?_, ne he⟩
+    refine ⟨g, ?_, he⟩
     unfold evalArgs eval at h
     simp only [Machine.Prim.literal, readLiteral, andThen, prependTo] at h
     split at h
     · cases h; rfl
     · cases h
   · next g =>
-    refine ⟨g, ?_, ne he⟩
+    refine ⟨g, ?_, he⟩
     unfold evalArgs eval at h
     simp only [Machine.Prim.literal, readLiteral, andThen, prependTo] at h
     split at h
@@ -212,20 +212,21 @@ theorem evalArgs_name {σ τ : M.Store} {f : Name} {e : Exp} {es : List Exp} {vs
     · cases h
   · cases he
 
-theorem names_plain {σ τ : M.Store} {p : Notation.Prim} {es : List Exp} {vs : List (Value M)} (hp : namesWell p es = true) (h : evalArgs E L es σ = .ok vs τ) : readsAny p = false ∧ Names p vs := by
+theorem names_plain {σ τ : M.Store} {p : Notation.Prim} {es : List Exp} {vs : List (Value M)} {hides : Name → Bool} (hp : namesWell hides p es = true) (h : evalArgs E L es σ = .ok vs τ) :
+    readsAny p = false ∧ Names hides p vs := by
   unfold namesWell at hp
   split at hp
   · split at hp
     · obtain ⟨v, ws, υ, rfl, h'⟩ := evalArgs_first h
       obtain ⟨g, hg, hne⟩ := evalArgs_name hp h'
-      refine ⟨rfl, fun _ r e => ?_, nofun⟩
-      cases e; cases hg; exact hne rfl
+      refine ⟨rfl, fun _ r f e => ?_, nofun⟩
+      cases e; cases hg; simpa using hne
     · cases hp
   · split at hp
     · obtain ⟨v, ws, υ, rfl, h'⟩ := evalArgs_first h
       obtain ⟨g, hg, hne⟩ := evalArgs_name hp h'
       refine ⟨rfl, nofun, fun _ x w e => ?_⟩
-      cases e; cases hg; exact hne rfl
+      cases e; cases hg; rw [Nat.beq_refl] at hne; cases hne
     · cases hp
   · next h₁ h₂ => exact ⟨by simpa using hp, fun e => absurd e h₁, fun e => absurd e h₂⟩
 
@@ -373,14 +374,14 @@ theorem ne_of_beq {f g : Name} (h : (!Nat.beq f g) = true) : f ≠ g := fun e =>
 mutual
 
 /-- spec 013 FR5: the value of an expression comes from the locals. -/
-theorem eval_gives : ∀ (e : Exp) {σ : M.Store}, e.isPlain = true → G.Around σ E → G.Here σ L → G.Good σ → G.Gives σ (eval E L e σ)
+theorem eval_gives : ∀ (e : Exp) {σ : M.Store}, e.isPlain G.V.hides = true → G.Around σ E → G.Here σ L → G.Good σ → G.Gives σ (eval E L e σ)
   | .var i, σ, _, _, hL, hσ => by unfold eval; exact readLocal_gives hσ (local_in hL)
   | .lit l, σ, _, hE, _, hσ => by unfold eval; exact readLiteral_gives hσ hE
   | .list items, σ, hp, hE, hL, hσ => by unfold Exp.isPlain at hp; unfold eval; exact makeList_gives (evalAll_gives items hp hE hL hσ)
   | .record schema fields values, σ, hp, hE, hL, hσ => by
     unfold Exp.isPlain at hp; unfold eval
     exact makeRecord_gives (evalAll_gives values (both hp).2 hE hL hσ) (by simpa using (both hp).1)
-  | .field e f, σ, hp, hE, hL, hσ => by unfold Exp.isPlain at hp; unfold eval; exact getField_gives (eval_gives e (both hp).2 hE hL hσ) (ne_of_beq (both hp).1)
+  | .field e f, σ, hp, hE, hL, hσ => by unfold Exp.isPlain at hp; unfold eval; exact getField_gives (eval_gives e (both hp).2 hE hL hσ) (by simpa using (both hp).1)
   | .index e i, σ, hp, hE, hL, hσ => by
     unfold Exp.isPlain at hp; unfold eval
     exact getElement_gives (eval_gives e (both hp).1 hE hL hσ) fun τ hτ hl => eval_gives i (both hp).2 (hl.around hE) (hl.in hL) hτ
@@ -408,19 +409,19 @@ theorem eval_gives : ∀ (e : Exp) {σ : M.Store}, e.isPlain = true → G.Around
   | .same how a b, σ, hp, hE, hL, hσ => by
     unfold Exp.isPlain at hp; unfold eval
     have h := both hp
-    have seen {e : Exp} {τ : M.Store} (he : (isFieldOfLocal e || e.isPlain) = true) (hτ : G.Good τ) (hv : e.isPlain = true → G.Gives τ (eval E L e τ)) : G.Keeps τ (eval E L e τ) := by
+    have seen {e : Exp} {τ : M.Store} (he : (isFieldOfLocal e || e.isPlain G.V.hides) = true) (hτ : G.Good τ) (hv : e.isPlain G.V.hides = true → G.Gives τ (eval E L e τ)) : G.Keeps τ (eval E L e τ) := by
       rw [Bool.or_eq_true] at he
       exact he.elim (fieldOfLocal_keeps · hτ) fun h => (hv h).keeps
     exact compareTwoValues_gives (andThen_keeps (seen h.1 hσ fun hp => eval_gives a hp hE hL hσ) fun τ hg =>
       andThen_keeps (seen h.2 hg.1 fun hp => eval_gives b hp (hg.2.around hE) (hg.2.in hL) hg.1) fun υ hg => nothing_keeps hg.1)
 
-theorem evalAll_gives : ∀ (es : List Exp) {σ : M.Store}, allPlain es = true → G.Around σ E → G.Here σ L → G.Good σ → G.Gives σ (evalAll E L es σ)
+theorem evalAll_gives : ∀ (es : List Exp) {σ : M.Store}, allPlain G.V.hides es = true → G.Around σ E → G.Here σ L → G.Good σ → G.Gives σ (evalAll E L es σ)
   | [], σ, _, _, _, hσ => by unfold evalAll; exact nothing_gives hσ
   | e :: es, σ, hp, hE, hL, hσ => by
     unfold allPlain at hp; unfold evalAll
     exact andThen_gives (eval_gives e (both hp).1 hE hL hσ) fun τ hτ hl => evalAll_gives es (both hp).2 (hl.around hE) (hl.in hL) hτ
 
-theorem evalArgs_gives : ∀ (es : List Exp) {σ : M.Store}, allPlain es = true → G.Around σ E → G.Here σ L → G.Good σ → G.Gives σ (evalArgs E L es σ)
+theorem evalArgs_gives : ∀ (es : List Exp) {σ : M.Store}, allPlain G.V.hides es = true → G.Around σ E → G.Here σ L → G.Good σ → G.Gives σ (evalArgs E L es σ)
   | [], σ, _, _, _, hσ => by unfold evalArgs; exact nothing_gives hσ
   | e :: es, σ, hp, hE, hL, hσ => by
     unfold allPlain at hp
@@ -475,8 +476,8 @@ theorem ifFalse_keeps {c : M.Store → Res M Bool} (h : G.Keeps σ b) (hc : ∀ 
   | fail => exact h
 
 /-- Two values that are compared. -/
-theorem seen_keeps {a b : Exp} (ha : isSeen a = true) (hb : isSeen b = true) (hE : G.Around σ E) (hL : G.Here σ L) (hσ : G.Good σ) : G.Keeps σ (evalAll E L [a, b] σ) := by
-  have seen {e : Exp} {τ : M.Store} (he : isSeen e = true) (hE : G.Around τ E) (hL : G.Here τ L) (hτ : G.Good τ) : G.Keeps τ (eval E L e τ) := by
+theorem seen_keeps {a b : Exp} (ha : isSeen G.V.hides a = true) (hb : isSeen G.V.hides b = true) (hE : G.Around σ E) (hL : G.Here σ L) (hσ : G.Good σ) : G.Keeps σ (evalAll E L [a, b] σ) := by
+  have seen {e : Exp} {τ : M.Store} (he : isSeen G.V.hides e = true) (hE : G.Around τ E) (hL : G.Here τ L) (hτ : G.Good τ) : G.Keeps τ (eval E L e τ) := by
     unfold isSeen at he
     rw [Bool.or_eq_true] at he
     exact he.elim (fieldOfLocal_keeps · hτ) fun h => (eval_gives e h hE hL hτ).keeps
@@ -491,7 +492,7 @@ end
 mutual
 
 /-- A condition changes nothing that it can't get to. -/
-theorem test_keeps : ∀ (c : Test) {σ : M.Store}, c.isPlain = true → G.Around σ E → G.Here σ L → G.Good σ → G.Keeps σ (test E L c σ)
+theorem test_keeps : ∀ (c : Test) {σ : M.Store}, c.isPlain G.V.hides = true → G.Around σ E → G.Here σ L → G.Good σ → G.Keeps σ (test E L c σ)
   | .is a b, σ, hp, hE, hL, hσ => by unfold Test.isPlain at hp; unfold test; exact aboutAll_keeps (seen_keeps (both hp).1 (both hp).2 hE hL hσ)
   | .compare _ a b, σ, hp, hE, hL, hσ | .compareByValue _ a b, σ, hp, hE, hL, hσ | .containsByValue a b, σ, hp, hE, hL, hσ | .contains a b, σ, hp, hE, hL, hσ => by
     unfold Test.isPlain at hp; unfold test
@@ -512,13 +513,13 @@ theorem test_keeps : ∀ (c : Test) {σ : M.Store}, c.isPlain = true → G.Aroun
     exact ifFalse_keeps (ifTrue_keeps (test_keeps c (both hp).1 hE hL hσ) fun τ hg => test_keeps d (both hp).2 (hg.2.around hE) (hg.2.in hL) hg.1) fun τ hg => ⟨hg.1, .refl τ⟩
   | .pred p es, σ, hp, hE, hL, hσ => by unfold Test.isPlain at hp; unfold test; exact aboutAll_keeps (evalAll_gives es hp hE hL hσ).keeps
 
-theorem testAll_keeps : ∀ (cs : List Test) {σ : M.Store}, allPlainTests cs = true → G.Around σ E → G.Here σ L → G.Good σ → G.Keeps σ (testAll E L cs σ)
+theorem testAll_keeps : ∀ (cs : List Test) {σ : M.Store}, allPlainTests G.V.hides cs = true → G.Around σ E → G.Here σ L → G.Good σ → G.Keeps σ (testAll E L cs σ)
   | [], σ, _, _, _, hσ => by unfold testAll; exact ⟨hσ, .refl σ⟩
   | c :: cs, σ, hp, hE, hL, hσ => by
     unfold allPlainTests at hp; unfold testAll
     exact ifTrue_keeps (test_keeps c (both hp).1 hE hL hσ) fun τ hg => testAll_keeps cs (both hp).2 (hg.2.around hE) (hg.2.in hL) hg.1
 
-theorem testAny_keeps : ∀ (cs : List Test) {σ : M.Store}, allPlainTests cs = true → G.Around σ E → G.Here σ L → G.Good σ → G.Keeps σ (testAny E L cs σ)
+theorem testAny_keeps : ∀ (cs : List Test) {σ : M.Store}, allPlainTests G.V.hides cs = true → G.Around σ E → G.Here σ L → G.Good σ → G.Keeps σ (testAny E L cs σ)
   | [], σ, _, _, _, hσ => by unfold testAny; exact ⟨hσ, .refl σ⟩
   | c :: cs, σ, hp, hE, hL, hσ => by
     unfold allPlainTests at hp; unfold testAny
@@ -566,7 +567,7 @@ theorem allElements_gives {r : Res M (Value M)} (h : G.Gives σ r) : G.Gives σ 
   | fail => trivial
 
 section
-variable {c : Test} {x : Nat} (hc : c.isPlain = true)
+variable {c : Test} {x : Nat} (hc : c.isPlain G.V.hides = true)
 include hc
 
 theorem seek_finds {wanted : Bool} : ∀ {vs : List (Value M)} {L : Locals M} {σ : M.Store}, G.Around σ E → G.Here σ L → G.Good σ → G.In σ vs → G.Finds σ (seek E c x wanted vs L σ)
@@ -612,7 +613,7 @@ theorem seekOne_finds : ∀ {vs : List (Value M)} {found : Option (Value M)} {L 
       | false => exact rest _ fun w hw => h.2.in (hf w hw)
     | fail => intro _; trivial
 
-theorem lookFor_finds {what : Search} {xs : Exp} (hx : xs.isPlain = true) (hE : G.Around σ E) (hL : G.Here σ L) (hσ : G.Good σ) : G.Finds σ (lookFor E L what x xs c σ) := by
+theorem lookFor_finds {what : Search} {xs : Exp} (hx : xs.isPlain G.V.hides = true) (hE : G.Around σ E) (hL : G.Here σ L) (hσ : G.Good σ) : G.Finds σ (lookFor E L what x xs c σ) := by
   have h := allElements_gives (eval_gives (.elements xs) hx hE hL hσ)
   unfold lookFor
   revert h
@@ -648,7 +649,7 @@ theorem seekFirst_comes : ∀ {vs : List (Value M)} {L : Locals M} {σ : M.Store
       | false => exact (seekFirst_comes (h.2.around hE) (h.2.in hL) h.1 (h.2.in hv.2)).before h.2
     | fail => intro _; trivial
 
-theorem lookForFirst_comes {rest : Nat} {xs : Exp} (hx : xs.isPlain = true) (hE : G.Around σ E) (hL : G.Here σ L) (hσ : G.Good σ) : G.Comes σ (lookForFirst E L x rest xs c σ) := by
+theorem lookForFirst_comes {rest : Nat} {xs : Exp} (hx : xs.isPlain G.V.hides = true) (hE : G.Around σ E) (hL : G.Here σ L) (hσ : G.Good σ) : G.Comes σ (lookForFirst E L x rest xs c σ) := by
   have h := eval_gives (.elements xs) hx hE hL hσ
   unfold lookForFirst
   revert h

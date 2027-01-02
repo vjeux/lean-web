@@ -11,34 +11,36 @@ namespace Ecma.Machine.Addresses
 
 open Ecma Ecma.Machine
 
-/-- The one field that is not followed: a collection leaves it as it is, and it is read only to compare it (§26.2.3.3). -/
-def hidden (f : Name) : Bool := Nat.beq f n%"UnregisterToken"
-
-theorem hidden_of_ne {f : Name} (h : f ≠ n%"UnregisterToken") : hidden f = false := by
-  unfold hidden; rw [← Bool.not_eq_true]; exact fun hb => h (Nat.eq_of_beq_eq_true hb)
-
-/-- All that is in the fields at an address can be got to, also in the one that is not followed elsewhere. -/
+/-- All that is in the fields at an address can be got to, also in those that are not followed elsewhere. -/
 def WholeIn {M : Model} (Gets : M.Store → Ref → Prop) (σ : M.Store) (r : Ref) : Prop := Has σ r ∧ ∀ t ∈ Holds.refs (M.fields σ r), Gets σ t
 
 /-- Which objects somebody can get to in a store, and in which stores that makes sense. -/
 structure Reach (M : Model) where
   laws : CellLaws M
+  /-- What counts. -/
+  V : View
+  /-- What may stand in a field that is not followed, besides what can be got to. -/
+  Left : Name × Value M → Prop
   Good : M.Store → Prop
   Has : M.Store → Ref → Prop
   /-- Nothing leads out. -/
-  cell : ∀ {σ r x}, Good σ → Has σ r → cellAt σ r = some x → ∀ t ∈ x.leads hidden, Has σ t
+  cell : ∀ {σ r x}, Good σ → Has σ r → cellAt σ r = some x → ∀ t ∈ x.leads V, Has σ t
+  /-- What is in a field that is not followed. -/
+  aside : ∀ {σ r p}, Good σ → Has σ r → p ∈ M.fields σ r → V.hides p.1 = true → (∀ t ∈ Holds.refs p, Has σ t) ∨ Left p
   /-- The Record in [[Intrinsics]] is read by names that a program makes while it runs, so all of its fields are followed. -/
   intrinsics : ∀ {σ r is}, Good σ → Has σ r → (n%"Intrinsics", .record is) ∈ M.fields σ r → WholeIn Has σ is
-  /-- No context that waits has a collection in it that asks for its jobs. -/
-  waits : ∀ {σ r}, Good σ → Has σ r → NoneAsks (M.suspended σ r)
+  /-- No context that waits has an activation in it that is busy. -/
+  waits : ∀ {σ r}, Good σ → Has σ r → V.NoneBusy (M.suspended σ r)
   /-- What is made can be got to. -/
-  alloc : ∀ {σ k fs}, Good σ → (∀ t ∈ Holds.refs (followed hidden (present fs)), Has σ t) → (∀ is, (n%"Intrinsics", .record is) ∈ present fs → WholeIn Has σ is) →
+  alloc : ∀ {σ k fs}, Good σ → (∀ t ∈ Holds.refs (followed V.hides (present fs)), Has σ t) → (∀ p ∈ present fs, V.hides p.1 = true → (∀ t ∈ Holds.refs p, Has σ t) ∨ Left p) →
+    (∀ is, (n%"Intrinsics", .record is) ∈ present fs → WholeIn Has σ is) →
     Good (M.alloc σ k fs).2 ∧ Has (M.alloc σ k fs).2 (M.alloc σ k fs).1 ∧ ∀ t, Has σ t → Has (M.alloc σ k fs).2 t ∧ (WholeIn Has σ t → WholeIn Has (M.alloc σ k fs).2 t)
   /-- Such an object can have any of them in it, and nothing goes away. -/
-  change : ∀ {σ τ r} {f : Cell M → Cell M}, Good σ → Has σ r → (∀ c, (∀ t ∈ c.leads hidden, Has σ t) → ∀ t ∈ (f c).leads hidden, Has σ t) →
+  change : ∀ {σ τ r} {f : Cell M → Cell M}, Good σ → Has σ r → (∀ c, (∀ t ∈ c.leads V, Has σ t) → ∀ t ∈ (f c).leads V, Has σ t) →
+    (∀ c, ∀ p ∈ (f c).fields, p ∈ c.fields ∨ ∀ t ∈ Holds.refs p, Has σ t) →
     (∀ c, (∀ t ∈ Holds.refs c.fields, Has σ t) → ∀ t ∈ Holds.refs (f c).fields, Has σ t) →
     (∀ c is, (n%"Intrinsics", .record is) ∈ (f c).fields → (n%"Intrinsics", .record is) ∈ c.fields ∨ WholeIn Has σ is) →
-    (∀ c, (f c).suspended = c.suspended ∨ NoneAsks (f c).suspended) → Changes σ τ r f → Good τ ∧ ∀ t, Has σ t → Has τ t ∧ (WholeIn Has σ t → WholeIn Has τ t)
+    (∀ c, (f c).suspended = c.suspended ∨ V.NoneBusy (f c).suspended) → Changes σ τ r f → Good τ ∧ ∀ t, Has σ t → Has τ t ∧ (WholeIn Has σ t → WholeIn Has τ t)
   /-- The implementation gets no further either. -/
   answers : ∀ {σ τ what args v}, Good σ → (∀ t ∈ Holds.refs args, Has σ t) → M.implementation what args σ = some (.ok (v, τ)) →
     Good τ ∧ (∀ t, Has σ t → Has τ t ∧ (WholeIn Has σ t → WholeIn Has τ t)) ∧ ∀ t ∈ v.refs, Has τ t
@@ -47,6 +49,9 @@ namespace Reach
 
 section
 variable {M : Model} (G : Reach M)
+
+/-- All that counts in some activations can be got to. -/
+def Kept (σ : M.Store) (fs : List (Frame M.toSorts)) : Prop := ∀ r ∈ G.V.stillIn fs, G.Has σ r
 
 /-- All objects in something can be got to. -/
 def In {X : Type} [Holds X] (σ : M.Store) (x : X) : Prop := ∀ r ∈ Holds.refs x, G.Has σ r
@@ -179,35 +184,46 @@ theorem in_vals {vs : List (Value M)} : (∀ r ∈ Val.refsOfList vs, G.Has σ r
 @[grind =] theorem in_direct {v : LanguageValue M.toSorts} {m s d : Bool} : G.In σ (.direct v m s d : Binding M.toSorts) = G.In σ v := rfl
 @[grind =] theorem in_uninitialized {m s d : Bool} : G.In σ (.uninitialized m s d : Binding M.toSorts) = True := by simp [In, Holds.refs, Binding.refs]
 @[grind =] theorem in_indirect {m : Value M} {n : M.Str} : G.In σ (.indirect m n : Binding M.toSorts) = G.In σ m := rfl
-@[grind =] theorem in_resumed {c : Ref} {d : Nat} : G.In σ (.resumed c d : Frame M.toSorts) = G.Has σ c := by simp [In, Holds.refs, still]
-@[grind =] theorem in_activation {a : AlgId} {pc : Nat} {L : Array (Value M)} {d : Nat} : G.In σ (.alg a pc L d : Frame M.toSorts) = G.In σ (L.toList.drop (readsFrom a pc)) := in_vals
 
 end
 
 /-! ## Activations -/
 
+/-- The locals of an activation that count can be got to. -/
+def TopIn (G : Reach M) (σ : M.Store) (a : AlgId) (pc : Nat) (L : Locals M) : Prop := ∀ i, ∀ r ∈ (local? L i).refs, G.V.drops a pc i r = false → G.Has σ r
+
+theorem kept_nil : G.Kept σ [] := nofun
+theorem kept_cons {f : Frame M.toSorts} {fs : List (Frame M.toSorts)} : G.Kept σ (f :: fs) ↔ (∀ r ∈ G.V.still f, G.Has σ r) ∧ G.Kept σ fs := by
+  simp only [Kept, View.stillIn, List.flatMap_cons, List.mem_append, or_imp, forall_and]
+theorem kept_append {fs gs : List (Frame M.toSorts)} : G.Kept σ (fs ++ gs) ↔ G.Kept σ fs ∧ G.Kept σ gs := by
+  simp only [Kept, View.stillIn, List.flatMap_append, List.mem_append, or_imp, forall_and]
+theorem kept_resumed {c : Ref} {d : Nat} {fs : List (Frame M.toSorts)} : G.Kept σ (.resumed c d :: fs) ↔ G.Has σ c ∧ G.Kept σ fs := by
+  rw [kept_cons]; simp [View.still]
+theorem kept_alg {a : AlgId} {pc : Nat} {L : Locals M} {d : Nat} {fs : List (Frame M.toSorts)} : G.Kept σ (.alg a pc L d :: fs) ↔ G.TopIn σ a pc L ∧ G.Kept σ fs := by
+  rw [kept_cons]
+  refine and_congr ?_ .rfl
+  exact ⟨fun h i r hr hd => h r (View.mem_still.2 ⟨i, hr, hd⟩), fun h r hr => have ⟨i, hr, hd⟩ := View.mem_still.1 hr; h i r hr hd⟩
+theorem Later.kept {fs : List (Frame M.toSorts)} (h : G.Later σ τ) (hf : G.Kept σ fs) : G.Kept τ fs := fun r hr => h.has (hf r hr)
+theorem Later.top {a : AlgId} {pc : Nat} {L : Locals M} (h : G.Later σ τ) (hf : G.TopIn σ a pc L) : G.TopIn τ a pc L := fun i r hr hd => h.has (hf i r hr hd)
+
 @[grind =] theorem full_nil : G.Full σ [] = True := by simp [Full, allRefs]
 theorem full_cons {f : Frame M.toSorts} {fs : List (Frame M.toSorts)} : G.Full σ (f :: fs) ↔ (∀ r ∈ f.refs, G.Has σ r) ∧ G.Full σ fs := by
   simp only [Full, allRefs, List.flatMap_cons, List.mem_append, or_imp, forall_and]
-@[grind →] theorem Full.in {fs : List (Frame M.toSorts)} (h : G.Full σ fs) : G.In σ fs := fun r hr => by
-  obtain ⟨f, hf, hr⟩ := List.mem_flatMap.1 hr
-  exact h r (List.mem_flatMap.2 ⟨f, hf, still_sub hr⟩)
-theorem full_of {fs : List (Frame M.toSorts)} (h : G.In σ fs) (hn : ∀ f ∈ fs, isAsking f = false) : G.Full σ fs := fun r hr => by
-  obtain ⟨f, hf, hr⟩ := List.mem_flatMap.1 hr
-  rw [refs_still (hn f hf)] at hr
-  exact in_list.1 h f hf r hr
+theorem Full.kept {fs : List (Frame M.toSorts)} (h : G.Full σ fs) : G.Kept σ fs := fun r hr => h r (View.stillIn_sub hr)
 
 /-! ## What is read -/
 
 section
 variable {r : Ref}
 
-theorem field_in {f : Name} (hσ : G.Good σ) (hr : G.Has σ r) (hf : f ≠ n%"UnregisterToken") : G.In σ (M.field σ r f) := fun _ ht => by
-  obtain ⟨x, hx, ht⟩ := mem_cell_field (hidden_of_ne hf) ht
+theorem seen_in {f : Name} (hσ : G.Good σ) (hr : G.Has σ r) (hf : G.V.hides f = false) : G.In σ (M.field σ r f) := fun _ ht => by
+  obtain ⟨x, hx, ht⟩ := mem_cell_field hf ht
   exact G.cell hσ hr hx _ ht
 
+theorem field_in {f : Name} (hσ : G.Good σ) (hr : G.Has σ r) (hf : isOpen f = true) : G.In σ (M.field σ r f) := seen_in hσ hr (G.V.follows hf)
+
 theorem elems_in (hσ : G.Good σ) (hr : G.Has σ r) : G.In σ (M.elems σ r) := fun _ ht => by
-  obtain ⟨x, hx, ht⟩ := mem_cell_elems (hides := hidden) ht
+  obtain ⟨x, hx, ht⟩ := mem_cell_elems (V := G.V) ht
   exact G.cell hσ hr hx _ ht
 
 @[grind →] theorem elem_in {i : Nat} {v : Value M} (hσ : G.Good σ) (hr : G.Has σ r) (h : M.elem σ r i = some v) : G.In σ v := by
@@ -219,7 +235,7 @@ theorem cell_of {α : Type} {xs : List α} {x : α} (h : x ∈ xs) (hn : M.kind 
   refine Option.ne_none_iff_exists'.1 fun hk => ?_
   rw [hn hk] at h; cases h
 
-theorem fields_in (hσ : G.Good σ) (hr : G.Has σ r) : G.In σ (followed hidden (M.fields σ r)) := fun t ht => by
+theorem fields_in (hσ : G.Good σ) (hr : G.Has σ r) : G.In σ (followed G.V.hides (M.fields σ r)) := fun t ht => by
   obtain ⟨p, hp, _⟩ := List.mem_flatMap.1 ht
   obtain ⟨k, hk⟩ := cell_of (List.mem_filter.1 hp).1 fun hk => congrArg Contents.fields (M.laws.contents_none σ r hk)
   exact G.cell hσ hr (by rw [cellAt, hk]; rfl) t (List.mem_append_left _ ht)
@@ -252,7 +268,7 @@ theorem bindings_in (hσ : G.Good σ) (hr : G.Has σ r) {n : M.Str} {b : Binding
   obtain ⟨n', hb⟩ := M.laws.bindings_spec σ r n b h
   exact bindings_in hσ hr hb
 
-theorem suspended_in (hσ : G.Good σ) (hr : G.Has σ r) : G.Full σ (M.suspended σ r) := fun t ht => by
+theorem suspended_in (hσ : G.Good σ) (hr : G.Has σ r) : G.Kept σ (M.suspended σ r) := fun t ht => by
   obtain ⟨f, hf, _⟩ := List.mem_flatMap.1 ht
   obtain ⟨k, hk⟩ := cell_of hf fun hk => congrArg Contents.suspended (M.laws.contents_none σ r hk)
   exact G.cell hσ hr (by rw [cellAt, hk]; rfl) t (List.mem_append_right _ (List.mem_append_right _ (List.mem_append_right _ (List.mem_append_right _ ht))))
@@ -300,12 +316,12 @@ macro "fits" : tactic => `(tactic| first
 section
 variable {r : Ref}
 
-theorem cell_in {c : Cell M} : (∀ t ∈ c.leads hidden, G.Has σ t) ↔ G.In σ (followed hidden c.fields) ∧ G.In σ c.elems ∧ G.In σ c.props ∧ G.In σ c.bindings ∧ G.Full σ c.suspended := by
-  show (∀ t ∈ Holds.refs (followed hidden c.fields) ++ (Holds.refs c.elems ++ (Holds.refs c.props ++ (Holds.refs c.bindings ++ allRefs c.suspended))), _) ↔ _
+theorem cell_in {c : Cell M} : (∀ t ∈ c.leads G.V, G.Has σ t) ↔ G.In σ (followed G.V.hides c.fields) ∧ G.In σ c.elems ∧ G.In σ c.props ∧ G.In σ c.bindings ∧ G.Kept σ c.suspended := by
+  show (∀ t ∈ Holds.refs (followed G.V.hides c.fields) ++ (Holds.refs c.elems ++ (Holds.refs c.props ++ (Holds.refs c.bindings ++ G.V.stillIn c.suspended))), _) ↔ _
   simp only [List.mem_append, or_imp, forall_and]; rfl
 
 /-- All fields that are followed have only what can be got to. -/
-theorem followed_in {fs : List (Name × Value M)} : G.In σ (followed hidden fs) ↔ ∀ p ∈ fs, hidden p.1 = false → G.In σ p := by
+theorem followed_in {fs : List (Name × Value M)} : G.In σ (followed G.V.hides fs) ↔ ∀ p ∈ fs, G.V.hides p.1 = false → G.In σ p := by
   rw [in_list]
   refine forall_congr' fun p => ?_
   rw [followed, List.mem_filter, Bool.not_eq_true']
@@ -323,7 +339,7 @@ theorem mem_present {fs : List (Name × Value M)} {p : Name × Value M} (hp : p 
       · exact .head _
       · exact .tail _ (ih hp)
 
-theorem present_in {fs : List (Name × Value M)} (h : G.In σ (followed hidden fs)) : G.In σ (followed hidden (present fs)) :=
+theorem present_in {fs : List (Name × Value M)} (h : G.In σ (followed G.V.hides fs)) : G.In σ (followed G.V.hides (present fs)) :=
   followed_in.2 fun p hp => followed_in.1 h p (mem_present hp)
 
 theorem mem_without {f : Name} {p : Name × Value M} : ∀ {fs : List (Name × Value M)}, p ∈ Ecma.without f fs → p ∈ fs
@@ -355,7 +371,7 @@ theorem mem_setIn {f : Name} {v : Value M} {p : Name × Value M} {fs : List (Nam
   · exact .inl (mem_without h)
   · exact mem_withField h
 
-theorem setIn_in {f : Name} {v : Value M} {fs : List (Name × Value M)} (h : G.In σ (followed hidden fs)) (hv : G.In σ v) : G.In σ (followed hidden (setIn f v fs)) :=
+theorem setIn_in {f : Name} {v : Value M} {fs : List (Name × Value M)} (h : G.In σ (followed G.V.hides fs)) (hv : G.In σ v) : G.In σ (followed G.V.hides (setIn f v fs)) :=
   followed_in.2 fun p hp hn => (mem_setIn hp).elim (followed_in.1 h p · hn) fun e => by rw [e]; exact hv
 
 /-- What stands in these fields may be put there: into [[Intrinsics]] only a Record whose fields are all followed. -/
@@ -375,13 +391,14 @@ def Goes (G : Reach M) (σ τ : M.Store) : Prop := G.Good τ ∧ G.Later σ τ
 @[grind =] theorem goes_eq : G.Goes σ τ = (G.Good τ ∧ G.Later σ τ) := rfl
 
 /-- A change that is not one of the fields. -/
-theorem beside_goes {f : Cell M → Cell M} (hσ : G.Good σ) (hr : G.Has σ r) (h : Changes σ τ r f) (he : ∀ c, (f c).fields = c.fields) (hs : ∀ c, (f c).suspended = c.suspended ∨ NoneAsks (f c).suspended)
-    (hf : ∀ c, (∀ t ∈ c.leads hidden, G.Has σ t) → ∀ t ∈ (f c).leads hidden, G.Has σ t) : G.Goes σ τ :=
-  G.change hσ hr hf (fun c hc => by rw [he]; exact hc) (fun c is hi => .inl (by rw [he] at hi; exact hi)) hs h
+theorem beside_goes {f : Cell M → Cell M} (hσ : G.Good σ) (hr : G.Has σ r) (h : Changes σ τ r f) (he : ∀ c, (f c).fields = c.fields) (hs : ∀ c, (f c).suspended = c.suspended ∨ G.V.NoneBusy (f c).suspended)
+    (hf : ∀ c, (∀ t ∈ c.leads G.V, G.Has σ t) → ∀ t ∈ (f c).leads G.V, G.Has σ t) : G.Goes σ τ :=
+  G.change hσ hr hf (fun c p hp => .inl (by rw [he] at hp; exact hp)) (fun c hc => by rw [he]; exact hc) (fun c is hi => .inl (by rw [he] at hi; exact hi)) hs h
 
 theorem setField_fits {f : Name} {v : Value M} (hσ : G.Good σ) (hr : G.Has σ r) (hv : G.In σ v) (hi : f = n%"Intrinsics" → ∀ is, v = .record is → G.Whole σ is) :
     G.Goes σ (M.setField σ r f v) := by
-  have step := fun h₁ h₂ h₃ => G.change (f := fun c => { c with fields := setIn f v c.fields }) hσ hr h₁ h₂ h₃ (fun _ => .inl rfl) (G.laws.setField σ r f v)
+  have step := fun h₁ h₂ h₃ => G.change (f := fun c => { c with fields := setIn f v c.fields }) hσ hr h₁ (fun c p hp => (mem_setIn hp).imp id fun e => by rw [e]; exact hv) h₂ h₃ (fun _ => .inl rfl)
+    (G.laws.setField σ r f v)
   refine step (fun _ hc => by rw [cell_in] at hc ⊢; exact ⟨setIn_in hc.1 hv, hc.2⟩) (fun c hc => ?_)
     fun _ is h => (mem_setIn h).imp id fun e => hi (congrArg Prod.fst e).symm is (congrArg Prod.snd e).symm
   show G.In σ (setIn f v c.fields)
@@ -441,7 +458,7 @@ theorem removeBinding_goes {n : M.Str} (hσ : G.Good σ) (hr : G.Has σ r) : G.G
   refine step fun c hc => ?_
   rw [cell_in] at hc ⊢
   exact ⟨hc.1, hc.2.1, hc.2.2.1, in_sub hc.2.2.2.1 (hf c), hc.2.2.2.2⟩
-theorem setSuspended_goes {fs : List (Frame M.toSorts)} (hσ : G.Good σ) (hr : G.Has σ r) (hf : G.Full σ fs) (hn : NoneAsks fs) : G.Goes σ (M.setSuspended σ r fs) := by
+theorem setSuspended_goes {fs : List (Frame M.toSorts)} (hσ : G.Good σ) (hr : G.Has σ r) (hf : G.Kept σ fs) (hn : G.V.NoneBusy fs) : G.Goes σ (M.setSuspended σ r fs) := by
   have step := beside_goes hσ hr (G.laws.setSuspended σ r fs) (fun _ => rfl) (fun _ => .inr hn)
   exact step fun _ hc => by rw [cell_in] at hc ⊢; exact ⟨hc.1, hc.2.1, hc.2.2.1, hc.2.2.2.1, hf⟩
 theorem setFields_fits {fs : List (Name × Value M)} (hσ : G.Good σ) (hr : G.Has σ r) (hf : G.In σ fs) (hi : G.Fits σ fs) : G.Goes σ (M.setFields σ r fs) := by
@@ -464,21 +481,21 @@ theorem setProps_goes {ps : List (Key M.toSorts × Ecma.Property M.toSorts)} (h�
     have h₂ := ih h₁.1 (h₁.2.has hr) (h₁.2.in hp.2)
     exact ⟨h₂.1, h₁.2.trans h₂.2⟩
 /-- A new cell can have the fields of another one. -/
-theorem alloc_goes' {k : Name} {fs : List (Name × Value M)} (hσ : G.Good σ) (hf : G.In σ (followed hidden fs)) (hi : G.Fits σ fs) :
+theorem alloc_goes' {k : Name} {fs : List (Name × Value M)} (hσ : G.Good σ) (hf : G.In σ (followed G.V.hides fs)) (ha : ∀ p ∈ fs, G.V.hides p.1 = true → G.In σ p ∨ G.Left p) (hi : G.Fits σ fs) :
     G.Goes σ (M.alloc σ k fs).2 ∧ G.Has (M.alloc σ k fs).2 (M.alloc σ k fs).1 :=
-  have h := G.alloc (k := k) hσ (present_in hf) fun is hp => hi _ (mem_present hp) rfl is rfl
+  have h := G.alloc (k := k) hσ (present_in hf) (fun p hp => ha p (mem_present hp)) fun is hp => hi _ (mem_present hp) rfl is rfl
   ⟨⟨h.1, h.2.2⟩, h.2.1⟩
 theorem alloc_fits {k : Name} {fs : List (Name × Value M)} (hσ : G.Good σ) (hf : G.In σ fs) (hi : G.Fits σ fs) :
-    G.Goes σ (M.alloc σ k fs).2 ∧ G.Has (M.alloc σ k fs).2 (M.alloc σ k fs).1 := alloc_goes' hσ (followed_in.2 fun p hp _ => in_list.1 hf p hp) hi
+    G.Goes σ (M.alloc σ k fs).2 ∧ G.Has (M.alloc σ k fs).2 (M.alloc σ k fs).1 := alloc_goes' hσ (followed_in.2 fun p hp _ => in_list.1 hf p hp) (fun p hp _ => .inl (in_list.1 hf p hp)) hi
 theorem alloc_goes {k : Name} {fs : List (Name × Value M)} (hσ : G.Good σ) (hf : G.In σ fs) (hi : G.Fits σ fs := by fits) :
     G.Goes σ (M.alloc σ k fs).2 ∧ G.Has (M.alloc σ k fs).2 (M.alloc σ k fs).1 := alloc_fits hσ hf hi
 theorem copied_goes {k : Name} (hσ : G.Good σ) (hr : G.Has σ r) :
     G.Goes σ (M.alloc σ k (M.fields σ r)).2 ∧ G.Has (M.alloc σ k (M.fields σ r)).2 (M.alloc σ k (M.fields σ r)).1 :=
-  alloc_goes' hσ (fields_in hσ hr) fun p hp he is hv => G.intrinsics hσ hr (by obtain ⟨f, v⟩ := p; simp only at he hv; rw [← he, ← hv]; exact hp)
+  alloc_goes' hσ (fields_in hσ hr) (fun _ => G.aside hσ hr) fun p hp he is hv => G.intrinsics hσ hr (by obtain ⟨f, v⟩ := p; simp only at he hv; rw [← he, ← hv]; exact hp)
 
 end
 
-grind_pattern field_in => G.Good σ, M.field σ r f
+grind_pattern seen_in => G.Good σ, M.field σ r f
 grind_pattern elems_in => G.Good σ, M.elems σ r
 grind_pattern fields_in => G.Good σ, M.fields σ r
 grind_pattern props_in => G.Good σ, M.props σ r

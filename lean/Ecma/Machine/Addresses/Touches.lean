@@ -5,7 +5,7 @@ import Ecma.Machine.Addresses.Objects
 # What the operations of a store change
 
 An algorithm can only get to what it has, to what is in there, and to what it makes. So when nothing leads out of some cells, and only these are in what is running, then after a step only these and
-new ones are, and all others are as they were. `Touches` says that of two stores. Some fields can be left out (`hides`): what stands there is not counted, so nobody may read it.
+new ones are, and all others are as they were. `Touches` says that of two stores. What counts is a `View`: what stands in a field that it hides is not counted, so nobody may read it.
 -/
 
 namespace Ecma.Machine.Addresses
@@ -17,9 +17,9 @@ variable {M : Model}
 
 /-! ## What is in a store -/
 
-variable {hides : Name → Bool}
+variable {V : View}
 
-theorem mem_cell_field {σ : M.Store} {r t : Ref} {f : Name} (hf : hides f = false) (h : t ∈ (M.field σ r f).refs) : ∃ x, cellAt σ r = some x ∧ t ∈ x.leads hides := by
+theorem mem_cell_field {σ : M.Store} {r t : Ref} {f : Name} (hf : V.hides f = false) (h : t ∈ (M.field σ r f).refs) : ∃ x, cellAt σ r = some x ∧ t ∈ x.leads V := by
   rw [M.laws.fields_eq] at h
   have hk : M.kind σ r ≠ none := fun hk => by
     have := congrArg Contents.fields (M.laws.contents_none σ r hk)
@@ -27,7 +27,7 @@ theorem mem_cell_field {σ : M.Store} {r t : Ref} {f : Name} (hf : hides f = fal
     cases h
   obtain ⟨k, hk⟩ := Option.ne_none_iff_exists'.1 hk
   refine ⟨_, by rw [cellAt, hk]; rfl, List.mem_append_left _ ?_⟩
-  have mem : ∀ {fs : List (Name × Value M)}, t ∈ ((find? f fs).getD .absent).refs → t ∈ Holds.refs (followed hides fs) := by
+  have mem : ∀ {fs : List (Name × Value M)}, t ∈ ((find? f fs).getD .absent).refs → t ∈ Holds.refs (followed V.hides fs) := by
     intro fs
     induction fs with
     | nil => intro h; cases h
@@ -42,7 +42,7 @@ theorem mem_cell_field {σ : M.Store} {r t : Ref} {f : Name} (hf : hides f = fal
         exact List.mem_flatMap.2 ⟨q, List.mem_filter.2 ⟨List.mem_cons_of_mem _ (List.mem_filter.1 hq).1, (List.mem_filter.1 hq).2⟩, h⟩
   exact mem h
 
-theorem mem_cell_elems {σ : M.Store} {r t : Ref} (h : t ∈ Holds.refs (M.elems σ r)) : ∃ x, cellAt σ r = some x ∧ t ∈ x.leads hides := by
+theorem mem_cell_elems {σ : M.Store} {r t : Ref} (h : t ∈ Holds.refs (M.elems σ r)) : ∃ x, cellAt σ r = some x ∧ t ∈ x.leads V := by
   have hk : M.kind σ r ≠ none := fun hk => by
     have := congrArg Contents.elems (M.laws.contents_none σ r hk)
     rw [show M.elems σ r = [] from this] at h
@@ -99,7 +99,7 @@ structure CellLaws (M : Model) : Prop where
 
 /-! ## What somebody touches who has only some objects -/
 
-variable (hides : Name → Bool) (T : Ref → Prop)
+variable (V : View) (T : Ref → Prop)
 
 /-- These objects, and those that are new in the second store. -/
 def AndNew (σ τ : M.Store) : Ref → Prop := fun r => T r ∨ ¬Has σ r ∧ Has τ r
@@ -109,9 +109,9 @@ structure Touches (σ τ : M.Store) : Prop where
   /-- No object goes away. -/
   has : ∀ r, Has σ r → Has τ r
   others : ∀ r, Has σ r → ¬T r → cellAt τ r = cellAt σ r
-  cells : ∀ {r x}, AndNew T σ τ r → cellAt τ r = some x → ∀ t ∈ x.leads hides, AndNew T σ τ t
+  cells : ∀ {r x}, AndNew T σ τ r → cellAt τ r = some x → ∀ t ∈ x.leads V, AndNew T σ τ t
 
-variable {hides T}
+variable {V T}
 
 theorem andNew_self (σ : M.Store) : AndNew T σ σ = T := funext fun _ => propext ⟨fun h => h.elim id fun h => absurd h.2 h.1, .inl⟩
 
@@ -121,20 +121,20 @@ theorem andNew_trans {σ τ υ : M.Store} (h : ∀ r, Has σ r → Has τ r) (h'
   · exact ⟨fun hh => hh.elim (·.imp_right fun q => absurd q.2 hr) fun q => .inr ⟨fun hs => hr (h r hs), q.2⟩, fun hh => hh.elim (.inl <| .inl ·) fun q => .inr ⟨hr, q.2⟩⟩)
 
 /-- Nothing leads out of these. -/
-def Shut (hides : Name → Bool) (T : Ref → Prop) (σ : M.Store) : Prop := ∀ {r x}, T r → cellAt σ r = some x → ∀ t ∈ x.leads hides, T t
+def Shut (V : View) (T : Ref → Prop) (σ : M.Store) : Prop := ∀ {r x}, T r → cellAt σ r = some x → ∀ t ∈ x.leads V, T t
 
-theorem Touches.refl {σ : M.Store} (h : Shut hides T σ) : Touches hides T σ σ := ⟨fun _ h => h, fun _ _ _ => rfl, by rw [andNew_self]; exact h⟩
+theorem Touches.refl {σ : M.Store} (h : Shut V T σ) : Touches V T σ σ := ⟨fun _ h => h, fun _ _ _ => rfl, by rw [andNew_self]; exact h⟩
 
-theorem Touches.shut {σ τ : M.Store} (h : Touches hides T σ τ) : Shut hides (AndNew T σ τ) τ := h.cells
+theorem Touches.shut {σ τ : M.Store} (h : Touches V T σ τ) : Shut V (AndNew T σ τ) τ := h.cells
 
-theorem Touches.trans {σ τ υ : M.Store} (h : Touches hides T σ τ) (h' : Touches hides (AndNew T σ τ) τ υ) : Touches hides T σ υ where
+theorem Touches.trans {σ τ υ : M.Store} (h : Touches V T σ τ) (h' : Touches V (AndNew T σ τ) τ υ) : Touches V T σ υ where
   has r hr := h'.has r (h.has r hr)
   others r hr ht := (h'.others r (h.has r hr) fun hn => hn.elim ht fun hn => hn.1 hr).trans (h.others r hr ht)
   cells := by rw [← andNew_trans h.has h'.has]; exact h'.cells
 
 /-- One cell of these is another one now, which has only these in it. -/
-theorem Touches.change {σ τ : M.Store} {r : Ref} {f : Cell M → Cell M} (hs : Shut hides T σ) (hr : T r) (hf : ∀ c, (∀ t ∈ c.leads hides, T t) → ∀ t ∈ (f c).leads hides, T t)
-    (h : Changes σ τ r f) : Touches hides T σ τ := by
+theorem Touches.change {σ τ : M.Store} {r : Ref} {f : Cell M → Cell M} (hs : Shut V T σ) (hr : T r) (hf : ∀ c, (∀ t ∈ c.leads V, T t) → ∀ t ∈ (f c).leads V, T t)
+    (h : Changes σ τ r f) : Touches V T σ τ := by
   have has : ∀ r', Has τ r' ↔ Has σ r' := fun r' => by unfold Has; rw [h.next]
   have new : AndNew T σ τ = T := funext fun r' => propext ⟨fun h => h.elim id fun h => absurd ((has r').1 h.2) h.1, .inl⟩
   refine ⟨fun r' => (has r').2, fun r' _ ht => ?_, ?_⟩
@@ -153,15 +153,15 @@ theorem has_alloc (hM : CellLaws M) (σ : M.Store) (k : Name) (fs : List (Name �
   exact ⟨Nat.lt_irrefl _, by unfold Has; rw [hM.next_alloc]; exact Nat.lt_succ_self _⟩
 
 /-- A new cell. -/
-theorem Touches.alloc (hM : CellLaws M) {σ : M.Store} {k : Name} {fs : List (Name × Value M)} (hs : Shut hides T σ) (hf : ∀ t ∈ Holds.refs (followed hides (present fs)), T t) :
-    Touches hides T σ (M.alloc σ k fs).2 := by
+theorem Touches.alloc (hM : CellLaws M) {σ : M.Store} {k : Name} {fs : List (Name × Value M)} (hs : Shut V T σ) (hf : ∀ t ∈ Holds.refs (followed V.hides (present fs)), T t) :
+    Touches V T σ (M.alloc σ k fs).2 := by
   refine ⟨fun r hr => ?_, fun r hr _ => ?_, fun {r x} hr hx t ht => ?_⟩
   · unfold Has; rw [hM.next_alloc]; exact Nat.lt_succ_of_lt hr
   · rw [hM.alloc, ite_eq_right (Nat.ne_of_lt hr)]
   · rw [hM.alloc] at hx
     split at hx
     · cases hx
-      exact .inl (hf t (by simpa [Cell.leads, Holds.refs, allRefs] using ht))
+      exact .inl (hf t (by simpa [Cell.leads, Holds.refs, View.stillIn] using ht))
     · rcases hr with hr | ⟨hn, _⟩
       · exact .inl (hs hr hx t ht)
       · exact absurd (hM.below (by rw [hx]; exact Option.some_ne_none _)) hn

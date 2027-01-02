@@ -50,7 +50,7 @@ It asks for four things that are not proved of every run:
 
 The run is one of a single agent. Where several share a store, what the others do in between is not in it.
 
-It is about what `c'` leads to. That what is taken was not live before, in the words of §9.9.2, is another theorem. -/
+It is about what `c'` leads to. That what is taken was not live before, in the words of §9.9.2, is `EcmaEngine.LiveCorrect.taken_was_not_live`. -/
 theorem gone_for_good (hp : stopsThere p = true) (parser : ParserOps) (hH : Reach.HostKeeps H) (hJ : CollectsAtomically (lower Gen.Es2026.program parser) H)
     (rest : AtRest c₀) {cs₀ : List H.Choice} (before : Reaches (lower Gen.Es2026.program parser) H c₀ cs₀ c) (at_ : AboutToTake c L dst fs home held chosen list)
     (hc : Collectable home c.store (roots fs c.context c.agent ++ Val.refsOfList ((withAnswers p answers).elems c.store held)) ((withAnswers p answers).elems c.store chosen) c.agent)
