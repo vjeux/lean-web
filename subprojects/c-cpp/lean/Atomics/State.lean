@@ -22,7 +22,7 @@ inductive Rules where
   | cpp
 deriving DecidableEq, Repr, Inhabited
 
-/-- C23 7.17.3.1p1, C++23 [atomics.order]p1. -/
+/-- C23 7.17.3.1p1/1, 7.17.3.1p1/2, C++23 [atomics.order]p1. -/
 inductive Order where
   | relaxed
   | consume
@@ -34,7 +34,7 @@ deriving DecidableEq, Repr, Inhabited
 
 namespace Order
 
-/-- Whether a store with it is a release operation (C23 7.17.3.1p3, C++23 [atomics.order]p1/4). -/
+/-- Whether a store with it is a release operation (C23 5.2.2.5p5/1, 5.2.2.5p5/3, 7.17.3.1p3, C++23 [atomics.order]p1/4). -/
 def releases : Order → Bool
   | .release | .acqRel | .seqCst => true
   | _ => false
@@ -54,6 +54,7 @@ structure Message where
   strong : Clock := {}
 deriving DecidableEq, Repr, Inhabited
 
+/-- What two of them give together. -/
 def Message.join (a b : Message) : Message := ⟨a.clock.join b.clock, a.strong.join b.strong⟩
 
 /-- An atomic operation, or a fence. -/
@@ -78,7 +79,7 @@ deriving Repr, Inhabited
 /-- C23 5.2.2.5p5/5: an atomic operation that reads and writes in one. -/
 def Event.isUpdate {Place : Type} (own : Event Place) : Bool := own.writes && own.reads.isSome
 
-/-- Something that was stored in an atomic object. -/
+/-- Something that was stored in an atomic object (C23 5.2.2.5p7). -/
 structure Written (Value : Type) where
   /-- The number of the event; 0 for what the object had before all of them. -/
   event : Nat
@@ -121,14 +122,16 @@ instance : Inhabited (State Place Value) := ⟨{ rules := .c }⟩
 
 namespace State
 
+/-- An event by its number. -/
 def event (state : State Place Value) (number : Nat) : Event Place := state.events.getD number {}
 
+/-- What a thread knows. -/
 def knowledge (state : State Place Value) (thread : Nat) : Knowledge := state.threads.getD thread {}
 
 /-- Whether an event happens before what a clock is for. -/
 def isKnown (state : State Place Value) (clock : Clock) (number : Nat) : Bool := let own := state.event number; clock.has own.thread own.count
 
-/-- What was stored in an object; the value that it had before is there from the beginning. -/
+/-- What was stored in an object; the value that it had before is there from the beginning (C23 5.2.2.5p7). -/
 def history (state : State Place Value) (place : Place) (initial : Value) : History Value := (state.histories[place]?).getD #[{ event := 0, value := initial }]
 
 /-! ## Which store a load can read -/
@@ -174,7 +177,7 @@ def given (state : State Place Value) (history : History Value) (i : Nat) : Mess
         else found
   go (i + 1) none ({}, {})
 
-/-- Whether somebody has read something of a release sequence that a store of another thread would end if it came there. What that has synchronized with is settled. -/
+/-- Whether somebody has read something of a release sequence that a store of another thread would end if it came there. What that has synchronized with is settled (C23 5.2.2.5p10). -/
 def isSettled (state : State Place Value) (history : History Value) (thread i : Nat) : Bool :=
   let isOf (owner j : Nat) : Bool := (history[j]?).any fun own => let event := state.event own.event; own.event ≠ 0 && (event.thread = owner || event.isUpdate)
   match state.rules, history[i]? with
@@ -186,7 +189,7 @@ def isSettled (state : State Place Value) (history : History Value) (thread i : 
     owner ≠ thread && i ≠ 0 && isOf owner (i - 1) && go (history.size - i) i
   | _, _ => false
 
-/-- Where a store of a thread can come in the modification order, by how many others are in front of it, the last place first. -/
+/-- Where a store of a thread can come in the modification order, by how many others are in front of it, the last place first (C23 7.17.3.1p11/1). -/
 def positions (state : State Place Value) (thread : Nat) (place : Place) (initial : Value) (dependency : Clock := {}) : List Nat :=
   let history := state.history place initial
   let first := state.least history ((state.knowledge thread).clock.join dependency) + 1

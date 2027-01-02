@@ -15,13 +15,15 @@ open Grammar (Rule)
 structure Surroundings where
   /-- What a file, a header or a resource has, by its name. -/
   contents : String → Option (List UInt8)
+  /-- Whether somebody else has put a file with this name where the headers of the implementation are. -/
+  isForeign : String → Bool := fun _ => false
   /-- The date and the time of this translation, in the forms of `__DATE__` and `__TIME__`, where they are known. -/
   date : Option String := none
   time : Option String := none
 
-/-- C23 6.10.5.1p9, 6.10.5.1p10 -/
+/-- C23 6.10.5.1p9, 6.10.5.1p10, 6.2.1p1/8 -/
 structure Macro where
-  /-- None for one that is like an object. -/
+  /-- None for one that is like an object (C23 6.2.1p1/9). -/
   parameters : Option (List String) := none
   /-- Whether `...` is the last parameter. -/
   isVariadic : Bool := false
@@ -31,8 +33,9 @@ structure Macro where
   isOurs : Bool := false
 deriving Inhabited
 
-/-- What the directives so far have made. -/
+/-- What the directives so far have made (C23 5.2.1.1p1/4). -/
 structure Preprocessed where
+  /-- C23 6.10.5.6p1/1, 6.10.5.6p1/2 -/
   macros : Std.HashMap String Macro := {}
   /-- The tokens so far, the last one first. -/
   tokens : List Token := []
@@ -48,6 +51,7 @@ structure Preprocessed where
   /-- Whether `__LINE__` is used anywhere, so that it can be seen which line something has. -/
   usesLine : Bool := false
 
+/-- What the preprocessor does: it can ask, and it can stop. -/
 abbrev Preprocess := ReaderT (Profile × Surroundings) (StateT Preprocessed Open)
 
 /-- One token that some characters are, when they are one and nothing else. -/
@@ -57,6 +61,7 @@ def tokenOf? (profile : Profile) (like : Token) (text : String) : Option Token :
   | .ok [token] => if token.kind = .newLine || token.hasSpace then none else some { token with hasSpace := like.hasSpace, line := like.line, file := like.file }
   | _ => none
 
+/-- Whether a token is this punctuator. -/
 def Token.isSign (token : Token) (text : String) : Bool :=
   token.kind = .punctuator && usualSpelling token.text = text
 
@@ -68,8 +73,15 @@ inductive Scanned where
   | behind (definition : String)
 deriving Inhabited
 
-/-- The tokens of an argument without white space around them, with single spaces between them (C23 6.10.5.3p3). In a literal there is a `\` in front of each `"` and `\`, and where the profile says so not in
-front of a universal character name. -/
+/-- A token as `#` and `##` find it: a keyword with two spellings has either one there (C23 6.4.2p3/8). Nobody says which other one `true` and `false` could have, and they stay as they are. -/
+def respelled (token : Token) : Preprocess Token := do
+  if token.kind ≠ .identifier then return token
+  match alternateKeywords.findSome? fun (one, other) => if token.text = one then some other else if token.text = other then some one else none with
+  | some other => if (← ask "6.4.2" 3 2) = 1 then return { token with text := other } else return token
+  | none => return token
+
+/-- The tokens of an argument without white space around them, with single spaces between them (C23 6.10.5.3p3/1 to 6.10.5.3p3/4). In a literal there is a `\` in front of each `"` and `\`, and where the profile says so not in front of a
+universal character name. -/
 def stringized (profile : Profile) (argument : List Token) : String :=
   let spelled (token : Token) : String :=
     if token.kind = .string || token.kind = .character then
@@ -78,22 +90,23 @@ def stringized (profile : Profile) (argument : List Token) : String :=
         let c := characters.getD at_ ' '
         let isUniversal := (universalAt characters at_).isSome && !profile.translation.escapesUniversal
         if c = '"' || (c = '\\' && !isUniversal) then ['\\', c] else [c])
-    else token.text
+    else token.spelled
   let text := (argument.filter (·.kind ≠ .placemarker)).zipIdx.foldl
     (fun (text : String) (token, at_) => text ++ (if token.hasSpace && at_ ≠ 0 then " " else "") ++ spelled token) ""
   "\"" ++ text ++ "\""
 
-/-- A part of a replacement list in which the parameters are replaced: a token, or a `##` of the list itself. -/
+/-- A part of a replacement list in which the parameters are replaced: a token, or a `##` of the list itself (C23 6.10.5.4p3). -/
 inductive Piece where
   | token (token : Token)
   | paste
 deriving Inhabited
 
-/-- Two tokens as one (C23 6.10.5.4p3). -/
+/-- Two tokens as one (C23 6.10.5.4p3/2, 6.10.5.4p3/3). -/
 def pasted (left right : Token) : Preprocess Token := do
   if left.kind = .placemarker then return { right with hasSpace := left.hasSpace }
   if right.kind = .placemarker then return left
-  let text := left.text ++ right.text
+  let (left, right) := (← respelled left, ← respelled right)
+  let text := left.spelled ++ right.spelled
   let (profile, _) ← read
   match tokenOf? profile left text with
   | none => undefined "6.10.5.4" 3
@@ -102,10 +115,10 @@ def pasted (left right : Token) : Preprocess Token := do
     let count (text : String) : Nat :=
       let characters := text.toList.toArray
       ((List.range characters.size).filter fun at_ => (universalAt characters at_).isSome).length
-    if count text ≠ count left.text + count right.text then undefined "5.2.1.2" 1
+    if count text ≠ count left.spelled + count right.spelled then undefined "5.2.1.2" 1
     return token
 
-/-- Every `##` of a list, in an order that nobody knows (C23 6.10.5.4p3/5). -/
+/-- Every `##` of a list, in an order that nobody knows (C23 6.10.5.4p3/5, 6.10.5.4p3/1, 6.10.5.4p3/4, 6.10.5.4p1). -/
 def pasteAll (pieces : List Piece) : Preprocess (List Token) :=
   let rec go (fuel : Nat) (pieces : List Piece) : Preprocess (List Token) := do
     let places := pieces.zipIdx.filterMap fun (piece, at_) => match piece with
@@ -124,7 +137,7 @@ def pasteAll (pieces : List Piece) : Preprocess (List Token) :=
       | _, _ => refuse "6.10.5.4" 1
   go pieces.length pieces
 
-/-- What the parameters of a macro stand for in one invocation: the tokens of an argument, and the same after all macros in them are replaced. -/
+/-- What the parameters of a macro stand for in one invocation: the tokens of an argument, and the same after all macros in them are replaced (C23 6.10.5.2p4). -/
 abbrev Arguments := List (String × List Token × List Token)
 
 /-- The list up to the parenthesis that closes one, and what stands behind it. -/
@@ -138,7 +151,7 @@ def closed : List Token → (depth : Nat) → (inside : List Token) → Option (
       | depth + 1 => closed rest depth (token :: inside)
     else closed rest depth (token :: inside)
 
-/-- Tokens where a parameter stood, the first one with the white space of that. -/
+/-- Tokens where a parameter stood, the first one with the white space of that (C23 6.10.5.2p4). -/
 def inPlaceOf (parameter : Token) : List Token → List Token
   | [] => []
   | first :: rest => { first with hasSpace := parameter.hasSpace } :: rest
@@ -148,7 +161,8 @@ def orPlacemarker (parameter : Token) : List Token → List Token
   | [] => [{ parameter with kind := .placemarker, text := "" }]
   | own => own
 
-/-- The replacement list with the arguments in place of the parameters (C23 6.10.5.2, 6.10.5.3, 6.10.5.4p2), without placemarkers only where `isWhole`. -/
+/-- The replacement list with the arguments in place of the parameters (C23 6.10.5.2, 6.10.5.3, 6.10.5.4p2, 6.10.5.2p1, 6.10.5.2p2/1, 6.10.5.2p2/2, 6.10.5.2p3/1 to 6.10.5.2p3/3, 6.10.5.2p4/1 to 6.10.5.2p4/5, 6.10.5.2p7/1 to 6.10.5.2p7/3,
+6.10.5.3p4/1 to 6.10.5.3p4/3, 6.10.5.1p5, 6.10.5.3p1, 6.10.5.4p1), without placemarkers only where `isWhole`. -/
 def substituted (fuel : Nat) (arguments : Arguments) (isLikeFunction : Bool) (body : List Token) (found : List Piece) : Preprocess (List Piece) := do
   let (profile, _) ← read
   match fuel, body with
@@ -168,7 +182,7 @@ def substituted (fuel : Nat) (arguments : Arguments) (isLikeFunction : Bool) (bo
             | some (own, _) => pure (own, rest)
             | none => refuse "6.10.5.3" 1
         | [] => refuse "6.10.5.3" 1
-      let text := stringized profile argument
+      let text := stringized profile (← argument.mapM respelled)
       match tokenOf? profile token text with
       | some own => if own.kind = .string then put [own] rest else undefined "6.10.5.3" 4
       | none => undefined "6.10.5.3" 4
@@ -201,7 +215,7 @@ where
             return (orPlacemarker open_ own, rest)
     | [] => refuse "6.10.5.2" 3
 
-/-- The arguments of an invocation, up to its closing parenthesis, and the ends of other replacements that stood between (C23 6.10.5.1p10/7, 6.10.5.1p11). None where there is no such parenthesis. -/
+/-- The arguments of an invocation, up to its closing parenthesis, and the ends of other replacements that stood between (C23 6.10.5.1p10/7, 6.10.5.1p11/1 to 6.10.5.1p11/3). None where there is no such parenthesis (C23 6.10.5.1p10/8). -/
 def argumentsOf : List Scanned → (depth : Nat) → (current : List Token) → (found : List (List Token)) → (passed : List String) →
     Option (List (List Token) × List String × List Scanned)
   | [], _, _, _, _ => none
@@ -221,7 +235,7 @@ def openedBy : List Scanned → (passed : List String) → Option (List String �
   | .token token :: rest, passed => if token.isSign "(" then some (passed.reverse, rest) else none
   | [], _ => none
 
-/-- The arguments by the names of the parameters. Those behind the last name are one, with their commas (C23 6.10.5.1p12). -/
+/-- The arguments by the names of the parameters. Those behind the last name are one, with their commas (C23 6.10.5.1p12/1, 6.10.5.1p12/2, 6.10.5.1p4/1, 6.10.5.1p4/2, 6.10.5.2p6). -/
 def matched (definition : Macro) (names : List String) (actual : List (List Token)) : Preprocess (List (String × List Token)) := do
   -- `f()` has one argument without tokens, or none at all.
   let actual := if names.isEmpty && actual = [[]] then [] else actual
@@ -246,7 +260,27 @@ def changing (token : Token) : Option Token :=
   | "__LINE__" => some { token with kind := .number, text := toString token.line }
   | _ => none
 
-/-- All macros in some tokens replaced, and what comes out of that scanned again with what follows (C23 6.10.5.5). `active` are the macros in whose replacement the scan is. -/
+/-- The operators of conditions, which stand nowhere else (C23 6.10.2p11/2). -/
+def isOnlyForConditions (name : String) : Bool := ["__has_include", "__has_embed", "__has_c_attribute"].contains name
+
+/-- What two kinds of macros of our headers ask of their arguments: an integer constant that fits into the type (C23 7.22.5.1p2), and behind the first one of `va_start` balanced parentheses and tokens (C23 7.16.2.5p4/2). -/
+def checkOurs (name : String) (arguments : Arguments) : Preprocess Unit := do
+  let (profile, _) ← read
+  if let some type := Headers.ofConstant profile name then
+    let value : Option (Nat × Bool × String) := match arguments.map (fun (_, _, own) => own) with
+      | [[own]] => if own.kind = TokenKind.number then integerConstant? profile own.text else none
+      | _ => none
+    match value with
+    | some (n, _, "") => if profile.integers.greatestOf type < n then undefined "7.22.5.1" 2
+    | _ => undefined "7.22.5.1" 2
+  if name = "va_start" then
+    let more := ((arguments.lookup "__VA_ARGS__").map (·.2)).getD []
+    let depth := more.foldl (fun (depth : Option Int) own => depth.bind fun depth =>
+      if own.isSign "(" then some (depth + 1) else if own.isSign ")" then (if depth = 0 then none else some (depth - 1)) else some depth) (some 0)
+    if depth ≠ some 0 || more.any fun own => own.kind ≠ .punctuator && (lexemeOf profile own false).toOption.isNone then undefined "7.16.2.5" 4
+
+/-- All macros in some tokens replaced, and what comes out of that scanned again with what follows (C23 6.10.5.5). `active` are the macros in whose replacement the scan is (C23 6.10.5.1p4/3, 6.10.5.1p9/4, 6.10.5.5p1/1, 6.10.5.5p1/2,
+6.10.5.5p2/1, 6.10.5.5p2/2, 6.10.6p3/4, 7.1.4p1/4 to 7.1.4p1/6). -/
 def replaced (fuel : Nat) (isInLine : Bool) (items : List Scanned) (active : List String) (found : List Token) : Preprocess (List Token) :=
   match fuel, items with
   | 0, _ => unsupported "5.3.5.2" 1
@@ -255,7 +289,11 @@ def replaced (fuel : Nat) (isInLine : Bool) (items : List Scanned) (active : Lis
   | fuel + 1, .token token :: rest => do
     let keep := replaced fuel isInLine rest active (token :: found)
     if token.kind ≠ .identifier || token.isSpent then keep
-    else if let some own := changing token then replaced fuel isInLine rest active (own :: found)
+    else if isOnlyForConditions token.text then undefined "6.10.2" 11
+    else if let some own := changing token then
+      -- Which line it has that stands on several (C23 6.10.6p3/1).
+      let down ← if token.text = "__LINE__" && token.more ≠ 0 then ask "6.10.6" 3 (token.more + 1) else pure 0
+      replaced fuel isInLine rest active ((if down = 0 then own else { own with text := toString (token.line + down) }) :: found)
     else match (← get).macros[token.text]? with
       | none => keep
       | some definition =>
@@ -286,6 +324,7 @@ def replaced (fuel : Nat) (isInLine : Bool) (items : List Scanned) (active : Lis
                 let inner := active.filter fun own => !passed.contains own
                 let arguments ← actual.mapM fun (name, own) => do
                   return (name, own, ← replaced fuel true (own.map .token) inner [])
+                if definition.isOurs then checkOurs token.text arguments
                 let body ← pasteAll (← substituted (definition.body.length + 1) arguments true definition.body [])
                 -- Where the arguments go on behind another replacement, nobody knows whether this one is in that (C23 6.10.5.5p2, J.1p1/25).
                 let isNested ← if passed.isEmpty then pure false else (· = 1) <$> ask "6.10.5.5" 2 2
@@ -296,6 +335,7 @@ def replaced (fuel : Nat) (isInLine : Bool) (items : List Scanned) (active : Lis
 /-- So many steps are enough for every list of macros that somebody writes; one with more is not read (C23 5.3.5.2). -/
 def mostSteps : Nat := 2 ^ 40
 
+/-- Some tokens with all macros in them replaced (C23 6.10.5.5). -/
 def expand (isInLine : Bool) (tokens : List Token) : Preprocess (List Token) :=
   replaced mostSteps isInLine (tokens.map .token) [] []
 
@@ -313,7 +353,7 @@ def ConditionValue.made (width : Nat) (value : Int) (isUnsigned : Bool) : Except
   else if -(2 ^ (width - 1) : Int) ≤ value ∧ value < 2 ^ (width - 1) then .ok ⟨value, false⟩
   else refuse "6.6" 4
 
-/-- What an expression of a condition is, by its productions (C23 6.10.2p13/4). `decides` is whether it is evaluated at all. -/
+/-- What an expression of a condition is, by its productions (C23 6.10.2p13/4). `decides` is whether it is evaluated at all (C23 6.10.2p3). -/
 def conditionValue (profile : Profile) (tokens : Array Lexeme) (fuel : Nat) (tree : Tree Rule) (isEvaluated : Bool) : Except Stop ConditionValue := do
   let width := 64
   match fuel with
@@ -337,7 +377,12 @@ def conditionValue (profile : Profile) (tokens : Array Lexeme) (fuel : Nat) (tre
       match tokens[at_]? with
       | some token =>
         if token.text.front.isDigit then
-          match integerConstant? profile token.text with
+          -- All extended types are as `intmax_t` and `uintmax_t` here, too (C23 6.10.2p13/5).
+          let own : Option (Nat × Bool × String) := match extendedSuffix? profile token.text with
+            | some (isSigned, number) =>
+              (integerConstant? profile (token.text.dropEnd (IntegerType.extendedSuffix isSigned number).length).toString).map fun (own : Nat × Bool × String) => (own.1, own.2.1, if isSigned then "" else "u")
+            | none => integerConstant? profile token.text
+          match own with
           | none => refuse "6.10.2" 3
           | some (n, isDecimal, suffix) =>
             let isUnsigned := suffix.toList.any fun c => c = 'u' || c = 'U'
@@ -411,7 +456,7 @@ where
     let result : Int := own (x % 2 ^ 64).toNat (y % 2 ^ 64).toNat
     if 0 ≤ x ∧ 0 ≤ y then result else if result < 2 ^ 63 then result else result - 2 ^ 64
 
-/-- The names of the attributes that `__has_c_attribute` knows (C23 6.10.2p9). -/
+/-- The names of the attributes that `__has_c_attribute` knows (C23 6.10.2p9, 6.7.13.3p2, 6.7.13.4p3/1, 6.7.13.5p4, 6.7.13.6p2, 6.7.13.7p5, 6.7.13.8.2p2, 6.7.13.8.3p2). -/
 def knownAttributes : List (String × String) :=
   [("deprecated", "202311L"), ("fallthrough", "202311L"), ("maybe_unused", "202311L"), ("nodiscard", "202311L"), ("noreturn", "202311L"), ("_Noreturn", "202311L"), ("reproducible", "202311L"),
     ("unsequenced", "202311L")]

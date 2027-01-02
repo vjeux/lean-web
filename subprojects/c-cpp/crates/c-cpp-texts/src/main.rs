@@ -23,6 +23,8 @@ mod draft;
 mod edition;
 mod entries;
 mod headers;
+#[cfg(test)]
+mod joined;
 mod lean;
 mod page;
 mod paired;
@@ -175,11 +177,13 @@ fn run(arguments: &[String]) -> Result<bool> {
             // Without clauses, a mark for each sentence that our Lean cites by itself; with some, what of them has no mark, and what cites only the clause or the paragraph.
             let text = pinned()?.read(C)?.joined.text;
             let counted = coverage::counted(&text, C, "iso9899.pdf");
-            let found = cites::read(
+            let mut found = cites::read(
                 &counted,
                 &[Path::new("subprojects/c-cpp/lean/IsoC"), Path::new("subprojects/c-cpp/lean/Atomics")],
                 "C23 ",
             )?;
+            found.has(headers::places(&text), "IsoC.Headers.prototypes");
+            found.has(coverage::productions(&text, "6."), "IsoC.Grammar.Rule.ways");
             found.unknown.iter().for_each(|line| eprintln!("{line}"));
             let names =
                 |all: &std::collections::BTreeSet<String>| all.iter().cloned().collect::<Vec<_>>().join(", ");

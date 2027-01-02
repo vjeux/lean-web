@@ -9,19 +9,6 @@ an implementation may be is no matter of this file.
 
 namespace IsoC.Floating
 
-/-- What was wrong with an argument, by which an implementation says so (C23 7.12.2p2, 7.12.2p3). That a result is too great or too small its exceptions say. -/
-inductive Trouble where
-  | none
-  | domain
-  | pole
-deriving DecidableEq, Repr, Inhabited
-
-structure Answer where
-  value : Number
-  flags : Exceptions := {}
-  trouble : Trouble := .none
-deriving DecidableEq, Repr, Inhabited
-
 namespace Elementary
 
 /-- Where a function works: the format of its argument and of its result, and how it is rounded. -/
@@ -31,20 +18,23 @@ structure Place where
 
 variable (at_ : Place)
 
+/-- C23 7.12.2p5/2 -/
 def exactly (x : Number) : Answer := ⟨x, {}, .none⟩
 
+/-- What one of the basic operations gives. -/
 def rounded (own : Number × Exceptions) : Answer := ⟨own.1, own.2, .none⟩
 
 /-- A whole number, or a fraction, in the format. -/
 def ratio (isNegative : Bool) (numerator denominator : Nat) : Answer :=
   rounded (round at_.format at_.mode 0 (ofFraction at_.format.base at_.format.precision isNegative numerator denominator))
 
+/-- An integer, rounded. -/
 def whole (n : Int) : Answer := ratio at_ (n < 0) n.natAbs 1
 
-/-- C23 7.12.2p2/4 -/
+/-- C23 7.12.2p2/4, 7.12.2p2/1 -/
 def domainError : Answer := let (x, flags) := invalid at_.mode; ⟨x, flags, .domain⟩
 
-/-- C23 7.12.2p3/3 -/
+/-- C23 7.12.2p3/3, 7.12.2p3/1 -/
 def poleError (isNegative : Bool) : Answer := ⟨.infinity isNegative, { divideByZero := true }, .pole⟩
 
 /-- A NaN among the arguments (C23 F.10.1p14, F.10.1p17). -/
@@ -68,6 +58,7 @@ def size (own : Nat × Nat) : Int := (Nat.log2 own.1 : Int) - Nat.log2 own.2
 /-- Whether a number is so near to zero that the square of it is no matter beside 1. -/
 def isTiny (x : Nat × Nat) : Bool := size x < -((if at_.format.base = 2 then at_.format.precision else 4 * at_.format.precision) + 8 : Int)
 
+/-- The number 1 with all digits of its format. -/
 def one : Number := .finite false (if at_.format.base = 2 then 2 ^ (at_.format.precision - 1) else 1) (if at_.format.base = 2 then 1 - at_.format.precision else 0)
 
 /-! ## Bounds that are good for very small numbers, too -/
@@ -77,11 +68,13 @@ def ofParts (n : Nat) (own : Nat × Nat) : Bounds :=
   let shift : Int := n - size own + 2
   if 0 ≤ shift then ⟨.ofRatio shift.toNat own.1 own.2, -shift⟩ else ⟨.ofRatio 0 own.1 (own.2 * 2 ^ (-shift).toNat), -shift⟩
 
+/-- The product of two bounds. -/
 def times (n : Nat) (a b : Bounds) : Bounds := ⟨a.interval.mul n b.interval, a.exponent + b.exponent + n⟩
 
 /-- A quotient of two that are above zero. -/
 def quotient (n : Nat) (a b : Bounds) : Bounds := ⟨a.interval.div n b.interval, a.exponent - b.exponent - n⟩
 
+/-- Bounds with the other sign, or as they are. -/
 def negative (isNegative : Bool) (own : Bounds) : Bounds := if isNegative then { own with interval := own.interval.neg } else own
 
 /-- In units of 2⁻ⁿ. -/
@@ -97,6 +90,7 @@ def tiny (x : Number) (constant : Nat → Interval) : Answer :=
 
 /-! ## Powers of a fixed base -/
 
+/-- The bases of the exponential functions and of the logarithms (C23 7.12.7). -/
 inductive Base where
   | e
   | two
@@ -129,7 +123,8 @@ def minusOne (n : Nat) (own : Bounds) : Bounds :=
     let fine := fixed w own
     .of w (fine - .ofInt w 1)
 
-/-- C23 F.10.4.1 to F.10.4.6 -/
+/-- C23 F.10.4.1 to F.10.4.6, 7.12.7.1p2, 7.12.7.1p3, 7.12.7.2p2, 7.12.7.2p3, 7.12.7.3p2/1, 7.12.7.3p2/2, 7.12.7.3p3, 7.12.7.4p2, 7.12.7.4p3, 7.12.7.5p2/1, 7.12.7.5p2/2, 7.12.7.5p3, 7.12.7.6p2/1, 7.12.7.6p2/2, 7.12.7.6p3, F.10.4.1p1/1 to
+F.10.4.1p1/3, F.10.4.2p1/1 to F.10.4.2p1/3, F.10.4.3p1/1 to F.10.4.3p1/3, F.10.4.4p1/1 to F.10.4.4p1/3, F.10.4.5p1/1 to F.10.4.5p1/3, F.10.4.6p1/1 to F.10.4.6p1/3 -/
 def exp (base : Base) (isMinusOne : Bool) (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -177,7 +172,8 @@ def logOf (base : Base) (own : Nat × Nat) : Answer :=
   | some n => whole at_ n
   | none => real at_ fun n => .of n (if base = .e then .log n own.1 own.2 else (Interval.log (n + 4) own.1 own.2).div (n + 4) (base.log (n + 4)) |>.lower 4)
 
-/-- C23 F.10.4.11, F.10.4.12 and F.10.4.15 -/
+/-- C23 F.10.4.11, F.10.4.12 and F.10.4.15, 7.12.7.11p2/1, 7.12.7.11p2/2, 7.12.7.11p3, 7.12.7.12p2/1, 7.12.7.12p2/2, 7.12.7.12p3, 7.12.7.15p2/1, 7.12.7.15p2/2, 7.12.7.15p3, F.10.4.11p1/1 to F.10.4.11p1/4, F.10.4.12p1/1 to F.10.4.12p1/4,
+F.10.4.15p1/1 to F.10.4.15p1/4 -/
 def log (base : Base) (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -190,7 +186,8 @@ def log (base : Base) (x : Number) : Answer :=
       let own := parts at_ x
       if own.1 = own.2 then exactly (.zero at_.format) else logOf at_ base own
 
-/-- The logarithm of 1 + x (C23 F.10.4.13, F.10.4.14 and F.10.4.16). -/
+/-- The logarithm of 1 + x (C23 F.10.4.13, F.10.4.14 and F.10.4.16, 7.12.7.13p2/1 to 7.12.7.13p2/4, 7.12.7.13p3, 7.12.7.14p2/1 to 7.12.7.14p2/5, 7.12.7.14p3, 7.12.7.16p2/1 to 7.12.7.16p2/4, 7.12.7.16p3, F.10.4.13p1/1 to F.10.4.13p1/4,
+F.10.4.14p1/1 to F.10.4.14p1/5, F.10.4.16p1/1 to F.10.4.16p1/4). -/
 def logp1 (base : Base) (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -206,7 +203,7 @@ def logp1 (base : Base) (x : Number) : Answer :=
 
 /-! ## Angles -/
 
-/-- C23 F.10.2.6 -/
+/-- C23 F.10.2.6, 7.12.5.6p2/1, 7.12.5.6p2/2, 7.12.5.6p3, F.10.2.6p1/1, F.10.2.6p1/2 -/
 def sin (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -217,7 +214,7 @@ def sin (x : Number) : Answer :=
     else if isTiny at_ own then near at_ x true
     else real at_ fun n => negative s (.of n (Interval.sinCosOf n own.1 own.2).1)
 
-/-- C23 F.10.2.5 -/
+/-- C23 F.10.2.5, 7.12.5.5p2, 7.12.5.5p3, F.10.2.5p1/1, F.10.2.5p1/2 -/
 def cos (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -231,7 +228,7 @@ def cos (x : Number) : Answer :=
 /-- The quotient of a sine and a cosine, which can have any sign. -/
 def slope (n : Nat) (own : Interval × Interval) : Interval := own.1.div n own.2
 
-/-- C23 F.10.2.7 -/
+/-- C23 F.10.2.7, 7.12.5.7p2/1, 7.12.5.7p2/2, 7.12.5.7p3, F.10.2.7p1/1, F.10.2.7p1/2 -/
 def tan (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -245,7 +242,7 @@ def tan (x : Number) : Answer :=
 /-- How many quarters of a half turn a fraction is, if it is a whole number of them. -/
 def quartersOf (own : Nat × Nat) : Option Nat := if 4 * own.1 % own.2 = 0 then some (4 * own.1 / own.2) else none
 
-/-- C23 F.10.2.13 -/
+/-- C23 F.10.2.13, 7.12.5.13p2/1, 7.12.5.13p2/2, 7.12.5.13p3, F.10.2.13p1/1 to F.10.2.13p1/3 -/
 def sinpi (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -260,7 +257,7 @@ def sinpi (x : Number) : Answer :=
       | some 6 => whole at_ (if s then 1 else -1)
       | _ => if isTiny at_ own then tiny at_ x Interval.pi else real at_ fun n => negative s (.of n (Interval.sinCosPi n own.1 own.2).1)
 
-/-- C23 F.10.2.12 -/
+/-- C23 F.10.2.12, 7.12.5.12p2, 7.12.5.12p3, F.10.2.12p1/1 to F.10.2.12p1/3 -/
 def cospi (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -275,7 +272,7 @@ def cospi (x : Number) : Answer :=
       | some 2 | some 6 => exactly (.zero at_.format)
       | _ => if isTiny at_ own then near at_ (one at_) true else real at_ fun n => .of n (Interval.sinCosPi n own.1 own.2).2
 
-/-- C23 F.10.2.14 -/
+/-- C23 F.10.2.14, 7.12.5.14p2/1 to 7.12.5.14p2/3, 7.12.5.14p3, F.10.2.14p1/1 to F.10.2.14p1/6 -/
 def tanpi (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -298,7 +295,7 @@ def tanpi (x : Number) : Answer :=
 def angle (isOfPi : Bool) (own : Nat → Interval) (n : Nat) : Interval :=
   if isOfPi then ((own (n + 4)).div (n + 4) (.pi (n + 4))).lower 4 else own n
 
-/-- C23 F.10.2.2 and F.10.2.9 -/
+/-- C23 F.10.2.2 and F.10.2.9, 7.12.5.2p2/1, 7.12.5.2p2/2, 7.12.5.2p3, 7.12.5.9p2/1 to 7.12.5.9p2/3, 7.12.5.9p3, F.10.2.2p1/1, F.10.2.2p1/2, F.10.2.9p1/1, F.10.2.9p1/2 -/
 def asin (isOfPi : Bool) (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -313,7 +310,7 @@ def asin (isOfPi : Bool) (x : Number) : Answer :=
       let squares := (own.1 * own.1, own.2 * own.2 - own.1 * own.1)
       real at_ fun n => negative s (.of n (angle isOfPi (fun n => .atan n ((Interval.ofRatio (2 * n) squares.1 squares.2).sqrt (2 * n) |>.lower n)) n))
 
-/-- C23 F.10.2.1 and F.10.2.8 -/
+/-- C23 F.10.2.1 and F.10.2.8, 7.12.5.1p2, 7.12.5.1p3, 7.12.5.8p2/1, 7.12.5.8p2/2, 7.12.5.8p3, F.10.2.1p1/1, F.10.2.1p1/2, F.10.2.8p1/1, F.10.2.8p1/2 -/
 def acos (isOfPi : Bool) (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -328,7 +325,7 @@ def acos (isOfPi : Bool) (x : Number) : Answer :=
       let (a, b) := if s then (own.2 + own.1, own.2 - own.1) else (own.2 - own.1, own.2 + own.1)
       real at_ fun n => .of n (angle isOfPi (fun n => (Interval.atan (n + 1) ((Interval.ofRatio (2 * n + 2) a b).sqrt (2 * n + 2) |>.lower (n + 1))).times 2 |>.lower 1) n)
 
-/-- C23 F.10.2.3 and F.10.2.10 -/
+/-- C23 F.10.2.3 and F.10.2.10, 7.12.5.3p2, 7.12.5.3p3, 7.12.5.10p2/1, 7.12.5.10p2/2, 7.12.5.10p3, F.10.2.3p1/1, F.10.2.3p1/2, F.10.2.10p1/1, F.10.2.10p1/2 -/
 def atan (isOfPi : Bool) (x : Number) : Answer :=
   let half (s : Bool) : Answer := if isOfPi then ratio at_ s 1 2 else real at_ fun n => negative s (.of n ((Interval.pi n).over 2))
   match x with
@@ -347,7 +344,7 @@ def eighths (isOfPi : Bool) (s : Bool) (count : Nat) : Answer :=
   else if isOfPi then ratio at_ s count 4
   else real at_ fun n => negative s (.of n (((Interval.pi n).times count).over 4))
 
-/-- The angle of a point (C23 F.10.2.4 and F.10.2.11). -/
+/-- The angle of a point (C23 F.10.2.4 and F.10.2.11, 7.12.5.4p2/1 to 7.12.5.4p2/3, 7.12.5.4p3, 7.12.5.11p2/1 to 7.12.5.11p2/4, 7.12.5.11p3, F.10.2.4p1/1 to F.10.2.4p1/11, F.10.2.11p1/1 to F.10.2.11p1/11). -/
 def atan2 (isOfPi : Bool) (y x : Number) : Answer :=
   let s := y.isNegative
   match y, x with
@@ -380,7 +377,7 @@ def both (n : Nat) (x : Nat × Nat) : Interval × Interval :=
 /-- Whether e⁻²ˣ is less than every format can tell beside 1. -/
 def isLarge (x : Nat × Nat) : Bool := (4 * at_.format.precision + 8) * x.2 < x.1
 
-/-- C23 F.10.3.5 -/
+/-- C23 F.10.3.5, 7.12.6.5p2, 7.12.6.5p3, F.10.3.5p1/1, F.10.3.5p1/2 -/
 def sinh (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -395,7 +392,7 @@ def sinh (x : Number) : Answer :=
         negative s ⟨⟨whole.interval.lo - 1, whole.interval.hi⟩, whole.exponent - 1⟩
     else real at_ fun n => let (up, down) := both n own; negative s ⟨up - down, -n - 1⟩
 
-/-- C23 F.10.3.4 -/
+/-- C23 F.10.3.4, 7.12.6.4p2, 7.12.6.4p3, F.10.3.4p1/1, F.10.3.4p1/2 -/
 def cosh (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -410,7 +407,7 @@ def cosh (x : Number) : Answer :=
         ⟨⟨whole.interval.lo, whole.interval.hi + 1⟩, whole.exponent - 1⟩
     else real at_ fun n => let (up, down) := both n own; ⟨up + down, -n - 1⟩
 
-/-- C23 F.10.3.6 -/
+/-- C23 F.10.3.6, 7.12.6.6p2, 7.12.6.6p3, F.10.3.6p1/1, F.10.3.6p1/2 -/
 def tanh (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -422,7 +419,7 @@ def tanh (x : Number) : Answer :=
     else if isLarge at_ own then near at_ ((one at_).withSign s) true
     else real at_ fun n => let (up, down) := both n own; negative s (.of n ((up - down).div n (up + down)))
 
-/-- C23 F.10.3.2 -/
+/-- C23 F.10.3.2, 7.12.6.2p2, 7.12.6.2p3, F.10.3.2p1/1, F.10.3.2p1/2 -/
 def asinh (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -436,7 +433,7 @@ def asinh (x : Number) : Answer :=
         let root := (Interval.ofRatio (2 * n) (own.1 * own.1 + own.2 * own.2) (own.2 * own.2)).sqrt (2 * n) |>.lower n
         negative s (.of n (.logOf n (.ofRatio n own.1 own.2 + root)))
 
-/-- C23 F.10.3.1 -/
+/-- C23 F.10.3.1, 7.12.6.1p2, 7.12.6.1p3, F.10.3.1p1/1 to F.10.3.1p1/3 -/
 def acosh (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -451,7 +448,7 @@ def acosh (x : Number) : Answer :=
         let root := (Interval.ofRatio (2 * n) (own.1 * own.1 - own.2 * own.2) (own.2 * own.2)).sqrt (2 * n) |>.lower n
         .of n (.logOf n (.ofRatio n own.1 own.2 + root))
 
-/-- C23 F.10.3.3 -/
+/-- C23 F.10.3.3, 7.12.6.3p2/1 to 7.12.6.3p2/3, 7.12.6.3p3, F.10.3.3p1/1 to F.10.3.3p1/3 -/
 def atanh (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -486,6 +483,7 @@ def rootExactly (k n : Nat) : Option Nat :=
 def rootOfParts (k : Nat) (own : Nat × Nat) : Option (Nat × Nat) := do
   return (← rootExactly k own.1, ← rootExactly k own.2)
 
+/-- A fraction in lowest terms. -/
 def lowest (own : Nat × Nat) : Nat × Nat := let d := Nat.gcd own.1 own.2; (own.1 / max 1 d, own.2 / max 1 d)
 
 /-- The root of a root, as often as a denominator of twos and fives says. -/
@@ -524,7 +522,7 @@ def raised (isNegative : Bool) (x : Nat × Nat) (isBelow : Bool) (y : Nat × Nat
 /-- Whether a finite number is whole, and whether it is odd. -/
 def parity (own : Nat × Nat) : Bool × Bool := (own.1 % own.2 = 0, own.1 % own.2 = 0 && own.1 / own.2 % 2 = 1)
 
-/-- C23 F.10.5.5 -/
+/-- C23 F.10.5.5, 7.12.8.5p2/1 to 7.12.8.5p2/4, 7.12.8.5p3, F.10.5.5p1/1 to F.10.5.5p1/19 -/
 def pow (x y : Number) : Answer :=
   let (a, b) := (parts at_ x, parts at_ y)
   if !x.isNan && x.isFinite && !x.isNegative && a.1 = a.2 && !y.isSignaling then exactly (one at_)
@@ -549,7 +547,7 @@ def pow (x y : Number) : Answer :=
       else if a.1 = a.2 then whole at_ (if isOdd then -1 else 1)
       else raised at_ (s && isOdd) a s' b
 
-/-- C23 F.10.5.6 -/
+/-- C23 F.10.5.6, 7.12.8.6p2/1 to 7.12.8.6p2/3, 7.12.8.6p3, F.10.5.6p1/1 to F.10.5.6p1/6 -/
 def pown (x : Number) (n : Int) : Answer :=
   if n = 0 && !x.isSignaling then exactly (one at_)
   else
@@ -563,7 +561,7 @@ def pown (x : Number) (n : Int) : Answer :=
       else if a.1 = a.2 then whole at_ (if s && isOdd then -1 else 1)
       else raised at_ (s && isOdd) a (n < 0) (n.natAbs, 1)
 
-/-- C23 F.10.5.7: as e to the power y·ln x. -/
+/-- C23 F.10.5.7, 7.12.8.7p1/10, 7.12.8.7p2/1 to 7.12.8.7p2/5, 7.12.8.7p3, F.10.5.7p1/1 to F.10.5.7p1/9: as e to the power y·ln x. -/
 def powr (x y : Number) : Answer :=
   let a := parts at_ x
   match x, y with
@@ -581,7 +579,7 @@ def powr (x y : Number) : Answer :=
     else if c' = 0 || a.1 = a.2 then exactly (one at_)
     else raised at_ false a s' (parts at_ y)
 
-/-- C23 F.10.5.2: (1 + x) to the power n. -/
+/-- C23 F.10.5.2, 7.12.8.2p2/1 to 7.12.8.2p2/3, 7.12.8.2p3, F.10.5.2p1/1 to F.10.5.2p1/6: (1 + x) to the power n. -/
 def compoundn (x : Number) (n : Int) : Answer :=
   match x with
   | .nan _ isSignaling _ => if n = 0 && !isSignaling then exactly (one at_) else ofNan at_ [x]
@@ -593,7 +591,7 @@ def compoundn (x : Number) (n : Int) : Answer :=
     else if s && own.1 = own.2 then (if n < 0 then poleError false else exactly (.zero at_.format))
     else raised at_ false (if s then own.2 - own.1 else own.2 + own.1, own.2) (n < 0) (n.natAbs, 1)
 
-/-- C23 F.10.5.8 -/
+/-- C23 F.10.5.8, 7.12.8.8p2/1 to 7.12.8.8p2/3, 7.12.8.8p3, F.10.5.8p1/1 to F.10.5.8p1/12 -/
 def rootn (x : Number) (n : Int) : Answer :=
   let isOdd := n % 2 ≠ 0
   if n = 0 then (if x.isNan then ⟨(ofNan at_ [x]).value, { invalid := true }, .domain⟩ else domainError at_)
@@ -608,7 +606,7 @@ def rootn (x : Number) (n : Int) : Answer :=
       else if a.1 = a.2 then whole at_ (if s then -1 else 1)
       else raised at_ s a (n < 0) (1, n.natAbs)
 
-/-- C23 F.10.5.1 -/
+/-- C23 F.10.5.1, 7.12.8.1p2, 7.12.8.1p3, F.10.5.1p1/1, F.10.5.1p1/2 -/
 def cbrt (x : Number) : Answer :=
   match x with
   | .infinity _ => exactly x
@@ -624,7 +622,7 @@ def squareRootOf (own : Nat × Nat) : Answer :=
   let root := rootOf (a / b)
   rounded (round at_.format at_.mode 0 ⟨false, root, -pairs, root * root * b ≠ a⟩)
 
-/-- C23 F.10.5.9 -/
+/-- C23 F.10.5.9, 7.12.8.9p2/1 to 7.12.8.9p2/3, 7.12.8.9p3, F.10.5.9p1/1 to F.10.5.9p1/3 -/
 def rsqrt (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -634,7 +632,7 @@ def rsqrt (x : Number) : Answer :=
     else if s then domainError at_
     else let own := parts at_ x; squareRootOf at_ (own.2, own.1)
 
-/-- C23 F.10.5.4 -/
+/-- C23 F.10.5.4, 7.12.8.4p2/1, 7.12.8.4p2/2, 7.12.8.4p3, F.10.5.4p1/1 to F.10.5.4p1/4 -/
 def hypot (x y : Number) : Answer :=
   if (x.isInfinite || y.isInfinite) && !x.isSignaling && !y.isSignaling then exactly (.infinity false)
   else
@@ -684,7 +682,7 @@ def erfcFraction (n : Nat) (own : Nat × Nat) : Bounds :=
 /-- Whether the difference to the end is less than any format can tell. -/
 def isFar (own : Nat × Nat) : Bool := (4 * at_.format.precision + 16) * own.2 * own.2 < own.1 * own.1
 
-/-- C23 F.10.6.1 -/
+/-- C23 F.10.6.1, 7.12.9.1p2/1, 7.12.9.1p2/2, 7.12.9.1p3/1, 7.12.9.1p3/2, F.10.6.1p1/1, F.10.6.1p1/2 -/
 def erf (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -697,7 +695,7 @@ def erf (x : Number) : Answer :=
     else if own.1 < 3 * own.2 then real at_ fun n => negative s (.of n (erfSeries n own))
     else real at_ fun n => negative s (.of n (Interval.ofInt n 1 - fixed n (erfcFraction n own)))
 
-/-- C23 F.10.6.2 -/
+/-- C23 F.10.6.2, 7.12.9.2p2/1, 7.12.9.2p2/2, 7.12.9.2p3/1 to 7.12.9.2p3/3, F.10.6.2p1/1, F.10.6.2p1/2 -/
 def erfc (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -760,7 +758,7 @@ def logGammaOf (n : Nat) (x : Nat × Nat) : Interval :=
   let top := stirling n (x.1 + count * x.2, x.2)
   if count = 0 then top else top - .log n product (x.2 ^ count)
 
-/-- C23 F.10.6.4 -/
+/-- C23 F.10.6.4, 7.12.9.4p2/1, 7.12.9.4p2/2, 7.12.9.4p3, F.10.6.4p1/1 to F.10.6.4p1/4 -/
 def tgamma (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]
@@ -787,7 +785,7 @@ def tgamma (x : Number) : Answer :=
           let sine : Bounds := if isTiny at_ own then times w (ofParts w own) (.of w ((Interval.pi w).widen (2 ^ (w - min w (2 * at_.format.precision + 4))))) else .of w sine
           negative isNegative (quotient w (.of w (.pi w)) (times w sine (gammaOf w (own.2 + own.1, own.2))))
 
-/-- C23 F.10.6.3 -/
+/-- C23 F.10.6.3, 7.12.9.3p2/1, 7.12.9.3p2/2, 7.12.9.3p3, F.10.6.3p1/1 to F.10.6.3p1/5 -/
 def lgamma (x : Number) : Answer :=
   match x with
   | .nan .. => ofNan at_ [x]

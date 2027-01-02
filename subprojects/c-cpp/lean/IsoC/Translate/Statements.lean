@@ -12,7 +12,7 @@ open Grammar (Rule)
 
 namespace Translate
 
-/-- A block around what is read (C23 6.8.1p3), with the objects that are declared in it. At its end the pragmas are as they were in front of it (C23 7.6.2p2/5). -/
+/-- A block around what is read (C23 6.8.1p3/2), with the objects that are declared in it. At its end the pragmas are as they were in front of it (C23 7.6.2p2/5, 7.3.4p2/5, 7.6.2p2/4, 7.6.3p2/4, 7.12.3p2/4). -/
 def inBlock (own : Translate (List Statement)) : Translate Statement := do
   let before ← body
   let pragmas := (← get).pragmas
@@ -38,12 +38,13 @@ def labelNumber (name : String) : Translate Nat := do
     modifyBody fun body => { body with names := body.names.insert name number, nextLabel := number + 1 }
     return number
 
+/-- A number for a label. -/
 def newLabel : Translate Nat := do
   let number := (← body).nextLabel
   modifyBody fun body => { body with nextLabel := number + 1 }
   return number
 
-/-- C23 6.8.2, 6.8.5.3. The number of the label. -/
+/-- C23 6.8.2, 6.8.5.3. The number of the label (C23 6.8.2p2/1, 6.8.2p4/1, 6.8.2p4/2, 6.8.5.3p3/1 to 6.8.5.3p3/3, 6.8.5.3p4/2). -/
 def labelOf (parts : Parts) (tree : Tree Rule) : Translate Nat := do
   visit tree
   let isIn := (← body).modified
@@ -86,12 +87,13 @@ def labelOf (parts : Parts) (tree : Tree Rule) : Translate Nat := do
 
 /-! ## Statements -/
 
-/-- Whether this is a declaration with the attribute `fallthrough`, and whether that is a `case` or a `default` label. -/
+/-- Whether this is a declaration with the attribute `fallthrough`, and whether that is a `case` or a `default` label (C23 6.7.13.6p1). -/
 def isFallthrough (tree : Tree Rule) : Translate Bool := do
   match tree with
   | .node .blockItem 0 [.node .declaration 3 [.node _ _ [attributes, _]]] => return (← attributesOf attributes).any fun own => own.prefix_.isNone && own.name = "fallthrough"
   | _ => return false
 
+/-- Whether an item of a block is a label `case` or `default` (C23 6.8.2p1). -/
 def isCase : Tree Rule → Bool
   | .node .blockItem _ [inner] => isCase inner
   | .node .label way _ => way ≠ 0
@@ -114,6 +116,7 @@ def itemsOf (parts : Parts) (items : List (Tree Rule)) : Translate (List Stateme
     | _ => unsupported "6.8.3" 1
   return all
 
+/-- The items of a block (C23 6.8.3p1). -/
 def itemsIn : Tree Rule → List (Tree Rule)
   | .node .compoundStatement _ [_, list, _] => itemsIn list
   | .node .blockItemList 0 [one] => [one]
@@ -133,7 +136,7 @@ def controlling (parts : Parts) (tree : Tree Rule) (clause : String) (paragraph 
   let own ← condition (← parts.expression tree) clause paragraph
   return (own.expr, own.known.isConstant && own.known.value.isSome)
 
-/-- C23 6.8 -/
+/-- C23 6.8, 6.8.1p2/3, 6.8.3p2/2, 6.8.4p2/1, 6.8.5.2p3, 6.8.5.3p5/1, 6.8.6.4p1/2 to 6.8.6.4p1/6, 6.8.6.4p2/1, 6.8.7.5p1/1, 6.8.7.5p1/2, 6.8.5.3p1, 6.8.7.3p1, 6.8.7.4p1 -/
 def statementOf (parts : Parts) (tree : Tree Rule) : Translate Statement := do
   visit tree
   match tree with
@@ -149,8 +152,13 @@ def statementOf (parts : Parts) (tree : Tree Rule) : Translate Statement := do
     checkAttributes .other (← attributesOf attributes)
     parts.statement own
   | .node .compoundStatement .. =>
-    applyPragmas (tree.range.1 + 1) false
-    inBlock (itemsOf parts (itemsIn tree))
+    let outer := (← get).pragmas
+    let inner ← inBlock do
+      applyPragmas (tree.range.1 + 1) false
+      let statements ← itemsOf parts (itemsIn tree)
+      -- C23 7.6.2p2/9
+      return if outer.accesses && !(← get).pragmas.accesses then .unobserved :: statements else statements
+    return inner
   -- A statement in another one is a block also without braces (C23 6.8.1p3/1).
   | .node .secondaryBlock _ [own] => inBlock do return [← parts.statement own]
   | .node .selectionStatement 2 [_, _, value, _, inner] => inBlock do
@@ -209,11 +217,11 @@ def statementOf (parts : Parts) (tree : Tree Rule) : Translate Statement := do
     | value =>
       if result.isVoid then refuse "6.8.7.5" 1
       -- C23 6.8.7.5p3/2
-      return .return_ (some (← assigned result (← valueOf (← parts.expression value)) "6.5.17.2" 1).expr)
+      return .return_ (some (← assigned result (← valueOf (← parts.expression value)) "6.5.17.2" 1 (isReturn := true)).expr)
   | .node _ _ [inner] => parts.statement inner
   | _ => unsupported "6.8.1" 1
 
-/-- Whether each jump of a function has its label, and doesn't go into the scope of a name with a variably modified type (C23 6.8.7.2p1). -/
+/-- Whether each jump of a function has its label, and doesn't go into the scope of a name with a variably modified type (C23 6.8.7.2p1/1). -/
 def checkJumps : Translate Unit := do
   let own ← body
   for (number, mark) in own.jumps do
@@ -223,7 +231,7 @@ def checkJumps : Translate Unit := do
 
 /-! ## Functions -/
 
-/-- C23 6.9.2 -/
+/-- C23 6.9.2, 6.7.1p6/4, 6.8.3p2/1, 6.9.2p7, 6.9.2p8/1, 6.9.2p2 -/
 def functionDefinition (parts : Parts) (tree : Tree Rule) : Translate Unit := do
   let .node .functionDefinition _ [attributes, list, declarator, .node .functionBody _ [compound]] := tree | unsupported "6.9.2" 1
   visit tree
@@ -249,7 +257,7 @@ def functionDefinition (parts : Parts) (tree : Tree Rule) : Translate Unit := do
   let linkage ← if own.storage.contains "static" then pure Linkage.internal else externLinkage name
   -- C23 6.4.3.1p8, 7.1.3p1/7
   if linkage = .external && (Headers.functionNamed (← profile) name).isSome then undefined "6.4.3.1" 8
-  let isNoReturn := own.isNoReturn || (attributes ++ made.attributes).any fun own => own.prefix_.isNone && (own.name = "noreturn" || own.name = "_Noreturn")
+  let isNoReturn := (attributes ++ made.attributes).any fun own => own.prefix_.isNone && (own.name = "noreturn" || own.name = "_Noreturn")
   let number ← declareFunction name made.type linkage own isNoReturn
   let outer := (← get).scopes
   -- C23 6.9.1p3/1, 6.9.1p5/2
@@ -260,6 +268,7 @@ def functionDefinition (parts : Parts) (tree : Tree Rule) : Translate Unit := do
   modify fun state => { state with scopes := inner.toList ++ outer, body := state.body.map ({ · with result, number, blocks := [[]] }) }
   let count := (← body).objects.size
   applyPragmas (compound.range.1 + 1) false
+  let accesses := (← get).pragmas.accesses
   let statements ← itemsOf parts (itemsIn compound)
   checkJumps
   let body ← body
@@ -267,7 +276,7 @@ def functionDefinition (parts : Parts) (tree : Tree Rule) : Translate Unit := do
   let unit := (← read).unit
   modify fun state => { state with
     functions := state.functions.modify number fun function => { function with
-      parameters := List.range count, objects := body.objects, lengths := body.lengths, sizes := lengthsOf sizes, unit, isStateful := body.isStateful
+      parameters := List.range count, objects := body.objects, lengths := body.lengths, sizes := lengthsOf sizes, unit, isStateful := body.isStateful, accesses := accesses
       body := some (.block body.nextBlock ((body.blocks.head?.getD []).reverse) (atLeast ++ statements)) }
     scopes := outer, body := none, pragmas, inlineBreaks := if body.hasStatic || body.refersToInternal then number :: state.inlineBreaks else state.inlineBreaks }
 

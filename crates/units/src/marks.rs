@@ -228,6 +228,8 @@ fn parts_of(text: &str, section: &str) -> BTreeMap<String, BTreeSet<usize>> {
     // What was named last: the kind of part, `prose-` or none, with its number, and the number of a sentence in it.
     let (mut kind, mut number, mut place): (String, usize, Option<usize>) = (String::new(), 0, None);
     let (mut is_first, mut is_range, mut rest) = (true, false, text);
+    // Whether the section stands before this part again, `to 6.5.7p9/5`: then it is one, whatever follows.
+    let mut is_named = false;
     loop {
         let end = rest.find(|c: char| !c.is_ascii_alphanumeric() && c != '-').unwrap_or(rest.len());
         let digits = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
@@ -252,7 +254,7 @@ fn parts_of(text: &str, section: &str) -> BTreeMap<String, BTreeSet<usize>> {
                 || behind.starts_with(" to ")
                 || behind.starts_with('.') && !behind[1..].starts_with(|c: char| c.is_ascii_digit())
         };
-        if !of.is_empty() && !of.ends_with('-') || of.is_empty() && !is_first && !is_end() {
+        if !of.is_empty() && !of.ends_with('-') || of.is_empty() && !is_first && !is_named && !is_end() {
             return found;
         }
         // All of a range are meant, of one kind.
@@ -279,6 +281,7 @@ fn parts_of(text: &str, section: &str) -> BTreeMap<String, BTreeSet<usize>> {
         is_first = place.is_none() && behind.starts_with('/');
         if is_first {
             (place, is_range, rest) = (Some(0), false, &behind[1..]);
+            is_named = false;
             continue;
         }
         let next = [
@@ -296,7 +299,9 @@ fn parts_of(text: &str, section: &str) -> BTreeMap<String, BTreeSet<usize>> {
             return found;
         };
         is_range = range;
-        rest = after.strip_prefix(section).and_then(|after| after.strip_prefix(['/', ':'])).unwrap_or(after);
+        let again = after.strip_prefix(section).and_then(|after| after.strip_prefix(['/', ':']));
+        is_named = again.is_some();
+        rest = again.unwrap_or(after);
     }
 }
 /// What a mark says.
@@ -1205,6 +1210,7 @@ mod tests {
             ("A.paragraph", "C23 4.2p1, and 4.3p1."),
             ("A.place", "C23 4.2p1/2 and 7; X.1, 9.1/3 to 5, or §9/8 and 1/2 of it."),
             ("A.range", "C23 4.2p1/2 to 4.2p1/4, F.3p1/33 to F.3p1/36."),
+            ("A.last", "C23 9.3p1/1, 9.3p1/3 to 9.3p1/5"),
             ("A.named", "The lid is put on last (boxes.lid.order)."),
             ("A.quoted", "\"a lid is put on the box when all of it is full\" (4.2)."),
             ("A.short", "Every lid has \"a color\" (4.2)."),
@@ -1248,6 +1254,8 @@ mod tests {
             (held("A.range", "4.2.p1"), held("A.range", "F.3.p1")),
             (vec![2, 3, 4], vec![33, 34, 35, 36])
         );
+        // Nothing but the end of the comment stands behind it.
+        assert_eq!(held("A.last", "9.3.p1"), vec![1, 3, 4, 5]);
         // Few words are in every text; and of two sentences, both have to be there.
         assert!(!of("A.short", &second("Every lid has a color of its own, and no two have the same one.")));
         let two = "Each box has one lid. No lid has two boxes.";

@@ -1,0 +1,59 @@
+# How an entry of C23's Annex J or a paragraph of constraints holds, where no code asks or stops by the place that it names (spec 072 FR5, FR9): the list and the number of the
+# entry, or the paragraph, and what there is instead. What stands between backquotes is a declaration of `IsoC` or a program of `tests/programs`, and a test looks for each of them.
+
+J.1/1 Nobody can see in which order objects get their first values: `initializeAll`.
+J.1/4 A run shows the bytes that go to a device, and no device: `Observation`.
+J.1/5 As the one before: `Observation`.
+J.1/6 As the one before: `Observation`.
+J.1/7 As the one before: `Observation`.
+J.1/8 Every character of a source file has a universal character name here, by whose length it counts: `significantIn`.
+J.1/9 The entries behind this one have them one by one, and `bytesOf` has the representation of each type.
+J.1/11 These bytes have unspecified values as padding has, which `settleAt` asks for: `paddingBeside`.
+J.1/12 The bits by which two representations of a number differ are padding, for which `settleAt` asks: `integerBytes`.
+J.1/13 As the one before: `valueBits`.
+J.1/16 Each evaluation that could be next is one of the answers to the question of 6.5.1p3: `stepActivation`.
+J.1/17 As the one before, one initializer after the other: `Order.oneByOne`.
+J.1/18 As for every operator: `stepActivation`.
+J.1/19 A unit has no address that a program could ask for, and where the members stand is a part of the layout: `Laid.put`.
+J.1/22 As for a compound literal: `Order.oneByOne`.
+J.1/23 Each parameter is an object of its own, and where that is, is asked: `allocate`.
+J.1/31 No exception stops anything here, so that nobody sees which one comes first: `feraiseexcept`.
+J.1/53 The profile has seconds since the beginning of 1970: `Library.Times.time`.
+
+J.2/1 Each paragraph with such a requirement stops with its own place: `Stop.undefined`.
+J.2/6 Such a character is a token of no kind, which breaks a constraint where it is left behind the preprocessor: `6.4.1p2`. Bytes that are no character stop before: `charactersOf`.
+J.2/11 As the value of any object that nobody has set: `uninitialized`.
+J.2/27 No production has it: `keyword-as-a-name`.
+J.2/52 It breaks the constraint of what asks for the expression: `integerValue`.
+J.2/53 It breaks the constraint of initializers: `requireConstant`, `6.7.11p5`.
+J.2/54 As the one before: `Known.isArithmetic`.
+J.2/55 As the one before: `Known.isStatic`.
+J.2/60 What needs the type stops, each by its own paragraph: `incomplete-object`, `6.5.4.5p1-incomplete`.
+J.2/64 They aren't compatible: `compatible`, `types-in-other-scopes`.
+J.2/71 As the one before: `compatible`.
+J.2/76 As the one before: `compatibleAll`.
+J.2/127 The bytes are indeterminate, and to use them is undefined as for any object: `changed-before-longjmp`.
+J.2/147 It stops by the next paragraph: `unreachable`.
+J.2/174 Each access to a `va_list` looks whether that is ready, and one that was handed on is not: `listOf`, `forgetList`.
+J.2/175 The paragraph gives these elements unspecified values, and does not forbid to use them: `Library.fgets`.
+J.2/185 The bytes are indeterminate: `malloc`, `value-of-what-malloc-gives`.
+J.2/186 The paragraph gives them unspecified values, and does not forbid to use them: `realloc`.
+J.2/192 The pointer breaks what holds for every function of the library: `qsort`, `sort-nothing-at-a-null-pointer`.
+J.2/195 It stops by the next paragraph: `conversion-state-of-another-locale`.
+J.2/197 The pointer breaks what holds for every function of the library: `readArray`, `copy-nothing-from-a-null-pointer`.
+J.2/198 The elements are indeterminate: `strxfrm`, `strftime`, `wcsxfrm`, `wcsftime`.
+
+J.4/4 A run shows the bytes that go to a device, and no device: `Observation`.
+
+6.5.3.6p3 The initializers break the constraint that they break in a declaration: `6.5.3.6p3`.
+6.5.5p3 Without a cast, the pointer breaks the constraint of an assignment: `6.5.5p3`.
+6.7.3.2p6 The same rule stands in 6.7.3.4p3, which says it: `6.7.3.4p3`.
+6.7.6p4 No type asks for more than every object can have, for a member that did is refused before: `6.7.6p4`.
+6.7.9p2 The declarator breaks the constraint for arrays first: `6.7.9p2`.
+6.7.13.8.1p1 Another name is that of no standard attribute: `6.7.13.2p2`.
+6.10.2p4 It says what an expression gives: `operators`.
+6.10.2p5 It says how an expression is read: `resolvedName`.
+6.10.4.1p4 There is no further parameter: `6.10.1p9`.
+6.10.4.1p5 It says what empty means: `embedded`.
+6.10.4.1p6 An element is a byte, and every resource has whole ones: `embedded`.
+6.10.5.1p1 It says what is the same: `isSameBody`, `6.10.5.1p2`.

@@ -9,7 +9,7 @@ Which type a constant has, and which value (C23 6.4.5, 6.4.6).
 
 namespace IsoC
 
-/-- The types of an integer constant without the suffix for a bit-precise one, in their order: Table 6.2 (C23 6.4.5.2p6). `hasU` and `longs` say what its suffix has: `u`, and how many `l`. -/
+/-- The types of an integer constant without the suffix for a bit-precise one, in their order: Table 6.2 (C23 6.4.5.2p6). `hasU` and `longs` say what its suffix has: `u`, and how many `l` (C23 6.4.5.3p1/3 to 6.4.5.3p1/8). -/
 def typesOfConstant (isDecimal hasU : Bool) (longs : Nat) : List IntegerType :=
   let ranks := [Standard.int, .long, .longLong].drop longs
   ranks.flatMap fun of =>
@@ -17,9 +17,12 @@ def typesOfConstant (isDecimal hasU : Bool) (longs : Nat) : List IntegerType :=
     else if isDecimal then [.standard true of]
     else [.standard true of, .standard false of]
 
-/-- The value of an integer constant and its type: the first one in its list that can have the value, and otherwise an extended one that can (C23 6.4.5.2p6, 6.4.5.2p7). With none of them it has no type, which breaks the constraint of
-C23 6.4.5.1p2. -/
+/-- The value of an integer constant and its type: the first one in its list that can have the value, and otherwise an extended one that can (C23 6.4.5.2p6, 6.4.5.2p7/1 to 6.4.5.2p7/5). With none of them it has no type, which breaks the
+constraint of C23 6.4.5.1p2, 6.4.5.3p1/9, 6.4.5.3p1/10. -/
 def integerConstant (profile : Profile) (text : String) : Except Stop (Nat × IntegerType) := do
+  if let some (isSigned, number) := extendedSuffix? profile text then
+    let some (n, _, _) := integerConstant? profile (text.dropEnd (IntegerType.extendedSuffix isSigned number).length).toString | refuse "6.4.5.2" 1
+    return (n, .extended isSigned number)
   let some (n, isDecimal, suffix) := integerConstant? profile text | refuse "6.4.5.2" 1
   let letters := suffix.toList.map Char.toLower
   let hasU := letters.contains 'u'
@@ -40,33 +43,7 @@ def integerConstant (profile : Profile) (text : String) : Except Stop (Nat × In
     | some type => return (n, type)
     | none => refuse "6.4.5.1" 2
 
-/-- The type that a suffix of a floating constant says (C23 6.4.5.3p5, H.5.2p5), when there is such a type. -/
-def floatingSuffix (profile : Profile) (suffix : String) : Option FloatingType :=
-  let lower := String.ofList (suffix.toList.map Char.toLower)
-  let isWide := lower.endsWith "x"
-  let width := (((lower.drop 1).toString.takeWhile Char.isDigit).toString.toNat?).getD 0
-  match lower with
-  | "" => some .double
-  | "f" => some .float
-  | "l" => some .longDouble
-  | "df" => some .decimal32
-  | "dd" => some .decimal64
-  | "dl" => some .decimal128
-  | _ =>
-    if lower.startsWith "f" then
-      if isWide then (if profile.floating.extended.contains width then some (.extended width) else none)
-      else if profile.floating.interchange.contains width then some (.interchange width) else none
-    else if lower.startsWith "d" then
-      if !profile.floating.hasDecimal || width = 0 then none
-      else if isWide then (if profile.floating.decimalExtended.contains width then some (.decimalExtended width) else none)
-      else match width with
-        | 32 => some .decimal32
-        | 64 => some .decimal64
-        | 128 => some .decimal128
-        | _ => if profile.floating.decimalInterchange.contains width then some (.decimalInterchange width) else none
-    else none
-
-/-- The digits of a floating constant, the number of its digits behind the period, its exponent, and its suffix (C23 6.4.5.3p3). -/
+/-- The digits of a floating constant, the number of its digits behind the period, its exponent, and its suffix (C23 6.4.5.3p3/1 to 6.4.5.3p3/5). -/
 def partsOfFloating (text : String) : Option (Bool × Nat × Nat × Int × String) := do
   let characters := (text.toList.filter (· ≠ '\'')).map Char.toLower
   let isHexadecimal := characters.take 2 = ['0', 'x']
@@ -93,25 +70,31 @@ def partsOfFloating (text : String) : Option (Bool × Nat × Nat × Int × Strin
   if digits.isEmpty then none
   return (isHexadecimal, valueOf (if isHexadecimal then 16 else 10) digits, fraction.length, exponent, String.ofList rest)
 
-/-- The value of a floating constant and its type (C23 6.4.5.3). It is converted once, as if at translation time, in the direction that holds there, and raises nothing when the program runs (C23 6.4.5.3p8). -/
+/-- The value of a floating constant, in the format in which constants of its type are evaluated (C23 5.3.5.3.3p26, 6.4.5.3p6/1), and its type (C23 6.4.5.3). It is converted once, as if at translation time, in the direction that holds
+there, and raises nothing when the program runs (C23 6.4.5.3p8/1 to 6.4.5.3p8/3, 6.4.5.3p4/1 to 6.4.5.3p4/3, 6.4.5.3p7/1 to 6.4.5.3p7/8, 6.4.5.3p11, H.5.2p6, 5.3.5.3.4p11/20, 6.4.5.3p2, H.5.2p4). -/
 def floatingConstant (profile : Profile) (direction : Floating.Direction) (text : String) : Except Stop (Floating.Number × FloatingType) := do
   let some (isHexadecimal, digits, fraction, exponent, suffix) := partsOfFloating text | refuse "6.4.5.3" 1
-  let some type := floatingSuffix profile suffix | refuse "H.5.2" 4
+  let some type := floatingSuffix profile suffix | (if (furtherSuffix? suffix).isSome && profile.floating.hasAnnexH then undefined "H.5.2" 4 else refuse "6.4.5.3" 1)
   if type.isDecimal && !profile.floating.hasDecimal then refuse "6.7.3.1" 3
-  if isHexadecimal && type.isDecimal then refuse "6.4.5.3" 2
-  let format := profile.format type
+  -- What Annex H says of its suffixes is no constraint (C23 H.5.2p3).
+  if isHexadecimal && type.isDecimal then (if (furtherSuffix? suffix).isSome then undefined "H.5.2" 3 else refuse "6.4.5.3" 2)
+  let format := profile.format (type.evaluated profile)
   let mode := profile.mode direction
+  -- C23 6.4.5.3p4/4, 6.4.5.3p4/5
+  let near (own : Floating.Number × Floating.Exceptions) : Floating.Number :=
+    let moved := profile.floating.missesConstant text
+    if !own.2.inexact || moved = 0 then own.1 else if 0 < moved then Floating.nextUp format own.1 else Floating.nextDown format own.1
   if isHexadecimal then
     return ((Floating.round format mode 0 (if format.base = 2 then ⟨false, digits, exponent - 4 * fraction, false⟩
       else let (numerator, denominator) := Floating.fraction 2 digits (exponent - 4 * fraction); Floating.ofFraction format.base format.precision false numerator denominator)).1, type)
   -- A decimal one keeps the number of its digits, as far as there is room (C23 6.4.5.3p7).
   if format.base = 10 then return ((Floating.round format mode (exponent - fraction) ⟨false, digits, exponent - fraction, false⟩).1, type)
   let (numerator, denominator) := Floating.fraction 10 digits (exponent - fraction)
-  return ((Floating.round format mode 0 (Floating.ofFraction format.base format.precision false numerator denominator)).1, type)
+  return (near (Floating.round format mode 0 (Floating.ofFraction format.base format.precision false numerator denominator)), type)
 
 /-! ## String literals -/
 
-/-- The encoding of string literals that stand next to each other: those with a prefix have the same one, and the others get it (C23 6.4.6p2, 6.4.6p5). -/
+/-- The encoding of string literals that stand next to each other: those with a prefix have the same one, and the others get it (C23 6.4.6p2, 6.4.6p5/2). -/
 def encodingOf (texts : List String) : Except Stop Encoding := do
   let prefixes := (texts.map fun text => (literalOf text).1).filter (· ≠ .ordinary) |>.eraseDups
   match prefixes with
@@ -119,7 +102,7 @@ def encodingOf (texts : List String) : Except Stop Encoding := do
   | [own] => return own
   | _ => refuse "6.4.6" 2
 
-/-- The elements of the array for some string literals, with the zero at its end (C23 6.4.6p6), and their type. -/
+/-- The elements of the array for some string literals, with the zero at its end (C23 6.4.6p6/1, 5.3.1p2/2), and their type. -/
 def stringLiteral (profile : Profile) (texts : List String) : Except Stop (List Nat × IntegerType × Encoding) := do
   let encoding ← encodingOf texts
   let mut units : List Nat := []
@@ -130,7 +113,7 @@ def stringLiteral (profile : Profile) (texts : List String) : Except Stop (List 
     units := units ++ elements.flatMap (unitsOf profile encoding)
   return (units ++ [0], encoding.type profile, encoding)
 
-/-- The bytes of such an array. -/
+/-- The bytes of such an array (C23 6.4.6p6). -/
 def bytesOfUnits (profile : Profile) (type : IntegerType) (units : List Nat) : List Byte :=
   units.flatMap fun (unit : Nat) => integerBytes profile type (unit : Int)
 

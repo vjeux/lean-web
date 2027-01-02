@@ -11,13 +11,14 @@ namespace IsoC.Library.Bits
 /-- How often a bit stands in a row, from one end: `bits` begins with that end. -/
 def runOf (own : Bool) (bits : List Bool) : Nat := (bits.takeWhile (· = own)).length
 
-/-- The place of the first such bit from one end, counted from 1, or 0 (C23 7.18.7p2). -/
+/-- The place of the first such bit from one end, counted from 1, or 0 (C23 7.18.7p2, 7.18.1p3, 7.18.1p4). -/
 def firstOf (own : Bool) (bits : List Bool) : Nat := ((bits.findIdx? (· = own)).map (· + 1)).getD 0
 
 /-- The bits from the lowest one on. -/
 def bitsOf (width value : Nat) : List Bool := (List.range width).map value.testBit
 
-/-- What each function gives for a width and a value. -/
+/-- What each function gives for a width and a value (C23 7.18.3p2/1, 7.18.4p2/1, 7.18.5p2/1, 7.18.6p2/1, 7.18.7p2/1, 7.18.7p2/2, 7.18.8p2/1, 7.18.8p2/2, 7.18.9p2/1, 7.18.9p2/2, 7.18.10p2/1, 7.18.10p2/2, 7.18.11p2, 7.18.12p2/1, 7.18.13p2/1,
+7.18.14p2, 7.18.14p3/1, 7.18.14p3/2, 7.18.15p2, 7.18.15p3/1, 7.18.15p3/2, 7.18.16p2/1, 7.18.16p2/2, 7.18.16p3/1). -/
 def functions : List (String × (Nat → Nat → Nat)) :=
   let fromTop (width value : Nat) : List Bool := (bitsOf width value).reverse
   let floor (value : Nat) : Nat := if value = 0 then 0 else 2 ^ Nat.log2 value
@@ -29,20 +30,16 @@ def functions : List (String × (Nat → Nat → Nat)) :=
     ("stdc_count_ones", fun w v => (bitsOf w v).count true), ("stdc_has_single_bit", fun w v => if (bitsOf w v).count true = 1 then 1 else 0), ("stdc_bit_width", fun _ v => if v = 0 then 0 else Nat.log2 v + 1),
     ("stdc_bit_floor", fun _ v => floor v), ("stdc_bit_ceil", fun w v => ceil w v)]
 
-def suffixes : List (String × IntegerType) := [("uc", .unsignedChar), ("us", .unsignedShort), ("ui", .unsignedInt), ("ul", .unsignedLong), ("ull", .unsignedLongLong)]
+/-- The suffixes of the functions for one type each: the standard ones, and for extended types those that our header has (C23 7.18.3p2/4). -/
+def suffixes : List (String × IntegerType) :=
+  [("uc", .unsignedChar), ("us", .unsignedShort), ("ui", .unsignedInt), ("ul", .unsignedLong), ("ull", .unsignedLongLong)] ++ (List.range 4).map fun number => (s!"x{number}", .extended false number)
 
-/-- C23 7.20.2: the exact result, whether the type of the object has it, and what that gets: the same modulo the number of its values. -/
+/-- C23 7.20.2p2/1, 7.20.2p2/2, 7.20.2p5/1 to 7.20.2p5/3: the exact result goes into an object, modulo the number of values that its type has, and what is returned is whether that is another value. The types have been seen to in the
+translation. -/
 def checked (operator : Int) (rest : Rest) : Lib Bool := do
-  let [(result, resultType), (a, typeA), (b, typeB)] := rest.arguments | unsupported "7.20.2" 2
+  let [(.pointer result, .pointer target), (.integer a, _), (.integer b, _)] := rest.arguments | unsupported "7.20.2" 2
   let types ← types
   let integers := types.profile.integers
-  let .pointer target := resultType | undefined "7.20.2" 3
-  -- C23 7.20.2p3
-  let isSuitable (type : Ty) : Bool := match type.unqualified with
-    | .integer (.standard ..) | .integer (.extended ..) => true
-    | _ => false
-  if !isSuitable typeA || !isSuitable typeB || !isSuitable target || target.qualifiers.isConst then undefined "7.20.2" 3
-  let (.integer a, .integer b, .pointer result) := (a, b, result) | unsupported "7.20.2" 2
   let exact := if operator = 0 then a + b else if operator = 1 then a - b else a * b
   let some type := types.tags.integer target | unsupported "7.20.2" 3
   let width := integers.width type
@@ -51,8 +48,9 @@ def checked (operator : Int) (rest : Rest) : Lib Bool := do
   store result target (.integer wrapped)
   return wrapped ≠ exact
 
+/-- The functions of <stdbit.h> by their names (C23 7.18). -/
 def entries : List Entry :=
   (functions.flatMap fun (name, f) => suffixes.map fun (suffix, type) => entry (name ++ "_" ++ suffix) fun (value : Nat) => (return f ((← profile).integers.width type) value : Lib Nat))
-    ++ [entry "__iso_ckd" checked]
+    ++ [entry "__iso_checked" checked]
 
 end IsoC.Library.Bits

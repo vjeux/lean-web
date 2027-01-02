@@ -15,6 +15,7 @@ def alignUp (n alignment : Nat) : Nat :=
 /-- How many bytes a complete type of an object takes, and how it is aligned. -/
 structure Extent where
   size : Nat
+  /-- C23 3.2p1/2, 6.2.8p1/3 -/
   alignment : Nat
 deriving DecidableEq, Repr, Inhabited
 
@@ -22,15 +23,18 @@ deriving DecidableEq, Repr, Inhabited
 structure Placed where
   member : Member
   offset : Nat
-  /-- Of a bit-field the bytes of the memory location that it is in, by the first one and how many they are: that of all bit-fields next to it, up to one without any bits (C23 3.17p1). -/
+  /-- Of a bit-field the bytes of the memory location that it is in, by the first one and how many they are: that of all bit-fields next to it, up to one without any bits (C23 3.17p1/2). -/
   location : Option (Nat × Nat) := none
   /-- The number of the row of bit-fields that it is in: one without any bits, or something else, begins a new one. -/
   row : Nat := 0
+  /-- Whether it is one of an atomic structure or union without a tag, which no program can touch (C23 6.5.3.4p5). -/
+  isInAtomic : Bool := false
 deriving Repr, Inhabited
 
+/-- The byte that a member begins in. -/
 def Placed.byte (profile : Profile) (own : Placed) : Nat := own.offset / profile.integers.byteBits
 
-/-- The extent of an integer type (C23 6.2.6.1p2/1, 6.2.8p1/2). The character types take one byte, and have the weakest alignment (C23 6.5.4.5p4/1, 6.2.8p6/2); an unsigned type is as the one with a sign (C23 6.2.5p8/1). -/
+/-- The extent of an integer type (C23 6.2.6.1p2/1, 6.2.8p1/2). The character types take one byte, and have the weakest alignment (C23 6.5.4.5p4/1, 6.2.8p6/2); an unsigned type is as the one with a sign (C23 6.2.5p8/1, 6.2.5p7/1). -/
 def integerExtent (profile : Profile) : IntegerType → Extent
   | .char | .standard _ .signedChar => ⟨1, 1⟩
   | .standard _ .short => of 0
@@ -53,19 +57,23 @@ def floatingExtent (profile : Profile) : FloatingType → Extent
   | .decimal32 => ⟨4, 4⟩
   | .decimal64 => ⟨8, 8⟩
   | .decimal128 => ⟨16, 16⟩
-  | .interchange width | .decimalInterchange width => ⟨width / 8, min (width / 8) profile.storage.greatestAlignment⟩
-  | .extended width => if width = 32 then of 1 else if width = 64 then of 2 else ⟨32, profile.storage.greatestAlignment⟩
-  | .decimalExtended width => if width = 64 then ⟨16, 16⟩ else ⟨32, profile.storage.greatestAlignment⟩
+  | .interchange width | .decimalInterchange width => ofWidth width
+  | .extended width =>
+    let format := profile.format (.extended width)
+    if format = profile.floating.double then of 1 else if format = profile.floating.longDouble then of 2 else ofWidth (format.width?.getD 256)
+  | .decimalExtended width => ofWidth ((profile.format (.decimalExtended width)).width?.getD 256)
 where
+  ofWidth (width : Nat) : Extent := ⟨width / 8, min (width / 8) profile.storage.greatestAlignment⟩
   of (place : Nat) : Extent := let (size, alignment) := profile.storage.floating.getD place (4, 4); ⟨size, alignment⟩
 
 /-- The extent of a structure or a union, and the places of its members. -/
 structure Layout where
+  /-- C23 7.21.3p3/1, 7.21.3p3/2 -/
   extent : Extent
   members : List Placed
 deriving Repr, Inhabited
 
-/-- What has been laid out of a structure: the next free bit, and its alignment so far. -/
+/-- What has been laid out of a structure: the next free bit, and its alignment so far (C23 6.7.3.2p17, 6.7.3.2p18). -/
 structure Laid where
   next : Nat := 0
   alignment : Nat := 1
@@ -75,10 +83,9 @@ structure Laid where
   row : Nat := 0
   members : List Placed := []
 
-/-- One more member behind the others, or beside them in a union.
-
-A member that is no bit-field begins at the next place with its alignment (C23 6.7.3.2p16, 6.7.3.2p17/1). A bit-field goes into what is left of a unit of its type, and begins another one when it doesn't fit there and the
-profile doesn't let it straddle (C23 6.7.3.2p13); one without a width ends the unit (C23 6.7.3.2p14/2). -/
+/-- One more member behind the others, or beside them in a union.  A member that is no bit-field begins at the next place with its alignment (C23 6.7.3.2p16, 6.7.3.2p17/1). A bit-field goes into what is left of a unit of its type, and
+begins another one when it doesn't fit there and the profile doesn't let it straddle (C23 6.7.3.2p13/1, 6.7.3.2p13/2, 6.7.3.2p13/5); one without a width ends the unit (C23 6.7.3.2p14/2, 6.7.3.2p7, 6.7.3.2p17/2, 6.7.3.2p17/3, 6.7.3.2p18/1,
+6.7.3.2p18/3, 6.7.3.2p18/4). -/
 def Laid.put (profile : Profile) (isUnion : Bool) (laid : Laid) (member : Member) (own : Extent) : Laid :=
   let bits := profile.integers.byteBits
   let start := if isUnion then 0 else laid.next
@@ -129,8 +136,8 @@ def extentOf (profile : Profile) (tags : Tags) (lengths : Nat → Option Nat) (f
       return ⟨size, alignment⟩
     | .qualified _ own => extentOf profile tags lengths fuel own
 
-/-- Where the members of a complete structure or union are. There is padding behind them, so that the next one in an array is aligned, too (C23 6.7.3.2p18/5, 6.7.3.2p19). The last member can be an array without a length, which
-takes nothing (C23 6.7.3.2p20/3). -/
+/-- Where the members of a complete structure or union are. There is padding behind them, so that the next one in an array is aligned, too (C23 6.7.3.2p18/5, 6.7.3.2p19). The last member can be an array without a length, which takes nothing
+(C23 6.7.3.2p20/3, 6.5.4.5p4/3, 6.7.3.2p20/2). -/
 def layoutOf (profile : Profile) (tags : Tags) (lengths : Nat → Option Nat) (fuel : Nat) (number : Nat) : Option Layout :=
   match fuel with
   | 0 => none
@@ -141,6 +148,7 @@ def layoutOf (profile : Profile) (tags : Tags) (lengths : Nat → Option Nat) (f
     let size := if isUnion then laid.greatest else laid.next
     return ⟨⟨alignUp ((size + bits - 1) / bits) laid.alignment, laid.alignment⟩, laid.members.reverse⟩
 
+/-- One member behind the other, or all of them from the beginning on in a union (C23 6.7.3.2p17, 6.7.3.2p18). -/
 def layMembers (profile : Profile) (tags : Tags) (lengths : Nat → Option Nat) (fuel : Nat) (isUnion : Bool) (members : List Member) (laid : Laid) : Option Laid :=
   match fuel, members with
   | _, [] => some laid
@@ -156,13 +164,15 @@ end
 /-- The lengths of no variable length array. -/
 def noLengths : Nat → Option Nat := fun _ => none
 
+/-- The size and the alignment of a type that has them. -/
 def extent? (profile : Profile) (tags : Tags) (type : Ty) (lengths : Nat → Option Nat := noLengths) : Option Extent :=
   extentOf profile tags lengths deepest type
 
+/-- Where the members of a structure or a union are, and its own extent. -/
 def layout? (profile : Profile) (tags : Tags) (number : Nat) (lengths : Nat → Option Nat := noLengths) : Option Layout :=
   layoutOf profile tags lengths deepest number
 
-/-- The memory location of a bit-field among the members of a structure. -/
+/-- The memory location of a bit-field among the members of a structure (C23 3.17p1). -/
 def locationOf (profile : Profile) (members : List Placed) (own : Placed) : Option (Nat × Nat) :=
   let all := members.filter fun other => other.member.bits.isSome && other.row = own.row
   match all.head?, all.getLast? with
@@ -172,7 +182,7 @@ def locationOf (profile : Profile) (members : List Placed) (own : Placed) : Opti
     some (start, (last.offset + (last.member.bits.getD 0) + bits - 1) / bits - start)
   | _, _ => none
 
-/-- A member by its name, also of an anonymous structure or union in it: where it is, in bits, and what it is (C23 6.7.3.2p15/2). -/
+/-- A member by its name, also of an anonymous structure or union in it: where it is, in bits, and what it is (C23 6.7.3.2p15/2, 6.2.3p1/5, 6.7.3.2p15/3). -/
 def findMember (profile : Profile) (tags : Tags) (lengths : Nat → Option Nat) (fuel : Nat) (number : Nat) (name : String) : Option Placed :=
   match fuel with
   | 0 => none
@@ -180,11 +190,13 @@ def findMember (profile : Profile) (tags : Tags) (lengths : Nat → Option Nat) 
     let layout ← layout? profile tags number lengths
     layout.members.findSome? fun own =>
       if own.member.name = some name then some (if own.member.bits.isNone || tags.isUnion number then own else { own with location := locationOf profile layout.members own })
-      else match own.member.name, own.member.type.unqualified with
+      -- What makes one anonymous is its specifier, whatever qualifies it (C23 6.7.3.2p15/1); which member of an atomic one is touched is another question (C23 6.5.3.4p5).
+      else match own.member.name, own.member.type.nonAtomic.unqualified with
         | none, .record inner => do
           let found ← findMember profile tags lengths fuel inner name
           -- What is qualified has qualified members.
           return { found with
+            isInAtomic := found.isInAtomic || own.member.type.isAtomic
             member := { found.member with type := found.member.type.qualify own.member.type.qualifiers }, offset := own.offset + found.offset
             location := found.location.map fun (start, size) => (own.offset / profile.integers.byteBits + start, size) }
         | _, _ => none

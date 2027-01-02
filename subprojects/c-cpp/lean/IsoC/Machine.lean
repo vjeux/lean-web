@@ -1,4 +1,4 @@
-import IsoC.Core
+import IsoC.Environment
 import IsoC.Memory
 
 /-!
@@ -22,10 +22,10 @@ inductive Next where
   | statements (own : List Statement)
   /-- The end of a block and of the lifetimes of its objects (C23 6.2.4p6). -/
   | leave (number : Nat) (objects : List Nat)
-  /-- The end of the body of a loop (C23 6.8.6.1p3). -/
-  | loop (condition step : Option Expr) (body : Statement) (mayEnd : Bool)
-  /-- Behind the step of a loop: its condition is next. -/
-  | test (condition step : Option Expr) (body : Statement) (mayEnd : Bool)
+  /-- The end of the body of a loop (C23 6.8.6.1p3, 6.8.6.3p1). -/
+  | loop (condition step : Option Expr) (body : Statement) (since : Option Nat)
+  /-- Behind the step of a loop: its condition is next (C23 6.8.6.1p3/1, 6.8.6.2p1). -/
+  | test (condition step : Option Expr) (body : Statement) (since : Option Nat)
   | endSwitch
 deriving Repr, Inhabited
 
@@ -33,7 +33,7 @@ deriving Repr, Inhabited
 inductive Purpose where
   | discard
   | choose (whenTrue whenFalse : Statement)
-  | again (condition step : Option Expr) (body : Statement) (mayEnd : Bool)
+  | again (condition step : Option Expr) (body : Statement) (since : Option Nat)
   | select (cases : List (Int × Nat)) (default : Option Nat) (body : Statement)
   | return_
   /-- How many elements the array has to have that a parameter points to (C23 6.7.7.4p6/2). -/
@@ -52,7 +52,7 @@ structure Pending where
   value : Value
 deriving Repr, Inhabited
 
-/-- A full expression that is being evaluated (C23 6.8.1p4). -/
+/-- A full expression that is being evaluated (C23 6.8.1p4/1). -/
 structure Evaluation where
   expression : Expr
   purpose : Purpose
@@ -64,7 +64,7 @@ structure Evaluation where
   temporaries : List Nat := []
 deriving Repr, Inhabited
 
-/-- One execution of a function of the program. -/
+/-- One execution of a function of the program (C23 5.3.4p1/1, 6.2.4p6/2). -/
 structure Activation where
   /-- Its number among all of them, which `longjmp` asks for (C23 7.13.2.1p2). -/
   id : Nat
@@ -84,6 +84,8 @@ structure Activation where
   others : List Ty := []
   evaluation : Option Evaluation := none
   next : List Next := []
+  /-- The types of the arguments for its parameters, each with the lengths that it has at the call, as far as it has any that were computed (C23 6.7.7.3p6/2). -/
+  passed : List (Option Ty) := []
 deriving Repr, Inhabited
 
 inductive Frame (Task : Type) where
@@ -91,16 +93,9 @@ inductive Frame (Task : Type) where
   /-- A function of the library that waits for one of the program. -/
   | library (task : Task)
 
-/-- The floating-point environment of a thread (C23 7.6.1p1/2, 7.6.1p3/1). -/
-structure Environment where
-  rounding : Floating.Direction := .toNearest
-  decimalRounding : Floating.Direction := .toNearest
-  flags : Floating.Exceptions := {}
-deriving DecidableEq, Repr, Inhabited
-
-/-- What one can see of a run from outside (C23 5.2.2.4p6). -/
+/-- What one can see of a run from outside (C23 5.2.2.4p6/6, 3.5p1/2). -/
 inductive Observation where
-  /-- An access to an object by an lvalue with a volatile type: where, and which value it had or got. -/
+  /-- An access to an object by an lvalue with a volatile type: where, and which value it had or got. Each time that the value of one is taken, or one is stored, is an access (C23 6.7.4.1p8/4, 5.2.2.4p2/1, 5.2.2.4p6/2, 6.7.4.1p8/1). -/
   | volatile (isWrite : Bool) (address : Nat) (value : Value)
   /-- Bytes that went to a stream, by its name. -/
   | output (stream : String) (bytes : List UInt8)
@@ -124,7 +119,7 @@ structure Found (L : LibraryTypes) where
   /-- Whether somebody may look at the floating-point environment behind it. -/
   accesses : Bool
 
-/-- A call that is over and has stored something: a second evaluation has to come to the same (C23 6.7.13.8.1p8). -/
+/-- A call that is over and has stored something: a second evaluation has to come to the same (C23 6.7.13.8.1p8/1 to 6.7.13.8.1p8/3). -/
 structure Repeated where
   function : Nat
   arguments : List Value
@@ -142,8 +137,11 @@ structure State (L : LibraryTypes) where
   turn : Nat := 0
   /-- Whether no thread will ever go on. -/
   isStuck : Bool := false
-  /-- The storage instances of the objects with static storage duration. -/
+  /-- The storage instances of the objects with static storage duration, and of those that a literal shares with another one. -/
   objects : Array Nat := #[]
+  literals : Std.HashMap Nat Pointer := {}
+  /-- The storage instances of literals that other ones can share. -/
+  shareable : List Nat := []
   /-- The addresses of the functions. -/
   functions : Array Nat := #[]
   /-- How many executions of functions there have been. -/
@@ -160,6 +158,7 @@ structure State (L : LibraryTypes) where
 
 instance (L : LibraryTypes) [Inhabited L.Data] : Inhabited (State L) := ⟨{ data := default }⟩
 
+/-- What the machine does: it can ask, and it can stop. -/
 abbrev Run (L : LibraryTypes) := StateT (State L) Open
 
 /-- What a function of the library comes to. -/
@@ -193,6 +192,8 @@ structure Library (L : LibraryTypes) where
   isChanged : L.Data → L.Data → Bool := fun _ _ => false
   /-- The names of the objects that the library defines. -/
   objects : List String := []
+  /-- The strings of the environment, for a `main` with a parameter for it (C23 5.2.2.3.2p1/7). -/
+  settings : List (List UInt8) := []
   /-- What the library has of its own, when a program starts. -/
   initial : L.Data
 
@@ -206,6 +207,7 @@ namespace Machine
 
 variable {L : LibraryTypes}
 
+/-- Something that is done in the memory. -/
 def inMemory {α : Type} (own : InMemory α) : Run L α := fun state choices =>
   let memory := state.memory
   let state := { state with memory := {} }
@@ -213,8 +215,10 @@ def inMemory {α : Type} (own : InMemory α) : Run L α := fun state choices =>
     | .ok ((value, memory), choices) => .ok ((value, { state with memory }), choices)
     | .error why => .error why
 
+/-- The thread that runs. -/
 def thread : Run L (Thread L) := fun state => pure ((state.threads[state.current]?).getD {}, state)
 
+/-- That thread becomes something else. -/
 def modifyThread (change : Thread L → Thread L) : Run L Unit :=
   modify fun state => { state with threads := state.threads.modify state.current change }
 
@@ -224,18 +228,44 @@ def activation : Run L Activation := do
   | .program own :: _ => return own
   | _ => unsupported "5.2.2.4" 3
 
+/-- The execution of a function that runs becomes something else. -/
 def modifyActivation (change : Activation → Activation) : Run L Unit :=
   modifyThread fun thread => match thread.stack with
     | .program own :: rest => { thread with stack := .program (change own) :: rest }
     | _ => thread
 
+/-- Raises floating-point exceptions of this thread (C23 7.6.1p3). -/
 def raise (flags : Floating.Exceptions) : Run L Unit :=
-  modifyThread fun thread => { thread with environment := { thread.environment with flags := thread.environment.flags.union flags } }
+  modifyThread fun thread => { thread with environment := thread.environment.raise flags }
 
-/-- The direction of rounding for an operation (C23 7.6.3p3/3, 7.6.4p2/5). -/
-def direction (pragmas : Pragmas) (type : Ty) : Run L Floating.Direction := do
+/-- The exceptions of an operation with these operands. Where an implementation doesn't say that every NaN that signals is heard, it treats one as a quiet NaN or as what it is (C23 F.2.2p3/3, F.2.2p6). -/
+def raiseFor (profile : Profile) (pragmas : Pragmas) (operands : List Value) (flags : Floating.Exceptions) : Run L Unit := do
+  let isSignaling : Value → Bool
+    | .floating x | .imaginary x => x.isSignaling
+    | .complex x y => x.isSignaling || y.isSignaling
+    | _ => false
+  if flags.invalid && pragmas.accesses && !profile.floating.signalsNans && operands.any isSignaling then
+    if (← ask "F.2.2" 3 2) = 1 then return ← raise { flags with invalid := false }
+  raise flags
+
+/-- A product of complex numbers, or a quotient whose divisor is one, can raise exceptions that have nothing to do with the result (C23 G.5.2p5). -/
+def raiseSpurious (pragmas : Pragmas) (operator : Binary) (a b : Value) : Run L Unit := do
+  let isOpen := match operator, a, b with
+    | .multiply, .complex .., .complex .. | .divide, _, .complex .. => pragmas.accesses
+    | _, _, _ => false
+  if isOpen then raise (.ofBits (← ask "G.5.2" 5 32))
+
+/-- Execution comes to a part of the program that is for looking at the floating-point environment, or to one that isn't. Coming from the one kind to the other one, nobody knows the flags (C23 7.6.2p2/9, 7.6.3p3/4). -/
+def pass (accesses : Bool) (usual : Floating.Direction := .toNearest) : Run L Unit := do
   let environment := (← thread).environment
-  return if (type.correspondingReal.map (·.isDecimal)).getD false then pragmas.decimalRounding.getD environment.decimalRounding else pragmas.rounding.getD environment.rounding
+  -- C23 7.6.2p2/7: a part that isn't for it runs with the default modes only.
+  if !accesses && !environment.isFound && (environment.rounding ≠ usual || environment.decimalRounding ≠ .toNearest) then undefined "7.6.2" 2
+  if accesses ≠ environment.isObserved then
+    modifyThread fun thread => { thread with environment := { thread.environment with isObserved := accesses, unknown := if accesses then .all else thread.environment.unknown } }
+
+/-- The direction of rounding for an operation in a type (C23 7.6.3p4/2). -/
+def direction (pragmas : Pragmas) (type : Ty) : Run L Floating.Direction :=
+  return (← thread).environment.direction pragmas ((type.correspondingReal.map (·.isDecimal)).getD false)
 
 /-! ## Types with lengths -/
 
@@ -248,17 +278,28 @@ def resolved (lengths : Array (Option Nat)) : Ty → Ty
   | .atomic type => .atomic (resolved lengths type)
   | own => own
 
+/-- A type with the lengths that its arrays have got in this execution (C23 6.7.7.3p5). -/
 def typeHere (type : Ty) : Run L Ty := do
   if type.isVariablyModified then return resolved (← activation).lengths type else return type
 
 def sizeOf (setup : Setup L) (type : Ty) : Run L Nat := do
   match setup.types.extent (← typeHere type) with
   | some own => return own.size
-  | none => undefined "6.5.4.5" 1
+  -- A length that no execution has computed comes from a type of which it never will be (C23 6.2.7p3/7).
+  | none => if type.isVariablyModified then undefined "6.2.7" 3 else undefined "6.5.4.5" 1
 
 /-! ## Operators that touch nothing -/
 
+/-- C23 6.5.7p8, 6.5.9p5, 6.5.10p8 -/
 def pointerTo (number : Nat) : Run L Pointer := inMemory (Memory.start number)
+
+/-- Whether the arrays in two types that have to be compatible are as long in the one as in the other, where both lengths are known by now (C23 6.7.7.3p6/2). Those of the parameters of a function are no matter: in its type they aren't said
+(C23 6.7.7.3p5/1). -/
+def sameLengths (fuel : Nat) (a b : Ty) : Bool :=
+  match fuel, a.unqualified, b.unqualified with
+  | fuel + 1, .array x n, .array y m => (match n, m with | .known n, .known m => n = m | _, _ => true) && sameLengths fuel x y
+  | fuel + 1, .pointer x, .pointer y | fuel + 1, .atomic x, .atomic y | fuel + 1, .function x .., .function y .. => sameLengths fuel x y
+  | _, _, _ => true
 
 /-- Any integer, where nobody knows which one (C23 F.4p1). -/
 def anyInteger (setup : Setup L) (type : Ty) (clause : String) (paragraph : Nat) : Run L Value := do
@@ -268,7 +309,7 @@ def anyInteger (setup : Setup L) (type : Ty) (clause : String) (paragraph : Nat)
     return .integer (profile.least own + (← ask clause paragraph (2 ^ profile.width own)))
   | none => unsupported clause paragraph
 
-/-- A value in another type (C23 6.3). -/
+/-- A value in another type (C23 6.3, 6.3.3.3p1/1, 6.3.3.3p1/2, 6.3.3.3p2, 6.3.3.3p4/1, 6.3.3.3p5/1, 6.3.3.3p6/1, 6.3.3.3p6/3, 6.3.3.3p6/4, 6.3.3.3p7/1, 6.3.3.3p7/3 to 6.3.3.3p7/5, 6.3.3.3p8/1, 6.3.3.4p1, 7.17.6p2, F.4p1/2). -/
 def convert (setup : Setup L) (from_ to : Ty) (pragmas : Pragmas) (value : Value) : Run L Value := do
   let (profile, tags) := (setup.types.profile, setup.types.tags)
   match value, to.nonAtomic with
@@ -312,13 +353,19 @@ def convert (setup : Setup L) (from_ to : Ty) (pragmas : Pragmas) (value : Value
     if address = profile.storage.null then return nullPointer profile
     return .pointer { address, origin := ← inMemory (Memory.ownerOf address), based := if (← get).memory.restrictions.isSome then [0] else [] }
   | value, other =>
+    if from_.isFloating || to.isFloating then pass pragmas.accesses profile.floating.usual
     let (result, flags) ← (convertArithmetic profile tags (← direction pragmas (if other.isFloating then other else from_)) from_ other value : Except Stop _)
-    raise flags
+    let result ← match result with
+      | some own => pure (some (← (nearOf profile profile.floating.conversionAccuracy other (own, flags) : Open _)).1)
+      | none => pure none
+    -- Whether a number with a fraction raises something on its way to an integer nobody knows (C23 F.4p1/4).
+    let isQuiet ← if pragmas.accesses && flags.inexact && !other.isFloating then ask "F.4" 1 2 else pure 0
+    raiseFor profile pragmas [value] (if isQuiet = 1 then {} else flags)
     match result with
     | some own => return own
     | none => anyInteger setup other "F.4" 1
 
-/-- An operand that is a value. What a function returned that had nothing to return isn't any (C23 6.9.2p13). -/
+/-- An operand that is a value. What a function returned that had nothing to return isn't any (C23 6.9.2p13, 6.3.3.2p1/1). -/
 def valueOf : Operand → Run L Value
   | .value .nothing => undefined "6.9.2" 13
   | .value own => return own
@@ -335,8 +382,14 @@ def pointerOf (own : Operand) : Run L Pointer := do
   | .pointer own => return own
   | _ => unsupported "6.5.1" 1
 
-/-- The storage instance of an object that is declared, and that nothing defines. -/
+/-- The storage instance of an object that is declared, and that nothing defines (C23 6.9.1p5). -/
 def notThere : Nat := 2 ^ 62
+
+/-- A pointer that goes so many bytes on. One that points to no element of an array has no result, not even for 0 (C23 6.5.7p9/5). -/
+def addTo (pointer : Pointer) (distance : Int) : Run L Pointer := do
+  match pointer.origin with
+  | .none | .function _ => throw (.undefined ⟨"6.5.7", 9⟩ (some false))
+  | _ => inMemory (Memory.move pointer distance)
 
 /-- The result of an operator that touches nothing but its operands (C23 6.5). -/
 def compute (setup : Setup L) (operator : Operator) (operands : List Operand) : Run L Operand := do
@@ -347,6 +400,7 @@ def compute (setup : Setup L) (operator : Operator) (operands : List Operand) : 
       match (← thread).objects[number]? with
       | some storage => return .place (← pointerTo storage)
       | none => unsupported "6.2.4" 4
+    if let some own := (← get).literals[number]? then return .place own
     match (← get).objects[number]? with
     -- C23 6.9.1p5/2
     | some storage => if storage = notThere then undefined "6.9.1" 5 else return .place (← pointerTo storage)
@@ -386,7 +440,9 @@ def compute (setup : Setup L) (operator : Operator) (operands : List Operand) : 
           match at_.origin with
           | .storage number =>
             let found : Option Storage := (← get).memory.storages[number]?
-            pure ((found.map fun own => own.address + own.bytes.size - address).getD 0)
+            -- As many elements as there is room for, and where there is none nobody can use it (C23 6.7.3.2p20/5, 6.7.3.2p20/6).
+            let element := max 1 (match part.type with | .array element _ => setup.types.size element | _ => 1)
+            pure ((found.map fun own => own.address + own.bytes.size - address).getD 0 / element * element)
           | _ => pure 0
         else pure (setup.types.size part.type)
       return .place { at_ with address, range := some (address, length) } none inner
@@ -403,15 +459,26 @@ def compute (setup : Setup L) (operator : Operator) (operands : List Operand) : 
   | .convert from_ to pragmas, [own] => return .value (← convert setup from_ to pragmas (← valueOf own))
   | .unary operator type, [own] => return .value (← (unaryValue profile tags operator type (← valueOf own) : Except Stop Value))
   | .binary operator type pragmas, [a, b] =>
-    let (value, flags) ← (binaryValue profile tags (← direction pragmas type) operator type (← valueOf a) (← valueOf b) : Except Stop _)
-    raise flags
+    if type.isFloating then pass pragmas.accesses profile.floating.usual
+    let (a, b) := (← valueOf a, ← valueOf b)
+    let result ← (binaryValue profile tags (← direction pragmas type) operator type a b : Except Stop _)
+    let (value, flags) ← (nearOf profile (if operator.isComparison then 0 else profile.floating.accuracy) type result : Open _)
+    raiseFor profile pragmas [a, b] flags
+    raiseSpurious pragmas operator a b
     return .value value
+  | .fused type isProductNegative isSummandNegative pragmas, [a, b, c] =>
+    pass pragmas.accesses profile.floating.usual
+    let (.floating real, .floating a, .floating b, .floating c) := (type, ← valueOf a, ← valueOf b, ← valueOf c) | unsupported "6.5.1" 8
+    let (x, flags) := Floating.fusedMultiplyAdd (profile.format real) (profile.mode (← direction pragmas type)) (if isProductNegative then a.negate else a) b (if isSummandNegative then c.negate else c)
+    if pragmas.accesses && Floating.isOpenProduct a b c then
+      if (← ask "F.10.11.1" 1 2) = 1 then raise { invalid := true }
+    raiseFor profile pragmas [.floating a, .floating b, .floating c] flags
+    return .value (.floating x)
   | .advance isBack element, [pointer, by_] =>
     let pointer ← pointerOf pointer
     let n ← integerOf by_
     let size ← sizeOf setup element
-    if n = 0 then return .value (.pointer pointer)
-    return .value (.pointer (← inMemory (Memory.move pointer ((if isBack then -n else n) * size))))
+    return .value (.pointer (← addTo pointer ((if isBack then -n else n) * size)))
   | .distance element, [a, b] =>
     let n ← inMemory (Memory.difference (← pointerOf a) (← pointerOf b) (← sizeOf setup element))
     -- C23 6.5.7p10/3
@@ -428,12 +495,22 @@ def compute (setup : Setup L) (operator : Operator) (operands : List Operand) : 
     match ← valueOf a, ← valueOf b with
     | .floating a, .floating b => return .value (.complex a b)
     | _, _ => unsupported "7.3.9.3" 1
+  | .truth isNot, [own] => return .value (truthValue (isTrue profile (← valueOf own) != isNot))
   | .forget, _ => return .value .nothing
   | .kill, [own] => return own
+  | .agree a b, [own] => if sameLengths deepest (← typeHere a) (← typeHere b) then return own else undefined "6.7.7.3" 6
+  | .unwrap, [own] =>
+    match ← valueOf own with
+    | .imaginary x => return .value (.floating x)
+    | _ => unsupported "G.2" 3
+  | .rotate, [own] =>
+    match ← valueOf own with
+    | .floating x => return .value (.imaginary x)
+    | _ => unsupported "G.2" 3
   | .stop why, _ => throw why
   | _, _ => unsupported "6.5.1" 1
 
-/-- What the operators of C are for the order in which they are evaluated. -/
+/-- What the operators of C are for the order in which they are evaluated (C23 F.8.2p1/2). -/
 def operators (setup : Setup L) : Operators Operator Operand where
   order
     | .initialize .. => .oneByOne
@@ -445,14 +522,15 @@ def operators (setup : Setup L) : Operators Operator Operand where
     | .call .. | .atomic .. | .initialize .. | .lengths _ => true
     | _ => false
   isAction
-    | .load _ | .assign _ | .update .. | .call .. | .atomic .. | .initialize .. | .keep _ | .lengths _ => true
-    -- What looks at the floating-point environment, when the program may change that (C23 7.6.2p2).
+    | .load _ | .assign .. | .update .. | .call .. | .atomic .. | .initialize .. | .keep _ | .lengths _ => true
+    -- What sets flags and looks at the modes is a side effect like others, and has its sequence points, when the program may see that (C23 F.8.2p1/2, 7.6.2p2).
     | .binary _ type pragmas => pragmas.accesses && type.isFloating
     | .convert from_ to pragmas => pragmas.accesses && (from_.isFloating || to.isFloating)
+    | .fused _ _ _ pragmas => pragmas.accesses
     | _ => false
   isApart own := own = .kill
 
-/-- Something is done with operands that come from these loads, and the result has what its result comes from. -/
+/-- Something is done with operands that come from these loads, and the result has what its result comes from (C23 5.2.2.5p14/9). -/
 def withSources {α : Type} (sources : List Nat) (own : Run L α) : Run L (α × List Nat) := do
   if (← get).memory.shared.isNone then return (← own, [])
   modify fun state => { state with memory := { state.memory with sources } }
@@ -470,6 +548,7 @@ def bitsOf (setup : Setup L) (pointer : Pointer) (bits : Option (Nat × Nat)) (t
   | some (first, width) => (pointer.address * byteBits + first, width)
   | none => (pointer.address * byteBits, setup.types.size type * byteBits)
 
+/-- The expression that is evaluated becomes something else. -/
 def modifyEvaluation (change : Evaluation → Evaluation) : Run L Unit :=
   modifyActivation fun own => { own with evaluation := own.evaluation.map change }
 
@@ -482,11 +561,13 @@ def touch (setup : Setup L) (pointer : Pointer) (bits : Option (Nat × Nat)) (ty
   modifyEvaluation fun own => { own with events := event :: own.events, count := if number.isNone then own.count + 1 else own.count }
   return event.number
 
-/-- Something has happened that other threads can see: one of them can be next. -/
-def pause : Run L Unit := modify fun state => { state with turn := 0 }
+/-- Something has happened that other threads can see: one of them can be next (C23 5.2.2.5p1). -/
+def pause : Run L Unit := modify fun state => { state with turn := 0, memory := { state.memory with changes := state.memory.changes + 1 } }
 
-def observe (own : Observation) : Run L Unit :=
-  modify fun state => { state with observed := own :: state.observed, turn := 0 }
+/-- Something that one sees from outside (C23 5.2.2.4p6). -/
+def observe (own : Observation) : Run L Unit := do
+  pause
+  modify fun state => { state with observed := own :: state.observed }
 
 /-- The value of an object by an lvalue (C23 6.3.3.1p2). -/
 def load (setup : Setup L) (pointer : Pointer) (bits : Option (Nat × Nat)) (type : Ty) : Run L Value := do
@@ -496,6 +577,7 @@ def load (setup : Setup L) (pointer : Pointer) (bits : Option (Nat × Nat)) (typ
   if type.qualifiers.isVolatile then observe (.volatile false pointer.address value)
   return value
 
+/-- A store, behind which another thread can come when the object is atomic. -/
 def store (setup : Setup L) (pointer : Pointer) (bits : Option (Nat × Nat)) (type : Ty) (value : Value) (beside : List (Nat × Nat)) : Run L Unit := do
   inMemory (Memory.store setup.types pointer bits (← typeHere type) value beside)
   if type.isAtomic then pause
@@ -521,19 +603,20 @@ def operate (setup : Setup L) (type : Ty) (operation : Operation) (pragmas : Pra
   match operation with
   | .arithmetic operator common =>
     let left ← convert setup type common pragmas old
-    let (value, flags) ← (binaryValue profile tags (← direction pragmas common) operator common left other : Except Stop _)
-    raise flags
+    let result ← (binaryValue profile tags (← direction pragmas common) operator common left other : Except Stop _)
+    let (value, flags) ← (nearOf profile profile.floating.accuracy common result : Open _)
+    raiseFor profile pragmas [left, other] flags
+    raiseSpurious pragmas operator left other
     convert setup common type pragmas value
   | .advance isBack element =>
     match old, other with
     | .pointer pointer, .integer n =>
-      if n = 0 then return old
-      return .pointer (← inMemory (Memory.move pointer ((if isBack then -n else n) * (← sizeOf setup element))))
+      return .pointer (← addTo pointer ((if isBack then -n else n) * (← sizeOf setup element)))
     | _, _ => unsupported "6.5.17.3" 1
 
 /-! ## Calls -/
 
-/-- New storage for an object of this execution, with an indeterminate representation (C23 6.2.4p6/4). -/
+/-- New storage for an object of this execution, with an indeterminate representation (C23 6.2.4p6/4, 6.7.11p11/1). -/
 def newObject (setup : Setup L) (type : Ty) (alignment : Option Nat) (isUntouched : Bool) : Run L Nat := do
   let type ← typeHere type
   let some extent := setup.types.extent type | undefined "6.7.1" 8
@@ -541,17 +624,36 @@ def newObject (setup : Setup L) (type : Ty) (alignment : Option Nat) (isUntouche
   inMemory (Memory.allocate setup.types (.replicate extent.size .indeterminate) (max extent.alignment (alignment.getD 0))
     { address := 0, bytes := #[], duration := .automatic current, declared := some type, isUntouched, hasQualified := mentionsQualified setup.types.tags deepest type, hasAtomic := mentionsAtomic setup.types.tags deepest type })
 
+/-- The storage instance that a declaration designates now. -/
 def setObject (number : Nat) (storage : Option Nat) : Run L Unit :=
   modifyActivation fun own => { own with objects := own.objects.setIfInBounds number storage }
 
-/-- The end of the lifetimes of some objects. -/
+/-- Whether a literal is the same object as another one that is there, which nobody knows (C23 6.4.6p7/1, 6.5.3.6p10/1): one with the same elements, or one that ends with these, as `"bc"` does in `"abc"`. The result is that one. -/
+def sharedWith (setup : Setup L) (type : Ty) (bytes : Array Byte) : Run L (Option Pointer) := do
+  let state ← get
+  let elementOf (type : Ty) : Ty × Bool := match type.unqualified with | .array element _ => (element.unqualified, true) | other => (other, false)
+  let (element, isArray) := elementOf type
+  let size := max 1 (setup.types.size element)
+  let all := state.shareable.filterMap fun number => do
+    let other ← state.memory.storages[number]?
+    guard (other.duration = .static || other.duration = .automatic state.current)
+    let (element', isArray') := elementOf (← other.declared)
+    let front := other.bytes.size - bytes.size
+    guard (element = element' && isArray = isArray' && bytes.size ≤ other.bytes.size && (front = 0 || (isArray && front % size = 0)) && other.bytes.extract front other.bytes.size = bytes)
+    return { origin := .storage number, address := other.address + front, range := some (other.address + front, bytes.size) }
+  if all.isEmpty then return none
+  return match ← ask "6.4.6" 7 (all.length + 1) with
+    | 0 => none
+    | chosen + 1 => all[chosen]?
+
+/-- The end of the lifetimes of some objects (C23 6.2.4p6). -/
 def endObjects (objects : List Nat) : Run L Unit := do
   for number in objects do
     if let some storage := ((← activation).objects[number]?).bind id then
       inMemory (Memory.release storage)
       setObject number none
 
-/-- The objects of a block begin to exist (C23 6.2.4p6), but for arrays with a variable length, which do so at their declaration (C23 6.2.4p7). -/
+/-- The objects of a block begin to exist (C23 6.2.4p6/1, 6.2.4p6/3), but for arrays with a variable length, which do so at their declaration (C23 6.2.4p7/2, 6.2.4p7/3). -/
 def beginObjects (setup : Setup L) (objects : List Nat) : Run L Unit := do
   let own ← activation
   let some function := setup.program.functions[own.function]? | unsupported "6.9.2" 12
@@ -561,8 +663,9 @@ def beginObjects (setup : Setup L) (objects : List Nat) : Run L Unit := do
       if !object.type.isVariableLength then
         setObject number (some (← newObject setup object.type object.alignment object.isUntouched))
 
-/-- A function of the program is called: its parameters are objects with the values of the arguments, and its body is next (C23 6.5.3.3p4/2, 6.9.2p11, 6.9.2p12). -/
-def enter (setup : Setup L) (number : Nat) (function : Function) (body : Statement) (arguments : List Value) (more : List Ty) (sources : List (List Nat) := []) (property : Property := .none) (isSecond : Bool := false) (accesses : Bool := false) : Run L Unit := do
+/-- A function of the program is called: its parameters are objects with the values of the arguments, and its body is next (C23 6.5.3.3p4/2, 6.9.2p11, 6.9.2p12, 6.5.3.3p9). -/
+def enter (setup : Setup L) (number : Nat) (function : Function) (body : Statement) (arguments : List Value) (more : List Ty) (sources : List (List Nat) := []) (property : Property := .none) (isSecond : Bool := false) (accesses : Bool := false) (passed : List (Option Ty) := []) : Run L Unit := do
+  pass function.accesses setup.types.profile.floating.usual
   let id := (← get).activations
   if (← get).memory.watching.isSome then
     -- C23 6.7.13.8.1p5: also of a function that one calls that is `unsequenced`.
@@ -597,7 +700,7 @@ def enter (setup : Setup L) (number : Nat) (function : Function) (body : Stateme
     | none => unsupported "6.5.3.3" 6
     others := others ++ [(storage, type)]
   let sizes : List Statement := function.sizes.toList.map .expression
-  modifyActivation fun own => { own with more := others, next := [.statements (sizes ++ [body])] }
+  modifyActivation fun own => { own with more := others, passed, next := [.statements (sizes ++ (if passed.isEmpty then [] else [.agree]) ++ [body])] }
 
 /-- Whether a call that is over has left the rest of the state as it was: what the library remembers, and the floating-point environment (C23 6.7.13.8.1p4/6, 6.7.13.8.1p7). The flags are no matter where nobody may look at them (C23 7.6.2p2). -/
 def checkState (setup : Setup L) (found : Found L) : Run L Unit := do
@@ -629,8 +732,8 @@ def watchedCall (setup : Setup L) (number : Nat) (property : Property) (call : R
     set saved
   return outcome
 
-/-- A function is called by a pointer to it, with its type at the call (C23 6.5.3.3p7). -/
-def callFunction (setup : Setup L) (function : Value) (type : Ty) (arguments : List Value) (more : List Ty) (pragmas : Pragmas) (sources : List (List Nat) := []) : Run L (Option (Outcome L)) := do
+/-- A function is called by a pointer to it, with its type at the call (C23 6.5.3.3p7, 5.2.1.2p1/22, 6.3.3.3p8/2, 7.1.4p3, 7.23.2p8/1, 7.23.2p8/2, 7.23.6.1p1, 7.31.2.1p1). -/
+def callFunction (setup : Setup L) (function : Value) (type : Ty) (arguments : List Value) (more : List Ty) (pragmas : Pragmas) (sources : List (List Nat) := []) (passed : List (Option Ty) := []) : Run L (Option (Outcome L)) := do
   let .pointer { origin := .function number, .. } := function | undefined "6.5.4.3" 4
   let some own := setup.program.functions[number]? | unsupported "6.5.3.3" 7
   -- C23 6.7.5p7/6: the inline definition of the unit that calls it, or the external one.
@@ -647,7 +750,7 @@ def callFunction (setup : Setup L) (function : Value) (type : Ty) (arguments : L
     | _ => .none
   let property := (propertyOf type).join (propertyOf own.type)
   match own.body with
-  | some body => enter setup number own body arguments more sources (if (← get).memory.watching.isSome then property else .none) (accesses := pragmas.accesses); return none
+  | some body => enter setup number own body arguments more sources (if (← get).memory.watching.isSome then property else .none) (accesses := pragmas.accesses) (passed := passed); return none
   | none =>
     match setup.library.call setup.types setup.program pragmas own.name with
     | some call =>
@@ -662,13 +765,60 @@ def callFunction (setup : Setup L) (function : Value) (type : Ty) (arguments : L
 
 /-! ## Objects that exist as long as the program, or as a thread -/
 
-/-- The bytes of an object that exists before the program runs, from its initializer (C23 6.2.4p3/2). That is a constant expression, so that there is nothing in it that could be done in another order. -/
+/-- The bytes of an object before its initializers give it their values: 0, but for the padding of each structure and each union that gets any value by a list, which has unspecified values (C23 6.2.6.1p6/1), and its members without a name, which are indeterminate (C23 6.7.11p10/2). -/
+def openPadding (setup : Setup L) (type : Ty) (parts : List Part) (bytes : Array Byte) : Array Byte :=
+  let profile := setup.types.profile
+  let bits := profile.integers.byteBits
+  let places := parts.map (·.offset)
+  let rec go (fuel : Nat) (type : Ty) (offset : Nat) (bytes : Array Byte) : Array Byte :=
+    match fuel, type.unqualified with
+    | fuel + 1, .record number =>
+      let size := setup.types.size (.record number)
+      let touched := places.filter fun own => offset ≤ own && own < offset + size * bits
+      -- One that gets its value as a whole, or none at all, is as it is.
+      if touched.isEmpty || parts.any (fun own => own.offset = offset && own.type.unqualified = .record number && own.bits.isNone) then bytes
+      else
+        let members := (((setup.types.layouts[number]?).bind id).map (·.members)).getD []
+        let isIn (own : Placed) : Bool :=
+          let length := match own.member.bits with | some width => width | none => setup.types.size own.member.type * bits
+          touched.any fun place => offset + own.offset ≤ place && place < offset + own.offset + max 1 length
+        let isUnion := setup.types.tags.isUnion number
+        -- Of a union only the member counts that gets the value.
+        let members := if isUnion then ((members.filter isIn).head?).toList else members
+        -- Of each bit whether it is one of a member with a name, or one of a member without any; the others are padding.
+        let isUnnamed (own : Placed) : Bool := own.member.name.isNone && !(match own.member.type.unqualified with | .record _ => true | _ => false)
+        let kinds := members.foldl (fun (kinds : Array (Option Bool)) own =>
+          let length := match own.member.bits with | some width => width | none => setup.types.size own.member.type * bits
+          (List.range length).foldl (fun (kinds : Array (Option Bool)) i => kinds.setIfInBounds (own.offset + i) (some !(isUnnamed own))) kinds) (.replicate (size * bits) none)
+        let maskOf (kind : Option Bool) (i : Nat) : UInt8 := UInt8.ofNat ((List.range bits).foldl (fun mask bit =>
+          if kinds.getD (i * bits + bit) none = kind then mask + 2 ^ (if profile.storage.isLowFirst then bit else 7 - bit) else mask) 0)
+        let bytes := (List.range size).foldl (fun (bytes : Array Byte) i => bytes.setIfInBounds (offset / bits + i) (.of 0 (maskOf (some true) i) (maskOf none i))) bytes
+        members.foldl (fun bytes own => if own.member.bits.isNone then go fuel own.member.type (offset + own.offset) bytes else bytes) bytes
+    | fuel + 1, .array element (.known count) =>
+      let size := setup.types.size element * bits
+      if !(mentionsRecord deepest element) then bytes else (List.range count).foldl (fun bytes i => go fuel element (offset + i * size) bytes) bytes
+    | _, _ => bytes
+  go deepest type 0 bytes
+where
+  mentionsRecord : (fuel : Nat) → Ty → Bool
+    | 0, _ => false
+    | fuel + 1, type => match type.unqualified with
+      | .record _ => true
+      | .array element _ => mentionsRecord fuel element
+      | _ => false
+
+/-- The bytes of an object that exists before the program runs, from its initializer (C23 6.2.4p3/2). That is a constant expression, so that there is nothing in it that could be done in another order (C23 7.17.2.1p1/2, 7.21.3p2/4). -/
 def initialBytes (setup : Setup L) (own : StaticObject) : Run L (Array Byte) := do
   let (profile, tags) := (setup.types.profile, setup.types.tags)
   let size := setup.types.size own.type
   let zero : Array Byte := .replicate size (.value 0)
+  -- As if at translation time: in the modes of the beginning, and without a flag that the program could find.
   let evaluated (expression : Expr) : Run L Operand := do
-    match ← expression.reduce (operators setup) (compute setup) [] with
+    let environment := (← thread).environment
+    modifyThread ({ · with environment := .atStartup profile.floating })
+    let result ← expression.reduce (operators setup) (compute setup) []
+    modifyThread ({ · with environment })
+    match result with
     | .done result _ => return result
     | _ => unsupported "6.6" 2
   match own.initializer with
@@ -677,7 +827,7 @@ def initialBytes (setup : Setup L) (own : StaticObject) : Run L (Array Byte) := 
     let isFlag (type : Ty) : Bool := match type with | .record number => (tags.records[number]?).any (·.tag = some "__iso_flag") | _ => false
     return (Memory.within setup.types isFlag deepest own.type 0 size).foldl (fun bytes (start, length) => (List.range length).foldl (fun (bytes : Array Byte) i => bytes.setIfInBounds (start + i) .indeterminate) bytes) zero
   | some (.node (.initialize _ _ parts) values) =>
-    let mut bytes := zero
+    let mut bytes := openPadding setup own.type parts zero
     for (part, value) in parts.zip values do
       match ← evaluated value with
       | .value .nothing => pure ()
@@ -700,7 +850,7 @@ def newStatic (setup : Setup L) (own : StaticObject) (duration : Duration) : Run
   inMemory (Memory.allocate setup.types (.replicate extent.size (.value 0)) (max extent.alignment (own.alignment.getD 0))
     { address := 0, bytes := #[], duration, declared := some own.type, isLiteral := own.isLiteral, owner := own.owner, isConstexpr := own.isConstexpr, hasQualified := mentionsQualified setup.types.tags deepest own.type, hasAtomic := mentionsAtomic setup.types.tags deepest own.type })
 
-/-- A new thread, which begins with something of the library. Its objects have their values before it does anything (C23 6.2.4p4/2), and its floating-point environment is that of the one that makes it (C23 7.6.1p3/2). -/
+/-- A new thread, which begins with something of the library. Its objects have their values before it does anything (C23 6.2.4p4/2), and its floating-point environment is that of the one that makes it (C23 7.6.1p3/2, 7.6.1p3/3). -/
 def startThread (setup : Setup L) (task : L.Task) : Run L Unit := do
   let (old, new) := ((← get).current, (← get).threads.size)
   inMemory Memory.fork
@@ -729,7 +879,7 @@ def finish (setup : Setup L) (fuel : Nat) (outcome : Outcome L) : Run L Unit := 
     modifyThread fun thread => { thread with stack := .library task :: thread.stack }
     if let some outcome ← callFunction setup function type arguments [] {} then finish setup fuel outcome
 
-/-- A value goes to what is on top of the stack, and waits for it. -/
+/-- A value goes to what is on top of the stack, and waits for it (C23 5.2.2.3.4p1/2). -/
 def deliver (setup : Setup L) (fuel : Nat) (value : Value) : Run L Unit := do
   match fuel, (← thread).stack with
   | 0, _ => unsupported "5.3.5.2" 1
@@ -750,11 +900,11 @@ end
 /-- So many functions of the library can call one another without a function of the program between them. -/
 def deepestCalls : Nat := 4096
 
-/-- An execution of a function ends (C23 6.8.7.5p2): its objects are over, and the value goes to the caller. -/
+/-- An execution of a function ends (C23 6.8.7.5p2/1, 5.3.5.3.3p26/10, 6.7.5p8/1, 6.7.5p8/2, 6.7.13.7p4): its objects are over, and the value goes to the caller. -/
 def leave (setup : Setup L) (value : Value) : Run L Unit := do
   let own ← activation
   let some function := setup.program.functions[own.function]? | unsupported "6.8.7.5" 2
-  -- C23 6.7.13.7p4, 6.7.5p8
+  if function.hasSpecifier then undefined "6.7.5" 8
   if function.isNoReturn then undefined "6.7.13.7" 4
   -- C23 7.16.2.4p2/3
   if !own.lists.isEmpty then undefined "7.16.2.4" 2
@@ -799,7 +949,8 @@ def isSameContent (a b : List Byte) : Run L Bool := do
   if pairs.all fun (x, y) => x.isSome && y.isSome then return true
   return (← ask "7.17.7.5" 3 2) = 0
 
-/-- What a generic function of <stdatomic.h> does. -/
+/-- What a generic function of <stdatomic.h> does (C23 7.17.2.2p2/1, 7.17.2.2p2/2, 7.17.2.2p4, 7.17.2.2p5, 7.17.7.2p2/2, 7.17.7.2p2/3, 7.17.7.2p3, 7.17.7.3p2/2, 7.17.7.3p3, 7.17.7.4p2/1 to 7.17.7.4p2/3, 7.17.7.4p3, 7.17.7.5p2/1,
+7.17.7.5p2/2, 7.17.7.5p3/2, 7.17.7.5p3/3, 7.17.7.5p5/1, 7.17.7.5p5/2, 7.17.7.5p8, 7.17.7.6p3/1 to 7.17.7.6p3/3, 7.17.7.6p4). -/
 def performAtomic (setup : Setup L) (operation : AtomicOperation) (type : Ty) (operands : List Value) : Run L Value := do
   let (profile, tags) := (setup.types.profile, setup.types.tags)
   let .pointer pointer :: rest := operands | unsupported "7.17.7.1" 1
@@ -807,6 +958,8 @@ def performAtomic (setup : Setup L) (operation : AtomicOperation) (type : Ty) (o
   let see (isWrite : Bool) (value : Value) : Run L Unit := if type.qualifiers.isVolatile then observe (.volatile isWrite pointer.address value) else pure ()
   match operation, rest with
   | .init, [value] =>
+    -- C23 7.17.2.2p4
+    if !(← get).memory.interrupted.isEmpty then undefined "7.17.2.2" 4
     -- C23 7.17.2.2p2, 7.17.2.2p3: no operation that is atomic, but the object is one behind it.
     let begun ← inMemory (Memory.begin_ setup.types pointer type true false)
     let some bytes := bytesOf profile tags type value | unsupported "7.17.2.2" 2
@@ -851,7 +1004,7 @@ def performAtomic (setup : Setup L) (operation : AtomicOperation) (type : Ty) (o
     let couldBeSame (bytes : List Byte) : Bool := (wanted.zip bytes).all fun (x, y) => x.number?.isNone || y.number?.isNone || x.number? = y.number?
     let begun ← inMemory (Memory.begin_ setup.types pointer type true (stores := fun bytes => fails = 0 && couldBeSame bytes))
     let isSame ← isSameContent wanted (begun.bytes.take size)
-    see false (← if begun.bytes.contains .indeterminate then pure .nothing else inMemory (Memory.valueOf setup.types type false begun.bytes))
+    see false (← if begun.bytes.any (·.isOpen) then pure .nothing else inMemory (Memory.valueOf setup.types type false begun.bytes))
     if isSame && fails = 0 then
       updateAtomic setup pointer type success begun value
       return truthValue true
@@ -904,10 +1057,16 @@ def perform (setup : Setup L) (own : Ready Operator Operand) : Run L Unit := do
   | .load type, [.place at_ bits _] =>
     let number ← touch setup at_ bits type type.qualifiers.isVolatile own.before
     value (.value (← load setup at_ bits type)) [number] []
-  | .assign type, [.place at_ bits beside, operand] =>
+  | .assign type source, [.place at_ bits beside, operand] =>
     -- The value is there at once, and the object has it at the next sequence point at the latest (C23 6.5.17.1p3).
     let result ← fitted setup bits type (← valueOf operand)
     let some evaluation := (← activation).evaluation | unsupported "6.5.17.1" 3
+    -- A value that comes out of an object which shares bytes with this one: both have to be the very same place, and of one type (C23 6.5.17.2p3).
+    if let some source := source then
+      if let some read := ((own.last[1]?).bind id).bind fun number => evaluation.events.find? (·.number = number) then
+        let (start, size) := bitsOf setup at_ bits type
+        if read.start < start + size && start < read.start + read.size then
+          if read.start ≠ start || read.size ≠ size || !setup.types.tags.compatibleUnqualified type.nonAtomic source.nonAtomic then undefined "6.5.17.2" 3
     let pending : Pending := { number := evaluation.count, before := own.before, place := .place at_ bits beside, type, value := result, sources := own.trace.sources }
     modifyEvaluation fun evaluation => { evaluation with pending := evaluation.pending ++ [pending], count := evaluation.count + 1 }
     value (.value result) [] [pending.number]
@@ -936,7 +1095,9 @@ def perform (setup : Setup L) (own : Ready Operator Operand) : Run L Unit := do
     let result ← performAtomic setup operation type operands
     pause
     value (.value result) (evaluation.count :: own.trace.all) []
-  | .call type more pragmas, function :: arguments =>
+  | .call type more pragmas passed, function :: arguments =>
+    pass pragmas.accesses setup.types.profile.floating.usual
+    let passed ← passed.mapM fun own => own.mapM typeHere
     let function ← match function with
       | .value own => pure own
       | _ => unsupported "6.5.3.3" 1
@@ -945,14 +1106,15 @@ def perform (setup : Setup L) (own : Ready Operator Operand) : Run L Unit := do
     modifyEvaluation fun evaluation => { evaluation with count := evaluation.count + 1 }
     -- All of the arguments is over, and what the function does comes behind it (C23 6.5.3.3p8).
     put own.path (.waiting (evaluation.count :: own.trace.all))
-    if let some outcome ← callFunction setup function type arguments more pragmas (own.sources.drop 1) then finish setup deepestCalls outcome
+    if let some outcome ← callFunction setup function type arguments more pragmas (own.sources.drop 1) passed then finish setup deepestCalls outcome
   | .initialize object type parts, operands =>
     let .place at_ .. ← compute setup (.object object type) [] | unsupported "6.7.11" 9
     let number ← touch setup at_ none type true own.before
     let type ← typeHere type
     let size := setup.types.size type
     let (profile, tags) := (setup.types.profile, setup.types.tags)
-    let mut bytes : Array Byte := .replicate size (.value 0)
+    -- What is initialized by default has zeros in its padding, too, and of the rest of it nobody knows the value (C23 6.7.11p10/2, 6.7.11p11/6, 6.2.6.1p6/1).
+    let mut bytes : Array Byte := openPadding setup type parts (.replicate size (.value 0))
     for (part, operand) in parts.zip operands do
       match operand with
       -- One that gave way to another one (C23 6.7.11p20).
@@ -962,6 +1124,11 @@ def perform (setup : Setup L) (own : Ready Operator Operand) : Run L Unit := do
         | some new => bytes := new
         | none => unsupported "6.7.11" 12
     let .storage storage := at_.origin | unsupported "6.7.11" 9
+    if let .automatic local_ := object then
+      if (((setup.program.functions[(← activation).function]?).bind (·.objects[local_]?)).any (·.canShare)) then
+        if let some other ← sharedWith setup type (bytes.extract 0 size) then
+          if other.origin ≠ .storage storage then return ← value (.place other) [number] []
+        modify fun state => { state with shareable := storage :: state.shareable.filter (· ≠ storage) }
     for (part, operand) in parts.zip operands do
       if let .value own := operand then inMemory (Memory.assignRestricted at_ storage (part.offset / profile.integers.byteBits) (setup.types.size part.type) part.type own)
     inMemory (Memory.writeBytes storage 0 (bytes.toList.take size))
@@ -992,19 +1159,21 @@ def complete (setup : Setup L) (own : Pending) : Run L Unit := do
 
 /-! ## Statements -/
 
+/-- C23 6.8.1p2/2 -/
 def continueWith (next : List Next) : Run L Unit :=
   modifyActivation fun own => { own with next }
 
+/-- An expression is evaluated next, and its value is for this purpose. -/
 def evaluate (expression : Expr) (purpose : Purpose) : Run L Unit :=
   modifyActivation fun own => { own with evaluation := some { expression, purpose } }
 
-/-- What comes behind a label: the statement that has it, and all that is around that, as if one had come there from the beginning of the function. -/
+/-- What comes behind a label: the statement that has it, and all that is around that, as if one had come there from the beginning of the function (C23 6.8.5.2p2/3, 6.8.6.1p3/2). -/
 def find (label : Nat) (own : Statement) (next : List Next) : Option (List Next) :=
   match own with
   | .label number body => if number = label then some (.statements [body] :: next) else find label body next
   | .block number objects body => findIn label body (.leave number objects :: next)
   | .if_ _ a b => find label a next <|> find label b next
-  | .loop _ condition step body mayEnd => find label body (.loop condition step body mayEnd :: next)
+  | .loop _ condition step body mayEnd => find label body (.loop condition step body (if mayEnd then some 0 else none) :: next)
   | .switch _ _ _ body => find label body (.endSwitch :: next)
   | _ => none
 where
@@ -1032,19 +1201,26 @@ def jump (setup : Setup L) (target : List Next) : Run L Unit := do
   for (_, objects) in to.drop common do beginObjects setup objects
   continueWith target
 
-/-- Everything up to a loop, or up to a loop or a `switch`, goes (C23 6.8.7.3p2, 6.8.7.4p2). -/
+/-- Everything up to a loop, or up to a loop or a `switch`, goes (C23 6.8.7.3p2/1 to 6.8.7.3p2/9, 6.8.7.4p2). -/
 def unwind (isLoop : Bool) : List Next → Run L (List Next)
   | [] => unsupported "6.8.7.1" 2
   | .leave _ objects :: rest => do endObjects objects; unwind isLoop rest
-  | .loop condition step body mayEnd :: rest => if isLoop then return .loop condition step body mayEnd :: rest else return rest
+  | .loop condition step body since :: rest => if isLoop then return .loop condition step body since :: rest else return rest
   | .endSwitch :: rest => if isLoop then unwind isLoop rest else return rest
   | _ :: rest => unwind isLoop rest
 
-/-- One statement (C23 6.8). -/
+/-- One statement (C23 6.8, 6.8.2p4/3). -/
 def execute (setup : Setup L) (own : Statement) (next : List Next) : Run L Unit := do
   continueWith next
   match own with
   | .empty => return
+  | .unobserved => pass false
+  | .agree =>
+    let activation ← activation
+    let some function := setup.program.functions[activation.function]? | unsupported "6.9.2" 11
+    for (parameter, passed) in function.parameters.zip activation.passed do
+      if let (some object, some passed) := (function.objects[parameter]?, passed) then
+        if !sameLengths deepest (← typeHere object.type) passed then undefined "6.7.7.3" 6
   | .expression own => evaluate own .discard
   | .atLeast parameter element count => evaluate count (.atLeast parameter element)
   | .declare number =>
@@ -1060,8 +1236,9 @@ def execute (setup : Setup L) (own : Statement) (next : List Next) : Run L Unit 
     continueWith (.statements body :: .leave number objects :: next)
   | .if_ condition a b => evaluate condition (.choose a b)
   | .loop isAfter condition step body mayEnd =>
-    if isAfter then continueWith (.statements [body] :: .loop condition step body mayEnd :: next)
-    else continueWith (.test condition step body mayEnd :: next)
+    let since := if mayEnd then some 0 else none
+    if isAfter then continueWith (.statements [body] :: .loop condition step body since :: next)
+    else continueWith (.test condition step body since :: next)
   | .switch value cases default body => evaluate value (.select cases default body)
   | .label _ body => continueWith (.statements [body] :: next)
   | .goto label =>
@@ -1075,7 +1252,7 @@ def execute (setup : Setup L) (own : Statement) (next : List Next) : Run L Unit 
   | .return_ none => leave setup .nothing
   | .return_ (some value) => evaluate value .return_
 
-/-- The value of a full expression is there, and all of its side effects are over (C23 6.8.1p4/3). -/
+/-- The value of a full expression is there, and all of its side effects are over (C23 6.8.1p4/3, 6.8.5.2p2/1, 6.8.5.2p2/2, 6.8.5.3p4/1, 6.8.5.3p5/3 to 6.8.5.3p5/5, 6.8.7.5p3/1). -/
 def conclude (setup : Setup L) (own : Evaluation) (result : Operand) (sources : List Nat := []) : Run L Unit := do
   for storage in own.temporaries do inMemory (Memory.release storage)
   modifyActivation fun activation => { activation with evaluation := none }
@@ -1084,8 +1261,13 @@ def conclude (setup : Setup L) (own : Evaluation) (result : Operand) (sources : 
   match own.purpose with
   | .discard => return
   | .choose a b => continueWith (.statements [if ← holds then a else b] :: next)
-  | .again condition step body mayEnd =>
-    if ← holds then continueWith (.statements [body] :: .loop condition step body mayEnd :: next)
+  | .again condition step body since =>
+    if ← holds then
+      -- Nothing has happened since the condition was asked before, so that it will never be another one. An implementation may take such a loop to end all the same, and nobody says what is behind it (C23 6.8.6.1p4).
+      let asked ← (fun state => do return ((← getThe Choices).count, state) : Run L Nat)
+      let now := (← get).memory.changes + asked + 1
+      if since = some now then undefined "6.8.6.1" 4
+      continueWith (.statements [body] :: .loop condition step body (since.map fun _ => now) :: next)
   | .select cases default body =>
     -- C23 6.8.5.3p5
     match (cases.lookup (← integerOf result)) <|> default with
@@ -1110,7 +1292,7 @@ def conclude (setup : Setup L) (own : Evaluation) (result : Operand) (sources : 
       | none => own.address + own.bytes.size
     if stop < pointer.address + (count.toNat * size) then undefined "6.7.7.4" 6
 
-/-- One step of the execution of a function. -/
+/-- One step of the execution of a function (C23 5.2.2.4p4/1, 6.5.1p2/2, 6.7.4.1p8/2, 6.7.4.1p8/3). -/
 def stepActivation (setup : Setup L) (own : Activation) : Run L Unit := do
   match own.evaluation with
   | some evaluation =>
@@ -1140,15 +1322,15 @@ def stepActivation (setup : Setup L) (own : Activation) : Run L Unit := do
     | .statements [] :: next => continueWith next
     | .statements (first :: rest) :: next => execute setup first (if rest.isEmpty then next else .statements rest :: next)
     | .leave _ objects :: next => endObjects objects; continueWith next
-    | .loop condition step body mayEnd :: next =>
-      continueWith (.test condition step body mayEnd :: next)
+    | .loop condition step body since :: next =>
+      continueWith (.test condition step body since :: next)
       if let some step := step then evaluate step .discard
-    | .test condition step body mayEnd :: next =>
+    | .test condition step body since :: next =>
       continueWith next
       match condition with
-      | some condition => evaluate condition (.again (some condition) step body mayEnd)
+      | some condition => evaluate condition (.again (some condition) step body since)
       -- C23 6.8.6.4p2/2
-      | none => continueWith (.statements [body] :: .loop none step body mayEnd :: next)
+      | none => continueWith (.statements [body] :: .loop none step body since :: next)
     | .endSwitch :: next => continueWith next
 
 /-! ## Threads -/
@@ -1156,14 +1338,14 @@ def stepActivation (setup : Setup L) (own : Activation) : Run L Unit := do
 /-- How many steps a thread takes at most before it is asked who goes on. As long as it does nothing that another one could see, that is no matter to anyone, but for a loop that never ends. -/
 def patience : Nat := 1000
 
-/-- Whether a thread can go on. -/
+/-- Whether a thread can go on (C23 6.8.6.1p4/1 to 6.8.6.1p4/4). -/
 def canGoOn (setup : Setup L) (state : State L) (number : Nat) : Bool :=
   match state.threads[number]? with
   | some { stack := .program _ :: _, .. } => true
   | some { stack := .library task :: _, .. } => setup.library.isReady state number task
   | _ => false
 
-/-- One step of a thread: of a function of the program, or what one of the library does that has waited. -/
+/-- One step of a thread: of a function of the program, or what one of the library does that has waited (C23 5.2.2.5p1/2). -/
 def stepThread (setup : Setup L) : Run L Unit := do
   match (← thread).stack with
   | .program own :: _ => stepActivation setup own
@@ -1173,7 +1355,7 @@ def stepThread (setup : Setup L) : Run L Unit := do
     pause
   | [] => unsupported "5.2.2.3.4" 1
 
-/-- Another thread goes on, or the same one: nobody knows which of those that can (C23 5.2.2.5p1). -/
+/-- Another thread goes on, or the same one: nobody knows which of those that can (C23 5.2.2.5p1/1). -/
 def choose (setup : Setup L) : Run L Unit := do
   modify setup.library.pass
   let state ← get
@@ -1188,7 +1370,7 @@ def choose (setup : Setup L) : Run L Unit := do
     let number := all.getD (← ask "5.2.2.5" 1 all.length) first
     modify fun state => { state with current := number, turn := patience, memory := { state.memory with current := number } }
 
-/-- A signal comes between two steps (C23 5.2.2.4p5). When and which one that is, comes from outside. -/
+/-- A signal comes between two steps (C23 5.2.2.4p5/1). When and which one that is, comes from outside. -/
 def receive (setup : Setup L) (number : Nat) : Run L Unit := do
   if (← get).ended.isNone && !(← get).isStuck then finish setup deepestCalls (← setup.library.receive setup.types setup.program number)
 
@@ -1217,7 +1399,7 @@ def evaluateAgain (setup : Setup L) (own : Repeated) : Run L Unit := do
   set saved
   let _ ← setCount asked
 
-/-- One step of the program. -/
+/-- One step of the program (C23 5.2.2.5p1/3). -/
 def step (setup : Setup L) : Run L Unit := do
   if let some own := (← get).repeated then
     modify fun state => { state with repeated := none }

@@ -18,14 +18,16 @@ structure Trace where
   settled : List Nat := []
   /-- The side effects that aren't: they are over at the next sequence point, and not before. -/
   loose : List Nat := []
-  /-- What its value comes from, by numbers that whoever evaluates it gives: an operand of an operator counts, and what only chooses or comes before doesn't (C23 5.2.2.5p14). -/
+  /-- What its value comes from, by numbers that whoever evaluates it gives: an operand of an operator counts, and what only chooses or comes before doesn't (C23 5.2.2.5p14/1, 5.2.2.5p14/2). -/
   sources : List Nat := []
 deriving DecidableEq, Repr, Inhabited
 
 namespace Trace
 
+/-- Every evaluation of it. -/
 def all (trace : Trace) : List Nat := trace.settled ++ trace.loose
 
+/-- What two parts have had. -/
 def join (a b : Trace) : Trace := ⟨a.settled ++ b.settled, a.loose ++ b.loose, if b.sources.isEmpty then a.sources else (a.sources ++ b.sources).eraseDups⟩
 
 end Trace
@@ -35,9 +37,9 @@ inductive Expression (Op Operand : Type) where
   /-- It has been evaluated, or it was known from the beginning. -/
   | done (own : Operand) (trace : Trace := {})
   | node (operator : Op) (operands : List (Expression Op Operand))
-  /-- First the condition, then a sequence point, and then one of the other two (C23 6.5.14p4, 6.5.15p4, 6.5.16p5). -/
+  /-- First the condition, then a sequence point, and then one of the other two (C23 6.5.14p4, 6.5.15p4, 6.5.16p5/1). -/
   | branch (condition whenTrue whenFalse : Expression Op Operand)
-  /-- First the one and then the other, with a sequence point between them (C23 6.5.18p2). -/
+  /-- First the one and then the other, with a sequence point between them (C23 6.5.18p2/1). -/
   | comma (first second : Expression Op Operand)
   /-- What is left of a `branch` or a `comma`: these evaluations are sequenced before every one of it. -/
   | after (evaluations : List Nat) (rest : Expression Op Operand)
@@ -51,7 +53,7 @@ inductive Order where
   | free
   /-- Each one before the next. -/
   | inTurn
-  /-- One after the other, and nobody knows in which order: indeterminately (C23 5.2.2.4p3, 6.7.11p24). -/
+  /-- One after the other, and nobody knows in which order: indeterminately (C23 5.2.2.4p3/4, 6.7.11p24). -/
   | oneByOne
 deriving DecidableEq, Repr, Inhabited
 
@@ -60,7 +62,7 @@ structure Operators (Op Operand : Type) where
   order : Op → Order
   /-- Whether the value of a condition is another one than 0. -/
   holds : Operand → Bool
-  /-- Whether all side effects of the operands are over before the operator does anything: whether there is a sequence point, as in front of a call (C23 6.5.3.3p8/1). -/
+  /-- Whether all side effects of the operands are over before the operator does anything: whether there is a sequence point, as in front of a call (C23 6.5.3.3p8/1, 5.2.2.4p3/5). -/
   isSequencePoint : Op → Bool
   /-- Whether an operator touches something that isn't among its operands, so that one could see when it is done. -/
   isAction : Op → Bool
@@ -75,16 +77,18 @@ structure Ready (Op Operand : Type) where
   trace : Trace
   /-- What each operand comes from. -/
   sources : List (List Nat) := []
-  /-- What is sequenced before it. -/
+  /-- What is sequenced before it (C23 5.2.2.4p3/1, 5.2.2.4p3/2). -/
   before : List Nat
   /-- Where it is in the expression: which operand, and so on. -/
   path : List Nat
+  /-- The last evaluation of each operand: the load of an object, where its value is that of one. -/
+  last : List (Option Nat) := []
 
 namespace Expression
 
 variable {Op Operand : Type}
 
-/-- All evaluations that a part has had. -/
+/-- All evaluations that a part has had (C23 5.2.2.4p2). -/
 def evaluations : Expression Op Operand → List Nat
   | .done _ trace => trace.all
   | .node _ operands => ofAll operands
@@ -108,6 +112,11 @@ def sourcesOf : Expression Op Operand → List Nat
   | .done _ trace => trace.sources
   | _ => []
 
+/-- The last evaluation that is sequenced before the value of a part. -/
+def lastOf : Expression Op Operand → Option Nat
+  | .done _ trace => trace.settled.getLast?
+  | _ => none
+
 /-- Whether a part is done with all of its side effects. `pending` are the evaluations that are still to come. -/
 def isOver (pending : List Nat) : Expression Op Operand → Bool
   | .done _ trace => !trace.loose.any pending.contains
@@ -119,7 +128,7 @@ def isStarted (own : Expression Op Operand) : Bool :=
 
 mutual
 
-/-- What can be done next in a part of an expression. `before` is what is sequenced before all of it, and `path` is where it is, the last step first. -/
+/-- What can be done next in a part of an expression. `before` is what is sequenced before all of it, and `path` is where it is, the last step first (C23 5.2.2.4p3). -/
 def ready (language : Operators Op Operand) (pending : List Nat) (own : Expression Op Operand) (before path : List Nat) : List (Ready Op Operand) :=
   match own with
   | .done .. | .waiting _ => []
@@ -130,7 +139,7 @@ def ready (language : Operators Op Operand) (pending : List Nat) (own : Expressi
     match finished operands with
     | some (values, trace) =>
       if language.isSequencePoint operator && trace.loose.any pending.contains then []
-      else [⟨operator, values, trace, operands.map sourcesOf, trace.settled ++ (if language.isSequencePoint operator then trace.loose else []) ++ before, path.reverse⟩]
+      else [⟨operator, values, trace, operands.map sourcesOf, trace.settled ++ (if language.isSequencePoint operator then trace.loose else []) ++ before, path.reverse, operands.map lastOf⟩]
     | none =>
       match language.order operator with
       | .free => readyAll language pending operands before path 0
@@ -140,12 +149,13 @@ def ready (language : Operators Op Operand) (pending : List Nat) (own : Expressi
         let hasBegun := operands.any fun own => own.isStarted && !own.isOver pending
         readyEach language pending (operands.map evaluations) operands before path 0 hasBegun
 
+/-- What can be done next in any of some operands. -/
 def readyAll (language : Operators Op Operand) (pending : List Nat) (operands : List (Expression Op Operand)) (before path : List Nat) (at_ : Nat) : List (Ready Op Operand) :=
   match operands with
   | [] => []
   | first :: rest => first.ready language pending before (at_ :: path) ++ readyAll language pending rest before path (at_ + 1)
 
-/-- The first operand that isn't over, behind all those in front of it. -/
+/-- The first operand that isn't over, behind all those in front of it (C23 5.2.2.4p3/2). -/
 def readyFirst (language : Operators Op Operand) (pending : List Nat) (operands : List (Expression Op Operand)) (before path : List Nat) (at_ : Nat) : List (Ready Op Operand) :=
   match operands with
   | [] => []
@@ -194,8 +204,8 @@ where
 
 mutual
 
-/-- An expression as far as it goes by itself: an operator that touches nothing computes its result as soon as its operands are there, since nobody could see when it did; a condition chooses, and a comma goes on. What can't be
-computed stops. -/
+/-- An expression as far as it goes by itself: an operator that touches nothing computes its result as soon as its operands are there, since nobody could see when it did; a condition chooses, and a comma goes on. What can't be computed
+stops (C23 5.2.2.5p14/4 to 5.2.2.5p14/6). -/
 def reduce {m : Type → Type} [Monad m] (language : Operators Op Operand) (compute : Op → List Operand → m Operand) (pending : List Nat) (own : Expression Op Operand) : m (Expression Op Operand) := do
   match own with
   | .done .. | .waiting _ => return own
@@ -221,6 +231,7 @@ where
     | .done value own => .done value ⟨trace.all ++ own.settled, own.loose, own.sources⟩
     | rest => if trace.all.isEmpty then rest else .after trace.all rest
 
+/-- The same for some operands. -/
 def reduceAll {m : Type → Type} [Monad m] (language : Operators Op Operand) (compute : Op → List Operand → m Operand) (pending : List Nat) (operands : List (Expression Op Operand)) : m (List (Expression Op Operand)) := do
   match operands with
   | [] => return []
@@ -238,6 +249,7 @@ structure Touched where
   /-- The first bit, counted from that of the address 0, and how many there are. -/
   start : Nat
   size : Nat
+  /-- C23 5.2.2.4p2/2 -/
   isSideEffect : Bool
 deriving DecidableEq, Repr, Inhabited
 
@@ -245,7 +257,7 @@ deriving DecidableEq, Repr, Inhabited
 def Touched.conflicts (a b : Touched) : Bool :=
   (a.isSideEffect || b.isSideEffect) && a.start < b.start + b.size && b.start < a.start + a.size
 
-/-- C23 6.5.1p2: whether an evaluation is unsequenced with one that has been, and touches what that has touched. -/
+/-- C23 6.5.1p2/1: whether an evaluation is unsequenced with one that has been, and touches what that has touched (C23 5.2.2.4p3/3). -/
 def isUnsequenced (events : List Touched) (before : List Nat) (own : Touched) : Bool :=
   events.any fun other => other.conflicts own && !before.contains other.number
 

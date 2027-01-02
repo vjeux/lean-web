@@ -12,7 +12,7 @@ namespace Machine
 
 variable {L : LibraryTypes}
 
-/-- Whether a type has a restricted pointer in it, or points to something that has. -/
+/-- Whether a type has a restricted pointer in it, or points to something that has (C23 6.7.4.2p1). -/
 def _root_.IsoC.Ty.hasRestricted : Ty → Bool
   | .qualified own type => own.isRestrict || type.hasRestricted
   | .pointer to => to.hasRestricted
@@ -37,8 +37,19 @@ def initializeAll (setup : Setup L) : Run L Unit := do
     let storage ← if isThere then newStatic setup own (if own.isThread then .thread current else .static) else pure notThere
     modify fun state => { state with objects := state.objects.push storage }
     if own.isThread then modifyThread fun thread => { thread with objects := thread.objects.insert number storage }
+  -- Literals first, for the others point to them.
   for (own, number) in setup.program.objects.zipIdx do
-    if own.isDefined || own.isLiteral then
+    if own.canShare then
+      if let some storage := (← get).objects[number]? then
+        let bytes ← initialBytes setup own
+        inMemory (Memory.writeBytes storage 0 bytes.toList)
+        match ← sharedWith setup own.type bytes with
+        | some other =>
+          inMemory (Memory.release storage)
+          modify fun state => { state with literals := state.literals.insert number other }
+        | none => modify fun state => { state with shareable := state.shareable ++ [storage] }
+  for (own, number) in setup.program.objects.zipIdx do
+    if (own.isDefined || own.isLiteral) && !own.canShare then
       if let some storage := (← get).objects[number]? then
         inMemory (Memory.writeBytes storage 0 (← initialBytes setup own).toList)
 
@@ -48,27 +59,42 @@ def newString (setup : Setup L) (text : List UInt8) : Run L Pointer := do
   let type : Ty := .array .char (.known bytes.length)
   pointerTo (← inMemory (Memory.allocate setup.types bytes.toArray 1 { address := 0, bytes := #[], duration := .static, declared := some type }))
 
-/-- The program starts: `main` is called with its arguments, of which the first one is the name of the program (C23 5.2.2.3.2). -/
+/-- The program starts: `main`, which no header of ours declares, is called with its arguments, of which the first one is the name of the program (C23 5.2.2.3.2p1/1, 5.2.2.3.2p1/2). These come from outside as they are, with a null pointer
+behind them (C23 5.2.2.3.2p2/1 to 5.2.2.3.2p2/4, 5.2.2.3.2p2/6, 5.2.2.3.2p2/8, 5.2.2.1p1/2). -/
 def start (setup : Setup L) (arguments : List (List UInt8)) : Run L Unit := do
   if setup.program.hasProperties then modify fun state => { state with memory := { state.memory with watching := some {} } }
   if setup.program.hasRestricted || setup.program.hasProperties then modify fun state => { state with memory := { state.memory with restrictions := some {} } }
+  modifyThread ({ · with environment := .atStartup setup.types.profile.floating })
   initializeAll setup
-  let some number := setup.program.functions.findIdx? fun own => own.name = "main" && own.body.isSome | undefined "5.2.2.3.2" 1
+  let translation := setup.types.profile.translation
+  let some number := setup.program.functions.findIdx? fun own => own.name = translation.start && own.body.isSome | undefined "5.2.2.3.2" 1
   let some main := setup.program.functions[number]? | undefined "5.2.2.3.2" 1
   let .function result parameters .. := main.type | undefined "5.2.2.3.2" 1
+  -- C23 5.2.2.2p1/1: here it gets nothing.
+  if !translation.isHosted then
+    let some body := main.body | undefined "5.2.2.2" 1
+    return ← enter setup number main body (parameters.toList.map fun type => zeroValue setup.types.profile setup.types.tags type) []
   let pointers : Ty := .pointer .char
-  -- C23 5.2.2.3.2p1/7: any other way is up to the implementation, and none has one.
-  if !(result.isVoid || setup.types.tags.compatible result .int) then undefined "5.2.2.3.2" 1
+  -- C23 5.2.2.3.2p1/3, 5.2.2.3.2p1/5, 5.2.2.3.2p1/7
+  let tags := setup.types.tags
+  let isUsual := tags.compatible result .int && match parameters.toList with
+    | [] => true
+    | [count, vector] => tags.compatible count .int && tags.compatible vector (.pointer pointers)
+    | _ => false
+  if !(isUsual || translation.startsWith tags result parameters.toList) then undefined "5.2.2.3.2" 1
+  -- The strings are an array of what the parameter points to.
+  let array (texts : List (List UInt8)) (own : Ty) : Run L Value := do
+    let pointers := own.referenced.getD pointers
+    let strings ← texts.mapM (newString setup)
+    let bytes := (strings.map Value.pointer ++ [nullPointer setup.types.profile]).flatMap fun value => (bytesOf setup.types.profile tags pointers value).getD []
+    let type : Ty := .array pointers (.known (texts.length + 1))
+    let storage ← inMemory (Memory.allocate setup.types bytes.toArray setup.types.profile.storage.pointer.2 { address := 0, bytes := #[], duration := .static, declared := some type })
+    return .pointer (← pointerTo storage)
   let values ← match parameters.toList with
     | [] => pure []
-    | [count, vector] =>
-      if !setup.types.tags.compatible count .int || !setup.types.tags.compatible vector (.pointer pointers) then undefined "5.2.2.3.2" 1
-      let strings ← arguments.mapM (newString setup)
-      let type : Ty := .array pointers (.known (arguments.length + 1))
-      let bytes := (strings.map Value.pointer ++ [nullPointer setup.types.profile]).flatMap fun value => (bytesOf setup.types.profile setup.types.tags pointers value).getD []
-      let storage ← inMemory (Memory.allocate setup.types bytes.toArray setup.types.profile.storage.pointer.2 { address := 0, bytes := #[], duration := .static, declared := some type })
-      pure [.integer arguments.length, .pointer (← pointerTo storage)]
-    | _ => undefined "5.2.2.3.2" 1
+    | [_] => pure [.integer arguments.length]
+    | [_, vector] => pure [.integer arguments.length, ← array arguments vector]
+    | _ :: vector :: settings :: _ => pure [.integer arguments.length, ← array arguments vector, ← array setup.library.settings settings]
   let some body := main.body | undefined "5.2.2.3.2" 1
   enter setup number main body values []
 

@@ -14,7 +14,7 @@ namespace Translate
 
 /-! ## Attributes -/
 
-/-- What an attribute appertains to (C23 6.7.13.1p3). -/
+/-- What an attribute appertains to (C23 6.7.13.1p3/1). -/
 inductive Target where
   | function
   | object
@@ -31,7 +31,7 @@ inductive Target where
   | alone
 deriving DecidableEq, Repr, Inhabited
 
-/-- The attributes of a sequence of attribute specifiers, in their order. -/
+/-- The attributes of a sequence of attribute specifiers, in their order (C23 6.7.13.2p3/1, 6.7.13.2p3/2). -/
 def attributesOf (tree : Tree Rule) : Translate (List Attribute) := do
   let mut all : List Attribute := []
   for own in attributes tree do
@@ -70,7 +70,8 @@ def withProperty (type : Ty) (attributes : List Attribute) : Translate Ty := do
   | .function result parameters isVariadic own => return .function result parameters isVariadic (own.join property)
   | other => return other
 
-/-- Whether each attribute of the text can apply to what it stands at, with the arguments that it can have (C23 6.7.13.1p3/2, 6.7.13.2p2). One of an implementation has no meaning here, and is ignored (C23 6.7.13.1p2/3). -/
+/-- Whether each attribute of the text can apply to what it stands at, with the arguments that it can have (C23 6.7.13.1p3/2, 6.7.13.2p2). One of an implementation has no meaning here, and is ignored (C23 6.7.13.1p2/3, 6.7.13.1p2/1,
+6.7.13.1p2/2, 6.7.13.3p1/1 to 6.7.13.3p1/3, 6.7.13.4p1/1, 6.7.13.4p1/2, 6.7.13.5p2/1, 6.7.13.5p2/2, 6.7.13.6p1/1, 6.7.13.6p1/2, 6.7.13.7p1/1, 6.7.13.7p2/1, 6.7.13.7p2/2, 6.7.13.8.1p2/1, 6.7.13.8.1p2/3, 6.7.13.5p1). -/
 def checkAttributes (target : Target) (attributes : List Attribute) : Translate Unit := do
   for own in attributes do
     if own.prefix_.isNone then
@@ -98,7 +99,7 @@ def checkAttributes (target : Target) (attributes : List Attribute) : Translate 
 
 /-! ## Specifiers -/
 
-/-- A type with qualifiers (C23 6.7.4.1). `_Atomic` comes first, whatever the order is in which they stand (C23 6.7.4.1p6/2). -/
+/-- A type with qualifiers (C23 6.7.4.1). `_Atomic` comes first, whatever the order is in which they stand (C23 6.7.4.1p6/2, 6.7.4.1p10/2, 6.7.4.1p3). -/
 def qualifiedType (type : Ty) (qualifiers : Qualifiers) (isAtomic : Bool) : Translate Ty := do
   let type ← if !isAtomic || type.isAtomic then pure type
     else
@@ -118,7 +119,7 @@ where
     | fuel + 1, .array element _ => isForRestrict fuel element
     | _, _ => false
 
-/-- The basic type that some words name, in any order (C23 6.7.3.1p2); `bits` is the width of a bit-precise one. Any other set of words breaks the constraint. -/
+/-- The basic type that some words name, in any order (C23 6.7.3.1p2/3 to 6.7.3.1p2/26); `bits` is the width of a bit-precise one. Any other set of words breaks the constraint (C23 H.7p3/9 to H.7p3/12, 6.7.3.1p3, H.7p2). -/
 def basicType (profile : Profile) (words : List String) (bits : Option Nat) : Except Stop Ty := do
   let count (word : String) : Nat := words.filter (· = word) |>.length
   let has (word : String) : Bool := count word ≠ 0
@@ -141,6 +142,8 @@ def basicType (profile : Profile) (words : List String) (bits : Option Nat) : Ex
   let integer (of : Standard) : Except Stop Ty := do
     if isComplex || isImaginary then refuse "6.7.3.1" 2
     return .integer (.standard isSigned of)
+  let extended? := (IntegerType.extendedOnes profile.integers.extended.length).find? fun (isSigned, number) => words = [IntegerType.extendedName isSigned number]
+  if let some (isSigned, number) := extended? then return .integer (.extended isSigned number)
   match rest.filter (fun word => word ≠ "_Complex" && word ≠ "_Imaginary") with
   | ["void"] => if hasSign || isComplex || isImaginary then refuse "6.7.3.1" 2 else return .void
   | ["bool"] => if hasSign || isComplex || isImaginary then refuse "6.7.3.1" 2 else return .bool
@@ -165,18 +168,12 @@ def basicType (profile : Profile) (words : List String) (bits : Option Nat) : Ex
     else if others = [] && longs = 1 then integer .long
     else if others = [] && longs = 2 then integer .longLong
     else match others, longs, has "int" with
-      | [word], 0, false => match annexType word with
+      | [word], 0, false => match (furtherName? word).bind (·.type? profile) with
         | some own => floating own
-        | none => refuse "6.7.3.1" 2
+        | none => if (furtherName? word).isSome then undefined "H.7" 2 else refuse "6.7.3.1" 2
       | _, _, _ => refuse "6.7.3.1" 2
-where
-  /-- The types of Annex H by their names (C23 H.5.1p1). -/
-  annexType (word : String) : Option FloatingType :=
-    let isWide := word.endsWith "x"
-    let suffix := if word.startsWith "_Float" then "f" ++ (word.drop 6).toString else if word.startsWith "_Decimal" then "d" ++ (word.drop 8).toString else ""
-    if suffix = "" || (isWide && suffix.length < 3) then none else floatingSuffix profile suffix
 
-/-- A new tag in this scope, or the one that is there already in the same one (C23 6.7.3.4p4, 6.7.3.4p9). Two kinds can't share a tag (C23 6.7.3.4p1/1). -/
+/-- A new tag in this scope, or the one that is there already in the same one (C23 6.7.3.4p4, 6.7.3.4p9/1, 6.7.3.4p9/2). Two kinds can't share a tag (C23 6.7.3.4p1/1). -/
 def recordHere (isUnion : Bool) (name : Option String) : Translate Nat := do
   let unit := (← read).unit
   match name with
@@ -200,7 +197,7 @@ def isSame (tags : Tags) (fuel : Nat) (a b : Ty) : Bool :=
   | fuel + 1, .array x n, .array y m => n = m && isSame tags fuel x y
   | _, a, b => a = b || (a.isFunction && tags.compatible a b)
 
-/-- The width of a bit-field (C23 6.7.3.2p4). -/
+/-- The width of a bit-field (C23 6.7.3.2p4/1, 6.7.3.2p4/2, 6.7.3.2p5/1). -/
 def bitWidth (parts : Parts) (type : Ty) (size : Tree Rule) (hasName : Bool) : Translate Nat := do
   let (profile, tags) := (← profile, ← tags)
   -- C23 6.7.3.2p5
@@ -211,7 +208,7 @@ def bitWidth (parts : Parts) (type : Ty) (size : Tree Rule) (hasName : Bool) : T
   if n < 0 || profile.integers.width own < n || (n = 0 && hasName) then refuse "6.7.3.2" 4
   return n.toNat
 
-/-- The members that one declaration in a structure or a union declares (C23 6.7.3.2p10). -/
+/-- The members that one declaration in a structure or a union declares (C23 6.7.3.2p10, 6.7.3.2p14/1). -/
 def membersOf (parts : Parts) (tree : Tree Rule) : Translate (List Member) := do
   match tree with
   | .node .memberDeclaration 0 [attributes, list, declarators, _] =>
@@ -260,7 +257,7 @@ where
     if let (some wanted, true) := (wanted, ← isComplete type) then
       if wanted ≠ 0 && wanted < (← extent type).alignment then refuse "6.7.6" 5
 
-/-- The constraints for all members of a structure or a union (C23 6.7.3.2p3, 6.7.3.2p10, 6.7.1p4). -/
+/-- The constraints for all members of a structure or a union (C23 6.7.3.2p3, 6.7.3.2p10/1, 6.7.3.2p10/2, 6.7.1p4, 6.7.3.2p11/1 to 6.7.3.2p11/3, 6.7.3.2p20/1). -/
 def checkMembers (isUnion : Bool) (members : List Member) : Translate Unit := do
   let tags ← tags
   for member in members do if let some name := member.name then checkName name false
@@ -291,7 +288,8 @@ where
       else (members.getLast?.map fun member => match member.type.unqualified with | .array _ .unknown => true | _ => false).getD false
     | _, _ => false
 
-/-- C23 6.7.3.2, 6.7.3.4. `isAlone` is whether nothing but a semicolon follows, which declares the tag in this scope. -/
+/-- C23 6.7.3.2, 6.7.3.4. `isAlone` is whether nothing but a semicolon follows, which declares the tag in this scope (C23 6.7.3.2p6/1 to 6.7.3.2p6/3, 6.7.3.2p8/1, 6.7.3.2p8/2, 6.7.3.2p9/1, 6.7.3.4p3/1 to 6.7.3.4p3/3, 6.7.3.4p10/1 to
+6.7.3.4p10/9, 6.7.3.4p11/1 to 6.7.3.4p11/6, 6.7.3.4p12/1 to 6.7.3.4p12/3, 6.7.3.4p13/1 to 6.7.3.4p13/5). -/
 def recordSpecifier (parts : Parts) (tree : Tree Rule) (isAlone : Bool) : Translate Specifiers := do
   let nameOf (tree : Tree Rule) : Translate (Option String) := do
     match tree with
@@ -351,7 +349,8 @@ def nextType (profile : Profile) (type : IntegerType) (n : Int) : Option Integer
   let extended := (List.range profile.integers.extended.length).map (IntegerType.extended isSigned)
   (standard ++ extended).find? (profile.integers.represents · n)
 
-/-- C23 6.7.3.3 -/
+/-- C23 6.7.3.3, 6.4.5.4p2/1, 6.4.5.4p2/2, 6.7.1p6/5, 6.7.3.3p3/1, 6.7.3.3p4/1, 6.7.3.3p5/1 to 6.7.3.3p5/3, 6.7.3.3p6/1 to 6.7.3.3p6/5, 6.7.3.3p8/1, 6.7.3.3p8/2, 6.7.3.3p9/1, 6.7.3.3p9/2, 6.7.3.3p10/1 to 6.7.3.3p10/6, 6.7.3.3p12/1 to
+6.7.3.3p12/7, 6.7.3.3p15/1 to 6.7.3.3p15/3, 6.7.3.3p16/1, 6.7.3.4p2/1 to 6.7.3.4p2/3, 6.7.3.4p6 -/
 def enumSpecifier (parts : Parts) (tree : Tree Rule) (isAlone : Bool) : Translate Specifiers := do
   let profile ← profile
   let unit := (← read).unit
@@ -460,7 +459,7 @@ where
     | .node .enumeratorList _ [list, _, one] => enumerators list ++ [one]
     | _ => []
 
-/-- C23 6.7.3.6. An operand is only evaluated where its type is variably modified (C23 6.7.3.6p4/4). -/
+/-- C23 6.7.3.6. An operand is only evaluated where its type is variably modified (C23 6.7.3.6p4/4, 6.7.3.6p4/1 to 6.7.3.6p4/3, 6.7.3.6p5/2). -/
 def typeofSpecifier (parts : Parts) (isUnqualified : Bool) (argument : Tree Rule) : Translate Ty := do
   let type ← match argument with
     | .node .typeofSpecifierArgument 0 [own] =>
@@ -471,17 +470,17 @@ def typeofSpecifier (parts : Parts) (isUnqualified : Bool) (argument : Tree Rule
       -- The lengths in its type have been evaluated where that was declared, unless it is declared in the operand itself.
       if !typed.type.isVariablyModified then modify fun state => { state with sizes := before }
       pure typed.type
-    | .node .typeofSpecifierArgument _ [name] => parts.typeName name
+    | .node .typeofSpecifierArgument _ [name] => plainTypeName parts name
     | _ => unsupported "6.7.3.6" 1
   -- C23 6.7.3.6p5/1
   return if isUnqualified then type.nonAtomic else type
 
-/-- The alignment that a specifier asks for (C23 6.7.6p3, 6.7.6p6). -/
+/-- The alignment that a specifier asks for (C23 6.7.6p3/1, 6.7.6p3/2, 6.7.6p6, 6.2.8p4/3). -/
 def alignmentOf (parts : Parts) (tree : Tree Rule) : Translate Nat := do
   let storage := (← profile).storage
   match tree with
   | .node .alignmentSpecifier 0 [_, _, name, _] =>
-    let type ← unevaluated (parts.typeName name)
+    let type ← unevaluated (plainTypeName parts name)
     if type.isFunction || !(← isComplete type) then refuse "6.5.4.5" 1
     return (← extent type).alignment
   | .node .alignmentSpecifier _ [_, _, own, _] =>
@@ -491,7 +490,7 @@ def alignmentOf (parts : Parts) (tree : Tree Rule) : Translate Nat := do
     return n.toNat
   | _ => unsupported "6.7.6" 1
 
-/-- What a list of specifiers says, in any order (C23 6.7.3.1p2/2). -/
+/-- What a list of specifiers says, in any order (C23 6.7.3.1p2/2, 6.7.1p9/1, 6.7.1p9/2, 6.7.3.1p2/1, 6.7.3.1p2/27 to 6.7.3.1p2/31, 6.7.3.1p4/1 to 6.7.3.1p4/4, 6.7.3.2p9/3, 6.7.3.2p9/4, 6.7.5p5, 6.7.6p7/1 to 6.7.6p7/3, 6.7.3.5p2). -/
 def specifiersOf (parts : Parts) (tree : Tree Rule) (isAlone : Bool) : Translate Specifiers := do
   let mut result : Specifiers := {}
   let mut words : List String := []
@@ -523,7 +522,7 @@ def specifiersOf (parts : Parts) (tree : Tree Rule) (isAlone : Bool) : Translate
         bits := some (← integerValue (← parts.expression width) "6.7.3.1" 4).toNat
       | 15, [.node .atomicTypeSpecifier _ [_, _, name, _]] =>
         if !(← profile).translation.hasAtomics then refuse "6.7.3.5" 2
-        let type ← parts.typeName name
+        let type ← plainTypeName parts name
         -- C23 6.7.3.5p3
         if type.isArray || type.isFunction || type.isAtomic || type.qualifiers ≠ {} then refuse "6.7.3.5" 3
         other ← one (.atomic type)
@@ -571,7 +570,7 @@ where
 
 /-! ## Declarators -/
 
-/-- The qualifiers of a list, and whether `_Atomic` is among them. -/
+/-- The qualifiers of a list, and whether `_Atomic` is among them (C23 6.7.4.1p1). -/
 def qualifiersOf : Tree Rule → Qualifiers × Bool
   | .node .typeQualifierList 0 [one] => qualifiersOf one
   | .node .typeQualifierList _ [list, one] =>
@@ -584,7 +583,7 @@ def qualifiersOf : Tree Rule → Qualifiers × Bool
     | _ => ({}, true)
   | _ => ({}, false)
 
-/-- The pointers in front of a declarator, the first one right behind the type (C23 6.7.7.2p1). -/
+/-- The pointers in front of a declarator, the first one right behind the type (C23 6.7.7.2p1/1 to 6.7.7.2p1/5). -/
 def pointersTo (type : Ty) : Tree Rule → Translate Ty
   | .node .pointer _ (_ :: attributes :: qualifiers :: rest) => do
     checkAttributes .other (← attributesOf attributes)
@@ -595,7 +594,7 @@ def pointersTo (type : Ty) : Tree Rule → Translate Ty
     | _ => return type
   | _ => return type
 
-/-- Whether a declarator is an identifier, or nothing at all, but for parentheses: what stands around it is the outermost derivation. -/
+/-- Whether a declarator is an identifier, or nothing at all, but for parentheses: what stands around it is the outermost derivation (C23 6.7.7.1p1). -/
 def isInnermost : Tree Rule → Bool
   | .missing => true
   | .node .declarator _ [.missing, direct] => isInnermost direct
@@ -603,7 +602,7 @@ def isInnermost : Tree Rule → Bool
   | .node .directDeclarator 1 [_, inner, _] => isInnermost inner
   | _ => false
 
-/-- The length of an array in a declarator, and `static` with its expression (C23 6.7.7.3). -/
+/-- The length of an array in a declarator, and `static` with its expression (C23 6.7.7.3, 6.7.7.3p1/1, 6.7.7.3p4/1, 6.7.7.3p4/3, 6.7.7.3p4/4, 6.10.10.4p1/16, 6.10.10.4p1/17). -/
 def lengthOf (parts : Parts) (setting : Setting) (element : Ty) (size : Option (Tree Rule)) (isUnsaid : Bool) : Translate (Length × Option Expr) := do
   let isParameter := match setting with
     | .parameter _ => true
@@ -630,7 +629,7 @@ def lengthOf (parts : Parts) (setting : Setting) (element : Ty) (size : Option (
       return (.unsaid, some own.expr)
     return (← newLength own.expr, some own.expr)
 
-/-- One parameter (C23 6.7.7.4p5). -/
+/-- One parameter (C23 6.7.7.4p5, 6.7.7.4p12/1, 6.7.7.4p12/2, 6.9.2p8/2). -/
 def parameterOf (parts : Parts) (isDefinition : Bool) (tree : Tree Rule) : Translate Parameter := do
   match tree with
   | .node .parameterDeclaration way [attributes, list, declarator] =>
@@ -657,7 +656,7 @@ def parameterOf (parts : Parts) (isDefinition : Bool) (tree : Tree Rule) : Trans
     return { name := made.name, type, isRegister := own.storage.contains "register", atLeast }
   | _ => unsupported "6.7.7.4" 5
 
-/-- The parameters of a function, and whether it takes more of them than it says (C23 6.7.7.4p5, 6.7.7.4p8, 6.7.7.4p9, 6.7.7.4p13). Each name is declared for what follows it. -/
+/-- The parameters of a function, and whether it takes more of them than it says (C23 6.7.7.4p5, 6.7.7.4p8, 6.7.7.4p9, 6.7.7.4p13/1, 6.7.7.4p13/2). Each name is declared for what follows it (C23 6.7.1p8/2, 6.7.7.4p11). -/
 def parametersOf' (parts : Parts) (isDefinition : Bool) (tree : Tree Rule) : Translate (List Parameter × Bool) := do
   let (list, isVariadic) := match tree with
     | .node .parameterTypeList 0 [list] => (flattened list, false)
@@ -678,7 +677,11 @@ def parametersOf' (parts : Parts) (isDefinition : Bool) (tree : Tree Rule) : Tra
       let _ ← newAutomatic { name := "", type := made.type }
     all := all ++ [made]
   match all, isVariadic with
-  | [one], false => if one.type = .void && one.name.isNone then return ([], false)
+  | [one], false =>
+    if one.type.isVoid && one.name.isNone then
+      -- C23 6.7.7.4p9: `void` alone, without qualifiers and without `register`.
+      if one.type ≠ .void || one.isRegister then undefined "6.7.7.4" 9
+      return ([], false)
   | _, _ => pure ()
   if all.any (·.type.isVoid) then
     -- C23 6.9.2p5, 6.7.7.4p3
@@ -693,7 +696,8 @@ where
     | .node .parameterList _ [list, _, one] => flattened list ++ [one]
     | _ => []
 
-/-- A declarator from the outside to the inside: each form makes another type of the one that stands in front (C23 6.7.7.1p4 to 6.7.7.4p4). Abstract ones are read in the same way, with nothing where the name would be (C23 6.7.8p2). -/
+/-- A declarator from the outside to the inside: each form makes another type of the one that stands in front (C23 6.7.7.1p4 to 6.7.7.4p4). Abstract ones are read in the same way, with nothing where the name would be (C23 6.7.8p2/3,
+6.7.8p2/4, 6.2.5p25/3, 6.7.7.1p4/1 to 6.7.7.1p4/4, 6.7.7.1p5/1 to 6.7.7.1p5/3, 6.7.7.1p6/1 to 6.7.7.1p6/4, 6.7.7.3p3/1 to 6.7.7.3p3/5, 6.7.7.4p4/1, 6.7.7.4p4/2, 6.7.7.4p4/4, 6.7.7.1p7). -/
 def declaratorOf (parts : Parts) (fuel : Nat) (setting : Setting) (type : Ty) (tree : Tree Rule) : Translate Declarator := do
   match fuel with
   | 0 => unsupported "6.7.7.1" 7
@@ -749,15 +753,14 @@ where
       return { made with isPlain := false, parameters := if isInnermost own then some parameters else made.parameters }
     | _ => unsupported "6.7.7.4" 4
 
-/-- C23 6.7.8 -/
-def typeNameOf (parts : Parts) (tree : Tree Rule) : Translate Ty := do
+/-- C23 6.7.8, 6.7.8p2/1, 6.7.8p2/2: the type, and the alignment that an alignment specifier in it asks for. -/
+def typeNameOf (parts : Parts) (tree : Tree Rule) : Translate (Ty × Option Nat) := do
   match tree with
   | .node .typeName _ [list, declarator] =>
     visit tree
     let own ← parts.specifiers list false
     let some type := own.type | refuse "6.7.3.1" 2
-    -- C23 6.7.6p2/1: only the type name in a compound literal can have an alignment, which asks here for no object.
-    return (← parts.declarator .typeName type declarator).type
+    return ((← parts.declarator .typeName type declarator).type, own.alignment)
   | _ => unsupported "6.7.8" 1
 
 end Translate

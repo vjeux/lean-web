@@ -9,7 +9,7 @@ the other, in an order in which everything comes behind what happens before it. 
 
 namespace Atomics
 
-/-- Accesses to one memory location: of each thread the last one of its kind, by the number of the thread and the number among what it does. -/
+/-- Accesses to one memory location: of each thread the last one of its kind, by the number of the thread and the number among what it does (C23 5.2.2.5p4, 5.2.2.5p35). -/
 structure Accesses where
   writes : List (Nat × Nat) := []
   reads : List (Nat × Nat) := []
@@ -17,7 +17,7 @@ structure Accesses where
   atomicReads : List (Nat × Nat) := []
 deriving DecidableEq, Repr, Inhabited
 
-/-- One access more, as the thing with this number that a thread does, which knows so much; or none if that is a data race. -/
+/-- One access more, as the thing with this number that a thread does, which knows so much; or none if that is a data race (C23 5.2.2.5p35/1). -/
 def Accesses.note (own : Accesses) (isAtomic isWrite : Bool) (thread number : Nat) (clock : Clock) : Option Accesses :=
   let isBefore (other : Nat × Nat) : Bool := other.1 = thread || clock.has other.1 other.2
   let add (all : List (Nat × Nat)) : List (Nat × Nat) := (thread, number) :: all.filter (·.1 ≠ thread)

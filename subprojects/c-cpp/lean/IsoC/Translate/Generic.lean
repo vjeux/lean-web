@@ -11,24 +11,27 @@ namespace IsoC
 
 namespace Translate
 
-/-- How far behind the beginning of a structure the part is that an expression designates, in bytes, and whether it is a bit-field. None where it isn't known at translation time. -/
+/-- How far behind the beginning of an object the part is that a member designator of `offsetof` designates, in bytes, and whether it is a bit-field. None where its address is no address constant: where an index isn't known at translation time, and
+where a pointer would have to be read (C23 7.21.1p4/10, 6.6p11, 6.6p12). -/
 def offsetOf (profile : Profile) (tags : Tags) : Expr → Option (Int × Bool)
   | .node (.member part _ _ _) [inner] => (offsetOf profile tags inner).map fun (offset, _) => (offset + part.offset / profile.integers.byteBits, part.bits.isSome)
   | .node (.indirect _) [.node (.advance isBack element) [.node (.decay _) [inner], .done (.value (.integer n)) _]] =>
     (offsetOf profile tags inner).bind fun (offset, _) => (extent? profile tags element).map fun own => (offset + (if isBack then -n else n) * own.size, false)
-  | .node (.indirect _) _ => some (0, false)
+  -- The object itself, of which the macro in our header makes one that nobody uses.
+  | .node (.indirect _) [.done ..] => some (0, false)
   | _ => none
 
 /-! ## Type-generic functions -/
 
 /-- The function with a name that a header has declared. -/
-def declaredFunction (name : String) (clause : String) (paragraph : Nat) : Translate Typed := do
-  let some number := (← get).functions.findIdx? fun own => own.name = name && own.linkage = .external | undefined clause paragraph
-  let some own := (← get).functions[number]? | undefined clause paragraph
+def declaredFunction (name : String) (place : Place) : Translate Typed := do
+  let some number := (← get).functions.findIdx? fun own => own.name = name && own.linkage = .external | throw (Stop.undefined place)
+  let some own := (← get).functions[number]? | throw (Stop.undefined place)
   modify fun state => { state with usedFunctions := state.usedFunctions.insert number }
   return { expr := .node (.function number own.type) [], type := own.type }
 
-/-- The function that a macro of <tgmath.h> stands for, called (C23 7.27p7 to 7.27p12). -/
+/-- The function that a macro of <tgmath.h> stands for, called (C23 7.27p7 to 7.27p12, 7.27p3/1, 7.27p3/2, 7.27p7/1, 7.27p7/6, 7.27p10/4, 7.27p10/5, 7.27p11/6 to 7.27p11/13, 7.27p15/1 to 7.27p15/41, G.7p1/1, G.7p1/2, G.7p2/1, G.7p2/2,
+H.13p3/1 to H.13p3/6, H.13p4/1, H.13p4/2, H.13p5/1, H.13p5/6 to H.13p5/9, H.13p6/1 to H.13p6/18). -/
 def typeGenericCall (name : String) (operands : List Typed) : Translate Typed := do
   let profile ← profile
   let operands ← operands.mapM valueOf
@@ -46,8 +49,9 @@ def typeGenericCall (name : String) (operands : List Typed) : Translate Typed :=
     (types.drop 1).foldlM (fun (type : FloatingType) other => (type.common profile other : Except Stop FloatingType)) first
   match (Headers.narrowingNames profile.floating.further).lookup name with
   | some result =>
-    if operands.any fun own => !isArithmetic own || isComplex own then undefined "7.27" 11
-    if (operands.filterMap fun own => own.type.correspondingReal).any fun type => type.isDecimal ≠ result.isDecimal then undefined "7.27" 11
+    let wrong {α : Type} : Translate α := if profile.floating.further.contains result then undefined "H.13" 5 else undefined "7.27" 11
+    if operands.any fun own => !isArithmetic own || isComplex own then wrong
+    if (operands.filterMap fun own => own.type.correspondingReal).any fun type => type.isDecimal ≠ result.isDecimal then wrong
     let own ← typeOfAll operands result.isDecimal
     -- The first one of the types that the function can have for its parameters which has all values (C23 7.27p11, H.13p5/10 to H.13p5/23).
     let isIn (type : FloatingType) : Bool := profile.floating.further.contains type || [.decimal64, .decimal128].contains type
@@ -66,33 +70,41 @@ def typeGenericCall (name : String) (operands : List Typed) : Translate Typed :=
       | .extended width => over extended (width + 1) .extended ++ over interchange (width + 1) .interchange
       | _ => []
     let all := all.filter fun type => type.isStandard || isIn type
-    let some type := (if all.contains own then some own else all.find? fun type => (profile.format own).isWithin (profile.format type)) | undefined "7.27" 11
-    call (← declaredFunction (name ++ Headers.suffixOf type) "7.27" 11) operands
+    let some type := (if all.contains own then some own else all.find? fun type => (profile.format own).isWithin (profile.format type)) | wrong
+    call (← declaredFunction (name ++ Headers.suffixOf type) ⟨"7.27", 11⟩) operands
   | none =>
     let deciding := (operands.zip (Headers.decides name)).filterMap fun (own, isIn) => if isIn then some own else none
     if deciding.isEmpty || deciding.any (!isArithmetic ·) then undefined "7.27" 3
     let reals := deciding.filterMap fun own => own.type.correspondingReal
     let hasDecimal := reals.any (·.isDecimal)
-    -- C23 7.27p6
-    if hasDecimal && reals.any (!·.isDecimal) then undefined "7.27" 6
+    -- C23 7.27p6, H.13p2
+    if hasDecimal && reals.any (!·.isDecimal) then (if reals.any (·.isStandard) then undefined "7.27" 6 else undefined "H.13" 2)
     let type ← typeOfAll deciding hasDecimal
     let hasComplex := deciding.any isComplex
+    let isImaginary := operands.length = 1 && (operands.head?).any (·.type.isImaginary)
     if Headers.onlyDecimal.contains name then
       -- C23 7.27p12/7
       if !hasDecimal then undefined "7.27" 12
-      call (← declaredFunction (name ++ Headers.suffixOf type) "7.27" 12) operands
+      call (← declaredFunction (name ++ Headers.suffixOf type) ⟨"7.27", 12⟩) operands
     else if Headers.onlyComplex.contains name then
       if hasDecimal then undefined "7.27" 10
-      call (← declaredFunction (name ++ Headers.suffixOf type) "7.27" 10) operands
+      call (← declaredFunction (name ++ Headers.suffixOf type) ⟨"7.27", 10⟩) operands
+    else if isImaginary && Headers.ofImaginary.any (·.1 = name) then
+      -- By the formulas in terms of real functions (C23 G.7p1, G.7p2).
+      let some (_, real, isStill) := Headers.ofImaginary.find? (·.1 = name) | unsupported "G.7" 2
+      let some operand := operands.head? | unsupported "G.7" 2
+      let own ← call (← declaredFunction (real ++ Headers.suffixOf type) ⟨"G.7", 2⟩) [{ expr := .node .unwrap [operand.expr], type := .floating type }]
+      if isStill then return { own with expr := .node .rotate [own.expr], type := .imaginary type } else return own
     else if hasComplex then
       -- C23 7.27p8/21, 7.27p9/4
       if !Headers.withComplex.contains name then undefined "7.27" 9
-      call (← declaredFunction ((if name = "fabs" then "cabs" else "c" ++ name) ++ Headers.suffixOf type) "7.27" 8) operands
-    else call (← declaredFunction (name ++ Headers.suffixOf type) "7.27" 7) operands
+      call (← declaredFunction ((if name = "fabs" then "cabs" else "c" ++ name) ++ Headers.suffixOf type) ⟨"7.27", 8⟩) operands
+    else call (← declaredFunction (name ++ Headers.suffixOf type) ⟨"7.27", 7⟩) operands
 
 /-! ## Atomic objects -/
 
-/-- A generic function of <stdatomic.h> (C23 7.17.7): what it does, and its operands behind the object as the types of the parameters that the text gives it, where C is the type of the object without `_Atomic` (C23 7.17.1p6). -/
+/-- A generic function of <stdatomic.h> (C23 7.17.7): what it does, and its operands behind the object as the types of the parameters that the text gives it, where C is the type of the object without `_Atomic` (C23 7.17.1p6/4, 7.17.1p6/5,
+7.17.7.6p1/1, 7.17.7.6p1/3, 7.17.7.6p1/4, 7.17.5.2p2, 7.17.5.2p3/1, 7.17.5.2p3/2). -/
 def atomicCall (name : String) (operands : List Typed) : Translate Typed := do
   let tags ← tags
   let object :: rest ← operands.mapM valueOf | undefined "7.17.1" 6
@@ -131,7 +143,36 @@ def atomicCall (name : String) (operands : List Typed) : Translate Typed := do
     | none, none => undefined "7.17.7.6" 1
   | _, _ => undefined "7.17.1" 6
 
-/-- The names of ours that are no functions, with what they give for their operands. -/
+/-- A macro of <math.h> that classifies a number or compares two: its arguments have real floating types, and where one is decimal both are (C23 7.12.4.1p2, 7.12.18.1p1/7, 7.12.18.1p1/8, 7.12.4.2p2/3, 7.12.4.3p2/2, 7.12.4.3p2/3,
+7.12.4.4p2/2, 7.12.4.4p2/3, 7.12.4.5p2/2, 7.12.4.5p2/3, 7.12.4.6p2/2, 7.12.4.6p2/3, 7.12.4.7p2/2, 7.12.4.7p2/3, 7.12.4.10p2/2, 7.12.4.10p2/3, 7.12.4.11p2/2, 7.12.4.11p2/3, F.10.15.1p1/1 to F.10.15.1p1/3). -/
+def realCall (name : String) (operands : List Typed) : Translate Typed := do
+  let profile ← profile
+  let isComparison := Headers.comparisons.contains name
+  let operands ← operands.mapM valueOf
+  let wrong {α : Type} : Translate α := if isComparison then undefined "7.12.18.1" 1 else undefined "7.12.4.1" 2
+  -- A classification takes its argument in the type that it has (C23 7.12.4.2p2/2), and a comparison as it is held, as the operators do (C23 F.10.15.1p1); without Annex F nobody knows that (C23 7.12.18.1p1).
+  let isHeld ← if !isComparison then pure false else if profile.floating.isIec60559 then pure true else (· == 0) <$> ask "7.12.18.1" 1 2
+  let types ← operands.mapM fun own => match (if isHeld then own.held else own.type).nonAtomic with
+    | .floating type => pure type
+    | _ => wrong
+  let type ← match types with
+    | [type] => if isComparison then wrong else pure type
+    | [a, b] =>
+      if !isComparison || a.isDecimal ≠ b.isDecimal then wrong
+      match a.common profile b with
+      | .ok type => pure type
+      -- C23 H.11.1p2/2
+      | .error _ => undefined "H.11.1" 2
+    | _ => wrong
+  call (← declaredFunction ("__iso_" ++ name ++ Headers.suffixOf type) ⟨"7.12.4.1", 2⟩) operands
+
+/-- The argument of `assert` has scalar type (C23 7.2.2.1p2/2). -/
+def scalarOnly (own : Typed) : Translate Typed := do
+  let own ← valueOf own
+  if !own.type.isScalar then undefined "7.2.2.1" 2
+  return own
+
+/-- The names of ours that are no functions, with what they give for their operands (C23 7.3.9.3p2/1, 7.3.9.3p2/2, 7.20.2p3/1, 7.20.2p3/2, 7.21.1p4/5, 7.16.2.2p2/5, 7.21.2p2/1, 7.21.2p2/2). -/
 def generic (name : String) (operands : List Typed) : Translate Typed := do
   let (profile, tags) := (← profile, ← tags)
   let floating (value : Floating.Format → Floating.Number) : Translate Typed := do
@@ -166,20 +207,42 @@ def generic (name : String) (operands : List Typed) : Translate Typed := do
       if isField then undefined "7.21.1" 4
       return .integer offset (.integer profile.integers.sizes)
     | none => undefined "7.21.1" 4
+  | "__iso_scalar", [own] => scalarOnly own
+  -- C23 7.16.2.2p2/1: an object of the type that is named. Who has the list as a parameter has it as a pointer, and who names the object, by a pointer to it or not, as an array: only the former leaves nothing behind for the caller (C23 7.16.1p4/5).
+  | "__iso_va_arg", [ap, null] =>
+    let isPassed := match ap.type.nonAtomic.unqualified with | .pointer _ => true | _ => false
+    let (ap, null) := (← valueOf ap, ← valueOf null)
+    let own ← call (← declaredFunction "__iso_va_next" ⟨"7.16.2.2", 2⟩) [ap, .integer (if isPassed then 1 else 0) .int, null]
+    converted null.type own
   -- C23 7.21.2p2, 7.21.2p3
   | "__iso_unreachable", [] => return { expr := .node (.stop (.undefined ⟨"7.21.2", 3⟩)) [], type := .void }
+  -- A function of <stdbit.h> for a type that it isn't for, by the number of its clause in 7.18 and its paragraph.
+  | "__iso_no_bits", [clause, paragraph] =>
+    let (some (.integer clause), some (.integer paragraph)) := (clause.known.value, paragraph.known.value) | unsupported "7.18.1" 5
+    return { expr := .node (.stop (.undefined ⟨s!"7.18.{clause}", paragraph.toNat⟩)) [], type := .unsignedInt }
+  -- The operands are any integer types but these, by the types that they have before anything is promoted, and the result goes into a modifiable lvalue of such a type (C23 7.20.2p3/1, 7.20.2p3/2).
+  | "__iso_ckd", [operation, result, a, b] =>
+    let (result, a, b) := (← valueOf result, ← valueOf a, ← valueOf b)
+    let isSuitable (type : Ty) : Bool := match type.unqualified with
+      | .integer (.standard ..) | .integer (.extended ..) => true
+      | _ => false
+    let isResult := result.type.referenced.any fun type => isSuitable type && !type.qualifiers.isConst
+    if !isResult || !isSuitable a.type || !isSuitable b.type then undefined "7.20.2" 3
+    call (← declaredFunction "__iso_checked" ⟨"7.20.2", 2⟩) [operation, result, a, b]
   -- C23 7.17.3.2p3/1: a value.
   | "__iso_kill_dependency", [own] =>
     let own ← valueOf own
     return { expr := .node .kill [own.expr], type := own.type }
   | _, _ =>
     if name.startsWith "__iso_tg_" then typeGenericCall (name.drop 9).toString operands
+    else if name.startsWith "__iso_real_" then realCall (name.drop 11).toString operands
     else if name.startsWith "__iso_atomic_" then atomicCall (name.drop 13).toString operands
     else unsupported "7.1.4" 1
 
 /-- The names that `generic` knows. -/
 def genericNames (profile : Profile) : List String := (Headers.typeGeneric ++ (Headers.narrowingNames profile.floating.further).map (·.1)).map ("__iso_tg_" ++ ·)
-  ++ (["init", "store", "load", "exchange", "compare_exchange_strong", "compare_exchange_weak", "is_lock_free", "fetch_add", "fetch_sub", "fetch_or", "fetch_xor", "fetch_and"].map ("__iso_atomic_" ++ ·)) ++ ["__iso_kill_dependency", "__iso_nan", "__iso_snan", "__iso_infinity", "__iso_complex", "__iso_imaginary", "__iso_offsetof", "__iso_unreachable"]
+  ++ (Headers.classifications ++ Headers.comparisons).map ("__iso_real_" ++ ·)
+  ++ (["init", "store", "load", "exchange", "compare_exchange_strong", "compare_exchange_weak", "is_lock_free", "fetch_add", "fetch_sub", "fetch_or", "fetch_xor", "fetch_and"].map ("__iso_atomic_" ++ ·)) ++ ["__iso_va_arg", "__iso_no_bits", "__iso_ckd", "__iso_scalar", "__iso_kill_dependency", "__iso_nan", "__iso_snan", "__iso_infinity", "__iso_complex", "__iso_imaginary", "__iso_offsetof", "__iso_unreachable"]
 
 /-- The scope of a file as it is in the beginning. -/
 def firstScope (names : List String) : Scope :=

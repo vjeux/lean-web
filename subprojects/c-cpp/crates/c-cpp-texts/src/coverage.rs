@@ -124,6 +124,23 @@ pub fn counted(text: &Text, input: &str, file: &str) -> Counted {
     Counted { text: input.into(), cited: input.into(), file: file.into(), units }
 }
 
+/// The names of the productions in the clauses that begin so and ask for something: `lean::rules` reads each of them, and refuses one that it can't read.
+pub fn productions(text: &Text, front: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for paragraph in paragraphs(text)
+        .iter()
+        .filter(|own| !own.clause.is_informative && own.clause.label.starts_with(front))
+    {
+        let passage = passage(paragraph);
+        for (number, (at, _)) in passage.places_of_parts().into_iter().enumerate() {
+            if passage.construct(at).is_some_and(|(_, waits)| waits == "a production") {
+                found.push(format!("{}.{}/{}", paragraph.clause.label, paragraph.name, number + 1));
+            }
+        }
+    }
+    found
+}
+
 /// How many there are of each form, in the text that asks for something and, under `beside`, in what only explains.
 pub fn forms(text: &Text, is_of: impl Fn(&Clause) -> bool) -> BTreeMap<&'static str, usize> {
     let mut found: BTreeMap<&'static str, usize> = BTreeMap::new();

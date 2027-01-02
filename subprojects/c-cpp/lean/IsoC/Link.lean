@@ -1,3 +1,4 @@
+import IsoC.Headers.Reserved
 import IsoC.Conversions
 import IsoC.Core
 
@@ -23,6 +24,7 @@ variable (own : Numbers)
 
 mutual
 
+/-- A type with the numbers of the program. -/
 def ofType : Ty → Ty
   | .enumeration number => .enumeration (own.enumerations + number)
   | .record number => .record (own.records + number)
@@ -33,35 +35,43 @@ def ofType : Ty → Ty
   | .qualified qualifiers type => .qualified qualifiers (ofType type)
   | type => type
 
+/-- The same for the types of some parameters. -/
 def ofParameters : Parameters → Parameters
   | .nil => .nil
   | .cons first rest => .cons (ofType first) (ofParameters rest)
 
 end
 
+/-- The same for a function. -/
 def ofFunction (number : Nat) : Nat := own.functions.getD number number
 
+/-- The same for an object. -/
 def ofObject : ObjectId → ObjectId
   | .static number => .static (own.objects.getD number number)
   | other => other
 
+/-- The same for a part of an object. -/
 def ofPart (part : Part) : Part := { part with type := ofType own part.type }
 
+/-- The same for a pointer. -/
 def ofPointer (pointer : Pointer) : Pointer :=
   match pointer.origin with
   | .function number => { pointer with origin := .function (ofFunction own number) }
   | _ => pointer
 
+/-- The same for a value. -/
 def ofValue : Value → Value
   | .pointer pointer => .pointer (ofPointer own pointer)
   | .bytes all => .bytes (all.map fun byte => match byte with | .pointer pointer number => .pointer (ofPointer own pointer) number | byte => byte)
   | value => value
 
+/-- The same for an operand. -/
 def ofOperand : Operand → Operand
   | .value value => .value (ofValue own value)
   | .function number => .function (ofFunction own number)
   | operand => operand
 
+/-- The same for an operator. -/
 def ofOperator : Operator → Operator
   | .object object type => .object (ofObject own object) (ofType own type)
   | .function number type => .function (ofFunction own number) (ofType own type)
@@ -75,12 +85,14 @@ def ofOperator : Operator → Operator
   | .convert from_ to pragmas => .convert (ofType own from_) (ofType own to) pragmas
   | .unary operator type => .unary operator (ofType own type)
   | .binary operator type pragmas => .binary operator (ofType own type) pragmas
+  | .fused type a b pragmas => .fused (ofType own type) a b pragmas
   | .advance isBack element => .advance isBack (ofType own element)
   | .distance element => .distance (ofType own element)
-  | .assign type => .assign (ofType own type)
+  | .assign type source => .assign (ofType own type) (source.map (ofType own))
+  | .agree a b => .agree (ofType own a) (ofType own b)
   | .update type operation isOld pragmas =>
     .update (ofType own type) (match operation with | .arithmetic operator common => .arithmetic operator (ofType own common) | .advance isBack element => .advance isBack (ofType own element)) isOld pragmas
-  | .call type more pragmas => .call (ofType own type) (more.map (ofType own)) pragmas
+  | .call type more pragmas passed => .call (ofType own type) (more.map (ofType own)) pragmas (passed.map (·.map (ofType own)))
   | .initialize object type parts => .initialize (ofObject own object) (ofType own type) (parts.map (ofPart own))
   | .sizeOf type => .sizeOf (ofType own type)
   | .atomic (.fetch operator element) type => .atomic (.fetch operator (element.map (ofType own))) (ofType own type)
@@ -89,6 +101,7 @@ def ofOperator : Operator → Operator
 
 mutual
 
+/-- The same for an expression. -/
 def ofExpression : Expr → Expr
   | .done operand trace => .done (ofOperand own operand) trace
   | .node operator operands => .node (ofOperator own operator) (ofAll operands)
@@ -97,6 +110,7 @@ def ofExpression : Expr → Expr
   | .after evaluations rest => .after evaluations (ofExpression rest)
   | .waiting evaluations => .waiting evaluations
 
+/-- The same for some expressions. -/
 def ofAll : List Expr → List Expr
   | [] => []
   | first :: rest => ofExpression first :: ofAll rest
@@ -105,6 +119,7 @@ end
 
 mutual
 
+/-- The same for a statement. -/
 def ofStatement : Statement → Statement
   | .expression value => .expression (ofExpression own value)
   | .atLeast parameter element count => .atLeast parameter (ofType own element) (ofExpression own count)
@@ -116,17 +131,20 @@ def ofStatement : Statement → Statement
   | .return_ value => .return_ (value.map (ofExpression own))
   | statement => statement
 
+/-- The same for some statements. -/
 def ofStatements : List Statement → List Statement
   | [] => []
   | first :: rest => ofStatement first :: ofStatements rest
 
 end
 
+/-- The same for a member. -/
 def ofMember (member : Member) : Member := { member with type := ofType own member.type }
 
 end Link
 
-/-- One unit more. Two definitions of a name with external linkage leave the program without a meaning (C23 6.9.1p5/2), and so do two declarations whose types aren't compatible (C23 6.2.7p2) or that ask for different alignments (C23 6.7.6p8/3). -/
+/-- One unit more. Two definitions of a name with external linkage leave the program without a meaning (C23 6.9.1p5/2), and so do two declarations whose types aren't compatible (C23 6.2.7p2) or that ask for different alignments (C23
+6.7.6p8/3, 5.2.1.1p1/7, 5.2.1.2p1/21, 6.2.2p2/1). -/
 def Program.join (profile : Profile) (all unit : Program) : Except Stop Program := do
   let records := all.tags.records.size
   let enumerations := all.tags.enumerations.size
@@ -156,14 +174,16 @@ def Program.join (profile : Profile) (all unit : Program) : Except Stop Program 
       numbers := numbers.push other
       let some before := functions[other]? | unsupported "5.2.1.2" 1
       let type ← agree before.type type
+      -- C23 6.7.13.7p3/2
+      if before.isNoReturn ≠ own.isNoReturn then undefined "6.7.13.7" 3
+      let (isUsed, hasSpecifier) := (before.isUsed || own.isUsed, before.hasSpecifier || own.hasSpecifier)
       if own.isInline then
-        functions := functions.setIfInBounds other { before with type }
+        functions := functions.setIfInBounds other { before with type, isUsed, hasSpecifier }
         inlines := (number, functions.size) :: inlines
         functions := functions.push { own with type }
       else
         if own.body.isSome && before.body.isSome then undefined "6.9.1" 5
-        let isNoReturn := before.isNoReturn || own.isNoReturn
-        functions := functions.setIfInBounds other (if own.body.isSome then { own with type, isNoReturn, inlines := before.inlines } else { before with type, isNoReturn })
+        functions := functions.setIfInBounds other (if own.body.isSome then { own with type, isUsed, hasSpecifier, inlines := before.inlines } else { before with type, isUsed, hasSpecifier })
   let mut objects := all.objects
   let mut places : Array Nat := #[]
   for own in unit.objects do
@@ -190,7 +210,7 @@ def Program.join (profile : Profile) (all unit : Program) : Except Stop Program 
       let here := (inlines.lookup number).getD (numbers.getD number 0)
       functions := functions.modify here fun function => { function with
         objects := own.objects.map fun object => { object with type := Link.ofType final object.type }
-        sizes := own.sizes.map (Link.ofExpression final), body := own.body.map (Link.ofStatement final), unit := own.unit, isStateful := own.isStateful }
+        sizes := own.sizes.map (Link.ofExpression final), body := own.body.map (Link.ofStatement final), unit := own.unit, isStateful := own.isStateful, accesses := own.accesses }
   for (number, inline) in inlines do
     let here := numbers.getD number 0
     let unit := ((unit.functions[number]?).map (·.unit)).getD 0
@@ -201,7 +221,12 @@ def Program.join (profile : Profile) (all unit : Program) : Except Stop Program 
   return { tags, objects, functions, hasProperties := all.hasProperties || unit.hasProperties }
 
 /-- All units of a program, in their order. -/
-def Program.link (profile : Profile) (units : List Program) : Except Stop Program :=
-  units.foldlM (Program.join profile) {}
+def Program.link (profile : Profile) (units : List Program) : Except Stop Program := do
+  let all ← units.foldlM (Program.join profile) {}
+  -- A program that uses one function of Annex K has none of its own with such a name (C23 K.3.1.2p2/1, K.3.1.2p2/2).
+  let isOfAnnexK (linkage : Linkage) (name : String) : Bool := linkage = .external && Headers.functionsOfAnnexK.contains name
+  let isUsing := profile.library.hasBounds && all.functions.any fun own => own.isUsed && own.body.isNone && isOfAnnexK own.linkage own.name
+  if isUsing && (all.functions.any (fun own => own.body.isSome && isOfAnnexK own.linkage own.name) || all.objects.any fun own => isOfAnnexK own.linkage own.name) then undefined "K.3.1.2" 2
+  return all
 
 end IsoC

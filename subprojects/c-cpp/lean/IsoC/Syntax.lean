@@ -27,6 +27,7 @@ namespace Names
 def isType (names : Names) (name : String) : Bool :=
   (names.scopes.findSome? (·.lookup name)).getD false
 
+/-- A name of the innermost scope. -/
 def declare (names : Names) (name : String) (isType : Bool) : Names :=
   match names.scopes with
   | [] => { names with scopes := [[(name, isType)]] }
@@ -34,6 +35,7 @@ def declare (names : Names) (name : String) (isType : Bool) : Names :=
 
 end Names
 
+/-- What the tables know a token by. -/
 def keyOfIdentifier : UInt64 := 1
 def keyOfConstant : UInt64 := 2
 def keyOfString : UInt64 := 3
@@ -51,6 +53,7 @@ def phraseGrammar : Grammar Rule where
     | .stringLiteral => some keyOfString
     | _ => none
 
+/-- What each rule of it can begin with. -/
 def phraseTables : Tables := phraseGrammar.tables
 
 /-- The identifier that a declarator declares, by its place among the tokens (C23 6.7.7.1p4): the one in the middle. -/
@@ -64,7 +67,7 @@ def declaredBy (tree : Tree Rule) : Option Nat :=
   | .node .functionDeclarator _ (inner :: _) => declaredBy inner
   | _ => none
 
-/-- The parameters of the function that a declarator declares: those right behind its name. -/
+/-- The parameters of the function that a declarator declares: those right behind its name (C23 6.7.7.1p1). -/
 def parametersBy (tree : Tree Rule) : Option (Tree Rule) :=
   match tree with
   | .node .declarator _ [_, direct] => parametersBy direct
@@ -77,7 +80,7 @@ def parametersBy (tree : Tree Rule) : Option (Tree Rule) :=
     | none => some parameters
   | _ => none
 
-/-- The names that the parameters in a list have. -/
+/-- The names that the parameters in a list have (C23 6.7.7.1p1). -/
 def namesOfParameters (tree : Tree Rule) : List Nat :=
   match tree with
   | .node .parameterTypeList _ (list :: _) => namesOfParameters list
@@ -88,9 +91,9 @@ def namesOfParameters (tree : Tree Rule) : List Nat :=
     | none => []
   | _ => []
 
-/-- A type specifier that an annex adds to the production stands where `_Complex` does (C23 G.2p1, H.7p1). -/
+/-- A type specifier that an annex adds to the production, or the name of an extended integer type in our headers, stands where `_Complex` does (C23 G.2p1/1, G.2p1/2, H.7p1). -/
 def standIn (text : String) : String :=
-  if text = "_Imaginary" || text.startsWith "_Float" || (text.startsWith "_Decimal" && !["_Decimal32", "_Decimal64", "_Decimal128"].contains text) then "_Complex" else text
+  if text = "_Imaginary" || text.startsWith "_Float" || text.startsWith "__iso_extended_" || (text.startsWith "_Decimal" && !["_Decimal32", "_Decimal64", "_Decimal128"].contains text) then "_Complex" else text
 
 /-- Tokens as a language. -/
 def phrases (tokens : Array Lexeme) : Reading Rule Names where
@@ -145,10 +148,11 @@ def phrases (tokens : Array Lexeme) : Reading Rule Names where
     | .directDeclarator, 0, 0, .part own _ => if names.inParameter && isTypeAt names own && (tokens[own - 1]?.map (·.text)) = some "(" then .refuse else .keep
     | _, _, _, _ => if at_ = 0 then .keep else .keep
   leave rule _ children begun names _ := match rule, children with
+    -- The first specifier that a typedef name can be is one: a name that stands for a type around a block can't be declared in it by `auto` alone (C23 6.7.9p3/7).
     | .typedefName, [.part own _] => if !names.hasType && isTypeAt names own then .keep else .refuse
     | .typeSpecifier, _ => .to { names with hasType := true }
     | .storageClassSpecifier, [.part own _] => if (tokens[own]?.map (·.text)) = some "typedef" then .to { names with isTypedef := true } else .keep
-    -- `_Atomic` in front of a parenthesis is a type specifier, and no qualifier (C23 6.7.4.1p4).
+    -- `_Atomic` in front of a parenthesis is a type specifier, and no qualifier (C23 6.7.3.5p4/2, 6.7.4.1p4).
     | .typeQualifier, [.part own _] =>
       if (tokens[own]?.map (·.text)) = some "_Atomic" && (tokens[own + 1]?.map (·.text)) = some "(" then .refuse else .keep
     | .declaration, _ | .memberDeclaration, _ | .typeName, _ | .enumTypeSpecifier, _ | .parameterDeclaration, _ =>

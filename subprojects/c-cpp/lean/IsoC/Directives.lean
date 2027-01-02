@@ -53,14 +53,14 @@ def headerNameOf (tokens : List Token) : Option (String × Bool × List Token) :
         some (text, false, rest)
     else none
 
-/-- Where a header, a file or a resource is that has this name, and what it has (C23 6.10.3p2, 6.10.3p3, 6.10.4.1p8, 6.10.4.1p9). What stands between quotation marks is looked for as if it stood between `<` and `>`
-when it isn't found in the first way (C23 6.10.3p3/5). -/
+/-- Where a header, a file or a resource is that has this name, and what it has (C23 6.10.3p2/1 to 6.10.3p2/4, 6.10.3p3/1 to 6.10.3p3/4, 6.10.3p3/6, 6.10.3p3/7, 6.10.4.1p8/1 to 6.10.4.1p8/4, 6.10.4.1p9/1 to 6.10.4.1p9/7). What stands
+between quotation marks is looked for as if it stood between `<` and `>` when it isn't found in the first way (C23 6.10.3p3/5). -/
 def search (from_ name : String) (isQuoted : Bool) : Preprocess (Option (String × List UInt8)) := do
   let (profile, surroundings) ← read
   let places := (if isQuoted then profile.translation.findFile from_ name else []) ++ profile.translation.findHeader name
   return places.findSome? fun place => (surroundings.contents place).map (place, ·)
 
-/-- The tokens of a header name as a directive has them: as they are where they have one of the two forms, and otherwise with all macros replaced (C23 6.10.3p4, 6.10.2p5). -/
+/-- The tokens of a header name as a directive has them: as they are where they have one of the two forms, and otherwise with all macros replaced (C23 6.10.3p4/1 to 6.10.3p4/6, 6.10.2p5, 6.10.4.1p11/1 to 6.10.4.1p11/7). -/
 def resolvedName (tokens : List Token) : Preprocess (Option (String × Bool × List Token)) := do
   match tokens with
   | first :: _ => if first.kind = .headerName then return headerNameOf tokens
@@ -69,7 +69,7 @@ def resolvedName (tokens : List Token) : Preprocess (Option (String × Bool × L
 
 /-! ## Resources -/
 
-/-- The parameters of `#embed` (C23 6.10.1p4, 6.10.4.1p12), each with the tokens in its parentheses. -/
+/-- The parameters of `#embed` (C23 6.10.1p4/1, 6.10.1p4/2, 6.10.4.1p12, 6.10.4.1p2), each with the tokens in its parentheses. -/
 def embedParameters (fuel : Nat) (tokens : List Token) (found : List (String × Option (List Token))) : Preprocess (List (String × Option (List Token))) := do
   match fuel, tokens with
   | 0, _ | _, [] => return found.reverse
@@ -90,7 +90,8 @@ def embedParameters (fuel : Nat) (tokens : List Token) (found : List (String × 
       else embedParameters fuel rest ((name, none) :: found)
     | [] => return ((name, none) :: found).reverse
 
-/-- Whether all of these are parameters that are known, each with what it has to have and only once (C23 6.10.1p9, 6.10.4.2p1, 6.10.4.3p1, 6.10.4.4p1, 6.10.4.5p1). None where there is an unknown one. -/
+/-- Whether all of these are parameters that are known, each with what it has to have and only once (C23 6.10.1p9, 6.10.4.2p1/1 to 6.10.4.2p1/5, 6.10.4.3p1/1 to 6.10.4.3p1/3, 6.10.4.4p1/1 to 6.10.4.4p1/3, 6.10.4.5p1/1 to 6.10.4.5p1/3). None
+where there is an unknown one (C23 6.10.4.1p4/1, 6.10.4.1p4/2, 6.10.4.1p12/1, 6.10.4.1p12/2). -/
 def areKnown (parameters : List (String × Option (List Token))) : Except Stop Bool := do
   for (name, clause, place) in [("limit", "6.10.4.2", 1), ("suffix", "6.10.4.3", 1), ("prefix", "6.10.4.4", 1), ("if_empty", "6.10.4.5", 1)] do
     let own := parameters.filter (·.1 = name)
@@ -109,7 +110,7 @@ def parenthesized (clause : String) (paragraph : Nat) : List Token → Preproces
 
 mutual
 
-/-- What the value of a condition is (C23 6.10.2p13): the unary operators first, then the macros; every name that is left is 0, but for `true`, which is 1. -/
+/-- What the value of a condition is (C23 6.10.2p13/1 to 6.10.2p13/3, 6.10.2p13/6): the unary operators first, then the macros; every name that is left is 0, but for `true`, which is 1 (C23 6.10.2p3). -/
 def conditionOf (fuel : Nat) (inFile : Place.InFile) (tokens : List Token) (canAsk : Bool) : Preprocess Int := do
   let (profile, _) ← read
   let tokens ← expand true (← operators fuel inFile tokens [] canAsk)
@@ -123,7 +124,7 @@ def conditionOf (fuel : Nat) (inFile : Place.InFile) (tokens : List Token) (canA
   | .error _ => refuse "6.10.2" 3
   | .ok (tree, _) => return (← (conditionValue profile lexemes (lexemes.size * 32 + 32) tree true : Except Stop ConditionValue)).value
 
-/-- `defined`, `__has_include`, `__has_embed` and `__has_c_attribute` as the numbers that they give (C23 6.10.2p4 to 6.10.2p9). -/
+/-- `defined`, `__has_include`, `__has_embed` and `__has_c_attribute` as the numbers that they give (C23 6.10.2p4 to 6.10.2p9, 6.10.2p1, 6.10.2p6/1 to 6.10.2p6/3, 6.10.2p7/1 to 6.10.2p7/6, 6.10.2p9/1, 6.10.2p9/2, 6.10.4.2p2). -/
 def operators (fuel : Nat) (inFile : Place.InFile) (tokens : List Token) (found : List Token) (canAsk : Bool) : Preprocess (List Token) := do
   match fuel, tokens with
   | 0, _ | _, [] => return found.reverse
@@ -171,7 +172,7 @@ def operators (fuel : Nat) (inFile : Place.InFile) (tokens : List Token) (found 
         | _ => refuse "6.10.2" 9
       | _ => operators fuel inFile rest (token :: found) canAsk
 
-/-- How many elements of a resource are taken: all, or as many as the parameter `limit` says (C23 6.10.4.2p3, 6.10.4.2p4). -/
+/-- How many elements of a resource are taken: all, or as many as the parameter `limit` says (C23 6.10.4.2p3/1, 6.10.4.2p3/2, 6.10.4.2p4/1 to 6.10.4.2p4/4, 6.10.4.1p1/1 to 6.10.4.1p1/3, 6.10.4.1p1/5, 6.10.4.1p1/6). -/
 def limited (fuel : Nat) (inFile : Place.InFile) (parameters : List (String × Option (List Token))) (count : Nat) : Preprocess Nat := do
   match fuel, parameters.lookup "limit" with
   | fuel + 1, some (some tokens) =>
@@ -184,7 +185,7 @@ end
 
 /-! ## The other directives -/
 
-/-- White space between the tokens of a directive is a space or a tab, and nothing else. What the last phase has put there, or a comment, is as good (C23 6.10.1p8). -/
+/-- White space between the tokens of a directive is a space or a tab, and nothing else. What the last phase has put there, or a comment, is as good (C23 6.10.1p8, 6.10.5.1p5, 6.10.5.1p6). -/
 def parametersOf (fuel : Nat) (tokens : List Token) (found : List String) : Except Stop (List String × Bool × List Token) := do
   match fuel, tokens with
   | 0, _ | _, [] => refuse "6.10.1" 1
@@ -202,7 +203,7 @@ def parametersOf (fuel : Nat) (tokens : List Token) (found : List String) : Exce
       if sign.isSign "," then parametersOf fuel rest (token.text :: found) else refuse "6.10.1" 1
     | [] => refuse "6.10.1" 1
 
-/-- Names that no directive can define or make undefined (C23 6.10.10.1p2, 6.4.3.1p9). -/
+/-- Names that no directive can define or make undefined (C23 6.10.10.1p2/1, 6.4.3.1p9). -/
 def isReservedForMacros (name : String) : Bool :=
   ["defined", "__has_c_attribute", "__has_include", "__has_embed", "__DATE__", "__FILE__", "__LINE__", "__STDC__", "__STDC_EMBED_NOT_FOUND__", "__STDC_EMBED_FOUND__", "__STDC_EMBED_EMPTY__",
     "__STDC_HOSTED__", "__STDC_UTF_16__", "__STDC_UTF_32__", "__STDC_VERSION__", "__TIME__"].contains name
@@ -218,9 +219,9 @@ def checkMacroName (name : String) : Preprocess Unit := do
 
 /-- Two replacement lists are the same when they have the same tokens, with white space at the same places (C23 6.10.5.1p1). -/
 def isSameBody (a b : List Token) : Bool :=
-  a.length = b.length && (a.zip b).zipIdx.all fun ((x, y), at_) => x.kind = y.kind && x.text = y.text && (at_ = 0 || x.hasSpace = y.hasSpace)
+  a.length = b.length && (a.zip b).zipIdx.all fun ((x, y), at_) => x.kind = y.kind && x.spelled = y.spelled && (at_ = 0 || x.hasSpace = y.hasSpace)
 
-/-- The parameters of a macro, whether `...` is among them, and its replacement list. It is like a function when the parenthesis stands right behind its name (C23 6.10.1p1, 6.10.5.1p10). -/
+/-- The parameters of a macro, whether `...` is among them, and its replacement list. It is like a function when the parenthesis stands right behind its name (C23 6.10.1p1, 6.10.5.1p10/1 to 6.10.5.1p10/6, 6.10.5.1p3). -/
 def headOf (rest : List Token) : Except Stop (Option (List String) × Bool × List Token) := do
   match rest with
   | [] => return (none, false, [])
@@ -235,7 +236,7 @@ def headOf (rest : List Token) : Except Stop (Option (List String) × Bool × Li
       let (names, isVariadic, body) ← parametersOf rest.length inside []
       return (some names, isVariadic, body)
 
-/-- `#define` with what stands behind it (C23 6.10.5.1). -/
+/-- `#define` with what stands behind it (C23 6.10.5.1, 6.10.5.1p2/1, 6.10.5.1p2/2, 6.10.5.1p7/1 to 6.10.5.1p7/3, 6.10.5.1p9/1 to 6.10.5.1p9/3, K.3.1.2p1, 6.10.5.1p5, 6.10.5.3p1, 6.10.5.4p1). -/
 def define (inFile : Place.InFile) (tokens : List Token) : Preprocess Unit := do
   let name :: rest := tokens | refuse "6.10.1" 1
   if name.kind ≠ .identifier then refuse "6.10.1" 1
@@ -243,12 +244,14 @@ def define (inFile : Place.InFile) (tokens : List Token) : Preprocess Unit := do
   let isOurs := inFile.isOurs
   if !isOurs then
     checkMacroName name.text
-    -- C23 6.4.3.1p9: what a header has brought.
-    if (← get).reserved.contains name.text then undefined "6.4.3.1" 9
+    -- C23 6.4.3.1p9: what a header has brought. Three macros of <complex.h> can be defined again (C23 7.3.1p8, G.6.1p1/9).
+    if (← get).reserved.contains name.text && !["complex", "imaginary", "I"].contains name.text then undefined "6.4.3.1" 9
     if (keyword? name.text).isSome then modify fun state => { state with keywordMacros := name.text :: state.keywordMacros }
   else modify fun state => { state with reserved := state.reserved.insert name.text }
   if ["__VA_ARGS__", "__VA_OPT__"].contains name.text then refuse "6.10.5.1" 5
   let (parameters, isVariadic, body) ← (headOf rest : Except Stop _)
+  -- C23 6.4.3.1p8: a parameter has a name that the program gives it, too.
+  if !isOurs && !(← read).1.translation.allowsReserved && (parameters.getD []).any isReservedForAll then undefined "6.4.3.1" 8
   -- The tokens of the list get the place of each invocation (C23 6.10.6p3/5).
   let body := body.map fun own => { own with file := "", line := 0 }
   if !isVariadic && body.any fun own => own.kind = .identifier && (own.text = "__VA_ARGS__" || own.text = "__VA_OPT__") then refuse "6.10.5.1" 5
@@ -262,7 +265,7 @@ def define (inFile : Place.InFile) (tokens : List Token) : Preprocess Unit := do
     if before.parameters ≠ parameters || before.isVariadic ≠ isVariadic || !isSameBody before.body body then refuse "6.10.5.1" 2
   modify fun state => { state with macros := state.macros.insert name.text own, usesLine := state.usesLine || body.any (·.text = "__LINE__") }
 
-/-- `#line` with what stands behind it: the number of the next line, and the name of the file (C23 6.10.6p4, 6.10.6p5). -/
+/-- `#line` with what stands behind it: the number of the next line, and the name of the file (C23 6.10.6p4/1 to 6.10.6p4/4, 6.10.6p5/1 to 6.10.6p5/3, 6.10.6p6/1 to 6.10.6p6/5, 6.10.6p1). -/
 def lineOf (tokens : List Token) : Preprocess (Nat × Option String) := do
   let matches_ (tokens : List Token) : Option (Nat × Option Token) :=
     match tokens with
@@ -285,13 +288,13 @@ where
   isDigits (token : Token) : Bool :=
     token.kind = .number && token.text.toList.all fun c => c.isDigit || c = '\''
 
-/-- The pragmas of the standard, and what each can be set to (C23 6.10.8p2). -/
+/-- The pragmas of the standard, and what each can be set to (C23 6.10.8p2/1, 7.3.4p1/1, 7.3.4p1/2, 7.6.2p1/1, 7.6.2p1/2, 7.6.3p1/1 to 7.6.3p1/3, 7.6.3p3/1, 7.6.3p3/2, 7.6.4p1/1 to 7.6.4p1/4, 7.12.3p1/1, 7.12.3p1/2). -/
 def standardPragmas : List (String × List String) :=
   let onOff := ["ON", "OFF", "DEFAULT"]
   let directions := ["DOWNWARD", "TONEAREST", "TONEARESTFROMZERO", "TOWARDZERO", "UPWARD", "DYNAMIC"]
   [("FP_CONTRACT", onOff), ("FENV_ACCESS", onOff), ("FENV_DEC_ROUND", directions.map ("FE_DEC_" ++ ·)), ("FENV_ROUND", directions.map ("FE_" ++ ·)), ("CX_LIMITED_RANGE", onOff)]
 
-/-- `#pragma` with what stands behind it (C23 6.10.8). -/
+/-- `#pragma` with what stands behind it (C23 6.10.8, 6.10.8p1/1 to 6.10.8p1/3, 6.10.8p1/5). -/
 def pragma (inFile : Place.InFile) (tokens : List Token) : Preprocess Unit := do
   match tokens with
   | first :: rest =>
@@ -304,10 +307,10 @@ def pragma (inFile : Place.InFile) (tokens : List Token) : Preprocess Unit := do
     else if tokens.map (·.text) = ["once"] then modify fun state => { state with once := inFile.name :: state.once }
     else
       let (profile, _) ← read
-      if profile.translation.knowsPragma (tokens.map (·.text)) then unsupported "6.10.8" 1
+      if profile.translation.breaksAt (tokens.map (·.text)) then undefined "6.10.8" 1
   | [] => pure ()
 
-/-- Every `_Pragma ( "…" )` among some tokens is executed where it stands, and goes (C23 6.10.11p1). -/
+/-- Every `_Pragma ( "…" )` among some tokens is executed where it stands, and goes (C23 6.10.11p1/1 to 6.10.11p1/5). -/
 def unaryPragmas (inFile : Place.InFile) : List Token → Preprocess Unit
   | name :: open_ :: literal :: close :: rest => do
     if name.kind = .identifier && name.text = "_Pragma" then
@@ -335,12 +338,13 @@ where
   put (token : Token) : Preprocess Unit :=
     modify fun state => { state with tokens := { token with pragmas := token.pragmas ++ state.pragmas } :: state.tokens, pragmas := [] }
 
-/-- The tokens of text lines, which are replaced together: an invocation can go over several lines (C23 6.10.5.1p10/9). -/
+/-- The tokens of text lines, which are replaced together: an invocation can go over several lines (C23 6.10.5.1p10/9, 6.10.5.5p3). -/
 def flush (inFile : Place.InFile) (isEnd : Bool) (pending : List Token) : Preprocess Unit := do
   if !pending.isEmpty then
     unaryPragmas inFile (← expand isEnd pending.reverse)
 
-/-- The numbers of a resource with commas between them, and what its parameters put around them (C23 6.10.4.1p7, 6.10.4.3p2, 6.10.4.4p2, 6.10.4.5p2). -/
+/-- The numbers of a resource with commas between them, and what its parameters put around them (C23 6.10.4.1p7/1 to 6.10.4.1p7/5, 6.10.4.3p2, 6.10.4.4p2, 6.10.4.5p2/1, 6.10.4.5p2/2, 6.10.4.1p5, 6.10.4.1p6/2 to 6.10.4.1p6/4, 6.10.4.1p10/2
+to 6.10.4.1p10/7, 6.10.4.3p3, 6.10.4.4p3). -/
 def embedded (like : Token) (parameters : List (String × Option (List Token))) (data : List UInt8) : List Token :=
   let of (name : String) : List Token := ((parameters.lookup name).bind id).getD []
   if data.isEmpty then of "if_empty"
@@ -350,14 +354,18 @@ def embedded (like : Token) (parameters : List (String × Option (List Token))) 
       if at_ = 0 then [own] else [{ like with kind := .punctuator, text := ",", hasSpace := false }, own]
     of "prefix" ++ numbers ++ of "suffix"
 
-/-- A file as its lines, without the white space at their ends. -/
+/-- A file as its lines, without the white space at their ends (C23 6.10.1p2/1 to 6.10.1p2/3). -/
 def linesOf (tokens : List Token) : List (List Token) :=
-  let (lines, last) := tokens.foldl (fun (lines, current) token => if token.kind = .newLine then (current.reverse :: lines, []) else (lines, token :: current)) (([] : List (List Token)), [])
+  let closed (current : List Token) (stop : Nat) : List Token := match current with
+    | last :: rest => { last with more := stop - last.line } :: rest
+    | [] => []
+  let (lines, last) := tokens.foldl (fun (lines, current) token => if token.kind = .newLine then ((closed current token.line).reverse :: lines, []) else (lines, token :: current)) (([] : List (List Token)), [])
   (if last.isEmpty then lines else last.reverse :: lines).reverse
 
 mutual
 
-/-- The lines of a file one behind the other. `pending` are the tokens of text lines that wait for their macros, the last one first. -/
+/-- The lines of a file one behind the other. `pending` are the tokens of text lines that wait for their macros, the last one first (C23 4p4, 5.2.1.2p1/11, 5.2.1.2p1/14, 6.10.1p3/1, 6.10.1p3/2, 6.10.1p7, 6.10.1p11, 6.10.2p12/1 to
+6.10.2p12/3, 6.10.2p16/1 to 6.10.2p16/4, 6.10.2p17/1 to 6.10.2p17/4, 6.10.5.1p8, 6.10.5.6p2/2 to 6.10.5.6p2/4, 6.10.7p1/1 to 6.10.7p1/3, 6.10.9p1/1 to 6.10.9p1/3, 7.1.4p1/7, 6.10.1p13, 6.10.4.1p3). -/
 def process (fuel : Nat) (inFile : Place.InFile) (lines : List (List Token)) (conditions : List Condition) (pending : List Token) : Preprocess Unit := do
   match fuel, lines with
   | 0, _ => unsupported "5.3.5.2" 1
@@ -376,6 +384,8 @@ def process (fuel : Nat) (inFile : Place.InFile) (lines : List (List Token)) (co
         process fuel inFile rest conditions (if isActive then directive.reverse ++ { sharp with hasSpace := true } :: pending else pending)
       else
         if isActive then flush inFile false pending
+        -- C23 6.10.1p8, where phase 3 hasn't made a space of it (C23 5.2.1.2p1/10).
+        if isActive && (← read).1.characters.keepsWhiteSpace && line.any (·.hasOddSpace) then refuse "6.10.1" 8
         let goOn (conditions : List Condition) : Preprocess Unit := process fuel inFile rest conditions []
         match directive with
         -- `#` alone has no effect (C23 6.10.9p1).
@@ -425,6 +435,8 @@ def process (fuel : Nat) (inFile : Place.InFile) (lines : List (List Token)) (co
                   if isReservedForMacros name.text then undefined "6.10.10.1" 2
                   if !inFile.isOurs then checkMacroName name.text
                   modify fun state => { state with macros := state.macros.erase name.text, keywordMacros := state.keywordMacros.erase name.text }
+                  -- From here on the name is for the function itself, and for no macro (C23 7.1.4p1/7): that matters where a pragma counts for the macro alone.
+                  if !inFile.isOurs && Headers.isRoundedByPragma name.text then modify fun state => { state with pragmas := state.pragmas ++ [("#undef", name.text)] }
                 | _ => refuse "6.10.1" 1
               | "include" => include_ fuel inFile tokens
               | "embed" =>
@@ -443,11 +455,12 @@ def process (fuel : Nat) (inFile : Place.InFile) (lines : List (List Token)) (co
               | _ => undefined "6.10.1" 13
               if own = "line" then
                 let (number, presumed) ← lineOf tokens
-                let own := line.head!.line - inFile.offset + 1
+                -- The line behind the last one that the directive stands on, whichever of these it has itself (C23 6.10.6p3/2, 6.10.6p4).
+                let own := ((line.getLast?.map fun own => own.line + own.more).getD 0) - inFile.offset + 1
                 process fuel { inFile with offset := number - own, presumed := presumed.getD inFile.presumed } rest conditions []
               else goOn conditions
 
-/-- `#include` with what stands behind it: the whole header or file in its place (C23 6.10.3). -/
+/-- `#include` with what stands behind it: the whole header or file in its place (C23 6.10.3, 5.2.1.2p1/13, 7.1.2p5/1, 7.1.2p5/3, 6.10.3p1). -/
 def include_ (fuel : Nat) (inFile : Place.InFile) (tokens : List Token) : Preprocess Unit := do
   match fuel with
   | 0 => unsupported "5.3.5.2" 1
@@ -457,6 +470,8 @@ def include_ (fuel : Nat) (inFile : Place.InFile) (tokens : List Token) : Prepro
     let (profile, _) ← read
     if profile.translation.depth ≤ inFile.depth then unsupported "6.10.3" 6
     if place.startsWith "<" then
+      -- C23 7.1.2p4/1
+      if (← read).2.isForeign place then undefined "7.1.2" 4
       -- C23 7.1.2p5/4
       if !(← get).keywordMacros.isEmpty then undefined "7.1.2" 5
       -- Whether this is outside of every declaration is known when those are read (C23 7.1.2p5/2).
@@ -471,21 +486,22 @@ def include_ (fuel : Nat) (inFile : Place.InFile) (tokens : List Token) : Prepro
 
 end
 
-/-- The macros that are there from the beginning (C23 6.10.10.2p1, 6.10.10.3p1, 6.10.10.4p1), as the lines of a file that define them. -/
+/-- The macros that are there from the beginning (C23 6.10.10.2p1/1 to 6.10.10.2p1/3, 6.10.10.2p1/6 to 6.10.10.2p1/13, 6.10.10.3p1/1 to 6.10.10.3p1/6, 6.10.10.4p1/1 to 6.10.10.4p1/15, 6.10.10.1p1, 6.10.10.1p3, 6.10.10.4p3), as the lines of
+a file that define them. -/
 def predefined (profile : Profile) (surroundings : Surroundings) : List (String × String) :=
   let when_ (holds : Bool) (name value : String) : List (String × String) := if holds then [(name, value)] else []
   let (floating, translation) := (profile.floating, profile.translation)
   [("__DATE__", quoted (surroundings.date.getD translation.unknownDate)), ("__TIME__", quoted (surroundings.time.getD translation.unknownTime)), ("__STDC__", "1"),
     ("__STDC_EMBED_NOT_FOUND__", "0"), ("__STDC_EMBED_FOUND__", "1"), ("__STDC_EMBED_EMPTY__", "2"), ("__STDC_HOSTED__", if translation.isHosted then "1" else "0"), ("__STDC_UTF_16__", "1"),
     ("__STDC_UTF_32__", "1"), ("__STDC_VERSION__", "202311L")]
-  ++ when_ floating.isIec60559 "__STDC_IEC_60559_BFP__" "202311L" ++ when_ floating.isIec60559 "__STDC_IEC_559__" "1" ++ when_ (floating.isIec60559 && floating.hasDecimal) "__STDC_IEC_60559_DFP__" "202311L"
-  ++ when_ (floating.isIec60559 && floating.hasInterchange) "__STDC_IEC_60559_TYPES__" "202311L" ++ when_ (floating.hasComplex && floating.isComplexIec60559) "__STDC_IEC_60559_COMPLEX__" "202311L" ++ when_ (floating.hasComplex && floating.isComplexIec60559) "__STDC_IEC_559_COMPLEX__" "1"
+  ++ when_ floating.isIec60559 "__STDC_IEC_60559_BFP__" "202311L" ++ when_ floating.isIec60559 "__STDC_IEC_559__" "1" ++ when_ floating.hasDecimal "__STDC_IEC_60559_DFP__" "202311L"
+  ++ when_ floating.hasAnnexH "__STDC_IEC_60559_TYPES__" "202311L" ++ when_ (floating.hasComplex && floating.isComplexIec60559) "__STDC_IEC_60559_COMPLEX__" "202311L" ++ when_ (floating.hasComplex && floating.isComplexIec60559) "__STDC_IEC_559_COMPLEX__" "1"
   ++ when_ (!translation.hasAtomics) "__STDC_NO_ATOMICS__" "1" ++ when_ (!floating.hasComplex) "__STDC_NO_COMPLEX__" "1" ++ when_ (!translation.hasThreads) "__STDC_NO_THREADS__" "1"
   ++ when_ (!translation.hasVariableLength) "__STDC_NO_VLA__" "1"
   ++ when_ profile.library.hasBounds "__STDC_LIB_EXT1__" "202311L" ++ when_ translation.isAnalyzable "__STDC_ANALYZABLE__" "1"
   ++ translation.macros
 
-/-- Phases 1 to 4 for a source file, with everything that it includes: the preprocessing tokens that are left, and what `#warning` has said. -/
+/-- Phases 1 to 4 for a source file, with everything that it includes: the preprocessing tokens that are left, and what `#warning` has said (C23 5.2.1.1p1/3). -/
 def preprocess (profile : Profile) (surroundings : Surroundings) (file : String) : Open (List Token × List String) := do
   let some bytes := surroundings.contents file | unsupported "5.2.1.1" 1
   let tokens ← (sourceOf profile file bytes >>= tokensOf profile : Except Stop (List Token))

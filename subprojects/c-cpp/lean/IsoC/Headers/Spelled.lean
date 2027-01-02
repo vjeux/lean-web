@@ -54,6 +54,7 @@ def Spelled.write (type : Spelled) (declarator : String) : String :=
     let list := if isVariadic then own ++ ["..."] else if own.isEmpty then ["void"] else own
     result.write (declarator ++ "(" ++ ", ".intercalate list ++ ")")
 
+/-- Some types as a program writes them. -/
 def Spelled.writeAll : List Spelled → List String
   | [] => []
   | first :: rest => first.write "" :: Spelled.writeAll rest

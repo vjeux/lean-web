@@ -15,12 +15,12 @@ def characterOf (c : Int) : Lib (Option Nat) := do
   if c = -1 then return none
   undefined "7.4.1" 1
 
-/-- What a function of this header returns for a character of its kind: a number other than 0, and nobody knows which one (C23 7.4.2.1p1). The locale of the characters says what is of a kind (C23 7.4.1p2, 7.4.1p3). -/
+/-- What a function of this header returns for a character of its kind: a number other than 0, and nobody knows which one (C23 7.4.2.1p1). The locale of the characters says what is of a kind (C23 7.4.1p2/1, 7.4.1p2/2, 7.4.1p3). -/
 def tests (kind : String) (c : Int) : Lib Int := do
   match ← characterOf c with
   | some own =>
     let locale ← localeOf .ctype
-    if own < 128 && locale.isOf kind own then return 1 + (← ask "7.4.2.1" 1 (2 ^ 31 - 1)) else return 0
+    if own < 128 && locale.isOf kind own then notZero "7.4.2.1" 1 else return 0
   | none => return 0
 
 /-- C23 7.4.2.2 -/
@@ -41,25 +41,26 @@ def islower := tests "lower"
 def isprint := tests "print"
 /-- C23 7.4.2.10 -/
 def ispunct := tests "punct"
-/-- C23 7.4.2.11 -/
+/-- C23 7.4.2.11, 7.1.1p5/3 -/
 def isspace := tests "space"
 /-- C23 7.4.2.12 -/
 def isupper := tests "upper"
 /-- C23 7.4.2.13 -/
 def isxdigit := tests "xdigit"
 
-/-- C23 7.4.3.1 -/
+/-- C23 7.4.3.1, 7.4.3.1p2, 7.4.3.1p3 -/
 def tolower (c : Int) : Lib Int := do
   match ← characterOf c with
   | some own => do let locale ← localeOf .ctype; return if own < 128 then locale.toLower own else c
   | none => return c
 
-/-- C23 7.4.3.2 -/
+/-- C23 7.4.3.2, 7.4.3.2p2, 7.4.3.2p3 -/
 def toupper (c : Int) : Lib Int := do
   match ← characterOf c with
   | some own => do let locale ← localeOf .ctype; return if own < 128 then locale.toUpper own else c
   | none => return c
 
+/-- C23 7.4.1p1/1 -/
 def entries : List Entry :=
   [entry "isalnum" isalnum, entry "isalpha" isalpha, entry "isblank" isblank, entry "iscntrl" iscntrl, entry "isdigit" isdigit, entry "isgraph" isgraph, entry "islower" islower, entry "isprint" isprint,
     entry "ispunct" ispunct, entry "isspace" isspace, entry "isupper" isupper, entry "isxdigit" isxdigit, entry "tolower" tolower, entry "toupper" toupper]

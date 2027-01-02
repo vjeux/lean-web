@@ -4,8 +4,9 @@ import Protocol.Batch
 /-!
 # Programs in C, translated and run
 
-* `lean-web-c [--steps n] [--choices n] [--input file] [--whole] [--ahead] [--signal number step …] [--unit file.c …] file.c [argument …]` translates files with our headers and runs them with the profile of GCC, or with one that has everything. What the
+* `lean-web-c [--steps n] [--choices n] [--input file] [--whole | --least] [--ahead] [--signal number step …] [--unit file.c …] file.c [argument …]` translates files with our headers and runs them with the profile of GCC, or with one that has everything or only what each one has. What the
   program writes goes to the two streams, and its status is that of the runner. One that stops says why, and ends with 124.
+* `lean-web-c --faults [--whole | --least]` says which places of the text that profile breaks, one on a line (C23 4p7): it has to be none.
 * Without arguments it answers the suites of `subprojects/c-cpp/crates/c-cpp-tests`, a line of JSON for a line of JSON: `{"files": {"main.c": "…"}, "units": ["main.c"], "runs": 5}` runs a program five times, each time with other answers to what
   the text leaves open, and gives `{"ends": ["exits 0: …"]}`, every different end once.
 -/
@@ -40,26 +41,32 @@ structure Options where
   steps : Nat := 1000000000
   choices : Nat := 0
   input : Option String := none
-  isWhole : Bool := false
+  profile : Profile := .gcc
   /-- Whether loads can take their values from stores that are still to come: most guesses are wrong, and end as `impossible`. -/
   looksAhead : Bool := false
   /-- Further files with translation units. -/
   units : List String := []
   /-- Signals, each behind so many steps. -/
   signals : List (Nat × Nat) := []
+  /-- From which byte on reading the input is an error, and writing to the output. -/
+  reads : Option Nat := none
+  writes : Option Nat := none
+  /-- Whether nothing runs, and the places come out that the profile breaks. -/
+  asksFaults : Bool := false
   rest : List String := []
 
+/-- The options from a command line. -/
 def optionsOf : List String → Options → Options
   | "--steps" :: n :: rest, own => optionsOf rest { own with steps := (n.toNat?).getD own.steps }
   | "--choices" :: n :: rest, own => optionsOf rest { own with choices := (n.toNat?).getD 0 }
   | "--input" :: name :: rest, own => optionsOf rest { own with input := some name }
   | "--ahead" :: rest, own => optionsOf rest { own with looksAhead := true }
-  | "--whole" :: rest, own => optionsOf rest { own with isWhole := true }
+  | "--whole" :: rest, own => optionsOf rest { own with profile := .whole }
+  | "--least" :: rest, own => optionsOf rest { own with profile := .least }
+  | "--faults" :: rest, own => optionsOf rest { own with asksFaults := true }
   | "--signal" :: number :: step :: rest, own => optionsOf rest { own with signals := own.signals ++ [((step.toNat?).getD 0, (number.toNat?).getD 0)] }
   | "--unit" :: name :: rest, own => optionsOf rest { own with units := own.units ++ [name] }
   | rest, own => { own with rest }
-
-def Options.profile (own : Options) : Profile := if own.isWhole then Profile.whole else Profile.gcc
 
 /-- The answers to all questions: 0, or other ones that come one by one from a number. Of these one in four is the first possibility and one in four the last one, since most of what the text leaves open shows there: that two objects lie next to each
 other, for example. -/
@@ -83,7 +90,7 @@ inductive Ended where
 /-- What one says of it. With Annex L it makes a difference what is undefined: only some of that can lead to a store outside of an object (C23 L.2p2). -/
 def Ended.shown (profile : Profile) : Ended → String
   | .exits status => s!"exits {status}"
-  | .stops (.undefined place) => toString (Stop.undefined place) ++ (if !profile.translation.isAnalyzable then "" else if place.isCritical then ", critical" else ", bounded")
+  | .stops (.undefined place isCritical) => toString (Stop.undefined place) ++ (if !profile.translation.isAnalyzable then "" else if isCritical.getD place.isCritical then ", critical" else ", bounded")
   | .stops why => toString why
   | .outOfSteps => "out of steps"
 
@@ -112,7 +119,7 @@ def go (setup : Setup Library.OfLibrary) (tell : List Observation → IO Unit) :
 
 /-- One run of a program. -/
 def run (program : Program) (options : Options) (arguments : List String) (input : Array UInt8) (tell : List Observation → IO Unit) : IO Ended := do
-  let setup : Setup Library.OfLibrary := { types := .of options.profile program.tags, program, library := Library.whole (Library.outside (arguments.headD "") [] input [] false) }
+  let setup : Setup Library.OfLibrary := { types := .of options.profile program.tags, program, library := Library.whole { Library.outside (arguments.headD "") [] input [] false with readFails := (options.reads.map fun n => (0, n)).toList, writeFails := (options.writes.map fun n => (1, n)).toList } }
   match Machine.start setup (arguments.map fun text => text.toUTF8.toList) { data := setup.library.initial, memory := { looksAhead := options.looksAhead } } (choicesFrom options.choices) with
   | .error why => return .stops why
   | .ok (((), state), choices) => go setup tell (options.steps / 10000 + 1 + options.signals.length) options.signals 0 state choices
@@ -126,7 +133,12 @@ def show_ (observed : List Observation) : IO Unit := do
       target.write ⟨bytes.toArray⟩
   out.flush
 
+/-- Runs the program that some files are. -/
 def runFiles (options : Options) : IO UInt32 := do
+  if options.asksFaults then
+    let faults := options.profile.faults
+    faults.forM fun place => IO.println (toString place)
+    return if faults.isEmpty then 0 else 1
   let file :: rest := options.rest | do IO.eprintln "which file?"; return 2
   let names := file :: options.units
   let files ← readAll options.profile 100000 names {}
@@ -159,7 +171,13 @@ def answer (request : Json) : Except String (IO Json) := do
   let signals := (← request.getD "signals" Json.arr? []).filterMap fun own => match own with
     | .arr [.num number, .num step] => some (step.toNat, number.toNat)
     | _ => none
-  let options : Options := { isWhole := ← request.getD "whole" Json.bool? false, looksAhead := ← request.getD "ahead" Json.bool? false, steps := ← request.getD "steps" Json.nat? 2000000, signals }
+  let number (name : String) : Except String (Option Nat) := do
+    let .obj all := request | return none
+    if all.any (·.1 = name) then some <$> request.get name Json.nat? else return none
+  let (isWhole, isLeast) := (← request.getD "whole" Json.bool? false, ← request.getD "least" Json.bool? false)
+  let options : Options :=
+    { profile := if isWhole then .whole else if isLeast then .least else .gcc, looksAhead := ← request.getD "ahead" Json.bool? false, steps := ← request.getD "steps" Json.nat? 2000000, signals
+      reads := ← number "reads", writes := ← number "writes" }
   let units ← texts "units"
   let arguments := units.headD "" :: (← texts "arguments")
   let input := (← request.getD "input" Json.str? "").toUTF8.data
@@ -185,5 +203,6 @@ def answer (request : Json) : Except String (IO Json) := do
       if !own.startsWith "impossible" && !ends.contains own then ends := own :: ends
     return .obj [("ends", .arr ((ends.toArray.qsort (· < ·)).toList.map Json.str))]
 
+/-- `lean-web-c`. -/
 def main (arguments : List String) : IO UInt32 :=
   if arguments.isEmpty then serve answer else runFiles (optionsOf arguments {})

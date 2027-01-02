@@ -7,8 +7,8 @@ is a number of the machine that runs it, so that the same function says what `fl
 
 namespace IsoC.Floating
 
-/-- The parameters of the model for a floating type: its base, its precision, and the least and the greatest exponent (C23 5.3.5.3.3p2). A number is ±0.f₁f₂…fₚ times the base to an exponent between these
-two (C23 5.3.5.3.3p3). -/
+/-- The parameters of the model for a floating type: its base, its precision, and the least and the greatest exponent (C23 5.3.5.3.3p2/2). A number is ±0.f₁f₂…fₚ times the base to an exponent between these two (C23 5.3.5.3.3p3/2 to
+5.3.5.3.3p3/4, 5.3.5.3.3p1/1, 5.3.5.3.4p7/2, 5.3.5.3.4p7/3). -/
 structure Format where
   base : Nat
   precision : Nat
@@ -20,8 +20,9 @@ deriving DecidableEq, Repr, Inhabited, Hashable
 
 namespace Format
 
-/-- The same number with a whole coefficient: the exponent of its last digit, at least and at most (C23 5.3.5.3.4p8). -/
+/-- The same number with a whole coefficient: the exponent of its last digit, at least and at most (C23 5.3.5.3.4p8/8). -/
 def leastQuantum (format : Format) : Int := format.least - format.precision
+/-- C23 5.3.5.3.4p8/7 -/
 def greatestQuantum (format : Format) : Int := format.greatest - format.precision
 
 /-- The interchange formats of ISO/IEC 60559, to which C23 F.2.1p1 binds `float` and `double`. -/
@@ -36,7 +37,7 @@ def decimal32 : Format := ⟨10, 7, -94, 97, true⟩
 def decimal64 : Format := ⟨10, 16, -382, 385, true⟩
 def decimal128 : Format := ⟨10, 34, -6142, 6145, true⟩
 
-/-- The binary interchange format of so many bits: 16, 32, 64, or a multiple of 32 from 128 on (C23 H.2.2p1, H.2.2p3/3). -/
+/-- The binary interchange format of so many bits: 16, 32, 64, or a multiple of 32 from 128 on (C23 H.2.2p1/3 to H.2.2p1/10, H.2.2p3/3). -/
 def binary (width : Nat) : Option Format :=
   match width with
   | 16 => some binary16
@@ -49,21 +50,30 @@ def binary (width : Nat) : Option Format :=
       let exponent := (Nat.log2 (width ^ 8) + 1) / 2 - 13
       some ⟨2, width - exponent, 3 - 2 ^ (exponent - 1), 2 ^ (exponent - 1), true⟩
 
-/-- The decimal interchange format of so many bits: a multiple of 32 (C23 H.2.2p3). -/
+/-- The decimal interchange format of so many bits: a multiple of 32 (C23 H.2.2p3, H.2.2p1/11 to H.2.2p1/18). -/
 def decimal (width : Nat) : Option Format :=
   if width < 32 || width % 32 != 0 then none
   else
     let greatest : Int := 3 * 2 ^ (width / 16 + 3)
     some ⟨10, 9 * width / 32 - 2, 2 - greatest, greatest + 1, true⟩
 
+/-- The width of a format, when it is an interchange format. -/
+def width? (format : Format) : Option Nat := (16 :: (List.range 64).map fun i => 32 * (i + 1)).find? fun width => (if format.base = 2 then binary width else decimal width) = some format
+
+/-- Whether ISO/IEC 60559 has a format with this base, precision and range: an interchange format, or one that extends its basic ones (C23 5.3.5.3.3p24/1, 5.3.5.3.3p24/2, 5.3.5.3.3p24/3). -/
+def isOfIec60559 (format : Format) : Bool :=
+  let isInterchange (of : Nat → Option Format) : Bool := (List.range 33).any fun i => (of (if i = 0 then 16 else 32 * i)).any fun own => { own with hasSubnormals := format.hasSubnormals } = format
+  let extends_ (precision : Nat) (greatest : Int) : Bool := precision ≤ format.precision && greatest ≤ format.greatest && format.least ≤ 3 - greatest
+  (format.base = 2 && (isInterchange binary || extends_ 32 1024 || extends_ 64 16384 || extends_ 128 65536)) || (format.base = 10 && (isInterchange decimal || extends_ 22 6145 || extends_ 40 24577))
+
 end Format
 
-/-- A value of a floating type: a number, or one of the other values that a type can have (C23 5.3.5.3.3p8). -/
+/-- A value of a floating type: a number, or one of the other values that a type can have (C23 5.3.5.3.3p8/1, 5.3.5.3.3p8/2, 7.12.4.8p2/2, 7.12.4.8p2/3, 7.12.12.1p2/2). -/
 inductive Number where
-  /-- ± coefficient · base ^ quantum. Zeros have signs. In a binary format each number has one form, and in a decimal one these with the same value are distinguishable (C23 5.3.5.3.4p9). -/
+  /-- ± coefficient · base ^ quantum. Zeros have signs. In a binary format each number has one form, and in a decimal one these with the same value are distinguishable (C23 5.3.5.3.4p9/1, 5.3.5.3.4p9/2, 5.3.5.3.4p8/1 to 5.3.5.3.4p8/5). -/
   | finite (isNegative : Bool) (coefficient : Nat) (quantum : Int)
   | infinity (isNegative : Bool)
-  /-- No number (C23 5.3.5.3.3p10). -/
+  /-- No number (C23 5.3.5.3.3p10/1). -/
   | nan (isNegative isSignaling : Bool) (payload : Nat)
 deriving DecidableEq, Repr, Inhabited, Hashable
 
@@ -85,8 +95,19 @@ structure Exceptions where
   inexact : Bool := false
 deriving DecidableEq, Repr, Inhabited, Hashable
 
+/-- What two operations raise together. -/
 def Exceptions.union (a b : Exceptions) : Exceptions :=
   ⟨a.invalid || b.invalid, a.divideByZero || b.divideByZero, a.overflow || b.overflow, a.underflow || b.underflow, a.inexact || b.inexact⟩
+
+/-- Those of the first one that the second one doesn't have. -/
+def Exceptions.without (a b : Exceptions) : Exceptions :=
+  ⟨a.invalid && !b.invalid, a.divideByZero && !b.divideByZero, a.overflow && !b.overflow, a.underflow && !b.underflow, a.inexact && !b.inexact⟩
+
+/-- All five of them (C23 7.6.1p6). -/
+def Exceptions.all : Exceptions := ⟨true, true, true, true, true⟩
+
+/-- Any of them, by a number below 32. -/
+def Exceptions.ofBits (n : Nat) : Exceptions := ⟨n.testBit 0, n.testBit 1, n.testBit 2, n.testBit 3, n.testBit 4⟩
 
 /-- What an operation takes from its surroundings beside its operands. -/
 structure Mode where
@@ -117,45 +138,53 @@ deriving Repr, Inhabited
 
 namespace Number
 
+/-- Whether it is a NaN of either kind (C23 5.3.5.3.3p7). -/
 def isNan : Number → Bool
   | .nan .. => true
   | _ => false
 
+/-- Whether it is a signaling NaN (C23 5.3.5.3.3p7). -/
 def isSignaling : Number → Bool
   | .nan _ isSignaling _ => isSignaling
   | _ => false
 
+/-- Whether it is an infinity. -/
 def isInfinite : Number → Bool
   | .infinity _ => true
   | _ => false
 
+/-- Whether it is a number, and neither an infinity nor a NaN. -/
 def isFinite : Number → Bool
   | .finite .. => true
   | _ => false
 
+/-- C23 5.3.5.3.3p7 -/
 def isZero : Number → Bool
   | .finite _ 0 _ => true
   | _ => false
 
-/-- The sign, which zeros and NaNs have too. -/
+/-- The sign, which zeros and NaNs have too (C23 5.3.5.3.3p12). -/
 def isNegative : Number → Bool
   | .finite own _ _ | .infinity own | .nan own _ _ => own
 
+/-- C23 5.3.5.3.4p11/21 -/
 def negate : Number → Number
   | .finite own c q => .finite (!own) c q
   | .infinity own => .infinity (!own)
   | .nan own s p => .nan (!own) s p
 
+/-- The same with this sign. -/
 def withSign (isNegative : Bool) : Number → Number
   | .finite _ c q => .finite isNegative c q
   | .infinity _ => .infinity isNegative
   | .nan _ s p => .nan isNegative s p
 
-/-- The same NaN, quiet. -/
+/-- The same NaN, quiet (C23 5.3.5.3.3p10/2). -/
 def quiet : Number → Number
   | .nan own _ payload => .nan own false payload
   | own => own
 
+/-- A zero of a format. A decimal one has the quantum exponent 0. -/
 def zero (format : Format) (isNegative : Bool := false) : Number :=
   .finite isNegative 0 (if format.base = 2 then format.leastQuantum else 0)
 
@@ -174,7 +203,7 @@ def Direction.isAway (direction : Direction) (isNegative isOdd isLost : Bool) (h
     | .upward => !isNegative
     | .downward => isNegative
 
-/-- What a result becomes that is too great (C23 7.12.2p6): infinity, or the greatest finite number where the direction doesn't go that way. -/
+/-- What a result becomes that is too great: infinity, or the greatest finite number where the direction doesn't go that way (C23 7.12.2p5/3). -/
 def Direction.overflowed (direction : Direction) (format : Format) (isNegative : Bool) : Number :=
   match direction, isNegative with
   | .towardZero, _ | .upward, true | .downward, false => .greatest format isNegative
@@ -192,7 +221,7 @@ def roundTo (base : Nat) (direction : Direction) (own : Exact) (quantum : Int) :
       | other => other
     (if direction.isAway own.isNegative (kept % 2 == 1) isLost half then kept + 1 else kept, isLost)
 
-/-- The form of an exact decimal number whose quantum is as near as possible to the preferred one (C23 5.3.5.3.4p9/5). -/
+/-- The form of an exact decimal number whose quantum is as near as possible to the preferred one (C23 5.3.5.3.4p9/5, 5.3.5.3.4p9/3). -/
 def preferred (format : Format) (wanted : Int) (coefficient : Nat) (quantum : Int) : Nat × Int :=
   let rec up (fuel c : Nat) (q : Int) : Nat × Int :=
     match fuel with
@@ -207,7 +236,7 @@ def preferred (format : Format) (wanted : Int) (coefficient : Nat) (quantum : In
   else if quantum < wanted then up (format.precision + 1) coefficient quantum
   else down (format.precision + 1) coefficient quantum
 
-/-- A result in a format: the exact one, rounded once. `wanted` is the preferred quantum of a decimal result. -/
+/-- A result in a format: the exact one, rounded once. `wanted` is the preferred quantum of a decimal result (C23 3.12p1/2, 5.3.5.3.3p16/5, 7.12.2p5/1, 7.12.2p6/1, 7.12.2p6/2, F.10.1p8). -/
 def round (format : Format) (mode : Mode) (wanted : Int) (own : Exact) : Number × Exceptions :=
   let length := digits format.base own.coefficient
   if own.coefficient = 0 && !own.hasMore then
@@ -244,13 +273,14 @@ def round (format : Format) (mode : Mode) (wanted : Int) (own : Exact) : Number 
         let (c, q) := preferred format wanted coefficient quantum
         (.finite own.isNegative c q, flags)
 
-/-- The NaN that comes out of an operation: that of its first operand that is one, quiet, or a new one. An operand that signals raises invalid (C23 F.2.2p6). -/
+/-- The NaN that comes out of an operation: that of its first operand that is one, quiet, or a new one. An operand that signals raises invalid (C23 F.2.2p6, 5.3.5.3.3p10/2, F.2.2p4). -/
 def propagate (mode : Mode) (operands : List Number) : Number × Exceptions :=
   let flags : Exceptions := { invalid := operands.any (·.isSignaling) }
   match operands.find? (·.isNan) with
   | some own => (own.quiet, flags)
   | none => (.nan mode.isNanNegative false 0, { flags with invalid := true })
 
+/-- What an operation gives that has no result: a quiet NaN and the exception “invalid”. -/
 def invalid (mode : Mode) : Number × Exceptions := propagate mode []
 
 /-- The exact sum of two finite numbers, with a sign where it is zero: that of both, or the one that the direction gives (C23 F.9.3p2/10). -/
@@ -263,6 +293,7 @@ def exactSum (base : Nat) (direction : Direction) (a b : Exact) : Exact :=
   if sum = 0 then ⟨if a.isNegative = b.isNegative then a.isNegative else direction = .downward, 0, least, false⟩
   else ⟨sum < 0, sum.natAbs, least, false⟩
 
+/-- C23 5.3.5.3.4p11/9, 5.3.5.3.4p11/10 -/
 def add (format : Format) (mode : Mode) (x y : Number) : Number × Exceptions :=
   match x, y with
   | .finite s c q, .finite s' c' q' => round format mode (min q q') (exactSum format.base mode.direction ⟨s, c, q, false⟩ ⟨s', c', q', false⟩)
@@ -271,9 +302,11 @@ def add (format : Format) (mode : Mode) (x y : Number) : Number × Exceptions :=
   | .finite .., .infinity _ => (y, {})
   | _, _ => propagate mode [x, y]
 
+/-- A difference, as the sum with the other sign. -/
 def subtract (format : Format) (mode : Mode) (x y : Number) : Number × Exceptions :=
   if y.isNan then propagate mode [x, y] else add format mode x y.negate
 
+/-- C23 5.3.5.3.4p11/11 -/
 def multiply (format : Format) (mode : Mode) (x y : Number) : Number × Exceptions :=
   let sign := x.isNegative != y.isNegative
   match x, y with
@@ -282,10 +315,12 @@ def multiply (format : Format) (mode : Mode) (x y : Number) : Number × Exceptio
   | .infinity _, .infinity _ => (.infinity sign, {})
   | _, _ => propagate mode [x, y]
 
-/-- x times y plus z, rounded once (C23 7.12.14.1p2). -/
+/-- Whether a product is that of an infinity and a zero, and the summand a NaN, so that ISO/IEC 60559 leaves open whether the whole is invalid (C23 F.10.11.1p1/2). -/
+def isOpenProduct (x y z : Number) : Bool := z.isNan && ((x.isInfinite && y.isZero) || (x.isZero && y.isInfinite))
+
+/-- x times y plus z, rounded once (C23 7.12.14.1p2, 5.3.5.3.4p11/14, F.10.11.1p1/1, F.10.11.1p1/3, F.10.11.1p1/4). -/
 def fusedMultiplyAdd (format : Format) (mode : Mode) (x y z : Number) : Number × Exceptions :=
   if x.isNan || y.isNan || z.isNan then
-    -- Of an infinity times zero plus a NaN ISO/IEC 60559 leaves open whether it is invalid, as does C23 F.10.10.1p1.
     propagate mode [x, y, z]
   else
     let sign := x.isNegative != y.isNegative
@@ -305,6 +340,7 @@ def exactQuotient (base precision : Nat) (isNegative : Bool) (a b : Nat) (expone
   let scaled := a * base ^ more
   ⟨isNegative, scaled / b, exponent - more, scaled % b != 0⟩
 
+/-- C23 5.3.5.3.4p11/12 -/
 def divide (format : Format) (mode : Mode) (x y : Number) : Number × Exceptions :=
   let sign := x.isNegative != y.isNegative
   match x, y with
@@ -330,6 +366,7 @@ def rootOf (n : Nat) : Nat :=
   let bits := Nat.log2 n + 1
   go (bits + 2) 0 (2 ^ (bits / 2 + 1))
 
+/-- C23 5.3.5.3.4p11/13, F.10.5.10p1/1 to F.10.5.10p1/3, F.10.5.10p2 -/
 def squareRoot (format : Format) (mode : Mode) (x : Number) : Number × Exceptions :=
   match x with
   | .finite s c q =>
@@ -346,7 +383,7 @@ def squareRoot (format : Format) (mode : Mode) (x : Number) : Number × Exceptio
   | .infinity s => if s then invalid mode else (x, {})
   | .nan .. => propagate mode [x]
 
-/-- Which of two numbers is the less one; none where one is a NaN (C23 7.12.18.1p1/3). -/
+/-- Which of two numbers is the less one; none where one is a NaN (C23 7.12.18.1p1/3, 6.5.9p4/2, 6.5.10p5/2, 7.12.18.1p1/1, 7.12.18.1p1/2, 7.12.18.1p1/4). -/
 def compareNumbers (base : Nat) (x y : Number) : Option Ordering :=
   match x, y with
   | .nan .., _ | _, .nan .. => none
@@ -373,7 +410,7 @@ def ofFraction (base precision : Nat) (isNegative : Bool) (numerator denominator
     let scaled := numerator * base ^ more
     ⟨isNegative, scaled / denominator, -more, scaled % denominator != 0⟩
 
-/-- A number of one format in another one (C23 6.3.2.5, F.3p18). -/
+/-- A number of one format in another one (C23 6.3.2.5, F.3p18, 5.3.5.3.4p11/16 to 5.3.5.3.4p11/18, 6.3.2.5p1, 6.3.2.5p3, F.3p1/42, F.3p15/1, F.3p15/2). -/
 def convert (from_ to : Format) (mode : Mode) (x : Number) : Number × Exceptions :=
   match x with
   | .finite s c q =>
@@ -385,7 +422,7 @@ def convert (from_ to : Format) (mode : Mode) (x : Number) : Number × Exception
   | .infinity _ => (x, {})
   | .nan .. => propagate mode [x]
 
-/-- C23 6.3.2.4p3, 6.3.2.4p4 -/
+/-- C23 6.3.2.4p3, 6.3.2.4p4/1, 6.3.2.4p4/2, 5.3.5.3.4p11/15 -/
 def ofInteger (format : Format) (mode : Mode) (n : Int) : Number × Exceptions :=
   round format mode 0 ⟨n < 0, n.natAbs, 0, false⟩
 
@@ -395,7 +432,7 @@ def toInteger (base : Nat) (direction : Direction) (isNegative : Bool) (c : Nat)
   let whole : Int := whole * base ^ q.toNat
   (if isNegative then -whole else whole, isInexact)
 
-/-- An integral value in the same format (C23 7.12.10). -/
+/-- An integral value in the same format (C23 7.12.10, 5.3.5.3.4p11/1). -/
 def toIntegral (format : Format) (mode : Mode) (direction : Direction) (x : Number) : Number × Bool × Exceptions :=
   match x with
   | .finite s c q =>
@@ -409,7 +446,7 @@ def toIntegral (format : Format) (mode : Mode) (direction : Direction) (x : Numb
     let (own, flags) := propagate mode [x]
     (own, false, flags)
 
-/-- x − n·y for a whole number n, which is the one nearest to x/y and even where two are, or x/y without what is behind its point; and n. -/
+/-- x − n·y for a whole number n, which is the one nearest to x/y and even where two are, or x/y without what is behind its point; and n (C23 5.3.5.3.4p11/3, 5.3.5.3.4p11/27). -/
 def remainder (format : Format) (mode : Mode) (isNearest : Bool) (x y : Number) : Number × Int × Exceptions :=
   match x, y with
   | .finite s c q, .finite s' c' q' =>
@@ -433,7 +470,7 @@ def remainder (format : Format) (mode : Mode) (isNearest : Bool) (x y : Number) 
     let (own, flags) := propagate mode [x, y]
     (own, 0, flags)
 
-/-- The least number of a format that is greater (C23 7.12.12.5p2). -/
+/-- The least number of a format that is greater (C23 7.12.12.5p2, 5.3.5.3.4p11/2). -/
 def nextUp (format : Format) (x : Number) : Number :=
   match x with
   | .nan .. => x.quiet
@@ -452,7 +489,22 @@ def nextUp (format : Format) (x : Number) : Number :=
         if q = format.greatestQuantum then .infinity false else .finite false (format.base ^ (format.precision - 1)) (q + 1)
       else .finite false (c + 1) q
 
+/-- The next number below this one, by the one above with the other signs. -/
 def nextDown (format : Format) (x : Number) : Number :=
   if x.isNan then x.quiet else (nextUp format x.negate).negate
+
+/-- What was wrong with an argument, by which an implementation says so (C23 7.12.2p2, 7.12.2p3). That a result is too great or too small its exceptions say. -/
+inductive Trouble where
+  | none
+  | domain
+  | pole
+deriving DecidableEq, Repr, Inhabited
+
+/-- What a function of <math.h> gives: a number, the exceptions, and which kind of error that is (C23 7.12.2). -/
+structure Answer where
+  value : Number
+  flags : Exceptions := {}
+  trouble : Trouble := .none
+deriving DecidableEq, Repr, Inhabited
 
 end IsoC.Floating

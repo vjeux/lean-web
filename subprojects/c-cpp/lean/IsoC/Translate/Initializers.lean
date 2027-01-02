@@ -19,7 +19,7 @@ structure Current where
   offset : Nat
   next : Nat := 0
 
-/-- One initializer of a list, and its designators. -/
+/-- One initializer of a list, and its designators (C23 6.7.11p1/3). -/
 structure Item where
   designators : List (Tree Rule)
   own : Tree Rule
@@ -33,7 +33,7 @@ def literalIn : Tree Rule → Option Nat
   | .node _ _ [inner] => literalIn inner
   | _ => none
 
-/-- The members of a structure or a union that take part in an initialization: those with a name, and the anonymous ones (C23 6.7.11p10), but for an array without a length at the end, which is no part of what is initialized. -/
+/-- The members of a structure or a union that take part in an initialization: those with a name, and the anonymous ones (C23 6.7.11p10/1), but for an array without a length at the end, which is no part of what is initialized. -/
 def membersToFill (number : Nat) : Translate (List Placed) := do
   let (profile, tags) := (← profile, ← tags)
   let some layout := layout? profile tags number | refuse "6.7.11" 4
@@ -57,7 +57,7 @@ def partAt (own : Current) (number : Nat) : Translate (Option Part) := do
     return members[number]?.map fun one => { offset := own.offset + one.offset, bits := one.member.bits, type := one.member.type.qualify own.type.qualifiers }
   | _ => return none
 
-/-- Where a designator leads from an object: the objects that are passed, the innermost one first, and the part (C23 6.7.11p7, 6.7.11p8). -/
+/-- Where a designator leads from an object: the objects that are passed, the innermost one first, and the part (C23 6.7.11p7/1 to 6.7.11p7/4, 6.7.11p8/1 to 6.7.11p8/3, 6.7.11p3). -/
 def designated (parts : Parts) (own : Current) (designator : Tree Rule) : Translate (List Current × Part) := do
   match designator with
   | .node .designator 0 [_, index, _] =>
@@ -90,7 +90,7 @@ where
             if let some (passed, found) ← throughMembers fuel { type := part.type, offset := part.offset } inner name then return some (passed ++ [here], found)
       return none
 
-/-- The elements of a string literal for an array, when it can have them (C23 6.7.11p15, 6.7.11p16): its type with a length, and the bytes, so many as there is room for. -/
+/-- The elements of a string literal for an array, when it can have them (C23 6.7.11p15/1, 6.7.11p15/2, 6.7.11p16/1, 6.7.11p16/2, 6.7.11p3): its type with a length, and the bytes, so many as there is room for. -/
 def fromLiteral (type : Ty) (token : Nat) : Translate (Option (Ty × Typed)) := do
   let .array element length := type | return none
   let .integer own := element.unqualified | return none
@@ -98,7 +98,7 @@ def fromLiteral (type : Ty) (token : Nat) : Translate (Option (Ty × Typed)) := 
   let text ← tokenAt token
   let (units, unit, encoding) ← exactly (stringLiteral profile (text.text :: text.more))
   let isNarrow := encoding = .ordinary || encoding = .utf8
-  if !(if isNarrow then own.isCharacter else own = unit) then refuse "6.7.11" 17
+  if !(if isNarrow then own.isCharacter else own = unit) then undefined "6.7.11" 17
   let count ← match length with
     | .known count => if count < units.length - 1 then refuse "6.7.11" 3 else pure count
     | .unknown => pure units.length
@@ -129,7 +129,7 @@ def initialValue (type : Ty) (typed : Typed) : Translate Typed := do
   return if typed.known.isConstant && !value.known.isConstant then { value with known := { value.known with isExtended := true } } else value
 
 /-- All initializers of a list in braces, for the object that the braces are for. What has no value of its own stays out, and becomes zero (C23 6.7.11p20, 6.7.11p22). The last result is the greatest number of an element behind those that
-have a value, for an array without a length (C23 6.7.11p23). -/
+have a value, for an array without a length (C23 6.7.11p23, 6.7.11p18/3, 6.7.11p18/4, 6.7.11p19/1 to 6.7.11p19/3, 6.7.11p21/1, 6.7.11p3). -/
 def fill (parts : Parts) (whole : Current) (fuel : Nat) (items : List Item) (path : List Current) (found : List (Part × Typed)) (most : Nat) : Translate (List (Part × Typed) × Nat) := do
   match fuel, items with
   | 0, _ => unsupported "6.7.11" 21
@@ -197,7 +197,7 @@ where
       | _ => false
     | _ => false
 
-/-- C23 6.7.11 -/
+/-- C23 6.7.11, 6.7.11p2, 6.7.11p4/1, 6.7.11p4/2, 6.7.11p12/1, 6.7.11p14/2, 6.7.11p23/1, 6.7.11p23/2 -/
 def initializerOf (parts : Parts) (type : Ty) (tree : Tree Rule) : Translate Initial := do
   let list (braces : Tree Rule) : List Item := match braces with
     | .node .bracedInitializer _ (_ :: list :: _) => items list
@@ -229,7 +229,7 @@ def initializerOf (parts : Parts) (type : Ty) (tree : Tree Rule) : Translate Ini
       | [{ designators := [], own := .node .initializer 0 [own], .. }] =>
         let value ← initialValue type (← valueOf (← parts.expression own))
         return { type, parts := [{ offset := 0, type }], values := [value] }
-      | _ => refuse "6.7.11" 12
+      | _ => undefined "6.7.11" 12
     let whole : Current := { type, offset := 0 }
     let (found, most) ← fill parts whole (2 ^ 30) list [whole] [] 0
     let type : Ty := match type with
@@ -245,7 +245,7 @@ def initializerOf (parts : Parts) (type : Ty) (tree : Tree Rule) : Translate Ini
     if type.isScalar then return { type, parts := [{ offset := 0, type }], values := [← initialValue type value] }
     -- C23 6.7.11p14/1, 6.7.11p17
     if type.isRecord && value.type.isRecord && (← tags).compatibleUnqualified type value.type then return { type, parts := [{ offset := 0, type }], values := [{ value with type := type.nonAtomic }] }
-    refuse "6.7.11" (if type.isArray then 17 else 14)
+    undefined "6.7.11" (if type.isArray then 17 else 14)
 where
   items : Tree Rule → List Item
     | .node .initializerList 0 [designation, own] => [{ designators := designators designation, own }]

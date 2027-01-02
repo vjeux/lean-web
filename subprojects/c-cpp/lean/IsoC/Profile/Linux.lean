@@ -12,7 +12,7 @@ namespace IsoC
 
 namespace Profile
 
-/-- A number that fits into a signed type of some width, as its lowest bits say (GCC, Integers: it is reduced modulo 2^N, and no signal is raised). -/
+/-- A number that fits into a signed type of some width, as its lowest bits say (GCC, Integers: it is reduced modulo 2^N, and no signal is raised) (C23 6.3.2.3p3). -/
 def wrapped (width : Nat) (n : Int) : Int :=
   let rest := n % 2 ^ width
   if 2 ^ (width - 1) ≤ rest then rest - 2 ^ width else rest
@@ -27,7 +27,8 @@ def gccCharacters : CharacterProfile where
   -- The last one.
   severalWide all := all.getLastD 0
   longest := 16
-  keepsWhiteSpace := false
+  -- From a run: a directive can't have a vertical tab in it.
+  keepsWhiteSpace := true
 
 /-- GCC, its pages on integers and on bit-fields; the ABI for `_BitInt`. -/
 def gccIntegers : IntegerProfile where
@@ -56,6 +57,8 @@ def gccFloating : FloatingProfile where
   contracts := false
   isContractOn := false
   isAccessOn := false
+  -- From a run on a processor that has it.
+  fast := ["FMA", "FMAF"]
 
 def gccStorage : StorageProfile where
   -- GCC, its page on bit-fields: every integer type.
@@ -77,6 +80,16 @@ def gccTranslation : TranslationProfile where
       [if folder = "" then name else folder ++ "/" ++ name]
   depth := 200
   macros := linuxMacros
+  -- From runs: the strings can have any qualifiers, and so can the pointers to them; a third parameter of the same kind has the environment; there can be the first one alone, and no result.
+  startsWith tags result all :=
+    let isStrings (type : Ty) : Bool := match type.unqualified with
+      | .pointer inner => match inner.unqualified with
+        | .pointer to => to.unqualified = .char
+        | _ => false
+      | _ => false
+    (result.isVoid || tags.compatible result .int) && match all with
+    | count :: more => tags.compatibleUnqualified count .int && more.length ≤ 2 && more.all isStrings
+    | [] => true
   -- The GNU C Library, Feature Test Macros.
   definable := ["_ISOC99_SOURCE", "_ISOC11_SOURCE", "_ISOC23_SOURCE", "_POSIX_SOURCE", "_POSIX_C_SOURCE", "_XOPEN_SOURCE", "_XOPEN_SOURCE_EXTENDED", "_LARGEFILE_SOURCE", "_LARGEFILE64_SOURCE", "_FILE_OFFSET_BITS", "_TIME_BITS", "_DEFAULT_SOURCE",
     "_ATFILE_SOURCE", "_GNU_SOURCE", "_FORTIFY_SOURCE", "_REENTRANT", "_THREAD_SAFE", "_DYNAMIC_STACK_SIZE_SOURCE"]
@@ -163,6 +176,7 @@ def glibc : LibraryProfile where
   native := "C.UTF-8"
   errors := linuxErrors
 
+/-- GCC 15 on x86-64 Linux with glibc. -/
 def gcc : Profile where
   name := "gcc 14.4, x86-64 Linux"
   characters := gccCharacters
@@ -176,6 +190,7 @@ end Profile
 
 /-- Files for a translation, with our headers beside them. -/
 def Surroundings.with (profile : Profile) (files : String → Option (List UInt8)) : Surroundings where
+  isForeign name := name.startsWith "<" && name.endsWith ">" && (files name).isSome && (Headers.text profile ((name.drop 1).dropEnd 1).toString).isSome
   contents name :=
     match files name with
     | some own => some own

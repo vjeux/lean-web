@@ -12,11 +12,13 @@ namespace IsoC
 open Floating (Number Mode Exceptions Format)
 
 inductive Unary where
+  /-- C23 3.4p1/2 -/
   | negate
   | complement
   | not
 deriving DecidableEq, Repr, Inhabited, Hashable
 
+/-- The operators with two operands that compute a value (C23 6.5.6 to 6.5.13). -/
 inductive Binary where
   | multiply
   | divide
@@ -41,11 +43,12 @@ def Binary.isComparison : Binary → Bool
   | .less | .greater | .lessEqual | .greaterEqual | .equal | .unequal => true
   | _ => false
 
+/-- Whether it is one of those whose operands are promoted each by itself (C23 6.5.8p3). -/
 def Binary.isShift : Binary → Bool
   | .shiftLeft | .shiftRight => true
   | _ => false
 
-/-- What an operator finds of the order of its operands; none where one of them is a NaN, which is unequal to everything. -/
+/-- What an operator finds of the order of its operands; none where one of them is a NaN, which is unequal to everything (C23 6.5.9p7/1, 6.5.10p4/1, 6.5.10p4/2, 6.5.10p4/4). -/
 def Binary.holds : Binary → Option Ordering → Bool
   | .less, order => order = some .lt
   | .greater, order => order = some .gt
@@ -55,10 +58,10 @@ def Binary.holds : Binary → Option Ordering → Bool
   | .unequal, order => order ≠ some .eq
   | _, _ => false
 
-/-- C23 6.3.3.3p3 -/
+/-- C23 6.3.3.3p3/2 -/
 def nullPointer (profile : Profile) : Value := .pointer { address := profile.storage.null }
 
-/-- The value of an object of a type after default initialization (C23 6.7.11p11): zero, a null pointer, or bytes that are all zero. -/
+/-- The value of an object of a type after default initialization (C23 6.7.11p11/2 to 6.7.11p11/5, 6.7.11p11/7): zero, a null pointer, or bytes that are all zero. -/
 def zeroValue (profile : Profile) (tags : Tags) (type : Ty) : Value :=
   match type.nonAtomic with
   | .floating own => .floating (.zero (profile.format own))
@@ -72,6 +75,7 @@ def zeroValue (profile : Profile) (tags : Tags) (type : Ty) : Value :=
 /-- A value with the exceptions that were raised for it. -/
 abbrev Computed := Except Stop (Value × Exceptions)
 
+/-- 1 or 0 of type `int`, as relations and logical operators give it (C23 6.5.9p7, 6.5.10p4). -/
 def truthValue (holds : Bool) : Value := .integer (if holds then 1 else 0)
 
 /-- An integer that is the result of an operation: modulo 2^N for an unsigned type (C23 6.2.5p11/3), and nothing at all where a signed type can't represent it (C23 6.5.1p5). -/
@@ -80,13 +84,13 @@ def integerResult (profile : Profile) (type : IntegerType) (n : Int) : Except St
   else if profile.integers.isSigned type then undefined "6.5.1" 5
   else .ok (n % 2 ^ profile.integers.width type)
 
-/-- The bits of an integer as a number without a sign, and back. -/
+/-- The bits of an integer as a number without a sign, and back: those of two's complement, as operators for bits see them (C23 6.5.1p4/2, 6.5.11p4, 6.5.12p4, 6.5.13p4). -/
 def bitwise (profile : Profile) (type : IntegerType) (own : Nat → Nat → Nat) (x y : Int) : Int :=
   let width := profile.integers.width type
   let result := own (x % 2 ^ width).toNat (y % 2 ^ width).toNat % 2 ^ width
   if profile.integers.isSigned type && 2 ^ (width - 1) ≤ result then (result : Int) - 2 ^ width else result
 
-/-- C23 6.5.6 to 6.5.13 for integers of the same type; the operands of a shift can have two. -/
+/-- C23 6.5.6 to 6.5.13, 6.5.6p5, 6.5.6p6/1, 6.5.6p7/1, 6.5.7p6, 6.5.7p7, 6.5.8p3/3, 6.5.8p4/1 to 6.5.8p4/3, 6.5.8p5/1, 6.5.8p5/2 for integers of the same type; the operands of a shift can have two. -/
 def integerBinary (profile : Profile) (operator : Binary) (type : IntegerType) (x y : Int) : Except Stop Int := do
   let width := profile.integers.width type
   match operator with
@@ -121,8 +125,29 @@ def Profile.operand (profile : Profile) (format : Format) (x : Number) : Number 
   | .finite s c _ => if profile.floating.flushesSubnormals && c ≠ 0 && Floating.digits format.base c < format.precision && format.base = 2 then .zero format s else x
   | _ => x
 
-/-- C23 6.5.6, 6.5.7, 6.5.9 and 6.5.10 for two numbers of the same floating type, as ISO/IEC 60559 has them (C23 F.3p1/33 to F.3p1/36). Without Annex F a division by zero, and a result that can't be represented, have no
-meaning (C23 6.5.6p6/2, 6.5.1p5). -/
+/-- A result that was rounded, and the numbers next to it, as far as an implementation can miss it (C23 5.3.5.3.3p20/1): it says that by so many units in the last place, and a question says by how many. An exact one is never missed. -/
+def near (format : Format) (units : Nat) (own : Number × Exceptions) : Open (Number × Exceptions) := do
+  if units = 0 || !own.2.inexact then return own
+  let distance ← ask "5.3.5.3.3" 20 (2 * units + 1)
+  return ((List.range ((distance + 1) / 2)).foldl (fun x _ => if distance % 2 = 1 then Floating.nextUp format x else Floating.nextDown format x) own.1, own.2)
+
+/-- The same for what an operation has computed in a type, and for a conversion to one. -/
+def nearOf (profile : Profile) (units : Nat) (type : Ty) (own : Value × Exceptions) : Open (Value × Exceptions) := do
+  let some real := type.correspondingReal | return own
+  -- The types of ISO/IEC 60559 have none of this (C23 H.4.2p2/2, H.6p2).
+  if !real.isStandard then return own
+  let format := profile.format real
+  match own.1 with
+  | .floating x => return ← (fun (x, flags) => (.floating x, flags)) <$> near format units (x, own.2)
+  | .imaginary x => return ← (fun (x, flags) => (.imaginary x, flags)) <$> near format units (x, own.2)
+  | .complex x y =>
+    let (x, _) ← near format units (x, own.2)
+    let (y, _) ← near format units (y, own.2)
+    return (.complex x y, own.2)
+  | _ => return own
+
+/-- C23 6.5.6, 6.5.7, 6.5.9 and 6.5.10 for two numbers of the same floating type, as ISO/IEC 60559 has them (C23 F.3p1/33 to F.3p1/36). Without Annex F a division by zero, and a result that can't be represented, have no meaning (C23
+6.5.6p6/2, 6.5.1p5, 6.5.1p9, F.3p1/52, F.3p1/53, F.3p1/55 to F.3p1/58, F.3p1/60 to F.3p1/63, F.9.4p1/1, F.9.4p1/2, 5.3.5.3.4p11/8). -/
 def floatingBinary (profile : Profile) (direction : Floating.Direction) (operator : Binary) (type : FloatingType) (x y : Number) : Computed := do
   let format := profile.format type
   let mode := profile.mode direction
@@ -149,7 +174,8 @@ def partsOf : Value → Option (Number × Number)
   | .complex re im => some (re, im)
   | _ => none
 
-/-- C23 6.5.6, 6.5.7 and 6.5.10 for two complex numbers, as the usual formulas say, with the properties that C23 G.5.2p4 asks for: an infinite factor or dividend gives an infinity, and an infinite divisor a zero. -/
+/-- C23 6.5.6, 6.5.7 and 6.5.10 for two complex numbers, as the usual formulas say, with the properties that C23 G.5.2p4/1 to G.5.2p4/5 asks for: an infinite factor or dividend gives an infinity, and an infinite divisor a zero (C23
+6.5.10p5/3). -/
 def complexBinary (profile : Profile) (direction : Floating.Direction) (operator : Binary) (type : FloatingType) (x y : Number × Number) : Computed := do
   let format := profile.format type
   let mode := profile.mode direction
@@ -210,7 +236,9 @@ where
     let infinite (x : Number) : Number := (Floating.multiply format mode (.infinity false) x).1
     if c.isZero && d.isZero then
       if a.isNan && b.isNan then return (.complex a b, {})
-      return (.complex (times (.infinity c.isNegative) a) (times (.infinity c.isNegative) b), { divideByZero := true })
+      -- As 1/0 for a part that is a number, and as 0/0 for one that is zero (C23 G.5.2p5).
+      let ofPart (x : Number) : Exceptions := { divideByZero := x.isFinite && !x.isZero, invalid := x.isZero || x.isSignaling }
+      return (.complex (times (.infinity c.isNegative) a) (times (.infinity c.isNegative) b), (ofPart a).union (ofPart b))
     if isInfinite x && isFinite y then
       let (a, b) := (boxed a, boxed b)
       let (re, _) := Floating.add format mode (times a c) (times b d)
@@ -239,8 +267,8 @@ where
       let (nan, flags) := Floating.propagate mode [a, b, c, d]
       return (.complex nan nan, flags)
 
-/-- The same where the operands are of different domains, or both imaginary: by the formulas of Tables G.1, G.2 and G.3, which take a part that isn't there as none and not as zero (C23 G.5.2p2, G.5.2p3, G.5.3p2). Two numbers from
-different domains are equal where they are as complex ones (C23 6.5.10p5/4). -/
+/-- The same where the operands are of different domains, or both imaginary: by the formulas of Tables G.1, G.2 and G.3, which take a part that isn't there as none and not as zero (C23 G.5.2p2/1 to G.5.2p2/4, G.5.2p3/1 to G.5.2p3/4,
+G.5.3p2/1 to G.5.3p2/3). Two numbers from different domains are equal where they are as complex ones (C23 6.5.10p5/4). -/
 def mixedBinary (profile : Profile) (direction : Floating.Direction) (operator : Binary) (type : FloatingType) (x y : Value) : Computed := do
   let format := profile.format type
   let mode := profile.mode direction
@@ -312,7 +340,7 @@ def binaryValue (profile : Profile) (tags : Tags) (direction : Floating.Directio
     | none => unsupported "6.5.1" 4
   | _, _ => unsupported "6.5.1" 4
 
-/-- C23 6.5.4.4, for an operand that is promoted. The sign of a number changes without any exception (C23 F.3p11). -/
+/-- C23 6.5.4.4, for an operand that is promoted. The sign of a number changes without any exception (C23 F.3p11, 6.5.4.4p3/1, 6.5.4.4p3/2, 6.5.4.4p4/1 to 6.5.4.4p4/3, F.3p1/49, F.3p5, H.3p6/4, 5.3.5.3.3p28/5, 5.3.5.3.4p3/4). -/
 def unaryValue (profile : Profile) (tags : Tags) (operator : Unary) (type : Ty) (x : Value) : Except Stop Value := do
   match operator, x with
   | .negate, .integer n =>
@@ -336,17 +364,20 @@ def isTrue (profile : Profile) : Value → Bool
   | .pointer own => !(own.origin = .none && own.address = profile.storage.null)
   | _ => false
 
-/-- The number that a floating one is when what is behind its point is discarded, in an integer type (C23 6.3.2.4p1, 6.3.2.4p2). Where that can't represent it, or it is no number, Annex F has an exception and a value that nobody
-knows (C23 F.4p1), and without it nothing is defined. -/
+/-- A floating-point number in an integer type, with its exceptions, by the four sentences of C23 F.4. To `bool` it is compared with 0, and only a NaN that signals is heard (C23 F.4p1/1). An infinity, a NaN and a number whose integral part
+the type can't represent raise “invalid”, and nobody knows the value (C23 F.4p1/2); without Annex F that is undefined (C23 6.3.2.4p1/2). Every other number loses what is behind its point (C23 F.4p1/3, 6.3.2.4p1/1, 6.3.2.4p2/1, 6.3.2.4p2/2).
+“Inexact” says here that there was something: whether it is raised is unspecified, and `Machine.convert` asks for it (C23 F.4p1/4, H.4.2p1/1, H.4.2p1/2). -/
 def floatingToInteger (profile : Profile) (type : IntegerType) (isDecimal : Bool) (base : Nat) (x : Number) : Except Stop (Option Int × Exceptions) := do
-  match x with
-  | .finite s c q =>
-    let (n, isInexact) := Floating.toInteger base .towardZero s c q
-    if profile.integers.represents type n then return (some n, { inexact := isInexact })
-  | _ => pure ()
-  if profile.floating.isIec60559 || isDecimal then return (none, { invalid := true }) else undefined "6.3.2.4" 1
+  if type = .bool then return (some (if x.isZero then 0 else 1), { invalid := x.isSignaling })
+  let integral := match x with
+    | .finite s c q => some (Floating.toInteger base .towardZero s c q)
+    | _ => none
+  match integral.filter fun (n, _) => profile.integers.represents type n with
+  | some (n, hasFraction) => return (some n, { inexact := hasFraction })
+  | none => if profile.floating.isIec60559 || isDecimal then return (none, { invalid := true }) else undefined "6.3.2.4" 1
 
-/-- A value of an arithmetic type in another one (C23 6.3.2.2 to 6.3.2.7, G.4). None where nobody knows which value it is. -/
+/-- A value of an arithmetic type in another one (C23 6.3.2.2 to 6.3.2.7, G.4). None where nobody knows which value it is (C23 6.3.1p2, 6.3.2.4p3/1, 6.3.2.4p3/3, 6.3.2.6p1, 6.3.2.7p1, 6.3.2.7p2, F.4p1/1, G.4.1p1, G.4.2p1, G.4.2p2, G.4.3p1,
+G.4.3p2, H.4.4p1/2, H.4.2p2/1). -/
 def convertArithmetic (profile : Profile) (tags : Tags) (direction : Floating.Direction) (from_ to : Ty) (x : Value) : Except Stop (Option Value × Exceptions) := do
   let mode := profile.mode direction
   let format (type : Ty) : Format := (type.correspondingReal.map profile.format).getD .binary64
@@ -355,8 +386,11 @@ def convertArithmetic (profile : Profile) (tags : Tags) (direction : Floating.Di
     -- Where a type has no infinity, a value outside of its range has no meaning (C23 6.3.2.5p2/2).
     if !profile.floating.isIec60559 && flags.overflow then undefined "6.3.2.5" 2
     return (some (.floating own), flags)
+  -- To `bool`, or to an enumeration for which that is the type (C23 6.3.2.2p1).
+  if !to.isFloating && tags.integer to.nonAtomic = some .bool then
+    let isSignaling := match x with | .floating x | .imaginary x => x.isSignaling | .complex x y => x.isSignaling || y.isSignaling | _ => false
+    return (some (truthValue (isTrue profile x)), { invalid := isSignaling })
   match to.nonAtomic, x with
-  | .integer .bool, x => return (some (truthValue (isTrue profile x)), {})
   | .floating _, .integer n =>
     let (own, flags) := Floating.ofInteger (format to) mode n
     if !profile.floating.isIec60559 && flags.overflow then undefined "6.3.2.4" 3

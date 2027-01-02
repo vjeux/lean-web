@@ -13,18 +13,18 @@ namespace IsoC.Library.Encodings
 
 open Floating
 
-/-- An encoding: which format, how wide, and whether three decimal digits are ten bits. -/
+/-- An encoding: which format, how wide, and whether three decimal digits are ten bits (C23 7.12.17.1p1/1, 7.12.17.1p1/3). -/
 structure Encoding where
   format : Format
   width : Nat
   isPacked : Bool := false
 
-/-- The names of the encodings in the names of functions: `f16`, `bind32`, `decd32`. -/
-def binary : List (String × Encoding) := Math.binaryWidths.filterMap fun width => (Format.binary width).map fun format => (s!"f{width}", ({ format, width } : Encoding))
+/-- The names of the encodings in the names of functions: `f16`, `bind32`, `decd32`. Some are for formats that no type has here (C23 H.2.3p2/2, H.2.3p3/2, H.11.4.3.1p1, H.12.4.1p1, H.12.5.1p1). -/
+def binary : List (String × Encoding) := (Math.binaryWidths ++ [160, 192]).filterMap fun width => (Format.binary width).map fun format => (s!"f{width}", ({ format, width } : Encoding))
 def decimal : List (String × Encoding) :=
   ([32, 64, 128] ++ Math.decimalWidths).flatMap fun width => ((Format.decimal width).map fun format => [(s!"bind{width}", ({ format, width } : Encoding)), (s!"decd{width}", { format, width, isPacked := true })]).getD []
 
-/-- The number in such an array (C23 7.12.17.3p2, 7.12.17.5p2, H.11.4.2.3p2). -/
+/-- The number in such an array (C23 7.12.17.3p2, 7.12.17.5p2, H.11.4.2.3p2, H.11.4.1p2/2). -/
 def readAt (own : Encoding) (encptr : Pointer) : Lib Number := do
   let bytes ← readCharacters encptr (own.width / 8)
   return Floating.decode own.format own.width own.isPacked (ofBytes ((← profile).ordered bytes))
@@ -33,26 +33,26 @@ def readAt (own : Encoding) (encptr : Pointer) : Lib Number := do
 def writeAt (own : Encoding) (encptr : Pointer) (x : Number) : Lib Unit := do
   writeCharacters encptr ((← profile).ordered (toBytes (own.width / 8) (Floating.encode own.format own.width own.isPacked x)))
 
-/-- C23 7.12.17.2, 7.12.17.4 and H.11.4.2.2 -/
+/-- C23 7.12.17.2, 7.12.17.4 and H.11.4.2.2, 7.12.17.2p2/1 to 7.12.17.2p2/4, 7.12.17.2p3, 7.12.17.4p2/1 to 7.12.17.4p2/4, 7.12.17.4p3, H.11.4.2.2p2/1 to H.11.4.2.2p2/4, H.11.4.2.2p3 -/
 def encodeFrom (own : Encoding) (type : FloatingType) (encptr xptr : Pointer) : Lib Unit := do
   let .floating x ← load xptr (.floating type) | unsupported "7.12.17.1" 1
   writeAt own encptr x
 
-/-- C23 7.12.17.3, 7.12.17.5 and H.11.4.2.3 -/
+/-- C23 7.12.17.3, 7.12.17.5 and H.11.4.2.3, 7.12.17.3p2/1 to 7.12.17.3p2/5, 7.12.17.3p3, 7.12.17.5p2/1 to 7.12.17.5p2/5, 7.12.17.5p3, H.11.4.2.3p2/1 to H.11.4.2.3p2/5, H.11.4.2.3p3, 5.3.5.3.4p11/26 -/
 def decodeTo (own : Encoding) (type : FloatingType) (xptr encptr : Pointer) : Lib Unit := do
   store xptr (.floating type) (.floating (← readAt own encptr))
 
-/-- C23 H.11.4.3.2 and H.11.4.3.3: from one encoding to another one, rounded as the mode says. -/
+/-- C23 H.11.4.3.2 and H.11.4.3.3, H.4.4p1/3, H.11.4.3.2p2/1 to H.11.4.3.2p2/5, H.11.4.3.2p3, H.11.4.3.3p2/1 to H.11.4.3.3p2/7, H.11.4.3.3p3: from one encoding to another one, rounded as the mode says. -/
 def convert (to from_ : Encoding) (encMptr encNptr : Pointer) : Lib Unit := do
   let (x, flags) := Floating.convert from_.format to.format (← modeFor (to.format.base = 10)) (← readAt from_ encNptr)
   raise flags
   writeAt to encMptr x
 
-/-- C23 H.12.4.2 and H.12.4.3 -/
+/-- C23 H.12.4.2 and H.12.4.3, H.12.4.2p2/1, H.12.4.2p2/2, H.12.4.2p3, H.12.4.3p2/1 to H.12.4.3p2/3, H.12.4.3p3 -/
 def strfromenc (own : Encoding) (type : FloatingType) (s : Pointer) (n : Nat) (format encptr : Pointer) : Lib Int := do
   strfrom type (if own.format.base = 10 then "7.24.2.5" else "7.24.2.4") s n format (← readAt own encptr)
 
-/-- C23 H.12.5.2 to H.12.5.5 -/
+/-- C23 H.12.5.2 to H.12.5.5, H.12.5.2p2/1, H.12.5.2p2/2, H.12.5.2p3, H.12.5.3p2/1, H.12.5.3p2/2, H.12.5.3p3, H.12.5.4p2/1 to H.12.5.4p2/4, H.12.5.4p3, H.12.5.5p2/1 to H.12.5.5p2/4, H.12.5.5p3 -/
 def strtoenc (isWide : Bool) (own : Encoding) (encptr nptr endptr : Pointer) : Lib Unit := do
   writeAt own encptr (← realAt isWide own.format nptr endptr)
 
@@ -69,6 +69,7 @@ def typeOf (own : Encoding) : FloatingType :=
 def conversions (all : List (String × Encoding)) (front : String) : List Entry :=
   all.flatMap fun (_, to) => (all.filter fun (_, from_) => from_.width ≠ to.width && from_.isPacked = to.isPacked).map fun (name, from_) => entry s!"{front}{to.width}enc{name}" (convert to from_)
 
+/-- C23 F.3p1/18 to F.3p1/21, H.2.3p1, H.4.4p1/4 to H.4.4p1/6, H.4.4p1/8, H.4.4p1/10 -/
 def entries : List Entry :=
   ((binary ++ decimal).flatMap fun (name, own) =>
     [entry ("encode" ++ name) (encodeFrom own (typeOf own)), entry ("decode" ++ name) (decodeTo own (typeOf own)), entry ("strfromenc" ++ name) (strfromenc own (typeOf own)), entry ("strtoenc" ++ name) (strtoenc false own),

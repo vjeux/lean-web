@@ -20,12 +20,15 @@ namespace Interval
 /-- A whole number divided by a power of two, upwards. -/
 def ceilShift (x : Int) (k : Nat) : Int := -((-x) >>> k)
 
+/-- The interval that a fraction is in. -/
 def ofRatio (n : Nat) (numerator : Int) (denominator : Nat) : Interval :=
   let scaled := numerator * 2 ^ n
   ⟨scaled.fdiv denominator, -((-scaled).fdiv denominator)⟩
 
+/-- An integer, exactly. -/
 def ofInt (n : Nat) (x : Int) : Interval := ⟨x * 2 ^ n, x * 2 ^ n⟩
 
+/-- A sum, the other sign, and a difference. -/
 def add (a b : Interval) : Interval := ⟨a.lo + b.lo, a.hi + b.hi⟩
 def neg (a : Interval) : Interval := ⟨-a.hi, -a.lo⟩
 def sub (a b : Interval) : Interval := ⟨a.lo - b.hi, a.hi - b.lo⟩
@@ -39,6 +42,7 @@ def products (a b : Interval) : Int × Int :=
   let (p, q, r, s) := (a.lo * b.lo, a.lo * b.hi, a.hi * b.lo, a.hi * b.hi)
   (min (min p q) (min r s), max (max p q) (max r s))
 
+/-- A product, between the least and the greatest one that the ends have. -/
 def mul (n : Nat) (a b : Interval) : Interval :=
   let (least, greatest) := products a b
   ⟨least >>> n, ceilShift greatest n⟩
@@ -199,6 +203,7 @@ deriving Repr, Inhabited
 
 namespace Bounds
 
+/-- Bounds that are an interval as it is. -/
 def of (n : Nat) (interval : Interval) : Bounds := ⟨interval, -n⟩
 
 /-- eˣ for any x: the exponent takes what there is of ln 2 in it. -/

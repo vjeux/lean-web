@@ -50,14 +50,20 @@ fn place(text: &str) -> Option<(Cited, usize)> {
 /// What the comments and the code of some lines cite: single places, and ranges of them.
 pub fn cited(text: &str, prefix: &str) -> Vec<(Cited, Option<Cited>)> {
     let mut found: Vec<(Cited, Option<Cited>)> = Vec::new();
-    for (at, _) in text.match_indices(prefix) {
-        let mut rest = &text[at + prefix.len()..];
+    // Comments are broken into lines anywhere, behind the name of the text as well.
+    let name = prefix.trim_end();
+    for (at, _) in text.match_indices(name) {
+        let behind = &text[at + name.len()..];
+        let mut rest = behind.trim_start();
+        if name.len() < prefix.len() && rest.len() == behind.len() {
+            continue;
+        }
         while let Some((own, length)) = place(rest) {
             rest = &rest[length..];
             let mut last = None;
-            // Comments are broken into lines anywhere.
             let after = rest.trim_start();
-            if let Some(next) = after.strip_prefix("to ")
+            if let Some(next) = after.strip_prefix("to")
+                && next.starts_with(char::is_whitespace)
                 && let Some((own, length)) = place(next.trim_start())
             {
                 last = Some(own);
@@ -68,7 +74,7 @@ pub fn cited(text: &str, prefix: &str) -> Vec<(Cited, Option<Cited>)> {
             let next =
                 [",", "and ", "or "].iter().find_map(|word| after.strip_prefix(word)).map(str::trim_start);
             match next {
-                Some(next) => rest = next.strip_prefix(prefix).unwrap_or(next),
+                Some(next) => rest = next.strip_prefix(name).map_or(next, str::trim_start),
                 None => break,
             }
         }
@@ -91,7 +97,7 @@ pub fn cited(text: &str, prefix: &str) -> Vec<(Cited, Option<Cited>)> {
 }
 
 /// Every Lean file below a directory but the generated ones; none below one that is not there.
-fn files(directory: &Path) -> Result<Vec<PathBuf>> {
+pub fn files(directory: &Path) -> Result<Vec<PathBuf>> {
     let mut found = Vec::new();
     if !directory.is_dir() {
         return Ok(found);
@@ -142,11 +148,24 @@ pub fn read(counted: &Counted, directories: &[&Path], prefix: &str) -> Result<Fo
         let text = std::fs::read_to_string(&file)?;
         found.add(&order, &text, prefix, &file.display().to_string());
     }
-    found.near.retain(|name, _| !found.exact.contains_key(name));
+    found.settle();
     Ok(found)
 }
 
 impl Found {
+    /// What is cited by itself doesn't wait, whatever cites all of its paragraph.
+    fn settle(&mut self) {
+        self.near.retain(|name, _| !self.exact.contains_key(name));
+    }
+
+    /// Sentences that a generator reads one by one, and what it makes of them.
+    pub fn has(&mut self, sentences: impl IntoIterator<Item = String>, lean: &str) {
+        for name in sentences {
+            self.exact.entry(name).or_default().insert(lean.into());
+        }
+        self.settle();
+    }
+
     /// What one file cites.
     fn add(&mut self, order: &[Sentence], text: &str, prefix: &str, file: &str) {
         let mut count: BTreeMap<(&str, &str), usize> = BTreeMap::new();
@@ -217,7 +236,7 @@ mod tests {
     /// spec 072 FR3: a comment and the code name places in these forms.
     #[test]
     fn places_are_cited() {
-        let text = "/-- One (C23 6.5.7p9/1, 6.5.8p2 and G.2p3) or (C23 6.2.7p1/3 to 6.2.7p1/9). -/\n  if x then refuse \"6.7.6\" 2 else unsupported \"6.7.6\" 3";
+        let text = "/-- One (C23 6.5.7p9/1, 6.5.8p2 and G.2p3) or (C23 6.2.7p1/3 to\n6.2.7p1/9) or (C23\n6.7.6p8/3, 5.2.1.1p1/7). -/\n  if x then refuse \"6.7.6\" 2 else unsupported \"6.7.6\" 3";
         assert_eq!(
             cited(text, "C23 "),
             [
@@ -225,6 +244,8 @@ mod tests {
                 (of("6.5.8", Some("2"), None), None),
                 (of("G.2", Some("3"), None), None),
                 (of("6.2.7", Some("1"), Some(3)), Some(of("6.2.7", Some("1"), Some(9)))),
+                (of("6.7.6", Some("8"), Some(3)), None),
+                (of("5.2.1.1", Some("1"), Some(7)), None),
                 (of("6.7.6", Some("2"), None), None),
             ]
         );

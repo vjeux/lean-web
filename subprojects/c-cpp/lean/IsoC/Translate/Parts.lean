@@ -19,7 +19,11 @@ structure Initial where
   values : List Typed
 deriving Repr, Inhabited
 
-/-- C23 6.7.13.2p1 -/
+/-- The initializer of an object with `constexpr`: its values are computed at translation time (C23 6.7.2p5/2). -/
+def Initial.settled (own : Initial) : Initial :=
+  { own with values := own.values.map fun value => match value.known.value with | some known => { value with expr := .done (.value known) } | none => value }
+
+/-- C23 6.7.13.2p1, 6.2.1p1/2, 6.2.3p1/6, 6.2.3p1/7 -/
 structure Attribute where
   prefix_ : Option String
   name : String
@@ -27,13 +31,14 @@ structure Attribute where
   arguments : Option (List Lexeme)
 deriving Repr, Inhabited
 
-/-- What declaration specifiers, or specifiers and qualifiers, say (C23 6.7.1p7). -/
+/-- What declaration specifiers, or specifiers and qualifiers, say (C23 6.7.1p7/1, 6.7.1p7/2). -/
 structure Specifiers where
   /-- None where there is no type specifier, so that the type has to be inferred (C23 6.7.1p12, 6.7.10). -/
   type : Option Ty := none
   /-- Qualifiers for an inferred type. -/
   qualifiers : Qualifiers := {}
   isAtomic : Bool := false
+  /-- What `register` and `inline` suggest beside their rules changes nothing here (C23 6.7.2p12/2, 6.7.5p6/3). -/
   storage : List String := []
   isInline : Bool := false
   isNoReturn : Bool := false
@@ -85,8 +90,8 @@ deriving Repr, Inhabited
 structure Parts where
   /-- Everything of C23 6.5. -/
   expression : Tree Rule → Translate Typed
-  /-- A type name (C23 6.7.8). The lengths in it stay to be evaluated. -/
-  typeName : Tree Rule → Translate Ty
+  /-- A type name (C23 6.7.8), with the alignment that it asks for. The lengths in it stay to be evaluated. -/
+  typeName : Tree Rule → Translate (Ty × Option Nat)
   /-- Specifiers; whether nothing but a semicolon follows is the second one (C23 6.7.3.4p11). -/
   specifiers : Tree Rule → Bool → Translate Specifiers
   /-- A declarator, or an abstract one, with the type that stands in front of it. -/
@@ -98,5 +103,11 @@ structure Parts where
   statement : Tree Rule → Translate Statement
   /-- What a name of the library means with these operands, that no function has. -/
   generic : String → List Typed → Translate Typed
+
+/-- A type name that is not that of a compound literal: no alignment specifier stands in it (C23 6.7.6p2/1). -/
+def Translate.plainTypeName (parts : Parts) (tree : Tree Rule) : Translate Ty := do
+  let (type, alignment) ← parts.typeName tree
+  if alignment.isSome then refuse "6.7.6" 2
+  return type
 
 end IsoC

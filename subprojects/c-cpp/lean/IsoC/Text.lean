@@ -23,6 +23,7 @@ which whoever gives the grammar its meaning says what they mean. -/
 inductive Sign (Rule : Type) where
   | word (text : String)
   | rule (name : Rule)
+  /-- C23 6.1p1/4 to 6.1p1/6 -/
   | optional (sign : Sign Rule)
   | prose (number : Nat)
 deriving Repr

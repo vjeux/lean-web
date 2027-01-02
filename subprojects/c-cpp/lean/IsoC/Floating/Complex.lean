@@ -32,11 +32,12 @@ end Pair
 variable (at_ : Place)
 
 def newNan : Number := .nan at_.mode.isNanNegative false 0
-/-- NaN + iNaN, by a NaN that an argument has if there is one. -/
+/-- NaN + iNaN, by a NaN that an argument has if there is one (C23 5.3.5.3.3p10/2). -/
 def nans (x y : Number) (isInvalid : Bool := false) : Pair :=
   let own := if x.isNan then x.quiet else if y.isNan then y.quiet else newNan at_
   ⟨⟨own, { invalid := isInvalid }, if isInvalid then .domain else .none⟩, exactly own, (x.isNan || y.isNan) && !(x.isNan && y.isNan) && !isInvalid⟩
 
+/-- An infinity and a zero as an exact part of a result. -/
 def inf (isNegative : Bool := false) : Answer := exactly (.infinity isNegative)
 def nil (isNegative : Bool := false) : Answer := exactly (.zero at_.format isNegative)
 
@@ -56,6 +57,7 @@ def product (a b : Factor) : Answer :=
   | .one, .real f | .real f, .one => Elementary.real at_ f
   | .real f, .real g => Elementary.real at_ fun n => times n (f n) (g n)
 
+/-- Whether a part is a zero of either sign. -/
 def isZero : Number → Bool := Number.isZero
 
 /-- Whether the third power of a number is far less than it. -/
@@ -98,7 +100,7 @@ def turned (size : Bool → Answer) (y : Number) : Pair :=
 
 /-! ## Exponential and hyperbolic functions -/
 
-/-- C23 7.3.7.1, G.6.4.1 -/
+/-- C23 7.3.7.1, G.6.4.1, 7.3.7.1p2, 7.3.7.1p3, G.6.4.1p1/1 to G.6.4.1p1/7, G.6.4.1p1/9, G.6.4.1p1/11 to G.6.4.1p1/14 -/
 def cexp (isMinus : Bool) (x y : Number) : Pair :=
   match x, y with
   | .finite .., .finite .. => ⟨product at_ (power at_ x) (cosine at_ y), product at_ (power at_ x) (sine at_ y), false⟩
@@ -106,12 +108,16 @@ def cexp (isMinus : Bool) (x y : Number) : Pair :=
   | .finite .., .nan .. => nans at_ x y
   | .infinity false, .finite .. => if y.isZero then ⟨inf, exactly y, false⟩ else turned at_ (fun s => inf s) y
   | .infinity true, .finite .. => turned at_ (fun s => nil at_ s) y
-  | .infinity true, _ => ⟨nil at_ isMinus, nil at_ isMinus, false⟩
+  -- The sign of the imaginary part is open by itself (C23 G.6.4.1p1/8, G.6.4.1p1/10): `hasOpenSigns`.
+  | .infinity true, _ => ⟨nil at_ isMinus, nil at_, false⟩
   | .infinity false, .infinity _ => ⟨{ inf isMinus with flags := { invalid := true }, trouble := .domain }, exactly (newNan at_), false⟩
   | .infinity false, .nan .. => ⟨inf isMinus, exactly y.quiet, false⟩
   | .nan .., _ => if y.isZero then ⟨exactly x.quiet, exactly y, false⟩ else nans at_ x y
 
-/-- C23 7.3.6.5, G.6.3.5: an odd function of both parts. -/
+/-- Whether the signs of both parts of `cexp` are open, each by itself (C23 G.6.4.1p1/8, G.6.4.1p1/10). -/
+def hasOpenSigns (x y : Number) : Bool := match x with | .infinity true => !y.isFinite | _ => false
+
+/-- C23 7.3.6.5, G.6.3.5, 7.3.6.5p2, 7.3.6.5p3, G.6.3.5p1/1 to G.6.3.5p1/13: an odd function of both parts. -/
 def csinh (isMinus : Bool) (x y : Number) : Pair :=
   match x, y with
   | .finite .., .finite .. => ⟨product at_ (sineh at_ x) (cosine at_ y), product at_ (cosineh at_ x) (sine at_ y), false⟩
@@ -124,7 +130,7 @@ def csinh (isMinus : Bool) (x y : Number) : Pair :=
   | .infinity _, .nan .. => ⟨inf isMinus, exactly y.quiet, false⟩
   | .nan .., _ => if y.isZero then ⟨exactly x.quiet, exactly y, false⟩ else nans at_ x y
 
-/-- C23 7.3.6.4, G.6.3.4: an even one. -/
+/-- C23 7.3.6.4, G.6.3.4, 7.3.6.4p2, 7.3.6.4p3, G.6.3.4p1/1 to G.6.3.4p1/13: an even one. -/
 def ccosh (isMinus : Bool) (x y : Number) : Pair :=
   match x, y with
   | .finite .., .finite .. => ⟨product at_ (cosineh at_ x) (cosine at_ y), product at_ (sineh at_ x) (sine at_ y), false⟩
@@ -137,7 +143,7 @@ def ccosh (isMinus : Bool) (x y : Number) : Pair :=
   | .infinity _, .nan .. => ⟨inf, exactly y.quiet, false⟩
   | .nan .., _ => if y.isZero then ⟨exactly x.quiet, nil at_ isMinus, false⟩ else nans at_ x y
 
-/-- C23 7.3.6.6, G.6.3.6: (sinh 2x + i sin 2y)/(cosh 2x + cos 2y). -/
+/-- C23 7.3.6.6, G.6.3.6, 7.3.6.6p2, 7.3.6.6p3, G.6.3.6p1/1 to G.6.3.6p1/12: (sinh 2x + i sin 2y)/(cosh 2x + cos 2y). -/
 def ctanh (isMinus : Bool) (x y : Number) : Pair :=
   match x, y with
   | .finite s _ _, .finite s' _ _ =>
@@ -173,7 +179,7 @@ def squares (x y : Number) : Nat × Nat :=
   let (a, b) := (parts at_ x, parts at_ y)
   lowest (a.1 * a.1 * (b.2 * b.2) + b.1 * b.1 * (a.2 * a.2), a.2 * a.2 * (b.2 * b.2))
 
-/-- C23 7.3.7.2, G.6.4.2: half of the logarithm of the square of the absolute value, and the angle. -/
+/-- C23 7.3.7.2, G.6.4.2, 7.3.3p1/2, 7.3.3p1/3, 7.3.7.2p2, 7.3.7.2p3, G.6.4.2p1/1 to G.6.4.2p1/13: half of the logarithm of the square of the absolute value, and the angle. -/
 def clog (x y : Number) : Pair :=
   match x, y with
   | .finite .., .finite .. =>
@@ -186,7 +192,7 @@ def clog (x y : Number) : Pair :=
   | .nan .., _ | _, .nan .. => nans at_ x y
   | _, _ => ⟨inf, atan2 at_ false y x, false⟩
 
-/-- C23 7.3.8.3, G.6.5.2: the greater part is the root of (|z| + |x|)/2, and the other one |y| divided by twice that. -/
+/-- C23 7.3.8.3, G.6.5.2: the greater part is the root of (|z| + |x|)/2, and the other one |y| divided by twice that (C23 7.3.8.3p2, 7.3.8.3p3, G.6.5.2p1/1 to G.6.5.2p1/10). -/
 def csqrt (isMinus : Bool) (x y : Number) : Pair :=
   let s := y.isNegative
   match x, y with
@@ -265,7 +271,7 @@ def casinFinite (x y : Number) : Pair :=
     else let own := acosh at_ (x.withSign false); ⟨eighth at_ 2 s, { own with value := own.value.withSign s' }, false⟩
   else let (re, im) := arcParts a b; ⟨real at_ fun n => negative s (re n), real at_ fun n => negative s' (im n), false⟩
 
-/-- C23 7.3.5.1, G.6.2.1 -/
+/-- C23 7.3.5.1, G.6.2.1, 7.3.5.1p2, 7.3.5.1p3, G.6.2.1p1/1 to G.6.2.1p1/4, G.6.2.1p1/6 to G.6.2.1p1/9, G.6.2.1p1/11 to G.6.2.1p1/13 -/
 def cacos (isMinus : Bool) (x y : Number) : Pair :=
   let s' := y.isNegative
   match x, y with
@@ -286,14 +292,14 @@ def cacos (isMinus : Bool) (x y : Number) : Pair :=
   | .nan .., .infinity s' => ⟨exactly x.quiet, inf (!s'), false⟩
   | .nan .., _ => nans at_ x y
 
-/-- C23 7.3.6.1, G.6.3.1: the same with the parts the one for the other, so that the real one isn't negative. -/
+/-- C23 7.3.6.1, G.6.3.1, 7.3.6.1p2, 7.3.6.1p3, G.6.3.1p1/1 to G.6.3.1p1/13: the same with the parts the one for the other, so that the real one isn't negative. -/
 def cacosh (isMinus : Bool) (x y : Number) : Pair :=
   let own := cacos at_ false x y
   let im := own.re
   let isNegative := if y.isNan then isMinus else y.isNegative
   ⟨{ own.im with value := if own.im.value.isNan then own.im.value else own.im.value.withSign false }, if im.value.isNan then im else { im with value := im.value.withSign isNegative }, own.mayBeInvalid⟩
 
-/-- C23 7.3.6.2, G.6.3.2 -/
+/-- C23 7.3.6.2, G.6.3.2, 7.3.6.2p2, 7.3.6.2p3, G.6.3.2p1/1 to G.6.3.2p1/12 -/
 def casinh (isMinus : Bool) (x y : Number) : Pair :=
   match x, y with
   | .finite .., .finite .. => (casinFinite at_ y x).swap
@@ -305,7 +311,7 @@ def casinh (isMinus : Bool) (x y : Number) : Pair :=
   | .nan .., .finite .. => if y.isZero then ⟨exactly x.quiet, exactly y, false⟩ else nans at_ x y
   | _, .nan .. => nans at_ x y
 
-/-- C23 7.3.6.3, G.6.3.3: a quarter of ln(((1 + x)² + y²)/((1 − x)² + y²)), and half the angle of 1 − x² − y² + 2iy. -/
+/-- C23 7.3.6.3, G.6.3.3: a quarter of ln(((1 + x)² + y²)/((1 − x)² + y²)), and half the angle of 1 − x² − y² + 2iy (C23 7.3.6.3p2, 7.3.6.3p3, G.6.3.3p1/1 to G.6.3.3p1/12). -/
 def catanh (isMinus : Bool) (x y : Number) : Pair :=
   match x, y with
   | .finite s _ _, .finite s' _ _ =>

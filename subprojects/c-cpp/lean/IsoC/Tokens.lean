@@ -1,4 +1,4 @@
-import IsoC.Conversions
+import IsoC.Further
 import IsoC.Lexical
 
 /-!
@@ -11,7 +11,7 @@ namespace IsoC
 
 open Grammar (Rule)
 
-/-- A punctuator by its usual spelling: six have another one, and behave the same (C23 6.4.7p3). -/
+/-- A punctuator by its usual spelling: six have another one, and behave the same (C23 6.4.7p3/1 to 6.4.7p3/5). -/
 def usualSpelling : String → String
   | "<:" => "["
   | ":>" => "]"
@@ -21,12 +21,13 @@ def usualSpelling : String → String
   | "%:%:" => "##"
   | own => own
 
-/-- The keywords, and the other spellings that some have (C23 6.4.2p1, 6.4.2p3). -/
+/-- The keywords, and the other spellings that some have (C23 6.4.2p1, 6.4.2p3, 6.4.2p2/2). -/
 def keywords : List String :=
   (Rule.ways .keyword).filterMap fun
     | [.word text] => some text
     | _ => none
 
+/-- C23 6.4.2p3/1 to 6.4.2p3/7 -/
 def alternateKeywords : List (String × String) :=
   [("_Bool", "bool"), ("_Static_assert", "static_assert"), ("_Thread_local", "thread_local"), ("_Alignof", "alignof"), ("_Alignas", "alignas")]
 
@@ -45,7 +46,7 @@ inductive Category where
   | punctuator
 deriving DecidableEq, Repr, Inhabited, Hashable
 
-/-- A token of phase 7. -/
+/-- A token of phase 7 (C23 6.4.1p3/1). -/
 structure Lexeme where
   category : Category
   /-- Its spelling; that of a keyword or a punctuator is the usual one. -/
@@ -65,20 +66,27 @@ def readWhole (profile : Profile) (rule : Rule) (text : String) : Option (Array 
   | .ok (tree, _) => some (characters, tree)
   | .error _ => none
 
-/-- A floating constant without one of the suffixes that Annex H adds (C23 H.5.2p2/1): a letter, a width, and perhaps `x`. -/
-def withoutSuffix (text : String) : Option String :=
-  let back := text.toList.reverse
-  let back := match back with
-    | 'x' :: rest => rest
-    | other => other
-  match back.dropWhile Char.isDigit with
-  | c :: rest => if back.head?.any Char.isDigit && ['f', 'F', 'd', 'D'].contains c then some (String.ofList rest.reverse) else none
-  | [] => none
+/-- The extended integer type that a constant of our headers has, by its suffix. -/
+def extendedSuffix? (profile : Profile) (text : String) : Option (Bool × Nat) :=
+  (IntegerType.extendedOnes profile.integers.extended.length).find? fun (isSigned, number) => text.endsWith (IntegerType.extendedSuffix isSigned number)
 
-/-- Whether a name is that of a type of Annex H that there is (C23 H.5.1p1, H.7p2). -/
-def isFurther (profile : Profile) (text : String) : Bool := (text.startsWith "_Float" || text.startsWith "_Decimal") && profile.floating.further.any (·.words = text)
+/-- Whether a name is that of an extended integer type in our headers. -/
+def isExtendedName (profile : Profile) (text : String) : Bool :=
+  text.startsWith "__iso_extended_" && (IntegerType.extendedOnes profile.integers.extended.length).any fun (isSigned, number) => IntegerType.extendedName isSigned number = text
 
-/-- Phase 7 for one preprocessing token: it has to have the form of a token (C23 6.4.1p2/1). `inAttribute` is whether it stands where the name of an attribute does, which no keyword is (C23 6.4.3.1p6). -/
+/-- The type that a suffix of a floating constant says (C23 6.4.5.3p5/1, 6.4.5.3p5/2), when there is such a type. -/
+def floatingSuffix (profile : Profile) (suffix : String) : Option FloatingType :=
+  match String.ofList (suffix.toList.map Char.toLower) with
+  | "" => some .double
+  | "f" => some .float
+  | "l" => some .longDouble
+  | "df" => some .decimal32
+  | "dd" => some .decimal64
+  | "dl" => some .decimal128
+  | _ => (furtherSuffix? suffix).bind (·.type? profile)
+
+/-- Phase 7 for one preprocessing token: it has to have the form of a token (C23 6.4.1p2/1). `inAttribute` is whether it stands where the name of an attribute does, which no keyword is (C23 6.4.3.1p6, 5.2.1.2p1/18, 5.2.1.2p1/19, 6.4.9p3,
+6.7.13.2p3/3). -/
 def lexemeOf (profile : Profile) (token : Token) (inAttribute : Bool) : Except Stop Lexeme := do
   let made (category : Category) (text : String) : Lexeme := { category, text, file := token.file, line := token.line, pragmas := token.pragmas }
   match token.kind with
@@ -86,18 +94,22 @@ def lexemeOf (profile : Profile) (token : Token) (inAttribute : Bool) : Except S
     match keyword? token.text with
     | some usual => return if inAttribute then made .identifier token.text else made .keyword usual
     -- C23 H.5.1p1
-    | none => return made (if !inAttribute && isFurther profile token.text then .keyword else .identifier) token.text
+    | none => return made (if !inAttribute && (isFurther profile token.text || isExtendedName profile token.text) then .keyword else .identifier) token.text
   | .number =>
     -- All of it has to be a constant; what it is, is asked when it is used (C23 6.4.9p4).
     if (readWhole profile .constant token.text).isSome then return made .constant token.text
-    if ((withoutSuffix token.text).bind (readWhole profile .floatingConstant)).isSome then return made .constant token.text
+    if (extendedSuffix? profile token.text).isSome then return made .constant token.text
+    -- With a suffix of Annex H, for a type that there is or, where that annex holds, for any (C23 H.5.2p2).
+    let isOfAnnexH := (furtherSuffixAt? token.text).any fun (front, own) =>
+      (readWhole profile .floatingConstant front).isSome && (profile.floating.hasAnnexH || (own.type? profile).isSome)
+    if isOfAnnexH then return made .constant token.text
     refuse "6.4.1" 2
   | .character => return made .constant token.text
   | .string => return made .string token.text
   | .punctuator => return made .punctuator (usualSpelling token.text)
   | _ => refuse "6.4.1" 2
 
-/-- Phase 6: string literals that stand next to each other are one (C23 5.2.1.2p1/17). -/
+/-- Phase 6: string literals that stand next to each other are one (C23 5.2.1.2p1/17, 6.4.6p5/1). -/
 def joined : List Lexeme → List Lexeme
   | [] => []
   | first :: rest =>
@@ -136,6 +148,7 @@ def digitsOf (characters : Array Char) (start stop : Nat) : List Nat :=
 def valueOf (base : Nat) (digits : List Nat) : Nat :=
   digits.foldl (fun value digit => base * value + digit) 0
 
+/-- The part of the tokens that a tree is. -/
 def Tree.range {Rule : Type} : Tree Rule → Nat × Nat
   | .part start stop => (start, stop)
   | .node _ _ children => children.attach.foldl
@@ -150,7 +163,7 @@ decreasing_by
   have := List.sizeOf_lt_of_mem ‹_ ∈ children›
   omega
 
-/-- The integer constant that some text is: its value, whether its digits are decimal, and its suffix. -/
+/-- The integer constant that some text is: its value, whether its digits are decimal, and its suffix (C23 6.4.5.2p2/1 to 6.4.5.2p2/3, 6.4.5.2p4/1 to 6.4.5.2p4/4). -/
 def integerConstant? (profile : Profile) (text : String) : Option (Nat × Bool × String) := do
   let (characters, tree) ← readWhole profile .integerConstant text
   let .node _ way [digits, suffix] := tree | none
@@ -167,7 +180,7 @@ def integerConstant? (profile : Profile) (text : String) : Option (Nat × Bool �
     | _ => (2, 2)
   return (valueOf base (digitsOf characters (start + skipped) stop), way = 0, suffix)
 
-/-- How a character constant or a string literal is encoded, by what stands in front of it (C23 6.4.5.5p2, 6.4.6p3). -/
+/-- How a character constant or a string literal is encoded, by what stands in front of it (C23 6.4.5.5p2/1 to 6.4.5.5p2/3, 6.4.6p3/1 to 6.4.6p3/3). -/
 inductive Encoding where
   | ordinary
   | utf8
@@ -184,7 +197,7 @@ inductive Element where
   | alphabetic (number : Nat)
 deriving DecidableEq, Repr, Inhabited
 
-/-- The encoding of a literal and what it has between its quotation marks. -/
+/-- The encoding of a literal and what it has between its quotation marks (C23 6.4.6p1). -/
 def literalOf (text : String) : Encoding × List Char :=
   let (encoding, rest) := match text.toList with
     | 'u' :: '8' :: rest => (Encoding.utf8, rest)
@@ -194,7 +207,8 @@ def literalOf (text : String) : Encoding × List Char :=
     | rest => (.ordinary, rest)
   (encoding, rest.tail.dropLast)
 
-/-- The elements of a literal (C23 6.4.5.5p3 to 6.4.5.5p8). Each octal and each hexadecimal escape sequence is as long as it can be (C23 6.4.5.5p7). -/
+/-- The elements of a literal (C23 6.4.5.5p3 to 6.4.5.5p8). Each octal and each hexadecimal escape sequence is as long as it can be (C23 6.4.5.5p7, 5.2.1.2p1/15, 5.3.1p2/1, 6.4.5.5p3/1 to 6.4.5.5p3/7, 6.4.5.5p5/1, 6.4.5.5p5/2, 6.4.5.5p6/1,
+6.4.5.5p6/2, 6.4.6p4, 6.4.5.5p4). -/
 def elementsOf (fuel : Nat) (characters : List Char) : Except Stop (List Element) := do
   match fuel, characters with
   | 0, _ | _, [] => return []
@@ -220,7 +234,7 @@ def elementsOf (fuel : Nat) (characters : List Char) : Except Stop (List Element
       else simple (.character c)
   | fuel + 1, c :: rest => return .character c :: (← elementsOf fuel rest)
 
-/-- The numbers that an element is in an encoding: bytes, or code units (C23 6.2.9, 6.4.6p6). -/
+/-- The numbers that an element is in an encoding: bytes, or code units (C23 6.2.9, 6.4.6p6/3 to 6.4.6p6/6, 6.2.9p1/3). -/
 def unitsOf (profile : Profile) (encoding : Encoding) (element : Element) : List Nat :=
   match element with
   | .value n => [n]
@@ -242,13 +256,14 @@ def Encoding.type (profile : Profile) : Encoding → IntegerType
   | .utf32 => profile.integers.characters32
   | .wide => profile.integers.wideCharacters
 
-/-- A value that an octal or a hexadecimal escape sequence gives has to fit into the unsigned type that corresponds to the element's (C23 6.4.5.5p9). -/
+/-- A value that an octal or a hexadecimal escape sequence gives has to fit into the unsigned type that corresponds to the element's (C23 6.4.5.5p9/1 to 6.4.5.5p9/6, 6.4.6p6/8). -/
 def checkElement (profile : Profile) (encoding : Encoding) (element : Element) : Except Stop Unit := do
   match element with
   | .value n => if 2 ^ profile.integers.width (encoding.type profile) ≤ n then refuse "6.4.5.5" 9
   | _ => pure ()
 
-/-- The value of a character constant, and its type (C23 6.4.5.5p10 to 6.4.5.5p15). -/
+/-- The value of a character constant, and its type (C23 6.4.5.5p10 to 6.4.5.5p15, 6.4.5.5p10/1, 6.4.5.5p10/2, 6.4.5.5p11/1, 6.4.5.5p11/2, 6.4.5.5p12/1 to 6.4.5.5p12/3, 6.4.5.5p13/1 to 6.4.5.5p13/3, 6.4.5.5p14/1 to 6.4.5.5p14/3,
+6.4.5.5p15/1, 6.4.5.5p15/2). -/
 def characterConstant (profile : Profile) (text : String) : Except Stop (Int × IntegerType) := do
   let (encoding, inside) := literalOf text
   let elements ← elementsOf inside.length inside

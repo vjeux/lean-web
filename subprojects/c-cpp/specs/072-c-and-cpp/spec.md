@@ -89,11 +89,11 @@ Beside them, to compare and never to decide (DEC-2), stand the drafts next to th
 | FR2 | `words_are_read_back` (every page of both editions); `drafts_and_editions_agree` (the list of differences is exactly what there is); `what_cannot_be_read_stops`; `a_file_that_is_cut_off_is_read` | unit, integration |
 | FR3 | `units_by_their_forms` (the count of each form in both texts); `a_clause_marks_nothing` | unit |
 | FR4 | `TODO theorem IsoC.noUndefined_iff`; `review: no definition takes a choice without asking` | proof, review |
-| FR5 | `every_entry_has_its_paragraph` (each entry of Annex J); `TODO every_entry_is_joined` (each has its field, its question or what stops there) | unit |
+| FR5 | `every_entry_has_its_paragraph` (each entry of Annex J); `every_entry_is_joined` (each has its field, its question or what stops there, or a line in `joined.txt` that says how it holds) | unit |
 | FR6 | `TODO xtask differential c-cpp/gcc`; `TODO xtask differential c-cpp/clang` | differential |
 | FR7 | `suite c-cpp/programs` (its chapter on the preprocessor); `TODO theorem IsoC.Translate.tokens_print`; `TODO suite c-cpp/clang-preprocessor` | conformance, proof |
 | FR8 | `suite c-cpp/programs` (its chapter on the grammar); `TODO theorem IsoC.Parse.derives` | conformance, proof |
-| FR9 | `suite c-cpp/programs` (a program for nearly every paragraph of constraints); `TODO every_constraint_has_its_check` | conformance, unit |
+| FR9 | `suite c-cpp/programs` (its chapter on constraints); `every_constraint_has_its_check` (a program for each paragraph of constraints, or a line in `joined.txt` that says by which other one it is broken) | conformance, unit |
 | FR10 | `suite c-cpp/programs` (its chapters on the language and on what is undefined); `TODO theorem IsoC.Machine.orders_agree` | conformance, proof |
 | FR11 | `suite c-cpp/programs` (its chapter on memory); `TODO theorem IsoC.Memory.read_write` | conformance, proof |
 | FR12 | `suite c-cpp/programs` (litmus programs, with exactly the results that the text allows); `TODO theorem IsoC.Threads.one_thread` | conformance, proof |

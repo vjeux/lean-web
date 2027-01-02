@@ -12,21 +12,21 @@ namespace IsoC.Library
 
 /-! ## The end -/
 
-/-- The program is over, with this status (C23 7.24.5.4p5). -/
+/-- The program is over, with this status (C23 7.24.5.4p5/1, 5.2.2.1p1/5). -/
 def finish (status : Int) : Lib (Outcome OfLibrary) := do
   modify fun state => { state with ended := some status }
   onThread (Machine.modifyThread fun thread => { thread with stack := [] })
   return .jumped
 
-/-- All streams are given on and closed (C23 7.24.5.4p4). -/
+/-- All streams are given on and closed (C23 7.24.5.4p4), so that every file has what was written into it (C23 5.2.2.4p6/3). -/
 def closeAll : Lib Unit := do
   for (own, number) in (← data).streams.zipIdx do
-    if own.isOpen then closeStream number
+    if own.isOpen then let _ ← closeStream number
 
-/-- The type of a function that takes nothing and returns nothing. -/
+/-- The type of a function that takes nothing and returns nothing (C23 7.24.5.2p1). -/
 def plainFunction : Ty := .function .void .nil false
 
-/-- The next function of `atexit`, or the end (C23 7.24.5.4p3 to 7.24.5.4p5). One that is registered meanwhile is the next one. -/
+/-- The next function of `atexit`, or the end (C23 7.24.5.4p3 to 7.24.5.4p5). One that is registered meanwhile is the next one (C23 7.23.3p5/2, 7.24.5.4p3/1). -/
 def exitOn (status : Int) : Lib (Outcome OfLibrary) := do
   match (← data).atExit with
   | function :: rest =>
@@ -36,17 +36,19 @@ def exitOn (status : Int) : Lib (Outcome OfLibrary) := do
     closeAll
     finish ((← profile).library.status status)
 
-/-- C23 7.24.5.4 -/
+/-- C23 7.24.5.4, 7.24.5.4p2/1, 7.24.5.4p2/2, 7.24.5.4p6 -/
 def exitWith (status : Int) : Lib (Outcome OfLibrary) := do
   -- C23 7.24.5.4p2/3
   if (← data).isExiting then undefined "7.24.5.4" 2
   modifyData fun data => { data with isExiting := true }
   exitOn status
 
-/-- C23 7.24.5.5. Nothing is given on here, as on every Unix (C23 7.24.5.5p2/4). -/
-def exitAtOnce (status : Int) : Lib (Outcome OfLibrary) := do finish ((← profile).library.status status)
+/-- C23 7.24.5.5. Whether streams are closed is up to the implementation (C23 7.24.5.5p2/4, 7.24.5.5p2/1 to 7.24.5.5p2/3, 7.24.5.5p3). -/
+def exitAtOnce (status : Int) : Lib (Outcome OfLibrary) := do
+  if (← profile).library.closesAtOnce then closeAll
+  finish ((← profile).library.status status)
 
-/-- The same for `quick_exit` (C23 7.24.5.7p3, 7.24.5.7p4). -/
+/-- The same for `quick_exit` (C23 7.24.5.7p3/1, 7.24.5.7p4). -/
 def quickExitOn (status : Int) : Lib (Outcome OfLibrary) := do
   match (← data).atQuickExit with
   | function :: rest =>
@@ -54,30 +56,42 @@ def quickExitOn (status : Int) : Lib (Outcome OfLibrary) := do
     return .calls function plainFunction [] (.quickExiting status)
   | [] => exitAtOnce status
 
-/-- C23 7.24.5.7 -/
+/-- C23 7.24.5.7, 7.24.5.7p2/1, 7.24.5.7p2/2, 7.24.5.7p5 -/
 def quick_exit (status : Int) : Lib (Outcome OfLibrary) := do
   if (← data).isExiting then undefined "7.24.5.7" 2
   modifyData fun data => { data with isExiting := true }
   quickExitOn status
 
-/-- C23 7.24.5.2. After the program has begun to end, nobody knows whether it works (C23 7.24.5.2p2/2). -/
+/-- C23 7.24.5.2. After the program has begun to end, nobody knows whether it works (C23 7.24.5.2p2/2, 7.24.5.2p2/1, 7.24.5.2p4). -/
 def atexit (func : Value) : Lib Int := do
-  if (← data).isExiting && (← ask "7.24.5.2" 2 2) = 1 then return 1
+  if (← data).isExiting then
+    if (← ask "7.24.5.2" 2 2) = 1 then return ← notZero "7.24.5.2" 4
   modifyData fun data => { data with atExit := func :: data.atExit }
   return 0
 
-/-- C23 7.24.5.3 -/
+/-- C23 7.24.5.3, 7.24.5.3p2/1, 7.24.5.3p2/2, 7.24.5.3p4 -/
 def at_quick_exit (func : Value) : Lib Int := do
-  if (← data).isExiting && (← ask "7.24.5.3" 2 2) = 1 then return 1
+  if (← data).isExiting then
+    if (← ask "7.24.5.3" 2 2) = 1 then return ← notZero "7.24.5.3" 4
   modifyData fun data => { data with atQuickExit := func :: data.atQuickExit }
   return 0
 
 /-! ## Signals -/
 
-/-- The type of a handler. -/
+/-- The program ends abnormally, by a signal (C23 7.24.5.1p2/2, 7.24.5.1p2/3, 7.23.3p5/3). -/
+def endBy (number : Nat) (isAbort : Bool) : Lib (Outcome OfLibrary) := do
+  let library := (← profile).library
+  if isAbort && library.closesOnAbort then closeAll
+  finish (library.ofSignal number)
+
+/-- The type of a handler (C23 7.14.2.1p1). -/
 def handlerType : Ty := .function .void (.cons .int .nil) false
 
-/-- C23 7.14.2.1 -/
+/-- How a signal is treated: as the program has said, or as it is when a program starts (C23 7.14.2.1p6/1 to 7.14.2.1p6/5). -/
+def handlingOf (number : Nat) : Lib Handling :=
+  return ((← data).handlers[number]?).getD (if (← profile).library.ignored.contains number then .ignored else .default)
+
+/-- C23 7.14.2.1, 7.14.2.1p2/1 to 7.14.2.1p2/3, 7.14.2.1p8/1 -/
 def signal (sig : Int) (func : Value) : Lib Value := do
   let library := (← profile).library
   -- C23 7.14.2.1p7/1
@@ -88,46 +102,58 @@ def signal (sig : Int) (func : Value) : Lib Value := do
     if !(← get).memory.interrupted.isEmpty then
       if let some own := ← errnoAt then
         if let .storage number := own.origin then inMemory (Memory.setBytes number 0 (.replicate ((← types).size .int) .indeterminate))
-  let old ← match (← data).handlers[sig.toNat]? with
-    | some (some handler) => pure handler
-    | some none => pure (.pointer { address := 1 })
-    | none => pure (nullPointer (← profile))
+  let old ← match ← handlingOf sig.toNat with
+    | .calls handler => pure handler
+    | .ignored => pure (.pointer { address := 1 })
+    | .default => pure (nullPointer (← profile))
   if sig < 0 || !(library.signals.any fun (_, number) => (number : Int) = sig) || library.fixed.contains sig.toNat then
     fails
     return .pointer { address := 2 ^ 64 - 1 }
   let .pointer own := func | unsupported "7.14.2.1" 2
   let number := sig.toNat
   let isNumber := own.origin = .none
-  modifyData fun data =>
-    let handlers :=
-      if isNumber && own.address = 0 then data.handlers.erase number
-      else if isNumber && own.address = 1 then data.handlers.insert number none
-      else data.handlers.insert number (some func)
-    { data with handlers }
+  -- C23 7.14.2.1p2/4
+  let isFunction := match own.origin with | .function _ => true | _ => false
+  if !isFunction && !(isNumber && own.address ≤ 1) then undefined "7.14.2.1" 2
+  let handling : Handling := if isNumber then (if own.address = 0 then .default else .ignored) else .calls func
+  modifyData fun data => { data with handlers := data.handlers.insert number handling }
   return old
 
-/-- A signal comes: its handler is called, nothing happens, or the program ends (C23 7.14.2.1p2, 7.14.2.1p3). -/
+/-- What comes before the call of a handler (C23 7.14.2.1p3/1). -/
+def beforeHandler (number : Nat) : Lib Unit := do
+  match (← profile).library.onSignal number with
+  | .resets => modifyData fun data => { data with handlers := data.handlers.insert number .default }
+  | .holds signals => modifyData fun data => { data with held := (number, number :: signals) :: data.held }
+  | .nothing => return
+
+/-- Whether a signal has to wait for the end of a handler (C23 7.14.2.1p3/1). -/
+def isHeldBack (number : Nat) : Lib Bool := return (← data).held.any (·.2.contains number)
+
+/-- A signal comes: its handler is called, nothing happens, or the program ends (C23 7.14.2.1p2, 7.14.2.1p3/2, 7.24.5.1p3). -/
 def handle (number : Nat) (isAbort : Bool) : Lib (Outcome OfLibrary) := do
   let library := (← profile).library
-  match (← data).handlers[number]? with
-  | some (some handler) =>
-    if library.resetsHandler then modifyData fun data => { data with handlers := data.handlers.erase number }
+  match ← handlingOf number with
+  | .calls handler =>
+    beforeHandler number
     modifyData fun data => { data with handling := number :: data.handling }
     return .calls handler handlerType [.integer number] (.signal number isAbort)
-  | some none => if isAbort then finish (library.ofSignal number) else return .returned (.integer 0)
-  | none =>
+  | .ignored => if isAbort then endBy number isAbort else return .returned (.integer 0)
+  | .default =>
     if library.quiet.contains number && !isAbort then return .returned (.integer 0)
-    finish (library.ofSignal number)
+    endBy number isAbort
 
-/-- C23 7.14.3.1 -/
+/-- C23 7.14.3.1, 7.14.3.1p2/1, 7.14.3.1p2/2, 7.14.3.1p3, 7.24.5.7p2/4 -/
 def raise_ (sig : Int) : Lib (Outcome OfLibrary) := do
   let library := (← profile).library
   -- C23 7.14.2.1p4
   if !(← data).handling.isEmpty then undefined "7.14.2.1" 4
+  -- C23 7.24.5.7p2/4
+  let isQuitting (thread : Thread OfLibrary) : Bool := thread.stack.any fun own => match own with | .library (.quickExiting _) => true | _ => false
+  if (← get).threads.any isQuitting then undefined "7.24.5.7" 2
   if sig = 0 then return .returned (.integer 0)
   if sig < 0 || !(library.signals.any fun (_, number) => (number : Int) = sig) then
     fail "EINVAL"
-    return .returned (.integer (-1))
+    return .returned (.integer (← notZero "7.14.3.1" 3))
   handle sig.toNat false
 
 /-- The number of the signal of `abort` (C23 7.14.1p3/4). -/
@@ -137,13 +163,9 @@ def abortSignal : Lib Nat := do
 /-- C23 7.24.5.1 -/
 def abort : Lib (Outcome OfLibrary) := do handle (← abortSignal) true
 
-/-- A handler has returned (C23 7.14.2.1p3/3, 7.24.5.1p2/1). -/
-def handled (number : Nat) (isAbort : Bool) : Lib (Outcome OfLibrary) := do
-  modifyData fun data => { data with handling := data.handling.drop 1 }
-  let library := (← profile).library
-  if isAbort then finish (library.ofSignal number)
-  else if library.computational.contains number then undefined "7.14.2.1" 3
-  else return .returned (.integer 0)
+/-- The last handler is over, and what it has held back can come. -/
+def endHandling : Lib Unit :=
+  modifyData fun data => { data with handling := data.handling.drop 1, held := match data.held with | (number, _) :: rest => if data.handling.head? = some number then rest else data.held | [] => [] }
 
 /-! ### Signals from outside
 
@@ -154,46 +176,68 @@ def anyEnvironment (own : Environment) : Lib Environment := do
   if (← ask "5.2.2.4" 5 2) = 0 then return own
   let directions := #[Floating.Direction.toNearest, .downward, .upward, .towardZero]
   let direction := directions.getD (← ask "5.2.2.4" 5 4) .toNearest
-  let flags ← ask "5.2.2.4" 5 32
-  let has (bit : Nat) : Bool := flags / 2 ^ bit % 2 = 1
-  return { own with rounding := direction, flags := { invalid := has 0, divideByZero := has 1, overflow := has 2, underflow := has 3, inexact := has 4 } }
+  return { own with rounding := direction, flags := .ofBits (← ask "5.2.2.4" 5 32) }
 
-/-- A signal comes from outside. -/
+/-- A signal comes from outside. One that is held back comes as soon as the handler has returned (C23 7.14.1p4/1). -/
 def signalled (number : Nat) : Lib (Outcome OfLibrary) := do
   let library := (← profile).library
-  let now := (← data).clock (← data).asked + (← data).passed
+  if ← isHeldBack number then
+    modifyData fun data => { data with delayed := if data.delayed.contains number then data.delayed else data.delayed ++ [number] }
+    return .jumped
+  let now := ((← data).clock (← data).asked).getD 0 + (← data).passed
   -- C23 7.28.5.7p2/1: one that isn't ignored ends a sleep.
   let wake : Lib Unit := do
     let change (task : Task) : Task := match task with | .sleeping deadline remaining => .awakened (deadline - now) remaining | task => task
     modify fun state => { state with threads := state.threads.map fun thread => { thread with stack := match thread.stack with | .library task :: rest => .library (change task) :: rest | stack => stack } }
-  match (← data).handlers[number]? with
-  | some none => return .jumped
-  | none =>
+  match ← handlingOf number with
+  | .ignored => return .jumped
+  | .default =>
     if library.quiet.contains number then return .jumped
     finish (library.ofSignal number)
-  | some (some handler) =>
+  | .calls handler =>
     -- C23 7.14.2.1p7/1
     if 1 < (← get).threads.size then undefined "7.14.2.1" 7
     wake
-    if library.resetsHandler then modifyData fun data => { data with handlers := data.handlers.erase number }
+    beforeHandler number
     modifyData fun data => { data with handling := number :: data.handling }
     let before ← environment
     let unknown ← anyEnvironment before
-    onThread (Machine.modifyThread fun thread => { thread with environment := unknown })
+    onThread (Machine.modifyThread fun thread => { thread with environment := { unknown with isFound := true } })
     inMemory Memory.interrupt
     return .calls handler handlerType [.integer number] (.interrupted number before)
 
-/-- Its handler has returned (C23 7.14.2.1p3/3). What it has changed and wasn't made for that has no value any more (C23 5.2.2.4p5/2). -/
-def interruptedBy (number : Nat) (before : Environment) : Lib (Outcome OfLibrary) := do
-  modifyData fun data => { data with handling := data.handling.drop 1 }
-  inMemory Memory.endInterrupt
-  if (← profile).library.computational.contains number then undefined "7.14.2.1" 3
-  let now ← environment
-  let after ← if now = before then pure before else anyEnvironment now
-  onThread (Machine.modifyThread fun thread => { thread with environment := after })
+/-- A signal that a handler has held back comes now, when there is one. What the program goes on with is on the stack (C23 5.2.2.4p5). -/
+def release : Lib (Outcome OfLibrary) := do
+  let delayed := (← data).delayed
+  for number in delayed do
+    if !(← isHeldBack number) then
+      modifyData fun data => { data with delayed := data.delayed.erase number }
+      return ← signalled number
   return .jumped
 
-/-- The functions that a handler for a signal from outside can call (C23 7.14.2.1p5/2 to 7.14.2.1p5/7). -/
+/-- The handler of a signal that the program has raised has returned (C23 7.14.2.1p3/3, 7.24.5.1p2/1). -/
+def handled (number : Nat) (isAbort : Bool) : Lib (Outcome OfLibrary) := do
+  endHandling
+  let library := (← profile).library
+  if isAbort then endBy number isAbort
+  else if library.computational.contains number then undefined "7.14.2.1" 3
+  else if (← data).delayed.isEmpty then return .returned (.integer 0)
+  else
+    onThread (Machine.modifyThread fun thread => { thread with stack := .library (.returning (.integer 0)) :: thread.stack })
+    release
+
+/-- Its handler has returned (C23 7.14.2.1p3/3). What it has changed and wasn't made for that has no value any more (C23 5.2.2.4p5/2). -/
+def interruptedBy (number : Nat) (before : Environment) : Lib (Outcome OfLibrary) := do
+  endHandling
+  inMemory Memory.endInterrupt
+  if (← profile).library.computational.contains number then undefined "7.14.2.1" 3
+  -- What the handler has left alone is as it was, whatever it has found there.
+  let now ← environment
+  let after ← if now.isFound then pure before else anyEnvironment now
+  onThread (Machine.modifyThread fun thread => { thread with environment := after })
+  release
+
+/-- The functions that a handler for a signal from outside can call (C23 7.14.2.1p5/2 to 7.14.2.1p5/7, 7.14.2.1p5/1). -/
 def checkHandler (name : String) (arguments : List (Value × Ty)) : Lib Unit := do
   if (← get).memory.interrupted.isEmpty then return
   let handling := (← data).handling.head?
@@ -209,35 +253,37 @@ def versionsOf (own : Activation) : Lib (List (Nat × Nat)) := do
   let storages := (← get).memory.storages
   return own.objects.toList.filterMap fun object => object.bind fun number => (storages[number]?).map fun own => (number, own.version)
 
-/-- C23 7.13.2.1. That it stands where it may stand has been seen to in the translation (C23 7.13.2.1p4). -/
+/-- C23 7.13.2.1. That it stands where it may stand has been seen to in the translation (C23 7.13.2.1p4, 7.13.2.1p3/1). -/
 def setjmp (env : Pointer) : Lib Int := do
-  let own ← caller
   let number := (← data).jumps.size
-  let jump : Jump := { thread := (← get).current, activation := own.id, evaluation := own.evaluation, next := own.next, versions := ← versionsOf own }
-  modifyData fun data => { data with jumps := data.jumps.push jump }
   storeMember env "__iso_jump" "__iso_number" (.integer (number + 1))
+  -- What the object for the environment gets here isn't a change between this call and that of `longjmp` (C23 7.13.3.1p3/1).
+  let own ← caller
+  let jump : Jump := { object := ← inMemory (Memory.locate env 1), thread := (← get).current, activation := own.id, evaluation := own.evaluation, next := own.next, versions := ← versionsOf own }
+  modifyData fun data => { data with jumps := data.jumps.push jump }
   return 0
 
-/-- The frames of a thread down to an execution of a function, and those above it. -/
+/-- The frames of a thread down to an execution of a function, and those above it (C23 7.13.3.1p2). -/
 def unwindTo (id : Nat) : List (Frame Task) → List (Frame Task) → Option (List (Frame Task) × List (Frame Task))
   | [], _ => none
   | .program own :: rest, above => if own.id = id then some (above.reverse, .program own :: rest) else unwindTo id rest (.program own :: above)
   | frame :: rest, above => unwindTo id rest (frame :: above)
 
-/-- C23 7.13.3.1 -/
+/-- C23 7.13.3.1, 7.13.2.1p3/2, 7.13.3.1p2/1, 7.13.3.1p4/1, 7.13.3.1p4/2, 7.24.5.4p3/2, 7.24.5.7p3/2 -/
 def longjmp (env : Pointer) (val : Int) : Lib (Outcome OfLibrary) := do
   let .integer number ← loadMember env "__iso_jump" "__iso_number" | unsupported "7.13.3.1" 2
   -- C23 7.13.3.1p2/2
   let jumps := (← data).jumps
   let some jump := (if number ≤ 0 then none else jumps[number.toNat - 1]?) | undefined "7.13.3.1" 2
-  if jump.thread ≠ (← get).current then undefined "7.13.3.1" 2
+  -- A copy of the object was no argument of `setjmp`.
+  if jump.object ≠ (← inMemory (Memory.locate env 1)) || jump.thread ≠ (← get).current then undefined "7.13.3.1" 2
   let thread ← onThread Machine.thread
   let some (above, rest) := unwindTo jump.activation thread.stack [] | undefined "7.13.3.1" 2
   for frame in above do
     match frame with
     | .library (.exiting _) => undefined "7.24.5.4" 3
     | .library (.quickExiting _) => undefined "7.24.5.7" 3
-    | .library (.signal ..) => modifyData fun data => { data with handling := data.handling.drop 1 }
+    | .library (.signal ..) => endHandling
     | _ => pure ()
   let types ← types
   let program ← program
@@ -269,14 +315,15 @@ def longjmp (env : Pointer) (val : Int) : Lib (Outcome OfLibrary) := do
 
 /-! ## <assert.h> -/
 
-/-- C23 7.2.2.1p2: what the macro calls for an expression that is false. The form of the message is glibc's. -/
+/-- C23 7.2.2.1p2/1, 7.2.2.1p2/3, 7.2.2.1p2/4: what the macro calls for an expression that is false. The form of the message is glibc's. -/
 def assertFailed (expression file : Pointer) (line : Int) (function : Pointer) : Lib (Outcome OfLibrary) := do
   let text (own : Pointer) : Lib String := return textOf (← stringAt own)
   let message := s!"{(← data).program}: {← text file}:{line}: {← text function}: Assertion `{← text expression}' failed.\n"
   orient 2 .byte
-  put 2 (bytesOfText message)
+  let _ ← put 2 (bytesOfText message)
   abort
 
+/-- The functions of <setjmp.h> and <signal.h>, and those that end a program, by their names (C23 7.13, 7.14, 7.24.5). -/
 def controlEntries : List Entry :=
   [entry "exit" exitWith, entry "_Exit" exitAtOnce, entry "quick_exit" quick_exit, entry "atexit" atexit, entry "at_quick_exit" at_quick_exit, entry "abort" abort, entry "signal" signal, entry "raise" raise_,
     entry "__iso_setjmp" setjmp, entry "longjmp" longjmp, entry "__iso_assert" assertFailed]

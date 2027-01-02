@@ -4,7 +4,7 @@ What a program in C or C++ means, from the two standards: C23 (ISO/IEC 9899:2024
 
 This is a sub-project of lean-web: it uses nothing of JavaScript, and everything of it is in this folder ([spec 060](../../specs/060-sub-projects/spec.md), [spec 072](specs/072-c-and-cpp/spec.md)).
 
-**What is there:** C23's preprocessor, language and library, and the annexes that ask for something: floating-point and complex arithmetic by ISO/IEC 60559, the types `_FloatN` and `_DecimalN`, and the bounds-checking interfaces. A program goes in as text, and is translated and run in small steps, with threads, atomic operations and signals. For C++ there are the grammar and the lists of what its text leaves open. Both texts are ISO's and not here. **What is not there yet:** everything that runs a program in C++; the last 655 paragraphs of C; anything proved about a program; files of the machine that it runs on, and commands.
+**What is there:** C23's preprocessor, language and library, and the annexes that ask for something: floating-point and complex arithmetic by ISO/IEC 60559, the types `_FloatN` and `_DecimalN`, and the bounds-checking interfaces. A program goes in as text, and is translated and run in small steps, with threads, atomic operations and signals. For C++ there are the grammar and the lists of what its text leaves open. Both texts are ISO's and not here. **What is not there yet:** everything that runs a program in C++; anything proved about a program; what only GCC and Clang have beside C23, such as `__attribute__` and `__int128`; files of the machine that it runs on, and commands.
 
 ## Use it from Lean
 
@@ -96,4 +96,4 @@ open IsoC
 
 `crates/c-cpp-texts` reads both editions whole and prints them back to compare them with their pages; from what it has read it writes `lean/IsoC/Gen/` and `lean/IsoCpp/Gen/`. The rest is written by hand, each rule beside the paragraph that it comes from, `C23 6.5.7p9`. `cargo xtask coverage "C and C++"` counts the sentences: one counts when a comment or a stop has its own number, `C23 6.5.7p9/1`, and not when only its clause is named.
 
-`crates/c-cpp-tests` has the suite `c-cpp/programs`: 488 small programs and 11 larger ones, each with every way in which it can end. 201 of them break one rule each, so that nearly every paragraph of constraints has one, and 124 show something that is undefined. They are ours, and show what we take the text to say. `cargo run -p c-cpp-tests -- write <folder>` writes them into files, for who wants to give them to a compiler.
+`crates/c-cpp-tests` has the suite `c-cpp/programs`: 1,324 small programs and 11 larger ones, each with every way in which it can end. 298 of them break one rule each, so that every paragraph of constraints has one, and 344 show something that is undefined. They are ours, and show what we take the text to say. `cargo run -p c-cpp-tests -- write <folder>` writes them into files, for who wants to give them to a compiler.

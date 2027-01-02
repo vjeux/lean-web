@@ -12,18 +12,23 @@ storage instance it is from, and using it for another one, for a place outside o
 
 namespace IsoC
 
-/-- C23 6.2.4p1, and the objects with temporary lifetime of C23 6.2.4p8. An object of a thread, or of a block, has the number of the thread (C23 6.2.4p4, 6.2.4p5). -/
+/-- C23 6.2.4p1/1, 6.2.4p1/2, and the objects with temporary lifetime of C23 6.2.4p8. An object of a thread, or of a block, has the number of the thread (C23 6.2.4p4, 6.2.4p5). -/
 inductive Duration where
+  /-- C23 6.2.4p3/1 -/
   | static
+  /-- C23 6.2.4p4/1, 6.2.4p4/3 -/
   | thread (number : Nat)
+  /-- C23 6.2.4p5/1 -/
   | automatic (thread : Nat)
   | allocated
   | temporary
 deriving DecidableEq, Repr, Inhabited
 
-/-- A storage instance that lives (TS 6010 6.1.2.1p2). -/
+/-- A storage instance that lives (TS 6010 6.1.2.1p2) (C23 3.18p1/2). -/
 structure Storage where
+  /-- C23 6.2.4p2/2 -/
   address : Nat
+  /-- C23 6.7.3.2p18/2 -/
   bytes : Array Byte
   duration : Duration
   /-- The declared type of the object, with the lengths of its arrays; none for an allocation (C23 6.5.1p6/1). -/
@@ -45,20 +50,26 @@ structure Storage where
   asked : Option Nat := none
   /-- The paragraph by which a program must not change it, where the library has made it. -/
   readOnly : Option Place := none
+  /-- The thread behind whose end nobody may use it, and the paragraph that says so, for what a function of the library returns a pointer to. -/
+  reader : Option (Nat × Place) := none
+  /-- The paragraph by which nobody may use it any more, since a later call of a function of the library has made another one. -/
+  closed : Option Place := none
   /-- How often something was written into it. -/
   version : Nat := 0
-  /-- When the block began that it is an object of, by the count of `Memory.time`. -/
+  /-- When the block began that it is an object of, by the count of `Memory.time` (C23 6.7.4.2p5). -/
   born : Nat := 0
   /-- The function that defines it in a block, where it has static or thread storage duration, and whether it is declared with `constexpr`. -/
   owner : Option Nat := none
   isConstexpr : Bool := false
+  /-- Parts that a stream has as its buffer, each by its place and its size: what is there is unspecified at any time (C23 7.23.5.6p2/6). -/
+  buffers : List (Nat × Nat) := []
 deriving Inhabited
 
 /-! ## What values come from
 
 C23 5.2.2.5p14 says when an evaluation carries a dependency to another one, and C23 7.17.3.1p13 that no value comes from itself. Both ask for the same: of each value, from which loads it was computed. -/
 
-/-- A load that has taken a value from a store that is still to come. -/
+/-- A load that has taken a value from a store that is still to come (C23 7.17.3.1p13). -/
 structure Ahead where
   /-- Its number among the events of `Atomics`. -/
   event : Nat
@@ -100,7 +111,7 @@ deriving Inhabited
 C23 6.7.4.2: as long as the block of a restricted pointer lasts, what is accessed by an lvalue that is based on it, and is modified by anything, is accessed by such lvalues only. So each byte knows by which lvalues it was accessed and when, and each restricted
 pointer since when its block lasts. -/
 
-/-- A restricted pointer: where it is, and the storage instance of the identifier by which the program designates it. -/
+/-- A restricted pointer: where it is, and the storage instance of the identifier by which the program designates it (C23 6.7.4.2p1). -/
 structure Restricted where
   storage : Nat
   offset : Nat
@@ -121,6 +132,7 @@ structure Accessed where
   modified : Nat := 0
 deriving Repr, Inhabited
 
+/-- C23 6.7.4.1p9/1, 6.7.4.1p9/2 -/
 structure Restrictions where
   /-- The storage instances of the pointer parameters of calls that are watched, with the numbers of these. -/
   parameters : Std.HashMap Nat Nat := {}
@@ -136,14 +148,14 @@ C23 6.7.13.8.1: a call by a type with `reproducible` or `unsequenced` has to be 
 
 /-- A byte that a call has touched and that isn't its own. -/
 structure Seen where
-  /-- What it had before the call. -/
+  /-- What it had before the call (C23 6.7.13.8.1p6/1). -/
   before : Byte
   /-- The pointer parameters on which each lvalue for it was based. -/
   common : List Nat
   isWritten : Bool := false
 deriving Inhabited
 
-/-- A call that is watched. -/
+/-- A call that is watched (C23 6.7.13.8.1p4/1, 6.7.13.8.1p4/2). -/
 structure Watch where
   thread : Nat
   /-- The execution of its function, and the number of that. -/
@@ -195,6 +207,8 @@ structure Memory where
   next : Nat := 0x10000
   /-- What the operation that is done now has for its operands, and what it has read. -/
   sources : List Nat := []
+  /-- How often something was stored, or happened that another thread or the one who runs the program can see. -/
+  changes : Nat := 0
   /-- Whether a load can take its value from a store that is still to come (C23 7.17.3.1p13). Without it there are fewer runs than the text allows, and none that ends as `impossible` for a wrong guess. -/
   looksAhead : Bool := true
   /-- How many accesses and blocks there have been, and what is known for `restrict`: none for a program that has no restricted pointer. -/
@@ -204,8 +218,11 @@ structure Memory where
   watching : Option Watching := none
   /-- The handlers that are running for signals from outside, the last one first. -/
   interrupted : List Interrupted := []
+  /-- The threads that are over. -/
+  over : List Nat := []
 deriving Inhabited
 
+/-- What is done in the memory: it can ask, and it can stop. -/
 abbrev InMemory := StateT Memory Open
 
 /-- What a run knows of a program's types: with the places of the members of all its structures and unions, which don't change any more. -/
@@ -214,6 +231,7 @@ structure Types where
   tags : Tags
   layouts : Array (Option Layout)
 
+/-- What is known of the types of a program. -/
 def Types.of (profile : Profile) (tags : Tags) : Types :=
   { profile, tags, layouts := ((List.range tags.records.size).map (layout? profile tags ·)).toArray }
 
@@ -227,11 +245,13 @@ def Types.extent (types : Types) : Ty → Option Extent
   | .pointer _ => let (size, alignment) := types.profile.storage.pointer; some ⟨size, alignment⟩
   | own => extent? types.profile types.tags own
 
+/-- The size of a complete type (C23 6.5.4.5p2). -/
 def Types.size (types : Types) (type : Ty) : Nat := ((types.extent type).map (·.size)).getD 0
 
 /-! ## Which types can touch what -/
 
-/-- Whether the stored value of an object with this effective type can be accessed by an lvalue of a type (C23 6.5.1p7): a compatible one, one that differs in its sign, a structure or a union with such a member, or a character type. -/
+/-- Whether the stored value of an object with this effective type can be accessed by an lvalue of a type (C23 6.5.1p7/1 to 6.5.1p7/7): a compatible one, one that differs in its sign, a structure or a union with such a member, or a
+character type. -/
 def canAccess (tags : Tags) (fuel : Nat) (lvalue effective : Ty) : Bool :=
   lvalue = effective || lvalue.isCharacter || tags.compatibleUnqualified lvalue effective
   || (!lvalue.isAtomic && !effective.isAtomic && match tags.integer lvalue, tags.integer effective with
@@ -242,7 +262,7 @@ def canAccess (tags : Tags) (fuel : Nat) (lvalue effective : Ty) : Bool :=
     | fuel + 1, .array element _ => canAccess tags fuel element effective
     | _, _ => false
 
-/-- Whether an lvalue of a type can access so many bytes of an object of a declared type: every object in it that it touches has to be one that it can access. Of a union one member is enough. -/
+/-- Whether an lvalue of a type can access so many bytes of an object of a declared type: every object in it that it touches has to be one that it can access. Of a union one member is enough (C23 6.5.3.4p6/1, 6.5.3.4p6/2). -/
 def reaches (types : Types) (fuel : Nat) (declared lvalue : Ty) (offset size : Nat) : Bool :=
   canAccess types.tags deepest lvalue declared || match fuel, declared.unqualified with
   | fuel + 1, .array element _ =>
@@ -305,7 +325,8 @@ def freeFrom (storages : Std.HashMap Nat Storage) (size alignment limit : Nat) :
       if address < other.address + max 1 other.bytes.size && other.address < address + max 1 size then max stop (other.address + max 1 other.bytes.size) else stop) 0
     if stop = 0 then some address else freeFrom storages size alignment limit fuel (alignUp stop alignment)
 
-/-- New storage of so many bytes. Where it is, nobody knows (TS 6010 6.1.2.1p3): any address that isn't 0, that has the alignment, and that belongs to nothing else that lives. An answer that gives one where something is means the next one that is free. -/
+/-- New storage of so many bytes. Where it is, nobody knows (TS 6010 6.1.2.1p3): any address that isn't 0, that has the alignment, and that belongs to nothing else that lives. An answer that gives one where something is means the next one
+that is free (C23 6.2.8p2/2). -/
 def allocate (types : Types) (bytes : Array Byte) (alignment : Nat) (own : Storage) : InMemory Nat := do
   let memory ← get
   let alignment := max 1 alignment
@@ -322,6 +343,7 @@ def allocate (types : Types) (bytes : Array Byte) (alignment : Nat) (own : Stora
   set { memory with storages := memory.storages.insert number { own with address, bytes, born := memory.time }, count := number + 1, next := max memory.next (stop + 1) }
   return number
 
+/-- C23 6.2.4p2/1 -/
 def release (number : Nat) : InMemory Unit :=
   modify fun memory =>
     let shared := memory.shared.map fun own =>
@@ -329,6 +351,7 @@ def release (number : Nat) : InMemory Unit :=
                  atomics := ((own.objects[number]?).getD []).foldl (fun atomics (offset, _) => atomics.forget (number, offset)) own.atomics }
     { memory with storages := memory.storages.erase number, shared, restrictions := memory.restrictions.map fun own => { own with accesses := own.accesses.erase number } }
 
+/-- The address of a storage instance has become a number that the program can have. -/
 def expose (number : Nat) : InMemory Unit := do
   if let some own := (← get).storages[number]? then
     if !own.isExposed then modify fun memory => { memory with storages := memory.storages.insert number { own with isExposed := true } }
@@ -364,6 +387,13 @@ def locate (pointer : Pointer) (size : Nat) : InMemory (Nat × Nat) := do
     -- C23 6.2.4p2/3
     | none => undefined "6.2.4" 2
     | some own =>
+      -- C23 7.11.2p8/3, 7.26.6.3p4/3, 7.29.3.1p2/6
+      if let some place := own.closed then throw (.undefined place)
+      if let some (thread, place) := own.reader then
+        if (← get).over.contains thread then throw (.undefined place)
+      -- An array without any room: one of no bytes that somebody has allocated, or a flexible one behind the end of its object (C23 7.24.4.1p1/8, 6.7.3.2p20/6).
+      if let some (_, length) := pointer.range then
+        if length = 0 && 0 < size then (if own.bytes.size = 0 then undefined "7.24.4.1" 1 else undefined "6.7.3.2" 20)
       -- C23 6.5.7p9/7: right behind the elements of an array there is no other one of them.
       if let some (begin_, length) := pointer.range then
         if pointer.address < begin_ || begin_ + length < pointer.address + size then undefined "6.5.7" 9
@@ -375,7 +405,7 @@ def locate (pointer : Pointer) (size : Nat) : InMemory (Nat × Nat) := do
 
 /-! ## Threads -/
 
-/-- What is dependency-ordered before the operation that is done now (C23 5.2.2.5p15). -/
+/-- What is dependency-ordered before the operation that is done now (C23 5.2.2.5p15/3). -/
 def dependencyOf (memory : Memory) (shared : Shared) : Atomics.Message :=
   memory.sources.foldl (fun (found : Atomics.Message) number => match shared.sources[number]? with
     | some (Followed.consumed thread message) => if thread = memory.current then found.join message else found
@@ -385,7 +415,7 @@ def dependencyOf (memory : Memory) (shared : Shared) : Atomics.Message :=
 def comesFrom (sources : List Nat) : InMemory Unit :=
   if sources.isEmpty then pure () else modify fun memory => { memory with sources := (sources ++ memory.sources).eraseDups }
 
-/-- The operation that is done now reads some bytes, and has what these come from. -/
+/-- The operation that is done now reads some bytes, and has what these come from (C23 5.2.2.5p14/8). -/
 def readSources (number offset size : Nat) : InMemory Unit := do
   let some shared := (← get).shared | return
   if let some own := shared.values[number]? then
@@ -400,8 +430,8 @@ def writeSources (number offset size : Nat) : InMemory Unit := do
     let own := (List.range size).foldl (fun own i => if sources.isEmpty then own.erase (offset + i) else own.insert (offset + i) sources) own
     modify fun memory => { memory with shared := memory.shared.map fun shared => { shared with values := shared.values.insert number own } }
 
-/-- This thread touches some bytes. If another one has touched them, one of the two changes them, one isn't atomic, and neither happens before the other, that is a data race (C23 5.2.2.5p35). `stamp` is the number of an atomic operation among what its
-thread does. -/
+/-- This thread touches some bytes. If another one has touched them, one of the two changes them, one isn't atomic, and neither happens before the other, that is a data race (C23 5.2.2.5p35/2). `stamp` is the number of an atomic operation
+among what its thread does. -/
 def note (number offset size : Nat) (isWrite : Bool) (stamp : Option Nat := none) : InMemory Unit := do
   let some shared := (← get).shared | return
   let current := (← get).current
@@ -417,7 +447,7 @@ def note (number offset size : Nat) (isWrite : Bool) (stamp : Option Nat := none
     | none => undefined "5.2.2.5" 35
   modify fun memory => { memory with shared := some { atomics, accesses := accesses.insert number own, library, objects, free, sources, values, stored } }
 
-/-- A function touches what the library keeps for all threads, and doesn't have to avoid data races with others that do: the paragraph says so. -/
+/-- A function touches what the library keeps for all threads, and doesn't have to avoid data races with others that do: the paragraph says so (C23 7.1.4p4). -/
 def noteLibrary (name : String) (isWrite : Bool) (clause : String) (paragraph : Nat) : InMemory Unit := do
   let some shared := (← get).shared | return
   let current := (← get).current
@@ -433,10 +463,11 @@ def give : InMemory Atomics.Message := do
   modify fun memory => { memory with shared := some { shared with atomics } }
   return message
 
+/-- This thread gets what another one gives to it (C23 5.2.2.5p11). -/
 def take (message : Atomics.Message) : InMemory Unit :=
   modify fun memory => { memory with shared := memory.shared.map fun own => { own with atomics := own.atomics.take memory.current message } }
 
-/-- Storage is given back. That can change it, and comes before whatever is done with the same storage when somebody gets it again (C23 7.24.4.1p2). -/
+/-- Storage is given back. That can change it, and comes before whatever is done with the same storage when somebody gets it again (C23 7.24.4.1p2/2). -/
 def giveBack (number : Nat) : InMemory Unit := do
   if (← get).shared.isSome then
     let some own := (← get).storages[number]? | return
@@ -475,19 +506,34 @@ def hidden (number offset : Nat) (bytes : List Byte) : InMemory (List Byte) := d
   if own.first ≤ number || isOpen then return bytes
   return bytes.zipIdx.map fun (byte, i) => if own.written.contains (number, offset + i) then byte else .indeterminate
 
+/-- Somebody looks at some bytes: what in them has a value that the text leaves unspecified has it from now on (C23 3.22.2p1/2, 6.2.6.1p6/1). A structure as a whole can be copied without that, for its copy has other ones in its padding. -/
+def settleAt (number offset size : Nat) : InMemory Unit := do
+  let some own := (← get).storages[number]? | return
+  let isOpen (at_ : Nat) : Bool := match own.bytes[at_]? with | some (.partly _ _ stays) => stays ≠ 0 | _ => false
+  for at_ in (List.range size).map (offset + ·) do
+    if isOpen at_ then
+      let answer := UInt8.ofNat (← ask "6.2.6.1" 6 256)
+      let settled (byte : Byte) : Byte := match byte with | .partly own known stays => .of (own ||| (answer &&& stays)) (known ||| stays) 0 | byte => byte
+      modify fun memory => { memory with storages := memory.storages.modify number fun own => { own with bytes := own.bytes.modify at_ settled } }
+
 /-- The bytes that are stored somewhere. -/
-def readBytes (number offset size : Nat) : InMemory (List Byte) := do
+def readBytes (number offset size : Nat) (settles : Bool := true) : InMemory (List Byte) := do
+  if settles then settleAt number offset size
   note number offset size false
   readSources number offset size
   match (← get).storages[number]? with
-  | some own => hidden number offset (own.bytes.extract offset (offset + size)).toList
+  | some own =>
+    let bytes := (own.bytes.extract offset (offset + size)).toList
+    let isInBuffer (at_ : Nat) : Bool := own.buffers.any fun (start, length) => start ≤ at_ && at_ < start + length
+    hidden number offset (if own.buffers.isEmpty then bytes else bytes.zipIdx.map fun (byte, i) => if isInBuffer (offset + i) then .unspecified else byte)
   | none => undefined "6.2.4" 2
 
 /-- The same bytes, where nothing else is done to them. -/
 def setBytes (number offset : Nat) (bytes : List Byte) : InMemory Unit :=
-  modify fun memory => { memory with storages := memory.storages.modify number fun own =>
+  modify fun memory => { memory with changes := memory.changes + 1, storages := memory.storages.modify number fun own =>
     { own with bytes := (bytes.foldl (fun (all, at_) byte => (all.setIfInBounds at_ byte, at_ + 1)) (own.bytes, offset)).1, version := own.version + 1 } }
 
+/-- Bytes go into a storage instance. -/
 def writeBytes (number offset : Nat) (bytes : List Byte) : InMemory Unit := do
   note number offset bytes.length true
   forget number offset bytes.length
@@ -501,7 +547,7 @@ def noteBits (pointer : Pointer) (number offset size : Nat) (isWrite : Bool) : I
     | some (start, length) => note number (offset - (pointer.address - start)) length isWrite
     | none => note number offset size isWrite
 
-/-- The effective types of an allocation without those that touch some bytes. -/
+/-- The effective types of an allocation without those that touch some bytes (C23 6.5.1p6). -/
 def without (effective : Std.TreeMap Nat (Nat × Ty)) (offset size : Nat) : Std.TreeMap Nat (Nat × Ty) :=
   let rec go : Nat → Std.TreeMap Nat (Nat × Ty) → Std.TreeMap Nat (Nat × Ty)
     | 0, own => own
@@ -510,7 +556,7 @@ def without (effective : Std.TreeMap Nat (Nat × Ty)) (offset size : Nat) : Std.
       | none => own
   go (size + 1) effective
 
-/-- The effective types of what touches some bytes. -/
+/-- The effective types of what touches some bytes (C23 6.5.1p6). -/
 def touching (effective : Std.TreeMap Nat (Nat × Ty)) (offset size : Nat) : List (Nat × Nat × Ty) :=
   let rec go : Nat → Nat → List (Nat × Nat × Ty) → List (Nat × Nat × Ty)
     | 0, _, found => found
@@ -544,7 +590,7 @@ def modifyRestricted (time : Nat) : (fuel : Nat) → List Nat → Restrictions �
         modifyRestricted time fuel (pointer.based.filter (· ≠ number)) { own with accesses := own.accesses.insert pointer.storage bytes }
       | none => own) own
 
-/-- An lvalue that is based on some restricted pointers accesses some bytes (C23 6.7.4.2p4). -/
+/-- An lvalue that is based on some restricted pointers accesses some bytes (C23 6.7.4.2p4/1, 6.7.4.2p4/4). -/
 def checkRestrict (based : List Nat) (number offset size : Nat) (isWrite : Bool) : InMemory Unit := do
   let some own := (← get).restrictions | return
   modify fun memory => { memory with restrictions := none, time := memory.time + 1 }
@@ -624,12 +670,12 @@ def watch (based : List Nat) (number offset size : Nat) (isWrite : Bool) : InMem
     else calls := calls ++ [call]
   modify fun memory => { memory with watching := memory.watching.map fun own => { own with calls } }
 
-/-- A call begins. What it has for its own are all storage instances from here on. -/
+/-- A call begins. What it has for its own are all storage instances from here on (C23 6.7.4.2p2). -/
 def beginCall (property : Property) (activation function : Nat) : InMemory Unit :=
   modify fun memory => { memory with watching := memory.watching.map fun own =>
     { own with active := function :: own.active, calls := if property = .none then own.calls else { thread := memory.current, activation, function, property, first := memory.count } :: own.calls } }
 
-/-- A pointer parameter of it is in this storage instance. -/
+/-- A pointer parameter of it is in this storage instance (C23 6.7.4.2p2/2). -/
 def watchParameter (storage : Nat) : InMemory Unit :=
   modify fun memory => match memory.restrictions, memory.watching with
     | some own, some { calls := call :: rest, active, constants, pending, calledBy } =>
@@ -651,7 +697,8 @@ def endCall (activation function : Nat) : InMemory (Option Watch) := do
   set { memory with watching := some { own with active := own.active.erase function, calls := own.calls.filter (·.activation ≠ activation), calledBy } }
   return found
 
-/-- Whether a call was effectless (C23 6.7.13.8.1p7): what it has changed at its end was touched by lvalues that are all based on one of its parameters. The result is whether it has stored anything that is still there. -/
+/-- Whether a call was effectless (C23 6.7.13.8.1p7/1 to 6.7.13.8.1p7/3): what it has changed at its end was touched by lvalues that are all based on one of its parameters. The result is whether it has stored anything that is still there.
+-/
 def checkEffects (call : Watch) : InMemory Bool := do
   let mut hasStored := false
   for ((number, offset), seen) in call.seen do
@@ -666,8 +713,10 @@ def checkEffects (call : Watch) : InMemory Bool := do
 C23 7.14.2.1p5: of what lasts longer than itself a handler for a signal from outside only uses lock-free atomic objects, `constexpr` ones, and for a store those of type `volatile sig_atomic_t`. What any other object has nobody knows there, and what it
 has of the handler nobody knows behind it (C23 5.2.2.4p5). -/
 
+/-- A handler begins: what it writes from here on is counted for it (C23 5.2.2.4p5). -/
 def interrupt : InMemory Unit := modify fun memory => { memory with interrupted := { first := memory.count } :: memory.interrupted }
 
+/-- The handler is over, and what it has written is indeterminate (C23 5.2.2.4p5). -/
 def endInterrupt : InMemory Unit := do
   let some own := (← get).interrupted.head? | return
   modify fun memory => { memory with interrupted := memory.interrupted.tail }
@@ -678,7 +727,9 @@ def checkInterrupted (types : Types) (number offset size : Nat) (type : Ty) (isW
   let some own := (← get).interrupted.head? | return
   if own.first ≤ number then return
   let some storage := (← get).storages[number]? | return
-  let isForSignals := type.qualifiers.isVolatile && type.unqualified = .int
+  -- C23 7.17.2.1p2/2
+  if type.isAtomic && (storage.bytes.extract offset (offset + size)).any (·.isOpen) then undefined "7.17.2.1" 2
+  let isForSignals := type.qualifiers.isVolatile && type.unqualified = .integer types.profile.integers.signals
   let isLockFree := type.isAtomic && types.profile.storage.lockFree (types.size type) = 2
   if isLockFree || (isWrite && isForSignals) || (!isWrite && storage.isConstexpr) then return
   match storage.duration with
@@ -689,7 +740,7 @@ def checkInterrupted (types : Types) (number offset size : Nat) (type : Ty) (isW
         | first :: rest => { first with written := (List.range size).foldl (fun written i => written.insert (number, offset + i)) first.written } :: rest
         | [] => [] }
 
-/-- Whether an lvalue of a type can access what is stored in some bytes (C23 6.5.1p7), and whether the qualifiers of what was declared allow it (C23 6.7.4.1p7). -/
+/-- Whether an lvalue of a type can access what is stored in some bytes (C23 6.5.1p7), and whether the qualifiers of what was declared allow it (C23 6.7.4.1p7/1, 6.7.4.1p7/2, 6.5.1p6/4). -/
 def checkAccess (types : Types) (pointer : Pointer) (number offset size : Nat) (type : Ty) (isWrite : Bool) : InMemory Unit := do
   checkRestrict pointer.based number offset size isWrite
   watch pointer.based number offset size isWrite
@@ -716,15 +767,17 @@ def checkAccess (types : Types) (pointer : Pointer) (number offset size : Nat) (
     if !isWrite && !type.isCharacter then
       if (touching own.effective offset size).any fun (_, _, effective) => !canAccess types.tags deepest type effective then undefined "6.5.1" 7
 
-/-- The address of an object of a type has to fit its alignment (C23 6.5.4.3p4/4). -/
+/-- The address of an object of a type has to fit its alignment (C23 6.5.4.3p4/4, 3.2p1/2, 6.2.8p5/1 to 6.2.8p5/3). -/
 def checkAlignment (types : Types) (pointer : Pointer) (type : Ty) : InMemory Unit := do
   match types.extent type with
   | some own => if own.alignment ≠ 0 && pointer.address % own.alignment ≠ 0 then undefined "6.5.4.3" 4
   | none => undefined "6.3.3.1" 2
 
-/-- Any value of a type, where nobody knows which one is there (C23 3.22p1). A type that has representations without a value has none that could be counted on (C23 6.2.6.1p5/2). -/
-def anyValue (types : Types) (type : Ty) : InMemory Value := do
+/-- Any value of a type, where nobody knows which one is there (C23 3.22.2p1/2). A type that has representations without a value has none that could be counted on (C23 6.2.6.1p5/2). Where some bits of its bytes are known, it is one that has
+these. -/
+def anyValue (types : Types) (type : Ty) (bytes : List Byte := []) : InMemory Value := do
   let profile := types.profile
+  let known := bytes.any fun byte => match byte with | .indeterminate => false | _ => true
   match type.nonAtomic with
   | .floating own =>
     if profile.format own = .extended80 then undefined "6.2.6.1" 5
@@ -735,6 +788,19 @@ def anyValue (types : Types) (type : Ty) : InMemory Value := do
     | some .bool | none => undefined "6.2.6.1" 5
     | some own =>
       let width := profile.integers.width own
+      if known then
+        -- The bits that nobody knows, one after the other.
+        let all ← (profile.ordered bytes).zipIdx.mapM fun (byte, number) => do
+          let (value, mask) := match byte with
+            | .indeterminate => (0, 0)
+            | .partly value mask _ => (value, mask)
+            | byte => ((byte.number?).getD 0, 255)
+          let wanted := valueBits profile own number
+          if wanted &&& mask = wanted then return value
+          return value ||| (UInt8.ofNat (← ask "6.2.6.1" 5 256) &&& (mask ^^^ 255))
+        match integerOfBytes profile own all with
+        | some n => return .integer n
+        | none => undefined "6.2.6.1" 5
       let n ← ask "6.2.6.1" 5 (2 ^ width)
       return .integer (if profile.integers.isSigned own && 2 ^ (width - 1) ≤ n then (n : Int) - 2 ^ width else n)
 
@@ -753,10 +819,10 @@ def valueOf (types : Types) (type : Ty) (isUntouched : Bool) (bytes : List Byte)
   | .value (.pointer own) => return .pointer (← synthesized types own)
   | .value own => return own
   | .noValue =>
-    if !bytes.any (· = .indeterminate) then undefined "6.2.6.1" 5
+    if !bytes.any (·.isOpen) then (if type.isNullptr then undefined "7.21.3" 3 else undefined "6.2.6.1" 5)
     -- C23 6.3.3.1p2/4
     if isUntouched then undefined "6.3.3.1" 2
-    anyValue types type
+    anyValue types type bytes
 
 /-- The effective type that an object without a declared one has behind a store (C23 6.5.1p6/2). A character type gives none, and takes away the one that was there. -/
 def setEffective (number offset size : Nat) (type : Ty) : InMemory Unit :=
@@ -803,7 +869,8 @@ def begin_ (types : Types) (pointer : Pointer) (type : Ty) (isWrite : Bool) (rea
   | some shared =>
     if !reads then return begun
     let place := (number, offset)
-    if (← get).looksAhead && (← ask "7.17.3.1" 13 2) = 1 then
+    let isAhead ← if (← get).looksAhead then (· == 1) <$> ask "7.17.3.1" 13 2 else pure false
+    if isAhead then
       if isWrite then unsupported "7.17.3.1" 13
       return { begun with position := none, bytes := ← valueAhead types type }
     let history := shared.atomics.history place initial
@@ -820,7 +887,7 @@ def comesBack (shared : Shared) (target : Nat) : Nat → List Nat → Bool
     | some (.ahead { sources := some more, .. }) => comesBack shared target fuel more
     | _ => false
 
-/-- Loads that have waited for a store can take their values from this one, which has just come to a place of the modification order. -/
+/-- Loads that have waited for a store can take their values from this one, which has just come to a place of the modification order (C23 7.17.3.1p13/1 to 7.17.3.1p13/4). -/
 def serveAhead (own : Begun) (at_ : Nat) (bytes : List Byte) (from_ : List Nat) : InMemory Unit := do
   let some shared := (← get).shared | return
   let current := (← get).current
@@ -837,7 +904,7 @@ def serveAhead (own : Begun) (at_ : Nat) (bytes : List Byte) (from_ : List Nat) 
 
 /-- Whether some load still has no store that its value is from: then this is no execution (C23 5.2.2.5p23). -/
 def isOpen (memory : Memory) : Bool := memory.shared.any fun own => own.sources.any fun source => match source with | .ahead { sources := none, .. } => true | _ => false
-/-- Ends it: it has read something or not, and stores these bytes or none, with this order. -/
+/-- Ends it: it has read something or not, and stores these bytes or none, with this order (C23 7.17.2.1p2/1). -/
 def finish (types : Types) (own : Begun) (type : Ty) (order : Atomics.Order) (reads : Bool) (new : Option (List Byte)) : InMemory Unit := do
   let _ := types
   let some shared := (← get).shared |
@@ -878,7 +945,9 @@ def finish (types : Types) (own : Begun) (type : Ty) (order : Atomics.Order) (re
     modify fun memory => { memory with shared := some (used
       { shared with atomics, stored := if new.isSome && !from_.isEmpty then shared.stored.insert event from_ else shared.stored
                     sources := if isConsumed then shared.sources.push (.consumed current message) else shared.sources }) }
-    note own.number own.offset own.size new.isSome (some (clock.count current))
+    -- Before an atomic object has a value, an atomic operation is as good as another access: with that of another thread beside it, it is a data race (C23 7.17.2.1p2/1).
+    let isReady := own.initial.any (· ≠ .indeterminate)
+    note own.number own.offset own.size new.isSome (if isReady then some (clock.count current) else none)
     if let some bytes := new then
       if at_ = count then
         setBytes own.number own.offset bytes
@@ -886,6 +955,7 @@ def finish (types : Types) (own : Begun) (type : Ty) (order : Atomics.Order) (re
       serveAhead own at_ bytes from_
     if isConsumed then comesFrom [shared.sources.size]
 
+/-- The value that an atomic object has for this thread (C23 7.17.7.3). -/
 def loadAtomic (types : Types) (pointer : Pointer) (type : Ty) (order : Atomics.Order) : InMemory Value := do
   let own ← begin_ types pointer type false
   finish types own type order true none
@@ -923,7 +993,7 @@ def spoil (types : Types) (number offset size : Nat) : InMemory Unit := do
     | none => (touching own.effective offset size).filterMap fun (start, length, effective) => if effective.isAtomic then some (start, length) else none
   for (start, length) in all do setBytes number start (List.replicate length .indeterminate)
 
-/-- A pointer that was read from an object knows by which identifier that was, and is based on it if it is a restricted one. -/
+/-- A pointer that was read from an object knows by which identifier that was, and is based on it if it is a restricted one (C23 6.7.4.2p3). -/
 def follow (pointer : Pointer) (number offset size : Nat) (type : Ty) (value : Value) : InMemory Value := do
   if (← get).restrictions.isNone then return value
   let .pointer own := value | return value
@@ -935,7 +1005,7 @@ def follow (pointer : Pointer) (number offset size : Nat) (type : Ty) (value : V
     | none => based
   return .pointer { own with root := pointer.root, based }
 
-/-- The value of an object, or of a bit-field in it, by an lvalue of a type (C23 6.3.3.1p2). An atomic one is read as by `atomic_load` (C23 6.2.6.1p9). -/
+/-- The value of an object, or of a bit-field in it, by an lvalue of a type (C23 6.3.3.1p2). An atomic one is read as by `atomic_load` (C23 6.2.6.1p9, 5.2.2.5p2, 5.2.2.5p20/1 to 5.2.2.5p20/4, 3.1p1/2). -/
 def load (types : Types) (pointer : Pointer) (bits : Option (Nat × Nat)) (type : Ty) : InMemory Value := do
   let profile := types.profile
   if bits.isNone && type.isAtomic then return ← loadAtomic types pointer type .seqCst
@@ -951,17 +1021,22 @@ def load (types : Types) (pointer : Pointer) (bits : Option (Nat × Nat)) (type 
     noteBits pointer number offset size false
     readSources number offset size
     let some own := (← get).storages[number]? | undefined "6.2.4" 2
+    if (readBits profile own.bytes (offset * byteBits + first) width).isNone then settleAt number offset size
+    let some own := (← get).storages[number]? | undefined "6.2.4" 2
     match readBits profile own.bytes (offset * byteBits + first) width with
     | some n => return .integer (bitFieldValue profile types.tags type width n)
     | none =>
       if own.isUntouched then undefined "6.3.3.1" 2
       anyValue types type
   | none =>
-    let bytes ← readBytes number offset size
+    let bytes ← readBytes number offset size (settles := false)
+    let isOpen := match decode profile types.tags type bytes with | .noValue => true | _ => false
+    let bytes ← if isOpen then readBytes number offset size else pure bytes
     let value ← valueOf types type (((← get).storages[number]?).any (·.isUntouched)) bytes
     follow pointer number offset size type value
 
-/-- A value goes into an object, or into a bit-field of one (C23 6.2.6.1), into an atomic one as by `atomic_store` (C23 6.2.6.1p9). Padding gets unspecified values, which are the ones that nobody has set (C23 6.2.6.1p6, 6.2.6.1p7): `beside` is where that is, by address and length. -/
+/-- A value goes into an object, or into a bit-field of one (C23 6.2.6.1), into an atomic one as by `atomic_store` (C23 6.2.6.1p9). Padding gets unspecified values, which are the ones that nobody has set (C23 6.2.6.1p6, 6.2.6.1p7): `beside`
+is where that is, by address and length (C23 6.2.6.1p5/3). -/
 def store (types : Types) (pointer : Pointer) (bits : Option (Nat × Nat)) (type : Ty) (value : Value) (beside : List (Nat × Nat) := []) : InMemory Unit := do
   let profile := types.profile
   let byteBits := profile.integers.byteBits
@@ -980,7 +1055,7 @@ def store (types : Types) (pointer : Pointer) (bits : Option (Nat × Nat)) (type
   | some (first, width), .integer n =>
     noteBits pointer number offset size true
     writeSources number offset size
-    modify fun memory => { memory with storages := memory.storages.modify number fun own =>
+    modify fun memory => { memory with changes := memory.changes + 1, storages := memory.storages.modify number fun own =>
       { own with bytes := writeBits profile own.bytes (offset * byteBits + first) width (n % 2 ^ width).toNat, version := own.version + 1 } }
   | some _, _ => unsupported "6.7.3.2" 12
   | none, value =>
@@ -995,28 +1070,29 @@ where
   clear (number : Nat) : InMemory Unit :=
     if beside.isEmpty then pure ()
     else modify fun memory => { memory with storages := memory.storages.modify number fun own =>
-      { own with bytes := beside.foldl (fun bytes (start, length) => (List.range length).foldl (fun (bytes : Array Byte) i => bytes.setIfInBounds (start - own.address + i) .indeterminate) bytes) own.bytes } }
+      { own with bytes := beside.foldl (fun bytes (start, length) => (List.range length).foldl (fun (bytes : Array Byte) i => bytes.setIfInBounds (start - own.address + i) .unspecified) bytes) own.bytes } }
 
 /-! ## Pointers -/
 
-/-- A pointer that goes so many bytes forward or back. It stays in its array, or comes right behind its end (C23 6.5.7p9/5), and in its storage instance. -/
+/-- A pointer that goes so many bytes forward or back. It stays in its array, or comes right behind its end (C23 6.5.7p9/5, 6.5.7p9/2 to 6.5.7p9/4, 6.5.7p9/6), and in its storage instance. -/
 def move (pointer : Pointer) (distance : Int) : InMemory Pointer := do
   if distance = 0 then return pointer
   let pointer := settle pointer (0 < distance)
-  let .storage number := pointer.origin | undefined "6.5.7" 9
+  let .storage number := pointer.origin | throw (.undefined ⟨"6.5.7", 9⟩ (some false))
   let some own := (← get).storages[number]? | undefined "6.2.4" 2
   let (start, length) := pointer.range.getD (own.address, own.bytes.size)
+  if length = 0 && own.bytes.size ≠ 0 then undefined "6.7.3.2" 20
   let address : Int := pointer.address + distance
-  if address < start ∨ start + length < address then undefined "6.5.7" 9
+  if address < start ∨ start + length < address then throw (.undefined ⟨"6.5.7", 9⟩ (some false))
   return { pointer with address := address.toNat }
 
-/-- Whether a pointer is a null pointer, or points into or right behind something that lives (TS 6010 6.1.1p10). Any other one can't be used at all once the object is over (C23 6.2.4p2/4). -/
+/-- Whether a pointer is a null pointer, or points into or right behind something that lives (TS 6010 6.1.1p10). Any other one can't be used at all once the object is over (C23 6.2.4p2/4, 6.2.4p2/5). -/
 def checkUsable (pointer : Pointer) : InMemory Unit := do
   match pointer.origin with
   | .storage number => if !(← get).storages.contains number then undefined "6.2.4" 2
   | _ => pure ()
 
-/-- The order of two pointers into the same object (C23 6.5.9p6). Others have none. -/
+/-- The order of two pointers into the same object (C23 6.5.9p6/1 to 6.5.9p6/5). Others have none. -/
 def order (a b : Pointer) : InMemory Ordering := do
   checkUsable a
   checkUsable b
@@ -1028,7 +1104,7 @@ def order (a b : Pointer) : InMemory Ordering := do
   if !isSame then undefined "6.5.9" 6
   return compare a.address b.address
 
-/-- Whether two pointers compare equal (C23 6.5.10p7): they have the same address, or are the same function. -/
+/-- Whether two pointers compare equal (C23 6.5.10p7, 6.3.3.3p4/2): they have the same address, or are the same function. -/
 def isEqual (a b : Pointer) : InMemory Bool := do
   checkUsable a
   checkUsable b
@@ -1037,7 +1113,7 @@ def isEqual (a b : Pointer) : InMemory Bool := do
   | .function _, _ | _, .function _ => return false
   | _, _ => return a.address = b.address
 
-/-- How many elements are between two pointers into the same array (C23 6.5.7p10). -/
+/-- How many elements are between two pointers into the same array (C23 6.5.7p10/1, 6.5.7p10/4, 6.5.7p10/5). -/
 def difference (a b : Pointer) (size : Nat) : InMemory Int := do
   checkUsable a
   checkUsable b

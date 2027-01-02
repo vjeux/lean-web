@@ -15,11 +15,11 @@ namespace State
 
 variable {Place Value : Type} [BEq Place] [Hashable Place]
 
-/-- Of each thread the last one of some events that are among those of a clock. `own` has them, the last one first. -/
+/-- Of each thread the last one of some events that are among those of a clock. `own` has them, the last one first (C23 5.2.2.5p18). -/
 def lastOf (state : State Place Value) (own : Knowledge → List Nat) (clock : Clock) (without : Nat) : List Nat :=
   state.threads.toList.filterMap fun thread => (own thread).find? fun number => number ≠ without && state.isKnown clock number
 
-/-- The last fence of its thread in front of an event, and the first one behind it. -/
+/-- The last fence of its thread in front of an event, and the first one behind it (C23 7.17.4.1p1). -/
 def fenceBefore (state : State Place Value) (number : Nat) : Option Nat :=
   let own := state.event number
   (state.knowledge own.thread).fences.find? fun other => (state.event other).count < own.count
@@ -49,7 +49,7 @@ def nearestAbove (history : History Value) (holds : Nat → Bool) (i : Nat) : Li
           | found => found
   go (history.size - i) i
 
-/-- The first store from a place on for which something holds. -/
+/-- The first store from a place on for which something holds (C23 5.2.2.5p7). -/
 def storeFrom (history : History Value) (holds : Nat → Bool) (i : Nat) : Option Nat :=
   let rec go : Nat → Nat → Option Nat
     | 0, _ => none
@@ -63,7 +63,7 @@ def storesFrom (history : History Value) (i : Nat) : List Nat := (history.toList
 def eventsFrom (history : History Value) (i : Nat) : List Nat := (history.toList.drop i).flatMap fun own => own.event :: own.readers
 def eventsBelow (history : History Value) (i : Nat) : List Nat := (history.toList.take i).flatMap fun own => own.event :: own.readers
 
-/-- Whether there is any fence with `memory_order_seq_cst`. -/
+/-- Whether there is any fence with `memory_order_seq_cst` (C23 7.17.3.1p9). -/
 def hasFences (state : State Place Value) : Bool := state.threads.any fun thread => !thread.fences.isEmpty
 
 /-! ## C -/

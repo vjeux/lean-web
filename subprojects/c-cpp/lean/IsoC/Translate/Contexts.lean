@@ -22,16 +22,17 @@ def isCallOf (number : Nat) (own : Expr) : Bool :=
   | .node (.call ..) (.node (.address _) [.node (.function function _) _] :: _) => function = number
   | _ => false
 
+/-- Whether an expression is an integer constant. -/
 def isConstant (own : Expr) : Bool :=
   match bare own with
   | .done (.value (.integer _)) _ => true
   | _ => false
 
-/-- C23 7.13.2.1p4 -/
+/-- C23 7.13.2.1p4/1 to 7.13.2.1p4/3, 7.13.2.1p4/5 -/
 def isAllowed (number : Nat) (isControlling : Bool) (own : Expr) : Bool :=
   isCallOf number own || (isControlling && match bare own with
-    -- What `!` becomes.
-    | .branch operand (.done (.value (.integer 0)) _) (.done (.value (.integer 1)) _) => isCallOf number operand
+    -- C23 7.13.2.1p4/4
+    | .node (.truth true) [operand] => isCallOf number operand
     | .node (.binary operator ..) [a, b] => operator.isComparison && ((isCallOf number a && isConstant b) || (isConstant a && isCallOf number b))
     | _ => false)
 
@@ -45,16 +46,19 @@ def stopped (number : Nat) : Expr → Expr
   | .after evaluations rest => .after evaluations (stopped number rest)
   | own => own
 
+/-- The same for some expressions. -/
 def stoppedAll (number : Nat) : List Expr → List Expr
   | [] => []
   | first :: rest => stopped number first :: stoppedAll number rest
 
 end
 
+/-- The same only where `setjmp` stands in another context than these (C23 7.13.2.1p4). -/
 def checked (number : Nat) (isControlling : Bool) (own : Expr) : Expr := if isAllowed number isControlling own then own else stopped number own
 
 mutual
 
+/-- A statement with its expressions seen to. -/
 def ofStatement (number : Nat) : Statement → Statement
   | .expression own => .expression (checked number false own)
   | .atLeast parameter element count => .atLeast parameter element (stopped number count)
@@ -66,6 +70,7 @@ def ofStatement (number : Nat) : Statement → Statement
   | .return_ value => .return_ (value.map (stopped number))
   | own => own
 
+/-- The same for some statements. -/
 def ofAll (number : Nat) : List Statement → List Statement
   | [] => []
   | first :: rest => ofStatement number first :: ofAll number rest

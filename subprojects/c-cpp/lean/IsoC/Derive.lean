@@ -38,9 +38,11 @@ structure Starts where
   any : Bool := false
 deriving Inhabited
 
+/-- What either of two can begin with. -/
 def Starts.union (a b : Starts) : Starts :=
   { keys := b.keys.fold (·.insert ·) a.keys, any := a.any || b.any }
 
+/-- Whether something can begin with a token. -/
 def Starts.has (starts : Starts) (key : UInt64) : Bool :=
   starts.any || starts.keys.contains key
 
@@ -73,6 +75,7 @@ def isEmptySign (isEmpty : Array Bool) (grammar : Grammar Rule) : Sign Rule → 
   | .optional _ => true
   | .rule rule => (grammar.keyOfToken rule).isNone && isEmpty.getD (grammar.number rule) false
 
+/-- What a sign of a production can begin with. -/
 def startsOfSign (starts : Array Starts) (grammar : Grammar Rule) : Sign Rule → Starts
   | .word text => { keys := Std.HashSet.ofList [grammar.keyOfWord text] }
   | .prose _ => { any := true }
@@ -82,6 +85,7 @@ def startsOfSign (starts : Array Starts) (grammar : Grammar Rule) : Sign Rule �
     | some key => { keys := Std.HashSet.ofList [key] }
     | none => starts.getD (grammar.number rule) {}
 
+/-- What a way of a production can begin with: its signs up to the first one that can't be empty. -/
 def startsOfWay (isEmpty : Array Bool) (starts : Array Starts) (grammar : Grammar Rule) : List (Sign Rule) → Starts
   | [] => { any := true }
   | sign :: signs =>
@@ -105,6 +109,7 @@ def settle {α : Type} (same : α → α → Bool) (next : α → α) : Nat → 
     let new := next now
     if same now new then now else settle same next n new
 
+/-- The tables of a grammar. -/
 def tables (grammar : Grammar Rule) : Tables :=
   let count := grammar.rules.size
   let ways := grammar.rules.map grammar.ways
@@ -161,6 +166,7 @@ def spells (lang : Reading Rule Context) [DecidableEq Rule] (sign : Sign Rule) (
   | _, _ => none
 termination_by (sizeOf tree, sizeOf sign)
 
+/-- The same for the signs of a way. -/
 def spellsAll (lang : Reading Rule Context) [DecidableEq Rule] (signs : List (Sign Rule)) (trees : List (Tree Rule)) (start : Nat) : Option Nat :=
   match signs, trees with
   | [], [] => some start
@@ -190,6 +196,7 @@ structure Memo (Rule Context : Type) where
   furthest : Nat := 0
   asked : Option Rule := none
 
+/-- Reading, with what has been found so far. -/
 abbrev ReadM (Rule Context : Type) := StateM (Memo Rule Context)
 
 /-- The context behind a step; none when it refuses it. -/
@@ -199,6 +206,7 @@ def change (begun now : Context × Nat) : Change Context → ReadM Rule Context 
   | .refuse => pure none
   | .to context => modifyGet fun memo => (some (context, memo.version), { memo with version := memo.version + 1 })
 
+/-- Nothing can be read here. The furthest such place is the one that a message names. -/
 def miss {α : Type} (rule : Rule) (at_ : Nat) : ReadM Rule Context (Option α) :=
   modifyGet fun memo => (none, if memo.furthest < at_ ∨ memo.asked.isNone then { memo with furthest := at_, asked := some rule } else memo)
 
@@ -233,6 +241,7 @@ def readRule (lang : Reading Rule Context) (fuel : Nat) (rule : Rule) (at_ : Nat
         modify fun memo => { memo with found := memo.found.insert key found }
       return found
 
+/-- A rule that begins with itself is read again with the longest that was found so far as its beginning, as long as that gets longer. -/
 def grow (lang : Reading Rule Context) (fuel : Nat) (rule : Rule) (at_ : Nat) (context : Context) (version : Nat) (before : Option (Found Rule Context)) :
     ReadM Rule Context (Option (Found Rule Context)) :=
   match fuel with
@@ -296,6 +305,7 @@ def readSigns (lang : Reading Rule Context) (fuel : Nat) (rule : Rule) (way inde
       | some own => goOn own.tree own.stop (own.context, own.version)
       | none => return none
 
+/-- One sign of a way. -/
 def readSign (lang : Reading Rule Context) (fuel : Nat) (rule : Rule) (sign : Sign Rule) (at_ : Nat) (now : Context × Nat) : ReadM Rule Context (Option (Found Rule Context)) :=
   match fuel with
   | 0 => pure none

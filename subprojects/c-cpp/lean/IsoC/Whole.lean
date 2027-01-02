@@ -1,4 +1,6 @@
 import IsoC.Library.Whole
+import IsoC.Profile.Faults
+import IsoC.Profile.Least
 import IsoC.Profile.Whole
 import IsoC.Startup
 import IsoC.Translate.Whole
@@ -11,12 +13,11 @@ All phases of translation (C23 5.2.1.2) and a run (C23 5.2.2.4) in one: what a p
 
 namespace IsoC
 
-/-- The program that some files are, and whether anything was asked for it: `contents` has what a file has, by its name, and `units` are the names of those that are translation units. A rule that is broken stops it, at a place. `choices` are
-for what the text leaves open there (C23 6.10.5.5p2, 6.10.6p3). -/
+/-- The program that some files are, and whether anything was asked for it: `contents` has what a file has, by its name, and `units` are the names of those that are translation units. A rule that is broken stops it, at a place. `choices`
+are for what the text leaves open there (C23 6.10.5.5p2, 6.10.6p3, 5.2.1.2p1/23). -/
 def Program.ofFiles (profile : Profile) (contents : String → Option (List UInt8)) (units : List String) (choices : Choices := {}) : Except (Stop × String) (Program × Bool) := do
   let units ← units.mapM fun name => (preprocess profile (.with profile contents) name choices).mapError fun why => (why, name)
-  let program ← (translateUnits profile (units.map fun ((tokens, _), _) => tokens)).mapError fun mistake => (mistake.why, s!"{mistake.file}:{mistake.line}")
-  return (program, units.any fun (_, choices) => choices.count ≠ 0)
+  (translateUnits profile (units.map fun ((tokens, _), choices) => (tokens, choices))).mapError fun mistake => (mistake.why, s!"{mistake.file}:{mistake.line}")
 
 /-- The program that one file is. -/
 def Program.ofText (profile : Profile) (text : String) : Except Stop Program :=
@@ -30,7 +31,7 @@ structure Ending where
   output : String
 deriving DecidableEq, Repr, Inhabited
 
-/-- The library with these files and with this input, for a program that is called by the first one of its arguments. -/
+/-- The library with these files and with this input, for a program that is called by the first one of its arguments (C23 5.2.2.3.2p2). -/
 def libraryWith (arguments : List String) (input : String := "") (files : List (String × String) := []) : Library Library.OfLibrary :=
   Library.whole (Library.outside (arguments.headD "") (files.map fun (name, text) => (name, text.toUTF8.data)) input.toUTF8.data [] false)
 
@@ -42,8 +43,8 @@ def Program.outcome (program : Program) (profile : Profile) (answer : Nat → Na
     | _ => []
   return state.ended.map fun status => { status, output := (String.fromUTF8? ⟨bytes.toArray⟩).getD "" }
 
-/-- Whether nothing that a program does is undefined, whatever its arguments and its input are and whatever is chosen where the text leaves something open. -/
+/-- Whether nothing that a program does is undefined, whatever its arguments and its input are and whatever is chosen where the text leaves something open (C23 4p5). -/
 def Program.isDefined (program : Program) (profile : Profile) : Prop :=
-  ∀ (arguments : List String) (input : String) (answer : Nat → Nat) (steps : Nat) (place : Place), program.outcome profile answer arguments input steps ≠ .error (.undefined place)
+  ∀ (arguments : List String) (input : String) (answer : Nat → Nat) (steps : Nat) (place : Place) (isCritical : Option Bool), program.outcome profile answer arguments input steps ≠ .error (.undefined place isCritical)
 
 end IsoC

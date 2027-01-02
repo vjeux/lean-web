@@ -25,6 +25,7 @@ def bitsOfBinary (format : Format) (hasLeading : Bool) (exponentBits : Nat) (x :
     if c < leading then made s 0 c
     else made s (q - format.leastQuantum + 1).toNat (if hasLeading then c else c - leading)
 
+/-- The number that such bits are. -/
 def binaryOfBits (format : Format) (hasLeading : Bool) (exponentBits : Nat) (bits : Nat) : Number :=
   let digits := if hasLeading then format.precision else format.precision - 1
   let leading := 2 ^ (format.precision - 1)
@@ -78,7 +79,7 @@ def unpackThree (bits : Nat) : Nat :=
 def packAll (count n : Nat) : Nat := (List.range count).foldl (fun found i => found + packThree (n / 1000 ^ i % 1000) * 1024 ^ i) 0
 def unpackAll (count bits : Nat) : Nat := (List.range count).foldl (fun found i => found + unpackThree (bits / 1024 ^ i % 1024) * 1000 ^ i) 0
 
-/-- The bits of a decimal number in a format of this width, in one of its two encodings. -/
+/-- The bits of a decimal number in a format of this width, in one of its two encodings (C23 7.12.17.1p1/1). -/
 def bitsOfDecimal (isPacked : Bool) (format : Format) (width : Nat) (x : Number) : Nat :=
   -- The combination field has five bits and what the exponent needs beside two of them.
   let exponentBits := width / 16 + 6

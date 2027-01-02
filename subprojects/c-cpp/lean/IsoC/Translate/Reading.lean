@@ -28,7 +28,7 @@ def requireConstant (initial : Initial) : Translate Unit := do
     -- C23 6.6p4
     if let some _ := value.known.stop then refuse "6.6" 4
 
-/-- What an object with `constexpr` must have: no atomic, no variably modified, no volatile and no restrict-qualified type, and a value that fits exactly (C23 6.7.2p5, 6.7.2p6). -/
+/-- What an object with `constexpr` must have: no atomic, no variably modified, no volatile and no restrict-qualified type, and a value that fits exactly (C23 6.7.2p5/1, 6.7.2p6). -/
 def checkConstexpr (type : Ty) (initial : Initial) : Translate Unit := do
   let (profile, tags) := (← profile, ← tags)
   if isForbidden tags deepest type then refuse "6.7.2" 5
@@ -54,7 +54,7 @@ def checkConstexpr (type : Ty) (initial : Initial) : Translate Unit := do
           -- C23 6.7.2p6/5
           | .floating (.nan _ true _), _ => if !tags.compatible from_.unqualified ((to.correspondingReal.map Ty.floating).getD to) then refuse "6.7.2" 6
           | _, _ => pure ()
-          match convertArithmetic profile tags (direction (← get).pragmas (if to.isFloating then to else from_)) from_ to old with
+          match convertArithmetic profile tags (direction profile (← get).pragmas (if to.isFloating then to else from_)) from_ to old with
           | .ok (some _, flags) => if flags.inexact || flags.overflow || flags.underflow || flags.invalid then refuse "6.7.2" 5
           | _ => refuse "6.7.2" 5
           -- The value of a bit-field, too.
@@ -68,7 +68,7 @@ where
       | fuel + 1, .array element _ => isForbidden tags fuel element
       | _, _ => false
 
-/-- The storage-class specifiers of a list, in their order. -/
+/-- The storage-class specifiers of a list, in their order (C23 6.7.2p1). -/
 def storageOf (tree : Tree Rule) : Translate (List String) :=
   (specifiers tree).mapM textOf
 where
@@ -77,13 +77,17 @@ where
     | .node .storageClassSpecifiers _ [list, one] => specifiers list ++ [one]
     | _ => []
 
-/-- A compound literal (C23 6.5.3.6): an object without a name, as its type, its storage-class specifiers and the scope say. -/
+/-- A compound literal (C23 6.5.3.6, 6.2.1p8/2, 6.5.3.6p3, 6.5.3.6p4/1 to 6.5.3.6p4/5, 6.5.3.6p5/1 to 6.5.3.6p5/4, 6.5.3.6p6, 6.5.3.6p7/1 to 6.5.3.6p7/3, 6.5.3.6p8, 6.5.3.6p9, 6.6p6/2, 6.5.3.6p2): an object without a name, as its type, its
+storage-class specifiers and the scope say. -/
 def compoundLiteral (parts : Parts) (storage typeName braces : Tree Rule) : Translate Typed := do
   let storage ← storageOf storage
-  let type ← parts.typeName typeName
+  -- Here a type name can ask for an alignment, which the object without a name has then (C23 6.7.6p2/1, 6.5.3.6p5/5).
+  let (type, asked) ← parts.typeName typeName
   let sizes ← takeSizes
   if type.isVariableLength || type.isFunction then refuse "6.5.3.6" 2
   if !(← isComplete type) && !type.isArray then refuse "6.5.3.6" 2
+  let alignment := asked.filter (· ≠ 0)
+  if alignment.isSome && storage.contains "register" then refuse "6.7.6" 2
   let scope := (← get).scopes
   let kind : ScopeKind := (scope.head?.map (·.kind)).getD .file
   -- It is valid where a declaration with the same specifiers would be (C23 6.5.3.6p4).
@@ -93,24 +97,29 @@ def compoundLiteral (parts : Parts) (storage typeName braces : Tree Rule) : Tran
   let isConstexpr := storage.contains "constexpr"
   let type := if isConstexpr then type.qualify { isConst := true } else type
   let initial ← parts.initializer type braces
+  -- C23 6.7.6p5
+  if let some wanted := alignment then if wanted < (← extent initial.type).alignment then refuse "6.7.6" 5
   if isConstexpr then
     requireConstant initial
     checkConstexpr type initial
   let known ← if isConstexpr then constantOf initial else pure none
+  let initial := if isConstexpr then initial.settled else initial
   let object (own : ObjectId) : Expr := .node (.object own initial.type) []
+  -- C23 6.5.3.6p10/1
+  let canShare := initial.type.qualifiers.isConst && !initial.type.qualifiers.isVolatile && !storage.contains "thread_local"
   -- In the parameters of a prototype there is no object, and nothing is evaluated (C23 6.5.3.6p5).
   if kind = .prototype then return { expr := .node (.stop (.undefined ⟨"6.5.3.6", 5⟩)) [], type := initial.type, isPlace := true, known := { value := known } }
   if kind = .file || storage.contains "static" || (← get).body.isNone then
     requireConstant initial
-    let number ← newStatic { name := "", type := initial.type, isThread := storage.contains "thread_local" }
-    let value : Expr := .node (.initialize (.static number) initial.type initial.parts) (initial.values.map (·.expr))
+    let number ← newStatic { name := "", type := initial.type, alignment, isThread := storage.contains "thread_local", canShare }
+    let value : Expr := .node (.initialize (.static number) initial.type initial.parts) (initial.values.map (·.expr.early))
     modify fun state => { state with objects := state.objects.modify number ({ · with initializer := some value }) }
     return { expr := object (.static number), type := initial.type, isPlace := true, known := { isStatic := !storage.contains "thread_local", value := known } }
-  let number ← newAutomatic { name := "", type := initial.type, isUntouched := false }
+  let number ← newAutomatic { name := "", type := initial.type, alignment, isUntouched := false, canShare }
   let value : Expr := .node (.initialize (.automatic number) initial.type initial.parts) (initial.values.map (·.expr))
   return { expr := behindSizes sizes value, type := initial.type, isPlace := true, isRegister := storage.contains "register", known := { value := known } }
 
-/-- A generic selection (C23 6.5.2.1): the expression whose type goes with that of the first one, which is not evaluated. -/
+/-- A generic selection (C23 6.5.2.1, 6.5.2p7/1, 6.5.2.1p2/1 to 6.5.2.1p2/6, 6.5.2.1p3/1 to 6.5.2.1p3/3, 6.5.2.1p4/1, 6.5.2.1p4/2): the expression whose type goes with that of the first one, which is not evaluated. -/
 def genericSelection (parts : Parts) (controlling : Tree Rule) (list : Tree Rule) : Translate Typed := do
   let type ← unevaluated do return (← valueOf (← parts.expression controlling)).type
   let _ ← takeSizes
@@ -121,7 +130,7 @@ def genericSelection (parts : Parts) (controlling : Tree Rule) (list : Tree Rule
   for association in associations list do
     match association with
     | .node .genericAssociation 0 [name, _, own] =>
-      let other ← parts.typeName name
+      let other ← plainTypeName parts name
       let _ ← takeSizes
       if !(← isComplete other) || other.isFunction || other.isVariablyModified then refuse "6.5.2.1" 2
       for before in types do
@@ -145,7 +154,7 @@ where
     | .node .genericAssocList _ [list, _, one] => associations list ++ [one]
     | _ => []
 
-/-- The arguments of a call, in their order. -/
+/-- The arguments of a call, in their order (C23 6.5.3.1p1/2). -/
 def argumentsOfCall : Tree Rule → List (Tree Rule)
   | .node .argumentExpressionList 0 [one] => [one]
   | .node .argumentExpressionList _ [list, _, one] => argumentsOfCall list ++ [one]
@@ -155,7 +164,8 @@ def argumentsOfCall : Tree Rule → List (Tree Rule)
 def assignmentOperators : List Binary :=
   [.multiply, .divide, .remainder, .add, .subtract, .shiftLeft, .shiftRight, .and, .xor, .or]
 
-/-- C23 6.5, by the productions. A production with one category alone is that. -/
+/-- C23 6.5, by the productions. A production with one category alone is that (C23 6.2.8p4/1, 6.2.8p6/1, 6.5.1p3/1, 6.5.2p6/1, 6.5.2p6/2, 6.5.3.2p2/1, 6.5.3.2p2/3, 6.5.3.2p3/1, 6.5.3.2p3/2, 6.5.3.3p3/1 to 6.5.3.3p3/3, 6.5.3.4p4/1 to
+6.5.3.4p4/3, 6.5.4.4p2/1, 6.5.4.4p2/2, 6.5.4.5p1/1, 6.5.4.5p1/2, 6.5.4.5p3/1, 6.5.4.5p3/2, 6.5.18p2/2, 6.7.7.3p5/4, 6.5.3.2p1, 6.5.3.4p2, 6.5.4.3p2, 6.5.4.4p1). -/
 def expressionOf (parts : Parts) (tree : Tree Rule) : Translate Typed := do
   let binary (own : Typed → Typed → Translate Typed) (a b : Tree Rule) : Translate Typed := do
     let a ← parts.expression a
@@ -180,14 +190,18 @@ def expressionOf (parts : Parts) (tree : Tree Rule) : Translate Typed := do
     let name ← match function with
       | .node .postfixExpression 0 [.node .primaryExpression 0 [name]] => textOf name
       | _ => pure ""
-    let arguments ← (argumentsOfCall list).mapM parts.expression
     let entity : Option Entity := (← lookup name).map (·.entity)
+    let arguments ← match entity with
+      -- A type and a designator that don't fit are undefined, and break no constraint (C23 7.21.1p4/8).
+      | some (.generic "__iso_offsetof") =>
+        tryCatch ((argumentsOfCall list).mapM parts.expression) fun why => match why with | .refused _ => undefined "7.21.1" 4 | why => throw why
+      | _ => (argumentsOfCall list).mapM parts.expression
     match entity with
     | some (.generic own) => visit tree; parts.generic own arguments
     | _ =>
       let function ← parts.expression function
       visit tree
-      call function arguments
+      call function arguments (isByName := name ≠ "")
   | .node .postfixExpression 3 [own, _, name] => let own ← parts.expression own; visit name; member own (← textOf name) 1
   | .node .postfixExpression 4 [own, _, name] =>
     let own ← indirection (← valueOf (← parts.expression own)) "6.5.3.4" 2
@@ -217,17 +231,17 @@ def expressionOf (parts : Parts) (tree : Tree Rule) : Translate Typed := do
       let sizes ← takeSizes
       return perhaps sizes (← sizeOfType own.type id)
   | .node .unaryExpression 5 [_, _, name, _] =>
-    let type ← parts.typeName name
+    let type ← plainTypeName parts name
     let sizes ← takeSizes
     if type.isVariableLength then sizeOfType type (behindSizes sizes) else return perhaps sizes (← sizeOfType type id)
   | .node .unaryExpression 6 [_, _, name, _] =>
-    let type ← unevaluated (parts.typeName name)
+    let type ← unevaluated (plainTypeName parts name)
     let _ ← takeSizes
     let element := elementOf deepest type
     if type.isFunction || type.isVoid || !(← isComplete element) then refuse "6.5.4.5" 1
     return .integer (← extent element).alignment (.integer (← profile).integers.sizes)
   | .node .castExpression 1 [_, name, _, operand] =>
-    let type ← parts.typeName name
+    let type ← plainTypeName parts name
     let sizes ← takeSizes
     let own ← parts.expression operand
     visit tree
@@ -270,16 +284,17 @@ where
       let own ← condition own "6.5.4.4" 1
       let known := folded [own] .int fun values => .ok (truthValue (!(values.any (isTrue profile))))
       if let (some value, true) := (known.value, known.isConstant) then return { expr := .done (.value value), type := .int, known }
-      return { expr := .branch own.expr (.done (.value (truthValue false))) (.done (.value (truthValue true))), type := .int, known }
+      return { expr := .node (.truth true) [own.expr], type := .int, known }
     if sign = "~" then
       if !own.type.isInteger then refuse "6.5.4.4" 1
     else if !own.type.isArithmetic then refuse "6.5.4.4" 1
     let own ← promoted own
     if sign = "+" then return { own with isPlace := false, object := none }
     let operator : Unary := if sign = "~" then .complement else .negate
-    operated (.unary operator own.type) [own] own.type fun values => match values with
-      | [x] => unaryValue profile tags operator own.type x
+    let result ← operated (.unary operator own.held) [own] own.type fun values => match values with
+      | [x] => unaryValue profile tags operator own.held x
       | _ => unsupported "6.5.4.4" 3
+    return { result with wider := own.wider }
   /-- What an array is made of in the end (C23 6.5.4.5p3/3). -/
   elementOf (fuel : Nat) (type : Ty) : Ty :=
     match fuel, type with

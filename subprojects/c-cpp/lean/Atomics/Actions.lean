@@ -13,11 +13,13 @@ namespace State
 
 variable {Place Value : Type} [BEq Place] [Hashable Place]
 
+/-- What one thread knows becomes something else. -/
 def modifyThread (state : State Place Value) (thread : Nat) (change : Knowledge → Knowledge) : State Place Value :=
   { state with threads := state.threads.modify thread change }
 
-/-- An operation of a thread on an object: it reads the store at a place of the modification order, or none, and comes into that order at a place with a value, or doesn't. The result has what it knows, which is for what it does to the memory location. With
-`memory_order_consume` it gets nothing that holds for the rest of its thread: what it reads gives a message, which is for what its value goes to (`consumed`), and comes back as `dependency` (C23 5.2.2.5p15). -/
+/-- An operation of a thread on an object: it reads the store at a place of the modification order, or none, and comes into that order at a place with a value, or doesn't. The result has what it knows, which is for what it does to the
+memory location. With `memory_order_consume` it gets nothing that holds for the rest of its thread: what it reads gives a message, which is for what its value goes to (`consumed`), and comes back as `dependency` (C23 5.2.2.5p15,
+7.17.3.1p2). -/
 def act (state : State Place Value) (thread : Nat) (place : Place) (initial : Value) (order : Order) (reads : Option Nat) (writes : Option (Nat × Value)) (dependency : Message := {}) : Option (State Place Value × Clock) :=
   let depends := !dependency.clock.counts.isEmpty
   let number := state.events.size
@@ -50,14 +52,14 @@ def act (state : State Place Value) (thread : Nat) (place : Place) (initial : Va
   let arrows := if state.rules = .c then state.arrowsOfC number history i else state.arrowsOfCpp number history i
   (state.withArrows number arrows).map (·, known)
 
-/-- What a load with `memory_order_consume` gets for what its value goes to. -/
+/-- What a load with `memory_order_consume` gets for what its value goes to (C23 5.2.2.5p15/1, 5.2.2.5p15/2, 7.17.3.1p5). -/
 def consumed (state : State Place Value) (place : Place) (initial : Value) (i : Nat) : Message := (state.given (state.history place initial) i).1
 
 /-! ## Loads of what comes later
 
 Nothing forbids a load to take its value from a store that is done later in the run, as long as that doesn't happen behind it, and its value doesn't come from that of the load (C23 7.17.3.1p13, C++23 [atomics.order]p8). Such a load is open until that store is there. -/
 
-/-- A load of a store that is still to come: an event that reads nothing yet. -/
+/-- A load of a store that is still to come: an event that reads nothing yet (C23 7.17.3.1p13). -/
 def promise (state : State Place Value) (thread : Nat) (place : Place) (isSeqCst : Bool) (dependency : Message := {}) : State Place Value × Nat × Clock :=
   let number := state.events.size
   let own := state.knowledge thread
@@ -89,13 +91,13 @@ def keepPromise (state : State Place Value) (load : Nat) (place : Place) (initia
       let history := state.history place initial
       state.withArrows state.events.size (if state.rules = .c then state.arrowsOfC load history i else state.arrowsOfCpp load history i)
 
-/-- The value of a store at a place of the modification order. -/
+/-- The value of a store at a place of the modification order (C23 5.2.2.5p7). -/
 def valueAt (state : State Place Value) (place : Place) (initial : Value) (i : Nat) : Value := (((state.history place initial)[i]?).map (·.value)).getD initial
 
-/-- Whether a store with so many others in front of it is the last one. -/
+/-- Whether a store with so many others in front of it is the last one (C23 5.2.2.5p7). -/
 def isLast (state : State Place Value) (place : Place) (initial : Value) (i : Nat) : Bool := (state.history place initial).size ≤ i
 
-/-- C23 7.17.4.2p2, C++23 [atomics.fences]p5 -/
+/-- C23 5.2.2.5p5/4, 7.17.4.2p2, C++23 [atomics.fences]p5 -/
 def fence (state : State Place Value) (thread : Nat) (order : Order) : Option (State Place Value) :=
   if order = .relaxed then some state
   else
@@ -116,16 +118,17 @@ def fence (state : State Place Value) (thread : Nat) (order : Order) : Option (S
     if !isSeqCst then some state
     else state.withArrows number (if state.rules = .c then state.arrowsOfCFence number else state.arrowsOfCppFence number)
 
-/-- What a thread gives to another one that it synchronizes with by something else than an atomic object. Everything that it does from here on isn't in it. -/
+/-- What a thread gives to another one that it synchronizes with by something else than an atomic object. Everything that it does from here on isn't in it (C23 5.2.2.5p11/1). -/
 def give (state : State Place Value) (thread : Nat) : State Place Value × Message :=
   let own := state.knowledge thread
   let clock := own.clock.tick thread
   (state.modifyThread thread fun own => { own with clock }, ⟨clock, own.strong.join clock.before⟩)
 
+/-- A thread gets what another one gives to it (C23 5.2.2.5p11). -/
 def take (state : State Place Value) (thread : Nat) (message : Message) : State Place Value :=
   state.modifyThread thread fun own => { own with clock := own.clock.join message.clock, strong := own.strong.join message.strong }
 
-/-- A new thread, which begins behind what one has done that makes it. -/
+/-- A new thread, which begins behind what one has done that makes it (C23 7.28.5.1p2/4). -/
 def fork (state : State Place Value) (thread : Nat) : State Place Value × Nat :=
   let (state, message) := state.give thread
   ({ state with threads := state.threads.push { clock := message.clock, strong := message.strong } }, state.threads.size)

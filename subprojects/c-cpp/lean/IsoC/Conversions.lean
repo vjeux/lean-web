@@ -10,7 +10,7 @@ How wide the integer types are and which one is higher than another (C23 6.2.6.2
 
 namespace IsoC
 
-/-- The width of an integer type, its sign among the bits (C23 6.2.6.2p1, 6.2.6.2p2). -/
+/-- The width of an integer type, its sign among the bits (C23 6.2.6.2p1/4, 6.2.6.2p2/2). -/
 def IntegerProfile.width (own : IntegerProfile) : IntegerType → Nat
   | .bool => 1
   | .char | .standard _ .signedChar => own.byteBits
@@ -21,7 +21,7 @@ def IntegerProfile.width (own : IntegerProfile) : IntegerType → Nat
   | .bitPrecise _ width => width
   | .extended _ number => own.extended.getD number 0
 
-/-- Whether an integer type has negative values. -/
+/-- Whether an integer type has negative values (C23 6.2.5p4 to 6.2.5p6). -/
 def IntegerProfile.isSigned (own : IntegerProfile) : IntegerType → Bool
   | .bool => false
   | .char => own.isCharSigned
@@ -31,9 +31,11 @@ def IntegerProfile.isSigned (own : IntegerProfile) : IntegerType → Bool
 def IntegerProfile.least (own : IntegerProfile) (type : IntegerType) : Int :=
   if own.isSigned type then -(2 ^ (own.width type - 1) : Int) else 0
 
+/-- C23 6.2.5p11/2 -/
 def IntegerProfile.greatestOf (own : IntegerProfile) (type : IntegerType) : Int :=
   if own.isSigned type then 2 ^ (own.width type - 1) - 1 else 2 ^ own.width type - 1
 
+/-- Whether a type has a value. -/
 def IntegerProfile.represents (own : IntegerProfile) (type : IntegerType) (n : Int) : Bool :=
   own.least type ≤ n && n ≤ own.greatestOf type
 
@@ -49,8 +51,8 @@ def order : IntegerType → Nat
   | .standard _ .longLong => 5
   | _ => 0
 
-/-- The integer conversion rank, as numbers that are compared one after the other: the width, then whether it is a standard type, and then the order among those (C23 6.3.2.1p1). That makes it a total order of all types
-but for the sign, so that it is transitive (C23 6.3.2.1p1/13), and `T` and `unsigned T` have the same one (C23 6.3.2.1p1/6, 6.3.2.1p1/9). -/
+/-- The integer conversion rank, as numbers that are compared one after the other: the width, then whether it is a standard type, and then the order among those (C23 6.3.2.1p1/1 to 6.3.2.1p1/3, 6.3.2.1p1/5, 6.3.2.1p1/7). That makes it a
+total order of all types but for the sign, so that it is transitive (C23 6.3.2.1p1/13), and `T` and `unsigned T` have the same one (C23 6.3.2.1p1/6, 6.3.2.1p1/9). -/
 def rank (profile : IntegerProfile) (type : IntegerType) : Nat × Nat × Nat :=
   let kind := match type with
     | .extended .. => if profile.isExtendedHigher then 1 else 0
@@ -62,11 +64,12 @@ def rank (profile : IntegerProfile) (type : IntegerType) : Nat × Nat × Nat :=
   -- The standard types are ordered by their names also where two are equally wide, and no wider one comes before one that isn't.
   (profile.width type, kind, order)
 
+/-- Whether one type has a lower rank than another one (C23 6.3.2.1p1). -/
 def isLower (profile : IntegerProfile) (a b : IntegerType) : Bool :=
   let ((w, k, o), (w', k', o')) := (a.rank profile, b.rank profile)
   w < w' || (w = w' && (k < k' || (k = k' && o < o')))
 
-/-- The integer promotions (C23 6.3.2.1p2): what is not higher than `int` becomes one where that has all of its values, and an `unsigned int` otherwise; a bit-precise type stays as it is. -/
+/-- The integer promotions (C23 6.3.2.1p2/1, 6.3.2.1p2/2, 6.3.2.1p2/6): what is not higher than `int` becomes one where that has all of its values, and an `unsigned int` otherwise; a bit-precise type stays as it is (C23 6.3.2.1p4/1). -/
 def promoted (profile : IntegerProfile) (type : IntegerType) : IntegerType :=
   match type with
   | .bitPrecise .. => type
@@ -97,7 +100,7 @@ def common (profile : IntegerProfile) (a b : IntegerType) : IntegerType :=
 
 end IntegerType
 
-/-- The format of a real floating type (C23 F.2.1, H.2.2p3, H.2.4p2). -/
+/-- The format of a real floating type (C23 F.2.1, H.2.2p3, H.2.4p2, 6.2.5p13/2). -/
 def Profile.format (profile : Profile) : FloatingType → Floating.Format
   | .float => profile.floating.float
   | .double => profile.floating.double
@@ -107,20 +110,19 @@ def Profile.format (profile : Profile) : FloatingType → Floating.Format
   | .decimal128 => .decimal128
   | .interchange width => (Floating.Format.binary width).getD .binary64
   | .decimalInterchange width => (Floating.Format.decimal width).getD .decimal64
-  -- Each has more digits and greater exponents than the format that it extends, as many as Table H.5 asks for at least (C23 H.2.4p1/4).
-  | .extended width => if width = 32 then profile.floating.double else if width = 64 then profile.floating.longDouble else (Floating.Format.binary 256).getD .binary128
-  | .decimalExtended width => if width = 64 then .decimal128 else (Floating.Format.decimal 256).getD .decimal128
+  | .extended width => profile.floating.extendedFormat width
+  | .decimalExtended width => profile.floating.decimalExtendedFormat width
 
-/-- The types of Annex H that there are, beside the three decimal ones that are there without it (C23 H.2.5p6). -/
+/-- The types of Annex H that there are, beside the three decimal ones that are there without it (C23 H.2.5p6, H.2.2p3/1, H.2.2p3/2, H.2.2p3/4, H.2.2p5/1). -/
 def FloatingProfile.further (own : FloatingProfile) : List FloatingType :=
   own.interchange.map .interchange ++ own.extended.map .extended ++ (if own.hasDecimal then own.decimalInterchange.map .decimalInterchange ++ own.decimalExtended.map .decimalExtended else [])
 
-/-- Whether all numbers of one format are some of another one. -/
+/-- Whether all numbers of one format are some of another one (C23 6.2.5p12/2). -/
 def Floating.Format.isWithin (a b : Floating.Format) : Bool :=
   a.base = b.base && a.precision ≤ b.precision && a.greatest ≤ b.greatest && b.leastQuantum ≤ a.leastQuantum
 
 /-- Of two real floating types the one that both operands are converted to (C23 6.3.2.8p1/7 to 6.3.2.8p1/12): the one with the greater set of values, and where both have the same, the one that stands first in the rules of C23 H.4.3p1/7 to
-H.4.3p1/12. Where neither has all values of the other one there is none (C23 H.4.3p1/5). -/
+H.4.3p1/12. Where neither has all values of the other one there is none (C23 H.4.3p1/5, H.4.3p1/1, H.4.3p1/3, H.4.3p1/4, H.4.3p1/6). -/
 def FloatingType.common (profile : Profile) (a b : FloatingType) : Except Stop FloatingType :=
   if a = b then .ok a
   else match (profile.format a).isWithin (profile.format b), (profile.format b).isWithin (profile.format a) with
@@ -137,8 +139,40 @@ where
     | .float => 3
     | .extended width | .decimalExtended width => if width = 128 then 4 else if width = 64 then 5 else 6
 
-/-- The usual arithmetic conversions (C23 6.3.2.8p1): the types of two operands with arithmetic type after them, and the type of the result. Each operand keeps its type domain (C23 6.2.5p23/2), and the result is real where both of them are, and otherwise
-complex (C23 6.3.2.8p1/2, 6.3.2.8p1/3). None where one is decimal and the other one isn't an integer and isn't decimal either (C23 6.3.2.8p1/6), which each operator refuses by its own constraint. -/
+/-- The type in whose format operations and constants of a type are evaluated, by FLT_EVAL_METHOD and DEC_EVAL_METHOD (C23 5.3.5.3.3p26/2, 5.3.5.3.3p26/6 to 5.3.5.3.3p26/8, 5.3.5.3.4p2/4 to 5.3.5.3.4p2/6, H.3p2/1 to H.3p2/7, H.3p3/1 to
+H.3p3/6): 0, 1 and 2 stand for three types of the text, a width for the interchange type with that, and one more for the extended type. Where a method says nothing, and for a type that isn't narrower, it is the type itself (C23 H.11.1p6/16,
+H.11.1p6/17, H.11.1p7/1 to H.11.1p7/20). -/
+def FloatingType.evaluated (profile : Profile) (type : FloatingType) : FloatingType :=
+  let own := profile.floating
+  let wider : Option FloatingType :=
+    if type.isDecimal then
+      match own.decimalEvaluation with
+      | 0 => none
+      | 1 => some .decimal64
+      | 2 => some .decimal128
+      | .ofNat n => if n % 2 = 0 then some (match n with | 32 => .decimal32 | 64 => .decimal64 | 128 => .decimal128 | n => .decimalInterchange n) else some (.decimalExtended (n - 1))
+      | _ => none
+    else if own.float.base ≠ 2 && !type.isStandard then some (own.evaluatesBinary type)
+    else
+      match own.evaluation with
+      | 0 => some .float
+      | 1 => some .double
+      | 2 => some .longDouble
+      | .ofNat n => if n % 2 = 0 then some (.interchange n) else some (.extended (n - 1))
+      | _ => none
+  match wider with
+  | some other => if (profile.format type).isWithin (profile.format other) && !(profile.format other).isWithin (profile.format type) then other else type
+  | none => type
+
+/-- The same for an arithmetic type of any domain. -/
+def Ty.evaluated (profile : Profile) : Ty → Ty
+  | .floating own => .floating (own.evaluated profile)
+  | .complex own => .complex (own.evaluated profile)
+  | .imaginary own => .imaginary (own.evaluated profile)
+  | own => own
+
+/-- The usual arithmetic conversions (C23 6.3.2.8p1/4, 6.3.2.8p1/5): the types of two operands with arithmetic type after them, and the type of the result. Each operand keeps its type domain (C23 6.2.5p23/2), and the result is real where
+both of them are, and otherwise complex (C23 6.3.2.8p1/2, 6.3.2.8p1/3). None where one is decimal and the other one isn't an integer and isn't decimal either (C23 6.3.2.8p1/6), which each operator refuses by its own constraint. -/
 def usual (profile : Profile) (tags : Tags) (a b : Ty) : Except Stop (Option (Ty × Ty × Ty)) := do
   let inDomain (type : Ty) (real : FloatingType) : Ty := if type.isComplex then .complex real else if type.isImaginary then .imaginary real else .floating real
   let made (real : FloatingType) : Option (Ty × Ty × Ty) :=
@@ -164,8 +198,8 @@ def promotedType (profile : Profile) (tags : Tags) (type : Ty) (bits : Option Na
 
 mutual
 
-/-- Whether two types are compatible (C23 6.2.7p1, 6.7.3.3p13, 6.7.4.1p11, 6.7.7.2p2, 6.7.7.3p6, 6.7.7.4p14). `assumed` are the pairs of structures and unions that are being compared: two that refer to themselves are compatible
-unless something else tells them apart. -/
+/-- Whether two types are compatible (C23 6.2.7p1/1, 6.2.7p1/2, 6.2.7p1/16, 6.7.3.3p13, 6.7.4.1p11, 6.7.7.2p2, 6.7.7.3p6/1, 6.7.7.4p14/1, 6.7.7.4p14/2). `assumed` are the pairs of structures and unions that are being compared: two that
+refer to themselves are compatible unless something else tells them apart (C23 6.7.3.3p16/2). -/
 def compatible (tags : Tags) (fuel : Nat) (assumed : List (Nat × Nat)) (a b : Ty) : Bool :=
   match fuel with
   | 0 => false
@@ -194,23 +228,45 @@ def compatibleAll (tags : Tags) (fuel : Nat) (assumed : List (Nat × Nat)) (a b 
   | fuel + 1, x :: xs, y :: ys => compatible tags fuel assumed x.unqualified y.unqualified && compatibleAll tags fuel assumed xs ys
   | _, _, _ => false
 
-/-- Two structures or two unions with the same tag, whose members are the same by name, type, alignment and width (C23 6.2.7p1/3 to 6.2.7p1/9). In one translation unit both have to be complete; of two units one can be
-incomplete, and both can be without a tag (C23 6.2.7p1/12 to 6.2.7p1/15). -/
-def sameRecord (tags : Tags) (fuel : Nat) (assumed : List (Nat × Nat)) (n m : Nat) : Bool :=
+/-- Two structures or two unions with the same tag, whose members are the same by name, type, alignment and width (C23 6.2.7p1/3 to 6.2.7p1/9). In one translation unit both have to be complete and to have a tag, unless they are anonymous members
+themselves, which count with their members (C23 6.2.7p1/11); of two units one can be incomplete, and both can be without a tag (C23 6.2.7p1/12 to 6.2.7p1/16). Only unions of two units can have their members in another order. -/
+def sameRecord (tags : Tags) (fuel : Nat) (assumed : List (Nat × Nat)) (n m : Nat) (isAnonymous : Bool := false) : Bool :=
   match fuel, tags.records[n]?, tags.records[m]? with
   | fuel + 1, some a, some b =>
-    if a.isUnion ≠ b.isUnion || a.tag ≠ b.tag then false
+    if a.isUnion ≠ b.isUnion || a.tag ≠ b.tag || (a.tag.isNone && a.unit = b.unit && !isAnonymous) then false
     else match a.members, b.members with
-      | some xs, some ys => sameMembers tags fuel assumed xs ys
+      | some xs, some ys =>
+        if a.isUnion && a.unit ≠ b.unit then xs.length = ys.length && sameInAnyOrder tags fuel assumed xs ys
+        else sameMembers tags fuel assumed xs ys
       | _, _ => a.unit ≠ b.unit && a.tag.isSome
   | _, _, _ => false
 
+/-- Members that correspond to each other (C23 6.2.7p1/4 to 6.2.7p1/7, 6.2.7p1/9). -/
+def sameMember (tags : Tags) (fuel : Nat) (assumed : List (Nat × Nat)) (x y : Member) : Bool :=
+  match fuel with
+  | 0 => false
+  | fuel + 1 =>
+    x.name = y.name && x.bits = y.bits && x.alignment = y.alignment && (compatible tags fuel assumed x.type y.type || (x.name.isNone && x.bits.isNone && match x.type, y.type with
+      | .record n, .record m => sameRecord tags fuel assumed n m (isAnonymous := true)
+      | _, _ => false))
+
+/-- Whether the members of two structures or unions fit (C23 6.2.7p1). `assumed` has the types that are taken for compatible meanwhile, for a type can point to itself. -/
 def sameMembers (tags : Tags) (fuel : Nat) (assumed : List (Nat × Nat)) (a b : List Member) : Bool :=
   match fuel, a, b with
   | _, [], [] => true
-  | fuel + 1, x :: xs, y :: ys =>
-    x.name = y.name && x.bits = y.bits && x.alignment = y.alignment && compatible tags fuel assumed x.type y.type && sameMembers tags fuel assumed xs ys
+  | fuel + 1, x :: xs, y :: ys => sameMember tags fuel assumed x y && sameMembers tags fuel assumed xs ys
   | _, _, _ => false
+
+/-- Whether each of some members has one of its own among others. Those with names have only one that it could be. -/
+def sameInAnyOrder (tags : Tags) (fuel : Nat) (assumed : List (Nat × Nat)) (a b : List Member) : Bool :=
+  match fuel, a with
+  | _, [] => true
+  | 0, _ => false
+  | fuel + 1, x :: xs =>
+    let (before, behind) := b.span fun y => !sameMember tags fuel assumed x y
+    match behind with
+    | _ :: behind => sameInAnyOrder tags fuel assumed xs (before ++ behind)
+    | [] => false
 
 /-- C23 6.2.7p1/10 -/
 def sameEnumeration (tags : Tags) (n m : Nat) : Bool :=
@@ -226,14 +282,15 @@ end
 /-- So deep are types at most that are compared; the text asks for twelve levels, and for 63 of structures in one another (C23 5.3.5.2p1/4, 5.3.5.2p1/23). -/
 def deepest : Nat := 4096
 
+/-- Whether two types are compatible (C23 6.2.7p1), with their qualifiers (C23 6.7.4.1p11). -/
 def Tags.compatible (tags : Tags) (a b : Ty) : Bool :=
   IsoC.compatible tags deepest [] a b
 
-/-- Whether two types are compatible but for their qualifiers. -/
+/-- Whether two types are compatible but for their qualifiers (C23 6.2.7p1). -/
 def Tags.compatibleUnqualified (tags : Tags) (a b : Ty) : Bool :=
   tags.compatible a.unqualified b.unqualified
 
-/-- The composite type of two compatible ones (C23 6.2.7p3). Of two structures, unions or enumerations it is one of the two (C23 6.2.7p4). -/
+/-- The composite type of two compatible ones (C23 6.2.7p3/1 to 6.2.7p3/6, 6.2.7p3/8 to 6.2.7p3/12, 6.2.7p3/14, 6.2.7p3/16). Of two structures, unions or enumerations it is one of the two (C23 6.2.7p4). -/
 def composite (profile : Profile) (tags : Tags) (fuel : Nat) (a b : Ty) : Ty :=
   match fuel with
   | 0 => a
@@ -263,7 +320,7 @@ def composite (profile : Profile) (tags : Tags) (fuel : Nat) (a b : Ty) : Ty :=
 def compositeOf (profile : Profile) (tags : Tags) (a b : Ty) : Ty :=
   composite profile tags deepest a b
 
-/-- Whether a type is complete: one of which its size is known (C23 6.2.5p1/4, 6.2.5p27). -/
+/-- Whether a type is complete: one of which its size is known (C23 6.2.5p1/4, 6.2.5p27, 6.2.5p18/2, 6.2.5p25/17). -/
 def isComplete (tags : Tags) (fuel : Nat) : Ty → Bool
   | .void | .function .. => false
   | .array element length => length ≠ .unknown && (match fuel with
@@ -276,6 +333,7 @@ def isComplete (tags : Tags) (fuel : Nat) : Ty → Bool
     | fuel + 1 => isComplete tags fuel type)
   | _ => true
 
+/-- Whether a type is complete (C23 6.2.5p1, 6.2.5p27). -/
 def Tags.isComplete (tags : Tags) (type : Ty) : Bool :=
   IsoC.isComplete tags deepest type
 
@@ -283,7 +341,7 @@ def Tags.isComplete (tags : Tags) (type : Ty) : Bool :=
 def Ty.isObject (type : Ty) : Bool :=
   !type.isFunction
 
-/-- Whether a declarator of a type has the size of a variable length array somewhere (C23 6.7.7.1p3). -/
+/-- Whether a declarator of a type has the size of a variable length array somewhere (C23 6.7.7.1p3/2, 6.7.7.1p3/3). -/
 def Ty.isVariablyModified : Ty → Bool
   | .array element length => (match length with | .computed _ | .unsaid => true | _ => false) || element.isVariablyModified
   | .pointer to => to.isVariablyModified
@@ -299,7 +357,7 @@ def Ty.isVariableLength : Ty → Bool
 
 /-! ## Integer values -/
 
-/-- An integer in another integer type (C23 6.3.2.2p1, 6.3.2.3). -/
+/-- An integer in another integer type (C23 6.3.2.2p1, 6.3.2.3, 3.28p1, 6.3.2.3p1, 6.3.2.3p2). -/
 def convertInteger (profile : IntegerProfile) (to : IntegerType) (n : Int) : Except Stop Int :=
   if to = .bool then .ok (if n = 0 then 0 else 1)
   else if profile.represents to n then .ok n

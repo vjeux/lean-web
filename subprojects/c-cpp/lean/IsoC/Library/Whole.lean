@@ -20,9 +20,13 @@ Every function by its name, and what goes on when a function of the program retu
 
 namespace IsoC.Library
 
+/-- All functions of the library by their names (C23 7). -/
 def entries : Std.HashMap String Implementation :=
   Std.HashMap.ofList (Strings.entries ++ Characters.entries ++ multibyteEntries ++ streamEntries ++ argumentEntries ++ printEntries ++ scanEntries ++ WideStrings.entries ++ Times.entries ++ utilityEntries ++ controlEntries
     ++ localeEntries ++ Math.entries ++ ComplexNumbers.entries ++ Bits.entries ++ threadEntries ++ Encodings.entries ++ Bounds.entries)
+
+/-- The floating-point numbers among the arguments of a function. -/
+def realNumbersOf (arguments : List (Value × Ty)) : List Floating.Number := arguments.filterMap fun (own, _) => match own with | .floating x => some x | _ => none
 
 /-- A function that the library has called has returned this. -/
 def goOn (task : Task) (value : Value) : Lib (Outcome OfLibrary) := do
@@ -39,7 +43,11 @@ def goOn (task : Task) (value : Value) : Lib (Outcome OfLibrary) := do
 
 /-- The library with what comes from outside: files, the environment, the time, and what stands in the standard input. -/
 def whole (outside : Data) : Library OfLibrary where
-  call types program pragmas name := (entries[name]?).map fun own arguments => (do checkHandler name arguments; own arguments : Lib _) { types, program, pragmas }
+  call types program pragmas name := (entries[name]?).map fun own arguments => (do
+      checkHandler name arguments
+      let arguments ← Math.heard name arguments
+      fun context => own arguments { context with numbers := realNumbersOf arguments } : Lib _)
+    { types, program, pragmas, name, numbers := realNumbersOf arguments }
   receive types program number := signalled number { types, program }
   resume types program task value := goOn task value { types, program }
   exit types program status := exitWith status { types, program }
@@ -48,12 +56,14 @@ def whole (outside : Data) : Library OfLibrary where
   idle := skip
   isChanged := isOtherData
   objects := ["__iso_streams", "__iso_errno"]
+  settings := outside.environment.map fun (name, value) => bytesOfText (name ++ "=" ++ value)
   initial := outside
 
-/-- What a program finds when it starts: its name, files, the environment, and its input. The three standard streams are open (C23 7.23.3p7); one that goes to a device is buffered by the line, and that for errors not at all. -/
+/-- What a program finds when it starts: its name, files, the environment, and its input. The three standard streams are open (C23 7.23.3p7/1, 7.23.3p7/2); one that goes to a device that is interactive, as `isInteractive` says (C23
+5.2.2.4p7), is buffered by the line, and that for errors not at all. -/
 def outside (program : String) (files : List (String × Array UInt8)) (input : Array UInt8) (environment : List (String × String)) (isInteractive : Bool) : Data :=
   let contents := #[input, #[], #[]] ++ (files.map (·.2)).toArray
-  { program, environment, contents, names := Std.HashMap.ofList (files.zipIdx.map fun ((name, _), number) => (name, number + 3))
+  { program, environment, contents, isInteractive, names := Std.HashMap.ofList (files.zipIdx.map fun ((name, _), number) => (name, number + 3))
     streams := #[{ file := 0, canRead := true, canWrite := false, buffering := if isInteractive then .line else .full }, { file := 1, canRead := false, canWrite := true, buffering := if isInteractive then .line else .full },
       { file := 2, canRead := false, canWrite := true, buffering := .none }] }
 
