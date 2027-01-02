@@ -172,27 +172,23 @@ fn run(arguments: &[String]) -> Result<bool> {
             }
         }
         ["cites", C, rest @ ..] => {
-            // Without clauses, a mark for each sentence that our Lean cites; with some, what of them nothing cites yet.
+            // Without clauses, a mark for each sentence that our Lean cites by itself; with some, what of them has no mark, and what cites only the clause or the paragraph.
             let text = pinned()?.read(C)?.joined.text;
             let counted = coverage::counted(&text, C, "iso9899.pdf");
-            let (found, unknown) = cites::read(
+            let found = cites::read(
                 &counted,
                 &[Path::new("subprojects/c-cpp/lean/IsoC"), Path::new("subprojects/c-cpp/lean/Atomics")],
                 "C23 ",
             )?;
-            unknown.iter().for_each(|line| eprintln!("{line}"));
+            found.unknown.iter().for_each(|line| eprintln!("{line}"));
+            let names =
+                |all: &std::collections::BTreeSet<String>| all.iter().cloned().collect::<Vec<_>>().join(", ");
             if rest.is_empty() {
-                found.iter().for_each(|(unit, names)| {
-                    println!("{unit} {}", names.iter().cloned().collect::<Vec<_>>().join(", "))
-                });
+                found.exact.iter().for_each(|(unit, all)| println!("{unit} {}", names(all)));
             }
             let marks = std::fs::read_to_string(MARKS_OF_C).unwrap_or_default();
-            let by_hand: std::collections::BTreeSet<&str> = marks
-                .lines()
-                .filter_map(|line| line.split_once(' '))
-                .filter(|(_, mark)| !mark.contains("IsoC."))
-                .map(|(unit, _)| unit)
-                .collect();
+            let by_hand: std::collections::BTreeSet<&str> =
+                marks.lines().filter_map(|line| line.split_once(' ')).map(|(unit, _)| unit).collect();
             let (mut open, mut all) = (0, 0);
             for said in &counted.units {
                 let name = &said.unit.unit;
@@ -203,15 +199,20 @@ fn run(arguments: &[String]) -> Result<bool> {
                 for (number, (_, words)) in said.passage.parts().into_iter().enumerate() {
                     let unit = format!("{name}/{}", number + 1);
                     all += 1;
-                    if !found.contains_key(&unit) && !by_hand.contains(unit.as_str()) {
+                    if !found.exact.contains_key(&unit) && !by_hand.contains(unit.as_str()) {
                         open += 1;
                         if rest.iter().any(is_asked) {
-                            println!("{unit}\t{words}");
+                            let near = found.near.get(&unit).map(names).unwrap_or_default();
+                            println!("{unit}\t{words}\t{near}");
                         }
                     }
                 }
             }
-            eprintln!("{} of {all} sentences are cited, and {open} wait", found.len());
+            eprintln!(
+                "{} of {all} sentences are cited by themselves, and {open} wait, for {} of which a comment names the clause or the paragraph",
+                found.exact.len(),
+                found.near.len()
+            );
         }
         ["headers", C] => {
             for (place, words) in headers::others(&pinned()?.read(C)?.joined.text) {

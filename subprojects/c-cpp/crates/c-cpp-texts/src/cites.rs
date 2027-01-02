@@ -1,5 +1,6 @@
 //! Which sentences of a text our Lean cites, by its comments and by the places where it stops or asks (spec 072 FR3, FR9): `C23 6.5.7p9/1` is a sentence, `C23 6.5.7p9` all of a paragraph,
-//! and `refuse "6.5.7" 2` the paragraph whose rule is broken there. What cites a sentence is the declaration in whose lines that stands.
+//! and `refuse "6.5.7" 2` the paragraph whose rule is broken there. What cites a sentence is the declaration in whose lines that stands. Only a sentence that is cited by itself has a mark by
+//! that: until Jan 1 2027 a comment with a clause's number marked all of the clause, and C23 counted as written where nobody had looked at a sentence.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -109,13 +110,24 @@ fn files(directory: &Path) -> Result<Vec<PathBuf>> {
     Ok(found)
 }
 
-/// The sentences that our Lean cites, by their names, each with the declarations that do; and what of the places is not in the text.
-pub type Found = (BTreeMap<String, BTreeSet<String>>, Vec<String>);
+/// The sentences that our Lean cites, by their names, each with the declarations that do.
+#[derive(Default)]
+pub struct Found {
+    /// By its own number, or by that of its paragraph where that has no other sentence.
+    pub exact: BTreeMap<String, BTreeSet<String>>,
+    /// Only by a paragraph that has other sentences, or only by a clause. That says where the Lean for it is, and not that somebody has held this one sentence to it: it is no mark.
+    pub near: BTreeMap<String, BTreeSet<String>>,
+    /// Places that the text has not got.
+    pub unknown: Vec<String>,
+}
+
+/// A sentence of the text: its clause, its paragraph and its name.
+type Sentence = (String, String, String);
 
 /// The sentences of a text with the declarations in some directories that cite each, by the name of the sentence. Places that the text has not got stand beside them.
 pub fn read(counted: &Counted, directories: &[&Path], prefix: &str) -> Result<Found> {
-    // The sentences in their order, by clause and paragraph.
-    let mut order: Vec<(String, String, String)> = Vec::new();
+    // The sentences in their order.
+    let mut order: Vec<Sentence> = Vec::new();
     for said in &counted.units {
         let name = &said.unit.unit;
         let (clause, paragraph) = name.rsplit_once(".p").unwrap_or((name, ""));
@@ -123,14 +135,26 @@ pub fn read(counted: &Counted, directories: &[&Path], prefix: &str) -> Result<Fo
             order.push((clause.into(), paragraph.into(), format!("{name}/{}", sentence + 1)));
         }
     }
-    let mut found: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    let mut unknown = Vec::new();
+    let mut found = Found::default();
     let all: Vec<Vec<PathBuf>> =
         directories.iter().map(|directory| files(directory)).collect::<Result<_>>()?;
     for file in all.into_iter().flatten() {
         let text = std::fs::read_to_string(&file)?;
+        found.add(&order, &text, prefix, &file.display().to_string());
+    }
+    found.near.retain(|name, _| !found.exact.contains_key(name));
+    Ok(found)
+}
+
+impl Found {
+    /// What one file cites.
+    fn add(&mut self, order: &[Sentence], text: &str, prefix: &str, file: &str) {
+        let mut count: BTreeMap<(&str, &str), usize> = BTreeMap::new();
+        for (clause, paragraph, _) in order {
+            *count.entry((clause, paragraph)).or_default() += 1;
+        }
         let lines: Vec<&str> = text.lines().collect();
-        let declared = Declared::of(&text);
+        let declared = Declared::of(text);
         for own in &declared {
             // What stands in a field or a constructor is that one's.
             let is_inner = |line: usize| {
@@ -147,7 +171,7 @@ pub fn read(counted: &Counted, directories: &[&Path], prefix: &str) -> Result<Fo
                 .filter_map(|line| lines.get(line))
                 .fold(String::new(), |all, line| all + line + "\n");
             for (first, last) in cited(&said, prefix) {
-                let is_of = |own: &Cited, (clause, paragraph, name): &(String, String, String)| {
+                let is_of = |own: &Cited, (clause, paragraph, name): &Sentence| {
                     // A clause alone that has only others in it is all of those.
                     let is_whole =
                         own.paragraph.is_none() && !order.iter().any(|(other, _, _)| *other == own.clause);
@@ -161,18 +185,25 @@ pub fn read(counted: &Counted, directories: &[&Path], prefix: &str) -> Result<Fo
                 };
                 let start = order.iter().position(|unit| is_of(&first, unit));
                 let end = order.iter().rposition(|unit| is_of(last.as_ref().unwrap_or(&first), unit));
-                match (start, end) {
-                    (Some(start), Some(end)) if start <= end => {
-                        for (_, _, name) in &order[start..=end] {
-                            found.entry(name.clone()).or_default().insert(own.name.clone());
-                        }
-                    }
-                    _ => unknown.push(format!("{}: {} cites {first:?} {last:?}", file.display(), own.name)),
+                let (Some(start), Some(end)) = (start, end) else {
+                    self.unknown.push(format!("{file}: {} cites {first:?} {last:?}", own.name));
+                    continue;
+                };
+                if end < start {
+                    self.unknown.push(format!("{file}: {} cites {first:?} {last:?}", own.name));
+                    continue;
+                }
+                let has_sentence = |place: &Cited| place.sentence.is_some();
+                let is_exact = has_sentence(&first) && last.as_ref().is_none_or(has_sentence);
+                for (clause, paragraph, name) in &order[start..=end] {
+                    let is_alone =
+                        first.paragraph.is_some() && count[&(clause.as_str(), paragraph.as_str())] == 1;
+                    let to = if is_exact || is_alone { &mut self.exact } else { &mut self.near };
+                    to.entry(name.clone()).or_default().insert(own.name.clone());
                 }
             }
         }
     }
-    Ok((found, unknown))
 }
 
 #[cfg(test)]
@@ -197,5 +228,24 @@ mod tests {
                 (of("6.7.6", Some("2"), None), None),
             ]
         );
+    }
+
+    /// spec 072 FR3: a sentence has its mark from its own number, or from that of its paragraph where it stands there alone. The number of a clause or of a longer paragraph marks nothing.
+    #[test]
+    fn a_clause_marks_nothing() {
+        let order: Vec<Sentence> = ["6.1.p1/1", "6.1.p1/2", "6.1.p2/1", "6.2.p1/1", "6.3.p1/1", "6.3.p1/2"]
+            .map(|name| {
+                let (front, _) = name.split_once('/').unwrap();
+                let (clause, paragraph) = front.rsplit_once(".p").unwrap();
+                (clause.to_string(), paragraph.to_string(), name.to_string())
+            })
+            .to_vec();
+        let text = "/-- C23 6.1 -/\ndef whole := 1\n\n/-- C23 6.1p2, 6.2p1 and 6.3p1 -/\ndef paragraphs := 2\n\n/-- C23 6.3p1/2, 9.9p1 -/\ndef sentence := 3\n";
+        let mut found = Found::default();
+        found.add(&order, text, "C23 ", "one.lean");
+        let names = |all: &BTreeMap<String, BTreeSet<String>>| all.keys().cloned().collect::<Vec<_>>();
+        assert_eq!(names(&found.exact), ["6.1.p2/1", "6.2.p1/1", "6.3.p1/2"]);
+        assert_eq!(names(&found.near), ["6.1.p1/1", "6.1.p1/2", "6.1.p2/1", "6.3.p1/1", "6.3.p1/2"]);
+        assert_eq!(found.unknown.len(), 1);
     }
 }

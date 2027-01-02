@@ -32,7 +32,7 @@ Beside them, to compare and never to decide (DEC-2), stand the drafts next to th
 
 - **FR1 — Both texts whole.** *(review)* Every unit of the two texts MUST be written, in bulk and by its form (spec 002 FR18): first C, whole, then the language of C++, then its library, since C++ takes its preprocessor and a part of its library from C. Nothing MAY come from another source: from no compiler's code, and from no page about the languages. A profile comes from its compiler's own documentation and from running it (FR5).
 - **FR2 — One reader for both texts.** `crates/c-cpp-texts` MUST read the whole of both pinned editions: clauses with their labels, paragraphs, lists, notes, examples and footnotes, grammar, tables, formulas, the declarations of both libraries with what stands below each of them, and the annexes. It MUST print back what it has read, and every word has to be one of the page, in the same order, and each word of the page there once. It MUST read the drafts on its own as well, those of C++ from their source, where each paragraph, rule and declaration has its mark, and hold the two readings against each other. Each place where the final edition has other words MUST be in a list by its place, with what was done there, and the final edition counts. What it cannot read stops it, with the page and the place.
-- **FR3 — Counted by the unit.** `cargo xtask coverage "C and C++"` MUST count the units of both texts by their form (spec 004 FR25): each sentence of a paragraph, each rule of the grammar, each declaration, each row of a table, each formula. A unit has the name of its place. A note, an example, a footnote and a reference forward is no unit, and is counted beside them: C's Introduction and ISO/IEC Directives, Part 2, say what these are, and it is never left out because nobody has looked. The annexes that both texts call informative are left out in the same way, but for the lists of FR5.
+- **FR3 — Counted by the unit.** `cargo xtask coverage "C and C++"` MUST count the units of both texts by their form (spec 004 FR25): each sentence of a paragraph, each rule of the grammar, each declaration, each row of a table, each formula. A unit has the name of its place. A note, an example, a footnote and a reference forward is no unit, and is counted beside them: C's Introduction and ISO/IEC Directives, Part 2, say what these are, and it is never left out because nobody has looked. A sentence has its mark only from a comment or a stop with its own number, `C23 6.5.7p9/1`, or with that of its paragraph where it stands there alone; the number of a clause says where the Lean for it is, and marks nothing. The annexes that both texts call informative are left out in the same way, but for the lists of FR5.
 
 ### What a text leaves open
 
@@ -74,7 +74,7 @@ Beside them, to compare and never to decide (DEC-2), stand the drafts next to th
   - memory: that a write changes nothing outside of its bytes, and that what was allocated is apart from everything else;
   - threads: that a program without a data race and with `memory_order_seq_cst` alone has only the results of some order of its steps;
   - functions of the library that programs rest on: copying and comparing memory, strings, sorting, conversion of numbers to text and back.
-- **FR20 — Measured at the end.** What runs MUST have small programs of our own, each with every way in which it can end (the suite `c-cpp/programs`), so that whoever changes something sees what it was. When no unit of a text is left, these MUST run, and none of them before: Clang's tests and libc++'s, GCC's from a pinned copy and with nothing of them in the repository (their license is the GPL), the examples of both texts from the pinned copy, and programs made by chance, run by both compilers beside ours (`cargo xtask differential c-cpp/gcc`, `c-cpp/clang`). A difference is ours until a paragraph shows that it is not.
+- **FR20 — Measured by others.** What runs MUST have small programs of our own, each with every way in which it can end (the suite `c-cpp/programs`), so that whoever changes something sees what it was. They show what we take the text to say, and measure nothing else. As soon as programs of a language run, beside the writing and not only when no unit is left, these MUST run, each suite with how many of its programs pass, fail and were not run: LLVM's `SingleSource/UnitTests`, Clang's tests and libc++'s, GCC's from a pinned copy and with nothing of them in the repository (their license is the GPL), the examples of both texts from the pinned copy, and programs made by chance, run by both compilers beside ours (`cargo xtask differential c-cpp/gcc`, `c-cpp/clang`). A difference is ours until a paragraph shows that it is not.
 
 ### What uses it
 
@@ -87,7 +87,7 @@ Beside them, to compare and never to decide (DEC-2), stand the drafts next to th
 |---|---|---|
 | FR1 | `TODO xtask coverage "C and C++"` has no open unit; `review: no file cites another source` | integration, review |
 | FR2 | `words_are_read_back` (every page of both editions); `drafts_and_editions_agree` (the list of differences is exactly what there is); `what_cannot_be_read_stops`; `a_file_that_is_cut_off_is_read` | unit, integration |
-| FR3 | `units_by_their_forms` (the count of each form in both texts) | unit |
+| FR3 | `units_by_their_forms` (the count of each form in both texts); `a_clause_marks_nothing` | unit |
 | FR4 | `TODO theorem IsoC.noUndefined_iff`; `review: no definition takes a choice without asking` | proof, review |
 | FR5 | `every_entry_has_its_paragraph` (each entry of Annex J); `TODO every_entry_is_joined` (each has its field, its question or what stops there) | unit |
 | FR6 | `TODO xtask differential c-cpp/gcc`; `TODO xtask differential c-cpp/clang` | differential |
@@ -104,7 +104,7 @@ Beside them, to compare and never to decide (DEC-2), stand the drafts next to th
 | FR17 | `TODO differences_from_c17_are_listed` | unit |
 | FR18 | `suite c-cpp/programs` (a program that stops for what nobody has written counts as skipped); `TODO what_is_open_stops_with_its_place` | conformance, unit |
 | FR19 | `TODO` the theorems of its list, each by its name here when it is there | proof |
-| FR20 | `TODO suite c-cpp/clang`; `TODO suite c-cpp/libcxx`; `TODO suite c-cpp/gcc`; `TODO xtask differential c-cpp/gcc`; `TODO xtask differential c-cpp/clang` | conformance, differential |
+| FR20 | `TODO suite c-cpp/llvm`; `TODO suite c-cpp/clang`; `TODO suite c-cpp/libcxx`; `TODO suite c-cpp/gcc`; `TODO xtask differential c-cpp/gcc`; `TODO xtask differential c-cpp/clang` | conformance, differential |
 | FR21 | `TODO forms_have_their_place_in_the_core` | unit |
 | FR22 | `xtask readmes` | integration |
 

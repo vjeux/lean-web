@@ -94,6 +94,6 @@ open IsoC
 
 ## Where it comes from
 
-`crates/c-cpp-texts` reads both editions whole and prints them back to compare them with their pages; from what it has read it writes `lean/IsoC/Gen/` and `lean/IsoCpp/Gen/`. The rest is written by hand, each rule beside the paragraph that it comes from, `C23 6.5.7p9`. `cargo xtask coverage "C and C++"` counts the sentences.
+`crates/c-cpp-texts` reads both editions whole and prints them back to compare them with their pages; from what it has read it writes `lean/IsoC/Gen/` and `lean/IsoCpp/Gen/`. The rest is written by hand, each rule beside the paragraph that it comes from, `C23 6.5.7p9`. `cargo xtask coverage "C and C++"` counts the sentences: one counts when a comment or a stop has its own number, `C23 6.5.7p9/1`, and not when only its clause is named.
 
-`crates/c-cpp-tests` has the suite `c-cpp/programs`: 488 small programs and 11 larger ones, each with every way in which it can end. 201 of them break one rule each, so that nearly every paragraph of constraints has one, and 124 show something that is undefined. `cargo run -p c-cpp-tests -- write <folder>` writes them into files, for who wants to give them to a compiler.
+`crates/c-cpp-tests` has the suite `c-cpp/programs`: 488 small programs and 11 larger ones, each with every way in which it can end. 201 of them break one rule each, so that nearly every paragraph of constraints has one, and 124 show something that is undefined. They are ours, and show what we take the text to say. `cargo run -p c-cpp-tests -- write <folder>` writes them into files, for who wants to give them to a compiler.

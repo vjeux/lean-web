@@ -22,11 +22,11 @@ Beside them stand 112 notes, 261 examples and 528 footnotes in C, and 1,763, 1,0
 ## Steps, in the order of the units that each unlocks
 
 1. **The reader of both texts** (FR2, FR3, FR5, FR8): done. `crates/c-cpp-texts` reads the editions from their pages, where what a line is comes from its letters and its place. C++'s draft gives the structure from its source, C's draft the numbers of the paragraphs from its pages. Generated from it: both grammars, and the lists of what is implementation-defined, unspecified and undefined.
-2. **C's language** (FR4, FR7 to FR12): written but for the last sentences, and it runs. Types and values, then tokens and the preprocessor, then declarations and expressions with their constraints, then the machine with memory, then threads. All units of clauses 5 and 6 first.
-3. **C's library** (FR13, FR14): written but for the last sentences, and it runs. Clause 7 and the annexes that are requirements, header by header, from the declarations that the reader has.
+2. **C's language** (FR4, FR7 to FR12): programs run, and its sentences are read one by one, each against its Lean. Types and values, then tokens and the preprocessor, then declarations and expressions with their constraints, then the machine with memory, then threads. All units of clauses 5 and 6 first.
+3. **C's library** (FR13, FR14): the same. Clause 7 and the annexes that are requirements, header by header, from the declarations that the reader has.
 4. **C++'s language** (FR15): clauses 4 to 15.
 5. **C++'s library** (FR16, FR17): clauses 16 to 33 and Annex D.
-6. **What measures** (FR6, FR20): both compilers pinned and their profiles asked again by runs, the suites, and programs made by chance.
+6. **What measures** (FR6, FR20): the suites of others beside the writing, from the first programs on; both compilers pinned and their profiles asked again by runs, and programs made by chance.
 
 Theorems (FR19) come with the step that has what they are about.
 
