@@ -304,6 +304,16 @@ void Behind() {
   Each({"-----BEGIN A-----\nAAEC\n\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n-----END A-----\n", "-----BEGIN A-----\nAAEC\n\nAAEC\nAAECAwQF\n-----END A-----\n"});
 }
 
+// "DEK-Info contains two comma separated values": without the comma, for a cipher with a vector and for one without; and what stands behind the word `ENCRYPTED`.
+void Commas() {
+  for (const char* head : {"Proc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC 00112233445566778899AABBCCDDEEFF", "Proc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC;00112233445566778899AABBCCDDEEFF", "Proc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-ECB x",
+                           "Proc-Type: 4,ENCRYPTEDLY\nDEK-Info: AES-128-CBC,00112233445566778899AABBCCDDEEFF", "Proc-Type: 4,ENCRYPTED x\nDEK-Info: AES-128-CBC,00112233445566778899AABBCCDDEEFF"}) {
+    snprintf(text, sizeof text, "-----BEGIN A-----\n%s\n\nouyx/RVCWn/xG2Zj2dXW8g==\n-----END A-----\n", head);
+    char password[] = "secret";
+    Blocks(text, -1, "A", nullptr, password);
+  }
+}
+
 }  // namespace
 
 void calls() {
@@ -324,4 +334,5 @@ void calls() {
   InFile();
   Foreign();
   Behind();
+  Commas();
 }
