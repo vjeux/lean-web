@@ -41,3 +41,6 @@ da26b533ce4ec62f: 352 of 357 passed
   FILES/85/1 fail: {"found":[[3600,1,"WST"]]}, and the text has {"refused":true}
   tzset-DESCRIPTION/9/1 fail: {"found":[[-18000,0,"A/../EST"]]}, and the text has {"found":[[0,0,"UTC"]]}
   tzset-DESCRIPTION/58/1 fail: {"found":[[0,0,"UTC"]]}, and the text has {"found":[[3600,1,"BBB"]]}
+
+19f8b36a9f71e900: 0 of 1 passed
+  FILES/47/4 fail: {"found":[[36000,0,"WT"],[36000,0,"WT"],[36000,0,"WT"],[39600,1,"WST"]]}, and the text has {"found":[[36000,0,"WT"],[39600,1,"WST"],[39600,1,"WST"],[36000,0,"WXT"]]}
