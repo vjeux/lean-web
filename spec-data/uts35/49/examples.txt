@@ -2236,7 +2236,7 @@ Collation_Types/prose-4
     text {"locale":"root","type":"standard"}
 Collation_Types/requirement-2
   {"ask":"compare","data":{"bcp47/collation":{"key[name=co]/type":{"[name=phonebk][alias=phonebook]":"","[name=search]":"","[name=standard]":""}},"collation/da":{"collation[standard]/cr":"[caseFirst upper]"},"collation/de":{"collation[phonebook]/cr":"&c=x","collation[standard]/cr":"&b=x"},"collation/ja":{"collation[private-pieces]/cr":"&a=y","collation[standard]/cr":"[import ja-u-co-private-pieces]&a=z"},"collation/root":{"collation[private-other]/cr":"&a=w","collation[search]/cr":"&a=x","collation[standard]/cr":"&a=a"}},"locale":"ja","strings":[[97],[121],[122],[119]]}
-    text {"relations":["=","=",">1"]}
+    text {"relations":["=","=","<1"]}
   {"ask":"collation types","data":{"bcp47/collation":{"key[name=co]/type":{"[name=phonebk][alias=phonebook]":"","[name=search]":"","[name=standard]":""}},"collation/da":{"collation[standard]/cr":"[caseFirst upper]"},"collation/de":{"collation[phonebook]/cr":"&c=x","collation[standard]/cr":"&b=x"},"collation/ja":{"collation[private-pieces]/cr":"&a=y","collation[standard]/cr":"[import ja-u-co-private-pieces]&a=z"},"collation/root":{"collation[private-other]/cr":"&a=w","collation[search]/cr":"&a=x","collation[standard]/cr":"&a=a"}},"locale":"ja"}
     text {"types":["search","standard"]}
   {"ask":"collation","data":{"bcp47/collation":{"key[name=co]/type":{"[name=phonebk][alias=phonebook]":"","[name=search]":"","[name=standard]":""}},"collation/da":{"collation[standard]/cr":"[caseFirst upper]"},"collation/de":{"collation[phonebook]/cr":"&c=x","collation[standard]/cr":"&b=x"},"collation/ja":{"collation[private-pieces]/cr":"&a=y","collation[standard]/cr":"[import ja-u-co-private-pieces]&a=z"},"collation/root":{"collation[private-other]/cr":"&a=w","collation[search]/cr":"&a=x","collation[standard]/cr":"&a=a"}},"locale":"ja","type":"private-pieces"}
@@ -2737,7 +2737,7 @@ Special_Purpose_Commands/requirement-2
   {"ask":"compare","data":{"bcp47/collation":{"key[name=co]/type":{"[name=phonebk][alias=phonebook]":"","[name=search]":"","[name=standard]":""}},"collation/da":{"collation[standard]/cr":"[caseFirst upper]"},"collation/de":{"collation[phonebook]/cr":"&c=x","collation[standard]/cr":"&b=x"},"collation/ja":{"collation[private-pieces]/cr":"&a=y","collation[standard]/cr":"[import ja-u-co-private-pieces]&a=z"},"collation/root":{"collation[private-other]/cr":"&a=w","collation[search]/cr":"&a=x","collation[standard]/cr":"&a=a"}},"rules":"[import ja-u-co-private-pieces]","strings":[[97],[121]]}
     text {"relations":["="]}
   {"ask":"compare","data":{"bcp47/collation":{"key[name=co]/type":{"[name=phonebk][alias=phonebook]":"","[name=search]":"","[name=standard]":""}},"collation/da":{"collation[standard]/cr":"[caseFirst upper]"},"collation/de":{"collation[phonebook]/cr":"&c=x","collation[standard]/cr":"&b=x"},"collation/ja":{"collation[private-pieces]/cr":"&a=y","collation[standard]/cr":"[import ja-u-co-private-pieces]&a=z"},"collation/root":{"collation[private-other]/cr":"&a=w","collation[search]/cr":"&a=x","collation[standard]/cr":"&a=a"}},"rules":"[import private-pieces]","strings":[[97],[121]]}
-    text {"refused":true}
+    text {"relations":["<1"]}
 Special_Purpose_Commands/table-1
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[suppressContractions [Љ-ґ]]","strings":[[1080],[1081],[1082]]}
     text {"relations":["<2","<1"]}
