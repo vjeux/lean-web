@@ -72,3 +72,7 @@ fcfedac956511350: 10 of 24 passed
 
 651ada2c95a77ed6: 1 of 1 passed
   FILES/72/7
+
+7d27e1faade5b1dd: 0 of 2 passed
+  FILES/72/8 fail: {"found":[[0,0,"WT"]]}, and the text has {"found":[[0,0,"WXT"]]}
+  FILES/80/4 fail: {"found":[[0,0,"WT"],[7200,0,"CCC"]]}, and the text has {"found":[[3600,1,"WST"],[7200,0,"CCC"]]}
