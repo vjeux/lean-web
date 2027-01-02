@@ -127,24 +127,11 @@ def compares (same : Bool) : List Notation.Step :=
     .if_ 11 (.is (var n%"f") (var n%"h")) [.set 12 (var n%"n") (.prim .add [var n%"n", num 10])] [],
     .return_ 13 (var n%"n")]
 
-/-- A call of the function `id` that joins the elements of its *this* value, an alias `named` there, and asks in the middle whether
-another object is being joined. -/
-def joins (id named : Name) : Alg := alg id [n%"this value", n%"other"] [
-  .let_ 1 named (var n%"this value"), .return_ 2 (.call n%"IsJoined" [var n%"other"])]
-def isJoined : Alg := alg n%"IsJoined" [n%"o"] (asks (.pred .isBeingJoined [var n%"o"]))
-
 def big (n : Int) : Expr := .lit (.bigint n)
 
 set_option maxRecDepth 2000 in
 set_option exponentiation.threshold 1000 in
 def programs : List (Name × List Notation.Step) := [
-  (n%"Joined", [
-    .let_ 1 n%"a" (.prim .newObject [.list []]), .let_ 2 n%"b" (.prim .newObject [.list []]),
-    .return_ 3 (.prim .add [
-      .prim .add [.prim .mul [num 1000, .call n%"%Array.prototype.join%" [var n%"a", var n%"a"]],
-        .prim .mul [num 100, .call n%"%Array.prototype.toLocaleString%" [var n%"b", var n%"b"]]],
-      .prim .add [.prim .mul [num 10, .call n%"%Array.prototype.join%" [var n%"a", var n%"b"]],
-        .call n%"IsJoined" [var n%"a"]]])]),
   (n%"BigInts", asks (.and [
     .is (.prim .pow [big 2, big 100]) (big (2 ^ 100)), .is (.prim .pow [big (-3), big 3]) (big (-27)),
     .is (.prim .pow [big 0, big 0]) (big 1), .is (.prim .pow [big 0, big 4]) (big 0),
@@ -249,7 +236,6 @@ def parser : ParserOps where
 def primProgram : Machine.Program :=
   lower { algs := .ofEntries (([callWith n%"Counts0" n%"%Counts%" [], callWith n%"Counts1" n%"%Counts%" [none_],
     callWith n%"Counts3" n%"%Counts%" [num 3, num 4, num 5], counts, restThenOne, optional, returnsRecord, seven, eight, completion, generator, wrongCaller,
-    joins n%"%Array.prototype.join%" n%"O", joins n%"%Array.prototype.toLocaleString%" n%"array", isJoined,
     callWith n%"Rest0" n%"%RestThenOne%" [], callWith n%"Rest1" n%"%RestThenOne%" [num 5],
     callWith n%"Rest3" n%"%RestThenOne%" [num 3, num 4, num 5],
     callWith n%"Missing" n%"%Optional%" [], callWith n%"Undefined" n%"%Optional%" [none_],
@@ -328,10 +314,6 @@ example : outcomeOf primProgram 100 n%"BigTooLarge" [] = .stops (.limit n%"BigIn
 and a slot that is not there is an error of the transcription. -/
 theorem ordinary_methods_are_read : result n%"OrdinaryMethod" = some 1 ∧
     outcomeOf primProgram 100 n%"NoSlot" [] = .stops (.stuck n%"NoSlot" 2 n%"Slot") := by decide +kernel
-
-/-- spec 011 FR2 (§23.1.3.18, §23.1.3.32; DIFFERENCES.md): an object is being joined within a call that joins it, and not in one
-that joins another object, or outside of both. -/
-theorem joins_know_their_object : result n%"Joined" = some 1100 := by decide +kernel
 
 /-- spec 011 FR2 (§6.1.7.2): every object has [[PrivateElements]], which is empty. -/
 example : result n%"PrivateElements" = some 0 := by decide +kernel

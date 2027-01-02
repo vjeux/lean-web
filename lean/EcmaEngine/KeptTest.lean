@@ -1,7 +1,8 @@
 import Ecma.Meta.Decide
 import EcmaEngine.Answers
 import EcmaEngine.Kept
-import EcmaEngine.KeptLinesAnnexB
+import EcmaEngine.KeptLines.Whole
+import EcmaEngine.KeptLinesAnnexB.Whole
 import EcmaEngine.ShortcutCorrect
 
 /-!

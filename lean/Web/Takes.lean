@@ -242,7 +242,6 @@ def table : List String := [
   "pred hasDuplicateProto [](?) [](?) [](?) =",
   "pred isForParseJSON = t",
   "pred has [e] = t",
-  "pred isBeingJoined [o] = t",
   "pred isSortingTypedArray = t",
   "pred isSortingCopy = t",
   "pred isDirectEval = t",

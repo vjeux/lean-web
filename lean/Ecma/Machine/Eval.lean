@@ -468,20 +468,6 @@ def isRunning (alg : AlgId) : List (Frame M.toSorts) → Bool
     | false => isRunning alg fs
   | .resumed .. :: fs => isRunning alg fs
 
-/-- Whether a call that joins the elements of the object `o` has not returned: one of the functions that do it, with `o` as
-the object it named first. -/
-def isBeingJoined (P : Program) (o : Ref) (fs : List (Frame M.toSorts)) : Bool :=
-  fs.any fun f => match f with
-    | .alg id .. =>
-      let first := match Nat.beq id n%"%Array.prototype.join%", Nat.beq id n%"%Array.prototype.toLocaleString%" with
-        | true, _ => aliasOf P n%"O" f
-        | _, true => aliasOf P n%"array" f
-        | _, _ => .absent
-      match first with
-      | .obj r => Nat.beq r o
-      | _ => false
-    | .resumed .. => false
-
 /-- Whether the innermost call of SortIndexedProperties was made by one of these functions. -/
 def isSortingFor (of : Name → Bool) : List (Frame M.toSorts) → Bool
   | [] => false
@@ -698,7 +684,6 @@ def predicate (E : Env M) (σ : M.Store) : Pred → List (Value M) → Except Fa
   -- The text of JSON has no functions, so nothing else runs while it is parsed and evaluated (§25.5.2.1).
   | .isForParseJSON, [] => .ok (isRunning n%"ParseJSON" E.callers)
   | .has, [.enum x] => .ok (M.has x)
-  | .isBeingJoined, [.obj o] => .ok (isBeingJoined E.prog o E.callers)
   | .isSortingTypedArray, [] => .ok (isSortingTypedArray E.callers)
   | .isSortingCopy, [] => .ok (isSortingFor (Nat.beq n%"%Array.prototype.toSorted%") E.callers)
   | .isDirectEval, [] => .ok (isDirectEval E.prog E.callers)
