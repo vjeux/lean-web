@@ -17,7 +17,7 @@ def supplemental (r : Release) (names : List String) : List Data.Element := (r.r
 def withRegion (elements : List Data.Element) (attribute_ region : String) : Option Data.Element :=
   elements.find? fun e => (words ((e.attribute? attribute_).getD "")).contains region
 
-/-- The calendars of a region by their names for `-u-ca-` (`#Calendar_Preference_Data`); `none` where nothing is said. -/
+/-- The calendars of a region by their names for `-u-ca-` (`#Calendar_Preference_Data`); `none` where nothing is said. [Calendar_Preference_Data/prose-1/1 to 4] -/
 def calendars? (I : Locales) (region : String) : Option (List String) := do
   let e ← withRegion (supplemental I.data ["calendarPreferenceData", "calendarPreference"]) "territories" region
   let names := ((I.aliases.keys.find? fun k => k.key == "ca" && k.extension == "u").map (·.names)).getD []
@@ -32,12 +32,12 @@ def hourCycle (letter : Char) : Option String :=
   | 'k' => some "h24"
   | _ => none
 
-/-- The hour cycles of a region, a territory or a locale, in the order in which they are preferred (`#Time_Data`); `none` where nothing is said. -/
+/-- The hour cycles of a region, a territory or a locale, in the order in which they are preferred (`#Time_Data`); `none` where nothing is said. [Time_Data/prose-2/1 to 3] -/
 def hourCycles? (r : Release) (region : String) : Option (List String) := do
   let e ← withRegion (supplemental r ["timeData", "hours"]) "regions" region
   some (((words (← e.attribute? "allowed")).filterMap fun s => s.toList.head?.bind hourCycle).eraseDups)
 
-/-- The hour cycle that is preferred in a region. -/
+/-- The hour cycle that is preferred in a region. [timeFormats/requirement-1/1 to 3; Time_Data/prose-1/1, 2; Time_Data/requirement-2/1, 2] -/
 def preferredCycle? (r : Release) (region : String) : Option String := do
   let e ← withRegion (supplemental r ["timeData", "hours"]) "regions" region
   (← e.attribute? "preferred").toList.head?.bind hourCycle
@@ -46,7 +46,7 @@ def preferredCycle? (r : Release) (region : String) : Option String := do
 def regionOfSubdivision (s : String) : String :=
   (String.ofList (s.toList.take (if (s.toList.head?.any (·.isDigit)) then 3 else 2))).map Char.toUpper
 
-/-- The value of a key of `-u-`. -/
+/-- The value of a key of `-u-`. [Time_Data/prose-5] -/
 def keyOf (id : Locale.Id) (key : String) : Option String :=
   id.extensions.findSome? fun
     | .unicode _ fields => fields.lookup key
@@ -78,15 +78,15 @@ def cyclesOf (I : Locales) (id : Locale.Id) : List String :=
 /-- The days of a week in the order of ISO 8601. -/
 def days : List String := ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
-/-- The number of a day, from 1 for Monday to 7 for Sunday. -/
+/-- The number of a day, from 1 for Monday to 7 for Sunday. [Date_Patterns_Week_Elements/requirement-1/2, 3] -/
 def dayNumber? (day : String) : Option Nat := (days.idxOf? day).map (· + 1)
 
-/-- A value of `#Week_Data` for a region, or that for the world. -/
+/-- A value of `#Week_Data` for a region, or that for the world. [Week_Data/prose-1/1, 2] -/
 def weekValue? (r : Release) (element attribute_ region : String) : Option String :=
   let own := supplemental r ["weekData", element]
   ((withRegion own "territories" region) <|> withRegion own "territories" "001").bind (·.attribute? attribute_)
 
-/-- The first day of a week in a region. -/
+/-- The first day of a week in a region. [Date_Patterns_Week_Elements/requirement-1/1] -/
 def firstDay? (r : Release) (region : String) : Option Nat := (weekValue? r "firstDay" "day" region).bind dayNumber?
 
 theorem dayNumber_mem {day : String} {n : Nat} (h : dayNumber? day = some n) : n ∈ List.range' 1 7 := by
@@ -106,17 +106,16 @@ theorem mem_daysFrom {first last : Nat} (h : first ∈ List.range' 1 7) : first 
   have : first + 7 - first = 7 := by omega
   simp [this]
 
-/-- The days of a weekend in a region: from the one where it begins to the one where it ends. -/
+/-- The days of a weekend in a region: from the one where it begins to the one where it ends, which are Saturday and Sunday where the data say nothing. [Week_Data/requirement-4/1, 2, 4; Date_Patterns_Week_Elements/prose-4/1, 2; Week_Data/requirement-3/2; Week_Data/requirement-4/3, 5] -/
 def weekend? (r : Release) (region : String) : Option (List Nat) := do
-  let first ← (weekValue? r "weekendStart" "day" region).bind dayNumber?
-  let last ← (weekValue? r "weekendEnd" "day" region).bind dayNumber?
-  some (daysFrom first last)
+  let day (element otherwise : String) : Option Nat := dayNumber? ((weekValue? r element "day" region).getD otherwise)
+  some (daysFrom (← day "weekendStart" "sat") (← day "weekendEnd" "sun"))
 
-/-- How many days of a new year or a new month its first week has at least. -/
+/-- How many days of a new year or a new month its first week has at least. [Date_Patterns_Week_Elements/requirement-2/1 to 3] -/
 def minDays (r : Release) (region : String) : Nat := (((weekValue? r "minDays" "count" region).bind (·.toNat?))).getD 1
 
 /-- The number of the week in which a day is, in a year or in a month (`#Week_Data`, `#Date_Patterns_Week_Of_Year`): `dayOf` is the number of the day there from 1, `weekday` its day of the week, 1 for Monday, and
-`first` and `least` are the values of the region. 0 is a week that belongs to the time before. -/
+`first` and `least` are the values of the region. 0 is a week that belongs to the time before. [Week_Data/requirement-1; Date_Patterns_Week_Of_Year/requirement-1/2, 3; Date_Patterns_Week_Of_Year/prose-1] -/
 def weekNumber (first least dayOf weekday : Nat) : Nat :=
   -- How many days of this first week are before the year or the month.
   let start := (weekday + 7 * 60 - (dayOf - 1)) % 7
@@ -126,7 +125,7 @@ def weekNumber (first least dayOf weekday : Nat) : Nat :=
 /-- spec 017 FR4 (ECMA-402 §15.5.17): a weekend has a day or more, in the order of ISO 8601, whatever the data say. -/
 theorem weekend_ne_nil {r : Release} {region : String} {days : List Nat} (h : weekend? r region = some days) : days ≠ [] := by
   simp only [weekend?, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.some.injEq] at h
-  obtain ⟨first, ⟨_, _, hf⟩, last, _, rfl⟩ := h
+  obtain ⟨first, hf, last, _, rfl⟩ := h
   exact List.ne_nil_of_mem (mem_daysFrom (dayNumber_mem hf))
 
 /-- spec 017 FR4 (ECMA-402 §15.5.17): and its days stand in that order. -/
@@ -141,7 +140,7 @@ def paperSize? (r : Release) (region : String) : Option String :=
   ((withRegion own "territories" region) <|> withRegion own "territories" "001").bind (·.attribute? "type")
 
 /-- The first day of a week for a locale (`#First_Day_Overrides`): what the key `fw` says, then that of the region of `rg`, then Monday for the calendar of ISO 8601, and then that of the region
-that the identifier has, or its subdivision, or that is likely. -/
+that the identifier has, or its subdivision, or that is likely. [Week_Data/requirement-3/1, 4; First_Day_Overrides/1/item-1; First_Day_Overrides/1/item-2; First_Day_Overrides/1/item-3/1, 2; First_Day_Overrides/1/item-4; First_Day_Overrides/1/item-5; First_Day_Overrides/1/item-6; First_Day_Overrides/1/item-7; First_Day_Overrides/table-1] -/
 def firstDayOf (I : Locales) (id : Locale.Id) : Option Nat :=
   (keyOf id "fw").bind dayNumber? <|>
     if (regionOfKey I id "rg").isNone && keyOf id "ca" == some "iso8601" then some 1 else firstDay? I.data (regionOf I id)

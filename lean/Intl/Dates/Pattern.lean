@@ -63,9 +63,9 @@ def Field.kind (f : Field) : Option Kind := kindOf f.letter
 
 def Field.isKind (f : Field) (k : Kind) : Bool := f.kind == some k
 
-/-- Whether a field is a number, and not a word. -/
+/-- Whether a field is a number, and not a word. `ddd` is the form of a day that is more than digits. [Element_dayOfMonth/prose-5/1, 2] -/
 def Field.isNumber (f : Field) : Bool :=
-  if "MLQqec".toList.contains f.letter then f.length ≤ 2 else !"GUEabBzZOvVXx".toList.contains f.letter
+  if "MLQqecd".toList.contains f.letter then f.length ≤ 2 else !"GUEabBzZOvVXx".toList.contains f.letter
 
 /-- A part of a pattern: a field, or a text that stands for itself. -/
 inductive Item where
@@ -84,7 +84,7 @@ def addItem (c : Char) (isQuoted : Bool) : List Item → List Item
     else .literal (c.toString ++ t) :: items
   | [] => if !isQuoted && c.isAlpha then [.field { letter := c, length := 1 }] else [.literal c.toString]
 
-/-- A pattern, with the quotation marks that numbers have too. Every other letter of ASCII stands for a field. -/
+/-- A pattern, with the quotation marks that numbers have too. Every other letter of ASCII stands for a field. [Date_Format_Patterns/prose-2/1, 3, 4; Date_Format_Patterns/requirement-1/1, 2; Date_Format_Patterns/prose-3; Date_Format_Patterns/requirement-2; Date_Format_Patterns/prose-4] -/
 def readPattern (s : String) : List Item :=
   (Numbers.readQuotes false s.toList).foldr (fun (c, isQuoted) items => addItem c isQuoted items) []
 

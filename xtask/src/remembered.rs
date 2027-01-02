@@ -24,7 +24,9 @@ const RECORD: &str = "target/gen/written.json";
 
 /// Whether a file of `spec-data/` with this name is about units: what makes each true, who has read that, which somebody has looked at, which sections do not count, what examples say, and how many words each has.
 pub fn is_about_units(name: &str) -> bool {
-    ["marks.txt", "readings.txt", seen::FILE, "scope.txt", "examples.txt", "rules.txt"].contains(&name)
+    let of_examples = ["examples.txt", "first-runs.txt"];
+    of_examples.contains(&name)
+        || ["marks.txt", "readings.txt", seen::FILE, "scope.txt", "rules.txt"].contains(&name)
 }
 
 /// What is known of the generators of a checkout.
@@ -173,7 +175,7 @@ mod tests {
     #[test]
     fn what_is_said_of_units_is_no_data() {
         let own = ["marks.txt", "readings.txt", "seen.txt", "scope.txt", "examples.txt", "rules.txt"];
-        assert!(own.into_iter().all(is_about_units));
+        assert!(own.into_iter().chain(["first-runs.txt"]).all(is_about_units));
         assert!(!["numbers.txt", "phrasebook.txt", "LICENSE.md"].into_iter().any(is_about_units));
     }
 

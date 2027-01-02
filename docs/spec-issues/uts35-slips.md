@@ -35,6 +35,8 @@ These places say something that the grammar, the algorithm, an example or the lo
 | Part 4, `#Interval_Format_Algorithm`, the two examples of step 3 | A date and a time in a range are joined by the pattern for a certain time, with "at" | The standard pattern, as `#dateTimeFormat` says for a range and shows with two examples of its own |
 | Part 4, `#Interval_Format_Algorithm`, the numbers of its steps | There is no step 5 | The seven steps follow one another |
 | Part 4, `#Format_Range_Separator_Patterns` | It counts three kinds of patterns, and names four | Four |
+| Part 4, `#Date_Field_Symbol_Table`, `g` | It is called the modified Julian day number, which begins on November 17, 1858 elsewhere | The two regards in which the cell says that it differs from the Julian day number are others, and its example, 2451334, is June 4, 1999 by the count of Julian days |
+| Part 4, `#Date_Format_Patterns`, the table of examples, the one with `K` | `0:00 PM`, for the time of the examples around it, whose minutes are 8 | `0:08 PM` |
 | Part 5, `#Expansions`, the example with an extension | The string `az` stands before the new letter | The new letter is the `z` of that string, too, so `az` sorts elsewhere with these rules |
 | Part 6, `#compute--regions`, step 1 | Without a keyword for a system of units a region is not used that nothing has set there | The system of units is not used |
 

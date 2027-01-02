@@ -13,13 +13,13 @@ open Data (Path Step Element)
 
 /-! ## The numbering systems of a pattern -/
 
-/-- The systems that the attribute `numbers` of a pattern has: one for all of its numbers, `hebr`, or one for certain fields, `d=hanidays;y=hanidec`. -/
+/-- The systems that the attribute `numbers` of a pattern has: one for all of its numbers, `hebr`, or one for certain fields, `d=hanidays;y=hanidec`. [dateFormats/prose-3/1; Date_Format_Patterns/prose-6/2 to 4] -/
 def readNumbers (s : String) : List (Option Char × String) :=
   ((s.splitOn ";").filter (· != "")).map fun one => match one.splitOn "=" with
     | [letter, system] => (letter.toList.head?, system)
     | _ => (none, one)
 
-/-- The numbering system for a field: that for its letter, or that for all fields of the pattern. Without either it is the one of the locale. -/
+/-- The numbering system for a field: that for its letter, or that for all fields of the pattern. Without either it is the one of the locale. [dateFormats/prose-3/2; Date_Format_Patterns/prose-6/1] -/
 def systemOf? (numbers : List (Option Char × String)) (letter : Char) : Option String := numbers.lookup (some letter) <|> numbers.lookup none
 
 /-- The year that ICU writes in Hebrew letters: without the thousands in the sixth millennium, `תשפ״ז` for 5787, as people do. UTS #35 says nothing of that, and its rules for these letters write a year with them. -/
@@ -39,14 +39,14 @@ def numeral? (I : Locales) (numbers : String) (letter : Char) (value : Int) (isT
 
 /-! ## Names of fields and of days near today -/
 
-/-- The element of a field, `day` or `sun`, or one of its shorter forms, `day-short`. -/
+/-- The element of a field, `day` or `sun`, or one of its shorter forms, `day-short`. [Calendar_Fields/requirement-1/1, 2] -/
 def fieldPath (field : String) : Path := ["dates", "fields", .of "field" [("type", field)]]
 
-/-- The word for an instance of a field that is so many away: "yesterday" for the day -1. -/
+/-- The word for an instance of a field that is so many away: "yesterday" for the day -1. [Calendar_Fields/prose-1/1, 2] -/
 def relativeName? (I : Locales) (name field : String) (offset : Int) : Option String :=
   I.text? name (fieldPath field ++ ([.of "relative" [("type", toString offset)]] : Path))
 
-/-- The pattern for so many units ago, or from now on: "in {0} days". -/
+/-- The pattern for so many units ago, or from now on: "in {0} days". [Calendar_Fields/prose-2/1, 2] -/
 def relativePattern? (I : Locales) (name field : String) (isPast : Bool) (category : String) : Option String :=
   I.text? name (fieldPath field ++ ([.of "relativeTime" [("type", if isPast then "past" else "future")], .of "relativeTimePattern" [("count", category)]] : Path))
 

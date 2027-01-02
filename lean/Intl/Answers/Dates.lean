@@ -204,7 +204,7 @@ def fieldsOfTime (σ : O.Store) (time : Val O.toSorts) : Fields :=
       | some month => month.toNat
       | none => (number n%"Month").toNat + 1
     isLeapMonth := (fieldOf σ time n%"LeapMonth").isSome, hasLeapName := (fieldOf σ time n%"LeapName").isSome
-    day := (number n%"Day").toNat, dayOfYear := 0, modifiedJulianDay := 0
+    day := (number n%"Day").toNat, dayOfYear := 0, julianDay := 0
     -- The text counts the days of a week from Sunday, as 0, and the data from Monday, as 1.
     weekday := match (number n%"Weekday").toNat with
       | 0 => 7
@@ -275,7 +275,7 @@ def numeralInLocale (I : Implementation) : Operation O
 def dateWordInLocale (I : Implementation) : Operation O
   | [dtf, value] => fun σ => orMissing n%"DateWordInLocale" (do
     let (w, d) ← writerOf I σ dtf
-    let f : Fields := { year := 0, extendedYear := 0, relatedYear := 0, month := 1, day := 1, dayOfYear := 1, weekday := 1, modifiedJulianDay := 0 }
+    let f : Fields := { year := 0, extendedYear := 0, relatedYear := 0, month := 1, day := 1, dayOfYear := 1, weekday := 1, julianDay := 0 }
     let text := match ← textOf value with
       | "ante meridiem" => w.field f 'a' 1
       | "post meridiem" => w.field { f with hour := 12 } 'a' 1

@@ -59,7 +59,7 @@ def View.withStyles (v : View) : (fuel : Nat) → View
         | none => v
       | none => { v with name := "root" }
 
-/-- The pattern of a `date` or a `time` of a length, `full` to `short`. -/
+/-- The pattern of a `date` or a `time` of a length, `full` to `short`. [dateFormats/prose-2] -/
 def View.style? (v : View) (sort length : String) : Option String := (if v.I.asIcu then v.withStyles 4 else v).text? (stylePath sort length)
 
 /-- The numbering systems that such a pattern asks for, `hebr` or `d=hanidays`, beside the one of the locale (`#Date_Format_Patterns`). -/
@@ -89,7 +89,7 @@ inductive Joined where
   | standard
 deriving DecidableEq, Repr, Inhabited
 
-/-- The pattern that joins a date of a length with a time. Without one of its own for a certain time or a relative day, the standard one is taken. -/
+/-- The pattern that joins a date of a length with a time. Without one of its own for a certain time or a relative day, the standard one is taken. [dateTimeFormat/prose-2/1, 2; dateTimeFormat/table-1; dateTimeFormat/prose-6/1, 2; dateTimeFormat/prose-7/1, 2; dateTimeFormat/prose-8] -/
 def View.joining (v : View) (length : String) (joined : Joined) : String :=
   let get (type : String) : Option String := v.text? (stylePath "dateTime" length type)
   let own := match joined with
@@ -110,7 +110,8 @@ def View.join (v : View) (joined : Joined) (date time : Skeleton) (ofDate ofTime
   | none, some pattern => fillPlaces pattern [('0', ofTime), ('1', ofDate)]
   | none, none => fillPlaces (v.joining (glueLength date) joined) [('0', ofTime), ('1', ofDate)]
 
-/-- The patterns by which a request is answered: `availableFormats` with those of the locale's parents, and the times and dates of each length, whose skeletons are their own fields. Of two with the same skeleton the first one counts, and one that the data have a skeleton for before a style.
+/-- The patterns by which a request is answered: `availableFormats` with those of the locale's parents, and the times and dates of each length, whose skeletons are their own fields. Of two with the same skeleton the first one counts, and one that the data have a skeleton for before a style. Those with a day as a
+word count only where the locale has such words, so that else the one with its number is taken. [Element_dayOfMonth/prose-6; Element_dayOfMonth/prose-7]
 [availableFormats_appendItems/requirement-1/2, prose-13] -/
 def View.available (v : View) (hasStyles : Bool := true) : List Available :=
   -- ICU has the entries of a table by their names in ASCII, and of two patterns that are as close to a request the first one counts.
@@ -121,8 +122,9 @@ def View.available (v : View) (hasStyles : Bool := true) : List Available :=
     else none
   let styles := if !hasStyles then [] else ["time", "date"].flatMap fun sort => ["full", "long", "medium", "short"].filterMap fun length =>
     (v.style? sort length).map fun p => let items := readPattern p; { skeleton := fieldsOf items, items : Available }
+  let hasDays := (v.I.source.element? v.name 16 (v.path ["dayOfMonths"])).isSome
   if v.I.asIcu then inOrderOfIcu styles named
-  else (named ++ styles).foldl (init := []) fun all a =>
+  else ((named ++ styles).filter fun a => hasDays || !a.skeleton.any fun f => f.isKind .day && !f.isNumber).foldl (init := []) fun all a =>
     let a := { a with skeleton := a.skeleton.whole }
     if all.any fun b => b.skeleton == a.skeleton then all else all ++ [a]
 
@@ -162,18 +164,18 @@ def widthName (width : String) : String :=
 /-- The names of months, days and periods have two forms: for a date with a day (`format`), and for one word alone. -/
 def contextName (isAlone : Bool) : String := if isAlone then "stand-alone" else "format"
 
-/-- The pattern for a leap month around the name of a month; `width` is `none` around a number. -/
+/-- The pattern for a leap month around the name of a month; `width` is `none` around a number. [months_days_quarters_eras/requirement-5/2; months_days_quarters_eras/prose-3; months_days_quarters_eras/prose-4; monthPatterns_cyclicNameSets/requirement-1/1, 2; monthPatterns_cyclicNameSets/prose-2/2] -/
 def View.leapPattern? (v : View) (width : Option String) (isAlone : Bool := false) : Option String :=
   let context := if width.isNone then "numeric" else contextName isAlone
   v.text? ["monthPatterns", .of "monthPatternContext" [("type", context)], .of "monthPatternWidth" [("type", (width.map widthName).getD "all")],
     .of "monthPattern" [("type", "leap")]]
 
-/-- The name of a year in a cycle of names, by its number (`#monthPatterns_cyclicNameSets`). -/
+/-- The name of a year in a cycle of names, by its number (`#monthPatterns_cyclicNameSets`). [monthPatterns_cyclicNameSets/prose-4/1 to 5] -/
 def View.yearName? (v : View) (number : String) : Option String :=
   v.text? ["cyclicNameSets", .of "cyclicNameSet" [("type", "years")], .of "cyclicNameContext" [("type", "format")],
     .of "cyclicNameWidth" [("type", "abbreviated")], .of "cyclicName" [("type", number)]]
 
-/-- The name of an era by its number in the data. -/
+/-- The name of an era by its number in the data. [Calendar_Data/prose-10/1 to 4] -/
 def View.era? (v : View) (number : Nat) (width : String) : Option String :=
   let element := match width with
     | "narrow" => "eraNarrow"
@@ -190,7 +192,7 @@ def minutesOf (time : String) : Option Nat :=
   | _ => none
 
 /-- The period of a day that a time is in, by the rules of a locale for times; `am` and `pm` where it has none. Noon and midnight are one minute long.
-`saysMidnight` is whether 0:00 is midnight: UTS #35 lets a program say it, as midnight can be the end of a day too (`#Fixed_periods`). -/
+`saysMidnight` is whether 0:00 is midnight: UTS #35 lets a program say it, as midnight can be the end of a day too (`#Fixed_periods`). [dayPeriods/requirement-1/2, 4; Day_Period_Rule_Sets/prose-1; Day_Period_Rule_Sets/prose-3/1, 2; Variable_periods/1/item-1/1 to 3; Variable_periods/1/item-2/1, 2; Variable_periods/1/item-3/1, 2; Variable_periods/1/item-4/1, 2; Variable_periods/1/item-8/1 to 3] -/
 def periodOf (I : Locales) (locale : String) (minutes : Nat) (saysMidnight : Bool := false) : String :=
   let sets := ((I.data.root "supplemental/dayPeriods").all "dayPeriodRuleSet").filter fun e => (e.attribute? "type").isNone
   let all := sets.flatMap (·.all "dayPeriodRules")

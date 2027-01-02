@@ -55,12 +55,18 @@ impl Suite for Examples {
     fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
         let (version, directory) = *inputs.versions("cldr")?.first().context("the version set has one")?;
         let mut cases = examples::of_texts(&inputs.own().join("../spec-data"), inputs.texts())?;
+        // What is wrong with the data of one says nothing of the others, and whoever writes many wants to know all of it.
+        let mut wrong = Vec::new();
         for Case { id, request, .. } in &mut cases {
             if let Some(own) = request.as_object_mut().and_then(|own| own.remove("data")) {
-                request["release"] = json!(release(version, directory, &own).with_context(|| id.clone())?);
+                match release(version, directory, &own) {
+                    Ok(release) => request["release"] = json!(release),
+                    Err(why) => wrong.push(format!("{id}: {why:#}")),
+                }
                 request["by"] = json!("the text");
             }
         }
+        ensure!(wrong.is_empty(), "{}", wrong.join("\n"));
         Ok(cases)
     }
 

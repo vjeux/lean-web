@@ -87,7 +87,7 @@ def erasOfAnotherCalendar : Bool :=
     let day := Zones.daysFromCivil y m d
     let (era, year, _) := Answers.eraOf (norway.eras "japanese") C day (C.partsOf day).year
     let (eraOf, number) := Answers.readEra ((era.map Answers.eraText).getD "")
-    (w.field { era := number, eraOf, year, extendedYear := year, relatedYear := year, month := 1, day := 1, dayOfYear := 1, weekday := 1, modifiedJulianDay := 0 } 'G' 1, year)
+    (w.field { era := number, eraOf, year, extendedYear := year, relatedYear := year, month := 1, day := 1, dayOfYear := 1, weekday := 1, julianDay := 0 } 'G' 1, year)
   [at_ 100 6 1, at_ (-1) 6 1, at_ 1868 10 22, at_ 1868 10 23, at_ 1870 1 1] == [some ("AD", 100), some ("BC", -1), some ("AD", 1868), some ("Meiji", 1), some ("Meiji", 3)] &&
     Answers.readEra "BC" == (none, 0) && Answers.readEra "AD" == (none, 1) && Answers.readEra "236" == (none, 236)
 
@@ -179,7 +179,7 @@ def withOwnDigits : Implementation := Implementation.ofRelease Syntax.latest (Id
   ("supplemental/numberingSystems", ["0|supplementalData", "1|numberingSystems", "2|numberingSystem|%digits=۰۱۲۳۴۵۶۷۸۹|@id=arabext|%type=numeric"]),
   ("supplemental/supplementalMetadata", ["0|supplementalData", "1|metadata", "2|alias"])]) (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "fa"
 
-/-- spec 017 FR12 (UTS #35 Part 4, `#Calendar_Data`; `DIFFERENCES.md`, "Unicode's locale data as every engine reads them"): the locale data have one era for all days of the calendars of China and Korea, and in every engine each cycle of
+/-- spec 017 FR12 (UTS #35 Part 4, `#Calendar_Data`; `DIFFERENCES.md`, the section on how every engine reads the locale data): the locale data have one era for all days of the calendars of China and Korea, and in every engine each cycle of
 sixty years is one, whose number is written as every number of the locale is. V8, SpiderMonkey and JavaScriptCore write 78 for 1984, in which a cycle began, 77 for the year before it, 1 for -2636 and -1 for -2700. -/
 def cyclesAsEras : Bool :=
   let era : Dates.Era := { number := 0, code := "", start := some (-1682600) }
@@ -207,7 +207,7 @@ def turkish (asIcu : Bool) : Implementation := Implementation.ofRelease Syntax.l
   ("supplemental/supplementalMetadata", ["0|supplementalData", "1|metadata", "2|alias"])])
   (Zones.Database.of { version := "", main := [], backzone := "", zoneTab := "" } { countryOf := fun _ => none }) "tr" id {} asIcu
 
-/-- spec 017 FR17 (UTS #35 Part 2, `#Unit_Elements`; `DIFFERENCES.md`, "Unicode's locale data as every engine reads them"): a unit of per cent is the pattern of the unit around the number, sign and all, and in every
+/-- spec 017 FR17 (UTS #35 Part 2, `#Unit_Elements`; `DIFFERENCES.md`, the section on how every engine reads the locale data): a unit of per cent is the pattern of the unit around the number, sign and all, and in every
 engine a percentage, with the sign of the number in front of both: `%-3` and `-%3`. By its whole name and beside a compact form it is a unit there, too. The strings are those of a number without a sign, with a plus sign and with a minus
 sign; V8, SpiderMonkey and JavaScriptCore write `%3`, `+%3` and `-%3`, and `%3`, `%+3` and `%-3` beside a compact form. -/
 def percentAsAUnit : Bool :=

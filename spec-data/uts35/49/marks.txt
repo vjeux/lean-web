@@ -786,7 +786,7 @@ Interval_Format_Algorithm/1/item-3 Intl.Dates.CalendarData.intervalByText
   #61350013dd97eda8
 Interval_Format_Algorithm/1/item-4 Intl.Dates.CalendarData.intervalByText; Intl.Dates.joined; issue uts35-as-icu-finds-it
   #dfc818155289f828
-First_Day_Overrides/1/intro Intl.Regions.firstDayOf
+First_Day_Overrides/1/intro Intl.Regions.firstDayOf; Intl.Regions.weekValue?
   #d77580ab0c84802b
 First_Day_Overrides/1/item-1 Intl.Regions.firstDayOf
   #8fd1d2bbed9973c2
@@ -5790,7 +5790,7 @@ months_days_quarters_eras/requirement-4 reader
   #5892ea96eb62892b
 months_days_quarters_eras/prose-2 reader
   #18a9cadda39f2ffa
-months_days_quarters_eras/requirement-5 Intl.Dates.View.named
+months_days_quarters_eras/requirement-5 Intl.Dates.View.named; Intl.Dates.View.leapPattern?
   #213ffe6c35cf2115
 months_days_quarters_eras/prose-3 Intl.Dates.View.leapPattern?
   #099038eca2ebb083
@@ -5802,7 +5802,7 @@ months_days_quarters_eras/requirement-7 reader
   #b5f93b4becfd6c80
 months_days_quarters_eras/prose-5 Intl.Data.Source.element?
   #38a1e134f4ef0431
-months_days_quarters_eras/prose-6 Intl.Dates.View.named
+months_days_quarters_eras/prose-6 Intl.Dates.View.monthText
   #94bb34d1dc08339a
 months_days_quarters_eras/requirement-8 reader
   #8a9bcab2d56bcaed
@@ -5810,11 +5810,11 @@ months_days_quarters_eras/prose-7 head
   #c27dc998602cdc61
 monthPatterns_cyclicNameSets/data-1 out it is for whoever writes a file, and a reader takes any
   #37d430fc41a57f02
-monthPatterns_cyclicNameSets/prose-1 Intl.Dates.View.leapPattern?
+monthPatterns_cyclicNameSets/prose-1 Intl.Dates.View.monthText; Intl.Dates.View.leapPattern?
   #752bcce82d8e3bc5
 monthPatterns_cyclicNameSets/requirement-1 Intl.Dates.View.leapPattern?
   #612358a15180f5c7
-monthPatterns_cyclicNameSets/prose-2 Intl.Dates.View.leapPattern?
+monthPatterns_cyclicNameSets/prose-2 Intl.Dates.View.monthText; Intl.Dates.View.leapPattern?
   #003d85b966ad2a68
 monthPatterns_cyclicNameSets/prose-3 reader
   #6c22a0b47d06b16d
@@ -5836,19 +5836,19 @@ dayPeriods/prose-2 head
   #c27dc998602cdc61
 Element_dayOfMonth/prose-1 reader
   #e671cda1176561ef
-Element_dayOfMonth/prose-2 out nothing that a browser or Node does reaches it
+Element_dayOfMonth/prose-2 Intl.Dates.View.dayText
   #b9c372bc0b04fb5a
-Element_dayOfMonth/prose-3 out nothing that a browser or Node does reaches it
+Element_dayOfMonth/prose-3 Intl.Dates.View.dayText
   #a1de613109fa053a
-Element_dayOfMonth/prose-4 out nothing that a browser or Node does reaches it
+Element_dayOfMonth/prose-4 Intl.Dates.View.dayText
   #e32fb38c91210ed6
-Element_dayOfMonth/prose-5 out nothing that a browser or Node does reaches it
+Element_dayOfMonth/prose-5 Intl.Dates.View.dayText; Intl.Dates.Field.isNumber
   #1f1a85bad4996337
-Element_dayOfMonth/prose-6 out nothing that a browser or Node does reaches it
+Element_dayOfMonth/prose-6 Intl.Dates.View.available
   #eacd58c06fa3f043
-Element_dayOfMonth/prose-7 out nothing that a browser or Node does reaches it
+Element_dayOfMonth/prose-7 Intl.Dates.View.available
   #ea599ace342dfbd0
-Element_dayOfMonth/prose-8 out nothing that a browser or Node does reaches it
+Element_dayOfMonth/prose-8 Intl.Dates.adjust
   #e6d2f75dd0355415
 Element_dayOfMonth/requirement-1 reader
   #fbdb393989757cdf
@@ -6082,13 +6082,13 @@ Calendar_Data/requirement-1 Intl.Dates.erasOf
   #ac0367d3e0f980c9
 Calendar_Data/requirement-2 Intl.Dates.erasOf
   #1fda67170241f962
-Calendar_Data/prose-2 Intl.Dates.readDay
+Calendar_Data/prose-2 Intl.Dates.readDay; Intl.Dates.erasOf
   #9a8a8df5fa278279
 Calendar_Data/prose-3 head
   #582a93094254072e
 Calendar_Data/prose-4 Intl.Dates.erasOf
   #4262ad0d97510523
-Calendar_Data/prose-5 Intl.Dates.eraAt; Intl.Dates.eraAt_has_begun
+Calendar_Data/prose-5 Intl.Dates.erasOf; Intl.Dates.eraAt_has_begun
   #6bfb880fdda3ff6f
 Calendar_Data/prose-6 Intl.Dates.erasOf
   #471aec8c01fe8f04
@@ -6128,7 +6128,7 @@ Week_Data/requirement-1 Intl.Regions.weekNumber; Intl.Dates.weekOfYear
   #52de76439e3f4df3
 Week_Data/requirement-2 out it says what others may consider
   #b1d5fe3234120905
-Week_Data/requirement-3 Intl.Regions.firstDayOf
+Week_Data/requirement-3 Intl.Regions.firstDayOf; Intl.Dates.localWeekday; Intl.Regions.weekend?
   #1d58c15991f779ef
 Week_Data/requirement-4 Intl.Regions.weekend?
   #8001267c2e6e643f
@@ -6542,7 +6542,7 @@ Time_Zone_Parsing/prose-10 out it says what others may consider
   #ff4cdd365a8d56ef
 Date_Format_Patterns/prose-1 head
   #16e5b15ab33ccb0e
-Date_Format_Patterns/prose-2 Intl.Dates.readPattern
+Date_Format_Patterns/prose-2 Intl.Dates.readPattern; Intl.Dates.Writer.field
   #900016ca01923eaa
 Date_Format_Patterns/requirement-1 Intl.Dates.readPattern; issue uts35-as-icu-finds-it
   #a4fde7c818a9d0fd
@@ -6566,9 +6566,9 @@ Date_Format_Patterns/prose-7 head
   #a954eeeb6cd96c04
 Date_Format_Patterns/prose-8 head
   #e7e18ae6bf51fa0c
-Date_Format_Patterns/requirement-4 Intl.Dates.padded; Intl.Dates.nameWidth
+Date_Format_Patterns/requirement-4 Intl.Dates.Writer.field; Intl.Dates.padded; Intl.Dates.nameWidth
   #ec325385e39b3ea2
-Date_Format_Patterns/table-2 Intl.Dates.padded; Intl.Dates.nameWidth
+Date_Format_Patterns/table-2 Intl.Dates.Writer.field; Intl.Dates.nameWidth
   #84f59ce1820919f7
 Date_Format_Patterns/prose-9 head
   #09d7727b6a167f93
@@ -6586,13 +6586,13 @@ am--pm/requirement-1 reader
   #c2954b5717abb8ea
 Date_Patterns_Eras/requirement-1 reader
   #a1fb65e80b67f216
-Date_Patterns_Week_Of_Year/requirement-1 Intl.Dates.weekOfYear
+Date_Patterns_Week_Of_Year/requirement-1 Intl.Dates.weekOfYear; Intl.Regions.weekNumber
   #dda9eb7228de911e
 Date_Patterns_Week_Of_Year/prose-1 Intl.Regions.weekNumber
   #52aef038d2a5a784
 Date_Patterns_Week_Elements/prose-1 head
   #4f5db82efe6d7b99
-Date_Patterns_Week_Elements/requirement-1 Intl.Regions.firstDay?
+Date_Patterns_Week_Elements/requirement-1 Intl.Regions.firstDay?; Intl.Regions.dayNumber?
   #3fec959a9c286d55
 Date_Patterns_Week_Elements/prose-2 head
   #a3ee6ffcbd806040

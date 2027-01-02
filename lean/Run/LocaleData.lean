@@ -22,7 +22,7 @@ implementation with these data says to them, and to the samples that the plural 
 * `words`, with a `"kind"` of rules, `SpelloutRules`, a `"set"`, and `"numbers"` as texts: `{"texts": […]}`;
 * `number`, with a `"style"`, `decimal`, `percent` or `scientific`, a `"compact"` length or none, `"most"` digits of a fraction, and `"numbers"`: `{"texts": […]}`;
 * `pattern`, with a `"calendar"` and `"skeletons"`: `{"patterns": […]}`;
-* `date`, with a `"calendar"`, a local `"time"`, `2000-01-01 00:00`, its `"offset"` and its `"zone"`, and with `"date"` and `"time style"`, `"joined"` as `standard` or `atTime`, or with a `"skeleton"` or a `"pattern"`: `{"text": …}`;
+* `date`, with a `"calendar"`, a local `"time"`, `2000-01-01 00:00`, with the nanoseconds of its second as `"fraction"`, its `"offset"` and its `"zone"`, and with `"date"` and `"time style"`, `"joined"` as `standard` or `atTime`, or with a `"skeleton"` or a `"pattern"`: `{"text": …}`;
 * `list`, with a `"type"`, `standard-short`, `or` or `unit`, and `"elements"`: `{"text": …}`, or null;
 * `lists of`: `{"wrong": […], "lists": n}`, what is wrong with the patterns that the locale has for lists, and how many types it has;
 * `clusters`, with a `"text"`: `{"pieces": […]}`;
@@ -193,15 +193,18 @@ def fieldsAt (I : Implementation) (calendar : String) (local_ : Int) : Option Da
   let C := Dates.ruleFor I.choices calendar day (← ruleOf? calendar)
   let p := C.partsOf day
   let (era, year, _) := Answers.eraOf (I.eras calendar) C day p.year
+  -- An era without a beginning counts backwards, as that before Christ does: its first year is the one before the next era. ECMA-402 has that in its own steps.
+  let year := if era.any (·.start.isNone) && year ≤ 0 then 1 - year else year
   let second := (local_.emod 86400).toNat
   some { era := (era.map (·.number)).getD 0, eraOf := era.bind (·.inheritedFrom), year, extendedYear := p.year, relatedYear := p.year, cycle := if Answers.hasCycle calendar then some (Answers.cyclicYear p.year) else none
          month := Answers.monthNumber calendar p.named.number p.named.isLeap, isLeapMonth := p.named.isLeap && Answers.hasCycle calendar, hasLeapName := Answers.hasLeapName calendar p.isInLeapYear p.named.number p.named.isLeap, day := p.day, dayOfYear := p.dayOfYear.toNat
-         weekday := p.dayOfWeek.toNat, modifiedJulianDay := day + 40587, hour := second / 3600, minute := second / 60 % 60, second := second % 60 }
+         weekday := p.dayOfWeek.toNat, julianDay := day + 2440588, hour := second / 3600, minute := second / 60 % 60, second := second % 60 }
 
 /-- A moment in a locale by a pattern, with the zone by its name. -/
-def written (I : Implementation) (locale calendar zone : String) (time : Int) (items : List Dates.Item) : Option String := do
-  let moment ← Answers.momentIn I zone time
-  let fields ← fieldsAt I calendar (time + moment.offset)
+def written (I : Implementation) (locale calendar zone : String) (time : Int) (nanosecond : Nat) (items : List Dates.Item) : Option String := do
+  -- No database has the zone that nobody knows, whose clock is that of UTC.
+  let moment ← if zone == "Etc/Unknown" then (Answers.momentIn I "UTC" time).map ({ · with zone }) else Answers.momentIn I zone time
+  let fields := { ← fieldsAt I calendar (time + moment.offset) with nanosecond }
   let id ← readId I locale
   let region := Regions.regionOf I id
   let v := I.numbers locale
@@ -217,6 +220,19 @@ def written (I : Implementation) (locale calendar zone : String) (time : Int) (i
     zone := Dates.zoneText zones moment short (moment.zone != "Etc/Unknown")
     decimal := (v.symbol? "decimal").getD "." }
   some (writer.write fields items)
+
+/-- The items of a date with the numbers that its style asks for in another numbering system (`#dateFormats`) written already, as the steps of ECMA-402 have them written by `NumeralInLocale`. -/
+def withNumerals (I : Implementation) (calendar numbers : String) (fields : Dates.Fields) (items : List Dates.Item) : List Dates.Item :=
+  items.map fun
+    | .field f =>
+      let value : Option Int := match f.letter with
+        | 'y' => some fields.year
+        | 'r' => some fields.relatedYear
+        | 'M' => some fields.month
+        | 'd' => some fields.day
+        | _ => none
+      ((value.filter fun _ => f.isNumber).bind fun value => Dates.numeral? (I.calendarData "root" calendar).view.I numbers f.letter value (f.length == 2)).elim (.field f) .literal
+    | literal => literal
 
 /-- The pattern of a date of one style with a time of another one, joined for a certain time or for any other use (`#dateTimeFormat`). -/
 def styled (I : Implementation) (locale calendar : String) (date time : Option String) (joined : Dates.Joined) : Option (List Dates.Item) := do
@@ -333,7 +349,11 @@ def answer? (I : Implementation) (grammars : Option Syntax.Texts) (request : Jso
       | none, none => styled I locale calendar (text? "date" request) (text? "time style" request) joined
     let some local_ := Zones.readInstant (← request.get "time" Json.str?) | .error "a time that nobody can read"
     let some offset := Zones.readAmount ((← request.get "offset" Json.str?).dropPrefix "+").toString | .error "an offset that nobody can read"
-    return some (.obj [("text", orNull (items.bind (written I locale calendar (← request.get "zone" Json.str?) (local_ - offset))))])
+    let numbers := (text? "date" request).bind ((I.calendarData locale calendar).view.numbersOfStyle? "date")
+    let items := match numbers, fieldsAt I calendar local_ with
+      | some numbers, some fields => items.map (withNumerals I calendar numbers fields)
+      | _, _ => items
+    return some (.obj [("text", orNull (items.bind (written I locale calendar (← request.get "zone" Json.str?) (local_ - offset) (((request.field? "fraction").bind (·.nat?)).getD 0))))])
   | "list" => return some (.obj [("text", orNull (list I locale (← request.get "type" Json.str?) (← textsAt "elements" request)))])
   | "lists of" => let (wrong, count) := wrongInLists I locale; return some (.obj [("wrong", .arr (wrong.map .str)), ("lists", .num count)])
   | "clusters" => return some (.obj [("pieces", .arr ((clusters I locale (← request.get "text" Json.str?)).map .str))])

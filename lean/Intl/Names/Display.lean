@@ -125,7 +125,7 @@ def fieldNames : List (String × String) :=
   [("era", "era"), ("year", "year"), ("quarter", "quarter"), ("month", "month"), ("weekOfYear", "week"), ("weekday", "weekday"), ("day", "day"),
     ("dayPeriod", "dayperiod"), ("hour", "hour"), ("minute", "minute"), ("second", "second"), ("timeZoneName", "zone")]
 
-/-- The name of a field of a date; `width` is `""`, `-short` or `-narrow`. -/
+/-- The name of a field of a date; `width` is `""`, `-short` or `-narrow`. [Calendar_Fields/requirement-2/1 to 3] -/
 def View.field? (v : View) (code width : String) : Option String := do
   v.I.text? v.name ["dates", "fields", .of "field" [("type", (← fieldNames.lookup code) ++ width)], "displayName"]
 

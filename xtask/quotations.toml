@@ -95,17 +95,6 @@
     "**`IsHTMLDDA`** … an object that: has an [[IsHTMLDDA]] internal slot, and when called with no arguments or with the first argument `",
     "If the host requires use of an exotic object to serve as _realm_'s global object",
 ]
-"lean/Intl/AvailableTest.lean" = [
-    "Unicode's locale data as every engine reads them",
-]
-"lean/Intl/BehaviourTest.lean" = [
-    "Unicode's locale data as every engine reads them",
-    "Unicode's locale data as every engine reads them",
-]
-"lean/Intl/RequestsTest.lean" = [
-    "Unicode's locale data as every engine reads them",
-    "Unicode's locale data as every engine reads them",
-]
 "lean/NodeHost/Openssl/SecureHeap.lean" = [
     "the requested size, or NULL",
 ]

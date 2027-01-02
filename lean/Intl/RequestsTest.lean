@@ -43,7 +43,7 @@ def both (locale request : String) (widths : Widths := {}) (widthsOfIcu : Widths
   let g (asIcu : Bool) : Generator := ((I asIcu).calendarData locale "gregory").generator
   [(g false).bestByText (readSkeleton request) widths, (g true).bestByIcu (readSkeleton request) widthsOfIcu].map writePattern
 
-/-- spec 017 FR12 (UTS #35 Part 4, `#Matching_Skeletons`; `DIFFERENCES.md`, "Unicode's locale data as every engine reads them"): which pattern is the closest. By the text a width and a letter are small steps, so a zone with its
+/-- spec 017 FR12 (UTS #35 Part 4, `#Matching_Skeletons`; `DIFFERENCES.md`, the section on how every engine reads the locale data): which pattern is the closest. By the text a width and a letter are small steps, so a zone with its
 whole name has the brackets of the pattern for `vvvv`; ICU counts letter and width together, and `v` is nearer. A day of the week with its whole name has the pattern that the data have for it, though the month asked for is a longer one. -/
 def closest : Bool :=
   both "es" "hmszzzz" == ["h:mm:ss a (zzzz)", "h:mm:ss a zzzz"] && both "es" "hmsz" == ["h:mm:ss a z", "h:mm:ss a z"] && both "es" "hmsvvvv" == ["h:mm:ss a (vvvv)", "h:mm:ss a (vvvv)"] &&
@@ -64,7 +64,7 @@ def joinedDates : Bool :=
   both "es" "MMMMdHm" == ["d' de 'MMMM', a 'H:mm", "d' de 'MMMM', a 'H:mm"] && text .standard "es" "MMMMdHm" == "d' de 'MMMM, H:mm" && text .relative "es" "dH" == "d' a 'HH" && text .relative "es" "MMMMdHm" == "d' de 'MMMM, H:mm" &&
     both "ja" "dv" == ["d [v]", "d v"] && both "ja" "EH" == ["EのHH", "EEE HH"] && both "es" "dv" == ["d; v", "d; v"]
 
-/-- spec 017 FR12 (UTS #35 Part 4, `#Missing_Skeleton_Fields`, its first and its last part; `DIFFERENCES.md`, "Unicode's locale data as every engine reads them"): what becomes of a field that the closest pattern does not have. By the text each one is put behind
+/-- spec 017 FR12 (UTS #35 Part 4, `#Missing_Skeleton_Fields`, its first and its last part; `DIFFERENCES.md`, the section on how every engine reads the locale data): what becomes of a field that the closest pattern does not have. By the text each one is put behind
 it by itself, by what the data have for it, which is nothing for a period of the day and for a fraction without its second. In ICU one more pattern is put behind it and what this one lacks is lost, and a field for which the data have nothing has a form of the engine's own
 (`fields-without-a-pattern`). Of two patterns that are as close ICU has the first one by the name of its skeleton in ASCII, and not by the order of the file. -/
 def fieldsWithoutAPattern : Bool :=
@@ -74,6 +74,13 @@ def fieldsWithoutAPattern : Bool :=
   both "es" "GME" == ["M ccc", "G' (Month': M)"] && both "es" "hsS" == ["h B' (Second': s.S)", "h a' (Second': s)"] && both "es" "hmsS" == ["h:mm:ss.S a", "h:mm:ss.S a"] &&
     both "es" "Bm" == ["m", "m' (AM/PM': B)"] && both "es" "HS" == ["HH", "HH' (Second': S)"] && ["Bm", "HS", "hsS"].map chosen == ["m' ├AM/PM': B┤", "HH' ├F14': S┤", "h a' (Second': s)"] &&
     both "es" "MMMdd" == ["dd MMM", "d' de 'MMM"]
+
+/-- spec 017 FR12 (UTS #35 Part 4, `#Element_dayOfMonth`, and `#Date_Field_Symbol_Table`): a day as a word is no number, so a request for its number has the pattern with that, and the other way; and a year of a cycle without names is as wide as `y`. What else the text says of them is in its examples. -/
+def daysAsWords : Bool :=
+  let day (length : Nat) : Field := { letter := 'd', length }
+  let two : List Available := [{ skeleton := [day 1], items := [.field (day 1)], isNamed := true }, { skeleton := [day 3], items := [.literal "- ", .field (day 3)], isNamed := true }]
+  let found (length : Nat) : Option String := (bestOf [day length] two).map fun m => writePattern (adjust {} [day length] m.found)
+  [1, 2, 3].map found == [some "d", some "dd", some "- ddd"] && [1, 2, 3].map (fun n => (day n).isNumber) == [true, true, false]
 
 /-- spec 017 FR12 (UTS #35 Part 4, `#Date_Field_Symbol_Table`, hours, and `#Time_Data`): `j` asks for the hours of a region with their period, `J` for the same without it, and `C` for the first ones of those that are allowed there, with
 their own period. An even number of letters asks for two digits, which a locale has only where whoever asks wants it, and more than two for a longer period. -/
@@ -111,6 +118,7 @@ def scientificPatterns : Bool :=
 #guard periodsAndWidths
 #guard joinedDates
 #guard fieldsWithoutAPattern
+#guard daysAsWords
 #guard hoursOfARegion
 #guard namesWithBrackets
 #guard codesAndVariants

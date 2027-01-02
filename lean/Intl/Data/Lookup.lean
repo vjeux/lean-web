@@ -186,7 +186,7 @@ def firstIn (d : Source) (path : Path) : List String → Option Element
       | none => firstIn d path locales
 
 /-- The element that a locale has at a path below `ldml`, by inheritance. `root` is asked last, and an alias there begins the search again.
-`fuel` bounds how many aliases one search follows. -/
+`fuel` bounds how many aliases one search follows. [months_days_quarters_eras/prose-5/1 to 3] -/
 def Source.element? (d : Source) (locale : String) : (fuel : Nat) → Path → Option Element
   | 0, _ => none
   | fuel + 1, path =>

@@ -48,7 +48,7 @@ def View.category (v : View) (text : String) : String := ((Written.read text).ma
 
 /-! ## Symbols -/
 
-/-- `#Number_Symbols` -/
+/-- `#Number_Symbols` [timeSeparator/requirement-3/1 to 7] -/
 def View.symbol? (v : View) (symbol : String) : Option String :=
   v.text? ["numbers", .of "symbols" [("numberSystem", v.system)], symbol]
 

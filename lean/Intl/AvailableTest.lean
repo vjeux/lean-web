@@ -72,7 +72,7 @@ def asV8FindsThem : Bool :=
     of v8 "ListFormat" == ["ar", "ar-SA", "en", "nb", "no", "no-NO", "zh", "zh-CN", "zh-Hans", "zh-Hans-CN", "zh-Hant", "zh-Hant-TW", "zh-TW"] && of v8 "PluralRules" == ["en", "guw", "id"] &&
     ["ars", "no-NO", "guw", "zh-TW"].map v8.nameOf == [some "ars", some "no_NO", some "guw", some "zh_Hant_TW"] && Data.chain v8.source.parents v8.aliases.likely 16 "ars" == ["ars", "ar_SA", "ar", "root"]
 
-/-- spec 017 FR5 (UTS #35 Part 1, `#Parent_Locales`; `DIFFERENCES.md`, "Unicode's locale data as every engine reads them"): a locale whose region goes with Latin letters, and whose language alone goes with its script, has the names of a kind of
+/-- spec 017 FR5 (UTS #35 Part 1, `#Parent_Locales`; `DIFFERENCES.md`, the section on how every engine reads the locale data): a locale whose region goes with Latin letters, and whose language alone goes with its script, has the names of a kind of
 which it has none from the locale with Latin letters: the currencies of `sr_Cyrl_ME`, and not its regions, of which it has one itself. By the text it has all from its own parent, and so has one whose region goes with its script. -/
 def namesApart : Bool :=
   let currency (name : String) : List String := ["0|ldml", "1|numbers", "2|currencies", "3|currency|@type=USD", s!"4|displayName|\"{name}", "1|localeDisplayNames", "2|territories", s!"3|territory|@type=FI|\"{name}"]

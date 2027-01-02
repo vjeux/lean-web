@@ -35,8 +35,8 @@ structure Fields where
   dayOfYear : Nat
   /-- 1 for Monday to 7 for Sunday. -/
   weekday : Nat
-  /-- The number of days since 17 November 1858, by the local date. -/
-  modifiedJulianDay : Int
+  /-- The number of the day by the count of Julian days, which the text calls a modified one, for it begins at midnight and is that of the local date: 2440588 for January 1, 1970. [Date_Format_Patterns/table-3] -/
+  julianDay : Int
   hour : Nat := 0
   minute : Nat := 0
   second : Nat := 0
@@ -52,7 +52,7 @@ structure Manner where
   /-- A period of a day by the rules of the locale. -/
   period : (minutes : Nat) → String
 
-/-- A number with at least so many digits. -/
+/-- A number with at least so many digits. [Date_Format_Patterns/requirement-4/3] -/
 def padded (least : Nat) (n : Int) : String :=
   let own := toString n.natAbs
   (if n < 0 then "-" else "") ++ String.ofList (List.replicate (least - own.length) '0') ++ own
@@ -60,17 +60,17 @@ def padded (least : Nat) (n : Int) : String :=
 /-- A year: two letters are its last two digits, and any other number of them is how many digits it has at least. -/
 def yearText (length : Nat) (year : Int) : String := if length == 2 then padded 2 (year.emod 100) else padded length year
 
-/-- The width that a name has by the length of its field: three letters and fewer are the abbreviated one, four the wide one, five the narrow one, and six the short one of days. -/
+/-- The width that a name has by the length of its field: three letters and fewer are the abbreviated one, four the wide one, five the narrow one, and six the short one of days. [Date_Format_Patterns/requirement-4/5, 6] -/
 def nameWidth (length : Nat) : String := if length == 4 then "wide" else if length == 5 then "narrow" else if length == 6 then "short" else "abbreviated"
 
-/-- A name of a month, a quarter, a day of the week or a period of a day in one of the four widths; without a short one of a day the abbreviated one. -/
+/-- A name of a month, a quarter, a day of the week or a period of a day in one of the four widths; without a short one of a day the abbreviated one. [months_days_quarters_eras/prose-1/1, 2; months_days_quarters_eras/requirement-1; months_days_quarters_eras/requirement-2/1 to 5; months_days_quarters_eras/requirement-5/1] -/
 def View.named (v : View) (element type : String) (length : Nat) (isAlone : Bool) (more : List (String × String) := []) : Option String :=
   let get (width : String) : Option String :=
     v.text? [.of (element ++ "s") [], .of (element ++ "Context") [("type", contextName isAlone)], .of (element ++ "Width") [("type", width)],
       Step.of element ((("type", type) :: more).mergeSort fun a b => a.1 ≤ b.1)]
   get (nameWidth length) <|> if length == 6 then get "abbreviated" else none
 
-/-- A month: its number with one letter or two, and its name with more. A leap month has the pattern for one around both, and a month with a name of its own in leap years has that. -/
+/-- A month: its number with one letter or two, and its name with more. A leap month has the pattern for one around both, and a month with a name of its own in leap years has that. [months_days_quarters_eras/prose-6/1 to 3; monthPatterns_cyclicNameSets/prose-1/1 to 5; monthPatterns_cyclicNameSets/prose-2/1] -/
 def View.monthText (v : View) (m : Manner) (f : Fields) (length : Nat) (isAlone : Bool) : String :=
   let around (width : Option String) (s : String) : String := if f.isLeapMonth then ((v.leapPattern? width isAlone).map fun p => p.replace "{0}" s).getD s else s
   if length ≤ 2 then around none (m.digits (padded length f.month))
@@ -79,11 +79,17 @@ def View.monthText (v : View) (m : Manner) (f : Fields) (length : Nat) (isAlone 
     let name := (leapName <|> v.named "month" (toString f.month) length isAlone).getD (toString f.month)
     around (some (if length == 5 then "narrow" else if length == 4 then "long" else "short")) name
 
-/-- The number of a day in a week that begins with the first day of the region. -/
+/-- The form of a day that is more than digits, by the ordinal category of its number in the locale, as in English the `3rd` and in French `1er`; without one for its category the number alone. [Element_dayOfMonth/prose-2/1 to 5; Element_dayOfMonth/prose-3/1, 2; Element_dayOfMonth/prose-4/1, 2; Element_dayOfMonth/prose-5/1] -/
+def View.dayText (v : View) (m : Manner) (day : Nat) : String :=
+  let form := v.text? ["dayOfMonths", .of "dayOfMonthContext" [("type", "format")], .of "dayOfMonthWidth" [("type", "abbreviated")],
+    .of "dayOfMonth" [("ordinal", v.I.categoryOf true v.name { digits := day, scale := 0 })]]
+  (form.getD "{0}").replace "{0}" (m.digits (toString day))
+
+/-- The number of a day in a week that begins with the first day of the region. [Week_Data/requirement-3/3] -/
 def localWeekday (m : Manner) (weekday : Nat) : Nat := (weekday + 7 - m.firstDay % 7) % 7 + 1
 
 /-- The year that a week belongs to, with the number of the week in it (`#Date_Patterns_Week_Of_Year`): the last week of the year before where a day is before the first week, and the first one of the next year where the
-week has enough days there. `daysIn` is how many days a year has. -/
+week has enough days there. `daysIn` is how many days a year has. [Date_Patterns_Week_Of_Year/requirement-1/1, 4 to 7] -/
 def weekOfYear (m : Manner) (daysIn : Int → Nat) (f : Fields) : Int × Nat :=
   let week := Regions.weekNumber m.firstDay m.minDays f.dayOfYear f.weekday
   if week == 0 then
@@ -142,7 +148,7 @@ structure Writer where
   /-- What stands between the seconds and their fraction. -/
   decimal : String := "."
 
-/-- A field of a date or a time by its letter and its length. -/
+/-- A field of a date or a time by its letter and its length. [dayPeriods/requirement-1/1, 3; Fixed_periods/requirement-1/1, 2; Fixed_periods/data-1; Fixed_periods/prose-1; Parsing_Day_Periods/prose-1; Date_Format_Patterns/prose-2/2; Date_Format_Patterns/requirement-4/1, 2, 4; Date_Format_Patterns/table-2; Date_Format_Patterns/table-3] -/
 def Writer.field (w : Writer) (f : Fields) (letter : Char) (length : Nat) : String :=
   let (v, m) := (w.view, w.manner)
   let number (n : Int) : String := m.digits (padded length n)
@@ -154,7 +160,7 @@ def Writer.field (w : Writer) (f : Fields) (letter : Char) (length : Nat) : Stri
   | 'Y' => m.digits (yearText length (weekOfYear m w.daysIn f).1)
   | 'u' => number f.extendedYear
   -- A year of a cycle has its name, and a calendar without one the number of the year.
-  | 'U' => ((f.cycle.map toString).bind v.yearName?).getD (m.digits (padded 1 f.year))
+  | 'U' => ((f.cycle.map toString).bind v.yearName?).getD (m.digits (yearText length f.year))
   -- The Gregorian year has the digits of ASCII in every numbering system.
   | 'r' => padded length f.relatedYear
   | 'Q' | 'q' =>
@@ -165,10 +171,10 @@ def Writer.field (w : Writer) (f : Fields) (letter : Char) (length : Nat) : Stri
   | 'l' => ""
   | 'w' => number (weekOfYear m w.daysIn f).2
   | 'W' => number (Regions.weekNumber m.firstDay m.minDays f.day f.weekday)
-  | 'd' => number f.day
+  | 'd' => if length == 3 then v.dayText m f.day else number f.day
   | 'D' => number f.dayOfYear
   | 'F' => number ((f.day - 1) / 7 + 1)
-  | 'g' => number f.modifiedJulianDay
+  | 'g' => number f.julianDay
   | 'E' | 'e' | 'c' =>
     if letter != 'E' && length ≤ 2 then m.digits (padded (if letter == 'c' then 1 else length) (localWeekday m f.weekday))
     else let day := (Regions.days[f.weekday - 1]?).getD ""; (v.named "day" day (max 3 length) (letter == 'c')).getD day
@@ -185,7 +191,7 @@ def Writer.field (w : Writer) (f : Fields) (letter : Char) (length : Nat) : Stri
   | 'A' => number (((f.hour * 60 + f.minute) * 60 + f.second) * 1000 + f.nanosecond / 1000000 : Nat)
   | c => if "zZOvVXx".contains c then w.zone c length else String.ofList (List.replicate length c)
 
-/-- A pattern as a text. Where two fields would put digits next to each other that are not of one number, such as an offset and the hour behind it, the character of `placeholderBoundarySpacing` stands between them. -/
+/-- A pattern as a text. Where two fields would put digits next to each other that are not of one number, such as an offset and the hour behind it, the character of `placeholderBoundarySpacing` stands between them. [Date_Format_Patterns/table-1] -/
 def Writer.write (w : Writer) (f : Fields) (items : List Item) : String :=
   let space := (w.view.I.text? w.view.name ["characters", .of "placeholderBoundarySpacing" [("scopes", "datetime"), ("type", "digit-digit")]]).getD ""
   let isDigit (c : Option Char) : Bool := c.any fun c => Unicode.reference.generalCategory c.toNat == .Nd
@@ -211,14 +217,14 @@ structure Era where
   name : Option String := none
 deriving DecidableEq, Repr, Inhabited
 
-/-- A date such as `1868-10-23` or `-271821-04-20`, as the number of its day. -/
+/-- A date such as `1868-10-23` or `-271821-04-20`, as the number of its day. [Calendar_Data/prose-2/1] -/
 def readDay (s : String) : Option Int :=
   let (sign, s) := if s.startsWith "-" then ((-1 : Int), (s.drop 1).toString) else (1, s)
   match s.splitOn "-" with
   | [y, m, d] => do some (Zones.daysFromCivil (sign * (← y.toNat?)) (← m.toNat?) (← d.toNat?))
   | _ => none
 
-/-- The eras of a calendar, those of the calendar that it inherits from among them, in the order in which they begin. `fuel` bounds how many calendars inherit from each other. -/
+/-- The eras of a calendar, those of the calendar that it inherits from among them, in the order in which they begin. `fuel` bounds how many calendars inherit from each other. [Calendar_Data/prose-1/1, 2; Calendar_Data/requirement-1/1, 2; Calendar_Data/requirement-2/1 to 5; Calendar_Data/prose-2/2; Calendar_Data/prose-4; Calendar_Data/prose-5; Calendar_Data/prose-6; Calendar_Data/prose-7; Calendar_Data/prose-8] -/
 def erasOf (r : Data.Release) : (fuel : Nat) → String → List Era
   | 0, _ => []
   | fuel + 1, calendar =>
@@ -235,7 +241,7 @@ def erasOf (r : Data.Release) : (fuel : Nat) → String → List Era
         | some _, none => false
         | some x, some y => decide (x ≤ y)
 
-/-- The era of a day: the last one that has begun. -/
+/-- The era of a day: the last one that has begun. [Calendar_Data/prose-9/1, 2] -/
 def eraAt (eras : List Era) (day : Int) : Option Era := (eras.filter fun e => e.start.all (· ≤ day)).getLast?
 
 /-- spec 017 FR12: the era of a day has begun by then. -/

@@ -119,10 +119,10 @@ def Generator.needsEra (g : Generator) (request : Skeleton) : Bool :=
   let ofYears := g.available.filter fun a => a.isNamed && a.has .year
   (request.find .year).isSome && (request.find .era).isNone && !ofYears.isEmpty && ofYears.all (·.has .era)
 
-/-- The best of some patterns for a request, where a field that none of them has alone stands for itself, as in CLDR's own tests. -/
+/-- The best of some patterns for a request, where a field that none of them has alone stands for itself, as in CLDR's own tests, and a day for its number. -/
 def bestWithFields (request : Skeleton) (all : List Available) : Option Match :=
   let isAlone (f : Field) : Bool := f.kind.any fun k => !all.any fun a => a.skeleton.length == 1 && a.skeleton.any (·.isKind k)
-  bestOf request (all ++ (request.filter isAlone).map fun f => { skeleton := [f], items := [.field f] })
+  bestOf request (all ++ (request.filter isAlone).map fun f => { skeleton := [f], items := [.field (if f.isKind .day && !f.isNumber then { f with length := 1 } else f)] })
 
 /-- The closest pattern for a request, of those that the data have for skeletons and of the styles. Where its year needs an era, it is one for the same fields whose pattern has the era, and otherwise the closest one for them and an era.
 [availableFormats_appendItems/requirement-1/1 to 4, requirement-2/2] -/
@@ -153,8 +153,8 @@ def Widths.has (w : Widths) : Kind → Bool
   | _ => true
 
 /-- A pattern whose fields are as wide as a request has them. A field keeps its width where that of the skeleton in the data is the one that is asked for, as the whole name of a month of Hebrew has, which is there for a short one; and where a word would become a number or a number a word: of `y年M月`, which is
-there for `yMMM`, `M` stays for `yMMMM`. The letter is that of the pattern for a month, a day of the week and an hour, and for a year but for that of weeks; and for a period of the day, unless the request has `b` or `B`. `E`, `EE` and `EEE` are one width, which has three letters with `c` and `e`.
-[Matching_Skeletons/prose-1; Matching_Skeletons/requirement-1/1, 2; Matching_Skeletons/2/item-1/1, 2; Matching_Skeletons/2/item-2/1, 2; Matching_Skeletons/2/item-3/1; Matching_Skeletons/requirement-2; Matching_Skeletons/requirement-3/1 to 3; availableFormats_appendItems/prose-11; availableFormats_appendItems/table-1] -/
+there for `yMMM`, `M` stays for `yMMMM`, and of `d. MMM` the day for `ddd`. The letter is that of the pattern for a month, a day of the week and an hour, and for a year but for that of weeks; and for a period of the day, unless the request has `b` or `B`. `E`, `EE` and `EEE` are one width, which has three letters with `c` and `e`.
+[Element_dayOfMonth/prose-8/1, 2; Matching_Skeletons/prose-1; Matching_Skeletons/requirement-1/1, 2; Matching_Skeletons/2/item-1/1, 2; Matching_Skeletons/2/item-2/1, 2; Matching_Skeletons/2/item-3/1; Matching_Skeletons/requirement-2; Matching_Skeletons/requirement-3/1 to 3; availableFormats_appendItems/prose-11; availableFormats_appendItems/table-1] -/
 def adjust (widths : Widths) (request : Skeleton) (a : Available) : List Item :=
   a.items.map fun
     | .literal t => .literal t
@@ -179,7 +179,7 @@ def fillIn (places : List (Char × List Item)) : List (Char × Bool) → List It
   | (c, isQuoted) :: cs => addItem c isQuoted (fillIn places cs)
   | [] => []
 
-/-- Put items in the places of a pattern such as `{1}, {0}`; the rest of it is a pattern like any other. -/
+/-- Put items in the places of a pattern such as `{1}, {0}`; the rest of it is a pattern like any other. [dateTimeFormat/prose-1/1 to 3] -/
 def fillPlaces (pattern : String) (places : List (Char × List Item)) : List Item := fillIn places (Numbers.readQuotes false pattern.toList)
 
 /-- The closest pattern for a request, adjusted to it, and the fields that it does not have. -/
@@ -218,7 +218,7 @@ def Generator.bestByText (g : Generator) (request : Skeleton) (widths : Widths :
 /-! ## Symbols of a request that no pattern has (`j`, `J`, `C`) -/
 
 /-- A request with the hours of a locale in the place of `j`, `J` and `C`, `h` for those up to 12 and `H` for those up to 24: how many letters there are says whether the hour has two digits, and how wide the period of the day is. `C` takes the first of the region's hours, with its own kind of period
-(`#Time_Data`): all kinds are there. [Matching_Skeletons/1/item-1/1, 2; availableFormats_appendItems/prose-12] -/
+(`#Time_Data`): all kinds are there. [Matching_Skeletons/1/item-1/1, 2; availableFormats_appendItems/prose-12; Time_Data/requirement-1/1 to 3] -/
 def withHours (preferred : String) (allowed : List String) (s : Skeleton) : Skeleton :=
   s.flatMap fun f =>
     if "jJC".toList.contains f.letter then
