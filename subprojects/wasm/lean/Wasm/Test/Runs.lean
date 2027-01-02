@@ -169,6 +169,82 @@ def annotations_are_read_as_the_grammar_has_them : Bool :=
 
 #guard annotations_are_read_as_the_grammar_has_them
 
+/-! ## Numbers and tables -/
+
+/-- spec 016 FR2: a number with a plus sign is the same as without one, up to the highest that fits; one with a minus sign ends at -2^31. -/
+def signs_of_integers : Bool :=
+  let value (text : String) : Option (Option Nat) := (Text.integer? 32 text.toList).map (·.map (·.toNat))
+  value "+4294967295" = some (some 4294967295) ∧ value "+0x80000000" = some (some 2147483648) ∧ value "+4294967296" = some none ∧ value "+1" = some (some 1) ∧
+  value "-1" = some (some 4294967295) ∧ value "-2147483648" = some (some 2147483648) ∧ value "-2147483649" = some none ∧ value "4294967295" = some (some 4294967295)
+
+#guard signs_of_integers
+
+/-- spec 016 FR2: functions inside of a table have the type of the table, which makes them valid in a table of a concrete type. In a segment behind it they are `(ref func)`. -/
+def functions_inside_of_a_table : Bool :=
+  let types (text : String) : Option (List RefType × Bool) := match Text.parse text with
+    | .ok m => some (m.elems.map (·.reftype), (validate m).toOption.isSome)
+    | .error _ => none
+  types "(type $t (func)) (func $f (type $t)) (table (ref null $t) (elem $f))" = some ([.REF (some .NULL) (.IDX 0)], true) ∧
+  types "(type $t (func)) (func $f (type $t)) (table funcref (elem $f $f))" = some ([.REF (some .NULL) .FUNC], true) ∧
+  types "(type $t (func)) (func $f (type $t)) (table 1 funcref) (elem (i32.const 0) $f)" = some ([.REF none .FUNC], true) ∧
+  types "(type $t (func)) (func $f (type $t)) (table 1 (ref null $t)) (elem (i32.const 0) $f)" = some ([.REF none .FUNC], false)
+
+#guard functions_inside_of_a_table
+
+/-! ## Type uses -/
+
+/-- spec 016 FR2: an index can name a type that a later use without an index inserts, and a local behind it has its place behind the parameters of that type. -/
+def types_can_be_inserted_later : Bool :=
+  let first (text : String) : Option Nat := match Text.parse text with
+    | .ok m => m.funcs.head?.bind fun f => match f.expr with
+      | .LOCAL_GET x :: _ => some x.toNat
+      | _ => none
+    | .error _ => none
+  first "(type (func)) (func (type 1) (local $x i32) (drop (local.get $x))) (func (param i64))" = some 1 ∧
+  first "(type (func)) (func (type 1) (param $x i64) (drop (local.get $x))) (func (param i64))" = some 0 ∧
+  first "(type (func)) (func (type 2) (local $x i32) (drop (local.get $x))) (func (param i64)) (func (param i64 i64))" = some 2
+
+#guard types_can_be_inserted_later
+
+/-- spec 016 FR2: types are inserted in the order in which the uses stand once folded instructions are written out: those of operands and conditions first. A block comes before what is in it. -/
+def types_are_inserted_in_order : Bool :=
+  let functions (text : String) : Option (List (List ValType × List ValType)) := match Text.parse text with
+    | .ok m => m.types.mapM fun | .TYPE (.REC [.SUB _ _ (.FUNC t_1s t_2s)]) => some (t_1s, t_2s) | _ => none
+    | .error _ => none
+  functions "(table 1 funcref) (func (call_indirect (param i32) (call_indirect (result i32) (i32.const 0)) (i32.const 0)))" = some [([], []), ([], [.I32]), ([.I32], [])] ∧
+  functions "(table 1 funcref) (func i32.const 0 call_indirect (result i32) i32.const 0 call_indirect (param i32))" = some [([], []), ([], [.I32]), ([.I32], [])] ∧
+  functions "(table 1 funcref) (func (if (result i32 i64) (call_indirect (result i32) (i32.const 0)) (then (unreachable)) (else (unreachable))) (unreachable))" = some [([], []), ([], [.I32]), ([], [.I32, .I64])] ∧
+  functions "(func (result i32 i32) (block (result i32 i64) (block (result i64 i64) (i64.const 0) (i64.const 0)) (unreachable)) (unreachable))" = some [([], [.I32, .I32]), ([], [.I32, .I64]), ([], [.I64, .I64])]
+
+#guard types_are_inserted_in_order
+
+/-- spec 016 FR2: a block with at most one result has no function type, also where an empty `(param)` or `(result)` stands beside it. -/
+def empty_groups_are_nothing : Bool :=
+  let read (text : String) : Option (Nat × Option BlockType) := match Text.parse text with
+    | .ok m => some (m.types.length, m.funcs.head?.bind fun f => match f.expr with
+      | .BLOCK bt _ :: _ | .LOOP bt _ :: _ => some bt
+      | _ => none)
+    | .error _ => none
+  read "(func (param i32) (block (param)))" = some (1, some (.RESULT none)) ∧ read "(func (param i32) (loop (param) (param) (result)))" = some (1, some (.RESULT none)) ∧
+  read "(func (param i32) (drop (block (param) (result) (result i32) (i32.const 0))))" = some (1, some (.RESULT (some .I32))) ∧
+  read "(func (param i32) (block (result i32 i32) (i32.const 0) (i32.const 0)) (drop) (drop))" = some (2, some (.IDX 1))
+
+#guard empty_groups_are_nothing
+
+/-- spec 016 FR2: inline declarations have to be those of the type, and `(param)` and `(result)` declare nothing; parameters of a function with a body have different names, and where nothing can use them they need not; and a local with a name needs the type of a function. -/
+def type_uses_are_refused_for_a_reason : Bool :=
+  let because (text : String) (why : Text.Malformed) : Bool := call text = .malformed why
+  let isRead (text : String) : Bool := (Text.parse text).toOption.isSome
+  isRead "(type (func (param i32))) (func (type 0) (param))" ∧ isRead "(type (func (param i32))) (func (type 0) (result))" ∧ isRead "(type (func (param i32))) (func (i32.const 0) (block (type 0) (param) (drop)))" ∧
+  isRead "(type (struct)) (func (type 0) (param))" ∧ isRead "(type (func)) (func (type 3) (param))" ∧ because "(type (func (param i32))) (func (type 0) (param) (result i32))" .inlineType ∧
+  because "(type (struct)) (func (type 0) (param i32))" .inlineType ∧ because "(type (func)) (func (type 3) (param i32))" (.unknown "type" "3") ∧ because "(type (func)) (func (type 1) (param i32)) (func (param i64))" .inlineType ∧
+  isRead "(type (func)) (func (type 0) (param) (result))" ∧ isRead "(type (func (param i32))) (func (type 0))" ∧
+  isRead "(import \"a\" \"b\" (func (param $x i32) (param $x i32)))" ∧ isRead "(tag (param $x i32) (param $x i32))" ∧ isRead "(type (func (param $x i32) (param $x i32)))" ∧
+  because "(func (param $x i32) (param $x i32))" (.duplicate "local" "x") ∧ because "(type (func (param i32 i32))) (func (type 0) (param $x i32) (param $x i32))" (.duplicate "local" "x") ∧
+  because "(func (type 4) (local $x i32))" (.unknown "type" "4") ∧ because "(type (struct)) (func (type 0) (local $x i32))" .inlineType ∧ isRead "(func (type 4) (local i32))"
+
+#guard type_uses_are_refused_for_a_reason
+
 /-! ## Refusals -/
 
 /-- spec 016 FR2, FR12: why a text is no module, with the condition that failed. -/

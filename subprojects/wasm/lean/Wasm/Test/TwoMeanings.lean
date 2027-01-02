@@ -31,9 +31,9 @@ def fromNothing : IdCtxt :=
 /-- spec 016 FR2: where such a type is there, a block without a type has no result, and also the type with this index. The document says that
 an empty type use, or one with a single result, “is not regarded as an abbreviation” there. -/
 theorem block_has_two : Spec.Tblocktype_ fromNothing [] (.RESULT none) ∧ Spec.Tblocktype_ fromNothing [] (.IDX 0) := by
-  refine ⟨.RESULT (t? := none) .nil, .IDX (id?s := []) ?_ rfl (by simp)⟩
+  refine ⟨.RESULT (t? := none) (bs := []) (bs_1 := []) .nil .nil, .IDX (id?s := []) ?_ rfl (by simp)⟩
   exact .abbrev_param (id?s := []) (t_1s := []) (t_2s := []) (x := 0) (bs := []) (bs_1 := []) (bs_2 := ["0"]) rfl .nil .nil rfl
-    (fun i hi => absurd hi (by simp)) (.mk (zero_is_read _)) (.typeidx (bs := ["0"]) (.mk (zero_is_read _)) rfl rfl rfl)
+    (fun i hi => absurd hi (by simp)) (.mk (zero_is_read _)) (.result (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl rfl)
 
 /-- spec 016 FR2: a line comment can end anywhere, since the end of the input is written as nothing: `;;` is one, and so is `;;)`, so that
 `(module ;; )` is a module and none. The document says that it goes to the end of the line. -/

@@ -25,9 +25,10 @@ inductive Spec.Tlabel_ : (I : IdCtxt) → List String → (Option Name) × IdCtx
 
 /-- `Tblocktype_` -/
 inductive Spec.Tblocktype_ : (I : IdCtxt) → List String → BlockType → Prop where
-  | RESULT {I : IdCtxt} {t? : Option ValType} {bs : List String} :
-      Spec.Tresult_.many I bs t?.toList →
-      Spec.Tblocktype_ I bs (BlockType.RESULT t?)
+  | RESULT {I : IdCtxt} {t? : Option ValType} {bs bs_1 : List String} :
+      Spec.Tparam_.many I bs [] →
+      Spec.Tresult_.many I bs_1 t?.toList →
+      Spec.Tblocktype_ I (bs ++ bs_1) (BlockType.RESULT t?)
   | IDX {I : IdCtxt} {x : Idx} {I' : IdCtxt} {id?s : List (Option Name)} {bs : List String} :
       Spec.Ttypeuse_ I bs (x, I') →
       I' = { TYPES := [], TAGS := [], GLOBALS := [], MEMS := [], TABLES := [], FUNCS := [], DATAS := [], ELEMS := [], LOCALS := id?s, LABELS := [], FIELDS := [], TYPEDEFS := [] : IdCtxt } →

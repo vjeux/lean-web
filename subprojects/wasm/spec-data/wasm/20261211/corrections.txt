@@ -53,6 +53,15 @@ correction wasm-nested-annotations
       | Tspace | Tkeyword | TuNplain | TsNplain | TfNplain | Tstring | Tid | Treserved
       | "(" Tannotitem* ")"
 
+correction wasm-plus-signs
+  in 6.1-text.values.spectec
+      | n:TuN(N) => n
+      | i:TsN(N) => $inv_signed_(N, i)
+  becomes
+      | n:TuN(N) => n
+      | "+" n:TuN(N) => n
+      | i:TsN(N) => $inv_signed_(N, i)
+
 correction wasm-fraction-digits
   in 6.1-text.values.spectec
       | d:Tdigit "_"? p:Tfrac => $((d + p/10) / 10)
@@ -193,6 +202,31 @@ correction wasm-unknown-types
         -- if I' = I ++ I_1 ++ $concat_idctxt(I_2*)
         -- Idctxt_ok: |- I' : OK
         -- if $concatopt_(name, $concat_idctxt(I_2*).LOCALS) = eps \/ $has_functype(I, x)
+
+correction wasm-repeated-parameters
+  in 6.2-text.types.spectec
+        -- if I' = {LOCALS (id?)*}
+        -- Idctxt_ok: |- I' : OK
+      | "(" "type" x:Ttypeidx_(I) ")" => (x, {})
+        -- if x >= |I.TYPEDEFS|
+  becomes
+        -- if I' = {LOCALS (id?)*}
+      | "(" "type" x:Ttypeidx_(I) ")" => (x, {})
+        -- if x >= |I.TYPEDEFS|
+
+correction wasm-empty-groups
+  in 6.2-text.types.spectec
+      | "(" "type" x:Ttypeidx_(I) ")" => (x, I')
+  becomes
+      | "(" "type" x:Ttypeidx_(I) ")" eps:Tparam_(I)* eps:Tresult_(I)* => (x, I')
+  in 6.2-text.types.spectec, 3 times
+      | "(" "type" x:Ttypeidx_(I) ")" => (x, {})
+  becomes
+      | "(" "type" x:Ttypeidx_(I) ")" eps:Tparam_(I)* eps:Tresult_(I)* => (x, {})
+  in 6.3-text.instructions.spectec
+      | t?:Tresult_(I)? => _RESULT t?
+  becomes
+      | eps:Tparam_(I)* t?:Tresult_(I)? => _RESULT t?
 
 correction wasm-unnamed-labels
   in 6.3-text.instructions.spectec
@@ -370,14 +404,14 @@ correction wasm-inline-declarations
         -- if n = |e*|
       | "(" "table" Tid? at:Taddrtype Treftype_(I) "(" "elem" y*:Tfuncidx_(I)+ ")" ")" ==
         "(" "table" Tid? at:Taddrtype n:Tu64 n:Tu64 Treftype_(I) ")"
-        "(" "elem" "(" "table" x:Tu32 ")" "(" "i32.const" "0" ")" "func" Tfuncidx_(I)+ ")"
+        "(" "elem" "(" "table" x:Tu32 ")" "(" "i32.const" "0" ")" Treftype_(I) ("(" "ref.func" Tfuncidx_(I) ")")+ ")"
         ----
         -- if x = |J.TABLES|
         -- if at = I32
         -- if n = |y*|
       | "(" "table" Tid? at:Taddrtype Treftype_(I) "(" "elem" y*:Tfuncidx_(I)+ ")" ")" ==
         "(" "table" Tid? at:Taddrtype n:Tu64 n:Tu64 Treftype_(I) ")"
-        "(" "elem" "(" "table" x:Tu32 ")" "(" "i64.const" "0" ")" "func" Tfuncidx_(I)+ ")"
+        "(" "elem" "(" "table" x:Tu32 ")" "(" "i64.const" "0" ")" Treftype_(I) ("(" "ref.func" Tfuncidx_(I) ")")+ ")"
         ----
         -- if x = |J.TABLES|
         -- if at = I64

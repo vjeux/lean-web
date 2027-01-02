@@ -1640,7 +1640,7 @@ text/types:_Types,_Type_Uses,_paragraph_2,_a_note Wasm.Spec.Ttypeuse_
 text/types:_Types,_Type_Uses,_paragraph_3 Wasm.Spec.Ttypeuse_
 text/types:_Types,_Type_Uses,_paragraph_5,_a_note Wasm.Spec.Ttypeuse_
 text/types:_Types,_Type_Uses,_Abbreviations,_paragraph_1 Wasm.Spec.Ttypeuse_.abbrev_param
-text/types:_Types,_Type_Uses,_paragraph_4,_a_note Wasm.Spec.Ttypeuse_.typeidx, Wasm.Spec.Ttypeuse_.result
+text/types:_Types,_Type_Uses,_paragraph_4,_a_note Wasm.Spec.Ttypeuse_.result, Wasm.Spec.Ttypeuse_.result_2; issue wasm-repeated-parameters
 text/types:_Types,_Type_Uses,_Abbreviations,_paragraph_2 Wasm.Text.Inserted, Wasm.Text.Completed, Wasm.Spec.Ttypeuse_.abbrev_param
 text/types:_Types,_Type_Uses,_Abbreviations,_paragraph_3 Wasm.Text.Inserted, Wasm.Text.Completed, Wasm.Spec.Ttypeuse_.abbrev_param
 

@@ -4,7 +4,8 @@ import Wasm.Text.Instructions
 # The modules of a text
 
 Names are found in three steps, since a module can use what it declares later: a first one goes over all declarations and collects the names of each kind; a second one reads the types, from whose
-definitions type uses take their parameters; a third one reads everything else in its order, where a type use without an index can add a type at the end (spec 016 FR2).
+definitions type uses take their parameters; a third one reads everything else in its order. It does so twice: a type use without an index can add a type at the end, and one before it can name that type by its index
+(spec 016 FR2).
 -/
 
 namespace Wasm.Text
@@ -320,6 +321,7 @@ def Parts.add (s : Scope) (p : Parts) (d : Declaration) : P Parts := do
       | _ => do
         let (x, params, more) ← typeuse s rest
         let (ls, body) ← locals s more
+        countable x (ls.map (·.2)) d.source
         let names := params ++ ls.map (·.2)
         unique "local" names d.source
         let e ← expr ⟨s, names, []⟩ body
@@ -331,6 +333,8 @@ def moduleOf (nodes : List Node) : P Module := do
   let s ← scopeOf ds
   let types ← (ds.filter fun d => d.word = "type" ∨ d.word = "rec").mapM (recursive s)
   let there := (← get).defs.size
+  let _ ← ds.foldlM (Parts.add s) ({} : Parts)
+  modify fun t => { t with settled := true }
   let p ← ds.foldlM (Parts.add s) ({} : Parts)
   let added := ((← get).defs.toList.drop there).filterMap fun
     | some (.DEF rt _) => some rt

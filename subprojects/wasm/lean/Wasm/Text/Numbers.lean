@@ -177,7 +177,7 @@ theorem sN_iff {N : Nat} {s : List Char} {c : sN N} : Spec.TsN N s c ↔ ∃ t n
     · exact of .mk_2 (by omega)
     · exact of .mk_3 (by omega)
 
-/-- spec 016 FR2: an integer of a text is read exactly as `TiN` has it: a natural number that fits, or one with a sign whose value is between -2^(N-1) and 2^(N-1) - 1. -/
+/-- spec 016 FR2: an integer of a text is read exactly as `TiN` has it: a natural number that fits, also behind a plus sign, or one behind a minus sign whose value is not below -2^(N-1). -/
 theorem integer_iff {N : Nat} (hN : 0 < N) {s : List Char} {c : iN N} : integer? N s = some (some c) ↔ Spec.TiN N s c := by
   have pow : 2 ^ N = 2 * 2 ^ (N - 1) := by rw [← Nat.pow_succ', Nat.succ_eq_add_one, Nat.sub_add_cancel hN]
   have positive := Nat.two_pow_pos (N - 1)
@@ -203,20 +203,10 @@ theorem integer_iff {N : Nat} (hN : 0 < N) {s : List Char} {c : iN N} : integer?
       · cases h
     | false =>
       rw [ite_eq_right (by decide)] at h
+      have g : Spec.TuN N t c := uN_iff.mpr (by rw [hn, uN.mk?_eq_some.mp h])
       cases signed with
-      | true =>
-        rw [ite_eq_left rfl] at h
-        split at h
-        · next small =>
-          cases h
-          refine signedOne (sN_iff.mpr ⟨_, n, hN, hn, by omega, .inr (.inl ⟨e, ?_⟩)⟩)
-          rw [BitVec.toInt_eq_toNat_cond, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega), ite_eq_left (by omega)]
-        · cases h
-      | false =>
-        rw [ite_eq_right (by decide)] at h
-        obtain rfl : s = t := e
-        have h : uN.mk? N n = some c := h
-        exact .uN (uN_iff.mpr (by rw [hn, uN.mk?_eq_some.mp h]))
+      | true => obtain rfl : s = '+' :: t := e; exact .uN_2 g
+      | false => obtain rfl : s = t := e; exact .uN g
   · intro h
     unfold integer?
     cases h with
@@ -225,6 +215,10 @@ theorem integer_iff {N : Nat} (hN : 0 < N) {s : List Char} {c : iN N} : integer?
       rw [sign_none (nat_head hn)]
       show (nat? s).map _ = _
       rw [hn, Option.map_some]
+      exact congrArg some (uN.mk?_eq_some.mpr rfl)
+    | @uN_2 _ t g =>
+      show (nat? t).map _ = _
+      rw [uN_iff.mp g, Option.map_some]
       exact congrArg some (uN.mk?_eq_some.mpr rfl)
     | sN g e' e =>
       rename_i i n
@@ -247,10 +241,8 @@ theorem integer_iff {N : Nat} (hN : 0 < N) {s : List Char} {c : iN N} : integer?
         exact congrArg some (uN.mk?_eq_some.mpr this)
       · show (nat? t).map _ = _
         have : i.toNat = m := by rw [BitVec.toInt_eq_toNat_cond] at v; split at v <;> omega
-        have less : m < 2 ^ (N - 1) := by omega
         rw [hm, Option.map_some]
-        simp only [Bool.false_eq_true, ↓reduceIte, less]
-        rw [← this, BitVec.ofNat_toNat, BitVec.setWidth_eq]
+        exact congrArg some (uN.mk?_eq_some.mpr this)
       · show (nat? t).map _ = _
         have less : m ≤ 2 ^ (N - 1) := by omega
         rw [hm, Option.map_some]

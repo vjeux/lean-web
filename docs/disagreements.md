@@ -2323,11 +2323,12 @@ What its two parsers do otherwise than the core specification, or than each othe
 
 | What | What the specification says | Reference interpreter | SpiderMonkey |
 |---|---|---|---|
-| A plus sign before an integer that needs its highest bit: `(i32.const +4294967295)` | refuses it: a number with a sign is below 2^31 | reads it | reads it |
-| Two parameters of one name where there is no body: `(tag (param $x i32) (param $x i32))`, or the same in an import | refuses it: “the parameters do not contain duplicate identifiers” | reads it | reads it |
 | A local with a name in a function whose type is not there, or is no function type: `(func (type 4) (local $x i32))` | refuses it: nothing says which index the local has | refuses it | reads it, and it is not valid |
 | An operand that is not folded: `(drop i32.const 0)` | the grammar derives it, and the prose has only “nested folded instructions” | refuses it | reads it |
-| A segment of functions inside of a table: `(table funcref (elem $f))` | its type is `(ref func)` | that of the table | `(ref func)` |
+| The index of a type that a later use inserts, where the text needs the type: `(type (func)) (func (type 1) (local $x i32)) (func (param i64))`, or `(type 1) (param i64)` there | reads it: what is inserted is there before anything else is read | refuses it: “unknown type” | reads it |
+| Parameters beside an index in an import: `(type (func (param i32))) (import "a" "b" (func (type 0) (param i32)))`, and the same of a tag | reads it, as in every type use | refuses it; with the import inside of the function, it reads it | reads it |
+| An empty `(param)` or `(result)` beside the index of a type that has some: `(type (func (param i32))) (func (type 0) (param))` | reads it: the group stands for nothing | reads it | refuses it: “inline function type doesn't match type reference” |
+| A segment of functions inside of a table of `funcref`: `(table funcref (elem $f))` | its type is that of the table | that of the table | `(ref func)`; in a table of another type that of the table |
 | An annotation in which another one has an empty id, `(@x (@""))`, or in which a dollar sign has no name after it, `(@x $)` and `(@x $"")` | reads them | refuses them | reads them |
 | An annotation with an id in quotation marks and no space after it: `(@"x"y)` | reads it | reads it | refuses it |
 | A text with nothing in it | a module without anything | the same | refuses it |

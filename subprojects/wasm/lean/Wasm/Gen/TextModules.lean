@@ -721,7 +721,7 @@ inductive Spec.Telemtable_ : (I : IdCtxt) → (J : IdCtxt) → List String → L
       n.toNat = ys.length →
       Lexeme Spec.Tu64 bs_5 n →
       Lexeme Spec.Tu32 bs_6 x →
-      Spec.Tdecldots_ I J (["(", "table"] ++ bs?.getD [] ++ bs_1 ++ bs_5 ++ bs_5 ++ bs_2 ++ [")", "(", "elem", "(", "table"] ++ bs_6 ++ [")", "(", "i32.const", "0", ")", "func"] ++ bs_3s.flatten ++ [")"]) vs →
+      Spec.Tdecldots_ I J (["(", "table"] ++ bs?.getD [] ++ bs_1 ++ bs_5 ++ bs_5 ++ bs_2 ++ [")", "(", "elem", "(", "table"] ++ bs_6 ++ [")", "(", "i32.const", "0", ")"] ++ bs_2 ++ (bs_3s.map fun bs_7 => ["(", "ref.func"] ++ bs_7 ++ [")"]).flatten ++ [")"]) vs →
       Spec.Telemtable_ I J (["(", "table"] ++ bs?.getD [] ++ bs_1 ++ bs_2 ++ ["(", "elem"] ++ bs_3s.flatten ++ [")", ")"]) vs
   | abbrev_table_4 {I J : IdCtxt} {at_ : AddrType} {ys : List Idx} {n : uN 64} {x : Idx} {bs? : Option (List String)}
       {name? : Option Name} {bs_1 bs_2 : List String} {reftype : RefType} {bs_3s : List (List String)}
@@ -738,7 +738,7 @@ inductive Spec.Telemtable_ : (I : IdCtxt) → (J : IdCtxt) → List String → L
       n.toNat = ys.length →
       Lexeme Spec.Tu64 bs_5 n →
       Lexeme Spec.Tu32 bs_6 x →
-      Spec.Tdecldots_ I J (["(", "table"] ++ bs?.getD [] ++ bs_1 ++ bs_5 ++ bs_5 ++ bs_2 ++ [")", "(", "elem", "(", "table"] ++ bs_6 ++ [")", "(", "i64.const", "0", ")", "func"] ++ bs_3s.flatten ++ [")"]) vs →
+      Spec.Tdecldots_ I J (["(", "table"] ++ bs?.getD [] ++ bs_1 ++ bs_5 ++ bs_5 ++ bs_2 ++ [")", "(", "elem", "(", "table"] ++ bs_6 ++ [")", "(", "i64.const", "0", ")"] ++ bs_2 ++ (bs_3s.map fun bs_7 => ["(", "ref.func"] ++ bs_7 ++ [")"]).flatten ++ [")"]) vs →
       Spec.Telemtable_ I J (["(", "table"] ++ bs?.getD [] ++ bs_1 ++ bs_2 ++ ["(", "elem"] ++ bs_3s.flatten ++ [")", ")"]) vs
 
 /-- `Timports_` -/

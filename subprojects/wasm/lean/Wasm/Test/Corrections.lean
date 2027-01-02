@@ -3,6 +3,7 @@ import Wasm.Test.TextReading
 import Wasm.Tactic.Compute
 import Wasm.Gen.TextModules
 import Wasm.Gen.BinaryModules
+import Wasm.Text.Uses
 
 /-!
 # What the corrections of the source change
@@ -279,6 +280,9 @@ theorem annotations_are_nested : ¬Spec.Tannot "(@x ()".toList ∧ ¬Spec.Tannot
 
 /-! ## Numbers -/
 
+/-- spec 016 FR2 (`wasm-plus-signs`): a plus sign can stand in front of every number that is allowed without one: `+4294967295` is an `i32`. -/
+theorem plus_signs_change_nothing {N : Nat} {s : List Char} {n : uN N} (h : Spec.TuN N s n) : Spec.TiN N s n ∧ Spec.TiN N ('+' :: s) n := ⟨.uN h, .uN_2 h⟩
+
 /-- spec 016 FR2 (`wasm-fraction-digits`): the digits `25` after a point are a quarter. -/
 theorem two_digits_are_hundredths : Spec.Tfrac "25".toList (1 / 4) := by
   have five : Spec.Tfrac "5".toList (((5 : Nat) : Rat) / 10) := .digit .mk_6
@@ -363,26 +367,26 @@ theorem zero_is_read (ids : List (Option Name)) : Spec.Tidx_ ids ["0"] 0 :=
 `(type 0)` for a function of two integers. -/
 theorem counted_parameters_have_no_names :
     ∃ I', Spec.Ttypeuse_ (oneType (some .FINAL)) ["(", "type", "0", ")"] (0, I') ∧ I'.LOCALS = [none, none] ∧ Spec.Idctxt_ok I' :=
-  ⟨_, .typeidx (bs := ["0"]) (.mk (zero_is_read _)) rfl rfl rfl, rfl,
+  ⟨_, .result (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl rfl, rfl,
     .mk (fieldss := []) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (by simp) rfl⟩
 
 /-- spec 016 FR2 (`wasm-unnamed-locals`): a block can have such a type, whose parameters have no names. -/
 theorem blocks_can_have_parameters (final? : Option Final) :
     Spec.Tblocktype_ (oneType final?) ["(", "type", "0", ")"] (.IDX 0) :=
-  .IDX (id?s := [none, none]) (.typeidx (bs := ["0"]) (.mk (zero_is_read _)) rfl rfl rfl) rfl (by simp)
+  .IDX (id?s := [none, none]) (.result (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl rfl) rfl (by simp)
 
 /-- spec 016 FR2 (`wasm-unnamed-locals`): so can the function that a call finds in a table. -/
 theorem calls_can_have_parameters (final? : Option Final) :
     Spec.Tplaininstr_ (oneType final?) ["call_indirect", "0", "(", "type", "0", ")"] (.CALL_INDIRECT 0 (.IDX 0)) ∧
       Spec.Tplaininstr_ (oneType final?) ["return_call_indirect", "0", "(", "type", "0", ")"] (.RETURN_CALL_INDIRECT 0 (.IDX 0)) :=
   ⟨.CALL_INDIRECT_IDX (id?s := [none, none]) (bs := ["0"]) (.mk (zero_is_read _))
-      (.typeidx (bs := ["0"]) (.mk (zero_is_read _)) rfl rfl rfl) rfl (by simp),
+      (.result (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl rfl) rfl (by simp),
     .RETURN_CALL_INDIRECT_IDX (id?s := [none, none]) (bs := ["0"]) (.mk (zero_is_read _))
-      (.typeidx (bs := ["0"]) (.mk (zero_is_read _)) rfl rfl rfl) rfl (by simp)⟩
+      (.result (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl rfl) rfl (by simp)⟩
 
 /-- spec 016 FR2 (`wasm-any-function-type`): a type use can name a type that is not final. -/
 theorem open_types_can_be_used : ∃ I', Spec.Ttypeuse_ (oneType none) ["(", "type", "0", ")"] (0, I') :=
-  ⟨_, .typeidx (bs := ["0"]) (.mk (zero_is_read _)) rfl rfl rfl⟩
+  ⟨_, .result (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl rfl⟩
 
 theorem parameter_is_read : Spec.Tparam_.many I ["(", "param", "i32", ")"] [(.I32, none)] :=
   .cons (rest := []) (.mk (id? := none) (bs? := none) (bs_1 := ["i32"]) rfl (by simp [zip?]) (.numtype (nt := .I32) .I32)) .nil
@@ -390,10 +394,27 @@ theorem parameter_is_read : Spec.Tparam_.many I ["(", "param", "i32", ")"] [(.I3
 /-- spec 016 FR2 (`wasm-any-function-type`): so it can with its parameters beside it. -/
 theorem open_types_can_have_parameters :
     ∃ I', Spec.Ttypeuse_ (oneType none) ["(", "type", "0", ")", "(", "param", "i32", ")", "(", "param", "i32", ")"] (0, I') :=
-  ⟨_, .result (id?s := [none, none]) (t_1s := [.I32, .I32]) (t_2s := []) (bs := ["0"])
+  ⟨_, .result_2 (id?s := [none, none]) (t_1s := [.I32, .I32]) (t_2s := []) (bs := ["0"])
     (bs_1 := ["(", "param", "i32", ")"] ++ (["(", "param", "i32", ")"] ++ [])) (bs_2 := []) (.mk (zero_is_read _)) rfl
     (.cons (.mk (id? := none) (bs? := none) (bs_1 := ["i32"]) rfl (by simp [zip?]) (.numtype (nt := .I32) .I32)) parameter_is_read) .nil
-    rfl rfl rfl (.mk (fieldss := []) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (by simp) rfl)⟩
+    rfl rfl rfl⟩
+
+/-- spec 016 FR2 (`wasm-repeated-parameters`): a type use can have two parameters of one name, and the context of a function with a body cannot. -/
+theorem parameters_can_have_one_name {s : List String} {name : Name} (hs : Lexeme Spec.Tid s name) :
+    Spec.Ttypeuse_ (oneType none) (["(", "type", "0", ")", "(", "param"] ++ s ++ ["i32", ")", "(", "param"] ++ s ++ ["i32", ")"]) (0, { nothing with LOCALS := [some name, some name] }) ∧
+      ¬Spec.Idctxt_ok { nothing with LOCALS := [some name, some name] } := by
+  have named : ∀ x y, (x, y) ∈ zip? (some name) (some s) → Lexeme Spec.Tid y x := by
+    intro x y h
+    simp only [zip?, Option.mem_some_iff, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact hs
+  have one : Spec.Tparam_ (oneType none) (["(", "param"] ++ s ++ ["i32"] ++ [")"]) (.I32, some name) := .mk (bs? := some s) rfl named (.numtype (nt := .I32) .I32)
+  constructor
+  · have := Spec.Ttypeuse_.result_2 (I := oneType none) (id?s := [some name, some name]) (t_1s := [.I32, .I32]) (t_2s := []) (bs := ["0"]) (.mk (zero_is_read _)) rfl (.cons one (.cons one .nil)) .nil rfl rfl rfl
+    simpa [nothing, Spec.concat_idctxt] using this
+  · intro h
+    cases h with
+    | mk _ _ _ _ _ _ _ _ h => simp [Spec.concatopt_, Spec.concat_, Spec.disjoint_] at h
 
 /-! ## Labels -/
 
@@ -423,7 +444,7 @@ theorem br_to_the_innermost : Spec.Tinstrs_ I ["br", "0"] [.BR 0] :=
 theorem if_has_its_label {l : List String} {name : Name} (hl : Lexeme Spec.Tid l name) (hI : ¬some name ∈ I.LABELS) :
     Spec.Tblockinstr_ I (["if"] ++ l ++ ["br"] ++ l ++ ["end"]) (.IF_ELSE (.RESULT none) [.BR 0] []) := by
   have label := Spec.Tlabel_.id hl hI
-  have type : Spec.Tblocktype_ I [] (.RESULT none) := .RESULT (t? := none) .nil
+  have type : Spec.Tblocktype_ I [] (.RESULT none) := .RESULT (t? := none) (bs := []) (bs_1 := []) .nil .nil
   have body : Spec.Tinstrs_ { I with LABELS := [some name] ++ I.LABELS } (["br"] ++ l) [.BR 0] := by
     have br := Spec.Tinstrs_.instrs_2 (I := { I with LABELS := [some name] ++ I.LABELS }) (bs := ["br"] ++ l)
       (.plaininstr (.BR (l := 0) (.mk (.id hl rfl)))) no_instructions
@@ -437,7 +458,7 @@ theorem if_has_its_label {l : List String} {name : Name} (hl : Lexeme Spec.Tid l
 
 /-- spec 016 FR2 (`wasm-unknown-types`): a type use can name a type that is not there. The module is read, and is not valid. -/
 theorem unknown_types_can_be_used : Spec.Ttypeuse_ nothing ["(", "type", "0", ")"] (0, nothing) :=
-  .typeidx_2 (bs := ["0"]) (.mk (zero_is_read _)) (Nat.zero_le _)
+  .result_3 (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil (Nat.zero_le _)
 
 /-- spec 016 FR2 (`wasm-unknown-types`): so it can name a type that is there and is no function type. -/
 theorem other_types_can_be_used (ft : FieldType) (fts : List FieldType) (final? : Option Final) (yys : List TypeUse) :
@@ -445,7 +466,17 @@ theorem other_types_can_be_used (ft : FieldType) (fts : List FieldType) (final? 
         ["(", "type", "0", ")"] (0, nothing) ∧
       Spec.Ttypeuse_ { nothing with TYPES := [none], TYPEDEFS := [some (.DEF (.REC [.SUB final? yys (.ARRAY ft)]) 0)] }
         ["(", "type", "0", ")"] (0, nothing) :=
-  ⟨.typeidx_3 (bs := ["0"]) (.mk (zero_is_read _)) rfl rfl, .typeidx_4 (bs := ["0"]) (.mk (zero_is_read _)) rfl rfl⟩
+  ⟨.result_4 (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl, .result_5 (bs := ["0"]) (bs_1 := []) (bs_2 := []) (.mk (zero_is_read _)) .nil .nil rfl rfl⟩
+
+/-- spec 016 FR2 (`wasm-empty-groups`): `(param)` and `(result)` declare nothing, so they can stand beside the index of any type, and a block with them has no function type. -/
+theorem empty_groups_declare_nothing (final? : Option Final) :
+    Spec.Ttypeuse_ (oneType final?) ["(", "type", "0", ")", "(", "param", ")"] (0, { nothing with LOCALS := [none, none] }) ∧
+      Spec.Ttypeuse_ nothing ["(", "type", "0", ")", "(", "result", ")"] (0, nothing) ∧ Spec.Tblocktype_ I ["(", "param", ")", "(", "result", ")"] (.RESULT none) := by
+  have params {I : IdCtxt} : Spec.Tparam_.many I ["(", "param", ")"] [] := .abbrev_param (bss := []) (valtypes := []) (rest := []) rfl (by simp) .nil
+  have results {I : IdCtxt} : Spec.Tresult_.many I ["(", "result", ")"] [] := .abbrev_result (bss := []) (valtypes := []) (rest := []) rfl (by simp) .nil
+  exact ⟨.result (bs := ["0"]) (bs_1 := ["(", "param", ")"]) (bs_2 := []) (.mk (zero_is_read _)) params .nil rfl rfl rfl,
+    .result_3 (bs := ["0"]) (bs_1 := []) (bs_2 := ["(", "result", ")"]) (.mk (zero_is_read _)) .nil results (Nat.zero_le _),
+    .RESULT (t? := none) (bs := ["(", "param", ")"]) (bs_1 := ["(", "result", ")"]) params results⟩
 
 /-- spec 016 FR2 (`wasm-unknown-types`): with a parameter beside it, a type use of a type that is not there is not read. -/
 theorem unknown_types_have_no_parameters {v : TypeIdx × IdCtxt} :
@@ -453,15 +484,19 @@ theorem unknown_types_have_no_parameters {v : TypeIdx × IdCtxt} :
   intro h
   generalize e : ["(", "type", "0", ")", "(", "param", "i32", ")"] = s at h
   cases h with
-  | typeidx _ h _ _ => simp [nothing, Spec.concat_idctxt] at h
-  | result _ _ _ _ h _ _ _ => simp [nothing, Spec.concat_idctxt] at h
-  | typeidx_2 h _ =>
+  | result _ _ _ h _ _ => simp [nothing, Spec.concat_idctxt] at h
+  | result_2 _ _ _ _ h _ _ => simp [nothing, Spec.concat_idctxt] at h
+  | result_3 h p r _ =>
     cases h with
     | mk h =>
+      -- `(param i32)` is a parameter, and no group that stands for nothing.
       obtain ⟨_, rfl, _⟩ := Reading.index_is_a_token h
-      simp at e
-  | typeidx_3 _ h _ => simp [nothing, Spec.concat_idctxt] at h
-  | typeidx_4 _ h _ => simp [nothing, Spec.concat_idctxt] at h
+      have once : Text.Once nothing.TYPES := fun i j x hi => by simp [nothing, Spec.concat_idctxt] at hi
+      have e : ["(", "param", "i32", ")"] ++ [] = _ ++ _ := (by simpa using e : _ ∧ _).2
+      obtain ⟨_, _, same, _⟩ := Text.signature_unique once parameter_is_read .nil p r e
+      cases same
+  | result_4 _ _ _ h _ => simp [nothing, Spec.concat_idctxt] at h
+  | result_5 _ _ _ h _ => simp [nothing, Spec.concat_idctxt] at h
   | abbrev_param _ _ _ h _ _ _ => simp [nothing, Spec.concat_idctxt] at h
 
 /-- What a plain instruction starts with: no bracket, and not the word of a declaration. -/
@@ -551,11 +586,11 @@ theorem id_starts {s : List String} {name : Name} (h : Lexeme Spec.Tid s name) :
     | idchar => exact ⟨t, _, rfl, e⟩
     | name => exact ⟨t, _, rfl, e⟩
 
-/-- What a type use can be in front of a local: nothing, or `(type 0)` and then the type 0, or a function type. -/
+/-- What a type use can be in front of a local: nothing, or the type 0 is a function type, or it is `(type 0)`. -/
 theorem type_use_of_zero {s more rest : List String} {x : TypeIdx} {I' : IdCtxt} (h : Spec.Ttypeuse_ I s (x, I'))
-    (e : s ++ more = "(" :: "type" :: "0" :: ")" :: rest) :
+    (e : s ++ more = "(" :: "type" :: "0" :: ")" :: "(" :: "local" :: rest) :
     s = [] ∨ Spec.has_functype I 0 true ∨ s = ["(", "type", "0", ")"] ∧ x = 0 := by
-  have zero {bs tail : List String} {x : Idx} (h : Spec.Ttypeidx_ I bs x) (e : bs ++ tail = "0" :: ")" :: rest) : bs = ["0"] ∧ x = 0 := by
+  have zero {bs tail rest : List String} {x : Idx} (h : Spec.Ttypeidx_ I bs x) (e : bs ++ tail = "0" :: ")" :: rest) : bs = ["0"] ∧ x = 0 := by
     cases h with
     | mk h =>
       obtain ⟨t, rfl, n⟩ := Reading.index_is_a_token h
@@ -564,19 +599,24 @@ theorem type_use_of_zero {s more rest : List String} {x : TypeIdx} {I' : IdCtxt}
       exact ⟨rfl, BitVec.eq_of_toNat_eq (Reading.unsigned (n (by decide)) (by decide)).1⟩
   generalize ev : (x, I') = v at h
   cases h with
-  | typeidx i d t _ =>
-    cases ev
-    obtain ⟨_, rfl⟩ := zero (tail := ")" :: more) i (by simpa using e)
-    exact .inr (.inl (.clause_1 d t))
-  | @result _ _ _ _ _ _ _ _ _ _ bs_1 bs_2 i _ _ _ d t _ _ =>
+  | @result _ _ _ _ _ _ _ _ _ bs_1 bs_2 i _ _ d t _ =>
     cases ev
     obtain ⟨_, rfl⟩ := zero (tail := ")" :: (bs_1 ++ (bs_2 ++ more))) i (by simpa using e)
     exact .inr (.inl (.clause_1 d t))
-  | typeidx_2 i _ | typeidx_3 i _ _ | typeidx_4 i _ _ =>
+  | @result_2 _ _ _ _ _ _ _ _ _ _ bs_1 bs_2 i _ _ _ d t _ =>
     cases ev
-    obtain ⟨rfl, rfl⟩ := zero (tail := ")" :: more) i (by simpa using e)
-    exact .inr (.inr ⟨rfl, rfl⟩)
-  | abbrev_param _ p r _ _ _ _ =>
+    obtain ⟨_, rfl⟩ := zero (tail := ")" :: (bs_1 ++ (bs_2 ++ more))) i (by simpa using e)
+    exact .inr (.inl (.clause_1 d t))
+  | @result_3 _ _ bs_1 bs_2 i p r _ | @result_4 _ _ _ _ _ _ _ bs_1 bs_2 i p r _ _ | @result_5 _ _ _ _ _ _ _ bs_1 bs_2 i p r _ _ =>
+    cases ev
+    obtain ⟨rfl, rfl⟩ := zero (tail := ")" :: (bs_1 ++ (bs_2 ++ more))) i (by simpa using e)
+    have e : bs_1 ++ (bs_2 ++ more) = "(" :: "local" :: rest := by simpa using e
+    rcases params_start p with rfl | ⟨_, rfl⟩
+    · rcases results_start r with rfl | ⟨_, rfl⟩
+      · exact .inr (.inr ⟨rfl, rfl⟩)
+      · simp at e
+    · simp at e
+  | abbrev_param _ p r =>
     rcases params_start p with rfl | ⟨_, rfl⟩
     · rcases results_start r with rfl | ⟨_, rfl⟩
       · exact .inl rfl
@@ -826,13 +866,13 @@ theorem tables_can_have_elements {type size r s : List String} {at_ : AddrType} 
   | I32 => exact several .decldots_8 (.abbrev_table hid.1 hid.2 ht hr hs hi rfl hnumber hsize hx h)
   | I64 => exact several .decldots_8 (.abbrev_table_2 hid.1 hid.2 ht hr hs hi rfl hnumber hsize hx h)
 
-/-- spec 016 FR2 (`wasm-inline-declarations`): the elements can be functions too, at least one, which `func` is before in the segment. -/
+/-- spec 016 FR2 (`wasm-inline-declarations`): the elements can be functions too, at least one, and have the type of the table. -/
 theorem tables_can_have_functions {type size r : List String} {at_ : AddrType} {number : U64} {rt : RefType} {ys : List Idx}
     {ss : List (List String)} (hid : Named id name?) (ht : Spec.Taddrtype type at_) (hr : Spec.Treftype_ I r rt) (some : ys ≠ [])
     (long : ys.length = ss.length) (hs : ∀ y s, (y, s) ∈ List.zip ys ss → Spec.Tfuncidx_ I s y) (hx : Lexeme Spec.Tu32 x i)
     (hi : i.toNat = J.TABLES.length) (hsize : Lexeme Spec.Tu64 size number) (hnumber : number.toNat = ys.length)
     (h : Spec.Tdecldots_ I J (["(", "table"] ++ id.getD [] ++ type ++ size ++ size ++ r ++ [")", "(", "elem", "(", "table"] ++ x ++
-      [")", "(", constant at_, "0", ")", "func"] ++ ss.flatten ++ [")"]) ds) :
+      [")", "(", constant at_, "0", ")"] ++ r ++ (ss.map fun s => ["(", "ref.func"] ++ s ++ [")"]).flatten ++ [")"]) ds) :
     Spec.Tdecldots_ I J (["(", "table"] ++ id.getD [] ++ type ++ r ++ ["(", "elem"] ++ ss.flatten ++ [")", ")"]) ds := by
   cases at_ with
   | I32 => exact several .decldots_8 (.abbrev_table_3 hid.1 hid.2 ht hr some long hs hi rfl hnumber hsize hx h)
@@ -911,7 +951,7 @@ def table : Decl × IdCtxt :=
   (.TABLE (.mk .I32 (.mk 1 (some 1)) anyFunction) [.REF_NULL .FUNC], { nothing with TABLES := [none] })
 
 def elements (id? : Option Name) : Decl × IdCtxt :=
-  (.ELEM (.REF none .FUNC) [[.REF_FUNC 0]] (.ACTIVE 0 [zero]), { nothing with ELEMS := [id?] })
+  (.ELEM anyFunction [[.REF_FUNC 0]] (.ACTIVE 0 [zero]), { nothing with ELEMS := [id?] })
 
 theorem table_is_read : Spec.Tdecl_ I ["(", "table", "1", "1", "funcref", ")"] table := by
   have type : Spec.Ttabletype_ I ["1", "1", "funcref"] (.mk .I32 (.mk 1 (some 1)) anyFunction) :=
@@ -922,31 +962,35 @@ theorem table_is_read : Spec.Tdecl_ I ["(", "table", "1", "1", "funcref", ")"] t
     rfl (by simp [zip?]) type rfl (.absheaptype .FUNC)
     (.mk (id? := none) (bs? := none) (bs_1 := ["1", "1", "funcref"]) rfl (by simp [zip?]) type null))
 
-theorem function_is_read : Spec.Telemlist_ I ["func", "0"] (.REF none .FUNC, [[.REF_FUNC 0]]) := by
+/-- A list with one element, a reference to the function 0. -/
+theorem one_function : Spec.Tlist (Spec.Telemexpr_ I) ["(", "ref.func", "0", ")"] [[.REF_FUNC 0]] := by
   have item : Spec.Telemexpr_ I ["(", "ref.func", "0", ")"] [.REF_FUNC 0] := by
     have h : Spec.Tfoldedinstr_ I ["(", "ref.func", "0", ")"] [.REF_FUNC 0] :=
       folded (s := ["ref.func", "0"]) (.REF_FUNC (bs := ["0"]) (.mk (zero_is_read _)))
     exact .abbrev_foldedinstr h (.mk (bs := ["(", "ref.func", "0", ")"]) (.mk (folded_alone h)))
+  exact Spec.Tlist.mk (el := Expr) (els := [[.REF_FUNC 0]]) (bss := [["(", "ref.func", "0", ")"]]) rfl (by
+    simp only [List.zip_cons_cons, List.zip_nil_right, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false]
+    rintro _ _ ⟨rfl, rfl⟩
+    exact item) (by decide)
+
+theorem function_is_read : Spec.Telemlist_ I ["func", "0"] (.REF none .FUNC, [[.REF_FUNC 0]]) := by
   have type : Spec.Treftype_ I ["(", "ref", "func", ")"] (.REF none .FUNC) :=
     .mk (null? := none) (bs? := none) (bs_1 := ["func"]) rfl (by simp [zip?]) (.absheaptype .FUNC)
   refine .abbrev_func (xs := [0]) (bss := [["0"]]) rfl (by
     simp only [List.zip_cons_cons, List.zip_nil_right, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false]
     rintro _ _ ⟨rfl, rfl⟩
     exact .mk (zero_is_read _)) (.mk (bs := ["(", "ref", "func", ")"]) type ?_)
-  exact Spec.Tlist.mk (el := Expr) (els := [[.REF_FUNC 0]]) (bss := [["(", "ref.func", "0", ")"]]) rfl (by
-    simp only [List.zip_cons_cons, List.zip_nil_right, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false]
-    rintro _ _ ⟨rfl, rfl⟩
-    exact item) (by decide)
+  exact one_function
 
-/-- spec 016 FR2 (`wasm-inline-declarations`): `(table funcref (elem 0))` is a table of one element and a segment for it. -/
+/-- spec 016 FR2 (`wasm-inline-declarations`): `(table funcref (elem 0))` is a table of one element and a segment of `funcref` for it. -/
 theorem elements_can_be_inline :
     Spec.Tdecldots_ I nothing ["(", "table", "funcref", "(", "elem", "0", ")", ")"] [table, elements none] := by
-  have segment : Spec.Tdecl_ I ["(", "elem", "(", "table", "0", ")", "(", "i32.const", "0", ")", "func", "0", ")"] (elements none) :=
+  have segment : Spec.Tdecl_ I ["(", "elem", "(", "table", "0", ")", "(", "i32.const", "0", ")", "funcref", "(", "ref.func", "0", ")", ")"] (elements none) :=
     .elem (v := (.ELEM _ _ _, _)) (.ELEM_ACTIVE (id? := none) (bs? := none) (bs_1 := ["(", "table", "0", ")"])
-      (bs_2 := ["(", "i32.const", "0", ")"]) (bs_3 := ["func", "0"]) rfl (by simp [zip?]) (.mk (bs := ["0"]) (.mk (zero_is_read _)))
-      offset_is_read function_is_read)
+      (bs_2 := ["(", "i32.const", "0", ")"]) (bs_3 := ["funcref", "(", "ref.func", "0", ")"]) rfl (by simp [zip?]) (.mk (bs := ["0"]) (.mk (zero_is_read _)))
+      offset_is_read (.mk (bs := ["funcref"]) funcref_is_read one_function))
   have both : Spec.Tdecldots_ I nothing (["(", "table", "1", "1", "funcref", ")"] ++
-      (["(", "elem", "(", "table", "0", ")", "(", "i32.const", "0", ")", "func", "0", ")"] ++ [])) [table, elements none] :=
+      (["(", "elem", "(", "table", "0", ")", "(", "i32.const", "0", ")", "funcref", "(", "ref.func", "0", ")", ")"] ++ [])) [table, elements none] :=
     one_declaration table_is_read (one_declaration segment .mk)
   have inline : Spec.Telemtable_ I nothing ["(", "table", "funcref", "(", "elem", "0", ")", ")"] [table, elements none] :=
     .abbrev_table_3 (x := 0) (n := 1) (ys := [0]) (bs? := none) (name? := none) (bs_1 := []) (bs_2 := ["funcref"]) (bs_3s := [["0"]])
@@ -994,9 +1038,8 @@ theorem bodies_know_their_parameters (type : I.TYPEDEFS[0]? = some (some (.DEF (
   have use : Spec.Ttypeuse_ I ["(", "param", "$x", "i32", ")"] (0, { nothing with LOCALS := [some ['x']] }) :=
     .abbrev_param (id?s := [some ['x']]) (t_1s := [.I32]) (t_2s := []) (x := 0) (bs := ["(", "param", "$x", "i32", ")"]) (bs_1 := [])
       (bs_2 := ["0"]) rfl param .nil type (by intro i hi; exact absurd hi (by simp)) (.mk (zero_is_read _))
-      (.result (id?s := [some ['x']]) (t_1s := [.I32]) (t_2s := []) (bs := ["0"]) (bs_1 := ["(", "param", "$x", "i32", ")"]) (bs_2 := [])
-        (.mk (zero_is_read _)) rfl param .nil type rfl rfl
-        (.mk (fieldss := []) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (by simp) rfl))
+      (.result_2 (id?s := [some ['x']]) (t_1s := [.I32]) (t_2s := []) (bs := ["0"]) (bs_1 := ["(", "param", "$x", "i32", ")"]) (bs_2 := [])
+        (.mk (zero_is_read _)) rfl param .nil type rfl rfl)
   have body : Spec.Texpr_ { I with LOCALS := [some ['x']] } ["local.get", "$x"] [.LOCAL_GET 0] :=
     .mk (.instrs_2 (bs := ["local.get", "$x"]) (.plaininstr (.LOCAL_GET (bs := ["$x"]) (.mk (.id x_is_read rfl)))) no_instructions)
   exact .expr (bss := []) (bs_1 := ["(", "param", "$x", "i32", ")"]) (bs_2 := []) (by simp) use .nil body

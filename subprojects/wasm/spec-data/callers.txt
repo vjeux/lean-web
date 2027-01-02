@@ -18,7 +18,6 @@ Wasm.Spec.Tblockinstr_.*: a theorem: spec 016 FR2
 Wasm.Spec.Tblocktype_: a theorem: spec 016 FR2
 Wasm.Spec.Tblocktype_.*: a theorem: spec 016 FR2
 Wasm.Spec.Tcomment: a theorem: spec 016 FR2
-Wasm.Spec.Tcomptype_: a theorem: spec 016 FR2
 Wasm.Spec.Tdata_: a theorem: spec 016 FR2
 Wasm.Spec.Tdatamem_: a theorem: spec 016 FR2
 Wasm.Spec.Tdatastring: a theorem: spec 016 FR2
@@ -43,7 +42,6 @@ Wasm.Spec.Texporttag_: a theorem: spec 016 FR2
 Wasm.Spec.Texporttagdots_: a theorem: spec 016 FR2
 Wasm.Spec.Texpr_: a theorem: spec 016 FR2
 Wasm.Spec.Texterntype_: a theorem: spec 016 FR2
-Wasm.Spec.Tfield_.*: a theorem: spec 016 FR2
 Wasm.Spec.Tfoldedinstr_: a theorem: spec 016 FR2
 Wasm.Spec.Tfunc_: a theorem: spec 016 FR2
 Wasm.Spec.Tglobal_: a theorem: spec 016 FR2
@@ -65,12 +63,10 @@ Wasm.Spec.Tmodule: a theorem: spec 016 FR2
 Wasm.Spec.Tmodule.*: a theorem: spec 016 FR2
 Wasm.Spec.Toffset: a theorem: spec 016 FR2
 Wasm.Spec.Toffsetexpr_.*: a theorem: spec 016 FR2
-Wasm.Spec.Tparam_.*: a theorem: spec 016 FR2
 Wasm.Spec.Tplaininstr_: a theorem: spec 016 FR2
 Wasm.Spec.Tplaininstr_.*: a theorem: spec 016 FR2
 Wasm.Spec.Trectype_: a theorem: spec 016 FR2
 Wasm.Spec.Trectype_.*: a theorem: spec 016 FR2
-Wasm.Spec.Tresult_.*: a theorem: spec 016 FR2
 Wasm.Spec.Tsource: a theorem: spec 016 FR2
 Wasm.Spec.Tspace: a theorem: spec 016 FR2
 Wasm.Spec.Tstart_: a theorem: spec 016 FR2
@@ -82,8 +78,6 @@ Wasm.Spec.Ttableuse_.*: a theorem: spec 016 FR2
 Wasm.Spec.Ttag_: a theorem: spec 016 FR2
 Wasm.Spec.Ttype_: a theorem: spec 016 FR2
 Wasm.Spec.Ttypedef_: a theorem: spec 016 FR2
-Wasm.Spec.Ttypeuse_: a theorem: spec 016 FR2
-Wasm.Spec.Ttypeuse_.*: a theorem: spec 016 FR2
 
 # What the theorems about principal types are about, which come at the very end (spec 001 DEC-12).
 Wasm.Principal.*: a theorem: spec 016 FR16

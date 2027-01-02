@@ -25,13 +25,10 @@ def sign : List Char → Bool × Bool × List Char
 /-- `TuN`: none if it is no number, and an error if it is too large. -/
 def unsigned? (N : Nat) (text : List Char) : Option (Option (uN N)) := (nat? text).map (uN.mk? N)
 
-/-- `TiN`, which is `TuN` or `TsN`. -/
+/-- `TiN`, which is `TuN`, also behind a plus sign, or `TsN`. -/
 def integer? (N : Nat) (text : List Char) : Option (Option (iN N)) :=
-  let (negative, signed, digits) := sign text
-  (nat? digits).map fun (n : Nat) =>
-    if negative then if n ≤ 2 ^ (N - 1) then some (BitVec.ofInt N (-(n : Int))) else none
-    else if signed then if n < 2 ^ (N - 1) then some (BitVec.ofNat N n) else none
-    else uN.mk? N n
+  let (negative, _, digits) := sign text
+  (nat? digits).map fun (n : Nat) => if negative then if n ≤ 2 ^ (N - 1) then some (BitVec.ofInt N (-(n : Int))) else none else uN.mk? N n
 
 /-- The digits up to a sign that is none, and what is behind them. -/
 def digitsUpTo (isDigit : Char → Bool) : List Char → List Char × List Char := List.span fun c => isDigit c || c == '_'

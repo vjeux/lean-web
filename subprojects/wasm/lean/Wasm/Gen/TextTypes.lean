@@ -296,14 +296,16 @@ inductive Spec.Tlimits : List String → Limits → Prop where
 
 /-- `Ttypeuse_` -/
 inductive Spec.Ttypeuse_ : (I : IdCtxt) → List String → TypeIdx × IdCtxt → Prop where
-  | typeidx {I : IdCtxt} {x : Idx} {I' : IdCtxt} {sts : List SubType} {i : Nat} {final? : Option Final}
-      {yys : List TypeUse} {t_1s t_2s : List ValType} {bs : List String} :
+  | result {I : IdCtxt} {x : Idx} {I' : IdCtxt} {sts : List SubType} {i : Nat} {final? : Option Final}
+      {yys : List TypeUse} {t_1s t_2s : List ValType} {bs bs_1 bs_2 : List String} :
       Spec.Ttypeidx_ I bs x →
+      Spec.Tparam_.many I bs_1 [] →
+      Spec.Tresult_.many I bs_2 [] →
       I.TYPEDEFS[x.toNat]? = some (some (DefType.DEF (RecType.REC sts) i)) →
       sts[i]? = some (SubType.SUB final? yys (CompType.FUNC t_1s t_2s)) →
       I' = { TYPES := [], TAGS := [], GLOBALS := [], MEMS := [], TABLES := [], FUNCS := [], DATAS := [], ELEMS := [], LOCALS := List.replicate t_1s.length none, LABELS := [], FIELDS := [], TYPEDEFS := [] : IdCtxt } →
-      Spec.Ttypeuse_ I (["(", "type"] ++ bs ++ [")"]) (x, I')
-  | result {I : IdCtxt} {x : Idx} {I' : IdCtxt} {id?s : List (Option Name)} {t_1s t_2s : List ValType}
+      Spec.Ttypeuse_ I (["(", "type"] ++ bs ++ [")"] ++ bs_1 ++ bs_2) (x, I')
+  | result_2 {I : IdCtxt} {x : Idx} {I' : IdCtxt} {id?s : List (Option Name)} {t_1s t_2s : List ValType}
       {sts : List SubType} {i : Nat} {final? : Option Final} {yys : List TypeUse} {bs bs_1 bs_2 : List String} :
       Spec.Ttypeidx_ I bs x →
       id?s.length = t_1s.length →
@@ -312,24 +314,29 @@ inductive Spec.Ttypeuse_ : (I : IdCtxt) → List String → TypeIdx × IdCtxt �
       I.TYPEDEFS[x.toNat]? = some (some (DefType.DEF (RecType.REC sts) i)) →
       sts[i]? = some (SubType.SUB final? yys (CompType.FUNC t_1s t_2s)) →
       I' = { TYPES := [], TAGS := [], GLOBALS := [], MEMS := [], TABLES := [], FUNCS := [], DATAS := [], ELEMS := [], LOCALS := id?s, LABELS := [], FIELDS := [], TYPEDEFS := [] : IdCtxt } →
-      Spec.Idctxt_ok I' →
       Spec.Ttypeuse_ I (["(", "type"] ++ bs ++ [")"] ++ bs_1 ++ bs_2) (x, I')
-  | typeidx_2 {I : IdCtxt} {x : Idx} {bs : List String} :
+  | result_3 {I : IdCtxt} {x : Idx} {bs bs_1 bs_2 : List String} :
       Spec.Ttypeidx_ I bs x →
+      Spec.Tparam_.many I bs_1 [] →
+      Spec.Tresult_.many I bs_2 [] →
       x.toNat ≥ I.TYPEDEFS.length →
-      Spec.Ttypeuse_ I (["(", "type"] ++ bs ++ [")"]) (x, { TYPES := [], TAGS := [], GLOBALS := [], MEMS := [], TABLES := [], FUNCS := [], DATAS := [], ELEMS := [], LOCALS := [], LABELS := [], FIELDS := [], TYPEDEFS := [] : IdCtxt })
-  | typeidx_3 {I : IdCtxt} {x : Idx} {sts : List SubType} {i : Nat} {final? : Option Final} {yys : List TypeUse}
-      {fts : List FieldType} {bs : List String} :
+      Spec.Ttypeuse_ I (["(", "type"] ++ bs ++ [")"] ++ bs_1 ++ bs_2) (x, { TYPES := [], TAGS := [], GLOBALS := [], MEMS := [], TABLES := [], FUNCS := [], DATAS := [], ELEMS := [], LOCALS := [], LABELS := [], FIELDS := [], TYPEDEFS := [] : IdCtxt })
+  | result_4 {I : IdCtxt} {x : Idx} {sts : List SubType} {i : Nat} {final? : Option Final} {yys : List TypeUse}
+      {fts : List FieldType} {bs bs_1 bs_2 : List String} :
       Spec.Ttypeidx_ I bs x →
+      Spec.Tparam_.many I bs_1 [] →
+      Spec.Tresult_.many I bs_2 [] →
       I.TYPEDEFS[x.toNat]? = some (some (DefType.DEF (RecType.REC sts) i)) →
       sts[i]? = some (SubType.SUB final? yys (CompType.STRUCT fts)) →
-      Spec.Ttypeuse_ I (["(", "type"] ++ bs ++ [")"]) (x, { TYPES := [], TAGS := [], GLOBALS := [], MEMS := [], TABLES := [], FUNCS := [], DATAS := [], ELEMS := [], LOCALS := [], LABELS := [], FIELDS := [], TYPEDEFS := [] : IdCtxt })
-  | typeidx_4 {I : IdCtxt} {x : Idx} {sts : List SubType} {i : Nat} {final? : Option Final} {yys : List TypeUse}
-      {ft : FieldType} {bs : List String} :
+      Spec.Ttypeuse_ I (["(", "type"] ++ bs ++ [")"] ++ bs_1 ++ bs_2) (x, { TYPES := [], TAGS := [], GLOBALS := [], MEMS := [], TABLES := [], FUNCS := [], DATAS := [], ELEMS := [], LOCALS := [], LABELS := [], FIELDS := [], TYPEDEFS := [] : IdCtxt })
+  | result_5 {I : IdCtxt} {x : Idx} {sts : List SubType} {i : Nat} {final? : Option Final} {yys : List TypeUse}
+      {ft : FieldType} {bs bs_1 bs_2 : List String} :
       Spec.Ttypeidx_ I bs x →
+      Spec.Tparam_.many I bs_1 [] →
+      Spec.Tresult_.many I bs_2 [] →
       I.TYPEDEFS[x.toNat]? = some (some (DefType.DEF (RecType.REC sts) i)) →
       sts[i]? = some (SubType.SUB final? yys (CompType.ARRAY ft)) →
-      Spec.Ttypeuse_ I (["(", "type"] ++ bs ++ [")"]) (x, { TYPES := [], TAGS := [], GLOBALS := [], MEMS := [], TABLES := [], FUNCS := [], DATAS := [], ELEMS := [], LOCALS := [], LABELS := [], FIELDS := [], TYPEDEFS := [] : IdCtxt })
+      Spec.Ttypeuse_ I (["(", "type"] ++ bs ++ [")"] ++ bs_1 ++ bs_2) (x, { TYPES := [], TAGS := [], GLOBALS := [], MEMS := [], TABLES := [], FUNCS := [], DATAS := [], ELEMS := [], LOCALS := [], LABELS := [], FIELDS := [], TYPEDEFS := [] : IdCtxt })
   | abbrev_param {I : IdCtxt} {id?s : List (Option Name)} {t_1s t_2s : List ValType} {x : Idx}
       {bs bs_1 bs_2 : List String} {v : TypeIdx × IdCtxt} :
       id?s.length = t_1s.length →

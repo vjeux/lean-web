@@ -46,6 +46,8 @@ structure Scope where
 /-- The definitions of the types so far. A type use without an index can add one. -/
 structure Types where
   defs : Array (Option DefType) := #[]
+  /-- Whether all of them are there. Until then nobody asks what a type is that is used by its index, since a later use can add it. -/
+  settled : Bool := false
 
 abbrev P := EStateM Fault Types
 
@@ -248,12 +250,16 @@ def signature (s : Scope) (nodes : List Node) : P (List (ValType × Option Name)
   else if (group? "param" rest').isSome then unexpected rest'
   else pure (params, results.map (·.1), rest')
 
+/-- A list of the grammars has less than 2^32 elements (`Tlist`). -/
+def few {α : Type} (xs : List α) (nodes : List Node) : P Unit := if xs.length < 2 ^ 32 then pure () else fail (.indexRange 32) ((nodes.head?.map Node.source).getD [])
+
 /-- `Tcomptype_`, with the names of the fields. -/
 def comptype (s : Scope) (nodes : List Node) : P (CompType × List (Option Name)) := do
   match nodes with
   | [.list _ (.atom ⟨"struct", .word, _⟩ :: inside)] => do
     let (fields, rest) ← groups "field" (fieldtype s) inside.length [] inside
     done rest
+    few fields nodes
     pure (.STRUCT (fields.map (·.1)), fields.map (·.2))
   | [.list _ (.atom ⟨"array", .word, _⟩ :: inside)] => do
     let (ft, rest) ← fieldtype s inside
@@ -262,6 +268,8 @@ def comptype (s : Scope) (nodes : List Node) : P (CompType × List (Option Name)
   | [.list _ (.atom ⟨"func", .word, _⟩ :: inside)] => do
     let (params, results, rest) ← signature s inside
     done rest
+    few params nodes
+    few results nodes
     pure (.FUNC (params.map (·.1)) results, [])
   | nodes => unexpected nodes
 
@@ -278,6 +286,7 @@ def subtype (s : Scope) (nodes : List Node) : P SubType := do
       | .atom ⟨"final", .word, _⟩ :: inside => (some Final.FINAL, inside)
       | inside => (none, inside)
     let (supers, inside) ← supertypes s inside.length [] inside
+    few supers nodes
     pure (.SUB final? supers (← comptype s inside).1)
   | nodes => pure (.SUB (some .FINAL) [] (← comptype s nodes).1)
 
@@ -341,8 +350,8 @@ is inserted at the end of the module" (`text/types.rst`). -/
 def implicit (t_1s t_2s : List ValType) : P Idx := do
   let defs := (← get).defs
   match defs.findIdx? (· == some (alone t_1s t_2s)) with
-  | some i => pure (BitVec.ofNat 32 i)
-  | none => do set { defs := defs.push (some (alone t_1s t_2s)) : Types }; pure (BitVec.ofNat 32 defs.size)
+  | some i => if i < 2 ^ 32 then pure (BitVec.ofNat 32 i) else fail (.indexRange 32) []
+  | none => do modify fun t => { t with defs := defs.push (some (alone t_1s t_2s)) }; pure (BitVec.ofNat 32 defs.size)
 
 /-- The first name that is there twice. -/
 def twice : List (Option Name) → Option Name
@@ -362,28 +371,36 @@ def typeuse (s : Scope) (nodes : List Node) : P (Idx × List (Option Name) × Li
     let (x, more) ← index "type" s.types inside
     done more
     let (params, results, rest') ← signature s rest
-    let there ← functionAt x
-    if params.isEmpty ∧ results.isEmpty then pure (x, List.replicate ((there.map (·.1.length)).getD 0) none, rest')
-    else if (← get).defs.size ≤ x.toNat then fail (.unknown "type" (toString x.toNat)) ((nodes.head?.map Node.source).getD [])
-    else if there = some (params.map (·.1), results) then pure (x, params.map (·.2), rest')
-    else fail .inlineType ((nodes.head?.map Node.source).getD [])
+    let source := (nodes.head?.map Node.source).getD []
+    if !(← get).settled then pure (x, params.map (·.2), rest') else do
+      let there ← functionAt x
+      -- `(param)` stands for nothing, and is expanded before anybody compares.
+      if params.isEmpty ∧ results.isEmpty then pure (x, List.replicate ((there.map (·.1.length)).getD 0) none, rest')
+      else if (← get).defs.size ≤ x.toNat then fail (.unknown "type" (toString x.toNat)) source
+      else if there = some (params.map (·.1), results) then pure (x, params.map (·.2), rest')
+      else fail .inlineType source
   | none => do
     let (params, results, rest) ← signature s nodes
     pure (← implicit (params.map (·.1)) results, params.map (·.2), rest)
+
+/-- Which index a local with a name has depends on how many parameters there are, so the type has to be one of a function. -/
+def countable (x : Idx) (locals : List (Option Name)) (source : List Char) : P Unit := do
+  if (← get).settled ∧ locals.any Option.isSome ∧ (← functionAt x).isNone then
+    if (← get).defs.size ≤ x.toNat then fail (.unknown "type" (toString x.toNat)) source else fail .inlineType source
 
 /-- A type use whose parameters have no names, as a call and a block have it. -/
 def typeuseUnnamed (s : Scope) (nodes : List Node) : P (Idx × List Node) := do
   let (x, names, rest) ← typeuse s nodes
   if names.any Option.isSome then unexpected nodes else pure (x, rest)
 
-/-- `Tblocktype_`: no index is needed for at most one result. -/
+/-- `Tblocktype_`: no index is needed for at most one result, also beside groups that stand for nothing. -/
 def blocktype (s : Scope) (nodes : List Node) : P (BlockType × List Node) := do
-  if (group? "type" nodes).isSome ∨ (group? "param" nodes).isSome then do let (x, rest) ← typeuseUnnamed s nodes; pure (.IDX x, rest)
+  if (group? "type" nodes).isSome then do let (x, rest) ← typeuseUnnamed s nodes; pure (.IDX x, rest)
   else do
-    let (_, results, rest) ← signature s nodes
-    match results with
-    | [] => pure (.RESULT none, rest)
-    | [t] => pure (.RESULT (some t), rest)
-    | _ => do let (x, rest) ← typeuseUnnamed s nodes; pure (.IDX x, rest)
+    let (params, results, rest) ← signature s nodes
+    match params, results with
+    | [], [] => pure (.RESULT none, rest)
+    | [], [t] => pure (.RESULT (some t), rest)
+    | _, _ => do let (x, rest) ← typeuseUnnamed s nodes; pure (.IDX x, rest)
 
 end Wasm.Text

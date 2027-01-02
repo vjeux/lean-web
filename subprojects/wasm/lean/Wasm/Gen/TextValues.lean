@@ -473,6 +473,9 @@ inductive Spec.TiN : (N : Nat) → List Char → iN N → Prop where
   | uN {N : Nat} {n : uN N} {bs : List Char} :
       Spec.TuN N bs n →
       Spec.TiN N bs n
+  | uN_2 {N : Nat} {n : uN N} {bs : List Char} :
+      Spec.TuN N bs n →
+      Spec.TiN N ("+".toList ++ bs) n
   | sN {N : Nat} {i : sN N} {bs : List Char} {n : Nat} {c : uN N} :
       Spec.TsN N bs i →
       Spec.inv_signed_ N i.toInt = some n →

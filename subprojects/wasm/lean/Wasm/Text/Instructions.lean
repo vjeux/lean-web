@@ -224,6 +224,14 @@ def sameLabel (name : Option Name) (nodes : List Node) : P (List Node) :=
 /-- The label that can be repeated in front of an index. One identifier alone is the index. -/
 def labelBeforeIndex (name : Option Name) (nodes : List Node) : P (List Node) := if isIndex (nodes.drop 1) then sameLabel name nodes else pure nodes
 
+/-- What a reader leaves, without the types that it adds. Abbreviations are expanded "recursively and in order of appearance" (`text/conventions.rst`), and a folded instruction is one that begins at its bracket: once it is written out, its operands
+stand before it, so the types that they insert come first. -/
+def leftBy {α : Type} (p : P (α × List Node)) : P (List Node) := do
+  let types ← get
+  let (_, rest) ← p
+  set types
+  pure rest
+
 mutual
 /-- Instructions up to the end of the nodes. `acc` has those that are read, the last one first. -/
 def instrs (fuel : Nat) (I : Around) (open_ : List Open) (acc : List Instr) (nodes : List Node) : P (List Instr) := do
@@ -280,31 +288,35 @@ def folded (fuel : Nat) (I : Around) (source : List Char) (nodes : List Node) : 
   | n + 1, .atom t :: rest =>
     match t.kind with
     | .word =>
-      if isBlockWord t.text then do
+      if t.text == "if" then do
+        let behind ← leftBy (head I t.text rest)
+        let (conditions, behind) ← foldedUpToThen n I [] behind
+        let (b, _) ← head I t.text rest
+        let inner := I.inBlock b.name
+        match b.withElse, behind with
+        | some f, .list _ (.atom ⟨"then", .word, _⟩ :: first) :: rest => do
+          let first ← instrs n inner [] [] first
+          match rest with
+          | [] => pure (conditions ++ [f first []])
+          | [.list _ (.atom ⟨"else", .word, _⟩ :: second)] => do let second ← instrs n inner [] [] second; pure (conditions ++ [f first second])
+          | nodes => unexpected nodes
+        | _, nodes => unexpected nodes
+      else if isBlockWord t.text then do
         let (b, rest) ← head I t.text rest
         let inner := I.inBlock b.name
-        match b.withClauses, b.withElse with
-        | some f, _ => match rest with
+        match b.withClauses with
+        | some f => match rest with
           | .list _ (.atom ⟨"do", .word, _⟩ :: inside) :: rest => do
             let body ← instrs n inner [] [] inside
             match b.withDelegate, rest with
             | some g, [.list _ (.atom ⟨"delegate", .word, _⟩ :: inside)] => do let (l, more) ← I.index .labelidx inside; done more; pure [g body l]
             | _, rest => do let cs ← foldedClauses n I inner [] rest; pure [f body cs]
           | nodes => unexpected nodes
-        | none, none => do let body ← instrs n inner [] [] rest; pure [b.close body]
-        | none, some f => do
-          let (conditions, rest) ← foldedUpToThen n I [] rest
-          match rest with
-          | .list _ (.atom ⟨"then", .word, _⟩ :: first) :: rest => do
-            let first ← instrs n inner [] [] first
-            match rest with
-            | [] => pure (conditions ++ [f first []])
-            | [.list _ (.atom ⟨"else", .word, _⟩ :: second)] => do let second ← instrs n inner [] [] second; pure (conditions ++ [f first second])
-            | nodes => unexpected nodes
-          | nodes => unexpected nodes
+        | none => do let body ← instrs n inner [] [] rest; pure [b.close body]
       else do
-        let (i, rest) ← plain I t.text t.source rest
-        let before ← instrs n I [] [] rest
+        let operands ← leftBy (plain I t.text t.source rest)
+        let before ← instrs n I [] [] operands
+        let (i, _) ← plain I t.text t.source rest
         pure (before ++ [i])
     | _ => unexpected nodes
   | _, .list inner _ :: _ => fail (.unexpectedToken "(") inner

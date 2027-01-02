@@ -2172,7 +2172,7 @@ The references are the RFCs and drafts of spec 069. Each difference with a page 
 
 ## WebAssembly
 
-The reference is the source of the core specification in SpecTec, at the commit of the W3C draft of Dec 11 2026. Where it leaves a function to the document, the reference is the document's chapter on numerics at the same commit, `document/core/exec/numerics.rst`. Each difference here is a correction in `subprojects/wasm/spec-data/wasm/20261211/corrections.txt`, with the name in brackets: the reader reads the source as it is, byte for byte what the official tool reads, and the generated Lean is from the source and the document with these changes. The first one is in the binary format. The next sixteen are in the text format, and none of them changes what a module in the binary format means; the ten after them are in the chapter on numerics, and the last one is about the form that the official tool prints. V8 and JavaScriptCore have no parser of the text format. The two that there are, the reference interpreter of the same commit and SpiderMonkey's shell of 162.0.2, read the modules of each page on Dec 29 2026 and agree with what is here; where we found that they differ from each other, the page says so. The interpreter passes all 260 files of the core suite.
+The reference is the source of the core specification in SpecTec, at the commit of the W3C draft of Dec 11 2026. Where it leaves a function to the document, the reference is the document's chapter on numerics at the same commit, `document/core/exec/numerics.rst`. Each difference here is a correction in `subprojects/wasm/spec-data/wasm/20261211/corrections.txt`, with the name in brackets: the reader reads the source as it is, byte for byte what the official tool reads, and the generated Lean is from the source and the document with these changes. The first one is in the binary format. The next nineteen are in the text format, and none of them changes what a module in the binary format means; the ten after them are in the chapter on numerics, and the last one is about the form that the official tool prints. V8 and JavaScriptCore have no parser of the text format. The two that there are, the reference interpreter of the same commit and SpiderMonkey's shell of 162.0.2, read the modules of each page on Dec 29 2026 and agree with what is here; where we found that they differ from each other, the page says so. The interpreter passes all 260 files of the core suite.
 
 ### The functions of an element segment (`5.4-binary.modules.spectec`, lines 100 to 108)
 
@@ -2237,6 +2237,15 @@ The reference is the source of the core specification in SpecTec, at the commit 
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers this case, Dec 29 2026.
 - **Tests**: `Wasm.Test.Corrections.exponents_can_be_left_out`; `corrections_have_a_page_and_an_entry`.
 
+### A plus sign in front of an integer (`6.1-text.values.spectec`, lines 30 to 35)
+
+- **The reference**: a number with a sign is a signed one, so `(i32.const +4294967295)` has no derivation.
+- **Here** ([wasm-plus-signs](docs/spec-issues/wasm-plus-signs.md)): a plus sign can stand in front of every number that is allowed without one.
+- **Why**: both parsers read it so.
+- **Who does so**: the reference interpreter and SpiderMonkey 162.0.2, both asked on Jan 2 2027. V8 and JavaScriptCore have no parser of the text format.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md"; Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Wasm.Test.Corrections.plus_signs_change_nothing`, `Wasm.Test.Runs.signs_of_integers`; `corrections_have_a_page_and_an_entry`.
+
 ### What has no name has none (`6.1-text.values.spectec`)
 
 - **The reference**: nothing declares a type for the variables `id` and `field`. As SpecTec reads them, an identifier is one character or the empty string, and a context has the fields of exactly one type. `(module (func) (func $foo))` has no derivation.
@@ -2272,6 +2281,24 @@ The reference is the source of the core specification in SpecTec, at the commit 
 - **Who does so**: The core suite, the reference interpreter and SpiderMonkey 162.0.2. A function with a named local is read by SpiderMonkey, and refused by the interpreter and here.
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers this case, Dec 29 2026.
 - **Tests**: `Wasm.Test.Corrections.unknown_types_can_be_used`, `unknown_types_have_no_parameters`, `unknown_types_can_have_locals`, `named_locals_need_a_function_type`, `fields_of_unknown_types`; `corrections_have_a_page_and_an_entry`.
+
+### `(param)` declares no parameters (`6.2-text.types.spectec`, lines 88, 94 and 161 to 171; `6.3-text.instructions.spectec`, lines 56 to 60)
+
+- **The reference**: the grammars have the rules for abbreviations beside the others. Taken as one more rule each, they refuse `(type 0) (param)` where the type 0 has a parameter, and give `(block (param))` a function type.
+- **Here** ([wasm-empty-groups](docs/spec-issues/wasm-empty-groups.md)): a group without types stands for nothing, so the first is the type 0, and the block has no function type.
+- **Why**: the document says it: abbreviations are expanded “before applying the core grammar rules to construct the abstract syntax”.
+- **Who does so**: the reference interpreter in both (Jan 2 2027), and SpiderMonkey 162.0.2 in the block; it refuses the first, which is a row in `docs/disagreements.md`. V8 and JavaScriptCore have no parser of the text format.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". The text itself asks for it.
+- **Tests**: `Wasm.Test.Corrections.empty_groups_declare_nothing`, `Wasm.Test.Runs.empty_groups_are_nothing`, `Wasm.Test.Runs.type_uses_are_refused_for_a_reason`; `corrections_have_a_page_and_an_entry`.
+
+### Two parameters of one name where nothing can use them (`6.2-text.types.spectec`, lines 166 to 171)
+
+- **The reference**: the parameters of a type use have different names, also in an import and in a tag.
+- **Here** ([wasm-repeated-parameters](docs/spec-issues/wasm-repeated-parameters.md)): only those of a function with a body do.
+- **Why**: both parsers read it so, and the source itself takes such names in a function type, where nothing can use them either.
+- **Who does so**: the reference interpreter and SpiderMonkey 162.0.2, both asked on Jan 2 2027. V8 and JavaScriptCore have no parser of the text format.
+- **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md"; Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Wasm.Test.Corrections.parameters_can_have_one_name`, `Wasm.Test.Runs.type_uses_are_refused_for_a_reason`; `corrections_have_a_page_and_an_entry`.
 
 ### A block without a name counts for the labels (`6.3-text.instructions.spectec`, line 8)
 
@@ -2321,7 +2348,7 @@ The reference is the source of the core specification in SpecTec, at the commit 
 ### Exports, data and elements inside a declaration (`6.4-text.modules.spectec`, lines 167 to 250)
 
 - **The reference**: no grammar of a module leads to `(func (export "a"))`, `(memory (data "a"))` or `(table funcref (elem 0))`, as the source says itself of the exports; and one byte of data would need 16 pages.
-- **Here** ([wasm-inline-declarations](docs/spec-issues/wasm-inline-declarations.md)): such a declaration stands for several, which name what they declare by its index. An export comes before what it exports.
+- **Here** ([wasm-inline-declarations](docs/spec-issues/wasm-inline-declarations.md)): such a declaration stands for several, which name what they declare by its index. An export comes before what it exports. Functions inside of a table have the type of the table.
 - **Why**: the document has them, and most modules that people write.
 - **Who does so**: The core suite, the reference interpreter and SpiderMonkey 162.0.2, whose order of exports this is.
 - **Approval**: vjeux, Dec 28 2026, 08:49 Paris: "Thanks! Let's build what is live for these cases instead of the literal spec. Keep it in differences.md". Coordinator's decision that it covers this case, Dec 29 2026.
