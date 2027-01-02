@@ -1,5 +1,6 @@
+import Crypto.Curve.General
 import Node.Cpp.Memory
-import NodeHost.Openssl.CipherState
+import NodeHost.Openssl.CodeState
 import NodeHost.Openssl.Property
 import NodeHost.Openssl.SecureHeap
 
@@ -67,13 +68,48 @@ structure LibraryContext where
   threads : Nat := 0
 deriving Inhabited
 
+/-- A number of any size: a `BIGNUM`, with its sign, which zero can have too. -/
+structure BigNumber where
+  magnitude : Nat := 0
+  isNegative : Bool := false
+  /-- Whether its words are in the heap for secrets, if there is one, and where they are then. -/
+  isSecret : Bool := false
+  place : Ptr := .null
+  /-- For how many words it has room. -/
+  room : Nat := 0
+deriving Inhabited
+
+/-- A parameter that a builder will make (`OSSL_PARAM_BLD_DEF`): a number or a text, or zeros. -/
+structure Building where
+  name : Ptr
+  kind : UInt32
+  size : Nat
+  number : Ptr := .null
+  text : Ptr := .null
+  isSecret : Bool := false
+
 /-- What stands behind one of OpenSSL's pointers. -/
 inductive Item where
   /-- Nothing any more: the number is free for another one. -/
   | ended
   | hashing (own : Hashing)
   | ciphering (own : Ciphering)
+  | coding (own : Coding)
+  | derivation (own : Deriving)
   | context (own : LibraryContext)
+  | number (own : BigNumber)
+  /-- A `BN_CTX`. -/
+  | workspace
+  /-- A `BN_GENCB`: a function and what it gets. -/
+  | report (own : Option (Ptr × Ptr))
+  /-- An `OSSL_PARAM_BLD`, the last one first. -/
+  | builder (own : List Building)
+  /-- An `EC_GROUP`, by the place of its curve. -/
+  | curve (own : Nat)
+  /-- An `EC_POINT` of a curve. -/
+  | point (curve : Nat) (own : Crypto.Ec.Point)
+  /-- An `ECDSA_SIG`: two numbers, or null. -/
+  | signature (r s : Ptr)
 deriving Inhabited
 
 /-- What the library keeps in a process. -/

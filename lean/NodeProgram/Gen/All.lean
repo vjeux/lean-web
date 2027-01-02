@@ -948,7 +948,6 @@ import NodeProgram.Gen.DepsV8IncludeV8MaybeHeader3
 import NodeProgram.Gen.SrcCryptoCryptoEc3
 import NodeProgram.Gen.SrcCryptoCryptoRsa3
 import NodeProgram.Gen.SrcCryptoCryptoCommon
-import NodeProgram.Gen.LibrarySet3
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader5
 import NodeProgram.Gen.SrcCryptoCryptoDhHeader3
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader6
@@ -1034,6 +1033,7 @@ import NodeProgram.Gen.SrcCryptoCryptoKeys5
 import NodeProgram.Gen.SrcCryptoCryptoCipher3
 import NodeProgram.Gen.SrcCryptoCryptoX5092
 import NodeProgram.Gen.SrcCryptoCryptoTlsCertificates
+import NodeProgram.Gen.LibrarySet3
 import NodeProgram.Gen.SrcCryptoCryptoKeygenHeader2
 import NodeProgram.Gen.SrcCryptoCryptoHash2
 import NodeProgram.Gen.SrcCryptoCryptoHmac2
@@ -1138,8 +1138,8 @@ import NodeProgram.Gen.SrcCryptoCryptoUtilHeader11
 import NodeProgram.Gen.SrcCryptoCryptoChacha20Poly13052
 import NodeProgram.Gen.SrcCryptoCryptoCipher4
 import NodeProgram.Gen.SrcCryptoCryptoCommon2
-import NodeProgram.Gen.SrcCryptoCryptoPkcs122
 import NodeProgram.Gen.SrcCryptoCryptoContext4
+import NodeProgram.Gen.SrcCryptoCryptoPkcs122
 import NodeProgram.Gen.SrcCryptoCryptoDh3
 import NodeProgram.Gen.SrcCryptoCryptoDsa2
 import NodeProgram.Gen.SrcCryptoCryptoEc4
@@ -1410,6 +1410,8 @@ def never : Through where
   again_std_unique_ptr_Node_default_delete_operatorIs_239_3 _ _ := stop .forever
   again_std_unique_ptr_Node_default_delete_unique_ptr_221_2 _ _ := stop .forever
   byPointer_Int32_Bool _ _ := stop .forever
+  byPointer_Int32_Int32_Int32_Ptr_UInt64_Ptr_Ptr_Unit _ _ _ _ _ _ _ _ := stop .forever
+  byPointer_Int32_Int32_Ptr_Int32 _ _ _ _ := stop .forever
   byPointer_Int32_Ptr _ _ := stop .forever
   byPointer_Int32_Ptr_Int32 _ _ _ := stop .forever
   byPointer_Int32_Ptr_Int32_Int64_Int64 _ _ _ _ _ := stop .forever
@@ -1445,6 +1447,7 @@ def never : Through where
   byPointer_Ptr_Ptr_Int32_Int64_Int32 _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Int32_Int64_Ptr_Int32 _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Int32_Ptr_Int32 _ _ _ _ _ := stop .forever
+  byPointer_Ptr_Ptr_Int32_Ptr_Ptr _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Int32_Ptr_UInt32_Int64_Ptr_Int32 _ _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Int32_Ptr_Unit _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Int32_UInt32_UInt32_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
@@ -1460,15 +1463,19 @@ def never : Through where
   byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Int32 _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 _ _ _ _ _ _ := stop .forever
+  byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Int32 _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Unit _ _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Unit _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_UInt64_Ptr_Unit _ _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit _ _ _ _ _ _ := stop .forever
+  byPointer_Ptr_Ptr_Ptr_Ptr_UInt32_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_UInt64_Int32 _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_Ptr_Unit _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_UInt32 _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
+  byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_UInt32_UInt32 _ _ _ _ _ _ _ := stop .forever
+  byPointer_Ptr_Ptr_Ptr_UInt32_UInt32 _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_UInt32_UInt32_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_UInt64_UInt32_Ptr_Int32 _ _ _ _ _ _ _ := stop .forever
   byPointer_Ptr_Ptr_Ptr_UInt64_Unit _ _ _ _ _ := stop .forever
@@ -2210,6 +2217,8 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   again_std_unique_ptr_Node_default_delete_operatorIs_239_3 a0 a1 := called.again_std_unique_ptr_Node_default_delete_operatorIs_239_3 through.get a0 a1
   again_std_unique_ptr_Node_default_delete_unique_ptr_221_2 a0 a1 := called.again_std_unique_ptr_Node_default_delete_unique_ptr_221_2 through.get a0 a1
   byPointer_Int32_Bool a0 a1 := called.byPointer_Int32_Bool outside a0 a1
+  byPointer_Int32_Int32_Int32_Ptr_UInt64_Ptr_Ptr_Unit a0 a1 a2 a3 a4 a5 a6 a7 := called.byPointer_Int32_Int32_Int32_Ptr_UInt64_Ptr_Ptr_Unit outside a0 a1 a2 a3 a4 a5 a6 a7
+  byPointer_Int32_Int32_Ptr_Int32 a0 a1 a2 a3 := called.byPointer_Int32_Int32_Ptr_Int32 outside through.get a0 a1 a2 a3
   byPointer_Int32_Ptr a0 a1 := called.byPointer_Int32_Ptr outside a0 a1
   byPointer_Int32_Ptr_Int32 a0 a1 a2 := called.byPointer_Int32_Ptr_Int32 outside a0 a1 a2
   byPointer_Int32_Ptr_Int32_Int64_Int64 a0 a1 a2 a3 a4 := called.byPointer_Int32_Ptr_Int32_Int64_Int64 outside a0 a1 a2 a3 a4
@@ -2245,6 +2254,7 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   byPointer_Ptr_Ptr_Int32_Int64_Int32 a0 a1 a2 a3 a4 := called.byPointer_Ptr_Ptr_Int32_Int64_Int32 outside through.get a0 a1 a2 a3 a4
   byPointer_Ptr_Ptr_Int32_Int64_Ptr_Int32 a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_Ptr_Int32_Int64_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5
   byPointer_Ptr_Ptr_Int32_Ptr_Int32 a0 a1 a2 a3 a4 := called.byPointer_Ptr_Ptr_Int32_Ptr_Int32 outside through.get a0 a1 a2 a3 a4
+  byPointer_Ptr_Ptr_Int32_Ptr_Ptr a0 a1 a2 a3 a4 := called.byPointer_Ptr_Ptr_Int32_Ptr_Ptr outside a0 a1 a2 a3 a4
   byPointer_Ptr_Ptr_Int32_Ptr_UInt32_Int64_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 a7 := called.byPointer_Ptr_Ptr_Int32_Ptr_UInt32_Int64_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6 a7
   byPointer_Ptr_Ptr_Int32_Ptr_Unit a0 a1 a2 a3 a4 := called.byPointer_Ptr_Ptr_Int32_Ptr_Unit outside through.get a0 a1 a2 a3 a4
   byPointer_Ptr_Ptr_Int32_UInt32_UInt32_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Int32_UInt32_UInt32_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
@@ -2260,15 +2270,19 @@ def decided (outside : Outside) (through : Thunk Through) : Through where
   byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Int32 a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Int32 outside through.get a0 a1 a2 a3 a4 a5
   byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5
+  byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Unit a0 a1 a2 a3 a4 a5 a6 a7 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Unit outside through.get a0 a1 a2 a3 a4 a5 a6 a7
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Unit a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Unit outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_UInt64_Ptr_Unit a0 a1 a2 a3 a4 a5 a6 a7 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_UInt64_Ptr_Unit outside through.get a0 a1 a2 a3 a4 a5 a6 a7
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit outside through.get a0 a1 a2 a3 a4 a5
+  byPointer_Ptr_Ptr_Ptr_Ptr_UInt32_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_Ptr_UInt32_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr_Ptr_UInt64_Int32 a0 a1 a2 a3 a4 a5 := called.byPointer_Ptr_Ptr_Ptr_Ptr_UInt64_Int32 outside a0 a1 a2 a3 a4 a5
   byPointer_Ptr_Ptr_Ptr_Ptr_Unit a0 a1 a2 a3 a4 := called.byPointer_Ptr_Ptr_Ptr_Ptr_Unit outside through.get a0 a1 a2 a3 a4
   byPointer_Ptr_Ptr_Ptr_UInt32 a0 a1 a2 a3 := called.byPointer_Ptr_Ptr_Ptr_UInt32 outside through.get a0 a1 a2 a3
   byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
+  byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_UInt32_UInt32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_UInt32_UInt32 outside through.get a0 a1 a2 a3 a4 a5 a6
+  byPointer_Ptr_Ptr_Ptr_UInt32_UInt32 a0 a1 a2 a3 a4 := called.byPointer_Ptr_Ptr_Ptr_UInt32_UInt32 outside through.get a0 a1 a2 a3 a4
   byPointer_Ptr_Ptr_Ptr_UInt32_UInt32_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_UInt32_UInt32_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr_UInt64_UInt32_Ptr_Int32 a0 a1 a2 a3 a4 a5 a6 := called.byPointer_Ptr_Ptr_Ptr_UInt64_UInt32_Ptr_Int32 outside through.get a0 a1 a2 a3 a4 a5 a6
   byPointer_Ptr_Ptr_Ptr_UInt64_Unit a0 a1 a2 a3 a4 := called.byPointer_Ptr_Ptr_Ptr_UInt64_Unit outside through.get a0 a1 a2 a3 a4

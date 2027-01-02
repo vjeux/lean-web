@@ -28,6 +28,8 @@ structure Asked where
   control : (f bio : Ptr) → Int32 → Int64 → Ptr → M Int64
   /-- Who asks for a password: where it goes, how many bytes there is room for, whether it is for writing, and what the caller has given (`PEM_read_bio_PrivateKey(3)`, `pem_password_cb`). -/
   password : (f to_ : Ptr) → Int32 → Int32 → (data : Ptr) → M Int32
+  /-- Who hears how far the search for a prime is, and says whether to go on (`BN_GENCB_set(3)`). -/
+  progress : (f : Ptr) → Int32 → Int32 → (report : Ptr) → M Int32
   /-- `platform->GetForegroundTaskRunner(isolate)` of V8: a `std::shared_ptr` at the first place. -/
   taskRunner : (result platform isolate : Ptr) → M Unit
 
@@ -43,6 +45,7 @@ def Asked.all (own : {α : Type} → M α) : Asked where
   bytes _ _ _ _ := own
   control _ _ _ _ _ := own
   password _ _ _ _ _ := own
+  progress _ _ _ _ := own
   taskRunner _ _ _ := own
 
 /-- The same functions of somebody who is there only once one is called. -/
@@ -57,6 +60,7 @@ def Asked.later (own : Thunk Asked) : Asked where
   bytes f bio data n σ := own.get.bytes f bio data n σ
   control f bio command n place σ := own.get.control f bio command n place σ
   password f to_ n isForWriting data σ := own.get.password f to_ n isForWriting data σ
+  progress f a b report σ := own.get.progress f a b report σ
   taskRunner result platform isolate σ := own.get.taskRunner result platform isolate σ
 
 end NodeHost

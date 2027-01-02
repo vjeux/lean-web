@@ -628,6 +628,8 @@ def cpp (there : GivenCpp) : NodeProgram.Gen.OutsideCpp where
 
 def given : NodeProgram.Gen.OutsideGiven where
   byPointer_Int32_Bool := fun _ _ => missing "a function that others gave"
+  byPointer_Int32_Int32_Int32_Ptr_UInt64_Ptr_Ptr_Unit := fun _ _ _ _ _ _ _ _ => missing "a function that others gave"
+  byPointer_Int32_Int32_Ptr_Int32 := fun _ _ _ _ => missing "a function that others gave"
   byPointer_Int32_Ptr := fun _ _ => missing "a function that others gave"
   byPointer_Int32_Ptr_Int32 := fun _ _ _ => missing "a function that others gave"
   byPointer_Int32_Ptr_Int32_Int64_Int64 := fun _ _ _ _ _ => missing "a function that others gave"
@@ -663,6 +665,7 @@ def given : NodeProgram.Gen.OutsideGiven where
   byPointer_Ptr_Ptr_Int32_Int64_Int32 := fun _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Int32_Int64_Ptr_Int32 := fun _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Int32_Ptr_Int32 := fun _ _ _ _ _ => missing "a function that others gave"
+  byPointer_Ptr_Ptr_Int32_Ptr_Ptr := fun _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Int32_Ptr_UInt32_Int64_Ptr_Int32 := fun _ _ _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Int32_Ptr_Unit := fun _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Int32_UInt32_UInt32_Ptr_Int32 := fun _ _ _ _ _ _ _ => missing "a function that others gave"
@@ -678,15 +681,19 @@ def given : NodeProgram.Gen.OutsideGiven where
   byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Int32 := fun _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Int32 := fun _ _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 := fun _ _ _ _ _ _ => missing "a function that others gave"
+  byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Int32 := fun _ _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Unit := fun _ _ _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Int32 := fun _ _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Unit := fun _ _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_UInt64_Ptr_Unit := fun _ _ _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit := fun _ _ _ _ _ _ => missing "a function that others gave"
+  byPointer_Ptr_Ptr_Ptr_Ptr_UInt32_Ptr_Int32 := fun _ _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_Ptr_UInt64_Int32 := fun _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_Ptr_Unit := fun _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_UInt32 := fun _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_Ptr_Int32 := fun _ _ _ _ _ _ _ => missing "a function that others gave"
+  byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_UInt32_UInt32 := fun _ _ _ _ _ _ _ => missing "a function that others gave"
+  byPointer_Ptr_Ptr_Ptr_UInt32_UInt32 := fun _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_UInt32_UInt32_Ptr_Int32 := fun _ _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_UInt64_UInt32_Ptr_Int32 := fun _ _ _ _ _ _ _ => missing "a function that others gave"
   byPointer_Ptr_Ptr_Ptr_UInt64_Unit := fun _ _ _ _ _ => missing "a function that others gave"
@@ -976,6 +983,54 @@ structure GivenOpenssl where
   BIO_set_init : Ptr → Int32 → M Unit
   BIO_set_shutdown : Ptr → Int32 → M Unit
   BIO_write : Ptr → Ptr → Int32 → M Int32
+  BN_CTX_free : Ptr → M Unit
+  BN_CTX_new : M Ptr
+  BN_GENCB_free : Ptr → M Unit
+  BN_GENCB_get_arg : Ptr → M Ptr
+  BN_GENCB_new : M Ptr
+  BN_GENCB_set : Ptr → Ptr → Ptr → M Unit
+  BN_add_word : Ptr → UInt64 → M Int32
+  BN_bin2bn : Ptr → Int32 → Ptr → M Ptr
+  BN_bn2binpad : Ptr → Ptr → Int32 → M Int32
+  BN_bn2hex : Ptr → M Ptr
+  BN_check_prime : Ptr → Ptr → Ptr → M Int32
+  BN_clear_free : Ptr → M Unit
+  BN_cmp : Ptr → Ptr → M Int32
+  BN_copy : Ptr → Ptr → M Ptr
+  BN_div : Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  BN_dup : Ptr → M Ptr
+  BN_free : Ptr → M Unit
+  BN_generate_prime_ex : Ptr → Int32 → Int32 → Ptr → Ptr → Ptr → M Int32
+  BN_get_rfc2409_prime_1024 : Ptr → M Ptr
+  BN_get_rfc2409_prime_768 : Ptr → M Ptr
+  BN_get_rfc3526_prime_1536 : Ptr → M Ptr
+  BN_get_rfc3526_prime_2048 : Ptr → M Ptr
+  BN_get_rfc3526_prime_3072 : Ptr → M Ptr
+  BN_get_rfc3526_prime_4096 : Ptr → M Ptr
+  BN_get_rfc3526_prime_6144 : Ptr → M Ptr
+  BN_get_rfc3526_prime_8192 : Ptr → M Ptr
+  BN_get_word : Ptr → M UInt64
+  BN_is_negative : Ptr → M Int32
+  BN_is_odd : Ptr → M Int32
+  BN_is_one : Ptr → M Int32
+  BN_is_zero : Ptr → M Int32
+  BN_lshift : Ptr → Ptr → Int32 → M Int32
+  BN_mod_exp : Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  BN_mod_exp_mont_consttime : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  BN_mul : Ptr → Ptr → Ptr → Ptr → M Int32
+  BN_native2bn : Ptr → Int32 → Ptr → M Ptr
+  BN_new : M Ptr
+  BN_num_bits : Ptr → M Int32
+  BN_print : Ptr → Ptr → M Int32
+  BN_priv_rand : Ptr → Int32 → Int32 → Int32 → M Int32
+  BN_priv_rand_range : Ptr → Ptr → M Int32
+  BN_rshift1 : Ptr → Ptr → M Int32
+  BN_secure_new : M Ptr
+  BN_set_word : Ptr → UInt64 → M Int32
+  BN_sub : Ptr → Ptr → Ptr → M Int32
+  BN_sub_word : Ptr → UInt64 → M Int32
+  BN_ucmp : Ptr → Ptr → M Int32
+  BN_value_one : M Ptr
   CRYPTO_clear_free : Ptr → UInt64 → Ptr → Int32 → M Unit
   CRYPTO_free : Ptr → Ptr → Int32 → M Unit
   CRYPTO_malloc : UInt64 → Ptr → Int32 → M Ptr
@@ -989,6 +1044,31 @@ structure GivenOpenssl where
   CRYPTO_secure_used : M UInt64
   CRYPTO_secure_zalloc : UInt64 → Ptr → Int32 → M Ptr
   CRYPTO_zalloc : UInt64 → Ptr → Int32 → M Ptr
+  ECDSA_SIG_free : Ptr → M Unit
+  ECDSA_SIG_get0 : Ptr → Ptr → Ptr → M Unit
+  ECDSA_SIG_new : M Ptr
+  ECDSA_SIG_set0 : Ptr → Ptr → Ptr → M Int32
+  EC_GROUP_dup : Ptr → M Ptr
+  EC_GROUP_free : Ptr → M Unit
+  EC_GROUP_get_asn1_flag : Ptr → M Int32
+  EC_GROUP_get_curve_name : Ptr → M Int32
+  EC_GROUP_get_degree : Ptr → M Int32
+  EC_GROUP_get_order : Ptr → Ptr → Ptr → M Int32
+  EC_GROUP_new_by_curve_name : Int32 → M Ptr
+  EC_GROUP_order_bits : Ptr → M Int32
+  EC_POINT_cmp : Ptr → Ptr → Ptr → Ptr → M Int32
+  EC_POINT_dup : Ptr → Ptr → M Ptr
+  EC_POINT_free : Ptr → M Unit
+  EC_POINT_get_affine_coordinates : Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  EC_POINT_is_on_curve : Ptr → Ptr → Ptr → M Int32
+  EC_POINT_mul : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  EC_POINT_new : Ptr → M Ptr
+  EC_POINT_oct2point : Ptr → Ptr → Ptr → UInt64 → Ptr → M Int32
+  EC_POINT_point2buf : Ptr → Ptr → UInt32 → Ptr → Ptr → M UInt64
+  EC_POINT_point2oct : Ptr → Ptr → UInt32 → Ptr → UInt64 → Ptr → M UInt64
+  EC_curve_nid2nist : Int32 → M Ptr
+  EC_curve_nist2nid : Ptr → M Int32
+  EC_get_builtin_curves : Ptr → UInt64 → M UInt64
   ENGINE_load_builtin_engines : M Unit
   ENGINE_register_all_complete : M Int32
   ERR_GET_LIB : UInt64 → M Int32
@@ -1044,6 +1124,27 @@ structure GivenOpenssl where
   EVP_DigestInit_ex : Ptr → Ptr → Ptr → M Int32
   EVP_DigestUpdate : Ptr → Ptr → UInt64 → M Int32
   EVP_EncryptInit_ex : Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
+  EVP_KDF_CTX_free : Ptr → M Unit
+  EVP_KDF_CTX_new : Ptr → M Ptr
+  EVP_KDF_derive : Ptr → Ptr → UInt64 → Ptr → M Int32
+  EVP_KDF_fetch : Ptr → Ptr → Ptr → M Ptr
+  EVP_KDF_free : Ptr → M Unit
+  EVP_MAC_CTX_dup : Ptr → M Ptr
+  EVP_MAC_CTX_free : Ptr → M Unit
+  EVP_MAC_CTX_get_mac_size : Ptr → M UInt64
+  EVP_MAC_CTX_new : Ptr → M Ptr
+  EVP_MAC_CTX_set_params : Ptr → Ptr → M Int32
+  EVP_MAC_CTX_settable_params : Ptr → M Ptr
+  EVP_MAC_do_all_provided : Ptr → Ptr → Ptr → M Unit
+  EVP_MAC_fetch : Ptr → Ptr → Ptr → M Ptr
+  EVP_MAC_final : Ptr → Ptr → Ptr → UInt64 → M Int32
+  EVP_MAC_free : Ptr → M Unit
+  EVP_MAC_get0_name : Ptr → M Ptr
+  EVP_MAC_get0_provider : Ptr → M Ptr
+  EVP_MAC_init : Ptr → Ptr → UInt64 → Ptr → M Int32
+  EVP_MAC_is_a : Ptr → Ptr → M Int32
+  EVP_MAC_names_do_all : Ptr → Ptr → Ptr → M Int32
+  EVP_MAC_update : Ptr → Ptr → UInt64 → M Int32
   EVP_MD_CTX_copy : Ptr → Ptr → M Int32
   EVP_MD_CTX_free : Ptr → M Unit
   EVP_MD_CTX_get0_md : Ptr → M Ptr
@@ -1099,6 +1200,13 @@ structure GivenOpenssl where
   OSSL_INDICATOR_set_callback : Ptr → Ptr → M Unit
   OSSL_LIB_CTX_free : Ptr → M Unit
   OSSL_LIB_CTX_new : M Ptr
+  OSSL_PARAM_BLD_free : Ptr → M Unit
+  OSSL_PARAM_BLD_new : M Ptr
+  OSSL_PARAM_BLD_push_BN : Ptr → Ptr → Ptr → M Int32
+  OSSL_PARAM_BLD_push_octet_string : Ptr → Ptr → Ptr → UInt64 → M Int32
+  OSSL_PARAM_BLD_push_utf8_string : Ptr → Ptr → Ptr → UInt64 → M Int32
+  OSSL_PARAM_BLD_to_param : Ptr → M Ptr
+  OSSL_PARAM_construct_BN : Ptr → Ptr → Ptr → UInt64 → M Unit
   OSSL_PARAM_construct_end : Ptr → M Unit
   OSSL_PARAM_construct_int : Ptr → Ptr → Ptr → M Unit
   OSSL_PARAM_construct_octet_string : Ptr → Ptr → Ptr → UInt64 → M Unit
@@ -1106,11 +1214,13 @@ structure GivenOpenssl where
   OSSL_PARAM_construct_uint32 : Ptr → Ptr → Ptr → M Unit
   OSSL_PARAM_construct_uint64 : Ptr → Ptr → Ptr → M Unit
   OSSL_PARAM_construct_utf8_string : Ptr → Ptr → Ptr → UInt64 → M Unit
+  OSSL_PARAM_free : Ptr → M Unit
   OSSL_PARAM_locate_const : Ptr → Ptr → M Ptr
   OSSL_PARAM_modified : Ptr → M Int32
   OSSL_PROVIDER_add_conf_parameter : Ptr → Ptr → Ptr → M Int32
   OSSL_PROVIDER_available : Ptr → Ptr → M Int32
   OSSL_PROVIDER_do_all : Ptr → Ptr → Ptr → M Int32
+  OSSL_set_max_threads : Ptr → UInt64 → M Int32
   OpenSSL_version : Int32 → M Ptr
   RAND_bytes_ex : Ptr → Ptr → UInt64 → UInt32 → M Int32
   RAND_poll : M Int32
@@ -1191,54 +1301,54 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   BIO_set_init := there.BIO_set_init
   BIO_set_shutdown := there.BIO_set_shutdown
   BIO_write := there.BIO_write
-  BN_CTX_free := fun _ => missing "BN_CTX_free"
-  BN_CTX_new := missing "BN_CTX_new"
-  BN_GENCB_free := fun _ => missing "BN_GENCB_free"
-  BN_GENCB_get_arg := fun _ => missing "BN_GENCB_get_arg"
-  BN_GENCB_new := missing "BN_GENCB_new"
-  BN_GENCB_set := fun _ _ _ => missing "BN_GENCB_set"
-  BN_add_word := fun _ _ => missing "BN_add_word"
-  BN_bin2bn := fun _ _ _ => missing "BN_bin2bn"
-  BN_bn2binpad := fun _ _ _ => missing "BN_bn2binpad"
-  BN_bn2hex := fun _ => missing "BN_bn2hex"
-  BN_check_prime := fun _ _ _ => missing "BN_check_prime"
-  BN_clear_free := fun _ => missing "BN_clear_free"
-  BN_cmp := fun _ _ => missing "BN_cmp"
-  BN_copy := fun _ _ => missing "BN_copy"
-  BN_div := fun _ _ _ _ _ => missing "BN_div"
-  BN_dup := fun _ => missing "BN_dup"
-  BN_free := fun _ => missing "BN_free"
-  BN_generate_prime_ex := fun _ _ _ _ _ _ => missing "BN_generate_prime_ex"
-  BN_get_rfc2409_prime_1024 := fun _ => missing "BN_get_rfc2409_prime_1024"
-  BN_get_rfc2409_prime_768 := fun _ => missing "BN_get_rfc2409_prime_768"
-  BN_get_rfc3526_prime_1536 := fun _ => missing "BN_get_rfc3526_prime_1536"
-  BN_get_rfc3526_prime_2048 := fun _ => missing "BN_get_rfc3526_prime_2048"
-  BN_get_rfc3526_prime_3072 := fun _ => missing "BN_get_rfc3526_prime_3072"
-  BN_get_rfc3526_prime_4096 := fun _ => missing "BN_get_rfc3526_prime_4096"
-  BN_get_rfc3526_prime_6144 := fun _ => missing "BN_get_rfc3526_prime_6144"
-  BN_get_rfc3526_prime_8192 := fun _ => missing "BN_get_rfc3526_prime_8192"
-  BN_get_word := fun _ => missing "BN_get_word"
-  BN_is_negative := fun _ => missing "BN_is_negative"
-  BN_is_odd := fun _ => missing "BN_is_odd"
-  BN_is_one := fun _ => missing "BN_is_one"
-  BN_is_zero := fun _ => missing "BN_is_zero"
-  BN_lshift := fun _ _ _ => missing "BN_lshift"
-  BN_mod_exp := fun _ _ _ _ _ => missing "BN_mod_exp"
-  BN_mod_exp_mont_consttime := fun _ _ _ _ _ _ => missing "BN_mod_exp_mont_consttime"
-  BN_mul := fun _ _ _ _ => missing "BN_mul"
-  BN_native2bn := fun _ _ _ => missing "BN_native2bn"
-  BN_new := missing "BN_new"
-  BN_num_bits := fun _ => missing "BN_num_bits"
-  BN_print := fun _ _ => missing "BN_print"
-  BN_priv_rand := fun _ _ _ _ => missing "BN_priv_rand"
-  BN_priv_rand_range := fun _ _ => missing "BN_priv_rand_range"
-  BN_rshift1 := fun _ _ => missing "BN_rshift1"
-  BN_secure_new := missing "BN_secure_new"
-  BN_set_word := fun _ _ => missing "BN_set_word"
-  BN_sub := fun _ _ _ => missing "BN_sub"
-  BN_sub_word := fun _ _ => missing "BN_sub_word"
-  BN_ucmp := fun _ _ => missing "BN_ucmp"
-  BN_value_one := missing "BN_value_one"
+  BN_CTX_free := there.BN_CTX_free
+  BN_CTX_new := there.BN_CTX_new
+  BN_GENCB_free := there.BN_GENCB_free
+  BN_GENCB_get_arg := there.BN_GENCB_get_arg
+  BN_GENCB_new := there.BN_GENCB_new
+  BN_GENCB_set := there.BN_GENCB_set
+  BN_add_word := there.BN_add_word
+  BN_bin2bn := there.BN_bin2bn
+  BN_bn2binpad := there.BN_bn2binpad
+  BN_bn2hex := there.BN_bn2hex
+  BN_check_prime := there.BN_check_prime
+  BN_clear_free := there.BN_clear_free
+  BN_cmp := there.BN_cmp
+  BN_copy := there.BN_copy
+  BN_div := there.BN_div
+  BN_dup := there.BN_dup
+  BN_free := there.BN_free
+  BN_generate_prime_ex := there.BN_generate_prime_ex
+  BN_get_rfc2409_prime_1024 := there.BN_get_rfc2409_prime_1024
+  BN_get_rfc2409_prime_768 := there.BN_get_rfc2409_prime_768
+  BN_get_rfc3526_prime_1536 := there.BN_get_rfc3526_prime_1536
+  BN_get_rfc3526_prime_2048 := there.BN_get_rfc3526_prime_2048
+  BN_get_rfc3526_prime_3072 := there.BN_get_rfc3526_prime_3072
+  BN_get_rfc3526_prime_4096 := there.BN_get_rfc3526_prime_4096
+  BN_get_rfc3526_prime_6144 := there.BN_get_rfc3526_prime_6144
+  BN_get_rfc3526_prime_8192 := there.BN_get_rfc3526_prime_8192
+  BN_get_word := there.BN_get_word
+  BN_is_negative := there.BN_is_negative
+  BN_is_odd := there.BN_is_odd
+  BN_is_one := there.BN_is_one
+  BN_is_zero := there.BN_is_zero
+  BN_lshift := there.BN_lshift
+  BN_mod_exp := there.BN_mod_exp
+  BN_mod_exp_mont_consttime := there.BN_mod_exp_mont_consttime
+  BN_mul := there.BN_mul
+  BN_native2bn := there.BN_native2bn
+  BN_new := there.BN_new
+  BN_num_bits := there.BN_num_bits
+  BN_print := there.BN_print
+  BN_priv_rand := there.BN_priv_rand
+  BN_priv_rand_range := there.BN_priv_rand_range
+  BN_rshift1 := there.BN_rshift1
+  BN_secure_new := there.BN_secure_new
+  BN_set_word := there.BN_set_word
+  BN_sub := there.BN_sub
+  BN_sub_word := there.BN_sub_word
+  BN_ucmp := there.BN_ucmp
+  BN_value_one := there.BN_value_one
   CRYPTO_clear_free := there.CRYPTO_clear_free
   CRYPTO_free := there.CRYPTO_free
   CRYPTO_malloc := there.CRYPTO_malloc
@@ -1252,31 +1362,31 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   CRYPTO_secure_used := there.CRYPTO_secure_used
   CRYPTO_secure_zalloc := there.CRYPTO_secure_zalloc
   CRYPTO_zalloc := there.CRYPTO_zalloc
-  ECDSA_SIG_free := fun _ => missing "ECDSA_SIG_free"
-  ECDSA_SIG_get0 := fun _ _ _ => missing "ECDSA_SIG_get0"
-  ECDSA_SIG_new := missing "ECDSA_SIG_new"
-  ECDSA_SIG_set0 := fun _ _ _ => missing "ECDSA_SIG_set0"
-  EC_GROUP_dup := fun _ => missing "EC_GROUP_dup"
-  EC_GROUP_free := fun _ => missing "EC_GROUP_free"
-  EC_GROUP_get_asn1_flag := fun _ => missing "EC_GROUP_get_asn1_flag"
-  EC_GROUP_get_curve_name := fun _ => missing "EC_GROUP_get_curve_name"
-  EC_GROUP_get_degree := fun _ => missing "EC_GROUP_get_degree"
-  EC_GROUP_get_order := fun _ _ _ => missing "EC_GROUP_get_order"
-  EC_GROUP_new_by_curve_name := fun _ => missing "EC_GROUP_new_by_curve_name"
-  EC_GROUP_order_bits := fun _ => missing "EC_GROUP_order_bits"
-  EC_POINT_cmp := fun _ _ _ _ => missing "EC_POINT_cmp"
-  EC_POINT_dup := fun _ _ => missing "EC_POINT_dup"
-  EC_POINT_free := fun _ => missing "EC_POINT_free"
-  EC_POINT_get_affine_coordinates := fun _ _ _ _ _ => missing "EC_POINT_get_affine_coordinates"
-  EC_POINT_is_on_curve := fun _ _ _ => missing "EC_POINT_is_on_curve"
-  EC_POINT_mul := fun _ _ _ _ _ _ => missing "EC_POINT_mul"
-  EC_POINT_new := fun _ => missing "EC_POINT_new"
-  EC_POINT_oct2point := fun _ _ _ _ _ => missing "EC_POINT_oct2point"
-  EC_POINT_point2buf := fun _ _ _ _ _ => missing "EC_POINT_point2buf"
-  EC_POINT_point2oct := fun _ _ _ _ _ _ => missing "EC_POINT_point2oct"
-  EC_curve_nid2nist := fun _ => missing "EC_curve_nid2nist"
-  EC_curve_nist2nid := fun _ => missing "EC_curve_nist2nid"
-  EC_get_builtin_curves := fun _ _ => missing "EC_get_builtin_curves"
+  ECDSA_SIG_free := there.ECDSA_SIG_free
+  ECDSA_SIG_get0 := there.ECDSA_SIG_get0
+  ECDSA_SIG_new := there.ECDSA_SIG_new
+  ECDSA_SIG_set0 := there.ECDSA_SIG_set0
+  EC_GROUP_dup := there.EC_GROUP_dup
+  EC_GROUP_free := there.EC_GROUP_free
+  EC_GROUP_get_asn1_flag := there.EC_GROUP_get_asn1_flag
+  EC_GROUP_get_curve_name := there.EC_GROUP_get_curve_name
+  EC_GROUP_get_degree := there.EC_GROUP_get_degree
+  EC_GROUP_get_order := there.EC_GROUP_get_order
+  EC_GROUP_new_by_curve_name := there.EC_GROUP_new_by_curve_name
+  EC_GROUP_order_bits := there.EC_GROUP_order_bits
+  EC_POINT_cmp := there.EC_POINT_cmp
+  EC_POINT_dup := there.EC_POINT_dup
+  EC_POINT_free := there.EC_POINT_free
+  EC_POINT_get_affine_coordinates := there.EC_POINT_get_affine_coordinates
+  EC_POINT_is_on_curve := there.EC_POINT_is_on_curve
+  EC_POINT_mul := there.EC_POINT_mul
+  EC_POINT_new := there.EC_POINT_new
+  EC_POINT_oct2point := there.EC_POINT_oct2point
+  EC_POINT_point2buf := there.EC_POINT_point2buf
+  EC_POINT_point2oct := there.EC_POINT_point2oct
+  EC_curve_nid2nist := there.EC_curve_nid2nist
+  EC_curve_nist2nid := there.EC_curve_nist2nid
+  EC_get_builtin_curves := there.EC_get_builtin_curves
   ENGINE_by_id := fun _ => missing "ENGINE_by_id"
   ENGINE_ctrl_cmd_string := fun _ _ _ _ => missing "ENGINE_ctrl_cmd_string"
   ENGINE_finish := fun _ => missing "ENGINE_finish"
@@ -1347,27 +1457,27 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   EVP_DigestVerifyInit := fun _ _ _ _ _ => missing "EVP_DigestVerifyInit"
   EVP_DigestVerifyInit_ex := fun _ _ _ _ _ _ _ => missing "EVP_DigestVerifyInit_ex"
   EVP_EncryptInit_ex := there.EVP_EncryptInit_ex
-  EVP_KDF_CTX_free := fun _ => missing "EVP_KDF_CTX_free"
-  EVP_KDF_CTX_new := fun _ => missing "EVP_KDF_CTX_new"
-  EVP_KDF_derive := fun _ _ _ _ => missing "EVP_KDF_derive"
-  EVP_KDF_fetch := fun _ _ _ => missing "EVP_KDF_fetch"
-  EVP_KDF_free := fun _ => missing "EVP_KDF_free"
-  EVP_MAC_CTX_dup := fun _ => missing "EVP_MAC_CTX_dup"
-  EVP_MAC_CTX_free := fun _ => missing "EVP_MAC_CTX_free"
-  EVP_MAC_CTX_get_mac_size := fun _ => missing "EVP_MAC_CTX_get_mac_size"
-  EVP_MAC_CTX_new := fun _ => missing "EVP_MAC_CTX_new"
-  EVP_MAC_CTX_set_params := fun _ _ => missing "EVP_MAC_CTX_set_params"
-  EVP_MAC_CTX_settable_params := fun _ => missing "EVP_MAC_CTX_settable_params"
-  EVP_MAC_do_all_provided := fun _ _ _ => missing "EVP_MAC_do_all_provided"
-  EVP_MAC_fetch := fun _ _ _ => missing "EVP_MAC_fetch"
-  EVP_MAC_final := fun _ _ _ _ => missing "EVP_MAC_final"
-  EVP_MAC_free := fun _ => missing "EVP_MAC_free"
-  EVP_MAC_get0_name := fun _ => missing "EVP_MAC_get0_name"
-  EVP_MAC_get0_provider := fun _ => missing "EVP_MAC_get0_provider"
-  EVP_MAC_init := fun _ _ _ _ => missing "EVP_MAC_init"
-  EVP_MAC_is_a := fun _ _ => missing "EVP_MAC_is_a"
-  EVP_MAC_names_do_all := fun _ _ _ => missing "EVP_MAC_names_do_all"
-  EVP_MAC_update := fun _ _ _ => missing "EVP_MAC_update"
+  EVP_KDF_CTX_free := there.EVP_KDF_CTX_free
+  EVP_KDF_CTX_new := there.EVP_KDF_CTX_new
+  EVP_KDF_derive := there.EVP_KDF_derive
+  EVP_KDF_fetch := there.EVP_KDF_fetch
+  EVP_KDF_free := there.EVP_KDF_free
+  EVP_MAC_CTX_dup := there.EVP_MAC_CTX_dup
+  EVP_MAC_CTX_free := there.EVP_MAC_CTX_free
+  EVP_MAC_CTX_get_mac_size := there.EVP_MAC_CTX_get_mac_size
+  EVP_MAC_CTX_new := there.EVP_MAC_CTX_new
+  EVP_MAC_CTX_set_params := there.EVP_MAC_CTX_set_params
+  EVP_MAC_CTX_settable_params := there.EVP_MAC_CTX_settable_params
+  EVP_MAC_do_all_provided := there.EVP_MAC_do_all_provided
+  EVP_MAC_fetch := there.EVP_MAC_fetch
+  EVP_MAC_final := there.EVP_MAC_final
+  EVP_MAC_free := there.EVP_MAC_free
+  EVP_MAC_get0_name := there.EVP_MAC_get0_name
+  EVP_MAC_get0_provider := there.EVP_MAC_get0_provider
+  EVP_MAC_init := there.EVP_MAC_init
+  EVP_MAC_is_a := there.EVP_MAC_is_a
+  EVP_MAC_names_do_all := there.EVP_MAC_names_do_all
+  EVP_MAC_update := there.EVP_MAC_update
   EVP_MD_CTX_copy := there.EVP_MD_CTX_copy
   EVP_MD_CTX_free := there.EVP_MD_CTX_free
   EVP_MD_CTX_get0_md := there.EVP_MD_CTX_get0_md
@@ -1521,13 +1631,13 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   OSSL_INDICATOR_set_callback := there.OSSL_INDICATOR_set_callback
   OSSL_LIB_CTX_free := there.OSSL_LIB_CTX_free
   OSSL_LIB_CTX_new := there.OSSL_LIB_CTX_new
-  OSSL_PARAM_BLD_free := fun _ => missing "OSSL_PARAM_BLD_free"
-  OSSL_PARAM_BLD_new := missing "OSSL_PARAM_BLD_new"
-  OSSL_PARAM_BLD_push_BN := fun _ _ _ => missing "OSSL_PARAM_BLD_push_BN"
-  OSSL_PARAM_BLD_push_octet_string := fun _ _ _ _ => missing "OSSL_PARAM_BLD_push_octet_string"
-  OSSL_PARAM_BLD_push_utf8_string := fun _ _ _ _ => missing "OSSL_PARAM_BLD_push_utf8_string"
-  OSSL_PARAM_BLD_to_param := fun _ => missing "OSSL_PARAM_BLD_to_param"
-  OSSL_PARAM_construct_BN := fun _ _ _ _ => missing "OSSL_PARAM_construct_BN"
+  OSSL_PARAM_BLD_free := there.OSSL_PARAM_BLD_free
+  OSSL_PARAM_BLD_new := there.OSSL_PARAM_BLD_new
+  OSSL_PARAM_BLD_push_BN := there.OSSL_PARAM_BLD_push_BN
+  OSSL_PARAM_BLD_push_octet_string := there.OSSL_PARAM_BLD_push_octet_string
+  OSSL_PARAM_BLD_push_utf8_string := there.OSSL_PARAM_BLD_push_utf8_string
+  OSSL_PARAM_BLD_to_param := there.OSSL_PARAM_BLD_to_param
+  OSSL_PARAM_construct_BN := there.OSSL_PARAM_construct_BN
   OSSL_PARAM_construct_end := there.OSSL_PARAM_construct_end
   OSSL_PARAM_construct_int := there.OSSL_PARAM_construct_int
   OSSL_PARAM_construct_octet_string := there.OSSL_PARAM_construct_octet_string
@@ -1535,7 +1645,7 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   OSSL_PARAM_construct_uint32 := there.OSSL_PARAM_construct_uint32
   OSSL_PARAM_construct_uint64 := there.OSSL_PARAM_construct_uint64
   OSSL_PARAM_construct_utf8_string := there.OSSL_PARAM_construct_utf8_string
-  OSSL_PARAM_free := fun _ => missing "OSSL_PARAM_free"
+  OSSL_PARAM_free := there.OSSL_PARAM_free
   OSSL_PARAM_locate_const := there.OSSL_PARAM_locate_const
   OSSL_PARAM_modified := there.OSSL_PARAM_modified
   OSSL_PROVIDER_add_conf_parameter := there.OSSL_PROVIDER_add_conf_parameter
@@ -1554,7 +1664,7 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   OSSL_STORE_load := fun _ => missing "OSSL_STORE_load"
   OSSL_STORE_open_ex := fun _ _ _ _ _ _ _ _ => missing "OSSL_STORE_open_ex"
   OSSL_get_thread_support_flags := missing "OSSL_get_thread_support_flags"
-  OSSL_set_max_threads := fun _ _ => missing "OSSL_set_max_threads"
+  OSSL_set_max_threads := there.OSSL_set_max_threads
   OpenSSL_version := there.OpenSSL_version
   PEM_ASN1_write_bio := fun _ _ _ _ _ _ _ _ _ => missing "PEM_ASN1_write_bio"
   PEM_bytes_read_bio := fun _ _ _ _ _ _ _ => missing "PEM_bytes_read_bio"

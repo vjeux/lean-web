@@ -569,6 +569,16 @@ def called.virtual_ZNK4node7KVStore5CloneEPN2v87IsolateE (outside : Outside) (th
   undefined "a virtual function of an object that has none"
 
 /-- `a call through a pointer`, made here -/
+def called.byPointer_Int32_Int32_Ptr_Int32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Int32) (a1 : Int32) (a2 : Ptr) : M Int32 := do
+  if f == Ptr.code 28 then
+    return (← BignumPointer.generate.invoke outside through a0 a1 a2)
+  if f == Ptr.code 29 then
+    return (← BignumPointer.isPrime.invoke outside through a0 a1 a2)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Int32_Int32_Ptr_Int32 f a0 a1 a2)
+
+/-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Int32_Int32_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Int32) (a2 : Int32) (a3 : Ptr) : M Int32 := do
   if f == Ptr.code 21 then
     return (← ncrypto.unnamed.StorePasswordCallback a0 a1 a2 a3)

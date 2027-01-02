@@ -1,10 +1,10 @@
-import Crypto.Mac.Hmac
+import Crypto.Hash.Function
 import NodeHost.Openssl.Memory
 
 /-!
 # OpenSSL's digests
 
-`EVP_DigestInit(3)` and `HMAC(3)` over the hash functions of `Crypto`. A digest is known in two ways: by the older functions, which have a table of names (`EVP_get_digestbyname(3)`), and from the provider (`EVP_MD_fetch(3)`). An
+`EVP_DigestInit(3)` over the hash functions of `Crypto`. A digest is known in two ways: by the older functions, which have a table of names (`EVP_get_digestbyname(3)`), and from the provider (`EVP_MD_fetch(3)`). An
 older one leads to the provider's of the same name once it is used. What the pages leave open is from the library's own files: what a context does in [`crypto/evp/digest.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/digest.c), what a digest says of itself in
 [`crypto/evp/evp_lib.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/evp_lib.c), and what each digest makes of a length in `providers/implementations/digests/`. `NodeHost.Calls.DigestsTest` holds it to the release.
 -/
@@ -100,12 +100,12 @@ def allByName (call : (f own from_ to_ data : Ptr) → M Unit) (f data : Ptr) : 
 
 
 /-- `EVP_MD_fetch(3)`: nobody gives one back, for it is always the same. -/
-def fetch (library name query : Ptr) : M Ptr := do match ← Openssl.fetch .digest (← C.pathAt name) (← if query == .null then pure none else some <$> C.pathAt query) library with
-  | some i => return constant providedDigest i
+def fetch (library name query : Ptr) : M Ptr := do match fetched? providedDigest (← fetched providedDigest .digest library name query) with
+  | some own => return constant providedDigest own.place
   | none => return .null
 
 /-- `EVP_MD_do_all_provided(3)` -/
-def allProvided (call : (f own data : Ptr) → M Unit) (library f data : Ptr) : M Unit := do for i in ← inOrder .digest library do call f (constant providedDigest i) data
+def allProvided (call : (f own data : Ptr) → M Unit) (library f data : Ptr) : M Unit := do for i in ← inOrder .digest (← contextOf library) do call f (constant providedDigest i) data
 
 /-! ## What they say of themselves -/
 
@@ -260,25 +260,5 @@ def whole (data : Ptr) (n : UInt64) (to_ size type engine : Ptr) : M Int32 := do
   let done ← if (← begin_ context type engine) == 0 then pure 0 else if (← update context data n) == 0 then pure 0 else final context to_ size
   freeItem context
   return if done == 0 then 0 else 1
-
-/-- `HMAC(3)`, which [`crypto/hmac/hmac.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/hmac/hmac.c) gives by `EVP_Q_mac(3)`: it fetches the code and then the digest by its name, also an older one. Where nobody gives a place, the code stands in one of the library's own.
-There is none for a digest that says no size, for one whose length somebody can choose, and without a key, for which the data's place stands in when the key has no bytes. -/
-def hmac (type key : Ptr) (keySize : Int32) (data : Ptr) (n : UInt64) (to_ size : Ptr) : M Ptr := do
-  if (← Digests.size type) ≤ 0 then return .null
-  if size != .null then store size (0 : UInt32)
-  if (← Openssl.fetch .code "HMAC" none).isNone then return .null
-  let some i ← Openssl.fetch .digest (← says type).name none | return .null
-  let key := if key == .null && keySize == 0 then data else key
-  if key == .null then return .null
-  if keySize < 0 then return ← orNoMemory .null
-  let some hash := (← functionAt i).hash? | return .null
-  let code := Crypto.hmac hash (← readBytes key keySize.toNatClampNeg) (← readBytes data n.toNat)
-  if to_ == .null && (← library).code == .null then
-    let p ← Node.Cpp.alloc 64
-    modifyLibrary fun l => { l with code := p }
-  let to_ ← if to_ == .null then pure (← library).code else pure to_
-  putBytes to_ code
-  if size != .null then store size (UInt32.ofNat code.size)
-  return to_
 
 end NodeHost.Openssl.Digests

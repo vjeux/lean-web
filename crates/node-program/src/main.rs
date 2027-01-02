@@ -107,6 +107,19 @@ const CALLED_BY_OTHERS: &[linked::Signature] = &[
     // Who takes the lines of `ERR_print_errors_cb`, and `pem_password_cb`.
     (&["Ptr", "UInt64", "Ptr"], "Int32"),
     (&["Ptr", "Int32", "Int32", "Ptr"], "Int32"),
+    // Who hears how far a search for a prime is (`BN_GENCB_set`).
+    (&["Int32", "Int32", "Ptr"], "Int32"),
+    // What TLS asks or tells: `SSL_set_verify`; `SSL_CTX_set_client_hello_cb` and `SSL_CTX_set_tlsext_servername_callback`; `SSL_CTX_sess_set_get_cb`; `SSL_CTX_set_alpn_select_cb`;
+    // `SSL_CTX_set_tlsext_ticket_key_evp_cb`; `SSL_set_info_callback`; `SSL_set_msg_callback`; `SSL_set_psk_client_callback`, `SSL_set_psk_server_callback`.
+    (&["Int32", "Ptr"], "Int32"),
+    (&["Ptr", "Ptr", "Ptr"], "Int32"),
+    (&["Ptr", "Ptr", "Int32", "Ptr"], "Ptr"),
+    (&["Ptr", "Ptr", "Ptr", "Ptr", "UInt32", "Ptr"], "Int32"),
+    (&["Ptr", "Ptr", "Ptr", "Ptr", "Ptr", "Int32"], "Int32"),
+    (&["Ptr", "Int32", "Int32"], "Unit"),
+    (&["Int32", "Int32", "Int32", "Ptr", "UInt64", "Ptr", "Ptr"], "Unit"),
+    (&["Ptr", "Ptr", "Ptr", "UInt32", "Ptr", "UInt32"], "UInt32"),
+    (&["Ptr", "Ptr", "Ptr", "UInt32"], "UInt32"),
 ];
 const TO_WRITE: &str = "to-write.txt";
 

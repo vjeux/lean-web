@@ -50,7 +50,6 @@ import NodeProgram.Gen.DepsNcryptoNcrypto9
 import NodeProgram.Gen.SrcNodeCredentials3
 import NodeProgram.Gen.SrcUtilHeader5
 import NodeProgram.Gen.SrcCryptoCryptoUtil2
-import NodeProgram.Gen.SrcDebugUtilsInlHeader13
 import NodeProgram.Gen.DepsNcryptoEngine2
 import NodeProgram.Gen.DepsNcryptoNcrypto10
 import NodeProgram.Gen.LibraryMemoryUniquePtrHeader9
@@ -1407,10 +1406,11 @@ def crypto.SecureContext.AddCert (outside : Outside) (through : Through) (result
   ncrypto.ClearErrorOnReturn.end_ClearErrorOnReturn outside clear_error_on_return
   return ()
 
-/-- `node::crypto::LoadSystemCACertificates`, src/crypto/crypto_context.cc:963 -/
-def node.crypto.LoadSystemCACertificates (outside : Outside) (through : Through) (data' : Ptr) : M Unit := do
-  let mut data'2 : Ptr := data'
-  node.per_process.Debug_2 outside through node.DebugCategory.CRYPTO (Ptr.to 3932 0) -- :964
-  let t1 : Ptr ← node.crypto.GetSystemStoreCACertificates outside through -- :966
+/-- `node::crypto::X509Less::operator()`, src/crypto/crypto_context.cc:99 -/
+def crypto.X509Less.operatorCall (outside : Outside) (this : Ptr) (lhs : Ptr) (rhs : Ptr) : M Bool := do
+  let t1 : Ptr ← ncrypto.X509Pointer.get lhs -- :101
+  let t2 : Ptr ← ncrypto.X509Pointer.get rhs
+  let t3 : Int32 ← outside.openssl.X509_cmp t1 t2
+  return (decide (t3 < (0 : Int32)))
 
 end NodeProgram.Gen

@@ -27,9 +27,13 @@ pub const TESTS: &str = "lean/NodeHost/Calls";
 const CALLS: &[(&str, &str)] = &[
     ("bio", "Bio"),
     ("ciphers", "Ciphers"),
+    ("codes", "Codes"),
+    ("curves", "Curves"),
+    ("derivations", "Derivations"),
     ("digests", "Digests"),
     ("errors", "Errors"),
     ("memory", "Memory"),
+    ("numbers", "Numbers"),
 ];
 
 /// The functions of the file that the library calls back, by their types, and who asks for them in Lean (`NodeHost.Asked`).
@@ -44,6 +48,7 @@ const CALLED_BACK: &[(Signature, &str)] = &[
     ((&["Ptr", "Ptr", "Int32"], "Int32"), "bytes"),
     ((&["Ptr", "Int32", "Int64", "Ptr"], "Int64"), "control"),
     ((&["Ptr", "Int32", "Int32", "Ptr"], "Int32"), "password"),
+    ((&["Int32", "Int32", "Ptr"], "Int32"), "progress"),
 ];
 
 /// The program of the release in the directory of its library and its tests.

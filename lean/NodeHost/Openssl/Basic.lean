@@ -77,18 +77,31 @@ def providedDigest : Nat := 2
 def object : Nat := 3
 def olderCipher : Nat := 4
 def providedCipher : Nat := 5
+def providedCode : Nat := 6
+def providedDerivation : Nat := 7
+def valueOne : Nat := 8
+
+/-- An algorithm with the library context that it comes from, as a constant, and back. -/
+def ofFetched (kind : Nat) (own : Fetched) : Ptr := constant kind (own.place + 65536 * (own.context.map (· + 1)).getD 0)
+def fetched? (kind : Nat) (own : Ptr) : Option Fetched := (constant? kind own).map fun n => { place := n % 65536, context := if n < 65536 then none else some (n / 65536 - 1) }
 
 /-- The provider "default", the only one that there is without any configuration. -/
 def provider : Ptr := constant 0 0
 
-/-- The library context that somebody means, by null the one of the process (`OSSL_LIB_CTX(3)`). -/
-def contextAt (own : Ptr) : M LibraryContext := do
-  if own == .null then return (← library).main
-  match ← itemAt own with
-  | .context own => return own
+/-- The library context that somebody means, by null the one of the process (`OSSL_LIB_CTX(3)`): the number of its item. -/
+def contextOf (own : Ptr) : M (Option Nat) := if own == .null then pure none else some <$> numberAt own
+/-- What a library context has. -/
+def contextAt (own : Option Nat) : M LibraryContext := do
+  let l ← library
+  let some n := own | return l.main
+  match l.items[n]? with
+  | some (.context own) => return own
   | _ => undefined "a library context that is none"
-def modifyContext (own : Ptr) (f : LibraryContext → LibraryContext) : M Unit := do
-  if own == .null then modifyLibrary fun l => { l with main := f l.main } else setItem own (.context (f (← contextAt own)))
+def modifyContext (own : Option Nat) (f : LibraryContext → LibraryContext) : M Unit := do
+  let now := f (← contextAt own)
+  modifyLibrary fun l => match own with
+    | none => { l with main := now }
+    | some n => { l with items := l.items.set! n (.context now) }
 
 /-- A text that the library has: nobody gives it back, and each time it is the same one. -/
 def textOf (s : String) : M Ptr := do
@@ -150,7 +163,7 @@ structure Parameter where
   data : Option ByteArray
   size : Nat
 
-/-- The parameters of an array, each with its bytes. -/
+/-- The parameters of an array, each with its bytes. A text is read up to its zero, whatever size it says to have. -/
 def given (all : Ptr) : M (List Parameter) := if all == .null then pure [] else go 1000000 all []
 where
   go : Nat → Ptr → List Parameter → M (List Parameter)
@@ -159,7 +172,7 @@ where
       let own ← load Ptr (p +ₚ at_ossl_param_st_key)
       if own == .null then return out.reverse
       let (kind, data, size) := (← load UInt32 (p +ₚ at_ossl_param_st_data_type), ← load Ptr (p +ₚ at_ossl_param_st_data), (← load UInt64 (p +ₚ at_ossl_param_st_data_size)).toNat)
-      let data ← if data == .null then pure none else some <$> readBytes data size
+      let data ← if data == .null then pure none else if kind == typeOfText then some <$> toBytes <$> bytesAt data else some <$> readBytes data size
       go fuel (p +ₚ size_of_ossl_param_st) ({ name := ← C.pathAt own, kind, data, size } :: out)
 
 /-- The first parameter with a name. -/
@@ -244,6 +257,28 @@ def Parameter.asNumber (own : Parameter) (bound : Nat) : M (Option Nat) := do
     raise ofLibrary 126  -- `CRYPTO_R_PARAM_VALUE_TOO_LARGE_FOR_DESTINATION`
     return none
   return some n
+
+/-- A parameter as a number with a sign and 32 bits (`OSSL_PARAM_get_int(3)`). -/
+def Parameter.asSigned (own : Parameter) : M (Option Int) := do
+  let some bytes := own.data
+    | raise ofLibrary (fatal 258)
+      return none
+  let n := Crypto.toNatLE bytes
+  let (half, whole) := (2 ^ (8 * bytes.size - 1), (2 : Int) ^ (8 * bytes.size))
+  let number? : Option Int ←
+    if own.kind == typeOfReal then
+      if bytes.size ≠ 8 then
+        raise ofLibrary 130
+        return none
+      pure (if n ≥ half then (wholeOf (n - half)).map fun n => -(n : Int) else (wholeOf n).map Int.ofNat)
+    else if own.kind == typeOfInteger then pure (some (if n ≥ half then (n : Int) - whole else n))
+    else if own.kind == typeOfUnsigned then pure (some (n : Int))
+    else
+      raise ofLibrary 129
+      return none
+  if let some n := number? then if -2 ^ 31 ≤ n && n < 2 ^ 31 then return some n
+  raise ofLibrary 126
+  return none
 
 /-- `ERR_set_debug(3)` -/
 def setDebug (file : Ptr) (line : Int32) (function : Ptr) : M Unit := do
@@ -337,9 +372,9 @@ def printAll (call : (f text : Ptr) → UInt64 → Ptr → M Int32) (f data : Pt
 
 /-! ## Algorithms by their names (`crypto(7)`, "ALGORITHM FETCHING"; `NodeHost.Openssl.Names`) -/
 
-def names (context : Ptr := .null) : M Names := return ((← contextAt context).names).getD (if context == .null then .first else .stored)
+def names (context : Option Nat := none) : M Names := return ((← contextAt context).names).getD (if context.isNone then .first else .stored)
 /-- The names with those of a kind. -/
-def bring (kind : Kind) (context : Ptr := .null) : M Names := do
+def bring (kind : Kind) (context : Option Nat := none) : M Names := do
   let own := (← names context).bring kind
   modifyContext context fun l => { l with names := some own }
   return own
@@ -347,7 +382,7 @@ def bring (kind : Kind) (context : Ptr := .null) : M Names := do
 /-- `EVP_MD_fetch(3)` and its like: the place of an algorithm in the list of its kind. `query` says which properties it has to have, and what was asked before is there already. The order of all this, and that the number in the error's
 text is the one from before, is that of `inner_evp_generic_fetch` in [`crypto/evp/evp_fetch.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/evp_fetch.c) and of
 `ossl_method_store_fetch` in [`crypto/property/property.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/property/property.c). A query that is refused leaves its error and is none. -/
-def fetch (kind : Kind) (name : String) (query : Option String) (context : Ptr := .null) : M (Option Nat) := do
+def fetch (kind : Kind) (name : String) (query : Option String) (context : Option Nat := none) : M (Option Nat) := do
   let n := (← names context).number name
   let asked := query.getD ""
   if let some i := (← contextAt context).fetched[(kind, n, asked)]? then return some i
@@ -362,21 +397,32 @@ def fetch (kind : Kind) (name : String) (query : Option String) (context : Ptr :
     if let some i := Property.choose whole all then
       modifyContext context fun l => { l with fetched := l.fetched.insert (kind, known, asked) i }
       return some i
-  let whose := if context == .null then "Global default" else "Non-default"
+  let whose := if context.isNone then "Global default" else "Non-default"
   raise ofDigests (common 268) s!"{whose} library context, Algorithm ({name} : {n}), Properties ({query.getD "<null>"})"  -- `ERR_R_UNSUPPORTED`
   return none
+/-- The same by pointers: a constant of a kind, or null. -/
+def fetched (constants : Nat) (kind : Kind) (library name query : Ptr) : M Ptr := do
+  let context ← contextOf library
+  match ← fetch kind (← C.pathAt name) (← if query == .null then pure none else some <$> C.pathAt query) context with
+  | some place => return ofFetched constants { place, context }
+  | none => return .null
 
 /-- `EVP_default_properties_enable_fips(3)`: `fips=yes` stands behind every query, or nothing that is said of `fips`, and what was fetched before is asked again (`evp_default_properties_merge` in
 [`crypto/evp/evp_fetch.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/evp_fetch.c)). -/
 def enableFips (context : Ptr) (on : Int32) : M Int32 := do
   let own : Property.Clause := { name := "fips", test := if on != 0 then .equal else .overrides }
-  modifyContext context fun l => { l with defaults := some (Property.merge [own] (l.defaults.getD [])), fetched := {} }
+  modifyContext (← contextOf context) fun l => { l with defaults := some (Property.merge [own] (l.defaults.getD [])), fetched := {} }
   return 1
 /-- `EVP_default_properties_is_fips_enabled(3)` -/
-def isFipsEnabled (context : Ptr) : M Int32 := return if Property.asksFor ((← contextAt context).defaults.getD []) "fips" then 1 else 0
+def isFipsEnabled (context : Ptr) : M Int32 := return if Property.asksFor ((← contextAt (← contextOf context)).defaults.getD []) "fips" then 1 else 0
+
+/-- `OSSL_set_max_threads(3)` -/
+def setMostThreads (context : Ptr) (threads : UInt64) : M Int32 := do
+  modifyContext (← contextOf context) fun l => { l with threads := threads.toNat }
+  return 1
 
 /-- The algorithms of a kind in the order of `EVP_MD_do_all_provided(3)` and its like. -/
-def inOrder (kind : Kind) (context : Ptr := .null) : M (List Nat) := return (← bring kind context).inOrder kind
+def inOrder (kind : Kind) (context : Option Nat := none) : M (List Nat) := return (← bring kind context).inOrder kind
 
 /-- `EVP_get_digestbyname(3)` and its like: the place of an older method, for which `EVP_MD_fetch(3)` says what they do. First the name itself counts. When nothing has it, all names with the same number do, and a name that nobody knows
 makes the kind bring its names ([`crypto/evp/names.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/evp/names.c)). -/

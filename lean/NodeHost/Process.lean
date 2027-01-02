@@ -28,7 +28,7 @@ where
       let through := NodeProgram.Gen.through (outside (deep n).get)
       { run := through.byPointer__Unit, finish := through.byPointer_Ptr_Unit, choose := through.byPointer_Ptr_Int32, compare := through.byPointer_Ptr_Ptr_Int32, each := through.byPointer_Ptr_Ptr_Unit
         eachByName := through.byPointer_Ptr_Ptr_Ptr_Ptr_Unit, line := through.byPointer_Ptr_UInt64_Ptr_Int32, bytes := through.byPointer_Ptr_Ptr_Int32_Int32
-        control := through.byPointer_Ptr_Int32_Int64_Ptr_Int64, password := through.byPointer_Ptr_Int32_Int32_Ptr_Int32
+        control := through.byPointer_Ptr_Int32_Int64_Ptr_Int64, password := through.byPointer_Ptr_Int32_Int32_Ptr_Int32, progress := through.byPointer_Int32_Int32_Ptr_Int32
         taskRunner := fun result platform isolate =>
           through.virtual_ZN2v88Platform23GetForegroundTaskRunnerEPNS_7IsolateENS_12TaskPriorityE result platform isolate (2 : UInt8) })
   mostCallsBack : Nat := 1099511627776

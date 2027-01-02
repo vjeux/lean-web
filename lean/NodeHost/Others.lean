@@ -8,6 +8,8 @@ import NodeHost.Gen.Stops
 import NodeHost.Json
 import NodeHost.Openssl.Bio
 import NodeHost.Openssl.Ciphers
+import NodeHost.Openssl.Curves
+import NodeHost.Openssl.Derivations
 import NodeHost.Openssl.Digests
 import NodeHost.Openssl.Objects
 import NodeHost.Release
@@ -126,7 +128,38 @@ def opensslApi (asked : Asked) : OutsideOpenssl :=
     EVP_MD_get0_provider := Openssl.Digests.providerOf, EVP_MD_is_a := Openssl.Digests.isA
     EVP_MD_CTX_new := Openssl.Digests.newContext, EVP_MD_CTX_free := Openssl.freeItem, EVP_MD_CTX_copy := Openssl.Digests.copy, EVP_MD_CTX_get0_md := Openssl.Digests.given
     EVP_MD_CTX_get_size_ex := Openssl.Digests.contextSize, EVP_DigestInit_ex := Openssl.Digests.begin_, EVP_DigestUpdate := Openssl.Digests.update
-    EVP_DigestFinal_ex := Openssl.Digests.final, EVP_DigestFinalXOF := Openssl.Digests.finalOf, EVP_Digest := Openssl.Digests.whole, HMAC := Openssl.Digests.hmac
+    EVP_DigestFinal_ex := Openssl.Digests.final, EVP_DigestFinalXOF := Openssl.Digests.finalOf, EVP_Digest := Openssl.Digests.whole
+    -- EVP_MAC(3), HMAC(3)
+    EVP_MAC_fetch := Openssl.Codes.fetch_, EVP_MAC_free := fun _ => return (), EVP_MAC_do_all_provided := Openssl.Codes.allProvided asked.each, EVP_MAC_names_do_all := Openssl.Codes.allNames asked.each
+    EVP_MAC_get0_name := Openssl.Codes.name, EVP_MAC_get0_provider := Openssl.Codes.providerOf, EVP_MAC_is_a := Openssl.Codes.isA
+    EVP_MAC_CTX_new := Openssl.Codes.newContext, EVP_MAC_CTX_free := Openssl.freeItem, EVP_MAC_CTX_dup := Openssl.Codes.copyContext, EVP_MAC_CTX_get_mac_size := Openssl.Codes.size
+    EVP_MAC_CTX_set_params := Openssl.Codes.setParameters, EVP_MAC_CTX_settable_params := Openssl.Codes.settable
+    EVP_MAC_init := Openssl.Codes.beginContext, EVP_MAC_update := Openssl.Codes.updateContext, EVP_MAC_final := Openssl.Codes.finalContext, HMAC := Openssl.Codes.hmac
+    -- BN_new(3), BN_add(3), BN_bn2bin(3), BN_rand(3), BN_generate_prime(3)
+    BN_new := Openssl.Numbers.new, BN_secure_new := Openssl.Numbers.newSecret, BN_free := Openssl.Numbers.free, BN_clear_free := Openssl.Numbers.free, BN_copy := Openssl.Numbers.copy, BN_dup := Openssl.Numbers.dup
+    BN_value_one := return Openssl.Numbers.one, BN_num_bits := Openssl.Numbers.bits, BN_cmp := Openssl.Numbers.compare, BN_ucmp := Openssl.Numbers.compareSizes
+    BN_is_zero := Openssl.Numbers.isZero, BN_is_one := Openssl.Numbers.isOne, BN_is_odd := Openssl.Numbers.isOdd, BN_is_negative := Openssl.Numbers.isNegative, BN_get_word := Openssl.Numbers.word, BN_set_word := Openssl.Numbers.setWord
+    BN_bin2bn := Openssl.Numbers.ofBytes false, BN_native2bn := Openssl.Numbers.ofBytes true, BN_bn2binpad := Openssl.Numbers.toBytes, BN_bn2hex := Openssl.Numbers.digits, BN_print := Openssl.Numbers.print asked
+    BN_add_word := Openssl.Numbers.addWord, BN_sub_word := Openssl.Numbers.subWord, BN_sub := Openssl.Numbers.sub, BN_mul := Openssl.Numbers.mul, BN_div := Openssl.Numbers.div, BN_lshift := Openssl.Numbers.shiftLeft
+    BN_rshift1 := Openssl.Numbers.halve, BN_mod_exp := Openssl.Numbers.powerModulo, BN_mod_exp_mont_consttime := Openssl.Numbers.powerModuloOdd, BN_CTX_new := Openssl.Numbers.newWorkspace, BN_CTX_free := Openssl.freeItem
+    BN_priv_rand := Openssl.Numbers.putRandom, BN_priv_rand_range := Openssl.Numbers.putRandomBelow, BN_check_prime := Openssl.Numbers.checkPrime asked, BN_generate_prime_ex := Openssl.Numbers.generatePrime asked
+    BN_GENCB_new := Openssl.Numbers.newReport, BN_GENCB_free := Openssl.freeItem, BN_GENCB_set := Openssl.Numbers.setReport, BN_GENCB_get_arg := Openssl.Numbers.dataOf
+    BN_get_rfc2409_prime_768 := Openssl.Numbers.putGroup Crypto.Group.modp1, BN_get_rfc2409_prime_1024 := Openssl.Numbers.putGroup Crypto.Group.modp2
+    BN_get_rfc3526_prime_1536 := Openssl.Numbers.putGroup Crypto.Group.modp5, BN_get_rfc3526_prime_2048 := Openssl.Numbers.putGroup Crypto.Group.modp14, BN_get_rfc3526_prime_3072 := Openssl.Numbers.putGroup Crypto.Group.modp15
+    BN_get_rfc3526_prime_4096 := Openssl.Numbers.putGroup Crypto.Group.modp16, BN_get_rfc3526_prime_6144 := Openssl.Numbers.putGroup Crypto.Group.modp17, BN_get_rfc3526_prime_8192 := Openssl.Numbers.putGroup Crypto.Group.modp18
+    -- OSSL_PARAM_BLD(3)
+    OSSL_PARAM_BLD_new := Openssl.Numbers.newBuilder, OSSL_PARAM_BLD_free := Openssl.freeItem, OSSL_PARAM_BLD_push_BN := Openssl.Numbers.pushNumber, OSSL_PARAM_BLD_push_utf8_string := Openssl.Numbers.pushText
+    OSSL_PARAM_BLD_push_octet_string := Openssl.Numbers.pushOctets, OSSL_PARAM_BLD_to_param := Openssl.Numbers.toParameters, OSSL_PARAM_free := Openssl.Numbers.freeParameters, OSSL_PARAM_construct_BN := Openssl.construct Openssl.typeOfUnsigned
+    -- EC_GROUP_new(3), EC_GROUP_copy(3), EC_POINT_new(3), EC_POINT_add(3), ECDSA_SIG_new(3)
+    EC_get_builtin_curves := Openssl.Curves.putAll, EC_curve_nid2nist := Openssl.Curves.nistName, EC_curve_nist2nid := Openssl.Curves.ofNistName, EC_GROUP_new_by_curve_name := Openssl.Curves.ofName
+    EC_GROUP_dup := Openssl.Curves.copyGroup, EC_GROUP_free := Openssl.freeItem, EC_GROUP_get_curve_name := Openssl.Curves.nameOf, EC_GROUP_get_degree := Openssl.Curves.degree, EC_GROUP_order_bits := Openssl.Curves.orderBits
+    EC_GROUP_get_asn1_flag := Openssl.Curves.isNamed, EC_GROUP_get_order := Openssl.Curves.order, EC_POINT_new := Openssl.Curves.newPoint, EC_POINT_dup := Openssl.Curves.copyPoint, EC_POINT_free := Openssl.freeItem
+    EC_POINT_cmp := Openssl.Curves.comparePoints, EC_POINT_is_on_curve := Openssl.Curves.isOnCurve, EC_POINT_get_affine_coordinates := Openssl.Curves.coordinates, EC_POINT_mul := Openssl.Curves.multiply
+    EC_POINT_point2oct := Openssl.Curves.putPoint, EC_POINT_point2buf := Openssl.Curves.newBytes, EC_POINT_oct2point := Openssl.Curves.readPoint
+    ECDSA_SIG_new := Openssl.Curves.newSignature, ECDSA_SIG_free := Openssl.Curves.freeSignature, ECDSA_SIG_get0 := Openssl.Curves.numbersOf, ECDSA_SIG_set0 := Openssl.Curves.setNumbers
+    -- EVP_KDF(3), OSSL_set_max_threads(3)
+    EVP_KDF_fetch := Openssl.Derivations.fetch_, EVP_KDF_free := fun _ => return (), EVP_KDF_CTX_new := Openssl.Derivations.newContext, EVP_KDF_CTX_free := Openssl.freeItem, EVP_KDF_derive := Openssl.Derivations.deriveContext
+    OSSL_set_max_threads := Openssl.setMostThreads
     -- EVP_EncryptInit(3)
     EVP_get_cipherbyname := Openssl.Ciphers.byName, EVP_enc_null := return Openssl.Ciphers.null, EVP_CIPHER_do_all_sorted := Openssl.Ciphers.allByName asked.eachByName
     EVP_CIPHER_fetch := Openssl.Ciphers.fetch, EVP_CIPHER_up_ref := fun _ => return 1, EVP_CIPHER_free := fun _ => return ()

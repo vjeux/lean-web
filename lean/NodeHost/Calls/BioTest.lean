@@ -49,6 +49,8 @@ structure OutsideC where
 /-- What is called here and stands elsewhere, of `given`. -/
 structure OutsideGiven where
   /-- `a function that others gave` -/
+  byPointer_Int32_Int32_Ptr_Int32 : Ptr → Int32 → Int32 → Ptr → M Int32
+  /-- `a function that others gave` -/
   byPointer_Ptr_Int32 : Ptr → Ptr → M Int32
   /-- `a function that others gave` -/
   byPointer_Ptr_Int32_Int32_Ptr_Int32 : Ptr → Ptr → Int32 → Int32 → Ptr → M Int32
@@ -144,6 +146,7 @@ structure Outside where
 
 /-- The calls that a pointer or an object decides. -/
 structure Through where
+  byPointer_Int32_Int32_Ptr_Int32 : Ptr → Int32 → Int32 → Ptr → M Int32
   byPointer_Ptr_Int32 : Ptr → Ptr → M Int32
   byPointer_Ptr_Int32_Int32_Ptr_Int32 : Ptr → Ptr → Int32 → Int32 → Ptr → M Int32
   byPointer_Ptr_Int32_Int64_Ptr_Int64 : Ptr → Ptr → Int32 → Int64 → Ptr → M Int64
@@ -1127,52 +1130,16 @@ def unnamed.Create (outside : Outside) (bio : Ptr) : M Int32 := do
   return (1 : Int32) -- :137
 
 /-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) : M Int32 := do
-  if f == Ptr.code 5 then
-    return (← unnamed.Destroy outside a0)
-  if f == Ptr.code 6 then
-    return (← unnamed.Refuse a0)
-  if f == Ptr.code 7 then
-    return (← unnamed.Odd a0)
-  if f == Ptr.code 8 then
-    return (← unnamed.Create outside a0)
+def called.byPointer_Int32_Int32_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Int32) (a1 : Int32) (a2 : Ptr) : M Int32 := do
   if f == Ptr.null then
     undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Int32 f a0)
+  return (← outside.given.byPointer_Int32_Int32_Ptr_Int32 f a0 a1 a2)
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Int32_Int32_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Int32) (a2 : Int32) (a3 : Ptr) : M Int32 := do
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Int32_Int32_Ptr_Int32 f a0 a1 a2 a3)
-
-/-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Int32_Int64_Ptr_Int64 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Int32) (a2 : Int64) (a3 : Ptr) : M Int64 := do
-  if f == Ptr.code 4 then
-    return (← unnamed.Ctrl outside a0 a1 a2 a3)
-  if f == Ptr.null then
-    undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Int32_Int64_Ptr_Int64 f a0 a1 a2 a3)
-
-/-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Ptr) : M Int32 := do
-  if f == Ptr.code 2 then
-    return (← unnamed.Puts a0 a1)
-  if f == Ptr.null then
-    undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Ptr_Int32 f a0 a1)
-
-/-- `a call through a pointer`, made here -/
-def called.byPointer_Ptr_Ptr_Int32_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Int32) : M Int32 := do
-  if f == Ptr.code 0 then
-    return (← unnamed.Write outside a0 a1 a2)
-  if f == Ptr.code 1 then
-    return (← unnamed.Read outside a0 a1 a2)
-  if f == Ptr.code 3 then
-    return (← unnamed.Gets outside a0 a1 a2)
-  if f == Ptr.null then
-    undefined "a call of null"
-  return (← outside.given.byPointer_Ptr_Ptr_Int32_Int32 f a0 a1 a2)
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_Ptr_Ptr_Unit (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) : M Unit := do
@@ -1206,8 +1173,51 @@ def called.byPointer__Unit (outside : Outside) (f : Ptr) : M Unit := do
     undefined "a call of null"
   return (← outside.given.byPointer__Unit f)
 
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) : M Int32 := do
+  if f == Ptr.code 5 then
+    return (← unnamed.Destroy outside a0)
+  if f == Ptr.code 6 then
+    return (← unnamed.Refuse a0)
+  if f == Ptr.code 7 then
+    return (← unnamed.Odd a0)
+  if f == Ptr.code 8 then
+    return (← unnamed.Create outside a0)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Int32 f a0)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Int32_Int64_Ptr_Int64 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Int32) (a2 : Int64) (a3 : Ptr) : M Int64 := do
+  if f == Ptr.code 4 then
+    return (← unnamed.Ctrl outside a0 a1 a2 a3)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Int32_Int64_Ptr_Int64 f a0 a1 a2 a3)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Ptr) : M Int32 := do
+  if f == Ptr.code 2 then
+    return (← unnamed.Puts a0 a1)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_Int32 f a0 a1)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_Int32_Int32 (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Int32) : M Int32 := do
+  if f == Ptr.code 0 then
+    return (← unnamed.Write outside a0 a1 a2)
+  if f == Ptr.code 1 then
+    return (← unnamed.Read outside a0 a1 a2)
+  if f == Ptr.code 3 then
+    return (← unnamed.Gets outside a0 a1 a2)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_Int32_Int32 f a0 a1 a2)
+
 /-- One that is too deep never ends. -/
 def never : Through where
+  byPointer_Int32_Int32_Ptr_Int32 _ _ _ _ := stop .forever
   byPointer_Ptr_Int32 _ _ := stop .forever
   byPointer_Ptr_Int32_Int32_Ptr_Int32 _ _ _ _ _ := stop .forever
   byPointer_Ptr_Int32_Int64_Ptr_Int64 _ _ _ _ _ := stop .forever
@@ -1221,6 +1231,7 @@ def never : Through where
 
 /-- What they do, with the same for the calls in them. -/
 def decided (outside : Outside) (through : Thunk Through) : Through where
+  byPointer_Int32_Int32_Ptr_Int32 a0 a1 a2 a3 := called.byPointer_Int32_Int32_Ptr_Int32 outside a0 a1 a2 a3
   byPointer_Ptr_Int32 a0 a1 := called.byPointer_Ptr_Int32 outside a0 a1
   byPointer_Ptr_Int32_Int32_Ptr_Int32 a0 a1 a2 a3 a4 := called.byPointer_Ptr_Int32_Int32_Ptr_Int32 outside a0 a1 a2 a3 a4
   byPointer_Ptr_Int32_Int64_Ptr_Int64 a0 a1 a2 a3 a4 := called.byPointer_Ptr_Int32_Int64_Ptr_Int64 outside a0 a1 a2 a3 a4
@@ -1286,6 +1297,7 @@ def others (c : NodeProgram.Gen.OutsideC) (openssl : NodeProgram.Gen.OutsideOpen
     ERR_set_debug := openssl.ERR_set_debug
     ERR_set_error := openssl.ERR_set_error }
   given := {
+    byPointer_Int32_Int32_Ptr_Int32 := fun _ _ _ _ => missing "a function of others"
     byPointer_Ptr_Int32 := fun _ _ => missing "a function of others"
     byPointer_Ptr_Int32_Int32_Ptr_Int32 := fun _ _ _ _ _ => missing "a function of others"
     byPointer_Ptr_Int32_Int64_Ptr_Int64 := fun _ _ _ _ _ => missing "a function of others"
@@ -1312,7 +1324,8 @@ def back (c : NodeProgram.Gen.OutsideC) (openssl : NodeProgram.Gen.OutsideOpenss
     line := through.byPointer_Ptr_UInt64_Ptr_Int32
     bytes := through.byPointer_Ptr_Ptr_Int32_Int32
     control := through.byPointer_Ptr_Int32_Int64_Ptr_Int64
-    password := through.byPointer_Ptr_Int32_Int32_Ptr_Int32 }
+    password := through.byPointer_Ptr_Int32_Int32_Ptr_Int32
+    progress := through.byPointer_Int32_Int32_Ptr_Int32 }
 
 /-- What the release prints. -/
 def wanted : List String := [

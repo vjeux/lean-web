@@ -369,6 +369,8 @@ cpp	std_locale_end_locale	std::locale::~locale	std::locale:: void () noexcept	Pt
 cpp	std_locale_locale	std::locale::locale	std::locale:: void () noexcept	Ptr	Unit
 cpp	std_locale_use_facet	std::locale::use_facet	std::locale:: const facet *(id &) const	Ptr Ptr	Ptr
 given	byPointer_Int32_Bool	a function that others gave		Ptr Int32	Bool
+given	byPointer_Int32_Int32_Int32_Ptr_UInt64_Ptr_Ptr_Unit	a function that others gave		Ptr Int32 Int32 Int32 Ptr UInt64 Ptr Ptr	Unit
+given	byPointer_Int32_Int32_Ptr_Int32	a function that others gave		Ptr Int32 Int32 Ptr	Int32
 given	byPointer_Int32_Ptr	a function that others gave		Ptr Int32	Ptr
 given	byPointer_Int32_Ptr_Int32	a function that others gave		Ptr Int32 Ptr	Int32
 given	byPointer_Int32_Ptr_Int32_Int64_Int64	a function that others gave		Ptr Int32 Ptr Int32 Int64	Int64
@@ -404,6 +406,7 @@ given	byPointer_Ptr_Ptr_Int32_Int32_Unit	a function that others gave		Ptr Ptr Pt
 given	byPointer_Ptr_Ptr_Int32_Int64_Int32	a function that others gave		Ptr Ptr Ptr Int32 Int64	Int32
 given	byPointer_Ptr_Ptr_Int32_Int64_Ptr_Int32	a function that others gave		Ptr Ptr Ptr Int32 Int64 Ptr	Int32
 given	byPointer_Ptr_Ptr_Int32_Ptr_Int32	a function that others gave		Ptr Ptr Ptr Int32 Ptr	Int32
+given	byPointer_Ptr_Ptr_Int32_Ptr_Ptr	a function that others gave		Ptr Ptr Ptr Int32 Ptr	Ptr
 given	byPointer_Ptr_Ptr_Int32_Ptr_UInt32_Int64_Ptr_Int32	a function that others gave		Ptr Ptr Ptr Int32 Ptr UInt32 Int64 Ptr	Int32
 given	byPointer_Ptr_Ptr_Int32_Ptr_Unit	a function that others gave		Ptr Ptr Ptr Int32 Ptr	Unit
 given	byPointer_Ptr_Ptr_Int32_UInt32_UInt32_Ptr_Int32	a function that others gave		Ptr Ptr Ptr Int32 UInt32 UInt32 Ptr	Int32
@@ -419,15 +422,19 @@ given	byPointer_Ptr_Ptr_Ptr_Ptr_Int32	a function that others gave		Ptr Ptr Ptr P
 given	byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Int32	a function that others gave		Ptr Ptr Ptr Ptr Ptr Int32	Int32
 given	byPointer_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Int32	a function that others gave		Ptr Ptr Ptr Ptr Ptr Int32 Ptr	Int32
 given	byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32	a function that others gave		Ptr Ptr Ptr Ptr Ptr Ptr	Int32
+given	byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Int32	a function that others gave		Ptr Ptr Ptr Ptr Ptr Ptr Int32	Int32
 given	byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Unit	a function that others gave		Ptr Ptr Ptr Ptr Ptr Ptr Int32 Ptr	Unit
 given	byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Int32	a function that others gave		Ptr Ptr Ptr Ptr Ptr Ptr Ptr	Int32
 given	byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Ptr_Unit	a function that others gave		Ptr Ptr Ptr Ptr Ptr Ptr Ptr	Unit
 given	byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_UInt64_Ptr_Unit	a function that others gave		Ptr Ptr Ptr Ptr Ptr Ptr UInt64 Ptr	Unit
 given	byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit	a function that others gave		Ptr Ptr Ptr Ptr Ptr Ptr	Unit
+given	byPointer_Ptr_Ptr_Ptr_Ptr_UInt32_Ptr_Int32	a function that others gave		Ptr Ptr Ptr Ptr Ptr UInt32 Ptr	Int32
 given	byPointer_Ptr_Ptr_Ptr_Ptr_UInt64_Int32	a function that others gave		Ptr Ptr Ptr Ptr Ptr UInt64	Int32
 given	byPointer_Ptr_Ptr_Ptr_Ptr_Unit	a function that others gave		Ptr Ptr Ptr Ptr Ptr	Unit
 given	byPointer_Ptr_Ptr_Ptr_UInt32	a function that others gave		Ptr Ptr Ptr Ptr	UInt32
 given	byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_Ptr_Int32	a function that others gave		Ptr Ptr Ptr Ptr UInt32 Ptr Ptr	Int32
+given	byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_UInt32_UInt32	a function that others gave		Ptr Ptr Ptr Ptr UInt32 Ptr UInt32	UInt32
+given	byPointer_Ptr_Ptr_Ptr_UInt32_UInt32	a function that others gave		Ptr Ptr Ptr Ptr UInt32	UInt32
 given	byPointer_Ptr_Ptr_Ptr_UInt32_UInt32_Ptr_Int32	a function that others gave		Ptr Ptr Ptr Ptr UInt32 UInt32 Ptr	Int32
 given	byPointer_Ptr_Ptr_Ptr_UInt64_UInt32_Ptr_Int32	a function that others gave		Ptr Ptr Ptr Ptr UInt64 UInt32 Ptr	Int32
 given	byPointer_Ptr_Ptr_Ptr_UInt64_Unit	a function that others gave		Ptr Ptr Ptr Ptr UInt64	Unit

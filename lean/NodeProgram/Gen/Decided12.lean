@@ -799,6 +799,14 @@ def called.virtual_ZZN4node14options_parser13OptionsParserINS_18EnvironmentOptio
   undefined "a virtual function of an object that has none"
 
 /-- `a call through a pointer`, made here -/
+def called.byPointer_Int32_Int32_Int32_Ptr_UInt64_Ptr_Ptr_Unit (outside : Outside) (f : Ptr) (a0 : Int32) (a1 : Int32) (a2 : Int32) (a3 : Ptr) (a4 : UInt64) (a5 : Ptr) (a6 : Ptr) : M Unit := do
+  if f == Ptr.code 474 then
+    return (← TLSWrap.EnableTrace.invoke outside a0 a1 a2 a3 a4 a5 a6)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Int32_Int32_Int32_Ptr_UInt64_Ptr_Ptr_Unit f a0 a1 a2 a3 a4 a5 a6)
+
+/-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) : M Ptr := do
   if f == Ptr.code 10 then
     return (← outside.openssl.EVP_get_cipherbyname a0)
@@ -907,6 +915,14 @@ def called.byPointer_Ptr_Ptr (outside : Outside) (through : Through) (f : Ptr) (
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Ptr f a0)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_Int32_Ptr_Ptr (outside : Outside) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Int32) (a3 : Ptr) : M Ptr := do
+  if f == Ptr.code 480 then
+    return (← crypto.unnamed.GetSessionCallback outside a0 a1 a2 a3)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_Int32_Ptr_Ptr f a0 a1 a2 a3)
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : UInt32) : M UInt32 := do

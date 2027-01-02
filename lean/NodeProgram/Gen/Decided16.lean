@@ -12,6 +12,7 @@ import NodeProgram.Gen.SrcInspectorProfiler
 import NodeProgram.Gen.DepsUvSrcUnixFs3
 import NodeProgram.Gen.SrcDataqueueQueue
 import NodeProgram.Gen.SrcNodeWebstorage
+import NodeProgram.Gen.SrcCryptoCryptoContext3
 import NodeProgram.Gen.SrcPermissionPermission3
 import NodeProgram.Gen.SrcDataqueueQueue2
 import NodeProgram.Gen.SrcNodeEnvVar4
@@ -26,6 +27,7 @@ import NodeProgram.Gen.SrcBaseObject6
 import NodeProgram.Gen.SrcCallbackQueueHeader2
 import NodeProgram.Gen.SrcConnectWrapHeader
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader11
+import NodeProgram.Gen.SrcCryptoCryptoContext4
 import NodeProgram.Gen.SrcCryptoCryptoKem2
 import NodeProgram.Gen.SrcCryptoCryptoUtilHeader12
 import NodeProgram.Gen.SrcCryptoCryptoCipherHeader3
@@ -744,6 +746,16 @@ def called.byPointer_Ptr_Ptr_Ptr_Ptr_Int32 (outside : Outside) (through : Throug
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Ptr_Ptr_Ptr_Int32 f a0 a1 a2 a3)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Int32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) (a4 : Ptr) (a5 : Int32) : M Int32 := do
+  if f == Ptr.code 239 then
+    return (← crypto.SecureContext.TicketKeyCallback outside through a0 a1 a2 a3 a4 a5)
+  if f == Ptr.code 241 then
+    return (← crypto.SecureContext.TicketCompatibilityCallback outside through a0 a1 a2 a3 a4 a5)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Int32 f a0 a1 a2 a3 a4 a5)
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Int32_Ptr_Unit (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) (a4 : Ptr) (a5 : Int32) (a6 : Ptr) : M Unit := do

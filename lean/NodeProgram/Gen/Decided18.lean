@@ -40,6 +40,8 @@ import NodeProgram.Gen.SrcNodeContextify4
 import NodeProgram.Gen.SrcApiEnvironment6
 import NodeProgram.Gen.SrcConnectionWrap2
 import NodeProgram.Gen.SrcCryptoCryptoMac2
+import NodeProgram.Gen.SrcCryptoCryptoTls4
+import NodeProgram.Gen.SrcCryptoCryptoTls5
 import NodeProgram.Gen.LibraryFunctionalFunctionHeader4
 import NodeProgram.Gen.SrcEncodingBinding4
 import NodeProgram.Gen.SrcNodeBlob4
@@ -273,6 +275,14 @@ def called.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit (outside : Outside) (through : Thr
   return (← outside.given.byPointer_Ptr_Ptr_Ptr_Ptr_Ptr_Unit f a0 a1 a2 a3 a4)
 
 /-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_Ptr_Ptr_UInt32_Ptr_Int32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : Ptr) (a4 : UInt32) (a5 : Ptr) : M Int32 := do
+  if f == Ptr.code 470 then
+    return (← crypto.unnamed.SelectALPNCallback outside through a0 a1 a2 a3 a4 a5)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_Ptr_Ptr_UInt32_Ptr_Int32 f a0 a1 a2 a3 a4 a5)
+
+/-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_Ptr_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) : M UInt32 := do
   if f == Ptr.code 963 then
     return (← contextify.ContextifyContext.PropertySetterCallback outside through a0 a1 a2)
@@ -291,6 +301,22 @@ def called.byPointer_Ptr_Ptr_Ptr_UInt32 (outside : Outside) (through : Through) 
   if f == Ptr.null then
     undefined "a call of null"
   return (← outside.given.byPointer_Ptr_Ptr_Ptr_UInt32 f a0 a1 a2)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : UInt32) (a4 : Ptr) (a5 : UInt32) : M UInt32 := do
+  if f == Ptr.code 472 then
+    return (← crypto.TLSWrap.PskClientCallback outside through a0 a1 a2 a3 a4 a5)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_Ptr_UInt32_Ptr_UInt32_UInt32 f a0 a1 a2 a3 a4 a5)
+
+/-- `a call through a pointer`, made here -/
+def called.byPointer_Ptr_Ptr_Ptr_UInt32_UInt32 (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : UInt32) : M UInt32 := do
+  if f == Ptr.code 471 then
+    return (← crypto.TLSWrap.PskServerCallback outside through a0 a1 a2 a3)
+  if f == Ptr.null then
+    undefined "a call of null"
+  return (← outside.given.byPointer_Ptr_Ptr_Ptr_UInt32_UInt32 f a0 a1 a2 a3)
 
 /-- `a call through a pointer`, made here -/
 def called.byPointer_Ptr_Ptr_Ptr_UInt64_Unit (outside : Outside) (through : Through) (f : Ptr) (a0 : Ptr) (a1 : Ptr) (a2 : Ptr) (a3 : UInt64) : M Unit := do

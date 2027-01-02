@@ -39,7 +39,7 @@ def printed (variables : Store) (back : OutsideC → OutsideOpenssl → Asked) (
     modifyKernel fun k => { k with stdout := out, stderr := err }
     calls there.1 there.2
   -- Some numbers for who asks for random ones: a file prints nothing that depends on them, for the release has others.
-  let random := (List.range 1000).map fun n => hash n
+  let random := (List.range 200000).map fun n => hash n
   let world : World := { inner := { store := Js.empty, agent := 0, contexts := [], handles := #[], blocks := [], weak := [], kernel := { files, random } } }
   let text (w : World) : String :=
     let bytes := w.inner.kernel.effects.reverse.foldl (init := ByteArray.empty) fun all effect => match effect with
