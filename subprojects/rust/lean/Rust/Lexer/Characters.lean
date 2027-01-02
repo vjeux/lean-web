@@ -43,14 +43,22 @@ def words : Expr Name → List String
     | _ => none
   | _ => []
 
-/-- The keywords that came with later editions: strict ones (lex.keywords.strict.edition2018), and reserved ones (lex.keywords.reserved.edition2018, lex.keywords.reserved.edition2024). -/
+/-- The keywords that came with later editions. "The following keywords were added in the 2018 edition: `async`, `await`, `dyn`" (lex.keywords.strict.edition2018), for "beginning in the 2018 edition, `dyn` has
+been promoted to a strict keyword" (lex.keywords.weak.dyn.edition2018). "The `try` keyword was added as a reserved keyword in the 2018 edition" (lex.keywords.reserved.edition2018), and "the `gen` keyword
+was added as a reserved keyword in the 2024 edition" (lex.keywords.reserved.edition2024). -/
 def keywordsFrom : List (String × Edition) :=
   [("async", .e2018), ("await", .e2018), ("dyn", .e2018), ("try", .e2018), ("gen", .e2024)]
 
-/-- The strict and the reserved keywords of an edition. -/
+/-- The strict and the reserved keywords of an edition, two of the three kinds (lex.keywords.intro). "Strict keywords can only be used in their correct contexts. They cannot be used as the names of: Items,
+Variables and function parameters, Fields and variants, Type parameters, Lifetime parameters or loop labels, Macros or attributes, … Crates" (lex.keywords.strict.intro): all of these are an `IDENTIFIER` in
+their productions, and a keyword is none. Reserved ones "have the same restrictions as strict keywords" (lex.keywords.reserved.intro). "Identifiers may not be a strict or reserved keyword without the `r#`
+prefix" (ident.keyword). Of macro placeholders the text says that, too, and its grammar takes them (`docs/spec-issues/rust-keywords-as-metavariables.md`). -/
 def keywords (edition : Edition) : List String :=
   (words (rule .STRICT_KEYWORDS) ++ words (rule .RESERVED_KEYWORDS)).filter fun word =>
     (keywordsFrom.lookup word).all edition.isFrom
+
+/-- The third kind: "Weak keywords have special meaning only in certain contexts. For example, it is possible to declare a variable or method with the name `union`." (lex.keywords.weak.intro) -/
+def weakKeywords : List String := words (rule .WEAK_KEYWORDS)
 
 /-- Whether an input can begin with these signs, by their first one. Nearly all that are asked for aren't there. -/
 def mayBegin (signs : String) : List Char → Bool
@@ -61,6 +69,7 @@ def mayBegin (signs : String) : List Char → Bool
 def characters (edition : Edition) (unicode : Unicode.Database) : Reads Char where
   signs signs input := if mayBegin signs input then (behind signs.toList input).map (signs.toList, ·) else none
   isBetween first last c := first ≤ c && c ≤ last
+  /- "The profile used from UAX #31 is: Start := `XID_Start`, plus the underscore character (U+005F)", which the production adds, "Continue := `XID_Continue`", "Medial := empty" (ident.profile). -/
   has
     | .xidStart, c => if c.toNat < 128 then c.isAlpha else unicode.isXidStart c.toNat
     /- "Zero width non-joiner (ZWNJ U+200C) and zero width joiner (ZWJ U+200D) characters are not allowed in identifiers." (ident.zero-width-chars) Unicode has had them in XID_Continue since 15.1. -/

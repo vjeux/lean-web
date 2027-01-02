@@ -1357,6 +1357,14 @@ What is *unspecified* is not here. Each of these has a name of `Rust.Unspecified
 | type.pointer.validity.pointer-fragment | What the bytes of a pointer are as another type: "the semantics of transmuting a reference or pointer type to a non-pointer type is currently undecided" | In a const context it's undefined behavior (undefined.validity.const-provenance), and the way back is always valid, for a pointer that nobody may follow | `Undecided.pointerAsBytes` |
 | ownership-and-deconstruction.fls_568o7nyihndd, fls_ovkkxeybumvt | How a borrow "is checked against other borrows and by move passing": which borrows conflict, and from where to where each goes | That it ends with the last use of its reference, and the rules for places that are borrowed (expr.move.movable-place, expr.mut.valid-places) | `Undecided.borrowConflict` |
 
+### What only `rustc` says of Rust
+
+Where the Reference, the FLS and the RFCs all say nothing, the pinned `rustc` was asked, and here is done what it does. Each of these has the program that asked.
+
+| Where | What no text says | The program | What `rustc` 1.101.0 does, and so this library |
+|---|---|---|---|
+| `core::include` | Whether a file that is included as items can begin with an inner attribute | `include!("a.in");`, and `a.in` has `#![allow(unused)] struct S;` | Refuses it: "an inner attribute is not permitted in this context" |
+
 ### What only the library of Rust uses
 
 `core`, `alloc` and `std` are written with features that are not stable, which the Reference leaves out (spec 073 FR18, DEC-8). What such a feature is stands in the Unstable Book of the release 1.101.0 and, where there is one, in the RFC of rust-lang/rfcs by which it was accepted; where both are silent or say something else, it is as the pinned `rustc` does it. Only the library's own source is read with them: a program that turns one on by itself stops as unsupported. So far these are forms of the syntax and of macros (`Rust/Syntax/Library.lean`, `Rust/Macro/Rules.lean`); what each does is added here with the Lean for it.

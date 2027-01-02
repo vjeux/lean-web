@@ -35,7 +35,7 @@ where
       | none => [(world.crates[own.crate]!).name]
 
 /-- "This macro will yield an expression of type `&'static str` which is the stringification of all the tokens passed to the macro." (core::stringify) Two tokens that stand beside each other in
-a file do so in the string, and others have a space in between. -/
+a file do so in the string, and others have a space in between. Names are normalized in it (ident.normalization). -/
 def stringOf (words : List Word) : String :=
   let all := words.flatMap fun word => flatten (.leaf word)
   let rec go : Option Token → List Word → String
@@ -47,7 +47,7 @@ def stringOf (words : List Word) : String :=
           if before.offset + before.text.length == own.offset then ""
           else if [",", ";", ".", ":", "?", ")", "]"].contains own.text && own.offset == 0 then "" else " "
         | _, _ => ""
-      gap ++ word.text ++ go token rest
+      gap ++ ((token.map Token.normalized).getD word.text) ++ go token rest
   go none all
 
 /-- The arguments of an invocation, which are expressions with commas in between, and one can stand behind the last. Gives each, and how many words come before the next one. -/
@@ -208,7 +208,6 @@ def macroIn (env : Env) (spot : Spot) (tree : Node) : L Expr := do
     let grammar ← (if isOfLibrary then grammarOf grammar.edition true else pure grammar : M Ready.Grammar)
     let file := (world.placeOf place).1
     let int (n : Nat) : Expr := .mk place (.literal (.int n) (.int ⟨32, false⟩))
-    let relative (own : String) : String := fileOfModule.clean (fileOfModule.directoryOf file ++ "/" ++ own)
     match name with
     | "format_args" | "const_format_args" => formatIn go env grammar words false place
     | "format_args_nl" => formatIn go env grammar words true place
@@ -238,12 +237,19 @@ def macroIn (env : Env) (spot : Spot) (tree : Node) : L Expr := do
       match linux.environment.lookup (← stringArgument go env (← argumentsIn env grammar words place).head? place) with
       | some value => return stringLiteral value place
       | none => wrong "core::env" place
+    /- "Parses a file as an expression or an item according to the context. … The included file is placed in the surrounding code unhygienically." (core::include) A statement is an expression, too. -/
+    | "include" =>
+      let [path] ← argumentsIn env grammar words place | wrong "core::include" place
+      let path := besideFile file (← stringArgument go env (some path) place)
+      let (words, _) ← (wordsOfFile crate path "core::include" place false : M (Array Word × Nat))
+      go.expr { inside with spot } (← readAs inside (← (grammarOf crate.edition crate.isLibrary : M Ready.Grammar)) .Expression words.toList)
+    /- "The `include_str!` and `include_bytes!` macros do not apply these transformations." (input.tokenization) -/
     | "include_str" =>
-      match (world.files[relative (← stringArgument go env (← argumentsIn env grammar words place).head? place)]?).bind String.fromUTF8? with
+      match (world.files[besideFile file (← stringArgument go env (← argumentsIn env grammar words place).head? place)]?).bind String.fromUTF8? with
       | some text => return stringLiteral text place
       | none => wrong "core::include_str" place
     | "include_bytes" =>
-      match world.files[relative (← stringArgument go env (← argumentsIn env grammar words place).head? place)]? with
+      match world.files[besideFile file (← stringArgument go env (← argumentsIn env grammar words place).head? place)]? with
       | some bytes => return .mk place (.literal (.bytes bytes.toList) (.bytes bytes.size))
       | none => wrong "core::include_bytes" place
     | "asm" => return .mk place (.asm false words)

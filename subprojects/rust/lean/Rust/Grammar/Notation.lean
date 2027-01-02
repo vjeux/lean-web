@@ -26,7 +26,8 @@ inductive Condition where
   | scalarValue
   deriving DecidableEq, Repr
 
-/-- What a part of a production matches, over the names `N` of the productions. -/
+/-- What a part of a production matches, over the names `N` of the productions. The guide for authors has a table of the same (notation-of-the-grammar.grammar-syntax), with "matches anything except the given
+Charset, Terminal, or Nonterminal", "matches if Expr does not follow" and "once the expressions preceding `^` in the sequence match, the rest of the sequence must match" among its lines. -/
 inductive Expr (N : Type) where
   /-- What another production says. -/
   | name (n : N)
@@ -48,7 +49,7 @@ inductive Expr (N : Type) where
   | times (what : Expr N) (least : Nat) (most : Option Nat)
   /-- The same, "with the count bound to the name". -/
   | counted (number : String) (what : Expr N) (least : Nat) (most : Option Nat)
-  /-- "x repeated the number of times bound to n by a previous labeled repetition". -/
+  /-- "x repeated the number of times bound to n by a previous labeled repetition": of raw strings, "the number of `#`s on each side of the same literal must be equivalent" (tokens.characters-and-strings). -/
   | again (number : String) (what : Expr N)
   /-- That `what` follows, "without consuming any input". -/
   | isNext (what : Expr N)

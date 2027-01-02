@@ -1,13 +1,13 @@
 # Plan: Rust
 
-Lane: rust. Each piece names the requirements that it serves, and is handed over with the counts of `cargo xtask coverage Rust`. What a text has as a form is read by a program, printed back and generated; then its sentences are written, by the hundred (spec 006 FR14, FR15); the suites come when no unit is left.
+Lane: rust. Each piece names the requirements that it serves, and is handed over with the counts of `cargo xtask coverage Rust`. What a text has as a form is read by a program, printed back and generated; then its sentences are written, chapter by chapter in the order of the Reference, each from its own words and with its mark in the same commit (spec 073 DEC-9); the suites come when no unit is left.
 
 ## Order of work
 
 | | Piece | Serves | State |
 |---|---|---|---|
 | 1 | **The two readers**, with the count of everything by its form; both grammars, the lists of undefined behavior and the tables as Lean | FR1, FR2, FR5 | done, but for the tables that nothing reads yet |
-| 2 | **Lexical structure**: the grammar of the lexer as it stands, with identifiers, literals and their escapes | FR6, FR7 | done for the Reference; the grammar of the FLS is to run on the same files |
+| 2 | **Lexical structure**: the grammar of the lexer as it stands, with identifiers, literals and their escapes | FR6, FR7 | done: every sentence of the introduction, the notation and the chapters from `input-format` to `tokens` has its mark, and what an edition or a weak keyword changes is in the Lean; the grammar of the FLS is to run on the same files |
 | 3 | **Syntax**: the grammar over tokens, precedence, and trees with types | FR7 | the grammar of the Reference runs over tokens, with the forms of the features that only the library has; it reads 1,044 of the 1,045 files of `core`, `alloc` and `std` |
 | 4 | **Macros, `cfg` and attributes** | FR8 | macros by example, `cfg`, `cfg_select!` and the built-in derives are written, and so is what each built-in attribute may have and where it may stand; every macro of the library is expanded, those in bodies and types too; to come are the rules that need types, and procedural macros |
 | 5 | **Names**: namespaces, scopes, preludes, paths, `use`, visibility | FR9 | modules, imports, preludes and visibility are written, and so are the names, lifetimes and labels in signatures and bodies: all 6,830 imports of the library lead somewhere, and so does every name in its 75,730 items; what only types can tell is to come, such as the fields, methods and associated items |

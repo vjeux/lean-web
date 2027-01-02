@@ -16,6 +16,7 @@ run attributes
 run bodies
 run cfg
 run items
+run lexical
 run macros
 run names
 run removed

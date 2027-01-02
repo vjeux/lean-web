@@ -283,6 +283,7 @@
 "cfg_accessible" = "Rust's library, core/src/macros/mod.rs"
 "cfg_eval" = "Rust's library, core/src/macros/mod.rs"
 "core::concat" = "the path of a macro in Rust's library, core/src/macros/mod.rs"
+"core::include" = "the path of a macro in Rust's library, core/src/macros/mod.rs"
 "from_output" = "Rust's library, core/src/ops/try_trait.rs"
 "overflow_checks" = "rustc --print cfg"
 "/core/src/lib.rs" = "the archive of Rust's library"

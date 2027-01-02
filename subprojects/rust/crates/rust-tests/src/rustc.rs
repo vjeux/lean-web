@@ -10,8 +10,13 @@ use crate::programs::{self, Program};
 
 /// `ok`, the number of the first error that has one, or `error`. Lints say nothing here, since none is a rule of the language.
 fn asked(program: &Program, folder: &Path) -> Result<String> {
-    let file = folder.join(program.id.replace('/', "-")).with_extension("rs");
+    let folder = folder.join(program.id.replace('/', "-"));
+    fs::create_dir_all(&folder)?;
+    let file = folder.join("x.rs");
     fs::write(&file, &program.text)?;
+    for (name, text) in &program.files {
+        fs::write(folder.join(name), text)?;
+    }
     // A name that is given has to be the one that the crate says.
     let name: &[&str] = if program.text.contains("crate_name") { &[] } else { &["--crate-name", "x"] };
     let output = Command::new("rustc")

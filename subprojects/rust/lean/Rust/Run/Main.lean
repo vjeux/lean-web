@@ -12,7 +12,7 @@ import Rust.Written.Crate
 * `lean-web-rust bodies <library> [<crate> …]` reads every signature and every body of it, too, and `lean-web-rust check <library> <file> <edition> [<crate> …]` says all that is wrong with a
   program beside it.
 * Without arguments it answers the suites of `subprojects/rust/crates/rust-tests`, a line of JSON for a line of JSON: `{"library": "<directory>", "edition": "2024", "check": "<program>"}` gives
-  `{"verdict": "ok"}` or the rule that the program breaks first, and without a program it says what the library is made of.
+  `{"verdict": "ok"}` or the rule that the program breaks first, and without a program it says what the library is made of. `"files": {"a.rs": "…"}` has what lies beside the program.
 -/
 
 open Rust Rust.Lexer Rust.Grammar Rust.Grammar.Reference Rust.Syntax Rust.Names
@@ -113,8 +113,8 @@ def loadLibrary (library : String) (wanted : List String) (say : String → IO U
   return .ok ([Edition.e2015, .e2018, .e2021, .e2024].foldl (fun world edition => (grammarOf edition false world).2) world)
 
 /-- What is wrong with a program, in the order in which it's found, and the world with it. -/
-def troublesOf (world : World) (edition : Edition) (program : String) : World × List Written.Trouble :=
-  let world := { world with files := world.files.insert "x.rs" program.toUTF8 }
+def troublesOf (world : World) (edition : Edition) (program : String) (beside : List (String × String) := []) : World × List Written.Trouble :=
+  let world := { world with files := (("x.rs", program) :: beside).foldl (fun files (name, text) => files.insert name text.toUTF8) world.files }
   let (result, after) := loadCrate { name := "x", file := "x.rs", edition } world
   match Written.troubleOf result with
   | some own => (after, [own])
@@ -129,8 +129,8 @@ def troublesOf (world : World) (edition : Edition) (program : String) : World ×
       (after, ofProblems after ++ ofValues ++ troubles.toList.map (·.2))
 
 /-- What becomes of a program: `ok`, or the first rule that it breaks. -/
-def verdictOf (world : World) (edition : Edition) (program : String) : String :=
-  match (troublesOf world edition program).2 with
+def verdictOf (world : World) (edition : Edition) (program : String) (beside : List (String × String)) : String :=
+  match (troublesOf world edition program beside).2 with
   | [] => "ok"
   | .refused rule _ :: _ => rule
   | .unsupported rule _ :: _ => "unsupported " ++ rule
@@ -143,7 +143,13 @@ def answer (kept : Option (String × World)) (request : Json) : Except String (I
     | some (.str program) => do
       let year ← request.get "edition" Json.str?
       let some edition := editionOf year | throw s!"`{year}` names none of the four editions"
-      pure (some (program, edition))
+      let beside ← match request.field? "files" with
+        | some (.obj files) => files.mapM fun (name, text) => match text with
+          | .str text => pure (name, text)
+          | _ => throw s!"`{name}` is no text"
+        | some _ => throw "`files` has a text for each name"
+        | none => pure []
+      pure (some (program, edition, beside))
     | _ => pure none
   return do
     let found ← match kept with
@@ -151,7 +157,7 @@ def answer (kept : Option (String × World)) (request : Json) : Except String (I
       | none => loadLibrary library [] fun _ => pure ()
     match found, checked with
     | .error why, _ => return (.obj [("wrong", .str why)], none)
-    | .ok world, some (program, edition) => return (.obj [("verdict", .str (verdictOf world edition program))], some (library, world))
+    | .ok world, some (program, edition, beside) => return (.obj [("verdict", .str (verdictOf world edition program beside))], some (library, world))
     | .ok world, none =>
       /- Its signatures and bodies, too. -/
       let (after, troubles) := Written.readFrom world 0 #[] (2 ^ 40)

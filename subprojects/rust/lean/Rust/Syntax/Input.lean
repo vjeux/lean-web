@@ -15,7 +15,8 @@ def quoted (text : String) : String :=
   "\"" ++ String.ofList signs ++ "\""
 
 /-- "They are equivalent to writing `#[doc="..."]` around the body of the comment, i.e., `/// Foo` turns into `#[doc=" Foo"]`" (comments.doc.attributes), and the inner ones to
-"`#![doc="..."]`" (comments.doc.inner-attributes). -/
+"`#![doc="..."]`" (comments.doc.inner-attributes). "They must therefore appear before something that accepts an outer attribute" (comments.doc.attributes), for the grammar reads such an attribute
+nowhere else. -/
 def undocumented (token : Token) : List Token :=
   match token.doc? with
   | none => [token]

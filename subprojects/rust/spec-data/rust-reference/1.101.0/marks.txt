@@ -1154,6 +1154,8 @@ comments.doc.bare-crs/5 reader
   This slightly limits the content of block doc comments compared to line
 comments.doc.bare-crs/6 Rust.Lexer.normalized
   Note: The sequence `U+000D` (CR) immediately followed by `U+000A` (LF)
+comments.examples/1 reader
+  //! A doc comment that applies to the implicit anonymous module of this
 cfg.syntax/1 Rust.Grammar.Reference.Name.ConfigurationPredicate, Rust.Names.predicateOf
   ConfigurationPredicate -> ConfigurationOption | ConfigurationAll |
 cfg.syntax/2 Rust.Grammar.Reference.Name.ConfigurationOption, Rust.Names.predicateOf
@@ -2486,6 +2488,12 @@ expr.placeholder.pattern/2 reader
   Examples of `_` expressions:
 expr.placeholder.pattern/3 reader
   let p = (1, 2); let mut a = 0; (_, a) = p; struct Position { x: u32, y:
+grammar/1 reader
+  The following is a summary of the grammar production rules.
+grammar/2 reader
+  For details on the syntax of this grammar, see notation.grammar.syntax.
+grammar/3 reader
+  {{ grammar-summary }}
 ident.syntax/1 Rust.Grammar.Reference.Name.IDENTIFIER_OR_KEYWORD, Rust.Lexer.pieces
   IDENTIFIER_OR_KEYWORD -> ( XID_Start | `_` ) XID_Continue*
 ident.syntax/2 Rust.Grammar.Reference.Name.XID_Start, Rust.Lexer.pieces
@@ -2504,15 +2512,15 @@ ident.unicode/1 Rust.Lexer.identifiers, Rust.Lexer.characters
   Identifiers follow the specification in Unicode Standard Annex #31 for
 ident.unicode/2 head
   Some examples of identifiers:
-ident.unicode/3 Rust.Lexer.characters
+ident.unicode/3 reader
   * `foo`
-ident.unicode/4 Rust.Lexer.characters
+ident.unicode/4 reader
   * `_identifier`
-ident.unicode/5 Rust.Lexer.characters
+ident.unicode/5 reader
   * `r#true`
-ident.unicode/6 Rust.Lexer.characters
+ident.unicode/6 reader
   * `Москва`
-ident.unicode/7 Rust.Lexer.characters
+ident.unicode/7 reader
   * `東京`
 ident.profile/1 head
   The profile used from UAX #31 is:
@@ -2532,6 +2540,8 @@ ident.ascii-limitations/1 Rust.Names.isAscii
   Identifiers are restricted to the ASCII subset of `XID_Start` and
 ident.ascii-limitations/2 Rust.Names.collectExternCrate
   * `extern crate` declarations (except the AsClause identifier)
+ident.ascii-limitations/3 Rust.Names.loadCrate
+  * External crate names referenced in a path
 ident.ascii-limitations/4 Rust.Names.collectModule
   * Module names loaded from the filesystem without a `path` attribute
 ident.ascii-limitations/5 Rust.Written.wrongByAttributes
@@ -2542,14 +2552,44 @@ ident.normalization/1 Rust.Lexer.Token.name
   Identifiers are normalized using Normalization Form C (NFC) as defined in
 ident.normalization/2 Rust.Lexer.Token.name
   Two identifiers are equal if their NFC forms are equal.
+ident.normalization/3 Rust.Lexer.Token.normalized, Rust.Macro.sameWord, Rust.Written.stringOf; issue rust-lexical-differences
+  Procedural and declarative macros receive normalized identifiers in their
 ident.raw.intro/1 Rust.Grammar.Reference.Name.RAW_IDENTIFIER
   A raw identifier is like a normal identifier, but prefixed by `r#`.
 ident.raw.intro/2 Rust.Lexer.Token.name
   (Note that the `r#` prefix is not included as part of the actual
-ident.raw.allowed/1 Rust.Grammar.Reference.Name.RAW_IDENTIFIER, Rust.Lexer.ruleOfReserved
+ident.raw.allowed/1 Rust.Grammar.Reference.Name.RAW_IDENTIFIER, Rust.Syntax.Kind.names
   Unlike a normal identifier, a raw identifier may be any strict or
 ident.raw.reserved/1 Rust.Lexer.ruleOfReserved, Rust.Lexer.tokenOf
   It is an error to use the RESERVED_RAW_IDENTIFIER token.
+influences/1 reader
+  Rust is not a particularly original language, with design elements coming
+influences/2 head
+  Some of these are listed below (including elements that have since been
+influences/3 reader
+  * SML, OCaml: algebraic data types, pattern matching, type inference,
+influences/4 reader
+  * C++: references, RAII, smart pointers, move semantics,
+influences/5 reader
+  * ML Kit, Cyclone: region based memory management
+influences/6 reader
+  * Haskell (GHC): typeclasses, type families
+influences/7 reader
+  * Newsqueak, Alef, Limbo: channels, concurrency
+influences/8 reader
+  * Erlang: message passing, thread failure, ~~linked thread failure~~,
+influences/9 reader
+  * Swift: optional bindings
+influences/10 reader
+  * Scheme: hygienic macros
+influences/11 reader
+  * C#: attributes
+influences/12 reader
+  * Ruby: closure syntax, ~~block syntax~~
+influences/13 reader
+  * NIL, Hermes: ~~typestate~~
+influences/14 reader
+  * Unicode Annex #31: identifier and pattern syntax
 asm.scope.naked_asm/2 Rust.Written.macroIn, Rust.Written.Env.isNaked
   The `naked_asm!` macro is only allowed in naked functions.
 asm.scope.naked_asm/3 reader
@@ -2582,6 +2622,174 @@ input.shebang.removal/1 Rust.Lexer.withoutShebang
   If a shebang is present, it is removed from the input sequence (and is
 input.tokenization/1 Rust.Lexer.pieces, Rust.Lexer.tokens, Rust.Lexer.tokens_are_the_file
   The resulting sequence of characters is then converted into tokens as
+input.tokenization/2 head
+  Note: The standard library `include!` macro applies the following
+input.tokenization/3 Rust.Lexer.charactersOf, Rust.Names.wordsOfFile
+  - Byte order mark removal.
+input.tokenization/4 Rust.Lexer.charactersOf, Rust.Names.wordsOfFile
+  - CRLF normalization.
+input.tokenization/5 Rust.Lexer.charactersOf, Rust.Names.wordsOfFile, Rust.Names.expandOne, Rust.Written.macroIn
+  - Shebang removal when invoked in an item context (as opposed to
+input.tokenization/6 Rust.Written.macroIn
+  The `include_str!` and `include_bytes!` macros do not apply these
+introduction/1 reader
+  This book is the primary reference for the Rust programming language.
+introduction/2 reader
+  Note: For known bugs and omissions in this book, see our GitHub issues.
+introduction/3 reader
+  If you see a case where the compiler behavior and the text here do not
+introduction.rust-releases/1 reader
+  Rust has a new language release every six weeks.
+introduction.rust-releases/2 reader
+  The first stable release of the language was Rust 1.0.0, followed by Rust
+introduction.rust-releases/3 reader
+  Tools (`rustc`, `cargo`, etc.) and documentation (Standard library, this
+introduction.rust-releases/4 reader
+  The latest release of this book, matching the latest Rust version, can
+introduction.rust-releases/5 reader
+  Prior versions can be found by adding the Rust version before the
+introduction.rust-releases/6 reader
+  For example, the Reference for Rust 1.49.0 is located at
+introduction.what-the-reference-is-not/1 reader
+  This book does not serve as an introduction to the language.
+introduction.what-the-reference-is-not/2 reader
+  Background familiarity with the language is assumed.
+introduction.what-the-reference-is-not/3 reader
+  A separate book is available to help acquire such background familiarity.
+introduction.what-the-reference-is-not/4 reader
+  This book also does not serve as a reference to the standard library
+introduction.what-the-reference-is-not/5 reader
+  Those libraries are documented separately by extracting documentation
+introduction.what-the-reference-is-not/6 reader
+  Many of the features that one might expect to be language features are
+introduction.what-the-reference-is-not/7 reader
+  Similarly, this book does not usually document the specifics of `rustc`
+introduction.what-the-reference-is-not/8 reader
+  `rustc` has its own book.
+introduction.what-the-reference-is-not/9 reader
+  Cargo has a book that contains a reference.
+introduction.what-the-reference-is-not/10 reader
+  There are a few pages such as linkage that still describe how `rustc`
+introduction.what-the-reference-is-not/11 reader
+  This book also only serves as a reference to what is available in stable
+introduction.what-the-reference-is-not/12 reader
+  For unstable features being worked on, see the Unstable Book.
+introduction.what-the-reference-is-not/13 reader
+  Rust compilers, including `rustc`, will perform optimizations.
+introduction.what-the-reference-is-not/14 reader
+  The reference does not specify what optimizations are allowed or
+introduction.what-the-reference-is-not/15 reader
+  Instead, think of the compiled program as a black box.
+introduction.what-the-reference-is-not/16 reader
+  You can only probe by running it, feeding it input and observing its
+introduction.what-the-reference-is-not/17 reader
+  Everything that happens that way must conform to what the reference says.
+introduction.how-to-use-this-book/1 reader
+  This book does not assume you are reading this book sequentially.
+introduction.how-to-use-this-book/2 reader
+  Each chapter generally can be read standalone, but will cross-link to
+introduction.how-to-use-this-book/3 reader
+  There are two main ways to read this document.
+introduction.how-to-use-this-book/4 reader
+  The first is to answer a specific question.
+introduction.how-to-use-this-book/5 reader
+  If you know which chapter answers that question, you can jump to that
+introduction.how-to-use-this-book/6 reader
+  Otherwise, you can press `s` or click the magnifying glass on the top bar
+introduction.how-to-use-this-book/7 reader
+  For example, say you wanted to know when a temporary value created in a
+introduction.how-to-use-this-book/8 reader
+  If you didn't already know that the lifetime of temporaries is defined in
+introduction.how-to-use-this-book/9 reader
+  The second is to generally improve your knowledge of a facet of the
+introduction.how-to-use-this-book/10 reader
+  In that case, just browse the table of contents until you see something
+introduction.how-to-use-this-book/11 reader
+  If a link looks interesting, click it, and read about that section.
+introduction.how-to-use-this-book/12 reader
+  That said, there is no wrong way to read this book.
+introduction.how-to-use-this-book/13 reader
+  Read it however you feel helps you best.
+introduction.conventions/1 reader
+  Like all technical books, this book has certain conventions in how it
+introduction.conventions/2 reader
+  These conventions are documented here.
+introduction.conventions/3 reader
+  * Statements that define a term contain that term in italics.
+introduction.conventions/4 reader
+  Whenever that term is used outside of that chapter, it is usually a link
+introduction.conventions/5 reader
+  An example term is an example of a term being defined.
+introduction.conventions/6 reader
+  * The main text describes the latest stable edition.
+introduction.conventions/7 reader
+  Differences to previous editions are separated in edition blocks:
+introduction.conventions/8 reader
+  Edition 2018: Before the 2018 edition, the behavior was this.
+introduction.conventions/9 reader
+  As of the 2018 edition, the behavior is that.
+introduction.conventions/10 reader
+  * Notes that contain useful information about the state of the book or
+introduction.conventions/11 reader
+  Note: This is an example note.
+introduction.conventions/12 reader
+  * Example blocks show an example that demonstrates some rule or points
+introduction.conventions/13 reader
+  Some examples may have hidden lines which can be viewed by clicking the
+introduction.conventions/14 reader
+  Example: This is a code example.
+introduction.conventions/15 reader
+  println!("hello world");
+introduction.conventions/16 reader
+  * Warnings that show unsound behavior in the language or possibly
+introduction.conventions/17 reader
+  Warning: This is an example warning.
+introduction.conventions/18 reader
+  * Code snippets inline in the text are inside `<code>` tags.
+introduction.conventions/19 reader
+  Longer code examples are in a syntax highlighted box that has controls
+introduction.conventions/20 reader
+  # // This is a hidden line. fn main() { println!("This is a code
+introduction.conventions/21 reader
+  All examples are written for the latest edition unless otherwise stated.
+introduction.conventions/22 reader
+  * The grammar and lexical productions are described in the Notation
+example.rule.label/1 reader
+  * Rule identifiers appear before each language rule enclosed in square
+example.rule.label/2 reader
+  These identifiers provide a way to refer to and link to a specific rule
+example.rule.label/3 reader
+  The rule identifier uses periods to separate sections from most general
+example.rule.label/4 reader
+  On narrow screens, the rule name will collapse to display `[*]`.
+example.rule.label/5 reader
+  The rule name can be clicked to link to that rule.
+example.rule.label/6 reader
+  Warning: The organization of the rules is currently in flux.
+example.rule.label/7 reader
+  For the time being, these identifier names are not stable between
+example.rule.label/8 reader
+  We intend to stabilize these once the organization has settled so that
+example.rule.label/9 reader
+  * Rules that have associated tests will include a `Tests` link below them
+example.rule.label/10 reader
+  Clicking the link will pop up a list of tests, which can be clicked to
+example.rule.label/11 reader
+  For example, see input.encoding.utf8.
+example.rule.label/12 reader
+  Linking rules to tests is an ongoing effort.
+example.rule.label/13 reader
+  See the Test summary chapter for an overview.
+introduction.contributing/1 reader
+  We welcome contributions of all kinds.
+introduction.contributing/2 reader
+  You can contribute to this book by opening an issue or sending a pull
+introduction.contributing/3 reader
+  If this book does not answer your question, and you think its answer is
+introduction.contributing/4 reader
+  Knowing what people use this book for the most helps direct our attention
+introduction.contributing/5 reader
+  And of course, if you see anything that is wrong or is non-normative but
 items.syntax/1 Rust.Grammar.Reference.Name.Item, Rust.Syntax.read
   Item -> OuterAttribute* ( VisItem | MacroItem )
 items.syntax/2 Rust.Grammar.Reference.Name.VisItem, Rust.Syntax.read
@@ -4150,7 +4358,7 @@ lex.keywords.intro/2 Rust.Grammar.Reference.Name.STRICT_KEYWORDS
   * strict
 lex.keywords.intro/3 Rust.Grammar.Reference.Name.RESERVED_KEYWORDS
   * reserved
-lex.keywords.intro/4 Rust.Syntax.texts
+lex.keywords.intro/4 Rust.Lexer.weakKeywords
   * weak
 lex.keywords.strict.intro/1 Rust.Lexer.keywords, Rust.Syntax.Kind.names
   Strict keywords can only be used in their correct contexts.
@@ -4168,19 +4376,19 @@ lex.keywords.strict.intro/7 Rust.Lexer.keywords, Rust.Syntax.Kind.names
   * Lifetime parameters or loop labels
 lex.keywords.strict.intro/8 Rust.Lexer.keywords, Rust.Syntax.Kind.names
   * Macros or attributes
-lex.keywords.strict.intro/9 Rust.Lexer.keywords, Rust.Syntax.Kind.names
+lex.keywords.strict.intro/9 Rust.Lexer.keywords; issue rust-keywords-as-metavariables
   * Macro placeholders
 lex.keywords.strict.intro/10 Rust.Lexer.keywords, Rust.Syntax.Kind.names
   * Crates
 lex.keywords.strict.syntax/1 Rust.Grammar.Reference.Name.STRICT_KEYWORDS, Rust.Lexer.pieces
   @root STRICT_KEYWORDS -> `_` | `as` | `async` | `await` | `break` |
-lex.keywords.strict.edition2018/1 Rust.Lexer.keywords
+lex.keywords.strict.edition2018/1 Rust.Lexer.keywordsFrom, Rust.Lexer.keywords
   Edition 2018: The following keywords were added in the 2018 edition:
-lex.keywords.strict.edition2018/2 Rust.Lexer.keywords
+lex.keywords.strict.edition2018/2 Rust.Lexer.keywordsFrom, Rust.Lexer.keywords
   - `async`
-lex.keywords.strict.edition2018/3 Rust.Lexer.keywords
+lex.keywords.strict.edition2018/3 Rust.Lexer.keywordsFrom, Rust.Lexer.keywords
   - `await`
-lex.keywords.strict.edition2018/4 Rust.Lexer.keywords
+lex.keywords.strict.edition2018/4 Rust.Lexer.keywordsFrom, Rust.Lexer.keywords
   - `dyn`
 lex.keywords.reserved.intro/1 reader
   Reserved keywords aren't used yet, but they are reserved for future use.
@@ -4190,25 +4398,31 @@ lex.keywords.reserved.intro/3 reader
   The reasoning behind this is to make current programs forward compatible
 lex.keywords.reserved.syntax/1 Rust.Grammar.Reference.Name.RESERVED_KEYWORDS, Rust.Lexer.pieces
   @root RESERVED_KEYWORDS -> `abstract` | `become` | `box` | `do` | `final`
-lex.keywords.reserved.edition2018/1 Rust.Lexer.keywords
+lex.keywords.reserved.edition2018/1 Rust.Lexer.keywordsFrom, Rust.Lexer.keywords
   Edition 2018: The `try` keyword was added as a reserved keyword in the
-lex.keywords.reserved.edition2024/1 Rust.Lexer.keywords
+lex.keywords.reserved.edition2024/1 Rust.Lexer.keywordsFrom, Rust.Lexer.keywords
   Edition 2024: The `gen` keyword was added as a reserved keyword in the
-lex.keywords.weak.intro/1 Rust.Syntax.texts, Rust.Syntax.Classes.clsOf
+lex.keywords.weak.intro/1 Rust.Lexer.weakKeywords
   Weak keywords have special meaning only in certain contexts.
-lex.keywords.weak.intro/2 Rust.Syntax.namesOfText
+lex.keywords.weak.intro/2 Rust.Lexer.weakKeywords, Rust.Syntax.namesOfText
   For example, it is possible to declare a variable or method with the name
-lex.keywords.weak.macro_rules/1 Rust.Grammar.Reference.Name.MacroRulesDefinition
+lex.keywords.weak.syntax/1 Rust.Grammar.Reference.Name.WEAK_KEYWORDS, Rust.Lexer.weakKeywords
+  @root WEAK_KEYWORDS -> `'static` | `macro_rules` | `raw` | `safe` |
+lex.keywords.weak.macro_rules/1 Rust.Grammar.Reference.Name.MacroRulesDefinition, Rust.Syntax.wordsInFront
   * `macro_rules` is used to create custom macros.
-lex.keywords.weak.union/1 Rust.Grammar.Reference.Name.Union
+lex.keywords.weak.union/1 Rust.Grammar.Reference.Name.Union, Rust.Syntax.wordsInFront
   * `union` is used to declare a union and is only a keyword when used in a
 lex.keywords.weak.lifetime-static/1 Rust.Syntax.wrongInParams, Rust.Grammar.Reference.Name.LIFETIME_OR_LABEL
   * `'static` is used for the static lifetime and cannot be used as a
-lex.keywords.weak.safe/1 Rust.Grammar.Reference.Name.ItemSafety
+lex.keywords.weak.lifetime-static/2 reader
+  // error[E0262]: invalid lifetime parameter name: `'static` fn
+lex.keywords.weak.safe/1 Rust.Grammar.Reference.Name.ItemSafety, Rust.Syntax.wordsInFront
   * `safe` is used for functions and statics, which has meaning in external
 lex.keywords.weak.raw/1 Rust.Grammar.Reference.Name.BorrowExpression
   * `raw` is used for raw borrow operators, and is only a keyword when
-lex.keywords.weak.dyn.edition2018/2 Rust.Lexer.keywords
+lex.keywords.weak.dyn.edition2018/1 Rust.Syntax.behindDyn, Rust.Syntax.ruleOf
+  Edition 2018: In the 2015 edition, `dyn` is a keyword when used in a type
+lex.keywords.weak.dyn.edition2018/2 Rust.Lexer.keywordsFrom, Rust.Lexer.keywords
   Beginning in the 2018 edition, `dyn` has been promoted to a strict
 macro.ambiguity.intro/1 reader
   This page documents the formal specification of the follow rules for
@@ -5726,9 +5940,9 @@ notation.grammar.syntax/2 Rust.Grammar.Expr, Rust.Syntax.Matches
   Notation | Examples | Meaning CAPITAL | KW_IF, INTEGER_LITERAL | A token
 notation.grammar.syntax/3 reader
   Sequences have a higher precedence than `|` alternation.
-notation.grammar.cut/1 Rust.Grammar.run, Rust.Syntax.run
+notation.grammar.cut/1 Rust.Grammar.runFirst, Rust.Syntax.join; issue rust-ordered-alternation
   The grammar uses ordered alternation: the parser tries alternatives left
-notation.grammar.cut/2 Rust.Grammar.run, Rust.Syntax.run
+notation.grammar.cut/2 Rust.Grammar.runFirst, Rust.Syntax.join; issue rust-ordered-alternation
   If an alternative fails partway through a sequence, the parser normally
 notation.grammar.cut/3 Rust.Grammar.run
   The cut operator (`^`) prevents this.
@@ -6296,6 +6510,8 @@ runtime.windows_subsystem.windows/2 reader
   Note: The `"windows"` subsystem is commonly used by GUI applications that
 shebang.intro/1 reader
   A shebang is an optional line that is typically used in Unix-like systems
+shebang.intro/2 reader
+  #!/usr/bin/env rustx fn main() { println!("Hello!"); }
 shebang.syntax/1 Rust.Grammar.Reference.Name.SHEBANG, Rust.Lexer.pieces
   @root SHEBANG -> `#!` !((WHITESPACE | LINE_COMMENT |
 shebang.syntax/2 Rust.Grammar.Reference.Name.SHEBANG_BLOCK_COMMENT, Rust.Lexer.pieces
@@ -6362,6 +6578,38 @@ statement.attribute/1 Rust.Written.gather, Rust.Written.isCompiled
   Statements accept outer attributes.
 statement.attribute/2 Rust.Written.gather, Rust.Names.wrongAttributes
   The attributes that have meaning on a statement are `cfg`, and the lint
+syntax-index/1 reader
+  This appendix provides an index of tokens and common forms with links to
+syntax-index.keywords/1 reader
+  Keyword | Use `_` | wildcard pattern, inferred const, inferred type,
+syntax-index.operators-and-punctuation/1 reader
+  Symbol | Name | Use `+` | Plus | addition, trait bounds, macro Kleene
+syntax-index.comments/1 reader
+  Comment | Use `//` | line comment `//!` | inner line comment `///` |
+syntax-index.other-tokens/1 reader
+  Token | Use `ident` | identifiers `r#ident` | raw identifiers `'ident` |
+syntax-index.macros/1 reader
+  Syntax | Use `ident!(…)` `ident! {…}` `ident![…]` | macro
+syntax-index.attributes/1 reader
+  Syntax | Use `#[meta]` | outer attribute `#![meta]` | inner attribute
+syntax-index.expressions/1 reader
+  Expression | Use `\|…\| expr` `\|…\| -> Type { … }` | closures
+syntax-index.items/1 reader
+  Items are the components of a crate.
+syntax-index.items/2 reader
+  Item | Use `mod ident;` `mod ident {…}` | modules `use path;` | use
+syntax-index.type-expressions/1 reader
+  Type expressions are used to refer to types.
+syntax-index.type-expressions/2 reader
+  Type | Use `bool`, `u8`, `f64`, `str`, … | primitive types `for<…>` |
+syntax-index.patterns/1 reader
+  Patterns are used to match values.
+syntax-index.patterns/2 reader
+  Pattern | Use `"foo"`, `'a'`, `123`, `2.4`, … | literal patterns
+test-summary/1 reader
+  The following is a summary of the total tests that are linked to
+test-summary/2 reader
+  {{summary-table}}
 lex.token.syntax/1 Rust.Grammar.Reference.Name.Token, Rust.Lexer.pieces
   Token -> RESERVED_TOKEN | RAW_IDENTIFIER | CHAR_LITERAL | STRING_LITERAL
 lex.token.intro/1 Rust.Grammar.Reference.Name.Token
@@ -6384,16 +6632,36 @@ lex.token.intro/9 Rust.Syntax.texts
   Within this documentation's grammar, "simple" tokens are given in string
 lex.token.literal.intro/1 Rust.Syntax.literalOf
   Literals are tokens used in literal expressions.
+tokens.characters-and-strings/1 Rust.Lexer.Token.literal?, Rust.Grammar.Reference.Name.CHAR_LITERAL, Rust.Grammar.Reference.Name.STRING_LITERAL, Rust.Grammar.Reference.Name.RAW_STRING_LITERAL, Rust.Grammar.Reference.Name.BYTE_LITERAL, Rust.Grammar.Reference.Name.BYTE_STRING_LITERAL, Rust.Grammar.Reference.Name.RAW_BYTE_STRING_LITERAL, Rust.Grammar.Reference.Name.C_STRING_LITERAL, Rust.Grammar.Reference.Name.RAW_C_STRING_LITERAL
+  | Example | `#` sets | Characters | Escapes Character | `'H'` | 0 | All
+tokens.characters-and-strings/2 Rust.Grammar.Expr, Rust.Grammar.Reference.Name.RAW_STRING_LITERAL
+  Footnote: The number of `#`s on each side of the same literal must be
+tokens.ascii-escapes/1 Rust.Grammar.Reference.Name.ASCII_ESCAPE, Rust.Lexer.simpleEscapes, Rust.Lexer.itemsOf
+  | Name `\x41` | 7-bit character code (exactly 2 hex digits, up to 0x7F)
+tokens.byte-escapes/1 Rust.Grammar.Reference.Name.BYTE_ESCAPE, Rust.Lexer.simpleEscapes, Rust.Lexer.itemsOf
+  | Name `\x7F` | 8-bit character code (exactly 2 hex digits) `\n` |
+tokens.unicode-escapes/1 Rust.Grammar.Reference.Name.UNICODE_ESCAPE, Rust.Lexer.itemsOf
+  | Name `\u{7FFF}` | 24-bit Unicode character code (up to 6 hex digits)
+tokens.quote-escapes/1 Rust.Grammar.Reference.Name.QUOTE_ESCAPE, Rust.Lexer.simpleEscapes
+  | Name `\'` | Single quote `\"` | Double quote
+tokens.numbers/1 Rust.Lexer.Token.literal?, Rust.Grammar.Reference.Name.INTEGER_LITERAL, Rust.Grammar.Reference.Name.FLOAT_LITERAL
+  Number literals | Example | Exponentiation Decimal integer | `98_222` |
+tokens.numbers/2 Rust.Lexer.integerOf, Rust.Lexer.floatOf
+  Footnote: All number literals allow `_` as a visual separator:
 lex.token.literal.literal.suffix.intro/1 Rust.Lexer.divided, Rust.Grammar.Reference.Name.SUFFIX
   A suffix is a sequence of characters following (without intervening
 lex.token.literal.suffix.syntax/1 Rust.Grammar.Reference.Name.SUFFIX, Rust.Lexer.pieces
   SUFFIX -> `_` ^ XID_Continue+ | XID_Start XID_Continue*
 lex.token.literal.suffix.validity/1 Rust.Grammar.Reference.Name.Token
   Any kind of literal (string, integer, etc.) with any suffix is valid as a
-lex.token.literal.suffix.validity/2 Rust.Lexer.tokens
+lex.token.literal.suffix.validity/2 Rust.Syntax.checkLiterals
   A literal token with any suffix can be passed to a macro without
 lex.token.literal.suffix.validity/3 reader
   The macro itself will decide how to interpret such a token and whether to
+lex.token.literal.suffix.validity/4 Rust.Macro.Fragment.canBegin
+  In particular, the `literal` fragment specifier for by-example macros
+lex.token.literal.suffix.validity/5 reader
+  macro_rules! blackhole { ($tt:tt) => () } macro_rules! blackhole_lit {
 lex.token.literal.suffix.parse/1 Rust.Syntax.literalOf
   However, suffixes on literal tokens which are interpreted as literal
 lex.token.literal.suffix.parse/2 Rust.Syntax.literalOf
@@ -6466,6 +6734,8 @@ lex.token.literal.str-raw.content/1 Rust.Lexer.Token.literal?
   All Unicode characters contained in the raw string body represent
 lex.token.literal.str-raw.content/2 head
   Examples for string literals:
+lex.token.literal.str-raw.content/3 reader
+  "foo"; r"foo"; // foo "\"foo\""; r#""foo""#; // "foo" "foo #\"# bar";
 lex.token.byte.syntax/1 Rust.Grammar.Reference.Name.BYTE_LITERAL, Rust.Lexer.pieces
   BYTE_LITERAL -> `b'` ^ ( ASCII_FOR_CHAR | BYTE_ESCAPE ) `'` SUFFIX?
 lex.token.byte.syntax/2 Rust.Grammar.Reference.Name.ASCII_FOR_CHAR, Rust.Lexer.pieces
@@ -6532,6 +6802,8 @@ lex.token.literal.str-byte-raw.content/1 Rust.Lexer.Token.literal?
   All characters contained in the raw string body represent their ASCII
 lex.token.literal.str-byte-raw.content/2 head
   Examples for byte string literals:
+lex.token.literal.str-byte-raw.content/3 reader
+  b"foo"; br"foo"; // foo b"\"foo\""; br#""foo""#; // "foo" b"foo #\"#
 lex.token.str-c.syntax/1 Rust.Grammar.Reference.Name.C_STRING_LITERAL, Rust.Lexer.pieces
   C_STRING_LITERAL -> `c"` ^ ( ~[`"` `\` CR NUL] | !(`\0` | `\x00`)
 lex.token.str-c.intro/1 Rust.Grammar.Reference.Name.C_STRING_LITERAL
@@ -6574,6 +6846,8 @@ lex.token.str-c.char-unicode/2 Rust.Lexer.Item.bytes
   Such characters will be replaced with the bytes of that character's UTF-8
 lex.token.str-c.char-unicode/3 head
   The following C string literals are equivalent:
+lex.token.str-c.char-unicode/4 reader
+  c"æ"; // LATIN SMALL LETTER AE (U+00E6) c"\u{00E6}"; c"\xC3\xA6";
 lex.token.str-c.edition2021/1 Rust.Lexer.isThere
   Edition 2021: C string literals are accepted in the 2021 edition or
 lex.token.str-c.edition2021/2 Rust.Lexer.isThere
@@ -6600,6 +6874,8 @@ lex.token.str-c-raw.edition2021/1 Rust.Lexer.isThere
   Edition 2021: Raw C string literals are accepted in the 2021 edition or
 lex.token.str-c-raw.edition2021/2 Rust.Lexer.isThere
   In earlier editions the token `cr""` is lexed as `cr ""`, and `cr#""#` is
+tokens.examples-for-c-string-and-raw-c-string-literals/1 reader
+  c"foo"; cr"foo"; // foo c"\"foo\""; cr#""foo""#; // "foo" c"foo #\"#
 lex.token.literal.num/1 Rust.Grammar.Reference.Name.INTEGER_LITERAL, Rust.Grammar.Reference.Name.FLOAT_LITERAL
   A number literal is either an integer literal or a floating-point
 lex.token.literal.num/2 reader
@@ -6642,14 +6918,20 @@ lex.token.literal.int.suffix/3 reader
   See Integer literal expressions for the effect of these suffixes.
 lex.token.literal.int.suffix/4 head
   Examples of integer literals which are accepted as literal expressions:
+lex.token.literal.int.suffix/5 reader
+  # #![allow(overflowing_literals)] 123; 123i32; 123u32; 123_u32; 0xff;
 lex.token.literal.int.suffix/6 reader
   Note that `-1i8`, for example, is analyzed as two tokens: `-` followed by
 lex.token.literal.int.suffix/7 head
   Examples of integer literals which are not accepted as literal
+lex.token.literal.int.suffix/8 reader
+  # #[cfg(false)] { 0invalidSuffix; 123AFB43; 0b010a; 0xAB_CD_EF_GH;
 lex.token.literal.int.invalid.intro/1 head
   Certain integer literal forms are invalid.
 lex.token.literal.int.invalid.intro/2 Rust.Lexer.ruleOfBroken
   To avoid ambiguity, the tokenizer rejects them rather than splitting them
+lex.token.literal.int.invalid.intro/3 reader
+  0b0102; // This is not `0b010` followed by `2`. 0o1279; // This is not
 lex.token.literal.int.out-of-range/1 Rust.Grammar.Reference.Name.BIN_LITERAL, Rust.Lexer.ruleOfBroken
   It is an error to have an unsuffixed binary or octal literal followed
 lex.token.literal.int.period/1 Rust.Grammar.Reference.Name.RESERVED_FLOAT, Rust.Lexer.ruleOfBroken
@@ -6662,8 +6944,16 @@ lex.token.literal.int.tuple-field.syntax/1 Rust.Grammar.Reference.Name.TUPLE_IND
   TUPLE_INDEX -> DEC_LITERAL | BIN_LITERAL | OCT_LITERAL | HEX_LITERAL
 lex.token.literal.int.tuple-field.intro/1 Rust.Grammar.Reference.Name.TupleIndexingExpression
   A tuple index is used to refer to the fields of tuples, tuple structs,
+lex.token.literal.int.tuple-field.eq/1 Rust.Written.fieldName
+  Tuple indices are compared with the literal token directly.
+lex.token.literal.int.tuple-field.eq/2 Rust.Written.fieldName
+  Tuple indices start with `0` and each successive index increments the
+lex.token.literal.int.tuple-field.eq/3 Rust.Written.fieldName
+  Thus, only decimal values will match, and the value must not have any
 lex.token.literal.int.tuple-field.eq/4 Rust.Syntax.kindOf
   Tuple indices may not include any suffixes (such as `usize`).
+lex.token.literal.int.tuple-field.eq/5 reader
+  let example = ("dog", "cat", "horse"); let dog = example.0; let cat =
 lex.token.literal.float.syntax/1 Rust.Grammar.Reference.Name.FLOAT_LITERAL, Rust.Lexer.pieces
   FLOAT_LITERAL -> DEC_LITERAL (`.` DEC_LITERAL)? FLOAT_EXPONENT SUFFIX? |
 lex.token.literal.float.syntax/2 Rust.Grammar.Reference.Name.FLOAT_EXPONENT, Rust.Lexer.pieces
@@ -6684,6 +6974,8 @@ lex.token.literal.float.suffix/3 reader
   See Floating-point literal expressions for the effect of these suffixes.
 lex.token.literal.float.suffix/4 head
   Examples of floating-point literals which are accepted as literal
+lex.token.literal.float.suffix/5 reader
+  123.0f64; 0.1f64; 0.1f32; 12E+99_f64; let x: f64 = 2.;
 lex.token.literal.float.suffix/6 reader
   This last example is different because it is not possible to use the
 lex.token.literal.float.suffix/7 reader
@@ -6692,8 +6984,12 @@ lex.token.literal.float.suffix/8 reader
   Note that `-1.0`, for example, is analyzed as two tokens: `-` followed by
 lex.token.literal.float.suffix/9 head
   Examples of floating-point literals which are not accepted as literal
+lex.token.literal.float.suffix/10 reader
+  # #[cfg(false)] { 2.0f80; 2e5f80; 2e5e6; 2.0e5e6; 1.3e10u64; # }
 lex.token.literal.float.invalid-exponent/1 Rust.Grammar.Reference.Name.FLOAT_EXPONENT, Rust.Lexer.ruleOfBroken
   It is an error for a floating-point literal to have an exponent with no
+lex.token.literal.float.invalid-exponent/2 reader
+  2e; // This is not a floating-point literal or `2` followed by `e`. 2.0e;
 lex.token.life.syntax/1 Rust.Grammar.Reference.Name.LIFETIME_TOKEN, Rust.Lexer.pieces
   LIFETIME_TOKEN -> RAW_LIFETIME | `'` IDENTIFIER_OR_KEYWORD !`'`
 lex.token.life.syntax/2 Rust.Grammar.Reference.Name.LIFETIME_OR_LABEL, Rust.Lexer.pieces
@@ -6764,13 +7060,17 @@ lex.token.reserved-prefix.edition2021/2 Rust.Lexer.isThere
   Before the 2021 edition, reserved prefixes are accepted by the lexer and
 lex.token.reserved-prefix.edition2021/3 head
   Examples accepted in all editions:
+lex.token.reserved-prefix.edition2021/4 reader
+  macro_rules! lexes {($($_:tt)*) => {}} lexes!{a #foo} lexes!{continue
 lex.token.reserved-prefix.edition2021/5 head
   Examples accepted before the 2021 edition but rejected later:
+lex.token.reserved-prefix.edition2021/6 reader
+  macro_rules! lexes {($($_:tt)*) => {}} lexes!{a#foo} lexes!{continue'foo}
 lex.token.reserved-guards.syntax/1 Rust.Grammar.Reference.Name.RESERVED_GUARDED_STRING_LITERAL, Rust.Lexer.pieces
   RESERVED_GUARDED_STRING_LITERAL -> `#`+ STRING_LITERAL
 lex.token.reserved-guards.syntax/2 Rust.Grammar.Reference.Name.RESERVED_POUNDS, Rust.Lexer.pieces
   RESERVED_POUNDS -> `#`{2..}
-lex.token.reserved-guards.intro/1 Rust.Lexer.tokenOf
+lex.token.reserved-guards.intro/1 Rust.Lexer.ruleOfReserved, Rust.Lexer.tokenOf
   The reserved guards are syntax reserved for future use, and will generate
 lex.token.reserved-guards.string-literal/1 Rust.Grammar.Reference.Name.RESERVED_GUARDED_STRING_LITERAL
   The reserved guarded string literal is a token of one or more `U+0023`
@@ -7458,3 +7758,49 @@ whitespace.syntax/4 Rust.Grammar.Reference.Name.CR, Rust.Lexer.pieces
   CR -> U+000D // Carriage return, `'\r'`
 whitespace.syntax/5 Rust.Grammar.Reference.Name.SP, Rust.Lexer.pieces
   SP -> U+0020 // Space, `' '`
+lex.whitespace.intro/1 Rust.Grammar.Reference.Name.WHITESPACE, Rust.Lexer.piece, Rust.Lexer.whitespace_is_the_property
+  Whitespace is any non-empty string containing only characters that have
+lex.whitespace.token-sep/1 Rust.Lexer.tokenOf
+  Rust is a "free-form" language, meaning that all forms of whitespace
+lex.whitespace.replacement/1 Rust.Lexer.tokenOf; issue rust-whitespace-that-counts
+  A Rust program has identical meaning if each whitespace element is
+notation-of-the-grammar/1 reader
+  The Reference grammar is written in Markdown code blocks using a modified
+notation-of-the-grammar/2 reader
+  The `mdbook-spec` extension parses these rules and converts them into a
+notation-of-the-grammar/3 out it asks something of authors, and nothing of who reads what they make
+  The code block should have a lang string with the word `grammar`, a
+notation-of-the-grammar/4 reader
+  ```grammar,items ProductionName -> SomeExpression ```
+notation-of-the-grammar/5 reader
+  The category is used to group similar productions on the grammar summary
+notation-of-the-grammar.grammar-syntax/1 reader
+  The syntax for the grammar itself is similar to what is described in
+notation-of-the-grammar.grammar-syntax/2 reader
+  A "root" production, marked with `@root`, is one that is not used in any
+notation-of-the-grammar.grammar-syntax/3 head
+  The syntax for the grammar notation, described here using its own
+notation-of-the-grammar.grammar-syntax/4 Rust.Grammar.Expr
+  Grammar -> Production+ BACKTICK -> U+0060 LF -> U+000A Production -> (
+notation-of-the-grammar.grammar-syntax/5 reader
+  The general format is a series of productions separated by blank lines.
+notation-of-the-grammar.grammar-syntax/6 head
+  The expressions are as follows:
+notation-of-the-grammar.grammar-syntax/7 Rust.Grammar.Expr
+  Expression | Example | Description Unicode | U+0060 | A single Unicode
+notation-of-the-grammar.automatic-linking/1 reader
+  The `mdbook-spec` plugin automatically adds Markdown link definitions for
+notation-of-the-grammar.automatic-linking/2 out it asks something of authors, and nothing of who reads what they make
+  To link directly to a production name, simply surround it in square
+notation-of-the-grammar.automatic-linking/3 reader
+  In some cases, there might be name collisions with the automatic linking
+notation-of-the-grammar.automatic-linking/4 out it asks something of authors, and nothing of who reads what they make
+  In that case, disambiguate with the `grammar-` prefix, such as
+notation-of-the-grammar.automatic-linking/5 reader
+  The prefix can also be used when explicitness would aid clarity.
+notation-of-the-grammar.automatic-linking/6 reader
+  Production names can also be used in link reference definitions to
+notation-of-the-grammar.automatic-linking/7 reader
+  We accept any [type]. [type]: grammar-Type
+notation-of-the-grammar.automatic-linking/8 reader
+  We accept any [type]. [type]: Type

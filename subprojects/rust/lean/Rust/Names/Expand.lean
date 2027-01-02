@@ -14,31 +14,33 @@ open Grammar Grammar.Reference Lexer Syntax
 /-- How deep paths, modules and expansions may go into each other. -/
 def deep : Nat := 400
 
-/-- Read a file as the contents of a module. All files are numbered one behind the other, so that a place says which one it's in. -/
-def readSource (crate : Crate) (path : String) : M Node := do
+/-- The words of a file, and where it begins. All files are numbered one behind the other, so that a place says which one it's in. `rule` is the one that a file breaks that isn't there. -/
+def wordsOfFile (crate : Crate) (path : String) (rule : String) (offset : Nat) (hasShebang : Bool := true) : M (Array Word × Nat) := do
+  let some bytes := (← get).files[path]? | refuse rule offset
+  let grammar ← grammarOf crate.edition crate.isLibrary
   let world ← get
-  match world.files[path]? with
-  | none => refuse "items.mod.outlined.search" 0
-  | some bytes =>
-    let grammar ← grammarOf crate.edition crate.isLibrary
-    let world ← get
-    let start := (world.sources.back?.map fun file => file.start + file.size + 1).getD 1
-    set { world with sources := world.sources.push ⟨path, start, bytes.size⟩ }
-    let characters ← ofChecked (charactersOf crate.edition identifiers bytes)
-    let all ← ofChecked (tokens crate.edition identifiers characters crate.isLibrary grammar.begins)
-    let all := all.map fun token => { token with offset := token.offset + start }
-    /- The documentation of the library is long, and nothing that runs asks for it. -/
-    let all := if crate.isLibrary then all.filter fun token => token.doc?.isNone else all
-    let words ← ofChecked (wordsOf grammar.classes all)
-    match read grammar .Crate words with
-    | .ok tree =>
-      if !crate.isLibrary then
-        if let some (rule, place) := wrongAsRead? (fun _ => crate.edition) false tree then refuse rule place
-        if let some (rule, place) := (attributesBelow tree).findSome? (wrongLintsAsRead? grammar) then refuse rule place
-      return tree
-    | .error i => refuse (unit .Crate) (match words[i]? with
-      | some (.token own _ _) => own.offset
-      | _ => start)
+  let start := (world.sources.back?.map fun file => file.start + file.size + 1).getD 1
+  set { world with sources := world.sources.push ⟨path, start, bytes.size⟩ }
+  let characters ← ofChecked (charactersOf crate.edition identifiers bytes hasShebang)
+  let all ← ofChecked (tokens crate.edition identifiers characters crate.isLibrary grammar.begins)
+  let all := all.map fun token => { token with offset := token.offset + start }
+  /- The documentation of the library is long, and nothing that runs asks for it. -/
+  let all := if crate.isLibrary then all.filter fun token => token.doc?.isNone else all
+  return (← ofChecked (wordsOf grammar.classes all), start)
+
+/-- Read a file as the contents of a module. -/
+def readSource (crate : Crate) (path : String) (rule : String := "items.mod.outlined.search") (offset : Nat := 0) : M Node := do
+  let (words, start) ← wordsOfFile crate path rule offset
+  let grammar ← grammarOf crate.edition crate.isLibrary
+  match read grammar .Crate words with
+  | .ok tree =>
+    if !crate.isLibrary then
+      if let some (rule, place) := wrongAsRead? (fun _ => crate.edition) false tree then refuse rule place
+      if let some (rule, place) := (attributesBelow tree).findSome? (wrongLintsAsRead? grammar) then refuse rule place
+    return tree
+  | .error i => refuse (unit .Crate) (match words[i]? with
+    | some (.token own _ _) => own.offset
+    | _ => start)
 
 /-- Read words as any number of one production. -/
 def readMany (grammar : Ready.Grammar) (n : Name) (words : Array Word) : Except Nat (List Node) :=
@@ -191,6 +193,11 @@ where
   clean (path : String) : String :=
     "/".intercalate ((path.splitOn "/").foldl (fun done part => if part == ".." && !done.isEmpty then done.dropLast else if part == "." then done else done ++ [part]) [])
 
+/-- The path of a file that a program names, from the one where it does so: "The file is located relative to the current file" (core::include_str). -/
+def besideFile (file path : String) : String :=
+  let directory := fileOfModule.directoryOf file
+  fileOfModule.clean (if directory.isEmpty then path else directory ++ "/" ++ path)
+
 /-- How a macro is expanded: by what the compiler has inside, if its attribute says so. -/
 def builtinOr (attributes : List Attribute) (name : String) (body : MacroBody) : MacroBody :=
   match attributes.find? (·.is "rustc_builtin_macro") with
@@ -256,7 +263,7 @@ def associate (module : ModId) (scope : ScopeId) (owner : ItemId) (attributes : 
   modify fun world => { world with items := world.items.modify owner fun item => { item with children := item.children.push id } }
   if let .trait inside := own.kind then addEntry inside name.name space (.item id) vis (offsetOf tree)
 
-/-- "Identifiers are restricted to the ASCII subset of `XID_Start` and `XID_Continue` in the following situations" (ident.ascii-limitations): in these. -/
+/-- "Identifiers are restricted to the ASCII subset of `XID_Start` and `XID_Continue` in the following situations" (ident.ascii-limitations, lexical-elements.fls_irwcldiotei2): in these. -/
 def isAscii (name : String) : Bool := name.toList.all fun c => decide (c.toNat < 128)
 
 /-- What stands in an external block. -/
@@ -266,6 +273,7 @@ def collectForeign (module : ModId) (scope : ScopeId) (attributes block : List A
     | .node .Function _ => (Kind.function, Space.value)
     | .node .StaticItem _ => (Kind.static, Space.value)
     | _ => (Kind.typeAlias, Space.type)
+  /- "Item names in external blocks" (ident.ascii-limitations, lexical-elements.fls_op0lp1i065di) -/
   if !isAscii name.name then problem "ident.ascii-limitations" (offsetOf tree)
   let id ← newItem { kind, name, parent := module, tree, attributes, vis, scope, isForeign := true, block }
   addEntry module name.name space (.item id) vis (offsetOf tree)
@@ -318,6 +326,7 @@ def collectModule (go : Collect) (own : Found') : M ScopeId := do
   let isInline := hasSign "{" own.tree
   let crate := world.crates[around.crate]!
   let name := own.name.name
+  /- "Module names loaded from the filesystem without a `path` attribute" (ident.ascii-limitations, lexical-elements.fls_mt1u4m3simhc) -/
   if !isInline && !isAscii name && !hasAttribute "path" own.attributes then refuse "ident.ascii-limitations" own.offset
   let (body, directory, fileDirectory) ← if isInline then
       /- The directory of an inline module is that of its name, or of its `path` (items.mod.outlined.path.search-nested). -/
@@ -344,6 +353,7 @@ def collectModule (go : Collect) (own : Found') : M ScopeId := do
 def collectExternCrate (own : Found') : M Unit := do
   let reference := ((part? .CrateRef own.tree).map namesOfPath).getD []
   let source := (reference.head?.map (·.name)).getD "_"
+  /- "`extern crate` declarations (except the AsClause identifier)" (ident.ascii-limitations, lexical-elements.fls_g72rxs2z5960) -/
   if !isAscii source then refuse "ident.ascii-limitations" own.offset
   let binding := match part? .AsClause own.tree with
     | some clause => ((ident? clause).map (·.name)).getD "_"

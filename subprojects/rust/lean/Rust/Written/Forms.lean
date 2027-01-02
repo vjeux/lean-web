@@ -112,7 +112,7 @@ def wrongByAttributes : List (String × Nat) :=
   let has (name : String) : Bool := hasAttribute name item.attributes
   let at' (name : String) : Nat := ((item.attributes.find? (·.is name)).map (·.offset)).getD (offsetOf tree)
   let when (isWrong : Bool) (rule name : String) : List (String × Nat) := if isWrong then [(rule, at' name)] else []
-  /- "The `no_mangle` attribute may only be used on items with a name that contains only ASCII characters." (abi.no_mangle.ascii-only) -/
+  /- "The `no_mangle` attribute may only be used on items with a name that contains only ASCII characters." (abi.no_mangle.ascii-only) "`no_mangle` attributed items" (ident.ascii-limitations, lexical-elements.fls_e2v58o233lvd) -/
   let ofName := when (has "no_mangle" && !isAscii item.name.name) "abi.no_mangle.ascii-only" "no_mangle"
   /- "Using this attribute with the `link_name` attribute will result in a compiler error." (items.extern.attributes.link_ordinal.exclusive) "This attribute is only used with the `raw-dylib` linking
   kind. Using any other kind will result in a compiler error." Without any `link` at the block, `rustc` takes it (`docs/spec-issues/rust-inputs-of-attributes.md`). -/

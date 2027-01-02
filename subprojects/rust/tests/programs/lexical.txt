@@ -1,0 +1,129 @@
+# <name> | <edition> | <what rustc says> | <the rule that it breaks> | <the program>
+dyn15-trait | 2015 | ok | ok | trait T {} fn f(x: Box<dyn T>) {}
+dyn15-path | 2015 | ok | ok | mod dyn { pub struct S; } fn f(x: dyn::S) -> dyn::S { x }
+dyn15-path-space | 2015 | ok | ok | mod dyn { pub struct S; } fn f(x: dyn ::S) -> dyn::S { x }
+dyn15-generic | 2015 | ok | ok | struct dyn<T>(T); fn f(x: dyn<u8>) -> dyn<u8> { x }
+dyn15-alone | 2015 | ok | ok | struct dyn; fn f(x: dyn) -> dyn { x }
+dyn15-lifetime | 2015 | ok | ok | trait T {} fn f(x: &(dyn 'static + T)) {}
+dyn15-question | 2015 | error | type.trait-object.bounds | trait T {} fn f(x: &(dyn ?Sized + T)) {}
+dyn15-for | 2015 | ok | ok | trait T<'a> {} fn f(x: &(dyn for<'a> T<'a>)) {}
+dyn15-paren | 2015 | ok | ok | trait T {} fn f(x: &dyn (T)) {}
+dyn15-paren-global | 2015 | ok | ok | mod m { pub trait T {} } fn f(x: &dyn (::m::T)) {}
+dyn15-global | 2015 | E0433 | names.scopes.intro | mod m { pub trait T {} } fn f(x: &dyn ::m::T) {}
+dyn15-macro | 2015 | ok | ok | macro_rules! m { ($t:ty) => { fn g(x: $t) {} } } trait T {} m!(Box<dyn T>);
+dyn15-sum | 2015 | ok | ok | trait T {} fn f(x: Box<dyn T + Send>) {}
+dyn15-value | 2015 | ok | ok | fn f() -> u8 { let dyn = 1; dyn }
+dyn15-not-type | 2015 | error | crate.syntax | fn f() { let x = dyn T; }
+dyn18-global | 2018 | ok | ok | mod m { pub trait T {} } fn f(x: &dyn crate::m::T) {}
+dyn18-colons | 2018 | ok | ok | fn f(x: &dyn ::core::fmt::Debug) {}
+dyn18-name | 2018 | error | crate.syntax | struct dyn;
+crate-name-path | 2021 | ok | ok | #![crate_name = "foo"] const _: () = { let a = module_path!().as_bytes(); assert!(a.len() == 3 && a[0] == b'f'); };
+crate-name-self | 2021 | E0433 | names.scopes.intro | #![crate_name = "foo"] pub struct S; fn f(x: ::foo::S) {}
+weak-names | 2021 | ok | ok | struct union; fn raw(safe: u8) { let macro_rules = safe; let auto = 1; }
+weak-static | 2021 | E0262 | items.generics.invalid-lifetimes | fn f<'static>() {}
+literal-suffix | 2021 | ok | ok | macro_rules! m { ($l:literal) => () } m!(1suffix); m!("a"b); m!(1.0z); m!('a'q); m!(-1x);
+impl-dyn-for | 2015 | error | crate.syntax | trait dyn {} struct S; impl dyn for S {}
+impl-dyn | 2015 | ok | ok | struct dyn; impl dyn { }
+dyn-two | 2015 | ok | ok | trait T {} macro_rules! m { ($a:ty) => {}; } m!(dyn T); m!(dyn 'static + T); m!(dyn (T)); m!(dyn); m!(dyn::a); m!(dyn<a>);
+dyn-crate | 2015 | ok | ok | pub trait T {} fn f(x: &dyn crate::T) {}
+dyn-self | 2015 | ok | ok | trait T {} mod a { trait U {} fn f(x: &dyn self::U, y: &dyn super::T) {} }
+dyn-qself | 2015 | error | crate.syntax | fn f(x: &dyn <u8 as Copy>::X) {}
+idx-plain | 2024 | ok | ok | fn f() { let x = (1, 2); x.0; x.1; }
+idx-zero | 2024 | E0609 | lex.token.literal.int.tuple-field.eq | fn f() { let x = (1, 2); x.01; }
+idx-binary | 2024 | E0609 | lex.token.literal.int.tuple-field.eq | fn f() { let x = (1, 2); x.0b1; }
+idx-under | 2024 | E0609 | lex.token.literal.int.tuple-field.eq | fn f() { let x = (1, 2); x.0_0; }
+idx-suffix | 2024 | error | crate.syntax | fn f() { let x = (1, 2); x.0usize; }
+idx-twice | 2024 | ok | ok | fn f() { let x = ((1, 2), 3); x.0.1; }
+idx-twice-zero | 2024 | E0609 | lex.token.literal.int.tuple-field.eq | fn f() { let x = ((1, 2), 3); x.0.01; }
+idx-struct | 2024 | ok | ok | struct S(u8); fn f() { let x = S { 0: 1 }; let S { 0: y } = x; }
+idx-struct-zero | 2024 | E0560 | lex.token.literal.int.tuple-field.eq | struct S(u8); fn f() { let x = S { 00: 1 }; }
+idx-pattern-zero | 2024 | E0026 | lex.token.literal.int.tuple-field.eq | struct S(u8); fn f(x: S) { let S { 00: y } = x; }
+idx-struct-under | 2024 | E0560 | lex.token.literal.int.tuple-field.eq | struct S(u8); fn f() { let x = S { 0_: 1 }; }
+idx-cfg | 2024 | ok | ok | #[cfg(false)] fn f() { let x = (1, 2); x.01; }
+idx-macro | 2024 | ok | ok | macro_rules! m { ($($t:tt)*) => {} } m!(x.01);
+ws-line | 2024 | ok | ok | const A: u32 = line!();\nconst _: () = assert!(A == 1);
+ws-line-two | 2024 | ok | ok | const A: u32 =\nline!();\nconst _: () = assert!(A == 2);
+ws-column | 2024 | ok | ok | const A: u32 = column!(); const _: () = assert!(A == 16);
+ws-column-two | 2024 | ok | ok | const A: u32 =  column!(); const _: () = assert!(A == 17);
+ws-string | 2024 | ok | ok | const _: () = assert!(stringify!(a+b).len() == 3);
+ws-string-two | 2024 | ok | ok | const _: () = assert!(stringify!(a + b).len() == 5);
+ws-string-more | 2024 | ok | ok | const _: () = assert!(stringify!(a  +\n\n b).len() == 5);
+ws-comment | 2024 | ok | ok | fn f() {} // g\nfn g() {} fn h() { g() }
+ws-split | 2024 | ok | ok | fn f(a: u8, b: u8) -> bool { a < b }
+kw-item | 2024 | error | crate.syntax | struct fn;
+kw-item-reserved | 2024 | error | crate.syntax | struct abstract;
+kw-variable | 2024 | error | crate.syntax | fn f() { let fn = 1; }
+kw-param | 2024 | error | crate.syntax | fn f(fn: u8) {}
+kw-field | 2024 | error | crate.syntax | struct S { fn: u8 }
+kw-variant | 2024 | error | crate.syntax | enum E { fn }
+kw-type-param | 2024 | error | crate.syntax | fn f<fn>() {}
+kw-life-param | 2024 | error | crate.syntax | fn f<'fn>() {}
+kw-label | 2024 | error | crate.syntax | fn f() { 'fn: loop {} }
+kw-macro | 2024 | error | crate.syntax | macro_rules! fn { () => {} }
+kw-placeholder | 2024 | ok | ok | macro_rules! m { ($fn:ident) => { struct $fn; } } m!(S);
+kw-placeholder-reserved | 2024 | ok | ok | macro_rules! m { ($abstract:ident) => { struct $abstract; } } m!(S);
+kw-crate | 2024 | error | crate.syntax | extern crate fn;
+kw-crate-as | 2024 | error | crate.syntax | extern crate core as fn;
+kw-crate-name | 2024 | ok | ok | #![crate_name = "fn"]
+kw-raw-item | 2024 | ok | ok | struct r#fn; fn f(x: r#fn) {}
+kw-in-macro | 2024 | ok | ok | macro_rules! m { ($($t:tt)*) => {} } m!(fn abstract gen);
+kw-edition | 2015 | ok | ok | fn f() { let async = 1; let await = 2; let dyn = 3; let try = 4; let gen = 5; }
+kw-edition-2018 | 2018 | ok | ok | fn f() { let gen = 5; }
+kw-try-2018 | 2018 | error | crate.syntax | fn f() { let try = 5; }
+guard-used | 2024 | error | lex.token.reserved-guards.string-literal | macro_rules! m { ($($t:tt)*) => {} } m!(#"a"#);
+guard-2021 | 2021 | ok | ok | macro_rules! m { ($($t:tt)*) => {} } m!(#"a"# ##);
+prefix-macro | 2021 | error | lex.token.reserved-prefix.id | macro_rules! m { ($($t:tt)*) => {} } m!(a#b);
+alt-block | 2024 | ok | ok | fn f() -> u8 { f(); 1 }
+alt-vis | 2024 | ok | ok | mod a { pub(crate) fn f() {} pub(super) struct S(pub(crate) u8); }
+ascii-path | 2024 | ok | ok | extern crate core as é; fn f(x: é::option::Option<u8>) {}
+ascii-path-global | 2024 | ok | ok | extern crate core as é; fn f(x: ::é::option::Option<u8>) {}
+ascii-use | 2024 | ok | ok | extern crate core as é; use é::option::Option as x;
+ascii-use-global | 2024 | ok | ok | extern crate core as é; use ::é::option::Option as x;
+inc-expr | 2024 | ok | ok | fn f() -> i32 { include!("a.in") } @@ a.in @@ 1 + 1
+inc-expr-bom | 2024 | ok | ok | fn f() -> i32 { include!("a.in") } @@ a.in @@ \U{FEFF}1
+inc-expr-shebang | 2024 | error | expr.syntax | fn f() -> i32 { include!("a.in") } @@ a.in @@ #!/bin/sh\n1
+inc-item-shebang | 2024 | ok | ok | include!("a.in"); fn f(x: S) {} @@ a.in @@ #!/bin/sh\nstruct S;
+inc-stmt-shebang | 2024 | error | expr.syntax | fn f() { include!("a.in"); } @@ a.in @@ #!/bin/sh\n1
+inc-stmt-item | 2024 | error | expr.syntax | fn f() { include!("a.in"); } @@ a.in @@ struct S;
+inc-stmt-item-use | 2024 | error | expr.syntax | fn f() { include!("a.in"); let x = S; } @@ a.in @@ struct S;
+inc-stmt-let | 2024 | error | expr.syntax | fn f() { include!("a.in"); } @@ a.in @@ let x = 1;
+inc-stmt-expr | 2024 | ok | ok | fn f() { include!("a.in"); } @@ a.in @@ 1
+inc-expr-empty | 2024 | error | expr.syntax | fn f() { include!("a.in") } @@ a.in @@ 
+inc-expr-crlf | 2024 | ok | ok | fn f() -> i32 { include!("a.in") } @@ a.in @@ 1 // a\U{D}\n + 2
+inc-item-empty | 2024 | ok | ok | include!("a.in"); @@ a.in @@ 
+inc-assoc | 2024 | error | core::include | struct S; impl S { include!("a.in"); } @@ a.in @@ fn f() {}
+inc-pat | 2024 | error | core::include | fn f() { let include!("a.in") = 1; } @@ a.in @@ _
+inc-type | 2024 | error | core::include | fn f(x: include!("a.in")) {} @@ a.in @@ u8
+inc-str-bom | 2024 | ok | ok | const _: () = assert!(include_str!("a.in").len() == 6); @@ a.in @@ \U{FEFF}a\U{D}\n
+inc-bytes-bom | 2024 | ok | ok | const _: () = assert!(include_bytes!("a.in").len() == 6); @@ a.in @@ \U{FEFF}a\U{D}\n
+inc-vars | 2024 | ok | ok | fn f() -> i32 { let x = 1; include!("a.in") } @@ a.in @@ x
+inc-in-macro | 2024 | E0425 | names.scopes.intro | macro_rules! m { () => { { let x = 1; include!("a.in") } } } fn f() -> i32 { m!() } @@ a.in @@ x
+inc-foreign | 2024 | error | core::include | unsafe extern "C" { include!("a.in"); } @@ a.in @@ fn f();
+inc-two-args | 2024 | error | core::include | fn f() -> i32 { include!("a.in", 1) } @@ a.in @@ 1
+inc-missing | 2024 | error | core::include | fn f() -> i32 { include!("b.in") }
+inc-concat | 2024 | ok | ok | fn f() -> i32 { include!(concat!("a", ".in")) } @@ a.in @@ 1
+inc-item-expr | 2024 | error | crate.syntax | include!("a.in"); @@ a.in @@ 1
+inc-inner-attr | 2024 | error | core::include | include!("a.in"); @@ a.in @@ #![allow(unused)] struct S;
+inc-macro-scope | 2024 | ok | ok | include!("a.in"); m!(); @@ a.in @@ macro_rules! m { () => {} }
+bom | 2024 | ok | ok | \U{FEFF}fn f() {}
+bom-two | 2024 | error | lex.token.syntax | \U{FEFF}\U{FEFF}fn f() {}
+crlf | 2024 | ok | ok | fn f() {\U{D}\n}
+cr-in-string | 2024 | error | lex.token.syntax | const A: &str = "a\U{D}b";
+crlf-in-string | 2024 | ok | ok | const _: () = assert!("a\U{D}\nb".len() == 3);
+cr-between | 2024 | ok | ok | fn\U{D}f() {}
+shebang | 2024 | ok | ok | #!/usr/bin/env rustx\nfn f() {}
+shebang-alone | 2024 | ok | ok | #!/usr/bin/env rustx
+shebang-attribute | 2024 | ok | ok | #!  /* a */ // b\n [allow(unused)]\nfn f() {}
+shebang-doc | 2024 | ok | ok | #! /*! */ [allow(unused)]\nfn f() {}
+shebang-second | 2024 | error | crate.syntax | \n#!/usr/bin/env rustx\nfn f() {}
+nfc-stringify | 2024 | ok | ok | const _: () = assert!(stringify!(e\U{301}).len() == 2);
+nfc-raw | 2024 | ok | ok | const _: () = assert!(stringify!(r#e\U{301}).len() == 4);
+nfc-string | 2024 | ok | ok | const _: () = assert!(stringify!("e\U{301}").len() == 5);
+nfc-matches | 2024 | ok | ok | macro_rules! m { (\U{E9}) => {}; } m!(e\U{301});
+nfc-variable | 2024 | ok | ok | fn f() { let \U{E9} = 1; let _ = e\U{301}; }
+nfc-life | 2024 | ok | ok | const _: () = assert!(stringify!('e\U{301}).len() == 3);
+ws-all | 2024 | ok | ok | fn\U{B}f\U{C}(\U{85}x\U{200E}:\U{200F}u8\U{2028})\U{2029}{\U{9}}
+ws-no-break | 2024 | error | lex.token.syntax | fn\U{A0}f() {}
+doc-nowhere | 2024 | E0585 | crate.syntax | fn f() { /// a\n}
+doc-statement | 2024 | ok | ok | fn f() { /// a\n let x = 1; }
+doc-inner-behind | 2024 | E0753 | crate.syntax | fn f() {} //! a

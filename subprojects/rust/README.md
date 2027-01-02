@@ -109,4 +109,4 @@ example : Fls.rule .SliceTypeSpecification = .seq [.text "[", .name .ElementType
 
 `crates/rust-texts` reads both texts whole, prints each page back to compare it with the pinned one, and writes `lean/Rust/Gen/` from what it has read. `cargo run -p rust-texts -- counts` says how much there is of each form, and `cargo run -p rust-texts -- gen` writes the Lean again. What the texts leave open is found by the words that they use for that: `spec-data/<text>/<version>/open.txt` has a line for each sentence with one of these words, and the generator stops at one that has none.
 
-`crates/rust-tests` has the suites. `tests/programs` has 1,245 small programs, each with what the pinned `rustc` says of it and the rule that it breaks; `cargo run -p rust-tests -- rustc` asks the compiler again.
+`crates/rust-tests` has the suites. `tests/programs` has 3,830 small programs, each with what the pinned `rustc` says of it and the rule that it breaks; `cargo run -p rust-tests -- rustc` asks the compiler again.

@@ -65,9 +65,7 @@ def exprIn (go : Read) (env : Env) (tree : Node) : L Expr := do
     node (.await (← go.expr env first))
   | .IndexExpression => node (.index (← go.expr env first) (← go.expr env second))
   | .TupleIndexingExpression | .FieldExpression =>
-    let word := ((partsOf tree).getLast?).bind wordOf?
-    let name := (word.bind Word.ident?).getD { name := (word.map Word.text).getD "", offset := place }
-    node (.field (← go.expr env first) name)
+    node (.field (← go.expr env first) (← fieldName (((partsOf tree).getLast?).bind wordOf?) place))
   | .StructExpression =>
     /- `..` without a value is for a destructuring assignment only (`docs/spec-issues/rust-rest-in-a-struct-assignment.md`). -/
     if ((part? .StructBase tree).or ((part? .StructExprFields tree).bind (part? .StructBase))).any fun base => (inner base).isEmpty then wrong "expr.struct.syntax" place

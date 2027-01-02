@@ -171,9 +171,7 @@ def structIn (env : Env) (tree : Node) : L Pat := do
     let at' := env.at field
     let plain := (partsOf field).filter fun part => !isA .OuterAttribute part
     if hasSign ":" field then
-      let name := ((plain.head?).bind wordOf?).bind Word.ident?
-      let name := name.getD { name := (plain.head?.map fun own => "".intercalate (own.leaves.map Word.text)).getD "", offset := at' }
-      return PatField.mk name (← go.pattern env (plain.getLastD field))
+      return PatField.mk (← fieldName ((plain.head?).bind wordOf?) at') (← go.pattern env (plain.getLastD field))
     else
       let some name := ident? field | wrong "patterns.struct.syntax" at'
       return PatField.mk name (← identifierIn go env field)
@@ -223,6 +221,7 @@ def patternIn (env : Env) (tree : Node) : L Pat := do
     let (path, words) := invocationOf tree
     match ← expand env path words place .Pattern with
     | .words all grammar env => go.pattern env (← readAs env grammar .Pattern all)
+    | .builtin "include" _ _ => wrong "core::include" place
     | .builtin name _ _ => missing s!"macro.invocation.intro: {name}!" place
   | .node .BuiltinSyntax parts =>
     let grammar ← (grammarOfModule env.module : M Ready.Grammar)

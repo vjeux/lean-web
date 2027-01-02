@@ -75,7 +75,8 @@ inductive Failed where
   /-- The rule of the text that is broken, and no other rule is tried. -/
   | wrong (rule : String) (place : Nat)
 
-/-- Whether two tokens are the same for a matcher. "Tokens that aren't part of such an invocation are matched and transcribed literally" (macro.decl.transcription.syntax). -/
+/-- Whether two tokens are the same for a matcher. "Tokens that aren't part of such an invocation are matched and transcribed literally" (macro.decl.transcription.syntax), and names as they are normalized,
+for "procedural and declarative macros receive normalized identifiers in their input" (ident.normalization). -/
 def sameWord (one other : Word) : Bool :=
   match one, other with
   | .token a _ _, .token b _ _ => a.text == b.text || (match one.ident?, other.ident? with
@@ -148,6 +149,7 @@ def Fragment.canBegin (fragment : Fragment) : Word → Bool
     | .tt | .item | .stmt => !isClosing word
     | .vis => isWord || isBlank || own.is == .LIFETIME_TOKEN || isOneOf ("," :: typeSigns)
     | .block => word.hasText "{"
+    /- "In particular, the `literal` fragment specifier for by-example macros matches literal tokens with arbitrary suffixes." (lex.token.literal.suffix.validity) -/
     | .literal => isLiteral || isOneOf ["true", "false", "-"]
     | .meta | .path => isWord || isBlank || word.hasText "::"
     | .pat | .patParam => isWord || isBlank || isLiteral || isOneOf ["(", "[", "::", "-", "&", "&&", "<<", "<", "..", "..."] || (fragment == .pat && word.hasText "|")

@@ -199,6 +199,21 @@ macro_rules! format_args {
 }
 #[rustc_builtin_macro]
 #[macro_export]
+macro_rules! include {
+    ($file:expr $(,)?) => {};
+}
+#[rustc_builtin_macro]
+#[macro_export]
+macro_rules! include_bytes {
+    ($file:expr $(,)?) => {};
+}
+#[rustc_builtin_macro]
+#[macro_export]
+macro_rules! include_str {
+    ($file:expr $(,)?) => {};
+}
+#[rustc_builtin_macro]
+#[macro_export]
 macro_rules! line {
     ($($t:tt)*) => {};
 }
@@ -224,7 +239,8 @@ pub mod prelude {
         pub use crate::option::Option::{self, None, Some};
         pub use crate::result::Result::{self, Err, Ok};
         pub use crate::{
-            assert, cfg, cfg_select, column, compile_error, concat, file, format_args, line, module_path, stringify,
+            assert, cfg, cfg_select, column, compile_error, concat, file, format_args, include, include_bytes, include_str, line, module_path,
+            stringify,
         };
     }
     pub mod rust_2015 {

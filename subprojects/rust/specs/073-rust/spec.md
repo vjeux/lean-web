@@ -98,7 +98,7 @@ Nothing about the language comes from anywhere else: not from a compiler's code,
 | FR3 | `TODO five_kinds_are_apart` (a function out of each result has to say which of them it means); `TODO theorem Rust.choices_are_allowed` | unit, proof |
 | FR4 | `undecided_points_have_rows` | unit |
 | FR5 | `undefined_behavior_is_the_texts`; `xtask callers` | unit, integration |
-| FR6 | `theorem Rust.Lexer.tokens_are_the_file`; `TODO suite rust/examples` | proof, conformance |
+| FR6 | `theorem Rust.Lexer.tokens_are_the_file`, `theorem Rust.Lexer.whitespace_is_the_property`; `suite rust/programs/lexical`; `TODO suite rust/examples` | proof, conformance |
 | FR7 | `theorem Rust.Syntax.read_sound`; `productions_have_their_meaning`, `signs_of_the_fls_have_their_meaning`; `TODO both_grammars_take_the_same`; `TODO suite rust/examples` | proof, unit, conformance |
 | FR8 | `suite rust/programs/macros`, `suite rust/programs/cfg`; `suite rust/source`; `TODO suite rust/ui/macros`; `TODO suite rust/examples` | conformance |
 | FR9 | `suite rust/programs/names`; `suite rust/source`; `TODO suite rust/ui/resolve`; `TODO suite rust/examples` | conformance |
@@ -151,6 +151,10 @@ The Reference says what its productions mean when more than one fits: "the parse
 ### DEC-8 — The Unstable Book and the RFCs, for what the library alone uses
 
 `core`, `alloc` and `std` turn on 250 features that are not stable, specialization, constant traits and `macro` among them, and the Reference "only serves as a reference to what is available in stable Rust". What such a feature is stands in the Unstable Book, which is a part of the compiler's repository at the same commit, and in the RFC by which it was accepted. Both are texts for what the library needs of it, and for nothing else: a unit is counted only for a feature that a file of the library turns on, and a program that turns one on by itself stays unsupported. An RFC says what was proposed, and a feature often works otherwise today. So where an RFC and the pinned `rustc` differ, `rustc` holds, and where both texts are silent its answer does, each with a row in `docs/open-points.md` that has the RFC's number, its sentence and a program that shows it. It is the same order as for browsers: what is live, and the difference written down. The forms that the grammar has for these features are in one file, `Rust/Syntax/Library.lean`, and can be taken out there. Coordinator's decision, Jan 1 2027.
+
+### DEC-9 — From the sentence to the Lean, chapter by chapter
+
+On Jan 1 2027 the types of Rust had been written as code first and compared with `rustc`, and only then held to the text. vjeux: "Isn't that what we said we should NOT do? We should go from spec to code?" So the chapters are taken in the order of the Reference. What a sentence asks is written from the sentence, and its mark comes in the same commit, beside Lean that quotes it. Lean that no sentence asks for isn't written, however well it agrees with `rustc`. Where the Reference says nothing, the FLS is asked, then the RFC, and only then `rustc`, and each such place has its row in `docs/open-points.md` with the program that asked. Programs and the compiler's own tests are the comparison behind a chapter, never its source. Nothing of the types that were written before is taken over. Decided by vjeux, Jan 1 2027.
 
 ## Open questions
 

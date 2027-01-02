@@ -39,7 +39,7 @@ def startsOf : Expr Name → Starts
   | .choice ways => startsOfAny ways
   | .times what least _ => if least == 0 then (startsOf what).or .nothing else startsOf what
   | .such what _ _ => startsOf what
-  | .cut | .notNext _ => .nothing
+  | .cut | .isNext _ | .notNext _ => .nothing
   | _ => .none
 
 def startsOfAll : List (Expr Name) → Starts
@@ -94,8 +94,9 @@ inductive Ready where
   | statement (what : Ready)
   /-- In such a head, not where the next token is a brace. -/
   | noBrace (what : Ready)
-  /-- Where none of these comes next, which takes nothing. -/
-  | notNext (texts : List String)
+  /-- Where this comes next, or where it doesn't, which takes nothing. -/
+  | isNext (what : Ready)
+  | notNext (what : Ready)
   | cut
   | never
   deriving Inhabited
@@ -175,7 +176,8 @@ def readyOf (depth : Nat) : Expr Name → Ready
     | .exceptOrEndsInBrace => .except own names texts true
     | _ => .never
   | .cut => .cut
-  | .notNext what => .notNext (textsOf what)
+  | .isNext what => .isNext (readyOf depth what)
+  | .notNext what => .notNext (readyOf depth what)
   | _ => .never
 
 def readyOfAll (depth : Nat) : List (Expr Name) → List Ready

@@ -176,7 +176,8 @@ def runAll : List (Expr N) → List (String × Nat) → List α → Match N α
     | .ok trees rest => (runAll parts counts rest).behind trees
     | other => other
 
-/-- "The parser tries alternatives left to right and takes the first that matches." -/
+/-- "The grammar uses ordered alternation: the parser tries alternatives left to right and takes the first that matches. If an alternative fails partway through a sequence, the parser normally backtracks and
+tries the next alternative." (notation.grammar.cut) -/
 def runFirst : List (Expr N) → List (String × Nat) → List α → Match N α
   | [], _, _ => .no
   | way :: ways, counts, input => match run way counts input with

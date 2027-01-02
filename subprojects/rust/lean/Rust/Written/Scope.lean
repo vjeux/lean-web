@@ -126,6 +126,16 @@ def crateAt (env : Env) : L Crate := return (← getThe World).crateAt env.modul
 def newVariable (name : Ident) (isMut : Bool) : L LocalId :=
   modifyGet fun build => (build.variables.size, { build with variables := build.variables.push { name, isMut } })
 
+/-- The name of a field as a program has it. "Tuple indices are compared with the literal token directly. Tuple indices start with `0` and each successive index increments the value by `1` as a decimal
+value. Thus, only decimal values will match, and the value must not have any extra `0` prefix characters." (lex.token.literal.int.tuple-field.eq) So a number that is written in another way is the name
+of no field. -/
+def fieldName (word : Option Word) (place : Nat) : L Ident := do
+  if let some own := word.bind Word.ident? then return own
+  let text := (word.map Word.text).getD ""
+  if let some (.token token _ _) := word then
+    if token.is == .INTEGER_LITERAL && text != toString (numberOf 10 text.toList) then wrong "lex.token.literal.int.tuple-field.eq" place
+  return { name := text, offset := place }
+
 def newLabel : L LabelId := modifyGet fun build => (build.labels, { build with labels := build.labels + 1 })
 
 /-- Whether a word of a macro is meant that is defined here: then it looks on as it did in the definition. "Loop labels, block labels, and local variables are looked up at the macro definition

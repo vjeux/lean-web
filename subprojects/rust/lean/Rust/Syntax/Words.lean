@@ -19,13 +19,21 @@ open Grammar Grammar.Reference Lexer
 /-- Whether a name is one of the lexer: "A token produced by the lexer". -/
 def isLexical (n : Name) : Bool := part n == "lexer"
 
+/-- What stands behind `dyn` where it's a keyword before the 2018 edition: "In the 2015 edition, `dyn` is a keyword when used in a type position followed by a path that does not start with `::` or `<`, a
+lifetime, a question mark, a `for` keyword or an opening parenthesis." (lex.keywords.weak.dyn.edition2018) -/
+def behindDyn : Expr Name :=
+  .choice [.seq [.notNext (.choice [.text "::", .text "<"]), .name .TypePath], .name .LIFETIME_TOKEN, .text "?", .text "for", .text "("]
+
 /-- What a production says in an edition, where a footnote or a rule says that it depends on that. `isLibrary` is for the library's own source, which has features that are not stable. -/
 def ruleOf (edition : Edition) (isLibrary : Bool) (n : Name) : Expr Name :=
   let plain := if isLibrary then (libraryRule n).getD (rule n) else rule n
   match n with
   /- "Before the 2021 edition, the `dyn` keyword may be omitted." (type.trait-object.syntax-edition2021) -/
-  | .TraitObjectType => if edition.isFrom .e2021 then .seq [.text "dyn", .optional (.name .Bounds)] else plain
-  | .TraitObjectTypeOneBound => if edition.isFrom .e2021 then .seq [.text "dyn", .optional (.name .TraitBound)] else plain
+  | .TraitObjectType => if edition.isFrom .e2021 then .seq [.text "dyn", .optional (.name .Bounds)] else if edition.isFrom .e2018 then plain else ofDyn .Bounds
+  | .TraitObjectTypeOneBound => if edition.isFrom .e2021 then .seq [.text "dyn", .optional (.name .TraitBound)] else if edition.isFrom .e2018 then plain else ofDyn .TraitBound
+  /- "`dyn` must be followed by PathIdentSegment, LIFETIME_TOKEN, `for`, `(` or `?` to be interpreted as a keyword instead of a regular identifier" (type.trait-object.syntax-edition2018), and there it's no
+  name of a type. -/
+  | .TypePath => if edition.isFrom .e2018 then plain else .seq [.notNext (.seq [.text "dyn", behindDyn]), plain]
   /- "Function parameters with only a type are only allowed in an associated function of a trait item in the 2015 edition." (items.fn.params.syntax) -/
   | .FunctionParam => if edition.isFrom .e2018 then .seq [.any (.name .OuterAttribute), .choice [.name .FunctionParamPattern, .text "..."]] else plain
   /- "The `async` qualifier is not allowed in the 2015 edition" (expr.closure.syntax), and both "async blocks" and "await expressions are only available beginning with Rust 2018"
@@ -44,6 +52,9 @@ def ruleOf (edition : Edition) (isLibrary : Bool) (n : Name) : Expr Name :=
   /- Behind the name of a type, `<` opens its generic arguments (`docs/spec-issues/rust-less-than-behind-a-cast.md`). -/
   | .TypePathSegment => .seq [.name .PathIdentSegment, .choice [.seq [.optional (.text "::"), .name .GenericArgs], .notNext (.choice [.text "<", .text "<<"])]]
   | _ => plain
+where
+  /-- `dyn` before the 2018 edition. Alone it's a name: "`dyn`, `dyn::T` and `dyn<T>` will all be treated as type paths" (type.trait-object.syntax-edition2018). -/
+  ofDyn (bounds : Name) : Expr Name := .choice [.name bounds, .seq [.text "dyn", .isNext behindDyn, .name bounds]]
 
 mutual
 /-- The texts that a part of a production has. -/
@@ -62,7 +73,9 @@ end
 /-- The productions of syntax. -/
 def syntaxNames : Array Name := names.filter (!isLexical ·)
 
-/-- The texts of all productions of syntax, each once. -/
+/-- The texts of all productions of syntax, each once: "Within this documentation's grammar, 'simple' tokens are given in string table production form" (lex.token.intro). "These cases form a subset of the
+rules regarding the token rule, and are assumed to be the result of a lexical-analysis phase feeding the parser" (notation.grammar.string-tables), so each is one token of the lexer, and has a class here
+(`Classes.clsOf`). -/
 def texts : Array String :=
   syntaxNames.foldl (fun all n => (textsOf (rule n) ++ ((libraryRule n).map textsOf).getD []).foldl (fun all text => if all.contains text then all else all.push text) all) #[]
 
@@ -77,7 +90,8 @@ inductive Kind where
   | integer
   | other (n : Name)
 
-/-- The names of the lexer that a token of a kind is one of. -/
+/-- The names of the lexer that a token of a kind is one of. "Unlike a normal identifier, a raw identifier may be any strict or reserved keyword" (ident.raw.allowed): with `r#` it's an `IDENTIFIER` whatever
+its word is, and without it a keyword is none. -/
 def Kind.names : Kind → List Name
   | .identifier => [.IDENTIFIER, .NON_KEYWORD_IDENTIFIER, .IDENTIFIER_OR_KEYWORD, .Token]
   | .keyword => [.IDENTIFIER_OR_KEYWORD, .Token]
@@ -163,7 +177,7 @@ def Classes.clsOf (classes : Classes) (token : Token) : Nat :=
 
 def Classes.word (classes : Classes) (token : Token) (mark : Nat := 0) : Word := .token token (classes.clsOf token) mark
 
-/-- The names of the lexer that a token with a text of the productions is one of. -/
+/-- The names of the lexer that a token with a text of the productions is one of: `union` is an identifier, for it's no strict or reserved keyword (lex.keywords.weak.intro). -/
 def namesOfText (edition : Edition) (isKeyword : String → Bool) (text : String) : List Name :=
   /- What a macro has written for `$crate` is one token, which no file has. -/
   if text == "$crate" then [.Token] else

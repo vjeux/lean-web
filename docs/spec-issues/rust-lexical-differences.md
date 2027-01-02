@@ -17,8 +17,10 @@
 | `5f32` | a float literal | an integer literal with a suffix, which is a floating-point literal expression | the same value |
 | U+200C and U+200D in an identifier | not allowed (fls_cs6cbw625np1) | not allowed (ident.zero-width-chars) | taken, with a warning |
 
+Both texts say that identifiers are normalized to NFC, and `rustc` doesn’t do it with those in a format string: with `let é = 1;` it refuses `format!("{é}")` where the second `é` is written as `e` and U+0301.
+
 Both texts say that identifiers are those of Unicode 17.0, and `rustc` keeps to that: it takes U+16EA0, which is new in 17.0, and refuses U+0558, which is new in 18.0. Its library has the data of 18.0 (`UNICODE_VERSION`).
 
-**What the transcription does.** What the Reference says, in each of these. In the last line it refuses what `rustc` takes.
+**What the transcription does.** What the Reference says, in each of these. In the last line it refuses what `rustc` takes, and it takes such a name in a format string.
 
 **Known elsewhere.** Not searched yet.

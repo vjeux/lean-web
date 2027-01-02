@@ -12,7 +12,8 @@ namespace Rust.Lexer
 
 open Grammar Grammar.Reference Unicode
 
-/-- What a file is made of. "Non-doc comments are interpreted as a form of whitespace" (comments.normal.tokenization), and a comment is looked for before a token, for `/` is one too. -/
+/-- What a file is made of. "Whitespace is any non-empty string containing only characters that have the `Pattern_White_Space` Unicode property" (lex.whitespace.intro): the production has those characters
+(`whitespace_is_the_property`). "Non-doc comments are interpreted as a form of whitespace" (comments.normal.tokenization), and a comment is looked for before a token, for `/` is one too. -/
 def piece : Expr Name := .choice [.some (.name .WHITESPACE), .name .COMMENT, .name .Token]
 
 /-- The pieces of a file, and what is left of it where none begins. -/
@@ -51,7 +52,8 @@ def divided : List (Tree Name Char) → List Char × List Char
   | tree :: rest => (tree.leaves ++ (divided rest).1, (divided rest).2)
 
 /-- "Several token forms are reserved for future use or to avoid confusion. It is an error for the source input to match one of these forms." (lex.token.reserved.intro) Each has a rule of
-its own. -/
+its own: "It is an error to use the RESERVED_RAW_IDENTIFIER token" (ident.raw.reserved), "It is an error to use the RESERVED_RAW_LIFETIME token" (lex.token.life.raw.reserved), and "The reserved guards are
+syntax reserved for future use, and will generate a compile error if used" (lex.token.reserved-guards.intro). -/
 def ruleOfReserved : Name → String
   | .RESERVED_GUARDED_STRING_LITERAL => "lex.token.reserved-guards.string-literal"
   | .RESERVED_POUNDS => "lex.token.reserved-guards.pounds"
@@ -60,7 +62,9 @@ def ruleOfReserved : Name → String
   | .RESERVED_TOKEN_LIFETIME => "lex.token.reserved-prefix.life"
   | _ => "lex.token.reserved-prefix.id"
 
-/-- The token that a piece is, if it is one: whitespace and comments that are no documentation are none. -/
+/-- The token that a piece is, if it is one. "Non-doc comments are interpreted as a form of whitespace" (comments.normal.tokenization), and whitespace is none, for "all forms of whitespace serve only to separate tokens in the grammar, and have no semantic
+significance" (lex.whitespace.token-sep). "A Rust program has identical meaning if each whitespace element is replaced with any other legal whitespace element" (lex.whitespace.replacement): a token
+only keeps its place, for who asks where it stands (`docs/spec-issues/rust-whitespace-that-counts.md`). -/
 def tokenOf (offset : Nat) : List (Tree Name Char) → Checked (Option Token)
   | [.node .Token [.node .RESERVED_TOKEN (.node n _ :: _)]] => .refuse (ruleOfReserved n) ⟨0, offset⟩
   | [.node .Token [.node n parts]] =>
@@ -99,7 +103,8 @@ def ruleOfBroken : Option Name → String
 def beginsOfFiles (edition : Edition) (isLibrary : Bool) (reads : Reads Char) : Array Begins :=
   beginsRounds reads (fun n => ruleOf edition n isLibrary) names.size (names.map fun _ => {})
 
-/-- The tokens of these characters. What stands in front of the place where no token begins is looked at first, for a reserved token is refused before. -/
+/-- "The resulting sequence of characters is then converted into tokens as described in the remainder of this chapter." (input.tokenization) What stands in front of the place where no token begins is
+looked at first, for a reserved token is refused before. -/
 def tokens (edition : Edition) (unicode : Unicode.Database) (input : List Char) (isLibrary : Bool := false)
     (begins : Array Begins := beginsOfFiles edition isLibrary (characters edition unicode)) : Checked (List Token) :=
   let bound := boundOf input
@@ -137,8 +142,16 @@ def Token.name (token : Token) : String :=
     | _ => token.body.toSlice
   plain.copy.normalize .nfc
 
-/-- "`/// Foo` turns into `#[doc=" Foo"]` and `/** Bar */` turns into `#[doc=" Bar "]`" (comments.doc.attributes): the words of a doc comment, and whether it "applies to the parent of the
-comment, rather than the item that follows" (comments.doc.inner-syntax). -/
+/-- What a macro gets of a token: "Procedural and declarative macros receive normalized identifiers in their input." (ident.normalization, lexical-elements.fls_jejt5z8m1yew) -/
+def Token.normalized (token : Token) : String :=
+  match token.is with
+  | .IDENTIFIER_OR_KEYWORD | .RAW_IDENTIFIER | .LIFETIME_TOKEN => token.text.normalize .nfc
+  | _ => token.text
+
+/-- "`/// Foo` turns into `#[doc=" Foo"]` and `/** Bar */` turns into `#[doc=" Bar "]`" (comments.doc.attributes): the words of a doc comment, and whether it's an inner one.
+"Line doc comments beginning with exactly three slashes (`///`), and block doc comments (`/** ... */`), both outer doc comments, are interpreted as a special syntax for `doc` attributes"
+(comments.doc.syntax), and "line comments beginning with `//!` and block comments `/*! ... */` are doc comments that apply to the parent of the comment, rather than the item that follows"
+(comments.doc.inner-syntax). -/
 def Token.doc? (token : Token) : Option (Bool × String) :=
   let inside := (token.body.drop 3).copy
   let ofLine := if inside.endsWith "\n" then (inside.dropEnd 1).copy else inside

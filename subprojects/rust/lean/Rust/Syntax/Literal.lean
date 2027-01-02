@@ -58,8 +58,9 @@ inductive LiteralValue where
   | float (digits : Nat) (exponent : Int)
   deriving DecidableEq, Repr
 
-/-- The literal expression that a token is, or the rule that it breaks: "Any suffixes are rejected on non-numeric literal tokens, and numeric literal tokens are accepted only with suffixes
-from the list" (lex.token.literal.suffix.parse). -/
+/-- The literal expression that a token is, for "literals are tokens used in literal expressions" (lex.token.literal.intro), or the rule that it breaks: "suffixes on literal tokens which are
+interpreted as literal expressions or patterns are restricted. Any suffixes are rejected on non-numeric literal tokens, and numeric literal tokens are accepted only with suffixes from the list"
+(lex.token.literal.suffix.parse). -/
 def literalOf (token : Token) (isLibrary : Bool := false) : Checked (Option (LiteralType × LiteralValue)) := do
   let plain (rule : String) (own : LiteralType × LiteralValue) : Checked (Option (LiteralType × LiteralValue)) :=
     if token.suffix.isEmpty then .ok (some own) else .refuse rule ⟨0, token.offset⟩
@@ -67,9 +68,11 @@ def literalOf (token : Token) (isLibrary : Bool := false) : Checked (Option (Lit
   match ← token.literal? with
   | some (.char value) => plain "expr.literal.char.no-suffix" (.char, .char value)
   | some (.string value) => plain "expr.literal.string.no-suffix" (.str, .str value)
+  /- "It is equivalent to a `u8` unsigned 8-bit integer number literal." (lex.token.byte.intro) -/
   | some (.byte value) => plain "expr.literal.byte-char.no-suffix" (.int ⟨8, false⟩, .int value.toNat)
   | some (.byteString value) => plain "expr.literal.byte-string.no-suffix" (.bytes value.length, .bytes value)
-  /- "a reference to a statically allocated CStr whose array of bytes contains the represented bytes followed by a null byte" (expr.literal.c-string.result) -/
+  /- "a reference to a statically allocated CStr whose array of bytes contains the represented bytes followed by a null byte" (expr.literal.c-string.result): "C strings are implicitly terminated by byte
+  `0x00`, so the C string literal `c""` is equivalent to manually constructing a `&CStr` from the byte string literal `b"\x00"`." (lex.token.str-c.null) -/
   | some (.cString value) => plain "expr.literal.c-string.no-suffix" (.cStr, .bytes (value ++ [0]))
   | some (.integer value suffix hasRadix) =>
     if suffix.isEmpty then return some (.someInt, .int value)

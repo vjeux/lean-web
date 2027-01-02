@@ -87,8 +87,10 @@ def Word.ident? : Word → Option Ident
 /-- The keywords of the first edition, none of which is an identifier in any. -/
 def firstKeywords : Std.HashSet String := Std.HashSet.ofList (keywords .e2015)
 
-/-- The words that are no keywords, and still stand in front of the name that their production has. -/
-def wordsInFront : List (Name × String) := [(.Union, "union"), (.MacroRulesDefinition, "macro_rules"), (.StaticItem, "safe"), (.Trait, "auto")]
+/-- The words that are no strict or reserved keywords, and still can stand in front of the name that a production has: "`union` is used to declare a union and is only a keyword when used in a union
+declaration" (lex.keywords.weak.union), "`macro_rules` is used to create custom macros" (lex.keywords.weak.macro_rules), and "`safe` is used for functions and statics" (lex.keywords.weak.safe). The
+library has `auto`, too, by its feature `auto_traits`. -/
+def wordsInFront : List String := "auto" :: weakKeywords
 
 /-- The first `IDENTIFIER` that a production has directly in it: what an item, a field or a parameter is called. -/
 def ident? (tree : Node) : Option Ident :=
@@ -101,7 +103,7 @@ def ident? (tree : Node) : Option Ident :=
   match names with
   | [] => none
   | [name] => some name
-  | one :: name :: _ => some (if !one.isRaw && wordsInFront.any (fun (n, word) => isA n tree && word == one.name) then name else one)
+  | one :: name :: _ => some (if !one.isRaw && wordsInFront.contains one.name then name else one)
 
 /-- What stands between the outer brackets of a `DelimTokenTree` and such productions. -/
 def insideBrackets (tree : Node) : List Word := (tree.leaves.drop 1).dropLast

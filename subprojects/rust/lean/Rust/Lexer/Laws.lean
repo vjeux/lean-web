@@ -1,5 +1,6 @@
 import Rust.Grammar.Laws
 import Rust.Lexer.Tokens
+import Unicode.Normalization.QuickCheckData
 
 /-!
 # Laws of the lexer (spec 073 FR6, FR20)
@@ -58,5 +59,33 @@ theorem tokens_are_the_file (edition : Edition) (isLibrary : Bool) (unicode : Un
       ++ (pieces (characters edition unicode) (fun n => ruleOf edition n isLibrary) may bound most [] input).left = input := by
   rw [pieces_keep (characters_keeps edition unicode)]
   rfl
+
+/-- The numbers of the characters that the production for whitespace has. -/
+def whitespace : List Nat := match rule .WHITESPACE with
+  | .choice ways => ways.filterMap fun
+    | .range first last => if first == last then some first.toNat else none
+    | _ => none
+  | _ => []
+
+theorem whitespace_set : identifiers.classesTable.within (Unicode.Gen.isPatternWhiteSpaceOfClass.bits (Nat.beq · 1)) =
+    whitespace.foldl (fun set c => set ||| 1 <<< c) 0 := by decide +kernel
+
+theorem shapes_of_whitespace : identifiers.classesTable.isShaped = true ∧ identifiers.classesTable.half = 0x100000 ∧ identifiers.classesTable.size = 8192 ∧
+    Unicode.Gen.isPatternWhiteSpaceOfClass.isShaped = true ∧ Unicode.Gen.isPatternWhiteSpaceOfClass.half = 4096 := by decide +kernel
+
+theorem testBit_foldl (c : Nat) : ∀ (all : List Nat) (set : Nat), (all.foldl (fun set c => set ||| 1 <<< c) set).testBit c = (set.testBit c || all.contains c)
+  | [], set => by simp
+  | one :: rest, set => by
+    rw [List.foldl_cons, testBit_foldl c rest, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow, List.contains_cons]
+    cases set.testBit c <;> simp [eq_comm, Bool.beq_eq_decide_eq]
+
+/-- spec 073 FR6: "Whitespace is any non-empty string containing only characters that have the `Pattern_White_Space` Unicode property" (lex.whitespace.intro). The production has eleven characters, and of all
+that Unicode has these are the ones with the property. -/
+theorem whitespace_is_the_property (c : Nat) (hc : c < 0x200000) : whitespace.contains c = identifiers.isPatternWhiteSpace c := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := shapes_of_whitespace
+  have h := Unicode.Database.testBit_points h1 h2 h3 ⟨h4, h5⟩ (Nat.beq · 1) c
+  rw [whitespace_set, testBit_foldl] at h
+  simp only [Nat.zero_testBit, Bool.false_or, hc, decide_true, Bool.true_and] at h
+  exact h
 
 end Rust.Lexer

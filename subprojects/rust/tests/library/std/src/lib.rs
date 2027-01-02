@@ -6,7 +6,7 @@ extern crate alloc as alloc_crate;
 pub use alloc_crate::{boxed, format, string, vec};
 pub use core::{
     alloc, assert, cfg, cfg_select, clone, cmp, column, compile_error, concat, default, derive, file, fmt,
-    format_args, iter, line, marker, mem, module_path, ops, option, panic, result, stringify,
+    format_args, include, include_bytes, include_str, iter, line, marker, mem, module_path, ops, option, panic, result, stringify,
 };
 pub mod io {
     pub fn print(text: core::fmt::Arguments<'_>) {}

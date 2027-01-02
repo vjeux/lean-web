@@ -43,6 +43,7 @@ inductive Matches : Expr Name → List Node → Prop where
   /-- "The rest of the sequence must match". -/
   | cut : Matches .cut []
   /-- "Without consuming any input". -/
+  | isNext {what} : Matches (.isNext what) []
   | notNext {what} : Matches (.notNext what) []
 
 /-- Every node is what its production says, or is the place of a fragment that a macro has matched. -/
@@ -70,7 +71,7 @@ def matchesSome : Expr Name → List Node → (List Node → Bool) → Bool
   | .times what 0 none, trees, next => repeats (matchesSome what) next trees.length trees
   | .times what 1 none, trees, next => matchesSome what trees (repeats (matchesSome what) next trees.length)
   | .such what that these, trees, next => matchesSome what trees fun rest => holds that these (trees.take (trees.length - rest.length)) && next rest
-  | .cut, trees, next | .notNext _, trees, next => next trees
+  | .cut, trees, next | .isNext _, trees, next | .notNext _, trees, next => next trees
   | _, _, _ => false
 
 def matchesAll : List (Expr Name) → List Node → (List Node → Bool) → Bool
@@ -151,6 +152,7 @@ theorem matchesSome_sound (e : Expr Name) (trees : List Node) (next : List Node 
     have : (trees.take (trees.length - rest.length)) = first := by subst he; simp
     rw [← this]; exact hn.1
   · exact ⟨[], _, rfl, .cut, h⟩
+  · exact ⟨[], _, rfl, .isNext, h⟩
   · exact ⟨[], _, rfl, .notNext, h⟩
   · simp at h
 

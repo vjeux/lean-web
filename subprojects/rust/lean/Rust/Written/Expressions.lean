@@ -60,8 +60,7 @@ def fieldsIn (env : Env) (tree : Node) : L (List (Ident × Node × Bool)) := do
   let fields ← checkedOnes env .exprField (((part? .StructExprFields tree).map (partsNamed .StructExprField)).getD [])
   fields.mapM fun field => do
     let plain := (partsOf field).filter fun part => !isA .OuterAttribute part
-    let word := (plain.head?).bind wordOf?
-    let name := ((word.bind Word.ident?).getD { name := (word.map Word.text).getD "", offset := env.at field })
+    let name ← fieldName ((plain.head?).bind wordOf?) (env.at field)
     if hasSign ":" field then return (name, plain.getLastD field, false) else return (name, field, true)
 
 /-- The value of a shorthand field: the variable or the constant of that name. -/

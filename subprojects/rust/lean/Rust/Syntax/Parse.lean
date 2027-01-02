@@ -75,7 +75,8 @@ structure Ask where
   mode : Mode
   spot : Spot
 
-/-- The one behind the other. Of two that end at the same place the first stays. -/
+/-- The one behind the other. Of two that end at the same place the first stays, for "the parser tries alternatives left to right and takes the first that matches" (notation.grammar.cut): the first by which
+everything behind it matches, too (`docs/spec-issues/rust-ordered-alternation.md`). -/
 def join (all more : Array Found) : Array Found :=
   if all.isEmpty then more
   else if more.isEmpty then all
@@ -178,8 +179,13 @@ def run (mode : Mode) (limit : Nat) : Ready → Found → Memo → Array Found �
   | .statement what, found, memo => run .statement limit what found memo
   | .noBrace what, found, memo =>
     if mode == Mode.head && (wordAt grammar.classes words found.to).any (·.1.hasText "{") then (#[], memo) else run mode limit what found memo
-  | .notNext texts, found, memo =>
-    (if (wordAt grammar.classes words found.to).any fun (word, _) => texts.any word.hasText then #[] else #[found], memo.at' found.to)
+  /- "Without consuming any input": what was looked at is not where a reading ends. -/
+  | .isNext what, found, memo =>
+    let (all, after) := run mode limit what found memo
+    (if all.isEmpty then #[] else #[found], { after with furthest := memo.furthest }.at' found.to)
+  | .notNext what, found, memo =>
+    let (all, after) := run mode limit what found memo
+    (if all.isEmpty then #[found] else #[], { after with furthest := memo.furthest }.at' found.to)
   | .cut, found, memo => (#[found], memo)
   | .never, _, memo => (#[], memo)
 

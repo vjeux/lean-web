@@ -182,10 +182,14 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
   let grammar ← if definition.body matches .builtin "cfg_select" then grammarAt ((own.path.names.getLast?.map (·.mark)).getD 0) own.module
     else if source.isLibrary then grammarOf source.edition true else grammarOf here.edition here.isLibrary
   if let .builtin "include" := definition.body then
-    /- "… Parses a file as an expression or an item according to the context. … The path provided … is found relative to the current file" (core::include). -/
-    let path := (own.words.head?.bind stringOf?).getD ""
+    /- "Parses a file as an expression or an item according to the context. … The included file is located relative to the current file" (core::include). What stands in an implementation, a trait or an
+    external block is neither. Nobody expands a macro here that writes the path. -/
+    if !(own.place matches .items) then refuse "core::include" own.offset
+    let some path := own.words.head?.bind stringOf? | ofChecked (.unsupported "core::include: a path that a macro writes" ⟨0, own.offset⟩)
     let (from', _) := (← get).placeOf own.offset
-    let tree ← readSource here (fileOfModule.clean (fileOfModule.directoryOf from' ++ "/" ++ path))
+    let tree ← readSource here (besideFile from' path) "core::include" own.offset
+    /- No text says that an inner attribute can't stand there (`docs/open-points.md`). -/
+    if let some inner := (partsOf tree).find? (isA .InnerAttribute) then refuse "core::include" (offsetOf inner)
     collected own.place ((partsOf tree).filter (isA .Item))
     return
   let words ← match definition.body, own.place with
@@ -300,6 +304,8 @@ def loadCrate (source : Source) : M Nat := do
   let rootOfCrate (name : String) : Option ModId := (world.crates.find? (·.name == name)).map (·.root)
   /- "The `core` crate is always added to the extern prelude." "The `std` crate is added as long as the `no_std` attribute is not specified in the crate root." (names.preludes.extern) -/
   let hasNoStd := hasAttribute "no_std" attributes || hasAttribute "no_core" attributes
+  /- "External crate names referenced in a path" are "restricted to the ASCII subset" (ident.ascii-limitations, lexical-elements.fls_w473jevurlt1), and one that the compiler is given has no other name. -/
+  if source.externs.any (!isAscii ·) then refuse "ident.ascii-limitations" 0
   let given := (if hasAttribute "no_core" attributes then [] else ["core"]) ++ (if hasNoStd then [] else ["std"]) ++ source.externs
   let externs := given.filterMap fun name => (rootOfCrate name).map fun root => (name, root, Vis.everyone)
   /- "`std::prelude::rust_2024`", or that of `core` (names.preludes.std.module). -/

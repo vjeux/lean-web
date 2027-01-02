@@ -1,4 +1,5 @@
-//! The programs of `tests/programs/`: each is one line, `<name> | <edition> | <what rustc says> | <the rule> | <the program>`, where `\n` stands for a line feed. `rustc` takes it, `ok`, or refuses it
+//! The programs of `tests/programs/`: each is one line, `<name> | <edition> | <what rustc says> | <the rule> | <the program>`, where `\n` stands for a line feed. Behind ` @@ <name> @@ ` comes another file that
+//! lies beside it, and `\U{FEFF}` is one character: nothing in Rust is written so. `rustc` takes it, `ok`, or refuses it
 //! with the number of an error or with none, `error`; with `lint` it refuses what no rule of the language forbids. The rule is the one that the program breaks, by its name in the Reference or
 //! its number in the FLS, and `ok` where it breaks none.
 
@@ -17,6 +18,26 @@ pub struct Program {
     pub rustc: String,
     pub rule: String,
     pub text: String,
+    /// What lies beside it, by its names.
+    pub files: Vec<(String, String)>,
+}
+
+/// A text as it stands in a line, with its escapes read: a line feed, and any other character by its number.
+fn unescaped(line: &str) -> Result<String> {
+    let text = line.replace("\\n", "\n");
+    let mut parts = text.split("\\U{");
+    let mut out = parts.next().unwrap_or_default().to_string();
+    for part in parts {
+        let (number, rest) = part.split_once('}').context("an escape ends with a brace")?;
+        out.push(
+            u32::from_str_radix(number, 16)
+                .ok()
+                .and_then(char::from_u32)
+                .context("an escape is a character")?,
+        );
+        out.push_str(rest);
+    }
+    Ok(out)
 }
 
 /// Every program of every file in the folder.
@@ -46,16 +67,37 @@ pub fn read(folder: &Path) -> Result<Vec<Program>> {
                 "{}:{number}: rustc says `{rustc}`, and the rule is `{rule}`",
                 file.display()
             );
+            let mut texts = program.split(" @@ ").map(unescaped);
+            let text = texts.next().context("a line has a program")??;
+            let others = texts.collect::<Result<Vec<_>>>()?;
+            let files = others.chunks(2).map(|own| match own {
+                [name, text] => Ok((name.clone(), text.clone())),
+                _ => anyhow::bail!(
+                    "{}:{number}: a file beside the program has a name and a text",
+                    file.display()
+                ),
+            });
             all.push(Program {
+                files: files.collect::<Result<_>>()?,
                 id: format!("{chapter}/{name}"),
                 edition: edition.to_string(),
                 rustc: rustc.to_string(),
                 rule: rule.to_string(),
-                text: program.replace("\\n", "\n"),
+                text,
             });
         }
     }
     Ok(all)
+}
+
+/// What the Lean program is asked about one of them.
+fn request(library: &str, program: &Program) -> Value {
+    let mut request = json!({ "library": library, "edition": program.edition, "check": program.text });
+    if !program.files.is_empty() {
+        let files = program.files.iter().map(|(name, text)| (name.clone(), json!(text)));
+        request["files"] = Value::Object(files.collect());
+    }
+    request
 }
 
 /// What is asked about them: whether they are taken, and by which rule not.
@@ -73,8 +115,8 @@ impl Suite for Programs {
         Ok(all
             .into_iter()
             .map(|program| Case {
+                request: request(library, &program),
                 id: program.id,
-                request: json!({ "library": library, "edition": program.edition, "check": program.text }),
                 expected: json!(program.rule),
             })
             .collect())

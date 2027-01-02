@@ -310,10 +310,26 @@ lexical-elements.fls_lju1avcn0pfd/1 Rust.Grammar.Reference.Name.IDENTIFIER_OR_KE
   * `Medial` = empty
 lexical-elements.fls_cs6cbw625np1/1 Rust.Lexer.characters; issue rust-lexical-differences
   Characters 0x200C (zero width non-joiner) and 0x200D (zero width joiner)
+lexical-elements.fls_irwcldiotei2/1 Rust.Names.isAscii
+  A pure identifier shall be restricted to characters in category
+lexical-elements.fls_g72rxs2z5960/1 Rust.Names.collectExternCrate
+  * Crate imports,
+lexical-elements.fls_w473jevurlt1/1 Rust.Names.loadCrate
+  * Names of external crates represented in a simple path, when the simple
+lexical-elements.fls_mt1u4m3simhc/1 Rust.Names.collectModule
+  * Names of outline modules that lack attribute `path`,
+lexical-elements.fls_e2v58o233lvd/1 Rust.Written.wrongByAttributes
+  * Names of items that are subject to attribute `no_mangle`,
+lexical-elements.fls_op0lp1i065di/1 Rust.Names.collectForeign
+  * Names of items within external blocks.
 lexical-elements.fls_vde7gev5rz4q/1 Rust.Lexer.Token.name
   Identifiers are normalized using Normalization Form C as defined in
 lexical-elements.fls_j9yh8j8jgdeu/1 Rust.Lexer.Token.name
   Two identifiers are considered the same if they consist of the same
+lexical-elements.fls_jejt5z8m1yew/1 Rust.Lexer.Token.normalized, Rust.Macro.sameWord
+  Declarative macros and procedural macros shall receive normalized
+lexical-elements.fls_21vnag69kbwe.examples/1 reader
+  foo _identifier r#true Москва 東京
 lexical-elements.fls_s76un78zyd0j/1 Rust.Syntax.literalOf
   A literal is a fixed value in program text.
 lexical-elements.fls_3hpzf12h60u4/1 Rust.Grammar.Reference.Name.ASCII_FOR_CHAR
@@ -322,6 +338,8 @@ lexical-elements.fls_q0qwr83frszx/1 Rust.Syntax.literalOf
   A byte literal is a literal that denotes a fixed byte value.
 lexical-elements.fls_fggytrv5jvw0/1 Rust.Syntax.literalOf
   The type of a byte literal is `u8`.
+lexical-elements.fls_2ifjqwnw03ms.examples/1 reader
+  b'h' b'\n' b'\x1B'
 lexical-elements.fls_t63zfv5JdUhj/1 Rust.Grammar.Reference.Name.BYTE_STRING_LITERAL
   A byte string literal is a literal that consists of multiple
 lexical-elements.fls_Xd6LnfzMb7t7/1 Rust.Lexer.normalized
@@ -332,10 +350,14 @@ lexical-elements.fls_moe3zfx39ox2/1 Rust.Grammar.Reference.Name.BYTE_STRING_LITE
   A simple byte string literal is a byte string literal that consists of
 lexical-elements.fls_vffxb6arj9jf/1 Rust.Syntax.literalOf, Rust.Syntax.LiteralType
   The type of a simple byte string literal of size `N` is `&'static [u8;
+lexical-elements.fls_msbaxfC09VkK.examples/1 reader
+  b"" b"a\tb" b"Multi\ line"
 lexical-elements.fls_yyw7nv651580/1 Rust.Lexer.Token.literal?
   A raw byte string literal is a simple byte string literal that does not
 lexical-elements.fls_5ybq0euwya42/1 Rust.Syntax.literalOf, Rust.Syntax.LiteralType
   The type of a raw byte string literal of size `N` is `&'static [u8; N]`.
+lexical-elements.fls_jps9102q0qfi.examples/1 reader
+  br"" br#""# br##"left #"# right"##
 lexical-elements.fls_VKCW830CzhhN/1 Rust.Syntax.literalOf
   A c string literal is a literal that consists of multiple characters with
 lexical-elements.fls_XJprzaEn82Xs/1 Rust.Lexer.normalized
@@ -346,10 +368,14 @@ lexical-elements.fls_nPI7j0siGP8G/1 Rust.Grammar.Reference.Name.C_STRING_LITERAL
   A simple c string literal is a c string literal where the characters are
 lexical-elements.fls_Ae7LM4Wg0NA7/1 Rust.Syntax.LiteralType
   The type of a simple string literal is `&'static core::ffi::CStr`.
+lexical-elements.fls_p090c5oTnElW.examples/1 reader
+  c"" c"cat" c"\tcol\nrow" c"bell\x07" c"\u{B80a}" c"\ multi\ line\ string"
 lexical-elements.fls_gLrei65i8Uzq/1 Rust.Lexer.Token.literal?
   A raw c string literal is a simple c string literal that does not
 lexical-elements.fls_9nJHsg9dCi66/1 Rust.Syntax.LiteralType
   The type of a simple string literal is `&'static core::ffi::CStr`.
+lexical-elements.fls_G4LdypF3rL6i.examples/1 reader
+  cr"" cr#""# cr##"left #"# right"##
 lexical-elements.fls_fqpqnku27v99/1 Rust.Syntax.literalOf
   A numeric literal is a literal that denotes a number.
 lexical-elements.fls_vkk2krfn93ry/1 Rust.Syntax.literalOf
@@ -394,6 +420,8 @@ lexical-elements.fls_fsaimo419gf0/1 Rust.Syntax.integerKinds
   * Suffix `u128` specifies type `u128`.
 lexical-elements.fls_hvzacbu7yiwc/1 Rust.Syntax.integerKinds
   * Suffix `usize` specifies type `usize`.
+lexical-elements.fls_2ed4axpsy9u0.examples/1 reader
+  0b0010_1110_u8 1___2_3 0x4D8a 0o77_52i128
 lexical-elements.fls_rzi7oeqokd6e/1 Rust.Syntax.literalOf
   A float literal is a numeric literal that denotes a fractional number.
 lexical-elements.fls_2ru1zyrykd37/1 Rust.Syntax.floatKinds
@@ -408,6 +436,8 @@ lexical-elements.fls_b9w7teaw1f8f/1 Rust.Syntax.floatKinds
   * Suffix `f32` specifies type `f32`.
 lexical-elements.fls_eawxng4ndhv0/1 Rust.Syntax.floatKinds
   * Suffix `f64` specifies type `f64`.
+lexical-elements.fls_29tlg1vyqay2.examples/1 reader
+  45. 8E+1_820 3.14e5 8_031.4_e-12f64
 lexical-elements.fls_j9q9ton57rvl/1 Rust.Grammar.Reference.Name.CHAR_LITERAL
   A `CharacterLiteralCharacter` is any Unicode character except characters
 lexical-elements.fls_5v9gx22g5wPm/1 Rust.Grammar.Reference.Name.UNICODE_ESCAPE
@@ -418,6 +448,8 @@ lexical-elements.fls_vag2oy4q7d4n/1 Rust.Syntax.literalOf
   A character literal is a literal that denotes a fixed Unicode character.
 lexical-elements.fls_n8z6p6g564r2/1 Rust.Syntax.literalOf
   The type of a character literal is `char`.
+lexical-elements.fls_ypa86oqxhn9u.examples/1 reader
+  'a' '\t' '\x1b' '\u{1F30}' '\u{1_F30}'
 lexical-elements.fls_7fuctvtvdi7x/1 Rust.Syntax.literalOf
   A string literal is a literal that consists of multiple characters.
 lexical-elements.fls_NyiCpU2tzJlQ/1 Rust.Lexer.normalized
@@ -430,14 +462,20 @@ lexical-elements.fls_ycy5ee6orjx/1 Rust.Grammar.Reference.Name.STRING_LITERAL
   A simple string literal is a string literal where the characters are
 lexical-elements.fls_6nt5kls21xes/1 Rust.Syntax.LiteralType
   The type of a simple string literal is `&'static str`.
+lexical-elements.fls_hucd52suu6it.examples/1 reader
+  "" "cat" "\tcol\nrow" "bell\x07" "\u{B80a}" "\ multi\ line\ string"
 lexical-elements.fls_36suwhbwmq1t/1 Rust.Lexer.Token.literal?
   A raw string literal is a simple string literal that does not recognize
 lexical-elements.fls_ms43w1towz40/1 Rust.Syntax.LiteralType
   The type of a raw string literal is `&'static str`.
+lexical-elements.fls_usr6iuwpwqqh.examples/1 reader
+  r"" r#""# r##"left #"# right"##
 lexical-elements.fls_1lll64ftupjd/1 Rust.Syntax.literalOf
   A boolean literal is a literal that denotes the truth values of logic and
 lexical-elements.fls_pgngble3ilyx/1 Rust.Syntax.literalOf
   The type of a boolean literal is `bool`.
+lexical-elements.fls_jkab8eevzbte.examples/1 reader
+  true
 lexical-elements.fls_8obn3dtzpe5f/1 reader
   A comment is a lexical element that acts as an annotation or an
 lexical-elements.fls_qsbnl11be35s/1 Rust.Grammar.Reference.Name.BLOCK_COMMENT
@@ -472,6 +510,8 @@ lexical-elements.fls_ok0zvo9vcmzo/1 Rust.Syntax.undocumented
   Inner block docs and inner line docs are equivalent to attribute `doc` of
 lexical-elements.fls_nWtKuPi8Fw6v/1 Rust.Syntax.undocumented
   Outer block docs and outer line docs are equivalent to attribute `doc` of
+lexical-elements.fls_q8l2jza7d9xa.examples/1 reader
+  // This is a stand-alone line comment. So is the next line. //// /* This
 lexical-elements.fls_dti0uu7rz81w/1 reader
   A keyword is a word in program text that has special meaning.
 lexical-elements.fls_sxg1o4oxql51/1 Rust.Lexer.keywords
