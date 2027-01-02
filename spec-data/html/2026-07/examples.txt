@@ -420,3 +420,373 @@ activation-notification
     chromium {"printed":["true"]}
     firefox {"printed":["true"]}
     webkit {"printed":["true"]}
+
+# The value of a text control (§4.10.5.1.1 to §4.10.5.1.6, §4.10.5.4, §4.10.11, §4.10.18.1).
+dom-input-value-value
+  {"html":"<input id=i value=abc>","script":"i.value = 'x'; print(i.value, i.getAttribute('value')); i.setAttribute('value', 'y'); print(i.value);"}
+    text {"printed":["x abc","x"]}
+    chromium {"printed":["x abc","x"]}
+    firefox {"printed":["x abc","x"]}
+    webkit {"printed":["x abc","x"]}
+  {"html":"<input id=i>","script":"i.value = 'a\\nb\\r\\nc\\rd'; print(JSON.stringify(i.value));"}
+    text {"printed":["\"abcd\""]}
+    chromium {"printed":["\"abcd\""]}
+    firefox {"printed":["\"abcd\""]}
+    webkit {"printed":["\"abcd\""]}
+  {"html":"<input id=i value=abc>","script":"i.setSelectionRange(1, 2); i.value = 'abcd'; print(i.selectionStart, i.selectionEnd);"}
+    text {"printed":["4 4"]}
+    chromium {"printed":["4 4"]}
+    firefox {"printed":["4 4"]}
+    webkit {"printed":["4 4"]}
+  {"html":"<input id=i value=abc>","script":"i.setSelectionRange(1, 2); i.value = 'abc'; print(i.selectionStart, i.selectionEnd);"}
+    text {"printed":["1 2"]}
+    chromium {"printed":["1 2"]}
+    firefox {"printed":["1 2"]}
+    webkit {"printed":["1 2"]}
+  {"html":"<input id=i value=abc>","script":"i.setSelectionRange(1, 2, 'backward'); i.value = 'a\\nbc'; print(i.selectionStart, i.selectionEnd, i.selectionDirection);"}
+    text {"printed":["1 2 backward"]}
+    chromium {"printed":["1 2 backward"]}
+    firefox {"printed":["1 2 backward"]}
+    webkit {"printed":["1 2 backward"]}
+  {"html":"<input id=i value=abc>","script":"i.value = null; print(JSON.stringify(i.value)); i.value = undefined; print(i.value);"}
+    text {"printed":["\"\"","undefined"]}
+    chromium {"printed":["\"\"","undefined"]}
+    firefox {"printed":["\"\"","undefined"]}
+    webkit {"printed":["\"\"","undefined"]}
+common-input-element-apis/prose-2
+  {"html":"<input id=i value=abc>","script":"print(i.value); i.setAttribute('value', 'd'); print(i.value); i.removeAttribute('value'); print(JSON.stringify(i.value));"}
+    text {"printed":["abc","d","\"\""]}
+    chromium {"printed":["abc","d","\"\""]}
+    firefox {"printed":["abc","d","\"\""]}
+    webkit {"printed":["abc","d","\"\""]}
+  {"html":"<input id=i value='a b'>","script":"const other = i.cloneNode(); i.value = 'c'; print(i.value, other.value, i.cloneNode().value);"}
+    text {"printed":["c a b c"]}
+    chromium {"printed":["c a b c"]}
+    firefox {"printed":["c a b c"]}
+    webkit {"printed":["c a b c"]}
+common-input-element-apis/prose-3
+  {"html":"<input id=i type=hidden value=' a '><input id=j type=button>","script":"print(JSON.stringify(i.value), JSON.stringify(j.value));"}
+    text {"printed":["\" a \" \"\""]}
+    chromium {"printed":["\" a \" \"\""]}
+    firefox {"printed":["\" a \" \"\""]}
+    webkit {"printed":["\" a \" \"\""]}
+  {"html":"<input id=i type=submit><input id=j type=reset value='x\ny'><input id=k type=image value=z>","script":"print(JSON.stringify(i.value), JSON.stringify(j.value), k.value);"}
+    text {"printed":["\"\" \"x\\ny\" z"]}
+    chromium {"printed":["\"\" \"x\\ny\" z"]}
+    firefox {"printed":["\"\" \"x\\ny\" z"]}
+    webkit {"printed":["\"\" \"x\\ny\" z"]}
+common-input-element-apis/prose-4
+  {"html":"<input id=i type=hidden value=a>","script":"i.value = 'b'; print(i.getAttribute('value')); i.setAttribute('value', 'c'); print(i.value);"}
+    text {"printed":["b","c"]}
+    chromium {"printed":["b","c"]}
+    firefox {"printed":["b","c"]}
+    webkit {"printed":["b","c"]}
+  {"html":"<input id=i type=submit>","script":"i.value = ''; print(i.hasAttribute('value'), i.outerHTML);"}
+    text {"printed":["true <input id=\"i\" type=\"submit\" value=\"\">"]}
+    chromium {"printed":["true <input id=\"i\" type=\"submit\" value=\"\">"]}
+    firefox {"printed":["true <input id=\"i\" type=\"submit\" value=\"\">"]}
+    webkit {"printed":["true <input id=\"i\" type=\"submit\" value=\"\">"]}
+common-input-element-apis/prose-5
+  {"html":"<input id=i type=checkbox><input id=j type=radio value=>","script":"print(i.value, JSON.stringify(j.value));"}
+    text {"printed":["on \"\""]}
+    chromium {"printed":["on \"\""]}
+    firefox {"printed":["on \"\""]}
+    webkit {"printed":["on \"\""]}
+  {"html":"<input id=i type=checkbox value=a>","script":"print(i.value); i.removeAttribute('value'); print(i.value);"}
+    text {"printed":["a","on"]}
+    chromium {"printed":["a","on"]}
+    firefox {"printed":["a","on"]}
+    webkit {"printed":["a","on"]}
+common-input-element-apis/prose-6
+  {"html":"<input id=i type=checkbox>","script":"i.value = 'b'; print(i.getAttribute('value'), i.value);"}
+    text {"printed":["b b"]}
+    chromium {"printed":["b b"]}
+    firefox {"printed":["b b"]}
+    webkit {"printed":["b b"]}
+  {"html":"<input id=i type=radio value=a>","script":"i.value = 'on'; print(i.getAttribute('value')); i.removeAttribute('value'); print(i.hasAttribute('value'), i.value);"}
+    text {"printed":["on","false on"]}
+    chromium {"printed":["on","false on"]}
+    firefox {"printed":["on","false on"]}
+    webkit {"printed":["on","false on"]}
+common-input-element-apis/prose-7
+  {"html":"<input id=i type=file value=x>","script":"print(JSON.stringify(i.value));"}
+    text {"printed":["\"\""]}
+    chromium {"printed":["\"\""]}
+    firefox {"printed":["\"\""]}
+    webkit {"printed":["\"\""]}
+  {"html":"<input id=i type=file>","script":"const some = new DataTransfer(); some.items.add(new File(['x'], 'a b.txt')); some.items.add(new File(['x'], 'c.txt')); i.files = some.files; print(i.value);"}
+    text {"printed":["C:\\fakepath\\a b.txt"]}
+    chromium {"printed":["C:\\fakepath\\a b.txt"]}
+    firefox {"printed":["C:\\fakepath\\a b.txt"]}
+    webkit {"printed":["C:\\fakepath\\a b.txt"]}
+common-input-element-apis/prose-8
+  {"html":"<input id=i type=file>","script":"try { i.value = 'x'; } catch (e) { print(e.name); } i.value = ''; print(JSON.stringify(i.value), i.hasAttribute('value'));"}
+    text {"printed":["InvalidStateError","\"\" false"]}
+    chromium {"printed":["InvalidStateError","\"\" false"]}
+    firefox {"printed":["InvalidStateError","\"\" false"]}
+    webkit {"printed":["InvalidStateError","\"\" false"]}
+  {"html":"<input id=i type=file>","script":"const some = new DataTransfer(); some.items.add(new File(['x'], 'a.txt')); i.files = some.files; i.value = ''; print(i.files.length, JSON.stringify(i.value));"}
+    text {"printed":["0 \"\""]}
+    chromium {"printed":["0 \"\""]}
+    firefox {"printed":["0 \"\""]}
+    webkit {"printed":["0 \"\""]}
+text-(type=text)-state-and-search-state-(type=search)/prose-3
+  {"html":"<input id=i value='a&#10;b&#13;c'>","script":"print(i.value, JSON.stringify(i.getAttribute('value')));"}
+    text {"printed":["abc \"a\\nb\\rc\""]}
+    chromium {"printed":["abc \"a\\nb\\rc\""]}
+    firefox {"printed":["abc \"a\\nb\\rc\""]}
+    webkit {"printed":["abc \"a\\nb\\rc\""]}
+  {"html":"<input id=i type=search value=' a&#10; '>","script":"print(JSON.stringify(i.value));"}
+    text {"printed":["\" a \""]}
+    chromium {"printed":["\" a \""]}
+    firefox {"printed":["\" a \""]}
+    webkit {"printed":["\" a \""]}
+text-(type=text)-state-and-search-state-(type=search)/prose-4
+  {"html":"<input id=i type=x value=a>","script":"i.value = 'b'; print(i.type, i.value, i.getAttribute('value'));"}
+    text {"printed":["text b a"]}
+    chromium {"printed":["text b a"]}
+    firefox {"printed":["text b a"]}
+    webkit {"printed":["text b a"]}
+  {"html":"<input id=i type=search value=a>","script":"i.value = 'b'; print(i.value, i.getAttribute('value'));"}
+    text {"printed":["b a"]}
+    chromium {"printed":["b a"]}
+    firefox {"printed":["b a"]}
+    webkit {"printed":["b a"]}
+telephone-state-(type=tel)/prose-3
+  {"html":"<input id=i type=tel value=' 1&#10;2 '>","script":"print(JSON.stringify(i.value));"}
+    text {"printed":["\" 12 \""]}
+    chromium {"printed":["\" 12 \""]}
+    firefox {"printed":["\" 12 \""]}
+    webkit {"printed":["\" 12 \""]}
+  {"html":"<input id=i type=tel>","script":"i.value = '+1 (2)\\r\\n3'; print(i.value);"}
+    text {"printed":["+1 (2)3"]}
+    chromium {"printed":["+1 (2)3"]}
+    firefox {"printed":["+1 (2)3"]}
+    webkit {"printed":["+1 (2)3"]}
+url-state-(type=url)/prose-3
+  {"html":"<input id=i type=url value=' &#9;a&#10; b&#12; '>","script":"print(JSON.stringify(i.value));"}
+    text {"printed":["\"a b\""]}
+    chromium {"printed":["\"a b\""]}
+    firefox {"printed":["\"a b\""]}
+    webkit {"printed":["\"a b\""]}
+  {"html":"<input id=i type=url>","script":"i.value = '\\u00a0x\\u00a0 '; print(i.value.length); i.value = '\\n \\n'; print(i.value.length);"}
+    text {"printed":["3","0"]}
+    chromium {"printed":["3","0"]}
+    firefox {"printed":["3","0"]}
+    webkit {"printed":["3","0"]}
+email-state-(type=email):email-state-(type=email)-2
+  {"html":"<input id=i type=email value=' a@b&#10; '>","script":"print(JSON.stringify(i.value)); i.value = ' a , b '; print(JSON.stringify(i.value));"}
+    text {"printed":["\"a@b\"","\"a , b\""]}
+    chromium {"printed":["\"a@b\"","\"a , b\""]}
+    firefox {"printed":["\"a@b\"","\"a , b\""]}
+    webkit {"printed":["\"a@b\"","\"a , b\""]}
+  {"html":"<input id=i type=email multiple value=' a@b , c@d&#10;,, '>","script":"print(JSON.stringify(i.value));"}
+    text {"printed":["\"a@b,c@d,,\""]}
+    chromium {"printed":["\"a@b,c@d,,\""]}
+    firefox {"printed":["\"a@b,c@d,,\""]}
+    webkit {"printed":["\"a@b,c@d,,\""]}
+  {"html":"<input id=i type=email multiple value=''>","script":"print(JSON.stringify(i.value)); i.value = ' '; print(JSON.stringify(i.value)); i.value = ' , '; print(JSON.stringify(i.value));"}
+    text {"printed":["\"\"","\"\"","\",\""]}
+    chromium {"printed":["\"\"","\"\"","\",\""]}
+    firefox {"printed":["\"\"","\"\"","\",\""]}
+    webkit {"printed":["\"\"","\"\"","\",\""]}
+  {"html":"<input id=i type=email multiple>","script":"i.value = 'a\\nb, c'; print(JSON.stringify(i.value));"}
+    text {"printed":["\"a\\nb,c\""]}
+    chromium {"printed":["\"ab,c\""]}
+    firefox {"printed":["\"ab,c\""]}
+    webkit {"printed":["\"ab,c\""]}
+email-state-(type=email)/requirement-1
+  {"html":"<input id=i type=email>","script":"i.value = 'a , b'; print(i.value); i.multiple = true; print(i.value); i.multiple = false; print(i.value);"}
+    text {"printed":["a , b","a,b","a,b"]}
+    chromium {"printed":["a , b","a,b","a,b"]}
+    firefox {"printed":["a , b","a,b","a , b"]}
+    webkit {"printed":["a , b","a,b","a,b"]}
+  {"html":"<input id=i type=text>","script":"i.value = 'a , b'; i.multiple = true; print(i.value);"}
+    text {"printed":["a , b"]}
+    chromium {"printed":["a , b"]}
+    firefox {"printed":["a , b"]}
+    webkit {"printed":["a , b"]}
+password-state-(type=password)/prose-2
+  {"html":"<input id=i type=password value=' a&#10;b '>","script":"print(JSON.stringify(i.value));"}
+    text {"printed":["\" ab \""]}
+    chromium {"printed":["\" ab \""]}
+    firefox {"printed":["\" ab \""]}
+    webkit {"printed":["\" ab \""]}
+  {"html":"<input id=i type=password>","script":"i.value = 'x\\ry'; print(i.value, i.hasAttribute('value'));"}
+    text {"printed":["xy false"]}
+    chromium {"printed":["xy false"]}
+    firefox {"printed":["xy false"]}
+    webkit {"printed":["xy false"]}
+the-input-element:the-input-element-25
+  {"html":"<input id=i value=a>","script":"i.value = 'b'; i.type = 'hidden'; print(i.value, i.getAttribute('value')); i.type = 'text'; i.setAttribute('value', 'c'); print(i.value);"}
+    text {"printed":["b b","c"]}
+    chromium {"printed":["b b","c"]}
+    firefox {"printed":["b b","c"]}
+    webkit {"printed":["b b","b"]}
+  {"html":"<input id=i value=a>","script":"i.value = ''; i.type = 'checkbox'; print(i.value, i.getAttribute('value'));"}
+    text {"printed":["a a"]}
+    chromium {"printed":["a a"]}
+    firefox {"printed":["a a"]}
+    webkit {"printed":["a a"]}
+  {"html":"<input id=i type=checkbox>","script":"i.type = 'text'; print(JSON.stringify(i.value)); i.type = 'radio'; print(i.value, i.hasAttribute('value'));"}
+    text {"printed":["\"\"","on false"]}
+    chromium {"printed":["\"\"","on false"]}
+    firefox {"printed":["\"\"","on false"]}
+    webkit {"printed":["\"\"","on false"]}
+  {"html":"<input id=i value=a>","script":"i.value = 'b'; i.type = 'file'; print(JSON.stringify(i.value), i.getAttribute('value')); i.type = 'text'; print(i.value);"}
+    text {"printed":["\"\" a","a"]}
+    chromium {"printed":["\"\" a","a"]}
+    firefox {"printed":["\"\" a","a"]}
+    webkit {"printed":["\"\" a","b"]}
+  {"html":"<input id=i value=' a '>","script":"i.type = 'url'; print(JSON.stringify(i.value)); i.type = 'text'; print(JSON.stringify(i.value));"}
+    text {"printed":["\"a\"","\"a\""]}
+    chromium {"printed":["\"a\"","\"a\""]}
+    firefox {"printed":["\"a\"","\" a \""]}
+    webkit {"printed":["\"a\"","\" a \""]}
+  {"html":"<input id=i type=email value=abc>","script":"i.type = 'text'; print(i.selectionStart, i.selectionEnd); i.setSelectionRange(1, 2); i.type = 'search'; print(i.selectionStart, i.selectionEnd);"}
+    text {"printed":["0 0","1 2"]}
+    chromium {"printed":["0 0","1 2"]}
+    firefox {"printed":["0 0","1 2"]}
+    webkit {"printed":["0 0","1 2"]}
+the-input-element/requirement-2
+  {"html":"<input id=i value=a>","script":"i.focus(); i.setSelectionRange(1, 1); await act(['down', 'b'], ['up', 'b']); i.setAttribute('value', 'c'); print(i.value);"}
+    text {"printed":["ab"]}
+    chromium {"printed":["ab"]}
+    firefox {"printed":["ab"]}
+    webkit {"printed":["ab"]}
+  {"html":"<input id=i value=a>","script":"i.focus(); i.setSelectionRange(1, 1); await act(['down', 'ArrowLeft'], ['up', 'ArrowLeft']); i.setAttribute('value', 'c'); print(i.value);"}
+    text {"printed":["c"]}
+    chromium {"printed":["c"]}
+    firefox {"printed":["c"]}
+    webkit {"printed":["c"]}
+the-input-element/requirement-4
+  {"html":"<p id=p></p>","script":"p.innerHTML = '<input value=\" a \" type=url>'; print(JSON.stringify(p.firstChild.value));"}
+    text {"printed":["\"a\""]}
+    chromium {"printed":["\"a\""]}
+    firefox {"printed":["\"a\""]}
+    webkit {"printed":["\"a\""]}
+  {"html":"<p></p>","script":"const i = document.createElement('input'); print(i.type, JSON.stringify(i.value)); i.setAttribute('value', 'a\\nb'); print(i.value);"}
+    text {"printed":["text \"\"","ab"]}
+    chromium {"printed":["text \"\"","ab"]}
+    firefox {"printed":["text \"\"","ab"]}
+    webkit {"printed":["text \"\"","ab"]}
+concept-fe-dirty
+  {"html":"<form id=f><input id=i value=a><textarea id=t>b</textarea></form>","script":"i.value = 'x'; t.value = 'y'; i.defaultValue = 'c'; t.defaultValue = 'd'; print(i.value, t.value); f.reset(); print(i.value, t.value);"}
+    text {"printed":["x y","c d"]}
+    chromium {"printed":["x y","c d"]}
+    firefox {"printed":["x y","c d"]}
+    webkit {"printed":["x y","c d"]}
+  {"html":"<input id=i value=a><textarea id=t>b</textarea>","script":"i.defaultValue = 'c'; t.defaultValue = 'd'; print(i.value, t.value);"}
+    text {"printed":["c d"]}
+    chromium {"printed":["c d"]}
+    firefox {"printed":["c d"]}
+    webkit {"printed":["c d"]}
+dom-textarea-value
+  {"html":"<textarea id=t>\n a\nb </textarea>","script":"print(JSON.stringify(t.value)); t.value = 'x\\r\\ny\\rz\\n'; print(JSON.stringify(t.value), t.textContent.length);"}
+    text {"printed":["\" a\\nb \"","\"x\\ny\\nz\\n\" 5"]}
+    chromium {"printed":["\" a\\nb \"","\"x\\ny\\nz\\n\" 5"]}
+    firefox {"printed":["\" a\\nb \"","\"x\\ny\\nz\\n\" 5"]}
+    webkit {"printed":["\" a\\nb \"","\"x\\ny\\nz\\n\" 5"]}
+  {"html":"<textarea id=t>abc</textarea>","script":"t.setSelectionRange(1, 2); t.value = 'abc'; print(t.selectionStart, t.selectionEnd); t.value = 'abcd'; print(t.selectionStart, t.selectionEnd);"}
+    text {"printed":["1 2","4 4"]}
+    chromium {"printed":["1 2","4 4"]}
+    firefox {"printed":["1 2","4 4"]}
+    webkit {"printed":["1 2","4 4"]}
+  {"html":"<textarea id=t>a</textarea>","script":"t.value = null; print(JSON.stringify(t.value)); t.textContent = 'b'; print(JSON.stringify(t.value));"}
+    text {"printed":["\"\"","\"\""]}
+    chromium {"printed":["\"\"","\"\""]}
+    firefox {"printed":["\"\"","\"\""]}
+    webkit {"printed":["\"\"","\"\""]}
+  {"html":"<textarea id=t>a\nb</textarea>","script":"t.setSelectionRange(1, 2); t.value = 'a\\r\\nb'; print(t.selectionStart, t.selectionEnd);"}
+    text {"printed":["1 2"]}
+    chromium {"printed":["1 2"]}
+    firefox {"printed":["1 2"]}
+    webkit {"printed":["1 2"]}
+the-textarea-element/prose-39
+  {"html":"<textarea id=t></textarea>","script":"t.value = '\\r\\r\\n\\n'; print(JSON.stringify(t.value));"}
+    text {"printed":["\"\\n\\n\\n\""]}
+    chromium {"printed":["\"\\n\\n\\n\""]}
+    firefox {"printed":["\"\\n\\n\\n\""]}
+    webkit {"printed":["\"\\n\\n\\n\""]}
+  {"html":"<textarea id=t></textarea>","script":"t.textContent = 'a\\rb'; print(JSON.stringify(t.textContent), JSON.stringify(t.value));"}
+    text {"printed":["\"a\\rb\" \"a\\nb\""]}
+    chromium {"printed":["\"a\\rb\" \"a\\nb\""]}
+    firefox {"printed":["\"a\\rb\" \"a\\nb\""]}
+    webkit {"printed":["\"a\\rb\" \"a\\nb\""]}
+dom-textarea-textlength
+  {"html":"<textarea id=t></textarea>","script":"t.value = 'a\\r\\nb'; print(t.textLength); t.value = '\\u{1F600}'; print(t.textLength);"}
+    text {"printed":["3","2"]}
+    chromium {"printed":["3","2"]}
+    firefox {"printed":["3","2"]}
+    webkit {"printed":["3","2"]}
+  {"html":"<textarea id=t>abc</textarea>","script":"print(t.textLength); t.value = ''; print(t.textLength);"}
+    text {"printed":["3","0"]}
+    chromium {"printed":["3","0"]}
+    firefox {"printed":["3","0"]}
+    webkit {"printed":["3","0"]}
+dom-textarea-type
+  {"html":"<textarea id=t type=x></textarea>","script":"print(t.type);"}
+    text {"printed":["textarea"]}
+    chromium {"printed":["textarea"]}
+    firefox {"printed":["textarea"]}
+    webkit {"printed":["textarea"]}
+  {"html":"<textarea id=t></textarea>","script":"t.type = 'x'; print(t.type, t.hasAttribute('type'), 'type' in t);"}
+    text {"printed":["textarea false true"]}
+    chromium {"printed":["textarea false true"]}
+    firefox {"printed":["textarea false true"]}
+    webkit {"printed":["textarea false true"]}
+dom-textarea-defaultvalue
+  {"html":"<textarea id=t>a<b>c</b></textarea>","script":"print(t.defaultValue); t.value = 'x'; print(t.defaultValue);"}
+    text {"printed":["a<b>c</b>","a<b>c</b>"]}
+    chromium {"printed":["a<b>c</b>","a<b>c</b>"]}
+    firefox {"printed":["a<b>c</b>","a<b>c</b>"]}
+    webkit {"printed":["a<b>c</b>","a<b>c</b>"]}
+  {"html":"<textarea id=t>a</textarea>","script":"const b = document.createElement('b'); b.textContent = 'x'; t.append(b, 'c'); print(t.defaultValue, t.value, t.textContent);"}
+    text {"printed":["ac ac axc"]}
+    chromium {"printed":["ac ac axc"]}
+    firefox {"printed":["ac ac axc"]}
+    webkit {"printed":["ac ac axc"]}
+the-textarea-element/requirement-15
+  {"html":"<textarea id=t>a</textarea>","script":"t.append(document.createElement('b')); t.defaultValue = 'x'; print(t.childNodes.length, t.innerHTML, t.value);"}
+    text {"printed":["1 x x"]}
+    chromium {"printed":["1 x x"]}
+    firefox {"printed":["1 x x"]}
+    webkit {"printed":["1 x x"]}
+  {"html":"<textarea id=t>a</textarea>","script":"t.defaultValue = ''; print(t.childNodes.length, JSON.stringify(t.value)); t.defaultValue = null; print(JSON.stringify(t.defaultValue));"}
+    text {"printed":["0 \"\"","\"null\""]}
+    chromium {"printed":["0 \"\"","\"null\""]}
+    firefox {"printed":["0 \"\"","\"null\""]}
+    webkit {"printed":["0 \"\"","\"null\""]}
+the-textarea-element/requirement-2
+  {"html":"<p></p>","script":"const t = document.createElement('textarea'); print(JSON.stringify(t.value), t.textLength);"}
+    text {"printed":["\"\" 0"]}
+    chromium {"printed":["\"\" 0"]}
+    firefox {"printed":["\"\" 0"]}
+    webkit {"printed":["\"\" 0"]}
+  {"html":"<textarea id=t></textarea>","script":"print(JSON.stringify(t.value)); t.append('a'); print(t.value);"}
+    text {"printed":["\"\"","a"]}
+    chromium {"printed":["\"\"","a"]}
+    firefox {"printed":["\"\"","a"]}
+    webkit {"printed":["\"\"","a"]}
+the-textarea-element/requirement-5
+  {"html":"<textarea id=t>a</textarea>","script":"t.append('b'); print(t.value); t.value = 'x'; t.append('c'); print(t.value, t.textContent);"}
+    text {"printed":["ab","x abc"]}
+    chromium {"printed":["ab","x abc"]}
+    firefox {"printed":["ab","x abc"]}
+    webkit {"printed":["ab","x abc"]}
+  {"html":"<textarea id=t>a</textarea>","script":"t.firstChild.remove(); print(JSON.stringify(t.value)); t.innerHTML = 'b'; print(t.value);"}
+    text {"printed":["\"\"","b"]}
+    chromium {"printed":["\"\"","b"]}
+    firefox {"printed":["\"\"","b"]}
+    webkit {"printed":["\"\"","b"]}
+the-textarea-element/requirement-6
+  {"html":"<textarea id=t>\n\nx</textarea>","script":"print(JSON.stringify(t.value));"}
+    text {"printed":["\"\\nx\""]}
+    chromium {"printed":["\"\\nx\""]}
+    firefox {"printed":["\"\\nx\""]}
+    webkit {"printed":["\"\\nx\""]}
+  {"html":"<p id=p></p>","script":"p.innerHTML = '<textarea>a&amp;b<i></textarea>'; print(p.firstChild.value, p.firstChild.selectionStart);"}
+    text {"printed":["a&b<i> 0"]}
+    chromium {"printed":["a&b<i> 0"]}
+    firefox {"printed":["a&b<i> 0"]}
+    webkit {"printed":["a&b<i> 0"]}
