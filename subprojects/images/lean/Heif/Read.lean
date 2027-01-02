@@ -172,7 +172,7 @@ namespace Source
 
 def typeOf (s : Source) (item : Nat) : String := ((s.own.infoOf[item]?).map fun own => characters own.type).getD ""
 
-/-- The properties of an item that are known. None when it says that nobody may read it without one that is not (ISO/IEC 14496-12, 8.11.14.1). -/
+/-- The properties of an item that are known. None when it says that nobody may read it without one that is not (ISO/IEC 14496-12, 8.11.14.1). [ISO/IEC 14496-12: 8.11.14.1/10, 11] -/
 def properties? (s : Source) (item : Nat) : Option (List Owned) :=
   let all := propertiesOf s.own s.around.file item
   let isKnown (one : Owned) : Bool := one.own != .other && (s.profile.known ++ s.profile.changes).contains (characters one.type)
@@ -218,7 +218,7 @@ def alphaOf? (s : Source) (item : Nat) : Option Nat := (s.own.referring item "au
   | some all => (auxiliary? all).any fun type => s.profile.alpha.any (·.toUTF8 == type)
   | none => false
 
-/-- What holds for the colors of an item: without a property the default (7.3.6.4). -/
+/-- What holds for the colors of an item: without a property the default (7.3.6.4). [ISO/IEC 14496-12: 12.1.5.1/8] -/
 def colorsOf (all : List Owned) : Nclx := ((nclx? all).getD .unsaid).known
 
 /-- The color of an overlay's canvas as samples of an image: red, green, blue and alpha have 16 bits each, and the first three are those of sRGB (6.6.2.2.3), so they become the numbers that this color has in the image. Where nothing here knows the image's
@@ -377,7 +377,8 @@ def source (file : ByteArray) (profile : Profile := .text) (limits : Limits := {
   if !brands.has "avif" then throw .brand
   return { own, around := { file }, brands, profile, limits }
 
-/-- What a renderer gets from an item (ISO/IEC 23000-22, 6.7): its planes, with what their numbers mean. A profile goes before the numbers of H.273. -/
+/-- What a renderer gets from an item (ISO/IEC 23000-22, 6.7): its planes, with what their numbers mean. A profile goes before the numbers of H.273. [ISO/IEC 14496-12: 12.1.4.1/2, 5, 9, 10;
+12.1.4.3/1; 12.1.6.1/2] -/
 def Item.picture (own : Item) : Picture where
   width := own.image.width
   height := own.image.height

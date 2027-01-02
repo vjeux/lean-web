@@ -305,7 +305,7 @@ def bitsAt (data : ByteArray) (i : Nat) : (count : Nat) → Nat
   | 0 => 0
   | count + 1 => 2 * bitsAt data i count + (bitAt data (i + count)).toNat
 
-/-- The same: whole bytes at once where they are whole. -/
+/-- The same: whole bytes at once where they are whole. [ISO/IEC 14496-12: 4.2.1/3 to 5] -/
 def numberAt (data : ByteArray) (i count : Nat) : Nat :=
   if i % 8 = 0 && count % 8 = 0 && i + count ≤ 8 * data.size then bigEndian data (i / 8) (count / 8) else bitsAt data i count
 
@@ -332,6 +332,14 @@ def Writer.whole (own : Writer) (b : ByteArray) : Writer :=
 
 /-- The bytes, the last one with zeros behind its bits if there are fewer than eight: a class ends with a whole byte, whatever its fields have (ISO/IEC 14496-12, 8.7.3.3.2). -/
 def Writer.finished (own : Writer) : ByteArray := (own.number ((8 - own.count) % 8) 0).bytes
+
+/-- Whether a string has characters of 16 bits: one of the type that can be either, when it begins with a byte order mark (ISO/IEC 14496-12, 4.2.1, unit 9). -/
+def isWide (type : String) (b : ByteArray) : Bool := type == "utfstring" && 2 ≤ b.size && (b[0]! = 0xFE && b[1]! = 0xFF || b[0]! = 0xFF && b[1]! = 0xFE)
+
+/-- A string from a place on, and where the next value is: behind the zero that ends it. None without one before `stop`. [ISO/IEC 14496-12: 4.2.1/7] -/
+def textAt (type : String) (data : ByteArray) (i stop : Nat) : Option (ByteArray × Nat) :=
+  if isWide type (data.extract i (min stop (i + 2))) then (Layout.zerosFrom data ((stop - i) / 2) i).map fun mark => (data.extract i mark, mark + 2)
+  else (Layout.zeroFrom data (stop - i) i).map fun mark => (data.extract i mark, mark + 1)
 
 /-! ## Classes among each other -/
 
@@ -445,7 +453,7 @@ def taken (own : Language) (subject : Int) (known : Known) (all : List (Option E
       | none => []
   body.filter fun one => !(one matches .break_)
 
-/-- Whether a value is the one that its field has always, where it has one. Of an array each number has to be it. -/
+/-- Whether a value is the one that its field has always, where it has one. Of an array each number has to be it. [ISO/IEC 14496-12: 4.2.4/15, 16, 21, 27, 38] -/
 def Field.allows (own : Field) (outside : Outside) (known : Known) (value : Value) : Bool :=
   match own.value.bind fun only => only.of outside known true with
   | none => true
@@ -468,10 +476,10 @@ def readKind (own : Language) (data : ByteArray) (stop : Nat) : (fuel : Nat) →
     match kind with
     | .unsigned width | .float width => number width fun _ n => n
     | .signed width => number width signedOf
-    | .text _ => do
+    | .text type => do
       guard (i % 8 = 0)
-      let mark ← Layout.zeroFrom data ((stop - i) / 8) (i / 8)
-      return (.bytes (data.extract (i / 8) mark), 8 * (mark + 1))
+      let (own, next) ← textAt type data (i / 8) (stop / 8)
+      return (.bytes own, 8 * next)
     | .padding => do
       let count := (8 - i % 8) % 8
       guard (i + count ≤ stop && numberAt data i count = 0)
@@ -631,7 +639,7 @@ def writeKind (own : Language) : (fuel : Nat) → Kind → Known → Value → W
       let width ← width.of own.outside known true
       guard (0 ≤ width)
       return out.number width.toNat (n % 2 ^ width.toNat).toNat
-    | .text _, .bytes b => some ((out.whole b).number 8 0)
+    | .text type, .bytes b => some ((out.whole b).number (if isWide type b then 16 else 8) 0)
     | .padding, .number 0 => some (out.number ((8 - out.count) % 8) 0)
     | .class_ call, value => if own.isBox 16 call.class_ then match value with
         | .bytes b => some (out.whole b)

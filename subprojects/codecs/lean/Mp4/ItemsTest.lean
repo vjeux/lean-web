@@ -81,6 +81,20 @@ def places_have_versions : Bool :=
   of (full "iloc" 0 0 (join [bytes [0x04, 0x00], u16 2, u16 5, u16 0, u16 1, u32 4, u16 6, u16 2, u16 2, u32 7, u32 8])) == [(5, 0, 0, 0, [(0, 4)]), (6, 0, 2, 0, [(0, 7), (0, 8)])] &&
   of (full "iloc" 2 0 (join [bytes [0x44, 0x00], u32 1, u32 70000, u16 1, u16 0, u16 1, u32 3, u32 4])) == [(70000, 1, 0, 0, [(3, 4)])] && of (full "iloc" 3 0 (join [bytes [0x44, 0x00], u32 0])) == []
 
+/-- spec 068 FR1 (8.11.3.2.1, units 1 and 2; 8.11.3.4, units 1 to 4 and 11): a size is 0, 4 or 8, and with another one the box says nothing that anybody can read. An item without an extent is nowhere. FFmpeg 9.1 takes 1 and 2, too. -/
+def places_have_sizes_and_extents : Bool :=
+  let of (box : ByteArray) := (metaOf (file [box])).locations.map fun (item, own) => (item, own.base, own.extents.map fun one => (one.reference, one.offset, one.length))
+  let small (sizes : List UInt8) (numbers : List ByteArray) (version : Nat := 0) := of (full "iloc" version 0 (join ([bytes sizes, u16 1, u16 5] ++ (if version = 0 then [] else [u16 2]) ++ [u16 0] ++ numbers)))
+  small [0x44, 0x40] [u32 1, u16 1, u32 2, u32 3] == [(5, 1, [(1, 2, 3)])] && small [0x44, 0x08] [u16 1, u64 4, u32 2, u32 3] 1 == [(5, 0, [(4, 2, 3)])] &&
+  small [0x24, 0x40] [u32 1, u16 1, u16 2, u32 3] == [] && small [0x41, 0x40] [u32 1, u16 1, u32 2, u8 3] == [] && small [0x44, 0x20] [u16 1, u16 1, u32 2, u32 3] == [] && small [0x44, 0x02] [u16 1, u16 4, u32 2, u32 3] 1 == [] &&
+  small [0x44, 0x02] [u16 1, u32 2, u32 3] == [(5, 0, [(1, 2, 3)])] &&
+  of (full "iloc" 0 0 (join [bytes [0x44, 0], u16 2, u16 5, u16 0, u16 0, u16 6, u16 0, u16 1, u32 2, u32 3])) == [(6, 0, [(1, 2, 3)])] && dataOf (file [full "iloc" 0 0 (join [bytes [0x44, 0], u16 1, u16 5, u16 0, u16 0])]) 5 == .error .noLocation
+
+/-- spec 068 FR1 (8.7.2.3, units 1 and 2): a table of data references has as many entries as it says, and what stands behind them has no number. -/
+def references_are_counted : Bool :=
+  let of (count : Nat) := (metaOf (file [boxBytes "dinf" (full "dref" 0 0 (join [u32 count, full "url " 0 1 .empty, full "imdt" 0 0 (u32 9)]))])).sources
+  of 2 == [.own, .identified 9] && of 1 == [.own] && of 0 == [] && of 7 == [.own, .identified 9]
+
 /-- spec 068 FR1 (8.11.6): what an item is, by the versions of its entry, and whether it is to be seen. Files 002 and 003. -/
 def items_say_what_they_are : Bool :=
   let of (entries : List ByteArray) (version : Nat := 0) := (metaOf (file [full "iinf" version 0 (join ((if version = 0 then u16 else u32) entries.length :: entries))])).infos
@@ -138,6 +152,8 @@ open Mp4.ItemsTest
 #guard items_are_made_of_items
 #guard items_are_elsewhere
 #guard places_have_versions
+#guard places_have_sizes_and_extents
+#guard references_are_counted
 #guard items_say_what_they_are
 #guard items_refer_and_have_properties
 #guard boxes_of_unknown_versions_are_passed_over

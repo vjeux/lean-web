@@ -29,7 +29,7 @@ structure Tables where
   more : List ByteArray := []
 
 def Tables.boxes (own : Tables) (wide : Bool := false) : List ByteArray :=
-  [table "stts" 0 own.durations fun (n, d) => u32 n ++ u32 d] ++ (own.offsets.toList.map fun (version, all) => table "ctts" version all fun (n, d) => u32 n ++ s32 d) ++
+  [table "stsd" 0 [boxBytes "none" .empty] (fun one => one), table "stts" 0 own.durations fun (n, d) => u32 n ++ u32 d] ++ (own.offsets.toList.map fun (version, all) => table "ctts" version all fun (n, d) => u32 n ++ s32 d) ++
     [table "stsc" 0 own.runs fun (first, n, entry) => join [u32 first, u32 n, u32 entry], own.sizes, if wide then table "co64" 0 own.chunks u64 else table "stco" 0 own.chunks u32] ++
     (own.sync.toList.map fun all => table "stss" 0 all u32) ++ own.more
 
@@ -89,7 +89,7 @@ def boxes_of_unknown_versions_are_passed_over : Bool :=
   let usual := samples own
   let numbers (type : String) (version : Nat) (all : List Nat) := full type version 0 (join (all.map u32))
   usual.toOption.map List.length == some 4 && of [numbers "stss" 1 [1, 2]] == usual && of [numbers "ctts" 2 [1, 4, 5]] == usual && of [full "co64" 1 0 (join [u32 1, u64 7])] == usual && of [numbers "stz2" 1 [4, 4, 0]] == usual &&
-  ["stts", "stsz", "stsc", "stco"].all (fun type => of [numbers type 1 [0, 0]] == usual) &&
+  ["stts", "stsz", "stsc", "stco"].all (fun type => of [numbers type 1 [0, 0]] == usual) && of [numbers "stsd" 2 [0]] == usual &&
   -- The next one counts.
   (of [] [numbers "stss" 1 [1, 2], numbers "stss" 0 [1, 3], numbers "stss" 0 [1, 4]]).map (fun all => all.map (·.isSync)) == .ok [false, false, true, false] &&
   (of [] [numbers "ctts" 3 [1, 4, 5], numbers "ctts" 1 [1, 4, 6]]).map (fun all => all.map (·.shown)) == .ok [some 6, some 7, some 8, some 9] &&
@@ -106,6 +106,8 @@ def tables_that_are_wrong_are_named : Bool :=
   let own : Tables := { durations := [(4, 1)], runs := [(1, 2, 1)], chunks := [0, 10], sizes := alike 1 4 }
   let why (own : Tables) (most : Nat := 4) : Except NoSamples Nat := (samples own most).map List.length
   why own == .ok 4 && why own 3 == .error .tooMany && why { own with durations := [(3, 1)] } == .error (.table "stts") && why { own with offsets := some (0, [(3, 1)]) } == .error (.table "ctts") &&
+  -- A track whose samples are somewhere has to have entries (8.5.1.1, unit 5).
+  (let data := join (own.boxes.drop 1); samplesOf (boxes data false 0 data.size).all data 9 == .error (.table "stsd")) &&
   why { own with runs := [(2, 2, 1)] } == .error (.table "stsc") && why { own with runs := [] } == .error (.table "stsc") &&
   why { own with runs := [(1, 2, 1), (1, 3, 1)] } == .error (.table "stsc") && why { own with chunks := [0] } == .error (.table "stsc") && why { own with sizes := .empty } == .error (.table "stsz") &&
   why { own with sizes := full "stz2" 0 0 (join [bytes [0, 0, 0, 4], u32 4, bytes [0x11, 0x11]]) } == .ok 4 && why { own with sizes := full "stz2" 0 0 (join [bytes [0, 0, 0, 2], u32 4, bytes [0x55]]) } == .error (.table "stz2") &&
@@ -128,6 +130,8 @@ structure Made where
   flags : Nat := 3
   duration : Nat := 0
   matrix : List Int := [65536, 0, 0, 0, 65536, 0, 0, 0, 0x40000000]
+  /-- How wide and how high it is, in pixels. -/
+  size : Nat × Nat := (64, 48)
   edits : Option (Nat × Nat × List (Nat × Int × Int × Nat)) := none
   references : List (String × List Nat) := []
   timescale : Nat := 600
@@ -140,11 +144,11 @@ structure Made where
 
 def Made.box (own : Made) : ByteArray :=
   let long (n : Nat) : ByteArray := if own.version = 1 then u64 n else u32 n
-  let tkhd := full "tkhd" own.version own.flags (join ([long 1, long 2, u32 own.id, u32 0, long own.duration, u32 0, u32 0, s16 0, s16 7, s16 0, u16 0] ++ own.matrix.map s32 ++ [u32 (64 * 65536), u32 (48 * 65536)]))
+  let tkhd := full "tkhd" own.version own.flags (join ([long 1, long 2, u32 own.id, u32 0, long own.duration, u32 0, u32 0, s16 0, s16 7, s16 0, u16 0] ++ own.matrix.map s32 ++ [u32 (own.size.1 * 65536), u32 (own.size.2 * 65536)]))
   let edts := own.edits.toList.map fun (version, flags, all) => boxBytes "edts" (table "elst" version all (fun (duration, time, rate, part) =>
     join [if version = 1 then u64 duration else u32 duration, if version = 1 then s64 time else s32 time, s16 rate, u16 part]) flags)
   let tref := if own.references.isEmpty then [] else [boxBytes "tref" (join (own.references.map fun (type, all) => boxBytes type (join (all.map u32))))]
-  let stbl := boxBytes "stbl" (join (own.stsd.getD (table "stsd" 0 own.entries (fun one => one)) :: own.tables.boxes))
+  let stbl := boxBytes "stbl" (join (own.stsd.getD (table "stsd" 0 own.entries (fun one => one)) :: own.tables.boxes.drop 1))
   let minf := boxBytes "minf" (join [boxBytes "dinf" (table "dref" 0 own.sources fun one => one), stbl])
   boxBytes "trak" (join ([tkhd] ++ edts ++ tref ++ [boxBytes "mdia" (join [
     full "mdhd" own.version 0 (join [long 1, long 2, u32 own.timescale, long 0, u16 0x55c4, u16 0]), full "hdlr" 0 0 (join [u32 0, u32 (code own.handler), u32 0, u32 0, u32 0, u8 0]), minf])]))

@@ -141,7 +141,7 @@ theorem flac_round_trip (s : Samples) (e : Flac.Encoding) (h : e.Fits s) :
 
 | Req | Verification | Level |
 |---|---|---|
-| FR1 | `Mp4.FragmentsTest.fragments_add_samples`, `Mp4.FragmentsTest.data_have_an_origin`, `Mp4.FragmentsTest.fragments_have_times`, `Mp4.FragmentsTest.fragments_have_pauses`, `Mp4.FragmentsTest.movies_have_a_duration`, `Mp4.FragmentsTest.fragments_that_are_wrong_are_named`; `TODO suite codecs/isobmff` (MPEG's `FileFormatConformance`) | unit, conformance |
+| FR1 | `Mp4.FragmentsTest.fragments_add_samples`, `Mp4.FragmentsTest.flags_say_how_many_fields_there_are`, `Mp4.ItemsTest.places_have_sizes_and_extents`, `Mp4.ItemsTest.references_are_counted`, `Mp4.TracksTest.tables_that_are_wrong_are_named`, `Raster.Sdl.Test.wide_strings_end_with_two_zeros`, `Mp4.FragmentsTest.data_have_an_origin`, `Mp4.FragmentsTest.fragments_have_times`, `Mp4.FragmentsTest.fragments_have_pauses`, `Mp4.FragmentsTest.movies_have_a_duration`, `Mp4.FragmentsTest.fragments_that_are_wrong_are_named`; `TODO suite codecs/isobmff` (MPEG's `FileFormatConformance`) | unit, conformance |
 | FR2 | `TODO suite codecs/matroska` (`matroska-test-files`) | conformance |
 | FR3 | `TODO ogg_wav_mp3_ts_cases`; `TODO theorem Codecs.ogg_pages_round_trip` | unit, proof |
 | FR4 | `TODO mse_byte_stream_cases` | unit |

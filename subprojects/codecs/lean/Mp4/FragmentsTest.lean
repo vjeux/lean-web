@@ -53,6 +53,19 @@ def fragments_add_samples : Bool :=
   (let t := trackOf { later with entries := [boxBytes "none" (bytes [0, 0, 0, 0, 0, 0, 0, 1]), boxBytes "none" (bytes [0, 0, 0, 0, 0, 0, 0, 1])] } [trex 1] [moof 1 [traf [tfhd 1 0x2003A [u32 2, u32 7, u32 6, u32 0], trun 1]], moof 2 [traf [tfhd, trun 1]]]
   times t == [(0, 7, some 0, true), (7, 3, some 7, false)] && t.samples.toList.map (fun one => (one.entry, one.size, one.fragment)) == [(2, 6, some 1), (1, 5, some 2)])
 
+/-- spec 068 FR1 (8.8.8.1, units 5 and 6): a run has as many fields as its flags have bits in the lower byte, and each of its rows as many as they have in the second one, in the order of these bits. So one that nobody here knows is a number
+of 32 bits, and what stands behind it is read from the right place. Those above say nothing of fields, and in the header of a fragment none does that is not known (4.2.2, unit 34). -/
+def flags_say_how_many_fields_there_are : Bool :=
+  let of (flags : Nat) (fields : List ByteArray) := trackOf (later) [trex 1] [moof 1 [traf [tfhd, trun 2 flags fields]]]
+  let own := of 0x305 [s32 0, u32 0, u32 2, u32 9, u32 4, u32 8]
+  own.samples.toList.map (fun one => (one.duration, one.size, one.isSync)) == [(2, 9, true), (4, 8, false)] &&
+  -- One more in front of the first flags, one behind them, and one in each row behind the others.
+  (of 0x307 [s32 0, u32 77, u32 0, u32 2, u32 9, u32 4, u32 8]).samples == own.samples && (of 0x30D [s32 0, u32 0, u32 77, u32 2, u32 9, u32 4, u32 8]).samples == own.samples &&
+  (of 0x8305 [s32 0, u32 0, u32 2, u32 9, u32 77, u32 4, u32 8, u32 78]).samples == own.samples && (of 0x8F0 (List.replicate 4 (u32 77) ++ [s32 5, s32 6])).samples.toList.map (·.shown) == [some 5, some 9] &&
+  -- Too few bytes for them, and a bit that is for no field.
+  (of 0x8305 [s32 0, u32 0, u32 2, u32 9, u32 4, u32 8]).noSamples == some (.table "trun") && (of 0x10305 [s32 0, u32 0, u32 2, u32 9, u32 4, u32 8]).samples == own.samples &&
+  (trackOf (later) [trex 1] [moof 1 [traf [tfhd 1 0x20044, trun 2]]]).samples == (trackOf (later) [trex 1] [moof 1 [traf [tfhd, trun 2]]]).samples
+
 /-- spec 068 FR1 (8.8.7.1 with Table 6, 8.8.8.1): from where on the places of a fragment count, and a run without a place begins behind the one before it. -/
 def data_have_an_origin : Bool :=
   let at_ (flags : Nat) (fields : List ByteArray) := places (later) [trex 1] [moof 1 [traf [tfhd 1 flags fields, trun 1 0x1 [s32 20], trun 2]]]
@@ -108,6 +121,7 @@ end Mp4.FragmentsTest
 open Mp4.FragmentsTest
 
 #guard fragments_add_samples
+#guard flags_say_how_many_fields_there_are
 #guard data_have_an_origin
 #guard data_go_with_the_number_of_their_fragment
 #guard fragments_have_times

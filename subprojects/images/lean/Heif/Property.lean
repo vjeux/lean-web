@@ -21,7 +21,7 @@ def language : Language := .of (Gen.Iso23008_12.classes ++ Gen.Avif.classes ++ G
   -- The flags of a camera's place, by their names (ISO/IEC 23008-12, 6.5.39.1).
   numbers := Mp4.outside.numbers ++ [("pos_x_present", 1), ("pos_y_present", 2), ("pos_z_present", 4), ("orientation_present", 8), ("rot_large_field_size", 16), ("id_present", 32)] }
 
-/-- What the numbers of the colors mean, by ITU-T H.273 (ISO/IEC 14496-12, 12.1.5.3). -/
+/-- What the numbers of the colors mean, by ITU-T H.273 (ISO/IEC 14496-12, 12.1.5.3). [ISO/IEC 14496-12: 12.1.5.3/2 to 5] -/
 structure Nclx where
   primaries : Nat
   transfer : Nat
@@ -110,7 +110,7 @@ def isTransformative : Property → Bool
 
 private def ratio (n d : Int) : Option Rat := if 0 < d then some ((n : Rat) / d) else none
 
-/-- `clap` (12.1.4.2): every denominator is above zero, and so are the two sizes. Only an offset can be negative. -/
+/-- `clap` (12.1.4.2): every denominator is above zero, and so are the two sizes. Only an offset can be negative. [ISO/IEC 14496-12: 12.1.4.1/11 to 16; 12.1.4.3/2 to 4, 6] -/
 def apertureOf (own : Fields) : Option Aperture := do
   let width ← ratio (own.get CleanApertureBox.cleanApertureWidthN) (own.get CleanApertureBox.cleanApertureWidthD)
   let height ← ratio (own.get CleanApertureBox.cleanApertureHeightN) (own.get CleanApertureBox.cleanApertureHeightD)
@@ -145,7 +145,7 @@ def channelsOf (own : Fields) : List ChannelInformation :=
       let sampling := do samplingOf (← one.get? PixelInformationProperty.subsampling_type) (← one.get? PixelInformationProperty.subsampling_location)
       { bits, channel := one.get? PixelInformationProperty.channel_idc, subsampling := sampling.map (·.1), place := if sampling.any (·.1 != (0, 0)) then sampling.map (·.2) else none }
 
-/-- What a box of the `ItemPropertyContainerBox` is. -/
+/-- What a box of the `ItemPropertyContainerBox` is. [ISO/IEC 14496-12: 12.1.4.1/1; 12.1.5.1/4, 5; 12.1.5.3/1, 6] -/
 def of (box : Box) (data : ByteArray) : Property :=
   let read (class_ : Class) (then_ : Fields → Property) : Property := match class_.read language data box.payload box.stop with
     | some fields => then_ fields
@@ -193,7 +193,7 @@ def of (box : Box) (data : ByteArray) : Property :=
 end Property
 
 /-- The part of an image that an aperture leaves. Its middle is as far from that of the image as the offset says, and both are in the middle of their first and their last pixel (ISO/IEC 14496-12, 12.1.4.1). None if that is no part of the image in
-whole pixels, as ISO/IEC 23000-22 asks (7.3.6.7). -/
+whole pixels, as ISO/IEC 23000-22 asks (7.3.6.7). [ISO/IEC 14496-12: 12.1.4.1/22, 25] -/
 def Aperture.crop? (own : Aperture) (width height : Nat) : Option Crop := do
   let along (size : Nat) (clean offset : Rat) : Option (Nat × Nat) := do
     let first := offset + ((size : Rat) - 1) / 2 - (clean - 1) / 2

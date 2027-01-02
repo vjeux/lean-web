@@ -399,6 +399,11 @@ def zeroFrom (data : ByteArray) : (left i : Nat) → Option Nat
   | 0, _ => none
   | left + 1, i => if data[i]! = 0 then some i else zeroFrom data left (i + 1)
 
+/-- The first place from `i` on where two bytes are zero that belong to one number of 16 bits, when these begin at `i`; `left` is how many such numbers there can be. -/
+def zerosFrom (data : ByteArray) : (left i : Nat) → Option Nat
+  | 0, _ => none
+  | left + 1, i => if data[i]! = 0 && data[i + 1]! = 0 then some i else zerosFrom data left (i + 2)
+
 /-- It is a zero byte with none before it. -/
 theorem zeroFrom_some {data : ByteArray} {left i j : Nat} (h : zeroFrom data left i = some j) :
     i ≤ j ∧ j < i + left ∧ data[j]! = 0 ∧ ∀ k, i ≤ k → k < j → data[k]! ≠ 0 := by

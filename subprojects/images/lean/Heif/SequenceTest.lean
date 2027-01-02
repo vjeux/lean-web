@@ -31,9 +31,9 @@ def alphaName : String := "urn:mpeg:mpegB:cicp:systems:auxiliary:alpha"
 def entry (boxes : List ByteArray := [av1C]) (type : String := "av01") (width height : Nat := 8) : ByteArray :=
   boxBytes type (join ([⟨#[0, 0, 0, 0, 0, 0]⟩, u16 1, u16 0, u16 0, u32 0, u32 0, u32 0, u16 width, u16 height, u32 0x480000, u32 0x480000, u32 0, u16 1, ⟨Array.replicate 32 0⟩, u16 24, u16 0xFFFF] ++ boxes))
 
-/-- A track of pictures of 3 units each, of which 10 are a second, in one chunk. The size that it gives them is that of the header of `Made`, but for a shape. -/
+/-- A track of pictures of 3 units each, of which 10 are a second, in one chunk. It says no size for them. -/
 def track (samples : List ByteArray) (change : Made → Made := fun one => one) : List ByteArray × (Nat → Made) := (samples, fun start => change {
-  flags := 11, timescale := 10, handler := "pict", entries := [entry]
+  flags := 11, timescale := 10, handler := "pict", entries := [entry], size := (0, 0)
   tables := { durations := [(samples.length, 3)], runs := [(1, samples.length, 1)], chunks := [start], sizes := sizes (samples.map (·.size)), sync := some [1] } })
 
 /-- A file with these tracks behind a `MetaBox`, if there is one, in a movie with this matrix and with more boxes. -/
@@ -143,13 +143,18 @@ def sequences_are_laid : Bool :=
   let cut (matrix : List Int) := pictures (moving fun own => { own with matrix := matrix ++ [0, 0, 0x40000000], entries := [entry [av1C, clap]] }) [0] fun own => (own.image.width, own.image.height, rowOf 0 own)
   cut [one, 0, 0, 0, one, 0] == .ok [(4, 2, [40, 50, 60, 70])] && cut [0, one, 0, -one, 0, 0] == .ok [(2, 4, [45, 40])] &&
   pictures (moving fun own => { own with entries := [entry [av1C, boxBytes "clap" (join [u32 9, u32 1, u32 2, u32 1, u32 0, u32 1, u32 0, u32 1])]] }) [0] corner == .error .wrong &&
-  -- The size of the header, 64 by 48, the other way round after a quarter of a turn, and none that is only a shape; else that of the pixels.
-  pictures (moving fun own => { own with flags := 3 }) [0] (·.picture.display?) == .ok [some (64, 48)] && pictures (moving fun own => { own with flags := 3, matrix := [0, one, 0, -one, 0, 0, 0, 0, 0x40000000] }) [0] (·.picture.display?) == .ok [some (48, 64)] &&
+  -- The size of the header, 64 by 48, and the other way round after a quarter of a turn; else that of the pixels.
+  let shown (size : Nat × Nat) (flags : Nat) (change : Made → Made := fun one => one) := pictures (moving fun own => change { own with flags, size }) [0] (·.picture.display?)
+  shown (64, 48) 3 == .ok [some (64, 48)] && shown (64, 48) 3 (fun own => { own with matrix := [0, one, 0, -one, 0, 0, 0, 0, 0x40000000] }) == .ok [some (48, 64)] &&
+  -- Where the same numbers are only a shape, 8 by 8 pixels get it: 4 to 3, 2 to 1, 1 to 2 and 1 to 1, and after a quarter of a turn 1 to 2. It is that of the part which an aperture leaves, here 4 by 2. File 296.
+  shown (64, 48) 11 == .ok [some (11, 8)] && shown (2, 1) 11 == .ok [some (16, 8)] && shown (1, 2) 11 == .ok [some (8, 16)] && shown (5, 5) 11 == .ok [none] && shown (0, 1) 11 == .ok [none] &&
+  shown (2, 1) 11 (fun own => { own with matrix := [0, one, 0, -one, 0, 0, 0, 0, 0x40000000] }) == .ok [some (8, 16)] && shown (1, 1) 11 (fun own => { own with entries := [entry [av1C, clap]] }) == .ok [some (4, 4)] &&
+  shown (1, 1) 11 (fun own => { own with entries := [entry [av1C, boxBytes "pasp" (u32 2 ++ u32 1)]] }) == .ok [none] &&
   pictures moving [0] (·.picture.display?) == .ok [none] && pictures (moving fun own => { own with entries := [entry [av1C, boxBytes "pasp" (u32 2 ++ u32 1)]] }) [0] (·.picture.display?) == .ok [some (16, 8)] &&
   -- Pixels that are twice as wide are twice as high after a quarter of a turn.
   pictures (moving fun own => { own with matrix := [0, one, 0, -one, 0, 0, 0, 0, 0x40000000], entries := [entry [av1C, boxBytes "pasp" (u32 2 ++ u32 1)]] }) [0] (·.picture.display?) == .ok [some (8, 16)] &&
   -- A size goes before the shape of a pixel. File 231.
-  pictures (moving fun own => { own with flags := 3, entries := [entry [av1C, boxBytes "pasp" (u32 2 ++ u32 1)]] }) [0] (·.picture.display?) == .ok [some (64, 48)]
+  shown (64, 48) 3 (fun own => { own with entries := [entry [av1C, boxBytes "pasp" (u32 2 ++ u32 1)]] }) == .ok [some (64, 48)]
 
 /-- spec 066 FR5 (ISO/IEC 14496-12, 12.1.5.1; ISO/IEC 23000-22, 7.3.6.4): the colors of a track are those of its entry, or those of its frames. -/
 def sequences_have_colors : Bool :=

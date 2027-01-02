@@ -28,7 +28,7 @@ inductive Source where
   | other (type : Nat)
 deriving DecidableEq, Inhabited
 
-/-- An entry of the table (8.7.2.2). The lowest flag says that the data are in the same file, and then nothing else is there (8.7.2.3). -/
+/-- An entry of the table (8.7.2.2). The lowest flag says that the data are in the same file, and then nothing else is there (8.7.2.3). [ISO/IEC 14496-12: 8.7.2.1/5; 8.7.2.3/3 to 7] -/
 def Box.source (own : Box) (data : ByteArray) : Source :=
   -- One with another version still has its number (4.2.2).
   if !isKnown DataEntryBaseBox (own.version data) then .other own.type
@@ -43,10 +43,11 @@ def Box.source (own : Box) (data : ByteArray) : Source :=
   else if own.type == code "snim" then .ofFragment
   else .other own.type
 
-/-- The table of a `DataInformationBox` (8.7.1), whose entries have the numbers 1, 2 and so on. -/
+/-- The table of a `DataInformationBox` (8.7.1.1, units 1 and 2; 8.7.2.1, units 1 to 4), whose entries have the numbers 1, 2 and so on. There are as many as it says itself, and a box behind them is none (8.7.2.3, units 1 and 2).
+[ISO/IEC 14496-12: 8.7.1.2/1; 8.7.2.1/2; 8.7.2.3/1, 2] -/
 def Box.sources (own : Box) (data : ByteArray) : List Source := match known? (own.inside data).all data "dref" DataReferenceBox with
   -- Version, flags and the number of entries stand before them.
-  | some table => (table.inside data 8).all.map (·.source data)
+  | some table => ((table.inside data 8).all.take (bigEndian data (table.payload + 4) 4)).map (·.source data)
   | none => []
 
 /-! ## What a `MetaBox` says -/
@@ -60,7 +61,7 @@ structure Extent where
   length : Nat
 deriving Repr, DecidableEq, Inhabited
 
-/-- Where an item is (8.11.3). -/
+/-- Where an item is (8.11.3). [ISO/IEC 14496-12: 8.11.3.4/7] -/
 structure Location where
   /-- 0: in a file; 1: in the `ItemDataBox`; 2: in other items (8.11.3.2.2). -/
   method : Nat := 0
@@ -138,18 +139,23 @@ deriving Inhabited
 
 /-! ## Its boxes -/
 
-/-- `iloc` (8.11.3.3). A field without bits is 0 (8.11.3.4). -/
-def locationsOf (own : Fields) : List (Nat × Location) := (own.get ItemLocationBox.i).map fun item =>
-  (item.get ItemLocationBox.item_ID, {
-    method := item.get ItemLocationBox.construction_method
-    source := item.get ItemLocationBox.data_reference_index
-    base := item.get ItemLocationBox.base_offset
-    extents := (item.get ItemLocationBox.j).map fun part => {
+/-- The places of items by their numbers, from `iloc` (8.11.3.1, unit 1; 8.11.3.4, units 5 and 6). It says first how many bytes each of its fields has: none, 4 or 8 (8.11.3.2.1, units 1 and 2; 8.11.3.4, units 1 to 4), and with any
+other number of them nobody knows what it says. A field without bytes is 0 (units 9 and 10; 8.11.3.2.5, unit 1). Each item has one extent or more (8.11.3.4, unit 11), so what has none is nowhere.
+[ISO/IEC 14496-12: 8.11.3.2.1/1, 2; 8.11.3.2.5/1; 8.11.3.4/1 to 6, 9 to 11] -/
+def locationsOf (own : Fields) : List (Nat × Location) :=
+  if ![ItemLocationBox.offset_size, ItemLocationBox.length_size, ItemLocationBox.base_offset_size, ItemLocationBox.index_size].all fun size => [0, 4, 8].contains (own.get size) then []
+  else (own.get ItemLocationBox.i).filterMap fun item =>
+    let extents := (item.get ItemLocationBox.j).map fun part => {
       reference := (part.get? ItemLocationBox.item_reference_index).getD 1
       offset := part.get ItemLocationBox.extent_offset
-      length := part.get ItemLocationBox.extent_length } })
+      length := part.get ItemLocationBox.extent_length }
+    if extents.isEmpty then none else some (item.get ItemLocationBox.item_ID, {
+      method := item.get ItemLocationBox.construction_method
+      source := item.get ItemLocationBox.data_reference_index
+      base := item.get ItemLocationBox.base_offset
+      extents })
 
-/-- `infe` (8.11.6.2). -/
+/-- `infe` (8.11.6.2). [ISO/IEC 14496-12: 8.11.1.1/18; 8.11.6.1/3, 10, 12 to 14, 27, 29; 8.11.6.3/1 to 5, 7, 8] -/
 def infoOf (box : Box) (data : ByteArray) (own : Fields) : ItemInfo where
   id := own.get ItemInfoEntry.item_ID
   protection := own.get ItemInfoEntry.item_protection_index
@@ -162,7 +168,7 @@ def infoOf (box : Box) (data : ByteArray) (own : Fields) : ItemInfo where
   isHidden := 2 ≤ box.version data && box.flags data % 2 = 1
   extension? := if own.get ItemInfoEntry.extension_type = code "fdel" then some own else none
 
-/-- `iref` (8.11.12.2): the type of each box in it is that of the references. -/
+/-- `iref` (8.11.12.2): the type of each box in it is that of the references. [ISO/IEC 14496-12: 8.11.12.1/1 to 4, 6; 8.11.12.3/1 to 4] -/
 def referencesOf (own : Box) (data : ByteArray) : List Reference := (own.inside data 4).all.filterMap fun box =>
   if own.version data = 0 then (box.read data SingleItemTypeReferenceBox).map fun fields => {
     type := box.type, from_ := fields.get SingleItemTypeReferenceBox.from_item_ID
@@ -171,20 +177,22 @@ def referencesOf (own : Box) (data : ByteArray) : List Reference := (own.inside 
     type := box.type, from_ := fields.get SingleItemTypeReferenceBoxLarge.from_item_ID
     to := (fields.get SingleItemTypeReferenceBoxLarge.j).map (·.get SingleItemTypeReferenceBoxLarge.to_item_ID) }
 
-/-- `ipma` (8.11.14.2). -/
+/-- `ipma` (8.11.14.2). [ISO/IEC 14496-12: 8.11.14.1/2 to 4, 9; 8.11.14.3/1, 2] -/
 def associationsOf (own : Fields) : List (Nat × List Association) := (own.get ItemPropertyAssociationBox.i).map fun item =>
   (item.get ItemPropertyAssociationBox.item_ID, (item.get ItemPropertyAssociationBox.j).map fun one =>
     { isEssential := one.get ItemPropertyAssociationBox.essential = 1, index := one.get ItemPropertyAssociationBox.property_index })
 
-/-- `grpl` (8.15.2, 8.15.3): the type of each box in it is that of the group. A group can have more behind its entities, by its type. -/
+/-- `grpl` (8.15.2, 8.15.3): the type of each box in it is that of the group. A group can have more behind its entities, by its type. [ISO/IEC 14496-12: 8.15.1/1 to 3, 7; 8.15.2.1/1 to 3;
+8.15.2.2/1; 8.15.3.1/1 to 4; 8.15.3.3/5] -/
 def groupsOf (own : Box) (data : ByteArray) : List Group := (own.inside data).all.filterMap fun box => (box.read data EntityToGroupBox).map fun fields => {
   type := box.type, id := fields.get EntityToGroupBox.group_id
   entities := (fields.get EntityToGroupBox.i).map (·.get EntityToGroupBox.entity_id) }
 
-/-- By their numbers: the first one counts, for a number is that of one item only (8.11.1.1). -/
+/-- By their numbers: the first one counts, for a number is that of one item only (8.11.1.1). [ISO/IEC 14496-12: 8.11.1.1/20, 21] -/
 def byNumber {α : Type} (all : List (Nat × α)) : Std.HashMap Nat α := all.foldl (init := {}) fun out (n, x) => out.insertIfNew n x
 
-/-- What a `MetaBox` says (8.11.1). A box that it can have once is read where it stands first. -/
+/-- What a `MetaBox` says (8.11.1). A box that it can have once is read where it stands first. [ISO/IEC 14496-12: 8.4.3.1/5; 8.4.3.3/4; 8.11.1.1/8, 16, 19; 8.11.1.1/1/1 to 3; 8.11.1.2/1;
+8.11.4.1/1; 8.11.4.3/1; 8.11.5.1/1, 2; 8.11.5.2/1; 8.11.6.1/1, 6; 8.11.11.1/1, 2; 8.11.11.2/1; 8.11.14.1/1, 5, 6; 8.15.1/5, 6] -/
 def Box.meta? (own : Box) (data : ByteArray) : Option Meta := do
   guard (own.type == code "meta" && own.payload + 4 ≤ own.stop && isKnown MetaBox (own.version data))
   let found := own.inside data 4
@@ -222,7 +230,7 @@ def referring (own : Meta) (item : Nat) (type : String) : List Nat :=
   own.references.filterMap fun one => if one.type == code type && one.to.contains item then some one.from_ else none
 
 /-- The properties of an item in the order in which it has them (8.11.14.1), each with whether it is essential. A number without a box, and 0, stand for none (8.11.14.3), and so does that of a
-`FreeSpaceBox`, which only keeps a place free (8.11.14.1). -/
+`FreeSpaceBox`, which only keeps a place free (8.11.14.1). [ISO/IEC 14496-12: 8.1.2.2/1; 8.1.2.3/1; 8.11.14.1/7; 8.11.14.3/3] -/
 def propertiesOf (own : Meta) (item : Nat) : List (Bool × Box) :=
   let all := own.properties.toArray
   let isFree (box : Box) : Bool := box.type == code "free" || box.type == code "skip"
@@ -238,7 +246,7 @@ end Meta
 
 /-! ## The data of an item -/
 
-/-- What stands around a `MetaBox`. -/
+/-- What stands around a `MetaBox`. [ISO/IEC 14496-12: 8.7.2.3/9] -/
 structure Around where
   file : ByteArray
   /-- The movie fragment that the box is in: where it begins, and its number. -/
@@ -264,7 +272,8 @@ inductive NoData where
   | cycle
 deriving Repr, DecidableEq, Inhabited
 
-/-- The bytes in which an extent is, and from where to where (8.11.3.2.4.2). -/
+/-- The bytes in which an extent is, and from where to where (8.11.3.2.4.2). [ISO/IEC 14496-12: 7.2.2/1; 8.1.1.1/1, 9; 8.1.1.2/1; 8.1.4.1/1 to 3; 8.1.4.2/1; 8.7.2.1/9 to 14; 8.7.2.3/10, 11;
+8.11.3.2.4.2/4 to 6, 8] -/
 def Around.region (own : Around) (source : Source) : Except NoData (ByteArray × Nat × Nat) :=
   let identified (number : Nat) : Except NoData (ByteArray × Nat × Nat) :=
     match (fileBoxes own.file).all.find? fun box => box.type == code "imda" && box.payload + 4 ≤ box.stop && bigEndian own.file box.payload 4 = number with
@@ -281,7 +290,7 @@ def Around.region (own : Around) (source : Source) : Except NoData (ByteArray ×
     | none => .error .noBox
   | .other _ => .error .reference
 
-/-- One extent of a region. Without a length it goes to the end (8.11.3.2.4.3). -/
+/-- One extent of a region. Without a length it goes to the end (8.11.3.2.4.3). [ISO/IEC 14496-12: 8.11.3.2.4.3/3 to 7; 8.11.3.4/13 to 16] -/
 def pieceOf (region : ByteArray × Nat × Nat) (base : Nat) (own : Extent) : Except NoData ByteArray :=
   let (data, origin, stop) := region
   let start := origin + base + own.offset
@@ -289,7 +298,7 @@ def pieceOf (region : ByteArray × Nat × Nat) (base : Nat) (own : Extent) : Exc
   if start ≤ last && last ≤ stop then .ok (data.extract start last) else .error .range
 
 /-- The bytes of an item, its extents one behind the other as `iloc` lists them (8.11.3.2.4.1). An item that is made of other items asks for theirs, and so does each of those. Behind as many steps as there are items one of
-them has come again. -/
+them has come again. [ISO/IEC 14496-12: 8.11.3.2.2/2 to 5; 8.11.3.2.4.1/2, 3; 8.11.3.2.4.2/7, 9; 8.11.3.4/8, 12; 8.11.4.1/2; 8.11.11.3/1; 8.11.12.1/5] -/
 def Meta.bytes (own : Meta) (around : Around) (item : Nat) : Except NoData ByteArray := go (own.locations.length + 1) item
 where
   go : Nat → Nat → Except NoData ByteArray

@@ -40,6 +40,15 @@ def arrays_have_their_ends : Bool :=
   is lid [2, 1, 0, 0, 7, 65, 66, 0, 9, 8] [("count", num 2), ("own", .list [num 256, num 7]), ("name", bytes [65, 66]), ("rest", bytes [9, 8])] &&
   is lid [0, 0] [("count", num 0), ("own", .list []), ("name", bytes []), ("rest", bytes [])] && (read lid [1, 0, 7, 65, 66]).isNone && (read lid [3, 1, 0, 0, 7]).isNone
 
+/-- spec 068 FR1 (ISO/IEC 14496-12, 4.2.1): a string of characters with 16 bits begins with a byte order mark and ends with two zeros, which are one character and not parts of two. Only a `utfstring`
+can be one. Without the mark, and without its end, it is what it was. -/
+def wide_strings_end_with_two_zeros : Bool :=
+  let lid (type : String) : Class := { name := "Lid", body := [.field { kind := .text type, name := "name" }, u 8 "end"] }
+  let wide : List UInt8 := [0xFE, 0xFF, 0, 65, 1, 0, 0, 66, 0, 0, 7]
+  is (lid "utfstring") wide [("name", bytes (wide.take 8)), ("end", num 7)] && is (lid "utfstring") [0xFF, 0xFE, 65, 0, 0, 0, 7] [("name", bytes [0xFF, 0xFE, 65, 0]), ("end", num 7)] &&
+  is (lid "utf8string") (wide.take 4) [("name", bytes [0xFE, 0xFF]), ("end", num 65)] && is (lid "utfstring") [65, 0, 7] [("name", bytes [65]), ("end", num 7)] && is (lid "utfstring") [0, 7] [("name", bytes []), ("end", num 7)] &&
+  (read (lid "utfstring") [0xFE, 0xFF, 0, 65, 0, 7]).isNone && (read (lid "utfstring") [0xFE, 0xFF, 0]).isNone
+
 /-- spec 066 FR5: what stands in a condition is in a record without a name, and in a loop in one for each round; a number that no bits stand for is asked by its name. -/
 def members_have_records : Bool :=
   let lid : Class := { name := "Lid", body := [u 8 "count", .set "size" (.two .times (.two .plus (.two .bitAnd (v "count") (n 1)) (n 1)) (n 8)),
@@ -126,6 +135,7 @@ open Raster.Sdl.Test
 
 #guard fields_are_bits
 #guard arrays_have_their_ends
+#guard wide_strings_end_with_two_zeros
 #guard members_have_records
 #guard loops_end
 #guard classes_end_with_a_byte

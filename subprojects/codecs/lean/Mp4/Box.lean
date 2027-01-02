@@ -12,7 +12,7 @@ namespace Mp4
 
 open Raster Raster.Sdl
 
-/-- The number that four characters are, a byte for each: the type of a box, a brand, and other names (4.2.2). -/
+/-- The number that four characters are, a byte for each: the type of a box, a brand, and other names (4.2.2). [ISO/IEC 14496-12: 4.2.2/6 to 8; 4.2.3/1] -/
 def code (own : String) : Nat := (codeNumber own).toNat
 
 /-- The characters of such a number. -/
@@ -24,7 +24,7 @@ def outside : Outside where
 
 def language : Language := .of (Gen.Iso14496_12.classes ++ Gen.Av1Isobmff.classes) outside
 
-/-- A box: where its header begins, where its payload does, and where it ends. -/
+/-- A box: where its header begins, where its payload does, and where it ends. [ISO/IEC 14496-12: 4.2.2/17, 18, 36 to 38] -/
 structure Box where
   type : Nat
   /-- The 16 bytes that are the type of a box whose `type` is `uuid` (4.2.3). -/
@@ -43,7 +43,7 @@ inductive NoBox where
 deriving Repr, DecidableEq
 
 /-- The box that begins at a place (4.2.2). Its size counts the header; 1 says that it stands in 64 bits behind the type, and 0 that the box goes to the end of the file, which only one can that stands
-in no other. -/
+in no other. [ISO/IEC 14496-12: 4.2.2/1 to 3, 10, 12, 13, 15; 4.2.3/7, 8; 8.1.1.1/7; 8.11.14.1/8] -/
 def boxAt (data : ByteArray) (isOutermost : Bool) (i stop : Nat) : Except NoBox Box := do
   if stop < i + 8 then throw .header
   let size := bigEndian data i 4
@@ -77,10 +77,10 @@ where
 /-- The boxes of a file (4.2.2). -/
 def fileBoxes (data : ByteArray) : Boxes := boxes data true 0 data.size
 
-/-- Of these boxes the first one of a type that has no version. -/
+/-- Of these boxes the first one of a type that has no version. [ISO/IEC 14496-12: 4.2.2/19; 4.2.3/15; 8.1.2.1/1, 2] -/
 def first? (all : List Box) (type : String) : Option Box := all.find? (·.type == code type)
 
-/-- The greatest version of each class whose version is a parameter: what the class does with it, and what its text says of it besides. -/
+/-- The greatest version of each class whose version is a parameter: what the class does with it, and what its text says of it besides. [ISO/IEC 14496-12: 4.2.2/26; 8.5.2.3/2; 8.15.3.3/1] -/
 def versions : List (String × Nat) := [
   ("MovieHeaderBox", 1), ("TrackHeaderBox", 1), ("TrackGroupTypeBox", 0), ("MediaHeaderBox", 1),
   -- "1" is read as 0 (8.5.2.3).
@@ -94,7 +94,7 @@ def versions : List (String × Nat) := [
   -- 0 unless the type of a group says something else (8.15.3.3).
   ("EntityToGroupBox", 0), ("SRTPProcessBox", 0), ("ChannelLayout", 1), ("DownMixInstructions", 1), ("LoudnessBaseBox", 2)]
 
-/-- Whether the text has a version of a class. A box with another one is passed over, as if it were not there (4.2.2). -/
+/-- Whether the text has a version of a class. A box with another one is passed over, as if it were not there (4.2.2). [ISO/IEC 14496-12: 4.2.2/25, 39] -/
 def isKnown (class_ : Class) (version : Nat) : Bool := match versions.lookup class_.name <|> class_.parent.bind (versions.lookup ·.class_) with
   | some greatest => version ≤ greatest
   | none => (class_.parent.bind fun call => if call.class_ == "FullBox" then call.version? {} {} else none).all (· == Int.ofNat version)
@@ -107,18 +107,19 @@ namespace Box
 /-- The boxes that a box has behind its fields, which end at a place. -/
 def inside (own : Box) (data : ByteArray) (fields : Nat := 0) : Boxes := boxes data false (own.payload + fields) own.stop
 
-/-- The version of a `FullBox` and its flags (4.2.2). -/
+/-- The version of a `FullBox` and its flags (4.2.2). [ISO/IEC 14496-12: 4.2.2/20, 21, 23, 24] -/
 def version (own : Box) (data : ByteArray) : Nat := bigEndian data own.payload 1
 def flags (own : Box) (data : ByteArray) : Nat := bigEndian data (own.payload + 1) 3
 
 /-- The value of a box by the class of its type. None if its bytes are none of the class: they have a version that the text does not have, which means the box is to be skipped (4.2.2), or are fewer. What stands
-behind the fields of the class is passed over, for a later text can have put it there. -/
+behind the fields of the class is passed over, for a later text can have put it there. [ISO/IEC 14496-12: 4.2.2/34, 42; 4.2.4/1] -/
 def read (own : Box) (data : ByteArray) (class_ : Class) (known : Known := {}) : Option Fields :=
   if isKnown class_ (own.version data) then class_.read language data own.payload own.stop known else none
 
 end Box
 
-/-- Of these boxes the first one of a type, by its class: one with a version that the text does not have is as if it were not there, and the next one counts (4.2.2). -/
+/-- Of these boxes the first one of a type, by its class: one with a version that the text does not have is as if it were not there, and the next one counts (4.2.2). [ISO/IEC 14496-12:
+8.11.1.1/17] -/
 def known? (all : List Box) (data : ByteArray) (type : String) (class_ : Class) : Option Box := all.find? fun box => box.type == code type && isKnown class_ (box.version data)
 
 /-- That box and its fields. None if it has too few bytes, too. -/
@@ -134,14 +135,14 @@ def boxBytes (type : String) (payload : ByteArray) : ByteArray :=
 
 /-! ## The type of a file (5) -/
 
-/-- The brands of a file: the one that says best what it is, with its version, and all that it keeps to (5.2). -/
+/-- The brands of a file: the one that says best what it is, with its version, and all that it keeps to (5.2). [ISO/IEC 14496-12: 5.2.1/8; 5.2.3/3 to 5] -/
 structure FileType where
   major : Nat
   minor : Nat
   compatible : List Nat
 deriving Repr, DecidableEq
 
-/-- A file without this box is read as if it said that it is `mp41` (5.2.1). -/
+/-- A file without this box is read as if it said that it is `mp41` (5.2.1). [ISO/IEC 14496-12: 5.2.1/4] -/
 def FileType.unsaid : FileType := { major := code "mp41", minor := 0, compatible := [code "mp41"] }
 
 open Gen.Iso14496_12 in
@@ -150,12 +151,13 @@ def Box.fileType? (own : Box) (data : ByteArray) : Option FileType := do
   let fields ← own.read data GeneralTypeBox
   return { major := fields.get GeneralTypeBox.major_brand, minor := fields.get GeneralTypeBox.minor_version, compatible := numbers (fields.get GeneralTypeBox.compatible_brands) }
 
-/-- The type of a file with these boxes at its outermost level: what its box says, and without one what is read instead. None for a box that is too short. -/
+/-- The type of a file with these boxes at its outermost level: what its box says, and without one what is read instead. None for a box that is too short. [ISO/IEC 14496-12: 5.2.1/1] -/
 def fileType? (data : ByteArray) (all : List Box) : Option FileType := match first? all "ftyp" with
   | some box => box.fileType? data
   | none => some .unsaid
 
-/-- Whether a file says that it keeps to what a brand asks for. The major brand is one of them, whether the list has it again or not, as it should (5.2.1). -/
+/-- Whether a file says that it keeps to what a brand asks for. The major brand is one of them, whether the list has it again or not, as it should (5.2.1). [ISO/IEC 14496-12: 5.2.1/9;
+5.2.3/1] -/
 def FileType.has (own : FileType) (brand : String) : Bool := own.major == code brand || own.compatible.contains (code brand)
 
 end Mp4

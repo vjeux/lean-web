@@ -33,7 +33,8 @@ structure Entry where
   header : ByteArray := .empty
 deriving Inhabited
 
-/-- None if the box has too few bytes for such an entry. Behind the 8 bytes of every `SampleEntry` and the 70 of a `VisualSampleEntry` stand boxes, in any order (ISO/IEC 14496-12, 8.5.2.1). -/
+/-- None if the box has too few bytes for such an entry. Behind the 8 bytes of every `SampleEntry` and the 70 of a `VisualSampleEntry` stand boxes, in any order (ISO/IEC 14496-12, 8.5.2.1).
+[ISO/IEC 14496-12: 8.5.2.1/3, 5, 17, 18, 20; 12.1.3.1/1; 12.1.3.3/8] -/
 def entry? (box : Box) (data : ByteArray) : Option Entry := do
   guard (box.payload + 78 ≤ box.stop)
   let fields ← VisualSampleEntry.read language data box.payload (box.payload + 78) { numbers := [("codingname", box.type), ("format", box.type)] }
@@ -57,7 +58,7 @@ structure Pictures where
   orientation : Orientation := {}
 deriving Inhabited
 
-/-- The entry that says how a sample is coded. -/
+/-- The entry that says how a sample is coded. [ISO/IEC 14496-12: 8.5.2.1/6] -/
 def Pictures.entryOf (own : Pictures) (sample : Sample) : Option Entry := if sample.entry = 0 then none else (own.entries[sample.entry - 1]?).join
 
 /-- A decoder in the middle of a track: the samples that it has behind it, and the picture of the last one. -/
@@ -108,7 +109,8 @@ def codecs? (own : Pictures) (around : Around) : Option String := do
   let box := (nclx? entry.properties).map fun own => ({ primaries := own.primaries, transfer := own.transfer, «matrix» := own.matrix, isFull := own.isFull } : Codecs.Signals)
   return (Codecs.Av1.Parameter.of header box).write
 
-/-- A decoder behind a sample: it goes on from where it is, or begins with the last sample before it with which that can be done (ISO/IEC 14496-12, 8.6.2.1), whichever is nearer. -/
+/-- A decoder behind a sample: it goes on from where it is, or begins with the last sample before it with which that can be done (ISO/IEC 14496-12, 8.6.2.1), whichever is nearer. [ISO/IEC
+14496-12: 8.6.1.3.1/8; 8.6.6.1/5] -/
 def upTo (own : Pictures) (around : Around) (limits : Limits) (sample : Nat) (d : Decoder) : Except NoTrack Decoder :=
   let first := (sample + 1).fold (init := 0) fun i _ found => if own.track.samples[i]?.any (·.isSync) then i else found
   let d := if d.next ≤ sample + 1 && first ≤ d.next && d.last?.isSome then d else .start first limits
@@ -122,7 +124,7 @@ where
 def whole (n : Nat) : Nat := (n + 32768) / 65536
 
 /-- How a picture lies by a matrix that only turns and mirrors it (ISO/IEC 23000-22, 7.4.3): by where the next pixel to the right goes from the first one, and the next one below. None for all others. How far all of it is moved
-is not looked at: a picture alone is shown without what is empty around it (ISO/IEC 14496-12, 7.3.2). -/
+is not looked at: a picture alone is shown without what is empty around it (ISO/IEC 14496-12, 7.3.2). [ISO/IEC 14496-12: 7.3.2/12, 13] -/
 def orientation? (own : Matrix) : Option Orientation :=
   let (x, y) := own.at_ 0 0
   let from_ (p q : Rat) : Rat × Rat := let (u, v) := own.at_ p q; (u - x, v - y)
@@ -137,12 +139,18 @@ def orientation? (own : Matrix) : Option Orientation :=
   else if (right, below) = ((0, -1), (-1, 0)) then some { quarters := 3, isFlipped := true }
   else none
 
-/-- The size that a track gives its pictures, in pixels, before its matrix turns them (ISO/IEC 14496-12, 8.3.2.3): none when it says only a shape, or nothing. -/
+/-- The size that a track gives its pictures, in pixels, before its matrix turns them (ISO/IEC 14496-12, 8.3.2.3): none when it says only a shape, or nothing. [ISO/IEC 14496-12: 8.3.2.1/18;
+8.3.2.3/43, 44] -/
 def size? (own : Track) : Option (Nat × Nat) :=
   if own.isShape || whole own.width = 0 || whole own.height = 0 then none else some (whole own.width, whole own.height)
 
+/-- How wide and how high a pixel is where the track says only which shape its pictures have, `width` to `height` in units that nobody knows (ISO/IEC 14496-12, 8.3.2.3, units 14 to 17): so many samples across and down get it. None when it
+says a size, or nothing. Chromium and WebKit take these numbers for pixels, and Firefox doesn't look at them (file 296). -/
+def shape? (own : Track) (across down : Nat) : Option (Nat × Nat) :=
+  if own.isShape && 0 < own.width && 0 < own.height then some (own.width * down, own.height * across) else none
+
 /-- The output picture of a sample from its frame, without its transparency (ISO/IEC 23000-22, 6.6). What its entry says of colors goes before what the frame says (ISO/IEC 14496-12, 12.1.5.1); of its light the stream goes first, `said?`, for the box
-doesn't say that it stands above that (`av1-isobmff`, 2.3.4). -/
+doesn't say that it stands above that (`av1-isobmff`, 2.3.4). [ISO/IEC 14496-12: 7.3.2/10; 8.3.2.1/23, 28, 30 to 32, 34; 12.1.4.1/26; 12.1.5.1/1; 12.1.6.1/1] -/
 def output (own : Pictures) (sample : Nat) (frame : Codecs.Frame) (said? : Option (Nat × Nat) := none) : Except NoTrack Item := do
   let some entry := (own.track.samples[sample]?).bind own.entryOf | throw .unknown
   let image := Image.ofFrame frame
@@ -155,7 +163,8 @@ def output (own : Pictures) (sample : Nat) (frame : Codecs.Frame) (said? : Optio
     image := if l = whole then image else image.laid l
     colors := (nclx? entry.properties).elim (Nclx.known { primaries := frame.signals.primaries, transfer := frame.signals.transfer, «matrix» := frame.signals.matrix, isFull := frame.signals.isFull }) (·.known)
     profile := profile? entry.properties, light := said? <|> light? entry.properties
-    aspect := own.orientation.aspect ((aspect? entry.properties).getD (1, 1)), size? := (size? own.track).map fun (w, h) => own.orientation.size w h }
+    -- A track's shape goes before that of a pixel, as its size does (ISO/IEC 14496-12, 8.3.2.1, units 18, 23 and 24).
+    aspect := own.orientation.aspect ((shape? own.track l.part.width l.part.height <|> aspect? entry.properties).getD (1, 1)), size? := (size? own.track).map fun (w, h) => own.orientation.size w h }
 
 end Pictures
 
@@ -242,11 +251,11 @@ def open_ (file : ByteArray) (profile : Profile := .text) (limits : Limits := {}
 
 namespace File
 
-/-- Handlers of tracks with pictures: sequences, videos and what belongs to one (7.2.2; ISO/IEC 14496-12, 12.1.1). -/
+/-- Handlers of tracks with pictures: sequences, videos and what belongs to one (7.2.2; ISO/IEC 14496-12, 12.1.1). [ISO/IEC 14496-12: 12.1.1/1, 2] -/
 def isVisual (own : Track) : Bool := [code "pict", code "vide", code "auxv"].contains own.handler
 
 /-- The pictures of a track, when every sample has an entry of a type that is known here, with its configuration (`av1-isobmff`, 2.2.4), and none is larger than the limits. An entry says how many samples a picture has
-(ISO/IEC 14496-12, 12.1.3.1). -/
+(ISO/IEC 14496-12, 12.1.3.1). [ISO/IEC 14496-12: 8.3.2.1/20; 8.5.2.1/8; 12.1.3.1/5] -/
 def pictures (f : File) (m : Movie) (own : Track) : Except NoTrack Pictures := do
   if !isVisual own then throw .noPictures
   if let some why := own.noSamples then throw (.noSamples why)
@@ -259,7 +268,8 @@ def pictures (f : File) (m : Movie) (own : Track) : Except NoTrack Pictures := d
   if let some why := out.track.samples.findSome? fun one => (out.entryOf one).bind fun one => f.limits.beyond? one.width one.height then throw (.limit why)
   return out
 
-/-- Which track is the transparency of one: of those that refer to it as auxiliary the first one with an entry that says so (7.5.3.1, 7.5.3.4, 6.9.1). -/
+/-- Which track is the transparency of one: of those that refer to it as auxiliary the first one with an entry that says so (7.5.3.1, 7.5.3.4, 6.9.1). [ISO/IEC 14496-12: 7.3.3/4; 8.3.3.3/22;
+12.1.1/4] -/
 def alphaOf? (f : File) (m : Movie) (own : Track) : Option Track := m.tracks.find? fun other =>
   other.isEnabled && isVisual other && (other.refersTo "auxl").contains own.id &&
     (other.entries.head?.bind (entry? · f.around.file)).any fun one => one.auxiliary.any fun type => f.profile.alpha.any (·.toUTF8 == type)
@@ -280,7 +290,7 @@ inductive Chosen where
   | sequence (id : Nat) (own : Sequence)
 deriving Inhabited
 
-/-- One entity: an item, or a track where no item has the number (ISO/IEC 14496-12, 8.15.3.3). -/
+/-- One entity: an item, or a track where no item has the number (ISO/IEC 14496-12, 8.15.3.3). [ISO/IEC 14496-12: 8.15.1/4; 8.15.3.3/7, 8] -/
 def entity (f : File) (asked : Asked) (id : Nat) : Except Stop Chosen :=
   let item := do
     let s ← f.items
@@ -306,7 +316,7 @@ def firstOf (f : File) (asked : Asked) : List Nat → Stop → Except Stop Chose
     | .error why => if why.isPassedOver then f.firstOf asked more why else .error why
 
 /-- The tracks that can be shown by themselves, in the order of the file: those with pictures that are not there for another one (7.5.2, 7.5.3.1). When a file says of some that they are for that, it is only these
-(ISO/IEC 14496-12, 8.3.2.1). -/
+(ISO/IEC 14496-12, 8.3.2.1). [ISO/IEC 14496-12: 8.3.2.1/6, 8, 12, 13; 8.3.3.3/20; 12.1.1/3] -/
 def candidates (f : File) : List Nat :=
   let all := ((f.movie.map (·.tracks)).getD []).filter fun own =>
     own.isEnabled && isVisual own && own.handler != code "auxv" && (own.refersTo "auxl").isEmpty && (own.refersTo "thmb").isEmpty
@@ -314,7 +324,7 @@ def candidates (f : File) : List Nat :=
   (if said.isEmpty then all else said).map (·.id)
 
 /-- What is shown of a file (ISO/IEC 23000-22, 6.6). Of a group of alternatives with the primary item it is the first one that can be read; and without such a group the primary item, or a track if somebody asks for one. A hidden item is
-not shown, also where it is the primary one, which it must not be (ISO/IEC 23008-12, 6.4.2); browsers show that one (`Profile.showsHidden`). -/
+not shown, also where it is the primary one, which it must not be (ISO/IEC 23008-12, 6.4.2); browsers show that one (`Profile.showsHidden`). [ISO/IEC 14496-12: 8.3.2.3/32; 8.15.3.1/6, 7] -/
 def choose (f : File) (asked : Asked) : Except Stop Chosen := do
   match asked with
   | .item id | .track id => f.entity asked id

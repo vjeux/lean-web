@@ -6,9 +6,9 @@
 4.2.1/4 Raster.Sdl.numberAt
 4.2.1/5 Raster.Sdl.numberAt
 4.2.1/6 head
-4.2.1/7 Raster.Sdl.Class.read
+4.2.1/7 Raster.Sdl.textAt
 4.2.1/8 reader
-4.2.1/9 Raster.Sdl.Class.read
+4.2.1/9 Raster.Sdl.textAt, Raster.Sdl.isWide
 4.2.2/1 Mp4.boxAt
 4.2.2/2 Mp4.boxAt
 4.2.2/3 Mp4.boxAt
@@ -33,8 +33,8 @@
 4.2.2/22 head
 4.2.2/23 Mp4.Box.version, Mp4.Box.flags
 4.2.2/24 Mp4.Box.version, Mp4.Box.flags
-4.2.2/25 Mp4.Box.read
-4.2.2/26 Mp4.Box.read
+4.2.2/25 Mp4.isKnown
+4.2.2/26 Mp4.versions, Mp4.isKnown
 4.2.2/27 out it says how standards are to be written
 4.2.2/28 reader
 4.2.2/29 reader
@@ -81,19 +81,19 @@
 4.2.4/12 head
 4.2.4/13 out it is for whoever writes a file, and a reader takes any
 4.2.4/14 out it is for whoever writes a file, and a reader takes any
-4.2.4/15 Raster.Sdl.Class.read
-4.2.4/16 Raster.Sdl.Class.read
+4.2.4/15 Raster.Sdl.Field.allows
+4.2.4/16 Raster.Sdl.Field.allows
 4.2.4/17 out it says how standards are to be written
 4.2.4/18 head
 4.2.4/19 out it is for whoever writes a file, and a reader takes any
 4.2.4/20 out it is for whoever writes a file, and a reader takes any
-4.2.4/21 Raster.Sdl.Class.read
+4.2.4/21 Raster.Sdl.Field.allows
 4.2.4/22 head
 4.2.4/23 reader
 4.2.4/24 reader
 4.2.4/25 reader
 4.2.4/26 reader
-4.2.4/27 Raster.Sdl.Class.read
+4.2.4/27 Raster.Sdl.Field.allows
 4.2.4/28 out it says how standards are to be written
 4.2.4/29 head
 4.2.4/30 reader
@@ -104,9 +104,9 @@
 4.2.4/35 reader
 4.2.4/36 reader
 4.2.4/37 out it is for whoever writes a file, and a reader takes any
-4.2.4/38 Raster.Sdl.Class.read
+4.2.4/38 Raster.Sdl.Field.allows
 5.1/1 out it is for whoever writes a file, and a reader takes any
-5.2.1/1 Mp4.Box.fileType?
+5.2.1/1 Mp4.fileType?
 5.2.1/2 out it is for whoever writes a file, and a reader takes any
 5.2.1/3 reader
 5.2.1/4 Mp4.FileType.unsaid
@@ -285,12 +285,12 @@
 8.3.2.1/15 reader
 8.3.2.1/16 reader
 8.3.2.1/17 head
-8.3.2.1/18 Heif.Pictures.size?, Heif.Item.picture
+8.3.2.1/18 Heif.Pictures.size?, Heif.Pictures.shape?
 8.3.2.1/19 reader
 8.3.2.1/20 Heif.File.pictures
 8.3.2.1/21 reader
 8.3.2.1/22 reader
-8.3.2.1/23 Heif.Item.picture
+8.3.2.1/23 Heif.Pictures.output, Heif.Item.picture
 8.3.2.1/24 out it is for whoever writes a file, and a reader takes any
 8.3.2.1/25 reader
 8.3.2.1/26 reader
@@ -320,10 +320,10 @@
 8.3.2.3/11 reader
 8.3.2.3/12 reader
 8.3.2.3/13 out it is for whoever writes a file, and a reader takes any
-8.3.2.3/14 Mp4.Box.track?, Heif.Pictures.size?
-8.3.2.3/15 Mp4.Box.track?, Heif.Pictures.size?
-8.3.2.3/16 Mp4.Box.track?, Heif.Pictures.size?
-8.3.2.3/17 Mp4.Box.track?, Heif.Pictures.size?
+8.3.2.3/14 Mp4.Box.track?, Heif.Pictures.size?, Heif.Pictures.shape?
+8.3.2.3/15 Mp4.Box.track?, Heif.Pictures.size?, Heif.Pictures.shape?
+8.3.2.3/16 Mp4.Box.track?, Heif.Pictures.shape?
+8.3.2.3/17 Mp4.Box.track?, Heif.Pictures.shape?
 8.3.2.3/18 reader
 8.3.2.3/19 reader
 8.3.2.3/20 reader
@@ -423,13 +423,13 @@
 8.5.1.1/2 reader
 8.5.1.1/3 Mp4.samplesOf
 8.5.1.1/4 Mp4.samplesOf
-8.5.1.1/5 Mp4.samplesOf
+8.5.1.1/5 Mp4.samplesOf, Mp4.sizesOf, Mp4.chunkPlacesOf, Mp4.chunkRunsOf
 8.5.1.1/6 out it is for whoever writes a file, and a reader takes any
 8.5.1.1/7 Mp4.Track.bytes
 8.5.1.1/8 reader
-8.5.1.1/9 Mp4.samplesOf
+8.5.1.1/9 Mp4.syncOf
 8.5.1.1/10 out it is for whoever writes a file, and a reader takes any
-8.5.1.1/11 Mp4.samplesOf
+8.5.1.1/11 Mp4.syncOf
 8.5.1.1/12 reader
 8.5.1.2/1 Mp4.samplesOf
 8.5.2.1/1 Mp4.Box.track?
@@ -458,7 +458,7 @@
 8.5.2.1/24 reader
 8.5.2.2/1 Mp4.Gen.Iso14496_12.SampleEntry, Mp4.Track.bytes, Mp4.Box.track?
 8.5.2.3/1 reader
-8.5.2.3/2 Mp4.Box.track?
+8.5.2.3/2 Mp4.versions, Mp4.Box.track?
 8.5.2.3/3 Mp4.Box.track?
 8.5.2.3/4 reader
 8.5.2.3/5 Mp4.Track.bytes
@@ -467,10 +467,10 @@
 8.5.2.3/8 reader
 8.5.2.3/9 reader
 8.5.2.3/10 reader
-8.6.1.1/1 Mp4.samplesOf
-8.6.1.1/2 Mp4.samplesOf
-8.6.1.1/3 Mp4.samplesOf
-8.6.1.1/4 Mp4.samplesOf
+8.6.1.1/1 Mp4.durationsOf, Mp4.offsetsOf, Mp4.samplesOf
+8.6.1.1/2 Mp4.durationsOf
+8.6.1.1/3 Mp4.offsetsOf
+8.6.1.1/4 Mp4.offsetsOf
 8.6.1.1/5 out it is for whoever writes a file, and a reader takes any
 8.6.1.1/6 out it is for whoever writes a file, and a reader takes any
 8.6.1.1/7 out it is for whoever writes a file, and a reader takes any
@@ -481,7 +481,7 @@
 8.6.1.1/12 out it is for whoever writes a file, and a reader takes any
 8.6.1.1/13 out it is for whoever writes a file, and a reader takes any
 8.6.1.1/14 head
-8.6.1.1/15 Mp4.shownAt
+8.6.1.1/15 Mp4.hidesBy
 8.6.1.1/16 Mp4.leastOffset, Mp4.shownAt, Mp4.hidesBy
 8.6.1.1/17 Mp4.hidesBy
 8.6.1.1/18 out it is for whoever writes a file, and a reader takes any
@@ -493,28 +493,28 @@
 8.6.1.1/24 reader
 8.6.1.1/25 reader
 8.6.1.1/26 reader
-8.6.1.2.1/1 Mp4.samplesOf
-8.6.1.2.1/2 Mp4.samplesOf
+8.6.1.2.1/1 Mp4.durationsOf
+8.6.1.2.1/2 Mp4.durationsOf
 8.6.1.2.1/3 reader
-8.6.1.2.1/4 Mp4.expanded, Mp4.samplesOf
+8.6.1.2.1/4 Mp4.expanded, Mp4.durationsOf
 8.6.1.2.1/5 Mp4.samplesOf
-8.6.1.2.1/6 Mp4.samplesOf
+8.6.1.2.1/6 head
 8.6.1.2.1/8 head
 8.6.1.2.1/10 out it is for whoever writes a file, and a reader takes any
 8.6.1.2.1/11 reader
-8.6.1.2.2/1 Mp4.Gen.Iso14496_12.TimeToSampleBox, Mp4.samplesOf
+8.6.1.2.2/1 Mp4.Gen.Iso14496_12.TimeToSampleBox, Mp4.durationsOf
 8.6.1.2.2/2 head
-8.6.1.2.3/1 Mp4.samplesOf
-8.6.1.2.3/2 Mp4.samplesOf
-8.6.1.2.3/3 Mp4.samplesOf
-8.6.1.2.3/4 Mp4.samplesOf
+8.6.1.2.3/1 Mp4.durationsOf
+8.6.1.2.3/2 Mp4.durationsOf
+8.6.1.2.3/3 Mp4.durationsOf
+8.6.1.2.3/4 Mp4.durationsOf
 8.6.1.2.3/5 head
 8.6.1.2.3/6 out it is for whoever writes a file, and a reader takes any
 8.6.1.2.3/7 reader
-8.6.1.3.1/1 Mp4.samplesOf
-8.6.1.3.1/2 Mp4.samplesOf
-8.6.1.3.1/3 Mp4.samplesOf
-8.6.1.3.1/4 Mp4.samplesOf
+8.6.1.3.1/1 Mp4.offsetsOf
+8.6.1.3.1/2 Mp4.offsetsOf
+8.6.1.3.1/3 Mp4.offsetsOf, Mp4.shownAt
+8.6.1.3.1/4 Mp4.offsetsOf, Mp4.shownAt
 8.6.1.3.1/5 out it is for whoever writes a file, and a reader takes any
 8.6.1.3.1/6 reader
 8.6.1.3.1/7 reader
@@ -527,21 +527,21 @@
 8.6.1.3.1/14 out it is for whoever writes a file, and a reader takes any
 8.6.1.3.1/15 out it is for whoever writes a file, and a reader takes any
 8.6.1.3.1/16 head
-8.6.1.3.2/1 Mp4.Gen.Iso14496_12.CompositionOffsetBox, Mp4.samplesOf
-8.6.1.3.3/1 Mp4.samplesOf
-8.6.1.3.3/2 Mp4.samplesOf
-8.6.1.3.3/3 Mp4.samplesOf
-8.6.1.3.3/4 Mp4.samplesOf
-8.6.2.1/1 Mp4.samplesOf
-8.6.2.1/2 Mp4.samplesOf
+8.6.1.3.2/1 Mp4.Gen.Iso14496_12.CompositionOffsetBox, Mp4.offsetsOf
+8.6.1.3.3/1 Mp4.offsetsOf
+8.6.1.3.3/2 Mp4.offsetsOf
+8.6.1.3.3/3 Mp4.offsetsOf
+8.6.1.3.3/4 Mp4.offsetsOf, Mp4.shownAt
+8.6.2.1/1 Mp4.syncOf
+8.6.2.1/2 Mp4.syncOf
 8.6.2.1/3 out it is for whoever writes a file, and a reader takes any
-8.6.2.1/4 Mp4.samplesOf
+8.6.2.1/4 Mp4.syncOf
 8.6.2.1/5 reader
-8.6.2.2/1 Mp4.Gen.Iso14496_12.SyncSampleBox, Mp4.samplesOf
-8.6.2.3/1 Mp4.samplesOf
-8.6.2.3/2 Mp4.samplesOf
-8.6.2.3/3 Mp4.samplesOf
-8.6.2.3/4 Mp4.samplesOf
+8.6.2.2/1 Mp4.Gen.Iso14496_12.SyncSampleBox, Mp4.syncOf
+8.6.2.3/1 Mp4.syncOf
+8.6.2.3/2 Mp4.syncOf
+8.6.2.3/3 Mp4.syncOf
+8.6.2.3/4 Mp4.syncOf
 8.6.5.1/1 Mp4.Box.track?
 8.6.5.1/2 Mp4.Track.timeline
 8.6.5.1/3 Mp4.Box.track?
@@ -598,8 +598,8 @@
 8.7.1.2/1 Mp4.Box.sources
 8.7.2.1/1 Mp4.Box.sources, Mp4.Box.source
 8.7.2.1/2 Mp4.Box.sources, Mp4.Box.source
-8.7.2.1/3 Mp4.Box.sources, Mp4.Box.source
-8.7.2.1/4 Mp4.Box.sources, Mp4.Box.source
+8.7.2.1/3 Mp4.Track.bytes
+8.7.2.1/4 Mp4.Track.bytes
 8.7.2.1/5 Mp4.Box.source
 8.7.2.1/6 out it is for whoever writes a file, and a reader takes any
 8.7.2.1/7 reader
@@ -622,30 +622,30 @@
 8.7.2.3/9 Mp4.Around
 8.7.2.3/10 Mp4.Around.region
 8.7.2.3/11 Mp4.Around.region
-8.7.3.1/1 Mp4.samplesOf
-8.7.3.1/2 Mp4.samplesOf
+8.7.3.1/1 Mp4.sizesOf
+8.7.3.1/2 Mp4.sizesOf
 8.7.3.1/3 reader
-8.7.3.1/4 Mp4.samplesOf
-8.7.3.1/5 Mp4.samplesOf
+8.7.3.1/4 Mp4.sizesOf
+8.7.3.1/5 Mp4.sizesOf
 8.7.3.1/6 reader
 8.7.3.1/7 reader
-8.7.3.1/8 Mp4.samplesOf
+8.7.3.1/8 Mp4.sizesOf
 8.7.3.1/9 reader
-8.7.3.2.1/1 Mp4.Gen.Iso14496_12.SampleSizeBox, Mp4.samplesOf
-8.7.3.2.2/1 Mp4.samplesOf
-8.7.3.2.2/2 Mp4.samplesOf
-8.7.3.2.2/3 Mp4.samplesOf
-8.7.3.2.2/4 Mp4.samplesOf
-8.7.3.2.2/5 Mp4.samplesOf
-8.7.3.2.2/6 Mp4.samplesOf
-8.7.3.2.2/7 Mp4.samplesOf
-8.7.3.3.1/1 Mp4.Gen.Iso14496_12.CompactSampleSizeBox, Mp4.samplesOf
-8.7.3.3.2/1 Mp4.samplesOf
-8.7.3.3.2/2 Mp4.samplesOf
-8.7.3.3.2/3 Mp4.samplesOf
-8.7.3.3.2/4 Mp4.samplesOf
-8.7.3.3.2/5 Mp4.samplesOf
-8.7.4.1/1 Mp4.samplesOf
+8.7.3.2.1/1 Mp4.Gen.Iso14496_12.SampleSizeBox, Mp4.sizesOf
+8.7.3.2.2/1 Mp4.sizesOf
+8.7.3.2.2/2 Mp4.sizesOf
+8.7.3.2.2/3 Mp4.sizesOf
+8.7.3.2.2/4 Mp4.sizesOf
+8.7.3.2.2/5 Mp4.sizesOf
+8.7.3.2.2/6 Mp4.sizesOf
+8.7.3.2.2/7 Mp4.sizesOf
+8.7.3.3.1/1 Mp4.Gen.Iso14496_12.CompactSampleSizeBox, Mp4.sizesOf
+8.7.3.3.2/1 Mp4.sizesOf
+8.7.3.3.2/2 Mp4.sizesOf
+8.7.3.3.2/3 Mp4.sizesOf
+8.7.3.3.2/4 Mp4.sizesOf
+8.7.3.3.2/5 Mp4.sizesOf
+8.7.4.1/1 Mp4.chunkRunsOf
 8.7.4.1/2 reader
 8.7.4.1/3 reader
 8.7.4.1/4 Mp4.chunksOf, Mp4.placesOf
@@ -653,27 +653,27 @@
 8.7.4.1/6 Mp4.chunksOf
 8.7.4.1/7 Mp4.chunksOf
 8.7.4.1/8 Mp4.chunksOf
-8.7.4.2/1 Mp4.Gen.Iso14496_12.SampleToChunkBox, Mp4.samplesOf
-8.7.4.3/1 Mp4.samplesOf
-8.7.4.3/2 Mp4.samplesOf
-8.7.4.3/3 Mp4.chunksOf
-8.7.4.3/4 Mp4.chunksOf
-8.7.4.3/5 Mp4.chunksOf
+8.7.4.2/1 Mp4.Gen.Iso14496_12.SampleToChunkBox, Mp4.chunkRunsOf
+8.7.4.3/1 Mp4.chunkRunsOf
+8.7.4.3/2 Mp4.chunkRunsOf
+8.7.4.3/3 Mp4.chunkRunsOf, Mp4.chunksOf
+8.7.4.3/4 Mp4.chunkRunsOf, Mp4.chunksOf
+8.7.4.3/5 Mp4.chunkRunsOf, Mp4.chunksOf
 8.7.4.3/6 Mp4.Track.bytes
-8.7.5.1/1 Mp4.samplesOf
+8.7.5.1/1 Mp4.chunkPlacesOf
 8.7.5.1/2 Mp4.placesOf
-8.7.5.1/3 Mp4.samplesOf
+8.7.5.1/3 Mp4.chunkPlacesOf
 8.7.5.1/4 reader
-8.7.5.1/5 Mp4.samplesOf
+8.7.5.1/5 Mp4.chunkPlacesOf
 8.7.5.1/6 Mp4.Track.bytes, Mp4.Around.region
 8.7.5.1/7 reader
 8.7.5.1/8 reader
 8.7.5.1/9 Mp4.Track.bytes, Mp4.Around.region
 8.7.5.1/10 reader
-8.7.5.2/1 Mp4.Gen.Iso14496_12.ChunkOffsetBox, Mp4.Gen.Iso14496_12.ChunkLargeOffsetBox, Mp4.samplesOf
-8.7.5.3/1 Mp4.samplesOf
-8.7.5.3/2 Mp4.samplesOf
-8.7.5.3/3 Mp4.samplesOf
+8.7.5.2/1 Mp4.Gen.Iso14496_12.ChunkOffsetBox, Mp4.Gen.Iso14496_12.ChunkLargeOffsetBox, Mp4.chunkPlacesOf
+8.7.5.3/1 Mp4.chunkPlacesOf
+8.7.5.3/2 Mp4.chunkPlacesOf
+8.7.5.3/3 Mp4.chunkPlacesOf
 8.7.5.3/4 Mp4.Track.bytes, Mp4.Around.region
 8.7.5.3/5 Mp4.Track.bytes, Mp4.Around.region
 8.8.1.1/1 Mp4.fullMovie?
@@ -738,7 +738,7 @@
 8.8.6.1/1 Mp4.added, Mp4.Growing.with_
 8.8.6.1/2 Mp4.added, Mp4.Growing.with_
 8.8.6.1/3 Mp4.added, Mp4.Growing.with_
-8.8.6.1/4 Mp4.Defaults.with_, Mp4.having
+8.8.6.1/4 Mp4.Defaults.with_
 8.8.6.1/5 Mp4.Growing.with_
 8.8.6.1/6 reader
 8.8.6.1/7 Mp4.Track.spans, Mp4.between
@@ -751,27 +751,27 @@
 8.8.7.1/6 reader
 8.8.7.1/7 out it is for whoever writes a file, and a reader takes any
 8.8.7.1/8 head
-8.8.7.1/9 Mp4.headerFields, Mp4.Box.readBy
-8.8.7.1/10 Mp4.headerFields, Mp4.Box.readBy
-8.8.7.1/11 Mp4.headerFields, Mp4.Box.readBy
-8.8.7.1/12 Mp4.headerFields, Mp4.Box.readBy
-8.8.7.1/13 Mp4.headerFields, Mp4.Box.readBy
-8.8.7.1/14 Mp4.headerFields, Mp4.Box.readBy
+8.8.7.1/9 Mp4.headerFields, Mp4.Box.header?
+8.8.7.1/10 Mp4.headerFields, Mp4.Box.header?
+8.8.7.1/11 Mp4.headerFields, Mp4.Box.header?
+8.8.7.1/12 Mp4.headerFields, Mp4.Box.header?
+8.8.7.1/13 Mp4.headerFields, Mp4.Box.header?
+8.8.7.1/14 Mp4.headerFields, Mp4.Box.header?
 8.8.7.1/15 Mp4.Growing.with_, Mp4.Track.spans
 8.8.7.1/16 out it is for whoever writes a file, and a reader takes any
 8.8.7.1/17 Mp4.baseOf, Mp4.Growing.with_
 8.8.7.1/18 out it is for whoever writes a file, and a reader takes any
 8.8.7.1/19 reader
 8.8.7.1/20 out it is for whoever writes a file, and a reader takes any
-8.8.7.2/1 Mp4.Gen.Iso14496_12.TrackFragmentHeaderBox, Mp4.having, Mp4.Box.readBy
+8.8.7.2/1 Mp4.Gen.Iso14496_12.TrackFragmentHeaderBox, Mp4.Box.header?
 8.8.7.3/1 Mp4.baseOf
 8.8.7.3/2 Mp4.Defaults.with_
 8.8.8.1/1 Mp4.Growing.with_
 8.8.8.1/2 Mp4.Growing.with_
 8.8.8.1/3 Mp4.Growing.with_
 8.8.8.1/4 Mp4.Growing.run
-8.8.8.1/5 Mp4.having, Mp4.runFields
-8.8.8.1/6 Mp4.having, Mp4.runFields
+8.8.8.1/5 Mp4.Box.run?, Mp4.byBits
+8.8.8.1/6 Mp4.byBits
 8.8.8.1/7 Mp4.Growing.with_, Mp4.Growing.run
 8.8.8.1/8 Mp4.Growing.with_, Mp4.Growing.run
 8.8.8.1/9 head
@@ -785,7 +785,7 @@
 8.8.8.1/17 Mp4.runFields, Mp4.Growing.run
 8.8.8.1/18 Mp4.Growing.run, Mp4.shownAt
 8.8.8.1/19 out it is for whoever writes a file, and a reader takes any
-8.8.8.2/1 Mp4.Gen.Iso14496_12.TrackRunBox, Mp4.having, Mp4.Box.readBy
+8.8.8.2/1 Mp4.Gen.Iso14496_12.TrackRunBox, Mp4.Box.run?
 8.8.8.3/1 Mp4.Growing.run
 8.8.8.3/2 Mp4.Growing.with_
 8.8.8.3/3 Mp4.Growing.run
@@ -823,8 +823,8 @@
 8.11.1.1/14 reader
 8.11.1.1/15 reader
 8.11.1.1/16 Mp4.Box.meta?, Mp4.Meta.bytes
-8.11.1.1/17 Mp4.first?
-8.11.1.1/18 Mp4.infoOf
+8.11.1.1/17 Mp4.known?, Heif.source
+8.11.1.1/18 Mp4.infoOf, Heif.Source.output
 8.11.1.1/19 Mp4.Box.meta?
 8.11.1.1/20 Mp4.byNumber, Mp4.Box.meta?
 8.11.1.1/21 Mp4.byNumber, Mp4.Box.meta?
@@ -864,7 +864,7 @@
 8.11.3.2.4.3/5 Mp4.pieceOf, Mp4.Around.region
 8.11.3.2.4.3/6 Mp4.pieceOf, Mp4.Around.region
 8.11.3.2.4.3/7 Mp4.pieceOf, Mp4.Around.region
-8.11.3.2.5/1 Mp4.pieceOf, Mp4.locationsOf
+8.11.3.2.5/1 Mp4.locationsOf, Mp4.pieceOf
 8.11.3.2.5/2 out it is for whoever writes a file, and a reader takes any
 8.11.3.2.5/3 reader
 8.11.3.2.5/4 reader
@@ -993,9 +993,9 @@
 8.15.1/1 Mp4.groupsOf
 8.15.1/2 Mp4.groupsOf
 8.15.1/3 Mp4.groupsOf
-8.15.1/4 Mp4.groupsOf
-8.15.1/5 Mp4.groupsOf
-8.15.1/6 Mp4.groupsOf
+8.15.1/4 Heif.File.entity
+8.15.1/5 Mp4.Box.meta?
+8.15.1/6 Mp4.Box.meta?
 8.15.1/7 Mp4.groupsOf
 8.15.2.1/1 Mp4.groupsOf
 8.15.2.1/2 Mp4.groupsOf
@@ -1014,7 +1014,7 @@
 8.15.3.1/10 reader
 8.15.3.1/11 reader
 8.15.3.2/1 Mp4.Gen.Iso14496_12.EntityToGroupBox, Mp4.groupsOf
-8.15.3.3/1 Mp4.groupsOf
+8.15.3.3/1 Mp4.versions, Mp4.groupsOf
 8.15.3.3/2 out it is for whoever writes a file, and a reader takes any
 8.15.3.3/3 out it is for whoever writes a file, and a reader takes any
 8.15.3.3/4 out it is for whoever writes a file, and a reader takes any
@@ -1073,9 +1073,9 @@
 12.1.4.3/2 Heif.Property.apertureOf
 12.1.4.3/3 Heif.Property.apertureOf
 12.1.4.3/4 Heif.Property.apertureOf
-12.1.4.3/5 Heif.Property.apertureOf
+12.1.4.3/5 reader
 12.1.4.3/6 Heif.Property.apertureOf
-12.1.4.3/7 Heif.Property.apertureOf
+12.1.4.3/7 reader
 12.1.5.1/1 Heif.Pictures.output
 12.1.5.1/2 out it is for whoever writes a file, and a reader takes any
 12.1.5.1/3 reader
@@ -1093,6 +1093,6 @@
 12.1.5.3/5 Heif.Nclx, Heif.Property.of
 12.1.5.3/6 Heif.Property.of
 12.1.6.1/1 Heif.light?, Heif.Pictures.output
-12.1.6.1/2 Heif.light?, Heif.Pictures.output
+12.1.6.1/2 Heif.light?, Heif.Item.picture
 12.1.6.1/3 reader
 12.1.6.2/1 Mp4.Gen.Iso14496_12.ContentLightLevelBox, Heif.Property.of
