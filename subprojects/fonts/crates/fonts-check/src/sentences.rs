@@ -613,7 +613,7 @@ impl Table {
 }
 
 /// A font with the sums of its tables and the numbers for a search in its directory, which browsers look at.
-fn summed(mut font: Vec<u8>) -> Vec<u8> {
+pub fn summed(mut font: Vec<u8>) -> Vec<u8> {
     let long =
         |font: &[u8], at: usize| u32::from_be_bytes([font[at], font[at + 1], font[at + 2], font[at + 3]]);
     let count = usize::from(font[4]) << 8 | usize::from(font[5]);

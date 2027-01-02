@@ -121,6 +121,7 @@
 "function ProxyObject" = "how JavaScriptCore writes a function that is a Proxy (ECMA-262 §20.2.3.5), as `profiles` sees it (spec 012 FR8)"
 "isBefore" = "a variable of an operation of our own, for the same"
 "javascriptcore" = "the name of a profile (spec 012 FR8)"
+"italicAngle" = "OpenType, `post`, the table `Header`: the name of the field that it is"
 "iterators-of-the-draft" = "the name of one of our corrections (spec 010 FR7), which its page in `docs/spec-issues/` and its program in `tests/profiles/` have too"
 "let size = 1;" = "a declaration of WGSL that uses one of its 16 context-dependent names, made up for `Shaders.Wgsl.parse_complete_contextual_keyword`"
 "limit-of-an-iterator" = "the name of one of our corrections (spec 010 FR7), after our own program in `tests/profiles/`, which had it first"

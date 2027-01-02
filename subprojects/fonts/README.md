@@ -157,6 +157,46 @@ def font : ByteArray := Woff.fontOf 0x00010000 [{ tag := .of "post", data := .mk
 
 `Fonts.Incremental` has W3C's Incremental Font Transfer: which patches a font asks for when a page needs more characters, and the font with these patches applied (`Incremental.extended`).
 
+**Ask a font what a page asks it.** `Fonts.Face` has what CSS needs to lay out lines, in one module. `FontFile.open` takes the bytes that were fetched (an sfnt, a collection, WOFF or WOFF2), `face` a font of them, `at` a place on its axes, and `Sized` a size in pixels. A character that the font has not has no advance, and a run says which characters each glyph stands for:
+
+```lean
+import Fonts.Face
+
+open Fonts
+
+/-- A font at a weight and a size. -/
+def openAt (bytes : ByteArray) (weight size : Rat) : Read Sized := do
+  let face ← (← FontFile.open bytes).face
+  return { at_ := ← face.at [("wght", weight)], size }
+
+/-- The ascent and the descent in pixels, and the advances of three characters. -/
+def sizes (bytes : ByteArray) : Read ((Rat × Rat) × List (Option Rat)) := do
+  let font ← openAt bytes 400 20
+  let lines ← font.lines
+  return ((lines.ascent, lines.descent), ← [0x41, 0x20, 0x6C34].mapM font.advanceOf?)
+
+#eval return sizes (← IO.FS.readBinFile "NotoSans.ttf")
+-- Except.ok (((1069 : Rat)/50, (293 : Rat)/50), [some (639 : Rat)/50, some (26 : Rat)/5, none])
+
+/-- The parts of a text that no line can end inside of: the first character, the one behind the last, and the width in pixels. -/
+def widths (bytes : ByteArray) (text : String) : Read (List (Nat × Nat × Rat)) := do
+  return parts (← (← openAt bytes 400 20).run (text.toList.map Char.toNat))
+
+-- `V` and `A` are nearer to each other than their advances say, and `ffi` is one glyph
+#eval return widths (← IO.FS.readBinFile "NotoSans.ttf") "VAffi"
+-- Except.ok [(0, 1, (56 : Rat)/5), (1, 2, (639 : Rat)/50), (2, 5, (473 : Rat)/25)]
+
+/-- What a file says of itself, for whoever chooses one font among several: its family with its style there, its version and its weight. -/
+def says (bytes : ByteArray) : Read (FamilyName × Option (Nat × Nat) × Option Nat) := do
+  let own ← (← (← FontFile.open bytes).face).font.saysOfItself
+  return (own.families.typographic, own.version?, own.style.weight?)
+
+#eval return says (← IO.FS.readBinFile "NotoSans.ttf")
+-- Except.ok ((some "Noto Sans", some "Regular"), some (2, 15), some 400)
+```
+
+Lengths are exact rational numbers. With `scale := freeType16` they are those that FreeType has without hints. WOFF2 has to be decompressed, which takes about 50 ms for 100 kB: open each file once.
+
 **Ask whether a font is made as the standard asks.** `Fonts.Rules` has what the pages of OpenType and Adobe's notes ask of whoever makes a font, 236 rules, each by the address of its sentence. `Rules.broken` has those that a font breaks:
 
 ```lean
@@ -351,7 +391,8 @@ def formula (data : ByteArray) (parenthesis : Nat) (height : Rat) : Read (Option
 | **Apple's tables for the same**: `morx` and `mort`, `kerx` with `ankr`, the older `kern`, `trak`, `feat` and `ltag`, by Apple's manual; and what HarfBuzz does otherwise. `Font.layout` uses them where a font has them | `Fonts.Apple.*` |
 | The scripts that need more than a font says: Arabic and its relatives, Hebrew, Hangul, Thai, Lao, Tibetan, Myanmar, Khmer, nine Indic scripts, and the Universal engine for all others | `Fonts.Script.*` |
 | **The instructions of TrueType**: the interpreter with all its instructions, the programs of a font and a glyph, what ClearType does with older fonts, and the scan converter; and how FreeType and skrifa run all of that, each instruction held against that of the pages | `Fonts.Interpreter.*`, `Fonts.Interpreter.Engine.*` |
-| What a font says of its lines, its strokes, its classes and where it can be used | `Fonts.Metrics` |
+| **What a page asks a font**: a file in any of its four forms, advances, lines, runs and the widths inside of them, and what a file says of itself for whoever chooses one | `Fonts.Face`, `Fonts.Family` |
+| What a font says of its lines, its strokes, its caret, its classes and where it can be used | `Fonts.Metrics`, `Fonts.InstanceMetrics` |
 | What it says of its styles, its languages, its ideographs, its sizes and its signatures, and its glyphs as pictures and bitmaps: `STAT`, `name`, `meta`, `BASE`, `VDMX`, `gasp`, `DSIG`, `sbix`, `EBDT`, `CBDT` and `EBSC` | `Fonts.Said`, `Fonts.Style`, `Fonts.Table.Bitmap` |
 | Where the edges and stems of a `CFF ` glyph go at a size, by the zones of its font | `Fonts.Cff.Zones` |
 | Mathematics: the constants of `MATH` and where the parts of a formula stand, corrections and kerning of glyphs, and glyphs that grow to any size, by the steps of OpenType and by those of MathML Core | `Fonts.Math.*` |

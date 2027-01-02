@@ -1,4 +1,5 @@
 import Fonts.Run.Extended
+import Fonts.Run.Face
 import Fonts.Run.Fitted
 import Fonts.Run.Glyphs
 import Fonts.Run.Incremental
@@ -78,6 +79,12 @@ def answer (request : Json) : Except String (IO Json) := do
     let some file := file? request "file" | throw "the request is about a file"
     return do
       match packedOf (← file) request with
+      | .ok answer => return answer
+      | .error why => throw (.userError why)
+  if asks "face" then
+    let some file := file? request | throw "the request is about a file"
+    return do
+      match faceOf (← file) request with
       | .ok answer => return answer
       | .error why => throw (.userError why)
   if ["rules", "metrics", "said", "characters", "merged", "glyphs", "fit"].any asks then

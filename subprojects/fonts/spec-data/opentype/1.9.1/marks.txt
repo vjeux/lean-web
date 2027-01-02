@@ -559,7 +559,7 @@ cff2#privatedict-hinting-operators/18 135c8c15 reader
 cff2#privatedict-hinting-operators/19 660857a1 reader
 cff2#privatedict-hinting-operators/20 4a13ddd4 open
 cff2#privatedict-hinting-operators/21 5ea7eb31 open
-cff2#privatedict-hinting-operators/22 d1ecab1b head
+cff2#privatedict-hinting-operators/22 d1ecab1b open
 cff2#privatedict-hinting-operators/23 d06c7fb9 open
 cff2#privatedict-hinting-operators/24 e8e4fac8 open
 cff2#privatedict-hinting-operators/25 388bb797 reader
@@ -2708,7 +2708,7 @@ dvaraxistag_slnt#additional-information/7 3d8c2793 reader
 dvaraxistag_slnt#additional-information/8 fe681a90 reader
 dvaraxistag_slnt#additional-information/9 0e9b50d1 reader
 dvaraxistag_slnt#additional-information/10 b01a487a Fonts.Rules.ofFvar, Fonts.Rules.broken
-dvaraxistag_slnt#additional-information/11 8dbb76ea open
+dvaraxistag_slnt#additional-information/11 8dbb76ea Fonts.Font.italicAngle
 dvaraxistag_wdth#axis-definition/1 b3c6e0b6 open
 dvaraxistag_wdth#axis-definition/2 28a4d268 open
 dvaraxistag_wdth#axis-definition/3 48517da9 reader
@@ -5646,10 +5646,10 @@ head#/11 72ddd0b9 reader
 head#/12 bc98b59a reader
 head#/14 c63e920f reader
 head#/17 4f2ce460 Fonts.Rules.ofHead, Fonts.Rules.broken
-head#/18 075f61e9 open
-head#/19 b2dbbb94 open
-head#/20 0441991f open
-head#/21 44c5a0f6 open
+head#/18 075f61e9 Fonts.Font.style
+head#/19 b2dbbb94 Fonts.Font.style
+head#/20 0441991f Fonts.versionIn?, Fonts.Font.version?
+head#/21 44c5a0f6 Fonts.versionIn?, Fonts.Font.version?
 head#/24 ab44f990 Fonts.Rules.ofHead, Fonts.Rules.broken
 head#/25 f98fedf3 Fonts.Rules.ofHead, Fonts.Rules.broken
 head#/26 72a024c8 Fonts.Rules.ofHead, Fonts.Rules.broken
@@ -5664,9 +5664,9 @@ hhea/table/3 c1bb2752 Fonts.Hhea.ascender
 hhea/table/4 e66f7f40 Fonts.Hhea.descender
 hhea/table/5 0124c43f reader
 hhea/table/6 8e4a6a62 open
-hhea/table/10 5be4a442 open
-hhea/table/11 7ff3a284 open
-hhea/table/12 cde85020 open
+hhea/table/10 5be4a442 Fonts.Font.caret?
+hhea/table/11 7ff3a284 Fonts.Font.caret?
+hhea/table/12 cde85020 Fonts.Font.caret?
 hhea/table/13 d8ac1dfa Fonts.Hhea.metricDataFormat
 hhea#/1 8dc40721 reader
 hhea#/2 8aec8e64 Fonts.Rules.ofHead, Fonts.Rules.broken
@@ -6443,7 +6443,7 @@ mvar#table-formats/9 eb4812b9 reader
 mvar#processing/5 0d54804c reader
 mvar#processing/7 c721ad2f reader
 mvar#value-tags/2 249a1798 reader
-mvar#value-tags/3 746bf788 open
+mvar#value-tags/3 746bf788 Fonts.Font.caret?, Fonts.Font.columns?, Fonts.Font.underline?, Fonts.Font.wantedAt?
 mvar#value-tags/4 89f04085 reader
 mvar#value-tags/5 e2175f94 reader
 mvar#value-tags/6 933df06d reader
@@ -6469,31 +6469,31 @@ name/Naming_table_version_1_(2)/2 b1c50c78 Fonts.Name.LangTagRecord.langTagOffse
 name/Name_records/1 5ba6260f Fonts.Name.NameRecord.encodingID
 name/Name_records/2 4517f77f Fonts.Name.NameRecord.length
 name/Name_records/3 0ae33ca7 Fonts.Name.NameRecord.stringOffset
-name/Name_IDs/1 3e265677 open
+name/Name_IDs/1 3e265677 Fonts.FamilyNames.four, Fonts.Font.familyNames
 name/Name_IDs/4 e26dd8dd reader
 name/Name_IDs/7 bb230830 reader
-name/Name_IDs/8 456252fe open
+name/Name_IDs/8 456252fe Fonts.FamilyNames.typographic, Fonts.Font.familyNames
 name/Name_IDs/9 dea17a69 reader
 name/Name_IDs/10 64aed22a reader
 name/Name_IDs/12 a3ecc48f reader
-name/Name_IDs/14 cdd5bd15 open
+name/Name_IDs/14 cdd5bd15 Fonts.FamilyNames.four, Fonts.Font.familyNames
 name/Name_IDs/15 0f7eab39 reader
 name/Name_IDs/17 e3feafce reader
 name/Name_IDs/19 4afb84de reader
 name/Name_IDs/20 a6bddbe4 reader
 name/Name_IDs/21 72a44068 reader
 name/Name_IDs/24 12c0a2e4 out nothing that a browser or Node does reaches it
-name/Name_IDs/25 8caf42fa open
+name/Name_IDs/25 8caf42fa Fonts.FontNames.full?, Fonts.Font.saysOfItself
 name/Name_IDs/26 67a58cb5 reader
 name/Name_IDs/27 c963526e reader
 name/Name_IDs/28 c0c198ed reader
 name/Name_IDs/29 861b7690 reader
 name/Name_IDs/30 b62cbcfd reader
-name/Name_IDs/34 35a4af57 open
+name/Name_IDs/34 35a4af57 Fonts.versionIn?
 name/Name_IDs/35 b37d1d95 reader
-name/Name_IDs/36 6893c4cd open
+name/Name_IDs/36 6893c4cd Fonts.versionIn?
 name/Name_IDs/37 f42447b0 reader
-name/Name_IDs/38 6f10b05a open
+name/Name_IDs/38 6f10b05a Fonts.FontNames.postScript?, Fonts.Font.saysOfItself
 name/Name_IDs/39 12772b21 reader
 name/Name_IDs/41 04798a78 reader
 name/Name_IDs/42 afeb3d74 reader
@@ -6513,13 +6513,13 @@ name/Name_IDs/56 3c7b7cf0 reader
 name/Name_IDs/57 14a82076 out it asks something of authors, and nothing of who reads what they make
 name/Name_IDs/58 2781a1bd out nothing that a browser or Node does reaches it
 name/Name_IDs/59 8597f78f out nothing that a browser or Node does reaches it
-name/Name_IDs/60 2b483290 open
+name/Name_IDs/60 2b483290 Fonts.FamilyNames.typographic, Fonts.Font.familyNames
 name/Name_IDs/61 977f690a reader
-name/Name_IDs/62 163d9390 open
+name/Name_IDs/62 163d9390 Fonts.FamilyNames.typographic, Fonts.Font.familyNames
 name/Name_IDs/63 a07664da reader
-name/Name_IDs/64 bdee9cbc open
+name/Name_IDs/64 bdee9cbc Fonts.FamilyNames.typographic, Fonts.Font.familyNames
 name/Name_IDs/65 f8f44df1 reader
-name/Name_IDs/67 a2810b8f open
+name/Name_IDs/67 a2810b8f Fonts.FamilyNames.typographic, Fonts.Font.familyNames
 name/Name_IDs/68 6dbd157d reader
 name/Name_IDs/69 47178037 out nothing that a browser or Node does reaches it
 name/Name_IDs/70 cc90669c reader
@@ -6531,14 +6531,14 @@ name/Name_IDs/75 d169bbf8 reader
 name/Name_IDs/76 c1f59433 reader
 name/Name_IDs/77 bb69f751 reader
 name/Name_IDs/79 dec41fa9 reader
-name/Name_IDs/80 81684127 open
-name/Name_IDs/81 f8ba7faa open
+name/Name_IDs/80 81684127 Fonts.FamilyNames.wws, Fonts.Font.familyNames
+name/Name_IDs/81 f8ba7faa Fonts.FamilyNames.wws, Fonts.Font.familyNames
 name/Name_IDs/82 c1c54d5f reader
 name/Name_IDs/85 934ad888 reader
 name/Name_IDs/86 b483d641 reader
 name/Name_IDs/87 1e0caf6b reader
-name/Name_IDs/88 18c48725 open
-name/Name_IDs/89 8422f4e3 open
+name/Name_IDs/88 18c48725 Fonts.FamilyNames.wws, Fonts.Font.familyNames
+name/Name_IDs/89 8422f4e3 Fonts.FamilyNames.wws, Fonts.Font.familyNames
 name/Name_IDs/91 a2101014 reader
 name/Name_IDs/92 a6b91136 reader
 name/Name_IDs/93 ff290008 open
@@ -6796,13 +6796,13 @@ os2#fsselection/32 47b76674 reader
 os2#fsselection/33 75298f32 reader
 os2#fsselection/34 786ad065 reader
 os2#fsselection/35 6e0443cf out it asks something of authors, and nothing of who reads what they make
-os2#fsselection/36 4f19c4bb open
-os2#fsselection/37 b0679073 open
+os2#fsselection/36 4f19c4bb Fonts.Font.familyNames, Fonts.Font.style
+os2#fsselection/37 b0679073 Fonts.Font.style
 os2#fsselection/38 8682e78e reader
-os2#fsselection/39 174c3ee5 open
+os2#fsselection/39 174c3ee5 Fonts.Font.style
 os2#fsselection/40 c7f25458 reader
-os2#fsselection/41 08b9182b open
-os2#fsselection/42 283ec6c4 open
+os2#fsselection/41 08b9182b Fonts.Font.style
+os2#fsselection/42 283ec6c4 Fonts.Font.style
 os2#fsselection/43 5c301fe8 reader
 os2#fsselection/44 33f75fce open
 os2#fsselection/45 b5cfc363 reader
@@ -7698,12 +7698,12 @@ post#version-30/1 e2e96a6d reader
 post#version-30/4 8d9abdaa Fonts.Post.namesOf
 post#version-30/5 b75c1a80 reader
 post#version-30/6 0d11bdee reader
-post#post-table-and-opentype-font-variations/1 66da8517 open
-post#post-table-and-opentype-font-variations/2 3b16238b open
+post#post-table-and-opentype-font-variations/1 66da8517 Fonts.Font.underline?
+post#post-table-and-opentype-font-variations/2 3b16238b Fonts.Font.underline?
 post#post-table-and-opentype-font-variations/3 c1c3a37a head
-post#post-table-and-opentype-font-variations/5 fb53e236 open
-post#post-table-and-opentype-font-variations/6 6d1e9c58 open
-post#post-table-and-opentype-font-variations/7 53bd14dd open
+post#post-table-and-opentype-font-variations/5 fb53e236 Fonts.Font.italicAngle
+post#post-table-and-opentype-font-variations/6 6d1e9c58 Fonts.Font.italicAngle
+post#post-table-and-opentype-font-variations/7 53bd14dd Fonts.Font.italicAngle
 post#post-table-and-opentype-font-variations/8 c40280ab reader
 prep/table/1 3660aaa1 Fonts.Hints.ControlValueProgram
 prep#/1 aee3a1da reader
@@ -7841,9 +7841,9 @@ recom#baseline-to-baseline-distances/8 b6c6bff9 reader
 recom#baseline-to-baseline-distances/9 7f60de36 reader
 recom#baseline-to-baseline-distances/10 ff0af4c5 reader
 recom#baseline-to-baseline-distances/11 febe8302 reader
-recom#style-bits/1 77e01be1 open
+recom#style-bits/1 77e01be1 Fonts.Font.style
 recom#style-bits/2 6f8122dd reader
-recom#style-bits/3 044f6d25 open
+recom#style-bits/3 044f6d25 Fonts.Font.style
 recom#drop-out-control/4 19bdd12c out it asks something of authors, and nothing of who reads what they make
 recom#drop-out-control/5 bdb96374 out it asks something of authors, and nothing of who reads what they make
 recom#embedded-bitmaps/1 74eea364 reader
@@ -12798,7 +12798,7 @@ vhea/VheaHeader,_version_1.1/6 81b71c33 Fonts.Vhea.vertTypoDescender
 vhea/VheaHeader,_version_1.1/7 d16bf4b4 reader
 vhea/VheaHeader,_version_1.1/8 83634131 reader
 vhea/VheaHeader,_version_1.1/9 5e856748 Fonts.Vhea.vertTypoLineGap
-vhea/VheaHeader,_version_1.1/10 bc165802 open
+vhea/VheaHeader,_version_1.1/10 bc165802 Fonts.Font.columns?
 vhea/VheaHeader,_version_1.1/11 f76775c9 Fonts.Vhea.advanceHeightMax
 vhea/VheaHeader,_version_1.1/13 45377c32 Fonts.Vhea.minTopSideBearing
 vhea/VheaHeader,_version_1.1/14 823f27ba Fonts.Vhea.minBottomSideBearing
@@ -12829,8 +12829,8 @@ vhea#table-formats/4 a5934512 reader
 vhea#table-formats/5 2d760726 reader
 vhea#table-formats/6 d426f4b2 head
 vhea#table-formats/7 c53fab4f head
-vhea#vhea-table-and-opentype-font-variations/1 292c6339 open
-vhea#vhea-table-and-opentype-font-variations/2 b72cb9e9 open
+vhea#vhea-table-and-opentype-font-variations/1 292c6339 Fonts.Font.columns?, Fonts.Font.caret?
+vhea#vhea-table-and-opentype-font-variations/2 b72cb9e9 Fonts.Font.columns?, Fonts.Font.caret?
 vhea#vhea-table-and-opentype-font-variations/3 7b7b4814 head
 vhea#vhea-table-and-opentype-font-variations/5 c40280ab reader
 vmtx/Table_formats/1 8940e480 Fonts.LongVerMetric.advanceHeight

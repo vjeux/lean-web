@@ -14,3 +14,117 @@
 
 run 1.9.1
 run opentype
+
+fail: `glyphs.0.` is 1 and not 2
+  opentype/cmap#windows-platform-platform-id--3/11/2
+
+fail: `heights.` is [11,-3] and not null
+  opentype/vvar#related-and-co-requisite-tables/6/1
+
+fail: `ids.0.` is 0 and not 1
+  opentype/os2#usdefaultchar/3/2
+
+fail: `ids.1.` is 0 and not 2
+  opentype/os2#usdefaultchar/2/1
+
+fail: `picture.` is {"data":"00","form":"mask","hasOutline":false,"place":[[0,1],[0,1]],"ppem":20} and not null
+  opentype/sbix#glyph-data/12/1
+
+fail: `picture.` is {"data":"00","form":"pdf ","hasOutline":false,"place":[[0,1],[0,1]],"ppem":20} and not null
+  opentype/sbix#glyph-data/12/2
+
+fail: no `clip` in {}
+  opentype/os2#uswinascent/10/1
+  opentype/os2#uswinascent/10/2
+
+fail: no `counters` in {}
+  opentype/cff2#privatedict-hinting-operators/147/1
+  opentype/cff2#privatedict-hinting-operators/147/2
+  opentype/cff2#privatedict-hinting-operators/152/1
+  opentype/cff2#privatedict-hinting-operators/152/2
+  opentype/cff2#privatedict-hinting-operators/152/3
+  opentype/cff2#privatedict-hinting-operators/161/1
+  opentype/cff2#privatedict-hinting-operators/161/2
+
+fail: no `glyphs.0.overlaps` in {"advance":[500,1],"ends":[3,7],"glyph":2,"name":null,"painting":"filled","path":null,"points":[[[0,1],[0,1],"on"],[[500,1],[0,1],"on"],[[500,1],[500,1],"on"],[[0,1],[500,1],"on"],[[100,1],[0,1],"on"],[[600,1],[0,1],"on"],[[600,1],[500,1],"on"],[[100,1],[500,1],"on"]]}
+  opentype/glyf/Component_Glyph_flags/13/1
+  opentype/glyf/Component_Glyph_flags/13/2
+
+fail: no `glyphs.0.overlaps` in {"advance":[500,1],"ends":[3],"glyph":2,"name":null,"painting":"filled","path":null,"points":[[[0,1],[0,1],"on"],[[500,1],[0,1],"on"],[[500,1],[500,1],"on"],[[0,1],[500,1],"on"]]}
+  opentype/glyf/Simple_Glyph_flags/21/1
+  opentype/glyf/Simple_Glyph_flags/21/2
+
+fail: no `glyphs.0.side` in {"advance":[500,1],"ends":[],"glyph":1,"name":null,"painting":"filled","path":null,"points":[]}
+  opentype/hmtx#/21/1
+
+fail: no `glyphs.0.side` in {"advance":[520,1],"ends":[],"glyph":1,"name":null,"painting":"filled","path":null,"points":[]}
+  opentype/hmtx#/21/2
+
+fail: no `glyphs` in {"fault":"a point that is not there","place":[]}
+  opentype/prep#/2/1
+  opentype/prep#/2/2
+
+fail: no `shown` in {}
+  opentype/otff#tables-related-to-bitmap-glyphs/3/1
+  opentype/otff#tables-related-to-bitmap-glyphs/3/2
+
+fail: no `symbols` in {"above":[[0,1],[0,1],[0,1],[0,1]],"averageWidth":[500,1],"below":[[0,1],[0,1],[0,1],[0,1]],"canBeEmbedded":true,"caret":{"offset":[0,1],"rise":[1,1],"run":[0,1]},"caretOfColumns":null,"class":[0,0],"clipping":[[800,1],[200,1]],"codePages":[0,31],"columns":null,"defaultGlyph":0,"embedding":"installable","hasClass":true,"instances":[],"isForSize":null,"isWhole":false,"italicAngle":[0,1],"likeness":null,"lines":[[800,1],[-200,1],[0,1],[1000,1]],"pclt":null,"ranges":[],"strikeout":[[0,1],[0,1]],"underline":{"position":[0,1],"thickness":[0,1]},"weight":400,"width":5}
+  opentype/os2#ulcodepagerange/10/2
+
+fail: no `symbols` in {"above":[[0,1],[0,1],[0,1],[0,1]],"averageWidth":[500,1],"below":[[0,1],[0,1],[0,1],[0,1]],"canBeEmbedded":true,"caret":{"offset":[0,1],"rise":[1,1],"run":[0,1]},"caretOfColumns":null,"class":[0,0],"clipping":[[800,1],[200,1]],"codePages":[0],"columns":null,"defaultGlyph":0,"embedding":"installable","hasClass":true,"instances":[],"isForSize":null,"isWhole":false,"italicAngle":[0,1],"likeness":null,"lines":[[800,1],[-200,1],[0,1],[1000,1]],"pclt":null,"ranges":[],"strikeout":[[0,1],[0,1]],"underline":{"position":[0,1],"thickness":[0,1]},"weight":400,"width":5}
+  opentype/os2#ulcodepagerange/10/3
+
+fail: no `symbols` in {"above":[[0,1],[0,1],[0,1],[0,1]],"averageWidth":[500,1],"below":[[0,1],[0,1],[0,1],[0,1]],"canBeEmbedded":true,"caret":{"offset":[0,1],"rise":[1,1],"run":[0,1]},"caretOfColumns":null,"class":[0,0],"clipping":[[800,1],[200,1]],"codePages":[31],"columns":null,"defaultGlyph":0,"embedding":"installable","hasClass":true,"instances":[],"isForSize":null,"isWhole":false,"italicAngle":[0,1],"likeness":null,"lines":[[800,1],[-200,1],[0,1],[1000,1]],"pclt":null,"ranges":[],"strikeout":[[0,1],[0,1]],"underline":{"position":[0,1],"thickness":[0,1]},"weight":400,"width":5}
+  opentype/os2#ulcodepagerange/10/1
+
+crash: the runner ended (exit status: 2): cannot answer `{"font":"00010000000a0080000300204f532f3256e05516000000ac00000060636d6170000c00740000010c0000002c676c79660000000000000138000000006865616462fb48e60000013800000036686865610322016100000170…
+  opentype/ttch01#converting-funits-to-pixels/8/1
+  opentype/ttch01#converting-funits-to-pixels/8/2
+
+crash: the runner ended (exit status: 2): cannot answer `{"font":"00010000000a0080000300204f532f3256e05516000000ac00000060636d6170000c00740000010c0000002c676c79660000000000000138000000006865616462fb48e60000013800000036686865610322033b00000170…
+  opentype/ttch01#display-device-characteristics/22/1
+  opentype/ttch01#display-device-characteristics/22/2
+
+crash: the runner ended (exit status: 2): cannot answer `{"font":"00010000000a0080000300204f532f3256e05516000000ac00000060636d61700055007d0000010c00000034676c79660000000000000140000000006865616462fb44ce0000014000000036686865610322013000000178…
+  opentype/ttch01#display-device-characteristics/13/1
+  opentype/ttch01#display-device-characteristics/13/2
+  opentype/ttch01#display-device-characteristics/13/3
+  opentype/ttch01#display-device-characteristics/13/4
+  opentype/ttch01#display-device-characteristics/6/1
+  opentype/ttch01#display-device-characteristics/6/2
+  opentype/ttch01#display-device-characteristics/7/1
+  opentype/ttch01#display-device-characteristics/7/2
+
+crash: the runner ended (exit status: 2): cannot answer `{"font":"00010000000a0080000300204f532f3256e05516000000ac00000060636d6170400d20c60000010c00002034676c79660000000000002140000000006865616462fb44ce0000214000000036686865610322013000002178…
+  opentype/cmap#format-8-mixed-16-bit-and-32-bit-coverage/15/1
+
+crash: the runner ended (exit status: 2): cannot answer `{"font":"00010000000a0080000300204f532f3256e05516000000ac00000060636d6170600d20c60000010c00002034676c79660000000000002140000000006865616462fb44ce0000214000000036686865610322013000002178…
+  opentype/cmap#format-8-mixed-16-bit-and-32-bit-coverage/17/2
+
+crash: the runner ended (exit status: 2): cannot answer `{"font":"00010000000a0080000300204f532f3256e05516000000ac00000060636d6170600da0c60000010c00002034676c79660000000000002140000000006865616462fb44ce0000214000000036686865610322013000002178…
+  opentype/cmap#format-8-mixed-16-bit-and-32-bit-coverage/15/2
+
+crash: the runner ended (exit status: 2): cannot answer `{"font":"00010000000a0080000300204f532f3256e05516000000ac00000060636d6170e00d20c60000010c00002034676c79660000000000002140000000006865616462fb44ce0000214000000036686865610322013000002178…
+  opentype/cmap#format-8-mixed-16-bit-and-32-bit-coverage/17/1
+
+crash: the runner ended (exit status: 2): cannot answer `{"font":"00010000000b0080000300304c54534801140002000000bc000000064f532f3256e05516000000c400000060636d6170000c0074000001240000002c676c7966fd3b3caa000001500000002868656164630b44ce00000178…
+  opentype/ltsh#/12/1
+  opentype/ltsh#/7/1
+  opentype/ltsh#/7/2
+
+crash: the runner ended (exit status: 2): cannot answer `{"font":"00010000000b0080000300304c545348015b0002000000bc000000064f532f3256e05516000000c400000060636d6170000c0074000001240000002c676c7966fd3b3caa000001500000002868656164630b44ce00000178…
+  opentype/ltsh#/12/2
+
+crash: the runner ended (exit status: 2): cannot answer `{"font":"00010000000b0080000300304f532f3256e05516000000bc00000060636d61700055007d0000011c00000034676c796600000000000001500000000068646d7837140a1d000001500000002068656164630b44ce00000170…
+  opentype/hdmx#/1/1
+  opentype/hdmx#/1/2
+  opentype/hdmx#/4/1
+  opentype/hdmx#/4/2
+  opentype/otff#other-opentype-tables/2/2
+
+crash: the runner ended (exit status: 2): cannot answer `{"font":"00010000000c008000030040454244540ba54002000000cc0000000b45424c430c110169000000d8000000504f532f3256e055160000012800000060636d61700055007d0000018800000034676c796600000000000001bc…
+  opentype/recom#embedded-bitmaps/5/1
+  opentype/recom#embedded-bitmaps/5/2
+
+crash: the runner ended (exit status: 2): cannot answer `{"font":"00010000000c0080000300404f532f3256e05516000000cc00000060636d61700055007d0000012c00000034667661727e1d69920000016000000024676c796600000000000001840000000068646d7837140a1d00000184…
+  opentype/otff#other-opentype-tables/2/1

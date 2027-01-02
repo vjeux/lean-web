@@ -24,6 +24,7 @@ use serde_json::{Map, Value, json};
 
 use crate::engines::{sfnt, u16s, u32s};
 use crate::made::words;
+use crate::sentences::summed;
 
 /// A row of a structure: its type, its name, how many there are, what an offset leads to, and the number that a version is.
 #[derive(Clone, Debug)]
@@ -1066,7 +1067,7 @@ impl Text {
         }
         let mut tables: Vec<(&str, Vec<u8>)> =
             tables.iter().map(|(tag, bytes)| (tag.as_str(), bytes.clone())).collect();
-        Ok(sfnt(&mut tables))
+        Ok(summed(sfnt(&mut tables)))
     }
 
     /// The data of a glyph in `glyf`: `contours` with the points of each, `[x, y]` or `[x, y, "off"]`, and `program`; or `parts`, each with the fields of a component; or `bytes`.
@@ -1491,6 +1492,16 @@ mod tests {
             font(json!({"glyphs": [{}, {"character": "AB"}], "cmap": [[3, 1, 6, {"65": 1, "67": 2}]]}))
                 .unwrap();
         assert_eq!(table(&cmap, "cmap"), words(&[0, 1, 3, 1, 0, 12, 6, 16, 0, 65, 3, 1, 0, 2]));
+    }
+
+    /// spec 064 FR24: the font that other parts show in their pages, `tests/letters/font.txt`, is the one that `letters.json` writes down, in hexadecimal digits: `V`, `A`, `T`, `o`, `f`, `i`, `x`, `H`, `0`, a space and U+6C34, with a
+    /// ligature of `f` and `i` and pairs that are kerned.
+    #[test]
+    fn the_font_of_letters_is_what_is_written_down() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/letters/font.txt");
+        let font = text().font(&serde_json::from_str(include_str!("letters.json")).unwrap()).unwrap();
+        let there: String = std::fs::read_to_string(path).unwrap().split_whitespace().collect();
+        assert_eq!(hexadecimal(&font), there);
     }
 
     /// spec 006 FR17: an example says some fields of an answer, and a number with a point is right up to half of its last digit.
