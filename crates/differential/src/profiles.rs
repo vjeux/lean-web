@@ -404,7 +404,10 @@ pub fn check(
             }
         }
         if update {
-            update_case(case, said);
+            for profile in update_case(case, said) {
+                wrong += 1;
+                println!("{}: {}", path.display(), unsaid(profile));
+            }
             std::fs::write(path.as_path(), case.write())
                 .with_context(|| format!("writing {}", path.display()))?;
             continue;
@@ -420,26 +423,39 @@ pub fn check(
     Ok(wrong == 0)
 }
 
-/// Make a program say what the engines print. What is there for a profile without an engine stays: somebody has
-/// written or read it. When nothing is there, it is what the semantics prints, for somebody to read.
-fn update_case<'a>(case: &mut Case, said: impl Iterator<Item = (&'static str, &'a Said)>) {
+/// Make a program say what the engines print. What is there for a profile without an engine stays: somebody has written it. Where nothing is there, nobody takes it from what the semantics prints, for that says nothing of what the text
+/// asks for (spec 006 DEC-27): these profiles come back.
+fn update_case<'a>(
+    case: &mut Case,
+    said: impl Iterator<Item = (&'static str, &'a Said)>,
+) -> Vec<&'static str> {
     case.not_yet.clear();
+    let mut without = Vec::new();
     for (profile, Said { ours, theirs, .. }) in said {
-        let prints = theirs.as_ref().or(case.prints.get(profile)).unwrap_or(ours).clone();
+        let Some(prints) = theirs.as_ref().or(case.prints.get(profile)).cloned() else {
+            without.push(profile);
+            continue;
+        };
         if prints != *ours {
             case.not_yet.push(profile.to_string());
         }
         case.prints.insert(profile.to_string(), prints);
     }
+    without
+}
+
+/// What is wrong with a program that doesn't say what a profile prints: an engine says it, and what the text asks for is written by whoever reads the text.
+fn unsaid(profile: &str) -> String {
+    let who = match profile {
+        "test262" => "write down what the text asks for, before our program is asked (spec 006 FR17, DEC-27)",
+        _ => "`cargo xtask profiles --update` does, where its engine is there",
+    };
+    format!("it does not say what `{profile}` prints: {who}")
 }
 
 /// What is not as a program says, for one profile.
 fn complaints(case: &Case, profile: &str, Said { ours, theirs, .. }: &Said) -> Vec<String> {
-    let Some(prints) = case.prints.get(profile) else {
-        return vec![format!(
-            "it does not say what `{profile}` prints; `cargo xtask profiles --update` does"
-        )];
-    };
+    let Some(prints) = case.prints.get(profile) else { return vec![unsaid(profile)] };
     let show = |lines: &Lines| if lines.is_empty() { "nothing".to_string() } else { lines.join(" ⏎ ") };
     let mut found = Vec::new();
     match (case.not_yet.iter().any(|name| name == profile), ours == prints) {
@@ -808,7 +824,7 @@ mod tests {
             apart: Vec::new(),
         };
         let now = [said("1", Some("3")), said("1", None), said("4", Some("4")), said("5", None)];
-        update_case(&mut case, PROFILES.into_iter().zip(&now));
+        assert_eq!(update_case(&mut case, PROFILES.into_iter().zip(&now)), [""; 0]);
         assert_eq!(case.prints["v8"], ["3"]);
         assert_eq!(case.prints["spidermonkey"], ["1", "2:"]);
         assert_eq!(case.prints["javascriptcore"], ["4"]);
@@ -817,6 +833,12 @@ mod tests {
         case.prints.remove("v8");
         let nothing = Said { ours: Vec::new(), theirs: None, apart: Vec::new() };
         assert_eq!(complaints(&case, "v8", &nothing).len(), 1);
+        // And what nobody has said is never what the semantics prints, for whoever takes that down has read no text.
+        case.prints.remove("test262");
+        let now = [said("1", Some("3")), said("1", None), said("4", Some("4")), said("5", None)];
+        assert_eq!(update_case(&mut case, PROFILES.into_iter().zip(&now)), ["test262"]);
+        assert!(!case.prints.contains_key("test262") && case.prints["v8"] == ["3"]);
+        assert!(complaints(&case, "test262", &now[3])[0].contains("write down what the text asks for"));
     }
 
     /// spec 004 FR26, FR20, spec 002 FR1, spec 003 FR15: every program and every input in which not all do the same, of every text, has one place: a line in the page of where

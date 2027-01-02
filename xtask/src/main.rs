@@ -825,7 +825,7 @@ pub const COMMANDS: &[Command] = &[
             VERSIONS,
             Arg::Flag {
                 name: "update",
-                help: "write what they print: the engines, and for the profile of test262 the semantics",
+                help: "write what the engines print; what the text asks for, for the profile of test262, is there before",
             },
             Arg::Positional {
                 name: "file",

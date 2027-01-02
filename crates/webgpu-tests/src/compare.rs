@@ -180,25 +180,21 @@ fn idl() -> Result<Idl> {
     calls::idl(&std::fs::read_to_string(IDL).with_context(|| format!("reading {IDL}"))?)
 }
 
-/// A case of `tests/profiles/webgpu-calls/` with what each of the three gives for it.
+/// A case of `tests/profiles/webgpu-calls/` with what each browser gives for it now. What the text gives is there before, and no program writes it (`Given::with_answers`).
 fn with_answers(options: &Options, path: &Path) -> Result<String> {
     let text = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
-    let mut given = Given::read(&text)?;
+    let given = Given::read(&text)?;
     let program = profiles::program(&given)?;
     let mut page = Worker::new(options.runner.clone(), LIMITS);
     let ours = profiles::last(&ask(&mut page, &program)?.map_err(anyhow::Error::msg)?)?;
-    given.gives = [("standard".to_string(), ours.clone())].into();
-    given.not_yet.clear();
+    let ours = ["standard"].into_iter().chain(BROWSERS).map(|name| (name.to_string(), ours.clone()));
+    let mut all = BTreeMap::new();
     for name in BROWSERS {
         let theirs =
             asked(&mut options.browser(name)?, &[&program])?.pop().context("one question has one answer")?;
-        let theirs = profiles::last(&theirs.map_err(anyhow::Error::msg)?)?;
-        if theirs != ours {
-            given.not_yet.push(name.to_string());
-        }
-        given.gives.insert(name.to_string(), theirs);
+        all.insert(name.to_string(), profiles::last(&theirs.map_err(anyhow::Error::msg)?)?);
     }
-    Ok(given.write())
+    Ok(given.with_answers(all, &ours.collect())?.write())
 }
 
 struct Options {

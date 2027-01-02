@@ -84,6 +84,23 @@ impl Given {
         Ok(given)
     }
 
+    /// The same case with what each implementation gives now, where our program gives `ours` with the profile of each. What the text gives stays as whoever wrote the case has said it, and our program is held to that: whoever takes it from what our
+    /// program gives has read no text (spec 006 FR17, DEC-27).
+    pub fn with_answers(
+        mut self,
+        theirs: BTreeMap<String, Vec<String>>,
+        ours: &BTreeMap<String, Vec<String>>,
+    ) -> Result<Given> {
+        let of_the_text = self.gives.remove(STANDARD).with_context(|| {
+            format!("it does not say what the text gives, under `{STANDARD}:`. Write that down first, and then our program is asked (spec 006 FR17, DEC-27)")
+        })?;
+        self.gives = theirs;
+        self.gives.insert(STANDARD.to_string(), of_the_text);
+        let is_not_yet = |(who, lines): &(&String, &Vec<String>)| ours.get(*who) != Some(lines);
+        self.not_yet = self.gives.iter().filter(is_not_yet).map(|(who, _)| who.clone()).collect();
+        Ok(self)
+    }
+
     /// The file. Who gives the same is said together: the text first, and then the others by their names.
     pub fn write(&self) -> String {
         let mut text = String::new();
@@ -125,6 +142,25 @@ fn names_of(line: &str) -> Option<Vec<&str>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 006 FR17, DEC-27, spec 004 FR20: whoever asks the implementations again writes down what they give, and never what our program gives for what the text asks for. A case that doesn't say that is refused.
+    #[test]
+    fn what_the_text_gives_is_never_taken_from_our_program() {
+        let given = |text: &str| Given::read(&format!("# Why (§4.2.1).\n\nzstd 28b5\n\n{text}")).unwrap();
+        let all = |all: &[(&str, &str)]| -> BTreeMap<String, Vec<String>> {
+            all.iter().map(|(who, line)| (who.to_string(), vec![line.to_string()])).collect()
+        };
+        let before = given("standard:\nerror\nnode:\ndone 00\n");
+        let theirs = || all(&[("node", "done 01"), ("chromium", "error")]);
+        let ours =
+            |of_the_text: &str| all(&[("standard", of_the_text), ("node", "done 01"), ("chromium", "done")]);
+        let after = before.clone().with_answers(theirs(), &ours("done 00")).unwrap();
+        assert_eq!(after.gives, all(&[("standard", "error"), ("node", "done 01"), ("chromium", "error")]));
+        assert_eq!(after.not_yet, ["chromium", "standard"]);
+        assert_eq!(before.with_answers(theirs(), &ours("error")).unwrap().not_yet, ["chromium"]);
+        let why = given("node:\ndone 00\n").with_answers(theirs(), &ours("error")).unwrap_err();
+        assert!(why.to_string().contains("Write that down first"), "{why}");
+    }
 
     /// spec 004 FR20: an input says what each reference of a sub-project gives, and is written as it was read, the text first.
     #[test]

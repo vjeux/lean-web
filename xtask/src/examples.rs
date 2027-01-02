@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::examples::{self, Examples, FILE, Of, TEXT};
-use conformance::{Log, Status, grouped};
+use conformance::{GIVEN, Log, Status, grouped};
 use versions::{DEFAULT_SET, Versions};
 
 use crate::cli::{Args, Verdict};
@@ -19,7 +19,7 @@ use crate::tree::{self, Finding, Tree};
 use crate::{clock, programs};
 
 /// What an engine or a program does otherwise than its text (spec 004 FR26).
-const DISAGREEMENTS: &str = "docs/disagreements.md";
+pub const DISAGREEMENTS: &str = "docs/disagreements.md";
 
 /// `cargo xtask examples [--ask] <text>`.
 pub fn examples(repo: &Repo, args: &Args) -> Result<Verdict> {
@@ -115,6 +115,22 @@ const ROWS: &str = "tests/programs/";
 /// So many rows can come with the Lean that they are about, and be asked before a commit has them: whoever repairs a wrong answer has just seen it.
 const FEW: usize = 10;
 
+/// What an implementation does otherwise than its text, or than the others: a small input with what each says (spec 004 FR20), a file for each, `<text>/<name>.case` or a program of ECMA-262. They have no first runs: most come out of a comparison, which has asked our program for the input before, and a number
+/// would say that nobody had. What they have to say first is what the text asks for, which nobody takes from our program.
+const CASES: &str = "tests/profiles/";
+
+/// What the programs of ECMA-262 are called, which stand in no folder of their own.
+const PROGRAMS: &str = "ecma262";
+
+/// Who says what the text asks for: a case of a text, and a program of ECMA-262.
+const OF_THE_TEXT: [&str; 2] = ["standard", "test262"];
+
+/// What a comment in front of a program says that is a part of what is asked. The others say what it is about.
+const ASKED: [&str; 4] = ["// mode: ", "// parse", "// also", "// beside"];
+
+/// From Jan 2 2027, 15:00 UTC, by the date of their author, cases come before the Lean that they are about, too.
+const CASES_FROM: u64 = 1_798_902_000;
+
 /// The head of a file of first runs.
 const HEAD: &str = "# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is\n\
                     # one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:\n\
@@ -126,18 +142,47 @@ enum Kind {
     /// Those of a text, in its `spec-data/`.
     OfText,
     Rows,
+    /// One that is a file, with what each implementation says; or all of a text, as the folder that they are in.
+    Case,
+}
+
+impl Kind {
+    /// So many can come with the Lean that they are about.
+    fn may_have(self) -> usize {
+        if self == Kind::OfText { 0 } else { FEW }
+    }
 }
 
 fn kind(path: &str) -> Option<Kind> {
     let is_of_a_text = layout::inside(path, "spec-data/").is_some() && path.ends_with(&format!("/{FILE}"));
     let is_rows =
         || layout::inside(path, ROWS).is_some_and(|inside| inside.ends_with(".txt") && !inside.contains('/'));
-    if is_of_a_text { Some(Kind::OfText) } else { is_rows().then_some(Kind::Rows) }
+    let is_case = |inside: &str| {
+        inside.is_empty()
+            || inside.ends_with(['/'])
+            || inside.ends_with(".js")
+            || inside.ends_with(&format!(".{GIVEN}"))
+    };
+    if is_of_a_text {
+        return Some(Kind::OfText);
+    }
+    let is_case = || path.strip_prefix(CASES).is_some_and(is_case);
+    is_rows().then_some(Kind::Rows).or_else(|| is_case().then_some(Kind::Case))
 }
 
-/// Whether a file has examples, or says how they went the first time.
+/// The text that a case is about, by the folder that it is in.
+fn text_of_case(path: &str) -> &str {
+    path.strip_prefix(CASES).and_then(|inside| inside.rsplit_once('/')).map_or(PROGRAMS, |(text, _)| text)
+}
+
+/// Whether a file is a case of `tests/profiles/`.
+pub fn is_case(path: &str) -> bool {
+    kind(path) == Some(Kind::Case)
+}
+
+/// Whether a file has examples of what a text asks for, or says how they went the first time. A case is none of these: it says what somebody does otherwise, and has its row in `docs/disagreements.md`.
 pub fn is_of_examples(path: &str) -> bool {
-    kind(path).is_some()
+    !is_case(path) && kind(path).is_some()
         || layout::inside(path, FIRST_OF_ROWS).is_some()
         || layout::inside(path, "spec-data/").is_some_and(|inside| inside.ends_with(&format!("/{FIRST}")))
 }
@@ -147,6 +192,7 @@ fn called(path: &str) -> &str {
     let parts: Vec<&str> = path.split('/').collect();
     match kind(path) {
         Some(Kind::OfText) => parts.iter().rev().nth(2).copied().unwrap_or_default(),
+        Some(Kind::Case) => text_of_case(path),
         _ => parts.last().copied().unwrap_or_default().trim_end_matches(".txt"),
     }
 }
@@ -197,8 +243,57 @@ fn of_file(path: &str, text: &str) -> Vec<One> {
             };
             rows.filter_map(of).collect()
         }
+        Some(Kind::Case) => of_case(path, text).into_iter().collect(),
         None => Vec::new(),
     }
+}
+
+/// The case that a file is: what is asked, and what the text asks for. Everybody else says what a program does, which a comparison holds to that program.
+fn of_case(path: &str, text: &str) -> Option<One> {
+    let name = path.rsplit('/').next()?.rsplit_once('.')?.0.to_string();
+    let (asks, blocks) = if path.ends_with(".js") {
+        let text = Some(text.trim_end()).filter(|text| !text.is_empty())?;
+        let (program, blocks) =
+            text.strip_suffix("*/").and_then(|text| text.rsplit_once("\n/* ")).unwrap_or((text, ""));
+        let mut is_top = true;
+        let is_asked = |line: &&str| {
+            is_top &= line.starts_with("//");
+            !is_top || ASKED.iter().any(|start| line.starts_with(start))
+        };
+        (program.lines().filter(is_asked).collect::<Vec<_>>().join("\n"), blocks)
+    } else {
+        let (_, rest) = text.split_once("\n\n")?;
+        let (input, blocks) = rest.split_once("\n\n")?;
+        (input.to_string(), blocks)
+    };
+    // A line that names who says what stands behind it: `standard, chromium:`. A program can print such a line, too, so there it is one of those that are asked, or `all:`.
+    let is_name = |name: &str| match path.ends_with(".js") {
+        true => ["all", "v8", "spidermonkey", "javascriptcore", "test262"].contains(&name),
+        false => {
+            !name.is_empty()
+                && name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        }
+    };
+    let mut says: BTreeMap<String, String> = BTreeMap::new();
+    let mut whose: Option<&str> = None;
+    for line in blocks.lines() {
+        match line.strip_suffix(':').map(|names| names.split(", ").collect::<Vec<_>>()) {
+            Some(names) if names.iter().all(|name| is_name(name)) => {
+                let is_all = names == ["all"];
+                whose = OF_THE_TEXT.into_iter().find(|who| is_all || names.contains(who));
+                if whose.is_some() {
+                    says.entry(TEXT.to_string()).or_default();
+                }
+            }
+            _ if whose.is_some() => {
+                let own = says.entry(TEXT.to_string()).or_default();
+                own.push_str(line);
+                own.push('\n');
+            }
+            _ => {}
+        }
+    }
+    Some(One { asks, name, says })
 }
 
 /// What is asked and said in some examples, as one number.
@@ -210,7 +305,7 @@ fn number_of(all: &[&One]) -> String {
     format!("{:016x}", asked::number_of(all.iter().flat_map(of)))
 }
 
-/// What is between two versions of a file with examples.
+/// What is between two versions of a file with examples, or of all cases of a text.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Change {
     path: String,
@@ -218,6 +313,13 @@ pub struct Change {
     added: Vec<String>,
     /// The names of those that are gone, and of those of which somebody says something else.
     others: Vec<String>,
+}
+
+impl Change {
+    /// Whether the order counts for a commit that somebody wrote then.
+    pub fn counts(&self, written: u64) -> bool {
+        written >= if kind(&self.path) == Some(Kind::Case) { CASES_FROM } else { ORDER_FROM }
+    }
 }
 
 /// What a commit does to the files that it changes, each with its text before and behind it. What only has another name or stands in another file is the same.
@@ -246,7 +348,26 @@ pub fn changes(files: &[(&str, String, String)]) -> Vec<Change> {
             others: before.iter().filter(|old| !is_kept(old)).map(|one| one.name.clone()).collect(),
         }
     };
-    files.iter().filter(|(path, ..)| kind(path).is_some()).map(of).collect()
+    let mut found: Vec<Change> = Vec::new();
+    for change in files.iter().filter(|(path, ..)| kind(path).is_some()).map(of) {
+        if kind(&change.path) != Some(Kind::Case) {
+            found.push(change);
+            continue;
+        }
+        // Each case is a file, and the cases of a text count together.
+        let path = match text_of_case(&change.path) {
+            PROGRAMS => CASES.to_string(),
+            text => format!("{CASES}{text}/"),
+        };
+        match found.iter_mut().find(|known| known.path == path) {
+            Some(known) => {
+                known.added.extend(change.added);
+                known.others.extend(change.others);
+            }
+            None => found.push(Change { path, ..change }),
+        }
+    }
+    found
 }
 
 /// What a line `Example:` is about: one sentence or row, or all whose names begin so, with how many they are.
@@ -284,12 +405,16 @@ fn some(names: &[&str]) -> String {
     format!("{}: {}{more}", grouped(names.len()), names[..names.len().min(5)].join(", "))
 }
 
+/// Those that are new and those that are others, each once: one that asks for something else is both.
+fn names_of<'a>(added: &'a [String], others: &'a [String]) -> Vec<&'a str> {
+    added.iter().chain(others).map(String::as_str).collect::<BTreeSet<_>>().into_iter().collect()
+}
+
 /// What is wrong with how a commit brings examples: `lines` are those that it has behind `Example:`, and `has_lean` says whether it changes Lean that somebody writes by hand.
 pub fn wrong_order(changes: &[Change], lines: &[String], has_lean: bool) -> Vec<String> {
     let mut wrong = Vec::new();
     for Change { path, added, .. } in changes {
-        let may_have = if kind(path) == Some(Kind::Rows) { FEW } else { 0 };
-        if has_lean && added.len() > may_have {
+        if has_lean && added.len() > kind(path).map_or(0, Kind::may_have) {
             wrong.push(format!(
                 "brings {} examples of `{}` and changes Lean: they come in a commit of their own, before the program is asked for them, for whoever has seen what it says writes that down and not what the \
                  text says (spec 006 FR17, DEC-27)",
@@ -560,6 +685,10 @@ pub fn wrong_first_runs(repo: &Repo, base: &str, commits: &[Commit]) -> Result<V
     let mut added: BTreeMap<&str, (BTreeSet<&str>, &str)> = BTreeMap::new();
     for commit in commits.iter().filter(|commit| commit.written >= ORDER_FROM) {
         for Change { path, added: names, .. } in &commit.examples {
+            // Nobody writes down how a case went first.
+            if kind(path) == Some(Kind::Case) {
+                continue;
+            }
             let (all, by) = added.entry(path).or_default();
             all.extend(names.iter().map(String::as_str));
             *by = &commit.hash;
@@ -572,8 +701,7 @@ pub fn wrong_first_runs(repo: &Repo, base: &str, commits: &[Commit]) -> Result<V
         let has: BTreeSet<&str> = runs.iter().flat_map(|run| run.names.iter().copied()).collect();
         let left: Vec<&str> =
             names.into_iter().filter(|name| there.contains(*name) && !has.contains(name)).collect();
-        let may_have = if kind(path) == Some(Kind::Rows) { FEW } else { 0 };
-        if left.len() > may_have {
+        if left.len() > kind(path).map_or(0, Kind::may_have) {
             let what = format!(
                 "brings examples of `{}` and nobody has written down how the program answered them the first time, {}. `cargo xtask conformance` does that in {} (spec 006 FR17, DEC-27)",
                 called(path),
@@ -584,6 +712,37 @@ pub fn wrong_first_runs(repo: &Repo, base: &str, commits: &[Commit]) -> Result<V
         }
     }
     Ok(wrong)
+}
+
+/// What the cases of `tests/profiles/` in these places have to have before our program is asked for them: a commit, but for a few, so that everybody sees what somebody has changed after the answer was there. `places` are paths from the root, folders with a `/` behind them or files, and those of other folders say nothing.
+pub fn cases_are_in_a_commit(repo: &Repo, places: &[String]) -> Result<()> {
+    let places: Vec<&String> = places.iter().filter(|place| place.starts_with(CASES)).collect();
+    if places.is_empty() {
+        return Ok(());
+    }
+    let list = |args: &[&str]| -> Result<String> {
+        repo::output(repo.command("git").args(args).arg("--").args(&places))
+    };
+    // What is as the last commit has it is asked of nobody.
+    let listed = list(&["diff", "--name-only", "--no-renames", "HEAD"])?
+        + &list(&["ls-files", "--others", "--exclude-standard"])?;
+    let files: Vec<(&str, String, String)> = listed
+        .lines()
+        .filter(|path| kind(path) == Some(Kind::Case))
+        .map(|path| {
+            (path, at(repo, "HEAD", path), std::fs::read_to_string(repo.path(path)).unwrap_or_default())
+        })
+        .collect();
+    for Change { path, added, others } in changes(&files) {
+        let only_here = names_of(&added, &others);
+        ensure!(
+            only_here.len() <= FEW,
+            "no commit has these cases of `{}` as they are here, {}. They are committed by themselves, each with what the text asks for, and then our program is asked for them (spec 006 FR17, DEC-27)",
+            called(&path),
+            some(&only_here)
+        );
+    }
+    Ok(())
 }
 
 /// A file with examples that a suite is about to ask for.
@@ -619,12 +778,12 @@ pub fn to_be_asked(
     let mut found = Vec::new();
     for path in listed.lines().collect::<BTreeSet<_>>() {
         let Some(kind) = kind(path) else { continue };
+        let may_have = kind.may_have();
         // One that was taken out is listed until a commit says so.
         let Ok(text) = std::fs::read_to_string(repo.path(path)) else { continue };
         let of = |revision: &str| changes(&[(path, at(repo, revision, path), text.clone())]).remove(0);
         let here = of("HEAD");
-        let only_here: Vec<&str> = here.added.iter().chain(&here.others).map(String::as_str).collect();
-        let may_have = if kind == Kind::Rows { FEW } else { 0 };
+        let only_here = names_of(&here.added, &here.others);
         ensure!(
             only_here.len() <= may_have,
             "no commit has these examples of `{}` as they are here, {}. They are committed by themselves, and then the program is asked for them (spec 006 FR17, DEC-27)",
@@ -840,6 +999,143 @@ mod tests {
             .len()
         };
         assert_eq!([rows(FEW), rows(FEW + 1)], [0, 1]);
+    }
+
+    /// spec 006 FR17, DEC-27, spec 004 FR20: a case of `tests/profiles/` comes before the Lean that it is about, too, those of a text counted together, and a commit that changes what it says of the text, or what it asks, says why. What an engine says is the engine's, and its comments are no part of it.
+    #[test]
+    fn a_case_says_what_the_text_asks_for() {
+        let case = |ask: &str, text: &str, engine: &str| {
+            format!(
+                "# not yet: {engine}\n# Why (RFC 9112 §6).\n\nget {ask}\n\nstandard, chromium:\n{text}\nnode:\n{engine}\n"
+            )
+        };
+        let program = |mode: &str, ask: &str, text: &str| {
+            format!(
+                "// Why.\n{mode}// not yet: v8\n// More.\nlog({ask});\n// of the program\n/* v8:\n1\nstandard:\nspidermonkey, test262:\n{text}\n*/\n"
+            )
+        };
+        let (one, other) = ("tests/profiles/rfc9112/a.case", "tests/profiles/rfc9112/b.case");
+        let js = "tests/profiles/a-label.js";
+        let changed = |path: &'static str, before: &str, now: &str| {
+            let change = changes(&[(path, before.to_string(), now.to_string())]).remove(0);
+            (change.added, change.others)
+        };
+        let (none, a): (Vec<String>, Vec<String>) = (vec![], vec!["a".into()]);
+        let was = case("1", "ok", "no");
+        assert_eq!(changed(one, "", &was), (a.clone(), none.clone()));
+        assert_eq!(
+            changed(one, &was, &case("1", "ok", "perhaps").replace("Why", "Because")),
+            (none.clone(), none.clone())
+        );
+        assert_eq!(changed(one, &was, &case("1", "no", "no")), (none.clone(), a.clone()));
+        assert_eq!(changed(one, &was, &case("2", "ok", "no")), (a.clone(), a.clone()));
+        assert_eq!(changed(one, &was, ""), (none.clone(), a.clone()));
+        // One of which nobody says what the text asks for, and then somebody does.
+        let without = was.replace("standard, ", "");
+        assert_eq!(changed(one, &without, &was), (none.clone(), a.clone()));
+        // A program: its mode is a part of what is asked, and what it prints can look like a name.
+        let was = program("", "1", "2");
+        let label = vec!["a-label".to_string()];
+        assert_eq!(changed(js, "", &was), (label.clone(), none.clone()));
+        assert_eq!(
+            changed(
+                js,
+                &was,
+                &was.replace("Why", "Because").replace("v8:\n1", "v8:\n3").replace("More", "Less")
+            ),
+            (none.clone(), none.clone())
+        );
+        assert_eq!(changed(js, &was, &program("", "1", "3")), (none.clone(), label.clone()));
+        assert_eq!(
+            changed(js, &was, &was.replace("of the program", "of it")),
+            (label.clone(), label.clone())
+        );
+        assert_eq!(
+            changed(js, &was, &program("// mode: strict\n", "1", "2")),
+            (label.clone(), label.clone())
+        );
+        assert_eq!(of_case(js, &was).unwrap().says[TEXT], "2\n");
+        assert_eq!(of_case(js, "log(1);\n/* all:\n1\n2\n*/\n").unwrap().says[TEXT], "1\n2\n");
+        // All of a text count together, and `Example:` names one of them.
+        let both = |lean: bool, lines: &[&str]| {
+            let files = [
+                (one, case("1", "ok", "no"), case("1", "no", "no")),
+                (other, case("3", "ok", "no"), case("3", "no", "no")),
+            ];
+            let lines: Vec<String> = lines.iter().map(ToString::to_string).collect();
+            wrong_order(&changes(&files), &lines, lean)
+        };
+        let found = both(true, &[]);
+        assert!(
+            found.len() == 1
+                && found[0].contains("takes examples out of `rfc9112` or changes what they say, 2: a, b"),
+            "{found:?}"
+        );
+        assert_eq!(both(true, &["rfc9112:*: 2 examples: the section says otherwise"]), [""; 0]);
+        assert_eq!(both(true, &["rfc9112:a: the section says otherwise", "rfc9112:b: and here"]), [""; 0]);
+        let many = |count: usize| {
+            let paths: Vec<String> =
+                (0..count).map(|i| format!("tests/profiles/rfc9112/c{i}.case")).collect();
+            let files: Vec<(&str, String, String)> = paths
+                .iter()
+                .enumerate()
+                .map(|(i, path)| (path.as_str(), String::new(), case(&format!("x{i}"), "ok", "no")))
+                .collect();
+            wrong_order(&changes(&files), &[], true).len()
+        };
+        assert_eq!([many(FEW), many(FEW + 1)], [0, 1]);
+        // The order is asked of cases from a later hour on than of the examples of a text.
+        let counts = |path: &str, written: u64| change(path, "", "").counts(written);
+        assert!(!counts(one, CASES_FROM - 1) && counts(one, CASES_FROM) && counts(PATH, ORDER_FROM));
+        // A commit of cases alone says what it is for: they have their rows, and are no examples of a text.
+        assert!(!is_of_examples(one) && is_of_examples(PATH));
+    }
+
+    /// spec 006 FR17, DEC-27, spec 004 FR20: our program isn't asked for cases that no commit has as they are, but for a few: whoever has seen its answer writes that down. What stands elsewhere, and what is not a case, stops nothing.
+    #[test]
+    fn cases_are_in_a_commit_before_they_are_asked() {
+        let scratch = Scratch::new("cases-first");
+        let repo = &scratch.0;
+        scratch.commit(&[("a.txt", Some("a"))], "Begin");
+        let write = |path: &str, text: &str| {
+            let path = repo.path(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        };
+        let case = |ask: usize, text: &str| format!("# Why (§6).\n\nget {ask}\n\nstandard:\n{text}\n");
+        let path = |i: usize| format!("tests/profiles/rfc9112/c{i}.case");
+        let asked = |places: &[&str]| {
+            let places: Vec<String> = places.iter().map(ToString::to_string).collect();
+            cases_are_in_a_commit(repo, &places).err().map(|why| why.to_string())
+        };
+        let own = ["tests/profiles/rfc9112/"];
+        for i in 0..FEW {
+            write(&path(i), &case(i, "ok"));
+        }
+        assert_eq!(asked(&own), None);
+        write(&path(FEW), &case(FEW, "ok"));
+        let why = asked(&own).unwrap_or_default();
+        assert!(why.contains("no commit has these cases of `rfc9112` as they are here, 11: c0, c1"), "{why}");
+        assert_eq!(asked(&["tests/profiles/rfc9113/", "spec-data/"]), None);
+        assert!(asked(&["tests/profiles/"]).is_some());
+        scratch.git(&["add", "--all"]);
+        scratch.git(&["commit", "--quiet", "--message", "Bring cases"]);
+        assert_eq!(asked(&own), None);
+        // Another answer of the text is another case; another one of an engine is not, and neither are words about it.
+        for i in 0..=FEW {
+            write(&path(i), &(case(i, "ok").replace("Why", "Because") + "node:\nno\n"));
+        }
+        assert_eq!(asked(&own), None);
+        for i in 0..=FEW {
+            write(&path(i), &case(i, "no"));
+        }
+        assert!(asked(&own).is_some());
+        // One that asks for something else is one, and not two.
+        scratch.git(&["reset", "--quiet", "--hard"]);
+        for i in 0..FEW {
+            write(&path(i), &case(100 + i, "ok"));
+        }
+        assert_eq!(asked(&own), None);
     }
 
     /// spec 006 FR17, DEC-27: the program of a part isn't asked for examples that no commit has, and its first answers are written down with the number of what was asked, so that whoever lands them sees what somebody has changed afterwards. On Jan 2 2027, 41 of 308 examples for Rust had been changed with its

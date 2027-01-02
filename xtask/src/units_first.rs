@@ -570,6 +570,16 @@ fn is_by_itself(commit: &Commit) -> bool {
         || !commit.changed.is_empty() && is_of_examples()
 }
 
+/// Whether a commit brings nothing but cases of `tests/profiles/` with their rows, and one behind it in the same hand-off the Lean that they are about: cases come first (FR17, DEC-27), and that other one says what it is for. By themselves they are what a comparison has found, which waits until a text is
+/// written like every other one.
+fn comes_before_its_lean(commit: &Commit, all: &[&Commit]) -> bool {
+    let is_one = |path: &String| examples::is_case(path) || path == examples::DISAGREEMENTS;
+    let mut behind = all.iter().skip_while(|one| one.hash != commit.hash).skip(1);
+    commit.changed.iter().any(|path| examples::is_case(path))
+        && commit.changed.iter().all(is_one)
+        && behind.any(|one| one.changed.iter().any(|path| commits::is_lean_by_hand(path)))
+}
+
 /// The page of what the texts leave open.
 const OPEN_POINTS: &str = "docs/open-points.md";
 
@@ -730,7 +740,7 @@ impl Judge<'_> {
             }
             // What only says which sections do not count writes no unit, and is no less needed: how much is left is not known without it. A second agent reads it.
             // A theorem that a requirement of the specs asks for by its name is asked for before the next unit rests on it (FR14).
-            if ways.is_empty() && !is_by_itself(commit) {
+            if ways.is_empty() && !is_by_itself(commit) && !comes_before_its_lean(commit, commits) {
                 without.push(commit);
             }
         }
@@ -796,7 +806,8 @@ impl Judge<'_> {
             }
             // What brings a suite further is often several commits: its runner, its expectations, what it found.
             // And a theorem that a requirement asks for by its name measures nothing and is no less part of it (FR14).
-            if ways.is_empty() && !is_said && further.is_empty() && !is_by_itself(commit) {
+            let is_apart = || is_by_itself(commit) || comes_before_its_lean(commit, commits);
+            if ways.is_empty() && !is_said && further.is_empty() && !is_apart() {
                 judged.findings.push(found(
                     commit,
                     format!(
@@ -1200,6 +1211,23 @@ mod tests {
             assert_eq!(of(&BEFORE, &all), 0, "{all:?}");
             assert_eq!(of(&BEFORE, &[&all[..], &["subprojects/codecs/lean/Codecs/Av1.lean"]].concat()), 1);
         }
+        // Cases of what somebody does otherwise come before the Lean that they are about, too, and by themselves they are what a comparison has found.
+        let judged = |all: &[(&str, &[&str], &str)]| {
+            let units = listing(&BEFORE);
+            let lane = lanes.lane("media").unwrap();
+            let (lanes, before, now) = (&lanes, &units, &units);
+            let judge = Judge { name: "media", lane, lanes, before, now, subsystems: &subsystems };
+            let all: Vec<Commit> =
+                all.iter().map(|(hash, changed, says)| commit(hash, says, changed)).collect();
+            judge.judge(&all.iter().collect::<Vec<_>>(), &|_, _| Ok(None)).unwrap().findings.len()
+        };
+        let cases = ["tests/profiles/rfc6386/a.case", "docs/disagreements.md"];
+        let lean = ["subprojects/codecs/lean/Codecs/Vp8.lean"];
+        let repair = "Read it so\n\nRepair: a frame gave 1; RFC 6386, 9.3 says 2";
+        assert_eq!(judged(&[("1", &cases, "Bring cases"), ("2", &lean, repair)]), 0);
+        assert_eq!(judged(&[("1", &cases, "Bring cases")]), 1);
+        assert_eq!(judged(&[("1", &lean, repair), ("2", &cases, "Bring cases")]), 1);
+        assert_eq!(judged(&[("1", &cases[1..], "Say more"), ("2", &lean, repair)]), 1);
         // Also when it is about texts of a later step: that nobody has to write a section is no unit of it.
         let before = listing(&["av1:1 a table", "vp8:1 a table", "vp8:2 a table"]);
         let out = "it only introduces, compares or registers";

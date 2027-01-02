@@ -42,6 +42,11 @@ pub struct Commit {
     pub examples: Vec<examples::Change>,
 }
 
+/// Whether a file is Lean of a library that somebody writes, and no program.
+pub fn is_lean_by_hand(path: &str) -> bool {
+    path.ends_with(".lean") && layout::inside(path, "lean/").is_some() && !path.contains("/Gen/")
+}
+
 /// The commits a branch adds to `base`, oldest first.
 pub fn since(repo: &Repo, base: &str) -> Result<Vec<Commit>> {
     let range = format!("{base}..HEAD");
@@ -235,13 +240,12 @@ pub fn check(commits: &[Commit], specs: &BTreeMap<u16, Spec>) -> Vec<Finding> {
                 find("is a fix that adds no test citing a requirement (spec 002 FR7)".to_string());
             }
         }
+        let of_examples: Vec<examples::Change> =
+            commit.examples.iter().filter(|change| change.counts(commit.written)).cloned().collect();
         if commit.written >= examples::ORDER_FROM {
-            let is_by_hand = |path: &String| {
-                path.ends_with(".lean") && layout::inside(path, "lean/").is_some() && !path.contains("/Gen/")
-            };
-            let has_lean = commit.changed.iter().any(is_by_hand);
+            let has_lean = commit.changed.iter().any(|path| is_lean_by_hand(path));
             let lines = labelled(&commit.message, "Example:");
-            examples::wrong_order(&commit.examples, &lines, has_lean).into_iter().for_each(&mut find);
+            examples::wrong_order(&of_examples, &lines, has_lean).into_iter().for_each(&mut find);
         }
         if commit.expected > 0 && !explains_expectations(&commit.message) {
             find(format!(

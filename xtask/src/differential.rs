@@ -9,7 +9,7 @@ use versions::Versions;
 
 use crate::cli::{Args, Verdict};
 use crate::repo::{self, Repo};
-use crate::{clock, lake, own_comparisons, processes, programs, suites};
+use crate::{clock, examples, lake, own_comparisons, processes, programs, suites};
 
 /// The engines there are, and the profile that has to do as each does.
 const PROFILES: [(&str, &str); 3] =
@@ -151,6 +151,7 @@ pub fn profiles(repo: &Repo, args: &Args) -> Result<Verdict> {
 
 /// Hold these programs to what they say, or all there are, or make them say it.
 pub fn hold_profiles(repo: &Repo, set: &str, named: Vec<String>, update: bool) -> Result<Verdict> {
+    examples::cases_are_in_a_commit(repo, &[format!("{PROGRAMS}/")])?;
     let mut paths = whole_paths(&named)?;
     if paths.is_empty() {
         // Those of another text than ECMA-262 have a folder of their own.

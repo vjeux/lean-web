@@ -30,6 +30,9 @@ const PROFILES: &str = "tests/profiles";
 const TEXTS: [&str; 2] = ["opentype", "cff"];
 const NOTHING: &str = "nothing";
 
+/// What the text gives, as a case calls it.
+const STANDARD: &str = "standard";
+
 /// The slice of a suite for the lines under `standard` in `tests/profiles/`. Nobody but our own program gave them, so that they tell when an answer changes, and never that one is right (spec 002 FR12).
 pub const OURS: &str = "written-by-us";
 
@@ -746,25 +749,28 @@ impl Sides {
     }
 }
 
-/// Every case in the libraries. With `LEAN_WEB_WRITE_ROWS` the answers go into the files, and somebody reads what has changed.
+/// Every case in the libraries. With `LEAN_WEB_WRITE_ROWS` what they give goes into the files, and somebody reads what has changed. What the text gives is there before, and no program writes it (`Given::with_answers`).
 fn run(options: &Options) -> Result<bool> {
     let mut sides = Sides::of(options)?;
     std::fs::create_dir_all(&options.found)?;
     let writes = std::env::var_os("LEAN_WEB_WRITE_ROWS").is_some();
     let (mut count, mut wrong) = (0, 0);
-    for (name, path, mut given) in given(Path::new("."))? {
+    for (name, path, given) in given(Path::new("."))? {
         let asked: Asked = serde_json::from_str(&given.input).with_context(|| name.clone())?;
         let all = sides.ask(&asked, &options.found).with_context(|| name.clone())?;
         count += all.len();
         if writes {
-            given.not_yet =
-                all.iter().filter(|(_, (other, mine))| other != mine).map(|(who, _)| who.clone()).collect();
-            given.gives = all.into_iter().map(|(who, (other, _))| (who, other)).collect();
+            let ours = all.iter().map(|(who, (_, mine))| (who.clone(), mine.clone())).collect();
+            let theirs = all.into_iter().filter(|(who, _)| who != STANDARD);
+            let theirs = theirs.map(|(who, (other, _))| (who, other)).collect();
+            let given = given.with_answers(theirs, &ours).with_context(|| name.clone())?;
             std::fs::write(&path, given.write())?;
             continue;
         }
         for (who, (other, _)) in &all {
-            if given.gives.get(who) != Some(other) {
+            // What our program does not do yet of what the text asks for, the suite knows.
+            let is_not_yet = who == STANDARD && given.not_yet.contains(who);
+            if given.gives.get(who) != Some(other) && !is_not_yet {
                 wrong += 1;
                 println!("{name}: {who} gives {}", other.join(" / "));
             }

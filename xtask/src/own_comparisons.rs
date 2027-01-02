@@ -28,7 +28,7 @@ use crate::layout::{self, Crate};
 use crate::own_suites::{self, check_named, without_inputs};
 use crate::repo::Repo;
 use crate::tree::{Finding, Tree};
-use crate::{differential, keep, lake, programs, spec_check};
+use crate::{differential, examples, keep, lake, programs, spec_check};
 
 /// A comparison of a crate.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -40,6 +40,8 @@ pub struct OwnComparison {
     package: String,
     directory: String,
     entry: layout::Comparison,
+    /// What the suites of its crate read of the checkout, for it asks our program for the cases of `tests/profiles/` among these, too.
+    reads: Vec<String>,
 }
 
 /// Every comparison of every crate, by name.
@@ -55,12 +57,14 @@ pub fn all(tree: &Tree) -> Result<Vec<OwnComparison>> {
             "{directory}Cargo.toml: something else is called `{}`",
             other.map_or("", String::as_str)
         );
+        let reads: Vec<String> = metadata.suites.values().flat_map(|suite| &suite.reads).cloned().collect();
         found.extend(metadata.comparisons.into_iter().map(|(name, entry)| OwnComparison {
             name: layout::called(sub_project, &name),
             sub_project,
             package: package.clone(),
             directory: directory.clone(),
             entry,
+            reads: reads.clone(),
         }));
     }
     found.sort_by(|a, b| a.name.cmp(&b.name));
@@ -169,6 +173,7 @@ impl OwnComparison {
 
     /// Compare, with these options of the crate's program; whether all are alike.
     pub fn run(&self, repo: &Repo, set: &str, options: &[&str]) -> Result<Verdict> {
+        examples::cases_are_in_a_commit(repo, &self.reads)?;
         let runner = &self.entry.runner;
         ensure!(lake::lake(repo, &["--quiet"], &[runner])? == Verdict::Pass, "{runner} does not build");
         self.compare(repo, set, options, &repo.path(".lake/build/bin").join(runner), &[])

@@ -384,6 +384,7 @@ impl OwnSuite {
     pub fn run(&self, repo: &Repo, set: &str, settings: Settings) -> Result<Summary> {
         let asked = match settings.last {
             false => {
+                of_texts::cases_are_in_a_commit(repo, &self.entry.reads)?;
                 of_texts::to_be_asked(repo, &self.folder, &self.name, &self.entry.examples, &settings.log)?
             }
             true => Vec::new(),
