@@ -1849,6 +1849,28 @@ What the browsers do otherwise than the standards of `external.toml`, or than ea
 | – | A domain in ASCII is only written in small letters, whatever ToASCII says of it (URL §3.3, domain parser, step 5): `xn--0`, `xn--a-`, `xn--u-ccb` and `0a.xn--4db` are hosts | as the text says | refuses all four | as the text says | |
 | – | A label or a domain can be as long as it wants to be, for a host is parsed without VerifyDnsLength (URL §3.3, domain parser ToASCII) | 500 times `a` and an `ä` is a host, and 1,000 times is none; 500 labels `ä` are one, and 1,000 are none. In ASCII alone 30,000 letters or labels are one | the first as Chromium; 10,000 labels `ä` are a host | the first as Chromium; 250 labels `ä` are a host, and 500 are none | |
 
+## URL Pattern
+
+What the browsers do otherwise than the URL Pattern Standard. Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit were asked on Jan 2 2027 for the examples of `spec-data/urlpattern/2026-09/examples.txt`, whose names stand here; the suite `examples` has them, with the answers of all.
+
+| Case | What the text says | Chromium | Firefox | WebKit | Not yet here |
+|---|---|---|---|---|---|
+| – | One `#` in front of a hash goes, and the next one stays (§3.2, process hash for init, step 1; `urlpattern/dom-urlpattern-hash/1`, `urlpattern/process-hash-for-init/1`) | as the text says | as the text says | every `#` in front of a pattern goes, and one of an address | |
+| – | One `?` in front of a search goes, and the next one stays (§3.2, process search for init, step 1; `urlpattern/process-search-for-init/1`) | every one goes | as the text says | every one goes | |
+| – | `0443` represents the default port of `wss` “in radix-10 using ASCII digits”, and is left out (§1.4, create a URL pattern, step 6; `urlpattern/url-pattern-create/2`) | as the text says | the port is `443` | as the text says | |
+| – | Where the protocol matches no special scheme, `:b` in a pathname goes on over a `/` (§1.4, create a URL pattern, steps 14 and 16; `urlpattern/url-pattern-create/4`) | as the text says | it ends at the `/` | as the text says | |
+| – | `ignoreCase` is about the pathname, the search and the hash alone (§1.4, create a URL pattern, steps 8 to 18; `urlpattern/url-pattern-create/5`) | it is about the user name too | as the text says | as the text says | |
+| – | The pathname of a protocol that matches no special scheme is taken as an opaque path, so `/a/../b` stays (§1.4, create a URL pattern, step 16; §3.1, canonicalize an opaque pathname; `urlpattern/protocol-component-matches-a-special-scheme/1`, `urlpattern/protocol-component-matches-a-special-scheme/2`, `urlpattern/canonicalize-an-opaque-pathname/1`) | as the text says | `/b` | `/b` | |
+| – | And so does `//a/b` (§3.1, canonicalize an opaque pathname; `urlpattern/next-is-authority-slashes/2`) | as the text says | as the text says | `/b` | |
+| – | An opaque pathname ends at a `?` and at a `#` (§3.1, canonicalize an opaque pathname, with the opaque path state of URL §4.4; `urlpattern/canonicalize-an-opaque-pathname/2`) | both stay in it | both stay in it | as the text says | |
+| – | A group with a `/` in a hostname is refused, for no host comes of it (§3.1, canonicalize a hostname, step 4; `urlpattern/is-a-pathname-start/1`) | the group is empty, `a{}?` | as the text says | as the text says | |
+| – | The groups of a result are in the order of the pattern (§1.5, create a component match result, step 5; `urlpattern/seek-and-get-the-next-code-point/1`, `urlpattern/seek-and-get-the-next-code-point/2`, `urlpattern/try-to-consume-a-token/1`) | as the text says | in an order that the names decide | as the text says | |
+| – | A space in a password is written as `%20` in the pattern and in an address, so the two match (§3.1, canonicalize a password; `urlpattern/canonicalize-a-password/1`) | as the text says | as the text says | they do not | |
+| – | `xn--a` is a hostname, as it is a host (URL §3.3, domain parser, step 5; `urlpattern/canonicalize-a-hostname/1`) | as the text says | it is refused, as in an address | as the text says | |
+| – | Of a pathname without a `/` in front, the first two code points of what was canonicalized behind `/-` are taken away, also where `..` has taken the `-` away before: of `a/../b` nothing is left (§3.1, canonicalize a pathname, steps 3 to 9; `urlpattern/canonicalize-a-pathname/1`, `urlpattern/process-pathname-for-init/1`; [pathname-that-goes-up](spec-issues/pathname-that-goes-up.md)) | it is refused | `/b` | as the text says | |
+| – | A `#` in a search is written as `%23` (§3.1, canonicalize a search, with the query state of URL §4.4; `urlpattern/canonicalize-a-search/1`) | as the text says | as the text says | the search ends there | |
+| – | A `baseURL` that is no address is refused (§3.2, process a URLPatternInit, step 11.2; `urlpattern/process-a-urlpatterninit/4`) | as the text says | the pattern is made | as the text says | |
+
 ## What a user does in a page: UI Events and HTML
 
 What the browsers do otherwise than UI Events, the algorithms that are published beside it, and HTML §4.10.20 and §6.6.4, when somebody presses keys or writes with an input method. Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit were asked on Jan 2 2027 for the examples of `spec-data/uievents/20260221/examples.txt` and `spec-data/html/2026-07/examples.txt`, whose names stand here; the suite `examples` has them, with the answers of all. In each of the three the browser's own remote protocol makes the events (`crates/browsers/src/user.rs`), and that of WebKit has no input method.

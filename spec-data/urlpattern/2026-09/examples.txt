@@ -1,0 +1,884 @@
+asked chromium 159.0.8154.112
+asked firefox 162.0.2
+asked webkit 2413
+# What the URL Pattern Standard says of a pattern and of an address, by the sentences of its steps (spec 006 FR17). A page is asked; `crates/operations-tests/src/examples.rs` says what its script knows.
+
+dom-urlpattern-urlpattern
+  {"html":"","script":"const p = new URLPattern('https://example.com/a/:b', undefined ?? 'https://x.org'); print(p.protocol, p.hostname, p.pathname, p.search, p.hash);"}
+    chromium {"printed":["https example.com /a/:b * *"]}
+    firefox {"printed":["https example.com /a/:b * *"]}
+    webkit {"printed":["https example.com /a/:b * *"]}
+  {"html":"","script":"const p = new URLPattern(':b', 'https://example.com/a/c?d#e', { ignoreCase: true }); print(p.protocol, p.hostname, p.pathname, p.search, p.hash);"}
+    chromium {"printed":["https example.com /a/:b * *"]}
+    firefox {"printed":["https example.com /a/:b * *"]}
+    webkit {"printed":["https example.com /a/:b * *"]}
+  {"html":"","script":"try { new URLPattern('/a'); } catch (e) { print(e.name); } try { new URLPattern('/a', 'not a URL'); } catch (e) { print(e.name); }"}
+    chromium {"printed":["TypeError","TypeError"]}
+    firefox {"printed":["TypeError","TypeError"]}
+    webkit {"printed":["TypeError","TypeError"]}
+  {"html":"","script":"print(URLPattern.length, typeof URLPattern.prototype.test); try { URLPattern('a:*'); } catch (e) { print(e.name); }"}
+    chromium {"printed":["0 function","TypeError"]}
+    firefox {"printed":["0 function","TypeError"]}
+    webkit {"printed":["0 function","TypeError"]}
+dom-urlpattern-urlpattern-input-options
+  {"html":"","script":"const p = new URLPattern(); print(p.protocol, p.username, p.password, p.hostname, p.port, p.pathname, p.search, p.hash);"}
+    chromium {"printed":["* * * * * * * *"]}
+    firefox {"printed":["* * * * * * * *"]}
+    webkit {"printed":["* * * * * * * *"]}
+  {"html":"","script":"const p = new URLPattern({ pathname: '/A' }, { ignoreCase: true }); print(p.test({ pathname: '/a' })); print(new URLPattern({ pathname: '/A' }).test({ pathname: '/a' }));"}
+    chromium {"printed":["true","false"]}
+    firefox {"printed":["true","false"]}
+    webkit {"printed":["true","false"]}
+  {"html":"","script":"const p = new URLPattern({ pathname: 'b', baseURL: 'https://example.com/a/c' }); print(p.hostname, p.pathname, p.search, p.hash);"}
+    chromium {"printed":["example.com /a/b * *"]}
+    firefox {"printed":["example.com /a/b * *"]}
+    webkit {"printed":["example.com /a/b * *"]}
+urlpattern-initialize
+  {"html":"","script":"try { new URLPattern({ pathname: '/a' }, 'https://example.com'); } catch (e) { print(e.name); }"}
+    chromium {"printed":["TypeError"]}
+    firefox {"printed":["TypeError"]}
+    webkit {"printed":["TypeError"]}
+  {"html":"","script":"print(new URLPattern('/a', 'https://example.com').hostname);"}
+    chromium {"printed":["example.com"]}
+    firefox {"printed":["example.com"]}
+    webkit {"printed":["example.com"]}
+  {"html":"","script":"try { new URLPattern({ pathname: '/(' }); } catch (e) { print(e.name); } try { new URLPattern({ pathname: '/:a/:a' }); } catch (e) { print(e.name); }"}
+    chromium {"printed":["TypeError","TypeError"]}
+    firefox {"printed":["TypeError","TypeError"]}
+    webkit {"printed":["TypeError","TypeError"]}
+dom-urlpattern-protocol
+  {"html":"","script":"print(new URLPattern({ protocol: 'http{s}?' }).protocol, new URLPattern({ protocol: 'HTTP:' }).protocol, new URLPattern({}).protocol);"}
+    chromium {"printed":["http{s}? http *"]}
+    firefox {"printed":["http{s}? http *"]}
+    webkit {"printed":["http{s}? http *"]}
+  {"html":"","script":"const p = new URLPattern({ protocol: 'http' }); p.protocol = 'ftp'; print(p.protocol);"}
+    chromium {"printed":["http"]}
+    firefox {"printed":["http"]}
+    webkit {"printed":["http"]}
+dom-urlpattern-username
+  {"html":"","script":"print(new URLPattern({ username: 'a b' }).username, new URLPattern({ username: ':u' }).username, new URLPattern({}).username);"}
+    chromium {"printed":["a%20b :u *"]}
+    firefox {"printed":["a%20b :u *"]}
+    webkit {"printed":["a%20b :u *"]}
+  {"html":"","script":"print(new URLPattern('https://me:secret@example.com/').username, new URLPattern('https://example.com/').username);"}
+    chromium {"printed":["me:secret *"]}
+    firefox {"printed":["me:secret *"]}
+    webkit {"printed":["me:secret *"]}
+dom-urlpattern-password
+  {"html":"","script":"print(new URLPattern({ password: 'a:b' }).password); print(new URLPattern({ password: 'a@b' }).password);"}
+    chromium {"printed":["a:b","a%40b"]}
+    firefox {"printed":["a:b","a%40b"]}
+    webkit {"printed":["a:b","a%40b"]}
+  {"html":"","script":"print(new URLPattern('https://me\\\\:secret@example.com/').password, new URLPattern('https://me@example.com/').password);"}
+    chromium {"printed":["secret *"]}
+    firefox {"printed":["secret *"]}
+    webkit {"printed":["secret *"]}
+dom-urlpattern-hostname
+  {"html":"","script":"print(new URLPattern({ hostname: 'EXAMPLE.com' }).hostname, new URLPattern({ hostname: 'bücher.de' }).hostname, new URLPattern({ hostname: '*.a.b' }).hostname);"}
+    chromium {"printed":["example.com xn--bcher-kva.de *.a.b"]}
+    firefox {"printed":["example.com xn--bcher-kva.de *.a.b"]}
+    webkit {"printed":["example.com xn--bcher-kva.de *.a.b"]}
+  {"html":"","script":"print(new URLPattern({ hostname: '{*.}?a.b' }).hostname, new URLPattern({ hostname: ':sub.a' }).hostname, new URLPattern({ hostname: '[\\\\:\\\\:1]' }).hostname);"}
+    chromium {"printed":["{*.}?a.b :sub.a [\\:\\:1]"]}
+    firefox {"printed":["{*.}?a.b :sub.a [\\:\\:1]"]}
+    webkit {"printed":["{*.}?a.b :sub.a [\\:\\:1]"]}
+dom-urlpattern-port
+  {"html":"","script":"print(new URLPattern({ protocol: 'https', port: '443' }).port === '', new URLPattern({ protocol: 'http', port: '443' }).port, new URLPattern({ port: '80' }).port);"}
+    chromium {"printed":["true 443 80"]}
+    firefox {"printed":["true 443 80"]}
+    webkit {"printed":["true 443 80"]}
+  {"html":"","script":"print(new URLPattern({ port: '(80|81)' }).port, new URLPattern({ port: '8*' }).port);"}
+    chromium {"printed":["(80|81) 8*"]}
+    firefox {"printed":["(80|81) 8*"]}
+    webkit {"printed":["(80|81) 8*"]}
+dom-urlpattern-pathname
+  {"html":"","script":"print(new URLPattern({ pathname: '/a/../b' }).pathname, new URLPattern({ pathname: '/a/:b/../c' }).pathname, new URLPattern({ pathname: 'a b' }).pathname);"}
+    chromium {"printed":["/b /a/:b/c a%20b"]}
+    firefox {"printed":["/b /a/:b/c a%20b"]}
+    webkit {"printed":["/b /a/:b/c a%20b"]}
+  {"html":"","script":"print(new URLPattern({ protocol: 'data', pathname: 'a/../b c' }).pathname, new URLPattern({ protocol: 'https', pathname: '/a b' }).pathname);"}
+    chromium {"printed":["a/../b c /a%20b"]}
+    firefox {"printed":["a/../b c /a%20b"]}
+    webkit {"printed":["a/../b c /a%20b"]}
+dom-urlpattern-search
+  {"html":"","script":"print(new URLPattern({ search: '?a=b c' }).search, new URLPattern({ search: 'a=:b' }).search);"}
+    chromium {"printed":["a=b%20c a=:b"]}
+    firefox {"printed":["a=b%20c a=:b"]}
+    webkit {"printed":["a=b%20c a=:b"]}
+  {"html":"","script":"print(new URLPattern('https://example.com/?a').pathname, new URLPattern('https://example.com/?a').search); print(new URLPattern('https://example.com/\\\\?a').pathname, new URLPattern('https://example.com/\\\\?a').search);"}
+    chromium {"printed":["/ a","/ a"]}
+    firefox {"printed":["/ a","/ a"]}
+    webkit {"printed":["/ a","/ a"]}
+dom-urlpattern-hash
+  {"html":"","script":"print(new URLPattern({ hash: '#a b' }).hash, new URLPattern({ hash: '##' }).hash, new URLPattern({ hash: ':a' }).hash);"}
+    text {"printed":["a%20b # :a"]}
+    chromium {"printed":["a%20b # :a"]}
+    firefox {"printed":["a%20b # :a"]}
+    webkit {"printed":["a%20b  :a"]}
+  {"html":"","script":"print(new URLPattern('https://example.com/#a').hash, new URLPattern('https://example.com/').hash);"}
+    chromium {"printed":["a *"]}
+    firefox {"printed":["a *"]}
+    webkit {"printed":["a *"]}
+dom-urlpattern-hasregexpgroups
+  {"html":"","script":"print(new URLPattern({ pathname: '/(a)' }).hasRegExpGroups, new URLPattern({ pathname: '/:a(b)' }).hasRegExpGroups, new URLPattern({ pathname: '/:a' }).hasRegExpGroups, new URLPattern({ pathname: '/*' }).hasRegExpGroups);"}
+    chromium {"printed":["true true false false"]}
+    firefox {"printed":["true true false false"]}
+    webkit {"printed":["true true false false"]}
+  {"html":"","script":"print(new URLPattern({ hash: '(a)' }).hasRegExpGroups, new URLPattern({ port: '(.*)' }).hasRegExpGroups, new URLPattern({ username: '([^\\\\/]+?)' }).hasRegExpGroups);"}
+    chromium {"printed":["true false true"]}
+    firefox {"printed":["true false true"]}
+    webkit {"printed":["true false true"]}
+dom-urlpattern-test
+  {"html":"","script":"const p = new URLPattern({ pathname: '/a/:b' }); print(p.test('https://example.com/a/b'), p.test('https://example.com/a/b/c'), p.test('https://example.com/a/'));"}
+    chromium {"printed":["true false false"]}
+    firefox {"printed":["true false false"]}
+    webkit {"printed":["true false false"]}
+  {"html":"","script":"const p = new URLPattern({ pathname: '/a' }); print(p.test('/a', 'https://example.com'), p.test('/a'), p.test(), p.test({ pathname: '/a' })); try { p.test({ pathname: '/a' }, 'https://example.com'); } catch (e) { print(e.name); }"}
+    chromium {"printed":["true false false true","TypeError"]}
+    firefox {"printed":["true false false true","TypeError"]}
+    webkit {"printed":["true false false true","TypeError"]}
+dom-urlpattern-exec
+  {"html":"","script":"const r = new URLPattern({ pathname: '/a/:b' }).exec('https://example.com:8080/a/b?c#d'); print(JSON.stringify(r)); print(Object.keys(r));"}
+    chromium {"printed":["{\"hash\":{\"groups\":{\"0\":\"d\"},\"input\":\"d\"},\"hostname\":{\"groups\":{\"0\":\"example.com\"},\"input\":\"example.com\"},\"inputs\":[\"https://example.com:8080/a/b?c#d\"],\"password\":{\"groups\":{\"0\":\"\"},\"input\":\"\"},\"pathname\":{\"groups\":{\"b\":\"b\"},\"input\":\"/a/b\"},\"port\":{\"groups\":{\"0\":\"8080\"},\"input\":\"8080\"},\"protocol\":{\"groups\":{\"0\":\"https\"},\"input\":\"https\"},\"search\":{\"groups\":{\"0\":\"c\"},\"input\":\"c\"},\"username\":{\"groups\":{\"0\":\"\"},\"input\":\"\"}}","hash,hostname,inputs,password,pathname,port,protocol,search,username"]}
+    firefox {"printed":["{\"hash\":{\"groups\":{\"0\":\"d\"},\"input\":\"d\"},\"hostname\":{\"groups\":{\"0\":\"example.com\"},\"input\":\"example.com\"},\"inputs\":[\"https://example.com:8080/a/b?c#d\"],\"password\":{\"groups\":{\"0\":\"\"},\"input\":\"\"},\"pathname\":{\"groups\":{\"b\":\"b\"},\"input\":\"/a/b\"},\"port\":{\"groups\":{\"0\":\"8080\"},\"input\":\"8080\"},\"protocol\":{\"groups\":{\"0\":\"https\"},\"input\":\"https\"},\"search\":{\"groups\":{\"0\":\"c\"},\"input\":\"c\"},\"username\":{\"groups\":{\"0\":\"\"},\"input\":\"\"}}","hash,hostname,inputs,password,pathname,port,protocol,search,username"]}
+    webkit {"printed":["{\"hash\":{\"groups\":{\"0\":\"d\"},\"input\":\"d\"},\"hostname\":{\"groups\":{\"0\":\"example.com\"},\"input\":\"example.com\"},\"inputs\":[\"https://example.com:8080/a/b?c#d\"],\"password\":{\"groups\":{\"0\":\"\"},\"input\":\"\"},\"pathname\":{\"groups\":{\"b\":\"b\"},\"input\":\"/a/b\"},\"port\":{\"groups\":{\"0\":\"8080\"},\"input\":\"8080\"},\"protocol\":{\"groups\":{\"0\":\"https\"},\"input\":\"https\"},\"search\":{\"groups\":{\"0\":\"c\"},\"input\":\"c\"},\"username\":{\"groups\":{\"0\":\"\"},\"input\":\"\"}}","hash,hostname,inputs,password,pathname,port,protocol,search,username"]}
+  {"html":"","script":"print(new URLPattern({ pathname: '/a/:b' }).exec('https://example.com/b')); print(JSON.stringify(new URLPattern({ pathname: '/a/:b' }).exec('/a/c', 'https://example.com/').inputs));"}
+    chromium {"printed":["null","[\"/a/c\",\"https://example.com/\"]"]}
+    firefox {"printed":["null","[\"/a/c\",\"https://example.com/\"]"]}
+    webkit {"printed":["null","[\"/a/c\",\"https://example.com/\"]"]}
+url-pattern-create
+  {"html":"","script":"try { new URLPattern('a/b'); } catch (e) { print(e.name); } print(new URLPattern('a\\\\:b').protocol, new URLPattern('a\\\\:b').pathname);"}
+    chromium {"printed":["TypeError","a b"]}
+    firefox {"printed":["TypeError","a b"]}
+    webkit {"printed":["TypeError","a b"]}
+  {"html":"","script":"const p = new URLPattern({ protocol: 'wss', port: '443' }), q = new URLPattern({ protocol: 'wss', port: '0443' }); print(JSON.stringify([p.port, q.port]));"}
+    text {"printed":["[\"\",\"\"]"]}
+    chromium {"printed":["[\"\",\"\"]"]}
+    firefox {"printed":["[\"\",\"443\"]"]}
+    webkit {"printed":["[\"\",\"\"]"]}
+  {"html":"","script":"const p = new URLPattern({ hostname: '[*\\\\:1]' }); print(p.test('http://[2001:db8::1]/'), p.test('http://[2001:db8::2]/')); try { print(new URLPattern({ hostname: '*\\\\:1' }).hostname); } catch (e) { print(e.name); }"}
+    chromium {"printed":["true false","TypeError"]}
+    firefox {"printed":["true false","TypeError"]}
+    webkit {"printed":["true false","TypeError"]}
+  {"html":"","script":"print(new URLPattern({ protocol: 'http{s}?', pathname: '/a/:b' }).test('https://x.y/a/c/d'), new URLPattern({ protocol: 'x', pathname: '/a/:b' }).test('x:/a/c/d'));"}
+    text {"printed":["false true"]}
+    chromium {"printed":["false true"]}
+    firefox {"printed":["false false"]}
+    webkit {"printed":["false true"]}
+  {"html":"","script":"const p = new URLPattern({ hostname: 'A.b', hash: 'A' }, { ignoreCase: true }); print(p.test('http://a.b/#a'), p.test('http://a.b/#A')); print(new URLPattern({ username: 'A' }, { ignoreCase: true }).test('http://a@b/'));"}
+    text {"printed":["true true","false"]}
+    chromium {"printed":["true true","true"]}
+    firefox {"printed":["true true","false"]}
+    webkit {"printed":["true true","false"]}
+url-pattern-match
+  {"html":"","script":"const p = new URLPattern({ protocol: 'https' }); print(p.test(new URL('https://a.b/')), p.test(new URL('http://a.b/'))); print(JSON.stringify(p.exec(new URL('https://a.b/c')).inputs));"}
+    chromium {"printed":["true false","[{\"hash\":\"\",\"hostname\":\"a.b\",\"password\":\"\",\"pathname\":\"/c\",\"port\":\"\",\"protocol\":\"https:\",\"search\":\"\",\"username\":\"\"}]"]}
+    firefox {"printed":["true false","[{\"hash\":\"\",\"hostname\":\"a.b\",\"password\":\"\",\"pathname\":\"/c\",\"port\":\"\",\"protocol\":\"https:\",\"search\":\"\",\"username\":\"\"}]"]}
+    webkit {"printed":["true false","[{\"hash\":\"\",\"hostname\":\"a.b\",\"password\":\"\",\"pathname\":\"/c\",\"port\":\"\",\"protocol\":\"https:\",\"search\":\"\",\"username\":\"\"}]"]}
+  {"html":"","script":"const p = new URLPattern({ port: '' }); print(p.test('https://a.b:443/'), p.test('https://a.b:444/'), p.test({ protocol: 'https', port: '443' }));"}
+    chromium {"printed":["true false true"]}
+    firefox {"printed":["true false true"]}
+    webkit {"printed":["true false true"]}
+  {"html":"","script":"const p = new URLPattern(); print(p.test('not a URL'), p.test('a', 'not a URL'), p.test({ baseURL: 'not a URL' }), p.test({ port: 'x' }), p.test({ hostname: 'a b' }));"}
+    chromium {"printed":["false false false false false"]}
+    firefox {"printed":["false false false false false"]}
+    webkit {"printed":["false false false false false"]}
+  {"html":"","script":"const r = new URLPattern().exec('https://u:p@a.b:81/c?d#e'); print(['protocol', 'username', 'password', 'hostname', 'port', 'pathname', 'search', 'hash'].map((k) => r[k].input).join(' '));"}
+    chromium {"printed":["https u p a.b 81 /c d e"]}
+    firefox {"printed":["https u p a.b 81 /c d e"]}
+    webkit {"printed":["https u p a.b 81 /c d e"]}
+url-pattern-has-regexp-groups
+  {"html":"","script":"print(['protocol', 'username', 'password', 'hostname', 'port', 'pathname', 'search', 'hash'].map((k) => new URLPattern({ [k]: '(a)' }).hasRegExpGroups).join());"}
+    chromium {"printed":["true,true,true,true,true,true,true,true"]}
+    firefox {"printed":["true,true,true,true,true,true,true,true"]}
+    webkit {"printed":["true,true,true,true,true,true,true,true"]}
+  {"html":"","script":"print(new URLPattern({ pathname: '/(.*)' }).hasRegExpGroups, new URLPattern({ pathname: '/(.*)' }).pathname, new URLPattern({ pathname: '/([^\\\\/]+?)' }).pathname);"}
+    chromium {"printed":["false /* /([^\\/]+?)"]}
+    firefox {"printed":["false /* /([^\\/]+?)"]}
+    webkit {"printed":["false /* /([^\\/]+?)"]}
+compile-a-component
+  {"html":"","script":"try { new URLPattern({ pathname: '/(a' }); } catch (e) { print(e.name); } try { new URLPattern({ pathname: '/([)' }); } catch (e) { print(e.name); } print(new URLPattern({ pathname: '/([a])' }).pathname);"}
+    chromium {"printed":["TypeError","TypeError","/([a])"]}
+    firefox {"printed":["TypeError","TypeError","/([a])"]}
+    webkit {"printed":["TypeError","TypeError","/([a])"]}
+  {"html":"","script":"const p = new URLPattern({ pathname: '/(\\\\p{Lu})' }); print(p.test({ pathname: '/A' }), p.test({ pathname: '/a' })); const q = new URLPattern({ pathname: '/([[a-z]--[b]])' }); print(q.test({ pathname: '/a' }), q.test({ pathname: '/b' }));"}
+    chromium {"printed":["true false","true false"]}
+    firefox {"printed":["true false","true false"]}
+    webkit {"printed":["true false","true false"]}
+create-a-component-match-result
+  {"html":"","script":"const r = new URLPattern({ pathname: '/:a/:b?' }).exec({ pathname: '/x' }); print(JSON.stringify(r.pathname), 'b' in r.pathname.groups, r.pathname.groups.b);"}
+    chromium {"printed":["{\"groups\":{\"a\":\"x\"},\"input\":\"/x\"} true undefined"]}
+    firefox {"printed":["{\"groups\":{\"a\":\"x\"},\"input\":\"/x\"} true undefined"]}
+    webkit {"printed":["{\"groups\":{\"a\":\"x\"},\"input\":\"/x\"} true undefined"]}
+  {"html":"","script":"const r = new URLPattern({ pathname: '/(a|b)(c)?/:name/*' }).exec({ pathname: '/bc/d/e/f' }); print(JSON.stringify(r.pathname)); print(Object.keys(r.pathname));"}
+    chromium {"printed":["{\"groups\":{\"0\":\"b\",\"1\":\"c\",\"2\":\"e/f\",\"name\":\"d\"},\"input\":\"/bc/d/e/f\"}","groups,input"]}
+    firefox {"printed":["{\"groups\":{\"0\":\"b\",\"1\":\"c\",\"2\":\"e/f\",\"name\":\"d\"},\"input\":\"/bc/d/e/f\"}","groups,input"]}
+    webkit {"printed":["{\"groups\":{\"0\":\"b\",\"1\":\"c\",\"2\":\"e/f\",\"name\":\"d\"},\"input\":\"/bc/d/e/f\"}","groups,input"]}
+url-pattern-create-a-dummy-url
+  {"html":"","script":"print(new URLPattern({ hostname: '' }).hostname === '', new URLPattern({ pathname: '' }).pathname === ''); print(new URLPattern({ pathname: 'a/./b' }).pathname);"}
+    chromium {"printed":["true true","a/b"]}
+    firefox {"printed":["true true","a/b"]}
+    webkit {"printed":["true true","a/b"]}
+  {"html":"","script":"print(new URLPattern({ search: '' }).test('https://a.b/?'), new URLPattern({ search: '' }).test('https://a.b/?a'));"}
+    chromium {"printed":["true false"]}
+    firefox {"printed":["true false"]}
+    webkit {"printed":["true false"]}
+protocol-component-matches-a-special-scheme
+  {"html":"","script":"print(['ftp', 'file', 'http', 'https', 'ws', 'wss', 'data', '*', ':a', '(h.*)'].map((protocol) => new URLPattern({ protocol, pathname: '/a/../b' }).pathname).join());"}
+    text {"printed":["/b,/b,/b,/b,/b,/b,/a/../b,/b,/b,/b"]}
+    chromium {"printed":["/b,/b,/b,/b,/b,/b,/a/../b,/b,/b,/b"]}
+    firefox {"printed":["/b,/b,/b,/b,/b,/b,/b,/b,/b,/b"]}
+    webkit {"printed":["/b,/b,/b,/b,/b,/b,/b,/b,/b,/b"]}
+  {"html":"","script":"print(new URLPattern({ protocol: '(x.*)', pathname: '/a/../b' }).pathname, new URLPattern({ protocol: 'x', pathname: 'a b' }).pathname);"}
+    text {"printed":["/a/../b a b"]}
+    chromium {"printed":["/a/../b a b"]}
+    firefox {"printed":["/b a b"]}
+    webkit {"printed":["/b a b"]}
+hostname-pattern-is-an-ipv6-address
+  {"html":"","script":"const ok = (hostname) => { try { return new URLPattern({ hostname }).hostname; } catch (e) { return e.name; } }; print(ok('[:address]'), ok('{[:address]}'), ok('\\\\[:address]'));"}
+    chromium {"printed":["[:address] {[:address]} [:address]"]}
+    firefox {"printed":["[:address] {[:address]} [:address]"]}
+    webkit {"printed":["[:address] {[:address]} [:address]"]}
+  {"html":"","script":"const ok = (hostname) => { try { return new URLPattern({ hostname }).hostname; } catch (e) { return e.name; } }; print(ok('[::AB\\\\::num]'), ok('[g]'), ok('{a}[::1]'), ok('['), ok('a['));"}
+    chromium {"printed":["TypeError TypeError TypeError TypeError TypeError"]}
+    firefox {"printed":["TypeError TypeError TypeError TypeError TypeError"]}
+    webkit {"printed":["TypeError TypeError TypeError TypeError TypeError"]}
+parse-a-constructor-string
+  {"html":"","script":"const p = new URLPattern('https://{a.}?example.com:8080/b/:c?d#e'); print(p.protocol, p.hostname, p.port, p.pathname, JSON.stringify(p.search), p.hash);"}
+    chromium {"printed":["https {a.}?example.com 8080 /b/:c?d \"\" e"]}
+    firefox {"printed":["https {a.}?example.com 8080 /b/:c?d \"\" e"]}
+    webkit {"printed":["https {a.}?example.com 8080 /b/:c?d \"\" e"]}
+  {"html":"","script":"const p = new URLPattern('http{s}?://a.b/*'); print(p.protocol, p.hostname, p.pathname, p.search, p.hash);"}
+    chromium {"printed":["http{s}? a.b /* * *"]}
+    firefox {"printed":["http{s}? a.b /* * *"]}
+    webkit {"printed":["http{s}? a.b /* * *"]}
+  {"html":"","script":"const p = new URLPattern('?a#b', 'https://x.y/z?w'); print(p.pathname, p.search, p.hash); const q = new URLPattern('#b', 'https://x.y/z?w'); print(q.pathname, q.search, q.hash);"}
+    chromium {"printed":["/z a b","/z w b"]}
+    firefox {"printed":["/z a b","/z w b"]}
+    webkit {"printed":["/z a b","/z w b"]}
+  {"html":"","script":"const p = new URLPattern('data\\\\:a,b'); print(p.protocol, p.pathname); try { new URLPattern('data:a,b'); print('made'); } catch (e) { print(e.name); }"}
+    chromium {"printed":["data a,b","TypeError"]}
+    firefox {"printed":["data a,b","TypeError"]}
+    webkit {"printed":["data a,b","TypeError"]}
+  {"html":"","script":"const p = new URLPattern('https://a.b'); print(JSON.stringify([p.port, p.pathname, p.search])); const q = new URLPattern('https://a.b/c'); print(JSON.stringify([q.port, q.pathname, q.search]));"}
+    chromium {"printed":["[\"\",\"*\",\"*\"]","[\"\",\"/c\",\"*\"]"]}
+    firefox {"printed":["[\"\",\"*\",\"*\"]","[\"\",\"/c\",\"*\"]"]}
+    webkit {"printed":["[\"\",\"*\",\"*\"]","[\"\",\"/c\",\"*\"]"]}
+change-state
+  {"html":"","script":"const p = new URLPattern('https://a.b?c'); print(JSON.stringify([p.pathname, p.search, p.hash])); const q = new URLPattern('x://a.b?c'); print(JSON.stringify([q.pathname, q.search, q.hash]));"}
+    chromium {"printed":["[\"/\",\"c\",\"*\"]","[\"\",\"c\",\"*\"]"]}
+    firefox {"printed":["[\"/\",\"c\",\"*\"]","[\"\",\"c\",\"*\"]"]}
+    webkit {"printed":["[\"/\",\"c\",\"*\"]","[\"\",\"c\",\"*\"]"]}
+  {"html":"","script":"const p = new URLPattern('https://a.b#c'); print(JSON.stringify([p.pathname, p.search, p.hash])); const q = new URLPattern('https://u@a.b'); print(JSON.stringify([q.username, q.password]));"}
+    chromium {"printed":["[\"/\",\"\",\"c\"]","[\"u\",\"*\"]"]}
+    firefox {"printed":["[\"/\",\"\",\"c\"]","[\"u\",\"*\"]"]}
+    webkit {"printed":["[\"/\",\"\",\"c\"]","[\"u\",\"*\"]"]}
+rewind
+  {"html":"","script":"const p = new URLPattern('/a/b', 'https://x.y'); print(p.hostname, p.pathname); const q = new URLPattern('a/b', 'https://x.y/c/d'); print(q.pathname);"}
+    chromium {"printed":["x.y /a/b","/c/a/b"]}
+    firefox {"printed":["x.y /a/b","/c/a/b"]}
+    webkit {"printed":["x.y /a/b","/c/a/b"]}
+  {"html":"","script":"const p = new URLPattern('a?b', 'https://x.y/c/d'); print(p.pathname, p.search); const q = new URLPattern('#a', 'https://x.y/c/d?e'); print(q.pathname, q.search, q.hash);"}
+    chromium {"printed":["/c/a b","/c/d e a"]}
+    firefox {"printed":["/c/a b","/c/d e a"]}
+    webkit {"printed":["/c/a b","/c/d e a"]}
+rewind-and-set-state
+  {"html":"","script":"const p = new URLPattern('https://a.b/c'); print(JSON.stringify([p.username, p.hostname])); const q = new URLPattern('https://a@b/c'); print(JSON.stringify([q.username, q.hostname]));"}
+    chromium {"printed":["[\"*\",\"a.b\"]","[\"a\",\"b\"]"]}
+    firefox {"printed":["[\"*\",\"a.b\"]","[\"a\",\"b\"]"]}
+    webkit {"printed":["[\"*\",\"a.b\"]","[\"a\",\"b\"]"]}
+  {"html":"","script":"const p = new URLPattern('https://a.b'); print(JSON.stringify([p.hostname, p.pathname])); const q = new URLPattern('file:///a'); print(JSON.stringify([q.hostname, q.pathname]));"}
+    chromium {"printed":["[\"a.b\",\"*\"]","[\"\",\"/a\"]"]}
+    firefox {"printed":["[\"a.b\",\"*\"]","[\"\",\"/a\"]"]}
+    webkit {"printed":["[\"a.b\",\"*\"]","[\"\",\"/a\"]"]}
+get-a-safe-token
+  {"html":"","script":"const p = new URLPattern('https:/'); print(JSON.stringify([p.protocol, p.hostname, p.pathname])); const q = new URLPattern('https:'); print(JSON.stringify([q.protocol, q.hostname, q.pathname]));"}
+    chromium {"printed":["[\"https\",\"\",\"/\"]","[\"https\",\"\",\"*\"]"]}
+    firefox {"printed":["[\"https\",\"\",\"/\"]","[\"https\",\"\",\"*\"]"]}
+    webkit {"printed":["[\"https\",\"\",\"/\"]","[\"https\",\"\",\"*\"]"]}
+  {"html":"","script":"const p = new URLPattern('x:/'); print(JSON.stringify([p.protocol, p.hostname, p.pathname])); const q = new URLPattern('x://'); print(JSON.stringify([q.protocol, q.hostname, q.pathname]));"}
+    chromium {"printed":["[\"x\",\"\",\"/\"]","[\"x\",\"\",\"*\"]"]}
+    firefox {"printed":["[\"x\",\"\",\"/\"]","[\"x\",\"\",\"*\"]"]}
+    webkit {"printed":["[\"x\",\"\",\"/\"]","[\"x\",\"\",\"*\"]"]}
+is-a-non-special-pattern-char
+  {"html":"","script":"const p = new URLPattern('https\\\\://a.b'); print(p.protocol, p.hostname); const q = new URLPattern('https://a.b\\\\/c'); print(q.hostname, q.pathname);"}
+    chromium {"printed":["https a.b","a.b /c"]}
+    firefox {"printed":["https a.b","a.b /c"]}
+    webkit {"printed":["https a.b","a.b /c"]}
+  {"html":"","script":"const p = new URLPattern('https://a.b/c:d/e'); print(p.pathname); const q = new URLPattern('https://a.b/c{/d}?'); print(q.pathname);"}
+    chromium {"printed":["/c:d/e","/c{/d}?"]}
+    firefox {"printed":["/c:d/e","/c{/d}?"]}
+    webkit {"printed":["/c:d/e","/c{/d}?"]}
+is-a-protocol-suffix
+  {"html":"","script":"const p = new URLPattern('a{:}b', 'https://x.y'); print(p.protocol, p.pathname); try { const q = new URLPattern('a:b'); print(q.protocol, q.pathname); } catch (e) { print(e.name); }"}
+    chromium {"throws":"TypeError"}
+    firefox {"throws":"TypeError"}
+    webkit {"throws":"TypeError"}
+  {"html":"","script":"try { print(new URLPattern('a:b', 'https://x.y').pathname); } catch (e) { print(e.name); } print(new URLPattern('a\\\\:b').pathname);"}
+    chromium {"printed":["/a:b","b"]}
+    firefox {"printed":["/a:b","b"]}
+    webkit {"printed":["/a:b","b"]}
+next-is-authority-slashes
+  {"html":"","script":"const p = new URLPattern('x://a/b'); print(p.hostname, p.pathname); const q = new URLPattern('x:/a/b'); print(JSON.stringify([q.hostname, q.pathname]));"}
+    chromium {"printed":["a /b","[\"\",\"/a/b\"]"]}
+    firefox {"printed":["a /b","[\"\",\"/a/b\"]"]}
+    webkit {"printed":["a /b","[\"\",\"/a/b\"]"]}
+  {"html":"","script":"const p = new URLPattern('https:/a/b'); print(JSON.stringify([p.hostname, p.pathname])); const q = new URLPattern('x:/{/}a/b'); print(JSON.stringify([q.hostname, q.pathname]));"}
+    text {"printed":["[\"\",\"/a/b\"]","[\"\",\"//a/b\"]"]}
+    chromium {"printed":["[\"\",\"/a/b\"]","[\"\",\"//a/b\"]"]}
+    firefox {"printed":["[\"\",\"/a/b\"]","[\"\",\"//a/b\"]"]}
+    webkit {"printed":["[\"\",\"/a/b\"]","[\"\",\"/b\"]"]}
+is-an-identity-terminator
+  {"html":"","script":"const p = new URLPattern('https://a@b/c'); print(p.username, p.hostname); const q = new URLPattern('https://b/c@d'); print(q.username, q.hostname, q.pathname);"}
+    chromium {"printed":["a b","* b /c@d"]}
+    firefox {"printed":["a b","* b /c@d"]}
+    webkit {"printed":["a b","* b /c@d"]}
+  {"html":"","script":"const p = new URLPattern('https://a{@}b/c'); print(p.username, p.hostname);"}
+    chromium {"throws":"TypeError"}
+    firefox {"throws":"TypeError"}
+    webkit {"throws":"TypeError"}
+is-a-password-prefix
+  {"html":"","script":"const p = new URLPattern('https://a\\\\:b@c/'); print(p.username, p.password, p.hostname); const q = new URLPattern('https://a:b@c/'); print(q.username, q.password, q.hostname);"}
+    chromium {"printed":["a b c","a:b * c"]}
+    firefox {"printed":["a b c","a:b * c"]}
+    webkit {"printed":["a b c","a:b * c"]}
+  {"html":"","script":"const p = new URLPattern('https://a@c/'); print(p.username, p.password);"}
+    chromium {"printed":["a *"]}
+    firefox {"printed":["a *"]}
+    webkit {"printed":["a *"]}
+is-a-port-prefix
+  {"html":"","script":"const p = new URLPattern('https://a:80/'); print(p.hostname, p.port); const q = new URLPattern('https://a:b/'); print(JSON.stringify([q.hostname, q.port]));"}
+    chromium {"printed":["a 80","[\"a:b\",\"\"]"]}
+    firefox {"printed":["a 80","[\"a:b\",\"\"]"]}
+    webkit {"printed":["a 80","[\"a:b\",\"\"]"]}
+  {"html":"","script":"const p = new URLPattern('https://[\\\\:\\\\:1]:80/'); print(p.hostname, JSON.stringify(p.port)); const q = new URLPattern('https://a:443/'); print(JSON.stringify([q.hostname, q.port]));"}
+    chromium {"printed":["[\\:\\:1] \"80\"","[\"a\",\"\"]"]}
+    firefox {"printed":["[\\:\\:1] \"80\"","[\"a\",\"\"]"]}
+    webkit {"printed":["[\\:\\:1] \"80\"","[\"a\",\"\"]"]}
+is-a-pathname-start
+  {"html":"","script":"const p = new URLPattern('https://a/b'); print(p.hostname, p.pathname); try { const q = new URLPattern('https://a{/b}?'); print(q.hostname, q.pathname); } catch (e) { print(e.name); }"}
+    text {"printed":["a /b","TypeError"]}
+    chromium {"printed":["a /b","a{}? *"]}
+    firefox {"printed":["a /b","TypeError"]}
+    webkit {"printed":["a /b","TypeError"]}
+  {"html":"","script":"const p = new URLPattern('https://a:*/b'); print(p.hostname, p.port, p.pathname);"}
+    chromium {"printed":["a * /b"]}
+    firefox {"printed":["a * /b"]}
+    webkit {"printed":["a * /b"]}
+is-a-search-prefix
+  {"html":"","script":"const p = new URLPattern('https://a/b?c'); print(JSON.stringify([p.pathname, p.search])); const q = new URLPattern('https://a/:b?c'); print(JSON.stringify([q.pathname, q.search]));"}
+    chromium {"printed":["[\"/b\",\"c\"]","[\"/:b?c\",\"*\"]"]}
+    firefox {"printed":["[\"/b\",\"c\"]","[\"/:b?c\",\"*\"]"]}
+    webkit {"printed":["[\"/b\",\"c\"]","[\"/:b?c\",\"*\"]"]}
+  {"html":"","script":"const p = new URLPattern('https://a/(b)?c'); print(JSON.stringify([p.pathname, p.search])); const q = new URLPattern('https://a/{b}?c'); print(JSON.stringify([q.pathname, q.search])); const r = new URLPattern('https://a/*?c'); print(JSON.stringify([r.pathname, r.search]));"}
+    chromium {"printed":["[\"/(b)?c\",\"*\"]","[\"/{b}?c\",\"*\"]","[\"/*?c\",\"*\"]"]}
+    firefox {"printed":["[\"/(b)?c\",\"*\"]","[\"/{b}?c\",\"*\"]","[\"/*?c\",\"*\"]"]}
+    webkit {"printed":["[\"/(b)?c\",\"*\"]","[\"/{b}?c\",\"*\"]","[\"/*?c\",\"*\"]"]}
+  {"html":"","script":"const p = new URLPattern('https://a/:b\\\\?c'); print(JSON.stringify([p.pathname, p.search])); const q = new URLPattern('https://a/b??c'); print(JSON.stringify([q.pathname, q.search]));"}
+    chromium {"printed":["[\"/:b\",\"c\"]","[\"/b\",\"c\"]"]}
+    firefox {"printed":["[\"/:b\",\"c\"]","[\"/b\",\"c\"]"]}
+    webkit {"printed":["[\"/:b\",\"c\"]","[\"/b\",\"c\"]"]}
+is-a-hash-prefix
+  {"html":"","script":"const p = new URLPattern('https://a/b#c'); print(p.pathname, p.hash); const q = new URLPattern('https://a/b{#c}?'); print(q.pathname, q.hash);"}
+    chromium {"printed":["/b c","/b{%23c}? *"]}
+    firefox {"printed":["/b c","/b{%23c}? *"]}
+    webkit {"printed":["/b c","/b{%23c}? *"]}
+  {"html":"","script":"const p = new URLPattern('https://a/:b#c'); print(p.pathname, p.hash); const q = new URLPattern('https://a/#c#d'); print(q.hash);"}
+    chromium {"printed":["/:b c","c#d"]}
+    firefox {"printed":["/:b c","c#d"]}
+    webkit {"printed":["/:b c","c#d"]}
+is-a-group-open
+  {"html":"","script":"const p = new URLPattern('https://{a/b}c/d'); print(p.hostname, p.pathname);"}
+    chromium {"printed":["a /d"]}
+    firefox {"printed":["a /d"]}
+    webkit {"printed":["a /d"]}
+  {"html":"","script":"const p = new URLPattern('https://(a|b)/d'); print(p.hostname, p.pathname); const q = new URLPattern('https://\\\\{a/b'); print(q.hostname, q.pathname);"}
+    chromium {"printed":["(a|b) /d","\\{a /b"]}
+    firefox {"printed":["(a|b) /d","\\{a /b"]}
+    webkit {"printed":["(a|b) /d","\\{a /b"]}
+is-a-group-close
+  {"html":"","script":"const p = new URLPattern('https://a/{b\\\\?c}?d'); print(p.pathname, p.search); const q = new URLPattern('https://a/{b}c?d'); print(q.pathname, q.search);"}
+    chromium {"printed":["/{b%3Fc}?d *","/bc d"]}
+    firefox {"printed":["/{b%3Fc}?d *","/bc d"]}
+    webkit {"printed":["/{b%3Fc}?d *","/bc d"]}
+  {"html":"","script":"try { new URLPattern('https://a/}b'); } catch (e) { print(e.name); } const p = new URLPattern('https://a/\\\\}b'); print(p.pathname);"}
+    chromium {"printed":["TypeError","/%7Db"]}
+    firefox {"printed":["TypeError","/%7Db"]}
+    webkit {"printed":["TypeError","/%7Db"]}
+is-an-ipv6-open
+  {"html":"","script":"const p = new URLPattern('https://[\\\\:\\\\:1]/a'); print(p.hostname, p.pathname); try { const q = new URLPattern('https://{[}\\\\:\\\\:1]/a'); print(q.hostname, q.port); } catch (e) { print(e.name); }"}
+    chromium {"printed":["[\\:\\:1] /a","TypeError"]}
+    firefox {"printed":["[\\:\\:1] /a","TypeError"]}
+    webkit {"printed":["[\\:\\:1] /a","TypeError"]}
+  {"html":"","script":"const p = new URLPattern('https://[a:b]/c'); print(p.hostname, p.port);"}
+    chromium {"printed":["[a:b] "]}
+    firefox {"printed":["[a:b] "]}
+    webkit {"printed":["[a:b] "]}
+is-an-ipv6-close
+  {"html":"","script":"const p = new URLPattern('https://[\\\\:\\\\:1]:8/a'); print(p.hostname, p.port); try { const q = new URLPattern('https://[\\\\:\\\\:1:8/a'); print(q.hostname, q.port); } catch (e) { print(e.name); }"}
+    chromium {"printed":["[\\:\\:1] 8","TypeError"]}
+    firefox {"printed":["[\\:\\:1] 8","TypeError"]}
+    webkit {"printed":["[\\:\\:1] 8","TypeError"]}
+  {"html":"","script":"const p = new URLPattern('https://[:a]:80/b'); print(p.hostname, p.port, p.pathname);"}
+    chromium {"printed":["[:a] 80 /b"]}
+    firefox {"printed":["[:a] 80 /b"]}
+    webkit {"printed":["[:a] 80 /b"]}
+make-a-component-string
+  {"html":"","script":"const p = new URLPattern('https://\\u{1F600}.b/c'); print(p.hostname, p.pathname); const q = new URLPattern('https://a/\\u{1F600}?b'); print(q.pathname, q.search);"}
+    chromium {"printed":["xn--e28h.b /c","/%F0%9F%98%80 b"]}
+    firefox {"printed":["xn--e28h.b /c","/%F0%9F%98%80 b"]}
+    webkit {"printed":["xn--e28h.b /c","/%F0%9F%98%80 b"]}
+  {"html":"","script":"const p = new URLPattern('https://a/(b)c?d'); print(p.pathname, p.search); const q = new URLPattern('https://a/\\\\b?d'); print(q.pathname, q.search);"}
+    chromium {"printed":["/(b)c d","/b d"]}
+    firefox {"printed":["/(b)c d","/b d"]}
+    webkit {"printed":["/(b)c d","/b d"]}
+compute-protocol-matches-a-special-scheme-flag
+  {"html":"","script":"const p = new URLPattern('http{s}?\\\\:a/b'); print(JSON.stringify([p.hostname, p.pathname])); const q = new URLPattern('x{y}?\\\\:a/b'); print(JSON.stringify([q.hostname, q.pathname]));"}
+    chromium {"printed":["[\"a\",\"/b\"]","[\"\",\"a/b\"]"]}
+    firefox {"printed":["[\"a\",\"/b\"]","[\"\",\"a/b\"]"]}
+    webkit {"printed":["[\"a\",\"/b\"]","[\"\",\"a/b\"]"]}
+  {"html":"","script":"const p = new URLPattern('(data|javascript)\\\\:a'); print(JSON.stringify([p.hostname, p.pathname])); const q = new URLPattern('(https|javascript)\\\\:a'); print(JSON.stringify([q.hostname, q.pathname]));"}
+    chromium {"printed":["[\"\",\"a\"]","[\"a\",\"*\"]"]}
+    firefox {"printed":["[\"\",\"a\"]","[\"a\",\"*\"]"]}
+    webkit {"printed":["[\"\",\"a\"]","[\"a\",\"*\"]"]}
+tokenize
+  {"html":"","script":"const ok = (pathname) => { try { return new URLPattern({ pathname }).pathname; } catch (e) { return e.name; } }; print(ok('/a*'), ok('/a\\\\*'), ok('/a+'), ok('/{a}+'), ok('/{a}'), ok('/a\\\\'));"}
+    chromium {"printed":["/a* /a\\* TypeError /{a}+ /a TypeError"]}
+    firefox {"printed":["/a* /a\\* TypeError /{a}+ /a TypeError"]}
+    webkit {"printed":["/a* /a\\* TypeError /{a}+ /a TypeError"]}
+  {"html":"","script":"const ok = (pathname) => { try { return new URLPattern({ pathname }).pathname; } catch (e) { return e.name; } }; print(ok('/:'), ok('/:a'), ok('/:1'), ok('/:a1'), ok('/:é'), ok('/:\\u{1F600}'));"}
+    chromium {"printed":["TypeError /:a TypeError /:a1 /:é TypeError"]}
+    firefox {"printed":["TypeError /:a TypeError /:a1 /:é TypeError"]}
+    webkit {"printed":["TypeError /:a TypeError /:a1 /:é TypeError"]}
+  {"html":"","script":"const ok = (pathname) => { try { return new URLPattern({ pathname }).pathname; } catch (e) { return e.name; } }; print(ok('/()'), ok('/(a)'), ok('/(é)'), ok('/(?a)'), ok('/(a(b))'), ok('/(a(?:b))'), ok('/(a\\\\))'), ok('/(\\\\'));"}
+    chromium {"printed":["TypeError /(a) TypeError TypeError TypeError /(a(?:b)) /(a\\)) TypeError"]}
+    firefox {"printed":["TypeError /(a) TypeError TypeError TypeError /(a(?:b)) /(a\\)) TypeError"]}
+    webkit {"printed":["TypeError /(a) TypeError TypeError TypeError /(a(?:b)) /(a\\)) TypeError"]}
+  {"html":"","script":"const ok = (pathname) => { try { return new URLPattern({ pathname }).pathname; } catch (e) { return e.name; } }; print(ok('/(a\\\\é)'), ok('/(a('), ok('/((a)'), ok('/(a))'), ok('/([(?:])'));"}
+    chromium {"printed":["TypeError TypeError TypeError /(a)\\) TypeError"]}
+    firefox {"printed":["TypeError TypeError TypeError /(a)\\) TypeError"]}
+    webkit {"printed":["TypeError TypeError TypeError /(a)\\) TypeError"]}
+get-the-next-code-point
+  {"html":"","script":"print(new URLPattern({ pathname: '/:\\u{20BB7}' }).exec({ pathname: '/a' })?.pathname.groups['\\u{20BB7}']); print(new URLPattern({ pathname: '/\\\\\\u{1F600}' }).pathname);"}
+    chromium {"printed":["a","/%F0%9F%98%80"]}
+    firefox {"printed":["a","/%F0%9F%98%80"]}
+    webkit {"printed":["a","/%F0%9F%98%80"]}
+  {"html":"","script":"const r = new URLPattern({ pathname: '/:a\\u{1F600}' }).exec({ pathname: '/b\\u{1F600}' }); print(JSON.stringify(r.pathname));"}
+    chromium {"printed":["{\"groups\":{\"a\":\"b\"},\"input\":\"/b%F0%9F%98%80\"}"]}
+    firefox {"printed":["{\"groups\":{\"a\":\"b\"},\"input\":\"/b%F0%9F%98%80\"}"]}
+    webkit {"printed":["{\"groups\":{\"a\":\"b\"},\"input\":\"/b%F0%9F%98%80\"}"]}
+seek-and-get-the-next-code-point
+  {"html":"","script":"const r = new URLPattern({ pathname: '/:a-:b.:c' }).exec({ pathname: '/1-2.3' }); print(JSON.stringify(r.pathname.groups));"}
+    text {"printed":["{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"}"]}
+    chromium {"printed":["{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"}"]}
+    firefox {"printed":["{\"b\":\"2\",\"a\":\"1\",\"c\":\"3\"}"]}
+    webkit {"printed":["{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"}"]}
+  {"html":"","script":"const r = new URLPattern({ pathname: '/:a(\\\\d+):b' }).exec({ pathname: '/12x' }); print(JSON.stringify(r?.pathname.groups));"}
+    text {"printed":["{\"a\":\"12\",\"b\":\"x\"}"]}
+    chromium {"printed":["{\"a\":\"12\",\"b\":\"x\"}"]}
+    firefox {"printed":["{\"b\":\"x\",\"a\":\"12\"}"]}
+    webkit {"printed":["{\"a\":\"12\",\"b\":\"x\"}"]}
+add-a-token
+  {"html":"","script":"print(new URLPattern({ pathname: '/\\\\:a' }).pathname, new URLPattern({ pathname: '/\\\\:a' }).test({ pathname: '/:a' }));"}
+    chromium {"printed":["/\\:a true"]}
+    firefox {"printed":["/\\:a true"]}
+    webkit {"printed":["/\\:a true"]}
+  {"html":"","script":"const r = new URLPattern({ pathname: '/(a|b)' }).exec({ pathname: '/b' }); print(JSON.stringify(r.pathname.groups)); print(new URLPattern({ pathname: '/(a|b)' }).test({ pathname: '/(a|b)' }));"}
+    chromium {"printed":["{\"0\":\"b\"}","false"]}
+    firefox {"printed":["{\"0\":\"b\"}","false"]}
+    webkit {"printed":["{\"0\":\"b\"}","false"]}
+add-a-token-with-default-length
+  {"html":"","script":"const r = new URLPattern({ pathname: '/:abc' }).exec({ pathname: '/d' }); print(Object.keys(r.pathname.groups).join());"}
+    chromium {"printed":["abc"]}
+    firefox {"printed":["abc"]}
+    webkit {"printed":["abc"]}
+  {"html":"","script":"print(new URLPattern({ pathname: '/\\\\*' }).test({ pathname: '/*' }), new URLPattern({ pathname: '/\\\\*' }).test({ pathname: '/a' }));"}
+    chromium {"printed":["true false"]}
+    firefox {"printed":["true false"]}
+    webkit {"printed":["true false"]}
+add-a-token-with-default-position-and-length
+  {"html":"","script":"print(new URLPattern({ pathname: '/{a}?' }).test({ pathname: '/' }), new URLPattern({ pathname: '/{a}?' }).test({ pathname: '/a' }), new URLPattern({ pathname: '/{a}?' }).test({ pathname: '/aa' }));"}
+    chromium {"printed":["true true false"]}
+    firefox {"printed":["true true false"]}
+    webkit {"printed":["true true false"]}
+  {"html":"","script":"print(new URLPattern({ pathname: '/{a}+' }).test({ pathname: '/' }), new URLPattern({ pathname: '/{a}+' }).test({ pathname: '/aa' }), new URLPattern({ pathname: '/{a}*' }).test({ pathname: '/' }));"}
+    chromium {"printed":["false true true"]}
+    firefox {"printed":["false true true"]}
+    webkit {"printed":["false true true"]}
+process-a-tokenizing-error
+  {"html":"","script":"const p = new URLPattern('https://a:/b'); print(JSON.stringify([p.hostname, p.port, p.pathname])); try { new URLPattern({ hostname: 'a:' }); print('made'); } catch (e) { print(e.name); }"}
+    chromium {"printed":["[\"a\",\"\",\"/b\"]","TypeError"]}
+    firefox {"printed":["[\"a\",\"\",\"/b\"]","TypeError"]}
+    webkit {"printed":["[\"a\",\"\",\"/b\"]","TypeError"]}
+  {"html":"","script":"try { new URLPattern({ pathname: '/a\\\\' }); } catch (e) { print(e.name); } try { new URLPattern('https://a/b\\\\'); } catch (e) { print(e.name); }"}
+    chromium {"printed":["TypeError","TypeError"]}
+    firefox {"printed":["TypeError","TypeError"]}
+    webkit {"printed":["TypeError","TypeError"]}
+is-a-valid-name-code-point
+  {"html":"","script":"const names = (pathname) => { try { return Object.keys(new URLPattern({ pathname }).exec({ pathname: '/x' })?.pathname.groups ?? { none: 0 }).join(); } catch (e) { return e.name; } }; print(names('/:$'), names('/:_'), names('/:a$'), names('/:a_1'), names('/:\\u00AA'), names('/:\\u2118'));"}
+    chromium {"printed":["$ _ a$ a_1 ª ℘"]}
+    firefox {"printed":["$ _ a$ a_1 ª ℘"]}
+    webkit {"printed":["$ _ a$ a_1 ª ℘"]}
+  {"html":"","script":"const names = (pathname) => { try { return Object.keys(new URLPattern({ pathname }).exec({ pathname: '/x' })?.pathname.groups ?? { none: 0 }).join(); } catch (e) { return e.name; } }; print(names('/:-'), names('/:\\u0301'), names('/:\\u200C'), names('/:a\\u0301').length, names('/:\\u00B7'));"}
+    chromium {"printed":["TypeError TypeError TypeError 2 TypeError"]}
+    firefox {"printed":["TypeError TypeError TypeError 2 TypeError"]}
+    webkit {"printed":["TypeError TypeError TypeError 2 TypeError"]}
+parse-a-pattern-string
+  {"html":"","script":"const s = (pathname) => new URLPattern({ pathname }).pathname; print(s('/a/:b'), s('/a{/:b}'), s('/a{/:b}?'), s('/a/:b?'), s('/a{/b}?'), s('{/a}/b'));"}
+    chromium {"printed":["/a/:b /a/:b /a/:b? /a/:b? /a{/b}? /a/b"]}
+    firefox {"printed":["/a/:b /a/:b /a/:b? /a/:b? /a{/b}? /a/b"]}
+    webkit {"printed":["/a/:b /a/:b /a/:b? /a/:b? /a{/b}? /a/b"]}
+  {"html":"","script":"const s = (pathname) => { try { return new URLPattern({ pathname }).pathname; } catch (e) { return e.name; } }; print(s('/{a{b}}'), s('/{a*b}'), s('/{a*b:c}'), s('/a}'), s('/{'), s('/{}'));"}
+    chromium {"printed":["TypeError /{a*b} TypeError TypeError TypeError /"]}
+    firefox {"printed":["TypeError /{a*b} TypeError TypeError TypeError /"]}
+    webkit {"printed":["TypeError /{a*b} TypeError TypeError TypeError /"]}
+  {"html":"","script":"const s = (pathname) => new URLPattern({ pathname }).pathname; print(s('/\\\\a\\\\b'), s('/a\\\\/b'), s('/{a}b'), s('/{:a}b'), s('/{:a}\\\\b'));"}
+    chromium {"printed":["/ab /a/b /ab /{:a}b /{:a}b"]}
+    firefox {"printed":["/ab /a/b /ab /{:a}b /{:a}b"]}
+    webkit {"printed":["/ab /a/b /ab /{:a}b /{:a}b"]}
+generate-a-segment-wildcard-regexp
+  {"html":"","script":"print(new URLPattern({ pathname: '/:a' }).test({ pathname: '/b/c' }), new URLPattern({ hostname: ':a' }).test({ hostname: 'b.c' }), new URLPattern({ search: ':a' }).test({ search: 'b/c.d' }), new URLPattern({ search: ':a' }).test({ search: '' }));"}
+    chromium {"printed":["false false true false"]}
+    firefox {"printed":["false false true false"]}
+    webkit {"printed":["false false true false"]}
+  {"html":"","script":"print(new URLPattern({ pathname: '/([^\\\\/]+?)' }).pathname, new URLPattern({ hostname: '([^\\\\.]+?)' }).hostname, new URLPattern({ search: '([^]+?)' }).search);"}
+    chromium {"printed":["/([^\\/]+?) ([^\\.]+?) ([^]+?)"]}
+    firefox {"printed":["/([^\\/]+?) ([^\\.]+?) ([^]+?)"]}
+    webkit {"printed":["/([^\\/]+?) ([^\\.]+?) ([^]+?)"]}
+try-to-consume-a-token
+  {"html":"","script":"print(new URLPattern({ pathname: '/:a:b' }).pathname, JSON.stringify(new URLPattern({ pathname: '/:a:b' }).exec({ pathname: '/xyz' }).pathname.groups));"}
+    text {"printed":["/:a:b {\"a\":\"x\",\"b\":\"yz\"}"]}
+    chromium {"printed":["/:a:b {\"a\":\"x\",\"b\":\"yz\"}"]}
+    firefox {"printed":["/:a:b {\"b\":\"yz\",\"a\":\"x\"}"]}
+    webkit {"printed":["/:a:b {\"a\":\"x\",\"b\":\"yz\"}"]}
+  {"html":"","script":"print(new URLPattern({ pathname: '/*:a' }).pathname, JSON.stringify(new URLPattern({ pathname: '/*:a' }).exec({ pathname: '/xyz' }).pathname.groups));"}
+    chromium {"printed":["/*:a {\"0\":\"xy\",\"a\":\"z\"}"]}
+    firefox {"printed":["/*:a {\"0\":\"xy\",\"a\":\"z\"}"]}
+    webkit {"printed":["/*:a {\"0\":\"xy\",\"a\":\"z\"}"]}
+try-to-consume-a-modifier-token
+  {"html":"","script":"print(new URLPattern({ pathname: '/:a?' }).pathname, new URLPattern({ pathname: '/:a+' }).pathname, new URLPattern({ pathname: '/:a*' }).pathname, new URLPattern({ pathname: '/**' }).pathname);"}
+    chromium {"printed":["/:a? /:a+ /:a* /**"]}
+    firefox {"printed":["/:a? /:a+ /:a* /**"]}
+    webkit {"printed":["/:a? /:a+ /:a* /**"]}
+  {"html":"","script":"try { new URLPattern({ pathname: '/:a??' }); } catch (e) { print(e.name); } print(new URLPattern({ pathname: '/:a**' }).pathname);"}
+    chromium {"printed":["TypeError","/:a**"]}
+    firefox {"printed":["TypeError","/:a**"]}
+    webkit {"printed":["TypeError","/:a**"]}
+try-to-consume-a-regexp-or-wildcard-token
+  {"html":"","script":"print(new URLPattern({ pathname: '/:a(b)' }).pathname, new URLPattern({ pathname: '/:a*' }).test({ pathname: '/b/c' }), new URLPattern({ pathname: '/(b)' }).pathname, new URLPattern({ pathname: '/*' }).test({ pathname: '/b/c' }));"}
+    chromium {"printed":["/:a(b) true /(b) true"]}
+    firefox {"printed":["/:a(b) true /(b) true"]}
+    webkit {"printed":["/:a(b) true /(b) true"]}
+  {"html":"","script":"print(JSON.stringify(new URLPattern({ pathname: '/(b)(c)*' }).exec({ pathname: '/bcc' }).pathname.groups)); print(JSON.stringify(new URLPattern({ pathname: '/(b)*' }).exec({ pathname: '/b/b' })?.pathname.groups));"}
+    chromium {"printed":["{\"0\":\"b\",\"1\":\"cc\"}","{\"0\":\"b/b\"}"]}
+    firefox {"printed":["{\"0\":\"b\",\"1\":\"cc\"}","{\"0\":\"b/b\"}"]}
+    webkit {"printed":["{\"0\":\"b\",\"1\":\"cc\"}","{\"0\":\"b/b\"}"]}
+consume-a-required-token
+  {"html":"","script":"try { new URLPattern({ pathname: '/{a' }); } catch (e) { print(e.name); } try { new URLPattern({ pathname: '/?' }); } catch (e) { print(e.name); } print(new URLPattern({ pathname: '/{a}' }).pathname);"}
+    chromium {"printed":["TypeError","TypeError","/a"]}
+    firefox {"printed":["TypeError","TypeError","/a"]}
+    webkit {"printed":["TypeError","TypeError","/a"]}
+  {"html":"","script":"try { new URLPattern({ pathname: '/{a(b)(c)}' }); } catch (e) { print(e.name); } print(new URLPattern({ pathname: '/{a(b)c}' }).pathname);"}
+    chromium {"printed":["TypeError","/{a(b)c}"]}
+    firefox {"printed":["TypeError","/{a(b)c}"]}
+    webkit {"printed":["TypeError","/{a(b)c}"]}
+consume-text
+  {"html":"","script":"print(new URLPattern({ pathname: '/{a\\\\:b:c\\\\*d}?' }).pathname); print(new URLPattern({ pathname: '/{a\\\\:b:c\\\\*d}?' }).test({ pathname: '/a:bx*d' }));"}
+    chromium {"printed":["/{a\\:b:c\\*d}?","true"]}
+    firefox {"printed":["/{a\\:b:c\\*d}?","true"]}
+    webkit {"printed":["/{a\\:b:c\\*d}?","true"]}
+  {"html":"","script":"print(new URLPattern({ pathname: '/{}?' }).pathname, new URLPattern({ pathname: '/{:a}?' }).pathname);"}
+    chromium {"printed":["/ /{:a}?"]}
+    firefox {"printed":["/ /{:a}?"]}
+    webkit {"printed":["/ /{:a}?"]}
+maybe-add-a-part-from-the-pending-fixed-value
+  {"html":"","script":"print(new URLPattern({ pathname: '/é{/ü}?' }).pathname, new URLPattern({ pathname: '/é{/ü}?' }).test({ pathname: '/é' }));"}
+    chromium {"printed":["/%C3%A9{/%C3%BC}? true"]}
+    firefox {"printed":["/%C3%A9{/%C3%BC}? true"]}
+    webkit {"printed":["/%C3%A9{/%C3%BC}? true"]}
+  {"html":"","script":"print(new URLPattern({ pathname: '/a{b}c' }).pathname); print(new URLPattern({ hostname: 'A{B}?C' }).hostname);"}
+    chromium {"printed":["/abc","a{b}?c"]}
+    firefox {"printed":["/abc","a{b}?c"]}
+    webkit {"printed":["/abc","a{b}?c"]}
+add-a-part
+  {"html":"","script":"const s = (pathname) => new URLPattern({ pathname }).pathname; print(s('/a{b}'), s('/a{b}?'), s('/a{b}+'), s('/a{}?'), s('/(.*)'), s('/(.*)?'), s('/:a(.*)'));"}
+    chromium {"printed":["/ab /a{b}? /a{b}+ /a /* /*? /:a(.*)"]}
+    firefox {"printed":["/ab /a{b}? /a{b}+ /a /* /*? /:a(.*)"]}
+    webkit {"printed":["/ab /a{b}? /a{b}+ /a /* /*? /:a(.*)"]}
+  {"html":"","script":"print(JSON.stringify(new URLPattern({ pathname: '/*/:a/(b)' }).exec({ pathname: '/x/y/b' }).pathname.groups)); try { new URLPattern({ pathname: '/:0' }); } catch (e) { print(e.name); } print(new URLPattern({ pathname: '/a-:b' }).pathname, new URLPattern({ pathname: '/a/{-:b}?' }).pathname);"}
+    chromium {"printed":["{\"0\":\"x\",\"1\":\"b\",\"a\":\"y\"}","TypeError","/a-:b /a/{-:b}?"]}
+    firefox {"printed":["{\"0\":\"x\",\"1\":\"b\",\"a\":\"y\"}","TypeError","/a-:b /a/{-:b}?"]}
+    webkit {"printed":["{\"0\":\"x\",\"1\":\"b\",\"a\":\"y\"}","TypeError","/a-:b /a/{-:b}?"]}
+is-a-duplicate-name
+  {"html":"","script":"try { new URLPattern({ pathname: '/:a/:a' }); } catch (e) { print(e.name); } print(new URLPattern({ pathname: '/:a/:b' }).pathname); print(new URLPattern({ pathname: '/:a', search: ':a' }).search);"}
+    chromium {"printed":["TypeError","/:a/:b",":a"]}
+    firefox {"printed":["TypeError","/:a/:b",":a"]}
+    webkit {"printed":["TypeError","/:a/:b",":a"]}
+  {"html":"","script":"try { new URLPattern({ pathname: '/:a(b)/:a' }); } catch (e) { print(e.name); } print(new URLPattern({ pathname: '/:a/:A' }).pathname);"}
+    chromium {"printed":["TypeError","/:a/:A"]}
+    firefox {"printed":["TypeError","/:a/:A"]}
+    webkit {"printed":["TypeError","/:a/:A"]}
+generate-a-regular-expression-and-name-list
+  {"html":"","script":"const g = (pathname, other) => JSON.stringify(new URLPattern({ pathname }).exec({ pathname: other })?.pathname.groups); print(g('/a{/:b}*', '/a/b/c/d'), g('/a{/:b}*', '/a'), g('/a{/:b}+', '/a'), g('/:a+', '/b/c'), g('/:a?', '/'));"}
+    chromium {"printed":["{\"b\":\"b/c/d\"} {} undefined {\"a\":\"b/c\"} undefined"]}
+    firefox {"printed":["{\"b\":\"b/c/d\"} {} undefined {\"a\":\"b/c\"} undefined"]}
+    webkit {"printed":["{\"b\":\"b/c/d\"} {} undefined {\"a\":\"b/c\"} undefined"]}
+  {"html":"","script":"const g = (pathname, other) => JSON.stringify(new URLPattern({ pathname }).exec({ pathname: other })?.pathname.groups); print(g('{/a:b.c}+', '/a1.c/a2.c'), g('{a}+(b)', 'aab'), g('/(a)+', '/a/a'), g('{(a)}+', 'aa'), g('/a|b', '/a'));"}
+    chromium {"printed":["{\"b\":\"1.c/a2\"} {\"0\":\"b\"} {\"0\":\"a/a\"} {\"0\":\"aa\"} undefined"]}
+    firefox {"printed":["{\"b\":\"1.c/a2\"} {\"0\":\"b\"} {\"0\":\"a/a\"} {\"0\":\"aa\"} undefined"]}
+    webkit {"printed":["{\"b\":\"1.c/a2\"} {\"0\":\"b\"} {\"0\":\"a/a\"} {\"0\":\"aa\"} undefined"]}
+escape-a-regexp-string
+  {"html":"","script":"const t = (pathname, other) => new URLPattern({ pathname }).test({ pathname: other }); print(t('/a.b', '/a.b'), t('/a.b', '/axb'), t('/a$', '/a$'), t('/a|b', '/a'), t('/a|b', '/a|b'), t('/[a]', '/a'), t('/a-b', '/a-b'));"}
+    chromium {"printed":["true false true false true false true"]}
+    firefox {"printed":["true false true false true false true"]}
+    webkit {"printed":["true false true false true false true"]}
+  {"html":"","script":"const t = (search, other) => new URLPattern({ search }).test({ search: other }); print(t('a.b', 'axb'), t('\\\\(a\\\\)', '(a)'), t('a\\\\*', 'a*'), t('a\\\\*', 'aa'), t('\\\\\\\\', '\\\\'), t('a^', 'a^'));"}
+    chromium {"printed":["false true true false true true"]}
+    firefox {"printed":["false true true false true true"]}
+    webkit {"printed":["false true true false true true"]}
+generate-a-pattern-string
+  {"html":"","script":"const s = (pathname) => new URLPattern({ pathname }).pathname; print(s('/{:a}/b'), s('/{:a}b'), s('/:a{b}'), s('{/:a}b'), s('/{a:b}c'), s('{/:a.}?'), s('/{:a}-b'));"}
+    chromium {"printed":["/{:a}/b /{:a}b {/:a}b {/:a}b /{a:b}c {/:a.}? /{:a}-b"]}
+    firefox {"printed":["/{:a}/b /{:a}b {/:a}b {/:a}b /{a:b}c {/:a.}? /{:a}-b"]}
+    webkit {"printed":["/{:a}/b /{:a}b {/:a}b {/:a}b /{a:b}c {/:a.}? /{:a}-b"]}
+  {"html":"","script":"const s = (pathname) => new URLPattern({ pathname }).pathname; print(s('/(.*)'), s('/{*}'), s('a(.*)'), s('a{*}'), s('{a}(.*)'), s('/*{*}'), s('{a}*'), s('/*/*'), s('(a)(.*)'), s('{a}?(.*)'));"}
+    chromium {"printed":["/* /{*} a* a* a* /*(.*) {a}* /*/* (a)(.*) {a}?*"]}
+    firefox {"printed":["/* /{*} a* a* a* /*(.*) {a}* /*/* (a)(.*) {a}?*"]}
+    webkit {"printed":["/* /{*} a* a* a* /*(.*) {a}* /*/* (a)(.*) {a}?*"]}
+  {"html":"","script":"const s = (pathname) => new URLPattern({ pathname }).pathname; print(s('{/}:a'), s('/{/:a}'), s('\\\\/:a'), s('{\\\\/}:a'), s('/{:a}(b)'), s('/:a(b)'), s('{:a}{1}'), s('{:a}{-}'));"}
+    chromium {"printed":["/{:a} //:a /{:a} /{:a} /{:a}(b) /:a(b) {:a}1 :a-"]}
+    firefox {"printed":["/{:a} //:a /{:a} /{:a} /{:a}(b) /:a(b) {:a}1 :a-"]}
+    webkit {"printed":["/{:a} //:a /{:a} /{:a} /{:a}(b) /:a(b) {:a}1 :a-"]}
+escape-a-pattern-string
+  {"html":"","script":"print(new URLPattern({ pathname: '/\\\\+\\\\*\\\\?\\\\:\\\\{\\\\}\\\\(\\\\)' }).pathname); print(new URLPattern({ pathname: '/a', baseURL: 'https://a.b/?c=*#d+e' }).search, new URLPattern({ baseURL: 'https://a.b/c?d=*' }).search);"}
+    chromium {"printed":["/\\+\\*%3F\\:%7B%7D\\(\\)","* d=\\*"]}
+    firefox {"printed":["/\\+\\*%3F\\:%7B%7D\\(\\)","* d=\\*"]}
+    webkit {"printed":["/\\+\\*%3F\\:%7B%7D\\(\\)","* d=\\*"]}
+  {"html":"","script":"print(new URLPattern({ search: 'c', baseURL: 'https://a.b/(d)/:e' }).pathname); print(new URLPattern({ pathname: '/a.b-c' }).pathname);"}
+    chromium {"printed":["/\\(d\\)/\\:e","/a.b-c"]}
+    firefox {"printed":["/\\(d\\)/\\:e","/a.b-c"]}
+    webkit {"printed":["/\\(d\\)/\\:e","/a.b-c"]}
+convert-a-modifier-to-a-string
+  {"html":"","script":"const s = (pathname) => new URLPattern({ pathname }).pathname; print(s('/{a}?'), s('/{a}+'), s('/{a}*'), s('/{a}'), s('/(b)?'), s('/(b)+'), s('/(b)*'));"}
+    chromium {"printed":["/{a}? /{a}+ /{a}* /a /(b)? /(b)+ /(b)*"]}
+    firefox {"printed":["/{a}? /{a}+ /{a}* /a /(b)? /(b)+ /(b)*"]}
+    webkit {"printed":["/{a}? /{a}+ /{a}* /a /(b)? /(b)+ /(b)*"]}
+  {"html":"","script":"const s = (pathname) => new URLPattern({ pathname }).pathname; print(s('/*?'), s('/*+'), s('/**'), s('/:a?'), s('/:a(b)+'));"}
+    chromium {"printed":["/*? /*+ /** /:a? /:a(b)+"]}
+    firefox {"printed":["/*? /*+ /** /:a? /:a(b)+"]}
+    webkit {"printed":["/*? /*+ /** /:a? /:a(b)+"]}
+canonicalize-a-protocol
+  {"html":"","script":"const s = (protocol) => { try { return new URLPattern({ protocol }).protocol; } catch (e) { return e.name; } }; print(s('HTTPS'), s('a\\\\+b.c-d'), s('a+b'), s('café'), s('1a'), s('a b'), s('http\\\\://'));"}
+    chromium {"printed":["https a\\+b.c-d TypeError TypeError TypeError TypeError TypeError"]}
+    firefox {"printed":["https a\\+b.c-d TypeError TypeError TypeError TypeError TypeError"]}
+    webkit {"printed":["https a\\+b.c-d TypeError TypeError TypeError TypeError TypeError"]}
+  {"html":"","script":"const p = new URLPattern({ protocol: 'https' }); print(p.test({ protocol: 'HTTPS:' }), p.test({ protocol: 'https' }), p.test({ protocol: 'http' }), p.test({ protocol: 'é' }));"}
+    chromium {"printed":["true true false false"]}
+    firefox {"printed":["true true false false"]}
+    webkit {"printed":["true true false false"]}
+canonicalize-a-username
+  {"html":"","script":"print(new URLPattern({ username: 'é/@' }).username, new URLPattern({ username: 'a%zz' }).username); print(new URLPattern({ username: 'a b' }).test({ username: 'a b' }), new URLPattern({ username: 'a b' }).test({ username: 'a%20b' }));"}
+    chromium {"printed":["%C3%A9%2F%40 a%zz","true true"]}
+    firefox {"printed":["%C3%A9%2F%40 a%zz","true true"]}
+    webkit {"printed":["%C3%A9%2F%40 a%zz","true true"]}
+  {"html":"","script":"print(new URLPattern({ username: '' }).test('https://a.b/'), new URLPattern({ username: '' }).test('https://c@a.b/'));"}
+    chromium {"printed":["true false"]}
+    firefox {"printed":["true false"]}
+    webkit {"printed":["true false"]}
+canonicalize-a-password
+  {"html":"","script":"print(new URLPattern({ password: 'é/@' }).password, new URLPattern({ password: 'a%zz' }).password); print(new URLPattern({ password: 'a b' }).test('https://c:a b@d.e/'));"}
+    text {"printed":["%C3%A9%2F%40 a%zz","true"]}
+    chromium {"printed":["%C3%A9%2F%40 a%zz","true"]}
+    firefox {"printed":["%C3%A9%2F%40 a%zz","true"]}
+    webkit {"printed":["%C3%A9%2F%40 a%zz","false"]}
+  {"html":"","script":"print(new URLPattern({ password: '' }).test('https://a@a.b/'), new URLPattern({ password: '' }).test('https://a:b@a.b/'));"}
+    chromium {"printed":["true false"]}
+    firefox {"printed":["true false"]}
+    webkit {"printed":["true false"]}
+canonicalize-a-hostname
+  {"html":"","script":"const s = (hostname) => { try { return new URLPattern({ hostname }).hostname; } catch (e) { return e.name; } }; print(s('A.B'), s('a%41'), s('a b'), s('a/b'), s('a#b'), s('a\\\\?b'), s('a@b'), s('faß.de'), s('xn--a'));"}
+    text {"printed":["a.b aa TypeError a a a TypeError xn--fa-hia.de xn--a"]}
+    chromium {"printed":["a.b aa TypeError a a a TypeError xn--fa-hia.de xn--a"]}
+    firefox {"printed":["a.b aa TypeError a a a TypeError xn--fa-hia.de TypeError"]}
+    webkit {"printed":["a.b aa TypeError a a a TypeError xn--fa-hia.de xn--a"]}
+  {"html":"","script":"const t = (hostname, other) => new URLPattern({ hostname }).test({ hostname: other }); print(t('bücher.de', 'xn--bcher-kva.de'), t('bücher.de', 'BÜCHER.de'), t('a.b', 'a_b'), t('127.1', '127.0.0.1'), t('a.b', 'a b'));"}
+    chromium {"printed":["true true false true false"]}
+    firefox {"printed":["true true false true false"]}
+    webkit {"printed":["true true false true false"]}
+canonicalize-an-ipv6-hostname
+  {"html":"","script":"const s = (hostname) => { try { return new URLPattern({ hostname }).hostname; } catch (e) { return e.name; } }; print(s('[\\\\:\\\\:AB]'), s('[\\\\:\\\\:xy]'), s('[0\\\\:0\\\\:\\\\:1]'), s('[\\\\:\\\\:g]'), s('[\\\\:\\\\:1.2.3.4]'));"}
+    chromium {"printed":["[\\:\\:ab] TypeError [0\\:0\\:\\:1] TypeError TypeError"]}
+    firefox {"printed":["[\\:\\:ab] TypeError [0\\:0\\:\\:1] TypeError TypeError"]}
+    webkit {"printed":["[\\:\\:ab] TypeError [0\\:0\\:\\:1] TypeError TypeError"]}
+  {"html":"","script":"const t = (hostname, other) => new URLPattern({ hostname }).test({ hostname: other }); print(t('[\\\\:\\\\:ab]', '[::AB]'), t('[\\\\:\\\\:1]', '[0::1]'), t('[0\\\\:\\\\:1]', '[0::1]'), t('[\\\\:\\\\::a]', '[::1]'));"}
+    chromium {"printed":["true true false true"]}
+    firefox {"printed":["true true false true"]}
+    webkit {"printed":["true true false true"]}
+canonicalize-a-port
+  {"html":"","script":"const s = (port) => { try { return JSON.stringify(new URLPattern({ port }).port); } catch (e) { return e.name; } }; print(s('80'), s('080'), s('65536'), s('65535'), s('80x'), s('x'), s('8 0'), s('80\\\\?'));"}
+    chromium {"printed":["\"80\" \"80\" TypeError \"65535\" \"80\" TypeError \"8\" \"80\""]}
+    firefox {"printed":["\"80\" \"80\" TypeError \"65535\" \"80\" TypeError \"8\" \"80\""]}
+    webkit {"printed":["\"80\" \"80\" TypeError \"65535\" \"80\" TypeError \"8\" \"80\""]}
+  {"html":"","script":"print(new URLPattern({ port: '80' }).test({ protocol: 'http', port: '80' }), new URLPattern({ port: '80' }).test({ protocol: 'https', port: '80' }), new URLPattern({ port: '80' }).test({ port: '80' }));"}
+    chromium {"printed":["false true true"]}
+    firefox {"printed":["false true true"]}
+    webkit {"printed":["false true true"]}
+canonicalize-a-pathname
+  {"html":"","script":"const s = (pathname) => { try { return new URLPattern({ pathname }).pathname; } catch (e) { return e.name; } }; print(JSON.stringify(['a/../b', '../b', '/../b', '.', '/.', 'é', '/%2e%2E/a', '/a%zz'].map(s)));"}
+    text {"printed":["[\"\",\"../b\",\"/b\",\".\",\"/\",\"%C3%A9\",\"/a\",\"/a%zz\"]"]}
+    chromium {"printed":["[\"TypeError\",\"../b\",\"/b\",\".\",\"/\",\"%C3%A9\",\"/a\",\"/a%zz\"]"]}
+    firefox {"printed":["[\"/b\",\"../b\",\"/b\",\".\",\"/\",\"%C3%A9\",\"/a\",\"/a%zz\"]"]}
+    webkit {"printed":["[\"\",\"../b\",\"/b\",\".\",\"/\",\"%C3%A9\",\"/a\",\"/a%zz\"]"]}
+  {"html":"","script":"const s = (pathname, protocol) => new URLPattern({ pathname, protocol }).pathname; print(s('/a\\\\\\\\b', 'https'), s('a:b', 'https'), s('/a\\\\?', 'https'), s('/a#b', 'https'));"}
+    chromium {"printed":["/a/b a:b /a%3F /a%23b"]}
+    firefox {"printed":["/a/b a:b /a%3F /a%23b"]}
+    webkit {"printed":["/a/b a:b /a%3F /a%23b"]}
+canonicalize-an-opaque-pathname
+  {"html":"","script":"const s = (pathname) => new URLPattern({ protocol: 'data', pathname }).pathname; print(s('a/../b'), s('/a/../b'), s('a b'), s('é'));"}
+    text {"printed":["a/../b /a/../b a b %C3%A9"]}
+    chromium {"printed":["a/../b /a/../b a b %C3%A9"]}
+    firefox {"printed":["a/../b /b a b %C3%A9"]}
+    webkit {"printed":["a/../b /b a b %C3%A9"]}
+  {"html":"","script":"const s = (pathname) => new URLPattern({ protocol: 'data', pathname }).pathname; print(s('a\\\\?b'), s('a#b'), s('a%zz'));"}
+    text {"printed":["a a a%zz"]}
+    chromium {"printed":["a\\?b a#b a%zz"]}
+    firefox {"printed":["a\\?b a#b a%zz"]}
+    webkit {"printed":["a a a%zz"]}
+  {"html":"","script":"print(new URLPattern({ protocol: 'data', pathname: 'a b' }).test('data:a b'), new URLPattern({ protocol: 'data', pathname: '/a' }).test('data:/b/../a'));"}
+    chromium {"printed":["true true"]}
+    firefox {"printed":["true true"]}
+    webkit {"printed":["true true"]}
+canonicalize-a-search
+  {"html":"","script":"const s = (search) => new URLPattern({ search }).search; print(s('a b'), s('é'), s('a#b'), s('a\\\\\\\"b'), s('a\\'b'), s('%zz'));"}
+    text {"printed":["a%20b %C3%A9 a%23b a%22b a%27b %zz"]}
+    chromium {"printed":["a%20b %C3%A9 a%23b a%22b a%27b %zz"]}
+    firefox {"printed":["a%20b %C3%A9 a%23b a%22b a%27b %zz"]}
+    webkit {"printed":["a%20b %C3%A9 a a%22b a%27b %zz"]}
+  {"html":"","script":"print(new URLPattern({ search: 'a b' }).test('https://a.b/?a b'), new URLPattern({ search: 'a b' }).test('https://a.b/?a+b'));"}
+    chromium {"printed":["true false"]}
+    firefox {"printed":["true false"]}
+    webkit {"printed":["true false"]}
+canonicalize-a-hash
+  {"html":"","script":"const s = (hash) => new URLPattern({ hash }).hash; print(s('a b'), s('é'), s('a`b'), s('a#b'), s('%zz'));"}
+    chromium {"printed":["a%20b %C3%A9 a%60b a#b %zz"]}
+    firefox {"printed":["a%20b %C3%A9 a%60b a#b %zz"]}
+    webkit {"printed":["a%20b %C3%A9 a%60b a#b %zz"]}
+  {"html":"","script":"print(new URLPattern({ hash: 'a b' }).test('https://a.b/#a b'), new URLPattern({ hash: 'a b' }).test('https://a.b/#a'));"}
+    chromium {"printed":["true false"]}
+    firefox {"printed":["true false"]}
+    webkit {"printed":["true false"]}
+process-a-urlpatterninit
+  {"html":"","script":"const p = new URLPattern({ search: 'c', baseURL: 'https://u:p@a.b:81/d?e#f' }); print(JSON.stringify([p.protocol, p.username, p.password, p.hostname, p.port, p.pathname, p.search, p.hash]));"}
+    chromium {"printed":["[\"https\",\"*\",\"*\",\"a.b\",\"81\",\"/d\",\"c\",\"*\"]"]}
+    firefox {"printed":["[\"https\",\"*\",\"*\",\"a.b\",\"81\",\"/d\",\"c\",\"*\"]"]}
+    webkit {"printed":["[\"https\",\"*\",\"*\",\"a.b\",\"81\",\"/d\",\"c\",\"*\"]"]}
+  {"html":"","script":"const p = new URLPattern({ protocol: 'http', baseURL: 'https://a.b:81/d?e#f' }); print(JSON.stringify([p.protocol, p.username, p.hostname, p.port, p.pathname, p.search, p.hash]));"}
+    chromium {"printed":["[\"http\",\"*\",\"*\",\"*\",\"*\",\"*\",\"*\"]"]}
+    firefox {"printed":["[\"http\",\"*\",\"*\",\"*\",\"*\",\"*\",\"*\"]"]}
+    webkit {"printed":["[\"http\",\"*\",\"*\",\"*\",\"*\",\"*\",\"*\"]"]}
+  {"html":"","script":"const p = new URLPattern({ pathname: 'x', baseURL: 'https://a.b/c/d' }); print(p.pathname); const q = new URLPattern({ pathname: 'x', baseURL: 'data:c' }); print(q.pathname); const r = new URLPattern({ pathname: 'x', baseURL: 'https://a.b' }); print(r.pathname);"}
+    chromium {"printed":["/c/x","x","/x"]}
+    firefox {"printed":["/c/x","x","/x"]}
+    webkit {"printed":["/c/x","x","/x"]}
+  {"html":"","script":"const r = new URLPattern().exec({ search: 'x', baseURL: 'https://u:p@a.b:81/c?d#e' }); print(JSON.stringify(['protocol', 'username', 'password', 'hostname', 'port', 'pathname', 'search', 'hash'].map((k) => r[k].input))); try { new URLPattern({ baseURL: 'x' }); } catch (e) { print(e.name); }"}
+    text {"printed":["[\"https\",\"u\",\"p\",\"a.b\",\"81\",\"/c\",\"x\",\"\"]","TypeError"]}
+    chromium {"printed":["[\"https\",\"u\",\"p\",\"a.b\",\"81\",\"/c\",\"x\",\"\"]","TypeError"]}
+    firefox {"printed":["[\"https\",\"u\",\"p\",\"a.b\",\"81\",\"/c\",\"x\",\"\"]"]}
+    webkit {"printed":["[\"https\",\"u\",\"p\",\"a.b\",\"81\",\"/c\",\"x\",\"\"]","TypeError"]}
+process-a-base-url-string
+  {"html":"","script":"const p = new URLPattern({ hash: 'x', baseURL: 'https://a.b/(c)*?d+e' }); print(p.pathname, p.search);"}
+    chromium {"printed":["/\\(c\\)\\* d\\+e"]}
+    firefox {"printed":["/\\(c\\)\\* d\\+e"]}
+    webkit {"printed":["/\\(c\\)\\* d\\+e"]}
+  {"html":"","script":"const r = new URLPattern().exec({ hash: 'x', baseURL: 'https://a.b/(c)*?d+e' }); print(r.pathname.input, r.search.input);"}
+    chromium {"printed":["/(c)* d+e"]}
+    firefox {"printed":["/(c)* d+e"]}
+    webkit {"printed":["/(c)* d+e"]}
+is-an-absolute-pathname
+  {"html":"","script":"const s = (pathname) => new URLPattern({ pathname, baseURL: 'https://a.b/c/d' }).pathname; print(s('/x'), s('\\\\/x'), s('{/x}'), s('{x}'), s('x'), s('\\\\x'), s(''), s('*'), s('(/x)'));"}
+    chromium {"printed":["/x /x /x /c/x /c/x /c/x /c/ /c/* /c/(/x)"]}
+    firefox {"printed":["/x /x /x /c/x /c/x /c/x /c/ /c/* /c/(/x)"]}
+    webkit {"printed":["/x /x /x /c/x /c/x /c/x /c/ /c/* /c/(/x)"]}
+  {"html":"","script":"const r = (pathname) => new URLPattern().exec({ pathname, baseURL: 'https://a.b/c/d' }).pathname.input; print(r('/x'), r('{/x}'), r('x'), JSON.stringify(r('')));"}
+    chromium {"printed":["/x /c/%7B/x%7D /c/x \"/c/\""]}
+    firefox {"printed":["/x /c/%7B/x%7D /c/x \"/c/\""]}
+    webkit {"printed":["/x /c/%7B/x%7D /c/x \"/c/\""]}
+process-protocol-for-init
+  {"html":"","script":"print(new URLPattern({ protocol: 'https:' }).protocol, new URLPattern({ protocol: 'http{s}?:' }).protocol); try { print(new URLPattern({ protocol: 'https::' }).protocol); } catch (e) { print(e.name); }"}
+    chromium {"printed":["https http{s}?","TypeError"]}
+    firefox {"printed":["https http{s}?","TypeError"]}
+    webkit {"printed":["https http{s}?","TypeError"]}
+  {"html":"","script":"const p = new URLPattern({ protocol: 'https' }); print(p.test({ protocol: 'https:' }), p.test({ protocol: 'https::' }), p.exec({ protocol: 'https:' }).protocol.input);"}
+    chromium {"printed":["true false https"]}
+    firefox {"printed":["true false https"]}
+    webkit {"printed":["true false https"]}
+process-username-for-init
+  {"html":"","script":"print(new URLPattern().exec({ username: 'a b' }).username.input, new URLPattern({ username: 'a b' }).username, new URLPattern({ username: ':a' }).test({ username: 'x y' }));"}
+    chromium {"printed":["a%20b a%20b true"]}
+    firefox {"printed":["a%20b a%20b true"]}
+    webkit {"printed":["a%20b a%20b true"]}
+  {"html":"","script":"print(JSON.stringify(new URLPattern().exec({ username: '' }).username.input), JSON.stringify(new URLPattern({ username: '' }).username));"}
+    chromium {"printed":["\"\" \"\""]}
+    firefox {"printed":["\"\" \"\""]}
+    webkit {"printed":["\"\" \"\""]}
+process-password-for-init
+  {"html":"","script":"print(new URLPattern().exec({ password: 'a:b' }).password.input, new URLPattern({ password: 'a\\\\:b' }).password);"}
+    chromium {"printed":["a%3Ab a%3Ab"]}
+    firefox {"printed":["a%3Ab a%3Ab"]}
+    webkit {"printed":["a%3Ab a%3Ab"]}
+  {"html":"","script":"print(JSON.stringify(new URLPattern().exec({ password: '' }).password.input), JSON.stringify(new URLPattern({ password: '' }).password));"}
+    chromium {"printed":["\"\" \"\""]}
+    firefox {"printed":["\"\" \"\""]}
+    webkit {"printed":["\"\" \"\""]}
+process-hostname-for-init
+  {"html":"","script":"print(new URLPattern().exec({ hostname: 'A.é' }).hostname.input, new URLPattern().exec({ hostname: 'a b' }), new URLPattern({ hostname: 'A.:b' }).hostname);"}
+    chromium {"printed":["a.xn--9ca null a.:b"]}
+    firefox {"printed":["a.xn--9ca null a.:b"]}
+    webkit {"printed":["a.xn--9ca null a.:b"]}
+  {"html":"","script":"print(new URLPattern().exec({ hostname: '[::AB]' })?.hostname.input, new URLPattern().exec({ hostname: '1.2' })?.hostname.input);"}
+    chromium {"printed":["[::ab] 1.0.0.2"]}
+    firefox {"printed":["[::ab] 1.0.0.2"]}
+    webkit {"printed":["[::ab] 1.0.0.2"]}
+process-port-for-init
+  {"html":"","script":"print(JSON.stringify(new URLPattern().exec({ protocol: 'https', port: '443' }).port.input), new URLPattern().exec({ protocol: 'https', port: '0444' }).port.input, new URLPattern().exec({ port: 'a' }));"}
+    chromium {"printed":["\"\" 444 null"]}
+    firefox {"printed":["\"\" 444 null"]}
+    webkit {"printed":["\"\" 444 null"]}
+  {"html":"","script":"print(new URLPattern({ protocol: 'https', port: '4:a' }).port, new URLPattern().exec({ port: '65536' }));"}
+    chromium {"printed":["4:a null"]}
+    firefox {"printed":["4:a null"]}
+    webkit {"printed":["4:a null"]}
+process-pathname-for-init
+  {"html":"","script":"const r = (init) => new URLPattern().exec(init)?.pathname.input ?? null; print(JSON.stringify([{ pathname: '/a/../b' }, { protocol: 'https', pathname: 'a/../b' }, { protocol: 'data', pathname: 'a/../b c' }, { protocol: 'data', pathname: 'é' }].map(r)));"}
+    text {"printed":["[\"/b\",\"\",\"a/../b c\",\"%C3%A9\"]"]}
+    chromium {"printed":["[\"/b\",null,\"a/../b c\",\"%C3%A9\"]"]}
+    firefox {"printed":["[\"/b\",\"/b\",\"a/../b c\",\"%C3%A9\"]"]}
+    webkit {"printed":["[\"/b\",\"\",\"a/../b c\",\"%C3%A9\"]"]}
+  {"html":"","script":"print(new URLPattern({ pathname: '/a/:b/../c' }).pathname, new URLPattern({ protocol: 'data', pathname: 'é:b' }).pathname);"}
+    chromium {"printed":["/a/:b/c %C3%A9:b"]}
+    firefox {"printed":["/a/:b/c %C3%A9:b"]}
+    webkit {"printed":["/a/:b/c %C3%A9:b"]}
+process-search-for-init
+  {"html":"","script":"print(new URLPattern({ search: '?a' }).search, new URLPattern({ search: '?\\\\?a' }).search, new URLPattern().exec({ search: '?a' }).search.input, new URLPattern().exec({ search: '??a' }).search.input);"}
+    text {"printed":["a \\?a a ?a"]}
+    chromium {"printed":["a a a a"]}
+    firefox {"printed":["a \\?a a ?a"]}
+    webkit {"printed":["a a a a"]}
+  {"html":"","script":"print(JSON.stringify(new URLPattern({ search: '?' }).search), new URLPattern().exec({ search: 'a b' }).search.input);"}
+    chromium {"printed":["\"\" a%20b"]}
+    firefox {"printed":["\"\" a%20b"]}
+    webkit {"printed":["\"\" a%20b"]}
+process-hash-for-init
+  {"html":"","script":"print(new URLPattern({ hash: '#a' }).hash, new URLPattern({ hash: '##a' }).hash, new URLPattern().exec({ hash: '#a' }).hash.input, new URLPattern().exec({ hash: '##a' }).hash.input);"}
+    text {"printed":["a #a a #a"]}
+    chromium {"printed":["a #a a #a"]}
+    firefox {"printed":["a #a a #a"]}
+    webkit {"printed":["a a a #a"]}
+  {"html":"","script":"print(JSON.stringify(new URLPattern({ hash: '#' }).hash), new URLPattern().exec({ hash: 'a b' }).hash.input);"}
+    chromium {"printed":["\"\" a%20b"]}
+    firefox {"printed":["\"\" a%20b"]}
+    webkit {"printed":["\"\" a%20b"]}
+build-a-urlpattern-object-from-a-web-idl-value none: no interface of a pinned text has a member of this type, so nothing calls it with a value of a program's
+build-a-url-pattern-from-a-web-idl-value none: no interface of a pinned text has a member of this type, so nothing calls it with a value of a program's
+build-a-url-pattern-from-an-infra-value none: speculation rules call it, and nobody sees the pattern that they match with
+build-a-url-pattern-from-an-http-structured-field-value none: the header `Use-As-Dictionary` of another text calls it, which is not pinned
