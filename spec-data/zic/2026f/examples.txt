@@ -238,6 +238,8 @@ FILES/47
     text {"found":[[-18000,0,"ET"],[-14400,1,"EDT"]]}
   {"ask":"source","at":[638935199,638935200],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 1 2:00w 1:00 D","Zone A/B -5:00 R E%sT"],"zone":"A/B"}
     text {"found":[[-18000,0,"ET"],[-18000,0,"ET"]]}
+  {"ask":"source","at":[638963999,638964000,638978399,638978400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 1 20:00w 1:00 S","Rule R 1990 only - Apr 1 14:00u 0 X","Zone A/B 10:00 R W%sT"],"zone":"A/B"}
+    text {"found":[[36000,0,"WT"],[39600,1,"WST"],[39600,1,"WST"],[36000,0,"WXT"]]}
 FILES/48
   {"ask":"source","at":[646790400],"lines":["Rule R 1980 only - Jan 1 0 0 -","Rule R 1990 only - Apr 1 0 0:30 S","Zone A/B 1:00 R W%sT"],"zone":"A/B"}
     text {"found":[[5400,1,"WST"]]}
