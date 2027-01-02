@@ -12814,7 +12814,7 @@ license = "W3C Document License"
 # Khronos's tests of WebGL. The WebGL pages at the same commit are the inputs `webgl1`, `webgl2` and `webgl-extensions`.
 [webgl-cts]
 title = "WebGL conformance tests"
-used-by = ["conformance shaders/glsl", "conformance webgl-cts"]
+used-by = ["conformance webgl-cts"]
 latest = { head = "https://github.com/KhronosGroup/WebGL" }
 
 [webgl-cts.versions.2026-12-23]

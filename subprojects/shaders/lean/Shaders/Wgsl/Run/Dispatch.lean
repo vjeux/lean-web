@@ -86,7 +86,7 @@ def sharedOf (stage : ShaderStage) (buffers : List (String × Buffer)) (handles 
       some (v.name, { kind := if v.access = .read then .constant else .storage, bytes := 2 * ((buffers.lookup v.name).map Array.size).getD 0 })
     | _ => none
   let bytes : Std.HashMap String SharedVariable := .ofList variables
-  { world := { types := stage.types, sizes := fun name => ((bytes[name]?).map (·.bytes)).getD 0, mostIterations, language := stage.language }
+  { world := { types := stage.types, sizes := fun name => ((bytes[name]?).map (·.bytes)).getD 0, mostIterations }
     variables := bytes
     handles := .ofList handles
     errors := (choices.overlaps.filter fun (a, b) => isMutable a || isMutable b).map fun (a, b) => .overlap a b

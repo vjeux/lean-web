@@ -266,39 +266,13 @@ def point (c : Corner) (vp : Viewport) (l : Latitude) (unclippedDepth : Bool) : 
     divisor := fun _ _ => some divisor
     interpolate := fun _ values _ _ => values.head? }
 
-/-- How OpenGL ES rasterizes a line, where WebGPU leaves it open. -/
-structure LineRule where
-  samples : Nat := 1
-deriving Repr, Inhabited
-
-/-- OpenGL ES 3.0, §3.5.1: whether a line from one place to another goes out of the diamond around the middle of a pixel. Both ends are moved by less than anything else can tell, which decides what lies on a border. -/
-def leavesDiamond (a b : Dyadic × Dyadic) (isWide : Bool) (x y : Dyadic) : Bool :=
-  let moved (p : Dyadic × Dyadic) : Dyadic × Dyadic := (p.1 - twoTo (-30), p.2 - twoTo (-60))
-  -- The way that the line mostly goes comes first.
-  let turned (p : Dyadic × Dyadic) : Dyadic × Dyadic := if isWide then p else (p.2, p.1)
-  let (p, q, c) := (turned (moved a), turned (moved b), turned (x, y))
-  let isInside (r : Dyadic × Dyadic) : Bool := abs (r.1 - c.1) + abs (r.2 - c.2) < twoTo (-1)
-  let length := q.1 - p.1
-  -- The point of the line that is nearest to the middle is beside it, or an end.
-  let isBeside : Bool := least p.1 q.1 ≤ c.1 ∧ c.1 ≤ greatest p.1 q.1 ∧ length ≠ 0
-  let isReached := if isBeside then abs ((p.2 - c.2) * length + (c.1 - p.1) * (q.2 - p.2)) < abs length * twoTo (-1) else isInside p || isInside q
-  isReached && !isInside q
-
-/-- §3.5.4: whether a sample is in the rectangle around a line that is one pixel wide. -/
-def isInRectangle (a b : Dyadic × Dyadic) (x y : Dyadic) : Bool :=
-  let (dx, dy) := (b.1 - a.1, b.2 - a.2)
-  let along := (x - a.1) * dx + (y - a.2) * dy
-  let beside := (x - a.1) * dy - (y - a.2) * dx
-  let length := dx * dx + dy * dy
-  0 ≤ along ∧ along < length ∧ beside * beside * 4 ≤ length
-
 /-- §23.2.5.2, a line: “The exact algorithm used for line rasterization is not defined, and may differ between implementations.” Taken are the pixels whose middle is not further than half a pixel from the line across the
 way that it mostly goes, as “using Bresenham's line algorithm”; of two whose middles are as near it is the upper or the left one, as those edges of a “1px-width rectangle around the line segment” would have it. Every
 pixel that has a part of a line that is up to two pixels wide can be another one. -/
-def line (a b : Corner) (vp : Viewport) (unclippedDepth : Bool) (rule : Option LineRule := none) : Option Shape := do
+def line (a b : Corner) (vp : Viewport) (unclippedDepth : Bool) : Option Shape := do
   -- The part of the line in the clip volume, from `first` to `last` of its way from `a` to `b`: “c.p = t × a.p + (1 − t) × b.p”.
   let sides (c : Corner) : List Dyadic :=
-    (if rule.isSome then [] else [c.w.value + c.x.value, c.w.value - c.x.value, c.w.value + c.y.value, c.w.value - c.y.value]) ++ (if unclippedDepth then [] else [c.z.value, c.w.value - c.z.value]) ++ c.distances.map (·.value)
+    [c.w.value + c.x.value, c.w.value - c.x.value, c.w.value + c.y.value, c.w.value - c.y.value] ++ (if unclippedDepth then [] else [c.z.value, c.w.value - c.z.value]) ++ c.distances.map (·.value)
   let (first, last) ← ((sides a).zip (sides b)).foldlM (init := ((0 : Dyadic), (1 : Dyadic))) fun (first, last) (u, v) =>
     if u < 0 ∧ v < 0 then none
     else if 0 ≤ u ∧ 0 ≤ v then some (first, last)
@@ -332,11 +306,7 @@ def line (a b : Corner) (vp : Viewport) (unclippedDepth : Bool) (rule : Option L
   let (y, y') := around [y0, y1]
   return {
     box := ((x, y), (x', y'))
-    covers := fun _ x y =>
-      let holds : Bool := match rule with
-        | none => ends x y 0 ∧ -half ≤ beside x y ∧ beside x y < half
-        | some r => if r.samples > 1 then isInRectangle (x0, y0) (x1, y1) x y else leavesDiamond (x0, y0) (x1, y1) isWide x y
-      { holds, isSure := !(ends x y 1 ∧ abs (beside x y) ≤ 1 + half) }
+    covers := fun _ x y => { holds := ends x y 0 ∧ -half ≤ beside x y ∧ beside x y < half, isSure := !(ends x y 1 ∧ abs (beside x y) ≤ 1 + half) }
     depth := fun x y => some (between depths.1 depths.2 (held (along x y)))
     divisor := fun x y => some (between divisors.1 divisors.2 (held (along x y)))
     interpolate := fun isLinear values x y => match values with

@@ -18,7 +18,6 @@ structure World where
   sizes : String → Nat
   /-- §9.4.3: more iterations of one loop than this are taken for “an unbounded number”. -/
   mostIterations : Nat := 1000000
-  language : Language := {}
 
 /-- How control flow goes on after a statement. -/
 inductive Flow where
@@ -212,14 +211,7 @@ def runBuiltin (w : World) (name : String) (template : List TemplateArgument) (t
         | _ => Run.stop name
       else if name.startsWith "subgroup" ∨ name.startsWith "quad" then return some (← Run.ask (.collective name values))
       else match result with
-        | some t => match w.language.call name t values with
-          | some v => return some (.value (← Run.ofEvaluated v))
-          | none =>
-            -- A texture or a sampler that is known by a number, as those of another language can be.
-            if name.startsWith "handle " then match values with
-              | [.scalar _ (.int n _ _)] => return some (.handle s!"{name.drop 7} {n}")
-              | _ => Run.stop name
-            else return some (.value (← Run.ofEvaluated (callBuiltin { isEarly := false, profile := w.types.features.profile } name t values)))
+        | some t => return some (.value (← Run.ofEvaluated (callBuiltin { isEarly := false, profile := w.types.features.profile } name t values)))
         | none => Run.stop s!"the function {name}"
 
 /-- A call, whose arguments are known. -/

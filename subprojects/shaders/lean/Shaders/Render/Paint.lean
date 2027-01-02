@@ -5,7 +5,7 @@ import Shaders.Render.Merge
 
 The last stages of `render` (WebGPU §23.2) for one primitive: “Rasterize.” “Process fragments.” “Write pixels.” A draw paints its primitives one after the other: “the order of primitives affects later stages, such as
 depth/stencil operations and pixel writes.” (§23.2.5) No shader sees what is written to an attachment of its own pass, and nothing of a fragment is needed when it is written, so a draw with a million of them keeps
-none. OpenGL ES has the same stages (`Shaders.Render.Gl`).
+none.
 -/
 
 namespace Shaders.Render

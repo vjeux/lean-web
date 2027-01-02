@@ -336,7 +336,6 @@ structure ShaderStage where
   /-- “(workgroup_size_x, workgroup_size_y, workgroup_size_z)” (§15.3). -/
   workgroupSize : Nat × Nat × Nat := (1, 1, 1)
   subgroupSize : Option Nat := none
-  language : Language := {}
 
 /-- What is wrong between the vertex and the fragment stage of a render pipeline: each input of the second has to be an output of the first with the same type and interpolation. -/
 def checkInterstage (vertex fragment : ShaderStage) : Option PipelineError :=

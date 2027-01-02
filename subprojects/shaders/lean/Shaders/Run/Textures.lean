@@ -294,7 +294,7 @@ def readDepthStencil (j : Json) : Except String DepthStencilState := do
     depthWrites := ← j.getD "depthWriteEnabled" Json.bool? false, depthCompare := ← j.getD "depthCompare" (oneOf Names.comparisons) .always
     front := ← readFace j "stencilFront", back := ← readFace j "stencilBack"
     readMask := ← j.getD "stencilReadMask" Json.nat? 0xFFFFFFFF, writeMask := ← j.getD "stencilWriteMask" Json.nat? 0xFFFFFFFF
-    bias := ((← j.getD "depthBias" Json.int? 0 : Int) : Dyadic), biasSlopeScale := ← j.getD "depthBiasSlopeScale" double? 0, biasClamp := ← j.getD "depthBiasClamp" double? 0 }
+    bias := ← j.getD "depthBias" Json.int? 0, biasSlopeScale := ← j.getD "depthBiasSlopeScale" double? 0, biasClamp := ← j.getD "depthBiasClamp" double? 0 }
 
 /-- `GPUVertexBufferLayout` (§10.3.7), without what is bound to its slot. -/
 def readVertexBuffer (j : Json) : Except String (Option VertexBuffer) := do match j with
