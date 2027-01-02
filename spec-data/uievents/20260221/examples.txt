@@ -1,0 +1,668 @@
+asked chromium 159.0.8154.112
+asked firefox 162.0.2
+asked webkit 2413
+# What the events of a user are, by the sentences of the text (spec 006 FR17). A page is asked with somebody before the browser: `crates/operations-tests/src/examples.rs` says what its script knows. Where a sentence says what comes out, `text` has it; where a program differs, docs/disagreements.md has its row.
+
+# A key that types, in a field: `keydown`, then `beforeinput` and `input`, then `keyup`.
+event-type-keydown/requirement-1
+  {"html":"<input id=i>","script":"i.focus(); heard('keydown', 'keyup'); await act(['down', 'a']); print(told()); await act(['up', 'a']); print(told());"}
+    text {"printed":["keydown i a","keyup i a"]}
+    chromium {"printed":["keydown i a","keyup i a"]}
+    firefox {"printed":["keydown i a","keyup i a"]}
+    webkit {"printed":["keydown i a","keyup i a"]}
+  {"html":"<input id=i>","script":"heard('keydown', 'keyup'); await act(['down', 'a']); print(told()); await act(['up', 'a']); print(told());"}
+    text {"printed":["keydown body a","keyup body a"]}
+    chromium {"printed":["keydown body a","keyup body a"]}
+    firefox {"printed":["keydown body a","keyup body a"]}
+    webkit {"printed":["keydown body a","keyup body a"]}
+event-type-keydown/requirement-2
+  {"html":"<input id=i>","script":"i.focus(); heard('keydown', 'beforeinput', 'input', 'keyup'); await act(['down', 'a'], ['up', 'a']); print(told()); print(i.value);"}
+    text {"printed":["keydown i a, beforeinput i insertText/a, input i insertText/a, keyup i a","a"]}
+    chromium {"printed":["keydown i a, beforeinput i insertText/a, input i insertText/a, keyup i a","a"]}
+    firefox {"printed":["keydown i a, beforeinput i insertText/a, input i insertText/a, keyup i a","a"]}
+    webkit {"printed":["keydown i a, beforeinput i insertText/a, input i insertText/a, keyup i a","a"]}
+  {"html":"<input id=i>","script":"i.focus(); heard('keydown', 'beforeinput', 'input', 'keyup'); await act(['down', 'F2'], ['up', 'F2']); print(told()); print(i.value);"}
+    text {"printed":["keydown i F2, keyup i F2",""]}
+    chromium {"printed":["keydown i F2, keyup i F2",""]}
+    firefox {"printed":["keydown i F2, keyup i F2",""]}
+    webkit {"printed":["keydown i F2, keyup i F2",""]}
+event-type-keydown/requirement-4
+  {"html":"<input id=p><input id=q>","script":"p.focus(); heard('keydown', 'blur', 'focus', 'keyup'); await act(['down', 'Tab'], ['up', 'Tab']); print(told()); print(document.activeElement.id);"}
+    text {"printed":["keydown p Tab, blur p, focus q, keyup q Tab","q"]}
+    chromium {"printed":["keydown p Tab, blur p, focus q, keyup q Tab","q"]}
+    firefox {"printed":["keydown p Tab, blur p, focus q, keyup q Tab","q"]}
+    webkit {"printed":["keydown p Tab, blur p, focus q, keyup q Tab","q"]}
+  {"html":"<input id=p><input id=q>","script":"p.focus(); p.addEventListener('keydown', (e) => e.preventDefault()); heard('keydown', 'blur', 'focus', 'keyup'); await act(['down', 'Tab'], ['up', 'Tab']); print(told()); print(document.activeElement.id);"}
+    text {"printed":["keydown p Tab, keyup p Tab","p"]}
+    chromium {"printed":["keydown p Tab, keyup p Tab","p"]}
+    firefox {"printed":["keydown p Tab, keyup p Tab","p"]}
+    webkit {"printed":["keydown p Tab, keyup p Tab","p"]}
+event-type-keydown/requirement-5
+  {"html":"<button id=b>x</button>","script":"b.focus(); heard('click'); await act(['down', 'Enter'], ['up', 'Enter']); print(told()); await act(['down', ' '], ['up', ' ']); print(told());"}
+    text {"printed":["click b","click b"]}
+    chromium {"printed":["click b","click b"]}
+    firefox {"printed":["click b","click b"]}
+    webkit {"printed":["click b","click b"]}
+  {"html":"<button id=b>x</button><p id=p tabindex=0>x</p>","script":"heard('click'); b.focus(); await act(['down', 'a'], ['up', 'a']); print(told()); p.focus(); await act(['down', 'Enter'], ['up', 'Enter'], ['down', ' '], ['up', ' ']); print(told());"}
+    text {"printed":["nothing","nothing"]}
+    chromium {"printed":["nothing","nothing"]}
+    firefox {"printed":["nothing","nothing"]}
+    webkit {"printed":["nothing","nothing"]}
+  {"html":"<input type=checkbox id=b>","script":"b.focus(); heard('click', 'input', 'change'); await act(['down', ' '], ['up', ' ']); print(told()); print(b.checked); await act(['down', 'Enter'], ['up', 'Enter']); print(told()); print(b.checked);"}
+    chromium {"printed":["click b, input b Event, change b","true","nothing","true"]}
+    firefox {"printed":["click b, input b Event, change b","true","nothing","true"]}
+    webkit {"printed":["click b, input b Event, change b","true","nothing","true"]}
+event-type-keydown/requirement-6
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keydown', (e) => { if (e.key === 'a') e.preventDefault(); }); heard('keydown', 'keypress', 'beforeinput', 'input', 'keyup'); await act(['down', 'a'], ['up', 'a']); print(told()); print(i.value);"}
+    text {"printed":["keydown i a, keyup i a",""]}
+    chromium {"printed":["keydown i a, keyup i a",""]}
+    firefox {"printed":["keydown i a, keyup i a",""]}
+    webkit {"printed":["keydown i a, keyup i a",""]}
+  {"html":"<button id=b>x</button>","script":"b.focus(); b.addEventListener('keydown', (e) => e.preventDefault()); heard('click'); await act(['down', 'Enter'], ['up', 'Enter'], ['down', ' '], ['up', ' ']); print(told());"}
+    text {"printed":["nothing"]}
+    chromium {"printed":["nothing"]}
+    firefox {"printed":["nothing"]}
+    webkit {"printed":["nothing"]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keydown', (e) => { if (e.key === 'a') e.preventDefault(); }); heard('keydown', 'keypress', 'beforeinput', 'input', 'keyup'); await act(['down', 'b'], ['up', 'b']); print(told()); print(i.value);"}
+    chromium {"printed":["keydown i b, keypress i b, beforeinput i insertText/b, input i insertText/b, keyup i b","b"]}
+    firefox {"printed":["keydown i b, keypress i b, beforeinput i insertText/b, input i insertText/b, keyup i b","b"]}
+    webkit {"printed":["keydown i b, keypress i b, beforeinput i insertText/b, input i insertText/b, keyup i b","b"]}
+event-type-keyup/requirement-1
+  {"html":"<input id=p><input id=q>","script":"p.focus(); p.addEventListener('keydown', () => q.focus()); heard('keydown', 'keyup'); await act(['down', 'F2'], ['up', 'F2']); print(told());"}
+    text {"printed":["keydown p F2, keyup q F2"]}
+    chromium {"printed":["keydown p F2, keyup q F2"]}
+    firefox {"printed":["keydown p F2, keyup q F2"]}
+    webkit {"printed":["keydown p F2, keyup q F2"]}
+  {"html":"<input id=p><input id=q>","script":"p.focus(); heard('keydown', 'keyup'); await act(['down', 'F2'], ['up', 'F2']); print(told());"}
+    text {"printed":["keydown p F2, keyup p F2"]}
+    chromium {"printed":["keydown p F2, keyup p F2"]}
+    firefox {"printed":["keydown p F2, keyup p F2"]}
+    webkit {"printed":["keydown p F2, keyup p F2"]}
+event-type-keydown/table-1
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keydown', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.view === window, e.detail, e.key, e.code, e.location, e.repeat, e.isComposing)); await act(['down', 'a'], ['up', 'a']);"}
+    text {"printed":["KeyboardEvent true true true true true 0 a KeyA 0 false false"]}
+    chromium {"printed":["KeyboardEvent true true true true true 0 a KeyA 0 false false"]}
+    firefox {"printed":["KeyboardEvent true true true true true 0 a KeyA 0 false false"]}
+    webkit {"printed":["KeyboardEvent true true true true true 0 a KeyA 0 false false"]}
+  {"html":"<input id=i>","script":"i.focus(); const of = (e) => [e.altKey, e.shiftKey, e.ctrlKey, e.metaKey].map(Number).join(''); i.addEventListener('keydown', (e) => print(e.key, of(e), e.location)); await act(['down', 'Shift'], ['down', 'A'], ['up', 'A'], ['up', 'Shift']);"}
+    text {"printed":["Shift 0100 1","A 0100 0"]}
+    chromium {"printed":["Shift 0100 1","A 0100 0"]}
+    firefox {"printed":["Shift 0100 1","A 0100 0"]}
+    webkit {"printed":["Shift 0100 0","A 0100 0"]}
+event-type-keyup/table-1
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keyup', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.view === window, e.detail, e.key, e.code, e.location, e.repeat, e.isComposing)); await act(['down', 'a'], ['up', 'a']);"}
+    text {"printed":["KeyboardEvent true true true true true 0 a KeyA 0 false false"]}
+    chromium {"printed":["KeyboardEvent true true true true true 0 a KeyA 0 false false"]}
+    firefox {"printed":["KeyboardEvent true true true true true 0 a KeyA 0 false false"]}
+    webkit {"printed":["KeyboardEvent true true true true true 0 a KeyA 0 false false"]}
+  {"html":"<input id=i>","script":"i.focus(); const of = (e) => [e.altKey, e.shiftKey, e.ctrlKey, e.metaKey].map(Number).join(''); i.addEventListener('keyup', (e) => print(e.key, of(e), e.location)); await act(['down', 'Shift'], ['down', 'A'], ['up', 'A'], ['up', 'Shift']);"}
+    text {"printed":["A 0100 0","Shift 0000 1"]}
+    chromium {"printed":["A 0100 0","Shift 0000 1"]}
+    firefox {"printed":["A 0100 0","Shift 0000 1"]}
+    webkit {"printed":["A 0100 0","Shift 0000 0"]}
+events-keyboard-event-order/table-1
+  {"html":"<input id=i>","script":"i.focus(); heard('keydown', 'beforeinput', 'input', 'keyup'); await act(['down', 'a'], ['up', 'a']); print(told());"}
+    text {"printed":["keydown i a, beforeinput i insertText/a, input i insertText/a, keyup i a"]}
+    chromium {"printed":["keydown i a, beforeinput i insertText/a, input i insertText/a, keyup i a"]}
+    firefox {"printed":["keydown i a, beforeinput i insertText/a, input i insertText/a, keyup i a"]}
+    webkit {"printed":["keydown i a, beforeinput i insertText/a, input i insertText/a, keyup i a"]}
+  {"html":"<input id=i>","script":"i.focus(); heard('keydown', 'beforeinput', 'input', 'keyup'); await act(['down', 'Shift'], ['up', 'Shift']); print(told());"}
+    text {"printed":["keydown i Shift, keyup i Shift"]}
+    chromium {"printed":["keydown i Shift, keyup i Shift"]}
+    firefox {"printed":["keydown i Shift, keyup i Shift"]}
+    webkit {"printed":["keydown i Shift, keyup i Shift"]}
+events-keyboard-event-order/table-2
+  {"html":"<input id=i>","script":"i.focus(); const all = []; for (const t of ['keydown', 'beforeinput', 'input', 'keyup']) i.addEventListener(t, (e) => all.push(t + (e.repeat ? ' again' : ''))); await act(['down', 'a'], ['repeat', 'a'], ['repeat', 'a'], ['up', 'a']); print(all.join(', ')); print(i.value);"}
+    text {"printed":["keydown, beforeinput, input, keydown again, beforeinput, input, keydown again, beforeinput, input, keyup","aaa"]}
+    chromium {"printed":["keydown, beforeinput, input, keydown again, beforeinput, input, keydown again, beforeinput, input, keyup","aaa"]}
+    firefox {"printed":["keydown, beforeinput, input, keydown again, beforeinput, input, keydown again, beforeinput, input, keyup","aaa"]}
+    webkit {"printed":["keydown, beforeinput, input, keydown again, beforeinput, input, keydown again, beforeinput, input, keyup","aaa"]}
+  {"html":"<input id=i>","script":"i.focus(); const all = []; for (const t of ['keydown', 'beforeinput', 'input', 'keyup']) i.addEventListener(t, (e) => all.push(t + (e.repeat ? ' again' : ''))); await act(['down', 'a'], ['up', 'a'], ['down', 'a'], ['up', 'a']); print(all.join(', ')); print(i.value);"}
+    text {"printed":["keydown, beforeinput, input, keyup, keydown, beforeinput, input, keyup","aa"]}
+    chromium {"printed":["keydown, beforeinput, input, keyup, keydown, beforeinput, input, keyup","aa"]}
+    firefox {"printed":["keydown, beforeinput, input, keyup, keydown, beforeinput, input, keyup","aa"]}
+    webkit {"printed":["keydown, beforeinput, input, keyup, keydown, beforeinput, input, keyup","aa"]}
+events-keyboard-event-order/requirement-2
+  {"html":"<p id=e contenteditable></p>","script":"e.focus(); heard('keydown', 'beforeinput', 'input', 'keyup'); await act(['down', 'F2'], ['up', 'F2']); print(told());"}
+    text {"printed":["keydown e F2, keyup e F2"]}
+    chromium {"printed":["keydown e F2, keyup e F2"]}
+    firefox {"printed":["keydown e F2, keyup e F2"]}
+    webkit {"printed":["keydown e F2, keyup e F2"]}
+  {"html":"<p id=e></p>","script":"heard('keydown', 'beforeinput', 'input', 'keyup'); await act(['down', 'F2'], ['up', 'F2']); print(told());"}
+    text {"printed":["keydown body F2, keyup body F2"]}
+    chromium {"printed":["keydown body F2, keyup body F2"]}
+    firefox {"printed":["keydown body F2, keyup body F2"]}
+    webkit {"printed":["keydown body F2, keyup body F2"]}
+idl-keyboardevent/requirement-12
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keydown', (e) => print(e.repeat)); await act(['down', 'a'], ['repeat', 'a'], ['up', 'a']);"}
+    text {"printed":["false","true"]}
+    chromium {"printed":["false","true"]}
+    firefox {"printed":["false","true"]}
+    webkit {"printed":["false","true"]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keydown', (e) => print(e.repeat)); await act(['down', 'a'], ['up', 'a'], ['down', 'a'], ['up', 'a']);"}
+    text {"printed":["false","false"]}
+    chromium {"printed":["false","false"]}
+    firefox {"printed":["false","false"]}
+    webkit {"printed":["false","false"]}
+
+# Where a key is.
+events-keyboard-key-location/table-1
+  {"html":"","script":"addEventListener('keydown', (e) => print(e.key, e.location)); await act(['down', 'Shift'], ['up', 'Shift'], ['down', 'ShiftRight'], ['up', 'ShiftRight'], ['down', 'Control'], ['up', 'Control'], ['down', 'ControlRight'], ['up', 'ControlRight']);"}
+    text {"printed":["Shift 1","Shift 2","Control 1","Control 2"]}
+    chromium {"printed":["Shift 1","Shift 2","Control 1","Control 2"]}
+    firefox {"printed":["Shift 1","Shift 2","Control 1","Control 2"]}
+    webkit {"printed":["Shift 0","Shift 0","Control 0","Control 0"]}
+  {"html":"","script":"addEventListener('keydown', (e) => print(e.key, e.location)); await act(['down', '5'], ['up', '5'], ['down', 'Numpad5'], ['up', 'Numpad5'], ['down', 'Enter'], ['up', 'Enter'], ['down', 'NumpadEnter'], ['up', 'NumpadEnter'], ['down', 'ArrowDown'], ['up', 'ArrowDown']);"}
+    text {"printed":["5 0","5 3","Enter 0","Enter 3","ArrowDown 0"]}
+    chromium {"printed":["5 0","5 3","Enter 0","Enter 3","ArrowDown 0"]}
+    firefox {"printed":["5 0","5 3","Enter 0","Enter 1","ArrowDown 0"]}
+    webkit {"printed":["5 0","5 3","Enter 0","Enter 3","ArrowDown 0"]}
+events-keyboard-key-location/requirement-1
+  {"html":"","script":"addEventListener('keydown', (e) => print(e.key, e.location)); await act(['down', 'a'], ['up', 'a'], ['down', 'Escape'], ['up', 'Escape'], ['down', 'F2'], ['up', 'F2'], ['down', ' '], ['up', ' ']);"}
+    text {"printed":["a 0","Escape 0","F2 0","  0"]}
+    chromium {"printed":["a 0","Escape 0","F2 0","  0"]}
+    firefox {"printed":["a 0","Escape 0","F2 0","  0"]}
+    webkit {"printed":["a 0","Escape 0","F2 0","  0"]}
+  {"html":"","script":"addEventListener('keydown', (e) => print(e.key, e.location)); await act(['down', 'ShiftRight'], ['up', 'ShiftRight']);"}
+    text {"printed":["Shift 2"]}
+    chromium {"printed":["Shift 2"]}
+    firefox {"printed":["Shift 2"]}
+    webkit {"printed":["Shift 0"]}
+idl-keyboardevent/requirement-5
+  {"html":"","script":"addEventListener('keydown', (e) => print(e.location === KeyboardEvent.DOM_KEY_LOCATION_STANDARD, e.location === KeyboardEvent.DOM_KEY_LOCATION_NUMPAD)); await act(['down', '7'], ['up', '7']);"}
+    text {"printed":["true false"]}
+    chromium {"printed":["true false"]}
+    firefox {"printed":["true false"]}
+    webkit {"printed":["true false"]}
+  {"html":"","script":"addEventListener('keydown', (e) => print(e.location === KeyboardEvent.DOM_KEY_LOCATION_STANDARD, e.location === KeyboardEvent.DOM_KEY_LOCATION_NUMPAD)); await act(['down', 'Numpad7'], ['up', 'Numpad7']);"}
+    text {"printed":["false true"]}
+    chromium {"printed":["false true"]}
+    firefox {"printed":["false true"]}
+    webkit {"printed":["false true"]}
+
+# The modifiers.
+set-event-modifiers
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keydown', (e) => print(e.key, e.shiftKey, e.getModifierState('Shift'), e.getModifierState('Control'))); await act(['down', 'Shift'], ['down', 'F2'], ['up', 'F2'], ['up', 'Shift'], ['down', 'F2'], ['up', 'F2']);"}
+    text {"printed":["Shift true true false","F2 true true false","F2 false false false"]}
+    chromium {"printed":["Shift true true false","F2 true true false","F2 false false false"]}
+    firefox {"printed":["Shift true true false","F2 true true false","F2 false false false"]}
+    webkit {"printed":["Shift true true false","F2 true true false","F2 false false false"]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keydown', (e) => print(e.key, e.ctrlKey, e.altKey, e.getModifierState('Control'), e.getModifierState('Alt'))); await act(['down', 'Control'], ['down', 'Alt'], ['down', 'F2'], ['up', 'F2'], ['up', 'Alt'], ['up', 'Control']);"}
+    text {"printed":["Control true false true false","Alt true true true true","F2 true true true true"]}
+    chromium {"printed":["Control true false true false","Alt true true true true","F2 true true true true"]}
+    firefox {"printed":["Control true false true false","Alt true true true true","F2 true true true true"]}
+    webkit {"printed":["Control true false true false","Alt true true true true","F2 true true true true"]}
+  {"html":"<button id=b>x</button>","script":"b.focus(); b.addEventListener('click', (e) => print(e.shiftKey, e.ctrlKey)); await act(['down', 'Shift'], ['down', ' '], ['up', ' '], ['up', 'Shift'], ['down', ' '], ['up', ' ']);"}
+    text {"printed":["true false","false false"]}
+    chromium {"printed":["true false","false false"]}
+    firefox {"printed":["false false","false false"]}
+    webkit {"printed":["true false","false false"]}
+keys-cancelable-keys/requirement-1
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keydown', (e) => e.preventDefault()); heard('keydown', 'keypress', 'beforeinput', 'input', 'keyup'); await act(['down', 'q'], ['up', 'q']); print(told());"}
+    text {"printed":["keydown i q, keyup i q"]}
+    chromium {"printed":["keydown i q, keyup i q"]}
+    firefox {"printed":["keydown i q, keyup i q"]}
+    webkit {"printed":["keydown i q, keyup i q"]}
+  {"html":"<input id=i>","script":"i.focus(); heard('keydown', 'beforeinput', 'input', 'keyup'); await act(['down', 'q'], ['up', 'q']); print(told());"}
+    text {"printed":["keydown i q, beforeinput i insertText/q, input i insertText/q, keyup i q"]}
+    chromium {"printed":["keydown i q, beforeinput i insertText/q, input i insertText/q, keyup i q"]}
+    firefox {"printed":["keydown i q, beforeinput i insertText/q, input i insertText/q, keyup i q"]}
+    webkit {"printed":["keydown i q, beforeinput i insertText/q, input i insertText/q, keyup i q"]}
+keys-cancelable-keys/requirement-2
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keydown', (e) => { if (e.key === 'Shift') e.preventDefault(); print(e.key, e.shiftKey); }); await act(['down', 'Shift'], ['down', 'Q'], ['up', 'Q'], ['up', 'Shift']); print(i.value);"}
+    text {"printed":["Shift true","Q true","Q"]}
+    chromium {"printed":["Shift true","Q true","Q"]}
+    firefox {"printed":["Shift true","Q true","Q"]}
+    webkit {"printed":["Shift true","Q true","Q"]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keydown', (e) => print(e.key, e.shiftKey)); await act(['down', 'Shift'], ['up', 'Shift'], ['down', 'q'], ['up', 'q']); print(i.value);"}
+    text {"printed":["Shift true","q false","q"]}
+    chromium {"printed":["Shift true","q false","q"]}
+    firefox {"printed":["Shift true","q false","q"]}
+    webkit {"printed":["Shift true","q false","q"]}
+
+# `beforeinput` and `input`.
+events-inputevent-event-order/table-1
+  {"html":"<input id=i>","script":"i.focus(); for (const t of ['beforeinput', 'input']) i.addEventListener(t, () => print(t, JSON.stringify(i.value))); await act(['down', 'a'], ['up', 'a']);"}
+    text {"printed":["beforeinput \"\"","input \"a\""]}
+    chromium {"printed":["beforeinput \"\"","input \"a\""]}
+    firefox {"printed":["beforeinput \"\"","input \"a\""]}
+    webkit {"printed":["beforeinput \"\"","input \"a\""]}
+  {"html":"<textarea id=i>b</textarea>","script":"i.focus(); i.setSelectionRange(1, 1); for (const t of ['beforeinput', 'input']) i.addEventListener(t, () => print(t, JSON.stringify(i.value))); await act(['down', 'Backspace'], ['up', 'Backspace']);"}
+    text {"printed":["beforeinput \"b\"","input \"\""]}
+    chromium {"printed":["beforeinput \"b\"","input \"\""]}
+    firefox {"printed":["beforeinput \"b\"","input \"\""]}
+    webkit {"printed":["beforeinput \"b\"","input \"\""]}
+event-type-beforeinput/requirement-1
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('beforeinput', (e) => { print(e.inputType, e.data); e.preventDefault(); }); i.addEventListener('input', () => print('input')); await act(['down', 'a'], ['up', 'a']); print(JSON.stringify(i.value));"}
+    text {"printed":["insertText a","\"\""]}
+    chromium {"printed":["insertText a","\"\""]}
+    firefox {"printed":["insertText a","\"\""]}
+    webkit {"printed":["insertText a","\"\""]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('beforeinput', (e) => print(e.inputType, e.data)); i.addEventListener('input', () => print('input')); await act(['down', 'a'], ['up', 'a']); print(JSON.stringify(i.value));"}
+    text {"printed":["insertText a","input","\"a\""]}
+    chromium {"printed":["insertText a","input","\"a\""]}
+    firefox {"printed":["insertText a","input","\"a\""]}
+    webkit {"printed":["insertText a","input","\"a\""]}
+event-type-beforeinput/table-1
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('beforeinput', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.detail, e.data, e.isComposing)); await act(['down', 'a'], ['up', 'a']);"}
+    text {"printed":["InputEvent true true true true 0 a false"]}
+    chromium {"printed":["InputEvent true true true true 0 a false"]}
+    firefox {"printed":["InputEvent true true true true 0 a false"]}
+    webkit {"printed":["InputEvent true true true true 0 a false"]}
+  {"html":"<input id=i value=x>","script":"i.focus(); i.setSelectionRange(1, 1); i.addEventListener('beforeinput', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.detail, e.data, e.isComposing)); await act(['down', 'Backspace'], ['up', 'Backspace']);"}
+    text {"printed":["InputEvent true true true true 0 null false"]}
+    chromium {"printed":["InputEvent true true true true 0 null false"]}
+    firefox {"printed":["InputEvent true true true true 0 null false"]}
+    webkit {"printed":["InputEvent true true true true 0 null false"]}
+event-type-input/table-1
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('input', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.detail, e.data, e.isComposing)); await act(['down', 'a'], ['up', 'a']);"}
+    text {"printed":["InputEvent true false true true 0 a false"]}
+    chromium {"printed":["InputEvent true false true true 0 a false"]}
+    firefox {"printed":["InputEvent true false true true 0 a false"]}
+    webkit {"printed":["InputEvent true false true true 0 a false"]}
+  {"html":"<input id=i value=x>","script":"i.focus(); i.setSelectionRange(1, 1); i.addEventListener('input', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.detail, e.data, e.isComposing)); await act(['down', 'Backspace'], ['up', 'Backspace']);"}
+    text {"printed":["InputEvent true false true true 0 null false"]}
+    chromium {"printed":["InputEvent true false true true 0 null false"]}
+    firefox {"printed":["InputEvent true false true true 0 null false"]}
+    webkit {"printed":["InputEvent true false true true 0 null false"]}
+event-type-input/requirement-1
+  {"html":"<input id=i>","script":"i.focus(); heard('input'); await act(['down', 'a'], ['up', 'a']); print(told(), i.value);"}
+    text {"printed":["input i insertText/a a"]}
+    chromium {"printed":["input i insertText/a a"]}
+    firefox {"printed":["input i insertText/a a"]}
+    webkit {"printed":["input i insertText/a a"]}
+  {"html":"<input id=i readonly>","script":"i.focus(); heard('input'); await act(['down', 'a'], ['up', 'a']); print(told(), JSON.stringify(i.value));"}
+    text {"printed":["nothing \"\""]}
+    chromium {"printed":["nothing \"\""]}
+    firefox {"printed":["nothing \"\""]}
+    webkit {"printed":["nothing \"\""]}
+fire-key-input-events
+  {"html":"<input id=i value=ab>","script":"i.focus(); i.setSelectionRange(1, 1); heard('beforeinput', 'input'); await act(['down', 'Delete'], ['up', 'Delete']); print(told()); print(i.value); await act(['down', 'Backspace'], ['up', 'Backspace']); print(told()); print(JSON.stringify(i.value));"}
+    text {"printed":["beforeinput i deleteContentForward/null, input i deleteContentForward/null","a","beforeinput i deleteContentBackward/null, input i deleteContentBackward/null","\"\""]}
+    chromium {"printed":["beforeinput i deleteContentForward/null, input i deleteContentForward/null","a","beforeinput i deleteContentBackward/null, input i deleteContentBackward/null","\"\""]}
+    firefox {"printed":["beforeinput i deleteContentForward/null, input i deleteContentForward/null","a","beforeinput i deleteContentBackward/null, input i deleteContentBackward/null","\"\""]}
+    webkit {"printed":["beforeinput i deleteContentForward/null, input i deleteContentForward/null","a","beforeinput i deleteContentBackward/null, input i deleteContentBackward/null","\"\""]}
+  {"html":"<input id=i>","script":"i.focus(); heard('beforeinput', 'textInput', 'input'); await act(['down', 'a'], ['up', 'a']); print(told());"}
+    text {"printed":["beforeinput i insertText/a, textInput i \"a\", input i insertText/a"]}
+    chromium {"printed":["beforeinput i insertText/a, textInput i \"a\", input i insertText/a"]}
+    firefox {"printed":["beforeinput i insertText/a, textInput i \"a\", input i insertText/a"]}
+    webkit {"printed":["textInput i \"a\", beforeinput i insertText/a, input i insertText/a"]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('textInput', (e) => e.preventDefault()); heard('beforeinput', 'input'); await act(['down', 'a'], ['up', 'a']); print(told()); print(JSON.stringify(i.value));"}
+    text {"printed":["beforeinput i insertText/a","\"\""]}
+    chromium {"printed":["beforeinput i insertText/a","\"\""]}
+    firefox {"printed":["beforeinput i insertText/a","\"\""]}
+    webkit {"printed":["nothing","\"\""]}
+  {"html":"<textarea id=i></textarea>","script":"i.focus(); heard('beforeinput', 'textInput', 'input'); await act(['down', 'Enter'], ['up', 'Enter']); print(told()); print(JSON.stringify(i.value));"}
+    chromium {"printed":["beforeinput i insertLineBreak/null, textInput i \"\\n\", input i insertLineBreak/null","\"\\n\""]}
+    firefox {"printed":["beforeinput i insertLineBreak/null, textInput i \"\\n\", input i insertLineBreak/null","\"\\n\""]}
+    webkit {"printed":["textInput i \"\\n\", beforeinput i insertLineBreak/null, input i insertLineBreak/null","\"\\n\""]}
+  {"html":"<input id=i>","script":"i.focus(); heard('textInput', 'input'); await act(['down', 'Enter'], ['up', 'Enter']); print(told()); print(JSON.stringify(i.value));"}
+    chromium {"printed":["nothing","\"\""]}
+    firefox {"printed":["nothing","\"\""]}
+    webkit {"printed":["nothing","\"\""]}
+
+# `keypress`, which older programs hear (§7, §8.3 of the text, informative as the numbers of its event are).
+event-type-keypress/requirement-1
+  {"html":"<input id=i>","script":"i.focus(); heard('keypress'); await act(['down', 'a'], ['up', 'a'], ['down', ';'], ['up', ';'], ['down', ' '], ['up', ' ']); print(told());"}
+    text {"printed":["keypress i a, keypress i ;, keypress i  "]}
+    chromium {"printed":["keypress i a, keypress i ;, keypress i  "]}
+    firefox {"printed":["keypress i a, keypress i ;, keypress i  "]}
+    webkit {"printed":["keypress i a, keypress i ;, keypress i  "]}
+  {"html":"<input id=i value=a>","script":"i.focus(); heard('keypress'); await act(['down', 'ArrowLeft'], ['up', 'ArrowLeft'], ['down', 'F2'], ['up', 'F2'], ['down', 'Shift'], ['up', 'Shift'], ['down', 'Escape'], ['up', 'Escape'], ['down', 'Tab'], ['up', 'Tab']); print(told());"}
+    text {"printed":["nothing"]}
+    chromium {"printed":["nothing"]}
+    firefox {"printed":["nothing"]}
+    webkit {"printed":["nothing"]}
+  {"html":"<input id=i value=a>","script":"i.focus(); heard('keypress'); await act(['down', 'Enter'], ['up', 'Enter'], ['down', 'Backspace'], ['up', 'Backspace'], ['down', 'Delete'], ['up', 'Delete']); print(told());"}
+    chromium {"printed":["keypress i Enter"]}
+    firefox {"printed":["keypress i Enter"]}
+    webkit {"printed":["keypress i Enter"]}
+  {"html":"<input id=i>","script":"i.focus(); heard('keydown', 'keypress'); await act(['down', 'Control'], ['down', 'q'], ['up', 'q'], ['up', 'Control']); print(told());"}
+    chromium {"printed":["keydown i Control, keydown i q"]}
+    firefox {"printed":["keydown i Control, keydown i q"]}
+    webkit {"printed":["keydown i Control, keydown i q"]}
+event-type-keypress/requirement-3
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keypress', (e) => e.preventDefault()); heard('keypress', 'input', 'keyup'); await act(['down', 'a'], ['up', 'a']); print(told()); print(JSON.stringify(i.value));"}
+    text {"printed":["keypress i a, keyup i a","\"\""]}
+    chromium {"printed":["keypress i a, keyup i a","\"\""]}
+    firefox {"printed":["keypress i a, keyup i a","\"\""]}
+    webkit {"printed":["keypress i a, keyup i a","\"\""]}
+  {"html":"<input id=i>","script":"i.focus(); heard('keypress', 'input', 'keyup'); await act(['down', 'a'], ['up', 'a']); print(told()); print(JSON.stringify(i.value));"}
+    text {"printed":["keypress i a, input i insertText/a, keyup i a","\"a\""]}
+    chromium {"printed":["keypress i a, input i insertText/a, keyup i a","\"a\""]}
+    firefox {"printed":["keypress i a, input i insertText/a, keyup i a","\"a\""]}
+    webkit {"printed":["keypress i a, input i insertText/a, keyup i a","\"a\""]}
+event-type-keypress/table-1
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keypress', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.view === window, e.detail, e.key, e.code, e.location, e.repeat, e.isComposing)); await act(['down', 'a'], ['up', 'a']);"}
+    text {"printed":["KeyboardEvent true true true true true 0 a KeyA 0 false false"]}
+    chromium {"printed":["KeyboardEvent true true true true true 0 a KeyA 0 false false"]}
+    firefox {"printed":["KeyboardEvent true true true true true 0 a KeyA 0 false false"]}
+    webkit {"printed":["KeyboardEvent true true true true true 0 a KeyA 0 false false"]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keypress', (e) => print(e.key, e.shiftKey, e.location)); await act(['down', 'Shift'], ['down', 'A'], ['up', 'A'], ['up', 'Shift'], ['down', 'Numpad5'], ['up', 'Numpad5']);"}
+    text {"printed":["A true 0","5 false 3"]}
+    chromium {"printed":["A true 0","5 false 3"]}
+    firefox {"printed":["A true 0","5 false 3"]}
+    webkit {"printed":["A true 0","5 false 3"]}
+keypress-event-order/requirement-1
+  {"html":"<button id=b>x</button>","script":"b.focus(); heard('keydown', 'keypress', 'keyup'); await act(['down', 'a'], ['up', 'a']); print(told());"}
+    text {"printed":["keydown b a, keypress b a, keyup b a"]}
+    chromium {"printed":["keydown b a, keypress b a, keyup b a"]}
+    firefox {"printed":["keydown b a, keypress b a, keyup b a"]}
+    webkit {"printed":["keydown b a, keypress b a, keyup b a"]}
+  {"html":"<button id=b>x</button>","script":"b.focus(); heard('keydown', 'keypress', 'keyup'); await act(['down', 'F2'], ['up', 'F2']); print(told());"}
+    text {"printed":["keydown b F2, keyup b F2"]}
+    chromium {"printed":["keydown b F2, keyup b F2"]}
+    firefox {"printed":["keydown b F2, keyup b F2"]}
+    webkit {"printed":["keydown b F2, keyup b F2"]}
+keypress-event-order/requirement-2
+  {"html":"<input id=i>","script":"i.focus(); heard('keypress', 'beforeinput', 'input'); await act(['down', 'a'], ['up', 'a']); print(told());"}
+    text {"printed":["beforeinput i insertText/a, keypress i a, input i insertText/a"]}
+    chromium {"printed":["keypress i a, beforeinput i insertText/a, input i insertText/a"]}
+    firefox {"printed":["keypress i a, beforeinput i insertText/a, input i insertText/a"]}
+    webkit {"printed":["keypress i a, beforeinput i insertText/a, input i insertText/a"]}
+  {"html":"<input id=i>","script":"i.focus(); heard('keypress', 'beforeinput', 'input'); await act(['down', 'F2'], ['up', 'F2']); print(told());"}
+    text {"printed":["nothing"]}
+    chromium {"printed":["nothing"]}
+    firefox {"printed":["nothing"]}
+    webkit {"printed":["nothing"]}
+
+# The numbers of keys (§7.3.1 to §7.3.4).
+determine-keydown-keyup-keyCode/prose-1
+  {"html":"","script":"const of = (e) => print(e.type, e.keyCode, e.charCode, e.which); addEventListener('keydown', of); addEventListener('keyup', of); await act(['down', 'a'], ['up', 'a'], ['down', '5'], ['up', '5'], ['down', 'Enter'], ['up', 'Enter']);"}
+    text {"printed":["keydown 65 0 65","keyup 65 0 65","keydown 53 0 53","keyup 53 0 53","keydown 13 0 13","keyup 13 0 13"]}
+    chromium {"printed":["keydown 65 0 65","keyup 65 0 65","keydown 53 0 53","keyup 53 0 53","keydown 13 0 13","keyup 13 0 13"]}
+    firefox {"printed":["keydown 65 0 65","keyup 65 0 65","keydown 53 0 53","keyup 53 0 53","keydown 13 0 13","keyup 13 0 13"]}
+    webkit {"printed":["keydown 65 0 65","keyup 65 0 65","keydown 53 0 53","keyup 53 0 53","keydown 13 0 13","keyup 13 0 13"]}
+  {"html":"","script":"addEventListener('keydown', (e) => print(e.key, e.keyCode)); await act(['down', 'Shift'], ['down', '%'], ['up', '%'], ['up', 'Shift'], ['down', 'ArrowLeft'], ['up', 'ArrowLeft'], ['down', ' '], ['up', ' '], ['down', 'F2'], ['up', 'F2'], ['down', 'Numpad5'], ['up', 'Numpad5']);"}
+    text {"printed":["Shift 16","% 53","ArrowLeft 37","  32","F2 113","5 101"]}
+    chromium {"printed":["Shift 16","% 53","ArrowLeft 37","  32","F2 113","5 101"]}
+    firefox {"printed":["Shift 16","% 53","ArrowLeft 37","  32","F2 113","5 101"]}
+    webkit {"printed":["Shift 16","% 53","ArrowLeft 37","  32","F2 113","5 101"]}
+optionally-fixed-virtual-key-codes/table-1
+  {"html":"","script":"const all = []; addEventListener('keydown', (e) => all.push(e.key + e.keyCode)); await act(...[';', '=', ',', '-', '.', '/', '`', '[', '\\\\', ']', '\\''].flatMap((key) => [['down', key], ['up', key]])); print(all.join(' '));"}
+    text {"printed":[";186 =187 ,188 -189 .190 /191 `192 [219 \\220 ]221 '222"]}
+    chromium {"printed":[";186 =187 ,188 -189 .190 /191 `192 [219 \\220 ]221 '222"]}
+    firefox {"printed":[";59 =61 ,188 -173 .190 /191 `192 [219 \\220 ]221 '222"]}
+    webkit {"printed":[";186 =187 ,188 -189 .190 /191 `192 [219 \\220 ]221 '222"]}
+  {"html":"","script":"const all = []; addEventListener('keydown', (e) => { if (e.key !== 'Shift') all.push(e.key + e.keyCode); }); await act(['down', 'Shift'], ...[':', '+', '<', '_', '>', '?', '~', '{', '|', '}', '\\\"'].flatMap((key) => [['down', key], ['up', key]]), ['up', 'Shift']); print(all.join(' '));"}
+    text {"printed":[":186 +187 <188 _189 >190 ?191 ~192 {219 |220 }221 \"222"]}
+    chromium {"printed":[":186 +187 <188 _189 >190 ?191 ~192 {219 |220 }221 \"222"]}
+    firefox {"printed":[":59 +61 <188 _173 >190 ?191 ~192 {219 |220 }221 \"222"]}
+    webkit {"printed":[":186 +187 <188 _189 >190 ?191 ~192 {219 |220 }221 \"222"]}
+determine-keypress-keyCode/prose-2
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keypress', (e) => print(e.keyCode, e.charCode, e.which)); await act(['down', 'a'], ['up', 'a'], ['down', 'Shift'], ['down', 'A'], ['up', 'A'], ['up', 'Shift'], ['down', ';'], ['up', ';']);"}
+    text {"printed":["97 97 97","65 65 65","59 59 59"]}
+    chromium {"printed":["97 97 97","65 65 65","59 59 59"]}
+    firefox {"printed":["97 97 97","65 65 65","59 59 59"]}
+    webkit {"printed":["97 97 97","65 65 65","59 59 59"]}
+  {"html":"<button id=b type=button>x</button>","script":"b.focus(); b.addEventListener('keypress', (e) => print(e.keyCode, e.charCode, e.which)); await act(['down', 'Enter'], ['up', 'Enter'], ['down', ' '], ['up', ' ']);"}
+    text {"printed":["13 13 13","32 32 32"]}
+    chromium {"printed":["13 13 13","32 32 32"]}
+    firefox {"printed":["13 13 13","32 32 32"]}
+    webkit {"printed":["13 13 13","32 32 32"]}
+
+# The focus (§3.3 of the text).
+idl-focuseventinit/requirement-1
+  {"html":"<input id=p><input id=q>","script":"const over = new AbortController(); for (const t of ['focus', 'focusin', 'blur', 'focusout']) document.body.addEventListener(t, (e) => print(t, e.target.id, e.relatedTarget?.id ?? e.relatedTarget), { capture: true, signal: over.signal }); p.focus(); q.focus(); over.abort();"}
+    text {"printed":["focus p null","focusin p null","blur p q","focusout p q","focus q p","focusin q p"]}
+    chromium {"printed":["focus p null","focusin p null","blur p q","focusout p q","focus q p","focusin q p"]}
+    firefox {"printed":["focus p null","focusin p null","blur p q","focusout p q","focus q p","focusin q p"]}
+    webkit {"printed":["focus p null","focusin p null","blur p q","focusout p q","focus q p","focusin q p"]}
+  {"html":"<input id=p>","script":"p.focus(); addEventListener('blur', (e) => print(e.target.id, e.relatedTarget), true); p.blur();"}
+    text {"printed":["p null"]}
+    chromium {"printed":["p null"]}
+    firefox {"printed":["p null"]}
+    webkit {"printed":["p null"]}
+events-focusevent-event-order/table-1
+  {"html":"<input id=p><input id=q>","script":"heard('focus', 'focusin', 'blur', 'focusout'); p.focus(); print(told()); q.focus(); print(told());"}
+    text {"printed":["focus p, focusin p","blur p, focusout p, focus q, focusin q"]}
+    chromium {"printed":["focus p, focusin p","blur p, focusout p, focus q, focusin q"]}
+    firefox {"printed":["focus p, focusin p","blur p, focusout p, focus q, focusin q"]}
+    webkit {"printed":["focus p, focusin p","blur p, focusout p, focus q, focusin q"]}
+  {"html":"<input id=p><input id=q disabled>","script":"p.focus(); heard('focus', 'focusin', 'blur', 'focusout'); q.focus(); print(told());"}
+    text {"printed":["nothing"]}
+    chromium {"printed":["nothing"]}
+    firefox {"printed":["nothing"]}
+    webkit {"printed":["nothing"]}
+event-type-blur/table-1
+  {"html":"<input id=p>","script":"p.focus(); p.addEventListener('blur', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.view === window, e.detail)); p.blur();"}
+    text {"printed":["FocusEvent false false true true true 0"]}
+    chromium {"printed":["FocusEvent false false true true true 0"]}
+    firefox {"printed":["FocusEvent false false true true true 0"]}
+    webkit {"printed":["FocusEvent false false true true true 0"]}
+  {"html":"<p id=o><input id=p></p>","script":"p.focus(); o.addEventListener('blur', () => print('bubbles')); p.blur(); print('over');"}
+    text {"printed":["over"]}
+    chromium {"printed":["over"]}
+    firefox {"printed":["over"]}
+    webkit {"printed":["over"]}
+event-type-blur/requirement-1
+  {"html":"<input id=p>","script":"p.focus(); p.addEventListener('blur', () => print(document.activeElement.localName)); p.blur();"}
+    text {"printed":["body"]}
+    chromium {"printed":["body"]}
+    firefox {"printed":["body"]}
+    webkit {"printed":["body"]}
+  {"html":"<input id=p>","script":"p.addEventListener('blur', () => print('blur')); p.blur(); print('over');"}
+    text {"printed":["over"]}
+    chromium {"printed":["over"]}
+    firefox {"printed":["over"]}
+    webkit {"printed":["over"]}
+event-type-focus/table-1
+  {"html":"<input id=p>","script":"p.addEventListener('focus', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.view === window, e.detail)); p.focus();"}
+    text {"printed":["FocusEvent false false true true true 0"]}
+    chromium {"printed":["FocusEvent false false true true true 0"]}
+    firefox {"printed":["FocusEvent false false true true true 0"]}
+    webkit {"printed":["FocusEvent false false true true true 0"]}
+  {"html":"<p id=o><input id=p></p>","script":"o.addEventListener('focus', () => print('bubbles')); p.focus(); print('over');"}
+    text {"printed":["over"]}
+    chromium {"printed":["over"]}
+    firefox {"printed":["over"]}
+    webkit {"printed":["over"]}
+event-type-focus/requirement-1
+  {"html":"<input id=p>","script":"p.addEventListener('focus', () => print(document.activeElement === p)); p.focus();"}
+    text {"printed":["true"]}
+    chromium {"printed":["true"]}
+    firefox {"printed":["true"]}
+    webkit {"printed":["true"]}
+  {"html":"<input id=p>","script":"p.focus(); p.addEventListener('focus', () => print('again')); p.focus(); print('over');"}
+    text {"printed":["over"]}
+    chromium {"printed":["over"]}
+    firefox {"printed":["over"]}
+    webkit {"printed":["over"]}
+event-type-focusin/table-1
+  {"html":"<input id=p>","script":"p.addEventListener('focusin', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.view === window, e.detail)); p.focus();"}
+    text {"printed":["FocusEvent true false true true true 0"]}
+    chromium {"printed":["FocusEvent true false true true true 0"]}
+    firefox {"printed":["FocusEvent true false true true true 0"]}
+    webkit {"printed":["FocusEvent true false true true true 0"]}
+  {"html":"<p id=o><input id=p></p>","script":"o.addEventListener('focusin', (e) => print('bubbles', e.target.id)); p.focus(); print('over');"}
+    text {"printed":["bubbles p","over"]}
+    chromium {"printed":["bubbles p","over"]}
+    firefox {"printed":["bubbles p","over"]}
+    webkit {"printed":["bubbles p","over"]}
+event-type-focusin/requirement-1
+  {"html":"<input id=p>","script":"for (const t of ['focus', 'focusin']) p.addEventListener(t, (e) => print(t, e.target === document.activeElement)); p.focus();"}
+    text {"printed":["focus true","focusin true"]}
+    chromium {"printed":["focus true","focusin true"]}
+    firefox {"printed":["focus true","focusin true"]}
+    webkit {"printed":["focus true","focusin true"]}
+  {"html":"<input id=p disabled>","script":"p.addEventListener('focusin', () => print('focusin')); p.focus(); print('over');"}
+    text {"printed":["over"]}
+    chromium {"printed":["over"]}
+    firefox {"printed":["over"]}
+    webkit {"printed":["over"]}
+event-type-focusout/table-1
+  {"html":"<input id=p>","script":"p.focus(); p.addEventListener('focusout', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.view === window, e.detail)); p.blur();"}
+    text {"printed":["FocusEvent true false true true true 0"]}
+    chromium {"printed":["FocusEvent true false true true true 0"]}
+    firefox {"printed":["FocusEvent true false true true true 0"]}
+    webkit {"printed":["FocusEvent true false true true true 0"]}
+  {"html":"<p id=o><input id=p></p>","script":"p.focus(); o.addEventListener('focusout', (e) => print('bubbles', e.target.id)); p.blur(); print('over');"}
+    text {"printed":["bubbles p","over"]}
+    chromium {"printed":["bubbles p","over"]}
+    firefox {"printed":["bubbles p","over"]}
+    webkit {"printed":["bubbles p","over"]}
+event-type-focusout/requirement-1
+  {"html":"<input id=p>","script":"p.focus(); for (const t of ['focusout', 'blur']) p.addEventListener(t, (e) => print(t, e.target.id, document.activeElement.localName)); p.blur();"}
+    text {"printed":["blur p body","focusout p body"]}
+    chromium {"printed":["blur p body","focusout p body"]}
+    firefox {"printed":["blur p body","focusout p body"]}
+    webkit {"printed":["blur p body","focusout p body"]}
+  {"html":"<input id=p><input id=q>","script":"p.focus(); q.addEventListener('focusout', () => print('focusout')); p.blur(); print('over');"}
+    text {"printed":["over"]}
+    chromium {"printed":["over"]}
+    firefox {"printed":["over"]}
+    webkit {"printed":["over"]}
+events-focusevent-doc-focus/requirement-3
+  {"html":"<input id=p>","script":"print(document.activeElement.localName); p.focus(); print(document.activeElement.id); p.remove(); print(document.activeElement.localName);"}
+    text {"printed":["body","p","body"]}
+    chromium {"printed":["body","p","body"]}
+    firefox {"printed":["body","p","body"]}
+    webkit {"printed":["body","p","body"]}
+  {"html":"","script":"const other = document.implementation.createHTMLDocument(''); print(other.activeElement.localName);"}
+    chromium {"printed":["body"]}
+    firefox {"printed":["body"]}
+    webkit {"printed":["body"]}
+
+# An input method (§3.6). WebKit's build has no way for one.
+events-composition-order/table-1
+  {"html":"<input id=i>","script":"i.focus(); heard('compositionstart', 'compositionupdate', 'compositionend'); await act(['compose', 'k', 1], ['compose', 'か', 1], ['commit', 'か']); print(told()); print(i.value);"}
+    text {"printed":["compositionstart i \"\", compositionupdate i \"k\", compositionupdate i \"か\", compositionend i \"か\"","か"]}
+    chromium {"printed":["compositionstart i \"\", compositionupdate i \"k\", compositionupdate i \"か\", compositionupdate i \"か\", compositionend i \"か\"","か"]}
+    firefox {"printed":["compositionstart i \"\", compositionupdate i \"k\", compositionupdate i \"か\", compositionend i \"か\"","か"]}
+  {"html":"<input id=i>","script":"i.focus(); heard('compositionstart', 'compositionupdate', 'compositionend'); await act(['down', 'k'], ['up', 'k']); print(told()); print(i.value);"}
+    text {"printed":["nothing","k"]}
+    chromium {"printed":["nothing","k"]}
+    firefox {"printed":["nothing","k"]}
+    webkit {"printed":["nothing","k"]}
+event-type-compositionstart/table-1
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('compositionstart', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.view === window, e.detail, JSON.stringify(e.data))); await act(['compose', 'k', 1], ['commit', 'k']);"}
+    text {"printed":["CompositionEvent true true true true true 0 \"\""]}
+    chromium {"printed":["CompositionEvent true true true true true 0 \"\""]}
+    firefox {"printed":["CompositionEvent true false true true true 0 \"\""]}
+  {"html":"<input id=i value=abcd>","script":"i.focus(); i.setSelectionRange(1, 3); i.addEventListener('compositionstart', (e) => print(JSON.stringify(e.data))); await act(['compose', 'k', 1], ['commit', 'k']); print(i.value);"}
+    text {"printed":["\"bc\"","akd"]}
+    chromium {"printed":["\"bc\"","akd"]}
+    firefox {"printed":["\"bc\"","akd"]}
+event-type-compositionstart/requirement-2
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('compositionstart', () => print('start', JSON.stringify(i.value))); await act(['compose', 'k', 1]); print(JSON.stringify(i.value)); await act(['commit', 'k']);"}
+    text {"printed":["start \"\"","\"k\""]}
+    chromium {"printed":["start \"\"","\"k\""]}
+    firefox {"printed":["start \"\"","\"k\""]}
+  {"html":"<input id=i>","script":"i.focus(); let all = 0; i.addEventListener('compositionstart', () => all++); await act(['compose', 'k', 1], ['compose', 'か', 1], ['commit', 'か']); print(all); await act(['compose', 'n', 1], ['commit', 'n']); print(all);"}
+    text {"printed":["1","2"]}
+    chromium {"printed":["1","2"]}
+    firefox {"printed":["1","2"]}
+event-type-compositionupdate/table-1
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('compositionupdate', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.detail, JSON.stringify(e.data))); await act(['compose', 'k', 1]); print('over'); await act(['commit', 'k']);"}
+    text {"printed":["CompositionEvent true false true true 0 \"k\"","over"]}
+    chromium {"printed":["CompositionEvent true true true true 0 \"k\"","over","CompositionEvent true true true true 0 \"k\""]}
+    firefox {"printed":["CompositionEvent true false true true 0 \"k\"","over"]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('compositionupdate', (e) => { e.preventDefault(); print(e.defaultPrevented); }); await act(['compose', 'k', 1]); print(i.value); await act(['commit', 'k']);"}
+    text {"printed":["false","k"]}
+    chromium {"printed":["true","k","true"]}
+    firefox {"printed":["false","k"]}
+event-type-compositionupdate/requirement-2
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('compositionupdate', (e) => print(e.data, JSON.stringify(i.value))); await act(['compose', 'k', 1], ['compose', 'か', 1]); print(JSON.stringify(i.value)); await act(['commit', 'か']);"}
+    text {"printed":["k \"\"","か \"k\"","\"か\""]}
+    chromium {"printed":["k \"\"","か \"k\"","\"か\"","か \"か\""]}
+    firefox {"printed":["k \"\"","か \"k\"","\"か\""]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('input', (e) => print(e.data, JSON.stringify(i.value))); await act(['compose', 'k', 1]); await act(['commit', 'k']);"}
+    chromium {"printed":["k \"k\"","k \"k\""]}
+    firefox {"printed":["k \"k\"","k \"k\"","k \"k\""]}
+event-type-compositionend/table-1
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('compositionend', (e) => print(e.constructor.name, e.bubbles, e.cancelable, e.composed, e.isTrusted, e.detail, JSON.stringify(e.data))); await act(['compose', 'k', 1], ['commit', 'か']);"}
+    text {"printed":["CompositionEvent true false true true 0 \"か\""]}
+    chromium {"printed":["CompositionEvent true true true false 0 \"か\""]}
+    firefox {"printed":["CompositionEvent true false true true 0 \"か\""]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('compositionend', (e) => { e.preventDefault(); print(e.defaultPrevented); }); await act(['compose', 'k', 1], ['commit', 'か']); print(i.value);"}
+    text {"printed":["false","か"]}
+    chromium {"printed":["true","か"]}
+    firefox {"printed":["false","か"]}
+event-type-compositionend/requirement-1
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('compositionend', () => print('end', i.value)); await act(['compose', 'k', 1]); print('not yet'); await act(['commit', 'か']);"}
+    text {"printed":["not yet","end か"]}
+    chromium {"printed":["not yet","end か"]}
+    firefox {"printed":["not yet","end か"]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('compositionend', () => print('end')); await act(['down', 'a'], ['up', 'a']); print('over');"}
+    text {"printed":["over"]}
+    chromium {"printed":["over"]}
+    firefox {"printed":["over"]}
+    webkit {"printed":["over"]}
+events-composition-canceling/requirement-2
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('compositionstart', (e) => e.preventDefault()); heard('compositionstart', 'compositionend'); await act(['compose', 'k', 1], ['commit', 'k']); print(told());"}
+    text {"printed":["compositionstart i \"\", compositionend i \"k\""]}
+    chromium {"printed":["compositionstart i \"\", compositionend i \"k\""]}
+    firefox {"printed":["compositionstart i \"\", compositionend i \"k\""]}
+  {"html":"<input id=i>","script":"i.focus(); heard('compositionstart', 'compositionend'); await act(['compose', 'k', 1]); print(told()); await act(['commit', 'k']); print(told());"}
+    text {"printed":["compositionstart i \"\"","compositionend i \"k\""]}
+    chromium {"printed":["compositionstart i \"\"","compositionend i \"k\""]}
+    firefox {"printed":["compositionstart i \"\"","compositionend i \"k\""]}
+events-composition-input-events/requirement-1
+  {"html":"<input id=i>","script":"i.focus(); heard('beforeinput', 'compositionupdate', 'input'); await act(['compose', 'k', 1]); print(told()); await act(['commit', 'k']);"}
+    text {"printed":["beforeinput i insertCompositionText/k, compositionupdate i \"k\", input i insertCompositionText/k"]}
+    chromium {"printed":["compositionupdate i \"k\", beforeinput i insertCompositionText/k, input i insertCompositionText/k"]}
+    firefox {"printed":["compositionupdate i \"k\", beforeinput i insertCompositionText/k, input i insertCompositionText/k"]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('compositionupdate', () => print(JSON.stringify(i.value))); i.addEventListener('input', () => print(JSON.stringify(i.value))); await act(['compose', 'k', 1]); await later(); print('over'); await act(['commit', 'k']);"}
+    chromium {"printed":["\"\"","\"k\"","over","\"k\"","\"k\""]}
+    firefox {"printed":["\"\"","\"k\"","over","\"k\"","\"k\""]}
+events-composition-input-events/requirement-2
+  {"html":"<input id=i>","script":"i.focus(); await act(['compose', 'k', 1]); heard('beforeinput', 'input', 'compositionend'); await act(['commit', 'k']); print(told()); print(i.value);"}
+    text {"printed":["compositionend i \"k\"","k"]}
+    chromium {"printed":["beforeinput i insertCompositionText/k, input i insertCompositionText/k, compositionend i \"k\"","k"]}
+    firefox {"printed":["beforeinput i insertCompositionText/k, input i insertCompositionText/k, compositionend i \"k\", input i insertCompositionText/k","k"]}
+  {"html":"<input id=i>","script":"i.focus(); heard('beforeinput', 'input', 'compositionend'); await act(['compose', 'k', 1]); print(told()); await act(['commit', 'k']);"}
+    text {"printed":["beforeinput i insertCompositionText/k, input i insertCompositionText/k"]}
+    chromium {"printed":["beforeinput i insertCompositionText/k, input i insertCompositionText/k"]}
+    firefox {"printed":["beforeinput i insertCompositionText/k, input i insertCompositionText/k"]}
+events-composition-input-events/table-2
+  {"html":"<input id=i>","script":"i.focus(); let all = ''; i.addEventListener('beforeinput', (e) => { all += e.isComposing; }); i.addEventListener('input', (e) => { all += e.isComposing; }); await act(['compose', 'k', 1]); print(all); await act(['commit', 'k']); await act(['down', 'a'], ['up', 'a']); print(all.endsWith('falsefalse'));"}
+    text {"printed":["truetrue","true"]}
+    chromium {"printed":["truetrue","true"]}
+    firefox {"printed":["truetrue","true"]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('beforeinput', (e) => print(e.inputType, e.data, e.cancelable)); await act(['compose', 'k', 1]); print('over'); await act(['commit', 'k']);"}
+    chromium {"printed":["insertCompositionText k false","over","insertCompositionText k false"]}
+    firefox {"printed":["insertCompositionText k false","over","insertCompositionText k false"]}
+events-composition-key-events/requirement-1
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keydown', (e) => print(e.type, e.isComposing)); i.addEventListener('keyup', (e) => print(e.type, e.isComposing)); await act(['compose', 'k', 1], ['down', 'F2'], ['up', 'F2'], ['commit', 'k']);"}
+    text {"printed":["keydown true","keyup true"]}
+    chromium {"printed":["keydown true","keyup true"]}
+    firefox {"printed":[]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('keydown', (e) => print(e.type, e.isComposing)); i.addEventListener('keyup', (e) => print(e.type, e.isComposing)); await act(['compose', 'k', 1], ['commit', 'k'], ['down', 'F2'], ['up', 'F2']);"}
+    text {"printed":["keydown false","keyup false"]}
+    chromium {"printed":["keydown false","keyup false"]}
+    firefox {"printed":["keydown false","keyup false"]}
+
+# The clipboard's keys (the algorithms beside the text, §17).
+handle-native-cut
+  {"html":"<input id=i value=abcd>","script":"i.focus(); i.setSelectionRange(1, 3); heard('beforeinput', 'input'); await act(['down', 'Control'], ['down', 'x'], ['up', 'x'], ['up', 'Control']); print(told()); print(i.value, i.selectionStart); await act(['down', 'Control'], ['down', 'v'], ['up', 'v'], ['up', 'Control']); print(i.value);"}
+    text {"printed":["beforeinput i deleteByCut/null, input i deleteByCut/null","ad 1","abcd"]}
+    chromium {"printed":["beforeinput i deleteByCut/null, input i deleteByCut/null","ad 1","abcd"]}
+    firefox {"printed":["beforeinput i deleteByCut/null, input i deleteByCut/null","ad 1","abcd"]}
+    webkit {"printed":["beforeinput i deleteByCut/null, input i deleteByCut/null","ad 1","abcd"]}
+  {"html":"<input id=i value=abcd>","script":"i.focus(); i.setSelectionRange(1, 3); i.addEventListener('beforeinput', (e) => e.preventDefault()); heard('input'); await act(['down', 'Control'], ['down', 'x'], ['up', 'x'], ['up', 'Control']); print(told()); print(i.value);"}
+    text {"printed":["nothing","abcd"]}
+    chromium {"printed":["nothing","abcd"]}
+    firefox {"printed":["nothing","abcd"]}
+    webkit {"printed":["nothing","abcd"]}
+handle-native-copy
+  {"html":"<input id=i value=abcd>","script":"i.focus(); i.setSelectionRange(1, 3); heard('beforeinput', 'input'); await act(['down', 'Control'], ['down', 'c'], ['up', 'c'], ['up', 'Control']); print(told()); i.setSelectionRange(4, 4); await act(['down', 'Control'], ['down', 'v'], ['up', 'v'], ['up', 'Control']); print(i.value);"}
+    text {"printed":["nothing","abcdbc"]}
+    chromium {"printed":["nothing","abcdbc"]}
+    firefox {"printed":["nothing","abcdbc"]}
+    webkit {"printed":["nothing","abcdbc"]}
+  {"html":"<input id=i value=abcd>","script":"i.focus(); i.setSelectionRange(1, 3); i.addEventListener('keydown', (e) => e.preventDefault()); heard('copy'); await act(['down', 'Control'], ['down', 'c'], ['up', 'c'], ['up', 'Control']); print(told());"}
+    text {"printed":["nothing"]}
+    chromium {"printed":["nothing"]}
+    firefox {"printed":["nothing"]}
+    webkit {"printed":["nothing"]}
+handle-native-paste
+  {"html":"<input id=i value=ab>","script":"i.focus(); i.setSelectionRange(0, 2); await act(['down', 'Control'], ['down', 'c'], ['up', 'c'], ['up', 'Control']); heard('beforeinput', 'textInput', 'input'); i.setSelectionRange(2, 2); await act(['down', 'Control'], ['down', 'v'], ['up', 'v'], ['up', 'Control']); print(told()); print(i.value, i.selectionStart);"}
+    text {"printed":["beforeinput i insertFromPaste/ab, textInput i \"ab\", input i insertFromPaste/ab","abab 4"]}
+    chromium {"printed":["beforeinput i insertFromPaste/ab, textInput i \"ab\", input i insertFromPaste/ab","abab 4"]}
+    firefox {"printed":["beforeinput i insertFromPaste/ab, textInput i \"ab\", input i insertFromPaste/ab","abab 4"]}
+    webkit {"printed":["textInput i \"ab\", beforeinput i insertFromPaste/ab, input i insertFromPaste/ab","abab 4"]}
+  {"html":"<input id=i value=ab readonly>","script":"i.focus(); i.setSelectionRange(0, 2); await act(['down', 'Control'], ['down', 'c'], ['up', 'c'], ['up', 'Control']); heard('input'); await act(['down', 'Control'], ['down', 'v'], ['up', 'v'], ['up', 'Control']); print(told()); print(i.value);"}
+    text {"printed":["nothing","ab"]}
+    chromium {"printed":["nothing","ab"]}
+    firefox {"printed":["nothing","ab"]}
+    webkit {"printed":["nothing","ab"]}

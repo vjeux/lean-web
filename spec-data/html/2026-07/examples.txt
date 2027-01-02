@@ -1,0 +1,406 @@
+asked chromium 159.0.8154.112
+asked firefox 162.0.2
+asked webkit 2413
+# What HTML says of a user in a page, by its sentences (spec 006 FR17). A page is asked with somebody before the browser: `crates/operations-tests/src/examples.rs` says what its script knows. Where a sentence says what comes out, `text` has it; where a program differs, docs/disagreements.md has its row.
+
+# The selection of a text control (§4.10.20).
+concept-textarea/input-selection
+  {"html":"<input id=i value=abc><textarea id=t>abc</textarea>","script":"print(i.selectionStart, i.selectionEnd, t.selectionStart, t.selectionEnd);"}
+    text {"printed":["0 0 0 0"]}
+    chromium {"printed":["0 0 0 0"]}
+    firefox {"printed":["0 0 0 0"]}
+    webkit {"printed":["0 0 0 0"]}
+  {"html":"<input id=i value=abc>","script":"const own = i; own.setSelectionRange(1, 3); print(own.selectionStart, own.selectionEnd); own.remove(); print(own.selectionStart, own.selectionEnd);"}
+    text {"printed":["1 3","1 3"]}
+    chromium {"printed":["1 3","1 3"]}
+    firefox {"printed":["1 3","1 3"]}
+    webkit {"printed":["1 3","1 3"]}
+concept-textarea/input-relevant-value
+  {"html":"<textarea id=t></textarea>","script":"t.value = 'a\\r\\nb'; print(t.value.length); t.setSelectionRange(0, 99); print(t.selectionEnd);"}
+    text {"printed":["3","3"]}
+    chromium {"printed":["3","3"]}
+    firefox {"printed":["3","3"]}
+    webkit {"printed":["3","3"]}
+  {"html":"<input id=i>","script":"i.value = 'abc'; i.setSelectionRange(0, 99); print(i.selectionEnd);"}
+    text {"printed":["3"]}
+    chromium {"printed":["3"]}
+    firefox {"printed":["3"]}
+    webkit {"printed":["3"]}
+textFieldSelection/requirement-1
+  {"html":"<input id=i value=abc>","script":"print(['none', 'forward'].includes(i.selectionDirection)); i.setSelectionRange(0, 2, 'backward'); print(i.selectionDirection); i.setSelectionRange(0, 2, 'forward'); print(i.selectionDirection);"}
+    text {"printed":["true","backward","forward"]}
+    chromium {"printed":["true","backward","forward"]}
+    firefox {"printed":["true","backward","forward"]}
+    webkit {"printed":["true","backward","forward"]}
+  {"html":"<input id=i value=abc>","script":"i.setSelectionRange(0, 2, 'backward'); i.setSelectionRange(0, 2); print(i.selectionDirection === 'backward');"}
+    text {"printed":["false"]}
+    chromium {"printed":["false"]}
+    firefox {"printed":["false"]}
+    webkit {"printed":["false"]}
+set-the-selection-direction
+  {"html":"<input id=i value=abc>","script":"i.setSelectionRange(0, 2, 'none'); const first = i.selectionDirection; i.selectionDirection = 'x'; print(first === i.selectionDirection, first);"}
+    chromium {"printed":["true forward"]}
+    firefox {"printed":["true forward"]}
+    webkit {"printed":["true forward"]}
+  {"html":"<input id=i value=abc>","script":"i.selectionDirection = 'backward'; print(i.selectionDirection);"}
+    text {"printed":["backward"]}
+    chromium {"printed":["backward"]}
+    firefox {"printed":["backward"]}
+    webkit {"printed":["backward"]}
+textFieldSelection:concept-textarea/input-relevant-value-2
+  {"html":"<textarea id=t>abcdef</textarea>","script":"t.setSelectionRange(1, 5); t.textContent = 'abc'; print(t.selectionStart, t.selectionEnd);"}
+    text {"printed":["1 3"]}
+    chromium {"printed":["0 0"]}
+    firefox {"printed":["1 3"]}
+    webkit {"printed":["0 0"]}
+  {"html":"<textarea id=t>abcdef</textarea>","script":"t.setSelectionRange(4, 5); t.textContent = 'abc'; print(t.selectionStart, t.selectionEnd);"}
+    text {"printed":["3 3"]}
+    chromium {"printed":["0 0"]}
+    firefox {"printed":["3 3"]}
+    webkit {"printed":["0 0"]}
+  {"html":"<textarea id=t>abcdef</textarea>","script":"t.setSelectionRange(1, 2); t.textContent = 'abc'; print(t.selectionStart, t.selectionEnd);"}
+    text {"printed":["1 2"]}
+    chromium {"printed":["0 0"]}
+    firefox {"printed":["1 2"]}
+    webkit {"printed":["0 0"]}
+  {"html":"<input id=i value=abcdef>","script":"i.setSelectionRange(1, 5); i.defaultValue = 'abc'; print(i.selectionStart, i.selectionEnd);"}
+    text {"printed":["1 3"]}
+    chromium {"printed":["1 5"]}
+    firefox {"printed":["1 3"]}
+    webkit {"printed":["1 5"]}
+dom-textarea/input-select
+  {"html":"<input id=i value=abc>","script":"i.select(); print(i.selectionStart, i.selectionEnd); await later();"}
+    text {"printed":["0 3"]}
+    chromium {"printed":["0 3"]}
+    firefox {"printed":["0 3"]}
+    webkit {"printed":["0 3"]}
+  {"html":"<input id=i type=checkbox>","script":"let all = 0; i.addEventListener('select', () => all++); i.select(); await later(); print(all, i.selectionStart);"}
+    text {"printed":["0 null"]}
+    chromium {"printed":["0 null"]}
+    firefox {"printed":["0 null"]}
+    webkit {"printed":["0 null"]}
+  {"html":"<input id=i type=number value=12>","script":"let all = 0; i.addEventListener('select', () => all++); i.select(); await later(); print(i.selectionStart);"}
+    text {"printed":["null"]}
+    chromium {"printed":["null"]}
+    firefox {"printed":["null"]}
+    webkit {"printed":["null"]}
+dom-textarea/input-selectionstart
+  {"html":"<input id=i value=abc><input id=e type=email value=abc>","script":"i.setSelectionRange(1, 2); print(i.selectionStart, e.selectionStart);"}
+    text {"printed":["1 null"]}
+    chromium {"printed":["1 null"]}
+    firefox {"printed":["1 null"]}
+    webkit {"printed":["1 null"]}
+  {"html":"<input id=i value=abc>","script":"i.setSelectionRange(2, 2); print(i.selectionStart);"}
+    text {"printed":["2"]}
+    chromium {"printed":["2"]}
+    firefox {"printed":["2"]}
+    webkit {"printed":["2"]}
+textFieldSelection:dom-textarea/input-selectionstart-2
+  {"html":"<input id=i value=abcdef>","script":"i.setSelectionRange(2, 4, 'backward'); i.selectionStart = 5; print(i.selectionStart, i.selectionEnd, i.selectionDirection); i.selectionStart = 1; print(i.selectionStart, i.selectionEnd, i.selectionDirection);"}
+    text {"printed":["5 5 backward","1 5 backward"]}
+    chromium {"printed":["5 5 backward","1 5 backward"]}
+    firefox {"printed":["5 5 backward","1 5 backward"]}
+    webkit {"printed":["5 5 backward","1 5 backward"]}
+  {"html":"<input id=i type=email>","script":"i.selectionStart = 1;"}
+    text {"throws":"InvalidStateError"}
+    chromium {"throws":"InvalidStateError"}
+    firefox {"throws":"InvalidStateError"}
+    webkit {"throws":"InvalidStateError"}
+dom-textarea/input-selectionend
+  {"html":"<input id=i value=abc><input id=e type=email value=abc>","script":"i.setSelectionRange(1, 2); print(i.selectionEnd, e.selectionEnd);"}
+    text {"printed":["2 null"]}
+    chromium {"printed":["2 null"]}
+    firefox {"printed":["2 null"]}
+    webkit {"printed":["2 null"]}
+  {"html":"<input id=i value=abc>","script":"i.setSelectionRange(1, 1); print(i.selectionEnd);"}
+    text {"printed":["1"]}
+    chromium {"printed":["1"]}
+    firefox {"printed":["1"]}
+    webkit {"printed":["1"]}
+textFieldSelection:dom-textarea/input-selectionend-3
+  {"html":"<input id=i value=abcdef>","script":"i.setSelectionRange(2, 4, 'backward'); i.selectionEnd = 5; print(i.selectionStart, i.selectionEnd, i.selectionDirection); i.selectionEnd = 1; print(i.selectionStart, i.selectionEnd, i.selectionDirection);"}
+    text {"printed":["2 5 backward","1 1 backward"]}
+    chromium {"printed":["2 5 backward","1 1 backward"]}
+    firefox {"printed":["2 5 backward","1 1 backward"]}
+    webkit {"printed":["2 5 backward","1 1 backward"]}
+  {"html":"<input id=i type=number>","script":"i.selectionEnd = 1;"}
+    text {"throws":"InvalidStateError"}
+    chromium {"throws":"InvalidStateError"}
+    firefox {"throws":"InvalidStateError"}
+    webkit {"throws":"InvalidStateError"}
+dom-textarea/input-selectiondirection
+  {"html":"<input id=i value=abc><input id=e type=email value=abc>","script":"i.setSelectionRange(1, 2, 'backward'); print(i.selectionDirection, e.selectionDirection);"}
+    text {"printed":["backward null"]}
+    chromium {"printed":["backward null"]}
+    firefox {"printed":["backward null"]}
+    webkit {"printed":["backward null"]}
+  {"html":"<input id=i value=abc>","script":"i.setSelectionRange(1, 2, 'forward'); print(i.selectionDirection);"}
+    text {"printed":["forward"]}
+    chromium {"printed":["forward"]}
+    firefox {"printed":["forward"]}
+    webkit {"printed":["forward"]}
+textFieldSelection:dom-textarea/input-selectiondirection-4
+  {"html":"<input id=i value=abc>","script":"i.setSelectionRange(1, 2); i.selectionDirection = 'backward'; print(i.selectionStart, i.selectionEnd, i.selectionDirection);"}
+    text {"printed":["1 2 backward"]}
+    chromium {"printed":["1 2 backward"]}
+    firefox {"printed":["1 2 backward"]}
+    webkit {"printed":["1 2 backward"]}
+  {"html":"<input id=i type=email>","script":"i.selectionDirection = 'forward';"}
+    text {"throws":"InvalidStateError"}
+    chromium {"throws":"InvalidStateError"}
+    firefox {"throws":"InvalidStateError"}
+    webkit {"throws":"InvalidStateError"}
+dom-textarea/input-setselectionrange
+  {"html":"<input id=i value=abcdef>","script":"for (const all of [[1, 3], [3, 1], [0, 99], [99, 99], [null, null], [1, 3, 'backward']]) { i.setSelectionRange(...all); print(i.selectionStart, i.selectionEnd); }"}
+    text {"printed":["1 3","1 1","0 6","6 6","0 0","1 3"]}
+    chromium {"printed":["1 3","1 1","0 6","6 6","0 0","1 3"]}
+    firefox {"printed":["1 3","1 1","0 6","6 6","0 0","1 3"]}
+    webkit {"printed":["1 3","1 1","0 6","6 6","0 0","1 3"]}
+  {"html":"<input id=i type=date>","script":"i.setSelectionRange(0, 0);"}
+    text {"throws":"InvalidStateError"}
+    chromium {"throws":"InvalidStateError"}
+    firefox {"throws":"InvalidStateError"}
+    webkit {"throws":"InvalidStateError"}
+set-the-selection-range
+  {"html":"<input id=i value=abcdef>","script":"let all = []; i.addEventListener('select', (e) => all.push(e.bubbles + '/' + e.cancelable)); i.setSelectionRange(1, 3); print(all.length); await later(); print(all.join()); i.setSelectionRange(1, 3); await later(); print(all.join());"}
+    text {"printed":["0","true/false","true/false"]}
+    chromium {"printed":["0","true/false","true/false"]}
+    firefox {"printed":["0","true/false","true/false"]}
+    webkit {"printed":["0","true/false","true/false"]}
+  {"html":"<input id=i value=abcdef>","script":"let all = 0; i.setSelectionRange(1, 3, 'forward'); await later(); i.addEventListener('select', () => all++); i.setSelectionRange(1, 3, 'backward'); await later(); print(all); i.setSelectionRange(2, 2, 'backward'); await later(); print(all);"}
+    text {"printed":["1","2"]}
+    chromium {"printed":["1","2"]}
+    firefox {"printed":["1","2"]}
+    webkit {"printed":["1","2"]}
+dom-textarea/input-setrangetext
+  {"html":"<input id=i value=abcdef>","script":"i.setSelectionRange(1, 3); i.setRangeText('XYZ'); print(i.value, i.selectionStart, i.selectionEnd); i.setRangeText('', 0, 2); print(i.value, i.selectionStart, i.selectionEnd);"}
+    text {"printed":["aXYZdef 1 4","YZdef 0 2"]}
+    chromium {"printed":["aXYZdef 1 4","YZdef 0 2"]}
+    firefox {"printed":["aXYZdef 1 4","YZdef 0 2"]}
+    webkit {"printed":["aXYZdef 1 4","YZdef 0 2"]}
+  {"html":"<input id=i value=abcdef>","script":"for (const mode of ['select', 'start', 'end', 'preserve']) { i.value = 'abcdef'; i.setSelectionRange(1, 3); i.setRangeText('XYZ', 2, 4, mode); print(mode, i.value, i.selectionStart, i.selectionEnd); }"}
+    text {"printed":["select abXYZef 2 5","start abXYZef 2 2","end abXYZef 5 5","preserve abXYZef 1 5"]}
+    chromium {"printed":["select abXYZef 2 5","start abXYZef 2 2","end abXYZef 5 5","preserve abXYZef 1 5"]}
+    firefox {"printed":["select abXYZef 2 5","start abXYZef 2 2","end abXYZef 5 5","preserve abXYZef 1 5"]}
+    webkit {"printed":["select abXYZef 2 5","start abXYZef 2 2","end abXYZef 5 5","preserve abXYZef 1 5"]}
+  {"html":"<input id=i value=abcdef>","script":"i.setSelectionRange(4, 6); i.setRangeText('XYZ', 0, 1); print(i.value, i.selectionStart, i.selectionEnd); i.setRangeText('Q', 99, 100); print(i.value);"}
+    text {"printed":["XYZbcdef 6 8","XYZbcdefQ"]}
+    chromium {"printed":["XYZbcdef 6 8","XYZbcdefQ"]}
+    firefox {"printed":["XYZbcdef 6 8","XYZbcdefQ"]}
+    webkit {"printed":["XYZbcdef 6 8","XYZbcdefQ"]}
+  {"html":"<input id=i value=abcdef>","script":"i.setRangeText('X', 4, 2);"}
+    text {"throws":"IndexSizeError"}
+    chromium {"throws":"IndexSizeError"}
+    firefox {"throws":"IndexSizeError"}
+    webkit {"throws":"IndexSizeError"}
+  {"html":"<input id=i type=email value=abc>","script":"i.setRangeText('X');"}
+    text {"throws":"InvalidStateError"}
+    chromium {"throws":"InvalidStateError"}
+    firefox {"throws":"InvalidStateError"}
+    webkit {"throws":"InvalidStateError"}
+
+# What a user does in a control (§4.10.5.5, §4.10.11).
+common-input-element-events/requirement-1
+  {"html":"<input id=i><input id=j>","script":"i.focus(); heard('input', 'change', 'blur'); await act(['down', 'a'], ['up', 'a'], ['down', 'b'], ['up', 'b']); print(told()); j.focus(); print(told());"}
+    text {"printed":["input i insertText/a, input i insertText/b","change i, blur i"]}
+    chromium {"printed":["input i insertText/a, input i insertText/b","change i, blur i"]}
+    firefox {"printed":["input i insertText/a, input i insertText/b","change i, blur i"]}
+    webkit {"printed":["input i insertText/a, input i insertText/b","change i, blur i"]}
+  {"html":"<input id=i><input id=j>","script":"i.focus(); heard('input', 'change'); await act(['down', 'a'], ['up', 'a'], ['down', 'Enter'], ['up', 'Enter']); print(told()); j.focus(); print(told());"}
+    text {"printed":["input i insertText/a, change i","nothing"]}
+    chromium {"printed":["input i insertText/a, change i","nothing"]}
+    firefox {"printed":["input i insertText/a, change i","nothing"]}
+    webkit {"printed":["input i insertText/a, change i","nothing"]}
+  {"html":"<input id=i><input id=j>","script":"i.focus(); heard('input', 'change'); await act(['down', 'F2'], ['up', 'F2']); j.focus(); print(told());"}
+    text {"printed":["nothing"]}
+    chromium {"printed":["nothing"]}
+    firefox {"printed":["nothing"]}
+    webkit {"printed":["nothing"]}
+  {"html":"<input id=i>","script":"i.focus(); i.addEventListener('input', (e) => print(e.type, e.bubbles, e.composed)); i.addEventListener('change', (e) => print(e.type, e.bubbles, e.composed)); await act(['down', 'a'], ['up', 'a']); i.blur();"}
+    text {"printed":["input true true","change true false"]}
+    chromium {"printed":["input true true","change true false"]}
+    firefox {"printed":["input true true","change true false"]}
+    webkit {"printed":["input true true","change true false"]}
+the-input-element/requirement-3
+  {"html":"<input id=i value=a>","script":"i.focus(); i.setSelectionRange(1, 1); await act(['down', 'b'], ['up', 'b']); i.defaultValue = 'c'; print(i.value);"}
+    text {"printed":["ab"]}
+    chromium {"printed":["ab"]}
+    firefox {"printed":["ab"]}
+    webkit {"printed":["ab"]}
+  {"html":"<input id=i value=a>","script":"i.focus(); await act(['down', 'F2'], ['up', 'F2']); i.defaultValue = 'c'; print(i.value);"}
+    text {"printed":["c"]}
+    chromium {"printed":["c"]}
+    firefox {"printed":["c"]}
+    webkit {"printed":["c"]}
+the-textarea-element/requirement-3
+  {"html":"<textarea id=t>ab</textarea>","script":"t.focus(); t.setSelectionRange(1, 1); heard('input'); await act(['down', 'x'], ['up', 'x'], ['down', 'Enter'], ['up', 'Enter'], ['down', 'Backspace'], ['up', 'Backspace'], ['down', 'Delete'], ['up', 'Delete']); print(told().split(', ').length); print(JSON.stringify(t.value), t.selectionStart);"}
+    text {"printed":["4","\"ax\" 2"]}
+    chromium {"printed":["4","\"ax\" 2"]}
+    firefox {"printed":["4","\"ax\" 2"]}
+    webkit {"printed":["4","\"ax\" 2"]}
+  {"html":"<textarea id=t readonly>ab</textarea>","script":"t.focus(); t.setSelectionRange(1, 1); heard('input'); await act(['down', 'x'], ['up', 'x'], ['down', 'Delete'], ['up', 'Delete']); print(told()); print(JSON.stringify(t.value));"}
+    text {"printed":["nothing","\"ab\""]}
+    chromium {"printed":["nothing","\"ab\""]}
+    firefox {"printed":["nothing","\"ab\""]}
+    webkit {"printed":["nothing","\"ab\""]}
+the-textarea-element/requirement-4
+  {"html":"<textarea id=t>a</textarea>","script":"t.focus(); t.setSelectionRange(1, 1); await act(['down', 'b'], ['up', 'b']); t.textContent = 'c'; print(t.value);"}
+    text {"printed":["ab"]}
+    chromium {"printed":["ab"]}
+    firefox {"printed":["ab"]}
+    webkit {"printed":["ab"]}
+  {"html":"<textarea id=t>a</textarea>","script":"t.focus(); await act(['down', 'F2'], ['up', 'F2']); t.textContent = 'c'; print(t.value);"}
+    text {"printed":["c"]}
+    chromium {"printed":["c"]}
+    firefox {"printed":["c"]}
+    webkit {"printed":["c"]}
+
+# The submission of a form by a key (§4.10.22.2).
+implicit-submission/requirement-1
+  {"html":"<form id=f><input id=i><button id=b>x</button><button id=c>y</button></form>","script":"f.onsubmit = () => false; i.focus(); heard('click', 'submit'); await act(['down', 'Enter'], ['up', 'Enter']); print(told());"}
+    text {"printed":["click b, submit f"]}
+    chromium {"printed":["click b, submit f"]}
+    firefox {"printed":["click b, submit f"]}
+    webkit {"printed":["click b, submit f"]}
+  {"html":"<form id=f><input id=i><button id=b disabled>x</button><button id=c>y</button></form>","script":"f.onsubmit = () => false; i.focus(); heard('click', 'submit'); await act(['down', 'Enter'], ['up', 'Enter']); print(told());"}
+    text {"printed":["nothing"]}
+    chromium {"printed":["nothing"]}
+    firefox {"printed":["nothing"]}
+    webkit {"printed":["nothing"]}
+  {"html":"<form id=f><textarea id=i></textarea><button id=b>x</button></form>","script":"f.onsubmit = () => false; i.focus(); heard('click', 'submit'); await act(['down', 'Enter'], ['up', 'Enter']); print(told());"}
+    chromium {"printed":["nothing"]}
+    firefox {"printed":["nothing"]}
+    webkit {"printed":["nothing"]}
+implicit-submission:concept-submit-button-2
+  {"html":"<form id=f><input id=i></form>","script":"f.onsubmit = () => false; i.focus(); heard('submit'); await act(['down', 'Enter'], ['up', 'Enter']); print(told());"}
+    text {"printed":["submit f"]}
+    chromium {"printed":["submit f"]}
+    firefox {"printed":["submit f"]}
+    webkit {"printed":["submit f"]}
+  {"html":"<form id=f><input id=i><input id=j></form>","script":"f.onsubmit = () => false; i.focus(); heard('submit'); await act(['down', 'Enter'], ['up', 'Enter']); print(told());"}
+    text {"printed":["nothing"]}
+    chromium {"printed":["nothing"]}
+    firefox {"printed":["nothing"]}
+    webkit {"printed":["nothing"]}
+  {"html":"<form id=f><input id=i><input id=j type=checkbox></form>","script":"f.onsubmit = () => false; i.focus(); heard('submit'); await act(['down', 'Enter'], ['up', 'Enter']); print(told());"}
+    text {"printed":["submit f"]}
+    chromium {"printed":["submit f"]}
+    firefox {"printed":["submit f"]}
+    webkit {"printed":["submit f"]}
+
+# Close requests and close watchers (§6.10).
+close-request-steps
+  {"html":"<dialog id=d><button>x</button></dialog>","script":"const w = new CloseWatcher(); w.onclose = () => print('close'); await act(['down', 'Escape'], ['up', 'Escape']); print('over');"}
+    text {"printed":["close","over"]}
+    chromium {"printed":["close","over"]}
+    firefox {"printed":["close","over"]}
+    webkit {"printed":["close","over"]}
+  {"html":"","script":"const w = new CloseWatcher(); w.onclose = () => print('close'); addEventListener('keydown', (e) => e.preventDefault(), { once: true }); await act(['down', 'Escape'], ['up', 'Escape']); print('over'); w.destroy();"}
+    text {"printed":["over"]}
+    chromium {"printed":["over"]}
+    firefox {"printed":["over"]}
+    webkit {"printed":["over"]}
+close-requests/requirement-1
+  {"html":"","script":"const w = new CloseWatcher(); w.onclose = () => print('close'); await act(['down', 'Escape']); print('down'); await act(['up', 'Escape']); print('up');"}
+    text {"printed":["close","down","up"]}
+    chromium {"printed":["close","down","up"]}
+    firefox {"printed":["close","down","up"]}
+    webkit {"printed":["close","down","up"]}
+  {"html":"","script":"const w = new CloseWatcher(); w.onclose = () => print('close'); await act(['down', 'F2']); print('down'); await act(['up', 'F2']); print('up'); w.destroy();"}
+    text {"printed":["down","up"]}
+    chromium {"printed":["down","up"]}
+    firefox {"printed":["down","up"]}
+    webkit {"printed":["down","up"]}
+establish-a-close-watcher
+  {"html":"","script":"const all = ['a', 'b'].map((name) => { const w = new CloseWatcher(); w.onclose = () => print(name); return w; }); await act(['down', 'Escape'], ['up', 'Escape']); print('over');"}
+    text {"printed":["b","a","over"]}
+    chromium {"printed":["b","a","over"]}
+    firefox {"printed":["b","a","over"]}
+    webkit {"printed":["b","a","over"]}
+  {"html":"","script":"const a = new CloseWatcher(); a.onclose = () => print('a'); await act(['down', 'F2'], ['up', 'F2']); const b = new CloseWatcher(); b.onclose = () => print('b'); await act(['down', 'Escape'], ['up', 'Escape']); print('over'); await act(['down', 'Escape'], ['up', 'Escape']); print('over');"}
+    text {"printed":["b","over","a","over"]}
+    chromium {"printed":["b","over","a","over"]}
+    firefox {"printed":["b","over","a","over"]}
+    webkit {"printed":["b","over","a","over"]}
+close-watcher-request-close
+  {"html":"","script":"const w = new CloseWatcher(); w.oncancel = (e) => print('cancel', e.cancelable); w.onclose = () => print('close'); w.requestClose(); w.requestClose(); print('over');"}
+    text {"printed":["cancel true","close","over"]}
+    chromium {"printed":["cancel true","close","over"]}
+    firefox {"printed":["cancel true","close","over"]}
+    webkit {"printed":["cancel true","close","over"]}
+  {"html":"","script":"const w = new CloseWatcher(); w.oncancel = (e) => { print('cancel', e.cancelable); e.preventDefault(); }; w.onclose = () => print('close'); w.requestClose(); print('over'); w.destroy();"}
+    text {"printed":["cancel true","over"]}
+    chromium {"printed":["cancel true","over"]}
+    firefox {"printed":["cancel true","over"]}
+    webkit {"printed":["cancel true","over"]}
+  {"html":"","script":"const w = new CloseWatcher(); w.oncancel = (e) => { print('cancel', e.cancelable); e.preventDefault(); }; w.onclose = () => print('close'); await act(['down', 'Escape'], ['up', 'Escape']); print('over');"}
+    text {"printed":["cancel false","close","over"]}
+    chromium {"printed":["cancel false","close","over"]}
+    firefox {"printed":["cancel false","close","over"]}
+    webkit {"printed":["cancel false","close","over"]}
+  {"html":"","script":"await act(['down', 'F2'], ['up', 'F2']); const w = new CloseWatcher(); w.oncancel = (e) => { print('cancel', e.cancelable); e.preventDefault(); }; w.onclose = () => print('close'); await act(['down', 'Escape'], ['up', 'Escape']); print('over'); await act(['down', 'Escape'], ['up', 'Escape']); print('over');"}
+    text {"printed":["cancel true","over","cancel false","close","over"]}
+    chromium {"printed":["cancel true","over","cancel false","close","over"]}
+    firefox {"printed":["cancel true","over","cancel false","close","over"]}
+    webkit {"printed":["cancel true","over","cancel false","close","over"]}
+close-watcher-close
+  {"html":"","script":"const w = new CloseWatcher(); w.oncancel = () => print('cancel'); w.onclose = (e) => print('close', e.bubbles, e.cancelable); w.close(); w.close(); print('over');"}
+    text {"printed":["close false false","over"]}
+    chromium {"printed":["close false false","over"]}
+    firefox {"printed":["close false false","over"]}
+    webkit {"printed":["close false false","over"]}
+  {"html":"","script":"const w = new CloseWatcher(); w.onclose = () => print('close'); w.destroy(); w.close(); print('over');"}
+    text {"printed":["over"]}
+    chromium {"printed":["over"]}
+    firefox {"printed":["over"]}
+    webkit {"printed":["over"]}
+close-watcher-destroy
+  {"html":"","script":"const a = new CloseWatcher(), b = new CloseWatcher(); a.onclose = () => print('a'); b.onclose = () => print('b'); b.destroy(); await act(['down', 'Escape'], ['up', 'Escape']); print('over');"}
+    text {"printed":["a","over"]}
+    chromium {"printed":["a","over"]}
+    firefox {"printed":["a","over"]}
+    webkit {"printed":["a","over"]}
+  {"html":"","script":"const a = new CloseWatcher(); a.onclose = () => print('a'); a.destroy(); await act(['down', 'Escape'], ['up', 'Escape']); a.requestClose(); print('over');"}
+    text {"printed":["over"]}
+    chromium {"printed":["over"]}
+    firefox {"printed":["over"]}
+    webkit {"printed":["over"]}
+dom-closewatcher
+  {"html":"","script":"const c = new AbortController(), w = new CloseWatcher({ signal: c.signal }); w.onclose = () => print('close'); c.abort(); w.close(); print('over');"}
+    text {"printed":["over"]}
+    chromium {"printed":["over"]}
+    firefox {"printed":["over"]}
+    webkit {"printed":["over"]}
+  {"html":"","script":"const w = new CloseWatcher({ signal: AbortSignal.abort() }); w.onclose = () => print('close'); w.close(); print('over');"}
+    text {"printed":["over"]}
+    chromium {"printed":["over"]}
+    firefox {"printed":["over"]}
+    webkit {"printed":["over"]}
+  {"html":"","script":"const c = new AbortController(), w = new CloseWatcher({ signal: c.signal }); w.onclose = () => print('close'); w.close(); print('over');"}
+    text {"printed":["close","over"]}
+    chromium {"printed":["close","over"]}
+    firefox {"printed":["close","over"]}
+    webkit {"printed":["close","over"]}
+
+# A key in a page, and what it lets a program do (§6.4, §6.6.4).
+focus-processing-model:top-level-traversable
+  {"html":"<button id=b>x</button>","script":"heard('keydown'); await act(['down', 'F2'], ['up', 'F2']); print(told()); b.focus(); await act(['down', 'F2'], ['up', 'F2']); print(told());"}
+    text {"printed":["keydown body F2","keydown b F2"]}
+    chromium {"printed":["keydown body F2","keydown b F2"]}
+    firefox {"printed":["keydown body F2","keydown b F2"]}
+    webkit {"printed":["keydown body F2","keydown b F2"]}
+  {"html":"","script":"document.body.inert = true; let all = 0; document.addEventListener('keydown', () => all++, true); await act(['down', 'F2'], ['up', 'F2']); print(all); document.body.inert = false;"}
+    text {"printed":["0"]}
+    chromium {"printed":["1"]}
+    firefox {"printed":["1"]}
+    webkit {"printed":["1"]}
+activation-notification
+  {"html":"","script":"print(navigator.userActivation.hasBeenActive || 'not yet'); await act(['down', 'a'], ['up', 'a']); print(navigator.userActivation.hasBeenActive, navigator.userActivation.isActive);"}
+    chromium {"printed":["true","true true"]}
+    firefox {"printed":["not yet","true true"]}
+    webkit {"printed":["not yet","true true"]}
+  {"html":"","script":"let seen; addEventListener('keydown', (e) => { seen = navigator.userActivation.isActive; }); await act(['down', 'a'], ['up', 'a']); print(seen);"}
+    text {"printed":["true"]}
+    chromium {"printed":["true"]}
+    firefox {"printed":["true"]}
+    webkit {"printed":["true"]}
