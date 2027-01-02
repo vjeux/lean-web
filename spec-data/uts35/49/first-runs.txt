@@ -98,3 +98,154 @@ cac066066c34d560: 217 of 224 passed
   Element_dayOfMonth/prose-7/1 fail: {"patterns":["ddd MMMM y"]}, and the text has {"patterns":["d MMMM y"]}
   Element_dayOfMonth/prose-8/1 fail: {"patterns":["ddd. MMM"]}, and the text has {"patterns":["dd. MMM"]}
   Element_dayOfMonth/prose-8/2 fail: {"patterns":["ddd. MMM","dd. MMM"]}, and the text has {"patterns":["d. MMM","dd. MMM"]}
+
+7a5876692d7f23c6: 449 of 518 passed
+  Numbering_Systems/prose-3/1 Numbering_Systems/prose-3/2 Numbering_Systems/prose-4/1 Numbering_Systems/prose-4/2 Numbering_Systems/prose-5/1 Numbering_Systems/prose-5/2
+  Numbering_Systems/prose-6/1 Numbering_Systems/prose-6/2 defaultNumberingSystem/requirement-1/1 defaultNumberingSystem/requirement-1/2 otherNumberingSystems/prose-3/1
+  otherNumberingSystems/prose-3/2 otherNumberingSystems/requirement-1/1 otherNumberingSystems/requirement-1/2 otherNumberingSystems/requirement-2/1
+  otherNumberingSystems/requirement-2/2 otherNumberingSystems/prose-7/1 otherNumberingSystems/prose-7/2 otherNumberingSystems/prose-8/1 otherNumberingSystems/prose-8/2
+  otherNumberingSystems/prose-9/1 otherNumberingSystems/prose-9/2 otherNumberingSystems/prose-10/1 otherNumberingSystems/prose-10/2 heading-283/prose-1/1 heading-283/prose-1/2
+  heading-284/requirement-1/1 heading-284/requirement-1/2 heading-284/requirement-1/3 heading-284/requirement-1/4 percentSign/prose-1/1 percentSign/prose-1/2 minusSign/prose-1/1
+  minusSign/prose-1/2 plusSign/prose-1/1 plusSign/prose-1/2 plusSign/prose-1/3 approximatelySign/prose-1/1 approximatelySign/prose-1/2 approximatelySign/prose-1/3
+  heading-292/prose-1/1 heading-292/prose-1/2 perMille/prose-1/1 perMille/prose-1/2 currencyDecimal/requirement-1/1 currencyDecimal/requirement-1/2 currencyDecimal/requirement-1/3
+  currencyGroup/requirement-1/1 currencyGroup/requirement-1/2 decimalFormats/prose-1/1 decimalFormats/prose-1/2 percentFormats/prose-1/1 percentFormats/prose-1/2
+  scientificFormats/prose-1/1 scientificFormats/prose-1/2 scientificFormats/requirement-1/1 scientificFormats/requirement-1/2 Number_Patterns/requirement-1/1
+  Number_Patterns/requirement-1/2 Number_Patterns/table-1/1 Number_Patterns/table-1/2 Number_Patterns/table-1/3 Number_Patterns/table-1/4 Number_Patterns/table-1/5
+  Number_Patterns/table-1/6 Number_Patterns/table-1/7 Number_Patterns/requirement-2/1 Number_Patterns/requirement-2/2 Number_Patterns/requirement-2/3 Number_Patterns/requirement-2/4
+  Number_Patterns/requirement-3/1 Number_Patterns/requirement-3/2 Special_Pattern_Characters/prose-1/3 Special_Pattern_Characters/requirement-1/1
+  Special_Pattern_Characters/requirement-1/2 Special_Pattern_Characters/requirement-1/3 Special_Pattern_Characters/table-1/1 Special_Pattern_Characters/table-1/2
+  Special_Pattern_Characters/table-1/3 Special_Pattern_Characters/table-1/4 Special_Pattern_Characters/table-1/5 Special_Pattern_Characters/table-1/6
+  Special_Pattern_Characters/table-1/7 Special_Pattern_Characters/table-1/8 Special_Pattern_Characters/table-1/9 Special_Pattern_Characters/table-1/10
+  Special_Pattern_Characters/requirement-3/1 Special_Pattern_Characters/requirement-3/2 Special_Pattern_Characters/requirement-3/3 Special_Pattern_Characters/prose-2/1
+  Special_Pattern_Characters/prose-2/2 Special_Pattern_Characters/prose-2/3 Special_Pattern_Characters/prose-3/1 Special_Pattern_Characters/prose-3/2
+  Special_Pattern_Characters/prose-4/1 Special_Pattern_Characters/prose-4/2 Special_Pattern_Characters/requirement-4/1 Special_Pattern_Characters/requirement-4/2
+  Special_Pattern_Characters/table-2/1 Special_Pattern_Characters/table-2/2 Special_Pattern_Characters/table-3/1 Special_Pattern_Characters/table-3/2
+  Special_Pattern_Characters/table-3/3 Special_Pattern_Characters/prose-7/1 Special_Pattern_Characters/prose-7/2 Special_Pattern_Characters/prose-7/3
+  Special_Pattern_Characters/prose-7/4 Special_Pattern_Characters/prose-9/1 Special_Pattern_Characters/prose-9/2 Special_Pattern_Characters/prose-9/3
+  Special_Pattern_Characters/prose-11/1 Special_Pattern_Characters/prose-11/2 Special_Pattern_Characters/prose-12/1 Special_Pattern_Characters/prose-12/2
+  Examples_of_minimumGroupingDigits/table-1/1 Examples_of_minimumGroupingDigits/table-1/2 Examples_of_minimumGroupingDigits/table-1/3 Examples_of_minimumGroupingDigits/table-1/4
+  Formatting/prose-3/1 Formatting/prose-3/2 Formatting/prose-4/1 Formatting/prose-4/2 Formatting/prose-5/1 Formatting/prose-5/2 Formatting/prose-6/1 Formatting/prose-6/2
+  Quoting_Rules/requirement-1/1 Quoting_Rules/requirement-1/2 Currencies/prose-2/1 Currencies/prose-2/2 heading-330/1/item-1/1 heading-330/1/item-1/2 heading-330/1/item-2/1
+  heading-330/1/item-2/2 heading-330/1/item-3/1 heading-330/1/item-3/2 heading-330/1/item-4/1 heading-330/1/item-4/2 heading-330/1/item-5/2 heading-330/1/item-6/1
+  heading-330/1/item-6/2 heading-330/1/item-7/1 heading-330/1/item-7/2 heading-330/1/item-8/1 heading-330/1/item-8/2 heading-330/1/item-9/1 heading-330/1/item-9/2
+  heading-330/1/item-10/1 heading-330/1/item-10/2 heading-330/1/item-11/1 heading-330/1/item-11/2 heading-330/1/item-12/1 heading-330/1/item-12/2 heading-330/1/item-12/3
+  heading-330/1/item-14/1 heading-330/1/item-14/2 heading-330/prose-3/1 heading-330/prose-3/2 heading-331/prose-1/1 heading-331/prose-1/2 heading-331/prose-2/1 heading-331/prose-2/2
+  Currency-Specific_Decimal_and_Grouping_Overrides/requirement-1/1 Currency-Specific_Decimal_and_Grouping_Overrides/requirement-1/2
+  Currency-Specific_Decimal_and_Grouping_Overrides/requirement-1/3 Currency_Codes_and_Currency_Amounts/prose-1/1 Currency_Codes_and_Currency_Amounts/prose-1/2 heading-335/prose-2/1
+  heading-335/prose-2/2 heading-335/requirement-1/1 heading-335/requirement-1/2 heading-335/requirement-4/1 heading-335/requirement-4/2
+  Standard_and_Accounting_Currency_Format_Types/requirement-1/1 Standard_and_Accounting_Currency_Format_Types/requirement-1/2 the-altalphanexttonumber-pattern-variant/requirement-1/1
+  the-altalphanexttonumber-pattern-variant/requirement-1/2 Compact_Number_Formats/1/intro/2 Compact_Number_Formats/1/item-1/1 Compact_Number_Formats/1/item-1/2
+  Compact_Number_Formats/1/item-2/1 Compact_Number_Formats/1/item-2/2 Compact_Number_Formats/1/item-3/1 Compact_Number_Formats/1/item-3/2 Compact_Number_Formats/1/item-5/1
+  Compact_Number_Formats/1/item-5/2 Compact_Number_Formats/1/item-6/1 Compact_Number_Formats/1/item-6/2 Compact_Number_Formats/1/item-7/1 Compact_Number_Formats/1/item-7/2
+  Compact_Number_Formats/1/item-8/1 Compact_Number_Formats/1/item-8/2 Compact_Number_Formats/1/item-9/1 Compact_Number_Formats/1/item-9/2 Compact_Number_Formats/1/item-10/1
+  Compact_Number_Formats/1/item-10/2 Compact_Number_Formats/prose-4/1 Compact_Number_Formats/prose-4/2 Compact_Number_Formats/prose-5/1 Compact_Number_Formats/prose-5/2
+  Compact_Number_Formats/requirement-2/1 Compact_Number_Formats/requirement-2/2 Compact_Number_Formats/requirement-2/3 Compact_Number_Formats/prose-6/1
+  Compact_Number_Formats/prose-6/2 Compact_Number_Formats/requirement-3/1 Compact_Number_Formats/requirement-3/2 Compact_Number_Formats/prose-7/1 Compact_Number_Formats/prose-7/2
+  Compact_Number_Formats/prose-8/1 Compact_Number_Formats/prose-8/2 Explicit_Plus/1/intro/1 Explicit_Plus/1/intro/2 Explicit_Plus/1/item-1/1 Explicit_Plus/1/item-1/2
+  Explicit_Plus/1/item-2/1 Explicit_Plus/1/item-2/2 Explicit_Plus/1/item-3/1 Explicit_Plus/1/item-3/2 sci/1/intro/1 sci/1/intro/2 sci/1/item-1/1 sci/1/item-1/2 sci/1/item-2/1
+  sci/1/item-2/2 sci/1/item-3/1 sci/1/item-3/2 sci/1/item-4/1 sci/1/item-4/2 sci/1/item-5/1 sci/1/item-5/2 sci/1/item-6/1 sci/1/item-6/2 sci/prose-1/1 sci/prose-1/2 sci/prose-2/1
+  sci/prose-2/2 sci/prose-2/3 sci/prose-2/4 sci/prose-3/1 sci/prose-3/2 sci/prose-4/1 sci/prose-4/2 sci/prose-6/1 sci/prose-6/2 sci/prose-7/1 sci/prose-7/2 sci/prose-8/1
+  sci/prose-8/2 sci/prose-9/1 sci/prose-9/2 sci/prose-10/1 sci/prose-10/2 sci/prose-11/1 sci/prose-11/2 sci/requirement-1/1 Language_Plural_Rules/prose-11/1
+  Language_Plural_Rules/prose-11/2 Language_Plural_Rules/requirement-6/1 Language_Plural_Rules/requirement-6/2 Language_Plural_Rules/prose-19/1 Language_Plural_Rules/prose-19/2
+  Language_Plural_Rules/prose-20/1 Language_Plural_Rules/prose-20/2 Language_Plural_Rules/prose-21/1 Language_Plural_Rules/prose-21/2 Language_Plural_Rules/prose-22/1
+  Language_Plural_Rules/prose-22/2 Language_Plural_Rules/prose-23/1 Language_Plural_Rules/prose-23/2 Language_Plural_Rules/prose-24/1 Language_Plural_Rules/prose-24/2
+  Language_Plural_Rules/prose-25/1 Language_Plural_Rules/prose-25/2 Language_Plural_Rules/prose-25/3 Language_Plural_Rules/requirement-7/1 Language_Plural_Rules/requirement-7/2
+  Language_Plural_Rules/requirement-8/1 Language_Plural_Rules/requirement-8/2 Language_Plural_Rules/table-1/1 Language_Plural_Rules/table-1/2 Language_Plural_Rules/table-1/3
+  Language_Plural_Rules/table-1/4 Language_Plural_Rules/prose-26/1 Language_Plural_Rules/prose-26/2 Explicit_0_1_rules/prose-4/1 Explicit_0_1_rules/prose-4/2
+  Explicit_0_1_rules/prose-5/1 Explicit_0_1_rules/prose-5/2 Explicit_0_1_rules/prose-6/1 Explicit_0_1_rules/prose-6/2 Plural_rules_syntax/prose-2/1 Plural_rules_syntax/prose-2/2
+  Plural_rules_syntax/prose-3/1 Plural_rules_syntax/prose-3/2 Plural_rules_syntax/prose-4/1 Plural_rules_syntax/prose-4/2 Plural_rules_syntax/prose-5/1 Plural_rules_syntax/prose-5/2
+  Plural_rules_syntax/requirement-1/1 Plural_rules_syntax/requirement-1/2 Plural_rules_syntax/prose-8/1 Plural_rules_syntax/prose-8/2 Plural_rules_syntax/prose-9/1
+  Plural_rules_syntax/prose-9/2 Plural_rules_syntax/prose-10/1 Plural_rules_syntax/prose-10/2 Plural_rules_syntax/prose-11/1 Plural_rules_syntax/prose-11/2
+  Plural_rules_syntax/requirement-2/1 Plural_rules_syntax/requirement-2/2 Plural_rules_syntax/requirement-4/1 Plural_rules_syntax/requirement-4/2 Plural_rules_syntax/data-4/1
+  Plural_rules_syntax/data-4/2 Plural_rules_syntax/data-4/3 Plural_rules_syntax/prose-14/1 Plural_rules_syntax/prose-14/2 Plural_rules_syntax/prose-14/3
+  Plural_rules_syntax/prose-14/4 Plural_rules_syntax/prose-15/1 Plural_rules_syntax/prose-15/2 Plural_rules_syntax/prose-16/1 Plural_rules_syntax/prose-16/2
+  Plural_rules_syntax/requirement-5/1 Plural_rules_syntax/requirement-5/2 Plural_rules_syntax/requirement-7/1 Plural_rules_syntax/requirement-7/2 Operands/prose-1/1
+  Operands/prose-1/2 Operands/table-1/1 Operands/table-1/2 Operands/prose-2/1 Operands/prose-2/2 Operands/prose-3/1 Operands/prose-3/2 Operands/prose-3/3 Operands/table-2/1
+  Operands/table-2/2 Operands/table-2/3 Relations/prose-1/1 Relations/prose-1/2 Relations/table-1/1 Relations/table-1/2 Relations/table-2/1 Relations/table-2/2 Relations/table-3/1
+  Relations/table-3/2 Relations/table-3/3 Relations/table-3/4 Relations/table-3/5 Relations/prose-2/1 Relations/prose-2/2 Relations/table-4/1 Relations/table-4/2 Relations/table-4/3
+  Relations/1/intro/1 Relations/1/intro/2 Relations/1/item-1/1 Relations/1/item-1/2 Relations/1/item-1/3 Relations/1/item-2/1 Relations/1/item-2/2 Relations/1/item-3/1
+  Relations/1/item-3/2 Relations/1/item-4/1 Relations/1/item-4/2 Relations/1/item-5/1 Relations/1/item-5/2 Relations/1/item-6/1 Relations/1/item-6/2 Relations/1/item-7/1
+  Relations/1/item-7/2 Samples/prose-1/1 Samples/prose-1/2 Samples/requirement-1/1 Samples/requirement-1/2 Samples/requirement-2/1 Samples/requirement-2/2 Samples/requirement-2/3
+  Samples/requirement-3/1 Samples/requirement-3/2 Samples/table-1/1 Samples/table-1/2 Samples/table-1/3 Samples/prose-2/1 Samples/prose-2/2 Using_cardinals/requirement-1/1
+  Using_cardinals/requirement-1/2 Plural_Ranges/prose-1/1 Plural_Ranges/prose-1/2 heading-314/prose-1/1 heading-314/prose-1/2 Number_Range_Formatting/1/item-1/1
+  Number_Range_Formatting/1/item-1/2 Number_Range_Formatting/1/item-4/1 Number_Range_Formatting/1/item-4/2 Number_Range_Formatting/1/item-5/1 Number_Range_Formatting/1/item-5/2
+  Number_Range_Formatting/1/item-6/1 Number_Range_Formatting/1/item-6/2 Collapsing_Number_Ranges/prose-1/1 Collapsing_Number_Ranges/prose-1/2 Collapsing_Number_Ranges/prose-2/1
+  Collapsing_Number_Ranges/prose-2/2 Collapsing_Number_Ranges/prose-3/1 Collapsing_Number_Ranges/prose-3/2 Collapsing_Number_Ranges/prose-4/1 Collapsing_Number_Ranges/prose-4/2
+  Collapsing_Number_Ranges/prose-5/1 Collapsing_Number_Ranges/prose-6/1 Collapsing_Number_Ranges/prose-6/2 Collapsing_Number_Ranges/prose-7/1 Collapsing_Number_Ranges/prose-7/2
+  Collapsing_Number_Ranges/1/intro/1 Collapsing_Number_Ranges/1/intro/2 Collapsing_Number_Ranges/1/item-1/1 Collapsing_Number_Ranges/1/item-1/2 Collapsing_Number_Ranges/1/item-2/1
+  Collapsing_Number_Ranges/1/item-2/2 Collapsing_Number_Ranges/1/item-3/1 Collapsing_Number_Ranges/1/item-3/2 Collapsing_Number_Ranges/1/item-4/1 Collapsing_Number_Ranges/1/item-4/2
+  Collapsing_Number_Ranges/2/intro/1 Collapsing_Number_Ranges/2/intro/2 Collapsing_Number_Ranges/2/item-1/1 Collapsing_Number_Ranges/2/item-1/2 Collapsing_Number_Ranges/2/item-2/1
+  Collapsing_Number_Ranges/2/item-3/2 Collapsing_Number_Ranges/2/item-3/3 Collapsing_Number_Ranges/2/item-4/1 Collapsing_Number_Ranges/2/item-4/2 Range_Pattern_Processing/1/item-1/1
+  Range_Pattern_Processing/1/item-1/2 Range_Pattern_Processing/1/item-2/1 Range_Pattern_Processing/2/item-1/1 Range_Pattern_Processing/2/item-1/2 Range_Pattern_Processing/2/item-1/3
+  Range_Pattern_Processing/2/item-2/1 Range_Pattern_Processing/prose-1/1 Range_Pattern_Processing/prose-1/2 Approximate_Number_Formatting/prose-1/1
+  Approximate_Number_Formatting/prose-1/2 Approximate_Number_Formatting/prose-2/1 Approximate_Number_Formatting/prose-2/2 Approximate_Number_Formatting/requirement-1/1
+  Approximate_Number_Formatting/requirement-1/2 Approximate_Number_Formatting/requirement-1/3
+  Special_Pattern_Characters/prose-1/1 fail: {"texts":["no1234 #,##0 items"]}, and the text has {"texts":["no. 1,234 items"]}
+  Special_Pattern_Characters/prose-1/2 fail: {"texts":["no1234 #,##0 items"]}, and the text has {"texts":["no. 1.234 items"]}
+  Special_Pattern_Characters/requirement-4/3 fail: {"texts":["12.50$00"]}, and the text has {"texts":["12$50"]}
+  Special_Pattern_Characters/table-2/3 fail: {"texts":["1,234.50$00"]}, and the text has {"texts":["1,234$50"]}
+  heading-330/1/item-5/1 fail: {"texts":["root 1 Zimbabwe dollar"]}, and the text has {"texts":["1 x Zimbabwe dollar"]}
+  Compact_Number_Formats/1/intro/1 fail: {"texts":["$q̊123K"]}, and the text has {"texts":["$q̊ 123K"]}
+  Compact_Number_Formats/1/item-4/1 fail: {"texts":[null]}, and the text has {"texts":["$CA 123K"]}
+  Compact_Number_Formats/1/item-4/2 fail: {"texts":[null]}, and the text has {"texts":["CA$123K"]}
+  Compact_Number_Formats/1/item-4/3 fail: {"texts":[null]}, and the text has {"texts":["123K¤"]}
+  sci/requirement-1/2 fail: {"texts":["1000E0"]}, and the text has {"texts":["1E3"]}
+  Collapsing_Number_Ranges/prose-5/2 fail: {"text":"USD2–5"}, and the text has {"text":"USD2 – 5"}
+  Collapsing_Number_Ranges/prose-8/1 fail: {"text":"5–2KK"}, and the text has {"text":"5K – 2KK"}
+  Collapsing_Number_Ranges/prose-8/2 fail: {"text":"5–7K"}, and the text has {"text":"5K – 7K"}
+  Collapsing_Number_Ranges/2/item-2/2 fail: {"text":"CA$3–5"}, and the text has {"text":"CA$3 – 5"}
+  Collapsing_Number_Ranges/2/item-3/1 fail: {"text":"USD 2–5"}, and the text has {"text":"USD 2 – 5"}
+  Range_Pattern_Processing/1/item-2/2 fail: {"text":"5–3K"}, and the text has {"text":"5 – 3K"}
+  Range_Pattern_Processing/2/item-2/2 fail: {"text":"$3 - $5"}, and the text has {"text":"$3 -$5"}
+  RBNF_Syntax/prose-12/1 fail: {"texts":[null]}, and the text has {"texts":["minus two"]}
+  RBNF_Syntax/prose-12/2 fail: {"texts":[null]}, and the text has {"texts":["two"]}
+  RBNF_Syntax/prose-14/1 fail: {"texts":[null,null]}, and the text has {"texts":["three point four five six","minus one point five"]}
+  RBNF_Syntax/prose-14/2 fail: {"texts":[null]}, and the text has {"texts":["three"]}
+  RBNF_Syntax_Rule_Set/requirement-1/1 fail: {"texts":[null]}, and the text has {"texts":["uno"]}
+  RBNF_Syntax_Rule_Set/requirement-1/2 fail: {"texts":[null]}, and the text has {"texts":["ein"]}
+  RBNF_Syntax_Rule_Set/requirement-1/3 fail: {"texts":[null]}, and the text has {"texts":["seven only"]}
+  RBNF_Syntax_Rule_Set/prose-2/1 fail: {"texts":[null]}, and the text has {"texts":["twenty-five"]}
+  RBNF_Syntax_Rule_Set/prose-2/2 fail: {"texts":[null]}, and the text has {"texts":["twenty"]}
+  RBNF_Syntax_Rule_Set/table-1/1 fail: {"texts":[null]}, and the text has {"texts":["1 thousand 200"]}
+  RBNF_Syntax_Rule_Set/table-1/2 fail: {"texts":[null]}, and the text has {"texts":["1 min 1"]}
+  RBNF_Syntax_Rule_Set/table-1/3 fail: {"texts":[null]}, and the text has {"texts":["37 hundred"]}
+  RBNF_Syntax_Rule_Set/table-1/4 fail: {"texts":[null]}, and the text has {"texts":["121 min 40"]}
+  RBNF_Syntax_Rule_Set/table-1/5 fail: {"texts":[null,null,null]}, and the text has {"texts":["nil","one","many"]}
+  RBNF_Syntax_Rule_Set/table-1/6 fail: {"texts":[null,null]}, and the text has {"texts":["point five","one point five"]}
+  RBNF_Syntax_Rule_Set/table-1/7 fail: {"texts":[null]}, and the text has {"texts":["one comma five"]}
+  RBNF_Syntax_Rule_Set/table-1/8 fail: {"texts":[null]}, and the text has {"texts":["one point five"]}
+  RBNF_Syntax_Rule_Set/requirement-2/1 fail: {"texts":[null]}, and the text has {"texts":["one half"]}
+  RBNF_Syntax_Rule_Set/requirement-2/2 fail: {"texts":[null]}, and the text has {"texts":["three quarters"]}
+  RBNF_Syntax_Rule_Set/prose-6/1 fail: {"texts":[null]}, and the text has {"texts":["under one"]}
+  RBNF_Syntax_Rule_Set/prose-6/2 fail: {"texts":[null]}, and the text has {"texts":["one"]}
+  RBNF_Syntax_Rule_Set/prose-7/1 fail: {"texts":[null]}, and the text has {"texts":["improper"]}
+  RBNF_Syntax_Rule_Set/prose-7/2 fail: {"texts":[null]}, and the text has {"texts":["two"]}
+  RBNF_Syntax_Rule_Set/prose-8/1 fail: {"texts":[null]}, and the text has {"texts":["proper"]}
+  RBNF_Syntax_Rule_Set/prose-8/2 fail: {"texts":[null]}, and the text has {"texts":["improper"]}
+  RBNF_Syntax_Rule_Set/prose-9/1 fail: {"texts":[null,null,null]}, and the text has {"texts":["few","ten","ten"]}
+  RBNF_Syntax_Rule_Set/prose-9/2 fail: {"texts":[null,null,null]}, and the text has {"texts":["2 hundred","2 thousand","21 hundred"]}
+  RBNF_Syntax_Rule_Set/prose-11/1 fail: {"texts":[null]}, and the text has {"texts":["half"]}
+  RBNF_Syntax_Rule_Set/prose-11/2 fail: {"texts":[null]}, and the text has {"texts":["third"]}
+  RBNF_Syntax_Rule_Set/prose-12/1 fail: {"texts":[null]}, and the text has {"texts":["1 quarters"]}
+  RBNF_Syntax_Rule_Set/prose-12/2 fail: {"texts":[null]}, and the text has {"texts":["2 thirds"]}
+  RBNF_Syntax_Rule_Set/prose-13/1 fail: {"texts":[null]}, and the text has {"texts":["first"]}
+  RBNF_Syntax_Rule_Set/prose-13/2 fail: {"texts":[null,null]}, and the text has {"texts":["one third","2 thirds"]}
+  RBNF_Syntax_Rule_Set/requirement-3/1 fail: {"texts":[null]}, and the text has {"texts":["1 hundred and 20"]}
+  RBNF_Syntax_Rule_Set/requirement-3/2 fail: {"texts":[null]}, and the text has {"texts":["1 hundred"]}
+  RBNF_Syntax_Rule_Set/requirement-4/1 fail: {"texts":[null]}, and the text has {"texts":["34, hundreds: 2.3"]}
+  RBNF_Syntax_Rule_Set/requirement-4/2 fail: {"texts":[null]}, and the text has {"texts":["2x100+34"]}
+  RBNF_Syntax_Rule_Set/table-2/1 fail: {"texts":[null]}, and the text has {"texts":["one thousand"]}
+  RBNF_Syntax_Rule_Set/table-2/2 fail: {"texts":[null]}, and the text has {"texts":["2 thousand"]}
+  RBNF_Syntax_Rule_Set/table-2/3 fail: {"texts":[null]}, and the text has {"texts":["1 thousand 900"]}
+  RBNF_Syntax_Rule_Set/table-2/4 fail: {"texts":[null]}, and the text has {"texts":["score teen eight"]}
+  RBNF_Syntax_Rule_Set/table-2/5 fail: {"texts":[null]}, and the text has {"texts":["no. 7"]}
+  RBNF_Syntax_Rule_Set/table-2/6 fail: {"texts":[null,null]}, and the text has {"texts":["hundred sharp","hundred plus 5"]}
+  RBNF_Syntax_Rule_Set/table-2/7 fail: {"texts":[null,null]}, and the text has {"texts":["point five","two point five"]}
+  RBNF_Syntax_Rule_Set/table-2/8 fail: {"texts":[null,null]}, and the text has {"texts":["1 thousand","3 thousands"]}
+  RBNF_Syntax_Rule_Set/table-2/9 fail: {"texts":[null,null,null]}, and the text has {"texts":["1st","2nd","4th"]}
+  RBNF_Syntax_Rule_Set/table-3/1 fail: {"texts":[null]}, and the text has {"texts":["three thousand"]}
+  RBNF_Syntax_Rule_Set/table-3/2 fail: {"texts":[null]}, and the text has {"texts":["03.0 thousand"]}
+  RBNF_Syntax_Rule_Set/table-3/3 fail: {"texts":[null]}, and the text has {"texts":["drei tausend"]}
+  RBNF_Syntax_Rule_Set/table-3/4 fail: {"texts":[null]}, and the text has {"texts":["nought point two five"]}
+  RBNF_Syntax_Rule_Set/prose-15/1 fail: {"texts":[null]}, and the text has {"texts":["one"]}
+  RBNF_Syntax_Rule_Set/prose-15/2 fail: {"texts":[null]}, and the text has {"texts":[" one"]}
