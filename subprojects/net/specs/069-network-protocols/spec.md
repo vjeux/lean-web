@@ -671,6 +671,7 @@ end Cookies
 | FR12 | where a service is (RFC 2782): `Net.Test.Dns.names_of_domains`, `Net.Test.Dns.servers_of_rfc2782`, `Net.Test.Dns.weights_of_rfc2782`, `Net.Test.Dns.records_of_a_name`, `Net.Run.DnsTest.answers_about_names`, `theorem Net.Dns.Srv.ordered_perm`, `theorem Net.Dns.Srv.ordered_sorted`; `TODO happy_eyeballs_cases`; `TODO svcb_rfc9460_appendix_d` | unit, proof |
 | FR13 | `Net.Test.Cookies.attributes_of_cookies` | unit |
 | FR13 | `Net.Test.Cookies.canonical_hosts` | unit |
+| FR13 | `Net.Test.Cookies.cookies_that_expired` | unit |
 | FR13 | `Net.Test.Cookies.cookies_that_replace_others` | unit |
 | FR13 | `Net.Test.Cookies.dates_of_cookies` | unit |
 | FR13 | `Net.Test.Cookies.hosts_of_cookies` | unit |

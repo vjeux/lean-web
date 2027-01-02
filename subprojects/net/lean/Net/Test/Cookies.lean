@@ -141,6 +141,19 @@ def sites_for_cookies : Bool :=
 
 #guard sites_for_cookies
 
+/-- spec 069 FR13: a cookie whose time is over is out of the store when another one comes (draft-ietf-httpbis-layered-cookies, 5.5.3): a secure one hides none that is set without TLS, one for HTTP alone keeps no script from setting its name, and the new one has a place and a time of its own. While it lasts it does all three. -/
+def cookies_that_expired : Bool :=
+  let site := "https://site.example/"
+  let after (first : List (String × String)) (next : Jar → Jar) : String := sent (next (jar first)) (asking site) 10000
+  let plain (own : Jar) : Jar := own.received isSuffix {} {} (now + 10000) (asking "http://site.example/") 200 [field "Set-Cookie" "a=2"]
+  let again (own : Jar) : Jar := own.received isSuffix {} {} (now + 10000) (asking site) 200 [field "Set-Cookie" "a=2"]
+  let script (own : Jar) : Jar := own.set isSuffix {} (now + 10000) (Uri.parse site.toUTF8) (Uri.parse site.toUTF8).origin? "a=2".toUTF8
+  after [(site, "a=1; Secure; Max-Age=1")] plain == "a=2" && after [(site, "a=1; Secure; Max-Age=100")] plain == "a=1" &&
+  after [(site, "a=1; HttpOnly; Max-Age=1")] script == "a=2" && after [(site, "a=1; HttpOnly; Max-Age=100")] script == "a=1" &&
+  after [(site, "a=1; Max-Age=1"), (site, "b=1")] again == "b=1; a=2" && after [(site, "a=1; Max-Age=100"), (site, "b=1")] again == "a=2; b=1"
+
+#guard cookies_that_expired
+
 /-- spec 069 FR13: how room is made: what has expired, then those of a host that are too many, which are not secure first and which were used the longest ago, and then those of all hosts; and what a session leaves (draft-ietf-httpbis-layered-cookies, 5.2). -/
 def room_for_cookies : Bool :=
   let site := "https://site.example/"

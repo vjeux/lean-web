@@ -167,6 +167,10 @@ def Cookie.host (own : Cookie) : Bytes := match own.domain with
 /-- Whether two cookies are the same one: name, host, whether it is for that alone, and path. [draft-ietf-httpbis-layered-cookies: 5.4.3/71; draft-ietf-httpbis-rfc6265bis: 5.7/127, 129] -/
 def Cookie.isSame (a b : Cookie) : Bool := a.name == b.name && a.domain == b.domain && a.hostOnly == b.hostOnly && a.path == b.path
 
+/-- "Remove Expired Cookies": the cookies without these, and these (draft-ietf-httpbis-layered-cookies, 5.2.1). [draft-ietf-httpbis-layered-cookies: 5.2.1/2, 4, 6, 7; 5.5.3/1; draft-ietf-httpbis-rfc6265bis: 5.7/140, 144] -/
+def Jar.withoutExpired (own : Jar) (now : Int) : Jar × List Cookie :=
+  ({ own with cookies := own.cookies.filter (!·.isExpired now) }, own.cookies.filter (·.isExpired now))
+
 /-- "Store a Cookie": the cookies with this one, and the one as it is kept, or nothing where it is not (draft-ietf-httpbis-layered-cookies, 5.4.3). It goes only if
 
 * it may be for its host;
@@ -175,10 +179,11 @@ def Cookie.isSame (a b : Cookie) : Bool := a.name == b.name && a.domain == b.dom
 * another site's request sets only one that is for all sites, `SameSite=None`, and such a one is secure;
 * and its name says nothing that is not so.
 
-One that is there already is replaced, and the new one keeps its place. A script replaces none that it may not see. By the draft nothing is done when the attributes are the same, so that `a=c` would not replace `a=b`; all browsers replace it, as the older text says.
+One that is there already is replaced, and the new one keeps its place. A script replaces none that it may not see. One whose time is over is there no more: it hides none, and gives no other one its place. By the draft nothing is done when the attributes are the same, so that `a=c` would not replace `a=b`; all browsers replace it, as the older text says.
 [draft-ietf-httpbis-layered-cookies: 5.4.3/3, 5, 9, 32, 34, 36, 38, 40, 42, 44, 46, 47, 51, 53, 71, 73, 75, 77, 79, 82, 83;
 draft-ietf-httpbis-rfc6265bis: 5.7/2, 78, 83, 85, 87, 89, 91, 93, 100, 102, 104, 106, 109, 111, 127, 129, 132, 134, 136, 138] -/
 def Jar.store (isSuffix : Suffixes) (own : Jar) (from_ : Coming) (now : Int) (cookie : Cookie) : Jar × Option Cookie :=
+  let own := (own.withoutExpired now).1
   match scopeOf isSuffix from_ cookie.domain with
   | none => (own, none)
   | some (host, hostOnly) =>
@@ -192,10 +197,6 @@ def Jar.store (isSuffix : Suffixes) (own : Jar) (from_ : Coming) (now : Int) (co
       ({ cookies := own.cookies.filter (!·.isSame cookie) ++ [cookie], count := own.count + 1 }, some cookie)
 
 /-! ## Making room -/
-
-/-- "Remove Expired Cookies": the cookies without these, and these (draft-ietf-httpbis-layered-cookies, 5.2.1). [draft-ietf-httpbis-layered-cookies: 5.2.1/2, 4, 6, 7; 5.5.3/1; draft-ietf-httpbis-rfc6265bis: 5.7/140, 144] -/
-def Jar.withoutExpired (own : Jar) (now : Int) : Jar × List Cookie :=
-  ({ own with cookies := own.cookies.filter (!·.isExpired now) }, own.cookies.filter (·.isExpired now))
 
 /-- The cookies that were used the longest ago. -/
 def oldestFirst (all : List Cookie) : List Cookie := all.mergeSort fun a b => a.lastAccess ≤ b.lastAccess
