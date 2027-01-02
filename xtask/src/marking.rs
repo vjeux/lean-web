@@ -65,7 +65,7 @@ const SHORT: [(&str, &str); 7] = [
 ];
 
 /// The mark of what has none, and what takes one away.
-const NONE: &str = "-";
+pub const NONE: &str = "-";
 
 /// How many sentences are shown that no rule is about, and how many letters of each.
 const NEXT: usize = 300;

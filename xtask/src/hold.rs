@@ -32,7 +32,7 @@ use units::numbers::without_lists;
 
 use crate::cli::Verdict;
 use crate::coverage::Marker;
-use crate::marking::{BEGINNING, Sentence};
+use crate::marking::{BEGINNING, NONE, Sentence};
 use crate::repo::Repo;
 use crate::seen;
 use crate::tree::Tree;
@@ -246,6 +246,13 @@ fn is_only_attributes(code: &str) -> bool {
     own.starts_with("@[") && own.ends_with(']') && !own.split_whitespace().any(|word| DECLARE.contains(&word))
 }
 
+/// Whether what starts at a line has the comment of another declaration, `@[inherit_doc open']`, and so may have none of its own.
+fn has_anothers_comment(code: &[String]) -> bool {
+    let is_first = |line: &&String| !line.split_whitespace().any(|word| DECLARE.contains(&word));
+    let attributes = code.iter().take_while(is_first).count();
+    code.iter().take(attributes + 1).any(|line| line.trim().starts_with("@[") && line.contains("inherit_doc"))
+}
+
 /// A module that somebody has written.
 struct Module {
     lines: Vec<String>,
@@ -351,7 +358,14 @@ impl Module {
                     *line = format!("{own} {}{space}{close}", list.show());
                 }
             } else if self.declared.iter().any(|own| own.lines.start == first) {
-                self.lines.insert(first, format!("{}/-- {} -/", indent(&self.lines[first]), list.show()));
+                if has_anothers_comment(&self.code[first..]) {
+                    // Behind the line, for above it is no place that is in the declaration.
+                    if !join(&mut self.lines[at], list) {
+                        self.lines[at] = format!("{} -- {}", self.lines[at], list.show());
+                    }
+                } else {
+                    self.lines.insert(first, format!("{}/-- {} -/", indent(&self.lines[first]), list.show()));
+                }
             } else {
                 self.lines.insert(at, format!("{}-- {}", indent(&self.lines[at]), list.show()));
             }
@@ -439,7 +453,9 @@ pub fn show(repo: &Repo, name: &str, sections: &[String]) -> Result<Verdict> {
     let mut names = BTreeSet::new();
     for own in &waiting {
         println!("{} [{}] {}", own.name, own.mark, own.words);
-        for mark in marks(own.mark)? {
+        // A comment of the library accounts for some, and these have no mark: `coverage --show` says which one.
+        let marks = if own.mark == NONE { Vec::new() } else { marks(own.mark)? };
+        for mark in marks {
             if let Mark::Lean(own) = mark {
                 names.extend(own);
             }
@@ -704,6 +720,24 @@ end Box
             assert!(third.contains(line), "{line}\n{third}");
         }
         assert_eq!(without_lists(&third), LEAN);
+    }
+
+    /// spec 006 FR15, DEC-26: Lean refuses a comment of its own for a declaration that has another one's, so its numbers stand behind its line.
+    #[test]
+    fn who_has_the_comment_of_another_one_gets_none() {
+        let lean = "/-- It is blue. -/\ndef lid := 1\n@[inherit_doc lid] def box := 2\n@[inline, inherit_doc lid]\ndef key : Nat :=\n  3\n";
+        let given = [(3, "RFC 9000", "5", 1), (5, "RFC 9000", "5", 2), (6, "RFC 9000", "5", 3)];
+        let once = with(lean, &given);
+        for line in [
+            "def lid := 1\n@[inherit_doc lid] def box := 2 -- [RFC 9000: 5/1]\n",
+            "\n@[inline, inherit_doc lid]\ndef key : Nat := -- [RFC 9000: 5/2]\n",
+            "\n  -- [RFC 9000: 5/3]\n  3",
+        ] {
+            assert!(once.contains(line), "{line}\n{once}");
+        }
+        assert_eq!(without_lists(&once), lean);
+        let twice = with(&once, &[(3, "RFC 9000", "5", 4)]);
+        assert!(twice.contains("@[inherit_doc lid] def box := 2 -- [RFC 9000: 5/1, 4]\n"), "{twice}");
     }
 
     /// spec 006 FR15, DEC-26: who holds Lean against sentences sees its lines with the numbers that the file takes, without the lists that are there already.
