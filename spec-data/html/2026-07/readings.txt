@@ -1792,7 +1792,7 @@ helper:StateOfAValue dc39097ff6a9ab1c coordinator
 helper:StateOfTheAttribute 9eb2de2cc617e1f6 coordinator
 helper:SupportsColorProfiles d2a9db9e738c3a83 images
 helper:SwitchTheInsertionModeTo 6a716a8f106be0c0 coordinator
-helper:SwitchTo 73f77e76b62fc48c coordinator
+helper:SwitchTo eb9ba4eea61d8264 coordinator
 helper:TakeAPortFromItsChannel e5b6f52cc1e41fe2 coordinator
 helper:TemplateContentsOf 5b7e9974c2236e50 coordinator
 helper:TextNodeBefore 6c0f68b12230d76f coordinator
