@@ -1,6 +1,6 @@
 // What a browser runs the scripts with: the same functions as `lean-web-operations` gives them, and one answer for all cases, a line each: script, name, what it shows. A case that only our steps are asked
 // has its name there, and no answer.
-const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil,transforms,attributes,timing,markup,lists,sandwich,svgtext,textpictures,views,embedded,switches,links,svgscripts,svginterfaces,pathdata,viewspec").split(",");
+const files = (new URLSearchParams(location.search).get("files") ?? "shapes,strokes,boxes,markers,reflecting,pointers,paints,masks,filters,effects,backdrops,colors,blending,geometry,canvas,text,animation,smil,transforms,attributes,timing,markup,lists,sandwich,svgtext,textpictures,views,embedded,switches,links,svgscripts,svginterfaces,pathdata,viewspec,combining").split(",");
 let cases = [];
 globalThis.test = (name, body) => cases.push([name, body]);
 globalThis.internal = (name) => cases.push([name, null]);
@@ -102,6 +102,29 @@ globalThis.changing = (css, markup, name, steps) => {
   return said.join(" ");
 };
 globalThis.mixed = (how, first, second) => color(`color-mix(${how}, ${first}, ${second})`);
+// The sixteen elements of the matrix of two values of `transform` together, on a `rect` in a drawing that is 8 wide and 2 high: "between" them, or the second one on top of the first by "add" or "accumulate".
+globalThis.combined = (how, first, second, progress = 0.5) => {
+  const e = svg(`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="2"><rect width="2" height="2"/></svg>`).find("rect"), isBetween = how === "between";
+  if (!isBetween) e.style.transform = first;
+  const frames = isBetween ? [{ transform: first }, { transform: second }] : [{ transform: second, composite: how }, { transform: second, composite: how }];
+  const moving = e.animate(frames, { duration: 1000, fill: "both" });
+  moving.pause();
+  moving.currentTime = 1000 * progress;
+  const value = getComputedStyle(e).transform;
+  moving.cancel();
+  return [...new DOMMatrix(value === "none" ? "" : value).toFloat64Array()].map((n) => +n.toFixed(3) + 0).join(" ");
+};
+// Halfway between two values of `translate`, `rotate` or `scale`, as the computed value is written, with three digits behind the point; or the second one on top of the first.
+globalThis.individually = (how, name, first, second, progress = 0.5) => {
+  const e = svg(`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="2"><rect width="2" height="2"/></svg>`).find("rect"), isBetween = how === "between";
+  if (!isBetween) e.style[name] = first;
+  const moving = e.animate(isBetween ? [{ [name]: first }, { [name]: second }] : [{ [name]: second, composite: how }, { [name]: second, composite: how }], { duration: 1000, fill: "both" });
+  moving.pause();
+  moving.currentTime = 1000 * progress;
+  const value = getComputedStyle(e)[name];
+  moving.cancel();
+  return value.replaceAll(/-?\d+\.\d+/g, (n) => String(+(+n).toFixed(3) + 0));
+};
 globalThis.hit = (root, x, y) => {
   const place = root.getBoundingClientRect();
   const found = document.elementFromPoint(place.left + x, place.top + y);

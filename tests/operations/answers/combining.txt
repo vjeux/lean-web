@@ -1,0 +1,3827 @@
+[between translate(4px) and translate(4px, 2px)]
+= 1 0*4 1 0*4 1 0 4 1 0 1
+[between translate(4px) and translate(50%, 50%)]
+= 1 0*4 1 0*4 1 0 4 0.5 0 1
+[between translate(4px) and translateX(4px)]
+= 1 0*4 1 0*4 1 0 4 0*2 1
+[between translate(4px) and translateY(2px)]
+= 1 0*4 1 0*4 1 0 2 1 0 1
+[between translate(4px) and translateZ(6px)]
+= 1 0*4 1 0*4 1 0 2 0 3 1
+[between translate(4px) and translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 3 2 3 1
+[between translate(4px) and translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 4.5 0*2 1
+[between translate(4px) and none]
+= 1 0*4 1 0*4 1 0 2 0*2 1
+[between none and translate(4px)]
+= 1 0*4 1 0*4 1 0 2 0*2 1
+[translate(4px) accumulated to translate(4px)]
+= 1 0*4 1 0*4 1 0 8 0*2 1
+[translate(4px, 2px) accumulated to translate(4px)]
+= 1 0*4 1 0*4 1 0 8 2 0 1
+[translate(50%, 50%) accumulated to translate(4px)]
+= 1 0*4 1 0*4 1 0 8 1 0 1
+[translateX(4px) accumulated to translate(4px)]
+= 1 0*4 1 0*4 1 0 8 0*2 1
+[translateY(2px) accumulated to translate(4px)]
+= 1 0*4 1 0*4 1 0 4 2 0 1
+[translateZ(6px) accumulated to translate(4px)]
+= 1 0*4 1 0*4 1 0 4 0 6 1
+[translate3d(2px, 4px, 6px) accumulated to translate(4px)]
+= 1 0*4 1 0*4 1 0 6 4 6 1
+[translate(calc(50% + 1px)) accumulated to translate(4px)]
+= 1 0*4 1 0*4 1 0 9 0*2 1
+[translate(4px) accumulated to none]
+= 1 0*4 1 0*4 1 0 4 0*2 1
+[between translate(4px, 2px) and translate(50%, 50%)]
+= 1 0*4 1 0*4 1 0 4 1.5 0 1
+[between translate(4px, 2px) and translateX(4px)]
+= 1 0*4 1 0*4 1 0 4 1 0 1
+[between translate(4px, 2px) and translateY(2px)]
+= 1 0*4 1 0*4 1 0 2*2 0 1
+[between translate(4px, 2px) and translateZ(6px)]
+= 1 0*4 1 0*4 1 0 2 1 3 1
+[between translate(4px, 2px) and translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 3*3 1
+[between translate(4px, 2px) and translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 4.5 1 0 1
+[between translate(4px, 2px) and none]
+= 1 0*4 1 0*4 1 0 2 1 0 1
+[between none and translate(4px, 2px)]
+= 1 0*4 1 0*4 1 0 2 1 0 1
+[translate(4px) accumulated to translate(4px, 2px)]
+= 1 0*4 1 0*4 1 0 8 2 0 1
+[translate(4px, 2px) accumulated to translate(4px, 2px)]
+= 1 0*4 1 0*4 1 0 8 4 0 1
+[translate(50%, 50%) accumulated to translate(4px, 2px)]
+= 1 0*4 1 0*4 1 0 8 3 0 1
+[translateX(4px) accumulated to translate(4px, 2px)]
+= 1 0*4 1 0*4 1 0 8 2 0 1
+[translateY(2px) accumulated to translate(4px, 2px)]
+= 1 0*4 1 0*4 1 0 4*2 0 1
+[translateZ(6px) accumulated to translate(4px, 2px)]
+= 1 0*4 1 0*4 1 0 4 2 6 1
+[translate3d(2px, 4px, 6px) accumulated to translate(4px, 2px)]
+= 1 0*4 1 0*4 1 0 6*3 1
+[translate(calc(50% + 1px)) accumulated to translate(4px, 2px)]
+= 1 0*4 1 0*4 1 0 9 2 0 1
+[translate(4px, 2px) accumulated to none]
+= 1 0*4 1 0*4 1 0 4 2 0 1
+[between translate(50%, 50%) and translateX(4px)]
+= 1 0*4 1 0*4 1 0 4 0.5 0 1
+[between translate(50%, 50%) and translateY(2px)]
+= 1 0*4 1 0*4 1 0 2 1.5 0 1
+[between translate(50%, 50%) and translateZ(6px)]
+= 1 0*4 1 0*4 1 0 2 0.5 3 1
+[between translate(50%, 50%) and translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 3 2.5 3 1
+[between translate(50%, 50%) and translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 4.5 0.5 0 1
+[between translate(50%, 50%) and none]
+= 1 0*4 1 0*4 1 0 2 0.5 0 1
+[between none and translate(50%, 50%)]
+= 1 0*4 1 0*4 1 0 2 0.5 0 1
+[translate(4px) accumulated to translate(50%, 50%)]
+= 1 0*4 1 0*4 1 0 8 1 0 1
+[translate(4px, 2px) accumulated to translate(50%, 50%)]
+= 1 0*4 1 0*4 1 0 8 3 0 1
+[translate(50%, 50%) accumulated to translate(50%, 50%)]
+= 1 0*4 1 0*4 1 0 8 2 0 1
+[translateX(4px) accumulated to translate(50%, 50%)]
+= 1 0*4 1 0*4 1 0 8 1 0 1
+[translateY(2px) accumulated to translate(50%, 50%)]
+= 1 0*4 1 0*4 1 0 4 3 0 1
+[translateZ(6px) accumulated to translate(50%, 50%)]
+= 1 0*4 1 0*4 1 0 4 1 6 1
+[translate3d(2px, 4px, 6px) accumulated to translate(50%, 50%)]
+= 1 0*4 1 0*4 1 0 6 5 6 1
+[translate(calc(50% + 1px)) accumulated to translate(50%, 50%)]
+= 1 0*4 1 0*4 1 0 9 1 0 1
+[translate(50%, 50%) accumulated to none]
+= 1 0*4 1 0*4 1 0 4 1 0 1
+[between translateX(4px) and translateY(2px)]
+= 1 0*4 1 0*4 1 0 2 1 0 1
+[between translateX(4px) and translateZ(6px)]
+= 1 0*4 1 0*4 1 0 2 0 3 1
+[between translateX(4px) and translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 3 2 3 1
+[between translateX(4px) and translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 4.5 0*2 1
+[between translateX(4px) and none]
+= 1 0*4 1 0*4 1 0 2 0*2 1
+[between none and translateX(4px)]
+= 1 0*4 1 0*4 1 0 2 0*2 1
+[translate(4px) accumulated to translateX(4px)]
+= 1 0*4 1 0*4 1 0 8 0*2 1
+[translate(4px, 2px) accumulated to translateX(4px)]
+= 1 0*4 1 0*4 1 0 8 2 0 1
+[translate(50%, 50%) accumulated to translateX(4px)]
+= 1 0*4 1 0*4 1 0 8 1 0 1
+[translateX(4px) accumulated to translateX(4px)]
+= 1 0*4 1 0*4 1 0 8 0*2 1
+[translateY(2px) accumulated to translateX(4px)]
+= 1 0*4 1 0*4 1 0 4 2 0 1
+[translateZ(6px) accumulated to translateX(4px)]
+= 1 0*4 1 0*4 1 0 4 0 6 1
+[translate3d(2px, 4px, 6px) accumulated to translateX(4px)]
+= 1 0*4 1 0*4 1 0 6 4 6 1
+[translate(calc(50% + 1px)) accumulated to translateX(4px)]
+= 1 0*4 1 0*4 1 0 9 0*2 1
+[translateX(4px) accumulated to none]
+= 1 0*4 1 0*4 1 0 4 0*2 1
+[between translateY(2px) and translateZ(6px)]
+= 1 0*4 1 0*4 1 0*2 1 3 1
+[between translateY(2px) and translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 1 3*2 1
+[between translateY(2px) and translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 2.5 1 0 1
+[between translateY(2px) and none]
+= 1 0*4 1 0*4 1 0*2 1 0 1
+[between none and translateY(2px)]
+= 1 0*4 1 0*4 1 0*2 1 0 1
+[translate(4px) accumulated to translateY(2px)]
+= 1 0*4 1 0*4 1 0 4 2 0 1
+[translate(4px, 2px) accumulated to translateY(2px)]
+= 1 0*4 1 0*4 1 0 4*2 0 1
+[translate(50%, 50%) accumulated to translateY(2px)]
+= 1 0*4 1 0*4 1 0 4 3 0 1
+[translateX(4px) accumulated to translateY(2px)]
+= 1 0*4 1 0*4 1 0 4 2 0 1
+[translateY(2px) accumulated to translateY(2px)]
+= 1 0*4 1 0*4 1 0*2 4 0 1
+[translateZ(6px) accumulated to translateY(2px)]
+= 1 0*4 1 0*4 1 0*2 2 6 1
+[translate3d(2px, 4px, 6px) accumulated to translateY(2px)]
+= 1 0*4 1 0*4 1 0 2 6*2 1
+[translate(calc(50% + 1px)) accumulated to translateY(2px)]
+= 1 0*4 1 0*4 1 0 5 2 0 1
+[translateY(2px) accumulated to none]
+= 1 0*4 1 0*4 1 0*2 2 0 1
+[between translateZ(6px) and translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 1 2 6 1
+[between translateZ(6px) and translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 2.5 0 3 1
+[between translateZ(6px) and none]
+= 1 0*4 1 0*4 1 0*3 3 1
+[between none and translateZ(6px)]
+= 1 0*4 1 0*4 1 0*3 3 1
+[translate(4px) accumulated to translateZ(6px)]
+= 1 0*4 1 0*4 1 0 4 0 6 1
+[translate(4px, 2px) accumulated to translateZ(6px)]
+= 1 0*4 1 0*4 1 0 4 2 6 1
+[translate(50%, 50%) accumulated to translateZ(6px)]
+= 1 0*4 1 0*4 1 0 4 1 6 1
+[translateX(4px) accumulated to translateZ(6px)]
+= 1 0*4 1 0*4 1 0 4 0 6 1
+[translateY(2px) accumulated to translateZ(6px)]
+= 1 0*4 1 0*4 1 0*2 2 6 1
+[translateZ(6px) accumulated to translateZ(6px)]
+= 1 0*4 1 0*4 1 0*3 12 1
+[translate3d(2px, 4px, 6px) accumulated to translateZ(6px)]
+= 1 0*4 1 0*4 1 0 2 4 12 1
+[translate(calc(50% + 1px)) accumulated to translateZ(6px)]
+= 1 0*4 1 0*4 1 0 5 0 6 1
+[translateZ(6px) accumulated to none]
+= 1 0*4 1 0*4 1 0*3 6 1
+[between translate3d(2px, 4px, 6px) and translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 3.5 2 3 1
+[between translate3d(2px, 4px, 6px) and none]
+= 1 0*4 1 0*4 1 0 1 2 3 1
+[between none and translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 1 2 3 1
+[translate(4px) accumulated to translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 6 4 6 1
+[translate(4px, 2px) accumulated to translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 6*3 1
+[translate(50%, 50%) accumulated to translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 6 5 6 1
+[translateX(4px) accumulated to translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 6 4 6 1
+[translateY(2px) accumulated to translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 2 6*2 1
+[translateZ(6px) accumulated to translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 2 4 12 1
+[translate3d(2px, 4px, 6px) accumulated to translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 4 8 12 1
+[translate(calc(50% + 1px)) accumulated to translate3d(2px, 4px, 6px)]
+= 1 0*4 1 0*4 1 0 7 4 6 1
+[translate3d(2px, 4px, 6px) accumulated to none]
+= 1 0*4 1 0*4 1 0 2 4 6 1
+[between translate(calc(50% + 1px)) and none]
+= 1 0*4 1 0*4 1 0 2.5 0*2 1
+[between none and translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 2.5 0*2 1
+[translate(4px) accumulated to translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 9 0*2 1
+[translate(4px, 2px) accumulated to translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 9 2 0 1
+[translate(50%, 50%) accumulated to translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 9 1 0 1
+[translateX(4px) accumulated to translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 9 0*2 1
+[translateY(2px) accumulated to translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 5 2 0 1
+[translateZ(6px) accumulated to translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 5 0 6 1
+[translate3d(2px, 4px, 6px) accumulated to translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 7 4 6 1
+[translate(calc(50% + 1px)) accumulated to translate(calc(50% + 1px))]
+= 1 0*4 1 0*4 1 0 10 0*2 1
+[translate(calc(50% + 1px)) accumulated to none]
+= 1 0*4 1 0*4 1 0 5 0*2 1
+[between scale(3) and scale(3, 2)]
+= 3 0*4 2.5 0*4 1 0*4 1
+[between scale(3) and scaleX(3)]
+= 3 0*4 2 0*4 1 0*4 1
+[between scale(3) and scaleY(3)]
+= 2 0*4 3 0*4 1 0*4 1
+[between scale(3) and scaleZ(3)]
+= 2 0*4 2 0*4 2 0*4 1
+[between scale(3) and scale3d(2, 3, 4)]
+= 2.5 0*4 3 0*4 2.5 0*4 1
+[between scale(3) and scale(50%)]
+= 1.75 0*4 1.75 0*4 1 0*4 1
+[between scale(3) and scale(0)]
+= 1.5 0*4 1.5 0*4 1 0*4 1
+[between scale(3) and none]
+= 2 0*4 2 0*4 1 0*4 1
+[between none and scale(3)]
+= 2 0*4 2 0*4 1 0*4 1
+[scale(3) accumulated to scale(3)]
+= 5 0*4 5 0*4 1 0*4 1
+[scale(3, 2) accumulated to scale(3)]
+= 5 0*4 4 0*4 1 0*4 1
+[scaleX(3) accumulated to scale(3)]
+= 5 0*4 3 0*4 1 0*4 1
+[scaleY(3) accumulated to scale(3)]
+= 3 0*4 5 0*4 1 0*4 1
+[scaleZ(3) accumulated to scale(3)]
+= 3 0*4 3 0*4 3 0*4 1
+[scale3d(2, 3, 4) accumulated to scale(3)]
+= 4 0*4 5 0*4 4 0*4 1
+[scale(50%) accumulated to scale(3)]
+= 2.5 0*4 2.5 0*4 1 0*4 1
+[scale(0) accumulated to scale(3)]
+= 2 0*4 2 0*4 1 0*4 1
+[scale(3) accumulated to none]
+= 3 0*4 3 0*4 1 0*4 1
+[between scale(3, 2) and scaleX(3)]
+= 3 0*4 1.5 0*4 1 0*4 1
+[between scale(3, 2) and scaleY(3)]
+= 2 0*4 2.5 0*4 1 0*4 1
+[between scale(3, 2) and scaleZ(3)]
+= 2 0*4 1.5 0*4 2 0*4 1
+[between scale(3, 2) and scale3d(2, 3, 4)]
+= 2.5 0*4 2.5 0*4 2.5 0*4 1
+[between scale(3, 2) and scale(50%)]
+= 1.75 0*4 1.25 0*4 1 0*4 1
+[between scale(3, 2) and scale(0)]
+= 1.5 0*4 1 0*4 1 0*4 1
+[between scale(3, 2) and none]
+= 2 0*4 1.5 0*4 1 0*4 1
+[between none and scale(3, 2)]
+= 2 0*4 1.5 0*4 1 0*4 1
+[scale(3) accumulated to scale(3, 2)]
+= 5 0*4 4 0*4 1 0*4 1
+[scale(3, 2) accumulated to scale(3, 2)]
+= 5 0*4 3 0*4 1 0*4 1
+[scaleX(3) accumulated to scale(3, 2)]
+= 5 0*4 2 0*4 1 0*4 1
+[scaleY(3) accumulated to scale(3, 2)]
+= 3 0*4 4 0*4 1 0*4 1
+[scaleZ(3) accumulated to scale(3, 2)]
+= 3 0*4 2 0*4 3 0*4 1
+[scale3d(2, 3, 4) accumulated to scale(3, 2)]
+= 4 0*4 4 0*4 4 0*4 1
+[scale(50%) accumulated to scale(3, 2)]
+= 2.5 0*4 1.5 0*4 1 0*4 1
+[scale(0) accumulated to scale(3, 2)]
+= 2 0*4 1 0*4 1 0*4 1
+[scale(3, 2) accumulated to none]
+= 3 0*4 2 0*4 1 0*4 1
+[between scaleX(3) and scaleY(3)]
+= 2 0*4 2 0*4 1 0*4 1
+[between scaleX(3) and scaleZ(3)]
+= 2 0*4 1 0*4 2 0*4 1
+[between scaleX(3) and scale3d(2, 3, 4)]
+= 2.5 0*4 2 0*4 2.5 0*4 1
+[between scaleX(3) and scale(50%)]
+= 1.75 0*4 0.75 0*4 1 0*4 1
+[between scaleX(3) and scale(0)]
+= 1.5 0*4 0.5 0*4 1 0*4 1
+[between scaleX(3) and none]
+= 2 0*4 1 0*4 1 0*4 1
+[between none and scaleX(3)]
+= 2 0*4 1 0*4 1 0*4 1
+[scale(3) accumulated to scaleX(3)]
+= 5 0*4 3 0*4 1 0*4 1
+[scale(3, 2) accumulated to scaleX(3)]
+= 5 0*4 2 0*4 1 0*4 1
+[scaleX(3) accumulated to scaleX(3)]
+= 5 0*4 1 0*4 1 0*4 1
+[scaleY(3) accumulated to scaleX(3)]
+= 3 0*4 3 0*4 1 0*4 1
+[scaleZ(3) accumulated to scaleX(3)]
+= 3 0*4 1 0*4 3 0*4 1
+[scale3d(2, 3, 4) accumulated to scaleX(3)]
+= 4 0*4 3 0*4 4 0*4 1
+[scale(50%) accumulated to scaleX(3)]
+= 2.5 0*4 0.5 0*4 1 0*4 1
+[scale(0) accumulated to scaleX(3)]
+= 2 0*9 1 0*4 1
+[scaleX(3) accumulated to none]
+= 3 0*4 1 0*4 1 0*4 1
+[between scaleY(3) and scaleZ(3)]
+= 1 0*4 2 0*4 2 0*4 1
+[between scaleY(3) and scale3d(2, 3, 4)]
+= 1.5 0*4 3 0*4 2.5 0*4 1
+[between scaleY(3) and scale(50%)]
+= 0.75 0*4 1.75 0*4 1 0*4 1
+[between scaleY(3) and scale(0)]
+= 0.5 0*4 1.5 0*4 1 0*4 1
+[between scaleY(3) and none]
+= 1 0*4 2 0*4 1 0*4 1
+[between none and scaleY(3)]
+= 1 0*4 2 0*4 1 0*4 1
+[scale(3) accumulated to scaleY(3)]
+= 3 0*4 5 0*4 1 0*4 1
+[scale(3, 2) accumulated to scaleY(3)]
+= 3 0*4 4 0*4 1 0*4 1
+[scaleX(3) accumulated to scaleY(3)]
+= 3 0*4 3 0*4 1 0*4 1
+[scaleY(3) accumulated to scaleY(3)]
+= 1 0*4 5 0*4 1 0*4 1
+[scaleZ(3) accumulated to scaleY(3)]
+= 1 0*4 3 0*4 3 0*4 1
+[scale3d(2, 3, 4) accumulated to scaleY(3)]
+= 2 0*4 5 0*4 4 0*4 1
+[scale(50%) accumulated to scaleY(3)]
+= 0.5 0*4 2.5 0*4 1 0*4 1
+[scale(0) accumulated to scaleY(3)]
+= 0*5 2 0*4 1 0*4 1
+[scaleY(3) accumulated to none]
+= 1 0*4 3 0*4 1 0*4 1
+[between scaleZ(3) and scale3d(2, 3, 4)]
+= 1.5 0*4 2 0*4 3.5 0*4 1
+[between scaleZ(3) and scale(50%)]
+= 0.75 0*4 0.75 0*4 2 0*4 1
+[between scaleZ(3) and scale(0)]
+= 0.5 0*4 0.5 0*4 2 0*4 1
+[between scaleZ(3) and none]
+= 1 0*4 1 0*4 2 0*4 1
+[between none and scaleZ(3)]
+= 1 0*4 1 0*4 2 0*4 1
+[scale(3) accumulated to scaleZ(3)]
+= 3 0*4 3 0*4 3 0*4 1
+[scale(3, 2) accumulated to scaleZ(3)]
+= 3 0*4 2 0*4 3 0*4 1
+[scaleX(3) accumulated to scaleZ(3)]
+= 3 0*4 1 0*4 3 0*4 1
+[scaleY(3) accumulated to scaleZ(3)]
+= 1 0*4 3 0*4 3 0*4 1
+[scaleZ(3) accumulated to scaleZ(3)]
+= 1 0*4 1 0*4 5 0*4 1
+[scale3d(2, 3, 4) accumulated to scaleZ(3)]
+= 2 0*4 3 0*4 6 0*4 1
+[scale(50%) accumulated to scaleZ(3)]
+= 0.5 0*4 0.5 0*4 3 0*4 1
+[scale(0) accumulated to scaleZ(3)]
+= 0*10 3 0*4 1
+[scaleZ(3) accumulated to none]
+= 1 0*4 1 0*4 3 0*4 1
+[between scale3d(2, 3, 4) and scale(50%)]
+= 1.25 0*4 1.75 0*4 2.5 0*4 1
+[between scale3d(2, 3, 4) and scale(0)]
+= 1 0*4 1.5 0*4 2.5 0*4 1
+[between scale3d(2, 3, 4) and none]
+= 1.5 0*4 2 0*4 2.5 0*4 1
+[between none and scale3d(2, 3, 4)]
+= 1.5 0*4 2 0*4 2.5 0*4 1
+[scale(3) accumulated to scale3d(2, 3, 4)]
+= 4 0*4 5 0*4 4 0*4 1
+[scale(3, 2) accumulated to scale3d(2, 3, 4)]
+= 4 0*4 4 0*4 4 0*4 1
+[scaleX(3) accumulated to scale3d(2, 3, 4)]
+= 4 0*4 3 0*4 4 0*4 1
+[scaleY(3) accumulated to scale3d(2, 3, 4)]
+= 2 0*4 5 0*4 4 0*4 1
+[scaleZ(3) accumulated to scale3d(2, 3, 4)]
+= 2 0*4 3 0*4 6 0*4 1
+[scale3d(2, 3, 4) accumulated to scale3d(2, 3, 4)]
+= 3 0*4 5 0*4 7 0*4 1
+[scale(50%) accumulated to scale3d(2, 3, 4)]
+= 1.5 0*4 2.5 0*4 4 0*4 1
+[scale(0) accumulated to scale3d(2, 3, 4)]
+= 1 0*4 2 0*4 4 0*4 1
+[scale3d(2, 3, 4) accumulated to none]
+= 2 0*4 3 0*4 4 0*4 1
+[between scale(50%) and scale(0)]
+= 0.25 0*4 0.25 0*4 1 0*4 1
+[between scale(50%) and none]
+= 0.75 0*4 0.75 0*4 1 0*4 1
+[between none and scale(50%)]
+= 0.75 0*4 0.75 0*4 1 0*4 1
+[scale(3) accumulated to scale(50%)]
+= 2.5 0*4 2.5 0*4 1 0*4 1
+[scale(3, 2) accumulated to scale(50%)]
+= 2.5 0*4 1.5 0*4 1 0*4 1
+[scaleX(3) accumulated to scale(50%)]
+= 2.5 0*4 0.5 0*4 1 0*4 1
+[scaleY(3) accumulated to scale(50%)]
+= 0.5 0*4 2.5 0*4 1 0*4 1
+[scaleZ(3) accumulated to scale(50%)]
+= 0.5 0*4 0.5 0*4 3 0*4 1
+[scale3d(2, 3, 4) accumulated to scale(50%)]
+= 1.5 0*4 2.5 0*4 4 0*4 1
+[scale(50%) accumulated to scale(50%)]
+= 0*10 1 0*4 1
+[scale(0) accumulated to scale(50%)]
+= -0.5 0*4 -0.5 0*4 1 0*4 1
+[scale(50%) accumulated to none]
+= 0.5 0*4 0.5 0*4 1 0*4 1
+[between scale(0) and none]
+= 0.5 0*4 0.5 0*4 1 0*4 1
+[between none and scale(0)]
+= 0.5 0*4 0.5 0*4 1 0*4 1
+[scale(3) accumulated to scale(0)]
+= 2 0*4 2 0*4 1 0*4 1
+[scale(3, 2) accumulated to scale(0)]
+= 2 0*4 1 0*4 1 0*4 1
+[scaleX(3) accumulated to scale(0)]
+= 2 0*9 1 0*4 1
+[scaleY(3) accumulated to scale(0)]
+= 0*5 2 0*4 1 0*4 1
+[scaleZ(3) accumulated to scale(0)]
+= 0*10 3 0*4 1
+[scale3d(2, 3, 4) accumulated to scale(0)]
+= 1 0*4 2 0*4 4 0*4 1
+[scale(50%) accumulated to scale(0)]
+= -0.5 0*4 -0.5 0*4 1 0*4 1
+[scale(0) accumulated to scale(0)]
+= -1 0*4 -1 0*4 1 0*4 1
+[scale(0) accumulated to none]
+= 0*10 1 0*4 1
+[between rotate(90deg) and rotate(30deg)]
+= 0.5 0.866 0*2 -0.866 0.5 0*4 1 0*4 1
+[between rotate(90deg) and rotateZ(60deg)]
+= 0.259 0.966 0*2 -0.966 0.259 0*4 1 0*4 1
+[between rotate(90deg) and rotateX(90deg)]
+= 0.667*2 0.333 0 -0.667 0.333 0.667 0 0.333 -0.667 0.667 0*4 1
+[between rotate(90deg) and rotateY(90deg)]
+= 0.333 0.667 -0.667 0 -0.667 0.667 0.333 0 0.667 0.333 0.667 0*4 1
+[between rotate(90deg) and rotate3d(1, 1, 0, 90deg)]
+= 0.5 0.833 -0.236 0 -0.5 0.5 0.707 0 0.707 -0.236 0.667 0*4 1
+[between rotate(90deg) and rotate3d(2, 2, 0, 30deg)]
+= 0.683 0.723 -0.105 0 -0.683 0.683 0.259 0 0.259 -0.105 0.96 0*4 1
+[between rotate(90deg) and rotate3d(0, 0, 0, 90deg)]
+= 0.707*2 0*2 -0.707 0.707 0*4 1 0*4 1
+[between rotate(90deg) and rotate(0deg)]
+= 0.707*2 0*2 -0.707 0.707 0*4 1 0*4 1
+[between rotate(90deg) and none]
+= 0.707*2 0*2 -0.707 0.707 0*4 1 0*4 1
+[between none and rotate(90deg)]
+= 0.707*2 0*2 -0.707 0.707 0*4 1 0*4 1
+[rotate(90deg) accumulated to rotate(90deg)]
+= -1 0*4 -1 0*4 1 0*4 1
+[rotate(30deg) accumulated to rotate(90deg)]
+= -0.5 0.866 0*2 -0.866 -0.5 0*4 1 0*4 1
+[rotateZ(60deg) accumulated to rotate(90deg)]
+= -0.866 0.5 0*2 -0.5 -0.866 0*4 1 0*4 1
+[rotateX(90deg) accumulated to rotate(90deg)]
+= 0 1 0*4 1 0 1 0*6 1
+[rotateY(90deg) accumulated to rotate(90deg)]
+= 0*2 -1 0 -1 0*4 1 0*5 1
+[rotate3d(1, 1, 0, 90deg) accumulated to rotate(90deg)]
+= -0.5 0.5 -0.707 0 -0.5 0.5 0.707 0 0.707*2 0*5 1
+[rotate3d(2, 2, 0, 30deg) accumulated to rotate(90deg)]
+= -0.067 0.933 -0.354 0 -0.933 0.067 0.354 0 0.354*2 0.866 0*4 1
+[rotate3d(0, 0, 0, 90deg) accumulated to rotate(90deg)]
+= 0 1 0*2 -1 0*5 1 0*4 1
+[rotate(0deg) accumulated to rotate(90deg)]
+= 0 1 0*2 -1 0*5 1 0*4 1
+[rotate(90deg) accumulated to none]
+= 0 1 0*2 -1 0*5 1 0*4 1
+[between rotate(30deg) and rotateZ(60deg)]
+= 0.707*2 0*2 -0.707 0.707 0*4 1 0*4 1
+[between rotate(30deg) and rotateX(90deg)]
+= 0.96 0.257 0.109 0 -0.257 0.663 0.703 0 0.109 -0.703 0.703 0*4 1
+[between rotate(30deg) and rotateY(90deg)]
+= 0.663 0.257 -0.703 0 -0.257 0.96 0.109 0 0.703 0.109 0.703 0*4 1
+[between rotate(30deg) and rotate3d(1, 1, 0, 90deg)]
+= 0.812 0.406 -0.42 0 -0.109 0.812 0.574 0 0.574 -0.42 0.703 0*4 1
+[between rotate(30deg) and rotate3d(2, 2, 0, 30deg)]
+= 0.948 0.276 -0.158 0 -0.241 0.948 0.207 0 0.207 -0.158 0.965 0*4 1
+[between rotate(30deg) and rotate3d(0, 0, 0, 90deg)]
+= 0.966 0.259 0*2 -0.259 0.966 0*4 1 0*4 1
+[between rotate(30deg) and rotate(0deg)]
+= 0.966 0.259 0*2 -0.259 0.966 0*4 1 0*4 1
+[between rotate(30deg) and none]
+= 0.966 0.259 0*2 -0.259 0.966 0*4 1 0*4 1
+[between none and rotate(30deg)]
+= 0.966 0.259 0*2 -0.259 0.966 0*4 1 0*4 1
+[rotate(90deg) accumulated to rotate(30deg)]
+= -0.5 0.866 0*2 -0.866 -0.5 0*4 1 0*4 1
+[rotate(30deg) accumulated to rotate(30deg)]
+= 0.5 0.866 0*2 -0.866 0.5 0*4 1 0*4 1
+[rotateZ(60deg) accumulated to rotate(30deg)]
+= 0 1 0*2 -1 0*5 1 0*4 1
+[rotateX(90deg) accumulated to rotate(30deg)]
+= 0.866 0.5 0*4 1 0 0.5 -0.866 0*5 1
+[rotateY(90deg) accumulated to rotate(30deg)]
+= 0*2 -1 0 -0.5 0.866 0*2 0.866 0.5 0*5 1
+[rotate3d(1, 1, 0, 90deg) accumulated to rotate(30deg)]
+= 0.183 0.683 -0.707 0 0.183 0.683 0.707 0 0.966 -0.259 0*5 1
+[rotate3d(2, 2, 0, 30deg) accumulated to rotate(30deg)]
+= 0.775 0.525 -0.354 0 -0.408 0.842 0.354 0 0.483 -0.129 0.866 0*4 1
+[rotate3d(0, 0, 0, 90deg) accumulated to rotate(30deg)]
+= 0.866 0.5 0*2 -0.5 0.866 0*4 1 0*4 1
+[rotate(0deg) accumulated to rotate(30deg)]
+= 0.866 0.5 0*2 -0.5 0.866 0*4 1 0*4 1
+[rotate(30deg) accumulated to none]
+= 0.866 0.5 0*2 -0.5 0.866 0*4 1 0*4 1
+[between rotateZ(60deg) and rotateX(90deg)]
+= 0.845 0.488 0.219 0 -0.488 0.535 0.69 0 0.219 -0.69 0.69 0*4 1
+[between rotateZ(60deg) and rotateY(90deg)]
+= 0.535 0.488 -0.69 0 -0.488 0.845 0.219 0 0.69 0.219 0.69 0*4 1
+[between rotateZ(60deg) and rotate3d(1, 1, 0, 90deg)]
+= 0.69 0.643 -0.333 0 -0.333 0.69 0.643 0 0.643 -0.333 0.69 0*4 1
+[between rotateZ(60deg) and rotate3d(2, 2, 0, 30deg)]
+= 0.846 0.517 -0.133 0 -0.481 0.846 0.232 0 0.232 -0.133 0.964 0*4 1
+[between rotateZ(60deg) and rotate3d(0, 0, 0, 90deg)]
+= 0.866 0.5 0*2 -0.5 0.866 0*4 1 0*4 1
+[between rotateZ(60deg) and rotate(0deg)]
+= 0.866 0.5 0*2 -0.5 0.866 0*4 1 0*4 1
+[between rotateZ(60deg) and none]
+= 0.866 0.5 0*2 -0.5 0.866 0*4 1 0*4 1
+[between none and rotateZ(60deg)]
+= 0.866 0.5 0*2 -0.5 0.866 0*4 1 0*4 1
+[rotate(90deg) accumulated to rotateZ(60deg)]
+= -0.866 0.5 0*2 -0.5 -0.866 0*4 1 0*4 1
+[rotate(30deg) accumulated to rotateZ(60deg)]
+= 0 1 0*2 -1 0*5 1 0*4 1
+[rotateZ(60deg) accumulated to rotateZ(60deg)]
+= -0.5 0.866 0*2 -0.866 -0.5 0*4 1 0*4 1
+[rotateX(90deg) accumulated to rotateZ(60deg)]
+= 0.5 0.866 0*4 1 0 0.866 -0.5 0*5 1
+[rotateY(90deg) accumulated to rotateZ(60deg)]
+= 0*2 -1 0 -0.866 0.5 0*2 0.5 0.866 0*5 1
+[rotate3d(1, 1, 0, 90deg) accumulated to rotateZ(60deg)]
+= -0.183 0.683 -0.707 0 -0.183 0.683 0.707 0 0.966 0.259 0*5 1
+[rotate3d(2, 2, 0, 30deg) accumulated to rotateZ(60deg)]
+= 0.408 0.842 -0.354 0 -0.775 0.525 0.354 0 0.483 0.129 0.866 0*4 1
+[rotate3d(0, 0, 0, 90deg) accumulated to rotateZ(60deg)]
+= 0.5 0.866 0*2 -0.866 0.5 0*4 1 0*4 1
+[rotate(0deg) accumulated to rotateZ(60deg)]
+= 0.5 0.866 0*2 -0.866 0.5 0*4 1 0*4 1
+[rotateZ(60deg) accumulated to none]
+= 0.5 0.866 0*2 -0.866 0.5 0*4 1 0*4 1
+[between rotateX(90deg) and rotateY(90deg)]
+= 0.667 0.333 -0.667 0 0.333 0.667*2 0 0.667 -0.667 0.333 0*4 1
+[between rotateX(90deg) and rotate3d(1, 1, 0, 90deg)]
+= 0.865 0.326 -0.381 0 0.326 0.214 0.921 0 0.381 -0.921 0.079 0*4 1
+[between rotateX(90deg) and rotate3d(2, 2, 0, 30deg)]
+= 0.982 0.09 -0.169 0 0.09 0.563 0.822 0 0.169 -0.822 0.544 0*4 1
+[between rotateX(90deg) and rotate3d(0, 0, 0, 90deg)]
+= 1 0*4 0.707*2 0*2 -0.707 0.707 0*4 1
+[between rotateX(90deg) and rotate(0deg)]
+= 1 0*4 0.707*2 0*2 -0.707 0.707 0*4 1
+[between rotateX(90deg) and none]
+= 1 0*4 0.707*2 0*2 -0.707 0.707 0*4 1
+[between none and rotateX(90deg)]
+= 1 0*4 0.707*2 0*2 -0.707 0.707 0*4 1
+[rotate(90deg) accumulated to rotateX(90deg)]
+= 0*2 1 0 -1 0*4 -1 0*5 1
+[rotate(30deg) accumulated to rotateX(90deg)]
+= 0.866 0 0.5 0 -0.5 0 0.866 0*2 -1 0*5 1
+[rotateZ(60deg) accumulated to rotateX(90deg)]
+= 0.5 0 0.866 0 -0.866 0 0.5 0*2 -1 0*5 1
+[rotateX(90deg) accumulated to rotateX(90deg)]
+= 1 0*4 -1 0*4 -1 0*4 1
+[rotateY(90deg) accumulated to rotateX(90deg)]
+= 0 1 0*4 1 0 1 0*6 1
+[rotate3d(1, 1, 0, 90deg) accumulated to rotateX(90deg)]
+= 0.5 0.707 0.5 0 0.5 -0.707 0.5 0 0.707 0 -0.707 0*4 1
+[rotate3d(2, 2, 0, 30deg) accumulated to rotateX(90deg)]
+= 0.933 0.354 0.067 0 0.067 -0.354 0.933 0 0.354 -0.866 -0.354 0*4 1
+[rotate3d(0, 0, 0, 90deg) accumulated to rotateX(90deg)]
+= 1 0*5 1 0*2 -1 0*5 1
+[rotate(0deg) accumulated to rotateX(90deg)]
+= 1 0*5 1 0*2 -1 0*5 1
+[rotateX(90deg) accumulated to none]
+= 1 0*5 1 0*2 -1 0*5 1
+[between rotateY(90deg) and rotate3d(1, 1, 0, 90deg)]
+= 0.214 0.326 -0.921 0 0.326 0.865 0.381 0 0.921 -0.381 0.079 0*4 1
+[between rotateY(90deg) and rotate3d(2, 2, 0, 30deg)]
+= 0.563 0.09 -0.822 0 0.09 0.982 0.169 0 0.822 -0.169 0.544 0*4 1
+[between rotateY(90deg) and rotate3d(0, 0, 0, 90deg)]
+= 0.707 0 -0.707 0*2 1 0*2 0.707 0 0.707 0*4 1
+[between rotateY(90deg) and rotate(0deg)]
+= 0.707 0 -0.707 0*2 1 0*2 0.707 0 0.707 0*4 1
+[between rotateY(90deg) and none]
+= 0.707 0 -0.707 0*2 1 0*2 0.707 0 0.707 0*4 1
+[between none and rotateY(90deg)]
+= 0.707 0 -0.707 0*2 1 0*2 0.707 0 0.707 0*4 1
+[rotate(90deg) accumulated to rotateY(90deg)]
+= 0 1 0*4 1 0 1 0*6 1
+[rotate(30deg) accumulated to rotateY(90deg)]
+= 0 0.5 -0.866 0*2 0.866 0.5 0 1 0*6 1
+[rotateZ(60deg) accumulated to rotateY(90deg)]
+= 0 0.866 -0.5 0*2 0.5 0.866 0 1 0*6 1
+[rotateX(90deg) accumulated to rotateY(90deg)]
+= 0*2 -1 0 1 0*4 -1 0*5 1
+[rotateY(90deg) accumulated to rotateY(90deg)]
+= -1 0*4 1 0*4 -1 0*4 1
+[rotate3d(1, 1, 0, 90deg) accumulated to rotateY(90deg)]
+= -0.707 0.5 -0.5 0 0.707 0.5 -0.5 0*2 -0.707*2 0*4 1
+[rotate3d(2, 2, 0, 30deg) accumulated to rotateY(90deg)]
+= -0.354 0.067 -0.933 0 0.354 0.933 -0.067 0 0.866 -0.354*2 0*4 1
+[rotate3d(0, 0, 0, 90deg) accumulated to rotateY(90deg)]
+= 0*2 -1 0*2 1 0*2 1 0*6 1
+[rotate(0deg) accumulated to rotateY(90deg)]
+= 0*2 -1 0*2 1 0*2 1 0*6 1
+[rotateY(90deg) accumulated to none]
+= 0*2 -1 0*2 1 0*2 1 0*6 1
+[between rotate3d(1, 1, 0, 90deg) and rotate3d(2, 2, 0, 30deg)]
+= 0.75 0.25 -0.612 0 0.25 0.75 0.612 0 0.612 -0.612 0.5 0*4 1
+[between rotate3d(1, 1, 0, 90deg) and rotate3d(0, 0, 0, 90deg)]
+= 0.854 0.146 -0.5 0 0.146 0.854 0.5 0 0.5 -0.5 0.707 0*4 1
+[between rotate3d(1, 1, 0, 90deg) and rotate(0deg)]
+= 0.854 0.146 -0.5 0 0.146 0.854 0.5 0 0.5 -0.5 0.707 0*4 1
+[between rotate3d(1, 1, 0, 90deg) and none]
+= 0.854 0.146 -0.5 0 0.146 0.854 0.5 0 0.5 -0.5 0.707 0*4 1
+[between none and rotate3d(1, 1, 0, 90deg)]
+= 0.854 0.146 -0.5 0 0.146 0.854 0.5 0 0.5 -0.5 0.707 0*4 1
+[rotate(90deg) accumulated to rotate3d(1, 1, 0, 90deg)]
+= 0.5*2 0.707 0 -0.5*2 0.707 0 0.707 -0.707 0*5 1
+[rotate(30deg) accumulated to rotate3d(1, 1, 0, 90deg)]
+= 0.683*2 -0.259 0 0.183*2 0.966 0 0.707 -0.707 0*5 1
+[rotateZ(60deg) accumulated to rotate3d(1, 1, 0, 90deg)]
+= 0.683*2 0.259 0 -0.183*2 0.966 0 0.707 -0.707 0*5 1
+[rotateX(90deg) accumulated to rotate3d(1, 1, 0, 90deg)]
+= 0.5*2 -0.707 0 0.707 -0.707 0*2 -0.5*2 -0.707 0*4 1
+[rotateY(90deg) accumulated to rotate3d(1, 1, 0, 90deg)]
+= -0.707 0.707 0*2 0.5*2 0.707 0 0.5*2 -0.707 0*4 1
+[rotate3d(1, 1, 0, 90deg) accumulated to rotate3d(1, 1, 0, 90deg)]
+= 0 1 0*2 1 0*5 -1 0*4 1
+[rotate3d(2, 2, 0, 30deg) accumulated to rotate3d(1, 1, 0, 90deg)]
+= 0.25 0.75 -0.612 0 0.75 0.25 0.612 0 0.612 -0.612 -0.5 0*4 1
+[rotate3d(0, 0, 0, 90deg) accumulated to rotate3d(1, 1, 0, 90deg)]
+= 0.5*2 -0.707 0 0.5*2 0.707 0 0.707 -0.707 0*5 1
+[rotate(0deg) accumulated to rotate3d(1, 1, 0, 90deg)]
+= 0.5*2 -0.707 0 0.5*2 0.707 0 0.707 -0.707 0*5 1
+[rotate3d(1, 1, 0, 90deg) accumulated to none]
+= 0.5*2 -0.707 0 0.5*2 0.707 0 0.707 -0.707 0*5 1
+[between rotate3d(2, 2, 0, 30deg) and rotate3d(0, 0, 0, 90deg)]
+= 0.983 0.017 -0.183 0 0.017 0.983 0.183 0 0.183 -0.183 0.966 0*4 1
+[between rotate3d(2, 2, 0, 30deg) and rotate(0deg)]
+= 0.983 0.017 -0.183 0 0.017 0.983 0.183 0 0.183 -0.183 0.966 0*4 1
+[between rotate3d(2, 2, 0, 30deg) and none]
+= 0.983 0.017 -0.183 0 0.017 0.983 0.183 0 0.183 -0.183 0.966 0*4 1
+[between none and rotate3d(2, 2, 0, 30deg)]
+= 0.983 0.017 -0.183 0 0.017 0.983 0.183 0 0.183 -0.183 0.966 0*4 1
+[rotate(90deg) accumulated to rotate3d(2, 2, 0, 30deg)]
+= 0.067 0.933 0.354 0 -0.933 -0.067 0.354 0 0.354 -0.354 0.866 0*4 1
+[rotate(30deg) accumulated to rotate3d(2, 2, 0, 30deg)]
+= 0.842 0.525 -0.129 0 -0.408 0.775 0.483 0 0.354 -0.354 0.866 0*4 1
+[rotateZ(60deg) accumulated to rotate3d(2, 2, 0, 30deg)]
+= 0.525 0.842 0.129 0 -0.775 0.408 0.483 0 0.354 -0.354 0.866 0*4 1
+[rotateX(90deg) accumulated to rotate3d(2, 2, 0, 30deg)]
+= 0.933 0.067 -0.354 0 0.354 -0.354 0.866 0 -0.067 -0.933 -0.354 0*4 1
+[rotateY(90deg) accumulated to rotate3d(2, 2, 0, 30deg)]
+= -0.354 0.354 -0.866 0 0.067 0.933 0.354 0 0.933 0.067 -0.354 0*4 1
+[rotate3d(1, 1, 0, 90deg) accumulated to rotate3d(2, 2, 0, 30deg)]
+= 0.25 0.75 -0.612 0 0.75 0.25 0.612 0 0.612 -0.612 -0.5 0*4 1
+[rotate3d(2, 2, 0, 30deg) accumulated to rotate3d(2, 2, 0, 30deg)]
+= 0.75 0.25 -0.612 0 0.25 0.75 0.612 0 0.612 -0.612 0.5 0*4 1
+[rotate3d(0, 0, 0, 90deg) accumulated to rotate3d(2, 2, 0, 30deg)]
+= 0.933 0.067 -0.354 0 0.067 0.933 0.354 0 0.354 -0.354 0.866 0*4 1
+[rotate(0deg) accumulated to rotate3d(2, 2, 0, 30deg)]
+= 0.933 0.067 -0.354 0 0.067 0.933 0.354 0 0.354 -0.354 0.866 0*4 1
+[rotate3d(2, 2, 0, 30deg) accumulated to none]
+= 0.933 0.067 -0.354 0 0.067 0.933 0.354 0 0.354 -0.354 0.866 0*4 1
+[between rotate3d(0, 0, 0, 90deg) and rotate(0deg)]
+= 1 0*4 1 0*4 1 0*4 1
+[between rotate3d(0, 0, 0, 90deg) and none]
+= 1 0*4 1 0*4 1 0*4 1
+[between none and rotate3d(0, 0, 0, 90deg)]
+= 1 0*4 1 0*4 1 0*4 1
+[rotate(90deg) accumulated to rotate3d(0, 0, 0, 90deg)]
+= 0 1 0*2 -1 0*5 1 0*4 1
+[rotate(30deg) accumulated to rotate3d(0, 0, 0, 90deg)]
+= 0.866 0.5 0*2 -0.5 0.866 0*4 1 0*4 1
+[rotateZ(60deg) accumulated to rotate3d(0, 0, 0, 90deg)]
+= 0.5 0.866 0*2 -0.866 0.5 0*4 1 0*4 1
+[rotateX(90deg) accumulated to rotate3d(0, 0, 0, 90deg)]
+= 1 0*5 1 0*2 -1 0*5 1
+[rotateY(90deg) accumulated to rotate3d(0, 0, 0, 90deg)]
+= 0*2 -1 0*2 1 0*2 1 0*6 1
+[rotate3d(1, 1, 0, 90deg) accumulated to rotate3d(0, 0, 0, 90deg)]
+= 0.5*2 -0.707 0 0.5*2 0.707 0 0.707 -0.707 0*5 1
+[rotate3d(2, 2, 0, 30deg) accumulated to rotate3d(0, 0, 0, 90deg)]
+= 0.933 0.067 -0.354 0 0.067 0.933 0.354 0 0.354 -0.354 0.866 0*4 1
+[rotate3d(0, 0, 0, 90deg) accumulated to rotate3d(0, 0, 0, 90deg)]
+= 1 0*4 1 0*4 1 0*4 1
+[rotate(0deg) accumulated to rotate3d(0, 0, 0, 90deg)]
+= 1 0*4 1 0*4 1 0*4 1
+[rotate3d(0, 0, 0, 90deg) accumulated to none]
+= 1 0*4 1 0*4 1 0*4 1
+[between rotate(0deg) and none]
+= 1 0*4 1 0*4 1 0*4 1
+[between none and rotate(0deg)]
+= 1 0*4 1 0*4 1 0*4 1
+[rotate(90deg) accumulated to rotate(0deg)]
+= 0 1 0*2 -1 0*5 1 0*4 1
+[rotate(30deg) accumulated to rotate(0deg)]
+= 0.866 0.5 0*2 -0.5 0.866 0*4 1 0*4 1
+[rotateZ(60deg) accumulated to rotate(0deg)]
+= 0.5 0.866 0*2 -0.866 0.5 0*4 1 0*4 1
+[rotateX(90deg) accumulated to rotate(0deg)]
+= 1 0*5 1 0*2 -1 0*5 1
+[rotateY(90deg) accumulated to rotate(0deg)]
+= 0*2 -1 0*2 1 0*2 1 0*6 1
+[rotate3d(1, 1, 0, 90deg) accumulated to rotate(0deg)]
+= 0.5*2 -0.707 0 0.5*2 0.707 0 0.707 -0.707 0*5 1
+[rotate3d(2, 2, 0, 30deg) accumulated to rotate(0deg)]
+= 0.933 0.067 -0.354 0 0.067 0.933 0.354 0 0.354 -0.354 0.866 0*4 1
+[rotate3d(0, 0, 0, 90deg) accumulated to rotate(0deg)]
+= 1 0*4 1 0*4 1 0*4 1
+[rotate(0deg) accumulated to rotate(0deg)]
+= 1 0*4 1 0*4 1 0*4 1
+[rotate(0deg) accumulated to none]
+= 1 0*4 1 0*4 1 0*4 1
+[between skew(20deg) and skew(20deg, 30deg)]
+= 1 0.268 0*2 0.364 1 0*4 1 0*4 1
+[between skew(20deg) and none]
+= 1 0*3 0.176 1 0*4 1 0*4 1
+[between none and skew(20deg)]
+= 1 0*3 0.176 1 0*4 1 0*4 1
+[skew(20deg) accumulated to skew(20deg)]
+= 1 0*3 0.839 1 0*4 1 0*4 1
+[skew(20deg, 30deg) accumulated to skew(20deg)]
+= 1 0.577 0*2 0.839 1 0*4 1 0*4 1
+[skew(20deg) accumulated to none]
+= 1 0*3 0.364 1 0*4 1 0*4 1
+[between skew(20deg, 30deg) and none]
+= 1 0.268 0*2 0.176 1 0*4 1 0*4 1
+[between none and skew(20deg, 30deg)]
+= 1 0.268 0*2 0.176 1 0*4 1 0*4 1
+[skew(20deg) accumulated to skew(20deg, 30deg)]
+= 1 0.577 0*2 0.839 1 0*4 1 0*4 1
+[skew(20deg, 30deg) accumulated to skew(20deg, 30deg)]
+= 1 1.732 0*2 0.839 1 0*4 1 0*4 1
+[skew(20deg, 30deg) accumulated to none]
+= 1 0.577 0*2 0.364 1 0*4 1 0*4 1
+[between skewX(45deg) and skewX(10deg)]
+= 1 0*3 0.521 1 0*4 1 0*4 1
+[between skewX(45deg) and none]
+= 1 0*3 0.414 1 0*4 1 0*4 1
+[between none and skewX(45deg)]
+= 1 0*3 0.414 1 0*4 1 0*4 1
+[skewX(45deg) accumulated to skewX(45deg)]
+= 1 0*3 16331200000000000 1 0*4 1 0*4 1  (chromium)
+= 1 0*3 10000 1 0*4 1 0*4 1  (firefox)
+= 1 0*3 16331239353195370 1 0*4 1 0*4 1  (webkit)
+[skewX(10deg) accumulated to skewX(45deg)]
+= 1 0*3 1.428 1 0*4 1 0*4 1
+[skewX(45deg) accumulated to none]
+= 1 0*3 1*2 0*4 1 0*4 1
+[between skewX(10deg) and none]
+= 1 0*3 0.087 1 0*4 1 0*4 1
+[between none and skewX(10deg)]
+= 1 0*3 0.087 1 0*4 1 0*4 1
+[skewX(45deg) accumulated to skewX(10deg)]
+= 1 0*3 1.428 1 0*4 1 0*4 1
+[skewX(10deg) accumulated to skewX(10deg)]
+= 1 0*3 0.364 1 0*4 1 0*4 1
+[skewX(10deg) accumulated to none]
+= 1 0*3 0.176 1 0*4 1 0*4 1
+[between skewY(45deg) and none]
+= 1 0.414 0*3 1 0*4 1 0*4 1
+[between none and skewY(45deg)]
+= 1 0.414 0*3 1 0*4 1 0*4 1
+[skewY(45deg) accumulated to skewY(45deg)]
+= 1 16331200000000000 0*3 1 0*4 1 0*4 1  (chromium)
+= 1 10000 0*3 1 0*4 1 0*4 1  (firefox)
+= 1 16331239353195370 0*3 1 0*4 1 0*4 1  (webkit)
+[skewY(45deg) accumulated to none]
+= 1*2 0*3 1 0*4 1 0*4 1
+[between perspective(4px) and perspective(8px)]
+= 1 0*4 1 0*4 1 -0.188 0*3 1
+[between perspective(4px) and perspective(none)]
+= 1 0*4 1 0*4 1 -0.125 0*3 1
+[between perspective(4px) and none]
+= 1 0*4 1 0*4 1 -0.125 0*3 1
+[between none and perspective(4px)]
+= 1 0*4 1 0*4 1 -0.125 0*3 1
+[perspective(4px) accumulated to perspective(4px)]
+= 1 0*4 1 0*4 1 -0.5 0*3 1
+[perspective(8px) accumulated to perspective(4px)]
+= 1 0*4 1 0*4 1 -0.375 0*3 1
+[perspective(none) accumulated to perspective(4px)]
+= 1 0*4 1 0*4 1 -0.25 0*3 1
+[perspective(4px) accumulated to none]
+= 1 0*4 1 0*4 1 -0.25 0*3 1
+[between perspective(8px) and perspective(none)]
+= 1 0*4 1 0*4 1 -0.063 0*3 1
+[between perspective(8px) and none]
+= 1 0*4 1 0*4 1 -0.063 0*3 1
+[between none and perspective(8px)]
+= 1 0*4 1 0*4 1 -0.063 0*3 1
+[perspective(4px) accumulated to perspective(8px)]
+= 1 0*4 1 0*4 1 -0.375 0*3 1
+[perspective(8px) accumulated to perspective(8px)]
+= 1 0*4 1 0*4 1 -0.25 0*3 1
+[perspective(none) accumulated to perspective(8px)]
+= 1 0*4 1 0*4 1 -0.125 0*3 1
+[perspective(8px) accumulated to none]
+= 1 0*4 1 0*4 1 -0.125 0*3 1
+[between perspective(none) and none]
+= 1 0*4 1 0*4 1 0*4 1
+[between none and perspective(none)]
+= 1 0*4 1 0*4 1 0*4 1
+[perspective(4px) accumulated to perspective(none)]
+= 1 0*4 1 0*4 1 -0.25 0*3 1
+[perspective(8px) accumulated to perspective(none)]
+= 1 0*4 1 0*4 1 -0.125 0*3 1
+[perspective(none) accumulated to perspective(none)]
+= 1 0*4 1 0*4 1 0*4 1
+[perspective(none) accumulated to none]
+= 1 0*4 1 0*4 1 0*4 1
+[between matrix(2, 0, 0, 2, 1, 0) and matrix(0, 1, -1, 0, 4, 0)]
+= 1.061*2 0*2 -1.061 1.061 0*4 1 0 2.5 0*2 1
+[between matrix(2, 0, 0, 2, 1, 0) and matrix(-1, 0, 0, -1, 0, 0)]
+= 0 1.5 0*2 -1.5 0*5 1 0 0.5 0*2 1  (chromium, firefox)
+= 0 -1.5 0*2 1.5 0*5 1 0 0.5 0*2 1  (webkit)
+[between matrix(2, 0, 0, 2, 1, 0) and matrix(-1, 0, 0, 1, 0, 0)]
+= 0.5 0*4 1.5 0*4 1 0 0.5 0*2 1
+[between matrix(2, 0, 0, 2, 1, 0) and matrix(1, 2, 3, 4, 5, 6)]
+= -0.062 0.1 0*2 -0.861 4.146 0*4 1 0 3*2 0 1  (chromium, firefox)
+= -0.047 0.038 0*2 2.706 2.988 0*4 1 0 3*2 0 1  (webkit)
+[between matrix(2, 0, 0, 2, 1, 0) and matrix(1, 0, 1, 1, 0, 2)]
+= 1.5 0*3 0.75 1.5 0*4 1 0 0.5 1 0 1  (chromium, firefox)
+= 1.5 0*3 0.604 1.457 0*4 1 0 0.5 1 0 1  (webkit)
+[between matrix(2, 0, 0, 2, 1, 0) and matrix(1, 1, 1, 1, 0, 0)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[between matrix(2, 0, 0, 2, 1, 0) and none]
+= 1.5 0*4 1.5 0*4 1 0 0.5 0*2 1
+[between none and matrix(2, 0, 0, 2, 1, 0)]
+= 1.5 0*4 1.5 0*4 1 0 0.5 0*2 1
+[matrix(2, 0, 0, 2, 1, 0) accumulated to matrix(2, 0, 0, 2, 1, 0)]
+= 3 0*4 3 0*4 1 0 2 0*2 1
+[matrix(0, 1, -1, 0, 4, 0) accumulated to matrix(2, 0, 0, 2, 1, 0)]
+= 0 2 0*2 -2 0*5 1 0 5 0*2 1
+[matrix(-1, 0, 0, -1, 0, 0) accumulated to matrix(2, 0, 0, 2, 1, 0)]
+= -2 0*4 -2 0*4 1 0 1 0*2 1
+[matrix(-1, 0, 0, 1, 0, 0) accumulated to matrix(2, 0, 0, 2, 1, 0)]
+= 0*5 2 0*4 1 0 1 0*2 1
+[matrix(1, 2, 3, 4, 5, 6) accumulated to matrix(2, 0, 0, 2, 1, 0)]
+= 0.553 1.106 0*2 6.354 8.472 0*4 1 0 6*2 0 1  (chromium, firefox)
+= 0.553 1.106 0*2 3.6 4.8 0*4 1 0 6*2 0 1  (webkit)
+[matrix(1, 0, 1, 1, 0, 2) accumulated to matrix(2, 0, 0, 2, 1, 0)]
+= 2 0*3 2*2 0*4 1 0 1 2 0 1  (chromium, firefox)
+= 2 0*3 1.707*2 0*4 1 0 1 2 0 1  (webkit)
+[matrix(1, 1, 1, 1, 0, 0) accumulated to matrix(2, 0, 0, 2, 1, 0)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[matrix(2, 0, 0, 2, 1, 0) accumulated to none]
+= 2 0*4 2 0*4 1 0 1 0*2 1
+[between matrix(0, 1, -1, 0, 4, 0) and matrix(-1, 0, 0, -1, 0, 0)]
+= -0.707 0.707 0*2 -0.707*2 0*4 1 0 2 0*2 1
+[between matrix(0, 1, -1, 0, 4, 0) and matrix(-1, 0, 0, 1, 0, 0)]
+= 0*4 -0.707 0.707 0*4 1 0 2 0*2 1
+[between matrix(0, 1, -1, 0, 4, 0) and matrix(1, 2, 3, 4, 5, 6)]
+= 0.602 -0.142 0*2 2.318 -1.52 0*4 1 0 4.5 3 0 1  (chromium)
+= -0.602 0.142 0*2 -2.318 1.52 0*4 1 0 4.5 3 0 1  (firefox)
+= 0.513 0.233 0*2 -0.791 -2.49 0*4 1 0 4.5 3 0 1  (webkit)
+[between matrix(0, 1, -1, 0, 4, 0) and matrix(1, 0, 1, 1, 0, 2)]
+= 0.707*2 0*2 -0.354 1.061 0*4 1 0 2 1 0 1  (chromium, firefox)
+= 0.957 0.604 0*2 -0.552 0.729 0*4 1 0 2 1 0 1  (webkit)
+[between matrix(0, 1, -1, 0, 4, 0) and matrix(1, 1, 1, 1, 0, 0)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[between matrix(0, 1, -1, 0, 4, 0) and none]
+= 0.707*2 0*2 -0.707 0.707 0*4 1 0 2 0*2 1
+[between none and matrix(0, 1, -1, 0, 4, 0)]
+= 0.707*2 0*2 -0.707 0.707 0*4 1 0 2 0*2 1
+[matrix(2, 0, 0, 2, 1, 0) accumulated to matrix(0, 1, -1, 0, 4, 0)]
+= 0 2 0*2 -2 0*5 1 0 5 0*2 1
+[matrix(0, 1, -1, 0, 4, 0) accumulated to matrix(0, 1, -1, 0, 4, 0)]
+= -1 0*4 -1 0*4 1 0 8 0*2 1
+[matrix(-1, 0, 0, -1, 0, 0) accumulated to matrix(0, 1, -1, 0, 4, 0)]
+= 0 -1 0*2 1 0*5 1 0 4 0*2 1
+[matrix(-1, 0, 0, 1, 0, 0) accumulated to matrix(0, 1, -1, 0, 4, 0)]
+= 0 -1 0*2 -1 0*5 1 0 4 0*2 1
+[matrix(1, 2, 3, 4, 5, 6) accumulated to matrix(0, 1, -1, 0, 4, 0)]
+= -2 1 0*2 -4 3 0*4 1 0 9 6 0 1  (chromium, firefox)
+= -1.342 -1.789 0*2 2.236 4.472 0*4 1 0 9 6 0 1  (webkit)
+[matrix(1, 0, 1, 1, 0, 2) accumulated to matrix(0, 1, -1, 0, 4, 0)]
+= 0 1 0*2 -1 1 0*4 1 0 4 2 0 1  (chromium, firefox)
+= 0.707*2 0*2 -1.414 0*5 1 0 4 2 0 1  (webkit)
+[matrix(1, 1, 1, 1, 0, 0) accumulated to matrix(0, 1, -1, 0, 4, 0)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[matrix(0, 1, -1, 0, 4, 0) accumulated to none]
+= 0 1 0*2 -1 0*5 1 0 4 0*2 1
+[between matrix(-1, 0, 0, -1, 0, 0) and matrix(-1, 0, 0, 1, 0, 0)]
+= 0*4 -1 0*5 1 0*4 1  (chromium, firefox)
+= 0*4 1 0*5 1 0*4 1  (webkit)
+[between matrix(-1, 0, 0, -1, 0, 0) and matrix(1, 2, 3, 4, 5, 6)]
+= 0.526 0.325 0*2 2.714 0.564 0*4 1 0 2.5 3 0 1  (chromium)
+= -0.526 -0.325 0*2 -2.714 -0.564 0*4 1 0 2.5 3 0 1  (firefox)
+= 0.478 0.528 0*2 1.202 -0.961 0*4 1 0 2.5 3 0 1  (webkit)
+[between matrix(-1, 0, 0, -1, 0, 0) and matrix(1, 0, 1, 1, 0, 2)]
+= 0 1 0*2 -1 0.5 0*4 1 0*2 1 0 1  (chromium, firefox)
+= -0.354 -0.854 0*2 1.207 0*5 1 0*2 1 0 1  (webkit)
+[between matrix(-1, 0, 0, -1, 0, 0) and matrix(1, 1, 1, 1, 0, 0)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[between matrix(-1, 0, 0, -1, 0, 0) and none]
+= 0 1 0*2 -1 0*5 1 0*4 1  (chromium, firefox)
+= 0 -1 0*2 1 0*5 1 0*4 1  (webkit)
+[between none and matrix(-1, 0, 0, -1, 0, 0)]
+= 0 1 0*2 -1 0*5 1 0*4 1  (chromium, firefox)
+= 0 -1 0*2 1 0*5 1 0*4 1  (webkit)
+[matrix(2, 0, 0, 2, 1, 0) accumulated to matrix(-1, 0, 0, -1, 0, 0)]
+= -2 0*4 -2 0*4 1 0 1 0*2 1
+[matrix(0, 1, -1, 0, 4, 0) accumulated to matrix(-1, 0, 0, -1, 0, 0)]
+= 0 -1 0*2 1 0*5 1 0 4 0*2 1
+[matrix(-1, 0, 0, -1, 0, 0) accumulated to matrix(-1, 0, 0, -1, 0, 0)]
+= 1 0*4 1 0*4 1 0*4 1
+[matrix(-1, 0, 0, 1, 0, 0) accumulated to matrix(-1, 0, 0, -1, 0, 0)]
+= 1 0*4 -1 0*4 1 0*4 1
+[matrix(1, 2, 3, 4, 5, 6) accumulated to matrix(-1, 0, 0, -1, 0, 0)]
+= -1 -2 0*2 -3 -4 0*4 1 0 5 6 0 1
+[matrix(1, 0, 1, 1, 0, 2) accumulated to matrix(-1, 0, 0, -1, 0, 0)]
+= -1 0*3 -1*2 0*4 1 0*2 2 0 1
+[matrix(1, 1, 1, 1, 0, 0) accumulated to matrix(-1, 0, 0, -1, 0, 0)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[matrix(-1, 0, 0, -1, 0, 0) accumulated to none]
+= -1 0*4 -1 0*4 1 0*4 1
+[between matrix(-1, 0, 0, 1, 0, 0) and matrix(1, 2, 3, 4, 5, 6)]
+= -0.851 1.376 0*2 -0.564 2.714 0*4 1 0 2.5 3 0 1  (chromium, firefox)
+= -0.648 0.518 0*2 2.32 2.561 0*4 1 0 2.5 3 0 1  (webkit)
+[between matrix(-1, 0, 0, 1, 0, 0) and matrix(1, 0, 1, 1, 0, 2)]
+= 0*4 0.5 1 0*4 1 0*2 1 0 1  (chromium, firefox)
+= 0*4 0.427 1.03 0*4 1 0*2 1 0 1  (webkit)
+[between matrix(-1, 0, 0, 1, 0, 0) and matrix(1, 1, 1, 1, 0, 0)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[between matrix(-1, 0, 0, 1, 0, 0) and none]
+= 0*5 1 0*4 1 0*4 1
+[between none and matrix(-1, 0, 0, 1, 0, 0)]
+= 0*5 1 0*4 1 0*4 1
+[matrix(2, 0, 0, 2, 1, 0) accumulated to matrix(-1, 0, 0, 1, 0, 0)]
+= 0*5 2 0*4 1 0 1 0*2 1
+[matrix(0, 1, -1, 0, 4, 0) accumulated to matrix(-1, 0, 0, 1, 0, 0)]
+= 0 -1 0*2 -1 0*5 1 0 4 0*2 1
+[matrix(-1, 0, 0, -1, 0, 0) accumulated to matrix(-1, 0, 0, 1, 0, 0)]
+= 1 0*4 -1 0*4 1 0*4 1
+[matrix(-1, 0, 0, 1, 0, 0) accumulated to matrix(-1, 0, 0, 1, 0, 0)]
+= -3 0*4 1 0*4 1 0*4 1
+[matrix(1, 2, 3, 4, 5, 6) accumulated to matrix(-1, 0, 0, 1, 0, 0)]
+= 1.894 3.789 0*2 3 4 0*4 1 0 5 6 0 1
+[matrix(1, 0, 1, 1, 0, 2) accumulated to matrix(-1, 0, 0, 1, 0, 0)]
+= -1 0*3 1*2 0*4 1 0*2 2 0 1
+[matrix(1, 1, 1, 1, 0, 0) accumulated to matrix(-1, 0, 0, 1, 0, 0)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[matrix(-1, 0, 0, 1, 0, 0) accumulated to none]
+= -1 0*4 1 0*4 1 0*4 1
+[between matrix(1, 2, 3, 4, 5, 6) and matrix(1, 0, 1, 1, 0, 2)]
+= -0.325 0.526 0*2 -0.315 2.311 0*4 1 0 2.5 4 0 1  (chromium, firefox)
+= -0.062 0.121 0*2 3.076 2.491 0*4 1 0 2.5 4 0 1  (webkit)
+[between matrix(1, 2, 3, 4, 5, 6) and matrix(1, 1, 1, 1, 0, 0)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[between matrix(1, 2, 3, 4, 5, 6) and none]
+= -0.325 0.526 0*2 -0.564 2.714 0*4 1 0 2.5 3 0 1  (chromium, firefox)
+= -0.248 0.198 0*2 2.32 2.561 0*4 1 0 2.5 3 0 1  (webkit)
+[between none and matrix(1, 2, 3, 4, 5, 6)]
+= -0.325 0.526 0*2 -0.564 2.714 0*4 1 0 2.5 3 0 1  (chromium, firefox)
+= -0.248 0.198 0*2 2.32 2.561 0*4 1 0 2.5 3 0 1  (webkit)
+[matrix(2, 0, 0, 2, 1, 0) accumulated to matrix(1, 2, 3, 4, 5, 6)]
+= 0.553 1.106 0*2 6.354 8.472 0*4 1 0 6*2 0 1  (chromium, firefox)
+= 0.553 1.106 0*2 3.6 4.8 0*4 1 0 6*2 0 1  (webkit)
+[matrix(0, 1, -1, 0, 4, 0) accumulated to matrix(1, 2, 3, 4, 5, 6)]
+= -2 1 0*2 -4 3 0*4 1 0 9 6 0 1  (chromium, firefox)
+= -1.342 -1.789 0*2 2.236 4.472 0*4 1 0 9 6 0 1  (webkit)
+[matrix(-1, 0, 0, -1, 0, 0) accumulated to matrix(1, 2, 3, 4, 5, 6)]
+= -1 -2 0*2 -3 -4 0*4 1 0 5 6 0 1
+[matrix(-1, 0, 0, 1, 0, 0) accumulated to matrix(1, 2, 3, 4, 5, 6)]
+= 1.894 3.789 0*2 3 4 0*4 1 0 5 6 0 1
+[matrix(1, 2, 3, 4, 5, 6) accumulated to matrix(1, 2, 3, 4, 5, 6)]
+= 3.283 -4.378 0*2 4.575 -7.415 0*4 1 0 10 12 0 1  (chromium, firefox)
+= 0.401 7.831 0*2 -4.83 -15.44 0*4 1 0 10 12 0 1  (webkit)
+[matrix(1, 0, 1, 1, 0, 2) accumulated to matrix(1, 2, 3, 4, 5, 6)]
+= 1 2 0*2 2.6 3.2 0*4 1 0 5 8 0 1  (chromium, firefox)
+= 2.414 1.414 0*2 1.536 5.041 0*4 1 0 5 8 0 1  (webkit)
+[matrix(1, 1, 1, 1, 0, 0) accumulated to matrix(1, 2, 3, 4, 5, 6)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[matrix(1, 2, 3, 4, 5, 6) accumulated to none]
+= 1 2 0*2 3 4 0*4 1 0 5 6 0 1
+[between matrix(1, 0, 1, 1, 0, 2) and matrix(1, 1, 1, 1, 0, 0)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[between matrix(1, 0, 1, 1, 0, 2) and none]
+= 1 0*3 0.5 1 0*4 1 0*2 1 0 1  (chromium, firefox)
+= 1 0*3 0.427 1.03 0*4 1 0*2 1 0 1  (webkit)
+[between none and matrix(1, 0, 1, 1, 0, 2)]
+= 1 0*3 0.5 1 0*4 1 0*2 1 0 1  (chromium, firefox)
+= 1 0*3 0.427 1.03 0*4 1 0*2 1 0 1  (webkit)
+[matrix(2, 0, 0, 2, 1, 0) accumulated to matrix(1, 0, 1, 1, 0, 2)]
+= 2 0*3 2*2 0*4 1 0 1 2 0 1  (chromium, firefox)
+= 2 0*3 1.707*2 0*4 1 0 1 2 0 1  (webkit)
+[matrix(0, 1, -1, 0, 4, 0) accumulated to matrix(1, 0, 1, 1, 0, 2)]
+= 0 1 0*2 -1 1 0*4 1 0 4 2 0 1  (chromium, firefox)
+= 0.707*2 0*2 -1.414 0*5 1 0 4 2 0 1  (webkit)
+[matrix(-1, 0, 0, -1, 0, 0) accumulated to matrix(1, 0, 1, 1, 0, 2)]
+= -1 0*3 -1*2 0*4 1 0*2 2 0 1
+[matrix(-1, 0, 0, 1, 0, 0) accumulated to matrix(1, 0, 1, 1, 0, 2)]
+= -1 0*3 1*2 0*4 1 0*2 2 0 1
+[matrix(1, 2, 3, 4, 5, 6) accumulated to matrix(1, 0, 1, 1, 0, 2)]
+= 1 2 0*2 2.6 3.2 0*4 1 0 5 8 0 1  (chromium, firefox)
+= 2.414 1.414 0*2 1.536 5.041 0*4 1 0 5 8 0 1  (webkit)
+[matrix(1, 0, 1, 1, 0, 2) accumulated to matrix(1, 0, 1, 1, 0, 2)]
+= 1 0*3 2 1 0*4 1 0*2 4 0 1  (chromium, firefox)
+= 1 0*3 2.586 0.757 0*4 1 0*2 4 0 1  (webkit)
+[matrix(1, 1, 1, 1, 0, 0) accumulated to matrix(1, 0, 1, 1, 0, 2)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[matrix(1, 0, 1, 1, 0, 2) accumulated to none]
+= 1 0*3 1*2 0*4 1 0*2 2 0 1
+[between matrix(1, 1, 1, 1, 0, 0) and none]
+= 1 0*4 1 0*4 1 0*4 1
+[between none and matrix(1, 1, 1, 1, 0, 0)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[matrix(2, 0, 0, 2, 1, 0) accumulated to matrix(1, 1, 1, 1, 0, 0)]
+= 2 0*4 2 0*4 1 0 1 0*2 1
+[matrix(0, 1, -1, 0, 4, 0) accumulated to matrix(1, 1, 1, 1, 0, 0)]
+= 0 1 0*2 -1 0*5 1 0 4 0*2 1
+[matrix(-1, 0, 0, -1, 0, 0) accumulated to matrix(1, 1, 1, 1, 0, 0)]
+= -1 0*4 -1 0*4 1 0*4 1
+[matrix(-1, 0, 0, 1, 0, 0) accumulated to matrix(1, 1, 1, 1, 0, 0)]
+= -1 0*4 1 0*4 1 0*4 1
+[matrix(1, 2, 3, 4, 5, 6) accumulated to matrix(1, 1, 1, 1, 0, 0)]
+= 1 2 0*2 3 4 0*4 1 0 5 6 0 1
+[matrix(1, 0, 1, 1, 0, 2) accumulated to matrix(1, 1, 1, 1, 0, 0)]
+= 1 0*3 1*2 0*4 1 0*2 2 0 1
+[matrix(1, 1, 1, 1, 0, 0) accumulated to matrix(1, 1, 1, 1, 0, 0)]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[matrix(1, 1, 1, 1, 0, 0) accumulated to none]
+= 1*2 0*2 1*2 0*4 1 0*4 1
+[between matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0, 3, 4, 5, 1) and matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.1, 0, 0, 0, 1)]
+= 0.707*2 0*2 -0.707 0.707 0*4 1.5 -0.075 1.5 2 2.5 0.875
+[between matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0, 3, 4, 5, 1) and matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 2)]
+= 0.53*2 0*2 -0.53 0.53 0*3 0.884 1.25 0 1.5 2 2.5 1
+[between matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0, 3, 4, 5, 1) and none]
+= 0.707*2 0*2 -0.707 0.707 0*4 1.5 0 1.5 2 2.5 1
+[between none and matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0, 3, 4, 5, 1)]
+= 0.707*2 0*2 -0.707 0.707 0*4 1.5 0 1.5 2 2.5 1
+[matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0, 3, 4, 5, 1) accumulated to matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0, 3, 4, 5, 1)]
+= -1 0*4 -1 0*4 3 0 6 8 10 1
+[matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.1, 0, 0, 0, 1) accumulated to matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0, 3, 4, 5, 1)]
+= 0 1 0*2 -1 0*5 2 -0.2 3 4 5 0.5  (chromium)
+= 0 2 0*2 -2 0*5 4 -0.4 6 8 10 1  (firefox, webkit)
+[matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 2) accumulated to matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0, 3, 4, 5, 1)]
+= 0 0.5 0*2 -0.5 0*3 -1.5 1.5*2 0 3 4 5 1
+[matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0, 3, 4, 5, 1) accumulated to none]
+= 0 1 0*2 -1 0*5 2 0 3 4 5 1
+[between matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.1, 0, 0, 0, 1) and matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 2)]
+= 0.75 0*4 0.75 0*2 0.375*2 0.75 -0.037 0*3 1  (chromium, webkit)
+= 0.75 0*4 0.75 0*2 0.375*2 0.75 -0.038 0*3 1  (firefox)
+[between matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.1, 0, 0, 0, 1) and none]
+= 1 0*4 1 0*4 1 -0.05 0*3 1
+[between none and matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.1, 0, 0, 0, 1)]
+= 1 0*4 1 0*4 1 -0.05 0*3 1
+[matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0, 3, 4, 5, 1) accumulated to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.1, 0, 0, 0, 1)]
+= 0 1 0*2 -1 0*5 2 -0.2 3 4 5 0.5  (chromium)
+= 0 2 0*2 -2 0*5 4 -0.4 6 8 10 1  (firefox, webkit)
+[matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.1, 0, 0, 0, 1) accumulated to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.1, 0, 0, 0, 1)]
+= 1 0*4 1 0*4 1 -0.2 0*3 1
+[matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 2) accumulated to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.1, 0, 0, 0, 1)]
+= 0.5 0*4 0.5 0*2 0.5*3 -0.05 0*3 1
+[matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.1, 0, 0, 0, 1) accumulated to none]
+= 1 0*4 1 0*4 1 -0.1 0*3 1
+[between matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 2) and none]
+= 0.75 0*4 0.75 0*2 0.375*2 0.75 0*4 1
+[between none and matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 2)]
+= 0.75 0*4 0.75 0*2 0.375*2 0.75 0*4 1
+[matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 2, 0, 3, 4, 5, 1) accumulated to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 2)]
+= 0 0.5 0*2 -0.5 0*3 -1.5 1.5*2 0 3 4 5 1
+[matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -0.1, 0, 0, 0, 1) accumulated to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 2)]
+= 0.5 0*4 0.5 0*2 0.5*3 -0.05 0*3 1
+[matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 2) accumulated to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 2)]
+= 0*15 1
+[matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 2) accumulated to none]
+= 1 0*4 1 0*2 1*3 0*4 2  (chromium)
+= 0.5 0*4 0.5 0*2 0.5*3 0*4 1  (firefox, webkit)
+[between none and none]
+= 1 0*4 1 0*4 1 0*4 1
+[the list translate(4px) scale(3) accumulated to translate(4px) scale(3)]
+= 5 0*4 5 0*4 1 0 8 0*2 1
+[between the lists translate(4px) scale(3) and translate(8px) rotate(90deg)]
+= 1.414*2 0*2 -1.414 1.414 0*4 1 0 6 0*2 1
+[the list translate(8px) rotate(90deg) accumulated to translate(4px) scale(3)]
+= 0 3 0*2 -3 0*5 1 0 12 0*2 1
+[between the lists translate(4px) scale(3) and translate(2px)]
+= 2 0*4 2 0*4 1 0 3 0*2 1
+[the list translate(2px) accumulated to translate(4px) scale(3)]
+= 3 0*4 3 0*4 1 0 6 0*2 1
+[between the lists translate(4px) scale(3) and rotate(30deg) scale(2)]
+= 2.415 0.647 0*2 -0.647 2.415 0*4 1 0 2 0*2 1
+[the list rotate(30deg) scale(2) accumulated to translate(4px) scale(3)]
+= 3.464 2 0*2 -2 3.464 0*4 1 0 4 0*2 1
+[between the lists translate(4px) scale(3) and scale(2) rotate(60deg)]
+= 2.165 1.25 0*2 -1.25 2.165 0*4 1 0 2 0*2 1
+[the list scale(2) rotate(60deg) accumulated to translate(4px) scale(3)]
+= 2 3.464 0*2 -3.464 2 0*4 1 0 4 0*2 1
+[between the lists translate(4px) scale(3) and translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 2.5 0*4 2.5 0*4 1.5 0 2.5 1 1.5 1
+[the list translate3d(1px, 2px, 3px) scale3d(2, 2, 2) accumulated to translate(4px) scale(3)]
+= 4 0*4 4 0*4 2 0 5 2 3 1
+[between the lists translate(4px) scale(3) and skewX(20deg) translate(4px)]
+= 2 0*3 0.364 2 0*4 1 0 4 0*2 1  (chromium, firefox)
+= 2 0*3 0.348 1.971 0*4 1 0 4 0*2 1  (webkit)
+[the list skewX(20deg) translate(4px) accumulated to translate(4px) scale(3)]
+= 3 0*3 1.092 3 0*4 1 0 8 0*2 1  (chromium, firefox)
+= 3 0*3 1.048 2.879 0*4 1 0 8 0*2 1  (webkit)
+[between the lists translate(4px) scale(3) and perspective(10px) rotateX(60deg)]
+= 2 0*4 1.732 1 -0.05 0 -0.5 0.866 -0.043 2 0*2 1
+[the list perspective(10px) rotateX(60deg) accumulated to translate(4px) scale(3)]
+= 3 0*4 1.5 2.598 -0.26 0 -0.866 0.5 -0.05 4 0*2 1
+[between the lists translate(4px) scale(3) and scale(0) translate(2px)]
+= 0*10 1 0*4 1  (chromium, firefox)
+= 0.75 0*4 0.75 0*4 1 0 2 0*2 1  (webkit)
+[the list scale(0) translate(2px) accumulated to translate(4px) scale(3)]
+= 0*10 1 0*4 1  (chromium)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+= 0*10 1 0 4 0*2 1  (webkit)
+[between the lists translate(4px) scale(3) and translate(1px) translate(2px) scale(2)]
+= 2.5 0*4 2.5 0*4 1 0 3.5 0*2 1
+[the list translate(1px) translate(2px) scale(2) accumulated to translate(4px) scale(3)]
+= 4 0*4 4 0*4 1 0 7 0*2 1
+[between the lists translate(8px) rotate(90deg) and translate(4px) scale(3)]
+= 1.414*2 0*2 -1.414 1.414 0*4 1 0 6 0*2 1
+[the list translate(4px) scale(3) accumulated to translate(8px) rotate(90deg)]
+= 0 3 0*2 -3 0*5 1 0 12 0*2 1
+[the list translate(8px) rotate(90deg) accumulated to translate(8px) rotate(90deg)]
+= -1 0*4 -1 0*4 1 0 16 0*2 1
+[between the lists translate(8px) rotate(90deg) and translate(2px)]
+= 0.707*2 0*2 -0.707 0.707 0*4 1 0 5 0*2 1
+[the list translate(2px) accumulated to translate(8px) rotate(90deg)]
+= 0 1 0*2 -1 0*5 1 0 10 0*2 1
+[between the lists translate(8px) rotate(90deg) and rotate(30deg) scale(2)]
+= 0.75 1.299 0*2 -1.299 0.75 0*4 1 0 4 0*2 1
+[the list rotate(30deg) scale(2) accumulated to translate(8px) rotate(90deg)]
+= -1 1.732 0*2 -1.732 -1 0*4 1 0 8 0*2 1
+[between the lists translate(8px) rotate(90deg) and scale(2) rotate(60deg)]
+= 0.388 1.449 0*2 -1.449 0.388 0*4 1 0 4 0*2 1
+[the list scale(2) rotate(60deg) accumulated to translate(8px) rotate(90deg)]
+= -1.732 1 0*2 -1 -1.732 0*4 1 0 8 0*2 1
+[between the lists translate(8px) rotate(90deg) and translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 1.061*2 0*2 -1.061 1.061 0*4 1.5 0 4.5 1 1.5 1
+[the list translate3d(1px, 2px, 3px) scale3d(2, 2, 2) accumulated to translate(8px) rotate(90deg)]
+= 0 2 0*2 -2 0*5 2 0 9 2 3 1
+[between the lists translate(8px) rotate(90deg) and skewX(20deg) translate(4px)]
+= 0.707*2 0*2 -0.578 0.836 0*4 1 0 6 0*2 1  (chromium, firefox)
+= 0.828 0.686 0*2 -0.605 0.708 0*4 1 0 6 0*2 1  (webkit)
+[the list skewX(20deg) translate(4px) accumulated to translate(8px) rotate(90deg)]
+= 0 1 0*2 -1 0.364 0*4 1 0 12 0*2 1  (chromium, firefox)
+= 0.342 0.94 0*2 -1.064 0*5 1 0 12 0*2 1  (webkit)
+[between the lists translate(8px) rotate(90deg) and perspective(10px) rotateX(60deg)]
+= 0.69*2 0.219 -0.011 -0.69 0.535 0.488 -0.024 0.219 -0.488 0.845 -0.042 4 0*2 1
+[the list perspective(10px) rotateX(60deg) accumulated to translate(8px) rotate(90deg)]
+= 0 1 0*2 -0.5 0 0.866 -0.087 0.866 0 0.5 -0.05 8 0*2 1
+[between the lists translate(8px) rotate(90deg) and scale(0) translate(2px)]
+= 0*10 1 0*4 1  (chromium, firefox)
+= 0.177*2 0*2 -0.177 0.177 0*4 1 0 4 0*2 1  (webkit)
+[the list scale(0) translate(2px) accumulated to translate(8px) rotate(90deg)]
+= 0*10 1 0*4 1  (chromium)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+= 0*10 1 0 8 0*2 1  (webkit)
+[between the lists translate(8px) rotate(90deg) and translate(1px) translate(2px) scale(2)]
+= 1.061*2 0*2 -1.061 1.061 0*4 1 0 5.5 0*2 1
+[the list translate(1px) translate(2px) scale(2) accumulated to translate(8px) rotate(90deg)]
+= 0 2 0*2 -2 0*5 1 0 11 0*2 1
+[between the lists translate(2px) and translate(4px) scale(3)]
+= 2 0*4 2 0*4 1 0 3 0*2 1
+[the list translate(4px) scale(3) accumulated to translate(2px)]
+= 3 0*4 3 0*4 1 0 6 0*2 1
+[between the lists translate(2px) and translate(8px) rotate(90deg)]
+= 0.707*2 0*2 -0.707 0.707 0*4 1 0 5 0*2 1
+[the list translate(8px) rotate(90deg) accumulated to translate(2px)]
+= 0 1 0*2 -1 0*5 1 0 10 0*2 1
+[the list translate(2px) accumulated to translate(2px)]
+= 1 0*4 1 0*4 1 0 4 0*2 1
+[between the lists translate(2px) and rotate(30deg) scale(2)]
+= 1.449 0.388 0*2 -0.388 1.449 0*4 1 0 1 0*2 1
+[the list rotate(30deg) scale(2) accumulated to translate(2px)]
+= 1.732 1 0*2 -1 1.732 0*4 1 0 2 0*2 1
+[between the lists translate(2px) and scale(2) rotate(60deg)]
+= 1.299 0.75 0*2 -0.75 1.299 0*4 1 0 1 0*2 1
+[the list scale(2) rotate(60deg) accumulated to translate(2px)]
+= 1 1.732 0*2 -1.732 1 0*4 1 0 2 0*2 1
+[between the lists translate(2px) and translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 1.5 0*4 1.5 0*4 1.5 0 1.5 1 1.5 1
+[the list translate3d(1px, 2px, 3px) scale3d(2, 2, 2) accumulated to translate(2px)]
+= 2 0*4 2 0*4 2 0 3 2 3 1
+[between the lists translate(2px) and skewX(20deg) translate(4px)]
+= 1 0*3 0.182 1 0*4 1 0 3 0*2 1  (chromium, firefox)
+= 1 0*3 0.176 1.001 0*4 1 0 3 0*2 1  (webkit)
+[the list skewX(20deg) translate(4px) accumulated to translate(2px)]
+= 1 0*3 0.364 1 0*4 1 0 6 0*2 1
+[between the lists translate(2px) and perspective(10px) rotateX(60deg)]
+= 1 0*4 0.866 0.5 -0.025 0 -0.5 0.866 -0.043 1 0*2 1
+[the list perspective(10px) rotateX(60deg) accumulated to translate(2px)]
+= 1 0*4 0.5 0.866 -0.087 0 -0.866 0.5 -0.05 2 0*2 1
+[between the lists translate(2px) and scale(0) translate(2px)]
+= 0*10 1 0*4 1  (chromium, firefox)
+= 0.25 0*4 0.25 0*4 1 0 1 0*2 1  (webkit)
+[the list scale(0) translate(2px) accumulated to translate(2px)]
+= 0*10 1 0*4 1  (chromium)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+= 0*10 1 0 2 0*2 1  (webkit)
+[between the lists translate(2px) and translate(1px) translate(2px) scale(2)]
+= 1.5 0*4 1.5 0*4 1 0 2.5 0*2 1
+[the list translate(1px) translate(2px) scale(2) accumulated to translate(2px)]
+= 2 0*4 2 0*4 1 0 5 0*2 1
+[between the lists rotate(30deg) scale(2) and translate(4px) scale(3)]
+= 2.415 0.647 0*2 -0.647 2.415 0*4 1 0 2 0*2 1
+[the list translate(4px) scale(3) accumulated to rotate(30deg) scale(2)]
+= 3.464 2 0*2 -2 3.464 0*4 1 0 4 0*2 1
+[between the lists rotate(30deg) scale(2) and translate(8px) rotate(90deg)]
+= 0.75 1.299 0*2 -1.299 0.75 0*4 1 0 4 0*2 1
+[the list translate(8px) rotate(90deg) accumulated to rotate(30deg) scale(2)]
+= -1 1.732 0*2 -1.732 -1 0*4 1 0 8 0*2 1
+[between the lists rotate(30deg) scale(2) and translate(2px)]
+= 1.449 0.388 0*2 -0.388 1.449 0*4 1 0 1 0*2 1
+[the list translate(2px) accumulated to rotate(30deg) scale(2)]
+= 1.732 1 0*2 -1 1.732 0*4 1 0 2 0*2 1
+[the list rotate(30deg) scale(2) accumulated to rotate(30deg) scale(2)]
+= 1.5 2.598 0*2 -2.598 1.5 0*4 1 0*4 1
+[between the lists rotate(30deg) scale(2) and scale(2) rotate(60deg)]
+= 1.414*2 0*2 -1.414 1.414 0*4 1 0*4 1
+[the list scale(2) rotate(60deg) accumulated to rotate(30deg) scale(2)]
+= 0 3 0*2 -3 0*5 1 0*4 1
+[between the lists rotate(30deg) scale(2) and translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 1.932 0.518 0*2 -0.518 1.932 0*4 1.5 0 0.5 1 1.5 1
+[the list translate3d(1px, 2px, 3px) scale3d(2, 2, 2) accumulated to rotate(30deg) scale(2)]
+= 2.598 1.5 0*2 -1.5 2.598 0*4 2 0 1 2 3 1
+[between the lists rotate(30deg) scale(2) and skewX(20deg) translate(4px)]
+= 1.449 0.388 0*2 -0.125 1.52 0*4 1 0 2 0*2 1  (chromium, firefox)
+= 1.515 0.377 0*2 -0.143 1.435 0*4 1 0 2 0*2 1  (webkit)
+[the list skewX(20deg) translate(4px) accumulated to rotate(30deg) scale(2)]
+= 1.732 1 0*2 -0.37 2.096 0*4 1 0 4 0*2 1  (chromium, firefox)
+= 2.074 0.94 0*2 -0.421 1.68 0*4 1 0 4 0*2 1  (webkit)
+[between the lists rotate(30deg) scale(2) and perspective(10px) rotateX(60deg)]
+= 1.445 0.387 0.106 -0.005 -0.387 1.241 0.748 -0.037 0.07 -0.499 0.864 -0.043 0*3 1
+[the list perspective(10px) rotateX(60deg) accumulated to rotate(30deg) scale(2)]
+= 1.732 1 0*2 -0.5 0.866 1.732 -0.173 0.433 -0.75 0.5 -0.05 0*3 1
+[between the lists rotate(30deg) scale(2) and scale(0) translate(2px)]
+= 0*10 1 0*4 1  (chromium, firefox)
+= 0.483 0.129 0*2 -0.129 0.483 0*4 1 0*4 1  (webkit)
+[the list scale(0) translate(2px) accumulated to rotate(30deg) scale(2)]
+= 0*10 1 0*4 1  (chromium, webkit)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+[between the lists rotate(30deg) scale(2) and translate(1px) translate(2px) scale(2)]
+= 1.932 0.518 0*2 -0.518 1.932 0*4 1 0 1.5 0*2 1
+[the list translate(1px) translate(2px) scale(2) accumulated to rotate(30deg) scale(2)]
+= 2.598 1.5 0*2 -1.5 2.598 0*4 1 0 3 0*2 1
+[between the lists scale(2) rotate(60deg) and translate(4px) scale(3)]
+= 2.165 1.25 0*2 -1.25 2.165 0*4 1 0 2 0*2 1
+[the list translate(4px) scale(3) accumulated to scale(2) rotate(60deg)]
+= 2 3.464 0*2 -3.464 2 0*4 1 0 4 0*2 1
+[between the lists scale(2) rotate(60deg) and translate(8px) rotate(90deg)]
+= 0.388 1.449 0*2 -1.449 0.388 0*4 1 0 4 0*2 1
+[the list translate(8px) rotate(90deg) accumulated to scale(2) rotate(60deg)]
+= -1.732 1 0*2 -1 -1.732 0*4 1 0 8 0*2 1
+[between the lists scale(2) rotate(60deg) and translate(2px)]
+= 1.299 0.75 0*2 -0.75 1.299 0*4 1 0 1 0*2 1
+[the list translate(2px) accumulated to scale(2) rotate(60deg)]
+= 1 1.732 0*2 -1.732 1 0*4 1 0 2 0*2 1
+[between the lists scale(2) rotate(60deg) and rotate(30deg) scale(2)]
+= 1.414*2 0*2 -1.414 1.414 0*4 1 0*4 1
+[the list rotate(30deg) scale(2) accumulated to scale(2) rotate(60deg)]
+= 0 3 0*2 -3 0*5 1 0*4 1
+[the list scale(2) rotate(60deg) accumulated to scale(2) rotate(60deg)]
+= -1.5 2.598 0*2 -2.598 -1.5 0*4 1 0*4 1
+[between the lists scale(2) rotate(60deg) and translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 1.732 1 0*2 -1 1.732 0*4 1.5 0 0.5 1 1.5 1
+[the list translate3d(1px, 2px, 3px) scale3d(2, 2, 2) accumulated to scale(2) rotate(60deg)]
+= 1.5 2.598 0*2 -2.598 1.5 0*4 2 0 1 2 3 1
+[between the lists scale(2) rotate(60deg) and skewX(20deg) translate(4px)]
+= 1.299 0.75 0*2 -0.514 1.436 0*4 1 0 2 0*2 1  (chromium, firefox)
+= 1.427 0.727 0*2 -0.539 1.287 0*4 1 0 2 0*2 1  (webkit)
+[the list skewX(20deg) translate(4px) accumulated to scale(2) rotate(60deg)]
+= 1 1.732 0*2 -1.368 1.63 0*4 1 0 4 0*2 1  (chromium, firefox)
+= 1.592 1.628 0*2 -1.435 0.97 0*4 1 0 4 0*2 1  (webkit)
+[between the lists scale(2) rotate(60deg) and perspective(10px) rotateX(60deg)]
+= 1.286 0.742 0.214 -0.011 -0.742 1.071 0.742 -0.037 0.143 -0.495 0.857 -0.043 0*3 1
+[the list perspective(10px) rotateX(60deg) accumulated to scale(2) rotate(60deg)]
+= 1 1.732 0*2 -0.866 0.5 1.732 -0.173 0.75 -0.433 0.5 -0.05 0*3 1
+[between the lists scale(2) rotate(60deg) and scale(0) translate(2px)]
+= 0.866 0.5 0*2 -0.5 0.866 0*4 1 0 1 0*2 1
+[the list scale(0) translate(2px) accumulated to scale(2) rotate(60deg)]
+= 0.5 0.866 0*2 -0.866 0.5 0*4 1 0 2 0*2 1
+[between the lists scale(2) rotate(60deg) and translate(1px) translate(2px) scale(2)]
+= 1.732 1 0*2 -1 1.732 0*4 1 0 1.5 0*2 1
+[the list translate(1px) translate(2px) scale(2) accumulated to scale(2) rotate(60deg)]
+= 1.5 2.598 0*2 -2.598 1.5 0*4 1 0 3 0*2 1
+[between the lists translate3d(1px, 2px, 3px) scale3d(2, 2, 2) and translate(4px) scale(3)]
+= 2.5 0*4 2.5 0*4 1.5 0 2.5 1 1.5 1
+[the list translate(4px) scale(3) accumulated to translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 4 0*4 4 0*4 2 0 5 2 3 1
+[between the lists translate3d(1px, 2px, 3px) scale3d(2, 2, 2) and translate(8px) rotate(90deg)]
+= 1.061*2 0*2 -1.061 1.061 0*4 1.5 0 4.5 1 1.5 1
+[the list translate(8px) rotate(90deg) accumulated to translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 0 2 0*2 -2 0*5 2 0 9 2 3 1
+[between the lists translate3d(1px, 2px, 3px) scale3d(2, 2, 2) and translate(2px)]
+= 1.5 0*4 1.5 0*4 1.5 0 1.5 1 1.5 1
+[the list translate(2px) accumulated to translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 2 0*4 2 0*4 2 0 3 2 3 1
+[between the lists translate3d(1px, 2px, 3px) scale3d(2, 2, 2) and rotate(30deg) scale(2)]
+= 1.932 0.518 0*2 -0.518 1.932 0*4 1.5 0 0.5 1 1.5 1
+[the list rotate(30deg) scale(2) accumulated to translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 2.598 1.5 0*2 -1.5 2.598 0*4 2 0 1 2 3 1
+[between the lists translate3d(1px, 2px, 3px) scale3d(2, 2, 2) and scale(2) rotate(60deg)]
+= 1.732 1 0*2 -1 1.732 0*4 1.5 0 0.5 1 1.5 1
+[the list scale(2) rotate(60deg) accumulated to translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 1.5 2.598 0*2 -2.598 1.5 0*4 2 0 1 2 3 1
+[the list translate3d(1px, 2px, 3px) scale3d(2, 2, 2) accumulated to translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 3 0*4 3 0*4 3 0 2 4 6 1
+[between the lists translate3d(1px, 2px, 3px) scale3d(2, 2, 2) and skewX(20deg) translate(4px)]
+= 1.5 0*3 0.273 1.5 0*4 1.5 0 2.5 1 1.5 1
+[the list skewX(20deg) translate(4px) accumulated to translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 2 0*3 0.728 2 0*4 2 0 5 2 3 1
+[between the lists translate3d(1px, 2px, 3px) scale3d(2, 2, 2) and perspective(10px) rotateX(60deg)]
+= 1.5 0*4 1.299 0.75 -0.037 0 -0.75 1.299 -0.065 0.5 1 1.5 0.925  (chromium, webkit)
+= 1.5 0*4 1.299 0.75 -0.038 0 -0.75 1.299 -0.065 0.5 1 1.5 0.925  (firefox)
+[the list perspective(10px) rotateX(60deg) accumulated to translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 2 0*4 1 1.732 -0.173 0 -1.732 1 -0.1 1 2 3 0.7  (chromium)
+= 2.857 0*4 1.429 2.474 -0.247 0 -2.474 1.429 -0.143 1.429 2.857 4.286 1  (firefox, webkit)
+[between the lists translate3d(1px, 2px, 3px) scale3d(2, 2, 2) and scale(0) translate(2px)]
+= 0*10 1 0*4 1
+[the list scale(0) translate(2px) accumulated to translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 0*10 1 0*4 1  (chromium, webkit)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+[between the lists translate3d(1px, 2px, 3px) scale3d(2, 2, 2) and translate(1px) translate(2px) scale(2)]
+= 2 0*4 2 0*4 1.5 0 2 1 1.5 1
+[the list translate(1px) translate(2px) scale(2) accumulated to translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 3 0*4 3 0*4 2 0 4 2 3 1
+[between the lists skewX(20deg) translate(4px) and translate(4px) scale(3)]
+= 2 0*3 0.364 2 0*4 1 0 4 0*2 1  (chromium, firefox)
+= 2 0*3 0.348 1.971 0*4 1 0 4 0*2 1  (webkit)
+[the list translate(4px) scale(3) accumulated to skewX(20deg) translate(4px)]
+= 3 0*3 1.092 3 0*4 1 0 8 0*2 1  (chromium, firefox)
+= 3 0*3 1.048 2.879 0*4 1 0 8 0*2 1  (webkit)
+[between the lists skewX(20deg) translate(4px) and translate(8px) rotate(90deg)]
+= 0.707*2 0*2 -0.578 0.836 0*4 1 0 6 0*2 1  (chromium, firefox)
+= 0.828 0.686 0*2 -0.605 0.708 0*4 1 0 6 0*2 1  (webkit)
+[the list translate(8px) rotate(90deg) accumulated to skewX(20deg) translate(4px)]
+= 0 1 0*2 -1 0.364 0*4 1 0 12 0*2 1  (chromium, firefox)
+= 0.342 0.94 0*2 -1.064 0*5 1 0 12 0*2 1  (webkit)
+[between the lists skewX(20deg) translate(4px) and translate(2px)]
+= 1 0*3 0.182 1 0*4 1 0 3 0*2 1  (chromium, firefox)
+= 1 0*3 0.176 1.001 0*4 1 0 3 0*2 1  (webkit)
+[the list translate(2px) accumulated to skewX(20deg) translate(4px)]
+= 1 0*3 0.364 1 0*4 1 0 6 0*2 1
+[between the lists skewX(20deg) translate(4px) and rotate(30deg) scale(2)]
+= 1.449 0.388 0*2 -0.125 1.52 0*4 1 0 2 0*2 1  (chromium, firefox)
+= 1.515 0.377 0*2 -0.143 1.435 0*4 1 0 2 0*2 1  (webkit)
+[the list rotate(30deg) scale(2) accumulated to skewX(20deg) translate(4px)]
+= 1.732 1 0*2 -0.37 2.096 0*4 1 0 4 0*2 1  (chromium, firefox)
+= 2.074 0.94 0*2 -0.421 1.68 0*4 1 0 4 0*2 1  (webkit)
+[between the lists skewX(20deg) translate(4px) and scale(2) rotate(60deg)]
+= 1.299 0.75 0*2 -0.514 1.436 0*4 1 0 2 0*2 1  (chromium, firefox)
+= 1.427 0.727 0*2 -0.539 1.287 0*4 1 0 2 0*2 1  (webkit)
+[the list scale(2) rotate(60deg) accumulated to skewX(20deg) translate(4px)]
+= 1 1.732 0*2 -1.368 1.63 0*4 1 0 4 0*2 1  (chromium, firefox)
+= 1.592 1.628 0*2 -1.435 0.97 0*4 1 0 4 0*2 1  (webkit)
+[between the lists skewX(20deg) translate(4px) and translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 1.5 0*3 0.273 1.5 0*4 1.5 0 2.5 1 1.5 1
+[the list translate3d(1px, 2px, 3px) scale3d(2, 2, 2) accumulated to skewX(20deg) translate(4px)]
+= 2 0*3 0.728 2 0*4 2 0 5 2 3 1
+[the list skewX(20deg) translate(4px) accumulated to skewX(20deg) translate(4px)]
+= 1 0*3 0.839 1 0*4 1 0 8 0*2 1
+[between the lists skewX(20deg) translate(4px) and perspective(10px) rotateX(60deg)]
+= 1 0*3 0.182 0.866 0.5 -0.025 0 -0.5 0.866 -0.043 2 0*2 1
+[the list perspective(10px) rotateX(60deg) accumulated to skewX(20deg) translate(4px)]
+= 1 0*3 0.364 0.5 0.866 -0.087 0 -0.866 0.5 -0.05 4 0*2 1
+[between the lists skewX(20deg) translate(4px) and scale(0) translate(2px)]
+= 0*10 1 0*4 1  (chromium, firefox)
+= 0.25 0*3 0.091 0.25 0*4 1 0 2 0*2 1  (webkit)
+[the list scale(0) translate(2px) accumulated to skewX(20deg) translate(4px)]
+= 0*10 1 0*4 1  (chromium)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+= 0*4 0.022 -0.004 0*4 1 0 4 0*2 1  (webkit)
+[between the lists skewX(20deg) translate(4px) and translate(1px) translate(2px) scale(2)]
+= 1.5 0*3 0.273 1.5 0*4 1 0 3.5 0*2 1  (chromium, firefox)
+= 1.5 0*3 0.262 1.486 0*4 1 0 3.5 0*2 1  (webkit)
+[the list translate(1px) translate(2px) scale(2) accumulated to skewX(20deg) translate(4px)]
+= 2 0*3 0.728 2 0*4 1 0 7 0*2 1  (chromium, firefox)
+= 2 0*3 0.706 1.94 0*4 1 0 7 0*2 1  (webkit)
+[between the lists perspective(10px) rotateX(60deg) and translate(4px) scale(3)]
+= 2 0*4 1.732 1 -0.05 0 -0.5 0.866 -0.043 2 0*2 1
+[the list translate(4px) scale(3) accumulated to perspective(10px) rotateX(60deg)]
+= 3 0*4 1.5 2.598 -0.26 0 -0.866 0.5 -0.05 4 0*2 1
+[between the lists perspective(10px) rotateX(60deg) and translate(8px) rotate(90deg)]
+= 0.69*2 0.219 -0.011 -0.69 0.535 0.488 -0.024 0.219 -0.488 0.845 -0.042 4 0*2 1
+[the list translate(8px) rotate(90deg) accumulated to perspective(10px) rotateX(60deg)]
+= 0 0.5 0.866 -0.087 -1 0*4 -0.866 0.5 -0.05 8 0*2 1
+[between the lists perspective(10px) rotateX(60deg) and translate(2px)]
+= 1 0*4 0.866 0.5 -0.025 0 -0.5 0.866 -0.043 1 0*2 1
+[the list translate(2px) accumulated to perspective(10px) rotateX(60deg)]
+= 1 0*4 0.5 0.866 -0.087 0 -0.866 0.5 -0.05 2 0*2 1
+[between the lists perspective(10px) rotateX(60deg) and rotate(30deg) scale(2)]
+= 1.445 0.387 0.106 -0.005 -0.387 1.241 0.748 -0.037 0.07 -0.499 0.864 -0.043 0*3 1
+[the list rotate(30deg) scale(2) accumulated to perspective(10px) rotateX(60deg)]
+= 1.732 0.5 0.866 -0.087 -1 0.866 1.5 -0.15 0 -0.866 0.5 -0.05 0*3 1
+[between the lists perspective(10px) rotateX(60deg) and scale(2) rotate(60deg)]
+= 1.286 0.742 0.214 -0.011 -0.742 1.071 0.742 -0.037 0.143 -0.495 0.857 -0.043 0*3 1
+[the list scale(2) rotate(60deg) accumulated to perspective(10px) rotateX(60deg)]
+= 1 0.866 1.5 -0.15 -1.732 0.5 0.866 -0.087 0 -0.866 0.5 -0.05 0*3 1
+[between the lists perspective(10px) rotateX(60deg) and translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 1.5 0*4 1.299 0.75 -0.037 0 -0.75 1.299 -0.065 0.5 1 1.5 0.925  (chromium, webkit)
+= 1.5 0*4 1.299 0.75 -0.038 0 -0.75 1.299 -0.065 0.5 1 1.5 0.925  (firefox)
+[the list translate3d(1px, 2px, 3px) scale3d(2, 2, 2) accumulated to perspective(10px) rotateX(60deg)]
+= 2 0*4 1 1.732 -0.173 0 -1.732 1 -0.1 1 2 3 0.7  (chromium)
+= 2.857 0*4 1.429 2.474 -0.247 0 -2.474 1.429 -0.143 1.429 2.857 4.286 1  (firefox, webkit)
+[between the lists perspective(10px) rotateX(60deg) and skewX(20deg) translate(4px)]
+= 1 0*3 0.182 0.866 0.5 -0.025 0 -0.5 0.866 -0.043 2 0*2 1
+[the list skewX(20deg) translate(4px) accumulated to perspective(10px) rotateX(60deg)]
+= 1 0*3 0.364 0.5 0.866 -0.087 0 -0.866 0.5 -0.05 4 0*2 1
+[the list perspective(10px) rotateX(60deg) accumulated to perspective(10px) rotateX(60deg)]
+= 1 0*4 -0.5 0.866 -0.173 0 -0.866 -0.5 0.1 0*3 1
+[between the lists perspective(10px) rotateX(60deg) and scale(0) translate(2px)]
+= 0*10 1 0*4 1
+[the list scale(0) translate(2px) accumulated to perspective(10px) rotateX(60deg)]
+= 0*10 1 0*4 1  (chromium, webkit)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+[between the lists perspective(10px) rotateX(60deg) and translate(1px) translate(2px) scale(2)]
+= 1.5 0*4 1.299 0.75 -0.037 0 -0.5 0.866 -0.043 1.5 0*2 1  (chromium, webkit)
+= 1.5 0*4 1.299 0.75 -0.038 0 -0.5 0.866 -0.043 1.5 0*2 1  (firefox)
+[the list translate(1px) translate(2px) scale(2) accumulated to perspective(10px) rotateX(60deg)]
+= 2 0*4 1 1.732 -0.173 0 -0.866 0.5 -0.05 3 0*2 1
+[between the lists scale(0) translate(2px) and translate(4px) scale(3)]
+= 3 0*4 3 0*4 1 0 4 0*2 1  (chromium, firefox)
+= 0.75 0*4 0.75 0*4 1 0 2 0*2 1  (webkit)
+[the list translate(4px) scale(3) accumulated to scale(0) translate(2px)]
+= 3 0*4 3 0*4 1 0 4 0*2 1  (chromium)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+= 0*10 1 0 4 0*2 1  (webkit)
+[between the lists scale(0) translate(2px) and translate(8px) rotate(90deg)]
+= 0 1 0*2 -1 0*5 1 0 8 0*2 1  (chromium, firefox)
+= 0.177*2 0*2 -0.177 0.177 0*4 1 0 4 0*2 1  (webkit)
+[the list translate(8px) rotate(90deg) accumulated to scale(0) translate(2px)]
+= 0 1 0*2 -1 0*5 1 0 8 0*2 1  (chromium)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+= 0*10 1 0 8 0*2 1  (webkit)
+[between the lists scale(0) translate(2px) and translate(2px)]
+= 1 0*4 1 0*4 1 0 2 0*2 1  (chromium, firefox)
+= 0.25 0*4 0.25 0*4 1 0 1 0*2 1  (webkit)
+[the list translate(2px) accumulated to scale(0) translate(2px)]
+= 1 0*4 1 0*4 1 0 2 0*2 1  (chromium)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+= 0*10 1 0 2 0*2 1  (webkit)
+[between the lists scale(0) translate(2px) and rotate(30deg) scale(2)]
+= 1.732 1 0*2 -1 1.732 0*4 1 0*4 1  (chromium, firefox)
+= 0.483 0.129 0*2 -0.129 0.483 0*4 1 0*4 1  (webkit)
+[the list rotate(30deg) scale(2) accumulated to scale(0) translate(2px)]
+= 1.732 1 0*2 -1 1.732 0*4 1 0*4 1  (chromium)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+= 0*10 1 0*4 1  (webkit)
+[between the lists scale(0) translate(2px) and scale(2) rotate(60deg)]
+= 0.866 0.5 0*2 -0.5 0.866 0*4 1 0 1 0*2 1
+[the list scale(2) rotate(60deg) accumulated to scale(0) translate(2px)]
+= 0.5 0.866 0*2 -0.866 0.5 0*4 1 0 2 0*2 1
+[between the lists scale(0) translate(2px) and translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 2 0*4 2 0*4 2 0 1 2 3 1
+[the list translate3d(1px, 2px, 3px) scale3d(2, 2, 2) accumulated to scale(0) translate(2px)]
+= 2 0*4 2 0*4 2 0 1 2 3 1  (chromium, webkit)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+[between the lists scale(0) translate(2px) and skewX(20deg) translate(4px)]
+= 1 0*3 0.364 1 0*4 1 0 4 0*2 1  (chromium, firefox)
+= 0.25 0*3 0.091 0.25 0*4 1 0 2 0*2 1  (webkit)
+[the list skewX(20deg) translate(4px) accumulated to scale(0) translate(2px)]
+= 1 0*3 0.364 1 0*4 1 0 4 0*2 1  (chromium)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+= 0*4 0.022 -0.004 0*4 1 0 4 0*2 1  (webkit)
+[between the lists scale(0) translate(2px) and perspective(10px) rotateX(60deg)]
+= 1 0*4 0.5 0.866 -0.087 0 -0.866 0.5 -0.05 0*3 1
+[the list perspective(10px) rotateX(60deg) accumulated to scale(0) translate(2px)]
+= 1 0*4 0.5 0.866 -0.087 0 -0.866 0.5 -0.05 0*3 1  (chromium, webkit)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+[the list scale(0) translate(2px) accumulated to scale(0) translate(2px)]
+= -1 0*4 -1 0*4 1 0 -4 0*2 1
+[between the lists scale(0) translate(2px) and translate(1px) translate(2px) scale(2)]
+= 2 0*4 2 0*4 1 0 3 0*2 1  (chromium, firefox)
+= 0.5 0*4 0.5 0*4 1 0 1.5 0*2 1  (webkit)
+[the list translate(1px) translate(2px) scale(2) accumulated to scale(0) translate(2px)]
+= 2 0*4 2 0*4 1 0 3 0*2 1  (chromium)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+= 0*10 1 0 3 0*2 1  (webkit)
+[between the lists translate(1px) translate(2px) scale(2) and translate(4px) scale(3)]
+= 2.5 0*4 2.5 0*4 1 0 3.5 0*2 1
+[the list translate(4px) scale(3) accumulated to translate(1px) translate(2px) scale(2)]
+= 4 0*4 4 0*4 1 0 7 0*2 1
+[between the lists translate(1px) translate(2px) scale(2) and translate(8px) rotate(90deg)]
+= 1.061*2 0*2 -1.061 1.061 0*4 1 0 5.5 0*2 1
+[the list translate(8px) rotate(90deg) accumulated to translate(1px) translate(2px) scale(2)]
+= 0 2 0*2 -2 0*5 1 0 11 0*2 1
+[between the lists translate(1px) translate(2px) scale(2) and translate(2px)]
+= 1.5 0*4 1.5 0*4 1 0 2.5 0*2 1
+[the list translate(2px) accumulated to translate(1px) translate(2px) scale(2)]
+= 2 0*4 2 0*4 1 0 5 0*2 1
+[between the lists translate(1px) translate(2px) scale(2) and rotate(30deg) scale(2)]
+= 1.932 0.518 0*2 -0.518 1.932 0*4 1 0 1.5 0*2 1
+[the list rotate(30deg) scale(2) accumulated to translate(1px) translate(2px) scale(2)]
+= 2.598 1.5 0*2 -1.5 2.598 0*4 1 0 3 0*2 1
+[between the lists translate(1px) translate(2px) scale(2) and scale(2) rotate(60deg)]
+= 1.732 1 0*2 -1 1.732 0*4 1 0 1.5 0*2 1
+[the list scale(2) rotate(60deg) accumulated to translate(1px) translate(2px) scale(2)]
+= 1.5 2.598 0*2 -2.598 1.5 0*4 1 0 3 0*2 1
+[between the lists translate(1px) translate(2px) scale(2) and translate3d(1px, 2px, 3px) scale3d(2, 2, 2)]
+= 2 0*4 2 0*4 1.5 0 2 1 1.5 1
+[the list translate3d(1px, 2px, 3px) scale3d(2, 2, 2) accumulated to translate(1px) translate(2px) scale(2)]
+= 3 0*4 3 0*4 2 0 4 2 3 1
+[between the lists translate(1px) translate(2px) scale(2) and skewX(20deg) translate(4px)]
+= 1.5 0*3 0.273 1.5 0*4 1 0 3.5 0*2 1  (chromium, firefox)
+= 1.5 0*3 0.262 1.486 0*4 1 0 3.5 0*2 1  (webkit)
+[the list skewX(20deg) translate(4px) accumulated to translate(1px) translate(2px) scale(2)]
+= 2 0*3 0.728 2 0*4 1 0 7 0*2 1  (chromium, firefox)
+= 2 0*3 0.706 1.94 0*4 1 0 7 0*2 1  (webkit)
+[between the lists translate(1px) translate(2px) scale(2) and perspective(10px) rotateX(60deg)]
+= 1.5 0*4 1.299 0.75 -0.037 0 -0.5 0.866 -0.043 1.5 0*2 1  (chromium, webkit)
+= 1.5 0*4 1.299 0.75 -0.038 0 -0.5 0.866 -0.043 1.5 0*2 1  (firefox)
+[the list perspective(10px) rotateX(60deg) accumulated to translate(1px) translate(2px) scale(2)]
+= 2 0*4 1 1.732 -0.173 0 -0.866 0.5 -0.05 3 0*2 1
+[between the lists translate(1px) translate(2px) scale(2) and scale(0) translate(2px)]
+= 0*10 1 0*4 1  (chromium, firefox)
+= 0.5 0*4 0.5 0*4 1 0 1.5 0*2 1  (webkit)
+[the list scale(0) translate(2px) accumulated to translate(1px) translate(2px) scale(2)]
+= 0*10 1 0*4 1  (chromium)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+= 0*10 1 0 3 0*2 1  (webkit)
+[the list translate(1px) translate(2px) scale(2) accumulated to translate(1px) translate(2px) scale(2)]
+= 3 0*4 3 0*4 1 0 6 0*2 1
+[scale(2) added to translate(4px)]
+= 2 0*4 2 0*4 1 0 4 0*2 1
+[translate(4px) added to scale(2)]
+= 2 0*4 2 0*4 1 0 8 0*2 1
+[scale(3) added to none]
+= 3 0*4 3 0*4 1 0*4 1
+[none added to rotate(90deg)]
+= 0 1 0*2 -1 0*5 1 0*4 1
+[rotateX(60deg) added to matrix(2, 0, 0, 2, 1, 0)]
+= 2 0*4 1 0.866 0*2 -1.732 0.5 0 1 0*2 1
+[matrix(1, 0, 0, 1, 0, 0) to matrix(-1, 0, 0, -1, 0, 0) at 0]
+= 1 0*4 1 0*4 1 0*4 1
+[matrix(1, 0, 0, 1, 0, 0) to matrix(-1, 0, 0, -1, 0, 0) at 0.01]
+= 1 0.031 0*2 -0.031 1 0*4 1 0*4 1  (chromium, firefox)
+= 1 -0.031 0*2 0.031 1 0*4 1 0*4 1  (webkit)
+[matrix(1, 0, 0, 1, 0, 0) to matrix(-1, 0, 0, -1, 0, 0) at 0.25]
+= 0.707*2 0*2 -0.707 0.707 0*4 1 0*4 1  (chromium, firefox)
+= 0.707 -0.707 0*2 0.707*2 0*4 1 0*4 1  (webkit)
+[matrix(1, 0, 0, 1, 0, 0) to matrix(-1, 0, 0, -1, 0, 0) at 0.49]
+= 0.031 1 0*2 -1 0.031 0*4 1 0*4 1  (chromium, firefox)
+= 0.031 -1 0*2 1 0.031 0*4 1 0*4 1  (webkit)
+[matrix(1, 0, 0, 1, 0, 0) to matrix(-1, 0, 0, -1, 0, 0) at 0.75]
+= -0.707 0.707 0*2 -0.707*2 0*4 1 0*4 1  (chromium, firefox)
+= -0.707*2 0*2 0.707 -0.707 0*4 1 0*4 1  (webkit)
+[matrix(1, 0, 0, 1, 0, 0) to matrix(-1, 0, 0, -1, 0, 0) at 0.99]
+= -1 0.031 0*2 -0.031 -1 0*4 1 0*4 1  (chromium, firefox)
+= -1 -0.031 0*2 0.031 -1 0*4 1 0*4 1  (webkit)
+[matrix(1, 0, 0, 1, 0, 0) to matrix(-1, 0, 0, -1, 0, 0) at 1]
+= -1 0*4 -1 0*4 1 0*4 1
+[matrix(1, 2, 3, 4, 5, 6) to matrix(2, 0, 1, 1, 0, 0) at 0]
+= 1 2 0*2 3 4 0*4 1 0 5 6 0 1
+[matrix(1, 2, 3, 4, 5, 6) to matrix(2, 0, 1, 1, 0, 0) at 0.01]
+= 0.941 1.982 0*2 2.896 4.012 0*4 1 0 4.95 5.94 0 1  (chromium, firefox)
+= 0.968 1.921 0*2 3.023 4.005 0*4 1 0 4.95 5.94 0 1  (webkit)
+[matrix(1, 2, 3, 4, 5, 6) to matrix(2, 0, 1, 1, 0, 0) at 0.25]
+= -0.053 1.176 0*2 0.76 3.606 0*4 1 0 3.75 4.5 0 1  (chromium, firefox)
+= 0.282 0.554 0*2 3.341 3.524 0*4 1 0 3.75 4.5 0 1  (webkit)
+[matrix(1, 2, 3, 4, 5, 6) to matrix(2, 0, 1, 1, 0, 0) at 0.49]
+= -0.082 0.138 0*2 -0.299 2.367 0*4 1 0 2.55 3.06 0 1  (chromium, firefox)
+= -0.013 0.033 0*2 3.1 2.532 0*4 1 0 2.55 3.06 0 1  (webkit)
+[matrix(1, 2, 3, 4, 5, 6) to matrix(2, 0, 1, 1, 0, 0) at 0.75]
+= 0.822 -0.458 0*2 -0.057 1.147 0*4 1 0 1.25 1.5 0 1  (chromium, firefox)
+= 0.51 -0.064 0*2 2.188 1.607 0*4 1 0 1.25 1.5 0 1  (webkit)
+[matrix(1, 2, 3, 4, 5, 6) to matrix(2, 0, 1, 1, 0, 0) at 0.99]
+= 1.957 -0.04 0*2 0.954 0.98 0*4 1 0 0.05 0.06 0 1  (chromium, firefox)
+= 1.924 -0.006 0*2 1.046 1.022 0*4 1 0 0.05 0.06 0 1  (webkit)
+[matrix(1, 2, 3, 4, 5, 6) to matrix(2, 0, 1, 1, 0, 0) at 1]
+= 2 0*3 1*2 0*4 1 0*4 1
+[matrix(-1, 0, 0, 1, 0, 0) to matrix(1, 0, 0, -1, 0, 0) at 0]
+= -1 0*4 1 0*4 1 0*4 1
+[matrix(-1, 0, 0, 1, 0, 0) to matrix(1, 0, 0, -1, 0, 0) at 0.01]
+= -0.98 0*4 0.98 0*4 1 0*4 1  (chromium)
+= -1 0.031 0*2 0.031 1 0*4 1 0*4 1  (firefox)
+= -1 -0.031 0*2 -0.031 1 0*4 1 0*4 1  (webkit)
+[matrix(-1, 0, 0, 1, 0, 0) to matrix(1, 0, 0, -1, 0, 0) at 0.25]
+= -0.5 0*4 0.5 0*4 1 0*4 1  (chromium)
+= -0.707 0.707 0*2 0.707*2 0*4 1 0*4 1  (firefox)
+= -0.707*2 0*2 -0.707 0.707 0*4 1 0*4 1  (webkit)
+[matrix(-1, 0, 0, 1, 0, 0) to matrix(1, 0, 0, -1, 0, 0) at 0.49]
+= -0.02 0*4 0.02 0*4 1 0*4 1  (chromium)
+= -0.031 1 0*2 1 0.031 0*4 1 0*4 1  (firefox)
+= -0.031 -1 0*2 -1 0.031 0*4 1 0*4 1  (webkit)
+[matrix(-1, 0, 0, 1, 0, 0) to matrix(1, 0, 0, -1, 0, 0) at 0.75]
+= 0.5 0*4 -0.5 0*4 1 0*4 1  (chromium)
+= 0.707*2 0*2 0.707 -0.707 0*4 1 0*4 1  (firefox)
+= 0.707 -0.707 0*2 -0.707*2 0*4 1 0*4 1  (webkit)
+[matrix(-1, 0, 0, 1, 0, 0) to matrix(1, 0, 0, -1, 0, 0) at 0.99]
+= 0.98 0*4 -0.98 0*4 1 0*4 1  (chromium)
+= 1 0.031 0*2 0.031 -1 0*4 1 0*4 1  (firefox)
+= 1 -0.031 0*2 -0.031 -1 0*4 1 0*4 1  (webkit)
+[matrix(-1, 0, 0, 1, 0, 0) to matrix(1, 0, 0, -1, 0, 0) at 1]
+= 1 0*4 -1 0*4 1 0*4 1
+[rotateX(90deg) to rotateY(90deg) at 0]
+= 1 0*5 1 0*2 -1 0*5 1
+[rotateX(90deg) to rotateY(90deg) at 0.01]
+= 1 0.012 -0.012 0 0.012*2 1 0 0.012 -1 0.012 0*4 1
+[rotateX(90deg) to rotateY(90deg) at 0.25]
+= 0.911 0.244 -0.333 0 0.244 0.333 0.911 0 0.333 -0.911 0.244 0*4 1
+[rotateX(90deg) to rotateY(90deg) at 0.49]
+= 0.679 0.333 -0.655 0 0.333 0.655 0.679 0 0.655 -0.679 0.333 0*4 1
+[rotateX(90deg) to rotateY(90deg) at 0.75]
+= 0.333 0.244 -0.911 0 0.244 0.911 0.333 0 0.911 -0.333 0.244 0*4 1
+[rotateX(90deg) to rotateY(90deg) at 0.99]
+= 0.012*2 -1 0 0.012 1 0.012 0 1 -0.012 0.012 0*4 1
+[rotateX(90deg) to rotateY(90deg) at 1]
+= 0*2 -1 0*2 1 0*2 1 0*6 1
+[scale(1) to scale(-1) at 0]
+= 1 0*4 1 0*4 1 0*4 1
+[scale(1) to scale(-1) at 0.01]
+= 0.98 0*4 0.98 0*4 1 0*4 1
+[scale(1) to scale(-1) at 0.25]
+= 0.5 0*4 0.5 0*4 1 0*4 1
+[scale(1) to scale(-1) at 0.49]
+= 0.02 0*4 0.02 0*4 1 0*4 1
+[scale(1) to scale(-1) at 0.75]
+= -0.5 0*4 -0.5 0*4 1 0*4 1
+[scale(1) to scale(-1) at 0.99]
+= -0.98 0*4 -0.98 0*4 1 0*4 1
+[scale(1) to scale(-1) at 1]
+= -1 0*4 -1 0*4 1 0*4 1
+[matrix(0, 0, 0, 0, 0, 0) to matrix(2, 0, 0, 2, 0, 0) at 0]
+= 0*10 1 0*4 1
+[matrix(0, 0, 0, 0, 0, 0) to matrix(2, 0, 0, 2, 0, 0) at 0.01]
+= 0*10 1 0*4 1
+[matrix(0, 0, 0, 0, 0, 0) to matrix(2, 0, 0, 2, 0, 0) at 0.25]
+= 0*10 1 0*4 1
+[matrix(0, 0, 0, 0, 0, 0) to matrix(2, 0, 0, 2, 0, 0) at 0.49]
+= 0*10 1 0*4 1
+[matrix(0, 0, 0, 0, 0, 0) to matrix(2, 0, 0, 2, 0, 0) at 0.75]
+= 2 0*4 2 0*4 1 0*4 1
+[matrix(0, 0, 0, 0, 0, 0) to matrix(2, 0, 0, 2, 0, 0) at 0.99]
+= 2 0*4 2 0*4 1 0*4 1
+[matrix(0, 0, 0, 0, 0, 0) to matrix(2, 0, 0, 2, 0, 0) at 1]
+= 2 0*4 2 0*4 1 0*4 1
+[translate(0px) scale(0) to rotate(90deg) at 0]
+= 0*10 1 0*4 1
+[translate(0px) scale(0) to rotate(90deg) at 0.01]
+= 0*10 1 0*4 1
+[translate(0px) scale(0) to rotate(90deg) at 0.25]
+= 0*10 1 0*4 1  (chromium, firefox)
+= 0.058 0.024 0*2 -0.024 0.058 0*4 1 0*4 1  (webkit)
+[translate(0px) scale(0) to rotate(90deg) at 0.49]
+= 0*10 1 0*4 1  (chromium, firefox)
+= 0.172 0.167 0*2 -0.167 0.172 0*4 1 0*4 1  (webkit)
+[translate(0px) scale(0) to rotate(90deg) at 0.75]
+= 0 1 0*2 -1 0*5 1 0*4 1  (chromium, firefox)
+= 0.215 0.52 0*2 -0.52 0.215 0*4 1 0*4 1  (webkit)
+[translate(0px) scale(0) to rotate(90deg) at 0.99]
+= 0 1 0*2 -1 0*5 1 0*4 1  (chromium, firefox)
+= 0.015 0.98 0*2 -0.98 0.015 0*4 1 0*4 1  (webkit)
+[translate(0px) scale(0) to rotate(90deg) at 1]
+= 0 1 0*2 -1 0*5 1 0*4 1
+[animate from="translate(0)" to="translate(4)" over a translation at 0 1]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 0*2 / 1 0*2 1 2 0  (webkit)
+[animate from="translate(0)" to="translate(4) scale(2)" over a translation at 1]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 2 0*2 2 4 0  (webkit)
+[animate from="translate(0) scale(1)" to="translate(4) scale(3)" over a translation at 1]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 2 0  (webkit)
+[animate values="rotate(0);rotate(90);rotate(0)" over a translation at 0.5 1 1.5]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 0.7071*2 -0.7071 0.7071 0*2 / 0 1 -1 0*3 / 0.7071*2 -0.7071 0.7071 0*2  (webkit)
+[animate by="translate(4)" over a translation at 0 1]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1*2 0 / 1 0*2 1 3 0  (webkit)
+[animate by="scale(2)" over a translation at 0 1]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 0*4 1 0 / 1 0*2 1*2 0  (webkit)
+[animate by="scale(2)" over “scale(3)” at 0 1]
+= 3 0*2 3 0*2 / 3 0*2 3 0*2  (chromium, firefox)
+= 0*6 / 3 0*2 3 0*2  (webkit)
+[animate to="translate(5)" over a translation at 0 1]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 0*2 / 1 0*2 1 2.5 0  (webkit)
+[animate to="translate(5)" over “” at 0 1]
+= 1 0*2 1 0*2 / 1 0*2 1 0*2  (chromium, firefox)
+= 1 0*2 1 0*2 / 1 0*2 1 2.5 0  (webkit)
+[animate from="translate(1) scale(2)" by="translate(2) scale(3)" over a translation at 0 1]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1*2 0 / 1 0*2 1 2 0  (webkit)
+[animate additive="sum" from="translate(0)" to="translate(4)" over a translation at 1]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 3 0  (webkit)
+[animate additive="sum" from="scale(1)" to="scale(3)" over “scale(2)” at 1]
+= 2 0*2 2 0*2  (chromium, firefox)
+= 4 0*2 4 0*2  (webkit)
+[animate accumulate="sum" repeatCount="3" from="scale(1)" to="scale(3)" over a translation at 1 3 5]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 2 0*2 2 0*2 / 5 0*2 5 0*2 / 8 0*2 8 0*2  (webkit)
+[animate accumulate="sum" repeatCount="3" from="translate(0) scale(1)" to="translate(4) scale(2)" over a translation at 1 3]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 2 0 / 1 0*2 1 6 0  (webkit)
+[animate accumulate="sum" repeatCount="3" from="rotate(0)" to="rotate(90)" over a translation at 1 3]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 0.7071*2 -0.7071 0.7071 0*2 / -0.7071 0.7071 -0.7071*2 0*2  (webkit)
+[animate accumulate="sum" repeatCount="3" from="rotate(0 1 1)" to="rotate(90 1 1)" over a translation at 1 3]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 0.7071*2 -0.7071 0.7071 1 -0.4142 / -0.7071 0.7071 -0.7071*2 4.8284 2  (webkit)
+[animate from="translate(2)" to="scale(3)" over a translation at 1]
+= 1 0*2 1*2 0
+[animate from="" to="translate(4)" over a translation at 1]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 2 0  (webkit)
+[animate from="none" to="translate(4)" over a translation at 1]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 2 0  (webkit)
+[animate from="rotate(0)" to="rotate(90 1 1)" over a translation at 1]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 0.7071*2 -0.7071 0.7071 0.5 -0.2071  (webkit)
+[animate from="matrix(1 0 0 1 0 0)" to="matrix(0 1 -1 0 4 0)" over a translation at 1]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 0*2  (webkit)
+[animate from="skewX(0)" to="skewX(45)" over a translation at 1]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 1 0 0.4142 1 0*2  (webkit)
+[animate from="translate(1,2)" to="translate(3)" over a translation at 1]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 2 1  (webkit)
+[animate from="translate(0px)" to="translate(4px)" over a translation at 1]
+= 1 0*2 1*2 0
+[animate from="translateX(0)" to="translateX(4)" over a translation at 1]
+= 1 0*2 1*2 0
+[animate calcMode="discrete" values="translate(0);translate(4)" over a translation at 0.5 1.5]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 0*2 / 1 0*2 1 4 0  (webkit)
+[animate calcMode="paced" values="translate(0);translate(1);translate(4)" over a translation at 1]
+= 1 0*2 1*2 0
+[animate calcMode="spline" keySplines="0 0 1 1" keyTimes="0;1" values="translate(0);translate(4)" over a translation at 1]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 2 0  (webkit)
+[animate keyTimes="0;0.25;1" values="translate(0);translate(4);translate(8)" over a translation at 0.5 1]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 4 0 / 1 0*2 1 5.3333 0  (webkit)
+[animate values="scale(2)" over a translation at 1]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 2 0*2 2 0*2  (webkit)
+[animate from="translate(0)" to="translate(4)" over a translation at 3]
+= 1 0*2 1*2 0
+[animate fill="freeze" from="translate(0)" to="translate(4)" over a translation at 3]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 4 0  (webkit)
+[set to="translate(4) scale(2)"]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 4 0 / 1 0*2 1*2 0  (webkit)
+[set to="translate(4)" additive="sum"]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 4 0 / 1 0*2 1*2 0  (webkit)
+[set to=""]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0
+[set to="none"]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0
+[set to="nonsense"]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0
+[animateTransform above an animate]
+= 1 0*2 1 2 0  (chromium, firefox)
+= 2 0*2 2*2 0  (webkit)
+[an animate above an animateTransform]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 2 0*2 2 1 0  (webkit)
+[there and back: matrix(1, 2, 3, 4, 5, 6) to matrix(2, 0, 1, 1, 7, 8) at 0]
+= 1 2 0*2 3 4 0*4 1 0 5 6 0 1
+[there and back: matrix(1, 2, 3, 4, 5, 6) to matrix(2, 0, 1, 1, 7, 8) at 0.0001]
+= 0.999 2 0*2 2.999 4 0*4 1 0 5 6 0 1  (chromium, firefox)
+= 1 1.999 0*2 3 4 0*4 1 0 5 6 0 1  (webkit)
+[there and back: matrix(1, 2, 3, 4, 5, 6) to matrix(2, 0, 1, 1, 7, 8) at 0.5]
+= -0.062 0.1 0*2 -0.315 2.311 0*4 1 0 6 7 0 1  (chromium, firefox)
+= -0.012 0.023 0*2 3.076 2.491 0*4 1 0 6 7 0 1  (webkit)
+[there and back: matrix(1, 2, 3, 4, 5, 6) to matrix(2, 0, 1, 1, 7, 8) at 0.9999]
+= 2 0*3 1*2 0*4 1 0 7 8 0 1  (chromium, firefox)
+= 1.999 0*3 1*2 0*4 1 0 7 8 0 1  (webkit)
+[there and back: matrix(1, 2, 3, 4, 5, 6) to matrix(2, 0, 1, 1, 7, 8) at 1]
+= 2 0*3 1*2 0*4 1 0 7 8 0 1
+[there and back: matrix(1, 0, 1, 1, 10, 0) to matrix(1, 0, 0, 1, 0, 0) at 0]
+= 1 0*3 1*2 0*4 1 0 10 0*2 1
+[there and back: matrix(1, 0, 1, 1, 10, 0) to matrix(1, 0, 0, 1, 0, 0) at 0.0001]
+= 1 0*3 1*2 0*4 1 0 9.999 0*2 1
+[there and back: matrix(1, 0, 1, 1, 10, 0) to matrix(1, 0, 0, 1, 0, 0) at 0.5]
+= 1 0*3 0.5 1 0*4 1 0 5 0*2 1  (chromium, firefox)
+= 1 0*3 0.427 1.03 0*4 1 0 5 0*2 1  (webkit)
+[there and back: matrix(1, 0, 1, 1, 10, 0) to matrix(1, 0, 0, 1, 0, 0) at 0.9999]
+= 1 0*4 1 0*4 1 0 0.001 0*2 1
+[there and back: matrix(1, 0, 1, 1, 10, 0) to matrix(1, 0, 0, 1, 0, 0) at 1]
+= 1 0*4 1 0*4 1 0*4 1
+[there and back: matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 3, 4, 5, 1) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 0]
+= 0 1 0*2 -1 0*5 1 0 3 4 5 1
+[there and back: matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 3, 4, 5, 1) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 0.0001]
+= 0 1 0*2 -1 0*5 1 0 3 4 5 1  (chromium, webkit)
+= 0 1 0*2 -1 0*5 1 0 3 4 4.999 1  (firefox)
+[there and back: matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 3, 4, 5, 1) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 0.5]
+= 0.707*2 0*2 -0.707 0.707 0*4 1.5 0 1.5 2 2.5 1
+[there and back: matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 3, 4, 5, 1) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 0.9999]
+= 1 0*4 1 0*4 2 0*3 0.001 1
+[there and back: matrix3d(0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 3, 4, 5, 1) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 1]
+= 1 0*4 1 0*4 2 0*4 1
+[there and back: rotateX(40deg) rotateY(50deg) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 0]
+= 0.643 0.492 -0.587 0*2 0.766 0.643 0 0.766 -0.413 0.492 0*4 1
+[there and back: rotateX(40deg) rotateY(50deg) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 0.0001]
+= 0.643 0.492 -0.587 0*2 0.766 0.643 0 0.766 -0.413 0.493 0*4 1
+[there and back: rotateX(40deg) rotateY(50deg) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 0.5]
+= 0.904 0.211 -0.373 0 -0.078 0.937 0.341 0 0.632 -0.418 1.294 0*4 1
+[there and back: rotateX(40deg) rotateY(50deg) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 0.9999]
+= 1 0*4 1 0*4 2 0*4 1
+[there and back: rotateX(40deg) rotateY(50deg) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 1]
+= 1 0*4 1 0*4 2 0*4 1
+[there and back: skewY(30deg) rotateX(20deg) translateZ(3px) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 0]
+= 1 0.577 0*3 0.94 0.342 0*2 -0.342 0.94 0*2 -1.026 2.819 1
+[there and back: skewY(30deg) rotateX(20deg) translateZ(3px) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 0.0001]
+= 1 0.577 0*3 0.94 0.342 0*2 -0.342 0.94 0*2 -1.026 2.819 1
+[there and back: skewY(30deg) rotateX(20deg) translateZ(3px) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 0.5]
+= 1.04 0.279 -0.028 0 0.008 0.957 0.179 0 -0.029 -0.243 1.478 0*2 -0.513 1.41 1
+[there and back: skewY(30deg) rotateX(20deg) translateZ(3px) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 0.9999]
+= 1 0*4 1 0*4 2 0*4 1
+[there and back: skewY(30deg) rotateX(20deg) translateZ(3px) to matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1) at 1]
+= 1 0*4 1 0*4 2 0*4 1
+[flipped: matrix(1, 0, 0, -1, 0, 0) accumulated to matrix(-1, 0, 0, 1, 0, 0)]
+= -1 0*4 -1 0*4 1 0*4 1  (chromium)
+= 3 0*4 -1 0*4 1 0*4 1  (firefox)
+= -1 0*4 3 0*4 1 0*4 1  (webkit)
+[flipped: between matrix(-1, 0, 0, 1, 0, 0) and matrix(1, 0, 0, -1, 0, 0)]
+= 0*10 1 0*4 1  (chromium)
+= 0 1 0*2 1 0*5 1 0*4 1  (firefox)
+= 0 -1 0*2 -1 0*5 1 0*4 1  (webkit)
+[flipped: matrix(-1, 0, 0, 1, 0, 0) accumulated to matrix(1, 0, 0, -1, 0, 0)]
+= -1 0*4 -1 0*4 1 0*4 1  (chromium)
+= 3 0*4 -1 0*4 1 0*4 1  (firefox, webkit)
+[flipped: between matrix(1, 0, 0, -1, 0, 0) and matrix(-1, 0, 0, 1, 0, 0)]
+= 0*10 1 0*4 1  (chromium)
+= 0 1 0*2 1 0*5 1 0*4 1  (firefox, webkit)
+[flipped: matrix(1, 0, 1, -1, 0, 0) accumulated to matrix(-1, 0, 1, 1, 0, 0)]
+= -1 0*4 -1 0*4 1 0*4 1  (chromium)
+= 3 0*4 -1 0*4 1 0*4 1  (firefox)
+= -1 0*4 1.586 0*4 1 0*4 1  (webkit)
+[flipped: between matrix(-1, 0, 1, 1, 0, 0) and matrix(1, 0, 1, -1, 0, 0)]
+= 0*10 1 0*4 1  (chromium)
+= 0 1 0*2 1 0*5 1 0*4 1  (firefox)
+= 0 -0.707 0*2 -1.414 0*5 1 0*4 1  (webkit)
+[flipped: matrix(3, 0, 0, -2, 0, 4) accumulated to matrix(-2, 0, 0, 1, 3, 0)]
+= 0*5 -2 0*4 1 0 3 4 0 1  (chromium)
+= 6 0*4 -2 0*4 1 0 3 4 0 1  (firefox)
+= -4 0*4 4 0*4 1 0 3 4 0 1  (webkit)
+[flipped: between matrix(-2, 0, 0, 1, 3, 0) and matrix(3, 0, 0, -2, 0, 4)]
+= 0.5 0*4 -0.5 0*4 1 0 1.5 2 0 1  (chromium)
+= 0 2.5 0*2 1.5 0*5 1 0 1.5 2 0 1  (firefox)
+= 0 -2.5 0*2 -1.5 0*5 1 0 1.5 2 0 1  (webkit)
+[the matrix of skewX(90deg)]
+= 1 0*3 16331200000000000 1 0*4 1 0*4 1  (chromium)
+= 1 0*3 10000 1 0*4 1 0*4 1  (firefox)
+= 1 0*3 16331239353195370 1 0*4 1 0*4 1  (webkit)
+[the matrix of skewX(-90deg)]
+= 1 0*3 -16331200000000000 1 0*4 1 0*4 1  (chromium)
+= 1 0*3 -10000 1 0*4 1 0*4 1  (firefox)
+= 1 0*3 -16331239353195370 1 0*4 1 0*4 1  (webkit)
+[the matrix of skewX(270deg)]
+= 1 0*3 5443750000000000 1 0*4 1 0*4 1  (chromium)
+= 1 0*3 10000 1 0*4 1 0*4 1  (firefox)
+= 1 0*3 5443746451065123 1 0*4 1 0*4 1  (webkit)
+[the matrix of skewX(450deg)]
+= 1 0*3 3266250000000000 1 0*4 1 0*4 1  (chromium)
+= 1 0*3 10000 1 0*4 1 0*4 1  (firefox)
+= 1 0*3 3266247870639074 1 0*4 1 0*4 1  (webkit)
+[the matrix of skew(90deg, 0deg)]
+= 1 0*3 16331200000000000 1 0*4 1 0*4 1  (chromium)
+= 1 0*3 10000 1 0*4 1 0*4 1  (firefox)
+= 1 0*3 16331239353195370 1 0*4 1 0*4 1  (webkit)
+[the matrix of skewY(90deg)]
+= 1 16331200000000000 0*3 1 0*4 1 0*4 1  (chromium)
+= 1 10000 0*3 1 0*4 1 0*4 1  (firefox)
+= 1 16331239353195370 0*3 1 0*4 1 0*4 1  (webkit)
+[the matrix of skewX(calc(45deg + 45deg))]
+= 1 0*3 16331200000000000 1 0*4 1 0*4 1  (chromium)
+= 1 0*3 10000 1 0*4 1 0*4 1  (firefox)
+= 1 0*3 16331239353195370 1 0*4 1 0*4 1  (webkit)
+[the matrix of skewX(100grad)]
+= 1 0*3 16331200000000000 1 0*4 1 0*4 1  (chromium)
+= 1 0*3 10000 1 0*4 1 0*4 1  (firefox)
+= 1 0*3 16331239353195370 1 0*4 1 0*4 1  (webkit)
+[the matrix of skewX(0.25turn)]
+= 1 0*3 16331200000000000 1 0*4 1 0*4 1  (chromium)
+= 1 0*3 10000 1 0*4 1 0*4 1  (firefox)
+= 1 0*3 16331239353195370 1 0*4 1 0*4 1  (webkit)
+[the matrix of skewX(89.9999deg)]
+= 1 0*3 572958 1 0*4 1 0*4 1  (chromium)
+= 1 0*3 10000 1 0*4 1 0*4 1  (firefox)
+= 1 0*3 572957.795 1 0*4 1 0*4 1  (webkit)
+[the matrix of skewX(180deg)]
+= 1 0*4 1 0*4 1 0*4 1
+[without an inverse: matrix(2, 0, 0, 2, 3, 0) accumulated to matrix(0, 0, 0, 0, 1, 2)]
+= 2 0*4 2 0*4 1 0 3 0*2 1
+[without an inverse: matrix(0, 0, 0, 0, 1, 2) accumulated to matrix(2, 0, 0, 2, 3, 0)]
+= 0*10 1 0 1 2 0 1
+[without an inverse: rotate(90deg) accumulated to matrix(1, 2, 2, 4, 1, 0)]
+= 0 1 0*2 -1 0*5 1 0*4 1  (chromium, webkit)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+[without an inverse: matrix(2, 0, 0, 2, 3, 0) accumulated to rotateX(90deg) scale(0)]
+= 2 0*4 2 0*4 1 0 3 0*2 1  (chromium, webkit)
+= 1 0*4 1 0*4 1 0*4 1  (firefox)
+[animate transform from="translate(3)" to="" at 0 0.5 1.5]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0 / 1 0*2 1*2 0
+[animate transform values="" at 1]
+= 1 0*2 1*2 0
+[animate transform values=";translate(4)" at 0 0.5 1.5]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 0*2 / 1 0*2 1*2 0 / 1 0*2 1 3 0  (webkit)
+[animate transform values="translate(4);" at 0.5 1.5]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 4 0 / 1 0*2 1 4 0  (webkit)
+[animate transform values="translate(4);;translate(2)" at 0.5 1 1.5]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1*2 0 / 1 0*2 1 0*2 / 1 0*2 1*2 0  (webkit)
+[animate transform calcMode="discrete" values=";translate(4)" at 0.5 1.5]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1*2 0 / 1 0*2 1 4 0  (webkit)
+[animate transform calcMode="discrete" from="" to="translate(4)" at 0.5 1.5]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 0*2 / 1 0*2 1 4 0  (webkit)
+[animate transform by="" at 0 1]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0
+[animate transform from="translate(2)" by="" at 0 1]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0
+[animate transform from="" by="translate(4)" at 0 1]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1*2 0 / 1 0*2 1 3 0  (webkit)
+[animate transform to=" " at 1]
+= 1 0*2 1*2 0
+[animate transform additive="sum" from="" to="translate(4)" at 0 1]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 0*2 / 1 0*2 1 2 0  (webkit)
+[animate transform from="rotate(0 1 1)" to="rotate(90 3 1)" at 0.5 1 1.5]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 0.9239 0.3827 -0.3827 0.9239 0.4969 -0.4979 / 0.7071*2 -0.7071 0.7071 1.2929 -1.1213 / 0.3827 0.9239 -0.9239 0.3827 2.4672 -1.6924  (webkit)
+[animate transform from="rotate(20)" to="rotate(90 1 1)" at 0 0.67]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 0.9397 0.342 -0.342 0.9397 0*2 / 0.7274 0.6862 -0.6862 0.7274 0.3196 -0.1379  (webkit)
+[animate transform from="rotate(20 1 1)" to="rotate(90)" at 0 0.67]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 0.9397 0.342 -0.342 0.9397 0.4023 -0.2817 / 0.7274 0.6862 -0.6862 0.7274 0.6392 -0.2757  (webkit)
+[animate transform values="translate(2);scale(3)" at 0.5 1.5]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 1.5 0 / 1 0*2 1 0.5 0  (webkit)
+[animate transform calcMode="discrete" values="translate(2);scale(3)" at 0.5 1.5]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 1 0*2 1 2 0 / 3 0*2 3 0*2  (webkit)
+[animate transform accumulate="sum" repeatCount="2" from="rotate(0)" to="rotate(90 1 1)" at 1 3]
+= 1 0*2 1*2 0 / 1 0*2 1*2 0  (chromium, firefox)
+= 0.7071*2 -0.7071 0.7071 0.5 -0.2071 / -0.7071 0.7071 -0.7071*2 3.6213 1.5  (webkit)
+[set transform to="" additive="sum"]
+= 1 0*2 1*2 0
+[set transform to=" "]
+= 1 0*2 1*2 0
+[set transform to="rotate(90 1 1)"]
+= 1 0*2 1*2 0  (chromium, firefox)
+= 0 1 -1 0 2 0  (webkit)
+[translate between none and 0px]
+= 0px
+[translate between none and 4px]
+= 2px
+[translate between none and 4px 2px]
+= 2px 1px
+[translate between none and 4px 2px 6px]
+= 2px 1px 3px
+[translate between none and 50%]
+= 25%
+[translate between none and 50% 2px]
+= 25% 1px
+[translate between none and calc(50% + 1px) 2px 1px]
+= calc(25% + 0.5px) 1px 0.5px
+[translate between 0px and none]
+= 0px
+[translate between 0px and 4px]
+= 2px
+[translate between 0px and 4px 2px]
+= 2px 1px
+[translate between 0px and 4px 2px 6px]
+= 2px 1px 3px
+[translate between 0px and 50%]
+= 25%
+[translate between 0px and 50% 2px]
+= 25% 1px
+[translate between 0px and calc(50% + 1px) 2px 1px]
+= calc(25% + 0.5px) 1px 0.5px
+[translate between 4px and none]
+= 2px
+[translate between 4px and 0px]
+= 2px
+[translate between 4px and 4px 2px]
+= 4px 1px
+[translate between 4px and 4px 2px 6px]
+= 4px 1px 3px
+[translate between 4px and 50%]
+= calc(25% + 2px)
+[translate between 4px and 50% 2px]
+= calc(25% + 2px) 1px
+[translate between 4px and calc(50% + 1px) 2px 1px]
+= calc(25% + 2.5px) 1px 0.5px
+[translate between 4px 2px and none]
+= 2px 1px
+[translate between 4px 2px and 0px]
+= 2px 1px
+[translate between 4px 2px and 4px]
+= 4px 1px
+[translate between 4px 2px and 4px 2px 6px]
+= 4px 2px 3px
+[translate between 4px 2px and 50%]
+= calc(25% + 2px) 1px
+[translate between 4px 2px and 50% 2px]
+= calc(25% + 2px) 2px
+[translate between 4px 2px and calc(50% + 1px) 2px 1px]
+= calc(25% + 2.5px) 2px 0.5px
+[translate between 4px 2px 6px and none]
+= 2px 1px 3px
+[translate between 4px 2px 6px and 0px]
+= 2px 1px 3px
+[translate between 4px 2px 6px and 4px]
+= 4px 1px 3px
+[translate between 4px 2px 6px and 4px 2px]
+= 4px 2px 3px
+[translate between 4px 2px 6px and 50%]
+= calc(25% + 2px) 1px 3px
+[translate between 4px 2px 6px and 50% 2px]
+= calc(25% + 2px) 2px 3px
+[translate between 4px 2px 6px and calc(50% + 1px) 2px 1px]
+= calc(25% + 2.5px) 2px 3.5px
+[translate between 50% and none]
+= 25%
+[translate between 50% and 0px]
+= 25%
+[translate between 50% and 4px]
+= calc(25% + 2px)
+[translate between 50% and 4px 2px]
+= calc(25% + 2px) 1px
+[translate between 50% and 4px 2px 6px]
+= calc(25% + 2px) 1px 3px
+[translate between 50% and 50% 2px]
+= 50% 1px
+[translate between 50% and calc(50% + 1px) 2px 1px]
+= calc(50% + 0.5px) 1px 0.5px
+[translate between 50% 2px and none]
+= 25% 1px
+[translate between 50% 2px and 0px]
+= 25% 1px
+[translate between 50% 2px and 4px]
+= calc(25% + 2px) 1px
+[translate between 50% 2px and 4px 2px]
+= calc(25% + 2px) 2px
+[translate between 50% 2px and 4px 2px 6px]
+= calc(25% + 2px) 2px 3px
+[translate between 50% 2px and 50%]
+= 50% 1px
+[translate between 50% 2px and calc(50% + 1px) 2px 1px]
+= calc(50% + 0.5px) 2px 0.5px
+[translate between calc(50% + 1px) 2px 1px and none]
+= calc(25% + 0.5px) 1px 0.5px
+[translate between calc(50% + 1px) 2px 1px and 0px]
+= calc(25% + 0.5px) 1px 0.5px
+[translate between calc(50% + 1px) 2px 1px and 4px]
+= calc(25% + 2.5px) 1px 0.5px
+[translate between calc(50% + 1px) 2px 1px and 4px 2px]
+= calc(25% + 2.5px) 2px 0.5px
+[translate between calc(50% + 1px) 2px 1px and 4px 2px 6px]
+= calc(25% + 2.5px) 2px 3.5px
+[translate between calc(50% + 1px) 2px 1px and 50%]
+= calc(50% + 0.5px) 1px 0.5px
+[translate between calc(50% + 1px) 2px 1px and 50% 2px]
+= calc(50% + 0.5px) 2px 0.5px
+[translate: none on top of none by add]
+= none
+[translate: none on top of none by accumulate]
+= none
+[translate: 0px on top of none by add]
+= 0px
+[translate: 0px on top of none by accumulate]
+= 0px
+[translate: 4px on top of none by add]
+= 4px
+[translate: 4px on top of none by accumulate]
+= 4px
+[translate: 4px 2px on top of none by add]
+= 4px 2px
+[translate: 4px 2px on top of none by accumulate]
+= 4px 2px
+[translate: 4px 2px 6px on top of none by add]
+= 4px 2px 6px
+[translate: 4px 2px 6px on top of none by accumulate]
+= 4px 2px 6px
+[translate: 50% on top of none by add]
+= 50%
+[translate: 50% on top of none by accumulate]
+= 50%
+[translate: 50% 2px on top of none by add]
+= 50% 2px
+[translate: 50% 2px on top of none by accumulate]
+= 50% 2px
+[translate: calc(50% + 1px) 2px 1px on top of none by add]
+= calc(50% + 1px) 2px 1px
+[translate: calc(50% + 1px) 2px 1px on top of none by accumulate]
+= calc(50% + 1px) 2px 1px
+[translate: none on top of 0px by add]
+= 0px
+[translate: none on top of 0px by accumulate]
+= 0px
+[translate: 0px on top of 0px by add]
+= 0px
+[translate: 0px on top of 0px by accumulate]
+= 0px
+[translate: 4px on top of 0px by add]
+= 4px
+[translate: 4px on top of 0px by accumulate]
+= 4px
+[translate: 4px 2px on top of 0px by add]
+= 4px 2px
+[translate: 4px 2px on top of 0px by accumulate]
+= 4px 2px
+[translate: 4px 2px 6px on top of 0px by add]
+= 4px 2px 6px
+[translate: 4px 2px 6px on top of 0px by accumulate]
+= 4px 2px 6px
+[translate: 50% on top of 0px by add]
+= 50%
+[translate: 50% on top of 0px by accumulate]
+= 50%
+[translate: 50% 2px on top of 0px by add]
+= 50% 2px
+[translate: 50% 2px on top of 0px by accumulate]
+= 50% 2px
+[translate: calc(50% + 1px) 2px 1px on top of 0px by add]
+= calc(50% + 1px) 2px 1px
+[translate: calc(50% + 1px) 2px 1px on top of 0px by accumulate]
+= calc(50% + 1px) 2px 1px
+[translate: none on top of 4px by add]
+= 4px
+[translate: none on top of 4px by accumulate]
+= 4px
+[translate: 0px on top of 4px by add]
+= 4px
+[translate: 0px on top of 4px by accumulate]
+= 4px
+[translate: 4px on top of 4px by add]
+= 8px
+[translate: 4px on top of 4px by accumulate]
+= 8px
+[translate: 4px 2px on top of 4px by add]
+= 8px 2px
+[translate: 4px 2px on top of 4px by accumulate]
+= 8px 2px
+[translate: 4px 2px 6px on top of 4px by add]
+= 8px 2px 6px
+[translate: 4px 2px 6px on top of 4px by accumulate]
+= 8px 2px 6px
+[translate: 50% on top of 4px by add]
+= calc(50% + 4px)
+[translate: 50% on top of 4px by accumulate]
+= calc(50% + 4px)
+[translate: 50% 2px on top of 4px by add]
+= calc(50% + 4px) 2px
+[translate: 50% 2px on top of 4px by accumulate]
+= calc(50% + 4px) 2px
+[translate: calc(50% + 1px) 2px 1px on top of 4px by add]
+= calc(50% + 5px) 2px 1px
+[translate: calc(50% + 1px) 2px 1px on top of 4px by accumulate]
+= calc(50% + 5px) 2px 1px
+[translate: none on top of 4px 2px by add]
+= 4px 2px
+[translate: none on top of 4px 2px by accumulate]
+= 4px 2px
+[translate: 0px on top of 4px 2px by add]
+= 4px 2px
+[translate: 0px on top of 4px 2px by accumulate]
+= 4px 2px
+[translate: 4px on top of 4px 2px by add]
+= 8px 2px
+[translate: 4px on top of 4px 2px by accumulate]
+= 8px 2px
+[translate: 4px 2px on top of 4px 2px by add]
+= 8px 4px
+[translate: 4px 2px on top of 4px 2px by accumulate]
+= 8px 4px
+[translate: 4px 2px 6px on top of 4px 2px by add]
+= 8px 4px 6px
+[translate: 4px 2px 6px on top of 4px 2px by accumulate]
+= 8px 4px 6px
+[translate: 50% on top of 4px 2px by add]
+= calc(50% + 4px) 2px
+[translate: 50% on top of 4px 2px by accumulate]
+= calc(50% + 4px) 2px
+[translate: 50% 2px on top of 4px 2px by add]
+= calc(50% + 4px) 4px
+[translate: 50% 2px on top of 4px 2px by accumulate]
+= calc(50% + 4px) 4px
+[translate: calc(50% + 1px) 2px 1px on top of 4px 2px by add]
+= calc(50% + 5px) 4px 1px
+[translate: calc(50% + 1px) 2px 1px on top of 4px 2px by accumulate]
+= calc(50% + 5px) 4px 1px
+[translate: none on top of 4px 2px 6px by add]
+= 4px 2px 6px
+[translate: none on top of 4px 2px 6px by accumulate]
+= 4px 2px 6px
+[translate: 0px on top of 4px 2px 6px by add]
+= 4px 2px 6px
+[translate: 0px on top of 4px 2px 6px by accumulate]
+= 4px 2px 6px
+[translate: 4px on top of 4px 2px 6px by add]
+= 8px 2px 6px
+[translate: 4px on top of 4px 2px 6px by accumulate]
+= 8px 2px 6px
+[translate: 4px 2px on top of 4px 2px 6px by add]
+= 8px 4px 6px
+[translate: 4px 2px on top of 4px 2px 6px by accumulate]
+= 8px 4px 6px
+[translate: 4px 2px 6px on top of 4px 2px 6px by add]
+= 8px 4px 12px
+[translate: 4px 2px 6px on top of 4px 2px 6px by accumulate]
+= 8px 4px 12px
+[translate: 50% on top of 4px 2px 6px by add]
+= calc(50% + 4px) 2px 6px
+[translate: 50% on top of 4px 2px 6px by accumulate]
+= calc(50% + 4px) 2px 6px
+[translate: 50% 2px on top of 4px 2px 6px by add]
+= calc(50% + 4px) 4px 6px
+[translate: 50% 2px on top of 4px 2px 6px by accumulate]
+= calc(50% + 4px) 4px 6px
+[translate: calc(50% + 1px) 2px 1px on top of 4px 2px 6px by add]
+= calc(50% + 5px) 4px 7px
+[translate: calc(50% + 1px) 2px 1px on top of 4px 2px 6px by accumulate]
+= calc(50% + 5px) 4px 7px
+[translate: none on top of 50% by add]
+= 50%
+[translate: none on top of 50% by accumulate]
+= 50%
+[translate: 0px on top of 50% by add]
+= 50%
+[translate: 0px on top of 50% by accumulate]
+= 50%
+[translate: 4px on top of 50% by add]
+= calc(50% + 4px)
+[translate: 4px on top of 50% by accumulate]
+= calc(50% + 4px)
+[translate: 4px 2px on top of 50% by add]
+= calc(50% + 4px) 2px
+[translate: 4px 2px on top of 50% by accumulate]
+= calc(50% + 4px) 2px
+[translate: 4px 2px 6px on top of 50% by add]
+= calc(50% + 4px) 2px 6px
+[translate: 4px 2px 6px on top of 50% by accumulate]
+= calc(50% + 4px) 2px 6px
+[translate: 50% on top of 50% by add]
+= 100%
+[translate: 50% on top of 50% by accumulate]
+= 100%
+[translate: 50% 2px on top of 50% by add]
+= 100% 2px
+[translate: 50% 2px on top of 50% by accumulate]
+= 100% 2px
+[translate: calc(50% + 1px) 2px 1px on top of 50% by add]
+= calc(100% + 1px) 2px 1px
+[translate: calc(50% + 1px) 2px 1px on top of 50% by accumulate]
+= calc(100% + 1px) 2px 1px
+[translate: none on top of 50% 2px by add]
+= 50% 2px
+[translate: none on top of 50% 2px by accumulate]
+= 50% 2px
+[translate: 0px on top of 50% 2px by add]
+= 50% 2px
+[translate: 0px on top of 50% 2px by accumulate]
+= 50% 2px
+[translate: 4px on top of 50% 2px by add]
+= calc(50% + 4px) 2px
+[translate: 4px on top of 50% 2px by accumulate]
+= calc(50% + 4px) 2px
+[translate: 4px 2px on top of 50% 2px by add]
+= calc(50% + 4px) 4px
+[translate: 4px 2px on top of 50% 2px by accumulate]
+= calc(50% + 4px) 4px
+[translate: 4px 2px 6px on top of 50% 2px by add]
+= calc(50% + 4px) 4px 6px
+[translate: 4px 2px 6px on top of 50% 2px by accumulate]
+= calc(50% + 4px) 4px 6px
+[translate: 50% on top of 50% 2px by add]
+= 100% 2px
+[translate: 50% on top of 50% 2px by accumulate]
+= 100% 2px
+[translate: 50% 2px on top of 50% 2px by add]
+= 100% 4px
+[translate: 50% 2px on top of 50% 2px by accumulate]
+= 100% 4px
+[translate: calc(50% + 1px) 2px 1px on top of 50% 2px by add]
+= calc(100% + 1px) 4px 1px
+[translate: calc(50% + 1px) 2px 1px on top of 50% 2px by accumulate]
+= calc(100% + 1px) 4px 1px
+[translate: none on top of calc(50% + 1px) 2px 1px by add]
+= calc(50% + 1px) 2px 1px
+[translate: none on top of calc(50% + 1px) 2px 1px by accumulate]
+= calc(50% + 1px) 2px 1px
+[translate: 0px on top of calc(50% + 1px) 2px 1px by add]
+= calc(50% + 1px) 2px 1px
+[translate: 0px on top of calc(50% + 1px) 2px 1px by accumulate]
+= calc(50% + 1px) 2px 1px
+[translate: 4px on top of calc(50% + 1px) 2px 1px by add]
+= calc(50% + 5px) 2px 1px
+[translate: 4px on top of calc(50% + 1px) 2px 1px by accumulate]
+= calc(50% + 5px) 2px 1px
+[translate: 4px 2px on top of calc(50% + 1px) 2px 1px by add]
+= calc(50% + 5px) 4px 1px
+[translate: 4px 2px on top of calc(50% + 1px) 2px 1px by accumulate]
+= calc(50% + 5px) 4px 1px
+[translate: 4px 2px 6px on top of calc(50% + 1px) 2px 1px by add]
+= calc(50% + 5px) 4px 7px
+[translate: 4px 2px 6px on top of calc(50% + 1px) 2px 1px by accumulate]
+= calc(50% + 5px) 4px 7px
+[translate: 50% on top of calc(50% + 1px) 2px 1px by add]
+= calc(100% + 1px) 2px 1px
+[translate: 50% on top of calc(50% + 1px) 2px 1px by accumulate]
+= calc(100% + 1px) 2px 1px
+[translate: 50% 2px on top of calc(50% + 1px) 2px 1px by add]
+= calc(100% + 1px) 4px 1px
+[translate: 50% 2px on top of calc(50% + 1px) 2px 1px by accumulate]
+= calc(100% + 1px) 4px 1px
+[translate: calc(50% + 1px) 2px 1px on top of calc(50% + 1px) 2px 1px by add]
+= calc(100% + 2px) 4px 2px
+[translate: calc(50% + 1px) 2px 1px on top of calc(50% + 1px) 2px 1px by accumulate]
+= calc(100% + 2px) 4px 2px
+[rotate between none and 0deg]
+= 0deg
+[rotate between none and 90deg]
+= 45deg
+[rotate between none and -30deg]
+= -15deg
+[rotate between none and 400deg]
+= 200deg
+[rotate between none and x 90deg]
+= x 45deg
+[rotate between none and y 90deg]
+= y 45deg
+[rotate between none and x 0deg]
+= x 0deg  (chromium, firefox)
+= 0deg  (webkit)
+[rotate between none and 1 1 0 60deg]
+= 0.707*2 0 30deg
+[rotate between none and 0 0 -1 60deg]
+= -30deg
+[rotate between none and 0 0 0 60deg]
+= 0deg  (chromium, firefox)
+= 0*3 30deg  (webkit)
+[rotate between none and z 90deg]
+= 45deg
+[rotate between 0deg and none]
+= 0deg
+[rotate between 0deg and 90deg]
+= 45deg
+[rotate between 0deg and -30deg]
+= -15deg
+[rotate between 0deg and 400deg]
+= 200deg
+[rotate between 0deg and x 90deg]
+= x 45deg
+[rotate between 0deg and y 90deg]
+= y 45deg
+[rotate between 0deg and x 0deg]
+= 0deg
+[rotate between 0deg and 1 1 0 60deg]
+= 0.707*2 0 30deg
+[rotate between 0deg and 0 0 -1 60deg]
+= -30deg
+[rotate between 0deg and 0 0 0 60deg]
+= 0deg  (chromium, firefox)
+= 0*3 30deg  (webkit)
+[rotate between 0deg and z 90deg]
+= 45deg
+[rotate between 90deg and none]
+= 45deg
+[rotate between 90deg and 0deg]
+= 45deg
+[rotate between 90deg and -30deg]
+= 30deg
+[rotate between 90deg and 400deg]
+= 245deg
+[rotate between 90deg and x 90deg]
+= 0.707 0 0.707 70.529deg
+[rotate between 90deg and y 90deg]
+= 0 0.707*2 70.529deg
+[rotate between 90deg and x 0deg]
+= 45deg
+[rotate between 90deg and 1 1 0 60deg]
+= 0.408*2 0.816 57.666deg
+[rotate between 90deg and 0 0 -1 60deg]
+= 15deg
+[rotate between 90deg and 0 0 0 60deg]
+= 45deg
+[rotate between 90deg and z 90deg]
+= 90deg
+[rotate between -30deg and none]
+= -15deg
+[rotate between -30deg and 0deg]
+= -15deg
+[rotate between -30deg and 90deg]
+= 30deg
+[rotate between -30deg and 400deg]
+= 185deg
+[rotate between -30deg and x 90deg]
+= 0.939 0 -0.344 48.462deg
+[rotate between -30deg and y 90deg]
+= 0 0.939 -0.344 48.462deg
+[rotate between -30deg and x 0deg]
+= -15deg
+[rotate between -30deg and 1 1 0 60deg]
+= 0.628*2 -0.46 34.168deg
+[rotate between -30deg and 0 0 -1 60deg]
+= -45deg
+[rotate between -30deg and 0 0 0 60deg]
+= -15deg
+[rotate between -30deg and z 90deg]
+= 30deg
+[rotate between 400deg and none]
+= 200deg
+[rotate between 400deg and 0deg]
+= 200deg
+[rotate between 400deg and 90deg]
+= 245deg
+[rotate between 400deg and -30deg]
+= 185deg
+[rotate between 400deg and x 90deg]
+= 0.9 0 0.435 51deg
+[rotate between 400deg and y 90deg]
+= 0 0.9 0.435 51deg
+[rotate between 400deg and x 0deg]
+= 200deg
+[rotate between 400deg and 1 1 0 60deg]
+= 0.584*2 0.565 37.091deg
+[rotate between 400deg and 0 0 -1 60deg]
+= 170deg  (chromium, webkit)
+= -10deg  (firefox)
+[rotate between 400deg and 0 0 0 60deg]
+= 200deg  (chromium, firefox)
+= 20deg  (webkit)
+[rotate between 400deg and z 90deg]
+= 245deg
+[rotate between x 90deg and none]
+= x 45deg
+[rotate between x 90deg and 0deg]
+= x 45deg
+[rotate between x 90deg and 90deg]
+= 0.707 0 0.707 70.529deg
+[rotate between x 90deg and -30deg]
+= 0.939 0 -0.344 48.462deg
+[rotate between x 90deg and 400deg]
+= -0.9 0 -0.435 309deg  (chromium, webkit)
+= 0.9 0 0.435 51deg  (firefox)
+[rotate between x 90deg and y 90deg]
+= 0.707*2 0 70.529deg
+[rotate between x 90deg and x 0deg]
+= x 45deg
+[rotate between x 90deg and 1 1 0 60deg]
+= 0.949 0.316 0 70.803deg
+[rotate between x 90deg and 0 0 -1 60deg]
+= 0.816 0 -0.577 57.666deg
+[rotate between x 90deg and 0 0 0 60deg]
+= x 45deg
+[rotate between x 90deg and z 90deg]
+= 0.707 0 0.707 70.529deg
+[rotate between y 90deg and none]
+= y 45deg
+[rotate between y 90deg and 0deg]
+= y 45deg
+[rotate between y 90deg and 90deg]
+= 0 0.707*2 70.529deg
+[rotate between y 90deg and -30deg]
+= 0 0.939 -0.344 48.462deg
+[rotate between y 90deg and 400deg]
+= 0 -0.9 -0.435 309deg  (chromium, webkit)
+= 0 0.9 0.435 51deg  (firefox)
+[rotate between y 90deg and x 90deg]
+= 0.707*2 0 70.529deg
+[rotate between y 90deg and x 0deg]
+= y 45deg
+[rotate between y 90deg and 1 1 0 60deg]
+= 0.316 0.949 0 70.803deg
+[rotate between y 90deg and 0 0 -1 60deg]
+= 0 0.816 -0.577 57.666deg
+[rotate between y 90deg and 0 0 0 60deg]
+= y 45deg
+[rotate between y 90deg and z 90deg]
+= 0 0.707*2 70.529deg
+[rotate between x 0deg and none]
+= x 0deg
+[rotate between x 0deg and 0deg]
+= 0deg  (chromium, firefox)
+= x 0deg  (webkit)
+[rotate between x 0deg and 90deg]
+= 45deg
+[rotate between x 0deg and -30deg]
+= -15deg
+[rotate between x 0deg and 400deg]
+= 200deg
+[rotate between x 0deg and x 90deg]
+= x 45deg
+[rotate between x 0deg and y 90deg]
+= y 45deg
+[rotate between x 0deg and 1 1 0 60deg]
+= 0.707*2 0 30deg
+[rotate between x 0deg and 0 0 -1 60deg]
+= -30deg
+[rotate between x 0deg and 0 0 0 60deg]
+= x 0deg  (chromium)
+= 0deg  (firefox)
+= 0*3 30deg  (webkit)
+[rotate between x 0deg and z 90deg]
+= 45deg
+[rotate between 1 1 0 60deg and none]
+= 0.707*2 0 30deg
+[rotate between 1 1 0 60deg and 0deg]
+= 0.707*2 0 30deg
+[rotate between 1 1 0 60deg and 90deg]
+= 0.408*2 0.816 57.666deg
+[rotate between 1 1 0 60deg and -30deg]
+= 0.628*2 -0.46 34.168deg
+[rotate between 1 1 0 60deg and 400deg]
+= -0.584*2 -0.565 322.909deg  (chromium, webkit)
+= 0.584*2 0.565 37.091deg  (firefox)
+[rotate between 1 1 0 60deg and x 90deg]
+= 0.949 0.316 0 70.803deg
+[rotate between 1 1 0 60deg and y 90deg]
+= 0.316 0.949 0 70.803deg
+[rotate between 1 1 0 60deg and x 0deg]
+= 0.707*2 0 30deg
+[rotate between 1 1 0 60deg and 0 0 -1 60deg]
+= 0.5*2 -0.707 44.415deg
+[rotate between 1 1 0 60deg and 0 0 0 60deg]
+= 0.707*2 0 30deg
+[rotate between 1 1 0 60deg and z 90deg]
+= 0.408*2 0.816 57.666deg
+[rotate between 0 0 -1 60deg and none]
+= -30deg
+[rotate between 0 0 -1 60deg and 0deg]
+= -30deg
+[rotate between 0 0 -1 60deg and 90deg]
+= 15deg
+[rotate between 0 0 -1 60deg and -30deg]
+= -45deg
+[rotate between 0 0 -1 60deg and 400deg]
+= 170deg  (chromium, webkit)
+= -10deg  (firefox)
+[rotate between 0 0 -1 60deg and x 90deg]
+= 0.816 0 -0.577 57.666deg
+[rotate between 0 0 -1 60deg and y 90deg]
+= 0 0.816 -0.577 57.666deg
+[rotate between 0 0 -1 60deg and x 0deg]
+= -30deg
+[rotate between 0 0 -1 60deg and 1 1 0 60deg]
+= 0.5*2 -0.707 44.415deg
+[rotate between 0 0 -1 60deg and 0 0 0 60deg]
+= -30deg
+[rotate between 0 0 -1 60deg and z 90deg]
+= 15deg
+[rotate between 0 0 0 60deg and none]
+= 0deg  (chromium, firefox)
+= 0*3 30deg  (webkit)
+[rotate between 0 0 0 60deg and 0deg]
+= 0deg  (chromium, firefox)
+= 0*3 30deg  (webkit)
+[rotate between 0 0 0 60deg and 90deg]
+= 45deg
+[rotate between 0 0 0 60deg and -30deg]
+= -15deg
+[rotate between 0 0 0 60deg and 400deg]
+= 200deg  (chromium, firefox)
+= -340deg  (webkit)
+[rotate between 0 0 0 60deg and x 90deg]
+= x 45deg
+[rotate between 0 0 0 60deg and y 90deg]
+= y 45deg
+[rotate between 0 0 0 60deg and x 0deg]
+= x 0deg  (chromium)
+= 0deg  (firefox)
+= 0*3 30deg  (webkit)
+[rotate between 0 0 0 60deg and 1 1 0 60deg]
+= 0.707*2 0 30deg
+[rotate between 0 0 0 60deg and 0 0 -1 60deg]
+= -30deg
+[rotate between 0 0 0 60deg and z 90deg]
+= 45deg
+[rotate between z 90deg and none]
+= 45deg
+[rotate between z 90deg and 0deg]
+= 45deg
+[rotate between z 90deg and 90deg]
+= 90deg
+[rotate between z 90deg and -30deg]
+= 30deg
+[rotate between z 90deg and 400deg]
+= 245deg
+[rotate between z 90deg and x 90deg]
+= 0.707 0 0.707 70.529deg
+[rotate between z 90deg and y 90deg]
+= 0 0.707*2 70.529deg
+[rotate between z 90deg and x 0deg]
+= 45deg
+[rotate between z 90deg and 1 1 0 60deg]
+= 0.408*2 0.816 57.666deg
+[rotate between z 90deg and 0 0 -1 60deg]
+= 15deg
+[rotate between z 90deg and 0 0 0 60deg]
+= 45deg
+[rotate: none on top of none by add]
+= none
+[rotate: none on top of none by accumulate]
+= none
+[rotate: 0deg on top of none by add]
+= 0deg
+[rotate: 0deg on top of none by accumulate]
+= 0deg
+[rotate: 90deg on top of none by add]
+= 90deg
+[rotate: 90deg on top of none by accumulate]
+= 90deg
+[rotate: -30deg on top of none by add]
+= -30deg
+[rotate: -30deg on top of none by accumulate]
+= -30deg
+[rotate: 400deg on top of none by add]
+= 400deg
+[rotate: 400deg on top of none by accumulate]
+= 400deg
+[rotate: x 90deg on top of none by add]
+= x 90deg
+[rotate: x 90deg on top of none by accumulate]
+= x 90deg
+[rotate: y 90deg on top of none by add]
+= y 90deg
+[rotate: y 90deg on top of none by accumulate]
+= y 90deg
+[rotate: x 0deg on top of none by add]
+= 0deg
+[rotate: x 0deg on top of none by accumulate]
+= 0deg
+[rotate: 1 1 0 60deg on top of none by add]
+= 0.707*2 0 60deg
+[rotate: 1 1 0 60deg on top of none by accumulate]
+= 0.707*2 0 60deg
+[rotate: 0 0 -1 60deg on top of none by add]
+= -60deg
+[rotate: 0 0 -1 60deg on top of none by accumulate]
+= -60deg
+[rotate: 0 0 0 60deg on top of none by add]
+= 0deg  (chromium, firefox)
+= 0*3 60deg  (webkit)
+[rotate: 0 0 0 60deg on top of none by accumulate]
+= 0deg  (chromium, firefox)
+= 0*3 60deg  (webkit)
+[rotate: z 90deg on top of none by add]
+= 90deg
+[rotate: z 90deg on top of none by accumulate]
+= 90deg
+[rotate: none on top of 0deg by add]
+= 0deg
+[rotate: none on top of 0deg by accumulate]
+= 0deg
+[rotate: 0deg on top of 0deg by add]
+= 0deg
+[rotate: 0deg on top of 0deg by accumulate]
+= 0deg
+[rotate: 90deg on top of 0deg by add]
+= 90deg
+[rotate: 90deg on top of 0deg by accumulate]
+= 90deg
+[rotate: -30deg on top of 0deg by add]
+= -30deg
+[rotate: -30deg on top of 0deg by accumulate]
+= -30deg
+[rotate: 400deg on top of 0deg by add]
+= 400deg
+[rotate: 400deg on top of 0deg by accumulate]
+= 400deg
+[rotate: x 90deg on top of 0deg by add]
+= x 90deg
+[rotate: x 90deg on top of 0deg by accumulate]
+= x 90deg
+[rotate: y 90deg on top of 0deg by add]
+= y 90deg
+[rotate: y 90deg on top of 0deg by accumulate]
+= y 90deg
+[rotate: x 0deg on top of 0deg by add]
+= 0deg
+[rotate: x 0deg on top of 0deg by accumulate]
+= 0deg
+[rotate: 1 1 0 60deg on top of 0deg by add]
+= 0.707*2 0 60deg
+[rotate: 1 1 0 60deg on top of 0deg by accumulate]
+= 0.707*2 0 60deg
+[rotate: 0 0 -1 60deg on top of 0deg by add]
+= -60deg
+[rotate: 0 0 -1 60deg on top of 0deg by accumulate]
+= -60deg
+[rotate: 0 0 0 60deg on top of 0deg by add]
+= 0deg  (chromium, firefox)
+= 0*3 60deg  (webkit)
+[rotate: 0 0 0 60deg on top of 0deg by accumulate]
+= 0deg  (chromium, firefox)
+= 0*3 60deg  (webkit)
+[rotate: z 90deg on top of 0deg by add]
+= 90deg
+[rotate: z 90deg on top of 0deg by accumulate]
+= 90deg
+[rotate: none on top of 90deg by add]
+= 90deg
+[rotate: none on top of 90deg by accumulate]
+= 90deg
+[rotate: 0deg on top of 90deg by add]
+= 90deg
+[rotate: 0deg on top of 90deg by accumulate]
+= 90deg
+[rotate: 90deg on top of 90deg by add]
+= 180deg
+[rotate: 90deg on top of 90deg by accumulate]
+= 180deg
+[rotate: -30deg on top of 90deg by add]
+= 60deg
+[rotate: -30deg on top of 90deg by accumulate]
+= 60deg
+[rotate: 400deg on top of 90deg by add]
+= 490deg
+[rotate: 400deg on top of 90deg by accumulate]
+= 490deg
+[rotate: x 90deg on top of 90deg by add]
+= 0.577*3 120deg  (chromium, firefox)
+= x 90deg  (webkit)
+[rotate: x 90deg on top of 90deg by accumulate]
+= 0.577*3 120deg
+[rotate: y 90deg on top of 90deg by add]
+= -0.577 0.577*2 120deg  (chromium, firefox)
+= y 90deg  (webkit)
+[rotate: y 90deg on top of 90deg by accumulate]
+= -0.577 0.577*2 120deg
+[rotate: x 0deg on top of 90deg by add]
+= 90deg
+[rotate: x 0deg on top of 90deg by accumulate]
+= 90deg
+[rotate: 1 1 0 60deg on top of 90deg by add]
+= 3.511e-17 0.632 0.775 104.478deg  (chromium)
+= 0 0.632 0.775 104.478deg  (firefox)
+= 0.707*2 0 60deg  (webkit)
+[rotate: 1 1 0 60deg on top of 90deg by accumulate]
+= 3.511e-17 0.632 0.775 104.478deg  (chromium)
+= 7.022e-17 0.632 0.775 104.478deg  (firefox)
+= 0 0.632 0.775 104.478deg  (webkit)
+[rotate: 0 0 -1 60deg on top of 90deg by add]
+= 30deg
+[rotate: 0 0 -1 60deg on top of 90deg by accumulate]
+= 30deg
+[rotate: 0 0 0 60deg on top of 90deg by add]
+= 90deg  (chromium, firefox)
+= 0deg  (webkit)
+[rotate: 0 0 0 60deg on top of 90deg by accumulate]
+= 90deg
+[rotate: z 90deg on top of 90deg by add]
+= 180deg
+[rotate: z 90deg on top of 90deg by accumulate]
+= 180deg
+[rotate: none on top of -30deg by add]
+= -30deg
+[rotate: none on top of -30deg by accumulate]
+= -30deg
+[rotate: 0deg on top of -30deg by add]
+= -30deg
+[rotate: 0deg on top of -30deg by accumulate]
+= -30deg
+[rotate: 90deg on top of -30deg by add]
+= 60deg
+[rotate: 90deg on top of -30deg by accumulate]
+= 60deg
+[rotate: -30deg on top of -30deg by add]
+= -60deg
+[rotate: -30deg on top of -30deg by accumulate]
+= -60deg
+[rotate: 400deg on top of -30deg by add]
+= 370deg
+[rotate: 400deg on top of -30deg by accumulate]
+= 370deg
+[rotate: x 90deg on top of -30deg by add]
+= 0.935 -0.251*2 93.841deg  (chromium, firefox)
+= x 90deg  (webkit)
+[rotate: x 90deg on top of -30deg by accumulate]
+= 0.935 -0.251*2 93.841deg
+[rotate: y 90deg on top of -30deg by add]
+= 0.251 0.935 -0.251 93.841deg  (chromium, firefox)
+= y 90deg  (webkit)
+[rotate: y 90deg on top of -30deg by accumulate]
+= 0.251 0.935 -0.251 93.841deg
+[rotate: x 0deg on top of -30deg by add]
+= -30deg
+[rotate: x 0deg on top of -30deg by accumulate]
+= -30deg
+[rotate: 1 1 0 60deg on top of -30deg by add]
+= 0.79 0.456 -0.409 66.452deg  (chromium, firefox)
+= 0.707*2 0 60deg  (webkit)
+[rotate: 1 1 0 60deg on top of -30deg by accumulate]
+= 0.79 0.456 -0.409 66.452deg
+[rotate: 0 0 -1 60deg on top of -30deg by add]
+= -90deg
+[rotate: 0 0 -1 60deg on top of -30deg by accumulate]
+= -90deg
+[rotate: 0 0 0 60deg on top of -30deg by add]
+= -30deg  (chromium, firefox)
+= 0deg  (webkit)
+[rotate: 0 0 0 60deg on top of -30deg by accumulate]
+= -30deg
+[rotate: z 90deg on top of -30deg by add]
+= 60deg
+[rotate: z 90deg on top of -30deg by accumulate]
+= 60deg
+[rotate: none on top of 400deg by add]
+= 400deg
+[rotate: none on top of 400deg by accumulate]
+= 400deg
+[rotate: 0deg on top of 400deg by add]
+= 400deg
+[rotate: 0deg on top of 400deg by accumulate]
+= 400deg
+[rotate: 90deg on top of 400deg by add]
+= 490deg
+[rotate: 90deg on top of 400deg by accumulate]
+= 490deg
+[rotate: -30deg on top of 400deg by add]
+= 370deg
+[rotate: -30deg on top of 400deg by accumulate]
+= 370deg
+[rotate: 400deg on top of 400deg by add]
+= 800deg
+[rotate: 400deg on top of 400deg by accumulate]
+= 800deg
+[rotate: x 90deg on top of 400deg by add]
+= 0.889 0.324*2 96.718deg  (chromium, firefox)
+= x 90deg  (webkit)
+[rotate: x 90deg on top of 400deg by accumulate]
+= 0.889 0.324*2 96.718deg  (chromium, firefox)
+= -0.889 -0.324*2 263.282deg  (webkit)
+[rotate: y 90deg on top of 400deg by add]
+= -0.324 0.889 0.324 96.718deg  (chromium, firefox)
+= y 90deg  (webkit)
+[rotate: y 90deg on top of 400deg by accumulate]
+= -0.324 0.889 0.324 96.718deg  (chromium, firefox)
+= 0.324 -0.889 -0.324 263.282deg  (webkit)
+[rotate: x 0deg on top of 400deg by add]
+= 400deg
+[rotate: x 0deg on top of 400deg by accumulate]
+= 400deg
+[rotate: 1 1 0 60deg on top of 400deg by add]
+= 0.364 0.78 0.51 71.063deg  (chromium, firefox)
+= 0.707*2 0 60deg  (webkit)
+[rotate: 1 1 0 60deg on top of 400deg by accumulate]
+= 0.364 0.78 0.51 71.063deg  (chromium, firefox)
+= -0.364 -0.78 -0.51 288.937deg  (webkit)
+[rotate: 0 0 -1 60deg on top of 400deg by add]
+= 340deg  (chromium, webkit)
+= -20deg  (firefox)
+[rotate: 0 0 -1 60deg on top of 400deg by accumulate]
+= 340deg  (chromium, webkit)
+= -20deg  (firefox)
+[rotate: 0 0 0 60deg on top of 400deg by add]
+= 400deg  (chromium, firefox)
+= 0deg  (webkit)
+[rotate: 0 0 0 60deg on top of 400deg by accumulate]
+= 400deg  (chromium, firefox)
+= -320deg  (webkit)
+[rotate: z 90deg on top of 400deg by add]
+= 490deg
+[rotate: z 90deg on top of 400deg by accumulate]
+= 490deg
+[rotate: none on top of x 90deg by add]
+= x 90deg
+[rotate: none on top of x 90deg by accumulate]
+= x 90deg
+[rotate: 0deg on top of x 90deg by add]
+= x 90deg
+[rotate: 0deg on top of x 90deg by accumulate]
+= x 90deg
+[rotate: 90deg on top of x 90deg by add]
+= 0.577 -0.577 0.577 120deg  (chromium, firefox)
+= 90deg  (webkit)
+[rotate: 90deg on top of x 90deg by accumulate]
+= 0.577 -0.577 0.577 120deg
+[rotate: -30deg on top of x 90deg by add]
+= 0.935 0.251 -0.251 93.841deg  (chromium, firefox)
+= -30deg  (webkit)
+[rotate: -30deg on top of x 90deg by accumulate]
+= 0.935 0.251 -0.251 93.841deg
+[rotate: 400deg on top of x 90deg by add]
+= 0.889 -0.324 0.324 96.718deg  (chromium, firefox)
+= -320deg  (webkit)
+[rotate: 400deg on top of x 90deg by accumulate]
+= 0.889 -0.324 0.324 96.718deg  (chromium, firefox)
+= -0.889 0.324 -0.324 263.282deg  (webkit)
+[rotate: x 90deg on top of x 90deg by add]
+= x 180deg
+[rotate: x 90deg on top of x 90deg by accumulate]
+= x 180deg
+[rotate: y 90deg on top of x 90deg by add]
+= 0.577*3 120deg  (chromium, firefox)
+= y 90deg  (webkit)
+[rotate: y 90deg on top of x 90deg by accumulate]
+= 0.577*3 120deg
+[rotate: x 0deg on top of x 90deg by add]
+= x 90deg
+[rotate: x 0deg on top of x 90deg by accumulate]
+= x 90deg
+[rotate: 1 1 0 60deg on top of x 90deg by add]
+= 0.925 0.268*2 137.508deg  (chromium, firefox)
+= 0.707*2 0 60deg  (webkit)
+[rotate: 1 1 0 60deg on top of x 90deg by accumulate]
+= 0.925 0.268*2 137.508deg
+[rotate: 0 0 -1 60deg on top of x 90deg by add]
+= 0.775 0.447 -0.447 104.478deg  (chromium, firefox)
+= -60deg  (webkit)
+[rotate: 0 0 -1 60deg on top of x 90deg by accumulate]
+= 0.775 0.447 -0.447 104.478deg
+[rotate: 0 0 0 60deg on top of x 90deg by add]
+= x 90deg  (chromium, firefox)
+= 0deg  (webkit)
+[rotate: 0 0 0 60deg on top of x 90deg by accumulate]
+= x 90deg
+[rotate: z 90deg on top of x 90deg by add]
+= 0.577 -0.577 0.577 120deg  (chromium, firefox)
+= 90deg  (webkit)
+[rotate: z 90deg on top of x 90deg by accumulate]
+= 0.577 -0.577 0.577 120deg
+[rotate: none on top of y 90deg by add]
+= y 90deg
+[rotate: none on top of y 90deg by accumulate]
+= y 90deg
+[rotate: 0deg on top of y 90deg by add]
+= y 90deg
+[rotate: 0deg on top of y 90deg by accumulate]
+= y 90deg
+[rotate: 90deg on top of y 90deg by add]
+= 0.577*3 120deg  (chromium, firefox)
+= 90deg  (webkit)
+[rotate: 90deg on top of y 90deg by accumulate]
+= 0.577*3 120deg
+[rotate: -30deg on top of y 90deg by add]
+= -0.251 0.935 -0.251 93.841deg  (chromium, firefox)
+= -30deg  (webkit)
+[rotate: -30deg on top of y 90deg by accumulate]
+= -0.251 0.935 -0.251 93.841deg
+[rotate: 400deg on top of y 90deg by add]
+= 0.324 0.889 0.324 96.718deg  (chromium, firefox)
+= -320deg  (webkit)
+[rotate: 400deg on top of y 90deg by accumulate]
+= 0.324 0.889 0.324 96.718deg  (chromium, firefox)
+= -0.324 -0.889 -0.324 263.282deg  (webkit)
+[rotate: x 90deg on top of y 90deg by add]
+= 0.577*2 -0.577 120deg  (chromium, firefox)
+= x 90deg  (webkit)
+[rotate: x 90deg on top of y 90deg by accumulate]
+= 0.577*2 -0.577 120deg
+[rotate: y 90deg on top of y 90deg by add]
+= y 180deg
+[rotate: y 90deg on top of y 90deg by accumulate]
+= y 180deg
+[rotate: x 0deg on top of y 90deg by add]
+= y 90deg
+[rotate: x 0deg on top of y 90deg by accumulate]
+= y 90deg
+[rotate: 1 1 0 60deg on top of y 90deg by add]
+= 0.268 0.925 -0.268 137.508deg  (chromium, firefox)
+= 0.707*2 0 60deg  (webkit)
+[rotate: 1 1 0 60deg on top of y 90deg by accumulate]
+= 0.268 0.925 -0.268 137.508deg
+[rotate: 0 0 -1 60deg on top of y 90deg by add]
+= -0.447 0.775 -0.447 104.478deg  (chromium, firefox)
+= -60deg  (webkit)
+[rotate: 0 0 -1 60deg on top of y 90deg by accumulate]
+= -0.447 0.775 -0.447 104.478deg
+[rotate: 0 0 0 60deg on top of y 90deg by add]
+= y 90deg  (chromium, firefox)
+= 0deg  (webkit)
+[rotate: 0 0 0 60deg on top of y 90deg by accumulate]
+= y 90deg
+[rotate: z 90deg on top of y 90deg by add]
+= 0.577*3 120deg  (chromium, firefox)
+= 90deg  (webkit)
+[rotate: z 90deg on top of y 90deg by accumulate]
+= 0.577*3 120deg
+[rotate: none on top of x 0deg by add]
+= 0deg  (chromium, firefox)
+= x 0deg  (webkit)
+[rotate: none on top of x 0deg by accumulate]
+= 0deg  (chromium, firefox)
+= x 0deg  (webkit)
+[rotate: 0deg on top of x 0deg by add]
+= 0deg  (chromium, firefox)
+= x 0deg  (webkit)
+[rotate: 0deg on top of x 0deg by accumulate]
+= 0deg  (chromium, firefox)
+= x 0deg  (webkit)
+[rotate: 90deg on top of x 0deg by add]
+= 90deg
+[rotate: 90deg on top of x 0deg by accumulate]
+= 90deg
+[rotate: -30deg on top of x 0deg by add]
+= -30deg
+[rotate: -30deg on top of x 0deg by accumulate]
+= -30deg
+[rotate: 400deg on top of x 0deg by add]
+= 400deg
+[rotate: 400deg on top of x 0deg by accumulate]
+= 400deg
+[rotate: x 90deg on top of x 0deg by add]
+= x 90deg
+[rotate: x 90deg on top of x 0deg by accumulate]
+= x 90deg
+[rotate: y 90deg on top of x 0deg by add]
+= y 90deg
+[rotate: y 90deg on top of x 0deg by accumulate]
+= y 90deg
+[rotate: x 0deg on top of x 0deg by add]
+= 0deg  (chromium, firefox)
+= x 0deg  (webkit)
+[rotate: x 0deg on top of x 0deg by accumulate]
+= 0deg  (chromium, firefox)
+= x 0deg  (webkit)
+[rotate: 1 1 0 60deg on top of x 0deg by add]
+= 0.707*2 0 60deg
+[rotate: 1 1 0 60deg on top of x 0deg by accumulate]
+= 0.707*2 0 60deg
+[rotate: 0 0 -1 60deg on top of x 0deg by add]
+= -60deg
+[rotate: 0 0 -1 60deg on top of x 0deg by accumulate]
+= -60deg
+[rotate: 0 0 0 60deg on top of x 0deg by add]
+= 0deg  (chromium, firefox)
+= 0*3 60deg  (webkit)
+[rotate: 0 0 0 60deg on top of x 0deg by accumulate]
+= 0deg  (chromium, firefox)
+= 0*3 60deg  (webkit)
+[rotate: z 90deg on top of x 0deg by add]
+= 90deg
+[rotate: z 90deg on top of x 0deg by accumulate]
+= 90deg
+[rotate: none on top of 1 1 0 60deg by add]
+= 0.707*2 0 60deg
+[rotate: none on top of 1 1 0 60deg by accumulate]
+= 0.707*2 0 60deg
+[rotate: 0deg on top of 1 1 0 60deg by add]
+= 0.707*2 0 60deg
+[rotate: 0deg on top of 1 1 0 60deg by accumulate]
+= 0.707*2 0 60deg
+[rotate: 90deg on top of 1 1 0 60deg by add]
+= 0.632 3.511e-17 0.775 104.478deg  (chromium)
+= 0.632 0 0.775 104.478deg  (firefox)
+= 90deg  (webkit)
+[rotate: 90deg on top of 1 1 0 60deg by accumulate]
+= 0.632 3.511e-17 0.775 104.478deg  (chromium)
+= 0.632 7.022e-17 0.775 104.478deg  (firefox)
+= 0.632 0 0.775 104.478deg  (webkit)
+[rotate: -30deg on top of 1 1 0 60deg by add]
+= 0.456 0.79 -0.409 66.452deg  (chromium, firefox)
+= -30deg  (webkit)
+[rotate: -30deg on top of 1 1 0 60deg by accumulate]
+= 0.456 0.79 -0.409 66.452deg
+[rotate: 400deg on top of 1 1 0 60deg by add]
+= 0.78 0.364 0.51 71.063deg  (chromium, firefox)
+= -320deg  (webkit)
+[rotate: 400deg on top of 1 1 0 60deg by accumulate]
+= 0.78 0.364 0.51 71.063deg  (chromium, firefox)
+= -0.78 -0.364 -0.51 288.937deg  (webkit)
+[rotate: x 90deg on top of 1 1 0 60deg by add]
+= 0.925 0.268 -0.268 137.508deg  (chromium, firefox)
+= x 90deg  (webkit)
+[rotate: x 90deg on top of 1 1 0 60deg by accumulate]
+= 0.925 0.268 -0.268 137.508deg
+[rotate: y 90deg on top of 1 1 0 60deg by add]
+= 0.268 0.925 0.268 137.508deg  (chromium, firefox)
+= y 90deg  (webkit)
+[rotate: y 90deg on top of 1 1 0 60deg by accumulate]
+= 0.268 0.925 0.268 137.508deg
+[rotate: x 0deg on top of 1 1 0 60deg by add]
+= 0.707*2 0 60deg
+[rotate: x 0deg on top of 1 1 0 60deg by accumulate]
+= 0.707*2 0 60deg
+[rotate: 1 1 0 60deg on top of 1 1 0 60deg by add]
+= 0.707*2 0 120deg
+[rotate: 1 1 0 60deg on top of 1 1 0 60deg by accumulate]
+= 0.707*2 0 120deg
+[rotate: 0 0 -1 60deg on top of 1 1 0 60deg by add]
+= 0.196 0.73 -0.655 82.819deg  (chromium, firefox)
+= -60deg  (webkit)
+[rotate: 0 0 -1 60deg on top of 1 1 0 60deg by accumulate]
+= 0.196 0.73 -0.655 82.819deg
+[rotate: 0 0 0 60deg on top of 1 1 0 60deg by add]
+= 0.707*2 0 60deg  (chromium, firefox)
+= 0deg  (webkit)
+[rotate: 0 0 0 60deg on top of 1 1 0 60deg by accumulate]
+= 0.707*2 0 60deg
+[rotate: z 90deg on top of 1 1 0 60deg by add]
+= 0.632 3.511e-17 0.775 104.478deg  (chromium)
+= 0.632 0 0.775 104.478deg  (firefox)
+= 90deg  (webkit)
+[rotate: z 90deg on top of 1 1 0 60deg by accumulate]
+= 0.632 3.511e-17 0.775 104.478deg  (chromium)
+= 0.632 7.022e-17 0.775 104.478deg  (firefox)
+= 0.632 0 0.775 104.478deg  (webkit)
+[rotate: none on top of 0 0 -1 60deg by add]
+= -60deg
+[rotate: none on top of 0 0 -1 60deg by accumulate]
+= -60deg
+[rotate: 0deg on top of 0 0 -1 60deg by add]
+= -60deg
+[rotate: 0deg on top of 0 0 -1 60deg by accumulate]
+= -60deg
+[rotate: 90deg on top of 0 0 -1 60deg by add]
+= 30deg
+[rotate: 90deg on top of 0 0 -1 60deg by accumulate]
+= 30deg
+[rotate: -30deg on top of 0 0 -1 60deg by add]
+= -90deg
+[rotate: -30deg on top of 0 0 -1 60deg by accumulate]
+= -90deg
+[rotate: 400deg on top of 0 0 -1 60deg by add]
+= 340deg  (chromium, webkit)
+= -20deg  (firefox)
+[rotate: 400deg on top of 0 0 -1 60deg by accumulate]
+= 340deg  (chromium, webkit)
+= -20deg  (firefox)
+[rotate: x 90deg on top of 0 0 -1 60deg by add]
+= 0.775 -0.447*2 104.478deg  (chromium, firefox)
+= x 90deg  (webkit)
+[rotate: x 90deg on top of 0 0 -1 60deg by accumulate]
+= 0.775 -0.447*2 104.478deg
+[rotate: y 90deg on top of 0 0 -1 60deg by add]
+= 0.447 0.775 -0.447 104.478deg  (chromium, firefox)
+= y 90deg  (webkit)
+[rotate: y 90deg on top of 0 0 -1 60deg by accumulate]
+= 0.447 0.775 -0.447 104.478deg
+[rotate: x 0deg on top of 0 0 -1 60deg by add]
+= -60deg
+[rotate: x 0deg on top of 0 0 -1 60deg by accumulate]
+= -60deg
+[rotate: 1 1 0 60deg on top of 0 0 -1 60deg by add]
+= 0.73 0.196 -0.655 82.819deg  (chromium, firefox)
+= 0.707*2 0 60deg  (webkit)
+[rotate: 1 1 0 60deg on top of 0 0 -1 60deg by accumulate]
+= 0.73 0.196 -0.655 82.819deg
+[rotate: 0 0 -1 60deg on top of 0 0 -1 60deg by add]
+= -120deg
+[rotate: 0 0 -1 60deg on top of 0 0 -1 60deg by accumulate]
+= -120deg
+[rotate: 0 0 0 60deg on top of 0 0 -1 60deg by add]
+= -60deg  (chromium, firefox)
+= 0deg  (webkit)
+[rotate: 0 0 0 60deg on top of 0 0 -1 60deg by accumulate]
+= -60deg
+[rotate: z 90deg on top of 0 0 -1 60deg by add]
+= 30deg
+[rotate: z 90deg on top of 0 0 -1 60deg by accumulate]
+= 30deg
+[rotate: none on top of 0 0 0 60deg by add]
+= 0deg  (chromium, firefox)
+= 0*3 60deg  (webkit)
+[rotate: none on top of 0 0 0 60deg by accumulate]
+= 0deg  (chromium, firefox)
+= 0*3 60deg  (webkit)
+[rotate: 0deg on top of 0 0 0 60deg by add]
+= 0deg  (chromium, firefox)
+= 0*3 60deg  (webkit)
+[rotate: 0deg on top of 0 0 0 60deg by accumulate]
+= 0deg  (chromium, firefox)
+= 0*3 60deg  (webkit)
+[rotate: 90deg on top of 0 0 0 60deg by add]
+= 90deg
+[rotate: 90deg on top of 0 0 0 60deg by accumulate]
+= 90deg
+[rotate: -30deg on top of 0 0 0 60deg by add]
+= -30deg
+[rotate: -30deg on top of 0 0 0 60deg by accumulate]
+= -30deg
+[rotate: 400deg on top of 0 0 0 60deg by add]
+= 400deg  (chromium, firefox)
+= -320deg  (webkit)
+[rotate: 400deg on top of 0 0 0 60deg by accumulate]
+= 400deg  (chromium, firefox)
+= -320deg  (webkit)
+[rotate: x 90deg on top of 0 0 0 60deg by add]
+= x 90deg
+[rotate: x 90deg on top of 0 0 0 60deg by accumulate]
+= x 90deg
+[rotate: y 90deg on top of 0 0 0 60deg by add]
+= y 90deg
+[rotate: y 90deg on top of 0 0 0 60deg by accumulate]
+= y 90deg
+[rotate: x 0deg on top of 0 0 0 60deg by add]
+= 0deg  (chromium, firefox)
+= 0*3 60deg  (webkit)
+[rotate: x 0deg on top of 0 0 0 60deg by accumulate]
+= 0deg  (chromium, firefox)
+= 0*3 60deg  (webkit)
+[rotate: 1 1 0 60deg on top of 0 0 0 60deg by add]
+= 0.707*2 0 60deg
+[rotate: 1 1 0 60deg on top of 0 0 0 60deg by accumulate]
+= 0.707*2 0 60deg
+[rotate: 0 0 -1 60deg on top of 0 0 0 60deg by add]
+= -60deg
+[rotate: 0 0 -1 60deg on top of 0 0 0 60deg by accumulate]
+= -60deg
+[rotate: 0 0 0 60deg on top of 0 0 0 60deg by add]
+= 0deg  (chromium, firefox)
+= 0*3 120deg  (webkit)
+[rotate: 0 0 0 60deg on top of 0 0 0 60deg by accumulate]
+= 0deg  (chromium, firefox)
+= 0*3 120deg  (webkit)
+[rotate: z 90deg on top of 0 0 0 60deg by add]
+= 90deg
+[rotate: z 90deg on top of 0 0 0 60deg by accumulate]
+= 90deg
+[rotate: none on top of z 90deg by add]
+= 90deg
+[rotate: none on top of z 90deg by accumulate]
+= 90deg
+[rotate: 0deg on top of z 90deg by add]
+= 90deg
+[rotate: 0deg on top of z 90deg by accumulate]
+= 90deg
+[rotate: 90deg on top of z 90deg by add]
+= 180deg
+[rotate: 90deg on top of z 90deg by accumulate]
+= 180deg
+[rotate: -30deg on top of z 90deg by add]
+= 60deg
+[rotate: -30deg on top of z 90deg by accumulate]
+= 60deg
+[rotate: 400deg on top of z 90deg by add]
+= 490deg
+[rotate: 400deg on top of z 90deg by accumulate]
+= 490deg
+[rotate: x 90deg on top of z 90deg by add]
+= 0.577*3 120deg  (chromium, firefox)
+= x 90deg  (webkit)
+[rotate: x 90deg on top of z 90deg by accumulate]
+= 0.577*3 120deg
+[rotate: y 90deg on top of z 90deg by add]
+= -0.577 0.577*2 120deg  (chromium, firefox)
+= y 90deg  (webkit)
+[rotate: y 90deg on top of z 90deg by accumulate]
+= -0.577 0.577*2 120deg
+[rotate: x 0deg on top of z 90deg by add]
+= 90deg
+[rotate: x 0deg on top of z 90deg by accumulate]
+= 90deg
+[rotate: 1 1 0 60deg on top of z 90deg by add]
+= 3.511e-17 0.632 0.775 104.478deg  (chromium)
+= 0 0.632 0.775 104.478deg  (firefox)
+= 0.707*2 0 60deg  (webkit)
+[rotate: 1 1 0 60deg on top of z 90deg by accumulate]
+= 3.511e-17 0.632 0.775 104.478deg  (chromium)
+= 7.022e-17 0.632 0.775 104.478deg  (firefox)
+= 0 0.632 0.775 104.478deg  (webkit)
+[rotate: 0 0 -1 60deg on top of z 90deg by add]
+= 30deg
+[rotate: 0 0 -1 60deg on top of z 90deg by accumulate]
+= 30deg
+[rotate: 0 0 0 60deg on top of z 90deg by add]
+= 90deg  (chromium, firefox)
+= 0deg  (webkit)
+[rotate: 0 0 0 60deg on top of z 90deg by accumulate]
+= 90deg
+[rotate: z 90deg on top of z 90deg by add]
+= 180deg
+[rotate: z 90deg on top of z 90deg by accumulate]
+= 180deg
+[scale between none and 1]
+= 1
+[scale between none and 3]
+= 2
+[scale between none and 3 2]
+= 2 1.5
+[scale between none and 3 2 5]
+= 2 1.5 3
+[scale between none and 50%]
+= 0.75
+[scale between none and -1]
+= 0
+[scale between none and 0 2]
+= 0.5 1.5
+[scale between 1 and none]
+= 1
+[scale between 1 and 3]
+= 2
+[scale between 1 and 3 2]
+= 2 1.5
+[scale between 1 and 3 2 5]
+= 2 1.5 3
+[scale between 1 and 50%]
+= 0.75
+[scale between 1 and -1]
+= 0
+[scale between 1 and 0 2]
+= 0.5 1.5
+[scale between 3 and none]
+= 2
+[scale between 3 and 1]
+= 2
+[scale between 3 and 3 2]
+= 3 2.5
+[scale between 3 and 3 2 5]
+= 3 2.5 3
+[scale between 3 and 50%]
+= 1.75
+[scale between 3 and -1]
+= 1
+[scale between 3 and 0 2]
+= 1.5 2.5
+[scale between 3 2 and none]
+= 2 1.5
+[scale between 3 2 and 1]
+= 2 1.5
+[scale between 3 2 and 3]
+= 3 2.5
+[scale between 3 2 and 3 2 5]
+= 3 2 3
+[scale between 3 2 and 50%]
+= 1.75 1.25
+[scale between 3 2 and -1]
+= 1 0.5
+[scale between 3 2 and 0 2]
+= 1.5 2
+[scale between 3 2 5 and none]
+= 2 1.5 3
+[scale between 3 2 5 and 1]
+= 2 1.5 3
+[scale between 3 2 5 and 3]
+= 3 2.5 3
+[scale between 3 2 5 and 3 2]
+= 3 2 3
+[scale between 3 2 5 and 50%]
+= 1.75 1.25 3
+[scale between 3 2 5 and -1]
+= 1 0.5 3
+[scale between 3 2 5 and 0 2]
+= 1.5 2 3
+[scale between 50% and none]
+= 0.75
+[scale between 50% and 1]
+= 0.75
+[scale between 50% and 3]
+= 1.75
+[scale between 50% and 3 2]
+= 1.75 1.25
+[scale between 50% and 3 2 5]
+= 1.75 1.25 3
+[scale between 50% and -1]
+= -0.25
+[scale between 50% and 0 2]
+= 0.25 1.25
+[scale between -1 and none]
+= 0
+[scale between -1 and 1]
+= 0
+[scale between -1 and 3]
+= 1
+[scale between -1 and 3 2]
+= 1 0.5
+[scale between -1 and 3 2 5]
+= 1 0.5 3
+[scale between -1 and 50%]
+= -0.25
+[scale between -1 and 0 2]
+= -0.5 0.5
+[scale between 0 2 and none]
+= 0.5 1.5
+[scale between 0 2 and 1]
+= 0.5 1.5
+[scale between 0 2 and 3]
+= 1.5 2.5
+[scale between 0 2 and 3 2]
+= 1.5 2
+[scale between 0 2 and 3 2 5]
+= 1.5 2 3
+[scale between 0 2 and 50%]
+= 0.25 1.25
+[scale between 0 2 and -1]
+= -0.5 0.5
+[scale: none on top of none by add]
+= 1  (chromium)
+= none  (firefox, webkit)
+[scale: none on top of none by accumulate]
+= 1  (chromium)
+= none  (firefox, webkit)
+[scale: 1 on top of none by add]
+= 1
+[scale: 1 on top of none by accumulate]
+= 1
+[scale: 3 on top of none by add]
+= 3
+[scale: 3 on top of none by accumulate]
+= 3
+[scale: 3 2 on top of none by add]
+= 3 2
+[scale: 3 2 on top of none by accumulate]
+= 3 2
+[scale: 3 2 5 on top of none by add]
+= 3 2 5
+[scale: 3 2 5 on top of none by accumulate]
+= 3 2 5
+[scale: 50% on top of none by add]
+= 0.5
+[scale: 50% on top of none by accumulate]
+= 0.5
+[scale: -1 on top of none by add]
+= -1
+[scale: -1 on top of none by accumulate]
+= -1
+[scale: 0 2 on top of none by add]
+= 0 2
+[scale: 0 2 on top of none by accumulate]
+= 0 2
+[scale: none on top of 1 by add]
+= 1
+[scale: none on top of 1 by accumulate]
+= 1
+[scale: 1 on top of 1 by add]
+= 1
+[scale: 1 on top of 1 by accumulate]
+= 1
+[scale: 3 on top of 1 by add]
+= 3
+[scale: 3 on top of 1 by accumulate]
+= 3
+[scale: 3 2 on top of 1 by add]
+= 3 2
+[scale: 3 2 on top of 1 by accumulate]
+= 3 2
+[scale: 3 2 5 on top of 1 by add]
+= 3 2 5
+[scale: 3 2 5 on top of 1 by accumulate]
+= 3 2 5
+[scale: 50% on top of 1 by add]
+= 0.5
+[scale: 50% on top of 1 by accumulate]
+= 0.5
+[scale: -1 on top of 1 by add]
+= -1
+[scale: -1 on top of 1 by accumulate]
+= -1
+[scale: 0 2 on top of 1 by add]
+= 0 2
+[scale: 0 2 on top of 1 by accumulate]
+= 0 2
+[scale: none on top of 3 by add]
+= 3
+[scale: none on top of 3 by accumulate]
+= 3
+[scale: 1 on top of 3 by add]
+= 3
+[scale: 1 on top of 3 by accumulate]
+= 3
+[scale: 3 on top of 3 by add]
+= 9
+[scale: 3 on top of 3 by accumulate]
+= 9  (chromium)
+= 5  (firefox, webkit)
+[scale: 3 2 on top of 3 by add]
+= 9 6
+[scale: 3 2 on top of 3 by accumulate]
+= 9 6  (chromium)
+= 5 4  (firefox, webkit)
+[scale: 3 2 5 on top of 3 by add]
+= 9 6 5
+[scale: 3 2 5 on top of 3 by accumulate]
+= 9 6 5  (chromium)
+= 5 4 5  (firefox, webkit)
+[scale: 50% on top of 3 by add]
+= 1.5
+[scale: 50% on top of 3 by accumulate]
+= 1.5  (chromium)
+= 2.5  (firefox, webkit)
+[scale: -1 on top of 3 by add]
+= -3
+[scale: -1 on top of 3 by accumulate]
+= -3  (chromium)
+= 1  (firefox, webkit)
+[scale: 0 2 on top of 3 by add]
+= 0 6
+[scale: 0 2 on top of 3 by accumulate]
+= 0 6  (chromium)
+= 2 4  (firefox, webkit)
+[scale: none on top of 3 2 by add]
+= 3 2
+[scale: none on top of 3 2 by accumulate]
+= 3 2
+[scale: 1 on top of 3 2 by add]
+= 3 2
+[scale: 1 on top of 3 2 by accumulate]
+= 3 2
+[scale: 3 on top of 3 2 by add]
+= 9 6
+[scale: 3 on top of 3 2 by accumulate]
+= 9 6  (chromium)
+= 5 4  (firefox, webkit)
+[scale: 3 2 on top of 3 2 by add]
+= 9 4
+[scale: 3 2 on top of 3 2 by accumulate]
+= 9 4  (chromium)
+= 5 3  (firefox, webkit)
+[scale: 3 2 5 on top of 3 2 by add]
+= 9 4 5
+[scale: 3 2 5 on top of 3 2 by accumulate]
+= 9 4 5  (chromium)
+= 5 3 5  (firefox, webkit)
+[scale: 50% on top of 3 2 by add]
+= 1.5 1
+[scale: 50% on top of 3 2 by accumulate]
+= 1.5 1  (chromium)
+= 2.5 1.5  (firefox, webkit)
+[scale: -1 on top of 3 2 by add]
+= -3 -2
+[scale: -1 on top of 3 2 by accumulate]
+= -3 -2  (chromium)
+= 1 0  (firefox, webkit)
+[scale: 0 2 on top of 3 2 by add]
+= 0 4
+[scale: 0 2 on top of 3 2 by accumulate]
+= 0 4  (chromium)
+= 2 3  (firefox, webkit)
+[scale: none on top of 3 2 5 by add]
+= 3 2 5
+[scale: none on top of 3 2 5 by accumulate]
+= 3 2 5
+[scale: 1 on top of 3 2 5 by add]
+= 3 2 5
+[scale: 1 on top of 3 2 5 by accumulate]
+= 3 2 5
+[scale: 3 on top of 3 2 5 by add]
+= 9 6 5
+[scale: 3 on top of 3 2 5 by accumulate]
+= 9 6 5  (chromium)
+= 5 4 5  (firefox, webkit)
+[scale: 3 2 on top of 3 2 5 by add]
+= 9 4 5
+[scale: 3 2 on top of 3 2 5 by accumulate]
+= 9 4 5  (chromium)
+= 5 3 5  (firefox, webkit)
+[scale: 3 2 5 on top of 3 2 5 by add]
+= 9 4 25
+[scale: 3 2 5 on top of 3 2 5 by accumulate]
+= 9 4 25  (chromium)
+= 5 3 9  (firefox, webkit)
+[scale: 50% on top of 3 2 5 by add]
+= 1.5 1 5
+[scale: 50% on top of 3 2 5 by accumulate]
+= 1.5 1 5  (chromium)
+= 2.5 1.5 5  (firefox, webkit)
+[scale: -1 on top of 3 2 5 by add]
+= -3 -2 5
+[scale: -1 on top of 3 2 5 by accumulate]
+= -3 -2 5  (chromium)
+= 1 0 5  (firefox, webkit)
+[scale: 0 2 on top of 3 2 5 by add]
+= 0 4 5
+[scale: 0 2 on top of 3 2 5 by accumulate]
+= 0 4 5  (chromium)
+= 2 3 5  (firefox, webkit)
+[scale: none on top of 50% by add]
+= 0.5
+[scale: none on top of 50% by accumulate]
+= 0.5
+[scale: 1 on top of 50% by add]
+= 0.5
+[scale: 1 on top of 50% by accumulate]
+= 0.5
+[scale: 3 on top of 50% by add]
+= 1.5
+[scale: 3 on top of 50% by accumulate]
+= 1.5  (chromium)
+= 2.5  (firefox, webkit)
+[scale: 3 2 on top of 50% by add]
+= 1.5 1
+[scale: 3 2 on top of 50% by accumulate]
+= 1.5 1  (chromium)
+= 2.5 1.5  (firefox, webkit)
+[scale: 3 2 5 on top of 50% by add]
+= 1.5 1 5
+[scale: 3 2 5 on top of 50% by accumulate]
+= 1.5 1 5  (chromium)
+= 2.5 1.5 5  (firefox, webkit)
+[scale: 50% on top of 50% by add]
+= 0.25
+[scale: 50% on top of 50% by accumulate]
+= 0.25  (chromium)
+= 0  (firefox, webkit)
+[scale: -1 on top of 50% by add]
+= -0.5
+[scale: -1 on top of 50% by accumulate]
+= -0.5  (chromium)
+= -1.5  (firefox, webkit)
+[scale: 0 2 on top of 50% by add]
+= 0 1
+[scale: 0 2 on top of 50% by accumulate]
+= 0 1  (chromium)
+= -0.5 1.5  (firefox, webkit)
+[scale: none on top of -1 by add]
+= -1
+[scale: none on top of -1 by accumulate]
+= -1
+[scale: 1 on top of -1 by add]
+= -1
+[scale: 1 on top of -1 by accumulate]
+= -1
+[scale: 3 on top of -1 by add]
+= -3
+[scale: 3 on top of -1 by accumulate]
+= -3  (chromium)
+= 1  (firefox, webkit)
+[scale: 3 2 on top of -1 by add]
+= -3 -2
+[scale: 3 2 on top of -1 by accumulate]
+= -3 -2  (chromium)
+= 1 0  (firefox, webkit)
+[scale: 3 2 5 on top of -1 by add]
+= -3 -2 5
+[scale: 3 2 5 on top of -1 by accumulate]
+= -3 -2 5  (chromium)
+= 1 0 5  (firefox, webkit)
+[scale: 50% on top of -1 by add]
+= -0.5
+[scale: 50% on top of -1 by accumulate]
+= -0.5  (chromium)
+= -1.5  (firefox, webkit)
+[scale: -1 on top of -1 by add]
+= 1
+[scale: -1 on top of -1 by accumulate]
+= 1  (chromium)
+= -3  (firefox, webkit)
+[scale: 0 2 on top of -1 by add]
+= 0 -2
+[scale: 0 2 on top of -1 by accumulate]
+= 0 -2  (chromium)
+= -2 0  (firefox, webkit)
+[scale: none on top of 0 2 by add]
+= 0 2
+[scale: none on top of 0 2 by accumulate]
+= 0 2
+[scale: 1 on top of 0 2 by add]
+= 0 2
+[scale: 1 on top of 0 2 by accumulate]
+= 0 2
+[scale: 3 on top of 0 2 by add]
+= 0 6
+[scale: 3 on top of 0 2 by accumulate]
+= 0 6  (chromium)
+= 2 4  (firefox, webkit)
+[scale: 3 2 on top of 0 2 by add]
+= 0 4
+[scale: 3 2 on top of 0 2 by accumulate]
+= 0 4  (chromium)
+= 2 3  (firefox, webkit)
+[scale: 3 2 5 on top of 0 2 by add]
+= 0 4 5
+[scale: 3 2 5 on top of 0 2 by accumulate]
+= 0 4 5  (chromium)
+= 2 3 5  (firefox, webkit)
+[scale: 50% on top of 0 2 by add]
+= 0 1
+[scale: 50% on top of 0 2 by accumulate]
+= 0 1  (chromium)
+= -0.5 1.5  (firefox, webkit)
+[scale: -1 on top of 0 2 by add]
+= 0 -2
+[scale: -1 on top of 0 2 by accumulate]
+= 0 -2  (chromium)
+= -2 0  (firefox, webkit)
+[scale: 0 2 on top of 0 2 by add]
+= 0 4
+[scale: 0 2 on top of 0 2 by accumulate]
+= 0 4  (chromium)
+= -1 3  (firefox, webkit)
+[translate between none and 4px 2px 6px at 0]
+= 0px
+[translate between none and 4px 2px 6px at 0.25]
+= 1px 0.5px 1.5px
+[translate between none and 4px 2px 6px at 0.9999]
+= 4px 2px 5.999px
+[translate between none and 4px 2px 6px at 1]
+= 4px 2px 6px
+[rotate between x 90deg and y 90deg at 0]
+= x 90deg
+[rotate between x 90deg and y 90deg at 0.25]
+= 0.939 0.344 0 75.876deg
+[rotate between x 90deg and y 90deg at 0.9999]
+= 0 1 0 89.993deg  (chromium, webkit)
+= y 89.993deg  (firefox)
+[rotate between x 90deg and y 90deg at 1]
+= y 90deg
+[rotate between none and x 90deg at 0]
+= x 0deg
+[rotate between none and x 90deg at 0.25]
+= x 22.5deg
+[rotate between none and x 90deg at 0.9999]
+= x 89.991deg
+[rotate between none and x 90deg at 1]
+= x 90deg
+[rotate between 90deg and -180deg at 0]
+= 90deg
+[rotate between 90deg and -180deg at 0.25]
+= 22.5deg
+[rotate between 90deg and -180deg at 0.9999]
+= -179.973deg
+[rotate between 90deg and -180deg at 1]
+= -180deg
+[scale between none and 3 2 5 at 0]
+= 1
+[scale between none and 3 2 5 at 0.25]
+= 1.5 1.25 2
+[scale between none and 3 2 5 at 0.9999]
+= 3 2 5
+[scale between none and 3 2 5 at 1]
+= 3 2 5
+[the long way: rotate3d(1, 0, 0, 170deg) to rotate3d(-1, 0.1, 0, 170deg) at 0.25]
+= 0.999 -0.05 0.002 0 -0.05 -0.995 0.087 0 -0.002 -0.087 -0.996 0*4 1  (chromium, webkit)
+= 0.778 0.458 -0.429 0 0.458 0.053 0.887 0 0.429 -0.887 -0.169 0*4 1  (firefox)
+[the long way: rotate3d(-1, 0.1, 0, 170deg) to rotate3d(1, 0, 0, 170deg) at 0.25]
+= 0.989 -0.149 -0.007 0 -0.149 -0.985 -0.087 0 0.007 0.087 -0.996 0*4 1  (chromium, webkit)
+= 0.68 -0.521 -0.516 0 -0.521 0.151 -0.84 0 0.516 0.84 -0.169 0*4 1  (firefox)
+[the long way: rotate3d(1, 0, 0, 170deg) to rotate3d(-1, 0.1, 0, 170deg) at 0.5]
+= 0.995 -0.1 0*2 -0.1 -0.995 0*4 -1 0*4 1  (chromium, webkit)
+= 0.512 0.024 -0.859 0 0.024 0.999 0.043 0 0.859 -0.043 0.51 0*4 1  (firefox)
+[the long way: rotate3d(-1, 0.1, 0, 170deg) to rotate3d(1, 0, 0, 170deg) at 0.5]
+= 0.995 -0.1 0*2 -0.1 -0.995 0*4 -1 0*4 1  (chromium, webkit)
+= 0.512 0.024 -0.859 0 0.024 0.999 0.043 0 0.859 -0.043 0.51 0*4 1  (firefox)
+[the long way: rotate3d(1, 0, 0, 100deg) to rotate3d(-1, 1, 0, 120deg) at 0.25]
+= 0.907 -0.385 0.169 0 -0.385 -0.598 0.703 0 -0.169 -0.703 -0.691 0*4 1  (chromium, webkit)
+= 0.867 0.251 -0.431 0 0.251 0.527 0.812 0 0.431 -0.812 0.394 0*4 1  (firefox)
+[the long way: rotate3d(-1, 1, 0, 120deg) to rotate3d(1, 0, 0, 100deg) at 0.25]
+= 0.412 -0.88 -0.235 0 -0.88 -0.318 -0.351 0 0.235 0.351 -0.906 0*4 1  (chromium, webkit)
+= 0.292 -0.324 -0.9 0 -0.324 0.852 -0.412 0 0.9 0.412 0.144 0*4 1  (firefox)
+[the long way: rotate3d(1, 0, 0, 100deg) to rotate3d(-1, 1, 0, 120deg) at 0.5]
+= 0.673 -0.735 0.076 0 -0.735 -0.655 0.171 0 -0.076 -0.171 -0.982 0*4 1  (chromium, webkit)
+= 0.56 0.11 -0.821 0 0.11 0.972 0.206 0 0.821 -0.206 0.532 0*4 1  (firefox)
+[the long way: rotate3d(-1, 1, 0, 120deg) to rotate3d(1, 0, 0, 100deg) at 0.5]
+= 0.673 -0.735 0.076 0 -0.735 -0.655 0.171 0 -0.076 -0.171 -0.982 0*4 1  (chromium, webkit)
+= 0.56 0.11 -0.821 0 0.11 0.972 0.206 0 0.821 -0.206 0.532 0*4 1  (firefox)
+[the long way: rotateX(150deg) to rotateY(150deg) at 0.25]
+= 0.747 0.622 -0.234 0 0.622 -0.53 0.577 0 0.234 -0.577 -0.783 0*4 1
+[the long way: rotateY(150deg) to rotateX(150deg) at 0.25]
+= -0.53 0.622 -0.577 0 0.622 0.747 0.234 0 0.577 -0.234 -0.783 0*4 1
+[the long way: rotateX(150deg) to rotateY(150deg) at 0.5]
+= 0.126 0.874 -0.469 0 0.874 0.126 0.469 0 0.469 -0.469 -0.749 0*4 1
+[the long way: rotateY(150deg) to rotateX(150deg) at 0.5]
+= 0.126 0.874 -0.469 0 0.874 0.126 0.469 0 0.469 -0.469 -0.749 0*4 1
+[the long way: rotate3d(0, 1, 0, 179deg) to rotate3d(1, -1, 0, 179deg) at 0.25]
+= -0.924 -0.383 -0.009 0 -0.383 0.924 -0.002 0 0.009 0.002 -1 0*4 1  (chromium, webkit)
+= -0.382 0.923 -0.032 0 0.923 0.383 0.021 0 0.032 -0.021 -0.999 0*4 1  (firefox)
+[the long way: rotate3d(1, -1, 0, 179deg) to rotate3d(0, 1, 0, 179deg) at 0.25]
+= -0.383 -0.924 0.007 0 -0.924 0.383 0.005 0 -0.007 -0.005 -1 0*4 1  (chromium, webkit)
+= 0.924 -0.383 0.007 0 -0.383 -0.923 0.037 0 -0.007 -0.037 -0.999 0*4 1  (firefox)
+[the long way: rotate3d(0, 1, 0, 179deg) to rotate3d(1, -1, 0, 179deg) at 0.5]
+= -0.707*2 0*2 -0.707 0.707 0*4 -1 0*4 1  (chromium, webkit)
+= 0.707*2 -0.017 0 0.707 -0.706 0.042 0 0.017 -0.042 -0.999 0*4 1  (firefox)
+[the long way: rotate3d(1, -1, 0, 179deg) to rotate3d(0, 1, 0, 179deg) at 0.5]
+= -0.707*2 0*2 -0.707 0.707 0*4 -1 0*4 1  (chromium, webkit)
+= 0.707*2 -0.017 0 0.707 -0.706 0.042 0 0.017 -0.042 -0.999 0*4 1  (firefox)
+[the long way: matrix3d(1, 0, 0, 0, 0, -0.985, 0.174, 0, 0, -0.174, -0.985, 0, 0, 0, 0, 1) to matrix3d(0.96, -0.196, -0.017, 0, -0.196, -0.945, -0.173, 0, 0.017, 0.17, -0.985, 0, 0, 0, 0, 1) at 0.25]
+= 0.994 -0.05 0.002 0 -0.05 -0.99 0.086 0 -0.002 -0.088 -0.996 0*4 1  (chromium, webkit)
+= 0.772 0.457 -0.43 0 0.46 0.051 0.881 0 0.43 -0.887 -0.171 0*4 1  (firefox)
+[the long way: matrix3d(0.96, -0.196, -0.017, 0, -0.196, -0.945, -0.173, 0, 0.017, 0.17, -0.985, 0, 0, 0, 0, 1) to matrix3d(1, 0, 0, 0, 0, -0.985, 0.174, 0, 0, -0.174, -0.985, 0, 0, 0, 0, 1) at 0.25]
+= 0.974 -0.149 -0.006 0 -0.149 -0.97 -0.088 0 0.006 0.085 -0.996 0*4 1  (chromium, webkit)
+= 0.666 -0.517 -0.509 0 -0.514 0.152 -0.827 0 0.518 0.838 -0.173 0*4 1  (firefox)
+[the long way: matrix3d(1, 0, 0, 0, 0, -0.985, 0.174, 0, 0, -0.174, -0.985, 0, 0, 0, 0, 1) to matrix3d(0.96, -0.196, -0.017, 0, -0.196, -0.945, -0.173, 0, 0.017, 0.17, -0.985, 0, 0, 0, 0, 1) at 0.5]
+= 0.985 -0.1 0*2 -0.1 -0.985 -0.002 0*2 -0.002 -1 0*4 1  (chromium, webkit)
+= 0.502 0.023 -0.853 0 0.028 0.989 0.043 0 0.862 -0.043 0.506 0*4 1  (firefox)
+[the long way: matrix3d(0.96, -0.196, -0.017, 0, -0.196, -0.945, -0.173, 0, 0.017, 0.17, -0.985, 0, 0, 0, 0, 1) to matrix3d(1, 0, 0, 0, 0, -0.985, 0.174, 0, 0, -0.174, -0.985, 0, 0, 0, 0, 1) at 0.5]
+= 0.985 -0.1 0*2 -0.1 -0.985 -0.002 0*2 -0.002 -1 0*4 1  (chromium, webkit)
+= 0.502 0.023 -0.853 0 0.028 0.989 0.043 0 0.862 -0.043 0.506 0*4 1  (firefox)
+[the long way: rotate between x 170deg and -1 0.1 0 170deg at 0.25]
+= -1 0.025 0 185.002deg  (chromium, webkit)
+= 0.9 0.436 0 99.734deg  (firefox)
+[the long way: rotate between x 170deg and -1 0.1 0 170deg at 0.5]
+= -0.999 0.05 0 180deg  (chromium, webkit)
+= 0.05 0.999 0 59.312deg  (firefox)
+[the long way: rotate between x 100deg and -1 1 0 120deg at 0.25]
+= -0.972 0.234 0 226.297deg  (chromium, webkit)
+= 0.883 0.469 0 66.774deg  (firefox)
+[the long way: rotate between x 100deg and -1 1 0 120deg at 0.5]
+= -0.914 0.406 0 190.816deg  (chromium, webkit)
+= 0.243 0.97 0 57.839deg  (firefox)
+[the long way: rotate between y 179deg and 1 -1 0 179deg at 0.25]
+= 0.195 -0.981 0 180.51deg  (chromium, webkit)
+= 0.556 0.832 0 177.828deg  (firefox)
+[the long way: rotate between y 179deg and 1 -1 0 179deg at 0.5]
+= 0.383 -0.924 0 180deg  (chromium, webkit)
+= 0.924 0.383 0 177.387deg  (firefox)
