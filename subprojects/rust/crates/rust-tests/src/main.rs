@@ -8,6 +8,7 @@
 mod examples;
 mod programs;
 mod rustc;
+mod short;
 mod source;
 
 use std::path::Path;
@@ -15,6 +16,20 @@ use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let mut arguments = std::env::args().skip(1).peekable();
+    if arguments.next_if(|first| first == "add").is_some() {
+        let words: Vec<String> = arguments.collect();
+        let added = match &words[..] {
+            [text, file] => short::add(Path::new("subprojects/rust/spec-data"), text, Path::new(file)),
+            _ => Err(anyhow::anyhow!("rust-tests add <text> <file>")),
+        };
+        return added.map_or_else(
+            |why| {
+                eprintln!("{why:#}");
+                ExitCode::from(2)
+            },
+            |()| ExitCode::SUCCESS,
+        );
+    }
     if arguments.next_if(|first| first == "rustc").is_none() {
         return conformance::examples::main(
             &[&examples::Examples, &programs::Programs, &source::Source],

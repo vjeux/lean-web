@@ -956,3 +956,30 @@ macros.fls_pcce9gmjpxba/1
     text {"error":["macro.proc.def","macros.fls_pcce9gmjpxba"]}
   {"edition":"2024","check":"extern crate proc_macro; #[proc_macro_derive(D)] pub fn m(x: proc_macro::TokenStream) -> proc_macro::TokenStream { x }","crate type":"proc-macro"}
     text {"verdict":"ok"}
+
+# Paths to associated items by the FLS, written from its sentences before their Lean.
+entities-and-resolution.fls_o1g0forw6xw/1
+  {"edition":"2024","check":"struct S; impl S { fn g() -> u8 { 1 } } fn f() -> u8 { S::g() }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; impl S { fn g() -> u8 { 1 } } fn f() -> u8 { S::h() }"}
+    text {"error":"names.scopes.associated-items.scope"}
+
+entities-and-resolution.fls_3sceutaqpqha/1
+  {"edition":"2024","check":"mod a { pub struct S; impl S { fn g() {} } } fn f() { a::S::g() }"}
+    text {"error":"vis.access"}
+  {"edition":"2024","check":"mod a { pub struct S; impl S { pub fn g() {} } } fn f() { a::S::g() }"}
+    text {"verdict":"ok"}
+
+implementations.fls_797etpdk5dyb/1
+  {"edition":"2024","check":"struct S; impl S { fn g() {} } mod a { impl super::S { fn h() {} } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"impl Option<u8> { fn g() {} }"}
+    text {"error":["implementations.fls_797etpdk5dyb","items.impl.inherent.coherence"]}
+  {"edition":"2024","check":"impl u8 { fn g() {} }"}
+    text {"error":["implementations.fls_797etpdk5dyb","items.impl.inherent.coherence"]}
+
+implementations.fls_eIHc8Y9fBtr0/1
+  {"edition":"2024","check":"struct S; impl S { fn new() -> Self { S } fn g() -> S { Self::new() } }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; struct R; impl S { fn new() -> Self { R } }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}

@@ -2256,6 +2256,10 @@ names.scopes.associated-items.scope/1
   {"edition":"2024","check":"struct S; fn f() -> u8 { S::A }"}
     text {"error":"names.scopes.associated-items.scope"}
     rustc {"error":"E0599"}
+  {"edition":"2024","check":"struct S; impl S { fn g() {} } fn f() { g() }"}
+    text {"error":"names.scopes.intro"}
+  {"edition":"2024","check":"struct S; impl S { fn g() {} } fn f() { S::g() }"}
+    text {"verdict":"ok"}
 
 layout.primitive.size/2
   {"edition":"2024","check":"const _: () = if core::mem::size_of::<u8>() != 1 || core::mem::size_of::<i16>() != 2 || core::mem::size_of::<i32>() != 4 { [()][1] };"}
@@ -3486,3 +3490,50 @@ attributes.activity.intro/2
     text {"error":"names.scopes.intro"}
   {"edition":"2024","check":"#[must_use] #[m::sizes] struct S; fn f(x: I5) {}","with":["m"]}
     text {"verdict":"ok"}
+
+# Paths to associated items and calls of them, written from the sentences before their Lean: what a path that leads to a type gives with one more name behind it.
+items.impl.inherent.associated-items/1
+  {"edition":"2024","check":"struct S; impl S { fn g() -> u8 { 1 } } fn f() -> u8 { S::g() }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; struct R; impl S { fn g() -> u8 { 1 } } fn f() -> u8 { R::g() }"}
+    text {"error":"items.impl.inherent.associated-items"}
+
+items.impl.inherent.associated-item-path/1
+  {"edition":"2024","check":"struct S; impl S { const C: u8 = 1; fn g() -> u8 { 2 } } fn f() -> u8 { S::C + S::g() }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; impl S { fn g() -> u8 { 2 } } fn f() -> bool { S::g() }"}
+    text {"error":["type.bool.expr.intro","types-and-traits.fls_dhksyjrvx9a"]}
+  {"edition":"2024","check":"mod a { pub struct S; impl S { pub fn g() -> u8 { 2 } } } use a::S as R; fn f() -> u8 { R::g() }"}
+    text {"verdict":"ok"}
+
+items.impl.inherent.coherence/1
+  {"edition":"2024","check":"struct S; impl S { fn g() -> u8 { 1 } } impl S { fn h() -> bool { true } } fn f() -> bool { S::g(); S::h() }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; impl S { fn g() -> u8 { 1 } } impl S { fn h() -> bool { true } } fn f() -> u8 { S::h() }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+items.associated.fn.intro/1
+  {"edition":"2024","check":"struct S; impl S { fn new(a: u8) -> S { S } } fn f() -> S { S::new(1) }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; impl S { fn new(a: u8) -> S { S } } fn f() -> S { S::new(true) }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+  {"edition":"2024","check":"struct S; impl S { fn new(a: u8) -> S { S } } fn f() -> S { S::new() }"}
+    text {"error":"expressions.fls_jTMQa6AJSMpE"}
+
+items.associated.const.intro/1
+  {"edition":"2024","check":"struct S; impl S { const C: u8 = 1; } fn f() -> u8 { S::C }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; impl S { const C: u8 = 1; } fn f() -> bool { S::C }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+items.associated.const.name/2
+  {"edition":"2024","check":"struct S; impl S { const C: u8 = 1; } const D: u8 = S::C;"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; impl S { const C: u8 = true; }"}
+    text {"error":"types-and-traits.fls_dhksyjrvx9a"}
+
+items.associated.const.eval/1
+  {"edition":"2024","check":"struct S; impl S { const C: u8 = 1 / 0; }"}
+    text {"verdict":"ok"}
+  {"edition":"2024","check":"struct S; impl S { const C: u8 = 1 / 0; } const D: u8 = S::C;"}
+    text {"error":"const-eval.const-expr.error"}
