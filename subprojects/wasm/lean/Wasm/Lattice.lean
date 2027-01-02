@@ -490,45 +490,44 @@ theorem val_trans {a b c : ValType} (ok : Spec.Valtype_ok C b) (h : Spec.Valtype
   · obtain ⟨m, z, rfl, l', s'⟩ := above_ref k
     exact val_cases.mpr (.inr (.inr ⟨_, _, _, _, rfl, rfl, by rcases l with l | l; exact .inl l; exact .inr (l'.resolve_left l), .trans (ref_ok.mp ok) s s'⟩))
 
+theorem below_top {a : Option ValType} : BelowWithTop C a none := nofun
+theorem below_some {a b : ValType} : BelowWithTop C (some a) (some b) ↔ Spec.Valtype_sub C a b := ⟨fun h => by obtain ⟨_, e, h⟩ := h b rfl; cases e; exact h, fun h _ e => by cases e; exact ⟨a, rfl, h⟩⟩
+theorem top_below {b : ValType} : ¬BelowWithTop C none (some b) := fun h => by obtain ⟨_, e, _⟩ := h b rfl; cases e
+theorem below_refl {a : Option ValType} : BelowWithTop C a a := fun t e => ⟨t, e, val_refl⟩
+
 /-- spec 016 FR16: "**Corollary (Type Lattice).** Assuming the addition of a provisional top type, … form a lattice with respect to their …" subtype relation (`appendix/properties`). -/
 theorem typeLattice : TypeLattice := fun C ok Ok hOk => by
   subst hOk
-  refine ⟨fun a _ => ?_, fun a b c _ hb _ h k => ?_, fun a b ha hb => ?_, fun a b ha hb => ?_⟩
-  · cases a with
-    | none => trivial
-    | some t => exact val_refl
-  · cases c with
-    | none => cases a <;> trivial
-    | some c => cases b with
-      | none => cases k
-      | some b => cases a with
-        | none => cases h
-        | some a => exact val_trans (hb b rfl) h k
+  refine ⟨fun a _ => below_refl, fun a b c _ hb _ h k => ?_, fun a b ha hb => ?_, fun a b ha hb => ?_⟩
+  · intro t e
+    obtain ⟨u, eu, k⟩ := k t e
+    obtain ⟨v, ev, h⟩ := h u eu
+    exact ⟨v, ev, val_trans (hb u eu) h k⟩
   · -- The top is above all, so the other one is the bound.
     cases a with
-    | none => exact ⟨b, hb, by cases b <;> trivial, by cases b with | none => trivial | some t => exact val_refl, fun _ _ _ h => h⟩
+    | none => exact ⟨b, hb, below_top, below_refl, fun _ _ _ h => h⟩
     | some a => cases b with
-      | none => exact ⟨some a, ha, val_refl, trivial, fun _ _ h _ => h⟩
+      | none => exact ⟨some a, ha, below_refl, below_top, fun _ _ h _ => h⟩
       | some b =>
         obtain ⟨t, o, l, l', most⟩ := greatestLowerBounds C a b ok (ha a rfl) (hb b rfl)
-        refine ⟨some t, fun _ e => by cases e; exact o, l, l', fun d hd h h' => ?_⟩
+        refine ⟨some t, fun _ e => by cases e; exact o, below_some.mpr l, below_some.mpr l', fun d hd h h' => ?_⟩
         cases d with
-        | none => cases h
-        | some d => exact most d (hd d rfl) h h'
+        | none => exact absurd h top_below
+        | some d => exact below_some.mpr (most d (hd d rfl) (below_some.mp h) (below_some.mp h'))
   · cases a with
-    | none => exact ⟨none, nofun, trivial, by cases b <;> trivial, fun _ _ h _ => h⟩
+    | none => exact ⟨none, nofun, below_top, below_top, fun _ _ h _ => h⟩
     | some a => cases b with
-      | none => exact ⟨none, nofun, trivial, trivial, fun _ _ _ h => h⟩
+      | none => exact ⟨none, nofun, below_top, below_top, fun _ _ _ h => h⟩
       | some b =>
         rcases conditionalLeastUpperBounds C a b ok (ha a rfl) (hb b rfl) with h | ⟨t, o, l, l', least⟩
-        · refine ⟨none, nofun, trivial, trivial, fun d hd k k' => ?_⟩
+        · refine ⟨none, nofun, below_top, below_top, fun d hd k k' => ?_⟩
           cases d with
-          | none => trivial
-          | some d => exact absurd ⟨d, hd d rfl, k, k'⟩ h
-        · refine ⟨some t, fun _ e => by cases e; exact o, l, l', fun d hd k k' => ?_⟩
+          | none => exact below_top
+          | some d => exact absurd ⟨d, hd d rfl, below_some.mp k, below_some.mp k'⟩ h
+        · refine ⟨some t, fun _ e => by cases e; exact o, below_some.mpr l, below_some.mpr l', fun d hd k k' => ?_⟩
           cases d with
-          | none => trivial
-          | some d => exact least d (hd d rfl) k k'
+          | none => exact below_top
+          | some d => exact below_some.mpr (least d (hd d rfl) (below_some.mp k) (below_some.mp k'))
 
 /-- A type below one that is a bottom is one. -/
 theorem bottom_down {a b : ValType} (h : Spec.Valtype_sub C a b) (n : IsBottom b) (v : ValidTypes C) (ha : Spec.Valtype_ok C a) : IsBottom a := by

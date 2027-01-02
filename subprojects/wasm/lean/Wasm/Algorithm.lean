@@ -7,7 +7,7 @@ import Wasm.Gen.ExecutionValues
 bar, and a test holds these to the page: each is there, and none of the page's is missing. Three of its cases do not say what the typing rules do, and follow the rules here (`docs/spec-issues/wasm-validation-algorithm.md`). The rules themselves are `Spec.Instr_ok`, and
 `is_the_rules` in `Validation/Opcodes.lean` proves that this finds exactly what they derive (spec 016 FR16).
 
-The types of the pseudo code are those of the language: "These representations assume that all types have been closed by substituting all type indices with their respective defined types."
+The types of the pseudo code are those of the language: "These representations assume that all types have been closed by substituting all type indices … with their respective defined types."
 
     | type num_type = I32 | I64 | F32 | F64
     | type vec_type = V128
@@ -145,8 +145,8 @@ inductive Origin where
   | block | loop | if_ | else_ | try_table | catch_ | func
 deriving DecidableEq
 
-/-- "For each entered block, the control stack records a *control frame* with the originating opcode, the types on the top of the operand stack at the start and end of the block, the height of the operand stack at the start
-of the block, the height of the initialization stack at the start of the block, and a flag recording whether the remainder of the block is unreachable".
+/-- "For each entered block, the control stack records a *control frame* with the originating opcode, the types on the top of the operand stack at the start and end of the block …, the height of the operand stack at the start
+of the block …, the height of the initialization stack at the start of the block …, and a flag recording whether the remainder of the block is unreachable".
 
     | type ctrl_frame = {
     | opcode : opcode

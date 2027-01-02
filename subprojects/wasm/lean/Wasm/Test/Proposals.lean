@@ -55,7 +55,7 @@ def proposals_go_by_their_words : Bool :=
 
 #guard proposals_go_by_their_words
 
-/-- spec 016 FR4: 128-bit addition of 1 + 2 * 2^64 and 2 + 3 * 2^64, whose upper half is 5. SpiderMonkey and JavaScriptCore give 3 and 5 as well. V8 refuses it, "invalid numeric opcode: 0xfc13". -/
+/-- spec 016 FR4: 128-bit addition of 1 + 2 * 2^64 and 2 + 3 * 2^64, whose upper half is 5. SpiderMonkey and JavaScriptCore give 3 and 5 as well. V8 refuses it, `invalid numeric opcode: 0xfc13`. -/
 def wide_arithmetic : Bool :=
   isNeeded .wideArithmetic { wideArithmetic := true } "0106 01 6000 02 7e7e 0302 0100 0705 0101 66 00 00 0a0e 01 0c 00 4201 4202 4202 4203 fc13 0b"
     (.ended (.values [.CONST .I64 (3 : BitVec 64), .CONST .I64 (5 : BitVec 64)]))
@@ -63,7 +63,7 @@ def wide_arithmetic : Bool :=
 #guard wide_arithmetic
 
 /-- spec 016 FR4: two imports from one module, each with its type, and with one type for both. Off, their bytes are no import: nothing in release 3.0 has that kind. SpiderMonkey takes both. V8 and
-JavaScriptCore refuse both, V8 with "unknown import kind 0x7f" and "0x7e". The same imports written out are release 3.0. -/
+JavaScriptCore refuse both, V8 with `unknown import kind 0x7f` and `0x7e`. The same imports written out are release 3.0. -/
 def compact_imports : Bool :=
   let withTypes := "0105 01 6000 01 7f 020e 01 0161 00 7f 02 0162 0000 0163 0000"
   let oneType := "0105 01 6000 01 7f 020c 01 0161 00 7e 0000 02 0162 0163"
@@ -75,8 +75,8 @@ def compact_imports : Bool :=
 
 #guard compact_imports
 
-/-- spec 016 FR4: a `try` that catches what it throws. V8: 1, and with `--no-experimental-wasm-legacy-eh` "invalid opcode 0x6". A `rethrow` that is in no clause: V8 refuses it, "rethrow not
-targeting catch or catch-all". -/
+/-- spec 016 FR4: a `try` that catches what it throws. V8: 1, and with `--no-experimental-wasm-legacy-eh` `invalid opcode 0x6`. A `rethrow` that is in no clause: V8 refuses it, `rethrow not
+targeting catch or catch-all`. -/
 def legacy_exceptions : Bool :=
   isNeeded .legacyExceptions { legacyExceptions := true } "0108 02 600000 6000 01 7f 0302 0101 0d03 01 0000 0705 0101 66 00 00 0a0d 01 0b 00 067f 0800 0700 4101 0b 0b" (i32 [1]) ∧
   isNeeded .legacyExceptions { legacyExceptions := true } "0104 01 600000 0302 0100 0a09 01 07 00 0640 0900 0b 0b" (.invalid (.noCatch 0))
@@ -85,8 +85,8 @@ where
 
 #guard legacy_exceptions
 
-/-- spec 016 FR7: shared memories and atomic instructions. V8: takes the shared memory, and refuses one without a maximum ("shared memory must have a maximum defined"); an atomic addition gives what
-was there, 0, on a shared memory and on another one; an address that is not aligned traps ("operation does not support unaligned accesses"); less alignment than the access has is refused; a notify wakes
+/-- spec 016 FR7: shared memories and atomic instructions. V8: takes the shared memory, and refuses one without a maximum (`shared memory must have a maximum defined`); an atomic addition gives what
+was there, 0, on a shared memory and on another one; an address that is not aligned traps (`operation does not support unaligned accesses`); less alignment than the access has is refused; a notify wakes
 nobody on a memory that is not shared; a fence does nothing, and has one byte that it can end with. -/
 def threads : Bool :=
   let isNeeded := isNeeded .threads { threads := true }
@@ -121,8 +121,8 @@ def shared_memories_match_shared_ones : Bool :=
 
 #guard shared_memories_match_shared_ones
 
-/-- spec 016 FR4: a module with a legacy instruction has none of the newer exceptions, and nothing in its bytes that came after release 3.0. V8 and JavaScriptCore refuse the first one, V8 with "module uses a
-mix of legacy and new exception handling instructions", and SpiderMonkey takes it. All three take the second one, a fence, against the document's chapter on the binary format (docs/disagreements.md). -/
+/-- spec 016 FR4: a module with a legacy instruction has none of the newer exceptions, and nothing in its bytes that came after release 3.0. V8 and JavaScriptCore refuse the first one, V8 with `module uses a
+mix of legacy and new exception handling instructions`, and SpiderMonkey takes it. All three take the second one, a fence, against the document's chapter on the binary format (docs/disagreements.md). -/
 def legacy_beside_the_newer : Bool :=
   ask { legacyExceptions := true } "0104 01 600000 0302 0100 0a0b 01 09 00 0640 1f40 00 0b 0b 0b" = .invalid (.legacyBeside "try_table or throw_ref") ∧
   ask .all "0104 01 600000 0302 0100 0a0a 01 08 00 0640 0b fe0300 0b" = .bytes .legacyBeside

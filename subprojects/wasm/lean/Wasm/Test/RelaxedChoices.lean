@@ -38,7 +38,7 @@ def words8 : IShape := .mk (.X .I16 (.mk 8 (by decide)) (by decide)) (by decide)
 def dot (P : Choices) (v_1 v_2 : BitVec 128) : Option (BitVec 128) :=
   Spec.vextbinop__ P bytes16 words8 (VExtBinOp.Jnn_Jnn.RELAXED_DOT_S (by decide)) v_1 v_2
 
-/-- spec 016 FR1, FR3: "Relaxed dot product is implementation-dependent when the second operand is negative in a signed interpretation": the
+/-- spec 016 FR1, FR3: "Relaxed dot product is implementation-dependent when the second operand is negative in a signed" interpretation: the
 product of 1 and -1 is -1 with one choice, and 255 with the other. -/
 theorem dot_of_a_negative_number : dot first 1 0xFF = some 0xFFFF ∧ dot other 1 0xFF = some 0xFF := by decide +kernel
 

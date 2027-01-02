@@ -11,7 +11,7 @@ namespace Wasm.Test.Notes
 
 variable {H : Host} {P : Choices} {C : Context}
 
-/-- spec 016 FR1: "the following instruction sequence terminates after three steps", `(CONST F64 q_1) (CONST F64 q_2) (UNOP F64 NEG) (CONST F64 q_3) (BINOP F64 ADD) (BINOP F64 MUL)`, "where `q_4 = -q_2` and
+/-- spec 016 FR1: "the following instruction sequence, `(CONST F64 q_1) (CONST F64 q_2) (UNOP F64 NEG) (CONST F64 q_3) (BINOP F64 ADD) (BINOP F64 MUL)`, terminates after three steps: … where `q_4 = -q_2` and
 `q_5 = -q_2 + q_3` and `q_6 = q_1 * (-q_2 + q_3)`". The operators give the set of what can come out, and there is such a step for each of these. -/
 theorem three_steps (z : State) (q_1 q_2 q_3 q_4 q_5 q_6 : F64) {sums products : List F64} (h_4 : q_4 ∈ Spec.fneg_ 64 q_2) (sum : Spec.binop_ P .F64 .ADD q_4 q_3 = some sums) (h_5 : q_5 ∈ sums)
     (product : Spec.binop_ P .F64 .MUL q_1 q_5 = some products) (h_6 : q_6 ∈ products) :

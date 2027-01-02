@@ -225,7 +225,7 @@ theorem norm_or_subnorm (z : fN N) (h : z ≠ .POS .INF ∧ z ≠ .NEG .INF) (h'
   · exact absurd rfl h.2
   · exact absurd n h'
 
-/-- “the smaller of z₁ and z₂”, where neither is a NaN, an infinity or a zero beside the other zero. -/
+/-- “the smaller value of `z_1` and `z_2`”, where neither is a NaN, an infinity or a zero beside the other zero. -/
 theorem of_values (R : Rat → Rat → Prop) [∀ a b, Decidable (R a b)] (total : ∀ a b, ¬R a b → R b a) (antisymm : ∀ a b, R a b → R b a → a = b)
     {z_1 z_2 : fN N} (h : ∀ ok ok', ¬(z_1 = .POS (.SUBNORM 0 ok) ∧ z_2 = .NEG (.SUBNORM 0 ok')))
     (h' : ∀ ok ok', ¬(z_1 = .NEG (.SUBNORM 0 ok) ∧ z_2 = .POS (.SUBNORM 0 ok'))) {q_1 q_2 : Rat} (h_1 : Spec.fval_ N z_1 = some q_1)

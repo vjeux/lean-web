@@ -28,16 +28,16 @@ def store_init : Store := ⟨[], [], [], [], [], [], [], [], [], []⟩
 
 /-! ## Modules -/
 
-/-- "If there exists a derivation for the byte sequence as a `Bmodule`, yielding a module, then return it. Else, return `ERROR`." With proposals on, the derivation is by the grammar that has their parts. -/
+/-- "If there exists a derivation for the byte sequence `byte*` as a `Bmodule` according to the binary grammar for modules, yielding a module `m`, then return `m`. Else, return `ERROR`." With proposals on, the derivation is by the grammar that has their parts. -/
 def module_decode (bytes : ByteArray) (f : Features := {}) : Option Module := (Binary.decode bytes {} f).toOption
 
-/-- "If there exists a derivation for the source as a `Tmodule` according to the text grammar for modules, yielding a module, then return it." -/
+/-- "If there exists a derivation for the source `char*` as a `Tmodule` according to the text grammar for modules, yielding a module `m`, then return `m`." -/
 def module_parse (source : List Char) (m : Module) (f : Features := {}) : Prop := Text.IsText source m f
 
-/-- "If the module is valid, then return nothing. Else, return `ERROR`." With legacy instructions for exceptions, a module is only valid without what release 3.0 has for them. -/
+/-- "If `module` is valid, then return nothing. Else, return `ERROR`." With legacy instructions for exceptions, a module is only valid without what release 3.0 has for them. -/
 def module_validate (m : Module) (f : Features := {}) : Prop := (∃ mt, Spec.Module_ok m mt) ∧ f.Allow m ∧ m.legacyBeside = none
 
-/-- "Try instantiating the module in the store with external addresses as imports": the new store, with the instance or `ERROR`. Instantiation that is not
+/-- "Try instantiating `module` in `store` with external addresses `externaddr*` as imports": the new store, with the instance or `ERROR`. Instantiation that is not
 defined, because the module is not valid or an import does not match, is an error in the same store. -/
 inductive module_instantiate (H : Host) (P : Choices) (s : Store) (m : Module) (imports : List ExternAddr) : Store → Except Failure ModuleInst → Prop where
   | succeeds {c : Config} {s' : Store} {f : Frame} : Spec.instantiate H P s m imports c → Spec.Steps H P c ⟨⟨s', f⟩, []⟩ → module_instantiate H P s m imports s' (.ok f.MODULE)
@@ -53,18 +53,18 @@ def module_imports (m : Module) (out : List (Name × Name × ExternType)) : Prop
 def module_exports (m : Module) (out : List (Name × ExternType)) : Prop :=
   ∃ xts xts', Spec.Module_ok m ⟨xts, xts'⟩ ∧ out = (List.zip m.exports xts').map fun (e, xt) => (e.name, xt)
 
-/-- "If there exists an `exportinst_i` such that its name equals `name`, then return the external address." -/
+/-- "If there exists an `exportinst_i` in `moduleinst.EXPORTS` such that name `exportinst_i.NAME` equals `name`, then: Return the external address `exportinst_i.ADDR`." -/
 def instance_export (m : ModuleInst) (name : Name) : Option ExternAddr := (m.EXPORTS.find? fun e => e.NAME = name).map (·.ADDR)
 
 /-! ## Functions -/
 
-/-- "Let `funcaddr` be the result of allocating a host function in the store with the defined type, host function code and an empty module instance." -/
+/-- "Let `funcaddr` be the result of allocating a host function in `store` with defined type `deftype`, host function code `hostfunc` and an empty module instance." -/
 def func_alloc (s : Store) (dt : DefType) (code : HostFunc) : Store × FuncAddr := Spec.allocfunc s dt (.HOSTFUNC code.a) ⟨[], [], [], [], [], [], [], [], []⟩
 
 /-- `S.FUNCS[a].TYPE` -/
 def func_type (s : Store) (a : FuncAddr) : Option DefType := s.FUNCS[a]?.map (·.TYPE)
 
-/-- "Try invoking the function in the store with values as arguments": the new store, with values, an exception or `ERROR`. Invocation that is not defined is an error,
+/-- "Try invoking the function `funcaddr` in `store` with values `val*` as arguments": the new store, with values, an exception or `ERROR`. Invocation that is not defined is an error,
 too: "Invocation may fail with an error if the arguments do not fit the function type" (`exec/modules.rst`). -/
 inductive func_invoke (H : Host) (P : Choices) (s : Store) (a : FuncAddr) (args : List Val) : Store → Except Failure (List Val) → Prop where
   | returns {c : Config} {s' : Store} {f : Frame} {vs : List Val} : Spec.invoke s a args c → Spec.Steps H P c ⟨⟨s', f⟩, vs.map Val.toInstr⟩ → func_invoke H P s a args s' (.ok vs)

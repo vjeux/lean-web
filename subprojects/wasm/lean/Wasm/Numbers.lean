@@ -679,7 +679,7 @@ def value (N : Nat) (z : fN N) (q : Rat) : Prop := Spec.fval_ N z = some q
 -/
 def Exact (N : Nat) (q : Rat) : Prop := ∃ z : fN N, value N z q
 
-/-- “A *limit* number is a positive or negative number whose magnitude is the smallest power of 2 that is not exactly representable.”
+/-- “A *limit* number for a given floating-point bit width `N` is a positive or negative number whose magnitude is the smallest power of `2` that is not exactly representable as a floating-point number of width `N`”
 
     | \F{limit}_N &=& 2^{2^{\expon(N)-1}} \\
 -/

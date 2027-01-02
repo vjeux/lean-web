@@ -110,23 +110,23 @@ def Valid (C : Context) (is : List Instr) (it : OpenInstrType) : Prop := ∀ σ 
 
 /-! ## The statements -/
 
-/-- "**Theorem (Preservation).** If a configuration `S;T` is valid with result type `[t*]`, and steps to `S';T'`, then `S';T'` is a valid configuration with the same result type. Furthermore, `S'` is an extension of `S`." Host functions
+/-- "**Theorem (Preservation).** If a configuration `S;T` is valid with result type `[t*]` …, and steps to `S';T'` …, then `S';T'` is a valid configuration with the same result type …. Furthermore, `S'` is an extension of `S` …." Host functions
 have to be valid. -/
 def Preservation (H : Host) (P : Choices) : Prop := ∀ c c' ts, H.Valid c.state.store → Spec.Config_ok c ts → Spec.Step H P c c' → Spec.Config_ok c' ts ∧ Spec.Extend_store c.state.store c'.state.store
 
 /-- "A *terminal* thread is one whose sequence of instructions is a result. A terminal configuration is a configuration whose thread is terminal." -/
 def Terminal (c : Config) : Prop := ∃ r, c.instrs = Spec.lift_result r
 
-/-- "**Theorem (Progress).** If a configuration `S;T` is valid, then either it is terminal, or it can step to some configuration `S';T'`." -/
+/-- "**Theorem (Progress).** If a configuration `S;T` is valid …, then either it is terminal, or it can step to some configuration `S';T'` …." -/
 def Progress (H : Host) (P : Choices) : Prop := ∀ c ts, H.Valid c.state.store → Spec.Config_ok c ts → Terminal c ∨ ∃ c', Spec.Step H P c c'
 
-/-- "**Corollary (Soundness).** If a configuration `S;T` is valid, then it either diverges or takes a finite number of steps to reach a terminal configuration `S';T'` that is valid with the same result type and where `S'` is an extension of `S`." -/
+/-- "**Corollary (Soundness).** If a configuration `S;T` is valid …, then it either diverges or takes a finite number of steps to reach a terminal configuration `S';T'` … that is valid with the same result type … and where `S'` is an extension of `S` …." -/
 def Soundness (H : Host) (P : Choices) : Prop := ∀ c ts, H.Valid c.state.store → Spec.Config_ok c ts →
   (∃ run : Nat → Config, run 0 = c ∧ ∀ n, Spec.Step H P (run n) (run (n + 1))) ∨
     ∃ c', Spec.Steps H P c c' ∧ Terminal c' ∧ Spec.Config_ok c' ts ∧ Spec.Extend_store c.state.store c'.state.store
 
-/-- "**Theorem (Principal Types).** If an instruction sequence is valid with some closed instruction type, then it is also valid with a possibly open instruction type `instrtype_min`, such that for *every* closed type `instrtype'` with which it is
-valid, there exists a substitution `σ`, such that `σ(instrtype_min)` is a subtype of `instrtype'`." -/
+/-- "**Theorem (Principal Types).** If an instruction sequence `instr*` is valid with some closed instruction type `instrtype` …, then it is also valid with a possibly open instruction type `instrtype_min` …, such that for *every* closed type `instrtype'`
+with which `instr*` is valid …, there exists a substitution `σ`, such that `σ(instrtype_min)` is a subtype of `instrtype'` …." -/
 def IsPrincipal (C : Context) (is : List Instr) (least : OpenInstrType) : Prop :=
   Valid C is least ∧ ∀ it', Spec.Instrs_ok C is it' → ∃ σ it'', (least.subst σ).closed? = some it'' ∧ Spec.Instrtype_sub C it'' it'
 
@@ -138,9 +138,9 @@ theorem principal_types_are_equivalent {C : Context} {is : List Instr} {least le
     (closed : (least'.subst σ').closed? = some it') (ok : Spec.Instrtype_ok C it') : ∃ σ it, (least.subst σ).closed? = some it ∧ Spec.Instrtype_sub C it it' :=
   h.2 it' (h'.1 σ' it' closed ok)
 
-/-- "**Theorem (Closed Principal Forward Types).** If closed input type `[t_1*]` is given and the instruction sequence is valid with instruction type `[t_1*] →_x* [t_2*]`, then it is also valid with instruction type `[t_1*] →_x* [α_valtype* t*]`,
-where all `t*` are closed, such that for *every* closed result type `[t'_2*]` with which it is valid, there exists a substitution `σ`, such that `[t'_2*] = [σ(α_valtype*) t*]`." The two are not always the same: `ref.null none` is valid with `[] → [REF NULL NONE]` and, by subsumption, with `[] → [REF NULL ANY]`. Here the one is a subtype of the other
-(`wasm-words-beside-rules`). -/
+/-- "**Theorem (Closed Principal Forward Types).** If closed input type `[t_1*]` is given and the instruction sequence `instr*` is valid with instruction type `[t_1*] →_x* [t_2*]` …, then it is also valid with instruction type
+`[t_1*] →_x* [α_valtype* t*]` …, where all `t*` are closed, such that for *every* closed result type `[t'_2*]` with which `instr*` is valid …, there exists a substitution `σ`, such that `[t'_2*] = [σ(α_valtype*) t*]`." The two are not always the same:
+`ref.null none` is valid with `[] → [REF NULL NONE]` and, by subsumption, with `[] → [REF NULL ANY]`. Here the one is a subtype of the other (`wasm-words-beside-rules`). -/
 def ClosedPrincipalForwardTypes : Prop := ∀ C is t_1s xs t_2s, Spec.Instrs_ok C is ⟨t_1s, xs, t_2s⟩ → ∃ (var : Option Nat) (ts : List ValType),
   Valid C is ⟨⟨none, t_1s.map .given⟩, xs, ⟨var, ts.map .given⟩⟩ ∧ ∀ t'_2s, Spec.Instrs_ok C is ⟨t_1s, xs, t'_2s⟩ →
     ∃ (σ : Substitution) (us : List ValType), ((⟨var, ts.map .given⟩ : OpenResultType).subst σ).closed? = some us ∧ Spec.Resulttype_sub C us t'_2s
@@ -163,10 +163,7 @@ def ConditionalLeastUpperBounds : Prop := ∀ C t_1 t_2, Spec.Context_ok C → S
   (¬∃ t, Spec.Valtype_ok C t ∧ Spec.Valtype_sub C t_1 t ∧ Spec.Valtype_sub C t_2 t) ∨ ∃ t, LeastUpperBound C t_1 t_2 t
 
 /-- The value types with a provisional top type, which is `none`: all are below it, and it is below itself alone. -/
-def BelowWithTop (C : Context) : Option ValType → Option ValType → Prop
-  | _, none => True
-  | none, some _ => False
-  | some t_1, some t_2 => Spec.Valtype_sub C t_1 t_2
+def BelowWithTop (C : Context) (a b : Option ValType) : Prop := ∀ t_2, b = some t_2 → ∃ t_1, a = some t_1 ∧ Spec.Valtype_sub C t_1 t_2
 
 /-- "**Corollary (Type Lattice).** Assuming the addition of a provisional top type, … form a lattice with respect to their …" subtype relation: that is an order, and in it any two have a greatest lower bound and a least upper bound. Two types that are
 below each other need not be written alike, as two indices of one definition are not, so it is an order of types up to that (`wasm-words-beside-rules`). -/
@@ -183,12 +180,13 @@ def IsBottom (t : ValType) : Prop := t = .BOT ∨ ∃ null?, t = .REF null? .BOT
 def DisjointHierarchies : Prop := ∀ C t_1 t_2, Spec.Context_ok C → Spec.Valtype_ok C t_1 → Spec.Valtype_ok C t_2 → ¬IsBottom t_1 → ¬IsBottom t_2 →
   ((∃ null?, GreatestLowerBound C t_1 t_2 (.REF null? .BOT)) ∨ GreatestLowerBound C t_1 t_2 .BOT ↔ ¬∃ t, LeastUpperBound C t_1 t_2 t)
 
-/-- "**Theorem (Composition).** If two instruction sequences are valid with types `[t_1*] →_x_1* [t*]` and `[t*] →_x_2* [t_2*]`, respectively, then the concatenated instruction sequence is valid with type `[t_1*] →_x_1*x_2* [t_2*]`." -/
+/-- "**Theorem (Composition).** If two instruction sequences `instr_1*` and `instr_2*` are valid with types `[t_1*] →_x_1* [t*]` and `[t*] →_x_2* [t_2*]`, respectively …, then the concatenated instruction sequence `(instr_1* instr_2*)` is valid
+with type `[t_1*] →_x_1*x_2* [t_2*]` …." -/
 def Composition : Prop := ∀ C is_1 is_2 t_1s x_1s ts x_2s t_2s, Spec.Context_ok C → Spec.Instrs_ok C is_1 ⟨t_1s, x_1s, ts⟩ → Spec.Instrs_ok C is_2 ⟨ts, x_2s, t_2s⟩ →
   Spec.Instrs_ok C (is_1 ++ is_2) ⟨t_1s, x_1s ++ x_2s, t_2s⟩
 
-/-- "**Theorem (Decomposition).** If an instruction sequence that is valid with type `[t_1*] →_x* [t_2*]` is split into two instruction sequences at any point, then these are separately valid with some types `[t_1*] →_x_1* [t*]` and
-`[t*] →_x_2* [t_2*]`, respectively, where `x* = x_1* x_2*`." The second one can use the locals that the first has set, which the document's formula leaves out. And a type can say less than what is set, by subsumption, so `x*` need not be
+/-- "**Theorem (Decomposition).** If an instruction sequence `instr*` that is valid with type `[t_1*] →_x* [t_2*]` … is split into two instruction sequences `instr_1*` and `instr_2*` at any point …, then these are separately valid with some types
+`[t_1*] →_x_1* [t*]` and `[t*] →_x_2* [t_2*]`, respectively …, where `x* = x_1* x_2*`." The second one can use the locals that the first has set, which the document's formula leaves out. And a type can say less than what is set, by subsumption, so `x*` need not be
 `x_1* x_2*`: with these the type is a smaller one (`wasm-words-beside-rules`). -/
 def Decomposition : Prop := ∀ C is_1 is_2 t_1s xs t_2s, Spec.Context_ok C → Spec.Instrs_ok C (is_1 ++ is_2) ⟨t_1s, xs, t_2s⟩ → ∃ (x_1s x_2s : List LocalIdx) (ts us : List ValType) (C' : Context),
   Spec.Instrs_ok C is_1 ⟨t_1s, x_1s, ts⟩ ∧ x_1s.length = us.length ∧ (∀ x t, (x, t) ∈ List.zip x_1s us → ∃ init, C.LOCALS[x.toNat]? = some (LocalType.mk init t)) ∧

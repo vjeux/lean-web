@@ -195,7 +195,7 @@ def Named.keyword : Named → String
   | .field => "field"
   | .tag => "tag"
 
-/-- Whether an annotation can stand between these tokens: "directly after the keyword, or if present, after the following identifier". That of a parameter, a local or a field "may only be placed on a
+/-- Whether an annotation can stand between these tokens: "directly after the … keyword, or if present, after the following … identifier". That of a parameter, a local or a field "may only be placed on a
 declaration that declares exactly one": the one type up to the closing bracket. -/
 def Named.At (n : Named) (I : IdCtxt) (before after : List String) : Prop :=
   (∃ ts, before = ts ++ ["(", n.keyword] ∨ ∃ id nm, before = ts ++ ["(", n.keyword, id] ∧ Lexeme Spec.Tid [id] nm) ∧
@@ -375,7 +375,7 @@ theorem names_in_place {there : List Sec} {cs : List CustomSection} (no : ∀ c 
       obtain ⟨rfl, _⟩ : p = y ∧ _ := by simpa using e₂
       exact (calm p (by rw [e₁]; simp) isNames).elim
 
-/-- spec 016 FR17: the document's example, "the following module will result in the following section ordering". It places sections after `import` and after `data`, which its module does not have. -/
+/-- spec 016 FR17: the document's example, "the following module … will result in the following section ordering". It places sections after `import` and after `data`, which its module does not have. -/
 theorem order_of_the_example :
     let c (name : String) (p : Placement) (data : String) : CustomSection := ⟨name.toList, p, data.toUTF8.data.toList⟩
     placed (N := Empty) [.type, .func, .table, .code] (names := none) [c "A" .afterLast "aaa", c "B" (.after .func) "bbb", c "C" (.before .func) "ccc", c "D" .afterLast "ddd", c "E" (.after .import_) "eee",

@@ -4,7 +4,7 @@ import Wasm.Text.Tokens
 /-!
 # Function types that a text uses without naming them
 
-"A type use may also be replaced entirely by inline parameter and result declarations. In that case, a type index is automatically inserted, where `x` is the smallest existing type index whose recursive type definition parses into a singular,
+"A type use may also be replaced entirely by inline parameter and result declarations. In that case, a type index is automatically inserted: … where `x` is the smallest existing type index whose recursive type definition parses into a singular,
 final function type with the same parameters and results. If no such index exists, then a new recursive type of the same form is inserted at the end of the module. Abbreviations are expanded in the order they appear, such that
 previously inserted type definitions are reused by consecutive expansions." (`text/types.rst`)
 

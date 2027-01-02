@@ -321,7 +321,7 @@ theorem extended_byte (i : iN 8) : ∃ a b, Spec.extend__ 8 16 .S i = some a ∧
     have := i.isLt
     rw [BitVec.toInt_eq_toNat_cond, ite_eq_left (by omega), e]
 
-/-- spec 016 FR1: "Relaxed dot product is implementation-dependent when the second operand is negative in a signed interpretation": where it
+/-- spec 016 FR1: "Relaxed dot product is implementation-dependent when the second operand is negative in a signed" interpretation: where it
 is not, it is the same number with and without a sign, and the sum of two products is no larger than a lane of 16 bits can hold. -/
 theorem relaxed_dot_depends {is_1 is_2 : List (iN 8)} (positive : ∀ i ∈ is_2, 0 ≤ i.toInt) :
     is_2.mapM (Spec.extend__ 8 16 .S) = is_2.mapM (Spec.extend__ 8 16 .U) ∧ ∀ xs ys, is_1.mapM (Spec.extend__ 8 16 .S) = some xs →
