@@ -3023,6 +3023,20 @@ Setting_Options/table-1
     text {"relations":["=","<1"]}
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ka-shifted-kv-currency","strings":[[97],[97,36],[97,49]]}
     text {"relations":["=","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ka-shifted-vt-0020","strings":[[97],[97,32],[97,45]]}
+    text {"relations":["=","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ka-shifted-vt-0021","strings":[[97],[97,45],[97,96]]}
+    text {"relations":["=","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"en-u-ka-shifted-vt-0060","strings":[[97],[97,43],[97,36]]}
+    text {"relations":["=","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[alternate shifted]&' '<[variable top]","strings":[[97],[97,32],[97,45]]}
+    text {"relations":["=","<1"]}
+  {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[alternate shifted]&'`'<[variable top]","strings":[[97],[97,43],[97,36]]}
+    text {"relations":["=","<1"]}
+  {"ask":"compare","data":{"collation/ja":{"collation[standard]/cr":"&か=カ"},"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"ja-u-ka-shifted-kh-true-ks-level4","strings":[[12363],[12459]]}
+    text {"relations":["<4"]}
+  {"ask":"compare","data":{"collation/ja":{"collation[standard]/cr":"&か=カ"},"collation/root":{"collation[standard]/cr":"&a=a"}},"locale":"ja-u-ka-shifted-kh-false-ks-level4","strings":[[12363],[12459]]}
+    text {"relations":["="]}
 Common_Settings/prose-2
   {"ask":"compare","data":{"collation/root":{"collation[standard]/cr":"&a=a"}},"rules":"[strength 1]","strings":[[97],[225],[98]]}
     text {"relations":["=","<1"]}
