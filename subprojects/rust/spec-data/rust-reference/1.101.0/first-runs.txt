@@ -490,3 +490,15 @@ bf39bc2ec7419ba2: 6 of 23 passed
   attributes.activity.intro/2/1 fail: "attributes.kind" in place of "ok"
   attributes.activity.intro/2/2 fail: "attributes.kind" in place of "names.scopes.intro"
   attributes.activity.intro/2/3 fail: "attributes.kind" in place of "ok"
+
+e82ca74010bda2f1: 11 of 18 passed
+  names.scopes.associated-items.scope/1/4 names.scopes.associated-items.scope/1/5 items.impl.inherent.associated-items/1/1 items.impl.inherent.associated-item-path/1/1
+  items.impl.inherent.associated-item-path/1/3 items.impl.inherent.coherence/1/1 items.associated.fn.intro/1/1 items.associated.const.intro/1/1 items.associated.const.name/2/1
+  items.associated.const.name/2/2 items.associated.const.eval/1/1
+  items.impl.inherent.associated-items/1/2 fail: "names.scopes.associated-items.scope" in place of "items.impl.inherent.associated-items"
+  items.impl.inherent.associated-item-path/1/2 fail: "ok" in place of ["type.bool.expr.intro","types-and-traits.fls_dhksyjrvx9a"]
+  items.impl.inherent.coherence/1/2 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  items.associated.fn.intro/1/2 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  items.associated.fn.intro/1/3 fail: "ok" in place of "expressions.fls_jTMQa6AJSMpE"
+  items.associated.const.intro/1/2 fail: "ok" in place of "types-and-traits.fls_dhksyjrvx9a"
+  items.associated.const.eval/1/2 fail: "ok" in place of "const-eval.const-expr.error"
