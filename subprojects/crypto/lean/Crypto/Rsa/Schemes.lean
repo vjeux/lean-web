@@ -67,6 +67,7 @@ def oaepDecode (hash : Hash) (mgf : Mgf) (em label : ByteArray) : Option ByteArr
     (mgf.mask maskedDb hLen).bind fun seedMask =>
       (mgf.mask (xor (em.extract 1 (hLen + 1)) seedMask) (em.size - hLen - 1)).bind fun dbMask =>
         let db := xor maskedDb dbMask
+        -- [draft-irtf-cfrg-rsa-guidance: 7/1, 2]
         if em[0]! = 0 ∧ db.extract 0 hLen = hash.digest label then afterOne (db.extract hLen db.size) else none
   else none
 
@@ -101,7 +102,9 @@ where
 /-- EME-PKCS1-v1_5 decoding (7.2.2, step 3): `none` for any "decryption error": the first two bytes other than 0 and 2, no 0 after
 the padding, or a padding of fewer than 8 bytes. -/
 def pkcs1Unpad (em : ByteArray) : Option ByteArray :=
+  -- [draft-irtf-cfrg-rsa-guidance: 7.2/44]
   (atZero (em.extract 2 em.size)).bind fun (ps, message) =>
+    -- [draft-irtf-cfrg-rsa-guidance: 7.2/45, 46; B.1.9/1; B.1.10/1; B.1.12/1; B.2.9/1; B.2.10/1; B.2.12/1; B.3.9/1; B.3.10/1; B.3.12/1; B.4.9/1; B.4.10/1; B.4.12/1]
     if em[0]! = 0 ∧ em[1]! = 2 ∧ 8 ≤ ps.size then some message else none
 
 /-- RSAES-PKCS1-V1_5-ENCRYPT (7.2.1) with the random padding PS. -/

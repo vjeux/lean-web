@@ -190,7 +190,7 @@
   Before step 3 of the original algorithm, reduce the returned value m mod
 7/1 Crypto.Rsa.oaepDecode
   In case of RSA-OAEP, the padding is self-verifying, thus the depadding
-7/2 Crypto.Rsa.oaepDecode
+7/2 Crypto.Rsa.oaepDecode; issue rsa-guidance-two-places
   The depadding operation MUST ignore the value of the very first octet of
 7/3 reader
   The RSAES-PKCS-v1_5 encryption scheme is considered deprecated by CFRG.
@@ -236,7 +236,7 @@
   Where the I is an iterator value encoded as two octet long big endian
 7.1/16 Crypto.Rsa.irprf
   The iterator is initialised to 0 on first call, and then incremented by 1
-7.1/18 Crypto.Rsa.irprf
+7.1/18 Crypto.Rsa.irprf; issue rsa-guidance-two-places
   The HMAC is iterated until the concatenated output is shorter than length
 7.1/20 Crypto.Rsa.irprf
   The output is the length left-most octets of the concatenated HMAC output
@@ -250,13 +250,13 @@
   Length checking: If the length of the ciphertext C is not k octets (or if
 7.2/6 head
   2. RSA decryption:
-7.2/7 Crypto.Rsa.os2ip
+7.2/7 Crypto.Rsa.pkcs1DecryptImplicitly
   a. Convert the ciphertext C to an integer ciphertext representative c:
-7.2/8 Crypto.Rsa.os2ip
+7.2/8 Crypto.Rsa.pkcs1DecryptImplicitly
   c = OS2IP (C).
 7.2/9 head
   b. Apply the RSADP decryption primitive to the RSA private key K and the
-7.2/10 Crypto.Rsa.dp
+7.2/10 Crypto.Rsa.pkcs1DecryptImplicitly
   m = RSADP (K, c).
 7.2/11 out how long something takes is not part of what a program does
   Note: the RSADP MUST be constant-time with respect of message m.
@@ -264,7 +264,7 @@
   If RSADP outputs "ciphertext representative out of range" (meaning that c
 7.2/13 head
   c. Convert the message representative m to an encoded message EM of
-7.2/14 Crypto.Rsa.i2osp
+7.2/14 Crypto.Rsa.pkcs1DecryptImplicitly
   EM = I2OSP (m, k).
 7.2/15 out how long something takes is not part of what a program does
   Note: I2OSP MUST be constant-time with respect of m.
@@ -276,7 +276,7 @@
   a. Convert the private exponent d to a string of length k octets:
 7.2/21 Crypto.Rsa.rejectionKey
   D = I2OSP (d, k).
-7.2/22 Crypto.Rsa.rejectionKey
+7.2/22 Crypto.Rsa.pkcs1DecryptImplicitly
   Note: when the private key is provided with CRT parameters, the value d
 7.2/23 head
   b. Hash the private exponent using the SHA-256 algorithm:
@@ -294,7 +294,7 @@
   Create the candidate lengths and the random message
 7.2/31 Crypto.Rsa.rejectionMessage, Crypto.Rsa.irprf
   a. Use the IRPRF with key KDK, "length" as six octet label encoded with
-7.2/32 Crypto.Rsa.rejectionMessage, Crypto.Rsa.irprf
+7.2/32 Crypto.Rsa.rejectionLength
   Interpret this output as 128 two octet long big-endian numbers.
 7.2/33 Crypto.Rsa.rejectionMessage, Crypto.Rsa.irprf
   CL = IRPRF (KDK, "length", 256).
@@ -312,7 +312,7 @@
   For each candidate length zero out high-order bits so that they have the
 7.2/41 Crypto.Rsa.rejectionLength
   b. Select the last length that's not larger than (k - 11), use 0 if none
-7.2/42 Crypto.Rsa.rejectionLength
+7.2/42 Crypto.Rsa.rejectionMessage
   Save it as AL.
 7.2/44 Crypto.Rsa.pkcs1Unpad
   EME-PKCS1-v1_5 decoding: Separate the encoded message EM into a padding
@@ -428,417 +428,417 @@ B.1/2 reader
   For verification of test vectors see: https://github.com/tlsfuzzer/
 B.1.1/1 Crypto.Rsa.pkcs1DecryptImplicitly
   Private key to use for decryption of following test data -----BEGIN
-B.1.2/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.2/1 head
   Hex encoded ciphertext:
 B.1.2/2 Crypto.Rsa.pkcs1DecryptImplicitly
   8bfe264e85d3bdeaa6b8851b8e3b956ee3d226fd3f69063a86880173a273d9f2
-B.1.2/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.2/3 head
   ASCII encoded decrypted message:
 B.1.2/4 Crypto.Rsa.pkcs1DecryptImplicitly
   lorem ipsum dolor sit amet
-B.1.3/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.3/1 head
   Hex encoded ciphertext:
 B.1.3/2 Crypto.Rsa.pkcs1DecryptImplicitly
   443ad9c5f00a1f4e9601717d274aacc93a824cb4d99b3c6a42e2b017e52e0184
 B.1.3/3 Crypto.Rsa.pkcs1DecryptImplicitly
   The result of decryption is a message of length 0.
-B.1.4/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.4/1 head
   Hex encoded ciphertext:
 B.1.4/2 Crypto.Rsa.pkcs1DecryptImplicitly
   00a2e8f114ea8d05d12dc843e3cc3b2edc8229ff2a028bda29ba9d55e3cd0291
-B.1.4/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.4/3 head
   ASCII encoded message:
 B.1.4/4 Crypto.Rsa.pkcs1DecryptImplicitly
   lorem ipsum
-B.1.5/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.5/1 head
   Hex encoded ciphertext:
 B.1.5/2 Crypto.Rsa.pkcs1DecryptImplicitly
   20aaa8adbbc593a924ba1c5c7990b5c2242ae4b99d0fe636a19a4cf754edbcee
-B.1.5/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.5/3 Crypto.Rsa.rejectionMessage
   The result of decryption is a message of length 0.
-B.1.6/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.6/1 head
   Hex encoded ciphertext:
 B.1.6/2 Crypto.Rsa.pkcs1DecryptImplicitly
   48cceab10f39a4db32f60074feea473cbcdb7accf92e150417f76b44756b190e
-B.1.6/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.6/3 head
   Hex encoded decrypted message:
-B.1.6/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.6/4 Crypto.Rsa.rejectionMessage
   22d850137b9eebe092b24f602dc5bb7918c16bd89ddbf20467b119d205f9c2e4
-B.1.7/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.7/1 Crypto.Rsa.rejectionKey
   Ciphertext that decrypts to an invalid plaintext, with the ciphertext
-B.1.7/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.7/2 head
   Hex encoded ciphertext:
 B.1.7/3 Crypto.Rsa.pkcs1DecryptImplicitly
   006f89db685c0a132700c6a17f88a37a6635d0ab89de4c45dc09736c891ca5bf
-B.1.7/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.7/4 head
   Hex encoded decrypted message:
-B.1.7/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.7/5 Crypto.Rsa.rejectionMessage
   2b5dd72df3cae37f1aef
-B.1.8/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.8/1 Crypto.Rsa.rejectionLength
   The length of the synthetic message comes from second to last value from
-B.1.8/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.8/2 head
   Hex encoded ciphertext:
 B.1.8/3 Crypto.Rsa.pkcs1DecryptImplicitly
   1439e08c3f84c1a7fec74ce07614b20e01f6fa4e8c2a6cffdc3520d8889e5d9a
-B.1.8/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.8/4 head
   Hex encoded decrypted message:
-B.1.8/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.8/5 Crypto.Rsa.rejectionMessage
   0f9b
-B.1.9/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.9/1 Crypto.Rsa.pkcs1Unpad
   Otherwise valid plaintext, but with first byte equal to 0x01 instead of
-B.1.9/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.9/2 head
   Hex encoded ciphertext:
 B.1.9/3 Crypto.Rsa.pkcs1DecryptImplicitly
   9b2ec9c0c917c98f1ad3d0119aec6be51ae3106e9af1914d48600ab6a2c0c0c8
-B.1.9/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.9/4 head
   Hex encoded message:
-B.1.9/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.9/5 Crypto.Rsa.rejectionMessage
   a1f8c9255c35cfba403ccc
-B.1.10/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.10/1 Crypto.Rsa.pkcs1Unpad
   Otherwise valid plaintext, but with the second byte equal to 0x01 instead
-B.1.10/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.10/2 head
   Hex encoded ciphertext:
 B.1.10/3 Crypto.Rsa.pkcs1DecryptImplicitly
   782c2b59a21a511243820acedd567c136f6d3090c115232a82a5efb0b178285f
-B.1.10/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.10/4 head
   Hex encoded decrypted message:
-B.1.10/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.10/5 Crypto.Rsa.rejectionMessage
   e6d700309ca0ed62452254
-B.1.11/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.11/1 head
   Hex encoded ciphertext:
 B.1.11/2 Crypto.Rsa.pkcs1DecryptImplicitly
   0096136621faf36d5290b16bd26295de27f895d1faa51c800dafce73d001d607
-B.1.11/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.11/3 head
   Hex encoded decrypted message:
-B.1.11/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.11/4 Crypto.Rsa.rejectionMessage
   ba27b1842e7c21c0e7ef6a
-B.1.12/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.12/1 Crypto.Rsa.pkcs1Unpad
   This creates a plaintext with PS of 7 bytes
-B.1.12/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.12/2 head
   Hex encoded ciphertext:
 B.1.12/3 Crypto.Rsa.pkcs1DecryptImplicitly
   a7a340675a82c30e22219a55bc07cdf36d47d01834c1834f917f18b517419ce9
-B.1.12/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.12/4 head
   Hex encoded decrypted message:
-B.1.12/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.12/5 Crypto.Rsa.rejectionMessage
   63cb0bf65fc8255dd29e17
-B.1.13/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.13/1 head
   Hex encoded ciphertext:
 B.1.13/2 Crypto.Rsa.pkcs1DecryptImplicitly
   3d1b97e7aa34eaf1f4fc171ceb11dcfffd9a46a5b6961205b10b302818c1fcc9
-B.1.13/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.13/3 head
   Hex encoded decrypted message:
-B.1.13/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.1.13/4 Crypto.Rsa.rejectionMessage
   6f09a0b62699337c497b0b
 B.2/1 reader
   Test vectors that use an uncommon modulus size: 2049-bits.
 B.2.1/1 Crypto.Rsa.pkcs1DecryptImplicitly
   Private key to use for decryption of following test data -----BEGIN
-B.2.2/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.2/1 head
   Hex encoded ciphertext:
 B.2.2/2 Crypto.Rsa.pkcs1DecryptImplicitly
   013300edbf0bb3571e59889f7ed76970bf6d57e1c89bbb6d1c3991d9df8e65ed
-B.2.2/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.2/3 head
   ASCII encoded decrypted message:
 B.2.2/4 Crypto.Rsa.pkcs1DecryptImplicitly
   lorem ipsum
-B.2.3/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.3/1 head
   Hex encoded ciphertext:
 B.2.3/2 Crypto.Rsa.pkcs1DecryptImplicitly
   00cc52e83755a4526fea5e62450450638430a84a5878fd12c2a571f33c55729c
 B.2.3/3 Crypto.Rsa.pkcs1DecryptImplicitly
   The result of decryption is a message of length 0.
-B.2.4/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.4/1 head
   Hex encoded ciphertext:
 B.2.4/2 Crypto.Rsa.pkcs1DecryptImplicitly
   0002aadf846a329fadc6760980303dbd87bfadfa78c2015ce4d6c5782fd9d3f1
-B.2.4/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.4/3 head
   ASCII encoded message:
 B.2.4/4 Crypto.Rsa.pkcs1DecryptImplicitly
   lorem ipsum
-B.2.5/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.5/1 head
   Hex encoded ciphertext:
-B.2.5/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.5/2 Crypto.Rsa.rejectionMessage, Crypto.Rsa.pkcs1DecryptImplicitly
   0128a1f7837e53b21ee37f0b4d08c76180305d5d854a1bcf3885471610646795
-B.2.6/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.6/1 head
   Hex encoded ciphertext:
 B.2.6/2 Crypto.Rsa.pkcs1DecryptImplicitly
   013a60aa202dedad2d9e78c0c99077ccc17b7d0533aeaf184dcb8c9a81ca4de5
-B.2.6/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.6/3 head
   Hex encoded decrypted message:
-B.2.6/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.6/4 Crypto.Rsa.rejectionMessage
   5c5345594cec69769af002af6513415a0848a4d45601c44b9e84b6e0a42c1356
-B.2.7/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.7/1 Crypto.Rsa.rejectionKey
   Ciphertext that decrypts to an invalid plaintext, with the ciphertext
-B.2.7/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.7/2 head
   Hex encoded ciphertext:
 B.2.7/3 Crypto.Rsa.pkcs1DecryptImplicitly
   000a56cfd7abf21e2c65a28b8145fee663818b6cd218601e9e62bed7de5ac74c
-B.2.7/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.7/4 head
   Hex encoded decrypted message:
-B.2.7/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.7/5 Crypto.Rsa.rejectionMessage
   fc874af235e261083c2c
-B.2.8/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.8/1 Crypto.Rsa.rejectionLength
   The length of the synthetic message comes from second to last value from
-B.2.8/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.8/2 head
   Hex encoded ciphertext:
 B.2.8/3 Crypto.Rsa.pkcs1DecryptImplicitly
   011644d88f2955389b6d215fc3acd733265d82348fa15178d99e38fd2842030d
-B.2.8/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.8/4 head
   Hex encoded decrypted message:
-B.2.8/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.8/5 Crypto.Rsa.rejectionMessage
   9b9b496e44544456e70d9be86bd398dae00c7c05d6ea76c45d12f050b1c61c21
-B.2.9/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.9/1 Crypto.Rsa.pkcs1Unpad
   Otherwise valid plaintext, but with first byte equal to 0x01 instead of
-B.2.9/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.9/2 head
   Hex encoded ciphertext:
 B.2.9/3 Crypto.Rsa.pkcs1DecryptImplicitly
   002c9ddc36ba4cf0038692b2d3a1c61a4bb3786a97ce2e46a3ba74d03158aeef
-B.2.9/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.9/4 head
   Hex encoded message:
-B.2.9/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.9/5 Crypto.Rsa.rejectionMessage
   f6d0f5b78082fe61c04674
-B.2.10/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.10/1 Crypto.Rsa.pkcs1Unpad
   Otherwise valid plaintext, but with the second byte equal to 0x01 instead
-B.2.10/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.10/2 head
   Hex encoded ciphertext:
 B.2.10/3 Crypto.Rsa.pkcs1DecryptImplicitly
   00c5d77826c1ab7a34d6390f9d342d5dbe848942e2618287952ba0350d7de672
-B.2.10/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.10/4 head
   Hex encoded decrypted message:
-B.2.10/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.10/5 Crypto.Rsa.rejectionMessage
   1ab287fcef3ff17067914d
-B.2.11/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.11/1 head
   Hex encoded ciphertext:
 B.2.11/2 Crypto.Rsa.pkcs1DecryptImplicitly
   011e24da411e182d85e7c350a7dbff898c3e17bee1573fe3d0c0d3be53a384a6
-B.2.11/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.11/3 head
   Hex encoded decrypted message:
-B.2.11/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.11/4 Crypto.Rsa.rejectionMessage
   5659f49338cfcd423dfcce
-B.2.12/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.12/1 Crypto.Rsa.pkcs1Unpad
   This creates a plaintext with PS of 7 bytes
-B.2.12/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.12/2 head
   Hex encoded ciphertext:
 B.2.12/3 Crypto.Rsa.pkcs1DecryptImplicitly
   014b47d00714b92e98eacd73b07816ef530f8355fca68de6ba56828afab9d43b
-B.2.12/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.12/4 head
   Hex encoded decrypted message:
-B.2.12/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.12/5 Crypto.Rsa.rejectionMessage
   c917a56bd800b8d9578657
-B.2.13/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.13/1 head
   Hex encoded ciphertext:
 B.2.13/2 Crypto.Rsa.pkcs1DecryptImplicitly
   01541f0012b2dfd2d2b91cd22570dd577af0d27c29baa4d7a3cec2ddf8cdb957
-B.2.13/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.13/3 head
   Hex encoded decrypted message:
-B.2.13/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.2.13/4 Crypto.Rsa.rejectionMessage
   a4e88815652839f2482a8f
 B.3/1 reader
   Test vectors that use a key with a 3072-bit modulus
 B.3.1/1 Crypto.Rsa.pkcs1DecryptImplicitly
   Private key to use for decryption of following test data -----BEGIN
-B.3.2/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.2/1 head
   Hex encoded ciphertext:
 B.3.2/2 Crypto.Rsa.pkcs1DecryptImplicitly
   6c60845a854b4571f678941ae35a2ac03f67c21e21146f9db1f2306be9f13645
-B.3.2/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.2/3 head
   ASCII encoded decrypted message:
 B.3.2/4 Crypto.Rsa.pkcs1DecryptImplicitly
   forty two
-B.3.3/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.3/1 head
   Hex encoded ciphertext:
 B.3.3/2 Crypto.Rsa.pkcs1DecryptImplicitly
   4a454e0dbba01df544fd2fec0099ffd533301e1a4481597f83b8587ff638c029
 B.3.3/3 Crypto.Rsa.pkcs1DecryptImplicitly
   The result of decryption is a message of length 0.
-B.3.4/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.4/1 head
   Hex encoded ciphertext:
 B.3.4/2 Crypto.Rsa.pkcs1DecryptImplicitly
   00f4d565a3286784dbb85327db8807ae557ead229f92aba945cecda5225f606a
-B.3.4/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.4/3 head
   ASCII encoded message:
 B.3.4/4 Crypto.Rsa.pkcs1DecryptImplicitly
   forty two
-B.3.5/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.5/1 head
   Hex encoded ciphertext:
 B.3.5/2 Crypto.Rsa.pkcs1DecryptImplicitly
   5e956cd9652f4a2ece902931013e09662b6a9257ad1e987fb75f73a0606df2a4
-B.3.5/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.5/3 Crypto.Rsa.rejectionMessage
   The result of decryption is a message of length 0.
-B.3.6/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.6/1 head
   Hex encoded ciphertext:
 B.3.6/2 Crypto.Rsa.pkcs1DecryptImplicitly
   1715065322522dff85049800f6a29ab5f98c465020467414b2a44127fe9446da
-B.3.6/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.6/3 head
   Hex encoded decrypted message:
-B.3.6/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.6/4 Crypto.Rsa.rejectionMessage
   7b036fcd6243900e4236c894e2462c17738acc87e01a76f4d95cb9a328d9acde
-B.3.7/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.7/1 Crypto.Rsa.rejectionKey
   Ciphertext that decrypts to an invalid plaintext, with the ciphertext
-B.3.7/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.7/2 head
   Hex encoded ciphertext:
 B.3.7/3 Crypto.Rsa.pkcs1DecryptImplicitly
   00128e116c0d348217c1d5756611be833caec3bd19f3d2ed383c4523ef3d8a5c
-B.3.7/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.7/4 Crypto.Rsa.rejectionMessage
   732f025d1adea74649b4
-B.3.8/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.8/1 Crypto.Rsa.rejectionLength
   The length of the synthetic message comes from second-to-last value from
-B.3.8/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.8/2 head
   Hex encoded ciphertext:
 B.3.8/3 Crypto.Rsa.pkcs1DecryptImplicitly
   7db0390d75fcf9d4c59cf27b264190d856da9abd11e92334d0e5f71005cfed86
-B.3.8/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.8/4 head
   Hex encoded decrypted message:
-B.3.8/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.8/5 Crypto.Rsa.rejectionMessage
   56a3bea054e01338be9b7d7957539c
-B.3.9/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.9/1 Crypto.Rsa.pkcs1Unpad
   Otherwise valid plaintext, but with first byte equal to 0x01 instead of
-B.3.9/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.9/2 head
   Hex encoded ciphertext:
 B.3.9/3 Crypto.Rsa.pkcs1DecryptImplicitly
   6db80adb5ff0a768caf1378ecc382a694e7d1bde2eff4ba12c48aaf794ded7a9
-B.3.9/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.9/4 Crypto.Rsa.rejectionMessage
   6d8d3a094ff3afff4c
-B.3.10/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.10/1 Crypto.Rsa.pkcs1Unpad
   Otherwise valid plaintext, but with the second byte equal to 0x01 instead
-B.3.10/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.10/2 head
   Hex encoded ciphertext:
 B.3.10/3 Crypto.Rsa.pkcs1DecryptImplicitly
   417328c034458563079a4024817d0150340c34e25ae16dcad690623f702e5c74
-B.3.10/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.10/4 head
   Hex encoded decrypted message:
-B.3.10/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.10/5 Crypto.Rsa.rejectionMessage
   c6ae80ffa80bc184b0
-B.3.11/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.11/1 head
   Hex encoded ciphertext:
 B.3.11/2 Crypto.Rsa.pkcs1DecryptImplicitly
   8542c626fe533467acffcd4e617692244c9b5a3bf0a215c5d64891ced4bf4f95
-B.3.11/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.11/3 head
   Hex encoded decrypted message:
-B.3.11/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.11/4 Crypto.Rsa.rejectionMessage
   a8a9301daa01bb25c7
-B.3.12/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.12/1 Crypto.Rsa.pkcs1Unpad
   This creates a plaintext with PS of 7 bytes.
-B.3.12/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.12/2 head
   Hex encoded ciphertext:
 B.3.12/3 Crypto.Rsa.pkcs1DecryptImplicitly
   449dfa237a70a99cb0351793ec8677882021c2aa743580bf6a0ea672055cffe8
-B.3.12/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.12/4 head
   Hex encoded decrypted message:
-B.3.12/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.12/5 Crypto.Rsa.rejectionMessage
   6c716fe01d44398018
-B.3.13/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.13/1 head
   Hex encoded ciphertext:
 B.3.13/2 Crypto.Rsa.pkcs1DecryptImplicitly
   a7a5c99e50da48769ecb779d9abe86ef9ec8c38c6f43f17c7f2d7af608a4a1bd
-B.3.13/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.13/3 head
   Hex encoded decrypted message:
-B.3.13/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.3.13/4 Crypto.Rsa.rejectionMessage
   aa2de6cde4e2442884
 B.4/1 reader
   Test vectors that use a key with a 4096-bit modulus.
-B.4.1/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.1/1 head
   Private key to use for decryption of following test data
 B.4.1/2 Crypto.Rsa.pkcs1DecryptImplicitly
   -----BEGIN PRIVATE KEY-----
-B.4.2/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.2/1 head
   Hex encoded ciphertext:
 B.4.2/2 Crypto.Rsa.pkcs1DecryptImplicitly
   041f9bbe8372454ffadce0befc99ad4bd01cdbe016dffb5d0d84ee879e7ff64a
-B.4.2/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.2/3 head
   ASCII encoded decrypted message:
 B.4.2/4 Crypto.Rsa.pkcs1DecryptImplicitly
   lorem ipsum
-B.4.3/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.3/1 head
   Hex encoded ciphertext:
 B.4.3/2 Crypto.Rsa.pkcs1DecryptImplicitly
   31529676f990b750e8b742babe933346bd77610e7ea74a6b815bb06ee3c91a37
 B.4.3/3 Crypto.Rsa.pkcs1DecryptImplicitly
   The result of decryption is a message of length 0.
-B.4.4/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.4/1 head
   Hex encoded ciphertext:
 B.4.4/2 Crypto.Rsa.pkcs1DecryptImplicitly
   00c40ab6440e544ced2c0bbd3f6db05fd0068eb8e9ed83099cf5843ea3d2cfd6
-B.4.4/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.4/3 head
   ASCII encoded message:
 B.4.4/4 Crypto.Rsa.pkcs1DecryptImplicitly
   lorem ipsum
-B.4.5/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.5/1 head
   Hex encoded ciphertext:
 B.4.5/2 Crypto.Rsa.pkcs1DecryptImplicitly
   577d6457be536bf1fac80993f5f76e797607227a42e325deb246bf8bf475e1d1
-B.4.5/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.5/3 Crypto.Rsa.rejectionMessage
   The result of decryption is a message of length 0.
-B.4.6/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.6/1 head
   Hex encoded ciphertext:
 B.4.6/2 Crypto.Rsa.pkcs1DecryptImplicitly
   09be60b83b63aa1f2398c6ccd7ba602917dfffbc1a2ee01094221ef7140ba8b3
-B.4.6/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.6/3 head
   Hex encoded decrypted message:
-B.4.6/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.6/4 Crypto.Rsa.rejectionMessage
   7a57bf4c557abe6bdd45ed471260ec2749e66710b707ff4e4761738dbe2cdc19
-B.4.7/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.7/1 Crypto.Rsa.rejectionKey
   Ciphertext that decrypts to an invalid plaintext, with the ciphertext
-B.4.7/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.7/2 head
   Hex encoded ciphertext:
 B.4.7/3 Crypto.Rsa.pkcs1DecryptImplicitly
   00cd3bf408c742514e30ebfd001708e01f42de439a09d0d4b10044628becd8bc
-B.4.7/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.7/4 head
   Hex encoded decrypted message:
-B.4.7/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.7/5 Crypto.Rsa.rejectionMessage
   59ccd9c2cfe740e9287b
-B.4.8/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.8/1 Crypto.Rsa.rejectionLength
   The length of the synthetic message comes from the second-to-last value
-B.4.8/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.8/2 head
   Hex encoded ciphertext:
 B.4.8/3 Crypto.Rsa.pkcs1DecryptImplicitly
   09f010936fd77967dd2aa090be72ecdd8cb2b2a9fb954e644f08a1c1fd545000
-B.4.8/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.8/4 head
   Hex encoded decrypted message:
-B.4.8/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.8/5 Crypto.Rsa.rejectionMessage
   0cfdf702efa4dc6bc686
-B.4.9/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.9/1 Crypto.Rsa.pkcs1Unpad
   Otherwise valid plaintext, but with first byte equal to 0x01 instead of
-B.4.9/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.9/2 head
   Hex encoded ciphertext:
 B.4.9/3 Crypto.Rsa.pkcs1DecryptImplicitly
   0eb5e0c87c4ffffb760c8fac2a7f5b06f46301ab5b8374a59cc7006aa16e7f38
-B.4.9/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.9/4 head
   Hex encoded message:
-B.4.9/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.9/5 Crypto.Rsa.rejectionMessage
   8bf3b682d8b950055940
-B.4.10/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.10/1 Crypto.Rsa.pkcs1Unpad
   Otherwise valid plaintext, but with the second byte equal to 0x01 instead
-B.4.10/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.10/2 head
   Hex encoded ciphertext:
 B.4.10/3 Crypto.Rsa.pkcs1DecryptImplicitly
   714102bbe701855ec564853befd91262dc4cfbb3c417113c0c650b49c6878b10
-B.4.10/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.10/4 head
   Hex encoded decrypted message:
-B.4.10/5 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.10/5 Crypto.Rsa.rejectionMessage
   630fbcef34c1b72f790d
-B.4.11/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.11/1 head
   Hex encoded ciphertext:
 B.4.11/2 Crypto.Rsa.pkcs1DecryptImplicitly
   1dd961276ba110ba4fdaf4f177780cbcb6373d2ae6769417a32c9b02eb00a48b
-B.4.11/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.11/3 head
   Hex encoded decrypted message:
-B.4.11/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.11/4 Crypto.Rsa.rejectionMessage
   778f208b90bef0f260a8
-B.4.12/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.12/1 Crypto.Rsa.pkcs1Unpad
   This creates a plaintext with PS of 7 bytes.
-B.4.12/2 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.12/2 head
   Hex encoded ciphertext:
 B.4.12/3 Crypto.Rsa.pkcs1DecryptImplicitly
   3d4477615f8b49c9453d31a5d5a228610d6d3e476737c163725106fa386440ff
-B.4.12/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.12/4 Crypto.Rsa.rejectionMessage
   364cfecf7e70a0829f28
-B.4.13/1 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.13/1 head
   Hex encoded ciphertext:
 B.4.13/2 Crypto.Rsa.pkcs1DecryptImplicitly
   44c5b648e960aed2ad38497b6af118577a7978db288c0019cb6f8818578021ca
-B.4.13/3 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.13/3 head
   Hex encoded decrypted message:
-B.4.13/4 Crypto.Rsa.pkcs1DecryptImplicitly
+B.4.13/4 Crypto.Rsa.rejectionMessage
   750d91268328712552cd

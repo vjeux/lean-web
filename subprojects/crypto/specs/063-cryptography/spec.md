@@ -257,7 +257,84 @@ Whether an implementation runs in constant time is observable only by timing, an
 | FR12 | `suite crypto/held` (`server_names_cases`: RFC 9525, 6, RFC 9598, 5 and RFC 5280, 7; `smtp_utf8_mailbox`: RFC 9598, B; `revocation_cases`; `revocation_list`: RFC 5280, C.4); `suite crypto/x509` (`limbo` with revocation lists, `pkits`); `suite crypto/held` (`status_responses_cases`, `ocsp_responders`, `ocsp_messages`, `ocsp_http`: each condition of RFC 6960, 3.2 broken once, each answer of a responder, each length of a nonce, and HTTP); `suite crypto/x509` (`ocsp`: the responses of BoringSSL's tests); `suite crypto/printed` (`rfc9654`, `rfc9919`); `suite crypto/held` (`three_judgments`: lists and answers of different ages in every order, with an end and without one, now and in the past; `revocation_in_messages`: RFC 5940's formats, each broken once); `TODO timestamps_cases` | unit, conformance |
 | FR13 | `suite crypto/wycheproof` (`json_web_signature`); `suite crypto/printed` (the signatures and tokens of RFC 7515, 7519, 8037 and 9964: each checked, each changed in one letter and refused, and made again where nothing is drawn); `suite crypto/held` (`curve_signature_cases`); `Crypto.Test.Jose.media_type_cases`; `Crypto.Test.Jose.code_cases`; `Crypto.Test.Jose.header_cases`; `Crypto.Test.Jose.json_serialization_cases`; `Crypto.Test.Jose.claims_cases`; `Crypto.Test.Jose.token_cases`; `suite crypto/printed` (`rfc8188`, `rfc8291`: each message read, written and its keys on the way); `theorem Crypto.Test.Symmetric.registry_of_aeads`; `suite crypto/printed` (`rfc9180`, `hpke-hpke`, `hpke-pq`: each setup on both sides with the values between, each message and each exported secret); `suite crypto/evp` (`hpke`, `hpke-pq`: BoringSSL's 141 vectors with all their messages); `suite crypto/wycheproof` (`hpke`); `suite crypto/held` (`every_mechanism_gives_back`, `p521_gives_back`, `every_pair_gives_back`, `every_change_is_refused`); `theorem Crypto.Hpke.Context.decrypt_encrypt`; `theorem Crypto.Hpke.Context.decryptAnswer_encryptAnswer`; `theorem Crypto.Hpke.Context.nonce_ne` (no nonce comes twice); `theorem Crypto.Hpke.setupRecipient_eq` (both sides have the same context); `TODO suite crypto/examples` (RFC 3711, RFC 9001, RFC 9421, RFC 9605); `TODO suite crypto/acvp` (`TLS`, `srtp`) | conformance |
 | FR14 | `theorem Crypto.Rsa.oaepEncrypt_isSome`; `theorem Crypto.Rsa.oaepDecrypt_iff`; `theorem Crypto.Rsa.pkcs1Encrypt_isSome`; `theorem Crypto.Rsa.pkcs1Decrypt_iff`; `theorem Crypto.Rsa.pssVerify_iff`; `theorem Crypto.Rsa.isOaepCiphertext_iff`; `theorem Crypto.Rsa.isPkcs1Ciphertext_iff`; `theorem Crypto.Number.fromLongString_isSome`; `suite crypto/held` (`key_pairs`: FR14 and FR19); `Crypto.Test.Strength.oaep_spec`; `Crypto.Test.Strength.ignoring_the_label_is_refused`; `Crypto.Test.Strength.pkcs1_encryption_spec`; `Crypto.Test.Strength.short_padding_is_refused`; `TODO possible_results_are_recognized` (each operation, with results of its own and changed ones); `review: no function of the library draws a value`; `theorem Crypto.MlKem.isEncapsulation_sound`; `theorem Crypto.MlKem.isEncapsulation_complete`; `theorem Crypto.Test.KemStrength.judges_spec`; `theorem Crypto.Test.KemStrength.always_yes_is_refused`; `theorem Crypto.Test.KemStrength.recognizes_spec`; `theorem Crypto.Test.KemStrength.always_no_is_refused` | unit, review |
-| FR15 | `theorem Crypto.Test.Hpke.limits_of_inputs`; `theorem Crypto.Test.Hpke.psk_inputs`; `theorem Crypto.Test.Hpke.length_of_prefix`; `theorem Crypto.Test.Hpke.last_message`; `theorem Crypto.Test.Hpke.lengths_of_secrets`; `suite crypto/held` (`wrong_keys_and_ciphertexts`); `Crypto.Test.Aes.aes_key_sizes`; `Crypto.Test.Modes.cbc_limits`; `Crypto.Test.Modes.padding_limits`; `Crypto.Test.Modes.ctr_limits`; `Crypto.Test.Modes.gcm_limits`; `Crypto.Test.Modes.keyWrap_limits`; `theorem Crypto.Test.Symmetric.siv_keys`; `theorem Crypto.Test.Symmetric.bundles`; `suite crypto/evp` and `suite crypto/wycheproof` (lengths, keys and tags that CCM, OCB, SIV, GCM-SIV, XTS, key wrap, scrypt and Argon2 do not have); `Crypto.Test.ChaCha20.chacha20_limits`; `Crypto.Test.ChaCha20.chacha20Poly1305_limits`; `Crypto.Test.Rc4.rc4_limits`; `theorem Crypto.Rc4.apply_isSome`; `Crypto.Test.ChaCha20.poly1305_examples`; `Crypto.Test.Kdf.hmac_truncated_example`; `Crypto.Run.RequestTest.lengths_are_in_the_message`; `Crypto.Test.Kdf.hkdf_limit`; `Crypto.Test.Kdf.pbkdf2_limits`; `Crypto.Test.Curve.points_refused`; `Crypto.Test.Curve.key_limits`; `Crypto.Test.Ecdsa.ecdsa_limits`; `Crypto.Test.X25519.x25519_limits`; `Crypto.Test.Ed25519.ed25519_points_refused`; `Crypto.Test.Ed25519.ed25519_limits`; `Crypto.Test.Rsa.rsa_key_limits`; `theorem Crypto.Rsa.ofPrimes_isSome`; `Crypto.Test.Rsa.rsa_number_limits`; `Crypto.Test.Rsa.rsa_oaep_room`; `Crypto.Test.Rsa.rsa_oaep_refusals`; `Crypto.Test.Rsa.rsa_pkcs1_encryption_limits`; `Crypto.Test.Rsa.rsa_pkcs1_signature_limits`; `Crypto.Test.Rsa.rsa_pss_room`; `Crypto.Test.Rsa.rsa_pss_refusals`; `Crypto.Test.MlKem.kem_encapsulation_key_limits`; `Crypto.Test.MlKem.kem_refusals`; `theorem Crypto.MlKem.isEncapsulationKey_iff`; `theorem Crypto.Test.KemStrength.length_alone_is_refused`; `theorem Crypto.MlKem.encaps_isSome`; `theorem Crypto.Test.KemStrength.encapsulates_spec`; `theorem Crypto.Test.KemStrength.encapsulating_nothing_is_refused`; `theorem Crypto.MlKem.decaps_rejects`; `theorem Crypto.Test.KemStrength.never_rejecting_is_refused`; `theorem Crypto.MlKem.keyGen_isSome`; `theorem Crypto.Test.KemStrength.makes_spec`; `theorem Crypto.Test.KemStrength.any_z_is_refused`; `theorem Crypto.MlKem.encaps_isSome_iff`; `theorem Crypto.Test.KemStrength.encapsulates_exactly_spec`; `theorem Crypto.Test.KemStrength.any_m_is_refused`; `theorem Crypto.MlKem.decaps_isSome_iff`; `theorem Crypto.Test.KemStrength.decapsulates_exactly_spec`; `theorem Crypto.Test.KemStrength.padding_is_refused`; `Crypto.Test.MlKem.kem_last_byte_of_digest`; `Crypto.Test.MlKem.kem_decapsulation_key_numbers`; `Crypto.Test.MlDsa.dsa_refusals`; `theorem Crypto.Test.MlDsa.dsa_mu_of_64_bytes`; `Crypto.Test.MlDsa.dsa_hints`; `theorem Crypto.MlDsa.keyGen_isSome_iff`; `theorem Crypto.Test.DsaLimits.makes_spec`; `theorem Crypto.Test.DsaLimits.padding_is_refused`; `theorem Crypto.MlDsa.sign_isSome`; `theorem Crypto.Test.DsaLimits.signs_spec`; `theorem Crypto.Test.DsaLimits.any_context_is_refused`; `theorem Crypto.MlDsa.sign_eq_some_iff`; `theorem Crypto.Test.DsaExchange.signs_exactly_spec`; `theorem Crypto.Test.DsaExchange.never_signing_is_refused`; `theorem Crypto.MlDsa.verify_only_if`; `theorem Crypto.Test.DsaLimits.accepts_only_spec`; `theorem Crypto.Test.DsaLimits.accepting_any_bytes_is_refused`; `TODO each_limit_has_its_case` (a case just inside and one just outside of each row); `TODO suite crypto/wycheproof` (`invalid`) | unit, conformance |
+| FR15 | `Crypto.Run.RequestTest.lengths_are_in_the_message` | unit, conformance |
+| FR15 | `Crypto.Test.Aes.aes_key_sizes` | unit, conformance |
+| FR15 | `Crypto.Test.ChaCha20.chacha20_limits` | unit, conformance |
+| FR15 | `Crypto.Test.ChaCha20.chacha20Poly1305_limits` | unit, conformance |
+| FR15 | `Crypto.Test.ChaCha20.poly1305_examples` | unit, conformance |
+| FR15 | `Crypto.Test.Curve.key_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Curve.points_refused` | unit, conformance |
+| FR15 | `Crypto.Test.Ecdsa.ecdsa_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Ed25519.ed25519_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Ed25519.ed25519_points_refused` | unit, conformance |
+| FR15 | `Crypto.Test.Kdf.hkdf_limit` | unit, conformance |
+| FR15 | `Crypto.Test.Kdf.hmac_truncated_example` | unit, conformance |
+| FR15 | `Crypto.Test.Kdf.pbkdf2_limits` | unit, conformance |
+| FR15 | `Crypto.Test.MlDsa.dsa_hints` | unit, conformance |
+| FR15 | `Crypto.Test.MlDsa.dsa_refusals` | unit, conformance |
+| FR15 | `Crypto.Test.MlKem.kem_decapsulation_key_numbers` | unit, conformance |
+| FR15 | `Crypto.Test.MlKem.kem_encapsulation_key_limits` | unit, conformance |
+| FR15 | `Crypto.Test.MlKem.kem_last_byte_of_digest` | unit, conformance |
+| FR15 | `Crypto.Test.MlKem.kem_refusals` | unit, conformance |
+| FR15 | `Crypto.Test.Modes.cbc_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Modes.ctr_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Modes.gcm_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Modes.keyWrap_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Modes.padding_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Rc4.rc4_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Rsa.rsa_key_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Rsa.rsa_number_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Rsa.rsa_oaep_refusals` | unit, conformance |
+| FR15 | `Crypto.Test.Rsa.rsa_oaep_room` | unit, conformance |
+| FR15 | `Crypto.Test.Rsa.rsa_pkcs1_encryption_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Rsa.rsa_pkcs1_signature_limits` | unit, conformance |
+| FR15 | `Crypto.Test.Rsa.rsa_pss_refusals` | unit, conformance |
+| FR15 | `Crypto.Test.Rsa.rsa_pss_room` | unit, conformance |
+| FR15 | `Crypto.Test.Rsa.rsa_rejection_limits` | unit, conformance |
+| FR15 | `Crypto.Test.X25519.x25519_limits` | unit, conformance |
+| FR15 | `suite crypto/evp` (lengths, keys and tags that CCM, OCB, SIV, GCM-SIV, XTS, key wrap, scrypt and Argon2 do not have) | unit, conformance |
+| FR15 | `suite crypto/held` (`wrong_keys_and_ciphertexts`) | unit, conformance |
+| FR15 | `suite crypto/wycheproof` (the same lengths, keys and tags) | unit, conformance |
+| FR15 | `theorem Crypto.MlDsa.keyGen_isSome_iff` | unit, conformance |
+| FR15 | `theorem Crypto.MlDsa.sign_eq_some_iff` | unit, conformance |
+| FR15 | `theorem Crypto.MlDsa.sign_isSome` | unit, conformance |
+| FR15 | `theorem Crypto.MlDsa.verify_only_if` | unit, conformance |
+| FR15 | `theorem Crypto.MlKem.decaps_isSome_iff` | unit, conformance |
+| FR15 | `theorem Crypto.MlKem.decaps_rejects` | unit, conformance |
+| FR15 | `theorem Crypto.MlKem.encaps_isSome` | unit, conformance |
+| FR15 | `theorem Crypto.MlKem.encaps_isSome_iff` | unit, conformance |
+| FR15 | `theorem Crypto.MlKem.isEncapsulationKey_iff` | unit, conformance |
+| FR15 | `theorem Crypto.MlKem.keyGen_isSome` | unit, conformance |
+| FR15 | `theorem Crypto.Rc4.apply_isSome` | unit, conformance |
+| FR15 | `theorem Crypto.Rsa.ofPrimes_isSome` | unit, conformance |
+| FR15 | `theorem Crypto.Test.DsaExchange.never_signing_is_refused` | unit, conformance |
+| FR15 | `theorem Crypto.Test.DsaExchange.signs_exactly_spec` | unit, conformance |
+| FR15 | `theorem Crypto.Test.DsaLimits.accepting_any_bytes_is_refused` | unit, conformance |
+| FR15 | `theorem Crypto.Test.DsaLimits.accepts_only_spec` | unit, conformance |
+| FR15 | `theorem Crypto.Test.DsaLimits.any_context_is_refused` | unit, conformance |
+| FR15 | `theorem Crypto.Test.DsaLimits.makes_spec` | unit, conformance |
+| FR15 | `theorem Crypto.Test.DsaLimits.padding_is_refused` | unit, conformance |
+| FR15 | `theorem Crypto.Test.DsaLimits.signs_spec` | unit, conformance |
+| FR15 | `theorem Crypto.Test.Hpke.last_message` | unit, conformance |
+| FR15 | `theorem Crypto.Test.Hpke.length_of_prefix` | unit, conformance |
+| FR15 | `theorem Crypto.Test.Hpke.lengths_of_secrets` | unit, conformance |
+| FR15 | `theorem Crypto.Test.Hpke.limits_of_inputs` | unit, conformance |
+| FR15 | `theorem Crypto.Test.Hpke.psk_inputs` | unit, conformance |
+| FR15 | `theorem Crypto.Test.KemStrength.any_m_is_refused` | unit, conformance |
+| FR15 | `theorem Crypto.Test.KemStrength.any_z_is_refused` | unit, conformance |
+| FR15 | `theorem Crypto.Test.KemStrength.decapsulates_exactly_spec` | unit, conformance |
+| FR15 | `theorem Crypto.Test.KemStrength.encapsulates_exactly_spec` | unit, conformance |
+| FR15 | `theorem Crypto.Test.KemStrength.encapsulates_spec` | unit, conformance |
+| FR15 | `theorem Crypto.Test.KemStrength.encapsulating_nothing_is_refused` | unit, conformance |
+| FR15 | `theorem Crypto.Test.KemStrength.length_alone_is_refused` | unit, conformance |
+| FR15 | `theorem Crypto.Test.KemStrength.makes_spec` | unit, conformance |
+| FR15 | `theorem Crypto.Test.KemStrength.never_rejecting_is_refused` | unit, conformance |
+| FR15 | `theorem Crypto.Test.KemStrength.padding_is_refused` | unit, conformance |
+| FR15 | `theorem Crypto.Test.MlDsa.dsa_mu_of_64_bytes` | unit, conformance |
+| FR15 | `theorem Crypto.Test.Symmetric.bundles` | unit, conformance |
+| FR15 | `theorem Crypto.Test.Symmetric.siv_keys` | unit, conformance |
+| FR15 | `TODO each_limit_has_its_case` (a case just inside and one just outside of each row) | unit, conformance |
+| FR15 | `TODO suite crypto/wycheproof` (`invalid`) | unit, conformance |
 | FR16 | `Crypto.Test.Examples.EdDsa.edge_cases` (erratum 7031 of RFC 8032); `Crypto.Test.Ed25519.ed25519_rules`; `Crypto.Test.Ed25519.ed25519_key_readings`; `Crypto.Test.Ed25519.ed25519_texts`; `TODO xtask differential chromium --crypto`; `TODO xtask differential firefox --crypto`; `TODO xtask differential webkit --crypto` | unit, differential |
 | FR17 | `xtask deps` (nothing but Lean's own library is imported); `review: the signatures against this list, with each lane that uses one` | integration, review |
 | FR18 | `TODO every_registered_algorithm_is_known` | unit |

@@ -15,35 +15,49 @@ namespace Crypto.Rsa
 /-! ## Implicit rejection -/
 
 /-- IRPRF, the pseudorandom function: HMAC with SHA-256 of a counter of two octets, the label and the length in bits, again and again until there are enough octets ("IRPRF (KDK, label, length)", rsa-guidance, 7.1). "If KDK is not 32
-octets long, or if length is larger than 8192 return error and stop." -/
+octets long, or if length is larger than 8192 return error and stop." The bits of 8192 octets are 65536, which don't fit into the two octets that they have, so that length is an error too. [draft-irtf-cfrg-rsa-guidance: 7.1/4] -/
 def irprf (kdk label : ByteArray) (length : Nat) : Option ByteArray :=
   if kdk.size ≠ 32 ∨ 8192 < length then none
+  -- [draft-irtf-cfrg-rsa-guidance: 7.1/15]
+  else if 256 ^ 2 ≤ 8 * length then none
+  -- [draft-irtf-cfrg-rsa-guidance: 7.1/5 to 7, 12, 13, 15, 16, 18, 20]
   else some (((List.range ((length + 31) / 32)).foldl (fun out i => out ++ hmac .sha256 kdk (ofNatBE 2 i ++ label ++ ofNatBE 2 (8 * length))) .empty).extract 0 length)
 
-/-- The key for what a wrong padding gives: HMAC of the ciphertext, with zeros in front when it is shorter than the modulus, by the digest of the private exponent (rsa-guidance, 7.2, step 3.1): "KDK = HMAC (DH, C, SHA256)". -/
-def rejectionKey (k d : Nat) (ciphertext : ByteArray) : ByteArray :=
-  hmac .sha256 (Hash.sha256.digest (ofNatBE k d)) (zeros (k - ciphertext.size) ++ ciphertext)
+/-- The key for what a wrong padding gives: HMAC of the ciphertext, with zeros in front when it is shorter than the modulus, by the digest of the private exponent (rsa-guidance, 7.2, step 3.1): "KDK = HMAC (DH, C, SHA256)". `none` for an
+exponent that is too large for as many octets as the modulus has. -/
+def rejectionKey (k d : Nat) (ciphertext : ByteArray) : Option ByteArray :=
+  -- [draft-irtf-cfrg-rsa-guidance: 7.2/20, 21, 24, 26, 27; B.1.7/1; B.2.7/1; B.3.7/1; B.4.7/1]
+  (i2osp d k).map fun exponent => hmac .sha256 (Hash.sha256.digest exponent) (zeros (k - ciphertext.size) ++ ciphertext)
 
 /-- The length of the other message: the last of 128 numbers of two octets, each cut to as many bits as the longest message's length has, that is not above it, and 0 when none is (rsa-guidance, 7.2, steps 3.2 and 3.3). -/
 def rejectionLength (k : Nat) (candidates : ByteArray) : Nat :=
   let most := k - 11
+  -- [draft-irtf-cfrg-rsa-guidance: 7.2/39]
   (List.range 128).foldl (fun length i =>
+    -- [draft-irtf-cfrg-rsa-guidance: 7.2/32, 40]
     let own := toNatBE (candidates.extract (2 * i) (2 * i + 2)) % 2 ^ Number.len most
+    -- [draft-irtf-cfrg-rsa-guidance: 7.2/41; B.1.8/1; B.2.8/1; B.3.8/1; B.4.8/1]
     if own ≤ most then own else length) 0
 
 /-- The message that stands for a wrong padding: the last octets of a string that only the private key and the ciphertext say (rsa-guidance, 7.2, steps 3 and 5). -/
 def rejectionMessage (k d : Nat) (ciphertext : ByteArray) : Option ByteArray := do
-  let kdk := rejectionKey k d ciphertext
+  let kdk ← rejectionKey k d ciphertext
+  -- [draft-irtf-cfrg-rsa-guidance: 7.2/31, 33, 42]
   let length := rejectionLength k (← irprf kdk "length".toUTF8 256)
+  -- [draft-irtf-cfrg-rsa-guidance: 7.2/35]
   let message ← irprf kdk "message".toUTF8 k
+  -- [draft-irtf-cfrg-rsa-guidance: 7.2/51; B.1.5/3; B.1.6/4; B.1.7/5; B.1.8/5; B.1.9/5; B.1.10/5; B.1.11/4; B.1.12/5; B.1.13/4; B.2.5/2; B.2.6/4; B.2.7/5; B.2.8/5; B.2.9/5; B.2.10/5; B.2.11/4; B.2.12/5; B.2.13/4; B.3.5/3; B.3.6/4; B.3.7/4; B.3.8/5; B.3.9/4; B.3.10/5; B.3.11/4; B.3.12/5; B.3.13/4; B.4.5/3; B.4.6/4; B.4.7/5; B.4.8/5; B.4.9/5; B.4.10/5; B.4.11/4; B.4.12/4; B.4.13/4]
   return message.extract (k - length) k
 
 /-- RSAES-PKCS1-V1_5-DECRYPT with "an implicit rejection mechanism that completely hides from the calling code whether the padding check failed or not" (rsa-guidance, 7 and 7.2): `none` only for a ciphertext that everybody can see to be
-wrong, by its length or because its number is not below the modulus. Node takes shorter ciphertexts too, which `takesShort` is for. `d` is the private exponent "as-is", for two that decrypt alike give two different messages. -/
+wrong, by its length or because its number is not below the modulus, and for a key that gives no other message. That one is made first, so an error of it says nothing of the padding. Node takes shorter ciphertexts too, which
+`takesShort` is for. `d` is the private exponent "as-is", for two that decrypt alike give two different messages. [draft-irtf-cfrg-rsa-guidance: 7.2/22] -/
 def pkcs1DecryptImplicitly (key : PrivateKey) (d : Nat) (ciphertext : ByteArray) (takesShort : Bool := false) : Option ByteArray :=
   let k := byteLength key.modulus
+  -- [draft-irtf-cfrg-rsa-guidance: 7.2/5; B.1.4/2; B.2.4/2; B.3.4/2; B.4.4/2]
   if (ciphertext.size = k ∨ takesShort ∧ 0 < ciphertext.size ∧ ciphertext.size < k) ∧ 11 ≤ k then
-    (dp key (os2ip ciphertext)).bind fun m => (i2osp m k).bind fun em => (pkcs1Unpad em).or (rejectionMessage k d ciphertext)
+    -- [draft-irtf-cfrg-rsa-guidance: 7/8; 7.2/7, 8, 10, 12, 14, 51; B.1.1/1; B.1.2/2, 4; B.1.3/2, 3; B.1.4/4; B.1.5/2; B.1.6/2; B.1.7/3; B.1.8/3; B.1.9/3; B.1.10/3; B.1.11/2; B.1.12/3; B.1.13/2; B.2.1/1; B.2.2/2, 4; B.2.3/2, 3; B.2.4/4; B.2.5/2; B.2.6/2; B.2.7/3; B.2.8/3; B.2.9/3; B.2.10/3; B.2.11/2; B.2.12/3; B.2.13/2; B.3.1/1; B.3.2/2, 4; B.3.3/2, 3; B.3.4/4; B.3.5/2; B.3.6/2; B.3.7/3; B.3.8/3; B.3.9/3; B.3.10/3; B.3.11/2; B.3.12/3; B.3.13/2; B.4.1/2; B.4.2/2, 4; B.4.3/2, 3; B.4.4/4; B.4.5/2; B.4.6/2; B.4.7/3; B.4.8/3; B.4.9/3; B.4.10/3; B.4.11/2; B.4.12/3; B.4.13/2]
+    (dp key (os2ip ciphertext)).bind fun m => (i2osp m k).bind fun em => (rejectionMessage k d ciphertext).map fun other => (pkcs1Unpad em).getD other
   else none
 
 /-! ## RSASVE -/

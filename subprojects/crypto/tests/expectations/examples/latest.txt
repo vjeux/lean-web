@@ -31,6 +31,7 @@ run rfc8018
 run rfc8439
 run rfc8452
 run rfc9106
+run rsa-guidance
 run sec1
 run siphash
 run sm2

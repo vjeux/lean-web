@@ -1,3 +1,4 @@
+import Crypto.Rsa.More
 import Crypto.Rsa.Signing
 import Crypto.Number.Primes
 
@@ -73,5 +74,14 @@ theorem rsa_absent_parameters :
       pkcs1Verify pub .sha256 (bytes 3) s true && !pkcs1Verify pub .sha256 (bytes 3) s && !pkcs1Verify pub .sha256 (bytes 4) s true && !pkcs1Verify pub .sha3_256 (bytes 3) s true) ∧
       (pkcs1Sign key .sha256 (bytes 3)).any (fun s => pkcs1Verify pub .sha256 (bytes 3) s true) ∧ pkcs1Sign key .sha384 (bytes 3) false = none := by
   refine ⟨?_, ?_, ?_⟩ <;> decide +kernel
+
+set_option maxRecDepth 100000 in
+/-- spec 063 FR15, FR19: what makes the message that stands for a wrong padding has limits of its own (draft-irtf-cfrg-rsa-guidance, 7.1 and 7.2): a key of 32 octets, and no more than 8191, for the bits of 8192 don't fit into two octets; and a private exponent that fits
+into as many octets as the modulus has. That message is made first, so with another exponent nothing comes of a right padding either. -/
+theorem rsa_rejection_limits :
+    (irprf (zeros 32) .empty 8191).isSome ∧ irprf (zeros 32) .empty 8192 = none ∧ irprf (zeros 31) .empty 1 = none ∧ irprf (zeros 33) .empty 1 = none ∧
+      (rejectionKey 64 (256 ^ 64 - 1) (bytes 64)).isSome ∧ rejectionKey 64 (256 ^ 64) (bytes 64) = none ∧
+      (pkcs1Encrypt pub (bytes 3) (bytes 58)).any (fun c => pkcs1DecryptImplicitly key made.2.1 c == some (bytes 3) && pkcs1DecryptImplicitly key (256 ^ 64) c == none) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
 
 end Crypto.Test.Rsa
