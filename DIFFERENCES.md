@@ -4526,6 +4526,42 @@ Those about the compressed formats were seen with Node 26.15.1 (zlib 1.4, Brotli
 - **Approval**: vjeux's rule of Dec 28 2026 for the literal text against what is live, applied to C++'s library.
 - **Tests**: `Node.Cpp.Std.OpenTest.a_path_of_separators_keeps_them`.
 
+### Lines of PEM can end with CR alone (RFC 7468 §2)
+
+- **The standard**: “parsers SHOULD ignore whitespace and other non-base64 characters and MUST handle different newline conventions”, and “lines are divided with CRLF, CR, or LF”.
+- **Node** refuses such a key with `ERR_OSSL_UNSUPPORTED`, for OpenSSL ends a line with LF.
+- **Tests**: lines 50, 221, 222, 235, 236 and 239 of `NodeHost.Calls.PemTest`.
+
+### Other characters than those of base 64 are passed over in PEM (RFC 7468 §2)
+
+- **The standard**: “parsers SHOULD ignore whitespace and other non-base64 characters”.
+- **Node** refuses a key with a `*` among its data with `ERR_OSSL_UNSUPPORTED`. Inside of a line OpenSSL passes over spaces, tabs and CR alone.
+- **Tests**: lines 43, 61, 62, 65 to 68, 70, 72 and 190 of `NodeHost.Calls.PemTest`.
+
+### Empty lines of PEM are whitespace (RFC 7468 §2 and §3)
+
+- **The standard**: “Empty space can appear between the pre-encapsulation boundary and the base64”, which is any number of lines in the grammar, and whitespace elsewhere is passed over too.
+- **Node** takes one empty line in front of the data and refuses a second one. Behind an empty line OpenSSL takes what came before for headers, so a key with one in the middle gives `ERR_OSSL_PEM_NOT_PROC_TYPE`; there it takes no line with more than 64 characters, and none behind a shorter one.
+- **Tests**: lines 75, 77 to 80, 226, 250 and 251 of `NodeHost.Calls.PemTest`.
+
+### A block of PEM that doesn't end is passed over when another one begins (RFC 7468 §2)
+
+- **The standard**: “Data before the encapsulation boundaries are permitted”, and between the boundaries of a block is base 64, so that a line with a boundary in it is none of its data.
+- **Node** reads on in the first block and refuses both with `ERR_OSSL_UNSUPPORTED`.
+- **Tests**: lines 16, 44 and 225 of `NodeHost.Calls.PemTest`.
+
+### A label of PEM has the characters of the grammar (RFC 7468 §2 and §3)
+
+- **The standard**: labels are “formally case-sensitive”, “do not contain consecutive spaces or hyphen-minuses, nor do they contain spaces or hyphen-minuses at either end”, and have only printable characters of US-ASCII, the colon among them.
+- **Node** takes a private key with the label `rsa PRIVATE KEY`. OpenSSL takes any characters in a label, and reads none with a colon in it.
+- **Tests**: lines 91, 95, 97, 99, 101, 103, 105, 107 to 109, 228 and 229 of `NodeHost.Calls.PemTest`.
+
+### A boundary of PEM is a line of its own (RFC 7468 §2)
+
+- **The standard**: “Textual encoding begins with a line comprising "-----BEGIN ", a label, and "-----"”, with nothing but blanks behind it.
+- **Node** takes a key whose first boundary stands behind 254 other characters on the same line, for OpenSSL reads a line in parts of 254, and one with the letter `é` behind a boundary, whose bytes it takes for spaces.
+- **Tests**: lines 170, 174, 223 and 224 of `NodeHost.Calls.PemTest`.
+
 ## Khronos Data Format Specification
 
 The reference is the text's sources at commit abe23d00, of Dec 29 2026. A correction is in `subprojects/shaders/spec-data/khronos-data-format/2026-12-29/corrections.txt`, by its table or its piece of code and with the name of its page. It holds for every profile.

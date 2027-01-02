@@ -1589,6 +1589,13 @@ What the pages of OpenSSL's manual leave open for the functions that Node's own 
 | BIO_read(3), a BIO that is not ready yet, or whose kind has no such function | -1 “on other errors”, and -2 if the operation “is not implemented by the BIO” | The reasons `uninitialized` and `unsupported method`, and no function of its kind is called | The same (`Bio.asking`) |
 | BIO_s_mem(3), `BIO_seek()` and `BIO_tell()` | Nothing | They count from what was there at the last write, and no place is behind the end ([`bss_mem.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/bio/bss_mem.c)) | The same (`Bio.controlMemory`) |
 | BIO_s_file(3), which errors a file has that can't be opened | “NULL if an error occurred” | Two: the system's, with the text `calling fopen(path, mode)`, and then `no such file` for ENOENT and ENXIO, and `system lib` for all others | The same (`Bio.newFile`) |
+| RFC 7468, 2, how long a line of PEM is | “Parsers MAY handle other line sizes” than 64 | Any, up to the first empty line. Behind one that stands in front of all data, or behind headers, no line has more than 64 characters, and none comes behind a shorter one ([`pem_lib.c`](https://github.com/openssl/openssl/blob/938b2b47eb2a7c2d12fd0f23aa14b560249883ca/crypto/pem/pem_lib.c)) | The same (`Pem.inside`) |
+| RFC 7468, 2, a label at the end that is another one | “Parsers MAY disregard the label in the post-encapsulation boundary” | The error `bad end line` | The same (`Pem.inside`) |
+| RFC 7468, 5.1, 7 and 8, and PEM_bytes_read_bio(3), which labels count as others | “a valid exception may be for backwards compatibility”; “Some data types have compatibility aliases” | The list of `check_pem`, in which `CERTIFICATE` counts as `PKCS7` and `CMS` too | The same (`Pem.counts`) |
+| RFC 4648, 3.5, bits behind the last octet of base 64 | “decoders MAY chose to reject an encoding if the pad bits have not been set to zero” | They are passed over | The same (`Pem.octetsOf`) |
+| PEM_bytes_read_bio(3), a mark of the order of bytes in front of the text | Nothing | It is passed over in the first line that a call looks at, so behind a block too | The same (`Pem.start`) |
+| PEM_bytes_read_bio(3), a block without an octet | Nothing | 0 without an error, and the text behind it is left | The same (`Pem.next`) |
+| PEM_read_bio_PrivateKey(3), a CR at the end of a line in a BIO of a kind of one's own | Nothing of BIO; RFC 7468, 2 has CRLF and CR as ends of a line | Its lines end with LF alone | An LF behind the last CR stays in the BIO, for nobody can look into it, and is an empty line for the next call (`Pem.takeLf`) |
 
 ## V8's API
 

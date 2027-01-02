@@ -46,6 +46,7 @@ const CALLS: &[(&str, &str)] = &[
     ("memory", "Memory"),
     ("numbers", "Numbers"),
     ("odd_keys", "OddKeys"),
+    ("pem", "Pem"),
     ("signing", "Signing"),
 ];
 
@@ -88,8 +89,10 @@ pub fn of_release(clang: &Clang, node: &Path, file: &str) -> Result<String> {
     let own = if calls.is_some() { ADDON } else { file };
     let addon = clang.addon(Path::new(own), calls, &headers(node)?)?;
     let script = format!("require({:?}).run()", addon.display().to_string());
-    // No variable says anything to the library.
-    let output = Command::new(program(node)?).env_clear().args(["-e", &script]).output()?;
+    // No variable says anything to the library, and a file that the calls write is beside the addon.
+    let program = program(node)?.canonicalize()?;
+    let scratch = addon.parent().context("an addon in a directory")?;
+    let output = Command::new(program).env_clear().current_dir(scratch).args(["-e", &script]).output()?;
     if !output.status.success() {
         let said = String::from_utf8_lossy(&output.stdout);
         let last: Vec<&str> = said.lines().rev().take(9).collect();
@@ -123,7 +126,8 @@ pub fn tests(clang: &Clang, node: &Path) -> Result<generated::Files> {
             other => bail!("{file} calls `{name}`, of {}", other.unwrap_or("nobody")),
         };
         let whole = linked::link(vec![part], owner, &called_back, &[])?;
-        Ok((format!("{title}Test.lean"), module(&file, title, whole, &said)?))
+        let by_text = by_text(Path::new(&format!("{OPENSSL}/{name}.text")))?;
+        Ok((format!("{title}Test.lean"), module(&file, title, whole, &said, &by_text)?))
     };
     let mut out: generated::Files = in_parallel(CALLS, one).into_iter().collect::<Result<_>>()?;
     out.insert("NamesTest.lean".to_string(), names(&of_release(clang, node, NAMES)?)?);
@@ -163,8 +167,36 @@ pub fn quoted(text: &str) -> String {
     out + "\""
 }
 
-/// One test: the file in Lean, whom it calls, what of it is called back, and what the release has printed.
-fn module(file: &str, title: &str, whole: linked::Whole, said: &str) -> Result<String> {
+/// The lines that a text gives for some calls where the release can give others, `<number of the line> | <the line as Lean writes it, without the space in front>`; no file, none.
+fn by_text(path: &Path) -> Result<Vec<(usize, String)>> {
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let text = std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+    let lines = text.lines().filter(|line| !line.is_empty() && !line.starts_with('#'));
+    let all: Vec<(usize, String)> = lines
+        .map(|line| {
+            let (number, own) = line.split_once(" | ").with_context(|| format!("`{line}` has no ` | `"))?;
+            Ok((
+                number.parse().with_context(|| format!("`{number}` is no number of a line"))?,
+                own.to_string(),
+            ))
+        })
+        .collect::<Result<_>>()?;
+    // They stand by the sentences that they are for, so in any order.
+    let numbers: BTreeSet<usize> = all.iter().map(|(number, _)| *number).collect();
+    ensure!(numbers.len() == all.len(), "{}: a line twice", path.display());
+    Ok(all)
+}
+
+/// One test: the file in Lean, whom it calls, what of it is called back, what the release has printed, and what a text gives instead.
+fn module(
+    file: &str,
+    title: &str,
+    whole: linked::Whole,
+    said: &str,
+    by_text: &[(usize, String)],
+) -> Result<String> {
     let space = format!("NodeHost.Calls.{title}Test");
     let mut others = String::new();
     for whose in ["c", "openssl", linked::GIVEN] {
@@ -193,11 +225,32 @@ fn module(file: &str, title: &str, whole: linked::Whole, said: &str) -> Result<S
     let text = whole.text()?;
     let lines: Vec<String> = said.lines().map(|line| format!("  {}", quoted(line))).collect();
     ensure!(!lines.is_empty(), "{file} says nothing");
+    for (number, _) in by_text {
+        ensure!(
+            (1..=lines.len()).contains(number),
+            "{file} prints {} lines, and no line {number}",
+            lines.len()
+        );
+    }
+    let printed = if by_text.is_empty() {
+        format!(
+            "/-- What the release prints. -/\ndef wanted : List String := [\n{}]\n\n/-- spec 021 FR25: what the same calls print here is what they print in the release. -/",
+            lines.join(",\n")
+        )
+    } else {
+        let own: Vec<String> =
+            by_text.iter().map(|(number, line)| format!("  ({number}, \" {line}\")")).collect();
+        format!(
+            "/-- What the release prints. -/\ndef released : List String := [\n{}]\n\n/-- What a text gives for some calls, by the number of the line that they print (`{}`). -/\ndef by_text : List (Nat × String) := [\n{}]\n\ndef wanted : List String := released.mapIdx fun i line => (by_text.lookup (i + 1)).getD line\n\n/-- spec 021 FR25: what the same calls print here is what they print in the release, but for the lines that a text gives otherwise (DEC-15). -/",
+            lines.join(",\n"),
+            file.replace(".cc", ".text"),
+            own.join(",\n")
+        )
+    };
     Ok(format!(
-        "import NodeHost.Printed\n\n/-! `{file}` in Lean, as `cargo run -p node-source -- openssl` makes it: change that file, and run this. -/\n\nset_option linter.all false\nset_option maxRecDepth 100000\n\nnamespace {space}\n\nopen Node.Cpp\n\nsection\nvariable [Surroundings]\n\n{}\n\n/-- Whom it calls. -/\ndef others (c : NodeProgram.Gen.OutsideC) (openssl : NodeProgram.Gen.OutsideOpenssl) : Outside where\n{others}\nend\n\n/-- What of it is called back. -/\ndef back (c : NodeProgram.Gen.OutsideC) (openssl : NodeProgram.Gen.OutsideOpenssl) : Asked :=\n  let through := through (others c openssl)\n  {{ nobody with\n    {} }}\n\n/-- What the release prints. -/\ndef wanted : List String := [\n{}]\n\n/-- spec 021 FR25: what the same calls print here is what they print in the release. -/\ndef are_as_released : Bool := (printed variables back fun c openssl => do\n  let outside := others c openssl\n  let through := through outside\n  begin_ outside\n  {calls}) == wanted\n\n#guard are_as_released\n\nend {space}\n",
+        "import NodeHost.Printed\n\n/-! `{file}` in Lean, as `cargo run -p node-source -- openssl` makes it: change that file, and run this. -/\n\nset_option linter.all false\nset_option maxRecDepth 100000\n\nnamespace {space}\n\nopen Node.Cpp\n\nsection\nvariable [Surroundings]\n\n{}\n\n/-- Whom it calls. -/\ndef others (c : NodeProgram.Gen.OutsideC) (openssl : NodeProgram.Gen.OutsideOpenssl) : Outside where\n{others}\nend\n\n/-- What of it is called back. -/\ndef back (c : NodeProgram.Gen.OutsideC) (openssl : NodeProgram.Gen.OutsideOpenssl) : Asked :=\n  let through := through (others c openssl)\n  {{ nobody with\n    {} }}\n\n{printed}\ndef are_as_released : Bool := (printed variables back fun c openssl => do\n  let outside := others c openssl\n  let through := through outside\n  begin_ outside\n  {calls}) == wanted\n\n#guard are_as_released\n\nend {space}\n",
         text.trim_end(),
         back.join("\n    "),
-        lines.join(",\n"),
     ))
 }
 

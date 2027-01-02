@@ -1301,6 +1301,7 @@ structure GivenOpenssl where
   OSSL_PROVIDER_do_all : Ptr → Ptr → Ptr → M Int32
   OSSL_set_max_threads : Ptr → UInt64 → M Int32
   OpenSSL_version : Int32 → M Ptr
+  PEM_bytes_read_bio : Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → Ptr → M Int32
   RAND_bytes_ex : Ptr → Ptr → UInt64 → UInt32 → M Int32
   RAND_poll : M Int32
   RAND_status : M Int32
@@ -1748,7 +1749,7 @@ def openssl (there : GivenOpenssl) : NodeProgram.Gen.OutsideOpenssl where
   OSSL_set_max_threads := there.OSSL_set_max_threads
   OpenSSL_version := there.OpenSSL_version
   PEM_ASN1_write_bio := fun _ _ _ _ _ _ _ _ _ => missing "PEM_ASN1_write_bio"
-  PEM_bytes_read_bio := fun _ _ _ _ _ _ _ => missing "PEM_bytes_read_bio"
+  PEM_bytes_read_bio := there.PEM_bytes_read_bio
   PEM_read_bio_Parameters := fun _ _ => missing "PEM_read_bio_Parameters"
   PEM_read_bio_PrivateKey := fun _ _ _ _ => missing "PEM_read_bio_PrivateKey"
   PEM_read_bio_X509 := fun _ _ _ _ => missing "PEM_read_bio_X509"

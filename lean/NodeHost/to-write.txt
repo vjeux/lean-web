@@ -401,7 +401,7 @@ nghttp2.nghttp2_submit_trailer	nghttp2_submit_trailer
 # nodessingleexecutables: 1 of 2
 nodessingleexecutables.node_sea_BuildSingleExecutable	node::sea::BuildSingleExecutable
 # nodessnapshot: 1 of 1
-# openssl: 372 of 662
+# openssl: 373 of 662
 openssl.ACCESS_DESCRIPTION_free	ACCESS_DESCRIPTION_free
 openssl.ASN1_INTEGER_new	ASN1_INTEGER_new
 openssl.ASN1_INTEGER_set_int64	ASN1_INTEGER_set_int64
@@ -475,7 +475,6 @@ openssl.OSSL_STORE_load	OSSL_STORE_load
 openssl.OSSL_STORE_open_ex	OSSL_STORE_open_ex
 openssl.OSSL_get_thread_support_flags	OSSL_get_thread_support_flags
 openssl.PEM_ASN1_write_bio	PEM_ASN1_write_bio
-openssl.PEM_bytes_read_bio	PEM_bytes_read_bio
 openssl.PEM_read_bio_Parameters	PEM_read_bio_Parameters
 openssl.PEM_read_bio_PrivateKey	PEM_read_bio_PrivateKey
 openssl.PEM_read_bio_X509	PEM_read_bio_X509

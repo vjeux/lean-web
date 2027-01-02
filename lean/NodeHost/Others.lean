@@ -1,5 +1,6 @@
 import NodeHost.Ada
 import NodeHost.Asked
+import NodeHost.Openssl.Pem
 import NodeHost.Base64
 import NodeHost.C
 import NodeHost.Filesystem
@@ -241,6 +242,7 @@ def opensslApi (asked : Asked) : OutsideOpenssl :=
     ERR_reason_error_string := fun e => do match Openssl.reasonText e with | some s => Openssl.textOf s | none => return .null
     ERR_print_errors_cb := Openssl.printAll asked.line
     ERR_print_errors := fun bio => Openssl.printAll (fun _ text n bio => Openssl.Bio.write asked bio text (Int32.ofNat n.toNat)) .null bio
+    PEM_bytes_read_bio := Openssl.Pem.bytes asked,
     BIO_meth_new := Openssl.Bio.newKind, BIO_meth_set_write := Openssl.Bio.setFunction 0, BIO_meth_set_read := Openssl.Bio.setFunction 1, BIO_meth_set_puts := Openssl.Bio.setFunction 2, BIO_meth_set_gets := Openssl.Bio.setFunction 3
     BIO_meth_set_ctrl := Openssl.Bio.setFunction 4, BIO_meth_set_create := Openssl.Bio.setFunction 5, BIO_meth_set_destroy := Openssl.Bio.setFunction 6
     BIO_s_mem := return Openssl.Bio.memory, BIO_s_secmem := return Openssl.Bio.secureMemory, BIO_new := Openssl.Bio.new asked, BIO_new_mem_buf := Openssl.Bio.newOn, BIO_free_all := Openssl.Bio.free asked

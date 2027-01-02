@@ -409,6 +409,7 @@ notice = "spec-data/openssl/3.5.10/LICENSE.md"
 "lean/NodeHost/Openssl/Numbers.lean" = ["crypto/bn/bn_conv.c", "crypto/bn/bn_exp.c", "crypto/bn/bn_lib.c", "crypto/bn/bn_prime.c", "crypto/bn/bn_print.c", "crypto/bn/bn_rand.c", "crypto/bn/bn_shift.c", "crypto/bn/bn_word.c", "crypto/param_build.c", "crypto/params_dup.c"]
 "lean/NodeHost/Openssl/Pairs.lean" = ["crypto/asn1_dsa.c", "crypto/ec/ec_asn1.c"]
 "lean/NodeHost/Openssl/Parameters.lean" = ["crypto/params.c"]
+"lean/NodeHost/Openssl/Pem.lean" = ["crypto/asn1/standard_methods.h", "crypto/pem/pem_lib.c"]
 "lean/NodeHost/Openssl/Property.lean" = ["crypto/property/property.c", "crypto/property/property_parse.c", "include/internal/propertyerr.h"]
 "lean/NodeHost/Openssl/RsaOperations.lean" = ["crypto/rsa/rsa_none.c", "crypto/rsa/rsa_oaep.c", "crypto/rsa/rsa_ossl.c", "crypto/rsa/rsa_pk1.c", "crypto/rsa/rsa_pss.c", "crypto/rsa/rsa_sign.c", "crypto/rsa/rsa_x931.c"]
 "lean/NodeHost/Openssl/SecureHeap.lean" = ["crypto/mem_sec.c"]
