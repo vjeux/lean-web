@@ -469,3 +469,24 @@ cad6026b3aed7eaf: 12 of 210 passed
   attributes.activity.intro/4/1 fail: "attributes.kind" in place of "ok"
   attributes.activity.intro/4/2 fail: "attributes.kind" in place of "ok"
   attributes.activity.intro/4/3 fail: "attributes.kind" in place of "names.scopes.intro"
+
+bf39bc2ec7419ba2: 6 of 23 passed
+  macro.proc.derive.attributes.scope/2/2 names.resolution.expansion.macros.ambiguity.built-in-attr/4/1 cfg.proc_macro/1/1 cfg.proc_macro/1/2 link.type/2/1
+  items.fn.param-attributes.parsed-attributes/1/2
+  macro.proc.attribute.behavior/3/5 fail: "attributes.kind" in place of "ok"
+  macro.proc.derive.attributes.scope/2/1 fail: "attributes.kind" in place of "ok"
+  macro.proc.derive.attributes.scope/3/1 fail: "attributes.kind" in place of "macro.proc.derive.attributes.scope"
+  macro.proc.derive.attributes.scope/3/2 fail: "attributes.kind" in place of "ok"
+  names.scopes.derive.scope/2/1 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  names.scopes.derive.scope/2/2 fail: "names.resolution.expansion.unresolved-invocations" in place of "names.scopes.intro"
+  names.resolution.expansion.macros.ambiguity.built-in-attr/1/1 fail: "names.resolution.expansion.unresolved-invocations" in place of "names.resolution.expansion.macros.ambiguity.built-in-attr"
+  names.resolution.expansion.macros.ambiguity.built-in-attr/1/2 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  names.resolution.expansion.macros.ambiguity.built-in-attr/4/2 fail: "attributes.kind" in place of "ok"
+  names.resolution.expansion.macros.reserved-names/1/1 fail: "names.resolution.expansion.imports.intro" in place of "names.resolution.expansion.macros.reserved-names"
+  names.resolution.expansion.macros.reserved-names/1/2 fail: "names.resolution.expansion.imports.intro" in place of "names.resolution.expansion.macros.reserved-names"
+  names.resolution.expansion.macros.reserved-names/1/3 fail: "attributes.kind" in place of "ok"
+  link.type/2/2 fail: "ok" in place of "link.proc-macro"
+  items.fn.param-attributes.parsed-attributes/1/1 fail: "attributes.kind" in place of "ok"
+  attributes.activity.intro/2/1 fail: "attributes.kind" in place of "ok"
+  attributes.activity.intro/2/2 fail: "attributes.kind" in place of "names.scopes.intro"
+  attributes.activity.intro/2/3 fail: "attributes.kind" in place of "ok"

@@ -178,3 +178,14 @@ d47e7f70454e6450: 0 of 58 passed
   macros.fls_knjsslplv5ri/1/2 fail: "attributes.kind" in place of "names.scopes.intro"
   macros.fls_yJma4E9orknX/1/1 fail: "attributes.kind" in place of "ok"
   macros.fls_yJma4E9orknX/1/2 fail: "attributes.kind" in place of "names.scopes.intro"
+
+5097b1ebcee6afd7: 0 of 9 passed
+  macros.fls_rzn48xylk4yj/1/1 fail: "attributes.kind" in place of "ok"
+  macros.fls_rzn48xylk4yj/1/2 fail: "attributes.kind" in place of "macros.fls_rzn48xylk4yj"
+  macros.fls_H5ipqqlH3pJh/1/1 fail: "names.resolution.expansion.unresolved-invocations" in place of "ok"
+  macros.fls_H5ipqqlH3pJh/1/2 fail: "names.resolution.expansion.unresolved-invocations" in place of "attributes.kind"
+  macros.fls_eb8jxl70wmeh/1/1 fail: "items.extern-crate.lookup" in place of ["macros.fls_eb8jxl70wmeh","attributes.kind"]
+  macros.fls_eb8jxl70wmeh/1/2 fail: "attributes.kind" in place of "ok"
+  macros.fls_pcce9gmjpxba/1/1 fail: "items.extern-crate.lookup" in place of ["macro.proc.def","macros.fls_pcce9gmjpxba"]
+  macros.fls_pcce9gmjpxba/1/2 fail: "items.extern-crate.lookup" in place of ["macro.proc.def","macros.fls_pcce9gmjpxba"]
+  macros.fls_pcce9gmjpxba/1/3 fail: "items.extern-crate.lookup" in place of "ok"
