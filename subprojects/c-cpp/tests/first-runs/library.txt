@@ -1,0 +1,38 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:
+# whoever knows how these went writes that behind it, with the commit or the file where it stands.
+
+not recorded: they were written while the Lean was repaired, and the program had answered them before the first commit that has them, whose message says more. The Lean from before the repairs passes 574 of all 838, by a run on 5133e3c170
+  math-of-nothing constants-of-stdint classified va_start-with-more read-error fgets-with-a-read-error write-error fwrite-with-a-write-error first-digit-of-a-small-number
+  inexact-of-a-conversion flags-from-a-part-without-access state-after-an-encoding-error wide-format-with-no-character key-deleted-while-a-thread-ends decimal-evaluation
+  decimal-constants-in-a-wider-format comparison-of-wider-values bits-of-a-bit-field-alone padding-of-a-bit-precise-integer remquo text-of-a-wide-stream order-of-strings
+  frexp-of-an-infinity value-of-a-long-double-and-its-padding position-in-a-text-stream number-of-a-position position-in-a-binary-stream fgetpos time-outside-of-its-range
+  remainder-of-a-number-and-zero order-of-bytes jump-more-than-once loop-that-looks-at-a-volatile loop-that-changes-something loop-that-calls loop-that-waits-for-another-thread
+  loop-with-a-condition-of-a-call conventions-of-an-earlier-call conventions-behind-setlocale va-arg-of-a-function-pointer va-arg-of-an-array-pointer va-list-by-a-pointer
+  va-list-by-itself-and-its-end va-list-of-a-choice va-start-with-anything-else va-start-evaluates-nothing-else va-copy va-arg-of-null va-arg-of-the-other-sign jump-with-zero
+  jump-in-four-places jump-with-the-environment-kept signal-raised signal-ignored signal-not-known signal-numbers signal-again minimum-of-an-unsigned-type checked-of-short-ones
+  checked-of-the-greatest flag store-in-a-handler null-pointer-with-its-bytes null-pointer-empty bits-of-a-bit-precise-type name-of-another-header name-of-another-header-with-atomics
+  atomic-types fetch-with-a-wrap compare constants-for-types minimum-is-defined names-of-the-arguments-header names-of-the-streams-header wide-type-without-its-header
+  size-without-its-header extended-type extended-type-and-bits extended-type-checked extended-type-printed extended-type-in-a-condition handler-finds-another-direction
+  freestanding-headers orientation-of-nothing-written buffer-of-the-program buffer-that-is-full buffer-with-a-wrong-mode pushed-back-twice pushed-back-and-gone pushed-back-at-the-end
+  file-again-without-its-name file-again-that-is-not-there opening-again-frees-the-orientation exclusive append too-many-files wide-position-that-was-told position-of-a-binary-stream
+  temporary-names removed-and-renamed error-message written-behind-the-end partial-element lines end-not-looked-for-by-a-character end-not-looked-for-by-a-width
+  end-looked-for-by-a-number end-not-looked-for-by-infinity end-not-looked-for-by-an-ordinary-one end-looked-for-by-white-space signed-into-unsigned-with-a-modifier
+  negative-for-an-unsigned-conversion uppercase-hexadecimal characters-that-are-too-few wide-characters-that-are-too-few ranges-in-a-set pointer-that-was-written
+  format-in-another-locale argument-that-is-no-text width-that-is-not-there encoding-error-of-bytes error-message-and-orientation suppressed-and-then-nothing nothing-at-all
+  sorting-beside-the-array bytes-that-are-no-characters-leave-something functions-at-the-end function-registered-at-the-end functions-at-a-quick-end abort-that-is-caught
+  abort-that-is-left numbers-in-bases numbers-too-great real-numbers real-numbers-decimal real-numbers-written random storage-again storage-that-wraps storage-freed-with-its-size
+  alignment-of-an-address divided search rows-of-the-example-1 rows-of-the-example-2 parameters-that-are-not-generic memccpy-of-a-pointer memccpy-stops strtok-in-order
+  strxfrm-with-room-to-spare search-by-the-function memchr-stops-early wait-with-a-mutex-locked-twice keys-that-run-out destructors-again result-of-a-thread called-once
+  members-that-are-asked-for format-with-every-specifier weeks-of-the-example modifiers-in-c modifiers-in-another-locale room-for-the-result local-time-in-summer local-time-in-winter
+  local-time-around-the-change time-that-comes-twice time-with-the-other-flag time-with-members-out-of-range time-that-is-too-great time-of-the-example local-and-utc-share-an-object
+  local-and-utc-have-two-objects bases-that-there-are base-of-this-thread types-of-the-header as-text comma-in-numbers null-behind-a-first-half null-behind-a-part
+  zero-behind-a-first-half second-half-without-a-first-one beyond-the-last-character units-of-utf-8 units-of-utf-8-beyond state-inside classes-of-wide-characters
+  class-of-this-locale-again results-that-are-only-not-zero results-of-remove result-of-printf-that-fails white-space-of-the-locale state-without-room wide-characters-back wide-lines
+  wide-line-with-an-error wide-formats wide-tokens strxfrm-of-wide-ones orientation constant-direction-of-a-function constant-direction-of-a-suppressed-one
+  constant-direction-of-another-function constant-direction-of-an-operator constant-direction-of-a-constant constant-direction-of-strtod constant-direction-of-printf
+  constant-direction-of-a-macro-for-a-type decimal-direction-alone pragma-restored flags-in-bits round-of-nothing-known directions-apart environment-held flags-kept
+  macros-for-formats macros-for-scans greatest-integers locale-at-the-start locale-that-is-not-there constant-direction-behind-undef constant-direction-of-the-difference-of-times
+  constant-direction-of-a-complex-function constant-direction-of-a-decimal-function quanta-of-table-5-2 quantum-without-a-formula quantum-of-an-arc-tangent headers-in-order
+  headers-backwards headers-twice headers-again headers-all-of-everything headers-twice-of-everything header-after-its-macro-went header-after-a-name-was-used assert-by-its-macro
+  asked-too-late

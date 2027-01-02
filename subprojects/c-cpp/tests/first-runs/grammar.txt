@@ -1,0 +1,6 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:
+# whoever knows how these went writes that behind it, with the commit or the file where it stands.
+
+not recorded: they were written while the Lean was repaired, and the program had answered them before the first commit that has them, whose message says more. The Lean from before the repairs passes 574 of all 838, by a run on 5133e3c170
+  keyword-as-a-name

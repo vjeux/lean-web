@@ -1,0 +1,20 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:
+# whoever knows how these went writes that behind it, with the commit or the file where it stands.
+
+not recorded: they were written while the Lean was repaired, and the program had answered them before the first commit that has them, whose message says more. The Lean from before the repairs passes 574 of all 838, by a run on 5133e3c170
+  signaling-copied signaling-as-a-condition signaling-that-nobody-need-hear quiet-as-a-condition greatest-of-a-signaling-one greatest-number-of-a-signaling-one
+  product-of-infinity-and-zero-with-a-nan product-of-infinity-and-zero payloads written-inexactly read-inexactly constant-in-a-run constant-in-an-operand constant-in-an-array-length
+  ties-away-that-there-are-not ties-away-that-there-are environment-at-the-start symmetric-functions special-values imaginary-operands imaginary-keeps-signs imaginary-again
+  type-generic-imaginary signs-that-nobody-knows quotient-by-zero spurious-exceptions no-spurious-exceptions-in-a-sum infinities special-values-of-annex-g formulas-of-annex-g
+  only-the-macros-of-the-list hexadecimal-with-a-suffix-of-annex-h hexadecimal-with-a-suffix-of-annex-h-and-an-x hexadecimal-with-a-decimal-suffix suffix-of-no-type
+  suffix-of-no-type-without-annex-h suffixes-of-annex-h decimal-with-a-binary-type-of-annex-h decimal-with-a-standard-type decimal-or-a-binary-type-of-annex-h one-has-all-values
+  types-with-more-values names-of-annex-h-are-not-there static-signaling-nan encodings decimal-encodings constant-direction-and-encodings complex-of-annex-h generic-by-table-h-8
+  generic-by-table-h-9 generic-of-a-complex-number generic-without-a-function generic-of-both-kinds fast-names-of-annex-h type-that-is-not-there format-that-no-type-has
+  fast-names-only-when-asked decimal-and-a-binary-product-assigned bool-by-an-enumeration bool-of-a-nan directions-by-name direction-of-decimal-functions mixed-in-each-operator
+  mixed-in-a-product mixed-with-a-complex-number mixed-with-an-equality mixed-without-the-annex suffix-with-a-great-x suffix-with-a-zero-in-front all-suffixes
+  types-of-gcc-without-the-annex decimal-suffixes-without-the-annex quantum-of-a-constant handler-from-before rest-after-a-broken-constraint key-that-is-changed array-that-is-changed
+  negative-result input-before-a-broken-constraint encoding-error-of-a-string own-name-beside-the-annex own-name-without-the-annex temporary-file any-number-but-zero
+  which-number-nobody-knows strings strings-that-overlap tokens memory messages times environment characters strings-with-a-state lines input beyond-by-arithmetic
+  behind-the-end-and-read after-free value-after-free free-of-no-storage string-beyond-its-array overlap-of-wide-strings wide-string-beyond-its-array const-changed jump-to-nowhere
+  overflow-is-bounded type-of-an-own-argument

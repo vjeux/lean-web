@@ -1,0 +1,33 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:
+# whoever knows how these went writes that behind it, with the commit or the file where it stands.
+
+not recorded: they were written while the Lean was repaired, and the program had answered them before the first commit that has them, whose message says more. The Lean from before the repairs passes 574 of all 838, by a run on 5133e3c170
+  assert-suppressed va_arg-suppressed atomic-suppressed constant-too-large constant-with-a-suffix va_start-with-an-open-parenthesis has_include-in-the-text classified-integer
+  compared-decimal-and-binary initialized-by-two array-of-another-kind array-by-an-expression structure-by-a-number inferred-from-nothing tentative-and-incomplete suffix-of-no-type
+  overlapping-assignment overlapping-structures flexible-array-without-room behind-a-flexible-array-without-room lengths-that-differ lengths-of-arguments
+  length-that-is-never-computed nullptr-of-other-bytes declares-__func__ strtok-of-another-thread message-of-a-thread-that-is-over time-of-a-thread-that-is-over
+  state-of-the-other-direction modes-in-a-part-without-access wide-strings-that-overlap atomic-without-a-value-in-a-handler null-beside-a-length-that-is-computed-there
+  void-with-a-qualifier errno-of-the-program assert-a-structure flags-that-nobody-stored environment-that-nobody-stored handler-that-is-no-function width-without-an-argument
+  wctype-of-another-locale towctrans-of-another-locale wcstok-with-another-pointer conversion-state-of-another-locale locale-after-the-next position-that-nobody-told
+  value-of-a-void-expression va-start-without-an-ellipsis library-function-with-internal-linkage position-of-another-file changed-before-longjmp value-of-what-malloc-gives
+  sort-nothing-at-a-null-pointer copy-nothing-from-a-null-pointer changed-behind-and changed-behind-or nothing-added-to-a-null-pointer element-of-a-null-pointer
+  member-of-an-anonymous-atomic offset-of-what-is-no-member offset-by-an-index-that-is-not-known offset-behind-a-pointer main-with-other-strings extern-after-automatic
+  static-after-extern pointer-behind-the-end block-entered-again bool-object-with-two reserved-member reserved-label reserved-parameter-of-a-macro reserved-tag-at-file-scope
+  function-pointer-called-wrong pointer-to-char-is-too-small odd-header-name address-too-far-behind object-as-an-array-of-two no-named-member volatile-by-another-lvalue
+  qualified-function-2 restrict-in-main alignment-of-another-declaration typedef-redeclared-and-inferred wide-string-for-a-char-array values-of-attributes noreturn-later
+  undefined-object-used internal-tentative-incomplete loop-that-may-end compound-literal-in-a-secondary-block loop-that-may-end-in-a-thread va-list-by-itself
+  va-start-with-a-stray-character va-start-with-a-stray-parenthesis va-arg-of-no-object va-start-in-a-function-without va-arg-after-the-end va-end-not-called va-start-twice
+  va-arg-of-the-other-sign-too-great va-arg-of-a-type-not-promoted jump-by-a-copy jump-where-it-may-not-stand jump-by-what-a-program-wrote signal-of-a-computation-returns
+  signal-raised-in-a-handler checked-with-plain-char checked-with-bool checked-with-an-enumeration checked-with-a-bit-precise-type checked-into-plain-char
+  checked-into-an-atomic-object flag-without-its-initializer flag-of-the-file-without-its-initializer flag-cleared-with-acquire init-in-a-handler
+  store-of-one-with-a-lock-in-a-handler race-with-an-initialization bits-of-another-type bits-of-bool fetch-of-bool compare-with-a-stronger-failure nothing-written-to-a-wide-stream
+  buffer-of-the-program-that-is-over buffer-after-a-use stream-after-a-reopening-that-failed wide-position-of-a-binary-stream position-below-the-beginning copy-of-a-stream
+  written-behind-a-read signed-into-unsigned negative-into-unsigned-with-a-modifier too-great-for-signed-with-a-modifier count-into-unsigned uppercase-string
+  modifier-of-a-string-that-does-not-come pointer-that-was-not-written null-pointer-that-was-not-written format-that-is-no-text format-that-is-no-text-for-input buffer-set-twice
+  buffer-set-after-a-question sorting-that-changes-the-array bytes-copied-do-not-fit quick-exit-and-signals end-twice base-that-is-not-there atoi-too-great
+  real-numbers-written-with-another-format storage-of-no-size-again characters-and-wide-ones row-ceil-of-a-complex-number row-rint-of-a-complex-number
+  row-fmaximum-of-a-complex-number row-dsqrt-of-a-complex-number row-remainder-of-both row-creal-of-a-decimal-number row-remquo-of-decimal-numbers row-llquantexp-of-a-double
+  row-quantize-of-a-complex-number row-samequantum-of-integers row-d64sqrt-of-a-double row-dadd-of-a-decimal-number memcpy-of-nothing-from-nowhere strtok-without-a-beginning
+  strerror-written strerror-old joined-twice-2 modifier-that-is-none specifier-that-is-none format-that-ends-early base-of-another-thread as-text-out-of-range
+  as-text-before-the-year-1000 class-of-another-locale value-that-is-no-wide-character direction-not-known locale-changed-by-the-program locale-and-threads

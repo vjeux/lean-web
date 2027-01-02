@@ -1,0 +1,14 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:
+# whoever knows how these went writes that behind it, with the commit or the file where it stands.
+
+not recorded: they were written while the Lean was repaired, and the program had answered them before the first commit that has them, whose message says more. The Lean from before the repairs passes 574 of all 838, by a run on 5133e3c170
+  6.10.1p8-skipped 6.7.6p4 6.7.10p2 6.7.10p2-several 6.5.3.6p4-extern 6.7.3.1p3 6.7.3.1p3-decimal 6.7.3.5p2 6.7.4.1p3 6.7.7.3p4 6.10.3p1-header 6.7.6p2-type-name 6.7.6p5-literal
+  file-scope-constexpr-is-internal element-has-to-be-complete decimal-of-wide-range-constant static-of-wide-range typeof-keeps-qualifiers void-operand one-to-nullptr-t
+  no-type-for-a-constant too-wide-an-escape two-characters-in-utf-16 imaginary-as-a-name universal-name-alone universal-name-in-a-skipped-group generic-twice-the-same
+  generic-of-a-vla generic-of-nothing pointer-to-enum-of-bool sizeof-a-bit-field cast-is-no-lvalue nothing-declared struct-alone-without-tag constexpr-of-a-volatile-member
+  constexpr-without-initializer register-array-member long-float bitint-of-one bitint-too-wide inferred-const zero-width-with-a-name too-wide-a-field fixed-enum-too-great
+  enum-of-an-enum enum-bits qualified-array alignment-weaker alignment-no-power vla-static function-without-parameters initializer-of-a-vla designator-of-no-array
+  designator-of-no-member static-assert-fails keyword-as-an-attribute nodiscard-with-two case-outside-of-a-switch case-twice-after-conversion case-not-constant label-nowhere
+  label-in-another-function return-of-nothing-in-int return-of-something-in-void register-at-file-scope auto-at-file-scope-with-a-type internal-function-undefined-used
+  block-of-a-body-of-a-loop va-list-without-its-header search-in-a-const-array search-keeps-const search-in-a-volatile-array bounds-asked-differently

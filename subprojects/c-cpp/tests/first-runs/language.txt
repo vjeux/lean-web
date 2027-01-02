@@ -1,0 +1,28 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:
+# whoever knows how these went writes that behind it, with the commit or the file where it stands.
+
+not recorded: they were written while the Lean was repaired, and the program had answered them before the first commit that has them, whose message says more. The Lean from before the repairs passes 574 of all 838, by a run on 5133e3c170
+  equal-literals end-of-another-literal literals-of-two-types constant-compound-literals literals-that-are-written assignment-from-itself flexible-array-of-a-part lengths-that-agree
+  pragma-ends-with-its-block byte-of-a-bit-precise-integer padding-after-an-initializer padding-after-an-empty-initializer length-of-the-other-operand value-of-padding-stays
+  padding-of-a-copy read-behind-and alignment-of-a-compound-literal member-of-an-anonymous-atomic-type main-with-constant-strings main-with-the-environment main-with-one-parameter
+  enum-sees-the-old-name tag-from-its-own-place name-in-its-initializer sizeof-in-its-initializer typedef-hidden-by-member typedef-hidden-in-block prototype-scope-ends
+  parameter-used-in-the-next labels-have-their-own-names tag-member-and-object extern-after-static extern-block-external functions-in-blocks thread-local-is-per-thread
+  recursion-has-its-own-objects char-can-hold-them same-size-of-char-and-schar pointers-to-structures-alike array-gets-its-size-later zero-bytes-are-zero composite-of-functions
+  anonymous-members-compatible wide-same-values alignof-max over-aligned alignment-of-size-t folded-conversion-raises folded-sum-raises folded-assignment-raises
+  integer-to-float-raises constant-of-wide-range decimal-of-wide-range unreserved-member unreserved-local typeof-of-an-array typeof-of-a-function function-pointer-and-back
+  lowest-byte-first nullptr-to-bool zero-to-nullptr-t types-of-constants types-of-floating-constants types-of-characters pinned-at-the-least-quantum digits-are-kept
+  octal-and-hexadecimal joined-literals-with-one-prefix quotes-in-literals digraphs number-with-letters comment-in-a-literal line-comment-goes-on slashes-in-a-comment
+  keyword-spelled-in-a-string static-of-a-quotient constexpr-raises-nothing static-in-the-default-direction thread-in-the-default-direction flags-at-the-start flags-with-a-static
+  flags-with-a-static-outside keyword-in-a-paste generic-array-becomes-pointer generic-drops-qualifiers generic-of-a-function generic-not-evaluated generic-is-an-lvalue
+  comma-of-an-array index-in-front two-dimensions address-of-what-null-points-to address-right-behind object-as-an-array-of-one members-in-order union-members-equal
+  type-of-a-condition-with-void type-of-a-condition-with-null qualifiers-of-both void-operands pointer-to-bool int-gets-a-product-of-doubles char-plus-int shift-by-the-promoted-width
+  negative-unsigned remainder-has-the-sign not-of-a-pointer sizeof-with-padding variadic-arguments-promoted constexpr-literal-is-constant member-of-a-named-constant cast-to-itself
+  equal-with-nan complex-equal initial-sequence other-sign enum-alone-with-a-list typedef-twice static-auto-infers auto-at-file-scope all-the-words inferred-with-alignment bool-field
+  fields-in-one-unit first-member union-members-at-one-byte fixed-enum enum-of-a-qualified enum-forward-fixed enum-values-go-on enum-beyond-int enum-constant-type-before-the-end
+  types-in-other-scopes tags-without-a-tag atomic-in-front-of-a-parenthesis atomic-qualifier-of-a-pointer typeof-unqual const-twice inline-twice strictest-alignment
+  parentheses-in-a-declarator attribute-of-a-pointer vla-keeps-its-size vla-in-alignof vla-in-a-typedef star-in-a-prototype parameter-with-register inferred-in-parentheses
+  empty-initializer-of-a-vla unnamed-members-stay-out designators-go-on designators-in-designators string-without-room string-in-braces attribute-of-others anonymous-members-differ
+  label-before-a-declaration if-entered-by-a-label else-goes-with-the-nearest switch-in-a-switch switch-past-its-body switch-into-a-loop-2 switch-of-a-char loop-entered-by-a-jump
+  do-once for-scope for-hidden-in-its-body for-without-a-condition continue-goes-to-the-step continue-in-do return-converts undefined-object-in-sizeof undefined-object-in-generic
+  undefined-object-in-typeof parameter-adjusted parameter-changed tentative-array tentative-and-defined loop-that-goes-on constants-as-before specifier-said-later

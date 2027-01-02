@@ -1,0 +1,13 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:
+# whoever knows how these went writes that behind it, with the commit or the file where it stands.
+
+not recorded: they were written while the Lean was repaired, and the program had answered them before the first commit that has them, whose message says more. The Lean from before the repairs passes 574 of all 838, by a run on 5133e3c170
+  one-name-by-two-spellings name-as-it-was-spelled line-of-a-directive-on-two-lines line-of-a-token-on-two-lines spliced-argument what-there-is-not directive-behind-a-comment
+  directive-from-a-macro directive-in-arguments name-of-a-macro-is-not-replaced odd-directive-in-a-skipped-group has-include-2 has-c-attribute-of-others names-in-a-condition
+  defined-from-a-macro characters-in-a-condition wide-integers-in-a-condition first-group-that-holds nested-and-skipped include-by-a-macro-2 include-by-odd-tokens object-like-again
+  object-like-otherwise function-like-with-other-names function-like-and-object-like too-few-arguments one-empty-argument no-argument-for-none arguments-in-parentheses
+  name-without-parentheses invocation-over-lines variable-arguments-none variable-arguments-merge va-opt-2 va-opt-of-an-empty-macro va-opt-pasted va-opt-in-va-opt
+  string-of-an-argument paste-of-nothing-2 paste-makes-a-macro paste-of-no-token hash-hash-from-an-argument macro-in-itself macros-in-one-another undef-of-nothing line-2
+  line-by-a-macro line-of-zero unknown-pragma odd-pragma-of-the-standard pragma-operator-2 define-of-a-predefined-one predefined-ones no-cplusplus embed-by-a-macro
+  embed-of-a-parameter-that-is-not-known embed-negative-limit embed-prefix-of-nothing embed-limit-twice
