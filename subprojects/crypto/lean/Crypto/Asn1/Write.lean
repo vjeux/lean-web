@@ -72,7 +72,7 @@ def Ty.items : (fuel : Nat) → Ty → List Item
     | .choice own => .name "CHOICE" :: between "{" "}" (own.items fuel)
     | .sequenceOf name of => words ["SEQUENCE", "OF"] ++ words name.toList ++ of.items fuel
     | .setOf name of => words ["SET", "OF"] ++ words name.toList ++ of.items fuel
-    -- "TypeWithConstraint": the constraint stands in front of `OF` (X.680, 49.5), and a size there has no parentheses around it.
+    -- `TypeWithConstraint`: the constraint stands in front of `OF` (X.680, 49.5), and a size there has no parentheses around it.
     | .constrained (.sequenceOf name of) by_ => .name "SEQUENCE" :: by_.sizeItems fuel ++ [.name "OF"] ++ words name.toList ++ of.items fuel
     | .constrained (.setOf name of) by_ => .name "SET" :: by_.sizeItems fuel ++ [.name "OF"] ++ words name.toList ++ of.items fuel
     | .selection name of => [.name name, .sign "<"] ++ of.items fuel

@@ -64,7 +64,7 @@ def wrongUri (own : String) : List Departure :=
   let authority := match rest with
     | '/' :: '/' :: more => some (more.takeWhile fun c => !['/', '?', '#'].contains c)
     | _ => none
-  -- "Conforming CAs […] SHOULD NOT include URIs that specify https, ldaps, or similar schemes in extensions" (RFC 5280, 8) is about where something is to be had (`wrongLocation`).
+  -- "CAs SHOULD NOT include URIs that specify https, ldaps, or similar schemes in extensions" (RFC 5280, 8) is about where something is to be had (`wrongLocation`).
   let host := authority.map fun own =>
     let own := (own.reverse.takeWhile (· != '@')).reverse
     String.ofList (if own.head? = some '[' then own.takeWhile (· != ']') ++ [']'] else own.takeWhile (· != ':'))
@@ -144,7 +144,7 @@ def wrongUses (key : PublicKey) (isCa : Bool) (uses : List KeyUse) : List Depart
 /-! ## Extensions -/
 
 /-- The extensions that have to be critical, and those that must not be (RFC 5280, 4.2.1 and 4.2.2; RFC 9608, 2): "Conforming CAs MUST mark this extension as critical" or "as non-critical", and those for which it
-is "SHOULD". A name constraint and basic constraints of a CA are demanded, "MUST mark the extension as critical in such certificates" (4.2.1.9). -/
+is "SHOULD". A name constraint and basic constraints of a CA are demanded, "MUST mark the extension as critical in such certificates" (RFC 5280, 4.2.1.9). -/
 def wrongCritical (isCa hasSubject : Bool) (one : Extension) (content : Content) : List Departure :=
   let must (is : Bool) (section_ what : String) := when (one.isCritical != is) section_ (if is then s!"{what} is not critical" else s!"{what} is critical")
   let should (is : Bool) (section_ what : String) := recommended (one.isCritical != is) section_ (if is then s!"{what} is not critical" else s!"{what} is critical")

@@ -243,7 +243,7 @@ def Response.write : Response → Result ByteArray
 
 /-- What the extensions of OCSP say (RFC 6960, 4.4). -/
 inductive Content where
-  /-- "The nonce cryptographically binds a request and a response to prevent replay attacks" (RFC 9654, 2.1). -/
+  /-- "The Nonce cryptographically binds a request and a response to prevent replay attacks" (RFC 9654, 2.1). -/
   | nonce (own : ByteArray)
   /-- "[T]he CRL on which a revoked or onHold certificate is found", by "the URL at which the CRL is available", its number or "the time at which the relevant CRL was created" (RFC 6960, 4.4.2). -/
   | crl (url : Option String) (number : Option Int) (time : Option Moment)

@@ -59,7 +59,7 @@ def contentsOf (own : Pem.Block) (rules : Rules := .basic) : Result Val := do
 /-- The labels of blocks that have a public key. -/
 def publicLabels : List String := ["PUBLIC KEY", "RSA PUBLIC KEY", "CERTIFICATE"]
 
-/-- A public key from PEM, by its label: "PUBLIC KEY" is a SubjectPublicKeyInfo (RFC 7468, 13), "RSA PUBLIC KEY" is PKCS #1's, and a certificate has one, too (RFC 7468, 5). -/
+/-- A public key from PEM, by its label: "PUBLIC KEY" is a SubjectPublicKeyInfo (RFC 7468, 13), `RSA PUBLIC KEY` is PKCS #1's, and a certificate has one, too (RFC 7468, 5). -/
 def publicKeyOfPem (own : String) (grammar : Pem.Grammar := .standard) (rules : Rules := .distinguished) : Result PublicKey := do
   let some block := Pem.find? own publicLabels grammar | throw ⟨"RFC 7468, 13", "there is no public key"⟩
   if block.label == "PUBLIC KEY" then publicKeyOfInfo block.octets rules
@@ -71,7 +71,7 @@ def publicKeyOfPem (own : String) (grammar : Pem.Grammar := .standard) (rules : 
     | some key => key
     | none => throw ⟨"spec 063 FR18", s!"unsupported: a key of the algorithm {".".intercalate (info.algorithm.algorithm.map toString)}"⟩
 
-/-- A private key from PEM, by its label: "PRIVATE KEY" is PKCS #8's (RFC 7468, 10), "EC PRIVATE KEY" is RFC 5915's (its section 4), and "RSA PRIVATE KEY" PKCS #1's. -/
+/-- A private key from PEM, by its label: "PRIVATE KEY" is PKCS #8's (RFC 7468, 10), "EC PRIVATE KEY" is RFC 5915's (its section 4), and `RSA PRIVATE KEY` PKCS #1's. -/
 def privateKeyOfPem (own : String) (grammar : Pem.Grammar := .standard) (rules : Rules := .distinguished) : Result PrivateKey := do
   let some block := Pem.find? own ["PRIVATE KEY", "RSA PRIVATE KEY", "EC PRIVATE KEY"] grammar | throw ⟨"RFC 7468, 10", "there is no private key"⟩
   if block.label == "PRIVATE KEY" then privateKeyOfInfo block.octets rules

@@ -13,7 +13,7 @@ open Crypto.Asn1
 
 /-! ## Whether a name is in a subtree -/
 
-/-- What is known of whether a name is in a subtree. "[I]f the application […] encounters a critical name constraints extension that specifies other values for minimum or maximum for a name form that
+/-- What is known of whether a name is in a subtree. "[I]f an application encounters a critical name constraints extension that specifies other values for minimum or maximum for a name form that
 appears in a subsequent certificate, the application MUST either process these fields or reject the certificate", and the same for forms of names that it does not know (RFC 5280, 4.2.1.10): that is
 `unknown`. -/
 inductive Within where
@@ -127,7 +127,7 @@ def Subtrees.size (own : Subtrees) : Nat := (own.permitted.map List.length).sum 
 def Subtrees.and (own : Subtrees) (more : NameConstraints) : Subtrees :=
   { own with permitted := own.permitted ++ more.permitted.toList, excluded := own.excluded ++ more.excluded.getD [] }
 
-/-- Whether a name with a wildcard stands for one that is in a subtree, though it isn't one itself: `*.example.com` stands for `bar.example.com`. "The semantics of subject alternative names that include wildcard
+/-- Whether a name with a wildcard stands for one that is in a subtree, though it isn't one itself: `*.example.com` stands for `bar.example.com`. "[T]he semantics of subject alternative names that include wildcard
 characters […] are not addressed by this specification. Applications with specific requirements MAY use such names, but they must define the semantics" (RFC 5280, 4.2.1.6), and by RFC 9525, 6.3 a wildcard
 "can only match one label". So one that stands for an excluded name is excluded, and one is permitted only as it is written, when all that it stands for is. -/
 def GeneralName.reaches : GeneralName → GeneralName → Bool

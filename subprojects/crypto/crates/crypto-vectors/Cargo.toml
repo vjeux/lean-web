@@ -102,6 +102,27 @@ inputs = [
 seconds = 120
 megabytes = 400
 
+# What the library's comments quote, held to the texts that they name (spec 003 FR14).
+[package.metadata.suites.quotations]
+runner = "lean-web-crypto"
+inputs = [
+  "adobe-core14-metrics", "adobe-glyph-list", "arcfour-draft", "blake2", "concrete-hybrid-kems", "ecma404", "encoding", "fips180-4", "fips186-4", "fips186-5",
+  "fips197", "fips202", "fips203", "fips204", "fips205", "hpke-hpke", "hpke-pq", "hybrid-kems", "nist-corrections", "pkcs3", "rfc-errata", "rfc10007",
+  "rfc1320", "rfc1321", "rfc2104", "rfc2268", "rfc2315", "rfc2409", "rfc2631", "rfc2985", "rfc3161", "rfc3211", "rfc3217", "rfc3279", "rfc3370",
+  "rfc3394", "rfc3526", "rfc3565", "rfc3713", "rfc3986", "rfc4055", "rfc4346", "rfc4518", "rfc4648", "rfc5035", "rfc5116", "rfc5208", "rfc5246",
+  "rfc5280", "rfc5297", "rfc5480", "rfc5639", "rfc5649", "rfc5652", "rfc5756", "rfc5758", "rfc5794", "rfc5816", "rfc5869", "rfc5891", "rfc5911",
+  "rfc5912", "rfc5915", "rfc5958", "rfc6229", "rfc6655", "rfc6818", "rfc6960", "rfc6979", "rfc7253", "rfc7292", "rfc7468", "rfc7515", "rfc7517",
+  "rfc7518", "rfc7519", "rfc7638", "rfc7693", "rfc7748", "rfc7914", "rfc7919", "rfc8017", "rfc8018", "rfc8032", "rfc8037", "rfc8188", "rfc8230",
+  "rfc8291", "rfc8410", "rfc8439", "rfc8452", "rfc8812", "rfc8813", "rfc8949", "rfc8998", "rfc9052", "rfc9053", "rfc9106", "rfc9110", "rfc9180",
+  "rfc9295", "rfc9421", "rfc9525", "rfc9549", "rfc9598", "rfc9608", "rfc9618", "rfc9654", "rfc9846", "rfc9861", "rfc9864", "rfc9879", "rfc9881",
+  "rfc9909", "rfc9919", "rfc9925", "rfc9935", "rfc9964", "ripemd160", "rsa-guidance", "sec1", "sec2", "siphash", "sp800-185", "sp800-186",
+  "sp800-208", "sp800-38a", "sp800-38b", "sp800-38c", "sp800-38d", "sp800-38e", "sp800-38f", "sp800-56a", "sp800-56b", "sp800-56c", "sp800-67",
+  "webauthn-3", "webcrypto-2", "webcrypto-modern-algos", "webcrypto-secure-curves",
+]
+reads = ["subprojects/crypto/lean/"]
+seconds = 60
+megabytes = 400
+
 [package.metadata.suites.wycheproof]
 runner = "lean-web-crypto"
 inputs = ["wycheproof"]

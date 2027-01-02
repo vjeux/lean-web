@@ -21,7 +21,7 @@ deriving Repr, Inhabited, BEq
 
 namespace Json
 
-/-- "Insignificant white space": U+0009, U+000A, U+000D and U+0020 (ECMA-404, 4). -/
+/-- "[I]nsignificant white space": U+0009, U+000A, U+000D and U+0020 (ECMA-404, 4). -/
 def skip : List Char → List Char
   | c :: more => if c = '\t' || c = '\n' || c = '\r' || c = ' ' then skip more else c :: more
   | [] => []

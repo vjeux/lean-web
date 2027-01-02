@@ -6,7 +6,7 @@ import Crypto.Basic.Bytes
 The encodings of the values that the algorithms here write themselves, as RSA's DigestInfo: those of BER with the choices that DER makes
 among them (X.690, 10). Reading, with all that DER refuses, is spec 063 FR8's.
 
-A comment names a sentence of X.690 by its place among those of its clause that ask for something, as in "8.1.3.4, rule 1", and says in
+A comment names a sentence of X.690 by its place among those of its clause that ask for something, with the word `rule` before its number, and says in
 other words what it asks for: the text's own may not be here (spec 003 FR14).
 -/
 

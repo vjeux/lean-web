@@ -19,7 +19,7 @@ def queryType : String := "application/timestamp-query"
 def post (url : String) (request : Request) : Result Ocsp.HttpRequest := do
   return { isPost := true, address := url, fields := [("Content-Type", queryType)], body := ← request.write }
 
-/-- What an authority answers: "the server MUST respond with either a valid response with content type application/timestamp-reply or with an HTTP error" (RFC 3161, 3.4, with erratum 1879). Parameters behind the type say nothing, and its letters are in either case (RFC 9110, 8.3.1). -/
+/-- What an authority answers: "the server MUST respond with either a valid response" of the type that erratum 1879 has for it "or with an HTTP error" (RFC 3161, 3.4). Parameters behind the type say nothing, and its letters are in either case (RFC 9110, 8.3.1). -/
 def reply (status : Nat) (contentType : Option String) (body : ByteArray) : Result Response := do
   if status / 100 ≠ 2 then throw ⟨"RFC 3161, 3.4", s!"the server answers with the error {status}"⟩
   let type := ((contentType.getD "").splitOn ";").head?.getD ""

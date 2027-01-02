@@ -409,18 +409,7 @@ impl Passage {
     /// Whether the text has a quotation, word for word and sign for sign, but for what `…` leaves out and for words with brackets, `[a]s`,
     /// which are not the text's. What is around these stands in the text in the same order, one part behind the other.
     pub fn has(&self, quotation: &str) -> bool {
-        let line = line_of(&self.text);
-        // `[…]` is another way to write `…`.
-        let whole = quotation.replace("[…]", "…").replace("[...]", "…");
-        // The ways to read it, by what can also be the text's own: brackets and three points.
-        let with_points: Vec<&str> = whole.split('…').collect();
-        let with_brackets: Vec<&str> = with_points.iter().flat_map(|part| part.split("...")).collect();
-        let without: Vec<String> = with_brackets.iter().flat_map(|part| without_brackets(part)).collect();
-        let brackets_only: Vec<String> = with_points.iter().flat_map(|part| without_brackets(part)).collect();
-        let of = |parts: &[&str]| parts.iter().map(|part| part.to_string()).collect::<Vec<_>>();
-        [vec![quotation.to_string()], of(&with_points), of(&with_brackets), brackets_only, without]
-            .iter()
-            .any(|parts| has_in_order(&line, parts))
+        is_in(&line_of(&self.text), quotation, LEAST)
     }
 
     /// The words and signs, each with where it is quoted.
@@ -708,6 +697,43 @@ impl Quotation {
     }
 }
 
+/// The words and signs of some paragraphs, made once for whoever holds many quotations to them.
+pub struct Line(String);
+
+impl Line {
+    /// Of these paragraphs, which can have bars before their lines where a text shows what it changes in another one.
+    pub fn of(text: &str) -> Line {
+        let lines = text.lines().map(|line| line.trim_start().strip_prefix("| ").unwrap_or(line));
+        Line(line_of(&lines.collect::<Vec<_>>().join("\n")))
+    }
+
+    /// Whether a quotation is there, word for word and sign for sign, also one of a word or two: but for what `…` leaves out, for words with brackets, and for a letter in
+    /// brackets, `[a]s`, which is a small or a capital one there.
+    pub fn has(&self, quotation: &str) -> bool {
+        let mut ways = vec![String::new()];
+        let mut rest = quotation;
+        while let Some(at) = rest.find('[') {
+            let inside = rest[at + 1..].split(']').next().unwrap_or_default();
+            let mut letters = inside.chars();
+            let letter = letters.next().filter(|c| c.is_alphabetic() && letters.next().is_none());
+            let end = at + 1 + inside.len();
+            let Some(letter) = letter.filter(|_| rest[end..].starts_with(']')) else {
+                ways.iter_mut().for_each(|way| way.push_str(&rest[..=at]));
+                rest = &rest[at + 1..];
+                continue;
+            };
+            let both = [letter.to_lowercase().to_string(), letter.to_uppercase().to_string()];
+            ways = ways
+                .iter()
+                .flat_map(|way| both.iter().map(move |own| format!("{way}{}{own}", &rest[..at])))
+                .collect();
+            rest = &rest[end + 1..];
+        }
+        // `R[i]` is the text's own.
+        is_in(&self.0, quotation, 0) || ways.iter().any(|way| is_in(&self.0, &format!("{way}{rest}"), 0))
+    }
+}
+
 /// A word, or a sign.
 struct Token {
     place: Range<usize>,
@@ -774,8 +800,23 @@ fn without_brackets(part: &str) -> Vec<String> {
     pieces
 }
 
+/// Whether a line of words and signs has a quotation, in one of the ways to read it, and with so many words at the least.
+fn is_in(line: &str, quotation: &str, least: usize) -> bool {
+    // `[…]` is another way to write `…`.
+    let whole = quotation.replace("[…]", "…").replace("[...]", "…");
+    // The ways to read it, by what can also be the text's own: brackets and three points.
+    let with_points: Vec<&str> = whole.split('…').collect();
+    let with_brackets: Vec<&str> = with_points.iter().flat_map(|part| part.split("...")).collect();
+    let without: Vec<String> = with_brackets.iter().flat_map(|part| without_brackets(part)).collect();
+    let brackets_only: Vec<String> = with_points.iter().flat_map(|part| without_brackets(part)).collect();
+    let of = |parts: &[&str]| parts.iter().map(|part| part.to_string()).collect::<Vec<_>>();
+    [vec![quotation.to_string()], of(&with_points), of(&with_brackets), brackets_only, without]
+        .iter()
+        .any(|parts| has_in_order(line, parts, least))
+}
+
 /// Whether a line of words and signs has these parts one behind the other, and whether they say enough to be from there.
-fn has_in_order(line: &str, parts: &[String]) -> bool {
+fn has_in_order(line: &str, parts: &[String], least: usize) -> bool {
     let mut from = 0;
     let mut words = 0;
     for part in parts.iter().map(|part| line_of(part)).filter(|part| !part.trim().is_empty()) {
@@ -784,7 +825,7 @@ fn has_in_order(line: &str, parts: &[String]) -> bool {
         from += at + part.len() - 1;
         words += count_words(&part);
     }
-    words >= LEAST
+    words >= least
 }
 
 fn count_words(piece: &str) -> usize {
@@ -837,7 +878,13 @@ fn with_places(comment: &str, of: Option<&str>) -> Vec<(Range<usize>, Vec<Citati
 
 /// The quotations of a comment that name a place right behind them, each without its marks.
 pub fn placed(comment: &str, of: Option<&str>) -> Vec<(String, Vec<Citation>)> {
-    let all = with_places(comment, of).into_iter().rev().filter(|(_, places)| !places.is_empty());
+    let all = quoted_in(comment, of).into_iter();
+    all.filter(|(_, places)| !places.is_empty()).collect()
+}
+
+/// All of them, in their order, each without its marks: one that stands inside of another is a part of that.
+pub fn quoted_in(comment: &str, of: Option<&str>) -> Vec<(String, Vec<Citation>)> {
+    let all = with_places(comment, of).into_iter().rev();
     let inside = |own: Range<usize>| {
         let text = comment[own].split_whitespace().collect::<Vec<_>>().join(" ");
         let mut inside = text.chars();

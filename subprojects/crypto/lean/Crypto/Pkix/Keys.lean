@@ -273,7 +273,7 @@ def pkcs3Of (own : AlgorithmIdentifier) (rules : Rules := .distinguished) : Resu
   let value ← read? pkcs3Module.get rules (← pkcs3Module.get.type? "Pieces" "DHParameter") own
   return { p := ← natural (← part value "prime"), g := ← natural (← part value "base"), l := ← optional value "privateValueLength" natural }
 
-/-- DomainParameters: "p identifies the prime p defining the Galois field", g "the generator of the multiplicative subgroup of order q" and q "the prime factor of p-1", with j and what they came from where these are there (RFC 3279, 2.3.3). -/
+/-- DomainParameters: "p identifies the prime p defining the Galois field", g "the generator of the multiplicative subgroup" of order q (erratum 4036) and q "the prime factor of p-1", with j and what they came from where these are there (RFC 3279, 2.3.3). -/
 def dhParametersOf (own : ByteArray) (rules : Rules := .distinguished) : Result DhParameters := do
   let value ← readIn "PKIX1Algorithms88" "DomainParameters" own rules
   let validation ← optional value "validationParms" fun own => do return (← bits (← part own "seed"), ← natural (← part own "pgenCounter"))

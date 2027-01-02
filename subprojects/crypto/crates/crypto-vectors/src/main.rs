@@ -24,6 +24,7 @@ mod ocsp;
 mod pkcs12;
 mod pkits;
 mod printed;
+mod quotations;
 mod response;
 mod worked;
 mod wycheproof;
@@ -41,6 +42,7 @@ fn main() -> ExitCode {
             &held::Held,
             &modules::Modules,
             &printed::Printed,
+            &quotations::Quotations,
             &wycheproof::Wycheproof,
             &x509::X509,
         ],

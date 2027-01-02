@@ -147,8 +147,8 @@ def pathsTo (prepare : Preparation) (anchors : List Anchored) (others : List Cer
   let (found, isAll) := go length steps [[0]] []
   (found.map fun (of, path) => (of, path.filterMap (all[·]?)), isAll)
 
-/-- The first valid path to a certificate from one of the anchors, or, where there is none, the fault of the shortest one: with the certificate that it is about. "There is one when some sequence of them passes
-FR4" (spec 063 FR11): every sequence is tried, up to the limits. -/
+/-- The first valid path to a certificate from one of the anchors, or, where there is none, the fault of the shortest one: with the certificate that it is about. There is one when some
+sequence of them passes (spec 063 FR11): every sequence is tried, up to the limits. -/
 def findPath (inputs : Anchored → PathInputs) (rule : PathRule) (anchors : List Anchored) (others : List Certificate) (own : Certificate) (prepare : Preparation := asciiOnly) (length : Nat := 10)
     (steps : Nat := 100000) : Except Fault (List Certificate × PathOutput) :=
   let (paths, isAll) := pathsTo prepare anchors others length steps own

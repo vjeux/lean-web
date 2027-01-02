@@ -397,7 +397,7 @@ def Certificate.contradictsNoRevAvail (own : Certificate) : Bool :=
   (own.pick fun | .noRevAvail => some () | _ => none).isSome &&
     (own.isCa || own.crlDistributionPoints.isSome || own.freshestCrl.isSome || own.authorityInfoAccess.any (·.any (·.method = accessMethod 1)))
 
-/-- "An unsigned certificate": "the sender MUST set the Certificate's signatureAlgorithm and TBSCertificate's signature fields each to an AlgorithmIdentifier with algorithm id-alg-unsigned" (RFC 9925,
+/-- Of a certificate that nobody has signed: "the sender MUST set the Certificate's signatureAlgorithm and TBSCertificate's signature fields each to an AlgorithmIdentifier with algorithm id-alg-unsigned" (RFC 9925,
 3.1). -/
 def idAlgUnsigned : List Nat := [1, 3, 6, 1, 5, 5, 7, 6, 36]
 

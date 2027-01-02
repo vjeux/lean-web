@@ -196,7 +196,7 @@ def Order.isSorted (own : Order) (a b : List UInt8) : Bool := match own with
 
 mutual
 /-- An item in its preferred form (RFC 8949, 4.1): the shortest heads, "Definite-length encoding", and "the shortest floating-point encoding that preserves the value being encoded". With one of the two orders for the keys of maps
-that is "a deterministic encoding" (4.2). -/
+that is "a deterministic format" (4.2). -/
 def written (order : Order := .bytewise) : Item → List UInt8
   | .integer own => if 0 ≤ own then writeHead 0 own.toNat else writeHead 1 (-1 - own).toNat
   | .bytes own => writeHead 2 own.size ++ own.toList

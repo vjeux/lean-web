@@ -71,6 +71,8 @@ const PARTS: &[(&str, &[&str], &[&str])] = &[
         &[""],
     ),
     ("encoding", &[], &[""]),
+    // A suite holds what comments quote to the texts that they name.
+    ("rfc9110", &[], &[""]),
     ("h264", &[], &[""]),
     ("vp9-bitstream", &[], &[""]),
     // A suite reads the file that the text is in.

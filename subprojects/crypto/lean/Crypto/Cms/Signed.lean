@@ -102,7 +102,7 @@ structure Verified where
   certificate : Option Pkix.Certificate
   result : Result Unit
 
-/-- Each signature of a message with what comes of it. An "external signature" needs its content from elsewhere (RFC 5652, 5.2); `others` are certificates that the reader has. "When more than one signature is present, the successful validation of one signature associated with a given signer is usually treated as a successful
+/-- Each signature of a message with what comes of it. One of the "external signatures" needs its content from elsewhere (RFC 5652, 5.2); `others` are certificates that the reader has. "When more than one signature is present, the successful validation of one signature associated with a given signer is usually treated as a successful
 signature by that signer" (RFC 5652, 5): which of them have to be right is the reader's to say. -/
 def SignedData.verify (own : SignedData) (content : Option ByteArray := none) (others : List Pkix.Certificate := []) (rule : SignatureRule := {}) (prepare : Preparation := asciiOnly) : Result (List Verified) := do
   let certificates := (← own.material.x509) ++ others

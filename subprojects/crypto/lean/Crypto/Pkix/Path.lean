@@ -42,7 +42,7 @@ def Certificate.signsLists (own : Certificate) : Bool := own.version != 3 || own
 
 /-- The inputs of the procedure but the path (RFC 5280, 6.1.1). -/
 structure PathInputs where
-  /-- "(b) the current date/time": "A conforming implementation MAY also support validation with respect to some point in the past" (RFC 5280, 6.1). -/
+  /-- "(b) the current date/time" (RFC 5280, 6.1.1): "A conforming implementation MAY also support validation with respect to some point in the past" (RFC 5280, 6.1). -/
   now : Moment
   anchor : TrustAnchor
   /-- "(c) user-initial-policy-set: A set of certificate policy identifiers naming the policies that are acceptable to the certificate user", which "contains the special value any-policy if the user is

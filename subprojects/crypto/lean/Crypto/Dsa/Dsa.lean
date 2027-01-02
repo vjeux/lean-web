@@ -25,7 +25,7 @@ def lengths : List (Nat × Nat) := [(1024, 160), (2048, 224), (2048, 256), (3072
 def Domain.canBeValid (T : Domain) : Bool :=
   lengths.contains (len T.p, len T.q) && (T.p - 1) % T.q = 0 && 1 < T.g && T.g < T.p && Nat.powMod T.g T.q T.p = 1
 
-/-- "x the private key", "in the range [1, q–1]", and "y the public key, where y = g^x mod p" (FIPS 186-4, 4.1). -/
+/-- "x the private key", "in the range [1, q–1]", and y "the public key", which is g^x mod p (FIPS 186-4, 4.1). -/
 def publicKey (T : Domain) (x : Nat) : Option Nat := if 0 < x ∧ x < T.q then some (Nat.powMod T.g x T.p) else none
 
 /-- "z = the leftmost min(N, outlen) bits of Hash(M)", which "shall be converted to an integer" (FIPS 186-4, 4.6 and 4.7), where N is the bit length of q. -/

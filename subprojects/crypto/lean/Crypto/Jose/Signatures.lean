@@ -67,7 +67,7 @@ def Signed.wrong? (own : Signed) : Option Fault :=
   else if own.unprotected.any (·.1 == "crit") then some ⟨"RFC 7515, 4.1.11", "\"crit\" is not protected"⟩
   else none
 
-/-- "In the JWS Compact Serialization, a JWS is represented as the concatenation: BASE64URL(UTF8(JWS Protected Header)) || '.' || BASE64URL(JWS Payload) || '.' || BASE64URL(JWS Signature)" (RFC 7515, 7.1), "resulting in
+/-- "In the JWS Compact Serialization, a JWS is represented as the concatenation: BASE64URL(UTF8(JWS Protected Header)) || '.' || BASE64URL(JWS Payload) || '.' || BASE64URL(JWS Signature)" (RFC 7515, 3.1), "resulting in
 exactly two delimiting period characters being used" (5.2, step 1). -/
 def Jws.readCompact (own : String) : Result Jws := do
   let [header, written, signature] := own.splitOn "." | throw ⟨"RFC 7515, 5.2", "there are not two periods"⟩

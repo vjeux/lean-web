@@ -237,7 +237,7 @@ def MacData.compute (own : MacData) (password : Password) (message : ByteArray) 
   let some key := macKey digest.hash password.octets own.salt own.iterations | throw ⟨"RFC 7292, B.2", "there is no key with this iteration count"⟩
   return hmac digest.hash key message
 
-/-- A file: "a PKCS #7 ContentInfo, whose contentType is signedData in public-key integrity mode and data in password integrity mode", and "[a]n optional instance of MacData, present only in password integrity" (RFC 7292, 4). -/
+/-- A file: "[a] PKCS #7 ContentInfo, whose contentType is signedData in public-key integrity mode and data in password integrity mode", and "[a]n optional instance of MacData, present only in password integrity" (RFC 7292, 4). -/
 structure Pfx where
   version : Nat := 3
   authSafe : Message

@@ -19,14 +19,14 @@ structure Base where
 def upper : List Char := "ABCDEFGHIJKLMNOPQRSTUVWXYZ".toList
 def digits : List Char := "0123456789".toList
 
-/-- "The "base64" encoding": 65 characters with the pad (RFC 4648, 4, table 1). -/
+/-- "This encoding may be referred to as "base64"": 65 characters with the pad (RFC 4648, 4, table 1). -/
 def base64 : Base := ⟨6, upper ++ "abcdefghijklmnopqrstuvwxyz".toList ++ digits ++ ['+', '/'], true⟩
 
 /-- "Base 64 Encoding with URL and Filename Safe Alphabet", with `-` and `_` for the last two (RFC 4648, 5, table 2), and with pads: "The pad character "=" is typically percent-encoded when used in an URI", so that a text
 that uses it says whether they are there. -/
 def base64url (hasPads : Bool := true) : Base := ⟨6, upper ++ "abcdefghijklmnopqrstuvwxyz".toList ++ digits ++ ['-', '_'], hasPads⟩
 
-/-- "The "base32" encoding" (RFC 4648, 6, table 3), and "Base 32 Encoding with Extended Hex Alphabet" (RFC 4648, 7, table 4), one "property" of which is that "Encoded data maintains its sort order". -/
+/-- "This encoding may be referred to as "base32"" (RFC 4648, 6, table 3), and "Base 32 Encoding with Extended Hex Alphabet" (RFC 4648, 7, table 4), one "property" of which is that "encoded data maintains its sort order". -/
 def base32 : Base := ⟨5, upper ++ "234567".toList, true⟩
 def base32hex : Base := ⟨5, digits ++ "ABCDEFGHIJKLMNOPQRSTUV".toList, true⟩
 

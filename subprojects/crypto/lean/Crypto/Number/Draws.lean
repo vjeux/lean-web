@@ -2,7 +2,7 @@
 # Numbers that a random bit generator gave
 
 Nothing here draws a number (spec 063 FR14). An algorithm that asks a random bit generator for bits takes them from a list, in the order in which it asks: the answers of
-the generator, one after the other. Where a text says "go to" a step that asks again, the algorithm takes the next one.
+the generator, one after the other. Where a text says to go to a step that asks again, the algorithm takes the next one.
 -/
 
 namespace Crypto

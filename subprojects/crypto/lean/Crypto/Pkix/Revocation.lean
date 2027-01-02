@@ -5,7 +5,7 @@ import Crypto.Pkix.RevocationList
 # Whether a certificate was revoked
 
 RFC 5280, 6.3, with the amendment of RFC 10007 to its step f: from the lists that are there, whether a certificate is on one of them, or whether they do not cover all reasons for which it could be. Nobody here gets
-lists from anywhere: "Update the local CRL cache by obtaining a complete CRL, a delta CRL, or both, as required" (6.3.3, step a) is for whoever asks, and the lists that are given are the cache.
+lists from anywhere: "Update the local CRL cache by obtaining a complete CRL, a delta CRL, or both, as required" (RFC 5280, 6.3.3, step a) is for whoever asks, and the lists that are given are the cache.
 -/
 
 namespace Crypto.Pkix

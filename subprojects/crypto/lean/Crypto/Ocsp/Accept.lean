@@ -259,7 +259,7 @@ structure Responder where
 /-- An extension of a response that has NULL: "This extension MUST NOT be marked critical" (RFC 6960, 4.4.8). -/
 def extendedRevoke : Extension := { id := idExtendedRevoke, value := nullParameters }
 
-/-- What is said of a certificate that was never issued: the response "MUST specify the revocation reason certificateHold (6)", "MUST specify the revocationTime January 1, 1970, and MUST NOT include a CRL references extension (Section 4.4.2) or any CRL entry extensions" (RFC 6960, 2.2). -/
+/-- What is said of a certificate that was never issued: the response "MUST specify the revocation reason certificateHold (6)", "MUST specify the revocationTime January 1, 1970", and "MUST NOT include a CRL references extension (Section 4.4.2) or any CRL entry extensions" (RFC 6960, 2.2). -/
 def nonIssued : CertStatus := .revoked 0 (some .certificateHold)
 
 /-- The status of one certificate, and whether it was never issued: one of another issuer is "unknown", "usually because the request indicates an unrecognized issuer that is not served by this responder" (RFC 6960, 2.2). -/
@@ -280,7 +280,7 @@ def Responder.algorithmFor (own : Responder) (request : Request) : Option Algori
   let choices := preferred.getD [] ++ own.listAlgorithm.toList ++ (request.signature.map (·.algorithm)).toList ++ own.algorithms
   choices.findSome? fun one => own.algorithms.find? (·.algorithm = one.algorithm)
 
-/-- A response over some answers, signed. "Responders that conform to this profile MUST use the byKey field to represent the ResponderID" (RFC 9919, 3.2.2). -/
+/-- A response over some answers, signed. "Newer responders that conform to this profile MUST use the byKey field to represent the ResponderID" (RFC 9919, 3.2.2). -/
 def Responder.sign (own : Responder) (responses : List SingleResponse) (extensions : List Extension) (algorithm : AlgorithmIdentifier) (now : Moment) (random : ByteArray := .empty) (byName : Bool := false) : Result BasicResponse := do
   let responder : ResponderId := if byName then .name own.signer.subject else .key (Hash.sha1.digest (keyOctets own.signer))
   -- "The responder SHOULD NOT include responseExtensions" that it has none of (RFC 9919, 3.2.1).

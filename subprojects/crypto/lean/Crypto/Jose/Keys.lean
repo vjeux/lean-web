@@ -434,7 +434,7 @@ def WebKey.write (own : WebKey) : Option Json := do
 
 /-- What a thumbprint of a key is the digest of (RFC 7638, 3): "a JSON object […] containing only the required members of a JWK representing the key and with no whitespace or line breaks before or after any syntactic elements and with
 the required members ordered lexicographically by the Unicode […] code points of the member names". These are "crv", "kty", "x" and "y", or "e", "kty" and "n", or "k" and "kty" (3.2), "crv", "kty" and "x" of an octet key pair
-(RFC 8037, 2), and "alg", "kty" and "pub" of an AKP key (RFC 9964, 6). That of a private key is that of its public key (3.2.1), and "a key need not be in JWK format to create a JWK Thumbprint of it" (3.5). None of these members has
+(RFC 8037, 2), and "alg", "kty" and "pub" of an AKP key (RFC 9964, 6). That of a private key is that of its public key (3.2.1), and "a key need not be in JWK format to create a JWK Thumbprint of it" (RFC 7638, 3.5). None of these members has
 a character that JSON escapes, and none is a number or an object (3.3): `Json.sorted` is ready for those. -/
 def Material.thumbprintInput (own : Material) : Option String := do
   let members ← match own.public? with

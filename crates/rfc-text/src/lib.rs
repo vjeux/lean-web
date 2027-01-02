@@ -53,6 +53,20 @@ pub fn coverage(inputs: &[(String, PathBuf)], tree: &Tree) -> Result<Vec<Counted
     of_each.into_iter().collect()
 }
 
+/// The RFCs and drafts among these inputs, each with the name that comments cite it by, with the numbers of its sections as the errata have them.
+pub fn read(inputs: &[(String, PathBuf)]) -> Result<Vec<(String, Rfc)>> {
+    let list = inputs.iter().find(|(name, _)| name == errata::INPUT).context("the list of errata")?;
+    let texts: Vec<_> = inputs.iter().filter(|(name, _)| name != errata::INPUT).collect();
+    let names: Vec<&str> = texts.iter().map(|(name, _)| name.as_str()).collect();
+    let numbers = errata::numbers(&list.1, &names)?;
+    let read = processors::in_parallel(&texts, |(name, directory)| -> Result<(String, Rfc)> {
+        let (text, cited) = text(name, directory)?;
+        let own = numbers.get(name.as_str()).map_or(&[][..], Vec::as_slice);
+        Ok((cited, Rfc::read(&errata::with_numbers(text, own)?)))
+    });
+    read.into_iter().collect()
+}
+
 fn is_rfc(name: &str) -> bool {
     name.strip_prefix("rfc").is_some_and(|number| number.bytes().all(|b| b.is_ascii_digit()))
 }

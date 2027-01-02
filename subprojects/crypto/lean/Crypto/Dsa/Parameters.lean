@@ -19,7 +19,7 @@ structure Seed where
   length : Nat
 deriving DecidableEq, Repr
 
-/-- The seed and a number more, "mod 2^seedlen" (A.1.1.1, step 5; A.1.1.2, step 11.1). -/
+/-- The seed and a number more, "mod 2^{seedlen}" (A.1.1.1, step 5; A.1.1.2, step 11.1). -/
 def Seed.add (own : Seed) (n : Nat) : Seed := { own with value := (own.value + n) % 2 ^ own.length }
 
 /-- The seed as the string that is hashed. NIST's files and its server have seeds of whole bytes. -/
@@ -141,14 +141,14 @@ def agreementPrimes (l m seedlen : Nat) (isP isQ : Nat → Draws Bool) : Draws (
   | some (p, counter) => return some ⟨p, q, seed, counter⟩
   | none => return none
 
-/-- Whether p and q came from a seed and a counter so (RFC 2631, 2.2.2): "Verify that p=qj + 1", "[v]erify that q is prime" and p, and that p is found with this counter, from no seed without them. -/
+/-- Whether p and q came from a seed and a counter so (RFC 2631, 2.2.2): "Verify that p=qj + 1", and that "p is found when 'counter' = pgenCounter" by the procedure of FIPS 186, which also asks whether q and p are prime; from no seed without them. -/
 def areAgreementPrimes (own : Probable) (isP isQ : Nat → Draws Bool) : Draws Bool := do
   let (l, m) := (len own.p, len own.q)
   if l < 512 ∨ m < 160 ∨ own.seed.length < m ∨ own.counter ≥ agreementMost l ∨ agreementQ own.seed m ≠ own.q then return false
   if !(← isQ own.q) then return false
   return (← agreementSearch own.seed l m own.q isP (own.counter + 1) 0) == some (own.p, own.counter)
 
-/-- j, by which p is q j + 1, and g = h^j for the first h from 2 on that doesn't give 1 (RFC 2631, 2.2.1.2): "h is any integer, where 1 < h < p - 1 and h differs from any value previously tried". -/
+/-- j, by which p is q j + 1, and g = h^j for the first h from 2 on that doesn't give 1 (RFC 2631, 2.2.1.2): "any integer, where 1 < h < p - 1 and h differs from any value previously tried". -/
 def agreementGenerator (p q : Nat) (most : Nat := 100) : Option (Nat × Nat) :=
   if q = 0 ∨ (p - 1) % q ≠ 0 then none
   else ((List.range most).findSome? fun i => if i + 2 < p - 1 then generator? (i + 2) else none)

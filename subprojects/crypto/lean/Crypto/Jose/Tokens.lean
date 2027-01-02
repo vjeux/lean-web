@@ -28,7 +28,7 @@ structure Claims where
   id : Option String := none
   all : Json
 
-/-- "StringOrURI: A JSON string value, with the additional requirement that while arbitrary string values MAY be used, any value containing a ":" character MUST be a URI" (RFC 7519, 2). A URI begins with its scheme (RFC 3986, 3), and
+/-- `StringOrURI`: "A JSON string value, with the additional requirement that while arbitrary string values MAY be used, any value containing a ":" character MUST be a URI" (RFC 7519, 2). A URI begins with its scheme (RFC 3986, 3), and
 has only the characters that one can have. -/
 def isStringOrUri (own : String) : Bool :=
   !own.toList.contains ':' || (Pkix.uriScheme? own).isSome && Pkix.hasUriCharacters own

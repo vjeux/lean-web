@@ -33,7 +33,7 @@ the most significant bit of the final octet." (see RFC 8032, 5.2.2) -/
 def encode (q : Nat × Nat) : ByteArray := ofNatLE 57 (q.2 + 2 ^ 455 * (q.1 % 2))
 
 /-- The point of 57 octets (see RFC 8032, 5.2.3). Step 1: "Bit 455 of this number is the least significant bit of the x-coordinate, and denote this value x_0. The y-coordinate is recovered simply by
-clearing this bit. If the resulting value is >= p, decoding fails." Steps 2 and 3: the candidate root is "x = u^3 v (u^5 v^3)^((p-3)/4)", and "If v * x^2 = u, the recovered x-coordinate is x.
+clearing this bit. If the resulting value is >= p, decoding fails." Steps 2 and 3: the candidate root is u^3 v (u^5 v^3)^((p-3)/4), and "If v * x^2 = u, the recovered x-coordinate is x.
 Otherwise, no square root exists, and the decoding fails." Step 4: "If x = 0, and x_0 = 1, decoding fails. Otherwise, if x_0 != x mod 2, set x <-- p - x." -/
 def decode (bytes : ByteArray) : Option (Nat × Nat) := do
   guard (bytes.size = 57)
