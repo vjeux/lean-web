@@ -2206,7 +2206,7 @@ clause parsing-main-inbody:parsing-main-inbody: When the user agent is to apply 
         if #listLength(TheParser().[[stack of open elements]]) is 1 or IsAnHTMLElementNamed(TheParser().[[stack of open elements]][1], "body") is false then return ~unused~
         if TheParser().[[frameset-ok flag]] is "not ok" then note "nothing"
         else
-          perform Remove(TheParser().[[stack of open elements]][1])
+          if TheParser().[[stack of open elements]][1].[[parent]] is not null then perform Remove(TheParser().[[stack of open elements]][1])
           perform PopAllNodesDownTo(1)
           perform InsertAnHTMLElement(TheParser().[[token]])
           perform SwitchTheInsertionModeTo("in frameset")

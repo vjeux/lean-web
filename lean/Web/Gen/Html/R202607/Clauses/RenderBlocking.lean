@@ -104,9 +104,23 @@ def «IsImplicitlyPotentiallyRenderBlocking» : Alg :=
               (.call n%"WasCreatedByTheParserOf"
                 [.var n%"element", .field (.var n%"element") n%"node document"])] [],
         .if_ 0x02
-          (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"script")])
-            (.lit (.bool false))) [.return_ 0x0200 (.lit (.bool false))] [],
+          (.and
+            [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"link")])
+                (.lit (.bool true)),
+              .is
+                (.call n%"HasTheKeyword"
+                  [
+                    .call n%"AttributeValue" [.var n%"element", .lit (.string u%"rel")],
+                    .lit (.string u%"stylesheet")]) (.lit (.bool true))])
+          [
+            .return_ 0x0200
+              (.call n%"WasCreatedByTheParserOf"
+                [.var n%"element", .field (.var n%"element") n%"node document"])] [],
         .if_ 0x03
+          (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"script")])
+            (.lit (.bool false))) [.return_ 0x0300 (.lit (.bool false))] [],
+        .if_ 0x04
           (.and
             [
               .is (.field (.var n%"element") n%"type") (.lit (.string u%"classic")),
@@ -114,8 +128,8 @@ def «IsImplicitlyPotentiallyRenderBlocking» : Alg :=
               .is (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"async")])
                 (.lit (.bool false)),
               .is (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"defer")])
-                (.lit (.bool false))]) [.return_ 0x0300 (.lit (.bool true))] [],
-        .return_ 0x04 (.lit (.bool false))] }
+                (.lit (.bool false))]) [.return_ 0x0400 (.lit (.bool true))] [],
+        .return_ 0x05 (.lit (.bool false))] }
 
 def «IsRenderBlocking» : Alg :=
   { id := n%"IsRenderBlocking",
@@ -411,8 +425,20 @@ def «ContributesAScriptBlockingStyleSheet» : Alg :=
               [.var n%"element", .field (.var n%"element") n%"node document"]) (.lit (.bool false)))
           [.return_ 0x0100 (.lit (.bool false))] [],
         .if_ 0x02
-          (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"style")])
-            (.lit (.bool false))) [.return_ 0x0200 (.lit (.bool false))] [],
+          (.and
+            [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"style")])
+                (.lit (.bool false)),
+              .or
+                [
+                  .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"link")])
+                    (.lit (.bool false)),
+                  .is
+                    (.call n%"HasTheKeyword"
+                      [
+                        .call n%"AttributeValue" [.var n%"element", .lit (.string u%"rel")],
+                        .lit (.string u%"stylesheet")]) (.lit (.bool false))]])
+          [.return_ 0x0200 (.lit (.bool false))] [],
         .if_ 0x03
           (.is
             (.call n%"MatchesTheEnvironment"

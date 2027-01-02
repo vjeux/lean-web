@@ -370,14 +370,16 @@ def «IsFormAssociatedCustomElement» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01
-          (.or
-            [
-              .not (.isA (.var n%"element") (.withSlot n%"HTMLElement")),
-              .is (.field (.var n%"element") n%"custom element definition") (.lit .null)])
+        .if_ 0x01 (.not (.isA (.var n%"element") (.withSlot n%"HTMLElement")))
           [.return_ 0x0100 (.lit (.bool false))] [],
-        .return_ 0x02
-          (.field (.field (.var n%"element") n%"custom element definition") n%"form-associated")] }
+        .let_ 0x02 n%"definition" (.field (.var n%"element") n%"custom element definition"),
+        .if_ 0x03 (.is (.var n%"definition") (.lit .null)) [.return_ 0x0300 (.lit (.bool false))] [],
+        .if_ 0x04
+          (.not
+            (.is (.field (.var n%"definition") n%"name")
+              (.field (.var n%"definition") n%"local name"))) [.return_ 0x0400 (.lit (.bool false))]
+          [],
+        .return_ 0x05 (.field (.var n%"definition") n%"form-associated")] }
 
 def «TheAncestorsFromTheNearestOn» : Alg :=
   { id := n%"TheAncestorsFromTheNearestOn",

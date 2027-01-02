@@ -1,0 +1,11 @@
+# not yet: chromium, webkit
+# The level of a heading is its own and what `headingoffset` adds around it, up to `headingreset` and to 9 (HTML §4.3.11.1, §4.16.3). Chromium does not know `:heading`, and in WebKit the two attributes count only in a document. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit's build 2413, Jan 2 2027.
+
+(() => { const level = (html) => { const d = document.createElement('div'); d.innerHTML = html; const h = d.querySelector('h1, h2, h4'); try { return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find((i) => h.matches(`:heading(${i})`)); } catch (e) { return e.name; } }; return ['<h2>', '<div headingoffset=1><h2>', '<h2 headingoffset=2>', '<div headingoffset=1><p headingoffset=2><h1>', '<div headingoffset=1><div headingoffset=2><h1>', '<div headingoffset=8><h4>', '<div headingoffset=3><div headingreset headingoffset=1><h1>', '<div headingoffset=-1><h2>'].map(level).join(); })()
+
+standard, firefox:
+"2,3,4,2,4,9,2,2"
+webkit:
+"2,2,4,1,1,4,1,2"
+chromium:
+"SyntaxError,SyntaxError,SyntaxError,SyntaxError,SyntaxError,SyntaxError,SyntaxError,SyntaxError"

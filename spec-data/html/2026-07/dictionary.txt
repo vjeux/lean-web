@@ -268,6 +268,7 @@ $a.[[dash list]]
 $a.[[data]]
   $a's ⟦`data`⟧(#dom-imagedata-data) attribute
   $a's ⟦`data`⟧(#dom-imagedata-data) attribute value
+  $a's ⟦data⟧(trusted-types#trustedscript-data)
   the value of $a's ⟦`data`⟧(#dom-imagedata-data) attribute
   the ⟦`data`⟧(=dom-imagedata-data) attribute of $a
 $a.[[declarative]]
@@ -788,6 +789,8 @@ EncodingParseAURL($a, $b)
   the result of ⟦encoding-parsing a URL⟧(#encoding-parsing-a-url) given $a, relative to $b
 EncodingParseAndSerializeAURL($a, $b)
   the result of ⟦encoding-parsing-and-serializing a URL⟧(#encoding-parsing-and-serializing-a-url) given $a, relative to $b
+EnsureCSPDoesNotBlockStringCompilation($a, $b, $c, $d, $e, $f, $g)
+  ⟦EnsureCSPDoesNotBlockStringCompilation⟧(csp#can-compile-strings)($a, $b, $c, $d, $e, $f, $g)
 ExtractErrorInformation($a)
   the result of ⟦extracting error information⟧(#extract-error) from $a
 FetchDestinationFromModuleType($a, $b)
@@ -808,6 +811,8 @@ GetASelectsEnabledSelectedcontent($a)
   the result of ⟦get a `select`'s enabled `selectedcontent`⟧(#select-enabled-selectedcontent) given $a
 GetActiveScriptOrModule()
   ⟦GetActiveScriptOrModule⟧(ecma262#sec-getactivescriptormodule)()
+GetAnElementsComputedHeadingOffset($a)
+  the result of ⟦getting an element's computed heading offset⟧(#get-an-element's-computed-heading-offset) given $a
 GetTheCurrentValueOfTheEventHandler($a, $b)
   the result of ⟦getting the current value of the event handler⟧(#getting-the-current-value-of-the-event-handler) given $a and $b
 GetTheDescendantScriptFetchOptions($a, $b, $c)
@@ -1509,6 +1514,8 @@ $a is an Object with slot [[ShadowRoot]]
   $a is a ⟦`ShadowRoot`⟧(dom#interface-shadowroot) object
 $a is an Object with slot [[Text]]
   $a is a ⟦`Text`⟧(dom#interface-text) node
+$a is an Object with slot [[TrustedScript]]
+  $a is a ⟦`TrustedScript`⟧(trusted-types#trustedscript) object
 $a is an Object with slot [[Window]]
   $a implements ⟦`Window`⟧(#window)
   $a is a ⟦`Window`⟧(#window) object
@@ -2881,6 +2888,10 @@ if $a is an Object with slot [[EventTarget]] then set $b = FireAnErrorEvent($a, 
   If $a implements ⟦`EventTarget`⟧(dom#interface-eventtarget), then set $b to the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`error`⟧(#event-error) at $a, using ⟦`ErrorEvent`⟧(#errorevent), with the ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to true, and additional attributes initialized according to $c.
 if $a is an Object with slot [[HTMLElement]] and $a.[[popover visibility state]] is ~showing~ and $a.[[popover trigger]] is not null then return $a.[[popover trigger]]
   If $a is in the ⟦popover showing state⟧(#popover-showing-state) and has a ⟦popover trigger⟧(#popover-trigger) set, then return $a's ⟦popover trigger⟧(#popover-trigger).
+if $a is an Object with slot [[HTMLElement]] and AttributeValue($a, "headingoffset") is not null then let parsed = RulesForParsingNonNegativeIntegers(AttributeValue($a, "headingoffset")); if parsed is not ~error~ then set $b = parsed
+  If $a is an ⟦HTML element⟧(#html-elements) and has a ⟦`headingoffset`⟧(#attr-headingoffset) attribute, then parse its value using the ⟦rules for parsing non-negative integers⟧(#rules-for-parsing-non-negative-integers). If the result of parsing the value is not an error, then set $b to that value.
+if $a is an Object with slot [[HTMLElement]] and AttributeValue($a, "headingreset") is not null then return $b
+  If $a is an ⟦HTML element⟧(#html-elements) and has a ⟦`headingreset`⟧(#attr-headingreset) attribute, then return $b.
 if $a is an Object with slot [[HTMLElement]] then perform HTMLElementInsertionSteps($a)
   If $a is an element whose ⟦namespace⟧(dom#concept-element-namespace) is the ⟦HTML namespace⟧(infra#html-namespace), and this standard defines ⟦HTML element insertion steps⟧(#html-element-insertion-steps) for $a's ⟦local name⟧(dom#concept-element-local-name), then run the corresponding ⟦HTML element insertion steps⟧(#html-element-insertion-steps) given $a.
 if $a is an Object with slot [[HTMLElement]] then perform HTMLElementMovingSteps($a, $b, $c)
@@ -3191,6 +3202,18 @@ if $a.[[isTrusted]] is true then return "activation"
   If $a's ⟦`isTrusted`⟧(dom#dom-event-istrusted) is initialized to true, then return ⟦*"activation"*⟧(#uni-activation).
 if $a.[[isTrusted]] is true then set $b = TheClickFromTheLeftOfTheImage($a); set $c = TheClickFromTheTopOfTheImage($a)
   If $a's ⟦`isTrusted`⟧(dom#dom-event-istrusted) attribute is initialized to true, then set $b to the distance in ⟦CSS pixels⟧(css-values-4#px) from the left edge of the image to the location of the click, and set $c to the distance in ⟦CSS pixels⟧(css-values-4#px) from the top edge of the image to the location of the click.
+if $a.[[local name]] is "h1" then set $b = 1
+  If $a's local name is ⟦`h1`⟧(#the-h1-element), then set $b to 1.
+if $a.[[local name]] is "h2" then set $b = 2
+  If $a's local name is ⟦`h2`⟧(#the-h2-element), then set $b to 2.
+if $a.[[local name]] is "h3" then set $b = 3
+  If $a's local name is ⟦`h3`⟧(#the-h3-element), then set $b to 3.
+if $a.[[local name]] is "h4" then set $b = 4
+  If $a's local name is ⟦`h4`⟧(#the-h4-element), then set $b to 4.
+if $a.[[local name]] is "h5" then set $b = 5
+  If $a's local name is ⟦`h5`⟧(#the-h5-element), then set $b to 5.
+if $a.[[local name]] is "h6" then set $b = 6
+  If $a's local name is ⟦`h6`⟧(#the-h6-element), then set $b to 6.
 if $a.[[mode]] is $b then set s = Appended(s, $b) else set s = Appended(s, $c)
   If $a's ⟦mode⟧(dom#shadowroot-mode) is $b, then append $b. Otherwise, append $c.
 if $a.[[mode]] is $c then set $b.[[mode]] = $c
@@ -3203,6 +3226,8 @@ if $a.[[parent]] is an Object with slot [[HTMLTemplateElement]] then set $a = In
   If the $a is inside a ⟦`template`⟧(#the-template-element) element, let it instead be inside the ⟦`template`⟧(#the-template-element) element's ⟦template contents⟧(#template-contents), after its last child (if any).
 if $a.[[parent]] is an Object with slot [[ShadowRoot]] then return $a.[[parent]].[[host]]
   If $a's parent is a ⟦shadow root⟧(dom#concept-shadow-root), then return the parent's ⟦host⟧(dom#concept-documentfragment-host).
+if $a.[[parent]] is an Object with slot [[ShadowRoot]] then set $a = $a.[[parent]].[[host]]; continue
+  If $a's parent is a ⟦shadow root⟧(dom#concept-shadow-root), then set $a to that ⟦shadow root⟧(dom#concept-shadow-root)'s ⟦host⟧(dom#concept-documentfragment-host) and ⟦continue⟧(infra#iteration-continue).
 if $a.[[parent]] is not null then let $b = InsideBefore($a.[[parent]], $a); #goTo(3)
   If $a has a parent node, then let _$b_ be inside $a's parent node, immediately before $a, and abort these steps.
 if $a.[[parser document]] is not null then return ~unused~
@@ -4022,6 +4047,8 @@ if TheParser().[[stack of open elements]] contains $a and HasTheElementInScope($
   If $a is in the ⟦stack of open elements⟧(#stack-of-open-elements), but the element is not ⟦in scope⟧(#has-an-element-in-scope), then this is a ⟦parse error⟧(#parse-errors); return.
 if TheParser().[[stack of open elements]] does not contain $a then perform HTMLParseError(); perform RemoveTheFormattingElement($a); return ~unused~
   If $a is not in the ⟦stack of open elements⟧(#stack-of-open-elements), then this is a ⟦parse error⟧(#parse-errors); remove the element from the list, and return.
+if TheParser().[[stack of open elements]][1].[[parent]] is not null then perform Remove(TheParser().[[stack of open elements]][1])
+  Remove the second element on the ⟦stack of open elements⟧(#stack-of-open-elements) from its parent node, if it has one.
 if TheParser().[[token]].[[name]] is not $a or TheParser().[[token]].[[public identifier]] is not ~missing~ or TheParser().[[token]].[[system identifier]] is not one of (~missing~, "about:legacy-compat") then perform HTMLParseError()
   If the DOCTYPE token's name is not $a, or the token's public identifier is not missing, or the token's system identifier is neither missing nor ⟦*"about:legacy-compat"*⟧(#about:legacy-compat), then there is a ⟦parse error⟧(#parse-errors).
 if TheParser().[[token]].[[tag name]] is $a and CurrentNode().[[namespace]] is "http://www.w3.org/2000/svg" then
@@ -5687,8 +5714,6 @@ perform RegisterSpeculationRules($a, $b)
   ⟦Register speculation rules⟧(#register-speculation-rules) given $a and $b.
 perform RegisterSpeculationRules($a, $b, $c)
   ⟦Register speculation rules⟧(#register-speculation-rules) given $a, $b, and $c.
-perform Remove(TheParser().[[stack of open elements]][1])
-  Remove the second element on the ⟦stack of open elements⟧(#stack-of-open-elements) from its parent node, if it has one.
 perform RemoveAllEventListeners($a)
   ⟦Remove all event listeners⟧(dom#remove-all-event-listeners) given $a.
 perform RemoveAnAttributeByName("open", $a)
@@ -6088,6 +6113,8 @@ return stroke
   Return the newly created path.
 return thisObject.[[browsing context]].[[WindowProxy]]
   Return ⟦this⟧(webidl#this)'s ⟦browsing context⟧(#concept-document-bc)'s ⟦`WindowProxy`⟧(#windowproxy) object.
+return ~no-code~
+  Otherwise, return no-code.
 return ~non-lexical-this~
   non-lexical-this
 return ~unused~

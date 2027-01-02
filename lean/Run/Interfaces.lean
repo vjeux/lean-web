@@ -353,7 +353,12 @@ def withoutTwice {α : Type} (entries : List (Name × α)) : Except String (Name
 /-- The programs of the web's texts, for a program of the language; what they leave to others is `ofACheckpoint`, `ofHTMLForDOM` and `ofLater` where they have nothing. ES2026 without the texts that came after it does not declare what
 Source Phase Imports ask a host for, and what WebAssembly's modules define for them is left out there. -/
 def websFor (language : Program) : List Program :=
-  Web.Gen.Latest.programs.map fun p => { p with fills := p.fills.filter fun a => !Nat.beq a.id n%"HostGetModuleSourceModuleRecord" || language.algs.contains a.id }
+  -- HTML §8.1.6.2 and §8.1.6.3 are written for the proposal Dynamic Code Brand Checks, where the first of these hooks has seven parameters. That of ES2026 has four (§19.2.1.2).
+  let isThere (id : AlgId) : Bool := match Nat.beq id n%"HostGetModuleSourceModuleRecord", Nat.beq id n%"HostEnsureCanCompileStrings" || Nat.beq id n%"HostGetCodeForEval" with
+    | true, _ => language.algs.contains id
+    | _, true => language.algs.contains n%"HostGetCodeForEval"
+    | _, _ => true
+  Web.Gen.Latest.programs.map fun p => { p with fills := p.fills.filter fun a => isThere a.id }
 
 /-- The same for the language of the shell, which is ES2026. -/
 def webs : List Program := websFor Ecma.Gen.Es2026.AnnexB.program

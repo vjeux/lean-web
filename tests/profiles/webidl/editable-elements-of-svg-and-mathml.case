@@ -1,0 +1,11 @@
+# not yet: chromium, firefox, webkit
+# Within what can be edited, an `svg` and a `math` element can be edited as well, and what is in them cannot (HTML §6.8.4, “editable”, as execCommand has it). Firefox takes all of them, and Chromium and WebKit none. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit's build 2413, Jan 2 2027.
+
+(() => { const d = document.createElement('div'); d.contentEditable = 'true'; d.innerHTML = '<svg><g></g></svg><math><mi></mi></math><b contenteditable=false><i></i></b><u></u>'; document.body.append(d); return ['svg', 'g', 'math', 'mi', 'b', 'i', 'u'].map((name) => d.querySelector(name).matches(':read-write')).join(); })()
+
+standard:
+"true,false,true,false,false,false,true"
+chromium, webkit:
+"false,false,false,false,false,false,true"
+firefox:
+"true,true,true,true,false,false,true"

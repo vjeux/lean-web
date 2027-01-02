@@ -766,6 +766,7 @@ def «IsAnEditingHost» : Alg :=
           [.return_ 0x0300 (.lit (.bool false))],
         .return_ 0x04 (.lit (.enum n%"unused"))] }
 
+set_option exponentiation.threshold 16777216 in
 def «IsEditable» : Alg :=
   { id := n%"IsEditable",
     clause := n%"editable",
@@ -777,25 +778,38 @@ def «IsEditable» : Alg :=
           (.or
             [
               .is (.var n%"node") (.lit .null),
-              .is (.call n%"IsAnEditingHost" [.var n%"node"]) (.lit (.bool true)),
-              .not (.isA (.var n%"node") (.withSlot n%"Element"))])
+              .is (.call n%"IsAnEditingHost" [.var n%"node"]) (.lit (.bool true))])
           [.return_ 0x0100 (.lit (.bool false))] [],
-        .if_ 0x02
-          (.is (.call n%"StateOfTheAttribute" [.var n%"node", .lit (.string u%"contenteditable")])
-            (.lit (.string u%"false"))) [.return_ 0x0200 (.lit (.bool false))] [],
-        .let_ 0x03 n%"parent" (.field (.var n%"node") n%"parent"),
-        .if_ 0x04
-          (.or
-            [
-              .is (.var n%"parent") (.lit .null),
-              .and
-                [
-                  .not (.isA (.var n%"node") (.withSlot n%"HTMLElement")),
-                  .not (.isA (.var n%"parent") (.withSlot n%"HTMLElement"))]])
-          [.return_ 0x0400 (.lit (.bool false))] [],
-        .if_ 0x05 (.is (.call n%"IsAnEditingHost" [.var n%"parent"]) (.lit (.bool true)))
-          [.return_ 0x0500 (.lit (.bool true))] [],
-        .return_ 0x06 (.call n%"IsEditable" [.var n%"parent"])] }
+        .let_ 0x02 n%"parent" (.field (.var n%"node") n%"parent"),
+        .if_ 0x03 (.is (.var n%"parent") (.lit .null)) [.return_ 0x0300 (.lit (.bool false))] [],
+        .if_ 0x04 (.isA (.var n%"node") (.withSlot n%"HTMLElement"))
+          [
+            .if_ 0x0401
+              (.is
+                (.call n%"StateOfTheAttribute" [.var n%"node", .lit (.string u%"contenteditable")])
+                (.lit (.string u%"false"))) [.return_ 0x040100 (.lit (.bool false))] []]
+          [
+            .if_ 0x05 (.isA (.var n%"node") (.withSlot n%"Element"))
+              [
+                .if_ 0x0501
+                  (.and
+                    [
+                      .is (.call n%"IsAnSVGElementNamed" [.var n%"node", .lit (.string u%"svg")])
+                        (.lit (.bool false)),
+                      .or
+                        [
+                          .not
+                            (.is (.field (.var n%"node") n%"namespace")
+                              (.lit (.string u%"http://www.w3.org/1998/Math/MathML"))),
+                          .not
+                            (.is (.field (.var n%"node") n%"local name") (.lit (.string u%"math")))]])
+                  [.return_ 0x050100 (.lit (.bool false))] []]
+              [
+                .if_ 0x06 (.not (.isA (.var n%"parent") (.withSlot n%"HTMLElement")))
+                  [.return_ 0x0600 (.lit (.bool false))] []]],
+        .if_ 0x07 (.is (.call n%"IsAnEditingHost" [.var n%"parent"]) (.lit (.bool true)))
+          [.return_ 0x0700 (.lit (.bool true))] [],
+        .return_ 0x08 (.call n%"IsEditable" [.var n%"parent"])] }
 
 def «IsItsDesignModeEnabled» : Alg :=
   { id := n%"IsItsDesignModeEnabled",

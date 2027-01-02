@@ -503,7 +503,9 @@ def «cloning steps of html» : Alg :=
             .set 0x0202 (.field (.var n%"copy") n%"checkedness")
               (.field (.var n%"node") n%"checkedness"),
             .set 0x0202 (.field (.var n%"copy") n%"dirty checkedness flag")
-              (.field (.var n%"node") n%"dirty checkedness flag")] [],
+              (.field (.var n%"node") n%"dirty checkedness flag"),
+            .set 0x0202 (.field (.var n%"copy") n%"indeterminateness")
+              (.field (.var n%"node") n%"indeterminateness")] [],
         .if_ 0x03
           (.is (.call n%"IsAnHTMLElementNamed" [.var n%"node", .lit (.string u%"textarea")])
             (.lit (.bool true)))
@@ -534,7 +536,17 @@ def «IsOnAStackOfOpenElements» : Alg :=
                 (.call n%"IsAnItemOf"
                   [.var n%"node", .field (.var n%"parser") n%"stack of open elements"])
                 (.lit (.bool true))) [.return_ 0x010100 (.lit (.bool true))] []],
-        .return_ 0x02 (.lit (.bool false))] }
+        .let_ 0x02 n%"own" (.field (.field (.var n%"node") n%"node document") n%"parser"),
+        .if_ 0x03
+          (.and
+            [
+              .isA (.var n%"own") (.record n%"HTML parser"),
+              .is
+                (.call n%"IsAnItemOf"
+                  [.var n%"node", .field (.var n%"own") n%"stack of open elements"])
+                (.lit (.bool true))]) [.return_ 0x0300 (.lit (.bool true))]
+          [.return_ 0x0300 (.lit (.bool false))],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
 
 def «InsertionStepsOfAHyperlinkElement» : Alg :=
   { id := n%"InsertionStepsOfAHyperlinkElement",

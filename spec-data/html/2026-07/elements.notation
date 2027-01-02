@@ -125,8 +125,11 @@ prose category-reset: Resettable elements
 helper form-associated-custom-element: “an autonomous custom element … whose custom element definition has form-associated set to true”
 
   operation IsFormAssociatedCustomElement(element)
-    if element is not an Object with slot [[HTMLElement]] or element.[[custom element definition]] is null then return false
-    return element.[[custom element definition]].[[form-associated]]
+    if element is not an Object with slot [[HTMLElement]] then return false
+    let definition = element.[[custom element definition]]
+    if definition is null then return false
+    if definition.[[name]] is not definition.[[local name]] then return false
+    return definition.[[form-associated]]
 
 helper attr-option-disabled: “_option_'s ancestors in reverse tree order”: its parent first, and the root of its tree last
 

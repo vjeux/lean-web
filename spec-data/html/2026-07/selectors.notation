@@ -287,7 +287,7 @@ prose selector-heading: The `:heading` pseudo-class must match all `h1`, `h2`, `
 helper selector-heading-functional: “The `:heading(integer#)` pseudo-class must match all `h1`, `h2`, `h3`, `h4`, `h5`, and `h6` elements that have a heading level of _integer_.”
 
   operation MatchesHeadingOfLevel(element, levels)
-    if MatchesHeading(element) is true and levels contains TheHeadingLevelOf(element) then return true
+    if MatchesHeading(element) is true and levels contains GetAnElementsComputedHeadingLevel(element) then return true
     return false
 
 prose selector-playing: The `:playing` pseudo-class must match all media elements whose `paused` attribute is false.
@@ -384,12 +384,36 @@ helper selector-autofill: “`input` elements which have been autofilled by user
   fields HTMLInputElement
     [[autofilled]]: Boolean default false
 
-helper heading-level: “which is given by getting the element's computed heading level”: as long as no step computes it, by the element's name
+# The level of a heading (§4.3.11.1).
 
-  operation TheHeadingLevelOf(element)
-    for each level in TheRange(1, 6)
-      if element.[[local name]] is #stringConcat("h", #radixString(level, 10)) then return level
-    return 0
+clause get-an-element's-computed-heading-level: To get an element's computed heading level, given an element _element_:
+
+  operation GetAnElementsComputedHeadingLevel(element)
+    let level = 0
+    if element.[[local name]] is "h1" then set level = 1
+    if element.[[local name]] is "h2" then set level = 2
+    if element.[[local name]] is "h3" then set level = 3
+    if element.[[local name]] is "h4" then set level = 4
+    if element.[[local name]] is "h5" then set level = 5
+    if element.[[local name]] is "h6" then set level = 6
+    assert level is not 0
+    set level = level + GetAnElementsComputedHeadingOffset(element)
+    if level > 9 then return 9
+    return level
+
+clause get-an-element's-computed-heading-offset: To get an element's computed heading offset, given an element _element_, perform the following steps. They return a non-negative integer.
+
+  operation GetAnElementsComputedHeadingOffset(element)
+    let offset = 0
+    let inclusiveAncestor = element
+    while inclusiveAncestor is not null
+      let nextOffset = 0
+      if inclusiveAncestor is an Object with slot [[HTMLElement]] and AttributeValue(inclusiveAncestor, "headingoffset") is not null then let parsed = RulesForParsingNonNegativeIntegers(AttributeValue(inclusiveAncestor, "headingoffset")); if parsed is not ~error~ then set nextOffset = parsed
+      set offset = offset + nextOffset
+      if inclusiveAncestor is an Object with slot [[HTMLElement]] and AttributeValue(inclusiveAncestor, "headingreset") is not null then return offset
+      if inclusiveAncestor.[[parent]] is an Object with slot [[ShadowRoot]] then set inclusiveAncestor = inclusiveAncestor.[[parent]].[[host]]; continue
+      set inclusiveAncestor = ParentElement(inclusiveAncestor)
+    return offset
 
 # Case-sensitivity of selectors (4.18.1). The names of elements and attributes are in Selectors' steps (`MatchesTheLocalName`, `MatchesAnAttributeSelector`).
 

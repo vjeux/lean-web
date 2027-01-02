@@ -582,6 +582,24 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `groups_of_radio_buttons` in `lean/Run/ClicksTest.lean`.
 
+### A timer with a text asks in the call whether the text may become code (HTML §8.7, the timer initialization steps, steps 9.8.1.4 and 9.8.3)
+
+- **The reference**: Trusted Types and the Content Security Policy are asked each time that the timer fires, and nothing says who gets the exception that the first of them throws.
+- **Here** ([trusted-types-of-a-timer](docs/spec-issues/trusted-types-of-a-timer.md)): both are asked before a timer is set, so `setTimeout()` throws a *TypeError* itself, or returns 0 where the policy forbids it. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: read as written, nobody is there to catch the exception, and the default policy of a page is called for each round of `setInterval()`.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, ask in the call.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; the page “a timer with a text” in `tests/pages/elements.txt`.
+
+### A field for addresses takes each that parses (HTML §4.10.5.1.4, the constraint validation of the URL state)
+
+- **The reference**: a value that is no valid absolute URL is a type mismatch.
+- **Here** ([type-mismatch-of-an-address](docs/spec-issues/type-mismatch-of-an-address.md)): one that the URL parser refuses is. `IsSufferingFromATypeMismatch` in `spec-data/html/2026-07/form-states.notation` says so, in every profile.
+- **Why**: a page that takes `http://a/ b` or `http:a` today would refuse its form.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027, take both, and agree about 33 of 34 values.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: the page “addresses that a field takes” in `tests/pages/elements.txt`.
+
 ### A document of HTML without a body has no active element (HTML §6.6.6, the `activeElement` getter steps, step 6)
 
 - **The reference**: without a body, `document.activeElement` is the root of the document while nothing has the focus.

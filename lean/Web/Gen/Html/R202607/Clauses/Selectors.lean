@@ -876,7 +876,7 @@ def «MatchesHeadingOfLevel» : Alg :=
               .is (.call n%"MatchesHeading" [.var n%"element"]) (.lit (.bool true)),
               .is
                 (.call n%"IsAnItemOf"
-                  [.call n%"TheHeadingLevelOf" [.var n%"element"], .var n%"levels"])
+                  [.call n%"GetAnElementsComputedHeadingLevel" [.var n%"element"], .var n%"levels"])
                 (.lit (.bool true))]) [.return_ 0x0100 (.lit (.bool true))] [],
         .return_ 0x02 (.lit (.bool false))] }
 
@@ -1024,21 +1024,81 @@ def «IsTheVolumeLocked» : Alg :=
     quantities := true,
     body := .steps [.return_ 0x01 (.lit (.bool false))] }
 
-def «TheHeadingLevelOf» : Alg :=
-  { id := n%"TheHeadingLevelOf",
-    clause := n%"heading-level",
+def «GetAnElementsComputedHeadingLevel» : Alg :=
+  { id := n%"GetAnElementsComputedHeadingLevel",
+    clause := n%"get-an-element's-computed-heading-level",
     params := [{ name := n%"element" }],
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"level" (.call n%"TheRange" [.lit (.math 1 1), .lit (.math 6 1)])
+        .let_ 0x01 n%"level" (.lit (.math 0 1)),
+        .if_ 0x02 (.is (.field (.var n%"element") n%"local name") (.lit (.string u%"h1")))
+          [.set 0x0200 (.var n%"level") (.lit (.math 1 1))] [],
+        .if_ 0x03 (.is (.field (.var n%"element") n%"local name") (.lit (.string u%"h2")))
+          [.set 0x0300 (.var n%"level") (.lit (.math 2 1))] [],
+        .if_ 0x04 (.is (.field (.var n%"element") n%"local name") (.lit (.string u%"h3")))
+          [.set 0x0400 (.var n%"level") (.lit (.math 3 1))] [],
+        .if_ 0x05 (.is (.field (.var n%"element") n%"local name") (.lit (.string u%"h4")))
+          [.set 0x0500 (.var n%"level") (.lit (.math 4 1))] [],
+        .if_ 0x06 (.is (.field (.var n%"element") n%"local name") (.lit (.string u%"h5")))
+          [.set 0x0600 (.var n%"level") (.lit (.math 5 1))] [],
+        .if_ 0x07 (.is (.field (.var n%"element") n%"local name") (.lit (.string u%"h6")))
+          [.set 0x0700 (.var n%"level") (.lit (.math 6 1))] [],
+        .assert 0x08 (.not (.is (.var n%"level") (.lit (.math 0 1)))),
+        .set 0x09 (.var n%"level")
+          (.prim .add
+            [.var n%"level", .call n%"GetAnElementsComputedHeadingOffset" [.var n%"element"]]),
+        .if_ 0x0A (.compare .gt (.var n%"level") (.lit (.math 9 1)))
+          [.return_ 0x0A00 (.lit (.math 9 1))] [],
+        .return_ 0x0B (.var n%"level")] }
+
+def «GetAnElementsComputedHeadingOffset» : Alg :=
+  { id := n%"GetAnElementsComputedHeadingOffset",
+    clause := n%"get-an-element's-computed-heading-offset",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"offset" (.lit (.math 0 1)),
+        .let_ 0x02 n%"inclusiveAncestor" (.var n%"element"),
+        .while_ 0x03 (.not (.is (.var n%"inclusiveAncestor") (.lit .null)))
           [
-            .if_ 0x0101
-              (.is (.field (.var n%"element") n%"local name")
-                (.prim .stringConcat
-                  [.lit (.string u%"h"), .prim .radixString [.var n%"level", .lit (.math 10 1)]]))
-              [.return_ 0x010100 (.var n%"level")] []],
-        .return_ 0x02 (.lit (.math 0 1))] }
+            .let_ 0x0301 n%"nextOffset" (.lit (.math 0 1)),
+            .if_ 0x0302
+              (.and
+                [
+                  .isA (.var n%"inclusiveAncestor") (.withSlot n%"HTMLElement"),
+                  .not
+                    (.is
+                      (.call n%"AttributeValue"
+                        [.var n%"inclusiveAncestor", .lit (.string u%"headingoffset")]) (.lit .null))])
+              [
+                .let_ 0x030200 n%"parsed"
+                  (.call n%"RulesForParsingNonNegativeIntegers"
+                    [
+                      .call n%"AttributeValue"
+                        [.var n%"inclusiveAncestor", .lit (.string u%"headingoffset")]]),
+                .if_ 0x030200 (.not (.is (.var n%"parsed") (.lit (.enum n%"error"))))
+                  [.set 0x03020000 (.var n%"nextOffset") (.var n%"parsed")] []] [],
+            .set 0x0303 (.var n%"offset") (.prim .add [.var n%"offset", .var n%"nextOffset"]),
+            .if_ 0x0304
+              (.and
+                [
+                  .isA (.var n%"inclusiveAncestor") (.withSlot n%"HTMLElement"),
+                  .not
+                    (.is
+                      (.call n%"AttributeValue"
+                        [.var n%"inclusiveAncestor", .lit (.string u%"headingreset")]) (.lit .null))])
+              [.return_ 0x030400 (.var n%"offset")] [],
+            .if_ 0x0305
+              (.isA (.field (.var n%"inclusiveAncestor") n%"parent") (.withSlot n%"ShadowRoot"))
+              [
+                .set 0x030500 (.var n%"inclusiveAncestor")
+                  (.field (.field (.var n%"inclusiveAncestor") n%"parent") n%"host"),
+                .continue_ 0x030500] [],
+            .set 0x0306 (.var n%"inclusiveAncestor")
+              (.call n%"ParentElement" [.var n%"inclusiveAncestor"])],
+        .return_ 0x04 (.var n%"offset")] }
 
 set_option maxRecDepth 100000 in
 def «IsAnAttributeWithAValueWithoutCase» : Alg :=

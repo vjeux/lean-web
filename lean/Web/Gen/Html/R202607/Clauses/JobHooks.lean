@@ -174,6 +174,46 @@ def «HostEnqueueFinalizationRegistryCleanupJob» : Alg :=
                   .return_ 0x0206 (.lit (.enum n%"unused"))]]),
         .return_ 0x03 (.lit (.enum n%"unused"))] }
 
+def «HostEnsureCanCompileStrings» : Alg :=
+  { id := n%"HostEnsureCanCompileStrings",
+    clause := n%"hostensurecancompilestrings(realm,-parameterstrings,-bodystring,-codestring,-compilationtype,-parameterargs,-bodyarg):implementation-defined",
+    params := [
+      { name := n%"realm" },
+      { name := n%"parameterStrings" },
+      { name := n%"bodyString" },
+      { name := n%"codeString" },
+      { name := n%"compilationType" },
+      { name := n%"parameterArgs" },
+      { name := n%"bodyArg" }],
+    returns := .either [.completion .normal (.record n%"unused"), .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .perform 0x01
+          (.returnIfAbrupt
+            (.call n%"EnsureCSPDoesNotBlockStringCompilation"
+              [
+                .var n%"realm",
+                .var n%"parameterStrings",
+                .var n%"bodyString",
+                .var n%"codeString",
+                .var n%"compilationType",
+                .var n%"parameterArgs",
+                .var n%"bodyArg"])),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «HostGetCodeForEval» : Alg :=
+  { id := n%"HostGetCodeForEval",
+    clause := n%"hostgetcodeforeval(argument):implementation-defined",
+    params := [{ name := n%"argument" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"argument") (.withSlot n%"TrustedScript"))
+          [.return_ 0x0100 (.field (.var n%"argument") n%"data")] [],
+        .return_ 0x02 (.lit (.enum n%"no-code"))] }
+
 def «HostEnqueueGenericJob» : Alg :=
   { id := n%"HostEnqueueGenericJob",
     clause := n%"hostenqueuegenericjob:implementation-defined",

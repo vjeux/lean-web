@@ -64,6 +64,19 @@ clause hostenqueuefinalizationregistrycleanupjob:concept-task: Cleanup actions d
       perform CleanUpAfterRunningScript(entry)
       if result is a throw then perform ReportAnException(result.[[Value]], global)
 
+# Code that is made of strings (§8.1.6.2, §8.1.6.3).
+
+clause hostensurecancompilestrings(realm,-parameterstrings,-bodystring,-codestring,-compilationtype,-parameterargs,-bodyarg):implementation-defined: JavaScript contains an implementation-defined HostEnsureCanCompileStrings abstract operation, redefined by the Dynamic Code Brand Checks proposal. User agents must use the following implementation:
+
+  definition HostEnsureCanCompileStrings(realm, parameterStrings, bodyString, codeString, compilationType, parameterArgs, bodyArg): normal(unused) | throw
+    perform ? EnsureCSPDoesNotBlockStringCompilation(realm, parameterStrings, bodyString, codeString, compilationType, parameterArgs, bodyArg)
+
+clause hostgetcodeforeval(argument):implementation-defined: The Dynamic Code Brand Checks proposal contains an implementation-defined HostGetCodeForEval(_argument_) abstract operation. User agents must use the following implementation:
+
+  definition HostGetCodeForEval(argument)
+    if argument is an Object with slot [[TrustedScript]] then return argument.[[data]]
+    return ~no-code~
+
 clause hostenqueuegenericjob:implementation-defined: JavaScript contains an implementation-defined HostEnqueueGenericJob(_job_, _realm_) abstract operation to perform generic jobs in a particular realm (e.g., resolve promises resulting from `Atomics.waitAsync`). User agents must use the following implementation:
 
   definition HostEnqueueGenericJob(job, realm)

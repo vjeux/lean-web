@@ -7048,14 +7048,25 @@ def «InBodyInsertionMode» : Alg :=
                                                       n%"frameset-ok flag")
                                                     (.lit (.string u%"not ok"))) [.note 0x0A0100]
                                                   [
-                                                    .perform 0x0A0101
-                                                      (.call n%"Remove"
-                                                        [
-                                                          .call n%"ItemAt"
+                                                    .if_ 0x0A0101
+                                                      (.not
+                                                        (.is
+                                                          (.field
+                                                            (.call n%"ItemAt"
+                                                              [
+                                                                .field (.call n%"TheParser" [])
+                                                                  n%"stack of open elements",
+                                                                .lit (.math 1 1)]) n%"parent")
+                                                          (.lit .null)))
+                                                      [
+                                                        .perform 0x0A010100
+                                                          (.call n%"Remove"
                                                             [
-                                                              .field (.call n%"TheParser" [])
-                                                                n%"stack of open elements",
-                                                              .lit (.math 1 1)]]),
+                                                              .call n%"ItemAt"
+                                                                [
+                                                                  .field (.call n%"TheParser" [])
+                                                                    n%"stack of open elements",
+                                                                  .lit (.math 1 1)]])] [],
                                                     .perform 0x0A0102
                                                       (.call n%"PopAllNodesDownTo"
                                                         [.lit (.math 1 1)]),

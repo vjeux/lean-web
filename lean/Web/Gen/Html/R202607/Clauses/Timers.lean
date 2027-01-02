@@ -339,6 +339,45 @@ def «TimerInitializationSteps» : Alg :=
         .let_ 0x06 n%"realm" (.field (.var n%"global") n%"Realm"),
         .let_ 0x07 n%"initiatingScript" (.call n%"TheActiveScript" []),
         .let_ 0x08 n%"uniqueHandle" (.record n%"Record" [n%"value"] [.lit .null]),
+        .if_ 0x08
+          (.and
+            [
+              .not (.isA (.field (.var n%"handler") n%"value") (.kind .record)),
+              .not (.isPresent (.var n%"previousId"))])
+          [
+            .if_ 0x0801 (.isA (.var n%"global") (.withSlot n%"Window"))
+              [.let_ 0x080100 n%"sink" (.lit (.string u%"Window "))]
+              [.let_ 0x080100 n%"sink" (.lit (.string u%"WorkerGlobalScope "))],
+            .if_ 0x0802 (.is (.var n%"repeat") (.lit (.bool true)))
+              [
+                .set 0x080200 (.var n%"sink")
+                  (.prim .stringConcat [.var n%"sink", .lit (.string u%"setInterval")])]
+              [
+                .set 0x080200 (.var n%"sink")
+                  (.prim .stringConcat [.var n%"sink", .lit (.string u%"setTimeout")])],
+            .set 0x0803 (.field (.var n%"handler") n%"value")
+              (.returnIfAbrupt
+                (.call n%"GetTrustedTypeCompliantString"
+                  [
+                    .lit (.string u%"TrustedScript"),
+                    .var n%"global",
+                    .field (.var n%"handler") n%"value",
+                    .var n%"sink",
+                    .lit (.string u%"script")])),
+            .let_ 0x0804 n%"allowed"
+              (.call n%"Completion"
+                [
+                  .call n%"EnsureCSPDoesNotBlockStringCompilation"
+                    [
+                      .var n%"realm",
+                      .list [],
+                      .field (.var n%"handler") n%"value",
+                      .field (.var n%"handler") n%"value",
+                      .lit (.enum n%"timer"),
+                      .list [],
+                      .field (.var n%"handler") n%"value"]]),
+            .if_ 0x0804 (.isA (.var n%"allowed") (.completion .throw_ .any))
+              [.return_ 0x080400 (.lit (.math 0 1))] []] [],
         .let_ 0x09 n%"task"
           (.closure false []
             [
@@ -348,7 +387,6 @@ def «TimerInitializationSteps» : Alg :=
               n%"id",
               n%"initiatingScript",
               n%"previousId",
-              n%"realm",
               n%"repeat",
               n%"thisArg",
               n%"timeout",
@@ -400,44 +438,9 @@ def «TimerInitializationSteps» : Alg :=
                       .let_ 0x09080103 n%"sink"
                         (.prim .stringConcat
                           [.var n%"globalName", .lit (.string u%" "), .var n%"methodName"]),
-                      .let_ 0x09080104 n%"compliant"
-                        (.call n%"Completion"
-                          [
-                            .call n%"GetTrustedTypeCompliantString"
-                              [
-                                .lit (.string u%"TrustedScript"),
-                                .var n%"global",
-                                .field (.var n%"handler") n%"value",
-                                .var n%"sink",
-                                .lit (.string u%"script")]]),
-                      .if_ 0x09080104 (.isA (.var n%"compliant") (.completion .throw_ .any))
-                        [
-                          .perform 0x0908010400
-                            (.call n%"ReportAnException"
-                              [.field (.var n%"compliant") n%"Value", .var n%"global"]),
-                          .return_ 0x0908010400 (.lit (.enum n%"unused"))]
-                        [
-                          .set 0x0908010400 (.field (.var n%"handler") n%"value")
-                            (.field (.var n%"compliant") n%"Value")]] [],
+                      .note 0x09080104] [],
                   .assert 0x090802 (.isA (.field (.var n%"handler") n%"value") .string),
-                  .let_ 0x090803 n%"allowed"
-                    (.call n%"Completion"
-                      [
-                        .call n%"EnsureCSPDoesNotBlockStringCompilation"
-                          [
-                            .var n%"realm",
-                            .list [],
-                            .field (.var n%"handler") n%"value",
-                            .field (.var n%"handler") n%"value",
-                            .lit (.enum n%"timer"),
-                            .list [],
-                            .field (.var n%"handler") n%"value"]]),
-                  .if_ 0x090803 (.isA (.var n%"allowed") (.completion .throw_ .any))
-                    [
-                      .perform 0x09080300
-                        (.call n%"ReportAnException"
-                          [.field (.var n%"allowed") n%"Value", .var n%"global"]),
-                      .return_ 0x09080300 (.lit (.enum n%"unused"))] [],
+                  .note 0x090803,
                   .let_ 0x090804 n%"fetchOptions" (.call n%"TheDefaultScriptFetchOptions" []),
                   .let_ 0x090805 n%"baseURL"
                     (.apply (.field (.var n%"settingsObject") n%"API base URL") []),

@@ -271,7 +271,7 @@ helper list-of-active-formatting-elements: “remove that element from the list 
   operation RemoveTheFormattingElement(element)
     #remove(element, TheParser().[[list of active formatting elements]])
 
-helper stack-of-open-elements: “remove _formattingElement_ from the stack of open elements”
+helper stack-of-open-elements: “remove _formattingElement_ from the stack of open elements”. “When the current node is removed from the stack of open elements, process internal resource links” (§13.2.4.2) is done for any: doing it again changes nothing
 
   operation RemoveFromTheStack(element)
     let stack = TheParser().[[stack of open elements]]

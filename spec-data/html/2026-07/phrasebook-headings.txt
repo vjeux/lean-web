@@ -1,0 +1,26 @@
+# The level of a heading (§4.3.11.1), and the code that `eval` gets (§8.1.6.3).
+
+
+[line]
+return ~no-code~
+  Otherwise, return no-code.
+if element.[[local name]] is "h1" then set level = 1
+  If _element_'s local name is `h1`, then set _level_ to 1.
+if element.[[local name]] is "h2" then set level = 2
+  If _element_'s local name is `h2`, then set _level_ to 2.
+if element.[[local name]] is "h3" then set level = 3
+  If _element_'s local name is `h3`, then set _level_ to 3.
+if element.[[local name]] is "h4" then set level = 4
+  If _element_'s local name is `h4`, then set _level_ to 4.
+if element.[[local name]] is "h5" then set level = 5
+  If _element_'s local name is `h5`, then set _level_ to 5.
+if element.[[local name]] is "h6" then set level = 6
+  If _element_'s local name is `h6`, then set _level_ to 6.
+if inclusiveAncestor is an Object with slot [[HTMLElement]] and AttributeValue(inclusiveAncestor, "headingoffset") is not null then let parsed = RulesForParsingNonNegativeIntegers(AttributeValue(inclusiveAncestor, "headingoffset")); if parsed is not ~error~ then set nextOffset = parsed
+  If _inclusiveAncestor_ is an HTML element and has a `headingoffset` attribute, then parse its value using the rules for parsing non-negative integers. If the result of parsing the value is not an error, then set _nextOffset_ to that value.
+if inclusiveAncestor is an Object with slot [[HTMLElement]] and AttributeValue(inclusiveAncestor, "headingreset") is not null then return offset
+  If _inclusiveAncestor_ is an HTML element and has a `headingreset` attribute, then return _offset_.
+if inclusiveAncestor.[[parent]] is an Object with slot [[ShadowRoot]] then set inclusiveAncestor = inclusiveAncestor.[[parent]].[[host]]; continue
+  If _inclusiveAncestor_'s parent is a shadow root, then set _inclusiveAncestor_ to that shadow root's host and continue.
+set inclusiveAncestor = ParentElement(inclusiveAncestor)
+  Set _inclusiveAncestor_ to _inclusiveAncestor_'s parent element.

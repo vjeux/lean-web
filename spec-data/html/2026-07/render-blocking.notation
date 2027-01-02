@@ -33,10 +33,11 @@ prose potentially-render-blocking: An element is potentially render-blocking if 
     if TheBlockingTokensSet(element) contains "render" then return true
     return IsImplicitlyPotentiallyRenderBlocking(element)
 
-helper implicitly-potentially-render-blocking: a `script` element that is a classic one and that the parser inserted without `async` or `defer` (§4.12.1), and a `style` element that was created by its node document's parser (§4.2.6)
+helper implicitly-potentially-render-blocking: a `script` element that is a classic one and that the parser inserted without `async` or `defer` (§4.12.1), and a `style` element and a `link` to a style sheet that were created by their node document's parser (§4.2.6, §4.6.8.23)
 
   operation IsImplicitlyPotentiallyRenderBlocking(element)
     if IsAnHTMLElementNamed(element, "style") is true then return WasCreatedByTheParserOf(element, element.[[node document]])
+    if IsAnHTMLElementNamed(element, "link") is true and HasTheKeyword(AttributeValue(element, "rel"), "stylesheet") is true then return WasCreatedByTheParserOf(element, element.[[node document]])
     if IsAnHTMLElementNamed(element, "script") is false then return false
     if element.[[type]] is "classic" and element.[[parser document]] is not null and HasContentAttribute(element, "async") is false and HasContentAttribute(element, "defer") is false then return true
     return false
@@ -132,7 +133,7 @@ prose contributes-a-script-blocking-style-sheet: An element _el_ in the context 
 
   operation ContributesAScriptBlockingStyleSheet(element)
     if WasCreatedByTheParserOf(element, element.[[node document]]) is false then return false
-    if IsAnHTMLElementNamed(element, "style") is false then return false
+    if IsAnHTMLElementNamed(element, "style") is false and (IsAnHTMLElementNamed(element, "link") is false or HasTheKeyword(AttributeValue(element, "rel"), "stylesheet") is false) then return false
     if MatchesTheEnvironment(AttributeValue(element, "media")) is false then return false
     if Root(element) is element.[[node document]] then return true
     return false

@@ -390,7 +390,7 @@ note "It is said of the step before."
   If it is not, add the attribute and its corresponding value to that element.
 if #listLength(TheParser().[[stack of open elements]]) is 1 or IsAnHTMLElementNamed(TheParser().[[stack of open elements]][1], "body") is false or HasAnElementOnTheStack(« "template" ») is true then note "nothing" else set TheParser().[[frameset-ok flag]] = "not ok"; perform AddTheAttributesThatAreNotThere(TheParser().[[token]], TheParser().[[stack of open elements]][1])
   Parse error. If the stack of open elements has only one node on it, or if the second element on the stack of open elements is not a `body` element, or if there is a `template` element on the stack of open elements, then ignore the token. (fragment case or there is a `template` element on the stack) Otherwise, set the frameset-ok flag to *"not ok"*; then, for each attribute on the token, check to see if the attribute is already present on the `body` element (the second element) on the stack of open elements, and if it is not, add the attribute and its corresponding value to that element.
-perform Remove(TheParser().[[stack of open elements]][1])
+if TheParser().[[stack of open elements]][1].[[parent]] is not null then perform Remove(TheParser().[[stack of open elements]][1])
   Remove the second element on the stack of open elements from its parent node, if it has one.
 perform PopAllNodesDownTo(1)
   Pop all the nodes from the bottom of the stack of open elements, from the current node up to, but not including, the root `html` element.

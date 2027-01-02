@@ -111,17 +111,18 @@ helper the-template-element:concept-node-clone-ext: the cloning steps of `templa
     if IsAnHTMLElementNamed(node, "template") is true then perform ? CloningStepsForTemplateElements(node, copy, subtree)
     if IsAnHTMLElementNamed(node, "input") is true then
       set copy.[[value]] = node.[[value]]; set copy.[[dirty value flag]] = node.[[dirty value flag]]
-      set copy.[[checkedness]] = node.[[checkedness]]; set copy.[[dirty checkedness flag]] = node.[[dirty checkedness flag]]
+      set copy.[[checkedness]] = node.[[checkedness]]; set copy.[[dirty checkedness flag]] = node.[[dirty checkedness flag]]; set copy.[[indeterminateness]] = node.[[indeterminateness]]
     if IsAnHTMLElementNamed(node, "textarea") is true then
       set copy.[[raw value]] = node.[[raw value]]; set copy.[[dirty value flag]] = node.[[dirty value flag]]
     if IsAnHTMLElementNamed(node, "script") is true then set copy.[[already started]] = node.[[already started]]
 
-helper dom-trees:concept-node-insert-ext: “that is not on the stack of open elements of an HTML parser”
+helper dom-trees:concept-node-insert-ext: “that is not on the stack of open elements of an HTML parser”: of one that is at work, also for a fragment, or of the document's, which may wait for more of its text
 
   operation IsOnAStackOfOpenElements(node)
     for each parser in #agentRecord().[[running parsers]]
       if parser.[[stack of open elements]] contains node then return true
-    return false
+    let own = node.[[node document]].[[parser]]
+    if own is an HTML parser and own.[[stack of open elements]] contains node then return true else return false
 
 # The steps of single elements.
 

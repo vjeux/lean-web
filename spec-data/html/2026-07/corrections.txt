@@ -901,3 +901,30 @@ correction canvas-transfer-without-pixels
   becomes
     if HasNoPixels(TheBitmapOf(thisObject)) is true then return ThrowCompletion(NewDOMException("UnknownError"))
     let image = NewImageBitmapWithTheDataOf(TheBitmapOf(thisObject))
+
+# Whether a text may become code is asked in the call, and not when the timer fires.
+correction trusted-types-of-a-timer
+  in timer-initialisation-steps TimerInitializationSteps
+  step 8
+    let uniqueHandle = null
+  becomes
+    let uniqueHandle = null
+    if handler is not a Record and previousId is not present then
+      if global is an Object with slot [[Window]] then let sink = "Window " else let sink = "WorkerGlobalScope "
+      if repeat is true then set sink = #stringConcat(sink, "setInterval") else set sink = #stringConcat(sink, "setTimeout")
+      set handler = ? GetTrustedTypeCompliantString("TrustedScript", global, handler, sink, "script")
+      let allowed = Completion(EnsureCSPDoesNotBlockStringCompilation(realm, « », handler, handler, ~timer~, « », handler)); if allowed is a throw then return 0
+
+correction trusted-types-of-a-timer
+  in timer-initialisation-steps TimerInitializationSteps
+  step 9.8.1.4
+    let compliant = Completion(GetTrustedTypeCompliantString("TrustedScript", global, handler, sink, "script")); if compliant is a throw then perform ReportAnException(compliant.[[Value]], global); return ~unused~ else set handler = compliant.[[Value]]
+  becomes
+    note "asked in the call already"
+
+correction trusted-types-of-a-timer
+  in timer-initialisation-steps TimerInitializationSteps
+  step 9.8.3
+    let allowed = Completion(EnsureCSPDoesNotBlockStringCompilation(realm, « », handler, handler, ~timer~, « », handler)); if allowed is a throw then perform ReportAnException(allowed.[[Value]], global); return ~unused~
+  becomes
+    note "asked in the call already"

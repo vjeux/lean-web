@@ -154,9 +154,26 @@ def what_a_listener_gives (R : Ready) : Bool := notes R "
   const e = make('div', html), one = make('label', e), c = make('input', one, { type: 'checkbox' }), two = make('label', e), f = make('input', two, { type: 'checkbox' }), b = make('b', one); b.onclick = () => two.append(b); b.click(); note(c.checked, f.checked); b.onclick = () => b.remove(); b.click(); note(c.checked, f.checked); e.remove();"
   "in false, label, input, true, in false, label, input, true, false, in false, label, input, true, false, summary, true false, true false, true true"
 
+/-- spec 020 FR1, spec 002 FR7 (HTML §4.10.5, the cloning steps of `input`): a clone is checked and indeterminate as its original, also one further down or in a fragment. -/
+def clones_of_checkboxes (R : Ready) : Bool := notes R "
+  const i = Object.assign(document.createElement('input'), { type: 'checkbox', indeterminate: true, checked: true }), d = document.createElement('div'); d.append(i);
+  for (const c of [i.cloneNode(), d.cloneNode(true).firstChild, document.importNode(d, true).firstChild, i.cloneNode().cloneNode()]) note(c.indeterminate, c.checked, c.defaultChecked);
+  i.indeterminate = false; note(i.cloneNode().indeterminate);"
+  "true true false, true true false, true true false, true true false, false"
+
+/-- spec 020 FR1, spec 002 FR7 (HTML §4.3.11.1, §4.16.3): the level of a heading is that of its name and what each `headingoffset` around it and on it adds, up to the nearest `headingreset` and to 9; a value that is no number adds
+nothing. Firefox notes the same; WebKit counts the two attributes only in a document, and Chromium has no `:heading`. -/
+def levels_of_headings (R : Ready) : Bool := notes R "
+  const level = (html) => { const d = document.createElement('div'); d.innerHTML = html; const h = d.querySelector('h1, h2, h4'); return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((i) => h.matches(`:heading(${i})`)).join(); };
+  note(...['<h2>', '<div headingoffset=1><h2>', '<h2 headingoffset=2>', '<div headingoffset=1><div headingoffset=2><h1>', '<div headingoffset=8><h4>', '<div headingoffset=99><h1>'].map(level));
+  note(...['<div headingoffset=3><div headingreset><h1>', '<div headingoffset=3><div headingreset headingoffset=1><h1>', '<div headingoffset=x><h1>', '<div headingoffset=-1><h2>'].map(level));
+  const host = document.createElement('div'), root = host.attachShadow({ mode: 'open' }); host.setAttribute('headingoffset', '2'); root.innerHTML = '<h1>'; note(root.firstChild.matches(':heading(3)'));"
+  "2 3 4 4 9 9, 1 2 1 2, true"
+
 /-- The tests, by the names by which the program is asked for them. -/
 def all : List (String × (Ready → Bool)) :=
-  [("events_of_a_user_interface_can_be_made", events_of_a_user_interface_can_be_made), ("events_are_initialized_again", events_are_initialized_again), ("modifiers_of_an_event", modifiers_of_an_event),
+  [("clones_of_checkboxes", clones_of_checkboxes), ("levels_of_headings", levels_of_headings),
+    ("events_of_a_user_interface_can_be_made", events_of_a_user_interface_can_be_made), ("events_are_initialized_again", events_are_initialized_again), ("modifiers_of_an_event", modifiers_of_an_event),
     ("tilts_and_angles", tilts_and_angles), ("a_click_by_a_program", a_click_by_a_program), ("clicks_on_checkboxes", clicks_on_checkboxes), ("groups_of_radio_buttons", groups_of_radio_buttons),
     ("labels_and_their_controls", labels_and_their_controls), ("details_open_and_close", details_open_and_close), ("handlers_without_a_window", handlers_without_a_window),
     ("an_event_tells_of_an_activation", an_event_tells_of_an_activation), ("clicks_of_other_buttons", clicks_of_other_buttons), ("what_a_listener_takes_away", what_a_listener_takes_away),
