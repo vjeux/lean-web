@@ -2,7 +2,7 @@
 #
 # What an example gives was worked out by hand from the sentence. Those above the line `asked before` were in the history before any program ran on them (spec 006 DEC-27).
 #
-#   for      the sentences that it is about, for each page; it is run with the characters of each of these pages
+#   for      the sentences that it is about, for each page; it is run with the characters of each of these pages. One of another page has its whole address
 #   glyphs   each glyph with its character, `-` for none, and its width; `mark` behind it says so in GDEF. Each draws a square from (0, 0) to (50, 50); an em has 1000 units
 #   rule     the table, the script with its language behind a `/`, the feature, and what is done. The lookups stand in the font in this order
 #   text     its characters, and what else is asked: `lang`, `size` in pixels (1000 where nothing is said), a feature with its value
@@ -210,6 +210,104 @@ rule GPOS own mkmk attach-mark n 0 0 m 0 100
 text x m n
 gives width 500 box 0 0 350 550
 
+# What follows came on Jan 2 2027, 06:55 Paris, when the browsers had been seen to do otherwise than the three pages in some places, to tell more closely what they do there.
+
+example ccmp-behind-a-feature-that-somebody-asks-for
+for standard character-composition-and-decomposition/3
+for lao character-composition-and-decomposition/3
+for thaana features_ae#tag-ccmp/6,16
+glyphs x:500 d:-:200 e:-:400
+rule GSUB own dlig single x>d
+rule GSUB own ccmp single x>e
+text x dlig=1
+gives width 400
+
+example ccmp-turned-off
+for lao features/7
+glyphs x:500 c:-:100
+rule GSUB own ccmp single x>c
+text x ccmp=0
+gives width 100
+
+# Each of the seven marks of class `ABOVE1` on a letter, and behind it Sara Am, whose ring is of the same class: a circle, and on that the whole letter. The ligatures tell in which order the marks stand.
+example sara-am-behind-each-mark-of-the-first-level
+for lao invalid-combining-marks/14,17
+glyphs 0E81:500 0EB3:400 0ECD:0 0EB2:300 0EB1:0 0EB4:0 0EB5:0 0EB6:0 0EB7:0 0EBB:0 25CC:70 h:-:7 i:-:11
+rule GSUB own ccmp ligature 0ECD+0EB1+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0EB4+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0EB5+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0EB6+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0EB7+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0EBB+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0ECD+0EB2>h
+rule GSUB own ccmp ligature 0EB1+0ECD+0EB2>i
+rule GSUB own ccmp ligature 0EB4+0ECD+0EB2>i
+rule GSUB own ccmp ligature 0EB5+0ECD+0EB2>i
+rule GSUB own ccmp ligature 0EB6+0ECD+0EB2>i
+rule GSUB own ccmp ligature 0EB7+0ECD+0EB2>i
+rule GSUB own ccmp ligature 0EBB+0ECD+0EB2>i
+text 0E81 0EB1 0EB3 0E81 0EB4 0EB3 0E81 0EB5 0EB3 0E81 0EB6 0EB3 0E81 0EB7 0EB3 0E81 0EBB 0EB3 0E81 0ECD 0EB3
+gives width 6790
+
+# The five of class `ABOVE2`: the ring goes between the letter and the mark.
+example sara-am-behind-each-mark-of-the-second-level
+for lao analyze-characters/7
+glyphs 0E81:500 0EB3:400 0ECD:0 0EB2:300 0EC8:0 0EC9:0 0ECA:0 0ECB:0 0ECC:0 25CC:70 h:-:7 i:-:11
+rule GSUB own ccmp ligature 0ECD+0EC8+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0EC9+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0ECA+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0ECB+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0ECC+0EB2>h
+rule GSUB own ccmp ligature 0EC8+0ECD+0EB2>i
+rule GSUB own ccmp ligature 0EC9+0ECD+0EB2>i
+rule GSUB own ccmp ligature 0ECA+0ECD+0EB2>i
+rule GSUB own ccmp ligature 0ECB+0ECD+0EB2>i
+rule GSUB own ccmp ligature 0ECC+0ECD+0EB2>i
+text 0E81 0EC8 0EB3 0E81 0EC9 0EB3 0E81 0ECA 0EB3 0E81 0ECB 0EB3 0E81 0ECC 0EB3
+gives width 2535
+
+# The three marks below a letter: no mark is above it, so the letter stays whole for `ccmp`.
+example sara-am-behind-each-mark-below
+for lao analyze-characters/5
+glyphs 0E81:500 0EB3:400 0ECD:0 0EB2:300 0EB8:0 0EB9:0 0EBC:0 25CC:70 h:-:7 i:-:11
+rule GSUB own ccmp ligature 0ECD+0EB8+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0EB9+0EB2>h
+rule GSUB own ccmp ligature 0ECD+0EBC+0EB2>h
+rule GSUB own ccmp ligature 0EB8+0ECD+0EB2>i
+rule GSUB own ccmp ligature 0EB9+0ECD+0EB2>i
+rule GSUB own ccmp ligature 0EBC+0ECD+0EB2>i
+text 0E81 0EB8 0EB3 0E81 0EB9 0EB3 0E81 0EBC 0EB3
+gives width 2700
+
+# A letter with a vowel and a tone mark above it, and the ring as the second mark of the vowel's class.
+example sara-am-behind-a-vowel-and-a-tone-mark
+for lao invalid-combining-marks/14,17
+glyphs 0E81:500 0EB3:400 0ECD:0 0EB2:300 0EB4:0 0EC8:0 25CC:70 h:-:7 i:-:11 j:-:13
+rule GSUB own ccmp ligature 0ECD+0EB4+0EC8+0EB2>h
+rule GSUB own ccmp ligature 0EB4+0ECD+0EC8+0EB2>i
+rule GSUB own ccmp ligature 0EB4+0EC8+0ECD+0EB2>j
+text 0E81 0EB4 0EC8 0EB3
+gives width 970
+
+example sara-am-at-the-start
+for lao invalid-combining-marks/1,2
+glyphs 0E81:500 0EB3:400 0ECD:0 0EB2:300 25CC:70
+text 0EB3
+gives width 470
+
+# The font has neither the ring nor the letter behind it, each of which is the glyph for missing characters then, 1000 wide.
+example sara-am-behind-a-tone-mark-without-glyphs-for-its-parts
+for lao analyze-characters/7 invalid-combining-marks/16
+glyphs 0E81:500 0EB3:400 0EC8:0
+text 0E81 0EC8 0EB3
+gives width 2500
+
+example sara-am-on-a-letter-without-glyphs-for-its-parts
+for lao analyze-characters/5
+glyphs 0E81:500 0EB3:400
+text 0E81 0EB3
+gives width 900
+
 # No example: `script-standard#shaping-with-otls/9` lets a client choose more features, and says nothing of what comes then. That kerning can also go "in vertical direction" (`kerning/4`) has none
 # either: the page of the feature says that it "is not intended for use in vertical text layout" (`features_ko#tag-kern/7`).
 
@@ -273,6 +371,15 @@ gives width 800
 example ccmp-behind-a-ligature
 for standard character-composition-and-decomposition/3
 for lao character-composition-and-decomposition/3
+glyphs x:500 d:-:200 e:-:400
+rule GSUB own liga single x>d
+rule GSUB own ccmp single x>e
+text x
+gives width 400
+
+# The page about Thaana has no feature of `GSUB`; that `ccmp` comes first is on the page of that feature.
+example ccmp-behind-another-feature
+for thaana features_ae#tag-ccmp/6,16
 glyphs x:500 d:-:200 e:-:400
 rule GSUB own liga single x>d
 rule GSUB own ccmp single x>e
