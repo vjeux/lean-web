@@ -1,6 +1,7 @@
 import Intl.Behaviour
 import Intl.Collation.Tailored
 import Intl.Matching
+import Intl.Zones.Compiled
 import Protocol.Batch
 import Run.LocaleData
 import Run.LocalesTest
@@ -24,6 +25,8 @@ JSON for each line of JSON. A request has the `"file"` with the data (`cldr data
   of their names;
 * `chain`, with a `"locale"` of the data: `{"chain"}`, where its data are looked for; `region chain`, with a `"tag"`: the same for what belongs to a region more than to a language;
 * `filter`, with a `"range"` between `<` and `>` and `"tags"`: `{"tags"}`, those that it matches by extended filtering (RFC 4647 §3.3.2);
+* `compiled`, with a `"file"` of a time zone in hexadecimal digits behind an `x` (RFC 9636) and with instants `"at"`: `{"found"}`, for each the offset in seconds, whether it is daylight saving time, and the name, or null where the file says nothing;
+  with `"leap"` in the place of `"at"`, the same instants as the file counts them; and `{"refused"}` for what is no such file;
 * `well-formed`, with a `"tag"`: `{"isWellFormed"}`, whether it is a Unicode locale identifier; `parts`, with a `"tag"`: `{"extensions"}`, what each of them means, a key and an attribute once: `-u-` has `"attributes"` and `"fields"`, `-t-` has
   `"fields"` and, where there is one, a `"source"`, and any other has `"subtags"`;
 * `compare`, with `"strings"` as lists of code points, and with a collator: that of a `"locale"`, whose tag can have keys for a type and for settings, or that of `"rules"` on top of the root. `"settings"` such as `strength 2`, if there are any, hold after those of the rules.
@@ -140,6 +143,12 @@ def collatorOf (I : Intl.Implementation) (root : RootData) (wanted : Wanted) (se
       return own ++ (fields.filter fun (key, _) => Options.isKey key).map fun (key, value) => .key key value
   source.byRules I.grammars.sets root true fun db => return (← rulesOf db) ++ settings.map fun setting => .setting (setting.splitOn " ")
 
+/-- Octets by two hexadecimal digits each. -/
+def octetsOf? : List Char → Option (List Nat)
+  | [] => some []
+  | a :: b :: rest => do return (16 * (← Rules.hexDigit? a.toNat) + (← Rules.hexDigit? b.toNat)) :: (← octetsOf? rest)
+  | _ => none
+
 /-- An extension by its parts. -/
 def partsOf (extension : Intl.Locale.Extension) : Json :=
   let pairs (fields : List (String × String)) : Json := .arr (fields.map fun (key, value) => .arr [.str key, .str value])
@@ -194,6 +203,15 @@ def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
       let wanted := subtagsOf ((range.drop 1).dropEnd 1).toString
       return .obj [("tags", texts ((← textsAt "tags" request).filter fun tag => Intl.Matching.matchesExtended wanted (subtagsOf tag)))]
   | "well-formed" => return .obj [("isWellFormed", .bool (Intl.Locale.isA I.grammars.core n%"unicode_locale_id" (← request.get "tag" Json.str?)))]
+  | "compiled" =>
+    let times (of : String) : Except String (List Int) := do
+      (← request.get of Json.arr?).mapM fun n => n.int?.elim (.error s!"`{of}` has something else than whole numbers") .ok
+    let some octets := octetsOf? ((← request.get "file" Json.str?).toList.drop 1) | .error "the file is not written in hexadecimal digits behind an `x`"
+    match Intl.Zones.Compiled.File.read octets with
+    | none => return .obj [("refused", .str "no file of a time zone")]
+    | some file =>
+      if (request.field? "leap").isSome then return .obj [("found", .arr ((← times "leap").map fun t => .num (file.block.leapTime t)))]
+      else return .obj [("found", .arr ((← times "at").map fun t => (file.at? t).elim .null fun own => .arr [.num own.offset, .num (if own.isDaylight then 1 else 0), .str own.shownName]))]
   | "parts" =>
     let tag ← request.get "tag" Json.str?
     let some id := Intl.Locale.Id.read I.grammars.core tag | .error s!"`{tag}` is no locale"
