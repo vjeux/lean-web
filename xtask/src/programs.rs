@@ -485,7 +485,10 @@ mod tests {
         let of = |name: &str| command.get_envs().find(|(own, _)| *own == name).map(|(_, value)| value);
         assert_eq!(of("CARGO_MANIFEST_DIR"), Some(Some(repo.path("xtask").as_os_str())));
         assert_eq!(of(KEEPER), Some(Some(repo.root.as_os_str())));
-        assert_eq!(of("CARGO_PKG_NAME"), Some(None));
+        // What cargo says to its own programs doesn't reach it, where cargo has started this.
+        if std::env::var_os("CARGO_PKG_NAME").is_some() {
+            assert_eq!(of("CARGO_PKG_NAME"), Some(None));
+        }
         // Several suites of one crate ask for its program at once. It is where those of the checkout are, with what they have made.
         let beside = || beside_its_own(repo, &place.join(TOOLS), "a-tests").unwrap();
         let all: Vec<PathBuf> = std::thread::scope(|scope| {

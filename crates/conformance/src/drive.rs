@@ -1395,9 +1395,9 @@ mod tests {
         for name in &names {
             std::fs::write(suite.join(format!("{name}.js")), "/*---\nflags: [module]\n---*/").unwrap();
         }
-        // How many go at once at the most, and the order in which they start.
-        let run = |demo: &Demo| -> (usize, Vec<String>) {
-            let going = Mutex::new((0, 0, Vec::new()));
+        // How many go at once at the most, and the order in which they start. So many as have room together wait for each other, and not for a clock: where much else is going on their threads begin late.
+        let together = |demo: &Demo, count: usize| -> (usize, Vec<String>) {
+            let (going, begins) = (Mutex::new((0, 0, Vec::new())), std::sync::Condvar::new());
             let answer = |limits: &Limits, request: &Request| {
                 let name = Path::new(&request.test).file_stem().unwrap().to_string_lossy().into_owned();
                 {
@@ -1405,6 +1405,10 @@ mod tests {
                     going.0 += 1;
                     going.1 = going.0.max(going.1);
                     going.2.push(name);
+                    begins.notify_all();
+                    let _ = begins
+                        .wait_timeout_while(going, Duration::from_secs(20), |going| going.1 < count)
+                        .unwrap();
                 }
                 std::thread::sleep(Duration::from_millis(3));
                 going.lock().unwrap().0 -= 1;
@@ -1424,6 +1428,7 @@ mod tests {
             let (_, most, order) = going.into_inner().unwrap();
             (most, order)
         };
+        let run = |demo: &Demo| together(demo, 1);
         let had = |demo: &Demo, megabytes: u64, seconds: &dyn Fn(usize) -> f64| {
             let of = |(i, name): (usize, &String)| Logged {
                 test: format!("a/{name}.js"),
@@ -1452,9 +1457,9 @@ mod tests {
         shares.had.extend([10; 10]);
         assert_eq!(shares.expected(&key("b")), 20);
         had(&demo, 100, &|_| 1.0);
-        assert!((1..=3).contains(&run(&demo).0));
+        assert_eq!(together(&demo, 3).0, 3);
         had(&demo, 10, &|_| 1.0);
-        assert!(run(&demo).0 > 3, "all have room, whatever they may have");
+        assert!(together(&demo, 4).0 > 3, "all have room, whatever they may have");
         // The longest first, and the others in their order.
         demo.options.jobs = 1;
         had(&demo, 10, &|i| {

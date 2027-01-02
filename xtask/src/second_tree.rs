@@ -114,6 +114,7 @@ mod tests {
         let command = cargo(Path::new("/"));
         let removed: Vec<_> =
             command.get_envs().filter(|(_, value)| value.is_none()).map(|(name, _)| name).collect();
-        assert!(removed.contains(&std::ffi::OsStr::new("CARGO_MANIFEST_DIR")), "{removed:?}");
+        let is_said = std::env::var_os("CARGO_MANIFEST_DIR").is_some();
+        assert!(!is_said || removed.contains(&std::ffi::OsStr::new("CARGO_MANIFEST_DIR")), "{removed:?}");
     }
 }
