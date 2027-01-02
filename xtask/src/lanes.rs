@@ -92,6 +92,11 @@ impl Name {
             && !self.but.iter().any(|other| other.is_for(text, subsystem))
     }
 
+    /// Whether it is for a text, whatever its units are of.
+    pub fn is_for_text(&self, text: &str) -> bool {
+        coverage::matches(&self.text, text) && !self.but.iter().any(|other| other.is_for_text(text))
+    }
+
     /// Whether it names one text and not all whose names have a form.
     pub fn is_one(&self) -> bool {
         !self.text.contains('*')

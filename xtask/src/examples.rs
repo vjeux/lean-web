@@ -196,6 +196,11 @@ pub fn is_case(path: &str) -> bool {
     matches!(kind(path), Some(Kind::Case | Kind::Calls))
 }
 
+/// Whether a file has calls of a library that Node has, which are the examples of what nobody but its manual describes.
+pub fn is_of_calls(path: &str) -> bool {
+    kind(path) == Some(Kind::Calls)
+}
+
 /// Whether a file has the examples of a text's sentences, or how they went the first time: `spec-data/<text>/<version>/examples.txt`.
 pub fn is_of_a_text(path: &str) -> bool {
     kind(path) == Some(Kind::OfText) || is_first_runs_of_a_text(path)

@@ -25,7 +25,7 @@ use crate::coverage::{
 };
 use crate::kinds::{self, Did};
 use crate::landed::{Landed, OnMain};
-use crate::lanes::{self, Lanes, Part, Step};
+use crate::lanes::{self, Lane, Lanes, Part, Step};
 use crate::on_main::{self, Put};
 use crate::repo::{self, Repo};
 use crate::tree::Tree;
@@ -1102,6 +1102,17 @@ fn rate(
     );
     out.push_str("| Lane | Written | Held | Now used | Said to ask for nothing | Left out | Looked at | Found by a reader | Open again | Signed for others | Commits |\n|---|---|---|---|---|---|---|---|---|---|---|\n");
     let mut sums = [0; 9];
+    // Of a text that is not on this machine nobody knows here what has become of it, so a row with nothing in it says nothing of its lane.
+    let is_for =
+        |lane: &Lane, text: &str| lane.steps.iter().flat_map(Step::names).any(|name| name.is_for_text(text));
+    let not_counted: Vec<&str> = now.missing.keys().chain(now.given.keys()).map(String::as_str).collect();
+    let mut not_here: BTreeMap<&str, String> = BTreeMap::new();
+    for (name, lane) in lanes.writing() {
+        let texts: Vec<&str> = not_counted.iter().copied().filter(|text| is_for(lane, text)).collect();
+        if !texts.is_empty() {
+            not_here.insert(name, texts.join(", "));
+        }
+    }
     // Who writes texts has a row also when nothing has come of it.
     let writing = lanes.writing().map(|(lane, _)| lane);
     let names: BTreeSet<&str> = of_lane
@@ -1124,11 +1135,14 @@ fn rate(
             [written - held, held, used, marked, left_out, seen, taken + new + found, back, signed(lane)];
         let is_seen = !was_not_seen.contains_key(lane);
         if cells != [0; 9] || lanes.is_writing(lane) || did.contains_key(lane) {
-            let shown = match (lane, is_seen) {
+            let mut shown = match (lane, is_seen) {
                 ("", _) => "nobody's".to_string(),
                 (lane, true) => lane.to_string(),
                 (lane, false) => format!("{lane}, and more than in this time"),
             };
+            if let Some(texts) = not_here.get(lane) {
+                shown += &format!(", without what it did in {texts}");
+            }
             let did = did.get(lane).map_or("none".to_string(), |did| did.show(&|time| ago(clock, time)));
             let _ = writeln!(out, "| {shown} | {} | {did} |", cells.map(grouped).join(" | "));
         }
@@ -1157,6 +1171,9 @@ fn rate(
         out.push_str(
             "\nWhat nothing used then is not known by the rule of now, so both counts go by what nothing uses now, and `Now used` says nothing.\n",
         );
+    }
+    if !not_here.is_empty() {
+        out.push_str("\nWhere a row says `without`, the text is not on this machine, and the row says nothing of it: 0 is no zero there.\n");
     }
     for own in was_not_seen.values() {
         let _ = writeln!(
@@ -2316,6 +2333,12 @@ mod tests {
             "{said}"
         );
         assert!(of(&then, &now, &[], 1200).contains("the nearest count that was kept"));
+        // A text that is not here is in no row, and the row of whose it is says so.
+        let without = Count { missing: [("rfc1".to_string(), None)].into(), ..now.clone() };
+        let said = of(&then, &without, &[], 3600);
+        assert!(said.contains("| net, without what it did in rfc1 | 0 |"), "{said}");
+        assert!(said.contains("0 is no zero there") && said.contains("| media |"), "{said}");
+        assert!(!of(&then, &now, &[], 3600).contains("without what it did"));
         // What a changed program has found in a text that its lane has not touched is nobody's pace, whoever else has touched it.
         let changed = |lane: Option<&str>, branch: &str, text: &str| Worked {
             lane: lane.map(str::to_string),

@@ -48,7 +48,7 @@ impl Kind {
 
     /// Of a commit with this message that changes these files, and adds so many theorems and definitions.
     fn of(message: &str, files: &[String], [theorems, definitions]: [usize; 2]) -> Kind {
-        let is_of_examples = |path: &String| examples::is_of_examples(path);
+        let is_of_examples = |path: &String| examples::is_of_examples(path) || examples::is_of_calls(path);
         let is_a_row = |path: &String| path == examples::DISAGREEMENTS || examples::is_case(path);
         let is_in = |path: &String, directory: &str| layout::inside(path, directory).is_some();
         if !commits::labelled(message, "Repair:").is_empty() {
@@ -211,6 +211,7 @@ mod tests {
             (Kind::Text, "Write GIF", &[lean, "subprojects/images/tests/a.rs"][..], [1, 9]),
             (Kind::Text, "Say what asks for nothing", &["spec-data/dom/2026/marks.txt", "docs/a.md"], [0, 0]),
             (Kind::Examples, "What GIF asks for", &[examples, "specs/064-images/spec.md"], [0, 0]),
+            (Kind::Examples, "Calls", &["crates/node-source/tests/openssl/pem.cc", "docs/node.md"], [0, 0]),
             (Kind::Proof, "Prove it", &[lean], [3, 1]),
             (Kind::Repair, "Right\n\nRepair: a gave 1; GIF89a, 20 says 2", &[lean, "tests/a.rs"], [0, 1]),
             (Kind::Row, "A browser", &["docs/disagreements.md", case], [0, 0]),
