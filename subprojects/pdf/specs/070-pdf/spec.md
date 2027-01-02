@@ -31,7 +31,7 @@ Each text at the version a version set pins (spec 003 FR7, FR12), under its own 
 - **FR1 — Syntax and structure.** The reader MUST parse every construct of ISO 32000-2's clause 7: the lexical conventions and every object type (booleans, numbers with their limits, literal and hexadecimal strings with their escapes, names with `#` escapes, arrays, dictionaries, streams with `Length`, `Filter`, `DecodeParms` and external files, null, indirect objects and references); the file structure (header, body, cross-reference tables, trailer, `startxref`, `%%EOF`); cross-reference streams and object streams; hybrid-reference files; incremental updates with their chains of `Prev`; and linearization with its hint tables, each in every version that readers accept.
 - **FR2 — The document.** The document catalog, the page tree with inherited attributes, page boundaries (`MediaBox`, `CropBox`, `BleedBox`, `TrimBox`, `ArtBox`), `Rotate` and `UserUnit`, name trees and number trees, file specifications and embedded files, page labels, metadata (the `Info` dictionary and XMP streams), and the document's version as its header and catalog give it, MUST be read as clause 7 says, with the types and constraints of its tables checked for every object read (FR3).
 - **FR3 — The model as data.** Every table of ISO 32000-2 that has the entries of a dictionary (306 tables with 1,712 entries, nearly all of one form) MUST be read by one reader, with the corrections made where the text marks them, and the reader's typed objects generated from it: every object with its keys, types, required keys, possible values and the versions that have them, so that no object kind is written by hand. The reader MUST print back what it read, word for word, find every letter and every correction of the file in what it read, and count what of a cell it can say only as prose: a term says all that a sentence does, or the sentence stays one, by a number that its words give. The other tables that are data (operators, flags, character sets, hint tables, structure types) are read the same way. What is generated MUST have no words of the text, for it is in the repository (spec 003 FR14): names that a file has, signs, numbers, and terms of ours for what a cell means; any other words stand there by their number. What a file has that these tables refuse is reported as the viewer of each profile treats it (ignored, repaired or refused, FR17).
-- **FR4 — Repair.** What each profile's viewer does with a broken file MUST be that viewer's, found by running it on generated broken files (FR16): reconstructing the cross-reference table by scanning for objects, a wrong `Length`, a missing `endstream` or `endobj`, a trailer that is missing or wrong, an object number used twice, and offsets that point elsewhere. The standards profile MUST refuse what the text refuses.
+- **FR4 — Repair.** What each profile's viewer does with a broken file MUST be that viewer's, found by running it on generated broken files (FR16): reconstructing the cross-reference table by scanning for objects, a wrong `Length`, a missing `endstream` or `endobj`, a trailer that is missing or wrong, an object number used twice, and offsets that point elsewhere. Where a file breaks a rule of the text and the text still says what is shown, every profile MUST show that. Where the text doesn't say it and both viewers show the same, every profile MUST show that, with an entry for each cause. Where the viewers differ, the standards profile MUST refuse the file by the sentence that it breaks (DEC-12).
 
 ### Streams, encryption, functions
 
@@ -251,3 +251,17 @@ ISO 32000-2, 7.4.9 limits the images of a PDF to the baseline of JPX without CIE
 Within the sections that count, values that the baseline doesn't have are left out by their marks: other compressions (table M.19), other color spaces (table M.25) and other formats of samples.
 
 Lane pdf's proposal, for the coordinator, who agreed on the scope on Jan 1 2027.
+
+### DEC-12 — A file that breaks a rule of the text
+
+FR4 said that the standards profile refuses what the text refuses. ISO 32000-2, 6.2 asks files to keep to its requirements, and nothing there says what a reader does with a file that doesn't. Two readers who had not seen this Lean wrote down what files show by the text alone, and they read one such file in two ways: its `Widths` are others than those of the font's program, which 9.2.4 forbids. One refused it. The other took the widths of the dictionary, for 9.2.4 also says that a processor places glyphs without having to look inside the program.
+
+So a rule for files is no answer by itself, and what is shown is decided in this order:
+
+1. The text still says what is shown: every profile shows that. It is no difference.
+2. The text doesn't say it, and both viewers show the same: every profile shows that, with one entry of `DIFFERENCES.md` for each cause.
+3. The viewers differ: the standards profile refuses the file by the sentence, and each viewer's profile does what its viewer does.
+
+The second follows vjeux's words of Jan 1 2027, "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec", which spec 002 FR1 applies to the programs that read a format.
+
+Lane pdf asked; the coordinator decided, Jan 2 2027.
