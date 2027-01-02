@@ -642,6 +642,12 @@ notice = "subprojects/pdf/spec-data/pdfjs/7.0.182/LICENSE.md"
 [mentions."crates/node-program/src/main.rs"]
 files = ["src/node_file.cc"]
 why = "an example of how a place in Node's C++ is written"
+[mentions."subprojects/codecs/crates/codecs-c/src/patches.rs"]
+files = ["NLSF_stabilize.c", "silk/dec_API.c"]
+why = "they are files of the program in RFC 6716, which RFC 8251 changes: it gives how their names stand in that text"
+[mentions."subprojects/codecs/lean/Codecs/Run/Opus.lean"]
+files = ["opus.c"]
+why = "it is a file of this repository, in `codecs-tests`, which asks the program of RFC 6716 the same questions"
 [mentions."lean/Intl/Zones/Source.lean"]
 files = ["zic.c"]
 why = "the rule is in the file `NEWS` of the same code (Release 2024a), which the module cites; the code is in the public domain, by its `LICENSE`"

@@ -7,8 +7,8 @@ RFC 6716, “Definition of the Opus Audio Codec”, by JM. Valin, K. Vos and T. 
 a sentence, it stands in quotation marks, with the number of the text and of its section in the same comment. `…` stands for words that are left out, and a letter in brackets for one in
 another case: `[a]`. Line breaks and the marks of lists are left out, and nothing else is changed.
 
-The program of its Appendix A is C, in the text itself. `codecs-c` makes Lean of it when the library is built; that Lean is not in this repository, and the comments of what is made have the
-lines that it is made of.
+The program of its Appendix A is C, in the text itself. `codecs-c` makes Lean of its decoder, with the changes of RFC 8251: `subprojects/codecs/lean/Codecs/C/Gen/Opus/`. The comments there
+have the lines of C that each function is made of, and so the program's license goes with them. `docs/spec-issues/rfc6716-slips-of-the-description.md` quotes names, numbers and some words.
 
 The text's own notices, word for word:
 

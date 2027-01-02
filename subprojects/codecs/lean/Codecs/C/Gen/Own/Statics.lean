@@ -4,8 +4,8 @@ import Codecs.C.Machine
 namespace Codecs.C.Own
 
 /-- The variables that are there from the beginning, from the first address on: rows of 64 bytes, each as one number whose lowest byte is the first. -/
-def statics : ByteArray := rows 12 [
-  0x000000000000fcfbfa030201]
+def statics : ByteArray := rows 24 [
+  0xc02000003fc000003f000000000000000000fcfbfa030201]
 
 /-- How much memory the functions need for their own variables. -/
 def most : UInt32 := 48
@@ -13,6 +13,7 @@ def most : UInt32 := 48
 /-! Where the variables are that stay. One that several places define has a number behind its name from the second one on. -/
 
 def calls : UInt32 := 65544
+def halves : UInt32 := 65548
 def table : UInt32 := 65536
 
 /-! Where the fields of records are, and how large these are. -/
@@ -20,6 +21,10 @@ def table : UInt32 := 65536
 def pair.size : UInt32 := 8
 def pair.a : UInt32 := 0
 def pair.b : UInt32 := 4
+def real_spot.size : UInt32 := 24
+def real_spot.at : UInt32 := 0
+def real_spot.wide : UInt32 := 8
+def real_spot.long_ : UInt32 := 16
 def spot.size : UInt32 := 16
 def spot.x : UInt32 := 0
 def spot.at : UInt32 := 4

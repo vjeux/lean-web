@@ -22,6 +22,8 @@ inductive Stop where
   | noValue
   /-- A loop that has run 2³² times. -/
   | endless
+  /-- More calls of a function inside of each other than there is memory for. -/
+  | tooDeep
 deriving Repr, DecidableEq
 
 /-- What a function does: with the memory as it is, to a value and the memory after it. -/
@@ -60,6 +62,12 @@ def first : UInt32 := 0x10000
 /-- An `int`. -/
 @[inline] def s32 (at_ : UInt32) : M Int32 := return (← u32 at_).toInt32
 
+/-- An `unsigned long long`, whose lower half comes first. -/
+@[inline] def u64 (at_ : UInt32) : M UInt64 := return (← u32 at_).toUInt64 ||| (← u32 (at_ + 4)).toUInt64 <<< 32
+
+/-- A `long long`. -/
+@[inline] def s64 (at_ : UInt32) : M Int64 := return (← u64 at_).toInt64
+
 /-- Writes the lowest byte of a number. -/
 @[inline] def put8 (at_ value : UInt32) : M Unit := fun m =>
   if h : place at_ < m.size then .ok () (m.set (place at_) value.toUInt8 h) else .error (.outside at_) m
@@ -75,6 +83,10 @@ def first : UInt32 := 0x10000
   put8 (at_ + 1) (value >>> 8)
   put8 at_ value
 
+@[inline] def put64 (at_ : UInt32) (value : UInt64) : M Unit := do
+  put32 (at_ + 4) (value >>> 32).toUInt32
+  put32 at_ value.toUInt32
+
 /-- `memset` -/
 def fill (to : UInt32) (value : Int32) (size : UInt32) : M Unit := go size.toNat to
 where
@@ -88,6 +100,13 @@ where
   go : (more : Nat) → (to «from» : UInt32) → M Unit
     | 0, _, _ => pure ()
     | more + 1, to, «from» => do put8 to (← u8 «from»).toUInt32; go more (to + 1) («from» + 1)
+
+/-- `memmove`: like `memcpy`, also where the one is a part of the other. So it begins at the end that the other one does not reach. -/
+def move (to «from» size : UInt32) : M Unit := if to ≤ «from» then copy to «from» size else back size.toNat
+where
+  back : Nat → M Unit
+    | 0 => pure ()
+    | more + 1 => do put8 (to + more.toUInt32) (← u8 («from» + more.toUInt32)).toUInt32; back more
 
 /-! ## New memory -/
 
@@ -112,10 +131,18 @@ where
     | 0, _, out => out
     | more + 1, row, out => go more (row / 256) (out.push row.toUInt8)
 
+/-- Variables with addresses in them: at the first of two, the second. -/
+def withPointers (all : List (UInt32 × UInt32)) (bytes : ByteArray) : ByteArray :=
+  match (all.forM fun (at_, to) => put32 at_ to) bytes with
+  | .ok _ bytes | .error _ bytes => bytes
+
 /-! ## Numbers and tests -/
 
 /-- `true` as C has it. -/
 @[inline] def truth (is : Bool) : Int32 := if is then 1 else 0
+
+/-- `abs` -/
+@[inline] def absolute (x : Int32) : Int32 := if x < 0 then -x else x
 
 /-- A number to divide by. -/
 @[inline] def notZero {α : Type} [BEq α] [OfNat α 0] (by_ : α) : M α := if by_ == 0 then throw .byZero else pure by_

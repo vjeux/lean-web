@@ -86,8 +86,8 @@ IAMF plays FLAC, Opus and AAC in MP4, so it comes behind these.
 ### What each of them has of its own
 
 - **Opus is a program in C.** RFC 6716 makes the decoder of its Appendix A the normative part: base64 in the text, 34,914 lines with the encoder and the tests, and RFC 8251 changes it. By
-  the text the result is that of the version with floating point. `codecs-c` made RFC 6386's program into Lean, but refuses `float` and `double` (`src/types.rs`): that comes first. A
-  conforming decoder may differ from the reference as far as §6 of the RFC allows.
+  the text the result is that of the version with floating point. `codecs-c` has made it into Lean since Jan 2 2027, and it gives the same samples as gcc's build (DEC-7). A conforming decoder
+  may differ from the reference as far as §6 of the RFC allows. What is left are the pages of Ogg with RFC 7845, and a suite with RFC 8251's test vectors.
 - **FLAC can be checked by itself.** A stream can have the MD5 of its samples (§8.2), and a frame has a CRC of its head and one of all of it (§9.1.8, §9.3). Appendix D goes through three
   streams, field by field.
 - **The tables of AAC and MP3** are in PDFs. `codecs-notation` reads their sentences (`src/pdfs.rs`). For tables as Lean, talk to media first: that reader changes every day.

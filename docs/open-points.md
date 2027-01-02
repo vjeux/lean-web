@@ -1502,6 +1502,23 @@ Where the RFC leaves something to whoever uses a decoder of VP8 (spec 068 FR8). 
 | RFC 6386 §20.4, a frame that is cut | Behind the end there are zeros, and no error | Chromium 159 asks libvpx whether a frame is damaged, and ends the stream then, by its source (`media/filters/vpx_video_decoder.cc`) | It is a frame like any other |
 
 
+## RFC 6716, Opus
+
+Where the RFC leaves something to whoever makes a decoder of Opus (spec 068 FR11). Here it is always what its own program does. FFmpeg is its own decoder, by the source of 9.1 (`libavcodec/opus/`).
+
+| Where | What the text says | What others do | Here |
+|---|---|---|---|
+| RFC 6716 §3, a packet that says its own length | “Support for that variant is OPTIONAL” | FFmpeg reads it where a packet has several streams | It is read: `framesOf` with `isDelimited`, and the streams of a packet before the last one |
+| RFC 6716 §4.1.5, §4.3, a number that is greater than it can be | A decoder should hide the error, or say that there is one, or both | FFmpeg takes the greatest number that it can be | The same. Nothing says that there was an error, and the state of the range decoder is what it is |
+| RFC 6716 §4.2.7.2, a packet that has the one before it with one of its two channels, and says that there should be the other one | The other one should be made up, as for a packet that is lost | FFmpeg passes over what a packet has of the one before it | It is made up |
+| RFC 6716 §4.2.7.4, how far down a gain can go at once behind a packet that was lost | The limit may be left out there | FFmpeg keeps it | It is left out |
+| RFC 6716 §4.2.9, §4.3.7, how samples are brought to another rate | “a decoder can use any method it wants”, with a delay that is given | FFmpeg has a resampler for it, and always gives 48,000 samples a second | The program's own. Its delays at 48,000 a second are 0.5387, 0.6925 and 0.7069 ms, those of table 54 |
+| RFC 6716 §4.4, what stands in the place of a packet that is lost | A decoder should have something, and there are many ways | FFmpeg has none of its own: whoever calls it is told of the time that is missing | The program's own (`conceal`) |
+| RFC 6716 §4.5, the gap between two packets of different kinds, where none of them has anything for it | It is recommended that a decoder fills it as it does for a lost packet | FFmpeg begins anew with the second one | It is filled for 5 ms, and goes over into the second one |
+| RFC 6716 §4.5.1.3, a packet that says that its second part is longer than it can be | The rest of it should not be decoded; what there is already may be kept | FFmpeg gives silence for the whole frame | What SILK has given is kept, and CELT makes something up |
+| RFC 8251 §10, whether the two channels of a packet with one for both can be turned against each other | A decoder may leave that out, for who adds the two | FFmpeg does it, and has an option against it | It is done |
+| RFC 6716 §3.2.5, how large a packet can be | 48 frames of 1,275 bytes, and any number of bytes of padding | ? | `Limits.packet`, 1,048,576 bytes if nothing else is said |
+
 ## C++ and its library
 
 What C++20, by its draft N4861, leaves to a library, for the C++ that Node is made of (spec 021 FR25). The pinned Node 26.15.1 is built with GNU's library, and does what that does; everything here was *seen* on Dec 31 2026 with libstdc++ of GCC 14.4.1. A program in Node sees

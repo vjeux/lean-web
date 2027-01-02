@@ -1,5 +1,6 @@
 import Codecs.Run.Headers
 import Codecs.Run.Noted
+import Codecs.Run.Opus
 import Codecs.Run.Streams
 import Codecs.Run.Texts
 
@@ -29,6 +30,7 @@ def answer (request : Json) : Except String (IO Json) := do
   if let some (.str name) := request.field? "pictures" then return pure (← ofPictures name request)
   if let some (.str name) := request.field? "held" then return pure (← ofHeld name request)
   if let some (.str name) := request.field? "color" then return pure (← ofColor name request)
+  if let some (.str what) := request.field? "opus" then return pure (← ofOpus what request)
   throw "neither a text nor a codec"
 
 end Codecs.Run

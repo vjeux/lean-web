@@ -1,7 +1,9 @@
 /* A program of our own, in which C means something that is easily read otherwise: numbers that go round, signs, what is done first, and places in memory.
  * `Codecs.C.MachineTest` runs what is made of it, and compares it with what a compiler makes of it. */
 #include <assert.h>
+#include <math.h>
 #include <setjmp.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -204,6 +206,102 @@ int leaves(int a)
     if (!setjmp(there))
         gives_up(there, a);
     return calls;
+}
+
+/* A `float` has the digits of its type and a `double` has more, and a quotient of whole numbers is whole before it is either. */
+int reals(int of)
+{
+    int a = of % 5000;
+    float f = a * .1f;
+    double d = a * .1;
+    float q = a / 4;
+
+    return (int)(f * 7) * 100 + (int)(d * 7.) + (int)(q + .5f) + (f == d) * 1000;
+}
+
+typedef struct
+{
+    float at[2];
+    double wide;
+    long long long_;
+} real_spot;
+
+static const float halves[3] = { .5f, 1.5f, -2.5e0f };
+
+/* Real numbers and those of 64 bits in records, in rows and in tables. */
+int real_places(int a)
+{
+    real_spot r;
+    float *p = r.at;
+    int i;
+
+    r.wide = halves[2] * a;
+    r.long_ = (long long)a * a;
+    for (i = 0; i < 2; i++)
+        *p++ = halves[i] * (a & 255) + i;
+    return (int)r.at[0] * 1000 + (int)r.at[1] + (int)(r.wide < r.at[1]) * 7 + (int)(r.long_ >> 33) + (int)((unsigned long long)r.long_ >> 3);
+}
+
+/* What `math.h` has, to six digits. */
+int mathematics(int a)
+{
+    double x = (a & 15) * .37 + .1;
+
+    return (int)floor(.5 + 1e6 * sqrt(x)) ^ (int)floor(.5 + 1e6 * exp(-x)) ^ (int)floor(.5 + 1e6 * log(x)) ^
+           (int)floor(.5 + 1e6 * cos(x)) ^ (int)floor(.5 + 1e6 * atan2(x, 2.5 - x)) ^ (int)floor(.5 + 1e6 * fabs(x - 3));
+}
+
+/* A function that calls itself. */
+int falls(int a)
+{
+    if (a <= 0)
+        return 1;
+    return falls(a - 1) * 2 + a;
+}
+
+/* One whose last argument is open. */
+static int asked(int what, ...)
+{
+    int r = 0;
+    va_list rest;
+
+    va_start(rest, what);
+    switch (what)
+    {
+    case 1:
+    {
+        int *to = va_arg(rest, int *);
+        *to = 7;
+    }
+    break;
+    case 2:
+        r = va_arg(rest, int);
+        break;
+    }
+    va_end(rest);
+    return r;
+}
+
+int asks(int a)
+{
+    int x = a;
+
+    if (a & 1)
+        asked(1, &x);
+    else
+        x = asked(2, a + 3);
+    return x;
+}
+
+/* Bytes that go to a place that they are partly at already. */
+int moved(int a)
+{
+    unsigned char b[6] = { 1, 2, 3, 4, 5, 6 };
+
+    b[0] = a;
+    memmove(b + 1, b, 4);
+    memmove(b, b + 2, 3);
+    return ((b[0] * 10 + b[1]) * 10 + b[2]) * 1000 + (b[3] * 10 + b[4]) * 10 + b[5];
 }
 
 /* The ends that C has no value for. */

@@ -8,7 +8,7 @@ This is a sub-project of lean-web: it uses nothing of JavaScript, and everything
 
 How to add lean-web to your project is in the [main README](../../README.md#use-it-from-lean); build this library with `lake build Codecs`.
 
-**It decodes AV1, VP9 and VP8**, each by a program that is made of its own specification. The other formats come after them, in the same way ([plan](specs/068-media-codecs/plan.md)).
+**It decodes AV1, VP9, VP8 and H.264, and of sound Opus**, each by a program that is made of its own specification. The other formats come after them, in the same way ([plan](specs/068-media-codecs/plan.md)).
 
 ```lean
 import Codecs.Av1.Check
@@ -72,6 +72,39 @@ def key : ByteArray := ⟨#[
 ```
 
 The program is that of RFC 6386, whose C defines the format. It is much faster: a second of video of 176 by 144 samples takes about half a second. The C that the RFC shows before its program is in `Codecs.C.Narrative`, with an encoder of bools that the program doesn't have.
+
+`Codecs.Opus` takes the packets of a stream, as Ogg, Matroska or MP4 have them. Its program is that of RFC 6716, with the changes of RFC 8251:
+
+```lean
+import Codecs.Opus.Decode
+
+open Codecs
+
+/-- 20 ms of sound for one channel, in a packet of 9 bytes. -/
+def packet : ByteArray := ⟨#[0xf8, 0xff, 0x00, 0xaa, 0x55, 0xaa, 0x55, 0xaa, 0x55]⟩
+
+/-- Packets one after the other with 48,000 samples a second, and one that is lost behind them: how many samples each gives, and the largest one. -/
+def heard (packets : List ByteArray) : Except Opus.Error (List (Option (Nat × Int))) := do
+  let mut s ← Opus.start 48000 1
+  let mut all := []
+  for packet in packets do
+    let d := Opus.decodeWhole packet s
+    s := d.output.1
+    all := all ++ [d.output.2]
+  all := all ++ [(Opus.concealWhole 960 s).output.2]
+  return all.map fun samples => samples.bind fun own => match own.data with
+    | .whole _ channels => some ((channels[0]!).size, (channels[0]!).foldl max 0)
+    | .real _ => none
+
+#eval heard [packet, packet]
+-- Except.ok [some (960, 32767), some (960, 32767), some (960, 11547)]
+
+-- what the first byte says of it, and its frames
+#eval (Opus.framesOf packet).toOption.map fun own => (own.mode, own.bandwidth, own.samples, own.channels, own.frames.map (·.size))
+-- some (Codecs.Opus.Mode.celt, 4, 960, 1, [8])
+```
+
+`decode` and `conceal` give real numbers from -1 to 1 and a little beyond, and `decodeWhole` and `concealWhole` samples of 16 bits. They are the samples of the RFC's own program, bit for bit as gcc compiles it. With `isRedundant`, `decode` gives what a packet has of the one before it, which was lost. A `Layout` is for packets with several streams. The RFC's range encoder is there as well (`Codecs.C.Opus.ec_encode` and so on), and the rest of its encoder isn't.
 
 `Codecs.Vp9` takes a chunk at a time, a frame or a superframe with several, and gives the frames that it shows:
 

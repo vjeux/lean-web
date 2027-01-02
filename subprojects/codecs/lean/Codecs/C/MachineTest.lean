@@ -4,7 +4,7 @@ import Codecs.C.Gen.Own.Index
 # Tests of the machine that programs in C run on
 
 `codecs-c` makes Lean of a program of our own, `given/own.c`, in which C means something that is easily read otherwise. Every number here is what gcc 14.4.1 makes of the same
-program, without and with its optimizations (`-O0` and `-O2`), on Dec 30 2026.
+program, without and with its optimizations (`-O0` and `-O2`), on Dec 30 2026 and, for numbers with a point, 64 bits, `va_arg`, `memmove` and a function that calls itself, on Jan 2 2027.
 -/
 
 namespace Codecs.C.MachineTest
@@ -58,6 +58,24 @@ def ways_lead_where_c_says : Bool :=
   gives walks (small ++ [9]) [0, 1001, 1001, 2005, 3018, 4304, 4304] && gives jumps small [101, 101, 102, 103, 4, 5] &&
   gives chooses small [-1, 12, 12, 30, -1, -1] && gives (leaves stack) small [8, 8, 8, 7, 7, 7]
 #guard ways_lead_where_c_says
+
+/-- spec 068 FR11: a `float` is rounded to the digits of its type and a `double` is not, a quotient of whole numbers is whole first, and both have their places in records, rows and tables,
+beside numbers of 64 bits. -/
+def real_numbers_are_those_of_c : Bool :=
+  gives reals numbers [1000, 0, 101, 202, 1304, 608, 0, -404, 1000, 1000, 258663, -258764] &&
+  gives (real_places stack) numbers [8, 9, 1011, 1013, 2018, 4031, 127390, 124387, 200032104, 1250080249, 127389, 536870913]
+#guard real_numbers_are_those_of_c
+
+/-- spec 068 FR11: what `math.h` has is the number nearest to what the function is in mathematics, and so is gcc's to six digits. -/
+def mathematics_is_that_of_c : Bool :=
+  gives mathematics numbers [-652175, -2097416, -2374733, 254307, -1781798, -1761057, 376012, -1761057, -652175, -652175, 376012, -652175]
+#guard mathematics_is_that_of_c
+
+/-- spec 068 FR11: a function that calls itself, one whose last argument is open, and bytes that go to where some of them are. Calls that go deeper than any program here does end, and say so. -/
+def calls_are_those_of_c : Bool :=
+  gives (falls 8) [0, 1, 2, 3, 4, 5, 6, 7] [1, 3, 8, 19, 42, 89, 184, 375] && gives (asks stack) numbers [3, 7, 5, 7, 7, 7, 7, 7, 40003, 100003, 7, -2147483645] &&
+  gives (moved stack) [3, -1] [234346, 234346] && (run (falls 8 9) matches .error .tooDeep)
+#guard calls_are_those_of_c
 
 /-- spec 068 FR16: where C has no value a run ends, and says why: at the end of a function without one, a quotient by zero, an `assert`, and a place where no memory is. The
 last place that is there can be read. -/

@@ -30,6 +30,16 @@
   The old stereo memory can produce a brief impulse (i.e., single sample)
 3/3 reader
   This can be fixed by changing silk/dec_API.c around line 72:
+3/4 Codecs.C.Opus.silk_InitDecoder
+  for( n = 0; n < DECODER_NUM_CHANNELS; n++ ) { ret = silk_init_decoder(
+3/5 Codecs.C.Opus.silk_InitDecoder
+  + sizeof(((silk_decoder *)decState)->sStereo));
+3/6 Codecs.C.Opus.silk_InitDecoder
+  + /* Not strictly needed, but it's cleaner that way */
+3/7 Codecs.C.Opus.silk_InitDecoder
+  + ((silk_decoder *)decState)->prev_decode_only_middle = 0;
+3/8 Codecs.C.Opus.silk_InitDecoder
+  return ret; }
 3/9 reader
   This change affects the normative output of the decoder, but the amount
 4/1 reader
@@ -40,6 +50,14 @@
   The code can be fixed by decrementing the (signed) len value, instead of
 4/4 head
   This is done by applying the following changes around line 596 of
+4/5 Codecs.C.Opus.opus_packet_parse_impl
+  /* Padding flag is bit 6 */ if (ch&0x40) { - int padding=0; int p; do {
+4/6 Codecs.C.Opus.opus_packet_parse_impl
+  - padding += p==255 ? 254: p;
+4/7 Codecs.C.Opus.opus_packet_parse_impl
+  + len -= p==255 ? 254: p; } while (p==255);
+4/8 Codecs.C.Opus.opus_packet_parse_impl
+  - len -= padding; }
 4/9 reader
   This packet-parsing issue is limited to reading memory up to about 60 KB
 4/10 reader
@@ -60,34 +78,132 @@
   The size of the buffer used RESAMPLER_MAX_BATCH_SIZE_IN, but the data
 5/10 head
   The code can be fixed by applying the following changes around line 78 of
+5/11 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  ) { silk_resampler_state_struct *S = \ (silk_resampler_state_struct *)SS;
+5/12 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  - opus_int16 buf[ RESAMPLER_MAX_BATCH_SIZE_IN + \ RESAMPLER_ORDER_FIR_12
+5/13 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  + opus_int16 buf[ 2*RESAMPLER_MAX_BATCH_SIZE_IN + \
+5/14 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  /* Copy buffered samples to start of buffer */ - silk_memcpy( buf,
+5/15 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  + silk_memcpy( buf, S->sFIR, RESAMPLER_ORDER_FIR_12 \
+5/16 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  * sizeof( opus_int16 ) );
+5/17 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  /* Iterate over blocks of frameSizeIn input samples */
+5/18 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  /* Upsample 2x */ silk_resampler_private_up2_HQ( S->sIIR, &buf[ \
+5/19 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  max_index_Q16 = silk_LSHIFT32( nSamplesIn, 16 + 1 \ ); /* + 1 because 2x
+5/20 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  if( inLen > 0 ) { /* More iterations to do; copy last part of \ filtered
+5/21 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  + silk_memmove( buf, &buf[ nSamplesIn << 1 ], \ RESAMPLER_ORDER_FIR_12 *
+5/22 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  /* Copy last part of filtered signal to the state for \ the next call */
+5/23 Codecs.C.Opus.silk_resampler_private_IIR_FIR
+  + silk_memcpy( S->sFIR, &buf[ nSamplesIn << 1 ], \ RESAMPLER_ORDER_FIR_12
 6/1 reader
   It was discovered through decoder fuzzing that some bitstreams could
 6/2 reader
   The C standard considers this behavior as undefined.
 6/3 head
   The following patch around line 87 of silk/LPC_inv_pred_gain.c detects
+6/4 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  /* Update AR coefficient */ for( n = 0; n < k; n++ ) { - tmp_QA =
+6/5 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  - Anew_QA[ n ] = MUL32_FRAC_Q( tmp_QA, rc_mult2 , mult2Q );
+6/6 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  + opus_int64 tmp64;
+6/7 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  + tmp_QA = silk_SUB_SAT32( Aold_QA[ n ], MUL32_FRAC_Q( \ Aold_QA[ k - n -
+6/8 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  + tmp64 = silk_RSHIFT_ROUND64( silk_SMULL( tmp_QA, \ rc_mult2 ), mult2Q);
+6/9 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  + if( tmp64 > silk_int32_MAX || tmp64 < silk_int32_MIN ) {
+6/10 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  + return 0;
+6/11 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  + }
+6/12 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  + Anew_QA[ n ] = ( opus_int32 )tmp64; }
 7/1 reader
   It was discovered -- also from decoder fuzzing -- that an integer
 7/2 reader
   The end result of the wrap-around is an illegal read access on the stack,
 7/3 head
   The following patch around line 137 of silk/ NLSF_stabilize.c prevents
+7/4 Codecs.C.Opus.silk_NLSF_stabilize
+  /* Keep delta_min distance between the NLSFs */ for( i = 1; i < L; i++ )
+7/5 Codecs.C.Opus.silk_NLSF_stabilize
+  - NLSF_Q15[i] = silk_max_int( NLSF_Q15[i], \ NLSF_Q15[i-1] +
+7/6 Codecs.C.Opus.silk_NLSF_stabilize
+  + NLSF_Q15[i] = silk_max_int( NLSF_Q15[i], \ silk_ADD_SAT16(
+7/7 Codecs.C.Opus.silk_NLSF_stabilize
+  /* Last NLSF should be no higher than 1 - NDeltaMin[L] */
 8/1 reader
   On extreme bitstreams, it is possible for log-domain band energy levels
 8/2 reader
   This would later cause the decoded values to be NaN (not a number),
 8/3 head
   This can be avoided with the following patch around line 552 of
+8/4 Codecs.C.Opus.log2Amp
+  { opus_val16 lg = ADD16(oldEBands[i+c*m->nbEBands],
+8/5 Codecs.C.Opus.log2Amp
+  + lg = MIN32(QCONST32(32.f, 16), lg); eBands[i+c*m->nbEBands] =
 9/1 reader
   When encoding in hybrid mode at low bitrate, we sometimes only have
 9/2 reader
   When that happens, the second band (CELT band 18, from 9.6 - 12 kHz)
 9/3 reader
   Because it can also happen on transients (e.g., stops), it can cause
+9/4 Codecs.C.Opus.quant_all_bands
+  To address the issue, we change the folding behavior so that it is never
+9/5 Codecs.C.Opus.quant_all_bands
+  This is achieved by simply repeating part of the first band in the
 9/6 head
   This changes the code in celt/bands.c around line 1237:
+9/7 Codecs.C.Opus.quant_all_bands
+  b = 0; }
+9/8 Codecs.C.Opus.quant_all_bands
+  - if (resynth && M*eBands[i]-N >= M*eBands[start] && \ (update_lowband ||
+9/9 Codecs.C.Opus.quant_all_bands
+  + if (resynth && (M*eBands[i]-N >= M*eBands[start] || \ i==start+1) &&
+9/10 Codecs.C.Opus.quant_all_bands
+  + if (i == start+1)
+9/11 Codecs.C.Opus.quant_all_bands
+  + {
+9/12 Codecs.C.Opus.quant_all_bands
+  + int n1, n2;
+9/13 Codecs.C.Opus.quant_all_bands
+  + int offset;
+9/14 Codecs.C.Opus.quant_all_bands
+  + n1 = M*(eBands[start+1]-eBands[start]);
+9/15 Codecs.C.Opus.quant_all_bands
+  + n2 = M*(eBands[start+2]-eBands[start+1]);
+9/16 Codecs.C.Opus.quant_all_bands
+  + offset = M*eBands[start];
+9/17 Codecs.C.Opus.quant_all_bands
+  + /* Duplicate enough of the first band folding data to \ be able to fold
+9/18 Codecs.C.Opus.quant_all_bands
+  + Copies no data for CELT-only mode. */
+9/19 Codecs.C.Opus.quant_all_bands
+  + OPUS_COPY(&norm[offset+n1], &norm[offset+2*n1 - n2], n2-n1);
+9/20 Codecs.C.Opus.quant_all_bands
+  + if (C==2)
+9/21 Codecs.C.Opus.quant_all_bands
+  + OPUS_COPY(&norm2[offset+n1], &norm2[offset+2*n1 - n2], \ n2-n1);
+9/22 Codecs.C.Opus.quant_all_bands
+  + } + tf_change = tf_res[i]; if (i>=m->effEBands) {
 9/23 head
   as well as around line 1260:
+9/24 Codecs.C.Opus.quant_all_bands
+  fold_start = lowband_offset; while(M*eBands[--fold_start] >
+9/25 Codecs.C.Opus.quant_all_bands
+  - while(M*eBands[++fold_end] < effective_lowband+N);
+9/26 Codecs.C.Opus.quant_all_bands
+  + while(++fold_end < i && M*eBands[fold_end] < \ effective_lowband+N);
 9/27 reader
   The fix does not impact compatibility, because the improvement does not
 9/28 reader
@@ -98,6 +214,8 @@
   Opus intensity stereo allows optionally coding the two channels 180
 10/3 reader
   This provides better stereo quality than forcing the two channels to be
+10/4 Codecs.C.Opus.quant_band; choice
+  As a work-around for this issue, the decoder MAY choose not to apply the
 10/5 reader
   This can be useful when downmixing to mono inside or outside of the
 11/1 reader
@@ -108,12 +226,18 @@
   The new test vectors now include two decoded outputs for the same
 11/4 reader
   The outputs with suffix 'm' do not apply the CELT 180-degree phase shift
+11/5 Codecs.Opus.decode, Codecs.C.Opus.opus_decode
+  An implementation is compliant as long as it passes either set of
 11/6 reader
   Any Opus implementation that passes either the original test vectors from
+11/7 Codecs.Opus.decode, Codecs.C.Opus.opus_decode
+  However, newer implementations SHOULD be based on the new test vectors
 11/8 reader
   The new test vectors are located at
 11/9 reader
   The SHA-1 hashes of the test vectors are:
+11/10 reader
+  e49b2862ceec7324790ed8019eb9744596d5be01 testvector01.bit
 11/11 reader
   Note that the decoder input bitstream files (.bit) are unchanged.
 12/1 reader

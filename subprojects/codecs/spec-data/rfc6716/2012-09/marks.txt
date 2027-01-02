@@ -8,6 +8,8 @@
   The main idea behind using two layers is as follows: in speech, linear
 1/4 reader
   Thus, a codec with both layers available can operate over a wider range
+1/5 Codecs.C.Opus.opus_decode_float
+  The primary normative part of this specification is provided by the
 1/6 reader
   Section 6 provides a decoder conformance test.
 1/7 reader
@@ -18,6 +20,8 @@
   For the practical reasons of compatibility and testability, it would be
 1/10 reader
   The C language is also one of the most widely understood, human-readable
+1/11 Codecs.C.Opus.opus_decode_float
+  For these reasons, this RFC uses the reference implementation as the sole
 1/12 reader
   While the symbolic representation is unambiguous and complete, it is not
 1/13 reader
@@ -34,20 +38,66 @@
   In general, the text is focused on the "what" and "why" while the
 1.1/1 reader
   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+1.1/2 Codecs.C.Opus.silk_NLSF2A, Codecs.C.Opus.compute_allocation, Codecs.C.Opus.bitexact_cos
+  Various operations in the codec require bit-exact fixed-point behavior,
 1.1/3 reader
   The notation "Q<n>", where n is an integer, denotes the number of binary
 1.1/4 reader
   For example, a signed Q14 value in a 16-bit word can represent values
 1.1/5 reader
   This notation is for informational purposes only.
+1.1/6 Codecs.C.Opus.silk_log2lin
+  Arithmetic, when described, always operates on the underlying integer.
 1.1/7 reader
   For example, the text will explicitly indicate any shifts required after
+1.1/8 Codecs.C.Opus.silk_log2lin, Codecs.C.Opus.silk_NLSF2A
+  Expressions, where included in the text, follow C operator rules and
+1.1.1/1 Codecs.C.Opus.silk_min_int
+  The smallest of two values x and y.
+1.1.2/1 Codecs.C.Opus.silk_max_int
+  The largest of two values x and y.
+1.1.3/1 Codecs.C.Opus.silk_NLSF_stabilize
+  clamp(lo,x,hi) = max(lo,min(x,hi))
+1.1.3/2 Codecs.C.Opus.silk_NLSF_stabilize
+  With this definition, if lo > hi, then lo is returned.
 1.1.4/1 head
   The sign of x, i.e.,
+1.1.4/2 Codecs.C.Opus.silk_NLSF_residual_dequant
+  ( -1, x < 0 sign(x) = < 0, x == 0 ( 1, x > 0
 1.1.5/1 head
   The absolute value of x, i.e.,
+1.1.5/2 Codecs.C.Opus.silk_NLSF2A
+  abs(x) = sign(x)*x
+1.1.6/1 Codecs.C.floorOf, Codecs.C.Opus.FLOAT2INT16
+  The largest integer z such that z <= f.
+1.1.7/1 Codecs.C.Opus.ec_tell, Codecs.C.Opus.exp_rotation
+  The smallest integer z such that z >= f.
+1.1.8/1 Codecs.C.Opus.exp_rotation
+  The integer z nearest to f, with ties rounded towards negative infinity,
+1.1.8/2 Codecs.C.Opus.exp_rotation
+  round(f) = ceil(f - 0.5)
+1.1.9/1 Codecs.C.Opus.ec_tell_frac
+  The base-two logarithm of f.
+1.1.10/1 Codecs.C.Opus.ec_ilog
+  The minimum number of bits required to store a positive integer n in
+1.1.10/2 Codecs.C.Opus.ec_ilog
+  ( 0, n <= 0 ilog(n) = < ( floor(log2(n))+1, n > 0
 1.1.10/3 head
   Examples:
+1.1.10/4 reader
+  o ilog(-1) = 0
+1.1.10/5 Codecs.C.Opus.ec_ilog
+  o ilog(0) = 0
+1.1.10/6 Codecs.C.Opus.ec_ilog
+  o ilog(1) = 1
+1.1.10/7 Codecs.C.Opus.ec_ilog
+  o ilog(2) = 2
+1.1.10/8 Codecs.C.Opus.ec_ilog
+  o ilog(3) = 2
+1.1.10/9 Codecs.C.Opus.ec_ilog
+  o ilog(4) = 3
+1.1.10/10 Codecs.C.Opus.ec_ilog
+  o ilog(7) = 3
 2/1 reader
   The Opus codec scales from 6 kbit/s narrowband mono speech to 510 kbit/s
 2/2 reader
@@ -56,8 +106,12 @@
   It can seamlessly switch between all of its various operating modes,
 2/4 head
   The codec allows input and output of various audio bandwidths, defined as
+2/5 Codecs.C.Opus.opus_decode_frame
+  +----------------------+-----------------+-------------------------+ |
 2/6 head
   Table 1
+2/7 Codecs.C.Opus.opus_decode_frame
+  (*) Although the sampling theorem allows a bandwidth as large as half the
 2/8 reader
   Opus defines super-wideband (SWB) with an effective sample rate of 24
 2/9 reader
@@ -96,8 +150,30 @@
   On the other hand, non-speech signals are not always adequately coded
 2/26 reader
   Therefore, the MDCT layer should be used for music signals.
+2/27 Codecs.C.Opus.opus_packet_get_mode, Codecs.C.Opus.opus_packet_get_samples_per_frame
+  A "Hybrid" mode allows the use of both layers simultaneously with a frame
+2/28 Codecs.C.Opus.opus_decode_frame
+  The LP layer codes the low frequencies by resampling the signal down to
+2/29 Codecs.C.Opus.opus_decode_frame, Codecs.C.Opus.celt_decode_with_ec
+  The MDCT layer follows, coding the high frequency portion of the signal.
+2/30 Codecs.C.Opus.opus_decode_frame, Codecs.C.Opus.celt_decode_with_ec
+  The cutoff between the two lies at 8 kHz, the maximum WB audio bandwidth.
+2/31 Codecs.C.Opus.opus_decode_frame, Codecs.C.Opus.celt_decode_with_ec
+  In the MDCT layer, all bands below 8 kHz are discarded, so there is no
+2/32 Codecs.C.Opus.opus_decoder_init
+  The sample rate (in contrast to the actual audio bandwidth) can be chosen
 2/33 reader
   This approach ensures a sender and receiver can always interoperate,
+2/34 Codecs.C.Opus.opus_decode_frame, Codecs.C.Opus.silk_decoder_set_fs
+  Internally, the LP layer always operates at a sample rate of twice the
+2/35 Codecs.C.Opus.silk_resampler
+  The decoder simply resamples its output to support different sample
+2/36 Codecs.C.Opus.celt_decoder_init, Codecs.C.Opus.opus_custom_mode_create
+  The MDCT layer always operates internally at a sample rate of 48 kHz.
+2/37 Codecs.C.Opus.deemphasis, Codecs.C.Opus.celt_decode_with_ec
+  Since all the supported sample rates evenly divide this rate, and since
+2/38 Codecs.C.Opus.opus_decode_frame
+  After conversion to the common, desired output sample rate, the decoder
 2/39 reader
   To compensate for the different look-ahead required by each layer, the
 2/40 reader
@@ -106,6 +182,8 @@
   This extra delay may be reduced by an encoder by using less look- ahead
 2/42 reader
   However, the base 2.5 ms look-ahead in the CELT layer cannot be reduced
+2/43 Codecs.C.Opus.opus_decode_frame
+  Both layers use the same entropy coder, avoiding any waste from "padding
 2/44 reader
   The hybrid approach makes it easy to support both CBR and VBR coding.
 2/45 reader
@@ -134,18 +212,30 @@
   o 48-64 kbit/s for FB mono music, and
 2.1.1/8 reader
   o 64-128 kbit/s for FB stereo music.
+2.1.2/1 Codecs.C.Opus.opus_packet_get_nb_channels
+  Opus can transmit either mono or stereo frames within a single stream.
+2.1.2/2 Codecs.C.Opus.celt_decode_with_ec, Codecs.C.Opus.silk_Decode
+  When decoding a mono frame in a stereo decoder, the left and right
 2.1.2/3 reader
   In some cases, it is desirable to encode a stereo input stream in mono
 2.1.2/4 reader
   The number of channels encoded can be selected in real-time, but by
 2.1.3/1 head
   The audio bandwidths supported by Opus are listed in Table 1.
+2.1.3/2 Codecs.C.Opus.opus_decode_frame
+  Just like for the number of channels, any decoder can decode audio that
+2.1.3/3 Codecs.C.Opus.opus_decode_frame
+  For example, any Opus decoder operating at 8 kHz can decode an FB Opus
 2.1.3/4 reader
   Similarly, the reference encoder can take a 48 kHz input signal and
 2.1.3/5 reader
   The higher the audio bandwidth, the higher the required bitrate to
 2.1.3/6 reader
   The audio bandwidth can be explicitly specified in real- time, but, by
+2.1.4/1 Codecs.C.Opus.opus_packet_get_samples_per_frame
+  Opus can encode frames of 2.5, 5, 10, 20, 40, or 60 ms.
+2.1.4/2 Codecs.C.Opus.opus_packet_parse_impl
+  It can also combine multiple frames into packets of up to 120 ms.
 2.1.4/3 reader
   For real-time applications, sending fewer packets per second reduces the
 2.1.4/4 reader
@@ -202,80 +292,332 @@
   The Opus encoder produces "packets", which are each a contiguous set of
 3/2 reader
   The packets described here do not include such things as IP, UDP, or RTP
+3/3 Codecs.C.Opus.opus_packet_parse_impl
+  A single packet may contain multiple audio frames, so long as they share
 3/4 head
   This section describes the possible combinations of these parameters and
+3/5 Codecs.C.Opus.opus_packet_parse_impl
+  This framing is not self-delimiting.
+3/6 Codecs.C.Opus.opus_packet_parse_impl
+  Instead, it assumes that a lower layer (such as UDP or RTP [RFC3550] or
+3/7 Codecs.C.Opus.opus_packet_parse_impl
+  A decoder implementation MUST support the framing described in this
+3/8 Codecs.C.Opus.opus_packet_parse_impl; choice
+  An alternative, self- delimiting variant of the framing is described in
+3/9 Codecs.C.Opus.opus_packet_parse_impl
+  All bit diagrams in this document number the bits so that bit 0 is the
+3/10 Codecs.C.Opus.opus_packet_parse_impl
+  Bit 8 is thus the most significant bit of the second byte, etc.
 3/11 head
   These are summarized in Section 3.4 along with appropriate means of
+3.1/1 Codecs.Opus.framesOf, Codecs.C.Opus.opus_decode_native
+  A well-formed Opus packet MUST contain at least one byte [R1].
+3.1/2 Codecs.C.Opus.opus_packet_get_mode, Codecs.C.Opus.opus_packet_get_bandwidth, Codecs.C.Opus.opus_packet_get_samples_per_frame
+  This byte forms a table-of-contents (TOC) header that signals which of
+3.1/3 Codecs.C.Opus.opus_packet_get_mode, Codecs.C.Opus.opus_packet_get_nb_channels, Codecs.C.Opus.opus_packet_parse_impl
+  It is composed of a configuration number, "config", a stereo flag, "s",
 3.1/4 head
   A description of each of these fields follows.
+3.1/5 Codecs.C.Opus.opus_packet_get_mode, Codecs.C.Opus.opus_packet_get_nb_channels, Codecs.C.Opus.opus_packet_parse_impl
+  0 0 1 2 3 4 5 6 7 +-+-+-+-+-+-+-+-+ | config |s| c | +-+-+-+-+-+-+-+-+
 3.1/6 head
   Figure 1: The TOC Byte
+3.1/7 Codecs.C.Opus.opus_packet_get_mode, Codecs.C.Opus.opus_packet_get_bandwidth, Codecs.C.Opus.opus_packet_get_samples_per_frame
+  The top five bits of the TOC byte, labeled "config", encode one of 32
+3.1/8 Codecs.C.Opus.opus_packet_get_mode
+  As described, the LP (SILK) layer and MDCT (CELT) layer can be combined
+3.1/10 Codecs.C.Opus.opus_packet_get_mode, Codecs.C.Opus.opus_packet_get_bandwidth
+  A SILK-only mode for use in low bitrate connections with an audio
+3.1/12 Codecs.C.Opus.opus_packet_get_mode, Codecs.C.Opus.opus_packet_get_bandwidth
+  A Hybrid (SILK+CELT) mode for SWB or FB speech at medium bitrates, and
+3.1/14 Codecs.C.Opus.opus_packet_get_mode, Codecs.C.Opus.opus_packet_get_bandwidth
+  A CELT-only mode for very low delay speech transmission as well as music
+3.1/15 Codecs.C.Opus.opus_packet_get_mode, Codecs.C.Opus.opus_packet_get_bandwidth, Codecs.C.Opus.opus_packet_get_samples_per_frame
+  The 32 possible configurations each identify which one of these operating
 3.1/16 head
   Table 2 lists the parameters for each configuration.
+3.1/17 Codecs.C.Opus.opus_packet_get_mode, Codecs.C.Opus.opus_packet_get_bandwidth, Codecs.C.Opus.opus_packet_get_samples_per_frame
+  +-----------------------+-----------+-----------+-------------------+ |
 3.1/18 head
   Table 2: TOC Byte Configuration Parameters
+3.1/19 Codecs.C.Opus.opus_packet_get_mode, Codecs.C.Opus.opus_packet_get_bandwidth, Codecs.C.Opus.opus_packet_get_samples_per_frame
+  The configuration numbers in each range (e.g., 0...3 for NB SILK- only)
+3.1/20 Codecs.C.Opus.opus_packet_get_samples_per_frame
+  For example, configuration 0 has a 10 ms frame size and configuration 3
+3.1/21 Codecs.C.Opus.opus_packet_get_nb_channels
+  One additional bit, labeled "s", signals mono vs. stereo, with 0
+3.1/22 Codecs.C.Opus.opus_packet_parse_impl
+  The remaining two bits of the TOC byte, labeled "c", code the number of
+3.1/23 Codecs.C.Opus.opus_packet_parse_impl
+  o 0: 1 frame in the packet
+3.1/24 Codecs.C.Opus.opus_packet_parse_impl
+  o 1: 2 frames in the packet, each with equal compressed size
+3.1/25 Codecs.C.Opus.opus_packet_parse_impl
+  o 2: 2 frames in the packet, with different compressed sizes
+3.1/26 Codecs.C.Opus.opus_packet_parse_impl
+  o 3: an arbitrary number of frames in the packet
 3.1/27 reader
   This document refers to a packet as a code 0 packet, code 1 packet, etc.,
 3.2/1 head
   This section describes how frames are packed according to each possible
+3.2.1/1 Codecs.C.Opus.parse_size, Codecs.C.Opus.opus_packet_parse_impl
+  When a packet contains multiple VBR frames (i.e., code 2 or 3), the
+3.2.1/2 Codecs.C.Opus.parse_size, Codecs.C.Opus.opus_packet_parse_impl
+  o 0: No frame (Discontinuous Transmission (DTX) or lost packet)
+3.2.1/3 Codecs.C.Opus.parse_size
+  o 1...251: Length of the frame in bytes
+3.2.1/4 Codecs.C.Opus.parse_size
+  o 252...255: A second byte is needed.
+3.2.1/5 Codecs.C.Opus.parse_size
+  The total length is (second_byte*4)+first_byte
+3.2.1/6 Codecs.C.Opus.parse_size, Codecs.C.Opus.opus_decode_frame
+  The special length 0 indicates that no frame is available, either because
+3.2.1/7 Codecs.C.Opus.parse_size, Codecs.C.Opus.opus_decode_frame
+  Any Opus frame in any mode MAY have a length of 0.
+3.2.1/8 Codecs.C.Opus.parse_size
+  The maximum representable length is 255*4+255=1275 bytes.
 3.2.1/9 reader
   For 20 ms frames, this represents a bitrate of 510 kbit/s, which is
 3.2.1/10 reader
   Beyond this point, lossless codecs are more appropriate.
 3.2.1/11 reader
   It is also roughly the maximum useful rate of the MDCT layer as, shortly
+3.2.1/12 Codecs.C.Opus.opus_packet_parse_impl
+  No length is transmitted for the last frame in a VBR packet, or for any
+3.2.1/13 Codecs.C.Opus.opus_packet_parse_impl
+  However, the length of any individual frame MUST NOT exceed 1275 bytes
+3.2.2/1 Codecs.C.Opus.opus_packet_parse_impl
+  For code 0 packets, the TOC byte is immediately followed by N-1 bytes of
+3.2.2/2 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 3.2.2/3 head
   Figure 2: A Code 0 Packet
 3.2.3/1 head
   Size
+3.2.3/2 Codecs.C.Opus.opus_packet_parse_impl
+  For code 1 packets, the TOC byte is immediately followed by the (N-1)/2
+3.2.3/3 Codecs.C.Opus.opus_packet_parse_impl
+  The number of payload bytes available for compressed data, N-1, MUST be
+3.2.3/4 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 3.2.3/5 head
   Figure 3: A Code 1 Packet
 3.2.4/1 head
   Sizes
+3.2.4/2 Codecs.C.Opus.opus_packet_parse_impl
+  For code 2 packets, the TOC byte is followed by a one- or two-byte
+3.2.4/3 Codecs.C.Opus.opus_packet_parse_impl
+  The remaining N-N1-2 or N-N1-3 bytes are the compressed data for the
 3.2.4/4 head
   This is illustrated in Figure 4.
+3.2.4/5 Codecs.C.Opus.opus_packet_parse_impl
+  A code 2 packet MUST contain enough bytes to represent a valid length.
+3.2.4/6 Codecs.C.Opus.opus_packet_parse_impl
+  For example, a 1-byte code 2 packet is always invalid, and a 2-byte code
+3.2.4/7 Codecs.C.Opus.opus_packet_parse_impl
+  The length of the first frame, N1, MUST also be no larger than the size
+3.2.4/8 Codecs.C.Opus.opus_packet_parse_impl
+  This makes, for example, a 2-byte code 2 packet with a second byte in the
+3.2.4/9 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 3.2.4/10 head
   Figure 4: A Code 2 Packet
+3.2.5/1 Codecs.C.Opus.opus_packet_parse_impl
+  Code 3 packets signal the number of frames, as well as additional
+3.2.5/2 Codecs.C.Opus.opus_packet_parse_impl
+  Code 3 packets MUST have at least 2 bytes [R6,R7].
+3.2.5/3 Codecs.C.Opus.opus_packet_parse_impl
+  The TOC byte is followed by a byte encoding the number of frames in the
+3.2.5/4 Codecs.C.Opus.opus_packet_parse_impl
+  M MUST NOT be zero, and the audio duration contained within a packet MUST
+3.2.5/5 Codecs.C.Opus.opus_packet_parse_impl
+  This limits the maximum frame count for any frame size to 48 (for 2.5 ms
 3.2.5/6 head
   Figure 5 illustrates the layout of the frame count byte.
+3.2.5/7 Codecs.C.Opus.opus_packet_parse_impl
+  0 0 1 2 3 4 5 6 7 +-+-+-+-+-+-+-+-+ |v|p| M | +-+-+-+-+-+-+-+-+
 3.2.5/8 head
   Figure 5: The frame count byte
+3.2.5/9 Codecs.C.Opus.opus_packet_parse_impl
+  When Opus padding is used, the number of bytes of padding is encoded in
+3.2.5/10 Codecs.C.Opus.opus_packet_parse_impl
+  Values from 0...254 indicate that 0...254 bytes of padding are included,
+3.2.5/11 Codecs.C.Opus.opus_packet_parse_impl
+  If the value is 255, then the size of the additional padding is 254
+3.2.5/12 Codecs.C.Opus.opus_packet_parse_impl
+  There MUST be at least one more byte in the packet in this case [R6,R7].
+3.2.5/13 Codecs.C.Opus.opus_packet_parse_impl
+  The additional padding bytes appear at the end of the packet and MUST be
+3.2.5/14 Codecs.C.Opus.opus_packet_parse_impl
+  The decoder MUST accept any value for the padding bytes, however.
 3.2.5/15 reader
   Although this encoding provides multiple ways to indicate a given number
+3.2.5/16 Codecs.C.Opus.opus_packet_parse_impl
+  For example, to add 255 bytes to a packet, set the padding bit, p, to 1,
+3.2.5/17 Codecs.C.Opus.opus_packet_parse_impl
+  To add 256 bytes to a packet, set the padding bit to 1, insert two bytes
 3.2.5/18 reader
   By using the value 255 multiple times, it is possible to create a packet
+3.2.5/19 Codecs.C.Opus.opus_packet_parse_impl
+  Let P be the number of header bytes used to indicate the padding size
+3.2.5/20 Codecs.C.Opus.opus_packet_parse_impl
+  Then, P MUST be no more than N-2 [R6,R7].
+3.2.5/21 Codecs.C.Opus.opus_packet_parse_impl
+  In the CBR case, let R=N-2-P be the number of bytes remaining in the
+3.2.5/22 Codecs.C.Opus.opus_packet_parse_impl
+  Then, the compressed length of each frame in bytes is equal to R/M.
+3.2.5/23 Codecs.C.Opus.opus_packet_parse_impl
+  The value R MUST be a non-negative integer multiple of M [R6].
+3.2.5/24 Codecs.C.Opus.opus_packet_parse_impl
+  The compressed data for all M frames follows, each of size R/M bytes, as
+3.2.5/25 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 3.2.5/26 head
   Figure 6: A CBR Code 3 Packet
+3.2.5/27 Codecs.C.Opus.opus_packet_parse_impl
+  In the VBR case, the (optional) padding length is followed by M-1 frame
+3.2.5/28 Codecs.C.Opus.opus_packet_parse_impl
+  The packet MUST contain enough data for the M-1 lengths after removing
+3.2.5/29 Codecs.C.Opus.opus_packet_parse_impl
+  The compressed data for all M frames follows, each frame consisting of
+3.2.5/30 Codecs.C.Opus.opus_packet_parse_impl
+  The number of header bytes (TOC byte, frame count byte, padding length
+3.2.5/31 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 3.2.5/32 head
   Figure 7: A VBR Code 3 Packet
+3.3/1 Codecs.C.Opus.opus_packet_parse_impl
+  Simplest case, one NB mono 20 ms SILK frame:
+3.3/2 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 3.3/3 head
   Figure 8
+3.3/4 Codecs.C.Opus.opus_packet_parse_impl
+  Two FB mono 5 ms CELT frames of the same compressed size:
+3.3/5 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 3.3/6 head
   Figure 9
+3.3/7 Codecs.C.Opus.opus_packet_parse_impl
+  Two FB mono 20 ms Hybrid frames of different compressed size:
+3.3/8 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 3.3/9 head
   Figure 10
+3.3/10 Codecs.C.Opus.opus_packet_parse_impl
+  Four FB stereo 20 ms CELT frames of the same compressed size:
+3.3/11 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 3.3/12 head
   Figure 11
+3.4/1 Codecs.C.Opus.opus_packet_parse_impl, Codecs.C.Opus.opus_decode_native
+  A receiver MUST NOT process packets that violate any of the rules above
 3.4/2 reader
   They are reserved for future applications, such as in-band headers
+3.4/3 Codecs.C.Opus.opus_packet_parse_impl, Codecs.C.Opus.opus_decode_native
+  Packets that violate these constraints may cause implementations of
 3.4/4 head
   These constraints are summarized here for reference:
+3.4/5 Codecs.Opus.framesOf, Codecs.C.Opus.opus_decode_native
+  [R1] Packets are at least one byte.
+3.4/6 Codecs.C.Opus.opus_packet_parse_impl
+  [R2] No implicit frame length is larger than 1275 bytes.
+3.4/7 Codecs.C.Opus.opus_packet_parse_impl
+  [R3] Code 1 packets have an odd total length, N, so that (N-1)/2 is an
+3.4/8 Codecs.C.Opus.opus_packet_parse_impl
+  [R4] Code 2 packets have enough bytes after the TOC for a valid frame
+3.4/9 Codecs.C.Opus.opus_packet_parse_impl
+  [R5] Code 3 packets contain at least one frame, but no more than 120 ms
+3.4/10 Codecs.C.Opus.opus_packet_parse_impl
+  [R6] The length of a CBR code 3 packet, N, is at least two bytes, the
+3.4/11 Codecs.C.Opus.opus_packet_parse_impl
+  [R7] VBR code 3 packets are large enough to contain all the header bytes
+4/1 Codecs.C.Opus.opus_decode_frame
+  The Opus decoder consists of two main blocks: the SILK decoder and the
+4/2 Codecs.C.Opus.opus_decode_frame
+  At any given time, one or both of the SILK and CELT decoders may be
+4/3 Codecs.C.Opus.opus_decode_frame
+  The output of the Opus decode is the sum of the outputs from the SILK and
+4/4 Codecs.C.Opus.opus_decode_frame
+  +---------+ +------------+ | SILK | | Sample | +->| Decoder |--->| Rate
 4.1/1 reader
   Opus uses an entropy coder based on range coding [RANGE-CODING]
 4.1/2 reader
   It is very similar to arithmetic encoding, except that encoding is done
+4.1/3 Codecs.C.Opus.ec_decode, Codecs.C.Opus.ec_dec_update
+  All of the calculations in the range coder must use bit- exact integer
+4.1/4 Codecs.C.Opus.ec_dec_bits
+  Symbols may also be coded as "raw bits" packed directly into the
+4.1/5 Codecs.C.Opus.ec_dec_bits
+  These are packed backwards starting at the end of the frame, as
 4.1/6 reader
   This reduces complexity and makes the stream more resilient to bit
+4.1/7 Codecs.C.Opus.ec_dec_bits, Codecs.C.Opus.decode_pulses
+  Raw bits are only used in the CELT layer.
+4.1/8 Codecs.C.Opus.ec_dec_bits, Codecs.C.Opus.ec_read_byte, Codecs.C.Opus.ec_read_byte_from_end
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
+4.1/9 Codecs.C.Opus.ec_dec_bits, Codecs.C.Opus.ec_read_byte, Codecs.C.Opus.ec_read_byte_from_end
+  + + : :
+4.1/10 Codecs.C.Opus.ec_dec_bits, Codecs.C.Opus.ec_read_byte, Codecs.C.Opus.ec_read_byte_from_end
+  + +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+ : | <-
 4.1/11 reader
   Legend:
 4.1/12 reader
   LSB = Least Significant Bit MSB = Most Significant Bit
 4.1/13 head
   Figure 12: Illustrative Example of Packing Range Coder and Raw Bits Data
+4.1/14 Codecs.C.Opus.ec_decode, Codecs.C.Opus.ec_dec_update
+  Each symbol coded by the range coder is drawn from a finite alphabet and
+4.1/15 Codecs.C.Opus.ec_decode, Codecs.C.Opus.ec_dec_update
+  Suppose there is a context with n symbols, identified with an index that
+4.1/16 Codecs.C.Opus.ec_decode, Codecs.C.Opus.ec_dec_update
+  The parameters needed to encode or decode symbol k in this context are
+4.1/17 Codecs.C.Opus.ec_decode, Codecs.C.Opus.ec_dec_update
+  The values of this tuple are derived from the probability model for the
+4.1/18 Codecs.C.Opus.ec_decode, Codecs.C.Opus.ec_dec_update
+  Because Opus uses static contexts, those are not updated as symbols are
+4.1/19 Codecs.C.Opus.ec_decode, Codecs.C.Opus.ec_dec_update
+  Let f[i] be the frequency of symbol i. Then, the three-tuple
+4.1/20 Codecs.C.Opus.ec_decode, Codecs.C.Opus.ec_dec_update
+  k-1 n-1 __ __ fl[k] = \ f[i], fh[k] = fl[k] + f[k], ft = \ f[i] /_ /_ i=0
 4.1/21 reader
   The range decoder extracts the symbols and integers encoded using the
+4.1/22 Codecs.C.Opus.ec_dec_init, Codecs.C.Opus.ec_dec_normalize
+  The range decoder maintains an internal state vector composed of the
+4.1/23 Codecs.C.Opus.ec_dec_init, Codecs.C.Opus.ec_dec_normalize
+  Both val and rng are 32-bit unsigned integer values.
+4.1.1/1 Codecs.C.Opus.ec_dec_init, Codecs.C.Opus.ec_read_byte
+  Let b0 be an 8-bit unsigned integer containing first input byte (or
+4.1.1/2 Codecs.C.Opus.ec_dec_init
+  The decoder initializes rng to 128 and initializes val to (127 -
+4.1.1/3 Codecs.C.Opus.ec_dec_init, Codecs.C.Opus.ec_dec_normalize
+  It saves the remaining bit, (b0&1), for use in the renormalization
 4.1.2/1 head
   Decoding a symbol is a two-step process.
+4.1.2/2 Codecs.C.Opus.ec_decode
+  The first step determines a 16-bit unsigned value fs, which lies within
+4.1.2/3 Codecs.C.Opus.ec_decode
+  The second step updates the range decoder state with the three-tuple
+4.1.2/4 Codecs.C.Opus.ec_decode
+  The first step is implemented by ec_decode() (entdec.c), which computes
+4.1.2/5 Codecs.C.Opus.ec_decode
+  val fs = ft - min(------ + 1, ft) rng/ft
+4.1.2/6 Codecs.C.Opus.ec_decode
+  The divisions here are integer division.
+4.1.2/7 Codecs.C.Opus.ec_decode, Codecs.C.Opus.decode_split
+  The decoder then identifies the symbol in the current context
+4.1.2/8 Codecs.C.Opus.ec_dec_update
+  It uses this tuple to update val according to
+4.1.2/9 Codecs.C.Opus.ec_dec_update
+  rng val = val - --- * (ft - fh[k]) ft
+4.1.2/10 Codecs.C.Opus.ec_dec_update
+  If fl[k] is greater than zero, then the decoder updates rng using
+4.1.2/11 Codecs.C.Opus.ec_dec_update
+  rng rng = --- * (fh[k] - fl[k]) ft
+4.1.2/12 Codecs.C.Opus.ec_dec_update
+  Otherwise, it updates rng using
+4.1.2/13 Codecs.C.Opus.ec_dec_update
+  rng rng = rng - --- * (ft - fh[k]) ft
 4.1.2/14 reader
   Using a special case for the first symbol (rather than the last symbol,
 4.1.2/15 reader
@@ -284,276 +626,1070 @@
   When contexts are designed so that 0 is the most probable symbol, which
 4.1.2/17 reader
   It also makes some of the special-case decoding routines in Section 4.1.3
+4.1.2/18 Codecs.C.Opus.ec_dec_update, Codecs.C.Opus.ec_dec_normalize
+  After the updates, implemented by ec_dec_update() (entdec.c), the decoder
+4.1.2.1/1 Codecs.C.Opus.ec_dec_normalize
+  To normalize the range, the decoder repeats the following process,
+4.1.2.1/2 Codecs.C.Opus.ec_dec_normalize
+  If rng is already greater than 2**23, the entire process is skipped.
+4.1.2.1/3 Codecs.C.Opus.ec_dec_normalize
+  First, it sets rng to (rng<<8).
+4.1.2.1/4 Codecs.C.Opus.ec_dec_normalize
+  Then, it reads the next byte of the Opus frame and forms an 8-bit value
+4.1.2.1/5 Codecs.C.Opus.ec_dec_normalize
+  The remaining bit in the byte just read is buffered for use in the next
+4.1.2.1/6 Codecs.C.Opus.ec_read_byte
+  If no more input bytes remain, it uses zero bits instead.
 4.1.2.1/7 head
   See Section 4.1.1 for the initialization used to process the first byte.
 4.1.2.1/8 head
   Then, it sets
+4.1.2.1/9 Codecs.C.Opus.ec_dec_normalize
+  val = ((val<<8) + (255-sym)) & 0x7FFFFFFF
+4.1.2.1/10 Codecs.C.Opus.ec_dec_bits, Codecs.C.Opus.ec_read_byte
+  It is normal and expected that the range decoder will read several bytes
+4.1.2.1/11 Codecs.C.Opus.ec_dec_bits, Codecs.C.Opus.ec_read_byte
+  This same data MUST also be returned as raw bits when requested.
 4.1.2.1/12 reader
   The encoder is expected to terminate the stream in such a way that the
 4.1.2.1/13 head
   Section 5.1.5 describes a procedure for doing this.
+4.1.2.1/14 Codecs.C.Opus.ec_read_byte
+  If the range decoder consumes all of the bytes belonging to the current
+4.1.2.1/15 Codecs.C.Opus.ec_dec_bits, Codecs.C.Opus.ec_read_byte
+  n n+1 n+2 n+3 0 1 2 3 4 5 6 7 0 1 2 3 4 5 6 7 0 1 2 3 4 5 6 7 0 1 2 3 4 5
 4.1.2.1/16 head
   Figure 13: Illustrative Example of Raw Bits Overlapping Range Coder Data
+4.1.3/1 Codecs.C.Opus.ec_decode_bin, Codecs.C.Opus.ec_dec_bit_logp, Codecs.C.Opus.ec_dec_icdf
+  The reference implementation uses three additional decoding methods that
+4.1.3.1/1 Codecs.C.Opus.ec_decode_bin
+  The first is ec_decode_bin() (entdec.c), defined using the parameter ftb
+4.1.3.1/2 Codecs.C.Opus.ec_decode_bin
+  It is mathematically equivalent to calling ec_decode() with ft =
+4.1.3.2/1 Codecs.C.Opus.ec_dec_bit_logp
+  The next is ec_dec_bit_logp() (entdec.c), which decodes a single binary
+4.1.3.2/2 Codecs.C.Opus.ec_dec_bit_logp
+  The context is described by a single parameter, logp, which is the
+4.1.3.2/3 Codecs.C.Opus.ec_dec_bit_logp
+  It is mathematically equivalent to calling ec_decode() with ft =
 4.1.3.2/4 reader
   The implementation requires no multiplications or divisions.
+4.1.3.3/1 Codecs.C.Opus.ec_dec_icdf
+  The last is ec_dec_icdf() (entdec.c), which decodes a single symbol with
+4.1.3.3/2 Codecs.C.Opus.ec_dec_icdf
+  The context is described by two parameters, an icdf ("inverse" cumulative
+4.1.3.3/3 Codecs.C.Opus.ec_dec_icdf; issue rfc6716-slips-of-the-description
+  As with ec_decode_bin(), (1<<ftb) is equivalent to ft. idcf[k], on the
+4.1.3.3/4 Codecs.C.Opus.ec_dec_icdf; issue rfc6716-slips-of-the-description
+  The function is mathematically equivalent to calling ec_decode() with ft
 4.1.3.3/5 reader
   Combining the search with the update allows the division to be replaced
 4.1.3.3/6 reader
   This is the primary interface with the range decoder in the SILK layer,
 4.1.3.3/7 reader
   Although icdf[k] is more convenient for the code, the frequency counts,
+4.1.3.3/8 Codecs.C.Opus.ec_dec_icdf, Codecs.C.Opus.silk_uniform4_iCDF
+  Therefore, this document lists the latter, not the former, when
+4.1.3.3/9 Codecs.C.Opus.ec_dec_icdf, Codecs.C.Opus.silk_uniform4_iCDF
+  The value of ft after the slash is always the sum of the entries in the
+4.1.3.3/10 Codecs.C.Opus.ec_dec_icdf
+  Contexts with identical probabilities, f[k]/ft, but different values of
+4.1.3.3/11 Codecs.C.Opus.ec_dec_icdf, Codecs.C.Opus.silk_decode_indices
+  An icdf table is also not capable of representing a PDF where the first
+4.1.3.3/12 Codecs.C.Opus.ec_dec_icdf, Codecs.C.Opus.silk_decode_indices
+  In such contexts, ec_dec_icdf() can decode the symbol by using a table
+4.1.4/1 Codecs.C.Opus.ec_dec_bits
+  The raw bits used by the CELT layer are packed at the end of the frame,
+4.1.4/2 Codecs.C.Opus.ec_dec_bits
+  The reference implementation reads them using ec_dec_bits() (entdec.c).
+4.1.4/3 Codecs.C.Opus.ec_dec_bits, Codecs.C.Opus.ec_read_byte
+  Because the range decoder must read several bytes ahead in the stream, as
+4.1.4/4 Codecs.C.Opus.ec_dec_bits, Codecs.C.Opus.ec_read_byte_from_end, Codecs.C.Opus.celt_decode_with_ec
+  The format should render it impossible to attempt to read more raw bits
+4.1.5/1 Codecs.C.Opus.ec_dec_uint
+  The function ec_dec_uint() (entdec.c) decodes one of ft equiprobable
+4.1.5/2 Codecs.C.Opus.ec_dec_uint
+  Because ec_decode() is limited to a total frequency of (2**16 - 1), it
 4.1.5/3 reader
   The limit of 8 bits in the range coded symbol is a trade-off between
+4.1.5/4 Codecs.C.Opus.ec_dec_uint
+  Using raw bits reduces the maximum number of divisions required in the
+4.1.5/5 Codecs.C.Opus.ec_dec_uint
+  ec_dec_uint() takes a single, positive parameter, ft, which is not
+4.1.5/6 Codecs.C.Opus.ec_dec_uint, Codecs.C.Opus.ec_ilog
+  Let ftb = ilog(ft - 1), i.e., the number of bits required to store (ft -
+4.1.5/7 Codecs.C.Opus.ec_dec_uint, Codecs.C.Opus.ec_ilog
+  If ftb is 8 or less, then t is decoded with t = ec_decode(ft), and the
+4.1.5/8 Codecs.C.Opus.ec_dec_uint
+  If ftb is greater than 8, then the top 8 bits of t are decoded using
+4.1.5/9 Codecs.C.Opus.ec_dec_uint
+  t = ec_decode(((ft - 1) >> (ftb - 8)) + 1)
+4.1.5/10 Codecs.C.Opus.ec_dec_uint
+  the decoder state is updated using the three-tuple (t, t + 1, ((ft - 1)
+4.1.5/11 Codecs.C.Opus.ec_dec_uint
+  t = (t << (ftb - 8)) | ec_dec_bits(ftb - 8)
+4.1.5/12 Codecs.C.Opus.ec_dec_uint, Codecs.C.Opus.ec_get_error
+  If, at this point, t >= ft, then the current frame is corrupt.
+4.1.5/13 Codecs.C.Opus.ec_dec_uint, Codecs.C.Opus.ec_get_error; choice
+  In that case, the decoder should assume there has been an error in the
+4.1.6/1 Codecs.C.Opus.ec_tell, Codecs.C.Opus.ec_tell_frac
+  The bit allocation routines in the CELT decoder need a conservative upper
 4.1.6/2 reader
   This drives allocation decisions that must match those made in the
+4.1.6/3 Codecs.C.Opus.ec_tell, Codecs.C.Opus.ec_tell_frac
+  The upper bound is computed in the reference implementation to whole-bit
+4.1.6/4 Codecs.C.Opus.ec_tell, Codecs.C.Opus.ec_tell_frac
+  Like all operations in the range coder, it must be implemented in a
+4.1.6/5 Codecs.C.Opus.ec_tell, Codecs.C.Opus.ec_tell_frac
+  ec_tell() is guaranteed to return ceil(ec_tell_frac()/8.0).
+4.1.6/6 Codecs.C.Opus.celt_decode_with_ec, Codecs.C.Opus.unquant_coarse_energy, Codecs.C.Opus.tf_decode
+  In various places, the codec will check to ensure there is enough room to
 4.1.6/7 reader
   In practice, although the number of bits used so far is an upper bound,
 4.1.6/8 reader
   However, this error is bounded, and periodic calls to ec_tell() or
+4.1.6/9 Codecs.C.Opus.celt_decode_with_ec, Codecs.C.Opus.ec_tell_frac
+  For a range coder symbol that requires a whole number of bits (i.e., for
 4.1.6/10 reader
   In this case, the return value of ec_tell_frac() will only advance by
+4.1.6/11 Codecs.C.Opus.celt_decode_with_ec, Codecs.C.Opus.ec_tell_frac
+  However, when p is not a whole number of bits, an extra 1/8th bit is
+4.1.6/12 Codecs.C.Opus.ec_dec_init, Codecs.C.Opus.ec_dec_normalize
+  The reference implementation keeps track of the total number of whole
 4.1.6/13 reader
   The extra two bits over the actual amount buffered by the range coder
+4.1.6/14 Codecs.C.Opus.ec_dec_init, Codecs.C.Opus.ec_dec_normalize
+  Each iteration through the range coder's renormalization loop increases
+4.1.6/15 Codecs.C.Opus.ec_dec_bits
+  Reading raw bits increases nbits_total by the number of raw bits read.
+4.1.6.1/1 Codecs.C.Opus.ec_tell
+  The whole number of bits buffered in rng may be estimated via lg =
+4.1.6.1/2 Codecs.C.Opus.ec_tell
+  It returns (nbits_total - lg).
+4.1.6.1/3 Codecs.C.Opus.ec_tell, Codecs.C.Opus.ec_dec_init
+  In a newly initialized decoder, before any symbols have been read, this
 4.1.6.1/4 reader
   This is the bit reserved for termination of the encoder.
+4.1.6.2/1 Codecs.C.Opus.ec_tell_frac
+  ec_tell_frac() estimates the number of bits buffered in rng to fractional
+4.1.6.2/2 Codecs.C.Opus.ec_tell_frac
+  Since rng must be greater than 2**23 after renormalization, lg must be at
 4.1.6.2/3 head
   Let
+4.1.6.2/4 Codecs.C.Opus.ec_tell_frac
+  r_Q15 = rng >> (lg-16)
+4.1.6.2/5 Codecs.C.Opus.ec_tell_frac
+  so that 32768 <= r_Q15 < 65536, an unsigned Q15 value representing the
 4.1.6.2/6 head
   Then, the following procedure can be used to add one bit of precision to
 4.1.6.2/7 head
   First, update
+4.1.6.2/8 Codecs.C.Opus.ec_tell_frac
+  r_Q15 = (r_Q15*r_Q15) >> 15
 4.1.6.2/9 head
   Then, add the 16th bit of r_Q15 to lg via
+4.1.6.2/10 Codecs.C.Opus.ec_tell_frac
+  lg = 2*lg + (r_Q15 >> 16)
 4.1.6.2/11 head
   Finally, if this bit was a 1, reduce r_Q15 by a factor of two via
+4.1.6.2/12 Codecs.C.Opus.ec_tell_frac
+  r_Q15 = r_Q15 >> 1
+4.1.6.2/13 Codecs.C.Opus.ec_tell_frac
+  so that it once again lies in the range 32768 <= r_Q15 < 65536.
+4.1.6.2/14 Codecs.C.Opus.ec_tell_frac
+  This procedure is repeated three times to extend lg to 1/8th bit
+4.2/1 Codecs.C.Opus.silk_decode_core
+  The decoder's LP layer uses a modified version of the SILK codec (herein
+4.2/2 Codecs.C.Opus.opus_decode_frame
+  It runs at NB, MB, and WB sample rates internally.
+4.2/3 Codecs.C.Opus.opus_decode_frame
+  When used in a SWB or FB Hybrid frame, the LP layer itself still only
 4.2.1/1 head
   An overview of the decoder is given in Figure 14.
+4.2.1/2 Codecs.C.Opus.silk_decode_frame
+  +---------+ +------------+ -->| Range |--->| Decode
+4.2.1/3 Codecs.C.Opus.silk_decode_frame
+  1: Range encoded bitstream 2: Coded parameters 3: Pulses, LSBs, and signs
 4.2.1/4 head
   Figure 14: SILK Decoder
+4.2.1/5 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_decode_pulses
+  The decoder feeds the bitstream (1) to the range decoder from Section 4.1
+4.2.1/6 Codecs.C.Opus.silk_decode_core
+  These parameters (3, 4, 5) are used to generate an excitation signal (see
+4.2.1/7 Codecs.C.Opus.silk_stereo_MS_to_LR
+  For stereo streams, the mid-side representation is converted to separate
+4.2.1/8 Codecs.C.Opus.silk_resampler, Codecs.C.Opus.opus_decode_frame
+  The result is finally resampled to the desired output sample rate (e.g.,
+4.2.2/1 Codecs.C.Opus.silk_Decode
+  Internally, the LP layer of a single Opus frame is composed of either a
+4.2.2/2 Codecs.C.Opus.silk_Decode
+  A stereo Opus frame may double the number of regular SILK frames (up to a
+4.2.2/3 Codecs.C.Opus.silk_Decode
+  Optional Low Bit-Rate Redundancy (LBRR) frames, which are reduced-
+4.2.2/4 Codecs.C.Opus.silk_Decode
+  If present, these appear before the regular SILK frames.
 4.2.2/5 reader
   They are, in most respects, identical to regular, active SILK frames,
 4.2.2/6 reader
   This document uses "SILK frame" to refer to either one and "regular SILK
+4.2.2/7 Codecs.C.Opus.silk_Decode, Codecs.C.Opus.silk_decoder_set_fs
+  Logically, each SILK frame is, in turn, composed of either two or four 5
+4.2.2/8 Codecs.C.Opus.silk_decode_indices
+  Various parameters, such as the quantization gain of the excitation and
+4.2.2/9 Codecs.C.Opus.silk_decode_indices
+  Physically, the parameters for each subframe are interleaved in the
+4.2.2/10 Codecs.C.Opus.silk_Decode
+  All of these frames and subframes are decoded from the same range coder,
 4.2.2/11 reader
   Thus, packing multiple SILK frames in a single Opus frame saves, on
 4.2.2/12 reader
   It also allows some parameters to be predicted from prior SILK frames in
+4.2.2/13 Codecs.C.Opus.silk_Decode
+  Stereo support in SILK uses a variant of mid-side coding, allowing a mono
+4.2.2/14 Codecs.C.Opus.silk_Decode
+  However, the data for the two channels is interleaved, so a mono decoder
 4.2.2/15 reader
   It would be required to do so anyway for Hybrid Opus frames or to support
 4.2.2/16 head
   Table 3 summarizes the overall grouping of the contents of the LP layer.
 4.2.2/17 head
   Figures 15 and 16 illustrate the ordering of the various SILK frames for
+4.2.2/18 Codecs.C.Opus.silk_Decode
+  +-----------------------------------+---------------+---------------+ |
 4.2.2/19 head
   Table 3: Organization of the SILK layer of an Opus Frame
+4.2.2/20 Codecs.C.Opus.silk_Decode
+  +---------------------------------+ | VAD Flags |
 4.2.2/21 head
   Figure 15: A 60 ms Mono Frame
+4.2.2/22 Codecs.C.Opus.silk_Decode
+  +---------------------------------------+ | Mid VAD Flags |
 4.2.2/23 head
   Figure 16: A 60 ms Stereo Frame
+4.2.3/1 Codecs.C.Opus.silk_Decode
+  The LP layer begins with two to eight header bits, decoded in
+4.2.3/2 Codecs.C.Opus.silk_Decode
+  These consist of one Voice Activity Detection (VAD) bit per frame (up to
+4.2.3/3 Codecs.C.Opus.silk_Decode
+  For a stereo packet, these first flags correspond to the mid channel, and
+4.2.3/4 Codecs.C.Opus.silk_Decode
+  Because these are the first symbols decoded by the range coder and
 4.2.3/5 reader
   Thus, a receiver can determine if an Opus frame contains any active SILK
+4.2.4/1 Codecs.C.Opus.silk_Decode
+  For Opus frames longer than 20 ms, a set of LBRR flags is decoded for
+4.2.4/2 Codecs.C.Opus.silk_Decode
+  Each set contains one flag per 20 ms SILK frame.
+4.2.4/3 Codecs.C.Opus.silk_Decode
+  40 ms Opus frames use the 2-frame LBRR flag PDF from Table 4, and 60 ms
+4.2.4/4 Codecs.C.Opus.silk_Decode
+  For each channel, the resulting 2- or 3-bit integer contains the
+4.2.4/5 Codecs.C.Opus.silk_Decode, Codecs.C.Opus.silk_LBRR_flags_2_iCDF, Codecs.C.Opus.silk_LBRR_flags_3_iCDF, Codecs.C.Opus.silk_LBRR_flags_iCDF_ptr
+  +------------+-------------------------------------+ | Frame Size | PDF |
 4.2.4/6 head
   Table 4: LBRR Flag PDFs
+4.2.4/7 Codecs.C.Opus.silk_Decode
+  A 10 or 20 ms Opus frame does not contain any per-frame LBRR flags, as
+4.2.4/8 Codecs.C.Opus.silk_Decode
+  The global LBRR flag in the header bits (see Section 4.2.3) is already
+4.2.5/1 Codecs.C.Opus.silk_Decode
+  The LBRR frames, if present, contain an encoded representation of the
+4.2.5/2 Codecs.C.Opus.silk_Decode
+  When one of these parameters changes from one Opus frame to the next,
+4.2.5/3 Codecs.C.Opus.silk_Decode
+  For example, when switching from 20 ms to 60 ms, the 60 ms Opus frame may
+4.2.5/4 Codecs.C.Opus.silk_Decode
+  When switching from 20 ms to 10 ms, the 10 ms Opus frame can contain an
+4.2.5/5 Codecs.C.Opus.silk_Decode
+  When switching from mono to stereo, the LBRR frames in the first stereo
 4.2.5/6 out it is for whoever writes a file, and a reader takes any
   In order to properly produce LBRR frames under all conditions, an encoder
 4.2.5/7 reader
   However, the reference implementation opts to disable LBRR frames at the
 4.2.5/8 reader
   Since transitions are relatively infrequent in normal usage, this does
+4.2.5/9 Codecs.C.Opus.silk_Decode
+  The LBRR frames immediately follow the LBRR flags, prior to any regular
 4.2.5/10 head
   Section 4.2.7 describes their exact contents.
+4.2.5/11 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_Decode
+  LBRR frames do not include their own separate VAD flags.
+4.2.5/12 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_Decode
+  LBRR frames are only meant to be transmitted for active speech, thus all
+4.2.5/13 Codecs.C.Opus.silk_Decode
+  In a stereo Opus frame longer than 20 ms, although the per-frame LBRR
+4.2.5/14 Codecs.C.Opus.silk_Decode
+  The decoder parses an LBRR frame for the mid channel of a given 20 ms
+4.2.6/1 Codecs.C.Opus.silk_Decode
+  The regular SILK frame(s) follow the LBRR frames (if any).
 4.2.6/2 head
   Section 4.2.7 describes their contents, as well.
+4.2.6/3 Codecs.C.Opus.silk_decode_indices
+  Unlike the LBRR frames, a regular SILK frame is coded for each time
+4.2.6/4 Codecs.C.Opus.silk_Decode
+  For stereo Opus frames longer than 20 ms, the regular mid and side SILK
+4.2.6/5 Codecs.C.Opus.silk_Decode
+  The side frame may be skipped by coding an appropriate flag, as detailed
 4.2.7/1 head
   Each SILK frame includes a set of side information that encodes
+4.2.7/2 Codecs.C.Opus.silk_decode_indices
+  o The frame type and quantization type (Section 4.2.7.3),
+4.2.7/3 Codecs.C.Opus.silk_decode_indices
+  o Quantization gains (Section 4.2.7.4),
+4.2.7/4 Codecs.C.Opus.silk_decode_indices
+  o Short-term prediction filter coefficients (Section 4.2.7.5),
+4.2.7/5 Codecs.C.Opus.silk_decode_indices
+  o A Line Spectral Frequencies (LSFs) interpolation weight (Section
+4.2.7/6 Codecs.C.Opus.silk_decode_indices
+  o LTP filter lags and gains (Section 4.2.7.6), and
+4.2.7/7 Codecs.C.Opus.silk_decode_indices
+  o A Linear Congruential Generator (LCG) seed (Section 4.2.7.7).
+4.2.7/8 Codecs.C.Opus.silk_decode_pulses
+  The quantized excitation signal (see Section 4.2.7.8) follows these at
 4.2.7/9 head
   Table 5 details the overall organization of a SILK frame.
+4.2.7/10 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_decode_pulses
+  +---------------------------+-------------------+-------------------+ |
 4.2.7/11 head
   Table 5: Order of the Symbols in an Individual SILK Frame
+4.2.7.1/1 Codecs.C.Opus.silk_stereo_decode_pred, Codecs.C.Opus.silk_Decode
+  A SILK frame corresponding to the mid channel of a stereo Opus frame
+4.2.7.1/2 Codecs.C.Opus.silk_stereo_MS_to_LR
+  Since these weights can change on every frame, the first portion of each
+4.2.7.1/3 Codecs.C.Opus.silk_Decode
+  These prediction weights are never included in a mono Opus frame, and the
+4.2.7.1/4 Codecs.C.Opus.silk_Decode
+  They are also not included in an LBRR frame for the side channel, even if
+4.2.7.1/5 Codecs.C.Opus.silk_Decode
+  In that case, the previous weights are used, again substituting in zeros
+4.2.7.1/6 Codecs.C.Opus.silk_Decode
+  To summarize, these weights are coded if and only if
+4.2.7.1/7 Codecs.C.Opus.silk_Decode
+  o This is a stereo Opus frame (Section 3.1), and
+4.2.7.1/8 Codecs.C.Opus.silk_Decode
+  o The current SILK frame corresponds to the mid channel.
+4.2.7.1/9 Codecs.C.Opus.silk_stereo_decode_pred
+  The prediction weights are coded in three separate pieces, which are
+4.2.7.1/10 Codecs.C.Opus.silk_stereo_decode_pred, Codecs.C.Opus.silk_stereo_pred_joint_iCDF
+  The first piece jointly codes the high-order part of a table index for
+4.2.7.1/11 Codecs.C.Opus.silk_stereo_decode_pred, Codecs.C.Opus.silk_uniform3_iCDF
+  The second piece codes the low-order part of each table index.
+4.2.7.1/12 Codecs.C.Opus.silk_stereo_decode_pred, Codecs.C.Opus.silk_uniform5_iCDF
+  The third piece codes an offset used to linearly interpolate between
 4.2.7.1/13 head
   The details are as follows.
+4.2.7.1/14 Codecs.C.Opus.silk_stereo_decode_pred, Codecs.C.Opus.silk_stereo_pred_joint_iCDF
+  Let n be an index decoded with the 25-element stage-1 PDF in Table 6.
+4.2.7.1/15 Codecs.C.Opus.silk_stereo_decode_pred
+  Then, let i0 and i1 be indices decoded with the stage-2 and stage-3 PDFs
+4.2.7.1/16 Codecs.C.Opus.silk_stereo_pred_joint_iCDF, Codecs.C.Opus.silk_uniform3_iCDF, Codecs.C.Opus.silk_uniform5_iCDF
+  +-------+-----------------------------------------------------------+ |
 4.2.7.1/17 head
   Table 6: Stereo Weight PDFs
+4.2.7.1/18 Codecs.C.Opus.silk_stereo_decode_pred
+  Then, use n, i0, and i2 to form two table indices, wi0 and wi1, according
+4.2.7.1/19 Codecs.C.Opus.silk_stereo_decode_pred
+  wi0 = i0 + 3*(n/5) wi1 = i2 + 3*(n%5)
+4.2.7.1/20 Codecs.C.Opus.silk_stereo_decode_pred
+  where the division is integer division.
+4.2.7.1/21 Codecs.C.Opus.silk_stereo_decode_pred
+  The range of these indices is 0 to 14, inclusive.
+4.2.7.1/22 Codecs.C.Opus.silk_stereo_decode_pred
+  Let w_Q13[i] be the i'th weight from Table 7.
 4.2.7.1/23 head
   Then, the two prediction weights, w0_Q13 and w1_Q13, are
+4.2.7.1/24 Codecs.C.Opus.silk_stereo_decode_pred
+  w1_Q13 = w_Q13[wi1] + (((w_Q13[wi1+1] - w_Q13[wi1])*6554) >> 16)*(2*i3 +
+4.2.7.1/25 Codecs.C.Opus.silk_stereo_decode_pred
+  w0_Q13 = w_Q13[wi0] + (((w_Q13[wi0+1] - w_Q13[wi0])*6554) >> 16)*(2*i1 +
+4.2.7.1/26 Codecs.C.Opus.silk_stereo_decode_pred
+  - w1_Q13
+4.2.7.1/27 Codecs.C.Opus.silk_stereo_decode_pred
+  N.B., w1_Q13 is computed first here, because w0_Q13 depends on it.
 4.2.7.1/28 reader
   The constant 6554 is approximately 0.1 in Q16.
+4.2.7.1/29 Codecs.C.Opus.silk_stereo_decode_pred
+  Although wi0 and wi1 only have 15 possible values, Table 7 contains 16
+4.2.7.1/30 Codecs.C.Opus.silk_stereo_pred_quant_Q13
+  +-------+--------------+ | Index | Weight (Q13) |
 4.2.7.1/31 head
   Table 7: Stereo Weight Table
+4.2.7.2/1 Codecs.C.Opus.silk_Decode
+  A flag appears after the stereo prediction weights that indicates if only
 4.2.7.2/2 head
   It appears only when
+4.2.7.2/3 Codecs.C.Opus.silk_Decode
+  o This is a stereo Opus frame (see Section 3.1),
+4.2.7.2/4 Codecs.C.Opus.silk_Decode
+  o The current SILK frame corresponds to the mid channel, and
 4.2.7.2/5 head
   o Either
+4.2.7.2/6 Codecs.C.Opus.silk_Decode
+  * This is a regular SILK frame where the VAD flags (see Section 4.2.3)
+4.2.7.2/7 Codecs.C.Opus.silk_Decode
+  * This is an LBRR frame where the LBRR flags (see Sections 4.2.3 and
+4.2.7.2/8 Codecs.C.Opus.silk_Decode
+  It is omitted when there are no stereo weights, for all of the same
+4.2.7.2/9 Codecs.C.Opus.silk_Decode
+  It is also omitted for a regular SILK frame when the VAD flag of the
+4.2.7.2/10 Codecs.C.Opus.silk_Decode
+  The side channel must be coded in this case, making the mid-only flag
+4.2.7.2/11 Codecs.C.Opus.silk_Decode
+  It is also omitted for an LBRR frame when the corresponding LBRR flags
+4.2.7.2/12 Codecs.C.Opus.silk_stereo_decode_mid_only
+  When the flag is present, the decoder reads a single value using the PDF
+4.2.7.2/13 Codecs.C.Opus.silk_Decode
+  If the flag is set, then there is no corresponding SILK frame for the
+4.2.7.2/14 Codecs.C.Opus.silk_Decode
+  As stated above, LBRR frames still include this flag when the LBRR flag
+4.2.7.2/15 Codecs.C.Opus.silk_Decode; choice
+  In that case, if this flag is zero (indicating that there should be a
 4.2.7.2/16 reader
   Otherwise, the stereo image will collapse.
+4.2.7.2/17 Codecs.C.Opus.silk_stereo_only_code_mid_iCDF
+  +---------------+ | PDF | +---------------+ | {192, 64}/256 |
 4.2.7.2/18 head
   Table 8: Mid-only Flag PDF
+4.2.7.3/1 Codecs.C.Opus.silk_decode_indices
+  Each SILK frame contains a single "frame type" symbol that jointly codes
+4.2.7.3/2 Codecs.C.Opus.silk_decode_indices
+  If the current frame is a regular SILK frame whose VAD bit was not set
+4.2.7.3/3 Codecs.C.Opus.silk_decode_indices
+  If the frame is an LBRR frame or a regular SILK frame whose VAD flag was
+4.2.7.3/4 Codecs.C.Opus.silk_decode_indices
+  Table 10 translates between the value of the frame type symbol and the
+4.2.7.3/5 Codecs.C.Opus.silk_type_offset_VAD_iCDF, Codecs.C.Opus.silk_type_offset_no_VAD_iCDF
+  +----------+-----------------------------+ | VAD Flag | PDF |
 4.2.7.3/6 head
   Table 9: Frame Type PDFs
+4.2.7.3/7 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_Quantization_Offsets_Q10
+  +------------+-------------+--------------------------+ | Frame Type |
 4.2.7.3/8 head
   Table 10: Signal Type and Quantization Offset Type from Frame Type
+4.2.7.4/1 Codecs.C.Opus.silk_decode_indices
+  A separate quantization gain is coded for each 5 ms subframe.
 4.2.7.4/2 reader
   These gains control the step size between quantization levels of the
 4.2.7.4/3 reader
   They are independent of and unrelated to the pitch contours coded for
+4.2.7.4/4 Codecs.C.Opus.silk_gains_dequant
+  The quantization gains are themselves uniformly quantized to 6 bits on a
+4.2.7.4/5 Codecs.C.Opus.silk_decode_indices
+  The subframe gains are either coded independently, or relative to the
 4.2.7.4/6 head
   Independent coding is used if and only if
+4.2.7.4/7 Codecs.C.Opus.silk_decode_indices
+  o This is the first subframe in the current SILK frame, and
 4.2.7.4/8 head
   o Either
+4.2.7.4/9 Codecs.C.Opus.silk_decode_indices
+  * This is the first SILK frame of its type (LBRR or regular) for this
+4.2.7.4/10 Codecs.C.Opus.silk_Decode
+  * The previous SILK frame of the same type (LBRR or regular) for this
+4.2.7.4/11 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_gain_iCDF
+  In an independently coded subframe gain, the 3 most significant bits of
+4.2.7.4/12 Codecs.C.Opus.silk_gain_iCDF
+  +-------------+------------------------------------+ | Signal Type | PDF
 4.2.7.4/13 head
   Table 11: PDFs for Independent Quantization Gain MSB Coding
+4.2.7.4/14 Codecs.C.Opus.silk_decode_indices
+  The 3 least significant bits are decoded using a uniform PDF:
+4.2.7.4/15 Codecs.C.Opus.silk_uniform8_iCDF
+  +--------------------------------------+ | PDF |
 4.2.7.4/16 head
   Table 12: PDF for Independent Quantization Gain LSB Coding
+4.2.7.4/17 Codecs.C.Opus.silk_decode_indices
+  These 6 bits are combined to form a value, gain_index, between 0 and
+4.2.7.4/19 Codecs.C.Opus.silk_gains_dequant
+  When the gain for the previous subframe is available, then the current
+4.2.7.4/20 Codecs.C.Opus.silk_gains_dequant
+  log_gain = max(gain_index, previous_log_gain - 16)
 4.2.7.4/21 reader
   This may help some implementations limit the change in precision of their
 4.2.7.4/22 reader
   The indices to which this clamp applies cannot simply be removed from the
+4.2.7.4/23 Codecs.C.Opus.silk_decoder_set_fs, Codecs.C.Opus.silk_Decode
+  The clamping is skipped after a decoder reset, and in the side channel if
+4.2.7.4/24 Codecs.C.Opus.silk_Decode; choice
+  It MAY also be skipped after packet loss.
+4.2.7.4/25 Codecs.C.Opus.silk_decode_indices
+  For subframes that do not have an independent gain (including the first
+4.2.7.4/26 Codecs.C.Opus.silk_decode_indices
+  The PDF in Table 13 yields a delta_gain_index value between 0 and 40,
+4.2.7.4/27 Codecs.C.Opus.silk_delta_gain_iCDF
+  +-------------------------------------------------------------------+ |
 4.2.7.4/28 head
   Table 13: PDF for Delta Quantization Gain Coding
+4.2.7.4/29 Codecs.C.Opus.silk_gains_dequant
+  The following formula translates this index into a quantization gain for
+4.2.7.4/30 Codecs.C.Opus.silk_gains_dequant
+  log_gain = clamp(0, max(2*delta_gain_index - 16, previous_log_gain +
+4.2.7.4/31 Codecs.C.Opus.silk_gains_dequant
+  silk_gains_dequant() (gain_quant.c) dequantizes log_gain for the k'th
+4.2.7.4/32 Codecs.C.Opus.silk_gains_dequant
+  gain_Q16[k] = silk_log2lin((0x1D1C71*log_gain>>16) + 2090)
+4.2.7.4/33 Codecs.C.Opus.silk_log2lin
+  The function silk_log2lin() (log2lin.c) computes an approximation of
+4.2.7.4/34 Codecs.C.Opus.silk_log2lin
+  Let i = inLog_Q7>>7 be the integer part of inLogQ7 and f = inLog_Q7&127
 4.2.7.4/35 head
   Then,
+4.2.7.4/36 Codecs.C.Opus.silk_log2lin
+  (1<<i) + ((-174*f*(128-f)>>16)+f)*((1<<i)>>7)
+4.2.7.4/37 Codecs.C.Opus.silk_log2lin
+  yields the approximate exponential.
+4.2.7.4/38 Codecs.C.Opus.silk_gains_dequant
+  The final Q16 gain values lies between 81920 and 1686110208, inclusive
 4.2.7.5/1 head
   Coding (LPC) Coefficients
+4.2.7.5/2 Codecs.C.Opus.silk_NLSF_decode
+  A set of normalized Line Spectral Frequency (LSF) coefficients follow the
+4.2.7.5/3 Codecs.C.Opus.silk_NLSF_stabilize
+  Once decoded, the normalized LSFs form an increasing list of Q15 values
 4.2.7.5/4 reader
   These represent the interleaved zeros on the upper half of the unit
+4.2.7.5/5 Codecs.C.Opus.silk_NLSF_decode, Codecs.C.Opus.silk_NLSF_stabilize, Codecs.C.Opus.silk_NLSF2A, Codecs.C.Opus.silk_bwexpander_32, Codecs.C.Opus.silk_LPC_inverse_pred_gain
+  Because of non-linear effects in the decoding process, an implementation
 4.2.7.5/6 out it is for whoever writes a file, and a reader takes any
   An encoder SHOULD also use the same process.
+4.2.7.5/7 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_NLSF_decode
+  The normalized LSFs are coded using a two-stage vector quantizer (VQ)
+4.2.7.5/8 Codecs.C.Opus.silk_decoder_set_fs, Codecs.C.Opus.silk_NLSF_CB_NB_MB, Codecs.C.Opus.silk_NLSF_CB_WB
+  NB and MB frames use an order-10 predictor, while WB frames use an
+4.2.7.5/9 Codecs.C.Opus.silk_decoder_set_fs, Codecs.C.Opus.silk_NLSF_CB_NB_MB, Codecs.C.Opus.silk_NLSF_CB_WB
+  Thus, each of these two cases uses a different set of tables.
+4.2.7.5/10 Codecs.C.Opus.silk_decode_parameters
+  After reconstructing the normalized LSFs (Section 4.2.7.5.3), the decoder
 4.2.7.5/11 reader
   All of this is necessary to ensure the reconstruction process is stable.
+4.2.7.5.1/1 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_NLSF_CB_NB_MB, Codecs.C.Opus.silk_NLSF_CB_WB
+  The first VQ stage uses a 32-element codebook, coded with one of the PDFs
+4.2.7.5.1/2 Codecs.C.Opus.silk_decode_indices
+  This yields a single index, I1, for the entire frame, which
+4.2.7.5.1/4 Codecs.C.Opus.silk_NLSF_decode
+  Indexes an element in a coarse codebook,
+4.2.7.5.1/6 Codecs.C.Opus.silk_NLSF_unpack
+  Selects the PDFs for the second stage of the VQ, and
+4.2.7.5.1/8 Codecs.C.Opus.silk_NLSF_unpack
+  Selects the prediction weights used to remove intra-frame redundancy from
+4.2.7.5.1/9 Codecs.C.Opus.silk_NLSF_decode
+  The actual codebook elements are listed in Tables 23 and 24, but they are
+4.2.7.5.1/10 Codecs.C.Opus.silk_NLSF_CB1_iCDF_NB_MB, Codecs.C.Opus.silk_NLSF_CB1_iCDF_WB
+  +-----------+----------+--------------------------------------------+ |
 4.2.7.5.1/11 head
   Table 14: PDFs for Normalized LSF Stage-1 Index Decoding
+4.2.7.5.2/1 Codecs.C.Opus.silk_NLSF_unpack, Codecs.C.Opus.silk_decode_indices
+  A total of 16 PDFs are available for the LSF residual in the second
+4.2.7.5.2/2 Codecs.C.Opus.silk_NLSF_unpack, Codecs.C.Opus.silk_decode_indices
+  Which PDF is used for which coefficient is driven by the index, I1,
+4.2.7.5.2/3 Codecs.C.Opus.silk_NLSF_unpack, Codecs.C.Opus.silk_decode_indices
+  Table 17 lists the letter of the corresponding PDF for each normalized
+4.2.7.5.2/4 Codecs.C.Opus.silk_NLSF_CB2_iCDF_NB_MB
+  +----------+--------------------------------------+ | Codebook | PDF |
 4.2.7.5.2/5 head
   Table 15: PDFs for NB/MB Normalized LSF Stage-2 Index Decoding
+4.2.7.5.2/6 Codecs.C.Opus.silk_NLSF_CB2_iCDF_WB
+  +----------+---------------------------------------+ | Codebook | PDF |
 4.2.7.5.2/7 head
   Table 16: PDFs for WB Normalized LSF Stage-2 Index Decoding
+4.2.7.5.2/8 Codecs.C.Opus.silk_NLSF_CB2_SELECT_NB_MB; issue rfc6716-slips-of-the-description
+  +----+---------------------+ | I1 | Coefficient |
 4.2.7.5.2/9 head
   Table 17: Codebook Selection for NB/MB Normalized LSF Stage-2 Index
+4.2.7.5.2/10 Codecs.C.Opus.silk_NLSF_CB2_SELECT_WB
+  +----+------------------------------------------------+ | I1 |
 4.2.7.5.2/11 head
   Table 18: Codebook Selection for WB Normalized LSF Stage-2 Index Decoding
 4.2.7.5.2/12 head
   Decoding the second stage residual proceeds as follows.
+4.2.7.5.2/13 Codecs.C.Opus.silk_decode_indices
+  For each coefficient, the decoder reads a symbol using the PDF
+4.2.7.5.2/14 Codecs.C.Opus.silk_decode_indices
+  If the index is either -4 or 4, it reads a second symbol using the PDF in
+4.2.7.5.2/15 Codecs.C.Opus.silk_decode_indices
+  This gives the index, I2[k], a total range of -10 to 10, inclusive.
+4.2.7.5.2/16 Codecs.C.Opus.silk_NLSF_EXT_iCDF
+  +-------------------------------+ | PDF |
 4.2.7.5.2/17 head
   Table 19: PDF for Normalized LSF Index Extension Decoding
+4.2.7.5.2/18 Codecs.C.Opus.silk_NLSF_decode
+  The decoded indices from both stages are translated back into normalized
+4.2.7.5.2/19 Codecs.C.Opus.silk_NLSF_decode
+  The stage-2 indices represent residuals after both the first stage of the
 4.2.7.5.2/20 reader
   The backwards prediction process in the encoder subtracts a prediction
+4.2.7.5.2/21 Codecs.C.Opus.silk_NLSF_decode
+  The decoder must undo this process.
+4.2.7.5.2/22 Codecs.C.Opus.silk_NLSF_unpack, Codecs.C.Opus.silk_NLSF_PRED_NB_MB_Q8, Codecs.C.Opus.silk_NLSF_PRED_WB_Q8
+  Table 20 contains lists of prediction weights for each coefficient.
+4.2.7.5.2/23 Codecs.C.Opus.silk_NLSF_unpack, Codecs.C.Opus.silk_NLSF_PRED_NB_MB_Q8, Codecs.C.Opus.silk_NLSF_PRED_WB_Q8
+  There are two lists for NB and MB, and another two lists for WB, giving
+4.2.7.5.2/24 Codecs.C.Opus.silk_NLSF_PRED_NB_MB_Q8, Codecs.C.Opus.silk_NLSF_PRED_WB_Q8
+  +-------------+-----+-----+-----+-----+ | Coefficient | A | B | C | D |
 4.2.7.5.2/25 head
   Table 20: Prediction Weights for Normalized LSF Decoding
+4.2.7.5.2/26 Codecs.C.Opus.silk_NLSF_residual_dequant
+  The prediction is undone using the procedure implemented in
+4.2.7.5.2/27 Codecs.C.Opus.silk_NLSF_residual_dequant
+  Each coefficient selects its prediction weight from one of the two lists
+4.2.7.5.2/28 Codecs.C.Opus.silk_NLSF_residual_dequant
+  Table 21 gives the selections for each coefficient for NB and MB, and
+4.2.7.5.2/29 Codecs.C.Opus.silk_NLSF_residual_dequant
+  Let d_LPC be the order of the codebook, i.e., 10 for NB and MB, and 16
+4.2.7.5.2/30 Codecs.C.Opus.silk_NLSF_residual_dequant
+  Then, the stage-2 residual for each coefficient is computed via
+4.2.7.5.2/31 Codecs.C.Opus.silk_NLSF_residual_dequant
+  res_Q10[k] = (k+1 < d_LPC ? (res_Q10[k+1]*pred_Q8[k])>>8 : 0)
+4.2.7.5.2/32 Codecs.C.Opus.silk_NLSF_residual_dequant
+  + ((((I2[k]<<10) - sign(I2[k])*102)*qstep)>>16) ,
+4.2.7.5.2/33 Codecs.C.Opus.silk_NLSF_CB_NB_MB, Codecs.C.Opus.silk_NLSF_CB_WB
+  where qstep is the Q16 quantization step size, which is 11796 for NB and
+4.2.7.5.2/34 Codecs.C.Opus.silk_NLSF_CB2_SELECT_NB_MB; issue rfc6716-slips-of-the-description
+  +----+-------------------+ | I1 | Coefficient |
 4.2.7.5.2/35 head
   Table 21: Prediction Weight Selection for NB/MB Normalized LSF Decoding
+4.2.7.5.2/36 Codecs.C.Opus.silk_NLSF_CB2_SELECT_WB
+  +----+---------------------------------------------+ | I1 | Coefficient |
 4.2.7.5.2/37 head
   Table 22: Prediction Weight Selection for WB Normalized LSF Decoding
 4.2.7.5.3/1 reader
   Once the stage-1 index I1 and the stage-2 residual res_Q10[] have been
+4.2.7.5.3/2 Codecs.C.Opus.silk_NLSF_VQ_weights_laroia
+  The spectral distortion introduced by the quantization of each LSF
+4.2.7.5.3/3 Codecs.C.Opus.silk_NLSF_VQ_weights_laroia
+  The weights are derived directly from the stage-1 codebook vector.
+4.2.7.5.3/4 Codecs.C.Opus.silk_NLSF_VQ_weights_laroia
+  Let cb1_Q8[k] be the k'th entry of the stage-1 codebook vector from Table
+4.2.7.5.3/5 Codecs.C.Opus.silk_NLSF_VQ_weights_laroia
+  Then, for 0 <= k < d_LPC, the following expression computes the square of
+4.2.7.5.3/6 Codecs.C.Opus.silk_NLSF_VQ_weights_laroia
+  w2_Q18[k] = (1024/(cb1_Q8[k] - cb1_Q8[k-1])
+4.2.7.5.3/7 Codecs.C.Opus.silk_NLSF_VQ_weights_laroia
+  + 1024/(cb1_Q8[k+1] - cb1_Q8[k])) << 16
+4.2.7.5.3/8 Codecs.C.Opus.silk_NLSF_VQ_weights_laroia
+  where cb1_Q8[-1] = 0 and cb1_Q8[d_LPC] = 256, and the division is integer
+4.2.7.5.3/9 Codecs.C.Opus.silk_SQRT_APPROX, Codecs.C.Opus.silk_CLZ_FRAC
+  This is reduced to an unsquared, Q9 value using the following square-root
+4.2.7.5.3/10 Codecs.C.Opus.silk_SQRT_APPROX, Codecs.C.Opus.silk_CLZ_FRAC
+  i = ilog(w2_Q18[k]) f = (w2_Q18[k]>>(i-8)) & 127 y = ((i&1) ? 32768 :
 4.2.7.5.3/11 reader
   The constant 46214 here is approximately the square root of 2 in Q15.
 4.2.7.5.3/12 reader
   The cb1_Q8[] vector completely determines these weights, and they may be
 4.2.7.5.3/13 reader
   The reference implementation already requires code to compute these
+4.2.7.5.3/14 Codecs.C.Opus.silk_NLSF_CB1_NB_MB_Q8
+  +----+----------------------------------------+ | I1 | Codebook (Q8) |
 4.2.7.5.3/15 reader
   Table 23: NB/MB Normalized LSF Stage-1 Codebook Vectors
+4.2.7.5.3/16 Codecs.C.Opus.silk_NLSF_CB1_WB_Q8
+  +----+------------------------------------------------------------+ | I1
 4.2.7.5.3/17 reader
   Table 24: WB Normalized LSF Stage-1 Codebook Vectors
+4.2.7.5.3/18 Codecs.C.Opus.silk_NLSF_decode
+  Given the stage-1 codebook entry cb1_Q8[], the stage-2 residual
+4.2.7.5.3/19 Codecs.C.Opus.silk_NLSF_decode
+  NLSF_Q15[k] = clamp(0, (cb1_Q8[k]<<7) + (res_Q10[k]<<14)/w_Q9[k], 32767)
+4.2.7.5.3/20 Codecs.C.Opus.silk_NLSF_decode
+  where the division is integer division.
 4.2.7.5.3/21 reader
   However, nothing in either the reconstruction process or the quantization
 4.2.7.5.3/22 reader
   When using the reference encoder, roughly 2% of frames violate this
 4.2.7.5.3/23 reader
   The next section describes a stabilization procedure used to make these
+4.2.7.5.4/1 Codecs.C.Opus.silk_NLSF_stabilize
+  The normalized LSF stabilization procedure is implemented in
 4.2.7.5.4/2 reader
   This process ensures that consecutive values of the normalized LSF
+4.2.7.5.4/3 Codecs.C.Opus.silk_NLSF_DELTA_MIN_NB_MB_Q15, Codecs.C.Opus.silk_NLSF_DELTA_MIN_WB_Q15
+  Table 25 gives the minimum spacings for NB and MB and those for WB, where
+4.2.7.5.4/4 Codecs.C.Opus.silk_NLSF_stabilize
+  For the purposes of computing this spacing for the first and last
+4.2.7.5.4/5 Codecs.C.Opus.silk_NLSF_DELTA_MIN_NB_MB_Q15, Codecs.C.Opus.silk_NLSF_DELTA_MIN_WB_Q15
+  +-------------+-----------+-----+ | Coefficient | NB and MB | WB |
 4.2.7.5.4/6 head
   Table 25: Minimum Spacing for Normalized LSF Coefficients
 4.2.7.5.4/7 reader
   The procedure starts off by trying to make small adjustments that attempt
 4.2.7.5.4/8 reader
   After 20 such adjustments, it falls back to a more direct method that
+4.2.7.5.4/9 Codecs.C.Opus.silk_NLSF_stabilize
+  Let NDeltaMin_Q15[k] be the minimum required spacing for the current
+4.2.7.5.4/10 Codecs.C.Opus.silk_NLSF_stabilize
+  First, the procedure finds the index i where NLSF_Q15[i] - NLSF_Q15[i-1]
+4.2.7.5.4/11 Codecs.C.Opus.silk_NLSF_stabilize
+  Otherwise, if i == 0, it sets NLSF_Q15[0] to NDeltaMin_Q15[0], and if i
+4.2.7.5.4/12 Codecs.C.Opus.silk_NLSF_stabilize
+  For all other values of i, both NLSF_Q15[i-1] and NLSF_Q15[i] are updated
+4.2.7.5.4/13 Codecs.C.Opus.silk_NLSF_stabilize; issue rfc6716-slips-of-the-description
+  i-1 __ min_center_Q15 = (NDeltaMin_Q15[i]>>1) + \ NDeltaMin_Q15[k] /_ k=0
+4.2.7.5.4/14 Codecs.C.Opus.silk_NLSF_stabilize
+  NLSF_Q15[i-1] = center_freq_Q15 - (NDeltaMin_Q15[i]>>1)
+4.2.7.5.4/15 Codecs.C.Opus.silk_NLSF_stabilize
+  NLSF_Q15[i] = NLSF_Q15[i-1] + NDeltaMin_Q15[i]
+4.2.7.5.4/16 Codecs.C.Opus.silk_NLSF_stabilize
+  Then, the procedure repeats again, until it has either executed 20 times
+4.2.7.5.4/17 Codecs.C.Opus.silk_NLSF_stabilize
+  After the 20th repetition of the above procedure, the following fallback
+4.2.7.5.4/18 Codecs.C.Opus.silk_NLSF_stabilize
+  First, the values of NLSF_Q15[k] for 0 <= k < d_LPC are sorted in
+4.2.7.5.4/19 Codecs.C.Opus.silk_NLSF_stabilize
+  Then, for each value of k from 0 to d_LPC-1, NLSF_Q15[k] is set to
+4.2.7.5.4/20 Codecs.C.Opus.silk_NLSF_stabilize
+  max(NLSF_Q15[k], NLSF_Q15[k-1] + NDeltaMin_Q15[k])
+4.2.7.5.4/21 Codecs.C.Opus.silk_NLSF_stabilize
+  Next, for each value of k from d_LPC-1 down to 0, NLSF_Q15[k] is set to
+4.2.7.5.4/22 Codecs.C.Opus.silk_NLSF_stabilize
+  min(NLSF_Q15[k], NLSF_Q15[k+1] - NDeltaMin_Q15[k+1])
 4.2.7.5.4/23 reader
   There is no need to check if the coefficients satisfy all the constraints
 4.2.7.5.4/24 reader
   If they do, then it will not change their values.
+4.2.7.5.5/1 Codecs.C.Opus.silk_decode_parameters
+  For 20 ms SILK frames, the first half of the frame (i.e., the first two
+4.2.7.5.5/2 Codecs.C.Opus.silk_decode_indices
+  A Q2 interpolation factor follows the LSF coefficient indices in the
+4.2.7.5.5/3 Codecs.C.Opus.silk_decode_indices
+  This happens in silk_decode_indices() (decode_indices.c).
 4.2.7.5.5/4 head
   After either
+4.2.7.5.5/5 Codecs.C.Opus.silk_Decode, Codecs.C.Opus.silk_decode_parameters
+  o An uncoded regular SILK frame in the side channel, or
+4.2.7.5.5/6 Codecs.C.Opus.silk_decoder_set_fs, Codecs.C.Opus.silk_decode_parameters
+  o A decoder reset (see Section 4.5.2),
+4.2.7.5.5/7 Codecs.C.Opus.silk_decoder_set_fs, Codecs.C.Opus.silk_decode_parameters
+  the decoder still decodes this factor, but ignores its value and always
+4.2.7.5.5/8 Codecs.C.Opus.silk_decode_indices
+  For 10 ms SILK frames, this factor is not stored at all.
+4.2.7.5.5/9 Codecs.C.Opus.silk_NLSF_interpolation_factor_iCDF
+  +---------------------------+ | PDF | +---------------------------+ |
 4.2.7.5.5/10 head
   Table 26: PDF for Normalized LSF Interpolation Index
+4.2.7.5.5/11 Codecs.C.Opus.silk_decode_parameters
+  Let n2_Q15[k] be the normalized LSF coefficients decoded by the procedure
+4.2.7.5.5/12 Codecs.C.Opus.silk_decode_parameters
+  Then, the normalized LSF coefficients used for the first half of a 20 ms
+4.2.7.5.5/13 Codecs.C.Opus.silk_decode_parameters
+  n1_Q15[k] = n0_Q15[k] + (w_Q2*(n2_Q15[k] - n0_Q15[k]) >> 2)
+4.2.7.5.5/14 Codecs.C.Opus.silk_decode_parameters
+  This interpolation is performed in silk_decode_parameters()
+4.2.7.5.6/1 Codecs.C.Opus.silk_NLSF2A
+  Any LPC filter A(z) can be split into a symmetric part P(z) and an
+4.2.7.5.6/2 Codecs.C.Opus.silk_NLSF2A
+  d_LPC __ -k 1 A(z) = 1 - \ a[k] * z = - * (P(z) + Q(z)) /_ 2 k=1
 4.2.7.5.6/3 head
   with
+4.2.7.5.6/4 Codecs.C.Opus.silk_NLSF2A
+  -d_LPC-1 -1 P(z) = A(z) + z * A(z )
+4.2.7.5.6/5 Codecs.C.Opus.silk_NLSF2A
+  -d_LPC-1 -1 Q(z) = A(z) - z * A(z )
+4.2.7.5.6/6 Codecs.C.Opus.silk_NLSF2A
+  The even normalized LSF coefficients correspond to a pair of conjugate
+4.2.7.5.6/7 Codecs.C.Opus.silk_NLSF2A
+  In addition, P(z) has a root at pi and Q(z) has a root at 0.
+4.2.7.5.6/8 Codecs.C.Opus.silk_NLSF2A
+  Thus, they may be reconstructed mathematically from a set of normalized
+4.2.7.5.6/9 Codecs.C.Opus.silk_NLSF2A
+  d_LPC/2-1 -1 ___ -1 -2 P(z) = (1 + z ) * | | (1 - 2*cos(pi*n[2*k])*z + z
+4.2.7.5.6/10 Codecs.C.Opus.silk_NLSF2A
+  d_LPC/2-1 -1 ___ -1 -2 Q(z) = (1 - z ) * | | (1 - 2*cos(pi*n[2*k+1])*z +
+4.2.7.5.6/11 Codecs.C.Opus.silk_NLSF2A
+  However, SILK performs this reconstruction using a fixed-point
+4.2.7.5.6/12 Codecs.C.Opus.silk_NLSF2A
+  The function silk_NLSF2A() (NLSF2A.c) implements this procedure.
+4.2.7.5.6/13 Codecs.C.Opus.silk_NLSF2A
+  To start, it approximates cos(pi*n[k]) using a table lookup with linear
 4.2.7.5.6/14 out it is for whoever writes a file, and a reader takes any
   The encoder SHOULD use the inverse of this piecewise linear
 4.2.7.5.6/15 reader
   These values are also re-ordered to improve numerical accuracy when
+4.2.7.5.6/16 Codecs.C.Opus.silk_NLSF2A
+  +-------------+-----------+----+ | Coefficient | NB and MB | WB |
 4.2.7.5.6/17 head
   Table 27: LSF Ordering for Polynomial Evaluation
+4.2.7.5.6/18 Codecs.C.Opus.silk_NLSF2A
+  The top 7 bits of each normalized LSF coefficient index a value in the
+4.2.7.5.6/19 Codecs.C.Opus.silk_NLSF2A
+  Let i = (n[k] >> 8) be the integer index and f = (n[k] & 255) be the
+4.2.7.5.6/20 Codecs.C.Opus.silk_NLSF2A
+  Then, the re-ordered, approximated cosine, c_Q17[ordering[k]], is
+4.2.7.5.6/21 Codecs.C.Opus.silk_NLSF2A
+  c_Q17[ordering[k]] = (cos_Q12[i]*256 + (cos_Q12[i+1]-cos_Q12[i])*f + 4)
+4.2.7.5.6/22 Codecs.C.Opus.silk_NLSF2A
+  where ordering[k] is the k'th entry of the column of Table 27
+4.2.7.5.6/23 Codecs.C.Opus.silk_LSFCosTab_FIX_Q12
+  +-----+-------+-------+-------+-------+ | i | +0 | +1 | +2 | +3 |
 4.2.7.5.6/24 head
   Table 28: Q12 Cosine Table for LSF Conversion
+4.2.7.5.6/25 Codecs.C.Opus.silk_NLSF2A_find_poly
+  Given the list of cosine values, silk_NLSF2A_find_poly() (NLSF2A.c)
+4.2.7.5.6/26 Codecs.C.Opus.silk_NLSF2A_find_poly
+  Let p_Q16[k][j] and q_Q16[k][j] be the coefficients of the products of
+4.2.7.5.6/27 Codecs.C.Opus.silk_NLSF2A_find_poly
+  Only the first (k+2) coefficients are needed, as the products are
+4.2.7.5.6/28 Codecs.C.Opus.silk_NLSF2A_find_poly
+  Let p_Q16[0][0] = q_Q16[0][0] = 1<<16, p_Q16[0][1] = -c_Q17[0],
+4.2.7.5.6/29 Codecs.C.Opus.silk_NLSF2A_find_poly
+  As boundary conditions, assume p_Q16[k][j] = q_Q16[k][j] = 0 for all j <
+4.2.7.5.6/30 Codecs.C.Opus.silk_NLSF2A_find_poly
+  Also, assume p_Q16[k][k+2] = p_Q16[k][k] and q_Q16[k][k+2] = q_Q16[k][k]
+4.2.7.5.6/31 Codecs.C.Opus.silk_NLSF2A_find_poly
+  Then, for 0 < k < d2 and 0 <= j <= k+1,
+4.2.7.5.6/32 Codecs.C.Opus.silk_NLSF2A_find_poly
+  p_Q16[k][j] = p_Q16[k-1][j] + p_Q16[k-1][j-2] -
+4.2.7.5.6/33 Codecs.C.Opus.silk_NLSF2A_find_poly
+  q_Q16[k][j] = q_Q16[k-1][j] + q_Q16[k-1][j-2] -
 4.2.7.5.6/34 reader
   The use of Q17 values for the cosine terms in an otherwise Q16 expression
 4.2.7.5.6/35 reader
   The multiplications in this recurrence may require up to 48 bits of
 4.2.7.5.6/36 reader
   In practice, each row of the recurrence only depends on the previous row,
+4.2.7.5.6/37 Codecs.C.Opus.silk_NLSF2A
+  silk_NLSF2A() uses the values from the last row of this recurrence to
+4.2.7.5.6/38 Codecs.C.Opus.silk_NLSF2A
+  a32_Q17[k] = -(q_Q16[d2-1][k+1] - q_Q16[d2-1][k])
+4.2.7.5.6/39 Codecs.C.Opus.silk_NLSF2A; issue rfc6716-slips-of-the-description
+  - (p_Q16[d2-1][k+1] + p_Q16[d2-1][k]))
+4.2.7.5.6/40 Codecs.C.Opus.silk_NLSF2A
+  a32_Q17[d_LPC-k-1] = (q_Q16[d2-1][k+1] - q_Q16[d2-1][k])
+4.2.7.5.6/41 Codecs.C.Opus.silk_NLSF2A; issue rfc6716-slips-of-the-description
+  - (p_Q16[d2-1][k+1] + p_Q16[d2-1][k]))
 4.2.7.5.6/42 reader
   The sum and difference of two terms from each of the p_Q16 and q_Q16
 4.2.7.5.6/43 reader
   The promotion of the expression from Q16 to Q17 implicitly scales the
 4.2.7.5.7/1 reader
   The a32_Q17[] coefficients are too large to fit in a 16-bit value, which
+4.2.7.5.7/2 Codecs.C.Opus.silk_NLSF2A
+  Reducing them to Q12 precision doesn't incur any significant quality
+4.2.7.5.7/3 Codecs.C.Opus.silk_NLSF2A
+  Even floating-point decoders SHOULD perform these steps, to avoid
+4.2.7.5.7/4 Codecs.C.Opus.silk_NLSF2A
+  For each round, the process first finds the index k such that
+4.2.7.5.7/5 Codecs.C.Opus.silk_NLSF2A
+  maxabs_Q12 = min((maxabs_Q17 + 16) >> 5, 163838)
+4.2.7.5.7/6 Codecs.C.Opus.silk_NLSF2A
+  If this is larger than 32767, the procedure derives the chirp factor,
+4.2.7.5.7/7 Codecs.C.Opus.silk_NLSF2A
+  (maxabs_Q12 - 32767) << 14 sc_Q16[0] = 65470 - --------------------------
+4.2.7.5.7/8 Codecs.C.Opus.silk_NLSF2A
+  where the division here is integer division.
 4.2.7.5.7/9 reader
   This is an approximation of the chirp factor needed to reduce the target
 4.2.7.5.7/10 reader
   The upper bound on maxabs_Q12, 163838, was chosen because it is equal to
+4.2.7.5.7/11 Codecs.C.Opus.silk_bwexpander_32
+  silk_bwexpander_32() (bwexpander_32.c) performs the bandwidth expansion
+4.2.7.5.7/12 Codecs.C.Opus.silk_bwexpander_32
+  a32_Q17[k] = (a32_Q17[k]*sc_Q16[k]) >> 16
+4.2.7.5.7/13 Codecs.C.Opus.silk_bwexpander_32
+  sc_Q16[k+1] = (sc_Q16[0]*sc_Q16[k] + 32768) >> 16
 4.2.7.5.7/14 reader
   The first multiply may require up to 48 bits of precision in the result
+4.2.7.5.7/15 Codecs.C.Opus.silk_bwexpander_32
+  The second multiply must be unsigned to avoid overflow with only 32 bits
 4.2.7.5.7/16 reader
   The reference implementation uses a slightly more complex formulation
+4.2.7.5.7/17 Codecs.C.Opus.silk_NLSF2A
+  After 10 rounds of bandwidth expansion are performed, they are simply
+4.2.7.5.7/18 Codecs.C.Opus.silk_NLSF2A
+  a32_Q17[k] = clamp(-32768, (a32_Q17[k] + 16) >> 5, 32767) << 5
+4.2.7.5.7/19 Codecs.C.Opus.silk_NLSF2A
+  Because this performs the actual saturation in the Q12 domain, but
+4.2.7.5.7/20 Codecs.C.Opus.silk_NLSF2A
+  This saturation is not performed if maxabs_Q12 drops to 32767 or less
 4.2.7.5.8/1 reader
   The prediction gain of an LPC synthesis filter is the square root of the
+4.2.7.5.8/2 Codecs.C.Opus.silk_NLSF2A
+  Even if the Q12 coefficients would fit, the resulting filter may still
+4.2.7.5.8/3 Codecs.C.Opus.silk_NLSF2A; issue rfc6716-slips-of-the-description
+  Instead of controlling the amount of bandwidth expansion using the
 4.2.7.5.8/4 reader
   The filter is stable if and only if the magnitude of these coefficients
+4.2.7.5.8/5 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  The reflection coefficients, rc[k], can be computed using a simple
+4.2.7.5.8/6 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  rc[k] = -a[k][k] ,
+4.2.7.5.8/7 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  a[k][n] - a[k][k-n-1]*rc[k] a[k-1][n] = --------------------------- 2 1 -
 4.2.7.5.8/8 reader
   However, silk_LPC_inverse_pred_gain_QA() approximates this using
 4.2.7.5.8/9 reader
   Since small changes in the coefficients can make a stable filter
 4.2.7.5.8/10 head
   Thus, let
+4.2.7.5.8/11 Codecs.C.Opus.silk_LPC_inverse_pred_gain
+  a32_Q12[n] = (a32_Q17[n] + 16) >> 5
+4.2.7.5.8/12 Codecs.C.Opus.silk_LPC_inverse_pred_gain
+  be the Q12 version of the LPC coefficients that will eventually be used.
+4.2.7.5.8/13 Codecs.C.Opus.silk_LPC_inverse_pred_gain
+  As a simple initial check, the decoder computes the DC response as
+4.2.7.5.8/14 Codecs.C.Opus.silk_LPC_inverse_pred_gain; issue rfc6716-slips-of-the-description
+  d_PLC-1 __ DC_resp = \ a32_Q12[n] /_ n=0
+4.2.7.5.8/15 Codecs.C.Opus.silk_LPC_inverse_pred_gain; issue rfc6716-slips-of-the-description
+  and if DC_resp > 4096, the filter is unstable.
+4.2.7.5.8/16 Codecs.C.Opus.silk_LPC_inverse_pred_gain
+  Increasing the precision of these Q12 coefficients to Q24 for
+4.2.7.5.8/17 Codecs.C.Opus.silk_LPC_inverse_pred_gain
+  inv_gain_Q30[d_LPC] = 1 << 30
+4.2.7.5.8/18 Codecs.C.Opus.silk_LPC_inverse_pred_gain
+  a32_Q24[d_LPC-1][n] = a32_Q12[n] << 12
+4.2.7.5.8/19 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  Then, for each k from d_LPC-1 down to 0, if abs(a32_Q24[k][k]) >
 4.2.7.5.8/20 reader
   The constant 16773022 here is approximately 0.99975 in Q24.
+4.2.7.5.8/21 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  Otherwise, the inverse of the prediction gain, inv_gain_Q30[k], is
+4.2.7.5.8/22 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  rc_Q31[k] = -a32_Q24[k][k] << 7
+4.2.7.5.8/23 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  div_Q30[k] = (1<<30) - (rc_Q31[k]*rc_Q31[k] >> 32)
+4.2.7.5.8/24 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  inv_gain_Q30[k] = (inv_gain_Q30[k+1]*div_Q30[k] >> 32) << 2
+4.2.7.5.8/25 Codecs.C.Opus.silk_NLSF2A, Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  and if inv_gain_Q30[k] < 107374, the filter is unstable and the
 4.2.7.5.8/26 reader
   The constant 107374 here is approximately 1/10000 in Q30.
+4.2.7.5.8/27 Codecs.C.Opus.LPC_inverse_pred_gain_QA, Codecs.C.Opus.silk_INVERSE32_varQ
+  If neither of these checks determine that the filter is unstable and k >
+4.2.7.5.8/28 Codecs.C.Opus.LPC_inverse_pred_gain_QA, Codecs.C.Opus.silk_INVERSE32_varQ
+  b1[k] = ilog(div_Q30[k])
+4.2.7.5.8/29 Codecs.C.Opus.LPC_inverse_pred_gain_QA, Codecs.C.Opus.silk_INVERSE32_varQ
+  b2[k] = b1[k] - 16
+4.2.7.5.8/30 Codecs.C.Opus.LPC_inverse_pred_gain_QA, Codecs.C.Opus.silk_INVERSE32_varQ
+  (1<<29) - 1 inv_Qb2[k] = ----------------------- div_Q30[k] >> (b2[k]+1)
+4.2.7.5.8/31 Codecs.C.Opus.LPC_inverse_pred_gain_QA, Codecs.C.Opus.silk_INVERSE32_varQ
+  err_Q29[k] = (1<<29)
+4.2.7.5.8/32 Codecs.C.Opus.LPC_inverse_pred_gain_QA, Codecs.C.Opus.silk_INVERSE32_varQ
+  - ((div_Q30[k]<<(15-b2[k]))*inv_Qb2[k] >> 16)
+4.2.7.5.8/33 Codecs.C.Opus.LPC_inverse_pred_gain_QA, Codecs.C.Opus.silk_INVERSE32_varQ
+  gain_Qb1[k] = ((inv_Qb2[k] << 16)
+4.2.7.5.8/34 Codecs.C.Opus.LPC_inverse_pred_gain_QA, Codecs.C.Opus.silk_INVERSE32_varQ
+  + (err_Q29[k]*inv_Qb2[k] >> 13))
+4.2.7.5.8/35 Codecs.C.Opus.LPC_inverse_pred_gain_QA, Codecs.C.Opus.silk_INVERSE32_varQ
+  num_Q24[k-1][n] = a32_Q24[k][n] - ((a32_Q24[k][k-n-1]*rc_Q31[k] +
+4.2.7.5.8/36 Codecs.C.Opus.LPC_inverse_pred_gain_QA, Codecs.C.Opus.silk_INVERSE32_varQ
+  a32_Q24[k-1][n] = (num_Q24[k-1][n]*gain_Qb1[k] + (1<<(b1[k]-1))) >> b1[k]
+4.2.7.5.8/37 Codecs.C.Opus.LPC_inverse_pred_gain_QA, Codecs.C.Opus.silk_INVERSE32_varQ
+  where 0 <= n < k. In the above, rc_Q31[k] are the reflection
+4.2.7.5.8/38 Codecs.C.Opus.LPC_inverse_pred_gain_QA, Codecs.C.Opus.silk_INVERSE32_varQ; issue rfc6716-slips-of-the-description
+  The values t_Q24[k-1][n] for each n are the numerators for the next row
 4.2.7.5.8/39 reader
   Every multiply in this procedure except the one used to compute
 4.2.7.5.8/40 reader
   In practice, because each row only depends on the next one, an
+4.2.7.5.8/41 Codecs.C.Opus.silk_NLSF2A
+  If abs(a32_Q24[k][k]) <= 16773022 and inv_gain_Q30[k] >= 107374 for 0 <=
 4.2.7.5.8/42 reader
   However, the problem of determining stability is ill-conditioned when the
 4.2.7.5.8/43 reader
   This fixed-point algorithm is not mathematically guaranteed to correctly
+4.2.7.5.8/44 Codecs.C.Opus.silk_NLSF2A
+  On round i, 0 <= i < 16, if the filter passes these stability checks,
+4.2.7.5.8/45 Codecs.C.Opus.silk_NLSF2A
+  a_Q12[k] = (a32_Q17[k] + 16) >> 5
+4.2.7.5.8/46 Codecs.C.Opus.silk_NLSF2A
+  Otherwise, a round of bandwidth expansion is applied using the same
+4.2.7.5.8/47 Codecs.C.Opus.silk_NLSF2A
+  sc_Q16[0] = 65536 - (2<<i)
+4.2.7.5.8/48 Codecs.C.Opus.silk_NLSF2A
+  During round 15, sc_Q16[0] becomes 0 in the above equation, so a_Q12[k]
+4.2.7.6/1 Codecs.C.Opus.silk_decode_indices
+  After the normalized LSF indices and, for 20 ms frames, the LSF
+4.2.7.6/2 Codecs.C.Opus.silk_decode_pitch
+  There is one primary lag index for each SILK frame, but this is refined
+4.2.7.6/3 Codecs.C.Opus.silk_decode_parameters
+  Each subframe also gets its own prediction gain coefficient.
+4.2.7.6.1/1 Codecs.C.Opus.silk_decode_indices
+  The primary lag index is coded either relative to the primary lag of the
 4.2.7.6.1/2 head
   Absolute coding is used if and only if
+4.2.7.6.1/3 Codecs.C.Opus.silk_decode_indices
+  o This is the first SILK frame of its type (LBRR or regular) for this
+4.2.7.6.1/4 Codecs.C.Opus.silk_decode_indices
+  o The previous SILK frame of the same type (LBRR or regular) for this
+4.2.7.6.1/5 Codecs.C.Opus.silk_decode_indices
+  o That previous SILK frame was coded, but was not voiced (see Section
+4.2.7.6.1/6 Codecs.C.Opus.silk_decode_pitch
+  With absolute coding, the primary pitch lag may range from 2 ms
+4.2.7.6.1/7 Codecs.C.Opus.silk_decode_indices
+  It is comprised of a high part and a low part, where the decoder first
+4.2.7.6.1/8 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_decode_pitch
+  The final primary pitch lag is then
+4.2.7.6.1/9 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_decode_pitch
+  lag = lag_high*lag_scale + lag_low + lag_min
+4.2.7.6.1/10 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_decode_pitch
+  where lag_high is the high part, lag_low is the low part, and lag_scale
+4.2.7.6.1/11 Codecs.C.Opus.silk_pitch_lag_iCDF
+  +-------------------------------------------------------------------+ |
 4.2.7.6.1/12 head
   Table 29: PDF for High Part of Primary Pitch Lag
+4.2.7.6.1/13 Codecs.C.Opus.silk_uniform4_iCDF, Codecs.C.Opus.silk_uniform6_iCDF, Codecs.C.Opus.silk_uniform8_iCDF
+  +------------+------------------------+-------+----------+----------+ |
 4.2.7.6.1/14 head
   Table 30: PDF for Low Part of Primary Pitch Lag
+4.2.7.6.1/15 Codecs.C.Opus.silk_decode_indices
+  All frames that do not use absolute coding for the primary lag index use
+4.2.7.6.1/16 Codecs.C.Opus.silk_decode_indices
+  The decoder reads a single delta value using the 21-entry PDF in Table
+4.2.7.6.1/17 Codecs.C.Opus.silk_decode_indices
+  If the resulting value is zero, it falls back to the absolute coding
 4.2.7.6.1/18 head
   Otherwise, the final primary pitch lag is then
+4.2.7.6.1/19 Codecs.C.Opus.silk_decode_indices
+  lag = previous_lag + (delta_lag_index - 9)
+4.2.7.6.1/20 Codecs.C.Opus.silk_decode_indices
+  where previous_lag is the primary pitch lag from the most recent frame in
 4.2.7.6.1/21 reader
   This allows a per-frame change in the pitch lag of -8 to +11 samples.
+4.2.7.6.1/22 Codecs.C.Opus.silk_decode_indices
+  The decoder does no clamping at this point, so this value can fall
 4.2.7.6.1/23 reader
   However, because an Opus frame can use relative coding for at most two
+4.2.7.6.1/24 Codecs.C.Opus.silk_pitch_delta_iCDF
+  +-------------------------------------------------------------------+ |
 4.2.7.6.1/25 head
   Table 31: PDF for Primary Pitch Lag Change
+4.2.7.6.1/26 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_decode_pitch
+  After the primary pitch lag, a "pitch contour", stored as a single entry
+4.2.7.6.1/27 Codecs.C.Opus.silk_decode_indices, Codecs.C.Opus.silk_decoder_set_fs
+  The codebook index is decoded using one of the PDFs in Table 32 depending
+4.2.7.6.1/28 Codecs.C.Opus.silk_decode_pitch
+  Tables 33 through 36 give the corresponding offsets to apply to the
+4.2.7.6.1/29 Codecs.C.Opus.silk_pitch_contour_10_ms_NB_iCDF, Codecs.C.Opus.silk_pitch_contour_NB_iCDF, Codecs.C.Opus.silk_pitch_contour_10_ms_iCDF, Codecs.C.Opus.silk_pitch_contour_iCDF
+  +-----------+--------+----------+-----------------------------------+ |
 4.2.7.6.1/30 head
   Table 32: PDFs for Subframe Pitch Contour
+4.2.7.6.1/31 Codecs.C.Opus.silk_CB_lags_stage2_10_ms
+  +-------+------------------+ | Index | Subframe Offsets |
 4.2.7.6.1/32 head
   Table 33: Codebook Vectors for Subframe Pitch Contour: NB, 10 ms Frames
+4.2.7.6.1/33 Codecs.C.Opus.silk_CB_lags_stage2
+  +-------+------------------+ | Index | Subframe Offsets |
 4.2.7.6.1/34 head
   Table 34: Codebook Vectors for Subframe Pitch Contour: NB, 20 ms Frames
+4.2.7.6.1/35 Codecs.C.Opus.silk_CB_lags_stage3_10_ms
+  +-------+------------------+ | Index | Subframe Offsets |
 4.2.7.6.1/36 head
   Table 35: Codebook Vectors for Subframe Pitch Contour: MB or WB, 10 ms
+4.2.7.6.1/37 Codecs.C.Opus.silk_CB_lags_stage3
+  +-------+------------------+ | Index | Subframe Offsets |
 4.2.7.6.1/38 head
   Table 36: Codebook Vectors for Subframe Pitch Contour: MB or WB, 20 ms
+4.2.7.6.1/39 Codecs.C.Opus.silk_decode_pitch
+  The final pitch lag for each subframe is assembled in silk_decode_pitch()
+4.2.7.6.1/40 Codecs.C.Opus.silk_decode_pitch
+  Let lag be the primary pitch lag for the current SILK frame,
 4.2.7.6.1/41 head
   Then the final pitch lag for that subframe is
+4.2.7.6.1/42 Codecs.C.Opus.silk_decode_pitch
+  pitch_lags[k] = clamp(lag_min, lag + lag_cb[contour_index][k], lag_max)
+4.2.7.6.1/43 Codecs.C.Opus.silk_decode_pitch
+  where lag_min and lag_max are the values from the "Minimum Lag" and
+4.2.7.6.2/1 Codecs.C.Opus.silk_decode_parameters
+  SILK uses a separate 5-tap pitch filter for each subframe, selected from
 4.2.7.6.2/2 reader
   The three codebooks each represent different rate-distortion trade-offs,
 4.2.7.6.2/3 reader
@@ -564,88 +1700,394 @@
   Thus, they should be coded with lower distortion and higher rate.
 4.2.7.6.2/6 reader
   These properties are relatively stable over the duration of a single SILK
+4.2.7.6.2/7 Codecs.C.Opus.silk_decode_indices
+  Hence, all of the subframes in a SILK frame choose their filter from the
+4.2.7.6.2/8 Codecs.C.Opus.silk_decode_indices
+  This is signaled with an explicitly-coded "periodicity index".
+4.2.7.6.2/9 Codecs.C.Opus.silk_decode_indices
+  This immediately follows the subframe pitch lags, and is coded using the
+4.2.7.6.2/10 Codecs.C.Opus.silk_LTP_per_index_iCDF
+  +------------------+ | PDF | +------------------+ | {77, 80, 99}/256 |
 4.2.7.6.2/11 head
   Table 37: Periodicity Index PDF
+4.2.7.6.2/12 Codecs.C.Opus.silk_decode_indices
+  The indices of the filters for each subframe follow.
+4.2.7.6.2/13 Codecs.C.Opus.silk_decode_indices
+  They are all coded using the PDF from Table 38 corresponding to the
+4.2.7.6.2/14 Codecs.C.Opus.silk_decode_parameters, Codecs.C.Opus.silk_LTP_vq_ptrs_Q7
+  Tables 39 through 41 contain the corresponding filter taps as signed Q7
+4.2.7.6.2/15 Codecs.C.Opus.silk_LTP_gain_iCDF_0, Codecs.C.Opus.silk_LTP_gain_iCDF_1, Codecs.C.Opus.silk_LTP_gain_iCDF_2, Codecs.C.Opus.silk_LTP_gain_iCDF_ptrs
+  +-------------+----------+------------------------------------------+ |
 4.2.7.6.2/16 head
   Table 38: LTP Filter PDFs
+4.2.7.6.2/17 Codecs.C.Opus.silk_LTP_gain_vq_0
+  +-------+---------------------+ | Index | Filter Taps (Q7) |
 4.2.7.6.2/18 head
   Table 39: Codebook Vectors for LTP Filter, Periodicity Index 0
+4.2.7.6.2/19 Codecs.C.Opus.silk_LTP_gain_vq_1
+  +-------+---------------------+ | Index | Filter Taps (Q7) |
 4.2.7.6.2/20 head
   Table 40: Codebook Vectors for LTP Filter, Periodicity Index 1
+4.2.7.6.2/21 Codecs.C.Opus.silk_LTP_gain_vq_2
+  +-------+---------------------+ | Index | Filter Taps (Q7) |
 4.2.7.6.2/22 head
   Table 41: Codebook Vectors for LTP Filter, Periodicity Index 2
+4.2.7.6.3/1 Codecs.C.Opus.silk_decode_indices
+  An LTP scaling parameter appears after the LTP filter coefficients if and
+4.2.7.6.3/2 Codecs.C.Opus.silk_decode_indices
+  o This is a voiced frame (see Section 4.2.7.3), and
 4.2.7.6.3/3 head
   o Either
+4.2.7.6.3/4 Codecs.C.Opus.silk_decode_indices
+  * This SILK frame corresponds to the first time interval of the current
+4.2.7.6.3/5 Codecs.C.Opus.silk_decode_indices
+  * This is an LBRR frame where the LBRR flags (see Section 4.2.4) indicate
 4.2.7.6.3/6 reader
   This allows the encoder to trade off the prediction gain between packets
+4.2.7.6.3/7 Codecs.C.Opus.silk_decode_indices
+  Unlike absolute-coding for pitch lags, regular SILK frames that are not
+4.2.7.6.3/8 Codecs.C.Opus.silk_Decode
+  After an uncoded frame in the side channel, the LTP buffer (see Section
+4.2.7.6.3/9 Codecs.C.Opus.silk_decode_indices
+  In contrast, LBRR frames do include this field when the prior frame was
+4.2.7.6.3/10 Codecs.C.Opus.silk_decode_indices
+  If present, the decoder reads a value using the 3-entry PDF in Table 42.
+4.2.7.6.3/11 Codecs.C.Opus.silk_decode_parameters, Codecs.C.Opus.silk_LTPScales_table_Q14
+  The three possible values represent Q14 scale factors of 15565, 12288,
+4.2.7.6.3/12 Codecs.C.Opus.silk_decode_indices
+  Frames that do not code the scaling parameter use the default factor of
+4.2.7.6.3/13 Codecs.C.Opus.silk_LTPscale_iCDF
+  +-------------------+ | PDF | +-------------------+ | {128, 64, 64}/256 |
 4.2.7.6.3/14 head
   Table 42: PDF for LTP Scaling Parameter
+4.2.7.7/1 Codecs.C.Opus.silk_decode_core
+  As described in Section 4.2.7.8.6, SILK uses a Linear Congruential
+4.2.7.7/2 Codecs.C.Opus.silk_decode_indices
+  To ensure synchronization of this process between the encoder and
 4.2.7.7/3 reader
   The encoder may consider the choice of seed during quantization, and the
+4.2.7.7/4 Codecs.C.Opus.silk_decode_indices
+  The decoder reads the seed using the uniform 4-entry PDF in Table 43,
+4.2.7.7/5 Codecs.C.Opus.silk_uniform4_iCDF
+  +----------------------+ | PDF | +----------------------+ | {64, 64, 64,
 4.2.7.7/6 head
   Table 43: PDF for LCG Seed
+4.2.7.8/1 Codecs.C.Opus.silk_decode_pulses, Codecs.C.Opus.silk_shell_decoder
+  SILK codes the excitation using a modified version of the Pyramid Vector
+4.2.7.8/2 Codecs.C.Opus.silk_decode_pulses, Codecs.C.Opus.silk_shell_decoder
+  The PVQ codebook is designed for Laplace-distributed values and consists
+4.2.7.8/3 Codecs.C.Opus.silk_decode_pulses, Codecs.C.Opus.silk_shell_decoder
+  Thus, the codebook includes all integer codevectors y of dimension N that
+4.2.7.8/4 Codecs.C.Opus.silk_decode_pulses, Codecs.C.Opus.silk_shell_decoder
+  N-1 __ \ abs(y[j]) = K /_ j=0
+4.2.7.8/5 Codecs.C.Opus.silk_decode_pulses
+  Unlike regular PVQ, SILK uses a variable-length, rather than fixed-
 4.2.7.8/6 reader
   This encoding is better suited to the more Gaussian-like distribution of
+4.2.7.8/7 Codecs.C.Opus.silk_decode_pulses
+  SILK also handles large codebooks by coding the least significant bits
 4.2.7.8/8 reader
   This adds a small coding efficiency loss, but greatly reduces the
+4.2.7.8/9 Codecs.C.Opus.silk_decode_pulses, Codecs.C.Opus.silk_shell_decoder
+  SILK fixes the dimension of the codebook to N = 16.
+4.2.7.8/10 Codecs.C.Opus.silk_decode_pulses, Codecs.C.Opus.silk_shell_decoder
+  The excitation is made up of a number of "shell blocks", each 16 samples
+4.2.7.8/11 Codecs.C.Opus.silk_decode_pulses
+  Table 44 lists the number of shell blocks required for a SILK frame for
+4.2.7.8/12 Codecs.C.Opus.silk_decode_pulses
+  10 ms MB frames nominally contain 120 samples (10 ms at 12 kHz), which is
+4.2.7.8/13 Codecs.C.Opus.silk_decode_pulses
+  This is handled by coding 8 shell blocks (128 samples) and discarding the
+4.2.7.8/14 Codecs.C.Opus.silk_decode_pulses
+  The decoder contains no special case that prevents an encoder from
+4.2.7.8/15 Codecs.C.Opus.silk_decode_pulses
+  +-----------------+------------+------------------------+ | Audio
 4.2.7.8/16 head
   Table 44: Number of Shell Blocks Per SILK Frame
+4.2.7.8.1/1 Codecs.C.Opus.silk_decode_pulses
+  The first symbol in the excitation is a "rate level", which is an index
+4.2.7.8.1/2 Codecs.C.Opus.silk_decode_pulses
+  The rate level selects the PDF used to decode the number of pulses in the
 4.2.7.8.1/3 reader
   It does not directly convey any information about the bitrate or the
 4.2.7.8.1/4 reader
   Level 0 provides a more efficient encoding at low rates generally, and
 4.2.7.8.1/5 out it is for whoever writes a file, and a reader takes any
   An encoder should, but is not required to, use the most efficient rate
+4.2.7.8.1/6 Codecs.C.Opus.silk_rate_levels_iCDF
+  +----------------------+------------------------------------------+ |
 4.2.7.8.1/7 head
   Table 45: PDFs for the Rate Level
+4.2.7.8.2/1 Codecs.C.Opus.silk_decode_pulses
+  The total number of pulses in each of the shell blocks follows the rate
+4.2.7.8.2/2 Codecs.C.Opus.silk_decode_pulses
+  The pulse counts for all of the shell blocks are coded consecutively,
+4.2.7.8.2/3 Codecs.C.Opus.silk_decode_pulses
+  Each block may have anywhere from 0 to 16 pulses, inclusive, coded using
+4.2.7.8.2/4 Codecs.C.Opus.silk_decode_pulses
+  The special value 17 indicates that this block has one or more additional
+4.2.7.8.2/5 Codecs.C.Opus.silk_decode_pulses
+  If the decoder encounters this value, it decodes another value for the
+4.2.7.8.2/6 Codecs.C.Opus.silk_decode_pulses
+  This process repeats until the decoder reads a value less than 17, and it
+4.2.7.8.2/7 Codecs.C.Opus.silk_decode_pulses
+  If it reads the value 17 ten times, then the next iteration uses the
+4.2.7.8.2/8 Codecs.C.Opus.silk_decode_pulses
+  The probability of decoding a 17 when using the PDF for rate level 10 is
 4.2.7.8.2/9 reader
   The cumulative distribution for rate level 10 is just a shifted version
+4.2.7.8.2/10 Codecs.C.Opus.silk_pulses_per_block_iCDF
+  +----------+--------------------------------------------------------+ |
 4.2.7.8.2/11 head
   Table 46: PDFs for the Pulse Count
+4.2.7.8.3/1 Codecs.C.Opus.silk_decode_pulses, Codecs.C.Opus.silk_shell_decoder
+  The locations of the pulses in each shell block follow the pulse counts,
+4.2.7.8.3/2 Codecs.C.Opus.silk_decode_pulses, Codecs.C.Opus.silk_shell_decoder
+  As with the pulse counts, these locations are coded for all the shell
+4.2.7.8.3/3 Codecs.C.Opus.silk_shell_decoder
+  Unlike many other codecs, SILK places no restriction on the distribution
+4.2.7.8.3/4 Codecs.C.Opus.silk_shell_decoder
+  All of the pulses may be placed in a single location, or each one in a
+4.2.7.8.3/5 Codecs.C.Opus.silk_shell_decoder, Codecs.C.Opus.decode_split
+  The location of pulses is coded by recursively partitioning each block
+4.2.7.8.3/6 Codecs.C.Opus.silk_shell_decoder, Codecs.C.Opus.decode_split
+  All remaining pulses must fall on the right side of the split.
+4.2.7.8.3/7 Codecs.C.Opus.silk_shell_decoder, Codecs.C.Opus.decode_split
+  The process then recurses into the left half, and after that returns, the
+4.2.7.8.3/8 Codecs.C.Opus.silk_shell_decoder, Codecs.C.Opus.decode_split
+  The PDF to use is chosen by the size of the current partition (16, 8, 4,
+4.2.7.8.3/9 Codecs.C.Opus.decode_split, Codecs.C.Opus.silk_shell_code_table_offsets
+  Tables 47 through 50 list the PDFs used for each partition size and pulse
+4.2.7.8.3/10 Codecs.C.Opus.decode_split
+  This process skips partitions without any pulses, i.e., where the initial
+4.2.7.8.3/11 Codecs.C.Opus.decode_split
+  These partitions have nothing to code, so they require no PDF.
+4.2.7.8.3/12 Codecs.C.Opus.silk_shell_code_table3
+  +------------+------------------------------------------------------+ |
 4.2.7.8.3/13 head
   Table 47: PDFs for Pulse Count Split, 16 Sample Partitions
+4.2.7.8.3/14 Codecs.C.Opus.silk_shell_code_table2
+  +------------+------------------------------------------------------+ |
 4.2.7.8.3/15 head
   Table 48: PDFs for Pulse Count Split, 8 Sample Partitions
+4.2.7.8.3/16 Codecs.C.Opus.silk_shell_code_table1
+  +------------+------------------------------------------------------+ |
 4.2.7.8.3/17 head
   Table 49: PDFs for Pulse Count Split, 4 Sample Partitions
+4.2.7.8.3/18 Codecs.C.Opus.silk_shell_code_table0
+  +------------+------------------------------------------------------+ |
 4.2.7.8.3/19 head
   Table 50: PDFs for Pulse Count Split, 2 Sample Partitions
+4.2.7.8.4/1 Codecs.C.Opus.silk_decode_pulses
+  After the decoder reads the pulse locations for all blocks, it reads the
+4.2.7.8.4/2 Codecs.C.Opus.silk_decode_pulses
+  Inside each block, it reads all the LSBs for each coefficient in turn,
+4.2.7.8.4/3 Codecs.C.Opus.silk_decode_pulses
+  For 10 ms MB frames, it reads LSBs even for the extra 8 samples in the
+4.2.7.8.4/4 Codecs.C.Opus.silk_decode_pulses
+  The LSBs are coded from most significant to least significant, and they
+4.2.7.8.4/5 Codecs.C.Opus.silk_lsb_iCDF
+  +----------------+ | PDF | +----------------+ | {136, 120}/256 |
 4.2.7.8.4/6 head
   Table 51: PDF for Excitation LSBs
+4.2.7.8.4/7 Codecs.C.Opus.silk_decode_pulses
+  The number of LSBs read for each coefficient in a block is determined in
+4.2.7.8.4/8 Codecs.C.Opus.silk_decode_pulses
+  The magnitude of the coefficient is initially equal to the number of
+4.2.7.8.4/9 Codecs.C.Opus.silk_decode_pulses
+  As each LSB is decoded, the magnitude is doubled, and then the value of
+4.2.7.8.5/1 Codecs.C.Opus.silk_decode_signs
+  After decoding the pulse locations and the LSBs, the decoder knows the
+4.2.7.8.5/2 Codecs.C.Opus.silk_decode_signs
+  It then decodes a sign for all coefficients with a non-zero magnitude,
+4.2.7.8.5/3 Codecs.C.Opus.silk_decode_signs
+  If the value decoded is 0, then the coefficient magnitude is negated.
+4.2.7.8.5/4 Codecs.C.Opus.silk_decode_signs
+  Otherwise, it remains positive.
+4.2.7.8.5/5 Codecs.C.Opus.silk_decode_signs
+  The decoder chooses the PDF for the sign based on the signal type and
+4.2.7.8.5/6 Codecs.C.Opus.silk_decode_signs
+  The number of pulses in the block does not take into account any LSBs.
 4.2.7.8.5/7 reader
   Most PDFs are skewed towards negative signs because of the quantization
 4.2.7.8.5/8 reader
   If a block contains many positive coefficients, it is sometimes
+4.2.7.8.5/9 Codecs.C.Opus.silk_sign_iCDF
+  +-------------+-----------------------+-------------+---------------+ |
 4.2.7.8.5/10 head
   Table 52: PDFs for Excitation Signs
 4.2.7.8.6/1 reader
   After the signs have been read, there is enough information to
+4.2.7.8.6/2 Codecs.C.Opus.silk_decode_core
+  This requires adding a constant quantization offset to each non-zero
+4.2.7.8.6/3 Codecs.C.Opus.silk_decode_core
+  The constant quantization offset varies depending on the signal type and
+4.2.7.8.6/4 Codecs.C.Opus.silk_Quantization_Offsets_Q10
+  +-------------+--------------------------+--------------------------+ |
 4.2.7.8.6/5 head
   Table 53: Excitation Quantization Offsets
+4.2.7.8.6/6 Codecs.C.Opus.silk_decode_core
+  Let e_raw[i] be the raw excitation value at position i, with a magnitude
+4.2.7.8.6/7 Codecs.C.Opus.silk_decode_core
+  Additionally, let seed be the current pseudorandom seed, which is
+4.2.7.8.6/8 Codecs.C.Opus.silk_decode_core
+  Finally, let offset_Q23 be the quantization offset from Table 53.
+4.2.7.8.6/9 Codecs.C.Opus.silk_decode_core
+  Then the following procedure produces the final reconstructed excitation
+4.2.7.8.6/10 Codecs.C.Opus.silk_decode_core
+  e_Q23[i] = (e_raw[i] << 8) - sign(e_raw[i])*20 + offset_Q23; seed =
+4.2.7.8.6/11 Codecs.C.Opus.silk_decode_core
+  When e_raw[i] is zero, sign() returns 0 by the definition in Section
+4.2.7.8.6/12 Codecs.C.Opus.silk_decode_core
+  The final e_Q23[i] value may require more than 16 bits per sample, but it
+4.2.7.9/1 Codecs.C.Opus.silk_decode_core
+  The remainder of the reconstruction process for the frame does not need
 4.2.7.9/2 reader
   Although the reference implementation only includes a fixed-point version
+4.2.7.9/3 Codecs.C.Opus.silk_decode_core
+  This produces a signal with a nominal range of -1.0 to 1.0.
+4.2.7.9/4 Codecs.C.Opus.silk_decode_core
+  silk_decode_core() (decode_core.c) contains the code for the main
+4.2.7.9/5 Codecs.C.Opus.silk_decode_core
+  It proceeds subframe-by-subframe, since quantization gains, LTP
+4.2.7.9/6 Codecs.C.Opus.silk_decode_core, Codecs.C.Opus.silk_decode_parameters
+  Let a_Q12[k] be the LPC coefficients for the current subframe.
+4.2.7.9/7 Codecs.C.Opus.silk_decode_core, Codecs.C.Opus.silk_decode_parameters
+  If this is the first or second subframe of a 20 ms SILK frame and the LSF
+4.2.7.9/8 Codecs.C.Opus.silk_decode_core, Codecs.C.Opus.silk_decode_parameters
+  Otherwise, they correspond to the final LPC coefficients produced from
+4.2.7.9/9 Codecs.C.Opus.silk_decode_core
+  Also, let n be the number of samples in a subframe (40 for NB, 60 for MB,
+4.2.7.9.1/1 Codecs.C.Opus.silk_decode_core
+  For unvoiced frames (see Section 4.2.7.3), the LPC residual for i such
+4.2.7.9.1/2 Codecs.C.Opus.silk_decode_core
+  e_Q23[i] res[i] = --------- 2.0**23
+4.2.7.9.1/3 Codecs.C.Opus.silk_decode_core
+  Voiced SILK frames, on the other hand, pass the excitation through an LTP
+4.2.7.9.1/4 Codecs.C.Opus.silk_decode_core
+  The LTP filter requires LPC residual values from before the current
+4.2.7.9.1/5 Codecs.C.Opus.silk_decode_core, Codecs.C.Opus.silk_LPC_analysis_filter
+  However, since the LPC coefficients may have changed, it obtains this
+4.2.7.9.1/6 Codecs.C.Opus.silk_decode_core, Codecs.C.Opus.silk_LPC_analysis_filter
+  Let out[i] for i such that (j - pitch_lags[s] - d_LPC - 2) <= i < j be
+4.2.7.9.1/7 Codecs.C.Opus.silk_decode_core, Codecs.C.Opus.silk_LPC_analysis_filter
+  Additionally, let lpc[i] for i such that (j - s*n - d_LPC) <= i < j be
 4.2.7.9.1/8 head
   During reconstruction of the first subframe for this channel after either
+4.2.7.9.1/9 Codecs.C.Opus.silk_Decode
+  o An uncoded regular SILK frame (if this is the side channel), or
+4.2.7.9.1/10 Codecs.C.Opus.silk_decoder_set_fs, Codecs.C.Opus.silk_init_decoder
+  o A decoder reset (see Section 4.5.2),
+4.2.7.9.1/11 Codecs.C.Opus.silk_decoder_set_fs, Codecs.C.Opus.silk_init_decoder
+  out[i] and lpc[i] are initially cleared to all zeros.
+4.2.7.9.1/12 Codecs.C.Opus.silk_decode_core
+  If this is the third or fourth subframe of a 20 ms SILK frame and the LSF
+4.2.7.9.1/13 Codecs.C.Opus.silk_decode_core
+  Otherwise, set out_end to (j - s*n) and set LTP_scale_Q14 to the Q14 LTP
+4.2.7.9.1/14 Codecs.C.Opus.silk_decode_core
+  Then, for i such that (j - pitch_lags[s] - 2) <= i < out_end, out[i] is
+4.2.7.9.1/15 Codecs.C.Opus.silk_decode_core, Codecs.C.Opus.silk_LPC_analysis_filter
+  4.0*LTP_scale_Q14 res[i] = ----------------- * clamp(-1.0, gain_Q16[s]
 4.2.7.9.1/16 reader
   This requires storage to buffer up to 306 values of out[i] from previous
 4.2.7.9.1/17 reader
   This corresponds to WB with a maximum pitch lag of 18 ms * 16 kHz
+4.2.7.9.1/18 Codecs.C.Opus.silk_decode_core
+  Then, for i such that out_end <= i < j, lpc[i] is rewhitened into an LPC
+4.2.7.9.1/19 Codecs.C.Opus.silk_decode_core
+  d_LPC-1 65536.0 __ a_Q12[k] res[i] = ----------- * (lpc[i] - \ lpc[i-k-1]
 4.2.7.9.1/20 reader
   This requires storage to buffer up to 256 values of lpc[i] from previous
 4.2.7.9.1/21 reader
   This corresponds to WB with up to three previous subframes in the current
 4.2.7.9.1/22 reader
   The astute reader will notice that, given the definition of lpc[i] in
+4.2.7.9.1/23 Codecs.C.Opus.silk_decode_core
+  Let e_Q23[i] for j <= i < (j + n) be the excitation for the current
+4.2.7.9.1/24 Codecs.C.Opus.silk_decode_core
+  Then for i such that j <= i < (j + n), the LPC residual is
+4.2.7.9.1/25 Codecs.C.Opus.silk_decode_core
+  4 e_Q23[i] __ b_Q7[k] res[i] = --------- + \ res[i - pitch_lags[s] + 2 -
+4.2.7.9.2/1 Codecs.C.Opus.silk_decode_core
+  LPC synthesis uses the short-term LPC filter to predict the next output
+4.2.7.9.2/2 Codecs.C.Opus.silk_decode_core
+  For i such that (j - d_LPC) <= i < j, let lpc[i] be the result of LPC
+4.2.7.9.2/3 Codecs.C.Opus.silk_Decode
+  o An uncoded regular SILK frame (if this is the side channel), or
+4.2.7.9.2/4 Codecs.C.Opus.silk_decoder_set_fs
+  o A decoder reset (see Section 4.5.2).
+4.2.7.9.2/5 Codecs.C.Opus.silk_decode_core
+  Then, for i such that j <= i < (j + n), the result of LPC synthesis for
+4.2.7.9.2/6 Codecs.C.Opus.silk_decode_core; issue rfc6716-slips-of-the-description
+  d_LPC-1 gain_Q16[i] __ a_Q12[k] lpc[i] = ----------- * res[i] + \
+4.2.7.9.2/7 Codecs.C.Opus.silk_decode_core
+  The decoder saves the final d_LPC values, i.e., lpc[i] such that (j + n -
 4.2.7.9.2/8 reader
   This requires storage for up to 16 values of lpc[i] (for WB frames).
+4.2.7.9.2/9 Codecs.C.Opus.silk_decode_core
+  Then, the signal is clamped into the final nominal range:
+4.2.7.9.2/10 Codecs.C.Opus.silk_decode_core
+  out[i] = clamp(-1.0, lpc[i], 1.0)
+4.2.7.9.2/11 Codecs.C.Opus.silk_decode_core
+  This clamping occurs entirely after the LPC synthesis filter has run.
+4.2.7.9.2/12 Codecs.C.Opus.silk_decode_core
+  The decoder saves the unclamped values, lpc[i], to feed into the LPC
+4.2.8/1 Codecs.C.Opus.silk_stereo_MS_to_LR
+  For stereo streams, after decoding a frame from each channel, the decoder
+4.2.8/2 Codecs.C.Opus.silk_stereo_MS_to_LR
+  The function silk_stereo_MS_to_LR (stereo_MS_to_LR.c) implements this
+4.2.8/3 Codecs.C.Opus.silk_stereo_MS_to_LR
+  In it, the decoder predicts the side channel using a) a simple low-passed
+4.2.8/4 Codecs.C.Opus.silk_stereo_MS_to_LR
+  This simple low-pass filter imposes a one-sample delay, and the
+4.2.8/5 Codecs.C.Opus.silk_Decode
+  In order to allow seamless switching between stereo and mono, mono
 4.2.8/6 out it is for whoever writes a file, and a reader takes any
   The encoder requires an additional one-sample delay for both mono and
 4.2.8/7 head
   The unmixing process operates in two phases.
+4.2.8/8 Codecs.C.Opus.silk_stereo_MS_to_LR
+  The first phase lasts for 8 ms, during which it interpolates the
+4.2.8/9 Codecs.C.Opus.silk_stereo_MS_to_LR
+  The second phase simply uses these weights for the remainder of the
+4.2.8/10 Codecs.C.Opus.silk_stereo_MS_to_LR
+  Let mid[i] and side[i] be the contents of out[i] (from Section 4.2.7.9.2)
+4.2.8/11 Codecs.C.Opus.silk_Decode
+  If the side channel is not coded (see Section 4.2.7.2), then side[i] is
+4.2.8/12 Codecs.C.Opus.silk_stereo_MS_to_LR
+  Also, let j be defined as in Section 4.2.7.9, n1 be the number of samples
+4.2.8/13 Codecs.C.Opus.silk_stereo_MS_to_LR
+  Then, for i such that j <= i < (j + n2), the left and right channel
+4.2.8/14 Codecs.C.Opus.silk_stereo_MS_to_LR; issue rfc6716-slips-of-the-description
+  prev_w0_Q13 (w0_Q13 - prev_w0_Q13) w0 = ----------- + min(i - j,
+4.2.8/15 Codecs.C.Opus.silk_stereo_MS_to_LR; issue rfc6716-slips-of-the-description
+  prev_w1_Q13 (w1_Q13 - prev_w1_Q13) w1 = ----------- + min(i - j,
+4.2.8/16 Codecs.C.Opus.silk_stereo_MS_to_LR
+  mid[i-2] + 2*mid[i-1] + mid[i] p0 = ------------------------------ 4.0
+4.2.8/17 Codecs.C.Opus.silk_stereo_MS_to_LR
+  left[i] = clamp(-1.0, (1 + w1)*mid[i-1] + side[i-1] + w0*p0, 1.0)
+4.2.8/18 Codecs.C.Opus.silk_stereo_MS_to_LR
+  right[i] = clamp(-1.0, (1 - w1)*mid[i-1] - side[i-1] - w0*p0, 1.0)
+4.2.8/19 Codecs.C.Opus.silk_stereo_MS_to_LR
+  These formulas require two samples prior to index j, the start of the
+4.2.8/20 Codecs.C.Opus.silk_stereo_MS_to_LR
+  For the first frame after a decoder reset, zeros are used instead.
+4.2.9/1 Codecs.C.Opus.silk_resampler
+  After stereo unmixing (if any), the decoder applies resampling to convert
+4.2.9/2 Codecs.C.Opus.silk_resampler
+  This is necessary when decoding a Hybrid frame at SWB or FB sample rates,
+4.2.9/3 Codecs.C.Opus.silk_resampler, Codecs.C.Opus.silk_resampler_init; choice
+  The resampler itself is non-normative, and a decoder can use any method
+4.2.9/4 Codecs.C.Opus.silk_resampler, Codecs.C.Opus.silk_resampler_init
+  However, a minimum amount of delay is imposed to allow the resampler to
+4.2.9/5 Codecs.C.Opus.silk_resampler, Codecs.C.Opus.silk_resampler_init
+  A decoder is always free to use a resampler that requires more delay than
 4.2.9/6 reader
   Keeping as much delay as possible on the encoder side allows an encoder
 4.2.9/7 reader
   By contrast, if it were all applied by the decoder, then a decoder that
+4.2.9/8 Codecs.C.Opus.silk_resampler_init, Codecs.C.Opus.delay_matrix_dec
+  Table 54 gives the maximum resampler delay in samples at 48 kHz for each
 4.2.9/9 reader
   Because the actual output rate may not be 48 kHz, it may not be possible
 4.2.9/10 reader
@@ -656,6 +2098,8 @@
   However, such deviations are unlikely to be perceptible, and the
 4.2.9/13 out it is for whoever writes a file, and a reader takes any
   The delays listed here are the ones that should be targeted by the
+4.2.9/14 Codecs.C.Opus.silk_resampler_init, Codecs.C.Opus.delay_matrix_dec
+  +-----------------+-----------------------+ | Audio Bandwidth | Delay in
 4.2.9/15 head
   Table 54: SILK Resampler Delay Allocations
 4.2.9/16 reader
@@ -664,38 +2108,148 @@
   This implies that the audio content of two SILK frames operating at
 4.2.9/18 reader
   This is not an issue for any transitions described in Section 4.5,
+4.2.9/19 Codecs.C.Opus.silk_resampler_init
+  When the decoder is reset, any samples remaining in the resampling buffer
 4.3/1 reader
   The CELT layer of Opus is based on the Modified Discrete Cosine Transform
 4.3/2 reader
   The main principle behind CELT is that the MDCT spectrum is divided into
+4.3/3 Codecs.C.Opus.opus_decode_frame, Codecs.C.Opus.mode48000_960_120
+  The normal CELT layer uses 21 of those bands, though Opus Custom (see
+4.3/4 Codecs.C.Opus.opus_decode_frame
+  In Hybrid mode, the first 17 bands (up to 8 kHz) are not coded.
+4.3/5 Codecs.C.Opus.eband5ms, Codecs.C.Opus.mode48000_960_120
+  A band can contain as little as one MDCT bin per channel, and as many as
+4.3/6 Codecs.C.Opus.unquant_coarse_energy, Codecs.C.Opus.quant_all_bands
+  In each band, the gain (energy) is coded separately from the shape of the
 4.3/7 reader
   Coding the gain explicitly makes it easy to preserve the spectral
+4.3/8 Codecs.C.Opus.unquant_coarse_energy, Codecs.C.Opus.quant_all_bands
+  The remaining unit- norm shape vector is encoded using a Pyramid Vector
+4.3/9 Codecs.C.Opus.eband5ms, Codecs.C.Opus.mode48000_960_120
+  +--------+--------+------+-------+-------+-------------+------------+ |
 4.3/10 head
   Table 55: MDCT Bins per Channel per Band for Each Frame Size
 4.3/11 reader
   Transients are notoriously difficult for transform codecs to code.
 4.3/12 head
   CELT uses two different strategies for them:
+4.3/14 Codecs.C.Opus.compute_inv_mdcts
+  Using multiple smaller MDCTs instead of a single large MDCT, and
+4.3/16 Codecs.C.Opus.tf_decode
+  Dynamic time-frequency resolution changes (See Section 4.3.4.5).
 4.3/17 reader
   To improve quality on highly tonal and periodic signals, CELT includes a
 4.3/18 reader
   The pre-filter on the encoder side attenuates the signal's harmonics.
+4.3/19 Codecs.C.Opus.comb_filter
+  The post-filter on the decoder side restores the original gain of the
 4.3/20 reader
   Such noise shaping reduces the perception of the noise.
 4.3/21 head
   When coding a stereo signal, three coding methods are available:
+4.3/22 Codecs.C.Opus.quant_band, Codecs.C.Opus.stereo_merge
+  o mid-side stereo: encodes the mean and the difference of the left and
+4.3/23 Codecs.C.Opus.quant_band
+  o intensity stereo: only encodes the mean of the left and right channels
+4.3/24 Codecs.C.Opus.quant_all_bands
+  o dual stereo: encodes the left and right channels separately.
 4.3/25 head
   An overview of the decoder is given in Figure 17.
+4.3/26 Codecs.C.Opus.celt_decode_with_ec
+  +---------+ | Coarse | +->| decoder |----+ | +---------+ | | | |
 4.3/27 head
   Legend: IMDCT = Inverse MDCT
 4.3/28 head
   Figure 17: Structure of the CELT decoder
+4.3/29 Codecs.C.Opus.celt_decode_with_ec
+  The decoder is based on the following symbols and sets of symbols:
+4.3/30 Codecs.C.Opus.celt_decode_with_ec, Codecs.C.Opus.tapset_icdf, Codecs.C.Opus.spread_icdf, Codecs.C.Opus.trim_icdf; issue rfc6716-slips-of-the-description
+  +---------------+---------------------+---------------+ | Symbol(s) | PDF
 4.3/31 head
   Table 56: Order of the Symbols in the CELT Section of the Bitstream
+4.3/32 Codecs.C.Opus.celt_decode_with_ec
+  The decoder extracts information from the range-coded bitstream in the
+4.3/33 Codecs.C.Opus.ec_dec_uint
+  In some circumstances, it is possible for a decoded value to be out of
+4.3/34 Codecs.C.Opus.ec_dec_uint; choice
+  In that case, the decoder should assume there has been an error in the
+4.3/35 Codecs.C.Opus.ec_dec_icdf
+  Such out of range errors cannot occur in the SILK layer.
+4.3.1/1 Codecs.C.Opus.celt_decode_with_ec
+  The "transient" flag indicates whether the frame uses a single long MDCT
+4.3.1/2 Codecs.C.Opus.celt_decode_with_ec
+  When it is set, then the MDCT coefficients represent multiple short MDCTs
+4.3.1/3 Codecs.C.Opus.celt_decode_with_ec
+  When not set, the coefficients represent a single long MDCT for the
+4.3.1/4 Codecs.C.Opus.celt_decode_with_ec
+  The flag is encoded in the bitstream with a probability of 1/8.
+4.3.1/5 Codecs.C.Opus.tf_decode
+  In addition to the global transient flag is a per-band binary flag to
+4.3.1/6 Codecs.C.Opus.tf_decode, Codecs.C.Opus.tf_select_table
+  The change in tf resolution is defined in tf_select_table[][] in celt.c
+4.3.1/7 Codecs.C.Opus.tf_decode
+  The tf_select flag uses a 1/2 probability, but is only decoded if it can
 4.3.2/1 reader
   It is important to quantize the energy with sufficient resolution because
 4.3.2/2 reader
   Regardless of the resolution used for encoding the spectral shape of a
+4.3.2/3 Codecs.C.Opus.unquant_coarse_energy, Codecs.C.Opus.unquant_fine_energy, Codecs.C.Opus.unquant_energy_finalise
+  CELT uses a three-step coarse-fine-fine strategy for encoding the energy
+4.3.2.1/1 Codecs.C.Opus.log2Amp
+  Coarse quantization of the energy uses a fixed resolution of 6 dB
+4.3.2.1/2 Codecs.C.Opus.unquant_coarse_energy
+  To minimize the bitrate, prediction is applied both in time (using the
+4.3.2.1/3 Codecs.C.Opus.unquant_coarse_energy
+  The part of the prediction that is based on the previous frame can be
+4.3.2.1/4 Codecs.C.Opus.celt_decode_with_ec, Codecs.C.Opus.unquant_coarse_energy
+  The decoder first reads the intra flag to determine what prediction is
+4.3.2.1/5 Codecs.C.Opus.unquant_coarse_energy, Codecs.C.Opus.pred_coef, Codecs.C.Opus.beta_coef, Codecs.C.Opus.beta_intra
+  The 2-D z-transform [Z-TRANSFORM] of the prediction filter is
+4.3.2.1/6 Codecs.C.Opus.unquant_coarse_energy, Codecs.C.Opus.pred_coef, Codecs.C.Opus.beta_coef, Codecs.C.Opus.beta_intra
+  -1 -1 (1 - alpha*z_l )*(1 - z_b ) A(z_l, z_b) =
+4.3.2.1/7 Codecs.C.Opus.unquant_coarse_energy, Codecs.C.Opus.pred_coef, Codecs.C.Opus.beta_coef, Codecs.C.Opus.beta_intra
+  where b is the band index and l is the frame index.
+4.3.2.1/8 Codecs.C.Opus.unquant_coarse_energy, Codecs.C.Opus.pred_coef, Codecs.C.Opus.beta_coef, Codecs.C.Opus.beta_intra
+  The prediction coefficients applied depend on the frame size in use when
+4.3.2.1/9 Codecs.C.Opus.unquant_coarse_energy
+  The time-domain prediction is based on the final fine quantization of the
+4.3.2.1/10 Codecs.C.Opus.unquant_coarse_energy
+  The prediction is clamped internally so that fixed-point implementations
+4.3.2.1/11 Codecs.C.Opus.e_prob_model
+  We approximate the ideal probability distribution of the prediction error
+4.3.2.1/12 Codecs.C.Opus.e_prob_model
+  These parameters are held in the e_prob_model table in quant_bands.c.
+4.3.2.1/13 Codecs.C.Opus.unquant_coarse_energy
+  The coarse energy decoding is performed by unquant_coarse_energy()
+4.3.2.1/14 Codecs.C.Opus.ec_laplace_decode, Codecs.C.Opus.ec_laplace_get_freq1
+  The decoding of the Laplace-distributed values is implemented in
+4.3.2.2/1 Codecs.C.Opus.unquant_fine_energy
+  The number of bits assigned to fine energy quantization in each band is
+4.3.2.2/2 Codecs.C.Opus.unquant_fine_energy
+  Let B_i be the number of fine energy bits for band i; the refinement is
+4.3.2.2/3 Codecs.C.Opus.unquant_fine_energy
+  The mapping between f and the correction applied to the coarse energy is
+4.3.2.2/4 Codecs.C.Opus.unquant_fine_energy; issue rfc6716-slips-of-the-description
+  Fine energy quantization is implemented in quant_fine_energy()
+4.3.2.2/5 Codecs.C.Opus.unquant_energy_finalise
+  When some bits are left "unused" after all other flags have been decoded,
+4.3.2.2/6 Codecs.C.Opus.unquant_energy_finalise
+  In effect, these bits are used to add one extra fine energy bit per band
+4.3.2.2/7 Codecs.C.Opus.unquant_energy_finalise, Codecs.C.Opus.interp_bits2pulses
+  The allocation process determines two "priorities" for the final fine
+4.3.2.2/8 Codecs.C.Opus.unquant_energy_finalise, Codecs.C.Opus.interp_bits2pulses
+  Any remaining bits are first assigned only to bands of priority 0,
+4.3.2.2/9 Codecs.C.Opus.unquant_energy_finalise, Codecs.C.Opus.interp_bits2pulses
+  If all bands of priority 0 have received one bit per channel, then bands
+4.3.2.2/10 Codecs.C.Opus.unquant_energy_finalise, Codecs.C.Opus.interp_bits2pulses
+  If any bits are left after this, they are left unused.
+4.3.2.2/11 Codecs.C.Opus.unquant_energy_finalise
+  This is implemented in unquant_energy_finalise() (quant_bands.c).
+4.3.3/1 Codecs.C.Opus.compute_allocation, Codecs.C.Opus.interp_bits2pulses
+  Because the bit allocation drives the decoding of the range-coder stream,
+4.3.3/2 Codecs.C.Opus.compute_allocation, Codecs.C.Opus.interp_bits2pulses
+  Any deviation from the reference's resulting bit allocation will result
 4.3.3/3 reader
   The per-band gain-shape structure of the CELT layer ensures that using
 4.3.3/4 reader
@@ -716,26 +2270,114 @@
   This is because all of the information required to compute these codebook
 4.3.3/12 reader
   This problem is exacerbated in low-latency (small frame size)
+4.3.3/13 Codecs.C.Opus.compute_allocation, Codecs.C.Opus.interp_bits2pulses, Codecs.C.Opus.band_allocation
+  For this reason, in the MDCT mode, Opus uses a primarily implicit bit
+4.3.3/14 Codecs.C.Opus.compute_allocation, Codecs.C.Opus.interp_bits2pulses, Codecs.C.Opus.band_allocation
+  The available bitstream capacity is known in advance to both the encoder
+4.3.3/15 Codecs.C.Opus.compute_allocation, Codecs.C.Opus.interp_bits2pulses, Codecs.C.Opus.band_allocation
+  Using this information, the codec interpolates an allocation from a hard-
 4.3.3/16 reader
   While the band-energy structure effectively models intra-band masking, it
 4.3.3/17 reader
   While these effects can often be ignored, they can become significant for
 4.3.3/18 reader
   One mechanism available to encoders would be to simply increase the
+4.3.3/19 Codecs.C.Opus.celt_decode_with_ec
+  As a result three explicitly signaled mechanisms are provided to alter
+4.3.3/20 Codecs.C.Opus.celt_decode_with_ec
+  o Band boost
+4.3.3/21 Codecs.C.Opus.celt_decode_with_ec, Codecs.C.Opus.compute_allocation
+  o Allocation trim
+4.3.3/22 Codecs.C.Opus.interp_bits2pulses
+  o Band skipping
+4.3.3/23 Codecs.C.Opus.celt_decode_with_ec
+  The first of these mechanisms, band boost, allows an encoder to boost the
+4.3.3/24 Codecs.C.Opus.celt_decode_with_ec, Codecs.C.Opus.compute_allocation
+  The second, allocation trim, works by biasing the overall allocation
+4.3.3/25 Codecs.C.Opus.interp_bits2pulses
+  The third, band skipping, selects which low-precision high frequency
+4.3.3/26 Codecs.C.Opus.interp_bits2pulses
+  In stereo mode, there are two additional parameters potentially coded as
+4.3.3/27 Codecs.C.Opus.interp_bits2pulses
+  These values are not signaled if they would be meaningless in the overall
 4.3.3/28 reader
   Because every signaled adjustment increases overhead and implementation
 4.3.3/29 reader
   While the decision logic in the reference was found to be effective
 4.3.3/30 out it is for whoever writes a file, and a reader takes any
   As with other signaled parameters, an encoder is free to choose the
+4.3.3/31 Codecs.C.Opus.compute_allocation, Codecs.C.Opus.interp_bits2pulses, Codecs.C.Opus.init_caps
+  The allocation process consists of the following steps: determining the
+4.3.3/32 Codecs.C.Opus.compute_allocation, Codecs.C.Opus.interp_bits2pulses, Codecs.C.Opus.init_caps
+  This process results in a per-band shape allocation (in 1/8th-bit units),
+4.3.3/33 Codecs.C.Opus.compute_allocation, Codecs.C.Opus.band_allocation
+  The "static" bit allocation (in 1/8 bits) for a quality q, excluding the
+4.3.3/34 Codecs.C.Opus.interp_bits2pulses
+  The allocation is obtained by linearly interpolating between two values
+4.3.3/35 Codecs.C.Opus.compute_allocation, Codecs.C.Opus.band_allocation
+  Rows indicate the MDCT bands, columns are the different quality (q)
+4.3.3/36 Codecs.C.Opus.compute_allocation, Codecs.C.Opus.band_allocation
+  The units are 1/32 bit per MDCT bin.
+4.3.3/37 Codecs.C.Opus.band_allocation
+  +---+----+-----+-----+-----+-----+-----+-----+-----+-----+-----+ | 0 | 1
 4.3.3/38 head
   Table 57: CELT Static Allocation Table
+4.3.3/39 Codecs.C.Opus.init_caps, Codecs.C.Opus.cache_caps50
+  The maximum allocation vector is an approximation of the maximum space
+4.3.3/40 Codecs.C.Opus.init_caps, Codecs.C.Opus.cache_caps50
+  The value is approximate because the shape encoding is variable rate (due
 4.3.3/41 reader
   Setting the maximum too low reduces the maximum achievable quality in a
 4.3.3/42 reader
   The maximums specified by the codec reflect the average maximum.
+4.3.3/43 Codecs.C.Opus.init_caps, Codecs.C.Opus.cache_caps50
+  In the reference implementation, the maximums in bits/sample are
+4.3.3/44 Codecs.C.Opus.init_caps, Codecs.C.Opus.cache_caps50
+  Implementations are expected to simply use the same table data, but the
+4.3.3/45 Codecs.C.Opus.init_caps, Codecs.C.Opus.cache_caps50
+  To convert the values in cache.caps into the actual maximums: first, set
+4.3.3/46 Codecs.C.Opus.init_caps, Codecs.C.Opus.cache_caps50
+  For each band, set N to the number of MDCT bins covered by the band (for
+4.3.3/47 Codecs.C.Opus.init_caps, Codecs.C.Opus.cache_caps50
+  Then, set i to nbBands*(2*LM+stereo).
+4.3.3/48 Codecs.C.Opus.init_caps, Codecs.C.Opus.cache_caps50
+  Next, set the maximum for the band to the i-th index of cache.caps + 64
+4.3.3/49 Codecs.C.Opus.init_caps, Codecs.C.Opus.cache_caps50
+  The resulting vector will be called cap[].
+4.3.3/50 Codecs.C.Opus.init_caps, Codecs.C.Opus.cache_caps50
+  The elements fit in signed 16-bit integers but do not fit in 8 bits.
+4.3.3/51 Codecs.C.Opus.init_caps, Codecs.C.Opus.cache_caps50
+  This procedure is implemented in the reference in the function
+4.3.3/52 Codecs.C.Opus.celt_decode_with_ec
+  The band boosts are represented by a series of binary symbols that are
+4.3.3/53 Codecs.C.Opus.celt_decode_with_ec
+  Each band can potentially be boosted multiple times, subject to the frame
+4.3.3/54 Codecs.C.Opus.celt_decode_with_ec
+  The default coding cost for a boost starts out at six bits (probability
+4.3.3/55 Codecs.C.Opus.compute_allocation
+  Since the initial cost of coding a boost is 6 bits, the coding cost of
+4.3.3/56 Codecs.C.Opus.celt_decode_with_ec
+  To decode the band boosts: First, set 'dynalloc_logp' to 6, the initial
+4.3.3/57 Codecs.C.Opus.celt_decode_with_ec; issue rfc6716-slips-of-the-description
+  For each band from the coding start (0 normally, but 17 in Hybrid mode)
 4.3.3/58 reader
   This represents a boost step size of six bits, subject to a lower limit
+4.3.3/59 Codecs.C.Opus.celt_decode_with_ec
+  Set 'boost' to zero and 'dynalloc_loop_logp' to dynalloc_logp.
+4.3.3/60 Codecs.C.Opus.celt_decode_with_ec; issue rfc6716-slips-of-the-description
+  While dynalloc_loop_log (the current worst case symbol cost) in 8th bits
+4.3.3/61 Codecs.C.Opus.celt_decode_with_ec
+  If the decoded value is zero break the loop.
+4.3.3/62 Codecs.C.Opus.celt_decode_with_ec; issue rfc6716-slips-of-the-description
+  Otherwise, add quanta to boost and total_boost, subtract quanta from
+4.3.3/63 Codecs.C.Opus.celt_decode_with_ec
+  When the loop finishes 'boost' contains the bit allocation boost for this
+4.3.3/64 Codecs.C.Opus.celt_decode_with_ec
+  If boost is non-zero and dynalloc_logp is greater than 2, decrease
+4.3.3/65 Codecs.C.Opus.celt_decode_with_ec
+  Once this process has been executed on all bands, the band boosts have
+4.3.3/66 Codecs.C.Opus.celt_decode_with_ec
+  This procedure is implemented around line 2474 of celt.c.
 4.3.3/67 reader
   At very low rates, it is possible that there won't be enough available
 4.3.3/68 reader
@@ -744,44 +2386,282 @@
   Because of the high cost of band boost when activated, a reasonable
 4.3.3/70 reader
   The reference implements its dynalloc decision logic around line 1304 of
+4.3.3/71 Codecs.C.Opus.celt_decode_with_ec
+  The allocation trim is an integer value from 0-10.
+4.3.3/72 Codecs.C.Opus.celt_decode_with_ec
+  The default value of 5 indicates no trim.
+4.3.3/73 Codecs.C.Opus.celt_decode_with_ec, Codecs.C.Opus.trim_icdf
+  The trim parameter is entropy coded in order to lower the coding cost of
+4.3.3/74 Codecs.C.Opus.compute_allocation
+  Values lower than 5 bias the allocation towards lower frequencies and
+4.3.3/75 Codecs.C.Opus.celt_decode_with_ec
+  Like other signaled parameters, signaling of the trim is gated so that it
+4.3.3/76 Codecs.C.Opus.celt_decode_with_ec
+  To decode the trim, first set the trim value to 5, then if and only if
+4.3.3/77 Codecs.C.Opus.trim_icdf
+  +--------------------------------------------+ | PDF |
 4.3.3/78 head
   Table 58: PDF for the Trim
+4.3.3/79 Codecs.C.Opus.celt_decode_with_ec
+  For 10 ms and 20 ms frames using short blocks and that have at least LM+2
+4.3.3/80 Codecs.C.Opus.compute_allocation
+  Following the anti-collapse reservation, one bit is reserved for skip if
+4.3.3/81 Codecs.C.Opus.compute_allocation
+  For stereo frames, bits are reserved for intensity stereo and for dual
+4.3.3/82 Codecs.C.Opus.compute_allocation; issue rfc6716-slips-of-the-description
+  Intensity stereo requires ilog2(end-start) bits.
+4.3.3/83 Codecs.C.Opus.compute_allocation
+  Those bits are reserved if there are enough bits left.
+4.3.3/84 Codecs.C.Opus.compute_allocation
+  Following this, one bit is reserved for dual stereo if available.
+4.3.3/85 Codecs.C.Opus.celt_decode_with_ec
+  The allocation computation begins by setting up some initial conditions.
+4.3.3/86 Codecs.C.Opus.celt_decode_with_ec
+  'total' is set to the remaining available 8th bits, computed by taking
+4.3.3/87 Codecs.C.Opus.celt_decode_with_ec
+  From this value, one (8th bit) is subtracted to ensure that the resulting
+4.3.3/88 Codecs.C.Opus.celt_decode_with_ec
+  'anti_collapse_rsv' is set to 8 (8th bits) if and only if the frame is a
+4.3.3/89 Codecs.C.Opus.celt_decode_with_ec
+  Total is then decremented by anti_collapse_rsv and clamped to be equal to
+4.3.3/90 Codecs.C.Opus.compute_allocation; issue rfc6716-slips-of-the-description
+  'skip_rsv' is set to 8 (8th bits) if total is greater than 8, otherwise
+4.3.3/91 Codecs.C.Opus.compute_allocation
+  Total is then decremented by skip_rsv.
+4.3.3/92 Codecs.C.Opus.compute_allocation
+  This reserves space for the final skipping flag.
+4.3.3/93 Codecs.C.Opus.compute_allocation, Codecs.C.Opus.LOG2_FRAC_TABLE
+  If the current frame is stereo, intensity_rsv is set to the conservative
+4.3.3/94 Codecs.C.Opus.compute_allocation, Codecs.C.Opus.LOG2_FRAC_TABLE
+  If intensity_rsv is greater than total, then intensity_rsv is set to
+4.3.3/95 Codecs.C.Opus.compute_allocation; issue rfc6716-slips-of-the-description
+  Otherwise, total is decremented by intensity_rsv, and if total is still
+4.3.3/96 Codecs.C.Opus.compute_allocation
+  The allocation process then computes a vector representing the hard
 4.3.3/97 reader
   This minimum is higher than the technical limit of the PVQ process, but
+4.3.3/98 Codecs.C.Opus.compute_allocation
+  For each coded band, set thresh[band] to 24 times the number of MDCT bins
+4.3.3/99 Codecs.C.Opus.compute_allocation
+  If 8 times the number of channels is greater, use that instead.
+4.3.3/100 Codecs.C.Opus.compute_allocation; issue rfc6716-slips-of-the-description
+  This sets the minimum allocation to one bit per channel or 48 128th bits
 4.3.3/101 reader
   The band-size dependent part of this value is not scaled by the channel
+4.3.3/102 Codecs.C.Opus.compute_allocation
+  The previously decoded allocation trim is used to derive a vector of
+4.3.3/103 Codecs.C.Opus.compute_allocation
+  For each coded band take the alloc_trim and subtract 5 and LM.
+4.3.3/104 Codecs.C.Opus.compute_allocation
+  Then, multiply the result by the number of channels, the number of MDCT
+4.3.3/105 Codecs.C.Opus.compute_allocation; issue rfc6716-slips-of-the-description
+  Next, divide this value by 64.
+4.3.3/106 Codecs.C.Opus.compute_allocation
+  Finally, if the number of MDCT bins in the band per channel is only one,
+4.3.4/1 Codecs.C.Opus.alg_unquant, Codecs.C.Opus.bits2pulses, Codecs.C.Opus.get_pulses
+  In each band, the normalized "shape" is encoded using Pyramid Vector
+4.3.4/2 Codecs.C.Opus.alg_unquant, Codecs.C.Opus.bits2pulses, Codecs.C.Opus.get_pulses
+  In the simplest case, the number of bits allocated in Section 4.3.3 is
+4.3.4/3 Codecs.C.Opus.alg_unquant, Codecs.C.Opus.bits2pulses, Codecs.C.Opus.get_pulses
+  Knowing the number of pulses and the number of samples in the band, the
+4.3.4/4 Codecs.C.Opus.decode_pulses
+  The size is used to decode an unsigned integer (uniform probability
+4.3.4/5 Codecs.C.Opus.decode_pulses
+  This index is converted into the corresponding vector as explained in
+4.3.4/6 Codecs.C.Opus.normalise_residual
+  This vector is then scaled to unit norm.
+4.3.4.1/1 Codecs.C.Opus.bits2pulses, Codecs.C.Opus.quant_band
+  Although the allocation is performed in 1/8th bit units, the quantization
+4.3.4.1/2 Codecs.C.Opus.bits2pulses, Codecs.C.Opus.cache_bits50, Codecs.C.Opus.cache_index50
+  For efficiency reasons, the search is performed against a precomputed
+4.3.4.1/3 Codecs.C.Opus.quant_all_bands
+  The difference between the number of bits allocated and the number of
+4.3.4.1/4 Codecs.C.Opus.quant_all_bands
+  One third of the balance is applied to the bit allocation of each band to
+4.3.4.1/5 Codecs.C.Opus.quant_all_bands
+  The only exceptions are the band before the last and the last band, for
+4.3.4.2/1 Codecs.C.Opus.decode_pulses
+  Decoding of PVQ vectors is implemented in decode_pulses() (cwrs.c).
+4.3.4.2/2 Codecs.C.Opus.decode_pulses, Codecs.C.Opus.ncwrs_urow
+  The unique codeword index is decoded as a uniformly distributed integer
+4.3.4.2/3 Codecs.C.Opus.cwrsi
+  The index is then converted to a vector in the same way specified in
+4.3.4.2/4 Codecs.C.Opus.cwrsi
+  The indexing is based on the calculation of V(N,K) (denoted N(L,K) in
+4.3.4.2/5 Codecs.C.Opus.ncwrs_urow, Codecs.C.Opus.unext, Codecs.C.Opus.uprev
+  The number of combinations can be computed recursively as V(N,K) =
 4.3.4.2/6 head
   The decoded vector X is recovered as follows.
+4.3.4.2/7 Codecs.C.Opus.cwrsi, Codecs.C.Opus.cwrsi1, Codecs.C.Opus.cwrsi2, Codecs.C.Opus.cwrsi3, Codecs.C.Opus.cwrsi4
+  Let i be the index decoded with the procedure in Section 4.1.5 with ft =
+4.3.4.2/8 Codecs.C.Opus.cwrsi, Codecs.C.Opus.cwrsi1, Codecs.C.Opus.cwrsi2, Codecs.C.Opus.cwrsi3, Codecs.C.Opus.cwrsi4
+  Let k = K. Then, for j = 0 to (N - 1), inclusive, do:
+4.3.4.2/9 Codecs.C.Opus.cwrsi, Codecs.C.Opus.cwrsi1, Codecs.C.Opus.cwrsi2, Codecs.C.Opus.cwrsi3, Codecs.C.Opus.cwrsi4
+  1. Let p = (V(N-j-1,k) + V(N-j,k))/2.
+4.3.4.2/11 Codecs.C.Opus.cwrsi, Codecs.C.Opus.cwrsi1, Codecs.C.Opus.cwrsi2, Codecs.C.Opus.cwrsi3, Codecs.C.Opus.cwrsi4
+  If i < p, then let sgn = 1, else let sgn = -1 and set i = i - p.
+4.3.4.2/12 Codecs.C.Opus.cwrsi, Codecs.C.Opus.cwrsi1, Codecs.C.Opus.cwrsi2, Codecs.C.Opus.cwrsi3, Codecs.C.Opus.cwrsi4
+  3. Let k0 = k and set p = p - V(N-j-1,k).
+4.3.4.2/13 Codecs.C.Opus.cwrsi, Codecs.C.Opus.cwrsi1, Codecs.C.Opus.cwrsi2, Codecs.C.Opus.cwrsi3, Codecs.C.Opus.cwrsi4
+  4. While p > i, set k = k - 1 and p = p - V(N-j-1,k).
+4.3.4.2/14 Codecs.C.Opus.cwrsi, Codecs.C.Opus.cwrsi1, Codecs.C.Opus.cwrsi2, Codecs.C.Opus.cwrsi3, Codecs.C.Opus.cwrsi4
+  5. Set X[j] = sgn*(k0 - k) and i = i - p.
+4.3.4.2/15 Codecs.C.Opus.normalise_residual
+  The decoded vector X is then normalized such that its L2-norm equals one.
+4.3.4.3/1 Codecs.C.Opus.exp_rotation; issue rfc6716-slips-of-the-description
+  The normalized vector decoded in Section 4.3.4.2 is then rotated for the
 4.3.4.3/2 head
   The rotation gain is equal to
+4.3.4.3/3 Codecs.C.Opus.exp_rotation
+  g_r = N / (N + f_r*K)
+4.3.4.3/4 Codecs.C.Opus.exp_rotation
+  where N is the number of dimensions, K is the number of pulses, and f_r
+4.3.4.3/5 Codecs.C.Opus.exp_rotation
+  +--------------+------------------------+ | Spread value | f_r |
 4.3.4.3/6 head
   Table 59: Spreading Values
 4.3.4.3/7 head
   The rotation angle is then calculated as
+4.3.4.3/8 Codecs.C.Opus.exp_rotation, Codecs.C.Opus.exp_rotation1
+  2 pi * g_r theta = ---------- 4
+4.3.4.3/9 Codecs.C.Opus.exp_rotation, Codecs.C.Opus.exp_rotation1
+  A 2-D rotation R(i,j) between points x_i and x_j is defined as:
+4.3.4.3/10 Codecs.C.Opus.exp_rotation, Codecs.C.Opus.exp_rotation1; issue rfc6716-slips-of-the-description
+  x_i' = cos(theta)*x_i + sin(theta)*x_j x_j' = -sin(theta)*x_i +
+4.3.4.3/11 Codecs.C.Opus.exp_rotation, Codecs.C.Opus.exp_rotation1
+  An N-D rotation is then achieved by applying a series of 2-D rotations
+4.3.4.3/12 Codecs.C.Opus.exp_rotation
+  If the decoded vector represents more than one time block, then this
+4.3.4.3/13 Codecs.C.Opus.exp_rotation; issue rfc6716-slips-of-the-description
+  Also, if each block represents 8 samples or more, then another N-D
+4.3.4.3/14 Codecs.C.Opus.exp_rotation
+  This extra rotation is applied in an interleaved manner with a stride
+4.3.4.4/1 Codecs.C.Opus.quant_band
+  To avoid the need for multi-precision calculations when decoding PVQ
+4.3.4.4/2 Codecs.C.Opus.quant_band
+  When larger codebooks are needed, the vector is instead split in two sub-
+4.3.4.4/3 Codecs.C.Opus.quant_band, Codecs.C.Opus.compute_qn
+  A quantized gain parameter with precision derived from the current
+4.3.4.4/4 Codecs.C.Opus.quant_band
+  Multiple levels of splitting may be applied up to a limit of LM+1 splits.
+4.3.4.4/5 Codecs.C.Opus.quant_band
+  The same recursive mechanism is applied for the joint coding of stereo
 4.3.4.5/1 reader
   The time-frequency (TF) parameters are used to control the time-
+4.3.4.5/2 Codecs.C.Opus.tf_decode, Codecs.C.Opus.tf_select_table
+  For each band, there are two possible TF choices.
+4.3.4.5/3 Codecs.C.Opus.tf_decode
+  For the first band coded, the PDF is {3, 1}/4 for frames marked as
+4.3.4.5/4 Codecs.C.Opus.tf_decode
+  For subsequent bands, the TF choice is coded relative to the previous TF
 4.3.4.5/5 head
   The mapping between the decoded TF choices and the adjustment in TF
+4.3.4.5/6 Codecs.C.Opus.tf_select_table
+  +-----------------+---+----+ | Frame size (ms) | 0 | 1 |
 4.3.4.5/7 head
   Table 60: TF Adjustments for Non-transient Frames and tf_select=0
+4.3.4.5/8 Codecs.C.Opus.tf_select_table
+  +-----------------+---+----+ | Frame size (ms) | 0 | 1 |
 4.3.4.5/9 head
   Table 61: TF Adjustments for Non-transient Frames and tf_select=1
+4.3.4.5/10 Codecs.C.Opus.tf_select_table
+  +-----------------+---+----+ | Frame size (ms) | 0 | 1 |
 4.3.4.5/11 head
   Table 62: TF Adjustments for Transient Frames and tf_select=0
+4.3.4.5/12 Codecs.C.Opus.tf_select_table
+  +-----------------+---+----+ | Frame size (ms) | 0 | 1 |
 4.3.4.5/13 head
   Table 63: TF Adjustments for Transient Frames and tf_select=1
+4.3.4.5/14 Codecs.C.Opus.quant_band
+  A negative TF adjustment means that the temporal resolution is increased,
+4.3.4.5/15 Codecs.C.Opus.haar1
+  Changes in TF resolution are implemented using the Hadamard transform
+4.3.4.5/16 Codecs.C.Opus.quant_band, Codecs.C.Opus.haar1
+  To increase the time resolution by N, N "levels" of the Hadamard
+4.3.4.5/17 Codecs.C.Opus.quant_band, Codecs.C.Opus.haar1
+  To increase the frequency resolution (assumes a transient frame), then N
+4.3.4.5/18 Codecs.C.Opus.interleave_hadamard, Codecs.C.Opus.deinterleave_hadamard, Codecs.C.Opus.ordery_table
+  In the case of increased time resolution, the decoder uses the "sequency
 4.3.5/1 reader
   The anti-collapse feature is designed to avoid the situation where the
+4.3.5/2 Codecs.C.Opus.celt_decode_with_ec; issue rfc6716-slips-of-the-description
+  When the frame has the transient bit set, an anti-collapse bit is
+4.3.5/3 Codecs.C.Opus.anti_collapse
+  When anti-collapse is set, the energy in each small MDCT is prevented
+4.3.5/4 Codecs.C.Opus.anti_collapse
+  For each band of each MDCT where a collapse is detected, a pseudo-random
+4.3.5/5 Codecs.C.Opus.anti_collapse, Codecs.C.Opus.renormalise_vector
+  A renormalization step is then required to ensure that the anti-collapse
+4.3.6/1 Codecs.C.Opus.denormalise_bands, Codecs.C.Opus.log2Amp
+  Just as each band was normalized in the encoder, the last step of the
+4.3.6/2 Codecs.C.Opus.denormalise_bands, Codecs.C.Opus.log2Amp
+  Each decoded normalized band is multiplied by the square root of the
+4.3.6/3 Codecs.C.Opus.denormalise_bands, Codecs.C.Opus.log2Amp
+  This is done by denormalise_bands() (bands.c).
 4.3.7/1 reader
   The inverse MDCT implementation has no special characteristics.
+4.3.7/2 Codecs.C.Opus.clt_mdct_backward, Codecs.C.Opus.compute_inv_mdcts, Codecs.C.Opus.opus_ifft
+  The input is N frequency-domain samples and the output is 2*N time-domain
 4.3.7/3 reader
   A "low-overlap" window reduces the algorithmic delay.
 4.3.7/4 head
   It is derived from a basic (full-overlap) 240- sample version of the
+4.3.7/5 Codecs.C.Opus.clt_mdct_backward, Codecs.C.Opus.window120; issue rfc6716-slips-of-the-description
+  2 / /pi /pi n + 1/2\ \ \ W(n) = |sin|-- * sin|-- * -------| | | \ \2 \2 L
+4.3.7/6 Codecs.C.Opus.clt_mdct_backward, Codecs.C.Opus.window120
+  The low-overlap window is created by zero-padding the basic window and
+4.3.7/7 Codecs.C.Opus.clt_mdct_backward, Codecs.C.Opus.compute_inv_mdcts, Codecs.C.Opus.opus_ifft; issue rfc6716-slips-of-the-description
+  The IMDCT and windowing are performed by mdct_backward (mdct.c).
+4.3.7.1/1 Codecs.C.Opus.comb_filter, Codecs.C.Opus.celt_decode_with_ec
+  The output of the inverse MDCT (after weighted overlap-add) is sent to
+4.3.7.1/2 Codecs.C.Opus.celt_decode_with_ec
+  Although the post-filter is applied at the end, the post-filter
+4.3.7.1/3 Codecs.C.Opus.celt_decode_with_ec
+  The post-filter can be switched on or off using one bit (logp=1).
+4.3.7.1/4 Codecs.C.Opus.celt_decode_with_ec; issue rfc6716-slips-of-the-description
+  If the post-filter is enabled, then the octave is decoded as an integer
+4.3.7.1/5 Codecs.C.Opus.celt_decode_with_ec
+  Once the octave is known, the fine pitch within the octave is decoded
+4.3.7.1/6 Codecs.C.Opus.celt_decode_with_ec
+  The final pitch period is equal to (16<<octave)+fine_pitch-1 so it is
+4.3.7.1/7 Codecs.C.Opus.celt_decode_with_ec
+  Next, the gain is decoded as three raw bits and is equal to
+4.3.7.1/8 Codecs.C.Opus.celt_decode_with_ec, Codecs.C.Opus.tapset_icdf
+  The set of post-filter taps is decoded last, using a pdf equal to {2, 1,
+4.3.7.1/9 Codecs.C.Opus.comb_filter
+  Tapset zero corresponds to the filter coefficients g0 = 0.3066406250, g1
+4.3.7.1/10 Codecs.C.Opus.comb_filter
+  Tapset one corresponds to the filter coefficients g0 = 0.4638671875, g1 =
 4.3.7.1/11 head
   The post-filter response is thus computed as:
+4.3.7.1/12 Codecs.C.Opus.comb_filter; issue rfc6716-slips-of-the-description
+  y(n) = x(n) + G*(g0*y(n-T) + g1*(y(n-T+1)+y(n-T+1))
+4.3.7.1/13 Codecs.C.Opus.comb_filter; issue rfc6716-slips-of-the-description
+  + g2*(y(n-T+2)+y(n-T+2)))
+4.3.7.1/14 Codecs.C.Opus.comb_filter
+  During a transition between different gains, a smooth transition is
+4.3.7.1/15 Codecs.C.Opus.comb_filter
+  It is important that values of y(n) be interpolated one at a time such
+4.3.7.2/1 Codecs.C.Opus.deemphasis, Codecs.C.Opus.mode48000_960_120
+  After the post-filter, the signal is de-emphasized using the inverse of
+4.3.7.2/2 Codecs.C.Opus.deemphasis, Codecs.C.Opus.mode48000_960_120
+  1 1 ---- = --------------- A(z) -1 1 - alpha_p*z
+4.3.7.2/3 Codecs.C.Opus.deemphasis, Codecs.C.Opus.mode48000_960_120
+  where alpha_p=0.8500061035.
+4.4/1 Codecs.C.Opus.opus_decode_frame; choice
+  Packet Loss Concealment (PLC) is an optional decoder-side feature that
 4.4/2 reader
   Because PLC is not part of the bitstream, there are many acceptable ways
+4.4/3 Codecs.C.Opus.opus_decode_frame
+  The PLC in the reference implementation depends on the mode of last
+4.4/4 Codecs.C.Opus.celt_decode_lost, Codecs.C.Opus.pitch_search, Codecs.C.Opus.pitch_downsample
+  In CELT mode, the PLC finds a periodicity in the decoded signal and
+4.4/5 Codecs.C.Opus.celt_decode_lost, Codecs.C.Opus.pitch_search, Codecs.C.Opus.pitch_downsample
+  The windowed waveform is overlapped in such a way as to preserve the
+4.4/6 Codecs.C.Opus.celt_decode_lost, Codecs.C.Opus.pitch_search, Codecs.C.Opus.pitch_downsample; issue rfc6716-slips-of-the-description
+  This is implemented in celt_decode_lost() (mdct.c).
+4.4/7 Codecs.C.Opus.silk_PLC, Codecs.C.Opus.silk_PLC_conceal
+  In SILK mode, the PLC uses LPC extrapolation from the previous frame,
 4.4.1/1 reader
   Clock drift refers to the gradual desynchronization of two endpoints
 4.4.1/2 reader
@@ -792,6 +2672,8 @@
   When the sender's clock runs slower than the receiver's, the effect is
 4.4.1/5 reader
   The receiver can distinguish between drift and loss if the transport
+4.4.1/6 Codecs.C.Opus.opus_decode_float, Codecs.C.Opus.opus_decode_frame
+  A receiver for live streams SHOULD conceal the effects of drift, and it
 4.4.1/7 reader
   When the sender's clock runs faster than the receiver's, too many packets
 4.4.1/8 out it says what others may consider
@@ -802,34 +2684,108 @@
   A decoder MAY employ a more sophisticated drift compensation method.
 4.4.1/11 reader
   For example, the NetEQ component [GOOGLE-NETEQ] of the Google WebRTC
+4.4.1/12 Codecs.C.Opus.opus_decoder_ctl
+  The reference implementation of Opus allows a caller to learn whether the
 4.5/1 reader
   Switching between the Opus coding modes, audio bandwidths, and channel
+4.5/2 Codecs.C.Opus.opus_decode_frame
+  Switching between any two configurations of the CELT-only mode, any two
+4.5/3 Codecs.C.Opus.opus_decode_frame
+  Switching from Hybrid mode to WB SILK requires adding in the final
+4.5/4 Codecs.C.Opus.opus_decode_frame
+  This can be done by decoding a 2.5 ms silence frame with the CELT decoder
 4.5/5 out it is for whoever writes a file, and a reader takes any
   When changing the channel count for SILK-only or Hybrid packets, the
 4.5/6 reader
   However, other transitions between SILK-only packets or between NB or MB
 4.5/7 out it is for whoever writes a file, and a reader takes any
   These switches SHOULD be delayed by the encoder until quiet periods or
+4.5/8 Codecs.C.Opus.opus_decode_frame
+  Additionally, the bitstream MAY include redundant side information
 4.5/9 reader
   The other transitions that cannot be easily handled are those where the
 4.5/10 reader
   However, an encoder may not have an opportunity to delay such a switch to
 4.5/11 reader
   For example, if the content switches from speech to music, and the
+4.5/12 Codecs.C.Opus.opus_decode_frame
+  To avoid or reduce glitches during these problematic mode transitions,
+4.5/13 Codecs.C.Opus.opus_decode_frame
+  A transition between coding the lower frequencies with the LP model and
+4.5/14 Codecs.C.Opus.opus_decode_frame; choice
+  For those without redundancy, it is RECOMMENDED that the decoder use a
+4.5/15 Codecs.C.Opus.opus_decode_frame
+  Therefore, PLC MUST NOT be applied during any normative transition, i.e.,
+4.5/16 Codecs.C.Opus.opus_decode_frame
+  o A packet includes redundancy for this transition (as described below),
+4.5/17 Codecs.C.Opus.opus_decode_frame
+  o The transition is between any WB SILK packet and any Hybrid packet, or
+4.5/18 Codecs.C.Opus.opus_decode_frame
+  o The transition is between any two Hybrid mode packets, or
+4.5/19 Codecs.C.Opus.opus_decode_frame
+  o The transition is between any two CELT mode packets,
+4.5/20 Codecs.C.Opus.opus_decode_frame
+  unless there is actual packet loss.
+4.5.1/1 Codecs.C.Opus.opus_decode_frame
+  Transitions with side information include an extra 5 ms "redundant" CELT
 4.5.1/2 reader
   This frame is designed to fill in the gap or discontinuity in the
+4.5.1/3 Codecs.C.Opus.opus_decode_frame
+  For transitions from CELT-only to SILK- only or Hybrid, the redundant
+4.5.1/4 Codecs.C.Opus.opus_decode_frame
+  For transitions from SILK-only or Hybrid to CELT-only, the redundant
+4.5.1.1/1 Codecs.C.Opus.opus_decode_frame
+  The presence of redundancy is signaled in all SILK-only and Hybrid
 4.5.1.1/2 reader
   This allows the frames to be decoded correctly even if an adjacent frame
+4.5.1.1/3 Codecs.C.Opus.opus_decode_frame
+  For SILK-only frames, this signaling is implicit, based on the size of
+4.5.1.1/4 Codecs.C.Opus.opus_decode_frame
+  After decoding the SILK portion of the Opus frame, the decoder uses
+4.5.1.1/5 Codecs.C.Opus.opus_decode_frame
+  If so, then the frame contains redundancy.
+4.5.1.1/6 Codecs.C.Opus.opus_decode_frame
+  For Hybrid frames, this signaling is explicit.
+4.5.1.1/7 Codecs.C.Opus.opus_decode_frame
+  After decoding the SILK portion of the Opus frame, the decoder uses
+4.5.1.1/8 Codecs.C.Opus.opus_decode_frame
+  If so, it reads a symbol with the PDF in Table 64, and if the value is 1,
+4.5.1.1/9 Codecs.C.Opus.opus_decode_frame
+  Otherwise (if there were fewer than 37 bits left or the value was 0), the
+4.5.1.1/10 Codecs.C.Opus.opus_decode_frame
+  +----------------+ | PDF | +----------------+ | {4095, 1}/4096 |
 4.5.1.1/11 head
   Table 64: Redundancy Flag PDF
 4.5.1.2/1 reader
   Since the current frame is a SILK-only or a Hybrid frame, it must be at
+4.5.1.2/2 Codecs.C.Opus.opus_decode_frame
+  Therefore, it needs an additional flag to indicate whether the redundant
+4.5.1.2/3 Codecs.C.Opus.opus_decode_frame
+  After determining that a frame contains redundancy, the decoder reads a 1
+4.5.1.2/4 Codecs.C.Opus.opus_decode_frame
+  +----------+ | PDF | +----------+ | {1, 1}/2 | +----------+
 4.5.1.2/5 head
   Table 65: Redundancy Position PDF
+4.5.1.2/6 Codecs.C.Opus.opus_decode_frame
+  If the value is zero, this is the first frame in the transition, and the
+4.5.1.2/7 Codecs.C.Opus.opus_decode_frame
+  If the value is one, this is the second frame in the transition, and the
 4.5.1.2/8 reader
   There is no way to specify that an Opus frame contains separate redundant
+4.5.1.3/1 Codecs.C.Opus.opus_decode_frame
+  Unlike the CELT portion of a Hybrid frame, the redundant CELT frame does
+4.5.1.3/2 Codecs.C.Opus.opus_decode_frame
+  Thus, a redundant CELT frame always starts and ends on a byte boundary,
+4.5.1.3/3 Codecs.C.Opus.opus_decode_frame
+  For SILK-only frames, the number of bytes in the redundant CELT frame is
+4.5.1.3/4 Codecs.C.Opus.opus_decode_frame
+  For Hybrid frames, the number of bytes is equal to 2, plus a decoded
+4.5.1.3/5 Codecs.C.Opus.opus_decode_frame
+  This may be more than the number of whole bytes remaining in the Opus
 4.5.1.3/6 reader
   However, a decoder is not required to ignore the entire frame, as this
+4.5.1.3/7 Codecs.C.Opus.opus_decode_frame; choice
+  There may still be useful data before the error, and a decoder MAY keep
 4.5.1.3/8 reader
   It would have been possible to avoid these invalid states in the design
 4.5.1.3/9 reader
@@ -838,10 +2794,34 @@
   By allowing some invalid sizes, the encoder is able to defer that
 4.5.1.3/11 reader
   When encoding Hybrid frames that do not include redundancy, the encoder
+4.5.1.3/12 Codecs.C.Opus.opus_decode_frame
+  After determining the size of the redundant CELT frame, the decoder
+4.5.1.3/13 Codecs.C.Opus.opus_decode_frame
+  The MDCT layer reads any raw bits from the end of this reduced buffer,
+4.5.1.4/1 Codecs.C.Opus.opus_decode_frame
+  The redundant frame is decoded like any other CELT-only frame, with the
+4.5.1.4/2 Codecs.C.Opus.opus_decode_frame
+  The frame size is fixed at 5 ms, the channel count is set to that of the
+4.5.1.4/3 Codecs.C.Opus.opus_decode_frame
+  If the redundancy belongs at the beginning (in a CELT-only to SILK- only
+4.5.1.4/4 Codecs.C.Opus.opus_decode_frame
+  The remaining 2.5 ms is cross-lapped with the decoded SILK/Hybrid signal
+4.5.1.4/5 Codecs.C.Opus.opus_decode_frame
+  If the redundancy belongs at the end (in a SILK-only or Hybrid to
+4.5.1.4/6 Codecs.C.Opus.opus_decode_frame
+  In that case, the second half of the redundant frame is cross-lapped with
 4.5.2/1 head
   When a transition occurs, the state of the SILK or the CELT decoder (or
 4.5.2/2 reader
   This avoids reusing "out of date" memory, which may not have been updated
+4.5.2/3 Codecs.C.Opus.opus_decode_frame
+  The SILK state is reset before every SILK-only or Hybrid frame where the
+4.5.2/4 Codecs.C.Opus.opus_decode_frame
+  The CELT state is reset every time the operating mode changes and the new
+4.5.2/5 Codecs.C.Opus.opus_decode_frame
+  When switching from SILK-only or Hybrid to CELT-only with redundancy, the
+4.5.2/6 Codecs.C.Opus.opus_decode_frame
+  When switching from CELT-only mode to SILK-only or Hybrid mode with
 4.5.3/1 head
   Figure 18 illustrates all of the normative transitions involving a mode
 4.5.3/2 reader
@@ -854,6 +2834,26 @@
   Other uses of redundancy are non-normative.
 4.5.3/6 reader
   Finally, a c indicates the contents of the CELT overlap buffer after the
+4.5.3/7 Codecs.C.Opus.opus_decode_frame
+  SILK to SILK with Redundancy: S -> S -> S & !R -> R & ;S -> S -> S
+4.5.3/8 Codecs.C.Opus.opus_decode_frame
+  NB or MB SILK to Hybrid with Redundancy: S -> S -> S & !R ->;H -> H -> H
+4.5.3/9 Codecs.C.Opus.opus_decode_frame
+  WB SILK to Hybrid: S -> S -> S ->!H -> H -> H
+4.5.3/10 Codecs.C.Opus.opus_decode_frame
+  SILK to CELT with Redundancy: S -> S -> S & !R -> C -> C -> C
+4.5.3/11 Codecs.C.Opus.opus_decode_frame
+  Hybrid to NB or MB SILK with Redundancy: H -> H -> H & !R -> R & ;S -> S
+4.5.3/12 Codecs.C.Opus.opus_decode_frame
+  Hybrid to WB SILK: H -> H -> H -> c \ + > S -> S -> S
+4.5.3/13 Codecs.C.Opus.opus_decode_frame
+  Hybrid to CELT with Redundancy: H -> H -> H & !R -> C -> C -> C
+4.5.3/14 Codecs.C.Opus.opus_decode_frame
+  CELT to SILK with Redundancy: C -> C -> C -> R & ;S -> S -> S
+4.5.3/15 Codecs.C.Opus.opus_decode_frame
+  CELT to Hybrid with Redundancy: C -> C -> C -> R & |H -> H -> H
+4.5.3/16 Codecs.C.Opus.opus_decode_frame
+  Key: S SILK-only frame ; SILK decoder reset H Hybrid frame | CELT and
 4.5.3/17 head
   Figure 18: Normative Transitions
 4.5.3/18 reader
@@ -864,6 +2864,22 @@
   An encoder might still wish to use these transitions if, for example, it
 4.5.3/21 head
   Figure 19 illustrates the recommended cross-lapping and decoder resets
+4.5.3/22 Codecs.C.Opus.opus_decode_frame
+  SILK to SILK (audio bandwidth change): S -> S -> S ;S -> S -> S
+4.5.3/23 Codecs.C.Opus.opus_decode_frame
+  NB or MB SILK to Hybrid: S -> S -> S |H -> H -> H
+4.5.3/24 Codecs.C.Opus.opus_decode_frame
+  SILK to CELT without Redundancy: S -> S -> S -> P & !C -> C -> C
+4.5.3/25 Codecs.C.Opus.opus_decode_frame
+  Hybrid to NB or MB SILK: H -> H -> H -> c + ;S -> S -> S
+4.5.3/26 Codecs.C.Opus.opus_decode_frame
+  Hybrid to CELT without Redundancy: H -> H -> H -> P & !C -> C -> C
+4.5.3/27 Codecs.C.Opus.opus_decode_frame
+  CELT to SILK without Redundancy: C -> C -> C -> P & ;S -> S -> S
+4.5.3/28 Codecs.C.Opus.opus_decode_frame
+  CELT to Hybrid without Redundancy: C -> C -> C -> P & |H -> H -> H
+4.5.3/29 Codecs.C.Opus.opus_decode_frame
+  Key: S SILK-only frame ; SILK decoder reset H Hybrid frame | CELT and
 4.5.3/30 head
   Figure 19: Recommended Non-Normative Transitions
 4.5.3/31 out it is for whoever writes a file, and a reader takes any
@@ -906,36 +2922,152 @@
   The range coder acts as the bit-packer for Opus.
 5.1/2 head
   It is used in three different ways: to encode
+5.1/3 Codecs.C.Opus.ec_encode
+  o Entropy-coded symbols with a fixed probability model using ec_encode()
+5.1/4 Codecs.C.Opus.ec_enc_uint, Codecs.C.Opus.ec_enc_bits
+  o Integers from 0 to (2**M - 1) using ec_enc_uint() or ec_enc_bits()
+5.1/5 Codecs.C.Opus.ec_enc_uint
+  o Integers from 0 to (ft - 1) (where ft is not a power of two) using
+5.1/6 Codecs.C.Opus.ec_enc_init, Codecs.C.Opus.ec_enc_carry_out
+  The range encoder maintains an internal state vector composed of the
+5.1/7 Codecs.C.Opus.ec_enc_init, Codecs.C.Opus.ec_enc_carry_out
+  Both val and rng are 32-bit unsigned integer values, rem is a byte value
+5.1/8 Codecs.C.Opus.ec_enc_init
+  This state vector is initialized at the start of each frame to the value
+5.1/9 Codecs.C.Opus.ec_encode, Codecs.C.Opus.ec_dec_update
+  After encoding a sequence of symbols, the value of rng in the encoder
 5.1/10 reader
   This is a powerful tool for detecting errors in either an encoder or
 5.1/11 reader
   The value of val, on the other hand, represents different things in the
+5.1/12 Codecs.C.Opus.ec_enc_carry_out
+  The decoder has no analog for rem and ext.
 5.1/13 reader
   These are used to perform carry propagation in the renormalization loop
 5.1/14 reader
   Each iteration of this loop produces 9 bits of output, consisting of 8
 5.1/15 reader
   The encoder cannot determine the final value of the output bytes until it
+5.1/16 Codecs.C.Opus.ec_enc_carry_out
+  Therefore, the reference implementation buffers a single non-propagating
 5.1/17 out it is for whoever writes a file, and a reader takes any
   An implementation may choose to use any mathematically equivalent scheme
+5.1.1/1 Codecs.C.Opus.ec_encode
+  The main encoding function is ec_encode() (entenc.c), which encodes
 5.1.1/2 head
   ec_encode() updates the state of the encoder as follows.
+5.1.1/3 Codecs.C.Opus.ec_encode
+  If fl[k] is greater than zero, then
+5.1.1/4 Codecs.C.Opus.ec_encode
+  rng val = val + rng - --- * (ft - fl) ft
+5.1.1/5 Codecs.C.Opus.ec_encode
+  rng rng = --- * (fh - fl) ft
+5.1.1/6 Codecs.C.Opus.ec_encode
+  Otherwise, val is unchanged and
+5.1.1/7 Codecs.C.Opus.ec_encode
+  rng rng = rng - --- * (fh - fl) ft
+5.1.1/8 Codecs.C.Opus.ec_encode
+  The divisions here are integer division.
+5.1.1.1/1 Codecs.C.Opus.ec_enc_normalize
+  After this update, the range is normalized using a procedure very similar
+5.1.1.1/2 Codecs.C.Opus.ec_enc_normalize
+  The following process is repeated until rng > 2**23.
+5.1.1.1/3 Codecs.C.Opus.ec_enc_normalize
+  First, the top 9 bits of val, (val>>23), are sent to the carry buffer,
 5.1.1.1/4 head
   Then, the encoder sets
+5.1.1.1/5 Codecs.C.Opus.ec_enc_normalize
+  val = (val<<8) & 0x7FFFFFFF
+5.1.1.1/6 Codecs.C.Opus.ec_enc_normalize
+  rng = rng<<8
+5.1.1.2/1 Codecs.C.Opus.ec_enc_carry_out
+  The function ec_enc_carry_out() (entenc.c) implements carry propagation
+5.1.1.2/2 Codecs.C.Opus.ec_enc_carry_out
+  It takes, as input, a 9-bit unsigned value, c, consisting of 8 data bits
+5.1.1.2/3 Codecs.C.Opus.ec_enc_carry_out
+  If c is equal to the value 255, then ext is simply incremented, and no
+5.1.1.2/4 Codecs.C.Opus.ec_enc_carry_out
+  Otherwise, let b = (c>>8) be the carry bit.
 5.1.1.2/5 head
   Then,
+5.1.1.2/6 Codecs.C.Opus.ec_enc_carry_out
+  o If the buffered byte rem contains a value other than -1, the encoder
+5.1.1.2/7 Codecs.C.Opus.ec_enc_carry_out, Codecs.C.Opus.ec_enc_init
+  Otherwise, if rem is -1, no byte is output.
+5.1.1.2/8 Codecs.C.Opus.ec_enc_carry_out
+  o If ext is non-zero, then the encoder outputs ext bytes -- all with a
+5.1.1.2/9 Codecs.C.Opus.ec_enc_carry_out, Codecs.C.Opus.ec_enc_init
+  o rem is set to the 8 data bits:
+5.1.1.2/10 Codecs.C.Opus.ec_enc_carry_out, Codecs.C.Opus.ec_enc_init
+  rem = c & 255
 5.1.2/1 reader
   The reference implementation uses three additional encoding methods that
+5.1.2.1/1 Codecs.C.Opus.ec_encode_bin
+  The first is ec_encode_bin() (entenc.c), defined using the parameter ftb
+5.1.2.1/2 Codecs.C.Opus.ec_encode_bin
+  It is mathematically equivalent to calling ec_encode() with ft =
+5.1.2.2/1 Codecs.C.Opus.ec_enc_bit_logp
+  The next is ec_enc_bit_logp() (entenc.c), which encodes a single binary
+5.1.2.2/2 Codecs.C.Opus.ec_enc_bit_logp
+  The context is described by a single parameter, logp, which is the
+5.1.2.2/3 Codecs.C.Opus.ec_enc_bit_logp
+  It is mathematically equivalent to calling ec_encode() with the 3-tuple
 5.1.2.2/4 reader
   The implementation requires no multiplications or divisions.
+5.1.2.3/1 Codecs.C.Opus.ec_enc_icdf; issue rfc6716-slips-of-the-description
+  The last is ec_enc_icdf() (entenc.c), which encodes a single binary
+5.1.2.3/2 Codecs.C.Opus.ec_enc_icdf
+  This uses the same icdf table as ec_dec_icdf() from Section 4.1.3.3.
+5.1.2.3/3 Codecs.C.Opus.ec_enc_icdf
+  The function is mathematically equivalent to calling ec_encode() with
 5.1.2.3/4 reader
   This only saves a few arithmetic operations over ec_encode_bin(), but it
+5.1.3/1 Codecs.C.Opus.ec_enc_bits, Codecs.C.Opus.ec_write_byte_at_end
+  The raw bits used by the CELT layer are packed at the end of the buffer
+5.1.3/2 Codecs.C.Opus.ec_enc_bits, Codecs.C.Opus.ec_enc_done
+  Because the raw bits may continue into the last byte output by the range
+5.1.3/3 Codecs.C.Opus.ec_enc_bits, Codecs.C.Opus.ec_enc_done
+  The procedure in Section 5.1.5 does this in a way that ensures both the
 5.1.4/1 reader
   The function ec_enc_uint() (entenc.c) encodes one of ft equiprobable
+5.1.4/2 Codecs.C.Opus.ec_enc_uint
+  Like the decoder (see Section 4.1.5), it splits up the value into a range
+5.1.4/3 Codecs.C.Opus.ec_enc_uint, Codecs.C.Opus.ec_ilog
+  ec_enc_uint() takes a two-tuple (t, ft), where t is the unsigned integer
+5.1.4/4 Codecs.C.Opus.ec_enc_uint, Codecs.C.Opus.ec_ilog
+  Let ftb = ilog(ft - 1), i.e., the number of bits required to store (ft -
+5.1.4/5 Codecs.C.Opus.ec_enc_uint, Codecs.C.Opus.ec_ilog
+  If ftb is 8 or less, then t is encoded directly using ec_encode() with
+5.1.4/6 Codecs.C.Opus.ec_enc_uint
+  If ftb is greater than 8, then the top 8 bits of t are encoded using the
+5.1.5/1 Codecs.C.Opus.ec_enc_done
+  After all symbols are encoded, the stream must be finalized by outputting
+5.1.5/2 Codecs.C.Opus.ec_enc_done
+  Let end be the unsigned integer in the interval [val, val + rng) with the
 5.1.5/3 reader
   This choice of end allows the maximum number of trailing bits to be set
+5.1.5/4 Codecs.C.Opus.ec_enc_done
+  Then, while end is not zero, the top 9 bits of end, i.e., (end>>23), are
+5.1.5/5 Codecs.C.Opus.ec_enc_done
+  end = (end<<8) & 0x7FFFFFFF
+5.1.5/6 Codecs.C.Opus.ec_enc_done; issue rfc6716-slips-of-the-description
+  Finally, if the buffered output byte, rem, is neither zero nor the
+5.1.5/7 Codecs.C.Opus.ec_enc_done
+  When outputting the final byte from the range coder, if it would overlap
+5.1.5/8 Codecs.C.Opus.ec_enc_done
+  The bit allocation routines in the CELT layer should ensure that this can
+5.1.5/9 Codecs.C.Opus.ec_enc_done
+  If there is any space between the end of the range coder data and the end
+5.1.5/10 Codecs.C.Opus.ec_enc_done
+  This entire process is implemented by ec_enc_done() (entenc.c).
+5.1.6/1 Codecs.C.Opus.ec_tell, Codecs.C.Opus.ec_tell_frac
+  The bit allocation routines in Opus need to be able to determine a
 5.1.6/2 reader
   This drives allocation decisions and ensures that the range coder and raw
+5.1.6/3 Codecs.C.Opus.ec_tell, Codecs.C.Opus.ec_tell_frac
+  This is computed in the reference implementation to whole-bit precision
+5.1.6/4 Codecs.C.Opus.ec_tell, Codecs.C.Opus.ec_tell_frac
+  Like all operations in the range coder, it must be implemented in a
 5.2/1 reader
   In many respects, the SILK encoder mirrors the SILK decoder described in
 5.2/2 reader
@@ -1542,6 +3674,14 @@
   The index i is then encoded using the procedure in Section 5.1.4 with ft
 6/1 reader
   It is our intention to allow the greatest possible choice of freedom in
+6/2 Codecs.C.Opus.opus_decode_float, Codecs.Opus.decode
+  For this reason, outside of the exceptions noted in this section,
+6/3 Codecs.Opus.decode, Codecs.C.Opus.opus_decode
+  Compliance with this specification means that, in addition to following
+6/4 Codecs.C.Opus.opus_decode_float, Codecs.Opus.decode
+  In addition, a compliant decoder implementation MUST have the same final
+6/5 Codecs.C.Opus.opus_decode_float, Codecs.Opus.decode
+  It is therefore RECOMMENDED that the decoder implement the same
 6/6 reader
   A decoder implementation is not required to support all output sampling
 6.1/1 reader
@@ -1568,6 +3708,8 @@
   A quality of 0 corresponds to the passing threshold, while a quality of
 6.1/12 reader
   The passing threshold (quality 0) was calibrated in such a way that it
+6.1/13 Codecs.Opus.decode, Codecs.C.Opus.opus_decode
+  It is still possible for an implementation to sound very good with such a
 6.1/14 reader
   For other sampling rates, it is normal for the quality metric to be lower
 6.1/15 reader
@@ -1594,6 +3736,10 @@
   In addition to the zeros used in Opus padding, digital silence frames
 7/3 out it asks something of authors, and nothing of who reads what they make
   Implementations of the Opus codec need to take appropriate security
+7/4 Codecs.C.Opus.opus_decode_float, Codecs.Opus.decode
+  It is extremely important for the decoder to be robust against malicious
+7/5 Codecs.Opus.decode, Codecs.Opus.Limits
+  Malicious payloads must not cause the decoder to overrun its allocated
 7/6 out it is for whoever writes a file, and a reader takes any
   Although problems in encoders are typically rarer, the same applies to
 7/7 out it is for whoever writes a file, and a reader takes any
@@ -1626,6 +3772,8 @@
   There were no errors reported on any of the tested conditions.
 A/1 reader
   This appendix contains the complete source code for the reference
+A/2 Codecs.C.widen, Codecs.C.narrow, Codecs.C.Opus.opus_decode_float
+  The normative behavior is defined as the output using the floating-point
 A/3 reader
   Information on building and using the reference implementation is
 A/4 reader
@@ -1634,6 +3782,16 @@ A/5 reader
   It is reasonably optimized for most platforms such that only
 A/6 reader
   The Fast Fourier Transform (FFT) [FFT] used is a slightly modified
+A/7 Codecs.C.Opus.silk_decode_core
+  While the reference implementation does not rely on any _undefined
+A/8 Codecs.C.Opus.silk_NLSF_decode
+  o Right shifts of negative values are consistent with two's complement
+A/9 Codecs.C.Opus.silk_decode_indices
+  o For conversion to a signed integer of N bits, the value is reduced
+A/10 Codecs.C.Opus.silk_NLSF_decode
+  o The result of integer division of a negative value is truncated towards
+A/11 Codecs.C.Opus.LPC_inverse_pred_gain_QA
+  o The compiler provides a 64-bit integer type (a C99 requirement which is
 A/12 out how long something takes is not part of what a program does
   In its current form, the reference implementation also requires the
 A/13 out how long something takes is not part of what a program does
@@ -1644,6 +3802,8 @@ A/15 out how long something takes is not part of what a program does
   o At least a 32-bit adder/accumulator.
 A.1/1 reader
   The complete source code can be extracted from this document, by running
+A.1/2 reader
+  o cat rfc6716.txt | grep '^\ \ \ ###' | sed -e 's/...###//' | base64
 A.1/3 reader
   o tar xzvf opus-rfc6716.tar.gz
 A.1/4 reader
@@ -1660,10 +3820,16 @@ A.1/9 reader
   o cat rfc6716.txt | grep '^\ \ \ ###' | sed -e 's/...###//' > opus.b64
 A.1/10 reader
   o openssl base64 -d -in opus.b64 > opus-rfc6716.tar.gz
+A.1/11 reader
+  The SHA1 hash of the opus-rfc6716.tar.gz file is
 A.2/1 reader
   As of the time of publication of this memo, an up-to-date implementation
 A.2/2 reader
   Releases and other resources are available at [OPUS-WEBSITE].
+A.2/3 reader
+  However, although that implementation is expected to remain conformant
+A.3/1 Codecs.C.Opus.opus_decode, Codecs.C.Opus.opus_multistream_decode
+  ###H4sIAEeqNVACA+xde3PixrLfv/kUfXarEvDF2ODHZrNJajHIWCe8LgJ7t+65pSOL
 A.4/1 reader
   Because of size constraints, the Opus test vectors are not distributed in
 A.4/2 reader
@@ -1674,6 +3840,8 @@ A.4/4 reader
   Therefore, the audio quality of the decoded output is significantly lower
 A.4/5 reader
   The SHA1 hash of the files in the test vector package are
+A.4/6 reader
+  e49b2862ceec7324790ed8019eb9744596d5be01 testvector01.bit
 B/1 reader
   To use the internal framing described in Section 3, the decoder must know
 B/2 reader
@@ -1692,15 +3860,39 @@ B/8 reader
   Reverting to the undelimited framing for the last stream saves overhead
 B/9 reader
   This avoids the need for signaling to distinguish these two cases.
+B/10 Codecs.C.Opus.opus_packet_parse_impl
+  The self-delimiting framing is identical to the regular, undelimited
 B/11 head
   This extra length immediately precedes the compressed data of the first
+B/12 Codecs.C.Opus.opus_packet_parse_impl
+  o Code 0 packets: It is the length of the single Opus frame (see Figure
+B/13 Codecs.C.Opus.opus_packet_parse_impl
+  o Code 1 packets: It is the length used for both of the Opus frames (see
+B/14 Codecs.C.Opus.opus_packet_parse_impl
+  o Code 2 packets: It is the length of the second Opus frame (see Figure
+B/15 Codecs.C.Opus.opus_packet_parse_impl
+  o CBR Code 3 packets: It is the length used for all of the Opus frames
+B/16 Codecs.C.Opus.opus_packet_parse_impl
+  o VBR Code 3 packets: It is the length of the last Opus frame (see Figure
+B/17 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 B/18 head
   Figure 25: A Self-Delimited Code 0 Packet
+B/19 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 B/20 head
   Figure 26: A Self-Delimited Code 1 Packet
+B/21 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 B/22 head
   Figure 27: A Self-Delimited Code 2 Packet
+B/23 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 B/24 head
   Figure 28: A Self-Delimited CBR Code 3 Packet
+B/25 Codecs.C.Opus.opus_packet_parse_impl
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 B/26 head
   Figure 29: A Self-Delimited VBR Code 3 Packet
+erratum_4392 reader
+erratum_4853 Codecs.C.Opus.ec_encode
