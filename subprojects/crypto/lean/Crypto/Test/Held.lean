@@ -1,5 +1,6 @@
 import Crypto.Test.Asn1Empty
 import Crypto.Test.Certificates
+import Crypto.Test.Advanced
 import Crypto.Test.Cms
 import Crypto.Test.Curves
 import Crypto.Test.Examples.Certificates
@@ -40,6 +41,7 @@ def held : List (String × (Unit → Bool)) := [
   ("points_are_a_group", Parameters.points_are_a_group), ("curves_are_valid", Parameters.curves_are_valid), ("other_curves_are_valid", Parameters.other_curves_are_valid), ("each_parameter_is_checked", Parameters.each_parameter_is_checked), ("weak_curves_are_refused", Parameters.weak_curves_are_refused), ("seeds_fit", Parameters.seeds_fit),
   ("base_points_of_seeds", Parameters.base_points_of_seeds), ("other_shapes_hold", Parameters.other_shapes_hold), ("multiples_agree", Parameters.multiples_agree), ("maps_of_rfc7748", Parameters.maps_of_rfc7748),
   ("key_pairs", Parameters.key_pairs), ("primes_of_old_editions", Parameters.primes_of_old_editions), ("agreement_parameters", Parameters.agreement_parameters),
+  ("algorithms_are_signed", Advanced.protection_cases), ("revocation_in_messages", Advanced.revocation_information_cases), ("advanced_attributes", Advanced.attribute_cases), ("three_judgments", Advanced.judgment_cases),
   ("timestamp_proofs", Tsp.proof_cases), ("timestamp_authority", Tsp.authority_cases), ("timestamp_clients", Tsp.client_cases), ("timestamp_messages", Tsp.message_cases), ("timestamp_windows", Tsp.window_cases), ("cms_signing_certificates", Tsp.signer_cases), ("pkcs12_keys", Pkcs12.derivation_cases), ("pkcs12_files", Pkcs12.file_cases), ("pkcs12_rules", Pkcs12.file_rule_cases), ("status_responses_cases", Ocsp.client_cases), ("ocsp_responders", Ocsp.responder_cases), ("ocsp_messages", Ocsp.message_cases), ("ocsp_http", Ocsp.http_cases), ("cms_signatures", Cms.signature_cases), ("cms_countersignatures", Cms.countersignature_cases), ("cms_messages", Cms.message_cases), ("cms_wraps", Cms.wrap_cases), ("cms_ciphers", Cms.cipher_cases), ("cms_readers", Cms.reader_cases), ("every_mechanism_gives_back", Hpke.every_mechanism_gives_back), ("p521_gives_back", Hpke.p521_gives_back), ("every_pair_gives_back", Hpke.every_pair_gives_back), ("every_change_is_refused", Hpke.every_change_is_refused), ("hybrid_frameworks", Hpke.hybrid_frameworks), ("wrong_keys_and_ciphertexts", Hpke.wrong_keys_and_ciphertexts)]
 
 end Crypto.Test

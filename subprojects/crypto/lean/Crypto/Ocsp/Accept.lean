@@ -20,14 +20,15 @@ open Crypto.Pkix hiding Content
 def isForSigning (own : Pkix.Certificate) : Bool := own.extKeyUsage.any (·.contains [1, 3, 6, 1, 5, 5, 7, 3, 9])
 
 /-- How a client decides what it takes; whoever asks says what the text leaves open. -/
-structure ClientRule where
+structure ClientRule extends Hindsight where
   prepare : Preparation := asciiOnly
   signatures : SignatureRule := {}
   recognizes : List Nat → Bool := fun _ => false
   /-- Keys that somebody has set up for the certificates of an issuer: "a local configuration of OCSP signing authority for the certificate in question" (RFC 6960, 4.2.2.2), by the certificate of who signs and that of the issuer. -/
   isTrusted : Pkix.Certificate → Pkix.Certificate → Bool := fun _ _ => false
-  /-- How long ago a status may have been known to be correct at last where the response doesn't say when there is a newer one: "[t]he time at which the status being indicated is known to be correct (thisUpdate) is sufficiently recent" (RFC 6960, 3.2), in seconds. -/
+  /-- How long ago a status may have been known to be correct at last: "[t]he time at which the status being indicated is known to be correct (thisUpdate) is sufficiently recent" (RFC 6960, 3.2), in seconds; and how long ago where the response doesn't say when there is a newer one. -/
   mostAge : Option Nat := none
+  mostAgeWithoutNext : Option Nat := none
   /-- "Clients MAY allow configuration of a small tolerance period for acceptance of responses after nextUpdate to handle minor clock differences relative to responders and caches" (RFC 9919, 5), in seconds. -/
   tolerance : Nat := 0
   /-- "If the nextUpdate field is absent, the client MUST reject the response" (RFC 9919, 5). -/
@@ -39,12 +40,6 @@ structure ClientRule where
   takesAlgorithm : SignatureAlgorithm → Bool := fun _ => true
   /-- Whether the certificate of a responder was revoked, where it doesn't have `id-pkix-ocsp-nocheck`: "it would be up to the OCSP client's local security policy to decide whether that certificate should be checked for revocation or not" (RFC 6960, 4.2.2.2.1). -/
   isRevoked : Pkix.Certificate → Bool := fun _ => false
-  /-- Whether answers count that were produced after the time in question, as lists do for `RevocationInputs.takesLater`: one from then on and before the certificate ended, which its responder signed while the responder's own certificate held. -/
-  takesLater : Bool := false
-  /-- Whether a revocation counts, by its time and its reason (`RevocationInputs.counts`). -/
-  counts : Moment → Option Reason → Bool := fun _ _ => true
-  /-- Whether the date counts on which the certificate became invalid, which an answer can have among its extensions: "All the extensions specified as CRL entry extensions […] are also supported as singleExtensions" (RFC 6960, 4.4.5). -/
-  regardsInvalidity : Bool := false
 
 /-- A client by RFC 9919: a response has to say when there is a newer one. -/
 def ClientRule.lightweight : ClientRule := { needsNextUpdate := true }
@@ -101,7 +96,9 @@ def SingleResponse.isFresh (own : SingleResponse) (rule : ClientRule) (now : Mom
   | some next =>
     if next < own.thisUpdate then throw ⟨"RFC 6960, 2.4", "the answer ends before it begins"⟩
     if next + rule.tolerance < now then throw ⟨"RFC 6960, 3.2", "there is a newer answer by now"⟩
-  | none => if rule.needsNextUpdate then throw ⟨"RFC 9919, 5", "the answer doesn't say when there is a newer one"⟩
+  | none =>
+    if rule.needsNextUpdate then throw ⟨"RFC 9919, 5", "the answer doesn't say when there is a newer one"⟩
+    if rule.mostAgeWithoutNext.any fun most => own.thisUpdate + most < now then throw ⟨"RFC 6960, 3.2", "the answer is too old, and doesn't say when there is a newer one"⟩
   if rule.mostAge.any fun most => own.thisUpdate + most < now then throw ⟨"RFC 6960, 3.2", "the answer is too old"⟩
 
 /-- The nonce of a message. -/
@@ -127,13 +124,15 @@ def SingleResponse.counts (own other : SingleResponse) : Bool :=
 the certificate that hold, `counts` takes one. `others` are certificates that a responder's name can mean beside those of the response. -/
 def BasicResponse.status (own : BasicResponse) (certificate issuer : Pkix.Certificate) (issuerKey : PublicKey) (now : Moment) (nonce : Option ByteArray := none) (others : List Pkix.Certificate := []) (rule : ClientRule := {}) : Result SingleResponse := do
   if let some fault := wrongExtensionsOf? rule own.extensions then throw fault
-  if rule.takesLater && (own.producedAt < now || certificate.notAfter.2 < own.producedAt) then throw ⟨"RFC 5280, 6.1", "the response is from before the time in question, or from after the certificate's own"⟩
-  checkSignature rule own issuer issuerKey others (if rule.takesLater then own.producedAt else now)
+  if rule.takesLater && (own.producedAt ≤ now && !rule.takesEarlier || rule.madeBy.getD certificate.notAfter.2 < own.producedAt) then throw ⟨"RFC 5280, 6.1", "the response is from before the time in question, or from after the certificate's own"⟩
+  -- A response of after the time in question is looked at as of when it was made.
+  let at_ := if rule.takesLater then max now own.producedAt else now
+  checkSignature rule own issuer issuerKey others at_
   checkNonce rule nonce own
   let mine ← own.responses.filterM (·.id.isOf certificate issuer)
   let checked := mine.map fun one => do
     if let some fault := wrongExtensionsOf? rule one.extensions then throw fault
-    one.isFresh rule (if rule.takesLater then own.producedAt else now)
+    one.isFresh rule at_
     return one
   let newest := (checked.filterMap (·.toOption)).foldl (fun best (one : SingleResponse) => if best.any (!one.counts ·) then best else some one) none
   match newest, checked.findSome? fun | .error why => some why | .ok _ => none with
@@ -149,14 +148,18 @@ def SingleResponse.forPath (own : SingleResponse) (rule : ClientRule := {}) : Re
     if rule.counts (if rule.regardsInvalidity then invalid.elim at_ (min at_) else at_) reason then .revoked (reason.getD .unspecified) else .notRevoked
   | .unknown => .undetermined
 
-/-- The status of a certificate from responses that somebody has, as path validation asks for it (`PathInputs.status`): the first that counts and that isn't "unknown". -/
-def statusFrom (responses : List BasicResponse) (now : Moment) (issuers : List Pkix.Certificate) (rule : ClientRule := {}) (issuer : ListIssuer) (certificate : Pkix.Certificate) : RevocationStatus :=
-  let found := responses.findSome? fun response => issuers.findSome? fun one =>
+/-- The answer for a certificate among responses that somebody has: of all that count and aren't "unknown" the one whose status was known last (`SingleResponse.counts`), wherever it stands, so that an older "good" doesn't hide a newer "revoked". -/
+def answerFrom (responses : List BasicResponse) (now : Moment) (issuers : List Pkix.Certificate) (rule : ClientRule := {}) (issuer : ListIssuer) (certificate : Pkix.Certificate) : Option SingleResponse :=
+  let found := responses.filterMap fun response => issuers.findSome? fun one =>
     if !one.subject.matches rule.prepare issuer.name then none
     else match response.status certificate one issuer.key now none issuers rule with
-      | .ok one => if one.status = .unknown then none else some (one.forPath rule)
+      | .ok one => if one.status = .unknown then none else some one
       | .error _ => none
-  found.getD .undetermined
+  found.foldl (fun best one => if best.any (!one.counts ·) then best else some one) none
+
+/-- The status of a certificate from responses, as path validation asks for it (`PathInputs.status`). -/
+def statusFrom (responses : List BasicResponse) (now : Moment) (issuers : List Pkix.Certificate) (rule : ClientRule := {}) (issuer : ListIssuer) (certificate : Pkix.Certificate) : RevocationStatus :=
+  (answerFrom responses now issuers rule issuer certificate).elim .undetermined (·.forPath rule)
 
 /-- Two sources one after the other: "In the case where a client is checking the status of a certificate that contains both an AIA extension pointing to an OCSP responder and a CRLDP extension pointing to a CRL, the client SHOULD attempt to contact the OCSP responder first", and "MAY attempt to retrieve the CRL if no OCSPResponse is
 received" (RFC 9919, 4.1). -/

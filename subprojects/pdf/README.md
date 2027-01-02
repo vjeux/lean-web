@@ -45,7 +45,7 @@ It takes two mistakes of real files as other programs do: `q … Q` and marked c
 
 `"about"` picks from what a document says. For the whole file these are `information`, `outline`, `text`, `structure`, `form`, `signatures`, `files`, `media`, `captured`, `optional` and `parts`. For each page they are `annotations`, `actions`, `models`, `measures`, `production`, `redactions`, `fonts` and `beside`. Without `"about"` you get all of them.
 
-Some answers need to know more. Which film a document plays depends on who watches it, so `"system"` says that; whether a signature is genuine is for a program that has the certificates, so `"signed"` has its word. The module of each answer says what a request can have, in [`lean/Pdf/Run`](lean/Pdf/Run).
+Some answers need to know more. Which film a document plays depends on who watches it, so `"system"` says that. Whether a signature is genuine depends on whom you trust and when you ask, so `"trust"` has the certificates of these `anchors`, and with them the other `certificates`, the revocation `lists` and the `answers` of OCSP that you have beside those of the document, each by its bytes as hexadecimal digits; `"now"` is the time in seconds since 1970. The module of each answer says what a request can have, in [`lean/Pdf/Run`](lean/Pdf/Run).
 
 Five more questions are about the file and about paper:
 
@@ -124,6 +124,33 @@ def drawing (file : File) : Option String := do
 ```
 
 **Encrypted files** open without a password when they have an empty one for users, as many do, and otherwise with that of the owner or of a user. All revisions of the standard security handler that ISO 32000-2 describes are here, RC4 and AES. `Security.permits` says what may be done with an open file: by its owner everything, and by others what the file says, which revision 6 has a second time under the file's key. `Encrypt.file` writes such files, and takes the random bytes from you.
+
+**Signed files.** `File.judge` looks at every signature of a document, from the last one to the first: whether its bytes are those that somebody signed, whether that was who you think, and whether what was changed since is allowed. Who verifies is a `Verifier`, and `Trust.verifier` is one by the standards, with the certificates that you trust.
+
+```lean
+import Pdf.Interactive.Verdict
+import Pdf.Interactive.Verifier
+
+open Pdf
+open Crypto.Pkix (Certificate TrustAnchor)
+
+/-- What somebody goes by who trusts some authorities, each by its certificate in DER. -/
+def trust (authorities : List ByteArray) : Signature.Trust :=
+  { anchors := (authorities.filterMap fun one => (Certificate.read one).toOption).filterMap fun one => (TrustAnchor.ofCertificate one).map ({ anchor := ·, certificate := some one }) }
+
+/-- The verdict on each signature of a file at a time, in seconds since 1970, with the name of its field. -/
+def verdicts (path : String) (authorities : List ByteArray) (now : Int) : IO Unit := do
+  match File.read (← IO.FS.readBinFile path) >>= fun file => file.judge (trust authorities).verifier now with
+  | .error stop => IO.println (repr stop)
+  | .ok all =>
+    for one in all do IO.println s!"{one.field.elim "" (·.name)}: {repr one.verdict}"
+    IO.println s!"{all.length} signatures"
+
+#eval verdicts "blake2.pdf" [] 1798761600
+-- 0 signatures
+```
+
+A verdict is `valid`, `invalid` or `unknown` with its reason. It is unknown where something is missing that somebody else could have, such as a path to somebody whom you trust or a list that says whether a certificate was revoked. Nothing here asks a network for them.
 
 **What a dictionary may have.** `Pdf.Gen` has a table for each kind of dictionary, 306 of them, and a definition for each of their 1,712 entries: its types, whether it has to be there and when, the version it came with, its values, and the one that holds when it is not there. `Table.check` says what a table refuses of a dictionary, and `Table.get` gives a value.
 

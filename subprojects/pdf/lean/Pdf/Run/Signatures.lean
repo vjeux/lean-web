@@ -1,13 +1,15 @@
 import Pdf.Interactive.Verdict
+import Pdf.Interactive.Verifier
 import Pdf.Run.Files
 
 /-!
 # Forms and what is signed (spec 070 FR16)
 
 What a document says of its signatures, which bytes each is about, what was changed since, and what its author asks of the next signer.
-Whether a signature is that of its signer is for the standards that it is made by, whose answers come with the request, as `"signed"`: a
+Whether a signature is that of its signer is for the standards that it is made by. With `"trust"` a request says whom they trust who ask (`trustOf`), and the library verifies each signature by these.
+Without it the answers come with the request, as `"signed"`: a
 list with `{"holds", "time", "certificates"}` for the signatures in their order, where `"certificates"` can be the last moment at which they were good.
-Without them nobody knows it, and the verdict says so.
+Without both nobody knows it, and the verdict says so.
 -/
 
 namespace Pdf.Run.Signed
@@ -44,8 +46,23 @@ def Known.isGood? (known : Known) (time : ValidationTime) : Option Bool :=
 def verifier (all : List (ByteArray × Known)) : Verifier :=
   let of (contents : ByteArray) : Known := ((all.find? (·.1 == contents)).map (·.2)).getD {}
   { signature := fun _ contents _ _ => verdictOf "the signature" (of contents).holds
-    stampedTime? := fun contents _ _ _ time => if (of contents).isGood? time = some true then (of contents).time else none
-    certificates := fun contents _ _ _ time => verdictOf "the certificates" ((of contents).isGood? time) }
+    stampedTime? := fun _ contents _ _ _ time => if (of contents).isGood? time = some true then (of contents).time else none
+    certificates := fun _ contents _ _ _ time => verdictOf "the certificates" ((of contents).isGood? time) }
+
+/-- Whom somebody trusts, from a request: certificates of `"anchors"` and of `"stamp anchors"` (those of stamps, if they are others), and the `"certificates"`, `"lists"` and `"answers"` that they have beside those of the document, all by their octets; `"unknown"` takes
+certificates of which nobody can tell whether they were revoked. `"policies"` are those for signatures that they know, each with its `"document"` and with whether a signature `"holds"` by it, and `"stamps of"` the policies for stamps that count. -/
+def trustOf (json : Json) : Trust :=
+  let bytes (name : String) : List ByteArray := (((json.field? name).bind Json.arr?).getD []).filterMap Json.hex?
+  let certificates (name : String) := (bytes name).filterMap fun own => (Crypto.Pkix.Certificate.read own).toOption
+  let anchors (name : String) : List Crypto.Pkix.Anchored := (certificates name).filterMap fun one => (Crypto.Pkix.TrustAnchor.ofCertificate one).map fun anchor => { anchor, certificate := some one }
+  let numbers (own : Json) : Option (List Nat) := do ((← own.str?).splitOn ".").mapM String.toNat?
+  let policies : List KnownPolicy := (((json.field? "policies").bind Json.arr?).getD []).filterMap fun own => do
+    return { id := ← (own.field? "policy").bind numbers, document := (own.field? "document").bind Json.hex?, allows := fun _ => ((own.field? "holds").bind Json.bool?).getD true }
+  { anchors := anchors "anchors", stampAnchors := (json.field? "stamp anchors").map fun _ => anchors "stamp anchors", certificates := certificates "certificates"
+    lists := (bytes "lists").filterMap fun own => (Crypto.Pkix.RevocationList.read own .basic).toOption
+    answers := (bytes "answers").filterMap fun own => match Crypto.Ocsp.Response.read own .basic with | .ok (.basic own) => some own | _ => none
+    takesUnknown := ((json.field? "unknown").bind Json.bool?).getD false, policies
+    stamps := { policies := ((json.field? "stamps of").bind Json.arr?).map (·.filterMap numbers) } }
 
 def ofVerdict : Verdict → Json
   | .valid => .str "valid"
@@ -117,7 +134,10 @@ def signatures (request : Json) (file : File) : Json := orStop id do
   let password := (request.field? "password").bind Json.str?
   let all ← file.signatures limits
   let known := (all.zipIdx).map fun ((_, _, signature), i) => (signature.contents, (known[i]?).getD {})
-  let judged ← file.judge (verifier known) now (File.read · limits password) limits
+  let verifier := match request.field? "trust" with
+    | some trust => (trustOf trust).verifier
+    | none => verifier known
+  let judged ← file.judge verifier now (File.read · limits password) limits
   let shown := judged.map fun { field, role, signature, signed, data, time, verdict } =>
     -- All that it says stands in the document as it was when somebody signed it.
     let place := match signed with | .ok (some signed) => signed.before.place | _ => file.place

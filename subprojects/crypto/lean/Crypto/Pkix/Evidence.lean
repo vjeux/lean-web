@@ -23,27 +23,31 @@ structure Evidence where
   recognizes : List Nat → Bool := fun _ => false
   /-- Whether a certificate counts of which nobody can tell whether it was revoked, which is for the one who asks to say: that "may be determined by obtaining the appropriate CRL (Section 6.3), by status information, or by out-of-band mechanisms" (RFC 5280, 6.1.3 a 3). -/
   takesUnknown : Bool := false
+  /-- How old an answer of OCSP may be that doesn't say when there is a newer one, in seconds: "sufficiently recent" (RFC 6960, 3.2) is for whoever asks to say. -/
+  mostAgeWithoutNext : Option Nat := none
 
 /-- The time at which a certificate has to be good, and how a later revocation counts. -/
-structure When where
+structure When extends Hindsight where
   time : Moment
-  /-- Whether the time is in the past of whoever asks, so that lists and responses of after it say something of it. -/
-  isPast : Bool := false
-  counts : Moment → Option Reason → Bool := fun _ _ => true
-  /-- Whether a certificate counts as revoked from the date on that its entry names as the one on which it "became invalid", if that is earlier (`RevokedEntry.since`). -/
-  regardsInvalidity : Bool := false
 
 def When.now (time : Moment) : When := { time }
 
 /-- At the time of a stamp: "The date/time indicated by the TSA MUST be within the validity period of the signer's certificate", and "[s]hould the certificate be revoked, then the date/time of revocation shall be later than the date/time indicated by the TSA" (RFC 3161, B, steps 4 to 6). -/
-def When.stamped (time : Moment) : When := { time, isPast := true, counts := fun at_ _ => at_ ≤ time }
+def When.stamped (time : Moment) : When := { time, takesLater := true, counts := fun at_ _ => at_ ≤ time }
 
-/-- What is known of the revocation of a certificate, by responses first and then by lists (RFC 9919, 4.1). -/
+/-- What is known of the revocation of a certificate: by responses first and then by lists (RFC 9919, 4.1). Lists that are newer than the best response are asked as well, for a certificate can have been revoked since. -/
 def Evidence.status (own : Evidence) (at_ : When) (anchor : Anchored) (issuer : ListIssuer) (certificate : Certificate) : RevocationStatus :=
   let all := own.certificates ++ anchor.certificate.toList
-  let rule : Ocsp.ClientRule := { prepare := own.prepare, signatures := own.signatures, recognizes := own.recognizes, takesLater := at_.isPast, counts := at_.counts, regardsInvalidity := at_.regardsInvalidity }
-  let inputs : RevocationInputs := { now := at_.time, useDeltas := true, prepare := own.prepare, signatures := own.signatures, recognizes := own.recognizes, takesLater := at_.isPast, counts := at_.counts, regardsInvalidity := at_.regardsInvalidity }
-  let found := Ocsp.orElse (Ocsp.statusFrom own.responses at_.time all rule issuer certificate) fun _ => statusBy inputs own.lists all anchor mostListIssuers [] issuer certificate
+  let rule : Ocsp.ClientRule := { prepare := own.prepare, signatures := own.signatures, recognizes := own.recognizes, mostAgeWithoutNext := own.mostAgeWithoutNext, toHindsight := at_.toHindsight }
+  let inputs : RevocationInputs := { now := at_.time, useDeltas := true, prepare := own.prepare, signatures := own.signatures, recognizes := own.recognizes, toHindsight := at_.toHindsight }
+  let by_ (lists : List RevocationList) : RevocationStatus := statusBy inputs lists all anchor mostListIssuers [] issuer certificate
+  let found := match Ocsp.answerFrom own.responses at_.time all rule issuer certificate with
+    | none => by_ own.lists
+    | some answer =>
+      let isNewer (one : RevocationList) : Bool := answer.thisUpdate < one.thisUpdate.2
+      -- A complete list is as new as what says how it has changed.
+      let newer := own.lists.filter fun one => isNewer one || own.lists.any fun delta => isNewer delta && isDeltaOf own.prepare one.complete delta
+      if newer.isEmpty then answer.forPath rule else Ocsp.orElse (by_ newer) fun _ => answer.forPath rule
   match found with
   | .undetermined => if own.takesUnknown then .notRevoked else .undetermined
   | own => own
@@ -54,5 +58,27 @@ def Evidence.path (own : Evidence) (at_ : When) (certificate : Certificate) (rul
     { now := at_.time, anchor := anchor.anchor, prepare := own.prepare, signatures := own.signatures, recognizes := own.recognizes, status := own.status at_ anchor
       policies := policies.getD [anyPolicy], needsPolicy := policies.isSome }
   return (← findPath inputs rule own.anchors own.certificates certificate own.prepare).1
+
+/-- What comes of a check of something signed: it is good, it is bad, or nobody can say, for something is missing (`isLack`). -/
+inductive Judgment (α : Type) where
+  | good (own : α)
+  | bad (why : Fault)
+  | unknown (why : Fault)
+deriving Repr
+
+def Judgment.ofResult {α : Type} : Except Fault α → Judgment α
+  | .ok own => .good own
+  | .error why => if isLack why then .unknown why else .bad why
+
+def Judgment.toResult {α : Type} : Judgment α → Except Fault α
+  | .good own => .ok own
+  | .bad why | .unknown why => .error why
+
+/-- The answer of `f`, which gets what somebody judges by, in three ways: where it holds only as long as a certificate counts of which nobody can tell whether it was revoked, nobody can say. -/
+def Evidence.judge {α : Type} (own : Evidence) (f : Evidence → Except Fault α) : Judgment α := match f own with
+  | .ok found => .good found
+  | .error why => match f { own with takesUnknown := true } with
+    | .ok _ => .unknown ⟨"RFC 5280, 6.1.3 a 3", "nobody knows whether a certificate of the path was revoked"⟩
+    | .error other => if isLack why then .unknown why else .ofResult (.error other)
 
 end Crypto.Pkix

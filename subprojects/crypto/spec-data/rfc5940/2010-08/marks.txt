@@ -1,0 +1,94 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+Abstract/1 reader
+  The Cryptographic Message Syntax (CMS) allows revocation information to
+Abstract/2 reader
+  The preferred format for revocation information is the Certificate
+Abstract/3 reader
+  This document defines two additional revocation information formats for
+1/1 Crypto.Pkix.Evidence.withMaterial
+  The RevocationInfoChoices type defined in [CMS] provides a set of
+1/3 Crypto.Pkix.Evidence.withMaterial
+  There may be more revocation status information than necessary or there
+1/4 Crypto.Cms.OtherInformation.read
+  X.509 Certificate Revocation Lists (CRLs) [PROFILE] are the primary
+1/5 Crypto.Cms.OtherInformation.read
+  This document specifies two other formats: Online Certificate Status
+1/6 reader
+  Section 2 discusses the RevocationInformation structure.
+1/7 reader
+  Section 3 defines a mechanism to carry OCSP responses.
+1/8 reader
+  Section 4 defines a mechanism to carry SCVP requests and responses.
+1/9 reader
+  Appendix A provides the normative ASN.1 syntax for the two mechanisms.
+1.1/1 reader
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+2/1 head
+  For convenience, the ASN.1 definition of the RevocationInfoChoices type
+2/6 Crypto.Cms.idRi
+  This document defines the id-ri arc under which the revocation
+2/7 Crypto.Cms.idRi
+  The id-ri object identifier is:
+2/9 Crypto.Cms.idRi
+  NOTE: Numbers 1 and 3 were assigned to CRL and Delta CRL.
+2/10 Crypto.Cms.idRi
+  These two numbers are not used because these formats use the
+3/1 Crypto.Cms.OtherInformation.read, Crypto.Cms.ocspForMessage
+  To carry an OCSP response, the otherRevInfoFormat is set to
+3/3 Crypto.Cms.ocspInMessage, Crypto.Cms.ocspForMessage
+  In this case, otherRevInfo MUST carry the OCSP response using the
+3/4 Crypto.Cms.ocspInMessage, Crypto.Cms.ocspForMessage
+  The responseStatus field MUST be successful and the responseBytes field
+4/1 reader
+  Unlike OSCP, SCVP permits unprotected and protected responses, where
+4/2 reader
+  While this provides more flexibility, it complicates implementations when
+4/3 reader
+  If a lower layer provides authentication and integrity for the client-
+4/4 reader
+  If a message authentication code is used, then the third party will be
+4/6 reader
+  SCVP response validation requires matching it to the SCVP request.
+4/7 Crypto.Cms.ScvpExchange.read
+  This means that the SCVP request MUST always be included with the
+4/8 Crypto.Cms.ScvpExchange.read
+  SCVP permits the client to retain the response, and SCVP permits the
+4/9 reader
+  The request need not be protected for matching to be performed; nonces
+4/10 Crypto.Cms.OtherInformation.read
+  To carry the SCVP request and response, the otherRevInfoFormat is set to
+4/12 Crypto.Cms.ScvpExchange.read
+  In this case, the otherRevInfo MUST carry both the SCVP request and
+4/14 head
+  The SCVPReqRes has the following fields:
+4/15 Crypto.Cms.ScvpExchange, Crypto.Cms.checkScvpRequest
+  o request contains the SCVP request.
+4/16 Crypto.Cms.checkScvpRequest
+  It contains the unprotected request, authenticated request, or the signed
+4/17 Crypto.Cms.ScvpExchange.read
+  The request MUST be present if the response does not include the
+4/18 Crypto.Cms.ScvpExchange
+  o response contains the SCVP response.
+4/21 Crypto.Cms.ScvpExchange.read
+  Unprotected and authenticated responses MUST NOT be included.
+5/1 reader
+  The security considerations of [CMS], [CMS-ASN], [OCSP], [SCVP], and
+5/2 reader
+  To locally store unprotected or authenticated SCVP responses, a client
+5/3 reader
+  It is a matter of local policy whether these SCVP responses that are
+6/1 reader
+  This document makes use of object identifiers.
+6/2 reader
+  These object identifiers are defined in an arc delegated by IANA to the
+6/3 reader
+  When the PKIX Working Group closes, this arc and its registration
+6/4 reader
+  No further action by IANA is necessary for this document or any
+A/1 Crypto.Cms.scvpModules
+  Appendix A.1 provides the normative ASN.1 definitions for the structures
+A/2 reader
+  Appendix A.2 provides informative ASN.1 definitions for the structures
+A/3 Crypto.Cms.scvpModules
+  This appendix contains the same information as Appendix A.1 in a more

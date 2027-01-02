@@ -15,7 +15,9 @@ import Crypto.Gen.Modules.Rfc5794
 import Crypto.Gen.Modules.Rfc5911
 import Crypto.Gen.Modules.Rfc5912
 import Crypto.Gen.Modules.Rfc5915
+import Crypto.Gen.Modules.Rfc5940
 import Crypto.Gen.Modules.Rfc5958
+import Crypto.Gen.Modules.Rfc6211
 import Crypto.Gen.Modules.Rfc6960
 import Crypto.Gen.Modules.Rfc7292
 import Crypto.Gen.Modules.Rfc7633
@@ -34,6 +36,7 @@ import Crypto.Gen.Modules.Rfc9881
 import Crypto.Gen.Modules.Rfc9909
 import Crypto.Gen.Modules.Rfc9925
 import Crypto.Gen.Modules.Rfc9935
+import Crypto.Gen.Modules.En319122
 import Crypto.Gen.Modules.Sec1
 import Crypto.Gen.Modules.X501
 import Crypto.Gen.Modules.X509
@@ -94,7 +97,10 @@ def all : List (String × String × Bool × String) := [
   ("rfc5912", "PKIX1Implicit-2009", false, Rfc5912.PKIX1Implicit_2009),
   ("rfc5912", "PKIX-X400Address-2009", false, Rfc5912.PKIX_X400Address_2009),
   ("rfc5915", "ECPrivateKey", false, Rfc5915.ECPrivateKey),
+  ("rfc5940", "CMS-Other-RIs-2009-88", false, Rfc5940.CMS_Other_RIs_2009_88),
+  ("rfc5940", "CMS-Other-RIs-2009-02", false, Rfc5940.CMS_Other_RIs_2009_02),
   ("rfc5958", "AsymmetricKeyPackageModuleV1", false, Rfc5958.AsymmetricKeyPackageModuleV1),
+  ("rfc6211", "CMSAlgorithmProtectionAttribute", false, Rfc6211.CMSAlgorithmProtectionAttribute),
   ("rfc6960", "OCSP-2013-88", true, Rfc6960.OCSP_2013_88),
   ("rfc6960", "OCSP-2013-08", false, Rfc6960.OCSP_2013_08),
   ("rfc7292", "PKCS-12", false, Rfc7292.PKCS_12),
@@ -116,6 +122,8 @@ def all : List (String × String × Bool × String) := [
   ("rfc9909", "X509-SLH-DSA-Module-2025", false, Rfc9909.X509_SLH_DSA_Module_2025),
   ("rfc9925", "SignatureAlgorithmNone", false, Rfc9925.SignatureAlgorithmNone),
   ("rfc9935", "X509-ML-KEM-2025", false, Rfc9935.X509_ML_KEM_2025),
+  ("etsi-en-319122-1", "ETSI-CAdES-ExplicitSyntax97", false, En319122.ETSI_CAdES_ExplicitSyntax97),
+  ("etsi-en-319122-1", "ETSI-CAdES-19122v121", false, En319122.ETSI_CAdES_19122v121),
   ("sec1", "SEC1-v1-9", false, Sec1.SEC1_v1_9),
   ("x501", "UsefulDefinitions", false, X501.UsefulDefinitions),
   ("x501", "InformationFramework", false, X501.InformationFramework),

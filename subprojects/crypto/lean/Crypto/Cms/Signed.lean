@@ -1,3 +1,4 @@
+import Crypto.Cms.AlgorithmProtection
 import Crypto.Cms.Algorithms
 import Crypto.Cms.Message
 import Crypto.Pkix.Path
@@ -44,16 +45,11 @@ def SignerInfo.signedOctets (own : SignerInfo) (content : ByteArray) : Result By
   | none => return content
   | some all => attributesEncoded all
 
-/-- Whether an attribute stands where it may: "The content-type attribute MUST be a signed attribute or an authenticated attribute; it MUST NOT be an unsigned attribute", and so the message digest and the time (RFC 5652, 11.1 to 11.3); and "[t]he countersignature attribute MUST be an unsigned
-attribute; it MUST NOT be a signed attribute" (11.4). -/
-def misplaced (signed unsigned : List Attribute) : Option Fault :=
-  if let some one := unsigned.find? fun one => [idContentType, idMessageDigest, idSigningTime].contains one.type then
-    some ⟨if one.type = idContentType then "RFC 5652, 11.1" else if one.type = idMessageDigest then "RFC 5652, 11.2" else "RFC 5652, 11.3", "the attribute isn't signed"⟩
-  else if signed.any (·.type = idCountersignature) then some ⟨"RFC 5652, 11.4", "a signature on a signature is among what is signed"⟩
-  else none
+/-- Whether an attribute stands where it may among the signed and the unsigned ones of a signature (`misplacedIn`; RFC 5652, 11.1 to 11.4; RFC 6211, 2). -/
+def misplaced (signed unsigned : List Attribute) : Option Fault := (misplacedIn .unsigned unsigned).orElse fun _ => misplacedIn .signed signed
 
 /-- What the attributes of a signature have to be (RFC 5652, 5.3, 5.6 and 11): signed ones, with the content type and the digest, where the content is no plain data; the type that the message has; and "the message digest value calculated by the recipient MUST be the same as the value of the
-messageDigest attribute". A countersignature is over a signature, has no content type, and a digest "if it contains any other attributes" (11.4). -/
+messageDigest attribute". A countersignature is over a signature, has no content type, and a digest "if it contains any other attributes" (11.4). [EN 319 122-1: 5.1.1/5, 6; 5.1.2/5, 6; RFC 2985: 5.3.1/2, 6; 5.3.2/2, 6; 5.3.6/5, 7; RFC 6211: 3.1/1, 3, 4, 6, 7] -/
 def checkAttributes (own : SignerInfo) (type : Option (List Nat)) (digest : ByteArray) : Result Unit := do
   if let some fault := misplaced (own.signedAttributes.getD []) (own.unsignedAttributes.getD []) then throw fault
   let some all := own.signedAttributes | match type with
@@ -68,6 +64,7 @@ def checkAttributes (own : SignerInfo) (type : Option (List Nat)) (digest : Byte
   let some signed ← digestIn all | throw ⟨"RFC 5652, 5.3", "the digest isn't among the signed attributes"⟩
   if signed ≠ digest then throw ⟨"RFC 5652, 5.6", "the content has another digest than the signed one"⟩
   let _ ← signingTimeIn all
+  checkProtection all { digest := own.digestAlgorithm, signature := some own.signatureAlgorithm }
 
 /-- Whether a signature is one of this content by this key: `.ok` or what is wrong. "The recipient MUST NOT rely on any message digest values computed by the originator" (RFC 5652, 5.6). `type` is the content's, or none for a signature on a signature. -/
 def SignerInfo.verify (own : SignerInfo) (type : Option (List Nat)) (content : ByteArray) (key : PublicKey) (rule : SignatureRule := {}) : Result Unit := do
@@ -86,6 +83,7 @@ def keyAmong (own : Pkix.Certificate) (among : List Pkix.Certificate) (prepare :
   | fuel + 1 => do
     let some key := publicKeyOf own.key | lacks "key" own.key.algorithm.algorithm
     let key ← key
+    if let .ec _ (.named id) _ := key then if (namedCurves.lookup id).isNone then lacks "curve" id
     let lacksParameters := match key with
       | .dsa none _ | .ec _ .inherited _ => true
       | _ => false
@@ -115,14 +113,14 @@ def SignedData.verify (own : SignedData) (content : Option ByteArray := none) (o
         let some certificate := certificate | throw ⟨"RFC 5652, 5.6", "nobody has the signer's certificate"⟩
         signer.verify (some own.content.type) content (← keyOf certificate certificates prepare) rule }
 
-/-- The signatures on a signature, "one or more signatures on the contents octets of the signature OCTET STRING in a SignerInfo value" (RFC 5652, 11.4). "The UnsignedAttributes in a signerInfo may include multiple instances of the countersignature attribute", each of which "MUST" have a value or more. -/
+/-- The signatures on a signature, "one or more signatures on the contents octets of the signature OCTET STRING in a SignerInfo value" (RFC 5652, 11.4). "The UnsignedAttributes in a signerInfo may include multiple instances of the countersignature attribute", each of which "MUST" have a value or more. [EN 319 122-1: 5.2.7/5; RFC 2985: 5.3.6/1, 10, 13, 14] -/
 def SignerInfo.countersignatures (own : SignerInfo) : Result (List SignerInfo) := do
   let all ← ((own.unsignedAttributes.getD []).filter (·.type = idCountersignature)).mapM fun one => do
     if one.values.isEmpty then throw ⟨"RFC 5652, 11.4", "a signature on a signature is without a value"⟩
     one.values.mapM fun value => do signerInfoOf (← readType "Countersignature" value)
   return all.flatten
 
-/-- Whether a signature is one on another signature by this key. -/
+/-- Whether a signature is one on another signature by this key. [EN 319 122-1: 5.2.7/3; RFC 2985: 5.3.6/2, 9] -/
 def SignerInfo.countersigns (own on : SignerInfo) (key : PublicKey) (rule : SignatureRule := {}) : Result Unit := own.verify none on.signature key rule
 
 /-! ## Making one -/

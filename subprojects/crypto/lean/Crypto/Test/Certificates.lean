@@ -60,10 +60,11 @@ def algorithm : ByteArray := sequence [identifier idEd25519]
 /-- Some octets with their signature behind them. -/
 def signedBy (n : Nat) (own : ByteArray) (outer : ByteArray := algorithm) : ByteArray := sequence [own, outer, element 3 (⟨#[0]⟩ ++ (Ed25519.sign (secret n) own).getD .empty)]
 
-/-- A certificate for the key `own` that the key `by_` signs. -/
-def certificate (serial : Nat) (issuer subject : String) (by_ own : Nat) (extensions : List ByteArray) (from_ : String := "260101000000Z") (to : String := "280101000000Z") (version : Nat := 2) (inner : ByteArray := algorithm) : ByteArray :=
+/-- A certificate for the key `own`, or for the one of `key`, that the key `by_` signs. -/
+def certificate (serial : Nat) (issuer subject : String) (by_ own : Nat) (extensions : List ByteArray) (from_ : String := "260101000000Z") (to : String := "280101000000Z") (version : Nat := 2) (inner : ByteArray := algorithm)
+    (outer : ByteArray := algorithm) (key : ByteArray := keyInfo own) : ByteArray :=
   -- Version 1, whose number is 0, is the default, which DER leaves out.
-  signedBy by_ (sequence ((if version = 0 then [] else [element 0xA0 (whole version)]) ++ [whole serial, inner, name issuer, sequence [time from_, time to], name subject, keyInfo own] ++ if extensions.isEmpty then [] else [element 0xA3 (sequence extensions)]))
+  signedBy by_ (sequence ((if version = 0 then [] else [element 0xA0 (whole version)]) ++ [whole serial, inner, name issuer, sequence [time from_, time to], name subject, key] ++ if extensions.isEmpty then [] else [element 0xA3 (sequence extensions)])) outer
 
 /-- A list of the key `by_`, whose entries are serial numbers with their extensions. -/
 def listOf (issuer : String) (by_ : Nat) (entries : List (Nat × List ByteArray)) (extensions : List ByteArray) (from_ : String := "270101000000Z") (to : String := "270201000000Z") : ByteArray :=

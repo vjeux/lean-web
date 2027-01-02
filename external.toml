@@ -3269,6 +3269,16 @@ files = { "rfc5915.txt" = "https://www.rfc-editor.org/rfc/rfc5915.txt" }
 hash = "sha256:85e81aa2b13cf61bcf6d6a55c4999e7a3d02e09743981c8a794f7c5e371c4b31"
 license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its section \"Copyright Notice\")"
 
+[rfc5940]
+title = "RFC 5940, Additional Cryptographic Message Syntax (CMS) Revocation Information Choices"
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/quotations"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc5940.versions.2010-08]
+files = { "rfc5940.txt" = "https://www.rfc-editor.org/rfc/rfc5940.txt" }
+hash = "sha256:9ba869682aa7b1fb84769cd27bc51d269d93db3c91f3e5bc634839ef10fdb71c"
+license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its section \"Copyright Notice\")"
+
 [rfc5958]
 title = "RFC 5958, Asymmetric Key Packages"
 used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/quotations"]
@@ -3287,6 +3297,16 @@ latest = { fixed = "an RFC does not change" }
 [rfc6070.versions.2011-01]
 files = { "rfc6070.txt" = "https://www.rfc-editor.org/rfc/rfc6070.txt" }
 hash = "sha256:9a22d5bd23fcef6fd7b2c7453cdcea1912b5a352bfe736d3cc111c97be800dfd"
+license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its section \"Copyright Notice\")"
+
+[rfc6211]
+title = "RFC 6211, Cryptographic Message Syntax (CMS) Algorithm Identifier Protection Attribute"
+used-by = ["gen", "coverage", "conformance crypto/modules", "conformance crypto/quotations"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc6211.versions.2011-04]
+files = { "rfc6211.txt" = "https://www.rfc-editor.org/rfc/rfc6211.txt" }
+hash = "sha256:36e1c9cdccd35434f53e5aeab66479f3d43fa49cf804b0c650e25bfce72203cf"
 license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its section \"Copyright Notice\")"
 
 [rfc6229]
@@ -4293,6 +4313,16 @@ latest = { page = "https://www.itu.int/rec/T-REC-X.501/en", pattern = "T-REC-X.5
 files = { "x501.pdf" = "https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-X.501-201910-I!!PDF-E&type=items" }
 hash = "sha256:c4e019752b8bbff73b9f8a3bd3873602589b5e240db08165d37fd13b771afac3"
 license = "the ITU's, which gives it out free of charge and keeps its rights"
+
+[etsi-en-319122-1]
+title = "ETSI EN 319 122-1, CAdES digital signatures, part 1: what the attributes of a signature in a PDF mean (ISO 32000-2, 12.8.3.4.3)"
+used-by = ["gen", "coverage", "conformance crypto/modules"]
+latest = { page = "https://www.etsi.org/deliver/etsi_en/319100_319199/31912201/", pattern = "/{version}_60/" }
+
+[etsi-en-319122-1.versions."1.3.1"]
+files = { "etsi-en-319122-1.pdf" = "https://www.etsi.org/deliver/etsi_en/319100_319199/31912201/01.03.01_60/en_31912201v010301p.pdf" }
+hash = "sha256:589c42517a7f40f37330e09b6db50057d7107f36648a3ddab2f16a866651a241"
+license = "ETSI's, which gives it out free of charge and forbids reproducing any part of it (its section \"Copyright Notification\")"
 
 [x520]
 title = "ITU-T X.520, The Directory: Selected attribute types, whose modules the older ASN.1 modules import from"

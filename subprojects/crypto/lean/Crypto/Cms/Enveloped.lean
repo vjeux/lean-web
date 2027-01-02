@@ -107,7 +107,8 @@ inductive Opened where
 /-- The content of an envelope (RFC 5652, 6): "A recipient opens the digital envelope by decrypting one of the encrypted content-encryption keys and then decrypting the encrypted content with the recovered content-encryption key." The entries are tried in their order, for a key that opens one of them can still
 be wrong: decryption with PKCS #1's padding gives something for some wrong keys. -/
 def EnvelopedData.open (own : EnvelopedData) (reader : Reader) (content : Option ByteArray := none) : Opened :=
-  match reader.keysOf own.recipients own.originator, contentCipherOf own.encrypted.algorithm with
+  if let some fault := misplacedIn .unprotected (own.unprotectedAttributes.getD []) then .fault fault
+  else match reader.keysOf own.recipients own.originator, contentCipherOf own.encrypted.algorithm with
   | .error why, _ | _, .error why => .fault why
   | .ok found, .ok cipher =>
     match (found.keys.filter fun key => cipher.takes key.size).findSome? fun key => (own.encrypted.decrypt key content).toOption with
@@ -125,7 +126,9 @@ def openEnvelope (own : ByteArray) (reader : Reader) : Opened := match Message.r
   | .error why => .fault why
 
 /-- Encrypted data under a key that both sides have (RFC 5652, 8). -/
-def EncryptedData.decrypt (own : EncryptedData) (key : ByteArray) (content : Option ByteArray := none) : Result ByteArray := own.encrypted.decrypt key content
+def EncryptedData.decrypt (own : EncryptedData) (key : ByteArray) (content : Option ByteArray := none) : Result ByteArray := do
+  checkUnprotected own.unprotectedAttributes
+  own.encrypted.decrypt key content
 
 /-! ## Making them -/
 
@@ -174,6 +177,7 @@ def To.recipient (own : To) (key : ByteArray) : Result Recipient := do
 /-- An envelope for some readers (RFC 5652, 6), with a key that somebody has drawn: "[t]he same content-encryption algorithm and content-encryption key are used for all recipients" (6.1). -/
 def EnvelopedData.make (content key : ByteArray) (cipher : ContentCipher) (to : List To) (type : List Nat := idData) (originator : Option Material := none) (unprotectedAttributes : Option (List Attribute) := none) : Result EnvelopedData := do
   if to.isEmpty then throw ⟨"RFC 5652, 6.1", "an envelope is for somebody"⟩
+  checkUnprotected unprotectedAttributes
   let key := withParity cipher key
   let some encrypted := cipher.encrypt key content | throw ⟨"RFC 5652, 6.3", "the cipher has no such key"⟩
   let own : EnvelopedData := { version := 0, originator, recipients := ← to.mapM (·.recipient key), encrypted := { type, algorithm := ← cipher.identifier, content := some encrypted }, unprotectedAttributes }
@@ -181,6 +185,7 @@ def EnvelopedData.make (content key : ByteArray) (cipher : ContentCipher) (to : 
 
 /-- Encrypted data under a key that both sides have (RFC 5652, 8). -/
 def EncryptedData.make (content key : ByteArray) (cipher : ContentCipher) (type : List Nat := idData) (unprotectedAttributes : Option (List Attribute) := none) : Result EncryptedData := do
+  checkUnprotected unprotectedAttributes
   let some encrypted := cipher.encrypt key content | throw ⟨"RFC 5652, 6.3", "the cipher has no such key"⟩
   let own : EncryptedData := { version := 0, encrypted := { type, algorithm := ← cipher.identifier, content := some encrypted }, unprotectedAttributes }
   return { own with version := own.versionFor }
@@ -188,9 +193,9 @@ def EncryptedData.make (content key : ByteArray) (cipher : ContentCipher) (type 
 /-! ## Authenticated data -/
 
 /-- What the code of authenticated data is over: the content, or its attributes, among which its type and its digest then are (RFC 5652, 9.1 and 9.2). "If the digestAlgorithm field is present, then the authAttrs field MUST also be present", and the other way round, and the attributes "MUST be present if the content type of
-the EncapsulatedContentInfo value being authenticated is not id-data" (9.1). -/
+the EncapsulatedContentInfo value being authenticated is not id-data" (9.1). A copy of both algorithms among them has to be the same (RFC 6211, 3.2). [RFC 6211: 3.2/1, 3, 4, 6, 7] -/
 def AuthenticatedData.macOctets (own : AuthenticatedData) (content : ByteArray) : Result ByteArray := do
-  if let some fault := misplaced (own.authenticatedAttributes.getD []) (own.unauthenticatedAttributes.getD []) then throw fault
+  if let some fault := (misplacedIn .unauthenticated (own.unauthenticatedAttributes.getD [])).orElse fun _ => misplacedIn .authenticated (own.authenticatedAttributes.getD []) then throw fault
   match own.authenticatedAttributes, own.digestAlgorithm with
   | none, none => if own.content.type = idData then return content else throw ⟨"RFC 5652, 9.1", "a content that is no plain data needs authenticated attributes"⟩
   | some all, some digest =>
@@ -199,6 +204,7 @@ def AuthenticatedData.macOctets (own : AuthenticatedData) (content : ByteArray) 
     let some signed ← digestIn all | throw ⟨"RFC 5652, 9.1", "the digest isn't among the attributes"⟩
     if signed ≠ (← messageDigestOf digest).hash.digest content then throw ⟨"RFC 5652, 9.3", "the content has another digest"⟩
     let _ ← signingTimeIn all
+    checkProtection all { digest, mac := some own.macAlgorithm }
     attributesEncoded all
   | _, _ => throw ⟨"RFC 5652, 9.1", "a hash function and attributes are there together or not at all"⟩
 

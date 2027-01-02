@@ -75,8 +75,8 @@ def changed (before : Option ByteArray) (objects : List (Nat × Object)) (gone :
 
 def right : Verifier where
   signature := fun _ _ _ _ => .valid
-  stampedTime? := fun _ _ _ _ _ => none
-  certificates := fun _ _ _ _ _ => .valid
+  stampedTime? := fun _ _ _ _ _ _ => none
+  certificates := fun _ _ _ _ _ _ => .valid
 
 /-- What is known of the signature in a field. -/
 def judged (bytes : Option ByteArray) (field : String := "s") (verifier : Verifier := right) : Option Judged := do
@@ -356,8 +356,8 @@ that is good itself (12.8.3.4.5, 12.8.3.4.6). -/
 def stamps_count_for_all_before_them : Bool :=
   let isStamp (contents : ByteArray) : Bool := contents == ⟨#[0xAB, 0xCD, 0xAB, 0xCD, 0xAB, 0xCD, 0xAB, 0xCE]⟩
   let ending (stamp : Bool) : Verifier := { right with
-    stampedTime? := fun contents _ _ _ time => if isStamp contents && stamp && time = .now 100 then some 5 else none
-    certificates := fun contents _ _ _ time => if isStamp contents || time = .stamped 5 then .valid else .invalid "ended" }
+    stampedTime? := fun _ contents _ _ _ time => if isStamp contents && stamp && time = .now 100 then some 5 else none
+    certificates := fun _ contents _ _ _ time => if isStamp contents || time = .stamped 5 then .valid else .invalid "ended" }
   let of (bytes : Option ByteArray) (stamp : Bool) := (judged bytes "s" (ending stamp)).map fun one => (one.time, one.verdict)
   let before := signed (objects (author 2))
   of (stamped before) true = some (.stamped 5, .valid) && of (stamped before) false = some (.now 100, .invalid "ended") && of before true = some (.now 100, .invalid "ended")

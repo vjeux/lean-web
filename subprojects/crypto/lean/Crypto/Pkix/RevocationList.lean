@@ -80,6 +80,22 @@ def RevokedEntry.invalidityDate (own : RevokedEntry) : Option Moment := own.pick
 /-- From when on the certificate was no good: when it was revoked. That it "became invalid" before, by the other date, "may be earlier than the revocation date in the CRL entry, which is the date at which the CA processed the revocation" (RFC 5280, 5.3.2), and it counts for whoever wants it to (`docs/open-points.md`). -/
 def RevokedEntry.since (own : RevokedEntry) (regardsInvalidity : Bool := false) : Moment := if regardsInvalidity then own.invalidityDate.elim own.date.2 (min own.date.2) else own.date.2
 
+/-- What lists and responses say of a time in the past, for somebody who looks at one: "[a] conforming implementation MAY also support validation with respect to some point in the past" (RFC 5280, 6.1). -/
+structure Hindsight where
+  /-- Whether lists and responses count that were made after the time in question. Then a list counts that had to be replaced after that time, and that was made before the certificate ended, for a later one doesn't have it any more: "[a]n entry MUST NOT be removed from the CRL until it appears on one regularly scheduled CRL issued beyond the revoked certificate's
+  validity period" (RFC 5280, 3.3); and a response that was made after that time and before the certificate ended. -/
+  takesLater : Bool := false
+  /-- Whether, for a time in the past, a response counts as well that was made before it and that held then, as a list of before does that nothing had to replace yet. Somebody who keeps all that a check needs beside a document and then has the whole stamped got the responses before the stamp (see ISO 32000-2, 12.8.5.3). -/
+  takesEarlier : Bool := false
+  /-- Whether a revocation counts, by its time and the reason that stands there. One that came after something was signed doesn't always take that back (RFC 3161, 4 and B). -/
+  counts : Moment → Option Reason → Bool := fun _ _ => true
+  /-- Whether a certificate counts as revoked from the date on that its entry names as the one on which it "became invalid", if that is earlier (`RevokedEntry.since`). -/
+  regardsInvalidity : Bool := false
+  /-- By when such a list or response has to have been made, where that isn't the end of the certificate itself (see ISO 32000-2, 12.8.3.4.8: the end of the signer's). -/
+  madeBy : Option Moment := none
+  /-- Whether a list says nothing that doesn't say when there is a newer one: "Conforming CRL issuers MUST include the nextUpdate field in all CRLs", and "[t]he behavior of clients processing CRLs that omit nextUpdate is not specified by this profile" (RFC 5280, 5.1.2.5). -/
+  listsNeedAnEnd : Bool := false
+
 /-- The entries with the names of whoever issued their certificates: "If this extension is not present on the first entry in an indirect CRL, the certificate issuer defaults to the CRL issuer", and later
 "if this extension is not present, the certificate issuer for the entry is the same as that for the preceding entry" (RFC 5280, 5.3.3). In a list that isn't indirect all are the
 issuer's own. -/

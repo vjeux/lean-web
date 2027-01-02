@@ -48,6 +48,12 @@ reads = ["tests/profiles/iso32000-2/"]
 runner = "lean-web-pdf"
 inputs = []
 
+# Signatures that are made and verified, which takes Lean's interpreter too long while it builds (spec 003 FR2).
+[package.metadata.suites.signatures]
+runner = "lean-web-pdf"
+inputs = []
+seconds = 60
+
 # The streams that the ITU gives out with T.88, with their pictures.
 [package.metadata.suites.jbig2]
 runner = "lean-web-pdf"

@@ -10,8 +10,8 @@ namespace Crypto.Pkix
 
 open Crypto.Asn1 Crypto.Ber
 
-/-- The module of CMS (RFC 5652, 12.1) with those that it imports from. -/
-def messages : Thunk Spec := .mk fun _ => specOf ["CryptographicMessageSyntax2004", "AttributeCertificateVersion1", "PKIXAttributeCertificate", "PKIX1Explicit88", "PKIX1Implicit88"]
+/-- The module of CMS (RFC 5652, 12.1) with those that it imports from, by their names: that of RFC 3281, B names an older edition of PKIX's modules. -/
+def messages : Thunk Spec := .mk fun _ => specByNames ["CryptographicMessageSyntax2004", "AttributeCertificateVersion1", "PKIXAttributeCertificate", "PKIX1Explicit88", "PKIX1Implicit88"]
 
 /-- `id-signedData` (RFC 5652, 5.1). -/
 def idSignedData : List Nat := [1, 2, 840, 113549, 1, 7, 2]

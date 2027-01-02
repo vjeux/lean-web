@@ -65,7 +65,7 @@ def verify (signature : Signature) (file : ByteArray) (verifier : Verifier) (cha
     if !signature.hasOwnValues then .invalid "a value that is not in the signature dictionary itself"
     else if !signature.coversRevision file then .invalid "bytes that nobody has signed"
     else match verifier.signature format signature.contents signature.certificates bytes with
-      | .valid => match verifier.certificates signature.contents (signature.certificates ++ chain) lists answers time with
+      | .valid => match verifier.certificates format signature.contents (signature.certificates ++ chain) lists answers time with
         | .valid => match signed with
           | .error _ => .unknown "changes that nobody can tell"
           | .ok none => .invalid "a signature that was not there when it was made"
@@ -98,10 +98,13 @@ def _root_.Pdf.File.judge (file : File) (verifier : Verifier) (now : Int) (reope
     let signature := match signed with | .ok (some signed) => signed.signature | _ => asItStands
     let data ← validationData file signature limits
     let (chain, lists, answers) := (data.flatMap (·.certificates), data.flatMap (·.lists), data.flatMap (·.answers))
-    let isOfSigner := signature.coversRevision file.bytes && match signature.format, signature.signedBytes? file.bytes with
-      | some format, some bytes => verifier.signature format signature.contents signature.certificates bytes = .valid
-      | _, _ => false
-    let stamp := if isOfSigner then (verifier.stampedTime? signature.contents (signature.certificates ++ chain) lists answers later).map ValidationTime.stamped else none
+    -- A stamp counts only where the signature itself is the signer's.
+    let stamp : Option ValidationTime := match signature.format, signature.signedBytes? file.bytes with
+      | some format, some bytes =>
+        if signature.coversRevision file.bytes && verifier.signature format signature.contents signature.certificates bytes = .valid then
+          (verifier.stampedTime? format signature.contents (signature.certificates ++ chain) lists answers later).map .stamped
+        else none
+      | _, _ => none
     -- A stamp of the document is looked at by the time of the next one, and not by its own.
     let time := if role = .documentTime then later else stamp.getD later
     let verdict := signature.verify file.bytes verifier chain lists answers time signed

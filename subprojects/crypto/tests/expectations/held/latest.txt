@@ -12,7 +12,9 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
+run advanced_attributes
 run agreement_parameters
+run algorithms_are_signed
 run all
 run base_points_of_seeds
 run certificate_departures_cases
@@ -74,6 +76,7 @@ run points_are_a_group
 run primes_of_old_editions
 run private_key_info_cases
 run revocation_cases
+run revocation_in_messages
 run revocation_list
 run rsa_private_key_cases
 run seeds_fit
@@ -85,6 +88,7 @@ run slh_sizes
 run smtp_utf8_mailbox
 run status_responses_cases
 run tables_of_every_field
+run three_judgments
 run timestamp_authority
 run timestamp_clients
 run timestamp_messages

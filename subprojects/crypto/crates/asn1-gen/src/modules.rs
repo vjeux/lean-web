@@ -17,7 +17,7 @@ use units::scope::{self, Scope};
 use crate::Pages;
 
 /// The RFCs with modules, and whether these are in the notation of 1988, which some have beside newer ones.
-pub const SOURCES: [(&str, Old); 36] = [
+pub const SOURCES: [(&str, Old); 38] = [
     ("rfc2630", Old::All),
     ("rfc2985", Old::None),
     ("rfc3161", Old::All),
@@ -35,7 +35,9 @@ pub const SOURCES: [(&str, Old); 36] = [
     ("rfc5911", Old::None),
     ("rfc5912", Old::None),
     ("rfc5915", Old::None),
+    ("rfc5940", Old::None),
     ("rfc5958", Old::None),
+    ("rfc6211", Old::None),
     ("rfc6960", Old::Some(&["OCSP-2013-88"])),
     ("rfc7292", Old::None),
     ("rfc7633", Old::None),
@@ -73,8 +75,15 @@ pub const PAGES: [(&str, &str, &str); 6] = [
 ];
 
 /// The annexes of the ITU's texts about directories from whose modules those of RFCs import, and that of SEC 1.
-pub const DIRECTORIES: [(&str, &str); 6] =
-    [("sec1", "C.8"), ("x501", "A"), ("x501", "B"), ("x509", "A"), ("x520", "A"), ("x520", "C")];
+pub const DIRECTORIES: [(&str, &str); 7] = [
+    ("etsi-en-319122-1", "D"),
+    ("sec1", "C.8"),
+    ("x501", "A"),
+    ("x501", "B"),
+    ("x509", "A"),
+    ("x520", "A"),
+    ("x520", "C"),
+];
 
 /// The verified errata that a correction with a name has in other words, by the sections that they change: they give a module another identifier twice, say what each object
 /// lacks without its words, or are of a text that lacks an assignment.
@@ -102,7 +111,7 @@ pub enum Sections {
 pub const COUNTED: [(&str, Sections); 11] = [
     ("rfc2315", Sections::Only(&["7", "8", "9.4", "13", "14"])),
     ("rfc2630", Sections::Only(&["12.6"])),
-    ("rfc2985", Sections::Only(&["1", "2", "5.5", "6.1"])),
+    ("rfc2985", Sections::Only(&["1", "2", "5.3", "5.5", "5.6", "6.1"])),
     ("rfc3281", Sections::Only(&[])),
     ("rfc3739", Sections::Only(&["3.2.6"])),
     ("rfc8018", Sections::Without(&["A.3", "B.2.4"])),

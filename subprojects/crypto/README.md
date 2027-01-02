@@ -577,6 +577,43 @@ def stampBy (authority : Authority) (time : StampTime) (serial : Int) : Option S
 
 `Tsp.validate` says whether a signature of CMS counts at the time that its stamps prove, and by which certificates.
 
+**Say more than who signed** with the attributes of an advanced signature (EN 319 122-1): where and as whom somebody signed, to what they commit, by which policy, and of which type the content is. A signature can have a copy of its own algorithms too, so that nobody puts weaker ones in their place (RFC 6211).
+
+```lean
+import Crypto.Cms.Advanced
+
+open Crypto
+open Crypto.Cms
+open Crypto.Pkix (AlgorithmIdentifier PrivateKey idEd25519)
+
+def sha256 : AlgorithmIdentifier := { algorithm := [2, 16, 840, 1, 101, 3, 4, 2, 1] }
+def ed25519 : AlgorithmIdentifier := { algorithm := idEd25519 }
+def key : PrivateKey := .ed25519 (zeros 32)
+
+/-- A text in DER with a tag around it: here the place where somebody signs, and the type of what they sign. -/
+def tagged (tag : UInt8) (own : ByteArray) : ByteArray := ⟨#[tag, own.size.toUInt8]⟩ ++ own
+def place : Attribute := { type := Advanced.location.oid, values := [tagged 0x30 (tagged 0xA1 (tagged 12 "Paris".toUTF8))] }
+def medium : Attribute := { type := Advanced.mimeType.oid, values := [tagged 12 "text/plain".toUTF8] }
+
+/-- A message that says both, and that protects its algorithms. -/
+def message : Option SignedData := do
+  let copy ← (AlgorithmProtection.attribute { digest := sha256, signature := some ed25519 }).toOption
+  (SignedData.make "Hello".toUTF8 [{ identifier := .subjectKey "me".toUTF8, key, digestAlgorithm := sha256, signatureAlgorithm := ed25519, attributes := some [place, medium, copy] }]).toOption
+
+/-- What a reader finds of the signature, or the rule that an attribute breaks. -/
+def said (own : SignedData) : Except String (Option String × Option String) := match own.advancedFacts with
+  | .ok [(facts, _)] => .ok (facts.mimeType, facts.location.bind (·.locality) |>.map fun text => .ofList (text.map Char.ofNat))
+  | .ok _ => .error "one signature was asked for"
+  | .error why => .error why.rule
+
+#eval message.map said
+-- some (Except.ok (some "text/plain", some "Paris"))
+#eval message.map fun own => said { own with signers := own.signers.map fun one => { one with signedAttributes := some [{ medium with values := [tagged 12 "plain".toUTF8] }] } }
+-- some (Except.error "EN 319 122-1, 5.2.4.2")
+```
+
+`Evidence.withMaterial` puts the certificates, lists and answers that a message brings (RFC 5652, 10.2; RFC 5940) in front of those that you have, and `Evidence.judge` says of a certificate whether it is good, bad, or whether something is missing to tell.
+
 **Prove something about it:**
 
 ```lean

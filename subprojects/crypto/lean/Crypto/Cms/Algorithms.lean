@@ -229,10 +229,10 @@ def macOf (own : AlgorithmIdentifier) : Result Hash := do
 def shakes : List Rsa.DigestAlgorithm := [⟨.shake128_256, [2, 16, 840, 1, 101, 3, 4, 2, 11]⟩, ⟨.shake256_512, [2, 16, 840, 1, 101, 3, 4, 2, 12]⟩]
 
 /-- The hash function of a message, which can be MD5 without its parameters: "Implementations MAY accept the MD5 AlgorithmIdentifiers with absent parameters as well as NULL parameters" (RFC 3370, 2.2), and "implementations MUST also handle a SHA-1 AlgorithmIdentifier parameters field
-which contains a NULL" (2.1). -/
+which contains a NULL" (2.1). RIPEMD-160 is here for signatures in PDF, which can have it (see ISO 32000-2, table 260). -/
 def messageDigestOf (own : AlgorithmIdentifier) : Result Rsa.DigestAlgorithm :=
   if own.parameters.any (· != nullParameters) then throw ⟨"RFC 3370, 2.1", "the parameters have to be NULL or absent"⟩
-  else match (digests ++ shakes).find? (·.oid == own.algorithm) with
+  else match (.ripemd160 :: digests ++ shakes).find? (·.oid == own.algorithm) with
     | some digest => return digest
     | none => lacks "hash function" own.algorithm
 

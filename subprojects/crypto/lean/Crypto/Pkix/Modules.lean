@@ -19,9 +19,16 @@ open Crypto.Asn1
 def modules : Thunk (List (String × Module)) := .mk fun _ =>
   Modules.all.filterMap fun (text, _, isOld, written) => (readModule written isOld).toOption.map (text, ·)
 
-/-- Modules by their names, in the notation that each is in; those that nobody has are none. -/
+/-- `UTF8String`, which the notation of 1988 doesn't know: in the modules of RFC 3281, B and RFC 5035, A a comment has the assignment, for compilers that read that notation. -/
+def utf8String : List Assignment := match readModule "M DEFINITIONS ::= BEGIN UTF8String ::= [UNIVERSAL 12] IMPLICIT OCTET STRING END" (isOld := true) with
+  | .ok own => own.assignments
+  | .error _ => []
+
+/-- Modules by their names, in the notation that each is in; those that nobody has are none. One of 1988 that names `UTF8String` and doesn't say what it is gets it. -/
 def readModules (names : List String) : List Module :=
-  Modules.all.filterMap fun (_, name, isOld, text) => if names.contains name then (readModule text isOld).toOption else none
+  let needs (own : Module) : Bool := own.assignments.any fun one => one.written.any (·.item == .name "UTF8String")
+  let whole (own : Module) : Module := if needs own && (own.assigned? "UTF8String").isNone && (own.importsOf "UTF8String").isEmpty then { own with assignments := utf8String ++ own.assignments } else own
+  Modules.all.filterMap fun (_, name, isOld, text) => if names.contains name then (readModule text isOld).toOption.map fun own => if isOld then whole own else own else none
 
 /-- What some modules say together. RFC 5911 and 5912 need types with the same objects in them to be alike. -/
 def specOf (names : List String) : Spec := Spec.of (readModules names) (areObjectsAlike := true)

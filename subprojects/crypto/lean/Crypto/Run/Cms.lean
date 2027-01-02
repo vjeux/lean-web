@@ -151,8 +151,13 @@ private def signerOf (r : Json) : Except String Signer := do
   let attributes ← (objects r "attributes").mapM fun one => do
     let some type := (one.field? "type").bind identifier? | throw "an attribute has an object identifier"
     return ({ type, values := ← octetStrings one "values" } : Cms.Attribute)
-  return { identifier := ← identifierFor r (← certificateIn r "certificate"), key := ← privateIn r "key", digestAlgorithm := ← algorithmIn r "digest", signatureAlgorithm := ← algorithmIn r "algorithm"
-           attributes := if flag r "bare" then none else some attributes, random := (← optionalBytes r "random").getD .empty }
+  let (digestAlgorithm, signatureAlgorithm) := (← algorithmIn r "digest", ← algorithmIn r "algorithm")
+  -- A copy of both algorithms among what is signed (RFC 6211).
+  let copy ← if !flag r "protected" then pure [] else match ({ digest := digestAlgorithm, signature := some signatureAlgorithm } : Cms.AlgorithmProtection).attribute with
+    | .ok own => pure [own]
+    | .error why => throw why.what
+  return { identifier := ← identifierFor r (← certificateIn r "certificate"), key := ← privateIn r "key", digestAlgorithm, signatureAlgorithm
+           attributes := if flag r "bare" then none else some (attributes ++ copy), random := (← optionalBytes r "random").getD .empty }
 
 private def materialIn (r : Json) : Except String Material := do
   let certificates ← octetStrings r "certificates"

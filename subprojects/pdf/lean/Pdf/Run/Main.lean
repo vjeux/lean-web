@@ -5,6 +5,7 @@ import Pdf.Run.Events
 import Pdf.Run.Jpx
 import Pdf.Run.Streams
 import Pdf.Run.Tables
+import Pdf.Run.VerifierTest
 
 /-!
 # The program of the suites
@@ -17,6 +18,7 @@ Japanese and Korean (`Pdf.Run.Collections`). `{"print": …}` makes a page for a
 about how a file lies in its bytes, `{"write": …}` writes it again, `{"send": …}` says what a form of it sends, and `{"data": …}` reads the
 data of a form (`Pdf.Run.Written`). `{"after": …}` shows the page that is seen when somebody has done something to the document, and
 `{"fields": …}` has the values of its fields then, and `{"submits": …}` what of a form is sent by the last thing (`Pdf.Run.Events`).
+`{"held": "<name>"}` says whether a test holds that takes Lean's interpreter too long (`Pdf.Run.VerifierTest`).
 -/
 
 namespace Pdf.Run
@@ -142,7 +144,15 @@ def objectsOf (file : File) : Json :=
     ("objects", .arr (all.map fun (number, own, _) => .arr [.num number, .num own])),
     ("pages", match file.pages with | .ok pages => .arr (pages.map (pageOf file)) | .error fault => .str (nameOf fault.wrong))]
 
+/-- Whether the test with a name holds, of those that take Lean's interpreter too long, or `true` for the names of all of them. -/
+def held : Json → Except String Json
+  | .str name => match VerifierTest.all.lookup name with
+    | some holds => return .obj [("holds", .bool (holds ()))]
+    | none => throw s!"no test has the name `{name}`"
+  | _ => return .obj [("names", words (VerifierTest.all.map (·.1)))]
+
 def answer (request : Json) : Except String (IO Json) := do
+  if let some own := request.field? "held" then return pure (← held own)
   if let some own := request.field? "jbig2" then return pure (← Streams.answer own)
   if let some own := request.field? "jpx" then return ← Jpx.answer own
   if let some own := request.field? "entry" then return pure (← Tables.answer own)

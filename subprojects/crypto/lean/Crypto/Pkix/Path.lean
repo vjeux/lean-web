@@ -150,7 +150,7 @@ def basicProcessing (own : PathInputs) (n i : Nat) (certificate : Certificate) (
   -- "MUST contain the same algorithm identifier" (RFC 5280, 4.1.1.2).
   if certificate.innerAlgorithm != certificate.outerAlgorithm then throw ⟨"RFC 5280, 4.1.1.2", "the two algorithms of the signature are not the same"⟩
   match signatureAlgorithmOf certificate.outerAlgorithm with
-  | none => throw ⟨"RFC 5280, 6.1.3 a 1", "the algorithm of the signature is not here"⟩
+  | none => throw ⟨"spec 063 FR18", s!"unsupported: the signature {".".intercalate (certificate.outerAlgorithm.algorithm.map toString)}"⟩
   | some (.error why) => throw why
   | some (.ok algorithm) =>
     if !verifies own.signatures state.key algorithm certificate.signed certificate.signature then throw ⟨"RFC 5280, 6.1.3 a 1", "the signature is none of the issuer's key"⟩
@@ -190,7 +190,7 @@ def prepareNext (own : PathInputs) (certificate : Certificate) (state : PathStat
   let key ← match publicKeyOf certificate.key with
     | some (.ok key) => key.inheritOrReject state.key
     | some (.error why) => throw why
-    | none => throw ⟨"RFC 5280, 6.1.4 f", "the algorithm of the key is not here"⟩
+    | none => throw ⟨"spec 063 FR18", s!"unsupported: the key {".".intercalate (certificate.key.algorithm.algorithm.map toString)}"⟩
   -- (g)
   let subtrees := certificate.nameConstraints.elim state.subtrees state.subtrees.and
   -- (h): "If certificate i is not self-issued: […] If explicit_policy is not 0, decrement explicit_policy by 1", and so the other two.

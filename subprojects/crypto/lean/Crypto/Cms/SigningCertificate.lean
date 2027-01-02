@@ -12,8 +12,8 @@ namespace Crypto.Cms
 open Crypto.Asn1 Crypto.Ber
 open Crypto.Pkix hiding Attribute attributeOf Content
 
-/-- The module of RFC 5035, A with those that it imports from. -/
-def essModules : Thunk Spec := .mk fun _ => specByNames ["ExtendedSecurityServices-2006", "CryptographicMessageSyntax2004", "PKIX1Explicit88", "PKIX1Implicit88"]
+/-- The modules of RFC 5035, A and of CMS with those that they import from. -/
+def essModules : Thunk Spec := .mk fun _ => specByNames ["ExtendedSecurityServices-2006", "CryptographicMessageSyntax2004", "AttributeCertificateVersion1", "PKIXAttributeCertificate", "PKIX1Explicit88", "PKIX1Implicit88"]
 
 def readEss (type : String) (own : ByteArray) (rules : Rules := .basic) : Result Val := do read? essModules.get rules (← essModules.get.type? "ExtendedSecurityServices-2006" type) own
 
@@ -34,7 +34,7 @@ structure SigningCertificate where
 
 private def issuerSerialOf (own : Val) : Result (List GeneralName × Int) := do return (← each generalNameOf (← part own "issuer"), ← integer (← part own "serialNumber"))
 
-/-- The attribute of each version by its octets. The second one has SHA-256 "DEFAULT" (RFC 5035, 4), and the first one SHA-1, for "SigningCertificate forces the use of the SHA-1 hash algorithm" (RFC 5035, 2). A list without a certificate names nobody. -/
+/-- The attribute of each version by its octets. The second one has SHA-256 "DEFAULT" (RFC 5035, 4), and the first one SHA-1, for "SigningCertificate forces the use of the SHA-1 hash algorithm" (RFC 5035, 2). A list without a certificate names nobody. [EN 319 122-1: 5.2.2.1/4; 5.2.2.2/3, 5; 5.2.2.3/5] -/
 def SigningCertificate.read (isV2 : Bool) (own : ByteArray) : Result SigningCertificate := do
   let value ← readEss (if isV2 then "SigningCertificateV2" else "SigningCertificate") own
   let one (own : Val) : Result CertificateId := do
@@ -59,15 +59,16 @@ def SigningCertificate.write (own : SigningCertificate) (isV2 : Bool := true) : 
 def CertificateId.of (own : Pkix.Certificate) (hash : Rsa.DigestAlgorithm := .sha256) (namesIssuer : Bool := true) : CertificateId :=
   { hash, digest := hash.hash.digest own.encoded, issuerSerial := if namesIssuer then some ([.directory own.issuer], own.serial) else none }
 
-/-- Whether a certificate is the one that is meant: `certHash` is "computed over the entire DER-encoded certificate (including the signature)", by "the identifier of the algorithm" beside it (RFC 5035, 4, where erratum 2364 takes SHA-1 out), and its issuer with the serial number are those that stand there, if they do. -/
-def CertificateId.isOf (own : CertificateId) (certificate : Pkix.Certificate) (prepare : Preparation := asciiOnly) : Bool :=
-  own.hash.hash.digest certificate.encoded = own.digest && own.issuerSerial.all fun (names, serial) =>
+/-- Whether a certificate is the one that is meant: `certHash` is "computed over the entire DER-encoded certificate (including the signature)", by "the identifier of the algorithm" beside it (RFC 5035, 4, where erratum 2364 takes SHA-1 out), and its issuer with the serial number are those that stand there, if they do. RFC 5035 says nothing of a right hash beside another issuer
+(`docs/open-points.md`), and for EN 319 122-1, 5.2.2 the issuer is a hint and the hash alone counts, which `byHash` says. [EN 319 122-1: 5.2.2.2/6, 8, 9; 5.2.2.3/6, 9, 10] -/
+def CertificateId.isOf (own : CertificateId) (certificate : Pkix.Certificate) (prepare : Preparation := asciiOnly) (byHash : Bool := false) : Bool :=
+  own.hash.hash.digest certificate.encoded = own.digest && (byHash || own.issuerSerial.all fun (names, serial) =>
     serial = certificate.serial && match names with
       | [.directory issuer] => issuer.matches prepare certificate.issuer
-      | _ => false
+      | _ => false)
 
 /-- What the attributes of a signature say of the signer's certificate, the second version first: "If present, the SigningCertificateV2 attribute MUST be a signed attribute; it MUST NOT be an unsigned attribute", "[a] SignerInfo MUST NOT include multiple instances", and the attribute "MUST include only a single instance of AttributeValue" (RFC 5035, 3), and so the first
-version (RFC 5035, 5). "If both attributes exist in a single message, they are independently evaluated" (RFC 5035, 2). -/
+version (RFC 5035, 5). "If both attributes exist in a single message, they are independently evaluated" (RFC 5035, 2). [EN 319 122-1: 5.2.2.2/2; 5.2.2.3/2] -/
 def signingCertificates (own : SignerInfo) : Result (List SigningCertificate) := do
   let signed := own.signedAttributes.getD []
   if (own.unsignedAttributes.getD []).any fun one => one.type = idSigningCertificate || one.type = idSigningCertificateV2 then throw ⟨"RFC 5035, 3", "the signer's certificate is named where nobody has signed it"⟩
@@ -77,18 +78,18 @@ def signingCertificates (own : SignerInfo) : Result (List SigningCertificate) :=
 
 /-- The signer's certificate among some, as the attributes want it. "The first certificate identified in the sequence of certificate identifiers MUST be the certificate used to verify the signature", and "[i]f the hash of the certificate does not match the certificate used to verify the signature, the signature MUST be considered invalid" (RFC 5035, 3 and 5). So each
 certificate that the hashes of all the attributes fit is looked for: "the application should attempt a search for a different certificate with the same public key and for which the hashes match. If no such certificate can be found, this is a failure case" (RFC 5035, 2). "Recipients that attempt to evaluate both attributes may choose to reject" one whose attributes
-name two certificates (RFC 5035, 7), which comes out here as none. -/
-def signerAmong (own : SignerInfo) (all : List Pkix.Certificate) (prepare : Preparation := asciiOnly) : Result (Option Pkix.Certificate) := do
+name two certificates (RFC 5035, 7), which comes out here as none. [EN 319 122-1: 5.2.2.1/2, 7] -/
+def signerAmong (own : SignerInfo) (all : List Pkix.Certificate) (prepare : Preparation := asciiOnly) (byHash : Bool := false) : Result (Option Pkix.Certificate) := do
   let wanted ← signingCertificates own
-  let isIt (one : Pkix.Certificate) : Bool := own.signer.isOf one prepare && wanted.all fun own => own.certificates.head?.any (·.isOf one prepare)
+  let isIt (one : Pkix.Certificate) : Bool := own.signer.isOf one prepare && wanted.all fun own => own.certificates.head?.any (·.isOf one prepare byHash)
   return all.find? isIt
 
 /-- The certificates that may lead to the signer's: "If more than one certificate is present, subsequent certificates limit the set of certificates that are used during validation", and "[i]f only the signing certificate is present in the sequence, there are no restrictions on the set of certificates used in validating the signature" (RFC 5035, 3 and 5). Nobody can tell a certificate of attributes by its hash, which would limit what somebody may do and no path: each of them is
-taken as one for a key. -/
-def allowedBy (own : List SigningCertificate) (all : List Pkix.Certificate) (prepare : Preparation := asciiOnly) : List Pkix.Certificate :=
+taken as one for a key. [EN 319 122-1: 5.2.2.1/3] -/
+def allowedBy (own : List SigningCertificate) (all : List Pkix.Certificate) (prepare : Preparation := asciiOnly) (byHash : Bool := false) : List Pkix.Certificate :=
   own.foldl (fun all one => match one.certificates with
     | _ :: [] | [] => all
-    | ids => all.filter fun certificate => ids.any (·.isOf certificate prepare)) all
+    | ids => all.filter fun certificate => ids.any (·.isOf certificate prepare byHash)) all
 
 /-- The policies "that the signer asserts apply to the certificate, and under which the certificate should be relied upon", which suggest "a policy value to be used in the relying party's certification path validation" (RFC 5035, 3): those of every attribute that has some. -/
 def policiesOf (own : List SigningCertificate) : Option (List (List Nat)) := (own.filterMap (·.policies)).foldl (fun found one => some (found.elim one (·.filter one.contains))) none

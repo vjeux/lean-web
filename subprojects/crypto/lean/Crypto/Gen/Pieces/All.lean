@@ -12,7 +12,9 @@ import Crypto.Gen.Pieces.Rfc5652
 import Crypto.Gen.Pieces.Rfc5911
 import Crypto.Gen.Pieces.Rfc5912
 import Crypto.Gen.Pieces.Rfc5915
+import Crypto.Gen.Pieces.Rfc5940
 import Crypto.Gen.Pieces.Rfc5958
+import Crypto.Gen.Pieces.Rfc6211
 import Crypto.Gen.Pieces.Rfc6960
 import Crypto.Gen.Pieces.Rfc7292
 import Crypto.Gen.Pieces.Rfc7633
@@ -56,8 +58,16 @@ namespace Crypto.Pieces
 
 /-- Each piece with its text and its section. -/
 def all : List (String × String × String) := [
+  ("rfc2985", "5.3.1", Rfc2985.section_5_3_1),
+  ("rfc2985", "5.3.2", Rfc2985.section_5_3_2),
+  ("rfc2985", "5.3.3", Rfc2985.section_5_3_3),
+  ("rfc2985", "5.3.4", Rfc2985.section_5_3_4),
+  ("rfc2985", "5.3.5", Rfc2985.section_5_3_5),
+  ("rfc2985", "5.3.6", Rfc2985.section_5_3_6),
   ("rfc2985", "5.5.1", Rfc2985.section_5_5_1),
   ("rfc2985", "5.5.2", Rfc2985.section_5_5_2),
+  ("rfc2985", "5.6.1", Rfc2985.section_5_6_1),
+  ("rfc2985", "5.6.2", Rfc2985.section_5_6_2),
   ("rfc2985", "6.1", Rfc2985.section_6_1),
   ("rfc3161", "2.3", Rfc3161.section_2_3),
   ("rfc3161", "2.4.1", Rfc3161.section_2_4_1),
@@ -210,8 +220,17 @@ def all : List (String × String × String) := [
   ("rfc5911", "1.1", Rfc5911.section_1_1),
   ("rfc5912", "1.1", Rfc5912.section_1_1),
   ("rfc5915", "3", Rfc5915.section_3),
+  ("rfc5940", "2", Rfc5940.section_2),
+  ("rfc5940", "2", Rfc5940.section_2'1),
+  ("rfc5940", "3", Rfc5940.section_3),
+  ("rfc5940", "4", Rfc5940.section_4),
+  ("rfc5940", "4", Rfc5940.section_4'1),
   ("rfc5958", "2", Rfc5958.section_2),
   ("rfc5958", "3", Rfc5958.section_3),
+  ("rfc6211", "1", Rfc6211.section_1),
+  ("rfc6211", "2", Rfc6211.section_2),
+  ("rfc6211", "2", Rfc6211.section_2'1),
+  ("rfc6211", "2", Rfc6211.section_2'2),
   ("rfc6960", "4.1.1", Rfc6960.section_4_1_1),
   ("rfc6960", "4.2.1", Rfc6960.section_4_2_1),
   ("rfc6960", "4.2.1", Rfc6960.section_4_2_1'1),

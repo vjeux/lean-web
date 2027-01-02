@@ -32,7 +32,7 @@ const PAGES: [(&str, &str, &[&str]); 5] = [
 ];
 
 /// The RFCs and drafts that the library names, with the list of their errata.
-const RFCS: [&str; 104] = [
+const RFCS: [&str; 106] = [
     "rfc-errata",
     "arcfour-draft",
     "concrete-hybrid-kems",
@@ -82,7 +82,9 @@ const RFCS: [&str; 104] = [
     "rfc5911",
     "rfc5912",
     "rfc5915",
+    "rfc5940",
     "rfc5958",
+    "rfc6211",
     "rfc6229",
     "rfc6655",
     "rfc6818",

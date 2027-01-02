@@ -2629,19 +2629,19 @@ Figure_85 Pdf.Fdf.read
 12.8.3.3.1/12 571a5231 reader
 12.8.3.3.1/16 bf0eaa15 reader
 12.8.3.3.1/19 a4a98a2b reader
-12.8.3.3.1/20 150adbb1 Pdf.Signature.Verifier
+12.8.3.3.1/20 150adbb1 Pdf.Signature.archiveOf
 12.8.3.3.1/23 0a6c0853 reader
 12.8.3.3.1/26 87621455 reader
-12.8.3.3.1/28 9131ba72 Pdf.Signature.Verifier
+12.8.3.3.1/28 9131ba72 Pdf.Signature.messageIn
 12.8.3.3.1/29 b527d59c reader
 12.8.3.3.1/30 232067b9 reader
 12.8.3.3.2/1 a7a0dd02 head
-12.8.3.3.2/2 89e3f5c8 Pdf.Signature.Verifier
-12.8.3.3.2/3 4e725faf Pdf.Signature.Verifier
-12.8.3.3.2/4 f5b53528 Pdf.Signature.Verifier
-12.8.3.3.2/5 abb51028 Pdf.Signature.Verifier
-12.8.3.3.2/7 2e7d019a Pdf.Signature.Verifier
-12.8.3.3.2/9 ee95deb7 Pdf.Signature.Verifier
+12.8.3.3.2/2 89e3f5c8 Pdf.Signature.idRevocationArchive
+12.8.3.3.2/3 4e725faf Pdf.Signature.archivedIn
+12.8.3.3.2/4 f5b53528 Pdf.Signature.archivedIn
+12.8.3.3.2/5 abb51028 Pdf.Signature.archivedIn
+12.8.3.3.2/7 2e7d019a Pdf.Signature.archivedIn
+12.8.3.3.2/9 ee95deb7 Pdf.Signature.archivedIn
 12.8.3.4.1 reader
 12.8.3.4.2/5 ca3d2d83 Pdf.Signature.statement
 12.8.3.4.3/6 a4e1ffab reader
@@ -2661,25 +2661,25 @@ Figure_85 Pdf.Fdf.read
 12.8.3.4.4/16 6eba30e5 reader
 12.8.3.4.4/17 a5a48dfc reader
 12.8.3.4.4/18 ef4a9948 reader
-12.8.3.4.5/3 4f2aedcf Pdf.Signature.verify
-12.8.3.4.5/5 24385ec2 Pdf.Signature.verify
-12.8.3.4.6/2 b87d4d23 Pdf.Signature.ValidationData
-12.8.3.4.6/4 077174be Pdf.Signature.ValidationData
-12.8.3.4.6/5 c6bfec98 Pdf.Signature.ValidationTime
+12.8.3.4.5/3 4f2aedcf Pdf.Signature.certificateOf
+12.8.3.4.5/5 24385ec2 Pdf.Signature.judgeMessage
+12.8.3.4.6/2 b87d4d23 Pdf.Signature.Trust, Pdf.Signature.evidenceFor
+12.8.3.4.6/4 077174be Pdf.Signature.Trust, Pdf.Signature.evidenceFor
+12.8.3.4.6/5 c6bfec98 Pdf.Signature.ValidationTime, Pdf.Signature.whenOf
 12.8.3.4.6/6 4578958d Pdf.Signature.ValidationTime
-12.8.3.4.7/3 70de6676 Pdf.Signature.Verifier
-12.8.3.4.7/4 6d3867cc Pdf.Signature.Verifier
-12.8.3.4.8/3 c36f79f5 Pdf.Signature.Verifier
-12.8.3.4.8/4 212df311 Pdf.Signature.Verifier
-12.8.3.4.8/5 ec63941c Pdf.Signature.Verifier
-12.8.3.4.8/6 01a23e1c Pdf.Signature.Verifier
-12.8.3.4.8/7 ac33357b Pdf.Signature.Verifier
-12.8.3.4.8/8 73dd3939 Pdf.Signature.Verifier
-12.8.3.4.8/9 a6fc87b6 Pdf.Signature.Verifier
+12.8.3.4.7/3 70de6676 Pdf.Signature.whenOf
+12.8.3.4.7/4 6d3867cc Pdf.Signature.whenOf
+12.8.3.4.8/3 c36f79f5 head
+12.8.3.4.8/4 212df311 Pdf.Signature.whenOf
+12.8.3.4.8/5 ec63941c Pdf.Signature.whenOf
+12.8.3.4.8/6 01a23e1c head
+12.8.3.4.8/7 ac33357b Pdf.Signature.whenOf
+12.8.3.4.8/8 73dd3939 Pdf.Signature.whenOf, Pdf.Signature.judgeCertificates
+12.8.3.4.8/9 a6fc87b6 Pdf.Signature.provenBy
 12.8.3.4.8/10 a8d99333 head
-12.8.3.4.8/13 714c8161 Pdf.Signature.Verifier
-12.8.3.4.8/14 affe4f40 Pdf.Signature.Verifier
-12.8.3.4.8/16 503ba5f6 Pdf.Signature.Verifier
+12.8.3.4.8/13 714c8161 Pdf.Signature.provenBy
+12.8.3.4.8/14 affe4f40 Pdf.Signature.provenBy
+12.8.3.4.8/16 503ba5f6 Pdf.Signature.provenBy
 12.8.4.1 head
 12.8.4.2/1 62eb116f reader
 12.8.4.2/2 920b4d93 reader

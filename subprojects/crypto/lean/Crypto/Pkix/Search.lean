@@ -147,7 +147,10 @@ def pathsTo (prepare : Preparation) (anchors : List Anchored) (others : List Cer
   let (found, isAll) := go length steps [[0]] []
   (found.map fun (of, path) => (of, path.filterMap (all[·]?)), isAll)
 
-/-- The first valid path to a certificate from one of the anchors, or, where there is none, the fault of the shortest one: with the certificate that it is about. There is one when some
+/-- Whether a fault says that something is missing here and not that something is wrong: an algorithm that isn't here (spec 063 FR18), a path that nobody has (FR11), and a limit (FR16). -/
+def isLack (own : Fault) : Bool := ["spec 063 FR18", "spec 063 FR11", "spec 063 FR16"].contains own.rule
+
+/-- The first valid path to a certificate from one of the anchors, or, where there is none, a fault: of one that something is missing for, since that one could be valid, and else of the shortest one. There is one when some
 sequence of them passes (spec 063 FR11): every sequence is tried, up to the limits. -/
 def findPath (inputs : Anchored → PathInputs) (rule : PathRule) (anchors : List Anchored) (others : List Certificate) (own : Certificate) (prepare : Preparation := asciiOnly) (length : Nat := 10)
     (steps : Nat := 100000) : Except Fault (List Certificate × PathOutput) :=
@@ -163,7 +166,9 @@ def findPath (inputs : Anchored → PathInputs) (rule : PathRule) (anchors : Lis
       | none => .ok (path, output)
   match answers.findSome? Except.toOption with
   | some found => .ok found
-  | none => match answers.findSome? fun | .error why => some why | .ok _ => none with
+  | none =>
+    let faults := answers.filterMap fun | .error why => some why | .ok _ => none
+    match (faults.find? isLack).or faults.head? with
     | some why => .error why
     | none => .error ⟨"spec 063 FR11", if isAll then "no certificate leads to an anchor" else "the search has a limit, and nothing was found up to there"⟩
 

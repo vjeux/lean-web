@@ -194,11 +194,11 @@ structure Verifier where
   signature : SignatureFormat → (contents : ByteArray) → (certificates : List ByteArray) → (signed : ByteArray) → Verdict
   /-- The time of a stamp in it, if it has one that holds (12.8.3.3.1, 0xb5226a7c; 12.8.3.4.3, 0x6937bff7; 12.8.4.2, 0x8047767f; 12.8.5.2,
   0x59aed78d). Its own certificates have to be good at the given time for that, by the same data as those of a signature. -/
-  stampedTime? : (contents : ByteArray) → (chain lists answers : List ByteArray) → ValidationTime → Option Int
+  stampedTime? : SignatureFormat → (contents : ByteArray) → (chain lists answers : List ByteArray) → ValidationTime → Option Int
   /-- Whether its certificates were good at a time: each leads to the next and none was taken back, by the lists and the answers that are
   given (12.8.3.4.5: 0xe92fc196, 0x899018fa, 0xa8fb6fd2; 12.8.3.4.6: 0x1ef82b29, 0x56bcdc8c; 12.8.3.4.7, 0xc088f925; 12.8.3.4.8: 0xba6e0952,
   0xdff480e4, 0x415a0112, 0xad66f987, 0x5a5064e3; 12.8.3.3.2: 0x664c21c5, 0xa33d59ba). -/
-  certificates : (contents : ByteArray) → (chain lists answers : List ByteArray) → ValidationTime → Verdict
+  certificates : SignatureFormat → (contents : ByteArray) → (chain lists answers : List ByteArray) → ValidationTime → Verdict
 
 /-! ## What may be changed afterwards (12.8.2) -/
 

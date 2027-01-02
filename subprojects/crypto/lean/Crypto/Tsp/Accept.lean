@@ -1,4 +1,4 @@
-import Crypto.Pkix.Evidence
+import Crypto.Cms.RevocationInformation
 import Crypto.Tsp.Message
 
 /-!
@@ -89,11 +89,10 @@ def whenFor (stamp : Moment) (at_ : When) : When :=
       | none | some .keyCompromise | some .cACompromise => true
       | some _ => since ≤ stamp }
 
-/-- The time that a token proves for some data, if it does: the token covers them, it is signed by an authority, and that one's certificate is good at `at_`, which is now, or the time of a later stamp that covers this one: "any token signed by the TSA SHOULD be time-stamped again" before the key gets weak (RFC 3161, 4, item 3). -/
-def Token.time (own : Token) (data : ByteArray) (evidence : Evidence) (at_ : When) (rule : ClientRule := {}) : Result Moment := do
+/-- The time of a token that is a stamp of whatever somebody has held it against, if it proves it: it is signed by an authority, and that one's certificate is good at `at_`, which is now, or the time of a later stamp that covers this one: "any token signed by the TSA SHOULD be time-stamped again" before the key gets weak (RFC 3161, 4, item 3). -/
+def Token.provenTime (own : Token) (evidence : Evidence) (at_ : When) (rule : ClientRule := {}) : Result Moment := do
   if let some fault := own.wrong? rule then throw fault
-  own.covers data
-  let evidence := { evidence with certificates := (← own.signed.material.x509) ++ evidence.certificates, lists := (← own.signed.material.crls) ++ evidence.lists }
+  let evidence := evidence.withMaterial own.signed.material
   let certificate ← own.signer evidence.certificates rule.signatures rule.prepare
   if at_.time < own.info.time.second then throw ⟨"RFC 3161, 2.2", "the stamp is of a later time"⟩
   let named ← own.signed.signers.flatMapM signingCertificates
@@ -101,11 +100,16 @@ def Token.time (own : Token) (data : ByteArray) (evidence : Evidence) (at_ : Whe
   let _ ← limited.path (whenFor own.info.time.second at_) certificate { purpose := some idKpTimeStamping, needsPurpose := true, takesAnyPurpose := false } (Cms.policiesOf named)
   return own.info.time.second
 
-/-- The stamps on a signature, in its unsigned attributes `id-aa-timeStampToken`, each of which has one TimeStampToken: "A sensible place to store a time-stamp is in a [CMS] structure as an unsigned attribute" (RFC 3161, A). A signature can have several. -/
+/-- The time that a token proves for some data, if it does: the token covers them, and it is worth something (`provenTime`). -/
+def Token.time (own : Token) (data : ByteArray) (evidence : Evidence) (at_ : When) (rule : ClientRule := {}) : Result Moment := do
+  own.covers data
+  own.provenTime evidence at_ rule
+
+/-- The stamps on a signature, in its unsigned attributes `id-aa-timeStampToken`, each of which has one TimeStampToken: "A sensible place to store a time-stamp is in a [CMS] structure as an unsigned attribute" (RFC 3161, A). A signature can have several. [EN 319 122-1: 5.3/6] -/
 def stampsOn (own : SignerInfo) : List (Result Token) :=
   ((own.unsignedAttributes.getD []).filter (·.type = idTimeStampToken)).flatMap fun one => one.values.map Token.read
 
-/-- The earliest time that the stamps on a signature prove for it: "The value of messageImprint field within TimeStampToken shall be a hash of the value of signature field within SignerInfo for the signedData being time-stamped" (RFC 3161, A). None where none of them counts. -/
+/-- The earliest time that the stamps on a signature prove for it: "The value of messageImprint field within TimeStampToken shall be a hash of the value of signature field within SignerInfo for the signedData being time-stamped" (RFC 3161, A). None where none of them counts. [EN 319 122-1: 5.3/3, 11] -/
 def provenTime? (own : SignerInfo) (evidence : Evidence) (at_ : When) (rule : ClientRule := {}) : Option Moment :=
   let times := (stampsOn own).filterMap fun one => (one >>= fun token => token.time own.signature evidence at_ rule).toOption
   times.foldl (fun best one => some (best.elim one (min one))) none

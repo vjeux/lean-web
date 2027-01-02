@@ -34,6 +34,7 @@ fn name(own: &str) -> String {
 fn cited(text: &str) -> String {
     match text {
         "sec2-1.0" => "SEC 2 version 1.0".to_string(),
+        "etsi-en-319122-1" => "EN 319 122-1".to_string(),
         _ if text.starts_with("rfc") => format!("RFC {}", &text[3..]),
         _ if text.starts_with("sec") => format!("SEC {}", &text[3..]),
         _ if text.starts_with("pkcs") => format!("PKCS #{}", &text[4..]),
@@ -45,7 +46,7 @@ fn cited(text: &str) -> String {
 fn place(text: &str, section: &str, errata: &[u32]) -> String {
     let is_letter = section.len() == 1 && section.starts_with(|c: char| c.is_ascii_uppercase());
     let word = match is_letter {
-        true if text.starts_with('x') => "annex ",
+        true if !may_be_here(text) => "annex ",
         true => "appendix ",
         false => "",
     };
@@ -111,8 +112,11 @@ pub fn files(
     Ok(files)
 }
 
-/// The module of Lean that has those of a text: `Rfc5280`, `X509`, `Sec1`.
+/// The module of Lean that has those of a text: `Rfc5280`, `X509`, `Sec1`, `En319122`.
 fn file_name(text: &str) -> String {
+    let text = text
+        .strip_prefix("etsi-")
+        .map_or(text.to_string(), |own| own.trim_end_matches("-1").replace('-', ""));
     let (first, rest) = text.split_at(1);
     format!("{}{}", first.to_uppercase(), rest.replace("-1.0", "V1"))
 }
@@ -170,9 +174,9 @@ fn defined(
     Ok(out)
 }
 
-/// Whether what a text prints may be here as it is printed: that of RFCs and of SEC may, and that of the ITU's texts about directories may not.
+/// Whether what a text prints may be here as it is printed: that of RFCs and of SEC may, and that of the ITU's texts about directories and of ETSI's may not.
 fn may_be_here(text: &str) -> bool {
-    !text.starts_with('x')
+    !text.starts_with('x') && !text.starts_with("etsi")
 }
 
 /// An item of a module as it may be here (spec 003 FR14): of a text whose words may not be, a string of several words is a description in these words, and the section where it stands is there for it.

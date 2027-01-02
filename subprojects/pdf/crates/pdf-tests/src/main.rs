@@ -13,6 +13,7 @@ mod objects;
 mod openjpeg;
 mod pages;
 mod profiles;
+mod signatures;
 mod viewers;
 
 use std::process::ExitCode;
@@ -49,6 +50,7 @@ fn main() -> ExitCode {
         &itu::Itu,
         &jpx::Jpx,
         &pages::Pages,
+        &signatures::Signatures,
         &viewers::Viewers,
     ])
 }

@@ -358,7 +358,7 @@ impl<'a> Cursor<'a> {
             }
         }
         // Texts whose number says nothing of their name here, and papers.
-        const NAMES: [(&str, &str); 23] = [
+        const NAMES: [(&str, &str); 24] = [
             // Adobe's Technical Notes, and its manual.
             ("#5176", "cff-5176"),
             ("#5177", "cff-5177"),
@@ -378,6 +378,7 @@ impl<'a> Cursor<'a> {
             ("GB/T 32905", "sm3"),
             ("GB/T 32907", "sm4"),
             ("PKCS #3", "pkcs3"),
+            ("EN 319 122-1", "etsi-en-319122-1"),
             ("WAP-261-WTLS", "wtls"),
             ("[MS-NLMP]", "ms-nlmp"),
             ("[BLAKE2]", "blake2"),

@@ -13,7 +13,7 @@ namespace Crypto.Cms
 
 open Crypto.Asn1 Crypto.Ber Crypto.Pkix
 
-/-- The identifiers of the content types (RFC 5652, 4, 5.1, 6.1, 7, 8 and 9.1; 3 for the wrapping itself). -/
+/-- The identifiers of the content types (RFC 5652, 4, 5.1, 6.1, 7, 8 and 9.1; 3 for the wrapping itself). [EN 319 122-1: 4.2/1, 3] -/
 def pkcs7 (n : Nat) : List Nat := [1, 2, 840, 113549, 1, 7, n]
 @[inherit_doc pkcs7] def idData : List Nat := pkcs7 1
 @[inherit_doc pkcs7] def idEnvelopedData : List Nat := pkcs7 3
@@ -38,7 +38,7 @@ def attributeOf (own : Val) : Result Attribute := do return { type := ← arcs (
 def Attribute.value (own : Attribute) : Val := .components [("attrType", .arcs own.type), ("attrValues", .bag (own.values.map .encoded))]
 
 /-- Attributes as what a digest is computed of: "the DER encoding of the EXPLICIT SET OF tag, rather than of the IMPLICIT [0] tag, MUST be included in the message digest calculation along with the length and content octets of the SignedAttributes value" (RFC 5652, 5.4), and so for
-authenticated ones (9.2). Their order in DER is that of their octets (X.690, 11.6), whatever order the message has. -/
+authenticated ones (9.2). Their order in DER is that of their octets (X.690, 11.6), whatever order the message has. [EN 319 122-1: 4.9/7] -/
 def attributesEncoded (own : List Attribute) : Result ByteArray := writeType "SignedAttributes" (.bag (own.map Attribute.value))
 
 /-- The identifiers of the attributes that RFC 5652, 11 defines. -/
@@ -57,17 +57,17 @@ def single (own : List Attribute) (type : List Nat) (rule : String) : Result (Op
     | _ => throw ⟨rule, "the attribute has to have one value"⟩
   | _ => throw ⟨rule, "the attribute is there more than once"⟩
 
-/-- The content type among the attributes (RFC 5652, 11.1). -/
+/-- The content type among the attributes (RFC 5652, 11.1). [EN 319 122-1: 5.1.1/3, 5; RFC 2985: 5.3.1/1, 5] -/
 def contentTypeIn (own : List Attribute) : Result (Option (List Nat)) := do
   let some value ← single own idContentType "RFC 5652, 11.1" | return none
   return some (← arcs (← readType "ContentType" value .distinguished))
 
-/-- The digest among them (RFC 5652, 11.2). -/
+/-- The digest among them (RFC 5652, 11.2). [EN 319 122-1: 5.1.2/3, 5; RFC 2985: 5.3.2/5] -/
 def digestIn (own : List Attribute) : Result (Option ByteArray) := do
   let some value ← single own idMessageDigest "RFC 5652, 11.2" | return none
   return some (← octets (← readType "MessageDigest" value .distinguished))
 
-/-- "The signing-time attribute type specifies the time at which the signer (purportedly) performed the signing process" (RFC 5652, 11.3), with whether it is a UTCTime: "Dates between 1 January 1950 and 31 December 2049 (inclusive) MUST be encoded as UTCTime", others as GeneralizedTime. -/
+/-- "The signing-time attribute type specifies the time at which the signer (purportedly) performed the signing process" (RFC 5652, 11.3), with whether it is a UTCTime: "Dates between 1 January 1950 and 31 December 2049 (inclusive) MUST be encoded as UTCTime", others as GeneralizedTime. [EN 319 122-1: 5.2.1/3, 5; RFC 2985: 5.3.3/2, 5, 7 to 15] -/
 def signingTimeIn (own : List Attribute) : Result (Option Moment) := do
   let some value ← single own idSigningTime "RFC 5652, 11.3" | return none
   let (isUtc, moment) ← match ← readType "SigningTime" value .distinguished with
@@ -118,7 +118,7 @@ deriving DecidableEq
 def certificateKinds : List (String × CertificateKind) :=
   [("certificate", .certificate), ("extendedCertificate", .extended), ("v1AttrCert", .attributeV1), ("v2AttrCert", .attributeV2), ("other", .other)]
 
-/-- The certificates and lists of a structure by the names that it gives them. Their octets are of DER again, which signatures are over. -/
+/-- The certificates and lists of a structure by the names that it gives them. Their octets are of DER again, which signatures are over. [EN 319 122-1: 5.4.3/1] -/
 def materialOf (own : Val) (certificates : String) : Result Material := do
   let typeOf : CertificateKind → String × String
     | .certificate => ("PKIX1Explicit88", "Certificate")
@@ -160,7 +160,7 @@ def Material.components (own : Material) (certificates : String) : Result (List 
 
 /-! ## Signed data -/
 
-/-- "Per-signer information is represented in the type SignerInfo" (RFC 5652, 5.3). -/
+/-- "Per-signer information is represented in the type SignerInfo" (RFC 5652, 5.3). [EN 319 122-1: 4.6/1, 2; 4.9/6] -/
 structure SignerInfo where
   version : Nat
   signer : Identifier
@@ -189,7 +189,7 @@ def SignerInfo.value (own : SignerInfo) : Val := .components ([("version", numbe
 /-- What stands for an OCTET STRING in a message of PKCS #7: the tag of another type, and whether it is made of other elements. -/
 abbrev Element := Tag × Bool
 
-/-- A content with its type: `eContentType`, an object identifier that "uniquely specifies the content type", and "eContent is the content itself, carried as an octet string", or is absent: "external signatures" (RFC 5652, 5.2). -/
+/-- A content with its type: `eContentType`, an object identifier that "uniquely specifies the content type", and "eContent is the content itself, carried as an octet string", or is absent: "external signatures" (RFC 5652, 5.2). [EN 319 122-1: 4.5/1] -/
 structure Content where
   type : List Nat := idData
   content : Option ByteArray := none
@@ -200,7 +200,7 @@ deriving DecidableEq
 def contentOf (own : Val) : Result Content := do return { type := ← arcs (← part own "eContentType"), content := ← optional own "eContent" octets }
 def Content.value (own : Content) : Val := .components ([("eContentType", .arcs own.type)] ++ (own.content.map fun own => ("eContent", Val.octets own)).toList)
 
-/-- SignedData (RFC 5652, 5.1). -/
+/-- SignedData (RFC 5652, 5.1). [EN 319 122-1: 4.1/2; 4.3/1; 4.4/1] -/
 structure SignedData where
   version : Nat
   digestAlgorithms : List AlgorithmIdentifier := []
@@ -209,7 +209,7 @@ structure SignedData where
   signers : List SignerInfo := []
 deriving DecidableEq
 
-/-- The version that it has to have (RFC 5652, 5.1), and 1 for one of PKCS #7, which is older than the others. -/
+/-- The version that it has to have (RFC 5652, 5.1), and 1 for one of PKCS #7, which is older than the others. [EN 319 122-1: 4.4/2] -/
 def SignedData.versionFor (own : SignedData) : Nat :=
   if own.content.element.isSome then 1
   else if own.material.hasOther then 5

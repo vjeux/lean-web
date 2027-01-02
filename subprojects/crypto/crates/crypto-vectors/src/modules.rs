@@ -48,7 +48,7 @@ const ELSEWHERE: [(&str, &str); 20] = [
 ];
 
 /// The modules that break a rule as they are printed, each with the rule and why it is read all the same (docs/spec-issues/asn1-modules.md). A rule that is on the list and is kept is a fault, too.
-const SLIPS: [(&str, &str, &str); 9] = [
+const SLIPS: [(&str, &str, &str); 12] = [
     (
         "AttributeCertificateDefinitions",
         "25.6.1",
@@ -58,6 +58,13 @@ const SLIPS: [(&str, &str, &str); 9] = [
     ("AuthenticationFramework", "X.683, 8.6", "a parameter of `FINGERPRINT` that nothing uses"),
     ("CertificateExtensions", "25.6.1", "the same with what qualifies a policy"),
     ("CryptographicMessageSyntax-2009", "13.20", "a name with its module that is imported once"),
+    (
+        "ETSI-CAdES-19122v121",
+        "13.13",
+        "`EXPORTS All`, where the sign for everything is `ALL`: it exports a type `All`, which it lacks",
+    ),
+    ("ETSI-CAdES-19122v121", "13.16", "RFC 6211's module has `id-aa-cmsAlgorithmProtect` for the identifier"),
+    ("ETSI-CAdES-ExplicitSyntax97", "X.683, 9.6", "`AlgorithmIdentifier` without its parameters"),
     ("ExtendedSecurityServices-2006", "14.4", "the same as of PKIXAttributeCertificate"),
     (
         "PKIX1Explicit88",
@@ -69,7 +76,7 @@ const SLIPS: [(&str, &str, &str); 9] = [
 ];
 
 /// The assignments that a section prints otherwise than each module that has the name, or that no module has, with why. One that stands here and is what a module has is a fault, too.
-const OTHERWISE: [(&str, &str, &[&str], &str); 45] = [
+const OTHERWISE: [(&str, &str, &[&str], &str); 47] = [
     ("rfc2315", "§13", &["EncryptedData"], "RFC 5652 has attributes in it too"),
     (
         "rfc2315",
@@ -88,12 +95,13 @@ const OTHERWISE: [(&str, &str, &[&str], &str); 45] = [
     ("rfc2315", "§7", &["ContentInfo"], "RFC 5652 has it without OPTIONAL"),
     ("rfc2315", "§8", &["Data"], "nothing imports it"),
     ("rfc2315", "§9.4", &["DigestInfo"], "RFC 8017 calls the types of its components otherwise"),
+    ("rfc2985", "§5.6.2", &["smimeCapabilities"], "the text leaves out the TRUE behind SINGLE VALUE"),
     ("rfc2985", "§6.1", &["pkcs9CaseIgnoreMatch"], "the module names its parts differently"),
     (
         "rfc3161",
         "§A",
-        &["id-aa-timeStampToken", "SignatureTimeStampToken"],
-        "the module, which the text prints behind this annex, doesn't have them",
+        &["id-aa-timeStampToken"],
+        "the module, which the text prints behind this annex, doesn't have it",
     ),
     ("rfc3279", "§2.2.1", &["sha-1WithRSAEncryption"], "the module calls it sha1WithRSAEncryption"),
     ("rfc3279", "§2.2.3", &["Ecdsa-Sig-Value"], "RFC 5912 calls it ECDSA-Sig-Value"),
@@ -168,6 +176,12 @@ const OTHERWISE: [(&str, &str, &[&str], &str); 45] = [
     ("rfc5652", "§6.2", &["RecipientInfo"], "a small letter in the name of a type, a slip of the text"),
     ("rfc5911", "§1.1", &["PublicKeyAlgorithms"], "it is an example, with the names of drafts"),
     ("rfc5912", "§1.1", &["PublicKeyAlgorithms"], "it is an example, with the names of drafts"),
+    (
+        "rfc6211",
+        "§2",
+        &["aa-cmsAlgorithmProtection", "id-aa-CMSAlgorithmProtection"],
+        "the module calls the same identifier id-aa-cmsAlgorithmProtect",
+    ),
     ("rfc6960", "§4.4.1", &["Nonce"], "RFC 9654 gives it a size"),
     ("rfc6960", "§4.4.6", &["ServiceLocator"], "the module does not let the locator be absent"),
     (

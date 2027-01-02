@@ -1,3 +1,4 @@
+import Crypto.Run.Advanced
 import Crypto.Run.Asn1
 import Crypto.Run.Certificates
 import Crypto.Run.Ciphers
@@ -59,7 +60,7 @@ def operations : List (String × (Json → Answer)) := [
   ("rsa pss sign", rsaPssSign), ("rsa pss verify", rsaPssVerify), ("rsa key", rsaKey), ("ml-kem key pair", kemKeyPair),
   ("ml-kem encapsulate", kemEncapsulate), ("ml-kem decapsulate", kemDecapsulate), ("ml-kem check", kemCheck),
   ("ml-dsa key pair", dsaKeyPair), ("ml-dsa sign", dsaSign), ("ml-dsa verify", dsaVerify), ("ml-dsa representative", dsaMu), ("bits of bytes", latticeBits), ("montgomery", montgomery), ("held", heldOf),
-  ("certificate path", certificatePath), ("certificate departures", certificateDepartures), ("certificates in octets", certificatesFrom), ("key verify", keyVerify), ("key encrypt", keyEncrypt), ("signature by dsa", dsaSignature), ("list departures", listDepartures)] ++ ofJose ++ ofKeys ++ ofSlhDsa ++ ofAllCurves ++ ofGroups ++ ofPrimes ++ ofParameters ++ ofEncapsulation ++ ofMessages ++ ofResponders ++ ofPkcs12 ++ ofTsp ++ ofMoreRsa ++ Notation.operations ++ Notation.ofModules
+  ("certificate path", certificatePath), ("certificate departures", certificateDepartures), ("certificates in octets", certificatesFrom), ("key verify", keyVerify), ("key encrypt", keyEncrypt), ("signature by dsa", dsaSignature), ("list departures", listDepartures)] ++ ofJose ++ ofKeys ++ ofSlhDsa ++ ofAllCurves ++ ofGroups ++ ofPrimes ++ ofParameters ++ ofEncapsulation ++ ofMessages ++ ofAttributes ++ ofResponders ++ ofPkcs12 ++ ofTsp ++ ofMoreRsa ++ Notation.operations ++ Notation.ofModules
 
 /-- The answer to a request: an operation that is not there is `unsupported` by its name (spec 063 FR18). -/
 def answer (request : Json) : Answer := do

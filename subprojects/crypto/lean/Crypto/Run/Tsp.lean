@@ -96,8 +96,8 @@ def validateTsp (r : Json) : Answer := do
   let now := ((r.field? "now").bind Json.int?).getD 0
   let data ← optionalBytes r "data"
   orFault (Cms.Message.read (← bytes r "message")) fun message => match message with
-    | .signed own => orFault (do return (← own.material.x509, ← own.material.crls)) fun (certificates, lists) =>
-      let evidence := let given := evidenceIn r; { given with certificates := certificates ++ given.certificates, lists := lists ++ given.lists }
+    | .signed own =>
+      let evidence := (evidenceIn r).withMaterial own.material
       match own.content.content.or data with
       | none => return failed "the message has no content"
       | some content => return .obj [("signatures", .arr (own.signers.map fun one => match Tsp.validate one (some own.content.type) content evidence (.now now) with

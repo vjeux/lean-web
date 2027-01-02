@@ -74,6 +74,7 @@
 
 "Unicode's Terms of Use: copies are for one's own use and not to be published (https://www.unicode.org/copyright.html)" = "no: Unicode's annexes, reports and the chapters of its standard"
 "(c) ISO and Unicode, Inc.; free to read and copy under Unicode's terms of use" = "no: the list of ISO 15924"
+"ETSI's, which gives it out free of charge and forbids reproducing any part of it (its section \"Copyright Notification\")" = "no: ETSI's standards"
 "the ITU's, which gives it out free of charge and keeps its rights" = "no: the ITU's Recommendations"
 "ISO's, all rights reserved (\"COPYRIGHT PROTECTED DOCUMENT\")" = "no: ISO's texts"
 "the Khronos Group's: free to implement from, not to redistribute" = "no: Khronos's specifications"

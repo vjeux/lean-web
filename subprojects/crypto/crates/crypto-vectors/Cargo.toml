@@ -78,10 +78,10 @@ megabytes = 400
 runner = "lean-web-crypto"
 together = 6_500
 inputs = [
-  "adobe-core14-metrics", "adobe-glyph-list", "encoding", "rfc-errata", "pkcs3", "sec1", "sec2", "x501", "x509", "x520",
+  "adobe-core14-metrics", "adobe-glyph-list", "encoding", "etsi-en-319122-1", "rfc-errata", "pkcs3", "sec1", "sec2", "x501", "x509", "x520",
   "rfc1320", "rfc1321", "rfc2315", "rfc2630", "rfc2985", "rfc3217", "rfc3161", "rfc3279", "rfc3281", "rfc3394", "rfc3713", "rfc3739",
   "rfc4055", "rfc4231", "rfc5035", "rfc5208", "rfc5280", "rfc5480", "rfc5639", "rfc5649", "rfc5652", "rfc5756", "rfc5758", "rfc5794",
-  "rfc5911", "rfc5912", "rfc5915", "rfc5958", "rfc6818", "rfc6960", "rfc7292", "rfc7468", "rfc7633", "rfc7693", "rfc7914",
+  "rfc5911", "rfc5912", "rfc5915", "rfc5940", "rfc5958", "rfc6211", "rfc6818", "rfc6960", "rfc7292", "rfc7468", "rfc7633", "rfc7693", "rfc7914",
   "rfc8017", "rfc8018", "rfc8410", "rfc8813", "rfc9295", "rfc9345", "rfc9549", "rfc9598", "rfc9608", "rfc9618", "rfc9629",
   "rfc9654", "rfc9814", "rfc9879", "rfc9881", "rfc9909", "rfc9919", "rfc9925", "rfc9935",
 ]
@@ -111,7 +111,7 @@ inputs = [
   "rfc1320", "rfc1321", "rfc2104", "rfc2268", "rfc2315", "rfc2409", "rfc2631", "rfc2985", "rfc3161", "rfc3211", "rfc3217", "rfc3279", "rfc3370",
   "rfc3394", "rfc3526", "rfc3565", "rfc3713", "rfc3986", "rfc4055", "rfc4346", "rfc4518", "rfc4648", "rfc5035", "rfc5116", "rfc5208", "rfc5246",
   "rfc5280", "rfc5297", "rfc5480", "rfc5639", "rfc5649", "rfc5652", "rfc5756", "rfc5758", "rfc5794", "rfc5816", "rfc5869", "rfc5891", "rfc5911",
-  "rfc5912", "rfc5915", "rfc5958", "rfc6229", "rfc6655", "rfc6818", "rfc6960", "rfc6979", "rfc7253", "rfc7292", "rfc7468", "rfc7515", "rfc7517",
+  "rfc5912", "rfc5915", "rfc5940", "rfc5958", "rfc6211", "rfc6229", "rfc6655", "rfc6818", "rfc6960", "rfc6979", "rfc7253", "rfc7292", "rfc7468", "rfc7515", "rfc7517",
   "rfc7518", "rfc7519", "rfc7638", "rfc7693", "rfc7748", "rfc7914", "rfc7919", "rfc8017", "rfc8018", "rfc8032", "rfc8037", "rfc8188", "rfc8230",
   "rfc8291", "rfc8410", "rfc8439", "rfc8452", "rfc8812", "rfc8813", "rfc8949", "rfc8998", "rfc9052", "rfc9053", "rfc9106", "rfc9110", "rfc9180",
   "rfc9295", "rfc9421", "rfc9525", "rfc9549", "rfc9598", "rfc9608", "rfc9618", "rfc9654", "rfc9846", "rfc9861", "rfc9864", "rfc9879", "rfc9881",

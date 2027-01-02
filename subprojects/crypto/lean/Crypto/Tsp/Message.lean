@@ -19,9 +19,11 @@ def modules : Thunk Spec := .mk fun _ => specByNames ["PKIXTSP", "PKIX1Explicit8
 def readType (type : String) (own : ByteArray) (rules : Rules := .distinguished) : Result Val := do read? modules.get rules (← modules.get.type? "PKIXTSP" type) own
 def writeType (type : String) (own : Val) : Result ByteArray := writeAs modules.get "PKIXTSP" type own
 
-/-- `id-ct-TSTInfo`, "an object identifier that uniquely specifies the content type" (RFC 3161, 2.4.2), and the attribute `id-aa-timeStampToken` of a signature (A). -/
+/-- `id-ct-TSTInfo`, "an object identifier that uniquely specifies the content type" (RFC 3161, 2.4.2). -/
 def idTstInfo : List Nat := [1, 2, 840, 113549, 1, 9, 16, 1, 4]
-@[inherit_doc idTstInfo] def idTimeStampToken : List Nat := [1, 2, 840, 113549, 1, 9, 16, 2, 14]
+
+/-- The attribute of a signature that has a stamp on it, `id-aa-timeStampToken` (RFC 3161, A). [EN 319 122-1: 5.3/7, 8] -/
+def idTimeStampToken : List Nat := [1, 2, 840, 113549, 1, 9, 16, 2, 14]
 
 /-! ## What is stamped, and when -/
 

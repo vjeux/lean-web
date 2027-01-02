@@ -13,25 +13,21 @@ namespace Crypto.Pkix
 open Crypto.Asn1
 
 /-- The two inputs of revocation processing are the certificate and `useDeltas` (RFC 5280, 6.3.1); the others are the time, how names are compared and how signatures are verified. -/
-structure RevocationInputs where
+structure RevocationInputs extends Hindsight where
   now : Moment
   useDeltas : Bool := false
   prepare : Preparation := asciiOnly
   signatures : SignatureRule := {}
   recognizes : List Nat → Bool := fun _ => false
-  /-- Whether lists count that were made after `now`, for somebody who looks at a time in the past: "[a] conforming implementation MAY also support validation with respect to some point in the past" (RFC 5280, 6.1). Then a list counts that had to be replaced after that time, and that was made before the certificate ended, for a later one doesn't have it any more: "[a]n entry
-MUST NOT be removed from the CRL until it appears on one regularly scheduled CRL issued beyond the revoked certificate's validity period" (RFC 5280, 3.3). -/
-  takesLater : Bool := false
-  /-- Whether a revocation counts, by its time and the reason that stands there. One that came after something was signed doesn't always take that back (RFC 3161, 4 and B). -/
-  counts : Moment → Option Reason → Bool := fun _ _ => true
-  regardsInvalidity : Bool := false
 
 /-- Whether a list was made in time. "A delta CRL is considered to be the current one if the current time is between the times contained in the thisUpdate and nextUpdate fields" (RFC 5280, 5.2.4), and so for a complete list (6.3.3 a). One without `nextUpdate` says no time by which there is another. -/
 def RevocationInputs.isInTime (own : RevocationInputs) (certificate : Certificate) (list : RevocationList) : Bool :=
-  if own.takesLater then list.thisUpdate.2 ≤ certificate.notAfter.2 else list.thisUpdate.2 ≤ own.now
+  if own.takesLater then list.thisUpdate.2 ≤ own.madeBy.getD certificate.notAfter.2 else list.thisUpdate.2 ≤ own.now
 
 /-- Whether a list is the one that says something of the time in question: no newer one had to be there by then. -/
-def RevocationInputs.isReplaced (own : RevocationInputs) (list : RevocationList) : Bool := list.nextUpdate.any (·.2 < own.now)
+def RevocationInputs.isReplaced (own : RevocationInputs) (list : RevocationList) : Bool := match list.nextUpdate with
+  | none => own.listsNeedAnEnd
+  | some (_, next) => if own.takesLater then next ≤ own.now else next < own.now
 
 /-- Whether a list's signature is one of its issuer's key (RFC 5280, 6.3.3 g and h). -/
 def RevocationList.isSignedBy (own : RevocationList) (rule : SignatureRule) (key : PublicKey) : Bool :=
@@ -141,8 +137,8 @@ UNDETERMINED. -/
 def revocationStatus (own : RevocationInputs) (keyOf : RevocationList → Option PublicKey) (certificate : Certificate) (lists : List RevocationList) : RevocationStatus :=
   let last : DistributionPoint := { name := some (.full (.directory certificate.issuer :: certificate.issuerAltName.getD [])) }
   let points := certificate.crlDistributionPoints.getD [] ++ [last]
-  -- Of a time in the past the newest list knows most, so that it is asked first.
-  let lists := if own.takesLater then lists.mergeSort fun a b => b.thisUpdate.2 ≤ a.thisUpdate.2 else lists
+  -- The newest list knows most, so that it is asked first, wherever it stands.
+  let lists := lists.mergeSort fun a b => b.thisUpdate.2 ≤ a.thisUpdate.2
   let state := points.foldl (fun state point => lists.foldl (fun state list =>
     if state.isAll || state.status.isSome then state else processList own keyOf certificate point lists state list) state) {}
   match state.status with

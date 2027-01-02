@@ -20,28 +20,28 @@ open Crypto.Test.Certificates (certificate identifier sequence element extension
 /-- Whether all of these hold. -/
 private def every (all : List Bool) : Bool := all.all id
 
-private def noCertificate : Pkix.Certificate := { encoded := .empty, signed := .empty, version := 0, serial := 0, innerAlgorithm := ⟨[], none⟩, outerAlgorithm := ⟨[], none⟩, issuer := [], notBefore := (true, 0), notAfter := (true, 0), subject := [], key := ⟨⟨[], none⟩, []⟩, signature := [] }
-private def one (own : ByteArray) : Pkix.Certificate := ((Pkix.Certificate.read own).toOption).getD noCertificate
+def noCertificate : Pkix.Certificate := { encoded := .empty, signed := .empty, version := 0, serial := 0, innerAlgorithm := ⟨[], none⟩, outerAlgorithm := ⟨[], none⟩, issuer := [], notBefore := (true, 0), notAfter := (true, 0), subject := [], key := ⟨⟨[], none⟩, []⟩, signature := [] }
+def one (own : ByteArray) : Pkix.Certificate := ((Pkix.Certificate.read own).toOption).getD noCertificate
 
-private def purposes (ids : List (List Nat)) (isCritical : Bool := true) : ByteArray := extension (ce 37) isCritical (sequence (ids.map identifier))
-private def root : Pkix.Certificate := one (certificate 1 "Root" "Root" 1 1 [basic true, ofCa])
+def purposes (ids : List (List Nat)) (isCritical : Bool := true) : ByteArray := extension (ce 37) isCritical (sequence (ids.map identifier))
+def root : Pkix.Certificate := one (certificate 1 "Root" "Root" 1 1 [basic true, ofCa])
 /-- The authority's certificate, which holds for the years 2026 and 2027, and one of a signer, which ends in the middle of 2026. -/
-private def stamper (extensions : List ByteArray := [purposes [idKpTimeStamping]]) (serial : Nat := 9) (to : String := "280101000000Z") : Pkix.Certificate := one (certificate serial "Root" "Stamps" 1 2 extensions (to := to))
-private def writer : Pkix.Certificate := one (certificate 5 "Root" "Writer" 1 3 [ofEntity] (to := "260701000000Z"))
-private def keyOf (n : Nat) : PrivateKey := .ed25519 (Certificates.secret n)
-private def ed25519 : AlgorithmIdentifier := { algorithm := idEd25519 }
-private def sha512 : AlgorithmIdentifier := { algorithm := Rsa.DigestAlgorithm.sha512.oid }
-private def policy : List Nat := [1, 2, 3, 4]
-private def authority : Authority := { certificate := stamper, key := keyOf 2, digestAlgorithm := sha512, signatureAlgorithm := ed25519, policies := [policy, [1, 2, 3, 5]], accuracy := some 1500000 }
+def stamper (extensions : List ByteArray := [purposes [idKpTimeStamping]]) (serial : Nat := 9) (to : String := "280101000000Z") : Pkix.Certificate := one (certificate serial "Root" "Stamps" 1 2 extensions (to := to))
+def writer : Pkix.Certificate := one (certificate 5 "Root" "Writer" 1 3 [ofEntity] (to := "260701000000Z"))
+def keyOf (n : Nat) : PrivateKey := .ed25519 (Certificates.secret n)
+def ed25519 : AlgorithmIdentifier := { algorithm := idEd25519 }
+def sha512 : AlgorithmIdentifier := { algorithm := Rsa.DigestAlgorithm.sha512.oid }
+def policy : List Nat := [1, 2, 3, 4]
+def authority : Authority := { certificate := stamper, key := keyOf 2, digestAlgorithm := sha512, signatureAlgorithm := ed25519, policies := [policy, [1, 2, 3, 5]], accuracy := some 1500000 }
 
 private def data : ByteArray := "what is stamped".toUTF8
 private def asked : Tsp.Request := { imprint := .of data, nonce := some (2 ^ 63 + 1), wantsCertificate := true }
 /-- June 1, 2026. -/
-private def then_ : Moment := momentAt 2026 6 1 0 0 0
-private def answer (request : Tsp.Request := asked) (by_ : Authority := authority) (time : Option StampTime := some { second := then_ }) : Response :=
+def then_ : Moment := momentAt 2026 6 1 0 0 0
+def answer (request : Tsp.Request := asked) (by_ : Authority := authority) (time : Option StampTime := some { second := then_ }) : Response :=
   by_.answer (request.write.toOption.getD .empty) time 77
 private def tokenOf (own : Response) : Option Token := own.token.bind fun own => (Token.read own).toOption
-private def failsBy {α : Type} (own : Result α) (rule : String) : Bool := match own with | .error why => why.rule == rule | .ok _ => false
+def failsBy {α : Type} (own : Result α) (rule : String) : Bool := match own with | .error why => why.rule == rule | .ok _ => false
 private def refused (own : Response) (why : Failure) : Bool := own.status = .rejection && own.failures = [why] && own.token.isNone && (own.write >>= Response.read).toOption == some own
 
 /-- spec 063 FR20: what an authority answers (RFC 3161, 2.1 and 2.4): a token with all that the request asks for, and each reason for none. -/
@@ -100,7 +100,7 @@ def client_cases (_ : Unit) : Bool :=
     (tokenOf answer).any fun own => (own.covers data).toOption.isSome && failsBy (own.covers .empty) "RFC 3161, 2.2"]
 
 /-- A list of the root that takes back the authority's certificate at a time, for a reason if there is one. -/
-private def listOf (serial : Nat) (reason : Option UInt8) (from_ : String := "270101000000Z") (to : String := "270201000000Z") (revoked : String := "260801000000Z") (invalid : Option String := none) : List RevocationList :=
+def listOf (serial : Nat) (reason : Option UInt8) (from_ : String := "270101000000Z") (to : String := "270201000000Z") (revoked : String := "260801000000Z") (invalid : Option String := none) : List RevocationList :=
   let entry := sequence ([Certificates.whole serial, Certificates.time revoked] ++ if reason.isNone && invalid.isNone then [] else [sequence ((reason.toList.map fun own => extension (ce 21) false ⟨#[10, 1, own]⟩) ++ invalid.toList.map fun own => extension (ce 24) false (element 24 own.toUTF8))])
   let inner := sequence [⟨#[2, 1, 1]⟩, Certificates.algorithm, Certificates.name "Root", Certificates.time from_, Certificates.time to, sequence [entry], element 0xA0 (sequence [extension (ce 20) false (Certificates.whole 1)])]
   ((RevocationList.read (Certificates.signedBy 1 inner)).toOption).toList

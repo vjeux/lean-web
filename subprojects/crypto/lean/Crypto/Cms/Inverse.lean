@@ -319,17 +319,20 @@ theorem EncryptedData.decrypt_make {content key : ByteArray} {cipher : ContentCi
     (h : EncryptedData.make content key cipher type attributes = .ok own) (same : contentCipherOf own.encrypted.algorithm = .ok cipher) : own.decrypt key = .ok content ∧ own.encrypted.type = type := by
   simp only [EncryptedData.make, bind, Except.bind, pure, Except.pure] at h
   split at h
-  · next encrypted isKey =>
+  · simp at h
+  · next isAllowed =>
     split at h
-    · simp at h
-    · next algorithm named =>
-      simp only [Except.ok.injEq] at h
-      subst h
-      refine ⟨?_, rfl⟩
-      simp only at same
-      have plain := ContentCipher.decrypt_encrypt isKey
-      simp [EncryptedData.decrypt, Encrypted.decrypt, same, bind, Except.bind, plain, pure, Except.pure]
-  · simp [throw, throwThe, MonadExceptOf.throw] at h
+    · next encrypted isKey =>
+      split at h
+      · simp at h
+      · next algorithm named =>
+        simp only [Except.ok.injEq] at h
+        subst h
+        refine ⟨?_, rfl⟩
+        simp only at same
+        have plain := ContentCipher.decrypt_encrypt isKey
+        simp [EncryptedData.decrypt, isAllowed, Encrypted.decrypt, same, bind, Except.bind, plain, pure, Except.pure]
+    · simp [throw, throwThe, MonadExceptOf.throw] at h
 
 /-- spec 063 FR20: Digested data that was made from a content is right, and gives it back (RFC 5652, 7). -/
 theorem DigestedData.verify_make {content : ByteArray} {algorithm : Pkix.AlgorithmIdentifier} {type : List Nat} {own : DigestedData} (h : DigestedData.make content algorithm type = .ok own) : own.verify = .ok content := by

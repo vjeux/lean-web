@@ -1,0 +1,176 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+1/1 reader
+  The Cryptographic Message Syntax [CMS], unlike X.509/PKIX certificates
+1/3 reader
+  In X.509 certificates, the signature algorithm is protected because it is
+1/4 Crypto.Cms.AlgorithmProtection
+  This document defines a new attribute that contains a copy of the
+1/5 reader
+  In an algorithm substitution attack, the attacker looks for a different
+1/6 reader
+  As an example, if the creator of the message used SHA-1 as the digest
+1/7 reader
+  Examples of other algorithms that produce a hash value of the same length
+1/8 reader
+  Similar attacks can be mounted against parameterized algorithm
+1/9 reader
+  When looking at some of the proposed randomized hashing functions, such
+1/10 reader
+  Some algorithms have been internally designed to be more resistant to
+1/11 reader
+  Thus, an RSA PKCS #1 v.15 signature [RFC3447] cannot have the associated
+1/12 reader
+  The Digital Signature Algorithm (DSA) was originally defined so that it
+1/13 reader
+  There is a convention, undocumented as far as I can tell, that the same
+1/14 reader
+  There are cases, such as third-party signers that are only given a
+1/15 reader
+  As with all attacks, the attack is going to be desirable on items that
+1/16 reader
+  One would expect that these attacks are more likely to be made on older
+1/17 reader
+  Countersigning, the classic method of protecting a signature, does not
+1/18 reader
+  Using the SignerInfo structure from CMS, let's take a more detailed look
+1/19 reader
+  I have included a copy of the ASN.1 here for convenience.
+1/20 reader
+  A similar analysis of the AuthenticatedData structure is left to the
+1/22 reader
+  version is not protected by the signature.
+1/23 reader
+  As many implementations of CMS today ignore the value of this field, that
+1/24 reader
+  If the value is increased, then no changes in the processing are
+1/25 reader
+  If the value is decreased, implementations that respect the structure
+1/26 reader
+  sid can be protected using either version of the signing certificate
+1/27 reader
+  SigningCertificateV2 is defined in [RFC5035].
+1/28 reader
+  SigningCertificate is defined in [ESS-BASE].
+1/29 reader
+  In addition to allowing for the protection of the signer identifier, the
+1/30 reader
+  digestAlgorithm has been implicitly protected by the fact that CMS has
+1/31 reader
+  (The algorithm RIPEMD-160 was never standardized.)
+1/32 reader
+  There is also an unwritten convention that the same digest algorithm
+1/33 reader
+  If newer digest algorithms are defined so that there are multiple
+1/34 reader
+  signedAttributes are directly protected by the signature when they are
+1/35 reader
+  The Distinguished Encoding Rules (DER) encoding of this value is what is
+1/36 reader
+  signatureAlgorithm has been protected by implication in the past.
+1/37 reader
+  The use of an RSA public key implied that the RSA v1.5 signature
+1/38 reader
+  The hash algorithm and this fact could be checked by the internal padding
+1/39 reader
+  This is no longer true with the addition of the RSA-PSS signature
+1/40 reader
+  The use of a DSA public key implied the SHA-1 hash algorithm as that was
+1/41 reader
+  This is still somewhat true as there is an implicit tie between the
+1/42 reader
+  signature is not directly protected by any other value unless a counter
+1/43 reader
+  However, this represents the cryptographically computed value that
+1/44 reader
+  unsignedAttrs is not protected by the signature value.
+1/45 reader
+  The SignedData structure was explicitly designed that unsignedAttrs are
+1/46 reader
+  As can be seen above, the digestAlgorithm and signatureAlgorithm fields
+1/47 reader
+  With new algorithms that have been or are being defined, this will no
+1/48 Crypto.Cms.AlgorithmProtection
+  This document defines and describes a new attribute that will explicitly
+1.1/1 reader
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+2/1 head
+  The following defines the algorithm protection attribute:
+2/2 Crypto.Cms.AlgorithmProtection.read
+  The algorithm protection attribute has the ASN.1 type
+2/4 Crypto.Cms.idAlgorithmProtection
+  The following object identifier identifies the algorithm protection
+2/6 Crypto.Cms.AlgorithmProtection.read
+  The algorithm protection attribute uses the following ASN.1 type:
+2/8 head
+  The fields are defined as follows:
+2/10 Crypto.Cms.AlgorithmProtection
+  signatureAlgorithm contains a copy of the signature algorithm identifier
+2/11 Crypto.Cms.checkProtection
+  This field is populated only if the attribute is placed in a
+2/12 Crypto.Cms.AlgorithmProtection
+  macAlgorithm contains a copy of the message authentication code algorithm
+2/13 Crypto.Cms.checkProtection
+  This field is populated only if the attribute is placed in an
+2/16 Crypto.Cms.checkProtection
+  There MUST NOT be zero or multiple instances of AttributeValue present.
+2/17 Crypto.Cms.protectedOnly, Crypto.Cms.misplacedIn
+  The algorithm protection attribute MUST be a signed attribute or an
+2/18 reader
+  The SignedAttributes and AuthAttributes syntax are each defined as a SET
+2/19 Crypto.Cms.checkProtection
+  The SignedAttributes in a signerInfo MUST include only one instance of
+2/20 Crypto.Cms.checkProtection
+  Similarly, the AuthAttributes in an AuthenticatedData MUST include only
+3/1 head
+  While the exact verification steps depend on the structure that is being
+3/4 Crypto.Cms.sameAlgorithm
+  o For some algorithms, such as SHA-1, the parameter value of NULL can be
+3/5 Crypto.Cms.sameAlgorithm
+  It is left to the implementer of this attribute to decide the comparison
+3/6 reader
+  As a general rule, the same implementation is expected to produce both
+3/7 reader
+  This is an issue because some implementations will omit a NULL element,
+3/8 reader
+  The issue is even worse because the NULL is absent in some cases (e.g.,
+3.1/1 Crypto.Cms.checkProtection, Crypto.Cms.checkAttributes
+  If a CMS validator supports this attribute, the following additional
+3.1/3 Crypto.Cms.checkProtection, Crypto.Cms.checkAttributes
+  The SignerInfo.digestAlgorithm field MUST be compared to the
+3.1/4 Crypto.Cms.checkProtection, Crypto.Cms.checkAttributes
+  If the fields are not the same (modulo encoding), then signature
+3.1/6 Crypto.Cms.checkProtection, Crypto.Cms.checkAttributes
+  The SignerInfo.signatureAlgorithm field MUST be compared to the
+3.1/7 Crypto.Cms.checkProtection, Crypto.Cms.checkAttributes
+  If the fields are not the same (modulo encoding), then the signature
+3.2/1 Crypto.Cms.checkProtection, Crypto.Cms.AuthenticatedData.macOctets
+  If a CMS validator supports this attribute, the following additional
+3.2/3 Crypto.Cms.checkProtection, Crypto.Cms.AuthenticatedData.macOctets
+  The AuthenticatedData.digestAlgorithm field MUST be compared to the
+3.2/4 Crypto.Cms.checkProtection, Crypto.Cms.AuthenticatedData.macOctets
+  If the fields are not same (modulo encoding), then authentication MUST
+3.2/6 Crypto.Cms.checkProtection, Crypto.Cms.AuthenticatedData.macOctets
+  The AuthenticatedData.macAlgorithm field MUST be compared to the
+3.2/7 Crypto.Cms.checkProtection, Crypto.Cms.AuthenticatedData.macOctets
+  If the fields are not the same (modulo encoding), then the authentication
+4/1 reader
+  All identifiers are assigned out of the S/MIME OID arc.
+5/1 reader
+  This document is designed to address the security issue of algorithm
+5/2 reader
+  At this time, there is no known method to exploit this type of attack.
+5/3 reader
+  If the attack could be successful, then either a weaker algorithm could
+5/4 reader
+  (One example would be changing the initial parameter value for
+5/5 reader
+  The attribute defined in this document is to be placed in a location that
+5/6 reader
+  This attribute does not provide any additional security if placed in an
+A/1 reader
+  The ASN.1 module defined uses the 2008 ASN.1 definitions found in
+A/2 Crypto.Cms.protectionModules
+  This module contains the ASN.1 module that contains the required
+A/3 reader
+  The module uses the ATTRIBUTE class defined in [RFC5912].
