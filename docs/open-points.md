@@ -1359,6 +1359,25 @@ Where the Khronos Group's text of GLSL ES 3.00, document revision 6, leaves some
 | §1.3/23, §4.6.4, `if` with a condition that has no value | Which of its statements run | As for a condition that is 0 (*seen*) | So as well; the other one, both and none are allowed too |
 | §7.3, the limits | Each can be greater than the value that the text shows | Greater ones, as the graphics have them (*seen*) | The values that it shows |
 
+## OpenGL ES 3.0
+
+Where the Khronos Group's text of OpenGL ES 3.0.6 leaves something to an implementation, in what is written of it: buffers, pixels, textures and samplers (spec 067 FR9). A run goes on with the answer of the last column, and keeps bounds of all others. No browser was asked yet: that is done once for the whole text.
+
+| Where | What it leaves open | Here |
+|---|---|---|
+| §2.1.1/4, numbers that are worked out | How exactly, below one part in 10^5 | The nearest number to the exact one; within 2^-16 of it others are allowed |
+| §2.5/11 and /12, several errors | How many flags there are, and in which order `GetError` gives them | One for each kind of error, the first one first |
+| §2.10, §3.8.1, §3.8.2, names that are generated | Which ones, of those that nobody uses | The least |
+| §3.8.3.1/2, the bits of a component | How many more than its format says | As many as it says; what one with more bits gives is allowed too |
+| §3.8.3/27, a base format | How many bits its components have | Those of its effective format; any number of bits is allowed |
+| §3.8.3.2/53 to /61, the greatest sizes | Beyond the least that §6.2 says | The least |
+| §3.8.9/3, a direction between two faces of a cube map | Which one it goes to | y before z, and z before x; the others are allowed too |
+| §3.8.9.1/7, the texel beyond a corner of a cube map | Anything, where the three beside it are not the same | Their mean, as the text recommends |
+| §3.8.10.1/31, the scale factor | Any function between the greatest change of a coordinate and the sum of them | The ideal one, and all levels that another one gives are allowed |
+| §3.8.10.5/12, the texels of a mipmap | By which filter | The mean of the texels that one stands for; any other mixture of the array is allowed |
+| §3.8.15.1/18, a comparison with several depths | How the result hangs on how many of them pass | The share of those that pass, by the weights of the filter; anything from 0 to 1 is allowed |
+| §3.8.16/3, sRGB | Whether it is made linear before the filter or behind it | Before; the other one is allowed too |
+
 ## WebGPU
 
 Where WebGPU's Candidate Recommendation Draft of Nov 16 2026 leaves something to the implementation, and what is done here (specs 026 and 067). What the shading language leaves open is in the chapter before. What browsers do was *seen* in Chromium 159.0.8154.112 and Firefox 162.0.2 on SwiftShader, Dec 30 and 31 2026; "?" means that nobody has looked yet.

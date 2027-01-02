@@ -58,7 +58,7 @@ def packingOf (type : Enumerant) : Option Packing := match type with
   | "UNSIGNED_INT_5_9_9_9_REV" => some ⟨true, [9, 9, 9, 5]⟩
   | _ => none
 
-/-- The fields of a number, the first component first. -/
+/-- The fields of a number, the first component first [3.7.2.2/24, 27, 50, 51, 53]. -/
 def Packing.fields (p : Packing) (n : Nat) : List Nat :=
   let all := p.widths.foldl (init := (([] : List Nat), 0)) fun (out, first) width => (out ++ [first], first + width)
   (p.widths.zip all.1).map fun (width, first) => n >>> (if p.isReversed then first else all.2 - first - width) % 2 ^ width

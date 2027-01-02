@@ -77,7 +77,7 @@ private def toNormalized (k : Kind) (bits : Nat) (x : Number) : Code :=
   | .infinity isNegative => .point (if isNegative then k.least * most else most)
   | .nan | .anything => ⟨0, k.least * most, most⟩
 
-/-- A number in a shorter floating point format. Of one without a sign, what is less than 0 becomes 0, and what is greater than its greatest finite number becomes that [2.1.3/12 to 14; 2.1.4/11 to 13]; it is
+/-- A number in a shorter floating point format [3.8.3.2/1]. Of one without a sign, what is less than 0 becomes 0, and what is greater than its greatest finite number becomes that [2.1.3/12 to 14; 2.1.4/11 to 13]; it is
 the nearest one, or the one before it on the way to 0 [2.1.3/10, 11; 2.1.4/9, 10]. Of those with a sign the text says no rounding: a number between two becomes one of them, and one that is too great the
 greatest, or an infinity. -/
 private def toFloat (bits : Nat) (x : Number) : Code :=
@@ -104,7 +104,8 @@ def Component.store (c : Component) (x : Number) : Code := match c.kind with
     | .integer n low high => let of (n : Int) : Int := max least (min most n); ⟨of n, of low, of high⟩
     | _ => ⟨0, least, most⟩
 
-/-- How many bits a component really has: as many as its format says, in a profile; at least as many [3.8.3.1/2]; or any number of them, where only a base format was asked for [3.8.3/27]. -/
+/-- How many bits a component really has: as many as its format says, in a profile; at least as many [3.8.3.1/2]; or any number of them, where only a base format was asked for [3.8.3/27]. Which of these it is hangs on nothing but the
+format of an image [3.8.3.2/30, 31]. -/
 inductive Allocation where
   | exactly
   | atLeast
@@ -114,7 +115,8 @@ deriving DecidableEq, Repr, Inhabited
 /-- A number that is known to be between two, as a shader gets it. -/
 def nearly (x : Dyadic) (range : Interval) : Approx := .float (roundNearest binary32 x) (roundedRange binary32 range) none
 
-/-- The number that a component has [2.1.6.1/3, 6]. With more bits than its format has, one that is neither at the end nor 0 is another one, by less than the step of a component with one more bit. -/
+/-- The number that a component has [2.1.6.1/3, 6]. With more bits than its format has, one that is neither at the end nor 0 is one of its two neighbors there [2.1.6.2/5, 8]. The farthest of these has one more bit: `n` of `most` is at
+`2 * n + n / most` of the `2 * most + 1` steps that there are then. -/
 def Component.read (c : Component) (a : Allocation) (code : Code) : Approx := match c.kind with
   | .unsignedInteger | .signedInteger => .int code.value code.low code.high
   | .float =>
@@ -135,7 +137,11 @@ def Component.read (c : Component) (a : Allocation) (code : Code) : Approx := ma
     let range : Interval :=
       if isEnd ∨ a = .exactly then (of code.low).hull (of code.high)
       else if a = .any then ⟨k.least, 1⟩
-      else let step := (quotient 64 1 (k.most (c.bits + 1) : Dyadic)).high; ⟨greatest k.least ((of code.low).low - step), least 1 ((of code.high).high + step)⟩
+      else
+        let n := code.value.natAbs
+        let far : Nat := if code.low = code.high then max n (most - n) else most
+        let step := (quotient 64 (far : Dyadic) ((most * (2 * most + 1) : Nat) : Dyadic)).high
+        ⟨greatest k.least ((of code.low).low - step), least 1 ((of code.high).high + step)⟩
     nearly (of code.value).middle range
 
 /-! ## A shared exponent -/

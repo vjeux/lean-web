@@ -3,8 +3,8 @@ import Shaders.Gles.Texture
 /-!
 # Sampling
 
-What a lookup in a texture gives (OpenGL ES 3.0, §3.8.8 to §3.8.12, §3.8.15, §2.12.9, §3.9.2.1). A number in brackets is that of a sentence of OpenGL ES 3.0. Numbers are worked out to about one part in 10^5 and not
-exactly [2.1.1/1 to 4], so a coordinate has a range, and what a lookup gives has the bounds of all texels that can be in it.
+What a lookup in a texture gives (OpenGL ES 3.0, §3.8.8 to §3.8.12, §3.8.15, §2.12.9, §3.9.2.1). A number in brackets is that of a sentence of OpenGL ES 3.0. Numbers are not worked out exactly, so a coordinate has a range, and
+what a lookup gives has the bounds of all texels that can be in it.
 -/
 
 namespace Shaders.Gles
@@ -15,25 +15,8 @@ open Shaders.Wgsl (Approx)
 /-- A number that is used for a coordinate or a level of detail, with all that it can be; none if it isn't known at all. -/
 abbrev Real' := Dyadic × Option Interval
 
-/-- So much a number can be off after a calculation [2.1.1/4]. -/
+/-- So much a number can be off after a calculation that nobody says more of: one part in 10^5 and less [2.1.1/1 to 4]. -/
 def inexact (x : Dyadic) : Dyadic := abs x * twoTo (-16)
-
-/-- A texel: the face, or the layer of an array texture, the level, and the place. -/
-structure Address where
-  face : Nat := 0
-  level : Nat := 0
-  x : Int := 0
-  y : Int := 0
-  z : Int := 0
-deriving DecidableEq, Repr, Inhabited
-
-/-- The texels that are taken, each with its share, and all others that can be in a result. -/
-structure Selection where
-  picks : List (Option Address × Dyadic)
-  others : List Address := []
-  /-- Nothing is known of where it is. -/
-  isAnywhere : Bool := false
-deriving Inhabited
 
 /-! ## One dimension -/
 
@@ -47,51 +30,81 @@ def wrap (mode : Enumerant) (size : Nat) (i : Int) : Int :=
     (n - 1) - mirror (i % (2 * n) - n)
   | _ => max 0 (min (n - 1) i)
 
-/-- The texels along one axis: those that are taken with their shares, and the first and the last that can be, before they are wrapped. -/
-structure Row where
-  picks : List (Int × Dyadic)
-  low : Int
-  high : Int
-
-/-- Where a coordinate is along an axis of `size` texels, moved by an offset [3.8.10.1/16 to 18, 21, 22], and the texels for it: the one that it is in [3.8.10.2/4 to 8], or the two whose middles it is
-between [3.8.10.2/15, 22 to 31]. -/
-def rowOf (isLinear : Bool) (size : Nat) (c : Real') (offset : Int) : Row :=
-  let of (x : Dyadic) : Dyadic := (size : Dyadic) * x + (offset : Dyadic)
-  let range := c.2.getD (.point c.1)
-  let (u, low, high) := (of c.1, of range.low, of range.high)
-  let slack := inexact (greatest (abs low) (abs high))
-  let half := twoTo (-1)
-  if isLinear then
-    let first := floor (u - half)
-    let part := u - half - (first : Dyadic)
-    { picks := [(first, 1 - part), (first + 1, part)], low := floor (low - slack - half), high := floor (high + slack - half) + 1 }
-  else { picks := [(floor u, 1)], low := floor (low - slack), high := floor (high + slack) }
-
 def numbersFrom (first last : Int) : List Int := (List.range (last - first + 1).toNat).map fun k => first + Int.ofNat k
 
-/-- The texels of a row that can be taken, wrapped. -/
-def Row.all (r : Row) (mode : Enumerant) (size : Nat) : List Int :=
-  if (r.high - r.low + 1).toNat ≥ 2 * size then numbersFrom 0 (size - 1) else ((numbersFrom r.low r.high).map (wrap mode size)).eraseDups
+/-- A place between two things in a row: the first of them, and the share of the second one, with all that this can be. -/
+structure Step where
+  first : Int
+  part : Dyadic := 0
+  range : Interval := .point 0
+deriving Inhabited
 
-/-! ## One array -/
+/-- The place that is taken, and the others that it can be. -/
+structure Row where
+  own : Step
+  others : List Step := []
+deriving Inhabited
+
+/-- So many places are followed; where there are more, nothing is said of where it is. -/
+def mostSteps : Int := 32
+
+/-- The places for a number between two others: the whole number before it and the rest. None if there are too many. -/
+def rowWithin (isBetween : Bool) (x : Dyadic) (range : Interval) : Option Row :=
+  let at_ (i : Int) (x : Dyadic) : Step := if isBetween then ⟨i, x - (i : Dyadic), ⟨greatest 0 (range.low - (i : Dyadic)), least 1 (range.high - (i : Dyadic))⟩⟩ else ⟨i, 0, .point 0⟩
+  let (first, last) := (floor range.low, floor range.high)
+  if last - first > mostSteps then none
+  else some { own := at_ (floor x) x, others := ((numbersFrom first last).filter (· ≠ floor x)).map fun i => at_ i (greatest (i : Dyadic) range.low) }
+
+/-- Where a coordinate is along an axis of `size` texels, moved by an offset [3.8.10.1/16 to 18, 21, 22]: at the texel that it is in [3.8.10.2/4 to 8], or between the two whose middles are beside it
+[3.8.10.2/15, 22 to 31]. None: nothing is known of it. -/
+def rowOf (isLinear : Bool) (size : Nat) (c : Real') (offset : Int) : Option Row := do
+  let of (x : Dyadic) : Dyadic := (size : Dyadic) * x + (offset : Dyadic)
+  let range ← c.2
+  let (low, high) := (of range.low, of range.high)
+  let slack := inexact (greatest (abs low) (abs high))
+  let half := if isLinear then twoTo (-1) else 0
+  rowWithin isLinear (of c.1 - half) ⟨low - slack - half, high + slack - half⟩
 
 /-- The layer of an array texture: the nearest one, and of two that are as near the even one or the other [3.8.10.2/12 to 14, 17, 42, 43]. -/
 def layerOf (count : Nat) (c : Real') : Nat × List Nat :=
   let of (n : Int) : Nat := (max 0 (min ((count : Int) - 1) n)).toNat
-  let half := twoTo (-1)
-  let range := c.2.getD (.point c.1)
-  let (low, high) := (range.low - inexact range.low, range.high + inexact range.high)
-  (of (roundEven c.1), if c.2.isNone then List.range count else ((numbersFrom (ceil (low - half)) (floor (high + half))).map of).eraseDups)
+  let own := of (roundEven c.1)
+  (own, (match c.2 with
+    | none => List.range count
+    | some range => (numbersFrom (of (roundEven range.low)) (of (floor (range.high + twoTo (-1))))).map (fun (n : Int) => n.toNat)).filter (· ≠ own))
 
-/-- The texels of an array of two or three dimensions [3.8.10.2/10, 11, 15, 31 to 41]. -/
-def select (isLinear : Bool) (modes : List Enumerant) (size : Nat × Nat × Nat) (coordinates : List Real') (offset : List Int) (start : Address) : Selection :=
-  let rows : List (List (Int × Dyadic) × List Int) := (coordinates.zip ([size.1, size.2.1, size.2.2].zip modes)).zipIdx.map fun ((c, n, mode), i) =>
-    let r := rowOf isLinear n c (offset.getD i 0)
-    (r.picks.map fun (k, w) => (wrap mode n k, w), if c.2.isNone then ([] : List Int) else r.all mode n)
-  let put (a : Address) (axis : Nat) (k : Int) : Address := if axis = 0 then { a with x := k } else if axis = 1 then { a with y := k } else { a with z := k }
-  { picks := rows.zipIdx.foldl (init := [(some start, 1)]) fun (all : List (Option Address × Dyadic)) ((picks, _), i) => all.flatMap fun (a, w) => picks.map fun (k, v) => (a.map (put · i k), w * v)
-    others := rows.zipIdx.foldl (init := [start]) fun (all : List Address) ((_, others), i) => all.flatMap fun a => others.map (put a i)
-    isAnywhere := coordinates.any (·.2.isNone) }
+/-! ## Mixing -/
+
+/-- Two numbers that are mixed by the share of the second one. -/
+private def between (s : Step) (a b : Approx) : Approx :=
+  if s.range = .point 0 then a
+  else match a, b with
+    | .float (.finite x) i _, .float (.finite y) j _ =>
+      let at_ (w : Dyadic) (x y : Dyadic) : Dyadic := x * (1 - w) + y * w
+      .float (.finite (at_ s.part x y)) (do
+        let (i, j) := (← i, ← j)
+        let (v, w) := (s.range.low, s.range.high)
+        return ⟨least (at_ v i.low j.low) (at_ w i.low j.low), greatest (at_ v i.high j.high) (at_ w i.high j.high)⟩) none
+    | .float v _ _, _ => .float v none none
+    | _, _ => .any .f32
+
+private def joined (a b : List Approx) : List Approx := (a.zip b).map fun (a, b) => a.join (match a with | .int .. => .i32 | _ => .f32) b
+
+/-- What comes of a row: of the place that is taken, with the bounds of all that it can be. `isMixed`: both things at a place are mixed. -/
+def Row.mix (r : Row) (isMixed : Bool) (at_ : Int → List Approx) : List Approx :=
+  let one (s : Step) : List Approx := if isMixed then ((at_ s.first).zip (at_ (s.first + 1))).map fun (a, b) => between s a b else at_ s.first
+  r.others.foldl (fun all s => joined all (one s)) (one r.own)
+
+/-- A filter on texels that lie in rows: `rows` has one for each axis, the last axis first, and `read` what a texel has [3.8.10.2/10, 11, 15, 31 to 41]. -/
+def filter (isLinear : Bool) (read : List Int → List Approx) : List Row → List Int → List Approx
+  | [], place => read place
+  | r :: rest, place => r.mix isLinear fun k => filter isLinear read rest (k :: place)
+
+/-- A number that was mixed, which is as exact as what the GL works out. -/
+private def settled : Approx → Approx
+  | .float (.finite x) range _ => .float (Wgsl.roundNearest binary32 x) (range.bind fun i =>
+      Wgsl.roundedRange binary32 (if i.isPoint then i else ⟨i.low - inexact i.low, i.high + inexact i.high⟩)) none
+  | x => x
 
 /-! ## Cube maps -/
 
@@ -139,47 +152,33 @@ def across (size : Nat) (face : Nat) (x y : Int) : Option (Nat × Int × Int) :=
         let on (a : Nat × Bool) : Int := ((if a.2 then -new a.1 else new a.1) + n) / 2
         (g, on s, on t)
 
-/-- The texels of a cube map for a direction. What its wrap modes are is nothing to it [3.8.9.1/1, 2]. Beyond a corner the mean of the other three is taken, and any other number that is the same where these are the same
+/-- A filter on the faces of a cube map. What its wrap modes are is nothing to it [3.8.9.1/1, 2]. Beyond a corner the mean of the other three texels is taken; it can be any number, if these are not the same
 [3.8.9.1/6 to 8]. -/
-def selectOnCube (isLinear : Bool) (size : Nat) (direction : List Real') (level : Nat) : Selection :=
-  let on (face : Nat) (x y : Int) : Option Address := if isLinear then (across size face x y).map fun (g, x, y) => { face := g, level, x, y }
-    else some { face, level, x := max 0 (min (size - 1) x), y := max 0 (min (size - 1) y) }
-  let row (c : Interval) : Row := rowOf isLinear size (c.middle, some c) 0
-  let (face, s, t) := (facesOf (direction.map fun c => .point c.1)).headD default
-  let (own, other) := (row (.point s.middle), row (.point t.middle))
-  let picks := own.picks.flatMap fun (x, a) => other.picks.map fun (y, b) => (on face x y, a * b)
-  let isAnywhere := direction.any (·.2.isNone)
-  let ranges := if isAnywhere then [] else facesOf (direction.map fun c => let i := c.2.getD (.point c.1); ⟨i.low - inexact i.low, i.high + inexact i.high⟩)
-  { picks, isAnywhere, others := (ranges.flatMap fun (i, s, t) =>
-      let (r, q) := (row s, row t)
-      (numbersFrom r.low r.high).flatMap fun x => (numbersFrom q.low q.high).filterMap (on i x)).eraseDups }
-
-/-! ## Mixing -/
-
-private def value : Approx → Dyadic
-  | .float (.finite x) _ _ => x
-  | .int n _ _ => (n : Dyadic)
-  | _ => 0
-
-/-- A mixture of texels, each with its share, and bounds that have every other mixture of those that can be taken [3.8.10.2/32 to 41]. One alone is what it is. `others` is what each of the others has. -/
-def mix (picks : List (Option Approx × Dyadic)) (others : List Approx) : Approx :=
-  let there : List (Approx × Dyadic) := (picks.filter (·.2 ≠ 0)).filterMap fun (x, w) => x.map (·, w)
-  match there with
-  | [(x, 1)] => others.foldl (fun x other => x.join (match x with | .int .. => .i32 | _ => .f32) other) x
-  | _ =>
-    let lost := (picks.map fun (x, w) => if x.isNone then w else 0).foldl (· + ·) 0
-    let share := (quotient 64 lost ((max there.length 1 : Nat) : Dyadic)).middle
-    let sum := there.foldl (fun sum (x, w) => sum + value x * (w + share)) 0
-    let ranges := (there.map (·.1) ++ others).mapM fun
-      | .float _ range _ => range
-      | .int _ low high => some ⟨(low : Dyadic), (high : Dyadic)⟩
-      | _ => none
-    -- It is only as exact as all that the GL works out.
-    .float (Wgsl.roundNearest binary32 sum) (ranges.bind fun
-      | first :: rest =>
-        let all := rest.foldl Interval.hull first
-        if all.isPoint then Wgsl.roundedRange binary32 all else Wgsl.roundedRange binary32 ⟨all.low - inexact all.low, all.high + inexact all.high⟩
-      | [] => none) none
+def filterCube (isLinear : Bool) (size : Nat) (read : Nat → Int → Int → List Approx) (direction : List Real') : Option (List Approx) := do
+  let inside (i : Int) : Int := max 0 (min (size - 1) i)
+  let texel (face : Nat) (place : List Int) : List Approx :=
+    let (x, y) := (place.headD 0, place.getD 1 0)
+    if !isLinear then read face (inside x) (inside y)
+    else match across size face x y with
+      | some (g, x, y) => read g x y
+      | none =>
+        let three := [(inside x, inside y), (x, inside y), (inside x, y)].filterMap fun (x, y) => (across size face x y).map fun (g, x, y) => read g x y
+        match three with
+        | first :: rest => if rest.all (· = first) then first else first.zipIdx.map fun (a, i) =>
+            let sum := three.foldl (fun sum all => sum + match all.getD i a with | .float (.finite x) _ _ => x | _ => 0) 0
+            .float (.finite (quotient 64 sum 3).middle) none none
+        | [] => []
+  let on (face : Nat) (s t : Real') : Option (List Approx) := do filter isLinear (texel face) [← rowOf isLinear size t 0, ← rowOf isLinear size s 0] []
+  let ranges ← direction.mapM (·.2)
+  let (own, s, t) ← (facesOf (direction.map fun c => .point c.1)).head?
+  let taken : Real' × Real' := ((s.middle, some s), (t.middle, some t))
+  -- The place that is taken, in the bounds of all that it can be on its face.
+  let all := facesOf (ranges.map fun i => ⟨i.low - inexact i.low, i.high + inexact i.high⟩)
+  let first ← match all.lookup own with
+    | some (s, t) => on own (taken.1.1, some s) (taken.2.1, some t)
+    | none => on own taken.1 taken.2
+  let others ← (all.filter (·.1 ≠ own)).mapM fun (face, s, t) => on face (s.middle, some s) (t.middle, some t)
+  return others.foldl joined first
 
 /-! ## Levels of detail -/
 
@@ -222,10 +221,10 @@ def Detail.limited (d : Detail) (s : Parameters) (bias : Interval) (mostBias : D
 /-! ## A lookup -/
 
 /-- The components of a texel, by the letters of its format. -/
-def Texture.read (t : Texture) (a : Address) : List (Char × Approx) :=
-  let own := t.image a.face a.level
+def Texture.read (t : Texture) (face level : Nat) (x y z : Int) (isLinear : Bool := true) : List (Char × Approx) :=
+  let own := t.image face level
   let (w, h, _) := own.size
-  own.format.read ((own.texels[((a.z.toNat * h + a.y.toNat) * w + a.x.toNat)]?).getD own.format.unspecified)
+  own.format.read ((own.texels[((z.toNat * h + y.toNat) * w + x.toNat)]?).getD own.format.unspecified) isLinear
 
 /-- Table 3.23: whether a reference value passes, as 1 or 0 [3.8.15.1/7 to 17]. Of a depth in a fixed point format, the reference is brought between 0 and 1 first [3.8.15.1/3, 4]. -/
 def compare (function : Enumerant) (isFixed : Bool) (reference depth : Approx) : Approx :=
@@ -254,71 +253,85 @@ structure Lookup where
 /-- The most that a bias can be, `MAX_TEXTURE_LOD_BIAS` [3.8.10.1/10]. -/
 def mostBias : Dyadic := 2
 
-/-- The texels of a lookup, each with its share. -/
-def Texture.selection (t : Texture) (s : Parameters) (q : Lookup) : Selection × Bool :=
+/-- What the filter of a level gives, `isLinear` or the nearest texel [3.8.10.2/1 to 3]: the components of the format in their order, or the comparison with a reference value [3.8.15/1, 2; 3.8.15.1/1, 2, 5, 6]. -/
+private def Texture.atLevel (t : Texture) (s : Parameters) (q : Lookup) (isRaw isLinear : Bool) (level : Nat) : Option (List Approx) :=
+  let format := t.format
+  let isFixed := (format.components.lookup 'D').any (·.kind.isNormalized)
+  let read (face : Nat) (x y z : Int) : List Approx :=
+    let all := t.read face level x y z (!isRaw)
+    match q.reference, all.lookup 'D' with
+    | some r, some depth => [compare (s.enum "TEXTURE_COMPARE_FUNC") isFixed r depth]
+    | _, _ => all.map (·.2)
+  let size := (t.image 0 level).size
+  if t.isCube then filterCube isLinear size.1 (read · · · 0) q.coordinates
+  else
+    let axes : List (Nat × Enumerant × Real' × Int) := ((([size.1, size.2.1, size.2.2].zip ["TEXTURE_WRAP_S", "TEXTURE_WRAP_T", "TEXTURE_WRAP_R"]).zip q.coordinates).zipIdx).map fun (((n, mode), c), i) =>
+      (n, s.enum mode, c, q.offset.getD i 0)
+    let wrapped (place : List Int) : List Int := (place.zip axes).map fun (k, n, mode, _) => wrap mode n k
+    let rows : Option (List Row) := axes.reverse.mapM fun (one : Nat × Enumerant × Real' × Int) => rowOf isLinear one.1 one.2.2.1 one.2.2.2
+    rows.map fun rows =>
+      let on (z : Nat) : List Approx := filter isLinear (fun place => match wrapped place with
+        | [x, y, z] => read 0 x y z
+        | [x, y] => read 0 x y z
+        | _ => []) rows []
+      match q.layer with
+      | none => on 0
+      | some c => let (own, others) := layerOf size.2.2 c; others.foldl (fun all z => joined all (on z)) (on own)
+
+/-- The array that is the nearest to a level of detail, or for one that is between two the other one [3.8.10.4/22 to 24; 3.8.10.5/8]. -/
+def nearestLevel (base last : Nat) (x : Dyadic) (isUp : Bool) : Nat :=
+  let half := twoTo (-1)
+  if x ≤ half then base else if (base : Dyadic) + x > (last : Dyadic) + half then last
+  else (if isUp then floor ((base : Dyadic) + x + half) else ceil ((base : Dyadic) + x + half) - 1).toNat
+
+/-- What comes of a level of detail: one where the texture is magnified, from the first array alone [3.8.10/1 to 4; 3.8.10.1/11, 12; 3.8.11/1 to 4], and one where it's minified, from the nearest array or from the two that it
+is between [3.8.10.4/1, 20, 21, 25 to 34]. None: nothing is known of where it is. -/
+private def Texture.atDetail (t : Texture) (s : Parameters) (d : Detail) (at_ : Bool → Nat → Option (List Approx)) : Option (List Approx) := do
   let (small, large) := (s.enum "TEXTURE_MIN_FILTER", s.enum "TEXTURE_MAG_FILTER")
   let (base, last) := (t.baseLevel, t.lastLevel)
-  let modes := [s.enum "TEXTURE_WRAP_S", s.enum "TEXTURE_WRAP_T", s.enum "TEXTURE_WRAP_R"]
-  let layers : Nat × List Nat := match q.layer with
-    | some c => layerOf (t.image 0 base).size.2.2 c
-    | none => (0, [])
-  let in_ (isLinear : Bool) (level : Nat) : Selection :=
-    let size := (t.image 0 level).size
-    if t.isCube then selectOnCube isLinear size.1 q.coordinates level
-    else
-      let own := select isLinear modes size q.coordinates q.offset { level, z := layers.1 }
-      { own with others := own.others ++ (layers.2.filter (· ≠ layers.1)).flatMap fun z => own.others.map ({ · with z := (z : Int) }) }
-  let half := twoTo (-1)
-  let limited := q.detail.limited s q.bias mostBias
-  let d := limited.getD q.detail
-  -- The array that is the nearest to a level of detail, and the two that it is between [3.8.10.4/1, 20, 22 to 24, 26 to 29, 31, 32; 3.8.10.5/8].
-  let nearest (x : Dyadic) (isUp : Bool) : Nat :=
-    if x ≤ half then base else if (base : Dyadic) + x > (last : Dyadic) + half then last
-    else (if isUp then floor ((base : Dyadic) + x + half) else ceil ((base : Dyadic) + x + half) - 1).toNat
-  let isBetween := small.endsWith "MIPMAP_LINEAR"
   let isLinear := small.startsWith "LINEAR"
-  -- Where λ is not above 0 the texture is magnified, from the first array alone [3.8.10/1 to 4; 3.8.10.1/11, 12; 3.8.11/1 to 4].
-  let minified (x : Dyadic) : List (Nat × Dyadic) :=
-    if !Texture.isMipmapped small then [(base, 1)]
-    else if !isBetween then [(nearest x false, 1)]
-    else if (base : Dyadic) + x ≥ (last : Dyadic) then [(last, 1)]
-    else let first := floor x; let part := x - (first : Dyadic); [(base + first.toNat, 1 - part), (base + first.toNat + 1, part)]
-  let own : List (Selection × Dyadic) := if d.value ≤ 0 then [(in_ (large = "LINEAR") base, 1)] else (minified d.value).map fun (level, w) => (in_ isLinear level, w)
-  let levels : List Nat :=
-    if !Texture.isMipmapped small then [base]
-    else if limited.isNone then numbersFrom base last |>.map (·.toNat)
+  let magnified : Unit → Option (List Approx) := fun _ => at_ (large = "LINEAR") base
+  let minified (x : Dyadic) (range : Interval) : Option (List Approx) := do
+    if !isMipmapped small then at_ isLinear base
+    else if small.endsWith "MIPMAP_LINEAR" then
+      -- From the last array on there is nothing behind it.
+      let most : Dyadic := ((last - base : Nat) : Dyadic)
+      let of (x : Dyadic) : Dyadic := greatest 0 (least most x)
+      let row ← rowWithin true (of x) (range.rising of)
+      let needed := (row.own :: row.others).flatMap fun s => if s.range = .point 0 then [s.first] else [s.first, s.first + 1]
+      let all ← needed.eraseDups.mapM fun k => do pure (k, ← at_ isLinear (min last (base + k.toNat)))
+      return row.mix true fun k => (all.lookup k).getD ((all.head?.map (·.2)).getD [])
     else
-      let (low, high) := (greatest 0 d.range.low, d.range.high)
-      let (a, b) := if isBetween then (base + (floor low).toNat, base + (ceil high).toNat) else (nearest low false, nearest high true)
-      (numbersFrom (min a last) (min b last)).map (·.toNat)
-  let others : List Selection := (if d.range.low ≤ 0 ∨ limited.isNone then [in_ (large = "LINEAR") base] else [])
-    ++ if 0 < d.range.high ∨ limited.isNone then levels.map (in_ isLinear) else []
-  ({ picks := own.flatMap fun (one, w) => one.picks.map fun (a, v) => (a, v * w)
-     others := (others.flatMap (·.others)).eraseDups, isAnywhere := others.any (·.isAnywhere) }, (own.any fun (one, _) => one.picks.length > 1) || own.length > 1)
+      let own := nearestLevel base last x false
+      let all := (numbersFrom (nearestLevel base last range.low false) (nearestLevel base last range.high true)).map (·.toNat)
+      let first ← at_ isLinear own
+      return (← (all.filter (· ≠ own)).mapM (at_ isLinear)).foldl joined first
+  if d.range.high ≤ 0 then magnified ()
+  else if 0 < d.range.low then minified d.value d.range
+  else
+    let (a, b) := (← magnified (), ← minified (greatest 0 d.value) ⟨0, d.range.high⟩)
+    return if d.value ≤ 0 then joined a b else joined b a
 
-/-- What the filtered texture has, by the letters of its format; of a comparison the one that each depth gives [3.8.8/1; 3.8.10.4/25, 30, 33, 34; 3.8.12/1, 2; 3.8.15/1, 2; 3.8.15.1/1, 2, 5, 6, 18, 19]. -/
+/-- What the filtered texture has, by the letters of its format [3.8.8/1; 3.8.12/1, 2]. Where sRGB is made linear behind the filter and not before it, that is right as well [3.8.16/3]. -/
 def Texture.filtered (t : Texture) (s : Parameters) (q : Lookup) : List (Char × Approx) :=
-  let (found, isMixed) := t.selection s q
-  let format := (t.image 0 t.baseLevel).format
-  let isFixed := (format.components.lookup 'D').any (·.kind.isNormalized)
-  let read (a : Address) : List (Char × Approx) :=
-    let all := t.read a
-    match q.reference, all.lookup 'D' with
-    | some r, some depth => [('D', compare (s.enum "TEXTURE_COMPARE_FUNC") isFixed r depth)]
-    | _, _ => all
-  let own := found.picks.map fun (a, w) => (a.map read, w)
-  let taken := found.picks.filterMap (·.1)
-  let others := (found.others.filter (!taken.contains ·)).map read
-  let anything := if found.isAnywhere then [format.read format.unspecified] else []
-  (format.components.filter (·.1 ≠ 'S')).map fun (letter, c) =>
-    let of (all : List (Char × Approx)) : Approx := (all.lookup letter).getD (.any .f32)
-    let x := mix (own.map fun (all, w) => (all.map of, w)) ((others ++ anything).map of)
-    -- How many comparisons a mixture is made of is the implementation's.
-    (letter, match x with
-      | .float v (some i) none => if q.reference.isSome ∧ isMixed ∧ c.kind ≠ .unsignedInteger ∧ !i.isPoint then .float v (some ⟨0, 1⟩) none else x
-      | _ => x)
+  let format := t.format
+  -- Where λ is undefined it can be any [3.8.10.1/7].
+  let d := (q.detail.limited s q.bias mostBias).getD ⟨q.detail.value, ⟨-10000, 10000⟩⟩
+  let way (isRaw : Bool) : Option (List Approx) := t.atDetail s d (t.atLevel s q isRaw)
+  let isMixed : Bool := ["TEXTURE_MIN_FILTER", "TEXTURE_MAG_FILTER"].any fun name => s.enum name ≠ "NEAREST" ∧ s.enum name ≠ "NEAREST_MIPMAP_NEAREST"
+  let letters := format.components.map (·.1)
+  let all := if format.isSRGB ∧ isMixed then do return joined (← way false) ((letters.zip (← way true)).map fun (c, x) => format.decoded c x) else way false
+  match all with
+  | none => if q.reference.isSome then [('D', .float (.finite 0) (some ⟨0, 1⟩) none)] else format.read format.unspecified
+  | some all =>
+    let all := if isMixed ∧ !format.isInteger then all.map settled else all
+    -- Of several comparisons, how the result hangs on how many of them pass is the implementation's [3.8.15.1/18, 19].
+    if q.reference.isSome then [('D', match all.headD (.any .f32) with
+      | .float v (some i) _ => if i.isPoint then .float v (some i) none else .float v (some ⟨0, 1⟩) none
+      | x => x)]
+    else letters.zip all
 
-/-- Table 3.24: the filtered components as a color [2.12.9.4/5, 14, 15; 3.9.2.1/3, 15, 16, 18 to 21]. -/
+/-- Table 3.24: the filtered components as a color [2.12.9.4/5, 14, 15, 21; 3.9.2.1/3, 15, 16, 18 to 21, 27]. -/
 def baseColor (format : Internal) (all : List (Char × Approx)) : List Approx :=
   let constant (n : Nat) : Approx := if format.isInteger then .ofInt n else .ofFloat (n : Dyadic)
   let row := if isDepthBase format.base then ['D', '0', '0', '1'] else (Gen.baseColors.lookup format.base).getD []

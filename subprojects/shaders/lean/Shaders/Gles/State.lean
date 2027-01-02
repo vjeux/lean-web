@@ -4,7 +4,7 @@ import Shaders.Gles.Sample
 # The commands of OpenGL ES
 
 What is kept from one command to the next, and what those do that are about errors, buffer objects, textures and samplers (OpenGL ES 3.0, §2.5, §2.10, §3.7 to §3.8, §6.1). A number in brackets is that of a sentence of
-OpenGL ES 3.0. The text writes `INVALID_ENUM` and the like without `GL_` in front, and so it is here [2.1/47, 48].
+OpenGL ES 3.0. The text writes `INVALID_ENUM` and the like without `GL_` in front, and so it is here.
 -/
 
 namespace Shaders.Gles
@@ -24,7 +24,7 @@ inductive Value where
   | names (all : List Nat)
 deriving Inhabited
 
-/-- What an implementation chooses. -/
+/-- What an implementation chooses. All numbers that are kept or worked out have at least 32 bits [2.1.1/5]. -/
 structure Implementation where
   /-- The numbers of §6.2 that it may have greater ones for. -/
   limits : List (Enumerant × Int) := [
@@ -49,14 +49,16 @@ structure Unit' where
   sampler : Nat := 0
 deriving Inhabited
 
-/-- The targets of textures [3.8.1/3, 4, 10, 11]. -/
+/-- The targets of textures [3.8/11; 3.8.1/3, 4, 10, 11]. -/
 def textureTargets : List Enumerant := ["TEXTURE_2D", "TEXTURE_3D", "TEXTURE_2D_ARRAY", "TEXTURE_CUBE_MAP"]
 
-/-- The state of a context [2.1/6, 28]. -/
+/-- The state of a context, which a command changes before the next one begins, with the data as they are at that moment [2.1/6, 7, 13, 15 to 19, 28]. -/
 structure State where
   own : Implementation := {}
-  /-- The flags of the errors that happened and were not asked for, the first one first: a kind has one flag [2.5/7, 8, 11, 14, 15]. -/
+  /-- The errors that happened and were not asked for, the first one first [2.5/7, 8, 15]. -/
   errors : List Enumerant := []
+  /-- Whether one of several has been asked for: how many of them have a flag of their own is the implementation's [2.5/11, 14]. -/
+  isLate : Bool := false
   /-- The names that are in use for each kind of object, whether there is an object already or not [2.10/4, 8; 3.8.1/2, 8; 3.8.2/10]. -/
   bufferNames : List Nat := []
   buffers : Std.HashMap Nat Buffer := {}
@@ -103,6 +105,9 @@ def withTexture (s : State) (target : Enumerant) (name : Nat) (t : Texture) : St
 
 end State
 
+/-- Whether the next answer of `GetError` can be another one: where several happened, one flag can be for the first alone, and several are asked for in any order [2.5/8, 11 to 13]. -/
+def State.hasOpenError (s : State) : Bool := s.isLate || s.errors.any (· ≠ s.errors.headD "")
+
 /-- Names that are not in use [2.10/7; 3.8.1/7; 3.8.2/8]. -/
 private def unused (used : List Nat) (count : Nat) : List Nat := ((List.range (used.length + count + 1)).filter fun n => n ≠ 0 ∧ n ∉ used).take count
 
@@ -138,7 +143,7 @@ private def bindBuffer (target : Enumerant) (name : Nat) : Command Unit := do
     bufferNames := if name = 0 ∨ name ∈ s.bufferNames then s.bufferNames else name :: s.bufferNames
     buffers := if name = 0 ∨ s.buffers.contains name then s.buffers else s.buffers.insert name {} }
 
-/-- Bind a buffer object, or a part of it, to the place with an index and to the target itself [2.10.1.1/1 to 15]. -/
+/-- Bind a buffer object, or a part of it, to the place with an index and to the target itself [2.10.1.1/1 to 15]. Where the part may begin is said for each target [2.12.6.5/2 to 4; 2.15.2/22, 23]. -/
 private def bindIndexed (target : Enumerant) (index name : Nat) (part : Option (Int × Int)) : Command Unit := do
   require "INVALID_ENUM" (target = "TRANSFORM_FEEDBACK_BUFFER" ∨ target = "UNIFORM_BUFFER")
   let s ← get
@@ -342,7 +347,7 @@ private def texSubImage (a : Arguments) (isVolume : Bool) : Command Unit := do
     all.setIfInBounds ((k * ht + j) * wt + i) texel
   set (s.withTexture own name { t with images := t.images.insert (face, level.toNat) { image with texels } })
 
-/-- The texels of some blocks, one image after another [3.8.6/10 to 12, 14, 26, 27]. -/
+/-- The texels of some blocks, one image after another [3.8.6/10 to 12, 14, 25 to 27, 42]. -/
 private def decoded (f : Internal) (b : Bytes) (first : Nat) (size : Nat × Nat × Nat) : Array Texel := match blocksOf f.effective with
   | none => #[]
   | some own =>
@@ -362,7 +367,7 @@ private def decoded (f : Internal) (b : Bytes) (first : Nat) (size : Nat × Nat 
 /-- How many bytes an image in blocks of 4 by 4 texels has. -/
 private def compressedSize (f : Internal) (size : Nat × Nat × Nat) : Nat := (size.1 + 3) / 4 * ((size.2.1 + 3) / 4) * size.2.2 * ((blocksOf f.effective).map (·.bytes)).getD 0
 
-/-- An image that is given in blocks [3.8.6/1, 6 to 10, 13, 15, 17 to 19, 28, 29]. -/
+/-- An image that is given in blocks [3.8.6/1, 6 to 10, 13, 15, 17 to 20, 28, 29]. -/
 private def compressedTexImage (a : Arguments) (isVolume : Bool) : Command Unit := do
   let s ← get
   let size := (a.int "width", a.int "height", if isVolume then a.int "depth" else 1)
@@ -423,25 +428,31 @@ private def texStorage (a : Arguments) (isVolume : Bool) : Command Unit := do
     (List.range (if t.isCube then 6 else 1)).map fun face => ((face, i), { format := f, size, texels := .replicate (size.1 * size.2.1 * size.2.2) f.unspecified : Image })
   set (s.withTexture target own { t with images := .ofList images, immutableLevels := some levels })
 
-/-- The next smaller array: each of its texels is the mean of two or eight by two of the one before, as it is recommended, and may be another mixture of that array [3.8.10.5/10 to 12]. -/
+/-- The mean of some numbers, in the bounds of any other mixture of `all`. -/
+private def meanOf (near all : List Approx) : Approx := match all with
+  | [] => .any .f32
+  | first :: rest =>
+    if rest.all (· = first) then first
+    else
+      let value : Approx → Dyadic | .float (.finite x) _ _ => x | _ => 0
+      let sum := near.foldl (fun sum x => sum + value x) 0
+      let ranges := all.mapM fun | .float _ range _ => range | _ => none
+      .float (.finite (quotient 64 sum ((near.length : Nat) : Dyadic)).middle) (ranges.map fun all => all.foldl Interval.hull (all.headD (.point 0))) none
+
+/-- The next smaller array: each of its texels is the mean of two by two or of eight of the one before, as it is recommended, and may be another mixture of that array [3.8.10.5/10 to 12]. -/
 private def halved (t : Texture) (image : Image) : Image :=
   let (w, h, d) := image.size
   let size := t.smaller image.size 1
-  let read (x y z : Nat) : List (Char × Approx) := image.format.read ((image.texels[(z * h + y) * w + x]?).getD image.format.unspecified)
+  let read (x y z : Nat) : List (Char × Approx) := image.format.read ((image.texels[(z * h + y) * w + x]?).getD image.format.unspecified) false
   let all (z : Nat) : List (List (Char × Approx)) := (List.range h).flatMap fun y => (List.range w).map fun x => read x y z
   let texels : Array Texel := .ofFn fun (i : Fin (size.1 * size.2.1 * size.2.2)) =>
     let (x, y, z) := (i.val % size.1, i.val / size.1 % size.2.1, i.val / (size.1 * size.2.1))
     let pair (i n m : Nat) : List Nat := if n = m then [i] else [2 * i, 2 * i + 1]
     let near := (pair z d size.2.2).flatMap fun z => (pair y h size.2.1).flatMap fun y => (pair x w size.1).map fun x => read x y z
-    let share := (quotient 64 1 ((near.length : Nat) : Dyadic)).middle
     let others := (if t.isVolume then List.range d else [z]).flatMap all
     .numbers (image.format.components.map fun (c, _) =>
       let of (one : List (Char × Approx)) : Approx := (one.lookup c).getD (.any .f32)
-      let values := others.map of
-      -- Where all that it can be made of is the same, it is that.
-      match values with
-      | first :: rest => if rest.all (· = first) then first else mix (near.map fun one => (some (of one), share)) values
-      | [] => .any .f32)
+      meanOf (near.map of) (others.map of))
   { image with size, texels }
 
 /-- [3.8.10.5/1 to 7, 9, 13] -/
@@ -464,6 +475,7 @@ private def generateMipmap (target : Enumerant) : Command Unit := do
 /-- A state variable by its name [6.1.1/1 to 5; 6.1.2/10, 11]. -/
 private def variable? (s : State) (name : Enumerant) : Option Value :=
   let binding := if name.endsWith "_BINDING" then (name.dropEnd 8).toString else ""
+  -- [3.8.2/21]
   if name = "ACTIVE_TEXTURE" then some (.enum s!"TEXTURE{s.active}")
   else if name = "SAMPLER_BINDING" then some (.int s.unit.sampler)
   else if name.startsWith "TEXTURE_BINDING_" then
@@ -488,10 +500,10 @@ private def run (name : String) (a : Arguments) : Command (List Value) := do
   let silent (c : Command Unit) : Command (List Value) := do c; return []
   let optional (v : Option Value) : Command (List Value) := match v with | some v => pure [v] | none => fail "INVALID_ENUM"
   match name with
-  -- One flag of them is given and cleared [2.5/3 to 6, 9, 10, 12, 13].
+  -- One flag is given and cleared; here each kind of error has its own [2.5/3 to 6, 9, 10, 12, 13].
   | "GetError" => match s.errors with
-    | e :: rest => do set { s with errors := rest }; return [.enum e]
-    | [] => return [.enum "NO_ERROR"]
+    | e :: rest => do set { s with errors := rest.filter (· ≠ e), isLate := s.isLate || !rest.isEmpty }; return [.enum e]
+    | [] => do set { s with isLate := false }; return [.enum "NO_ERROR"]
   | "GenBuffers" => do
     let new := unused s.bufferNames (a.nat "n")
     set { s with bufferNames := new ++ s.bufferNames }
@@ -503,6 +515,7 @@ private def run (name : String) (a : Arguments) : Command (List Value) := do
   | "BufferData" => silent (bufferData a)
   | "BufferSubData" => silent (bufferSubData a)
   | "CopyBufferSubData" => silent (copyBufferSubData a)
+  -- [6.1.9/3, 4]
   | "IsBuffer" => return [.bool (s.buffers.contains (a.nat "buffer"))]
   | "GetBufferParameteriv" => do
     require "INVALID_ENUM" (isBufferTarget (a.enum "target"))
@@ -577,14 +590,22 @@ private def run (name : String) (a : Arguments) : Command (List Value) := do
   | "TexStorage2D" => silent (texStorage a false)
   | "TexStorage3D" => silent (texStorage a true)
   | "GenerateMipmap" => silent (generateMipmap (a.enum "target"))
-  | "GetIntegerv" => optional (variable? s (a.enum "pname"))
-  -- [6.1.1/6 to 9]
-  | "GetIntegeri_v" => do
-    let target := ((a.enum "target").dropEnd 8).toString
+  -- The formats that are there, one after another [3.8.6/2 to 4].
+  | "GetIntegerv" => if a.enum "pname" = "COMPRESSED_TEXTURE_FORMATS" then return Gen.compressedFormats.map fun f => .enum f.name else optional (variable? s (a.enum "pname"))
+  -- Zero is FALSE, and everything else TRUE [6.1.2/1, 2].
+  | "GetBooleanv" => do optional ((variable? s (a.enum "pname")).map fun | .int n => .bool (n ≠ 0) | .float x => .bool (x ≠ 0) | .enum e => .bool (e ≠ "NONE") | v => v)
+  -- [6.1.2/6]
+  | "GetFloatv" => do optional ((variable? s (a.enum "pname")).map fun | .int n => .float (n : Dyadic) | .bool b => .float (if b then 1 else 0) | v => v)
+  -- [6.1.1/6 to 9]; the name that is bound [6.1.9/17 to 19, 22 to 24], and where the part begins and how long it is, 0 if nobody has said it [6.1.9/20, 21, 25, 26].
+  | "GetIntegeri_v" | "GetInteger64i_v" => do
+    let (target, part) := if (a.enum "target").endsWith "_BINDING" then (((a.enum "target").dropEnd 8).toString, 0)
+      else if (a.enum "target").endsWith "_START" then (((a.enum "target").dropEnd 6).toString, 1)
+      else if (a.enum "target").endsWith "_SIZE" then (((a.enum "target").dropEnd 5).toString, 2) else ("", 0)
     require "INVALID_ENUM" (target = "UNIFORM_BUFFER" ∨ target = "TRANSFORM_FEEDBACK_BUFFER")
     require "INVALID_VALUE" (a.nat "index" < s.limit (if target = "UNIFORM_BUFFER" then "MAX_UNIFORM_BUFFER_BINDINGS" else "MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS"))
-    return [.int (((s.indexed.lookup (target, a.nat "index")).map (·.1)).getD 0)]
-  | _ => fail s!"unsupported: {name}"
+    let (bound, offset, size) := (s.indexed.lookup (target, a.nat "index")).getD (0, 0, none)
+    return [.int (if part = 0 then (bound : Int) else if bound = 0 then 0 else if part = 1 then offset else size.getD 0)]
+  | _ => fail "unsupported"
 
 /-- A command with its arguments in the order in which the text declares them: the state behind it, and what it answers. A negative number for a size is an error of every command [2.5/29]; where a command has an error,
 its flag is set if it isn't, and nothing else has happened [2.5/7, 8, 16 to 21, 26 to 28, 31]. -/
@@ -592,11 +613,11 @@ def call (s : State) (name : String) (arguments : List Value) : Except String (S
   let some p := Gen.commands.find? (·.name = name) | throw s!"no command {name}"
   let a : Arguments := (p.parameters.map (·.name)).zip arguments
   let isNegative := (p.parameters.zip arguments).any fun (q, v) => (q.type = .size ∨ q.type = .longSize) && match v with | .int n => decide (n < 0) | _ => false
-  let fail (e : Enumerant) : State × List Value := ({ s with errors := if e ∈ s.errors then s.errors else s.errors ++ [e] }, [])
+  let fail (e : Enumerant) : State × List Value := ({ s with errors := s.errors ++ [e] }, [])
   -- Where the size of a part is what the text has an own rule for, that gives the same error.
   if isNegative then return fail "INVALID_VALUE"
   match run name a s with
   | .ok (out, s) => return (s, out)
-  | .error e => if e.startsWith "unsupported: " then throw e else return fail e
+  | .error e => if e = "unsupported" then throw s!"unsupported: OpenGL ES 3.0, {p.section_}: {name}" else return fail e
 
 end Shaders.Gles

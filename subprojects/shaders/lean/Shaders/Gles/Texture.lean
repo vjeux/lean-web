@@ -39,13 +39,16 @@ def Parameters.int (p : Parameters) (name : Enumerant) : Int := match p.lookup n
 def Parameters.float (p : Parameters) (name : Enumerant) : Dyadic := match p.lookup name with | some (.float x) => x | _ => 0
 def Parameters.set (p : Parameters) (name : Enumerant) (x : Setting) : Parameters := p.map fun (own, old) => (own, if own = name then x else old)
 
-/-- An array of texels: one of no size until somebody gives one [3.8.14/2 to 4]. -/
+/-- An array of texels: one of no size until somebody gives one [3.8.10.4/14; 3.8.14/2 to 4]. -/
 structure Image where
   format : Internal := (Internal.unsized .exactly "RGBA" "RGBA" "UNSIGNED_BYTE").getD default
   size : Nat × Nat × Nat := (0, 0, 0)
   /-- Along the rows, then the rows, then the images or layers [3.8/8 to 10; 3.8.3.2/33 to 39, 44, 77 to 81]. -/
   texels : Array Texel := #[]
 deriving Inhabited
+
+/-- Whether a filter needs more than the first array [3.8.10.4/1]. -/
+def isMipmapped (filter : Enumerant) : Bool := !(filter = "NEAREST" ∨ filter = "LINEAR")
 
 /-- A texture object [3.8.1/1, 12, 13; 3.8.14/1]. -/
 structure Texture where
@@ -114,7 +117,8 @@ def isCubeComplete (t : Texture) : Bool :=
     let own := t.image face t.baseLevel
     own.size = first.size && own.format.effective = first.format.effective
 
-def isMipmapped (filter : Enumerant) : Bool := !(filter = "NEAREST" ∨ filter = "LINEAR")
+/-- The format of the first array, which all have that are used. -/
+def format (t : Texture) : Internal := (t.image 0 t.baseLevel).format
 
 /-- Whether a texture can be used with the parameters of a sampler, which are its own if there is none [3.8.13/12 to 17; 3.8.13.1/1 to 5; 3.8.13.2/1]. -/
 def isComplete (t : Texture) (s : Parameters) : Bool :=

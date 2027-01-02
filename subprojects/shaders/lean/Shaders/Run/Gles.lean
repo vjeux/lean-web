@@ -67,9 +67,12 @@ private def one (r : Ran) (j : Json) : Except String (Except Json Ran) := do
   | .error why => return .error (if why.startsWith "unsupported: " then Protocol.unsupported (why.drop 13).toString else .obj [("error", .str why)])
   | .ok (state, answers) =>
     let isNames := givesNames name
-    -- Of two flags it is open which one comes first [2.5/12].
-    let isOpen : Bool := isNames ∨ name = "GetError" ∧ r.state.errors.length > 1
-    return .ok { state, out := r.out ++ answers.map fun v => (said v, isOpen), made := if isNames then r.made ++ answers.filterMap fun | .int n => some n.toNat | _ => none else r.made }
+    -- What is bound can be one of the names that were given.
+    let isOfName (v : Value) : Bool := match v with
+      | .int n => name.startsWith "GetInteger" && n.toNat ∈ r.made && arguments.head?.any fun | .enum e => (e.splitOn "BINDING").length > 1 | _ => false
+      | _ => false
+    let isOpen (v : Value) : Bool := isNames ∨ name = "GetError" ∧ r.state.hasOpenError ∨ isOfName v
+    return .ok { state, out := r.out ++ answers.map fun v => (said v, isOpen v), made := if isNames then r.made ++ answers.filterMap fun | .int n => some n.toNat | _ => none else r.made }
 
 /-- Run calls one after another. -/
 def ran (own : Implementation) (calls : List Json) : Except String (Except Json Ran) := go calls { state := { own } }

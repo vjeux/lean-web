@@ -1,5 +1,1308 @@
 # What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
 # (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+OpenGL_ES_3.0,_2.1/1 reader
+OpenGL_ES_3.0,_2.1/2 reader
+OpenGL_ES_3.0,_2.1/3 reader
+OpenGL_ES_3.0,_2.1/5 reader
+OpenGL_ES_3.0,_2.1/6 Shaders.Gles.State
+OpenGL_ES_3.0,_2.1/7 Shaders.Gles.State
+OpenGL_ES_3.0,_2.1/8 reader
+OpenGL_ES_3.0,_2.1/9 reader
+OpenGL_ES_3.0,_2.1/10 reader
+OpenGL_ES_3.0,_2.1/13 Shaders.Gles.State
+OpenGL_ES_3.0,_2.1/15 Shaders.Gles.State
+OpenGL_ES_3.0,_2.1/16 Shaders.Gles.State
+OpenGL_ES_3.0,_2.1/17 Shaders.Gles.State
+OpenGL_ES_3.0,_2.1/18 Shaders.Gles.State
+OpenGL_ES_3.0,_2.1/19 Shaders.Gles.State
+OpenGL_ES_3.0,_2.1/20 reader
+OpenGL_ES_3.0,_2.1/21 reader
+OpenGL_ES_3.0,_2.1/22 reader
+OpenGL_ES_3.0,_2.1/23 reader
+OpenGL_ES_3.0,_2.1/24 reader
+OpenGL_ES_3.0,_2.1/25 reader
+OpenGL_ES_3.0,_2.1/26 reader
+OpenGL_ES_3.0,_2.1/27 reader
+OpenGL_ES_3.0,_2.1/28 Shaders.Gles.State
+OpenGL_ES_3.0,_2.1/29 reader
+OpenGL_ES_3.0,_2.1/30 reader
+OpenGL_ES_3.0,_2.1/31 reader
+OpenGL_ES_3.0,_2.1/32 reader
+OpenGL_ES_3.0,_2.1/33 reader
+OpenGL_ES_3.0,_2.1/34 reader
+OpenGL_ES_3.0,_2.1/35 reader
+OpenGL_ES_3.0,_2.1/36 reader
+OpenGL_ES_3.0,_2.1/37 reader
+OpenGL_ES_3.0,_2.1/38 reader
+OpenGL_ES_3.0,_2.1/39 reader
+OpenGL_ES_3.0,_2.1/40 reader
+OpenGL_ES_3.0,_2.1/41 reader
+OpenGL_ES_3.0,_2.1/42 reader
+OpenGL_ES_3.0,_2.1/43 reader
+OpenGL_ES_3.0,_2.1/44 reader
+OpenGL_ES_3.0,_2.1/45 reader
+OpenGL_ES_3.0,_2.1/46 reader
+OpenGL_ES_3.0,_2.1/47 Shaders.Gles.Enumerant
+OpenGL_ES_3.0,_2.1/48 Shaders.Gles.Enumerant
+OpenGL_ES_3.0,_2.1.1/1 Shaders.Gles.inexact
+OpenGL_ES_3.0,_2.1.1/2 Shaders.Gles.inexact
+OpenGL_ES_3.0,_2.1.1/3 Shaders.Gles.inexact
+OpenGL_ES_3.0,_2.1.1/4 Shaders.Gles.inexact
+OpenGL_ES_3.0,_2.1.1/5 Shaders.Gles.Implementation
+OpenGL_ES_3.0,_2.1.1/6 reader
+OpenGL_ES_3.0,_2.1.1/7 reader
+OpenGL_ES_3.0,_2.1.1/8 reader
+OpenGL_ES_3.0,_2.1.1/9 reader
+OpenGL_ES_3.0,_2.1.1/10 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.1/11 Shaders.Gles.Component.read
+OpenGL_ES_3.0,_2.1.1/12 reader
+OpenGL_ES_3.0,_2.1.1/13 Shaders.Gles.Component.read
+OpenGL_ES_3.0,_2.1.1/14 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.1/15 reader
+OpenGL_ES_3.0,_2.1.1/16 reader
+OpenGL_ES_3.0,_2.1.2/1 Shaders.Gles.floatFormat
+OpenGL_ES_3.0,_2.1.2/2 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.2/3 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.2/4 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.2/5 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.2/6 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.2/7 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.2/8 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.2/9 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.2/10 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.2/11 Shaders.Gles.Component.read
+OpenGL_ES_3.0,_2.1.2/12 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.3/1 Shaders.Gles.floatFormat
+OpenGL_ES_3.0,_2.1.3/2 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.3/3 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.3/4 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.3/5 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.3/6 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.3/7 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.3/8 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.3/9 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.3/10 Shaders.Gles.toFloat
+OpenGL_ES_3.0,_2.1.3/11 Shaders.Gles.toFloat
+OpenGL_ES_3.0,_2.1.3/12 Shaders.Gles.toFloat
+OpenGL_ES_3.0,_2.1.3/13 Shaders.Gles.toFloat
+OpenGL_ES_3.0,_2.1.3/14 Shaders.Gles.toFloat
+OpenGL_ES_3.0,_2.1.3/15 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.3/16 Shaders.Gles.Component.read
+OpenGL_ES_3.0,_2.1.3/17 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.4/1 Shaders.Gles.floatFormat
+OpenGL_ES_3.0,_2.1.4/2 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.4/3 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.4/4 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.4/5 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.4/6 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.4/7 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.4/8 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.4/9 Shaders.Gles.toFloat
+OpenGL_ES_3.0,_2.1.4/10 Shaders.Gles.toFloat
+OpenGL_ES_3.0,_2.1.4/11 Shaders.Gles.toFloat
+OpenGL_ES_3.0,_2.1.4/12 Shaders.Gles.toFloat
+OpenGL_ES_3.0,_2.1.4/13 Shaders.Gles.toFloat
+OpenGL_ES_3.0,_2.1.4/14 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.4/15 Shaders.Gles.Component.read
+OpenGL_ES_3.0,_2.1.4/16 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6/1 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6/2 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6/3 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6/4 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6/5 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6/6 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6/7 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6/8 Shaders.Gles.Number.ofBits, Shaders.Gles.ofTwos
+OpenGL_ES_3.0,_2.1.6/9 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6.1/1 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6.1/2 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6.1/3 Shaders.Gles.Component.read, Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6.1/4 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6.1/5 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6.1/6 Shaders.Gles.Component.read, Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6.1/7 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6.1/8 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6.1/9 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6.1/10 Shaders.Gles.Number.ofBits
+OpenGL_ES_3.0,_2.1.6.2/1 Shaders.Gles.toNormalized
+OpenGL_ES_3.0,_2.1.6.2/2 Shaders.Gles.toNormalized
+OpenGL_ES_3.0,_2.1.6.2/3 reader
+OpenGL_ES_3.0,_2.1.6.2/4 reader
+OpenGL_ES_3.0,_2.1.6.2/5 Shaders.Gles.Component.read, Shaders.Gles.toNormalized
+OpenGL_ES_3.0,_2.1.6.2/6 Shaders.Gles.toNormalized
+OpenGL_ES_3.0,_2.1.6.2/7 Shaders.Gles.toNormalized
+OpenGL_ES_3.0,_2.1.6.2/8 Shaders.Gles.Component.read, Shaders.Gles.toNormalized
+OpenGL_ES_3.0,_2.1.6.2/9 Shaders.Gles.toNormalized
+OpenGL_ES_3.0,_2.3.1/1 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_2.3.1/2 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_2.3.1/3 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_2.3.1/4 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_2.3.1/5 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_2.3.1/6 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_2.3.1/7 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_2.3.1/8 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_2.3.1/9 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_2.3.1/10 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_2.3.1/11 reader
+OpenGL_ES_3.0,_2.3.1/12 reader
+OpenGL_ES_3.0,_2.3.1/13 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_2.5/1 reader
+OpenGL_ES_3.0,_2.5/2 reader
+OpenGL_ES_3.0,_2.5/3 Shaders.Gles.run
+OpenGL_ES_3.0,_2.5/4 Shaders.Gles.run
+OpenGL_ES_3.0,_2.5/5 Shaders.Gles.run
+OpenGL_ES_3.0,_2.5/6 Shaders.Gles.run
+OpenGL_ES_3.0,_2.5/7 Shaders.Gles.State, Shaders.Gles.call
+OpenGL_ES_3.0,_2.5/8 Shaders.Gles.State, Shaders.Gles.State.hasOpenError, Shaders.Gles.call
+OpenGL_ES_3.0,_2.5/9 Shaders.Gles.run
+OpenGL_ES_3.0,_2.5/10 Shaders.Gles.run
+OpenGL_ES_3.0,_2.5/11 Shaders.Gles.State, Shaders.Gles.State.hasOpenError
+OpenGL_ES_3.0,_2.5/12 Shaders.Gles.State.hasOpenError, Shaders.Gles.run
+OpenGL_ES_3.0,_2.5/13 Shaders.Gles.State.hasOpenError, Shaders.Gles.run
+OpenGL_ES_3.0,_2.5/14 Shaders.Gles.State
+OpenGL_ES_3.0,_2.5/15 Shaders.Gles.State
+OpenGL_ES_3.0,_2.5/16 Shaders.Gles.Command, Shaders.Gles.call
+OpenGL_ES_3.0,_2.5/17 Shaders.Gles.Command, Shaders.Gles.call
+OpenGL_ES_3.0,_2.5/18 Shaders.Gles.Command, Shaders.Gles.call
+OpenGL_ES_3.0,_2.5/19 Shaders.Gles.Command, Shaders.Gles.call
+OpenGL_ES_3.0,_2.5/20 Shaders.Gles.Command, Shaders.Gles.call
+OpenGL_ES_3.0,_2.5/21 Shaders.Gles.Command, Shaders.Gles.call
+OpenGL_ES_3.0,_2.5/22 Shaders.Gles.Command
+OpenGL_ES_3.0,_2.5/23 Shaders.Gles.Command
+OpenGL_ES_3.0,_2.5/24 reader
+OpenGL_ES_3.0,_2.5/25 reader
+OpenGL_ES_3.0,_2.5/26 Shaders.Gles.call
+OpenGL_ES_3.0,_2.5/27 Shaders.Gles.call
+OpenGL_ES_3.0,_2.5/28 Shaders.Gles.call
+OpenGL_ES_3.0,_2.5/29 Shaders.Gles.call
+OpenGL_ES_3.0,_2.5/30 reader
+OpenGL_ES_3.0,_2.5/31 Shaders.Gles.call
+OpenGL_ES_3.0,_2.10/1 reader
+OpenGL_ES_3.0,_2.10/2 reader
+OpenGL_ES_3.0,_2.10/3 reader
+OpenGL_ES_3.0,_2.10/4 Shaders.Gles.State
+OpenGL_ES_3.0,_2.10/5 head
+OpenGL_ES_3.0,_2.10/7 Shaders.Gles.unused
+OpenGL_ES_3.0,_2.10/8 Shaders.Gles.State
+OpenGL_ES_3.0,_2.10/9 Shaders.Gles.deleteBuffers
+OpenGL_ES_3.0,_2.10/11 Shaders.Gles.deleteBuffers
+OpenGL_ES_3.0,_2.10/12 Shaders.Gles.deleteBuffers
+OpenGL_ES_3.0,_2.10/13 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10/14 Shaders.Gles.deleteBuffers
+OpenGL_ES_3.0,_2.10/15 Shaders.Gles.deleteBuffers
+OpenGL_ES_3.0,_2.10.1/1 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.1/2 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.1/3 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.1/4 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.1/5 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.1/6 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.1/7 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.1/8 Shaders.Gles.Buffer, Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.1/9 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.1/10 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.1/11 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.1/12 Shaders.Gles.boundBuffer
+OpenGL_ES_3.0,_2.10.1/13 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.1/14 Shaders.Gles.deleteBuffers
+OpenGL_ES_3.0,_2.10.1/15 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.1/16 Shaders.Gles.State
+OpenGL_ES_3.0,_2.10.1/17 Shaders.Gles.boundBuffer
+OpenGL_ES_3.0,_2.10.1/18 Shaders.Gles.Buffer
+OpenGL_ES_3.0,_2.10.1/19 Shaders.Gles.Buffer
+OpenGL_ES_3.0,_2.10.1/20 Shaders.Gles.Buffer
+OpenGL_ES_3.0,_2.10.1/21 Shaders.Gles.Buffer
+OpenGL_ES_3.0,_2.10.1/22 Shaders.Gles.Buffer
+OpenGL_ES_3.0,_2.10.1.1/1 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/2 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/3 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/4 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/5 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/6 Shaders.Gles.State, Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/7 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/8 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/9 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/10 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/11 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/12 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/13 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/14 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/15 Shaders.Gles.bindIndexed
+OpenGL_ES_3.0,_2.10.1.1/17 reader
+OpenGL_ES_3.0,_2.10.2/1 Shaders.Gles.bufferData
+OpenGL_ES_3.0,_2.10.2/2 Shaders.Gles.bufferData
+OpenGL_ES_3.0,_2.10.2/3 Shaders.Gles.bufferData
+OpenGL_ES_3.0,_2.10.2/4 Shaders.Gles.bufferData
+OpenGL_ES_3.0,_2.10.2/5 Shaders.Gles.bufferData
+OpenGL_ES_3.0,_2.10.2/6 Shaders.Gles.bufferData
+OpenGL_ES_3.0,_2.10.2/7 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/8 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/9 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/10 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/11 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/12 Shaders.Gles.bufferData
+OpenGL_ES_3.0,_2.10.2/13 Shaders.Gles.bufferData
+OpenGL_ES_3.0,_2.10.2/14 Shaders.Gles.bufferData
+OpenGL_ES_3.0,_2.10.2/15 Shaders.Gles.bufferData
+OpenGL_ES_3.0,_2.10.2/16 Shaders.Gles.bufferData
+OpenGL_ES_3.0,_2.10.2/17 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/18 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/19 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/20 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/21 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/22 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/23 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/24 Shaders.Gles.usages
+OpenGL_ES_3.0,_2.10.2/25 Shaders.Gles.bufferData
+OpenGL_ES_3.0,_2.10.2/26 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.2/27 out it asks something of authors, and nothing of who reads what they make
+OpenGL_ES_3.0,_2.10.2/28 reader
+OpenGL_ES_3.0,_2.10.2/29 Shaders.Gles.bufferSubData
+OpenGL_ES_3.0,_2.10.2/30 Shaders.Gles.bufferSubData
+OpenGL_ES_3.0,_2.10.2/31 Shaders.Gles.bufferSubData
+OpenGL_ES_3.0,_2.10.2/32 Shaders.Gles.bufferSubData
+OpenGL_ES_3.0,_2.10.2/33 Shaders.Gles.bufferSubData
+OpenGL_ES_3.0,_2.10.2/34 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/1 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/2 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/3 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/4 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/5 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/6 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/7 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/8 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/9 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/10 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/11 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/12 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/13 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/14 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/15 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/16 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/17 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/18 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/19 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/20 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/21 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/22 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/23 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/24 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/25 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/26 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/27 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/28 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/29 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/30 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/31 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/32 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/33 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/34 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/35 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/36 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/37 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/38 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/39 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/40 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/41 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/42 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/43 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/44 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/45 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/46 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/47 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/48 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/49 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/50 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/51 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/52 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/53 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/54 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/55 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/56 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3/57 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.1/1 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.1/2 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.1/3 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.1/4 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.1/5 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.1/6 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.1/7 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.1/8 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.1/9 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.1/10 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.2/1 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.2/2 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.3.2/3 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.4/1 Shaders.Gles.source
+OpenGL_ES_3.0,_2.10.4/2 reader
+OpenGL_ES_3.0,_2.10.5/1 Shaders.Gles.copyBufferSubData
+OpenGL_ES_3.0,_2.10.5/2 Shaders.Gles.copyBufferSubData
+OpenGL_ES_3.0,_2.10.5/3 Shaders.Gles.copyBufferSubData
+OpenGL_ES_3.0,_2.10.5/4 Shaders.Gles.copyBufferSubData
+OpenGL_ES_3.0,_2.10.5/5 Shaders.Gles.copyBufferSubData
+OpenGL_ES_3.0,_2.10.5/6 Shaders.Gles.copyBufferSubData
+OpenGL_ES_3.0,_2.10.5/7 Shaders.Gles.boundBuffer, Shaders.Gles.copyBufferSubData
+OpenGL_ES_3.0,_2.10.5/8 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_2.10.7/3 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.7/4 Shaders.Gles.bindBuffer
+OpenGL_ES_3.0,_2.10.7/6 reader
+OpenGL_ES_3.0,_2.10.8/1 Shaders.Gles.State
+OpenGL_ES_3.0,_2.10.8/2 Shaders.Gles.State
+OpenGL_ES_3.0,_2.10.8/4 Shaders.Gles.State
+OpenGL_ES_3.0,_2.10.8/5 Shaders.Gles.Buffer
+OpenGL_ES_3.0,_2.12.9.1/1 reader
+OpenGL_ES_3.0,_2.12.9.1/2 reader
+OpenGL_ES_3.0,_2.12.9.2/1 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/2 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/3 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/4 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/5 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/6 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/7 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/8 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/9 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/10 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/11 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/12 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/13 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/14 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/15 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.2/16 Shaders.Glsl.fetched
+OpenGL_ES_3.0,_2.12.9.3/1 Shaders.Glsl.sizes
+OpenGL_ES_3.0,_2.12.9.3/2 Shaders.Glsl.sizes
+OpenGL_ES_3.0,_2.12.9.3/3 Shaders.Glsl.sizes
+OpenGL_ES_3.0,_2.12.9.3/4 Shaders.Glsl.sizes
+OpenGL_ES_3.0,_2.12.9.3/5 Shaders.Glsl.sizes
+OpenGL_ES_3.0,_2.12.9.4/1 Shaders.Glsl.lookup
+OpenGL_ES_3.0,_2.12.9.4/5 Shaders.Gles.baseColor
+OpenGL_ES_3.0,_2.12.9.4/6 Shaders.Glsl.lookup
+OpenGL_ES_3.0,_2.12.9.4/7 Shaders.Glsl.lookup
+OpenGL_ES_3.0,_2.12.9.4/8 Shaders.Glsl.Changes.none
+OpenGL_ES_3.0,_2.12.9.4/9 Shaders.Glsl.Changes.none
+OpenGL_ES_3.0,_2.12.9.4/10 Shaders.Glsl.lookup
+OpenGL_ES_3.0,_2.12.9.4/11 Shaders.Glsl.lookup
+OpenGL_ES_3.0,_2.12.9.4/12 Shaders.Glsl.Changes.none
+OpenGL_ES_3.0,_2.12.9.4/13 Shaders.Glsl.Changes.none
+OpenGL_ES_3.0,_2.12.9.4/14 Shaders.Gles.baseColor
+OpenGL_ES_3.0,_2.12.9.4/15 Shaders.Gles.baseColor
+OpenGL_ES_3.0,_2.12.9.4/16 Shaders.Glsl.Internal.fits
+OpenGL_ES_3.0,_2.12.9.4/17 Shaders.Glsl.Internal.fits
+OpenGL_ES_3.0,_2.12.9.4/18 Shaders.Glsl.Internal.fits
+OpenGL_ES_3.0,_2.12.9.4/19 Shaders.Glsl.Internal.fits
+OpenGL_ES_3.0,_2.12.9.4/20 Shaders.Glsl.Internal.fits
+OpenGL_ES_3.0,_2.12.9.4/21 Shaders.Gles.baseColor
+OpenGL_ES_3.0,_2.12.9.4/22 Shaders.Glsl.lookup
+OpenGL_ES_3.0,_3.7/1 reader
+OpenGL_ES_3.0,_3.7/2 reader
+OpenGL_ES_3.0,_3.7/5 reader
+OpenGL_ES_3.0,_3.7/6 reader
+OpenGL_ES_3.0,_3.7/7 reader
+OpenGL_ES_3.0,_3.7/8 Shaders.Gles.PixelStore
+OpenGL_ES_3.0,_3.7/9 Shaders.Gles.PixelStore
+OpenGL_ES_3.0,_3.7.1/1 Shaders.Gles.PixelStore
+OpenGL_ES_3.0,_3.7.1/2 Shaders.Gles.PixelStore
+OpenGL_ES_3.0,_3.7.1/3 Shaders.Gles.run
+OpenGL_ES_3.0,_3.7.1/4 Shaders.Gles.run
+OpenGL_ES_3.0,_3.7.1/5 Shaders.Gles.PixelStore, Shaders.Gles.run
+OpenGL_ES_3.0,_3.7.1/6 Shaders.Gles.run
+OpenGL_ES_3.0,_3.7.1/7 Shaders.Gles.source
+OpenGL_ES_3.0,_3.7.1/8 Shaders.Gles.Gen.bufferTargets
+OpenGL_ES_3.0,_3.7.1/9 Shaders.Gles.source
+OpenGL_ES_3.0,_3.7.1/10 Shaders.Gles.source
+OpenGL_ES_3.0,_3.7.1/11 reader
+OpenGL_ES_3.0,_3.7.1/12 reader
+OpenGL_ES_3.0,_3.7.1/13 reader
+OpenGL_ES_3.0,_3.7.1/14 reader
+OpenGL_ES_3.0,_3.7.1/15 reader
+OpenGL_ES_3.0,_3.7.1/16 reader
+OpenGL_ES_3.0,_3.7.1/17 reader
+OpenGL_ES_3.0,_3.7.1/18 reader
+OpenGL_ES_3.0,_3.7.1/19 reader
+OpenGL_ES_3.0,_3.7.1/20 reader
+OpenGL_ES_3.0,_3.7.1/21 reader
+OpenGL_ES_3.0,_3.7.1/22 reader
+OpenGL_ES_3.0,_3.7.1/23 reader
+OpenGL_ES_3.0,_3.7.1/24 reader
+OpenGL_ES_3.0,_3.7.2/1 Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2/2 Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2/3 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/4 reader
+OpenGL_ES_3.0,_3.7.2/5 Shaders.Gles.bytesOfType
+OpenGL_ES_3.0,_3.7.2/6 Shaders.Gles.bytesOfType
+OpenGL_ES_3.0,_3.7.2/7 Shaders.Gles.bytesOfType
+OpenGL_ES_3.0,_3.7.2/8 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/9 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/10 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/11 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/12 head
+OpenGL_ES_3.0,_3.7.2/13 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/14 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/15 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/16 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/17 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/18 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/19 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/20 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/21 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/22 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/23 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/24 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/25 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/26 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2/27 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2.1/1 Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.1/2 Shaders.Gles.PixelType, Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.1/3 Shaders.Gles.PixelType, Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.1/4 Shaders.Gles.source
+OpenGL_ES_3.0,_3.7.2.1/5 Shaders.Gles.source
+OpenGL_ES_3.0,_3.7.2.1/6 Shaders.Gles.source
+OpenGL_ES_3.0,_3.7.2.1/7 head
+OpenGL_ES_3.0,_3.7.2.1/8 Shaders.Gles.bytesOfType
+OpenGL_ES_3.0,_3.7.2.1/9 reader
+OpenGL_ES_3.0,_3.7.2.1/10 reader
+OpenGL_ES_3.0,_3.7.2.1/11 reader
+OpenGL_ES_3.0,_3.7.2.1/12 head
+OpenGL_ES_3.0,_3.7.2.1/13 Shaders.Gles.PixelType
+OpenGL_ES_3.0,_3.7.2.1/14 reader
+OpenGL_ES_3.0,_3.7.2.1/15 reader
+OpenGL_ES_3.0,_3.7.2.1/16 reader
+OpenGL_ES_3.0,_3.7.2.1/17 Shaders.Gles.kindOf
+OpenGL_ES_3.0,_3.7.2.1/18 Shaders.Gles.Bytes.number?
+OpenGL_ES_3.0,_3.7.2.1/19 Shaders.Gles.groups, Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/20 Shaders.Gles.groups, Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/21 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/22 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/23 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/24 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/25 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/26 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/27 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/28 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/29 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/30 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/31 Shaders.Gles.groups, Shaders.Gles.lying
+OpenGL_ES_3.0,_3.7.2.1/32 reader
+OpenGL_ES_3.0,_3.7.2.2/1 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/2 Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/3 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2.2/4 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2.2/5 reader
+OpenGL_ES_3.0,_3.7.2.2/6 reader
+OpenGL_ES_3.0,_3.7.2.2/7 reader
+OpenGL_ES_3.0,_3.7.2.2/8 reader
+OpenGL_ES_3.0,_3.7.2.2/9 reader
+OpenGL_ES_3.0,_3.7.2.2/10 reader
+OpenGL_ES_3.0,_3.7.2.2/11 reader
+OpenGL_ES_3.0,_3.7.2.2/12 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2.2/13 Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.7.2.2/14 reader
+OpenGL_ES_3.0,_3.7.2.2/15 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/16 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/17 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/18 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/19 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/20 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/21 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/22 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/23 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/24 Shaders.Gles.Packing.fields
+OpenGL_ES_3.0,_3.7.2.2/25 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/26 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/27 Shaders.Gles.Packing.fields
+OpenGL_ES_3.0,_3.7.2.2/28 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/29 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/30 reader
+OpenGL_ES_3.0,_3.7.2.2/31 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/32 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/33 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/34 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/35 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/36 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/37 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/38 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/39 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/40 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/41 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/42 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/43 Shaders.Gles.Packing
+OpenGL_ES_3.0,_3.7.2.2/44 Shaders.Gles.Packing, Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/45 Shaders.Gles.Packing, Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/46 Shaders.Gles.Packing, Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/47 Shaders.Gles.Packing, Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/48 Shaders.Gles.Packing, Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/49 Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/50 Shaders.Gles.Packing.fields
+OpenGL_ES_3.0,_3.7.2.2/51 Shaders.Gles.Packing.fields
+OpenGL_ES_3.0,_3.7.2.2/52 reader
+OpenGL_ES_3.0,_3.7.2.2/53 Shaders.Gles.Packing.fields
+OpenGL_ES_3.0,_3.7.2.2/54 Shaders.Gles.PixelType
+OpenGL_ES_3.0,_3.7.2.2/55 Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/56 Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/57 Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/58 Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/59 Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/60 Shaders.Gles.group
+OpenGL_ES_3.0,_3.7.2.2/61 Shaders.Gles.group, Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.7.2.2/62 Shaders.Gles.group, Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.7.2.2/63 Shaders.Gles.group, Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.7.2.2/64 Shaders.Gles.group, Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.7.2.2/65 Shaders.Gles.group, Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.7.2.2/66 Shaders.Gles.group, Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.7.2.2/67 Shaders.Gles.group, Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.7.2.2/68 Shaders.Gles.group, Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.7.2.2/69 Shaders.Gles.group, Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.7.2.3/1 Shaders.Gles.kindOf
+OpenGL_ES_3.0,_3.7.2.3/2 Shaders.Gles.kindOf
+OpenGL_ES_3.0,_3.7.2.3/3 Shaders.Gles.kindOf
+OpenGL_ES_3.0,_3.7.2.3/4 Shaders.Gles.kindOf
+OpenGL_ES_3.0,_3.7.2.3/5 Shaders.Gles.kindOf
+OpenGL_ES_3.0,_3.7.2.3/6 Shaders.Gles.kindOf
+OpenGL_ES_3.0,_3.7.2.4/1 Shaders.Gles.Group.toRGBA
+OpenGL_ES_3.0,_3.7.2.4/2 Shaders.Gles.Group.toRGBA
+OpenGL_ES_3.0,_3.7.2.4/3 Shaders.Gles.Group.toRGBA
+OpenGL_ES_3.0,_3.7.2.5/1 Shaders.Gles.Group.toRGBA
+OpenGL_ES_3.0,_3.7.2.5/2 Shaders.Gles.Group.toRGBA
+OpenGL_ES_3.0,_3.7.2.5/3 Shaders.Gles.Group.toRGBA
+OpenGL_ES_3.0,_3.8/1 reader
+OpenGL_ES_3.0,_3.8/2 reader
+OpenGL_ES_3.0,_3.8/3 reader
+OpenGL_ES_3.0,_3.8/4 Shaders.Gles.Internal
+OpenGL_ES_3.0,_3.8/5 Shaders.Gles.Internal
+OpenGL_ES_3.0,_3.8/6 Shaders.Gles.Internal
+OpenGL_ES_3.0,_3.8/7 Shaders.Glsl.Internal.fits
+OpenGL_ES_3.0,_3.8/8 Shaders.Gles.Image
+OpenGL_ES_3.0,_3.8/9 Shaders.Gles.Image
+OpenGL_ES_3.0,_3.8/10 Shaders.Gles.Image
+OpenGL_ES_3.0,_3.8/11 Shaders.Gles.textureTargets
+OpenGL_ES_3.0,_3.8/12 Shaders.Glsl.lookup
+OpenGL_ES_3.0,_3.8/13 Shaders.Gles.State
+OpenGL_ES_3.0,_3.8/14 reader
+OpenGL_ES_3.0,_3.8/15 reader
+OpenGL_ES_3.0,_3.8/16 reader
+OpenGL_ES_3.0,_3.8/17 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8/19 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8/20 Shaders.Gles.Unit', Shaders.Gles.run
+OpenGL_ES_3.0,_3.8/21 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8/22 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8/23 Shaders.Gles.run, Shaders.Gles.unitOf
+OpenGL_ES_3.0,_3.8/24 Shaders.Gles.run, Shaders.Gles.unitOf
+OpenGL_ES_3.0,_3.8/25 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8/26 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.1/1 Shaders.Gles.Texture
+OpenGL_ES_3.0,_3.8.1/2 Shaders.Gles.State
+OpenGL_ES_3.0,_3.8.1/3 Shaders.Gles.State, Shaders.Gles.Unit', Shaders.Gles.textureTargets
+OpenGL_ES_3.0,_3.8.1/4 Shaders.Gles.bindTexture, Shaders.Gles.textureTargets
+OpenGL_ES_3.0,_3.8.1/5 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.1/6 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.1/7 Shaders.Gles.run, Shaders.Gles.unused
+OpenGL_ES_3.0,_3.8.1/8 Shaders.Gles.State, Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.1/9 Shaders.Gles.bindTexture
+OpenGL_ES_3.0,_3.8.1/10 Shaders.Gles.bindTexture, Shaders.Gles.textureTargets
+OpenGL_ES_3.0,_3.8.1/11 Shaders.Gles.bindTexture, Shaders.Gles.textureTargets
+OpenGL_ES_3.0,_3.8.1/12 Shaders.Gles.Texture, Shaders.Gles.bindTexture
+OpenGL_ES_3.0,_3.8.1/13 Shaders.Gles.Texture, Shaders.Gles.bindTexture
+OpenGL_ES_3.0,_3.8.1/14 Shaders.Gles.bindTexture
+OpenGL_ES_3.0,_3.8.1/15 Shaders.Gles.bindTexture
+OpenGL_ES_3.0,_3.8.1/16 Shaders.Gles.bindTexture
+OpenGL_ES_3.0,_3.8.1/17 Shaders.Gles.bindTexture
+OpenGL_ES_3.0,_3.8.1/18 Shaders.Gles.bindTexture
+OpenGL_ES_3.0,_3.8.1/19 Shaders.Gles.deleteTextures
+OpenGL_ES_3.0,_3.8.1/20 Shaders.Gles.deleteTextures
+OpenGL_ES_3.0,_3.8.1/21 Shaders.Gles.deleteTextures
+OpenGL_ES_3.0,_3.8.1/22 Shaders.Gles.deleteTextures
+OpenGL_ES_3.0,_3.8.1/23 Shaders.Gles.deleteTextures
+OpenGL_ES_3.0,_3.8.1/25 reader
+OpenGL_ES_3.0,_3.8.1/26 Shaders.Gles.deleteTextures
+OpenGL_ES_3.0,_3.8.1/27 Shaders.Gles.deleteTextures
+OpenGL_ES_3.0,_3.8.1/28 Shaders.Gles.State, Shaders.Gles.bindTexture
+OpenGL_ES_3.0,_3.8.1/29 Shaders.Gles.bindTexture
+OpenGL_ES_3.0,_3.8.1/30 Shaders.Gles.bindTexture
+OpenGL_ES_3.0,_3.8.1/31 Shaders.Gles.bindTexture
+OpenGL_ES_3.0,_3.8.1/32 Shaders.Gles.deleteTextures
+OpenGL_ES_3.0,_3.8.2/1 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/2 Shaders.Gles.Parameters.ofSampler
+OpenGL_ES_3.0,_3.8.2/3 Shaders.Gles.Parameters.ofSampler
+OpenGL_ES_3.0,_3.8.2/4 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/5 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/6 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/7 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/8 Shaders.Gles.run, Shaders.Gles.unused
+OpenGL_ES_3.0,_3.8.2/9 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/10 Shaders.Gles.State, Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/11 Shaders.Gles.Parameters.ofSampler, Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/12 Shaders.Run.Gles.texture
+OpenGL_ES_3.0,_3.8.2/13 Shaders.Run.Gles.texture
+OpenGL_ES_3.0,_3.8.2/14 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/15 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/16 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/17 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/18 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/19 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/20 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/21 Shaders.Gles.variable?
+OpenGL_ES_3.0,_3.8.2/22 Shaders.Run.Gles.texture
+OpenGL_ES_3.0,_3.8.2/23 Shaders.Gles.Parameters.ofSampler
+OpenGL_ES_3.0,_3.8.2/24 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.2/25 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.2/26 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.2/27 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.2/28 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.2/29 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.2/30 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/31 Shaders.Gles.Parameters.ofSampler, Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/32 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.2/33 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/34 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.2/35 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/36 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/37 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.2/38 Shaders.Gles.deleteSamplers
+OpenGL_ES_3.0,_3.8.2/39 Shaders.Gles.deleteSamplers
+OpenGL_ES_3.0,_3.8.2/40 Shaders.Gles.deleteSamplers
+OpenGL_ES_3.0,_3.8.2/41 Shaders.Gles.deleteSamplers
+OpenGL_ES_3.0,_3.8.2/42 Shaders.Gles.deleteSamplers
+OpenGL_ES_3.0,_3.8.2/43 Shaders.Gles.deleteSamplers
+OpenGL_ES_3.0,_3.8.2/44 Shaders.Gles.deleteSamplers
+OpenGL_ES_3.0,_3.8.3/1 head
+OpenGL_ES_3.0,_3.8.3/2 head
+OpenGL_ES_3.0,_3.8.3/3 Shaders.Gles.faceOf, Shaders.Gles.source, Shaders.Gles.texImage
+OpenGL_ES_3.0,_3.8.3/4 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.8.3/5 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.8.3/6 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.8.3/7 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.8.3/8 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.8.3/9 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.8.3/10 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.8.3/11 Shaders.Gles.lying
+OpenGL_ES_3.0,_3.8.3/12 Shaders.Gles.Component.store, Shaders.Gles.Internal.store
+OpenGL_ES_3.0,_3.8.3/13 Shaders.Gles.Component.store
+OpenGL_ES_3.0,_3.8.3/14 Shaders.Gles.Component.store
+OpenGL_ES_3.0,_3.8.3/15 Shaders.Gles.Internal.store
+OpenGL_ES_3.0,_3.8.3/16 Shaders.Gles.Component.store
+OpenGL_ES_3.0,_3.8.3/17 Shaders.Gles.componentsOf
+OpenGL_ES_3.0,_3.8.3/18 Shaders.Gles.componentsOf
+OpenGL_ES_3.0,_3.8.3/19 Shaders.Gles.componentsOf
+OpenGL_ES_3.0,_3.8.3/20 Shaders.Gles.Internal.store, Shaders.Gles.componentsOf
+OpenGL_ES_3.0,_3.8.3/21 Shaders.Gles.Internal.store, Shaders.Gles.componentsOf
+OpenGL_ES_3.0,_3.8.3/22 Shaders.Gles.Internal.store, Shaders.Gles.componentsOf
+OpenGL_ES_3.0,_3.8.3/23 Shaders.Gles.checkedImage, Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.8.3/24 Shaders.Gles.checkedImage
+OpenGL_ES_3.0,_3.8.3/25 Shaders.Gles.checkedImage
+OpenGL_ES_3.0,_3.8.3/26 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3/27 Shaders.Gles.Allocation, Shaders.Gles.Internal.unsized
+OpenGL_ES_3.0,_3.8.3/28 Shaders.Gles.Internal, Shaders.Gles.Internal.sized, Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.8.3/29 Shaders.Gles.Internal, Shaders.Gles.Internal.unsized, Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.8.3/30 Shaders.Gles.Internal, Shaders.Gles.Internal.unsized
+OpenGL_ES_3.0,_3.8.3/31 Shaders.Gles.Internal, Shaders.Gles.Internal.unsized
+OpenGL_ES_3.0,_3.8.3/32 Shaders.Gles.Internal, Shaders.Gles.Internal.unsized
+OpenGL_ES_3.0,_3.8.3/33 Shaders.Gles.Internal.unsized, Shaders.Gles.internalOf
+OpenGL_ES_3.0,_3.8.3/34 Shaders.Gles.Internal.unsized
+OpenGL_ES_3.0,_3.8.3/35 Shaders.Gles.Internal.unsized
+OpenGL_ES_3.0,_3.8.3/36 Shaders.Gles.Internal.unsized
+OpenGL_ES_3.0,_3.8.3/37 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/1 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/2 Shaders.Gles.Allocation, Shaders.Gles.Component, Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/3 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/4 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/5 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/6 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/7 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/8 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/9 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/10 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/11 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/12 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/13 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/14 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/15 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/16 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.1/17 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.2/1 Shaders.Gles.toFloat
+OpenGL_ES_3.0,_3.8.3.2/2 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/3 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/4 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/5 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/6 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/7 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/8 Shaders.Gles.sharedMost
+OpenGL_ES_3.0,_3.8.3.2/9 Shaders.Gles.mantissaBits
+OpenGL_ES_3.0,_3.8.3.2/10 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/11 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/12 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/13 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/14 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/15 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/16 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/17 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/18 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/19 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/20 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/21 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/22 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/23 Shaders.Gles.toShared
+OpenGL_ES_3.0,_3.8.3.2/24 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.2/25 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.2/26 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.2/27 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.2/28 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.2/29 Shaders.Gles.Internal.sized, Shaders.Gles.Kind
+OpenGL_ES_3.0,_3.8.3.2/30 Shaders.Gles.Allocation
+OpenGL_ES_3.0,_3.8.3.2/31 Shaders.Gles.Allocation
+OpenGL_ES_3.0,_3.8.3.2/32 Shaders.Gles.groups
+OpenGL_ES_3.0,_3.8.3.2/33 Shaders.Gles.Image, Shaders.Gles.groups
+OpenGL_ES_3.0,_3.8.3.2/34 Shaders.Gles.Image, Shaders.Gles.groups
+OpenGL_ES_3.0,_3.8.3.2/35 Shaders.Gles.Image, Shaders.Gles.Internal.store, Shaders.Gles.groups
+OpenGL_ES_3.0,_3.8.3.2/36 Shaders.Gles.Image, Shaders.Gles.groups
+OpenGL_ES_3.0,_3.8.3.2/37 Shaders.Gles.Image, Shaders.Gles.groups
+OpenGL_ES_3.0,_3.8.3.2/38 Shaders.Gles.Image, Shaders.Gles.groups
+OpenGL_ES_3.0,_3.8.3.2/39 Shaders.Gles.Image, Shaders.Gles.groups
+OpenGL_ES_3.0,_3.8.3.2/40 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.2/41 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.2/42 Shaders.Gles.Internal.sized
+OpenGL_ES_3.0,_3.8.3.2/43 Shaders.Gles.Internal.sized, Shaders.Gles.Kind
+OpenGL_ES_3.0,_3.8.3.2/44 Shaders.Gles.Image
+OpenGL_ES_3.0,_3.8.3.2/45 Shaders.Gles.Component.store
+OpenGL_ES_3.0,_3.8.3.2/46 Shaders.Gles.Component.store
+OpenGL_ES_3.0,_3.8.3.2/47 Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/48 Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/49 Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/50 Shaders.Gles.checkedImage, Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/51 Shaders.Gles.checkedImage, Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/52 Shaders.Gles.checkedImage
+OpenGL_ES_3.0,_3.8.3.2/53 Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/54 Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/55 Shaders.Gles.checkedImage, Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/56 Shaders.Gles.checkedImage, Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/57 Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/58 Shaders.Gles.source
+OpenGL_ES_3.0,_3.8.3.2/59 Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/60 Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/61 Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.3.2/62 Shaders.Gles.texImage
+OpenGL_ES_3.0,_3.8.3.2/63 Shaders.Gles.texImage
+OpenGL_ES_3.0,_3.8.3.2/64 Shaders.Gles.faceOf, Shaders.Gles.texImage
+OpenGL_ES_3.0,_3.8.3.2/65 Shaders.Gles.texImage
+OpenGL_ES_3.0,_3.8.3.2/66 Shaders.Gles.lying, Shaders.Gles.texImage
+OpenGL_ES_3.0,_3.8.3.2/67 Shaders.Gles.faceOf
+OpenGL_ES_3.0,_3.8.3.2/68 Shaders.Gles.faceOf
+OpenGL_ES_3.0,_3.8.3.2/69 Shaders.Gles.faceOf
+OpenGL_ES_3.0,_3.8.3.2/70 Shaders.Gles.faceOf
+OpenGL_ES_3.0,_3.8.3.2/71 Shaders.Gles.faceOf
+OpenGL_ES_3.0,_3.8.3.2/72 Shaders.Gles.checkedImage
+OpenGL_ES_3.0,_3.8.3.2/73 reader
+OpenGL_ES_3.0,_3.8.3.2/74 reader
+OpenGL_ES_3.0,_3.8.3.2/75 reader
+OpenGL_ES_3.0,_3.8.3.2/76 Shaders.Gles.checkedImage
+OpenGL_ES_3.0,_3.8.3.2/77 Shaders.Gles.Image, Shaders.Gles.source
+OpenGL_ES_3.0,_3.8.3.2/78 Shaders.Gles.Image
+OpenGL_ES_3.0,_3.8.3.2/79 Shaders.Gles.Image
+OpenGL_ES_3.0,_3.8.3.2/80 Shaders.Gles.Image
+OpenGL_ES_3.0,_3.8.3.2/81 Shaders.Gles.Image
+OpenGL_ES_3.0,_3.8.3.2/82 reader
+OpenGL_ES_3.0,_3.8.3.2/83 reader
+OpenGL_ES_3.0,_3.8.3.2/84 Shaders.Gles.Internal.unspecified, Shaders.Gles.source
+OpenGL_ES_3.0,_3.8.3.2/85 Shaders.Gles.source
+OpenGL_ES_3.0,_3.8.3.2/86 Shaders.Gles.checkedImage
+OpenGL_ES_3.0,_3.8.3.2/87 Shaders.Gles.source
+OpenGL_ES_3.0,_3.8.4/1 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/2 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/3 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/4 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/5 Shaders.Gles.parameterOf, Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/6 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/7 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/8 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/9 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/10 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/11 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/12 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/13 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/14 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/15 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/16 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/17 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/18 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/19 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/20 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/21 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/22 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/23 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/24 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/25 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/26 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/27 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/28 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/29 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/30 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/31 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/32 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/33 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/34 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/35 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/36 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/37 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/38 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/39 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/40 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/41 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/42 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/43 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/44 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/45 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/46 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/47 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/48 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/49 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/50 Shaders.Gles.checkedImage, Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/51 Shaders.Gles.texStorage
+OpenGL_ES_3.0,_3.8.4/52 Shaders.Gles.checkedImage
+OpenGL_ES_3.0,_3.8.4/53 Shaders.Gles.checkedImage
+OpenGL_ES_3.0,_3.8.4/54 Shaders.Gles.checkedImage
+OpenGL_ES_3.0,_3.8.4/55 Shaders.Gles.checkedImage
+OpenGL_ES_3.0,_3.8.4/56 Shaders.Gles.checkedImage
+OpenGL_ES_3.0,_3.8.5/1 reader
+OpenGL_ES_3.0,_3.8.5/2 head
+OpenGL_ES_3.0,_3.8.5/3 head
+OpenGL_ES_3.0,_3.8.5/41 head
+OpenGL_ES_3.0,_3.8.5/42 head
+OpenGL_ES_3.0,_3.8.5/43 head
+OpenGL_ES_3.0,_3.8.5/50 head
+OpenGL_ES_3.0,_3.8.5/51 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/52 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/53 Shaders.Gles.faceOf, Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/54 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/55 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/56 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/57 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/58 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/60 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/61 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/63 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/64 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/66 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/67 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/68 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/69 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/70 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/71 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/72 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/73 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/74 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/75 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/76 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/77 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/78 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/79 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/80 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/81 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/82 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/83 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/84 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5/85 Shaders.Gles.texSubImage
+OpenGL_ES_3.0,_3.8.5.1/2 reader
+OpenGL_ES_3.0,_3.8.6/1 Shaders.Gles.compressedTexImage
+OpenGL_ES_3.0,_3.8.6/2 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.6/3 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.6/4 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.6/5 Shaders.Gles.Internal.compressed
+OpenGL_ES_3.0,_3.8.6/6 Shaders.Gles.compressedTexImage
+OpenGL_ES_3.0,_3.8.6/7 Shaders.Gles.compressedTexImage
+OpenGL_ES_3.0,_3.8.6/8 Shaders.Gles.compressedTexImage
+OpenGL_ES_3.0,_3.8.6/9 Shaders.Gles.compressedTexImage
+OpenGL_ES_3.0,_3.8.6/10 Shaders.Gles.compressedTexImage, Shaders.Gles.decoded
+OpenGL_ES_3.0,_3.8.6/11 Shaders.Gles.decoded
+OpenGL_ES_3.0,_3.8.6/12 Shaders.Gles.decoded
+OpenGL_ES_3.0,_3.8.6/13 Shaders.Gles.compressedTexImage, Shaders.Gles.source
+OpenGL_ES_3.0,_3.8.6/14 Shaders.Gles.decoded
+OpenGL_ES_3.0,_3.8.6/15 Shaders.Gles.compressedTexImage
+OpenGL_ES_3.0,_3.8.6/16 reader
+OpenGL_ES_3.0,_3.8.6/17 Shaders.Gles.compressedTexImage
+OpenGL_ES_3.0,_3.8.6/18 Shaders.Gles.compressedTexImage
+OpenGL_ES_3.0,_3.8.6/19 Shaders.Gles.compressedTexImage
+OpenGL_ES_3.0,_3.8.6/20 Shaders.Gles.compressedTexImage
+OpenGL_ES_3.0,_3.8.6/21 Shaders.Gles.Internal.compressed
+OpenGL_ES_3.0,_3.8.6/22 Shaders.Gles.Internal.compressed
+OpenGL_ES_3.0,_3.8.6/23 Shaders.Gles.Internal.compressed
+OpenGL_ES_3.0,_3.8.6/24 Shaders.Gles.Internal.compressed
+OpenGL_ES_3.0,_3.8.6/25 Shaders.Gles.decoded
+OpenGL_ES_3.0,_3.8.6/26 Shaders.Gles.decoded
+OpenGL_ES_3.0,_3.8.6/27 Shaders.Gles.decoded
+OpenGL_ES_3.0,_3.8.6/28 Shaders.Gles.compressedTexImage
+OpenGL_ES_3.0,_3.8.6/29 Shaders.Gles.compressedTexImage
+OpenGL_ES_3.0,_3.8.6/30 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/31 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/32 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/33 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/34 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/35 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/36 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/37 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/38 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/39 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/40 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/41 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/42 Shaders.Gles.decoded
+OpenGL_ES_3.0,_3.8.6/43 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/44 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/45 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/46 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/47 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/48 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.6/49 Shaders.Gles.compressedTexSubImage
+OpenGL_ES_3.0,_3.8.7/1 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/2 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/3 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/4 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/5 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.7/6 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/7 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/8 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/9 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/10 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/11 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/12 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/13 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/14 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/15 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/16 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/17 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/18 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/19 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/20 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/21 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/22 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/23 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/24 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/25 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/26 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.7/27 reader
+OpenGL_ES_3.0,_3.8.7/28 Shaders.Gles.Texture.baseLevel
+OpenGL_ES_3.0,_3.8.7/29 Shaders.Gles.Texture.baseLevel
+OpenGL_ES_3.0,_3.8.7/30 Shaders.Gles.Texture.baseLevel
+OpenGL_ES_3.0,_3.8.7/31 reader
+OpenGL_ES_3.0,_3.8.7/32 Shaders.Gles.Texture.maxLevel
+OpenGL_ES_3.0,_3.8.7/33 Shaders.Gles.run
+OpenGL_ES_3.0,_3.8.7/34 Shaders.Gles.through
+OpenGL_ES_3.0,_3.8.7/35 Shaders.Gles.through
+OpenGL_ES_3.0,_3.8.7/36 Shaders.Gles.through
+OpenGL_ES_3.0,_3.8.8/1 Shaders.Gles.Texture.filtered
+OpenGL_ES_3.0,_3.8.9/1 Shaders.Gles.through
+OpenGL_ES_3.0,_3.8.9/2 Shaders.Gles.through
+OpenGL_ES_3.0,_3.8.9/3 Shaders.Gles.facesOf
+OpenGL_ES_3.0,_3.8.9/4 Shaders.Gles.facesOf
+OpenGL_ES_3.0,_3.8.9/5 Shaders.Gles.through
+OpenGL_ES_3.0,_3.8.9/6 Shaders.Gles.through
+OpenGL_ES_3.0,_3.8.9/7 Shaders.Gles.through
+OpenGL_ES_3.0,_3.8.9/8 Shaders.Gles.through
+OpenGL_ES_3.0,_3.8.9.1/1 Shaders.Gles.across, Shaders.Gles.filterCube
+OpenGL_ES_3.0,_3.8.9.1/2 Shaders.Gles.filterCube
+OpenGL_ES_3.0,_3.8.9.1/3 Shaders.Gles.across
+OpenGL_ES_3.0,_3.8.9.1/4 Shaders.Gles.across
+OpenGL_ES_3.0,_3.8.9.1/5 Shaders.Gles.across
+OpenGL_ES_3.0,_3.8.9.1/6 Shaders.Gles.across, Shaders.Gles.filterCube
+OpenGL_ES_3.0,_3.8.9.1/7 Shaders.Gles.filterCube
+OpenGL_ES_3.0,_3.8.9.1/8 Shaders.Gles.filterCube
+OpenGL_ES_3.0,_3.8.10/1 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10/2 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10/3 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10/4 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.1/1 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/2 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/3 reader
+OpenGL_ES_3.0,_3.8.10.1/4 reader
+OpenGL_ES_3.0,_3.8.10.1/5 Shaders.Gles.Detail.limited
+OpenGL_ES_3.0,_3.8.10.1/6 Shaders.Gles.Detail.limited
+OpenGL_ES_3.0,_3.8.10.1/7 Shaders.Gles.Detail.limited, Shaders.Gles.Texture.filtered
+OpenGL_ES_3.0,_3.8.10.1/8 Shaders.Gles.Detail.limited
+OpenGL_ES_3.0,_3.8.10.1/9 Shaders.Gles.Detail.limited
+OpenGL_ES_3.0,_3.8.10.1/10 Shaders.Gles.Detail.limited, Shaders.Gles.mostBias
+OpenGL_ES_3.0,_3.8.10.1/11 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.1/12 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.1/13 Shaders.Gles.Detail.limited
+OpenGL_ES_3.0,_3.8.10.1/14 Shaders.Gles.Detail.ofChanges, Shaders.Glsl.inTexels
+OpenGL_ES_3.0,_3.8.10.1/15 Shaders.Gles.Detail.ofChanges, Shaders.Glsl.inTexels
+OpenGL_ES_3.0,_3.8.10.1/16 Shaders.Gles.rowOf, Shaders.Glsl.inTexels
+OpenGL_ES_3.0,_3.8.10.1/17 Shaders.Gles.rowOf, Shaders.Glsl.inTexels
+OpenGL_ES_3.0,_3.8.10.1/18 Shaders.Gles.rowOf, Shaders.Glsl.inTexels
+OpenGL_ES_3.0,_3.8.10.1/19 Shaders.Gles.Detail.ofChanges, Shaders.Glsl.inTexels
+OpenGL_ES_3.0,_3.8.10.1/20 Shaders.Gles.Detail.ofChanges, Shaders.Glsl.inTexels
+OpenGL_ES_3.0,_3.8.10.1/21 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.1/22 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.1/23 Shaders.Glsl.lookup
+OpenGL_ES_3.0,_3.8.10.1/24 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/25 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/26 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/27 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/28 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/29 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/30 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/31 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/32 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/33 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/34 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/35 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/36 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.1/37 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.8.10.2/1 Shaders.Gles.Texture.atLevel
+OpenGL_ES_3.0,_3.8.10.2/2 Shaders.Gles.Texture.atLevel
+OpenGL_ES_3.0,_3.8.10.2/3 Shaders.Gles.Texture.atLevel
+OpenGL_ES_3.0,_3.8.10.2/4 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/5 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/6 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/7 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/8 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/9 Shaders.Gles.wrap
+OpenGL_ES_3.0,_3.8.10.2/10 Shaders.Gles.filter
+OpenGL_ES_3.0,_3.8.10.2/11 Shaders.Gles.filter
+OpenGL_ES_3.0,_3.8.10.2/12 Shaders.Gles.layerOf
+OpenGL_ES_3.0,_3.8.10.2/13 Shaders.Gles.layerOf
+OpenGL_ES_3.0,_3.8.10.2/14 Shaders.Gles.layerOf
+OpenGL_ES_3.0,_3.8.10.2/15 Shaders.Gles.filter, Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/16 reader
+OpenGL_ES_3.0,_3.8.10.2/17 Shaders.Gles.layerOf
+OpenGL_ES_3.0,_3.8.10.2/18 Shaders.Gles.wrap
+OpenGL_ES_3.0,_3.8.10.2/19 Shaders.Gles.wrap
+OpenGL_ES_3.0,_3.8.10.2/20 Shaders.Gles.wrap
+OpenGL_ES_3.0,_3.8.10.2/21 Shaders.Gles.wrap
+OpenGL_ES_3.0,_3.8.10.2/22 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/23 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/24 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/25 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/26 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/27 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/28 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/29 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/30 Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/31 Shaders.Gles.filter, Shaders.Gles.rowOf
+OpenGL_ES_3.0,_3.8.10.2/32 Shaders.Gles.filter
+OpenGL_ES_3.0,_3.8.10.2/33 Shaders.Gles.filter
+OpenGL_ES_3.0,_3.8.10.2/34 Shaders.Gles.filter
+OpenGL_ES_3.0,_3.8.10.2/35 Shaders.Gles.filter
+OpenGL_ES_3.0,_3.8.10.2/36 Shaders.Gles.filter
+OpenGL_ES_3.0,_3.8.10.2/37 Shaders.Gles.filter
+OpenGL_ES_3.0,_3.8.10.2/38 Shaders.Gles.filter
+OpenGL_ES_3.0,_3.8.10.2/39 Shaders.Gles.filter
+OpenGL_ES_3.0,_3.8.10.2/40 Shaders.Gles.filter
+OpenGL_ES_3.0,_3.8.10.2/41 Shaders.Gles.filter
+OpenGL_ES_3.0,_3.8.10.2/42 Shaders.Gles.layerOf
+OpenGL_ES_3.0,_3.8.10.2/43 Shaders.Gles.layerOf
+OpenGL_ES_3.0,_3.8.10.3/2 reader
+OpenGL_ES_3.0,_3.8.10.4/1 Shaders.Gles.Texture.atDetail, Shaders.Gles.isMipmapped
+OpenGL_ES_3.0,_3.8.10.4/2 Shaders.Gles.Texture.smaller
+OpenGL_ES_3.0,_3.8.10.4/3 Shaders.Gles.Texture.most
+OpenGL_ES_3.0,_3.8.10.4/4 Shaders.Gles.Texture.most
+OpenGL_ES_3.0,_3.8.10.4/5 Shaders.Gles.Texture.most
+OpenGL_ES_3.0,_3.8.10.4/6 Shaders.Gles.Texture.smaller
+OpenGL_ES_3.0,_3.8.10.4/7 Shaders.Gles.Texture.smaller
+OpenGL_ES_3.0,_3.8.10.4/8 Shaders.Gles.Texture.smaller
+OpenGL_ES_3.0,_3.8.10.4/9 Shaders.Gles.Texture.smaller
+OpenGL_ES_3.0,_3.8.10.4/10 Shaders.Gles.Texture.smaller
+OpenGL_ES_3.0,_3.8.10.4/11 Shaders.Gles.Texture.smaller
+OpenGL_ES_3.0,_3.8.10.4/12 Shaders.Gles.Texture.smaller
+OpenGL_ES_3.0,_3.8.10.4/13 Shaders.Gles.Texture.smaller
+OpenGL_ES_3.0,_3.8.10.4/14 Shaders.Gles.Image
+OpenGL_ES_3.0,_3.8.10.4/15 Shaders.Gles.Texture.smaller
+OpenGL_ES_3.0,_3.8.10.4/16 Shaders.Gles.Texture.lastLevel
+OpenGL_ES_3.0,_3.8.10.4/17 Shaders.Gles.Texture.lastLevel
+OpenGL_ES_3.0,_3.8.10.4/18 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.10.4/19 Shaders.Gles.settingOf
+OpenGL_ES_3.0,_3.8.10.4/20 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.4/21 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.4/22 Shaders.Gles.nearestLevel
+OpenGL_ES_3.0,_3.8.10.4/23 Shaders.Gles.nearestLevel
+OpenGL_ES_3.0,_3.8.10.4/24 Shaders.Gles.nearestLevel
+OpenGL_ES_3.0,_3.8.10.4/25 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.4/26 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.4/27 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.4/28 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.4/29 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.4/30 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.4/31 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.4/32 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.4/33 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.4/34 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.10.5/1 Shaders.Gles.generateMipmap
+OpenGL_ES_3.0,_3.8.10.5/2 Shaders.Gles.generateMipmap
+OpenGL_ES_3.0,_3.8.10.5/3 Shaders.Gles.generateMipmap
+OpenGL_ES_3.0,_3.8.10.5/4 Shaders.Gles.generateMipmap
+OpenGL_ES_3.0,_3.8.10.5/5 Shaders.Gles.generateMipmap
+OpenGL_ES_3.0,_3.8.10.5/6 Shaders.Gles.generateMipmap
+OpenGL_ES_3.0,_3.8.10.5/7 Shaders.Gles.generateMipmap
+OpenGL_ES_3.0,_3.8.10.5/8 Shaders.Gles.nearestLevel
+OpenGL_ES_3.0,_3.8.10.5/9 Shaders.Gles.generateMipmap
+OpenGL_ES_3.0,_3.8.10.5/10 Shaders.Gles.halved
+OpenGL_ES_3.0,_3.8.10.5/11 Shaders.Gles.halved
+OpenGL_ES_3.0,_3.8.10.5/12 Shaders.Gles.halved
+OpenGL_ES_3.0,_3.8.10.5/13 Shaders.Gles.generateMipmap
+OpenGL_ES_3.0,_3.8.11/1 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.11/2 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.11/3 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.11/4 Shaders.Gles.Texture.atDetail
+OpenGL_ES_3.0,_3.8.12/1 Shaders.Gles.Texture.filtered
+OpenGL_ES_3.0,_3.8.12/2 Shaders.Gles.Texture.filtered
+OpenGL_ES_3.0,_3.8.13/1 Shaders.Gles.Texture.isMipmapOf
+OpenGL_ES_3.0,_3.8.13/2 Shaders.Gles.Texture.isMipmapComplete
+OpenGL_ES_3.0,_3.8.13/3 Shaders.Gles.Texture.isMipmapOf
+OpenGL_ES_3.0,_3.8.13/4 Shaders.Gles.Texture.isMipmapOf
+OpenGL_ES_3.0,_3.8.13/5 Shaders.Gles.Texture.isMipmapOf
+OpenGL_ES_3.0,_3.8.13/7 Shaders.Gles.Texture.isMipmapOf
+OpenGL_ES_3.0,_3.8.13/8 Shaders.Gles.Texture.isMipmapComplete
+OpenGL_ES_3.0,_3.8.13/9 Shaders.Gles.Texture.isCubeComplete
+OpenGL_ES_3.0,_3.8.13/10 Shaders.Gles.Texture.isCubeComplete
+OpenGL_ES_3.0,_3.8.13/11 Shaders.Gles.Texture.isCubeComplete
+OpenGL_ES_3.0,_3.8.13/12 Shaders.Gles.Texture.isComplete
+OpenGL_ES_3.0,_3.8.13/13 Shaders.Gles.Texture.isComplete
+OpenGL_ES_3.0,_3.8.13/14 Shaders.Gles.Texture.isComplete
+OpenGL_ES_3.0,_3.8.13/15 Shaders.Gles.Texture.isComplete
+OpenGL_ES_3.0,_3.8.13/16 Shaders.Gles.Texture.isComplete
+OpenGL_ES_3.0,_3.8.13/17 Shaders.Gles.Texture.isComplete
+OpenGL_ES_3.0,_3.8.13.1/1 Shaders.Gles.Texture.isComplete
+OpenGL_ES_3.0,_3.8.13.1/2 Shaders.Gles.Texture.isComplete
+OpenGL_ES_3.0,_3.8.13.1/3 Shaders.Gles.Texture.isComplete
+OpenGL_ES_3.0,_3.8.13.1/4 Shaders.Gles.Texture.isComplete
+OpenGL_ES_3.0,_3.8.13.1/5 Shaders.Gles.Texture.isComplete
+OpenGL_ES_3.0,_3.8.13.2/1 Shaders.Gles.Texture.isComplete
+OpenGL_ES_3.0,_3.8.13.3/1 Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.13.3/2 Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.13.3/3 Shaders.Gles.isSizeFor
+OpenGL_ES_3.0,_3.8.14/1 Shaders.Gles.Texture
+OpenGL_ES_3.0,_3.8.14/2 Shaders.Gles.Image
+OpenGL_ES_3.0,_3.8.14/3 Shaders.Gles.Image
+OpenGL_ES_3.0,_3.8.14/4 Shaders.Gles.Image
+OpenGL_ES_3.0,_3.8.14/5 Shaders.Gles.Parameters.ofTexture
+OpenGL_ES_3.0,_3.8.14/6 Shaders.Gles.Parameters.ofTexture
+OpenGL_ES_3.0,_3.8.14/7 Shaders.Gles.Parameters.ofSampler
+OpenGL_ES_3.0,_3.8.14/8 Shaders.Gles.Parameters.ofSampler
+OpenGL_ES_3.0,_3.8.14/9 Shaders.Gles.Parameters.ofTexture
+OpenGL_ES_3.0,_3.8.14/10 Shaders.Gles.Texture
+OpenGL_ES_3.0,_3.8.14/11 Shaders.Gles.Texture
+OpenGL_ES_3.0,_3.8.14/12 Shaders.Gles.Parameters.ofSampler
+OpenGL_ES_3.0,_3.8.14/13 Shaders.Gles.Parameters.ofTexture
+OpenGL_ES_3.0,_3.8.15/1 Shaders.Gles.Texture.atLevel
+OpenGL_ES_3.0,_3.8.15/2 Shaders.Gles.Texture.atLevel
+OpenGL_ES_3.0,_3.8.15.1/1 Shaders.Gles.Texture.atLevel
+OpenGL_ES_3.0,_3.8.15.1/2 Shaders.Gles.Texture.atLevel
+OpenGL_ES_3.0,_3.8.15.1/3 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/4 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/5 Shaders.Gles.Texture.atLevel
+OpenGL_ES_3.0,_3.8.15.1/6 Shaders.Gles.Texture.atLevel
+OpenGL_ES_3.0,_3.8.15.1/7 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/8 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/9 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/10 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/11 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/12 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/13 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/14 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/15 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/16 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/17 Shaders.Gles.compare
+OpenGL_ES_3.0,_3.8.15.1/18 Shaders.Gles.Texture.filtered
+OpenGL_ES_3.0,_3.8.15.1/19 Shaders.Gles.Texture.filtered
+OpenGL_ES_3.0,_3.8.16/1 Shaders.Gles.Internal.decoded, Shaders.Gles.Internal.sized, Shaders.Gles.linear
+OpenGL_ES_3.0,_3.8.16/2 Shaders.Gles.Internal.decoded
+OpenGL_ES_3.0,_3.8.16/3 Shaders.Gles.Texture.filtered
+OpenGL_ES_3.0,_3.8.16/4 Shaders.Gles.linear
+OpenGL_ES_3.0,_3.8.16/5 Shaders.Gles.linear
+OpenGL_ES_3.0,_3.8.17/1 Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.8.17/2 Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.8.17/3 Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.8.17/4 Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.8.17/5 Shaders.Gles.ofShared
+OpenGL_ES_3.0,_3.9.2.1/1 Shaders.Glsl.lookup
+OpenGL_ES_3.0,_3.9.2.1/2 Shaders.Glsl.lookup
+OpenGL_ES_3.0,_3.9.2.1/3 Shaders.Gles.baseColor
+OpenGL_ES_3.0,_3.9.2.1/4 Shaders.Gles.swizzled
+OpenGL_ES_3.0,_3.9.2.1/5 Shaders.Gles.swizzled
+OpenGL_ES_3.0,_3.9.2.1/6 Shaders.Gles.swizzled
+OpenGL_ES_3.0,_3.9.2.1/7 Shaders.Gles.swizzled
+OpenGL_ES_3.0,_3.9.2.1/8 Shaders.Gles.swizzled
+OpenGL_ES_3.0,_3.9.2.1/9 Shaders.Gles.swizzled
+OpenGL_ES_3.0,_3.9.2.1/10 Shaders.Gles.swizzled
+OpenGL_ES_3.0,_3.9.2.1/11 Shaders.Gles.swizzled
+OpenGL_ES_3.0,_3.9.2.1/12 Shaders.Gles.swizzled
+OpenGL_ES_3.0,_3.9.2.1/13 Shaders.Glsl.lookup
+OpenGL_ES_3.0,_3.9.2.1/14 Shaders.Gles.Detail.ofChanges
+OpenGL_ES_3.0,_3.9.2.1/15 Shaders.Gles.baseColor
+OpenGL_ES_3.0,_3.9.2.1/16 Shaders.Gles.baseColor
+OpenGL_ES_3.0,_3.9.2.1/17 Shaders.Glsl.Internal.fits
+OpenGL_ES_3.0,_3.9.2.1/18 Shaders.Gles.baseColor
+OpenGL_ES_3.0,_3.9.2.1/19 Shaders.Gles.baseColor
+OpenGL_ES_3.0,_3.9.2.1/20 Shaders.Gles.baseColor
+OpenGL_ES_3.0,_3.9.2.1/21 Shaders.Gles.baseColor
+OpenGL_ES_3.0,_3.9.2.1/22 Shaders.Glsl.Internal.fits
+OpenGL_ES_3.0,_3.9.2.1/23 Shaders.Glsl.Internal.fits
+OpenGL_ES_3.0,_3.9.2.1/24 Shaders.Glsl.Internal.fits
+OpenGL_ES_3.0,_3.9.2.1/25 Shaders.Glsl.Internal.fits
+OpenGL_ES_3.0,_3.9.2.1/26 Shaders.Glsl.Internal.fits
+OpenGL_ES_3.0,_3.9.2.1/27 Shaders.Gles.baseColor
+OpenGL_ES_3.0,_3.9.2.1/28 Shaders.Glsl.lookup
+OpenGL_ES_3.0,_6.1.1/1 Shaders.Gles.variable?
+OpenGL_ES_3.0,_6.1.1/2 Shaders.Gles.variable?
+OpenGL_ES_3.0,_6.1.1/3 Shaders.Gles.variable?
+OpenGL_ES_3.0,_6.1.1/4 Shaders.Gles.variable?
+OpenGL_ES_3.0,_6.1.1/5 Shaders.Gles.variable?
+OpenGL_ES_3.0,_6.1.1/6 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.1/7 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.1/8 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.1/9 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.1/10 head
+OpenGL_ES_3.0,_6.1.1/11 head
+OpenGL_ES_3.0,_6.1.2/1 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.2/2 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.2/3 reader
+OpenGL_ES_3.0,_6.1.2/6 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.2/8 reader
+OpenGL_ES_3.0,_6.1.2/9 reader
+OpenGL_ES_3.0,_6.1.2/10 Shaders.Gles.variable?
+OpenGL_ES_3.0,_6.1.2/11 Shaders.Gles.variable?
+OpenGL_ES_3.0,_6.1.3/1 Shaders.Gles.parameterOf
+OpenGL_ES_3.0,_6.1.3/2 Shaders.Gles.parameterOf
+OpenGL_ES_3.0,_6.1.3/3 Shaders.Gles.parameterOf
+OpenGL_ES_3.0,_6.1.3/4 Shaders.Gles.parameterOf
+OpenGL_ES_3.0,_6.1.3/5 Shaders.Gles.parameterOf
+OpenGL_ES_3.0,_6.1.3/6 Shaders.Gles.parameterOf
+OpenGL_ES_3.0,_6.1.4/1 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.4/2 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.4/3 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.4/4 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.5/1 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.5/2 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.5/3 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.5/4 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.5/5 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.5/6 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.5/7 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.5/8 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.5/9 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.5/10 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.5/11 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.5/12 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/1 head
+OpenGL_ES_3.0,_6.1.9/2 head
+OpenGL_ES_3.0,_6.1.9/3 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/4 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/5 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/6 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/7 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/8 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/9 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/10 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/11 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_6.1.9/12 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_6.1.9/13 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_6.1.9/14 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_6.1.9/15 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_6.1.9/16 out nothing that a browser or Node does reaches it
+OpenGL_ES_3.0,_6.1.9/17 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/18 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/19 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/20 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/21 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/22 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/23 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/24 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/25 Shaders.Gles.run
+OpenGL_ES_3.0,_6.1.9/26 Shaders.Gles.run
 GLSL_ES_3.00,_1/1 reader
 GLSL_ES_3.00,_1/2 Shaders.Glsl.versionOf
 GLSL_ES_3.00,_1/3 Shaders.Glsl.versionOf
@@ -2101,22 +3404,128 @@ GLSL_ES_3.00,_8.7/12 Shaders.Glsl.builtinValue
 GLSL_ES_3.00,_8.7/13 Shaders.Glsl.builtinValue
 GLSL_ES_3.00,_8.7/14 Shaders.Glsl.builtinValue
 GLSL_ES_3.00,_8.8/1 Shaders.Glsl.expr
-GLSL_ES_3.00,_8.8/3 reader
-GLSL_ES_3.00,_8.8/4 reader
-GLSL_ES_3.00,_8.8/5 reader
-GLSL_ES_3.00,_8.8/9 Shaders.Glsl.Prototype.meanings
-GLSL_ES_3.00,_8.8/10 reader
-GLSL_ES_3.00,_8.8/11 reader
-GLSL_ES_3.00,_8.8/12 reader
-GLSL_ES_3.00,_8.8/20 Shaders.Glsl.Prototype.meanings
-GLSL_ES_3.00,_8.8/21 Shaders.Glsl.Prototype.meanings
-GLSL_ES_3.00,_8.8/22 Shaders.Glsl.Prototype.meanings
-GLSL_ES_3.00,_8.8/23 Shaders.Glsl.generics
-GLSL_ES_3.00,_8.8/24 Shaders.Glsl.generics
-GLSL_ES_3.00,_8.8/31 Shaders.Glsl.expr
-GLSL_ES_3.00,_8.8/32 Shaders.Glsl.expr
-GLSL_ES_3.00,_8.8/60 Shaders.Glsl.expr
-GLSL_ES_3.00,_8.8/61 Shaders.Glsl.expr
+GLSL_ES_3.00,_8.8/2 Shaders.Glsl.Changes.none
+GLSL_ES_3.00,_8.8/3 Shaders.Glsl.Shape.target, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/4 Shaders.Glsl.Shape.target, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/5 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/6 Shaders.Glsl.Internal.fits
+GLSL_ES_3.00,_8.8/7 Shaders.Glsl.Internal.fits
+GLSL_ES_3.00,_8.8/8 Shaders.Glsl.Internal.fits
+GLSL_ES_3.00,_8.8/9 Shaders.Glsl.Internal.fits, Shaders.Glsl.Prototype.meanings
+GLSL_ES_3.00,_8.8/10 Shaders.Glsl.Internal.fits, Shaders.Glsl.undefined
+GLSL_ES_3.00,_8.8/11 Shaders.Glsl.Internal.fits
+GLSL_ES_3.00,_8.8/12 Shaders.Glsl.Internal.fits
+GLSL_ES_3.00,_8.8/13 Shaders.Glsl.Internal.fits, Shaders.Glsl.undefined
+GLSL_ES_3.00,_8.8/14 Shaders.Glsl.Internal.fits
+GLSL_ES_3.00,_8.8/15 Shaders.Glsl.Internal.fits
+GLSL_ES_3.00,_8.8/16 Shaders.Glsl.Internal.fits
+GLSL_ES_3.00,_8.8/17 Shaders.Glsl.Internal.fits
+GLSL_ES_3.00,_8.8/18 Shaders.Glsl.Internal.fits
+GLSL_ES_3.00,_8.8/19 Shaders.Glsl.Internal.fits
+GLSL_ES_3.00,_8.8/20 Shaders.Glsl.Prototype.meanings, Shaders.Glsl.given
+GLSL_ES_3.00,_8.8/21 Shaders.Glsl.Prototype.meanings, Shaders.Glsl.given
+GLSL_ES_3.00,_8.8/22 Shaders.Glsl.Prototype.meanings, Shaders.Glsl.given
+GLSL_ES_3.00,_8.8/23 Shaders.Glsl.generics, Shaders.Glsl.given
+GLSL_ES_3.00,_8.8/24 Shaders.Glsl.generics, Shaders.Glsl.given
+GLSL_ES_3.00,_8.8/25 Shaders.Glsl.Internal.fits
+GLSL_ES_3.00,_8.8/26 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/27 Shaders.Glsl.Internal.fits, Shaders.Glsl.undefined
+GLSL_ES_3.00,_8.8/28 Shaders.Glsl.Internal.fits, Shaders.Glsl.undefined
+GLSL_ES_3.00,_8.8/29 Shaders.Glsl.Internal.fits, Shaders.Glsl.undefined
+GLSL_ES_3.00,_8.8/30 Shaders.Glsl.Internal.fits, Shaders.Glsl.undefined
+GLSL_ES_3.00,_8.8/31 Shaders.Glsl.expr, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/32 Shaders.Glsl.expr, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/33 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/34 Shaders.Glsl.Request.shared, Shaders.Glsl.needsChanges
+GLSL_ES_3.00,_8.8/35 Shaders.Glsl.Changes.none, Shaders.Glsl.Request.shared
+GLSL_ES_3.00,_8.8/36 Shaders.Glsl.Changes.none
+GLSL_ES_3.00,_8.8/37 Shaders.Glsl.Changes.none, Shaders.Glsl.Request.shared, Shaders.Glsl.needsChanges
+GLSL_ES_3.00,_8.8/38 Shaders.Glsl.Changes.none, Shaders.Glsl.Request.shared
+GLSL_ES_3.00,_8.8/39 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/40 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/41 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/42 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/43 Shaders.Glsl.sizes
+GLSL_ES_3.00,_8.8/44 Shaders.Glsl.sizes
+GLSL_ES_3.00,_8.8/45 Shaders.Glsl.sizes
+GLSL_ES_3.00,_8.8/46 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/47 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/48 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/49 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/50 Shaders.Glsl.Form, Shaders.Glsl.projected
+GLSL_ES_3.00,_8.8/51 Shaders.Glsl.projected
+GLSL_ES_3.00,_8.8/52 Shaders.Glsl.lookup, Shaders.Glsl.projected
+GLSL_ES_3.00,_8.8/53 Shaders.Glsl.projected
+GLSL_ES_3.00,_8.8/54 Shaders.Glsl.lookup, Shaders.Glsl.projected
+GLSL_ES_3.00,_8.8/55 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/56 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/57 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/58 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/59 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/60 Shaders.Glsl.Form, Shaders.Glsl.expr, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/61 Shaders.Glsl.expr, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/62 Shaders.Glsl.fetched
+GLSL_ES_3.00,_8.8/63 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/64 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/65 Shaders.Glsl.Form, Shaders.Glsl.fetched
+GLSL_ES_3.00,_8.8/66 Shaders.Glsl.Form, Shaders.Glsl.fetched
+GLSL_ES_3.00,_8.8/67 Shaders.Glsl.Form, Shaders.Glsl.fetched
+GLSL_ES_3.00,_8.8/68 Shaders.Glsl.Form, Shaders.Glsl.fetched
+GLSL_ES_3.00,_8.8/69 Shaders.Glsl.Form, Shaders.Glsl.fetched
+GLSL_ES_3.00,_8.8/70 Shaders.Glsl.Form, Shaders.Glsl.fetched
+GLSL_ES_3.00,_8.8/71 Shaders.Glsl.Form, Shaders.Glsl.fetched
+GLSL_ES_3.00,_8.8/72 Shaders.Glsl.Form, Shaders.Glsl.fetched
+GLSL_ES_3.00,_8.8/73 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/74 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/75 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/76 Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/77 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/78 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/79 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/80 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/81 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/82 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/83 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/84 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/85 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/86 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/87 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/88 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/89 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/90 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/91 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/92 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/93 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/94 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/95 Shaders.Glsl.Form, Shaders.Glsl.inTexels, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/96 Shaders.Glsl.Form, Shaders.Glsl.inTexels, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/97 Shaders.Glsl.Form, Shaders.Glsl.inTexels, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/98 Shaders.Glsl.Form, Shaders.Glsl.inTexels, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/99 Shaders.Glsl.Form, Shaders.Glsl.inTexels, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/100 Shaders.Glsl.Form, Shaders.Glsl.inTexels, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/101 Shaders.Glsl.Form, Shaders.Glsl.inTexels, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/102 Shaders.Glsl.Form, Shaders.Glsl.inTexels, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/103 Shaders.Glsl.Form, Shaders.Glsl.onFace
+GLSL_ES_3.00,_8.8/104 Shaders.Glsl.Form
+GLSL_ES_3.00,_8.8/105 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/106 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/107 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/108 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/109 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/110 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/111 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/112 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/113 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/114 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/115 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/116 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/117 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/118 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/119 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/120 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/121 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/122 Shaders.Glsl.Form, Shaders.Glsl.lookup
+GLSL_ES_3.00,_8.8/123 Shaders.Glsl.Form, Shaders.Glsl.lookup
 GLSL_ES_3.00,_8.9/1 Shaders.Glsl.derivatives
 GLSL_ES_3.00,_8.9/2 reader
 GLSL_ES_3.00,_8.9/3 Shaders.Glsl.difference

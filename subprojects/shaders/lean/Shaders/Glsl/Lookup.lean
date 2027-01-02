@@ -40,7 +40,7 @@ private def real (x : Approx) : Real' := match x with
 
 private def rangeOf (x : Approx) : Interval := let (v, i) := real x; i.getD ⟨least v (-10000), greatest v 10000⟩
 
-/-- Whether a sampler may look at a texture of a format, by the table: one for floating point numbers at these and at normalized integers, and one for integers at those of its kind [8.8/6, 7, 9 to 19]. One for shadows needs a
+/-- Whether a sampler may look at a texture of a format, by the table: one for floating point numbers at these and at normalized integers, and one for integers at those of its kind [8.8/6 to 19; OpenGL ES 3.0: 3.8/7]. One for shadows needs a
 depth texture whose comparisons are turned on, and any other one a depth texture where they are not [8.8/25, 27 to 30; OpenGL ES 3.0: 2.12.9.4/16 to 20; 3.9.2.1/17, 22 to 26]. -/
 def Internal.fits (isShadow : Bool) (of : Basic) (format : Internal) (s : Parameters) : Bool :=
   let isDepth := Gles.isDepthBase format.base
@@ -74,22 +74,19 @@ private def fetched (t : Texture) (s : Parameters) (shape : Shape) (all : List V
   let lod ← (all[1]?).bind fun v => ((scalarsOf v).head?).bind number
   let level := (t.baseLevel : Int) + lod
   if level < t.baseLevel ∨ level > t.lastLevel ∨ !t.isComplete s then none
-  if level ≠ t.baseLevel ∧ !Texture.isMipmapped (s.enum "TEXTURE_MIN_FILTER") then none
+  if level ≠ t.baseLevel ∧ !Gles.isMipmapped (s.enum "TEXTURE_MIN_FILTER") then none
   let size := (t.image 0 level.toNat).size
   -- The layer of an array texture has no offset [8.8/62].
   let moved : List Int := p.zipIdx.map fun ((n : Int), i) => if i < shape.coordinates then n + offset.getD i 0 else n
   let isInside := (moved.zip [size.1, size.2.1, size.2.2]).all fun (n, most) => 0 ≤ n ∧ n < most
   if !isInside then none
-  let format := (t.image 0 t.baseLevel).format
-  some (Gles.swizzled format s (Gles.baseColor format (t.read { level := level.toNat, x := moved.getD 0 0, y := moved.getD 1 0, z := moved.getD 2 0 })))
+  some (Gles.swizzled t.format s (Gles.baseColor t.format (t.read 0 level.toNat (moved.getD 0 0) (moved.getD 1 0) (moved.getD 2 0))))
 
 /-- The size of a level, in as many numbers as the function has; the last one of an array texture is the number of its layers [8.8/43 to 45; OpenGL ES 3.0: 2.12.9.3/1 to 5]. -/
-private def sizes (t : Texture) (s : Parameters) (all : List Value) : Option (List Approx) := do
+private def sizes (t : Texture) (all : List Value) : Option (List Approx) := do
   let .int lod low high ← (scalarsOf (all.headD (.array []))).head? | none
   let level := (t.baseLevel : Int) + lod
   if low < high ∨ level < t.baseLevel ∨ level > t.lastLevel then none
-  -- One that is not complete has no levels but the first.
-  if level ≠ t.baseLevel ∧ !t.isComplete s then none
   let size := (t.image 0 level.toNat).size
   some ([size.1, size.2.1, size.2.2].map fun (n : Nat) => .ofInt n)
 
@@ -127,7 +124,7 @@ inductive Changes where
   | of (x y : List Interval)
   | unknown
 
-/-- What a texture function gives. `p` is `P` as it is used. [8.8/3 to 5, 46, 54; OpenGL ES 3.0: 2.12.9.4/1, 6, 7; 3.9.2.1/1, 2, 13] -/
+/-- What a texture function gives. [8.8/3 to 5, 39, 46, 54, 63, 64; OpenGL ES 3.0: 2.12.9.4/1, 6, 7; 3.8/12; 3.9.2.1/1, 2, 13] -/
 def lookup (t : Texture) (s : Parameters) (name : String) (type : Ty) (arguments : List Value) (result : Ty) (changes : Changes) : Value := match type with
   | .sampler shape isShadow of =>
     let f := formOf name
@@ -137,11 +134,11 @@ def lookup (t : Texture) (s : Parameters) (name : String) (type : Ty) (arguments
     let behind := arguments.drop (1 + (if f.hasLevel ∨ f.isFetch then 1 else 0) + (if f.hasGradients then 2 else 0))
     let offset := if f.hasOffset then (behind.head?.map integers).getD [] else []
     let bias := if f.isFetch ∨ f.isSize then none else if f.hasOffset then behind[1]? else behind[0]?
-    if f.isSize then (sizes t s arguments).elim (undefined result) fun all => given result (all.take size)
+    if f.isSize then (sizes t arguments).elim (undefined result) fun all => given result (all.take size)
     else if !t.isComplete s ∧ !f.isFetch then
       -- [OpenGL ES 3.0: 2.12.9.4/22; 3.9.2.1/28]
       if isShadow then result.ofScalars [.ofFloat 0] else given result (if of = .float then [.ofFloat 0, .ofFloat 0, .ofFloat 0, .ofFloat 1] else [.ofInt 0, .ofInt 0, .ofInt 0, .ofInt 1])
-    else if !Internal.fits isShadow of (t.image 0 t.baseLevel).format s then undefined result
+    else if !Internal.fits isShadow of t.format s then undefined result
     else if f.isFetch then (fetched t s shape arguments offset).elim (undefined result) (given result)
     else
       let p := projected shape isShadow f.isProjected (scalarsOf (arguments.headD (.array [])))
@@ -166,8 +163,7 @@ def lookup (t : Texture) (s : Parameters) (name : String) (type : Ty) (arguments
       -- [8.8/31 to 33]
       let bias : Interval := (bias.bind fun v => ((scalarsOf v).head?).map rangeOf).getD (.point 0)
       let found := t.filtered s { coordinates, layer, offset, reference, detail, bias }
-      let format := (t.image 0 t.baseLevel).format
-      let color := Gles.swizzled format s (Gles.baseColor format found)
+      let color := Gles.swizzled t.format s (Gles.baseColor t.format found)
       -- An offset that is too great is an error of the shader [OpenGL ES 3.0: 3.8.10.1/23]. Of a comparison only the first component is returned.
       given result color
   | _ => undefined result
