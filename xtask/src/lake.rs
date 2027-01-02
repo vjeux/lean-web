@@ -56,7 +56,12 @@ fn build_what(repo: &Repo, args: &Args) -> Result<Verdict> {
     if args.flag("stock") {
         ensure!(!args.flag("allow-warnings"), "what judges the theorems takes no warnings");
         ensure!(!is_of_slean, "`--also` and `--no-library` are for slean's build: what runs is built by it");
-        let times = if args.flag("times-later") { stock::Times::Later } else { stock::Times::Now };
+        // Whoever builds all of it from nothing and measures later is the cycle, which has a step for that.
+        let times = match (args.flag("times-later"), args.flag("from-nothing")) {
+            (false, _) => stock::Times::Now,
+            (true, false) => stock::Times::Later,
+            (true, true) => stock::Times::AtTheEnd,
+        };
         return stock::build(repo, &targets, args.flag("from-nothing"), times);
     }
     ensure!(

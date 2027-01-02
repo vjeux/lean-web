@@ -115,7 +115,7 @@ fn beside(repo: &Repo, named: &[String], word: &Path) -> Result<Vec<String>> {
     done.retain(|end| !builds.taken.contains_key(&end.job));
     let replayed: Vec<String> = done.iter().map(|end| end.job.clone()).collect();
     // Whoever has started this has other things to do, and leaves the slow ones to the cycle, or to somebody who asks for them (`times`).
-    let refused = tell(repo, asked.len() - builds.taken.len(), done, None)?;
+    let refused = tell(repo, asked.len() - builds.taken.len(), done, Slow::ByTheCycle)?;
     let accepted = replayed.into_iter().filter(|module| !refused.contains(module)).collect();
     builds.keep(repo, accepted, &sources)?;
     Ok(refused)
@@ -461,16 +461,21 @@ fn again(repo: &Repo, built: &Built, modules: Vec<String>, later: bool) -> Resul
     let count = modules.len();
     let done = look_again(repo, &built.stock, &built.directory, modules, &repo.path(LOGS))?;
     let command = |module: &str| of_the_kernel(repo, &built.stock, &built.directory, module, false);
-    tell(repo, count, done, if later { None } else { Some(&command) })
+    tell(repo, count, done, if later { Slow::AtTheEnd } else { Slow::Now(&command) })
 }
 
-/// Say how it went with so many modules; those that were refused, or that nobody has replayed. `command` replays one of them; without it nobody measures the slow ones now: it is said which the cycle has to, and they are kept for `times`.
-fn tell(
-    repo: &Repo,
-    count: usize,
-    done: Vec<Ended>,
-    command: Option<&dyn Fn(&str) -> Command>,
-) -> Result<Vec<String>> {
+/// Who measures the modules that took too long beside others, each by itself once more.
+enum Slow<'a> {
+    /// This one, with what replays a module.
+    Now(&'a dyn Fn(&str) -> Command),
+    /// The cycle: it is said which, and one that no busy machine explains is refused at once.
+    ByTheCycle,
+    /// The next step, `times`, which refuses what is to be refused.
+    AtTheEnd,
+}
+
+/// Say how it went with so many modules; those that were refused, or that nobody has replayed. Those that are slow and that nobody measures now are kept for `times`.
+fn tell(repo: &Repo, count: usize, done: Vec<Ended>, slow_ones: Slow<'_>) -> Result<Vec<String>> {
     ensure!(done.len() == count, "{} of {count} modules were replayed", done.len());
     let refused = refused(&done);
     for (module, why) in &refused {
@@ -485,15 +490,18 @@ fn tell(
     }
     let mut sizes: BTreeMap<String, Size> =
         done.iter().filter_map(|end| Some((end.job.clone(), end.size?))).collect();
-    let mut large = match command {
-        Some(command) => {
+    let mut large = match slow_ones {
+        Slow::Now(command) => {
             let by_itself = |module: &str| processes::one(module, command(module), &repo.path(LOGS));
             large::above(repo, &mut sizes, &by_itself)?
         }
-        None => {
+        Slow::ByTheCycle | Slow::AtTheEnd => {
             let slow: BTreeMap<String, Size> = large::take_slow(&mut sizes);
-            let Held { wrong, later } = large::later(&slow, count.saturating_sub(1));
+            let Held { mut wrong, later } = large::later(&slow, count.saturating_sub(1));
             later.iter().for_each(|line| println!("{line}"));
+            if matches!(slow_ones, Slow::AtTheEnd) {
+                wrong.drain(..).for_each(|own| println!("{}{own}", large::TO_BE_MEASURED));
+            }
             std::fs::write(repo.path(SLOW), serde_json::to_string(&slow)?)
                 .with_context(|| format!("writing {SLOW}"))?;
             let others = large::above(repo, &mut sizes, &|module: &str| bail!("{module} was fast enough"))?;

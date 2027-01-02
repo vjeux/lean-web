@@ -305,9 +305,7 @@ impl Stock {
         let modules = repo.path(&build).join(lake::MODULES);
         let alone = |module: &str| self.build_alone(repo, &repo.path(&build), module);
         let alone: Option<&large::Alone> = (times == Times::Now).then_some(&alone);
-        let Held { mut wrong, later } = large::hold(repo, &modules, libraries, &took, alone)?;
-        later.iter().for_each(|line| println!("{line}"));
-        Ok(wrong.is_empty() || tree::report("memory", &mut wrong) == Verdict::Pass)
+        Ok(is_right(large::hold(repo, &modules, libraries, &took, alone)?, times))
     }
 
     /// Build a module that is built already once more, by itself and into nothing that stays, as Lake has built it; what that takes.
@@ -372,8 +370,21 @@ impl Stock {
 pub enum Times {
     /// Once all are built.
     Now,
-    /// By whoever asks for that later (`build --times`): a landing has other things to do until everything else is over.
+    /// By whoever asks for that later (`build --times`): a landing has other things to do until everything else is over, and refuses at once what no busy machine explains.
     Later,
+    /// The same, where that is the next step, as in the cycle: what takes too much is found there, and everything is built.
+    AtTheEnd,
+}
+
+/// Whether a build was right by what its modules took. What is only too slow or too large is built, and others can go on with it: on Jan 2 2027 one module of 407 s was why a whole cycle said nothing of stock Lean, for the axioms, the replay and eleven other steps waited for a build that had "failed".
+fn is_right(held: Held, times: Times) -> bool {
+    let Held { mut wrong, later } = held;
+    later.iter().for_each(|line| println!("{line}"));
+    if times == Times::AtTheEnd {
+        wrong.iter().for_each(|own| println!("{}{own}", large::TO_BE_MEASURED));
+        return true;
+    }
+    wrong.is_empty() || tree::report("memory", &mut wrong) == Verdict::Pass
 }
 
 /// `cargo xtask build --stock`: stock Lean builds these libraries, or all of them without one, from their sources, and says which
@@ -556,6 +567,18 @@ pub fn check_version(tree: &Tree, versions: &Versions) -> Result<Vec<Finding>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 003 FR17, spec 004 FR10: what a module took refuses the build where somebody measures it now, and in a landing what no busy machine explains. Where a later step does that, the build has gone well, and says what it has seen: everything was built, and the others have to run on it.
+    #[test]
+    fn a_slow_module_stops_no_other_check() {
+        let held = || Held { wrong: vec![tree::Finding::new("A.B", 0, "took 407 s")], later: vec![] };
+        assert_eq!(
+            [Times::Now, Times::Later, Times::AtTheEnd].map(|times| is_right(held(), times)),
+            [false, false, true]
+        );
+        let fine = || Held { wrong: vec![], later: vec!["A.C took 200 s".to_string()] };
+        assert!([Times::Now, Times::Later, Times::AtTheEnd].iter().all(|times| is_right(fine(), *times)));
+    }
 
     /// spec 003 FR3: the toolchain that builds is a release and says which version of Lean it is, and what checks is of the
     /// same one in every version set.
