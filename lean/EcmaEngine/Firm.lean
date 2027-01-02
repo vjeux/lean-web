@@ -6,9 +6,9 @@ import EcmaEngine.Canonical
 # What stays in the store, whatever runs (§6.1.7.3)
 
 `Stays` has what the invariants of the essential internal methods say of the store itself: an object that can't be extended stays one, with its prototype and without the properties that it has not,
-and a property that is not configurable stays as it is, but for the value of one that can be written. A String object has properties besides: the code units of its String (`unitOf`), which are in no store.
-Here every operation of the store is asked whether it keeps that: all but those that change [[Extensible]], [[Prototype]] and properties do, whatever they write, and these do under a condition, which the
-steps that call them have to see to.
+and a property that is not configurable stays as it is, but for the value of one that can be written. A String object has properties besides: the code units of its String (`unitOf`), which are in no
+store. Here every operation of the store is asked whether it keeps that: all but those that change [[Extensible]], [[Prototype]] and properties do, whatever they write, and these do under a condition,
+which the steps that call them have to see to.
 -/
 
 namespace EcmaEngine.Invariants
@@ -97,8 +97,8 @@ def isGuarded (f : Name) : Bool :=
   Nat.beq f n%"Extensible" || Nat.beq f n%"Prototype" || Nat.beq f n%"GetPrototypeOf" || Nat.beq f n%"SetPrototypeOf" || Nat.beq f n%"IsExtensible" || Nat.beq f n%"PreventExtensions" ||
     Nat.beq f n%"GetOwnProperty" || Nat.beq f n%"DefineOwnProperty" || Nat.beq f n%"HasProperty" || Nat.beq f n%"Get" || Nat.beq f n%"Set" || Nat.beq f n%"Delete" || Nat.beq f n%"OwnPropertyKeys" || Nat.beq f n%"StringData"
 
-/-- The program reads Numbers in keys in a way that is settled (`Canon`): the steps behind CanonicalNumericIndexString only calculate, and no |StringNumericLiteral| has an early error, whatever the parser makes
-of it. -/
+/-- The program reads Numbers in keys in a way that is settled (`Canon`): the steps behind CanonicalNumericIndexString only calculate, and no |StringNumericLiteral| has an early error, whatever the
+parser makes of it. -/
 structure ReadsNumbers (P : Machine.Program) : Prop where
   steady : ∀ g ∈ [n%"Number::toString", n%"RoundMVResult"], Steady P g
   rules : ∀ table n r n', P.sdos.find? n%"StringNumericValue" = some table → findRule table n = some (r, n') → Steady P r.proc
@@ -106,9 +106,19 @@ structure ReadsNumbers (P : Machine.Program) : Prop where
   early : ∀ {M : Model} (t : M.Str) (root : ParseNode) (tree : Ref), parsedNumber P t = .ok root → earlyErrorClosures (M := M) P tree (root.earlyErrorNodes false []) = []
   points : Points.HasPoints P
 
+/-- The parser reads the decimal digits of an index as that number, where it gives a tree for them, and it doesn't refuse them. The model has room for such a text (spec 004 FR1). -/
+structure ReadsIndices (M : Model) (P : Machine.Program) : Prop where
+  keys : Keys.HasKeys P
+  bits : 64 ≤ M.limits.bigIntBits
+  room : 21 ≤ M.limits.stringLength
+  index : ∀ (t : M.Str) (i : Nat), Prim.arrayIndex? t = some i → match parsedNumber P t with
+    | .ok root => wholeOf root = some i
+    | .error (.syntaxError _) => False
+    | .error _ => True
+
 /-- The property that a String has for a key that is one of its indices (§10.4.3.5): one code unit, which can't be changed. -/
-noncomputable def unitOf (P : Machine.Program) (s : M.Str) : Key M.toSorts → Option (Property M.toSorts)
-  | .str t => match indexIn (canonOf P t) with
+def unitOf (s : M.Str) : Key M.toSorts → Option (Property M.toSorts)
+  | .str t => match Prim.arrayIndex? t with
     | some i => match Nat.blt i (M.strLength s) with
       | true => some (.data ⟨.str (M.strSub s i (i + 1)), rfl⟩ false true false)
       | false => none
@@ -116,80 +126,72 @@ noncomputable def unitOf (P : Machine.Program) (s : M.Str) : Key M.toSorts → O
   | .sym _ => none
 
 /-- The property that a String object has for a key besides those in the store (§10.4.3). -/
-noncomputable def indexOf (P : Machine.Program) (σ : M.Store) (o : Ref) (k : Key M.toSorts) : Option (Property M.toSorts) :=
+def indexOf (σ : M.Store) (o : Ref) (k : Key M.toSorts) : Option (Property M.toSorts) :=
   match M.field σ o n%"GetOwnProperty", M.field σ o n%"StringData" with
   | .alg g, .str s => match Nat.beq g n%"String exotic object.[[GetOwnProperty]]" with
-    | true => unitOf P s k
+    | true => unitOf s k
     | false => none
   | _, _ => none
 
-/-- The own property of an object whose [[GetOwnProperty]] is the one of ordinary objects or of String objects. -/
-noncomputable def own (P : Machine.Program) (σ : M.Store) (o : Ref) (k : Key M.toSorts) : Option (Property M.toSorts) := (M.prop σ o k).or (indexOf P σ o k)
+/-- The own property of an object whose [[GetOwnProperty]] is the one of ordinary objects or of String objects. The program is a parameter for the objects that come next: which keys are Numbers, and
+no properties of a TypedArray, is what its steps find. -/
+def own (_ : Machine.Program) (σ : M.Store) (o : Ref) (k : Key M.toSorts) : Option (Property M.toSorts) := (M.prop σ o k).or (indexOf σ o k)
+
+/-- A String object: its [[GetOwnProperty]] is that of §10.4.3, and it has a String of no more code units than there are array indices, in a program that reads and writes these as Numbers. -/
+structure IsString (P : Machine.Program) (σ : M.Store) (o : Ref) : Prop where
+  numbers : ReadsNumbers P
+  indices : ReadsIndices M P
+  property : M.field σ o n%"GetOwnProperty" = .alg n%"String exotic object.[[GetOwnProperty]]"
+  text : ∃ s, M.field σ o n%"StringData" = .str s ∧ M.strLength s ≤ 4294967295
 
 /-- Whether the [[GetOwnProperty]] of an object says what is in the store, and the indices of its String when it is a String object. -/
-def Owns (P : Machine.Program) (σ : M.Store) (o : Ref) : Prop := M.field σ o n%"GetOwnProperty" = .absent ∨
-  ReadsNumbers P ∧ M.field σ o n%"GetOwnProperty" = .alg n%"String exotic object.[[GetOwnProperty]]" ∧ ∃ s, M.field σ o n%"StringData" = .str s
+def Owns (P : Machine.Program) (σ : M.Store) (o : Ref) : Prop := M.field σ o n%"GetOwnProperty" = .absent ∨ IsString P σ o
 
 /-- What has a field is there. -/
 theorem there_of_field {o : Ref} {f : Name} (h : M.field σ o f ≠ .absent) : There σ o := fun hn => h (by
   rw [M.laws.fields_eq, show M.fields σ o = [] from congrArg Contents.fields hn]; rfl)
 
 /-- A code unit of a String is a data property, and fixed. -/
-theorem unitOf_data {s : M.Str} {k : Key M.toSorts} {p : Property M.toSorts} (h : unitOf P s k = some p) : ∃ v, p = .data v false true false := by
+theorem unitOf_data {s : M.Str} {k : Key M.toSorts} {p : Property M.toSorts} (h : unitOf s k = some p) : ∃ v, p = .data v false true false := by
   unfold unitOf at h
   repeat' split at h
   · cases h; exact ⟨_, rfl⟩
   all_goals cases h
 
-/-- A key that is no index of a String has no unit. -/
-theorem unitOf_none {s t : M.Str} (h : ∀ i, indexIn (canonOf P t) = some i → M.strLength s ≤ i) : unitOf P s (.str t) = none := by
-  unfold unitOf
-  simp only
-  cases hi : indexIn (canonOf P t) with
-  | none => rfl
-  | some i =>
-    have hb : Nat.blt i (M.strLength s) = false := by rw [← Bool.not_eq_true]; exact fun hb => absurd (Nat.le_of_ble_eq_true hb) (Nat.not_le_of_lt (Nat.lt_succ_of_le (h i hi)))
-    simp only [hb]
-
-theorem unitOf_at {s t : M.Str} {i : Nat} (h : indexIn (canonOf P t) = some i) (hi : i < M.strLength s) : unitOf P s (.str t) = some (.data ⟨.str (M.strSub s i (i + 1)), rfl⟩ false true false) := by
-  have hb : Nat.blt i (M.strLength s) = true := Nat.ble_eq_true_of_le hi
-  unfold unitOf
-  simp only [h, hb]
-
-theorem indexOf_unit {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (h : indexOf P σ o k = some p) : ∃ s, M.field σ o n%"StringData" = .str s ∧ unitOf P s k = some p := by
+theorem indexOf_unit {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (h : indexOf σ o k = some p) : ∃ s, M.field σ o n%"StringData" = .str s ∧ unitOf s k = some p := by
   unfold indexOf at h
   split at h
   · next hs => split at h <;> first | exact ⟨_, hs, h⟩ | cases h
   · cases h
 
 theorem indexOf_string {o : Ref} {s : M.Str} (h : M.field σ o n%"GetOwnProperty" = .alg n%"String exotic object.[[GetOwnProperty]]") (hs : M.field σ o n%"StringData" = .str s) (k : Key M.toSorts) :
-    indexOf P σ o k = unitOf P s k := by unfold indexOf; rw [h, hs]
+    indexOf σ o k = unitOf s k := by unfold indexOf; rw [h, hs]
 
-theorem indexOf_fixed {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (h : indexOf P σ o k = some p) : isFixed p = true := by
+theorem indexOf_fixed {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (h : indexOf σ o k = some p) : isFixed p = true := by
   obtain ⟨s, _, h⟩ := indexOf_unit h
   obtain ⟨v, rfl⟩ := unitOf_data h; rfl
 
-theorem indexOf_ordinary {o : Ref} (h : M.field σ o n%"GetOwnProperty" = .absent) (k : Key M.toSorts) : indexOf P σ o k = none := by unfold indexOf; rw [h]
+theorem indexOf_ordinary {o : Ref} (h : M.field σ o n%"GetOwnProperty" = .absent) (k : Key M.toSorts) : indexOf σ o k = none := by unfold indexOf; rw [h]
 
 theorem own_ordinary {o : Ref} (h : M.field σ o n%"GetOwnProperty" = .absent) (k : Key M.toSorts) : own P σ o k = M.prop σ o k := by unfold own; rw [indexOf_ordinary h, Option.or_none]
 
 theorem own_prop {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (h : M.prop σ o k = some p) : own P σ o k = some p := by unfold own; rw [h]; rfl
 
-theorem own_none {o : Ref} {k : Key M.toSorts} : own P σ o k = none ↔ M.prop σ o k = none ∧ indexOf P σ o k = none := by unfold own; exact Option.or_eq_none_iff
+theorem own_none {o : Ref} {k : Key M.toSorts} : own P σ o k = none ↔ M.prop σ o k = none ∧ indexOf σ o k = none := by unfold own; exact Option.or_eq_none_iff
 
 /-- A property that isn't in the store is an index of a String, and fixed. -/
-theorem own_index {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (h : M.prop σ o k = none) (hp : own P σ o k = some p) : indexOf P σ o k = some p := by unfold own at hp; rw [h] at hp; exact hp
+theorem own_index {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (h : M.prop σ o k = none) (hp : own P σ o k = some p) : indexOf σ o k = some p := by unfold own at hp; rw [h] at hp; exact hp
 
-theorem indexOf_same {o : Ref} (h : M.field σ' o n%"GetOwnProperty" = M.field σ o n%"GetOwnProperty") (h' : M.field σ' o n%"StringData" = M.field σ o n%"StringData") (k : Key M.toSorts) : indexOf P σ' o k = indexOf P σ o k := by
+theorem indexOf_same {o : Ref} (h : M.field σ' o n%"GetOwnProperty" = M.field σ o n%"GetOwnProperty") (h' : M.field σ' o n%"StringData" = M.field σ o n%"StringData") (k : Key M.toSorts) : indexOf σ' o k = indexOf σ o k := by
   unfold indexOf; rw [h, h']
 
-/-- An object whose properties are those of `own`, and that can be extended when the store says so: its [[GetOwnProperty]] is that of ordinary objects or of String objects, its [[IsExtensible]] that of
-ordinary ones, and it has the "corresponding internal slot named [[Extensible]]" (§10.1). A String object has nothing in the store for an index of its String. -/
+/-- An object whose properties are those of `own`, and that can be extended when the store says so: its [[GetOwnProperty]] is that of ordinary objects or of String objects, its [[IsExtensible]] that
+of ordinary ones, and it has the "corresponding internal slot named [[Extensible]]" (§10.1). A String object has nothing in the store for an index of its String. -/
 structure IsPlain (P : Machine.Program) (σ : M.Store) (o : Ref) : Prop where
   owns : Owns P σ o
   asks : M.field σ o n%"IsExtensible" = .absent
   slot : ∃ b, M.field σ o n%"Extensible" = .bool b
-  apart : ∀ k, indexOf P σ o k ≠ none → M.prop σ o k = none
+  apart : ∀ k, indexOf σ o k ≠ none → M.prop σ o k = none
 
 /-- What the store `σ'` keeps of every object that there is in `σ`. -/
 structure Stays (P : Machine.Program) (σ σ' : M.Store) : Prop where
@@ -197,7 +199,7 @@ structure Stays (P : Machine.Program) (σ σ' : M.Store) : Prop where
   method : ∀ o f, IsObject σ o → isGuarded f = true → f ≠ n%"Extensible" → f ≠ n%"Prototype" → M.field σ' o f = M.field σ o f
   extensible : ∀ o, IsObject σ o → M.field σ' o n%"Extensible" = M.field σ o n%"Extensible" ∨ IsClosed σ' o
   prototype : ∀ o, IsObject σ o → IsClosed σ o → M.field σ' o n%"Prototype" = M.field σ o n%"Prototype"
-  absent : ∀ o k, IsObject σ o → IsPlain P σ o → IsClosed σ o ∨ indexOf P σ o k ≠ none → M.prop σ o k = none → M.prop σ' o k = none
+  absent : ∀ o k, IsObject σ o → IsPlain P σ o → IsClosed σ o ∨ indexOf σ o k ≠ none → M.prop σ o k = none → M.prop σ' o k = none
   fixed : ∀ o k p, IsObject σ o → IsPlain P σ o → M.prop σ o k = some p → isFixed p = true → ∃ p', M.prop σ' o k = some p' ∧ IsStill p p'
   keys : ∀ r, (M.propKeys σ r).Nodup → (M.propKeys σ' r).Nodup
 
@@ -207,11 +209,11 @@ theorem IsObject.there {o : Ref} (h : IsObject σ o) : There σ o := there_of_ki
 
 theorem Stays.object (h : Stays P σ σ') {o : Ref} (ho : IsObject σ o) : IsObject σ' o := (h.kind o (by rw [show M.kind σ o = _ from ho]; exact nofun)).trans ho
 
-theorem Stays.index (h : Stays P σ σ') {o : Ref} (ho : IsObject σ o) (k : Key M.toSorts) : indexOf P σ' o k = indexOf P σ o k :=
+theorem Stays.index (h : Stays P σ σ') {o : Ref} (ho : IsObject σ o) (k : Key M.toSorts) : indexOf σ' o k = indexOf σ o k :=
   indexOf_same (h.method o _ ho (by decide) (by decide) (by decide)) (h.method o _ ho (by decide) (by decide) (by decide)) k
 
 theorem Owns.same {o : Ref} (hp : Owns P σ o) (h : M.field σ' o n%"GetOwnProperty" = M.field σ o n%"GetOwnProperty") (h' : M.field σ' o n%"StringData" = M.field σ o n%"StringData") : Owns P σ' o := by
-  unfold Owns; rw [h, h']; exact hp
+  exact hp.imp h.trans fun hp => ⟨hp.numbers, hp.indices, h.trans hp.property, hp.text.imp fun _ ⟨h₁, h₂⟩ => ⟨h'.trans h₁, h₂⟩⟩
 
 theorem Stays.owns (h : Stays P σ σ') {o : Ref} (ho : IsObject σ o) (hp : Owns P σ o) : Owns P σ' o :=
   hp.same (h.method o _ ho (by decide) (by decide) (by decide)) (h.method o _ ho (by decide) (by decide) (by decide))
@@ -263,7 +265,7 @@ theorem Stays.of_changed {r : Ref} {c : Contents M.toSorts} (h : M.Changed σ σ
     (method : IsObject σ r → ∀ f, isGuarded f = true → f ≠ n%"Extensible" → f ≠ n%"Prototype" → (find? f c.fields).getD .absent = M.field σ r f)
     (extensible : IsObject σ r → (find? n%"Extensible" c.fields).getD .absent = M.field σ r n%"Extensible" ∨ (find? n%"Extensible" c.fields).getD .absent = .bool false)
     (prototype : IsObject σ r → IsClosed σ r → (find? n%"Prototype" c.fields).getD .absent = M.field σ r n%"Prototype")
-    (absent : IsObject σ r → IsPlain P σ r → ∀ k, IsClosed σ r ∨ indexOf P σ r k ≠ none → M.prop σ r k = none → c.prop k = none)
+    (absent : IsObject σ r → IsPlain P σ r → ∀ k, IsClosed σ r ∨ indexOf σ r k ≠ none → M.prop σ r k = none → c.prop k = none)
     (fixed : IsObject σ r → IsPlain P σ r → ∀ k p, M.prop σ r k = some p → isFixed p = true → ∃ p', c.prop k = some p' ∧ IsStill p p')
     (keys : (M.propKeys σ r).Nodup → c.propKeys.Nodup) : Stays P σ σ' := by
   have at_ : M.contents σ' r = c := by rw [h r, ite_eq_left rfl]
@@ -396,7 +398,7 @@ theorem setPrototype_stays {o : Ref} {v : Value M} (h : ¬IsClosed σ o) : Stays
 theorem same_fields (o : Ref) (g : Name) : (find? g (M.contents σ o).fields).getD .absent = M.field σ o g := (M.laws.fields_eq σ o g).symm
 
 /-- A property of an object gets other attributes, or is new: the object can be extended when it is new, and one that is not configurable is still what it was. -/
-theorem setProp_stays {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (new : IsObject σ o → IsPlain P σ o → M.prop σ o k = none → ¬IsClosed σ o ∧ indexOf P σ o k = none)
+theorem setProp_stays {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} (new : IsObject σ o → IsPlain P σ o → M.prop σ o k = none → ¬IsClosed σ o ∧ indexOf σ o k = none)
     (still : IsObject σ o → IsPlain P σ o → ∀ q, M.prop σ o k = some q → isFixed q = true → IsStill q p) : Stays P σ (M.setProp σ o k p) := by
   by_cases hk : M.kind σ o = none
   · exact .of_same ((M.laws.written_nowhere σ o hk).2.2.2.2.2.2.1 k p)

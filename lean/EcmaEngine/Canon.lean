@@ -166,10 +166,6 @@ def Canonical (P : Machine.Program) (t : M.Str) (v : Value M) : Prop :=
   | true => v = .num M.numNegZero
   | false => ∃ x s, Reads P t x ∧ Writes P x s ∧ v = bif isSame s (.str t) then x else .undefined
 
-open Classical in
-/-- The value that a String has as a key that is a Number, or *undefined*. -/
-noncomputable def canonOf (P : Machine.Program) (t : M.Str) : Value M := if h : ∃ v, Canonical P t v then h.choose else .undefined
-
 /-- The index that such a value is: an integral Number that isn't *-0* (§10.4.3.5, steps 3 and 4). -/
 def indexIn (v : Value M) : Option Nat := match v with
   | .num x => match M.numIs x M.numNegZero, Prim.intOfNum x with

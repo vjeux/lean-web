@@ -3,8 +3,8 @@ import EcmaEngine.Define
 /-!
 # What a run finds that a key is as a Number (§7.1.21)
 
-CanonicalNumericIndexString returns `canonOf` of a text in every run, whatever runs beside it and whatever the store has: what it asks for ends in steps that only calculate (`Steady`), and these come to one
-value for each text (`canonical_one`).
+What CanonicalNumericIndexString returns for a text is what some steps that only calculate (`Steady`) come to (`Canonical`), whatever runs beside it and whatever the store has. For each text that is one value
+(`canonical_one`).
 -/
 
 namespace EcmaEngine.Invariants
@@ -280,14 +280,6 @@ theorem toNumber_returns (hl : PassesOn P H (specs P) n%"ToNumber") : ReturnsWel
   · cases e
   · cases e; exact ⟨hp, hk⟩
 
-omit s in
-/-- What the steps of CanonicalNumericIndexString give for a text is the value that it has. -/
-theorem canonOf_eq (hr : ReadsNumbers P) {t : M.Str} {v : Value M} (h : Canonical P t v) : v = canonOf P t := by
-  have hv : ∃ v, Canonical P t v := ⟨v, h⟩
-  unfold canonOf
-  rw [dite_eq_left hv]
-  exact canonical_one hr.settled h hv.choose_spec
-
 /-- CanonicalNumericIndexString (§7.1.21). -/
 theorem canonicalNumericIndexString_returns (hl : PassesOn P H (specs P) n%"CanonicalNumericIndexString") : ReturnsWell P H (specs P) n%"CanonicalNumericIndexString" := by
   refine s.returns (by decide) rfl hl fun ws σ₀ hlen n => ?_
@@ -297,7 +289,7 @@ theorem canonicalNumericIndexString_returns (hl : PassesOn P H (specs P) n%"Cano
   case neg => exact .anything fun r σ' => s.post (a := n%"CanonicalNumericIndexString") (by decide) rfl rfl fun hr t e => absurd ⟨hr, t, (List.cons.inj e).1⟩ hv
   obtain ⟨hr, t, rfl⟩ := hv
   have post_ {r : Value M} {σ' : M.Store} (h : Canonical P t r) (hg : Keeps σ₀ σ') : (specs P).post n%"CanonicalNumericIndexString" (initialLocals [.str t] 3) σ₀ r σ' :=
-    s.post (a := n%"CanonicalNumericIndexString") (by decide) rfl rfl fun _ t' e => by cases e; exact ⟨canonOf_eq hr h, hg⟩
+    s.post (a := n%"CanonicalNumericIndexString") (by decide) rfl rfl fun _ t' e => by cases e; exact ⟨h, hg⟩
   have test_ (E : Env M) : test E (initialLocals [.str t] 3) (.is (.var 0) (.lit (.string u%"-0"))) σ₀ = .ok (M.strIs t (M.strLit u%"-0")) σ₀ := rfl
   cases hm : M.strIs t (M.strLit u%"-0") with
   | true =>

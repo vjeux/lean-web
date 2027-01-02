@@ -8,8 +8,9 @@ import EcmaEngine.ShortcutCorrect
 /-!
 # No run of ES2026 changes what the invariants of the essential internal methods rest on (§6.1.7.3)
 
-`EcmaEngine.Invariants.Setting.kept` for the standard itself: the kernel has looked at every one of its algorithms (`KeptLines`), and at every one of ES2026 with Annex B (`KeptLinesAnnexB`). Nothing is
-asked of the parser, so this is about runs of any text that it reads. Only the keys of a String object want something of it: `ReadsLiterals`, for the |StringNumericLiteral| of a key.
+`EcmaEngine.Invariants.Setting.kept` for the standard itself: the kernel has looked at every one of its algorithms (`KeptLines`), and at every one of ES2026 with Annex B (`KeptLinesAnnexB`). Nothing
+is asked of the parser, so this is about runs of any text that it reads. Only the keys of a String object want something of it: `ReadsLiterals`, for the |StringNumericLiteral| of a key, which
+`Run.NumericKeysTest` proves.
 -/
 
 namespace EcmaEngine.Invariants
@@ -125,8 +126,8 @@ theorem IsFit.checked : Checked (lower p parser).plain where
       rw [hq] at h; cases h; cases ht
     exact ⟨throws, fun pc p i h => everyLine_at (t := fun _ i => isOwn i) (n := 0) (by rfl) (fetch_line hq h)⟩
 
-/-- A text that the kernel has looked at is a program of which everything holds that the proof asks for, for every parser, for every model of its values, and for every host that does nothing to objects that the
-invariants forbid. -/
+/-- A text that the kernel has looked at is a program of which everything holds that the proof asks for, for every parser, for every model of its values, and for every host that does nothing to
+objects that the invariants forbid. -/
 theorem IsFit.setting {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps (lower p parser).plain H) : Setting M (lower p parser).plain H where
   answers := ha
   host := hh
@@ -252,9 +253,9 @@ theorem host_keeps {P : Machine.Program} : HostKeeps P host := by
       · cases e <;> rfl
       · cases e
 
-/-- spec 010 FR12 (§6.1.7.3): **whatever a program does, no object changes in what the invariants of the essential internal methods rest on** (`Stays`), from any time that control passes on to any later
-one. That is so for ES2026 (`the_standard_is_fit`) and for it with Annex B (`annexB_is_fit`), for every parser, for the exact model, for every host that changes nothing of that itself, and for what an
-implementation answers, when it changes nothing that is there. -/
+/-- spec 010 FR12 (§6.1.7.3): **whatever a program does, no object changes in what the invariants of the essential internal methods rest on** (`Stays`), from any time that control passes on to any
+later one. That is so for ES2026 (`the_standard_is_fit`) and for it with Annex B (`annexB_is_fit`), for every parser, for the exact model, for every host that changes nothing of that itself, and for
+what an implementation answers, when it changes nothing that is there. -/
 theorem objects_stay {text : Notation.Program} (fit : IsFit text) (parser : ParserOps) {p : Profile} {answers : EcmaEngine.Answers} {H : HostOps (withAnswers p answers)}
     (ha : ∀ what args σ, OnlyAdds p answers σ (answers what args σ)) (hh : HostKeeps (lower text parser).plain H) {main : AlgId}
     {args : List (Value (withAnswers p answers))} {h : H.State} {c₀ c c' d d' : Config (withAnswers p answers) H} {cs ds : List H.Choice} {x y : Option H.Choice}
@@ -262,7 +263,8 @@ theorem objects_stay {text : Notation.Program} (fit : IsFit text) (parser : Pars
     (hh₁ : Hands c c') (hd : Reaches (lower text parser).plain H c' ds d) (hy : Step (lower text parser).plain H d y d') (hh₂ : Hands d d') : Stays (lower text parser).plain c'.store d'.store :=
   (fit.setting (exact_answers ha) hh).keeps_objects hs hn hc hx hh₁ hd hy hh₂
 
-/-- spec 005 FR13: another text is not fit as it is: in the one with the texts after ES2026 the steps that are looked at one by one would have to be looked at again. A text without algorithms isn't either. -/
+/-- spec 005 FR13: another text is not fit as it is: in the one with the texts after ES2026 the steps that are looked at one by one would have to be looked at again. A text without algorithms isn't
+either. -/
 theorem no_text_is_not_fit : ¬IsFit {} := fun h => by
   have := List.map_inj_left.1 (h.steps KernelTest.parser) n%"OrdinaryGet" (by decide)
   cases this
@@ -272,8 +274,8 @@ theorem no_text_is_not_fit : ¬IsFit {} := fun h => by
 /-- An algorithm with these steps. -/
 def withSteps (id : AlgId) (size : Nat) (code : List Instr) : Proc := { id, params := [.required], size, code := ⟨code.map fun i => ⟨0, i⟩⟩ }
 
-/-- spec 005 FR13: an algorithm that makes an object extensible again, one that gives an object that it gets another prototype, and one that puts a property on it. The check accepts none of them, but accepts
-the same writes to an object that the algorithm has just made, and that an object is made one that can't be extended. -/
+/-- spec 005 FR13: an algorithm that makes an object extensible again, one that gives an object that it gets another prototype, and one that puts a property on it. The check accepts none of them, but
+accepts the same writes to an object that the algorithm has just made, and that an object is made one that can't be extended. -/
 theorem refuses_other_writes :
     flows (withSteps n%"Opens" 1 [.setField (.var 0) n%"Extensible" (.lit (.bool true))]) [] = false ∧
     flows (withSteps n%"Moves" 1 [.setField (.var 0) n%"Prototype" (.lit .null)]) [] = false ∧

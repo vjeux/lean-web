@@ -4,8 +4,8 @@ import EcmaEngine.Reading
 /-!
 # What is known of the algorithms that the invariants rest on
 
-`specs` has what two operations ask of their callers, and what some algorithms return, in the words of the store: of descriptors, of the essential internal methods of ordinary objects and String objects, of
-the operations under them, and of what makes a Number of a key. Everything else returns whatever it returns.
+`specs` has what two operations ask of their callers, and what some algorithms return, in the words of the store: of descriptors, of the essential internal methods of ordinary objects and String
+objects, of the operations under them, and of what makes a Number of a key. Everything else returns whatever it returns.
 -/
 
 namespace EcmaEngine.Invariants
@@ -29,8 +29,8 @@ theorem Describes.keeps {c : Ref} {p : Property M.toSorts} {σ σ' : M.Store} (h
 /-- Whether a Record has a field. -/
 def Has (σ : M.Store) (d : Ref) (f : Name) : Prop := M.field σ d f ≠ .absent
 
-/-- Two properties are the same, but for the value of one that can be written. That value is not in the store for some objects: what an arguments object has is in a variable, and what a TypedArray has in its
-buffer. -/
+/-- Two properties are the same, but for the value of one that can be written. That value is not in the store for some objects: what an arguments object has is in a variable, and what a TypedArray has
+in its buffer. -/
 def Near (p p' : Property M.toSorts) : Prop := p = p' ∨ ∃ v v' e c, p = .data v true e c ∧ p' = .data v' true e c
 
 theorem Near.fixed {p p' : Property M.toSorts} (h : Near p p') : isFixed p = isFixed p' := by rcases h with rfl | ⟨_, _, _, _, rfl, rfl⟩ <;> rfl
@@ -79,8 +79,8 @@ theorem Obeys.near {σ : M.Store} {d : Ref} {p p' : Property M.toSorts} (h : Obe
   · exact h
   · exact ⟨h.configurable, h.enumerable, h.rest.1, nofun⟩
 
-/-- Nothing is asked of a property that is not configurable that it isn't. `c` is the description of it, and `u` the object that is written to, if there is one. No steps look for fields of both kinds in a
-Record unless they write it, so that is left out where there is no such object. -/
+/-- Nothing is asked of a property that is not configurable that it isn't. `c` is the description of it, and `u` the object that is written to, if there is one. No steps look for fields of both kinds
+in a Record unless they write it, so that is left out where there is no such object. -/
 def AsksNoMore (P : Machine.Program) (σ : M.Store) (u : Value M) (d c : Ref) : Prop :=
   ∀ p, Describes σ c p → isFixed p = true → (isAccessor σ c → ¬isData σ d ∨ ∃ o, u = .obj o ∧ IsObject σ o ∧ IsPlain P σ o) → Obeys σ d p
 
@@ -137,10 +137,6 @@ def writesTo : Says M := fun vs σ v _ => ∀ o (k : Key M.toSorts) w r d p, vs 
 /-- The keys of an object, in a List that is new. -/
 def lists : Says M := fun vs σ v σ' => ∀ o, vs = [.obj o] → There σ o → ∃ l, v = .list l ∧ (M.elems σ' l).Perm ((M.propKeys σ o).map Key.val) ∧ M.contents σ' o = M.contents σ o
 
-/-- A String object: its [[GetOwnProperty]] is that of §10.4.3, and it has a String. -/
-def IsString (P : Machine.Program) (σ : M.Store) (o : Ref) : Prop :=
-  ReadsNumbers P ∧ M.field σ o n%"GetOwnProperty" = .alg n%"String exotic object.[[GetOwnProperty]]" ∧ ∃ s, M.field σ o n%"StringData" = .str s
-
 /-- The same of the [[GetOwnProperty]] of String objects. -/
 def tellsString (P : Machine.Program) : Says M := fun vs σ v σ' => ∀ o (k : Key M.toSorts), vs = [.obj o, k.val] → IsString P σ o → tellsOwn P σ o k v σ'
 
@@ -164,20 +160,15 @@ def parsesNumber (P : Machine.Program) (t : M.Str) (v : Value M) (σ' : M.Store)
 def writesNumber' (P : Machine.Program) : Says M := fun vs σ v σ' => ReadsNumbers P → ∀ x, vs = [.num x] → Writes P (.num x) v ∧ Keeps σ σ'
 
 /-- The unit of a String at the index that a key is. -/
-def tellsUnit (P : Machine.Program) : Says M := fun vs σ v σ' => ReadsNumbers P → ∀ o (k : Key M.toSorts) s, vs = [.obj o, k.val] → M.field σ o n%"StringData" = .str s → Keeps σ σ' ∧ Tells σ' (unitOf P s k) v
-
-/-- The parser reads the text of an index as that number, and the model has room for it (spec 004 FR1). -/
-structure ReadsIndices (M : Model) (P : Machine.Program) : Prop where
-  keys : Keys.HasKeys P
-  room : 21 ≤ M.limits.stringLength
-  index : ∀ (t : M.Str) (i : Nat), Prim.arrayIndex? t = some i → parsedIndex P t = some i
+def tellsUnit (P : Machine.Program) : Says M := fun vs σ v σ' => ReadsNumbers P → ReadsIndices M P → ∀ o (k : Key M.toSorts) s, vs = [.obj o, k.val] → M.field σ o n%"StringData" = .str s →
+  M.strLength s ≤ 4294967295 → Keeps σ σ' ∧ Tells σ' (unitOf s k) v
 
 /-- ToIntegerOrInfinity (§7.1.5) of an array index. -/
 def integerOfIndex (P : Machine.Program) : Says M := fun vs σ v σ' => ReadsNumbers P → ReadsIndices M P → ∀ (t : M.Str) i, vs = [.str t] → Prim.arrayIndex? t = some i → v = Prim.nat i ∧ Keeps σ σ'
 
-/-- The keys of a String object, each once, in a List: of each own property one. A String with more code units than there are array indices is left out: no engine makes one. -/
-def listsString (P : Machine.Program) : Says M := fun vs σ v σ' => ∀ o s, vs = [.obj o] → IsString P σ o → (∀ k, indexOf P σ o k ≠ none → M.prop σ o k = none) → M.field σ o n%"StringData" = .str s →
-  M.strLength s ≤ 4294967295 → ReadsIndices M P → (M.propKeys σ o).Nodup → ∃ (l : Ref) (ks : List (Key M.toSorts)), v = .list l ∧ M.elems σ' l = ks.map Key.val ∧ ks.Nodup ∧ ∀ k, k ∈ ks ↔ own P σ o k ≠ none
+/-- The keys of a String object, each once, in a List: of each own property one. -/
+def listsString (P : Machine.Program) : Says M := fun vs σ v σ' => ∀ o, vs = [.obj o] → IsString P σ o → (∀ k, indexOf σ o k ≠ none → M.prop σ o k = none) → (M.propKeys σ o).Nodup →
+  ∃ (l : Ref) (ks : List (Key M.toSorts)), v = .list l ∧ M.elems σ' l = ks.map Key.val ∧ ks.Nodup ∧ ∀ k, k ∈ ks ↔ own P σ o k ≠ none
 
 /-- What is known of the algorithms, by their names. -/
 def posts (P : Machine.Program) : List (AlgId × Says M) := [
@@ -221,7 +212,7 @@ def posts (P : Machine.Program) : List (AlgId × Says M) := [
   (n%"StringToNumber", ofText P [] fun t v _ => Reads P t v),
   (n%"ToNumber", normally (ofText P [] fun t v _ => Reads P t v)),
   (n%"ToString", normally (writesNumber' P)),
-  (n%"CanonicalNumericIndexString", ofText P [] fun t v _ => v = canonOf P t)]
+  (n%"CanonicalNumericIndexString", ofText P [] fun t v _ => Canonical P t v)]
 
 /-- What an algorithm is known to return, when it is one of them. -/
 def says (P : Machine.Program) (g : AlgId) : Says M := (find? g (posts P)).getD fun _ _ _ _ => True

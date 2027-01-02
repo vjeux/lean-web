@@ -5,9 +5,9 @@ import EcmaEngine.Ordinary
 /-!
 # What a key that is a Number rests on (§7.1.21)
 
-Which Number a key is can be told by its text alone (`canonOf`) when the steps that read a |StringNumericLiteral| and write a Number only calculate and call each other, and return Numbers and Strings.
-`isSettled` asks that of a program, for the kernel. What the parser makes of a text is an assumption about the parser (`ReadsLiterals`): its tree for a |StringNumericLiteral| has no production with an early
-error, and the decimal digits of an index are a literal of that number. That is not proved yet of the parser that runs (`EcmaParse`).
+Which Number a key is can be told by its text alone (`canonical_one`) when the steps that read a |StringNumericLiteral| and write a Number only calculate and call each other, and return Numbers and
+Strings. `isSettled` asks that of a program, for the kernel. What the parser makes of a text is asked of the parser (`ReadsLiterals`): its tree for a |StringNumericLiteral| has no production with an
+early error, and the decimal digits of an index are the literal of that number. `Run.NumericKeysTest` proves both of the parser that runs (`EcmaParse`), for ES2026 and for it with Annex B.
 -/
 
 namespace EcmaEngine.Invariants
@@ -108,11 +108,14 @@ def givesText (P : Machine.Program) : Bool := match P.def? n%"Number::toString" 
 def isSettled (P : Machine.Program) : Bool :=
   (settling P).all (isSettling P (settling P)) && (n%"RoundMVResult" :: rulesOf P n%"StringNumericValue").all (givesNumber P) && givesText P
 
-/-- What is asked of a parser for a |StringNumericLiteral|: its tree has no production with an early error, and decimal digits are the literal of their number. This is an assumption: of the
-parser that runs it is not proved yet. -/
+/-- What is asked of a parser for a |StringNumericLiteral|: its tree has no production with an early error, and it doesn't refuse the decimal digits of an index, and has them as the literal of that
+number if it has a tree for them. `Run.NumericKeysTest` proves it of the parser that runs. -/
 structure ReadsLiterals (P : Machine.Program) : Prop where
   early : ∀ us root, P.parser.parse n%"StringNumericLiteral" 0 false us = .ok root → ∀ n ∈ root.earlyErrorNodes false [], P.earlyErrors.find? n.alt = none
-  index : ∀ us i, IsDecimal i us → i < 4294967295 → ∃ root, P.parser.parse n%"StringNumericLiteral" 0 false us = .ok root ∧ wholeOf root = some i
+  index : ∀ us i, IsDecimal i us → i < 4294967295 → match P.parser.parse n%"StringNumericLiteral" 0 false us with
+    | .ok root => wholeOf root = some i
+    | .error (.syntaxError _) => False
+    | .error _ => True
 
 /-! ## What the check says -/
 
@@ -191,17 +194,14 @@ theorem reads_numbers (h : isSettled P = true) (hp : ReadsLiterals P) (points : 
 /-- The same of the texts of indices, in a model that has room for them (spec 004 FR1). -/
 theorem reads_indices {M : Model} (hp : ReadsLiterals P) (keys : HasKeys P) (bits : 64 ≤ M.limits.bigIntBits) (room : 21 ≤ M.limits.stringLength) : ReadsIndices M P where
   keys := keys
+  bits := bits
   room := room
   index t i h := by
     obtain ⟨hd, hi⟩ := arrayIndex_iff.1 h
-    obtain ⟨root, hr, hw⟩ := hp.index _ i hd hi
-    unfold parsedIndex
-    rw [h, Nat.ble_eq_true_of_le bits]
-    simp only
-    rw [hr]
-    simp only
-    rw [hw]
-    simp only
-    rw [show Nat.blt i 4294967296 = true from Nat.ble_eq_true_of_le (Nat.lt_trans hi (by decide))]
+    obtain ⟨e₁, e₂⟩ := Keys.encode_digits _ (Keys.digits_of_index h)
+    have hs : sourceOf t = t := M.laws.strUnits_inj _ _ (by unfold sourceOf; rw [e₂, e₁, M.laws.strUnits_of _ (M.laws.strUnits_lt t)])
+    unfold parsedNumber
+    rw [hs]
+    exact hp.index _ i hd hi
 
 end EcmaEngine.Invariants

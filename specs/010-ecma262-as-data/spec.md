@@ -204,7 +204,7 @@ The JavaScript semantics is the text of ECMA-262, transcribed into a formal nota
 | FR12 | `theorem EcmaEngine.SchemaTest.other_records_are_refused` (Records, their fields, classes and methods) | unit, integration, proof |
 | FR12 | `theorem EcmaEngine.SchemaTest.records_have_their_fields` | unit, integration, proof |
 | FR12 | `theorem EcmaEngine.SchemaTest.shared_methods` | unit, integration, proof |
-| FR12 | `theorem EcmaEngine.StringObjectTest.string_objects_keep` (and so do String objects, §10.4.3, with a parser that gives no early error for a key that is a numeric string and reads decimal digits as their number, which is not proved of ours yet) | unit, integration, proof |
+| FR12 | `theorem EcmaEngine.StringObjectTest.string_objects_keep` (and so do String objects, §10.4.3, with a parser that gives no early error for a key that is a numeric string and reads decimal digits as their number) | unit, integration, proof |
 | FR12 | `theorem EcmaEngine.UnicodePatternsTest.algorithms_are_the_same` | unit, integration, proof |
 | FR12 | `theorem EcmaEngine.UnicodePatternsTest.grammar_is_the_same` | unit, integration, proof |
 | FR12 | `theorem EcmaEngine.UnicodePatternsTest.other_grammars_are_others` | unit, integration, proof |
@@ -214,10 +214,12 @@ The JavaScript semantics is the text of ECMA-262, transcribed into a formal nota
 | FR12 | `theorem EcmaEngine.UsesTest.uses_are_listed` | unit, integration, proof |
 | FR12 | `theorem EcmaEngine.UsesTest.uses_are_seen` (which algorithms use what) | unit, integration, proof |
 | FR12 | `theorem Host.Test.functions_of_the_host` | unit, integration, proof |
+| FR12 | `theorem Run.NumericKeysTest.others_are_refused` (grammars and early errors that would be wrong there) | unit, integration, proof |
+| FR12 | `theorem Run.NumericKeysTest.our_parser_reads_literals` (what it asks of a parser, proved of the one that runs) | unit, integration, proof |
+| FR12 | `theorem Run.NumericKeysTest.string_objects_keep` (the same of the parser that runs, for ES2026 and with Annex B) | unit, integration, proof |
 | FR12 | `TODO theorem arguments_objects_keep` | proof |
 | FR12 | `TODO theorem arrays_keep` | proof |
 | FR12 | `TODO theorem module_namespaces_keep` | proof |
-| FR12 | `TODO theorem our_parser_reads_literals` (our parser has what these theorems ask of one) | proof |
 | FR12 | `TODO theorem proxies_keep` (so do the other kinds of objects, §10.4 and §10.5, as §6.1.7.3 says of all standard ones) | proof |
 | FR12 | `TODO theorem typed_arrays_keep` | proof |
 | FR12 | `units_are_named_by_numbers_too` | unit, integration, proof |

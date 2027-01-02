@@ -3,15 +3,14 @@ import EcmaEngine.OrdinaryTest
 /-!
 # What the calls of a String object return over time (§6.1.7.3, §10.4.3)
 
-A String object has a property for each code unit of its String that is in no slot and in no property of the store. `string_objects_keep` is `Setting.program_keeps` for these objects, for ES2026 itself and for
-it with Annex B.
+A String object has a property for each code unit of its String that is in no slot and in no property of the store. `string_objects_keep` is `Setting.program_keeps` for these objects, for ES2026
+itself and for it with Annex B.
 
-The theorem rests on two assumptions about the parser (`ReadsLiterals`), for which Number a key is is found by parsing it:
+Which Number a key is is found by parsing it, so the theorem asks two things of the parser (`ReadsLiterals`):
 - what it gives for a |StringNumericLiteral| has no production with an early error;
 - the decimal digits of an array index are the literal of that number.
 
-`digits_are_read` proves them of `digitsParser`, which reads decimal digits alone, so they ask nothing impossible. **Of the parser that runs (`EcmaParse`) they are not proved yet**, and until then the theorem
-says nothing of it.
+`Run.NumericKeysTest` proves them of the parser that runs, and has the theorem for it. `digits_are_read` proves them of `digitsParser`, which reads decimal digits alone.
 
 With `digitsParser` a program makes the String object of `"ab"`, gives it a constant and a property that can be written, calls each essential internal method of it, closes it, and calls them again, as
 `EcmaEngine.OrdinaryTest` does with an ordinary object.
@@ -23,8 +22,8 @@ namespace EcmaEngine.StringObjectTest
 open Ecma Ecma.Machine Ecma.Invariants EcmaEngine.Invariants EcmaEngine.ShortcutCorrect EcmaEngine.ShortcutCorrect.Keys KernelTest Ecma.Terms
 open EcmaEngine.OrdinaryTest (M o key one two descriptor call seenIn seen_keeps at' trail brokenBy changed putting asked answers)
 
-/-- spec 010 FR12 (§6.1.7.3, §10.4.3): **in every run, the calls of a String object keep the rules for the essential internal methods.** That is so for ES2026 and for it with Annex B, with every parser that
-reads decimal digits as their number (`ReadsLiterals`), in every model that has room for the text of an index, and with every host that does nothing to objects that the rules forbid. -/
+/-- spec 010 FR12 (§6.1.7.3, §10.4.3): **in every run, the calls of a String object keep the rules for the essential internal methods.** That is so for ES2026 and for it with Annex B, with every
+parser that reads decimal digits as their number (`ReadsLiterals`), in every model that has room for the text of an index, and with every host that does nothing to objects that the rules forbid. -/
 theorem string_objects_keep {text : Notation.Program} (fit : IsFit text) {parser : ParserOps} (reads : ReadsLiterals (lower text parser).plain) {M : Ecma.Model} (bits : 64 ≤ M.limits.bigIntBits)
     (room : 21 ≤ M.limits.stringLength) {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps (lower text parser).plain H) {at_ : Nat → Config M H} {last : Nat} {o : Ref} {main : AlgId}
     {args : List (Value M)} {h : H.State} (hs : start (lower text parser).plain H main args h = .ok (at_ 0)) (hn : isOnlyNamed main = false) (hr : IsRun (lower text parser).plain H at_ last)
@@ -191,7 +190,8 @@ theorem digits_are_read {P : Machine.Program} (hp : P.parser = digitsParser) (ea
     rw [hp]
     obtain ⟨t, ht⟩ := digitsOf_has us none h.1 (.inl h.2.1)
     have hr : digitsParser.parse n%"StringNumericLiteral" 0 false us = .ok (literalOf t) := by rw [digits_parsed, ht]
-    exact ⟨_, hr, (digitsOf_is us none 0 nofun (fun _ => rfl) ht).trans (congrArg some h.2.2.2)⟩
+    rw [hr]
+    exact (digitsOf_is us none 0 nofun (fun _ => rfl) ht).trans (congrArg some h.2.2.2)
 
 /-! ## A program -/
 
@@ -317,8 +317,8 @@ def holds : Bool := asked program main.id isStringObject == some true
 
 /-! ## Texts with a wrong step -/
 
-/-- spec 010 FR12, spec 005 FR13: the program sees 111 calls of its object, some of them while another one runs, and breaks no rule. In each of these texts one step is wrong, and the same program breaks a
-rule:
+/-- spec 010 FR12, spec 005 FR13: the program sees 111 calls of its object, some of them while another one runs, and breaks no rule. In each of these texts one step is wrong, and the same program
+breaks a rule:
 - a code unit becomes another one: a descriptor fits what is there whatever it says (§10.1.6.2), or is not looked at (§10.4.3.2, step 2.b);
 - [[GetOwnProperty]] forgets the code units (§10.4.3.1, step 3), or those behind the first one (§10.4.3.5, step 8);
 - [[OwnPropertyKeys]] leaves out the code units (§10.4.3.3, step 5), or the properties with other names (step 7). -/

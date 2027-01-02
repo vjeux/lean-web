@@ -363,9 +363,13 @@ still spidermonkey = proxyWithSource(
 
 typed-array-that-is-sealed
 lifted builtin 3 Object.isSealed(listable($object))
+lifted builtin 3 Object.seal(listable($object))
 never v8 Object.isSealed(listable(
+never v8 Object.seal(listable(
 still v8 Object.isSealed(untyped(
+still v8 Object.seal(untyped(
 still javascriptcore Object.isSealed(listable(
+still javascriptcore Object.seal(listable(
 
 uninitialized-before-the-value
 elsewhere javascriptcore known_departures_are_not_written

@@ -56,7 +56,7 @@ inductive Serves (P : Machine.Program) (σ : M.Store) (o : Ref) : Name → AlgId
   | immutable (h : M.field σ o n%"GetPrototypeOf" = .absent) : Serves P σ o n%"SetPrototypeOf" n%"immutable prototype exotic object.[[SetPrototypeOf]]"
   | stringProperty (h : IsString P σ o) : Serves P σ o n%"GetOwnProperty" n%"String exotic object.[[GetOwnProperty]]"
   | stringDefine (h : IsString P σ o) : Serves P σ o n%"DefineOwnProperty" n%"String exotic object.[[DefineOwnProperty]]"
-  | stringKeys (h : IsString P σ o) (hi : ReadsIndices M P) (hl : ∀ t, M.field σ o n%"StringData" = .str t → M.strLength t ≤ 4294967295) : Serves P σ o n%"OwnPropertyKeys" n%"String exotic object.[[OwnPropertyKeys]]"
+  | stringKeys (h : IsString P σ o) : Serves P σ o n%"OwnPropertyKeys" n%"String exotic object.[[OwnPropertyKeys]]"
 
 /-- An object each of whose essential internal methods is an algorithm that serves as it. -/
 structure IsFaithful (P : Machine.Program) (σ : M.Store) (o : Ref) : Prop where
@@ -74,7 +74,7 @@ theorem same_method (hs : Stays P σ σ') {o : Ref} (ho : IsObject σ o) {m : Na
 theorem same_string (hs : Stays P σ σ') {o : Ref} (ho : IsObject σ o) : M.field σ' o n%"StringData" = M.field σ o n%"StringData" := hs.method o _ ho (by decide) (by decide) (by decide)
 
 theorem Serves.stays {o : Ref} {m : Name} {g : AlgId} (h : Serves P σ o m g) (ho : IsObject σ o) (hs : Stays P σ σ') : Serves P σ' o m g := by
-  have string (h : IsString P σ o) : IsString P σ' o := ⟨h.1, (same_method hs ho (by decide)).trans h.2.1, h.2.2.imp fun _ h => (same_string hs ho).trans h⟩
+  have string (h : IsString P σ o) : IsString P σ' o := ⟨h.numbers, h.indices, (same_method hs ho (by decide)).trans h.property, h.text.imp fun _ ⟨h, hl⟩ => ⟨(same_string hs ho).trans h, hl⟩⟩
   cases h with
   | ordinary h h₁ h₂ => exact .ordinary h h₁ h₂
   | property h => exact .property ((same_method hs ho (by decide)).trans h)
@@ -82,7 +82,7 @@ theorem Serves.stays {o : Ref} {m : Name} {g : AlgId} (h : Serves P σ o m g) (h
   | immutable h => exact .immutable ((same_method hs ho (by decide)).trans h)
   | stringProperty h => exact .stringProperty (string h)
   | stringDefine h => exact .stringDefine (string h)
-  | stringKeys h hi hl => exact .stringKeys (string h) hi fun t ht => hl t ((same_string hs ho).symm.trans ht)
+  | stringKeys h => exact .stringKeys (string h)
 
 /-- A faithful object stays one, whatever runs. -/
 theorem IsFaithful.stays {o : Ref} (h : IsFaithful P σ o) (hs : Stays P σ σ') : IsFaithful P σ' o where
@@ -318,9 +318,8 @@ theorem lists_own {o : Ref} {b e : M.Store} {g : AlgId} {l : Ref} {ks : List (Ke
     refine ⟨hp.nodup_iff.2 once, fun k => ?_⟩
     rw [own_ordinary hm, hp.mem_iff, ← Option.isSome_iff_ne_none, M.laws.prop_isSome, List.any_eq_true]
     exact ⟨fun h => ⟨k, h, key_refl k⟩, fun ⟨k', h, e⟩ => key_eq e ▸ h⟩
-  | stringKeys hs hi hlen =>
-    obtain ⟨t, ht⟩ := hs.2.2
-    obtain ⟨l', ks', e', hks, h₁, h₂⟩ := (show listsString P [.obj o] b (.list l) e from h _ _ rfl) o t rfl hs hb.plain.apart ht (hlen t ht) hi once
+  | stringKeys hs =>
+    obtain ⟨l', ks', e', hks, h₁, h₂⟩ := (show listsString P [.obj o] b (.list l) e from h _ _ rfl) o rfl hs hb.plain.apart once
     cases e'
     obtain rfl := same_keys (hl.symm.trans hks)
     exact ⟨h₁, h₂⟩
@@ -521,8 +520,9 @@ theorem Serves.steps {σ : M.Store} {m : Name} {g : AlgId} {n : Nat} (h : Serves
                         exact ⟨by decide, _, rfl, rfl, rfl⟩
   | stringDefine _ => obtain rfl : n = 2 := by simpa using hm
                       exact ⟨by decide, _, rfl, rfl, rfl⟩
-  | stringKeys _ _ _ => obtain rfl : n = 0 := by simpa using hm
-                        exact ⟨by decide, _, rfl, rfl, rfl⟩
+  | stringKeys _ =>
+    obtain rfl : n = 0 := by simpa using hm
+    exact ⟨by decide, _, rfl, rfl, rfl⟩
 
 /-- What is known of a call that was seen, by the algorithm that the object's method is: `says`, between two stores in which control changed hands. The first of them has what there was when the call was
 performed. -/
@@ -660,10 +660,10 @@ structure IsStringObject (σ : M.Store) (o : Ref) : Prop where
 /-- A String object tells the truth, in a program that reads and writes indices as Numbers. -/
 theorem IsStringObject.faithful (hr : ReadsNumbers P) (hi : ReadsIndices M P) {o : Ref} (h : IsStringObject σ o) : IsFaithful P σ o := by
   obtain ⟨t, ht, hl, free⟩ := h.text
-  have string : IsString P σ o := ⟨hr, h.property, t, ht⟩
+  have string : IsString P σ o := ⟨hr, hi, h.property, t, ht, hl⟩
   refine ⟨h.object, ⟨.inr string, h.methods _ (by decide), h.extensible, fun k hk => ?_⟩, fun m hm => ?_⟩
   · rw [indexOf_string h.property ht] at hk
-    obtain ⟨s, i, rfl, hs, hlt⟩ := (unitOf_index hr hi hl).1 hk
+    obtain ⟨s, i, rfl, hs, hlt⟩ := unit_index.1 hk
     exact free s i hs hlt
   have ordinary {m : Name} {g : AlgId} (hm : M.field σ o m = .absent) (hg : ordinaryMethod m = some g) (h₁ : m ≠ n%"GetOwnProperty") (h₂ : m ≠ n%"OwnPropertyKeys") : ∃ g, HasMethod σ o m g ∧ Serves P σ o m g :=
     ⟨g, .inl ⟨hm, hg⟩, .ordinary hg h₁ h₂⟩
@@ -679,6 +679,6 @@ theorem IsStringObject.faithful (hr : ReadsNumbers P) (hi : ReadsIndices M P) {o
   · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
   · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
   · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
-  · exact ⟨_, .inr h.keys, .stringKeys string hi fun t' ht' => by rw [ht] at ht'; cases ht'; exact hl⟩
+  · exact ⟨_, .inr h.keys, .stringKeys string⟩
 
 end EcmaEngine.Invariants

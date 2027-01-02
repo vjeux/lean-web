@@ -1,5 +1,5 @@
 import EcmaEngine.DateSteps
-import EcmaEngine.Numerals
+import EcmaEngine.Indices
 
 /-!
 # String objects (§10.4.3)
@@ -13,52 +13,49 @@ open Ecma Ecma.Machine EcmaEngine.ShortcutCorrect EcmaEngine.Additions KernelTes
 
 variable {M : Model} {H : HostOps M} {P : Machine.Program} {a : AlgId} {L₀ L L' : Locals M} {σ₀ b b' σ σ₁ σ₂ σ' : M.Store} {pc pc' n m : Nat} {E : Env M}
 
-/-! ## Numbers that are indices -/
+/-! ## The code unit at an index -/
 
-/-- What an integral Number is, and whether it is *-0* or less than that. -/
-theorem index_cases {x : M.Number} {i : Int} (hi : Prim.intOfNum x = some i) :
-    (i < 0 ∧ M.numLt x M.numNegZero = true ∧ indexIn (.num x) = none) ∨ (M.numIs x M.numNegZero = true ∧ indexIn (.num x) = none) ∨
-      ∃ j : Nat, i = j ∧ M.numIs x M.numNegZero = false ∧ M.numLt x M.numNegZero = false ∧ indexIn (.num x) = some j ∧ M.numMath x = some (.int j) := by
-  have hm : M.numMath x = some (.int i) := by
-    unfold Prim.intOfNum at hi
-    split at hi
-    · next n h => cases hi; exact h
-    · cases hi
-  have hlt := M.laws.numLt_iff x M.numNegZero
-  rw [M.laws.numView_negZero] at hlt
-  have hs := M.laws.numIs_iff x M.numNegZero
-  rw [M.laws.numView_negZero] at hs
-  have hmath := M.laws.numMath_eq x
-  rw [hm] at hmath
-  cases hv : M.numView x with
-  | nan => rw [hv] at hmath; cases hmath
-  | posInf => rw [hv] at hmath; cases hmath
-  | negInf => rw [hv] at hmath; cases hmath
-  | negZero => exact .inr (.inl ⟨hs.2 hv, by simp only [indexIn, hs.2 hv]⟩)
-  | real q =>
-    rw [hv] at hmath hlt hs
-    have hq : Math.ofRat q = .int i := (Option.some.inj hmath).symm
-    have hqi : q = (i : Rat) := by
-      have := congrArg Math.rat? hq
-      rw [Math.rat?_ofRat] at this
-      exact Option.some.inj this
-    have hz : M.numIs x M.numNegZero = false := by rw [← Bool.not_eq_true, hs]; exact nofun
-    by_cases hneg : i < 0
-    · refine .inl ⟨hneg, hlt.2 ?_, ?_⟩
-      · show q < 0
-        rw [hqi]; exact_mod_cast hneg
-      · simp only [indexIn, hz, hi]
-        cases i with
-        | ofNat j => exact absurd hneg (Int.not_lt.2 (Int.natCast_nonneg j))
-        | negSucc j => rfl
-    · obtain ⟨j, rfl⟩ := Int.eq_ofNat_of_zero_le (Int.not_lt.1 hneg)
-      refine .inr (.inr ⟨j, rfl, hz, ?_, by simp only [indexIn, hz, hi], hm⟩)
-      rw [← Bool.not_eq_true, hlt]
-      show ¬q < 0
-      rw [hqi]; exact_mod_cast hneg
+section
+variable {s t : M.Str} {c : Value M}
 
-/-- A value that is no index is no unit of a String. -/
-theorem unit_none {s t : M.Str} (h : indexIn (canonOf P t) = none) : unitOf P s (.str t) = none := unitOf_none fun i hi => by rw [h] at hi; cases hi
+/-- A value that is no index, or one behind the end, is no unit of a String. -/
+theorem unit_none (hr : ReadsNumbers P) (hi : ReadsIndices M P) (hc : Canonical P t c) (h : ∀ i, indexIn c = some i → M.strLength s ≤ i) : unitOf s (.str t) = none := by
+  unfold unitOf
+  simp only
+  cases hx : Prim.arrayIndex? t with
+  | none => rfl
+  | some i =>
+    have hb : Nat.blt i (M.strLength s) = false := by
+      rw [← Bool.not_eq_true]
+      exact fun hb => absurd (Nat.le_of_ble_eq_true hb) (Nat.not_le_of_lt (Nat.lt_succ_of_le (h i ((index_iff hr hi hc (arrayIndex_iff.1 hx).2).2 hx))))
+    simp only [hb]
+
+theorem unit_at (hr : ReadsNumbers P) (hi : ReadsIndices M P) (hc : Canonical P t c) (hs : M.strLength s ≤ 4294967295) {i : Nat} (h : indexIn c = some i) (hlt : i < M.strLength s) :
+    unitOf s (.str t) = some (.data ⟨.str (M.strSub s i (i + 1)), rfl⟩ false true false) := by
+  have hx := (index_iff hr hi hc (Nat.lt_of_lt_of_le hlt hs)).1 h
+  have hb : Nat.blt i (M.strLength s) = true := Nat.ble_eq_true_of_le hlt
+  unfold unitOf
+  simp only [hx, hb]
+
+/-- The keys with a unit are the array indices below the length. -/
+theorem unit_index {k : Key M.toSorts} : unitOf s k ≠ none ↔ ∃ t i, k = .str t ∧ Prim.arrayIndex? t = some i ∧ i < M.strLength s := by
+  cases k with
+  | sym x => exact ⟨fun h => absurd rfl h, fun ⟨_, _, e, _⟩ => by cases e⟩
+  | str t =>
+    unfold unitOf
+    simp only
+    cases hx : Prim.arrayIndex? t with
+    | none => exact ⟨fun h => absurd rfl h, fun ⟨t', i, e, ht, _⟩ => by cases e; rw [hx] at ht; cases ht⟩
+    | some i =>
+      cases hb : Nat.blt i (M.strLength s) with
+      | true =>
+        simp only [hb]
+        exact ⟨fun _ => ⟨t, i, rfl, hx, Nat.le_of_ble_eq_true hb⟩, fun _ h => by cases h⟩
+      | false =>
+        simp only [hb]
+        exact ⟨fun h => absurd rfl h, fun ⟨t', j, e, ht, hlt⟩ => by cases e; rw [hx] at ht; cases ht; rw [show Nat.blt i (M.strLength s) = true from Nat.ble_eq_true_of_le hlt] at hb; cases hb⟩
+
+end
 
 theorem intLt_nat (i j : Nat) : Math.lt (.int i) (.int j) = decide (i < j) := by
   show Nat.blt i j = _
@@ -105,35 +102,29 @@ theorem stringGetOwnProperty_returns (hl : PassesOn P H (specs P) n%"StringGetOw
   refine s.returns (by decide) rfl hl fun ws σ₀ hlen n => ?_
   obtain ⟨v, w, rfl⟩ := two hlen
   have at_ := s.has.fetch (a := n%"StringGetOwnProperty") (by decide)
-  by_cases hv : ReadsNumbers P ∧ ∃ (o : Ref) (k : Key M.toSorts) (t : M.Str), v = .obj o ∧ w = k.val ∧ M.field σ₀ o n%"StringData" = .str t
-  case neg => exact .anything fun r σ' => s.post (a := n%"StringGetOwnProperty") (by decide) rfl rfl fun hr o k t e h => absurd ⟨hr, o, k, t, (List.cons.inj e).1, (List.cons.inj (List.cons.inj e).2).1, h⟩ hv
-  obtain ⟨hr, o, k, txt, rfl, rfl, hs⟩ := hv
-  have post_ {r : Value M} {σ' : M.Store} (hk : Keeps σ₀ σ') (h : Tells σ' (unitOf P txt k) r) : (specs P).post n%"StringGetOwnProperty" (initialLocals [.obj o, k.val] 7) σ₀ r σ' :=
-    s.post (a := n%"StringGetOwnProperty") (by decide) rfl rfl fun _ o' k' t' e h' => by
+  by_cases hv : ReadsNumbers P ∧ ReadsIndices M P ∧ ∃ (o : Ref) (k : Key M.toSorts) (t : M.Str), v = .obj o ∧ w = k.val ∧ M.field σ₀ o n%"StringData" = .str t ∧ M.strLength t ≤ 4294967295
+  case neg => exact .anything fun r σ' => s.post (a := n%"StringGetOwnProperty") (by decide) rfl rfl fun hr hi o k t e h hl => absurd ⟨hr, hi, o, k, t, (List.cons.inj e).1, (List.cons.inj (List.cons.inj e).2).1, h, hl⟩ hv
+  obtain ⟨hr, hin, o, k, txt, rfl, rfl, hs, hle⟩ := hv
+  have post_ {r : Value M} {σ' : M.Store} (hk : Keeps σ₀ σ') (h : Tells σ' (unitOf txt k) r) : (specs P).post n%"StringGetOwnProperty" (initialLocals [.obj o, k.val] 7) σ₀ r σ' :=
+    s.post (a := n%"StringGetOwnProperty") (by decide) rfl rfl fun _ _ o' k' t' e h' _ => by
       obtain ⟨rfl, rfl, _⟩ := same_call e
       rw [hs] at h'; cases h'
       exact ⟨hk, h⟩
-  have nothing {pc n : Nat} {b σ : M.Store} {L : Locals M} {p : Notation.StepPath} (hf : Machine.fetch P n%"StringGetOwnProperty" pc = some ⟨p, .ret (.lit .undefined)⟩) (hk : Keeps σ₀ σ) (h : unitOf P txt k = none) :
+  have nothing {pc n : Nat} {b σ : M.Store} {L : Locals M} {p : Notation.StepPath} (hf : Machine.fetch P n%"StringGetOwnProperty" pc = some ⟨p, .ret (.lit .undefined)⟩) (hk : Keeps σ₀ σ) (h : unitOf txt k = none) :
       FineFor P H (specs P) n%"StringGetOwnProperty" False (initialLocals [.obj o, k.val] 7) σ₀ n b pc L σ := .gives hf rfl fun _ _ _ he _ _ => by cases he; exact post_ hk (.inl ⟨h, rfl⟩)
   cases k with
   | sym x => exact .yes s.answers (at_ 0) (fun E _ => rfl) (nothing (at_ 1) (.refl _) rfl)
   | str t =>
     refine .no s.answers (at_ 0) (fun E _ => rfl) ?_
     refine s.named (at_ 2) (by decide) rfl rfl rfl rfl (vs := [.str t]) (fun E => rfl) fun c σ₁ b₁ _ _ h => ?_
-    obtain ⟨hc, hk⟩ : c = canonOf P t ∧ Keeps σ₀ σ₁ := h.elim (fun h => nomatch h.2) fun h => h hr t rfl
+    obtain ⟨hc, hk⟩ : Canonical P t c ∧ Keeps σ₀ σ₁ := h.elim (fun h => nomatch h.2) fun h => h hr t rfl
+    have none_ (h : indexIn c = none) : unitOf txt (.str t) = none := unit_none hr hin hc fun i hi => by rw [h] at hi; cases hi
     have hs₁ : M.field σ₁ o n%"StringData" = .str txt := (Properties.kept_field hk (there_of_field (by rw [hs]; exact nofun)) _).trans hs
     -- whether the Number is an integral one
     by_cases hx : ∃ x i, c = .num x ∧ Prim.intOfNum x = some i
     case neg =>
-      refine .ask s.answers (at_ 3) rfl (fun _ _ _ => nothing (at_ 4) hk (unit_none ?_)) fun E _ ht => ?_
-      · rw [← hc]
-        cases c <;> first | rfl | skip
-        next x =>
-          unfold indexIn
-          simp only
-          split
-          · next h => exact absurd ⟨_, _, rfl, h⟩ hx
-          · rfl
+      refine .ask s.answers (at_ 3) rfl (fun _ _ _ => nothing (at_ 4) hk (none_ ?_)) fun E _ ht => ?_
+      · cases c <;> first | rfl | exact Option.eq_none_iff_forall_not_mem.2 fun i hi => hx ⟨_, _, rfl, (indexIn_num hi).2⟩
       · -- it is one, so it has an integer
         have ht : about (fun v σ => .ok (isA E σ (.kind .integralNumber) v)) (readLocal c σ₁) = .ok true σ₁ := not_ok ht
         exfalso
@@ -162,9 +153,8 @@ theorem stringGetOwnProperty_returns (hl : PassesOn P H (specs P) n%"StringGetOw
         rw [h₂]
         cases M.numLt x M.numNegZero <;> rfl
     rcases index_cases hi with ⟨_, hlt, hn⟩ | ⟨hz, hn⟩ | ⟨j, rfl, hz, hlt, hj, hm⟩
-    · exact .yes s.answers (at_ 5) (fun E _ => by rw [negative, hlt, Bool.or_true]) (nothing (at_ 6) hk (unit_none (by rw [← hc]; exact hn)))
-    · exact .yes s.answers (at_ 5) (fun E _ => by rw [negative, hz, Bool.true_or]) (nothing (at_ 6) hk (unit_none (by rw [← hc]; exact hn)))
-    rw [hc] at hj
+    · exact .yes s.answers (at_ 5) (fun E _ => by rw [negative, hlt, Bool.or_true]) (nothing (at_ 6) hk (none_ hn))
+    · exact .yes s.answers (at_ 5) (fun E _ => by rw [negative, hz, Bool.true_or]) (nothing (at_ 6) hk (none_ hn))
     refine .no s.answers (at_ 5) (fun E _ => by rw [negative, hz, hlt]; rfl) ?_
     refine .read s.answers (at_ 7) rfl fun E v hE he => ?_
     obtain ⟨rfl, _⟩ := s.has.slot_ok hE (x := 0) (o := o) rfl rfl he
@@ -178,7 +168,7 @@ theorem stringGetOwnProperty_returns (hl : PassesOn P H (specs P) n%"StringGetOw
       rw [hm]; rfl
     by_cases hlt : j < M.strLength txt
     case neg =>
-      refine .yes s.answers (at_ 10) (fun E _ => compare_is (v := Prim.nat j) (w := Prim.nat (M.strLength txt)) (index rfl) rfl ?_) (nothing (at_ 11) hk (unitOf_none fun i hi => ?_))
+      refine .yes s.answers (at_ 10) (fun E _ => compare_is (v := Prim.nat j) (w := Prim.nat (M.strLength txt)) (index rfl) rfl ?_) (nothing (at_ 11) hk (unit_none hr hin hc fun i hi => ?_))
       · show Except.ok (!Math.lt (.int j) (.int (M.strLength txt))) = _
         rw [intLt_nat, decide_eq_false hlt]; rfl
       · rw [hj] at hi; cases hi; exact Nat.le_of_not_lt hlt
@@ -190,12 +180,12 @@ theorem stringGetOwnProperty_returns (hl : PassesOn P H (specs P) n%"StringGetOw
       show (match Nat.ble j (j + 1) && Nat.ble (j + 1) (M.strLength txt) with | true => _ | false => _) = _
       rw [Nat.ble_eq_true_of_le (Nat.le_succ j), Nat.ble_eq_true_of_le hlt]; rfl
     obtain ⟨hk', d, rfl, hd⟩ := describes_new (v := ⟨.str (M.strSub txt j (j + 1)), rfl⟩) he
-    exact post_ (hk.trans hk') (.inr ⟨_, _, d, unitOf_at hj hlt, .inl rfl, rfl, hd⟩)
+    exact post_ (hk.trans hk') (.inr ⟨_, _, d, unit_at hr hin hc hle hj hlt, .inl rfl, rfl, hd⟩)
 
 omit s in
 theorem isString_kept {o : Ref} (hk : Keeps σ σ') (h : IsString P σ o) : IsString P σ' o := by
-  have there := there_of_field (f := n%"GetOwnProperty") (by rw [h.2.1]; exact nofun)
-  exact ⟨h.1, (Properties.kept_field hk there _).trans h.2.1, h.2.2.imp fun _ hs => (Properties.kept_field hk there _).trans hs⟩
+  have there := there_of_field (f := n%"GetOwnProperty") (by rw [h.property]; exact nofun)
+  exact ⟨h.numbers, h.indices, (Properties.kept_field hk there _).trans h.property, h.text.imp fun _ ⟨hs, hl⟩ => ⟨(Properties.kept_field hk there _).trans hs, hl⟩⟩
 
 /-- The [[GetOwnProperty]] of String objects (§10.4.3.1). -/
 theorem stringGetOwnPropertyMethod_returns (hl : PassesOn P H (specs P) n%"String exotic object.[[GetOwnProperty]]") : ReturnsWell P H (specs P) n%"String exotic object.[[GetOwnProperty]]" := by
@@ -205,8 +195,8 @@ theorem stringGetOwnPropertyMethod_returns (hl : PassesOn P H (specs P) n%"Strin
   by_cases hv : ∃ (o : Ref) (k : Key M.toSorts), v = .obj o ∧ w = k.val ∧ IsString P σ₀ o
   case neg => exact .anything fun r σ' => s.post (a := n%"String exotic object.[[GetOwnProperty]]") (by decide) rfl rfl fun _ _ _ o k e h => absurd ⟨o, k, (List.cons.inj e).1, (List.cons.inj (List.cons.inj e).2).1, h⟩ hv
   obtain ⟨o, k, rfl, rfl, ho⟩ := hv
-  have there : There σ₀ o := there_of_field (f := n%"GetOwnProperty") (by rw [ho.2.1]; exact nofun)
-  obtain ⟨hr, hm, txt, hs⟩ := id ho
+  have there : There σ₀ o := there_of_field (f := n%"GetOwnProperty") (by rw [ho.property]; exact nofun)
+  obtain ⟨hr, hin, hm, txt, hs, hle⟩ := id ho
   have post_ {r : Value M} {σ' : M.Store} (h : tellsOwn P σ₀ o k r σ') {w : Value M} (hw : toCompletion (.ok r σ') = .ok w σ') :
       (specs P).post n%"String exotic object.[[GetOwnProperty]]" (initialLocals [.obj o, k.val] 4) σ₀ w σ' := by
     refine s.post (a := n%"String exotic object.[[GetOwnProperty]]") (by decide) rfl rfl fun x y e o' k' e' _ => ?_
@@ -226,10 +216,10 @@ theorem stringGetOwnPropertyMethod_returns (hl : PassesOn P H (specs P) n%"Strin
   · have hn : r = .undefined := (is_undefined_ok (not_ok hu)).1 rfl
     obtain ⟨hp, _⟩ := ht.resolve_right fun ⟨_, _, _, _, _, e, _⟩ => by rw [hn] at e; cases e
     refine s.named (at_ 3) (by decide) rfl rfl rfl rfl (vs := [.obj o, k.val]) (fun E => by cases k <;> rfl) fun r' σ₂ b₂ _ _ h => ?_
-    obtain ⟨hk', ht'⟩ : Keeps σ₁ σ₂ ∧ Tells σ₂ (unitOf P txt k) r' := h.elim (fun h => nomatch h.2) fun h => h hr o k txt rfl ((Properties.kept_field hk there _).trans hs)
+    obtain ⟨hk', ht'⟩ : Keeps σ₁ σ₂ ∧ Tells σ₂ (unitOf txt k) r' := h.elim (fun h => nomatch h.2) fun h => h hr hin o k txt rfl ((Properties.kept_field hk there _).trans hs) hle
     refine .ret (at_ 4) fun E w σ₃ _ he _ _ => ?_
     have he : toCompletion (readLocal r' σ₂) = .ok w σ₃ := he
-    have hown : own P σ₀ o k = unitOf P txt k := by unfold own; rw [hp, indexOf_string hm hs]; rfl
+    have hown : own P σ₀ o k = unitOf txt k := by unfold own; rw [hp, indexOf_string hm hs]; rfl
     have hq : toCompletion (.ok r' σ₂) = .ok w σ₃ ∧ σ₃ = σ₂ := by
       rcases ht' with ⟨_, rfl⟩ | ⟨_, _, _, _, _, rfl, _⟩ <;> (cases he; exact ⟨rfl, rfl⟩)
     obtain ⟨he, rfl⟩ := hq
@@ -266,7 +256,7 @@ theorem stringDefineOwnProperty_returns (hl : PassesOn P H (specs P) n%"String e
     exact absurd ⟨o, k, d', e₁, e₂, e₃, h₁, h₂, h₃⟩ hv
   obtain ⟨o, k, d, rfl, rfl, rfl, ho, hp, hstr⟩ := hv
   have there := ho.there
-  obtain ⟨hr, hm, txt, hs⟩ := id hstr
+  obtain ⟨hr, hin, hm, txt, hs, hle⟩ := id hstr
   -- what is returned of a truth value
   have post_ {r : Value M} {σ' : M.Store} (ht : ∃ t, r = .bool t) (h : r = .bool true → allowed P σ₀ o k d) {w : Value M} {σ : M.Store} (hw : toCompletion (.ok r σ') = .ok w σ) :
       (specs P).post n%"String exotic object.[[DefineOwnProperty]]" (initialLocals [.obj o, k.val, .record d] 6) σ₀ w σ := by
@@ -281,8 +271,8 @@ theorem stringDefineOwnProperty_returns (hl : PassesOn P H (specs P) n%"String e
     exact ⟨⟨t, rfl⟩, h⟩
   have hargs (E : Env M) : evalArgs E (initialLocals [.obj o, k.val, .record d] 6) [.var 0, .var 1] σ₀ = .ok [.obj o, k.val] σ₀ := by cases k <;> rfl
   refine s.named (at_ 0) (by decide) rfl rfl rfl rfl hargs fun r σ₁ b₁ _ hst h => ?_
-  obtain ⟨hk, ht⟩ : Keeps σ₀ σ₁ ∧ Tells σ₁ (unitOf P txt k) r := h.elim (fun h => nomatch h.2) fun h => h hr o k txt rfl hs
-  have index : indexOf P σ₀ o k = unitOf P txt k := indexOf_string hm hs k
+  obtain ⟨hk, ht⟩ : Keeps σ₀ σ₁ ∧ Tells σ₁ (unitOf txt k) r := h.elim (fun h => nomatch h.2) fun h => h hr hin o k txt rfl hs hle
+  have index : indexOf σ₀ o k = unitOf txt k := indexOf_string hm hs k
   refine .ask s.answers (at_ 1) rfl (fun _ _ hu => ?_) fun _ _ hu => ?_
   · -- at an index
     have hn : r ≠ .undefined := fun e => nomatch (is_undefined_ok (not_ok hu)).2 e

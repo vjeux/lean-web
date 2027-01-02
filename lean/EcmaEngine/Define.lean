@@ -98,7 +98,7 @@ theorem Setting.own_property {full : Prop} {p : Notation.StepPath} {d : Nat} {ar
   · refine s.ordinary hf (g := n%"ordinary object.[[GetOwnProperty]]") rfl rfl rfl (by decide) rfl rfl rfl (vs := [k.val]) rfl hargs ho fun v σ' b' _ hst h => next v σ' b' hst (h.imp id fun h w x e => ?_)
     obtain ⟨hg, ht, hs⟩ : tellsOf M.prop σ o k w σ' := h w x e o k rfl
     exact ⟨hg, by rw [own_ordinary ho]; exact ht, hs⟩
-  · have hm := ho.2.1
+  · have hm := ho.property
     refine s.method hf (fun E _ => by unfold internalMethodOf; rw [hm]) (g := n%"String exotic object.[[GetOwnProperty]]") rfl rfl (by decide) rfl rfl rfl (vs := [k.val]) rfl hargs
       fun v σ' b' _ hst h => next v σ' b' hst (h.imp id fun h w x e => h w x e o k rfl ho)
 
