@@ -1,0 +1,83 @@
+# What X509_check_host(3), X509_NAME_print_ex(3) and ASN1_STRING_print_ex(3) give for these lines, and RFC 5280, 7.2 and 7.5, for letters in names of hosts and for what stands in front of the @ of an address. They were written before the
+# release or any Lean was asked for one of them. Where the pages don't say it there is no line: whether a * can stand for nothing, in which order two attributes of one set come, and how the formats for several lines and with quotes look.
+1 | www.example.com www.example.com 0 1 www.example.com
+2 | www.example.com WWW.EXAMPLE.COM 0 1 www.example.com
+3 | www.example.com example.com 0 0 null
+4 | www.example.com a.www.example.com 0 0 null
+5 | www.example.com .example.com 0 1 www.example.com
+6 | www.example.com w.example.com 0 0 null
+7 | www.example.com xw.example.com 0 0 null
+8 | www.example.com www.example.org 0 0 null
+9 | *.example.com www.example.com 0 1 *.example.com
+10 | *.example.com WWW.EXAMPLE.COM 0 1 *.example.com
+11 | *.example.com example.com 0 0 null
+12 | *.example.com a.www.example.com 0 0 null
+13 | *.example.com .example.com 0 1 *.example.com
+14 | *.example.com w.example.com 0 1 *.example.com
+15 | *.example.com xw.example.com 0 1 *.example.com
+16 | *.example.com www.example.org 0 0 null
+17 | w*.example.com www.example.com 0 1 w*.example.com
+18 | w*.example.com WWW.EXAMPLE.COM 0 1 w*.example.com
+19 | w*.example.com example.com 0 0 null
+20 | w*.example.com a.www.example.com 0 0 null
+21 | w*.example.com .example.com 0 1 w*.example.com
+23 | w*.example.com xw.example.com 0 0 null
+24 | w*.example.com www.example.org 0 0 null
+25 | *w.example.com www.example.com 0 1 *w.example.com
+26 | *w.example.com WWW.EXAMPLE.COM 0 1 *w.example.com
+27 | *w.example.com example.com 0 0 null
+28 | *w.example.com a.www.example.com 0 0 null
+29 | *w.example.com .example.com 0 1 *w.example.com
+31 | *w.example.com xw.example.com 0 1 *w.example.com
+32 | *w.example.com www.example.org 0 0 null
+33 | *.example.com www.example.com 2 0 null
+34 | www.example.com www.example.com 2 1 www.example.com
+35 | w*.example.com www.example.com 4 0 null
+36 | *.example.com www.example.com 4 1 *.example.com
+37 | *.example.com a.www.example.com 8 1 *.example.com
+38 | w*.example.com wa.www.example.com 8 0 null
+39 | www.example.com .example.com 16 1 www.example.com
+40 | www.sub.example.com .example.com 16 0 null
+41 | www.sub.example.com .example.com 0 1 www.sub.example.com
+42 | www.example.com cn.example.com 0 0 null
+43 | www.example.com cn.example.com 1 1 cn.example.com
+44 | www.example.com cn.example.com 33 0 null
+45 | null cn.example.com 0 1 cn.example.com
+46 | null cn.example.com 32 0 null
+47 | a@example.com cn.example.com 0 1 cn.example.com
+48 | www.example.com 0 1 www.example.com
+49 | www.example.com 0 -2 null
+50 | a@example.com null a@example.com 0 1
+51 | a@example.com null a@EXAMPLE.COM 0 1
+52 | a@example.com null A@example.com 0 0
+53 | a@example.com null b@example.com 0 0
+54 | a@example.com null a@example.org 0 0
+55 | a@example.com null example.com 0 0
+56 | null s@example.com s@example.com 0 1
+57 | null s@example.com s@example.com 32 0
+58 | a@example.com s@example.com s@example.com 0 0
+59 | a@example.com s@example.com s@example.com 1 1
+60 | www.example.com s@example.com s@example.com 0 1
+61 | 87047f000001 null 7f000001 1
+62 | 87047f000001 null 7f000002 0
+63 | 87047f000001 null 00000000000000000000000000000001 0
+64 | 87047f000001 null 00000000000000000000ffff7f000001 0
+65 | 871000000000000000000000000000000001 null 00000000000000000000000000000001 1
+66 | null 127.0.0.1 7f000001 0
+67 | 82093132372e302e302e31 null 7f000001 0
+68 | 1 CN=a name,O=Org\C3\A9,C=SE
+69 | 1 CN=a\,b\+c\"d\\e\<f\>g\;h
+70 | 1 CN=\ ,CN=\#x,CN=,CN=\ x\ 
+71 | 1 title=\F0\9F\98\80,title=\0Ax
+73 | 1 CN=#03020061
+74 | 1 
+75 | 1 CN=a name,O=Org[c3][a9],C=SE
+76 | 1 CN=a\,b\+c\"d\\e\<f\>g\;h
+77 | 1 CN=\ ,CN=\#x,CN=,CN=\ x\ 
+78 | 1 title=[f0][9f][98][80],title=[0a]x
+80 | 1 CN=#03020061
+81 | 1 
+88 | 1 
+89 | 1 C = SE, O = Org\C3\A9, CN = a name
+95 | 1 
+102 | 1 
