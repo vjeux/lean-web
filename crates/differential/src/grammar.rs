@@ -709,6 +709,8 @@ mod tests {
             let is_word = |c: char| c.is_ascii_alphanumeric() || "_$#.".contains(c);
             let calls =
                 text.match_indices('(').filter_map(|(at, _)| text[..at].rsplit(|c| !is_word(c)).next());
+            // What is spread has three dots in front of it, which are no part of its name.
+            let calls = calls.map(|name| name.trim_start_matches("..."));
             let is_name = |name: &&str| {
                 name.starts_with(|c: char| c.is_ascii_lowercase()) && !name.contains(['.', '#', '$'])
             };

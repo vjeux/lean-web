@@ -242,12 +242,12 @@ still javascriptcore Object.isFrozen(listable(
 literal-duplicate-after-spread
 lifted object 4 ({ ...$object, a: $expression, b: $expression, a: $expression })
 never v8 ...~, a: ~, b: ~, a: ~
-still v8 ...~, a: ~, b: ~, c: ~
+still v8 ...unmixed(‥), a: ~, b: ~, c: ~
 
 literal-order-after-spread
 lifted object 4 ({ ...$object, get $property() { return 1; }, $property: $expression })
 never v8 ...~, get ‹a b c›() { return 1; }, ‹a b c›: ~
-still v8 ...~, get [‹'a' 'b' 0 1›]() {
+still v8 ...unmixed(‥), get [‹'a' 'b' 0 1›]() {
 still v8 ...~, get ‹a b c length name constructor toString valueOf›() {
 
 long-array-before-its-elements
@@ -326,6 +326,12 @@ sloppy-eval-in-the-head-of-a-class
 elsewhere javascriptcore known_departures_are_not_written
 still javascriptcore extends ‥((() => { eval('
 still javascriptcore eval('
+
+spread-with-a-symbol-in-front
+lifted object 9 ({ ...$object, a: $expression, b: $expression, c: $expression })
+never v8 ({ ...~,
+still v8 ({ ...unmixed(~),
+still v8 : ~, ...~,
 
 super-before-super-of-a-proxy
 lifted expression@proxied 90 super.$property

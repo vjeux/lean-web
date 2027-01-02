@@ -1,12 +1,12 @@
 # Written by `cargo xtask measure ecma262` (spec 006 FR16), and by nobody else.
-lean = "b1d63ff2ac520744ea4705c880025602"
-seed = "1798785575128"
+lean = "d840fa8b4445f2f6b17e2f98362aebd6"
+seed = "1798871472830"
 seconds = 600
-cases = 882506
+cases = 958698
 differ = 0
-known = 3278
+known = 3860
 kinds = 20
-time = 1798786352
+time = 1798872089
 
 [inputs]
 javascriptcore = "331672 sha256:8255cf8e71f6a095c0565eb9d23c0a037e36764cdcbd3ef3a4e83c6087a23f07"

@@ -195,3 +195,10 @@ function direct(value) {
   while (typeof object === 'function' && !traces.has(object)) object = Reflect.getPrototypeOf(object);
   return object === Object.prototype || typeof value !== 'function' ? value : Object;
 }
+
+// What a literal can begin with as a spread: V8 reads an object there in the order in which its properties were made, and a symbol before a name that came later (known: spread-with-a-symbol-in-front).
+function unmixed(value) {
+  if (typeof value !== 'object' && typeof value !== 'function' || value === null || traces.has(value)) return value;
+  const kinds = new Set(Reflect.ownKeys(value).map((key) => typeof key));
+  return kinds.size > 1 ? {} : value;
+}

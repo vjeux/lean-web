@@ -400,13 +400,13 @@ plainkey 1 1
 
 object! 6 ({ $member* })
 object@!v8 1 ({ $member, ...$object, $member* })
-# known: literal-order-after-spread, literal-duplicate-after-spread. No name is there twice behind the spread, and an accessor or a method has its key in brackets.
+# known: literal-order-after-spread, literal-duplicate-after-spread, spread-with-a-symbol-in-front. No name is there twice behind the spread, and an accessor or a method has its key in brackets.
 object@v8 3 ({ $member, ...$object, $spreadmember })
 object@v8 1 ({ $member, $member, $member, ...$object })
-object@v8 1 ({ ...$object, a: $expression, b: $expression, c: $expression })
+object@v8 1 ({ ...unmixed($object), a: $expression, b: $expression, c: $expression })
 object@v8 1 ({ $member, ...$object, 0: $expression, b: $expression, a: $expression })
-object@v8 1 ({ ...$object, ...$object, [$key]: $expression, [$key]: $expression })
-object@v8 1 ({ ...$object, get [$key]() { $[method function]tick(); $statement*$] }, [$key]: $expression })
+object@v8 1 ({ ...unmixed($object), ...$object, [$key]: $expression, [$key]: $expression })
+object@v8 1 ({ ...unmixed($object), get [$key]() { $[method function]tick(); $statement*$] }, [$key]: $expression })
 object! 5 $name
 object 4 trace($tag, $object)
 object 3 $array

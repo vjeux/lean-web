@@ -253,6 +253,7 @@ pub fn reduce(text: &str, tries: usize, is_wanted: impl FnMut(&str) -> bool) -> 
         work.unwrap();
         work.name_expressions();
         work.take_alone();
+        work.assign();
         work.declare();
         work.simplify();
         if work.tokens == before || work.tries == 0 {
@@ -412,6 +413,15 @@ impl<F: FnMut(&str) -> bool> Reduction<F> {
         }
     }
 
+    /// Give to a name what a unary operator at the beginning stands in front of: `void{…}` shows no more than `a={…}`, and it is that one which the kept programs have.
+    fn assign(&mut self) {
+        const UNARY: [&str; 10] = ["void", "typeof", "delete", "new", "!", "~", "+", "-", "++", "--"];
+        if self.tokens.first().is_some_and(|first| UNARY.contains(&first.as_str())) {
+            let blank = self.tokens.get(1).is_some_and(|next| next.trim().is_empty());
+            self.replace(0..1 + usize::from(blank), &["a", "="]);
+        }
+    }
+
     /// Put one name in the place of another everywhere, whether it has an escape there or none: a private name has to be declared, so its places can only change together.
     fn rename(&mut self, name: &str, by: &[&str]) -> bool {
         let [by] = by else { return false };
@@ -552,6 +562,13 @@ mod tests {
         assert_eq!(reduce("some + thing", 1000, |text| text.contains('+')), "+");
         assert_eq!(reduce("f ( name\n+ 7 )", 1000, |text| shape(text).ends_with("+ 0 )")), "+0)");
         assert_eq!(reduce(text, 0, |_| true), text);
+        // What a unary operator stands in front of is given to a name, as in the kept programs.
+        let is_value = |text: &str| {
+            ["void{", "+{", "a={"].iter().any(|start| text.starts_with(start)) && text.contains("(a,)")
+        };
+        for text in ["void{set a(a,){}}", "+{set a(a,){}}"] {
+            assert!(reduce(text, 1000, is_value).starts_with("a={"), "{text}");
+        }
         // What is in brackets comes out of what is around them.
         let assigns = |text: &str| {
             balanced(text) && !text.contains("){}=") && text.contains("()=") && !text.starts_with("{}")
