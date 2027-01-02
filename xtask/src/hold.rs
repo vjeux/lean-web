@@ -282,6 +282,18 @@ impl Module {
         }
     }
 
+    /// These lines with the numbers that they have for a reader, without the lists of sentences in them.
+    fn numbered(&self, lines: &BTreeSet<usize>) -> Vec<(usize, String)> {
+        let plain = without_lists(&self.lines.join("\n"));
+        let plain: Vec<&str> = plain.split('\n').collect();
+        // Somebody can have written a list over several lines, and then the lines stand here as they are.
+        let is_plain = plain.len() == self.counted.len();
+        let shown =
+            |i: usize, at: usize| if is_plain { plain[i].to_string() } else { self.lines[at].clone() };
+        let own = self.counted.iter().enumerate().filter(|(_, at)| lines.contains(at));
+        own.map(|(i, at)| (i + 1, shown(i, *at))).collect()
+    }
+
     /// Where a line is that does something, and the declaration that it is in: one of these, or the whole one around it where none is asked for.
     fn place(&self, line: usize, names: Option<&BTreeSet<String>>) -> Result<(usize, String)> {
         let at = line.checked_sub(1).and_then(|i| self.counted.get(i));
@@ -407,6 +419,48 @@ fn called(name: &str, of: &str, first_page: &dyn Fn() -> Result<String>) -> Resu
 fn place_of(unit: &str) -> (&str, Option<usize>) {
     let own = unit.rsplit_once('/').and_then(|(of, number)| Some((of, Some(number.parse().ok()?))));
     own.unwrap_or((unit, None))
+}
+
+/// `coverage --hold <text> [<section> …]` without a file: the sentences that have only a mark, in these sections or all, each with that and its words; and then the Lean that the marks name, each declaration once, with the numbers
+/// that a file for `hold` has for its lines.
+pub fn show(repo: &Repo, name: &str, sections: &[String]) -> Result<Verdict> {
+    let marker = Marker::of(repo, &[name.to_string()])?;
+    let list = marker.lists()?.remove(0);
+    let sentences = list.lines().map(Sentence::read).collect::<Result<Vec<_>>>()?;
+    let is_asked = |own: &&Sentence| {
+        let is_in = |section: &String| {
+            let rest = own.name.strip_prefix(section.as_str());
+            rest.is_some_and(|rest| rest.is_empty() || rest.starts_with(['/', '.']))
+        };
+        own.waits.contains(MARKED) && (sections.is_empty() || sections.iter().any(is_in))
+    };
+    let waiting: Vec<&Sentence> = sentences.iter().filter(is_asked).collect();
+    println!("{name}: {} sentences have only a mark", grouped(waiting.len()));
+    let mut names = BTreeSet::new();
+    for own in &waiting {
+        println!("{} [{}] {}", own.name, own.mark, own.words);
+        for mark in marks(own.mark)? {
+            if let Mark::Lean(own) = mark {
+                names.extend(own);
+            }
+        }
+    }
+    let tree = Tree::load(repo)?;
+    for (path, text) in tree.under("", ".lean").filter(|(path, _)| !path.contains("/Gen/")) {
+        // Most modules have none of them, and need not be taken apart.
+        let is_likely = names.iter().any(|name| text.contains(name.rsplit('.').next().unwrap_or(name)));
+        if !is_likely {
+            continue;
+        }
+        let module = Module::of(text);
+        let own = module.declared.iter().filter(|own| names.contains(&own.name));
+        let lines: BTreeSet<usize> = own.flat_map(|own| own.lines.clone()).collect();
+        if !lines.is_empty() {
+            println!("\n{path}");
+            module.numbered(&lines).iter().for_each(|(number, line)| println!("{number:>5}  {line}"));
+        }
+    }
+    Ok(Verdict::Pass)
 }
 
 pub fn hold(repo: &Repo, name: &str, file: &str) -> Result<Verdict> {
@@ -650,6 +704,19 @@ end Box
             assert!(third.contains(line), "{line}\n{third}");
         }
         assert_eq!(without_lists(&third), LEAN);
+    }
+
+    /// spec 006 FR15, DEC-26: who holds Lean against sentences sees its lines with the numbers that the file takes, without the lists that are there already.
+    #[test]
+    fn lines_are_shown_with_their_numbers() {
+        let once = with(LEAN, &[(4, "RFC 9000", "5.4", 1), (5, "RFC 9000", "5.4", 2)]);
+        let shown = |text: &str| {
+            let module = Module::of(text);
+            let own = module.declared.iter().find(|own| own.name == "Box.isBlue").unwrap();
+            module.numbered(&own.lines.clone().collect())
+        };
+        assert_eq!(shown(&once), shown(LEAN));
+        assert_eq!(shown(&once)[2], (5, "  let a := n + 1".to_string()));
     }
 
     /// spec 006 FR15, DEC-26: nobody holds a sentence to a comment, to a proof, to the middle of a string, to what is in no declaration, or to other Lean than its mark names.

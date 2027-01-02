@@ -3651,8 +3651,11 @@ fn of_one_text(repo: &Repo, args: &Args, known: &Known) -> Result<Option<Verdict
         return Ok(None);
     };
     if ask == "hold" {
-        let [file] = &args.positional[..] else { bail!("`--hold <text> <file>` takes one file") };
-        return hold::hold(repo, name, file).map(Some);
+        // A file says what somebody has found; sections, or nothing, ask for what waits there.
+        return match &args.positional[..] {
+            [file] if Path::new(file).is_file() => hold::hold(repo, name, file).map(Some),
+            sections => hold::show(repo, name, sections).map(Some),
+        };
     }
     // `--show x690:8.1.3`, as messages have it.
     let (name, unit) = name.split_once(':').map_or((name, None), |(name, unit)| (name, Some(unit)));

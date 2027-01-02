@@ -193,7 +193,7 @@ pub const COMMANDS: &[Command] = &[
                 name: "hold",
                 value: "text",
                 help: "say which line of the Lean does each sentence, from a file (`<file>`) of who has held them against each other, whose form `xtask/src/hold.rs` says: the numbers of the \
-                       sentences go beside these lines",
+                       sentences go beside these lines. Without a file it shows the sentences that have only a mark, of some sections (`<section>...`) or all, and the Lean that they name with the numbers of its lines",
             },
             Arg::Value {
                 name: "sign",
