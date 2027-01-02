@@ -17,6 +17,8 @@ run fips197
 run pkcs3
 run rfc2104
 run rfc2409
+run rfc3217
+run rfc3370
 run rfc3394
 run rfc3526
 run rfc5116

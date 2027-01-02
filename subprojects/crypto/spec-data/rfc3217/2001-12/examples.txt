@@ -1,0 +1,6 @@
+# The example of 3.4 with its key of three keys, and then with one of two, whose third key is the first one.
+3/5
+  {"op":"cms key","ask":"wrap","wrap":"300f060b2a864886f70d01091003060500","key":"255e0d1c07b646dfb3134cc843ba8aa71f025b7c0838251f","text":"2923bf85e06dd6ae529149f1f1bae9eab3a7da3d860d3e98","random":"5dd4cbfc96f5453b"}
+    text {"wrapped":"690107618ef092b3b48ca1796b234ae9fa33ebb4159604037db5d6a84eb3aac2768c632775a467d4"}
+  {"op":"cms key","ask":"wrap","wrap":"300f060b2a864886f70d01091003060500","key":"255e0d1c07b646dfb3134cc843ba8aa7255e0d1c07b646df","text":"2923bf85e06dd6ae529149f1f1bae9eab3a7da3d860d3e98","random":"5dd4cbfc96f5453b"}
+    text {"error":"a Two-key Triple-DES key MUST NOT be used to wrap a Three-key Triple-DES key"}
