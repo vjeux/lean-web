@@ -1,0 +1,9 @@
+# No function of a shader has the name of one of the language by the text (GLSL ES 3.00 §6.1, issue 12.12). In the browsers six names are free: `mix`,
+# `texture`, `textureSize`, `textureLod`, `textureGrad` and `texelFetch`. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;vec2 mix(vec2 a){return a;} void main(){}"]}
+
+standard, chromium, firefox, webkit:
+a shader
+text:
+an error

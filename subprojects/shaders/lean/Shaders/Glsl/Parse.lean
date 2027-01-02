@@ -151,7 +151,7 @@ def withoutPrecisionsOfBlocks : List Word → List Word
     else a :: withoutPrecisionsOfBlocks (p :: name :: brace :: rest)
   | words => words
 
-/-- The tree of a shader [GLSL ES 3.00: 3.1/34, 35; 9/1, 9]. Each token has the number of its word as its place. -/
+/-- The tree of a shader [GLSL ES 3.00: 3.1/34, 35; 9/1, 9; 10.2/1, 3]. Each token has the number of its word as its place. -/
 def parse (words : List Word) : Checked SyntaxTree :=
   (driver v words.toArray).parse (64 * (words.length + 16)) { words, structures := structuresOf words }
 

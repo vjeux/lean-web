@@ -95,6 +95,9 @@ private def num (x : Dyadic) : Approx := .ofFloat x
 /-- A result that the text calls undefined: the number that is taken is that of the equation, and any other is right as well. -/
 private def undefined (x : Approx) : Approx := open_ (numberOf x).1
 
+/-- The same of one whose precision is open, for values that the function has one for. -/
+private def vaguely (isDefined : Bool) (x : Approx) : Approx := if isDefined then vague (numberOf x).1 else undefined x
+
 /-- Whether a comparison of two numbers can be true. -/
 private def canBe (name : String) (a b : Approx) : Bool := match compareNumbers name a b with
   | .bool is isSure => is || !isSure
@@ -119,16 +122,19 @@ def numberFunction (p : Precision) (name : String) (all : List Approx) : Approx 
   | "radians", [x] => op "*" [π fun i => i.div 64 (.point 180), x]
   | "degrees", [x] => op "*" [π fun i => (Interval.point 180).div 64 i, x]
   -- [8.1/11 to 15, 18, 19, 21 to 28], whose precision is open; outside of [-1, 1], and at the origin, they are undefined [8.1/17, 20, 25].
-  | "sin", _ | "cos", _ | "asin", _ | "acos", _ => undefined (op name all)
-  | "tan", _ => undefined (op "/" [op "sin" all, op "cos" all])
-  | "atan", [_] => undefined (op "atan" all)
-  | "atan", [_, _] => undefined (op "atan2" all)
+  | "sin", _ | "cos", _ => vaguely true (op name all)
+  | "asin", [x] | "acos", [x] => vaguely (!canBe ">" (op "abs" [x]) (num 1)) (op name all)
+  | "tan", _ => vaguely true (op "/" [op "sin" all, op "cos" all])
+  | "atan", [_] => vaguely true (op "atan" all)
+  | "atan", [y, x] => vaguely (!(canBe "==" x (num 0) && canBe "==" y (num 0))) (op "atan2" all)
   -- (e^x - e^-x)/2, (e^x + e^-x)/2 and sinh/cosh [8.1/30 to 34]
   | "sinh", [x] => op "/" [op "-" [op "exp" [x], op "exp" [op "neg" [x]]], num 2]
   | "cosh", [x] => op "/" [op "+" [op "exp" [x], op "exp" [op "neg" [x]]], num 2]
   | "tanh", [x] => op "/" [op "/" [op "-" [op "exp" [x], op "exp" [op "neg" [x]]], num 2], op "/" [op "+" [op "exp" [x], op "exp" [op "neg" [x]]], num 2]]
   -- [8.1/35 to 39]
-  | "asinh", _ | "acosh", _ | "atanh", _ => undefined (op name all)
+  | "asinh", _ => vaguely true (op name all)
+  | "acosh", [x] => vaguely (!canBe "<" x (num 1)) (op name all)
+  | "atanh", [x] => vaguely (!canBe ">=" (op "abs" [x]) (num 1)) (op name all)
   -- exp2 (y * log2 (x)) [4.5.1/19; 8.2/4], where §4.5.1 has the two of them the other way round (docs/spec-issues/glsl-es-300-slips.md); undefined for x < 0, and for x = 0 and y ≤ 0 [8.2/5, 6]. What is taken
   -- of a negative number is its power where y is whole, as in all browsers.
   | "pow", [x, y] =>
@@ -222,7 +228,7 @@ def inverseOf (p : Precision) (columns : List (List Approx)) : List (List Approx
   let d := determinantOf p n columns
   (List.range n).map fun i => (List.range n).map fun j =>
     let minor := determinantOf p (n - 1) ((columns.eraseIdx j).map (·.eraseIdx i))
-    undefined (operation p "/" [if (i + j) % 2 = 0 then minor else operation p "neg" [minor], d])
+    vaguely (!canBe "==" d (num 0)) (operation p "/" [if (i + j) % 2 = 0 then minor else operation p "neg" [minor], d])
 
 /-- The square root of the sum of the squares [8.5/4]. -/
 private def lengthOf (p : Precision) (v : Value) : Approx := numberFunction p "sqrt" [dot p (scalarsOf v) (scalarsOf v)]
@@ -253,7 +259,7 @@ def builtinValue (p : Precision) (name : String) (t : Ty) (types : List Ty) (all
   | "mix", [x, y, a] =>
     if types[2]?.any Ty.isBoolean then just (componentwise (fun | [x, y, a] => pick a y x | _ => num 0) [x, y, a])
     else just (componentwise (numberFunction p name) all)
-  -- [8.3/38 to 41]; a number need not be made of what is none [4.5.1/7, 9, 10].
+  -- [8.3/38 to 41]; a number need not be made of what is none [4.5.1/7, 9, 10; 12.4/14].
   | "isnan", [x] => just (t.ofScalars ((scalarsOf x).map fun x => match x with
     | .float (.nan _) _ _ => .bool true false
     | x => .bool false ((infinityOf x).isSome || (numberOf x).2.isSome)))
@@ -263,7 +269,7 @@ def builtinValue (p : Precision) (name : String) (t : Ty) (types : List Ty) (all
   -- The bits of a number, and the number of some bits [8.3/43 to 49].
   | "floatBitsToInt", [x] | "floatBitsToUint", [x] => just (t.ofScalars ((scalarsOf x).map fun x => Wgsl.scalarOf (t.basic?.getD .int).scalar (bitsOfNumber x)))
   | "intBitsToFloat", [x] | "uintBitsToFloat", [x] => just (t.ofScalars ((scalarsOf x).map fun x => numberOfBits (Wgsl.bitsOf basic.scalar x)))
-  -- round(clamp(c, -1, +1) * 32767.0) and its like, the first component in the lowest bits [8.4/3 to 7, 14 to 18]
+  -- round(clamp(c, -1, +1) * 32767.0) and its like, the first component in the lowest bits [8.4/3 to 7, 14 to 18; 12.40/4]
   | "packSnorm2x16", [v] | "packUnorm2x16", [v] =>
     let isSigned : Bool := name = "packSnorm2x16"
     let fixed (c : Approx) : Wgsl.Bits :=
@@ -272,7 +278,7 @@ def builtinValue (p : Precision) (name : String) (t : Ty) (types : List Ty) (all
       | .int n low high => .ofInt 16 n (max low (if isSigned then -32767 else 0)) (min high (if isSigned then 32767 else 65535))
       | _ => .ofInt 16 0 0 65535
     just (.scalar .u32 (Wgsl.scalarOf .u32 (.join ((scalarsOf v).map fixed))))
-  -- clamp(f / 32767.0, -1, +1) and f / 65535.0 [8.4/8 to 13, 20 to 25]
+  -- clamp(f / 32767.0, -1, +1) and f / 65535.0 [8.4/8 to 13, 20 to 25; 12.40/16]
   | "unpackSnorm2x16", [x] | "unpackUnorm2x16", [x] =>
     let isSigned : Bool := name = "unpackSnorm2x16"
     just (t.ofScalars (((Wgsl.bitsOf .u32 ((scalarsOf x).headD (.ofInt 0))).split 16).map fun f =>
@@ -316,7 +322,7 @@ def builtinValue (p : Precision) (name : String) (t : Ty) (types : List Ty) (all
   | "matrixCompMult", [a, b] => just (each t (fun x y => op "*" [x, y]) a b)
   | "outerProduct", [c, r] => just (t.ofScalars ((scalarsOf r).flatMap fun y => (scalarsOf c).map fun x => op "*" [x, y]))
   | "transpose", [m] => just (t.ofScalars (rowsOf m).flatten)
-  | "determinant", [m] => just (.scalar .f32 (undefined (determinantOf p (columnsOf m).length (columnsOf m))))
+  | "determinant", [m] => just (.scalar .f32 (vaguely true (determinantOf p (columnsOf m).length (columnsOf m))))
   | "inverse", [m] => just (t.ofScalars (inverseOf p (columnsOf m)).flatten)
   -- [8.7/1 to 14]
   | "lessThan", [a, b] => compare "<" a b

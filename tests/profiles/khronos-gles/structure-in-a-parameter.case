@@ -1,9 +1,0 @@
-# A parameter can have a whole structure for its type by the grammar (GLSL ES 3.00 §6.1.1, §9). In the browsers that is an error. So do we
-# (`DIFFERENCES.md`).
-
-glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void g(struct T{int b;} c){} void main(){}"]}
-
-standard, chromium, firefox, webkit:
-an error
-text:
-a shader

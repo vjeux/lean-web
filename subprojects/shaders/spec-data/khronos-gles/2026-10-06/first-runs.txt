@@ -516,3 +516,23 @@ eecc952e5f0ea7f5: 2 of 3 passed
 
 23b86d561c175a52: 5 of 5 passed
   GLSL_ES_3.00,_12.4/9/3 GLSL_ES_3.00,_12.12/16/4 GLSL_ES_3.00,_12.12/16/5 GLSL_ES_3.00,_12.12/16/6 GLSL_ES_3.00,_12.43/7/4
+
+7a527df94117d318: 5 of 7 passed
+  GLSL_ES_3.00,_8.9/11/4 GLSL_ES_3.00,_8.9/14/3 GLSL_ES_3.00,_8.9/23/1 GLSL_ES_3.00,_8.9/23/2 GLSL_ES_3.00,_8.9/23/3
+  GLSL_ES_3.00,_1.3/23/3 fail: {"out":[0]} instead of {"open":[0],"out":[0]}
+  GLSL_ES_3.00,_12.34/19/3 fail: {"error":"nothing returns a value","line":2,"string":0} instead of {"open":[0],"out":[0]}
+
+4fdc68cdf427cbab: 3 of 3 passed
+  GLSL_ES_3.00,_4.5.1/29/1 GLSL_ES_3.00,_4.5.1/29/2 GLSL_ES_3.00,_4.5.1/29/3
+
+06735c812bbfdb41: 1 of 2 passed
+  GLSL_ES_3.00,_4.6.4/5/2
+  GLSL_ES_3.00,_4.6.4/5/1 fail: {"open":[0],"out":[4]} instead of {"out":[4]}
+
+c03b7050598189a4: 3 of 5 passed
+  GLSL_ES_3.00,_8.9/29/2 GLSL_ES_3.00,_8.9/29/3 GLSL_ES_3.00,_8.9/30/2
+  GLSL_ES_3.00,_8.9/29/1 fail: {"out":[1]} instead of {"open":[0],"out":[1]}
+  GLSL_ES_3.00,_8.9/30/1 fail: {"out":[1]} instead of {"open":[0],"out":[1]}
+
+c1025c455fe57b06: 0 of 1 passed
+  GLSL_ES_3.00,_4.6.4/5/3 fail: {"open":[0],"out":[4]} instead of {"out":[4]}

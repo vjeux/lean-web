@@ -16,8 +16,8 @@ open Shaders.Wgsl (Accuracy)
 
 /-! ## Floating point numbers -/
 
-/-- How a result is rounded in a precision. Of `highp` the numbers are those of binary32 [4.5.1/1, 33, 42]. Of `mediump` a number has 10 digits behind its first one at least [4.5.1/45, 47], and as many
-as `highp` at most [4.5.1/34, 55, 56]: rounded up or down to 10 digits are bounds of all of these. [4.1.4/5; 4.5.1/44] -/
+/-- How a result is rounded in a precision. Of `highp` the numbers are those of binary32 [4.5.1/1, 33, 42; 12.3/5; 12.4/4]. Of `mediump` a number has 10 digits behind its first one at least [4.5.1/45, 47], and as many
+as `highp` at most [4.5.1/34, 55, 56; 12.3/12]: rounded up or down to 10 digits are bounds of all of these. [4.1.4/5; 4.5.1/44] -/
 def Precision.format : Precision → Format
   | .highp => binary32
   | _ => ⟨8, 10⟩
@@ -31,10 +31,10 @@ def Precision.holds (p : Precision) (i : Interval) : Option Interval := match p 
       some (if 0 < r.low ∧ r.low < twoTo (-14) then ⟨0, r.high⟩ else if r.high < 0 ∧ -twoTo (-14) < r.high then ⟨r.low, 0⟩ else r)
   | .lowp => if i.abs.high ≥ 2 then none else some (i.widen (twoTo (-8)))
 
-/-- The table of §4.5.1: how far the result of an operation with highp numbers can be from the exact one [4.5.1/11, 12]. What it does not have, and what is no equation of these, has no defined precision
+/-- The table of §4.5.1: how far the result of an operation with highp numbers can be from the exact one [4.5.1/11, 12; 12.35/6]. What it does not have, and what is no equation of these, has no defined precision
 [4.5.1/29, 30]. -/
 def accuracyOf : String → Option Accuracy
-  -- [4.5.1/14], with the rounding mode that nobody knows [4.5.1/6, 26]
+  -- [4.5.1/14; 12.4/20], with the rounding mode that nobody knows [4.5.1/6, 26]
   | "+" | "-" | "*" => some .rounded
   -- [4.5.1/16]
   | "/" => some (.ulp (5 / 2))
@@ -44,7 +44,7 @@ def accuracyOf : String → Option Accuracy
   | "inverseSqrt" => some (.ulp 2)
   | _ => none
 
-/-- An infinity that the text asks for, and no finite number [4.5.1/2 to 4; 4.1.4/24]: none is between its bounds. `isSigned`: whether its sign is asked for too. -/
+/-- An infinity that the text asks for, and no finite number [4.5.1/2 to 4; 4.1.4/24; 12.4/9]: none is between its bounds. `isSigned`: whether its sign is asked for too. -/
 def infinite (isNegative isSigned : Bool) : Approx := .float (.infinity isNegative) (some (if isSigned then ⟨1, -1⟩ else ⟨2, -2⟩)) none
 
 /-- Of such an infinity whether it is negative, and whether its sign is sure. -/
@@ -73,7 +73,7 @@ def numberOf : Approx → Extended × Option Interval
   | .float x i _ => (x, i.bind fun i => if i.high < i.low then none else some i)
   | _ => (.nan none, none)
 
-/-- A zero that an operation has made: it can be a negative one, for the two can be interchanged [4.5.1/3]. Any other zero is positive. -/
+/-- A zero that an operation has made: it can be a negative one, for the two can be interchanged [4.5.1/3; 12.4/10]. Any other zero is positive. -/
 def zeroMade (x : Approx) : Approx := match x with
   | .float (.finite v) i none => if v = 0 then .float (.finite v) i (some (Wgsl.Operations.leaf true (.point 0))) else x
   | x => x
@@ -86,6 +86,11 @@ def isPositiveZero : Approx → Bool
 /-- Any number, of which this one is taken. [4.6.4/1] -/
 def open_ (x : Extended) : Approx := .float x none none
 
+/-- A number of which nobody says how exact it is [4.5.1/29, 30]: any one of the type, of which this one is taken. It has been given all the same, and so is no undefined value [4.6.4/5]. -/
+def vague (x : Extended) : Approx := match x with
+  | .finite _ => .float x (some ⟨-binary32.greatest, binary32.greatest⟩) none
+  | _ => open_ x
+
 /-- An operation of highp numbers by its name in the library. The result that is taken is the one nearest to the exact one. [4.1.4/6; 4.5.1/8] -/
 def highpOperation (name : String) (all : List Approx) : Approx :=
   let values := all.map (numberOf · |>.1)
@@ -95,7 +100,7 @@ def highpOperation (name : String) (all : List Approx) : Approx :=
     let x := (o.exact values).nearest binary32
     let isKnown (a : Approx) : Bool := (infinityOf a).any (·.2) || (numberOf a).2.any (·.isPoint)
     if all.any fun a => (infinityOf a).isSome then
-      -- With an infinity it is as IEEE 754 says [4.5.1/3], and a NaN need not be made [4.5.1/9, 10].
+      -- With an infinity it is as IEEE 754 says [4.5.1/3], and a NaN need not be made [4.5.1/9, 10; 12.4/13].
       if !all.all isKnown then open_ x
       else match x with
         | .finite v => .float (.finite v) (some (.point v)) none
@@ -134,8 +139,8 @@ def highpOperation (name : String) (all : List Approx) : Approx :=
       else zeroMade (Wgsl.Approx.madeBy binary32 name all (.float x (match x with | .finite _ => range | _ => none) none))
     | _, _, _ => zeroMade (Wgsl.Approx.madeBy binary32 name all (.float x (match x with | .finite _ => range | _ => none) none))
 
-/-- An operation in a precision: a result of `highp`, which each implementation may have for the others too [4.5.3/15; 4.5.1/55, 56], and with the bounds of less precision. [4.5.1/17, 18; 5.11/1 to 4, 7]
--/
+/-- An operation in a precision: a result of `highp`, which each implementation may have for the others too [4.5.3/15; 4.5.1/55, 56; 12.5/27], and with the bounds of less precision. [4.5.1/17, 18;
+5.11/1 to 4, 7; 12.36/5] -/
 def operation (p : Precision) (name : String) (all : List Approx) : Approx := match p, highpOperation name all with
   | .highp, x => x
   | p, .float x _ made =>
@@ -171,7 +176,7 @@ def compareNumbers (name : String) (a b : Approx) : Approx :=
 
 /-! ## Integers -/
 
-/-- The least and the greatest integer that each implementation has in a precision [4.5.1/36 to 39, 43, 46, 50]. [4.5.1/57, 58] -/
+/-- The least and the greatest integer that each implementation has in a precision [4.5.1/36 to 39, 43, 46, 50; 12.3/6]. [4.5.1/57, 58; 12.4/16] -/
 def Precision.integers (p : Precision) (b : Basic) : Int × Int := match p, b with
   | .highp, .uint => (0, 2 ^ 32 - 1)
   | .highp, _ => (-2 ^ 31, 2 ^ 31 - 1)
@@ -212,7 +217,7 @@ def integerOperator (b : Basic) (p : Precision) (name : String) (x y : Int × In
     else if c = -1 ∧ a = b.scalar.range.1 then .int a a b.scalar.range.2
     -- Which way a quotient is rounded is open where an operand is negative [12.33/10].
     else integer b p (a.tdiv c) (min (a.fdiv c) (-((-a).fdiv c))) (max (a.fdiv c) (-((-a).fdiv c))) |> fun q => if 0 ≤ a ∧ 0 < c then .ofInt (a.tdiv c) else q
-  -- It is undefined for a divisor of 0 and for negative operands [5.9/40, 42], and not negative for others [5.9/41].
+  -- It is undefined for a divisor of 0 and for negative operands [5.9/40, 42; 12.33/9], and not negative for others [5.9/41].
   | "%" => if c = 0 ∨ a < 0 ∨ c < 0 ∨ !isSure then openInteger b (if c = 0 then 0 else a.tmod c) else .ofInt (a.tmod c)
   -- The bits move, and zeros come in [5.9/85]; to the right the sign comes in for a signed one and zeros for an unsigned one [5.9/86 to 88]. So far as there are bits [5.9/84].
   | "<<" => if c < 0 ∨ 32 ≤ c ∨ !isSure then openInteger b 0 else integer b p (Wgsl.wrap b.scalar (a * 2 ^ c.toNat)) (Wgsl.wrap b.scalar (a * 2 ^ c.toNat)) (Wgsl.wrap b.scalar (a * 2 ^ c.toNat))
@@ -265,7 +270,7 @@ def convertScalar (from_ to : Basic) (x : Approx) : Approx :=
     -- [5.4.1/6]
     | .bool, .float, .bool b isSure => .float (.finite (if b then 1 else 0)) (some (if isSure then .point (if b then 1 else 0) else ⟨0, 1⟩)) none
     | .bool, _, .bool b isSure => .int (if b then 1 else 0) (if isSure ∧ b then 1 else 0) (if isSure ∧ !b then 0 else 1)
-    -- What is behind the point is dropped [5.4.1/3]. A negative number is undefined as an unsigned one [5.4.1/4], and so is what is out of range: what is taken there is what all browsers give on a processor,
+    -- What is behind the point is dropped [5.4.1/3; 12.5/75]. A negative number is undefined as an unsigned one [5.4.1/4], and so is what is out of range: what is taken there is what all browsers give on a processor,
     -- the least signed integer, and of 64 bits of an integer the lowest 32.
     | .float, to, x =>
       let (v, i) := numberOf x

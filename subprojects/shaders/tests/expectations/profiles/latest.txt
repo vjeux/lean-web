@@ -45,6 +45,7 @@ run khronos-gles/name-with-two-underscores
 run khronos-gles/names-that-begin-with-gl
 run khronos-gles/one-location-for-two-attributes
 run khronos-gles/operands-that-are-read-late
+run khronos-gles/overload-of-a-texture-function
 run khronos-gles/pragma-with-another-word
 run khronos-gles/precisions-of-a-second-declaration
 run khronos-gles/precisions-of-a-uniform-that-nobody-reads
@@ -52,7 +53,7 @@ run khronos-gles/sampler-in-an-out-parameter
 run khronos-gles/second-joined-line
 run khronos-gles/sequence-that-is-its-last-operand
 run khronos-gles/several-locations
-run khronos-gles/structure-in-a-parameter
+run khronos-gles/structure-in-a-constructor
 run khronos-gles/token-over-two-lines
 run khronos-gles/type-of-an-input-that-nobody-reads
 run khronos-gles/uniforms-that-nobody-reads

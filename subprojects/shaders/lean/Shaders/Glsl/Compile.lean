@@ -8,7 +8,7 @@ All phases of GLSL ES 3.00 §3.1 but linking, with the built-in variables of cha
 
 namespace Shaders.Glsl
 
-/-- What an implementation has: its extensions, and the values of the built-in constants [7.3/2] that are greater than those of the text. -/
+/-- What an implementation has: its extensions, and the values of the built-in constants [7.3/2; 1.3/32; 12.9/11] that are greater than those of the text. -/
 structure Implementation where
   extensions : List String := []
   limits : List (String × Int) := []
@@ -24,7 +24,7 @@ private def isFor (stage : Stage) (v : BuiltInVariable) : Bool := match v.sectio
   | "7.2" => stage = .fragment
   | _ => true
 
-/-- Declare the built-in variables [7.1/3 to 5; 7.2/1, 2; 7.3/1 to 4; 7.4/1, 2]. [7.1/8; 7.2/3] -/
+/-- Declare the built-in variables [GLSL ES 3.00: 7.1/3 to 5; 7.2/1, 2; 7.3/1 to 4; 7.4/1, 2; 2/8; 12.21/41, 42; 12.31/5]. [7.1/8; 7.2/3] -/
 def builtIn (limits : List (String × Int)) : Check Unit := do
   let s ← get
   let all := s.version.builtIns.filter (isFor s.stage)
@@ -54,7 +54,7 @@ def builtIn (limits : List (String × Int)) : Check Unit := do
     let own : GlobalVariable := { name := v.name, storage, type := t, precision := p, isBuiltIn := true }
     modify fun s => { s with scopes := s.scopes.map fun scope => { scope with names := (v.name, is) :: scope.names }, variables := s.variables ++ [own] }
 
-/-- The default precisions that are there by themselves [4.5.4/14 to 20]. -/
+/-- The default precisions that are there by themselves [4.5.4/14 to 20; 12.3/19; 12.5/91, 92]. -/
 def defaults (version : Version) : Stage → List (Ty × Precision)
   | .vertex => [(.scalar .float, .highp), (.scalar .int, .highp)] ++ samplers
   | .fragment => [(.scalar .int, .mediump)] ++ samplers
@@ -98,9 +98,10 @@ def checkOutputs (words : Array Word) (variables : List GlobalVariable) : Checke
     if outputs.length > 1 ∧ v.location.isNone then wrong "each of several outputs has a location" (at_ v)
     if (outputs.take i).any fun other => (places other).any (places v).contains then wrong "two outputs have one location" (at_ v)
 
-/-- Compile the strings of a shader. [3.1/2, 37; 3.5/84] -/
+/-- Compile the strings of a shader. [GLSL ES 3.00: 3.1/2, 37; 3.5/84; 1.3/9, 13, 14, 27; 10/2; 12.9/7; 12.32/2] -/
 def compile (own : Implementation) (stage : Stage) (strings : List ByteArray) : Checked Shader := do
   let prepared ← prepare own.extensions strings
+  if prepared.version = .es100 then wrong "unsupported: GLSL ES 1.00" default
   let all := withoutPrecisionsOfBlocks prepared.words
   let words := all.toArray
   -- A shader has one declaration at least [GLSL ES 3.00: 9/341 to 343].
@@ -109,14 +110,14 @@ def compile (own : Implementation) (stage : Stage) (strings : List ByteArray) : 
   let limits := own.limits ++ (prepared.version.builtIns.filterMap fun v => v.value.map (v.name, ·)).filter fun (name, _) => (own.limits.lookup name).isNone
   let start : Env := { version := prepared.version, stage, words, limits, scopes := [{ precisions := defaults prepared.version stage }] }
   let (routines, s) ← (do builtIn limits; return (← all.mapM global).flatten : Check (List Routine)).run start
-  -- No function calls itself, by itself or through others [6.1.1/33 to 35].
+  -- No function calls itself, by itself or through others [6.1.1/33 to 35; 10.3/43; 12.9/14].
   for f in s.functions do
     if (reached s.calls s.functions.length ((s.calls.filter (·.1 = f.signature)).map (·.2))).contains f.signature then wrong s!"{f.signature.1} calls itself" default
-  -- The text only wants a declaration in front of a call [6.1/17]. In all browsers a function that is called has a body, too (`DIFFERENCES.md`).
+  -- The text only wants a declaration in front of a call [6.1/17; 12.26/2]. In all browsers a function that is called has a body, too (`DIFFERENCES.md`).
   for (_, f) in s.calls do
     if s.functions.any fun g => g.signature = f ∧ !g.isDefined then wrong s!"{f.1} has no body" default
   if stage = .fragment then checkOutputs words s.variables
-  -- The switch for all outputs is for vertex shaders, and in front of everything [4.6.1/25 to 29].
+  -- The switch for all outputs is for vertex shaders, and in front of everything [4.6.1/25 to 29; 12.23/13].
   if prepared.setting.allInvariant.isSome ∧ stage = .fragment then wrong "#pragma STDGL invariant(all) is for vertex shaders" (prepared.setting.allInvariant.getD default)
   let variables : List GlobalVariable := if prepared.setting.allInvariant.isSome then s.variables.map fun (v : GlobalVariable) => if v.storage = .output then { v with isInvariant := true } else v else s.variables
   let declared : List Routine := (s.functions.filter fun f => !f.isDefined).map fun f => { signature := f.signature, parameters := [], returns := f.returns, precision := f.precision, body := none }

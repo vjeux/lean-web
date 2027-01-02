@@ -13,15 +13,27 @@ namespace Shaders.Glsl
 /-- What an invocation cannot do alone: a texture function (§8.8) with the variable of its sampler, or a derivative (§8.9). -/
 inductive Request where
   | texture (name : String) (sampler : String) (type : Ty) (arguments : List Value) (types : List Ty) (result : Ty)
-  | derivative (name : String) (value : Value)
+  | derivative (name : String) (type : Ty) (precision : Precision) (value : Value)
 deriving Inhabited
+
+/-- Where an invocation is: its statement in the outermost list and in each list inside of it, with the rounds of loops and the ways of branches, and how much of an expression is done. The innermost one
+comes first. Invocations of one shader are at the same point where they have taken the same path to it [3.10.2/1, 2, 7], or have come together again behind other ones [3.10.2/3, 6]. -/
+abbrev Point := List Nat
+
+/-- Whether a point comes before another one. -/
+def Point.before (a b : Point) : Bool := go a.reverse b.reverse
+where
+  go : List Nat → List Nat → Bool
+    | _, [] => false
+    | [], _ => true
+    | m :: a, n :: b => m < n || m = n && go a b
 
 /-- An invocation, or a part of it: what it does next depends on the answers. -/
 inductive Task (α : Type) where
   | done (is : α)
   /-- It was left: by `discard`, or because something is not there, with why. `isUnsure`: it need not have been. -/
   | left (why : Option String) (isUnsure : Bool)
-  | ask (request : Request) (next : Value → Task α)
+  | ask (request : Request) (point : Point) (next : Value → Task α)
   /-- Both ways are right, and the first one is taken. -/
   | either (next : Bool → Task α)
 
@@ -30,7 +42,7 @@ namespace Task
 def bind {α β : Type} : Task α → (α → Task β) → Task β
   | done a, f => f a
   | left why isUnsure, _ => left why isUnsure
-  | ask r next, f => ask r fun v => (next v).bind f
+  | ask r point next, f => ask r point fun v => (next v).bind f
   | either next, f => either fun isFirst => (next isFirst).bind f
 
 instance : Monad Task where
@@ -45,11 +57,33 @@ structure Memory where
   globals : Std.HashMap Variable Value := {}
   /-- Something that the text leaves open has decided what ran, so that everything here can be otherwise. -/
   isUnsure : Bool := false
+  point : Point := [0]
 deriving Inhabited
 
 abbrev Run := StateT Memory Task
 
-def Run.ask (r : Request) : Run Value := fun s => .ask r fun v => .done (v, s)
+/-- The point behind something. -/
+private def Point.next : Point → Point
+  | n :: rest => (n + 1) :: rest
+  | [] => [1]
+
+def Run.ask (r : Request) : Run Value := fun s => .ask r s.point fun v => .done (v, { s with point := s.point.next })
+
+/-- Run a part that not every invocation has to come by: `which` of some ways it is. Behind it all of them are at the same point. -/
+def Run.within {α : Type} (which : Nat) (run : Run α) : Run α := do
+  let before := (← get).point
+  modify fun s => { s with point := 0 :: which :: before }
+  let a ← run
+  modify fun s => { s with point := before.next }
+  return a
+
+/-- Run the statement with this number in a list. -/
+def Run.statement {α : Type} (n : Nat) (run : Run α) : Run α := do
+  let before := (← get).point.drop 1
+  modify fun s => { s with point := 0 :: n :: before }
+  let a ← run
+  modify fun s => { s with point := (n + 1) :: before }
+  return a
 def Run.leave {α : Type} (why : Option String) : Run α := fun s => .left why s.isUnsure
 def Run.unsure : Run Unit := modify fun s => { s with isUnsure := true }
 /-- Whether the way that is taken goes on here, or the other one. -/
@@ -161,6 +195,12 @@ private def decide (condition : Value) : Run Bool := do
   let (b, isSure) := truthOf condition
   if isSure then return b else return (← Run.isFirst) = b
 
+/-- Whether a value is one that nobody has given, and not only one that is not known exactly [4.6.4/4, 5; 12.23/39]. What is beyond the numbers of a precision counts as one too. -/
+private def isUndefined (v : Value) : Bool := (scalarsOf v).any fun
+  | .bool _ isSure => !isSure
+  | .int _ low high => low + 2 ^ 31 ≤ high
+  | .float _ range _ => range.isNone
+
 private def boolean (b : Bool) : Value := .scalar .bool (.ofBool b)
 
 /-- The name by which a sampler is found: its variable, with the way into it. A parameter has the name of the sampler that was passed. -/
@@ -256,8 +296,8 @@ def eval (w : World) (call : CallFunction) : Term → Run Value
     if operator = "&&" ∨ operator = "||" then
       -- The second operand only where the first one leaves it open [5.9/60, 61].
       let x ← eval w call a
-      if !(truthOf x).2 ∧ !b.hasEffects then return binaryValue (or_ p) operator a.type b.type t x (← eval w call b)
-      else if (← decide x) = (operator = "&&") then eval w call b else return x
+      if !(truthOf x).2 ∧ !b.hasEffects then return binaryValue (or_ p) operator a.type b.type t x (← Run.within 0 (eval w call b))
+      else if (← decide x) = (operator = "&&") then Run.within 0 (eval w call b) else Run.within 1 (return x)
     else
       let x ← operand w call a
       let y ← operand w call b
@@ -276,9 +316,14 @@ def eval (w : World) (call : CallFunction) : Term → Run Value
     let x ← eval w call c
     -- Where the condition is open, both values are right.
     if !(truthOf x).2 ∧ !a.hasEffects ∧ !b.hasEffects then
-      let (yes, no) := (← eval w call a, ← eval w call b)
+      let (yes, no) := (← Run.within 0 (eval w call a), ← Run.within 1 (eval w call b))
       return if (truthOf x).1 then yes.join no else no.join yes
-    else if ← decide x then eval w call a else eval w call b
+    else
+      let isFirst ← decide x
+      let v ← if isFirst then Run.within 0 (eval w call a) else Run.within 0 (Run.within 1 (eval w call b))
+      -- The two ways are two points also where both values are worked out.
+      modify fun s => { s with point := s.point.next }
+      return v
   | .comma a b _ _ => do let _ ← eval w call a; eval w call b
   | .construct t all _ => do return construct w.structures t (all.map (·.type)) (← evalAll w call all)
   | .builtin name all t p => do
@@ -294,7 +339,7 @@ def eval (w : World) (call : CallFunction) : Term → Run Value
         if first.type.isOpaque then do
           let sampler ← (← place w call first).sampler
           Run.ask (.texture name sampler first.type (values.drop 1) (types.drop 1) t)
-        else Run.ask (.derivative name (values.headD (.array [])))
+        else Run.ask (.derivative name t (or_ p) (values.headD (.array [])))
       | [] => .leave (some s!"limit: {name}")
   | .call f all _ _ => do
     -- The arguments are worked out at the call, each once and from left to right [6.1.1/10], those that are written to as places [6.1.1/12, 13].
@@ -304,7 +349,7 @@ def eval (w : World) (call : CallFunction) : Term → Run Value
       | .out, _ => pure (w.structures.undefined t)
       | .inout, some q => do pure (storedValue p t (← q.read w t))
       | _, _ => do pure (storedValue p t (← v.read w))
-    let (v, outs) ← call f values
+    let (v, outs) ← Run.within 0 (call f values)
     copyBack (outs.filterMap fun (i, out) => match given[i]?, all[i]? with
       | some (some q, _), some target => some (q, storedValue target.precision target.type out)
       | _, _ => none)
@@ -344,11 +389,22 @@ deriving Inhabited
 /-- Do something again and again, until it says how it ends. What comes of a loop that has no end or a far one, the text leaves open [6.3/24, 25]; here it is a limit. -/
 def again (one : Run (Option Outcome)) : (fuel : Nat) → Run Outcome
   | 0 => .leave (some "limit: iterations of a loop")
-  | fuel + 1 => do match ← one with
+  | fuel + 1 => do match ← Run.within 0 one with
     | some outcome => return outcome
     | none => again one fuel
 
 def mostIterations : Nat := 10000000
+
+/-- Whether a condition that is open is so because something in it has no value. What changes something is not worked out again. -/
+private def restsOnUndefined (w : World) (call : CallFunction) : Term → Run Bool
+  -- A constant expression has one value wherever it is [4.6.3/2].
+  | .constant .. => return false
+  | .unary _ a _ _ => restsOnUndefined w call a
+  | .binary operator a b _ _ => do
+    if a.hasEffects ∨ b.hasEffects then return true
+    if operator ∈ ["&&", "||", "^^"] then return (← restsOnUndefined w call a) || (← restsOnUndefined w call b)
+    return isUndefined (← eval w call a) || isUndefined (← eval w call b)
+  | t => do if t.hasEffects then return true else return isUndefined (← eval w call t)
 
 mutual
 def exec (w : World) (call : CallFunction) : Command → Run Outcome
@@ -360,9 +416,22 @@ def exec (w : World) (call : CallFunction) : Command → Run Outcome
     modify fun s => { s with locals := s.locals.insert n v }
     return .next
   | .expression e => do let _ ← eval w call e; return .next
-  | .block body => execFrom w call 0 body
+  | .block body => execFrom w call 0 0 body
   -- [6.2/2 to 4, 9, 10]
-  | .if c yes no => do if ← decide (← eval w call c) then execFrom w call 0 yes else execFrom w call 0 no
+  | .if c yes no => do
+    let condition ← eval w call c
+    let way (is : Bool) : Run Outcome := if is then Run.within 0 (execFrom w call 0 0 yes) else Run.within 0 (Run.within 1 (execFrom w call 0 0 no))
+    let (b, isSure) := truthOf condition
+    if isSure then way b
+    else if !(← restsOnUndefined w call c) then way (← decide condition)
+    -- Where the condition has no value, each of the two can run, both of them, and none [1.3/23; 4.6.4/2, 3].
+    else if ← Run.isFirst then way b
+    else if ← Run.isFirst then way !b
+    else if ← Run.isFirst then
+      match ← way true with
+      | .next => way false
+      | outcome => return outcome
+    else return .next
   | .switch selector body => do
     let (n, isSure) := integerOf (← eval w call selector)
     if !isSure then Run.unsure
@@ -370,21 +439,21 @@ def exec (w : World) (call : CallFunction) : Command → Run Outcome
     let labels := body.zipIdx.filterMap fun | (.case v, i) => some (v, i) | _ => none
     match (labels.lookup (some n)).or (labels.lookup none) with
     | none => return .next
-    | some i => match ← execFrom w call i body with
+    | some i => match ← Run.within 0 (execFrom w call 0 i body) with
       | .broken => return .next
       | outcome => return outcome
   | .case _ => return .next
   | .loop isLate (before, condition) after body =>
     -- The condition is asked for before the body, and in a `do` behind it [6.3/2 to 10, 12 to 14, 18, 19]. `continue` goes on with what comes behind the body [6.4/7 to 9], and `break` ends the loop [6.4/11, 12].
-    let goesOn : Run Bool := do
-      let _ ← execFrom w call 0 before
+    let goesOn : Run Bool := Run.within 0 do
+      let _ ← execFrom w call 0 0 before
       decide (← eval w call condition)
     let rest : Run (Option Outcome) := do
-      match ← execFrom w call 0 body with
+      match ← Run.within 0 (execFrom w call 0 0 body) with
       | .broken => return some .next
       | .returned v => return some (.returned v)
       | .next | .continued =>
-        if let some e := after then let _ ← eval w call e
+        if let some e := after then let _ ← Run.within 0 (eval w call e)
         if isLate then return if ← goesOn then none else some .next else return none
     again (if isLate then rest else do if ← goesOn then rest else return some .next) mostIterations
   | .continue => return .continued
@@ -395,13 +464,13 @@ def exec (w : World) (call : CallFunction) : Command → Run Outcome
   -- It ends the fragment, and nothing is written for it [6.4/14, 15; 7.2/10].
   | .discard => .leave none
 
-/-- The statements behind the first ones. -/
-def execFrom (w : World) (call : CallFunction) (skipped : Nat) : List Command → Run Outcome
+/-- The statements behind the first ones, which are counted from `number` on. -/
+def execFrom (w : World) (call : CallFunction) (number skipped : Nat) : List Command → Run Outcome
   | [] => return .next
   | c :: rest => match skipped with
-    | n + 1 => execFrom w call n rest
-    | 0 => do match ← exec w call c with
-      | .next => execFrom w call 0 rest
+    | n + 1 => execFrom w call (number + 1) n rest
+    | 0 => do match ← Run.statement number (exec w call c) with
+      | .next => execFrom w call (number + 1) 0 rest
       | outcome => return outcome
 end
 
@@ -412,15 +481,15 @@ def callFunction (w : World) : (fuel : Nat) → CallFunction
   | fuel + 1, f, values => do
     let some routine := w.routines.find? fun r => r.signature = f && r.body.isSome | .leave (some s!"{f.1} has no body")
     modify fun s => { s with locals := (routine.parameters.zip values).foldl (fun all ((n, _), v) => all.insert n v) s.locals }
-    let outcome ← execFrom w (callFunction w fuel) 0 (routine.body.getD [])
+    let outcome ← execFrom w (callFunction w fuel) 0 0 (routine.body.getD [])
     let written := routine.parameters.zipIdx.filter fun ((_, passing, _), _) => passing ≠ .in
     let outs ← written.mapM fun ((n, _), i) => do pure (i, ← variableValue (.local n))
     return match outcome with
       | .returned (some v) => (storedValue routine.precision routine.returns v, outs)
-      -- Where a function ends without `return`, nothing says what its value is.
+      -- Where a function ends without `return`, nothing says what its value is [12.34/19].
       | _ => (if routine.returns = .void then .array [] else w.structures.undefined routine.returns, outs)
 
-/-- Run a shader: `outside` is what the variables have that come from outside. What comes back is the memory behind `main` [6.1/38]. Uniforms without a value are 0 [4.3.5/3], and all others without
+/-- Run a shader: `outside` is what the variables have that come from outside. What comes back is the memory behind `main` [6.1/38; 2.1/3; 12.16/8]. Uniforms without a value are 0 [4.3.5/3], and all others without
 one have any value [4.3/24]. [4.3.4/4; 4.3.6/5] -/
 def Shader.run (s : Shader) (outside : List (Variable × Value)) : Task Memory :=
   let w : World := { structures := s.structures, routines := s.routines }
@@ -457,7 +526,7 @@ private def Task.ends : Task Memory → StateM (Nat × Bool) (List Ending)
   | .done m => return [.memory m]
   | .left none isUnsure => return [.discarded isUnsure]
   | .left (some why) _ => return [.stopped why]
-  | .ask r _ => return [.asks r]
+  | .ask r _ _ => return [.asks r]
   | .either next => do
     match ← get with
     | (0, _) => set (0, false); (next true).ends

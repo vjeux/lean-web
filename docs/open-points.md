@@ -1341,6 +1341,10 @@ Where the Khronos Group's text of GLSL ES 3.00, document revision 6, leaves some
 | §5.7/18, §5.9/24 and /98, arrays and `void` between the operands of `?:`, of the sequence operator and in parentheses | Whether an implementation takes them | The language does in all three; WebGL's text refuses them | They are taken |
 | §4.8, a declaration without a name | Which errors besides those of its qualifiers there are | None for a sampler, for a structure at an input of the vertices or an output of the fragments, for a location beyond the last one and for a constant without a value (*seen*) | So as well |
 | §5.9, §6.1.1, in which order the operands of an operator are read | The text has an order for arguments alone | Variables behind all others, which the entry in [DIFFERENCES.md](../DIFFERENCES.md#glsl-es-300) has (*seen*) | So as well |
+| §8.9/3, /15 and /23, a derivative | To which fragment beside it the difference is worked out | To the other one of two, of which the first has an even number. Chromium takes the lower row, and the column to the left, for both rows or columns of four; WebKit and Firefox take its own (*seen*) | The same as WebKit and Firefox; the difference to the one on the other side and those in the rows or columns beside it are allowed too |
+| §3.10.2, §8.9/4 and /21, a derivative where not all fragments get to | The result | The same difference, with what the other fragment has there (*seen*) | 0, as the fragment beside it isn't asked; any other number is allowed |
+| §8.9/18 and /31, a derivative of a derivative | The result | 0 twice along x or y. Of one along each Chromium gives 0, and WebKit and Firefox the difference of two differences (*seen*) | 0; any other number is allowed |
+| §1.3/23, §4.6.4, `if` with a condition that has no value | Which of its statements run | As for a condition that is 0 (*seen*) | So as well; the other one, both and none are allowed too |
 | §7.3, the limits | Each can be greater than the value that the text shows | Greater ones, as the graphics have them (*seen*) | The values that it shows |
 
 ## WebGPU

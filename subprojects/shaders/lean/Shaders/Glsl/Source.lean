@@ -43,7 +43,7 @@ def nextLetter (b : ByteArray) (i : Nat) : Char × Nat × Bool :=
   else if first / 8 = 30 then whole 3 0x10000 (first % 8)
   else (Char.ofNat first, 1, true)
 
-/-- The bytes of a string up to its end: a byte that is 0 ends it [3.1/6; 3.2/4]. -/
+/-- The bytes of a string up to its end: a byte that is 0 ends it [3.1/6; 3.2/4; 12.18/22]. -/
 def untilZero (b : ByteArray) : ByteArray := b.extract 0 ((b.data.findIdx? (· = 0)).getD b.size)
 
 /-- All strings behind each other, with nothing between them [3.1/8, 9; 3.3/2, 5], each byte with the number of its string: the first one is string 0 [3.3/7]. -/
@@ -75,7 +75,7 @@ def letters (strings : List ByteArray) : List Letter :=
   let (all, ends) := together strings
   lettersFrom all ends (all.size + 1) 0 1 0 []
 
-/-- A backslash right before a newline goes with it [3.1/19; 3.2/5], with nothing in its place [3.1/20; 3.3/10, 11], and what stands beside each other then is not looked at again [3.1/21]. It comes
+/-- A backslash right before a newline goes with it [3.1/19; 3.2/5; 12.19/6], with nothing in its place [3.1/20; 3.3/10, 11], and what stands beside each other then is not looked at again [3.1/21]. It comes
 before comments and everything else [3.3/9]. In all browsers a second line that has only the backslash ends the whole text (`DIFFERENCES.md`). [3.3/12] -/
 def joinLines (all : List Letter) : List Letter := go all []
 where

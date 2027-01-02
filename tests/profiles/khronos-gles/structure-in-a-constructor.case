@@ -1,0 +1,9 @@
+# A constructor can have a whole structure for its type by the grammar, and nothing stands between `uniform` and the name of a block (GLSL ES 3.00
+# §9). In the browsers the first is an error, and a precision can stand there. So do we (`DIFFERENCES.md`).
+
+glsl {"ask":"compile","stage":"fragment","source":["#version 300 es\nprecision highp float;precision highp int;void main(){struct S{int a;}(1);}"]}
+
+standard, chromium, firefox, webkit:
+an error
+text:
+a shader

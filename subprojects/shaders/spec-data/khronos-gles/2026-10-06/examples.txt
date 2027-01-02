@@ -5135,6 +5135,7 @@ GLSL_ES_3.00,_4.6.4/5
     chromium {"out":[4]}
   {"ask":"shade","fragment":["#version 300 es\nprecision highp float;precision highp int;out int o;void main(){int b=3;if(sin(2.0)>0.5)b=4;else b=4;o=b;}"]}
     text {"out":[4]}
+    chromium {"out":[4]}
 GLSL_ES_3.00,_4.7/3
   {"ask":"compile","stage":"vertex","source":["#version 300 es\nprecision highp float;precision highp int;invariant smooth centroid out highp vec2 a; void main(){}"]}
     text {"compiles":true}

@@ -51,7 +51,7 @@ def placeOf (s : Setting) (p : Place) : Place :=
 /-- The macros that are there by themselves [3.5/18 to 24]. -/
 def predefined : List String := ["__LINE__", "__FILE__", "__VERSION__", "GL_ES"]
 
-/-- Whether a name is that of a macro. Each extension that the compiler has is one [3.5/115, 116]. -/
+/-- Whether a name is that of a macro. Each extension that the compiler has is one [3.5/115, 116; 12.38/8]. -/
 def isDefined (s : Setting) (name : String) : Bool :=
   predefined.contains name || (s.extensions.lookup name).isSome || (s.macros.lookup name).isSome
 
@@ -65,7 +65,7 @@ private def ofInt (n : Int) (p : Piece) : List Piece :=
 /-- The arguments of a macro behind its `(`: each is the tokens up to a comma outside of any parentheses, and the last one ends with the `)`, which comes back with what is behind it. A newline is
 white space there (ISO C++, [cpp.replace]). -/
 private def argumentsOf (place : Place) : (depth : Nat) → (isApart : Bool) → List Piece → (own : List Piece) → (done : List (List Piece)) → Checked (List (List Piece) × Piece × List Piece)
-  -- The end of the text, or a directive, whose effect there is undefined [3.5/124].
+  -- The end of the text, or a directive, whose effect there is undefined [3.5/124; 12.37/7].
   | _, _, [], _, _ => wrong "the arguments of a macro have no end" place
   | depth, isApart, p :: rest, own, done =>
     let p' := { p with isApart := p.isApart || isApart }
@@ -79,7 +79,7 @@ private def argumentsOf (place : Place) : (depth : Nat) → (isApart : Bool) →
     | _, _ => argumentsOf place depth false rest (p' :: own) done
 
 /-- Put in what macros stand for (ISO C++, [cpp.replace], [cpp.subst], [cpp.rescan]): what comes out of one is looked at again together with what follows, and a name is not put in for a macro that it came
-from. `fuel` is how many tokens are looked at, at most. [3.5/56] -/
+from. `fuel` is how many tokens are looked at, at most. [3.5/56; 12.37/4] -/
 def expand (s : Setting) : (fuel : Nat) → List Piece → (done : List Piece) → Checked (List Piece)
   | 0, rest, _ => wrong "limit: tokens of macros" ((rest.head?.map (·.place)).getD default)
   | _, [], done => .ok done.reverse
@@ -124,7 +124,7 @@ def expand (s : Setting) : (fuel : Nat) → List Piece → (done : List Piece) �
 /-- A pp-constant-expression [3.5/33, 38]. -/
 inductive Condition where
   | number (is : Int) (isUnsigned : Bool)
-  /-- A name that no macro has, which is an error where somebody asks for its value [3.5/34, 35, 63]. -/
+  /-- A name that no macro has, which is an error where somebody asks for its value [3.5/34, 35, 63; 10.1/7]. -/
   | unknown (name : String) (place : Place)
   | unary (operator : String) (of : Condition)
   | binary (operator : String) (left right : Condition) (place : Place)
@@ -248,7 +248,7 @@ private def conditions (s : Setting) (place : Place) (most : Nat) (line : List P
 
 /-! ## Directives -/
 
-/-- Whether a name can be given to a macro or taken from it: none that begins with `GL_` [3.5/28], none that is there by itself [3.5/29], no longer one than 1024 letters [3.5/30, 31], and not
+/-- Whether a name can be given to a macro or taken from it: none that begins with `GL_` [3.5/28], none that is there by itself [3.5/29], no longer one than 1024 letters [3.5/30, 31; 10.1/8], and not
 `defined` (ISO C++, [cpp.predefined]). Two underscores are allowed [3.5/26, 27]. -/
 private def checkName (s : Setting) (name : String) (place : Place) : Checked Unit :=
   if Setting.predefined.contains name ∨ (s.extensions.lookup name).isSome then wrong s!"{name} is a macro of the language" place
@@ -281,7 +281,7 @@ private def define (s : Setting) (place : Place) (line : List Piece) : Checked S
     | none => return { s with macros := (name, new) :: s.macros }
   | _ => wrong "a macro has no name" place
 
-/-- `#extension` [3.5/86 to 97, 100 to 104, 112, 114]: `all` stands for each that the compiler has [3.5/90, 107]. One that it has not is an error where it is required, and a warning otherwise. -/
+/-- `#extension` [3.5/86 to 97, 100 to 104, 112, 114; 10.1/3]: `all` stands for each that the compiler has [3.5/90, 107]. One that it has not is an error where it is required, and a warning otherwise. -/
 private def extension (s : Setting) (place : Place) (line : List Piece) : Checked Setting := match line with
   | [{ kind := .name, text := name, .. }, { kind := .sign, text := ":", .. }, { kind := .name, text := word, .. }] => do
     let behavior ← match word with
@@ -299,7 +299,7 @@ private def extension (s : Setting) (place : Place) (line : List Piece) : Checke
     else return { s with warnings := { what := s!"{name} is no extension here", place } :: s.warnings }
   | _ => wrong "#extension has a name, a colon and a behavior" place
 
-/-- A directive, by the tokens behind its `#` [3.5/2 to 10, 16]. `hasTokens`: whether something other than directives is in front of it. `next` is the line behind it. [3.5/32, 71] -/
+/-- A directive, by the tokens behind its `#` [3.5/2 to 10, 16; 10.1/1; 1.1.2/6; 12.17/14]. `hasTokens`: whether something other than directives is in front of it. `next` is the line behind it. [3.5/32, 71] -/
 def directive (s : Setting) (hasTokens : Bool) (place : Place) (next : Int) (line : List Piece) : Checked Setting := do
   let at_ := s.placeOf place
   let nothing (rest : List Piece) : Checked Unit := match rest with
@@ -345,7 +345,7 @@ def directive (s : Setting) (hasTokens : Bool) (place : Place) (next : Int) (lin
           checkName s name at_
           return { s with macros := s.macros.filter (·.1 ≠ name) }
         | _ => wrong "a name has to be there" at_
-      -- The shader is refused [3.5/64 to 66].
+      -- The shader is refused [3.5/64 to 66; 10.1/2].
       | "error" => wrong s!"#error {" ".intercalate (rest.map (·.text))}" at_
       -- Nothing is put in for macros there [3.5/68], and what nobody knows is passed over [3.5/67, 69]; so are the switches of optimization and debugging [3.5/74 to 83]. What begins with STDGL is
       -- the language's own [3.5/72, 73].
@@ -359,7 +359,7 @@ def directive (s : Setting) (hasTokens : Bool) (place : Place) (next : Int) (lin
       -- In front of everything but directives [3.5/112].
       | "extension" => if hasTokens then wrong "#extension behind the first token" at_ else extension s at_ rest
       | "line" => do
-        -- A line, and a string if there is a second number [3.5/119 to 121]; the line behind the directive has that number [3.5/122].
+        -- A line, and a string if there is a second number [3.5/119 to 121; 10.1/5]; the line behind the directive has that number [3.5/122].
         let found ← conditions s at_ 2 rest
         let lineShift := found.headD 0 - next
         return match found with
@@ -372,8 +372,9 @@ def directive (s : Setting) (hasTokens : Bool) (place : Place) (next : Int) (lin
 
 /-! ## The version (§3.4) -/
 
-/-- The version that the first line says, with the tokens behind it. Nothing is in front of the directive, it ends with a newline, and both are in the first line [3.4/2, 9, 11]; so no line goes on in it
-[3.4/12]. A comment can be there, as in all browsers, though by the text only white space can [3.4/10] (`DIFFERENCES.md`). A shader without the directive is one of GLSL ES 1.00 [3.4/7]. [3.4/1] -/
+/-- The version that the first line says, with the tokens behind it. Nothing is in front of the directive, it ends with a newline, and both are in the first line [3.4/2, 9, 11; 12.18/32; 12.44/17,
+18]; so no line goes on in it [3.4/12]. A comment can be there, as in all browsers, though by the text only white space can [3.4/10] (`DIFFERENCES.md`). A shader without the directive is one of GLSL
+ES 1.00 [3.4/7]. [3.4/1] -/
 def versionOf (all : List Piece) : Checked (Version × List Piece) :=
   let (line, rest) := all.span (·.kind ≠ .newline)
   match line with
@@ -381,7 +382,8 @@ def versionOf (all : List Piece) : Checked (Version × List Piece) :=
     | [] => wrong "#version ends with a newline" place
     | newline :: rest =>
       if newline.place.line ≠ 1 then wrong "#version is for the first line" place
-      -- The number is as `__VERSION__` has it [3.4/3 to 5, 13 to 16], and any other one is an error [3.4/6]. In all browsers it can be written in each way that an integer can (`DIFFERENCES.md`).
+      -- The number is as `__VERSION__` has it [GLSL ES 3.00: 3.4/3 to 5, 13 to 16; 1/2, 3; 10.1/4, 6; 12.1/4; 12.28/6], and any other one is an error [3.4/6]. In all browsers it can be written in
+      -- each way that an integer can (`DIFFERENCES.md`).
       else
         let words := behind.map (·.text)
         match words.head?.bind integerConstant, words.tail with

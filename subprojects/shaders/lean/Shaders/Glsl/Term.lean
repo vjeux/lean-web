@@ -8,7 +8,7 @@ Every expression has its type and its precision, every name is the variable that
 
 namespace Shaders.Glsl
 
-/-- The two kinds of shaders [1.2/2; 2.1/2; 2.2/2]. -/
+/-- The two kinds of shaders [GLSL ES 3.00: 1.2/2; 2.1/2; 2.2/2; 2/1, 3, 4]. -/
 inductive Stage where
   | vertex
   | fragment

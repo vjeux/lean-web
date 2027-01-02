@@ -3911,7 +3911,7 @@ The reference is the W3C Candidate Recommendation Draft of Nov 28 2026. A correc
 
 The reference is the Khronos Group's text of GLSL ES 3.00, document revision 6 of Jan 29 2016. Each entry holds for every shader, in every profile.
 
-- **Why**: all three browsers do so. Chromium 159.0.8154.112 was run on SwiftShader, and WebKit 27.2 and Firefox 162.0.2 on Mesa's llvmpipe, on Jan 2 2027, with a page that compiles, links and runs shaders with WebGL 2, for 2,477 examples and some 1,400 more shaders. All three read shaders with ANGLE's translator. What WebGL's own text asks of them besides is no difference from this one.
+- **Why**: all three browsers do so. Chromium 159.0.8154.112 was run on SwiftShader, and WebKit 27.2 and Firefox 162.0.2 on Mesa's llvmpipe, on Jan 2 2027, with a page that compiles, links and runs shaders with WebGL 2, for 3,119 examples and some 1,600 more shaders. All three read shaders with ANGLE's translator. What WebGL's own text asks of them besides is no difference from this one.
 - **Approval** of each: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec."
 - **Tests**: each entry has a case, which says what the text asks for. The rows with these names in [docs/disagreements.md](docs/disagreements.md#glsl-es-300) have the examples in `subprojects/shaders/spec-data/khronos-gles/2026-10-06/examples.txt` that go the other way, with the text's answer.
 
@@ -4047,17 +4047,23 @@ The reference is the Khronos Group's text of GLSL ES 3.00, document revision 6 o
 - **Here**: a shader that calls a function without a body is refused, whether the call is ever reached or not.
 - **Tests**: `tests/profiles/khronos-gles/call-of-a-function-without-a-body.case`.
 
-### One `return` with a value is enough for a function (GLSL ES 3.00 §10.3, error S0040)
+### Six functions of the language can be declared again (GLSL ES 3.00 §6.1, issue 12.12)
 
-- **The reference**: each way through a function that returns something has a value to return.
+- **The reference**: no function of a shader has the name of one of the language, whatever its parameters are.
+- **Here**: `mix`, `texture`, `textureSize`, `textureLod`, `textureGrad` and `texelFetch` can be declared as any other name can, also with the parameters that the language's own has; a call then gets the shader's function. All other names of functions are refused.
+- **Tests**: `tests/profiles/khronos-gles/overload-of-a-texture-function.case`.
+
+### One `return` with a value is enough for a function (GLSL ES 3.00 §10.3, error S0040; issue 12.34)
+
+- **The reference**: it says both. Chapter 10 has an error for a function in which not every way returns a value (S0040), and issue 12.34 is resolved so that there is no error, and the value is undefined.
 - **Here**: a function that returns something has a `return` with a value somewhere, and a way that ends without one is no error. What the call gives then is any value of the type.
 - **Tests**: `tests/profiles/khronos-gles/way-without-a-value.case`.
 
-### No structure is declared in a parameter or in a constructor, and a block can have a precision (GLSL ES 3.00 §6.1.1, §9)
+### No structure is declared in a constructor, and a block can have a precision (GLSL ES 3.00 §9)
 
-- **The reference**: by the grammar a parameter and a constructor can have a whole structure for their type, and between `uniform` and the name of a block stands nothing.
+- **The reference**: by the grammar a constructor can have a whole structure for its type, and between `uniform` and the name of a block stands nothing.
 - **Here**: a structure there is an error. A precision in front of the name of a block does nothing.
-- **Tests**: `tests/profiles/khronos-gles/structure-in-a-parameter.case`.
+- **Tests**: `tests/profiles/khronos-gles/structure-in-a-constructor.case`.
 
 ## Node
 

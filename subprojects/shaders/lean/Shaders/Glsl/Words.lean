@@ -82,7 +82,7 @@ private def placeOf : List Letter → Place
   | [a] => if a.isJoined then { a.place with line := a.place.line + 1 } else a.place
   | _ :: rest => placeOf rest
 
-/-- The tokens of the preprocessor [3.1/24]. A comment is one space [3.1/22; 3.6/1], and any character may stand in one, and any byte [3.2/2, 25]. [3.9/2, 3] -/
+/-- The tokens of the preprocessor [3.1/24; 12.20/6]. A comment is one space [3.1/22; 3.6/1], and any character may stand in one, and any byte [3.2/2, 25; 12.18/13, 16, 21]. [3.9/2, 3] -/
 def pieces : (fuel : Nat) → (isApart : Bool) → List Letter → List Piece → Checked (List Piece)
   | 0, _, _, done => .ok done.reverse
   | _, _, [], done => .ok done.reverse
@@ -144,7 +144,7 @@ def integerConstant (text : String) : Option (Nat × Bool) :=
   value.map (·, decide isUnsigned)
 
 /-- A floating point constant: its digits as an integer, and the power of ten that they are multiplied with [4.1.4/8 to 18]. Digits with a point among them or at an end, or an exponent
-part, and then `f` or `F`, if one stands there; without a point there has to be the exponent part [4.1.4/19]. Nothing limits how many digits there are [4.1.4/23]. [4.1.4/20 to 22] -/
+part, and then `f` or `F`, if one stands there; without a point there has to be the exponent part [4.1.4/19]. Nothing limits how many digits there are [4.1.4/23; 12.42/24]. [4.1.4/20 to 22] -/
 def floatConstant (text : String) : Option (Nat × Int) :=
   let all := text.toList
   let all := match all.getLast? with
@@ -168,7 +168,7 @@ def floatConstant (text : String) : Option (Nat × Int) :=
 /-- The greatest length of a name [3.5/30; 3.9/10]. -/
 def mostLetters : Nat := 1024
 
-/-- The keywords of a version [3.8/2 to 25], and the words that no shader may use [3.8/27 to 56]. [3.8/1] -/
+/-- The keywords of a version [3.8/2 to 25], and the words that no shader may use [3.8/27 to 56; 1.3/15; 1.5/4; 10.2/6]. [3.8/1] -/
 def Version.keywords : Version → List (String × Token)
   | .es100 => Es100.keywords
   | .es300 => Es300.keywords
@@ -185,19 +185,19 @@ def wordOf (version : Version) (p : Piece) : Checked Word :=
     | some token => be token
     | none =>
       if version.reserved.contains p.text then wrong s!"{p.text} is reserved" p.place
-      -- A longer name is an error [3.9/11].
+      -- A longer name is an error [3.9/11; 10.2/7].
       else if p.text.length > mostLetters then wrong "a name is too long" p.place
       -- By the text such a name is no error [3.8/57, 58], and in all browsers it is (`DIFFERENCES.md`).
       else if (p.text.splitOn "__").length > 1 then wrong s!"{p.text} has two underscores" p.place
       else be .IDENTIFIER
   | .number => match integerConstant p.text with
-    -- No more than 32 bits [4.1.3/32].
+    -- No more than 32 bits [4.1.3/32; 10.2/8; 12.42/8].
     | some (n, isUnsigned) => if n ≥ 2 ^ 32 then wrong s!"{p.text} needs more than 32 bits" p.place else be (if isUnsigned then .UINTCONSTANT else .INTCONSTANT)
     | none => if (floatConstant p.text).isSome then be .FLOATCONSTANT else wrong s!"{p.text} is not a number" p.place
   | .sign => match signTokens.lookup p.text with
     | some token => be token
     | none => wrong s!"{p.text} is no token" p.place
-  -- Only the characters of §3.2 are left behind the preprocessor [3.2/11].
+  -- Only the characters of §3.2 are left behind the preprocessor [3.2/11; 12.18/8].
   | .other => wrong "a character that no token has" p.place
   | .newline => wrong "a newline" p.place
 

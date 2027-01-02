@@ -10,7 +10,7 @@ namespace Shaders.Glsl
 
 open Shaders.Syntax
 
-/-- The precision qualifiers, the lowest first [4.5.3/2 to 7]. -/
+/-- The precision qualifiers, the lowest first [4.5.3/2 to 7; 12.3/7]. -/
 inductive Precision where
   | lowp
   | mediump
@@ -118,7 +118,7 @@ inductive Declaration where
   | qualifiers (all : List Qualifier) (place : Nat)
 deriving Inhabited
 
-/-- A condition of `while` and `for`: an expression, or a variable that is declared there [6.3/21]. -/
+/-- A condition of `while` and `for`: an expression, or a variable that is declared there [6.3/21; 12.25/5]. -/
 inductive ConditionExpr where
   | expression (is : Expr)
   | variable (qualifiers : List Qualifier) (type : TypeExpr) (name : String) (initializer : Expr) (place : Nat)

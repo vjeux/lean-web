@@ -37,7 +37,7 @@ inductive Ty where
   /-- Of floating point numbers alone; the first number is that of the columns [4.1.6/2]. -/
   | mat (columns rows : Nat)
   | sampler (shape : Shape) (isShadow : Bool) (of : Basic)
-  /-- A structure by the number of its declaration, for another one with the same name is another type [5.7/11; 12.10/3]. -/
+  /-- A structure by the number of its declaration, for another one with the same name is another type [5.7/11; 12.10/3; 12.10/2]. -/
   | struct (number : Nat) (name : String)
   | array (of : Ty) (count : Nat)
 deriving DecidableEq, Repr, Inhabited
@@ -163,7 +163,7 @@ def Structures.filled (s : Structures) (x : Basic → Approx) : (fuel : Nat) →
 
 def Structures.zero (s : Structures) (t : Ty) : Value := s.filled (fun b => .zero b.scalar) (2 * s.size + 4) t
 
-/-- What a variable has before something is written to it: any value of its type [5.8/28; 4.3/24]. -/
+/-- What a variable has before something is written to it: any value of its type [5.8/28; 4.3/24; 1.3/20, 22]. -/
 def Structures.undefined (s : Structures) (t : Ty) : Value := s.filled (fun b => .any b.scalar) (2 * s.size + 4) t
 
 end Shaders.Glsl

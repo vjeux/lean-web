@@ -13,8 +13,18 @@
 # run says the same.
 
 run khronos-gles
+fail (docs/disagreements.md, khronos-gles/condition-without-a-precision): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_10.3/27/1
 fail (docs/disagreements.md, khronos-gles/way-without-a-value): {"compiles":true} instead of {"error":"refused"}
   khronos-gles/GLSL_ES_3.00,_10.3/32/2
+fail (docs/disagreements.md, khronos-gles/overload-of-a-texture-function): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_10.3/44/2
+fail (docs/disagreements.md, khronos-gles/overload-of-a-texture-function): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_12.12/16/4
+fail (docs/disagreements.md, khronos-gles/overload-of-a-texture-function): {"compiles":true} instead of {"error":"refused"}
+  khronos-gles/GLSL_ES_3.00,_12.12/16/5
+fail (docs/disagreements.md, khronos-gles/way-without-a-value): {"error":"nothing returns a value","line":2,"string":0} instead of {"open":[0],"out":[0]}
+  khronos-gles/GLSL_ES_3.00,_12.34/19/3
 fail (docs/disagreements.md, khronos-gles/line-feed-before-a-carriage-return): {"out":[5]} instead of {"out":[3]}
   khronos-gles/GLSL_ES_3.00,_3.1/13/2
 fail (docs/disagreements.md, khronos-gles/token-over-two-lines): {"out":[4]} instead of {"out":[3]}
@@ -85,15 +95,29 @@ fail (docs/disagreements.md, khronos-gles/write-to-a-choice): {"compiles":true} 
   khronos-gles/GLSL_ES_3.00,_5.8/11/1
 fail (docs/disagreements.md, khronos-gles/operands-that-are-read-late): {"out":[44]} instead of {"out":[24]}
   khronos-gles/GLSL_ES_3.00,_6.1.1/10/3
-fail (docs/disagreements.md, khronos-gles/structure-in-a-parameter): {"error":"a structure is declared among parameters","line":2,"string":0} instead of {"compiles":true}
-  khronos-gles/GLSL_ES_3.00,_6.1.1/23/1
 fail (docs/disagreements.md, khronos-gles/call-of-a-function-without-a-body): {"error":"f has no body","line":0,"string":0} instead of {"compiles":true}
   khronos-gles/GLSL_ES_3.00,_6.1/17/3
 fail (docs/disagreements.md, khronos-gles/precisions-of-a-second-declaration): {"compiles":true} instead of {"error":"refused"}
   khronos-gles/GLSL_ES_3.00,_6.1/30/3
 fail (docs/disagreements.md, khronos-gles/names-that-begin-with-gl): {"error":"gl_DepthRangeParameters is not expected here","line":2,"string":0} instead of {"compiles":true}
   khronos-gles/GLSL_ES_3.00,_7.4/2/2
-fail (docs/disagreements.md, khronos-gles/structure-in-a-parameter): {"compiles":true} instead of {"error":"refused"}
+fail (docs/disagreements.md, khronos-gles/structure-in-a-constructor): {"compiles":true} instead of {"error":"refused"}
   khronos-gles/GLSL_ES_3.00,_9/128/2
-fail (docs/disagreements.md, khronos-gles/structure-in-a-parameter): {"error":"a structure is declared in a constructor","line":2,"string":0} instead of {"compiles":true}
+fail (docs/disagreements.md, khronos-gles/structure-in-a-constructor): {"error":"a structure is declared in a constructor","line":2,"string":0} instead of {"compiles":true}
   khronos-gles/GLSL_ES_3.00,_9/45/1
+skip: unsupported: GLSL ES 1.00
+  khronos-gles/GLSL_ES_3.00,_1.5/1/1
+  khronos-gles/GLSL_ES_3.00,_1.5/2/1
+  khronos-gles/GLSL_ES_3.00,_1.5/2/2
+  khronos-gles/GLSL_ES_3.00,_1.5/22/1
+  khronos-gles/GLSL_ES_3.00,_1.5/22/2
+  khronos-gles/GLSL_ES_3.00,_1.5/4/3
+  khronos-gles/GLSL_ES_3.00,_1.5/4/5
+  khronos-gles/GLSL_ES_3.00,_1.5/7/1
+  khronos-gles/GLSL_ES_3.00,_1.5/7/2
+  khronos-gles/GLSL_ES_3.00,_1.5/7/3
+  khronos-gles/GLSL_ES_3.00,_1.5/7/4
+  khronos-gles/GLSL_ES_3.00,_1/3/1
+  khronos-gles/GLSL_ES_3.00,_12.1/4/1
+  khronos-gles/GLSL_ES_3.00,_12.44/17/2
+  khronos-gles/GLSL_ES_3.00,_12.44/17/3

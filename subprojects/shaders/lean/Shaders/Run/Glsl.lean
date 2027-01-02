@@ -1,5 +1,5 @@
 import Protocol.Batch
-import Shaders.Glsl.Interpret
+import Shaders.Glsl.Derivative
 import Shaders.Glsl.Link
 
 /-!
@@ -9,9 +9,10 @@ Requests of `lean-web-shaders` that need no device (spec 067 FR4). A shader is a
 
 - `{"ask": "compile", "stage", "source"}`: whether a shader compiles, with the number of its warnings if it has any.
 - `{"ask": "link", "vertex", "fragment"}`: whether two shaders make a program.
-- `{"ask": "shade", "vertex", "fragment"}`, each of them or both: run the shaders for one vertex and one fragment. With both, the fragment gets what the vertex has written. The answer has in `out` the
+- `{"ask": "shade", "vertex", "fragment", "pixel"}`, each shader or both: run the shaders for one vertex and one fragment. With both, the fragment gets what the vertex has written. The answer has in `out` the
   components of all outputs, truth values as 0 and 1, and in `open` the places of those that the text leaves open. `isUnsure`: something that it leaves open has decided what ran. `vertex_id`, `instance`,
-  `at`, `front`, `point` and `depth_range` are what the built-in variables have.
+  `at`, `front`, `point` and `depth_range` are what the built-in variables have. A fragment is in the middle of its pixel, the first one without `pixel` and `at`, and has others around it at the
+  same depth.
 -/
 
 namespace Shaders.Run.Glsl
@@ -38,7 +39,8 @@ def own : Implementation := {}
 
 /-- Why a shader is refused; what stopped at a limit of ours is none of its errors. -/
 private def refusal (what : String) (place : Place := default) : Json :=
-  if what.startsWith "limit: " then Protocol.limit (what.drop 7).toString else .obj [("error", .str what), ("line", .num place.line), ("string", .num place.file)]
+  if what.startsWith "limit: " then Protocol.limit (what.drop 7).toString else if what.startsWith "unsupported: " then Protocol.unsupported (what.drop 13).toString
+  else .obj [("error", .str what), ("line", .num place.line), ("string", .num place.file)]
 
 private def compiled (stage : Stage) (source : List ByteArray) : Except Json Shader := match compile own stage source with
   | .ok s => .ok s
@@ -61,8 +63,13 @@ private def parts : (fuel : Nat) → Value → List Approx
   | fuel + 1, .struct members => members.flatMap fun (_, v) => parts fuel v
   | _, v => scalarsOf v
 
-/-- The variables of a stage that have a value from outside. -/
-private def builtIns (request : Json) (stage : Stage) : Except String (List (Variable × Value)) := do
+/-- The pixel of a fragment: how many are to the left of it, and how many below. -/
+private def pixelOf (request : Json) : Except String (Int × Int) := do
+  let all ← request.getD "pixel" (fun j => j.arr?.bind (·.mapM Json.int?)) [0, 0]
+  return (all.headD 0, all.getD 1 0)
+
+/-- The variables of a stage that have a value from outside. `right` and `up`: how far a fragment is from the one of the request. Where one of these is in a point, nobody says. -/
+private def builtIns (request : Json) (stage : Stage) (right up : Int := 0) : Except String (List (Variable × Value)) := do
   let number (n : Int) : Approx := .ofFloat (n : Dyadic)
   let numbers (name : String) (other : List Int) : Except String (List Approx) := do return ((← request.getD name (fun j => j.arr?.bind (·.mapM Json.int?)) other)).map number
   let range ← numbers "depth_range" [0, 1]
@@ -72,10 +79,16 @@ private def builtIns (request : Json) (stage : Stage) : Except String (List (Var
       let one (name : String) : Except String Value := do return .scalar .i32 (.ofInt (← request.getD name Json.int? 0))
       pure [("gl_VertexID", ← one "vertex_id"), ("gl_InstanceID", ← one "instance")]
     | .fragment => do
-      pure [("gl_FragCoord", .vec .f32 (← numbers "at" [0, 0, 0, 1])), ("gl_FrontFacing", .scalar .bool (.ofBool (← request.getD "front" Json.bool? true))), ("gl_PointCoord", .vec .f32 (← numbers "point" [0, 0]))]
+      let half : Dyadic := .ofOdd 1 1 (by decide)
+      let given ← request.getD "at" (fun j => j.arr?.bind (·.mapM Json.int?)) []
+      let (x, y) ← pixelOf request
+      let at_ : List Dyadic := if given.isEmpty then [(x : Dyadic) + half, (y : Dyadic) + half, half, 1] else given.map fun (n : Int) => (n : Dyadic)
+      let place : List Approx := (at_.zip [(right : Dyadic), (up : Dyadic), 0, 0]).map fun (x, more) => .ofFloat (x + more)
+      let inPoint : Value := .vec .f32 (← numbers "point" [0, 0])
+      pure [("gl_FragCoord", .vec .f32 place), ("gl_FrontFacing", .scalar .bool (.ofBool (← request.getD "front" Json.bool? true))), ("gl_PointCoord", if right = 0 ∧ up = 0 then inPoint else inPoint.unsure)]
   return (("gl_DepthRange", depths) :: more).map fun (name, v) => (.global name, v)
 
-/-- Run a task that nobody else answers for: one fragment has no neighbors and no textures. -/
+/-- Run a task that nobody else answers for: there are no textures. -/
 private def finished (task : Glsl.Task Memory) : Except Json Memory := match task.ending with
   | .memory m => .ok m
   | .discarded isUnsure => .error (.obj (("discarded", .bool true) :: if isUnsure then [("isUnsure", .bool true)] else []))
@@ -104,7 +117,9 @@ private def shade (request : Json) : Except String Json := do
   let vertex ← if (request.field? "vertex").isSome then some <$> sourceOf "vertex" request else pure none
   let fragment ← if (request.field? "fragment").isSome then some <$> sourceOf "fragment" request else pure none
   let forVertex ← builtIns request .vertex
-  let forFragment ← builtIns request .fragment
+  let forFragment ← ((0, 0) :: around).mapM fun (x, y) => do pure ((x, y), ← builtIns request .fragment x y)
+  let (x, y) ← pixelOf request
+  let isEven : Bool × Bool := (x % 2 = 0, y % 2 = 0)
   let answer : Except Json Json := do
     let first : Option Shader ← vertex.mapM (compiled .vertex)
     let second : Option Shader ← fragment.mapM (compiled .fragment)
@@ -114,9 +129,9 @@ private def shade (request : Json) : Except String Json := do
       let after ← finished (v.run forVertex)
       -- An input has the value of the output with its name.
       let passed := (outputs v after).map fun (o, value) => (Variable.global o.name, value)
-      return said f (← finished (f.run (forFragment ++ passed)))
+      return said f (← finished (f.shade isEven fun x y => (forFragment.lookup (x, y)).getD [] ++ passed))
     | some v, none => return said v (← finished (v.run forVertex))
-    | none, some f => return said f (← finished (f.run forFragment))
+    | none, some f => return said f (← finished (f.shade isEven fun x y => (forFragment.lookup (x, y)).getD []))
     | none, none => throw (.obj [("error", .str "no shader")])
   return match answer with
     | .ok j | .error j => j

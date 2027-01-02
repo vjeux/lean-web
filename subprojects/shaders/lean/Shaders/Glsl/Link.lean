@@ -8,7 +8,7 @@ What a vertex shader and a fragment shader have to have in common (GLSL ES 3.00 
 
 namespace Shaders.Glsl
 
-/-- A type without the numbers of its structures: names, types and the names of the fields say whether two are the same in two shaders [4.2.5/8, 9]. [4.2.5/6, 7] -/
+/-- A type without the numbers of its structures: names, types and the names of the fields say whether two are the same in two shaders [4.2.5/8, 9; 12.10/4]. [4.2.5/6, 7] -/
 inductive Shared where
   | plain (is : Ty)
   | struct (name : String) (fields : List (String × Option Precision × Shared))
@@ -29,7 +29,7 @@ def Shader.uses (s : Shader) (v : GlobalVariable) : Bool := s.used.contains (.gl
 abbrev LinkError := String
 
 /-- How many rows a type has, and how many columns each of them takes, when outputs are packed (chapter 11): a matrix takes as many rows and columns as the greater of its two numbers, and `mat2` two whole
-rows [GLSL ES 3.00: 11/25, 26]; an array has the rows of each of its elements [GLSL ES 3.00: 11/28]. -/
+rows [GLSL ES 3.00: 11/25, 26; 11/20 to 24, 27; 12.21/34, 37, 39]; an array has the rows of each of its elements [GLSL ES 3.00: 11/28]. -/
 def footprint : Ty → Nat × Nat
   | .scalar _ => (1, 1)
   | .vec _ n => (1, n)
@@ -42,7 +42,7 @@ def Shader.flattened (s : Shader) : (fuel : Nat) → Ty → List Ty
   | fuel + 1, .struct n _ => (((s.structures[n]?).map (·.2)).getD []).flatMap fun f => flattened s fuel f.type
   | _, t => [t]
 
-/-- The registers, each with which of its four components are taken, and whether what is in it is flat [GLSL ES 3.00: 11/14, 15, 59]. -/
+/-- The registers, each with which of its four components are taken, and whether what is in it is flat [GLSL ES 3.00: 11/14, 15, 59; 11/2]. -/
 abbrev Registers := Array (List Bool × Option Bool)
 
 /-- Whether a rectangle is free, in rows that are flat or not as it is [GLSL ES 3.00: 11/18, 59]. -/
@@ -53,7 +53,7 @@ private def isFree (r : Registers) (isFlat : Bool) (row column rows columns : Na
 private def fill (r : Registers) (isFlat : Bool) (row column rows columns : Nat) : Registers := (List.range rows).foldl (init := r) fun r i =>
   r.modify (row + i) fun (taken, _) => (taken.zipIdx.map fun (is, j) => is || column ≤ j && j < column + columns, some isFlat)
 
-/-- The order in which types are packed [GLSL ES 3.00: 11/29 to 47]: `mat4`, `mat2`, `vec4`, `mat3`, `vec3`, `vec2` and scalars, for each the longest arrays first [GLSL ES 3.00: 11/44, 45, 54], and flat
+/-- The order in which types are packed [GLSL ES 3.00: 11/29 to 47; 11/67]: `mat4`, `mat2`, `vec4`, `mat3`, `vec3`, `vec2` and scalars, for each the longest arrays first [GLSL ES 3.00: 11/44, 45, 54], and flat
 ones before the others [GLSL ES 3.00: 11/58]. -/
 private def order (t : Ty) (isFlat : Bool) : Nat × Int × Nat :=
   let (of, count) : Ty × Nat := match t with | .array of n => (of, n) | t => (t, 1)
@@ -65,8 +65,9 @@ private def order (t : Ty) (isFlat : Bool) : Nat × Int × Nat :=
     | _ => 6
   (kind, -(count : Int), if isFlat then 0 else 1)
 
-/-- Whether variables fit into so many registers by the algorithm of chapter 11, one after the other and without going back [GLSL ES 3.00: 11/13, 18, 19, 62, 63]. Three and four components and matrices go to the first
-column, two to the first column or else to the last rows where they fit [GLSL ES 3.00: 11/48 to 52], and one goes into the column that leaves the least room [GLSL ES 3.00: 11/53 to 57]. -/
+/-- Whether variables fit into so many registers by the algorithm of chapter 11, one after the other and without going back [GLSL ES 3.00: 11/13, 18, 19, 62, 63; 11/7, 60, 61; 12.21/12; 11/85, 86].
+Three and four components and matrices go to the first column, two to the first column or else to the last rows where they fit [GLSL ES 3.00: 11/48 to 52], and one goes into the column that leaves the
+least room [GLSL ES 3.00: 11/53 to 57]. -/
 def fits (count : Nat) (all : List (Ty × Bool)) : Bool :=
   let sorted := all.mergeSort fun (t, f) (u, g) => let (a, b) := (order t f, order u g); a.1 < b.1 || a.1 = b.1 && (a.2.1 < b.2.1 || a.2.1 = b.2.1 && a.2.2 ≤ b.2.2)
   let start : Registers := Array.replicate count (List.replicate 4 false, none)
@@ -105,7 +106,7 @@ def limitOf (own : Implementation) (v : Version) (name : String) : Nat := ((own.
 def checkShader (own : Implementation) (s : Shader) : Except LinkError Unit := do
   -- [6.1/39; 10.4/7]
   if !(s.routines.any fun f => f.signature = ("main", []) ∧ f.body.isSome) then throw "there is no main"
-  -- Uniforms that are used, all together [4.3.5/7 to 9].
+  -- Uniforms that are used, all together [4.3.5/7 to 9; 10.4/3; 12.21/16].
   let uniforms := s.variables.filter fun v => v.storage = .uniform ∧ s.uses v
   let used := ((uniforms.flatMap fun v => s.flattened (s.structures.size + 1) v.type).map vectorsOf).sum
   let most := limitOf own s.version (if s.stage = .vertex then "gl_MaxVertexUniformVectors" else "gl_MaxFragmentUniformVectors")
@@ -116,7 +117,7 @@ def checkShader (own : Implementation) (s : Shader) : Except LinkError Unit := d
   if count > ((own.limits.lookup "MAX_UNIFORM_BLOCKS").getD 12).toNat then throw "too many uniform blocks"
   match s.stage with
   | .vertex =>
-    -- A location for each column of a matrix and for any other input [4.3.4/20, 23 to 25], where a statement mentions it [4.3.4/21, 22].
+    -- A location for each column of a matrix and for any other input [4.3.4/20, 23 to 25; 10.4/2; 12.21/14, 15], where a statement mentions it [4.3.4/21, 22].
     let inputs := s.variables.filter fun v => v.storage = .input ∧ !v.isBuiltIn
     let size (v : GlobalVariable) : Nat := match v.type with | .mat c _ => c | _ => 1
     let most := limitOf own s.version "gl_MaxVertexAttribs"
@@ -128,13 +129,13 @@ def checkShader (own : Implementation) (s : Shader) : Except LinkError Unit := d
     if taken.any (most ≤ ·) then throw s!"there are {most} locations for attributes"
   | .fragment => return
 
-/-- What two shaders are linked with [3.1/38, 39; 2.3/1]. [3.1/40; 4.2.1/10, 11; 4.3.7/27 to 30, 37; 4.3.10/5 to 14] -/
+/-- What two shaders are linked with [3.1/38, 39; 2.3/1; 1.2/3; 1.3/10; 2.3/2]. [3.1/40; 4.2.1/10, 11; 4.3.7/27 to 30, 37; 4.3.10/5 to 14] -/
 def link (own : Implementation) (vertex fragment : Shader) : Except LinkError Unit := do
   -- [1.5/7; 3.4/8]
   if vertex.version ≠ fragment.version then throw "the shaders have different versions"
   checkShader own vertex
   checkShader own fragment
-  -- The uniforms of both share one name space, and storage [4.2.5/2 to 5; 4.3.5/10 to 12; 4.5.3/30; 10.4/1]; attributes and uniforms of the other shader do not meet [12.47/16].
+  -- The uniforms of both share one name space, and storage [4.2.5/2 to 5; 4.3.5/10 to 12; 4.5.3/30; 10.4/1; 12.5/55]; attributes and uniforms of the other shader do not meet [12.47/16].
   for v in vertex.variables.filter (·.storage = .uniform) do
     if let some u := fragment.variables.find? fun u => u.storage = .uniform ∧ u.name = v.name then
       if vertex.shared true v.type != fragment.shared true u.type ∨ v.precision ≠ u.precision then throw s!"the uniform {v.name} has two types"
@@ -154,14 +155,15 @@ def link (own : Implementation) (vertex fragment : Shader) : Except LinkError Un
   let outputs := vertex.variables.filter fun v => v.storage = .output ∧ !v.isBuiltIn
   let inputs := fragment.variables.filter fun v => v.storage = .input ∧ !v.isBuiltIn
   for v in inputs do match outputs.find? (·.name = v.name) with
-    -- Of an input that a statement reads there is an output [4.3.4/6; 4.3.6/6; 4.3.10/3, 4, 8; 10.4/5; 12.15/12].
+    -- Of an input that a statement reads there is an output [4.3.4/6; 4.3.6/6; 4.3.10/3, 4, 8; 10.4/5; 12.15/12; 12.15/9, 11].
     | none => if fragment.uses v then throw s!"nothing gives the input {v.name}"
-    -- The types are the same [4.3.10/1; 10.4/6], and whether they are flat [4.3.4/40; 4.3.9/14], but not the precisions [4.3.10/2, 16] and not `invariant` [4.6.1/11]. By the text `centroid` has to be there in both
+    -- The types are the same [4.3.10/1; 10.4/6], and whether they are flat [4.3.4/40; 4.3.9/14], but not the precisions [4.3.10/2, 16; 12.5/61] and not `invariant` [4.6.1/11]. By the text `centroid`
+    -- has to be there in both
     -- or in none; no browser asks for it (`DIFFERENCES.md`).
     | some o =>
       if vertex.shared false o.type != fragment.shared false v.type then throw s!"{v.name} has another type in the vertex shader"
       if o.interpolation.isFlat ≠ v.interpolation.isFlat then throw s!"{v.name} is interpolated otherwise in the vertex shader"
-  -- Both have room for their variables, each by itself and as far as statements mention them [GLSL ES 3.00: 11/9 to 13].
+  -- Both have room for their variables, each by itself and as far as statements mention them [GLSL ES 3.00: 11/9 to 13; 1.5/16; 10.4/2; 11/1; 12.21/21, 25].
   let packed (s : Shader) (all : List GlobalVariable) := all.flatMap fun v => (s.flattened (s.structures.size + 1) v.type).map (·, v.interpolation.isFlat)
   let special := fragment.variables.filterMap fun v => if v.isBuiltIn ∧ fragment.uses v then match v.name with
       | "gl_FragCoord" => some (Ty.vec .float 4, false)

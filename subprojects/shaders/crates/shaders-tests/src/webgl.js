@@ -18,6 +18,8 @@ function textOf(source) {
   if (parts.includes(null) || parts.some((part) => part.includes("\0"))) return null;
   const all = parts.join("");
   if (parts.length > 1 && /__LINE__|__FILE__/.test(all)) return null;
+  // A number of so many letters is refused by a rule of WebGL (WebGL 2.0, 5.3.1), and by none of the language.
+  if (/(?<![\w.])[0-9.][\w.]{1024}/.test(all)) return null;
   // What has been compiled before comes back without its warnings.
   return /#extension/.test(all) ? `${all}\n//${asked++}` : all;
 }
@@ -107,7 +109,8 @@ function drawn(text) {
 /** What a fragment shader writes for one fragment. */
 async function fragmentOf(gl, { vertex, fragment }, shader, request) {
   const outputs = outputsOf(fragment);
-  if (outputs === null) return null;
+  const [x, y] = request.pixel ?? [0, 0];
+  if (outputs === null || (vertex !== undefined && x + y > 0)) return null;
   const own = compiled(gl, "vertex", vertex === undefined ? LONE_VERTEX : drawn(vertex));
   const { program } = own.shader === undefined ? {} : linked(gl, own.shader, shader);
   if (program === undefined) return null;
@@ -117,7 +120,7 @@ async function fragmentOf(gl, { vertex, fragment }, shader, request) {
   const all = outputs.flatMap(({ location, kind, size, count }) => Array.from({ length: count }, (_, i) => ({ location: location + i, kind, size })));
   const attach = (location, format) => {
     gl.bindRenderbuffer(gl.RENDERBUFFER, gl.createRenderbuffer());
-    gl.renderbufferStorage(gl.RENDERBUFFER, format, 1, 1);
+    gl.renderbufferStorage(gl.RENDERBUFFER, format, x + 1, y + 1);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + location, gl.RENDERBUFFER, gl.getParameter(gl.RENDERBUFFER_BINDING));
   };
   for (const { location, kind, size } of all) attach(location, formats[kind][size - 1]);
@@ -125,7 +128,7 @@ async function fragmentOf(gl, { vertex, fragment }, shader, request) {
   const last = Math.max(0, ...all.map(({ location }) => location));
   gl.drawBuffers(Array.from({ length: last + 1 }, (_, i) => (all.length === 0 || all.some(({ location }) => location === i) ? gl.COLOR_ATTACHMENT0 + i : gl.NONE)));
   if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) return null;
-  gl.viewport(0, 0, 1, 1);
+  gl.viewport(0, 0, x + 1, y + 1);
   gl.depthRange(...(request.depth_range ?? [0, 1]));
   gl.frontFace(request.front === false ? gl.CW : gl.CCW);
   gl.useProgram(program);
@@ -138,7 +141,7 @@ async function fragmentOf(gl, { vertex, fragment }, shader, request) {
   const out = all.flatMap(({ location, kind, size }) => {
     gl.readBuffer(gl.COLOR_ATTACHMENT0 + location);
     const [format, type, pixels] = { i: [gl.RGBA_INTEGER, gl.INT, new Int32Array(4)], u: [gl.RGBA_INTEGER, gl.UNSIGNED_INT, new Uint32Array(4)], f: [gl.RGBA, gl.FLOAT, new Float32Array(4)] }[kind];
-    gl.readPixels(0, 0, 1, 1, format, type, pixels);
+    gl.readPixels(x, y, 1, 1, format, type, pixels);
     return numbersIn(pixels.buffer, kind).slice(0, size);
   });
   while (!gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) await new Promise((done) => setTimeout(done));
@@ -153,7 +156,7 @@ async function answered(gl, request) {
     const { why, warnings } = compiled(gl, request.stage, text);
     return why !== undefined ? refused(why) : { compiles: true, ...(warnings > 0 ? { warnings } : {}) };
   }
-  // Where a fragment is, and where it is in a point, no page can say as the request does; nor what an invariant output has whose name is another one in `drawn`.
+  // Where a fragment is in its pixel, and where it is in a point, no page can say as the request does; nor what an invariant output has whose name is another one in `drawn`.
   if (request.at !== undefined || request.point !== undefined) return null;
   // In WebGL a block without a layout has the layout std140, and in the language another one.
   if (request.vertex !== undefined && request.fragment !== undefined && /std140/.test(request.vertex) !== /std140/.test(request.fragment)) return null;

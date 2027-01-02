@@ -39,7 +39,7 @@ def blockLayout (place : Nat) (isMember : Bool) (before : BlockLayout) (ids : Li
   | "shared", false => return { l with packing := .shared }
   | "packed", false => return { l with packing := .packed }
   | "std140", false => return { l with packing := .std140 }
-  -- Capital letters count [4.3.8/17].
+  -- Capital letters count [4.3.8/17; 10.3/49].
   | name, _ => fail place s!"{name} is no layout here"
 
 /-- The location of an input of a vertex shader or an output of a fragment shader: `location = n`, once [4.3.8.1/2 to 5; 4.3.8.2/6 to 9]. For an input all browsers take several, of which the last one
@@ -57,16 +57,16 @@ def locationOf (place : Nat) (isInput : Bool) (ids : List (String × Option Nat)
 /-- Whether any type in another one is as `is` says. -/
 private def has (s : Env) (t : Ty) (is : Ty → Bool) : Bool := (s.structures.all t).any is
 
-/-- What a shader takes from the stage before it or gives to the one behind it: no truth values and nothing opaque [4.3.4/12 to 14, 28 to 30; 4.3.6/10 to 12, 21 to 23], and by the stage and the direction
+/-- What a shader takes from the stage before it or gives to the one behind it: no truth values and nothing opaque [4.3.4/12 to 14, 28 to 30; 4.3.6/10 to 12, 21 to 23; 10.3/38], and by the stage and the direction
 no more of arrays and structures than the text has. -/
 def checkLinked (place : Nat) (t : Ty) (isInput : Bool) (isFlat : Bool) : Check Unit := do
   let s ← get
   if has s t Ty.isBoolean then fail place "a truth value does not go through the pipeline"
   if has s t Ty.isOpaque then fail place "a sampler does not go through the pipeline"
   match s.stage, isInput with
-  -- [4.3.4/15, 16]. Of a structure without a name for a variable no browser asks it (docs/open-points.md).
+  -- [4.3.4/15, 16; 10.3/39]. Of a structure without a name for a variable no browser asks it (docs/open-points.md).
   | .vertex, true => if t.isArray ∨ t.isStruct then fail place "an attribute is no array and no structure"
-  -- [4.3.6/24, 25]
+  -- [4.3.6/24, 25; 10.3/48]
   | .fragment, false =>
     let of := match t with | .array of _ => of | t => t
     if (match of with | .mat .. | .struct .. => true | _ => false) then fail place "an output is no matrix and no structure"
@@ -78,11 +78,12 @@ def checkLinked (place : Nat) (t : Ty) (isInput : Bool) (isFlat : Bool) : Check 
       | .struct n _ => ((fields n).map (·.type)).filter fun t => t.isArray || t.isStruct
       | _ => []
     if !inner.isEmpty then fail place "this type does not go from one stage to the next"
-    -- Integers only without interpolation [4.3.4/35; 4.3.6/16].
+    -- Integers only without interpolation [4.3.4/35; 4.3.6/16; 10.3/45, 46].
     if has s t Ty.isIntegral ∧ !isFlat then fail place "an integer is flat"
 
 /-- What a declaration outside of all functions makes of a name, by its qualifiers [4.3/2 to 24]. Without a name the same errors of qualifiers are found as with one [4.8/1, 4, 5]. Which others, the text
-doesn't say: in all browsers not that of a sampler, of a structure at the ends of the pipeline, of a location beyond the last one and of a constant without a value (docs/open-points.md). [4.1.7/8; 4.1.7.1/4; 4.3.2/1, 4, 9; 4.3.4/1, 3, 9, 27; 4.3.5/6; 4.3.6/1, 3, 9, 19; 4.3.8/5, 6] -/
+doesn't say: in all browsers not that of a sampler, of a structure at the ends of the pipeline, of a location beyond the last one and of a constant without a value (docs/open-points.md). [4.1.7/8;
+4.1.7.1/4; 4.3.2/1, 4, 9; 4.3.4/1, 3, 9, 27; 4.3.5/6; 4.3.6/1, 3, 9, 19; 4.3.8/5, 6] -/
 def globalOf (place : Nat) (q : Qualified) (name : String) (t : Ty) (p : Option Precision) (initializer : Option Typed) : Check GlobalVariable := do
   let s ← get
   let es300 : Bool := s.version = .es300
@@ -98,7 +99,7 @@ def globalOf (place : Nat) (q : Qualified) (name : String) (t : Ty) (p : Option 
   let isBetween : Bool := storage = .input ∧ s.stage = .fragment ∨ storage = .output ∧ s.stage = .vertex
   -- Interpolation is for what goes from the vertices to the fragments [4.3/10, 14, 15; 4.3.4/10; 4.3.6/20].
   if (q.interpolation.isSome ∨ isCentroid) ∧ !isBetween then fail place "nothing is interpolated here"
-  -- [4.6.1/9]
+  -- [4.6.1/9; 10.3/28; 12.23/12, 20, 24, 26]
   if q.isInvariant ∧ storage ≠ .output then fail place "only an output is invariant"
   -- Opaque types are for uniforms and parameters [4.1.7/3; 4.1.8/31, 32].
   let isOpen : Bool := name.isEmpty ∧ (s.hasOpaque t ∨ t.isStruct ∧ !isBetween)
@@ -108,32 +109,34 @@ def globalOf (place : Nat) (q : Qualified) (name : String) (t : Ty) (p : Option 
   let location ← match q.layout with
     | none => pure none
     | some ids =>
-      -- [4.3.8/7; 4.3.8.1/1, 13; 4.3.8.2/1, 2, 5; 4.3.8.3/1]
+      -- [4.3.8/7; 4.3.8.1/1, 13; 4.3.8.2/1, 2, 5; 4.3.8.3/1; 10.3/50]
       if storage = .input ∧ s.stage = .vertex ∨ storage = .output ∧ s.stage = .fragment then pure (some (← locationOf place (storage = .input) ids))
       else fail place "no layout is for this"
   -- A location that no attribute has is refused here, as in all browsers; by the text the program is not linked [4.3.4/21].
   let hasName : Bool := !name.isEmpty
   if hasName ∧ storage = .input ∧ s.stage = .vertex ∧ location.any (fun n => (s.limits.lookup "gl_MaxVertexAttribs").getD 16 ≤ n) then fail place "there are fewer locations"
-  -- The locations of the outputs are below the number of draw buffers [4.3.8.2/4, 26, 27].
+  -- The locations of the outputs are below the number of draw buffers [4.3.8.2/4, 26, 27; 10.4/4].
   if hasName ∧ storage = .output ∧ s.stage = .fragment then
     let count := match t with | .array _ n => n | _ => 1
     if (location.getD 0 + count : Nat) > ((s.limits.lookup "gl_MaxDrawBuffers").getD 4).toNat then fail place "there are fewer draw buffers"
-  -- Only what is no interface has an initializer [4.3/22], and it is a constant expression [4.3/23; 4.3.2/10].
+  -- Only what is no interface has an initializer [4.3/22; 10.3/40 to 42], and it is a constant expression [4.3/23; 4.3.2/10; 10.3/11].
   if initializer.isSome ∧ storage ≠ .plain ∧ storage ≠ .const then fail place "this has no initializer"
   let isKnown (e : Typed) : Bool := e.value?.isSome || e.isMixed && match e.term with | .constant .. => true | _ => false
   if es300 ∧ !initializer.all isKnown then fail place "the initializer of a global variable is constant"
-  -- [4.3.2/5]
+  -- Of a constant it's a constant expression in all browsers too, and so no sequence [12.43/7].
+  if storage = .const ∧ initializer.any (·.value?.isNone) then fail place "the initializer of a constant is constant"
+  -- [4.3.2/5; 10.3/25]
   if storage = .const ∧ initializer.isNone ∧ hasName then fail place "a constant has an initializer"
   return { name, storage, type := t, precision := p, interpolation := { isFlat := q.interpolation = some true, isCentroid }, location, isInvariant := q.isInvariant, initializer := initializer.map (·.term), place }
 
-/-- Whether a name can be written to: no constants [4.3.2/2], no inputs [4.3.4/5] and no uniforms [4.3.5/2]. [4.3.6/4] -/
+/-- Whether a name can be written to: no constants [4.3.2/2], no inputs [4.3.4/5; 2.2/3] and no uniforms [4.3.5/2]. [4.3.6/4] -/
 def Storage.isWritable : Storage → Bool
   | .plain | .output => true
   | _ => false
 
 /-! ## Declarations -/
 
-/-- The type of a name with its brackets and its initializer: without a size it is that of the initializer [4.1.9/23 to 26], and otherwise there has to be one [4.1.9/31]. -/
+/-- The type of a name with its brackets and its initializer: without a size it is that of the initializer [4.1.9/23 to 26; 12.22/13], and otherwise there has to be one [4.1.9/31; 10.3/14; 12.22/8, 14]. -/
 def variableType (place : Nat) (t : Ty) (array : Option (Option Expr)) (initializer : Option Typed) : Check Ty := do
   let t ← arrayOf mostNested place t array
   -- [4.1.1/3]
@@ -149,7 +152,7 @@ def variableType (place : Nat) (t : Ty) (array : Option (Option Expr)) (initiali
 /-- The parameters of a function [6.1/9, 24 to 27; 6.1.1/20 to 32]. [4.1.7/7] -/
 def parameterOf (p : ParameterExpr) : Check (Option String × Parameter) := do
   let (t, precision) ← typeOf mostNested true p.type
-  -- The grammar has it, and all browsers refuse it (`DIFFERENCES.md`).
+  -- The grammar has it, and it is an error all the same [12.10/6].
   if let .struct .. := p.type.base then fail p.place "a structure is declared among parameters"
   let t ← arrayOf mostNested p.place t p.array
   -- [4.1.9/6; 6.1/12]
@@ -168,7 +171,7 @@ def parameterOf (p : ParameterExpr) : Check (Option String × Parameter) := do
   if t = .void then fail p.place "a parameter is void"
   return (p.name, { passing, isConst, type := t, precision })
 
-/-- Declare a function, or find the one that is there [4.2.3/2, 6, 7, 13; 6.1/17, 28 to 30, 36, 37]. [4.2.3/18, 20, 23; 4.5.3/28; 6.1/11, 14, 15, 33] -/
+/-- Declare a function, or find the one that is there [4.2.3/2, 6, 7, 13; 6.1/17, 28 to 30, 36, 37; 10.3/18, 33, 34; 12.5/29, 30; 12.6/19, 20]. [4.2.3/18, 20, 23; 4.5.3/28; 6.1/11, 14, 15, 33] -/
 def functionOf (f : FunctionExpr) (isDefinition : Bool) : Check (Function × List (Option String)) := do
   -- Only a precision is in front of its type [6.1/24; 6.1.1/19; 4.3/19].
   if !f.qualifiers.isEmpty then fail f.place "a function has no qualifiers"
@@ -183,7 +186,7 @@ def functionOf (f : FunctionExpr) (isDefinition : Bool) : Check (Function × Lis
   let parameters : List Parameter := all.map (·.2)
   let signature : Signature := (f.name, parameters.map (·.type))
   let s ← get
-  -- `main` has no parameters and gives nothing [6.1/38 to 41, 44; 10.3/24].
+  -- `main` has no parameters and gives nothing [6.1/38 to 41, 44; 10.3/24; 12.8/2].
   if f.name = "main" ∧ (!parameters.isEmpty ∨ returns ≠ .void) then fail f.place "main has no parameters and returns nothing"
   let inner := s.scopes.headD {}
   match inner.names.lookup f.name with
@@ -211,7 +214,7 @@ private def isForPrecision : Ty → Bool
 /-- A new number for a variable of a function. -/
 def fresh : Check Nat := modifyGet fun s => (s.next, { s with next := s.next + 1 })
 
-/-- A variable that a function declares [4.3/16]. Its name can be seen behind its initializer [4.2.2/20; 12.27/15]. [4.2.2/22, 26] -/
+/-- A variable that a function declares [4.3/16; 10.3/35 to 37]. Its name can be seen behind its initializer [4.2.2/20; 12.27/15; 12.27/14]. [4.2.2/22, 26] -/
 def localOf (q : Qualified) (t : Ty) (p : Option Precision) (d : Declared) : Check Command := do
   if q.layout.isSome ∨ q.isInvariant ∨ q.interpolation.isSome then fail d.place "this qualifier is for the outermost scope"
   let isConst ← match q.storage with
@@ -406,11 +409,11 @@ def statement (around : Around) : (fuel : Nat) → Stmt → Check (List Command)
       return first ++ [.loop false c after body]
     | .continue place => if around.isInLoop then return [.continue] else fail place "continue is for loops"
     | .break place => if around.isInLoop ∨ around.isInSwitch then return [.break] else fail place "break is for loops and switches"
-    -- [6.4/4, 13]
+    -- [6.4/4, 13; 10.3/30; 12.34/1]
     | .discard place => do if (← get).stage = .fragment then return [.discard] else fail place "discard is for fragment shaders"
     | .return none place => if around.returns = .void then return [.return none] else fail place "a value has to be returned"
     | .return (some e) place => do
-      -- Not even what is void from a function that is [6.1/21, 23].
+      -- Not even what is void from a function that is [6.1/21, 23; 10.3/31].
       if around.returns = .void then fail place "nothing is returned here"
       let e ← expr mostNested e
       if e.type ≠ around.returns then fail place "what is returned has another type"
