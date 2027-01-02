@@ -41,6 +41,8 @@ structure IsFit (p : Notation.Program) : Prop where
   rules : ∀ parser : ParserOps, operations.map (fun op => alternatives.map (rulesAt (lower p parser) op)) = operations.map fun op => alternatives.map (rulesAt Es2026 op)
   early : ∀ parser : ParserOps, Keys.decimals.map ((lower p parser).earlyErrors.find? ·) = Keys.decimals.map fun _ => none
   settled : ∀ parser : ParserOps, isSettled (lower p parser).plain = true
+  /-- Its tables give no object a field of a Property Descriptor. -/
+  tables : ∀ parser : ParserOps, tablesSpare (lower p parser).plain = true
 
 section
 variable {p : Notation.Program} (fit : IsFit p) {parser : ParserOps}
@@ -103,8 +105,14 @@ theorem IsFit.checked : Checked (lower p parser).plain where
   ids a q h := by
     have := fit.plain_checked h
     unfold isChecked at this
-    rw [Bool.and_eq_true] at this
-    exact Nat.eq_of_beq_eq_true this.1
+    rw [Bool.and_eq_true, Bool.and_eq_true] at this
+    exact Nat.eq_of_beq_eq_true this.1.1
+  spares a q h := by
+    have := fit.plain_checked h
+    unfold isChecked at this
+    rw [Bool.and_eq_true, Bool.and_eq_true] at this
+    exact this.1.2
+  tables := fit.tables parser
   flows a q h hb := by
     have := fit.plain_checked h
     unfold isChecked at this
@@ -151,8 +159,12 @@ theorem IsFit.has_keys : Keys.HasKeys (lower p parser).plain := by
 theorem IsFit.reads_numbers (reads : ReadsLiterals (lower p parser).plain) : ReadsNumbers (lower p parser).plain := Invariants.reads_numbers (fit.settled parser) reads fit.has_keys.points
 
 /-- Every String object tells the truth, in a model that has room for the texts of indices. -/
-theorem IsFit.string_object {M : Ecma.Model} (reads : ReadsLiterals (lower p parser).plain) (bits : 64 ≤ M.limits.bigIntBits) (room : 21 ≤ M.limits.stringLength) {σ : M.Store} {o : Ref} (h : IsStringObject σ o) :
-    IsFaithful (lower p parser).plain σ o := h.faithful (fit.reads_numbers reads) (reads_indices reads fit.has_keys bits room)
+theorem IsFit.string_object {M : Ecma.Model} (reads : ReadsLiterals (lower p parser).plain) (bits : 64 ≤ M.limits.bigIntBits) (room : 21 ≤ M.limits.stringLength) {σ : M.Store} {o : Ref} (h : IsStringObject σ o)
+    {conv : Key M.toSorts → LanguageValue M.toSorts → Bool} : IsFaithful (lower p parser).plain conv σ o := h.faithful (fit.reads_numbers reads) (reads_indices reads fit.has_keys bits room)
+
+/-- And so does every array. -/
+theorem IsFit.array {M : Ecma.Model} (reads : ReadsLiterals (lower p parser).plain) (bits : 64 ≤ M.limits.bigIntBits) {σ : M.Store} {o : Ref} (h : IsArray σ o) : IsFaithful (lower p parser).plain lengthAsNumber σ o :=
+  h.faithful (fit.reads_numbers reads) bits
 
 end
 
@@ -167,6 +179,7 @@ theorem the_standard_is_fit : IsFit Gen.Es2026.program where
   rules _ := by kernel_computes
   early _ := by kernel_computes
   settled _ := by kernel_computes
+  tables _ := by kernel_computes
 
 set_option maxRecDepth 100000 in
 /-- And so is ES2026 with Annex B. -/
@@ -179,6 +192,7 @@ theorem annexB_is_fit : IsFit Gen.Es2026.AnnexB.program where
   rules _ := by kernel_computes
   early _ := by kernel_computes
   settled _ := by kernel_computes
+  tables _ := by kernel_computes
 
 theorem the_standard {M : Ecma.Model} {H : HostOps M} (ha : Additions.Answers M) (parser : ParserOps) (hh : HostKeeps (es2026With parser) H) : Setting M (es2026With parser) H := the_standard_is_fit.setting ha hh
 
@@ -234,9 +248,10 @@ end
 /-- A host that answers with values, and leaves the store alone. -/
 theorem keeps_of_same {M : Ecma.Model} {H : HostOps M} (value : ∀ {a args k σ h v σ' h'}, H.op a args k σ h = .value v σ' h' → σ' = σ) (call : ∀ {a args k σ h b bs σ' h'}, H.op a args k σ h ≠ .call b bs σ' h')
     (choice : ∀ {a args k σ h answer}, H.op a args k σ h ≠ .choose answer) {P : Machine.Program} : HostKeeps P H where
-  value h := by obtain rfl := value h; exact ⟨.refl _, .refl _⟩
+  value h := by obtain rfl := value h; exact .refl _
   call h := absurd h call
   choice h _ := absurd h choice
+  spares := ⟨fun h => by obtain rfl := value h; exact ⟨.refl _, spares_written.refl _⟩, fun h => absurd h call, fun h _ => absurd h choice⟩
 
 /-- The host of these tests does. -/
 theorem host_keeps {P : Machine.Program} : HostKeeps P host := by

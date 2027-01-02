@@ -168,7 +168,7 @@ theorem Setting.walks {Q : Value M → M.Store → Prop} {d : Nat} {fs : List (F
     · subst e; exact h
     obtain ⟨b, hb⟩ := ih (by omega) (by omega)
     obtain ⟨x, hx⟩ := hr k (by omega)
-    rcases hb.step s.answers s.plain s.host.calm s.verified hx with ⟨b', h', _⟩ | ⟨v, ⟨Q', d', fs', ⟨_, _, rfl⟩, _, hd⟩, _⟩ | ⟨Q', d', fs', ⟨_, _, rfl⟩, hlt⟩
+    rcases hb.step s.answers s.plain s.host.spares s.checked.minds s.verified hx with ⟨b', h', _⟩ | ⟨v, ⟨Q', d', fs', ⟨_, _, rfl⟩, _, hd⟩, _⟩ | ⟨Q', d', fs', ⟨_, _, rfl⟩, hlt⟩
     · exact ⟨b', h'⟩
     · exact absurd (deliver_length hd) (Nat.not_le_of_lt (hon (k + 1) hk hkj))
     · exact absurd (hon (k + 1) hk hkj) (Nat.not_lt_of_lt hlt)
@@ -206,7 +206,7 @@ theorem Setting.called {f : Callee} {c₀ : M.Store} (hr : IsRun P H at_ last) (
       have hn := resolve_named ht (fun op table n r n' h₁ h₂ => s.checked.rules op table n r n' h₁ h₂) (by rw [← hid, hq]; rfl)
       exact hf (by rw [hn, ← hid, hq])
     · have hid := s.checked.ids _ _ hdef
-      have := (s.host.call ho).2.2
+      have := (s.host.call ho).2
       rw [← hid, hq] at this; cases this
   -- the activation that waits, and those below it, are followed from here
   obtain ⟨b₂, h₂, hs₂⟩ : ∃ b₂, Sound P H (specs P) nobody b₂ (at_ (i + 1)) ∧ True := (s.along hr h₀ (i + 1) (by omega)).imp fun _ h => ⟨h.1, trivial⟩
@@ -221,16 +221,16 @@ theorem Setting.called {f : Callee} {c₀ : M.Store} (hr : IsRun P H at_ last) (
         | alg _ hfrom _ => exact ⟨_, _, hfrom⟩
         | part _ hfrom _ _ _ => exact ⟨_, _, hfrom⟩
       exact (s.verified a).calls hfrom hfr hx hbeg
-    refine ⟨(at_ (i + 1)).store, ?_, fun r => ?_⟩
+    refine ⟨(at_ (i + 1)).store, ?_, fun r => ?_, h₂.alone, .refl _, fun _ => .refl _⟩
     · rw [hbeg]; exact .alg hq (.start hpre) (.known ⟨rfl, rfl, rfl⟩)
-    · exact (h₂.waits r).later (s.now h₂)
+    · exact (h₂.waits r).later (s.now h₂) (h₂.asleep r)
   have hlen : (at_ j).frames.length = (Frame.alg a (pc + 1) L dst :: rest).length := by rw [hend]; rfl
   obtain ⟨b₃, h₃⟩ := s.walks (fs := .alg a (pc + 1) L dst :: rest) hr hj (fun k h h' => hon k h h') hlen hfollow (j - 1) (by omega) (by omega)
   obtain ⟨y, hy⟩ := hr (j - 1) (by omega)
   rw [show j - 1 + 1 = j by omega] at hy
   -- control changes hands where the call begins, and where it ends
   have hsettled : Settled (H := H) P at_ (i + 1) := by
-    rcases h₁.step s.answers s.plain s.host.calm s.verified hx with ⟨b', h', _, ⟨hl, _⟩ | e | ⟨hl, _⟩⟩ | ⟨_, ⟨_, _, _, hn, _, hdn⟩, _⟩ | ⟨_, _, _, hn, hlt⟩
+    rcases h₁.step s.answers s.plain s.host.spares s.checked.minds s.verified hx with ⟨b', h', _, ⟨hl, _⟩ | e | ⟨hl, _⟩⟩ | ⟨_, ⟨_, _, _, hn, _, hdn⟩, _⟩ | ⟨_, _, _, hn, hlt⟩
     · rw [hfr, hbeg] at hl; simp only [List.length_cons] at hl; omega
     · rw [e] at h'; exact h'
     · rw [hfr, hbeg] at hl; simp only [List.length_cons] at hl; omega
@@ -239,7 +239,7 @@ theorem Setting.called {f : Callee} {c₀ : M.Store} (hr : IsRun P H at_ last) (
   have hlast_ := hon (j - 1) (by omega) (by omega)
   have hsettled' : Settled (H := H) P at_ j := by
     obtain ⟨b₄, h₄, _⟩ := s.along hr h₀ (j - 1) (by omega)
-    rcases h₄.step s.answers s.plain s.host.calm s.verified hy with ⟨b', h', _, ⟨hl, _⟩ | e | ⟨hl, _, q', pc', L', dst', fs', hq', hf'⟩⟩ | ⟨_, ⟨_, _, _, hn, _, hdn⟩, _⟩ | ⟨_, _, _, hn, hlt⟩
+    rcases h₄.step s.answers s.plain s.host.spares s.checked.minds s.verified hy with ⟨b', h', _, ⟨hl, _⟩ | e | ⟨hl, _, q', pc', L', dst', fs', hq', hf'⟩⟩ | ⟨_, ⟨_, _, _, hn, _, hdn⟩, _⟩ | ⟨_, _, _, hn, hlt⟩
     · rw [hlen] at hl; simp only [List.length_cons] at hl; omega
     · rw [e] at h'; exact h'
     · -- what is a part of another algorithm gives control to no call that waits
@@ -256,7 +256,7 @@ theorem Setting.called {f : Callee} {c₀ : M.Store} (hr : IsRun P H at_ last) (
     · obtain rfl := hn; cases hdn
     · obtain rfl := hn; cases hlt
   refine ⟨?_, by omega, hsettled, hsettled'⟩
-  rcases h₃.step s.answers s.plain s.host.calm s.verified hy with ⟨b', h', _⟩ | ⟨v', ⟨Q', d', fs', ⟨rfl, rfl, rfl⟩, hv, hd'⟩, _⟩ | ⟨Q', d', fs', ⟨_, _, rfl⟩, hlt⟩
+  rcases h₃.step s.answers s.plain s.host.spares s.checked.minds s.verified hy with ⟨b', h', _⟩ | ⟨v', ⟨Q', d', fs', ⟨rfl, rfl, rfl⟩, hv, hd'⟩, _⟩ | ⟨Q', d', fs', ⟨_, _, rfl⟩, hlt⟩
   · have := h'.runs.long (n := (Frame.alg a (pc + 1) L dst :: rest).length) (by rintro _ _ _ ⟨_, _, rfl⟩; exact Nat.le_refl _)
     rw [hlen] at this; exact absurd this (Nat.lt_irrefl _)
   · rw [hend] at hd'

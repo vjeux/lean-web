@@ -1,5 +1,5 @@
-import EcmaEngine.Calm
 import EcmaEngine.Canon
+import EcmaEngine.Claims
 import EcmaEngine.Straight
 
 /-!
@@ -36,6 +36,13 @@ def BySteps (P : Machine.Program) (a : AlgId) (L₀ : Locals M) (σ₀ : M.Store
 /-- What a value that an algorithm returns is known to be. -/
 def Gives (P : Machine.Program) (S : Specs M) (a : AlgId) (L₀ : Locals M) (σ₀ : M.Store) (v : Value M) (σ : M.Store) : Prop := IsLimit v ∧ Throws P a ∨ S.post a L₀ σ₀ v σ ∧ BySteps P a L₀ σ₀ v σ
 
+/-- What an activation that waits relies on: the description that it has alone is what it was. -/
+def Mine (a : AlgId) (pc : Nat) (L : Locals M) (σ σ' : M.Store) : Prop := ∀ r, claimOf a pc L = some r → Holds r σ σ'
+
+theorem Mine.refl {a : AlgId} {pc : Nat} {L : Locals M} (σ : M.Store) : Mine a pc L σ σ := fun r _ => .refl r σ
+
+theorem Mine.trans {a : AlgId} {pc : Nat} {L : Locals M} {σ σ₁ σ₂ : M.Store} (h : Mine a pc L σ σ₁) (h' : Mine a pc L σ₁ σ₂) : Mine a pc L σ σ₂ := fun r hr => (h r hr).trans (h' r hr)
+
 /-- From an instruction of the algorithm `a` to the next one that its activation runs, with the locals and the store there. -/
 inductive Next (P : Machine.Program) (H : HostOps M) (S : Specs M) (a : AlgId) : M.Store → Nat → Locals M → M.Store → M.Store → Nat → Locals M → M.Store → Prop where
   /-- A step that stays in the activation. -/
@@ -43,7 +50,8 @@ inductive Next (P : Machine.Program) (H : HostOps M) (S : Specs M) (a : AlgId) :
       Next P H S a b pc L c.store b pc' L' c'.store
   /-- A call, with all that it runs. -/
   | call {b₀ : M.Store} {c c' : Config M H} {x pc L dst fs b L₀ d v σ'} (h : Step P H c x c') (hf : c.frames = .alg a pc L dst :: fs)
-      (hf' : c'.frames = .alg b 0 L₀ d :: .alg a (pc + 1) L dst :: fs) (hn : ¬S.quick b) (hs : S.later c'.store σ') (hv : Gives P S b L₀ c'.store v σ') : Next P H S a b₀ pc L c.store σ' (pc + 1) (setLocal L d v) σ'
+      (hf' : c'.frames = .alg b 0 L₀ d :: .alg a (pc + 1) L dst :: fs) (hn : ¬S.quick b) (hs : S.later c'.store σ') (hm : Mine a (pc + 1) L c'.store σ') (hv : Gives P S b L₀ c'.store v σ') :
+      Next P H S a b₀ pc L c.store σ' (pc + 1) (setLocal L d v) σ'
   /-- A call of an algorithm that is a part of this one. -/
   | part {b₀ : M.Store} {c c' : Config M H} {x pc L dst fs b L₀ d v σ'} (h : Step P H c x c') (hf : c.frames = .alg a pc L dst :: fs)
       (hf' : c'.frames = .alg b 0 L₀ d :: .alg a (pc + 1) L dst :: fs) (hq : S.quick b) (hv : Gives P S b L₀ c'.store v σ') : Next P H S a b₀ pc L c.store c'.store (pc + 1) (setLocal L d v) σ'
@@ -89,18 +97,48 @@ def nobody : Followed M := fun _ _ fs => fs = []
 known of it there: it is what the resumed computation returns. `B` has what is at the bottom: the activations that wait for a call that is followed, or nothing (`nobody`). -/
 inductive Stack (P : Machine.Program) (H : HostOps M) (S : Specs M) (B : Followed M) (σ : M.Store) : (Value M → M.Store → Prop) → Nat → List (Frame M.toSorts) → Prop where
   | known {Q d fs} (h : B Q d fs) : Stack P H S B σ Q d fs
-  | alg {Q d a pc L dst fs L₀ σ₀} (hn : ¬S.quick a) (h : ∀ v σ', S.later σ σ' → Q v σ' → From P H S a L₀ σ₀ σ' pc (setLocal L d v) σ')
+  | alg {Q d a pc L dst fs L₀ σ₀} (hn : ¬S.quick a) (h : ∀ v σ', S.later σ σ' → Mine a pc L σ σ' → Q v σ' → From P H S a L₀ σ₀ σ' pc (setLocal L d v) σ')
       (below : Stack P H S B σ (Gives P S a L₀ σ₀) dst fs) : Stack P H S B σ Q d (.alg a pc L dst :: fs)
   | resumed {Q d c d' fs} (below : Stack P H S B σ (fun _ _ => True) d' fs) : Stack P H S B σ Q d (.resumed c d' :: fs)
 
 variable {b b' σ σ₁ σ₂ σ' : M.Store} {S : Specs M} {B : Followed M} {Q Q' : Value M → M.Store → Prop} {d : Nat} {fs : List (Frame M.toSorts)}
 
-/-- A later store changes nothing in that. -/
-theorem Stack.later (h : Stack P H S B σ Q d fs) (hs : S.later σ σ') : Stack P H S B σ' Q d fs := by
+/-- So it is for some activations. -/
+def AllMine (fs : List (Frame M.toSorts)) (σ σ' : M.Store) : Prop := ∀ r, 0 < many r fs → Holds r σ σ'
+
+theorem AllMine.head {a : AlgId} {pc dst : Nat} {L : Locals M} {fs : List (Frame M.toSorts)} (h : AllMine (.alg a pc L dst :: fs) σ σ') : Mine a pc L σ σ' := fun r hr => h r (by
+  have : one r (.alg a pc L dst : Frame M.toSorts) = 1 := by show (if claimOf a pc L = some r then 1 else 0) = 1; rw [ite_eq_left hr]
+  simp only [many]; omega)
+
+theorem AllMine.tail {f : Frame M.toSorts} {fs : List (Frame M.toSorts)} (h : AllMine (f :: fs) σ σ') : AllMine fs σ σ' := fun r hr => h r (by simp only [many]; omega)
+
+theorem AllMine.refl {fs : List (Frame M.toSorts)} (σ : M.Store) : AllMine fs σ σ := fun r _ => .refl r σ
+
+theorem AllMine.trans {fs : List (Frame M.toSorts)} (h : AllMine fs σ σ₁) (h' : AllMine fs σ₁ σ₂) : AllMine fs σ σ₂ := fun r hr => (h r hr).trans (h' r hr)
+
+theorem AllMine.some {fs fs' : List (Frame M.toSorts)} (h : AllMine fs σ σ') (hs : ∀ r, many r fs' ≤ many r fs) : AllMine fs' σ σ' := fun r hr => h r (Nat.lt_of_lt_of_le hr (hs r))
+
+/-- What a step leaves of what the activations that wait have alone: all of it. -/
+theorem LeavesAlone.others {fs fs' : List (Frame M.toSorts)} (h : Alone P σ fs) (hl : LeavesAlone P σ σ' fs fs') : AllMine fs.tail σ σ' ∧ ∀ s, AllMine (M.suspended σ s) σ σ' := by
+  refine ⟨fun r hr => ?_, fun s r hr => hl.holds r (h.asleep s r hr) fun f below e => ?_⟩
+  · cases fs with
+    | nil => cases hr
+    | cons f tl =>
+      have hr : 0 < many r tl := hr
+      have h₁ := h.once 0 r
+      simp only [many] at h₁
+      exact hl.holds r (h.here r (by simp only [many]; omega)) fun g below e => by injection e with e _; subst e; omega
+  · have h₁ := h.once s r
+    subst e
+    simp only [many] at h₁
+    omega
+
+/-- A later store changes nothing in that, if nobody else writes to what the activations have alone. -/
+theorem Stack.later (h : Stack P H S B σ Q d fs) (hs : S.later σ σ') (hm : AllMine fs σ σ') : Stack P H S B σ' Q d fs := by
   induction h with
   | known h => exact .known h
-  | alg hn h _ ih => exact .alg hn (fun v σ'' hs' => h v σ'' (S.trans hs hs')) ih
-  | resumed _ ih => exact .resumed ih
+  | alg hn h _ ih => exact .alg hn (fun v σ'' hs' hm' => h v σ'' (S.trans hs hs') (hm.head.trans hm')) (ih hm.tail)
+  | resumed _ ih => exact .resumed (ih hm.tail)
 
 /-- The activations of a resumed context, on top of its mark. -/
 theorem Stack.append {c : Ref} {d' : Nat} {fs' : List (Frame M.toSorts)} (h : Stack P H S nobody σ Q d fs) (h' : Stack P H S B σ (fun _ _ => True) d' fs') :
@@ -127,23 +165,8 @@ def Lost (B : Followed M) (fs' : List (Frame M.toSorts)) : Prop := ∃ Q d fs, B
 theorem Stack.deliver : ∀ {fs fs' : List (Frame M.toSorts)} {d : Nat} {Q : Value M → M.Store → Prop} {v : Value M}, Stack P H S B σ Q d fs → Q v σ → Machine.deliver fs d v = some fs' →
     Runs P H S B σ σ fs' ∨ Back B v σ fs'
   | _, _, _, _, _, .known hb, hv, h => .inr ⟨_, _, _, hb, hv, h⟩
-  | .alg _ _ _ _ :: _, _, _, _, _, .alg hn hf below, hv, h => by cases h; exact .inl (.alg hn (hf _ _ (S.refl σ) hv) below)
+  | .alg _ _ _ _ :: _, _, _, _, _, .alg hn hf below, hv, h => by cases h; exact .inl (.alg hn (hf _ _ (S.refl σ) (.refl σ) hv) below)
   | .resumed _ _ :: _, _, _, _, _, .resumed below, _, h => below.deliver trivial h
-
-theorem deliver_length {d : Nat} {v : Value M} : ∀ {fs fs' : List (Frame M.toSorts)}, Machine.deliver fs d v = some fs' → fs'.length ≤ fs.length
-  | [], _, h => by cases h
-  | .alg _ _ _ _ :: fs, _, h => by cases h; exact Nat.le_refl _
-  | .resumed _ _ :: fs, _, h => Nat.le_succ_of_le (deliver_length (fs := fs) h)
-
-theorem deliver_ne {d : Nat} {v : Value M} : ∀ {fs fs' : List (Frame M.toSorts)}, Machine.deliver fs d v = some fs' → fs' ≠ []
-  | [], _, h => by cases h
-  | .alg _ _ _ _ :: _, _, h => by cases h; exact nofun
-  | .resumed _ _ :: fs, _, h => deliver_ne (fs := fs) h
-
-theorem split_length {r : Ref} {d' : Nat} {below : List (Frame M.toSorts)} : ∀ {fs acc above : List (Frame M.toSorts)}, Machine.split fs acc = some (above, r, d', below) → below.length < fs.length
-  | [], _, _, h => by cases h
-  | .alg _ _ _ _ :: fs, _, _, h => Nat.lt_succ_of_lt (split_length (fs := fs) h)
-  | .resumed _ _ :: _, _, _, h => by cases h; exact Nat.lt_succ_self _
 
 /-- The activations above a mark, and those below it. -/
 theorem Stack.split {r : Ref} {d' : Nat} {below : List (Frame M.toSorts)} : ∀ {fs acc above : List (Frame M.toSorts)} {d : Nat} {Q : Value M → M.Store → Prop}, Stack P H S B σ Q d fs →
@@ -158,22 +181,16 @@ theorem Stack.split {r : Ref} {d' : Nat} {below : List (Frame M.toSorts)} : ∀ 
 
 /-! ## Every step keeps it -/
 
-/-- A host leaves the activations that wait as they are. -/
-structure HostIsCalm (H : HostOps M) : Prop where
-  value : ∀ {a args k σ h v σ' h'}, H.op a args k σ h = .value v σ' h' → Calm σ σ'
-  call : ∀ {a args k σ h b bs σ' h'}, H.op a args k σ h = .call b bs σ' h' → Calm σ σ'
-  choice : ∀ {a args k σ h answer x v σ' h'}, H.op a args k σ h = .choose answer → answer x = some (v, σ', h') → Calm σ σ'
-
 /-- What waits in an execution context: nothing, activations of which the innermost waits for a value, or one that has not begun. -/
 inductive Waits (P : Machine.Program) (H : HostOps M) (S : Specs M) (σ : M.Store) : List (Frame M.toSorts) → Prop where
   | none : Waits P H S σ []
   | value {c d fs} (h : Stack P H S nobody σ (fun _ _ => True) d fs) : Waits P H S σ (.resumed c d :: fs)
   | new {a L₀ dst} (hn : ¬S.quick a) (h : ∀ σ', S.later σ σ' → S.pre a L₀ σ') : Waits P H S σ [.alg a 0 L₀ dst]
 
-theorem Waits.later {fs : List (Frame M.toSorts)} (h : Waits P H S σ fs) (hs : S.later σ σ') : Waits P H S σ' fs := by
+theorem Waits.later {fs : List (Frame M.toSorts)} (h : Waits P H S σ fs) (hs : S.later σ σ') (hm : AllMine fs σ σ') : Waits P H S σ' fs := by
   cases h with
   | none => exact .none
-  | value h => exact .value (h.later hs)
+  | value h => exact .value (h.later hs hm.tail)
   | new hn h => exact .new hn fun σ'' h' => h σ'' (S.trans hs h')
 
 /-- What is so of a configuration in every run: the activations have got where they are by their own steps, and so have those of every execution context that waits. Control has come to the
@@ -181,6 +198,11 @@ innermost one in the store `b`. -/
 structure Sound (P : Machine.Program) (H : HostOps M) (S : Specs M) (B : Followed M) (b : M.Store) (c : Config M H) : Prop where
   runs : Runs P H S B b c.store c.frames
   waits : ∀ r, Waits P H S b (M.suspended c.store r)
+  /-- Each description that an activation has alone is in no other one (`Claims`). -/
+  alone : Alone P c.store c.frames
+  /-- And those of the activations that wait are what they were in the store `b`. -/
+  mine : AllMine c.frames.tail b c.store
+  asleep : ∀ s, AllMine (M.suspended c.store s) b c.store
 
 /-- The activations of a resumed context on top of a mark. -/
 theorem Runs.append {c : Ref} {d' : Nat} {fs fs' : List (Frame M.toSorts)} (h : Runs P H S nobody b σ fs) (h' : Stack P H S B b (fun _ _ => True) d' fs') :
@@ -189,39 +211,7 @@ theorem Runs.append {c : Ref} {d' : Nat} {fs fs' : List (Frame M.toSorts)} (h : 
   | alg hn h below => exact .alg hn h (below.append h')
   | part hq h hn next below => exact .part hq h hn next (below.append h')
 
-theorem suspended_set {r : Ref} {fs : List (Frame M.toSorts)} (s : Ref) : M.suspended (M.setSuspended σ r fs) s = M.suspended σ s ∨ s = r ∧ M.suspended (M.setSuspended σ r fs) s = fs := by
-  by_cases hk : M.kind σ r = none
-  · exact .inl (congrArg Contents.suspended ((M.laws.written_nowhere σ r hk).2.2.2.2.2.2.2.2.2.2 fs s))
-  · have h := M.laws.setSuspended_eq σ r fs hk s
-    by_cases e : s = r
-    · subst e; rw [ite_eq_left rfl] at h; exact .inr ⟨rfl, congrArg Contents.suspended h⟩
-    · rw [ite_eq_right e] at h; exact .inl (congrArg Contents.suspended h)
-
 /-! ### Limits -/
-
-theorem errorWith_adds {E : Env M} {ctor : Name} {data : Value M} : Adds σ (Prim.errorWith E ctor data σ) := by
-  unfold Prim.errorWith
-  split
-  · split
-    next o σ₁ hc => exact (createObject_keeps hc).keeps
-  · exact .refl _
-
-theorem errorWith_grows {E : Env M} {ctor : Name} {data v : Value M} (h : Prim.errorWith E ctor data σ = .ok v σ') : Grows σ σ' := by
-  have := errorWith_adds (σ := σ) (E := E) (ctor := ctor) (data := data)
-  rw [h] at this
-  exact this
-
-theorem thrower_length {d : Nat} : ∀ {fs fs' : List (Frame M.toSorts)}, Machine.thrower P fs = some (fs', d) → fs'.length < fs.length
-  | [], _, h => by cases h
-  | .resumed _ _ :: _, _, h => by cases h
-  | .alg _ _ _ _ :: fs, _, h => by
-    unfold Machine.thrower at h
-    split at h
-    · split at h
-      · cases h; exact Nat.lt_succ_self _
-      · exact Nat.lt_succ_of_lt (thrower_length h)
-      · cases h
-    · cases h
 
 /-- An error at a limit goes to the activation that an algorithm returns to, and none of those between is left. -/
 theorem Stack.thrower {d : Nat} {fs' : List (Frame M.toSorts)} : ∀ {fs : List (Frame M.toSorts)} {Q : Value M → M.Store → Prop} {dst : Nat}, Stack P H S B σ Q dst fs → Machine.thrower P fs = some (fs', d) →
@@ -235,6 +225,22 @@ theorem Stack.thrower {d : Nat} {fs' : List (Frame M.toSorts)} : ∀ {fs : List 
       split at h
       · next ht => cases h; exact .inl ⟨_, fun _ _ hl => .inl ⟨hl, q, hq, ht⟩, below⟩
       · exact below.thrower h
+      · cases h
+    · cases h
+
+/-- And those that are left were there, below the innermost one. -/
+theorem thrower_many {r : Ref} {d : Nat} : ∀ {fs fs' : List (Frame M.toSorts)}, Machine.thrower P fs = some (fs', d) → many r fs' ≤ many r fs.tail
+  | [], _, h => by cases h
+  | .resumed _ _ :: _, _, h => by cases h
+  | .alg _ _ _ _ :: fs, _, h => by
+    unfold Machine.thrower at h
+    split at h
+    · split at h
+      · cases h; exact Nat.le_refl _
+      · refine Nat.le_trans (thrower_many h) ?_
+        cases fs with
+        | nil => exact Nat.le_refl _
+        | cons f fs => exact Nat.le_add_left _ _
       · cases h
     · cases h
 
@@ -267,286 +273,7 @@ theorem Runs.thrower {d : Nat} {fs fs' : List (Frame M.toSorts)} (hv : ∀ a, S.
       · cases h
     · cases h
 
-/-- A step primitive that reaches a limit has changed nothing. -/
-def LeavesAll (σ : M.Store) : Acted M → Prop
-  | .fail (.limit _) σ' => σ' = σ
-  | _ => True
-
-/-- So it is for every one but the one that makes the intrinsic objects. -/
-theorem act_limit {x : Notation.Action} {E : Env M} {vs : List (Value M)} {cx : List Ref} (h : x ≠ .createIntrinsics) : LeavesAll σ (Act.run x E vs σ cx) := by
-  cases x
-  case createIntrinsics => exact absurd rfl h
-  case setResumption =>
-    show LeavesAll σ (Act.setResumption E vs σ cx)
-    unfold Act.setResumption
-    split
-    · split
-      · next q _ _ =>
-        rename_i captured _ _ _
-        cases hb : bindArgs false q.params _ σ with
-        | ok _ _ => trivial
-        | fail why _ => obtain ⟨_, rfl⟩ := bindArgs_fail hb; trivial
-      · trivial
-    · trivial
-  case addEvent =>
-    show LeavesAll σ (Act.addEvent E vs σ cx)
-    unfold Act.addEvent
-    split
-    · split
-      · trivial
-      · next why _ => cases why <;> first | rfl | trivial
-    · trivial
-  all_goals repeat' first | exact trivial | exact rfl | split | unfold_eval
-
-/-- What is left at a limit of the store that an instruction began with. -/
-def AtLimit (σ : M.Store) (E : Env M) (L : Locals M) (cx : List Ref) (i : Instr) (σ' : M.Store) : Prop :=
-  Grows σ σ' ∨ ∃ args vs σ₁ w, i = .act .createIntrinsics args ∧ Machine.evalArgs E L args σ = .ok vs σ₁ ∧ Act.run .createIntrinsics E vs σ₁ cx = .fail (.limit w) σ'
-
-/-- What an instruction leaves when it reaches a limit: the same activations, and every execution context waits as it did. -/
-theorem exec_limit {alg : AlgId} {pc : Nat} {L : Locals M} {dst : Nat} {fs : List (Frame M.toSorts)} {cx : List Ref} {ag : Ref} {k : Nat} {p : Notation.StepPath} {h : H.State}
-    {E : Env M} {i : Instr} {which : Name} {c₁ : Config M H} (ha : Answers M) (hs : exec alg pc L dst fs cx ag k p H h E σ i = .stop (.limit which) c₁) :
-    AtLimit σ E L cx i c₁.store ∧ c₁.frames = .alg alg pc L dst :: fs := by
-  have here : ∀ {why : Fault} {σ₁ : M.Store}, Grows σ σ₁ → stopHere (H := H) alg pc L dst fs cx ag h k p why σ₁ = .stop (.limit which) c₁ → AtLimit σ E L cx i c₁.store ∧ c₁.frames = .alg alg pc L dst :: fs := by
-    intro why σ₁ hc he
-    unfold stopHere at he
-    injection he with _ he
-    subst he; exact ⟨.inl hc, rfl⟩
-  have value : ∀ {fs' : List (Frame M.toSorts)} {d : Nat} {v σ}, returnValue d fs' cx ag h k v σ ≠ .stop (.limit which) c₁ := by
-    intro fs' d v σ hr
-    unfold returnValue at hr
-    split at hr <;> cases hr
-  cases i with
-  | unsupported what => exact here (.refl σ) hs
-  | jump _ | loop _ => cases hs
-  | next x r skip =>
-    simp only [exec, nextOf] at hs
-    split at hs <;> first | (cases hs; done) | exact here (.refl σ) hs
-  | eval d e =>
-    have hq := (eval_adds ha E L e σ)
-    simp only [exec] at hs; revert hs hq
-    cases Machine.eval E L e σ with
-    | ok _ _ => intro hs; cases hs
-    | fail _ _ => intro hs hq; exact here hq hs
-  | ret e =>
-    have hq := (eval_adds ha E L e σ)
-    simp only [exec] at hs; revert hs hq
-    cases Machine.eval E L e σ with
-    | ok _ _ => intro hs; exact absurd hs value
-    | fail _ _ => intro hs hq; exact here hq hs
-  | returnIfAbrupt d e =>
-    have hq := (eval_adds ha E L e σ)
-    simp only [exec] at hs; revert hs hq
-    cases Machine.eval E L e σ with
-    | fail _ _ => intro hs hq; exact here hq hs
-    | ok _ _ =>
-      intro hs hq
-      simp only [unwrapped] at hs
-      split at hs
-      · next he => cases he; split at hs <;> first | (cases hs; done) | exact absurd hs value
-      · next he => cases he; exact here hq hs
-      · next he => cases he
-  | mustBeNormal d e =>
-    have hq := (eval_adds ha E L e σ)
-    simp only [exec] at hs; revert hs hq
-    cases Machine.eval E L e σ with
-    | fail _ _ => intro hs hq; exact here hq hs
-    | ok _ _ =>
-      intro hs hq
-      simp only [normalOnly] at hs
-      split at hs
-      · next he => cases he; split at hs <;> first | (cases hs; done) | exact here hq hs
-      · next he => cases he; exact here hq hs
-      · next he => cases he
-  | setField r f e =>
-    have hq := (evalAll_adds ha E L [r, e] σ)
-    simp only [exec] at hs; revert hs hq
-    cases Machine.evalAll E L [r, e] σ with
-    | fail _ _ => intro hs hq; exact here hq hs
-    | ok _ _ =>
-      intro hs hq
-      simp only [putInField] at hs
-      split at hs
-      · cases hs
-      · next he => cases he; split at hs <;> first | (cases hs; done) | exact here hq hs
-      · next he => cases he; exact here hq hs
-      · next he => cases he
-  | setElem l j e =>
-    have hq := (evalAll_adds ha E L [l, j, e] σ)
-    simp only [exec] at hs; revert hs hq
-    cases Machine.evalAll E L [l, j, e] σ with
-    | fail _ _ => intro hs hq; exact here hq hs
-    | ok _ _ =>
-      intro hs hq
-      simp only [putInList] at hs
-      split at hs
-      · next he => cases he; split at hs <;> first | exact here hq hs | (split at hs <;> first | (cases hs; done) | exact here hq hs)
-      · next he => cases he; exact here hq hs
-      · next he => cases he
-  | act a args =>
-    have hq := (evalArgs_adds ha E L args σ)
-    simp only [exec] at hs; revert hs hq
-    cases hv : Machine.evalArgs E L args σ with
-    | fail _ _ => intro hs hq; exact here hq hs
-    | ok vs σ₁ =>
-      intro hs hq
-      simp only [actOn] at hs
-      by_cases e : a = .setResumption
-      · subst e
-        revert hs
-        show acted alg pc L dst fs cx ag h k p (Act.setResumption E vs σ₁ cx) = _ → _
-        unfold Act.setResumption
-        split
-        · split
-          · next captured _ _ q _ _ =>
-            have hb := (bindArgs_adds (lenient := false) q.params captured σ₁)
-            revert hb
-            cases bindArgs false q.params captured σ₁ with
-            | ok _ _ => intro _ hs; cases hs
-            | fail _ _ => intro hb hs; exact here (hq.trans hb) hs
-          · exact here hq
-        · exact here hq
-      · by_cases e' : a = .createIntrinsics
-        · subst e'
-          cases hr : Act.run .createIntrinsics E vs σ₁ cx with
-          | ok _ _ => rw [hr] at hs; cases hs
-          | fail why _ =>
-            rw [hr] at hs
-            simp only [acted, stopHere] at hs
-            injection hs with h₁ h₂
-            subst h₂
-            cases why with
-            | limit w => exact ⟨.inr ⟨args, vs, σ₁, w, rfl, hv, hr⟩, rfl⟩
-            | stuck _ | unsupported _ => cases h₁
-        · have hl := act_limit (σ := σ₁) (E := E) (vs := vs) (cx := cx) e'
-          revert hs hl
-          cases Act.run a E vs σ₁ cx with
-          | ok _ _ => intro hs; cases hs
-          | fail why _ =>
-            intro hs hl
-            cases why with
-            | limit _ => cases hl; exact here hq hs
-            | stuck _ | unsupported _ => cases hs
-  | call d f args =>
-    have hq := (evalArgs_adds ha E L args σ)
-    simp only [exec] at hs; revert hs hq
-    cases Machine.evalArgs E L args σ with
-    | fail _ _ => intro hs hq; exact here hq hs
-    | ok vs σ₁ =>
-      intro hs hq
-      have hq : Grows σ σ₁ := hq
-      have bound : ∀ {lenient : Bool} {ps : List Notation.ParamMode} {args : List (Value M)} {σ₁ σ₂ : M.Store} {why : Fault}, bindArgs lenient ps args σ₁ = .fail why σ₂ → ∃ x, why = .stuck x := bindArgs_fail
-      simp only [callWith] at hs
-      split at hs
-      · next w _ =>
-        unfold callError at hs
-        split at hs
-        · next error _ =>
-          have hr : Adds σ₁ (Prim.errorWith E error (.enum w) σ₁) := errorWith_adds
-          revert hs hr
-          cases Prim.errorWith E error (.enum w) σ₁ with
-          | ok _ _ => intro hs; cases hs
-          | fail _ _ => intro hs hr; exact here (hq.trans hr) hs
-        · exact here hq hs
-      · unfold enter at hs
-        split at hs
-        · split at hs
-          · unfold Machine.asked at hs
-            split at hs
-            · split at hs <;> cases hs
-            · next hb => obtain ⟨_, rfl⟩ := bound hb; cases hs
-          · unfold answered at hs
-            split at hs
-            · cases hs
-            · split at hs
-              · unfold started at hs
-                split at hs
-                · cases hs
-                · next hb => obtain ⟨_, rfl⟩ := bound hb; cases hs
-              · cases hs
-              · cases hs
-            · cases hs
-            · cases hs; exact ⟨.inl (.refl σ), rfl⟩
-          · exact here hq hs
-        · exact here hq hs
-  | branch t skip =>
-    have hq := (test_adds ha E L t σ)
-    simp only [exec] at hs; revert hs hq
-    cases Machine.test E L t σ with
-    | ok b _ => cases b <;> (intro hs; cases hs)
-    | fail _ _ => intro hs hq; exact here hq hs
-  | assert t =>
-    have hq := (test_adds ha E L t σ)
-    simp only [exec] at hs; revert hs hq
-    cases Machine.test E L t σ with
-    | ok b _ => cases b <;> (intro hs; cases hs)
-    | fail _ _ => intro hs hq; exact here hq hs
-  | nextSuch x r t skip =>
-    have hq := (seekNext_adds ha E t x r mostInAStep L σ)
-    simp only [exec] at hs; revert hs hq
-    cases seekNext E t x r mostInAStep L σ with
-    | ok b _ => obtain ⟨b, _⟩ := b; cases b <;> (intro hs; cases hs)
-    | fail _ _ => intro hs hq; exact here hq hs
-  | first x r xs t skip =>
-    have hq := (lookForFirst_adds ha E (c := t) (x := x) (r := r) L xs σ)
-    simp only [exec] at hs; revert hs hq
-    cases lookForFirst E L x r xs t σ with
-    | ok b _ => obtain ⟨b, _⟩ := b; cases b <;> (intro hs; cases hs)
-    | fail _ _ => intro hs hq; exact here hq hs
-  | search what d x xs t =>
-    have hq := (lookFor_adds ha E (c := t) (x := x) L what xs σ)
-    simp only [exec] at hs; revert hs hq
-    cases lookFor E L what x xs t σ with
-    | ok b _ => intro hs; simp only [searched] at hs; split at hs <;> cases hs
-    | fail _ _ => intro hs hq; exact here hq hs
-  | resume d e₁ e₂ =>
-    have hq := (evalAll_adds ha E L [e₁, e₂] σ)
-    simp only [exec] at hs; revert hs hq
-    cases Machine.evalAll E L [e₁, e₂] σ with
-    | fail _ _ => intro hs hq; exact here hq hs
-    | ok _ _ =>
-      intro hs hq
-      simp only [resumeWith, runContext] at hs
-      split at hs
-      · next he =>
-        cases he
-        split at hs
-        · split at hs <;> first | (cases hs; done) | exact here hq hs
-        · cases hs
-        · exact here hq hs
-      · next he => cases he; exact here hq hs
-      · next he => cases he
-  | suspend d e₁ e₂ e₃ =>
-    have hq := (evalAll_adds ha E L [e₁, e₂, e₃] σ)
-    simp only [exec] at hs; revert hs hq
-    cases Machine.evalAll E L [e₁, e₂, e₃] σ with
-    | fail _ _ => intro hs hq; exact here hq hs
-    | ok _ _ =>
-      intro hs hq
-      simp only [suspendWith] at hs
-      split at hs
-      · next he =>
-        cases he
-        split at hs
-        · split at hs <;> first | exact absurd hs value | exact here hq hs
-        · exact here hq hs
-      · next he => cases he; exact here hq hs
-      · next he => cases he
-
-/-- Every execution context waits at a limit as it did. -/
-theorem AtLimit.calm (ha : Answers M) {E : Env M} {L : Locals M} {cx : List Ref} {i : Instr} (h : AtLimit σ E L cx i σ') : Calm σ σ' := by
-  rcases h with h | ⟨args, vs, σ₁, w, _, he, hr⟩
-  · exact .of_grows h
-  · have hl := act_calm (cx := cx) ha (E := E) (vs := vs) (σ := σ₁) (a := .createIntrinsics) nofun
-    have hq := evalArgs_adds ha E L args σ
-    rw [hr] at hl; rw [he] at hq
-    exact (Calm.of_grows hq).trans hl
-
 /-! ### The theorem -/
-
-/-- No algorithm of the program has an answer in the place of its steps. -/
-def HasNoShortcuts (P : Machine.Program) : Prop := ∀ a q, P.def? a = some (.proc q) → q.shortcut = none
-
-theorem calm_ok {α : Type} {r : Res M α} {v : α} (h : Adds σ r) (e : r = .ok v σ') : Calm σ σ' := by subst e; exact .of_grows h
 
 section
 variable {c c' : Config M H} {x : Option H.Choice}
@@ -558,8 +285,13 @@ def Leads (P : Machine.Program) (H : HostOps M) (S : Specs M) (B : Followed M) (
     (∃ v, Back B v c'.store c'.frames ∧ S.later b c'.store ∧ ∀ r, Waits P H S c'.store (M.suspended c'.store r)) ∨ Lost B c'.frames
 
 /-- Each algorithm of the program sees to what is known of it. So that is so in every run, whatever the program does. -/
-theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) (hv : ∀ a, IsVerified P H S a) (h : Sound P H S B b c) (s : Step P H c x c') : Leads P H S B b c c' := by
+theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostSpares H) (hm : Minds P) (hv : ∀ a, IsVerified P H S a) (h : Sound P H S B b c) (s : Step P H c x c') : Leads P H S B b c c' := by
   have hr := h.runs
+  -- what the other activations have alone
+  have left_ := h.alone.step ha hp hh hm s
+  have mine : AllMine c.frames.tail b c'.store := h.mine.trans (left_.others h.alone).1
+  have asleep : ∀ s, AllMine (M.suspended c.store s) b c'.store := fun s => (h.asleep s).trans ((left_.others h.alone).2 s)
+  have mine_ {f : Frame M.toSorts} {fs : List (Frame M.toSorts)} (hf : c.frames = f :: fs) : AllMine fs b c'.store := by rw [hf] at mine; exact mine
   -- where the innermost activation is
   have top {a pc L dst fs} (hf : c.frames = .alg a pc L dst :: fs) : ∃ L₀ σ₀, From P H S a L₀ σ₀ b pc L c.store := by
     rw [hf] at hr
@@ -574,8 +306,10 @@ theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) 
     | alg hn hfrom below => exact .alg hn (.next hfrom (.own s hf hf')) below
     | part hq hfrom hn next below => exact .part hq (.next hfrom (.own s hf hf')) hn next below
   have own {a pc L dst fs pc' L'} (hf : c.frames = .alg a pc L dst :: fs) (hf' : c'.frames = .alg a pc' L' dst :: fs) (hc : Calm c.store c'.store) : Leads P H S B b c c' :=
-    .inl ⟨b, ⟨goes hf hf', fun r => by rw [hc.waits r]; exact h.waits r⟩, S.refl b, .inl ⟨by rw [hf, hf']; rfl, rfl⟩⟩
-  have waits (hs : S.later b c'.store) (hc : Calm c.store c'.store) : ∀ r, Waits P H S c'.store (M.suspended c'.store r) := fun r => by rw [hc.waits r]; exact (h.waits r).later hs
+    .inl ⟨b, ⟨goes hf hf', fun r => by rw [hc.waits r]; exact h.waits r, left_.alone, by rw [hf']; exact mine_ hf, fun r => by rw [hc.waits r]; exact asleep r⟩, S.refl b, .inl ⟨by rw [hf, hf']; rfl, rfl⟩⟩
+  have waits (hs : S.later b c'.store) (hc : Calm c.store c'.store) : ∀ r, Waits P H S c'.store (M.suspended c'.store r) := fun r => by rw [hc.waits r]; exact (h.waits r).later hs (asleep r)
+  -- where control has just come to another activation
+  have sound (hr : Runs P H S B c'.store c'.store c'.frames) (hw : ∀ r, Waits P H S c'.store (M.suspended c'.store r)) : Sound P H S B c'.store c' := ⟨hr, hw, left_.alone, .refl _, fun _ => .refl _⟩
   -- where a part of an algorithm does nothing but its own steps
   have whole {a pc L dst fs p i} (hf : c.frames = .alg a pc L dst :: fs) (hi : Machine.fetch P a pc = some ⟨p, i⟩) (ho : isOwn i = false) :
       ∃ L₀ σ₀, ¬S.quick a ∧ From P H S a L₀ σ₀ b pc L c.store ∧ Stack P H S B b (Gives P S a L₀ σ₀) dst fs := by
@@ -588,16 +322,16 @@ theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) 
       (hf' : c'.frames = .alg b₁ 0 L₁ d :: .alg a (pc + 1) L dst :: fs) (hc : Calm c.store c'.store) : Leads P H S B b c c' := by
     obtain ⟨L₀, σ₀, hn, hfrom, below⟩ := whole hf hi rfl
     have hs := (hv a).later hfrom hf s (.inr (by rw [hf, hf']; simp))
-    refine .inl ⟨c'.store, ⟨?_, waits hs hc⟩, hs, .inr (.inl rfl)⟩
+    refine .inl ⟨c'.store, sound ?_ (waits hs hc), hs, .inr (.inl rfl)⟩
     rw [hf']
     by_cases hq : S.quick b₁
-    · exact .part hq (.start ((hv a).calls hfrom hf s hf')) hn (fun v σ' hg => .next hfrom (.part s hf hf' hq hg)) (below.later hs)
-    · exact .alg hq (.start ((hv a).calls hfrom hf s hf')) (.alg hn (fun v σ' hs' hg => .next hfrom (.call s hf hf' hq hs' hg)) (below.later hs))
+    · exact .part hq (.start ((hv a).calls hfrom hf s hf')) hn (fun v σ' hg => .next hfrom (.part s hf hf' hq hg)) (below.later hs (mine_ hf))
+    · exact .alg hq (.start ((hv a).calls hfrom hf s hf')) (.alg hn (fun v σ' hs' hm' hg => .next hfrom (.call s hf hf' hq hs' hm' hg)) (below.later hs (mine_ hf)))
   -- a value comes to an activation below
-  have comes {Q d v} {fs : List (Frame M.toSorts)} (hs : S.later b c'.store) (hc : Calm c.store c'.store) (hq : Stack P H S B b Q d fs) (hg : Q v c'.store) (hd : Machine.deliver fs d v = some c'.frames) :
-      Leads P H S B b c c' := by
-    rcases (hq.later hs).deliver hg hd with hr | hb
-    · exact .inl ⟨_, ⟨hr, waits hs hc⟩, hs, .inr (.inl rfl)⟩
+  have comes {Q d v} {fs : List (Frame M.toSorts)} (hs : S.later b c'.store) (hc : Calm c.store c'.store) (hq : Stack P H S B b Q d fs) (hk : AllMine fs b c'.store) (hg : Q v c'.store)
+      (hd : Machine.deliver fs d v = some c'.frames) : Leads P H S B b c c' := by
+    rcases (hq.later hs hk).deliver hg hd with hr | hb
+    · exact .inl ⟨_, sound hr (waits hs hc), hs, .inr (.inl rfl)⟩
     · exact .inr (.inl ⟨v, hb, hs, waits hs hc⟩)
   cases s with
   | eval i he => exact own i.frames rfl (calm_ok (eval_adds ha _ _ _ _) he)
@@ -607,12 +341,11 @@ theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) 
   | @act alg pc L dst fs p a args vs σ₁ σ₂ cx i he hact =>
     by_cases e : a = .setResumption
     · subst e
-      refine .inl ⟨b, ⟨goes i.frames rfl, fun s => ?_⟩, S.refl b, .inl ⟨by rw [i.frames]; rfl, rfl⟩⟩
       have hc := calm_ok (evalArgs_adds ha _ _ _ _) he
       have hact : Act.setResumption (env P c fs) vs σ₁ c.context = .ok σ₂ cx := hact
       unfold Act.setResumption at hact
       split at hact
-      · next r b captured _ =>
+      · next r closed captured _ =>
         split at hact
         · next q hnamed hd =>
           have hba := bindArgs_adds (lenient := false) q.params captured σ₁
@@ -622,13 +355,18 @@ theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) 
             rw [hb] at hact hba
             cases hact
             have hc := hc.trans (.of_grows hba)
-            show Waits P H S _ (M.suspended (M.setSuspended σ₃ r [.alg q.id 0 (initialLocals ws q.size) 0]) s)
-            rcases suspended_set (σ := σ₃) (r := r) (fs := [.alg q.id 0 (initialLocals ws q.size) 0]) s with hk | ⟨_, hk⟩
-            · rw [hk, hc.waits s]; exact h.waits s
-            · rw [hk]
-              obtain ⟨L₀, σ₀, _, hfrom, _⟩ := whole i.frames i.fetch rfl
-              have := (hv _).starts hfrom i.frames i.fetch he hd hnamed hb
-              exact .new this.1 this.2
+            obtain ⟨L₀, σ₀, _, hfrom, _⟩ := whole i.frames i.fetch rfl
+            have hnew := (hv _).starts hfrom i.frames i.fetch he hd hnamed hb
+            have at_ (s : Ref) := suspended_set (σ := σ₃) (r := r) (fs := [.alg q.id 0 (initialLocals ws q.size) 0]) s
+            refine .inl ⟨b, ⟨goes i.frames rfl, fun s => ?_, left_.alone, mine_ i.frames, fun s => ?_⟩, S.refl b, .inl ⟨by rw [i.frames]; rfl, rfl⟩⟩
+            · show Waits P H S _ (M.suspended (M.setSuspended σ₃ r [.alg q.id 0 (initialLocals ws q.size) 0]) s)
+              rcases at_ s with hk | ⟨_, hk⟩
+              · rw [hk, hc.waits s]; exact h.waits s
+              · rw [hk]; exact .new hnew.1 hnew.2
+            · show AllMine (M.suspended (M.setSuspended σ₃ r [.alg q.id 0 (initialLocals ws q.size) 0]) s) b _
+              rcases at_ s with hk | ⟨_, hk⟩
+              · rw [hk, hc.waits s]; exact asleep s
+              · rw [hk]; intro q hq; simp only [many, one_zero] at hq; omega
         · cases hact
       · cases hact
     · have hl := act_calm (cx := c.context) ha (E := env P c fs) (vs := vs) (σ := σ₁) e
@@ -645,9 +383,9 @@ theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) 
     split at hce
     · exact (.of_grows (errorWith_grows hce))
     · cases hce
-  | host i he _ _ _ ho => exact own i.frames rfl ((calm_ok (evalArgs_adds ha _ _ _ _) he).trans (hh.value ho))
-  | hostCall i he _ _ _ ho _ hb => exact enters i.frames i.fetch rfl (((calm_ok (evalArgs_adds ha _ _ _ _) he).trans (hh.call ho)).trans (calm_ok (bindArgs_adds _ _ _) hb))
-  | hostChoice i he _ _ _ ho hx => exact own i.frames rfl ((calm_ok (evalArgs_adds ha _ _ _ _) he).trans (hh.choice ho hx))
+  | host i he _ _ _ ho => exact own i.frames rfl ((calm_ok (evalArgs_adds ha _ _ _ _) he).trans (hh.value ho).1)
+  | hostCall i he _ _ _ ho _ hb => exact enters i.frames i.fetch rfl (((calm_ok (evalArgs_adds ha _ _ _ _) he).trans (hh.call ho).1).trans (calm_ok (bindArgs_adds _ _ _) hb))
+  | hostChoice i he _ _ _ ho hx => exact own i.frames rfl ((calm_ok (evalArgs_adds ha _ _ _ _) he).trans (hh.choice ho hx).1)
   | unwrap i he => exact own i.frames rfl (calm_ok (eval_adds ha _ _ _ _) he)
   | mustBeNormal i he => exact own i.frames rfl (calm_ok (eval_adds ha _ _ _ _) he)
   | jump i => exact own i.frames rfl (.refl _)
@@ -670,16 +408,19 @@ theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) 
     cases hr with
     | alg hn hfrom below =>
       have hs := (hv _).later hfrom i.frames (.ret i he hd) (.inr (by rw [i.frames]; exact Nat.ne_of_lt (Nat.lt_succ_of_le (deliver_length hd))))
-      exact comes hs hc below (.inr ((hv _).returns hfrom i.frames i.fetch he)) hd
+      exact comes hs hc below (mine_ i.frames) (.inr ((hv _).returns hfrom i.frames i.fetch he)) hd
     | part hq hfrom hn next below =>
       cases hd
-      refine .inl ⟨b, ⟨.alg hn (next _ _ (.inr ((hv _).returns hfrom i.frames i.fetch he))) below, fun r => ?_⟩, S.refl b, .inr (.inr ⟨by rw [i.frames]; rfl, rfl, _, _, _, _, _, hq, i.frames⟩)⟩
-      show Waits P H S b (M.suspended σ₁ r)
-      rw [hc.waits r]; exact h.waits r
+      refine .inl ⟨b, ⟨.alg hn (next _ _ (.inr ((hv _).returns hfrom i.frames i.fetch he))) below, fun r => ?_, left_.alone, (mine_ i.frames).tail, fun r => ?_⟩, S.refl b,
+        .inr (.inr ⟨by rw [i.frames]; rfl, rfl, _, _, _, _, _, hq, i.frames⟩)⟩
+      · show Waits P H S b (M.suspended σ₁ r)
+        rw [hc.waits r]; exact h.waits r
+      · show AllMine (M.suspended σ₁ r) b _
+        rw [hc.waits r]; exact asleep r
   | propagate i he ht hd =>
     obtain ⟨L₀, σ₀, hn, hfrom, below⟩ := whole i.frames i.fetch rfl
     have hs := (hv _).later hfrom i.frames (.propagate i he ht hd) (.inr (by rw [i.frames]; exact Nat.ne_of_lt (Nat.lt_succ_of_le (deliver_length hd))))
-    exact comes hs (calm_ok (eval_adds ha _ _ _ _) he) below ((hv _).propagates hfrom i.frames i.fetch he ht) hd
+    exact comes hs (calm_ok (eval_adds ha _ _ _ _) he) below (mine_ i.frames) ((hv _).propagates hfrom i.frames i.fetch he ht) hd
   | @limit alg pc L dst fs p instr which c₁ e σ₁ fs₁ d fs' i hx hl hd =>
     obtain ⟨hl₀, hf⟩ := exec_limit ha hx
     have hc := hl₀.calm ha
@@ -696,40 +437,41 @@ theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) 
         have hlen : fs'.length < (Frame.alg alg pc L dst :: fs).length := Nat.lt_of_le_of_lt (deliver_length hd) (thrower_length hth)
         have hs := (hv _).later hfrom i.frames (.limit i hx hl' hd) (.inr (by rw [i.frames]; exact Nat.ne_of_lt hlen))
         rcases Runs.thrower (fun a hq => ((hv a).quick hq).1) (i.frames ▸ hr) hth with ⟨Q, hlim, hq⟩ | ⟨Q, d, fs, hb, hlt⟩
-        · exact comes hs (hc.trans (.of_grows (errorWith_grows hn))) hq (hlim _ _ ⟨which, e', rfl⟩) hd
+        · exact comes hs (hc.trans (.of_grows (errorWith_grows hn))) hq ((mine_ i.frames).some fun r => thrower_many (r := r) hth) (hlim _ _ ⟨which, e', rfl⟩) hd
         · exact .inr (.inr ⟨Q, d, fs, hb, Nat.lt_of_le_of_lt (deliver_length hd) hlt⟩)
       · cases hl
     · cases hl
   | @resume alg pc L dst fs p d e₁ e₂ r v σ₁ m d' above above' i he hsu hd =>
     obtain ⟨L₀, σ₀, hn, hfrom, below⟩ := whole i.frames i.fetch rfl
     have hs := (hv _).later hfrom i.frames (.resume i he hsu hd) (.inr (by rw [i.frames]; simp only [List.length_append, List.length_cons]; omega))
-    have hc := calm_ok (evalAll_adds ha _ _ _ _) he
+    have hg := grows_ok (evalAll_adds ha _ _ _ _) he
     have hw := h.waits r
-    rw [← hc.waits r, hsu] at hw
+    have hk := asleep r
+    rw [← hg.calm r, hsu] at hw hk
     cases hw with
     | value hw =>
-      refine .inl ⟨_, ⟨?_, fun s => ?_⟩, hs, .inr (.inl rfl)⟩
-      · rcases (hw.later hs).deliver trivial hd with hr | ⟨_, _, _, hb, _, hd'⟩
-        · exact hr.append (.alg hn (fun v σ' hs' _ => .next hfrom (.wait i.fetch (.inl ⟨_, _, rfl⟩) (S.trans hs hs'))) (below.later hs))
+      refine .inl ⟨_, sound ?_ fun s => ?_, hs, .inr (.inl rfl)⟩
+      · rcases (hw.later hs hk.tail).deliver trivial hd with hr | ⟨_, _, _, hb, _, hd'⟩
+        · exact hr.append (.alg hn (fun v σ' hs' _ _ => .next hfrom (.wait i.fetch (.inl ⟨_, _, rfl⟩) (S.trans hs hs'))) (below.later hs (mine_ i.frames)))
         · obtain rfl := hb; cases hd'
       · show Waits P H S (M.setSuspended σ₁ r []) (M.suspended (M.setSuspended σ₁ r []) s)
-        rcases suspended_set (σ := σ₁) (r := r) (fs := []) s with hk | ⟨_, hk⟩
-        · rw [hk, hc.waits s]; exact (h.waits s).later hs
-        · rw [hk]; exact .none
+        rcases emptied hg (r := r) s with ⟨hk, _⟩ | hk <;> rw [hk]
+        · exact (h.waits s).later hs (asleep s)
+        · exact .none
   | @resumeStart alg pc L dst fs p d e₁ e₂ r v σ₁ a pc' L' d' above i he hsu =>
     obtain ⟨L₀, σ₀, hn, hfrom, below⟩ := whole i.frames i.fetch rfl
     have hs := (hv _).later hfrom i.frames (.resumeStart i he hsu) (.inr (by rw [i.frames]; simp only [List.length_append, List.length_cons]; omega))
-    have hc := calm_ok (evalAll_adds ha _ _ _ _) he
+    have hg := grows_ok (evalAll_adds ha _ _ _ _) he
     have hw := h.waits r
-    rw [← hc.waits r, hsu] at hw
+    rw [← hg.calm r, hsu] at hw
     cases hw with
     | new hq hw =>
-      refine .inl ⟨_, ⟨?_, fun s => ?_⟩, hs, .inr (.inl rfl)⟩
-      · exact (Runs.alg hq (.start (hw _ hs)) (.known rfl)).append (.alg hn (fun v σ' hs' _ => .next hfrom (.wait i.fetch (.inl ⟨_, _, rfl⟩) (S.trans hs hs'))) (below.later hs))
+      refine .inl ⟨_, sound ?_ fun s => ?_, hs, .inr (.inl rfl)⟩
+      · exact (Runs.alg hq (.start (hw _ hs)) (.known rfl)).append (.alg hn (fun v σ' hs' _ _ => .next hfrom (.wait i.fetch (.inl ⟨_, _, rfl⟩) (S.trans hs hs'))) (below.later hs (mine_ i.frames)))
       · show Waits P H S (M.setSuspended σ₁ r []) (M.suspended (M.setSuspended σ₁ r []) s)
-        rcases suspended_set (σ := σ₁) (r := r) (fs := []) s with hk | ⟨_, hk⟩
-        · rw [hk, hc.waits s]; exact (h.waits s).later hs
-        · rw [hk]; exact .none
+        rcases emptied hg (r := r) s with ⟨hk, _⟩ | hk <;> rw [hk]
+        · exact (h.waits s).later hs (asleep s)
+        · exact .none
   | @suspend alg pc L dst fs p d e₁ e₂ e₃ caller r v σ₁ above d' below fs' i he hco hsp hd =>
     obtain ⟨L₀, σ₀, hn, hfrom, hb⟩ := whole i.frames i.fetch rfl
     have hlen := Nat.lt_of_le_of_lt (deliver_length hd) (split_length hsp)
@@ -737,14 +479,21 @@ theorem Sound.step (ha : Answers M) (hp : HasNoShortcuts P) (hh : HostIsCalm H) 
     have hc := calm_ok (evalAll_adds ha _ _ _ _) he
     rcases hb.split hsp with ⟨own, ho, hown, hbelow⟩ | ⟨Q, d₀, fs₀, hk, hlt⟩
     · obtain rfl : above = own := ho
+      have hmine := mine_ i.frames
+      obtain ⟨own, e, hfs⟩ := split_parts hsp
+      obtain rfl : above = own := by simpa using e
+      subst hfs
+      have parts (q : Ref) : many q (above ++ .resumed r d' :: below) = many q above + many q below := by
+        have h₀ : one q (.resumed r d' : Frame M.toSorts) = 0 := rfl
+        simp only [many_append, many, h₀]; omega
       have hw : ∀ s, Waits P H S (M.setSuspended σ₁ r (.resumed r d :: .alg alg (pc + 1) L dst :: above)) (M.suspended (M.setSuspended σ₁ r (.resumed r d :: .alg alg (pc + 1) L dst :: above)) s) := by
         intro s
         rcases suspended_set (σ := σ₁) (r := r) (fs := .resumed r d :: .alg alg (pc + 1) L dst :: above) s with hk | ⟨_, hk⟩
-        · rw [hk, hc.waits s]; exact (h.waits s).later hs
+        · rw [hk, hc.waits s]; exact (h.waits s).later hs (asleep s)
         · rw [hk]
-          exact .value (.alg hn (fun v σ' hs' _ => .next hfrom (.wait i.fetch (.inr ⟨_, _, _, rfl⟩) (S.trans hs hs'))) (hown.later hs))
-      rcases (hbelow.later hs).deliver trivial hd with hr | hb
-      · exact .inl ⟨_, ⟨hr, hw⟩, hs, .inr (.inl rfl)⟩
+          exact .value (.alg hn (fun v σ' hs' _ _ => .next hfrom (.wait i.fetch (.inr ⟨_, _, _, rfl⟩) (S.trans hs hs'))) (hown.later hs (hmine.some fun q => by rw [parts]; omega)))
+      rcases (hbelow.later hs (hmine.some fun q => by rw [parts]; omega)).deliver trivial hd with hr | hb
+      · exact .inl ⟨_, sound hr hw, hs, .inr (.inl rfl)⟩
       · exact .inr (.inl ⟨v, hb, hs, hw⟩)
     · exact .inr (.inr ⟨Q, d₀, fs₀, hk, Nat.lt_of_le_of_lt (deliver_length hd) hlt⟩)
 

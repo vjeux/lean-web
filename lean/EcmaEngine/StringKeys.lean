@@ -51,7 +51,7 @@ theorem toIntegerOrInfinity_returns (hl : PassesOn P H (specs P) n%"ToIntegerOrI
   refine s.named (at_ 0) (by decide) rfl rfl rfl rfl (vs := [.str t]) (fun E => rfl) fun r σ₁ b₁ _ _ h => ?_
   refine .unwrap s.answers (at_ 1) (v := r) rfl (fun c y e => ?_) fun t u x e ht => .inr (s.post (a := n%"ToIntegerOrInfinity") (by decide) rfl rfl fun x' y' e' => by rw [e] at e'; injection e' with e' _ _; exact absurd e' ht)
   subst e
-  obtain ⟨hx, hk⟩ : Reads P t c ∧ Keeps σ₀ σ₁ := h.elim (fun h => absurd rfl (not_limit h.1)) fun h => h c y rfl hr t rfl
+  obtain ⟨hx, hk⟩ : Reads P t c ∧ Keeps σ₀ σ₁ := h.elim (fun h => absurd rfl (not_limit h.1)) fun h => (show numbers P _ _ _ _ from h c y rfl).2 hr t rfl
   obtain rfl := reads_index hr hi ht hx
   have hv : M.numView (M.numOf (.int i)) = .real (i : Rat) := Dates.view_int (int_small hlt)
   have hm : M.numMath (M.numOf (.int i)) = some (.int i) := Dates.math_int (int_small hlt)

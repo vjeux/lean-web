@@ -260,19 +260,26 @@ theorem stringToNumber_returns (hl : PassesOn P H (specs P) n%"StringToNumber") 
       rw [hpar]
       exact ⟨σ₁, x, table, r, n', q, us, σ₂, σ', there, text, htab, hru, hd, hb, hran⟩
 
-/-- ToNumber (§7.1.4) of a String. -/
+/-- ToNumber (§7.1.4) of a Number or a String. -/
 theorem toNumber_returns (hl : PassesOn P H (specs P) n%"ToNumber") : ReturnsWell P H (specs P) n%"ToNumber" := by
   refine s.returns (by decide) rfl hl fun ws σ₀ hlen n => ?_
   obtain ⟨v, rfl⟩ := List.length_eq_one_iff.1 hlen
   have at_ := s.has.fetch (a := n%"ToNumber") (by decide)
+  by_cases hn : ∃ x, v = .num x
+  · obtain ⟨x, rfl⟩ := hn
+    refine .yes s.answers (at_ 0) (fun E _ => rfl) (.gives (at_ 1) rfl fun _ r _ he _ _ => s.post (a := n%"ToNumber") (by decide) rfl rfl fun c y e => ?_)
+    subst e
+    rcases completion_ok he rfl with ⟨_, _, _, _, e⟩ | ⟨e, _⟩
+    · cases e
+    · cases e; exact ⟨fun x' e => by cases e; exact ⟨rfl, rfl⟩, fun _ t e => by cases e⟩
   by_cases hv : ReadsNumbers P ∧ ∃ t, v = .str t
-  case neg => exact .anything fun r σ' => s.post (a := n%"ToNumber") (by decide) rfl rfl fun _ _ _ hr t e => absurd ⟨hr, t, (List.cons.inj e).1⟩ hv
+  case neg => exact .anything fun r σ' => s.post (a := n%"ToNumber") (by decide) rfl rfl fun _ _ _ => ⟨fun x e => absurd ⟨x, (List.cons.inj e).1⟩ hn, fun hr t e => absurd ⟨hr, t, (List.cons.inj e).1⟩ hv⟩
   obtain ⟨hr, t, rfl⟩ := hv
   refine .no s.answers (at_ 0) (fun E _ => rfl) (.no s.answers (at_ 2) (fun E _ => rfl) (.no s.answers (at_ 4) (fun E _ => rfl) (.no s.answers (at_ 6) (fun E _ => rfl)
     (.no s.answers (at_ 8) (fun E _ => rfl) (.yes s.answers (at_ 10) (fun E _ => rfl) ?_)))))
   refine s.named (at_ 11) (by decide) rfl rfl rfl rfl (vs := [.str t]) (fun E => rfl) fun u σ₁ b₁ _ _ h => ?_
   obtain ⟨hp, hk⟩ : Reads P t u ∧ Keeps σ₀ σ₁ := h.elim (fun h => nomatch h.2) fun h => h hr t rfl
-  refine .gives (at_ 12) rfl fun E w _ he _ _ => s.post (by decide) rfl rfl fun c y e _ t' e' => ?_
+  refine .gives (at_ 12) rfl fun E w _ he _ _ => s.post (by decide) rfl rfl fun c y e => ⟨fun x e' => (by cases e'), fun _ t' e' => ?_⟩
   cases e'
   subst e
   obtain ⟨x, rfl⟩ := reads_number hr.settled hp
@@ -301,7 +308,7 @@ theorem canonicalNumericIndexString_returns (hl : PassesOn P H (specs P) n%"Cano
     refine s.named (at_ 2) (by decide) rfl rfl rfl rfl (vs := [.str t]) (fun E => rfl) fun u σ₁ b₁ _ _ h => ?_
     refine .surely s.answers (at_ 3) (v := u) rfl fun c y e => ?_
     subst e
-    obtain ⟨hx, hk₁⟩ : Reads P t c ∧ Keeps σ₀ σ₁ := h.elim (fun h => absurd rfl (not_limit h.1)) fun h => h c y rfl hr t rfl
+    obtain ⟨hx, hk₁⟩ : Reads P t c ∧ Keeps σ₀ σ₁ := h.elim (fun h => absurd rfl (not_limit h.1)) fun h => (show numbers P _ _ _ _ from h c y rfl).2 hr t rfl
     obtain ⟨x, rfl⟩ := reads_number hr.settled hx
     refine s.named (at_ 4) (by decide) rfl rfl rfl rfl (vs := [.num x]) (fun E => rfl) fun u σ₂ b₂ _ _ h => ?_
     refine .surely s.answers (at_ 5) (v := u) rfl fun c y e => ?_

@@ -84,20 +84,26 @@ theorem makeBasicObject_returns (hl : PassesOn P H (specs P) n%"MakeBasicObject"
   · exact done (h₆.later (grows_ok (test_adds s.answers _ _ _ _) ht)) rfl
 
 omit s in
-/-- A question about each line of an algorithm, and where it stands. -/
-def everyLine (t : Nat → Instr → Bool) : Nat → List Line → Bool
-  | _, [] => true
-  | n, l :: ls => t n l.instr && everyLine t (n + 1) ls
-
-omit s in
-theorem everyLine_at {t : Nat → Instr → Bool} {p : Notation.StepPath} {i : Instr} : ∀ {ls : List Line} {n k : Nat}, everyLine t n ls = true → ls[k]? = some ⟨p, i⟩ → t (n + k) i = true
-  | [], _, _, _, h => by cases h
-  | l :: ls, n, 0, hl, h => by cases h; unfold everyLine at hl; rw [Bool.and_eq_true] at hl; exact hl.1
-  | l :: ls, n, k + 1, hl, h => by
-    unfold everyLine at hl
-    rw [Bool.and_eq_true] at hl
-    have := everyLine_at (n := n + 1) (k := k) hl.2 h
-    rwa [show n + 1 + k = n + (k + 1) by omega] at this
+/-- A Completion Record that is written out has the type that stands there. -/
+theorem completion_record_ok {E : Env M} {L : Locals M} {σ σ' : M.Store} {schema t : Name} {fs : List Name} {vs : List Exp} {v : Value M} (hs : Nat.beq schema n%"Completion Record" = true)
+    (he : Machine.eval E L (.record schema (n%"Type" :: fs) (.lit (.enum t) :: vs)) σ = .ok v σ') : ∃ x y, v = .completion t x y := by
+  have he : makeRecord schema (n%"Type" :: fs) (evalAll E L (.lit (.enum t) :: vs) σ) = .ok v σ' := by unfold eval at he; exact he
+  cases hv : evalAll E L (.lit (.enum t) :: vs) σ with
+  | fail _ _ => rw [hv] at he; cases he
+  | ok us σ₁ =>
+    rw [hv] at he
+    obtain ⟨u, σ₂, us', h₁, h₂, rfl⟩ := evalAll_cons_ok hv
+    have h₁ : u = .enum t := by cases h₁; rfl
+    subst h₁
+    unfold makeRecord at he
+    rw [hs] at he
+    replace he : makeCompletion ((n%"Type", .enum t) :: fs.zip us') σ₁ = .ok v σ' := he
+    unfold makeCompletion at he
+    rw [show find? n%"Type" ((n%"Type", (.enum t : Value M)) :: fs.zip us') = some (.enum t) from by unfold find?; rw [Nat.beq_refl]] at he
+    split at he
+    · cases he
+    · next h₁ _ _ => cases h₁; cases he; exact ⟨_, _, rfl⟩
+    · cases he
 
 omit s in
 /-- What a line of ToPropertyDescriptor returns: a throw, or the local that has the Record. -/
@@ -123,24 +129,8 @@ theorem toPropertyDescriptor_returns : ReturnsWell P H (specs (M := M) P) n%"ToP
     have hn := ne_of_not_beq hn
     have hf' := Nat.eq_of_beq_eq_true hf'
     subst hf'
-    -- a Completion Record with that type
-    have he : makeRecord schema (n%"Type" :: fs) (evalAll E L (.lit (.enum t) :: vs) σ) = .ok v σ' := by unfold eval at he; exact he
-    cases hv : evalAll E L (.lit (.enum t) :: vs) σ with
-    | fail _ _ => rw [hv] at he; cases he
-    | ok us σ₁ =>
-      rw [hv] at he
-      obtain ⟨u, σ₂, us', h₁, h₂, rfl⟩ := evalAll_cons_ok hv
-      have h₁ : u = .enum t := by cases h₁; rfl
-      subst h₁
-      unfold makeRecord at he
-      rw [hs] at he
-      replace he : makeCompletion ((n%"Type", .enum t) :: fs.zip us') σ₁ = .ok v σ' := he
-      unfold makeCompletion at he
-      rw [show find? n%"Type" ((n%"Type", (.enum t : Value M)) :: fs.zip us') = some (.enum t) from by unfold find?; rw [Nat.beq_refl]] at he
-      split at he
-      · cases he
-      · next h₁ _ _ => cases h₁; cases he; exact .inr ⟨_, _, _, rfl, fun e => absurd e hn⟩
-      · cases he
+    obtain ⟨x, y, rfl⟩ := completion_record_ok hs he
+    exact .inr ⟨_, _, _, rfl, fun e => absurd e hn⟩
   · next x heq =>
     cases heq
     simp only [Bool.and_eq_true] at hr

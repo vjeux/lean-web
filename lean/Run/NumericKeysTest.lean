@@ -1,4 +1,4 @@
-import EcmaEngine.StringObjectTest
+import EcmaEngine.ArrayObjectTest
 import EcmaParse.Es2026.AnnexB.Parser
 import EcmaParse.Es2026.Parser
 
@@ -411,6 +411,15 @@ theorem string_objects_keep {P : Machine.Program} (hP : P = es2026 ∨ P = annex
   · exact StringObjectTest.string_objects_keep the_standard_is_fit our_parser_reads_literals.1 bits room ha hh hs hn hr calls order hlast string
   · exact StringObjectTest.string_objects_keep annexB_is_fit our_parser_reads_literals.2 bits room ha hh hs hn hr calls order hlast string
 
+/-- spec 010 FR12 (§6.1.7.3, §10.4.2): **so do the calls of an array.** Of a value for `length` that is no Number, or *-0*, only the other attributes are compared, for the array makes another value of it
+(`lengthAsNumber`). -/
+theorem arrays_keep {P : Machine.Program} (hP : P = es2026 ∨ P = annexB) {M : Ecma.Model} (bits : 64 ≤ M.limits.bigIntBits) {H : HostOps M} (ha : Additions.Answers M) (hh : HostKeeps P H)
+    {at_ : Nat → Config M H} {last : Nat} {o : Ref} {main : AlgId} {args : List (Value M)} {h : H.State} (hs : start P H main args h = .ok (at_ 0)) (hn : isOnlyNamed main = false) (hr : IsRun P H at_ last)
+    (calls : List (Seen P at_ o)) (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last) (array : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsArray (at_ c.begins).store o) :
+    ∀ r ∈ Ecma.Invariants.rules .undefined lengthAsNumber, Ecma.Invariants.keeps r (history calls) = true := by
+  rcases hP with rfl | rfl
+  · exact ArrayObjectTest.arrays_keep the_standard_is_fit our_parser_reads_literals.1 bits ha hh hs hn hr calls order hlast array
+  · exact ArrayObjectTest.arrays_keep annexB_is_fit our_parser_reads_literals.2 bits ha hh hs hn hr calls order hlast array
 
 /-! ## What the checks refuse -/
 

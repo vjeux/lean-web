@@ -5,7 +5,7 @@ import EcmaEngine.Reading
 # What is known of the algorithms that the invariants rest on
 
 `specs` has what two operations ask of their callers, and what some algorithms return, in the words of the store: of descriptors, of the essential internal methods of ordinary objects and String
-objects, of the operations under them, and of what makes a Number of a key. Everything else returns whatever it returns.
+objects, of the one that arrays have of their own, of the operations under them, and of what makes a Number of a key. Everything else returns whatever it returns.
 -/
 
 namespace EcmaEngine.Invariants
@@ -73,6 +73,45 @@ structure Obeys (σ : M.Store) (d : Ref) (p : Property M.toSorts) : Prop where
 
 /-- What a property is asked to become is no more than what it can become: an object that can't be extended has it already, and when it is not configurable, nothing else is asked of it. -/
 def allowed (P : Machine.Program) (σ : M.Store) (o : Ref) (k : Key M.toSorts) (d : Ref) : Prop := (IsClosed σ o → own P σ o k ≠ none) ∧ ∀ p, own P σ o k = some p → isFixed p = true → Obeys σ d p
+
+/-- A data property that can be written. -/
+def isWritable : Property M.toSorts → Bool
+  | .data _ w _ _ => w
+  | .accessor .. => false
+
+/-- A Number, but not *-0*: ToUint32 makes *+0* of that. -/
+def isNumber : Value M → Bool
+  | .num x => !M.numIs x M.numNegZero
+  | _ => false
+
+/-- The key of the `length` of an array. -/
+def lengthKey : Key M.toSorts := .str (M.strLit u%"length")
+
+/-- Whether an object makes another value of this one before it compares it with what the property has: an array makes a Number of it for its `length` (§10.4.2.4). -/
+def converts (σ : M.Store) (o : Ref) (k : Key M.toSorts) (v : Value M) : Bool := match M.field σ o n%"DefineOwnProperty" with
+  | .alg g => Nat.beq g n%"Array exotic object.[[DefineOwnProperty]]" && M.keyIs k lengthKey && !isNumber v
+  | _ => false
+
+/-- What [[DefineOwnProperty]] may say *true* of when a property is not configurable (§6.1.7.3): of anything, if the property can be written, and else of what it is already. `free` says that the value
+of the descriptor is one of which the object makes another one first. -/
+def Permits (σ : M.Store) (d : Ref) (free : Prop) (p : Property M.toSorts) : Prop := isWritable p = true ∨ (M.field σ d n%"Configurable" ≠ .bool true ∧
+  (M.field σ d n%"Enumerable" = .absent ∨ some (M.field σ d n%"Enumerable") = Prim.attributeOf p n%"Enumerable") ∧ match p with
+    | .data v _ _ _ => ¬isAccessor σ d ∧ M.field σ d n%"Writable" ≠ .bool true ∧ (free ∨ M.field σ d n%"Value" = .absent ∨ Same (M.field σ d n%"Value") v.val)
+    | .accessor g s _ _ => ¬isData σ d ∧ (M.field σ d n%"Get" = .absent ∨ Same (M.field σ d n%"Get") g.val) ∧ (M.field σ d n%"Set" = .absent ∨ Same (M.field σ d n%"Set") s.val))
+
+theorem Obeys.permits {σ : M.Store} {d : Ref} {free : Prop} {p : Property M.toSorts} (h : Obeys σ d p) : Permits σ d free p := by
+  cases p with
+  | data v w e c =>
+    cases w with
+    | true => exact .inl rfl
+    | false => exact .inr ⟨h.configurable, h.enumerable, h.rest.1, (h.rest.2 rfl).1, .inr (h.rest.2 rfl).2⟩
+  | accessor g s e c => exact .inr ⟨h.configurable, h.enumerable, h.rest⟩
+
+/-- What [[DefineOwnProperty]] of any of these objects may say *true* of: no new property of an object that can't be extended, and nothing else of one that is not configurable. -/
+def permitted (P : Machine.Program) (σ : M.Store) (o : Ref) (k : Key M.toSorts) (d : Ref) : Prop :=
+  (IsClosed σ o → own P σ o k ≠ none) ∧ ∀ p, own P σ o k = some p → isFixed p = true → Permits σ d (converts σ o k (M.field σ d n%"Value") = true) p
+
+theorem allowed.permitted {P : Machine.Program} {σ : M.Store} {o : Ref} {k : Key M.toSorts} {d : Ref} (h : allowed P σ o k d) : permitted P σ o k d := ⟨h.1, fun p hp hf => (h.2 p hp hf).permits⟩
 
 theorem Obeys.near {σ : M.Store} {d : Ref} {p p' : Property M.toSorts} (h : Obeys σ d p') (hn : Near p p') : Obeys σ d p := by
   rcases hn with rfl | ⟨v, v', e, c, rfl, rfl⟩
@@ -166,6 +205,21 @@ def tellsUnit (P : Machine.Program) : Says M := fun vs σ v σ' => ReadsNumbers 
 /-- ToIntegerOrInfinity (§7.1.5) of an array index. -/
 def integerOfIndex (P : Machine.Program) : Says M := fun vs σ v σ' => ReadsNumbers P → ReadsIndices M P → ∀ (t : M.Str) i, vs = [.str t] → Prim.arrayIndex? t = some i → v = Prim.nat i ∧ Keeps σ σ'
 
+/-- ToNumber (§7.1.4) of a Number is that, and of a String what it reads as. -/
+def numbers (P : Machine.Program) : Says M := fun vs σ v σ' => (∀ x, vs = [.num x] → v = .num x ∧ σ' = σ) ∧ ofText P [] (fun t v _ => Reads P t v) vs σ v σ'
+
+/-- ToUint32 (§7.1.7) of a Number is one that isn't *-0*, and neither a Number nor a String runs a program. -/
+def uint32 (P : Machine.Program) : Says M := fun vs σ v σ' => (∀ x, vs = [.num x] → 64 ≤ M.limits.bigIntBits → (∃ u, v = .num u ∧ M.numIs u M.numNegZero = false) ∧ Keeps σ σ') ∧
+  (ReadsNumbers P → ∀ t : M.Str, vs = [.str t] → Keeps σ σ')
+
+/-- When the [[DefineOwnProperty]] of an array returns *true*, nothing was asked for that is not permitted. Its own properties are those in the store. -/
+def definesArray (P : Machine.Program) : Says M := fun vs σ v _ => ReadsNumbers P → 64 ≤ M.limits.bigIntBits → ∀ o (k : Key M.toSorts) d, vs = [.obj o, k.val, .record d] → IsObject σ o → IsPlain P σ o →
+  M.field σ o n%"GetOwnProperty" = .absent → M.field σ o n%"DefineOwnProperty" = .alg n%"Array exotic object.[[DefineOwnProperty]]" → (∃ t, v = .bool t) ∧ (v = .bool true → permitted P σ o k d)
+
+/-- The same of ArraySetLength (§10.4.2.4), for the `length`. -/
+def definesLength (P : Machine.Program) : Says M := fun vs σ v _ => 64 ≤ M.limits.bigIntBits → ∀ o d, vs = [.obj o, .record d] → IsObject σ o → IsPlain P σ o →
+  M.field σ o n%"GetOwnProperty" = .absent → M.field σ o n%"DefineOwnProperty" = .alg n%"Array exotic object.[[DefineOwnProperty]]" → (∃ t, v = .bool t) ∧ (v = .bool true → permitted P σ o lengthKey d)
+
 /-- The keys of a String object, each once, in a List: of each own property one. -/
 def listsString (P : Machine.Program) : Says M := fun vs σ v σ' => ∀ o, vs = [.obj o] → IsString P σ o → (∀ k, indexOf σ o k ≠ none → M.prop σ o k = none) → (M.propKeys σ o).Nodup →
   ∃ (l : Ref) (ks : List (Key M.toSorts)), v = .list l ∧ M.elems σ' l = ks.map Key.val ∧ ks.Nodup ∧ ∀ k, k ∈ ks ↔ own P σ o k ≠ none
@@ -210,7 +264,10 @@ def posts (P : Machine.Program) : List (AlgId × Says M) := [
   (n%"ValidateAndApplyPropertyDescriptor", validates P),
   (n%"ParseText", ofText P [.enum n%"StringNumericLiteral"] (parsesNumber P)),
   (n%"StringToNumber", ofText P [] fun t v _ => Reads P t v),
-  (n%"ToNumber", normally (ofText P [] fun t v _ => Reads P t v)),
+  (n%"ToNumber", normally (numbers P)),
+  (n%"ToUint32", normally (uint32 P)),
+  (n%"ArraySetLength", normally (definesLength P)),
+  (n%"Array exotic object.[[DefineOwnProperty]]", normally (definesArray P)),
   (n%"ToString", normally (writesNumber' P)),
   (n%"CanonicalNumericIndexString", ofText P [] fun t v _ => Canonical P t v)]
 

@@ -23,7 +23,7 @@ structure Good (P : Machine.Program) (H : HostOps M) (S : Specs M) (a : AlgId) (
 def FineFor (P : Machine.Program) (H : HostOps M) (S : Specs M) (a : AlgId) (passes : Prop) (L₀ : Locals M) (σ₀ : M.Store) : Nat → M.Store → Nat → Locals M → M.Store → Prop
   | 0, _, _, _, _ => True
   | n + 1, b, pc, L, σ => S.later σ₀ b → S.later b σ → ∀ p i, Machine.fetch P a pc = some ⟨p, i⟩ → Good P H S a passes L₀ σ₀ i b L σ ∧
-      ∀ b' pc' L' σ', After P H S i b pc L σ b' pc' L' σ' → (passes → S.later b' σ') ∧ (S.later b' σ' → FineFor P H S a passes L₀ σ₀ n b' pc' L' σ')
+      ∀ b' pc' L' σ', After P H S a i b pc L σ b' pc' L' σ' → (passes → S.later b' σ') ∧ (S.later b' σ' → FineFor P H S a passes L₀ σ₀ n b' pc' L' σ')
 
 variable {full : Prop}
 
@@ -74,7 +74,7 @@ theorem FineFor.step {p : Notation.StepPath} {i : Instr} (hf : Machine.fetch P a
   · intro b' pc' L' σ' ha
     cases ha with
     | own ho => exact ⟨(next hl _ _ _ ho).1, fun _ => (next hl _ _ _ ho).2⟩
-    | call hi' _ _ _ _ _ _ => subst hi'; cases hi
+    | call hi' _ _ _ _ _ _ _ => subst hi'; cases hi
     | part hi' _ _ _ _ _ => subst hi'; cases hi
     | wait hi' _ => rcases hi' with ⟨_, _, rfl⟩ | ⟨_, _, _, rfl⟩ <;> cases hi
 
@@ -153,7 +153,7 @@ theorem FineFor.ret {e : Exp} (hf : Machine.fetch P a pc = some ⟨p, .ret e⟩)
   · intro b' pc' L' σ' ha
     cases ha with
     | own ho => exact ho.elim (fun _ h => h.2.elim)
-    | call hi' _ _ _ _ _ _ => cases hi'
+    | call hi' _ _ _ _ _ _ _ => cases hi'
     | part hi' _ _ _ _ _ => cases hi'
     | wait hi' _ => rcases hi' with ⟨_, _, h⟩ | ⟨_, _, _, h⟩ <;> cases h
 
@@ -170,7 +170,7 @@ theorem FineFor.ria {d : Nat} {e : Exp} (hf : Machine.fetch P a pc = some ⟨p, 
     | own ho =>
       obtain ⟨E, hE, v, w, he, rfl, rfl⟩ := ho
       exact ⟨fun _ => S.trans hl (S.grows (grows_ok (eval_adds ha _ _ _ _) he)), fun _ => next E v w σ' hE he⟩
-    | call hi' _ _ _ _ _ _ => cases hi'
+    | call hi' _ _ _ _ _ _ _ => cases hi'
     | part hi' _ _ _ _ _ => cases hi'
     | wait hi' _ => rcases hi' with ⟨_, _, h⟩ | ⟨_, _, _, h⟩ <;> cases h
 
@@ -187,9 +187,11 @@ section
 variable {p : Notation.StepPath} (ha : Answers M) (hh : HostKeeps P H) (hc : Checked P) (fit : Fits P S)
 include ha hh hc fit
 
-theorem FineFor.calls {d : Nat} {f : Callee} {args : List Exp} (hf : Machine.fetch P a pc = some ⟨p, .call d f args⟩) (hq : f ≠ .alg n%"MakeBasicObject")
+/-- A call, and what is so when it has come back: the description that the activation has alone is what it was. -/
+theorem FineFor.calls_alone {d : Nat} {f : Callee} {args : List Exp} (hf : Machine.fetch P a pc = some ⟨p, .call d f args⟩) (hq : f ≠ .alg n%"MakeBasicObject")
     (pre : full → ∀ E vs σ₁ q L₁ σ₂, E.prog = P → evalArgs E L args σ = .ok vs σ₁ → CanBegin P H E σ₁ f vs q L₁ σ₂ → S.pre q.id L₁ σ₂)
-    (next : ∀ E vs σ₁ v σ' b', E.prog = P → evalArgs E L args σ = .ok vs σ₁ → S.later b σ₁ → S.later σ₁ σ' → Comes P H S E f vs σ₁ v σ' → FineFor P H S a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
+    (next : ∀ E vs σ₁ v σ' b', E.prog = P → evalArgs E L args σ = .ok vs σ₁ → S.later b σ₁ → S.later σ₁ σ' → (∀ r, There σ₁ r → claimOf a (pc + 1) L = some r → Holds r σ₁ σ') → Comes P H S E f vs σ₁ v σ' →
+      FineFor P H S a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
     FineFor P H S a full L₀ σ₀ n b pc L σ := by
   refine FineFor.less (fun h₀ hl p' i' hf' => ?_)
   rw [hf] at hf'; cases hf'
@@ -199,6 +201,10 @@ theorem FineFor.calls {d : Nat} {f : Callee} {args : List Exp} (hf : Machine.fet
     obtain ⟨t, ws, _, _, ⟨_, hbi⟩ | ⟨_, k, h, h', c, as, σ₃, ho, _, hbi⟩⟩ := hb
     · exact S.grows (grows_ok (bindArgs_adds _ _ _) hbi)
     · exact S.trans ((fit.later _ _).2 (hh.call ho).1) (S.grows (grows_ok (bindArgs_adds _ _ _) hbi))
+  have spares {E : Env M} {vs : List (Value M)} {σ₁ σ₂ : M.Store} {q : Proc} {L₁ : Locals M} (hb : CanBegin P H E σ₁ f vs q L₁ σ₂) : Spares σ₁ σ₂ := by
+    obtain ⟨t, ws, _, _, ⟨_, hbi⟩ | ⟨_, k, h, h', c, as, σ₃, ho, _, hbi⟩⟩ := hb
+    · exact .of_grows (grows_ok (bindArgs_adds _ _ _) hbi)
+    · exact (hh.spares.call ho).2.trans (.of_grows (grows_ok (bindArgs_adds _ _ _) hbi))
   refine ⟨⟨fun hfull => ⟨?_, nofun, nofun⟩, nofun, nofun⟩, ?_⟩
   · rintro d' f' args' E vs σ₁ q L₁ σ₂ hi hE he hb
     cases hi
@@ -209,16 +215,21 @@ theorem FineFor.calls {d : Nat} {f : Callee} {args : List Exp} (hf : Machine.fet
       obtain ⟨E, hE, rfl, v, vs, σ₁, rfl, he, h⟩ := ho
       have hs : S.later σ₁ σ' := by
         rcases h with ⟨t, k, h, h', _, _, ho | ⟨answer, x, ho, hx⟩⟩ | ⟨w, e, _, _, hg⟩
-        · exact (fit.later _ _).2 (hh.value ho).1
-        · exact (fit.later _ _).2 (hh.choice ho hx).1
+        · exact (fit.later _ _).2 (hh.value ho)
+        · exact (fit.later _ _).2 (hh.choice ho hx)
         · exact S.grows hg
-      refine ⟨fun _ => S.trans (grows he) hs, fun _ => next E vs σ₁ v σ' b hE he (grows he) hs ?_⟩
+      have hsp : Spares σ₁ σ' := by
+        rcases h with ⟨t, k, h, h', _, _, ho | ⟨answer, x, ho, hx⟩⟩ | ⟨w, e, _, _, hg⟩
+        · exact (hh.spares.value ho).2
+        · exact (hh.spares.choice ho hx).2
+        · exact .of_grows hg
+      refine ⟨fun _ => S.trans (grows he) hs, fun _ => next E vs σ₁ v σ' b hE he (grows he) hs (fun r hr _ => hsp.2 r hr) ?_⟩
       rcases h with ⟨t, k, h, h', ht, hd, _⟩ | ⟨w, e, hm, _⟩
       · exact .inr (.inl ⟨t, ht, hd⟩)
       · exact .inr (.inr ⟨w, hm⟩)
-    | call hi hE he hb hn hs hv =>
+    | call hi hE he hb hn hs hm hv =>
       cases hi
-      exact ⟨fun _ => S.refl _, fun _ => next _ _ _ _ _ _ hE he (grows he) (S.trans (begins hb) hs) (.inl ⟨_, _, _, hb, hs, hv⟩)⟩
+      exact ⟨fun _ => S.refl _, fun _ => next _ _ _ _ _ _ hE he (grows he) (S.trans (begins hb) hs) (fun r hr hcl => ((spares hb).2 r hr).trans (hm r hcl)) (.inl ⟨_, _, _, hb, hs, hv⟩)⟩
     | part hi hE he hb hqu hv =>
       cases hi
       exfalso
@@ -231,9 +242,15 @@ theorem FineFor.calls {d : Nat} {f : Callee} {args : List Exp} (hf : Machine.fet
         have := resolve_named ht (fun op table n r n' h₁ h₂ => hc.rules op table n r n' (hE ▸ h₁) h₂) (by rw [← he']; decide)
         rw [this, ← he']
       · have he' := hc.ids _ _ hd
-        have := (hh.call ho).2.2
+        have := (hh.call ho).2
         rw [← he', hid] at this; exact absurd this (by decide)
     | wait hi _ => rcases hi with ⟨_, _, h⟩ | ⟨_, _, _, h⟩ <;> cases h
+
+theorem FineFor.calls {d : Nat} {f : Callee} {args : List Exp} (hf : Machine.fetch P a pc = some ⟨p, .call d f args⟩) (hq : f ≠ .alg n%"MakeBasicObject")
+    (pre : full → ∀ E vs σ₁ q L₁ σ₂, E.prog = P → evalArgs E L args σ = .ok vs σ₁ → CanBegin P H E σ₁ f vs q L₁ σ₂ → S.pre q.id L₁ σ₂)
+    (next : ∀ E vs σ₁ v σ' b', E.prog = P → evalArgs E L args σ = .ok vs σ₁ → S.later b σ₁ → S.later σ₁ σ' → Comes P H S E f vs σ₁ v σ' → FineFor P H S a full L₀ σ₀ n b' (pc + 1) (setLocal L d v) σ') :
+    FineFor P H S a full L₀ σ₀ n b pc L σ :=
+  FineFor.calls_alone ha hh hc fit hf hq pre fun E vs σ₁ v σ' b' hE he h₁ h₂ _ h => next E vs σ₁ v σ' b' hE he h₁ h₂ h
 
 end
 

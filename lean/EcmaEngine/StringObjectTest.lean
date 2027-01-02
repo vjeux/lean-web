@@ -223,12 +223,12 @@ def program : Machine.Program := adding main (es2026With digitsParser)
 /-! ## What the theorem says of this program -/
 
 /-- The check accepts the main algorithm: it changes the object by its internal methods alone. -/
-theorem main_is_checked : flows main (entriesOf main.id) = true ∧ ((writing ++ keeping).all fun a => Nat.blt (ownerOf 8 a) main.id) = true := by decide +kernel
+theorem main_is_checked : flows main (entriesOf main.id) = true ∧ minds main = true ∧ ((writing ++ keeping).all fun a => Nat.blt (ownerOf 8 a) main.id) = true := by decide +kernel
 
 /-- The algorithms that read a key stand before it, too. -/
 theorem keys_are_below : ((naming ++ keying ++ pointing).all fun a => Nat.blt (ownerOf 8 a) main.id) = true := by decide +kernel
 
-theorem setting : Setting M program host := (the_standard answers digitsParser host_keeps).adding host_keeps main_is_checked.1 rfl main_is_checked.2
+theorem setting : Setting M program host := (the_standard answers digitsParser host_keeps).adding host_keeps main_is_checked.1 rfl main_is_checked.2.1 main_is_checked.2.2
 
 set_option maxRecDepth 100000 in
 /-- The steps behind the Numbers of keys are settled in it. -/
@@ -237,16 +237,18 @@ theorem program_is_settled : isSettled program = true := by kernel_computes
 theorem rules_adding (q : Proc) (P : Machine.Program) (op alt : Name) : rulesAt (adding q P) op alt = rulesAt P op alt := rfl
 theorem early_adding (q : Proc) (P : Machine.Program) (a : Name) : (adding q P).earlyErrors.find? a = P.earlyErrors.find? a := rfl
 
-/-- The rest that the digits of a key need is that of ES2026. -/
-theorem has_keys : HasKeys program := by
-  have h : HasKeys (es2026With digitsParser) := the_standard_is_fit.has_keys
-  have below {a : AlgId} (ha : a ∈ naming ++ keying ++ pointing) : program.def? a = (es2026With digitsParser).def? a :=
-    def?_below (Nat.le_of_ble_eq_true (List.all_eq_true.1 keys_are_below a ha))
+/-- What the digits of a key need is there, too, when an algorithm stands behind the ones that they need. -/
+theorem keys_adding {q : Proc} {parser : ParserOps} (above : ((naming ++ keying ++ pointing).all fun a => Nat.blt (ownerOf 8 a) q.id) = true) (h : HasKeys (es2026With parser)) : HasKeys (adding q (es2026With parser)) := by
+  have below {a : AlgId} (ha : a ∈ naming ++ keying ++ pointing) : (adding q (es2026With parser)).def? a = (es2026With parser).def? a :=
+    def?_below (Nat.le_of_ble_eq_true (List.all_eq_true.1 above a ha))
   refine ⟨fun a ha => (below ?_).trans (h.steps a ha), ⟨fun a ha => (below ?_).trans (h.names.steps a ha), fun op ho alt ha => (rules_adding _ _ op alt).trans (h.names.rules op ho alt ha)⟩,
     fun a ha => (below ?_).trans (h.points a ha), fun a ha => (early_adding _ _ a).trans (h.early a ha)⟩
   · simp only [List.mem_append]; exact .inl (.inr ha)
   · simp only [List.mem_append]; exact .inl (.inl ha)
   · simp only [List.mem_append]; exact .inr ha
+
+/-- The rest that the digits of a key need is that of ES2026. -/
+theorem has_keys : HasKeys program := keys_adding keys_are_below the_standard_is_fit.has_keys
 
 theorem reads : ReadsNumbers program ∧ ReadsIndices M program :=
   have h := digits_are_read (P := program) rfl has_keys.early

@@ -1,4 +1,4 @@
-import EcmaEngine.StringKeys
+import EcmaEngine.Arrays
 
 /-!
 # What no run changes (§6.1.7.3)
@@ -182,7 +182,7 @@ theorem Setting.returnsWell (a : AlgId) : ReturnsWell P H (specs (M := M) P) a :
   by_cases h : a ∈ (posts P).map (fun p : AlgId × Says M => p.1)
   · simp only [posts, List.map, List.mem_cons, List.not_mem_nil, or_false] at h
     rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact isAccessorDescriptor_returns s (s.passes _)
     · exact isDataDescriptor_returns s (s.passes _)
     · exact isGenericDescriptor_returns s (s.passes _)
@@ -222,6 +222,9 @@ theorem Setting.returnsWell (a : AlgId) : ReturnsWell P H (specs (M := M) P) a :
     · exact parseText_returns s (s.passes _)
     · exact stringToNumber_returns s (s.passes _)
     · exact toNumber_returns s (s.passes _)
+    · exact toUint32_returns s (s.passes _)
+    · exact arraySetLength_returns s (s.passes _)
+    · exact arrayDefineOwnProperty_returns s (s.passes _)
     · exact toString_returns s (s.passes _)
     · exact canonicalNumericIndexString_returns s (s.passes _)
   · exact Setting.returns_any (says_none h) h₁ h₂
@@ -250,7 +253,7 @@ theorem Setting.runs {c c' : Config M H} {cs : List H.Choice} (h : Sound P H (sp
   induction hr generalizing b with
   | refl => exact ⟨b, h, .refl b⟩
   | step hs _ ih =>
-    rcases h.step s.answers s.plain s.host.calm s.verified hs with ⟨b', h', hl, _⟩ | ⟨_, ⟨_, _, _, hb, _, hd⟩, _⟩ | ⟨_, _, _, hb, hlt⟩
+    rcases h.step s.answers s.plain s.host.spares s.checked.minds s.verified hs with ⟨b', h', hl, _⟩ | ⟨_, ⟨_, _, _, hb, _, hd⟩, _⟩ | ⟨_, _, _, hb, hlt⟩
     · obtain ⟨b'', h'', hl'⟩ := ih h'
       exact ⟨b'', h'', Stays.trans hl hl'⟩
     · obtain rfl := hb; cases hd
@@ -267,8 +270,8 @@ theorem Setting.now {c : Config M H} (h : Sound P H (specs P) nobody b c) : Stay
 /-- spec 010 FR12 (§6.1.7.3): an algorithm that begins in a store, and whatever it runs, for as long as it runs: each object keeps what the invariants of the essential internal methods rest on. `waits` says
 that the execution contexts that wait when it begins have got where they are by their own steps; at the beginning of a program there are none. -/
 theorem Setting.kept {c c' : Config M H} {cs : List H.Choice} {L₀ : Locals M} {dst : Nat} (hf : c.frames = [.alg a 0 L₀ dst]) (hpre : (specs P).pre a L₀ c.store) (hq : a ≠ n%"MakeBasicObject")
-    (waits : ∀ r, Waits P H (specs P) c.store (M.suspended c.store r)) (hr : Reaches P H c cs c') : Stays P c.store c'.store := by
-  have hs : Sound P H (specs P) nobody c.store c := ⟨by rw [hf]; exact .alg hq (.start hpre) (.known rfl), waits⟩
+    (waits : ∀ r, Waits P H (specs P) c.store (M.suspended c.store r)) (alone : Alone P c.store [.alg a 0 L₀ dst]) (hr : Reaches P H c cs c') : Stays P c.store c'.store := by
+  have hs : Sound P H (specs P) nobody c.store c := ⟨by rw [hf]; exact .alg hq (.start hpre) (.known rfl), waits, by rw [hf]; exact alone, by rw [hf]; exact .refl _, fun _ => .refl _⟩
   obtain ⟨b', h', hl⟩ := s.runs hs hr
   exact hl.trans (s.now h')
 
@@ -277,7 +280,7 @@ is not complete yet. -/
 def Hands (c c' : Config M H) : Prop := c'.frames.length ≠ c.frames.length ∧ ∀ pc L dst fs, c.frames ≠ .alg n%"MakeBasicObject" pc L dst :: fs
 
 theorem Setting.hands {c c' : Config M H} {x : Option H.Choice} (h : Sound P H (specs P) nobody b c) (hs : Step P H c x c') (hh : Hands c c') : Sound P H (specs P) nobody c'.store c' ∧ Stays P b c'.store := by
-  rcases h.step s.answers s.plain s.host.calm s.verified hs with ⟨b', h', hl, hw⟩ | ⟨_, ⟨_, _, _, hb, _, hd⟩, _⟩ | ⟨_, _, _, hb, hlt⟩
+  rcases h.step s.answers s.plain s.host.spares s.checked.minds s.verified hs with ⟨b', h', hl, hw⟩ | ⟨_, ⟨_, _, _, hb, _, hd⟩, _⟩ | ⟨_, _, _, hb, hlt⟩
   · have : b' = c'.store := by
       rcases hw with ⟨e, _⟩ | e | ⟨_, _, a, pc, L, dst, fs, hq, hf⟩
       · exact absurd e hh.1
@@ -288,11 +291,10 @@ theorem Setting.hands {c c' : Config M H} {x : Option H.Choice} (h : Sound P H (
   · obtain rfl := hb; cases hd
   · obtain rfl := hb; cases hlt
 
-omit s in
 /-- A run starts as it has to be. -/
 theorem Setting.start_sound {main : AlgId} {args : List (Value M)} {h : H.State} {c : Config M H} (hs : start P H main args h = .ok c) (hn : isOnlyNamed main = false) : Sound P H (specs P) nobody c.store c := by
   obtain ⟨⟨q, ws, hq, hl, hf⟩, hw⟩ := start_frames hs
-  refine ⟨?_, fun r => by rw [hw]; exact .none⟩
+  refine ⟨?_, fun r => by rw [hw]; exact .none, by rw [hf]; exact .start s.checked.minds hw, by rw [hf]; exact .refl _, fun _ => .refl _⟩
   rw [hf]
   refine .alg (by rintro (rfl : main = _); cases hn) (.start ⟨⟨q, ws, hq, hl, rfl⟩, ?_, ?_⟩) (.known rfl)
   · rintro rfl; cases hn
@@ -302,7 +304,7 @@ theorem Setting.start_sound {main : AlgId} {args : List (Value M)} {h : H.State}
 is where it has done so later. Then every object that is there in `c'` is as `Stays` says in `d'`, whatever the program does in between. -/
 theorem Setting.keeps_objects {main : AlgId} {args : List (Value M)} {h : H.State} {c₀ c c' d d' : Config M H} {cs ds : List H.Choice} {x y : Option H.Choice} (hs : start P H main args h = .ok c₀)
     (hn : isOnlyNamed main = false) (hc : Reaches P H c₀ cs c) (hx : Step P H c x c') (hh : Hands c c') (hd : Reaches P H c' ds d) (hy : Step P H d y d') (hh' : Hands d d') : Stays P c'.store d'.store := by
-  obtain ⟨b₁, h₁, _⟩ := s.runs (Setting.start_sound hs hn) hc
+  obtain ⟨b₁, h₁, _⟩ := s.runs (s.start_sound hs hn) hc
   obtain ⟨b₂, h₂, hl⟩ := s.runs (s.hands h₁ hx hh).1 hd
   exact hl.trans (s.hands h₂ hy hh').2
 
@@ -344,16 +346,18 @@ theorem def?_below {q : Proc} {a : AlgId} (h : ownerOf 8 a < q.id) : (adding q P
 
 /-- spec 010 FR12: what is proved of a program holds of it with one more algorithm, when the check accepts that one: whatever it does, it writes to no object in a way that the invariants forbid. So it is for
 the steps of a host. -/
-theorem Setting.adding (s : Setting M P H) {q : Proc} (host : HostKeeps (adding q P) H) (ok : flows q (entriesOf q.id) = true) (plain : q.shortcut = none) (above : ((writing ++ keeping).all fun a => Nat.blt (ownerOf 8 a) q.id) = true) :
+theorem Setting.adding (s : Setting M P H) {q : Proc} (host : HostKeeps (adding q P) H) (ok : flows q (entriesOf q.id) = true) (plain : q.shortcut = none) (minding : minds q = true)
+    (above : ((writing ++ keeping).all fun a => Nat.blt (ownerOf 8 a) q.id) = true) :
     Setting M (adding q P) H := by
   have below {a : AlgId} (ha : a ∈ writing ++ keeping) : (Invariants.adding q P).def? a = P.def? a :=
     def?_below (Nat.lt_of_succ_le (Nat.le_of_ble_eq_true (List.all_eq_true.1 above a ha)))
   have has : HasKeeping (Invariants.adding q P) := ⟨fun a ha => by rw [below ha]; exact s.has.steps a ha, s.has.objects⟩
-  refine ⟨s.answers, host, ⟨?_, ?_, s.checked.rules, ?_, ?_⟩, ?_, has⟩
-  · intro g q' h
+  have ids : ∀ g q', (Invariants.adding q P).def? g = some (.proc q') → q'.id = g := by
+    intro g q' h
     rcases def?_adding h with ⟨rfl, e⟩ | h
     · cases e; rfl
     · exact s.checked.ids g q' h
+  refine ⟨s.answers, host, ⟨ids, ?_, s.checked.rules, ?_, fun g q' h => ?_, s.checked.tables, ?_⟩, ?_, has⟩
   · intro g q' h hb
     rcases def?_adding h with ⟨rfl, e⟩ | h
     · cases e; exact ok
@@ -363,6 +367,9 @@ theorem Setting.adding (s : Setting M P H) {q : Proc} (host : HostKeeps (adding 
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
       rcases hg with rfl | rfl | rfl | rfl <;> decide
     rw [below hg']; exact s.checked.named g hg
+  · rcases def?_adding h with ⟨rfl, e⟩ | h
+    · cases e; exact minding
+    · exact s.checked.spares g q' h
   · have hb := below (a := n%"MakeBasicObject") (by decide)
     refine ⟨fun ⟨q', h, ht⟩ => s.checked.quick.1 ⟨q', by rw [← hb]; exact h, ht⟩, fun pc p i h => s.checked.quick.2 pc p i ?_⟩
     unfold Machine.fetch at h ⊢

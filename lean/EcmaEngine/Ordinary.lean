@@ -4,16 +4,17 @@ import EcmaEngine.Calls
 /-!
 # Objects that keep the invariants of the essential internal methods (§6.1.7.3)
 
-An object is faithful (`IsFaithful`) when each of its essential internal methods is an algorithm that serves as it (`Serves`): what its calls return is so of the properties that it has (`own`), and what the
-invariants fix of these stays (`Stays`), so the object tells the truth (`Ecma.Invariants.Truth`) and its calls keep every rule in every run (`Setting.program_keeps`). Ordinary objects are faithful (§10.1,
-`IsOrdinary.faithful`), and String objects are in a program that reads and writes indices as Numbers (§10.4.3, `IsStringObject.faithful`).
+An object is faithful (`IsFaithful`) when each of its essential internal methods is an algorithm that serves as it (`Serves`): what its calls return is so of the properties that it has (`own`), and
+what the invariants fix of these stays (`Stays`), so the object tells the truth (`Ecma.Invariants.Truth`) and its calls keep every rule in every run (`Setting.program_keeps`). Ordinary objects are
+faithful (§10.1, `IsOrdinary.faithful`), String objects are in a program that reads and writes indices as Numbers (§10.4.3, `IsStringObject.faithful`), and so are arrays (§10.4.2, `IsArray.faithful`),
+which make a Number of what they get for `length` (`lengthAsNumber`).
 -/
 
 namespace EcmaEngine.Invariants
 
 open Ecma Ecma.Machine Ecma.Invariants EcmaEngine.ShortcutCorrect EcmaEngine.Additions KernelTest
 
-variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ' : M.Store}
+variable {M : Model} {H : HostOps M} {P : Machine.Program} {σ σ' : M.Store} {conv : Key M.toSorts → LanguageValue M.toSorts → Bool}
 
 /-! ## Keys and values as the rules compare them -/
 
@@ -48,7 +49,8 @@ def HasMethod (σ : M.Store) (o : Ref) (m : Name) (g : AlgId) : Prop := (M.field
 
 - That of ordinary objects can be each of them. But [[GetOwnProperty]] and [[OwnPropertyKeys]] say what is in the store, so there has to be nothing else.
 - [[SetPrototypeOf]] can be that of an immutable prototype exotic object (§10.4.7), which `Object.prototype` is.
-- A String object has three of its own (§10.4.3). -/
+- A String object has three of its own (§10.4.3).
+- An array has a [[DefineOwnProperty]] of its own (§10.4.2). -/
 inductive Serves (P : Machine.Program) (σ : M.Store) (o : Ref) : Name → AlgId → Prop where
   | ordinary {m g} (h : ordinaryMethod m = some g) (h₁ : m ≠ n%"GetOwnProperty") (h₂ : m ≠ n%"OwnPropertyKeys") : Serves P σ o m g
   | property (h : M.field σ o n%"GetOwnProperty" = .absent) : Serves P σ o n%"GetOwnProperty" n%"ordinary object.[[GetOwnProperty]]"
@@ -57,11 +59,14 @@ inductive Serves (P : Machine.Program) (σ : M.Store) (o : Ref) : Name → AlgId
   | stringProperty (h : IsString P σ o) : Serves P σ o n%"GetOwnProperty" n%"String exotic object.[[GetOwnProperty]]"
   | stringDefine (h : IsString P σ o) : Serves P σ o n%"DefineOwnProperty" n%"String exotic object.[[DefineOwnProperty]]"
   | stringKeys (h : IsString P σ o) : Serves P σ o n%"OwnPropertyKeys" n%"String exotic object.[[OwnPropertyKeys]]"
+  | arrayDefine (hr : ReadsNumbers P) (bits : 64 ≤ M.limits.bigIntBits) (h : M.field σ o n%"GetOwnProperty" = .absent) (h' : M.field σ o n%"DefineOwnProperty" = .alg n%"Array exotic object.[[DefineOwnProperty]]") :
+      Serves P σ o n%"DefineOwnProperty" n%"Array exotic object.[[DefineOwnProperty]]"
 
-/-- An object each of whose essential internal methods is an algorithm that serves as it. -/
-structure IsFaithful (P : Machine.Program) (σ : M.Store) (o : Ref) : Prop where
+/-- An object each of whose essential internal methods is an algorithm that serves as it. `conv` has the keys with the values that it makes other values of before it compares them. -/
+structure IsFaithful (P : Machine.Program) (conv : Key M.toSorts → LanguageValue M.toSorts → Bool) (σ : M.Store) (o : Ref) : Prop where
   object : IsObject σ o
   plain : IsPlain P σ o
+  converts : ∀ k v, Invariants.converts σ o k v.val = true → conv k v = true
   serves : ∀ m ∈ essential.map (·.1), ∃ g, HasMethod σ o m g ∧ Serves P σ o m g
 
 /-- The slots that say so are not changed. -/
@@ -83,11 +88,17 @@ theorem Serves.stays {o : Ref} {m : Name} {g : AlgId} (h : Serves P σ o m g) (h
   | stringProperty h => exact .stringProperty (string h)
   | stringDefine h => exact .stringDefine (string h)
   | stringKeys h => exact .stringKeys (string h)
+  | arrayDefine hr bits h h' => exact .arrayDefine hr bits ((same_method hs ho (by decide)).trans h) ((same_method hs ho (by decide)).trans h')
+
+/-- Which values it makes other values of is not changed either. -/
+theorem same_converts (hs : Stays P σ σ') {o : Ref} (ho : IsObject σ o) (k : Key M.toSorts) (v : Value M) : Invariants.converts σ' o k v = Invariants.converts σ o k v := by
+  unfold Invariants.converts; rw [same_method hs ho (by decide)]
 
 /-- A faithful object stays one, whatever runs. -/
-theorem IsFaithful.stays {o : Ref} (h : IsFaithful P σ o) (hs : Stays P σ σ') : IsFaithful P σ' o where
+theorem IsFaithful.stays {o : Ref} (h : IsFaithful P conv σ o) (hs : Stays P σ σ') : IsFaithful P conv σ' o where
   object := hs.object h.object
   plain := hs.plain h.object h.plain
+  converts k v hc := h.converts k v ((same_converts hs h.object k v.val).symm.trans hc)
   serves m hm := (h.serves m hm).imp fun _ ⟨h₁, h₂⟩ => ⟨by unfold HasMethod; rw [same_method hs h.object hm]; exact h₁, h₂.stays h.object hs⟩
 
 /-- What [[GetPrototypeOf]] returns, and [[SetPrototypeOf]] gets: an object, or `none` for *null*. -/
@@ -123,7 +134,7 @@ theorem described_near {p p' : Property M.toSorts} (h : Near p p') (hf : isFixed
     exact ⟨⟨rfl, rfl, nofun⟩, ⟨rfl, rfl, nofun⟩⟩
 
 /-- What is so of a faithful object in the stores of a run. -/
-noncomputable def truth (P : Machine.Program) (o : Ref) : Truth { σ : M.Store // IsFaithful P σ o ∧ (M.propKeys σ o).Nodup } (Key M.toSorts) (LanguageValue M.toSorts) where
+noncomputable def truth (P : Machine.Program) (conv : Key M.toSorts → LanguageValue M.toSorts → Bool) (o : Ref) : Truth { σ : M.Store // IsFaithful P conv σ o ∧ (M.propKeys σ o).Nodup } (Key M.toSorts) (LanguageValue M.toSorts) where
   later σ σ' := Stays P σ.1 σ'.1
   trans := .trans
   closed σ := IsClosed σ.1 o
@@ -176,8 +187,8 @@ def toldOf (σ : M.Store) (c : Ref) : Option (Described (LanguageValue M.toSorts
       | _, _ => none
   | _, _ => none
 
-/-- A call of an essential internal method of the object `o` that returned normally, as an observation of the object (`Ecma.Invariants.Observation`): which method, with what, and what it returned. `σ` is the store
-in which the call began, and `σ'` that in which it ended. -/
+/-- A call of an essential internal method of the object `o` that returned normally, as an observation of the object (`Ecma.Invariants.Observation`): which method, with what, and what it returned. `σ`
+is the store in which the call began, and `σ'` that in which it ended. -/
 inductive Observes (o : Ref) (σ σ' : M.Store) : (m : Name) → (args : List (Value M)) → (v : Value M) → Observation (Key M.toSorts) (LanguageValue M.toSorts) → Prop where
   | getPrototypeOf {v} : Observes o σ σ' n%"GetPrototypeOf" [] v (.getPrototypeOf (prototypeOf v))
   | setPrototypeOf {w r} : Observes o σ σ' n%"SetPrototypeOf" [w] (.bool r) (.setPrototypeOf (prototypeOf w) r)
@@ -245,11 +256,19 @@ theorem all_flags {d : Ref} {f : Name} {q : Bool → Bool} (h : ∀ b, M.field �
   | none => rfl
   | some b => exact h b (givenFlag_ok hg)
 
-/-- A descriptor that asks for nothing else of a property that is fixed says the same as the property. -/
-theorem obeys_allows {d : Ref} {p : Property M.toSorts} (h : Obeys σ d p) (hf : isFixed p = true) : Allows (fun _ => false) (askedFor σ d) (described p) := by
+/-- A descriptor that asks for nothing else of a property that is fixed says the same as the property, but for a value that the object makes another one of. -/
+theorem permits_allows {free : Prop} {conv : LanguageValue M.toSorts → Bool} {d : Ref} {p : Property M.toSorts} (h : Permits σ d free p) (hf : isFixed p = true)
+    (hc : ∀ v, M.field σ d n%"Value" = v.val → free → conv v = true) : Allows conv (askedFor σ d) (described p) := by
   have off' {f : Name} (ha : ¬Has σ d f) : (given σ d f).isNone = true := by rw [given_none (Classical.not_not.1 ha)]; rfl
   have offFlag {f : Name} (ha : ¬Has σ d f) : (givenFlag σ d f).isNone = true := by unfold givenFlag; rw [Classical.not_not.1 ha]; rfl
-  have whole (w : Option (LanguageValue M.toSorts)) : w.filter (fun _ => !false) = w := by cases w <;> rfl
+  have some_ {w : Option (LanguageValue M.toSorts)} {q : LanguageValue M.toSorts → Bool} (hw : w.all q = true) : (w.filter fun v => !conv v).all q = true := by
+    cases w with
+    | none => rfl
+    | some v => show ((if (!conv v) = true then some v else none : Option _).all q) = true; split <;> first | exact hw | rfl
+  have configurable (h : M.field σ d n%"Configurable" ≠ .bool true) : (givenFlag σ d n%"Configurable").all (· == false) = true := all_flags fun c hc => by
+    cases c with
+    | false => rfl
+    | true => exact absurd hc h
   have flag {f : Name} {b : Bool} (ha : M.field σ d f = .absent ∨ some (M.field σ d f) = some (.bool b)) : (givenFlag σ d f).all (· == b) = true := all_flags fun c hc => by
     rcases ha with ha | ha
     · rw [ha] at hc; cases hc
@@ -258,38 +277,40 @@ theorem obeys_allows {d : Ref} {p : Property M.toSorts} (h : Obeys σ d p) (hf :
     rcases ha with ha | ha
     · exact absurd (hu.symm.trans ha) (value_there u)
     · rw [hu] at ha; exact ha
-  have configurable : (givenFlag σ d n%"Configurable").all (· == false) = true := all_flags fun c hc => by
-    cases c with
-    | false => rfl
-    | true => exact absurd hc h.configurable
   cases p with
   | data v w e f =>
     obtain rfl : f = false := by simpa [isFixed] using hf
     cases w with
     | true => exact trivial
     | false =>
-      obtain ⟨hn, hw⟩ := h.rest
-      obtain ⟨hw, hv⟩ := hw rfl
+      obtain ⟨hcf, he, hn, hw, hv⟩ := h.resolve_left nofun
       have hw : (givenFlag σ d n%"Writable").all (· == false) = true := all_flags fun c hc => by
         cases c with
         | false => rfl
         | true => exact absurd hc hw
+      have hv : ((given σ d n%"Value").filter fun v => !conv v).all (· == v) = true := by
+        rcases hv with hv | hv
+        · cases hg : given σ d n%"Value" with
+          | none => rfl
+          | some u => show ((if (!conv u) = true then some u else none : Option _).all (· == v)) = true; rw [hc u (given_ok hg) hv]; rfl
+        · exact some_ (value hv)
       show Desc.isSame _ _ = true
-      simp only [Desc.isSame, askedFor, whole, Bool.and_eq_true]
-      exact ⟨⟨⟨⟨⟨value hv, hw⟩, off' fun hg => hn (.inl hg)⟩, off' fun hg => hn (.inr hg)⟩, flag h.enumerable⟩, configurable⟩
+      simp only [Desc.isSame, askedFor, Bool.and_eq_true]
+      exact ⟨⟨⟨⟨⟨hv, hw⟩, off' fun hg => hn (.inl hg)⟩, off' fun hg => hn (.inr hg)⟩, flag he⟩, configurable hcf⟩
   | accessor g s e f =>
     obtain rfl : f = false := by simpa [isFixed] using hf
-    obtain ⟨hn, hg, hs⟩ := h.rest
+    obtain ⟨hcf, he, hn, hg, hs⟩ := h.resolve_left nofun
+    have hv : (given σ d n%"Value").filter (fun v => !conv v) = none := by rw [given_none (Classical.not_not.1 fun hg => hn (.inl hg))]; rfl
     show Desc.isSame _ _ = true
-    simp only [Desc.isSame, askedFor, whole, described, Bool.and_eq_true]
-    exact ⟨⟨⟨⟨⟨off' fun hg => hn (.inl hg), offFlag fun hg => hn (.inr hg)⟩, value hg⟩, value hs⟩, flag h.enumerable⟩, configurable⟩
+    simp only [Desc.isSame, askedFor, described, Bool.and_eq_true]
+    exact ⟨⟨⟨⟨⟨by rw [hv]; rfl, offFlag fun hg => hn (.inr hg)⟩, value hg⟩, value hs⟩, flag he⟩, configurable hcf⟩
 
 /-! ## What a call returns is so -/
 
-theorem owned_own {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} {σ : { σ : M.Store // IsFaithful P σ o ∧ (M.propKeys σ o).Nodup }} (hp : own P σ.1 o k = some p) : (truth P o).own σ k = some (described p) := by
+theorem owned_own {o : Ref} {k : Key M.toSorts} {p : Property M.toSorts} {σ : { σ : M.Store // IsFaithful P conv σ o ∧ (M.propKeys σ o).Nodup }} (hp : own P σ.1 o k = some p) : (truth P conv o).own σ k = some (described p) := by
   show (own P σ.1 o k).map described = _; rw [hp]; rfl
 
-theorem own_owned {o : Ref} {k : Key M.toSorts} {d : Described (LanguageValue M.toSorts)} {σ : { σ : M.Store // IsFaithful P σ o ∧ (M.propKeys σ o).Nodup }} (h : (truth P o).own σ k = some d) :
+theorem own_owned {o : Ref} {k : Key M.toSorts} {d : Described (LanguageValue M.toSorts)} {σ : { σ : M.Store // IsFaithful P conv σ o ∧ (M.propKeys σ o).Nodup }} (h : (truth P conv o).own σ k = some d) :
     ∃ p, own P σ.1 o k = some p ∧ d = described p := by
   obtain ⟨p, hp, rfl⟩ := Option.map_eq_some_iff.1 h; exact ⟨p, hp, rfl⟩
 
@@ -305,7 +326,7 @@ theorem same_keys {ks ks' : List (Key M.toSorts)} (h : ks.map Key.val = ks'.map 
   rwa [back, back] at h
 
 /-- What the two [[OwnPropertyKeys]] return: the keys of all own properties, each once. -/
-theorem lists_own {o : Ref} {b e : M.Store} {g : AlgId} {l : Ref} {ks : List (Key M.toSorts)} (hb : IsFaithful P b o) (once : (M.propKeys b o).Nodup) (serves : Serves P b o n%"OwnPropertyKeys" g)
+theorem lists_own {o : Ref} {b e : M.Store} {g : AlgId} {l : Ref} {ks : List (Key M.toSorts)} (hb : IsFaithful P conv b o) (once : (M.propKeys b o).Nodup) (serves : Serves P b o n%"OwnPropertyKeys" g)
     (h : says P g [.obj o] b (normal (.list l)) e) (hl : M.elems e l = ks.map Key.val) : ks.Nodup ∧ ∀ k, k ∈ ks ↔ own P b o k ≠ none := by
   cases serves with
   | ordinary _ _ h => exact absurd rfl h
@@ -334,12 +355,13 @@ theorem tells_own {o : Ref} {b e : M.Store} {g : AlgId} {k : Key M.toSorts} {v :
     rwa [own_ordinary hm]
   | stringProperty hs => exact h _ _ rfl o k rfl hs
 
-/-- What the two [[DefineOwnProperty]] return. -/
-theorem defines_own {o : Ref} {b e : M.Store} {g : AlgId} {k : Key M.toSorts} {d : Ref} (hb : IsFaithful P b o) (serves : Serves P b o n%"DefineOwnProperty" g)
-    (h : says P g [.obj o, k.val, .record d] b (normal (.bool true)) e) : allowed P b o k d := by
+/-- What the three [[DefineOwnProperty]] return. -/
+theorem defines_own {o : Ref} {b e : M.Store} {g : AlgId} {k : Key M.toSorts} {d : Ref} (hb : IsFaithful P conv b o) (serves : Serves P b o n%"DefineOwnProperty" g)
+    (h : says P g [.obj o, k.val, .record d] b (normal (.bool true)) e) : permitted P b o k d := by
   cases serves with
-  | ordinary hm _ _ => cases hm; exact (show defines P [.obj o, k.val, .record d] b (.bool true) e from h _ _ rfl).2 o k d rfl hb.object hb.plain rfl
-  | stringDefine hs => exact ((show definesString P [.obj o, k.val, .record d] b (.bool true) e from h _ _ rfl) o k d rfl hb.object hb.plain hs).2 rfl
+  | ordinary hm _ _ => cases hm; exact ((show defines P [.obj o, k.val, .record d] b (.bool true) e from h _ _ rfl).2 o k d rfl hb.object hb.plain rfl).permitted
+  | stringDefine hs => exact (((show definesString P [.obj o, k.val, .record d] b (.bool true) e from h _ _ rfl) o k d rfl hb.object hb.plain hs).2 rfl).permitted
+  | arrayDefine hr bits hg ha => exact ((show definesArray P [.obj o, k.val, .record d] b (.bool true) e from h _ _ rfl) hr bits o k d rfl hb.object hb.plain hg ha).2 rfl
 
 /-- What the two [[SetPrototypeOf]] return. -/
 theorem sets_own {o : Ref} {b e : M.Store} {g : AlgId} {w : Value M} (serves : Serves P b o n%"SetPrototypeOf" g) (h : says P g [.obj o, w] b (normal (.bool true)) e) (hc : IsClosed b o) :
@@ -357,8 +379,8 @@ theorem sets_own {o : Ref} {b e : M.Store} {g : AlgId} {w : Value M} (serves : S
   | immutable hm => exact ((show keepsPrototype [.obj o, w] b (.bool true) e from h _ _ rfl) o w rfl hm).2 rfl
 
 /-- A call of an internal method of a faithful object that returned normally tells the truth about it, with the stores in which it began and ended. -/
-theorem tells {o : Ref} {b e : { σ : M.Store // IsFaithful P σ o ∧ (M.propKeys σ o).Nodup }} {m : Name} {g : AlgId} {args : List (Value M)} {v : Value M} {obs : Observation (Key M.toSorts) (LanguageValue M.toSorts)}
-    (serves : Serves P b.1 o m g) (h : says P g (.obj o :: args) b.1 (normal v) e.1) (hobs : Observes o b.1 e.1 m args v obs) : (truth P o).Tells .undefined (fun _ _ => false) b e obs := by
+theorem tells {o : Ref} {b e : { σ : M.Store // IsFaithful P conv σ o ∧ (M.propKeys σ o).Nodup }} {m : Name} {g : AlgId} {args : List (Value M)} {v : Value M} {obs : Observation (Key M.toSorts) (LanguageValue M.toSorts)}
+    (serves : Serves P b.1 o m g) (h : says P g (.obj o :: args) b.1 (normal v) e.1) (hobs : Observes o b.1 e.1 m args v obs) : (truth P conv o).Tells .undefined conv b e obs := by
   have hb := b.2.1
   have owns : Owns P b.1 o := hb.plain.owns
   obtain ⟨x, hx⟩ := hb.plain.slot
@@ -422,7 +444,7 @@ theorem tells {o : Ref} {b e : { σ : M.Store // IsFaithful P σ o ∧ (M.propKe
     obtain ⟨h₁, h₂⟩ := defines_own hb serves h
     refine ⟨fun hc hn => h₁ hc (Option.map_eq_none_iff.1 hn), fun p₀ hp₀ hf => ?_⟩
     obtain ⟨p, hp, rfl⟩ := own_owned hp₀
-    exact obeys_allows (h₂ p hp (fixed_described hf)) (fixed_described hf)
+    exact permits_allows (h₂ p hp (fixed_described hf)) (fixed_described hf) fun v hv hc => hb.converts k v (by rw [← hv]; exact hc)
   | @hasProperty k r =>
     cases only serves rfl (by decide)
     intro hr p₀ hp₀
@@ -487,8 +509,8 @@ structure Seen (P : Machine.Program) (at_ : Nat → Config M H) (o : Ref) where
   observation : Observation (Key M.toSorts) (LanguageValue M.toSorts)
   observes : Observes o (at_ (begins + 1)).store (at_ ends).store method args value observation
 
-/-- The history of an object: its calls in the order in which they returned, each with how many of them had returned when it began. A call begins in the step after `begins`, and the one that ended in the
-step before that configuration had returned by then. -/
+/-- The history of an object: its calls in the order in which they returned, each with how many of them had returned when it began. A call begins in the step after `begins`, and the one that ended in
+the step before that configuration had returned by then. -/
 def history {at_ : Nat → Config M H} {o : Ref} (calls : List (Seen P at_ o)) : List (Returned (Key M.toSorts) (LanguageValue M.toSorts)) :=
   calls.map fun c => ⟨(calls.filter fun c' => Nat.ble c'.ends c.begins).length, c.observation⟩
 
@@ -523,10 +545,13 @@ theorem Serves.steps {σ : M.Store} {m : Name} {g : AlgId} {n : Nat} (h : Serves
   | stringKeys _ =>
     obtain rfl : n = 0 := by simpa using hm
     exact ⟨by decide, _, rfl, rfl, rfl⟩
+  | arrayDefine _ _ _ _ =>
+    obtain rfl : n = 2 := by simpa using hm
+    exact ⟨by decide, _, rfl, rfl, rfl⟩
 
-/-- What is known of a call that was seen, by the algorithm that the object's method is: `says`, between two stores in which control changed hands. The first of them has what there was when the call was
-performed. -/
-theorem Setting.seen_says (hr : IsRun P H at_ last) (h₀ : Sound P H (specs P) nobody c₀ (at_ 0)) (c : Seen P at_ o) (hj : c.ends ≤ last) (ho : IsFaithful P (at_ c.begins).store o) :
+/-- What is known of a call that was seen, by the algorithm that the object's method is: `says`, between two stores in which control changed hands. The first of them has what there was when the call
+was performed. -/
+theorem Setting.seen_says (hr : IsRun P H at_ last) (h₀ : Sound P H (specs P) nobody c₀ (at_ 0)) (c : Seen P at_ o) (hj : c.ends ≤ last) (ho : IsFaithful P conv (at_ c.begins).store o) :
     Grows (at_ c.begins).store (at_ (c.begins + 1)).store ∧ c.begins + 1 < c.ends ∧ Settled P at_ (c.begins + 1) ∧ Settled P at_ c.ends ∧
       ∃ g, Serves P (at_ (c.begins + 1)).store o c.method g ∧ says P g (.obj o :: c.args) (at_ (c.begins + 1)).store (normal c.value) (at_ c.ends).store := by
   have arity := c.observes.arity
@@ -551,13 +576,13 @@ theorem first_begins (c : Seen P at_ o) : ∀ calls : List (Seen P at_ o), c ∈
     · exact ⟨a, .head _, fun c' hc => (List.mem_cons.1 hc).elim (fun e => e ▸ Nat.le_refl _) fun hc => Nat.le_trans h (h₂ c' hc)⟩
     · exact ⟨c₁, .tail _ h₁, fun c' hc => (List.mem_cons.1 hc).elim (fun e => e ▸ Nat.le_of_lt (Nat.lt_of_not_le h)) (h₂ c')⟩
 
-/-- spec 010 FR12 (§6.1.7.3): **the calls of a faithful object keep every rule.** `calls` are any calls of its essential internal methods in a run, in the order in which they returned. The object is a faithful
-one when the first of them begins, and has no key twice then. What runs before, between and during the calls is any program. -/
+/-- spec 010 FR12 (§6.1.7.3): **the calls of a faithful object keep every rule.** `calls` are any calls of its essential internal methods in a run, in the order in which they returned. The object is a
+faithful one when the first of them begins, and has no key twice then. What runs before, between and during the calls is any program. -/
 theorem Setting.history_keeps (hr : IsRun P H at_ last) (h₀ : Sound P H (specs P) nobody c₀ (at_ 0)) (calls : List (Seen P at_ o)) (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last)
-    (first : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsFaithful P (at_ c.begins).store o ∧ (M.propKeys (at_ c.begins).store o).Nodup) :
-    ∀ r ∈ rules .undefined (fun _ _ => false), keeps r (history calls) = true := by
+    (first : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsFaithful P conv (at_ c.begins).store o ∧ (M.propKeys (at_ c.begins).store o).Nodup) :
+    ∀ r ∈ rules .undefined conv, keeps r (history calls) = true := by
   -- the object is a faithful one where each of them begins
-  have all : ∀ c ∈ calls, IsFaithful P (at_ c.begins).store o ∧ (M.propKeys (at_ c.begins).store o).Nodup := by
+  have all : ∀ c ∈ calls, IsFaithful P conv (at_ c.begins).store o ∧ (M.propKeys (at_ c.begins).store o).Nodup := by
     intro c hc
     obtain ⟨c₁, h₁, hmin⟩ := first_begins c calls hc
     obtain ⟨ho, hk⟩ := first c₁ h₁ hmin
@@ -568,15 +593,15 @@ theorem Setting.history_keeps (hr : IsRun P H at_ last) (h₀ : Sound P H (specs
       have hs := (Stays.of_grows hg).trans (s.stays hr hset (m := c.begins) (by omega) (Nat.le_trans (Nat.le_of_lt c.call.before) (hlast c hc)))
       exact ⟨ho.stays hs, hs.keys o hk⟩
   -- the stores in which each of them begins and ends
-  have begins (c : Seen P at_ o) (hc : c ∈ calls) : IsFaithful P (at_ (c.begins + 1)).store o ∧ (M.propKeys (at_ (c.begins + 1)).store o).Nodup := by
+  have begins (c : Seen P at_ o) (hc : c ∈ calls) : IsFaithful P conv (at_ (c.begins + 1)).store o ∧ (M.propKeys (at_ (c.begins + 1)).store o).Nodup := by
     obtain ⟨hg, _⟩ := s.seen_says hr h₀ c (hlast c hc) (all c hc).1
     have hs : Stays P _ _ := .of_grows hg
     exact ⟨(all c hc).1.stays hs, hs.keys o (all c hc).2⟩
-  have ends (c : Seen P at_ o) (hc : c ∈ calls) : IsFaithful P (at_ c.ends).store o ∧ (M.propKeys (at_ c.ends).store o).Nodup := by
+  have ends (c : Seen P at_ o) (hc : c ∈ calls) : IsFaithful P conv (at_ c.ends).store o ∧ (M.propKeys (at_ c.ends).store o).Nodup := by
     obtain ⟨_, hij, h₁, _⟩ := s.seen_says hr h₀ c (hlast c hc) (all c hc).1
     have hs := s.stays hr h₁ (Nat.le_of_lt hij) (hlast c hc)
     exact ⟨(begins c hc).1.stays hs, hs.keys o (begins c hc).2⟩
-  have h := (truth P o).keeps_in_time (undefined := .undefined) (converts := fun _ _ => false) (C := { c // c ∈ calls }) (fun c => c.1.begins) (fun c => c.1.ends) (fun c => ⟨_, begins c.1 c.2⟩)
+  have h := (truth P conv o).keeps_in_time (undefined := .undefined) (converts := conv) (C := { c // c ∈ calls }) (fun c => c.1.begins) (fun c => c.1.ends) (fun c => ⟨_, begins c.1 c.2⟩)
     (fun c => ⟨_, ends c.1 c.2⟩) (fun c => c.1.observation) (cs := calls.attach) (by rw [show calls.attach.map (fun c => c.1.ends) = calls.map (·.ends) from List.attach_map_val ..]; exact order)
     (fun c _ => c.1.call.before) (fun c _ c' _ h => ?_) (fun c _ => ?_) (fun c _ c' _ h => ?_) fun c _ => ?_
   · intro r hr'
@@ -600,12 +625,12 @@ theorem Setting.history_keeps (hr : IsRun P H at_ last) (h₀ : Sound P H (specs
   · obtain ⟨_, _, _, _, g, hg, hsays⟩ := s.seen_says hr h₀ c.1 (hlast _ c.2) (all _ c.2).1
     exact tells (b := ⟨_, begins c.1 c.2⟩) (e := ⟨_, ends c.1 c.2⟩) hg hsays c.1.observes
 
-/-- spec 010 FR12 (§6.1.7.3): **in every run of a program, the calls of a faithful object keep the rules for the essential internal methods.** The run starts with a main algorithm and nothing in the store.
-`calls` are any calls of internal methods of the object that returned normally, in the order in which they returned, and the object is a faithful one when the first of them begins. -/
+/-- spec 010 FR12 (§6.1.7.3): **in every run of a program, the calls of a faithful object keep the rules for the essential internal methods.** The run starts with a main algorithm and nothing in the
+store. `calls` are any calls of internal methods of the object that returned normally, in the order in which they returned, and the object is a faithful one when the first of them begins. -/
 theorem Setting.program_keeps {main : AlgId} {args : List (Value M)} {h : H.State} (hs : start P H main args h = .ok (at_ 0)) (hn : isOnlyNamed main = false) (hr : IsRun P H at_ last) (calls : List (Seen P at_ o))
-    (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last) (first : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsFaithful P (at_ c.begins).store o) :
-    ∀ r ∈ rules .undefined (fun _ _ => false), keeps r (history calls) = true := by
-  have h₀ := Setting.start_sound hs hn
+    (order : (calls.map (·.ends)).Pairwise (· < ·)) (hlast : ∀ c ∈ calls, c.ends ≤ last) (first : ∀ c ∈ calls, (∀ c' ∈ calls, c.begins ≤ c'.begins) → IsFaithful P conv (at_ c.begins).store o) :
+    ∀ r ∈ rules .undefined conv, keeps r (history calls) = true := by
+  have h₀ := s.start_sound hs hn
   refine s.history_keeps hr h₀ calls order hlast fun c hc hmin => ⟨first c hc hmin, ?_⟩
   exact (s.stays hr h₀ (Nat.zero_le _) (Nat.le_trans (Nat.le_of_lt c.call.before) (hlast c hc))).keys o (start_keys hs o)
 
@@ -624,9 +649,9 @@ structure IsOrdinary (σ : M.Store) (o : Ref) : Prop where
   extensible : ∃ b, M.field σ o n%"Extensible" = .bool b
 
 /-- An ordinary object tells the truth, whatever the program reads as a Number. -/
-theorem IsOrdinary.faithful {o : Ref} (h : IsOrdinary σ o) : IsFaithful P σ o := by
+theorem IsOrdinary.faithful {o : Ref} (h : IsOrdinary σ o) : IsFaithful P conv σ o := by
   have hp := h.methods n%"GetOwnProperty" (by decide)
-  refine ⟨h.object, ⟨.inl hp, h.methods _ (by decide), h.extensible, fun k hk => absurd (indexOf_ordinary hp k) hk⟩, fun m hm => ?_⟩
+  refine ⟨h.object, ⟨.inl hp, h.methods _ (by decide), h.extensible, fun k hk => absurd (indexOf_ordinary hp k) hk⟩, fun k v hc => (by unfold Invariants.converts at hc; rw [h.methods n%"DefineOwnProperty" (by decide)] at hc; cases hc), fun m hm => ?_⟩
   have ordinary {m : Name} {g : AlgId} (hm : M.field σ o m = .absent) (hg : ordinaryMethod m = some g) (h₁ : m ≠ n%"GetOwnProperty") (h₂ : m ≠ n%"OwnPropertyKeys") : ∃ g, HasMethod σ o m g ∧ Serves P σ o m g :=
     ⟨g, .inl ⟨hm, hg⟩, .ordinary hg h₁ h₂⟩
   simp only [essential, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hm
@@ -645,9 +670,9 @@ theorem IsOrdinary.faithful {o : Ref} (h : IsOrdinary σ o) : IsFaithful P σ o 
   · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
   · exact ⟨_, .inl ⟨h.methods _ (by decide), rfl⟩, .keys hp⟩
 
-/-- "An object is a String exotic object (or simply, a String object) if its [[GetOwnProperty]], [[DefineOwnProperty]], and [[OwnPropertyKeys]] internal methods use the following implementations, and its
-other essential internal methods use the definitions found in §10.1" (§10.4.3). It has a String of no more code units than there are array indices, and no property in the store where the String has a code
-unit: StringCreate (§10.4.3.4) makes it without one, and its [[DefineOwnProperty]] puts none there. -/
+/-- "An object is a String exotic object (or simply, a String object) if its [[GetOwnProperty]], [[DefineOwnProperty]], and [[OwnPropertyKeys]] internal methods use the following implementations, and
+its other essential internal methods use the definitions found in §10.1" (§10.4.3). It has a String of no more code units than there are array indices, and no property in the store where the String
+has a code unit: StringCreate (§10.4.3.4) makes it without one, and its [[DefineOwnProperty]] puts none there. -/
 structure IsStringObject (σ : M.Store) (o : Ref) : Prop where
   object : IsObject σ o
   methods : ∀ m ∈ [n%"GetPrototypeOf", n%"SetPrototypeOf", n%"IsExtensible", n%"PreventExtensions", n%"HasProperty", n%"Get", n%"Set", n%"Delete"], M.field σ o m = .absent
@@ -658,10 +683,10 @@ structure IsStringObject (σ : M.Store) (o : Ref) : Prop where
   text : ∃ t, M.field σ o n%"StringData" = .str t ∧ M.strLength t ≤ 4294967295 ∧ ∀ (k : M.Str) i, Prim.arrayIndex? k = some i → i < M.strLength t → M.prop σ o (.str k) = none
 
 /-- A String object tells the truth, in a program that reads and writes indices as Numbers. -/
-theorem IsStringObject.faithful (hr : ReadsNumbers P) (hi : ReadsIndices M P) {o : Ref} (h : IsStringObject σ o) : IsFaithful P σ o := by
+theorem IsStringObject.faithful (hr : ReadsNumbers P) (hi : ReadsIndices M P) {o : Ref} (h : IsStringObject σ o) : IsFaithful P conv σ o := by
   obtain ⟨t, ht, hl, free⟩ := h.text
   have string : IsString P σ o := ⟨hr, hi, h.property, t, ht, hl⟩
-  refine ⟨h.object, ⟨.inr string, h.methods _ (by decide), h.extensible, fun k hk => ?_⟩, fun m hm => ?_⟩
+  refine ⟨h.object, ⟨.inr string, h.methods _ (by decide), h.extensible, fun k hk => ?_⟩, fun k v hc => (by unfold Invariants.converts at hc; rw [h.define] at hc; cases hc), fun m hm => ?_⟩
   · rw [indexOf_string h.property ht] at hk
     obtain ⟨s, i, rfl, hs, hlt⟩ := unit_index.1 hk
     exact free s i hs hlt
@@ -680,5 +705,40 @@ theorem IsStringObject.faithful (hr : ReadsNumbers P) (hi : ReadsIndices M P) {o
   · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
   · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
   · exact ⟨_, .inr h.keys, .stringKeys string⟩
+
+/-- "An object is an Array exotic object (or simply, an Array) if its [[DefineOwnProperty]] internal method uses the following implementation, and its other essential internal methods use the
+definitions found in §10.1" (§10.4.2). -/
+structure IsArray (σ : M.Store) (o : Ref) : Prop where
+  object : IsObject σ o
+  methods : ∀ m ∈ [n%"GetPrototypeOf", n%"SetPrototypeOf", n%"IsExtensible", n%"PreventExtensions", n%"GetOwnProperty", n%"HasProperty", n%"Get", n%"Set", n%"Delete", n%"OwnPropertyKeys"],
+    M.field σ o m = .absent
+  define : M.field σ o n%"DefineOwnProperty" = .alg n%"Array exotic object.[[DefineOwnProperty]]"
+  extensible : ∃ b, M.field σ o n%"Extensible" = .bool b
+
+/-- The values of which an array makes another one before it compares it: for `length`, those that are no Numbers, and *-0* (§10.4.2.4, docs/spec-issues/array-length-as-another-value.md). -/
+def lengthAsNumber (k : Key M.toSorts) (v : LanguageValue M.toSorts) : Bool := M.keyIs k lengthKey && !isNumber v.val
+
+/-- An array tells the truth, in a program that reads and writes Numbers as §7.1 says, and in a model with room for 2^32. -/
+theorem IsArray.faithful (hr : ReadsNumbers P) (bits : 64 ≤ M.limits.bigIntBits) {o : Ref} (h : IsArray σ o) : IsFaithful P lengthAsNumber σ o := by
+  have hp := h.methods n%"GetOwnProperty" (by decide)
+  refine ⟨h.object, ⟨.inl hp, h.methods _ (by decide), h.extensible, fun k hk => absurd (indexOf_ordinary hp k) hk⟩, fun k v hc => ?_, fun m hm => ?_⟩
+  · unfold Invariants.converts at hc
+    rw [h.define] at hc
+    simp only [Nat.beq_refl, Bool.true_and] at hc; exact hc
+  have ordinary {m : Name} {g : AlgId} (hm : M.field σ o m = .absent) (hg : ordinaryMethod m = some g) (h₁ : m ≠ n%"GetOwnProperty") (h₂ : m ≠ n%"OwnPropertyKeys") : ∃ g, HasMethod σ o m g ∧ Serves P σ o m g :=
+    ⟨g, .inl ⟨hm, hg⟩, .ordinary hg h₁ h₂⟩
+  simp only [essential, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hm
+  rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
+  · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
+  · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
+  · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
+  · exact ⟨_, .inl ⟨hp, rfl⟩, .property hp⟩
+  · exact ⟨_, .inr h.define, .arrayDefine hr bits hp h.define⟩
+  · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
+  · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
+  · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
+  · exact ordinary (h.methods _ (by decide)) rfl (by decide) (by decide)
+  · exact ⟨_, .inl ⟨h.methods _ (by decide), rfl⟩, .keys hp⟩
 
 end EcmaEngine.Invariants

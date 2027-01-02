@@ -19,7 +19,7 @@ Reflect.defineProperty(array, "length", { value: "3" })
 
 It gives *true*, and `"3"` is not the SameValue as 3. `{ valueOf() { return 3; } }` does the same, and so do `true` for a length of 1, and `null` and *-0* for one of 0. Another number, or *"3"* together with `enumerable: true`, gives *false*. It is this property alone: a frozen `{ length: 3 }` gives *false* for *"3"*.
 
-**What the transcription does.** The steps as they are. `Ecma.Invariants.changesNothingFixed` has the sentence with this exception: of a value that an array's `length` makes a Number of, only the other attributes of _Desc_ have to be the same (`EcmaEngine.InvariantsTest.length_is_converted`).
+**What the transcription does.** The steps as they are. `Ecma.Invariants.changesNothingFixed` has the sentence with this exception: of a value that an array's `length` makes a Number of, only the other attributes of _Desc_ have to be the same (`EcmaEngine.InvariantsTest.length_is_converted`). These are the values that are no Numbers, and *-0*; with this exception arrays keep every rule in every run (`EcmaEngine.ArrayObjectTest.arrays_keep`), and without it they don't.
 
 **What engines do.** All three do what the steps say, for each of these values: Node 26.15.1 (V8 14.6), SpiderMonkey 162.0.2 and JavaScriptCore 331672@main were run on Jan 1 2027 (`tests/profiles/length-given-as-another-value.js`). A Proxy of such an array without a trap says *true* too. One whose trap says *true* throws a *TypeError*, for IsCompatiblePropertyDescriptor (§10.1.6.2) compares the value as it is.
 

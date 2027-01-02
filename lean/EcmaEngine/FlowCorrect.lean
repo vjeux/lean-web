@@ -13,26 +13,6 @@ open Ecma Ecma.Machine EcmaEngine.ShortcutCorrect EcmaEngine.Additions
 
 variable {M : Model} {H : HostOps M} {P : Machine.Program} {S : Specs M} {a : AlgId} {L₀ L L' : Locals M} {σ₀ b b' σ σ₁ σ₂ σ' : M.Store} {pc pc' : Nat}
 
-/-! ## Locals -/
-
-theorem set_beyond {i : Nat} {v : Value M} (h : ¬ i < L.size) : setLocal L i v = L := by
-  unfold setLocal
-  rw [setNth_eq, List.set_eq_of_length_le (by simpa using Nat.le_of_not_lt h)]
-
-theorem local_set {i j : Nat} {v : Value M} (h : i ≠ j) : local? (setLocal L i v) j = local? L j := by
-  by_cases hi : i < L.size
-  · rw [local?_setLocal L i j v hi, ite_eq_right h]
-  · rw [set_beyond hi]
-
-/-- A local that gets a value has it, or there is no such local. -/
-theorem local_set_self {i : Nat} {v : Value M} : local? (setLocal L i v) i = v ∨ local? (setLocal L i v) i = .absent := by
-  by_cases hi : i < L.size
-  · left; rw [local?_setLocal L i i v hi, ite_eq_left rfl]
-  · right
-    rw [set_beyond hi, local?_eq]
-    unfold localAt
-    rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (Nat.le_of_not_lt hi)]; rfl
-
 /-! ## What is known of a local -/
 
 /-- Everything is of the kind that it was. -/
@@ -98,69 +78,14 @@ theorem AllHold.owned {es : List Entry} (h : AllHold es b pc L σ) (hs : Stays P
       intro hb
       exact hs₂ ((hs.kind r (by rw [hb]; exact nofun)).trans hb)
 
-/-! ## Evaluations, read backwards -/
-
-theorem prependTo_ok {v : Value M} {r : Res M (List (Value M))} {vs : List (Value M)} (h : prependTo v r = .ok vs σ') : ∃ ws, r = .ok ws σ' ∧ vs = v :: ws := by
-  cases r with
-  | ok ws _ => cases h; exact ⟨ws, rfl, rfl⟩
-  | fail _ _ => cases h
-
-theorem andThen_ok {rest : M.Store → Res M (List (Value M))} {r : Res M (Value M)} {vs : List (Value M)} (h : andThen rest r = .ok vs σ') :
-    ∃ v σ₁ ws, r = .ok v σ₁ ∧ rest σ₁ = .ok ws σ' ∧ vs = v :: ws := by
-  cases r with
-  | ok v σ₁ => obtain ⟨ws, h₁, h₂⟩ := prependTo_ok h; exact ⟨v, σ₁, ws, rfl, h₁, h₂⟩
-  | fail _ _ => cases h
-
-theorem evalAll_cons_ok {E : Env M} {e : Exp} {es : List Exp} {vs : List (Value M)} (h : evalAll E L (e :: es) σ = .ok vs σ') :
-    ∃ v σ₁ ws, eval E L e σ = .ok v σ₁ ∧ evalAll E L es σ₁ = .ok ws σ' ∧ vs = v :: ws := by
-  unfold evalAll at h; exact andThen_ok h
-
-theorem evalAll_nil_ok {E : Env M} {vs : List (Value M)} (h : evalAll E L [] σ = .ok vs σ') : vs = [] ∧ σ' = σ := by
-  unfold evalAll at h; cases h; exact ⟨rfl, rfl⟩
-
-/-- An argument is a local as it is, or the value of an expression. -/
-theorem evalArgs_cons_ok {E : Env M} {e : Exp} {es : List Exp} {vs : List (Value M)} (h : evalArgs E L (e :: es) σ = .ok vs σ') :
-    ∃ v σ₁ ws, ((∃ i, e = .var i ∧ local? L i = v ∧ σ₁ = σ) ∨ (∀ i, e ≠ .var i) ∧ eval E L e σ = .ok v σ₁) ∧ evalArgs E L es σ₁ = .ok ws σ' ∧ vs = v :: ws := by
-  by_cases he : ∃ i, e = .var i
-  · obtain ⟨i, rfl⟩ := he
-    have h : prependTo (local? L i) (evalArgs E L es σ) = .ok vs σ' := by unfold evalArgs at h; exact h
-    obtain ⟨ws, h₁, h₂⟩ := prependTo_ok h
-    exact ⟨_, σ, ws, .inl ⟨i, rfl, rfl, rfl⟩, h₁, h₂⟩
-  · have h : andThen (evalArgs E L es) (eval E L e σ) = .ok vs σ' := by
-      cases e <;> first
-        | exact absurd ⟨_, rfl⟩ he
-        | (unfold evalArgs at h; exact h)
-    obtain ⟨v, σ₁, ws, h₀, h₁, h₂⟩ := andThen_ok h
-    exact ⟨v, σ₁, ws, .inr ⟨fun i hi => he ⟨i, hi⟩, h₀⟩, h₁, h₂⟩
-
-theorem evalArgs_nil_ok {E : Env M} {vs : List (Value M)} (h : evalArgs E L [] σ = .ok vs σ') : vs = [] ∧ σ' = σ := by
-  unfold evalArgs at h; cases h; exact ⟨rfl, rfl⟩
-
-theorem evalArgs_var_ok {E : Env M} {i : Nat} {es : List Exp} {vs : List (Value M)} (h : evalArgs E L (.var i :: es) σ = .ok vs σ') :
-    ∃ ws, evalArgs E L es σ = .ok ws σ' ∧ vs = local? L i :: ws := by
-  obtain ⟨v, σ₁, ws, h₀, h₁, h₂⟩ := evalArgs_cons_ok h
-  rcases h₀ with ⟨j, e, hv, rfl⟩ | ⟨hn, _⟩
-  · cases e; subst hv; exact ⟨ws, h₁, h₂⟩
-  · exact absurd rfl (hn i)
-
-/-- A literal that has the same value everywhere. -/
-theorem evalArgs_lit_ok {E : Env M} {l : Notation.Lit} {v : Value M} (hl : ∀ σ, Prim.literal E σ l = .ok v) {es : List Exp} {vs : List (Value M)} (h : evalArgs E L (.lit l :: es) σ = .ok vs σ') :
-    ∃ ws, evalArgs E L es σ = .ok ws σ' ∧ vs = v :: ws := by
-  obtain ⟨w, σ₁, ws, h₀, h₁, h₂⟩ := evalArgs_cons_ok h
-  rcases h₀ with ⟨j, e, _⟩ | ⟨_, h₀⟩
-  · cases e
-  · have h₀ : readLiteral (Prim.literal E σ l) σ = .ok w σ₁ := h₀
-    rw [hl] at h₀; cases h₀; exact ⟨ws, h₁, h₂⟩
-
 /-! ## What an instruction that stays in its activation does -/
 
-/-- What a host's answers keep: what the invariants speak of, and what waits. It goes on as no algorithm that is only named. -/
+/-- What a host's answers keep: what the invariants speak of, what waits, and the descriptions that are there. It goes on as no algorithm that is only named. -/
 structure HostKeeps (P : Machine.Program) (H : HostOps M) : Prop where
-  value : ∀ {a args k σ h v σ' h'}, H.op a args k σ h = .value v σ' h' → Stays P σ σ' ∧ Calm σ σ'
-  call : ∀ {a args k σ h b bs σ' h'}, H.op a args k σ h = .call b bs σ' h' → Stays P σ σ' ∧ Calm σ σ' ∧ isOnlyNamed b = false
-  choice : ∀ {a args k σ h answer x v σ' h'}, H.op a args k σ h = .choose answer → answer x = some (v, σ', h') → Stays P σ σ' ∧ Calm σ σ'
-
-theorem HostKeeps.calm (h : HostKeeps P H) : HostIsCalm H := ⟨fun e => (h.value e).2, fun e => (h.call e).2.1, fun e e' => (h.choice e e').2⟩
+  value : ∀ {a args k σ h v σ' h'}, H.op a args k σ h = .value v σ' h' → Stays P σ σ'
+  call : ∀ {a args k σ h b bs σ' h'}, H.op a args k σ h = .call b bs σ' h' → Stays P σ σ' ∧ isOnlyNamed b = false
+  choice : ∀ {a args k σ h answer x v σ' h'}, H.op a args k σ h = .choose answer → answer x = some (v, σ', h') → Stays P σ σ'
+  spares : HostSpares H
 
 theorem okAt_act {es : List Entry} {x : Notation.Action} {args : List Exp} (h : okAt es pc (.act x args) = true) :
     (isGuardedAction x = false ∧ ∀ vs : List (Value M), namesNothingGuarded x vs) ∨
@@ -255,7 +180,7 @@ theorem act_later (ha : Answers M) {es : List Entry} {x : Notation.Action} {args
   have hg := grows_ok (evalArgs_adds ha _ _ _ _) he
   have hs₁ := hs.trans (.of_grows hg)
   have leave (h₁ : isGuardedAction x = false) (h₂ : namesNothingGuarded x vs) : Stays P σ₁ σ' := by
-    have := act_leaves (P := P) (σ := σ₁) (cx := cx) (E := E) h₁ h₂
+    have := act_leaves ha (P := P) (σ := σ₁) (cx := cx) (E := E) h₁ h₂
     rw [h] at this; exact this
   have calm (hne : x ≠ .setResumption) : Kinds σ σ' := by
     have := act_calm (σ := σ₁) (cx := cx) (E := E) (vs := vs) ha hne
@@ -353,8 +278,8 @@ theorem own_later (ha : Answers M) (hh : HostKeeps P H) {es : List Entry} {i : I
     obtain ⟨_, v, vs, σ₁, _, he, h⟩ := h
     obtain ⟨hs₁, hk⟩ := grown (grows_ok (evalArgs_adds ha _ _ _ _) he)
     rcases h with ⟨t, k, h, h', _, _, ho | ⟨answer, x, ho, hx⟩⟩ | ⟨w, e, _, _, hg⟩
-    · exact ⟨hs₁.trans (hh.value ho).1, hk.trans (hh.value ho).1.kind⟩
-    · exact ⟨hs₁.trans (hh.choice ho hx).1, hk.trans (hh.choice ho hx).1.kind⟩
+    · exact ⟨hs₁.trans (hh.value ho), hk.trans (hh.value ho).kind⟩
+    · exact ⟨hs₁.trans (hh.choice ho hx), hk.trans (hh.choice ho hx).kind⟩
     · exact ⟨hs₁.trans (.of_grows hg), hk.trans (.of_grows hg)⟩
   | returnIfAbrupt d e | mustBeNormal d e => obtain ⟨v, w, he, _, _⟩ := h; exact grown (grows_ok (eval_adds ha _ _ _ _) he)
   | jump _ | loop _ => obtain ⟨_, _, rfl⟩ := h; exact ⟨hs, .refl _⟩
@@ -364,53 +289,6 @@ theorem own_later (ha : Answers M) (hh : HostKeeps P H) {es : List Entry} {i : I
   | first x r xs t skip => obtain ⟨_, o, he⟩ := h; exact grown (grows_ok (lookForFirst_adds ha _ _ _ _ _ _ _) he)
   | search what d x xs t => obtain ⟨_, found, v, he, _⟩ := h; exact grown (grows_ok (lookFor_adds ha _ _ _ _ _ _ _) he)
   | assert t => obtain ⟨ht, _, _⟩ := h; exact grown (grows_ok (test_adds ha _ _ _ _) ht)
-  | ret _ | resume _ _ _ | suspend _ _ _ _ | unsupported _ => exact h.elim
-
-/-- It goes on at one of the lines that the check looks at. -/
-theorem own_nexts {i : Instr} (h : Own P H i pc L σ pc' L' σ') : pc' ∈ nexts pc i := by
-  obtain ⟨E, _, h⟩ := h
-  cases i with
-  | eval _ _ | returnIfAbrupt _ _ | mustBeNormal _ _ => obtain ⟨_, _, h⟩ := h; simp only [nexts, List.mem_singleton]; first | exact h.1 | exact h.2.1 | (obtain ⟨_, h, _⟩ := h; exact h)
-  | setField r f e => obtain ⟨_, _, h, _, _⟩ := h; simpa [nexts] using h
-  | setElem l j e => obtain ⟨_, _, _, _, _, _, _, h, _⟩ := h; simpa [nexts] using h
-  | act x args => obtain ⟨_, _, _, _, _, _, h, _⟩ := h; simpa [nexts] using h
-  | call d f args => simpa [nexts] using h.1
-  | jump _ | loop _ => simpa [nexts] using h.1
-  | branch t skip => obtain ⟨_, ⟨_, h⟩ | ⟨_, h⟩⟩ := h <;> simp [nexts, h]
-  | next x r skip => obtain ⟨_, ⟨_, _, _, h, _⟩ | ⟨_, h, _⟩⟩ := h <;> simp [nexts, h]
-  | nextSuch x r t skip => obtain ⟨h | h | h, _⟩ := h <;> simp [nexts, h]
-  | first x r xs t skip => obtain ⟨h | h, _⟩ := h <;> simp [nexts, h]
-  | search what d x xs t => simpa [nexts] using h.1
-  | assert t => simpa [nexts] using h.2.1
-  | ret _ | resume _ _ _ | suspend _ _ _ _ | unsupported _ => exact h.elim
-
-theorem ne_of_not_beq {m n : Nat} (h : (!Nat.beq m n) = true) : m ≠ n := by
-  rintro rfl; rw [Nat.beq_refl] at h; cases h
-
-/-- A local that the check says it leaves alone. -/
-theorem own_alone {i : Instr} {x : Nat} {k : Known} (hl : leavesAlone x k i = true) (h : Own P H i pc L σ pc' L' σ') : local? L' x = local? L x := by
-  obtain ⟨E, _, h⟩ := h
-  cases i with
-  | eval d e => obtain ⟨_, _, _, rfl⟩ := h; exact local_set (ne_of_not_beq hl)
-  | returnIfAbrupt d e | mustBeNormal d e => obtain ⟨_, _, _, _, rfl⟩ := h; exact local_set (ne_of_not_beq hl)
-  | setField r f e => obtain ⟨_, _, _, rfl, _⟩ := h; rfl
-  | setElem l j e => obtain ⟨_, _, _, _, _, _, _, _, rfl⟩ := h; rfl
-  | act y args => obtain ⟨_, _, _, _, _, _, _, rfl⟩ := h; rfl
-  | call d f args =>
-    obtain ⟨_, _, _, _, rfl, _⟩ := h
-    have hl : (!Nat.beq d x && !decide (k = .new)) = true := hl
-    rw [Bool.and_eq_true] at hl
-    exact local_set (ne_of_not_beq hl.1)
-  | jump _ | loop _ => obtain ⟨_, rfl, _⟩ := h; rfl
-  | branch t skip => obtain ⟨rfl, _⟩ := h; rfl
-  | next y r skip =>
-    have hl : (!Nat.beq y x && !Nat.beq r x) = true := hl
-    rw [Bool.and_eq_true] at hl
-    obtain ⟨_, ⟨_, _, _, _, rfl⟩ | ⟨_, _, rfl⟩⟩ := h
-    · rw [local_set (ne_of_not_beq hl.1), local_set (ne_of_not_beq hl.2)]
-    · rfl
-  | assert t => obtain ⟨_, _, rfl⟩ := h; rfl
-  | nextSuch _ _ _ _ | first _ _ _ _ _ | search _ _ _ _ _ => cases hl
   | ret _ | resume _ _ _ | suspend _ _ _ _ | unsupported _ => exact h.elim
 
 /-! ## What an instruction puts into a local -/
@@ -458,12 +336,6 @@ theorem newBuiltinFunction_gives {E : Env M} {vs : List (Value M)} {v : Value M}
       exact not_object_of_new (hs.trans (.of_grows hg)) (alloc_fresh rfl).1
     · cases h
   · cases h
-
-theorem eval_prim_ok {E : Env M} {p : Notation.Prim} {es : List Exp} {v : Value M} (h : eval E L (.prim p es) σ = .ok v σ') : ∃ vs σ₁, evalArgs E L es σ = .ok vs σ₁ ∧ Prim.run p E vs σ₁ = .ok v σ' := by
-  unfold eval at h
-  cases ha : evalArgs E L es σ with
-  | ok vs σ₁ => rw [ha] at h; exact ⟨vs, σ₁, rfl, h⟩
-  | fail _ _ => rw [ha] at h; cases h
 
 /-- What `puts` says of an instruction that is no call. -/
 theorem own_puts (ha : Answers M) {es : List Entry} {i : Instr} {x : Nat} {k : Known} (hp : puts es pc x k i = true) (hal : AllHold es b pc L σ) (hs : Stays P b σ)
@@ -531,8 +403,13 @@ structure Checked (P : Machine.Program) : Prop where
   rules : NamesItsRules P
   /-- Those that the check names have steps, and take their first argument as it is. -/
   named : ∀ g ∈ [n%"MakeBasicObject", n%"ToPropertyDescriptor", n%"CompletePropertyDescriptor", n%"ValidateAndApplyPropertyDescriptor"], ∃ q ps, P.def? g = some (.proc q) ∧ q.params = .required :: ps
+  /-- No algorithm writes to a description that another activation has (`Claims`). -/
+  spares : ∀ g q, P.def? g = some (.proc q) → Invariants.minds q = true
+  tables : tablesSpare P = true
   /-- MakeBasicObject makes no calls and returns no error at a limit. -/
   quick : ¬Throws P n%"MakeBasicObject" ∧ ∀ pc p i, Machine.fetch P n%"MakeBasicObject" pc = some ⟨p, i⟩ → isOwn i = true
+
+theorem Checked.minds (h : Checked P) : Minds P := .of h.ids h.spares h.tables
 
 theorem flowsFrom_at {es : List Entry} {i : Instr} {p : Notation.StepPath} : ∀ {ls : List Line} {n k : Nat}, flowsFrom es n ls = true → ls[k]? = some ⟨p, i⟩ →
     okAt es (n + k) i = true ∧ es.all (keepsEntry es (n + k) i) = true
@@ -547,13 +424,6 @@ theorem flowsFrom_at {es : List Entry} {i : Instr} {p : Notation.StepPath} : ∀
     simp only [Bool.and_eq_true] at hf
     have := flowsFrom_at (n := n + 1) (k := k) hf.2 h
     rwa [show n + 1 + k = n + (k + 1) by omega] at this
-
-theorem fetch_line {q : Proc} {p : Notation.StepPath} {i : Instr} (hq : P.def? a = some (.proc q)) (h : Machine.fetch P a pc = some ⟨p, i⟩) : q.code.toList[pc]? = some ⟨p, i⟩ := by
-  unfold Machine.fetch at h
-  rw [hq] at h
-  have h : item? q.code pc = some ⟨p, i⟩ := h
-  rw [item?_eq] at h
-  rw [Array.getElem?_toList]; exact h
 
 /-- A first parameter that is required has the first argument, as it is. -/
 theorem bind_first {ps : List Notation.ParamMode} {lenient : Bool} {v : Value M} {args ws : List (Value M)} (h : bindArgs lenient (.required :: ps) (v :: args) σ = .ok ws σ') {size : Nat} :
@@ -591,7 +461,7 @@ theorem CanBegin.free {E : Env M} {f : Callee} {vs : List (Value M)} {q : Proc} 
         rw [hf _ (resolve_named ht (fun op table n r n' h₁ h₂ => hc.rules op table n r n' (hE ▸ h₁) h₂) hq)] at hq
         exact hq.symm
       · have hid := hc.ids _ _ hd
-        rw [hid, (hh.call ho).2.2] at hq; exact hq.symm
+        rw [hid, (hh.call ho).2] at hq; exact hq.symm
   refine fit.free _ _ _ ?_ ?_ (h.begins hc.ids) <;> (intro e; rw [e] at hn; exact absurd hn (by decide))
 
 section
@@ -623,7 +493,7 @@ theorem call_owes {es : List Entry} {d : Nat} {f : Callee} {args : List Exp} (ho
       rw [hid] at hn ⊢
       exact resolve_named ht (fun op table n r n' h₁ h₂ => hc.rules op table n r n' (hE ▸ h₁) h₂) hn
     · have hid := hc.ids _ _ hd
-      rw [hid, (hh.call ho).2.2] at hn; cases hn
+      rw [hid, (hh.call ho).2] at hn; cases hn
   subst hf
   by_cases h₁ : q.id = n%"ValidateAndApplyPropertyDescriptor"
   · rw [h₁] at hok hb hbe ⊢
@@ -667,7 +537,7 @@ theorem flows_start {q : Proc} (hq : P.def? a = some (.proc q)) (hf : flows q (e
 omit hp in
 /-- Each instruction keeps it, and sees to what it owes. -/
 theorem flows_step {q : Proc} {p : Notation.StepPath} {i : Instr} (hq : P.def? a = some (.proc q)) (hf : flows q (entriesOf a) = true) (h₁ : S.later b σ) (hal : AllHold (entriesOf a) b pc L σ)
-    (hfe : Machine.fetch P a pc = some ⟨p, i⟩) : Owes P H S i b L σ ∧ ∀ {b' pc' L' σ'}, After P H S i b pc L σ b' pc' L' σ' → S.later b' σ' ∧ AllHold (entriesOf a) b' pc' L' σ' := by
+    (hfe : Machine.fetch P a pc = some ⟨p, i⟩) : Owes P H S i b L σ ∧ ∀ {b' pc' L' σ'}, After P H S a i b pc L σ b' pc' L' σ' → S.later b' σ' ∧ AllHold (entriesOf a) b' pc' L' σ' := by
   have hid := hc.ids _ _ hq
   have hf : ((entriesOf a).all (fun e => !e.covers 0 || isGiven q.id e) && flowsFrom (entriesOf a) 0 q.code.toList) = true := hf
   rw [Bool.and_eq_true] at hf
@@ -713,7 +583,7 @@ theorem flows_step {q : Proc} {p : Notation.StepPath} {i : Instr} (hq : P.def? a
             · exact (hproc (by decide) hf).elim
           · exact own_puts ha hput hal hs (fun d f args e => hcall ⟨d, f, args, e⟩) ho
         · rw [own_alone hlone ho]; exact (hal e he hc₀).kinds hk
-      | @call d f args E vs σ₁ q' L₁ σ₂ v σ' hi hE he hb hn hs' hv =>
+      | @call d f args E vs σ₁ q' L₁ σ₂ v σ' hi hE he hb hn hs' _ hv =>
         subst hi
         obtain ⟨_, hk, _⟩ := call_owes ha hh hc fit hok hal hs hE he hb
         have hk := hk.trans ((fit.later _ _).1 hs').kind

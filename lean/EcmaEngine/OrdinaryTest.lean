@@ -243,14 +243,14 @@ end
 /-! ## What the theorem says of this program -/
 
 /-- The check accepts the main algorithm: it changes the object by its internal methods alone. -/
-theorem main_is_checked : flows main (entriesOf main.id) = true ∧ ((writing ++ keeping).all fun a => Nat.blt (ownerOf 8 a) main.id) = true := by decide +kernel
+theorem main_is_checked : flows main (entriesOf main.id) = true ∧ minds main = true ∧ ((writing ++ keeping).all fun a => Nat.blt (ownerOf 8 a) main.id) = true := by decide +kernel
 
 /-- What the model answers about calendars changes nothing that is there. -/
 theorem answers : Additions.Answers M := by
   intro what args σ v τ h
   exact calendars_add (p := .v8) (answers := fun _ _ _ => none) what args v τ h
 
-theorem setting : Setting M program host := (the_standard answers KernelTest.parser host_keeps).adding host_keeps main_is_checked.1 rfl main_is_checked.2
+theorem setting : Setting M program host := (the_standard answers KernelTest.parser host_keeps).adding host_keeps main_is_checked.1 rfl main_is_checked.2.1 main_is_checked.2.2
 
 /-- Whether an object is an ordinary one (`IsOrdinary`), to be computed. -/
 def isOrdinary (σ : M.Store) (o : Ref) : Bool :=
@@ -281,8 +281,8 @@ def objectOf (cs : Array (Config M host)) (c : Config M host) : Option Ref := (L
     | _ => none
   | _ => none
 
-/-- How many calls a program sees of the object that the first local of its main algorithm has, and the rules that they break, by their places. -/
-def brokenBy (P : Machine.Program) (main : AlgId) : Option (Nat × List Nat) :=
+/-- How many calls a program sees of the object that the first local of its main algorithm has, and the rules that they break, by their places. `conv` has the values of which the object makes other ones. -/
+def brokenBy (P : Machine.Program) (main : AlgId) (conv : Key M.toSorts → LanguageValue M.toSorts → Bool := fun _ _ => false) : Option (Nat × List Nat) :=
   match start P host main [] () with
   | .error _ => none
   | .ok c =>
@@ -290,13 +290,13 @@ def brokenBy (P : Machine.Program) (main : AlgId) : Option (Nat × List Nat) :=
     (objectOf cs c).map fun o =>
       let calls := seenIn P (at' cs c) (cs.size - 1) o
       let h := history calls
-      (calls.length, ((rules (V := LanguageValue M.toSorts) .undefined fun _ _ => false).zipIdx.filter fun r => !keeps r.1 h).map (·.2))
+      (calls.length, ((rules (V := LanguageValue M.toSorts) .undefined conv).zipIdx.filter fun r => !keeps r.1 h).map (·.2))
 
 /-- What is seen of an object in a run of any such program breaks no rule, if the object is a faithful one where each call begins. -/
 theorem seen_keeps {P : Machine.Program} (s : Setting M P host) {main : AlgId} (hn : isOnlyNamed main = false) {c : Config M host} (hs : start P host main [] () = .ok c) {cs : Array (Config M host)}
     (hc : cs = (trail P host 20000 c).toArray) (o : Ref) (order : ((seenIn P (at' cs c) (cs.size - 1) o).map (·.ends)).Pairwise (· < ·)) (ends : ∀ x ∈ seenIn P (at' cs c) (cs.size - 1) o, x.ends ≤ cs.size - 1)
-    (faithful : ∀ x ∈ seenIn P (at' cs c) (cs.size - 1) o, IsFaithful P (at' cs c x.begins).store o) :
-    ∀ r ∈ rules .undefined (fun _ _ => false), keeps r (history (seenIn P (at' cs c) (cs.size - 1) o)) = true := by
+    {conv : Key M.toSorts → LanguageValue M.toSorts → Bool} (faithful : ∀ x ∈ seenIn P (at' cs c) (cs.size - 1) o, IsFaithful P conv (at' cs c x.begins).store o) :
+    ∀ r ∈ rules .undefined conv, keeps r (history (seenIn P (at' cs c) (cs.size - 1) o)) = true := by
   have h0 : at' cs c 0 = c := by
     subst hc
     obtain ⟨rest, hr⟩ := trail_cons (P := P) (H := host) (n := 20000) (c := c)

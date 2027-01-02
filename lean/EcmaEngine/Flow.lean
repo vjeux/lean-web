@@ -4,8 +4,8 @@ import EcmaEngine.Lines
 /-!
 # Which algorithms change objects
 
-`flows` looks at the code of an algorithm: whether it writes [[Extensible]], [[Prototype]] and internal methods only to an object that it has made itself, and performs the operations on properties only
-through OrdinaryDefineOwnProperty and OrdinaryDelete. `EntriesOf` says for the few algorithms that write such slots which local has the new object, from which line to which.
+`flows` looks at the code of an algorithm: whether it writes [[Extensible]], [[Prototype]] and internal methods only to an object that it has made itself, and performs the operations on properties
+only through OrdinaryDefineOwnProperty and OrdinaryDelete. `EntriesOf` says for the few algorithms that write such slots which local has the new object, from which line to which.
 -/
 
 namespace EcmaEngine.Invariants
@@ -114,7 +114,77 @@ def entriesOf (a : AlgId) : List Entry := (find? a [
 /-- The algorithms whose steps are looked at one by one. -/
 def byHand : List AlgId := [n%"OrdinarySetPrototypeOf", n%"OrdinaryDefineOwnProperty", n%"OrdinaryDelete", n%"ValidateAndApplyPropertyDescriptor", n%"CreateIntrinsics"]
 
+/-! ## Descriptions that one activation has alone (§6.2.6) -/
+
+/-- The fields of a Property Descriptor but for [[Value]] (§6.2.6). -/
+def isDescribing (f : Name) : Bool := Nat.beq f n%"Writable" || Nat.beq f n%"Enumerable" || Nat.beq f n%"Configurable" || Nat.beq f n%"Get" || Nat.beq f n%"Set"
+
+/-- The algorithms that write to a description which they have made themselves, with the line from which on they have it alone, and the local that has it. -/
+def claimants : List (AlgId × Nat × Nat) := [(n%"ArraySetLength", 5, 2), (n%"OrdinaryGetOwnProperty", 3, 2), (n%"ToPropertyDescriptor", 3, 1)]
+
+/-- The local with the description that an activation has alone at a line, if it has one. -/
+def claimVar (a : AlgId) (pc : Nat) : Option Nat := match find? a claimants with
+  | some (start, x) => if Nat.ble start pc then some x else none
+  | none => none
+
+/-- Whether an instruction writes to none of these fields, or does so where the activation has the Record alone, or to one that is not there yet. An Evaluation has other names. -/
+def sparesAt (a : AlgId) (pc : Nat) : Instr → Bool
+  | .setField r f _ => !isDescribing f || Nat.beq a n%"CompletePropertyDescriptor" || match r, claimVar a pc with
+    | .var x, some y => Nat.beq x y
+    | _, _ => false
+  | .act .setComponent [_, .lit (.enum f), _] | .act .removeField [_, .lit (.enum f)] => !isDescribing f
+  | .act .setFieldNamed _ | .act .setComponent _ | .act .removeField _ => false
+  | .act .setInternalMethod [_, .lit (.field m), _] => !isDescribing m || Nat.beq m n%"Get" || Nat.beq m n%"Set"
+  | .act .setInternalMethod _ => false
+  | _ => true
+
+/-- Whether the local with a description that is the activation's own keeps it at each line that comes next, and where it gets one, whether that is new. -/
+def claimsAt (a : AlgId) (pc : Nat) (i : Instr) : Bool := (nexts pc i).all fun pc' => match claimVar a pc' with
+  | none => true
+  | some x => match claimVar a pc with
+    | some y => Nat.beq x y && leavesAlone x .record i
+    | none => match i with
+      | .eval d (.prim .newRecord _) | .eval d (.prim .copy _) => Nat.beq d x
+      | _ => false
+
+/-- "If _Desc_ does not have a [[Writable]] field, set _Desc_.[[Writable]] to …": CompletePropertyDescriptor comes to a write only from a condition that says that there is no such field. -/
+def completesAt (ls : List Line) (pc : Nat) (i : Instr) : Bool := (nexts pc i).all fun pc' => match ls[pc']? with
+  | some ⟨_, .setField r f _⟩ => !isDescribing f || match r, i with
+    | .var x, .branch (.not (.hasField (.var y) g)) (_ + 1) => Nat.beq x y && Nat.beq f g && Nat.beq pc' (pc + 1)
+    | _, _ => false
+  | _ => true
+
+/-- A question about each line of an algorithm, and where it stands. -/
+def everyLine (t : Nat → Instr → Bool) : Nat → List Line → Bool
+  | _, [] => true
+  | n, l :: ls => t n l.instr && everyLine t (n + 1) ls
+
+theorem everyLine_at {t : Nat → Instr → Bool} {p : Notation.StepPath} {i : Instr} : ∀ {ls : List Line} {n k : Nat}, everyLine t n ls = true → ls[k]? = some ⟨p, i⟩ → t (n + k) i = true
+  | [], _, _, _, h => by cases h
+  | l :: ls, n, 0, hl, h => by cases h; unfold everyLine at hl; rw [Bool.and_eq_true] at hl; exact hl.1
+  | l :: ls, n, k + 1, hl, h => by
+    unfold everyLine at hl
+    rw [Bool.and_eq_true] at hl
+    have := everyLine_at (n := n + 1) (k := k) hl.2 h
+    rwa [show n + 1 + k = n + (k + 1) by omega] at this
+
+theorem fetch_line {P : Machine.Program} {a : AlgId} {pc : Nat} {q : Proc} {p : Notation.StepPath} {i : Instr} (hq : P.def? a = some (.proc q)) (h : Machine.fetch P a pc = some ⟨p, i⟩) : q.code.toList[pc]? = some ⟨p, i⟩ := by
+  unfold Machine.fetch at h
+  rw [hq] at h
+  have h : item? q.code pc = some ⟨p, i⟩ := h
+  rw [item?_eq] at h
+  rw [Array.getElem?_toList]; exact h
+
+/-- Whether an algorithm does not begin with a write. -/
+def beginsWell (q : Proc) : Bool := match q.code.toList with
+  | ⟨_, .setField _ f _⟩ :: _ => !isDescribing f
+  | _ => true
+
+/-- What is asked of each definition of a program, for the descriptions. -/
+def minds (q : Proc) : Bool := everyLine (sparesAt q.id) 0 q.code.toList && ((find? q.id claimants).isNone || everyLine (claimsAt q.id) 0 q.code.toList) &&
+  (!Nat.beq q.id n%"CompletePropertyDescriptor" || beginsWell q && everyLine (completesAt q.code.toList) 0 q.code.toList)
+
 /-- What is asked of each definition of a program. -/
-def isChecked (a : AlgId) (q : Proc) : Bool := Nat.beq q.id a && (byHand.any (Nat.beq a) || flows q (entriesOf a))
+def isChecked (a : AlgId) (q : Proc) : Bool := Nat.beq q.id a && minds q && (byHand.any (Nat.beq a) || flows q (entriesOf a))
 
 end EcmaEngine.Invariants

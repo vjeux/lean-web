@@ -89,7 +89,7 @@ def mapping : List AlgId := [n%"CreateMappedArgumentsObject", n%"MakeArgGetter",
 def reviving : List AlgId := [n%"ShallowestContainedJSONValue", n%"Contains@otherwise"]
 
 /-- The internal methods of String objects and TypedArrays, and what they ask for. Which Number a key is comes first. -/
-def indexing : List AlgId := [n%"CanonicalNumericIndexString", n%"Number::toString", n%"ToNumber", n%"StringToNumber", n%"ParseText", n%"ToString", n%"ToIntegerOrInfinity", n%"IsCompatiblePropertyDescriptor",
+def indexing : List AlgId := [n%"CanonicalNumericIndexString", n%"Number::toString", n%"ToNumber", n%"ToUint32", n%"StringToNumber", n%"ParseText", n%"ToString", n%"ToIntegerOrInfinity", n%"IsCompatiblePropertyDescriptor",
   n%"StringGetOwnProperty", n%"String exotic object.[[GetOwnProperty]]", n%"String exotic object.[[DefineOwnProperty]]", n%"String exotic object.[[OwnPropertyKeys]]",
   n%"TypedArray.[[PreventExtensions]]", n%"TypedArray.[[GetOwnProperty]]", n%"TypedArray.[[HasProperty]]", n%"TypedArray.[[DefineOwnProperty]]", n%"TypedArray.[[Get]]", n%"TypedArray.[[Set]]",
   n%"TypedArray.[[Delete]]", n%"TypedArray.[[OwnPropertyKeys]]", n%"TypedArrayGetElement", n%"TypedArraySetElement", n%"IsValidIntegerIndex", n%"IsTypedArrayFixedLength", n%"IsFixedLengthArrayBuffer",
