@@ -1,0 +1,353 @@
+page standard  Latn latn ltr  x=0061 y=0062 m=0301 n=0302
+page thaana    Thaa thaa rtl  x=0780 y=0781 m=07A6 n=07A7
+page lao       Laoo lao  ltr  x=0E81 y=0E82 m=0EB4 n=0EC8
+
+# Written by the lane wasm on Jan 2 2027 from the three pages, chapter2.md, gpos.md and features_*.md, before any program ran on it.
+#
+# How I have read what the pages leave open:
+# - Chapter 2 lets a client process all lookups in the order of the font, and also lets it go in stages. The three pages ask for one feature after the other, so here the order of the features decides, and the order of the
+#   font only within one feature. In most examples the font has its lookups the other way round.
+# - Placements add up, so two of them never show which came first. An attachment puts the two points together, whatever was there before (gpos.md: it "can override the effect of preceding lookups"), so that shows it.
+# - From right to left a glyph is drawn from the left end of its advance on, also when a rule has made the advance longer.
+# - How many calls there are (shaping-with-otls/5, shape-glyphs-with-otls/5) can't be seen. What can be seen is the order that they are for. "In the syllable" (…/4) shows nothing here either.
+
+# ccmp first: x becomes c, and the ligature finds no x any more. 100 + 600. In the order of the font it is 250.
+example composition-before-a-ligature
+for standard shaping-with-otls/4-6 features/2,3,9 character-composition-and-decomposition/3
+glyphs x:500 y:600 c:-:100 d:-:250
+rule GSUB own liga ligature x+y>d
+rule GSUB own ccmp single x>c
+text x y
+gives width 700
+
+# What ccmp gives is what the ligature is made of. In the order of the font it is 100 + 600.
+example a-ligature-of-what-composition-gives
+for standard shaping-with-otls/4-6 features/2,3,9 character-composition-and-decomposition/3
+glyphs x:500 y:600 c:-:100 d:-:250
+rule GSUB own liga ligature c+y>d
+rule GSUB own ccmp single x>c
+text x y
+gives width 250
+
+# liga comes before clig. In the order of the font it is 100.
+example standard-ligatures-before-contextual-ones
+for standard shaping-with-otls/4-6 features/2,3,9
+glyphs x:500 y:600 c:-:100 d:-:250
+rule GSUB own clig ligature x+y>c
+rule GSUB own liga ligature x+y>d
+text x y
+gives width 250
+
+# Both lookups of ccmp are through before liga begins: 100 + 150. In the order of the font it is 300.
+example a-whole-feature-before-the-next-one
+for standard shaping-with-otls/4-6 features/2,3
+glyphs x:500 y:600 c:-:100 d:-:300 e:-:150
+rule GSUB own ccmp single x>c
+rule GSUB own liga ligature c+y>d
+rule GSUB own ccmp single y>e
+text x y
+gives width 250
+
+# "Before any other features": also before one that the page does not list and somebody asks for. 100 + 600, and not 250.
+example composition-before-a-feature-that-is-asked-for
+for standard character-composition-and-decomposition/3
+for lao character-composition-and-decomposition/3 features/2,3,6
+glyphs x:500 y:600 c:-:100 d:-:250
+rule GSUB own dlig ligature x+y>d
+rule GSUB own ccmp single x>c
+text x y dlig=1
+gives width 700
+
+# The same for localized forms, which no page lists. I read "any" as it stands. In the order of the font it is 250.
+example composition-before-localized-forms
+for standard character-composition-and-decomposition/3
+for lao character-composition-and-decomposition/3
+glyphs x:500 c:-:100 d:-:250
+rule GSUB own locl single x>d
+rule GSUB own ccmp single x>c
+text x
+gives width 100
+
+# Kerning is applied, without anybody asking for it: 500 - 100 + 600.
+example kerning-is-applied
+for standard features/9
+for thaana features/6,7
+for lao features/6,7
+glyphs x:500 y:600
+rule GPOS own kern pair x y 0 0 -100
+text x y
+gives width 1000
+
+# kern comes before mark, so the mark ends at its point and has lost what kern moved it by. The 30 show that kern did run. In the order of the font the mark is at (400, 600), and the box 0 0 450 650.
+example kerning-before-an-attachment
+for standard shaping-with-otls/4-6 features/2,3,9
+for thaana shape-glyphs-with-otls/4-6 features/2,3,6,7
+for lao shape-glyphs-with-otls/4-6 features/2,3,6,7
+glyphs x:500 m:0:mark
+rule GPOS own mark attach m 0 0 x 300 400
+rule GPOS own kern adjust m 100 200 0
+rule GPOS own kern adjust x 0 0 30
+text x m
+gives width 530 box 0 0 350 450
+
+# The same where mark stands between the two lookups of kern.
+example all-of-kerning-before-an-attachment
+for standard shaping-with-otls/4-6 features/2,3
+for thaana shape-glyphs-with-otls/4-6 features/2,3
+for lao shape-glyphs-with-otls/4-6 features/2,3
+glyphs x:500 m:0:mark
+rule GPOS own kern adjust x 0 0 30
+rule GPOS own mark attach m 0 0 x 300 400
+rule GPOS own kern adjust m 100 200 0
+text x m
+gives width 530 box 0 0 350 450
+
+# mark comes before mkmk, so n ends on m, at (300, 500). In the order of the font it ends on x, at (10, 20), and the box is 0 0 350 450.
+example marks-on-letters-before-marks-on-marks
+for standard shaping-with-otls/4-6 features/2,3,9
+for lao shape-glyphs-with-otls/4-6 features/2,3,6,7
+glyphs x:500 m:0:mark n:0:mark
+rule GPOS own mkmk attach-mark n 0 0 m 0 100
+rule GPOS own mark attach n 0 0 x 10 20
+rule GPOS own mark attach m 0 0 x 300 400
+text x m n
+gives width 500 box 0 0 350 550
+
+# dist comes before mark.
+example distances-before-an-attachment
+for standard features/2,3,9
+glyphs x:500 m:0:mark
+rule GPOS own mark attach m 0 0 x 300 400
+rule GPOS own dist adjust m 100 200 0
+rule GPOS own dist adjust x 0 0 30
+text x m
+gives width 530 box 0 0 350 450
+
+# dist comes before kern. No real font attaches a mark with kern; only so can one see which of the two came first.
+example distances-before-kerning
+for standard features/2,3,9
+glyphs x:500 m:0:mark
+rule GPOS own kern attach m 0 0 x 300 400
+rule GPOS own dist adjust m 100 200 0
+rule GPOS own dist adjust x 0 0 30
+text x m
+gives width 530 box 0 0 350 450
+
+# What the table calls required can't be turned off. Only the page on standard scripts says what the word means; I read the column of the other two tables the same way.
+example attaching-marks-cannot-be-turned-off
+for standard features/6
+for thaana features/7
+for lao features/7
+glyphs x:500 m:0:mark
+rule GPOS own mark attach m 0 0 x 300 400
+text x m mark=0
+gives width 500 box 0 0 350 450
+
+example attaching-marks-to-marks-cannot-be-turned-off
+for standard features/6
+for lao features/7
+glyphs x:500 m:0:mark n:0:mark
+rule GPOS own mark attach m 0 0 x 300 400
+rule GPOS own mkmk attach-mark n 0 0 m 0 100
+text x m n mkmk=0
+gives width 500 box 0 0 350 550
+
+example distances-cannot-be-turned-off
+for standard features/6
+glyphs x:500
+rule GPOS own dist adjust x 0 0 30
+text x dist=0
+gives width 530
+
+# ccmp is required in the table for Lao, and is not in the one for standard scripts.
+example composition-cannot-be-turned-off
+for lao features/7
+glyphs x:500 c:-:100
+rule GSUB own ccmp single x>c
+text x ccmp=0
+gives width 100
+
+# The other side: kern is not required in any of the three tables, so it can be turned off.
+example kerning-can-be-turned-off
+for standard features/6
+for thaana features/7
+for lao features/7
+glyphs x:500 y:600
+rule GPOS own kern pair x y 0 0 -100
+text x y kern=0
+gives width 1100
+
+# A mark without a base gets a dotted circle.
+example a-mark-alone
+for thaana shaping-engine/7 analyze-characters/2 invalid-combining-marks/1,2
+for lao shaping-engine/7 analyze-characters/2 invalid-combining-marks/1,2
+glyphs 25CC:700 m:0:mark
+rule GPOS own mark attach m 0 0 25CC 300 400
+text m
+gives width 700 box 0 0 350 450
+
+# A space is no consonant, so the mark behind it gets a circle, too: 200 + 700. (Unicode lets a space carry a mark; the page knows only consonants.)
+example a-mark-behind-a-space
+for thaana invalid-combining-marks/1,2
+for lao invalid-combining-marks/1,2
+glyphs 0020:200 25CC:700 m:0:mark
+text 0020 m
+gives width 900
+
+# Nor is the vowel AA: 300 + 700.
+example a-mark-behind-a-vowel
+for lao invalid-combining-marks/1,2
+glyphs 0EB2:300 25CC:700 m:0:mark
+text 0EB2 m
+gives width 1000
+
+# A mark on a consonant gets none.
+example a-mark-on-a-consonant
+for thaana shaping-engine/7 analyze-characters/2 invalid-combining-marks/1,12
+for lao shaping-engine/7 analyze-characters/2 invalid-combining-marks/1
+glyphs x:500 25CC:700 m:0:mark
+text x m
+gives width 500
+
+# Without a dotted circle in the font the mark is on the missing glyph, which is 1000 wide. Where on it, the page doesn't say.
+example a-mark-alone-without-a-circle-in-the-font
+for thaana invalid-combining-marks/4
+for lao invalid-combining-marks/4
+glyphs m:0:mark
+text m
+gives width 1000
+
+# The same for a second mark that is invalid: 500 + 1000. In Lao both are of the class ABOVE1.
+example a-second-mark-without-a-circle-in-the-font
+for thaana invalid-combining-marks/4,7
+for lao invalid-combining-marks/4,9
+glyphs x:500 m:0:mark
+text x m m
+gives width 1500
+
+# Two aba filis on one letter: the second is on a circle. From the left: the circle (700) with its mark at (200, 300), then the letter at 700 with its mark at (1000, 400).
+example two-of-the-same-fili
+for thaana shaping-engine/7 analyze-characters/2 invalid-combining-marks/7,12
+glyphs x:500 25CC:700 m:0:mark
+rule GPOS own mark attach m 0 0 x 300 400
+rule GPOS own mark attach m 0 0 25CC 200 300
+text x m m
+gives width 1200 box 0 0 1050 450
+
+# Two different filis: still only one on a letter.
+example two-different-filis
+for thaana shaping-engine/7 analyze-characters/2 invalid-combining-marks/7,12
+glyphs x:500 25CC:700 m:0:mark n:0:mark
+rule GPOS own mark attach m 0 0 x 300 400
+rule GPOS own mark attach n 0 0 25CC 200 300
+text x m n
+gives width 1200 box 0 0 1050 450
+
+# A third one: I read the circle as a base, which has one fili already, so there is a second circle. 500 + 700 + 700.
+example three-filis
+for thaana invalid-combining-marks/7,12
+glyphs x:500 25CC:700 m:0:mark n:0:mark
+text x m n m
+gives width 1900
+
+# Two marks of the class ABOVE1: the second is on a circle, which begins at 500, so its mark is at (700, 300).
+example two-marks-of-above1
+for lao shaping-engine/7 analyze-characters/2 invalid-combining-marks/9,13,14
+glyphs x:500 25CC:700 0EB4:0:mark 0EB5:0:mark
+rule GPOS own mark attach 0EB4 0 0 x 300 400
+rule GPOS own mark attach 0EB5 0 0 25CC 200 300
+text x 0EB4 0EB5
+gives width 1200 box 0 0 750 450
+
+example two-marks-of-above2
+for lao invalid-combining-marks/9,13,14
+glyphs x:500 25CC:700 0EC8:0:mark 0EC9:0:mark
+text x 0EC8 0EC9
+gives width 1200
+
+# BELOW1 has one mark only, so it is there twice.
+example two-marks-of-below1
+for lao invalid-combining-marks/9,13,14
+glyphs x:500 25CC:700 0EBC:0:mark
+text x 0EBC 0EBC
+gives width 1200
+
+example two-marks-of-below2
+for lao invalid-combining-marks/9,13,14
+glyphs x:500 25CC:700 0EB8:0:mark 0EB9:0:mark
+text x 0EB8 0EB9
+gives width 1200
+
+# One mark of each class: nothing is there twice.
+example one-mark-of-each-class
+for lao shaping-engine/7 analyze-characters/2 invalid-combining-marks/13,14
+glyphs x:500 25CC:700 0EBC:0:mark 0EB8:0:mark 0EB4:0:mark 0EC8:0:mark
+text x 0EBC 0EB8 0EB4 0EC8
+gives width 500
+
+# The only check that the page names counts marks of one class. It says nothing of their order, so I read a tone mark in front of a vowel as valid.
+example a-tone-mark-in-front-of-a-vowel
+for lao invalid-combining-marks/13,14
+glyphs x:500 25CC:700 0EB4:0:mark 0EC8:0:mark
+text x 0EC8 0EB4
+gives width 500
+
+# NIGGAHITA is of the class ABOVE1, so it can't be beside another one of it, in either order.
+example niggahita-behind-a-vowel
+for lao invalid-combining-marks/9,13,14,17
+glyphs x:500 25CC:700 0EB4:0:mark 0ECD:0:mark
+text x 0EB4 0ECD
+gives width 1200
+
+example a-vowel-behind-niggahita
+for lao invalid-combining-marks/9,13,14,17
+glyphs x:500 25CC:700 0EB4:0:mark 0ECD:0:mark
+text x 0ECD 0EB4
+gives width 1200
+
+# And it can be beside a tone mark, which is of ABOVE2.
+example niggahita-and-a-tone-mark
+for lao invalid-combining-marks/13,14,17
+glyphs x:500 25CC:700 0EC8:0:mark 0ECD:0:mark
+text x 0ECD 0EC8
+gives width 500
+
+# The NIGGAHITA that is in AM counts, too: with the vowel it makes two of ABOVE1. 500, the circle with NIGGAHITA 700, AA 300.
+# The page doesn't say who takes AM apart here (analyze-characters/5 is for a base without an above mark, and the sentence on tone marks is for a tone mark). I go by the table of classes: "decomposed into two glyphs".
+example am-behind-a-vowel
+for lao invalid-combining-marks/9,13,14,17
+glyphs x:500 25CC:700 0EB2:300 0EB3:350 0EB4:0:mark 0ECD:0:mark
+text x 0EB4 0EB3
+gives width 1500
+
+# AM on a letter without an above mark is left to ccmp, which gets it whole. A rule that makes two glyphs of one can't be written here, so this one makes one glyph of it: 500 + 100.
+# Whoever takes AM apart before ccmp has 500 + 300.
+example am-is-left-to-ccmp
+for lao analyze-characters/5
+glyphs x:500 25CC:700 0EB2:300 0EB3:350 0ECD:0:mark c:-:100
+rule GSUB own ccmp single 0EB3>c
+text x 0EB3
+gives width 600
+
+# A mark below is no above mark, so nothing changes.
+example am-behind-a-mark-below
+for lao analyze-characters/5
+glyphs x:500 25CC:700 0EB2:300 0EB3:350 0EB8:0:mark 0ECD:0:mark c:-:100
+rule GSUB own ccmp single 0EB3>c
+text x 0EB8 0EB3
+gives width 600
+
+# The other side: with a tone mark on the letter ccmp isn't asked. The analysis itself takes AM apart, as the sentences behind this one say: 500 + 300.
+example am-behind-a-tone-mark
+for lao analyze-characters/5
+glyphs x:500 25CC:700 0EB2:300 0EB3:350 0EC8:0:mark 0ECD:0:mark c:-:100
+rule GSUB own ccmp single 0EB3>c
+text x 0EC8 0EB3
+gives width 800
+
+# A font without a rule for AM: by this sentence nobody else takes it apart, so its own glyph stays: 500 + 350. The table of classes says "is decomposed" without a condition, so this is the example of which I am least sure.
+example am-without-a-rule
+for lao analyze-characters/5
+glyphs x:500 25CC:700 0EB2:300 0EB3:350 0ECD:0:mark
+text x 0EB3
+gives width 850
