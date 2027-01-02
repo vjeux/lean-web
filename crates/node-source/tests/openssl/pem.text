@@ -1,0 +1,39 @@
+# What RFC 7468 gives for calls of `pem.cc` where the pinned release gives something else: the number of the line that is printed, the sentence, and the line by that sentence. Errors are the library's, of which the text says nothing.
+# Whoever wrote this had seen what the release answers, and OpenSSL's `pem_lib.c`. Every other line is as the release has it, for there the text says the same or leaves it open: how long a line is, whether the label at the end counts, older labels, and a byte order mark.
+
+# 2: what is between the boundaries is base 64, so a second first line begins another block; and what stands in front of a block is passed over, one without an end too.
+16 | 1 A 3 030405 0 0 (0480006C Expecting: A)
+44 | 1 A 3 030405 0 0 (0480006C Expecting: A)
+# 2: "parsers SHOULD ignore whitespace and other non-base64 characters". A block that nobody has asked for is skipped (PEM_bytes_read_bio(3)).
+43 | 1 A 3 030405 0 0 (0480006C Expecting: A)
+61 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+62 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+65 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+66 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+67 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+68 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+70 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+72 | 1 A 3 000102 1 A 3 000102 0 0 (0480006C Expecting: A)
+190 | 1 A 9 00010229ecaf6a5b9e 0 0 (0480006C Expecting: A)
+# 2: "and MUST handle different newline conventions", and "lines are divided with CRLF, CR, or LF".
+50 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+# 2 and 3: "Empty space can appear between the pre-encapsulation boundary and the base64", `*eolWSP` in figure 1, whose last line has a character or none; and whitespace between the lines.
+75 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+77 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+78 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+79 | 1 A 6 000102030405 0 0 (0480006C Expecting: A)
+80 | 1 A 3 000102 0 0 (0480006C Expecting: A)
+# 2 and 3: labels have no spaces and hyphens one after the other or at either end, and only printable characters of US-ASCII, the colon among them.
+91 | 0 0 (0480006C Expecting: A  B)
+95 | 0 0 (0480006C Expecting: A--B)
+97 | 0 0 (0480006C Expecting:  A)
+99 | 0 0 (0480006C Expecting: A )
+101 | 0 0 (0480006C Expecting: -A)
+103 | 0 0 (0480006C Expecting: A-)
+105 | 0 0 (0480006C Expecting: A\tB)
+107 | 1 A:B 3 000102 0 0 (0480006C Expecting: A:B)
+108 | 0 0 (0480006C Expecting: A)
+109 | 0 0 (0480006C Expecting: é)
+# 2: "Textual encoding begins with a line comprising" the boundary, so one in the middle of a line begins nothing.
+170 | 0 0 (0480006C Expecting: A)
+174 | 0 0 (0480006C Expecting: A)
