@@ -90,6 +90,9 @@ function diffieHellman(r) {
   return crypto.createDiffieHellman(own.getPrime(), own.getGenerator());
 }
 
+// A key of RSA that has both of its forms in the request, as Node wants it.
+const rsaKey = (r) => crypto.createPrivateKey({ key: { kty: "RSA", ...Object.fromEntries(["n", "e", "d", "p", "q", "dp", "dq", "qi"].map((x) => [x, hex(r[x]).toString("base64url")])) }, format: "jwk" });
+
 const OPERATIONS = {
   // Node writes a public value without the zeros in front.
   "pkcs3 public value": (r) => {
@@ -184,12 +187,21 @@ const OPERATIONS = {
       : crypto.scryptSync(password, salt, r["key length"], { N: r.iterations, r: r["block size"], p: r.parallelism });
     return through(cipherName({ cipher: r.cipher ?? "aes" }, key, "cbc"), key, hex(r.iv), { ...r, padded: true });
   },
-  // Of a key that has both of its forms in the request, as Node wants it.
   "rsa pkcs1 sign": (r) => {
     if (r.p === undefined || r.n === undefined) return null;
-    const key = crypto.createPrivateKey({ key: { kty: "RSA", ...Object.fromEntries(["n", "e", "d", "p", "q", "dp", "dq", "qi"].map((x) => [x, hex(r[x]).toString("base64url")])) }, format: "jwk" });
     const name = { "RIPEMD-160": "ripemd160", "MD5-SHA-1": "md5-sha1" }[r.hash] ?? hashOf(r.hash);
-    return out("signature", crypto.sign(name, hex(r.message), { key, padding: crypto.constants.RSA_PKCS1_PADDING }));
+    return out("signature", crypto.sign(name, hex(r.message), { key: rsaKey(r), padding: crypto.constants.RSA_PKCS1_PADDING }));
+  },
+  // Node has one hash function for the label and for the mask.
+  "rsa oaep decrypt": (r) => {
+    if (r.p === undefined || r.n === undefined || r.mgf !== "MGF1" || r["mgf hash"] !== r.hash) return null;
+    return out("message", crypto.privateDecrypt({ key: rsaKey(r), padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: hashOf(r.hash), oaepLabel: hex(r.label) }, hex(r.ciphertext)));
+  },
+  // A ciphertext that is shorter than the modulus is taken too, whether somebody asks for that or not.
+  "rsa pkcs1 decrypt implicitly": (r) => {
+    if (r.pkcs8 === undefined && r.p === undefined) return null;
+    const key = r.pkcs8 === undefined ? rsaKey(r) : crypto.createPrivateKey({ key: hex(r.pkcs8), format: "der", type: "pkcs8" });
+    return out("message", crypto.privateDecrypt({ key, padding: crypto.constants.RSA_PKCS1_PADDING }, hex(r.ciphertext)));
   },
   hmac: (r) => (r.bits === undefined ? out("mac", crypto.createHmac(hashOf(r.hash), hex(r.key)).update(hex(r.text)).digest()) : null),
 };
