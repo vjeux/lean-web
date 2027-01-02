@@ -7,6 +7,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt::Write as _;
+use std::process::Stdio;
 use std::sync::Mutex;
 
 use anyhow::{Context as _, Result, ensure};
@@ -378,7 +379,8 @@ fn git(repo: &Repo, args: &[&str]) -> Result<String> {
 const HANDED: &str = "ready/";
 
 /// The branches of the lanes that write texts and that main does not have: `state/<lane>` and `state/<lane>-<more>`, and where a lane has no such branch at all, the one
-/// with the newest commit that names it. And what a lane has handed over and nobody has landed yet: each `ready/<what>` whose newest commit names the lane, but for one that another of these has in it.
+/// with the newest commit that names it. And what a lane has handed over and nobody has landed yet: each `ready/<what>` whose newest commit names the lane, but for one that another of these has in it. A branch that comes from no commit of main's is something else that a lane keeps there,
+/// such as the programs that it helps itself with (`state/parser-tools`): nobody can say what it has changed.
 fn branches(repo: &Repo, lanes: &Lanes, refs: &str) -> Result<Vec<Ref>> {
     const FORMAT: &str = "--format=%(objectname) %(committerdate:unix) %(refname) %(contents:trailers:key=Lane,valueonly,separator=%x2C)";
     let list = git(repo, &["for-each-ref", "--sort=-committerdate", FORMAT, "--no-merged", MAIN, refs])?;
@@ -390,6 +392,9 @@ fn branches(repo: &Repo, lanes: &Lanes, refs: &str) -> Result<Vec<Ref>> {
         let name = name.strip_prefix(refs).unwrap_or(name).to_string();
         all.push((Ref { lane: String::new(), name, commit, time: time.parse()? }, lane));
     }
+    let is_ours = |own: &Ref| {
+        repo::run(repo.command("git").args(["merge-base", MAIN, &own.commit]).stdout(Stdio::null()))
+    };
     let mut found = Vec::new();
     for (lane, _) in lanes.writing() {
         let state = format!("state/{lane}");
@@ -421,7 +426,11 @@ fn branches(repo: &Repo, lanes: &Lanes, refs: &str) -> Result<Vec<Ref>> {
                 own.push(one);
             }
         }
-        found.extend(own.into_iter().map(|own| Ref { lane: lane.clone(), ..own.clone() }));
+        for own in own {
+            if is_ours(own)? {
+                found.push(Ref { lane: lane.clone(), ..own.clone() });
+            }
+        }
     }
     Ok(found)
 }
@@ -1663,6 +1672,10 @@ mod tests {
         set("hub/state/media-2", &wip);
         set("hub/state/media-c", &state);
         assert_eq!(of("gpu"), [("wip/gpu-types".to_string(), wip.clone())]);
+        // What comes from no commit of main's is none of the project.
+        let tree = scratch.git(&["rev-parse", "HEAD^{tree}"]).trim().to_string();
+        let tools = scratch.git(&["commit-tree", &tree, "-m", "Tools"]).trim().to_string();
+        set("hub/state/media-tools", &tools);
         let mut own = of("media");
         own.sort();
         assert_eq!(

@@ -366,7 +366,7 @@ fn is_here(directory: &Path, pin: &Version) -> Result<bool> {
 
 /// Give another checkout the inputs that its commit pins, as links to the ones that are here. `fetch` brings
 /// it the others, in their own place: the same version can have another hash on another commit, and what is
-/// here must stay as this commit pins it. What lies beside that is given too (`versions::beside`). A link from an earlier commit goes where nothing here is as this one pins it: then it is not here,
+/// here must stay as this commit pins it. What lies beside that is given too (`versions::beside`), and what is a part of what is here is made there first (`make_a_part`). A link from an earlier commit goes where nothing here is as this one pins it: then it is not here,
 /// which whoever reads it can say of it alone, and not here in another way, which is an error of the whole checkout.
 pub fn lend(repo: &Repo, other: &Repo) -> Result<()> {
     let ours = Versions::load(&repo.root)?;
@@ -393,8 +393,23 @@ pub fn lend(repo: &Repo, other: &Repo) -> Result<()> {
             } else {
                 set_aside(&to)?;
             }
-            let places = [from, of_others].into_iter().chain(as_before);
-            let Some(from) = places.into_iter().find(|from| is_pinned(from)) else { continue };
+            let places: Vec<PathBuf> =
+                [from.clone(), of_others.clone()].into_iter().chain(as_before).collect();
+            let from = match places.into_iter().find(|from| is_pinned(from)) {
+                Some(from) => from,
+                None => {
+                    let own = ours.inputs().find(|(own, _)| *own == name);
+                    let own = own.and_then(|(_, input)| input.versions.get(version));
+                    let is_made = own.is_some_and(|own| {
+                        stamp(&from).is_some_and(|hash| hash == own.hash)
+                            && make_a_part(&from, own, pin, &of_others).unwrap_or(false)
+                    });
+                    if !is_made {
+                        continue;
+                    }
+                    of_others
+                }
+            };
             if to.exists() {
                 fs::remove_dir_all(&to).with_context(|| format!("removing {}", to.display()))?;
             }
@@ -404,6 +419,75 @@ pub fn lend(repo: &Repo, other: &Repo) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// Make what a pin means of a tree that has more, where the tree's own pin says that it has all of it from the same place: a pin gets more files under the same version, and then every commit from before means a part of what is here. Whether it is that part is for its hash to say, and what is another one goes.
+/// (On Jan 2 2027 a cycle searched 123 commits for the one that broke a check, and none of the 75 before the last change of ICU's pin could be tried.)
+fn make_a_part(whole: &Path, own: &Version, pin: &Version, place: &Path) -> Result<bool> {
+    static COUNT: AtomicUsize = AtomicUsize::new(0);
+    let is_within = |path: &str, all: &[String]| {
+        all.iter().any(|own| {
+            path == own || path.strip_prefix(own.as_str()).is_some_and(|rest| rest.starts_with('/'))
+        })
+    };
+    let is_same_commit = pin.git.is_none()
+        || pin.git == own.git
+            && pin.commit == own.commit
+            && !pin.paths.is_empty()
+            && (own.paths.is_empty() || pin.paths.iter().all(|path| is_within(path, &own.paths)));
+    let has = |all: &BTreeMap<String, String>, some: &BTreeMap<String, String>| {
+        some.iter().all(|(name, from)| all.get(name) == Some(from))
+    };
+    if pin.by_hand.is_some()
+        || !is_same_commit
+        || !has(&own.files, &pin.files)
+        || !has(&own.archives, &pin.archives)
+    {
+        return Ok(false);
+    }
+    let named: Vec<String> =
+        pin.paths.iter().chain(pin.files.keys()).chain(pin.archives.keys()).cloned().collect();
+    // Others can make the same at this moment: it is there whole or not at all.
+    let external = place.parent().and_then(Path::parent).context("a version's directory has a parent")?;
+    let work =
+        external.join(format!(".making-{}-{}", std::process::id(), COUNT.fetch_add(1, Ordering::Relaxed)));
+    let made = || -> Result<bool> {
+        for name in &named {
+            link_all(&whole.join(name), &work.join(name))?;
+        }
+        if tree_hash(&work)?.0 != pin.hash {
+            return Ok(false);
+        }
+        fs::create_dir_all(place.parent().context("a version's directory has a parent")?)?;
+        // Who comes second finds it there.
+        let _ = fs::rename(&work, place);
+        fs::write(stamp_path(place), format!("{}\n", pin.hash)).context("writing the hash")?;
+        Ok(place.is_dir())
+    };
+    let made = made();
+    let _ = fs::remove_dir_all(&work);
+    made
+}
+
+/// Have a file, or a directory with all that is in it, at another place too: the files are the same ones, and take no room.
+fn link_all(from: &Path, to: &Path) -> Result<()> {
+    let kind = fs::symlink_metadata(from).with_context(|| format!("reading {}", from.display()))?.file_type();
+    if kind.is_dir() {
+        fs::create_dir_all(to)?;
+        for entry in fs::read_dir(from).with_context(|| format!("reading {}", from.display()))? {
+            let entry = entry?;
+            link_all(&entry.path(), &to.join(entry.file_name()))?;
+        }
+        return Ok(());
+    }
+    fs::create_dir_all(to.parent().context("a file is in a directory")?)?;
+    if kind.is_symlink() {
+        return std::os::unix::fs::symlink(fs::read_link(from)?, to)
+            .with_context(|| format!("linking {}", to.display()));
+    }
+    fs::hard_link(from, to)
+        .or_else(|_| fs::copy(from, to).map(|_| ()))
+        .with_context(|| format!("linking {}", to.display()))
 }
 
 /// Whether what is on disk is what the pin says, without the network.
@@ -903,6 +987,7 @@ fn order(version: &str) -> (Vec<u64>, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::repo::Scratch;
 
     /// spec 003 FR7: the newest published version is found in each kind of listing; candidates and
     /// pre-releases are not published versions.
@@ -1443,6 +1528,68 @@ mod tests {
                 .iter()
                 .all(|arg| written.contains(&(*arg).into()))
         );
+    }
+
+    /// spec 004 FR10: a commit from before a pin had all its files finds the part that it means, made of what is here; one that means a file from elsewhere, or one that has changed, finds nothing, and nothing stays of the attempt.
+    #[test]
+    fn what_an_older_commit_pins_is_made_of_what_is_here() {
+        let scratch = Scratch::new("parts");
+        let (ours, theirs) = (Repo { root: scratch.0.path("ours") }, Repo { root: scratch.0.path("theirs") });
+        let whole = ours.path("external/icu/v1");
+        for (path, text) in [
+            ("LICENSE", "a"),
+            ("source/common/one.cpp", "b"),
+            ("source/common/two.cpp", "c"),
+            ("source/commons", "d"),
+        ] {
+            fs::create_dir_all(whole.join(path).parent().unwrap()).unwrap();
+            fs::write(whole.join(path), text).unwrap();
+        }
+        std::os::unix::fs::symlink("one.cpp", whole.join("source/common/link")).unwrap();
+        // What it says of a tree with these of its paths.
+        let hash_of_parts = |paths: &[&str]| {
+            let place = scratch.0.path("part");
+            let _ = fs::remove_dir_all(&place);
+            paths.iter().for_each(|path| link_all(&whole.join(path), &place.join(path)).unwrap());
+            tree_hash(&place).unwrap().0
+        };
+        let pin = |repo: &Repo, commit: &str, paths: &[&str], hash: &str| {
+            let paths: Vec<String> = paths.iter().map(|path| format!("\"{path}\"")).collect();
+            let external = format!(
+                "[icu]\ntitle = \"x\"\nused-by = [\"gen\"]\nlatest = {{ fixed = \"one\" }}\n[icu.versions.v1]\ngit = \"https://example.com/icu\"\ncommit = \"{commit}\"\npaths = [{}]\nhash = \"{hash}\"\nlicense = \"MIT\"\n",
+                paths.join(", ")
+            );
+            fs::create_dir_all(&repo.root).unwrap();
+            fs::write(repo.path("external.toml"), external).unwrap();
+            fs::write(repo.path("versions.toml"), "latest = { icu = \"v1\" }\n").unwrap();
+        };
+        let (new, old) = ("1".repeat(40), "2".repeat(40));
+        let all = ["LICENSE", "source/common", "source/commons"];
+        pin(&ours, &new, &all, &hash_of_parts(&all));
+        fs::write(stamp_path(&whole), hash_of_parts(&all)).unwrap();
+        let before = ["LICENSE", "source/common/one.cpp", "source/common/link"];
+        let hash = hash_of_parts(&before);
+        let others = || fs::read_dir(ours.path("external/.others/icu")).map_or(0, |all| all.count());
+        // From another commit, with another hash, and with a file that is not here.
+        for (commit, paths, hash) in [
+            (&old, &before[..], &hash),
+            (&new, &before, &format!("sha256:{}", "0".repeat(64))),
+            (&new, &["LICENSE", "other"], &hash),
+        ] {
+            pin(&theirs, commit, paths, hash);
+            lend(&ours, &theirs).unwrap();
+            assert!(!theirs.path("external/icu/v1").exists(), "{paths:?}");
+        }
+        assert_eq!(others(), 0);
+        pin(&theirs, &new, &before, &hash);
+        lend(&ours, &theirs).unwrap();
+        let made = theirs.path("external/icu/v1");
+        assert_eq!(
+            (stamp(&made), tree_hash(&made.canonicalize().unwrap()).unwrap().0),
+            (Some(hash.clone()), hash)
+        );
+        assert!(!made.join("source/common/two.cpp").exists() && made.join("source/common/one.cpp").is_file());
+        assert_eq!((others(), tree_hash(&whole).unwrap().0), (1, hash_of_parts(&all)));
     }
 
     /// spec 003 FR7, spec 004 FR10: another checkout gets links to the inputs that its commit pins. When it pins

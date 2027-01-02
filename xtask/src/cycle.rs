@@ -749,9 +749,8 @@ fn blame(repo: &Repo, set: &str, head: &str, probes: &[(String, Probe)]) -> Resu
             .collect::<Result<_>>()?;
         let count = |what: Tried| tried.iter().filter(|t| **t == what).count();
         println!(
-            "tried {} ({} of {newest}): {} good, {} bad, {} cannot be tried, in {:.0} s",
+            "tried {}, number {commit} of the {newest} commits to search: {} good, {} bad, {} cannot be tried, in {:.0} s",
             describe(repo, hash),
-            commit,
             count(Tried::Good),
             count(Tried::Bad),
             count(Tried::Unknown),
@@ -766,8 +765,8 @@ fn blame(repo: &Repo, set: &str, head: &str, probes: &[(String, Probe)]) -> Resu
             "  {}",
             match found {
                 Found::Commit(bad) => format!("BROKEN BY {}", commit(bad)),
-                Found::Between(good, bad) => format!(
-                    "broken after {}, and at the latest by {}; the {} commits between cannot be tried: {LOGS} says why",
+                Found::Between(good, bad, tried) => format!(
+                    "broken after {}, and at the latest by {}; of the {} commits between {tried} were tried, and none could be: {LOGS} says why",
                     commit(good),
                     commit(bad),
                     bad - good - 1

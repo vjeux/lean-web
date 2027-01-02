@@ -134,6 +134,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR10 | `a_program_runs_as_on_another_day` | integration, unit |
 | FR10 | `a_release_runs_every_suite_and_what_was_cut_short` | integration, unit |
 | FR10 | `a_release_runs_what_was_cut_short` | integration, unit |
+| FR10 | `a_row_that_cannot_be_tried_is_passed_over` | integration, unit |
 | FR10 | `a_runner_has_no_memory_before_its_program_begins` | integration, unit |
 | FR10 | `a_share_is_what_was_said` | integration, unit |
 | FR10 | `a_step_gets_processors_for_its_work` | integration, unit |
@@ -193,6 +194,7 @@ The proofs are checked by Lean's kernel; what they are *about* is the semantics,
 | FR10 | `tools_name_what_they_use` | integration, unit |
 | FR10 | `waiting_for_a_processor_does_not_count` | integration, unit |
 | FR10 | `what_a_crate_reads_runs_its_tests` | integration, unit |
+| FR10 | `what_an_older_commit_pins_is_made_of_what_is_here` | integration, unit |
 | FR10 | `what_begins_alike_goes_to_few_runners` | integration, unit |
 | FR10 | `what_fills_up_stands_in_nobodys_way` | integration, unit |
 | FR10 | `what_has_changed_is_tried_by_stock_lean` | integration, unit |
@@ -601,7 +603,7 @@ Where a landing and a cycle share a machine (spec 007 FR3), the landing goes fir
 
 Still to come, each when it is there: the suites on the fastest stack (FR8); test262 with the engines' profiles (FR1); the other engines and the browsers in turn, a different one each cycle; `counterexample-replay`, `replay-determinism`, `effects`, `layers`, `open-points`, `overrides`, `web-apis` and `check-browser`.
 
-What fails is searched for. A check that fails becomes probes, command lines that show one thing that is wrong each: a run for each reason of a suite, a calculation for each operation, a module of `replay`, and otherwise the check itself; at most twelve for a check, and it says how many more there are. The search tries commits of `main` between the last one that passed the check here, or the one that `--good` names, and this one, halving what is left, in a second working tree, where each commit is built once for all probes. It ends for each probe with the first bad commit; or with a range, when the commits in it cannot be tried; or by saying that the good commit fails as well, so no commit broke it, or that the probe passes when it runs again.
+What fails is searched for. A check that fails becomes probes, command lines that show one thing that is wrong each: a run for each reason of a suite, a calculation for each operation, a module of `replay`, and otherwise the check itself; at most twelve for a check, and it says how many more there are. The search tries commits of `main` between the last one that passed the check here, or the one that `--good` names, and this one, halving what is left, in a second working tree, where each commit is built once for all probes. An input that the commit pins in an older form, with fewer files of the same version, is made of what is here where its hash says that it is the same (`what_an_older_commit_pins_is_made_of_what_is_here`): no commit is left out because a pin has grown since. Commits that cannot be tried stand mostly in a row, and the search goes around a row by halves, from both of its ends (`a_row_that_cannot_be_tried_is_passed_over`). It ends for each probe with the first bad commit; or with a range, when none of those that were tried in it could be, with how many that were; or by saying that the good commit fails as well, so no commit broke it, or that the probe passes when it runs again.
 
 `--sub-project <name>` leaves out the other parts' libraries, crates, suites and comparisons.
 

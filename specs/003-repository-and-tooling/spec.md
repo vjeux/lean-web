@@ -499,7 +499,7 @@ Git ignores all of them, and all of them can be deleted: the next command makes 
 | Place | What it has | Who writes it | Who reads it |
 |---|---|---|---|
 | `external/<input>/<version>/` | a version of an input; beside it, `<version>.sha256` with the hash that it had when it came | `fetch` | every command that needs the input |
-| `external/.others/<input>/<hash>/<version>/` | the same for a tree of a version that another one has taken the place of, for commits that still pin it (FR7); nobody removes them | `fetch` | every command at such a commit, and `progress`, which counts all branches |
+| `external/.others/<input>/<hash>/<version>/` | the same for a tree of a version that another one has taken the place of, for commits that still pin it (FR7); also one that is a part of the tree that is here now, made of links to its files; nobody removes them | `fetch`, and whoever gives an older commit its inputs (the cycle's search, a landing's base, `progress`) | every command at such a commit, and `progress`, which counts all branches |
 | `external/node-source/.reached-<number>.json` | which functions of Node's source a program reaches, by a number for the source, the package with clang, what is refused and the modules of `crates/node-source` that find it (spec 021 FR25); the newest twelve | `node-source coverage` | the same |
 | the directories of `Gen/` that `.gitignore` names | generated Lean that is not committed yet (FR8) | `gen` | Lake |
 | `.lake/build/` | built modules and executables: slean's, which run | `build` | `compare-builds`, the suites |

@@ -19,13 +19,16 @@ pub enum Tried {
 pub enum Found {
     /// The first bad commit: the one before it is good.
     Commit(usize),
-    /// Good at the first and bad at the second, and none between them could be tried.
-    Between(usize, usize),
+    /// Good at the first and bad at the second. So many of those between them were tried, from one end to the other, and none could be.
+    Between(usize, usize, usize),
     /// Bad on the commit that was good: what has changed is not in the commits.
     Before,
     /// Good on the newest commit, when it is tried again.
     NotAgain,
 }
+
+/// A stretch between two commits that cannot be tried is long when it is more than one in so many of the commits that are left.
+const LONG: usize = 8;
 
 /// Where the first bad commit of a probe is.
 struct Range {
@@ -56,20 +59,30 @@ impl Range {
         }
     }
 
-    /// The commit that says most: the good end first, then the one nearest to the middle that can be tried.
+    /// The commit that says most: the good end first, and then the middle of what nobody knows. Commits that cannot be tried stand mostly in a row, as all do from before a pin has changed. So what lies between two of them is asked last, and only the middle of a long stretch: each
+    /// try halves a gap at one of the ends, where one by one it took as many builds as there are such commits (75 in a cycle of Jan 2 2027).
     fn next(&self) -> Option<usize> {
         if self.learns(self.good) {
             return Some(self.good);
         }
-        let middle = (self.good + self.bad) / 2;
-        let inside = (self.good + 1..self.bad).filter(|commit| self.learns(*commit));
-        inside.min_by_key(|commit| commit.abs_diff(middle))
+        if self.found.is_some() {
+            return None;
+        }
+        let inside = self.unknown.range(self.good + 1..self.bad).copied();
+        let known: Vec<usize> = std::iter::once(self.good).chain(inside).chain([self.bad]).collect();
+        let gaps = || {
+            known.windows(2).map(|two| (two[1] - two[0], two[0], two[1])).filter(|(length, ..)| *length > 1)
+        };
+        let is_at_an_end = |(_, from, to): &(usize, usize, usize)| *from == self.good || *to == self.bad;
+        let is_long = |(length, ..): &(usize, usize, usize)| length * LONG > self.bad - self.good;
+        let longest = gaps().filter(is_at_an_end).max().or_else(|| gaps().filter(is_long).max());
+        longest.map(|(_, from, to)| (from + to) / 2)
     }
 
     fn found(&self) -> Found {
         self.found.unwrap_or(match self.bad - self.good {
             1 => Found::Commit(self.bad),
-            _ => Found::Between(self.good, self.bad),
+            _ => Found::Between(self.good, self.bad, self.unknown.range(self.good + 1..self.bad).count()),
         })
     }
 }
@@ -180,10 +193,34 @@ mod tests {
     /// the first bad one, the search says between which commits that is.
     #[test]
     fn commits_that_cannot_be_tried_are_said() {
-        assert_eq!(run(&[("ggg?bbb", 0)]).0, [Found::Between(2, 4)]);
-        assert_eq!(run(&[("g?????b", 0)]).0, [Found::Between(0, 6)]);
+        assert_eq!(run(&[("ggg?bbb", 0)]).0, [Found::Between(2, 4, 1)]);
+        assert_eq!(run(&[("g?????b", 0)]).0, [Found::Between(0, 6, 5)]);
         assert_eq!(run(&[("g??gbb?b", 0)]).0, [Found::Commit(4)]);
         // The good commit is one by what was written down, also when it cannot be tried again.
         assert_eq!(run(&[("?gbb", 0)]).0, [Found::Commit(2)]);
+    }
+
+    /// spec 004 FR10: many commits in a row that cannot be tried cost a few builds, and the search finds the ends of the row exactly, wherever it is; a commit that is broken on one side of them is found as ever, and so is one between two that only fail to build.
+    #[test]
+    fn a_row_that_cannot_be_tried_is_passed_over() {
+        let history = |good: usize, unknown: usize, bad: usize| {
+            "g".repeat(good) + &"?".repeat(unknown) + &"b".repeat(bad)
+        };
+        for (good, unknown, bad) in [(1, 75, 48), (20, 75, 29), (60, 40, 24), (100, 3, 21), (1, 122, 1)] {
+            let (found, built) = run(&[(&history(good, unknown, bad), 0)]);
+            let [Found::Between(from, to, tried)] = found[..] else { panic!("{found:?}") };
+            assert_eq!((from, to), (good - 1, good + unknown));
+            assert!(tried >= 2 && built.len() <= 24, "{} builds for {good} {unknown} {bad}", built.len());
+        }
+        for bad in [5, 90, 120] {
+            let mut of: Vec<u8> = (0..124).map(|i| if i < bad { b'g' } else { b'b' }).collect();
+            of[20..80].fill(b'?');
+            assert_eq!(run(&[(std::str::from_utf8(&of).unwrap(), 0)]).0, [Found::Commit(bad)]);
+        }
+        // Two that do not build, and what was broken is between them.
+        let mut of: Vec<u8> = (0..100).map(|i| if i < 50 { b'g' } else { b'b' }).collect();
+        (of[49], of[24]) = (b'?', b'?');
+        let found = run(&[(std::str::from_utf8(&of).unwrap(), 0)]).0;
+        assert_eq!(found, [Found::Between(48, 50, 1)]);
     }
 }
