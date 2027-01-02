@@ -111,6 +111,7 @@ fail: prints ["throws ReferenceError"], and ["a","over"] is right; uncaught: []
   html/close-watcher-destroy/1
 
 fail: prints ["throws ReferenceError"], and ["ab"] is right; uncaught: []
+  html/the-input-element/requirement-2/1
   html/the-input-element/requirement-3/1
   html/the-textarea-element/requirement-4/1
 
@@ -154,6 +155,7 @@ fail: prints ["throws ReferenceError"], and ["beforeinput i insertText/a, textIn
   uievents/fire-key-input-events/2
 
 fail: prints ["throws ReferenceError"], and ["c"] is right; uncaught: []
+  html/the-input-element/requirement-2/2
   html/the-input-element/requirement-3/2
   html/the-textarea-element/requirement-4/2
 
@@ -384,15 +386,87 @@ fail: prints ["throws ReferenceError"], and ["truetrue","true"] is right; uncaug
   uievents/events-composition-input-events/table-2/1
 
 skip: unsupported: get HTMLInputElement.value
+  html/common-input-element-apis/prose-2/1
+  html/common-input-element-apis/prose-3/1
+  html/common-input-element-apis/prose-3/2
+  html/common-input-element-apis/prose-5/1
+  html/common-input-element-apis/prose-5/2
+  html/common-input-element-apis/prose-7/1
   html/dom-textarea/input-setrangetext/1
   html/dom-textarea/input-setrangetext/3
+  html/email-state-(type=email):email-state-(type=email)-2/1
+  html/email-state-(type=email):email-state-(type=email)-2/2
+  html/email-state-(type=email):email-state-(type=email)-2/3
+  html/password-state-(type=password)/prose-2/1
+  html/telephone-state-(type=tel)/prose-3/1
+  html/text-(type=text)-state-and-search-state-(type=search)/prose-3/1
+  html/text-(type=text)-state-and-search-state-(type=search)/prose-3/2
+  html/the-input-element/requirement-4/1
+  html/the-input-element/requirement-4/2
+  html/the-input-element:the-input-element-25/3
+  html/the-input-element:the-input-element-25/5
+  html/url-state-(type=url)/prose-3/1
+
+skip: unsupported: get HTMLTextAreaElement.defaultValue
+  html/dom-textarea-defaultvalue/1
+  html/dom-textarea-defaultvalue/2
+
+skip: unsupported: get HTMLTextAreaElement.textLength
+  html/dom-textarea-textlength/2
+
+skip: unsupported: get HTMLTextAreaElement.type
+  html/dom-textarea-type/1
+  html/dom-textarea-type/2
+
+skip: unsupported: get HTMLTextAreaElement.value
+  html/dom-textarea-value/1
+  html/the-textarea-element/prose-39/2
+  html/the-textarea-element/requirement-2/1
+  html/the-textarea-element/requirement-2/2
+  html/the-textarea-element/requirement-5/1
+  html/the-textarea-element/requirement-5/2
+  html/the-textarea-element/requirement-6/1
+  html/the-textarea-element/requirement-6/2
+
+skip: unsupported: new DataTransfer
+  html/common-input-element-apis/prose-7/2
+  html/common-input-element-apis/prose-8/2
 
 skip: unsupported: set HTMLInputElement.value
+  html/common-input-element-apis/prose-2/2
+  html/common-input-element-apis/prose-4/1
+  html/common-input-element-apis/prose-4/2
+  html/common-input-element-apis/prose-6/1
+  html/common-input-element-apis/prose-6/2
+  html/common-input-element-apis/prose-8/1
+  html/concept-fe-dirty/1
   html/concept-textarea/input-relevant-value/2
+  html/dom-input-value-value/ (6 runs)
   html/dom-textarea/input-setrangetext/2
+  html/email-state-(type=email)/requirement-1/1
+  html/email-state-(type=email)/requirement-1/2
+  html/email-state-(type=email):email-state-(type=email)-2/4
+  html/password-state-(type=password)/prose-2/2
+  html/telephone-state-(type=tel)/prose-3/2
+  html/text-(type=text)-state-and-search-state-(type=search)/prose-4/1
+  html/text-(type=text)-state-and-search-state-(type=search)/prose-4/2
+  html/the-input-element:the-input-element-25/1
+  html/the-input-element:the-input-element-25/2
+  html/the-input-element:the-input-element-25/4
+  html/url-state-(type=url)/prose-3/2
+
+skip: unsupported: set HTMLTextAreaElement.defaultValue
+  html/concept-fe-dirty/2
+  html/the-textarea-element/requirement-15/1
+  html/the-textarea-element/requirement-15/2
 
 skip: unsupported: set HTMLTextAreaElement.value
   html/concept-textarea/input-relevant-value/1
+  html/dom-textarea-textlength/1
+  html/dom-textarea-value/2
+  html/dom-textarea-value/3
+  html/dom-textarea-value/4
+  html/the-textarea-element/prose-39/1
 
 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
   html/dom-textarea/input-select/3

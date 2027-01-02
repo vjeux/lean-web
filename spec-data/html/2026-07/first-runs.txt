@@ -80,3 +80,73 @@
 61b538d7d370fdf1: 3 of 3 passed
   textFieldSelection:concept-textarea/input-relevant-value-2/5 textFieldSelection:concept-textarea/input-relevant-value-2/6
   textFieldSelection:concept-textarea/input-relevant-value-2/7
+
+428482ec4d58b997: 1 of 68 passed
+  the-input-element:the-input-element-25/6
+  dom-input-value-value/1 skip: unsupported: set HTMLInputElement.value
+  dom-input-value-value/2 skip: unsupported: set HTMLInputElement.value
+  dom-input-value-value/3 skip: unsupported: set HTMLInputElement.value
+  dom-input-value-value/4 skip: unsupported: set HTMLInputElement.value
+  dom-input-value-value/5 skip: unsupported: set HTMLInputElement.value
+  dom-input-value-value/6 skip: unsupported: set HTMLInputElement.value
+  common-input-element-apis/prose-2/1 skip: unsupported: get HTMLInputElement.value
+  common-input-element-apis/prose-2/2 skip: unsupported: set HTMLInputElement.value
+  common-input-element-apis/prose-3/1 skip: unsupported: get HTMLInputElement.value
+  common-input-element-apis/prose-3/2 skip: unsupported: get HTMLInputElement.value
+  common-input-element-apis/prose-4/1 skip: unsupported: set HTMLInputElement.value
+  common-input-element-apis/prose-4/2 skip: unsupported: set HTMLInputElement.value
+  common-input-element-apis/prose-5/1 skip: unsupported: get HTMLInputElement.value
+  common-input-element-apis/prose-5/2 skip: unsupported: get HTMLInputElement.value
+  common-input-element-apis/prose-6/1 skip: unsupported: set HTMLInputElement.value
+  common-input-element-apis/prose-6/2 skip: unsupported: set HTMLInputElement.value
+  common-input-element-apis/prose-7/1 skip: unsupported: get HTMLInputElement.value
+  common-input-element-apis/prose-7/2 skip: unsupported: new DataTransfer
+  common-input-element-apis/prose-8/1 skip: unsupported: set HTMLInputElement.value
+  common-input-element-apis/prose-8/2 skip: unsupported: new DataTransfer
+  text-(type=text)-state-and-search-state-(type=search)/prose-3/1 skip: unsupported: get HTMLInputElement.value
+  text-(type=text)-state-and-search-state-(type=search)/prose-3/2 skip: unsupported: get HTMLInputElement.value
+  text-(type=text)-state-and-search-state-(type=search)/prose-4/1 skip: unsupported: set HTMLInputElement.value
+  text-(type=text)-state-and-search-state-(type=search)/prose-4/2 skip: unsupported: set HTMLInputElement.value
+  telephone-state-(type=tel)/prose-3/1 skip: unsupported: get HTMLInputElement.value
+  telephone-state-(type=tel)/prose-3/2 skip: unsupported: set HTMLInputElement.value
+  url-state-(type=url)/prose-3/1 skip: unsupported: get HTMLInputElement.value
+  url-state-(type=url)/prose-3/2 skip: unsupported: set HTMLInputElement.value
+  email-state-(type=email):email-state-(type=email)-2/1 skip: unsupported: get HTMLInputElement.value
+  email-state-(type=email):email-state-(type=email)-2/2 skip: unsupported: get HTMLInputElement.value
+  email-state-(type=email):email-state-(type=email)-2/3 skip: unsupported: get HTMLInputElement.value
+  email-state-(type=email):email-state-(type=email)-2/4 skip: unsupported: set HTMLInputElement.value
+  email-state-(type=email)/requirement-1/1 skip: unsupported: set HTMLInputElement.value
+  email-state-(type=email)/requirement-1/2 skip: unsupported: set HTMLInputElement.value
+  password-state-(type=password)/prose-2/1 skip: unsupported: get HTMLInputElement.value
+  password-state-(type=password)/prose-2/2 skip: unsupported: set HTMLInputElement.value
+  the-input-element:the-input-element-25/1 skip: unsupported: set HTMLInputElement.value
+  the-input-element:the-input-element-25/2 skip: unsupported: set HTMLInputElement.value
+  the-input-element:the-input-element-25/3 skip: unsupported: get HTMLInputElement.value
+  the-input-element:the-input-element-25/4 skip: unsupported: set HTMLInputElement.value
+  the-input-element:the-input-element-25/5 skip: unsupported: get HTMLInputElement.value
+  the-input-element/requirement-2/1 fail: prints ["throws ReferenceError"], and ["ab"] is right; uncaught: []
+  the-input-element/requirement-2/2 fail: prints ["throws ReferenceError"], and ["c"] is right; uncaught: []
+  the-input-element/requirement-4/1 skip: unsupported: get HTMLInputElement.value
+  the-input-element/requirement-4/2 skip: unsupported: get HTMLInputElement.value
+  concept-fe-dirty/1 skip: unsupported: set HTMLInputElement.value
+  concept-fe-dirty/2 skip: unsupported: set HTMLTextAreaElement.defaultValue
+  dom-textarea-value/1 skip: unsupported: get HTMLTextAreaElement.value
+  dom-textarea-value/2 skip: unsupported: set HTMLTextAreaElement.value
+  dom-textarea-value/3 skip: unsupported: set HTMLTextAreaElement.value
+  dom-textarea-value/4 skip: unsupported: set HTMLTextAreaElement.value
+  the-textarea-element/prose-39/1 skip: unsupported: set HTMLTextAreaElement.value
+  the-textarea-element/prose-39/2 skip: unsupported: get HTMLTextAreaElement.value
+  dom-textarea-textlength/1 skip: unsupported: set HTMLTextAreaElement.value
+  dom-textarea-textlength/2 skip: unsupported: get HTMLTextAreaElement.textLength
+  dom-textarea-type/1 skip: unsupported: get HTMLTextAreaElement.type
+  dom-textarea-type/2 skip: unsupported: get HTMLTextAreaElement.type
+  dom-textarea-defaultvalue/1 skip: unsupported: get HTMLTextAreaElement.defaultValue
+  dom-textarea-defaultvalue/2 skip: unsupported: get HTMLTextAreaElement.defaultValue
+  the-textarea-element/requirement-15/1 skip: unsupported: set HTMLTextAreaElement.defaultValue
+  the-textarea-element/requirement-15/2 skip: unsupported: set HTMLTextAreaElement.defaultValue
+  the-textarea-element/requirement-2/1 skip: unsupported: get HTMLTextAreaElement.value
+  the-textarea-element/requirement-2/2 skip: unsupported: get HTMLTextAreaElement.value
+  the-textarea-element/requirement-5/1 skip: unsupported: get HTMLTextAreaElement.value
+  the-textarea-element/requirement-5/2 skip: unsupported: get HTMLTextAreaElement.value
+  the-textarea-element/requirement-6/1 skip: unsupported: get HTMLTextAreaElement.value
+  the-textarea-element/requirement-6/2 skip: unsupported: get HTMLTextAreaElement.value
