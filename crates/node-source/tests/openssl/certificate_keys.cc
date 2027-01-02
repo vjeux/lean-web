@@ -129,6 +129,10 @@ void Keys() {
   snprintf(point, sizeof point, "05%.64s", p256_pub + 2);
   Info(algorithm, point);
   Key("p256-in-no-form");
+  char hybrid[200];
+  snprintf(hybrid, sizeof hybrid, "%s%.128s", p256_pub[129] % 2 == 0 ? "06" : "07", p256_pub + 2);
+  Info(algorithm, hybrid);
+  Key("p256-hybrid");
   char off[200];
   snprintf(off, sizeof off, "%.128s01", p256_pub);
   Info(algorithm, off);

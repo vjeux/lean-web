@@ -1,6 +1,7 @@
 // What the extensions of a certificate say, by RFC 5280, 4.2, X509V3_get_d2i(3), X509_check_ca(3) and X509_check_issued(3); values of any type and algorithms, by ASN1_TYPE_get(3), X509_ALGOR_dup(3) and X.690; and certificates that are
 // read from a BIO and written to one, by d2i_X509(3), PEM_read_bio_PrivateKey(3) and RFC 7468. These calls were written before the Lean.
 #include <openssl/pem.h>
+#include <openssl/rsa.h>
 
 #include "certificates.h"
 
@@ -364,6 +365,41 @@ void Algorithms() {
   X509_ALGOR_free(nullptr);
 }
 
+// The parameters of RSASSA-PSS (RFC 4055, 3.1), into which Node writes by itself: each field stands there only when it isn't the one that holds by itself.
+void Limits() {
+  RSA_PSS_PARAMS* own = RSA_PSS_PARAMS_new();
+  for (int i = 0; i < 4; i++) {
+    if (i == 1) {
+      own->saltLength = ASN1_INTEGER_new();
+      N(ASN1_INTEGER_set_int64(own->saltLength, 32));
+    }
+    if (i == 2) {
+      own->hashAlgorithm = X509_ALGOR_new();
+      N(X509_ALGOR_set0(own->hashAlgorithm, OBJ_nid2obj(NID_sha256), V_ASN1_NULL, nullptr));
+    }
+    if (i == 3) {
+      ASN1_STRING* hash = ASN1_item_pack(own->hashAlgorithm, ASN1_ITEM_rptr(X509_ALGOR), nullptr);
+      own->maskGenAlgorithm = X509_ALGOR_new();
+      N(X509_ALGOR_set0(own->maskGenAlgorithm, OBJ_nid2obj(NID_mgf1), V_ASN1_SEQUENCE, hash));
+    }
+    ASN1_STRING* octets = ASN1_item_pack(own, ASN1_ITEM_rptr(RSA_PSS_PARAMS), nullptr);
+    N(ASN1_STRING_length(octets));
+    Bytes(ASN1_STRING_get0_data(octets), ASN1_STRING_length(octets));
+    ASN1_STRING_free(octets);
+    End();
+  }
+  RSA_PSS_PARAMS_free(own);
+}
+
+// What X509_verify_cert_error_string(3) says of each result, and of what is none.
+void Results() {
+  for (long i = -1; i < 100; i++) {
+    N(i);
+    S(X509_verify_cert_error_string(i));
+    End();
+  }
+}
+
 // The encoding of a name as a row of values (X.690): each is a set (4.1.2.4).
 void Rows() {
   for (const char* digits : {"3000", "300d310b3009060355040613025345", "3006020105020106", "31020500", "30", "3003020105ff"}) {
@@ -469,4 +505,6 @@ void calls() {
   Rows();
   Streams();
   Places();
+  Limits();
+  Results();
 }

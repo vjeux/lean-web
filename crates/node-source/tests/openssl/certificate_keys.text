@@ -30,83 +30,85 @@
 34 | 1 59 1
 36 | p256-in-no-form 1 0 1
 38 | 59 1
-41 | no-point-of-p256 1 0 1
+41 | p256-hybrid 1 0 1
 43 | 91 1
-46 | no-curve 1 0 1
-48 | 81 1
-51 | p384 1 1 1
-52 | EC 384
-53 | 120 1
-54 | 1 120 1
-55 | 1 120 1
-56 | a-curve-that-nobody-knows 1 0 1
-58 | 86 1
-61 | ed25519 1 1 1
-63 | 44 1
-64 | 1 44 1
-65 | 1 44 1
-68 | 46 1
-71 | ed25519-too-short 1 0 1
-73 | 14 1
-76 | ed448 1 1 1
-78 | 69 1
-79 | 1 69 1
-80 | 1 69 1
-81 | x25519 1 1 1
-83 | 44 1
-84 | 1 44 1
-85 | 1 44 1
-86 | x448 1 1 1
-88 | 68 1
-89 | 1 68 1
-90 | 1 68 1
-91 | dsa 1 1 1
-92 | DSA 1024
-93 | 443 1
-94 | 1 443 1
-95 | 1 443 1
-98 | 149 1
-101 | a-key-that-nobody-knows 1 0 1
-103 | 13 1
-106 | 1 1 1 1 1 1 1 1 1
-107 |
-108 | 1
-109 |
-110 | 0
-112 | 0
-114 | 1 1 0
-116 | 1 1 1 1 1 354 3059301306072a8648ce3d020106082a8648ce3d03010703420004ea09238cd87b976ce683121bbff728b62c1a21b2799dad281c7ed52d7bbc65475d3922b7ba8a4b11e977e2e532ec5e323409f2363e98cdc890c0d7180e890560
-117 |-----BEGIN PUBLIC KEY-----
-118 |MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE6gkjjNh7l2zmgxIbv/cotiwaIbJ5
-119 |na0oHH7VLXu8ZUddOSK3uopLEel34uUy7F4yNAnyNj6YzciQwNcYDokFYA==
-120 |-----END PUBLIC KEY-----
-121 | 3053300d06092a864886f70d010101050003420004ea09238cd87b976ce683121bbff728b62c1a21b2799dad281c7ed52d7bbc65475d3922b7ba8a4b11e977e2e532ec5e323409f2363e98cdc890c0d7180e890560
-122 | 1 1 1 1 1 1 1 1 1 1
-123 | 1 1
-124 | rsa-with-sha256 1
-125 | 1
-126 | 0
+46 | no-point-of-p256 1 0 1
+48 | 91 1
+51 | no-curve 1 0 1
+53 | 81 1
+56 | p384 1 1 1
+57 | EC 384
+58 | 120 1
+59 | 1 120 1
+60 | 1 120 1
+61 | a-curve-that-nobody-knows 1 0 1
+63 | 86 1
+66 | ed25519 1 1 1
+68 | 44 1
+69 | 1 44 1
+70 | 1 44 1
+73 | 46 1
+76 | ed25519-too-short 1 0 1
+78 | 14 1
+81 | ed448 1 1 1
+83 | 69 1
+84 | 1 69 1
+85 | 1 69 1
+86 | x25519 1 1 1
+88 | 44 1
+89 | 1 44 1
+90 | 1 44 1
+91 | x448 1 1 1
+93 | 68 1
+94 | 1 68 1
+95 | 1 68 1
+96 | dsa 1 1 1
+97 | DSA 1024
+98 | 443 1
+99 | 1 443 1
+100 | 1 443 1
+103 | 149 1
+106 | a-key-that-nobody-knows 1 0 1
+108 | 13 1
+111 | 1 1 1 1 1 1 1 1 1
+112 |
+113 | 1
+114 |
+115 | 0
+117 | 0
+119 | 1 1 0
+121 | 1 1 1 1 1 354 3059301306072a8648ce3d020106082a8648ce3d03010703420004ea09238cd87b976ce683121bbff728b62c1a21b2799dad281c7ed52d7bbc65475d3922b7ba8a4b11e977e2e532ec5e323409f2363e98cdc890c0d7180e890560
+122 |-----BEGIN PUBLIC KEY-----
+123 |MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE6gkjjNh7l2zmgxIbv/cotiwaIbJ5
+124 |na0oHH7VLXu8ZUddOSK3uopLEel34uUy7F4yNAnyNj6YzciQwNcYDokFYA==
+125 |-----END PUBLIC KEY-----
+126 | 3053300d06092a864886f70d010101050003420004ea09238cd87b976ce683121bbff728b62c1a21b2799dad281c7ed52d7bbc65475d3922b7ba8a4b11e977e2e532ec5e323409f2363e98cdc890c0d7180e890560
+127 | 1 1 1 1 1 1 1 1 1 1
 128 | 1 1
-129 | rsa-with-sha1 1
+129 | rsa-with-sha256 1
 130 | 1
 131 | 0
 133 | 1 1
-134 | rsa-with-another-digest 0
+134 | rsa-with-sha1 1
+135 | 1
 136 | 0
 138 | 1 1
-139 | ecdsa-with-sha256 1
-140 | 1
+139 | rsa-with-another-digest 0
 141 | 0
 143 | 1 1
-144 | ecdsa-for-an-rsa-key 0
+144 | ecdsa-with-sha256 1
+145 | 1
 146 | 0
 148 | 1 1
-149 | ed25519 1
-150 | 1
+149 | ecdsa-for-an-rsa-key 0
 151 | 0
 153 | 1 1
-154 | two-algorithms 0
+154 | ed25519 1
+155 | 1
 156 | 0
 158 | 1 1
-159 | an-algorithm-that-nobody-knows 0
+159 | two-algorithms 0
 161 | 0
+163 | 1 1
+164 | an-algorithm-that-nobody-knows 0
+166 | 0
