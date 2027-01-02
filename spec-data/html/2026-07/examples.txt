@@ -968,3 +968,1035 @@ the-button-element/prose-41
     chromium {"printed":["true"]}
     firefox {"printed":["true"]}
     webkit {"printed":["true"]}
+
+# The values of an `input` that is a date, a month, a week or a time (§4.10.5.1.7 to §4.10.5.1.11).
+date-state-(type=date)/prose-4
+  {"html":"","script":"const e = document.createElement('input'); e.type = 'date'; for (const v of ['2027-01-02', '2024-02-29', '12027-01-02']) { e.value = v; print(e.value); }"}
+    text {"printed":["2027-01-02","2024-02-29","12027-01-02"]}
+    chromium {"printed":["2027-01-02","2024-02-29","12027-01-02"]}
+    firefox {"printed":["2027-01-02","2024-02-29","12027-01-02"]}
+    webkit {"printed":["2027-01-02","2024-02-29","12027-01-02"]}
+  {"html":"","script":"const e = document.createElement('input'); e.type = 'date'; for (const v of ['2023-02-29', '2027-13-01', '2027-1-2', ' 2027-01-02', '0000-01-01', '2027-01-02T00:00', '2027-01-00']) { e.value = v; print(e.value); }"}
+    text {"printed":["","","","","","",""]}
+    chromium {"printed":["","","","","","",""]}
+    firefox {"printed":["","","","","","",""]}
+    webkit {"printed":["","","","","","",""]}
+date-state-(type=date)/prose-5
+  {"html":"<input type=date id=i min=2027-01-01 step=2>","script":"i.value = '2027-01-02'; print(i.validity.stepMismatch); i.value = '2027-01-03'; print(i.validity.stepMismatch);"}
+    text {"printed":["true","false"]}
+    chromium {"printed":["true","false"]}
+    firefox {"printed":["true","false"]}
+    webkit {"printed":["true","false"]}
+  {"html":"<input type=date id=i value=2027-02-28>","script":"i.stepUp(); print(i.value); i.step = '7'; i.stepDown(); print(i.value);"}
+    text {"printed":["2027-03-01","2027-02-28"]}
+    chromium {"printed":["2027-03-01","2027-02-28"]}
+    firefox {"printed":["2027-03-01","2027-02-28"]}
+    webkit {"printed":["2027-03-01","2027-02-28"]}
+date-state-(type=date)/prose-6
+  {"html":"","script":"const e = document.createElement('input'); e.type = 'date'; for (const v of ['1970-01-02', '1969-12-31', '0001-01-01']) { e.value = v; print(e.valueAsNumber); }"}
+    text {"printed":["86400000","-86400000","-62135596800000"]}
+    chromium {"printed":["86400000","-86400000","-62135596800000"]}
+    firefox {"printed":["86400000","-86400000","-62135596800000"]}
+    webkit {"printed":["86400000","-86400000","-62135596800000"]}
+  {"html":"<input type=date id=i value=2027-02-30>","script":"print(i.valueAsNumber);"}
+    text {"printed":["NaN"]}
+    chromium {"printed":["NaN"]}
+    firefox {"printed":["NaN"]}
+    webkit {"printed":["NaN"]}
+date-state-(type=date)/prose-7
+  {"html":"<input type=date id=i>","script":"i.valueAsNumber = 366 * 86400000; print(i.value); i.valueAsNumber = 366 * 86400000 + 5; print(i.value);"}
+    text {"printed":["1971-01-02","1971-01-02"]}
+    chromium {"printed":["1971-01-02","1971-01-02"]}
+    firefox {"printed":["1971-01-02","1971-01-02"]}
+    webkit {"printed":["1971-01-02","1971-01-02"]}
+  {"html":"<input type=date id=i>","script":"i.valueAsNumber = -1; print(i.value); i.valueAsNumber = -62135596800000; print(i.value);"}
+    text {"printed":["1969-12-31","0001-01-01"]}
+    chromium {"printed":["1969-12-31","0001-01-01"]}
+    firefox {"printed":["1969-12-31","0001-01-01"]}
+    webkit {"printed":["1969-12-31","0001-01-01"]}
+date-state-(type=date)/prose-8
+  {"html":"<input type=date id=i value=2027-01-02>","script":"print(i.valueAsDate.toISOString(), i.valueAsDate === i.valueAsDate);"}
+    text {"printed":["2027-01-02T00:00:00.000Z false"]}
+    chromium {"printed":["2027-01-02T00:00:00.000Z false"]}
+    firefox {"printed":["2027-01-02T00:00:00.000Z false"]}
+    webkit {"printed":["2027-01-02T00:00:00.000Z false"]}
+  {"html":"<input type=date id=i>","script":"print(i.valueAsDate);"}
+    text {"printed":["null"]}
+    chromium {"printed":["null"]}
+    firefox {"printed":["null"]}
+    webkit {"printed":["null"]}
+date-state-(type=date)/prose-9
+  {"html":"<input type=date id=i>","script":"i.valueAsDate = new Date(Date.UTC(2027, 0, 2, 23, 59)); print(i.value);"}
+    text {"printed":["2027-01-02"]}
+    chromium {"printed":["2027-01-02"]}
+    firefox {"printed":["2027-01-02"]}
+    webkit {"printed":["2027-01-02"]}
+  {"html":"<input type=date id=i>","script":"i.valueAsDate = new Date(Date.UTC(2027, 0, 3)); print(i.value);"}
+    text {"printed":["2027-01-03"]}
+    chromium {"printed":["2027-01-03"]}
+    firefox {"printed":["2027-01-03"]}
+    webkit {"printed":["2027-01-03"]}
+month-state-(type=month)/prose-4
+  {"html":"<input type=month id=i>","script":"i.value = '2027-12'; print(i.value); i.value = '0001-01'; print(i.value);"}
+    text {"printed":["2027-12","0001-01"]}
+    chromium {"printed":["2027-12","0001-01"]}
+    firefox {"printed":["2027-12","0001-01"]}
+    webkit {"printed":["2027-12","0001-01"]}
+  {"html":"<input type=month id=i>","script":"for (const v of ['2027-13', '2027-1', '2027-00', '2027-01-02']) { i.value = v; print(i.value); }"}
+    text {"printed":["","","",""]}
+    chromium {"printed":["","","",""]}
+    firefox {"printed":["2027-13","2027-1","2027-00","2027-01-02"]}
+    webkit {"printed":["","","",""]}
+month-state-(type=month)/prose-6
+  {"html":"<input type=month id=i>","script":"i.value = '1970-02'; print(i.valueAsNumber); i.value = '1969-12'; print(i.valueAsNumber);"}
+    text {"printed":["1","-1"]}
+    chromium {"printed":["1","-1"]}
+    firefox {"printed":["NaN","NaN"]}
+    webkit {"printed":["1","-1"]}
+  {"html":"<input type=month id=i>","script":"print(i.valueAsNumber);"}
+    text {"printed":["NaN"]}
+    chromium {"printed":["NaN"]}
+    firefox {"printed":["NaN"]}
+    webkit {"printed":["NaN"]}
+month-state-(type=month)/prose-7
+  {"html":"<input type=month id=i>","script":"i.valueAsNumber = 13; print(i.value);"}
+    text {"printed":["1971-02"]}
+    chromium {"printed":["1971-02"]}
+    firefox {"throws":"InvalidStateError"}
+    webkit {"printed":["1971-02"]}
+  {"html":"<input type=month id=i>","script":"i.valueAsNumber = -1; print(i.value);"}
+    text {"printed":["1969-12"]}
+    chromium {"printed":["1969-12"]}
+    firefox {"throws":"InvalidStateError"}
+    webkit {"printed":["1969-12"]}
+month-state-(type=month)/prose-8
+  {"html":"<input type=month id=i value=2027-12>","script":"print(i.valueAsDate.toISOString());"}
+    text {"printed":["2027-12-01T00:00:00.000Z"]}
+    chromium {"printed":["2027-12-01T00:00:00.000Z"]}
+    firefox {"throws":"TypeError"}
+    webkit {"printed":["2027-12-01T00:00:00.000Z"]}
+  {"html":"<input type=month id=i value=2027-13>","script":"print(i.valueAsDate);"}
+    text {"printed":["null"]}
+    chromium {"printed":["null"]}
+    firefox {"printed":["null"]}
+    webkit {"printed":["null"]}
+month-state-(type=month)/prose-9
+  {"html":"<input type=month id=i>","script":"i.valueAsDate = new Date(Date.UTC(2027, 11, 31)); print(i.value);"}
+    text {"printed":["2027-12"]}
+    chromium {"printed":["2027-12"]}
+    firefox {"throws":"InvalidStateError"}
+    webkit {"printed":["2027-12"]}
+  {"html":"<input type=month id=i>","script":"i.valueAsDate = new Date(Date.UTC(2028, 0, 1)); print(i.value);"}
+    text {"printed":["2028-01"]}
+    chromium {"printed":["2028-01"]}
+    firefox {"throws":"InvalidStateError"}
+    webkit {"printed":["2028-01"]}
+week-state-(type=week)/prose-4
+  {"html":"<input type=week id=i>","script":"i.value = '2027-W01'; print(i.value); i.value = '2020-W53'; print(i.value);"}
+    text {"printed":["2027-W01","2020-W53"]}
+    chromium {"printed":["2027-W01","2020-W53"]}
+    firefox {"printed":["2027-W01","2020-W53"]}
+    webkit {"printed":["2027-W01","2020-W53"]}
+  {"html":"<input type=week id=i>","script":"for (const v of ['2027-W53', '2027-W00', '2027-w01', '2027-W1']) { i.value = v; print(i.value); }"}
+    text {"printed":["","","",""]}
+    chromium {"printed":["","","",""]}
+    firefox {"printed":["2027-W53","2027-W00","2027-w01","2027-W1"]}
+    webkit {"printed":["2027-W53","2027-W00","2027-w01","2027-W1"]}
+week-state-(type=week)/prose-6
+  {"html":"<input type=week id=i>","script":"i.value = '1970-W01'; print(i.valueAsNumber); i.value = '2027-W01'; print(i.valueAsNumber === Date.UTC(2027, 0, 4));"}
+    text {"printed":["-259200000","true"]}
+    chromium {"printed":["-259200000","true"]}
+    firefox {"printed":["NaN","false"]}
+    webkit {"printed":["NaN","false"]}
+  {"html":"<input type=week id=i>","script":"print(i.valueAsNumber);"}
+    text {"printed":["NaN"]}
+    chromium {"printed":["NaN"]}
+    firefox {"printed":["NaN"]}
+    webkit {"printed":["NaN"]}
+week-state-(type=week)/prose-7
+  {"html":"<input type=week id=i>","script":"i.valueAsNumber = 0; print(i.value); i.valueAsNumber = Date.UTC(2021, 0, 4); print(i.value);"}
+    text {"printed":["1970-W01","2021-W01"]}
+    chromium {"printed":["1970-W01","2021-W01"]}
+    firefox {"throws":"InvalidStateError"}
+    webkit {"throws":"InvalidStateError"}
+  {"html":"<input type=week id=i>","script":"i.valueAsNumber = Date.UTC(2021, 0, 3); print(i.value);"}
+    text {"printed":["2020-W53"]}
+    chromium {"printed":["2020-W53"]}
+    firefox {"throws":"InvalidStateError"}
+    webkit {"throws":"InvalidStateError"}
+week-state-(type=week)/prose-8
+  {"html":"<input type=week id=i value=2027-W01>","script":"print(i.valueAsDate.toISOString());"}
+    text {"printed":["2027-01-04T00:00:00.000Z"]}
+    chromium {"printed":["2027-01-04T00:00:00.000Z"]}
+    firefox {"throws":"TypeError"}
+    webkit {"throws":"TypeError"}
+  {"html":"<input type=week id=i value=2027-W53>","script":"print(i.valueAsDate);"}
+    text {"printed":["null"]}
+    chromium {"printed":["null"]}
+    firefox {"printed":["null"]}
+    webkit {"printed":["null"]}
+time-state-(type=time)/prose-4
+  {"html":"<input type=time id=i>","script":"for (const v of ['23:59', '00:00:59', '12:30:45.123', '12:30:45.1']) { i.value = v; print(i.value); }"}
+    text {"printed":["23:59","00:00:59","12:30:45.123","12:30:45.1"]}
+    chromium {"printed":["23:59","00:00:59","12:30:45.123","12:30:45.1"]}
+    firefox {"printed":["23:59","00:00:59","12:30:45.123","12:30:45.1"]}
+    webkit {"printed":["23:59","00:00:59","12:30:45.123","12:30:45.1"]}
+  {"html":"<input type=time id=i>","script":"for (const v of ['24:00', '1:00', '12:30:60', '12:30:45.1234', '12:30:45.', '12:60', '12:30Z']) { i.value = v; print(i.value); }"}
+    text {"printed":["","","","","","",""]}
+    chromium {"printed":["","","","","","",""]}
+    firefox {"printed":["","","","","","",""]}
+    webkit {"printed":["","","","","","",""]}
+time-state-(type=time)/prose-6
+  {"html":"<input type=time id=i>","script":"i.value = '12:30:30'; print(i.validity.stepMismatch); i.step = '30'; print(i.validity.stepMismatch);"}
+    text {"printed":["true","false"]}
+    chromium {"printed":["true","false"]}
+    firefox {"printed":["true","false"]}
+    webkit {"printed":["true","false"]}
+  {"html":"<input type=time id=i value=12:30>","script":"i.stepUp(); print(i.value); i.step = '1'; i.stepDown(); print(i.value);"}
+    text {"printed":["12:31","12:30:59"]}
+    chromium {"printed":["12:31","12:30:59"]}
+    firefox {"printed":["12:31","12:30:59"]}
+    webkit {"printed":["12:31","12:30:59"]}
+time-state-(type=time)/prose-7
+  {"html":"<input type=time id=i value=12:30>","script":"print(i.valueAsNumber); i.value = '00:00:00.5'; print(i.valueAsNumber);"}
+    text {"printed":["45000000","500"]}
+    chromium {"printed":["45000000","500"]}
+    firefox {"printed":["45000000","500"]}
+    webkit {"printed":["45000000","500"]}
+  {"html":"<input type=time id=i value=24:00>","script":"print(i.valueAsNumber);"}
+    text {"printed":["NaN"]}
+    chromium {"printed":["NaN"]}
+    firefox {"printed":["NaN"]}
+    webkit {"printed":["NaN"]}
+time-state-(type=time)/prose-8
+  {"html":"<input type=time id=i>","script":"for (const v of [45000000, 45045000, 45045123]) { i.valueAsNumber = v; print(i.value); }"}
+    text {"printed":["12:30","12:30:45","12:30:45.123"]}
+    chromium {"printed":["12:30","12:30:45","12:30:45.123"]}
+    firefox {"printed":["12:30","12:30:45","12:30:45.123"]}
+    webkit {"printed":["12:30","12:30:45","12:30:45.123"]}
+  {"html":"<input type=time id=i>","script":"for (const v of [86400000, -60000]) { i.valueAsNumber = v; print(i.value); }"}
+    text {"printed":["00:00","23:59"]}
+    chromium {"printed":["00:00","23:59"]}
+    firefox {"printed":["00:00","23:59"]}
+    webkit {"printed":["00:00","23:59"]}
+time-state-(type=time)/prose-9
+  {"html":"<input type=time id=i value=12:30>","script":"print(i.valueAsDate.toISOString());"}
+    text {"printed":["1970-01-01T12:30:00.000Z"]}
+    chromium {"printed":["1970-01-01T12:30:00.000Z"]}
+    firefox {"printed":["1970-01-01T12:30:00.000Z"]}
+    webkit {"printed":["1970-01-01T12:30:00.000Z"]}
+  {"html":"<input type=time id=i>","script":"print(i.valueAsDate);"}
+    text {"printed":["null"]}
+    chromium {"printed":["null"]}
+    firefox {"printed":["null"]}
+    webkit {"printed":["null"]}
+time-state-(type=time)/prose-10
+  {"html":"<input type=time id=i>","script":"i.valueAsDate = new Date(Date.UTC(2027, 0, 2, 3, 4)); print(i.value);"}
+    text {"printed":["03:04"]}
+    chromium {"printed":["03:04"]}
+    firefox {"printed":["03:04"]}
+    webkit {"printed":["03:04"]}
+  {"html":"<input type=time id=i>","script":"i.valueAsDate = new Date(Date.UTC(2027, 0, 2, 3, 4, 5)); print(i.value);"}
+    text {"printed":["03:04:05"]}
+    chromium {"printed":["03:04:05"]}
+    firefox {"printed":["03:04:05"]}
+    webkit {"printed":["03:04:05"]}
+local-date-and-time-state-(type=datetime-local)/prose-4
+  {"html":"<input type=datetime-local id=i>","script":"for (const v of ['2027-01-02T12:30', '2027-01-02 12:30:00', '2027-01-02T12:30:45']) { i.value = v; print(i.value); }"}
+    text {"printed":["2027-01-02T12:30","2027-01-02T12:30","2027-01-02T12:30:45"]}
+    chromium {"printed":["2027-01-02T12:30","2027-01-02T12:30","2027-01-02T12:30:45"]}
+    firefox {"printed":["2027-01-02T12:30","2027-01-02T12:30","2027-01-02T12:30:45"]}
+    webkit {"printed":["2027-01-02T12:30","2027-01-02T12:30","2027-01-02T12:30:45"]}
+  {"html":"<input type=datetime-local id=i>","script":"for (const v of ['2027-01-02', '2027-01-02T12:30Z', '2027-02-30T12:30', '2027-01-02  12:30']) { i.value = v; print(i.value); }"}
+    text {"printed":["","","",""]}
+    chromium {"printed":["","","",""]}
+    firefox {"printed":["","","",""]}
+    webkit {"printed":["","","",""]}
+  {"html":"<input type=datetime-local id=i>","script":"i.value = '2027-01-02T12:30:45.500'; print(i.value);"}
+    text {"printed":["2027-01-02T12:30:45.5"]}
+    chromium {"printed":["2027-01-02T12:30:45.5"]}
+    firefox {"printed":["2027-01-02T12:30:45.500"]}
+    webkit {"printed":["2027-01-02T12:30:45.5"]}
+local-date-and-time-state-(type=datetime-local)/prose-6
+  {"html":"<input type=datetime-local id=i value=1970-01-02T00:01>","script":"print(i.valueAsNumber);"}
+    text {"printed":["86460000"]}
+    chromium {"printed":["86460000"]}
+    firefox {"printed":["86460000"]}
+    webkit {"printed":["86460000"]}
+  {"html":"<input type=datetime-local id=i>","script":"print(i.valueAsNumber);"}
+    text {"printed":["NaN"]}
+    chromium {"printed":["NaN"]}
+    firefox {"printed":["NaN"]}
+    webkit {"printed":["NaN"]}
+local-date-and-time-state-(type=datetime-local)/prose-7
+  {"html":"<input type=datetime-local id=i>","script":"i.valueAsNumber = 60000; print(i.value);"}
+    text {"printed":["1970-01-01T00:01"]}
+    chromium {"printed":["1970-01-01T00:01"]}
+    firefox {"printed":["1970-01-01T00:01"]}
+    webkit {"printed":["1970-01-01T00:01"]}
+  {"html":"<input type=datetime-local id=i>","script":"i.valueAsNumber = -1000; print(i.value);"}
+    text {"printed":["1969-12-31T23:59:59"]}
+    chromium {"printed":["1969-12-31T23:59:59"]}
+    firefox {"printed":["1969-12-31T23:59:59"]}
+    webkit {"printed":["1969-12-31T23:59:59"]}
+
+# The values of an `input` that is a number, a range or a color (§4.10.5.1.12 to §4.10.5.1.14).
+number-state-(type=number)/prose-4
+  {"html":"<input type=number id=i>","script":"for (const v of ['1.5', '-0', '1E+3', '00012', '.5', '-.5e-2']) { i.value = v; print(i.value); }"}
+    text {"printed":["1.5","-0","1E+3","00012",".5","-.5e-2"]}
+    chromium {"printed":["1.5","-0","1E+3","00012",".5","-.5e-2"]}
+    firefox {"printed":["1.5","-0","1E+3","00012",".5","-.5e-2"]}
+    webkit {"printed":["1.5","-0","1E+3","00012",".5","-.5e-2"]}
+  {"html":"<input type=number id=i>","script":"for (const v of ['+1', '1.', '1e', 'x', ' 1', '1,5', '--1', 'Infinity']) { i.value = v; print(i.value); }"}
+    text {"printed":["","","","","","","",""]}
+    chromium {"printed":["","","","","","","",""]}
+    firefox {"printed":["","","","","","","",""]}
+    webkit {"printed":["","","","","","","",""]}
+number-state-(type=number)/prose-5
+  {"html":"<input type=number id=i value=1.5>","script":"i.value = '2.5'; print(i.validity.stepMismatch); i.removeAttribute('value'); print(i.validity.stepMismatch);"}
+    text {"printed":["false","true"]}
+    chromium {"printed":["false","true"]}
+    firefox {"printed":["false","true"]}
+    webkit {"printed":["false","true"]}
+  {"html":"<input type=number id=i>","script":"i.value = '2'; print(i.validity.stepMismatch);"}
+    text {"printed":["false"]}
+    chromium {"printed":["false"]}
+    firefox {"printed":["false"]}
+    webkit {"printed":["false"]}
+number-state-(type=number)/prose-6
+  {"html":"<input type=number id=i>","script":"for (const v of ['00012', '1E+3', '-.5']) { i.value = v; print(i.valueAsNumber); }"}
+    text {"printed":["12","1000","-0.5"]}
+    chromium {"printed":["12","1000","-0.5"]}
+    firefox {"printed":["12","1000","-0.5"]}
+    webkit {"printed":["12","1000","-0.5"]}
+  {"html":"<input type=number id=i value=x>","script":"print(i.valueAsNumber);"}
+    text {"printed":["NaN"]}
+    chromium {"printed":["NaN"]}
+    firefox {"printed":["NaN"]}
+    webkit {"printed":["NaN"]}
+number-state-(type=number)/prose-7
+  {"html":"<input type=number id=i>","script":"for (const v of [0.1, 1e21, -5, 1e-7]) { i.valueAsNumber = v; print(i.value); }"}
+    text {"printed":["0.1","1e+21","-5","1e-7"]}
+    chromium {"printed":["0.1","1e+21","-5","1e-7"]}
+    firefox {"printed":["0.1","1e+21","-5","1e-7"]}
+    webkit {"printed":["0.1","1e+21","-5","1e-7"]}
+  {"html":"<input type=number id=i value=0.5 step=0.25>","script":"i.stepUp(); print(i.value); i.stepUp(); print(i.value);"}
+    text {"printed":["0.75","1"]}
+    chromium {"printed":["0.75","1"]}
+    firefox {"printed":["0.75","1"]}
+    webkit {"printed":["0.75","1"]}
+range-state-(type=range)/prose-4
+  {"html":"<input type=range id=i>","script":"i.value = '7'; print(i.value); i.value = '7.0'; print(i.valueAsNumber);"}
+    text {"printed":["7","7"]}
+    chromium {"printed":["7","7"]}
+    firefox {"printed":["7","7"]}
+    webkit {"printed":["7","7"]}
+  {"html":"<input type=range id=i>","script":"print(i.value); i.value = 'x'; print(i.value); i.min = '90'; i.value = ''; print(i.value);"}
+    text {"printed":["50","50","95"]}
+    chromium {"printed":["50","50","95"]}
+    firefox {"printed":["50","50","95"]}
+    webkit {"printed":["50","50","95"]}
+concept-input-value-default-range
+  {"html":"<input type=range id=i min=10 max=20>","script":"print(i.value);"}
+    text {"printed":["15"]}
+    chromium {"printed":["15"]}
+    firefox {"printed":["15"]}
+    webkit {"printed":["15"]}
+  {"html":"<input type=range id=i min=20 max=10>","script":"print(i.value);"}
+    text {"printed":["20"]}
+    chromium {"printed":["20"]}
+    firefox {"printed":["20"]}
+    webkit {"printed":["20"]}
+range-state-(type=range)/requirement-3
+  {"html":"<input type=range id=i min=10 max=20>","script":"i.value = '5'; print(i.value); i.min = '18'; print(i.value);"}
+    text {"printed":["10","18"]}
+    chromium {"printed":["10","18"]}
+    firefox {"printed":["10","18"]}
+    webkit {"printed":["10","18"]}
+  {"html":"<input type=range id=i min=10 max=20>","script":"i.value = '12'; i.min = '11'; print(i.value);"}
+    text {"printed":["12"]}
+    chromium {"printed":["12"]}
+    firefox {"printed":["12"]}
+    webkit {"printed":["12"]}
+range-state-(type=range)/requirement-4
+  {"html":"<input type=range id=i min=10 max=20>","script":"i.value = '30'; print(i.value); i.max = '15'; print(i.value);"}
+    text {"printed":["20","15"]}
+    chromium {"printed":["20","15"]}
+    firefox {"printed":["20","15"]}
+    webkit {"printed":["20","15"]}
+  {"html":"<input type=range id=i min=10 max=5>","script":"i.value = '30'; print(i.value);"}
+    text {"printed":["30"]}
+    chromium {"printed":["10"]}
+    firefox {"printed":["10"]}
+    webkit {"printed":["10"]}
+range-state-(type=range)/requirement-5
+  {"html":"<input type=range id=i step=30>","script":"for (const v of ['44', '45', '100', '14']) { i.value = v; print(i.value); }"}
+    text {"printed":["30","60","90","0"]}
+    chromium {"printed":["30","60","90","0"]}
+    firefox {"printed":["30","60","90","0"]}
+    webkit {"printed":["30","60","90","0"]}
+  {"html":"<input type=range id=i step=any>","script":"i.value = '44.4'; print(i.value);"}
+    text {"printed":["44.4"]}
+    chromium {"printed":["44.4"]}
+    firefox {"printed":["44.4"]}
+    webkit {"printed":["44.4"]}
+color-state-(type=color)/prose-6
+  {"html":"<input type=color id=i>","script":"for (const v of ['#123456', '#ABC', 'red', 'rgb(1 2 3)', 'hsl(120 100% 50%)', '#12345678', 'rgb(1.4 1.5 1.6)']) { i.value = v; print(i.value); }"}
+    text {"printed":["#123456","#aabbcc","#ff0000","#010203","#00ff00","#123456","#010202"]}
+    chromium {"printed":["#123456","#aabbcc","#ff0000","#010203","#00ff00","#123456","#010202"]}
+    firefox {"printed":["#123456","#aabbcc","#ff0000","#010203","#00ff00","#123456","#010202"]}
+    webkit {"printed":["#123456","#aabbcc","#ff0000","#010203","#00ff00","#123456","#010202"]}
+  {"html":"<input type=color id=i>","script":"print(i.value); i.value = 'x'; print(i.value); i.setAttribute('value', 'red'); print(i.value);"}
+    text {"printed":["#000000","#000000","#000000"]}
+    chromium {"printed":["#000000","#000000","#000000"]}
+    firefox {"printed":["#000000","#000000","#000000"]}
+    webkit {"printed":["#000000","#000000","#000000"]}
+serialize-a-color-well-control-color
+  {"html":"<input type=color id=i alpha>","script":"i.value = 'rgb(51 102 153 / 0.5)'; print(i.value); i.value = 'red'; print(i.value);"}
+    text {"printed":["color(srgb 0.2 0.4 0.6 / 0.5)","color(srgb 1 0 0)"]}
+    chromium {"printed":["#336699","#ff0000"]}
+    firefox {"printed":["#336699","#ff0000"]}
+    webkit {"printed":["color(srgb 0.2 0.4 0.6 / 0.501961)","color(srgb 1 0 0)"]}
+  {"html":"<input type=color id=i colorspace=display-p3>","script":"i.value = 'color(display-p3 1 0 0.5 / 0.5)'; print(i.value);"}
+    text {"printed":["color(display-p3 1 0 0.5)"]}
+    chromium {"printed":["#ff0080"]}
+    firefox {"printed":["color(display-p3 1 0 0.5)"]}
+    webkit {"printed":["color(display-p3 1 0 0.5)"]}
+
+# The step, the pattern and the suggestions of an `input` (§4.10.5.3.6, §4.10.5.3.8, §4.10.5.3.9).
+concept-input-step
+  {"html":"<input type=number id=i>","script":"i.value = '1.5'; for (const v of ['0.5', 'any', 'ANY', '2', '0', '-1', 'x']) { i.step = v; print(i.validity.stepMismatch); }"}
+    text {"printed":["false","false","false","true","true","true","true"]}
+    chromium {"printed":["false","false","false","true","true","true","true"]}
+    firefox {"printed":["false","false","false","true","true","true","true"]}
+    webkit {"printed":["false","false","false","true","true","true","true"]}
+  {"html":"<input id=i step=2 value=3>","script":"print(i.validity.stepMismatch);"}
+    text {"printed":["false"]}
+    chromium {"printed":["false"]}
+    firefox {"printed":["false"]}
+    webkit {"printed":["false"]}
+concept-input-min-zero
+  {"html":"<input type=number id=i min=0.5 value=0.25>","script":"i.value = '1.5'; print(i.validity.stepMismatch); i.removeAttribute('min'); print(i.validity.stepMismatch);"}
+    text {"printed":["false","true"]}
+    chromium {"printed":["false","true"]}
+    firefox {"printed":["false","true"]}
+    webkit {"printed":["false","true"]}
+  {"html":"<input type=number id=i min=x value=x>","script":"i.value = '1.5'; print(i.validity.stepMismatch); i.value = '2'; print(i.validity.stepMismatch);"}
+    text {"printed":["true","false"]}
+    chromium {"printed":["true","false"]}
+    firefox {"printed":["true","false"]}
+    webkit {"printed":["true","false"]}
+the-step-attribute/prose-1
+  {"html":"<input type=number id=i step=0.25>","script":"i.value = '0.75'; print(i.validity.stepMismatch); i.value = '0.8'; print(i.validity.stepMismatch);"}
+    text {"printed":["false","true"]}
+    chromium {"printed":["false","true"]}
+    firefox {"printed":["false","true"]}
+    webkit {"printed":["false","true"]}
+  {"html":"<input type=number id=i step=0.1>","script":"for (const v of ['0.3', '0.7', '1.1']) { i.value = v; print(i.validity.stepMismatch); }"}
+    text {"printed":["true","true","true"]}
+    chromium {"printed":["false","false","false"]}
+    firefox {"printed":["false","false","false"]}
+    webkit {"printed":["false","false","false"]}
+compiled-pattern-regular-expression
+  {"html":"<input id=i>","script":"for (const [p, v] of [['a|b', 'ab'], ['a', 'xax'], ['\\\\p{L}', 'é']]) { i.pattern = p; i.value = v; print(i.validity.patternMismatch); }"}
+    text {"printed":["true","true","false"]}
+    chromium {"printed":["true","true","false"]}
+    firefox {"printed":["true","true","false"]}
+    webkit {"printed":["true","true","false"]}
+  {"html":"<input id=i value=x>","script":"for (const p of ['[', 'a)(b', '(?:']) { i.pattern = p; print(i.validity.patternMismatch); } i.removeAttribute('pattern'); print(i.validity.patternMismatch);"}
+    text {"printed":["false","false","false","false"]}
+    chromium {"printed":["false","false","false","false"]}
+    firefox {"printed":["false","false","false","false"]}
+    webkit {"printed":["false","false","false","false"]}
+the-pattern-attribute/prose-1
+  {"html":"<input id=i pattern=a+>","script":"i.value = 'aaa'; print(i.validity.patternMismatch); i.value = 'b'; print(i.validity.patternMismatch); i.value = ''; print(i.validity.patternMismatch);"}
+    text {"printed":["false","true","false"]}
+    chromium {"printed":["false","true","false"]}
+    firefox {"printed":["false","true","false"]}
+    webkit {"printed":["false","true","false"]}
+  {"html":"<input type=number id=i pattern=x value=5>","script":"print(i.validity.patternMismatch);"}
+    text {"printed":["false"]}
+    chromium {"printed":["false"]}
+    firefox {"printed":["false"]}
+    webkit {"printed":["false"]}
+the-pattern-attribute/prose-2
+  {"html":"<input type=email id=i multiple pattern=a@b>","script":"i.value = 'a@b,a@b'; print(i.validity.patternMismatch); i.value = 'a@b,c@d'; print(i.validity.patternMismatch);"}
+    text {"printed":["false","true"]}
+    chromium {"printed":["false","true"]}
+    firefox {"printed":["false","true"]}
+    webkit {"printed":["false","true"]}
+  {"html":"<input type=email id=i pattern=a@b>","script":"i.value = 'a@b,a@b'; print(i.validity.patternMismatch);"}
+    text {"printed":["true"]}
+    chromium {"printed":["true"]}
+    firefox {"printed":["true"]}
+    webkit {"printed":["true"]}
+concept-input-list
+  {"html":"<datalist id=l></datalist><input id=i list=l>","script":"print(i.list === l); i.type = 'hidden'; print(i.list);"}
+    text {"printed":["true","null"]}
+    chromium {"printed":["true","null"]}
+    firefox {"printed":["true","[object HTMLDataListElement]"]}
+    webkit {"printed":["true","null"]}
+  {"html":"<p id=l></p><datalist id=l></datalist><input id=i list=l><input id=j>","script":"print(i.list, j.list); document.querySelector('p').remove(); print(i.list.localName);"}
+    text {"printed":["null null","datalist"]}
+    chromium {"printed":["null null","datalist"]}
+    firefox {"printed":["null null","datalist"]}
+    webkit {"printed":["null null","datalist"]}
+
+# The members of an `input` that read and write its value as a number or a date, and step it (§4.10.5.4).
+common-input-element-apis/prose-9
+  {"html":"<input type=number id=i value=5><input id=j value=2027-01-02>","script":"print(i.valueAsDate, j.valueAsDate);"}
+    text {"printed":["null null"]}
+    chromium {"printed":["null null"]}
+    firefox {"printed":["null null"]}
+    webkit {"printed":["null null"]}
+  {"html":"<input type=time id=i value=00:01>","script":"print(i.valueAsDate.getTime());"}
+    text {"printed":["60000"]}
+    chromium {"printed":["60000"]}
+    firefox {"printed":["60000"]}
+    webkit {"printed":["60000"]}
+common-input-element-apis/prose-10
+  {"html":"<input type=date id=i value=2027-01-02>","script":"i.valueAsDate = null; print(i.value); i.value = '2027-01-02'; i.valueAsDate = new Date(NaN); print(i.value);"}
+    text {"printed":["",""]}
+    chromium {"printed":["",""]}
+    firefox {"printed":["",""]}
+    webkit {"printed":["2027-01-02","2027-01-02"]}
+  {"html":"<input type=date id=i><input type=number id=j>","script":"for (const [e, v] of [[i, 5], [i, {}], [j, new Date()], [j, null]]) try { e.valueAsDate = v; print('set'); } catch (error) { print(error.name); }"}
+    text {"printed":["TypeError","TypeError","InvalidStateError","InvalidStateError"]}
+    chromium {"printed":["TypeError","TypeError","InvalidStateError","InvalidStateError"]}
+    firefox {"printed":["TypeError","TypeError","InvalidStateError","InvalidStateError"]}
+    webkit {"printed":["set","set","InvalidStateError","InvalidStateError"]}
+common-input-element-apis/prose-11
+  {"html":"<input type=number id=i value=5><input id=j value=5>","script":"print(i.valueAsNumber, j.valueAsNumber);"}
+    text {"printed":["5 NaN"]}
+    chromium {"printed":["5 NaN"]}
+    firefox {"printed":["5 NaN"]}
+    webkit {"printed":["5 NaN"]}
+  {"html":"<input type=range id=i>","script":"print(i.valueAsNumber); i.type = 'color'; print(i.valueAsNumber);"}
+    text {"printed":["50","NaN"]}
+    chromium {"printed":["50","NaN"]}
+    firefox {"printed":["50","NaN"]}
+    webkit {"printed":["50","NaN"]}
+common-input-element-apis/prose-12
+  {"html":"<input type=number id=i value=5><input id=j>","script":"i.valueAsNumber = NaN; print(i.value); i.valueAsNumber = 7; i.setAttribute('value', '9'); print(i.value);"}
+    text {"printed":["","7"]}
+    chromium {"printed":["","7"]}
+    firefox {"printed":["","7"]}
+    webkit {"printed":["","7"]}
+  {"html":"<input type=number id=i value=5><input id=j>","script":"for (const [e, v] of [[i, Infinity], [j, -Infinity], [j, 5], [j, NaN]]) try { e.valueAsNumber = v; print('set'); } catch (error) { print(error.name); } print(i.value);"}
+    text {"printed":["TypeError","TypeError","InvalidStateError","InvalidStateError","5"]}
+    chromium {"printed":["TypeError","TypeError","InvalidStateError","InvalidStateError","5"]}
+    firefox {"printed":["TypeError","TypeError","InvalidStateError","InvalidStateError","5"]}
+    webkit {"printed":["TypeError","TypeError","InvalidStateError","InvalidStateError","5"]}
+dom-input-stepup
+  {"html":"<input type=number id=i min=0 max=10 step=3>","script":"i.value = '1'; i.stepUp(); print(i.value); i.stepUp(); print(i.value); i.stepUp(9); print(i.value); i.stepUp(); print(i.value);"}
+    text {"printed":["3","6","9","9"]}
+    chromium {"printed":["3","6","9","9"]}
+    firefox {"printed":["3","6","9","9"]}
+    webkit {"printed":["3","6","9","9"]}
+  {"html":"<input type=number id=i min=5 max=1 value=3><input id=j value=3><input type=number id=k step=any value=3>","script":"i.stepUp(); print(i.value); for (const e of [j, k]) try { e.stepUp(); print('up'); } catch (error) { print(error.name); }"}
+    text {"printed":["3","InvalidStateError","InvalidStateError"]}
+    chromium {"printed":["3","InvalidStateError","InvalidStateError"]}
+    firefox {"printed":["3","InvalidStateError","InvalidStateError"]}
+    webkit {"printed":["3","InvalidStateError","InvalidStateError"]}
+dom-input-stepdown
+  {"html":"<input type=number id=i min=0 max=10 step=3>","script":"i.value = '8'; i.stepDown(); print(i.value); i.stepDown(); print(i.value); i.stepDown(9); print(i.value);"}
+    text {"printed":["6","3","0"]}
+    chromium {"printed":["6","3","0"]}
+    firefox {"printed":["6","3","0"]}
+    webkit {"printed":["6","3","0"]}
+  {"html":"<input type=number id=i step=2>","script":"const go = (how, value, n) => { i.value = value; i[how](n); return i.value; }; print(go('stepUp', '4', -1), go('stepDown', '4', -1), go('stepUp', '5', 0), go('stepUp', '5', 2), go('stepDown', '5', 2));"}
+    text {"printed":["4 4 6 6 4"]}
+    chromium {"printed":["2 6 5 8 2"]}
+    firefox {"printed":["2 6 5 8 2"]}
+    webkit {"printed":["2 6 5 8 2"]}
+  {"html":"<input type=number id=i max=0>","script":"i.value = '1'; i.stepDown(); print(i.value); i.value = ''; i.stepDown(); print(i.value);"}
+    text {"printed":["0","-1"]}
+    chromium {"printed":["0","-1"]}
+    firefox {"printed":["0","-1"]}
+    webkit {"printed":["0","-1"]}
+
+# `select`, `option` and their collections (§2.6.2.2, §2.6.2.3, §4.10.7 to §4.10.10).
+dom-htmlformcontrolscollection-nameditem
+  {"html":"<form id=f><input id=x name=a><input id=y name=a><button name=b></button></form>","script":"const e = f.elements; print(e.namedItem('a').constructor.name, e.namedItem('a').length, e.namedItem('b').localName, e.x === x, e.a === e.namedItem('a'));"}
+    text {"printed":["RadioNodeList 2 button true true"]}
+    chromium {"printed":["RadioNodeList 2 button true true"]}
+    firefox {"printed":["RadioNodeList 2 button true true"]}
+    webkit {"printed":["RadioNodeList 2 button true true"]}
+  {"html":"<form id=f><input id=x name=a></form>","script":"print(f.elements.namedItem(''), f.elements.namedItem('none'), f.elements.none);"}
+    text {"printed":["null null undefined"]}
+    chromium {"printed":["null null undefined"]}
+    firefox {"printed":["null null undefined"]}
+    webkit {"printed":["null null undefined"]}
+dom-radionodelist-value
+  {"html":"<form id=f><input type=radio name=r value=1><input type=radio name=r checked></form>","script":"print(f.elements.r.value);"}
+    text {"printed":["on"]}
+    chromium {"printed":["on"]}
+    firefox {"printed":["on"]}
+    webkit {"printed":["on"]}
+  {"html":"<form id=f><input type=radio name=r value=1><input name=r value=4></form>","script":"print(JSON.stringify(f.elements.r.value));"}
+    text {"printed":["\"\""]}
+    chromium {"printed":["\"\""]}
+    firefox {"printed":["\"\""]}
+    webkit {"printed":["\"\""]}
+the-htmlformcontrolscollection-interface:dom-radionodelist-value-3
+  {"html":"<form id=f><input type=radio name=r value=1><input type=radio name=r><input type=radio name=r value=on></form>","script":"f.elements.r.value = '1'; print(f.elements.r[0].checked); f.elements.r.value = 'on'; print(f.elements.r[1].checked);"}
+    text {"printed":["true","true"]}
+    chromium {"printed":["true","true"]}
+    firefox {"printed":["true","true"]}
+    webkit {"printed":["true","true"]}
+  {"html":"<form id=f><input type=radio name=r value=1 checked><input name=r value=4></form>","script":"f.elements.r.value = '4'; print(f.elements.r.value);"}
+    text {"printed":["1"]}
+    chromium {"printed":["1"]}
+    firefox {"printed":["1"]}
+    webkit {"printed":["1"]}
+the-htmloptionscollection-interface:dom-htmloptionscollection-length-3
+  {"html":"<select id=s><option>1<option>2</select>","script":"s.options.length = 4; print(s.options.length, s.children.length); s.length = 1; print(s.options.length);"}
+    text {"printed":["4 4","1"]}
+    chromium {"printed":["4 4","1"]}
+    firefox {"printed":["4 4","1"]}
+    webkit {"printed":["4 4","1"]}
+  {"html":"<select id=s><option>1</select>","script":"s.length = 100001; print(s.length);"}
+    text {"printed":["1"]}
+    chromium {"printed":["1"]}
+    firefox {"printed":["1"]}
+    webkit {"printed":["1"]}
+dom-htmloptionscollection-setter
+  {"html":"<select id=s><option>1</select>","script":"s[2] = new Option('3'); print([...s].map((o) => o.text).join()); s.options[0] = new Option('x'); print([...s].map((o) => o.text).join());"}
+    text {"printed":["1,,3","x,,3"]}
+    chromium {"printed":["1,,3","x,,3"]}
+    firefox {"printed":["1,,3","x,,3"]}
+    webkit {"printed":["1,,3","x,,3"]}
+  {"html":"<select id=s><option>1<option>2</select>","script":"s[0] = null; print(s.length, s[0].text); s[7] = null; print(s.length);"}
+    text {"printed":["1 2","1"]}
+    chromium {"printed":["1 2","1"]}
+    firefox {"printed":["1 2","1"]}
+    webkit {"printed":["1 2","1"]}
+dom-htmloptionscollection-add
+  {"html":"<select id=s><option>1<optgroup><option id=b>2</optgroup></select>","script":"s.add(new Option('0'), 0); s.add(new Option('9')); s.add(new Option('1.5'), b); print([...s].map((o) => o.text).join()); print(b.parentNode.children.length);"}
+    text {"printed":["0,1,1.5,2,9","2"]}
+    chromium {"throws":"NotFoundError"}
+    firefox {"printed":["0,1,1.5,2,9","2"]}
+    webkit {"throws":"NotFoundError"}
+  {"html":"<select id=s><option id=a>1</select>","script":"const own = s, one = a, g = document.createElement('optgroup'); g.append(own); for (const [e, b] of [[g], [new Option(), document.createElement('p')], [one, one], [new Option(), 7]]) try { own.add(e, b); print(own.length); } catch (error) { print(error.name); }"}
+    text {"printed":["HierarchyRequestError","NotFoundError","1","2"]}
+    chromium {"printed":["HierarchyRequestError","NotFoundError","1","2"]}
+    firefox {"printed":["HierarchyRequestError","NotFoundError","1","2"]}
+    webkit {"printed":["HierarchyRequestError","NotFoundError","1","2"]}
+htmloptionscollection-remove-an-option
+  {"html":"<select id=s><option>1<option>2</select>","script":"s.options.remove(0); print(s.length, s.value); s.remove(0); print(s.length);"}
+    text {"printed":["1 2","0"]}
+    chromium {"printed":["1 2","0"]}
+    firefox {"printed":["1 2","0"]}
+    webkit {"printed":["1 2","0"]}
+  {"html":"<select id=s><option>1<option>2</select>","script":"s.remove(2); s.remove(-1); print(s.length); s.remove(); print(document.querySelector('select'));"}
+    text {"printed":["2","null"]}
+    chromium {"printed":["2","null"]}
+    firefox {"printed":["2","null"]}
+    webkit {"printed":["2","null"]}
+dom-select-type
+  {"html":"<select id=s></select>","script":"print(s.type);"}
+    text {"printed":["select-one"]}
+    chromium {"printed":["select-one"]}
+    firefox {"printed":["select-one"]}
+    webkit {"printed":["select-one"]}
+  {"html":"<select id=s multiple></select>","script":"print(s.type);"}
+    text {"printed":["select-multiple"]}
+    chromium {"printed":["select-multiple"]}
+    firefox {"printed":["select-multiple"]}
+    webkit {"printed":["select-multiple"]}
+dom-select-options
+  {"html":"<select id=s><option>1<optgroup><option>2</optgroup></select>","script":"print(s.options.length, s.options === s.options, s.options.constructor.name); s.append(new Option('3')); print(s.options.length, s[2].text);"}
+    text {"printed":["2 true HTMLOptionsCollection","3 3"]}
+    chromium {"printed":["2 true HTMLOptionsCollection","3 3"]}
+    firefox {"printed":["2 true HTMLOptionsCollection","3 3"]}
+    webkit {"printed":["2 true HTMLOptionsCollection","3 3"]}
+  {"html":"<select id=s></select>","script":"const d = document.createElement('datalist'); d.append(new Option('1')); s.append(d); print(s.options.length, d.options.length, s[0]);"}
+    text {"printed":["0 1 undefined"]}
+    chromium {"printed":["0 1 undefined"]}
+    firefox {"printed":["0 1 undefined"]}
+    webkit {"printed":["0 1 undefined"]}
+dom-select-selectedoptions
+  {"html":"<select id=s multiple><option selected>1<option>2<option selected>3</select>","script":"const o = s.selectedOptions; print(o.length, o === s.selectedOptions); s.options[1].selected = true; print(o.length);"}
+    text {"printed":["2 true","3"]}
+    chromium {"printed":["2 true","3"]}
+    firefox {"printed":["2 true","3"]}
+    webkit {"printed":["2 true","3"]}
+  {"html":"<select id=s multiple><option>1</select>","script":"print(s.selectedOptions.length);"}
+    text {"printed":["0"]}
+    chromium {"printed":["0"]}
+    firefox {"printed":["0"]}
+    webkit {"printed":["0"]}
+set-the-selected-index
+  {"html":"<select id=s><option>1<option>2</select>","script":"s.selectedIndex = 1; print(s.value, s.selectedIndex);"}
+    text {"printed":["2 1"]}
+    chromium {"printed":["2 1"]}
+    firefox {"printed":["2 1"]}
+    webkit {"printed":["2 1"]}
+  {"html":"<select id=s><option>1<option>2</select>","script":"s.selectedIndex = 7; print(JSON.stringify(s.value), s.selectedIndex); s.selectedIndex = -1; print(s.selectedIndex);"}
+    text {"printed":["\"\" -1","-1"]}
+    chromium {"printed":["\"\" -1","-1"]}
+    firefox {"printed":["\"\" -1","-1"]}
+    webkit {"printed":["\"\" -1","-1"]}
+the-select-element:dom-select-value-2
+  {"html":"<select id=s><option>1<option value=x>2<option value=x>3</select>","script":"s.value = 'x'; print(s.selectedIndex); s.value = '1'; print(s.selectedIndex);"}
+    text {"printed":["1","0"]}
+    chromium {"printed":["1","0"]}
+    firefox {"printed":["1","0"]}
+    webkit {"printed":["1","0"]}
+  {"html":"<select id=s><option>1<option>2</select>","script":"s.value = 'none'; print(s.selectedIndex, JSON.stringify(s.value));"}
+    text {"printed":["-1 \"\""]}
+    chromium {"printed":["-1 \"\""]}
+    firefox {"printed":["-1 \"\""]}
+    webkit {"printed":["-1 \"\""]}
+ask-for-a-reset
+  {"html":"<select id=s><option disabled>1<option>2<option>3</select>","script":"s.options[2].selected = true; s.options[2].selected = false; print(s.selectedIndex);"}
+    text {"printed":["1"]}
+    chromium {"printed":["1"]}
+    firefox {"printed":["1"]}
+    webkit {"printed":["1"]}
+  {"html":"<select id=s multiple><option>1<option>2</select>","script":"s.options[1].selected = true; s.options[1].selected = false; print(s.selectedIndex);"}
+    text {"printed":["-1"]}
+    chromium {"printed":["-1"]}
+    firefox {"printed":["-1"]}
+    webkit {"printed":["-1"]}
+the-select-element/requirement-5
+  {"html":"<select id=s><option selected>1<option>2</select>","script":"s.options[1].selected = true; print(s.options[0].selected, s.selectedIndex);"}
+    text {"printed":["false 1"]}
+    chromium {"printed":["false 1"]}
+    firefox {"printed":["false 1"]}
+    webkit {"printed":["false 1"]}
+  {"html":"<select id=s multiple><option selected>1<option>2</select>","script":"s.options[1].selected = true; print(s.options[0].selected, s.selectedIndex);"}
+    text {"printed":["true 0"]}
+    chromium {"printed":["true 0"]}
+    firefox {"printed":["true 0"]}
+    webkit {"printed":["true 0"]}
+collect-option-text
+  {"html":"<select><option id=o> a  b<b>c</b> </select>","script":"print(o.text, o.value, o.label);"}
+    text {"printed":["a bc a bc a bc"]}
+    chromium {"printed":["a bc a bc a bc"]}
+    firefox {"printed":["a bc a bc a bc"]}
+    webkit {"printed":["a bc a bc a bc"]}
+  {"html":"<select><option id=o>a<svg><text>b</text></svg></select>","script":"const s = document.createElement('script'); s.type = 'x'; s.textContent = 'no'; o.append(s); print(o.text); o.setAttribute('label', 'L'); print(o.label, o.text); o.label = ''; print(JSON.stringify(o.label));"}
+    text {"printed":["ab","L ab","\"\""]}
+    chromium {"printed":["ab","L ab","\"\""]}
+    firefox {"printed":["ab","L ab","\"\""]}
+    webkit {"printed":["ab","L ab","\"\""]}
+dom-option
+  {"html":"","script":"const o = new Option('a  b', 'v', true, false); print(o.outerHTML, o.selected, o.defaultSelected, o.ownerDocument === document, o.isConnected); class X extends Option {} print(new X('a') instanceof X, new X('a').text);"}
+    text {"printed":["<option value=\"v\" selected=\"\">a  b</option> false true true false","true a"]}
+    chromium {"printed":["<option value=\"v\" selected=\"\">a  b</option> false true true false","true a"]}
+    firefox {"printed":["<option value=\"v\" selected=\"\">a  b</option> false true true false","true a"]}
+    webkit {"printed":["<option value=\"v\" selected=\"\">a  b</option> false true true false","true a"]}
+  {"html":"","script":"const o = new Option('', undefined, false, true); print(o.outerHTML, o.selected); try { Option(); } catch (error) { print(error.name); }"}
+    text {"printed":["<option></option> true","TypeError"]}
+    chromium {"printed":["<option></option> true","TypeError"]}
+    firefox {"printed":["<option></option> true","TypeError"]}
+    webkit {"printed":["<option></option> true","TypeError"]}
+dom-option-form
+  {"html":"<form id=f><select><option id=o>1</select></form>","script":"print(o.form === f, o.index);"}
+    text {"printed":["true 0"]}
+    chromium {"printed":["true 0"]}
+    firefox {"printed":["true 0"]}
+    webkit {"printed":["true 0"]}
+  {"html":"<select><option>1<option id=o>1</select>","script":"print(o.form, o.index, new Option().form, new Option().index);"}
+    text {"printed":["null 1 null 0"]}
+    chromium {"printed":["null 1 null 0"]}
+    firefox {"printed":["null 1 null 0"]}
+    webkit {"printed":["null 1 null 0"]}
+dom-datalist-options
+  {"html":"<datalist id=d><option>1</datalist>","script":"print(d.options.length, d.options === d.options); d.append(new Option('2')); print(d.options.length);"}
+    text {"printed":["1 true","2"]}
+    chromium {"printed":["1 true","2"]}
+    firefox {"printed":["1 true","2"]}
+    webkit {"printed":["1 true","2"]}
+  {"html":"<datalist id=d><p></p></datalist>","script":"print(d.options.length);"}
+    text {"printed":["0"]}
+    chromium {"printed":["0"]}
+    firefox {"printed":["0"]}
+    webkit {"printed":["0"]}
+dom-form-elements
+  {"html":"<form id=f><input><fieldset></fieldset><output></output></form><button form=f></button>","script":"print(f.length, [...f.elements].map((e) => e.localName).join(), f.elements === f.elements, f.elements.constructor.name);"}
+    text {"printed":["4 input,fieldset,output,button true HTMLFormControlsCollection"]}
+    chromium {"printed":["4 input,fieldset,output,button true HTMLFormControlsCollection"]}
+    firefox {"printed":["4 input,fieldset,output,button true HTMLFormControlsCollection"]}
+    webkit {"printed":["4 input,fieldset,output,button true HTMLFormControlsCollection"]}
+  {"html":"<form id=f><input type=image><img><label></label></form>","script":"print(f.length);"}
+    text {"printed":["0"]}
+    chromium {"printed":["0"]}
+    firefox {"printed":["0"]}
+    webkit {"printed":["0"]}
+dom-fieldset-elements
+  {"html":"<fieldset id=f><input><p><select></select></p></fieldset><input>","script":"print(f.elements.length, f.type, f.elements.constructor.name);"}
+    text {"printed":["2 fieldset HTMLCollection"]}
+    chromium {"printed":["2 fieldset HTMLCollection"]}
+    firefox {"printed":["2 fieldset HTMLCollection"]}
+    webkit {"printed":["2 fieldset HTMLCollection"]}
+  {"html":"<fieldset id=f><p></p></fieldset>","script":"print(f.elements.length);"}
+    text {"printed":["0"]}
+    chromium {"printed":["0"]}
+    firefox {"printed":["0"]}
+    webkit {"printed":["0"]}
+dom-legend-form
+  {"html":"<form id=f><fieldset><legend id=l></legend></fieldset></form>","script":"print(l.form === f);"}
+    text {"printed":["true"]}
+    chromium {"printed":["true"]}
+    firefox {"printed":["true"]}
+    webkit {"printed":["true"]}
+  {"html":"<form><legend id=l></legend></form>","script":"print(l.form);"}
+    text {"printed":["null"]}
+    chromium {"printed":["null"]}
+    firefox {"printed":["null"]}
+    webkit {"printed":["null"]}
+
+# Whether a control satisfies its constraints (§4.10.21), and `reset()` (§4.10.3, §4.10.23).
+dom-cva-validity
+  {"html":"<input id=i required>","script":"const v = i.validity; print(v === i.validity, v.valueMissing, v.valid); i.value = 'x'; print(v.valueMissing, v.valid);"}
+    text {"printed":["true true false","false true"]}
+    chromium {"printed":["true true false","false true"]}
+    firefox {"printed":["true true false","false true"]}
+    webkit {"printed":["true true false","false true"]}
+  {"html":"<button id=b></button><output id=o></output>","script":"print(b.validity.valid, b.willValidate, o.validity.valid, o.willValidate);"}
+    text {"printed":["true true true false"]}
+    chromium {"printed":["true true true false"]}
+    firefox {"printed":["true true true false"]}
+    webkit {"printed":["true true true false"]}
+the-constraint-validation-api/requirement-1
+  {"html":"<input type=email id=e value=x><input type=number id=n min=5 max=9><input id=p pattern=a value=b>","script":"const s = (e) => Object.keys(ValidityState.prototype).filter((k) => e.validity[k]).join(); n.value = '1'; print(s(e), s(p), s(n)); n.value = '10'; print(s(n)); n.value = '5.5'; print(s(n));"}
+    text {"printed":["typeMismatch patternMismatch rangeUnderflow","rangeOverflow","stepMismatch"]}
+    chromium {"printed":["typeMismatch patternMismatch rangeUnderflow","rangeOverflow","stepMismatch"]}
+    firefox {"printed":["typeMismatch patternMismatch rangeUnderflow","rangeOverflow","stepMismatch"]}
+    webkit {"printed":["typeMismatch patternMismatch rangeUnderflow","rangeOverflow","stepMismatch"]}
+  {"html":"<input id=i maxlength=1 value=abc><input id=j minlength=9 value=abc>","script":"print(i.validity.tooLong, j.validity.tooShort, i.validity.valid);"}
+    text {"printed":["false false true"]}
+    chromium {"printed":["false false true"]}
+    firefox {"printed":["false false true"]}
+    webkit {"printed":["false false true"]}
+dom-cva-setcustomvalidity
+  {"html":"<input id=i>","script":"i.setCustomValidity('a\\r\\nb'); print(JSON.stringify(i.validationMessage), i.validity.customError, i.checkValidity());"}
+    text {"printed":["\"a\\nb\" true false"]}
+    chromium {"printed":["\"a\\nb\" true false"]}
+    firefox {"printed":["\"a\\nb\" true false"]}
+    webkit {"printed":["\"a\\nb\" true false"]}
+  {"html":"<input id=i>","script":"i.setCustomValidity('a'); i.setCustomValidity(''); print(JSON.stringify(i.validationMessage), i.validity.customError, i.checkValidity());"}
+    text {"printed":["\"\" false true"]}
+    chromium {"printed":["\"\" false true"]}
+    firefox {"printed":["\"\" false true"]}
+    webkit {"printed":["\"\" false true"]}
+check-validity-steps
+  {"html":"<input id=i required>","script":"i.oninvalid = (e) => print(e.type, e.bubbles, e.cancelable, e.isTrusted); print(i.checkValidity(), document.activeElement === i);"}
+    text {"printed":["invalid false true true","false false"]}
+    chromium {"printed":["invalid false true true","false false"]}
+    firefox {"printed":["invalid false true true","false false"]}
+    webkit {"printed":["invalid false true true","false false"]}
+  {"html":"<input id=i required readonly><input id=j>","script":"i.oninvalid = j.oninvalid = () => print('invalid'); print(i.checkValidity(), j.checkValidity());"}
+    text {"printed":["true true"]}
+    chromium {"printed":["true true"]}
+    firefox {"printed":["true true"]}
+    webkit {"printed":["true true"]}
+report-validity-steps
+  {"html":"<input id=i required>","script":"i.oninvalid = (e) => print(e.type, e.bubbles, e.cancelable); print(i.reportValidity()); i.value = 'x'; print(i.reportValidity());"}
+    text {"printed":["invalid false true","false","true"]}
+    chromium {"printed":["invalid false true","false","true"]}
+    firefox {"printed":["invalid false true","false","true"]}
+    webkit {"printed":["invalid false true","false","true"]}
+  {"html":"<input id=i required>","script":"print(i.reportValidity(), document.activeElement === i);"}
+    chromium {"printed":["false true"]}
+    firefox {"printed":["false true"]}
+    webkit {"printed":["false true"]}
+  {"html":"<input id=i required>","script":"i.oninvalid = (e) => e.preventDefault(); print(i.reportValidity(), document.activeElement === i);"}
+    text {"printed":["false false"]}
+    chromium {"printed":["false false"]}
+    firefox {"printed":["false false"]}
+    webkit {"printed":["false false"]}
+dom-cva-validationmessage
+  {"html":"<input id=i required>","script":"print(i.validationMessage !== '');"}
+    text {"printed":["true"]}
+    chromium {"printed":["true"]}
+    firefox {"printed":["true"]}
+    webkit {"printed":["true"]}
+  {"html":"<input id=i required disabled><input id=j>","script":"i.setCustomValidity('x'); print(JSON.stringify(i.validationMessage), JSON.stringify(j.validationMessage));"}
+    text {"printed":["\"\" \"\""]}
+    chromium {"printed":["\"\" \"\""]}
+    firefox {"printed":["\"\" \"\""]}
+    webkit {"printed":["\"\" \"\""]}
+statically-validate-the-constraints
+  {"html":"<form id=f><input id=a required><input id=b><textarea id=c required></textarea></form>","script":"f.addEventListener('invalid', (e) => print(e.target.id), true); print(f.checkValidity());"}
+    text {"printed":["a","c","false"]}
+    chromium {"printed":["a","c","false"]}
+    firefox {"printed":["a","c","false"]}
+    webkit {"printed":["a","c","false"]}
+  {"html":"<form id=f><input required disabled><input value=x required><output></output></form>","script":"print(f.checkValidity());"}
+    text {"printed":["true"]}
+    chromium {"printed":["true"]}
+    firefox {"printed":["true"]}
+    webkit {"printed":["true"]}
+interactively-validate-the-constraints
+  {"html":"<form id=f><input id=a required><input id=b></form>","script":"f.addEventListener('invalid', (e) => print(e.target.id), true); print(f.reportValidity()); a.value = 'x'; print(f.reportValidity());"}
+    text {"printed":["a","false","true"]}
+    chromium {"printed":["a","false","true"]}
+    firefox {"printed":["a","false","true"]}
+    webkit {"printed":["a","false","true"]}
+  {"html":"<form id=f><input id=a required><input id=b required></form>","script":"print(f.reportValidity(), document.activeElement.id);"}
+    chromium {"printed":["false a"]}
+    firefox {"printed":["false a"]}
+    webkit {"printed":["false a"]}
+  {"html":"<form id=f><input id=a required><input id=b required></form>","script":"a.oninvalid = (e) => e.preventDefault(); print(f.reportValidity(), document.activeElement.id);"}
+    chromium {"printed":["false b"]}
+    firefox {"printed":["false b"]}
+    webkit {"printed":["false b"]}
+dom-form-reset
+  {"html":"<form id=f><input id=i value=a></form>","script":"let n = 0; f.onreset = () => { n++; f.reset(); }; i.value = 'b'; f.reset(); print(n, i.value);"}
+    text {"printed":["1 a"]}
+    chromium {"printed":["1 a"]}
+    firefox {"printed":["1 a"]}
+    webkit {"printed":["1 a"]}
+  {"html":"<form id=f><input id=i value=a></form>","script":"f.reset(); f.onreset = () => print('again'); f.reset();"}
+    text {"printed":["again"]}
+    chromium {"printed":["again"]}
+    firefox {"printed":["again"]}
+    webkit {"printed":["again"]}
+concept-form-reset
+  {"html":"<form id=f><input id=i value=a><input type=checkbox id=c checked><textarea id=t>x</textarea><select id=s><option>1<option selected>2</select><output id=o>y</output></form>","script":"i.value = t.value = o.value = 'z'; c.checked = false; s.selectedIndex = 0; f.onreset = (e) => print(e.bubbles, e.cancelable, e.isTrusted); f.reset(); print(i.value, c.checked, t.value, s.value, o.value);"}
+    text {"printed":["true true true","a true x 2 y"]}
+    chromium {"printed":["true true true","a true x 2 y"]}
+    firefox {"printed":["true true true","a true x 2 y"]}
+    webkit {"printed":["true true true","a true x 2 y"]}
+  {"html":"<form id=f><input id=i value=a></form>","script":"i.value = 'z'; f.onreset = (e) => e.preventDefault(); f.reset(); print(i.value);"}
+    text {"printed":["z"]}
+    chromium {"printed":["z"]}
+    firefox {"printed":["z"]}
+    webkit {"printed":["z"]}
+the-output-element:dom-output-value-2
+  {"html":"<output id=o>a</output>","script":"o.value = 'b'; print(o.value, o.defaultValue, o.textContent, o.type); o.defaultValue = 'c'; print(o.value, o.defaultValue);"}
+    text {"printed":["b a b output","b c"]}
+    chromium {"printed":["b a b output","b c"]}
+    firefox {"printed":["b a b output","b c"]}
+    webkit {"printed":["b a b output","b c"]}
+  {"html":"<output id=o>a</output>","script":"o.defaultValue = 'c'; print(o.value, o.defaultValue);"}
+    text {"printed":["c c"]}
+    chromium {"printed":["c c"]}
+    firefox {"printed":["c c"]}
+    webkit {"printed":["c c"]}
+dom-progress-position
+  {"html":"<progress id=p value=3 max=4></progress>","script":"print(p.value, p.max, p.position); p.value = 9; print(p.value, p.position, p.getAttribute('value'));"}
+    text {"printed":["3 4 0.75","4 1 9"]}
+    chromium {"printed":["3 4 0.75","4 1 9"]}
+    firefox {"printed":["3 4 0.75","4 1 9"]}
+    webkit {"printed":["3 4 0.75","4 1 9"]}
+  {"html":"<progress id=p></progress>","script":"print(p.value, p.max, p.position); p.value = -1; print(p.value, p.position);"}
+    text {"printed":["0 1 -1","0 0"]}
+    chromium {"printed":["0 1 -1","0 0"]}
+    firefox {"printed":["0 1 -1","0 0"]}
+    webkit {"printed":["0 1 -1","0 0"]}
+concept-meter-actual
+  {"html":"<meter id=m min=2 max=10 value=5></meter>","script":"print(m.value, m.min, m.max, m.low, m.high, m.optimum);"}
+    text {"printed":["5 2 10 2 10 6"]}
+    chromium {"printed":["5 2 10 2 10 6"]}
+    firefox {"printed":["5 2 10 2 10 6"]}
+    webkit {"printed":["5 2 10 2 10 6"]}
+  {"html":"<meter id=m min=20 max=10 value=50 low=30 high=1></meter>","script":"print(m.value, m.min, m.max, m.low, m.high, m.optimum);"}
+    text {"printed":["20 20 20 20 20 20"]}
+    chromium {"printed":["20 20 20 20 20 20"]}
+    firefox {"printed":["20 20 20 20 20 20"]}
+    webkit {"printed":["20 20 20 20 20 20"]}
+dom-button-type
+  {"html":"<button id=b></button>","script":"print(b.type); b.setAttribute('type', 'RESET'); print(b.type);"}
+    text {"printed":["submit","reset"]}
+    chromium {"printed":["submit","reset"]}
+    firefox {"printed":["submit","reset"]}
+    webkit {"printed":["submit","reset"]}
+  {"html":"<button id=b command=--x></button>","script":"print(b.type, b.command); b.command = 'SHOW-modal'; print(b.command); b.command = 'x'; print(JSON.stringify(b.command));"}
+    text {"printed":["button --x","show-modal","\"\""]}
+    chromium {"printed":["button --x","show-modal","\"\""]}
+    firefox {"printed":["button --x","show-modal","\"\""]}
+    webkit {"printed":["button --x","show-modal","\"\""]}
+
+# The members of tables (§4.9).
+dom-table-createcaption
+  {"html":"<table id=t><tbody></tbody></table>","script":"const c = t.createCaption(); print(t.caption === c, t.createCaption() === c, t.firstChild === c); t.deleteCaption(); print(t.caption);"}
+    text {"printed":["true true true","null"]}
+    chromium {"printed":["true true true","null"]}
+    firefox {"printed":["true true true","null"]}
+    webkit {"printed":["true true true","null"]}
+  {"html":"<table id=t></table>","script":"try { t.caption = document.createElement('p'); } catch (error) { print(error.name); } t.caption = null; print(t.caption);"}
+    text {"printed":["TypeError","null"]}
+    chromium {"printed":["TypeError","null"]}
+    firefox {"printed":["TypeError","null"]}
+    webkit {"printed":["TypeError","null"]}
+dom-table-createthead
+  {"html":"<table id=t><caption></caption><colgroup></colgroup><tbody></tbody></table>","script":"const h = t.createTHead(); t.createTFoot(); print([...t.children].map((e) => e.localName).join(), t.createTHead() === h);"}
+    text {"printed":["caption,colgroup,thead,tbody,tfoot true"]}
+    chromium {"printed":["caption,colgroup,thead,tbody,tfoot true"]}
+    firefox {"printed":["caption,colgroup,thead,tbody,tfoot true"]}
+    webkit {"printed":["caption,colgroup,thead,tbody,tfoot true"]}
+  {"html":"<table id=t></table>","script":"for (const name of ['tbody', 'thead']) try { t.tHead = document.createElement(name); print(t.tHead.localName); } catch (error) { print(error.name); }"}
+    text {"printed":["HierarchyRequestError","thead"]}
+    chromium {"printed":["HierarchyRequestError","thead"]}
+    firefox {"printed":["HierarchyRequestError","thead"]}
+    webkit {"printed":["HierarchyRequestError","thead"]}
+dom-table-createtbody
+  {"html":"<table id=t><tbody></tbody><tfoot></tfoot></table>","script":"const b = t.createTBody(); print(t.tBodies.length, t.children[1] === b, t.tBodies === t.tBodies);"}
+    text {"printed":["2 true true"]}
+    chromium {"printed":["2 true true"]}
+    firefox {"printed":["2 true true"]}
+    webkit {"printed":["2 true true"]}
+  {"html":"<table id=t><thead></thead></table>","script":"const b = t.createTBody(); print(t.lastChild === b);"}
+    text {"printed":["true"]}
+    chromium {"printed":["true"]}
+    firefox {"printed":["true"]}
+    webkit {"printed":["true"]}
+dom-table-rows
+  {"html":"<table id=t><tfoot><tr id=f></tfoot><tbody><tr id=b></tbody><thead><tr id=h></thead></table>","script":"t.append(document.createElement('tr')); print([...t.rows].map((r) => r.id + r.rowIndex + r.sectionRowIndex).join());"}
+    text {"printed":["h00,b10,22,f30"]}
+    chromium {"printed":["h00,b10,22,f30"]}
+    firefox {"printed":["h00,b10,2-1,f30"]}
+    webkit {"printed":["h00,b10,22,f30"]}
+  {"html":"<table id=t><tbody><tr><td><table><tr></table></tbody></table>","script":"print(t.rows.length);"}
+    text {"printed":["1"]}
+    chromium {"printed":["1"]}
+    firefox {"printed":["1"]}
+    webkit {"printed":["1"]}
+dom-table-insertrow
+  {"html":"<table id=t></table>","script":"t.insertRow(); print(t.innerHTML); t.insertRow(0).id = 'x'; print(t.rows[0].id, t.rows.length);"}
+    text {"printed":["<tbody><tr></tr></tbody>","x 2"]}
+    chromium {"printed":["<tbody><tr></tr></tbody>","x 2"]}
+    firefox {"printed":["<tbody><tr></tr></tbody>","x 2"]}
+    webkit {"printed":["<tbody><tr></tr></tbody>","x 2"]}
+  {"html":"<table id=t><tbody></tbody></table>","script":"for (const i of [1, -2, 0]) try { t.insertRow(i); print(t.innerHTML); } catch (error) { print(error.name); }"}
+    text {"printed":["IndexSizeError","IndexSizeError","<tbody><tr></tr></tbody>"]}
+    chromium {"printed":["IndexSizeError","IndexSizeError","<tbody><tr></tr></tbody>"]}
+    firefox {"printed":["IndexSizeError","IndexSizeError","<tbody><tr></tr></tbody>"]}
+    webkit {"printed":["IndexSizeError","IndexSizeError","<tbody><tr></tr></tbody>"]}
+dom-table-deleterow
+  {"html":"<table id=t><tr id=a><tr id=b></table>","script":"t.deleteRow(-1); print(t.rows[0].id, t.rows.length); t.deleteRow(0); print(t.rows.length); t.deleteRow(-1);"}
+    text {"printed":["a 1","0"]}
+    chromium {"printed":["a 1","0"]}
+    firefox {"printed":["a 1","0"]}
+    webkit {"printed":["a 1","0"]}
+  {"html":"<table id=t><tr></table>","script":"for (const i of [1, -2]) try { t.deleteRow(i); } catch (error) { print(error.name); }"}
+    text {"printed":["IndexSizeError","IndexSizeError"]}
+    chromium {"printed":["IndexSizeError","IndexSizeError"]}
+    firefox {"printed":["IndexSizeError","IndexSizeError"]}
+    webkit {"printed":["IndexSizeError","IndexSizeError"]}
+dom-tbody-insertrow
+  {"html":"<table><tbody id=b><tr id=a></tbody></table>","script":"b.insertRow(0).id = 'x'; b.insertRow().id = 'y'; print([...b.rows].map((r) => r.id).join()); b.deleteRow(1); print([...b.rows].map((r) => r.id).join());"}
+    text {"printed":["x,a,y","x,y"]}
+    chromium {"printed":["x,a,y","x,y"]}
+    firefox {"printed":["x,a,y","x,y"]}
+    webkit {"printed":["x,a,y","x,y"]}
+  {"html":"<table><tbody id=b></tbody></table>","script":"for (const f of [() => b.insertRow(1), () => b.deleteRow(0), () => b.deleteRow(-1)]) try { f(); print('fine'); } catch (error) { print(error.name); }"}
+    text {"printed":["IndexSizeError","IndexSizeError","fine"]}
+    chromium {"printed":["IndexSizeError","IndexSizeError","fine"]}
+    firefox {"printed":["IndexSizeError","IndexSizeError","fine"]}
+    webkit {"printed":["IndexSizeError","IndexSizeError","fine"]}
+dom-tr-insertcell
+  {"html":"<table><tr id=r><th></table>","script":"r.insertCell(); r.insertCell(0); print([...r.cells].map((c) => c.localName + c.cellIndex).join()); r.deleteCell(0); print(r.innerHTML);"}
+    text {"printed":["td0,th1,td2","<th></th><td></td>"]}
+    chromium {"printed":["td0,th1,td2","<th></th><td></td>"]}
+    firefox {"printed":["td0,th1,td2","<th></th><td></td>"]}
+    webkit {"printed":["td0,th1,td2","<th></th><td></td>"]}
+  {"html":"<table><tr id=r></table>","script":"for (const f of [() => r.insertCell(1), () => r.deleteCell(0), () => r.deleteCell(-1)]) try { f(); print('fine'); } catch (error) { print(error.name); } print(document.createElement('td').cellIndex);"}
+    text {"printed":["IndexSizeError","IndexSizeError","fine","-1"]}
+    chromium {"printed":["IndexSizeError","IndexSizeError","fine","-1"]}
+    firefox {"printed":["IndexSizeError","IndexSizeError","fine","-1"]}
+    webkit {"printed":["IndexSizeError","IndexSizeError","fine","-1"]}

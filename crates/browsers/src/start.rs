@@ -28,6 +28,7 @@ user_pref("browser.region.update.enabled", false);
 user_pref("browser.safebrowsing.malware.enabled", false);
 user_pref("browser.safebrowsing.phishing.enabled", false);
 user_pref("browser.search.update", false);
+user_pref("dom.navigation.navigationRateLimit.count", 0);
 user_pref("browser.shell.checkDefaultBrowser", false);
 user_pref("browser.startup.homepage_override.mstone", "ignore");
 user_pref("datareporting.healthreport.uploadEnabled", false);
