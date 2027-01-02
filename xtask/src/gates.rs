@@ -22,8 +22,8 @@ use crate::steps::{self, Ended, Job, Memory, Share, Steps};
 use crate::suites::{self, Settings};
 use crate::tree::{self, Finding, Tree};
 use crate::{
-    commits, counts, coverage, cycle, deps, fetch, files, generate, going, lake, large, layout, processes,
-    public_check, pushed, readmes, spec_check, specs, stops, units_first,
+    commits, counts, coverage, cycle, deps, examples, fetch, files, generate, going, lake, large, layout,
+    processes, public_check, pushed, readmes, spec_check, specs, stops, units_first,
 };
 
 /// What is different between the checks of a landing and those before a hand-off.
@@ -65,6 +65,8 @@ fn of_commits(repo: &Repo, base: &str, tree: &Tree) -> Result<(Vec<Commit>, Vec<
     findings.extend(stops::check(repo, base, tree, &commits)?);
     findings.extend(commits::check_read(&commits, &Lanes::of(repo)?.names()));
     findings.extend(commits::check_requirements(&commits, &specs));
+    let of_examples = examples::wrong_first_runs(repo, base, &commits).into_iter();
+    findings.extend(of_examples.map(|(hash, what)| Finding::new(&format!("commit {hash}"), 0, what)));
     Ok((commits, findings))
 }
 

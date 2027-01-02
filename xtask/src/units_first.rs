@@ -1011,6 +1011,7 @@ mod tests {
             committer: String::new(),
             proved: Vec::new(),
             lean: (0, 0),
+            examples: vec![],
         }
     }
 

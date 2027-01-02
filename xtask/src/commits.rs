@@ -12,7 +12,7 @@ use crate::diff::{self, Added};
 use crate::repo::{self, Repo};
 use crate::specs::{self, Entry, Spec};
 use crate::tree::{Finding, Tree};
-use crate::{gates, generate, layout, same};
+use crate::{examples, gates, generate, layout, same};
 
 /// One commit of a branch.
 #[derive(Clone, Debug, Default)]
@@ -36,6 +36,8 @@ pub struct Commit {
     pub proved: Vec<String>,
     /// How many lines of Lean it adds, and how many it takes out.
     pub lean: (usize, usize),
+    /// What it does to the files of examples.
+    pub examples: Vec<examples::Change>,
 }
 
 /// The commits a branch adds to `base`, oldest first.
@@ -65,6 +67,7 @@ pub fn since(repo: &Repo, base: &str) -> Result<Vec<Commit>> {
         let parents = parents.split_whitespace().count();
         let proved = proved(repo, &hash, &changed)?;
         let lean = lines_of_lean(repo, &hash)?;
+        let examples = examples::of_commit(repo, &hash, &changed);
         commits.push(Commit {
             hash,
             message,
@@ -78,6 +81,7 @@ pub fn since(repo: &Repo, base: &str) -> Result<Vec<Commit>> {
             committer,
             proved,
             lean,
+            examples,
         });
     }
     Ok(commits)
@@ -226,6 +230,14 @@ pub fn check(commits: &[Commit], specs: &BTreeMap<u16, Spec>) -> Vec<Finding> {
             if !commit.added.iter().any(adds_a_test) {
                 find("is a fix that adds no test citing a requirement (spec 002 FR7)".to_string());
             }
+        }
+        if commit.time >= examples::ORDER_FROM {
+            let is_by_hand = |path: &String| {
+                path.ends_with(".lean") && layout::inside(path, "lean/").is_some() && !path.contains("/Gen/")
+            };
+            let has_lean = commit.changed.iter().any(is_by_hand);
+            let lines = labelled(&commit.message, "Example:");
+            examples::wrong_order(&commit.examples, &lines, has_lean).into_iter().for_each(&mut find);
         }
         if commit.expected > 0 && !explains_expectations(&commit.message) {
             find(format!(
@@ -688,6 +700,7 @@ mod tests {
             committer: WHO.to_string(),
             proved: Vec::new(),
             lean: (0, 0),
+            examples: vec![],
         };
         check(&[commit], &specs).into_iter().map(|f| f.message).collect()
     }
@@ -733,6 +746,7 @@ mod tests {
             committer: WHO.to_string(),
             proved: Vec::new(),
             lean: (0, 0),
+            examples: vec![],
         }
     }
 

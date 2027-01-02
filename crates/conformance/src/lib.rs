@@ -34,7 +34,7 @@ pub use drive::{
 pub use expectations::{Cause, Expectations, NO_EDITION, NO_TEST, With, is_in};
 pub use given::{GIVEN, Given, NOT_YET, OPEN_SINCE};
 pub use judge::{Status, Verdict};
-pub use log::Log;
+pub use log::{Log, Logged, Ran};
 pub use metadata::Metadata;
 pub use protocol::check as check_protocol;
 pub use report::report;

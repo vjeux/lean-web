@@ -8,12 +8,13 @@ use std::process::Command;
 
 use anyhow::{Context as _, Result, ensure};
 use conformance::mutations::{Mutation, Tried};
-use conformance::{Occasion, Summary, Whole, examples};
+use conformance::{Log, Occasion, Summary, Whole, examples};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use versions::{VersionSet, Versions};
 
 use crate::cli::Verdict;
+use crate::examples as of_texts;
 use crate::generate::Lacking;
 use crate::layout::Crate;
 use crate::modules::Module;
@@ -364,10 +365,21 @@ impl OwnSuite {
 
     /// Run slices of it, or all of it. What it reads is there, and its executable is built.
     pub fn run(&self, repo: &Repo, set: &str, settings: Settings) -> Result<Summary> {
+        let asked = match settings.last {
+            false => of_texts::to_be_asked(repo, &self.folder, &self.name)?,
+            true => Vec::new(),
+        };
         self.is_built(repo)?;
         let versions = Versions::load(&repo.root)?;
+        let (log, file) =
+            (settings.log.clone(), suites::summary_file(repo, &self.name, set, settings.occasion));
         let call = self.call(repo, versions.set(set)?, &settings)?;
-        self.summary(repo, call, &suites::summary_file(repo, &self.name, set, settings.occasion))
+        let summary = self.summary(repo, call, &file)?;
+        if !asked.is_empty() {
+            let text = std::fs::read_to_string(&log).with_context(|| format!("reading {}", log.display()))?;
+            of_texts::write_first_runs(repo, &asked, &Log::read(&text)?)?;
+        }
+        Ok(summary)
     }
 
     /// The call of its crate that runs these, by its executable as it is built.
