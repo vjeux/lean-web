@@ -52,3 +52,6 @@
 228 | 0 0 (0480006C Expecting: ANY PRIVATE KEY)
 229 | 0 0 (0480006C Expecting: ANY PRIVATE KEY)
 230 | 0 0 (0480006C Expecting: ANY PRIVATE KEY)
+# These two were written with the Lean already there, after a breakage of it that nothing noticed, and before the release or the Lean was asked. 2: a file can have several blocks, also with CR alone at the end of its lines, and the next one begins behind the line that ends this one.
+235 | 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4 1 43 1 4
+236 | 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4 1 41 1 4

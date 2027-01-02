@@ -94,7 +94,7 @@ void Empty() {
 // 2: a label has any printable characters but hyphens, none too, single spaces and hyphens between them, and capital letters are others than small ones.
 void Labels() {
   for (const char* label : {"A", "a", "", "A B", "A  B", "A-B", "A--B", " A", "A ", "-A", "A-", "A\tB", "A:B", "\xC3\xA9"}) {
-    int n = sprintf(text, "-----BEGIN %s-----\nAAEC\n-----END %s-----\n", label, label);
+    int n = snprintf(text, sizeof text, "-----BEGIN %s-----\nAAEC\n-----END %s-----\n", label, label);
     Blocks(text, n, label, Nothing, nullptr);
     Blocks(text, n, "A", Nothing, nullptr);
   }
@@ -116,12 +116,12 @@ void Hyphens() {
 void Lines() {
   for (bool isBehindAnother : {false, true}) {
     for (int width : {4, 60, 63, 64, 65, 66, 68, 76, 250, 252, 253, 254, 255, 256, 400, 1000}) {
-      int n = sprintf(text, "-----BEGIN A-----\n%s", isBehindAnother ? "\n" : "");
+      int n = snprintf(text, sizeof text, "-----BEGIN A-----\n%s", isBehindAnother ? "\n" : "");
       for (int i = 0; i < 1000; i++) {
         text[n++] = 'A';
         if ((i + 1) % width == 0 || i == 999) text[n++] = '\n';
       }
-      n += sprintf(text + n, "-----END A-----\n");
+      n += snprintf(text + n, sizeof text - n, "-----END A-----\n");
       Blocks(text, n, "A", Nothing, nullptr);
     }
   }
@@ -129,9 +129,9 @@ void Lines() {
   Each({"-----BEGIN A-----\nAAEC\nAAECAwQFBgcI\n-----END A-----\n", "-----BEGIN A-----\n\nAAEC\nAAECAwQFBgcI\n-----END A-----\n", "-----BEGIN A-----\nAAECAwQFBgcI\nAAEC\n-----END A-----\n"});
   for (int width : {252, 253, 254, 255, 508}) {
     memset(text, 'x', width);
-    sprintf(text + width, "\n-----BEGIN A-----\nAAEC\n-----END A-----\n");
+    snprintf(text + width, sizeof text - width, "\n-----BEGIN A-----\nAAEC\n-----END A-----\n");
     Blocks(text, -1, "A", Nothing, nullptr);
-    sprintf(text + width, "-----BEGIN A-----\nAAEC\n-----END A-----\n");
+    snprintf(text + width, sizeof text - width, "-----BEGIN A-----\nAAEC\n-----END A-----\n");
     Blocks(text, -1, "A", Nothing, nullptr);
   }
 }
@@ -145,7 +145,7 @@ void Older() {
     S(wanted);
     printf(":");
     for (const char* label : labels) {
-      sprintf(text, "-----BEGIN %s-----\nAAEC\n-----END %s-----\n", label, label);
+      snprintf(text, sizeof text, "-----BEGIN %s-----\nAAEC\n-----END %s-----\n", label, label);
       BIO* bio = BIO_new_mem_buf(text, -1);
       unsigned char* data = nullptr;
       long n = 0;
@@ -180,12 +180,12 @@ void Encrypted() {
                            "Proc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-ECB,00112233445566778899AABBCCDDEEFF", "Proc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-ECB",
                            "Proc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00112233445566778899AABBCCDDEEFF\nMore: value", "Key: value\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00112233445566778899AABBCCDDEEFF",
                            "Proc-Type: 4,ENCRYPTED\r\nDEK-Info: AES-128-CBC,00112233445566778899AABBCCDDEEFF\r"}) {
-    sprintf(text, "-----BEGIN A-----\n%s\n\n%s\n-----END A-----\n", head, aes);
+    snprintf(text, sizeof text, "-----BEGIN A-----\n%s\n\n%s\n-----END A-----\n", head, aes);
     Blocks(text, -1, "A", Given, const_cast<char*>(password));
   }
-  sprintf(text, "-----BEGIN A-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: DES-EDE3-CBC,0011223344556677\n\n%s\n-----END A-----\n", des);
+  snprintf(text, sizeof text, "-----BEGIN A-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: DES-EDE3-CBC,0011223344556677\n\n%s\n-----END A-----\n", des);
   Blocks(text, -1, "A", Given, const_cast<char*>(password));
-  sprintf(text, "-----BEGIN A-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00112233445566778899AABBCCDDEEFF\n\n%s\n-----END A-----\n", aes);
+  snprintf(text, sizeof text, "-----BEGIN A-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00112233445566778899AABBCCDDEEFF\n\n%s\n-----END A-----\n", aes);
   Blocks(text, -1, "A", Given, const_cast<char*>(another));
   Blocks(text, -1, "A", Nothing, nullptr);
   Blocks(text, -1, "A", Refused, nullptr);
@@ -198,13 +198,35 @@ void Encrypted() {
 void More() {
   Each({"-----BEGIN A-----\rAAEC\r-----END A-----\r-----BEGIN A-----\rAwQF\r-----END A-----\r", "x\r-----BEGIN A-----\rAAEC\r-----END A-----\rx\r", "-----BEGIN A-----\xC3\xA9\nAAEC\n-----END A-----\n",
         "-----BEGIN A-----\nAAEC\n-----END A-----\xC3\xA9\n", "-----BEGIN A-----\nAAEC\n-----BEGIN B-----\nAwQF\n-----END A-----\n", "-----BEGIN A-----\nKey: value\n\n\nAAEC\n-----END A-----\n"});
-  int n = sprintf(text, "-----BEGIN A-----\r\n");
+  int n = snprintf(text, sizeof text, "-----BEGIN A-----\r\n");
   for (int i = 0; i < 253; i++) text[n++] = i < 252 ? 'A' : ' ';
-  sprintf(text + n, "\r\nAAEC\r\n-----END A-----\r\n");
+  snprintf(text + n, sizeof text - n, "\r\nAAEC\r\n-----END A-----\r\n");
   Blocks(text, -1, "A", Nothing, nullptr);
   for (const char* label : {"rsa PRIVATE KEY", "Ec PRIVATE KEY", "RSA private key"}) {
-    sprintf(text, "-----BEGIN %s-----\nAAEC\n-----END %s-----\n", label, label);
+    snprintf(text, sizeof text, "-----BEGIN %s-----\nAAEC\n-----END %s-----\n", label, label);
     Blocks(text, -1, "ANY PRIVATE KEY", Nothing, nullptr);
+  }
+}
+
+// What is left in a BIO behind a block, for lines that end in each way, with a line of any length in front: the next call goes on there.
+void Left() {
+  for (const char* end : {"\n", "\r\n", "\r"}) {
+    for (const char* label : {"A", ""}) {
+      for (int lead = 0; lead < 16; lead++) {
+        memset(text, 'x', lead);
+        snprintf(text + lead, sizeof text - lead, "%s-----BEGIN %s-----%sAAEC%s-----END %s-----%s-----BEGIN %s-----%sAwQF%s-----END %s-----%smore", end, label, end, end, label, end, label, end, end, label, end);
+        BIO* bio = BIO_new_mem_buf(text, -1);
+        for (int i = 0; i < 2; i++) {
+          unsigned char* data = nullptr;
+          long n = 0;
+          N(PEM_bytes_read_bio(&data, &n, nullptr, label, bio, Nothing, nullptr));
+          N(BIO_pending(bio));
+          OPENSSL_free(data);
+        }
+        BIO_free_all(bio);
+      }
+      End();
+    }
   }
 }
 
@@ -224,4 +246,5 @@ void calls() {
   Headers();
   Encrypted();
   More();
+  Left();
 }
