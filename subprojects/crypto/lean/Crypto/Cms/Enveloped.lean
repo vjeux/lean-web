@@ -133,7 +133,7 @@ def EncryptedData.decrypt (own : EncryptedData) (key : ByteArray) (content : Opt
 inductive To where
   /-- "[T]he content-encryption key is encrypted in the recipient's public key" (RFC 5652, 6). -/
   | transport (recipient : Identifier) (key : PublicKey) (by_ : Transport) (random : ByteArray)
-  /-- "[T]he recipient's public key and the sender's private key are used to generate a pairwise symmetric key": with a key that is made for this message and stands in it, or one of a certificate, by which the two algorithms differ (RFC 3370, 4.1.1 and 4.1.2). -/
+  /-- "[T]he recipient's public key and the sender's private key are used to generate a pairwise symmetric key": with a key that is made for this message and stands in it, or one of a certificate, by which the two algorithms differ (RFC 5652, 6; RFC 3370, 4.1.1 and 4.1.2). -/
   | agreement (sender : PrivateKey) (certificate : Option Identifier) (ukm : Option ByteArray) (wrap : KeyWrap) (readers : List (Identifier × PublicKey × ByteArray))
   | symmetric (identifier kek : ByteArray) (wrap : KeyWrap) (random : ByteArray)
   /-- A password with the parameters of PBKDF2 or scrypt, or a key without them (RFC 3211, 1.2.1). -/
@@ -202,7 +202,7 @@ def AuthenticatedData.macOctets (own : AuthenticatedData) (content : ByteArray) 
     attributesEncoded all
   | _, _ => throw ⟨"RFC 5652, 9.1", "a hash function and attributes are there together or not at all"⟩
 
-/-- The content, where its code is right under this key: "the message digest value calculated by the recipient MUST be the same as the value of the message-digest attribute", and the code the one that the message has (RFC 5652, 9.3). -/
+/-- The content, where its code is right under this key: "the content message digest value calculated by the recipient MUST be the same as the message digest value included in the authAttrs message-digest attribute", and the code the one that the message has (RFC 5652, 9.3). -/
 def AuthenticatedData.verify (own : AuthenticatedData) (key : ByteArray) (content : Option ByteArray := none) : Result ByteArray := do
   let some content := own.content.content.or content | throw ⟨"RFC 5652, 5.2", "the content isn't in the message"⟩
   if hmac (← macOf own.macAlgorithm) key (← own.macOctets content) ≠ own.mac then throw ⟨"RFC 5652, 9.3", "the code is wrong"⟩

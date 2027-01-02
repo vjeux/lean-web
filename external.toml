@@ -2832,6 +2832,16 @@ files = { "rfc3174.txt" = "https://www.rfc-editor.org/rfc/rfc3174.txt" }
 hash = "sha256:b528dd0de8b960e3a76a166b74eb0ee32f811f435d1dee6e4679afb4c37f6c27"
 license = "the Internet Society's, which permits copying it and implementing it (\"Full Copyright Statement\")"
 
+[rfc3161]
+title = "RFC 3161, Internet X.509 Public Key Infrastructure Time-Stamp Protocol (TSP)"
+used-by = ["gen", "coverage", "conformance crypto/modules"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc3161.versions.2001-08]
+files = { "rfc3161.txt" = "https://www.rfc-editor.org/rfc/rfc3161.txt" }
+hash = "sha256:d90d0bb94329d074f2401c8f804f5f49e81da88b848f3f58b282ae6932ba6df5"
+license = "the Internet Society's, which permits copying it and implementing it (\"Full Copyright Statement\")"
+
 [rfc3211]
 title = "RFC 3211, Password-based Encryption for CMS"
 used-by = ["coverage", "conformance crypto/printed"]
@@ -3012,6 +3022,16 @@ files = { "rfc4648.txt" = "https://www.rfc-editor.org/rfc/rfc4648.txt" }
 hash = "sha256:74c58af725ce1ef8d13228ff3ddb827d73b6aedb9d8caa3dde3a24c71439b8a3"
 license = "BCP 78's, which permits copying it and implementing it (\"Full Copyright Statement\")"
 
+[rfc5035]
+title = "RFC 5035, Enhanced Security Services (ESS) Update: Adding CertID Algorithm Agility"
+used-by = ["gen", "coverage", "conformance crypto/modules"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc5035.versions.2007-08]
+files = { "rfc5035.txt" = "https://www.rfc-editor.org/rfc/rfc5035.txt" }
+hash = "sha256:6e9af756ed63964ff38bd44e131902cdecd772b4387913cdf8729e3f849f6623"
+license = "BCP 78's, which permits copying it and implementing it (\"Full Copyright Statement\")"
+
 [rfc5054]
 title = "RFC 5054, Using the Secure Remote Password (SRP) Protocol for TLS Authentication"
 used-by = ["coverage"]
@@ -3151,6 +3171,16 @@ latest = { fixed = "an RFC does not change" }
 files = { "rfc5794.txt" = "https://www.rfc-editor.org/rfc/rfc5794.txt" }
 hash = "sha256:9c21bc360a54bb776850e86a351bd53ba10b24c29c58987d550bf4b377bcfd53"
 license = "IETF Trust's Legal Provisions (its section \"Copyright Notice\")"
+
+[rfc5816]
+title = "RFC 5816, ESSCertIDv2 Update for RFC 3161"
+used-by = ["coverage"]
+latest = { fixed = "an RFC does not change" }
+
+[rfc5816.versions.2010-03]
+files = { "rfc5816.txt" = "https://www.rfc-editor.org/rfc/rfc5816.txt" }
+hash = "sha256:7a27f9a2db783b08273a8600b73deb3ef8dab48ffcafa4d35489a977db04be5d"
+license = "IETF Trust's Legal Provisions, with Simplified BSD for code (its section \"Copyright Notice\")"
 
 [rfc5869]
 title = "RFC 5869, HMAC-based Extract-and-Expand Key Derivation Function (HKDF)"

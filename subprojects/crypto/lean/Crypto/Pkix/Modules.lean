@@ -26,6 +26,12 @@ def readModules (names : List String) : List Module :=
 /-- What some modules say together. RFC 5911 and 5912 need types with the same objects in them to be alike. -/
 def specOf (names : List String) : Spec := Spec.of (readModules names) (areObjectsAlike := true)
 
+/-- The same where modules name older editions of others by identifiers that the newer ones don't have: here they take from modules by their names, and `called` gives a newer one the name of an older one. -/
+def specByNames (names : List String) (called : List (String × String) := []) (more : List Module := []) : Spec :=
+  let byName (own : Module) : Module := { own with imports := own.imports.map (·.map ({ · with identifier := [] })) }
+  let renamed := called.flatMap fun (name, older) => (readModules [name]).map ({ · with name := older })
+  Spec.of ((more ++ renamed ++ readModules names).map byName) (areObjectsAlike := true)
+
 /-- What a text without a module takes from others: both versions of SEC 2 take from SEC 1 the types that they do not define. -/
 def importsOf (text : String) : String :=
   if text.startsWith "sec2" then "IMPORTS FieldID, FieldTypes, Curve, ECPoint FROM SEC1-v1-9;\n" else ""

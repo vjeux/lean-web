@@ -24,10 +24,7 @@ def pkcs7Module : Option Module :=
 /-- "This standard has one ASN.1 export: PFX" (RFC 7292, 4): its module, which is "an ASN.1 module called PKCS-12" (RFC 7292, D), with those that it takes from: PKCS #7, PKCS #8 (RFC 5208) and PKCS #9 (RFC 2985). They name editions of X.501 and of PKCS #5 by identifiers that the newer ones don't have, so that here they take from modules by
 their names. -/
 def files : Thunk Spec := .mk fun _ =>
-  let newer := (readModules ["PKCS5v2-1"]).map ({ · with name := "PKCS-5" })
-  let all := readModules ["PKCS-12", "PKCS-8", "PKCS-9", "PKIX1Explicit88", "InformationFramework"]
-  let byName (own : Module) : Module := { own with imports := own.imports.map (·.map ({ · with identifier := [] })) }
-  Spec.of ((pkcs7Module.toList ++ newer ++ all).map byName) (areObjectsAlike := true)
+  specByNames ["PKCS-12", "PKCS-8", "PKCS-9", "PKIX1Explicit88", "InformationFramework"] [("PKCS5v2-1", "PKCS-5")] pkcs7Module.toList
 
 /-- "ASN.1 and BER-encoding ensure platform independence" (RFC 7292, 4): a value of a type of the module, by BER. An open type stays the octets that stand in the file, whatever its table knows of it: what is in a bag is read by its identifier (`heldOf`), and a nickname that is none spoils no file. -/
 def readType (type : String) (own : ByteArray) (rules : Rules := .basic) : Result Val := do decode files.get rules {} files.get.fuel (← files.get.type? "PKCS-12" type) (← Ber.read rules own.toList)

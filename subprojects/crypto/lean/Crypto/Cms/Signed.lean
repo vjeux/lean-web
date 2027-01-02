@@ -115,7 +115,7 @@ def SignedData.verify (own : SignedData) (content : Option ByteArray := none) (o
         let some certificate := certificate | throw ⟨"RFC 5652, 5.6", "nobody has the signer's certificate"⟩
         signer.verify (some own.content.type) content (← keyOf certificate certificates prepare) rule }
 
-/-- The signatures on a signature, "over the contents octets of the signature OCTET STRING in a SignerInfo value" (RFC 5652, 11.4). "The UnsignedAttributes in a signerInfo may include multiple instances of the countersignature attribute", each of which "MUST" have a value or more. -/
+/-- The signatures on a signature, "one or more signatures on the contents octets of the signature OCTET STRING in a SignerInfo value" (RFC 5652, 11.4). "The UnsignedAttributes in a signerInfo may include multiple instances of the countersignature attribute", each of which "MUST" have a value or more. -/
 def SignerInfo.countersignatures (own : SignerInfo) : Result (List SignerInfo) := do
   let all ← ((own.unsignedAttributes.getD []).filter (·.type = idCountersignature)).mapM fun one => do
     if one.values.isEmpty then throw ⟨"RFC 5652, 11.4", "a signature on a signature is without a value"⟩

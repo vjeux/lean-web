@@ -216,7 +216,7 @@ theorem unformatted_formatted {blockSize : Nat} {key padding text : ByteArray} (
 
 /-! ## Every cipher, and every wrap -/
 
-/-- spec 063 FR20: "The same initialization vector and key" give the content back (RFC 5652, 6.3), by every cipher for contents. -/
+/-- spec 063 FR20: The same vector and key give the content back (RFC 5652, 6.3), by every cipher for contents. -/
 theorem ContentCipher.decrypt_encrypt {own : ContentCipher} {key content encrypted : ByteArray} (h : own.encrypt key content = some encrypted) : own.decrypt key encrypted = some content := by
   match own, h with
   | .of cipher iv, h =>

@@ -1,7 +1,9 @@
 import Crypto.Gen.Pieces.Rfc2985
+import Crypto.Gen.Pieces.Rfc3161
 import Crypto.Gen.Pieces.Rfc3279
 import Crypto.Gen.Pieces.Rfc3739
 import Crypto.Gen.Pieces.Rfc4055
+import Crypto.Gen.Pieces.Rfc5035
 import Crypto.Gen.Pieces.Rfc5208
 import Crypto.Gen.Pieces.Rfc5280
 import Crypto.Gen.Pieces.Rfc5480
@@ -57,6 +59,21 @@ def all : List (String × String × String) := [
   ("rfc2985", "5.5.1", Rfc2985.section_5_5_1),
   ("rfc2985", "5.5.2", Rfc2985.section_5_5_2),
   ("rfc2985", "6.1", Rfc2985.section_6_1),
+  ("rfc3161", "2.3", Rfc3161.section_2_3),
+  ("rfc3161", "2.4.1", Rfc3161.section_2_4_1),
+  ("rfc3161", "2.4.1", Rfc3161.section_2_4_1'1),
+  ("rfc3161", "2.4.1", Rfc3161.section_2_4_1'2),
+  ("rfc3161", "2.4.2", Rfc3161.section_2_4_2),
+  ("rfc3161", "2.4.2", Rfc3161.section_2_4_2'1),
+  ("rfc3161", "2.4.2", Rfc3161.section_2_4_2'2),
+  ("rfc3161", "2.4.2", Rfc3161.section_2_4_2'3),
+  ("rfc3161", "2.4.2", Rfc3161.section_2_4_2'4),
+  ("rfc3161", "2.4.2", Rfc3161.section_2_4_2'5),
+  ("rfc3161", "2.4.2", Rfc3161.section_2_4_2'6),
+  ("rfc3161", "2.4.2", Rfc3161.section_2_4_2'7),
+  ("rfc3161", "A", Rfc3161.section_A),
+  ("rfc3161", "A", Rfc3161.section_A'1),
+  ("rfc3161", "D", Rfc3161.section_D),
   ("rfc3279", "2.2.1", Rfc3279.section_2_2_1),
   ("rfc3279", "2.2.1", Rfc3279.section_2_2_1'1),
   ("rfc3279", "2.2.1", Rfc3279.section_2_2_1'2),
@@ -100,6 +117,11 @@ def all : List (String × String × String) := [
   ("rfc4055", "5", Rfc4055.section_5'1),
   ("rfc4055", "5", Rfc4055.section_5'2),
   ("rfc4055", "5", Rfc4055.section_5'3),
+  ("rfc5035", "3", Rfc5035.section_3),
+  ("rfc5035", "3", Rfc5035.section_3'1),
+  ("rfc5035", "4", Rfc5035.section_4),
+  ("rfc5035", "5", Rfc5035.section_5),
+  ("rfc5035", "6", Rfc5035.section_6),
   ("rfc5208", "5", Rfc5208.section_5),
   ("rfc5208", "6", Rfc5208.section_6),
   ("rfc5280", "4.1", Rfc5280.section_4_1),

@@ -2406,7 +2406,7 @@
   (1) If the current time is after the value of the CRL next update field,
 6.3.3/6 Crypto.Pkix.processList
   (i) If use-deltas is set and either the certificate or the CRL contains
-6.3.3/7 Crypto.Pkix.RevocationList.isCurrent, Crypto.Pkix.processList
+6.3.3/7 Crypto.Pkix.RevocationInputs.isReplaced
   (ii) Update the local CRL cache with a current complete CRL, verify that
 6.3.3/8 Crypto.Pkix.processList
   If use-deltas is set and either the certificate or the CRL contains the

@@ -1,6 +1,7 @@
 import Crypto.Pkix.Bundle
 import Crypto.Pkix.RevocationList
 import Crypto.Pkix.WriteKeys
+import Crypto.Pkix.WriteNames
 
 /-!
 # Messages of CMS
@@ -91,8 +92,6 @@ def identifierOf : Val → Result Identifier
   | .choice "issuerAndSerialNumber" own => issuerAndSerialOf own
   | .choice "subjectKeyIdentifier" own => do return .subjectKey (← octets own)
   | _ => wrongShape "an identifier"
-
-def nameValue (own : Name) : Val := .choice "rdnSequence" (.list (own.map fun part => .bag (part.map fun one => .components [("type", .arcs one.type), ("value", .encoded one.value)])))
 
 def Identifier.value : Identifier → Val
   | .issuerAndSerial issuer serial => .choice "issuerAndSerialNumber" (.components [("issuer", nameValue issuer), ("serialNumber", .integer serial)])
@@ -190,7 +189,7 @@ def SignerInfo.value (own : SignerInfo) : Val := .components ([("version", numbe
 /-- What stands for an OCTET STRING in a message of PKCS #7: the tag of another type, and whether it is made of other elements. -/
 abbrev Element := Tag × Bool
 
-/-- A content with its type: "The eContentType is an object identifier", which "uniquely specifies the content type", and "eContent is the content itself, carried as an octet string", or is absent: "external signatures" (RFC 5652, 5.2). -/
+/-- A content with its type: `eContentType`, an object identifier that "uniquely specifies the content type", and "eContent is the content itself, carried as an octet string", or is absent: "external signatures" (RFC 5652, 5.2). -/
 structure Content where
   type : List Nat := idData
   content : Option ByteArray := none

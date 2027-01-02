@@ -23,9 +23,6 @@ def identifier? (own : Json) : Option (List Nat) := do ((← own.str?).splitOn "
 
 def fault (own : Asn1.Fault) : Json := .obj [("error", .str s!"{own.rule}: {own.what}")]
 
-/-- How many issuers of lists can stand behind each other in a request (spec 063 FR16): PKITS has two. -/
-def mostListIssuers : Nat := 4
-
 /-- Whether there is a path from an anchor to a certificate: `certificate`, `anchors`, `others`, a time, `now`, in seconds from 1970 on, and if somebody asks for them the policies, the purpose and the name, the address or the address for mail that is wanted; with `needs the purpose` the last certificate has to have it by its own name, and no wildcard counts right below one of the names in `registries`.
 `between` is how many certificates that are not self-issued can be between the two; `lists` are revocation lists, and with them every certificate has to be known not to be revoked, with `deltas` also by those that say what changed.
 `strict` is for all that RFC 5280 demands of whoever makes certificates, `browser` for the algorithms and keys that one of the two takes, and `anchor` for what the anchor's own certificate says. The answer has the path, the policies that hold for it, and the notices and statements that come with these. -/

@@ -1,0 +1,11 @@
+# What is read of RFC 3161 otherwise than it is written (spec 063 FR8): an erratum that the RFC Editor verified belongs to the text, and every other
+# correction has a page in docs/spec-issues/. The words of an erratum are the RFC Editor's, and read from there.
+
+erratum 1879 (§3.4)
+erratum 2931 (§2.4.2, §C)
+erratum 2932 (§2.4.2, §C)
+
+correction asn1-modules (§2.4.2, §C)
+    addInfoNotAvailable (17)
+  becomes
+    addInfoNotAvailable (17),

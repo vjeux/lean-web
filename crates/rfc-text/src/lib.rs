@@ -172,8 +172,8 @@ mod tests {
                     wrong.push(format!("{name}: no section `{number} {}`", title.trim_start()));
                 }
             }
-            // What such a text says of the annexes of others, and the modules that it takes out of them.
-            const OF_OTHERS: [&str; 2] = ["rfc3551", "rfc5911"];
+            // What such a text says of the annexes of others, and the modules that it takes out of them. RFC 5035 has new sections for RFC 2634.
+            const OF_OTHERS: [&str; 3] = ["rfc3551", "rfc5035", "rfc5911"];
             let (lost, own) = own_references(&rfc);
             if lost.len() > 6 && lost.len() * 4 > own && !OF_OTHERS.contains(&name) {
                 wrong.push(format!(

@@ -338,7 +338,7 @@
   Responses can contain four times -- thisUpdate, nextUpdate, producedAt,
 4.2.2.1/2 reader
   The semantics of these fields are defined in Section 2.4.
-4.2.2.1/3 Crypto.Pkix.timeOf, Crypto.Ocsp.timeValue
+4.2.2.1/3 Crypto.Pkix.timeOf, Crypto.Pkix.timeValue
   The format for GeneralizedTime is as specified in Section 4.1.2.5.2 of
 4.2.2.1/4 reader
   The thisUpdate and nextUpdate fields define a recommended validity

@@ -169,6 +169,9 @@ def findPath (inputs : Anchored → PathInputs) (rule : PathRule) (anchors : Lis
 
 /-! ## Whether a certificate of a path was revoked -/
 
+/-- How many issuers of lists can stand behind each other (spec 063 FR16): PKITS has two. -/
+def mostListIssuers : Nat := 4
+
 /-- The status of a certificate of a path by the lists that are there (RFC 5280, 6.1.3 a 3 and 6.3.3). A list is verified by the key of whoever issued the certificate too, by the anchor's, or by that of a certificate among `others`:
 "Obtain and validate the certification path for the issuer of the complete CRL. The trust anchor for the certification path MUST be the same as the trust anchor used to validate the target certificate. If the version of the
 CRL issuer's certificate is version 3 (v3), then verify that the key usage extension is present and verify that the cRLSign bit is set" (RFC 10007, 4, for step f). The certificates of that path have their status by the same
@@ -179,7 +182,8 @@ def statusBy (own : RevocationInputs) (lists : List RevocationList) (others : Li
   | depth + 1, asked, issuer, certificate =>
     let found (list : RevocationList) : Option PublicKey := (others.filter fun one => one.signsLists && Name.matches own.prepare one.subject list.issuer).findSome? fun one =>
       let key := if asked.any (·.encoded == one.encoded) then (publicKeyOf one.key).bind Except.toOption else
-        let inputs : Anchored → PathInputs := fun _ => { now := own.now, anchor := anchor.anchor, prepare := own.prepare, signatures := own.signatures, recognizes := own.recognizes
+        -- Whoever issued a list has to have a valid path when it was made, for a time in the past.
+        let inputs : Anchored → PathInputs := fun _ => { now := if own.takesLater then max own.now list.thisUpdate.2 else own.now, anchor := anchor.anchor, prepare := own.prepare, signatures := own.signatures, recognizes := own.recognizes
                                                          status := statusBy own lists others anchor depth (one :: asked) }
         (findPath inputs {} [anchor] others one own.prepare).toOption.bind (·.2.key)
       key.filter (list.isSignedBy own.signatures)

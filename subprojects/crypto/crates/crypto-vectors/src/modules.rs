@@ -21,7 +21,7 @@ pub struct Modules;
 
 /// Modules that others import and that are not here: with an identifier of theirs an import is about one version, and names that come from that have no definition here. Each with which version of
 /// the module is here instead, or why none is.
-const ELSEWHERE: [(&str, &str); 19] = [
+const ELSEWHERE: [(&str, &str); 20] = [
     ("AuthenticationFramework", "the one of X.509 (10/2019); older texts import that of an older edition"),
     ("CertificateExtensions", "the same"),
     (
@@ -35,6 +35,7 @@ const ELSEWHERE: [(&str, &str); 19] = [
     ("PKCS-5", "PKCS5v2-1, that of RFC 8018"),
     ("PKCS-7", "CryptographicMessageSyntax2004, that of RFC 5652"),
     ("PKCS5v2-0", "PKCS5v2-1, that of RFC 8018"),
+    ("PKIXCMP", "PKIXCMP-2009, that of RFC 5912"),
     ("PKIX1Explicit88", "that of RFC 5280, which has another identifier than that of RFC 3280"),
     ("PKIX1Implicit88", "the same"),
     ("PasswordPolicy", "none: passwords of a directory"),
@@ -47,7 +48,7 @@ const ELSEWHERE: [(&str, &str); 19] = [
 ];
 
 /// The modules that break a rule as they are printed, each with the rule and why it is read all the same (docs/spec-issues/asn1-modules.md). A rule that is on the list and is kept is a fault, too.
-const SLIPS: [(&str, &str, &str); 8] = [
+const SLIPS: [(&str, &str, &str); 9] = [
     (
         "AttributeCertificateDefinitions",
         "25.6.1",
@@ -57,6 +58,7 @@ const SLIPS: [(&str, &str, &str); 8] = [
     ("AuthenticationFramework", "X.683, 8.6", "a parameter of `FINGERPRINT` that nothing uses"),
     ("CertificateExtensions", "25.6.1", "the same with what qualifies a policy"),
     ("CryptographicMessageSyntax-2009", "13.20", "a name with its module that is imported once"),
+    ("ExtendedSecurityServices-2006", "14.4", "the same as of PKIXAttributeCertificate"),
     (
         "PKIX1Explicit88",
         "31.2.5",
@@ -67,7 +69,7 @@ const SLIPS: [(&str, &str, &str); 8] = [
 ];
 
 /// The assignments that a section prints otherwise than each module that has the name, or that no module has, with why. One that stands here and is what a module has is a fault, too.
-const OTHERWISE: [(&str, &str, &[&str], &str); 44] = [
+const OTHERWISE: [(&str, &str, &[&str], &str); 45] = [
     ("rfc2315", "§13", &["EncryptedData"], "RFC 5652 has attributes in it too"),
     (
         "rfc2315",
@@ -87,6 +89,12 @@ const OTHERWISE: [(&str, &str, &[&str], &str); 44] = [
     ("rfc2315", "§8", &["Data"], "nothing imports it"),
     ("rfc2315", "§9.4", &["DigestInfo"], "RFC 8017 calls the types of its components otherwise"),
     ("rfc2985", "§6.1", &["pkcs9CaseIgnoreMatch"], "the module names its parts differently"),
+    (
+        "rfc3161",
+        "§A",
+        &["id-aa-timeStampToken", "SignatureTimeStampToken"],
+        "the module, which the text prints behind this annex, doesn't have them",
+    ),
     ("rfc3279", "§2.2.1", &["sha-1WithRSAEncryption"], "the module calls it sha1WithRSAEncryption"),
     ("rfc3279", "§2.2.3", &["Ecdsa-Sig-Value"], "RFC 5912 calls it ECDSA-Sig-Value"),
     (

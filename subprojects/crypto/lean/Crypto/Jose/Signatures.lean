@@ -22,7 +22,7 @@ structure Signed where
   signature : ByteArray
 deriving Inhabited
 
-/-- "The JOSE Header [is] the union of the members of the JWS Protected Header and the JWS Unprotected Header" (RFC 7515, 3.2 and 7.2.1). -/
+/-- "the members of the JOSE Header are the union of the members of the JWS Protected Header and the JWS Unprotected Header values that are present" (RFC 7515, 3.2 and 7.2.1). -/
 def Signed.header (own : Signed) : Json := .object (own.protectedHeader ++ own.unprotected)
 
 /-- A JWS: its payload, as it was written and as octets, with its signatures. -/

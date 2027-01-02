@@ -52,7 +52,7 @@ where
     | own :: rest => (own.toString ++ ·) <$> plain rest
     | [] => some ""
 
-/-- "[S]uch responders are in the authority information access extension of a certificate": "Clients MUST support the AIA extension […] and MUST recognize the id-ad-ocsp access method" (RFC 9919, 4.1; RFC 6960, 3.1). -/
+/-- Where a certificate says that its responders are: "Clients MUST support the AIA extension […] and MUST recognize the id-ad-ocsp access method" (RFC 9919, 4.1; and see RFC 6960, 3.1). -/
 def respondersOf (own : Pkix.Certificate) : List String := ((own.authorityInfoAccess.getD []).filter (·.method = accessMethod 1)).filterMap fun one => match one.location with
   | .uri own => some own
   | _ => none

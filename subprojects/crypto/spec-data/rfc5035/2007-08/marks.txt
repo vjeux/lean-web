@@ -1,0 +1,242 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+1/1 reader
+  In the original Enhanced Security Services (ESS) for S/MIME document
+1/2 reader
+  This structure, called ESSCertID, identifies a certificate by its hash.
+1/3 reader
+  The structure is hardwired to use a SHA-1 hash value.
+1/4 reader
+  The recent attacks on SHA-1 require that we define a new attribute that
+1/5 reader
+  This document performs that task.
+1/6 reader
+  This document defines the structure ESSCertIDv2 along with a new
+1/7 reader
+  This document allows for the structure to have algorithm agility by
+1/8 reader
+  This document specifies the continued use of ESSCertID to ensure
+1.1/1 reader
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+1.2/1 head
+  This document updates Section 5.4 of RFC 2634.
+1.2/2 head
+  Once the updates are applied, the revised section will have the following
+1.2/3 head
+  5.4 Signing Certificate Attribute Definitions
+1.2/4 head
+  5.4.1 Signing Certificate Attribute Definition Version 2
+1.2/5 head
+  5.4.1.1 Certificate Identification Version 2
+1.2/6 head
+  5.4.2 Signing Certificate Attribute Definition Version 1
+1.2/7 head
+  5.4.2.1 Certificate Identification Version 1
+1.2/8 head
+  In addition, the ASN.1 module in Appendix A is replaced.
+2/1 head
+  5.4 Signing Certificate Attribute Definitions
+2/3 reader
+  Two different attributes exist for this due to a flaw in the original
+2/4 Crypto.Cms.SigningCertificate.read
+  The only substantial difference between the two attributes is that
+2/5 reader
+  With the recent advances in the ability to create hash collisions for
+2/8 Crypto.Cms.signingCertificates
+  Applications SHOULD recognize both attributes as long as they consider
+2/10 head
+  Four cases exist that need to be taken into account when using this
+2/12 Crypto.Cms.signerAmong, Crypto.Tsp.validate
+  Signature validates and the hashes match: This is the success case.
+2/14 Crypto.Cms.signerAmong, Crypto.Tsp.validate
+  Signature validates and the hashes do not match: In this case, the
+2/18 Crypto.Cms.signerAmong, Crypto.Tsp.validate
+  Signature fails validation and the hashes match: In this case, it can be
+2/19 Crypto.Cms.signerAmong, Crypto.Tsp.validate
+  This is a failure case.
+2/21 Crypto.Cms.signerAmong, Crypto.Tsp.validate
+  Signature fails validation and the hashes do not match: In this case, it
+2/22 Crypto.Cms.signerAmong, Crypto.Tsp.validate
+  Applications should attempt a search for a different certificate that
+3/2 head
+  5.4.1 Signing Certificate Attribute Definition Version 2
+3/3 reader
+  The signing certificate attribute is designed to prevent the simple
+3/4 head
+  SigningCertificateV2 is identified by the OID:
+3/6 head
+  The attribute has the ASN.1 definition:
+3/8 Crypto.Cms.SigningCertificate
+  certs contains the list of certificates that are to be used in validating
+3/10 Crypto.Cms.CertificateId.of
+  The encoding of the ESSCertIDv2 for this certificate SHOULD include the
+3/11 Crypto.Cms.CertificateId.of
+  If other constraints ensure that issuerAndSerialNumber will be present in
+3/12 Crypto.Cms.signerAmong
+  The certificate identified is used during the signature verification
+3/13 Crypto.Cms.signerAmong
+  If the hash of the certificate does not match the certificate used to
+3/15 reader
+  Certificates can be either attribute certificates (limiting
+3/16 Crypto.Cms.CertificateId.of
+  The issuerSerial field (in the ESSCertIDv2 structure) SHOULD be present
+3/17 Crypto.Cms.allowedBy
+  If only the signing certificate is present in the sequence, there are no
+3/19 Crypto.Cms.policiesOf
+  This value suggests a policy value to be used in the relying party's
+3/20 reader
+  The definition of PolicyInformation can be found in [RFC3280].
+3/22 reader
+  CMS defines SignedAttributes as a SET OF Attribute.
+3/24 reader
+  CMS defines the ASN.1 syntax for the signed attributes to include
+3/26 Crypto.Cms.signingCertificates
+  There MUST NOT be zero or multiple instances of AttributeValue present in
+4/1 head
+  Insert the following text as a new section.
+4/3 reader
+  The best way to identify certificates is an often-discussed issue.
+4/4 reader
+  The ESSCertIDv2 structure supplies two different fields that are used for
+4/6 reader
+  Hashes are convenient in that they are frequently used by certificate
+4/7 reader
+  The use of the hash is required by this structure since the detection of
+4/8 reader
+  The issuer/serial number pair is the method of identification of
+4/9 reader
+  That document imposes a restriction for certificates that the issuer
+4/10 reader
+  The issuer/serial number pair would therefore normally be sufficient to
+4/11 reader
+  (This assumes the same issuer name is not reused from the set of trust
+4/12 reader
+  The issuer/serial number pair can be stored in the sid field of the
+4/13 reader
+  However, the sid field is not covered by the signature.
+4/14 reader
+  In the cases where the issuer/serial number pair is not used in the sid
+4/15 reader
+  Attribute certificates and additional public key certificates containing
+4/16 reader
+  When an attribute certificate or an additional public key certificate is
+4/17 out it is for whoever writes a file, and a reader takes any
+  For this reason, these certificates SHOULD be identified by the
+4/18 head
+  This document defines a certificate identifier as:
+4/22 head
+  The fields of ESSCertIDv2 are defined as follows:
+4/23 Crypto.Cms.CertificateId.isOf
+  hashAlgorithm contains the identifier of the algorithm used in computing
+4/24 Crypto.Cms.CertificateId.isOf
+  certHash is computed over the entire DER-encoded certificate (including
+4/25 Crypto.Cms.CertificateId
+  issuerSerial holds the identification of the certificate.
+4/26 Crypto.Cms.CertificateId
+  The issuerSerial would normally be present unless the value can be
+4/27 head
+  The fields of IssuerSerial are defined as follows:
+4/28 Crypto.Cms.CertificateId.of
+  issuer contains the issuer name of the certificate.
+4/30 out nothing that a browser or Node does reaches it
+  For attribute certificates, the issuer MUST contain the issuer name field
+4/31 Crypto.Cms.CertificateId.of
+  serialNumber holds the serial number that uniquely identifies the
+5/2 head
+  (Note: This section does not present new material.
+5/3 head
+  This section contains the original contents of Section 5.4 in [ESS],
+5/4 head
+  Insert the following text as a new section.
+5/5 head
+  5.4.2 Signing Certificate Attribute Definition Version 1
+5/6 reader
+  The signing certificate attribute is designed to prevent the simple
+5/7 head
+  The definition of SigningCertificate is
+5/11 Crypto.Cms.CertificateId.of
+  The encoding of the ESSCertID for this certificate SHOULD include the
+5/12 Crypto.Cms.CertificateId.of
+  If other constraints ensure that issuerAndSerialNumber will be present in
+5/13 Crypto.Cms.signerAmong
+  The certificate identified is used during the signature verification
+5/14 Crypto.Cms.signerAmong
+  If the hash of the certificate does not match the certificate used to
+5/15 Crypto.Cms.allowedBy
+  If more than one certificate is present in the sequence of ESSCertIDs,
+5/16 reader
+  Certificates can be either attribute certificates (limiting
+5/17 Crypto.Cms.CertificateId.of
+  The issuerSerial field (in the ESSCertID structure) SHOULD be present for
+5/18 Crypto.Cms.allowedBy
+  If only the signing certificate is present in the sequence, there are no
+5/19 Crypto.Cms.policiesOf
+  The sequence of policy information terms identifies those certificate
+5/20 Crypto.Cms.policiesOf
+  This value suggests a policy value to be used in the relying party's
+5/21 Crypto.Cms.signingCertificates
+  If present, the SigningCertificate attribute MUST be a signed attribute;
+5/22 reader
+  Cryptographic Message Syntax (CMS) defines SignedAttributes as a SET OF
+5/24 reader
+  CMS defines the ASN.1 syntax for the signed attributes to include
+5/26 Crypto.Cms.signingCertificates
+  There MUST NOT be zero or multiple instances of AttributeValue present in
+6/1 head
+  (Note: This section does not present new material.
+6/2 head
+  This section contains the original contents of Section 5.4 in [ESS],
+6/4 head
+  Insert the following as new text
+6/6 Crypto.Cms.CertificateId
+  Certificates are uniquely identified using the information in the
+6/7 reader
+  Discussion can be found in Section 5.4.1.1.
+6/8 head
+  This document defines a certificate identifier as:
+6/10 head
+  The fields of ESSCertID are defined as follows:
+6/11 Crypto.Cms.CertificateId.isOf
+  certHash is computed over the entire DER-encoded certificate (including
+6/12 Crypto.Cms.CertificateId
+  issuerSerial holds the identification of the certificate.
+6/13 Crypto.Cms.CertificateId
+  This field would normally be present unless the value can be inferred
+6/14 reader
+  The fields of IssuerSerial are discussed in Section 5.4.1.1
+7/1 reader
+  This document is designed to address the security issue of a substituted
+7/2 reader
+  If a different certificate is used by the validator than the signer, the
+7/3 reader
+  An example of this would be that the original certificate was revoked and
+7/4 reader
+  Since the issuer/ serial number field is not protected, the attacker
+7/5 reader
+  The attributes defined in this document are to be placed in locations
+7/6 reader
+  This attribute does not provide any additional security if placed in an
+7/7 reader
+  The attributes defined in this document permit a signer to select a hash
+7/8 reader
+  A poorly selected hash algorithm may provide inadequate protection
+7/9 reader
+  By employing the attributes defined in this specification with the same
+7/10 reader
+  Since recipients must support the hash algorithm to verify the signature,
+7/11 reader
+  Note that an unsupported hash algorithm for certificate identification
+7/12 reader
+  To ensure that legacy implementations are provided protection against
+7/13 reader
+  Since these attributes are generated and evaluated independently, the
+7/14 reader
+  Specifically, where a signer has multiple certificates containing the
+7/15 reader
+  The result of signature processing may vary depending on which
+7/16 Crypto.Cms.signerAmong
+  Recipients that attempt to evaluate both attributes may choose to reject
+A/1 head
+  Replace the ASN.1 module in RFC 2634 with this one.
+erratum_1007 reader
+erratum_6566 Crypto.Cms.SigningCertificate.read

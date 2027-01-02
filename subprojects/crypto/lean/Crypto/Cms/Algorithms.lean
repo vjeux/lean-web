@@ -208,8 +208,8 @@ def keyMaterial (secret : ByteArray) (wrap : List Nat) (partyA : Option ByteArra
 /-- `hMAC-SHA1` (RFC 3370, 6.1). -/
 def idHmacSha1 : List Nat := [1, 3, 6, 1, 5, 5, 8, 1, 2]
 
-/-- What makes a key of a password in a message. CMS has its default function by another identifier, "prf AlgorithmIdentifier DEFAULT { algorithm hMAC-SHA1, parameters NULL }" (RFC 3370, 4.4.1), and "it is likely that implementors will also encounter alternative interpretations of these parameters,
-usually using an alternate OID for the PRF", this one, "with absent (rather than NULL) parameters" (RFC 3211, A). -/
+/-- What makes a key of a password in a message. CMS has its default function by another identifier, "prf AlgorithmIdentifier DEFAULT { algorithm hMAC-SHA1, parameters NULL }" (RFC 3370, 4.4.1), and (RFC 3211, A) "it is likely that implementors will also encounter alternative interpretations of these parameters,
+usually using an alternate OID […]", this one, "with absent (rather than NULL) parameters" (RFC 3211, A). -/
 def derivationOf (own : AlgorithmIdentifier) (rules : Rules := .basic) : Result Derivation :=
   if own.algorithm = idPbkdf2 then
     .pbkdf2 <$> pbkdf2Of own rules fun prf => if prf.algorithm = idHmacSha1 ∧ prf.parameters.all (· = nullParameters) then { algorithm := idHmacWithSha1, parameters := some nullParameters } else prf

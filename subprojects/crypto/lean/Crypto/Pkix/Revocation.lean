@@ -19,16 +19,25 @@ structure RevocationInputs where
   prepare : Preparation := asciiOnly
   signatures : SignatureRule := {}
   recognizes : List Nat → Bool := fun _ => false
+  /-- Whether lists count that were made after `now`, for somebody who looks at a time in the past: "[a] conforming implementation MAY also support validation with respect to some point in the past" (RFC 5280, 6.1). Then a list counts that had to be replaced after that time, and that was made before the certificate ended, for a later one doesn't have it any more: "[a]n entry
+MUST NOT be removed from the CRL until it appears on one regularly scheduled CRL issued beyond the revoked certificate's validity period" (RFC 5280, 3.3). -/
+  takesLater : Bool := false
+  /-- Whether a revocation counts, by its time and the reason that stands there. One that came after something was signed doesn't always take that back (RFC 3161, 4 and B). -/
+  counts : Moment → Option Reason → Bool := fun _ _ => true
+  regardsInvalidity : Bool := false
+
+/-- Whether a list was made in time. "A delta CRL is considered to be the current one if the current time is between the times contained in the thisUpdate and nextUpdate fields" (RFC 5280, 5.2.4), and so for a complete list (6.3.3 a). One without `nextUpdate` says no time by which there is another. -/
+def RevocationInputs.isInTime (own : RevocationInputs) (certificate : Certificate) (list : RevocationList) : Bool :=
+  if own.takesLater then list.thisUpdate.2 ≤ certificate.notAfter.2 else list.thisUpdate.2 ≤ own.now
+
+/-- Whether a list is the one that says something of the time in question: no newer one had to be there by then. -/
+def RevocationInputs.isReplaced (own : RevocationInputs) (list : RevocationList) : Bool := list.nextUpdate.any (·.2 < own.now)
 
 /-- Whether a list's signature is one of its issuer's key (RFC 5280, 6.3.3 g and h). -/
 def RevocationList.isSignedBy (own : RevocationList) (rule : SignatureRule) (key : PublicKey) : Bool :=
   match signatureAlgorithmOf own.outerAlgorithm with
   | some (.ok algorithm) => verifies rule key algorithm own.signed own.signature
   | _ => false
-
-/-- "A delta CRL is considered to be the current one if the current time is between the times contained in the thisUpdate and nextUpdate fields" (RFC 5280, 5.2.4), and so for a complete list (6.3.3 a). One without
-`nextUpdate` says no time by which there is another. -/
-def RevocationList.isCurrent (own : RevocationList) (now : Moment) : Bool := own.thisUpdate.2 ≤ now && own.nextUpdate.all (now ≤ ·.2)
 
 /-- The full names of a distribution point: a fragment "is appended to the X.500 distinguished name of the CRL issuer to obtain the distribution point name. If the cRLIssuer field in the DistributionPoint is present,
 then the name fragment is appended to the distinguished name that it contains; otherwise, the name fragment is appended to the certificate issuer distinguished name" (RFC 5280, 4.2.1.13). -/
@@ -108,19 +117,20 @@ def processList (own : RevocationInputs) (keyOf : RevocationList → Option Publ
     | none, some wanted => wanted
     | none, none => Reason.flags
   let isUseful := interim.any (!state.reasons.contains ·)
-  if list.baseNumber.isSome || own.now < list.thisUpdate.2 || (list.wrong? own.recognizes).isSome || (wrongScope? own.prepare certificate point list).isSome || !isUseful then state
+  if list.baseNumber.isSome || !own.isInTime certificate list || (list.wrong? own.recognizes).isSome || (wrongScope? own.prepare certificate point list).isSome || !isUseful then state
   else match keyOf list with
   | none => state
   | some key =>
     -- (c), (h) and (i): "If use-deltas is set, then search for the certificate on the delta CRL", the one "with the latest value in thisUpdate" of those that are current (5.2.4).
     -- It is looked for when "use-deltas is set and either the certificate or the CRL contains the freshest CRL extension" (a).
-    let fresh := if !own.useDeltas || (certificate.freshestCrl.isNone && list.freshestCrl.isNone) then [] else deltas.filter fun one => one.isCurrent own.now && isDeltaOf own.prepare list.complete one && (one.wrong? own.recognizes).isNone && one.isSignedBy own.signatures key
+    let fresh := if !own.useDeltas || (certificate.freshestCrl.isNone && list.freshestCrl.isNone) then [] else deltas.filter fun one => own.isInTime certificate one && !own.isReplaced one && isDeltaOf own.prepare list.complete one && (one.wrong? own.recognizes).isNone && one.isSignedBy own.signatures key
     let delta := fresh.foldl (fun best one => if best.any fun (of : RevocationList) => one.thisUpdate.2 ≤ of.thisUpdate.2 then best else some one) none
     -- (a)(1): "If the current time is after the value of the CRL next update field", a list counts only with "a delta CRL with a next update value that is after the current time" that brings it up to date.
-    if !list.isCurrent own.now && delta.isNone then state else
-    let onDelta := (delta.bind fun one => one.entryFor own.prepare certificate).map (·.reason)
+    if own.isReplaced list && delta.isNone then state else
+    let counted (one : RevokedEntry) : Bool := own.counts (one.since own.regardsInvalidity) one.reason?
+    let onDelta := ((delta.bind fun one => one.entryFor own.prepare certificate).filter counted).map (·.reason)
     -- (j): "If (cert_status is UNREVOKED), then search for the certificate on the complete CRL."
-    let status := onDelta.orElse fun _ => (list.entryFor own.prepare certificate).map (·.reason)
+    let status := onDelta.orElse fun _ => ((list.entryFor own.prepare certificate).filter counted).map (·.reason)
     -- (k): "If (cert_status is removeFromCRL), then set cert_status to UNREVOKED."
     { reasons := state.reasons ++ interim, status := if status = some .removeFromCRL then none else status }
 
@@ -131,6 +141,8 @@ UNDETERMINED. -/
 def revocationStatus (own : RevocationInputs) (keyOf : RevocationList → Option PublicKey) (certificate : Certificate) (lists : List RevocationList) : RevocationStatus :=
   let last : DistributionPoint := { name := some (.full (.directory certificate.issuer :: certificate.issuerAltName.getD [])) }
   let points := certificate.crlDistributionPoints.getD [] ++ [last]
+  -- Of a time in the past the newest list knows most, so that it is asked first.
+  let lists := if own.takesLater then lists.mergeSort fun a b => b.thisUpdate.2 ≤ a.thisUpdate.2 else lists
   let state := points.foldl (fun state point => lists.foldl (fun state list =>
     if state.isAll || state.status.isSome then state else processList own keyOf certificate point lists state list) state) {}
   match state.status with

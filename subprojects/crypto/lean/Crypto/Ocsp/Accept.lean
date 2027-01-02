@@ -39,6 +39,12 @@ structure ClientRule where
   takesAlgorithm : SignatureAlgorithm → Bool := fun _ => true
   /-- Whether the certificate of a responder was revoked, where it doesn't have `id-pkix-ocsp-nocheck`: "it would be up to the OCSP client's local security policy to decide whether that certificate should be checked for revocation or not" (RFC 6960, 4.2.2.2.1). -/
   isRevoked : Pkix.Certificate → Bool := fun _ => false
+  /-- Whether answers count that were produced after the time in question, as lists do for `RevocationInputs.takesLater`: one from then on and before the certificate ended, which its responder signed while the responder's own certificate held. -/
+  takesLater : Bool := false
+  /-- Whether a revocation counts, by its time and its reason (`RevocationInputs.counts`). -/
+  counts : Moment → Option Reason → Bool := fun _ _ => true
+  /-- Whether the date counts on which the certificate became invalid, which an answer can have among its extensions: "All the extensions specified as CRL entry extensions […] are also supported as singleExtensions" (RFC 6960, 4.4.5). -/
+  regardsInvalidity : Bool := false
 
 /-- A client by RFC 9919: a response has to say when there is a newer one. -/
 def ClientRule.lightweight : ClientRule := { needsNextUpdate := true }
@@ -121,12 +127,13 @@ def SingleResponse.counts (own other : SingleResponse) : Bool :=
 the certificate that hold, `counts` takes one. `others` are certificates that a responder's name can mean beside those of the response. -/
 def BasicResponse.status (own : BasicResponse) (certificate issuer : Pkix.Certificate) (issuerKey : PublicKey) (now : Moment) (nonce : Option ByteArray := none) (others : List Pkix.Certificate := []) (rule : ClientRule := {}) : Result SingleResponse := do
   if let some fault := wrongExtensionsOf? rule own.extensions then throw fault
-  checkSignature rule own issuer issuerKey others now
+  if rule.takesLater && (own.producedAt < now || certificate.notAfter.2 < own.producedAt) then throw ⟨"RFC 5280, 6.1", "the response is from before the time in question, or from after the certificate's own"⟩
+  checkSignature rule own issuer issuerKey others (if rule.takesLater then own.producedAt else now)
   checkNonce rule nonce own
   let mine ← own.responses.filterM (·.id.isOf certificate issuer)
   let checked := mine.map fun one => do
     if let some fault := wrongExtensionsOf? rule one.extensions then throw fault
-    one.isFresh rule now
+    one.isFresh rule (if rule.takesLater then own.producedAt else now)
     return one
   let newest := (checked.filterMap (·.toOption)).foldl (fun best (one : SingleResponse) => if best.any (!one.counts ·) then best else some one) none
   match newest, checked.findSome? fun | .error why => some why | .ok _ => none with
@@ -135,9 +142,11 @@ def BasicResponse.status (own : BasicResponse) (certificate issuer : Pkix.Certif
   | none, none => throw ⟨"RFC 6960, 3.2", "the response has no answer for this certificate"⟩
 
 /-- What the answer means for a path: "The "unknown" state indicates that the responder doesn't know about the certificate being requested", which allows "the client to decide whether it wants to try another source of status information" (RFC 6960, 2.2). -/
-def SingleResponse.forPath (own : SingleResponse) : RevocationStatus := match own.status with
+def SingleResponse.forPath (own : SingleResponse) (rule : ClientRule := {}) : RevocationStatus := match own.status with
   | .good => .notRevoked
-  | .revoked _ reason => .revoked (reason.getD .unspecified)
+  | .revoked at_ reason =>
+    let invalid := (own.extensions.getD []).findSome? fun one => match content? one with | some (.ok (.entry (.invalidityDate since))) => some since | _ => none
+    if rule.counts (if rule.regardsInvalidity then invalid.elim at_ (min at_) else at_) reason then .revoked (reason.getD .unspecified) else .notRevoked
   | .unknown => .undetermined
 
 /-- The status of a certificate from responses that somebody has, as path validation asks for it (`PathInputs.status`): the first that counts and that isn't "unknown". -/
@@ -145,7 +154,7 @@ def statusFrom (responses : List BasicResponse) (now : Moment) (issuers : List P
   let found := responses.findSome? fun response => issuers.findSome? fun one =>
     if !one.subject.matches rule.prepare issuer.name then none
     else match response.status certificate one issuer.key now none issuers rule with
-      | .ok one => if one.status = .unknown then none else some one.forPath
+      | .ok one => if one.status = .unknown then none else some (one.forPath rule)
       | .error _ => none
   found.getD .undetermined
 
@@ -244,7 +253,7 @@ structure Responder where
   /-- Whether the responder is one by RFC 9919: "When access to authoritative records for a particular certificate is not available, the responder MUST return an OCSPResponseStatus of "unauthorized"" (RFC 9919, 3.2.3), also for an expired certificate whose record it has removed, in place of a signed "unknown"; and `nextUpdate` "MUST be included"
   (3.2.4). -/
   isLightweight : Bool := false
-  /-- Whether the certificate of who signs goes with the response, which "help[s] the OCSP client verify the responder's signature" (RFC 6960, 4.2.1). -/
+  /-- Whether the certificate of who signs goes with the response, which "help the OCSP client verify the responder's signature" (RFC 6960, 4.2.1). -/
   includesSigner : Bool := true
 
 /-- An extension of a response that has NULL: "This extension MUST NOT be marked critical" (RFC 6960, 4.4.8). -/

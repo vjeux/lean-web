@@ -552,6 +552,31 @@ def load (file : ByteArray) (password : String) : Option ((PrivateKey × Option 
 -- "X.690, 8.1.1.1"
 ```
 
+**Prove when something was there** with a time stamp (RFC 3161). A client asks, an authority answers, and the client checks that the answer is one to its request; the time, the serial number and the key are arguments.
+
+```lean
+import Crypto.Tsp.Accept
+
+open Crypto
+open Crypto.Tsp
+open Crypto.Pkix (idEd25519 momentAt)
+
+def request : Request := { imprint := .of "a contract".toUTF8, nonce := some 20270102, wantsCertificate := true }
+
+/-- The time at which an authority says that it has seen the contract, if the client takes its answer. -/
+def stampBy (authority : Authority) (time : StampTime) (serial : Int) : Option StampTime := do
+  let response := authority.answer (← request.write.toOption) (some time) serial
+  let (token, _) ← (response.accept request).toOption
+  return token.info.time
+
+#eval (request.write >>= Request.read).toOption.map fun own => (own.nonce, own.wantsCertificate)
+-- some (some 20270102, true)
+#eval ({ second := momentAt 1992 7 22 13 21 0, fraction := [3] } : StampTime).micros
+-- 711811260300000
+```
+
+`Tsp.validate` says whether a signature of CMS counts at the time that its stamps prove, and by which certificates.
+
 **Prove something about it:**
 
 ```lean

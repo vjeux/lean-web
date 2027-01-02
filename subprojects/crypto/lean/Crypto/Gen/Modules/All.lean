@@ -1,9 +1,11 @@
 import Crypto.Gen.Modules.Rfc2630
 import Crypto.Gen.Modules.Rfc2985
+import Crypto.Gen.Modules.Rfc3161
 import Crypto.Gen.Modules.Rfc3279
 import Crypto.Gen.Modules.Rfc3281
 import Crypto.Gen.Modules.Rfc3739
 import Crypto.Gen.Modules.Rfc4055
+import Crypto.Gen.Modules.Rfc5035
 import Crypto.Gen.Modules.Rfc5208
 import Crypto.Gen.Modules.Rfc5280
 import Crypto.Gen.Modules.Rfc5480
@@ -49,11 +51,13 @@ namespace Crypto.Modules
 def all : List (String × String × Bool × String) := [
   ("rfc2630", "CryptographicMessageSyntax", true, Rfc2630.CryptographicMessageSyntax),
   ("rfc2985", "PKCS-9", false, Rfc2985.PKCS_9),
+  ("rfc3161", "PKIXTSP", true, Rfc3161.PKIXTSP),
   ("rfc3279", "PKIX1Algorithms88", true, Rfc3279.PKIX1Algorithms88),
   ("rfc3281", "PKIXAttributeCertificate", true, Rfc3281.PKIXAttributeCertificate),
   ("rfc3739", "PKIXqualified88", true, Rfc3739.PKIXqualified88),
   ("rfc3739", "PKIXqualified97", false, Rfc3739.PKIXqualified97),
   ("rfc4055", "PKIX1-PSS-OAEP-Algorithms", false, Rfc4055.PKIX1_PSS_OAEP_Algorithms),
+  ("rfc5035", "ExtendedSecurityServices-2006", true, Rfc5035.ExtendedSecurityServices_2006),
   ("rfc5208", "PKCS-8", false, Rfc5208.PKCS_8),
   ("rfc5280", "PKIX1Explicit88", true, Rfc5280.PKIX1Explicit88),
   ("rfc5280", "PKIX1Implicit88", true, Rfc5280.PKIX1Implicit88),

@@ -154,9 +154,9 @@
   producedAt: The time at which the OCSP response was signed.
 3.2.4/8 reader
   | Note: The values of thisUpdate, nextUpdate, and producedAt are | set as
-3.2.4/9 Crypto.Ocsp.timeValue
+3.2.4/9 Crypto.Pkix.timeValue
   For the purposes of this profile, ASN.1-encoded GeneralizedTime values,
-3.2.4/10 Crypto.Ocsp.timeValue
+3.2.4/10 Crypto.Pkix.timeValue
   GeneralizedTime values MUST NOT include fractional seconds.
 4.1/1 Crypto.Ocsp.respondersOf
   Clients MUST support the AIA extension as defined in [RFC5280] and MUST

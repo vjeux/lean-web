@@ -1,0 +1,494 @@
+# What makes true here what this text says, and what of it needs nothing: a unit, or a part of it by its place there (`5.3/2`), with its mark
+# (`units::marks`), and under it how its words begin where they may be here. `cargo xtask coverage --mark <text> <file>` writes it.
+Abstract/1 reader
+  This document describes the format of a request sent to a Time Stamping
+Abstract/2 reader
+  It also establishes several security-relevant requirements for TSA
+1/1 reader
+  A time-stamping service supports assertions of proof that a datum existed
+1/2 reader
+  A TSA may be operated as a Trusted Third Party (TTP) service, though
+1/3 reader
+  Non-repudiation services [ISONR] require the ability to establish the
+1/4 reader
+  This protocol may be used as a building block to support such services.
+1/5 reader
+  An example of how to prove that a digital signature was generated during
+1/6 reader
+  The key words "MUST", "MUST NOT", "REQUIRED", "SHOULD", "SHOULD NOT",
+1/9 reader
+  The TSA's role is to time-stamp a datum to establish evidence indicating
+1/10 reader
+  This can then be used, for example, to verify that a digital signature
+1/11 reader
+  This is an important public key infrastructure operation.
+1/12 reader
+  The TSA can also be used to indicate the time of submission when a
+1/13 reader
+  An exhaustive list of possible uses of a TSA is beyond the scope of this
+1/14 reader
+  This standard does not establish overall security requirements for TSA
+1/15 reader
+  Rather, it is anticipated that a TSA will make known to prospective
+2/1 head
+  The TSA is a TTP that creates time-stamp tokens in order to indicate that
+2/2 Crypto.Tsp.Authority.answer
+  For the remainder of this document a "valid request" shall mean one that
+2.1/1 head
+  The TSA is REQUIRED:
+2.1/2 Crypto.Tsp.Authority.answer
+  1. to use a trustworthy source of time.
+2.1/3 Crypto.Tsp.Authority.answer
+  2. to include a trustworthy time value for each time-stamp token.
+2.1/4 Crypto.Tsp.Authority.token
+  3. to include a unique integer for each newly generated time-stamp token.
+2.1/5 Crypto.Tsp.Authority.answer
+  4. to produce a time-stamp token upon receiving a valid request from the
+2.1/6 Crypto.Tsp.Authority
+  5. to include within each time-stamp token an identifier to uniquely
+2.1/7 Crypto.Tsp.Authority.token
+  6. to only time-stamp a hash representation of the datum, i.e., a data
+2.1/8 Crypto.Tsp.Imprint.hash, Crypto.Tsp.Authority.answer
+  7. to examine the OID of the one-way collision resistant hash- function
+2.1/9 Crypto.Tsp.Authority.token
+  8. not to examine the imprint being time-stamped in any way (other than
+2.1/10 Crypto.Tsp.Authority.token
+  9. not to include any identification of the requesting entity in the
+2.1/11 Crypto.Tsp.isForStamping
+  10. to sign each time-stamp token using a key generated exclusively for
+2.1/12 Crypto.Tsp.Authority.answer
+  11. to include additional information in the time-stamp token, if asked
+2.1/13 Crypto.Tsp.Authority.answer
+  If this is not possible, the TSA SHALL respond with an error message.
+2.2/1 Crypto.Tsp.Request
+  As the first message of this mechanism, the requesting entity requests a
+2.2/2 Crypto.Tsp.Authority.answer
+  As the second message, the Time Stamping Authority responds by sending a
+2.2/5 Crypto.Tsp.Token.signer
+  The requester SHALL verify that the TimeStampToken contains the correct
+2.2/6 Crypto.Tsp.ClientRule, Crypto.Tsp.Response.accept
+  It SHALL then verify the timeliness of the response by verifying either
+2.2/7 reader
+  For more details about replay attack detection, see the security
+2.2/9 Crypto.Tsp.Token.time
+  Then, since the TSA's certificate may have been revoked, the status of
+2.3/1 Crypto.Tsp.Authority
+  The TSA MUST sign each time-stamp message with a key reserved
+2.3/2 reader
+  A TSA MAY have distinct private keys, e.g., to accommodate different
+2.3/4 Crypto.Tsp.idKpTimeStamping
+  id-kp-timeStamping.
+2.3/6 Crypto.Tsp.idKpTimeStamping
+  The following object identifier identifies the KeyPurposeID having value
+2.4.1/1 head
+  A time-stamping request is as follows:
+2.4.1/3 Crypto.Tsp.Request
+  The version field (currently v1) describes the version of the Time- Stamp
+2.4.1/4 Crypto.Tsp.Imprint
+  The messageImprint field SHOULD contain the hash of the datum to be
+2.4.1/5 Crypto.Tsp.Imprint
+  The hash is represented as an OCTET STRING.
+2.4.1/6 Crypto.Tsp.Imprint.hash
+  Its length MUST match the length of the hash value for that algorithm
+2.4.1/8 Crypto.Tsp.Authority
+  The hash algorithm indicated in the hashAlgorithm field SHOULD be a known
+2.4.1/9 Crypto.Tsp.Authority
+  That means that it SHOULD be one-way and collision resistant.
+2.4.1/10 Crypto.Tsp.Authority
+  The Time Stamp Authority SHOULD check whether or not the given hash
+2.4.1/11 Crypto.Tsp.Authority
+  If the TSA does not recognize the hash algorithm or knows that the hash
+2.4.1/13 head
+  TSAPolicyId is defined as follows:
+2.4.1/15 Crypto.Tsp.Response.accept
+  The nonce, if included, allows the client to verify the timeliness of the
+2.4.1/16 Crypto.Tsp.Request
+  The nonce is a large random number with a high probability that the
+2.4.1/18 Crypto.Tsp.Response.accept
+  If the certReq field is present and set to true, the TSA's public key
+2.4.1/19 Crypto.Tsp.Response.accept
+  That field may also contain other certificates.
+2.4.1/21 Crypto.Tsp.Request
+  The extensions field is a generic way to add additional information to
+2.4.1/22 Crypto.Tsp.Request
+  Extensions is defined in [RFC 2459].
+2.4.1/23 Crypto.Tsp.Authority.answer
+  If an extension, whether it is marked critical or not critical, is used
+2.4.1/24 reader
+  The time-stamp request does not identify the requester, as this
+2.4.1/25 reader
+  In situations where the TSA requires the identity of the requesting
+2.4.2/1 head
+  A time-stamping response is as follows:
+2.4.2/3 head
+  The status is based on the definition of status in section 3.2.3 of
+2.4.2/7 Crypto.Tsp.Status
+  One of the following values MUST be contained in status:
+2.4.2/13 Crypto.Tsp.Authority.answer
+  Compliant servers SHOULD NOT produce any other values.
+2.4.2/15 Crypto.Tsp.Failure
+  When the TimeStampToken is not present, the failInfo indicates the reason
+2.4.2/18 Crypto.Tsp.Failure
+  -- transaction not permitted or supported badDataFormat (5),
+2.4.2/25 Crypto.Tsp.Failure
+  These are the only values of PKIFailureInfo that SHALL be supported.
+2.4.2/26 Crypto.Tsp.Authority.answer
+  Compliant servers SHOULD NOT produce any other values.
+2.4.2/29 head
+  A TimeStampToken is as follows.
+2.4.2/32 head
+  The fields of type EncapsulatedContentInfo of the SignedData construct
+2.4.2/33 Crypto.Tsp.idTstInfo
+  eContentType is an object identifier that uniquely specifies the content
+2.4.2/34 head
+  For a time-stamp token it is defined as:
+2.4.2/36 Crypto.Tsp.Token.read
+  eContent is the content itself, carried as an octet string.
+2.4.2/38 Crypto.Tsp.Token.signer
+  The time-stamp token MUST NOT contain any signatures other than the
+2.4.2/39 Crypto.Tsp.Token.signer
+  The certificate identifier (ESSCertID) of the TSA certificate MUST be
+2.4.2/41 Crypto.Tsp.TstInfo
+  -- MUST have the same value as the similar field in -- TimeStampReq
+2.4.2/43 Crypto.Tsp.TstInfo
+  -- MUST be present if the similar field was present -- in TimeStampReq.
+2.4.2/44 Crypto.Tsp.TstInfo
+  The version field (currently v1) describes the version of the time- stamp
+2.4.2/45 Crypto.Tsp.TstInfo
+  Conforming time-stamping servers MUST be able to provide version 1
+2.4.2/46 Crypto.Tsp.TstInfo.read
+  Among the optional fields, only the nonce field MUST be supported.
+2.4.2/49 Crypto.Tsp.Response.accept, Crypto.Tsp.Authority.answer
+  If a similar field was present in the TimeStampReq, then it MUST have the
+2.4.2/50 reader
+  This policy MAY include the following types of information (although this
+2.4.2/51 reader
+  * The conditions under which the time-stamp token may be used.
+2.4.2/52 reader
+  * The availability of a time-stamp token log, to allow later verification
+2.4.2/53 Crypto.Tsp.Authority.token
+  The messageImprint MUST have the same value as the similar field in
+2.4.2/54 Crypto.Tsp.TstInfo
+  The serialNumber field is an integer assigned by the TSA to each
+2.4.2/55 Crypto.Tsp.TstInfo
+  It MUST be unique for each TimeStampToken issued by a given TSA (i.e.,
+2.4.2/56 out what a server does is a choice
+  It should be noticed that the property MUST be preserved even after a
+2.4.2/58 Crypto.Tsp.StampTime
+  It is expressed as UTC time (Coordinated Universal Time) to reduce
+2.4.2/59 reader
+  UTC is a time scale, based on the second (SI), as defined and recommended
+2.4.2/60 reader
+  A synonym is "Zulu" time which is used by the civil aviation and
+2.4.2/62 Crypto.Tsp.stampTimeOf
+  Such syntax, without the restrictions from [RFC 2459] Section 4.1.2.5.2,
+2.4.2/64 Crypto.Tsp.StampTime.value
+  However, when there is no need to have a precision better than the
+2.4.2/66 head
+  X.690 | ISO/IEC 8825-1 provides the following restrictions for a
+2.4.2/67 Crypto.Tsp.stampTimeOf
+  The encoding MUST terminate with a "Z" (which means "Zulu" time).
+2.4.2/68 Crypto.Tsp.stampTimeOf
+  The decimal point element, if present, MUST be the point option ".".
+2.4.2/70 Crypto.Tsp.stampTimeOf, Crypto.Tsp.StampTime.value
+  Midnight (GMT) shall be represented in the form: "YYYYMMDD000000Z" where
+2.4.2/71 head
+  Here are a few examples of valid representations:
+2.4.2/75 Crypto.Tsp.accuracyOf
+  If either seconds, millis or micros is missing, then a value of zero MUST
+2.4.2/76 Crypto.Tsp.TstInfo.bounds?
+  By adding the accuracy value to the GeneralizedTime, an upper limit of
+2.4.2/77 Crypto.Tsp.TstInfo.bounds?
+  In the same way, by subtracting the accuracy to the GeneralizedTime, a
+2.4.2/78 Crypto.Tsp.Accuracy
+  accuracy can be decomposed in seconds, milliseconds (between 1-999) and
+2.4.2/79 Crypto.Tsp.TstInfo.bounds?
+  When the accuracy optional field is not present, then the accuracy may be
+2.4.2/80 Crypto.Tsp.TstInfo.isBefore?
+  If the ordering field is missing, or if the ordering field is present and
+2.4.2/81 Crypto.Tsp.TstInfo.isBefore?
+  In such a case, the ordering of time-stamp tokens issued by the same TSA
+2.4.2/83 Crypto.Tsp.Response.accept
+  The nonce field MUST be present if it was present in the TimeStampReq.
+2.4.2/84 Crypto.Tsp.Response.accept
+  In such a case it MUST equal the value provided in the TimeStampReq
+2.4.2/87 Crypto.Tsp.Token.signer
+  However, the actual identification of the entity that signed the response
+2.4.2/88 Crypto.Tsp.TstInfo
+  extensions is a generic way to add additional information in the future.
+2.4.2/89 Crypto.Tsp.TstInfo
+  Extensions is defined in [RFC 2459].
+2.4.2/90 reader
+  Particular extension field types may be specified in standards or may be
+3/1 reader
+  There is no mandatory transport mechanism for TSA messages in this
+3/2 reader
+  The mechanisms described below are optional; additional optional
+3.1/1 out nothing that a browser or Node does reaches it
+  This section specifies a means for conveying ASN.1-encoded messages for
+3.1/2 out nothing that a browser or Node does reaches it
+  Two MIME objects are specified as follows:
+3.1/3 out nothing that a browser or Node does reaches it
+  Content-Type: application/timestamp-query Content-Transfer-Encoding:
+3.1/4 out nothing that a browser or Node does reaches it
+  Content-Type: application/timestamp-reply Content-Transfer-Encoding:
+3.1/5 out nothing that a browser or Node does reaches it
+  These MIME objects can be respectively sent and received using common
+3.1/6 out nothing that a browser or Node does reaches it
+  For the application/timestamp-query and application/timestamp-reply MIME
+3.1/7 out nothing that a browser or Node does reaches it
+  Including a file name helps preserve type information when time-stamp
+3.1/8 out nothing that a browser or Node does reaches it
+  When these parameters are included, a file name with the appropriate
+3.1/9 out nothing that a browser or Node does reaches it
+  MIME Type File Extension application/timestamp-query .TSQ
+3.1/10 out nothing that a browser or Node does reaches it
+  In addition, the file name SHOULD be limited to eight characters followed
+3.1/11 out nothing that a browser or Node does reaches it
+  The eight character filename base can be any distinct name.
+3.2/1 out nothing that a browser or Node does reaches it
+  A file containing a time-stamp message MUST contain only the DER encoding
+3.2/2 out nothing that a browser or Node does reaches it
+  Such files can be used to transport time stamp messages using for
+3.2/3 out nothing that a browser or Node does reaches it
+  A Time-Stamp Request SHOULD be contained in a file with file extension
+3.2/4 out nothing that a browser or Node does reaches it
+  A Time-Stamp Response SHOULD be contained in a file with file extension
+3.3/1 out nothing that a browser or Node does reaches it
+  The following simple TCP-based protocol is to be used for transport of
+3.3/2 out nothing that a browser or Node does reaches it
+  This protocol is suitable for cases where an entity initiates a
+3.3/3 out nothing that a browser or Node does reaches it
+  The protocol basically assumes a listener process on a TSA that can
+3.3/4 out nothing that a browser or Node does reaches it
+  Typically an initiator binds to this port and submits the initial TSA
+3.3/5 out nothing that a browser or Node does reaches it
+  The responder replies with a TSA message and/or with a reference number
+3.3/6 out nothing that a browser or Node does reaches it
+  If a number of TSA response messages are to be produced for a given
+3.3/7 out nothing that a browser or Node does reaches it
+  When the final TSA response message has been picked up by the initiator
+3.3/8 out nothing that a browser or Node does reaches it
+  The initiator of a transaction sends a "direct TCP-based TSA message" to
+3.3/9 out nothing that a browser or Node does reaches it
+  The recipient responds with a similar message.
+3.3/10 out nothing that a browser or Node does reaches it
+  A "direct TCP-based TSA message" consists of: length (32-bits), flag
+3.3/11 out nothing that a browser or Node does reaches it
+  The length field contains the number of octets of the remainder of the
+3.3/12 out nothing that a browser or Node does reaches it
+  All 32-bit values in this protocol are specified to be in network byte
+3.3/13 out nothing that a browser or Node does reaches it
+  Message name flag value tsaMsg '00'H DER-encoded TSA message -- TSA
+3.3/14 out nothing that a browser or Node does reaches it
+  -- poll response where no TSA message response ready; use polling --
+3.3/15 out nothing that a browser or Node does reaches it
+  -- request for a TSA message response to initial message negPollRep '03'H
+3.3/16 out nothing that a browser or Node does reaches it
+  -- no further polling responses (i.e., transaction complete)
+3.3/17 out nothing that a browser or Node does reaches it
+  -- partial response (receipt) to initial message plus new polling --
+3.3/18 out nothing that a browser or Node does reaches it
+  -- final (and possibly sole) response to initial message errorMsgRep
+3.3/19 out nothing that a browser or Node does reaches it
+  -- produced when an error is detected (e.g., a polling reference -- is
+3.3/20 out nothing that a browser or Node does reaches it
+  The sequence of messages that can occur is:
+3.3/21 out nothing that a browser or Node does reaches it
+  a) entity sends tsaMsg and receives one of pollRep, negPollRep,
+3.3/22 out nothing that a browser or Node does reaches it
+  b) end entity sends pollReq message and receives one of negPollRep,
+3.3/23 out nothing that a browser or Node does reaches it
+  The "time-to-check-back" parameter is an unsigned 32-bit integer.
+3.3/24 out nothing that a browser or Node does reaches it
+  It is the time in seconds indicating the minimum interval after which the
+3.3/25 out nothing that a browser or Node does reaches it
+  It provides an estimate of the time that the end entity should send its
+3.4/1 head
+  This subsection specifies a means for conveying ASN.1-encoded messages
+3.4/2 head
+  Two MIME objects are specified as follows.
+3.4/4 Crypto.Tsp.post
+  <<the ASN.1 DER-encoded Time-Stamp Request message>>
+3.4/6 Crypto.Tsp.reply
+  <<the ASN.1 DER-encoded Time-Stamp Response message>>
+3.4/7 reader
+  These MIME objects can be sent and received using common HTTP processing
+3.4/8 Crypto.Tsp.reply
+  Upon receiving a valid request, the server MUST respond with either a
+4/1 reader
+  This entire document concerns security considerations.
+4/2 reader
+  When designing a TSA service, the following considerations have been
+4/4 out what a server does is a choice
+  When a TSA shall not be used anymore, but the TSA private key has not
+4/5 out what a server does is a choice
+  When the reasonCode extension relative to the revoked certificate from
+4/6 Crypto.Tsp.whenFor
+  In that case, at any future time, the tokens signed with the
+4/8 reader
+  For that reason, it is recommended to use the reasonCode extension.
+4/10 out what a server does is a choice
+  When the TSA private key has been compromised, then the corresponding
+4/11 out what a server does is a choice
+  In that case, the reasonCode extension relative to the revoked
+4/12 out what a server does is a choice
+  When it is present then it SHALL be set to keyCompromise (1).
+4/13 Crypto.Tsp.whenFor
+  Any token signed by the TSA using that private key cannot be trusted
+4/14 out what a server does is a choice
+  For this reason, it is imperative that the TSA's private key be guarded
+4/15 out what a server does is a choice
+  In case the private key does become compromised, an audit trail of all
+4/16 out what a server does is a choice
+  Two time-stamp tokens from two different TSAs is another way to address
+4/18 out what a server does is a choice
+  The TSA signing key MUST be of a sufficient length to allow for a
+4/19 reader
+  Even if this is done, the key will have a finite lifetime.
+4/22 reader
+  A client application using only a nonce and no local clock SHOULD be
+4/23 reader
+  A `man-in-the-middle' attack can introduce delays.
+4/24 reader
+  Thus, any TimeStampResp that takes more than an acceptable period of time
+4/25 reader
+  Since each transport method specified in this document has different
+4/27 reader
+  If different entities obtain time-stamp tokens on the same data object
+4/29 reader
+  Inadvertent or deliberate replays for requests incorporating the same
+4/30 reader
+  Inadvertent replays occur when more than one copy of the same request
+4/31 reader
+  Deliberate replays occur when a middleman is replaying legitimate TS
+4/32 reader
+  In order to detect these situations, several techniques may be used.
+4/33 Crypto.Tsp.Response.accept
+  Using a nonce always allows to detect replays, and hence its use is
+4/34 Crypto.Tsp.Window
+  Another possibility is to use both a local clock and a moving time window
+4/35 Crypto.Tsp.Window
+  When receiving a response, the requester ensures both that the time of
+4/36 Crypto.Tsp.Window
+  If the same hash value is present more than once within a time window,
+5/1 reader
+  The IETF takes no position regarding the validity or scope of any
+5/2 reader
+  Information on the IETF's procedures with respect to rights in
+5/3 reader
+  Copies of claims of rights made available for publication and any
+5/4 reader
+  The IETF invites any interested party to bring to its attention any
+5/5 reader
+  Please address the information to the IETF Executive Director.
+5/6 reader
+  The following eight (8) United States Patents related to time stamping,
+5/7 reader
+  This may not be an exhaustive list.
+5/8 reader
+  Other patents MAY exist or be issued at any time.
+5/9 reader
+  This list is provided for informational purposes; to date, the IETF has
+5/10 reader
+  Should this situation change, the current status may be found at the
+5/11 reader
+  Implementers of this protocol SHOULD perform their own patent search and
+5/12 reader
+  Users of this protocol SHOULD perform their own patent search and
+5/13 reader
+  # 5,001,752 Public/Key Date-Time Notary Facility Filing date: October 13,
+5/14 reader
+  # 5,022,080 Electronic Notary Filing date: April 16, 1989 Issued: June 4,
+5/15 reader
+  # 5,136,643 Public/Key Date-Time Notary Facility Filing date: December
+5/16 reader
+  # 5,136,646 Digital Document Time-Stamping with Catenate Certificate
+5/17 reader
+  (assignee) Bell Communications Research, Inc.,
+5/18 reader
+  # 5,136,647 Method for Secure Time-Stamping of Digital Documents Filing
+5/19 reader
+  (assignee) Bell Communications Research, Inc.,
+5/20 reader
+  # 5,373,561 Method of Extending the Validity of a Cryptographic
+5/21 reader
+  (assignee) Bell Communications Research, Inc., # 5,422,953 Personal
+5/22 reader
+  # 5,781,629 Digital Document Authentication System Filing date: February
+5/23 reader
+  (assignee) Surety Technologies, Inc.,
+A/1 head
+  One of the major uses of time-stamping is to time-stamp a digital
+A/2 head
+  Should the corresponding public key certificate be revoked this allows a
+A/4 Crypto.Tsp.idTimeStampToken
+  This appendix defines a Signature Time-stamp attribute that may be used
+A/5 head
+  The following object identifier identifies the Signature Time-stamp
+A/7 Crypto.Tsp.stampsOn
+  The Signature time-stamp attribute value has ASN.1 type
+B/1 head
+  We present an example of a possible use of this general time-stamping
+B/2 Crypto.Tsp.validate
+  It places a signature at a particular point in time, from which the
+B/3 reader
+  This application is intended to be used in conjunction with evidence
+B/4 reader
+  Signatures can only be verified according to a non-repudiation policy.
+B/5 reader
+  This policy MAY be implicit or explicit (i.e., indicated in the evidence
+B/6 reader
+  The non-repudiation policy can specify, among other things, the time
+B/7 reader
+  Thus a signature may not be guaranteed to be valid until the termination
+B/8 head
+  To verify a digital signature, the following basic technique may be used:
+B/9 head
+  A) Time-stamping information needs to be obtained soon after the
+B/10 Crypto.Tsp.stamped
+  1) The signature is presented to the Time Stamping Authority (TSA).
+B/11 Crypto.Tsp.stamped
+  The TSA then returns a TimeStampToken (TST) upon that signature.
+B/12 Crypto.Tsp.Response.accept
+  2) The invoker of the service MUST then verify that the TimeStampToken is
+B/13 head
+  B) The validity of the digital signature may then be verified in the
+B/14 Crypto.Tsp.validate
+  1) The time-stamp token itself MUST be verified and it MUST be verified
+B/15 Crypto.Tsp.validate
+  2) The date/time indicated by the TSA in the TimeStampToken MUST be
+B/16 Crypto.Tsp.validate
+  3) The certificate used by the signer MUST be identified and retrieved.
+B/17 Crypto.Tsp.validate
+  4) The date/time indicated by the TSA MUST be within the validity period
+B/18 Crypto.Tsp.validate
+  5) The revocation information about that certificate, at the date/time of
+B/19 Crypto.Tsp.validate
+  6) Should the certificate be revoked, then the date/time of revocation
+B/20 Crypto.Tsp.validate
+  If all these conditions are successful, then the digital signature shall
+C/9 Crypto.Tsp.modules
+  PKIFreeText FROM PKIXCMP {iso(1) identified-organization(3) dod(6)
+C/29 Crypto.Tsp.Failure
+  -- transaction not permitted or supported badDataFormat (5),
+C/39 Crypto.Tsp.TstInfo
+  -- MUST have the same value as the similar field in -- TimeStampReq
+C/41 Crypto.Tsp.TstInfo
+  -- MUST be present if the similar field was present -- in TimeStampReq.
+D/1 reader
+  [This annex describes an extension based on the SIA extension that will
+D/2 reader
+  Since at the time of publication of this document, "son-of-RFC2459" is
+D/3 reader
+  The contents of this annex will eventually become incorporated into the
+D/4 reader
+  A future version of this document will likely omit this annex and refer
+D/5 Crypto.Tsp.authoritiesOf
+  A TSA's certificate MAY contain a Subject Information Access (SIA)
+D/6 Crypto.Tsp.authoritiesOf
+  The accessMethod field in this extension MUST contain the OID
+D/7 head
+  The following object identifier identifies the access descriptors for
+D/9 Crypto.Tsp.authoritiesOf
+  The value of the accessLocation field defines the transport (e.g., HTTP)

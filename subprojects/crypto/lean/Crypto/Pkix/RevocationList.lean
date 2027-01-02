@@ -59,7 +59,7 @@ def RevokedEntry.pick {α : Type} (own : RevokedEntry) (pick : Content → Optio
 /-- "[A] monotonically increasing sequence number for a given CRL scope and CRL issuer" (RFC 5280, 5.2.3). -/
 def RevocationList.number (own : RevocationList) : Option Nat := own.pick fun | .crlNumber one => some one | _ => none
 
-/-- "The delta CRL indicator is a critical CRL extension that identifies a CRL as being a delta CRL", with "the CRL number [that] identifies the CRL, complete for a given scope, that was used as the starting
+/-- "The delta CRL indicator is a critical CRL extension that identifies a CRL as being a delta CRL", where "[t]he CRL number identifies the CRL, complete for a given scope, that was used as the starting
 point in the generation of this delta CRL" (RFC 5280, 5.2.4). -/
 def RevocationList.baseNumber (own : RevocationList) : Option Nat := own.pick fun | .deltaCrlIndicator one => some one | _ => none
 
@@ -67,12 +67,18 @@ def RevocationList.point (own : RevocationList) : Option IssuingDistributionPoin
 def RevocationList.freshestCrl (own : RevocationList) : Option (List DistributionPoint) := own.pick fun | .freshestCrl one => some one | _ => none
 def RevocationList.authorityKeyIdentifier (own : RevocationList) : Option AuthorityKeyIdentifier := own.pick fun | .authorityKeyIdentifier one => some one | _ => none
 
+/-- The reason that stands in an entry, if one does. -/
+def RevokedEntry.reason? (own : RevokedEntry) : Option Reason := own.pick fun | .crlReason one => some one | _ => none
+
 /-- "The reasonCode is a non-critical CRL entry extension that identifies the reason for the certificate revocation" (RFC 5280, 5.3.1), and without it nothing is known: "If the reason code CRL entry
 extension is not present, set the cert_status variable to the value unspecified" (RFC 5280, 6.3.3 i 2). -/
-def RevokedEntry.reason (own : RevokedEntry) : Reason := (own.pick fun | .crlReason one => some one | _ => none).getD .unspecified
+def RevokedEntry.reason (own : RevokedEntry) : Reason := own.reason?.getD .unspecified
 
 /-- "[T]he date on which it is known or suspected that the private key was compromised or that the certificate otherwise became invalid" (RFC 5280, 5.3.2). -/
 def RevokedEntry.invalidityDate (own : RevokedEntry) : Option Moment := own.pick fun | .invalidityDate one => some one | _ => none
+
+/-- From when on the certificate was no good: when it was revoked. That it "became invalid" before, by the other date, "may be earlier than the revocation date in the CRL entry, which is the date at which the CA processed the revocation" (RFC 5280, 5.3.2), and it counts for whoever wants it to (`docs/open-points.md`). -/
+def RevokedEntry.since (own : RevokedEntry) (regardsInvalidity : Bool := false) : Moment := if regardsInvalidity then own.invalidityDate.elim own.date.2 (min own.date.2) else own.date.2
 
 /-- The entries with the names of whoever issued their certificates: "If this extension is not present on the first entry in an indirect CRL, the certificate issuer defaults to the CRL issuer", and later
 "if this extension is not present, the certificate issuer for the entry is the same as that for the preceding entry" (RFC 5280, 5.3.3). In a list that isn't indirect all are the

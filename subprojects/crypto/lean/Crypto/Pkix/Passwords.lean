@@ -138,7 +138,7 @@ def pbes2Of (own : AlgorithmIdentifier) (rules : Rules := .distinguished) : Resu
   if cipher = .rc4 then lacks "cipher" scheme.algorithm
   return { derivation := ← derivationOf (← passwordAlgorithm (← part value "keyDerivationFunc")) rules, cipher }
 
-/-- "Obtain the key length in octets, dkLen, of the derived key for the underlying encryption scheme" (RFC 8018, 6.2.1, step 2): RC2's is the one that the derivation names, for the cipher takes any. -/
+/-- "Obtain the key length in octets, dkLen, for the derived key for the underlying encryption scheme" (RFC 8018, 6.2.1, step 2): RC2's is the one that the derivation names, for the cipher takes any. -/
 def Pbes2Parameters.keyLength? (own : Pbes2Parameters) : Option Nat := own.cipher.keyLength?.or own.derivation.length?
 
 /-- PBES2's decryption (RFC 8018, 6.2.2): the key from the password, the salt and the iteration count, and the message under it. "If the decryption function outputs "decryption error", then output "decryption error" and stop." -/

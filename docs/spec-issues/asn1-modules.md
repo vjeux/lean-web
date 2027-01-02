@@ -8,6 +8,7 @@ These texts define their types in ASN.1, and the library reads the modules as th
 |---|---|---|---|
 | RFC 1320, 1; RFC 1321, 1; RFC 2315, 14; RFC 3279, 2.2.1; PKCS #3, 9 | `US(840)` | A name in an object identifier begins with a small letter (X.680, 12.3) | `us(840)`, as the modules of the same and of later texts have it |
 | RFC 1321, 1 | `iso(1) member-body(2) US(840) rsadsi(113549) digestAlgorithm(2) 5}` | The brace at the beginning is missing | with it, as RFC 1320 has it for MD4 |
+| RFC 3161, 2.4.2 and C (erratum 844, held for later) | no comma behind `addInfoNotAvailable (17)` | The names of bits are separated by commas (X.680, 22.1) | with it |
 | RFC 3279, 2.3.5 | `ansi-X9.62` | The name is defined as `ansi-X9-62`, and none has a point | that one |
 | RFC 4055, 2.1 (erratum 2724, reported) | `{{` before the arcs of the hash functions | An object identifier has one pair of braces | one |
 | RFC 5639, 4.1 | `signature- algorithm(3)`, in two lines | A name goes on in the next line, which no name can | `signature-algorithm(3)` |

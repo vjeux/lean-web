@@ -17,13 +17,15 @@ use units::scope::{self, Scope};
 use crate::Pages;
 
 /// The RFCs with modules, and whether these are in the notation of 1988, which some have beside newer ones.
-pub const SOURCES: [(&str, Old); 34] = [
+pub const SOURCES: [(&str, Old); 36] = [
     ("rfc2630", Old::All),
     ("rfc2985", Old::None),
+    ("rfc3161", Old::All),
     ("rfc3279", Old::All),
     ("rfc3281", Old::All),
     ("rfc3739", Old::Some(&["PKIXqualified88"])),
     ("rfc4055", Old::None),
+    ("rfc5035", Old::All),
     ("rfc5208", Old::None),
     ("rfc5280", Old::All),
     ("rfc5480", Old::None),

@@ -31,39 +31,6 @@ def idOcsp (n : Nat) : List Nat := [1, 3, 6, 1, 5, 5, 7, 48, 1, n]
 
 /-! ## Values that several types share -/
 
-/-- A moment as a GeneralizedTime: "times are YYYYMMDDHHMMSSZ", with the seconds "even where the number of seconds is zero", and "MUST NOT include fractional seconds" (RFC 9919, 3.2.4; RFC 5280, 4.1.2.5.2). -/
-def timeValue (own : Moment) : Val := .string ((momentText own).toList.map Char.toNat)
-where
-  /-- The digits of a moment of the Gregorian calendar, from the days since March 1 of the year 0: every year ends then with the day that leap years have more. -/
-  momentText (own : Moment) : String :=
-    let days := own / 86400
-    let second := (own % 86400).toNat
-    let shifted := (days + 719468).toNat
-    let (era, day) := (shifted / 146097, shifted % 146097)
-    let year := (day - day / 1460 + day / 36524 - day / 146096) / 365
-    let ofYear := day - (365 * year + year / 4 - year / 100)
-    let month := (5 * ofYear + 2) / 153
-    let digits (n count : Nat) : String := String.ofList (('0' :: '0' :: '0' :: '0' :: (toString n).toList).reverse.take count).reverse
-    let (ofMonth, month) := (ofYear - (153 * month + 2) / 5 + 1, if month < 10 then month + 3 else month - 9)
-    digits (year + 400 * era + if month ≤ 2 then 1 else 0) 4 ++ digits month 2 ++ digits ofMonth 2 ++ digits (second / 3600) 2 ++ digits (second / 60 % 60) 2 ++ digits (second % 60) 2 ++ "Z"
-
-def extensionValue (own : Extension) : Val :=
-  -- DER leaves out what is the default (X.690, 11.5).
-  .components ([("extnID", .arcs own.id)] ++ (if own.isCritical then [("critical", .boolean true)] else []) ++ [("extnValue", .octets own.value)])
-
-def extensionsPart (name : String) (own : Option (List Extension)) : List (String × Val) := (own.map fun all => (name, Val.list (all.map extensionValue))).toList
-
-def generalNameValue : GeneralName → Val
-  | .other type value => .choice "otherName" (.components [("type-id", .arcs type), ("value", .encoded value)])
-  | .rfc822 own => .choice "rfc822Name" (.string (own.toList.map Char.toNat))
-  | .dns own => .choice "dNSName" (.string (own.toList.map Char.toNat))
-  | .x400 own => .choice "x400Address" own
-  | .directory own => .choice "directoryName" (Cms.nameValue own)
-  | .ediParty own => .choice "ediPartyName" own
-  | .uri own => .choice "uniformResourceIdentifier" (.string (own.toList.map Char.toNat))
-  | .ip own => .choice "iPAddress" (.octets own)
-  | .registered own => .choice "registeredID" (.arcs own)
-
 /-- A certificate as a value, from its octets. -/
 def certificateValue (own : Pkix.Certificate) : Result Val := do read? modules.get .distinguished (← modules.get.type? "PKIX1Explicit88" "Certificate") own.encoded
 
@@ -84,7 +51,7 @@ structure CertId where
 deriving DecidableEq
 
 /-- A name as DER has it. -/
-def nameOctets (own : Name) : Result ByteArray := writeAs modules.get "PKIX1Explicit88" "Name" (Cms.nameValue own)
+def nameOctets (own : Name) : Result ByteArray := writeAs modules.get "PKIX1Explicit88" "Name" (nameValue own)
 
 /-- The octets of a public key without tag, length and the number of bits that are not used: "The hash shall be calculated over the value (excluding tag and length) of the subject public key field in the issuer's certificate" (RFC 6960, 4.1.1), which erratum 6165 makes more exact. -/
 def keyOctets (own : Pkix.Certificate) : ByteArray := bytesOfBits own.key.key
@@ -257,7 +224,7 @@ def BasicResponse.read (own : ByteArray) (rules : Rules := .distinguished) : Res
 /-- ResponseData as a value, over whose octets the signature is: "The value for signature SHALL be computed on the hash of the DER encoding of ResponseData" (RFC 6960, 4.2.1). -/
 def dataValue (responder : ResponderId) (producedAt : Moment) (responses : List SingleResponse) (extensions : Option (List Extension)) : Val :=
   let who : Val := match responder with
-    | .name own => .choice "byName" (Cms.nameValue own)
+    | .name own => .choice "byName" (nameValue own)
     | .key hash => .choice "byKey" (.octets hash)
   .components ([("responderID", who), ("producedAt", timeValue producedAt), ("responses", .list (responses.map SingleResponse.value))] ++ extensionsPart "responseExtensions" extensions)
 

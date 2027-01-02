@@ -191,7 +191,8 @@ impl Correction {
                         ensure!(from.start > 0, "nothing of it stays");
                         (place(from.start - 1).end..place(from.end - 1).end, String::new())
                     }
-                    _ if from.start > 0 => {
+                    // What begins a line stands before the words of that line: a comment of ASN.1 has its `--` there.
+                    _ if from.start > 0 && !begins_a_line(becomes, &new, to) => {
                         let end = place(from.start - 1).end;
                         (end..end, becomes[new[to.start - 1].0.end..new[to.end - 1].0.end].to_string())
                     }
@@ -206,6 +207,15 @@ impl Correction {
         ensure!(!found.is_empty(), "it changes nothing");
         Ok(found)
     }
+}
+
+/// Whether words come at the beginning of a line, with the words behind them in the same one.
+fn begins_a_line(text: &str, all: &[(Range<usize>, &str)], own: &Range<usize>) -> bool {
+    let has_break = |from: usize, to: usize| text[all[from].0.end..all[to].0.start].contains('\n');
+    own.start > 0
+        && own.end < all.len()
+        && has_break(own.start - 1, own.start)
+        && !has_break(own.end - 1, own.end)
 }
 
 /// The words of a text, each with its place.
@@ -506,6 +516,12 @@ mod tests {
         );
         let other = parse(&FILE.replace("(§1, §2)", "(§2)"), "rfc1", &errata()).unwrap();
         assert!(corrected(TEXT, &other).is_err());
+        // What begins a line is put before its words, and not behind the line before: RFC 3161, erratum 2931.
+        let mut more = errata();
+        let (written, becomes) = ("six and\n z is".to_string(), "six and\n -- z is".to_string());
+        more.insert(9, Published { text: "rfc1".into(), status: Status::Verified, written, becomes });
+        let begun = corrected(TEXT, &parse("erratum 9 (§1)\n", "rfc1", &more).unwrap()).unwrap().0;
+        assert!(begun.contains("six and\n   -- z is here."), "{begun}");
         // Two that say the same of the same words are one, and otherwise they are refused.
         for (becomes, is_right) in [("one 2 three", true), ("one 3 three", false)] {
             let mut errata = errata();
