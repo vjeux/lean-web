@@ -1,0 +1,198 @@
+# What the extension `t` says (RFC 6497 §2.1 to §2.3, §2.5, §2.9).
+2.1/2
+  {"ask":"parts","tag":"ja-t-it"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"it"}]}
+  {"ask":"parts","tag":"ja-t-de-latn-ch-1996"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"de-latn-ch-1996"}]}
+2.1/4
+  {"ask":"well-formed","tag":"ja-t-it"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"ja-t-it-it-it"}
+    text {"isWellFormed":false}
+2.1/5
+  {"ask":"well-formed","tag":"ja-t-de-ch"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"ja-t-de-x-foo"}
+    text {"isWellFormed":true}
+  {"ask":"parts","tag":"ja-t-de-x-foo"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"de"}]}
+  {"ask":"well-formed","tag":"ja-t-i-mingo"}
+    text {"isWellFormed":false}
+2.1/8
+  {"ask":"parts","tag":"ja-t-it"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"it"}]}
+  {"ask":"parts","tag":"ja-Kana-t-it"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"it"}]}
+  {"ask":"parts","tag":"und-Latn-t-und-cyrl"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"und-cyrl"}]}
+2.1/9
+  {"ask":"parts","tag":"ja-t-it-a-bcd"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"it"},{"singleton":"a","subtags":["bcd"]}]}
+  {"ask":"parts","tag":"ja-t-it-it"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"it-it"}]}
+2.1/10
+  {"ask":"well-formed","tag":"ja-t-i-ami"}
+    text {"isWellFormed":false}
+  {"ask":"well-formed","tag":"ja-t-ami"}
+    text {"isWellFormed":true}
+2.1/11
+  {"ask":"parts","tag":"ja-t-i-ami"}
+    text {"extensions":[{"fields":[],"singleton":"t"},{"singleton":"i","subtags":["ami"]}]}
+  {"ask":"parts","tag":"ja-t-ami"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"ami"}]}
+2.1/17
+  {"ask":"parts","tag":"ja-t-it-m0-ungegn-k0-foo-bar"}
+    text {"extensions":[{"fields":[["m0","ungegn"],["k0","foo-bar"]],"singleton":"t","source":"it"}]}
+  {"ask":"parts","tag":"ja-t-it"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"it"}]}
+  {"ask":"well-formed","tag":"ja-t-it-m0"}
+    text {"isWellFormed":false}
+2.1/18
+  {"ask":"parts","tag":"ja-t-a1-foo-b2-bar"}
+    text {"extensions":[{"fields":[["a1","foo"],["b2","bar"]],"singleton":"t"}]}
+  {"ask":"well-formed","tag":"ja-t-1a-foo"}
+    text {"isWellFormed":false}
+  {"ask":"well-formed","tag":"ja-t-a1-foo"}
+    text {"isWellFormed":true}
+2.1/19
+  {"ask":"parts","tag":"und-Cyrl-t-und-latn-m0-ungegn"}
+    text {"extensions":[{"fields":[["m0","ungegn"]],"singleton":"t","source":"und-latn"}]}
+  {"ask":"parts","tag":"und-Cyrl-t-und-latn"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"und-latn"}]}
+2.1/20
+  {"ask":"parts","tag":"und-t-m0-alaloc"}
+    text {"extensions":[{"fields":[["m0","alaloc"]],"singleton":"t"}]}
+  {"ask":"parts","tag":"und-t-k0-alaloc"}
+    text {"extensions":[{"fields":[["k0","alaloc"]],"singleton":"t"}]}
+2.1/22
+  {"ask":"parts","tag":"und-Cyrl-t-und-latn-m0-ungegn-2007"}
+    text {"extensions":[{"fields":[["m0","ungegn-2007"]],"singleton":"t","source":"und-latn"}]}
+  {"ask":"parts","tag":"und-Cyrl-t-und-latn-k0-ungegn-2007"}
+    text {"extensions":[{"fields":[["k0","ungegn-2007"]],"singleton":"t","source":"und-latn"}]}
+2.1/26
+  {"ask":"well-formed","tag":"JA-T-IT-M0-UNGEGN"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"ja-t-it-m0-ungegnungegn"}
+    text {"isWellFormed":false}
+  {"ask":"well-formed","tag":"ja-t-it-m0-ungégn"}
+    text {"isWellFormed":false}
+2.2/2
+  {"ask":"well-formed","tag":"ja-t-it"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"ja-t-m0-ungegn"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"ja-t-it-m0-ungegn-k0-foo"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"ja-t"}
+    text {"isWellFormed":false}
+2.2/3
+  {"ask":"well-formed","tag":"und-t-de-latn-ch-1996-1901"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"und-t-de-ch-latn"}
+    text {"isWellFormed":false}
+  {"ask":"well-formed","tag":"und-t-de-latn-latn"}
+    text {"isWellFormed":false}
+2.2/4
+  {"ask":"well-formed","tag":"und-t-m0-abc-abcdefgh"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"und-t-m0-ab"}
+    text {"isWellFormed":false}
+  {"ask":"well-formed","tag":"und-t-m0-abcdefghi"}
+    text {"isWellFormed":false}
+2.2/5
+  {"ask":"well-formed","tag":"und-t-z9-a1b"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"und-t-99-a1b"}
+    text {"isWellFormed":false}
+  {"ask":"well-formed","tag":"und-t-zz-a1b"}
+    text {"isWellFormed":false}
+2.2/8
+  {"ask":"well-formed","tag":"und-t"}
+    text {"isWellFormed":false}
+  {"ask":"well-formed","tag":"und-t-de"}
+    text {"isWellFormed":true}
+2.2/9
+  {"ask":"parts","tag":"und-t-de-ch"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"de-ch"}]}
+  {"ask":"parts","tag":"und-t-de-at"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"de-at"}]}
+2.2/10
+  {"ask":"well-formed","tag":"und-t-i-klingon"}
+    text {"isWellFormed":false}
+  {"ask":"well-formed","tag":"und-t-en-gb-oed"}
+    text {"isWellFormed":false}
+  {"ask":"well-formed","tag":"und-t-tlh"}
+    text {"isWellFormed":true}
+2.2/11
+  {"ask":"parts","tag":"und-t-m0-iso"}
+    text {"extensions":[{"fields":[["m0","iso"]],"singleton":"t"}]}
+  {"ask":"parts","tag":"und-t-de-m0-iso"}
+    text {"extensions":[{"fields":[["m0","iso"]],"singleton":"t","source":"de"}]}
+2.2/12
+  {"ask":"parts","tag":"und-t-de-m0-iso-1995-k0-foo"}
+    text {"extensions":[{"fields":[["m0","iso-1995"],["k0","foo"]],"singleton":"t","source":"de"}]}
+  {"ask":"parts","tag":"und-t-de"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"de"}]}
+2.2/14
+  {"ask":"canonical","id":"und-t-de-m0-iso-k0-foo"}
+    text {"id":"und-t-de-k0-foo-m0-iso"}
+  {"ask":"canonical","id":"und-t-de-m0-iso-a0-foo"}
+    text {"id":"und-t-de-a0-foo-m0-iso"}
+2.2/15
+  {"ask":"canonical","id":"und-t-m0-iso-foo"}
+    text {"id":"und-t-m0-iso-foo"}
+  {"ask":"canonical","id":"und-t-m0-foo-iso"}
+    text {"id":"und-t-m0-foo-iso"}
+2.3/1
+  {"ask":"parts","tag":"und-T-DE-M0-ISO"}
+    text {"extensions":[{"fields":[["m0","iso"]],"singleton":"t","source":"de"}]}
+  {"ask":"parts","tag":"und-t-fr-m0-iso"}
+    text {"extensions":[{"fields":[["m0","iso"]],"singleton":"t","source":"fr"}]}
+2.3/2
+  {"ask":"canonical","id":"und-T-DE-CH-M0-ISO-K0-FOO"}
+    text {"id":"und-t-de-ch-k0-foo-m0-iso"}
+  {"ask":"canonical","id":"und-t-de-m0-iso"}
+    text {"id":"und-t-de-m0-iso"}
+2.3/3
+  {"ask":"canonical","id":"und-t-m0-zzz-aaa"}
+    text {"id":"und-t-m0-zzz-aaa"}
+  {"ask":"canonical","id":"und-t-m0-aaa-zzz"}
+    text {"id":"und-t-m0-aaa-zzz"}
+2.5/10
+  {"ask":"parts","tag":"und-t-m0-ungegn-foo-2007"}
+    text {"extensions":[{"fields":[["m0","ungegn-foo-2007"]],"singleton":"t"}]}
+  {"ask":"parts","tag":"und-t-m0-ungegn"}
+    text {"extensions":[{"fields":[["m0","ungegn"]],"singleton":"t"}]}
+  {"ask":"well-formed","tag":"und-t-m0"}
+    text {"isWellFormed":false}
+2.5/11
+  {"ask":"well-formed","tag":"und-t-m0-abc"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"und-t-m0-abcdefgh"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"und-t-m0-ab"}
+    text {"isWellFormed":false}
+  {"ask":"well-formed","tag":"und-t-m0-abcdefghi"}
+    text {"isWellFormed":false}
+2.2/6
+  {"ask":"well-formed","tag":"und-t-abcdefgh-latn-de-1994-foobar"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"und-t-de-foo1"}
+    text {"isWellFormed":false}
+2.9/8
+  {"ask":"canonical","data":{"bcp47/collation":{"key[name=co]/type[name=phonebk][alias=fonebook]":""},"bcp47/transform":{"key[extension=t][name=m0]/type[name=bgn][alias=usbgn]":""}},"id":"de-t-de-m0-usbgn"}
+    text {"id":"de-t-de-m0-bgn"}
+  {"ask":"canonical","data":{"bcp47/collation":{"key[name=co]/type[name=phonebk][alias=fonebook]":""},"bcp47/transform":{"key[extension=t][name=m0]/type[name=bgn][alias=usbgn]":""}},"id":"de-u-co-fonebook"}
+    text {"id":"de-u-co-phonebk"}
+  {"ask":"canonical","data":{"bcp47/collation":{"key[name=co]/type[name=phonebk][alias=fonebook]":""},"bcp47/transform":{"key[extension=t][name=m0]/type[name=bgn][alias=usbgn]":""}},"id":"de-u-co-usbgn"}
+    text {"id":"de-u-co-usbgn"}
+2.9/9
+  {"ask":"canonical","data":{"bcp47/transform":{"key[extension=t][name=m0]/type[name=bgn][alias=usbgn]":""}},"id":"de-t-de-m0-usbgn"}
+    text {"id":"de-t-de-m0-bgn"}
+  {"ask":"canonical","data":{"bcp47/transform":{"key[extension=t][name=m0]/type[name=bgn][alias=usbgn]":""}},"id":"de-t-de-k0-usbgn"}
+    text {"id":"de-t-de-k0-usbgn"}
+2.9/11
+  {"ask":"canonical","data":{"bcp47/transform":{"key[extension=t][name=m0]/type":{"[name=bgn][alias=usbgn boardgn]":"","[name=iso]":""}}},"id":"de-t-de-m0-boardgn"}
+    text {"id":"de-t-de-m0-bgn"}
+  {"ask":"canonical","data":{"bcp47/transform":{"key[extension=t][name=m0]/type":{"[name=bgn][alias=usbgn boardgn]":"","[name=iso]":""}}},"id":"de-t-de-m0-iso"}
+    text {"id":"de-t-de-m0-iso"}

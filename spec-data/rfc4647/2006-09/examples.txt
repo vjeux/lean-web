@@ -1,0 +1,230 @@
+# Which tags an extended language range matches (§2, §2.2, §3.3, §3.3.2). The ranges and tags are those of the RFC where it has some.
+2/8
+  {"ask":"filter","range":"<de-CH>","tags":["de-CH","de-CHE","deCH"]}
+    text {"tags":["de-CH"]}
+  {"ask":"filter","range":"<deCH>","tags":["de-CH","deCH"]}
+    text {"tags":["deCH"]}
+2/10
+  {"ask":"filter","range":"<*>","tags":["de","fr-CH"]}
+    text {"tags":["de","fr-CH"]}
+  {"ask":"filter","range":"<de>","tags":["de","fr-CH"]}
+    text {"tags":["de"]}
+2/12
+  {"ask":"filter","range":"<DE-ch>","tags":["de-CH","de-AT"]}
+    text {"tags":["de-CH"]}
+  {"ask":"filter","range":"<de-at>","tags":["de-CH","de-AT"]}
+    text {"tags":["de-AT"]}
+2/13
+  {"ask":"filter","range":"<de-ch>","tags":["DE-CH-1996","DE"]}
+    text {"tags":["DE-CH-1996"]}
+  {"ask":"filter","range":"<dE>","tags":["DE-CH-1996","DE"]}
+    text {"tags":["DE-CH-1996","DE"]}
+2.2/2
+  {"ask":"filter","range":"<de-CH>","tags":["CH-de","de-CH"]}
+    text {"tags":["de-CH"]}
+  {"ask":"filter","range":"<CH-de>","tags":["CH-de","de-CH"]}
+    text {"tags":["CH-de"]}
+2.2/7
+  {"ask":"filter","range":"<*-CH>","tags":["de-CH","fr-Latn-CH","de"]}
+    text {"tags":["de-CH","fr-Latn-CH"]}
+  {"ask":"filter","range":"<de-*-CH>","tags":["de-Latn-CH","de-CH","de-Latn"]}
+    text {"tags":["de-Latn-CH","de-CH"]}
+2.2/8
+  {"ask":"filter","range":"<de-*>","tags":["de","de-CH","fr"]}
+    text {"tags":["de","de-CH"]}
+  {"ask":"filter","range":"<de-*-CH>","tags":["de","de-CH","fr"]}
+    text {"tags":["de-CH"]}
+2.2/9
+  {"ask":"filter","range":"<de-*-*>","tags":["de","de-CH"]}
+    text {"tags":["de","de-CH"]}
+  {"ask":"filter","range":"<de-*-*-CH>","tags":["de","de-CH"]}
+    text {"tags":["de-CH"]}
+3.2/8
+  {"ask":"filter","range":"<xx-yyy>","tags":["xx-yyy","xx"]}
+    text {"tags":["xx-yyy"]}
+  {"ask":"filter","range":"<xx>","tags":["xx-yyy","xx","yy"]}
+    text {"tags":["xx-yyy","xx"]}
+3.3/3
+  {"ask":"filter","range":"<de-CH>","tags":["de","de-CH","de-CH-1996"]}
+    text {"tags":["de-CH","de-CH-1996"]}
+  {"ask":"filter","range":"<de>","tags":["de","de-CH","de-CH-1996"]}
+    text {"tags":["de","de-CH","de-CH-1996"]}
+3.3/4
+  {"ask":"filter","range":"<de-CH-1996>","tags":["de","de-CH","de-CH-1996"]}
+    text {"tags":["de-CH-1996"]}
+  {"ask":"filter","range":"<de-CH>","tags":["de","de-CH","de-CH-1996"]}
+    text {"tags":["de-CH","de-CH-1996"]}
+3.3/5
+  {"ask":"filter","range":"<de-Latn-CH>","tags":["de-CH","de-Latn-CH","de-Latn"]}
+    text {"tags":["de-Latn-CH"]}
+  {"ask":"filter","range":"<de-*-CH>","tags":["de-CH","de-Latn-CH","de-Latn"]}
+    text {"tags":["de-CH","de-Latn-CH"]}
+3.3/6
+  {"ask":"filter","range":"<de-CH>","tags":["de-CH-1996","de"]}
+    text {"tags":["de-CH-1996"]}
+  {"ask":"filter","range":"<de>","tags":["de-CH-1996","de"]}
+    text {"tags":["de-CH-1996","de"]}
+3.3.2/1
+  {"ask":"filter","range":"<de-*-DE>","tags":["de-DE","de"]}
+    text {"tags":["de-DE"]}
+  {"ask":"filter","range":"<*>","tags":["de-DE","de"]}
+    text {"tags":["de-DE","de"]}
+3.3.2/3
+  {"ask":"filter","range":"<de-DE>","tags":["de-DE","de-AT","fr-DE"]}
+    text {"tags":["de-DE"]}
+  {"ask":"filter","range":"<*-DE>","tags":["de-DE","de-AT","fr-DE"]}
+    text {"tags":["de-DE","fr-DE"]}
+3.3.2/6
+  {"ask":"filter","range":"<de_CH>","tags":["de-CH","de_CH"]}
+    text {"tags":["de_CH"]}
+  {"ask":"filter","range":"<de-CH>","tags":["de-CH","de_CH"]}
+    text {"tags":["de-CH"]}
+3.3.2/7
+  {"ask":"filter","range":"<de-LATN>","tags":["de-latn","de-Cyrl"]}
+    text {"tags":["de-latn"]}
+  {"ask":"filter","range":"<*-LATN>","tags":["de-latn","sr-Latn","sr-Cyrl"]}
+    text {"tags":["de-latn","sr-Latn"]}
+3.3.2/9
+  {"ask":"filter","range":"<de>","tags":["de-fr","fr-de"]}
+    text {"tags":["de-fr"]}
+  {"ask":"filter","range":"<fr>","tags":["de-fr","fr-de"]}
+    text {"tags":["fr-de"]}
+3.3.2/10
+  {"ask":"filter","range":"<CH>","tags":["de-CH","fr"]}
+    text {"tags":[]}
+  {"ask":"filter","range":"<de>","tags":["de-CH","fr"]}
+    text {"tags":["de-CH"]}
+3.3.2/11
+  {"ask":"filter","range":"<de-de>","tags":["de","de-de"]}
+    text {"tags":["de-de"]}
+  {"ask":"filter","range":"<*-de>","tags":["de","fr-de"]}
+    text {"tags":["fr-de"]}
+3.3.2/13
+  {"ask":"filter","range":"<de-Latn-CH>","tags":["de-Latn","de-Latn-CH"]}
+    text {"tags":["de-Latn-CH"]}
+  {"ask":"filter","range":"<de-Latn>","tags":["de-Latn","de-Latn-CH"]}
+    text {"tags":["de-Latn","de-Latn-CH"]}
+3.3.2/14
+  {"ask":"filter","range":"<de-*>","tags":["de","fr"]}
+    text {"tags":["de"]}
+  {"ask":"filter","range":"<de-*-1996>","tags":["de-1996","de-CH-1996","de-CH"]}
+    text {"tags":["de-1996","de-CH-1996"]}
+3.3.2/15
+  {"ask":"filter","range":"<de-CH>","tags":["de"]}
+    text {"tags":[]}
+  {"ask":"filter","range":"<de-*>","tags":["de"]}
+    text {"tags":["de"]}
+3.3.2/16
+  {"ask":"filter","range":"<de-CH-1996>","tags":["de-CH-1996","de-CH-1901"]}
+    text {"tags":["de-CH-1996"]}
+  {"ask":"filter","range":"<de-CH-CH>","tags":["de-CH","de-CH-CH"]}
+    text {"tags":["de-CH-CH"]}
+3.3.2/17
+  {"ask":"filter","range":"<de-DE>","tags":["de-x-DE","de-a-DE","de-1-DE"]}
+    text {"tags":[]}
+  {"ask":"filter","range":"<de-DE>","tags":["de-xx-DE","de-Latn-DE"]}
+    text {"tags":["de-xx-DE","de-Latn-DE"]}
+  {"ask":"filter","range":"<de-x-DE>","tags":["de-x-DE","de-DE"]}
+    text {"tags":["de-x-DE"]}
+3.3.2/18
+  {"ask":"filter","range":"<de-1996>","tags":["de-Latn-CH-1996","de-Latn-CH"]}
+    text {"tags":["de-Latn-CH-1996"]}
+  {"ask":"filter","range":"<de-CH>","tags":["de-Latn-CH-1996","de-Latn"]}
+    text {"tags":["de-Latn-CH-1996"]}
+  {"ask":"filter","range":"<de-Latn-1996>","tags":["de-Latn-CH-1996","de-Latn-CH","de-Cyrl-CH-1996"]}
+    text {"tags":["de-Latn-CH-1996"]}
+  {"ask":"filter","range":"<de-CH>","tags":["de-Latn","de-Latn-x-CH"]}
+    text {"tags":[]}
+3.3.2/20
+  {"ask":"filter","range":"<de>","tags":["de","de-CH-1996"]}
+    text {"tags":["de","de-CH-1996"]}
+  {"ask":"filter","range":"<de-CH>","tags":["de","de-CH-x-foo"]}
+    text {"tags":["de-CH-x-foo"]}
+3.3.2/21
+  {"ask":"filter","range":"<de-CH>","tags":["de-CH-1996","de-Latn-CH","de-Latn"]}
+    text {"tags":["de-CH-1996","de-Latn-CH"]}
+  {"ask":"filter","range":"<de-*-CH-*>","tags":["de-CH-1996","de-Latn-CH","de"]}
+    text {"tags":["de-CH-1996","de-Latn-CH"]}
+  {"ask":"filter","range":"<de-Latn>","tags":["de-CH-1996","de-Latn-CH","de"]}
+    text {"tags":["de-Latn-CH"]}
+3.3.2/22
+  {"ask":"filter","range":"<de-Latn>","tags":["de-Latn-CH-1996-x-foo","de-CH"]}
+    text {"tags":["de-Latn-CH-1996-x-foo"]}
+  {"ask":"filter","range":"<de>","tags":["de-Latn-CH-1996-x-foo","de-CH"]}
+    text {"tags":["de-Latn-CH-1996-x-foo","de-CH"]}
+3.3.2/23
+  {"ask":"filter","range":"<de-DE>","tags":["de-Latn-DE","de-Latn-AT"]}
+    text {"tags":["de-Latn-DE"]}
+  {"ask":"filter","range":"<de-AT>","tags":["de-Latn-DE","de-Latn-AT"]}
+    text {"tags":["de-Latn-AT"]}
+3.3.2/24
+  {"ask":"filter","range":"<de-*-DE>","tags":["de-DE","de-de","de-Latn-DE","de-Latf-DE","de-DE-x-goethe","de-Latn-DE-1996","de-Deva-DE","de-AT"]}
+    text {"tags":["de-DE","de-de","de-Latn-DE","de-Latf-DE","de-DE-x-goethe","de-Latn-DE-1996","de-Deva-DE"]}
+  {"ask":"filter","range":"<de-DE>","tags":["de-DE","de-de","de-Latn-DE","de-Latf-DE","de-DE-x-goethe","de-Latn-DE-1996","de-Deva-DE","de-AT"]}
+    text {"tags":["de-DE","de-de","de-Latn-DE","de-Latf-DE","de-DE-x-goethe","de-Latn-DE-1996","de-Deva-DE"]}
+  {"ask":"filter","range":"<de-*-1996>","tags":["de-DE","de-Latn-DE-1996"]}
+    text {"tags":["de-Latn-DE-1996"]}
+  {"ask":"filter","range":"<de-AT>","tags":["de-DE","de-de","de-Latn-DE","de-Latf-DE","de-DE-x-goethe","de-Latn-DE-1996","de-Deva-DE","de-AT"]}
+    text {"tags":["de-AT"]}
+3.3.2/25
+  {"ask":"filter","range":"<de-*-DE>","tags":["de-DE"]}
+    text {"tags":["de-DE"]}
+  {"ask":"filter","range":"<de-*-AT>","tags":["de-DE"]}
+    text {"tags":[]}
+3.3.2/26
+  {"ask":"filter","range":"<de-*-DE>","tags":["de-de"]}
+    text {"tags":["de-de"]}
+  {"ask":"filter","range":"<de-*-AT>","tags":["de-de"]}
+    text {"tags":[]}
+3.3.2/27
+  {"ask":"filter","range":"<de-*-DE>","tags":["de-Latn-DE"]}
+    text {"tags":["de-Latn-DE"]}
+  {"ask":"filter","range":"<de-*-AT>","tags":["de-Latn-DE"]}
+    text {"tags":[]}
+3.3.2/28
+  {"ask":"filter","range":"<de-*-DE>","tags":["de-Latf-DE"]}
+    text {"tags":["de-Latf-DE"]}
+  {"ask":"filter","range":"<de-*-AT>","tags":["de-Latf-DE"]}
+    text {"tags":[]}
+3.3.2/29
+  {"ask":"filter","range":"<de-*-DE>","tags":["de-DE-x-goethe"]}
+    text {"tags":["de-DE-x-goethe"]}
+  {"ask":"filter","range":"<de-*-goethe>","tags":["de-DE-x-goethe"]}
+    text {"tags":[]}
+3.3.2/30
+  {"ask":"filter","range":"<de-*-DE>","tags":["de-Latn-DE-1996"]}
+    text {"tags":["de-Latn-DE-1996"]}
+  {"ask":"filter","range":"<de-*-1901>","tags":["de-Latn-DE-1996"]}
+    text {"tags":[]}
+3.3.2/31
+  {"ask":"filter","range":"<de-*-DE>","tags":["de-Deva-DE"]}
+    text {"tags":["de-Deva-DE"]}
+  {"ask":"filter","range":"<de-*-AT>","tags":["de-Deva-DE"]}
+    text {"tags":[]}
+3.3.2/32
+  {"ask":"filter","range":"<de-*-DE>","tags":["de","de-x-DE","de-Deva"]}
+    text {"tags":[]}
+  {"ask":"filter","range":"<de>","tags":["de","de-x-DE","de-Deva"]}
+    text {"tags":["de","de-x-DE","de-Deva"]}
+3.3.2/33
+  {"ask":"filter","range":"<de-*-DE>","tags":["de"]}
+    text {"tags":[]}
+  {"ask":"filter","range":"<de-*>","tags":["de"]}
+    text {"tags":["de"]}
+3.3.2/34
+  {"ask":"filter","range":"<de-*-DE>","tags":["de-x-DE"]}
+    text {"tags":[]}
+  {"ask":"filter","range":"<de-*-x-DE>","tags":["de-x-DE"]}
+    text {"tags":["de-x-DE"]}
+3.3.2/35
+  {"ask":"filter","range":"<de-*-DE>","tags":["de-Deva"]}
+    text {"tags":[]}
+  {"ask":"filter","range":"<de-*-Deva>","tags":["de-Deva"]}
+    text {"tags":["de-Deva"]}
+3.3.2/40
+  {"ask":"filter","range":"<*>","tags":["de","fr-CH"]}
+    text {"tags":["de","fr-CH"]}
+  {"ask":"filter","range":"<*-CH>","tags":["de","fr-CH"]}
+    text {"tags":["fr-CH"]}
+  {"ask":"filter","range":"<de-*-CH>","tags":["de","de-CH"]}
+    text {"tags":["de-CH"]}

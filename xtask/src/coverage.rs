@@ -1174,9 +1174,14 @@ impl Texts {
                 Some((text.name.clone(), of_subsystems.get(text.subsystem.as_str())?.to_string()))
             })
             .collect();
-        for (path, inside) in layout::under(&known.tree, "spec-data/") {
-            if let Some((text, _)) = inside.split_once('/') {
-                found.insert(text.to_string(), layout::part(path).0.to_string());
+        // A text can have files in two parts, as its license is also where a grammar was taken from it: it is in the one that has its marks.
+        for is_of_marks in [false, true] {
+            for (path, inside) in layout::under(&known.tree, "spec-data/") {
+                if let Some((text, file)) = inside.split_once('/')
+                    && (!is_of_marks || file.ends_with("/marks.txt"))
+                {
+                    found.insert(text.to_string(), layout::part(path).0.to_string());
+                }
             }
         }
         found
@@ -4340,6 +4345,14 @@ mod tests {
 
     use super::*;
     use crate::written;
+
+    #[test]
+    fn a_text_is_in_the_part_that_has_its_marks() {
+        let parts = Texts::of(&Repo::find().unwrap()).unwrap().parts();
+        // Its license is in `subprojects/net/`, too, with what was taken from its grammar.
+        assert_eq!(parts["rfc4647"], "");
+        assert_eq!(parts["rfc9110"], "subprojects/net/");
+    }
 
     /// spec 003 FR14: under the marks of a text whose words may not be here there is none of them, and nobody can write marks for one that lacks the file by which its reader knows
     /// that.

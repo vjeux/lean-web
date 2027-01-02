@@ -1,0 +1,129 @@
+# What the extension `u` says (RFC 6067 §2, §2.1, §2.1.1). `parts` has each extension of a tag with what it means: keys once, as they are read.
+2/9
+  {"ask":"well-formed","tag":"de-u-co-phonebk"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"DE-U-CO-PHONEBK"}
+    text {"isWellFormed":true}
+  {"ask":"well-formed","tag":"de-u-co-phonebooks"}
+    text {"isWellFormed":false}
+  {"ask":"well-formed","tag":"de-u-co-phonébk"}
+    text {"isWellFormed":false}
+2/11
+  {"ask":"canonical","id":"de-U-NU-latn-CA-gregory"}
+    text {"id":"de-u-ca-gregory-nu-latn"}
+  {"ask":"canonical","id":"de-U-NU-latn"}
+    text {"id":"de-u-nu-latn"}
+2.1/1
+  {"ask":"parts","tag":"de-u-attr-co-phonebk"}
+    text {"extensions":[{"attributes":["attr"],"fields":[["co","phonebk"]],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-u-co-phonebk"}
+    text {"extensions":[{"attributes":[],"fields":[["co","phonebk"]],"singleton":"u"}]}
+2.1/2
+  {"ask":"parts","tag":"de-u-foo-nu-latn"}
+    text {"extensions":[{"attributes":["foo"],"fields":[["nu","latn"]],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-u-foo"}
+    text {"extensions":[{"attributes":["foo"],"fields":[],"singleton":"u"}]}
+2.1/4
+  {"ask":"parts","tag":"de-u-abc-abcdefgh-co-foo"}
+    text {"extensions":[{"attributes":["abc","abcdefgh"],"fields":[["co","foo"]],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-u-co-abc-abcdefgh"}
+    text {"extensions":[{"attributes":[],"fields":[["co","abc-abcdefgh"]],"singleton":"u"}]}
+  {"ask":"well-formed","tag":"de-u-abcdefghi"}
+    text {"isWellFormed":false}
+2.1/6
+  {"ask":"parts","tag":"de-u-kn-co-phonebk"}
+    text {"extensions":[{"attributes":[],"fields":[["kn",""],["co","phonebk"]],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-u-kn"}
+    text {"extensions":[{"attributes":[],"fields":[["kn",""]],"singleton":"u"}]}
+2.1/8
+  {"ask":"canonical","id":"en-u-kr-latn-digit"}
+    text {"id":"en-u-kr-latn-digit"}
+  {"ask":"canonical","id":"en-u-kr-digit-latn"}
+    text {"id":"en-u-kr-digit-latn"}
+2.1/9
+  {"ask":"parts","tag":"de-u-1k-foo"}
+    text {"extensions":[{"attributes":[],"fields":[["1k","foo"]],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-u-abc-foo"}
+    text {"extensions":[{"attributes":["abc","foo"],"fields":[],"singleton":"u"}]}
+2.1/10
+  {"ask":"parts","tag":"de-u-kr-latn-digit-nu"}
+    text {"extensions":[{"attributes":[],"fields":[["kr","latn-digit"],["nu",""]],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-u-kr-latn"}
+    text {"extensions":[{"attributes":[],"fields":[["kr","latn"]],"singleton":"u"}]}
+2.1/11
+  {"ask":"parts","tag":"de-u-co-abc"}
+    text {"extensions":[{"attributes":[],"fields":[["co","abc"]],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-u-co-ab"}
+    text {"extensions":[{"attributes":[],"fields":[["co",""],["ab",""]],"singleton":"u"}]}
+  {"ask":"well-formed","tag":"de-u-co-abcdefghi"}
+    text {"isWellFormed":false}
+2.1/12
+  {"ask":"parts","tag":"en-u-kr-latn-digit"}
+    text {"extensions":[{"attributes":[],"fields":[["kr","latn-digit"]],"singleton":"u"}]}
+  {"ask":"parts","tag":"en-u-kr-digit-latn"}
+    text {"extensions":[{"attributes":[],"fields":[["kr","digit-latn"]],"singleton":"u"}]}
+2.1/13
+  {"ask":"parts","tag":"de-DE-u-attr-co-phonebk"}
+    text {"extensions":[{"attributes":["attr"],"fields":[["co","phonebk"]],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-DE"}
+    text {"extensions":[]}
+2.1/14
+  {"ask":"canonical","id":"de-de-u-attr-co-phonebk"}
+    text {"id":"de-DE-u-attr-co-phonebk"}
+  {"ask":"canonical","id":"de-u-attr-co-phonebk"}
+    text {"id":"de-u-attr-co-phonebk"}
+2.1/15
+  {"ask":"parts","tag":"de-t-co-phonebk"}
+    text {"extensions":[{"fields":[],"singleton":"t","source":"co-phonebk"}]}
+  {"ask":"parts","tag":"de-u-co-phonebk"}
+    text {"extensions":[{"attributes":[],"fields":[["co","phonebk"]],"singleton":"u"}]}
+2.1/16
+  {"ask":"parts","tag":"de-DE-u-attr"}
+    text {"extensions":[{"attributes":["attr"],"fields":[],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-DE-u-co-phonebk"}
+    text {"extensions":[{"attributes":[],"fields":[["co","phonebk"]],"singleton":"u"}]}
+2.1/17
+  {"ask":"parts","tag":"de-DE-u-co-phonebk-nu-latn"}
+    text {"extensions":[{"attributes":[],"fields":[["co","phonebk"],["nu","latn"]],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-DE-u-nu-latn"}
+    text {"extensions":[{"attributes":[],"fields":[["nu","latn"]],"singleton":"u"}]}
+2.1/18
+  {"ask":"parts","tag":"de-u-foo-foo-co-phonebk-co-trad"}
+    text {"extensions":[{"attributes":["foo"],"fields":[["co","phonebk"]],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-u-foo-bar-co-trad-co-phonebk"}
+    text {"extensions":[{"attributes":["foo","bar"],"fields":[["co","trad"]],"singleton":"u"}]}
+2.1/19
+  {"ask":"parts","tag":"de-u-abc-def-abc-nu-latn-ca-gregory-nu-arab"}
+    text {"extensions":[{"attributes":["abc","def"],"fields":[["nu","latn"],["ca","gregory"]],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-u-abc-def-nu-arab-ca-gregory"}
+    text {"extensions":[{"attributes":["abc","def"],"fields":[["nu","arab"],["ca","gregory"]],"singleton":"u"}]}
+2.1.1/1
+  {"ask":"parts","tag":"DE-U-CO-PHONEBK"}
+    text {"extensions":[{"attributes":[],"fields":[["co","phonebk"]],"singleton":"u"}]}
+  {"ask":"parts","tag":"de-u-co-trad"}
+    text {"extensions":[{"attributes":[],"fields":[["co","trad"]],"singleton":"u"}]}
+2.1.1/2
+  {"ask":"canonical","id":"de-u-FOO-NU-LATN"}
+    text {"id":"de-u-foo-nu-latn"}
+  {"ask":"canonical","id":"de-u-foo-nu-arab"}
+    text {"id":"de-u-foo-nu-arab"}
+2.1.1/3
+  {"ask":"canonical","id":"de-u-foo-1abc-bar"}
+    text {"id":"de-u-1abc-bar-foo"}
+  {"ask":"canonical","id":"de-u-abc-ab1"}
+    text {"id":"de-u-ab1-abc"}
+2.1.1/4
+  {"ask":"canonical","id":"de-u-nu-latn-1k-foo-ca-gregory"}
+    text {"id":"de-u-1k-foo-ca-gregory-nu-latn"}
+  {"ask":"canonical","id":"de-u-ca-gregory-nu-latn"}
+    text {"id":"de-u-ca-gregory-nu-latn"}
+2.1.1/5
+  {"ask":"canonical","id":"en-u-kr-punct-space"}
+    text {"id":"en-u-kr-punct-space"}
+  {"ask":"canonical","id":"en-u-kr-space-punct"}
+    text {"id":"en-u-kr-space-punct"}
+2.1.1/6
+  {"ask":"canonical","id":"en-u-nu-latn-kr-latn-cyrl-arab"}
+    text {"id":"en-u-kr-latn-cyrl-arab-nu-latn"}
+  {"ask":"canonical","id":"en-u-kr-arab-cyrl-latn"}
+    text {"id":"en-u-kr-arab-cyrl-latn"}
