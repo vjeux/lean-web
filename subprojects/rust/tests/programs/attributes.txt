@@ -1774,3 +1774,25 @@ form-uwindows-subsystem-0 | 2024 | error | ?attributes.safety | #![unsafe(window
 form-owindows-subsystem-0 | 2021 | E0539 | ?runtime.windows_subsystem.syntax | #![windows_subsystem]
 form-fwindows-subsystem-12 | 2024 | error | ?attributes.meta.syntax | #![windows_subsystem[x]]
 form-owindows-subsystem-12 | 2021 | error | ?attributes.meta.syntax | #![windows_subsystem[x]]
+named-self-v-allow | 2024 | ok | ok | #[allow(Self)] fn f() {}
+named-self-v-allow-path | 2024 | E0710 | ?attributes.diagnostics.lint.tool.activation | #[allow(Self::a)] fn f() {}
+named-self-v-allow-off | 2024 | ok | ok | #[cfg(windows)] #[allow(Self)] fn f() {}
+named-self-v-derive-two | 2024 | error | paths.simple.syntax | #[derive(Clone, Self)] struct S;
+named-self-v-derive-path | 2024 | E0433 | paths.simple.syntax | #[derive(Self::A)] struct S;
+named-self-v-macro-use | 2024 | E0469 | ?macro.decl.scope.macro_use.export | #[macro_use(Self)] extern crate std as s;
+named-self-v-cfg | 2024 | E0565 | ?cfg.attr.syntax | #[cfg(Self)] fn f() {}
+named-self-v-cfg-attr | 2024 | error | paths.simple.syntax | #[cfg_attr(unix, Self)] fn f() {}
+named-self-v-cfg-attr-off | 2024 | ok | ok | #[cfg_attr(windows, Self)] fn f() {}
+named-self-v-param | 2024 | error | paths.simple.syntax | fn f(#[Self] x: u8) {}
+named-self-v-field | 2024 | error | paths.simple.syntax | struct S { #[Self] x: u8 }
+named-self-v-expr | 2024 | E0658 | paths.simple.syntax | fn f() { #[Self] { } }
+named-self-v-type-macro | 2024 | error | paths.simple.syntax | fn f(x: Self!()) {}
+named-self-v-pat-macro | 2024 | error | paths.simple.syntax | fn f() { let Self!() = 1; }
+named-self-v-impl-macro | 2024 | error | paths.simple.syntax | struct S; impl S { Self!(); }
+named-self-v-foreign-macro | 2024 | error | paths.simple.syntax | unsafe extern "C" { Self!(); }
+named-self-v-unsafe | 2024 | error | paths.simple.syntax | #[unsafe(Self)] fn f() {}
+named-self-v-inner | 2024 | error | paths.simple.syntax | #![Self]
+named-self-v-vis-field | 2024 | E0433 | paths.simple.syntax | struct S { pub(in Self) x: u8 }
+named-self-v-vis-assoc | 2024 | E0433 | paths.simple.syntax | struct S; impl S { pub(in Self) fn f() {} }
+named-self-v-use-nested | 2024 | error | paths.simple.syntax | mod a { pub mod b {} } use a::{b, Self};
+named-self-v-written | 2024 | E0432 | ?names.resolution.expansion.imports.intro | macro_rules! m { ($p:path) => { use $p as x; } } m!(Self);

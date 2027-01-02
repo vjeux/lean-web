@@ -885,3 +885,200 @@ gap-vis-empty-rep | 2024 | error | ?macro.decl.transcription.intro | macro_rules
 gap-vis-empty-rep-two | 2024 | error | ?macro.decl.transcription.intro | macro_rules! m { (a $(b $v:vis)*) => {} } m!{a b b}
 gap-vis-empty-two | 2024 | error | macro.decl.follow-set.token-vis | macro_rules! m { ($v:vis $w:vis) => {} } m!{}
 gap-vis-opt-more | 2024 | ok | ok | macro_rules! m { ($($v:vis a)?) => {} } m!{}
+behind-w-body-struct | 2024 | ok | ok | macro_rules! z { ($i:item) => { fn f() { #[allow(unused)] $i } } } z!(struct S;);
+behind-w-body-default-name | 2024 | error | ?items.syntax | macro_rules! z { ($i:item) => { fn f() { $i } } } z!(default fn g() {});
+behind-w-body-default-off | 2024 | ok | ok | macro_rules! z { ($i:item) => { fn f() { #[cfg(windows)] $i } } } z!(default fn g() {});
+behind-w-body-default-const | 2024 | ok | ok | macro_rules! z { ($i:item) => { fn f() { #[cfg(windows)] $i } } } z!(default const A: u8 = 1;);
+behind-w-body-default-two | 2024 | ok | ok | macro_rules! z { ($i:item) => { fn f() { #[cfg(windows)] #[allow(unused)] $i } } } z!(default fn g() {});
+behind-w-body-default-inside | 2024 | ok | ok | macro_rules! z { ($i:item) => { fn f() { #[cfg(windows)] $i } } } z!(#[inline] default fn g() {});
+behind-w-body-mid | 2024 | ok | ok | macro_rules! z { ($i:item) => { fn f() { let x = 1; #[cfg(windows)] $i x; } } } z!(default fn g() {});
+behind-w-mod-default-off | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[cfg(windows)] $i } } z!(default fn g() {});
+behind-w-stmt-default-off | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[cfg(windows)] $i } } fn f() { z!(default fn g() {}); }
+behind-w-stmt-passed | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { } } macro_rules! y { ($i:item) => { z!($i); } } y!(default fn g() {});
+behind-w-stmt-passed-attr | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { } } macro_rules! y { ($i:item) => { z!(#[inline] $i); } } y!(default fn g() {});
+behind-w-item-passed-attr | 2024 | ok | ok | macro_rules! z { ($i:item) => { } } macro_rules! y { ($i:item) => { z!(#[inline] $i); } } y!(default fn g() {});
+behind-x-stmt-struct | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[allow(unused)] $i } } fn f() { z!(struct S;); }
+behind-x-stmt-struct-off | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[cfg(windows)] $i } } fn f() { z!(struct S;); }
+behind-x-stmt-fn-mid | 2024 | ok | ok | macro_rules! z { ($i:item) => { let x = 1; #[allow(unused)] $i x; } } fn f() { z!(fn g() {}); }
+behind-x-stmt-items | 2024 | ok | ok | macro_rules! z { ($($i:item)*) => { $( #[allow(unused)] $i )* } } fn f() { z!(struct S; fn g() {}); }
+behind-x-pass-item | 2024 | ok | ok | macro_rules! z { ($i:item) => { } } macro_rules! y { ($i:item) => { z!(#[inline] $i); } } y!(fn g() {});
+behind-x-pass-stmt | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { } } macro_rules! y { ($i:item) => { z!(#[inline] $i); } } y!(fn g() {});
+behind-x-pass-written | 2024 | ok | ok | macro_rules! z { ($i:item) => { $i } } macro_rules! y { ($i:item) => { z!(#[inline] $i); } } y!(fn g() {}); fn h() { g() }
+behind-x-stmt-in-stmt | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i; } } fn f() { z!(let x = 1); }
+behind-x-stmt-expr | 2024 | ok | ok | macro_rules! z { ($e:expr) => { #[allow(unused)] $e; } } fn f() { z!(1); }
+behind-x-stmt-block | 2024 | ok | ok | macro_rules! z { ($e:block) => { #[allow(unused)] $e } } fn f() { z!({ }); }
+behind-x-field-vis | 2024 | ok | ok | macro_rules! z { ($i:item) => { mod a { #[allow(unused)] $i } } } z!(pub struct S;);
+behind-x-assoc | 2024 | ok | ok | macro_rules! z { ($i:item) => { struct S; impl S { #[allow(unused)] $i } } } z!(fn g() {});
+behind-b-stmt-let | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i; } } fn f() { z!(let x = 1); }
+behind-b-stmt-let-off | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[cfg(windows)] $i; } } fn f() { z!(let x = y); }
+behind-b-stmt-let-last | 2024 | error | ?expr.block.syntax | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i } } fn f() { z!(let x = 1); }
+behind-b-stmt-item | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i } } fn f() { z!(struct S;); }
+behind-b-stmt-item-off | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[cfg(windows)] $i } } fn f() { z!(fn g() -> Nothing {}); }
+behind-b-stmt-expr | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i; } } fn f() { z!(1); }
+behind-b-stmt-expr-off | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[cfg(windows)] $i; } } fn f() { z!(nothing); }
+behind-b-stmt-macro | 2024 | ok | ok | macro_rules! a { () => {} } macro_rules! z { ($i:stmt) => { #[allow(unused)] $i; } } fn f() { z!(a!()); }
+behind-b-stmt-own-attr | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i; } } fn f() { z!(#[allow(dead_code)] let x = 1); }
+behind-b-stmt-own-off | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i; } } fn f() { z!(#[cfg(windows)] let x = nothing); }
+behind-b-item-own-attr | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[allow(unused)] $i } } fn f() { z!(#[inline] fn g() {}); }
+behind-b-item-own-off | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[allow(unused)] $i } } fn f() { z!(#[cfg(windows)] fn g() -> Nothing {}); }
+behind-b-item-two | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[allow(unused)] #[inline] $i } } fn f() { z!(fn g() {}); }
+behind-b-item-call | 2024 | ok | ok | macro_rules! a { () => {} } macro_rules! z { ($i:item) => { #[allow(unused)] $i } } fn f() { z!(a!{}); }
+behind-b-item-wrong | 2024 | error | attributes.codegen.inline.allowed-positions | macro_rules! z { ($i:item) => { #[inline] $i } } fn f() { z!(struct S;); }
+behind-b-item-wrong-mod | 2024 | error | attributes.codegen.inline.allowed-positions | macro_rules! z { ($i:item) => { #[inline] $i } } z!(struct S;);
+behind-b-item-semi | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[allow(unused)] $i; } } fn f() { z!(fn g() {}); }
+behind-b-item-used | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[allow(unused)] $i } } fn f() { z!(fn g() {}); g() }
+behind-b-item-derive | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[derive(Clone)] $i } } fn f() { z!(struct S;); S.clone(); }
+behind-b-item-pass-two | 2024 | ok | ok | macro_rules! z { ($i:item) => { fn f() { $i } } } macro_rules! y { ($i:item) => { z!(#[inline] $i); } } y!(fn g() {});
+behind-b-item-pass-mod | 2024 | ok | ok | macro_rules! z { ($i:item) => { mod a { $i } } } macro_rules! y { ($i:item) => { z!(#[inline] $i); } } y!(pub fn g() {}); fn h() { a::g() }
+behind-b-item-pass-wrong | 2024 | error | attributes.codegen.inline.allowed-positions | macro_rules! z { ($i:item) => { $i } } macro_rules! y { ($i:item) => { z!(#[inline] $i); } } y!(struct S;);
+behind-b-item-pass-many | 2024 | ok | ok | macro_rules! z { ($($i:item)*) => { $($i)* } } macro_rules! y { ($($i:item)*) => { z!($(#[allow(unused)] $i)*); } } y!(struct S; fn g() {}); fn h(x: S) { g() }
+behind-b-stmt-pass | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { $i } } macro_rules! y { ($i:stmt) => { z!(#[allow(unused)] $i) } } fn f() { y!(let x = 1); }
+behind-b-vis-item | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { pub $i } } z!(fn g() {});
+behind-b-assoc-pass | 2024 | ok | ok | macro_rules! z { ($i:item) => { struct S; impl S { $i } } } macro_rules! y { ($i:item) => { z!(#[inline] $i); } } y!(fn g(&self) {}); fn h(x: S) { x.g() }
+behind-b-expr-attr | 2024 | ok | ok | macro_rules! z { ($e:expr) => { g(#[cfg(windows)] $e) } } fn g() {} fn f() { z!(1) }
+behind-b-block-attr | 2024 | ok | ok | macro_rules! z { ($e:block) => { #[cfg(windows)] $e } } fn f() { z!({ nothing }); }
+behind-b-doc | 2024 | error | macro.decl.transcription.lookahead | macro_rules! z { ($(#[$m:meta])* $i:item) => { $(#[$m])* $i } } fn f() { z!(/** a */ struct S;); }
+behind-b-doc-written | 2024 | ok | ok | macro_rules! z { ($i:item) => { /** a */ $i } } fn f() { z!(struct S;); }
+behind-g-impl-pub | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { struct S; impl S { pub $i } } } z!(fn g() {});
+behind-g-impl-attr | 2024 | ok | ok | macro_rules! z { ($i:item) => { struct S; impl S { #[inline] $i } } } z!(pub fn g() {});
+behind-g-impl-struct | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { struct S; impl S { $i } } } z!(struct T;);
+behind-g-trait-bodyless | 2024 | ok | ok | macro_rules! z { ($i:item) => { trait T { #[allow(unused)] $i } } } z!(fn g(););
+behind-g-trait-type | 2024 | ok | ok | macro_rules! z { ($i:item) => { trait T { $i } } } z!(type A;);
+behind-g-foreign | 2024 | ok | ok | macro_rules! z { ($i:item) => { unsafe extern "C" { #[allow(unused)] $i } } } z!(fn g(););
+behind-g-foreign-static | 2024 | ok | ok | macro_rules! z { ($i:item) => { unsafe extern "C" { $i } } } z!(static A: u8;);
+behind-g-foreign-safe | 2024 | ok | ok | macro_rules! z { ($i:item) => { unsafe extern "C" { $i } } } z!(safe fn g(););
+behind-g-foreign-const | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { unsafe extern "C" { $i } } } z!(const A: u8 = 1;);
+behind-g-attr-pub | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { #[inline] pub $i } } z!(fn g() {});
+behind-g-pub-own | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { pub $i } } z!(pub fn g() {});
+behind-g-unsafe | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { unsafe $i } } z!(fn g() {});
+behind-g-const | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { const $i } } z!(fn g() {});
+behind-g-body-pub | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { fn f() { pub $i } } } z!(fn g() {});
+behind-g-mod-inner | 2024 | ok | ok | macro_rules! z { ($i:item) => { mod a { #![allow(unused)] $i } } } z!(fn g() {});
+behind-g-let-inline | 2024 | error | attributes.codegen.inline.allowed-positions | macro_rules! z { ($i:stmt) => { #[inline] $i; } } fn f() { z!(let x = 1); }
+behind-g-let-doc | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { /** a */ $i; } } fn f() { z!(let x = 1); }
+behind-g-stmt-derive | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[derive(Clone)] $i } } fn f() { z!(struct S;); S.clone(); }
+behind-g-stmt-two | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] #[allow(dead_code)] $i; } } fn f() { z!(let x = 1); }
+behind-g-stmt-macro-brace | 2024 | ok | ok | macro_rules! a { () => {} } macro_rules! z { ($i:stmt) => { #[allow(unused)] $i; } } fn f() { z!(a!{}); }
+behind-g-stmt-macro-off | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[cfg(windows)] $i; } } fn f() { z!(nothing!()); }
+behind-g-stmt-value | 2024 | error | expr.syntax | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i } } fn f() -> u8 { z!(1) }
+behind-g-stmt-value-plain | 2024 | error | expr.syntax | macro_rules! z { ($i:stmt) => { $i } } fn f() -> u8 { z!(1) }
+behind-g-stmt-value-off | 2024 | error | expr.syntax | macro_rules! z { ($i:stmt) => { #[cfg(windows)] $i } } fn f() { z!(1) }
+behind-g-stmt-binary | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i; } } fn f() { z!(1 + 2); }
+behind-g-stmt-binary-off | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[cfg(windows)] $i; } } fn f() { z!(nothing + 2); }
+behind-g-stmt-block | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i } } fn f() { z!({ }); }
+behind-g-stmt-if | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i } } fn f() { z!(if true { }); }
+behind-g-stmt-at-item | 2024 | error | items.syntax | macro_rules! z { ($i:stmt) => { #[inline] $i } } z!(fn g() {});
+behind-g-stmt-at-item-plain | 2024 | error | items.syntax | macro_rules! z { ($i:stmt) => { $i } } z!(fn g() {});
+behind-g-stmt-pass-item | 2024 | error | ?macro.decl.meta.specifier | macro_rules! z { ($i:item) => { $i } } macro_rules! y { ($i:stmt) => { z!($i); } } y!(fn g() {});
+behind-g-stmt-pass-item-attr | 2024 | error | ?macro.decl.meta.specifier | macro_rules! z { ($i:item) => { $i } } macro_rules! y { ($i:stmt) => { z!(#[inline] $i); } } y!(fn g() {});
+behind-g-stmt-pass-let | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { $i; } } macro_rules! y { ($i:stmt) => { z!(#[allow(unused)] $i); } } fn f() { y!(let x = 1); }
+behind-g-stmt-pass-expr | 2024 | error | ?macro.decl.meta.specifier | macro_rules! z { ($i:expr) => { $i; } } macro_rules! y { ($i:stmt) => { z!(#[allow(unused)] $i); } } fn f() { y!(1); }
+behind-g-item-pass-stmt | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { $i } } macro_rules! y { ($i:item) => { z!(#[inline] $i) } } fn f() { y!(fn g() {}); g() }
+behind-g-item-pass-vis | 2024 | error | macro.decl.follow-set.token-vis | macro_rules! z { ($v:vis $i:item) => { } } macro_rules! y { ($i:item) => { z!($i); } } y!(fn g() {});
+behind-g-item-pass-vis-there | 2024 | error | macro.decl.follow-set.token-vis | macro_rules! z { ($v:vis $i:item) => { } } macro_rules! y { ($i:item) => { z!(pub $i); } } y!(fn g() {});
+behind-g-item-pass-pub | 2024 | error | ?macro.decl.meta.specifier | macro_rules! z { ($i:item) => { } } macro_rules! y { ($i:item) => { z!(pub $i); } } y!(fn g() {});
+behind-g-item-pass-meta | 2024 | error | ?macro.decl.transcription.intro | macro_rules! z { ($(#[$m:meta])* fn $($t:tt)*) => { } } macro_rules! y { ($i:item) => { z!(#[inline] $i); } } y!(fn g() {});
+behind-g-item-test | 2024 | ok | ok | macro_rules! z { ($i:item) => { fn f() { #[test] $i } } } z!(fn g() {});
+behind-g-item-macro-use | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[macro_use] $i } } z!(mod a { macro_rules! m { () => {} } }); m!();
+behind-g-item-path | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[cfg(unix)] #[path = "no.rs"] $i } } z!(mod a { });
+behind-g-item-cfg-attr | 2024 | ok | ok | macro_rules! z { ($i:item) => { fn f() { #[cfg_attr(unix, inline)] $i } } } z!(fn g() {});
+behind-g-item-in-expr | 2024 | ok | ok | macro_rules! z { ($i:item) => { { #[inline] $i g() } } } fn f() { let x = z!(fn g() {}); }
+behind-g-item-in-closure | 2024 | ok | ok | macro_rules! z { ($i:item) => { || { #[inline] $i g() } } } fn f() { let x = z!(fn g() {}); }
+behind-g-item-define | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[allow(unused)] $i } } fn f() { z!(macro_rules! m { () => {} }); m!(); }
+behind-g-item-define-mod | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[macro_export] $i } } z!(macro_rules! m { () => {} }); m!();
+behind-g-item-export-body | 2024 | E0518 | attributes.codegen.inline.allowed-positions | macro_rules! z { ($i:item) => { #[inline] $i } } fn f() { z!(macro_rules! m { () => {} }); }
+behind-g-assoc-pub-trait | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { trait T { pub $i } } } z!(fn g(););
+behind-g-field-vis | 2024 | ok | ok | macro_rules! z { ($v:vis) => { struct S { #[allow(unused)] $v x: u8 } } } z!(pub);
+behind-g-arm-attr | 2024 | ok | ok | macro_rules! z { ($p:pat, $e:expr) => { match 1 { #[allow(unused)] $p => $e, _ => 1 } } } fn f() { z!(1, 2); }
+behind-g-arg-attr | 2024 | ok | ok | macro_rules! z { ($p:pat, $t:ty) => { fn f(#[allow(unused)] $p: $t) {} } } z!(x, u8);
+behind-g-variant-attr | 2024 | ok | ok | macro_rules! z { ($i:ident) => { enum E { #[allow(unused)] $i } } } z!(A);
+behind-g-meta-attr | 2024 | ok | ok | macro_rules! z { ($m:meta, $i:item) => { fn f() { #[$m] $i } } } z!(inline, fn g() {});
+behind-g-meta-wrong | 2024 | error | attributes.codegen.inline.allowed-positions | macro_rules! z { ($m:meta, $i:item) => { fn f() { #[$m] $i } } } z!(inline, struct S;);
+behind-h-let-last | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { $i } } fn f() { z!(let x = 1); }
+behind-h-let-last-attr | 2024 | error | ?expr.block.syntax | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i } } fn f() { z!(let x = 1); }
+behind-h-let-mid | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { $i let y = 2; } } fn f() { z!(let x = 1); }
+behind-h-let-mid-attr | 2024 | error | ?expr.block.syntax | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i let y = 2; } } fn f() { z!(let x = 1); }
+behind-h-expr-last | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { $i } } fn f() { z!(1); }
+behind-h-expr-last-attr | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i } } fn f() { z!(1); }
+behind-h-expr-mid-attr | 2024 | error | ?expr.block.syntax | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i let y = 2; } } fn f() { z!(1); }
+behind-h-block-mid | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { $i let y = 2; } } fn f() { z!({ }); }
+behind-h-block-mid-attr | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i let y = 2; } } fn f() { z!({ }); }
+behind-h-macro-mid | 2024 | ok | ok | macro_rules! a { () => {} } macro_rules! z { ($i:stmt) => { $i let y = 2; } } fn f() { z!(a!()); }
+behind-h-macro-mid-attr | 2024 | ok | ok | macro_rules! a { () => {} } macro_rules! z { ($i:stmt) => { #[allow(unused)] $i let y = 2; } } fn f() { z!(a!()); }
+behind-h-macro-last-attr | 2024 | ok | ok | macro_rules! a { () => {} } macro_rules! z { ($i:stmt) => { #[allow(unused)] $i } } fn f() { z!(a!()); }
+behind-h-item-mid | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { $i let y = 2; } } fn f() { z!(struct S;); }
+behind-h-item-mid-attr | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i let y = 2; } } fn f() { z!(struct S;); }
+behind-h-let-off-last | 2024 | error | ?expr.block.syntax | macro_rules! z { ($i:stmt) => { #[cfg(windows)] $i } } fn f() { z!(let x = 1); }
+behind-h-let-semi-semi | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { #[allow(unused)] $i;; } } fn f() { z!(let x = 1); }
+behind-h-attr-semi | 2024 | error | crate.syntax | fn f() { #[allow(unused)] ; }
+behind-h-attr-semi-off | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { #[allow(unused)] ; }
+behind-h-attr-end | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { #[allow(unused)] }
+behind-h-stmt-in-block | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { fn g() { #[allow(unused)] $i; } } } z!(let x = 1);
+behind-h-stmt-in-block-let | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { fn g() { $i } } } z!(let x = 1);
+behind-h-stmt-in-block-value | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { fn g() -> u8 { $i } } } z!(1);
+behind-h-stmt-in-block-value-attr | 2024 | ok | ok | macro_rules! z { ($i:stmt) => { fn g() -> u8 { #[allow(unused)] $i } } } z!(1);
+behind-h-expr-attr-binary | 2024 | E0658 | expr.attr.never-before | fn f() { #[allow(unused)] 1 + 2; }
+behind-h-expr-attr-assign | 2024 | E0658 | expr.attr.never-before | fn f() { let mut x = 1; #[allow(unused)] x = 2; }
+behind-h-expr-attr-call | 2024 | ok | ok | fn f() { #[allow(unused)] g(); } fn g() {}
+behind-h-expr-frag-binary | 2024 | ok | ok | macro_rules! z { ($i:expr) => { #[allow(unused)] $i; } } fn f() { z!(1 + 2); }
+behind-k-impl-rules | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { struct S; impl S { $i } } } z!(macro_rules! m { () => {} });
+behind-k-impl-call | 2024 | ok | ok | macro_rules! a { () => {} } macro_rules! z { ($i:item) => { struct S; impl S { $i } } } z!(a!{});
+behind-k-impl-call-attr | 2024 | ok | ok | macro_rules! a { () => {} } macro_rules! z { ($i:item) => { struct S; impl S { #[allow(unused)] $i } } } z!(a!(););
+behind-k-impl-const | 2024 | ok | ok | macro_rules! z { ($i:item) => { struct S; impl S { $i } } } z!(const A: u8 = 1;);
+behind-k-impl-static | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { struct S; impl S { $i } } } z!(static A: u8 = 1;);
+behind-k-impl-use | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { struct S; impl S { $i } } } z!(use std::vec;);
+behind-k-foreign-call | 2024 | ok | ok | macro_rules! a { () => {} } macro_rules! z { ($i:item) => { unsafe extern "C" { $i } } } z!(a!{});
+behind-k-foreign-struct | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { unsafe extern "C" { $i } } } z!(struct S;);
+behind-k-foreign-pub | 2024 | ok | ok | macro_rules! z { ($i:item) => { unsafe extern "C" { $i } } } z!(pub fn g(););
+behind-k-off-impl-struct | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { #[cfg(windows)] impl S { $i } } } z!(struct T;);
+behind-k-off-foreign-const | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { #[cfg(windows)] unsafe extern "C" { $i } } } z!(const A: u8 = 1;);
+behind-k-deep | 2024 | ok | ok | macro_rules! a { ($i:item) => { #[allow(unused)] $i } } macro_rules! b { ($i:item) => { a!(#[inline] $i); } } macro_rules! c { ($i:item) => { b!(#[must_use] $i); } } c!(fn g() -> u8 { 1 }); fn h() { let _ = g(); }
+behind-k-deep-body | 2024 | ok | ok | macro_rules! a { ($i:item) => { #[allow(unused)] $i } } macro_rules! b { ($i:item) => { a!(#[inline] $i); } } fn f() { b!(fn g() {}); g() }
+behind-k-deep-impl | 2024 | ok | ok | macro_rules! a { ($i:item) => { struct S; impl S { #[allow(unused)] $i } } } macro_rules! b { ($i:item) => { a!(#[inline] $i); } } b!(pub fn g() {}); fn h() { S::g() }
+behind-k-deep-stmt | 2024 | ok | ok | macro_rules! a { ($i:stmt) => { #[allow(unused)] $i; } } macro_rules! b { ($i:stmt) => { a!(#[allow(dead_code)] $i) } } fn f() { b!(let x = 1); }
+behind-k-tt | 2024 | ok | ok | macro_rules! a { ($($t:tt)*) => { $($t)* } } macro_rules! b { ($i:item) => { a!(#[inline] $i); } } b!(fn g() {}); fn h() { g() }
+behind-k-tt-body | 2024 | ok | ok | macro_rules! a { ($($t:tt)*) => { $($t)* } } macro_rules! b { ($i:item) => { a!(#[inline] $i); } } fn f() { b!(fn g() {}); g() }
+behind-k-args-two | 2024 | ok | ok | macro_rules! a { ($i:item $j:item) => { #[inline] $i #[inline] $j } } a!(fn g() {} fn h() {});
+behind-k-stmt-two | 2024 | ok | ok | macro_rules! a { ($i:stmt; $j:stmt) => { #[allow(unused)] $i; #[allow(unused)] $j; } } fn f() { a!(let x = 1; let y = 2); }
+behind-k-trait-default | 2024 | ok | ok | macro_rules! z { ($i:item) => { trait T { #[inline] $i } } } z!(fn g(&self) {});
+behind-k-mod-nested | 2024 | ok | ok | macro_rules! z { ($i:item) => { mod a { mod b { #[inline] $i } } } } z!(fn g() {});
+behind-k-impl-trait | 2024 | ok | ok | macro_rules! z { ($i:item) => { trait T { fn g(); } struct S; impl T for S { #[inline] $i } } } z!(fn g() {});
+behind-k-impl-trait-pub | 2024 | E0449 | ?items.traits.associated-visibility | macro_rules! z { ($i:item) => { trait T { fn g(); } struct S; impl T for S { #[inline] $i } } } z!(pub fn g() {});
+behind-k-impl-default | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[cfg(windows)] impl T for S { $i } } } z!(default fn g() {});
+behind-k-foreign-default | 2024 | ok | ok | macro_rules! z { ($i:item) => { #[cfg(windows)] unsafe extern "C" { $i } } } z!(default fn g(););
+behind-k-struct-field | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { struct S { $i } } } z!(fn g() {});
+behind-k-attr-alone | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { $i #[inline] } } z!(fn g() {});
+behind-k-stmt-attr-alone | 2024 | error | expr.block.syntax | macro_rules! z { ($i:item) => { $i #[inline] } } fn f() { z!(fn g() {}); }
+behind-k-inner | 2024 | error | items.syntax | macro_rules! z { ($i:item) => { #![allow(unused)] $i } } z!(fn g() {});
+behind-k-doc-body | 2024 | ok | ok | macro_rules! z { ($d:literal, $i:item) => { #[doc = $d] $i } } fn f() { z!("a", struct S;); }
+behind-m-body-impl | 2024 | ok | ok | macro_rules! z { ($i:item) => { struct S; impl S { $i } } } fn f() { z!(fn g() {}); S::g() }
+behind-m-body-impl-attr | 2024 | ok | ok | macro_rules! z { ($i:item) => { struct S; impl S { #[inline] $i } } } fn f() { z!(fn g() {}); S::g() }
+behind-m-body-trait | 2024 | ok | ok | macro_rules! z { ($i:item) => { trait T { $i } } } fn f() { z!(fn g();); }
+behind-m-body-foreign | 2024 | ok | ok | macro_rules! z { ($i:item) => { unsafe extern "C" { $i } } } fn f() { z!(fn g();); }
+behind-m-body-mod | 2024 | ok | ok | macro_rules! z { ($i:item) => { mod a { #[inline] $i } } } fn f() { z!(pub fn g() {}); a::g() }
+behind-m-expr-block | 2024 | ok | ok | macro_rules! z { ($i:item) => { { #[inline] $i g() } } } fn f() { let x = z!(fn g() {}); }
+behind-m-expr-passed | 2024 | ok | ok | macro_rules! a { ($e:expr) => { $e } } macro_rules! z { ($i:item) => { a!({ #[inline] $i g() }) } } fn f() { let x = z!(fn g() {}); }
+behind-m-impl-struct | 2024 | error | expr.block.syntax | macro_rules! z { ($i:item) => { struct S; impl S { $i } } } fn f() { z!(struct T;); }
+behind-m-impl-pub | 2024 | error | expr.block.syntax | macro_rules! z { ($i:item) => { struct S; impl S { pub $i } } } fn f() { z!(fn g() {}); }
+behind-n-let-twice | 2024 | error | ?expr.block.syntax | macro_rules! a { ($i:stmt) => { #[allow(unused)] $i } } macro_rules! b { ($i:stmt) => { a!($i) } } fn f() { b!(let x = 1); }
+behind-n-let-twice-semi | 2024 | ok | ok | macro_rules! a { ($i:stmt) => { #[allow(unused)] $i; } } macro_rules! b { ($i:stmt) => { a!($i) } } fn f() { b!(let x = 1); }
+behind-n-let-twice-mid | 2024 | error | ?expr.block.syntax | macro_rules! a { ($i:stmt) => { #[allow(unused)] $i let y = 2; } } macro_rules! b { ($i:stmt) => { a!($i) } } fn f() { b!(let x = 1); }
+behind-n-expr-twice-mid | 2024 | error | ?expr.block.syntax | macro_rules! a { ($i:stmt) => { #[allow(unused)] $i let y = 2; } } macro_rules! b { ($i:stmt) => { a!($i) } } fn f() { b!(()); }
+behind-n-expr-twice-last | 2024 | ok | ok | macro_rules! a { ($i:stmt) => { #[allow(unused)] $i } } macro_rules! b { ($i:stmt) => { a!($i) } } fn f() { b!(()); }
+behind-n-block-twice-mid | 2024 | ok | ok | macro_rules! a { ($i:stmt) => { #[allow(unused)] $i let y = 2; } } macro_rules! b { ($i:stmt) => { a!($i) } } fn f() { b!({ }); }
+behind-n-item-as-stmt-twice | 2024 | ok | ok | macro_rules! a { ($i:stmt) => { #[allow(unused)] $i } } macro_rules! b { ($i:item) => { a!($i) } } fn f() { b!(struct S;); }
+behind-n-item-impl-twice | 2024 | ok | ok | macro_rules! a { ($i:item) => { struct S; impl S { $i } } } macro_rules! b { ($i:item) => { a!($i); } } b!(fn g() {}); fn h() { S::g() }
+behind-n-item-impl-struct-twice | 2024 | error | items.syntax | macro_rules! a { ($i:item) => { struct S; impl S { $i } } } macro_rules! b { ($i:item) => { a!($i); } } b!(struct T;);
+behind-n-item-foreign-twice | 2024 | ok | ok | macro_rules! a { ($i:item) => { unsafe extern "C" { #[allow(unused)] $i } } } macro_rules! b { ($i:item) => { a!($i); } } b!(fn g(););
+plus-p-macro | 2024 | error | macro.decl.transcription.intro | macro_rules! m { ($t:ty) => {} } m!(&dyn A + B);
+plus-p-macro-cast | 2024 | error | ?macro.decl.meta.specifier | macro_rules! m { ($t:expr) => {} } m!(1 as dyn A + 1);
+plus-p-body-default-call | 2024 | ok | ok | macro_rules! default { () => {} } fn f() { default!{} default!(); }
+plus-p-body-default-path | 2024 | ok | ok | mod default { pub fn g() {} } fn f() { default::g(); }
+plus-p-body-default-assign | 2024 | ok | ok | fn f() { let mut default = 1; default = 2; default += 1; }
+plus-p-body-auto-call | 2024 | ok | ok | macro_rules! auto { () => {} } fn f() { auto!{} auto!(); }
+plus-p-item-default-call | 2024 | ok | ok | macro_rules! default { () => {} } default!{} default!();
+plus-p-assoc-default-call | 2024 | ok | ok | macro_rules! default { () => {} } struct S; impl S { default!{} }
+plus-p-stmt-default-name | 2024 | ok | ok | macro_rules! m { ($s:stmt) => {} } m!(default); m!(default = 1);
+plus-p-item-auto-struct | 2024 | ok | ok | struct auto; struct default; fn f(x: auto, y: default) {}
+plus-p-try-15 | 2015 | ok | ok | macro_rules! try { ($x:tt) => { $x } } fn f() -> u8 { try!(1) }
+plus-q-stmt-default-attr | 2024 | error | ?macro.decl.meta.specifier | macro_rules! z { ($i:stmt) => {} } z!(#[allow(unused)] default fn f() {});

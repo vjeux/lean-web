@@ -136,3 +136,4 @@ gap-zwj-life | 2024 | ok | ok | fn f<'a\U{200D}b>(x: &'a\U{200D}b u8) {}
 gap-zwj-other | 2024 | E0425 | names.scopes.intro | fn f() { let a\U{200D}b = 1; let c = ab; }
 gap-zwj-raw | 2024 | ok | ok | fn r#a\U{200D}b() {}
 gap-zwnj | 2024 | ok | ok | struct S\U{200C}; fn f(x: S\U{200C}) {}
+plus-p-zwj-eq | 2024 | E0425 | names.scopes.intro | fn f() { let a\U{200D}b = 1; let c = a\U{200C}b; }

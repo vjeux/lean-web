@@ -282,3 +282,30 @@ gap-s-try-18-macro | 2018 | error | crate.syntax | #[cfg(windows)] fn f() { try!
 gap-s-self-raw | 2024 | error | ident.raw.reserved | #[cfg(windows)] use r#Self;
 gap-s-super-self | 2024 | ok | ok | #[cfg(windows)] use super::Self::*;
 gap-s-self-crate-root | 2024 | ok | ok | #[cfg(windows)] use ::Self;
+plus-p-cast-dyn | 2024 | error | ?crate.syntax | #[cfg(windows)] fn f() { 1 as dyn T + 1; }
+plus-p-cast-dyn-minus | 2024 | ok | ok | #[cfg(windows)] fn f() { 1 as dyn T - 1; }
+plus-p-cast-impl | 2024 | error | ?crate.syntax | #[cfg(windows)] fn f() { 1 as impl T + 1; }
+plus-p-cast-ref-dyn | 2024 | error | ?crate.syntax | #[cfg(windows)] fn f() { 1 as &dyn T + 1; }
+plus-p-cast-paren | 2024 | ok | ok | #[cfg(windows)] fn f() { 1 as (dyn T) + 1; }
+plus-p-cast-path | 2024 | ok | ok | #[cfg(windows)] fn f() { 1 as T + 1; }
+plus-p-ref-dyn | 2024 | error | crate.syntax | #[cfg(windows)] fn f(x: &dyn A + B) {}
+plus-p-ref-impl | 2024 | error | crate.syntax | #[cfg(windows)] fn f(x: &impl A + B) {}
+plus-p-fn-ret | 2024 | error | crate.syntax | #[cfg(windows)] fn f(x: fn() -> dyn A + B) {}
+plus-p-closure-ret | 2024 | ok | ok | #[cfg(windows)] fn f() { || -> dyn A + B { 1 }; }
+plus-p-impl-for | 2024 | ok | ok | #[cfg(windows)] impl T for dyn A + B {}
+plus-p-field | 2024 | ok | ok | #[cfg(windows)] struct S { x: dyn A + B }
+plus-q-assign | 2024 | error | ?crate.syntax | #[cfg(windows)] fn f() { x as dyn T += 1; }
+plus-q-closure-impl | 2024 | ok | ok | #[cfg(windows)] fn f() { || -> impl A + B { 1 }; }
+plus-q-closure-bare | 2015 | ok | ok | #[cfg(windows)] fn f() { || -> A + B { 1 }; }
+plus-q-closure-ref | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { || -> &dyn A + B { 1 }; }
+plus-q-cast-dyn-end | 2024 | error | crate.syntax | #[cfg(windows)] fn f() { 1 as dyn T +; }
+plus-q-bare-cast-15 | 2015 | ok | ok | #[cfg(windows)] fn f() { 1 as ?T + 1; }
+plus-q-bare-for-15 | 2015 | ok | ok | #[cfg(windows)] fn f() { 1 as for<'a> T<'a> + 1; }
+plus-q-ptr | 2024 | error | crate.syntax | #[cfg(windows)] fn f(x: *const dyn A + B) {}
+plus-q-array | 2024 | ok | ok | #[cfg(windows)] fn f(x: [dyn A + B; 1]) {}
+plus-q-generic | 2024 | ok | ok | #[cfg(windows)] fn f(x: Box<dyn A + B>) {}
+plus-q-bound-impl | 2024 | ok | ok | #[cfg(windows)] fn f(x: impl A + B) {}
+plus-q-where | 2024 | ok | ok | #[cfg(windows)] fn f() where dyn A + B: C {}
+plus-q-impl-ref | 2024 | error | crate.syntax | #[cfg(windows)] impl T for &dyn A + B {}
+plus-q-fn-ret-item | 2024 | ok | ok | #[cfg(windows)] fn f() -> dyn A + B {}
+plus-q-item-fragment | 2024 | ok | ok | macro_rules! z { ($i:item) => { fn f() { #[cfg(windows)] $i } } } z!(struct S;);
