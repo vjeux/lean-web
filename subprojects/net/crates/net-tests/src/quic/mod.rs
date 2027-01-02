@@ -8,7 +8,7 @@
 
 mod case;
 mod ends;
-mod library;
+pub mod library;
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

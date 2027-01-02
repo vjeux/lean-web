@@ -63,6 +63,10 @@ user_pref("network.proxy.ssl_port", {port});
 "#;
 
 /// What Firefox is told when somebody is before it: how to be spoken to, and nothing that a new user is asked, for such a question takes the keys.
+/// What Firefox is told of servers of HTTP/3: a port for each name of a host, and that a certificate that only its profile trusts does not keep it from them.
+const FIREFOX_WITH_HTTP3: &str = r#"user_pref("network.http.http3.disable_when_third_party_roots_found", false);user_pref("network.http.http3.alt-svc-mapping-for-testing", "{mapping}");
+"#;
+
 const FIREFOX_WITH_A_USER: &str = r#"user_pref("browser.preonboarding.enabled", false);
 user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
 user_pref("marionette.port", 0);
@@ -90,6 +94,8 @@ pub struct With {
     pub proxy: Option<u16>,
     /// Whether Chromium is the whole browser, which has a viewer of PDF, and not its shell.
     pub is_whole: bool,
+    /// The hosts of this machine where somebody speaks HTTP/3, each with its port, and the hash of the key of their certificate, in base64.
+    pub http3: Option<(Vec<(String, u16)>, String)>,
 }
 
 /// What says where SwiftShader's driver is, in the directory of the pinned Chromium that has it.
@@ -192,6 +198,15 @@ impl Kind {
                 if !with.trusts.is_empty() || with.proxy.is_some() {
                     command.arg("--ignore-certificate-errors");
                 }
+                if let Some((hosts, key)) = &with.http3 {
+                    let all: Vec<String> =
+                        hosts.iter().map(|(host, port)| format!("{host}:{port}")).collect();
+                    command.arg(format!("--origin-to-force-quic-on={}", all.join(",")));
+                    // For QUIC the flag for all certificates counts for nothing.
+                    command.arg(format!("--ignore-certificate-errors-spki-list={key}"));
+                    // It may ask at `::1` first, and then no more: a refused datagram ends the attempt.
+                    command.arg("--host-resolver-rules=MAP *.localhost 127.0.0.1");
+                }
                 // A page is only shown and left open when something may still ask for it.
                 command.arg("--remote-debugging-port=0");
                 if with.user {
@@ -211,7 +226,12 @@ impl Kind {
                 let proxy = with.proxy.map_or_else(String::new, |port| {
                     FIREFOX_WITH_A_PROXY.replace("{port}", &port.to_string())
                 });
-                std::fs::write(&settings, format!("{FIREFOX}{looked}{more}{asked}{proxy}"))
+                let http3 = with.http3.as_ref().map_or_else(String::new, |(hosts, _)| {
+                    let all: Vec<String> =
+                        hosts.iter().map(|(host, port)| format!("{host};h3=:{port}")).collect();
+                    FIREFOX_WITH_HTTP3.replace("{mapping}", &all.join(","))
+                });
+                std::fs::write(&settings, format!("{FIREFOX}{looked}{more}{asked}{proxy}{http3}"))
                     .with_context(|| format!("writing {}", settings.display()))?;
                 if !with.trusts.is_empty() {
                     std::fs::write(profile.join(TAKEN), with.trusts.concat())

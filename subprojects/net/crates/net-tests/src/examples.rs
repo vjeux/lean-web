@@ -5,7 +5,7 @@ use conformance::examples::{self, is_same};
 use conformance::{Asked, Case, Inputs, Over, Suite, Verdict};
 use serde_json::Value;
 
-use crate::{cookies, websocket};
+use crate::{cookies, http3, websocket};
 
 pub struct Examples;
 
@@ -19,9 +19,21 @@ impl Suite for Examples {
     }
 
     fn converse(&self, case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
-        let ours = match case.request.get("cookies") {
-            Some(_) => cookies::ours::answer(&mut |request| program.ask(request), &case.request)?,
-            None => websocket::ours::answer(&mut |request| program.ask(request), &case.request)?,
+        let is_of = |name: &str| case.request.get(name).is_some();
+        let ask = &mut |request: &Value| program.ask(request);
+        let ours = if is_of("cookies") {
+            cookies::ours::answer(ask, &case.request)?
+        } else if is_of("http3") {
+            http3::ours::answer(ask, &case.request)?
+        } else if is_of("ask") {
+            // A question to the program itself, which only the text has answered. Bytes stand there with blanks between their parts.
+            let mut request = case.request.clone();
+            if let Some(Value::String(bytes)) = request.get_mut("bytes") {
+                bytes.retain(|own| own != ' ');
+            }
+            serde_json::json!({ "said": ask(&request)? })
+        } else {
+            websocket::ours::answer(ask, &case.request)?
         };
         Ok(match is_same(&case.expected, &ours) {
             true => Verdict::pass(),

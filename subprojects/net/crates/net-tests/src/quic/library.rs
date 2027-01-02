@@ -16,7 +16,7 @@ const OF_SOURCE: [&str; 2] =
     ["deps/openssl/config/archs/linux-x86_64/asm/include", "deps/openssl/openssl/include"];
 
 /// The library, compiled once.
-fn compiled(node: &Path, source: &Path) -> Result<PathBuf> {
+pub fn compiled(node: &Path, source: &Path) -> Result<PathBuf> {
     let release = node.join("release");
     let mut found = std::fs::read_dir(&release)
         .with_context(|| format!("reading {}", release.display()))?

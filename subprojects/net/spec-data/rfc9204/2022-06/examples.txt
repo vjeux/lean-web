@@ -1,0 +1,471 @@
+asked chromium 159.0.8154.112
+asked firefox 162.0.2
+# A section that waits for entries of the table.
+2.1.2/5
+  {"http3":["> GET /a","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":[]}
+    firefox {"page":["none"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN","< encoder 0x3fe11f 43782d61 0131"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+2.2.1/2
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131","< 0 0x01 26 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 81; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":[]}
+    firefox {"page":["none"],"server":[]}
+2.2.1/6
+  {"http3":["> GET /a","< 0 0x01 27 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 81 80; DATA hi; FIN","< encoder 0x3fe11f 43782d61 0131","< encoder 0x80 0132"]}
+    chromium {"page":["200 hi | x-a: 1, 2"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1, 2"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 27 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 81 80; DATA hi; FIN","< encoder 0x3fe11f 43782d61 0131"]}
+    chromium {"page":["none"],"server":[]}
+    firefox {"page":["none"],"server":[]}
+2.2.1/8
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 26 0201 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+2.2.1/9
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 26 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 81; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 25 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+2.2.2.1/1
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"],"show":["answers"]}
+    chromium {"answers":["section 0"],"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"answers":["section 0"],"page":["200 hi | x-a: 1"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131","< 0 0x01 04 0000 d9 e3; DATA hi; FIN"],"show":["answers"]}
+    chromium {"answers":[],"page":["200 hi"],"server":[]}
+    firefox {"answers":[],"page":["200 hi"],"server":[]}
+2.2.2.2/1
+  {"http3":["> GET /a","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80","< 0 RESET 0x100","wait 100"],"show":["answers"]}
+    chromium {"answers":["cancelled 0"],"page":["none"],"server":[]}
+    firefox {"answers":[],"page":["none"],"server":["close 0x100"]}
+  {"http3":["> GET /a","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80","> abort 1","wait 100"],"show":["answers"]}
+    chromium {"answers":["cancelled 0"],"page":["none"],"server":["0 stop 0x10c"]}
+    firefox {"answers":["cancelled 0"],"page":["none"],"server":["0 stop 0x10c"]}
+  {"http3":["> GET /a","< 0 HEADERS 200; DATA hi; FIN","wait 100"],"show":["answers"]}
+    chromium {"answers":[],"page":["200 hi"],"server":[]}
+    firefox {"answers":[],"page":["200 hi"],"server":[]}
+2.2.3/1
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 81; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 10; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< encoder 0x3f09 43782d61 0131 80 0132","< 0 0x01 26 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 81; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< encoder 0x3f09 43782d61 0131 80 0132","< 0 0x01 26 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 2"],"server":[]}
+    firefox {"page":["200 hi | x-a: 2"],"server":[]}
+2.2.3/2
+  {"http3":["> GET /a","< encoder 0x3f09 43782d61 0131 80 0132 01","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x201"]}
+    firefox {"page":["none"],"server":["close 0x201"]}
+  {"http3":["> GET /a","< encoder 0x3f09 43782d61 0131 80 0132 00","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+3.2/5
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 27 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80 81; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 2, 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 2, 1"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 43782d61 0131","< 0 0x01 27 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80 81; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1, 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1, 1"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 00","< 0 0x01 27 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80 81; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1, 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1, 1"],"server":[]}
+# A table of 40 bytes has room for one of these entries, of 36.
+3.2.2/4
+  {"http3":["> GET /a","< encoder 0x3f09 43782d61 0131 80 0132","< 0 0x01 26 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 2"],"server":[]}
+    firefox {"page":["200 hi | x-a: 2"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3f09 43782d61 0131 80 0132","< 0 0x01 26 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 81; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< encoder 0x3f29 43782d61 0131 80 0132","< 0 0x01 26 0201 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 81; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+3.2.2/7
+  {"http3":["> GET /a","< encoder 0x3f04 43782d61 0131","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x201"]}
+    firefox {"page":["none"],"server":["close 0x201"]}
+  {"http3":["> GET /a","< encoder 0x3f05 43782d61 0131","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+3.2.2/10
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132 3f09","< 0 0x01 26 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 81; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132 3f09","< 0 0x01 26 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 2"],"server":[]}
+    firefox {"page":["200 hi | x-a: 2"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132 3f29","< 0 0x01 26 0201 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 81; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+3.2.5/3
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132 00","< 0 0x01 26 0400 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 2"],"server":[]}
+    firefox {"page":["200 hi | x-a: 2"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132 01","< 0 0x01 26 0400 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+3.2.5/10
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 27 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80 81; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 2, 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 2, 1"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 27 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 81 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1, 2"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1, 2"],"server":[]}
+3.2.6/1
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 27 0381 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 11 10; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 2, 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 2, 1"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 27 0381 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 10 11; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1, 2"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1, 2"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 27 0380 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80 10; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1, 2"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1, 2"],"server":[]}
+2.2/5
+  {"http3":["> GET /a","< 0 0x01 31 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d610131 23782d610132; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1, 2"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1, 2"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 31 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d610132 23782d610131; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 2, 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 2, 1"],"server":[]}
+3.1/6
+  {"http3":["> GET /a","< 0 0x01 04 0000 d9 e3; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 04 0000 d8 e3; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x105"]}
+    firefox {"page":["none"],"server":["close 0x105"]}
+  {"http3":["> GET /a","< 0 0x01 04 0000 db e3; DATA hi; FIN"]}
+    chromium {"page":["404 hi"],"server":[]}
+    firefox {"page":["404 hi"],"server":[]}
+3.1/7
+  {"http3":["> GET /a","< 0 0x01 06 0000 d9 e3 ff23; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 06 0000 d9 e3 ff24; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< 0 0x01 06 0000 d9 e3 ff2f; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+3.1/8
+  {"http3":["> GET /a","< encoder 0xff24 0161","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x201"]}
+    firefox {"page":["none"],"server":["close 0x201"]}
+  {"http3":["> GET /a","< encoder 0xff23 0161","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x201"]}
+    firefox {"page":["none"],"server":["close 0x201"]}
+  {"http3":["> GET /a","< encoder 0x","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+3.2.3/3
+  {"http3":["> GET /a","< encoder 0x3fe11f","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x20","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fffffffff3f","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x201"]}
+    firefox {"page":["none"],"server":["close 0x201"]}
+4.1.1/4
+  {"http3":["> GET /a","< 0 0x01 31 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 5f ffffffffffffffff3f 0161; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< 0 0x01 29 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 5f 51 0161; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-forwarded-for: a"],"server":[]}
+    firefox {"page":["200 hi | x-forwarded-for: a"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 2a 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 5f d100 0161; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-forwarded-for: a"],"server":[]}
+    firefox {"page":["200 hi | x-forwarded-for: a"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 2d 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 5f d180808000 0161; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-forwarded-for: a"],"server":[]}
+    firefox {"page":["200 hi | x-forwarded-for: a"],"server":[]}
+4.1.2/4
+  {"http3":["> GET /a","< 0 0x01 2f 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d61 05 68656c6c6f; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: hello"],"server":[]}
+    firefox {"page":["200 hi | x-a: hello"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 2e 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d61 84 9cb450ff; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: hell9"],"server":[]}
+    firefox {"page":["200 hi | x-a: hell9"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 2f 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d61 06 68656c6c6f; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+4.1.2/5
+  {"http3":["> GET /a","< 0 0x01 2b 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d61 81 1f; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: a"],"server":[]}
+    firefox {"page":["200 hi | x-a: a"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 2c 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d61 82 1fff; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< 0 0x01 2b 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d61 81 18; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< 0 0x01 2e 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d61 84 ffffffff; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+4.2/7
+  {"http3":["> GET /a","< 0 HEADERS 200; DATA hi; FIN"],"show":["streams"]}
+    chromium {"page":["200 hi"],"server":[],"streams":["control"]}
+    firefox {"page":["200 hi"],"server":[],"streams":["control","decoder","encoder"]}
+    text {"page":["200 hi"],"server":[],"streams":["control","decoder","encoder"]}
+  {"http3":["> GET /a","< control SETTINGS 1=4096 7=16","< 0 HEADERS 200; DATA hi; FIN","> GET /b","< 4 HEADERS 200; FIN"],"show":["streams"]}
+    chromium {"page":["200 hi","200 "],"server":[],"streams":["control","encoder"]}
+    firefox {"page":["200 hi","200 "],"server":[],"streams":["control","decoder","encoder"]}
+    text {"page":["200 hi","200 "],"server":[],"streams":["control","decoder","encoder"]}
+4.2/8
+  {"http3":["> GET /a","< encoder 0x","< encoder2 0x","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x103"]}
+    firefox {"page":["none"],"server":["close 0x103"]}
+  {"http3":["> GET /a","< decoder 0x","< decoder2 0x","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x103"]}
+    firefox {"page":["none"],"server":["close 0x103"]}
+  {"http3":["> GET /a","< encoder 0x","< decoder 0x","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+4.2/10
+  {"http3":["> GET /a","< encoder FIN","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close quic 0xa"]}
+    firefox {"page":["none"],"server":["close 0x104"]}
+    text {"page":["none"],"server":["close 0x104"]}
+  {"http3":["> GET /a","< decoder FIN","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close quic 0xa"]}
+    firefox {"page":["none"],"server":["close 0x104"]}
+    text {"page":["none"],"server":["close 0x104"]}
+  {"http3":["> GET /a","< encoder 0x","< encoder RESET 0x100","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x104"]}
+    firefox {"page":["none"],"server":["close 0x104"]}
+  {"http3":["> GET /a","< decoder 0x","< decoder RESET 0x100","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x104"]}
+    firefox {"page":["none"],"server":["close 0x104"]}
+  {"http3":["> GET /a","< encoder 0x","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+4.2/13
+  {"http3":["> GET /a","< encoder 0x00","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x201"]}
+    firefox {"page":["none"],"server":["close 0x201"]}
+  {"http3":["> GET /a","< encoder 0x","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< decoder 0x","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x","< decoder 0x","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+4.3.1/7
+  {"http3":["> GET /a","< encoder 0x3fffffffff7f","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x201"]}
+    firefox {"page":["none"],"server":["close 0x201"]}
+  {"http3":["> GET /a","< encoder 0x20","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+4.3.2/4
+  {"http3":["> GET /a","< encoder 0x80 0161","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x201"]}
+    firefox {"page":["none"],"server":["close 0x201"]}
+  {"http3":["> GET /a","< encoder 0xbf00 0161","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x201"]}
+    firefox {"page":["none"],"server":["close 0x201"]}
+  {"http3":["> GET /a","< encoder 0x20","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+4.3.3/1
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d62 0133","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-b: 3"],"server":[]}
+    firefox {"page":["200 hi | x-b: 3"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 62f2b1 0133","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x201"]}
+    firefox {"page":["none"],"server":["close 0x201"]}
+4.3.4/2
+  {"http3":["> GET /a","< encoder 0x00","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x201"]}
+    firefox {"page":["none"],"server":["close 0x201"]}
+  {"http3":["> GET /a","< encoder 0x05","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x201"]}
+    firefox {"page":["none"],"server":["close 0x201"]}
+  {"http3":["> GET /a","< encoder 0x20","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+4.4.1/6
+  {"http3":["> GET /a","< decoder 0x80","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x202"]}
+    firefox {"page":["none"],"server":["close 0x202"]}
+  {"http3":["> GET /a","< decoder 0x84","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x202"]}
+    firefox {"page":["none"],"server":["close 0x202"]}
+  {"http3":["> GET /a","< decoder 0x","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+4.4.3/6
+  {"http3":["> GET /a","< decoder 0x00","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x202"]}
+    firefox {"page":["none"],"server":["close 0x202"]}
+  {"http3":["> GET /a","< decoder 0x01","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x202"]}
+    firefox {"page":["none"],"server":["close 0x202"]}
+  {"http3":["> GET /a","< decoder 0x","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+4.5/2
+  {"http3":["> GET /a","< 0 0x01 2b 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d610131; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 31 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d610131 23782d620132; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1 | x-b: 2"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1 | x-b: 2"],"server":[]}
+4.5.1/1
+  {"http3":["> GET /a","< 0 0x01 04 0000 d9 e3; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 01 00; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< 0 0x01 00 ; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x100"]}
+4.5.1.1/12
+  {"http3":["> GET /a","< 0 0x01 06 ff 8000 00 d9 e3; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":[]}
+    firefox {"page":["none"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 04 0100 d9 e3; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< 0 0x01 04 0000 d9 e3; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+4.5.1.2/12
+  {"http3":["> GET /a","< 0 0x01 04 0080 d9 e3; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< 0 0x01 04 0000 d9 e3; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 04 0001 d9 e3; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+4.5.2/6
+  {"http3":["> GET /a","< 0 0x01 04 0000 d9 e3; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 05 0000 d9 e3 80; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+# The count comes back to its beginning behind 4,096 entries of 65,536 bytes: here it is 1, 2 and 3.
+4.5.1.1/17
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132 00","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132 00","< 0 0x01 26 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 2"],"server":[]}
+    firefox {"page":["200 hi | x-a: 2"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132 01","< 0 0x01 26 0400 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+4.5.1.2/3
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 26 0300 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 2"],"server":[]}
+    firefox {"page":["200 hi | x-a: 2"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 26 0201 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 81; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131 80 0132","< 0 0x01 26 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 80; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 1"],"server":[]}
+    firefox {"page":["200 hi | x-a: 1"],"server":[]}
+4.5.3/1
+  {"http3":["> GET /a","< 0 0x01 05 0000 d9 e3 10; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< 0 0x01 04 0000 d9 e3; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+4.5.4/4
+  {"http3":["> GET /a","< 0 0x01 09 0000 5f0a 03 323031 e3; DATA hi; FIN"]}
+    chromium {"page":["201 hi"],"server":[]}
+    firefox {"page":["201 hi"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 09 0000 5f0a 03 323030 e3; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 09 0000 5f0a 03 343034 e3; DATA hi; FIN"]}
+    chromium {"page":["404 hi"],"server":[]}
+    firefox {"page":["404 hi"],"server":[]}
+# What the bit says is for who sends the field on.
+4.5.4/6
+  {"http3":["> GET /a","< 0 0x01 29 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 7f51 0161; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-forwarded-for: a"],"server":[]}
+    firefox {"page":["200 hi | x-forwarded-for: a"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 29 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 5f51 0161; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-forwarded-for: a"],"server":[]}
+    firefox {"page":["200 hi | x-forwarded-for: a"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 2b 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 33782d61 0162; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: b"],"server":[]}
+    firefox {"page":["200 hi | x-a: b"],"server":[]}
+4.5.5/1
+  {"http3":["> GET /a","< 0 0x01 07 0000 d9 e3 00 0161; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+  {"http3":["> GET /a","< 0 0x01 04 0000 d9 e3; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+4.5.4/12
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131","< 0 0x01 28 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 40 0139; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 9"],"server":[]}
+    firefox {"page":["200 hi | x-a: 9"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131","< 0 0x01 28 0200 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 60 0138; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 8"],"server":[]}
+    firefox {"page":["200 hi | x-a: 8"],"server":[]}
+4.5.5/7
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131","< 0 0x01 28 0280 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 00 0139; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 9"],"server":[]}
+    firefox {"page":["200 hi | x-a: 9"],"server":[]}
+  {"http3":["> GET /a","< encoder 0x3fe11f 43782d61 0131","< 0 0x01 28 0280 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 08 0138; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: 8"],"server":[]}
+    firefox {"page":["200 hi | x-a: 8"],"server":[]}
+4.5.6/4
+  {"http3":["> GET /a","< 0 0x01 2b 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d61 0162; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: b"],"server":[]}
+    firefox {"page":["200 hi | x-a: b"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 2b 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 33782d61 0162; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: b"],"server":[]}
+    firefox {"page":["200 hi | x-a: b"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 2a 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d61 00; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: "],"server":[]}
+    firefox {"page":["200 hi | x-a: "],"server":[]}
+4.5.6/6
+  {"http3":["> GET /a","< 0 0x01 34 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 27 04 782d612d612d612d612d61 0162; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a-a-a-a-a: b"],"server":[]}
+    firefox {"page":["200 hi | x-a-a-a-a-a: b"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 40aa 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d61 7f00 61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: {a*127}"],"server":[]}
+    firefox {"page":["200 hi | x-a: {a*127}"],"server":[]}
+  {"http3":["> GET /a","< 0 0x01 2c 0000 d9 e3 27166163636573732d636f6e74726f6c2d6578706f73652d68656164657273012a 23782d61 03 6162; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x200"]}
+    firefox {"page":["none"],"server":["close 0x200"]}
+7.4/4
+  {"http3":["> GET /a","< 0 HEADERS 200 | x-a: {a*60000}; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: {a*60000}"],"server":[]}
+    firefox {"page":["200 hi | x-a: {a*60000}"],"server":[]}
+  {"http3":["> GET /a","< 0 HEADERS 200 | x-a: {a*300}; DATA hi; FIN"]}
+    chromium {"page":["200 hi | x-a: {a*300}"],"server":[]}
+    firefox {"page":["200 hi | x-a: {a*300}"],"server":[]}

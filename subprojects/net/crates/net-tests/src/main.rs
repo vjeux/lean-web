@@ -21,6 +21,7 @@ mod h2spec;
 mod hpack;
 mod http1;
 mod http2;
+mod http3;
 mod messages;
 mod openssl;
 mod pages;
@@ -57,6 +58,7 @@ fn compared(mut arguments: impl Iterator<Item = String>) -> Result<bool> {
 struct Asked {
     websocket: websocket::Page,
     cookies: cookies::Page,
+    http3: http3::Page,
 }
 
 impl Asks for Asked {
@@ -69,10 +71,13 @@ impl Asks for Asked {
     }
 
     fn ask(&mut self, request: &Value) -> Result<Option<Value>> {
-        match self.websocket.ask(request)? {
-            Some(said) => Ok(Some(said)),
-            None => self.cookies.ask(request),
+        let others: [&mut dyn Asks; 2] = [&mut self.cookies, &mut self.http3];
+        for own in std::iter::once(&mut self.websocket as &mut dyn Asks).chain(others) {
+            if let Some(said) = own.ask(request)? {
+                return Ok(Some(said));
+            }
         }
+        Ok(None)
     }
 }
 
@@ -105,6 +110,7 @@ fn main() -> ExitCode {
                 Ok(Box::new(Asked {
                     websocket: websocket::Page::of(input)?,
                     cookies: cookies::Page::of(input)?,
+                    http3: http3::Page::of(input)?,
                 }))
             },
         );

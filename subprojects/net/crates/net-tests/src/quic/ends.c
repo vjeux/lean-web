@@ -8,6 +8,7 @@
 
 #include "internal/quic_channel.h"
 #include "internal/quic_ssl.h"
+#include "internal/quic_stream_map.h"
 #include <node_api.h>
 
 #define COUNT(a) (sizeof(a) / sizeof((a)[0]))
@@ -350,6 +351,31 @@ static napi_value close_end(napi_env env, napi_callback_info info) {
   return integer(env, ok);
 }
 
+// more(end): another connection of the same server, as an end for the other functions; undefined for none. It has the datagrams and the time of the first one.
+static napi_value more(napi_env env, napi_callback_info info) {
+  ARGS(1);
+  End *e = known(env, a[0]);
+  SSL *own = SSL_accept_connection(e->listener, SSL_ACCEPT_CONNECTION_NO_BLOCK);
+  ERR_clear_error();
+  if (!own) return NULL;
+  SSL_set_default_stream_mode(own, SSL_DEFAULT_STREAM_MODE_NONE);
+  SSL_set_incoming_stream_policy(own, SSL_INCOMING_STREAM_POLICY_ACCEPT, 0);
+  SSL_set_blocking_mode(own, 0);
+  End *other = calloc(1, sizeof *other);
+  *other = (End){.ctx = e->ctx, .listener = e->listener, .own = own, .net = e->net, .is_server = 1};
+  napi_value v;
+  napi_create_external(env, other, NULL, NULL, &v);
+  return v;
+}
+
+// stop(end, stream's number, code): nothing more of it is wanted, and the other end is told this code
+static napi_value stop_stream(napi_env env, napi_callback_info info) {
+  ARGS(3);
+  QUIC_STREAM_MAP *all = ossl_quic_channel_get_qsm(ossl_quic_conn_get_channel(((End *)known(env, a[0]))->own));
+  QUIC_STREAM *own = ossl_quic_stream_map_get_by_id(all, (uint64_t)number(env, a[1]));
+  return integer(env, own && ossl_quic_stream_map_stop_sending_recv_part(all, own, (uint64_t)number(env, a[2])));
+}
+
 // closed(end): [code, type of the frame, whether this end has said it, whether it is of QUIC and not of the application, reason], or undefined
 static napi_value closed(napi_env env, napi_callback_info info) {
   ARGS(1);
@@ -414,7 +440,7 @@ NAPI_MODULE_INIT() {
     napi_callback own;
   } all[] = {{"start", start}, {"time", set_time}, {"make", make}, {"step", step}, {"put", put}, {"get", get}, {"deadline", deadline}, {"open", open_stream}, {"accept", accept_stream},
              {"write", write_stream}, {"read", read_stream}, {"reset", reset_stream}, {"drop", drop_stream}, {"states", states}, {"close", close_end}, {"closed", closed}, {"update", update},
-             {"ping", ping}, {"epochs", epochs}, {"said", said}, {"free", drop}};
+             {"ping", ping}, {"more", more}, {"stop", stop_stream}, {"epochs", epochs}, {"said", said}, {"free", drop}};
   for (size_t i = 0; i < COUNT(all); i++) {
     napi_value own;
     napi_create_function(env, all[i].name, NAPI_AUTO_LENGTH, all[i].own, NULL, &own);

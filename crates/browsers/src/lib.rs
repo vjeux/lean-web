@@ -211,6 +211,15 @@ impl Browser {
         Ok(self)
     }
 
+    /// The same where servers of HTTP/3 are at these ports of this machine, each with the name of its host below `localhost`, and with this certificate, a file in PEM, whose key has this SHA-256 in base64. A browser would have to be told of them by a server of another version, as an
+    /// alternative service, and is told before it starts instead.
+    pub fn over_http3(mut self, hosts: Vec<(String, u16)>, certificate: &Path, key: &str) -> Result<Browser> {
+        let certificate = front::read(certificate)?;
+        self.with.trusts = hosts.iter().map(|(host, port)| taken(host, *port, &certificate)).collect();
+        self.with.http3 = Some((hosts, key.to_string()));
+        Ok(self)
+    }
+
     /// The same with a page that comes over TLS, which Firefox wants for dictionaries (RFC 9842). Its profile takes this one certificate for the address.
     pub fn over_tls(self, certificate: Certificate) -> Browser {
         Browser { certificate: Some(certificate), ..self }

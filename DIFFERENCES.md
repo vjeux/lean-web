@@ -2359,6 +2359,42 @@ The references are the RFCs and drafts of spec 069. Each difference with a page 
 - **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
 - **Tests**: `Net.Test.Cookies.dates_of_cookies`; `layered-cookies/5.3.1/12`, `5.3.1/15`, `5.3.1/21` and `5.3.1/33`.
 
+### A response of HTTP/3 may be shorter than its `content-length` (RFC 9114 §4.1.2)
+
+- **The reference**: a message whose “value of the Content-Length header field does not equal the sum of the DATA frame lengths received” is malformed.
+- **Here**: one whose stream ends before that much has come is a response with what there is. One that is longer is malformed.
+- **Why**: the end of a stream says that the server has sent all that it wanted to send, which a connection of HTTP/1.1 cannot say. HTTP/2 keeps the rule (RFC 9113 §8.1.1).
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, on Jan 2 2027. WebKit's build for Linux has no HTTP/3.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Http3.lengths_of_http3`; `rfc9114/4.1.2/9` of `cargo xtask conformance net/examples`.
+
+### A response of HTTP/3 may have `te: trailers` (RFC 9114 §4.2)
+
+- **The reference**: a message with a field of its connection is malformed, and “The only exception to this is the TE header field, which MAY be present in an HTTP/3 request header”.
+- **Here**: a response whose `te` says `trailers` is taken, without that field. With any other value it is malformed.
+- **Why**: it says nothing that a client could go by.
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, on Jan 2 2027. WebKit's build for Linux has no HTTP/3.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Http3.values_of_http3`; `rfc9114/4.2/9`.
+
+### Values of HTTP/3 may have control characters, and a blank in front (RFC 9114 §10.3)
+
+- **The reference**: “Any request or response that contains a character not permitted in a field value MUST be treated as malformed”, and RFC 9110 permits no control character but HTAB, and no blank at either end.
+- **Here**: only a NUL, a CR and an LF make a response malformed. Other control characters stay in the value, and blanks at its ends go.
+- **Why**: these three are what could make two fields of one where somebody writes the message down for HTTP/1.1.
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, on Jan 2 2027. WebKit's build for Linux has no HTTP/3.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Http3.values_of_http3`; `rfc9114/10.3/6`.
+
+### A client of HTTP/3 sends a request that is larger than the server says it takes (RFC 9114 §4.2.2)
+
+- **The reference**: an implementation that knows the peer's limit “SHOULD NOT send an HTTP message header that exceeds the indicated size”.
+- **Here**: it is sent, and the server says what it makes of it. Whoever asks can see the limit before (`Connection.peer`).
+- **Why**: a request that is not sent has no answer that could say why, as 431 does.
+- **Who does so**: Chromium 159.0.8154.112 and Firefox 162.0.2, on Jan 2 2027. WebKit's build for Linux has no HTTP/3.
+- **Approval**: vjeux, Jan 1 2027: "I already said that we should follow what all the browsers agree on if they do and the spec is wrong. Write down the spec" (spec 002 FR1).
+- **Tests**: `Net.Test.Http3.requests_of_http3`; `rfc9114/4.2.2/6`.
+
 ## WebAssembly
 
 The reference is the source of the core specification in SpecTec, at the commit of the W3C draft of Dec 11 2026. Where it leaves a function to the document, the reference is the document's chapter on numerics at the same commit, `document/core/exec/numerics.rst`. Each difference here is a correction in `subprojects/wasm/spec-data/wasm/20261211/corrections.txt`, with the name in brackets: the reader reads the source as it is, byte for byte what the official tool reads, and the generated Lean is from the source and the document with these changes. The first one is in the binary format. The next twenty are in the text format, and none of them changes what a module in the binary format means; the ten after them are in the chapter on numerics, and the last one is about the form that the official tool prints. V8 and JavaScriptCore have no parser of the text format. The two that there are, the reference interpreter of the same commit and SpiderMonkey's shell of 162.0.2, read the modules of each page on Dec 29 2026 and agree with what is here; where we found that they differ from each other, the page says so. The interpreter passes all 260 files of the core suite.

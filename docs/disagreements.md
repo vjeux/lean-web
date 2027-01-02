@@ -1025,6 +1025,26 @@ What Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 do otherwise than 
 | – | a `SameSite` that says nothing known leaves the one before it as it was (§5.4.2; `layered-cookies/5.4.2/125/4`, `httpbis-rfc6265bis/5.7/97/4`) | for Chromium and Firefox the last one counts | |
 | – | a cookie that replaces another one has its place (§5.4.3; `layered-cookies/5.4.3/77/1`, `httpbis-rfc6265bis/5.7/134/1`) | with Chromium it goes behind the others when its value is another one | |
 
+## RFC 9114 and RFC 9204, HTTP/3
+
+What Chromium 159.0.8154.112 and Firefox 162.0.2 do otherwise than RFC 9114 and RFC 9204, seen on Jan 2 2027 by pages that ask a server whose streams carry what an example says. Each name is an example in `subprojects/net/spec-data/rfc9114/2022-06/examples.txt` or `subprojects/net/spec-data/rfc9204/2022-06/examples.txt`, which have the answers of both. WebKit's build for Linux has no HTTP/3.
+
+| Case | What the text says | What they do | Not yet here |
+|---|---|---|---|
+| – | a message that is malformed is an error of its stream, H3_MESSAGE_ERROR, and no response (§4.1.2) (`rfc9114/4.1.2/2/1`, `rfc9114/4.1.2/3/1`, `rfc9114/4.1.2/4/1`, `rfc9114/4.1.2/4/2`, `rfc9114/4.1.2/4/3`, `rfc9114/4.1.2/7/1`, `rfc9114/4.1.2/8/1`, `rfc9114/4.1.2/8/2`, `rfc9114/4.1.2/8/3`, `rfc9114/4.1.2/12/1`, `rfc9114/4.1.2/12/2`, `rfc9114/4.1.2/14/1`, `rfc9114/4.1/24/1`, `rfc9114/4.2/7/1`, `rfc9114/4.2/7/2`, `rfc9114/4.2/9/1`, `rfc9114/4.2/9/2`, `rfc9114/4.2/9/3`, `rfc9114/4.2/9/5`, `rfc9114/4.3.2/2/1`, `rfc9114/4.3/9/2`, `rfc9114/4.5/1/1`, `rfc9114/10.3/2/1`, `rfc9114/10.3/2/2`, `rfc9114/10.3/2/3`, `rfc9114/10.3/6/1`) | Chromium stops the stream with H3_GENERAL_PROTOCOL_ERROR, and Firefox ends the whole connection with H3_NO_ERROR, or with QPACK_DECOMPRESSION_FAILED for a name that is no ASCII | |
+| – | a response with a pseudo-header field that is none of its own, or behind other fields, with `upgrade`, or with a `te` that says anything but `trailers`, is malformed (§4.2, §4.3) (`rfc9114/4.1.2/2/2`, `rfc9114/4.1.2/5/1`, `rfc9114/4.1.2/14/2`, `rfc9114/4.2/9/4`, `rfc9114/4.2/9/7`, `rfc9114/4.3/7/1`, `rfc9114/4.3/7/2`, `rfc9114/4.3/9/1`, `rfc9114/4.3/11/1`) | Chromium takes it, and Firefox ends the connection | |
+| – | a second final response, or trailers with a `:status`, makes the message malformed (§4.1, §4.3) (`rfc9114/4.1/8/1`, `rfc9114/4.1.2/6/1`, `rfc9114/4.3/8/1`) | Chromium ends the connection with an error of QUIC, INTERNAL_ERROR, and Firefox leaves the fields out and has the response | |
+| – | trailers may stand behind a response, without content too (§4.1) (`rfc9114/4.1/8/2`, `rfc9114/4.1/12/2`, `rfc9114/4.1.2/6/2`) | Chromium has the page's response fail when they come by themselves | |
+| – | content that is longer than `content-length` says makes the message malformed (§4.1.2) (`rfc9114/4.1.2/9/3`) | Chromium gives the page all of it, and Firefox as much as the field says | |
+| – | a stream that ends without a response has no message (§4.1) (`rfc9114/4.1/10/2`, `rfc9114/4.1/25/3`) | Chromium ends the connection with H3_FRAME_UNEXPECTED, and Firefox with H3_NO_ERROR | |
+| – | a frame on a stream where it may not be is H3_FRAME_UNEXPECTED, and a push ID that the client has not allowed H3_ID_ERROR (§4.6, §7.2.3, §7.2.5) (`rfc9114/4.1/20/1`, `rfc9114/4.6/10/1`, `rfc9114/4.6/10/2`, `rfc9114/6.2.2/10/1`, `rfc9114/7.2.3/17/1`, `rfc9114/7.2.3/22/1`, `rfc9114/7.2.3/22/2`, `rfc9114/7.2.5/10/1`, `rfc9114/7.2.5/10/2`, `rfc9114/7.2.5/20/1`) | Chromium knows no push: a push stream is H3_GENERAL_PROTOCOL_ERROR to it, and a frame about one H3_FRAME_ERROR | |
+| – | requests that a server does not handle any more go out again on another connection, and the others end where they are (§5.2) (`rfc9114/5.2/5/2`) | with two of them, Chromium has lost the answer to the first one, and Firefox has not asked again for the second one | |
+| – | a stream that the server opens in both directions is H3_STREAM_CREATION_ERROR (§6.1) (`rfc9114/6.1/8/1`, `rfc9114/6.1/8/2`) | Chromium ends the connection with an error of QUIC, PROTOCOL_VIOLATION | |
+| – | the first frame of the control stream is `SETTINGS`, and else it is H3_MISSING_SETTINGS (§6.2.1) (`rfc9114/6.2.1/4/4`) | Chromium says H3_FRAME_UNEXPECTED of a `DATA` frame there | |
+| – | the end of a control stream, or of QPACK's, is H3_CLOSED_CRITICAL_STREAM (§6.2.1; RFC 9204 §4.2) (`rfc9114/6.2.1/6/1`, `rfc9114/6.2.1/7/1`, `rfc9114/6.2/27/1`, `rfc9204/4.2/10/1`, `rfc9204/4.2/10/2`) | Chromium ends the connection with an error of QUIC, PROTOCOL_VIOLATION, where the stream ends, and with the right one where it is reset | |
+| – | a stream that ends within a frame is H3_FRAME_ERROR (§7.1) (`rfc9114/7.1/11/1`, `rfc9114/7.1/11/2`, `rfc9114/7.1/11/4`) | Chromium takes what there is as the response's content, waits for the end of a frame without a length, and says H3_FRAME_UNEXPECTED of a `HEADERS` frame | |
+| – | each end may open a stream for QPACK's encoder and one for its decoder when they are needed (§6.2.1; RFC 9204 §4.2) (`rfc9114/6.2.1/3/1`, `rfc9204/4.2/7/1`, `rfc9204/4.2/7/2`) | Chromium opens each with its first bytes, and Firefox both at once | |
+
 ## RFC 9659 and RFC 9842 in the browsers
 
 | Case | What the text says | What they do | Not yet here |

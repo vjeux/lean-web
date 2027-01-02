@@ -90,7 +90,7 @@ impl Drop for Hosts {
 }
 
 /// Node's program in the directory of its input.
-fn program(directory: &Path) -> Result<PathBuf> {
+pub fn program(directory: &Path) -> Result<PathBuf> {
     let release = directory.join("release");
     let versions = std::fs::read_dir(&release).with_context(|| format!("reading {}", release.display()))?;
     let mut programs =
@@ -137,7 +137,7 @@ pub fn shortened(sent: &Value) -> Value {
 }
 
 /// The newest version of an input.
-fn newest(input: &Path) -> Result<PathBuf> {
+pub fn newest(input: &Path) -> Result<PathBuf> {
     let versions = std::fs::read_dir(input).with_context(|| format!("reading {}", input.display()))?;
     let versions = versions.filter_map(|own| Some(own.ok()?.path())).filter(|own| own.is_dir());
     versions.max().with_context(|| format!("no version of {}", input.display()))

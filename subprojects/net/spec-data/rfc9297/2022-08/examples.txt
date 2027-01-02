@@ -1,0 +1,128 @@
+asked chromium 159.0.8154.112
+asked firefox 162.0.2
+2.1.1/4
+  {"http3":["> GET /a","< control SETTINGS 51=2","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x109"]}
+    firefox {"page":["none"],"server":["close 0x109"]}
+  {"http3":["> GET /a","< control SETTINGS 51=1","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< control SETTINGS 51=0","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["200 hi"],"server":[]}
+    firefox {"page":["200 hi"],"server":[]}
+  {"http3":["> GET /a","< control SETTINGS 51=4611686018427387903","< 0 HEADERS 200; DATA hi; FIN"]}
+    chromium {"page":["none"],"server":["close 0x109"]}
+    firefox {"page":["none"],"server":["close 0x109"]}
+# A capsule of another type says nothing, and the next one begins behind it.
+3.2/17
+  {"ask":"capsules","bytes":"41ff 02 6162 00 02 6869"}
+    text {"said":[["datagram","6869"]]}
+  {"ask":"capsules","bytes":"41ff 00 2a 01 00 00 02 6869"}
+    text {"said":[["datagram","6869"]]}
+  {"ask":"capsules","bytes":"41ff 02 6162","known":[511]}
+    text {"said":[["capsule",511,"6162"]]}
+  {"ask":"capsules","bytes":"41ff 02 6162"}
+    text {"said":[]}
+3.2/19
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?1"]]}
+    text {"said":true}
+  {"ask":"usesCapsules","isOne":true,"method":"GET","status":101,"fields":[["capsule-protocol","?1"]]}
+    text {"said":true}
+  {"ask":"usesCapsules","method":"CONNECT","status":299,"fields":[["capsule-protocol","?1"]]}
+    text {"said":true}
+  {"ask":"usesCapsules","method":"CONNECT","status":404,"fields":[["capsule-protocol","?1"]]}
+    text {"said":false}
+  {"ask":"usesCapsules","method":"CONNECT","status":300,"fields":[["capsule-protocol","?1"]]}
+    text {"said":false}
+3.2/22
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?1"]]}
+    text {"said":true}
+  {"ask":"usesCapsules","method":"GET","status":200,"fields":[["capsule-protocol","?1"]]}
+    text {"said":false}
+  {"ask":"usesCapsules","method":"GET","status":101,"fields":[["capsule-protocol","?1"]]}
+    text {"said":false}
+  {"ask":"usesCapsules","isOne":true,"method":"GET","status":101,"fields":[["capsule-protocol","?1"]]}
+    text {"said":true}
+3.2/24
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?1"],["content-length","0"]]}
+    text {"said":"malformed"}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?1"],["content-type","text/plain"]]}
+    text {"said":"malformed"}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?1"],["transfer-encoding","chunked"]]}
+    text {"said":"malformed"}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?0"],["content-length","0"]]}
+    text {"said":false}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?1"],["x-a","1"]]}
+    text {"said":true}
+3.2/25
+  {"ask":"usesCapsules","method":"CONNECT","status":204,"fields":[["capsule-protocol","?1"]]}
+    text {"said":"malformed"}
+  {"ask":"usesCapsules","method":"CONNECT","status":205,"fields":[["capsule-protocol","?1"]]}
+    text {"said":"malformed"}
+  {"ask":"usesCapsules","method":"CONNECT","status":206,"fields":[["capsule-protocol","?1"]]}
+    text {"said":"malformed"}
+  {"ask":"usesCapsules","method":"CONNECT","status":203,"fields":[["capsule-protocol","?1"]]}
+    text {"said":true}
+  {"ask":"usesCapsules","method":"CONNECT","status":207,"fields":[["capsule-protocol","?1"]]}
+    text {"said":true}
+# A capsule of a type whose value is one number, as a WebTransport session has some.
+3.3/6
+  {"ask":"capsules","bytes":"41ff 01 05 00 01 61","numbers":[511]}
+    text {"said":[["capsule",511,"05"],["datagram","61"]]}
+  {"ask":"capsules","bytes":"41ff 02 0506","numbers":[511]}
+    text {"said":"malformed"}
+  {"ask":"capsules","bytes":"41ff 01 45","numbers":[511]}
+    text {"said":"malformed"}
+  {"ask":"capsules","bytes":"41ff 02 4506","numbers":[511]}
+    text {"said":[["capsule",511,"4506"]]}
+  {"ask":"capsules","bytes":"41ff 00","numbers":[511]}
+    text {"said":"malformed"}
+3.3/8
+  {"ask":"capsules","bytes":"00 03 6869","isEnd":true}
+    text {"said":"malformed"}
+  {"ask":"capsules","bytes":"00","isEnd":true}
+    text {"said":"malformed"}
+  {"ask":"capsules","bytes":"41ff 05 00","isEnd":true}
+    text {"said":"malformed"}
+  {"ask":"capsules","bytes":"00 02 6869","isEnd":true}
+    text {"said":[["datagram","6869"]]}
+  {"ask":"capsules","bytes":"00 03 6869"}
+    text {"said":[]}
+# Two lines are a list, and no boolean.
+3.4/2
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?1"]]}
+    text {"said":true}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","1"]]}
+    text {"said":false}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","\"?1\""]]}
+    text {"said":false}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?1"],["capsule-protocol","?1"]]}
+    text {"said":false}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?1, ?1"]]}
+    text {"said":false}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","true"]]}
+    text {"said":false}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[]}
+    text {"said":false}
+3.4/4
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?1;a=b"]]}
+    text {"said":true}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?1; a; c=1"]]}
+    text {"said":true}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?0;a=b"]]}
+    text {"said":false}
+3.4/6
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?0"]]}
+    text {"said":false}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[]}
+    text {"said":false}
+  {"ask":"usesCapsules","method":"CONNECT","status":200,"fields":[["capsule-protocol","?1"]]}
+    text {"said":true}
+# The value of a datagram that is too large goes as it comes.
+3.5/21
+  {"ask":"capsules","bytes":"00 03 616263 00 02 6869","mostDatagram":2}
+    text {"said":[["datagram","6869"]]}
+  {"ask":"capsules","bytes":"00 03 616263","mostDatagram":3}
+    text {"said":[["datagram","616263"]]}
+  {"ask":"capsules","bytes":"00 bfffffff 61","mostDatagram":3}
+    text {"said":[]}
