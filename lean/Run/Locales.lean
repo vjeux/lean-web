@@ -210,7 +210,7 @@ def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
     match Intl.Zones.Compiled.File.read octets with
     | none => return .obj [("refused", .str "no file of a time zone")]
     | some file =>
-      if (request.field? "leap").isSome then return .obj [("found", .arr ((← times "leap").map fun t => .num (file.block.leapTime t)))]
+      if (request.field? "leap").isSome then return .obj [("found", .arr ((← times "leap").map fun t => (file.block.leapTime t).elim .null .num))]
       else return .obj [("found", .arr ((← times "at").map fun t => (file.at? t).elim .null fun own => .arr [.num own.offset, .num (if own.isDaylight then 1 else 0), .str own.shownName]))]
   | "parts" =>
     let tag ← request.get "tag" Json.str?

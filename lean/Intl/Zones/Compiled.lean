@@ -15,15 +15,16 @@ namespace Intl.Zones.Compiled
 
 /-! ## Octets (§3) -/
 
-/-- An unsigned integer: the high-order octet comes first. -/
+/-- An unsigned integer: the high-order octet comes first. [RFC 9636: 3/8] -/
 def number (octets : List Nat) : Nat := octets.foldl (fun n octet => 256 * n + octet) 0
 
 /-- A signed one, in two's complement. -/
 def signed (octets : List Nat) : Int :=
   let n := number octets
+  -- [RFC 9636: 3/9]
   if 2 * n < 256 ^ octets.length then n else (n : Int) - 256 ^ octets.length
 
-/-- The next octets, and those behind them; `none` where the file ends before. -/
+/-- The next octets, and those behind them; `none` where the file ends before. [RFC 9636: 4/19; 7/3] -/
 def next (count : Nat) (octets : List Nat) : Option (List Nat × List Nat) := if count ≤ octets.length then some (octets.splitAt count) else none
 
 /-- A series of items of one size. -/
@@ -54,9 +55,12 @@ def header (octets : List Nat) : Option (Nat × Counts × List Nat) := do
   let (magic, octets) ← next 4 octets
   let (version, octets) ← next 1 octets
   let (_, octets) ← next 15 octets
+  -- [RFC 9636: 3.1/2]
   let (counts, octets) ← series 4 6 octets
   match counts.map number with
+  -- [RFC 9636: 3.1/2, 17, 18]
   | [universal, standard, leaps, times, types, names] =>
+    -- [RFC 9636: 3.1/5, 15, 16, 19, 21]
     if magic == "TZif".toList.map Char.toNat && types != 0 && names != 0 && [0, types].contains universal && [0, types].contains standard then
       some (number version, { universal, standard, leaps, times, types, names }, octets)
     else none
@@ -71,28 +75,35 @@ deriving DecidableEq, Repr, Inhabited
 
 /-- The name that begins at a place among the names: all up to the next NUL, which has to be there. -/
 def nameAt (names : List Nat) (place : Nat) : Option String :=
+  -- [RFC 9636: 3.2/33, 39]
   let rest := names.drop place
+  -- [RFC 9636: 3.1/22; 3.2/32 to 35, 37]
   if rest.contains 0 then some (String.ofList ((rest.takeWhile (· != 0)).map Char.ofNat)) else none
 
-/-- A record of six octets. -/
+/-- A record of six octets. [RFC 9636: 3.2/20] -/
 def localType (names : List Nat) (record : List Nat) : Option LocalType := do
+  -- [RFC 9636: 3.2/23]
   let (offset, rest) := record.splitAt 4
   match rest with
+  -- [RFC 9636: 3.2/23 to 25, 28 to 31]
   | [isDaylight, place] => if signed offset != -2 ^ 31 && isDaylight ≤ 1 then some { offset := signed offset, isDaylight := isDaylight == 1, name := ← nameAt names place } else none
   | _ => none
 
 /-- What a data block says: from which instant on which type holds, all types, and from when on which correction for leap seconds holds. -/
 structure Block where
+  /-- [RFC 9636: 2/26] -/
   transitions : List (Int × Nat)
   types : List LocalType
   leaps : List (Int × Int)
 
-/-- The correction before the first leap second of a table, which can begin later than 1972: one second less or more, as that one is positive or negative (§3.2). -/
+/-- The correction that the record in front of a table would have. That is 0, or something else where the table begins later than 1972: one less than the first one where that is positive, which says that its second was inserted, and else one more (§6.1). -/
 def before (leaps : List (Int × Int)) : Int := match leaps with
+  -- [RFC 9636: 3.2/50]
   | [] => 0
+  -- [RFC 9636: 3.2/52; 6.1/7]
   | (_, correction) :: _ => if 0 < correction then correction - 1 else correction + 1
 
-/-- Whether a day is the first of a month. -/
+/-- Whether a day is the first of a month. [RFC 9636: 2/10] -/
 def beginsMonth (day : Int) : Bool := (List.range 12).any fun month => daysFromCivil (yearOfDay day) (month + 1) 1 == day
 
 /-- Whether records of leap seconds are as §3.2 has them: each at the end of a month and a second away from the one before. Only version 4 has a table that begins later than the first leap second, or whose last record says with the
@@ -101,32 +112,49 @@ def areLeaps (isLatest : Bool) (leaps : List (Int × Int)) : Bool :=
   let rec go : (previous : Int) → List (Int × Int) → Bool
     | _, [] => true
     | previous, (at_, correction) :: more =>
+      -- [RFC 9636: 3.1/12, 14; 4/12]
       let isEnd := isLatest && more.isEmpty && correction == previous
       let day := (at_ - previous + (if correction < previous then 1 else 0)).fdiv 86400
+      -- [RFC 9636: 2/10; 3.2/48]
       let isMonth := (at_ - previous + (if correction < previous then 1 else 0)).emod 86400 == 0 && beginsMonth day
+      -- [RFC 9636: 3.2/53; 4/12]
       (isEnd || ((correction == previous + 1 || correction == previous - 1) && isMonth)) && go correction more
+  -- [RFC 9636: 3.1/12, 14; 3.2/42, 48]
   isAscending (leaps.map (·.1)) && leaps.head?.all (0 ≤ ·.1) && (isLatest || before leaps == 0) && go (before leaps) leaps
 
-/-- A data block with times of `size` octets. Its indicators say how a time was written in the source, which is asked for by nobody who reads a time: they are only held to what they may be. -/
+/-- A data block with times of `size` octets. Its indicators say how a time was written in the source, which is asked for by nobody who reads a time: they are only held to what they may be. [RFC 9636: 3.2/1, 2] -/
 def dataBlock (isLatest : Bool) (size : Nat) (counts : Counts) (octets : List Nat) : Option (Block × List Nat) := do
+  -- [RFC 9636: 3.2/8, 13]
   let (times, octets) ← series size counts.times octets
+  -- [RFC 9636: 3.2/8, 16, 18]
   let (kinds, octets) ← next counts.times octets
+  -- [RFC 9636: 3.2/8, 21]
   let (records, octets) ← series 6 counts.types octets
+  -- [RFC 9636: 3.2/8, 38]
   let (names, octets) ← next counts.names octets
+  -- [RFC 9636: 3.2/8, 41, 43]
   let (leaps, octets) ← series (size + 4) counts.leaps octets
+  -- [RFC 9636: 3.2/8, 62]
   let (standard, octets) ← next counts.standard octets
+  -- [RFC 9636: 3.2/8, 68]
   let (universal, octets) ← next counts.universal octets
   let types ← records.mapM (localType names)
+  -- [RFC 9636: 3.2/5, 6, 11]
   let times := times.map signed
+  -- [RFC 9636: 3.2/45, 46]
   let leaps := leaps.map fun record => (signed (record.take size), signed (record.drop size))
+  -- [RFC 9636: 3.2/11, 19, 58, 65]
   let isSound := isAscending times && kinds.all (· < counts.types) && areLeaps isLatest leaps && (standard ++ universal).all (· ≤ 1) &&
+    -- [RFC 9636: 3.2/60, 66, 76]
     (universal.zip (standard ++ List.replicate counts.types 0)).all fun (u, s) => u ≤ s
   if isSound then some ({ transitions := times.zip kinds, types, leaps }, octets) else none
 
-/-- §2, "UNIX leap time": a time with all corrections for the leap seconds before it, as the times of a file count them. -/
-def Block.leapTime (b : Block) (t : Int) : Int := b.leaps.foldl (fun now (at_, correction) => if at_ ≤ now then t + correction else now) (t + before b.leaps)
+/-- §2, "UNIX leap time": a time with all corrections for the leap seconds before it, as the times of a file count them. In front of a table that begins later than 1972 a file says nothing of it (§3.2). -/
+def Block.leapTime (b : Block) (t : Int) : Option Int :=
+  -- [RFC 9636: 2/11, 12, 33 to 36; 3.2/47, 49, 51]
+  b.leaps.foldl (fun now (at_, correction) => if at_ ≤ now.getD (t + before b.leaps) then some (t + correction) else now) (if before b.leaps == 0 then some t else none)
 
-/-- How many octets a data block has whose times have four: whoever reads a file of version 2 or later only passes over this one (§4). -/
+/-- How many octets a data block has whose times have four: whoever reads a file of version 2 or later only passes over this one (§4). [RFC 9636: 3.2/3, 4] -/
 def Counts.length (counts : Counts) : Nat := counts.times * 5 + counts.types * 6 + counts.names + counts.leaps * 8 + counts.standard + counts.universal
 
 /-! ## The rule behind the last transition (§3.3, and POSIX's `TZ`) -/
@@ -153,6 +181,7 @@ deriving DecidableEq, Repr
 
 /-- A name of three letters or more, which can have any sign but digits, `,`, `-`, `+` and NUL and does not begin with `:`; or any signs between `<` and `>`. And what stands behind it. -/
 def ruleName (cs : List Char) : Option (String × List Char) :=
+  -- [RFC 9636: 3.3/11]
   let ofLength (name rest : List Char) : Option (String × List Char) := if 3 ≤ name.length && !name.contains '\x00' then some (String.ofList name, rest) else none
   match cs with
   | '<' :: cs =>
@@ -160,6 +189,7 @@ def ruleName (cs : List Char) : Option (String × List Char) :=
     match rest with
     | '>' :: rest => ofLength name rest
     | _ => none
+  -- [RFC 9636: 3.3/11]
   | ':' :: _ => none
   | cs =>
     let (name, rest) := cs.span fun c => !c.isDigit && c != ',' && c != '-' && c != '+'
@@ -180,11 +210,13 @@ def ruleTime (most : Nat) (cs : List Char) : Option (Int × List Char) :=
     | _ => none
   | _ => none
 
-/-- The day of a change and its time, 2 o'clock where none stands there. In a file of version 3 and later the hours can go from -167 to 167 (§3.3.2); before that they are POSIX's, from 0 to 24. -/
+/-- The day of a change and its time, 2 o'clock where none stands there. In a file of version 3 and later the hours can go from -167 to 167 (§3.3.2); before that they are POSIX's, from 0 to 24. [RFC 9636: 3.3.2/2] -/
 def ruleDay (isExtended : Bool) (text : String) : Option (YearDay × Int) := do
   let (day, time) ← match text.splitOn "/" with
     | [day] => some (day, 7200)
+    -- [RFC 9636: 3.1/13; 3.3.2/1, 3]
     | [day, time] => match ruleTime (if isExtended then 167 else 24) time.toList with
+      -- [RFC 9636: 3.1/11; 3.3.2/6]
       | some (seconds, []) => if isExtended || (time.toList.head?.any Char.isDigit) then some (day, seconds) else none
       | _ => none
     | _ => none
@@ -197,7 +229,7 @@ def ruleDay (isExtended : Bool) (text : String) : Option (YearDay × Int) := do
   some (day, time)
 
 /-- A rule as `TZ` has it (the manual `tzset`). An offset is what has to be added to a clock to have universal time, and daylight saving time is an hour ahead where none is said. Where no days stand there, they are those of the
-United States since 2007, as the library of the time zone database and that of GNU have it. -/
+United States since 2007, as the library of the time zone database and that of GNU have it. [RFC 9636: 3.3/7] -/
 def Rule.read (isExtended : Bool) (text : String) : Option Rule := do
   let (name, rest) ← ruleName text.toList
   let (behind, rest) ← ruleTime 24 rest
@@ -215,14 +247,16 @@ def Rule.read (isExtended : Bool) (text : String) : Option Rule := do
     | [begins, ends] => some { standard, daylight := some ({ offset, isDaylight := true, name }, ← ruleDay isExtended begins, ← ruleDay isExtended ends) }
     | _ => none
 
-/-- What a clock shows by a rule: what the last change made of it. Where daylight saving time ends at the instant at which it begins again it goes on, and is there all year (§3.3.1). -/
+/-- What a clock shows by a rule: what the last change made of it. Where daylight saving time ends at the instant at which it begins again it goes on, and is there all year (§3.3.1). [RFC 9636: 3.3/6] -/
 def Rule.at_ (rule : Rule) (t : Int) : LocalType := match rule.daylight with
   | none => rule.standard
   | some (daylight, (first, begins), (last, ends)) =>
     let year := yearOfDay (t.fdiv 86400)
     let changes := [year - 1, year, year + 1].flatMap fun (y : Int) =>
+      -- [RFC 9636: 3.3.1/1; 3.3.2/4, 5]
       [(last.days y * 86400 + ends - daylight.offset, rule.standard), (first.days y * 86400 + begins - rule.standard.offset, daylight)]
     let past := changes.filter (·.1 ≤ t)
+    -- [RFC 9636: 3.3.1/1, 3, 4]
     (past.foldl (fun (best : Int × LocalType) own => if best.1 < own.1 || (best.1 == own.1 && own.2.isDaylight) then own else best) ((past.head?).getD (t, rule.standard))).2
 
 /-! ## A file (§3) -/
@@ -236,26 +270,38 @@ structure File where
 def File.isConsistent (f : File) : Bool := match f.rule, f.block.transitions.getLast? with
   | some rule, some (last, kind) =>
     let correction := (f.block.leaps.filter (·.1 < last)).getLast?.elim (before f.block.leaps) (·.2)
+    -- [RFC 9636: 3.3/9, 10]
     f.block.types[kind]? == some (rule.at_ (last - correction))
   | _, _ => true
 
 /-- §3: a file of version 1 has a header and a data block, and a later one the same twice, the second with times of eight octets, and a footer between two ends of a line. Whoever reads the second block passes over the first
-one (§4). -/
+one (§4). [RFC 9636: 3/10] -/
 def File.read (octets : List Nat) : Option File := do
+  -- [RFC 9636: 3/1; 3.1/6]
   let (version, counts, octets) ← header octets
+  -- [RFC 9636: 3.1/7; 3.3/12]
   if version == 0 then
+    -- [RFC 9636: 3/3; 3.1/8; 3.2/5]
     let (block, rest) ← dataBlock false 4 counts octets
+    -- [RFC 9636: 3/5; 3.1/9; 3.3/12]
     if rest.isEmpty then some { block, rule := none } else none
+  -- [RFC 9636: 3.1/7]
   else if [0x32, 0x33, 0x34].contains version then
+    -- [RFC 9636: 3.1/10; 4/17]
     let (_, octets) ← next counts.length octets
+    -- [RFC 9636: 3.1/10]
     let (second, counts, octets) ← header octets
+    -- [RFC 9636: 3/6; 3.1/10; 3.2/6]
     let (block, octets) ← dataBlock (version == 0x34) 8 counts octets
     match second == version, octets with
+    -- [RFC 9636: 3/6; 3.1/10; 3.3/2, 5]
     | true, 10 :: footer =>
       let (text, rest) := footer.span (· != 10)
+      -- [RFC 9636: 3.3/2]
       if rest != [10] then none
       else if text.isEmpty then some { block, rule := none }
       else
+        -- [RFC 9636: 3.1/13; 3.3.2/6]
         let f : File := { block, rule := some (← Rule.read (version != 0x32) (String.ofList (text.map Char.ofNat))) }
         if f.isConsistent then some f else none
     | _, _ => none
@@ -264,23 +310,33 @@ def File.read (octets : List Nat) : Option File := do
 /-- The local time in the whole range of instants that a file has a type for (§3.2): the first type before the first transition, that of the last transition that is not later, and from the last one on what the rule says. Without
 transitions the rule is for all instants, or the first type is. Behind the last transition of a file without a rule its type goes on, as the C library takes it. Instants are seconds without leap seconds, as a program counts them. -/
 def File.typeAt (f : File) (t : Int) : Option LocalType :=
-  let now := f.block.leapTime t
+  -- Where a file says nothing of leap seconds there are none for it (`localtime.c` of the tz code, `leapcorr`).
+  let now := (f.block.leapTime t).getD t
   let ofRule := f.rule.map (·.at_ t)
   match f.block.transitions.getLast? with
+  -- [RFC 9636: 3.2/73]
   | none => ofRule <|> f.block.types.head?
   | some (last, kind) =>
+    -- [RFC 9636: 3.2/72]
     if last ≤ now then ofRule <|> f.block.types[kind]?
+    -- [RFC 9636: 3.2/12, 70]
     else match (f.block.transitions.takeWhile (·.1 ≤ now)).getLast? with
+      -- [RFC 9636: 3.2/71; 6.1/4]
       | none => f.block.types.head?
+      -- [RFC 9636: 3.2/17; 6.1/4]
       | some (_, kind) => f.block.types[kind]?
 
-/-- What a file says of the local time at an instant. `none` where it leaves that open: behind the last transition without a rule (§3.3), and where the time is called `-00` (§3.2). -/
-def File.at? (f : File) (t : Int) : Option LocalType :=
-  let isBehind := f.rule.isNone && f.block.transitions.getLast?.any (·.1 ≤ f.block.leapTime t)
+/-- What a file says of the local time at an instant. `none` where it leaves that open: behind the last transition without a rule (§3.3), where the time is called `-00` (§3.2), and where it doesn't say how it counts this instant. -/
+def File.at? (f : File) (t : Int) : Option LocalType := do
+  let now ← f.block.leapTime t
+  -- [RFC 9636: 3.2/72; 3.3/8; 6.1/2, 9, 12]
+  let isBehind := f.rule.isNone && f.block.transitions.getLast?.any (·.1 ≤ now)
+  -- [RFC 9636: 3.2/36, 74]
   (f.typeAt t).filter fun type => !isBehind && type.name != "-00"
 
 /-- §4: a name with other signs than letters and digits of ASCII, `-` and `+` counts as the offset in digits. -/
 def LocalType.shownName (type : LocalType) : String :=
+  -- [RFC 9636: 4/16]
   if type.name.toList.all fun c => c.isAlphanum || c == '-' || c == '+' then type.name else nameOf "%z" "" type.offset type.isDaylight
 
 /-! ## The zone of a machine

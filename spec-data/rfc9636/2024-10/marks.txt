@@ -22,9 +22,9 @@
   Leap Second: A one-second adjustment to keep UTC close to mean solar time
 2/10 Intl.Zones.Compiled.beginsMonth; Intl.Zones.Compiled.areLeaps
   Each inserted or deleted leap second occurs at the end of a UTC month,
-2/11 Intl.Zones.Compiled.before
+2/11 Intl.Zones.Compiled.Block.leapTime
   Leap-Second Correction (LEAPCORR): The value of "TAI - UTC - 10" for
-2/12 Intl.Zones.Compiled.before
+2/12 Intl.Zones.Compiled.Block.leapTime
   The expression "TAI - UTC - 10" comes from the fact that TAI - UTC was
 2/13 reader
   Local Time: Civil time for a particular location.
@@ -120,11 +120,11 @@
   Version 1 files MUST NOT contain a version 2+ header, data block, or
 3.1/10 Intl.Zones.Compiled.File.read
   * '2' (0x32) Version 2 - The file MUST contain the version 1 header and
-3.1/11 Intl.Zones.Compiled.Rule.read; Intl.Zones.Compiled.ruleDay
+3.1/11 Intl.Zones.Compiled.ruleDay
   The TZ string in the footer (Section 3.3), if non- empty, MUST strictly
 3.1/12 Intl.Zones.Compiled.areLeaps
   The leap-second records MUST NOT be truncated at the start (Section 6.1)
-3.1/13 Intl.Zones.Compiled.Rule.read; Intl.Zones.Compiled.ruleDay
+3.1/13 Intl.Zones.Compiled.ruleDay, Intl.Zones.Compiled.File.read
   * '3' (0x33) Version 3 - The file MUST conform to all version 2
 3.1/14 Intl.Zones.Compiled.areLeaps
   * '4' (0x34) Version 4 - The file MUST conform to all version 3
@@ -154,9 +154,9 @@
   The total length of each element is calculated by multiplying the number
 3.2/4 Intl.Zones.Compiled.Counts.length
   Therefore, implementations that do not wish to parse or use the version 1
-3.2/5 Intl.Zones.Compiled.dataBlock
+3.2/5 Intl.Zones.Compiled.dataBlock, Intl.Zones.Compiled.File.read
   In the version 1 data block, time values are 32 bits (TIME_SIZE = 4
-3.2/6 Intl.Zones.Compiled.dataBlock
+3.2/6 Intl.Zones.Compiled.dataBlock, Intl.Zones.Compiled.File.read
   In the version 2+ data block, present only in version 2 and higher files,
 3.2/7 head
   The data block is structured as follows (the lengths of multi-octet
@@ -168,7 +168,7 @@
   The elements of the data block are defined as follows:
 3.2/11 Intl.Zones.Compiled.dataBlock
   transition times: A series of four- or eight-octet UNIX leap time values
-3.2/12 Intl.Zones.Compiled.File.at?
+3.2/12 Intl.Zones.Compiled.File.typeAt
   Each value is used as a transition time at which the rules for computing
 3.2/13 Intl.Zones.Compiled.dataBlock
   The number of time values is specified by the "timecnt" field in the
@@ -178,7 +178,7 @@
   (-2^59 is the greatest negated power of 2 that predates the Big Bang, and
 3.2/16 Intl.Zones.Compiled.dataBlock
   transition types: A series of one-octet unsigned integers specifying the
-3.2/17 Intl.Zones.Compiled.File.at?
+3.2/17 Intl.Zones.Compiled.File.typeAt
   These values serve as zero-based indices into the array of local time
 3.2/18 Intl.Zones.Compiled.dataBlock
   The number of type indices is specified by the "timecnt" field in the
@@ -238,15 +238,15 @@
   Version 1 Data Block: +---------------+---------------+ | occur (4) |
 3.2/46 Intl.Zones.Compiled.dataBlock
   version 2+ Data Block: +---------------+---------------+---------------+
-3.2/47 Intl.Zones.Compiled.dataBlock
+3.2/47 Intl.Zones.Compiled.Block.leapTime
   occur(rence): A four- or eight-octet UNIX leap time value specifying the
 3.2/48 Intl.Zones.Compiled.areLeaps
   The first value, if present, MUST be non-negative, and each leap second
-3.2/49 Intl.Zones.Compiled.dataBlock
+3.2/49 Intl.Zones.Compiled.Block.leapTime
   corr(ection): A four-octet signed integer specifying the value of
 3.2/50 Intl.Zones.Compiled.before
   If "leapcnt" is zero, LEAPCORR is zero for all timestamps.
-3.2/51 Intl.Zones.Compiled.before
+3.2/51 Intl.Zones.Compiled.Block.leapTime
   If "leapcnt" is nonzero, for timestamps before the first occurrence time,
 3.2/52 Intl.Zones.Compiled.before
   The first leap second is a positive leap second if and only if its
@@ -284,13 +284,13 @@
   The number of values is specified by the "isutcnt" field in the header.
 3.2/69 reader
   If "isutcnt" is zero (0), all transition times associated with local time
-3.2/70 Intl.Zones.Compiled.File.at?
+3.2/70 Intl.Zones.Compiled.File.typeAt
   The type corresponding to a transition time specifies local time for
-3.2/71 Intl.Zones.Compiled.File.at?
+3.2/71 Intl.Zones.Compiled.File.typeAt
   Local time for timestamps before the first transition is specified by the
-3.2/72 Intl.Zones.Compiled.File.at?
+3.2/72 Intl.Zones.Compiled.File.typeAt, Intl.Zones.Compiled.File.at?
   Local time for timestamps on or after the last transition is specified by
-3.2/73 Intl.Zones.Compiled.File.at?
+3.2/73 Intl.Zones.Compiled.File.typeAt
   If there are no transitions, local time for all timestamps is specified
 3.2/74 Intl.Zones.Compiled.File.at?
   A time type with a designation string of "-00" represents an unspecified
@@ -336,9 +336,9 @@
   Example: XXX3EDT4,0/0,J365/23 This represents a time zone that is
 3.3.1/4 Intl.Zones.Compiled.Rule.at_
   The "XXX" is ignored.
-3.3.2/1 Intl.Zones.Compiled.Rule.read
+3.3.2/1 Intl.Zones.Compiled.ruleDay
   The TZ string in a version 3 or higher TZif file MAY use the following
-3.3.2/2 Intl.Zones.Compiled.Rule.read
+3.3.2/2 Intl.Zones.Compiled.ruleDay
   This extension is described using the terminology of Section 8.3 of the
 3.3.2/3 Intl.Zones.Compiled.ruleDay
   The hours part of the transition times may be signed and range from -167
@@ -346,7 +346,7 @@
   Example: <-03>3<-02>,M3.5.0/-2,M10.5.0/-1 This represents a time zone
 3.3.2/5 Intl.Zones.Compiled.Rule.at_
   Standard time is 3 hours west of UT and is abbreviated "-03"; daylight
-3.3.2/6 Intl.Zones.Compiled.Rule.read
+3.3.2/6 Intl.Zones.Compiled.File.read, Intl.Zones.Compiled.ruleDay
   A TZif file that uses the above extension MUST be designated as version 3
 4/1 head
   The following practices help ensure the interoperability of TZif
@@ -370,7 +370,7 @@
   * Unless the version 1 data block is a placeholder, the sequence of
 4/11 reader
   This guideline helps obsolescent version 1 readers agree with current
-4/12 Intl.Zones.Compiled.File.at?
+4/12 Intl.Zones.Compiled.areLeaps
   * When a TZif file contains a leap-second table expiration time, TZif
 4/13 reader
   This lessens disagreement among implementations when processing
@@ -412,7 +412,7 @@
   A truncated TZif file is valid from its first and up to, but not
 6.1/3 out it is for whoever writes a file, and a reader takes any
   When truncating the start of a TZif file, the service MUST supply in the
-6.1/4 Intl.Zones.Compiled.File.at?
+6.1/4 Intl.Zones.Compiled.File.typeAt
   As with untruncated TZif files, time type 0 indicates local time
 6.1/5 out it is for whoever writes a file, and a reader takes any
   Time type 0 MUST be a placeholder indicating that local time is

@@ -47,9 +47,18 @@ def filesOfTheText : Bool :=
 
 /-- spec 017 FR3 (RFC 9636 §2, "UNIX leap time", and B.1): how the times of a file count leap seconds: the two examples of the definition, and the correction of 22 at the beginning of 2000. -/
 def leapTimes : Bool :=
-  let times (octets : List Nat) (all : List Int) : Option (List Int) := (File.read octets).map fun f => all.map f.block.leapTime
-  times utcWithLeaps [78796799, 78796800, 94694399, 94694400, 946684800, 0] == some [78796799, 78796801, 94694400, 94694402, 946684822, 0] && times honolulu [946684800] == some [946684800] &&
-    times london [utc 2016 12 31, utc 2017 1 1, utc 2022 1 1] == some [utc 2016 12 31 + 26, utc 2017 1 1 + 27, 1640995227]
+  let times (octets : List Nat) (all : List Int) : Option (List (Option Int)) := (File.read octets).map fun f => all.map f.block.leapTime
+  times utcWithLeaps [78796799, 78796800, 94694399, 94694400, 946684800, 0] == some [some 78796799, some 78796801, some 94694400, some 94694402, some 946684822, some 0] && times honolulu [946684800] == some [some 946684800] &&
+    times london [utc 2016 12 31, utc 2017 1 1, utc 2022 1 1] == some [none, some (utc 2017 1 1 + 27), some 1640995227]
+
+/-- spec 017 FR3 (RFC 9636 §3.2, `corr`, and §6.1): a table that begins with the 27th leap second says nothing of the corrections before it, and so the file says nothing of the local time there, not even where it has a type for all earlier times. Whoever wants
+some type all the same gets the one without corrections. One that begins with the first leap second has none before it, and a file without a table none at all. -/
+def beforeTheTable : Bool :=
+  let counted (octets : List Nat) (t : Int) : Option (Option Int) := (File.read octets).map (·.block.leapTime t)
+  let first := utc 2017 1 1
+  -- The record is for the second behind the leap second in the count of the file, so that second counts as the one before it.
+  counted london (first - 1) == some none && counted london first == some (some (first + 27)) && counted utcWithLeaps 0 == some (some 0) && counted honolulu 0 == some (some 0) &&
+    shown london (first - 1) == none && ((File.read london).bind (·.typeAt (first - 1))).isSome
 
 /-- A file with another octet at a place. -/
 def with_ (octets : List Nat) (place octet : Nat) : List Nat := octets.set place octet
@@ -112,6 +121,7 @@ def shownNames : Bool := [("CEST", 7200), ("-03", -10800), ("A B", -36000), ("É
 
 #guard filesOfTheText
 #guard leapTimes
+#guard beforeTheTable
 #guard brokenFiles
 #guard rules
 #guard rulesOfTheManual
