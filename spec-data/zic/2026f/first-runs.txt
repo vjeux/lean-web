@@ -61,3 +61,11 @@ fcfedac956511350: 10 of 24 passed
   FILES/86/5 fail: {"found":[[-18000,0,"EST"],[-18000,1,"CDT"],[-18000,1,"CDT"]]}, and the text has {"found":[[-18000,0,"EST"],[-21600,0,"CST"],[-18000,1,"CDT"]]}
   FILES/98/3 fail: {"refused":"no zone L10"}, and the text has {"found":[[3600,0,"AAA"]]}
   tzset-DESCRIPTION/15/3 fail: {"found":[[0,0,"UTC"]]}, and the text has {"found":[[3600,0,"ÉA"]]}
+
+94fbd96a591cd87a: 5 of 10 passed
+  FILES/16/4 FILES/72/6 FILES/79/3 FILES/79/4 NOTES/3/2
+  FILES/27/6 crash: out of memory
+  FILES/34/8 fail: {"found":[[3600,1,"WST"]]}, and the text has {"refused":true}
+  FILES/34/9 fail: {"found":[[3600,1,"WST"]]}, and the text has {"refused":true}
+  FILES/72/5 fail: {"found":[[3600,0,"WT"]]}, and the text has {"refused":true}
+  NOTES/3/1 fail: {"found":[[-18000,0,"EST"],[-18000,1,"CDT"],[-18000,1,"CDT"],[-18000,1,"CDT"]]}, and the text has {"found":[[-18000,0,"EST"],[-21600,0,"CST"],[-21600,0,"CST"],[-18000,1,"CDT"]]}
