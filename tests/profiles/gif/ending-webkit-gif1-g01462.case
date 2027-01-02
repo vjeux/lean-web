@@ -1,6 +1,8 @@
 # not yet: webkit
-# A GIF file of 179 bytes that was made of random blocks: a logical screen of 4 by 6 pixels, and 5 images whose first one, of 4 by 6 at 1,2, is interlaced and goes beyond the screen (GIF89a §18 to §23). WebKit's process for web content ends while a page is to
-# show it, and the page has nothing of it: its log says "WebProcess CRASHED".
+# A GIF file of 179 bytes that was made of random blocks. Its logical screen has 4 by 6 pixels, and
+# its first image, of 4 by 6 at 1,2, is interlaced and goes beyond it (GIF89a §20). WebKit 2413's process for web content ends
+# when the file is shown alone in a page, and our profile of WebKit shows a picture.
+# The frames of Chromium are those of our profile, and were not compared: asked for them, the browser's decoder ended with an error.
 
 gif 47494638396104000600920000dac18b7981f9f38e5c7c0124b086400095423a121aa0669a21f904090100c8002c010002000400060040030c085a4b76244029a456835d020021f9040b010000002c000000000400060000030e18126572479840c628841cb04119002c00000200040002004003062867654122010021f90407020101002c000000000400060000030b08b141f7261a3284953201002c00000000030004000003046862546c04a5049200003b
 

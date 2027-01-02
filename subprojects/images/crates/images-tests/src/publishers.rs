@@ -153,8 +153,8 @@ pub fn wuffs(
     wuffs_with(files, folder, endings, others, profile, true)
 }
 
-/// The same, and with `takes_bad` the sums that its list calls `BAD` too: those of what its program wrote up to an error. Of a format that the program reads only in part (WebP, whose animations version
-/// 0.3 doesn't read) such a sum is of nothing that the file has.
+/// The same, and with `takes_bad` the sums that its list calls `BAD` too: those of what its program wrote up to an error. For WebP such a sum
+/// says nothing of the file: the program ends with an error at each animation, for one.
 pub fn wuffs_with(
     files: &mut Files,
     folder: &Path,
