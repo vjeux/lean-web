@@ -1702,7 +1702,7 @@ impl Undone {
         let (name, why) = rest.split_once(": ")?;
         let of = |name: &str, count, why: &str| {
             let whole = [text, why].iter().all(|part| !part.trim().is_empty());
-            (whole && (count != Some(0))).then(|| Undone {
+            whole.then(|| Undone {
                 text: text.trim().to_string(),
                 name: name.to_string(),
                 count,
@@ -1720,6 +1720,11 @@ impl Undone {
             None if name.trim().is_empty() => None,
             None => of(name.trim(), None, why),
         }
+    }
+
+    /// Whether it says that Lean goes out of which no unit counted as written, by a mark or by a comment that cites it (spec 006 DEC-27).
+    pub fn is_of_none(&self) -> bool {
+        self.count == Some(0)
     }
 
     /// Whether it is about this unit, or about all whose names begin as its own does.
@@ -1801,7 +1806,7 @@ impl Opened {
     }
 
     /// How many were written of those that a line is about.
-    fn written(&self, said: &Undone) -> usize {
+    pub fn written(&self, said: &Undone) -> usize {
         self.written.get(&said.text).into_iter().flatten().filter(|unit| said.is_about(unit)).count()
     }
 }
@@ -1936,7 +1941,9 @@ impl Said {
                 grouped(open.len()),
                 grouped(read)
             );
-            if open.is_empty() || open.len() > all || count > opened.written(part) {
+            // That none goes is right where none was written, and nowhere else.
+            let is_of_none = part.is_of_none() && opened.written(part) == 0;
+            if !is_of_none && (open.is_empty() || open.len() > all || count > opened.written(part)) {
                 let message = format!(
                     "is said to lose {} units. {what}: `Undone: {}: {} units: <why>` (spec 004 FR25)",
                     grouped(count),
@@ -4470,8 +4477,22 @@ mod tests {
         ] {
             assert_eq!(Undone::of(line).unwrap().count, count, "{line}");
         }
-        for wrong in ["one:3.*: 0 units: none", "one:3.*: 3 units: ", "one: all of it", ":3.*: 3 units: all"]
+        // What was never said to be written takes nothing with it, and that is held to the counts as well.
+        assert_eq!(Undone::of("one:3.*: 0 units: a program made it").map(|own| own.is_of_none()), Some(true));
+        let none = format!("Undone: one:4.2*: 0 units: {why}");
+        let (says, wrong, less) = of(&[], &none);
+        assert_eq!((wrong, less), (vec![], 0));
+        assert!(
+            says[0].starts_with("one:4.2*: 0 of its units were written and 0 of these are not any more"),
+            "{says:?}"
+        );
+        for (units, line) in
+            [(&["3.1"][..], "one:3.*: 0 units"), (&[], "one:3.*: 0 units"), (&["3.1"], "one:*: 0 units")]
         {
+            let (_, wrong, _) = of(units, &format!("Undone: {line}: {why}"));
+            assert!(wrong.len() == 1 && wrong[0].contains("is said to lose 0 units"), "{line}: {wrong:?}");
+        }
+        for wrong in ["one:3.*: 3 units: ", "one: all of it", ":3.*: 3 units: all"] {
             assert_eq!(Undone::of(wrong), None, "{wrong}");
         }
     }

@@ -34,6 +34,8 @@ pub struct Commit {
     pub committer: String,
     /// The theorems that a row of a spec asked for with `TODO` before it and names as proved now, by the names that the `TODO` had.
     pub proved: Vec<String>,
+    /// How many lines of Lean it adds, and how many it takes out.
+    pub lean: (usize, usize),
 }
 
 /// The commits a branch adds to `base`, oldest first.
@@ -62,6 +64,7 @@ pub fn since(repo: &Repo, base: &str) -> Result<Vec<Commit>> {
         let expected = expected(repo, &hash, &added)?;
         let parents = parents.split_whitespace().count();
         let proved = proved(repo, &hash, &changed)?;
+        let lean = lines_of_lean(repo, &hash)?;
         commits.push(Commit {
             hash,
             message,
@@ -74,9 +77,22 @@ pub fn since(repo: &Repo, base: &str) -> Result<Vec<Commit>> {
             author,
             committer,
             proved,
+            lean,
         });
     }
     Ok(commits)
+}
+
+/// How many lines of Lean a commit adds, and how many it takes out.
+fn lines_of_lean(repo: &Repo, hash: &str) -> Result<(usize, usize)> {
+    let show = ["show", "--format=", "--numstat", "--no-renames", hash, "--", "*.lean"];
+    let mut all = (0, 0);
+    for line in repo::output(repo.command("git").args(show))?.lines() {
+        let mut cells = line.split('\t').map(|cell| cell.parse::<usize>().unwrap_or_default());
+        all.0 += cells.next().unwrap_or_default();
+        all.1 += cells.next().unwrap_or_default();
+    }
+    Ok(all)
 }
 
 /// Who may have written and made a commit (spec 002 FR9): the one name that the project's history has. A contributor's change keeps its author when one of the project brings it, which the coordinator does.
@@ -671,6 +687,7 @@ mod tests {
             author: WHO.to_string(),
             committer: WHO.to_string(),
             proved: Vec::new(),
+            lean: (0, 0),
         };
         check(&[commit], &specs).into_iter().map(|f| f.message).collect()
     }
@@ -715,6 +732,7 @@ mod tests {
             author: WHO.to_string(),
             committer: WHO.to_string(),
             proved: Vec::new(),
+            lean: (0, 0),
         }
     }
 

@@ -306,10 +306,24 @@ pub fn check_named(repo: &Repo, base: &str, commits: &[Commit]) -> Result<Vec<Fi
     Ok(of_lanes.into_iter().chain(without_a_form(commits)).collect())
 }
 
-/// The lines `Repair:`, `Unlocks:`, `Undone:` and `Second-reading:` that don't have their form.
+/// How many lines of Lean go out at least for each that comes, where a commit says that no unit goes with them. What called them changes with them.
+const OUT_FOR_EACH: usize = 10;
+
+/// The lines `Repair:`, `Unlocks:`, `Undone:` and `Second-reading:` that don't have their form; and those that take out Lean of which no unit was written, in a commit that does something else.
 fn without_a_form(commits: &[Commit]) -> Vec<Finding> {
     let of = |commit: &Commit| {
-        Way::of(&commit.message).1.into_iter().map(|what| found(commit, what)).collect::<Vec<_>>()
+        let (ways, wrong) = Way::of(&commit.message);
+        let is_of_none = ways.iter().any(|way| matches!(way, Way::Undone(undone) if undone.is_of_none()));
+        let (added, out) = commit.lean;
+        let is_other = is_of_none && (out == 0 || added * OUT_FOR_EACH > out);
+        let other = is_other.then(|| {
+            format!(
+                "says `0 units` in an `Undone:` line, which is for a commit that takes Lean out of which no unit was written, and it adds {} lines of Lean and takes out {}: at least {OUT_FOR_EACH} go for each that comes (spec 006 DEC-27)",
+                grouped(added),
+                grouped(out)
+            )
+        });
+        wrong.into_iter().chain(other).map(|what| found(commit, what)).collect::<Vec<_>>()
     };
     commits.iter().flat_map(of).collect()
 }
@@ -840,6 +854,16 @@ impl Judge<'_> {
             Way::Repair => None,
             Way::Undone(undone) => {
                 let opened = Opened::between(&self.before.units, &self.now.units);
+                let written = opened.written(undone);
+                if undone.is_of_none() {
+                    return Ok((written > 0).then(|| {
+                        format!(
+                            "says that no unit of {} goes with its Lean, and {} were written, by a mark or by a comment that cites them",
+                            undone.text,
+                            grouped(written)
+                        )
+                    }));
+                }
                 opened.of(undone).next().is_none().then(|| {
                     format!(
                         "says that units of {} are not written any more, and all of these that were written still are",
@@ -985,6 +1009,7 @@ mod tests {
             author: String::new(),
             committer: String::new(),
             proved: Vec::new(),
+            lean: (0, 0),
         }
     }
 
@@ -1191,10 +1216,28 @@ mod tests {
                 assert_eq!(of(before, before, line), 1, "{line}");
             }
             assert_eq!(of(before, now, "Undone: vp8:*: 1 unit: it came from elsewhere"), 1);
-            for line in ["Undone: av1:1", "Undone: av1:*: 0 units: none"] {
-                assert_eq!(of(before, now, line), 2, "{line}");
-            }
+            assert_eq!(of(before, now, "Undone: av1:1"), 2);
         }
+    }
+
+    /// spec 006 FR14, DEC-27, spec 004 FR25: Lean of which no unit was ever said to be written takes none with it, and says so. Where some were written that is refused; and such a commit takes out, and does nothing else: what called it changes, and nothing new comes with it.
+    #[test]
+    fn what_no_unit_was_written_of_goes_out_too() {
+        let line = |text: &str| format!("Take it out\n\nUndone: {text}:*: 0 units: a program made it");
+        assert_eq!(refused(&BEFORE, &[&line("iamf")]), [""; 0]);
+        assert_eq!(refused(&BEFORE, &[&line("av1")]).len(), 1);
+        // Also where they are open now: the number is another one. (GLSL ES had no mark, and 961 units of it counted by comments that cite their sections.)
+        let found = refused(&with("av1:2 a figure"), &[&line("av1")]);
+        assert!(
+            found.len() == 1
+                && found[0].contains("says that no unit of av1 goes with its Lean, and 1 were written"),
+            "{found:?}"
+        );
+        let of = |lean: (usize, usize)| {
+            let own = commit("1", "Take it out\n\nUndone: iamf:*: 0 units: a program made it", &[]);
+            without_a_form(&[Commit { lean, ..own }]).len()
+        };
+        assert_eq!([of((20, 6_097)), of((0, 40)), of((5, 40)), of((300, 2)), of((0, 0))], [0, 0, 1, 1, 1]);
     }
 
     /// spec 006 FR14, spec 002 FR14: how something is done is decided before it is done, and such a commit lands by itself, in the middle of a text as at its end: it changes specs, and what the decision leaves open, and names the decision. One that changes anything else, or names
