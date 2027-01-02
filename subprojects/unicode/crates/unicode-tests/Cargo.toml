@@ -49,11 +49,16 @@ inputs = ["unicode-tests"]
 runner = "lean-web-unicode"
 inputs = ["unicode-tests"]
 
+# The levels of texts in two directions, and the order in which they are seen (UAX #9), by both files of each version.
+[package.metadata.suites.bidi]
+runner = "lean-web-unicode"
+inputs = ["unicode-tests"]
+
 # What the sentences of the annexes ask for (spec 006 FR17).
 [package.metadata.suites.unicode-examples]
 runner = "lean-web-unicode"
 inputs = ["unicode"]
-examples = ["css-text-4", "uax14", "uax29"]
+examples = ["css-text-4", "uax14", "uax29", "uax9"]
 
 [dependencies]
 anyhow.workspace = true

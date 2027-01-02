@@ -3,6 +3,7 @@
 //!
 //! `unicode-tests <suite> …` runs a suite, as `cargo xtask conformance unicode/<suite>` calls it.
 
+mod bidi;
 mod breaks;
 mod casing;
 mod clusters;
@@ -25,6 +26,7 @@ fn main() -> ExitCode {
         &database::Database,
         &normalization::Normalization,
         &casing::Casing,
+        &bidi::Bidi,
         &breaks::Breaks,
         &clusters::Clusters,
         &examples::Examples,

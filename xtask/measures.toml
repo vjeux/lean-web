@@ -90,6 +90,15 @@ lean = ["Unicode.Segmentation.Rule", "Unicode.Segmentation.Rules", "Unicode.Segm
 [uax14.comparisons]
 "unicode/lines" = "texts that a program makes, in Chromium's `Intl.v8BreakIterator`, which has ICU's lines: by CLDR's tailoring of UAX #14, in the three places where it has one"
 
+[uax9]
+lean = ["Unicode.Bidi"]
+
+[uax9.suites]
+"unicode/bidi" = "1,723,896 texts in 3,450 cases: all of `BidiTest.txt`, every text of up to four types in each of its directions, 770,241 in 17.0.0 and as many in 18.0.0, and of `BidiCharacterTest.txt`, 91,707 in each"
+
+[uax9.comparisons]
+"unicode/orders" = "texts that a program makes, by where the characters of a paragraph stand, in Chromium, Firefox and WebKit"
+
 [domain-names]
 texts = ["uts46", "rfc3492", "rfc5891", "rfc5892", "rfc5893"]
 lean = ["Unicode.Idna"]

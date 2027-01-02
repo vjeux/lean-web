@@ -8,6 +8,8 @@
   #cb9c5af2ba4d0a5a
 1/prose-4 reader
   #65eef03130220465
+1/requirement-1 Unicode.Bidi.effects_of_formatting_characters
+  #3f59bfef8bb8b699
 1/prose-5 reader
   #bf98a4f4d9d95771
 1/prose-6 reader
@@ -26,14 +28,20 @@
   #5415f1623056cf6b
 2.1/prose-1 reader
   #84a65de5d9bb734d
+2.1/table-1 Unicode.Bidi.formatting_characters, Unicode.Bidi.effects_of_formatting_characters
+  #5ecb57c10788bbd1
 2.1/prose-2 reader
   #1406876da782dc02
 2.2/requirement-1 out it asks something of authors, and nothing of who reads what they make
   #23a3c81d762fcc28
+2.2/table-1 Unicode.Bidi.formatting_characters, Unicode.Bidi.effects_of_formatting_characters
+  #1803eee93f3307e9
 2.2/prose-1 reader
   #c981a3105cac346e
 2.3/prose-1 reader
   #51cd713531591598
+2.3/table-1 Unicode.Bidi.formatting_characters, Unicode.Bidi.effects_of_formatting_characters
+  #9fc2f4f2e0d68a72
 2.3/prose-2 reader
   #dafb9f14f16517f2
 2.4/prose-1 reader
@@ -42,14 +50,20 @@
   #308a57b5dc1bf4b7
 2.4/prose-3 reader
   #49ec6746d21942a8
+2.4/table-1 Unicode.Bidi.formatting_characters, Unicode.Bidi.effects_of_formatting_characters
+  #7c31053097e6555f
 2.4/prose-4 reader
   #7645b8bd38bfe9ac
 2.5/prose-1 reader
   #be49f9efb8f93c92
+2.5/table-1 Unicode.Bidi.formatting_characters, Unicode.Bidi.effects_of_formatting_characters
+  #4e4853d3a0d08629
 2.5/prose-2 reader
   #dafb9f14f16517f2
 2.6/prose-1 reader
   #9ec425b0c0e36791
+2.6/table-1 Unicode.Bidi.isInvisible, Unicode.Bidi.formatting_characters, Unicode.Bidi.effects_of_formatting_characters
+  #987361dc92b0faba
 2.6/prose-2 reader
   #ea081cb79940a044
 2.7/requirement-1 out it says what others may consider
@@ -74,6 +88,10 @@
   #2eea88fe71ccd0d9
 3/prose-5 head
   #05ed014a8d64efcd
+3/requirement-1 Unicode.Bidi.paragraphsFrom, Unicode.Bidi.endsParagraph, Unicode.Bidi.levelsOf
+  #fb153fe71c6491a8
+3/requirement-2 Unicode.Bidi.marksBehind
+  #2a138726d9f76798
 3/prose-6 reader
   #e9cbd64ae1f0cb5b
 3/prose-7 reader
@@ -82,38 +100,108 @@
   #43bbc359486a30b6
 3.1.1/prose-1 Unicode.PropertyNamesTest.bidi_classes_by_table_13, Unicode.BreaksTest.unassigned_are_strong
   #8b1b7d0bf5318e56
+3.1.1/prose-2 Unicode.Bidi.maxDepth, Unicode.Bidi.explicitLevels_le
+  #af61b687f2b34488
 3.1.1/prose-3 reader
   #72b75939478e644c
 3.1.1/prose-4 reader
   #0176e6d12ced4980
+3.1.1/prose-5 Unicode.Bidi.directionOf
+  #1b691ed94b51c4e3
 3.1.1/prose-6 reader
   #48a4da54a9b00ce3
+3.1.1/prose-7 Unicode.Bidi.Direction.level
+  #f1f310ba2234d49e
+3.1.1/prose-8 Unicode.Bidi.Direction.level
+  #52103e8f9a238ef2
 3.1.1/prose-9 reader
   #b58d8c3dfb6fa9bb
+3.1.1/prose-10 Unicode.Bidi.Status
+  #36845ebc6ffd0974
 3.1.1/prose-11 reader
   #8e7302208b147c5b
+3.1.1/table-1 Unicode.Bidi.Status
+  #45cf792e10e2101b
+3.1.1/prose-12 Unicode.Bidi.Run, Unicode.Bidi.runsFrom
+  #0b48685442ad9719
 3.1.1/prose-13 reader
   #d2bdd0a77f8f98fe
 heading-18/prose-1 reader
   #9631715edb5447e6
 heading-18/prose-2 reader
   #e64cf56460adedcf
+3.1.2/prose-1 Unicode.Bidi.isIsolateInitiator
+  #1258031743d3468e
 3.1.2/prose-2 reader
   #6d1c5a1fddf7ed68
+3.1.2/prose-3 Unicode.Bidi.matchingPdi?, Unicode.Bidi.matchesFrom
+  #a80a771fd7fc04d8
+3.1.2/prose-4 Unicode.Bidi.matchingPdi?
+  #6c98a80e01d38509
+3.1.2/prose-5 Unicode.Bidi.matchingPdi?
+  #8159a1c509e94ae8
+3.1.2/prose-6 Unicode.Bidi.matchingPdi?
+  #8d0f4cb041b82e5b
+3.1.2/prose-7 Unicode.Bidi.matchingPdi?, Unicode.Bidi.matching_characters
+  #d312130cd8e3a9a2
+3.1.2/prose-8 Unicode.Bidi.matchingPdi?, Unicode.Bidi.matching_characters
+  #d7c06472e5a5c88a
+3.1.2/prose-9 Unicode.Bidi.matchingPdi?, Unicode.Bidi.matching_characters
+  #1b2fd919fa89a9ff
 3.1.2/prose-10 reader
   #f1baf38e0fd3457e
+3.1.2/prose-11 Unicode.Bidi.isEmbeddingInitiator
+  #34e33f3a5084aeed
 3.1.2/prose-12 reader
   #20baf3c2048835d3
 3.1.2/prose-13 reader
   #84d72deadb7d32e7
+3.1.2/prose-14 Unicode.Bidi.matchingPdf?, Unicode.Bidi.matchesFrom
+  #3e89552b84b3868e
+3.1.2/prose-15 Unicode.Bidi.matchingPdf?
+  #6c98a80e01d38509
+3.1.2/prose-16 Unicode.Bidi.matchingPdf?
+  #a9d417ac94f7cbc4
+3.1.2/prose-17 Unicode.Bidi.matchingPdf?, Unicode.Bidi.matching_characters
+  #ee14f4e3a345af77
+3.1.2/prose-18 Unicode.Bidi.matchingPdf?, Unicode.Bidi.matching_characters
+  #b79c844aae25637b
+3.1.2/prose-19 Unicode.Bidi.matchingPdf?, Unicode.Bidi.matching_characters
+  #64bdadf6cb900d6b
+3.1.2/prose-20 Unicode.Bidi.matchingPdf?, Unicode.Bidi.matching_characters
+  #fc82e84ea6168371
+3.1.2/prose-21 Unicode.Bidi.matchingPdf?, Unicode.Bidi.matching_characters
+  #5f185102a4ab68f0
 3.1.2/prose-22 reader
   #ea089b56b1f82e9a
 3.1.2/prose-23 reader
   #55103d809f76c7c2
 3.1.2/prose-24 reader
   #2d7cfb43f0d884e1
+3.1.2/prose-25 Unicode.Bidi.Status
+  #dbb6ffcd0c370f6f
+3.1.2/requirement-1 Unicode.Bidi.sequencesFrom
+  #79a3acbb8bffd727
+3.1.2/prose-26 Unicode.Bidi.sequencesFrom
+  #08f70af217270fae
+3.1.2/prose-27 Unicode.Bidi.sequencesFrom
+  #743843f68c03b5eb
+3.1.2/prose-28 Unicode.Bidi.sequencesFrom
+  #4c43258177915191
+3.1.2/prose-29 Unicode.Bidi.sequencesFrom
+  #0a52c8975165fedf
+3.1.2/requirement-2 Unicode.Bidi.sequencesFrom
+  #49477c46c7a3d712
+3.1.2/prose-30 Unicode.Bidi.sequencesFrom
+  #13572a750a9d40e6
 3.1.2/prose-31 head
   #8fbc1c56a56dabf4
+3.1.2/prose-32 Unicode.Bidi.sequencesFrom, Unicode.Bidi.sequences_of_the_examples
+  #dcaf1e5ab90c8752
+3.1.2/prose-33 Unicode.Bidi.sequencesFrom, Unicode.Bidi.sequences_of_the_examples
+  #be73adfcef918ad7
+3.1.2/requirement-3 Unicode.Bidi.sequencesFrom, Unicode.Bidi.Sequence
+  #6f76506bc832356b
 3.1.2/prose-34 reader
   #9b4269de688d05ea
 3.1.2/prose-35 reader
@@ -126,16 +214,108 @@ heading-18/prose-2 reader
   #49b49eaf2554a389
 3.1.2/prose-39 reader
   #d33297c4775e5e21
+heading-20/prose-1 Unicode.Bidi.sequences_of_the_examples
+  #b8bd09f0e1eb1d0b
+heading-20/prose-2 Unicode.Bidi.sequences_of_the_examples
+  #83aa82b484936629
+heading-20/prose-3 Unicode.Bidi.sequences_of_the_examples
+  #73862abd61947921
+heading-20/prose-4 Unicode.Bidi.sequences_of_the_examples
+  #c87dda0bceecbcbb
+heading-20/prose-5 Unicode.Bidi.sequences_of_the_examples
+  #e1a755e10bbeba66
+heading-20/prose-6 Unicode.Bidi.sequences_of_the_examples
+  #50dcc93030f221d5
+heading-20/prose-7 Unicode.Bidi.sequences_of_the_examples
+  #73862abd61947921
+heading-20/prose-8 Unicode.Bidi.sequences_of_the_examples
+  #c87dda0bceecbcbb
+heading-20/prose-9 Unicode.Bidi.sequences_of_the_examples
+  #e1a755e10bbeba66
+heading-21/prose-1 Unicode.Bidi.sequences_of_the_examples
+  #0323ee7d2c9f372f
+heading-21/prose-2 Unicode.Bidi.sequences_of_the_examples
+  #83aa82b484936629
+heading-21/prose-3 Unicode.Bidi.sequences_of_the_examples
+  #426430b9595bd0f5
+heading-21/prose-4 Unicode.Bidi.sequences_of_the_examples
+  #20401168070fbe5b
+heading-21/prose-5 Unicode.Bidi.sequences_of_the_examples
+  #77c40dbf79c34fd5
+heading-21/prose-6 Unicode.Bidi.sequences_of_the_examples
+  #f7fda23348d16c74
+heading-21/prose-7 Unicode.Bidi.sequences_of_the_examples
+  #ae6ce596d43bdf0c
+heading-21/prose-8 Unicode.Bidi.sequences_of_the_examples
+  #50dcc93030f221d5
+heading-21/prose-9 Unicode.Bidi.sequences_of_the_examples
+  #0ff0953491dd2476
+heading-21/prose-10 Unicode.Bidi.sequences_of_the_examples
+  #20401168070fbe5b
+heading-21/prose-11 Unicode.Bidi.sequences_of_the_examples
+  #f7fda23348d16c74
+heading-22/prose-1 Unicode.Bidi.sequences_of_the_examples
+  #e12884480b1e37e5
+heading-22/prose-2 Unicode.Bidi.sequences_of_the_examples
+  #83aa82b484936629
+heading-22/prose-3 Unicode.Bidi.sequences_of_the_examples
+  #426430b9595bd0f5
+heading-22/prose-4 Unicode.Bidi.sequences_of_the_examples
+  #9da4e839711cef21
+heading-22/prose-5 Unicode.Bidi.sequences_of_the_examples
+  #f7fda53348d1718d
+heading-22/prose-6 Unicode.Bidi.sequences_of_the_examples
+  #e1a754e10bbeb8b3
+heading-22/prose-7 Unicode.Bidi.sequences_of_the_examples
+  #5826609e306ec437
+heading-22/prose-8 Unicode.Bidi.sequences_of_the_examples
+  #9f2d007b1fa042a1
+heading-22/prose-9 Unicode.Bidi.sequences_of_the_examples
+  #d6bffa90f3576505
+heading-22/prose-10 Unicode.Bidi.sequences_of_the_examples
+  #50dcc93030f221d5
+heading-22/prose-11 Unicode.Bidi.sequences_of_the_examples
+  #5ba4210dee0a3bda
+heading-22/prose-12 Unicode.Bidi.sequences_of_the_examples
+  #24f61c10f75af905
+heading-22/prose-13 Unicode.Bidi.sequences_of_the_examples
+  #f7fda53348d1718d
+heading-22/prose-14 Unicode.Bidi.sequences_of_the_examples
+  #e1a754e10bbeb8b3
+heading-22/prose-15 Unicode.Bidi.sequences_of_the_examples
+  #5826609e306ec437
 heading-22/prose-16 reader
   #29f3bb939287e827
 3.1.3/prose-1 reader
   #8a76e3a1a722900a
+3.1.3/prose-2 Unicode.Bidi.bracket?, Unicode.Bidi.brackets_by_their_types
+  #90a2f2528c8a61e3
+3.1.3/prose-3 Unicode.Bidi.bracket?, Unicode.Bidi.brackets_by_their_types
+  #059403d35782d275
+3.1.3/prose-4 Unicode.Bidi.bracket?, Unicode.Bidi.pairsFrom, Unicode.Bidi.pairs_of_brackets
+  #a136636161783adc
+3.1.3/prose-5 Unicode.Bidi.bracketDepth, Unicode.Bidi.pairsFrom, Unicode.Bidi.pairs_of_brackets
+  #1242b38dfc4edcbb
+3.1.3/prose-6 Unicode.Bidi.pairsFrom, Unicode.Bidi.pairs_of_brackets
+  #cd6f224b108f9c52
+3.1.3/prose-7 Unicode.Bidi.pairsFrom, Unicode.Bidi.pairs_of_brackets
+  #d83db9ad35460e7d
+3.1.3/prose-8 Unicode.Bidi.pairsFrom, Unicode.Bidi.pairs_of_brackets
+  #dbac349c096719a1
+3.1.3/prose-9 Unicode.Bidi.pairsFrom, Unicode.Bidi.pairs_of_brackets
+  #4b08f50d5d574211
+3.1.3/prose-10 Unicode.Bidi.pairsFrom, Unicode.Bidi.pairs_of_brackets
+  #8ad62f257fd74b8a
+3.1.3/prose-11 Unicode.Bidi.bracketPairs, Unicode.Bidi.pairs_of_brackets
+  #fe7a60cd1a78a39a
 3.1.3/prose-12 reader
   #fc4bf0dc2f968016
 3.1.4/prose-1 reader
   #de76270b2da9d3e1
 3.1.4/prose-2 reader
   #cba09bbe35e94890
+3.1.4/table-1 Unicode.Bidi.Sequence, Unicode.Bidi.strongOf, Unicode.Bidi.neutral_types_of_the_lists
+  #bc2e6042a8e5ea59
 3.2/prose-1 Unicode.BreaksTest.types_by_table_4, Unicode.BreaksTest.nonspacing_marks_by_table_4
   #fd67207ebdb914e2
 3.2/prose-2 reader
@@ -144,6 +324,10 @@ heading-22/prose-16 reader
   #4666bd830d8c837b
 3.2/prose-3 out it says what others may consider
   #9e15e419ed4d2b71
+3.2/prose-4 Unicode.Bidi.piecesOf
+  #454aeeb5ed0fbd75
+3.2/prose-5 Unicode.Bidi.types_of_equivalent_texts
+  #bd092f8592843bcd
 3.2/prose-6 reader
   #5e132176388e42f6
 3.2/prose-7 reader
@@ -168,52 +352,318 @@ heading-22/prose-16 reader
   #9edc93637f0b1a80
 3.3/prose-9 head
   #1fdb09a49626acf6
+3.3.1/prose-1 Unicode.Bidi.paragraphsFrom, Unicode.Bidi.levelsOf, Unicode.Bidi.length_levelsOf
+  #78a7f415795d73b6
+3.3.1/prose-2 Unicode.Bidi.firstStrong?
+  #ce89f20f5b56a593
 3.3.1/prose-3 reader
   #8fbc1c56a56dabf4
 3.3.1/prose-4 reader
   #95a23903c2a8d62b
 3.3.1/prose-5 reader
   #75cffae6ea030a4f
+3.3.1/prose-6 Unicode.Bidi.firstStrong?
+  #ba636f36dd802248
+3.3.1/prose-7 Unicode.Bidi.firstStrong?
+  #5df56e363853f54a
+3.3.1/prose-8 Unicode.Bidi.paragraphLevel
+  #c7c1f20600672e9a
+3.3.1/requirement-1 Unicode.Bidi.Base
+  #1f90ede938909673
 3.3.2/prose-1 reader
   #6d098415220e0a1e
+3.3.2/prose-2 Unicode.Bidi.State
+  #5c54da58a3d00961
+3.3.2/prose-3 Unicode.Bidi.State
+  #0dd8fdda4bcace37
+3.3.2/prose-4 Unicode.Bidi.Status
+  #fae59d25b3fdfb4d
+3.3.2/prose-5 Unicode.Bidi.Status
+  #3e9cdcedd00e8a14
+3.3.2/prose-6 Unicode.Bidi.Status
+  #528e8f0859036491
+3.3.2/requirement-1 Unicode.Bidi.State.start
+  #dd8810372c8ee5f1
+3.3.2/requirement-2 Unicode.Bidi.State
+  #2cdcedd6e233d9ef
+3.3.2/requirement-3 Unicode.Bidi.State
+  #059e405f95020c9c
+3.3.2/prose-7 Unicode.Bidi.State
+  #efbf691b1f407bb4
 3.3.2/prose-8 reader
   #37b6080caa9b64e1
 3.3.2/prose-9 reader
   #03826b8de10a1bb4
+3.3.2/prose-10 Unicode.Bidi.State.start
+  #83cf48cc0d0ca927
+3.3.2/prose-11 Unicode.Bidi.State.start
+  #79ebbf7c8b8c0492
+3.3.2/prose-12 Unicode.Bidi.State.start
+  #e3a499e0db8bf091
+3.3.2/prose-13 Unicode.Bidi.State.start
+  #b0a085a7847d9b45
+3.3.2/prose-14 Unicode.Bidi.State.start
+  #deb7022b304f12cd
+3.3.2/prose-15 Unicode.Bidi.State.start
+  #2f0327c239264c91
+3.3.2/prose-16 Unicode.Bidi.State.allows, Unicode.Bidi.explicitLevels, Unicode.Bidi.explicitLevels_le
+  #9ee6d08968dd2013
+heading-30/prose-1 Unicode.Bidi.State.embed
+  #22bba24558e23d87
+heading-30/prose-2 Unicode.Bidi.levelAbove
+  #950aa0f2c68d7379
+heading-30/prose-3 Unicode.Bidi.State.embed
+  #f9b2711f78631f2c
+heading-30/prose-4 Unicode.Bidi.State.embed
+  #0139331e37a2b8b0
+heading-30/prose-5 Unicode.Bidi.levels_above
+  #4336f38ae72adae1
+heading-30/prose-6 Unicode.Bidi.State.embed
+  #8956c515759018c2
+heading-30/prose-7 Unicode.Bidi.levelAbove
+  #4b1f6c6d4ee8f6b0
+heading-30/prose-8 Unicode.Bidi.State.embed
+  #a08fe177fae579ac
+heading-30/prose-9 Unicode.Bidi.State.embed
+  #35bc866a12c6171c
+heading-30/prose-10 Unicode.Bidi.levels_above
+  #ba4b119b07547f35
 heading-31/prose-1 reader
   #302b807d060a877c
+heading-31/prose-2 Unicode.Bidi.State.embed
+  #6405fec0f0e5d897
+heading-31/prose-3 Unicode.Bidi.levelAbove
+  #950aa0f2c68d7379
+heading-31/prose-4 Unicode.Bidi.State.embed
+  #8838c2436a5b61ed
+heading-31/prose-5 Unicode.Bidi.State.embed
+  #41f8023d429d739e
+heading-31/prose-6 Unicode.Bidi.State.embed
+  #926369a4f7169cce
+heading-31/prose-7 Unicode.Bidi.levelAbove
+  #4b1f6c6d4ee8f6b0
+heading-31/prose-8 Unicode.Bidi.State.embed
+  #3a257cf5362baed5
+heading-31/prose-9 Unicode.Bidi.State.embed
+  #77b87d4fda017c6a
+heading-32/prose-1 Unicode.Bidi.explicitLevels
+  #3ed0932d9d4cc6c1
+heading-32/prose-2 Unicode.Bidi.explicitLevels
+  #707e9a1e6a08f80f
+heading-32/prose-3 Unicode.Bidi.Status.give
+  #92ff6bfab16b3569
+heading-32/prose-4 Unicode.Bidi.levelAbove
+  #950aa0f2c68d7379
+heading-32/prose-5 Unicode.Bidi.State.isolate
+  #f4adbec9f47bc7a4
+heading-32/prose-6 Unicode.Bidi.State.isolate
+  #ee94789b3f212131
+heading-32/prose-7 Unicode.Bidi.explicitLevels
+  #fb22c08aecb5b096
+heading-32/prose-8 Unicode.Bidi.explicitLevels
+  #cc947c0fa4460823
+heading-32/prose-9 Unicode.Bidi.Status.give
+  #51755673eb7e29a9
+heading-32/prose-10 Unicode.Bidi.levelAbove
+  #4b1f6c6d4ee8f6b0
+heading-32/prose-11 Unicode.Bidi.State.isolate
+  #5f263febf493b818
+heading-32/prose-12 Unicode.Bidi.State.isolate
+  #90cfd027d38306cd
+heading-32/prose-13 Unicode.Bidi.explicitLevels
+  #27ccb1ead3033244
 heading-32/prose-14 reader
   #2488fcbd7997e9c6
+heading-33/prose-1 Unicode.Bidi.explicitLevels
+  #ff0253c6ed96129d
+heading-33/prose-2 Unicode.Bidi.explicitLevels
+  #bcb1af43f5a99844
+heading-33/prose-3 Unicode.Bidi.Status.give
+  #414b90fff6a04e66
 heading-33/prose-4 reader
   #98b5ca274c5a148b
 heading-33/prose-5 reader
   #c8642cc1c86441f7
 heading-34/prose-1 reader
   #0a21a9878ddacaf8
+heading-34/prose-2 Unicode.Bidi.explicitLevels
+  #324f62085ddda67a
+heading-34/prose-3 Unicode.Bidi.State.popIsolate
+  #bad8460b52b65760
+heading-34/prose-4 Unicode.Bidi.State.popIsolate
+  #1c3b3540c2255f06
+heading-34/prose-5 Unicode.Bidi.State.popIsolate
+  #6f7b55ae667ddb98
+heading-34/prose-6 Unicode.Bidi.State.popIsolate
+  #f26bf567909d8c34
+heading-34/requirement-1 Unicode.Bidi.dropEmbeddings
+  #c291277382d81275
+heading-34/prose-7 Unicode.Bidi.State.popIsolate
+  #824ab61f25d5d252
+heading-34/prose-8 Unicode.Bidi.explicitLevels
+  #f9614a9ec09da1c2
+heading-34/prose-9 Unicode.Bidi.explicitLevels
+  #7966085a3deb5700
+heading-34/prose-10 Unicode.Bidi.Status.give
+  #a19397ed97b15adf
+heading-34/prose-11 Unicode.Bidi.explicitLevels
+  #4af20ee96972d92e
 heading-35/prose-1 reader
   #79773e6b9810f8ab
+heading-35/prose-2 Unicode.Bidi.explicitLevels
+  #f8c5d78b59db1029
+heading-35/prose-3 Unicode.Bidi.State.popEmbedding
+  #70676beaac56ed11
+heading-35/prose-4 Unicode.Bidi.State.popEmbedding
+  #ec55f7053971be4b
+heading-35/prose-5 Unicode.Bidi.State.popEmbedding
+  #ff26f1522f298e96
+heading-35/prose-6 Unicode.Bidi.State.popEmbedding
+  #d5f14d12d142bb37
+heading-36/prose-1 Unicode.Bidi.explicitLevels
+  #d1f74462d8dc794e
+heading-36/prose-2 Unicode.Bidi.explicitLevels
+  #9ac23fb25299295f
 3.3.3/prose-1 reader
   #b1915f276749ad9e
+3.3.3/prose-2 Unicode.Bidi.isRemoved, Unicode.Bidi.explicitLevels
+  #0915d15bcc1e7d64
 3.3.3/prose-3 reader
   #da2b915a9846b31e
 3.3.3/prose-4 reader
   #f2a0c967889edb3b
+3.3.3/requirement-1 Unicode.Bidi.joinedForms
+  #a783da0ca86089a5
+3.3.3/requirement-2 Unicode.Bidi.isInvisible
+  #ba1d2588142a502c
+3.3.3/prose-5 Unicode.Bidi.sequences
+  #53ad9b77a4985a28
+3.3.3/prose-6 Unicode.Bidi.sequencesFrom, Unicode.Bidi.sequences
+  #10e7fa70dfe4efe5
+3.3.3/prose-7 Unicode.Bidi.directionBetween, Unicode.Bidi.sequenceOf
+  #d9e1c4dcc5528f11
+3.3.3/prose-8 Unicode.Bidi.sequenceOf
+  #3850db6ffbf42868
+3.3.3/prose-9 Unicode.Bidi.sequenceOf
+  #7fc81c047b5c9a4c
+3.3.3/prose-10 Unicode.Bidi.directionBetween
+  #be33a3c78280e479
+3.3.3/requirement-3 Unicode.Bidi.sequenceOf
+  #da9d22297e29bb7a
+3.3.3/prose-11 Unicode.Bidi.sequenceOf, Unicode.Bidi.sequences, Unicode.Bidi.resolveWeak
+  #971d0c598b104875
 3.3.3/prose-12 reader
   #55944aa7afaf3920
+3.3.3/prose-13 Unicode.Bidi.ends_of_the_examples
+  #ec00d88d654a3287
+3.3.3/table-1 Unicode.Bidi.ends_of_the_examples
+  #e102a7dea2a13660
+3.3.3/prose-14 Unicode.Bidi.ends_of_the_examples
+  #d9889e6d4ed262ed
+3.3.3/table-2 Unicode.Bidi.ends_of_the_examples
+  #e20792ba5bb8a2eb
+3.3.3/prose-15 Unicode.Bidi.ends_of_the_examples
+  #4c01b82807d16847
+3.3.3/table-3 Unicode.Bidi.ends_of_the_examples
+  #00513b91e1ca4e1a
+3.3.4/requirement-1 Unicode.Bidi.w1, Unicode.Bidi.resolveWeak
+  #be4a4cfd0c02e1f1
 3.3.4/prose-1 reader
   #816b9a21df81a718
+3.3.4/requirement-2 Unicode.Bidi.w1, Unicode.Bidi.weak_types_of_the_lists
+  #847ad402a469f24a
+3.3.4/prose-2 Unicode.Bidi.weak_types_of_the_lists
+  #996027a211476fe2
 3.3.4/requirement-3 reader
   #edbc7ea29aa628ac
+3.3.4/prose-3 Unicode.Bidi.w2, Unicode.Bidi.weak_types_of_the_lists
+  #a3d159a9e5791dc3
+3.3.4/data-2 Unicode.Bidi.w2, Unicode.Bidi.weak_types_of_the_lists
+  #ec5c38b31b9641b7
+3.3.4/prose-4 Unicode.Bidi.w3, Unicode.Bidi.weak_types_of_the_lists
+  #0088e1128c165663
+3.3.4/prose-5 Unicode.Bidi.w4, Unicode.Bidi.weak_types_of_the_lists
+  #203403f0a04be071
+3.3.4/data-3 Unicode.Bidi.w4, Unicode.Bidi.weak_types_of_the_lists
+  #47c933cda61bab4c
+3.3.4/prose-6 Unicode.Bidi.w5, Unicode.Bidi.weak_types_of_the_lists
+  #17e55c300083223b
+3.3.4/data-4 Unicode.Bidi.w5, Unicode.Bidi.weak_types_of_the_lists
+  #a67b4b311eb07a11
+3.3.4/prose-7 Unicode.Bidi.w6, Unicode.Bidi.weak_types_of_the_lists
+  #74336d264589d44d
+3.3.4/data-5 Unicode.Bidi.w6, Unicode.Bidi.weak_types_of_the_lists
+  #1ba398f93fb2cdfd
+3.3.4/prose-8 Unicode.Bidi.w7, Unicode.Bidi.weak_types_of_the_lists
+  #b15f8fff62a01f8a
+3.3.4/data-6 Unicode.Bidi.w7, Unicode.Bidi.weak_types_of_the_lists
+  #6c2ea95e5ebc21e4
 3.3.5/requirement-1 head
   #6956b9506df104ad
 3.3.5/prose-1 reader
   #9378c10486d015b5
+3.3.5/prose-2 Unicode.Bidi.strongOf, Unicode.Bidi.resolvePair, Unicode.Bidi.n0
+  #f33d83d8a212b853
+3.3.5/prose-3 Unicode.Bidi.n0
+  #f32f40dde41328b4
+3.3.5/prose-4 Unicode.Bidi.n0, Unicode.Bidi.brackets_by_their_types
+  #9628ddf73019f310
+3.3.5/prose-5 Unicode.Bidi.resolvePair, Unicode.Bidi.n0
+  #be0272b59e9cafcc
+3.3.5/requirement-2 Unicode.Bidi.marksBehindBrackets, Unicode.Bidi.n0
+  #75e3bef14ce6fe1e
+3.3.5/prose-6 Unicode.Bidi.brackets_of_the_examples
+  #95a94369c5f216b7
+3.3.5/prose-7 Unicode.Bidi.brackets_of_the_examples
+  #7a2ec442f1cd2c67
+3.3.5/table-1 Unicode.Bidi.brackets_of_the_examples
+  #57b49f48620bbd0f
+3.3.5/prose-8 Unicode.Bidi.brackets_of_the_examples
+  #25601644565375f0
+3.3.5/prose-9 Unicode.Bidi.brackets_of_the_examples
+  #7a2ec442f1cd2c67
+3.3.5/table-2 Unicode.Bidi.brackets_of_the_examples
+  #e2a146da4cb9a7be
+3.3.5/prose-10 Unicode.Bidi.brackets_of_the_examples
+  #5a2fb562f4ed2e63
+3.3.5/prose-11 Unicode.Bidi.brackets_of_the_examples
+  #261830f649433a5a
+3.3.5/prose-12 Unicode.Bidi.brackets_of_the_examples
+  #7a2ec442f1cd2c67
+3.3.5/table-3 Unicode.Bidi.brackets_of_the_examples
+  #aaf679ddccab1459
+3.3.5/prose-13 Unicode.Bidi.strongOf, Unicode.Bidi.n1n2, Unicode.Bidi.neutral_types_of_the_lists
+  #19bea26e4a3e5d8f
+3.3.5/data-1 Unicode.Bidi.n1n2, Unicode.Bidi.neutral_types_of_the_lists
+  #05e3230ad2cad0ab
+3.3.5/prose-14 Unicode.Bidi.n1n2, Unicode.Bidi.neutral_types_of_the_lists
+  #d81b709be811fe67
+3.3.5/data-2 Unicode.Bidi.n1n2, Unicode.Bidi.neutral_types_of_the_lists
+  #91c6de42cffb5ccd
+3.3.5/prose-15 Unicode.Bidi.directionOf, Unicode.Bidi.n1n2, Unicode.Bidi.neutral_types_of_the_lists
+  #697af0c03230c043
+3.3.5/prose-16 Unicode.Bidi.neutral_types_of_the_lists
+  #534a31139bcdb417
+3.3.5/data-3 Unicode.Bidi.n1n2, Unicode.Bidi.neutral_types_of_the_lists
+  #a2538fceddb0d9bb
+3.3.5/prose-17 Unicode.Bidi.lists_of_numbers
+  #a350bcde02e2b84d
 3.3.5/prose-18 reader
   #9dd1e36e502b3423
+3.3.5/data-5 Unicode.Bidi.lists_of_numbers
+  #f66799d6c5326a6a
+3.3.6/requirement-1 Unicode.Bidi.implicitLevel, Unicode.Bidi.implicitLevel_le
+  #8f89ec2e73dc4bb2
+3.3.6/prose-1 Unicode.Bidi.implicitLevel, Unicode.Bidi.levels_by_table_5
+  #42a3e04d961be257
+3.3.6/prose-2 Unicode.Bidi.implicitLevel, Unicode.Bidi.levels_by_table_5
+  #67dbc8813b570bd2
 3.3.6/prose-3 reader
   #c683d3b9663b477b
 3.3.6/prose-4 reader
   #eda4ff988ecd8b2f
+3.3.6/table-1 Unicode.Bidi.implicitLevel, Unicode.Bidi.levels_by_table_5
+  #e1a3245df5ab1756
 3.4/prose-1 head
   #0f06a7465a7047fd
 3.4/prose-2 head
@@ -228,18 +678,62 @@ heading-35/prose-1 reader
   #448e0ef43c29a7d4
 3.4/prose-7 head
   #131e0c9c6ca75523
+3.4/prose-8 Unicode.Bidi.lineLevels
+  #006898d408a1bba7
 3.4/prose-9 reader
   #f4bf86f6dfe8e3f3
 3.4/prose-10 reader
   #7840d8acfe71194f
+3.4/prose-11 Unicode.Bidi.reorderFrom, Unicode.Bidi.orderOf, Unicode.Bidi.linesOf
+  #130915788ed2faf0
 3.4/prose-12 reader
   #af907e833e512b32
 3.4/prose-13 reader
   #fac2452770d80917
+3.4/prose-14 Unicode.Bidi.lines_of_the_examples
+  #8e75e02cefb89b63
+3.4/table-1 Unicode.Bidi.reorderFrom, Unicode.Bidi.lines_of_the_examples
+  #5267cf45027f9563
+3.4/prose-15 Unicode.Bidi.lines_of_the_examples
+  #c135ac9976494188
+3.4/table-2 Unicode.Bidi.reorderFrom, Unicode.Bidi.lines_of_the_examples
+  #db2e9caab33fc87a
+3.4/prose-16 Unicode.Bidi.lines_of_the_examples
+  #9f5294334f037cfd
+3.4/table-3 Unicode.Bidi.reorderFrom, Unicode.Bidi.lines_of_the_examples
+  #26aecb5a79eda61b
+3.4/prose-17 Unicode.Bidi.lines_of_the_examples
+  #c363d1416c53aa77
+3.4/table-4 Unicode.Bidi.reorderFrom, Unicode.Bidi.lines_of_the_examples
+  #7e6f6e9c45159756
+3.4/requirement-1 Unicode.Bidi.marksBehind
+  #d937feacadcf44db
 3.4/requirement-2 out it says what others may consider
   #599698e06af98d8c
+3.4/prose-18 Unicode.Bidi.isMirrored
+  #9845480c19366b6e
 3.4/prose-19 Unicode.property?, Unicode.BreaksTest.mirrors
   #e6d9f3f4a8194f50
+3.4/prose-20 Unicode.Bidi.isMirrored
+  #d38cf0301e2a64a6
+3.4/prose-21 Unicode.Bidi.isMirrored
+  #f1fbc2d516081528
+3.5/prose-1 Unicode.Bidi.joinedForms
+  #7c4c38e3bd0e80c3
+3.5/table-1 Unicode.Bidi.joinedForms, Unicode.Bidi.shapes_of_the_example
+  #40efe320222ae5de
+3.5/prose-2 Unicode.Bidi.joinedForms, Unicode.Bidi.shapes_of_the_example
+  #fe32e607dbbeb4e3
+3.5/prose-3 Unicode.Bidi.shapes_of_the_example
+  #d4f3241a090b9209
+3.5/prose-4 Unicode.Bidi.shapes_of_the_example
+  #3f63ea2fae393090
+3.5/prose-5 Unicode.Bidi.shapes_of_the_example
+  #3ad8db193780ed7c
+3.5/prose-6 Unicode.Bidi.shapes_of_the_example
+  #ae5c40ebb8b99a47
+3.5/table-2 Unicode.Bidi.joinedForms, Unicode.Bidi.shapes_of_the_example
+  #14107bdc4107c575
 3.5.1/requirement-1 out it says what others may consider
   #4b7d389a60e56463
 3.5.1/requirement-2 out it says what others may consider
@@ -248,8 +742,12 @@ heading-35/prose-1 reader
   #57d54e5d6202c330
 4/requirement-2 head
   #5eeb43657f7c9795
+4/requirement-3 Unicode.Bidi.levelsOf, Unicode.Bidi.linesOf
+  #eec8946427c431ca
 4/prose-1 reader
   #d10a1d3c49c9dc73
+4/prose-2 Unicode.Bidi.Protocol
+  #1c295689394445b5
 4/requirement-4 out it says what others may consider
   #395e94819f03acb9
 4.1/prose-1 reader
@@ -266,8 +764,38 @@ heading-35/prose-1 reader
   #0ae1f00f38ed1efa
 4.3/prose-1 head
   #9d805a43eadcd056
+4.3/prose-2 Unicode.Bidi.Base
+  #bf155174f9f2e33a
+4.3/requirement-1 Unicode.Bidi.Base
+  #7226d1e1d51dcf61
+4.3/requirement-2 Unicode.Bidi.paragraphLevel, Unicode.Bidi.Base
+  #e84969e9088647dc
 4.3/requirement-3 out it says what others may consider
   #9351aae1e6eae297
+4.3/prose-3 Unicode.Bidi.resolveWeak, Unicode.Bidi.Protocol
+  #5407f0711be46317
+4.3/requirement-4 Unicode.Bidi.resolveWeak, Unicode.Bidi.Protocol
+  #4ecef5ade76d4990
+4.3/prose-4 Unicode.Bidi.Piece
+  #e8de48df011c5764
+4.3/requirement-5 Unicode.Bidi.Piece
+  #c661a206f83fdfdd
+4.3/prose-5 Unicode.Bidi.Protocol
+  #f877691075bdd2eb
+4.3/prose-6 Unicode.Bidi.Protocol
+  #b9de20d66736a07e
+4.3/prose-7 Unicode.Bidi.Protocol
+  #9cd42d8e59be36dc
+4.3/prose-8 Unicode.Bidi.Protocol
+  #fd0dacedd02874fa
+4.3/prose-9 Unicode.Bidi.isMirrored
+  #115ebd3a93b642cb
+4.3/prose-10 Unicode.Bidi.isMirrored
+  #afdcbe43e847cf8d
+4.3/prose-11 Unicode.Bidi.isMirrored
+  #a013a02efb332643
+4.3/prose-12 Unicode.Bidi.isMirrored
+  #32523dd432a30ad7
 4.3/prose-13 reader
   #01b0c73b50b0e500
 4.4/prose-1 reader
@@ -302,6 +830,8 @@ heading-35/prose-1 reader
   #858590fe7b90c7c3
 5.2/prose-13 out it says what others may consider
   #3826938fc8e470c8
+6.1/requirement-1 Unicode.Bidi.joinedForms
+  #69a13c45fe74ae9a
 6.1/prose-1 out it says what others may consider
   #3cb4c14675d7f773
 6.1/prose-2 out it says what others may consider
@@ -316,10 +846,16 @@ heading-35/prose-1 reader
   #8b0239827a7fb63e
 6.3/prose-2 reader
   #86a5539012e15913
+6.3/data-2 Unicode.Bidi.quotations_of_the_examples
+  #e44b5b07936a57d6
 6.3/prose-3 reader
   #255ae73a4390a41e
+6.3/data-3 Unicode.Bidi.quotations_of_the_examples
+  #7e8f42ca6d9cf883
 6.3/prose-4 reader
   #06139634c4d5a9d2
+6.3/data-4 Unicode.Bidi.quotations_of_the_examples
+  #af1a899087ed7f42
 6.3/prose-5 reader
   #8e8fbdc0b190dbd5
 6.3/requirement-2 out it asks something of authors, and nothing of who reads what they make
@@ -332,6 +868,8 @@ heading-35/prose-1 reader
   #5578ca2fb6f926c4
 7/prose-1 reader
   #0c4aa623ccbf5e1d
+7/requirement-1 Unicode.Bidi.isMirrored
+  #3b236932e3915833
 7/requirement-2 reader
   #3f60a429c1cfbbac
 7/requirement-3 Unicode.BreaksTest.mirrors

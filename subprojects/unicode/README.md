@@ -321,7 +321,32 @@ def element (s : String) (lineBreak : CssLineBreak) (wordBreak : CssWordBreak) :
 -- true
 ```
 
-**What isn't here yet:** the division of texts into words and sentences, the order of bidirectional texts and the orders of single languages; [the plan](specs/061-unicode/plan.md) has their order. The data for them are here already, as `reference.wordBreak` and `reference.bidiClass`. The names of characters, such as LATIN SMALL LETTER E, are left out on purpose, because nothing in a browser reads them ([spec 061](specs/061-unicode/spec.md) FR18).
+**Texts in two directions** (UAX #9): the level of each character, and the order in which a line is seen from left to right. Markup stands in the text as `.first` and `.last`, as if formatting characters were there:
+
+```lean
+import Unicode.Bidi.Laws
+open Unicode Unicode.Bidi
+
+def pieces (s : String) : List Piece := piecesOf reference (s.toList.map Char.toNat)
+def seen (protocol : Protocol) (text : List Piece) : String :=
+  String.ofList ((linesOf reference protocol text).flatten.map fun c => Char.ofNat (if c.isMirrored then mirrored reference c.point else c.point))
+
+#eval (levelsOf reference {} (pieces "a (אב) 12")).levels
+-- [some 0, some 0, some 0, some 1, some 1, some 0, some 0, some 2, some 2]
+#eval seen {} (pieces "a (אב) 12") == "a (בא) 12"
+-- true
+#eval seen { base := .is .right } (pieces "a (אב) 12") == "12 (בא) a"
+-- true
+
+-- The same with the brackets in an element that goes to the left.
+#eval seen {} (pieces "a " ++ [.first .rli] ++ pieces "(אב)" ++ [.last .rli] ++ pieces " 12") == "a (בא) 12"
+-- true
+
+-- L2 shows each character of a line once.
+example (levels : List (Option Nat)) : (reorder levels).Perm ((levels.zipIdx.filter (·.1.isSome)).map (·.2)) := reorder_perm levels
+```
+
+**What isn't here yet:** the division of texts into words and sentences and the orders of single languages; [the plan](specs/061-unicode/plan.md) has their order. The data for them are here already, as `reference.wordBreak` and `reference.bidiClass`. The names of characters, such as LATIN SMALL LETTER E, are left out on purpose, because nothing in a browser reads them ([spec 061](specs/061-unicode/spec.md) FR18).
 
 ## What is in this folder
 
@@ -346,6 +371,7 @@ cargo xtask conformance unicode/emoji-codes
 cargo xtask conformance unicode/forms
 cargo xtask conformance unicode/clusters
 cargo xtask conformance unicode/breaks
+cargo xtask conformance unicode/bidi
 cargo xtask conformance unicode/unicode-examples
 cargo xtask full-check --cycle --sub-project unicode
 ```

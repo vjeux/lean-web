@@ -1,4 +1,5 @@
 import Protocol.Batch
+import Unicode.Bidi.Display
 import Unicode.Casing.Mappings
 import Unicode.Collation.Tailored
 import Unicode.Emoji.Sequences
@@ -47,6 +48,14 @@ says what is asked. Values are written as the files of the Character Database wr
 * `breaks`, with `"of"` that is `lines`, and a `"text"` or its `"units"` of UTF-16: `{"breaks": ["× LB2", …, "! LB3"]}`: what stands at every place of the text, from its start to its end, and the rule that decides there (UAX #14 §6); with `"example"`
   for a tailoring by its number in §8.2, `"context"` that is `east asian`, and `"classes"`, `{"1": "GL"}`, for the classes that somebody else gives to some characters;
 * `pair`, with a `"text"` of two characters: `{"pair": …}`: whether a break between their classes is `direct`, `indirect` or `prohibited` (UAX #14 §2);
+* `bidi levels`, with a `"text"` or the names of `"types"`, and a `"direction"`, which is `left`, `right`, `auto` or `auto, else right`: `{"paragraphs": [0], "levels": [0, null, 1]}`, the level of each paragraph and of each character, with
+  nothing for one that UAX #9 removes, on `"lines"` with so many characters each. `"digits"`, `"spans"`, `"before"` and `"after"` are what a higher-level protocol has otherwise, and with `"capitals": true` the letters A to Z go to the left;
+* `bidi texts` of many, `"texts"`, each with what `bidi levels` asks for: `{"texts": [{"paragraphs": …, "levels": …, "order": [1, 0]}]}`, the same for each on one line, with the order of its places from left to right;
+* `bidi matches` of a `"text"` or of `"types"`: `{"matches": [2, null, null]}`, for each character the place of the PDI or the PDF that it matches, for whoever makes markup of formatting characters;
+* `bidi runs` of the same: `{"sequences": [{"places": …, "level": …, "start": "L", "end": "R"}]}`, the isolating run sequences of a paragraph;
+* `bidi display` of a `"text"`: `{"lines": ["…"]}`, what somebody sees from left to right, with mirrored characters in the place of others, and those of `"mirrors"`, which has them in pairs; with `"marks": "behind"` marks stand behind
+  their letters, and `"segments"` are divided from each other;
+* `bidi forms` of a `"text"`: `{"forms": ["initial", …]}`, the forms of letters that join others;
 * `css lines`, with a `"text"`, its `"language"`, and the values of `"line-break"` and `"word-break"`: `{"behind": ["prohibited", "allowed", …]}`, what is behind each character by CSS Text 4; and with `"rules": true` also what decided
   each, and whether somebody with a dictionary would know better;
 * `number`, with a `"text"`: `{"number": …}`: whether its classes have the form of a number that no line should divide (UAX #14 §6.2);
@@ -270,6 +279,45 @@ def shownPair : Segmentation.Pair → String
   | .indirect => "indirect"
   | .prohibited => "prohibited"
 
+/-- The characters of a text with their types, for the examples of UAX #9, in which capital letters stand for letters that go to the left. -/
+def bidiTypes (db : Database) (hasCapitals : Bool) (text : List Nat) : List Bidi.Piece :=
+  if hasCapitals then text.map fun c => .character c (if 0x41 ≤ c && c ≤ 0x5A then .R else db.bidiClass c) else Bidi.piecesOf db text
+
+/-- A text with spans, each a format with the places where it begins and ends, those around others in front of them. -/
+def bidiSpans (spans : List (Bidi.Format × Nat × Nat)) (text : List Bidi.Piece) : List Bidi.Piece :=
+  let marks (i : Nat) : List Bidi.Piece := (spans.reverse.filter (·.2.2 = i)).map (.last ·.1) ++ (spans.filter (·.2.1 = i)).map (.first ·.1)
+  (text.zipIdx.flatMap fun (c, i) => marks i ++ [c]) ++ marks text.length
+
+/-- What a request says of a text in two directions: its characters with their types, or only these, and what a higher-level protocol has otherwise. -/
+def bidiText (db : Database) (request : Json) : Except String (Bidi.Protocol × List Bidi.Piece) := do
+  let type? (name : String) : Option BidiClass := (Named.all (α := BidiClass)).findSome? fun (value, names) => if names.contains name then some value else none
+  let text ← match request.field? "types" with
+    | some types => match types.str?.bind fun names => ((names.splitOn " ").filter (· != "")).mapM type? with
+      | some types => .ok (types.map (.character 0))
+      | none => .error "`types` are names of bidirectional types"
+    | none => .ok (bidiTypes db (← request.getD "capitals" Json.bool? false) (← request.get "text" fun own => own.arr?.bind (·.mapM Json.nat?)))
+  let formats := [("LRE", Bidi.Format.lre), ("RLE", .rle), ("LRO", .lro), ("RLO", .rlo), ("LRI", .lri), ("RLI", .rli), ("FSI", .fsi)]
+  let span (own : Json) : Option (Bidi.Format × Nat × Nat) := do match ← own.arr? with
+    | [format, first, stop] => some (← formats.lookup (← format.str?), ← first.nat?, ← stop.nat?)
+    | _ => none
+  let spans ← match request.field? "spans" with
+    | none => .ok []
+    | some all => (all.arr?.bind (·.mapM span)).elim (.error "a span is [format, place, place]") .ok
+  return (← protocol type?, bidiSpans spans text)
+where
+  /-- The protocol of a request. -/
+  protocol (type? : String → Option BidiClass) : Except String Bidi.Protocol := do
+    let base ← match ← request.getD "direction" Json.str? "auto" with
+      | "left" => .ok (Bidi.Base.is .left)
+      | "right" => .ok (.is .right)
+      | "auto" => .ok (.auto)
+      | "auto, else right" => .ok (.auto .right)
+      | _ => .error "no such direction"
+    let typeOf (name : String) : Except String (Option BidiClass) := match (request.field? name).bind Json.str? with
+      | none => .ok none
+      | some own => (type? own).elim (.error s!"`{name}` is no type") (.ok ∘ some)
+    return { base, digits := ← typeOf "digits", before := ← typeOf "before", after := ← typeOf "after" }
+
 /-- The answer to a request. -/
 def respond (request : Json) : Except String (IO Json) := do
   let version ← request.get "version" Json.str?
@@ -351,6 +399,64 @@ def respond (request : Json) : Except String (IO Json) := do
   | "pair" =>
     let [c, d] ← request.get "text" numbersOf | .error "two characters"
     return pure (.obj [("pair", .str (shownPair (Segmentation.pair db c d)))])
+  | "bidi levels" =>
+    let (protocol, text) ← bidiText db request
+    let own := Bidi.levelsOf db protocol text
+    let places := (text.filter Bidi.Piece.isCharacter).zip (own.levels.zip own.bases)
+    let lengths ← match request.field? "lines" with
+      | some given => (given.arr?.bind fun all => all.mapM Json.nat?).elim (.error "`lines` are numbers") .ok
+      | none => .ok []
+    let levels := (Bidi.partsOf lengths places).flatMap fun line => Bidi.lineLevels (line.map fun (c, level, base) => (c.own.2, level, base))
+    return pure (.obj [("paragraphs", .arr (own.paragraphs.map fun (n : Nat) => .num n)), ("levels", .arr (levels.map fun level => level.elim .null fun (n : Nat) => .num n))])
+  | "bidi texts" =>
+    let texts ← (← request.get "texts" Json.arr?).mapM (bidiText db)
+    return pure (.obj [("texts", .arr (texts.map fun (protocol, text) =>
+      let own := Bidi.levelsOf db protocol text
+      let line := (text.filter Bidi.Piece.isCharacter).zip (own.levels.zip own.bases) |>.map fun (c, level, base) => (c.own.2, level, base)
+      .obj [("paragraphs", .arr (own.paragraphs.map fun (n : Nat) => .num n)), ("levels", .arr ((Bidi.lineLevels line).map fun level => level.elim .null fun (n : Nat) => .num n)),
+        ("order", .arr ((Bidi.orderOf line).map fun (n : Nat) => .num n))]))])
+  | "bidi matches" =>
+    let (_, text) ← bidiText db request
+    return pure (.obj [("matches", .arr ((Bidi.matchesFrom 0 (text.map (·.own.2))).map fun place => place.elim .null fun (n : Nat) => .num n))])
+  | "bidi runs" =>
+    let (protocol, text) ← bidiText db request
+    let text := text.map Bidi.Piece.own
+    let level := match protocol.base with
+      | .is direction => direction.level
+      | .auto default => Bidi.paragraphLevel (text.map (·.2)) default.level
+    let items := Bidi.itemsOf text (Bidi.explicitLevels level [] (.start level) (text.map (·.2)))
+    let side : Bidi.Direction → Json | .left => .str "L" | .right => .str "R"
+    -- In the order of their first characters, as the annex lists them.
+    let first (s : Bidi.Sequence) : Nat := (s.items.head?.map (·.place)).getD 0
+    return pure (.obj [("sequences", .arr (((Bidi.sequences level items).mergeSort fun a b => first a ≤ first b).map fun s => .obj [("places", .arr (s.items.map fun item => .num item.place)), ("level", .num s.level), ("start", side s.start), ("end", side s.stop)]))])
+  | "bidi display" =>
+    let (protocol, _) ← bidiText db request
+    let text ← request.get "text" numbersOf
+    let hasCapitals ← request.getD "capitals" Json.bool? false
+    let db' := db
+    let segments ← match request.field? "segments" with
+      | some given => (given.arr?.bind fun all => all.mapM Json.nat?).elim (.error "`segments` are numbers") .ok
+      | none => .ok []
+    let lengths ← match request.field? "lines" with
+      | some given => (given.arr?.bind fun all => all.mapM Json.nat?).elim (.error "`lines` are numbers") .ok
+      | none => .ok []
+    let mirrors := (((request.field? "mirrors").bind Json.str?).getD "").toList.map Char.toNat
+    let behind := ((request.field? "marks").bind Json.str?) == some "behind"
+    let shown (text : List Nat) (lengths : List Nat) : List (List Nat) :=
+      let line (own : List Bidi.Shown) : List Nat := own.map fun s =>
+        if s.isMirrored then (if let some i := mirrors.idxOf? s.point then mirrors.getD (if i % 2 = 0 then i + 1 else i - 1) s.point else Bidi.mirrored db' s.point) else s.point
+      (Bidi.linesOf db' protocol (bidiTypes db hasCapitals text) lengths behind mirrors.contains).map line
+    let lines := if segments.isEmpty then shown text lengths else [(Bidi.partsOf segments text).flatMap fun segment => (shown segment []).flatten]
+    return pure (.obj [("lines", .arr (lines.map fun line => .str (String.ofList (line.map Char.ofNat))))])
+  | "bidi forms" =>
+    let (protocol, text) ← bidiText db request
+    let forms := Bidi.joinedForms db ((text.filter Bidi.Piece.isCharacter).map (·.own.1)) (Bidi.levelsOf db protocol text).levels
+    return pure (.obj [("forms", .arr (forms.map fun
+      | none => .null
+      | some .isolated => .str "isolated"
+      | some .initial => .str "initial"
+      | some .medial => .str "medial"
+      | some .final => .str "final"))])
   | "css lines" =>
     let some lineBreak := [("auto", Segmentation.CssLineBreak.auto), ("loose", .loose), ("normal", .normal), ("strict", .strict), ("anywhere", .anywhere)].lookup (← request.getD "line-break" Json.str? "auto") | .error "no value of `line-break`"
     let some wordBreak := [("normal", Segmentation.CssWordBreak.normal), ("break-all", .breakAll), ("keep-all", .keepAll), ("manual", .manual), ("auto-phrase", .autoPhrase), ("break-word", .breakWord)].lookup (← request.getD "word-break" Json.str? "normal") | .error "no value of `word-break`"
