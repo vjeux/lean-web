@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>What the suite's server sends</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<script>
+const textOf = async (address, init) => { const response = await fetch(address, init); return [response.status, response.statusText, await response.text()].join(" "); };
+test(() => assert_equals("{{host}} {{ports[http][1]}} {{location[path]}}", "web-platform.test 8001 /own/requests.sub.html"), "a template");
+promise_test(async () => assert_equals(await textOf("/fetch/api/resources/top.txt"), "200 OK top"), "a file");
+promise_test(async () => assert_equals(await textOf("/fetch/api/resources/top.txt?pipe=status(201)|slice(1,null)"), "201 Created op"), "a pipe");
+promise_test(async () => assert_equals((await fetch("/dom/no-such-file")).status, 404), "a file that is not there");
+promise_test(async () => { await textOf("/fetch/api/resources/method.py"); }, "a program");
+promise_test((t) => promise_rejects_js(t, TypeError, fetch("http://nonexistent.web-platform.test:8000/")), "a host that nobody has");
+</script>

@@ -1,0 +1,11 @@
+pass
+pass comes before
+skip stops: unsupported: test_driver.minimize_window
+pass sees nothing of what the other did
+fail fails by itself: assert_equals: expected 7 but got 1
+skip stops when it cleans up: unsupported: test_driver.minimize_window
+skip stops in a step of a timer: unsupported: test_driver.minimize_window
+skip stops in a timer without a step: unsupported: test_driver.minimize_window
+skip has a listener that stops: unsupported: test_driver.minimize_window
+skip stops behind an await: unsupported: test_driver.minimize_window
+pass comes after it

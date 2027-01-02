@@ -13,6 +13,19 @@ use crate::runs::Mode;
 /// A run: a test and how it executes.
 pub type Key = (String, Mode);
 
+/// What stands between a run and a part of it that has an end of its own: a subtest of a page (spec 004 FR2).
+const PART: &str = " | ";
+
+/// A part of a run, as its key has it.
+pub fn part_of(test: &str, name: &str) -> String {
+    format!("{test}{PART}{name}")
+}
+
+/// The run that a part is of; nothing for a run itself.
+fn whole_of(path: &str) -> Option<&str> {
+    path.split_once(PART).map(|(test, _)| test)
+}
+
 /// A run as the output names it.
 pub fn show_key((test, mode): &Key) -> String {
     format!("{test}{}", show_modes(&[*mode]))
@@ -33,6 +46,7 @@ pub struct Expectations {
     runs: BTreeMap<Key, Cause>,
     /// Directories in which every run is skipped for one reason, each with how many runs it has: until
     /// something is implemented, thousands of tests need it. Whatever else runs do is listed test by test.
+    /// A run of which every part is skipped for one reason is such a directory of its parts.
     directories: BTreeMap<String, (usize, Cause)>,
 }
 
@@ -173,12 +187,16 @@ pub struct Comparison {
 
 /// Whether `test` is in `slice`.
 pub fn is_in(test: &str, slice: &str) -> bool {
-    test.strip_prefix(slice).is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+    let is_behind = |rest: &str| rest.is_empty() || rest.starts_with('/') || rest.starts_with(PART);
+    test.strip_prefix(slice).is_some_and(is_behind)
 }
 
-/// The directories a test is in, the innermost first.
+/// What a test is in, the innermost first: a part in its run, and that in its directories.
 fn around(path: &str) -> impl Iterator<Item = &str> {
-    std::iter::successors(path.rsplit_once('/'), |(directory, _)| directory.rsplit_once('/')).map(|(d, _)| d)
+    let whole = whole_of(path);
+    let test = whole.unwrap_or(path);
+    let directories = std::iter::successors(test.rsplit_once('/'), |(place, _)| place.rsplit_once('/'));
+    whole.into_iter().chain(directories.map(|(directory, _)| directory))
 }
 
 impl Expectations {
@@ -230,6 +248,14 @@ impl Expectations {
     }
 
     fn place(&mut self, place: &str, cause: &Cause) -> Result<()> {
+        // Anything can stand in the name of a part, so this is the first question.
+        if let Some(test) = whole_of(place) {
+            ensure!(!test.contains(char::is_whitespace), "a run with parts has no modes, and no spaces");
+            ensure!(!place[test.len() + PART.len()..].trim().is_empty(), "a part without a name");
+            let key = (place.to_string(), Mode::Only);
+            ensure!(self.runs.insert(key, cause.clone()).is_none(), "the run is there twice");
+            return Ok(());
+        }
         if let Some((directory, runs)) = place.split_once("/ (") {
             ensure!(cause.status == Status::Skip, "a run that is not skipped is listed by its test");
             let runs = runs.strip_suffix(" runs)").and_then(|runs| runs.parse().ok());
@@ -270,6 +296,12 @@ impl Expectations {
             }
             false => "",
         };
+        let of_parts = match self.runs.keys().any(|(test, _)| whole_of(test).is_some()) {
+            true => {
+                "#   <page> | <subtest>, or <page>/ (<all its subtests> runs) when every one of them is skipped for one reason\n"
+            }
+            false => "",
+        };
         let mut text = format!(
             "# {suite} with the version set `{set}`: the slices that run, and every run in them that does not\n\
              # pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.\n\
@@ -278,7 +310,8 @@ impl Expectations {
              # <status>: <why>\n\
              # <status> (<what explains it>): <why>\n\
              #   <test> [<modes>], or only the name of a case that has none\n\
-             #   <directory>/ (<all its runs> runs)\n#\n\
+             #   <directory>/ (<all its runs> runs)\n\
+             {of_parts}#\n\
              {of_a_release}\
              # What explains a run is a page of this repository, a requirement, or `after <version>` for a test\n\
              # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the\n\
@@ -320,6 +353,17 @@ impl Expectations {
         self.runs.iter()
     }
 
+    /// What is expected of a run with all its parts: of itself if that is listed, or else of one that is.
+    pub fn of_all(&self, key: &Key) -> Option<&Cause> {
+        let parts = || {
+            let first = (part_of(&key.0, ""), key.1);
+            let mut after =
+                self.runs.range(first..).take_while(|((test, _), _)| whole_of(test) == Some(&key.0));
+            after.next().map(|(_, cause)| cause)
+        };
+        self.of(key).or_else(|| self.directories.get(&key.0).map(|(_, cause)| cause)).or_else(parts)
+    }
+
     /// How many runs are listed with a status.
     pub fn count(&self, status: Status) -> usize {
         let runs = self.runs.values().filter(|cause| cause.status == status).count();
@@ -355,7 +399,7 @@ impl Expectations {
     }
 
     /// Compare what runs did, by what the file has to say about each, with what it says. `planned` is every
-    /// run of `slices`; the ones without a result were not asked for.
+    /// run of `slices`; the ones without a result were not asked for. What parts a run has is known when it has a result: `results` has them then.
     pub fn compare(
         &self,
         slices: &[String],
@@ -373,13 +417,24 @@ impl Expectations {
                 (_, Some(_)) => comparison.unexpected.push(key.clone()),
             }
         }
-        // A line outside of what runs at all is one that nobody looks at.
-        let was_run = |path: &str| slices.iter().any(|slice| is_in(path, slice)) || !self.runs(path);
-        let gone = self.runs.keys().filter(|key| was_run(&key.0) && !planned.contains(key));
+        // A line outside of what runs at all is one that nobody looks at, and one about the parts of a run that had not its turn says nothing now.
+        let is_left = |run: &str| {
+            let key = (run.to_string(), Mode::Only);
+            planned.contains(&key) && !results.contains_key(&key)
+        };
+        let was_run = |path: &str| {
+            (slices.iter().any(|slice| is_in(path, slice)) || !self.runs(path))
+                && !is_left(whole_of(path).unwrap_or(path))
+        };
+        let is_there = |key: &Key| planned.contains(key) || results.contains_key(key);
+        let gone = self.runs.keys().filter(|key| !is_there(key) && was_run(&key.0));
         comparison.gone.extend(gone.map(show_key));
         let mut has: BTreeMap<&str, usize> = BTreeMap::new();
         for directory in planned.iter().flat_map(|(test, _)| around(test)) {
             *has.entry(directory).or_default() += 1;
+        }
+        for run in results.keys().filter_map(|(test, _)| whole_of(test)) {
+            *has.entry(run).or_default() += 1;
         }
         for (name, (runs, _)) in self.directories.iter().filter(|(name, _)| was_run(name)) {
             let has = has.get(name.as_str()).copied().unwrap_or(0);
@@ -401,7 +456,17 @@ impl Expectations {
     ) -> Vec<Key> {
         let mut lost = Vec::new();
         let mut listed: Vec<(&Key, Cause)> = Vec::new();
-        for key in all {
+        // The parts of a run that had its turn, and what is known of those of the others.
+        let is_part = |key: &&Key| whole_of(&key.0).is_some();
+        let has_ended = |run: &str| results.contains_key(&(run.to_string(), Mode::Only));
+        let parts: BTreeSet<&Key> = results.keys().filter(is_part).collect();
+        let is_known = |run: &str| !has_ended(run) && all.contains(&(run.to_string(), Mode::Only));
+        let others = self.runs.iter().filter(|((test, _), _)| whole_of(test).is_some_and(is_known));
+        let others: Vec<(Key, Cause)> = others.map(|(key, cause)| (key.clone(), cause.clone())).collect();
+        let whole = self.directories.iter().filter(|(name, _)| is_known(name));
+        let whole: Vec<(String, (usize, Cause))> =
+            whole.map(|(name, entry)| (name.clone(), entry.clone())).collect();
+        for key in all.iter().chain(parts.iter().copied()) {
             let before = self.of(key);
             let now = match results.get(key) {
                 None => before.cloned(),
@@ -418,7 +483,9 @@ impl Expectations {
             };
             listed.extend(now.map(|cause| (key, cause)));
         }
-        (self.runs, self.directories) = compress(all, listed);
+        (self.runs, self.directories) = compress(all, &parts, listed);
+        self.runs.extend(others);
+        self.directories.extend(whole);
         for slice in slices {
             if !self.runs(slice) {
                 self.slices.retain(|known| !is_in(known, slice));
@@ -434,15 +501,18 @@ impl Expectations {
 #[allow(clippy::type_complexity)]
 fn compress(
     all: &BTreeSet<Key>,
+    parts: &BTreeSet<&Key>,
     listed: Vec<(&Key, Cause)>,
 ) -> (BTreeMap<Key, Cause>, BTreeMap<String, (usize, Cause)>) {
     let mut has: BTreeMap<&str, usize> = BTreeMap::new();
-    for directory in all.iter().flat_map(|(test, _)| around(test)) {
+    for directory in all.iter().chain(parts.iter().copied()).flat_map(|(test, _)| around(test)) {
         *has.entry(directory).or_default() += 1;
     }
+    // Parts are in their run only: how many there are is known where that has run, and a landing has some runs of a directory.
     let mut skipped: BTreeMap<(&str, &Cause), usize> = BTreeMap::new();
     for ((test, _), cause) in listed.iter().filter(|(_, cause)| cause.status == Status::Skip) {
-        around(test).for_each(|directory| *skipped.entry((directory, cause)).or_default() += 1);
+        let most = if whole_of(test).is_some() { 1 } else { usize::MAX };
+        around(test).take(most).for_each(|place| *skipped.entry((place, cause)).or_default() += 1);
     }
     // One test has at most two runs, and is not worth a directory.
     let whole = |directory: &str, cause: &Cause| {
@@ -465,6 +535,79 @@ fn compress(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// spec 004 FR2, FR5: a subtest is listed behind its run, whatever stands in its name, and a run whose subtests are all skipped for one reason once. What a file says of the subtests of a run
+    /// that had not its turn stays as it is, and is nothing that is gone.
+    #[test]
+    fn parts_are_listed_behind_their_run() {
+        let text = "run a\n\nfail: 1 is not 2\n  a/x.html?b=/c | f(a, \"b/ (3 runs)\") [strict] | 2\n\n\
+            skip: unsupported: Blob\n  a/x.html?b=/c | the other\n  a/y.html/ (3 runs)\n";
+        let read = Expectations::read(text).unwrap();
+        assert!(read.print("wpt", "latest").ends_with(text), "{}", read.print("wpt", "latest"));
+        assert!(read.print("wpt", "latest").contains("<page> | <subtest>"));
+        for line in ["  a/z.html | ", "  a z | b", "  a/y.html | one", "  a/x.html?b=/c | the other"] {
+            assert!(Expectations::read(&format!("{text}{line}\n")).is_err(), "`{line}` was accepted");
+        }
+        let run = |name: &str| key(name, Mode::Only);
+        let (x, y, z) = (run("a/x.html?b=/c"), run("a/y.html"), run("a/z.html"));
+        let word = |key: &Key| read.of_all(key).map(Cause::word);
+        assert_eq!([&x, &y, &z].map(word), [Some("fail".to_string()), Some("skip".to_string()), None]);
+        assert!(read.of(&x).is_none() && read.of(&y).is_none());
+        assert_eq!(read.of(&run("a/y.html | any")).map(Cause::word), Some("skip".to_string()));
+        assert!(
+            is_in("a/y.html | any", "a/y.html")
+                && is_in("a/y.html | any", "a")
+                && !is_in("a/y.html | any", "a/y")
+        );
+
+        let all = BTreeSet::from([x.clone(), y.clone(), z.clone()]);
+        let skipped = || cause(Status::Skip, "unsupported: Blob");
+        let of_x = [
+            (x.clone(), None),
+            (run("a/x.html?b=/c | f(a, \"b/ (3 runs)\") [strict] | 2"), cause(Status::Fail, "1 is not 2")),
+            (run("a/x.html?b=/c | the other"), skipped()),
+            (run("a/x.html?b=/c | good"), None),
+        ];
+        let of_y = ["1", "2", "3"].map(|name| (run(&format!("a/y.html | {name}")), skipped()));
+        let some: BTreeMap<Key, Option<Cause>> = of_x.iter().cloned().collect();
+        let whole: BTreeMap<Key, Option<Cause>> =
+            some.clone().into_iter().chain(of_y).chain([(y.clone(), None), (z.clone(), None)]).collect();
+        let slices = slices(&["a"]);
+        for now in [&some, &whole] {
+            assert_eq!(read.compare(&slices, &all, now), Comparison::default());
+            let mut updated = read.clone();
+            assert!(updated.update(&slices, &all, now).is_empty());
+            assert_eq!(updated, read);
+        }
+        let mut first = Expectations::default();
+        first.update(&slices, &all, &whole);
+        assert_eq!(first, read);
+
+        // One that passes, one more, one less, and one that is not there any more.
+        let mut now = whole.clone();
+        now.insert(run("a/y.html | 1"), None);
+        assert_eq!(read.compare(&slices, &all, &now).passing, [run("a/y.html | 1")]);
+        now = whole.clone();
+        now.insert(run("a/y.html | 4"), skipped());
+        assert_eq!(read.compare(&slices, &all, &now).gone, ["a/y.html/ with 3 runs, for it has 4"]);
+        now.insert(run("a/z.html | 4"), skipped());
+        assert_eq!(read.compare(&slices, &all, &now).unexpected, [run("a/z.html | 4")]);
+        now = whole;
+        now.remove(&run("a/x.html?b=/c | the other"));
+        assert_eq!(read.compare(&slices, &all, &now).gone, ["a/x.html?b=/c | the other"]);
+        first.update(&slices, &all, &now);
+        assert!(first.of(&run("a/x.html?b=/c | the other")).is_none());
+        // A directory is listed as one only when none of its runs has parts.
+        let mut pages = Expectations::default();
+        let of = |name: &str| (run(name), skipped());
+        let three: BTreeMap<_, _> = ["b/1.html", "b/2.html", "b/3.html"].map(of).into();
+        let in_b = three.keys().cloned().collect();
+        pages.update(&["b".to_string()], &in_b, &three);
+        assert_eq!(pages.directories.len(), 1);
+        let more = three.into_iter().chain([of("b/1.html | a")]).collect();
+        pages.update(&["b".to_string()], &in_b, &more);
+        assert_eq!((pages.directories.len(), pages.runs.len()), (0, 4));
+    }
 
     const TEXT: &str = "\
 run a

@@ -1,0 +1,7 @@
+pass
+pass a template
+pass a file
+pass a pipe
+pass a file that is not there
+skip a program: unsupported: WPT's server: the program /fetch/api/resources/method.py
+pass a host that nobody has

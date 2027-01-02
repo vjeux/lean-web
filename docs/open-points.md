@@ -387,6 +387,13 @@ What HTML leaves open about structured clones (§2.7.3), and what holds here, th
 | §2.7.3, step 17.5, the [[Stack]] of an error | “an implementation-defined string that represents _value_.[[Stack]]” | A clone has the stack of its original in all three, by the `stack` that each engine has | The empty String: ECMA-262's errors have no [[Stack]], and no program can read it |
 | §2.7.3, step 17.7, what else is kept of an error | “User agents should attach a serialized representation of any interesting accompanying data which are not yet specified” | Chromium and Firefox keep `cause`, and WebKit a String for it; Firefox also `errors` of an `AggregateError`. Nobody keeps another property ([disagreements.md](disagreements.md)) | An own data property `cause`, cloned like any other value, as web-platform-tests asserts |
 
+What HTML leaves open about a page that says nothing of its encoding (§13.2.3.2), and what holds here, the same everywhere.
+
+| Section | What it leaves open | What browsers do | Here |
+|---|---|---|---|
+| §13.2.3.2, step 8, an encoding that is found out from the bytes | “The user agent may attempt to autodetect the character encoding” | Not asked | Nobody does |
+| §13.2.3.2, step 9, the default encoding | “an implementation-defined or user-specified default character encoding” | Not asked; the text suggests windows-1252 for most languages | windows-1252 |
+
 What HTML leaves open about the canvas (§4.12.5), and what holds here, the same everywhere (spec 065). What Chromium 159.0.8154.112 and Firefox 162.0.2 do was seen with programs on Dec 30 2026, both without a graphics card, on a display with one device pixel for each CSS pixel and on one with two.
 
 | Section | What it leaves open | What browsers do | Here |

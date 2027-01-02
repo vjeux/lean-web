@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>What a harness says of a subtest</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<script>
+test(() => assert_equals(1 + 1, 2), "passes");
+test(() => assert_equals(1 + 1, 3), "fails");
+test(() => { null.x; }, "throws");
+test(() => { throw "a string"; }, "throws no object");
+test(() => assert_implements_optional(false, "nobody has it"), "asks for what is optional");
+async_test((t) => { setTimeout(t.step_func_done(() => assert_true(true)), 100); }, "waits for a timer");
+async_test((t) => {}, "never ends");
+promise_test(async () => { await null; assert_equals("é".length, 1); }, "awaits");
+promise_test(() => Promise.reject(new TypeError("no")), "is rejected");
+test((t) => { t.add_cleanup(() => { document.title = "cleaned"; }); }, "cleans up");
+test(() => assert_equals(document.title, "cleaned"), "comes after it");
+test(() => {}, "two\nlines");
+test(() => {}, "\uD834 and \uD834\uDF06");
+// The functions of the host are gone.
+test(() => assert_equals(Object.getOwnPropertyNames(globalThis).filter((name) => name.startsWith("wpt")).length, 0), "sees no host");
+</script>

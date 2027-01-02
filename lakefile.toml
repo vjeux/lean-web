@@ -360,6 +360,12 @@ name = "lean-web-page"
 srcDir = "lean"
 root = "Run.PageMain"
 
+# Pages of web-platform-tests, each subtest by itself (spec 004 FR2).
+[[lean_exe]]
+name = "lean-web-wpt"
+srcDir = "lean"
+root = "Run.HarnessMain"
+
 # Which operations of the web's texts run, asked by scripts, and where one stops (spec 020 FR1).
 [[lean_exe]]
 name = "lean-web-operations"

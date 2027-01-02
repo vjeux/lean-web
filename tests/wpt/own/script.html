@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>A script of the page that stops</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<script src="/resources/testdriver.js"></script>
+<script src="/resources/testdriver-vendor.js"></script>
+<script>
+test(() => {}, "comes before the script");
+test_driver_internal.minimize_window();
+var defined = true;
+</script>
+<script>
+test(() => {}, "needs nothing of it");
+test(() => assert_true(defined), "needs what it would have defined");
+</script>

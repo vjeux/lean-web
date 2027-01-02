@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>An answer that the model of the server has not</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<script>
+// The page has nothing else to do then, and the parser waits in a spin of the event loop for what delays the `load` event.
+promise_test(async () => { await fetch("/fetch/api/resources/method.py"); }, "asks for one");
+async_test((t) => { addEventListener("load", t.step_func_done(() => {})); }, "the page is loaded all the same");
+</script>
+<script src="/fetch/api/resources/script-with-header.py"></script>
+<script>
+test(() => {}, "comes after a script that is none");
+</script>

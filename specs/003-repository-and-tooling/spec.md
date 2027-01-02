@@ -85,6 +85,7 @@ lean-web/
     node-tests/                  programs in our Node and in the pinned one (spec 004 FR3)
     idl-tests/                   what the web's interfaces are to a script, beside three browsers (spec 020 FR2)
     operations-tests/            what the web's texts about drawings give, beside three browsers (spec 023 FR14)
+    wpt-tests/                   web-platform-tests in the pages of the semantics, a verdict for each subtest (spec 004 FR2)
     css-tests/                   what the steps of CSS's texts give, beside three browsers (spec 022 FR5)
     webgpu-tests/                WebGPU's conformance suite on our page, and programs of its calls beside two
                                  browsers (spec 026 FR17)

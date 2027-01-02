@@ -132,6 +132,7 @@ pub fn ended(run: &Run, outcome: &Outcome) -> Ended {
         steps: if let Outcome::Answer(answer) = outcome { Some(answer.steps) } else { None },
         is_cut_short: outcome.is_cut_short()
             || matches!(outcome, Outcome::Answer(answer) if answer.completion == Completion::OutOfSteps),
+        parts: Vec::new(),
     }
 }
 

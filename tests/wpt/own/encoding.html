@@ -1,0 +1,8 @@
+<!doctype html>
+<title>A page without a word about its encoding</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<script>
+test(() => assert_equals(document.characterSet, "windows-1252"), "the encoding");
+test(() => assert_equals("é", "\u00C3\u00A9"), "each byte is a character");
+</script>

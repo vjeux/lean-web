@@ -1,0 +1,4 @@
+skip: unsupported: test_driver.minimize_window
+pass comes before the script
+pass needs nothing of it
+skip needs what it would have defined: unsupported: test_driver.minimize_window

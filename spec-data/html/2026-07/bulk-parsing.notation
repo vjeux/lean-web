@@ -15,7 +15,7 @@ clause encoding-sniffing-algorithm: User agents must use the following algorithm
 
 clause prescan-a-byte-stream-to-determine-its-encoding: When an algorithm requires a user agent to prescan a byte stream to determine its encoding, given some defined _endCondition_, then it must run the following steps. If at any point during these steps (including during instances of the get an attribute algorithm invoked by this one) the user agent either runs out of bytes (meaning the _position_ pointer created in the first step below goes beyond the end of the byte stream obtained so far) or reaches its _endCondition_, then abort the prescan a byte stream to determine its encoding algorithm and return the result get an XML encoding applied to the same bytes that the prescan a byte stream to determine its encoding algorithm was applied to. Otherwise, these steps will return a character encoding.
 
-  operation PrescanAByteStreamToDetermineItsEncoding(stream, endCondition)
+  operation PrescanAByteStreamToDetermineItsEncoding(stream, endCondition): normal | throw
     let position = PointerToAByte(stream)
     in parts
       if DoesItPointTo(position, « 0x3C, 0x0, 0x3F, 0x0, 0x78, 0x0 ») is true then

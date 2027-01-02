@@ -78,6 +78,8 @@ def «PrescanAByteStreamToDetermineItsEncoding» : Alg :=
   { id := n%"PrescanAByteStreamToDetermineItsEncoding",
     clause := n%"prescan-a-byte-stream-to-determine-its-encoding",
     params := [{ name := n%"stream" }, { name := n%"endCondition" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
     quantities := true,
     body := .steps
       [

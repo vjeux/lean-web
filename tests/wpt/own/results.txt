@@ -1,0 +1,15 @@
+fail: the harness: it waits for something that does not come
+pass passes
+fail fails: assert_equals: expected 3 but got 2
+fail throws: TypeError
+fail throws no object: a string
+skip asks for what is optional: optional: nobody has it
+pass waits for a timer
+fail never ends: it waits for something that does not come
+pass awaits
+fail is rejected: promise_test: Unhandled rejection with value: object "TypeError: no"
+pass cleans up
+pass comes after it
+pass two\nlines
+pass U+d834 and 𝌆
+pass sees no host

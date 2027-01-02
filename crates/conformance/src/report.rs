@@ -56,7 +56,8 @@ pub fn report(
     let header: Vec<&str> = Status::ALL.iter().map(|s| s.name()).collect();
     writeln!(out, "| slice | runs | {} |", header.join(" | "))?;
     writeln!(out, "|---|{}", "---|".repeat(1 + Status::ALL.len()))?;
-    let all: Vec<(&str, Status)> = (runs.iter().map(|run| (run.test.as_str(), run.status)))
+    let all: Vec<(&str, Status)> = (runs.iter())
+        .flat_map(|run| run.statuses().map(|status| (run.test.as_str(), status)))
         .chain(left.iter().map(|((test, _), cause)| (test.as_str(), cause.status)))
         .collect();
     let mut row = |name: &str, is_there: &dyn Fn(&str) -> bool| {

@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::budget::Occasion;
 use crate::expectations::{Cause, Expectations, Key, With, is_in, show_key};
 use crate::judge::{Status, Verdict};
-use crate::log::{Going, Log, Logged, Ran};
+use crate::log::{Going, Log, Logged, Part, Ran};
 use crate::long_runs::{LongRun, LongRuns};
 use crate::runner::{Limits, Program, Room, Seated, Worker};
 use crate::runs::Mode;
@@ -73,10 +73,25 @@ pub struct Plan<R> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Ended {
     pub verdict: Verdict,
+    /// What came of its parts, when it has some: the subtests of a page (spec 004 FR2).
+    pub parts: Vec<Part>,
     /// The steps it took, when it answered.
     pub steps: Option<u64>,
     /// A limit ended it: with more of everything, it might say something else.
     pub is_cut_short: bool,
+}
+
+impl Ended {
+    /// What is said of the run with all its parts: what it says itself when it did not end well, and else what the first part says that did not.
+    pub fn whole(self) -> Verdict {
+        let part = self.parts.iter().find(|part| part.status != Status::Pass);
+        match part {
+            Some(part) if self.verdict.status == Status::Pass => {
+                Verdict { status: part.status, why: format!("{}: {}", part.name, part.why) }
+            }
+            _ => self.verdict,
+        }
+    }
 }
 
 pub struct Options {
@@ -185,7 +200,8 @@ pub fn expected<S: Runs>(suite: &S, expectations: &Path, set: &str) -> Result<Su
     let Plan { runs, skipped } = suite.plan(&expected.slices.iter().cloned().collect::<Vec<_>>())?;
     let skipped: Vec<(Key, Cause)> =
         skipped.into_iter().map(|(test, cause)| ((test, Mode::Only), cause)).collect();
-    let listed = runs.iter().filter_map(|(key, _)| Some((key, expected.of(key)?)));
+    // One with parts that do not all pass is none that passes: how many parts it has nobody knows who does not run it.
+    let listed = runs.iter().filter_map(|(key, _)| Some((key, expected.of_all(key)?)));
     let listed = listed.filter(|(_, cause)| cause.status != Status::Pass);
     let all = listed.chain(skipped.iter().map(|(key, cause)| (key, cause)));
     let all: Vec<(&Key, &Cause)> = all.collect();
@@ -204,7 +220,7 @@ pub(crate) fn expected_to_pass<S: Runs>(suite: &S, options: &Options) -> Result<
     let expected = Expectations::read(&text).with_context(|| format!("reading {}", file.display()))?;
     let Plan { mut runs, .. } = suite.plan(&slices(suite, options, &expected)?)?;
     let is_passing = |cause: &Cause| cause.status == Status::Pass && cause.with == With::Cycle;
-    runs.retain(|(key, _)| expected.of(key).is_none_or(is_passing));
+    runs.retain(|(key, _)| expected.of_all(key).is_none_or(is_passing));
     Ok(runs)
 }
 
@@ -240,7 +256,7 @@ pub fn whole<S: Runs>(suite: &S, expectations: &Path, set: &str) -> Result<Whole
     let mut others: BTreeMap<(String, Cause), usize> = BTreeMap::new();
     let place = |test: &str| test.split('/').take(DEPTH).collect::<Vec<_>>().join("/");
     for (key, _) in &runs {
-        let cause = match expected.of(key) {
+        let cause = match expected.of_all(key) {
             _ if !expected.runs(&key.0) => Some(Cause::left_out(NOT_ASKED, None)),
             Some(cause) if cause.status != Status::Pass => Some(cause.clone()),
             _ => None,
@@ -336,8 +352,13 @@ pub fn drive<S: Runs>(suite: &S, options: &Options) -> Result<Summary> {
         options.log.display()
     );
     let named = options.named(&log);
-    let now: BTreeMap<Key, Option<Cause>> =
+    let mut now: BTreeMap<Key, Option<Cause>> =
         results.iter().map(|(key, run)| (key.clone(), options.cause(run, &named))).collect();
+    for (key, part) in results.values().flat_map(|run| run.parts()) {
+        ensure!(key.1 == Mode::Only, "{}: a run with modes has no parts", key.0);
+        let cause = Cause::of(&part.verdict(), None, options.landing_steps);
+        ensure!(now.insert(key.clone(), cause).is_none(), "`{}` is there twice", key.0);
+    }
 
     println!(
         "{} with the version set `{}` ({}): {} runs {}",
@@ -351,7 +372,8 @@ pub fn drive<S: Runs>(suite: &S, options: &Options) -> Result<Summary> {
         }
     );
     for slice in &slices {
-        let of_slice = results.iter().filter(|(key, _)| is_in(&key.0, slice)).map(|(_, run)| run.status);
+        let of_slice = results.iter().filter(|(key, _)| is_in(&key.0, slice));
+        let of_slice = of_slice.flat_map(|(_, run)| run.statuses());
         let left_out = skipped.iter().filter(|(test, _)| is_in(test, slice)).count();
         println!(
             "  {slice}: {}{}",
@@ -391,7 +413,7 @@ pub fn drive<S: Runs>(suite: &S, options: &Options) -> Result<Summary> {
     let summary = Summary {
         unexpected: comparison.unexpected.len(),
         stale: comparison.passing.len() + comparison.gone.len(),
-        counts: count(results.values().map(|run| run.status)),
+        counts: count(results.values().flat_map(|run| run.statuses())),
         reasons: reasons(comparison.unexpected.iter().filter_map(|key| Some((key, listed(key)?)))),
     };
     if options.update {
@@ -416,8 +438,8 @@ pub fn drive<S: Runs>(suite: &S, options: &Options) -> Result<Summary> {
         Some(cause) => format!("{} {}: {}", cause.word(), show_key(key), cause.why),
         None => format!("pass {}", show_key(key)),
     };
-    if results.len() <= FEW {
-        list("results", results.keys().map(result));
+    if now.len() <= FEW {
+        list("results", now.keys().map(result));
     } else {
         let all = now.iter().filter_map(|(key, cause)| Some((key, cause.as_ref()?)));
         for Reason { cause, runs, .. } in reasons(all).iter().filter(|reason| reason.runs > 1).take(FEW) {
@@ -812,7 +834,7 @@ fn execute<S: Runs>(
         let started_run = Instant::now();
         let ended = suite.run(worker, run, &limits);
         worker.sit(None);
-        let Ended { verdict, steps, is_cut_short } = ended?;
+        let Ended { verdict, steps, is_cut_short, parts } = ended?;
         let took = worker.took();
         if took.gave_way {
             let had = took.megabytes.unwrap_or(expected);
@@ -831,6 +853,7 @@ fn execute<S: Runs>(
             steps,
             seconds: (time.as_secs_f64() * 1000.0).round() / 1000.0,
             megabytes: took.megabytes,
+            parts,
         };
         if let (Some(shares), Some(had)) =
             (&mut queue.lock().expect("no thread panicked").shares, logged.megabytes)
@@ -1438,6 +1461,7 @@ mod tests {
                 steps: None,
                 seconds: seconds(i),
                 megabytes: Some(megabytes),
+                parts: Vec::new(),
             };
             let ran = Ran { slices: vec!["a".into()], origin: "before".into(), steps: 1, left: 0 };
             Log { ran, runs: names.iter().enumerate().map(of).collect() }.write(&demo.options.log).unwrap();

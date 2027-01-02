@@ -29,6 +29,7 @@ use crate::drive::{Ended, Options, Plan, Runs, Summary, drive, expected, whole};
 use crate::expectations::Key;
 use crate::expectations::{Cause, is_in};
 use crate::judge::{Status, Verdict, without_answer};
+use crate::log::Part;
 use crate::mutations;
 use crate::runner::{Limits, Outcome, Program, Worker, excerpt};
 use crate::runs::Mode;
@@ -55,7 +56,8 @@ pub trait Suite: Sync {
     fn judge(&self, case: &Case, answer: &Value) -> Verdict;
 
     /// A case as it goes: what it asks the program, and what is said of the answers. A case asks once, but for a suite that says otherwise
-    /// here: one whose questions depend on the answers before. All of a case are asked of one program.
+    /// here: one whose questions depend on the answers before. All of a case are asked of one program. What comes of a part of the case by itself, such as a
+    /// subtest of a page, goes to `Asked::part`, and the result of this is then that of the case without its parts.
     fn converse(&self, case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
         let case = self.ready(case).with_context(|| format!("making the request of {}", case.id))?;
         let answer = program.ask(&case.request)?;
@@ -77,6 +79,12 @@ pub trait Suite: Sync {
     /// What is in the inputs and is no case, each with why (spec 002 FR13): `Cause::left_out`.
     fn left_out(&self, _inputs: &Inputs) -> Result<Vec<(String, Cause)>> {
         Ok(Vec::new())
+    }
+
+    /// Why a case is not run as long as no slice of the expectations has it, for a suite that runs one part after the other. Whoever names such a case or its
+    /// directory on the command line runs it, and with `--update` it is a slice from then on.
+    fn later(&self, _: &Case) -> Option<Cause> {
+        None
     }
 }
 
@@ -114,6 +122,7 @@ pub fn some_of_each<'a>(cases: Vec<&'a Case>, most: usize, kind: impl Fn(&Case) 
 pub struct Asked<'a> {
     worker: &'a mut Worker,
     ended: Option<Ended>,
+    parts: Vec<Part>,
 }
 
 /// Why a suite says nothing of a case: the case is over, for there was no answer; or it could not be asked at all, and there is no result.
@@ -141,8 +150,13 @@ impl Asked<'_> {
             },
             other => without_answer(&other),
         };
-        self.ended = Some(Ended { verdict, steps: None, is_cut_short });
+        self.ended = Some(Ended { verdict, steps: None, is_cut_short, parts: Vec::new() });
         Err(Over(None))
+    }
+
+    /// What came of a part of the case. No other part has its name, and there is no line feed in it.
+    pub fn part(&mut self, name: impl Into<String>, verdict: Verdict) {
+        self.parts.push(Part { name: name.into(), status: verdict.status, why: verdict.why });
     }
 }
 
@@ -246,9 +260,11 @@ impl Runs for Loaded<'_> {
             ensure!(self.has(slice), "{} has no case in `{slice}`", self.name());
         }
         let cases = self.cases.iter().enumerate().filter(|(_, case)| is_asked(&case.id));
+        let others = self.cases.iter().filter(|case| !is_asked(&case.id));
+        let later = others.filter_map(|case| Some((case.id.clone(), self.suite.later(case)?)));
         Ok(Plan {
             runs: cases.map(|(i, case)| ((case.id.clone(), Mode::Only), i)).collect(),
-            skipped: self.left_out.iter().cloned().collect(),
+            skipped: self.left_out.iter().cloned().chain(later).collect(),
         })
     }
 
@@ -262,8 +278,8 @@ impl Runs for Loaded<'_> {
     }
 
     fn outside(&self, slices: &[String]) -> Result<Vec<String>> {
-        let ids = self.cases.iter().map(|case| &case.id);
-        Ok(ids.filter(|id| !slices.iter().any(|slice| is_in(id, slice))).cloned().collect())
+        let others = self.cases.iter().filter(|case| !slices.iter().any(|slice| is_in(&case.id, slice)));
+        Ok(others.filter(|case| self.suite.later(case).is_none()).map(|case| case.id.clone()).collect())
     }
 
     fn of_a_landing(&self, planned: &[(Key, usize)]) -> BTreeSet<Key> {
@@ -277,11 +293,16 @@ impl Runs for Loaded<'_> {
 
     fn run(&self, worker: &mut Worker, run: &usize, _: &Limits) -> Result<Ended> {
         let case = &self.cases[*run];
-        let mut program = Asked { worker, ended: None };
+        let mut program = Asked { worker, ended: None, parts: Vec::new() };
         let said = self.suite.converse(case, &mut program);
+        let parts = program.parts;
+        if let Some(part) = parts.iter().find(|part| part.name.trim().is_empty() || part.name.contains('\n'))
+        {
+            bail!("{}: `{}` is no name for a part: some text on one line", case.id, part.name);
+        }
         match (program.ended, said) {
-            (Some(ended), _) => Ok(ended),
-            (None, Ok(verdict)) => Ok(Ended { verdict, steps: None, is_cut_short: false }),
+            (Some(ended), _) => Ok(Ended { parts, ..ended }),
+            (None, Ok(verdict)) => Ok(Ended { verdict, steps: None, is_cut_short: false, parts }),
             (None, Err(Over(Some(why)))) => Err(why),
             (None, Err(Over(None))) => bail!("{} is over, and nothing ended it", case.id),
         }
@@ -686,6 +707,120 @@ done
         assert_eq!(crate::show_counts(&summary.counts), "5 runs: 1 pass, 1 fail, 2 crash, 1 skip");
         let said: Vec<&str> = summary.reasons.iter().map(|reason| reason.cause.why.as_str()).collect();
         assert!(said.contains(&"other numbers") && said.contains(&"unsupported: curves"), "{said:?}");
+    }
+
+    /// spec 004 FR2, FR4, FR5: each part of a case has a status and a line of its own, and counts for itself. The case is listed beside its parts when it did not end well itself. What its
+    /// expectations say of it, when nobody runs it, is what they say of a part that does not pass.
+    #[test]
+    fn a_case_can_have_parts() {
+        struct Pages;
+        impl Suite for Pages {
+            fn name(&self) -> &str {
+                "demo"
+            }
+
+            fn cases(&self, _: &Inputs) -> Result<Vec<Case>> {
+                let case = |id: &&str| Case { id: id.to_string(), request: json!(id), expected: Value::Null };
+                Ok(["a/mixed", "a/good", "a/todo", "a/dead", "a/late"].iter().map(case).collect())
+            }
+
+            fn judge(&self, _: &Case, _: &Value) -> Verdict {
+                Verdict::fail("nobody asks for this")
+            }
+
+            fn converse(&self, case: &Case, program: &mut Asked<'_>) -> Result<Verdict, Over> {
+                let skip = || Verdict { status: Status::Skip, why: "unsupported: x".to_string() };
+                match case.id.as_str() {
+                    "a/mixed" => {
+                        program.part("first | of two", Verdict::pass());
+                        program.part("second", Verdict::fail("1 is not 2"));
+                    }
+                    "a/todo" => (0..3).for_each(|i| program.part(format!("{i}"), skip())),
+                    "a/late" => {
+                        program.part("one", Verdict::pass());
+                        return Ok(Verdict { status: Status::Timeout, why: "the harness".to_string() });
+                    }
+                    "a/dead" => {
+                        program.part("one", Verdict::pass());
+                        program.ask(&json!({ "ask": "dead" }))?;
+                    }
+                    _ => {}
+                }
+                Ok(Verdict::pass())
+            }
+        }
+        let place = Place::new("parts");
+        let first = place.run(&Pages, &["--update"]).unwrap();
+        let counts = "10 runs: 4 pass, 1 fail, 1 crash, 1 timeout, 3 skip";
+        assert_eq!(crate::show_counts(&first.counts), counts);
+        let written = std::fs::read_to_string(place.0.join("expectations/latest.txt")).unwrap();
+        let listed = "run a\n\nfail: 1 is not 2\n  a/mixed | second\n\n\
+            crash: the runner ended (exit status: 3): it fell\n  a/dead\n\n\
+            timeout: the harness\n  a/late\n\nskip: unsupported: x\n  a/todo/ (3 runs)\n";
+        assert!(written.ends_with(listed), "{written}");
+        // The one that is cut short is left to a release, and what the file says of its parts stays.
+        let again = place.run(&Pages, &[]).unwrap();
+        assert_eq!((again.unexpected, again.stale), (0, 0));
+        assert_eq!(crate::show_counts(&again.counts), "8 runs: 3 pass, 1 fail, 1 crash, 3 skip");
+        let known = expected(&loaded(&Pages), &place.0.join("expectations"), "latest").unwrap();
+        assert_eq!(crate::show_counts(&known.counts), "5 runs: 1 pass, 1 fail, 1 crash, 1 timeout, 1 skip");
+        // A part that goes wrong and is not listed, and one that is listed and passes.
+        let file = place.0.join("expectations/latest.txt");
+        std::fs::write(&file, written.replace("  a/mixed | second", "  a/mixed | first | of two")).unwrap();
+        let wrong = place.run(&Pages, &["a/mixed"]).unwrap();
+        assert_eq!((wrong.unexpected, wrong.stale, &*wrong.reasons[0].test), (1, 1, "a/mixed | second"));
+    }
+
+    /// spec 004 FR1, FR2, FR5: a suite can have parts that nobody has run yet. They are told with their reason, and a part that is named runs, and is a slice when its expectations are written.
+    #[test]
+    fn parts_of_a_suite_can_wait() {
+        struct Parts;
+        impl Suite for Parts {
+            fn name(&self) -> &str {
+                "demo"
+            }
+
+            fn cases(&self, inputs: &Inputs) -> Result<Vec<Case>> {
+                CASES.cases(inputs)
+            }
+
+            fn judge(&self, case: &Case, answer: &Value) -> Verdict {
+                CASES.judge(case, answer)
+            }
+
+            fn later(&self, case: &Case) -> Option<Cause> {
+                is_in(&case.id, "b").then(|| Cause::left_out("nobody has run it yet", None))
+            }
+        }
+        let place = Place::new("later");
+        std::fs::create_dir_all(place.0.join("expectations")).unwrap();
+        let file = place.0.join("expectations/latest.txt");
+        std::fs::write(&file, "run a\n\nfail: another number\n  a/wrong\n").unwrap();
+        // Nothing of `b` runs, and nobody says that it is missing.
+        let all = place.run(&Parts, &[]).unwrap();
+        assert_eq!((crate::show_counts(&all.counts).as_str(), all.unexpected), ("3 runs: 2 pass, 1 fail", 0));
+        let whole = |slices: &[&str]| {
+            let slices: Vec<String> = slices.iter().map(|slice| slice.to_string()).collect();
+            let inputs = Inputs {
+                directories: [("vectors".into(), vec!["/in/vectors".into()])].into(),
+                own: PathBuf::new(),
+            };
+            let suite = Loaded::load(&Parts, "demo".into(), &inputs).unwrap();
+            let plan = suite.plan(&slices).unwrap();
+            (plan.runs.len(), plan.skipped.len(), suite.outside(&slices).unwrap())
+        };
+        assert_eq!(whole(&["a"]), (3, 3, vec![]));
+        assert_eq!(whole(&["b"]), (3, 0, vec!["a/good/1".into(), "a/good/2".into(), "a/wrong".into()]));
+        assert_eq!(whole(&["a", "b/big"]), (4, 2, vec![]));
+        assert_eq!(crate::show_counts(&place.run(&Parts, &["b/todo"]).unwrap().counts), "1 run: 1 skip");
+        place.run(&Parts, &["b", "--update"]).unwrap();
+        let written = std::fs::read_to_string(&file).unwrap();
+        assert!(written.contains("run a\nrun b\n") && written.contains("  b/dead\n"), "{written}");
+    }
+
+    /// A suite without inputs.
+    fn loaded(suite: &dyn Suite) -> Loaded<'_> {
+        Loaded::load(suite, suite.name().to_string(), &Inputs::default()).unwrap()
     }
 
     /// spec 060 FR3, spec 003 FR12: a suite can have cases for each version that the set has: its own, and that of its profiles.

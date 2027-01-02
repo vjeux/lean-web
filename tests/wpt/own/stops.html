@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset=utf-8>
+<title>A step that nobody has written yet</title>
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<script src="/resources/testdriver.js"></script>
+<script src="/resources/testdriver-vendor.js"></script>
+<div id=target></div>
+<script>
+// What a page asks of whoever runs it stops what asks, by its name, as a step of a text does that nobody has written.
+const stops = () => test_driver_internal.minimize_window();
+let before = 0;
+test(() => { before = 1; }, "comes before");
+test(() => { before = 2; stops(); before = 3; }, "stops");
+test(() => assert_equals(before, 1), "sees nothing of what the other did");
+test(() => assert_equals(before, 7), "fails by itself");
+test((t) => { t.add_cleanup(() => { stops(); }); }, "stops when it cleans up");
+async_test((t) => { setTimeout(t.step_func(() => { stops(); }), 10); }, "stops in a step of a timer");
+async_test((t) => { setTimeout(() => { stops(); }, 20); }, "stops in a timer without a step");
+async_test((t) => { target.addEventListener("a", () => { stops(); }); target.dispatchEvent(new Event("a")); t.done(); }, "has a listener that stops");
+promise_test(async () => { await null; stops(); }, "stops behind an await");
+promise_test(async () => { await new Promise((resolve) => { setTimeout(resolve, 30); }); assert_true(true); }, "comes after it");
+</script>

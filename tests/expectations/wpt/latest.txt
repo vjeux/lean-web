@@ -1,0 +1,1501 @@
+# wpt with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance wpt --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#   <page> | <subtest>, or <page>/ (<all its subtests> runs) when every one of them is skipped for one reason
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run css/cssom
+run fetch/api
+run own
+
+fail: ReferenceError
+  css/cssom/mediaquery-sort-dedup.html | Media queries are not deduplicated
+  css/cssom/mediaquery-sort-dedup.html | Media queries are not sorted lexicographically
+  fetch/api/basic/mediasource.window.html | Cannot fetch blob: URL from a MediaSource
+  fetch/api/basic/request-upload.any.html | Fetch with POST with Blob body
+  fetch/api/basic/request-upload.any.html | Fetch with POST with Blob body with mime type
+  fetch/api/basic/request-upload.any.html | Fetch with POST with ReadableStream containing Blob
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %00
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %01
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %02
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %03
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %04
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %05
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %06
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %07
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %08
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %09
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %0A
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %0D
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %0E
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %0F
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %10
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %11
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %12
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %13
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %14
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %15
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %16
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %17
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %18
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %19
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %1A
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %1B
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %1C
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %1D
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %1E
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %1F
+  fetch/api/headers/header-values-normalize.any.html | XMLHttpRequest with value %20
+  fetch/api/request/request-init-contenttype.any.html | Can override Content-Type for Request with Blob body (empty type)
+  fetch/api/request/request-init-contenttype.any.html | Can override Content-Type for Request with Blob body (no type set)
+  fetch/api/request/request-init-contenttype.any.html | Can override Content-Type for Request with Blob body (set type)
+  fetch/api/request/request-init-contenttype.any.html | Can override Content-Type for Request with FormData body
+  fetch/api/request/request-init-contenttype.any.html | Default Content-Type for Request with Blob body (empty type)
+  fetch/api/request/request-init-contenttype.any.html | Default Content-Type for Request with Blob body (no type set)
+  fetch/api/request/request-init-contenttype.any.html | Default Content-Type for Request with Blob body (set type)
+  fetch/api/request/request-init-stream.any.html | It is OK to omit .duplex when the body is a Blob.
+  fetch/api/request/request-init-stream.any.html | It is OK to set .duplex = 'half' when the body is a Blob.
+  fetch/api/request/request-init-stream.any.html | It is error to set .duplex = 'full' when the body is a Blob.
+  fetch/api/response/response-cancel-stream.any.html | Cancelling a closed blob Response stream
+  fetch/api/response/response-cancel-stream.any.html | Cancelling a loading blob Response stream
+  fetch/api/response/response-cancel-stream.any.html | Cancelling a starting blob Response stream
+  fetch/api/response/response-consume-stream.any.html | Read empty blob response's body as readableStream
+  fetch/api/response/response-init-contenttype.any.html | Can override Content-Type for Response with Blob body (empty type)
+  fetch/api/response/response-init-contenttype.any.html | Can override Content-Type for Response with Blob body (no type set)
+  fetch/api/response/response-init-contenttype.any.html | Can override Content-Type for Response with Blob body (set type)
+  fetch/api/response/response-init-contenttype.any.html | Can override Content-Type for Response with FormData body
+  fetch/api/response/response-init-contenttype.any.html | Default Content-Type for Response with Blob body (empty type)
+  fetch/api/response/response-init-contenttype.any.html | Default Content-Type for Response with Blob body (no type set)
+  fetch/api/response/response-init-contenttype.any.html | Default Content-Type for Response with Blob body (set type)
+
+fail: TypeError
+  css/cssom/CSS-supports.html | CSS.supports and implementation: keyword
+  css/cssom/CSS-supports.html | CSS.supports and implementation: min function
+  css/cssom/CSS-supports.html | CSS.supports and shorthand / longhand
+  css/cssom/CSS-supports.html | CSS.supports invalid value semi
+  css/cssom/CSS-supports.html | CSS.supports(conditionText) with logical operators
+  css/cssom/CSS-supports.html | CSS.supports(conditionText) with parentheses
+  css/cssom/CSS-supports.html | CSS.supports(conditionText) without parentheses
+  css/cssom/CSS-supports.html | CSS.supports(property, value) edge cases
+  css/cssom/CSS-supports.html | CSS.supports(property, value) with invalid inputs
+  css/cssom/CSS-supports.html | CSS.supports(property, value) with valid inputs
+  css/cssom/caretPositionFromPoint-in-flex-container.html | caretPositionFromPoint inside the short flex child resolves correctly
+  css/cssom/caretPositionFromPoint-in-flex-container.html | caretPositionFromPoint just inside a tall flex child resolves to that child
+  css/cssom/caretPositionFromPoint-in-flex-container.html | caretPositionFromPoint well inside a tall flex child resolves to that child
+  css/cssom/caretPositionFromPoint-textarea.html | Point at the start of the first line of a textarea resolves to offset 0
+  css/cssom/caretPositionFromPoint-textarea.html | Point in blank space below the text of a textarea resolves to the end of the value
+  css/cssom/caretPositionFromPoint-textarea.html | Point past the end of the first line of a textarea resolves to the end of the value
+  css/cssom/caretRangeFromPoint-replace-document.tentative.html | document.caretRangeFromPoint(0, 0)
+  css/cssom/caretRangeFromPoint-textarea-transform.tentative.html | document.caretRangeFromPoint(0, 0)
+  css/cssom/caretRangeFromPoint-textarea-transform.tentative.html | document.caretRangeFromPoint(10, 10)
+  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() (no supplied coordinates) returns Range with 0 0 values
+  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() on a canvas should return a Range pointing at canvas
+  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() on a shadow should return a Range pointing at the same node as caretPositionFromPoint
+  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() on an input should return a Range pointing at input with offset 0
+  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() should return a Range at the specified location
+  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() should return a client rect close to the given coords
+  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() should return null for a document with no viewport
+  css/cssom/caretRangeFromPoint.tentative.html | document.caretRangeFromPoint() should return null if given coordinates outside of the viewport
+  css/cssom/font-variant-shorthand-serialization.html | CSS-wide keyword in one longhand
+  css/cssom/font-variant-shorthand-serialization.html | CSS-wide keyword in shorthand
+  css/cssom/font-variant-shorthand-serialization.html | font-variant-ligatures: none serialization with non-default value for another longhand
+  css/cssom/font-variant-shorthand-serialization.html | font-variant: none serialization
+  css/cssom/font-variant-shorthand-serialization.html | font-variant: normal serialization
+  css/cssom/font-variant-shorthand-serialization.html | font-variant: normal with non-default longhands
+  css/cssom/font-variant-shorthand-serialization.html | font: menu serialization
+  css/cssom/getComputedStyle-animations-replaced-into-ib-split.html | getComputedStyle() should return animation styles for nodes just inserted into the document, even if they're in an IB-split
+  css/cssom/getComputedStyle-layout-dependent-replaced-into-ib-split.html | getComputedStyle() should return used value correctly for nodes just inserted into the document, even if they're in an IB-split
+  css/cssom/getComputedStyle-mutations.html | Removing an element updates the computed style
+  css/cssom/getComputedStyle-mutations.html | Replacing an element updates the computed style
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: backdrop
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: file-selector-button
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: grammar-error
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: highlight(name)
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: marker
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: placeholder
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: spelling-error
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition-group(name)
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition-image-pair(name)
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition-new(name)
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-element with a known identifier: view-transition-old(name)
+  css/cssom/getComputedStyle-style-element-updates.html | Removing the inserted CSS element updates the computed style back to original value
+  css/cssom/getComputedStyle-style-element-updates.html | Updating the inserted CSS element changes the computed style
+
+fail: assert_equals: Opaque filter: status is 0 expected 0 but got 200
+  fetch/api/basic/mode-no-cors.sub.any.html | Fetch http://web-platform.test:8001/fetch/api/resources/top.txt with no-cors mode
+  fetch/api/basic/mode-no-cors.sub.any.html | Fetch https://web-platform.test:8443/fetch/api/resources/top.txt with no-cors mode
+
+fail: assert_equals: appears on specified style (after serialization/re-parsing) expected 1 but got 0
+  css/cssom/variable-names.html | custom property '--\'
+  css/cssom/variable-names.html | custom property '--a;b'
+
+fail: assert_equals: expected "\"revert-rule\"" but got "revert-rule"
+  css/cssom/font-family-serialization-001.html | Specified: quoted 'revert-rule' stays quoted
+
+fail: assert_false: Request constructor must drop Available-Dictionary expected false got true
+  fetch/api/headers/header-forbidden-compression-dictionary.tentative.any.html | Available-Dictionary is a forbidden request header name
+
+fail: assert_false: Request constructor must drop Dictionary-ID expected false got true
+  fetch/api/headers/header-forbidden-compression-dictionary.tentative.any.html | Dictionary-ID is a forbidden request header name
+
+fail: assert_unreached: Fetch errored. Reached unreachable code
+  fetch/api/request/destination/fetch-destination-prefetch.https.html | HTMLLinkElement with rel=prefetch fetches with an empty string Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | EventSource() fetches with an empty string Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLImageElement fetches with an "image" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLImageElement with a HTMLPictureElement parent attribute fetches with an "image" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLImageElement with srcset attribute fetches with an "image" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=document fetches with a "document" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=fetch fetches with an empty string Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=font fetches with a "font" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=image fetches with a "image" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=manifest fetches with a "manifest" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=script fetches with a "script" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=sharedworker fetches with a "sharedworker" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=style fetches with a "style" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=track fetches with a "track" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=worker fetches with a "worker" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=xslt fetches with a "xslt" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=stylesheet fetches with a "style" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLScriptElement fetches with a "script" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | SVGImageElement fetches with an "image" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | XMLHttpRequest() fetches with an empty string Request.destination
+
+fail: assert_unreached: Should have rejected: undefined Reached unreachable code
+  fetch/api/policies/csp-blocked.html | Fetch is blocked by CSP, got a TypeError
+
+fail: it is not run
+  css/cssom/CSSImportRule-layer-false-positive.html | @import with bare top-level layer should still set empty layerName
+  css/cssom/CSSImportRule-layer-false-positive.html | @import with invalid layer() followed by compound media query should preserve both as media
+  css/cssom/CSSImportRule-layer-false-positive.html | @import with invalid layer() followed by media query should preserve both as media
+  css/cssom/CSSImportRule-layer-false-positive.html | @import with invalid layer() followed by supports() and media query drops all modifiers
+  css/cssom/CSSImportRule-layer-false-positive.html | @import with invalid layer(name with space) followed by media query should preserve both as media
+  css/cssom/CSSImportRule-layer-false-positive.html | @import with invalid layer(name with space) followed by supports() and media query drops all modifiers
+  css/cssom/CSSImportRule-layer-false-positive.html | @import with layer() inside media query should not set layerName
+  css/cssom/CSSImportRule-layer-false-positive.html | @import with layer() inside supports() condition should not set layerName
+  css/cssom/CSSImportRule-layer-false-positive.html | @import with nested layer() inside supports() function argument should not set layerName
+  css/cssom/CSSImportRule-layer-false-positive.html | @import with top-level layer() should still set layerName
+  css/cssom/CSSImportRule-layer-media.html | @import with layer alone (no media query)
+  css/cssom/CSSImportRule-layer-media.html | @import with layer and compound media query
+  css/cssom/CSSImportRule-layer-media.html | @import with layer() alone (no media query)
+  css/cssom/CSSImportRule-layer-media.html | @import with layer() and compound media query
+  css/cssom/CSSImportRule-layer-media.html | @import with layer() function and media query
+  css/cssom/CSSImportRule-styleSheet-insertRule-computed.html | insertRule() on a nested imported style sheet updates computed style
+  css/cssom/HTMLLinkElement-load-event-002.html | Load event doesn't fire for removed sheet
+  css/cssom/medialist-mutation-after-owner-gc.html | CSSImportRule media: appendMedium() after owner GC
+  css/cssom/medialist-mutation-after-owner-gc.html | CSSImportRule media: deleteMedium() after owner GC
+  css/cssom/medialist-mutation-after-owner-gc.html | CSSStyleSheet media: appendMedium() after owner GC
+  css/cssom/medialist-mutation-after-owner-gc.html | CSSStyleSheet media: deleteMedium() after owner GC
+  css/cssom/medialist-mutation-after-owner-gc.html | CSSStyleSheet media: mediaText setter after owner GC
+  css/cssom/stylesheet-cross-origin-redirect-quirks.sub.html | Cross-origin redirect to same-origin with wrong MIME type
+  css/cssom/stylesheet-cross-origin-redirect-quirks.sub.html | Same-origin redirect to cross-origin redirect back to same-origin with wrong MIME type
+  css/cssom/stylesheet-cross-origin-redirect-quirks.sub.html | Same-origin redirect to cross-origin with wrong MIME type
+  fetch/api/credentials/authentication-redirection-stored-credentials.window.html | Stored credentials are not sent after a same-origin redirect with credentials "omit"
+  fetch/api/credentials/authentication-redirection-stored-credentials.window.html | Stored credentials are sent after a same-origin redirect with credentials "include"
+
+fail: it waits for something that does not come
+  css/cssom/CSSImportRule-layer-false-positive.html | @import with layer identifier inside supports declaration should not set layerName
+  css/cssom/CSSImportRule-layer-media.html | @import with bare layer keyword and media query
+  css/cssom/CSSImportRule-styleSheet-insertRule-computed.html | insertRule() on an imported style sheet updates computed style
+  css/cssom/HTMLLinkElement-disabled-001.html | HTMLLinkElement.disabled reflects the <link disabled> attribute, and behaves consistently
+  css/cssom/HTMLLinkElement-disabled-002.html | HTMLLinkElement.disabled reflects the <link disabled> attribute, and behaves consistently, when the sheet is an alternate
+  css/cssom/HTMLLinkElement-disabled-003.html | HTMLLinkElement.disabled's explicitly enabled state persists when disconnected and connected again
+  css/cssom/HTMLLinkElement-disabled-004.html | HTMLLinkElement.disabled's explicitly enabled state doesn't persist on clones
+  css/cssom/HTMLLinkElement-disabled-005.html | HTMLLinkElement.disabled's explicitly enabled state persists regardless of rel
+  css/cssom/HTMLLinkElement-disabled-006.html | HTMLLinkElement.disabled setter does nothing if the attribute isn't present already.
+  css/cssom/HTMLLinkElement-disabled-007.html | HTMLLinkElement.disabled setter sets the explicitly enabled state if toggled back and forth.
+  css/cssom/HTMLLinkElement-load-event-002.html | Load event doesn't fire on removed link
+  css/cssom/medialist-mutation-after-owner-gc.html | CSSImportRule media: mediaText setter after owner GC
+  css/cssom/stylesheet-cross-origin-redirect-quirks.sub.html | Cross-origin stylesheet with wrong MIME type
+
+fail: promise_test: Unhandled rejection with value: object "ReferenceError"
+  css/cssom/base-uri.html | KeyframeEffect constructor
+  css/cssom/base-uri.html | KeyframeEffect.setKeyframes
+  fetch/api/abort/cache.https.any.html | Signals are not stored in the cache API
+  fetch/api/abort/cache.https.any.html | Signals are not stored in the cache API, even if they're already aborted
+  fetch/api/basic/gc.any.html | GC/CC should not discard a FormData body's Blob before its stream is read
+  fetch/api/basic/gc.any.html | GC/CC should not discard a Request's FormData body Blob before it is read
+  fetch/api/basic/gc.any.html | GC/CC should not discard a Response's FormData body Blob before it is read
+  fetch/api/basic/gc.any.html | GC/CC should not discard a cloned FormData body's Blob before it is read
+  fetch/api/basic/gc.any.html | GC/CC should not discard a moved FormData body's Blob before it is read
+  fetch/api/body/formdata.any.html | Consume empty request.formData() as FormData
+  fetch/api/body/formdata.any.html | Consume empty response.formData() as FormData
+  fetch/api/body/formdata.any.html | Consume multipart/form-data headers case-insensitively
+  fetch/api/request/request-init-contenttype.any.html | Default Content-Type for Request with FormData body
+  fetch/api/response/response-form-data.html | Empty form data
+  fetch/api/response/response-init-contenttype.any.html | Default Content-Type for Response with FormData body
+
+fail: promise_test: Unhandled rejection with value: object "TypeError"
+  css/cssom/caretPositionFromPoint-svg-text-scaled.html | Point on the first glyph of a scaled SVG text resolves to that glyph
+  css/cssom/caretPositionFromPoint-svg-text-scaled.html | Point on the second glyph of a scaled SVG text resolves to that glyph
+  fetch/api/abort/serviceworker-intercepted.https.html | Abort reason serialization happens on abort
+  fetch/api/abort/serviceworker-intercepted.https.html | Already aborted request does not land in service worker
+  fetch/api/abort/serviceworker-intercepted.https.html | Service Worker can observe the fetch abort and associated abort reason
+  fetch/api/abort/serviceworker-intercepted.https.html | Stream errors once aborted.
+  fetch/api/abort/serviceworker-intercepted.https.html | fetch() rejects with abort reason
+  fetch/api/abort/serviceworker-intercepted.https.html | fetch() response body has abort reason
+  fetch/api/abort/serviceworker-intercepted.https.html | response.arrayBuffer() rejects if already aborted
+  fetch/api/abort/serviceworker-intercepted.https.html | response.blob() rejects if already aborted
+  fetch/api/abort/serviceworker-intercepted.https.html | response.bytes() rejects if already aborted
+  fetch/api/abort/serviceworker-intercepted.https.html | response.formData() rejects if already aborted
+  fetch/api/abort/serviceworker-intercepted.https.html | response.json() rejects if already aborted
+  fetch/api/abort/serviceworker-intercepted.https.html | response.text() rejects if already aborted
+  fetch/api/request/destination/fetch-destination-frame.https.html | frame fetches with a "frame" Request.destination
+  fetch/api/request/destination/fetch-destination-iframe.https.html | iframe fetches with a "iframe" Request.destination
+  fetch/api/request/destination/fetch-destination-no-load-event.https.html | @import fetches with a "style" Request.destination
+  fetch/api/request/destination/fetch-destination-no-load-event.https.html | Background image fetches with an "image" Request.destination
+  fetch/api/request/destination/fetch-destination-no-load-event.https.html | CSS font fetches with an "font" Request.destination
+  fetch/api/request/destination/fetch-destination-no-load-event.https.html | Cache.add() fetches with an empty string Request.destination
+  fetch/api/request/destination/fetch-destination-no-load-event.https.html | Font loading API fetches with an "font" Request.destination
+  fetch/api/request/destination/fetch-destination-no-load-event.https.html | SVG use element fetches with an "image" Request.destination
+  fetch/api/request/destination/fetch-destination-no-load-event.https.html | importScripts() fetches with a "script" Request.destination
+  fetch/api/request/destination/fetch-destination-no-load-event.https.html | sendBeacon() fetches with an empty string Request.destination
+  fetch/api/request/destination/fetch-destination-worker.https.html | DedicatedWorker fetches with a "worker" Request.destination
+  fetch/api/request/destination/fetch-destination-worker.https.html | SharedWorker fetches with a "sharedworker" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | AudioWorklet module fetches with a "audioworklet" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=json fetches with a "json" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | Import declaration with `type: "css"` fetches with a "style" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | Import declaration with `type: "json"` fetches with a "json" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | Import declaration with `type: "text"` fetches with a "text" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | fetch() fetches with an empty string Request.destination
+  fetch/api/request/request-bad-port.any.html | Request on a port that is not bad should succeed through the proxy.
+
+fail: the harness: ReferenceError
+  fetch/api/abort/request.any.html
+  fetch/api/basic/scheme-blob.sub.any.html
+  fetch/api/credentials/authentication-redirection-stored-credentials.window.html
+  fetch/api/redirect/redirect-method.any.html
+  fetch/api/request/request-consume-empty.any.html
+  fetch/api/request/request-consume.any.html
+  fetch/api/request/request-init-002.any.html
+  fetch/api/response/response-consume-empty.any.html
+  fetch/api/response/response-consume-stream.any.html
+  fetch/api/response/response-consume.html
+  fetch/api/response/response-init-002.any.html
+
+fail: the harness: TypeError
+  css/cssom/getComputedStyle-inset-inline-containing-block-vertical.html
+  css/cssom/getComputedStyle-insets-relpos-inline.html
+
+fail: the harness: Unhandled rejection
+  fetch/api/basic/gc.any.html
+
+fail: the harness: it waits for something that does not come
+  css/cssom/CSSImportRule-layer-false-positive.html
+  css/cssom/CSSImportRule-layer-media.html
+  css/cssom/CSSImportRule-styleSheet-insertRule-computed.html
+  css/cssom/HTMLLinkElement-disabled-001.html
+  css/cssom/HTMLLinkElement-disabled-002.html
+  css/cssom/HTMLLinkElement-disabled-003.html
+  css/cssom/HTMLLinkElement-disabled-004.html
+  css/cssom/HTMLLinkElement-disabled-005.html
+  css/cssom/HTMLLinkElement-disabled-006.html
+  css/cssom/HTMLLinkElement-disabled-007.html
+  css/cssom/HTMLLinkElement-load-event-002.html
+  css/cssom/medialist-mutation-after-owner-gc.html
+  css/cssom/stylesheet-cross-origin-redirect-quirks.sub.html
+
+crash: out of memory
+  css/cssom/idlharness.html
+  fetch/api/idlharness.https.any.html
+
+crash: stuck: IsReadableStreamLocked, step 1: reader, in IsReadableStreamLocked < PipedThrough < CreateAProxy < new Request < ARequestObjectFrom < ARequestObjectOrWhatItThrew < WindowOrWorkerGlobalScope.fetc…
+  fetch/api/basic/request-upload.h2.any.html | Feature detect for POST with ReadableStream, using request object
+  fetch/api/request/request-clone-stream-body-crash.html
+
+crash: stuck: IsReadableStreamLocked, step 1: reader, in IsReadableStreamLocked < PipedThrough < CreateAProxy < new Request < RunTheMethodSteps#01 < RunStepsOn < RunTheMethodSteps < CreateAnInterfaceObject#0…
+  fetch/api/request/request-clone-readable-stream-body.any.html | new Request(clone) preserves a ReadableStream body that came from clone()
+  fetch/api/request/request-error.any.html | Request should get its content-type from init headers if one is provided
+  fetch/api/request/request-error.any.html | Request should get its content-type from the body if none is provided
+  fetch/api/request/request-headers.any.html | Request should get its content-type from init headers if one is provided
+  fetch/api/request/request-headers.any.html | Request should get its content-type from the body if none is provided
+  fetch/api/request/request-init-stream.any.html | It is OK to omit duplex when init.body is not given and input.body is given.
+
+crash: stuck: PipedThrough, step 2: writable, in PipedThrough < Body.textStream < RunTheMethodSteps#01 < RunStepsOn < RunTheMethodSteps < CreateAnOperationFunction#01#01 < RunSteps < CreateAnOperationFunctio…
+  fetch/api/body/textstream.any.html | Request.textStream() basic functionality
+  fetch/api/body/textstream.any.html | Request.textStream() ignores Content-Type charset (UTF-16LE)
+  fetch/api/body/textstream.any.html | Response.textStream() basic functionality
+  fetch/api/body/textstream.any.html | Response.textStream() ignores Content-Type charset (UTF-16LE)
+  fetch/api/body/textstream.any.html | Response.textStream() ignores invalid Content-Type charset (invalid-charset)
+  fetch/api/body/textstream.any.html | Response.textStream() with empty body
+  fetch/api/body/textstream.any.html | textStream() handles chunked byte stream input
+
+timeout: limit: steps
+  css/cssom/CSSStyleSheet-constructable.html
+  css/cssom/cssstyledeclaration-all-shorthand.html
+  css/cssom/cssstyledeclaration-all-shorthand.html | getPropertyValue('all') returns empty string with shorthand 'margin'
+  css/cssom/getComputedStyle-insets-absolute.html
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-rl ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-rl ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb rtl - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/serialize-values.html
+  css/cssom/serialize-values.html | background-position: -1px -.1em
+  fetch/api/response/many-empty-chunks-crash.html
+
+timeout: out of time
+  fetch/api/headers/header-values.any.html
+
+skip: unsupported: ABlobWith
+  fetch/api/body/mime-type.any.html
+  fetch/api/body/mime-type.any.html/ (10 runs)
+  fetch/api/request/request-consume-empty.any.html | Consume request's body as blob
+  fetch/api/request/request-disturbed.any.html
+  fetch/api/request/request-headers.any.html | Testing empty Request Content-Type header
+  fetch/api/response/response-consume-empty.any.html | Consume response's body as blob
+  fetch/api/response/response-stream-disturbed-1.any.html | Getting blob after getting the Response body - not disturbed, not locked (body source: fetch)
+  fetch/api/response/response-stream-disturbed-1.any.html | Getting blob after getting the Response body - not disturbed, not locked (body source: stream)
+  fetch/api/response/response-stream-disturbed-1.any.html | Getting blob after getting the Response body - not disturbed, not locked (body source: string)
+
+skip: unsupported: AlgorithmForExtractingACharacterEncodingFromAMetaElement
+  css/cssom/CSSStyleRule.html
+  css/cssom/computed-style-001.html
+  css/cssom/computed-style-005.html
+  css/cssom/computed-style-set-property.html
+  css/cssom/css-style-declaration-modifications.html
+  css/cssom/cssimportrule.html
+  css/cssom/cssom-cssText-serialize.html
+  css/cssom/cssom-cssstyledeclaration-set.html
+  css/cssom/cssom-fontfacerule-constructors.html
+  css/cssom/cssom-fontfacerule.html
+  css/cssom/cssom-ruleTypeAndOrder.html
+  css/cssom/cssom-setProperty-shorthand.html
+  css/cssom/cssstyledeclaration-csstext-final-delimiter.html
+  css/cssom/cssstyledeclaration-csstext.html
+  css/cssom/cssstyledeclaration-mutability.html
+  css/cssom/getComputedStyle-insets-relpos-block-in-inline.html
+  css/cssom/getComputedStyle-insets-relpos-inline-002.html
+  css/cssom/getComputedStyle-sticky-pos-percent.html
+  css/cssom/inline-style-001.html
+  css/cssom/insertRule-charset-no-index.html
+  css/cssom/insertRule-import-no-index.html
+  css/cssom/insertRule-namespace-after-import.html
+  css/cssom/insertRule-namespace-no-index.html
+  css/cssom/insertRule-no-index.html
+  css/cssom/medialist-appendmedium-parse-single-and-dedup.html
+  css/cssom/medialist-deletemedium-parse-and-remove-all.html
+  css/cssom/medialist-interfaces-001.html
+  css/cssom/medialist-interfaces-002.html
+  css/cssom/medialist-interfaces-004.html
+  css/cssom/selectorSerialize.html
+  css/cssom/serialize-namespaced-type-selectors.html
+  css/cssom/shorthand-values.html
+  css/cssom/style-sheet-interfaces-001.html
+  css/cssom/style-sheet-interfaces-002.html
+  css/cssom/ttwf-cssom-doc-ext-load-count.html
+  css/cssom/ttwf-cssom-doc-ext-load-tree-order.html
+  css/cssom/ttwf-cssom-document-extension.html
+
+skip: unsupported: CreateANewChildNavigable
+  css/cssom/CSSStyleSheet-constructable.html | Stylesheet constructed on iframe cannot be used in the main Document
+  css/cssom/CSSStyleSheet-constructable.html | Stylesheets constructed on the main Document cannot be used in iframes
+  css/cssom/CSSStyleSheet-modify-after-removal.html
+  css/cssom/CSSStyleSheet-modify-after-removal.html | Modify constructed sheet from removed iframe
+  css/cssom/CSSStyleSheet-modify-after-removal.html | Modify sheet from removed iframe
+  css/cssom/CSSStyleSheet-template-adoption.html | Adopting shadow root through detached document clears constructed sheet references
+  css/cssom/CSSStyleSheet-template-adoption.html | Mutating constructed sheet while shadow root is connected in template document does not dirty original document
+  css/cssom/caretPositionFromPoint-with-transformation.html
+  css/cssom/caretPositionFromPoint-with-transformation.html | iframe's with equal content should report the same caret offset
+  css/cssom/computed-style-002.html
+  css/cssom/computed-style-002.html | Check that a percent width in an iframe is resolved against iframe width for getComputedStyle.
+  css/cssom/computed-style-003.html
+  css/cssom/computed-style-004.html
+  css/cssom/computed-style-in-subframe-reflects-owner-document.html
+  css/cssom/computed-style-in-subframe-reflects-owner-document.html | Displaying an ancestor of the frame is reflected in a resolved value read from inside it
+  css/cssom/computed-style-in-subframe-reflects-owner-document.html | Hiding an ancestor of the frame is reflected in a resolved value read from inside it
+  css/cssom/getComputedStyle-detached-subtree.html
+  css/cssom/getComputedStyle-dynamic-subdoc.html
+  css/cssom/getComputedStyle-dynamic-subdoc.html | getComputedStyle cross-doc properly reflects media query changes
+  css/cssom/getComputedStyle-in-unrendered-subframe-with-query-container-crash.html
+  css/cssom/getComputedStyle-realm.html/ (4 runs)
+  css/cssom/insert-dir-rule-in-iframe-crash.html
+  css/cssom/insertRule-across-context.html
+  css/cssom/insertRule-across-context.html | The constructor of inserted rule object must be from iframe
+  css/cssom/insertRule-across-context.html | The constructor of inserted rule object must be from iframe for new CSSStyleSheet()
+  css/cssom/style-attr-update-across-documents.html | Changing the style of a node that switched documents works
+  fetch/api/abort/destroyed-context.html
+  fetch/api/abort/destroyed-context.html | aborting a fetch in a destroyed context should not crash
+  fetch/api/abort/keepalive.html
+  fetch/api/abort/keepalive.html | aborting a detached keepalive fetch should not do anything
+  fetch/api/basic/fetch-in-popup-from-iframe.html | Fetch from initial empty document in popup opened from iframe
+  fetch/api/crashtests/body-window-destroy.html
+  fetch/api/request/multi-globals/construct-in-detached-frame.window.html | creating a request from another request in a detached realm should work
+  fetch/api/request/multi-globals/url-parsing.html
+  fetch/api/request/multi-globals/url-parsing.html | should parse the URL relative to the current settings object
+  fetch/api/response/multi-globals/url-parsing.html
+  fetch/api/response/multi-globals/url-parsing.html | should parse the redirect Location URL relative to the current settings object
+  fetch/api/response/response-arraybuffer-realm.window.html
+  fetch/api/response/response-arraybuffer-realm.window.html | realm of the ArrayBuffer from Response arrayBuffer()
+  fetch/api/response/response-blob-realm.any.html
+  fetch/api/response/response-blob-realm.any.html | realm of the Uint8Array from Response bytes()
+  fetch/api/response/response-clone-iframe.window.html
+  fetch/api/response/response-clone-iframe.window.html | clone within removed iframe should not crash
+
+skip: unsupported: Element.setHTMLUnsafe
+  css/cssom/caretPositionFromPoint-audioVideo.html | document.caretPositionFromPoint() should return a CaretPosition over audio elements
+  css/cssom/caretPositionFromPoint-audioVideo.html | document.caretPositionFromPoint() should return a CaretPosition over video elements
+  css/cssom/caretPositionFromPoint.html/ (7 runs)
+
+skip: unsupported: Fetch of aaa:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching aaa://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of about:
+  fetch/api/basic/scheme-about.any.html/ (7 runs)
+
+skip: unsupported: Fetch of cap:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching cap://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of cid:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching cid://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of data:
+  fetch/api/basic/request-upload.h2.any.html | Feature detect for POST with ReadableStream
+  fetch/api/basic/scheme-data.any.html/ (8 runs)
+  fetch/api/response/json.any.html | Ensure the correct JSON parser is used
+
+skip: unsupported: Fetch of dav:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching dav://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of dict:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching dict://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of dns:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching dns://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of geo:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching geo://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of im:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching im://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of imap:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching imap://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of ipp:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching ipp://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of ldap:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching ldap://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of mailto:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching mailto://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of nfs:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching nfs://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of pop:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching pop://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of rtsp:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching rtsp://web-platform.test:8000/ is KO
+
+skip: unsupported: Fetch of snmp:
+  fetch/api/basic/scheme-others.sub.any.html | Fetching snmp://web-platform.test:8000/ is KO
+
+skip: unsupported: FormData
+  fetch/api/request/request-consume-empty.any.html | Consume request's body as formData with correct urlencoded type
+  fetch/api/response/response-consume-empty.any.html | Consume response's body as formData with correct urlencoded type
+  fetch/api/response/response-form-data.html | Validate buggy form data - empty
+  fetch/api/response/response-form-data.html | Validate form data - onePartWithEpilogue
+  fetch/api/response/response-form-data.html | Validate form data - onePartWithTransportPadding
+  fetch/api/response/response-form-data.html | Validate form data - onePartWithoutEpilogue
+  fetch/api/response/response-form-data.html | Validate form data - twoPartsWithEpilogue
+  fetch/api/response/response-form-data.html | Validate form data - twoPartsWithTransportPadding
+  fetch/api/response/response-form-data.html | Validate form data - twoPartsWithoutEpilogue
+
+skip: unsupported: HTMLMediaElement.canPlayType
+  fetch/api/request/destination/fetch-destination.https.html | HTMLAudioElement fetches with an "audio" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=audio fetches with a "audio" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLLinkElement with rel=preload and as=video fetches with a "video" Request.destination
+  fetch/api/request/destination/fetch-destination.https.html | HTMLVideoElement fetches with a "video" Request.destination
+
+skip: unsupported: ParseASandboxingDirective
+  fetch/api/cors/sandboxed-iframe.html
+  fetch/api/cors/sandboxed-iframe.html | CORS with sandboxed iframe
+
+skip: unsupported: TheTypeOfAFunctionOfAnotherText
+  css/cssom/getComputedStyle-calc.html | getComputedStyle() returns computed value for calc(608px - env(safe-area-inset-top))
+
+skip: unsupported: UpdateTheRendering
+  css/cssom/cssstyledeclaration-mutationrecord-002.html
+  css/cssom/cssstyledeclaration-mutationrecord-002.html | CSSStyleDeclaration.setPropertyValue doesn't queue a mutation record when setting invalid values
+  css/cssom/cssstyledeclaration-mutationrecord-003.html
+  css/cssom/cssstyledeclaration-mutationrecord-003.html | CSSStyleDeclaration.removeProperty doesn't queue a mutation record when not actually removed, invoked from setPropertyValue
+  css/cssom/cssstyledeclaration-mutationrecord-004.html
+  css/cssom/cssstyledeclaration-mutationrecord-004.html | CSSStyleDeclaration.removeProperty doesn't queue a mutation record when not actually removed
+  css/cssom/cssstyledeclaration-mutationrecord-005.html
+  css/cssom/cssstyledeclaration-mutationrecord-005.html | CSSStyleDeclaration.setPropertyValue doesn't queue a mutation record when setting invalid values
+
+skip: unsupported: WPT's server: a response that a file has word for word
+  fetch/api/basic/header-value-combining.any.html/ (6 runs)
+
+skip: unsupported: WPT's server: the list of a directory
+  fetch/api/basic/response-url.sub.any.html | Testing response url getter with http://web-platform.test:8000#ada
+  fetch/api/basic/response-url.sub.any.html | Testing response url getter with http://web-platform.test:8000/#
+  fetch/api/basic/response-url.sub.any.html | Testing response url getter with http://web-platform.test:8000/#ada
+  fetch/api/crashtests/request.html
+
+skip: unsupported: WPT's server: the program /fetch/api/request/resources/cache.py
+  fetch/api/request/request-cache-default-conditional.any.html/ (40 runs)
+  fetch/api/request/request-cache-default.any.html/ (8 runs)
+  fetch/api/request/request-cache-force-cache.any.html/ (16 runs)
+  fetch/api/request/request-cache-no-cache.any.html/ (4 runs)
+  fetch/api/request/request-cache-no-store.any.html/ (8 runs)
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" mode checks the cache for previously cached content and avoids revalidation for fresh responses with Etag and fresh response
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" mode checks the cache for previously cached content and avoids revalidation for fresh responses with Last-Modified and fresh response
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" mode checks the cache for previously cached content and avoids revalidation for stale responses with Etag and stale response
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" mode checks the cache for previously cached content and avoids revalidation for stale responses with Last-Modified and stale response
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" mode checks the cache for previously cached content and does not go to the network if a cached response is not found with Etag and fresh response
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" mode checks the cache for previously cached content and does not go to the network if a cached response is not found with Last-Modified and fresh response
+  fetch/api/request/request-cache-reload.any.html/ (12 runs)
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/authentication.py
+  fetch/api/basic/request-upload.h2.any.html | Streaming upload should fail on a 401 response
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/bad-chunk-encoding.py
+  fetch/api/basic/error-after-response.any.html | Response reader closed promise should reject after a network error happening after resolving fetch promise
+  fetch/api/basic/error-after-response.any.html | Response reader read() promise should reject after a network error happening after resolving fetch promise
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/cache.py
+  fetch/api/basic/conditional-get.any.html | Testing conditional GET with ETags
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/clean-stash.py
+  fetch/api/redirect/redirect-count.any.html/ (10 runs)
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/echo-content.h2.py
+  fetch/api/basic/request-upload.h2.any.html | Fetch with POST with ReadableStream
+  fetch/api/basic/request-upload.h2.any.html | Fetch with POST with empty ReadableStream
+  fetch/api/basic/request-upload.h2.any.html | Streaming upload with body containing a String
+  fetch/api/basic/request-upload.h2.any.html | Streaming upload with body containing a number
+  fetch/api/basic/request-upload.h2.any.html | Streaming upload with body containing null
+  fetch/api/basic/request-upload.h2.any.html | Synchronous feature detect fails if feature unsupported
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/echo-content.py
+  fetch/api/basic/request-upload.any.html | Fetch with POST with ArrayBuffer body
+  fetch/api/basic/request-upload.any.html | Fetch with POST with DataView body
+  fetch/api/basic/request-upload.any.html | Fetch with POST with Float16Array body
+  fetch/api/basic/request-upload.any.html | Fetch with POST with Float32Array body
+  fetch/api/basic/request-upload.any.html | Fetch with POST with Float64Array body
+  fetch/api/basic/request-upload.any.html | Fetch with POST with Int8Array body
+  fetch/api/basic/request-upload.any.html | Fetch with POST with URLSearchParams body
+  fetch/api/basic/request-upload.any.html | Fetch with POST with Uint8Array body
+  fetch/api/basic/request-upload.any.html | Fetch with POST with text body
+  fetch/api/basic/request-upload.any.html | Fetch with PUT with body
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/echo-header-bytes.py
+  fetch/api/headers/header-values-last-event-id.any.html | fetch() sends the bytes of a non-ASCII Last-Event-ID header value unchanged
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/huge-response.py
+  fetch/api/crashtests/huge-fetch.any.html | fetching a huge cacheable file but not reading it should not crash
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/infinite-slow-response.py
+  fetch/api/abort/keepalive.html | aborting a keepalive fetch should work
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/inspect-headers.py
+  fetch/api/basic/accept-header.any.html/ (4 runs)
+  fetch/api/basic/request-forbidden-headers.any.html/ (96 runs)
+  fetch/api/basic/request-headers-nonascii.any.html | Non-ascii bytes in request headers
+  fetch/api/credentials/cookies.any.html/ (7 runs)
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %01
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %02
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %03
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %04
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %05
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %06
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %07
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %08
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %09
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %0A
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %0D
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %0E
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %0F
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %10
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %11
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %12
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %13
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %14
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %15
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %16
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %17
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %18
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %19
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %1A
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %1B
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %1C
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %1D
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %1E
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %1F
+  fetch/api/headers/header-values-normalize.any.html | fetch() with value %20
+  fetch/api/policies/referrer-no-referrer.html | Request's referrer is empty
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/method.py
+  fetch/api/redirect/redirect-method.any.html | Response.redirected should be false on not-redirected responses
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/redirect-empty-location.py
+  fetch/api/redirect/redirect-empty-location.any.html/ (11 runs)
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/redirect.h2.py
+  fetch/api/redirect/redirect-upload.h2.any.html/ (5 runs)
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/redirect.py
+  fetch/api/redirect/redirect-location-escape.tentative.any.html/ (5 runs)
+  fetch/api/redirect/redirect-location.any.html/ (55 runs)
+  fetch/api/redirect/redirect-schemes.any.html/ (6 runs)
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/script-with-header.py
+  fetch/api/basic/block-mime-as-script.html/ (24 runs)
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/stashed-chunk.py
+  fetch/api/response/response-body-stashed-chunk.html | Response body: chunks stashed while the source is not pulling are delivered on the next pull
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/status.py
+  fetch/api/basic/response-null-body.any.html | Response.body is null for responses with method=HEAD
+  fetch/api/basic/response-null-body.any.html | Response.body is null for responses with status=204 (method=GET)
+  fetch/api/basic/response-null-body.any.html | Response.body is null for responses with status=204 (method=OPTIONS)
+  fetch/api/basic/response-null-body.any.html | Response.body is null for responses with status=204 (method=POST)
+  fetch/api/basic/response-null-body.any.html | Response.body is null for responses with status=205 (method=GET)
+  fetch/api/basic/response-null-body.any.html | Response.body is null for responses with status=205 (method=OPTIONS)
+  fetch/api/basic/response-null-body.any.html | Response.body is null for responses with status=205 (method=POST)
+  fetch/api/basic/response-null-body.any.html | Response.body is null for responses with status=304 (method=GET)
+  fetch/api/basic/response-null-body.any.html | Response.body is null for responses with status=304 (method=OPTIONS)
+  fetch/api/basic/response-null-body.any.html | Response.body is null for responses with status=304 (method=POST)
+  fetch/api/basic/text-utf8.any.html | UTF-16 without BOM decoded as UTF-8 with fetched data (UTF-16 charset)
+  fetch/api/basic/text-utf8.any.html | UTF-16 without BOM decoded as UTF-8 with fetched data (UTF-8 charset)
+  fetch/api/basic/text-utf8.any.html | UTF-16BE with BOM decoded as UTF-8 with fetched data (UTF-16 charset)
+  fetch/api/basic/text-utf8.any.html | UTF-16BE with BOM decoded as UTF-8 with fetched data (UTF-8 charset)
+  fetch/api/basic/text-utf8.any.html | UTF-16LE with BOM decoded as UTF-8 with fetched data (UTF-16 charset)
+  fetch/api/basic/text-utf8.any.html | UTF-16LE with BOM decoded as UTF-8 with fetched data (UTF-8 charset)
+  fetch/api/basic/text-utf8.any.html | UTF-8 with BOM with fetched data (UTF-16 charset)
+  fetch/api/basic/text-utf8.any.html | UTF-8 with BOM with fetched data (UTF-8 charset)
+  fetch/api/basic/text-utf8.any.html | UTF-8 without BOM with fetched data (UTF-16 charset)
+  fetch/api/basic/text-utf8.any.html | UTF-8 without BOM with fetched data (UTF-8 charset)
+
+skip: unsupported: WPT's server: the program /fetch/api/resources/trickle.py
+  fetch/api/basic/stream-response.any.html | Stream response's body when content-type is not present
+  fetch/api/basic/stream-response.any.html | Stream response's body when content-type is present
+  fetch/api/response/response-cancel-stream.any.html | Cancelling a loading Response stream
+  fetch/api/response/response-cancel-stream.any.html | Cancelling a starting Response stream
+  fetch/api/response/response-clone.any.html | Cancelling stream should not affect cloned one
+  fetch/api/response/response-clone.any.html | Cloned responses should provide the same data
+
+skip: unsupported: WPT's server: the program /fetch/connection-pool/resources/network-partition-key.py
+  fetch/api/basic/request-upload.h2.any.html | Fetch with POST with ReadableStream on 421 response should return the response and not retry.
+
+skip: unsupported: WPT's server: the program /xhr/resources/content-in-chunks.py
+  fetch/api/basic/split-byte-order-mark.any.html/ (5 runs)
+
+skip: unsupported: WPT's server: the program /xhr/resources/echo-headers.py
+  fetch/api/basic/request-headers-case.any.html | Multiple headers with the same name, different case (THIS-IS-A-TEST first)
+  fetch/api/basic/request-headers-case.any.html | Multiple headers with the same name, different case (THIS-is-A-test first)
+
+skip: unsupported: WPT's server: the program /xhr/resources/parse-headers.py
+  fetch/api/basic/header-value-null-byte.any.html | Ensure fetch() rejects null bytes in headers
+
+skip: unsupported: WPT's server: the program /xhr/resources/status.py
+  fetch/api/basic/status.h2.any.html/ (7 runs)
+
+skip: unsupported: Window.getComputedStyle
+  css/cssom/CSSStyleSheet-constructable-replace-on-regular-sheet.html
+  css/cssom/CSSStyleSheet-constructable-replace-on-regular-sheet.html/ (3 runs)
+  css/cssom/adoptedstylesheets-observablearray-removal.html
+  css/cssom/base-uri.html | setProperty
+  css/cssom/css-style-attr-decl-block.html | Changes to CSS declaration block after a base URL change
+  css/cssom/cssom-getPropertyValue-common-checks.html
+  css/cssom/cssstyledeclaration-csstext-all-shorthand.html | 'all' shorthand with all longhands
+  css/cssom/cssstyledeclaration-csstext-setter.window.html | cssText setter and selector invalidation
+  css/cssom/cssstyledeclaration-custom-properties.html/ (4 runs)
+  css/cssom/cssstyledeclaration-registered-custom-properties.html/ (3 runs)
+  css/cssom/cssstyledeclaration-setter-form-controls.html/ (8 runs)
+  css/cssom/declaration-block-all-crash.html
+  css/cssom/font-family-serialization-001.html | Computed: digit-starting family name stays quoted
+  css/cssom/font-family-serialization-001.html | Computed: mixed font-family list serialization
+  css/cssom/font-family-serialization-001.html | Computed: multi-word family name serializes unquoted
+  css/cssom/font-family-serialization-001.html | Computed: quoted 'serif' stays quoted
+  css/cssom/font-family-serialization-001.html | Computed: quoted multi-word name normalizes to unquoted
+  css/cssom/font-family-serialization-001.html | Serialization of <generic-family>
+  css/cssom/font-family-serialization-001.html | Serialization of NonGenericFontFamilyName,-webkit-body,-webkit-standard,-webkit-pictograph,emoji,fangsong,BlinkMacSystemFont
+  css/cssom/font-family-serialization-001.html | Serialization of prefixed -webkit-<generic-family>
+  css/cssom/font-family-serialization-001.html | Serialization of quoted "<generic-family>"
+  css/cssom/getComputedStyle-basic.html
+  css/cssom/getComputedStyle-calc.html | getComputedStyle() returns computed value for calc(-1 * 8px)
+  css/cssom/getComputedStyle-calc.html | getComputedStyle() returns computed value for calc(100% - 40px)
+  css/cssom/getComputedStyle-calc.html | getComputedStyle() returns computed value for calc(8px * 2)
+  css/cssom/getComputedStyle-calc.html | getComputedStyle() returns computed value for calc(var(--gap) - 4px)
+  css/cssom/getComputedStyle-detached-subtree.html | getComputedStyle returns no style for detached element
+  css/cssom/getComputedStyle-display-none-001.html | getComputedStyle gets invalidated in display: none subtrees due to inherited changes to an ancestor
+  css/cssom/getComputedStyle-display-none-001.html | getComputedStyle gets invalidated in display: none subtrees due to inherited changes to an ancestor shadow host
+  css/cssom/getComputedStyle-display-none-002.html | getComputedStyle gets invalidated in display: none subtrees due to rule matching changes
+  css/cssom/getComputedStyle-display-none-003.html | getComputedStyle gets invalidated in display: none subtrees due to attribute mutations
+  css/cssom/getComputedStyle-display-none-shadow-invalidation.html | getComputedStyle gets invalidated for slotted content of a display: none shadow host
+  css/cssom/getComputedStyle-display-none-shadow-invalidation.html | getComputedStyle gets invalidated in nested shadow trees of a display: none shadow host
+  css/cssom/getComputedStyle-getter-v-properties.tentative.html
+  css/cssom/getComputedStyle-important.html | getComputedStyle should return !important stylesheet value over inline style
+  css/cssom/getComputedStyle-important.html | getComputedStyle should return !important stylesheet value rather than the subsequent stylesheet value
+  css/cssom/getComputedStyle-insets-absolute-logical-crash.html
+  css/cssom/getComputedStyle-insets-absolute-roundtrip.html/ (4 runs)
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside horizontal-tb rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-lr rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb ltr inside vertical-rl rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside horizontal-tb rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-lr rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | horizontal-tb rtl inside vertical-rl rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside horizontal-tb rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-absolute.html | vertical-lr ltr inside vertical-lr rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside horizontal-tb rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-lr rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb ltr inside vertical-rl rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside horizontal-tb rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-lr rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | horizontal-tb rtl inside vertical-rl rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside horizontal-tb rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr ltr - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr ltr - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr ltr - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr ltr - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr ltr - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr ltr - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr ltr - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr rtl - If end side is 'auto' and start side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr rtl - If opposite sides are 'auto', they resolve to used value
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr rtl - If start side is 'auto' and end side is not, 'auto' resolves to used value
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr rtl - Percentages absolutize the computed value when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr rtl - Percentages are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr rtl - Pixels resolve as-is when overconstrained
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-fixed.html | vertical-lr ltr inside vertical-lr rtl - calc() is absolutized into pixels
+  css/cssom/getComputedStyle-insets-grid.html
+  css/cssom/getComputedStyle-insets-grid.html/ (5 runs)
+  css/cssom/getComputedStyle-insets-multicol-absolute-crash.html
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside horizontal-tb ltr - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside horizontal-tb ltr - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside horizontal-tb ltr - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside horizontal-tb ltr - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside horizontal-tb ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside horizontal-tb ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside horizontal-tb rtl - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside horizontal-tb rtl - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside horizontal-tb rtl - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside horizontal-tb rtl - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside horizontal-tb rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside horizontal-tb rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-lr ltr - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-lr ltr - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-lr ltr - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-lr ltr - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-lr ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-lr ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-lr rtl - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-lr rtl - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-lr rtl - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-lr rtl - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-lr rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-lr rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-rl ltr - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-rl ltr - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-rl ltr - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-rl ltr - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-rl ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-rl ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-rl rtl - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-rl rtl - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-rl rtl - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-rl rtl - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-rl rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb ltr inside vertical-rl rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside horizontal-tb ltr - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside horizontal-tb ltr - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside horizontal-tb ltr - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside horizontal-tb ltr - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside horizontal-tb ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside horizontal-tb ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside horizontal-tb rtl - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside horizontal-tb rtl - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside horizontal-tb rtl - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside horizontal-tb rtl - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside horizontal-tb rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside horizontal-tb rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-lr ltr - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-lr ltr - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-lr ltr - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-lr ltr - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-lr ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-lr ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-lr rtl - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-lr rtl - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-lr rtl - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-lr rtl - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-lr rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-lr rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-rl ltr - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-rl ltr - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-rl ltr - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-rl ltr - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-rl ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-rl ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-rl rtl - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-rl rtl - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-rl rtl - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-rl rtl - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-rl rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | horizontal-tb rtl inside vertical-rl rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside horizontal-tb ltr - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside horizontal-tb ltr - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside horizontal-tb ltr - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside horizontal-tb ltr - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside horizontal-tb ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside horizontal-tb ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside horizontal-tb rtl - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside horizontal-tb rtl - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside horizontal-tb rtl - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside horizontal-tb rtl - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside horizontal-tb rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside horizontal-tb rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-lr ltr - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-lr ltr - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-lr ltr - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-lr ltr - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-lr ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-lr ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-lr rtl - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-lr rtl - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-lr rtl - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-lr rtl - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-lr rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-lr rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-rl ltr - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-rl ltr - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-rl ltr - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-rl ltr - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-rl ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-rl ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-rl rtl - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-rl rtl - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-rl rtl - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-rl rtl - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-rl rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr ltr inside vertical-rl rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb ltr - If end side is 'auto' and start side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb ltr - If opposite sides are 'auto', they resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb ltr - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb ltr - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb ltr - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb ltr - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb rtl - If start side is 'auto' and end side is not, 'auto' resolves as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb rtl - Percentages resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb rtl - Pixels resolve as-is
+  css/cssom/getComputedStyle-insets-nobox.html | vertical-lr rtl inside horizontal-tb rtl - Relative lengths are absolutized into pixels
+  css/cssom/getComputedStyle-insets-relative.html
+  css/cssom/getComputedStyle-insets-static.html
+  css/cssom/getComputedStyle-insets-sticky-container-for-abspos.html
+  css/cssom/getComputedStyle-insets-sticky.html
+  css/cssom/getComputedStyle-layout-dependent-removed-ib-sibling.html | getComputedStyle() should return the correct used value for nodes that have had an IB-split sibling removed
+  css/cssom/getComputedStyle-line-height.html/ (4 runs)
+  css/cssom/getComputedStyle-live.html | getComputedStyle() returns live values
+  css/cssom/getComputedStyle-logical-enumeration.html | Logical properties in enumeration of computed style
+  css/cssom/getComputedStyle-margins-roundtrip.html/ (4 runs)
+  css/cssom/getComputedStyle-math-function-percentage.html/ (12 runs)
+  css/cssom/getComputedStyle-mutations.html | Assigning to attribute updates the computed style
+  css/cssom/getComputedStyle-mutations.html | Emptying an element updates the computed style
+  css/cssom/getComputedStyle-mutations.html | Initial style value
+  css/cssom/getComputedStyle-mutations.html | Inserting an element updates the computed style
+  css/cssom/getComputedStyle-mutations.html | Removing an attribute updates the computed style
+  css/cssom/getComputedStyle-mutations.html | Replacing an attribute updates the computed style
+  css/cssom/getComputedStyle-mutations.html | Setting an attribute updates the computed style
+  css/cssom/getComputedStyle-pointerEvents.html/ (3 runs)
+  css/cssom/getComputedStyle-property-order.html | Computed style properties should be sorted lexicographically
+  css/cssom/getComputedStyle-pseudo-checkmark.html/ (3 runs)
+  css/cssom/getComputedStyle-pseudo-class.html | getComputedStyle should return the default style, not :hover style
+  css/cssom/getComputedStyle-pseudo-picker-icon.html/ (3 runs)
+  css/cssom/getComputedStyle-pseudo-picker.html/ (9 runs)
+  css/cssom/getComputedStyle-pseudo-shadow.html | getComputedStyle() returns an empty declaration for ::part(foo)
+  css/cssom/getComputedStyle-pseudo-shadow.html | getComputedStyle() returns an empty declaration for ::slotted(foo)
+  css/cssom/getComputedStyle-pseudo-with-argument.html/ (22 runs)
+  css/cssom/getComputedStyle-pseudo.html | ::file-selector-button resolves to the file input button element
+  css/cssom/getComputedStyle-pseudo.html | CSSStyleDeclaration is immutable
+  css/cssom/getComputedStyle-pseudo.html | Dynamically change to display: contents on pseudo-elements
+  css/cssom/getComputedStyle-pseudo.html | Item-based blockification of nonexistent pseudo-elements
+  css/cssom/getComputedStyle-pseudo.html | Item-based blockification of pseudo-elements
+  css/cssom/getComputedStyle-pseudo.html | Prefixed ::-webkit-file-upload-button does not resolve in getComputedStyle
+  css/cssom/getComputedStyle-pseudo.html | Pseudo-elements can use the full range of CSS syntax
+  css/cssom/getComputedStyle-pseudo.html | Resolution of nonexistent pseudo-element styles
+  css/cssom/getComputedStyle-pseudo.html | Resolution of pseudo-element styles in display: none elements
+  css/cssom/getComputedStyle-pseudo.html | Resolution of width is correct for ::before and ::after pseudo-elements (double-colon)
+  css/cssom/getComputedStyle-pseudo.html | Resolution of width is correct for ::before and ::after pseudo-elements (single-colon)
+  css/cssom/getComputedStyle-pseudo.html | Resolution of width is correct for ::before and ::after pseudo-elements of display: contents elements
+  css/cssom/getComputedStyle-pseudo.html | Resolution of width is correct when pseudo-element argument is ignored (due to no colon)
+  css/cssom/getComputedStyle-pseudo.html | Resolution of width is correct when pseudo-element argument is invalid (due to a trailing token)
+  css/cssom/getComputedStyle-pseudo.html | Unknown pseudo-elements
+  css/cssom/getComputedStyle-pseudo.html | display: contents on pseudo-elements
+  css/cssom/getComputedStyle-resolved-colors.html/ (13 runs)
+  css/cssom/getComputedStyle-resolved-min-max-clamping.html | Resolved value of width / height when there's no used value isn't clamped by min/max properties
+  css/cssom/getComputedStyle-resolved-min-size-auto.html/ (16 runs)
+  css/cssom/getComputedStyle-root-variables.html | getComputedStyle should return CSS variables defined on :root
+  css/cssom/getComputedStyle-root.html | Accessing variables in :root pseudo-selector
+  css/cssom/getComputedStyle-ruby-width-height.html/ (5 runs)
+  css/cssom/getComputedStyle-shadow-inherit.html | Sanity check
+  css/cssom/getComputedStyle-shadow-inherit.html | toggle shadowRoot.host visibility
+  css/cssom/getComputedStyle-special-chars-crash.html
+  css/cssom/getComputedStyle-style-element-updates.html | Inserting a new CSS element that overrides the old one updates the computed style
+  css/cssom/getComputedStyle-style-element-updates.html | Sanity check: getComputedStyle works as expected
+  css/cssom/getComputedStyle-visibility-nominal-case.html | Real check: getComputedStyle returns hidden visibility
+  css/cssom/getComputedStyle-visibility-nominal-case.html | Sanity check: getComputedStyle returns apparent visibility
+  css/cssom/getComputedStyle-visibility-override.html | Sanity check: Parent is actually visibly hidden
+  css/cssom/getComputedStyle-visibility-override.html | computed visibility can be visible even if the parent is not
+  css/cssom/getComputedStyle-visibility-unset.html | Sanity check: Parent is actually visibly hidden
+  css/cssom/getComputedStyle-visibility-unset.html | computed visibility gets unset and inherits from parent
+  css/cssom/getComputedStyle-width-scroll.tentative.html | getComputedStyle() round-trips in presence of scrollbars
+  css/cssom/preferred-stylesheet-order.html | Preferred stylesheet where insertion order is reversed tree order
+  css/cssom/preferred-stylesheet-reversed-order.html | Preferred stylesheet where insertion order is tree order
+  css/cssom/property-accessors.html
+  css/cssom/resolved-border-width.html | checkbox
+  css/cssom/resolved-border-width.html | radio
+  css/cssom/selectorText-modification-restyle-002.html | Check initial color.
+  css/cssom/serialize-all-longhands.html | Computed style
+  css/cssom/serialize-custom-props.html/ (20 runs)
+  css/cssom/setproperty-custom-property-override-important.html | Inline style: setProperty() without priority overrides an important custom property
+  css/cssom/style-background-shorthand-overwrite.html | overwrite, computed
+  css/cssom/style-background-shorthand-overwrite.html | without overwrite, computed
+  css/cssom/style-color-values.html
+  css/cssom/style-element-insertion-removal-computed.html | Styles should be recomputed correctly after a <style> element is inserted.
+  css/cssom/style-element-insertion-removal-computed.html | Styles should be recomputed correctly after a <style> element is removed.
+  css/cssom/style-set-custom-property-priority.html/ (3 runs)
+  css/cssom/stylesheet-title.html | Preferred style sheet name
+  css/cssom/system-color-inherit.html | Dynamically override inherited color
+  css/cssom/system-color-inherit.html | Test color inheritance
+  css/cssom/system-color-lowercase.html
+
+skip: unsupported: WindowOrWorkerGlobalScope.btoa
+  fetch/api/credentials/authentication-basic.any.html/ (4 runs)
+  fetch/api/credentials/authentication-redirection.any.html
+
+skip: unsupported: a page of the type application/xhtml+xml
+  css/cssom/MediaList2.xhtml
+  css/cssom/getComputedStyle-page-rule.xhtml
+  css/cssom/xml-stylesheet-pi-in-doctype.xhtml
+  css/cssom/xml-stylesheet-pi-malformed-pseudo-attributes.xhtml
+
+skip: unsupported: get DocumentOrShadowRoot.styleSheets
+  css/cssom/CSSConditionRule-conditionText.html | CSSConditionRule.conditionText
+  css/cssom/CSSCounterStyleRule.html | CSSCounterStyleRule.cssText doesn't serialize with newlines
+  css/cssom/CSSFontFaceRule.html | CSSFontFaceRule.cssText doesn't serialize with newlines
+  css/cssom/CSSFontFeatureValuesRule.html/ (8 runs)
+  css/cssom/CSSImportRule-media-identity.html | CSSImportRule's media returns the associated stylesheet's media
+  css/cssom/CSSKeyframeRule-keyText-edge-cases.html
+  css/cssom/CSSKeyframeRule-keyText.html
+  css/cssom/CSSKeyframesRule-indexed-getter.html
+  css/cssom/CSSKeyframesRule.html | indexed getter, length
+  css/cssom/CSSKeyframesRule.html | name, cssRules, appendRule, findRule, deleteRule
+  css/cssom/CSSNamespaceRule.html | CSSOM - CSSNamespaceRule interface
+  css/cssom/CSSRule-type.html
+  css/cssom/CSSRuleList-appendRule-keyframe-001-crash.html
+  css/cssom/CSSRuleList-appendRule-keyframe-002-crash.html
+  css/cssom/CSSRuleList.html | CSSOM - CSSRuleList interface
+  css/cssom/CSSStyleRule-selectorText-setter.html
+  css/cssom/CSSStyleSheet-insertRule-computed.html | Styles should be recomputed correctly after insertRule even if the style cache was warmed up.
+  css/cssom/CSSStyleSheet.html
+  css/cssom/HTMLLinkElement-disabled-001.html | <link disabled> prevents the stylesheet from being in document.styleSheets (from parser)
+  css/cssom/HTMLLinkElement-load-event.html | Link element load event doesn't block the parser.
+  css/cssom/HTMLStyleElement-load-event.html | style elements fire load events properly
+  css/cssom/MediaList-parsing.html
+  css/cssom/MediaList.html | CSSOM - MediaList interface
+  css/cssom/StyleSheetList.html | CSSOM - StyleSheetList interface
+  css/cssom/css-rule-selector-text.html
+  css/cssom/cssimportrule-parent.html | @import stylesheet is properly unlinked from parent after removal
+  css/cssom/cssimportrule-sheet-identity.html | CSSImportRule has different sheets even if referencing the same URL
+  css/cssom/cssom-pagerule.html
+  css/cssom/cssstyledeclaration-cssfontrule.tentative.html
+  css/cssom/delete-namespace-rule-when-child-rule-exists.html | Deleting a @namespace rule when list contains anything other than @import or @namespace rules should throw InvalidStateError.
+  css/cssom/flex-serialization.html
+  css/cssom/insertRule-font-face.html | insertRule with font-face rule should not throw
+  css/cssom/insertRule-page-detached-grouping-rule-crash.html
+  css/cssom/insertRule-syntax-error-01.html | A syntax error in insertRule should throw and not affect the style of the page
+  css/cssom/invalid-pseudo-elements.html | CSSOM: Test that rules with invalid pseudo elements are not found
+  css/cssom/link-element-stylesheet-title.html | Executing setAttribute('title', '') results in the title being set to null
+  css/cssom/link-element-stylesheet-title.html | StyleSheet.title
+  css/cssom/overflow-serialization.html
+  css/cssom/page-descriptors.html
+  css/cssom/rule-restrictions.html | @keyframe
+  css/cssom/rule-restrictions.html | @page
+  css/cssom/selectorText-modification-restyle-002.html | Check that color changes correctly after shadow stylesheet selector and #container class is changed.
+  css/cssom/style-set-cssText.html
+  css/cssom/style-set-property.html
+  css/cssom/stylesheet-title.html | StyleSheet.title
+  css/cssom/stylesheets-in-non-rendered-document.html/ (3 runs)
+
+skip: unsupported: get LinkStyle.sheet
+  css/cssom/CSSContainerRule.tentative.html
+  css/cssom/CSSGroupingRule-cssRules.html | [SameObject] is honored
+  css/cssom/CSSGroupingRule-insertRule-computed.html | Styles should be recomputed correctly after insertRule and deleteRule on a CSSGroupingRule.
+  css/cssom/CSSGroupingRule-insertRule.html/ (7 runs)
+  css/cssom/CSSImportRule-insertRule-styleSheet-parentStyleSheet.html | insertRule @import produces a styleSheet whose parentStyleSheet is the containing sheet
+  css/cssom/CSSKeyframeRule.html
+  css/cssom/CSSKeyframesRule-appendRule-invalid.html/ (4 runs)
+  css/cssom/CSSKeyframesRule-deleteRule-detach.html | deleteRule() does not detach rules that were not removed
+  css/cssom/CSSKeyframesRule-deleteRule-detach.html | deleteRule() nullifies parentRule and parentStyleSheet on the removed keyframe rule
+  css/cssom/CSSKeyframesRule.html | cssText serialization of <string> names
+  css/cssom/CSSStyleRule-set-selectorText-namespace.html
+  css/cssom/CSSStyleRule-set-selectorText.html
+  css/cssom/StyleSheet-properties.html | StyleSheet and CSSStyleSheet properties
+  css/cssom/adoptedstylesheets-observablearray.html
+  css/cssom/at-namespace.html | CSS Test: @namespace in CSSOM is not severely broken
+  css/cssom/border-shorthand-serialization.html/ (3 runs)
+  css/cssom/change-rule-with-layers-crash.html
+  css/cssom/css-style-reparse.html | style.innerHTML modification
+  css/cssom/css-style-reparse.html | style.textContent modification
+  css/cssom/cssstyledeclaration-nested.html | CSSNestedDeclarationBlock cssom interactions
+  css/cssom/delete-namespace-rule-when-layer-statement-exists.html | Deleting a @namespace rule preceded by a @layer statement rule should throw InvalidStateError.
+  css/cssom/delete-namespace-rule-when-layer-statement-exists.html | Deleting a @namespace rule when a @layer statement rule precedes @import should throw InvalidStateError.
+  css/cssom/grouping-rule-no-nested-declarations.html/ (5 runs)
+  css/cssom/import-namespace-invalid-prelude.html/ (8 runs)
+  css/cssom/insert-dir-rule-crash.html
+  css/cssom/insert-invalid-where-rule-crash.html
+  css/cssom/insertRule-import-no-sheet-crash.html
+  css/cssom/insertRule-import-trailing-garbage-crash.html
+  css/cssom/nested-import-namespace-invalid.html/ (4 runs)
+  css/cssom/serialize-media-rule.html/ (12 runs)
+  css/cssom/set-selector-text-attachment.html | Modifying property value invalidates style, even after selectorText mutation
+  css/cssom/setproperty-custom-property-override-important.html | Style rule: setProperty() without priority overrides an important custom property
+  css/cssom/shadow-dom-style-sheet.html/ (3 runs)
+  css/cssom/stylesheet-same-origin.sub.html
+
+skip: unsupported: get Window.customElements
+  css/cssom/getComputedStyle-shadow-host.html | getComputedStyle() in shadow host
+
+skip: unsupported: get Window.location
+  css/cssom/CSSStyleSheet-constructable-baseURL.html | Constructing sheet with custom base URL ueses that URL for CSS rules
+  css/cssom/CSSStyleSheet-constructable-baseURL.html | Constructing sheet with relative URL adds to the constructor document's base URL
+  css/cssom/stylesheet-load-error-origin-clean.html
+  fetch/api/abort/general.any.html
+  fetch/api/basic/http-response-code.any.html | Fetch on 425 response should not be retried for non TLS early data.
+  fetch/api/basic/integrity.sub.any.html
+  fetch/api/basic/keepalive.any.html
+  fetch/api/basic/mode-same-origin.any.html
+  fetch/api/basic/referrer.any.html
+  fetch/api/basic/request-headers.any.html
+  fetch/api/basic/request-headers.any.html | Fetch with GET
+  fetch/api/basic/request-headers.any.html | Fetch with HEAD
+  fetch/api/basic/request-referrer.any.html
+  fetch/api/basic/request-upload-421.any.html | Fetch with POST with text body on 421 response should be retried once on new connection.
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'fetch'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.highWaterMark accessor returning invalid value should not affect stream creation by 'request'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.size accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.size accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.size accessor returning invalid value should not affect stream creation by 'fetch'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.size accessor returning invalid value should not affect stream creation by 'request'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.start accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.start accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.start accessor returning invalid value should not affect stream creation by 'fetch'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.start accessor returning invalid value should not affect stream creation by 'request'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.start function which errors the stream should not affect stream creation by 'consumeEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.start function which errors the stream should not affect stream creation by 'consumeNonEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.start function which errors the stream should not affect stream creation by 'fetch'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.start function which errors the stream should not affect stream creation by 'request'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.type accessor returning invalid value should not affect stream creation by 'consumeEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.type accessor returning invalid value should not affect stream creation by 'consumeNonEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.type accessor returning invalid value should not affect stream creation by 'fetch'
+  fetch/api/basic/stream-safe-creation.any.html | Object.prototype.type accessor returning invalid value should not affect stream creation by 'request'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'consumeNonEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'fetch'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.highWaterMark accessor should not affect stream creation by 'request'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.size accessor should not affect stream creation by 'consumeEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.size accessor should not affect stream creation by 'consumeNonEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.size accessor should not affect stream creation by 'fetch'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.size accessor should not affect stream creation by 'request'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.start accessor should not affect stream creation by 'consumeEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.start accessor should not affect stream creation by 'consumeNonEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.start accessor should not affect stream creation by 'fetch'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.start accessor should not affect stream creation by 'request'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.type accessor should not affect stream creation by 'consumeEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.type accessor should not affect stream creation by 'consumeNonEmptyRequest'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.type accessor should not affect stream creation by 'fetch'
+  fetch/api/basic/stream-safe-creation.any.html | throwing Object.prototype.type accessor should not affect stream creation by 'request'
+  fetch/api/cors/cors-basic.any.html
+  fetch/api/cors/cors-cookies-redirect.any.html
+  fetch/api/cors/cors-cookies.any.html
+  fetch/api/cors/cors-expose-star.sub.any.html
+  fetch/api/cors/cors-filtering.sub.any.html
+  fetch/api/cors/cors-keepalive.any.html
+  fetch/api/cors/cors-multiple-origins.sub.any.html
+  fetch/api/cors/cors-no-preflight.any.html
+  fetch/api/cors/cors-origin.any.html
+  fetch/api/cors/cors-preflight-cache-tainted.any.html
+  fetch/api/cors/cors-preflight-cache.any.html
+  fetch/api/cors/cors-preflight-not-cors-safelisted.any.html
+  fetch/api/cors/cors-preflight-redirect.any.html
+  fetch/api/cors/cors-preflight-referrer.any.html
+  fetch/api/cors/cors-preflight-response-validation.any.html
+  fetch/api/cors/cors-preflight-safelist-value-size.any.html
+  fetch/api/cors/cors-preflight-star.any.html
+  fetch/api/cors/cors-preflight-status.any.html
+  fetch/api/cors/cors-preflight-unterminated-body.any.html | CORS preflight response with a body that never terminates does not stall the fetch
+  fetch/api/cors/cors-preflight.any.html
+  fetch/api/cors/cors-redirect-credentials.any.html
+  fetch/api/cors/cors-redirect-preflight.any.html
+  fetch/api/cors/cors-redirect.any.html
+  fetch/api/cors/data-url-iframe.html/ (3 runs)
+  fetch/api/cors/data-url-shared-worker.html/ (3 runs)
+  fetch/api/cors/data-url-worker.html/ (3 runs)
+  fetch/api/policies/referrer-no-referrer-service-worker.https.html
+  fetch/api/policies/referrer-origin-service-worker.https.html
+  fetch/api/policies/referrer-origin-when-cross-origin-service-worker.https.html
+  fetch/api/policies/referrer-origin-when-cross-origin.html
+  fetch/api/policies/referrer-origin.html
+  fetch/api/policies/referrer-unsafe-url-service-worker.https.html
+  fetch/api/policies/referrer-unsafe-url.html
+  fetch/api/redirect/redirect-back-to-original-origin.any.html
+  fetch/api/redirect/redirect-keepalive.any.html
+  fetch/api/redirect/redirect-keepalive.https.any.html
+  fetch/api/redirect/redirect-mode.any.html
+  fetch/api/redirect/redirect-origin.any.html
+  fetch/api/redirect/redirect-referrer-override.any.html
+  fetch/api/redirect/redirect-referrer.any.html
+  fetch/api/redirect/redirect-to-dataurl.any.html
+  fetch/api/request/destination/fetch-destination-frame.https.html | Initialize global state
+  fetch/api/request/destination/fetch-destination-iframe.https.html | Initialize global state
+  fetch/api/request/destination/fetch-destination-no-load-event.https.html | Initialize global state
+  fetch/api/request/destination/fetch-destination-prefetch.https.html | Initialize global state
+  fetch/api/request/destination/fetch-destination-worker.https.html | Initialize global state
+  fetch/api/request/destination/fetch-destination.https.html | Initialize global state
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" (with "same-origin") does not follow redirects across origins and rejects with Etag and fresh response
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" (with "same-origin") does not follow redirects across origins and rejects with Etag and stale response
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" (with "same-origin") does not follow redirects across origins and rejects with Last-Modified and fresh response
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" (with "same-origin") does not follow redirects across origins and rejects with Last-Modified and stale response
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" (with "same-origin") uses cached same-origin redirects to same-origin content with Etag and fresh response
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" (with "same-origin") uses cached same-origin redirects to same-origin content with Etag and stale response
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" (with "same-origin") uses cached same-origin redirects to same-origin content with Last-Modified and fresh response
+  fetch/api/request/request-cache-only-if-cached.any.html | RequestCache "only-if-cached" (with "same-origin") uses cached same-origin redirects to same-origin content with Last-Modified and stale response
+  fetch/api/request/request-init-003.sub.html
+  fetch/api/request/request-keepalive-quota.html?include=fast
+  fetch/api/request/request-keepalive-quota.html?include=slow-1
+  fetch/api/request/request-keepalive-quota.html?include=slow-2
+  fetch/api/request/request-keepalive-quota.html?include=slow-3
+  fetch/api/request/request-reset-attributes.https.html/ (3 runs)
+  fetch/api/request/url-encoding.html
+
+skip: unsupported: new CSSStyleSheet
+  css/cssom/CSSKeyframesRule-appendRule-multiple.html | appendRule with a single keyframe rule works
+  css/cssom/CSSKeyframesRule-appendRule-multiple.html | appendRule with multiple keyframe rules silently does nothing
+  css/cssom/CSSStyleSheet-constructable-baseURL.html | Constructing sheet with invalid base URL throws a NotAllowedError
+  css/cssom/CSSStyleSheet-constructable-cssRules.html | cssRules doesn't change on replace / replaceSync
+  css/cssom/CSSStyleSheet-constructable-disabled-regular-sheet-insertion.html | Shouldn't crash / assert when inserting a stylesheet after there are disabled constructable sheets
+  css/cssom/CSSStyleSheet-constructable-disallow-import.tentative.html/ (4 runs)
+  css/cssom/CSSStyleSheet-constructable-duplicate.html/ (4 runs)
+  css/cssom/CSSStyleSheet-constructable-invalidation.html/ (3 runs)
+  css/cssom/CSSStyleSheet-constructable-replace-cssRules.html | cssRules tests (sync: false)
+  css/cssom/CSSStyleSheet-constructable-replace-cssRules.html | cssRules tests (sync: true)
+  css/cssom/CSSStyleSheet-constructable-replace-thenable.html | CSSStyleSheet.replace/replaceSync() when stylesheet is a thenable
+  css/cssom/CSSStyleSheet-constructable-replaceSync-detached.html/ (5 runs)
+  css/cssom/CSSStyleSheet-constructable.html | Attaching a shadow root that already has adopted stylesheets work
+  css/cssom/CSSStyleSheet-constructable.html | CSSStyleSheet.replace produces Promise<CSSStyleSheet>
+  css/cssom/CSSStyleSheet-constructable.html | Changes to constructed stylesheets through CSSOM is reflected
+  css/cssom/CSSStyleSheet-constructable.html | Constructed style sheets can be applied on document
+  css/cssom/CSSStyleSheet-constructable.html | Constructed style sheets can be applied on shadow root
+  css/cssom/CSSStyleSheet-constructable.html | Constructed stylesheet can be used and modified in multiple TreeScopes
+  css/cssom/CSSStyleSheet-constructable.html | Re-attaching shadow host and updating attributes work
+  css/cssom/CSSStyleSheet-constructable.html | Re-attaching shadow host with adopted stylesheets work
+  css/cssom/CSSStyleSheet-constructable.html | new CSSStyleSheet produces empty CSSStyleSheet
+  css/cssom/CSSStyleSheet-constructable.html | title can be set in the CSSStyleSheet constructor
+  css/cssom/CSSStyleSheet-replace-detach-old-rules.html/ (4 runs)
+  css/cssom/CSSStyleSheet-replace-parse-errors.html/ (8 runs)
+  css/cssom/CSSStyleSheet-template-adoption.html | adoptedStyleSheets won't be cleared when adopting into/from <template>s
+  css/cssom/StyleSheetList-constructable-shadow-with-style-recalc.html | shadowRoot.styleSheets does not include adopted style sheets
+  css/cssom/StyleSheetList-constructable-shadow.html | shadowRoot.styleSheets does not include adopted style sheets
+  css/cssom/StyleSheetList-constructable-with-style-recalc.html | document.styleSheets does not include adopted style sheets
+  css/cssom/StyleSheetList-constructable.html | document.styleSheets does not include adopted style sheets
+  css/cssom/adoptedstylesheets-cascade-order.html/ (13 runs)
+  css/cssom/adoptedstylesheets-modify-array-and-sheet.html
+  css/cssom/cssstyledeclaration-all-shorthand.html | getPropertyValue('all') returns css-wide keyword when 'all' overrides prior property via insertRule
+  css/cssom/cssstyledeclaration-all-shorthand.html | getPropertyValue('all') returns empty string when property overridden after 'all' via insertRule
+  css/cssom/cssstyledeclaration-all-shorthand.html | getPropertyValue('all') returns empty string when single property overridden after 'all' via insertRule
+  css/cssom/cssstyledeclaration-all-shorthand.html | getPropertyValue('all') returns later 'all' value when it overrides earlier 'all' and properties via insertRule
+  css/cssom/medialist-mutation-after-owner-gc.html | CSSMediaRule media: appendMedium() after owner GC
+  css/cssom/medialist-mutation-after-owner-gc.html | CSSMediaRule media: deleteMedium() after owner GC
+  css/cssom/medialist-mutation-after-owner-gc.html | CSSMediaRule media: mediaText setter after owner GC
+  css/cssom/set-selector-text-detached-rule-delete-crash.html
+  css/cssom/set-selector-text-detached-rule-replace-crash.html
+  css/cssom/style-cssText-mutations.html | rule cssText reflects property, priority, shorthand, and declaration replacements
+
+skip: unsupported: new Worker
+  fetch/api/basic/request-referrer-redirected-worker.html
+  fetch/api/policies/csp-blocked-worker.html
+  fetch/api/policies/referrer-no-referrer-worker.html
+  fetch/api/policies/referrer-origin-when-cross-origin-worker.html
+  fetch/api/policies/referrer-origin-worker.html
+  fetch/api/policies/referrer-unsafe-url-worker.html
+
+skip: unsupported: set HTMLElement.innerText
+  css/cssom/getComputedStyle-insets-absolute-crash.html
+
+skip: unsupported: set HTMLTextAreaElement.value
+  css/cssom/caretPositionFromPoint-textarea.html | Point in blank space below non-Latin text of a textarea resolves to the end of the value

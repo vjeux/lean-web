@@ -725,6 +725,7 @@ mod tests {
             mode: Mode::Only,
             status: *status,
             why: if *status == Status::Pass { String::new() } else { "it says\nno".into() },
+            parts: Vec::new(),
             steps: None,
             seconds: 0.0,
             megabytes: None,

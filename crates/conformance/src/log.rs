@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context as _, Result, ensure};
 use serde::{Deserialize, Serialize};
 
-use crate::expectations::Key;
+use crate::expectations::{Key, part_of};
 use crate::judge::{Status, Verdict};
 use crate::runs::Mode;
 
@@ -38,6 +38,24 @@ pub struct Logged {
     /// The most memory that its runner had, in MiB. Those of the runs before it in the same process count as well.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub megabytes: Option<u64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub parts: Vec<Part>,
+}
+
+/// A part of a run that has an end of its own: a subtest of a page (spec 004 FR2).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Part {
+    /// What it is called in its run. No other part of the run is.
+    pub name: String,
+    pub status: Status,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub why: String,
+}
+
+impl Part {
+    pub fn verdict(&self) -> Verdict {
+        Verdict { status: self.status, why: self.why.clone() }
+    }
 }
 
 impl Logged {
@@ -47,6 +65,17 @@ impl Logged {
 
     pub fn verdict(&self) -> Verdict {
         Verdict { status: self.status, why: self.why.clone() }
+    }
+
+    /// Its parts, each as what the expectations call it.
+    pub fn parts(&self) -> impl Iterator<Item = (Key, &Part)> {
+        self.parts.iter().map(|part| ((part_of(&self.test, &part.name), self.mode), part))
+    }
+
+    /// What it counts for: each of its parts, and the run itself when it has none or did not end well.
+    pub fn statuses(&self) -> impl Iterator<Item = Status> {
+        let itself = (self.parts.is_empty() || self.status != Status::Pass).then_some(self.status);
+        itself.into_iter().chain(self.parts.iter().map(|part| part.status))
     }
 }
 
@@ -172,17 +201,32 @@ mod tests {
             steps,
             seconds: 0.5,
             megabytes: None,
+            parts: Vec::new(),
         };
+        let part = |name: &str, status, why: &str| Part { name: name.into(), status, why: why.into() };
         let runs = vec![
             run("a/b.js", Mode::Strict, Status::Fail, Some(3)),
             Logged { megabytes: Some(70), ..run("a/c", Mode::Only, Status::Crash, None) },
+            Logged {
+                parts: vec![part("one", Status::Pass, ""), part("the | other", Status::Fail, "1 is not 2")],
+                ..run("a/d", Mode::Only, Status::Pass, None)
+            },
         ];
         let log = Log { ran, runs };
         let path = std::env::temp_dir().join(format!("lean-web-log-{}/a.jsonl", std::process::id()));
         log.write(&path).unwrap();
         let text = std::fs::read_to_string(&path).unwrap();
         std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
-        assert_eq!(text.lines().count(), 3);
+        assert_eq!(text.lines().count(), 4);
+        // spec 004 FR2: a part stands behind its run, and is counted, and so is a run that has none or did not end well.
+        let parts = r#","parts":[{"name":"one","status":"pass"},{"name":"the | other","status":"fail","why":"1 is not 2"}]}"#;
+        assert!(text.lines().nth(3).unwrap().ends_with(parts), "{text}");
+        let keys: Vec<String> = log.runs[2].parts().map(|((test, _), _)| test).collect();
+        assert_eq!(keys, ["a/d | one", "a/d | the | other"]);
+        assert_eq!(log.runs[2].statuses().collect::<Vec<_>>(), [Status::Pass, Status::Fail]);
+        let stopped = Logged { status: Status::Timeout, ..log.runs[2].clone() };
+        assert_eq!(stopped.statuses().collect::<Vec<_>>(), [Status::Timeout, Status::Pass, Status::Fail]);
+        assert_eq!(log.runs[1].statuses().collect::<Vec<_>>(), [Status::Crash]);
         assert_eq!(
             text.lines().nth(1).unwrap(),
             r#"{"test":"a/b.js","mode":"strict","status":"fail","why":"it \"says\"\nso","steps":3,"seconds":0.5}"#
@@ -206,6 +250,7 @@ mod tests {
             steps: None,
             seconds: 1.0,
             megabytes: None,
+            parts: Vec::new(),
         };
         assert!(Going::left(&path, &ran).unwrap_err().to_string().contains("no run was cut off"));
         let empty = Log { ran: ran.clone(), runs: vec![] };

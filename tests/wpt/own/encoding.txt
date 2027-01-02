@@ -1,0 +1,3 @@
+pass
+pass the encoding
+pass each byte is a character

@@ -1,0 +1,46 @@
+# What the suite `wpt` does not run, and why (spec 004 FR1, FR2, Annex A). `tests/wpt/README.md` says how a directory comes to run.
+# Besides, whole kinds of tests don't run yet or never will, which `crates/wpt-tests/src/suite.rs` says: reference tests, those for a person, and those in workers.
+
+# Directories and files that do not run, whoever names them, each with its reason: none is left out.
+[directories]
+
+# What nobody has run yet, by directory: it runs when somebody names it or a directory in it, and with `--update` in each cycle from then on. A directory that is not here runs, or the suite refuses.
+[later]
+compression = "nobody has run it yet"
+console = "nobody has run it yet"
+content-security-policy = "nobody has run it yet"
+css = "nobody has run it yet"
+dom = "nobody has run it yet"
+domparsing = "nobody has run it yet"
+encoding = "nobody has run it yet"
+fetch = "nobody has run it yet"
+fullscreen = "nobody has run it yet"
+hr-time = "nobody has run it yet"
+html = "nobody has run it yet"
+imagebitmap-renderingcontext = "nobody has run it yet"
+input-events = "nobody has run it yet"
+mimesniff = "nobody has run it yet"
+navigation-timing = "nobody has run it yet"
+performance-timeline = "nobody has run it yet"
+pointerevents = "nobody has run it yet"
+pointerlock = "nobody has run it yet"
+quirks = "nobody has run it yet"
+requestidlecallback = "nobody has run it yet"
+resource-timing = "nobody has run it yet"
+scheduler = "nobody has run it yet"
+selection = "nobody has run it yet"
+server-timing = "nobody has run it yet"
+storage = "nobody has run it yet"
+streams = "nobody has run it yet"
+svg = "nobody has run it yet"
+uievents = "nobody has run it yet"
+url = "nobody has run it yet"
+urlpattern = "nobody has run it yet"
+user-timing = "nobody has run it yet"
+wasm = "nobody has run it yet"
+webgl = "nobody has run it yet"
+webidl = "nobody has run it yet"
+web-locks = "nobody has run it yet"
+webmessaging = "nobody has run it yet"
+webstorage = "nobody has run it yet"
+xhr = "nobody has run it yet"

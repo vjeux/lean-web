@@ -1081,9 +1081,15 @@ impl Word {
 
 /// The words of a name that a generator puts together from a text, by the standard's own rules: `%Array.prototype.sort%`
 /// (§6.1.7.4), `get dotAll` (§18), `BoundNames@ForBinding.2`, and `Evaluation@DefaultClause.1-2` for an alternative without
-/// what is optional in it; and by those of the notation, `new DOMQuad` and `currentState` (docs/notation.md). What is called
-/// like a file of a test is no such name.
+/// what is optional in it; and by those of the notation, `new DOMQuad` and `currentState` (docs/notation.md). A property of CSS
+/// in quotes, `'accent-color'`, is its type in the value definition syntax, which `crates/notation/src/web/grammars.rs` makes of its
+/// name. What is called like a file of a test is no such name.
 fn words_of_a_name(text: &str, extensions: &HashSet<&str>) -> Option<Vec<Word>> {
+    if let Some(property) = text.strip_prefix('\'').and_then(|text| text.strip_suffix('\'')) {
+        let is_part = |part: &&str| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_lowercase());
+        let parts: Vec<&str> = property.split('-').collect();
+        return parts.iter().all(is_part).then(|| parts.into_iter().map(Word::of).collect());
+    }
     let name = text.strip_prefix('%').and_then(|text| text.strip_suffix('%')).unwrap_or(text);
     let name = ["get ", "set ", "new "].iter().find_map(|kind| name.strip_prefix(kind)).unwrap_or(name);
     let is_alternative = |last: &str| {
@@ -2375,8 +2381,25 @@ mod tests {
             "a.js",
             "1.2",
             "aB",
+            "'accent-color'",
+            "'an odd input'",
+            "'-x'",
         ];
-        let expected = [Some(3), Some(1), Some(2), Some(2), None, None, None, None, Some(1), Some(1)];
+        let expected = [
+            Some(3),
+            Some(1),
+            Some(2),
+            Some(2),
+            None,
+            None,
+            None,
+            None,
+            Some(1),
+            Some(1),
+            Some(2),
+            None,
+            None,
+        ];
         assert_eq!(names.map(words), expected);
         // One that is in both is one that somebody wrote.
         let modules = [generated, written].map(|path| Module::new(path, "def a := \"get dotAll\""));

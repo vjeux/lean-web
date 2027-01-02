@@ -276,6 +276,7 @@ mod tests {
             steps: Some(steps),
             seconds,
             megabytes: Some(700),
+            parts: Vec::new(),
         };
         let runs = [
             run("a/b.js", Mode::Strict, Status::Pass, 2_000_000_000, 2_500.0),

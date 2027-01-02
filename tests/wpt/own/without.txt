@@ -1,0 +1,4 @@
+skip: unsupported: WPT's server: the program /fetch/api/resources/script-with-header.py
+skip asks for one: unsupported: WPT's server: the program /fetch/api/resources/method.py
+pass the page is loaded all the same
+pass comes after a script that is none

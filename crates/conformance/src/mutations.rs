@@ -270,7 +270,7 @@ impl<S: Runs> Asked for S {
     }
 
     fn ask(&self, worker: &mut Worker, run: &S::Run, limits: &Limits) -> Result<Verdict> {
-        Ok(self.run(worker, run, limits)?.verdict)
+        Ok(self.run(worker, run, limits)?.whole())
     }
 
     fn clause<'a>(&self, run: &'a S::Run) -> Option<&'a str> {

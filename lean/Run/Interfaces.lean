@@ -52,9 +52,12 @@ def newEmbedderPolicy : Expr := .record n%"embedder policy" [n%"value", n%"repor
 def newPolicyContainer : Alg := operation n%"a new policy container" [n%"given"] [
   .return_ 1 (.record n%"policy container" [n%"CSP list", n%"embedder policy", n%"referrer policy"] [.list [], newEmbedderPolicy, text u%"strict-origin-when-cross-origin"])]
 
+/-- The address of the shell's page. A program whose pages have others has an operation of its host in its place. -/
+def theAddress : Alg := operation n%"Idl.TheAddress" [] [.return_ 1 (text u%"http://localhost/")]
+
 /-- What gives the address of the shell's page, and its origin. -/
-def address : Expr := .call n%"URLParser" [text u%"http://localhost/"]
-def origin : Expr := .record n%"tuple origin" [n%"scheme", n%"host", n%"port", n%"domain"] [text u%"http", text u%"localhost", .lit .null, .lit .null]
+def address : Expr := .call n%"URLParser" [.call n%"Idl.TheAddress" []]
+def origin : Expr := .call n%"OriginOfURL" [address]
 
 /-- An algorithm that gives what an expression says, with what it knows from here. -/
 def gives (e : Expr) (captures : List Name := []) : Expr := .closure false [] captures [.return_ 1 e]
@@ -359,7 +362,7 @@ def webs : List Program := websFor Ecma.Gen.Es2026.AnnexB.program
 def haveDocuments : Bool := webs.any (·.algs.contains n%"CreateADocument")
 
 def shell : Program where
-  algs := .ofEntries (([isNotIsolated, newRealm, newRealmFunction, runScript, callFunction, goOnOnce, Host.Test.print] ++
+  algs := .ofEntries (([theAddress, isNotIsolated, newRealm, newRealmFunction, runScript, callFunction, goOnOnce, Host.Test.print] ++
     (if haveDocuments then [beginWindow, giveADocument, giveANavigable] else [nothing n%"Idl.GiveADocument" [n%"global"]]) ++ atoms ++
     (ofACheckpoint ++ ofAScript ++ ofAnOpenedDocument ++ ofAStyleSheet ++ ofALoadedPage ++ ofHTMLForDOM ++ ofLater).filter fun a => !webs.any (·.algs.contains a.id)).map fun a => (a.id, a))
   fills := [requiresGlobalObject, requiresGlobalThis, createGlobalObject, defineGlobalProperties]
