@@ -1,0 +1,7 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers. Of `not recorded` ones nobody has written it down:
+# whoever knows how these went writes that behind it, with the commit or the file where it stands.
+
+not recorded: they were asked first at the commit that brought them, and all 18 stopped with `unsupported: clusters`, as `tests/expectations/unicode-examples/latest.txt` of the commit behind it has it. `cargo xtask conformance` looked for the examples of a sub-project in that sub-project alone then, and wrote nothing down
+  3.1.1/table-2/1 3.1.1/table-2/2 3.1.1/table-2/3 3.1.1/table-2/4 3.1.1/table-2/5 3.1.1/table-2/6 3.1.1/table-2/7 3.1.1/table-2/8 3.1.1/table-2/9 3.1.1/table-2/10 3.1.1/table-2/11
+  3.1.1/table-2/12 3.1.1/table-2/13 3.1.1/table-2/14 2/requirement-5/1 2/requirement-5/2 3.1.1/requirement-3/1 3.1.1/requirement-3/2
