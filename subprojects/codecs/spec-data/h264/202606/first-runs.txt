@@ -1,0 +1,13 @@
+# How the program of this part answered each example the first time that it was asked (spec 006 FR17, DEC-27). `cargo xtask conformance` writes this, and nobody else. The number in front of a run is
+# one of its examples as they were then: a commit before it has them, so that everybody sees what was changed after somebody had seen the answers.
+
+ecac68534053c231: 14 of 21 passed
+  7.4.1.2.1/19/3 E.2.1/215/1 E.2.1/215/2 8.5.12.1/5/4 8.5.12.1/5/5 8.5.12.1/5/6 7.4.1.2.1/22/4 7.4.1.2.1/22/6 7.4.1.2.1/22/7 7.4.1.2.1/17/1 E.2.1/66/8 E.2.1/66/10 E.2.1/66/12
+  E.2.1/66/14
+  7.4.1.2.1/19/4 fail: {"kept":true} instead of {"error":"a stream may not have that"}
+  7.4.1.2.1/22/5 fail: {"kept":true} instead of {"error":"a stream may not have that"}
+  7.4.1.2.1/17/2 fail: {"kept":true} instead of {"error":"a stream may not have that"}
+  E.2.1/66/9 fail: {"samples":[1023,592,592]} instead of {"error":"no meaning"}
+  E.2.1/66/11 fail: {"samples":[665,665,1023]} instead of {"error":"no meaning"}
+  E.2.1/66/13 fail: {"samples":[892,1023,892]} instead of {"error":"no meaning"}
+  E.2.1/66/15 fail: {"samples":[1023,623,623]} instead of {"error":"no meaning"}
