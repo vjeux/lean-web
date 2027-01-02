@@ -3,7 +3,7 @@
 helper 9.4.1: Bookkeeping for the places on the page: those of all boxes in a block formatting context are counted from the content edge of its box, and here from the initial containing block on
 
   operation PlaceTheBoxesIn(root, x, y)
-    for each child in root.[[children]] do perform PlaceABoxOnThePage(child, 0, 0, x, y)
+    for each child in TheBoxesInside(root) do perform PlaceABoxOnThePage(child, 0, 0, x, y)
     return ~unused~
 
 helper 9.4.1: Bookkeeping for the places on the page: one of these boxes with all inside of it; what establishes a block formatting context has a count of its own. _left_ and _top_ are where the box around it is in that context, and _x_ and _y_ where that one is on the page. Each place is counted from the box around it, for there it gets to the largest length first in Chromium and WebKit (`InTheRangeOfLayout`)
@@ -13,11 +13,43 @@ helper 9.4.1: Bookkeeping for the places on the page: one of these boxes with al
     let ownTop = box.[[y]]
     set box.[[x]] = InTheRangeOfLayout(x + InTheRangeOfLayout(ownLeft - left))
     set box.[[y]] = InTheRangeOfLayout(y + InTheRangeOfLayout(ownTop - top))
-    if box.[[node]] is an Object with slot [[Element]] then perform GiveABoxTo(box.[[node]], box)
+    if IsAbsolutelyPositioned(box) is true then
+      note "Its [[x]] and [[y]] are its static position. It is laid out when all in the flow has its place, for its containing block can be anywhere around it."
+      #append(box, TheOutermostBoxOf(box).[[waiting]])
+      return ~unused~
+    perform MoveByTheOffsetOf(box)
+    if box.[[node]] is not null then perform GiveABoxTo(box.[[node]], box)
+    if box.[[kind]] is one of (~text~, ~inline box~, ~line break~) then return ~unused~
     if EstablishesABlockFormattingContext(box) is true then perform PlaceTheBoxesIn(box, box.[[x]] + box.[[borders]][3] + box.[[paddings]][3], box.[[y]] + box.[[borders]][0] + box.[[paddings]][0])
     else
-      for each child in box.[[children]] do perform PlaceABoxOnThePage(child, ownLeft, ownTop, box.[[x]], box.[[y]])
+      for each child in TheBoxesInside(box) do perform PlaceABoxOnThePage(child, ownLeft, ownTop, box.[[x]], box.[[y]])
     return ~unused~
+
+helper 9.4.2: Bookkeeping for the places on the page: what stands in a box. In the lines of a block container these are the fragments of its inline boxes and of its text, which “are distributed across several line boxes”, and the floats among them
+
+  operation TheBoxesInside(box)
+    if box.[[kind]] is not ~block container~ or HasInlineContent(box) is false then return box.[[children]]
+    let out = TheBoxesInTheLinesOf(box)
+    perform AddTheFloatsInside(box, out)
+    return out
+
+helper 9.4.2: Bookkeeping for the places on the page: the floats in the inline boxes of a block container. An absolutely positioned box has a fragment of its own in a line
+
+  operation AddTheFloatsInside(box, out)
+    for each child in box.[[children]]
+      if IsFloating(child) is true then #append(child, out)
+      else if child.[[kind]] is ~inline box~ then perform AddTheFloatsInside(child, out)
+    return ~unused~
+
+helper 9.2.1.1: a block as a box of the inline boxes that are “broken around the block-level box”, which all three browsers have it for (DIFFERENCES.md). It is as wide as its containing block, as in Chromium and WebKit, and has no width where it has no height, as in WebKit
+
+  operation AsABoxOfTheInlineBoxesAround(box)
+    let out = ALayoutBox(null, ~inline box~, ~inline~, box.[[style]])
+    set out.[[x]] = box.[[x]] - box.[[margins]][3]
+    set out.[[y]] = box.[[y]]
+    set out.[[height]] = TheHeightOfTheBorderBoxOf(box)
+    if out.[[height]] > 0 then set out.[[width]] = TheBlockContainerAround(box).[[width]]
+    return out
 
 helper 9.1: Bookkeeping for who asks for the boxes of an element: one more of them
 
@@ -34,3 +66,43 @@ helper 9.1: Bookkeeping for who asks for the boxes of an element: those that it 
     perform TheLayoutOf(element.[[node document]])
     let known = WhatIsKnownOf(element)
     if known has field [[boxes]] then return known.[[boxes]] else return « »
+
+helper 9.4.3: “Once a box has been laid out according to the normal flow or floated, it may be shifted relative to this position. This is called relative positioning”: by the offsets of the element that generated it and of the inline boxes around it up to its block container
+
+  operation MoveByTheOffsetOf(box) -- [10.3/prose-1, 10.6/prose-1]
+    for each element in box.[[inline boxes around]] do perform MoveABox(box, TheOffsetOf(element, box))
+    if box.[[level]] is ~block~ and IsInTheNormalFlow(box) is true then
+      note "Where the block is without the offset that it has of its own."
+      for each element in box.[[inline boxes around]] do perform GiveABoxTo(element, AsABoxOfTheInlineBoxesAround(box))
+    if box.[[kind]] is one of (~text~, ~inline box~, ~line break~) or box.[[level]] is ~inline~ or IsInTheNormalFlow(box) is false then
+      let around = box.[[around in the line]]
+      while around is not null and around.[[kind]] is ~inline box~
+        perform MoveABox(box, TheOffsetOf(around.[[node]], around))
+        set around = around.[[parent]]
+    if box.[[node]] is an Object with slot [[Element]] then perform MoveABox(box, TheOffsetOf(box.[[node]], box))
+    return ~unused~
+
+helper 9.4.3: Bookkeeping for relative positioning: a box further to the right and down
+
+  operation MoveABox(box, offset)
+    set box.[[x]] = InTheRangeOfLayout(box.[[x]] + offset[0])
+    set box.[[y]] = InTheRangeOfLayout(box.[[y]] + offset[1])
+    return ~unused~
+
+helper 9.6: “In the absolute positioning model, a box is explicitly offset with respect to its containing block. It is removed from the normal flow entirely (it has no impact on later siblings)”: each of these boxes when its containing block has its place, those around others first
+
+  operation LayOutWhatIsPositioned(layout)
+    while not #isEmpty(layout.[[waiting]])
+      let box = layout.[[waiting]][0]
+      #removeFirst(layout.[[waiting]])
+      perform LayOutAnAbsolutelyPositionedBox(box)
+      if box.[[node]] is not null then perform GiveABoxTo(box.[[node]], box)
+      perform PlaceTheBoxesIn(box, box.[[x]] + box.[[borders]][3] + box.[[paddings]][3], box.[[y]] + box.[[borders]][0] + box.[[paddings]][0])
+    return ~unused~
+
+helper 9.1: Bookkeeping for the boxes that wait: the initial containing block, which has them
+
+  operation TheOutermostBoxOf(box)
+    let at = box
+    while at.[[parent]] is not null do set at = at.[[parent]]
+    return at

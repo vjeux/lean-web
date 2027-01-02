@@ -1,5 +1,8 @@
-# What the definitions of CSS Positioned Layout 3 are called that steps of other texts name. Its own steps nobody has written yet.
+# What the definitions of CSS Positioned Layout 3 are called that steps of other texts name, and which of its lists are cases and rules, whose sentences have their numbers at the steps in `positioned.notation`.
 
 [definitions]
+def-cb+1: no steps
+resolving-insets+1: no steps
+abspos-auto-size+1: no steps
 absolute-positioning-layout: operation LayOutAsIfAbsolutelyPositioned(contents, inlineSize, blockSize)
 stacking: operation TheColorOfTheContentAt(element, containingBlock, place)

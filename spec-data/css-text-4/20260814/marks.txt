@@ -24,18 +24,48 @@ characters/prose-2 reader
   In turn, a single encoding character can be represented in the data
 characters/requirement-1 reader
   Therefore the term character is fairly ambiguous where technical
-typographic-letter-unit Unicode.Segmentation.CssCharacter.isLetter
+typographic-letter-unit steps characters
   #7f79cd6278377cda
+letter steps characters
+  #7f79cd6278377cda
+text-transform-property/requirement-1 steps text-transform-property
+  #1b478b85d86997e9
 text-transform-property/requirement-2 out it asks something of authors, and nothing of who reads what they make
   Authors must not rely on text-transform for semantic purposes; rather the
 text-transform-property/prose-1 head
   Values have the following meanings:
+text-transform-property/prose-2 steps text-transform-property
+  #5ef870a6c72ff51a
+text-transform-property/prose-3 steps helper:TheTransformedItems
+  #089913e9fd95da77
+text-transform-property/prose-4 steps helper:TheTransformedItems
+  #cb39b2bf1fba9c96
+text-transform-property/prose-5 steps helper:TheTransformedItems
+  #9b3d00cd14111b99
+text-transform-property/prose-6 steps helper:TheTransformedItems
+  #5bee2545fc23f8e7
+text-transform-property/requirement-3 steps helper:TheTransformedItems
+  #9d9c26a33809d95d
 text-transform-property/prose-7 reader
   See MathML Core § 4.2 The math-auto transform.
+text-transform-mapping/requirement-1 steps helper:IsTheFirstLetterOfAWord
+  #c927302f23945f4d
+full-width steps helper:TheTransformedItems
+  #7eca2904d62008c5
+half-width steps helper:TheTransformedItems
+  #7eca2904d62008c5
 text-transform-mapping/prose-1 reader
   The mappings for small Kana to full-size Kana are defined in Appendix G:
 text-transform-order/prose-1 head
   When multiple transformations need to be applied, they are applied in the
+text-transform-order/prose-3 steps text-transform-property
+  #78c46fbfd4d9452f
+text-transform-order/prose-4 steps text-transform-property
+  #8997551fc1a42255
+text-transform-order/prose-5 steps text-transform-property
+  #6987588b21a3753c
+text-transform-order/prose-6 steps text-transform-property
+  #80b80a8279e2c4a9
 white-space-property/prose-1 head
   This property is a shorthand for white-space-collapse, text-wrap-mode,
 white-space-property/prose-2 reader
@@ -52,16 +82,64 @@ white-space-property/prose-5 head
   The following informative table summarizes the behavior of various
 white-space-processing/prose-1 reader
   The source text of a document often contains formatting that is not
+white-space-processing/prose-2 steps white-space-processing
+  #79318c6fc6563946
+white-space-processing/requirement-1 steps word-spacing-property
+  #dc22b16dd0972476
+white-space-processing/prose-3 steps white-space-processing
+  #5c7e3b4b863a4468
 white-space-collapsing/requirement-2 head
   This property specifies whether and how white space is collapsed. Values
+white-space-collapsing/prose-1 steps white-space-processing
+  #53283af4e592eb8d
+white-space-collapsing/prose-2 steps white-space-processing
+  #f0d272ad0a2b0bbc
+white-space-collapsing/prose-3 steps white-space-processing
+  #a9a786c01f720b26
+white-space-collapsing/prose-4 steps white-space-processing
+  #8380c864e38a3c2a
+white-space-collapsing/prose-5 steps helper:WhatACharacterDoesAtTheEndOfALine
+  #bb56286578914940
+white-space-collapsing/prose-6 steps helper:WhatACharacterDoesAtTheEndOfALine
+  #b8bb08678111dd51
+white-space-collapsing/prose-7 steps white-space-phase-1
+  #766ea66805d4476a
+white-space-collapsing/prose-8 steps white-space-processing
+  #00781d7d2b8d1f31
 white-space-trim/prose-1 head
   This property allows authors to specify trimming behavior at the
+white-space-phase-1/prose-1 steps white-space-phase-1
+  #bfe5ae0582b1532f
+white-space-phase-1/prose-2 steps white-space-processing
+  #ca04de28cae60fce
+white-space-phase-1/prose-3 steps white-space-phase-1
+  #12939b3685a4950c
+white-space-phase-1/prose-4 steps white-space-phase-1
+  #0eb3f6babe54c2cb
+white-space-phase-1/prose-5 steps white-space-phase-1
+  #5974eb89ea31d994
+white-space-phase-1/prose-6 steps white-space-phase-1
+  #7454b77faed8eee3
+line-break-transform/prose-1 steps white-space-processing
+  #8a1dfe319cd21f5a
+tab-size-dfn steps tab-size-property
+  #8eec950473b7104b
 text-wrapping/prose-1 reader
   Where text is allowed to wrap is controlled by the line-breaking rules
+text-wrap-mode/prose-1 steps line-break-details
+  #00a2199e70522a6c
 text-wrap-mode/prose-2 head
   Possible values:
+text-wrap-mode/requirement-1 steps line-break-details
+  #babc63b88f3d4208
+text-wrap-mode/prose-3 steps line-break-details
+  #074fbfa2e1f2f419
 text-wrap-style/prose-1 reader
   When wrapping is allowed (see text-wrap-mode), this property selects
+text-wrap-style/requirement-1 steps text-wrap-style
+  #1e199276a9ad7fdb
+text-wrap-style/requirement-4 steps text-wrap-style
+  #eed3eb5c2fa71aaf
 text-wrap-style/requirement-7 out it asks something of authors, and nothing of who reads what they make
   The necessary computations may be expensive, especially when applied to
 text-wrap-shorthand/prose-1 text css-cascade-5#shorthand
@@ -158,14 +236,40 @@ line-break-property/prose-15 Unicode.Segmentation.CssCharacter.traits, Unicode.S
   #4f211f79bb996d22
 line-break-property/prose-16 Unicode.Segmentation.CssCharacter.traits, Unicode.Segmentation.levels_of_strictness
   #2aa0c5cac4030cfd
+hyphens-property/prose-1 steps hyphens-property
+  #48b1dc0bb8960a11
 hyphens-property/prose-2 head
   This property controls whether hyphenation is allowed to create more soft
+hyphens-property/prose-3 steps hyphens-property
+  #1415386a017ffa21
+hyphens-property/requirement-1 steps hyphens-property
+  #4b4444856016362f
+hyphens-property/requirement-2 steps hyphens-property
+  #9234c023fce2d3bf
+hyphens-property/requirement-3 steps hyphens-property
+  #bea5d05127a62871
 hyphens-property/requirement-4 out it asks something of authors, and nothing of who reads what they make
   Authors should correctly tag their content's language (e.g. using the
+hyphens-property/requirement-5 steps hyphens-property
+  #74f4a608c5dc9178
+hyphens-property/requirement-6 steps hyphens-property
+  #5ca1db4ddbbc0d32
+hyphens-property/prose-4 steps hyphens-property
+  #e274f7bf2dfc7907
 hyphenate-character/prose-1 head
   This property specifies the string that is shown between parts of
+hyphenate-character/requirement-1 steps hyphenate-character
+  #c1fc86f22b271f18
+hyphenate-character/requirement-2 steps hyphenate-character
+  #5afaed57bfa40d55
 valdef-hyphenate-limit-chars-auto steps valdef-hyphenate-limit-chars-auto; choice hyphenate-char-limits
   #85cf203623c04058
+overflow-wrap-property/requirement-1 text css2#9.4.2
+  #4efc10c90e3bb912
+overflow-wrap-property/requirement-6 text css2#9.4.2
+  #084ae41da99fa4b1
+overflow-wrap-property/prose-4 text css2#9.4.2
+  #cd062cbe3fa3e8f5
 line-break-details/prose-1 head
   When determining line breaks:
 line-break-details/prose-2 reader
@@ -174,24 +278,106 @@ line-break-details/requirement-2 Unicode.Segmentation.cssDecision
   #3963991b531bf24e
 line-break-details/requirement-3 Unicode.Segmentation.insideUnits, Unicode.Segmentation.anywhere_is_stronger
   #4a79acbfeb54818a
+line-break-details/requirement-1 steps helper:WhereTheLinesOfATextCanEnd
+  #37b2c6cd3f745f15
+line-break-details/prose-3 steps line-break-details
+  #766992aa4c3fdb06
+line-break-details/requirement-5 steps line-break-details
+  #d2cfd201247aae82
+line-break-details/prose-4 steps line-break-details
+  #96840aa15a56448f
+line-break-details/prose-5 steps line-break-details
+  #822f11c5836839c0
 line-break-details/prose-6 reader
   Line breaking in/around Ruby is defined in CSS Ruby Annotation Layout 1
 justification/prose-1 reader
   Alignment and justification controls how inline content is distributed
 text-align-property/prose-2 head
   Values have the following meanings:
+text-align-property/prose-3 text css2#9.4.2
+  #47de66b5b8df18be
+text-align-property/prose-4 text css2#9.4.2
+  #6feaf0db4f7acdfb
+text-align-property/prose-5 text css2#9.4.2
+  #3241776558371bfc
+text-align-property/prose-6 text css2#9.4.2
+  #32c192f5e94fe43f
+text-align-property/prose-7 text css2#9.4.2
+  #6fb8591946cb59d5
+text-align-property/prose-8 steps expanding-text
+  #e0dcf67b3f8fe5e3
+text-align-property/prose-9 text css2#9.4.2
+  #de47959114333ed0
+text-align-property/prose-12 text css2#9.4.2
+  #c075349e33010ad5
+text-align-property/requirement-1 text css2#9.4.2
+  #846e523bb95d339a
+text-align-property/prose-13 text css2#9.4.2
+  #1df8e16379183a6e
 text-align-property/prose-14 reader
   See § 9.3 Bidirectionality and Line Boxes for details on how to
+text-align-last-property/prose-1 text css2#9.4.2
+  #5b95a800071f2ee0
+text-justify-property/prose-1 steps justify-algos
+  #cce7cbd8d72cd451
+text-justify-property/prose-4 steps justify-algos
+  #b02d6a3858d41abe
+text-justify-property/prose-6 steps justify-algos
+  #6e01976644b9ce20
+text-justify-property/prose-8 steps justify-algos
+  #06234fcf32b8d39d
+text-justify-property/prose-10 steps justify-algos
+  #c2afe6794834ddfb
+text-justify-property/prose-11 steps justify-algos
+  #4db90508d361483f
+text-justify-property/prose-12 steps justify-algos
+  #9092e7f63e3bf2f5
 text-justify-property/requirement-3 out it asks something of authors, and nothing of who reads what they make
   Since optimal justification is language-sensitive, authors should
+expanding-text/requirement-1 steps expanding-text
+  #cff215c59acf7f02
+justification-opportunity steps justify-algos
+  #1662b8a20ab9e50e
+expanding-text/requirement-3 steps expanding-text
+  #51f59acb60fd66b2
+expanding-text/requirement-5 steps expanding-text
+  #05282fcbb986d42c
+justify-limits/requirement-1 text css2#9.4.2
+  #e7a0285599fe0cd1
+justify-cursive/requirement-1 steps justify-algos
+  #6868c492c3c7722c
+justify-algos/prose-1 steps justify-algos
+  #f4e3175f143605bd
+justify-algos/prose-2 steps justify-algos
+  #367f53b9c70585e6
+justify-algos/prose-3 steps justify-algos
+  #9367231c9f0e98a3
+justify-algos/prose-4 steps justify-algos
+  #b6f7db2525f594f2
+justify-algos/prose-5 steps justify-algos
+  #bb0c6761b43bbb70
+justify-algos/prose-6 steps justify-algos
+  #3a2e6a248ed81ddc
 justify-algos/prose-7 reader
   Further information on text justification can be found in (or submitted
 spacing/prose-1 reader
   CSS offers control over regular text spacing via the word-spacing,
 word-spacing-property/prose-1 head
   This property specifies additional spacing between “words”. Values
+word-spacing-property/prose-2 steps helper:TheMeasuresOfAText
+  #6094ceb9a7a4aed0
+word-spacing-property/prose-3 steps helper:TheMeasuresOfAText
+  #267768be47a80857
+word-spacing-property/requirement-1 steps word-spacing-property
+  #2906e39f7b14d046
 letter-spacing-property/prose-1 head
   Values have the following meanings:
+letter-spacing-property/prose-2 steps helper:TheMeasuresOfAText
+  #6094ceb9a7a4aed0
+letter-spacing-property/requirement-1 steps helper:TheMeasuresOfAText
+  #d1eca2a2d5d09e2c
+letter-spacing-property/requirement-2 steps word-spacing-property
+  #6d676e1e0d8a6f55
 text-autospace-property/prose-1 head
   Values are defined as follows:
 inter-script-spacing/prose-2 head
@@ -208,12 +394,42 @@ edge-effects/prose-1 reader
   Edge effects control the indentation of lines with respect to other lines
 text-indent-property/prose-3 head
   Values have the following meanings:
+hanging/prose-1 steps hanging
+  #38ebc4084f821f2d
+conditionally-hang steps hanging
+  #2d8a1fc2393c8433
+hanging/prose-2 steps hanging
+  #c46b78c50d51a6c5
+hanging/prose-3 steps hanging
+  #9bd64365506e6558
+hanging-punctuation-property/requirement-1 steps hanging-punctuation-property
+  #c26071abf1df4cc1
 hanging-punctuation-property/prose-1 head
   Values have the following meanings:
+hanging-punctuation-property/prose-2 steps hanging-punctuation-property
+  #8be3965ecfa7cdc3
+hanging-punctuation-property/prose-3 steps helper:CanHangAtTheStart
+  #27e9e981b00c2a8d
+hanging-punctuation-property/prose-4 steps helper:CanHangAtTheEndOfTheLastLine
+  #3cd69bc613525a9c
+hanging-punctuation-property/prose-5 steps hanging-punctuation-property
+  #2201e00cd871cf32
+hanging-punctuation-property/prose-6 steps hanging-punctuation-property
+  #1dcaa69a8331bf87
+hanging-punctuation-property/requirement-2 steps hanging-punctuation-property
+  #b55a3d5c40d07144
+stop-or-comma steps hanging-punctuation-property
+  #a16fdacb483b0b20
+hanging-punctuation-property/table-1 steps hanging-punctuation-property
+  #93a3d68a39c3af2e
+hanging-punctuation-property/requirement-3 steps hanging-punctuation-property
+  #1bb582fba818cee0
 order/prose-1 out it says how standards are to be written
   This appendix is normative.
 order/prose-2 head
   The following list defines the order of text operations. (Implementations
+order/prose-5 steps text-transform-property
+  #b2d5ac81cbde3de4
 plaintext/prose-1 out it says how standards are to be written
   This appendix is normative for the purpose of plaintext copy-paste
 plaintext/prose-2 head
@@ -222,12 +438,26 @@ script-groups/prose-1 out it says how standards are to be written
   This appendix is normative.
 script-groups/prose-2 reader
   Typographic behavior varies somewhat by language, but varies drastically
+block-scripts steps helper:IsInABlockScript
+  #1f220f8acd827d62
+script-groups/prose-3 steps helper:IsInABlockScript
+  #d76140077114dabc
+clustered-scripts steps script-groups
+  #38df341165a23abc
+script-groups/prose-4 steps script-groups
+  #c1dd0f16f10a4051
+cursive-script steps script-groups
+  #1dba0b89c0a95080
+script-groups/prose-5 steps script-groups
+  #f3228aca72281460
 script-groups/requirement-1 out it says what others may consider
   User agents should update this list as they update their Unicode support
 character-properties/prose-1 out it says how standards are to be written
   This appendix is normative.
 character-properties/prose-2 head
   Unicode defines four code point-level properties that are referenced in
+character-properties/prose-4 steps characters
+  #65cd423a5946a058
 script-tagging/prose-1 out it says how standards are to be written
   This appendix is normative.
 script-tagging/requirement-1 reader
@@ -240,11 +470,11 @@ script-tagging/requirement-2 Unicode.Segmentation.writingSystem, Unicode.Segment
   #710e9c1c2b88739e
 script-tagging/requirement-3 head
   #79394f48ca15f9fe
-writing-system-chinese Unicode.Segmentation.writingSystem, Unicode.Segmentation.writing_systems
+writing-system-chinese steps helper:IsWrittenInChineseJapaneseOrKorean
   #5108b0e60a834705
-writing-system-japanese Unicode.Segmentation.writingSystem, Unicode.Segmentation.writing_systems
+writing-system-japanese steps helper:IsWrittenInChineseJapaneseOrKorean
   #7be0a518bfb8efde
-writing-system-korean Unicode.Segmentation.writingSystem, Unicode.Segmentation.writing_systems
+writing-system-korean steps helper:IsWrittenInChineseJapaneseOrKorean
   #4d5de521f91967e5
 writing-system-known Unicode.Segmentation.writingSystem, Unicode.Segmentation.writing_systems
   #667e747720bb4509

@@ -199,6 +199,30 @@ def defineGlobalProperties : Alg := operation n%"HostDefineGlobalProperties" [n%
 /-- How large the window is that shows the page, in CSS pixels: 800 to 600, as a test of WPT has it at least. -/
 def theSizeOfTheWindow : Alg := operation n%"TheSizeOfTheWindow" [] [.return_ 1 (.list [.lit (.math 800 1), .lit (.math 600 1)])]
 
+/-- What a font gives for a number of its units, of which an em has 1000, at the size of an element: FreeType scales by a number with 16 bits behind the point and gives one with 16 (`FT_MulDiv` with the scale of `FT_Set_Char_Size`). -/
+private def scaled (units : Expr) : Expr :=
+  let half : Expr := .lit (.math 1 2)
+  let scale : Expr := .prim .floor [.prim .add [.prim .div [.prim .mul [.call n%"TheComputedFontSizeOf" [var n%"element"], .lit (.math 4194304 1)], .lit (.math 1000 1)], half]]
+  .prim .div [.prim .floor [.prim .add [.prim .div [.prim .mul [units, scale], .lit (.math 64 1)], half]], .lit (.math 65536 1)]
+
+/-- How far a glyph of the one font goes that the system has, as in the browsers of every comparison (`crates/browsers/src/space.txt`): a space a quarter of an em. It has no other character. -/
+def theAdvanceOfAGlyph : Alg := operation n%"TheAdvanceMeasureOfAGlyph" [n%"element", n%"character"] [
+  .if_ 1 (.is (var n%"character") (.lit (.math 0x20 1))) [.return_ 0x0100 (scaled (.lit (.math 250 1)))] [], .return_ 2 (.lit .null)]
+
+/-- And what stands for a character that it lacks: its glyph for missing ones, as wide as an em. -/
+def theAdvanceOfAMissingGlyph : Alg := operation n%"TheAdvanceMeasureOfTheGlyphForMissingOnes" [n%"element"] [.return_ 1 (scaled (.lit (.math 1000 1)))]
+
+/-- The metrics of that font: 800 units above the baseline and 200 below it, each in whole pixels as the browsers have them, an x-height of 500 and a cap height of 700. -/
+def theMetricOfTheFont : Alg := operation n%"TheMetricOfTheFirstAvailableFont" [n%"element", n%"which"] [
+  .let_ 1 n%"size" (.call n%"TheComputedFontSizeOf" [var n%"element"]),
+  .let_ 2 n%"ascent" (.prim .floor [.prim .add [.prim .mul [var n%"size", .lit (.math 4 5)], .lit (.math 1 2)]]),
+  .let_ 3 n%"descent" (.prim .floor [.prim .add [.prim .mul [var n%"size", .lit (.math 1 5)], .lit (.math 1 2)]]),
+  .if_ 4 (.is (var n%"which") (.lit (.enum n%"ascent"))) [.return_ 0x0400 (var n%"ascent")] [],
+  .if_ 5 (.is (var n%"which") (.lit (.enum n%"descent"))) [.return_ 0x0500 (var n%"descent")] [],
+  .if_ 6 (.is (var n%"which") (.lit (.enum n%"line height"))) [.return_ 0x0600 (.prim .add [var n%"ascent", var n%"descent"])] [],
+  .if_ 7 (.is (var n%"which") (.lit (.enum n%"x-height"))) [.return_ 0x0700 (.prim .mul [var n%"size", .lit (.math 1 2)])] [],
+  .return_ 8 (.prim .mul [var n%"size", .lit (.math 7 10)])]
+
 /-- HTML §7.3.1.3, where no navigable is inside of another one. -/
 def theTopLevelTraversable : Alg := operation n%"TopLevelTraversableOf" [n%"navigable"] [.return_ 1 (var n%"navigable")]
 
@@ -218,7 +242,7 @@ def eachTime : Alg := operation n%"OnceForEachText" [n%"name", n%"text", n%"step
 def allRules : Alg := operation n%"TheRulesThatCanApplyTo" [n%"element", n%"sheet"] [.return_ 1 (.field (var n%"sheet") n%"rules")]
 
 /-- What it has besides: the steps above, and what of its host nobody else names. -/
-def besideTheTexts : List Alg := [printAll, taintARequest, checkAnAnswer, filterAResponse, refuseATypeOfAResponse, takeTheAnswer, openAPage, theTreeOfThePage, readTheStyleSheets, theSizeOfTheWindow, theTopLevelTraversable, noFocus, moduleRequestsEqual, atomic n%"WaitForAnAnswer" [n%"method", n%"url", n%"steps"]] ++ User.algorithms
+def besideTheTexts : List Alg := [printAll, taintARequest, checkAnAnswer, filterAResponse, refuseATypeOfAResponse, takeTheAnswer, openAPage, theTreeOfThePage, readTheStyleSheets, theSizeOfTheWindow, theAdvanceOfAGlyph, theAdvanceOfAMissingGlyph, theMetricOfTheFont, theTopLevelTraversable, noFocus, moduleRequestsEqual, atomic n%"WaitForAnAnswer" [n%"method", n%"url", n%"steps"]] ++ User.algorithms
 
 /-- The language of a page: ES2026 with the texts that came after it, as browsers have it. WebAssembly's modules in a graph are written for it: they ask for the source of a module (Source Phase Imports) and for a namespace whose module runs later
 (Deferred Imports Evaluation). -/

@@ -725,6 +725,12 @@ theorem good_matchesByExtendedFiltering (tag range : M.Str) : Good (matchesByExt
 
 theorem good_unicodeToUnicode (domain : M.Str) (flags : Unicode.Idna.Flags) : Good (unicodeToUnicode domain flags) := .same fun _ _ _ => .inr ⟨_, _, rfl⟩
 
+theorem good_ofACharacter (name : Name) (what : Nat → Value M) (a : Value M) : Good (ofACharacter name what a) := .same fun _ _ _ => by
+  unfold ofACharacter
+  split
+  · exact .inr ⟨_, _, rfl⟩
+  · exact .inl ⟨_, rfl⟩
+
 theorem good_isAProfileValid (profile : Value M) : Good (isAProfileValid profile) := .same fun _ _ _ => by
   unfold isAProfileValid
   split
@@ -772,7 +778,7 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · exact good_waited _
   · refine good_named ?_ h
     simp only [oneArg, List.mem_cons, List.not_mem_nil, or_false]
-    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+    rintro p (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
     · exact good_hostReferences _
     · exact good_garbageToTake _
     · exact good_enqueueAMicrotask _
@@ -814,6 +820,11 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     · dsimp only; split
       · exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
       · exact .wrong _ _
+    · exact good_ofACharacter _ _ _
+    · exact good_ofACharacter _ _ _
+    · exact good_ofACharacter _ _ _
+    · exact good_ofACharacter _ _ _
+    · exact good_ofACharacter _ _ _
   · refine good_named ?_ h
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p rfl
@@ -832,6 +843,10 @@ theorem good_own {alg : AlgId} {args : List (Value M)} {f : Op M (State M)} (h :
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p rfl
     exact good_logARequest _ _ _ _
+  · refine good_named ?_ h
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    rintro p rfl
+    exact .same fun _ _ _ => .inr ⟨_, _, rfl⟩
   · refine good_named ?_ h
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro p rfl

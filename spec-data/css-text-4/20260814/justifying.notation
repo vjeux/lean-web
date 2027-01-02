@@ -1,0 +1,62 @@
+# Lines that fill their box (CSS Text 4, 7.3 to 7.5), and lines whose start is at the right (9.3).
+
+prose expanding-text: When justifying text, the user agent takes the remaining space between the ends of a line's contents and the edges of its line box, and distributes that space throughout its content so that the contents exactly fill the line box. The user agent may alternatively distribute negative space, putting more content on the line than would otherwise fit under normal spacing conditions.
+
+  operation JustifyALine(items, room) -- [expanding-text/requirement-1, requirement-3, requirement-5; text-align-property/prose-8]
+    note "Gives whether the line had anywhere to put it. Each opportunity gets the same share, as in all three browsers, and _room_ is never below 0."
+    let places = TheJustificationOpportunitiesIn(items)
+    if #isEmpty(places) then return false
+    for each item in places do set item.[[width]] = item.[[width]] + room / #listLength(places)
+    return true
+
+prose justify-algos: For auto justification, this specification does not define what all of the justification opportunities are, how they are prioritized, or when and how multiple levels of justification opportunities interact. However, it does require that:
+
+  operation TheJustificationOpportunitiesIn(items) -- [justify-algos/prose-1, prose-2, justification-opportunity]
+    note "Those items behind which space can go. Nothing is added at the end of the line."
+    let out = « »
+    let last = null
+    for each item in items
+      if item.[[character]] is not null then
+        if last is not null and IsAJustificationOpportunity(last, item) is true then #append(last, out)
+        set last = item
+    return out
+
+prose justify-algos: The boundary between a typographic character unit of any block scripts and any other typographic character unit
+
+  operation IsAJustificationOpportunity(item, next) -- [justify-algos/prose-3..6, text-justify-property/prose-1, prose-4, prose-6, prose-8, prose-10..12, justify-cursive/requirement-1]
+    let value = TheComputedValueOf(TheStyleAroundBoth(item.[[box]], next.[[box]]), "text-justify")
+    if value is ~none~ or item.[[kind]] is ~forced break~ or next.[[kind]] is ~forced break~ then return false
+    if item.[[kind]] is ~character~ and IsAWordSeparator(item.[[character]]) is true then
+      if value is ~no-compress~ or value is ~ruby~ then return false else return true
+    if value is ~inter-word~ then return false
+    if IsInACursiveScript(item) is true and IsInACursiveScript(next) is true then return false
+    if value is one of (~inter-character~, ~distribute~) then return true
+    if IsInABlockScript(item) is true or IsInABlockScript(next) is true then return true
+    if IsInAClusteredScript(item) is true or IsInAClusteredScript(next) is true then return true else return false
+
+helper script-groups: “CJK and by extension all Wide characters (see East Asian Width ). The following Unicode scripts are included: Bopomofo, Han, Hangul, Hiragana, Katakana, and Yi.” “…but `Ambiguous` characters are included only if the writing system is Chinese, Korean, or Japanese”
+
+  operation IsInABlockScript(item) -- [script-groups/prose-3, block-scripts]
+    if item.[[kind]] is not ~character~ then return false
+    if TheScriptOfACharacter(item.[[character]]) is one of (~Bopo~, ~Hani~, ~Hang~, ~Hira~, ~Kana~, ~Yiii~) then return true
+    let width = TheEastAsianWidthOfACharacter(item.[[character]])
+    if width is one of (~W~, ~F~) then return true
+    if width is ~A~ and IsWrittenInChineseJapaneseOrKorean(item) is true then return true else return false
+
+prose script-groups: Clustered scripts have discrete units and break only at word boundaries, but do not use visible word separators. They prioritize stretching spaces, but comfortably admit inter-character spacing for justification. The clustered scripts include, but are not limited to, the following Unicode scripts: Khmer, Lao, Myanmar, New Tai Lue, Tai Le, Tai Tham, Tai Viet, Thai
+
+  operation IsInAClusteredScript(item) -- [script-groups/prose-4, clustered-scripts]
+    if item.[[kind]] is ~character~ and TheScriptOfACharacter(item.[[character]]) is one of (~Khmr~, ~Laoo~, ~Mymr~, ~Talu~, ~Tale~, ~Lana~, ~Tavt~, ~Thai~) then return true else return false
+
+prose script-groups: Cursive scripts do not admit gaps between their letters for either justification or letter-spacing. The following Unicode scripts are included: Arabic, Hanifi Rohingya, Mandaic, Mongolian, N'Ko, Phags Pa, Syriac
+
+  operation IsInACursiveScript(item) -- [script-groups/prose-5, cursive-script]
+    if item.[[kind]] is ~character~ and TheScriptOfACharacter(item.[[character]]) is one of (~Arab~, ~Rohg~, ~Mand~, ~Mong~, ~Nkoo~, ~Phag~, ~Syrc~) then return true else return false
+
+helper script-groups: “if the writing system is Chinese, Korean, or Japanese”: by the content language of the text, where Appendix F names the languages of each
+
+  operation IsWrittenInChineseJapaneseOrKorean(item) -- [writing-system-chinese, writing-system-japanese, writing-system-korean]
+    let language = AsciiLowercase(TheContentLanguageOf(item.[[box]].[[style]]))
+    for each name in « "zh", "yue", "wuu", "ja", "ko" »
+      if language is name or StartsWith(language, #stringConcat(name, "-")) is true then return true
+    return false

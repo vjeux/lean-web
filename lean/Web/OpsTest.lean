@@ -58,7 +58,9 @@ def operations : List (Name × List (Value M)) :=
    (n%"#random", []), (n%"#registersForCleanup", []), (n%"CollectGarbageBetweenTasks", []), (n%"BytesOf", [.text (M.strOfUnits [0x61])]),
    (n%"ByteSequenceOf", [.list 0]), (n%"StopAtWhatIsNotWritten", [s]), (n%"WaitUntilSomebodyMakesItTrue", [.undefined]), (n%"PublicSuffixByTheList", [s]), (n%"RegistrableDomainByTheList", [s]), (n%"MatchesByExtendedFiltering", [s, s]), (n%"TheBidirectionalCharacterType", [n]),
    (n%"TheGraphemeClusterBoundaryBefore", [s, n]), (n%"TheGraphemeClusterBoundaryAfter", [s, n]),
-   (n%"#hostReferences", [b]), (n%"#garbageToTake", [.list 0]), (n%"WaitUntilItHasBeenActiveFor", [.obj 0, n]), (n%"WaitForTheEarlierOnes", [.obj 0, s, n]), (n%"WaitAWhile", []), (n%"IsAProfileValid", [.text (M.strOfUnits [0x61])])]
+   (n%"#hostReferences", [b]), (n%"#garbageToTake", [.list 0]), (n%"WaitUntilItHasBeenActiveFor", [.obj 0, n]), (n%"WaitForTheEarlierOnes", [.obj 0, s, n]), (n%"WaitAWhile", []), (n%"IsAProfileValid", [.text (M.strOfUnits [0x61])]),
+   (n%"TheGeneralCategoryOfACharacter", [n]), (n%"TheScriptOfACharacter", [n]), (n%"TheEastAsianWidthOfACharacter", [n]), (n%"IsADefaultIgnorableCharacter", [n]), (n%"TheFullWidthFormOf", [n]),
+   (n%"TheCaseMappingOf", [.list 0, n, .enum n%"upper", s])]
 
 /-- Each is there by its name, and with another number of arguments it is not. -/
 theorem operations_by_name :

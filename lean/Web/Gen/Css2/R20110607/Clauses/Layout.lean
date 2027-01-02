@@ -22,9 +22,11 @@ def «TheLayoutOf» : Alg :=
         .set 0x05 (.field (.var n%"initial") n%"width") (.field (.var n%"size") n%"width"),
         .set 0x06 (.field (.var n%"initial") n%"height") (.field (.var n%"size") n%"height"),
         .perform 0x07 (.call n%"LayOutABlockFormattingContext" [.var n%"initial"]),
-        .perform 0x08
+        .set 0x08 (.field (.var n%"initial") n%"waiting") (.list []),
+        .perform 0x09
           (.call n%"PlaceTheBoxesIn" [.var n%"initial", .lit (.math 0 1), .lit (.math 0 1)]),
-        .set 0x09 (.field (.var n%"known") n%"layout") (.var n%"initial"),
-        .return_ 0x0A (.var n%"initial")] }
+        .perform 0x0A (.call n%"LayOutWhatIsPositioned" [.var n%"initial"]),
+        .set 0x0B (.field (.var n%"known") n%"layout") (.var n%"initial"),
+        .return_ 0x0C (.var n%"initial")] }
 
 end Web.Gen.Css2.R20110607

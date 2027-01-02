@@ -1,0 +1,146 @@
+# How wide the items of an inline formatting context are, and where a line can end between them (CSS Text 4, 5, 6 and 8).
+
+prose letter-spacing-property: Letter-spacing is applied to each typographic character unit by inserting half of the additional spacing on each side; except it is not applied at the beginning or end of a line.
+
+  operation MeasureTheInlineItems(items, container, which)
+    note "_which_ is ~lines~ for a line with a width, and ~preferred~ or ~minimum~ for the widths that a box has by its content. All three browsers have the whole spacing behind each character, also at the end of a line (docs/disagreements.md)."
+    let (text, measures, whole) = « null, null, 0 »
+    if which is ~lines~ then set whole = container.[[width]]
+    for each item in items
+      if item.[[kind]] is ~character~ then
+        if item.[[box]] is not text then
+          set text = item.[[box]]
+          set measures = TheMeasuresOfAText(text.[[style]])
+        set item.[[width]] = TheWidthOfACharacter(item.[[character]], measures)
+        set item.[[at an end]] = WhatACharacterDoesAtTheEndOfALine(item, measures)
+      else if item.[[kind]] is ~begin~ then
+        perform TakeTheEdgesOf(item.[[box]], whole)
+        if item.[[box]].[[is first part]] is true then set item.[[width]] = TheLeftContentEdgeWithin(item.[[box]])
+      else if item.[[kind]] is ~end~ and item.[[box]].[[is last part]] is true then set item.[[width]] = TheRightContentEdgeWithin(item.[[box]])
+      else if item.[[kind]] is ~atomic~ and which is not ~lines~ then set item.[[width]] = TheWidthThatABoxContributes(item.[[box]], which)
+      else if item.[[kind]] is ~atomic~ then
+        perform LayOutABoxThatFitsItsContent(item.[[box]], container)
+        set item.[[width]] = item.[[box]].[[margins]][3] + TheWidthOfTheBorderBoxOf(item.[[box]]) + item.[[box]].[[margins]][1]
+    return ~unused~
+
+helper letter-spacing-property: Bookkeeping for speed: what the characters of one text have in common, a Record `text measures`: [[style]], [[spacing]] behind each of them, the space that is added [[between words]], the value of `white-space-collapse` and whether its lines can [[wrap]]
+
+  operation TheMeasuresOfAText(style) -- [word-spacing-property/prose-2, prose-3, letter-spacing-property/requirement-1]
+    perform StopAtAPropertyOfTextThatIsNotRead(style)
+    let out = text measures { [[style]]: style, [[spacing]]: 0, [[between words]]: 0, [[collapse]]: TheComputedValueOf(style, "white-space-collapse"), [[wraps]]: true }
+    if TheComputedValueOf(style, "text-wrap-mode") is ~nowrap~ then set out.[[wraps]] = false
+    let spacing = TheComputedValueOf(style, "letter-spacing")
+    if spacing is not ~normal~ then set out.[[spacing]] = TheLengthInPixelsWithin(spacing, TheComputedFontSizeOf(style)) -- [letter-spacing-property/prose-2]
+    let between = TheComputedValueOf(style, "word-spacing")
+    if between is not ~normal~ then set out.[[between words]] = TheLengthInPixelsWithin(between, TheComputedFontSizeOf(style))
+    return out
+
+helper text-encoding: Bookkeeping for the edges of an inline box: how far its right margin edge is from its content edge
+
+  operation TheRightContentEdgeWithin(box)
+    return box.[[paddings]][1] + box.[[borders]][1] + box.[[margins]][1]
+
+prose word-spacing-property: Specifies extra spacing in addition to the intrinsic inter-word spacing defined by the font.
+
+  operation TheWidthOfACharacter(character, measures) -- [word-spacing-property/requirement-1, white-space-processing/requirement-1, letter-spacing-property/requirement-2]
+    note "A preserved tab has its width by where it stands (`TheWidthOfATab`), and until then none."
+    if character is <U+0009 TAB> then return 0
+    note "“As required by Unicode, unsupported `Default_ignorable` characters must be ignored for text rendering” (4.1)."
+    if IsADefaultIgnorableCharacter(character) is true then return 0
+    let advance = TheAdvanceMeasureOfAGlyph(measures.[[style]], character)
+    if advance is null then set advance = TheAdvanceMeasureOfTheGlyphForMissingOnes(measures.[[style]])
+    set advance = advance + measures.[[spacing]]
+    if IsAWordSeparator(character) is true then return advance + measures.[[between words]] else return advance
+
+helper word-separator: “In Unicode this includes (but is not exhaustively defined as) the space (U+0020), the no-break space (U+00A0), the Ethiopic word space (U+1361), the Aegean word separators (U+10100,U+10101), the Ugaritic word divider (U+1039F), and the Phoenician word separator (U+1091F)”
+
+  operation IsAWordSeparator(character)
+    if character is one of (<U+0020 SPACE>, <U+00A0 NO-BREAK SPACE>, <U+1361 ETHIOPIC WORDSPACE>, <U+10100 AEGEAN WORD SEPARATOR LINE>, <U+10101 AEGEAN WORD SEPARATOR DOT>, <U+1039F UGARITIC WORD DIVIDER>, <U+1091F PHOENICIAN WORD SEPARATOR>) then return true else return false
+
+helper text-transform-property: a stop by its name for what changes the characters of a text, or where its glyphs are, and has no steps yet
+
+  operation StopAtAPropertyOfTextThatIsNotRead(style)
+    for each property in « "text-combine-upright", "font-variant-caps", "font-size-adjust", "text-autospace", "text-spacing-trim" »
+      if IsTheInitialValue(TheComputedValueOf(style, property), property, style) is false then perform StopAtWhatIsNotWritten(property)
+    return ~unused~
+
+# Where a line can end.
+
+prose line-break-details: For Web-compatibility there is a soft wrap opportunity before and after each replaced element or other atomic inline, even when adjacent to a character that would normally suppress them, including U+00A0 NO-BREAK SPACE. However, with the exception of U+00A0 NO-BREAK SPACE, there must be no soft wrap opportunity between atomic inlines and adjacent characters belonging to the Unicode GL, WJ, or ZWJ line breaking classes.
+
+  operation MarkWhereLinesCanEnd(items) -- [line-break-details/requirement-5, prose-3]
+    let text = all item in items satisfying (item.[[character]] is not null)
+    let opportunities = WhereTheLinesOfATextCanEnd(text)
+    for each i in TheExclusiveRange(0, #listLength(text) - 1)
+      let item = text[i]
+      let next = text[i + 1]
+      let isAllowed = false
+      if opportunities[i] is ~allowed~ then set isAllowed = true
+      if item.[[kind]] is ~atomic~ and (next.[[kind]] is ~atomic~ or next.[[character]] is <U+00A0 NO-BREAK SPACE>) or next.[[kind]] is ~atomic~ and item.[[character]] is <U+00A0 NO-BREAK SPACE> then set isAllowed = true
+      if IsAPreservedSpace(item) is true then set isAllowed = IsALineAllowedToEndBehindAPreservedSpace(item, next)
+      if isAllowed is true and DoesTheTextWrapBetween(item, next) is true then set item.[[can break behind]] = true
+    return MoveTheBreaksBehindTheEnds(items)
+
+helper line-break-details: “line breaking behavior defined for the CM, and SG, WJ, ZW, GL, and ZWJ Unicode line breaking classes must be honored”: what UAX #14 says of each character, with the language and the values of `line-break` and `word-break` that it has
+
+  operation WhereTheLinesOfATextCanEnd(text) -- [line-break-details/requirement-1]
+    let (characters, languages, strictness, wordBreaks) = « « », « », « », « » »
+    let (box, language, strict, word) = « null, null, null, null »
+    for each item in text
+      if item.[[box]] is not box then
+        set box = item.[[box]]
+        set language = TheContentLanguageOf(box.[[style]])
+        set strict = TheComputedValueOf(box.[[style]], "line-break")
+        set word = TheComputedValueOf(box.[[style]], "word-break")
+      #append(item.[[character]], characters)
+      #append(language, languages)
+      #append(strict, strictness)
+      #append(word, wordBreaks)
+    return TheLineBreakOpportunitiesOf(characters, languages, strictness, wordBreaks)
+
+prose white-space-phase-1: If white-space-collapse is set to preserve or preserve-spaces, any sequence of spaces is treated as a sequence of non-breaking spaces except that a soft wrap opportunity exists at the end of each maximal sequence of spaces and/or tabs. For break-spaces, a soft wrap opportunity exists after every space and every tab.
+
+  operation IsALineAllowedToEndBehindAPreservedSpace(item, next) -- [white-space-phase-1/prose-6, white-space-collapsing/prose-7]
+    if TheWhiteSpaceCollapseOf(item) is ~break-spaces~ then return true
+    if IsAPreservedSpace(next) is true then return false else return true
+
+helper white-space-rules: “White space that was not removed or collapsed due to white space processing is called preserved white space”: a space or a tab of it
+
+  operation IsAPreservedSpace(item)
+    if item.[[kind]] is ~character~ and item.[[is collapsible]] is false and item.[[character]] is one of (<U+0020 SPACE>, <U+0009 TAB>) then return true else return false
+
+prose line-break-details: For soft wrap opportunities created by characters that disappear at the line break (e.g. U+0020 SPACE), properties on the box directly containing that character control the line breaking at that opportunity. For soft wrap opportunities defined by the boundary between two characters or atomic inlines, the white-space property on the nearest common ancestor of the two characters controls breaking; which elements' line-break, word-break, and overflow-wrap properties control the determination of soft wrap opportunities at such boundaries is undefined in this level.
+
+  operation DoesTheTextWrapBetween(item, next) -- [line-break-details/prose-4, text-wrap-mode/prose-1, requirement-1, prose-3]
+    let style = TheStyleAroundBoth(item.[[box]], next.[[box]])
+    if item.[[kind]] is ~character~ and item.[[character]] is one of (<U+0020 SPACE>, <U+0009 TAB>) then set style = item.[[box]].[[style]]
+    if TheComputedValueOf(style, "text-wrap-mode") is ~nowrap~ then return false else return true
+
+helper line-break-details: “the nearest common ancestor of the two characters”: the element whose style holds between two boxes of a line
+
+  operation TheStyleAroundBoth(first, second)
+    let around = first
+    if around.[[kind]] is not ~text~ then set around = around.[[parent]]
+    while around is not null
+      let at = second
+      if at.[[kind]] is not ~text~ then set at = at.[[parent]]
+      while at is not null
+        if at is around then return around.[[style]]
+        set at = at.[[parent]]
+      set around = around.[[parent]]
+    return first.[[style]]
+
+prose line-break-details: For soft wrap opportunities before the first or after the last character of a box, the break occurs immediately before/after the box (at its margin edge) rather than breaking the box between its content edge and the content.
+
+  operation MoveTheBreaksBehindTheEnds(items) -- [line-break-details/prose-5]
+    note "A break is behind the end of each inline box that ends between its two characters, and in front of each one that begins there."
+    let from = null
+    for each item in items
+      if item.[[kind]] is ~end~ and from is not null then
+        set from.[[can break behind]] = false
+        set item.[[can break behind]] = true
+        set from = item
+      else if item.[[character]] is not null then
+        set from = null
+        if item.[[can break behind]] is true then set from = item
+    return ~unused~

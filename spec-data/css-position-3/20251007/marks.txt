@@ -1,17 +1,145 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+def-cb+1/intro steps helper:TheBlockContainerAround
+  #dfbb3a6fe5974122
+def-cb+1/item-1 steps helper:TheContainingRectangleOf
+  #5ad0c5d8a1781262
+def-cb+1/item-2 steps helper:TheContainingRectangleOf
+  #3c7006ab044a752f
+def-cb+1/item-3 steps helper:TheContainingRectangleOf
+  #2ee8d5fbcd486284
+def-cb+1/item-4 steps helper:ThePaddingRectangleOf
+  #b01ba6852a2157fa
+def-cb+1/item-5 steps helper:TheContainingRectangleOf
+  #317170e13014da80
+def-cb+1/item-6 steps helper:TheRectangleOfAnInlineBox
+  #02ff26ef9302071b
+def-cb+1/item-7 steps helper:TheContainingRectangleOf
+  #9d5f14441971e8c5
+def-cb+1/item-8 steps helper:TheContainingRectangleOf
+  #fbcabc8f3c349c5d
+def-cb+1/item-9 steps helper:TheContainingRectangleOf
+  #c4da62dd65136d19
+resolving-insets+1/intro steps helper:TheSizeBetweenTheInsets
+  #dcaaf8a516119d03
+resolving-insets+1/item-1 steps helper:TheSizeBetweenTheInsets
+  #ede1672913e2a743
+resolving-insets+1/item-2 steps helper:TheSizeBetweenTheInsets
+  #572e644abb08ff6b
+resolving-insets+1/item-3 steps helper:TheSizeBetweenTheInsets
+  #c122a99b972ac210
+resolving-insets+1/item-4 steps helper:TheSizeBetweenTheInsets
+  #1ba2c3bc07fe724b
+resolving-insets+1/item-5 steps helper:TheSizeBetweenTheInsets
+  #665033e2cdbf36e6
+resolving-insets+1/item-6 steps helper:TheSizeBetweenTheInsets
+  #bbb8809a04d8a9ea
+abspos-auto-size+1/intro steps abspos-auto-size
+  #26a0b7c0c75e68ac
+abspos-auto-size+1/item-1 steps abspos-auto-size
+  #08fcd39cf8c054dd
+abspos-auto-size+1/item-2 steps helper:TheStretchedSizeIn
+  #829ab34a63c92429
+abspos-auto-size+1/item-3 steps abspos-auto-size
+  #653d9661243e5fc5
+abspos-auto-size+1/item-4 steps abspos-auto-size
+  #d2afcf928ce80f41
+positioning-scheme steps helper:EstablishesAContainingBlockForPositioned
+  #59ac75e2e0e759e0
+positioned-box steps helper:EstablishesAContainingBlockForPositioned
+  #59ac75e2e0e759e0
+absolute-positioning-containing-block steps helper:EstablishesAContainingBlockForPositioned
+  #59ac75e2e0e759e0
+position-property/prose-1 steps helper:TheOffsetOf
+  #0985a4b883b6aa94
+relative-position steps helper:TheOffsetOf
+  #1746c95036fc390d
+sticky-position steps helper:TheOffsetOfAStickyBox
+  #07ebd7f212aa833b
+position-property/prose-2 steps helper:LayOutAnAbsolutelyPositionedBox
+  #2907c9e3750c8819
+absolute-position steps helper:LayOutAnAbsolutelyPositionedBox
+  #cc46856004c1b726
+fixed-position steps helper:TheContainingRectangleOf
+  #c456c4d1687caec9
+position-property/prose-3 text css2#9.4.1
+  #c8ad78de5f5894a9
 original-cb/prose-1 head
   Some features can alter the effective containing block rectangle of
+original-containing-block steps helper:LayOutAnAbsolutelyPositionedBox
+  #723766f3042efbc4
 stacking/prose-4 reader
   See CSS2 § 9.9 Layered presentation and Appendix E: Elaborate
+inset-properties steps helper:TheInsetOf
+  #48cbe6d7516f2a80
 coords/prose-1 head
   The interpretation of these inset properties varies by positioning
+coords/prose-2 steps helper:LayOutAnAbsolutelyPositionedBox
+  #23da6294d60b81d6
+coords/prose-3 steps relpos-insets
+  #919419a1e99accc3
+coords/prose-4 steps helper:TheOffsetOfAStickyBox
+  #ab5aeecae423f354
+insets/prose-1 steps helper:TheInsetOf
+  #6ee037ba2f8df847
+insets/prose-2 steps helper:TheInsetOf
+  #b9ef93004de0a6e9
+insets/prose-3 steps helper:TheInsetOf
+  #d134df4d8a6f4ec7
+insets/prose-4 steps helper:TheInsetOf
+  #fe6195cb94927f40
 inset-shorthands/prose-1 text css-cascade-5#shorthand
   #77ee000b2adb1487
 inset-shorthands/prose-2 text css-cascade-5#shorthand
   #0f6f1d7eae41444f
+relpos-insets/requirement-1 steps relpos-insets
+  #d4deaac4f5bc7a96
+relpos-insets/prose-1 steps relpos-insets
+  #a6166b5de94cbdf8
+relpos-insets/prose-2 steps relpos-insets
+  #58fe7f216bdc5c15
+relpos-insets/prose-3 steps relpos-insets
+  #ac588b4a7c5cc699
 stickypos-insets/prose-1 reader
   Sticky positioning is similar to relative positioning except the offsets
+sticky-view-rectangle steps helper:TheStickyShift
+  #730afdf77b9cb762
+position-box steps helper:TheStickyShift
+  #b6c85d896b6c53cc
+inset-modified-containing-block steps helper:TheSizeBetweenTheInsets
+  #8faa8ef214ef6f8e
+absolute-position-containing-block steps helper:TheSizeBetweenTheInsets
+  #8faa8ef214ef6f8e
+weaker-inset steps helper:TheSizeBetweenTheInsets
+  #f6b3ccb3861ed671
+stronger-inset steps helper:TheSizeBetweenTheInsets
+  #f6b3ccb3861ed671
+static-position steps helper:ThePlaceInAnAxis
+  #79f8767bd5417960
+static-position-rectangle steps helper:NoteTheStaticPositionOf
+  #79f8767bd5417960
+staticpos-rect/prose-2 steps helper:NoteTheStaticPositionOf
+  #9783f9bf4122ce9a
+staticpos-rect/prose-4 steps helper:NoteTheStaticPositionOf
+  #298bd4cc1ba159a1
+staticpos-rect/prose-6 text css-flexbox-1#abspos-items
+  #c1e437abbbb25a20
+static-position-containing-block steps helper:NoteTheStaticPositionOf
+  #113640b2fed2b848
+abspos-auto-size/prose-2 steps helper:TheStretchedSizeIn
+  #bc87e39ce93f4d40
+abspos-auto-size/prose-3 steps helper:BetweenTheLimitsInAnAxis
+  #cce3fde036b6109b
+abspos-margins/prose-1 steps helper:ThePlaceInAnAxis
+  #ea0958c0369b5094
+abspos-margins/prose-2 steps helper:ThePlaceInAnAxis
+  #6993464f90daf43b
+abspos-alignment/prose-1 steps helper:ThePlaceInAnAxis
+  #6f043b4e99ff48ed
+abspos-alignment/prose-2 steps helper:ThePlaceInAnAxis
+  #5f369b1ebb7b78e4
+abspos-alignment/prose-3 steps helper:ThePlaceInAnAxis
+  #795ce9fb1c7adce6
 privacy/prose-1 reader
   This specification introduces no new privacy considerations.
 security/prose-1 reader

@@ -3,8 +3,10 @@
 prose 9.2.1.1: In other words: if a block container box (such as that generated for the DIV above) has a block-level box inside it (such as the P above), then we force it to have only block-level boxes inside it.
 
   operation WithAnonymousBlocks(box)
+    if box.[[kind]] is ~flex~ then return WithTheItemsOf(box)
     if box.[[kind]] is not ~block container~ then return box
     set box.[[children]] = WithoutBlocksInInlineBoxes(box.[[children]])
+    for each child in box.[[children]] do set child.[[parent]] = box
     if some child in box.[[children]] satisfies (child.[[level]] is ~block~ and IsInTheNormalFlow(child) is true) then set box.[[children]] = TheBlocksWithTheInlineBoxesBetween(box)
     return box
 
@@ -29,7 +31,7 @@ helper 9.2.1.1: a run of inline boxes as one anonymous block box. “White space
       for each child in run
         if IsInTheNormalFlow(child) is false then #append(child, out)
       return ~unused~
-    let block = ALayoutBox(null, ~block container~, ~block~, box.[[style]])
+    let block = ALayoutBox(null, ~block container~, ~block~, box.[[style]]) -- [9.2.1.1/prose-7]
     set block.[[parent]] = box
     for each child in run do perform AddABox(block, child)
     #append(block, out)
@@ -68,12 +70,29 @@ helper 9.2.1.1: “splitting the inline box into two boxes (even if either side 
     let part = APartOfAnInlineBox(box)
     for each child in children
       if child.[[level]] is ~block~ and IsInTheNormalFlow(child) is true then
-        #append(part, out)
+        note "A block says in which inline boxes it stands, for who asks for all that such an element has on the page (CSSOM View 1, 6)."
+        #append(box.[[node]], child.[[inline boxes around]])
+        set part.[[is last part]] = false -- [9.2.1.1/prose-8]
+        if part.[[is first part]] is false and HasOnlyWhatIsPassedOver(part) is true then
+          note "“(and any block-level siblings that are consecutive or separated only by collapsible whitespace and/or out-of-flow elements)”: no part is between these."
+          for each one in part.[[children]]
+            if IsInTheNormalFlow(one) is false then
+              #append(box.[[node]], one.[[inline boxes around]])
+              #append(one, out)
+        else #append(part, out)
         #append(child, out)
         set part = APartOfAnInlineBox(box)
+        set part.[[is first part]] = false
       else perform AddABox(part, child)
     #append(part, out)
     return out
+
+helper 9.2.1.1: “separated only by collapsible whitespace and/or out-of-flow elements”: whether a part of an inline box has nothing else
+
+  operation HasOnlyWhatIsPassedOver(part)
+    for each child in part.[[children]]
+      if IsInTheNormalFlow(child) is true and IsCollapsibleWhiteSpace(child) is false then return false
+    return true
 
 helper 9.2.1.1: Bookkeeping for the two boxes into which an inline box is split: one of them, which is still empty
 
@@ -84,7 +103,7 @@ helper 9.3: “An element is called out of flow if it is floated, absolutely pos
 
   operation IsInTheNormalFlow(box)
     if box.[[node]] is null or box.[[kind]] is ~text~ then return true
-    if TheComputedValueOf(box.[[node]], "float") is not ~none~ then return false
+    if TheComputedValueOf(box.[[node]], "float") is not ~none~ then return false -- [css-flexbox-1: flex-containers/prose-4]
     if IsAbsolutelyPositioned(box) is true then return false
     return true
 

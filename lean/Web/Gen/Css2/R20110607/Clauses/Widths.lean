@@ -163,6 +163,27 @@ def «InUnitsOfLayout» : Alg :=
               .prim .div
                 [.prim .floor [.prim .mul [.var n%"number", .lit (.math 64 1)]], .lit (.math 64 1)]])] }
 
+def «UpToAUnitOfLayout» : Alg :=
+  { id := n%"UpToAUnitOfLayout",
+    clause := n%"10.2",
+    params := [{ name := n%"number" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"InTheRangeOfLayout"
+            [
+              .prim .sub
+                [
+                  .lit (.math 0 1),
+                  .prim .div
+                    [
+                      .prim .floor
+                        [
+                          .prim .sub
+                            [.lit (.math 0 1), .prim .mul [.var n%"number", .lit (.math 64 1)]]],
+                      .lit (.math 64 1)]]])] }
+
 def «InTheRangeOfLayout» : Alg :=
   { id := n%"InTheRangeOfLayout",
     clause := n%"10.2",

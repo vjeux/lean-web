@@ -14,20 +14,24 @@ def «WithAnonymousBlocks» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.not (.is (.field (.var n%"box") n%"kind") (.lit (.enum n%"block container"))))
-          [.return_ 0x0100 (.var n%"box")] [],
-        .set 0x02 (.field (.var n%"box") n%"children")
+        .if_ 0x01 (.is (.field (.var n%"box") n%"kind") (.lit (.enum n%"flex")))
+          [.return_ 0x0100 (.call n%"WithTheItemsOf" [.var n%"box"])] [],
+        .if_ 0x02 (.not (.is (.field (.var n%"box") n%"kind") (.lit (.enum n%"block container"))))
+          [.return_ 0x0200 (.var n%"box")] [],
+        .set 0x03 (.field (.var n%"box") n%"children")
           (.call n%"WithoutBlocksInInlineBoxes" [.field (.var n%"box") n%"children"]),
-        .if_ 0x03
+        .forEach 0x04 n%"child" (.field (.var n%"box") n%"children")
+          [.set 0x0400 (.field (.var n%"child") n%"parent") (.var n%"box")],
+        .if_ 0x05
           (.exists_ n%"child" (.field (.var n%"box") n%"children")
             (.and
               [
                 .is (.field (.var n%"child") n%"level") (.lit (.enum n%"block")),
                 .is (.call n%"IsInTheNormalFlow" [.var n%"child"]) (.lit (.bool true))]))
           [
-            .set 0x0300 (.field (.var n%"box") n%"children")
+            .set 0x0500 (.field (.var n%"box") n%"children")
               (.call n%"TheBlocksWithTheInlineBoxesBetween" [.var n%"box"])] [],
-        .return_ 0x04 (.var n%"box")] }
+        .return_ 0x06 (.var n%"box")] }
 
 def «TheBlocksWithTheInlineBoxesBetween» : Alg :=
   { id := n%"TheBlocksWithTheInlineBoxesBetween",
@@ -174,12 +178,49 @@ def «TheInlineBoxBrokenAround» : Alg :=
                   .is (.field (.var n%"child") n%"level") (.lit (.enum n%"block")),
                   .is (.call n%"IsInTheNormalFlow" [.var n%"child"]) (.lit (.bool true))])
               [
-                .act 0x050101 .append [.var n%"part", .var n%"out"],
-                .act 0x050102 .append [.var n%"child", .var n%"out"],
-                .set 0x050103 (.var n%"part") (.call n%"APartOfAnInlineBox" [.var n%"box"])]
+                .act 0x050101 .append
+                  [.field (.var n%"box") n%"node", .field (.var n%"child") n%"inline boxes around"],
+                .set 0x050102 (.field (.var n%"part") n%"is last part") (.lit (.bool false)),
+                .if_ 0x050103
+                  (.and
+                    [
+                      .is (.field (.var n%"part") n%"is first part") (.lit (.bool false)),
+                      .is (.call n%"HasOnlyWhatIsPassedOver" [.var n%"part"]) (.lit (.bool true))])
+                  [
+                    .forEach 0x05010301 n%"one" (.field (.var n%"part") n%"children")
+                      [
+                        .if_ 0x0501030101
+                          (.is (.call n%"IsInTheNormalFlow" [.var n%"one"]) (.lit (.bool false)))
+                          [
+                            .act 0x050103010101 .append
+                              [
+                                .field (.var n%"box") n%"node",
+                                .field (.var n%"one") n%"inline boxes around"],
+                            .act 0x050103010102 .append [.var n%"one", .var n%"out"]] []]]
+                  [.act 0x05010400 .append [.var n%"part", .var n%"out"]],
+                .act 0x050105 .append [.var n%"child", .var n%"out"],
+                .set 0x050106 (.var n%"part") (.call n%"APartOfAnInlineBox" [.var n%"box"]),
+                .set 0x050107 (.field (.var n%"part") n%"is first part") (.lit (.bool false))]
               [.perform 0x050200 (.call n%"AddABox" [.var n%"part", .var n%"child"])]],
         .act 0x06 .append [.var n%"part", .var n%"out"],
         .return_ 0x07 (.var n%"out")] }
+
+def «HasOnlyWhatIsPassedOver» : Alg :=
+  { id := n%"HasOnlyWhatIsPassedOver",
+    clause := n%"9.2.1.1",
+    params := [{ name := n%"part" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"child" (.field (.var n%"part") n%"children")
+          [
+            .if_ 0x0101
+              (.and
+                [
+                  .is (.call n%"IsInTheNormalFlow" [.var n%"child"]) (.lit (.bool true)),
+                  .is (.call n%"IsCollapsibleWhiteSpace" [.var n%"child"]) (.lit (.bool false))])
+              [.return_ 0x010100 (.lit (.bool false))] []],
+        .return_ 0x02 (.lit (.bool true))] }
 
 def «APartOfAnInlineBox» : Alg :=
   { id := n%"APartOfAnInlineBox",

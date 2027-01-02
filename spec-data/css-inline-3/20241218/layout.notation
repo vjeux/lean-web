@@ -1,0 +1,242 @@
+# How high the boxes of a line are, and where they stand in it (CSS Inline 3, 2.2, 3, 4 and 5).
+#
+# A Record `line fragment` is made by CSS 2's steps for lines (`lines.notation` there). Every height is counted in pixels; [[baseline]] says how far the baseline of a fragment is below that of the root inline box, and [[above]] and [[below]]
+# how far its layout bounds go up and down from there. A fragment whose box is aligned to the line, by `top`, `center` or `bottom`, has its [[baseline]] counted from that of its own aligned subtree first.
+
+prose line-layout: Baseline Alignment: All in-flow inline-level boxes in the line box are aligned to each other in the block axis according to dominant-baseline and vertical-align. This is referred to as baseline alignment. Those with line-relative values for baseline-shift are assumed to be aligned so as to minimize the line box height.
+
+  operation AlignTheBoxesOfALine(line) -- [line-layout/prose-2; css2: 9.4.2/requirement-2]
+    let root = line.[[root]]
+    if line.[[is phantom]] is true then
+      note "“Such boxes must be treated as zero-height line boxes for the purposes of determining the positions of any descendant content”."
+      return ~unused~
+    let atTheLine = « »
+    perform FindTheLayoutBoundsOf(root)
+    perform AlignTheChildrenOf(root, atTheLine)
+    let (above, below) = TheBoundsOfTheAlignedSubtree(root) -- [line-layout/prose-7]
+    for each fragment in atTheLine
+      let own = TheBoundsOfTheAlignedSubtree(fragment)
+      let missing = own[0] + own[1] - (above + below)
+      if missing > 0 then
+        if TheShiftOf(fragment) is ~bottom~ then set above = above + missing else set below = below + missing
+    for each fragment in atTheLine do perform MoveAFragment(fragment, ThePlaceInTheLineOf(fragment, above, below)) -- [line-layout/prose-8]
+    set line.[[height]] = NoLessThanZero(InUnitsOfLayout(above + below))
+    set line.[[baseline]] = above
+    return ~unused~
+
+helper line-layout: “Define what to do for top/bottom/center aligned boxes that are taller than the rest of the content” is an open question of the text: where the line grows for one, it grows at the side that the box isn't aligned to, as in all three browsers. What a fragment that is aligned to the line moves by
+
+  operation ThePlaceInTheLineOf(fragment, above, below)
+    let (up, down) = TheBoundsOfTheAlignedSubtree(fragment)
+    let shift = TheShiftOf(fragment)
+    if shift is ~top~ then return up - above -- [baseline-shift-property/prose-4]
+    if shift is ~bottom~ then return below - down -- [baseline-shift-property/prose-6]
+    return (below - above) / 2 - (down - up) / 2 -- [baseline-shift-property/prose-5]
+
+helper line-layout: Bookkeeping for the places in a line: a fragment moves with all that is aligned to it
+
+  operation MoveAFragment(fragment, by)
+    set fragment.[[baseline]] = fragment.[[baseline]] + by
+    for each child in fragment.[[children]]
+      if IsAlignedToTheLine(child) is false then perform MoveAFragment(child, by)
+    return ~unused~
+
+prose baseline-shift-property: The aligned subtree of an inline box contains the layout bounds of that box and the aligned subtrees of all child inline boxes whose computed alignment-baseline value is not itself a line-relative shift value. The line-over edge of the aligned subtree is the highest over edge of the layout bounds in the subtree, and the line-under edge is analogously the lowest.
+
+  operation TheBoundsOfTheAlignedSubtree(fragment) -- [aligned-subtree]
+    note "Counted upwards and downwards from the baseline of the root inline box, or of the fragment that is aligned to the line."
+    let above = fragment.[[above]] - fragment.[[baseline]]
+    let below = fragment.[[below]] + fragment.[[baseline]]
+    for each child in fragment.[[children]]
+      if child.[[box]].[[kind]] is not one of (~text~, ~line break~) and child has no field [[item]] and IsAlignedToTheLine(child) is false then
+        let (up, down) = TheBoundsOfTheAlignedSubtree(child)
+        set above = #max(above, up)
+        set below = #max(below, down)
+    return « above, below »
+
+helper baseline-shift-property: “the line-relative shift values top, center, and bottom shift the inline box and its contents relative to the bounds of its line box”
+
+  operation IsAlignedToTheLine(fragment)
+    if TheShiftOf(fragment) is one of (~top~, ~center~, ~bottom~) then return true else return false
+
+helper baseline-shift-property: the value of `baseline-shift` for the box of a fragment; the text in an inline box, and the root inline box, which “is otherwise unstyleable”, have none
+
+  operation TheShiftOf(fragment)
+    if fragment.[[parent]] is null or fragment has field [[item]] or fragment.[[box]].[[kind]] is one of (~text~, ~line break~) then return 0
+    return TheComputedValueOf(fragment.[[box]].[[style]], "baseline-shift")
+
+prose alignment: More specifically, (unless using a line-relative shift value) each glyph or inline-level box is aligned in the block axis by positioning its alignment baseline to match the corresponding baseline of its parent (which is its alignment context), and then is potentially shifted from that position according to its post-alignment shift.
+
+  operation AlignTheChildrenOf(fragment, atTheLine) -- [alignment/prose-2, prose-3]
+    for each child in fragment.[[children]]
+      if child.[[box]].[[kind]] is one of (~text~, ~line break~) or child has field [[item]] then set child.[[baseline]] = fragment.[[baseline]]
+      else
+        perform FindTheLayoutBoundsOf(child)
+        if IsAlignedToTheLine(child) is true then
+          set child.[[baseline]] = 0
+          #append(child, atTheLine)
+        else
+          let baseline = TheAlignmentBaselineIn(child)
+          let place = TheAlignedPointOf(child, baseline) - TheBaselineOfAFragment(fragment, baseline)
+          set child.[[baseline]] = fragment.[[baseline]] + place - ThePostAlignmentShiftOf(child, fragment)
+        if child.[[box]].[[kind]] is ~inline box~ then perform AlignTheChildrenOf(child, atTheLine)
+    return ~unused~
+
+prose alignment-baseline-property: Use the dominant baseline choice of the parent.
+
+  operation TheAlignmentBaselineIn(fragment) -- [alignment-baseline-property/prose-2..9]
+    let value = TheComputedValueOf(fragment.[[box]].[[style]], "alignment-baseline")
+    if value is ~baseline~ then return TheDominantBaselineIn(fragment.[[parent]])
+    if value is ~text-bottom~ then return ~text-under~
+    if value is ~text-top~ then return ~text-over~
+    if value is ~ideographic~ then return ~ideographic-under~
+    if value is ~middle~ then return ~x-middle~
+    if value is ~mathematical~ then return ~math~
+    return value
+
+prose dominant-baseline-property: Equivalent to alphabetic in horizontal writing modes and in vertical writing modes when text-orientation is sideways. Equivalent to central in vertical writing modes when text-orientation is mixed or upright.
+
+  operation TheDominantBaselineIn(fragment) -- [dominant-baseline-property/prose-1, prose-3, prose-5..7, prose-9..12]
+    let value = TheComputedValueOf(fragment.[[box]].[[style]], "dominant-baseline")
+    if value is ~auto~ then return ~alphabetic~
+    if value is ~text-bottom~ then return ~text-under~
+    if value is ~text-top~ then return ~text-over~
+    if value is ~ideographic~ then return ~ideographic-under~
+    if value is ~middle~ then return ~x-middle~
+    if value is ~mathematical~ then return ~math~
+    return value
+
+helper alignment: “by positioning its alignment baseline to match the corresponding baseline of its parent”. Against the text, and as in all three browsers, `middle`, `text-top` and `text-bottom` align the middle, the top and the bottom of the layout bounds of an inline box (CSS 2, 10.8.1: “the box used for alignment is the box whose height is the 'line-height'”; DIFFERENCES.md)
+
+  operation TheAlignedPointOf(fragment, baseline)
+    if TheComputedValueOf(fragment.[[box]].[[style]], "alignment-baseline") is one of (~middle~, ~text-top~, ~text-bottom~) then return TheSynthesizedBaselineOfABox(fragment, baseline)
+    return TheBaselineOfAFragment(fragment, baseline)
+
+prose baseline-tables: For an individual glyph, the baseline set derives from the font's baseline table. For an inline box, it derives from its first available font regardless of whether the box actually contains any glyphs from that font. If the requisite metrics are missing from a font, the UA must synthesize them, see A.2: Synthesizing Baselines (and Other Font Metrics) for Text.
+
+  operation TheBaselineOfAFragment(fragment, baseline) -- [baseline-tables/requirement-1]
+    note "How far a baseline is above the one that [[baseline]] is the place of, which is the alphabetic one of text, and for an atomic inline that of `TheBaselineOfAnAtomicInline`."
+    if fragment.[[parent]] is null or fragment.[[box]].[[kind]] is ~inline box~ then return TheBaselineOfTheFont(fragment.[[box]].[[style]], baseline)
+    if baseline is ~alphabetic~ then return 0
+    return TheSynthesizedBaselineOfABox(fragment, baseline)
+
+prose baseline-types: Corresponds to halfway between the alphabetic and x-height baselines.
+
+  operation TheBaselineOfTheFont(style, baseline) -- [baseline-types/prose-3..9, prose-14, prose-15]
+    if baseline is ~alphabetic~ then return 0
+    if baseline is ~text-over~ then return HowFarTextGoesUp(style)
+    if baseline is ~text-under~ then return 0 - HowFarTextGoesDown(style)
+    let size = TheComputedFontSizeOf(style)
+    if baseline is ~x-height~ then return TheXHeightFor(style, size)
+    if baseline is ~x-middle~ then return TheXHeightFor(style, size) / 2
+    if baseline is ~cap-height~ then return TheCapHeightFor(style)
+    if baseline is ~central~ then return (HowFarTextGoesUp(style) - HowFarTextGoesDown(style)) / 2
+    if baseline is ~ideographic-over~ then return HowFarTextGoesUp(style)
+    if baseline is ~ideographic-under~ then return 0 - HowFarTextGoesDown(style)
+    return StopAtWhatIsNotWritten("a baseline that a font seldom has")
+
+helper baseline-synthesis-box: “These baselines are assumed to be at its line-under margin edge”, “halfway between its line-under and line-over margin edges”, or “at its line-over margin edge”: how far that is above the alphabetic baseline of an atomic inline
+
+  operation TheSynthesizedBaselineOfABox(fragment, baseline) -- [baseline-synthesis-box/prose-1..16, requirement-1]
+    if baseline is one of (~text-under~, ~ideographic-under~, ~ideographic-ink-under~) then return 0 - fragment.[[below]]
+    if baseline is one of (~central~, ~math~, ~x-middle~) then return (fragment.[[above]] - fragment.[[below]]) / 2
+    return fragment.[[above]]
+
+prose baseline-shift-property: Raise (positive value) or lower (negative value) by the specified length.
+
+  operation ThePostAlignmentShiftOf(fragment, parent) -- [baseline-shift-property/prose-2, prose-3]
+    let value = TheShiftOf(fragment)
+    if value is ~sub~ then return 0 - TheShiftForSubscripts(parent)
+    if value is ~super~ then return TheShiftForSuperscripts(parent)
+    return TheLengthInPixelsWithin(value, TheUsedLineHeightOf(fragment.[[box]].[[style]]))
+
+open baseline-shift-property: Lower by the offset appropriate for subscripts of the parent's box. The UA may use the parent's font metrics to find this offset; otherwise it defaults to dropping by one fifth of the parent's used font-size.
+  chosen: one fifth of the font size and a pixel, as Chromium and WebKit have it; Firefox takes the offset that the font has for subscripts
+
+  operation TheShiftForSubscripts(parent) -- [baseline-shift-property/requirement-2]
+    return InUnitsOfLayout(TheComputedFontSizeOf(parent.[[box]].[[style]]) / 5 + 1)
+
+open baseline-shift-property: Raise by the offset appropriate for superscripts of the parent's box. The UA may use the parent's font metrics to find this offset; otherwise it defaults to raising by one third of the parent's used font-size.
+  chosen: one third of the font size and a pixel, as Chromium and WebKit have it; Firefox takes the offset that the font has for superscripts
+
+  operation TheShiftForSuperscripts(parent) -- [baseline-shift-property/requirement-3]
+    return InUnitsOfLayout(TheComputedFontSizeOf(parent.[[box]].[[style]]) / 3 + 1)
+
+# The layout bounds (5.3).
+
+prose line-layout: For atomic inlines such as replaced elements and inline blocks: this is their margin box.
+
+  operation FindTheLayoutBoundsOf(fragment) -- [line-layout/prose-3..5]
+    let box = fragment.[[box]]
+    if fragment.[[parent]] is null or box.[[kind]] is ~inline box~ then
+      let (above, below) = TheLayoutBoundsOfText(box.[[style]])
+      set fragment.[[above]] = above
+      set fragment.[[below]] = below
+      return ~unused~
+    let over = box.[[margins]][0] + TheHeightOfTheBorderBoxOf(box) + box.[[margins]][2]
+    let under = TheDepthOfAnAtomicInline(box)
+    set fragment.[[above]] = over - under
+    set fragment.[[below]] = under
+    return ~unused~
+
+prose inline-height: To find the layout bounds of an inline box, the UA must first align all the glyphs directly contained in the inline box to each other by their dominant baselines. (See § 3.3 Baselines of Glyphs and Boxes.) If the inline box contains no glyphs at all, or if it contains only glyphs from fallback fonts, it is considered to contain a “strut” (an invisible glyph of zero width) with the metrics of the box's first available font.
+
+  operation TheLayoutBoundsOfText(style) -- [inline-height/requirement-1, requirement-2, prose-1, leading, half-leading]
+    note "Every glyph here comes from the first available font, so that one pair of numbers is that of all of them."
+    let (ascent, descent) = « HowFarTextGoesUp(style), HowFarTextGoesDown(style) »
+    let height = TheComputedValueOf(style, "line-height")
+    if height is ~normal~ then return « ascent, TheLineHeightFor(style) - ascent »
+    let used = InUnitsOfLayout(TheLineHeightFor(style))
+    let above = InUnitsOfLayout(ascent + (used - (ascent + descent)) / 2)
+    return « above, used - above »
+
+helper inline-height: “the used line-height”, which percentages of `baseline-shift` refer to
+
+  operation TheUsedLineHeightOf(style)
+    return InUnitsOfLayout(TheLineHeightFor(style))
+
+helper ascent-descent: “a characteristic height above the baseline—​called the ascent metric—​and a characteristic depth below it—​called the descent metric”, in whole pixels, as all three browsers round them
+
+  operation HowFarTextGoesUp(style)
+    return TheMetricOfTheFirstAvailableFont(style, ~ascent~)
+
+helper ascent-descent: “a characteristic depth below it—​called the descent metric”
+
+  operation HowFarTextGoesDown(style)
+    return TheMetricOfTheFirstAvailableFont(style, ~descent~)
+
+# Atomic inlines.
+
+prose baseline-source: Specifies last-baseline alignment for inline-block, first-baseline alignment for everything else.
+
+  operation TheDepthOfAnAtomicInline(box) -- [baseline-source/prose-1..3, baseline-tables/prose-1; css2: 10.6.6/prose-6]
+    note "How far the lower margin edge is below the baseline. “The baseline of an 'inline-block' is the baseline of its last line box in the normal flow, unless it has either no in-flow line boxes or if its 'overflow' property has a computed value other than 'visible', in which case the baseline is the bottom margin edge” (CSS 2, 10.8.1)."
+    if box.[[kind]] is ~replaced~ then return 0
+    if box.[[kind]] is ~flex~ then
+      if box.[[first baseline]] is null then return 0 -- [css-flexbox-1: flex-baselines/1/item-3]
+      return box.[[height]] - box.[[first baseline]] + box.[[paddings]][2] + box.[[borders]][2] + box.[[margins]][2]
+    if box.[[kind]] is not ~block container~ then return StopAtWhatIsNotWritten(#stringConcat("the baseline of ", TheNameOfAnEnum(box.[[kind]])))
+    if TheComputedValueOf(box.[[node]], "overflow-x") is not one of (~visible~, ~clip~) then return 0
+    let which = ~last~
+    if TheComputedValueOf(box.[[node]], "baseline-source") is ~first~ then set which = ~first~
+    let place = TheBaselineInABlock(box, which)
+    if place is null then return 0
+    return box.[[height]] - place + box.[[paddings]][2] + box.[[borders]][2] + box.[[margins]][2]
+
+helper baseline-source: “the baseline of its last line box in the normal flow”, or of the first: how far below the top of the content of a block container it is, or null where no line is in it
+
+  operation TheBaselineInABlock(box, which)
+    note "The places in _box_ are counted from the content edge of the box that establishes the block formatting context."
+    let out = null
+    for each line in box.[[lines]]
+      if line.[[is phantom]] is false and (which is ~last~ or out is null) then set out = line.[[y]] + line.[[baseline]]
+    for each child in box.[[children]]
+      if child.[[level]] is ~block~ and IsInTheNormalFlow(child) is true and (which is ~last~ or out is null) then
+        let place = null
+        if EstablishesABlockFormattingContext(child) is false then set place = TheBaselineInABlock(child, which)
+        else if child.[[kind]] is ~block container~ then
+          set place = TheBaselineInABlock(child, which)
+          if place is not null then set place = place + child.[[y]] + child.[[borders]][0] + child.[[paddings]][0]
+        else if child.[[first baseline]] is not null then set place = child.[[first baseline]] + child.[[y]] + child.[[borders]][0] + child.[[paddings]][0]
+        if place is not null then set out = place
+    return out

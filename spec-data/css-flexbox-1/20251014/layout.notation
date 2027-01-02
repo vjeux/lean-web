@@ -1,0 +1,708 @@
+# The layout of a flex container (CSS Flexible Box Layout 1, 9).
+#
+# A Record `flex item` has the [[box]], its [[flex base size]] and its [[hypothetical main size]], the [[greatest main size]], ~none~ without one, and the [[least main size]], the [[target main size]], whether it [[is frozen]], its [[cross size]] and its [[hypothetical cross size]], all of content boxes, and [[main edges]] and
+# [[cross edges]], what its borders, paddings and margins take along the two axes, and [[baseline]], how far its first baseline is from its outer cross-start edge. A Record `flex line` has the [[items]] and the [[cross size]]. A Record `flex layout` has the
+# [[container]], whether the main axis [[is a row]], whether main-start and cross-start are [[main reversed]] and [[cross reversed]], at the right or at the bottom, and whether they are at the other side than the writing mode has them, [[main backwards]] and [[cross backwards]], [[main size]] and [[cross size]] of the container's content box, null where one isn't definite, and the two gaps.
+#
+# Rows go along the lines of text and columns down the page, for the lines are horizontal here (`LayOutInAVerticalWritingMode` stops for others).
+
+prose flex-containers: This value causes an element to generate a flex container box that is block-level when placed in flow layout.
+
+  operation LayOutAFlexContainer(box) -- [flex-container, flex-formatting-context, flex-lines/prose-1, layout-algorithm/requirement-1]
+    note "Gives the height of its content. Its [[width]] is known, and its [[height]] where that is definite."
+    let layout = AFlexLayout(box)
+    let items = TheFlexItemsOf(box) -- [flex-item, box-manip/item-1]
+    for each item in items do perform DetermineTheFlexBaseSizeOf(item, layout)
+    if layout.[[main size]] is null then set layout.[[main size]] = TheMainSizeByTheContent(items, layout) -- [line-sizing/item-9]
+    let lines = TheFlexLinesOf(items, layout)
+    for each line in lines do perform ResolveTheFlexibleLengthsOf(line, layout) -- [main-sizing/item-2]
+    for each item in items do perform DetermineTheHypotheticalCrossSizeOf(item, layout)
+    for each line in lines do perform DetermineTheCrossSizeOfALine(line, layout)
+    perform StretchTheLines(lines, layout)
+    for each line in lines
+      for each item in line.[[items]] do perform DetermineTheUsedCrossSizeOf(item, line, layout)
+    for each line in lines do perform AlignALineAlongTheMainAxis(line, layout)
+    perform PlaceTheLinesAlongTheCrossAxis(lines, layout)
+    if layout.[[is a row]] is true then return TheCrossSizeOfTheContainer(lines, layout)
+    return layout.[[main size]]
+
+prose box-model: Unlike block and inline layout, whose layout calculations are biased to the block and inline flow directions, flex layout is biased to the flex directions. To make it easier to talk about flex layout, this section defines a set of flex flow–relative terms. The flex-flow value and the writing mode determine how these terms map to physical directions (top/right/bottom/left), axes (vertical/horizontal), and sizes (width/height).
+
+  operation AFlexLayout(box) -- [flex-direction, box-model/prose-8]
+    let direction = TheComputedValueOf(box.[[node]], "flex-direction")
+    let wrap = TheComputedValueOf(box.[[node]], "flex-wrap")
+    let out = flex layout { [[container]]: box, [[is a row]]: false, [[main reversed]]: false, [[cross reversed]]: false, [[main backwards]]: false, [[cross backwards]]: false, [[is single-line]]: false, [[main size]]: null, [[cross size]]: null, [[main gap]]: 0, [[cross gap]]: 0, [[constraint]]: ~none~ }
+    if direction is one of (~row~, ~row-reverse~) then set out.[[is a row]] = true -- [main-axis, main-dimension, flex-direction-property/prose-2, flex-direction-property/prose-4]
+    if wrap is ~nowrap~ then set out.[[is single-line]] = true -- [flex-line, flex-wrap-property/prose-2, flex-wrap-property/prose-3]
+    let isRightToLeft = false
+    if TheDirectionOfABox(box) is ~rtl~ then set isRightToLeft = true
+    let isReversed = false
+    if direction is one of (~row-reverse~, ~column-reverse~) then set isReversed = true -- [flex-direction-property/prose-3, prose-5]
+    let isWrappedUp = false
+    if wrap is ~wrap-reverse~ then set isWrappedUp = true -- [flex-wrap-property/prose-4, prose-5]
+    set out.[[main backwards]] = isReversed
+    set out.[[cross backwards]] = isWrappedUp
+    let height = TheHeightThatIsAskedFor(box, "height")
+    if box.[[height for percentages]] is a mathematical value then set height = box.[[height for percentages]]
+    let (rowGap, columnGap) = « TheGapOf(box, "row-gap", box.[[height]]), TheGapOf(box, "column-gap", box.[[width]]) »
+    if out.[[is a row]] is true then -- [line-sizing/item-1, main-size, cross-axis, cross-dimension, cross-size]
+      set out.[[main size]] = box.[[width]]
+      if height is not ~auto~ then set out.[[cross size]] = TheUsedHeightFor(box, height)
+      if isReversed is not isRightToLeft then set out.[[main reversed]] = true -- [main-start, main-end]
+      set out.[[cross reversed]] = isWrappedUp -- [cross-start, cross-end]
+      set out.[[main gap]] = columnGap
+      set out.[[cross gap]] = rowGap
+    else
+      if height is not ~auto~ then set out.[[main size]] = TheUsedHeightFor(box, height)
+      set out.[[cross size]] = box.[[width]]
+      set out.[[main reversed]] = isReversed
+      if isWrappedUp is not isRightToLeft then set out.[[cross reversed]] = true
+      set out.[[main gap]] = rowGap
+      set out.[[cross gap]] = columnGap
+    return out
+
+helper box-model: whether the main axis goes from the right to the left, or null for one that goes along the page
+
+  operation GoesToTheLeft(layout)
+    if layout.[[is a row]] is true then return layout.[[main reversed]] else return null
+
+helper box-model: whether the main axis goes down the page
+
+  operation IsAColumn(layout)
+    if layout.[[is a row]] is true then return false else return true
+
+helper box-model: “The size of the content box” between two items or lines: `normal` is 0 there (CSS Box Alignment 3, 8.1)
+
+  operation TheGapOf(box, property, whole)
+    let value = TheComputedValueOf(box.[[node]], property)
+    if value is ~normal~ then return 0
+    return NoLessThanZero(TheLengthInPixelsWithin(value, whole))
+
+# The items (4).
+
+prose flex-items: Each in-flow child of a flex container becomes a flex item, and each child text sequence is wrapped in an anonymous block container flex item. However, if the entire text sequences contains only document white space characters (i.e. characters that can be affected by the white-space property) it is instead not rendered (just as if its text nodes were display:none).
+
+  operation TheFlexItemsOf(box) -- [flex-items/prose-2]
+    note "In order-modified document order. The box tree has the anonymous boxes already (`WithTheItemsOf`)."
+    let items = « »
+    set box.[[waiting]] = « »
+    for each child in box.[[children]]
+      if IsAbsolutelyPositioned(child) is true then #append(child, box.[[waiting]]) -- [abspos-items/prose-1]
+      else #append(AFlexItem(child), items)
+    return InTheOrderOfTheOrdinalGroups(items)
+
+helper flex-items: Bookkeeping for a flex item, with nothing known of it yet
+
+  operation AFlexItem(child)
+    return flex item { [[box]]: child, [[order]]: TheOrdinalGroupOf(child), [[flex base size]]: 0, [[hypothetical main size]]: 0, [[greatest main size]]: ~none~, [[least main size]]: 0, [[target main size]]: 0, [[is frozen]]: false, [[violation]]: 0, [[cross size]]: 0, [[hypothetical cross size]]: 0, [[main edges]]: 0, [[cross edges]]: 0, [[baseline]]: null, [[place]]: 0 }
+
+helper order-property: “laying them out in order-modified document order instead”: the value of `order`, and 0 for an anonymous item
+
+  operation TheOrdinalGroupOf(box)
+    if box.[[node]] is null then return 0
+    return TheComputedValueOf(box.[[node]], "order")
+
+helper order-property: “Starting from the lowest numbered ordinal group and going up. Items with the same ordinal group are laid out in the order they appear in the source document” (CSS Display 4, 3)
+
+  operation InTheOrderOfTheOrdinalGroups(items) -- [order-property/prose-1, order-property/prose-2]
+    let out = « »
+    for each item in items
+      let at = #listLength(out)
+      while at > 0 and out[at - 1].[[order]] > item.[[order]] do set at = at - 1
+      #insertAt(item, out, at)
+    return out
+
+helper flex-items: a box as a flex container has it: “Each in-flow child of a flex container becomes a flex item, and each child text sequence is wrapped in an anonymous block container flex item”
+
+  operation WithTheItemsOf(box)
+    let out = « »
+    let run = « »
+    for each child in box.[[children]]
+      if child.[[kind]] is ~text~ then #append(child, run)
+      else
+        perform AddAnAnonymousItem(box, run, out)
+        set run = « »
+        #append(child, out)
+    perform AddAnAnonymousItem(box, run, out)
+    set box.[[children]] = out
+    return box
+
+helper flex-items: “if the entire text sequences contains only document white space characters … it is instead not rendered”
+
+  operation AddAnAnonymousItem(box, run, out) -- [flex-items/prose-2]
+    if every child in run satisfies (HasOnlyDocumentWhiteSpace(child) is true) then return ~unused~
+    let item = ALayoutBox(null, ~block container~, ~block~, box.[[style]])
+    set item.[[parent]] = box
+    for each child in run do perform AddABox(item, child)
+    #append(item, out)
+    return ~unused~
+
+helper flex-items: “document white space characters (i.e. characters that can be affected by the white-space property)”
+
+  operation HasOnlyDocumentWhiteSpace(box)
+    for each character in StringToCodePoints(box.[[node]].[[data]])
+      if character is not one of (<U+0020 SPACE>, <U+0009 TAB>, <U+000A LINE FEED>, <U+000D CARRIAGE RETURN>) then return false
+    return true
+
+# Flex base sizes (9.2).
+
+prose flex-property: When specified on a flex item, the auto keyword retrieves the value of the main size property as the used flex-basis. If that value is itself auto, then the used value is content.
+
+  operation TheUsedFlexBasisOf(item, layout) -- [flex-basis-property/prose-3, flex-flex-basis, flex-factor, main-size-property]
+    note "In pixels of the content box, or ~content~."
+    let box = item.[[box]]
+    if box.[[node]] is null then return ~content~ -- [flex-property/prose-3]
+    let basis = TheComputedValueOf(box.[[node]], "flex-basis")
+    let property = "height"
+    if layout.[[is a row]] is true then set property = "width"
+    if basis is ~auto~ then set basis = TheComputedValueOf(box.[[node]], property) -- [flex-property/prose-2]
+    if basis is one of (~auto~, ~content~, ~max-content~) then return ~content~
+    perform StopAtAKeyword(basis, "flex-basis")
+    if basis is not a dimension and layout.[[main size]] is null then return ~content~
+    let size = TheLengthInPixelsWithin(basis, layout.[[main size]]) -- [flex-property/prose-5]
+    note "“the sizing calculations that floor the content box size at zero when applying box-sizing are also ignored” (9.2). Against that, and as all three browsers have it, they aren't (DIFFERENCES.md)."
+    if TheComputedValueOf(box.[[node]], "box-sizing") is ~border-box~ then return NoLessThanZero(size - TheEdgesWithoutMargins(box, layout.[[is a row]]))
+    return NoLessThanZero(size)
+
+helper line-sizing: Bookkeeping for the two axes: the borders and the paddings of a box along one
+
+  operation TheEdgesWithoutMargins(box, isAcross)
+    if isAcross is true then return TheEdgesAtTheSidesOf(box) else return TheEdgesAboveAndBelow(box)
+
+helper line-sizing: “outer” sizes: with the margins too, where “auto margins on flex items are treated as 0”
+
+  operation TheOuterEdgesOf(box, isAcross)
+    if isAcross is true then return TheEdgesAtTheSidesOf(box) + box.[[margins]][3] + box.[[margins]][1]
+    return TheEdgesAboveAndBelow(box) + box.[[margins]][0] + box.[[margins]][2]
+
+helper line-sizing: “Determine the flex base size and hypothetical main size of each item”
+
+  operation DetermineTheFlexBaseSizeOf(item, layout)
+    let box = item.[[box]]
+    perform TakeTheEdgesOf(box, layout.[[container]].[[width]]) -- [item-margins/prose-2]
+    set item.[[main edges]] = TheOuterEdgesOf(box, layout.[[is a row]])
+    set item.[[cross edges]] = TheOuterEdgesOf(box, IsAColumn(layout))
+    if box.[[kind]] is ~replaced~ then perform StopAtWhatIsNotWritten("a replaced flex item")
+    let basis = TheUsedFlexBasisOf(item, layout) -- [line-sizing/item-2, line-sizing/item-3]
+    if basis is ~content~ then
+      if layout.[[is a row]] is true then set basis = TheIntrinsicWidthOf(box, ~preferred~) else set basis = TheHeightByTheContentOf(item, layout) -- [line-sizing/item-5]
+    set item.[[flex base size]] = basis
+    set item.[[greatest main size]] = TheGreatestMainSizeOf(item, layout)
+    set item.[[least main size]] = TheLeastMainSizeOf(item, layout)
+    set item.[[hypothetical main size]] = WithinTheMainLimits(item, basis)
+    return ~unused~
+
+helper line-sizing: “If a cross size is needed to determine the main size (e.g. when the flex item's main size is in its block axis …) and the flex item's cross size is auto and not definite, in this calculation use fit-content as the flex item's cross size”, and a stretched one in a single-line container has the size of that (“definite”): how high an item in a column is by its content
+
+  operation TheHeightByTheContentOf(item, layout) -- [line-sizing/item-7]
+    set item.[[box]].[[width]] = TheWidthOfAnItemInAColumn(item, layout)
+    return LayOutAnIndependentFormattingContext(item.[[box]])
+
+helper line-sizing: “the used cross size” of an item in a column before the lines have theirs
+
+  operation TheWidthOfAnItemInAColumn(item, layout)
+    let box = item.[[box]]
+    let whole = layout.[[cross size]]
+    let width = ~auto~
+    if box.[[node]] is not null then set width = TheWidthThatIsAskedFor(box, layout.[[container]], "width")
+    if width is ~auto~ then
+      let available = whole - item.[[cross edges]]
+      if layout.[[is single-line]] is true and IsStretched(item, layout) is true then set width = NoLessThanZero(available) else set width = TheShrinkToFitWidthOf(box, available) -- [definite/item-3]
+    if box.[[node]] is null then return NoLessThanZero(width)
+    return WithinTheLimitsOf(box, width, layout.[[container]], "width")
+
+prose min-size-auto: To provide a more reasonable default minimum size for flex items, the used value of a main axis automatic minimum size on a flex item whose computed overflow value is non-scrollable is its content-based minimum size; for scroll containers the automatic minimum size is zero, as usual.
+
+  operation TheLeastMainSizeOf(item, layout) -- [min-size-auto/prose-1, content-based-minimum-size, min-main-size-property, min-main-size]
+    let box = item.[[box]]
+    let property = "min-height"
+    if layout.[[is a row]] is true then set property = "min-width"
+    if box.[[node]] is not null then
+      let value = TheComputedValueOf(box.[[node]], property)
+      if value is not ~auto~ then return TheLimitOfAnItem(item, property, layout)
+      if IsAScrollContainer(box.[[node]]) is true then return 0
+    let content = 0 -- [content-size-suggestion, min-size-auto/prose-10]
+    if layout.[[is a row]] is true then set content = TheIntrinsicWidthOf(box, ~minimum~) else set content = TheHeightByTheContentOf(item, layout)
+    if box.[[node]] is null then return content
+    let own = "height"
+    if layout.[[is a row]] is true then set own = "width"
+    let specified = TheLimitOfAnItem(item, own, layout) -- [specified-size-suggestion, min-size-auto/prose-8]
+    if specified is not ~auto~ then set content = #min(content, specified) -- [min-size-auto/prose-3, prose-7]
+    if item.[[greatest main size]] is not ~none~ then set content = #min(content, item.[[greatest main size]]) -- [min-size-auto/prose-6]
+    return content
+
+helper min-size-auto: the maximum main size of an item, or ~none~
+
+  operation TheGreatestMainSizeOf(item, layout) -- [max-main-size-property, max-main-size]
+    if item.[[box]].[[node]] is null then return ~none~
+    if layout.[[is a row]] is true then return TheLimitOfAnItem(item, "max-width", layout) else return TheLimitOfAnItem(item, "max-height", layout)
+
+helper min-size-auto: a size of an item in pixels of its content box, against the content box of the container; a percentage of a size that isn't definite is `auto`, and `none` of a maximum
+
+  operation TheLimitOfAnItem(item, property, layout)
+    let box = item.[[box]]
+    let value = TheComputedValueOf(box.[[node]], property)
+    if value is ~auto~ or value is ~none~ then return value
+    perform StopAtAKeyword(value, property)
+    let isAcross = false
+    if property is one of ("width", "min-width", "max-width") then set isAcross = true
+    let whole = layout.[[cross size]]
+    if isAcross is layout.[[is a row]] then set whole = layout.[[main size]]
+    if value is not a dimension and whole is null then
+      if property is one of ("max-width", "max-height") then return ~none~
+      if property is one of ("min-width", "min-height") then return 0 else return ~auto~
+    let size = TheLengthInPixelsWithin(value, whole)
+    if TheComputedValueOf(box.[[node]], "box-sizing") is ~border-box~ then set size = size - TheEdgesWithoutMargins(box, isAcross)
+    return NoLessThanZero(size)
+
+helper line-sizing: “clamped according to its used min and max main sizes (and flooring the content box size at zero)”
+
+  operation WithinTheMainLimits(item, size) -- [line-sizing/item-8]
+    let out = size
+    if item.[[greatest main size]] is not ~none~ then set out = #min(out, item.[[greatest main size]])
+    return NoLessThanZero(#max(out, item.[[least main size]]))
+
+helper line-sizing: “Determine the main size of the flex container using the rules of the formatting context in which it participates”: the height of a column without one is that of its content, within its limits
+
+  operation TheMainSizeByTheContent(items, layout)
+    let sum = 0
+    for each item in items do set sum = sum + item.[[hypothetical main size]] + item.[[main edges]]
+    if not #isEmpty(items) then set sum = sum + (#listLength(items) - 1) * layout.[[main gap]]
+    return TheUsedHeightFor(layout.[[container]], NoLessThanZero(sum))
+
+# Lines (9.3) and flexible lengths (9.7).
+
+helper main-sizing: “Collect flex items into flex lines”
+
+  operation TheFlexLinesOf(items, layout) -- [main-sizing/item-1, multi-line-flex-container]
+    if #isEmpty(items) then return « »
+    if layout.[[is single-line]] is true then return « flex line { [[items]]: items, [[cross size]]: 0, [[place]]: 0 } » -- [single-line-flex-container]
+    let lines = « »
+    let line = « »
+    let used = 0
+    for each item in items
+      let size = item.[[hypothetical main size]] + item.[[main edges]]
+      if not #isEmpty(line) and used + layout.[[main gap]] + size > layout.[[main size]] then
+        #append(flex line { [[items]]: line, [[cross size]]: 0, [[place]]: 0 }, lines)
+        set line = « »
+        set used = 0
+      if not #isEmpty(line) then set used = used + layout.[[main gap]]
+      #append(item, line)
+      set used = used + size
+    #append(flex line { [[items]]: line, [[cross size]]: 0, [[place]]: 0 }, lines)
+    return lines
+
+helper resolve-flexible-lengths: “To resolve the flexible lengths of the items within a flex line”: [[target main size]] becomes the used main size of each item
+
+  operation ResolveTheFlexibleLengthsOf(line, layout) -- [resolve-flexible-lengths/intro]
+    let gaps = (#listLength(line.[[items]]) - 1) * layout.[[main gap]]
+    let sum = gaps
+    for each item in line.[[items]] do set sum = sum + item.[[hypothetical main size]] + item.[[main edges]]
+    let property = "flex-shrink"
+    if sum < layout.[[main size]] then set property = "flex-grow" -- [resolve-flexible-lengths/item-1]
+    for each item in line.[[items]]
+      set item.[[target main size]] = item.[[flex base size]] -- [resolve-flexible-lengths/item-2]
+      set item.[[is frozen]] = false
+      let (base, hypothetical) = « item.[[flex base size]], item.[[hypothetical main size]] »
+      if TheFlexFactorOf(item, property) = 0 or property is "flex-grow" and base > hypothetical or property is "flex-shrink" and base < hypothetical then -- [resolve-flexible-lengths/item-3, fully-inflexible, flexible]
+        set item.[[target main size]] = hypothetical
+        set item.[[is frozen]] = true
+    let initial = TheRemainingFreeSpaceOf(line, layout, gaps) -- [resolve-flexible-lengths/item-4]
+    while some item in line.[[items]] satisfies (item.[[is frozen]] is false) -- [resolve-flexible-lengths/item-5, resolve-flexible-lengths/item-6, resolve-flexible-lengths/item-21]
+      let space = TheRemainingFreeSpaceOf(line, layout, gaps)
+      let factors = 0
+      for each item in line.[[items]]
+        if item.[[is frozen]] is false then set factors = factors + TheFlexFactorOf(item, property)
+      if factors < 1 and #abs(initial * factors) < #abs(space) then set space = initial * factors -- [resolve-flexible-lengths/item-7]
+      if space is not 0 then perform DistributeTheFreeSpace(line, property, space) -- [resolve-flexible-lengths/item-8]
+      perform FreezeTheItemsThatFlexedTooFar(line)
+    let (sum, cut) = « 0, 0 »
+    for each item in line.[[items]]
+      note "Each size ends where the sum up to it ends in units of the layout, so that the line is as long as its container."
+      set sum = sum + item.[[target main size]]
+      set item.[[target main size]] = InUnitsOfLayout(sum) - cut -- [resolve-flexible-lengths/item-22]
+      set cut = InUnitsOfLayout(sum)
+    return ~unused~
+
+helper resolve-flexible-lengths: “Sum the outer sizes of all items on the line, and subtract this from the flex container's inner main size. For frozen items, use their outer target main size; for other items, use their outer flex base size”
+
+  operation TheRemainingFreeSpaceOf(line, layout, gaps)
+    let space = layout.[[main size]] - gaps
+    for each item in line.[[items]]
+      if item.[[is frozen]] is true then set space = space - item.[[target main size]] - item.[[main edges]]
+      else set space = space - item.[[flex base size]] - item.[[main edges]]
+    return space
+
+helper resolve-flexible-lengths: “distribute it proportional to the flex factors”
+
+  operation DistributeTheFreeSpace(line, property, space)
+    let sum = 0
+    for each item in line.[[items]]
+      if item.[[is frozen]] is false then set sum = sum + TheScaledFlexFactorOf(item, property)
+    for each item in line.[[items]]
+      if item.[[is frozen]] is false and sum > 0 then set item.[[target main size]] = item.[[flex base size]] + space * TheScaledFlexFactorOf(item, property) / sum -- [resolve-flexible-lengths/item-9, resolve-flexible-lengths/item-10, resolve-flexible-lengths/item-11]
+    return ~unused~
+
+helper resolve-flexible-lengths: “multiply its flex shrink factor by its inner flex base size, and note this as its scaled flex shrink factor”
+
+  operation TheScaledFlexFactorOf(item, property) -- [resolve-flexible-lengths/item-12]
+    if property is "flex-grow" then return TheFlexFactorOf(item, property)
+    return TheFlexFactorOf(item, property) * item.[[flex base size]]
+
+helper resolve-flexible-lengths: the flex factor of an item: an anonymous one has the initial values, 0 and 1
+
+  operation TheFlexFactorOf(item, property) -- [flex-flex-grow-factor, flex-flex-shrink-factor, valdef-flex-grow-number, valdef-flex-shrink-number]
+    if item.[[box]].[[node]] is not null then return TheComputedValueOf(item.[[box]].[[node]], property)
+    if property is "flex-grow" then return 0 else return 1
+
+helper resolve-flexible-lengths: “Clamp each non-frozen item's target main size by its used min and max main sizes”, and “Freeze over-flexed items”
+
+  operation FreezeTheItemsThatFlexedTooFar(line)
+    let total = 0
+    for each item in line.[[items]]
+      if item.[[is frozen]] is false then
+        let clamped = WithinTheMainLimits(item, item.[[target main size]]) -- [resolve-flexible-lengths/item-13]
+        set item.[[violation]] = clamped - item.[[target main size]]
+        set item.[[target main size]] = clamped
+        set total = total + item.[[violation]] -- [resolve-flexible-lengths/item-14]
+    for each item in line.[[items]]
+      if item.[[is frozen]] is false and (total = 0 or total > 0 and item.[[violation]] > 0 or total < 0 and item.[[violation]] < 0) then set item.[[is frozen]] = true -- [resolve-flexible-lengths/item-15..20]
+    return ~unused~
+
+# Cross sizes (9.4).
+
+helper cross-sizing: “Determine the hypothetical cross size of each item by performing layout as if it were an in-flow block-level box with the used main size and the given available space, treating auto as fit-content”
+
+  operation DetermineTheHypotheticalCrossSizeOf(item, layout) -- [cross-sizing/item-1]
+    let box = item.[[box]]
+    if layout.[[is a row]] is false then
+      set box.[[width]] = TheWidthOfAnItemInAColumn(item, layout)
+      set item.[[hypothetical cross size]] = box.[[width]]
+      return ~unused~
+    set box.[[width]] = item.[[target main size]] -- [definite/item-1, definite/item-2]
+    let height = ~auto~
+    if box.[[node]] is not null then set height = TheLimitOfAnItem(item, "height", layout)
+    set box.[[height for percentages]] = null
+    if height is not ~auto~ then set box.[[height for percentages]] = WithinTheCrossLimits(item, height, layout)
+    let content = LayOutAnIndependentFormattingContext(box)
+    if height is ~auto~ then set height = content
+    set item.[[hypothetical cross size]] = WithinTheCrossLimits(item, height, layout)
+    set box.[[height]] = item.[[hypothetical cross size]]
+    set item.[[baseline]] = TheBaselineOfAnItem(item)
+    return ~unused~
+
+helper cross-sizing: “clamped according to the item's used min and max cross sizes”
+
+  operation WithinTheCrossLimits(item, size, layout) -- [cross-size-property, min-cross-size-property, max-cross-size-property, min-cross-size, max-cross-size]
+    if item.[[box]].[[node]] is null then return NoLessThanZero(size)
+    let (least, most) = « "min-height", "max-height" »
+    if layout.[[is a row]] is false then
+      set least = "min-width"
+      set most = "max-width"
+    let out = size
+    let upper = TheLimitOfAnItem(item, most, layout)
+    if upper is not ~none~ then set out = #min(out, upper)
+    let lower = TheLimitOfAnItem(item, least, layout)
+    if lower is not ~auto~ then set out = #max(out, lower)
+    return NoLessThanZero(out)
+
+helper flex-baselines: how far the first baseline of an item is below its outer top edge: “If the item does not have a baseline in the necessary axis, then one is synthesized from the flex item's border box”
+
+  operation TheBaselineOfAnItem(item) -- [baseline-participation]
+    let box = item.[[box]]
+    let place = null
+    if box.[[kind]] is ~block container~ then set place = TheBaselineInABlock(box, ~first~)
+    if box.[[kind]] is one of (~flex~, ~grid~, ~table~) then set place = box.[[first baseline]]
+    if place is null then return box.[[margins]][0] + TheHeightOfTheBorderBoxOf(box)
+    return box.[[margins]][0] + box.[[borders]][0] + box.[[paddings]][0] + place
+
+helper cross-sizing: “Calculate the cross size of each flex line”
+
+  operation DetermineTheCrossSizeOfALine(line, layout) -- [cross-sizing/item-2, flex-lines/prose-2]
+    if layout.[[is single-line]] is true and layout.[[cross size]] is not null then
+      set line.[[cross size]] = layout.[[cross size]]
+      return ~unused~
+    let (most, above, below) = « 0, 0, 0 »
+    for each item in line.[[items]]
+      let outer = item.[[hypothetical cross size]] + item.[[cross edges]]
+      if layout.[[is a row]] is true and TheCrossAlignmentOf(item, layout) is ~baseline~ and HasAnAutoCrossMargin(item, layout) is false then
+        set above = #max(above, item.[[baseline]]) -- [cross-sizing/item-3]
+        set below = #max(below, outer - item.[[baseline]])
+      else set most = #max(most, outer) -- [cross-sizing/item-4]
+    set line.[[cross size]] = #max(#max(most, above + below), 0) -- [cross-sizing/item-5]
+    if layout.[[is single-line]] is true and layout.[[is a row]] is true then set line.[[cross size]] = TheUsedHeightFor(layout.[[container]], line.[[cross size]])
+    return ~unused~
+
+helper cross-sizing: “If the flex container has a definite cross size, align-content is stretch, and the sum of the flex lines' cross sizes is less than the flex container's inner cross size, increase the cross size of each flex line by equal amounts”
+
+  operation StretchTheLines(lines, layout) -- [cross-sizing/item-6, align-content-property/prose-7]
+    if #isEmpty(lines) or layout.[[is single-line]] is true or layout.[[cross size]] is null then return ~unused~
+    if TheKeywordOfAnAlignment(TheContentAlignmentOf(layout, "align-content")) is not one of (~normal~, ~stretch~) then return ~unused~
+    let room = layout.[[cross size]] - TheSumOfTheLines(lines, layout)
+    if room <= 0 then return ~unused~
+    for each line in lines do set line.[[cross size]] = line.[[cross size]] + room / #listLength(lines)
+    return ~unused~
+
+helper cross-sizing: how large the lines and the gaps between them are together
+
+  operation TheSumOfTheLines(lines, layout)
+    let sum = (#listLength(lines) - 1) * layout.[[cross gap]]
+    for each line in lines do set sum = sum + line.[[cross size]]
+    return NoLessThanZero(sum)
+
+helper cross-sizing: “If a flex item has align-self: stretch, its computed cross size property is auto, and neither of its cross-axis margins are auto, the used outer cross size is the used cross size of its flex line”, and “redo layout for its contents”
+
+  operation DetermineTheUsedCrossSizeOf(item, line, layout) -- [cross-sizing/item-8]
+    let box = item.[[box]]
+    set item.[[cross size]] = item.[[hypothetical cross size]]
+    if IsStretched(item, layout) is true then set item.[[cross size]] = WithinTheCrossLimits(item, line.[[cross size]] - item.[[cross edges]], layout) -- [stretched]
+    if layout.[[is a row]] is true then
+      if item.[[cross size]] is not item.[[hypothetical cross size]] or IsStretched(item, layout) is true then
+        set box.[[height for percentages]] = item.[[cross size]] -- [definite/item-4]
+        perform LayOutAnIndependentFormattingContext(box)
+      set box.[[height]] = item.[[cross size]]
+      return ~unused~
+    set box.[[width]] = item.[[cross size]]
+    set box.[[height for percentages]] = item.[[target main size]]
+    perform LayOutAnIndependentFormattingContext(box)
+    set box.[[height]] = item.[[target main size]]
+    return ~unused~
+
+helper align-items-property: whether an item is stretched: “If the cross size property of the flex item computes to auto, and neither of the cross-axis margins are auto”
+
+  operation IsStretched(item, layout)
+    if TheCrossAlignmentOf(item, layout) is not one of (~stretch~, ~normal~) or HasAnAutoCrossMargin(item, layout) is true then return false
+    if item.[[box]].[[node]] is null then return true
+    let property = "width"
+    if layout.[[is a row]] is true then set property = "height"
+    if TheComputedValueOf(item.[[box]].[[node]], property) is ~auto~ then return true else return false
+
+helper align-items-property: “either of the flex item's cross-axis margins are auto”
+
+  operation HasAnAutoCrossMargin(item, layout) -- [align-items-property/prose-2]
+    for each side in TheSidesOfAnAxis(IsAColumn(layout))
+      if IsAnAutoMargin(item.[[box]], side) is true then return true
+    return false
+
+helper align-items-property: Bookkeeping for the sides of an axis: their places in the Lists of a box
+
+  operation TheSidesOfAnAxis(isAcross)
+    if isAcross is true then return « 3, 1 » else return « 0, 2 »
+
+helper align-items-property: whether a margin has the value `auto`
+
+  operation IsAnAutoMargin(box, side)
+    if box.[[node]] is null then return false
+    let names = « "margin-top", "margin-right", "margin-bottom", "margin-left" »
+    if TheComputedValueOf(box.[[node]], names[side]) is ~auto~ then return true else return false
+
+prose align-items-property: Flex items can be aligned in the cross axis of the current line of the flex container, similar to justify-content but in the perpendicular direction. align-items sets the default alignment for all of the flex container's items, including anonymous flex items. align-self allows this default alignment to be overridden for individual flex items. (For anonymous flex items, align-self always matches the value of align-items on their associated flex container.)
+
+  operation TheCrossAlignmentOf(item, layout) -- [align-items-property/prose-1]
+    let value = ~auto~
+    if item.[[box]].[[node]] is not null then set value = TheKeywordOfAnAlignment(TheComputedValueOf(item.[[box]].[[node]], "align-self"))
+    if value is ~auto~ then set value = TheKeywordOfAnAlignment(TheComputedValueOf(layout.[[container]].[[node]], "align-items")) -- [align-items-property/prose-4]
+    return value
+
+helper align-items-property: the keyword of an alignment without `safe`, `unsafe` and `first` (CSS Box Alignment 3, 4)
+
+  operation TheKeywordOfAnAlignment(value)
+    if NamesTheKeyword(value, ~last~) is true then return StopAtWhatIsNotWritten("last baseline")
+    if value is a List then return TheKeywordOfAnAlignment(#last(value)) else return value
+
+helper align-items-property: Bookkeeping for values of several keywords: whether one of them is a certain one
+
+  operation NamesTheKeyword(value, keyword)
+    if value is keyword then return true
+    if value is a List and some one in value satisfies (NamesTheKeyword(one, keyword) is true) then return true else return false
+
+# Along the main axis (9.5).
+
+helper main-alignment: “Distribute any remaining free space”
+
+  operation AlignALineAlongTheMainAxis(line, layout) -- [main-alignment/item-1, justify-content-property/prose-1, item-margins/prose-1]
+    note "[[place]] of an item is how far its outer main-start edge is from that of the container's content box."
+    let room = layout.[[main size]] - (#listLength(line.[[items]]) - 1) * layout.[[main gap]]
+    let autos = 0
+    for each item in line.[[items]]
+      set room = room - item.[[target main size]] - item.[[main edges]]
+      for each side in TheSidesOfAnAxis(layout.[[is a row]])
+        if IsAnAutoMargin(item.[[box]], side) is true then set autos = autos + 1
+    let (before, between) = « 0, 0 »
+    if autos > 0 then -- [main-alignment/item-2, item-margins/prose-3]
+      for each item in line.[[items]]
+        for each side in TheSidesOfAnAxis(layout.[[is a row]])
+          if IsAnAutoMargin(item.[[box]], side) is true and room > 0 then
+            set item.[[box]].[[margins]][side] = room / autos
+            set item.[[main edges]] = item.[[main edges]] + room / autos
+    else
+      let space = TheSpaceByAnAlignment(TheContentAlignmentOf(layout, "justify-content"), room, #listLength(line.[[items]]), layout.[[main backwards]], GoesToTheLeft(layout)) -- [main-alignment/item-3]
+      set before = space[0]
+      set between = space[1]
+    let at = before
+    for each item in line.[[items]]
+      set item.[[place]] = at
+      set at = at + item.[[target main size]] + item.[[main edges]] + between + layout.[[main gap]]
+    return ~unused~
+
+helper justify-content-property: the value of `justify-content` or `align-content` of the container
+
+  operation TheContentAlignmentOf(layout, property)
+    return TheComputedValueOf(layout.[[container]].[[node]], property)
+
+helper justify-content-property: what an alignment makes of the free space: how much is in front of the first one and how much more between two (5.1 and 5.4 there, and CSS Box Alignment 3, 5). `start` and `end` go by the writing mode, so that they are at the other side where the axis _goes backwards_, and `left` and `right` by where it goes
+
+  operation TheSpaceByAnAlignment(value, room, count, goesBackwards, goesToTheLeft)
+    let keyword = TheKeywordOfAnAlignment(value)
+    let isSafe = NamesTheKeyword(value, ~safe~)
+    note "“If the property's axis is not parallel with either left↔right axis, this value behaves as start” (CSS Box Alignment 3, 4.1)."
+    if keyword is one of (~left~, ~right~) and goesToTheLeft is null then set keyword = ~start~
+    if keyword is one of (~space-between~, ~space-around~, ~space-evenly~) then
+      if room <= 0 or count = 0 or keyword is ~space-between~ and count = 1 then
+        note "“this value falls back to safe flex-start”, or to `safe center`, which is the start side where nothing is left."
+        if keyword is ~space-between~ or room <= 0 then return « 0, 0 » -- [justify-content-property/prose-2, align-content-property/prose-2]
+      if keyword is ~space-between~ then return « 0, room / (count - 1) » -- [justify-content-property/prose-5, align-content-property/prose-5]
+      if keyword is ~space-around~ then return « room / count / 2, room / count » -- [justify-content-property/prose-6, align-content-property/prose-6]
+      return « room / (count + 1), room / (count + 1) »
+    if room < 0 and isSafe is true then return « 0, 0 »
+    if keyword is ~center~ then return « room / 2, 0 » -- [justify-content-property/prose-4, align-content-property/prose-4]
+    if keyword is ~flex-end~ then return « room, 0 » -- [justify-content-property/prose-3, align-content-property/prose-3]
+    if keyword is ~end~ and goesBackwards is false or keyword is ~start~ and goesBackwards is true then return « room, 0 »
+    if keyword is ~right~ and goesToTheLeft is false or keyword is ~left~ and goesToTheLeft is true then return « room, 0 »
+    return « 0, 0 »
+
+# Along the cross axis, and the places of the boxes (9.6).
+
+helper cross-alignment: “Determine the flex container's used cross size using the rules of the formatting context in which it participates. If a content-based cross size is needed, use the sum of the flex lines' cross sizes”
+
+  operation TheCrossSizeOfTheContainer(lines, layout) -- [cross-alignment/item-3]
+    if layout.[[cross size]] is not null then return layout.[[cross size]]
+    return TheSumOfTheLines(lines, layout)
+
+helper cross-alignment: “Align all flex lines per align-content”
+
+  operation PlaceTheLinesAlongTheCrossAxis(lines, layout) -- [cross-alignment/item-4, align-content-property/prose-1]
+    let whole = TheCrossSizeOfTheContainer(lines, layout)
+    if layout.[[is a row]] is true and layout.[[cross size]] is null then set whole = TheUsedHeightFor(layout.[[container]], whole)
+    let (before, between) = « 0, 0 »
+    if layout.[[is single-line]] is false and not #isEmpty(lines) then
+      let space = TheSpaceByAnAlignment(TheContentAlignmentOf(layout, "align-content"), whole - TheSumOfTheLines(lines, layout), #listLength(lines), layout.[[cross backwards]], false)
+      set before = space[0]
+      set between = space[1]
+    let at = before
+    for each line in lines
+      set line.[[place]] = at
+      let baseline = 0
+      for each item in line.[[items]]
+        if layout.[[is a row]] is true and TheCrossAlignmentOf(item, layout) is ~baseline~ and HasAnAutoCrossMargin(item, layout) is false then set baseline = #max(baseline, item.[[baseline]])
+      for each item in line.[[items]] do perform PlaceAnItem(item, line, baseline, whole, layout)
+      set at = at + line.[[cross size]] + between + layout.[[cross gap]]
+    for each box in layout.[[container]].[[waiting]] do perform NoteTheStaticPositionInAFlexContainer(box, whole, layout)
+    perform NoteTheBaselineOfTheContainer(lines, layout)
+    return ~unused~
+
+helper abspos-items: “The cross-axis edges of the static-position rectangle of an absolutely-positioned child of a flex container are the content edges of the flex container. The main-axis edges of the static-position rectangle are where the margin edges of the child would be positioned if it were the sole flex item in the flex container”
+
+  operation NoteTheStaticPositionInAFlexContainer(box, crossSize, layout) -- [abspos-items/prose-2; css-position-3: staticpos-rect/prose-6]
+    note "With one pixel of room, what is before the item is its share of any room."
+    let main = TheSpaceByAnAlignment(TheContentAlignmentOf(layout, "justify-content"), 1, 1, layout.[[main backwards]], GoesToTheLeft(layout))[0]
+    let item = AFlexItem(box)
+    let cross = TheShareOfTheRoomBefore(item, TheCrossAlignmentOf(item, layout), layout)
+    if layout.[[main reversed]] is true then set main = 1 - main
+    if layout.[[cross reversed]] is true then set cross = 1 - cross
+    let (mainSize, x, y) = « layout.[[main size]], main, cross »
+    if layout.[[is a row]] is false then
+      set x = cross
+      set y = main
+    set box.[[static alignment]] = « TheAlignmentWithAShareOf(x), TheAlignmentWithAShareOf(y) »
+    if layout.[[is a row]] is true then
+      set box.[[x]] = InUnitsOfLayout(x * mainSize)
+      set box.[[y]] = InUnitsOfLayout(y * crossSize)
+    else
+      set box.[[x]] = InUnitsOfLayout(x * crossSize)
+      set box.[[y]] = InUnitsOfLayout(y * mainSize)
+    return ~unused~
+
+helper abspos-items: Bookkeeping for static positions: which part of a box stands at a share of the room
+
+  operation TheAlignmentWithAShareOf(share)
+    if share = 0 then return ~start~
+    if share = 1 then return ~end~ else return ~center~
+
+helper cross-alignment: “Resolve cross-axis auto margins”, “Align all flex items along the cross-axis per align-self”: where a box is in the content box of its container
+
+  operation PlaceAnItem(item, line, baseline, whole, layout)
+    let box = item.[[box]]
+    let across = PlaceInTheLine(item, line, baseline, layout)
+    let main = item.[[place]]
+    let outerMain = item.[[target main size]] + item.[[main edges]]
+    let outerCross = item.[[cross size]] + item.[[cross edges]]
+    if layout.[[main reversed]] is true then set main = layout.[[main size]] - main - outerMain
+    if layout.[[cross reversed]] is true then set across = whole - across - outerCross
+    let (x, y) = « main, across »
+    if layout.[[is a row]] is false then
+      set x = across
+      set y = main
+    set box.[[x]] = InTheRangeOfLayout(InUnitsOfLayout(x) + box.[[margins]][3])
+    set box.[[y]] = InTheRangeOfLayout(InUnitsOfLayout(y) + box.[[margins]][0])
+    return ~unused~
+
+helper cross-alignment: how far the outer cross-start edge of an item is from that of the container's content box
+
+  operation PlaceInTheLine(item, line, baseline, layout)
+    let room = line.[[cross size]] - item.[[cross size]] - item.[[cross edges]]
+    let sides = TheSidesOfAnAxis(IsAColumn(layout))
+    if HasAnAutoCrossMargin(item, layout) is true then -- [cross-alignment/item-1]
+      let isBefore = IsAnAutoMargin(item.[[box]], sides[0])
+      let isAfter = IsAnAutoMargin(item.[[box]], sides[1])
+      let share = room
+      if isBefore is true and isAfter is true then set share = room / 2
+      if room > 0 then
+        if isBefore is true then set item.[[box]].[[margins]][sides[0]] = share
+        if isAfter is true then set item.[[box]].[[margins]][sides[1]] = share
+        set item.[[cross edges]] = item.[[cross edges]] + room
+      return line.[[place]]
+    let align = TheCrossAlignmentOf(item, layout) -- [cross-alignment/item-2]
+    if align is ~baseline~ and layout.[[is a row]] is true then return line.[[place]] + baseline - item.[[baseline]]
+    return line.[[place]] + room * TheShareOfTheRoomBefore(item, align, layout)
+
+helper align-items-property: how much of the room in its line is before an item, at the side where cross-start is: 0, 1/2 or 1
+
+  operation TheShareOfTheRoomBefore(item, alignment, layout)
+    let align = alignment
+    if align is ~center~ then return 1 / 2 -- [align-items-property/prose-7]
+    if align is ~flex-end~ then return 1 -- [align-items-property/prose-6]
+    if align is one of (~self-start~, ~self-end~) and layout.[[is a row]] is false and TheDirectionOfABox(item.[[box]]) is not TheDirectionOfABox(layout.[[container]]) then
+      if align is ~self-start~ then set align = ~end~ else set align = ~start~
+    if align is one of (~end~, ~self-end~) and layout.[[cross backwards]] is false or align is one of (~start~, ~self-start~) and layout.[[cross backwards]] is true then return 1
+    return 0 -- [align-items-property/prose-5, prose-8]
+
+helper flex-baselines: “If any of the flex items on the flex container's startmost/endmost flex line participate in baseline alignment, the flex container's first/last main-axis baseline set is generated from the shared alignment baseline of those flex items. Otherwise, … from the alignment baseline of the startmost/endmost flex item”
+
+  operation NoteTheBaselineOfTheContainer(lines, layout) -- [flex-baselines/1/item-1, flex-baselines/1/item-2, main-axis-baseline]
+    set layout.[[container]].[[first baseline]] = null
+    if #isEmpty(lines) then return ~unused~
+    let chosen = lines[0].[[items]][0]
+    for each item in lines[0].[[items]]
+      if layout.[[is a row]] is true and TheCrossAlignmentOf(item, layout) is ~baseline~ and TheCrossAlignmentOf(chosen, layout) is not ~baseline~ then set chosen = item
+    set layout.[[container]].[[first baseline]] = chosen.[[box]].[[y]] - chosen.[[box]].[[margins]][0] + TheBaselineOfAnItem(chosen)
+    return ~unused~
+
+# Intrinsic sizes (9.9).
+
+prose intrinsic-sizes: The intrinsic sizing of a flex container is used to produce various types of content-based automatic sizing, such as shrink-to-fit logical widths (which use the fit-content formula) and content-based logical heights (which use the max-content size). For these computations, auto margins on flex items are treated as 0.
+
+  operation TheIntrinsicWidthOfAFlexContainer(box, which) -- [intrinsic-sizes/prose-1, intrinsic-cross-sizes/prose-1]
+    note "All three browsers add up what the items contribute, whatever they can grow or shrink, for a row, and take the widest one for a column or where a row of several lines asks for its least width (“Outline Web-compatible algorithm here, once we have one”)."
+    let isRow = false
+    if TheComputedValueOf(box.[[node]], "flex-direction") is one of (~row~, ~row-reverse~) then set isRow = true
+    let (sum, most, count) = « 0, 0, 0 »
+    for each child in box.[[children]]
+      if IsAbsolutelyPositioned(child) is false then
+        let width = TheWidthThatABoxContributes(child, which)
+        set sum = sum + width
+        set most = #max(most, width)
+        set count = count + 1
+    if isRow is false or which is ~minimum~ and TheComputedValueOf(box.[[node]], "flex-wrap") is not ~nowrap~ then return most -- [intrinsic-main-sizes-multiline/prose-1]
+    if count > 1 then set sum = sum + (count - 1) * TheGapOf(box, "column-gap", 0)
+    return sum

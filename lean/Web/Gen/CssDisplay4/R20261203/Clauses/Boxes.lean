@@ -32,7 +32,14 @@ def «ALayoutBox» : Alg :=
               n%"paddings",
               n%"lines",
               n%"has clearance",
-              n%"height for percentages"]
+              n%"height for percentages",
+              n%"is first part",
+              n%"is last part",
+              n%"inline boxes around",
+              n%"around in the line",
+              n%"static alignment",
+              n%"waiting",
+              n%"first baseline"]
             [
               .var n%"node",
               .var n%"kind",
@@ -49,7 +56,14 @@ def «ALayoutBox» : Alg :=
               .list [.lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1), .lit (.math 0 1)],
               .list [],
               .lit (.bool false),
-              .lit (.enum n%"not known yet")])] }
+              .lit (.enum n%"not known yet"),
+              .lit (.bool true),
+              .lit (.bool true),
+              .list [],
+              .lit .null,
+              .list [.lit (.enum n%"start"), .lit (.enum n%"start")],
+              .lit .null,
+              .lit .null])] }
 
 def «TheBoxTreeOf» : Alg :=
   { id := n%"TheBoxTreeOf",
@@ -119,16 +133,23 @@ def «TheKindOfABox» : Alg :=
       [
         .if_ 0x01 (.is (.call n%"IsAReplacedElement" [.var n%"element"]) (.lit (.bool true)))
           [.return_ 0x0100 (.lit (.enum n%"replaced"))] [],
-        .if_ 0x02 (.not (.is (.field (.var n%"type") n%"keyword") (.lit .null)))
-          [.return_ 0x0200 (.field (.var n%"type") n%"keyword")] [],
-        .if_ 0x03 (.is (.field (.var n%"type") n%"inner") (.lit (.enum n%"flow-root")))
-          [.return_ 0x0300 (.lit (.enum n%"block container"))] [],
-        .if_ 0x04 (.not (.is (.field (.var n%"type") n%"inner") (.lit (.enum n%"flow"))))
-          [.return_ 0x0400 (.field (.var n%"type") n%"inner")] [],
-        .if_ 0x05 (.is (.field (.var n%"type") n%"outer") (.lit (.enum n%"inline")))
-          [.return_ 0x0500 (.lit (.enum n%"inline box"))]
-          [.return_ 0x0500 (.lit (.enum n%"block container"))],
-        .return_ 0x06 (.lit (.enum n%"unused"))] }
+        .note 0x02,
+        .if_ 0x03
+          (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"br")])
+            (.lit (.bool true))) [.return_ 0x0300 (.lit (.enum n%"line break"))] [],
+        .if_ 0x04
+          (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"wbr")])
+            (.lit (.bool true))) [.return_ 0x0400 (.lit (.enum n%"break opportunity"))] [],
+        .if_ 0x05 (.not (.is (.field (.var n%"type") n%"keyword") (.lit .null)))
+          [.return_ 0x0500 (.field (.var n%"type") n%"keyword")] [],
+        .if_ 0x06 (.is (.field (.var n%"type") n%"inner") (.lit (.enum n%"flow-root")))
+          [.return_ 0x0600 (.lit (.enum n%"block container"))] [],
+        .if_ 0x07 (.not (.is (.field (.var n%"type") n%"inner") (.lit (.enum n%"flow"))))
+          [.return_ 0x0700 (.field (.var n%"type") n%"inner")] [],
+        .if_ 0x08 (.is (.field (.var n%"type") n%"outer") (.lit (.enum n%"inline")))
+          [.return_ 0x0800 (.lit (.enum n%"inline box"))]
+          [.return_ 0x0800 (.lit (.enum n%"block container"))],
+        .return_ 0x09 (.lit (.enum n%"unused"))] }
 
 def «TheBoxesOfTheContentsOf» : Alg :=
   { id := n%"TheBoxesOfTheContentsOf",

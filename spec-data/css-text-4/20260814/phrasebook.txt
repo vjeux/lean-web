@@ -1,4 +1,13 @@
 # The tables of CSS Text 4 that steps look something up in, with their columns.
 
+[host]
+# What the Unicode Character Database and UAX #14 say (`lean/Web/Characters.lean`).
+character-properties: host operation TheGeneralCategoryOfACharacter(codePoint)
+character-properties: host operation TheScriptOfACharacter(codePoint)
+character-properties: host operation TheEastAsianWidthOfACharacter(codePoint)
+white-space-processing: host operation IsADefaultIgnorableCharacter(codePoint)
+text-transform-mapping: host operation TheCaseMappingOf(codePoints, index, form, language)
+text-transform-mapping: host operation TheFullWidthFormOf(codePoint)
+
 [tables]
 white-space-property/table-1: 1 2 3 4

@@ -1,0 +1,141 @@
+# What becomes of the characters of a text before it stands in a line: `text-transform` (CSS Text 4, 2.1), and what each character counts as (Appendix E).
+
+prose text-transform-property: This property transforms text for styling purposes. It has no effect on the underlying content, and must not affect the content of a plain text copy & paste operation.
+
+  operation TransformTheTextOf(items) -- [text-transform-property/requirement-1, text-transform-order/prose-3..6, order/prose-5, text-transform-property/prose-2]
+    note "Each item keeps what stands in the document in its text box; only [[character]] changes. Where a character becomes several, the others are items behind it."
+    let out = « »
+    let (text, values, language) = « null, « », "" »
+    for each i in IndicesOf(items)
+      let item = items[i]
+      if item.[[kind]] is not ~character~ then #append(item, out)
+      else
+        if item.[[box]] is not text then
+          set text = item.[[box]]
+          set values = TheListOfValues(TheComputedValueOf(text.[[style]], "text-transform"))
+          set language = TheContentLanguageOf(text.[[style]])
+        if #isEmpty(values) then #append(item, out)
+        else for each one in TheTransformedItems(items, i, values, language) do #append(one, out)
+    return out
+
+helper text-transform-property: Bookkeeping for a text that is transformed: the items that one becomes
+
+  operation TheTransformedItems(items, i, values, language)
+    let item = items[i]
+    let characters = « item.[[character]] »
+    if values contains ~uppercase~ then set characters = TheCaseMappingOf(TheCodePointsOfTheItems(items), TheNumberOfCharactersBefore(items, i), ~upper~, language) -- [text-transform-property/prose-4]
+    if values contains ~lowercase~ then set characters = TheCaseMappingOf(TheCodePointsOfTheItems(items), TheNumberOfCharactersBefore(items, i), ~lower~, language) -- [text-transform-property/prose-5]
+    if values contains ~capitalize~ and IsTheFirstLetterOfAWord(items, i) is true then set characters = TheCaseMappingOf(TheCodePointsOfTheItems(items), TheNumberOfCharactersBefore(items, i), ~title~, language) -- [text-transform-property/prose-3]
+    if values contains ~full-width~ then set characters = MappedWith(characters, steps(given one: return TheFullWidthFormOf(one))) -- [text-transform-property/prose-6, full-width, half-width]
+    if values contains ~full-size-kana~ then set characters = MappedWith(characters, steps(given one: return TheFullSizeKanaFor(one))) -- [text-transform-property/requirement-3]
+    if values contains ~math-auto~ and TheNumberOfCodePointsIn(item.[[box]]) = 1 then return StopAtWhatIsNotWritten("text-transform: math-auto")
+    if #isEmpty(characters) then return « »
+    set item.[[character]] = characters[0]
+    let out = « item »
+    for each at in TheExclusiveRange(1, #listLength(characters)) do #append(AnInlineItem(~character~, item.[[box]], characters[at]), out)
+    return out
+
+helper text-transform-mapping: “Out-of-flow boxes and inline box boundaries must not introduce a text-transform word boundary and must be ignored when determining such word boundaries”: the characters of an inline formatting context, with U+FFFC for an atomic inline
+
+  operation TheCodePointsOfTheItems(items)
+    let out = « »
+    for each item in items
+      if item.[[character]] is not null then #append(item.[[character]], out)
+    return out
+
+helper text-transform-mapping: Bookkeeping for the place of an item among the characters
+
+  operation TheNumberOfCharactersBefore(items, i)
+    return #listLength(all item in #take(items, i) satisfying (item.[[character]] is not null))
+
+helper text-transform-property: how many characters the text of a box has
+
+  operation TheNumberOfCodePointsIn(box)
+    return #listLength(StringToCodePoints(box.[[node]].[[data]]))
+
+helper text-transform-mapping: “For capitalize, what constitutes a “word“ is UA-dependent” (docs/open-points.md): a word begins behind white space, and behind the beginning of the inline formatting context or an atomic inline, and its first letter is the first character of it that is a letter or a number
+
+  operation IsTheFirstLetterOfAWord(items, i) -- [text-transform-mapping/requirement-1]
+    if IsATypographicLetterUnit(items[i].[[character]]) is false then return false
+    let at = i - 1
+    while at >= 0
+      let character = items[at].[[character]]
+      if character is not null then
+        if character is one of (<U+FFFC OBJECT REPLACEMENT CHARACTER>, <U+0020 SPACE>, <U+0009 TAB>, <U+000A LINE FEED>, <U+000D CARRIAGE RETURN>, <U+00A0 NO-BREAK SPACE>) or IsAnOtherSpaceSeparator(character) is true then return true
+        if IsATypographicLetterUnit(character) is true then return false
+      set at = at - 1
+    return true
+
+prose characters: A typographic letter unit (or letter for the purpose of this specification) is a typographic character unit belonging to one of the Letter or Number general categories. See Appendix E: Characters and Properties for how to determine the Unicode properties of a typographic character unit.
+
+  operation IsATypographicLetterUnit(character) -- [typographic-letter-unit, letter, character-properties/prose-4]
+    if TheGeneralCategoryOfACharacter(character) is one of (~Lu~, ~Ll~, ~Lt~, ~Lm~, ~Lo~, ~Nd~, ~Nl~, ~No~) then return true else return false
+
+prose small-kana: This appendix is normative.
+
+  operation TheFullSizeKanaFor(character)
+    for each row in #tableRows(~small-kana-pairs~)
+      if row.[[Small]] is character then return row.[[Full-size]]
+    return character
+
+helper small-kana: “Small Kana Map to Full-size Kana”, by the table of this appendix
+
+  table small-kana-pairs ("Small", "Full-size")
+    <U+3041 KANA ぁ> => <U+3042 KANA あ>
+    <U+3043 KANA ぃ> => <U+3044 KANA い>
+    <U+3045 KANA ぅ> => <U+3046 KANA う>
+    <U+3047 KANA ぇ> => <U+3048 KANA え>
+    <U+3049 KANA ぉ> => <U+304A KANA お>
+    <U+3095 KANA ゕ> => <U+304B KANA か>
+    <U+3096 KANA ゖ> => <U+3051 KANA け>
+    <U+1B132 KANA 𛄲> => <U+3053 KANA こ>
+    <U+3063 KANA っ> => <U+3064 KANA つ>
+    <U+3083 KANA ゃ> => <U+3084 KANA や>
+    <U+3085 KANA ゅ> => <U+3086 KANA ゆ>
+    <U+3087 KANA ょ> => <U+3088 KANA よ>
+    <U+308E KANA ゎ> => <U+308F KANA わ>
+    <U+1B150 KANA 𛅐> => <U+3090 KANA ゐ>
+    <U+1B151 KANA 𛅑> => <U+3091 KANA ゑ>
+    <U+1B152 KANA 𛅒> => <U+3092 KANA を>
+    <U+30A1 KANA ァ> => <U+30A2 KANA ア>
+    <U+30A3 KANA ィ> => <U+30A4 KANA イ>
+    <U+30A5 KANA ゥ> => <U+30A6 KANA ウ>
+    <U+30A7 KANA ェ> => <U+30A8 KANA エ>
+    <U+30A9 KANA ォ> => <U+30AA KANA オ>
+    <U+30F5 KANA ヵ> => <U+30AB KANA カ>
+    <U+31F0 KANA ㇰ> => <U+30AF KANA ク>
+    <U+30F6 KANA ヶ> => <U+30B1 KANA ケ>
+    <U+1B155 KANA 𛅕> => <U+30B3 KANA コ>
+    <U+31F1 KANA ㇱ> => <U+30B7 KANA シ>
+    <U+31F2 KANA ㇲ> => <U+30B9 KANA ス>
+    <U+30C3 KANA ッ> => <U+30C4 KANA ツ>
+    <U+31F3 KANA ㇳ> => <U+30C8 KANA ト>
+    <U+31F4 KANA ㇴ> => <U+30CC KANA ヌ>
+    <U+31F5 KANA ㇵ> => <U+30CF KANA ハ>
+    <U+31F6 KANA ㇶ> => <U+30D2 KANA ヒ>
+    <U+31F7 KANA ㇷ> => <U+30D5 KANA フ>
+    <U+31F8 KANA ㇸ> => <U+30D8 KANA ヘ>
+    <U+31F9 KANA ㇹ> => <U+30DB KANA ホ>
+    <U+31FA KANA ㇺ> => <U+30E0 KANA ム>
+    <U+30E3 KANA ャ> => <U+30E4 KANA ヤ>
+    <U+30E5 KANA ュ> => <U+30E6 KANA ユ>
+    <U+30E7 KANA ョ> => <U+30E8 KANA ヨ>
+    <U+31FB KANA ㇻ> => <U+30E9 KANA ラ>
+    <U+31FC KANA ㇼ> => <U+30EA KANA リ>
+    <U+31FD KANA ㇽ> => <U+30EB KANA ル>
+    <U+31FE KANA ㇾ> => <U+30EC KANA レ>
+    <U+31FF KANA ㇿ> => <U+30ED KANA ロ>
+    <U+30EE KANA ヮ> => <U+30EF KANA ワ>
+    <U+1B164 KANA 𛅤> => <U+30F0 KANA ヰ>
+    <U+1B165 KANA 𛅥> => <U+30F1 KANA ヱ>
+    <U+1B166 KANA 𛅦> => <U+30F2 KANA ヲ>
+    <U+1B167 KANA 𛅧> => <U+30F3 KANA ン>
+    <U+FF67 KANA ｧ> => <U+FF71 KANA ｱ>
+    <U+FF68 KANA ｨ> => <U+FF72 KANA ｲ>
+    <U+FF69 KANA ｩ> => <U+FF73 KANA ｳ>
+    <U+FF6A KANA ｪ> => <U+FF74 KANA ｴ>
+    <U+FF6B KANA ｫ> => <U+FF75 KANA ｵ>
+    <U+FF6F KANA ｯ> => <U+FF82 KANA ﾂ>
+    <U+FF6C KANA ｬ> => <U+FF94 KANA ﾔ>
+    <U+FF6D KANA ｭ> => <U+FF95 KANA ﾕ>
+    <U+FF6E KANA ｮ> => <U+FF96 KANA ﾖ>

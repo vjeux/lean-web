@@ -1,0 +1,56 @@
+# Where a line can end by UAX #14, for the letters, digits and signs that ASCII has. compression-unicode writes the whole of that text, which takes the place of this.
+
+helper line-break-details: what is behind each character of an inline formatting context: ~prohibited~, ~allowed~ or ~mandatory~. Each List has one item for each of them: its code point, its language, and the values of `line-break` and `word-break`
+
+  ignores languages: no class of these characters depends on a language
+
+  operation TheLineBreakOpportunitiesOf(characters, languages, strictness, wordBreaks)
+    let out = « »
+    let before = ~nothing~
+    for each i in IndicesOf(characters)
+      let kind = TheLineBreakingClassOf(characters[i])
+      if i = #listLength(characters) - 1 then #append(~mandatory~, out)
+      else #append(WhatIsBetween(before, kind, TheLineBreakingClassOf(characters[i + 1]), strictness[i], wordBreaks[i]), out)
+      if kind is not ~space~ then set before = kind
+    return out
+
+helper line-break-details: the class of a character by UAX #14, as far as these steps know it
+
+  operation TheLineBreakingClassOf(character)
+    if character is <U+0020 SPACE> then return ~space~
+    if character is <U+000A LINE FEED> then return ~break~
+    if character >= <U+0061 LATIN SMALL LETTER A> and character <= <U+007A LATIN SMALL LETTER Z> or character >= <U+0041 LATIN CAPITAL LETTER A> and character <= <U+005A LATIN CAPITAL LETTER Z> then return ~letter~
+    if character >= <U+0030 DIGIT ZERO> and character <= <U+0039 DIGIT NINE> then return ~digit~
+    if character is <U+FFFC OBJECT REPLACEMENT CHARACTER> then return ~atomic~
+    if character is <U+00A0 NO-BREAK SPACE> then return ~glue~
+    if character is <U+200B ZERO WIDTH SPACE> then return ~zero width space~
+    if character is <U+002D HYPHEN-MINUS> then return ~hyphen~
+    if character is <U+0009 TAB> then return ~space~
+    if character is one of (<U+0029 RIGHT PARENTHESIS>, <U+005D RIGHT SQUARE BRACKET>, <U+007D RIGHT CURLY BRACKET>, <U+0021 EXCLAMATION MARK>, <U+003F QUESTION MARK>, <U+002F SOLIDUS>, <U+002C COMMA>, <U+002E FULL STOP>, <U+003A COLON>, <U+003B SEMICOLON>, <U+0025 PERCENT SIGN>, <U+00BB RIGHT-POINTING DOUBLE ANGLE QUOTATION MARK>) then return ~closing~
+    if character is one of (<U+0028 LEFT PARENTHESIS>, <U+005B LEFT SQUARE BRACKET>, <U+007B LEFT CURLY BRACKET>, <U+0024 DOLLAR SIGN>, <U+005C REVERSE SOLIDUS>, <U+002B PLUS SIGN>) then return ~opening~
+    if character is one of (<U+201D RIGHT DOUBLE QUOTATION MARK>, <U+0027 APOSTROPHE>, <U+201C LEFT DOUBLE QUOTATION MARK>) then return ~quotation~
+    if character is one of (<U+2019 RIGHT SINGLE QUOTATION MARK>, <U+0022 QUOTATION MARK>, <U+2018 LEFT SINGLE QUOTATION MARK>) then return ~quotation~
+    if character >= <U+0021 EXCLAMATION MARK> and character <= <U+007E TILDE> then return ~letter~
+    if character >= <U+00C0 LATIN CAPITAL LETTER A WITH GRAVE> and character <= <U+024F LATIN SMALL LETTER Y WITH STROKE> then return ~letter~
+    return StopAtWhatIsNotWritten("a line break by UAX #14")
+
+helper line-break-details: what two classes have between them
+
+  operation WhatIsBetween(before, kind, next, strictness, wordBreak)
+    if kind is ~break~ then return ~mandatory~
+    if next is ~break~ or next is ~space~ or next is ~zero width space~ then return ~prohibited~
+    if kind is ~zero width space~ then return ~allowed~
+    if strictness is ~anywhere~ then return ~allowed~
+    if kind is ~glue~ then return ~prohibited~
+    if next is ~glue~ then
+      if kind is ~space~ or kind is ~hyphen~ then return ~allowed~ else return ~prohibited~
+    if next is ~closing~ then return ~prohibited~
+    if kind is ~opening~ or kind is ~space~ and before is ~opening~ then return ~prohibited~
+    if kind is ~space~ then return ~allowed~
+    if kind is ~quotation~ or next is ~quotation~ then return ~prohibited~
+    if kind is ~atomic~ or next is ~atomic~ then return ~allowed~
+    if next is ~hyphen~ then return ~prohibited~
+    if kind is ~hyphen~ then
+      if next is ~digit~ then return ~prohibited~ else return ~allowed~
+    if wordBreak is ~break-all~ then return ~allowed~
+    return ~prohibited~

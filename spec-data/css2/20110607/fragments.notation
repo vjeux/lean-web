@@ -1,0 +1,107 @@
+# The boxes of a line on the page: what an inline box, a text and an atomic inline have of it (CSS 2, 9.4.2 and 10.6.1).
+
+helper 10.6.1: “The height of the content area should be based on the font”, and “The vertical padding, border and margin of an inline, non-replaced box start at the top and bottom of the content area, and has nothing to do with the 'line-height'”: the boxes that the fragments of the lines of a block container are, each in the place where it is counted from, which is the content edge of the box that establishes the block formatting context
+
+  operation TheBoxesInTheLinesOf(container)
+    let out = « »
+    for each line in container.[[lines]] do perform AddTheBoxesOf(line.[[root]], line, out)
+    return out
+
+helper 10.6.1: Bookkeeping for the boxes in a line: those of the fragments in one
+
+  operation AddTheBoxesOf(fragment, line, out)
+    for each child in fragment.[[children]]
+      if child has field [[item]] then #append(child.[[box]], out)
+      else if child.[[box]].[[kind]] is not one of (~text~, ~inline box~, ~line break~) then
+        set child.[[box]].[[x]] = InTheRangeOfLayout(child.[[x]] + child.[[box]].[[margins]][3])
+        set child.[[box]].[[y]] = InTheRangeOfLayout(line.[[y]] + line.[[baseline]] + child.[[baseline]] - child.[[above]] + child.[[box]].[[margins]][0])
+        set child.[[box]].[[around in the line]] = fragment.[[box]]
+        #append(child.[[box]], out)
+      else
+        #append(ABoxOfAFragment(child, line), out)
+        perform AddTheBoxesOf(child, line, out)
+    return ~unused~
+
+helper 10.6.1: the box that a fragment of an inline box or of a text is. “margins, borders, and padding have no visual effect where the split occurs” (9.4.2), and in a phantom line it has no height
+
+  operation ABoxOfAFragment(fragment, line) -- [10.5/prose-3, 10.6.1/requirement-1, prose-1]
+    let own = fragment.[[box]]
+    let out = ALayoutBox(own.[[node]], own.[[kind]], own.[[level]], own.[[style]])
+    set out.[[parent]] = own.[[parent]]
+    set out.[[around in the line]] = own.[[parent]]
+    set out.[[width]] = fragment.[[width]]
+    if own.[[kind]] is ~inline box~ then
+      for each side in « 0, 2 »
+        set out.[[margins]][side] = own.[[margins]][side]
+        set out.[[borders]][side] = own.[[borders]][side]
+        set out.[[paddings]][side] = own.[[paddings]][side]
+      if fragment.[[is first]] is true then perform TakeTheSideOf(own, 3, out)
+      if fragment.[[is last]] is true then perform TakeTheSideOf(own, 1, out)
+      set out.[[width]] = fragment.[[width]] - out.[[margins]][3] - TheEdgesAtTheSidesOf(out) - out.[[margins]][1]
+    set out.[[x]] = InTheRangeOfLayout(fragment.[[x]] + out.[[margins]][3])
+    if line.[[is phantom]] is true then
+      for each side in « 0, 2 »
+        set out.[[borders]][side] = 0
+        set out.[[paddings]][side] = 0
+      set out.[[y]] = line.[[y]]
+      return out
+    let ascent = HowFarTextGoesUp(own.[[style]])
+    set out.[[height]] = ascent + HowFarTextGoesDown(own.[[style]])
+    set out.[[y]] = InUnitsOfLayout(line.[[y]] + line.[[baseline]] + fragment.[[baseline]] - ascent - out.[[borders]][0] - out.[[paddings]][0])
+    return out
+
+helper 10.6.1: Bookkeeping for the box of a fragment: an edge of the inline box that it is a part of
+
+  operation TakeTheSideOf(box, side, out)
+    set out.[[margins]][side] = box.[[margins]][side]
+    set out.[[borders]][side] = box.[[borders]][side]
+    set out.[[paddings]][side] = box.[[paddings]][side]
+    return ~unused~
+
+# How wide lines are by themselves (10.3.5).
+
+helper 10.3.5: “calculate the preferred width by formatting the content without breaking lines other than where explicit line breaks occur, and also calculate the preferred minimum width, e.g., by trying all possible line breaks”: the widest line of an inline formatting context without a width, with the floats in it beside their line. Percentages are of nothing there, and `text-indent` counts for the first line (CSS Text 4, 9.1)
+
+  operation TheIntrinsicWidthOfTheLinesOf(box, which)
+    let items = TheInlineItemsOf(box)
+    perform MeasureTheInlineItems(items, box, which)
+    perform MarkWhereLinesCanEnd(items)
+    let (most, begin, width, floats) = « 0, 0, TheIndentForAnIntrinsicWidth(box), 0 »
+    note "The glyphs of a text are as wide as a multiple of 1/64 pixel, the next larger one (`AddUpTheWidthsIn`)."
+    let (text, glyphs) = « null, 0 »
+    for each at in TheExclusiveRange(0, #listLength(items))
+      let item = items[at]
+      if item.[[kind]] is ~out of flow~ and IsFloating(item.[[box]]) is true then
+        let own = TheWidthThatABoxContributes(item.[[box]], which)
+        if which is ~minimum~ then set most = #max(most, own) else set floats = floats + own
+      if item.[[kind]] is ~character~ and item.[[box]] is text then set glyphs = glyphs + item.[[width]]
+      else
+        set width = width + UpToAUnitOfLayout(glyphs)
+        set text = null
+        set glyphs = 0
+        if item.[[kind]] is ~character~ then
+          set text = item.[[box]]
+          set glyphs = item.[[width]]
+        else set width = width + item.[[width]]
+      if item.[[kind]] is ~forced break~ or at = #listLength(items) - 1 or which is ~minimum~ and (item.[[can break behind]] is true or CanAlwaysBreakBehind(item) is true) then
+        set most = #max(most, UpToAUnitOfLayout(width + glyphs - TheWidthThatHangsBefore(items, begin, at + 1)) + floats)
+        set begin = at + 1
+        set width = 0
+        set text = null
+        set glyphs = 0
+        set floats = 0
+    return most
+
+helper 10.3.5: “Soft wrap opportunities introduced by anywhere are considered when calculating min-content intrinsic sizes”, and those of `break-word` aren't (CSS Text 4, 6.6)
+
+  operation CanAlwaysBreakBehind(item)
+    if CanBreakInAnEmergency(item) is false then return false
+    if TheComputedValueOf(item.[[box]].[[style]], "overflow-wrap") is ~anywhere~ or TheComputedValueOf(item.[[box]].[[style]], "word-break") is ~break-word~ then return true else return false
+
+helper 10.3.5: “Percentages must be treated as 0 for the purpose of calculating intrinsic size contributions” (CSS Text 4, 9.1)
+
+  operation TheIndentForAnIntrinsicWidth(box)
+    for each one in TheListOfValues(TheComputedValueOf(box.[[style]], "text-indent"))
+      if one is ~hanging~ then return 0
+      if one is not ~each-line~ then return TheLengthInPixelsWithin(one, 0)
+    return 0

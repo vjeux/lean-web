@@ -63,7 +63,6 @@ if matrix.[[m33 element]] < 0 then return false
   If the component of the matrix in row 3, column 3 is negative, then the element should be hidden. Otherwise it is visible.
 
 [callers]
-DoTransformsEstablishAContainingBlock: css-position-3#absolute-positioning-containing-block
 HasItsOwnPlane: css-transforms-2#3d-rendering-contexts
 IsA3DMatrix: css-transforms-2#matrix-interpolation
 IsTheOriginOfAPerspective: cssom-1#resolved-values

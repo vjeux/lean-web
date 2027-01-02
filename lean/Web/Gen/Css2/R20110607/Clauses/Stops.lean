@@ -148,7 +148,6 @@ def «AreEqualInCSS» : Alg :=
           [.return_ 0x0700 (.lit (.bool false))],
         .return_ 0x08 (.lit (.enum n%"unused"))] }
 
-set_option exponentiation.threshold 16777216 in
 def «StopAtAValueThatIsNotRead» : Alg :=
   { id := n%"StopAtAValueThatIsNotRead",
     clause := n%"9.1",
@@ -156,70 +155,52 @@ def «StopAtAValueThatIsNotRead» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"position"
-          (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"position")]),
-        .if_ 0x02
-          (.or
-            [
-              .is (.var n%"position") (.lit (.enum n%"absolute")),
-              .is (.var n%"position") (.lit (.enum n%"fixed"))])
-          [
-            .return_ 0x0200
-              (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"position: absolute")])] [],
-        .if_ 0x03 (.not (.is (.var n%"position") (.lit (.enum n%"static"))))
-          [
-            .forEach 0x0301 n%"side"
-              (.list
-                [
-                  .lit (.string u%"top"),
-                  .lit (.string u%"right"),
-                  .lit (.string u%"bottom"),
-                  .lit (.string u%"left")])
-              [
-                .if_ 0x030101
-                  (.not
-                    (.is (.call n%"TheComputedValueOf" [.var n%"element", .var n%"side"])
-                      (.lit (.enum n%"auto"))))
-                  [
-                    .perform 0x03010100
-                      (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"position: relative")])] []]]
-          [],
-        .forEach 0x04 n%"property"
+        .forEach 0x01 n%"property"
           (.list [.lit (.string u%"column-count"), .lit (.string u%"column-width")])
           [
-            .if_ 0x0401
+            .if_ 0x0101
               (.is
                 (.call n%"IsJustTheKeyword"
                   [
                     .call n%"TheComputedValueOf" [.var n%"element", .var n%"property"],
                     .lit (.enum n%"auto")]) (.lit (.bool false)))
-              [.perform 0x040100 (.call n%"StopAtWhatIsNotWritten" [.var n%"property"])] []],
-        .if_ 0x05
+              [.perform 0x010100 (.call n%"StopAtWhatIsNotWritten" [.var n%"property"])] []],
+        .if_ 0x02
           (.is
             (.call n%"IsJustTheKeyword"
               [
                 .call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"column-span")],
                 .lit (.enum n%"none")]) (.lit (.bool false)))
-          [.perform 0x0500 (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"column-span")])] [],
-        .if_ 0x06
-          (.is
-            (.call n%"IsJustTheKeyword"
-              [
-                .call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"align-content")],
-                .lit (.enum n%"normal")]) (.lit (.bool false)))
-          [.perform 0x0600 (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"align-content")])] [],
-        .if_ 0x07
+          [.perform 0x0200 (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"column-span")])] [],
+        .if_ 0x03
+          (.and
+            [
+              .is
+                (.call n%"IsJustTheKeyword"
+                  [
+                    .call n%"TheComputedValueOf"
+                      [.var n%"element", .lit (.string u%"align-content")],
+                    .lit (.enum n%"normal")]) (.lit (.bool false)),
+              .is
+                (.call n%"TheKindOfABox"
+                  [
+                    .var n%"element",
+                    .call n%"TheDisplayTypeIn"
+                      [.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"display")]]])
+                (.lit (.enum n%"block container"))])
+          [.perform 0x0300 (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"align-content")])] [],
+        .if_ 0x04
           (.not
             (.is (.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"writing-mode")])
               (.lit (.enum n%"horizontal-tb"))))
-          [.perform 0x0700 (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"writing-mode")])] [],
-        .if_ 0x08
+          [.perform 0x0400 (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"writing-mode")])] [],
+        .if_ 0x05
           (.is
             (.call n%"HasSizeContainment"
               [.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"contain")]])
             (.lit (.bool true)))
-          [.perform 0x0800 (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"contain: size")])] [],
-        .if_ 0x09
+          [.perform 0x0500 (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"contain: size")])] [],
+        .if_ 0x06
           (.and
             [
               .is
@@ -228,8 +209,8 @@ def «StopAtAValueThatIsNotRead» : Alg :=
                     [.call n%"TheComputedValueOf" [.var n%"element", .lit (.string u%"display")]])
                   n%"list item") (.lit (.bool true)),
               .is (.call n%"HasAMarkerWithContent" [.var n%"element"]) (.lit (.bool true))])
-          [.perform 0x0900 (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"::marker")])] [],
-        .return_ 0x0A (.lit (.enum n%"unused"))] }
+          [.perform 0x0600 (.call n%"StopAtWhatIsNotWritten" [.lit (.string u%"::marker")])] [],
+        .return_ 0x07 (.lit (.enum n%"unused"))] }
 
 def «HasSizeContainment» : Alg :=
   { id := n%"HasSizeContainment",
@@ -354,8 +335,8 @@ def «layout-properties» : List (Lit × Lit) :=
     (.string u%"-webkit-text-stroke-width", .string u%"paints"),
     (.string u%"accent-color", .string u%"paints"),
     (.string u%"align-content", .string u%"read"),
-    (.string u%"align-items", .string u%"beside another"),
-    (.string u%"align-self", .string u%"beside another"),
+    (.string u%"align-items", .string u%"read"),
+    (.string u%"align-self", .string u%"read"),
     (.string u%"alignment-baseline", .string u%"lines"),
     (.string u%"anchor-name", .string u%"paints"),
     (.string u%"animation-delay", .string u%"beside another"),
@@ -420,7 +401,7 @@ def «layout-properties» : List (Lit × Lit) :=
     (.string u%"border-top-right-radius", .string u%"paints"),
     (.string u%"border-top-style", .string u%"read"),
     (.string u%"border-top-width", .string u%"read"),
-    (.string u%"bottom", .string u%"beside another"),
+    (.string u%"bottom", .string u%"read"),
     (.string u%"box-shadow", .string u%"paints"),
     (.string u%"box-sizing", .string u%"read"),
     (.string u%"caption-side", .string u%"beside another"),
@@ -432,7 +413,7 @@ def «layout-properties» : List (Lit × Lit) :=
     (.string u%"color-scheme", .string u%"paints"),
     (.string u%"column-count", .string u%"read"),
     (.string u%"column-fill", .string u%"beside another"),
-    (.string u%"column-gap", .string u%"beside another"),
+    (.string u%"column-gap", .string u%"read"),
     (.string u%"column-rule-color", .string u%"beside another"),
     (.string u%"column-rule-style", .string u%"beside another"),
     (.string u%"column-rule-width", .string u%"beside another"),
@@ -449,11 +430,12 @@ def «layout-properties» : List (Lit × Lit) :=
     (.string u%"dominant-baseline", .string u%"lines"),
     (.string u%"empty-cells", .string u%"beside another"),
     (.string u%"filter", .string u%"paints"),
-    (.string u%"flex-basis", .string u%"beside another"),
-    (.string u%"flex-direction", .string u%"beside another"),
-    (.string u%"flex-grow", .string u%"beside another"),
-    (.string u%"flex-shrink", .string u%"beside another"),
-    (.string u%"flex-wrap", .string u%"beside another"),
+    (.string u%"flex-basis", .string u%"read"),
+    (.string u%"flex-direction", .string u%"read"),
+    (.string u%"flex-grow", .string u%"read"),
+    (.string u%"flex-shrink", .string u%"read"),
+    (.string u%"flex-wrap", .string u%"read"),
+    (.string u%"justify-content", .string u%"read"),
     (.string u%"float", .string u%"read"),
     (.string u%"font-family", .string u%"read"),
     (.string u%"font-feature-settings", .string u%"lines"),
@@ -497,12 +479,12 @@ def «layout-properties» : List (Lit × Lit) :=
     (.string u%"image-orientation", .string u%"paints"),
     (.string u%"image-rendering", .string u%"paints"),
     (.string u%"inline-size", .string u%"read"),
-    (.string u%"inset-block-end", .string u%"beside another"),
-    (.string u%"inset-block-start", .string u%"beside another"),
-    (.string u%"inset-inline-end", .string u%"beside another"),
-    (.string u%"inset-inline-start", .string u%"beside another"),
+    (.string u%"inset-block-end", .string u%"read"),
+    (.string u%"inset-block-start", .string u%"read"),
+    (.string u%"inset-inline-end", .string u%"read"),
+    (.string u%"inset-inline-start", .string u%"read"),
     (.string u%"isolation", .string u%"paints"),
-    (.string u%"left", .string u%"beside another"),
+    (.string u%"left", .string u%"read"),
     (.string u%"letter-spacing", .string u%"lines"),
     (.string u%"line-break", .string u%"lines"),
     (.string u%"line-height", .string u%"lines"),
@@ -537,7 +519,7 @@ def «layout-properties» : List (Lit × Lit) :=
     (.string u%"object-fit", .string u%"beside another"),
     (.string u%"object-position", .string u%"beside another"),
     (.string u%"opacity", .string u%"paints"),
-    (.string u%"order", .string u%"beside another"),
+    (.string u%"order", .string u%"read"),
     (.string u%"orphans", .string u%"lines"),
     (.string u%"outline-color", .string u%"paints"),
     (.string u%"outline-offset", .string u%"paints"),
@@ -566,8 +548,8 @@ def «layout-properties» : List (Lit × Lit) :=
     (.string u%"print-color-adjust", .string u%"paints"),
     (.string u%"quotes", .string u%"lines"),
     (.string u%"resize", .string u%"paints"),
-    (.string u%"right", .string u%"beside another"),
-    (.string u%"row-gap", .string u%"beside another"),
+    (.string u%"right", .string u%"read"),
+    (.string u%"row-gap", .string u%"read"),
     (.string u%"ruby-align", .string u%"lines"),
     (.string u%"ruby-position", .string u%"lines"),
     (.string u%"scroll-behavior", .string u%"paints"),
@@ -597,7 +579,7 @@ def «layout-properties» : List (Lit × Lit) :=
     (.string u%"text-underline-position", .string u%"lines"),
     (.string u%"text-wrap-mode", .string u%"lines"),
     (.string u%"text-wrap-style", .string u%"lines"),
-    (.string u%"top", .string u%"beside another"),
+    (.string u%"top", .string u%"read"),
     (.string u%"touch-action", .string u%"paints"),
     (.string u%"transform-box", .string u%"beside another"),
     (.string u%"transform-origin", .string u%"beside another"),
@@ -624,8 +606,8 @@ def «layout-properties:1» : List (Lit × Lit) :=
     (.string u%"-webkit-text-stroke-width", .string u%"paints"),
     (.string u%"accent-color", .string u%"paints"),
     (.string u%"align-content", .string u%"read"),
-    (.string u%"align-items", .string u%"beside another"),
-    (.string u%"align-self", .string u%"beside another"),
+    (.string u%"align-items", .string u%"read"),
+    (.string u%"align-self", .string u%"read"),
     (.string u%"alignment-baseline", .string u%"lines"),
     (.string u%"anchor-name", .string u%"paints"),
     (.string u%"animation-delay", .string u%"beside another"),
@@ -690,7 +672,7 @@ def «layout-properties:1» : List (Lit × Lit) :=
     (.string u%"border-top-right-radius", .string u%"paints"),
     (.string u%"border-top-style", .string u%"read"),
     (.string u%"border-top-width", .string u%"read"),
-    (.string u%"bottom", .string u%"beside another"),
+    (.string u%"bottom", .string u%"read"),
     (.string u%"box-shadow", .string u%"paints"),
     (.string u%"box-sizing", .string u%"read"),
     (.string u%"caption-side", .string u%"beside another"),
@@ -702,7 +684,7 @@ def «layout-properties:1» : List (Lit × Lit) :=
     (.string u%"color-scheme", .string u%"paints"),
     (.string u%"column-count", .string u%"read"),
     (.string u%"column-fill", .string u%"beside another"),
-    (.string u%"column-gap", .string u%"beside another"),
+    (.string u%"column-gap", .string u%"read"),
     (.string u%"column-rule-color", .string u%"beside another"),
     (.string u%"column-rule-style", .string u%"beside another"),
     (.string u%"column-rule-width", .string u%"beside another"),
@@ -719,11 +701,12 @@ def «layout-properties:1» : List (Lit × Lit) :=
     (.string u%"dominant-baseline", .string u%"lines"),
     (.string u%"empty-cells", .string u%"beside another"),
     (.string u%"filter", .string u%"paints"),
-    (.string u%"flex-basis", .string u%"beside another"),
-    (.string u%"flex-direction", .string u%"beside another"),
-    (.string u%"flex-grow", .string u%"beside another"),
-    (.string u%"flex-shrink", .string u%"beside another"),
-    (.string u%"flex-wrap", .string u%"beside another"),
+    (.string u%"flex-basis", .string u%"read"),
+    (.string u%"flex-direction", .string u%"read"),
+    (.string u%"flex-grow", .string u%"read"),
+    (.string u%"flex-shrink", .string u%"read"),
+    (.string u%"flex-wrap", .string u%"read"),
+    (.string u%"justify-content", .string u%"read"),
     (.string u%"float", .string u%"read"),
     (.string u%"font-family", .string u%"read"),
     (.string u%"font-feature-settings", .string u%"lines"),
@@ -767,12 +750,12 @@ def «layout-properties:1» : List (Lit × Lit) :=
     (.string u%"image-orientation", .string u%"paints"),
     (.string u%"image-rendering", .string u%"paints"),
     (.string u%"inline-size", .string u%"read"),
-    (.string u%"inset-block-end", .string u%"beside another"),
-    (.string u%"inset-block-start", .string u%"beside another"),
-    (.string u%"inset-inline-end", .string u%"beside another"),
-    (.string u%"inset-inline-start", .string u%"beside another"),
+    (.string u%"inset-block-end", .string u%"read"),
+    (.string u%"inset-block-start", .string u%"read"),
+    (.string u%"inset-inline-end", .string u%"read"),
+    (.string u%"inset-inline-start", .string u%"read"),
     (.string u%"isolation", .string u%"paints"),
-    (.string u%"left", .string u%"beside another"),
+    (.string u%"left", .string u%"read"),
     (.string u%"letter-spacing", .string u%"lines"),
     (.string u%"line-break", .string u%"lines"),
     (.string u%"line-height", .string u%"lines"),
@@ -807,7 +790,7 @@ def «layout-properties:1» : List (Lit × Lit) :=
     (.string u%"object-fit", .string u%"beside another"),
     (.string u%"object-position", .string u%"beside another"),
     (.string u%"opacity", .string u%"paints"),
-    (.string u%"order", .string u%"beside another"),
+    (.string u%"order", .string u%"read"),
     (.string u%"orphans", .string u%"lines"),
     (.string u%"outline-color", .string u%"paints"),
     (.string u%"outline-offset", .string u%"paints"),
@@ -836,8 +819,8 @@ def «layout-properties:1» : List (Lit × Lit) :=
     (.string u%"print-color-adjust", .string u%"paints"),
     (.string u%"quotes", .string u%"lines"),
     (.string u%"resize", .string u%"paints"),
-    (.string u%"right", .string u%"beside another"),
-    (.string u%"row-gap", .string u%"beside another"),
+    (.string u%"right", .string u%"read"),
+    (.string u%"row-gap", .string u%"read"),
     (.string u%"ruby-align", .string u%"lines"),
     (.string u%"ruby-position", .string u%"lines"),
     (.string u%"scroll-behavior", .string u%"paints"),
@@ -867,7 +850,7 @@ def «layout-properties:1» : List (Lit × Lit) :=
     (.string u%"text-underline-position", .string u%"lines"),
     (.string u%"text-wrap-mode", .string u%"lines"),
     (.string u%"text-wrap-style", .string u%"lines"),
-    (.string u%"top", .string u%"beside another"),
+    (.string u%"top", .string u%"read"),
     (.string u%"touch-action", .string u%"paints"),
     (.string u%"transform-box", .string u%"beside another"),
     (.string u%"transform-origin", .string u%"beside another"),
@@ -894,8 +877,8 @@ def «layout-properties:1:2» : List (Lit × Lit) :=
     (.string u%"-webkit-text-stroke-width", .string u%"paints"),
     (.string u%"accent-color", .string u%"paints"),
     (.string u%"align-content", .string u%"read"),
-    (.string u%"align-items", .string u%"beside another"),
-    (.string u%"align-self", .string u%"beside another"),
+    (.string u%"align-items", .string u%"read"),
+    (.string u%"align-self", .string u%"read"),
     (.string u%"alignment-baseline", .string u%"lines"),
     (.string u%"anchor-name", .string u%"paints"),
     (.string u%"animation-delay", .string u%"beside another"),
@@ -960,7 +943,7 @@ def «layout-properties:1:2» : List (Lit × Lit) :=
     (.string u%"border-top-right-radius", .string u%"paints"),
     (.string u%"border-top-style", .string u%"read"),
     (.string u%"border-top-width", .string u%"read"),
-    (.string u%"bottom", .string u%"beside another"),
+    (.string u%"bottom", .string u%"read"),
     (.string u%"box-shadow", .string u%"paints"),
     (.string u%"box-sizing", .string u%"read"),
     (.string u%"caption-side", .string u%"beside another"),
@@ -972,7 +955,7 @@ def «layout-properties:1:2» : List (Lit × Lit) :=
     (.string u%"color-scheme", .string u%"paints"),
     (.string u%"column-count", .string u%"read"),
     (.string u%"column-fill", .string u%"beside another"),
-    (.string u%"column-gap", .string u%"beside another"),
+    (.string u%"column-gap", .string u%"read"),
     (.string u%"column-rule-color", .string u%"beside another"),
     (.string u%"column-rule-style", .string u%"beside another"),
     (.string u%"column-rule-width", .string u%"beside another"),
@@ -989,11 +972,12 @@ def «layout-properties:1:2» : List (Lit × Lit) :=
     (.string u%"dominant-baseline", .string u%"lines"),
     (.string u%"empty-cells", .string u%"beside another"),
     (.string u%"filter", .string u%"paints"),
-    (.string u%"flex-basis", .string u%"beside another"),
-    (.string u%"flex-direction", .string u%"beside another"),
-    (.string u%"flex-grow", .string u%"beside another"),
-    (.string u%"flex-shrink", .string u%"beside another"),
-    (.string u%"flex-wrap", .string u%"beside another"),
+    (.string u%"flex-basis", .string u%"read"),
+    (.string u%"flex-direction", .string u%"read"),
+    (.string u%"flex-grow", .string u%"read"),
+    (.string u%"flex-shrink", .string u%"read"),
+    (.string u%"flex-wrap", .string u%"read"),
+    (.string u%"justify-content", .string u%"read"),
     (.string u%"float", .string u%"read"),
     (.string u%"font-family", .string u%"read"),
     (.string u%"font-feature-settings", .string u%"lines"),
@@ -1037,12 +1021,12 @@ def «layout-properties:1:2» : List (Lit × Lit) :=
     (.string u%"image-orientation", .string u%"paints"),
     (.string u%"image-rendering", .string u%"paints"),
     (.string u%"inline-size", .string u%"read"),
-    (.string u%"inset-block-end", .string u%"beside another"),
-    (.string u%"inset-block-start", .string u%"beside another"),
-    (.string u%"inset-inline-end", .string u%"beside another"),
-    (.string u%"inset-inline-start", .string u%"beside another"),
+    (.string u%"inset-block-end", .string u%"read"),
+    (.string u%"inset-block-start", .string u%"read"),
+    (.string u%"inset-inline-end", .string u%"read"),
+    (.string u%"inset-inline-start", .string u%"read"),
     (.string u%"isolation", .string u%"paints"),
-    (.string u%"left", .string u%"beside another"),
+    (.string u%"left", .string u%"read"),
     (.string u%"letter-spacing", .string u%"lines"),
     (.string u%"line-break", .string u%"lines"),
     (.string u%"line-height", .string u%"lines"),
@@ -1077,7 +1061,7 @@ def «layout-properties:1:2» : List (Lit × Lit) :=
     (.string u%"object-fit", .string u%"beside another"),
     (.string u%"object-position", .string u%"beside another"),
     (.string u%"opacity", .string u%"paints"),
-    (.string u%"order", .string u%"beside another"),
+    (.string u%"order", .string u%"read"),
     (.string u%"orphans", .string u%"lines"),
     (.string u%"outline-color", .string u%"paints"),
     (.string u%"outline-offset", .string u%"paints"),
@@ -1106,8 +1090,8 @@ def «layout-properties:1:2» : List (Lit × Lit) :=
     (.string u%"print-color-adjust", .string u%"paints"),
     (.string u%"quotes", .string u%"lines"),
     (.string u%"resize", .string u%"paints"),
-    (.string u%"right", .string u%"beside another"),
-    (.string u%"row-gap", .string u%"beside another"),
+    (.string u%"right", .string u%"read"),
+    (.string u%"row-gap", .string u%"read"),
     (.string u%"ruby-align", .string u%"lines"),
     (.string u%"ruby-position", .string u%"lines"),
     (.string u%"scroll-behavior", .string u%"paints"),
@@ -1137,7 +1121,7 @@ def «layout-properties:1:2» : List (Lit × Lit) :=
     (.string u%"text-underline-position", .string u%"lines"),
     (.string u%"text-wrap-mode", .string u%"lines"),
     (.string u%"text-wrap-style", .string u%"lines"),
-    (.string u%"top", .string u%"beside another"),
+    (.string u%"top", .string u%"read"),
     (.string u%"touch-action", .string u%"paints"),
     (.string u%"transform-box", .string u%"beside another"),
     (.string u%"transform-origin", .string u%"beside another"),

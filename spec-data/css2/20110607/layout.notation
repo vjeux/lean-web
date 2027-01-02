@@ -10,6 +10,8 @@ helper 10.1: “The containing block in which the root element lives is a rectan
     set initial.[[width]] = size.[[width]]
     set initial.[[height]] = size.[[height]]
     perform LayOutABlockFormattingContext(initial)
+    set initial.[[waiting]] = « »
     perform PlaceTheBoxesIn(initial, 0, 0)
+    perform LayOutWhatIsPositioned(initial)
     set known.[[layout]] = initial
     return initial

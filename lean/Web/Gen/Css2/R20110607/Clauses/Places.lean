@@ -14,7 +14,7 @@ def «PlaceTheBoxesIn» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"child" (.field (.var n%"root") n%"children")
+        .forEach 0x01 n%"child" (.call n%"TheBoxesInside" [.var n%"root"])
           [
             .perform 0x0100
               (.call n%"PlaceABoxOnThePage"
@@ -49,12 +49,22 @@ def «PlaceABoxOnThePage» : Alg :=
                 [
                   .var n%"y",
                   .call n%"InTheRangeOfLayout" [.prim .sub [.var n%"ownTop", .var n%"top"]]]]),
-        .if_ 0x05 (.isA (.field (.var n%"box") n%"node") (.withSlot n%"Element"))
-          [.perform 0x0500 (.call n%"GiveABoxTo" [.field (.var n%"box") n%"node", .var n%"box"])] [],
-        .if_ 0x06
+        .if_ 0x05 (.is (.call n%"IsAbsolutelyPositioned" [.var n%"box"]) (.lit (.bool true)))
+          [
+            .act 0x0501 .append
+              [.var n%"box", .field (.call n%"TheOutermostBoxOf" [.var n%"box"]) n%"waiting"],
+            .return_ 0x0502 (.lit (.enum n%"unused"))] [],
+        .perform 0x06 (.call n%"MoveByTheOffsetOf" [.var n%"box"]),
+        .if_ 0x07 (.not (.is (.field (.var n%"box") n%"node") (.lit .null)))
+          [.perform 0x0700 (.call n%"GiveABoxTo" [.field (.var n%"box") n%"node", .var n%"box"])] [],
+        .if_ 0x08
+          (.isOneOf (.field (.var n%"box") n%"kind")
+            [.lit (.enum n%"text"), .lit (.enum n%"inline box"), .lit (.enum n%"line break")])
+          [.return_ 0x0800 (.lit (.enum n%"unused"))] [],
+        .if_ 0x09
           (.is (.call n%"EstablishesABlockFormattingContext" [.var n%"box"]) (.lit (.bool true)))
           [
-            .perform 0x0600
+            .perform 0x0900
               (.call n%"PlaceTheBoxesIn"
                 [
                   .var n%"box",
@@ -73,9 +83,9 @@ def «PlaceABoxOnThePage» : Alg :=
                           .call n%"ItemAt" [.field (.var n%"box") n%"borders", .lit (.math 0 1)]],
                       .call n%"ItemAt" [.field (.var n%"box") n%"paddings", .lit (.math 0 1)]]])]
           [
-            .forEach 0x0701 n%"child" (.field (.var n%"box") n%"children")
+            .forEach 0x0A01 n%"child" (.call n%"TheBoxesInside" [.var n%"box"])
               [
-                .perform 0x070100
+                .perform 0x0A0100
                   (.call n%"PlaceABoxOnThePage"
                     [
                       .var n%"child",
@@ -83,7 +93,69 @@ def «PlaceABoxOnThePage» : Alg :=
                       .var n%"ownTop",
                       .field (.var n%"box") n%"x",
                       .field (.var n%"box") n%"y"])]],
-        .return_ 0x08 (.lit (.enum n%"unused"))] }
+        .return_ 0x0B (.lit (.enum n%"unused"))] }
+
+def «TheBoxesInside» : Alg :=
+  { id := n%"TheBoxesInside",
+    clause := n%"9.4.2",
+    params := [{ name := n%"box" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .not (.is (.field (.var n%"box") n%"kind") (.lit (.enum n%"block container"))),
+              .is (.call n%"HasInlineContent" [.var n%"box"]) (.lit (.bool false))])
+          [.return_ 0x0100 (.field (.var n%"box") n%"children")] [],
+        .let_ 0x02 n%"out" (.call n%"TheBoxesInTheLinesOf" [.var n%"box"]),
+        .perform 0x03 (.call n%"AddTheFloatsInside" [.var n%"box", .var n%"out"]),
+        .return_ 0x04 (.var n%"out")] }
+
+def «AddTheFloatsInside» : Alg :=
+  { id := n%"AddTheFloatsInside",
+    clause := n%"9.4.2",
+    params := [{ name := n%"box" }, { name := n%"out" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"child" (.field (.var n%"box") n%"children")
+          [
+            .if_ 0x0101 (.is (.call n%"IsFloating" [.var n%"child"]) (.lit (.bool true)))
+              [.act 0x010100 .append [.var n%"child", .var n%"out"]]
+              [
+                .if_ 0x0102 (.is (.field (.var n%"child") n%"kind") (.lit (.enum n%"inline box")))
+                  [.perform 0x010200 (.call n%"AddTheFloatsInside" [.var n%"child", .var n%"out"])]
+                  []]],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «AsABoxOfTheInlineBoxesAround» : Alg :=
+  { id := n%"AsABoxOfTheInlineBoxesAround",
+    clause := n%"9.2.1.1",
+    params := [{ name := n%"box" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"out"
+          (.call n%"ALayoutBox"
+            [
+              .lit .null,
+              .lit (.enum n%"inline box"),
+              .lit (.enum n%"inline"),
+              .field (.var n%"box") n%"style"]),
+        .set 0x02 (.field (.var n%"out") n%"x")
+          (.prim .sub
+            [
+              .field (.var n%"box") n%"x",
+              .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 3 1)]]),
+        .set 0x03 (.field (.var n%"out") n%"y") (.field (.var n%"box") n%"y"),
+        .set 0x04 (.field (.var n%"out") n%"height")
+          (.call n%"TheHeightOfTheBorderBoxOf" [.var n%"box"]),
+        .if_ 0x05 (.compare .gt (.field (.var n%"out") n%"height") (.lit (.math 0 1)))
+          [
+            .set 0x0500 (.field (.var n%"out") n%"width")
+              (.field (.call n%"TheBlockContainerAround" [.var n%"box"]) n%"width")] [],
+        .return_ 0x06 (.var n%"out")] }
 
 def «GiveABoxTo» : Alg :=
   { id := n%"GiveABoxTo",
@@ -112,5 +184,127 @@ def «TheBoxesOnThePageOf» : Alg :=
         .if_ 0x04 (.hasField (.var n%"known") n%"boxes")
           [.return_ 0x0400 (.field (.var n%"known") n%"boxes")] [.return_ 0x0400 (.list [])],
         .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «MoveByTheOffsetOf» : Alg :=
+  { id := n%"MoveByTheOffsetOf",
+    clause := n%"9.4.3",
+    params := [{ name := n%"box" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"element" (.field (.var n%"box") n%"inline boxes around")
+          [
+            .perform 0x0100
+              (.call n%"MoveABox"
+                [.var n%"box", .call n%"TheOffsetOf" [.var n%"element", .var n%"box"]])],
+        .if_ 0x02
+          (.and
+            [
+              .is (.field (.var n%"box") n%"level") (.lit (.enum n%"block")),
+              .is (.call n%"IsInTheNormalFlow" [.var n%"box"]) (.lit (.bool true))])
+          [
+            .forEach 0x0201 n%"element" (.field (.var n%"box") n%"inline boxes around")
+              [
+                .perform 0x020100
+                  (.call n%"GiveABoxTo"
+                    [.var n%"element", .call n%"AsABoxOfTheInlineBoxesAround" [.var n%"box"]])]] [],
+        .if_ 0x03
+          (.or
+            [
+              .isOneOf (.field (.var n%"box") n%"kind")
+                [.lit (.enum n%"text"), .lit (.enum n%"inline box"), .lit (.enum n%"line break")],
+              .is (.field (.var n%"box") n%"level") (.lit (.enum n%"inline")),
+              .is (.call n%"IsInTheNormalFlow" [.var n%"box"]) (.lit (.bool false))])
+          [
+            .let_ 0x0301 n%"around" (.field (.var n%"box") n%"around in the line"),
+            .while_ 0x0302
+              (.and
+                [
+                  .not (.is (.var n%"around") (.lit .null)),
+                  .is (.field (.var n%"around") n%"kind") (.lit (.enum n%"inline box"))])
+              [
+                .perform 0x030201
+                  (.call n%"MoveABox"
+                    [
+                      .var n%"box",
+                      .call n%"TheOffsetOf" [.field (.var n%"around") n%"node", .var n%"around"]]),
+                .set 0x030202 (.var n%"around") (.field (.var n%"around") n%"parent")]] [],
+        .if_ 0x04 (.isA (.field (.var n%"box") n%"node") (.withSlot n%"Element"))
+          [
+            .perform 0x0400
+              (.call n%"MoveABox"
+                [.var n%"box", .call n%"TheOffsetOf" [.field (.var n%"box") n%"node", .var n%"box"]])]
+          [],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «MoveABox» : Alg :=
+  { id := n%"MoveABox",
+    clause := n%"9.4.3",
+    params := [{ name := n%"box" }, { name := n%"offset" }],
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01 (.field (.var n%"box") n%"x")
+          (.call n%"InTheRangeOfLayout"
+            [
+              .prim .add
+                [.field (.var n%"box") n%"x", .call n%"ItemAt" [.var n%"offset", .lit (.math 0 1)]]]),
+        .set 0x02 (.field (.var n%"box") n%"y")
+          (.call n%"InTheRangeOfLayout"
+            [
+              .prim .add
+                [.field (.var n%"box") n%"y", .call n%"ItemAt" [.var n%"offset", .lit (.math 1 1)]]]),
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «LayOutWhatIsPositioned» : Alg :=
+  { id := n%"LayOutWhatIsPositioned",
+    clause := n%"9.6",
+    params := [{ name := n%"layout" }],
+    quantities := true,
+    body := .steps
+      [
+        .while_ 0x01
+          (.not
+            (.is (.call n%"HasNoItems" [.field (.var n%"layout") n%"waiting"]) (.lit (.bool true))))
+          [
+            .let_ 0x0101 n%"box"
+              (.call n%"ItemAt" [.field (.var n%"layout") n%"waiting", .lit (.math 0 1)]),
+            .act 0x0102 .removeFirst [.field (.var n%"layout") n%"waiting"],
+            .perform 0x0103 (.call n%"LayOutAnAbsolutelyPositionedBox" [.var n%"box"]),
+            .if_ 0x0104 (.not (.is (.field (.var n%"box") n%"node") (.lit .null)))
+              [
+                .perform 0x010400
+                  (.call n%"GiveABoxTo" [.field (.var n%"box") n%"node", .var n%"box"])] [],
+            .perform 0x0105
+              (.call n%"PlaceTheBoxesIn"
+                [
+                  .var n%"box",
+                  .prim .add
+                    [
+                      .prim .add
+                        [
+                          .field (.var n%"box") n%"x",
+                          .call n%"ItemAt" [.field (.var n%"box") n%"borders", .lit (.math 3 1)]],
+                      .call n%"ItemAt" [.field (.var n%"box") n%"paddings", .lit (.math 3 1)]],
+                  .prim .add
+                    [
+                      .prim .add
+                        [
+                          .field (.var n%"box") n%"y",
+                          .call n%"ItemAt" [.field (.var n%"box") n%"borders", .lit (.math 0 1)]],
+                      .call n%"ItemAt" [.field (.var n%"box") n%"paddings", .lit (.math 0 1)]]])],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «TheOutermostBoxOf» : Alg :=
+  { id := n%"TheOutermostBoxOf",
+    clause := n%"9.1",
+    params := [{ name := n%"box" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"at" (.var n%"box"),
+        .while_ 0x02 (.not (.is (.field (.var n%"at") n%"parent") (.lit .null)))
+          [.set 0x0200 (.var n%"at") (.field (.var n%"at") n%"parent")],
+        .return_ 0x03 (.var n%"at")] }
 
 end Web.Gen.Css2.R20110607

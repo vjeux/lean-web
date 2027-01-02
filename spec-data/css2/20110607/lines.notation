@@ -1,0 +1,413 @@
+# Lines: what stands in an inline formatting context, distributed over line boxes (CSS 2, 9.4.2, and CSS Inline 3, 2; CSS Text 4, 5 to 8).
+#
+# The items are those of CSS Text 4 (`white-space.notation` there). A Record `line box` has the [[items]] that it takes, its place in the block formatting context, [[x]], [[y]], [[width]] and [[height]], how far its [[baseline]] is below its
+# top, the [[root]] fragment, and whether it [[is phantom]]. A Record `line fragment` is the part of an inline box, of a text or of an atomic inline that a line has: [[box]], the [[parent]] around it, [[children]], [[x]] and [[width]] of its margin box, [[is first]] and [[is last]]
+# for the two ends of its box, [[above]] and [[below]] how far its layout bounds go from its baseline, and [[baseline]] how far that is below the baseline of the root inline box.
+
+prose 9.4.2: In an inline formatting context, boxes are laid out horizontally, one after the other, beginning at the top of a containing block. Horizontal margins, borders, and padding are respected between these boxes.
+
+  operation LayOutTheLinesOf(container, x, flow, context) -- [9.4.2/requirement-1; css-inline-3: model/prose-1]
+    set container.[[lines]] = « »
+    if IsEachLineAsFullAsItCanBe(container.[[style]]) is false then perform StopAtWhatIsNotWritten("text-wrap-style")
+    let items = TheInlineItemsOf(container)
+    perform MeasureTheInlineItems(items, container, ~lines~)
+    perform MarkWhereLinesCanEnd(items)
+    let state = lines so far { [[container]]: container, [[items]]: items, [[at]]: 0, [[open]]: « », [[is first]]: true, [[behind a forced break]]: false, [[top of the block]]: flow.[[top]] }
+    while state.[[at]] < #listLength(items) do perform LayOutTheNextLine(state, x, flow, context)
+    return ~unused~
+
+helper 9.4.2: where the next line begins: behind a forced break, the ends of the inline boxes that end there are still in the line that it ends
+
+  operation BehindTheEndsOfInlineBoxes(items, at)
+    let next = at
+    while next < #listLength(items) and items[next].[[kind]] is ~end~ do set next = next + 1
+    return next
+
+prose 9.4.2: Line boxes are stacked with no vertical separation (except as specified elsewhere) and they never overlap.
+
+  operation LayOutTheNextLine(state, x, flow, context) -- [9.4.2/requirement-2; css-inline-3: line-boxes/prose-2, line-layout/prose-1]
+    let container = state.[[container]]
+    let line = TheLineAt(state, x, TheTopWithTheMargins(flow), context)
+    perform BuildTheFragmentsOf(line, state)
+    set line.[[is phantom]] = IsAPhantomLine(line)
+    perform AlignTheBoxesOfALine(line)
+    perform MakeTheLineFitBesideLowerFloats(line, state, x, context)
+    perform PlaceTheFragmentsAlongTheLine(line, state)
+    #append(line, container.[[lines]])
+    perform PlaceWhatIsOutOfFlowIn(line, container, x, flow, context)
+    set state.[[at]] = state.[[at]] + #listLength(line.[[items]])
+    set state.[[open]] = line.[[still open]]
+    set state.[[behind a forced break]] = line.[[ends with a forced break]]
+    if line.[[is phantom]] is false then
+      note "“both the line box and its in-flow content must be treated as not existing for any other layout or rendering purpose”: margins go on through a phantom line, and the next line is still the first one."
+      set state.[[is first]] = false
+      set flow.[[y]] = InTheRangeOfLayout(line.[[y]] + line.[[height]]) -- [10.6.3/1/item-1, 10.6.7/prose-2]
+      set flow.[[margins]] = NoMargins()
+      set flow.[[is at the top]] = false
+      set flow.[[has clearance]] = false
+      set flow.[[behind a block]] = false
+      note "`clear` “Applies to: block-level elements” (9.5.2). Against that, and as all three browsers have it, the line behind a `br` with it goes below the floats of its sides (DIFFERENCES.md)."
+      for each item in line.[[items]]
+        if item.[[kind]] is ~forced break~ and item.[[box]].[[kind]] is ~line break~ then set flow.[[y]] = BelowTheFloatsToClear(item.[[box]], flow.[[y]], context)
+    return ~unused~
+
+# Which items a line has.
+
+prose 9.4.2: When an inline box exceeds the width of a line box, it is split into several boxes and these boxes are distributed across several line boxes.
+
+  operation TheLineAt(state, x, y, context) -- [9.4.2/prose-1, prose-2; css-inline-3: line-boxes/prose-1]
+    note "_good_ is the last place where the line can end and up to which everything fits; what floats did behind it is undone."
+    let items = state.[[items]]
+    let line = ALineBox(state, y)
+    let at = state.[[at]]
+    perform PlaceTheFloatsAtTheBeginning(state, x, y, context)
+    perform PutTheLineBesideTheFloats(line, state.[[container]], x, TheWidthUpToTheFirstBreak(items, at) + line.[[indent]], context)
+    let (used, hasContent, good) = « line.[[indent]], false, null »
+    while at < #listLength(items)
+      let item = items[at]
+      if item.[[character]] is <U+0009 TAB> and item.[[is collapsible]] is false then set item.[[width]] = TheWidthOfATab(item, state.[[container]], UpToAUnitOfLayout(line.[[x]] - x + used))
+      if item.[[kind]] is ~out of flow~ and IsFloating(item.[[box]]) is true and hasContent is true then
+        perform TakeAFloatInTheLine(item.[[box]], line, used - TheWidthThatHangsBefore(items, state.[[at]], at), state, x, context)
+      set used = used + item.[[width]]
+      set at = at + 1
+      note "A float right behind a place where the line can end belongs to this line."
+      if item.[[kind]] is ~out of flow~ and good is not null and good.[[at]] = at - 1 then set good = AGoodPlace(at, line, context)
+      if item.[[kind]] is one of (~character~, ~atomic~) then set hasContent = true
+      if item.[[kind]] is ~forced break~ then
+        set line.[[ends with a forced break]] = true
+        return WithTheItemsUpTo(line, state, AGoodPlace(BehindTheEndsOfInlineBoxes(items, at), line, context), context)
+      let counted = used - TheWidthThatHangsBefore(items, state.[[at]], at)
+      if good is not null and DoesNotFitIn(counted, line) is true then return WithTheItemsUpTo(line, state, good, context)
+      if item.[[can break behind]] is true or at = #listLength(items) then
+        set good = AGoodPlace(at, line, context)
+        if DoesNotFitIn(counted, line) is true then set good = WithEmergencyBreaks(line, state, good)
+        if good.[[at]] < at then return WithTheItemsUpTo(line, state, good, context)
+    if good is null then set good = AGoodPlace(at, line, context)
+    return WithTheItemsUpTo(line, state, good, context)
+
+helper 9.4.2: Bookkeeping for a line: one that nothing stands in yet
+
+  operation ALineBox(state, y)
+    return line box { [[items]]: « », [[x]]: 0, [[y]]: y, [[width]]: state.[[container]].[[width]], [[height]]: 0, [[baseline]]: 0, [[root]]: null, [[is phantom]]: false, [[indent]]: TheIndentOfALine(state), [[still open]]: « », [[ends with a forced break]]: false, [[floats to come]]: « » }
+
+helper 9.4.2: whether something is too wide for a line. Widths of glyphs are no multiples of 1/64 pixel, and one that is less than that too wide fits, as in Chromium and WebKit
+
+  operation DoesNotFitIn(width, line)
+    if width > line.[[width]] + 1 / 64 then return true else return false
+
+helper 9.4.2: Bookkeeping for a line: a place where it can end, with what the floats up to there have made of it
+
+  operation AGoodPlace(at, line, context)
+    return place in a line { [[at]]: at, [[x]]: line.[[x]], [[width]]: line.[[width]], [[floats]]: #listLength(context.[[floats]]), [[floats to come]]: #listLength(line.[[floats to come]]) }
+
+helper 9.4.2: Bookkeeping for a line: it has the items up to a place, and no float that comes behind it
+
+  operation WithTheItemsUpTo(line, state, place, context)
+    set line.[[items]] = #take(#drop(state.[[items]], state.[[at]]), place.[[at]] - state.[[at]])
+    set line.[[x]] = place.[[x]]
+    set line.[[width]] = place.[[width]]
+    set line.[[floats to come]] = #take(line.[[floats to come]], place.[[floats to come]])
+    set context.[[floats]] = #take(context.[[floats]], place.[[floats]])
+    return line
+
+helper 9.4.2: how wide the items are from a place up to the first one behind which the line can end, without what hangs there
+
+  operation TheWidthUpToTheFirstBreak(items, begin)
+    let width = 0
+    for each at in TheExclusiveRange(begin, #listLength(items))
+      set width = width + items[at].[[width]]
+      if items[at].[[can break behind]] is true or items[at].[[kind]] is ~forced break~ then return width - TheWidthThatHangsBefore(items, begin, at + 1)
+    return width - TheWidthThatHangsBefore(items, begin, #listLength(items))
+
+helper 9.4.2: “A sequence of collapsible spaces at the end of a line is removed”, and what hangs there “is not considered when measuring the line's contents for fit” (CSS Text 4, 4.3.2 and 8.2): how wide that is, in the items between two places. The ends of inline boxes don't separate it from the end of the line unless they have a width
+
+  operation TheWidthThatHangsBefore(items, begin, end)
+    let (width, at) = « 0, end - 1 »
+    while at >= begin
+      let item = items[at]
+      if item.[[at an end]] is not ~stays~ then set width = width + item.[[width]]
+      else if item.[[kind]] is one of (~character~, ~atomic~) or item.[[width]] is not 0 then return width
+      set at = at - 1
+    return width
+
+helper 9.4.2: “An otherwise unbreakable sequence of characters may be broken at an arbitrary point if there are no otherwise-acceptable break points in the line” (CSS Text 4, 6.6)
+
+  operation WithEmergencyBreaks(line, state, good) -- [css-text-4: overflow-wrap-property/requirement-1, requirement-6, prose-4]
+    note "Where the first place at which the line can end is too far, and the text there has `overflow-wrap: anywhere` or `break-word`, it ends behind the last character that fits, and behind the first in any case."
+    let items = state.[[items]]
+    let (used, last) = « line.[[indent]], null »
+    for each at in TheExclusiveRange(state.[[at]], good.[[at]])
+      let item = items[at]
+      set used = used + item.[[width]]
+      if last is not null and DoesNotFitIn(used - TheWidthThatHangsBefore(items, state.[[at]], at + 1), line) is true then return WithAnotherEnd(good, last)
+      if CanBreakInAnEmergency(item) is true then set last = at + 1
+    return good
+
+helper 9.4.2: Bookkeeping for a line: the same place, but for how many items are before it
+
+  operation WithAnotherEnd(place, at)
+    let out = #copy(place)
+    set out.[[at]] = at
+    return out
+
+helper 9.4.2: “It only has an effect when white-space allows wrapping” (CSS Text 4, 6.6): whether the text that a character is in lets its words be broken where nothing else helps
+
+  operation CanBreakInAnEmergency(item)
+    if item.[[kind]] is not ~character~ or TheComputedValueOf(item.[[box]].[[style]], "text-wrap-mode") is ~nowrap~ then return false
+    if TheComputedValueOf(item.[[box]].[[style]], "overflow-wrap") is one of (~anywhere~, ~break-word~) or TheComputedValueOf(item.[[box]].[[style]], "word-break") is ~break-word~ then return true else return false
+
+# Lines and floats (9.5).
+
+prose 9.5: However, the current and subsequent line boxes created next to the float are shortened as necessary to make room for the margin box of the float.
+
+  operation PutTheLineBesideTheFloats(line, container, x, width, context) -- [9.4.2/requirement-3, 9.5/requirement-1; css-inline-3: line-boxes/prose-3]
+    note "“If a shortened line box is too small to contain any content, then the line box is shifted downward (and its width recomputed) until either some content fits or there are no more floats present.” Against that, and as all three browsers have it, one of a block container whose text doesn't wrap stays where it is (DIFFERENCES.md)."
+    let needed = width
+    if TheComputedValueOf(container.[[style]], "text-wrap-mode") is ~nowrap~ then set needed = 0
+    while true is true
+      let (left, right) = TheEdgesBetweenTheFloats(container, x, line.[[y]], 0, context)
+      set line.[[x]] = left
+      set line.[[width]] = NoLessThanZero(right - left)
+      let next = TheNextBottomBelow(line.[[y]], context)
+      if needed <= right - left or next is null or left is x and right is x + container.[[width]] then return ~unused~
+      set line.[[y]] = next
+
+helper 9.5: “A line box is next to a float when there exists a vertical position that satisfies all of these four conditions: (a) at or below the top of the line box, (b) at or above the bottom of the line box, (c) below the top margin edge of the float, and (d) above the bottom margin edge of the float”: the left and the right edge that the floats leave to a line which is _height_ high
+
+  operation TheEdgesBetweenTheFloats(container, x, y, height, context)
+    let (left, right) = « x, x + container.[[width]] »
+    for each float in context.[[floats]]
+      if float.[[bottom]] > y and float.[[bottom]] > float.[[top]] and (float.[[top]] <= y or float.[[top]] < y + height) then -- [9.5/prose-4]
+        if float.[[side]] is ~left~ then set left = #max(left, float.[[right]]) else set right = #min(right, float.[[left]])
+    return « left, #max(left, right) »
+
+prose 9.5: Any content in the current line before a floated box is reflowed in the same line on the other side of the float. In other words, if inline-level boxes are placed on the line before a left float is encountered that fits in the remaining line box space, the left float is placed on that line, aligned with the top of the line box, and then the inline-level boxes already on the line are moved accordingly to the right of the float (the right being the other side of the left float) and vice versa for rtl and right floats.
+
+  operation TakeAFloatInTheLine(box, line, used, state, x, context) -- [9.5.1/1/item-7]
+    note "“A floating box must be placed as high as possible”, and no higher than “the top of any line-box containing a box generated by an element earlier in the source document” (9.5.1, rules 6 and 8). Beside what stands in the line already it has a place where that leaves room; else it waits for the end of the line."
+    perform LayOutABoxThatFitsItsContent(box, state.[[container]])
+    let width = box.[[margins]][3] + TheWidthOfTheBorderBoxOf(box) + box.[[margins]][1]
+    if not #isEmpty(line.[[floats to come]]) or used + width > line.[[width]] then
+      #append(box, line.[[floats to come]])
+      return ~unused~
+    perform PlaceAFloat(box, state.[[container]], x, state.[[top of the block]], line.[[y]], context)
+    let (left, right) = TheEdgesBetweenTheFloats(state.[[container]], x, line.[[y]], 0, context)
+    set line.[[x]] = left
+    set line.[[width]] = right - left
+    return ~unused~
+
+helper 9.5: “A floating box must be placed as high as possible”: floats that come before anything that stands in the line have their place before the line has one
+
+  operation PlaceTheFloatsAtTheBeginning(state, x, y, context)
+    for each at in TheExclusiveRange(state.[[at]], #listLength(state.[[items]]))
+      let item = state.[[items]][at]
+      if item.[[kind]] is one of (~character~, ~atomic~, ~forced break~) then return ~unused~
+      if item.[[kind]] is ~out of flow~ and IsFloating(item.[[box]]) is true then perform PlaceAFloat(item.[[box]], state.[[container]], x, state.[[top of the block]], y, context)
+    return ~unused~
+
+helper 9.5: a line that is higher than it was when its edges were found can be next to a float that begins below its top; then it is made again with less room, as all three browsers do
+
+  operation MakeTheLineFitBesideLowerFloats(line, state, x, context)
+    let (left, right) = TheEdgesBetweenTheFloats(state.[[container]], x, line.[[y]], line.[[height]], context)
+    if line.[[is phantom]] is false and right - left < line.[[width]] then return StopAtWhatIsNotWritten("a line beside a float that begins below its top")
+    return ~unused~
+
+helper 9.5.1: “The outer top of an element's floating box may not be higher than the top of any line-box containing a box generated by an element earlier in the source document” (rule 6): the floats that had no room in their line go below it, and an absolutely positioned box stands where it would have been
+
+  operation PlaceWhatIsOutOfFlowIn(line, container, x, flow, context)
+    perform NoteWhatIsBehindContent(line.[[items]])
+    for each item in line.[[items]]
+      if item.[[kind]] is ~out of flow~ and IsAbsolutelyPositioned(item.[[box]]) is true then
+        note "A box that would be a block stands below the line, and at the top of a line that has nothing in it before (CSS 2, 10.3.7 and 10.6.4: “the element's hypothetical box”)."
+        if WouldBeInline(item.[[box]].[[node]]) is true then perform NoteTheStaticPositionOf(item.[[box]], container, item.[[static place]], line.[[y]])
+        else if item.[[is behind content]] is true then perform NoteTheStaticPositionOf(item.[[box]], container, TheStaticEdgeOf(container, x), line.[[y]] + line.[[height]])
+        else perform NoteTheStaticPositionOf(item.[[box]], container, TheStaticEdgeOf(container, x), line.[[y]])
+    for each box in line.[[floats to come]] do perform PlaceAFloat(box, container, x, flow.[[top]], line.[[y]] + line.[[height]], context)
+    return ~unused~
+
+# What a line consists of.
+
+prose 9.4.2: When an inline box is split, margins, borders, and padding have no visual effect where the split occurs (or at any split, when there are several).
+
+  operation BuildTheFragmentsOf(line, state) -- [9.4.2/prose-3]
+    note "The inline boxes that are still open from the line before begin here again. An edge has its width by its item, which is in the line where the box begins or ends."
+    set line.[[root]] = ALineFragment(state.[[container]], null, false)
+    let around = line.[[root]]
+    for each box in state.[[open]] do set around = ALineFragment(box, around, false)
+    let items = WithoutTheSpacesAtTheEnd(line.[[items]])
+    for each item in items
+      if item.[[kind]] is ~begin~ then
+        set around = ALineFragment(item.[[box]], around, item.[[box]].[[is first part]])
+        set around.[[width]] = item.[[width]]
+      else if item.[[kind]] is ~end~ then
+        set around.[[is last]] = item.[[box]].[[is last part]]
+        set around.[[width]] = around.[[width]] + item.[[width]]
+        set around = around.[[parent]]
+      else if item.[[kind]] is ~out of flow~ then
+        if IsAbsolutelyPositioned(item.[[box]]) is true then #append(line fragment { [[box]]: item.[[box]], [[parent]]: around, [[children]]: « », [[x]]: 0, [[width]]: 0, [[is first]]: true, [[is last]]: true, [[above]]: 0, [[below]]: 0, [[baseline]]: 0, [[has content]]: false, [[item]]: item }, around.[[children]])
+      else perform AddToAFragment(around, item)
+    let open = « »
+    while around is not line.[[root]]
+      #prepend(around.[[box]], open)
+      set around = around.[[parent]]
+    set line.[[still open]] = open
+    perform AddUpTheWidthsIn(line.[[root]])
+    return ~unused~
+
+helper 9.4.2: Bookkeeping for the fragments of a line: one inside of another
+
+  operation ALineFragment(box, parent, isFirst)
+    let out = line fragment { [[box]]: box, [[parent]]: parent, [[children]]: « », [[x]]: 0, [[width]]: 0, [[is first]]: isFirst, [[is last]]: false, [[above]]: 0, [[below]]: 0, [[baseline]]: 0, [[has content]]: false }
+    if parent is not null then #append(out, parent.[[children]])
+    return out
+
+helper 9.4.2: Bookkeeping for the fragments of a line: an inline box is as wide as its edges and what is in it. The width of a text is the sum of what its glyphs advance, and the next multiple of 1/64 pixel, as in Chromium
+
+  operation AddUpTheWidthsIn(fragment) -- [10.2/requirement-1]
+    if fragment.[[box]].[[kind]] is ~text~ then set fragment.[[width]] = UpToAUnitOfLayout(fragment.[[width]])
+    for each child in fragment.[[children]]
+      perform AddUpTheWidthsIn(child)
+      set fragment.[[width]] = fragment.[[width]] + child.[[width]]
+    return ~unused~
+
+helper 9.4.2: Bookkeeping for the fragments of a line: a character goes to the fragment of its text, and an atomic inline or a `br` has one of its own
+
+  operation AddToAFragment(around, item)
+    let text = null
+    if item.[[kind]] is ~character~ and not #isEmpty(around.[[children]]) and #last(around.[[children]]).[[box]] is item.[[box]] then set text = #last(around.[[children]])
+    else set text = ALineFragment(item.[[box]], around, true)
+    set text.[[has content]] = true
+    set text.[[width]] = text.[[width]] + item.[[width]]
+    return ~unused~
+
+helper 9.4.2: “A sequence of collapsible spaces at the end of a line is removed” (CSS Text 4, 4.3.2)
+
+  operation WithoutTheSpacesAtTheEnd(items)
+    let at = #listLength(items) - 1
+    let end = #listLength(items)
+    while at >= 0 and items[at].[[kind]] is not ~atomic~ and (items[at].[[kind]] is not ~character~ or items[at].[[at an end]] is ~removed~)
+      if items[at].[[kind]] is ~character~ then set end = at
+      set at = at - 1
+    return #listConcat(#take(items, end), all item in #drop(items, end) satisfying (item.[[kind]] is not ~character~))
+
+prose 9.4.2: Line boxes that contain no text, no preserved white space, no inline elements with non-zero margins, padding, or borders, and no other in-flow content (such as images, inline blocks or inline tables), and do not end with a preserved newline must be treated as zero-height line boxes for the purposes of determining the positions of any elements inside of them, and must be treated as not existing for any other purpose.
+
+  operation IsAPhantomLine(line) -- [9.4.2/requirement-6; css-inline-3: phantom-line-box]
+    if line.[[ends with a forced break]] is true then return false
+    return HasNothingInIt(line.[[root]])
+
+helper 9.4.2: “no text, no preserved white space, no inline elements with non-zero margins, padding, or borders, and no other in-flow content”: of a fragment and all in it
+
+  operation HasNothingInIt(fragment)
+    if fragment has field [[item]] then return true
+    if fragment.[[has content]] is true then return false
+    if fragment.[[parent]] is not null then
+      let box = fragment.[[box]]
+      if fragment.[[is first]] is true and (box.[[margins]][3] is not 0 or box.[[borders]][3] is not 0 or box.[[paddings]][3] is not 0) then return false
+      if fragment.[[is last]] is true and (box.[[margins]][1] is not 0 or box.[[borders]][1] is not 0 or box.[[paddings]][1] is not 0) then return false
+    for each child in fragment.[[children]]
+      if HasNothingInIt(child) is false then return false
+    return true
+
+# Along the line: 9.4.2, and CSS Text 4, 8 and 9.
+
+helper 9.4.2: “This property specifies the indentation applied to lines of inline content in a block. The indent is treated as a margin applied to the start edge of the line box” (CSS Text 4, 9.1)
+
+  operation TheIndentOfALine(state)
+    let container = state.[[container]]
+    let value = TheComputedValueOf(container.[[style]], "text-indent")
+    let (isHanging, isOnEachLine) = « false, false »
+    for each one in TheListOfValues(value)
+      if one is ~hanging~ then set isHanging = true
+      if one is ~each-line~ then set isOnEachLine = true
+    let isAffected = false
+    if state.[[is first]] is true and IsTheFirstFormattedLineOf(container) is true or isOnEachLine is true and state.[[behind a forced break]] is true then set isAffected = true
+    if isAffected is isHanging then return 0
+    for each one in TheListOfValues(value)
+      if one is not one of (~hanging~, ~each-line~) then return TheLengthInPixelsWithin(one, container.[[width]])
+    return 0
+
+helper 9.4.2: “only lines that are the first formatted line of an element are affected. For example, the first line of an anonymous block box is only affected if it is the first child of its parent element” (CSS Text 4, 9.1)
+
+  operation IsTheFirstFormattedLineOf(container)
+    if container.[[node]] is not null or container.[[parent]] is null then return true
+    for each child in container.[[parent]].[[children]]
+      if child is container then return true
+      if IsInTheNormalFlow(child) is true then return false
+    return true
+
+prose 9.4.2: When the total width of the inline-level boxes on a line is less than the width of the line box containing them, their horizontal distribution within the line box is determined by the 'text-align' property.
+
+  operation PlaceTheFragmentsAlongTheLine(line, state) -- [9.4.2/requirement-4]
+    let container = state.[[container]]
+    let items = WithoutTheSpacesAtTheEnd(line.[[items]])
+    let free = line.[[width]] - line.[[indent]] - line.[[root]].[[width]]
+    let isLast = false
+    if state.[[at]] + #listLength(line.[[items]]) = #listLength(state.[[items]]) then set isLast = true
+    let (start, end) = TheWidthThatHangsByPunctuation(items, state.[[is first]], isLast, free)
+    let room = free + TheWidthThatHangsInALine(items, free) + start + end
+    let align = TheAlignmentOfALine(line, state) -- [css-text-4: text-align-property/prose-12]
+    if align is ~justify~ then
+      note "The widths of the items change, and with them those of the fragments. “If the inline contents of a line cannot be stretched to the full width of the line box, then they must be aligned as specified by the text-align-last property. (If text-align-last is justify, then they must be aligned as for center.)” (CSS Text 4, 7.5)"
+      if room > 0 and JustifyALine(WithoutWhatHangsAtTheEnd(items), room) is true then
+        perform BuildTheFragmentsOf(line, state) -- [css-text-4: text-align-property/requirement-1]
+        perform AlignTheBoxesOfALine(line)
+        set align = ~start~
+      else if TheComputedValueOf(container.[[style]], "text-align-last") is ~justify~ then set align = ~center~ -- [css-text-4: justify-limits/requirement-1]
+      else set align = ~start~
+    if TheDirectionOfABox(container) is ~rtl~ then perform StopAtWhatIsNotWritten("text from right to left")
+    let shift = 0 -- [css-text-4: text-align-property/prose-3, prose-5]
+    if room > 0 then -- [css-text-4: text-align-property/prose-13]
+      note "“If (after justification, if any) the inline contents of a line box are too long to fit within it, then the contents are start-aligned”."
+      if align is one of (~end~, ~right~) then set shift = room -- [css-text-4: text-align-property/prose-4, prose-6]
+      if align is ~center~ then set shift = InUnitsOfLayout(room / 2) -- [css-text-4: text-align-property/prose-7]
+    return PlaceAFragment(line.[[root]], line.[[x]] + line.[[indent]] - start + shift)
+
+helper 9.4.2: the items of a line up to what hangs at its end, which “is not considered when measuring the line's contents for fit, alignment, or justification” (CSS Text 4, 9.2)
+
+  operation WithoutWhatHangsAtTheEnd(items)
+    let end = #listLength(items)
+    while end > 0 and items[end - 1].[[kind]] is not ~atomic~ and items[end - 1].[[at an end]] is not ~stays~ or end > 0 and items[end - 1].[[kind]] is one of (~end~, ~begin~, ~out of flow~, ~forced break~) do set end = end - 1
+    return #take(items, end)
+
+helper 9.4.2: how wide the spaces are that are removed at the end of a line, which its fragments don't have
+
+  operation TheWidthOfWhatIsRemovedIn(items)
+    let width = 0
+    for each item in items do set width = width + item.[[width]]
+    for each item in WithoutTheSpacesAtTheEnd(items) do set width = width - item.[[width]]
+    return width
+
+helper 9.4.2: “the last line of a block or a line right before a forced line break” goes by `text-align-last`, and with `auto` there by `text-align-all`, where `justify` is `start` (CSS Text 4, 7.1 and 7.3). No browser has `text-align-all`, and `text-align` has its value there and here
+
+  operation TheAlignmentOfALine(line, state)
+    let style = state.[[container]].[[style]]
+    let all = TheComputedValueOf(style, "text-align")
+    if all is ~justify-all~ then return ~justify~ -- [css-text-4: text-align-property/prose-9]
+    if line.[[ends with a forced break]] is false and state.[[at]] + #listLength(line.[[items]]) < #listLength(state.[[items]]) then return all
+    let last = TheComputedValueOf(style, "text-align-last") -- [css-text-4: text-align-last-property/prose-1]
+    if last is not ~auto~ then return last
+    if all is ~justify~ then return ~start~ else return all
+
+helper 9.4.2: Bookkeeping for the places along a line: a fragment begins at _x_, and what is in it one behind the other, after its own edges at that side
+
+  operation PlaceAFragment(fragment, x)
+    set fragment.[[x]] = InUnitsOfLayout(x)
+    if fragment has field [[item]] then
+      set fragment.[[item]].[[static place]] = fragment.[[x]]
+      return ~unused~
+    let at = x
+    if fragment.[[parent]] is not null and fragment.[[is first]] is true and fragment.[[box]].[[kind]] is ~inline box~ then set at = at + TheLeftContentEdgeWithin(fragment.[[box]])
+    for each child in fragment.[[children]]
+      perform PlaceAFragment(child, at)
+      set at = at + child.[[width]]
+    return ~unused~
+
+helper 9.4.2: Bookkeeping for the static positions in a line: what is out of flow behind something that stands there
+
+  operation NoteWhatIsBehindContent(items)
+    let isBehind = false
+    for each item in items
+      if item.[[kind]] is ~out of flow~ then set item.[[is behind content]] = isBehind
+      else if item.[[kind]] is one of (~character~, ~atomic~) then set isBehind = true
+    return ~unused~

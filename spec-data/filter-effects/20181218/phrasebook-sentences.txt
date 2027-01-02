@@ -66,4 +66,3 @@ AccumulateFilters: css-values-4#combining-values
 TheImageOfAFilterFunction: css-images-4#image-values
 InterpolateFilterImages: css-images-4#interpolating-images
 IsAFilterArgumentAllowed: css-syntax-3#css-parse-something-according-to-a-css-grammar
-IsAContainingBlockForPositionedDescendants: css-position-3#absolute-positioning-containing-block

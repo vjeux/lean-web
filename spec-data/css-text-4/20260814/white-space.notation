@@ -1,0 +1,95 @@
+# What an inline formatting context has in it, and its white space (CSS Text 4, 4.3).
+#
+# The content is a List of Records `inline item`, in the order of the document. [[kind]] is ~character~, ~begin~ and ~end~ for the two edges of an inline box, ~atomic~ for an atomic inline, ~forced break~ or ~out of flow~; [[box]] is the
+# box that it is or the text box that it is in, and [[character]] a code point, U+FFFC for an atomic inline, or null. [[is collapsible]] says that it is collapsible white space, [[is gone]] that nothing of it is left, [[width]] how far
+# it goes along the line, [[can break behind]] whether the line can end between it and the next character or atomic inline, and [[at an end]] what it does at the end of a line.
+
+helper white-space-processing: Bookkeeping for the content of an inline formatting context: one item, with what it has before anything is measured
+
+  operation AnInlineItem(kind, box, character)
+    return inline item { [[kind]]: kind, [[box]]: box, [[character]]: character, [[is collapsible]]: false, [[is gone]]: false, [[width]]: 0, [[can break behind]]: false, [[at an end]]: ~stays~, [[static place]]: 0, [[is behind content]]: false }
+
+prose text-encoding: For the purpose of determining adjacency for text processing (such as white space processing, text transformation, line-breaking, etc.), and thus in general within this specification, intervening inline box boundaries and out-of-flow elements must be ignored.
+
+  operation TheInlineItemsOf(container)
+    note "The edges of inline boxes and what is out of flow are items too, which the steps for characters pass over."
+    let items = « »
+    for each child in container.[[children]] do perform AddTheInlineItemsOf(child, items)
+    perform CollapseTheWhiteSpaceIn(items)
+    return TransformTheTextOf(all item in items satisfying (item.[[is gone]] is false))
+
+helper text-encoding: Bookkeeping for the content of an inline formatting context: what a box brings to it
+
+  operation AddTheInlineItemsOf(box, items)
+    if IsInTheNormalFlow(box) is false then #append(AnInlineItem(~out of flow~, box, null), items)
+    else if box.[[kind]] is ~text~ then
+      for each character in StringToCodePoints(box.[[node]].[[data]]) do #append(AnInlineItem(~character~, box, character), items)
+    else if box.[[kind]] is ~inline box~ then
+      #append(AnInlineItem(~begin~, box, null), items)
+      for each child in box.[[children]] do perform AddTheInlineItemsOf(child, items)
+      #append(AnInlineItem(~end~, box, null), items)
+    else if box.[[kind]] is ~line break~ then #append(AnInlineItem(~forced break~, box, <U+000A LINE FEED>), items)
+    else if box.[[kind]] is ~break opportunity~ then #append(AnInlineItem(~character~, box, <U+200B ZERO WIDTH SPACE>), items)
+    else #append(AnInlineItem(~atomic~, box, <U+FFFC OBJECT REPLACEMENT CHARACTER>), items)
+    return ~unused~
+
+# Phase I: collapsing and transformation (4.3.1).
+
+prose white-space-phase-1: Any collapsible space immediately following another collapsible space—​even one outside the boundary of the inline containing that space, provided both spaces are within the same inline formatting context—​is collapsed to have zero advance width. (It is invisible, but retains its soft wrap opportunity, if any.)
+
+  operation CollapseTheWhiteSpaceIn(items)
+    let before = null
+    for each item in items
+      if item.[[kind]] is ~character~ then
+        perform TransformTheWhiteSpaceOf(item) -- [white-space-phase-1/prose-3, prose-5]
+        if item.[[is collapsible]] is true and (before is null or IsWhiteSpaceThatTakesTheNext(before) is true) then set item.[[is gone]] = true -- [white-space-phase-1/prose-1, prose-4]
+        else
+          if item.[[kind]] is ~forced break~ and TheWhiteSpaceCollapseOf(item) is ~preserve-breaks~ and before is not null and before.[[is collapsible]] is true then set before.[[is gone]] = true -- [white-space-phase-1/prose-1]
+          set before = item
+      else if item.[[kind]] is ~atomic~ or item.[[kind]] is ~forced break~ then set before = item
+    return ~unused~
+
+helper white-space-phase-1: “Any collapsible space immediately following another collapsible space”, “Any sequence of collapsible spaces and tabs immediately … following a segment break is removed”, and “A sequence of collapsible spaces at the beginning of a line is removed” (4.3.2), which is at the beginning of the first line and behind a forced break, for no line ends in front of a space: whether a collapsible space behind an item is removed
+
+  operation IsWhiteSpaceThatTakesTheNext(item)
+    if item.[[is collapsible]] is true or item.[[kind]] is ~forced break~ then return true else return false
+
+helper white-space-property: the value of `white-space-collapse` for the text that a character is in
+
+  operation TheWhiteSpaceCollapseOf(item)
+    return TheComputedValueOf(item.[[box]].[[style]], "white-space-collapse")
+
+prose white-space-processing: Carriage returns (U+000D) are treated identically to spaces (U+0020) in all respects.
+
+  operation TransformTheWhiteSpaceOf(item)
+    let character = item.[[character]]
+    if character is not one of (<U+0020 SPACE>, <U+0009 TAB>, <U+000A LINE FEED>, <U+000D CARRIAGE RETURN>) then return ~unused~ -- [white-space-processing/prose-3]
+    let value = TheWhiteSpaceCollapseOf(item)
+    if value is ~discard~ then set item.[[is gone]] = true -- [white-space-collapsing/prose-8]
+    else if value is ~collapse~ or value is ~preserve-breaks~ and character is not <U+000A LINE FEED> then
+      set item.[[character]] = <U+0020 SPACE> -- [white-space-collapsing/prose-1, prose-3, white-space-phase-1/prose-2]
+      set item.[[is collapsible]] = true
+    else if value is ~preserve-spaces~ then set item.[[character]] = <U+0020 SPACE> -- [white-space-collapsing/prose-4]
+    else if character is <U+000A LINE FEED> then set item.[[kind]] = ~forced break~ -- [line-break-transform/prose-1, white-space-collapsing/prose-2, white-space-processing/prose-2]
+    else if character is <U+000D CARRIAGE RETURN> then set item.[[character]] = <U+0020 SPACE>
+    return ~unused~
+
+# What is white space for a line.
+
+helper white-space-phase-2: “A sequence of collapsible spaces at the end of a line is removed, as well as any trailing U+1680 OGHAM SPACE MARK whose white-space-collapse property is collapse or preserve-breaks”: what becomes of a character there
+
+  operation WhatACharacterDoesAtTheEndOfALine(item, measures) -- [white-space-collapsing/prose-5, prose-6]
+    note "~removed~, ~hangs~ or ~stays~. “If there remains any sequence of white space, other space separators, and/or preserved tabs at the end of a line”, it hangs, but for `break-spaces` and for `preserve` without wrapping."
+    let character = item.[[character]]
+    if item.[[is collapsible]] is true then return ~removed~
+    if character is not one of (<U+0020 SPACE>, <U+0009 TAB>) and IsAnOtherSpaceSeparator(character) is false then return ~stays~
+    let value = measures.[[collapse]]
+    if value is one of (~collapse~, ~preserve-breaks~) then
+      if character is <U+1680 OGHAM SPACE MARK> then return ~removed~ else return ~hangs~
+    if value is ~preserve~ and measures.[[wraps]] is true then return ~hangs~ else return ~stays~
+
+prose white-space-rules: In this specification all characters in the Unicode general category Zs except space (U+0020) and no-break space (U+00A0) are collectively referred to as other space separators.
+
+  operation IsAnOtherSpaceSeparator(character)
+    if character is one of (<U+1680 OGHAM SPACE MARK>, <U+202F NARROW NO-BREAK SPACE>, <U+205F MEDIUM MATHEMATICAL SPACE>, <U+3000 IDEOGRAPHIC SPACE>) then return true
+    if character >= <U+2000 EN QUAD> and character <= <U+200A HAIR SPACE> then return true else return false

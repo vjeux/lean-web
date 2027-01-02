@@ -2,11 +2,11 @@
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
 9.5.1/1/intro head
   #4b474bdc3ad5c87f
-9.5.1/1/item-1 steps 9.5/requirement-3
+9.5.1/1/item-1 steps 9.5
   #7b5cbda83434aebd
 9.5.1/1/item-2 head
   #28b33b406938f874
-9.5.1/1/item-3 steps 9.5/requirement-3
+9.5.1/1/item-3 steps 9.5
   #caa114f2f27f9170
 9.5.1/1/item-4 steps 9.5/requirement-3, helper:IsInTheWay, helper:HasNoWidthInABlockWithout; issue rules-for-boxes-that-no-browser-keeps
   #8612b6d3fd1216b0
@@ -14,11 +14,13 @@
   #979de6e20c3ccbc1
 9.5.1/1/item-6 steps helper:TheHighestPlaceForAFloat
   #6d18bd23014a813b
-9.5.1/1/item-8 steps 9.5/requirement-3
+9.5.1/1/item-7 steps 9.5
+  #60b25fee5fc2db8a
+9.5.1/1/item-8 steps 9.5
   #2d85bfbbb797f791
-9.5.1/1/item-9 steps helper:PlaceAFloat
+9.5.1/1/item-9 steps helper:TheHighestPlaceForAFloat
   #51d8094dc8d9e5c9
-9.5.1/1/item-10 steps 9.5/requirement-3, helper:PlaceAFloat
+9.5.1/1/item-10 steps 9.5
   #c5a0d4d36efd70f3
 9.7/1/intro head
   #d1d6b8d1701b562b
@@ -54,11 +56,11 @@
   #4e81047c6349a5b1
 10.4/1/intro head
   #a715c3009a6f6a1f
-10.4/1/item-1 steps 10.3.3/prose-1, 10.3.5/prose-1
+10.4/1/item-1 steps 10.3.3
   #1ae0ca508b0f43ab
-10.4/1/item-2 steps 10.4/prose-5, 10.3.3/prose-1, 10.3.5/prose-1
+10.4/1/item-2 steps 10.4
   #b9a71615fde8c6a9
-10.4/1/item-3 steps 10.4/prose-5, 10.3.3/prose-1, 10.3.5/prose-1
+10.4/1/item-3 steps 10.4
   #e23cc221ca3b9644
 10.6/1/intro head
   #c731f809ca6855f9
@@ -84,19 +86,21 @@
   #4e81047c6349a5b1
 10.6.3/1/intro head
   #39d4b398395eac9a
-10.6.3/1/item-2 steps 10.6.3/prose-2
+10.6.3/1/item-1 steps 9.4.2
+  #d2fe10169f6d9ab8
+10.6.3/1/item-2 steps 10.6.3
   #992881fe01487a15
-10.6.3/1/item-3 steps 10.6.3/prose-2
+10.6.3/1/item-3 steps 10.6.3
   #799a1ea1157d2930
-10.6.3/1/item-4 steps 10.6.3/prose-2
+10.6.3/1/item-4 steps 10.6.3
   #c7f42ea511d3d533
 10.7/1/intro head
   #66718f838b73ad38
-10.7/1/item-1 steps 10.7/prose-6
+10.7/1/item-1 steps 10.7
   #41ef7c4b389835ab
-10.7/1/item-2 steps 10.7/prose-6
+10.7/1/item-2 steps 10.7
   #aabc41bcd2b0da38
-10.7/1/item-3 steps 10.7/prose-6
+10.7/1/item-3 steps 10.7
   #e36196e964676f50
 start/prose-1 reader
   Cascading Style Sheets Level 2 Revision 1 (CSS 2.1) Specification
@@ -266,31 +270,33 @@ start/prose-2 reader
   The CSS Working Group is also developing CSS level 2 revision 2 (CSS
 8/prose-5 reader
   The CSS box model describes the rectangular boxes that are generated for
-8.3.1/prose-1 steps 8.3.1/prose-15
+8.3.1/prose-1 steps 8.3.1
   #e9c2d32495636cd3
 8.3.1/prose-2 head
   Adjoining vertical margins collapse, except:
-8.3.1/prose-3 steps 9.4.1/prose-1
+8.3.1/prose-3 steps 9.4.1
   #a2a20dcb9a0d8b9c
-8.3.1/prose-4 steps 9.4.1/requirement-1, 10.6.3/prose-2
+8.3.1/prose-4 steps 10.6.3
   #129d2e571a134cf5
-8.3.1/prose-5 steps 10.3.3/prose-3
+8.3.1/prose-5 steps helper:TheLeftContentEdgeWithin
   #2b35a98eed6a6763
 8.3.1/prose-6 head
   Two margins are adjoining if and only if:
-8.3.1/prose-7 steps 8.3.1/prose-10, 8.3.1/prose-8
+8.3.1/prose-7 steps 8.3.1
   #9688bdc76f45ade9
 8.3.1/prose-9 head
   #52e5a4a28f292c75
-8.3.1/prose-11 steps 9.4.1/requirement-1
+8.3.1/prose-11 steps 9.4.1
   #136f298a96df8483
-8.3.1/prose-12 steps 10.6.3/prose-2; issue rules-for-boxes-that-no-browser-keeps
+8.3.1/prose-12 steps 10.6.3; issue rules-for-boxes-that-no-browser-keeps
   #cb06bb4e11633f8e
-8.3.1/prose-14 steps 8.3.1/prose-10
+8.3.1/prose-14 steps helper:WithAnotherMargin
   #4adf534bfc20523d
-8.3.1/prose-16 steps 8.3.1/prose-17
+collapsed-through steps 8.3.1
+  #02ff875ffdd6b42a
+8.3.1/prose-16 steps 9.4.1
   #825c27a37757d641
-8.3.1/requirement-1 steps 9.4.1/requirement-1
+8.3.1/requirement-1 steps 9.4.1
   #b2bbe7ef80860240
 9/prose-1 reader
   Contents
@@ -334,7 +340,7 @@ start/prose-2 reader
   [D]
 9.2.1.1/prose-7 steps 9.2.1.1, helper:AddAnAnonymousBlock
   #1c614c98fec83d80
-9.2.1.1/prose-8 steps 9.2.1.1/prose-6
+9.2.1.1/prose-8 steps helper:TheInlineBoxBrokenAround
   #2846fd1fe05ca507
 9.2.1.1/requirement-1 reader
   Some user agents have implemented borders on inlines containing blocks in
@@ -342,13 +348,13 @@ start/prose-2 reader
   #60b2676ffa2c3fa0
 9.2.2/prose-2 text css-display-4#inner-model; text css-display-4#intro
   #bfedb4e8a96c204d
-9.2.2.1/requirement-1 text css-display-4#intro
+9.2.2.1/requirement-1 text css-display-4#box-tree
   #ac76e2c03baad18f
 9.2.2.1/prose-1 reader
   In a document with HTML markup like this:
 9.2.2.1/prose-2 reader
   the `<p>` generates a block box, with several inline boxes inside it. The
-9.2.2.1/prose-3 steps 9.2.1.1, helper:AddAnAnonymousBlock
+9.2.2.1/prose-3 text css-display-4#box-tree
   #bfabbdf78a36f54a
 9.2.2.1/prose-5 reader
   If it is clear from the context which type of anonymous box is meant,
@@ -356,10 +362,26 @@ start/prose-2 reader
   There are more types of anonymous boxes that arise when formatting
 9.2.3/prose-1 reader
   [This section exists so that the section numbers are the same as in
-9.4/requirement-1 steps 9.2.1.1/prose-5, 9.4.1/prose-2
+9.4/requirement-1 steps 9.4.1
   #9fd7b24074066567
 9.4.1/prose-3 reader
   For information about page breaks in paged media, please consult the
+9.4.2/requirement-1 steps 9.4.2
+  #5d688aa49bf0aef5
+9.4.2/prose-1 steps 9.4.2
+  #8c99a99428eff45f
+9.4.2/requirement-2 steps 9.4.2; text css-inline-3#line-layout
+  #3acd885308a37a31
+9.4.2/requirement-3 steps 9.5
+  #9f6a330aa9504bb8
+9.4.2/requirement-4 steps 9.4.2
+  #0558811dea5dc1d5
+9.4.2/prose-2 steps 9.4.2
+  #9a51c1e7dd88ed3e
+9.4.2/prose-3 steps 9.4.2
+  #28e17ef3ff64a64e
+9.4.2/requirement-6 steps 9.4.2
+  #8d23e0e0aa3454ef
 9.4.2/prose-4 reader
   Here is an example of inline box construction. The following paragraph
 9.4.2/prose-5 reader
@@ -392,6 +414,12 @@ start/prose-2 reader
   The margin is inserted before *"emphasized"* and after *"words"*.
 9.4.2/prose-18 reader
   The padding is inserted before, above, and below *"emphasized"* and
+9.5/requirement-1 steps 9.5
+  #c7b99e3eb8bfa149
+9.5/prose-1 steps 9.5
+  #954cc6c3d8c47bff
+9.5/prose-4 steps helper:TheEdgesBetweenTheFloats
+  #e423ab5f7f08e7c6
 9.5/prose-6 reader
   Consider the following HTML source and style sheet:
 9.5/prose-7 reader
@@ -406,33 +434,37 @@ start/prose-2 reader
   As stated in section 8.3.1, the margins of floating boxes never collapse
 9.5/prose-13 reader
   The following example illustrates the use of the 'clear' property to
-9.5.1/prose-7 steps 9.5.1/requirement-1
+9.5.1/prose-3 steps helper:TheSideOfAFloat
+  #f5889a17385b84a2
+9.5.1/prose-5 steps helper:TheSideOfAFloat
+  #218e4afb6f460617
+9.5.1/prose-7 steps 9.5.1
   #baa77013010f42ed
 9.5.1/requirement-2 choice 9.5.1
   #86486e01a0a9a9a5
 9.5.1/prose-8 choice 9.5.1
   #815e6fe727595464
-9.5.1/prose-9 steps helper:PlaceAFloat
+9.5.1/prose-9 steps helper:TheHighestPlaceForAFloat
   #e007e1041183f05a
-9.5.2/requirement-1 steps 9.5.2/prose-17, 9.5.2/prose-13
+9.5.2/requirement-1 steps 9.5.2
   #fe6b95b5ddabfeca
 9.5.2/prose-2 head
   Values have the following meanings when applied to non-floating
-9.5.2/prose-4 steps 9.5.2/prose-17, helper:TheBottomToClearOf; issue rules-for-boxes-that-no-browser-keeps
+9.5.2/prose-4 steps 9.5.2; issue rules-for-boxes-that-no-browser-keeps
   #8928037b2db6c8ac
-9.5.2/prose-6 steps 9.5.2/prose-17, helper:TheBottomToClearOf; issue rules-for-boxes-that-no-browser-keeps
+9.5.2/prose-6 steps 9.5.2; issue rules-for-boxes-that-no-browser-keeps
   #c26fcab481c780ef
-9.5.2/prose-8 steps 9.5.2/prose-17, helper:TheBottomToClearOf; issue rules-for-boxes-that-no-browser-keeps
+9.5.2/prose-8 steps 9.5.2; issue rules-for-boxes-that-no-browser-keeps
   #68e5714a9d000af8
-9.5.2/prose-10 steps 9.5.2/prose-17
+9.5.2/prose-10 steps 9.5.2
   #552a10ca4d86c1c5
-9.5.2/prose-11 steps 9.5.2/prose-13, 9.4.1/requirement-1
+9.5.2/prose-11 steps 9.4.1
   #554b87041b61b3d3
 9.5.2/prose-14 head
   Then the amount of clearance is set to the greater of:
-9.5.2/prose-15 choice 9.5.2
+9.5.2/prose-15 steps 9.5.2; choice 9.5.2
   #8c386253967b01bf
-9.5.2/prose-16 choice 9.5.2
+9.5.2/prose-16 steps 9.5.2; choice 9.5.2
   #61892ac87f9df40f
 9.5.2/prose-18 head
   When the property is set on floating elements, it results in a
@@ -462,8 +494,10 @@ start/prose-2 reader
   Note: Several sections of this specification have been updated by other
 10/prose-4 reader
   The CSS Working Group is also developing CSS level 2 revision 2 (CSS
-10.2/prose-2 steps helper:TheWidthThatIsAskedFor
+10.2/prose-2 steps 10.3.3
   #90d1b3185a8220f1
+10.2/requirement-1 steps helper:AddUpTheWidthsIn
+  #66ef18d4714803a7
 10.2/prose-3 head
   Values have the following meanings:
 10.2/prose-5 steps helper:TheWidthThatIsAskedFor, helper:TheLengthInPixelsWithin
@@ -474,57 +508,79 @@ start/prose-2 reader
   The width depends on the values of other properties. See the sections
 10.2/prose-10 text css-cascade-5#filtering
   #54682c7c89c03a53
+10.3/prose-1 steps helper:MoveByTheOffsetOf
+  #aa87212482f89b02
+10.3.1/prose-1 steps helper:TakeTheEdgesOf
+  #d53625177d6bcfc7
 10.3.3/requirement-1 head
   #f53e4b40685984c0
-10.3.3/prose-2 steps 10.3.3/prose-3
+10.3.3/prose-2 steps 10.3.3
   #5427a0dd89a018b0
-10.3.3/prose-4 steps 10.3.3/prose-3
+10.3.3/prose-4 steps 10.3.3
   #39bd46b819cda099
-10.3.3/prose-6 steps 10.3.3/prose-3
+10.3.3/prose-6 steps 10.3.3
   #942767e1dbdb62d4
-10.3.5/prose-2 steps 10.3.5/prose-1
+10.3.5/prose-2 steps 10.3.5
   #eecf6e72f7ba0875
+10.3.9/prose-1 steps 10.3.5
+  #d377a250debbff22
+10.3.9/prose-2 steps helper:TakeTheEdgesOf
+  #e84b21c252afa723
 10.4/prose-3 head
   These two properties allow authors to constrain content widths to a
-10.4/prose-7 steps 10.4/prose-5, helper:TheWidthThatIsAskedFor
+10.4/prose-7 steps helper:TheLengthInPixelsWithin
   #18dfad2d92419fe1
-10.4/prose-9 steps 10.4/prose-5
+10.4/prose-9 steps 10.4
   #591930beb5e82dab
 10.4/prose-10 text css-cascade-5#filtering
   #0b55e65548e898a6
-10.5/prose-2 steps 10.5/prose-8
+10.5/prose-2 steps 10.6.3
   #bd48b8afcf02f1d4
+10.5/prose-3 steps helper:ABoxOfAFragment
+  #52c5facdb7415a0c
 10.5/prose-4 head
   Values have the following meanings:
-10.5/prose-6 steps 10.5/prose-8
+10.5/prose-6 steps helper:TheLengthInPixelsWithin
   #1c1d4b00b906d5f0
 10.5/prose-10 reader
   The height depends on the values of other properties. See the prose
 10.5/prose-11 text css-cascade-5#filtering
   #479c155599f5d0a4
-10.6.3/prose-1 steps 9.4.1/prose-1; text css-overflow-3#overflow-propagation
+10.6/prose-1 steps helper:MoveByTheOffsetOf
+  #dc75239378ae9697
+10.6.1/requirement-1 steps helper:ABoxOfAFragment
+  #b1f399e37f211d4e
+10.6.1/prose-1 steps helper:ABoxOfAFragment
+  #c8c51f0900538aef
+10.6.3/prose-1 steps 9.4.1
   #82cc24b0ccf2e6d3
-10.6.3/requirement-1 steps 9.4.1/prose-2
+10.6.3/requirement-1 steps 9.4.1
   #76edbe64fc66b7c8
 10.6.6/prose-1 head
   This section applies to:
-10.6.6/prose-2 steps 10.6.3/prose-2
+10.6.6/prose-2 steps 9.4.1
   #601f274c23f6840f
-10.6.6/prose-4 steps 10.3.5/prose-1
+10.6.6/prose-3 steps 9.4.1
+  #afeb5d15d2e03db3
+10.6.6/prose-4 steps 9.4.1
   #b136c3c79e2c97cc
-10.6.6/prose-5 steps helper:TakeTheEdgesOf, helper:LayOutAnIndependentFormattingContext
+10.6.6/prose-5 steps 10.3.5
   #a2b8304239aefa59
+10.6.6/prose-6 text css-inline-3#baseline-source
+  #7cc7ad7bc400501f
 10.6.7/prose-1 head
   In certain cases (see, e.g., sections 10.6.4 and 10.6.6 above), the
-10.6.7/requirement-1 steps 9.4.1/prose-2
+10.6.7/prose-2 steps 9.4.2
+  #dd146af3eec82b3d
+10.6.7/requirement-1 steps 9.4.1
   #4e6c8c9368b8c44d
 10.7/prose-1 head
   It is sometimes useful to constrain the height of elements to a certain
 10.7/prose-4 head
   These two properties allow authors to constrain box heights to a certain
-10.7/prose-8 steps 10.5/prose-8, 10.7/prose-6
+10.7/prose-8 steps 10.5
   #7b9320227c42c83e
-10.7/prose-10 steps 10.7/prose-6
+10.7/prose-10 steps 10.7
   #7105c91e59020e0d
 10.7/prose-11 text css-cascade-5#filtering
   #9ad0440222431254

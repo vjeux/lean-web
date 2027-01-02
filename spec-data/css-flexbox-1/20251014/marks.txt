@@ -1,31 +1,273 @@
 # What makes true what this text says outside of its lists of steps: a unit with its mark, and under it how its words begin
 # (docs/notation.md, "Sentences outside the lists"). `notation web mark` writes the words, and `gen --check` compares them.
+flex-baselines/1/item-1 steps helper:NoteTheBaselineOfTheContainer
+  #76b30522cfbe45f5
+flex-baselines/1/item-2 steps helper:NoteTheBaselineOfTheContainer
+  #95b59a25ace7929a
+flex-baselines/1/item-3 text css-inline-3#baseline-source
+  #a8940ee9a917a373
+box-manip/item-1 steps flex-containers
+  #fcf3e5161cc44d48
+line-sizing/item-1 steps box-model
+  #df33fa16638a57af
+line-sizing/item-2 steps helper:DetermineTheFlexBaseSizeOf
+  #ca162781af6a74d4
+line-sizing/item-3 steps helper:DetermineTheFlexBaseSizeOf
+  #62a3398670041f16
+line-sizing/item-5 steps helper:DetermineTheFlexBaseSizeOf
+  #db9678edd0f7cb9e
+line-sizing/item-7 steps helper:TheHeightByTheContentOf
+  #42dbfde11a587b67
+line-sizing/item-8 steps helper:WithinTheMainLimits
+  #2aaa7e5ab192b1a5
+line-sizing/item-9 steps flex-containers
+  #a8f2df024712a4a5
+main-sizing/item-1 steps helper:TheFlexLinesOf
+  #457486a36de691db
+main-sizing/item-2 steps flex-containers
+  #72a3c7220f3d2a5a
+cross-sizing/item-1 steps helper:DetermineTheHypotheticalCrossSizeOf
+  #077d322e9293d62c
+cross-sizing/item-2 steps helper:DetermineTheCrossSizeOfALine
+  #e44eee54be869664
+cross-sizing/item-3 steps helper:DetermineTheCrossSizeOfALine
+  #9aeef2e35cdf9f58
+cross-sizing/item-4 steps helper:DetermineTheCrossSizeOfALine
+  #7240ef7db62fcd7e
+cross-sizing/item-5 steps helper:DetermineTheCrossSizeOfALine
+  #17ecf6918f6fb549
+cross-sizing/item-6 steps helper:StretchTheLines
+  #702b087fe436b92a
+cross-sizing/item-8 steps helper:DetermineTheUsedCrossSizeOf
+  #98a3f15c755adab5
+main-alignment/item-1 steps helper:AlignALineAlongTheMainAxis
+  #759555e5794de7b1
+main-alignment/item-2 steps helper:AlignALineAlongTheMainAxis
+  #a393f54b888881c5
+main-alignment/item-3 steps helper:AlignALineAlongTheMainAxis
+  #5fdb7e631d8ad645
+cross-alignment/item-1 steps helper:PlaceInTheLine
+  #4a82df800cde045d
+cross-alignment/item-2 steps helper:PlaceInTheLine
+  #e0b795c55cf80574
+cross-alignment/item-3 steps helper:TheCrossSizeOfTheContainer
+  #ffe680b1de366d10
+cross-alignment/item-4 steps helper:PlaceTheLinesAlongTheCrossAxis
+  #98806a925a1aec25
+resolve-flexible-lengths/intro steps helper:ResolveTheFlexibleLengthsOf
+  #f9867f659936e7b0
+resolve-flexible-lengths/item-1 steps helper:ResolveTheFlexibleLengthsOf
+  #5f42f86604ecfc1b
+resolve-flexible-lengths/item-2 steps helper:ResolveTheFlexibleLengthsOf
+  #d8259229eefc95f8
+resolve-flexible-lengths/item-3 steps helper:ResolveTheFlexibleLengthsOf
+  #0b8be44e1cb9754d
+resolve-flexible-lengths/item-4 steps helper:ResolveTheFlexibleLengthsOf
+  #07f5d1a309d28139
+resolve-flexible-lengths/item-5 steps helper:ResolveTheFlexibleLengthsOf
+  #80b442c6f43a6283
+resolve-flexible-lengths/item-6 steps helper:ResolveTheFlexibleLengthsOf
+  #599621c9ab197319
+resolve-flexible-lengths/item-7 steps helper:ResolveTheFlexibleLengthsOf
+  #db0cd3f861c2de63
+resolve-flexible-lengths/item-8 steps helper:ResolveTheFlexibleLengthsOf
+  #c474d7f39b5c5d87
+resolve-flexible-lengths/item-9 steps helper:DistributeTheFreeSpace
+  #83f84915b85116e4
+resolve-flexible-lengths/item-10 steps helper:DistributeTheFreeSpace
+  #87ed6333aa6222b2
+resolve-flexible-lengths/item-11 steps helper:DistributeTheFreeSpace
+  #66d337b4b4601ba6
+resolve-flexible-lengths/item-12 steps helper:TheScaledFlexFactorOf
+  #233a7047214fef33
+resolve-flexible-lengths/item-13 steps helper:FreezeTheItemsThatFlexedTooFar
+  #4475c01ab4858e10
+resolve-flexible-lengths/item-14 steps helper:FreezeTheItemsThatFlexedTooFar
+  #b74a00e9e99ee724
+resolve-flexible-lengths/item-15 steps helper:FreezeTheItemsThatFlexedTooFar
+  #d7ee02cc8c2b393c
+resolve-flexible-lengths/item-16 steps helper:FreezeTheItemsThatFlexedTooFar
+  #4a726d015c2494ed
+resolve-flexible-lengths/item-17 steps helper:FreezeTheItemsThatFlexedTooFar
+  #5d57497cfbd3f703
+resolve-flexible-lengths/item-18 steps helper:FreezeTheItemsThatFlexedTooFar
+  #6e986080ce6abd04
+resolve-flexible-lengths/item-19 steps helper:FreezeTheItemsThatFlexedTooFar
+  #3e2ee27dd80c6127
+resolve-flexible-lengths/item-20 steps helper:FreezeTheItemsThatFlexedTooFar
+  #9525d02a1eb3e2ca
+resolve-flexible-lengths/item-21 steps helper:ResolveTheFlexibleLengthsOf
+  #d0d38434288e1824
+resolve-flexible-lengths/item-22 steps helper:ResolveTheFlexibleLengthsOf
+  #e7898ac00d8af408
+definite/item-1 steps helper:DetermineTheHypotheticalCrossSizeOf
+  #7a2f1aa1ef085c68
+definite/item-2 steps helper:DetermineTheHypotheticalCrossSizeOf
+  #f8e39c3429d0afa0
+definite/item-3 steps helper:TheWidthOfAnItemInAColumn
+  #beb533e6cbeab123
+definite/item-4 steps helper:DetermineTheUsedCrossSizeOf
+  #2fb6617de3b32ef9
+flex-container steps flex-containers
+  #8d38fcbc97438df4
+flex-item steps flex-containers
+  #8d38fcbc97438df4
+flex-direction steps box-model
+  #9c081c685309bd1f
+main-axis steps box-model
+  #ce054e2d316b8a26
+main-dimension steps box-model
+  #ce054e2d316b8a26
+main-start steps box-model
+  #9c291f5ce5aabb0d
+main-end steps box-model
+  #9c291f5ce5aabb0d
+main-size steps box-model
+  #cc7432994c6768dc
+main-size-property steps flex-property
+  #cc7432994c6768dc
+min-main-size-property steps min-size-auto
+  #cc7432994c6768dc
+max-main-size-property steps helper:TheGreatestMainSizeOf
+  #cc7432994c6768dc
+min-main-size steps min-size-auto
+  #cc7432994c6768dc
+max-main-size steps helper:TheGreatestMainSizeOf
+  #cc7432994c6768dc
+box-model/prose-8 steps box-model
+  #4618cb408c2ba27c
+cross-axis steps box-model
+  #b2abfacb745f07a2
+cross-dimension steps box-model
+  #b2abfacb745f07a2
+cross-start steps box-model
+  #fa58340f750104a1
+cross-end steps box-model
+  #fa58340f750104a1
+cross-size steps box-model
+  #d570968c90da0fa3
+cross-size-property steps helper:WithinTheCrossLimits
+  #d570968c90da0fa3
+min-cross-size-property steps helper:WithinTheCrossLimits
+  #d570968c90da0fa3
+max-cross-size-property steps helper:WithinTheCrossLimits
+  #d570968c90da0fa3
+min-cross-size steps helper:WithinTheCrossLimits
+  #d570968c90da0fa3
+max-cross-size steps helper:WithinTheCrossLimits
+  #d570968c90da0fa3
 box-model/prose-15 reader
   Additional sizing terminology used in this specification is defined in
+flex-containers/prose-1 text css-display-4#intro
+  #655a7e7bada56d9c
+flex-containers/prose-2 text css-display-4#intro
+  #56bde53fbc289b1c
+flex-formatting-context steps flex-containers
+  #f1e2424963a87c8c
 flex-containers/prose-3 head
   Flex containers are not block containers, and so some properties that
+flex-containers/prose-4 text css2#9.3
+  #afef0f6bbbb7b915
+flex-containers/prose-7 text css-display-4#intro
+  #b5f6a0ef1b26870b
 flex-items/prose-1 reader
   Loosely speaking, the flex items of a flex container are boxes
+flex-items/prose-2 steps flex-items, helper:AddAnAnonymousItem
+  #55f5d2799191c018
+flex-level text css2#9.4
+  #f9c959dc12b860e0
+flex-items/prose-3 text css-display-4#intro
+  #2808d3b55b4926cb
+abspos-items/prose-1 steps flex-items
+  #4c4e2d245bc85cbf
+abspos-items/prose-2 steps helper:NoteTheStaticPositionInAFlexContainer
+  #5f7e90df911ec4b8
+item-margins/prose-1 steps helper:AlignALineAlongTheMainAxis
+  #02509a36a70c55a0
+item-margins/prose-2 steps helper:DetermineTheFlexBaseSizeOf
+  #3603bdff87641b29
+item-margins/prose-3 steps helper:AlignALineAlongTheMainAxis
+  #784d6134994aeb47
+min-size-auto/prose-1 steps min-size-auto
+  #9360e294611ba2a9
+content-based-minimum-size steps min-size-auto
+  #3b311fb2f9542122
+min-size-auto/prose-3 steps min-size-auto
+  #b8d5c2e85844bd40
+min-size-auto/prose-6 steps min-size-auto
+  #4afdd7f752c3a269
+min-size-auto/prose-7 steps min-size-auto
+  #d157bb89acbd16b3
+specified-size-suggestion steps min-size-auto
+  #f8d0f26ddc08ccfa
+min-size-auto/prose-8 steps min-size-auto
+  #be454ceff6c66ff0
+content-size-suggestion steps min-size-auto
+  #af68a4dff2c1c64d
+min-size-auto/prose-10 steps min-size-auto
+  #39f3e1d202b66e3a
 flow-order/requirement-1 reader
   The contents of a flex container can be laid out in any direction and in
 flow-order/requirement-2 out it asks something of authors, and nothing of who reads what they make
   Authors must not use order or the *-reverse values of
 flex-direction-property/prose-1 reader
   The flex-direction property specifies how flex items are placed in the
+flex-direction-property/prose-2 steps box-model
+  #214058c0283b5232
+flex-direction-property/prose-3 steps box-model
+  #b2804c4e4576937f
+flex-direction-property/prose-4 steps box-model
+  #9a56482ba0f82270
+flex-direction-property/prose-5 steps box-model
+  #320ad57a43fbeb1f
 flex-wrap-property/prose-1 reader
   The flex-wrap property controls whether the flex container is single-line
+flex-wrap-property/prose-2 steps box-model
+  #a8b5d7efb068cc89
+flex-wrap-property/prose-3 steps box-model
+  #b9524314c31407c0
+flex-wrap-property/prose-4 steps box-model
+  #6d7300a031a0d7cf
+flex-wrap-property/prose-5 steps box-model
+  #ff3f151514553925
 flex-flow-property/prose-1 text css-cascade-5#shorthand
   #cc56b05ba17ec5d8
+order-property/prose-1 steps helper:InTheOrderOfTheOrdinalGroups
+  #dad48e653021309f
+order-property/prose-2 steps helper:InTheOrderOfTheOrdinalGroups
+  #fef53e4f4df77d16
 order-property/requirement-1 out it asks something of authors, and nothing of who reads what they make
   Authors must use order only for visual, not logical, reordering of
+flex-line steps box-model
+  #4ac4123352e61422
+single-line-flex-container steps helper:TheFlexLinesOf
+  #fabc709e41ca29f6
+multi-line-flex-container steps helper:TheFlexLinesOf
+  #eecd2f74bb85c1af
+flex-lines/prose-1 steps flex-containers
+  #9a3da9ca5217bf99
+flex-lines/prose-2 steps helper:DetermineTheCrossSizeOfALine
+  #f5053e92a67f6785
 flexibility/prose-1 reader
   The defining aspect of flex layout is the ability to make the flex items
-flex-flex-grow-factor steps flex-property
+fully-inflexible steps helper:ResolveTheFlexibleLengthsOf
+  #8d9df0926cc2b449
+flexible steps helper:ResolveTheFlexibleLengthsOf
+  #8d9df0926cc2b449
+flex-factor steps flex-property
+  #4cd03d28f9bac017
+flex-flex-grow-factor steps helper:TheFlexFactorOf
   #c327cbdde0d1430a
-flex-flex-shrink-factor steps flex-property
+flex-flex-shrink-factor steps helper:TheFlexFactorOf
   #56f19f70cf35313c
 flex-flex-basis steps flex-property
   #a8705a109fd82f2b
+flex-property/prose-2 steps flex-property
+  #d996a4e397bbe8ba
+flex-property/prose-3 steps flex-property
+  #ba2c960535a3555d
+flex-property/prose-5 steps flex-property
+  #33fcbbe1898e7b10
 flex-property/prose-6 steps flex-property; issue shorthands-as-engines-read-them
   #0f39ac8a69393d09
 flex-property/prose-7 steps flex-property
@@ -38,34 +280,96 @@ flex-components/prose-2 out it asks something of authors, and nothing of who rea
   Authors are encouraged to control flexibility using the flex shorthand
 flex-grow-property/prose-1 out it asks something of authors, and nothing of who reads what they make
   Authors are encouraged to control flexibility using the flex shorthand
+valdef-flex-grow-number steps helper:TheFlexFactorOf
+  #0852c53a680cb855
 flex-shrink-property/prose-1 out it asks something of authors, and nothing of who reads what they make
   Authors are encouraged to control flexibility using the flex shorthand
+valdef-flex-shrink-number steps helper:TheFlexFactorOf
+  #6c058402230f1481
 flex-basis-property/prose-1 out it asks something of authors, and nothing of who reads what they make
   Authors are encouraged to control flexibility using the flex shorthand
 flex-basis-property/prose-2 reader
   The flex-basis property sets the flex basis. It accepts the same values
+flex-basis-property/prose-3 steps flex-property
+  #544b59ad4321ce35
 alignment/prose-1 reader
   After a flex container's contents have finished their flexing and the
 alignment/prose-2 reader
   The margin properties can be used to align items in a manner similar to,
+justify-content-property/prose-1 steps helper:AlignALineAlongTheMainAxis
+  #13a9e1fc23222bf2
+justify-content-property/prose-2 steps helper:TheSpaceByAnAlignment
+  #2e1bd388a322ad56
+justify-content-property/prose-3 steps helper:TheSpaceByAnAlignment
+  #1363135b23492b1d
+justify-content-property/prose-4 steps helper:TheSpaceByAnAlignment
+  #a7a2cbeeb70ed44e
+justify-content-property/prose-5 steps helper:TheSpaceByAnAlignment
+  #c80b9e5829d97bdd
+justify-content-property/prose-6 steps helper:TheSpaceByAnAlignment
+  #0afb74cb7241ea23
+align-items-property/prose-1 steps align-items-property
+  #dfe5002e9565d015
+align-items-property/prose-2 steps helper:HasAnAutoCrossMargin
+  #da6a58bce0ed6913
 align-items-property/prose-3 head
   Values have the following meanings:
+align-items-property/prose-4 steps align-items-property
+  #1fb9bc20030f88bd
+align-items-property/prose-5 steps helper:TheShareOfTheRoomBefore
+  #9f8320fcb3eea84c
+align-items-property/prose-6 steps helper:TheShareOfTheRoomBefore
+  #47251d432010a778
+align-items-property/prose-7 steps helper:TheShareOfTheRoomBefore
+  #8505e9b66bef3170
+baseline-participation steps helper:TheBaselineOfAnItem
+  #014005ecd6e4790a
+stretched steps helper:DetermineTheUsedCrossSizeOf
+  #83b5d044bc43b603
+align-items-property/prose-8 steps helper:TheShareOfTheRoomBefore
+  #9f8320fcb3eea84c
+align-content-property/prose-1 steps helper:PlaceTheLinesAlongTheCrossAxis
+  #06df2f76c385ab50
+align-content-property/prose-2 steps helper:TheSpaceByAnAlignment
+  #752d2f694c992471
+align-content-property/prose-3 steps helper:TheSpaceByAnAlignment
+  #d462e3fd20123f1c
+align-content-property/prose-4 steps helper:TheSpaceByAnAlignment
+  #b73ba4c8375f359e
+align-content-property/prose-5 steps helper:TheSpaceByAnAlignment
+  #530a9479e70d7417
+align-content-property/prose-6 steps helper:TheSpaceByAnAlignment
+  #887f66515f5062ac
+align-content-property/prose-7 steps helper:StretchTheLines
+  #031ba1e05128ddd8
 flex-baselines/prose-1 head
   In order for a flex container to itself participate in baseline alignment
+main-axis-baseline steps helper:NoteTheBaselineOfTheContainer
+  #bc23f93b94ff2226
 flex-baselines/prose-2 head
   When the inline axis of the flex container matches its main axis, its
 flex-baselines/prose-3 head
   When the inline axis of the flex container matches its cross axis, its
 flex-baselines/prose-5 reader
   See CSS Writing Modes 3 § 4.1 Introduction to Baselines and CSS Box
-layout-algorithm/requirement-1 out it says how standards are to be written
-  This section contains normative algorithms detailing the exact layout
+layout-algorithm/requirement-1 steps flex-containers
+  #222d00d2bba8c2fa
 layout-algorithm/prose-1 head
   The following sections define the algorithm for laying out a flex
+intrinsic-sizes/prose-1 steps intrinsic-sizes
+  #1a3da38021a0399c
 intrinsic-sizes/prose-2 reader
   See for a definition of the terms in this section.
+intrinsic-main-sizes-multiline/prose-1 steps intrinsic-sizes
+  #3f8637887b8d15b1
+intrinsic-cross-sizes/prose-1 steps intrinsic-sizes
+  #8fae87d60c741373
 intrinsic-cross-sizes/prose-2 head
   For a multi-line flex container, the behavior depends on whether it's a
+intrinsic-item-contributions/prose-1 text css2#10.3.5
+  #9d48a9bae3811d44
+intrinsic-item-contributions/prose-2 text css2#10.3.5
+  #df36aee4203d89b4
 pagination/prose-2 reader
   The following breaking rules refer to the fragmentation container as the
 pagination-algo/prose-1 reader

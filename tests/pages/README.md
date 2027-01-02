@@ -13,6 +13,9 @@ Pages with their scripts and the files beside them: what each shows when it is o
 | `blocks` | pages that a program has made of such boxes, with two to seven elements and random values for all properties that the layout reads. A landing runs the first 60, the cycle all of them |
 | `sentences` | one page for each sentence that says where a box is, which elements have one, or when a comparison in `@media` holds, with the place of the sentence in its name: `CSS 2 §9.5.1 rule 3: rule-3-just-fits` (spec 022 FR5, FR7 to FR9) |
 | `things` | one page for each thing that says where a box is. What has no steps yet stops by its name, as `unsupported`, and never gives a box as if nothing was asked |
+| `lines` | lines of text: how high they are, what stands in them and where, where they end, and what floats and blocks do to them (CSS 2 §9.4.2, CSS Inline 3, CSS Text 4; spec 022 FR8) |
+| `positions` | positioned boxes, their containing blocks and their static positions (CSS Positioned Layout 3; spec 022 FR8) |
+| `flex` | flex containers: sizes, places, lines and alignment (CSS Flexbox 1; spec 022 FR8) |
 
 ## Run them
 

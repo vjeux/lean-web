@@ -41,7 +41,9 @@ def «TheSideOfAFloat» : Alg :=
           [.return_ 0x0200 (.var n%"value")] [],
         .return_ 0x03
           (.call n%"TheSideOfAFlowRelativeValue"
-            [.var n%"value", .call n%"TheDirectionOfABox" [.field (.var n%"box") n%"parent"]])] }
+            [
+              .var n%"value",
+              .call n%"TheDirectionOfABox" [.call n%"TheBlockContainerAround" [.var n%"box"]]])] }
 
 def «TheSideOfAFlowRelativeValue» : Alg :=
   { id := n%"TheSideOfAFlowRelativeValue",
@@ -672,96 +674,91 @@ def «TheIntrinsicWidthOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .note 0x01,
+        .if_ 0x01 (.is (.field (.var n%"box") n%"kind") (.lit (.enum n%"flex")))
+          [
+            .return_ 0x0100
+              (.call n%"TheIntrinsicWidthOfAFlexContainer" [.var n%"box", .var n%"which"])] [],
         .if_ 0x02 (.not (.is (.field (.var n%"box") n%"kind") (.lit (.enum n%"block container"))))
           [
             .return_ 0x0200
               (.call n%"TheIntrinsicWidthByTheRulesOf"
                 [.field (.var n%"box") n%"kind", .var n%"box", .var n%"which"])] [],
-        .let_ 0x03 n%"most" (.lit (.math 0 1)),
-        .lets 0x04 [n%"left", n%"right"] (.list [.lit (.math 0 1), .lit (.math 0 1)]),
-        .forEach 0x05 n%"child" (.field (.var n%"box") n%"children")
+        .if_ 0x03 (.is (.call n%"HasInlineContent" [.var n%"box"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.call n%"TheIntrinsicWidthOfTheLinesOf" [.var n%"box", .var n%"which"])]
+          [],
+        .let_ 0x04 n%"most" (.lit (.math 0 1)),
+        .lets 0x05 [n%"left", n%"right"] (.list [.lit (.math 0 1), .lit (.math 0 1)]),
+        .forEach 0x06 n%"child" (.field (.var n%"box") n%"children")
           [
-            .if_ 0x0501
+            .if_ 0x0601
               (.is (.call n%"IsAbsolutelyPositioned" [.var n%"child"]) (.lit (.bool false)))
               [
-                .if_ 0x050101 (.is (.call n%"IsFloating" [.var n%"child"]) (.lit (.bool true)))
+                .if_ 0x060101 (.is (.call n%"IsFloating" [.var n%"child"]) (.lit (.bool true)))
                   [
-                    .let_ 0x05010101 n%"width"
+                    .let_ 0x06010101 n%"width"
                       (.call n%"TheWidthThatABoxContributes" [.var n%"child", .var n%"which"]),
-                    .if_ 0x05010102 (.is (.var n%"which") (.lit (.enum n%"minimum")))
+                    .if_ 0x06010102 (.is (.var n%"which") (.lit (.enum n%"minimum")))
                       [
-                        .set 0x0501010200 (.var n%"most")
+                        .set 0x0601010200 (.var n%"most")
                           (.prim .max [.var n%"most", .var n%"width"])]
                       [
-                        .set 0x0501010301 (.var n%"most")
+                        .set 0x0601010301 (.var n%"most")
                           (.prim .max [.var n%"most", .prim .add [.var n%"left", .var n%"right"]]),
-                        .let_ 0x0501010302 n%"sides" (.call n%"TheSidesToClear" [.var n%"child"]),
-                        .if_ 0x0501010303
+                        .let_ 0x0601010302 n%"sides" (.call n%"TheSidesToClear" [.var n%"child"]),
+                        .if_ 0x0601010303
                           (.or
                             [
                               .is (.var n%"sides") (.lit (.enum n%"left")),
                               .is (.var n%"sides") (.lit (.enum n%"both"))])
-                          [.set 0x050101030300 (.var n%"left") (.lit (.math 0 1))] [],
-                        .if_ 0x0501010304
+                          [.set 0x060101030300 (.var n%"left") (.lit (.math 0 1))] [],
+                        .if_ 0x0601010304
                           (.or
                             [
                               .is (.var n%"sides") (.lit (.enum n%"right")),
                               .is (.var n%"sides") (.lit (.enum n%"both"))])
-                          [.set 0x050101030400 (.var n%"right") (.lit (.math 0 1))] [],
-                        .if_ 0x0501010305
+                          [.set 0x060101030400 (.var n%"right") (.lit (.math 0 1))] [],
+                        .if_ 0x0601010305
                           (.is (.call n%"TheSideOfAFloat" [.var n%"child"]) (.lit (.enum n%"left")))
                           [
-                            .set 0x050101030500 (.var n%"left")
+                            .set 0x060101030500 (.var n%"left")
                               (.prim .add [.var n%"left", .var n%"width"])]
                           [
-                            .set 0x050101030500 (.var n%"right")
+                            .set 0x060101030500 (.var n%"right")
                               (.prim .add [.var n%"right", .var n%"width"])]]]
                   [
-                    .if_ 0x050102 (.is (.field (.var n%"child") n%"level") (.lit (.enum n%"block")))
+                    .if_ 0x060102 (.is (.field (.var n%"child") n%"level") (.lit (.enum n%"block")))
                       [
-                        .set 0x05010201 (.var n%"most")
+                        .set 0x06010201 (.var n%"most")
                           (.prim .max [.var n%"most", .prim .add [.var n%"left", .var n%"right"]]),
-                        .let_ 0x05010202 n%"sides" (.call n%"TheSidesToClear" [.var n%"child"]),
-                        .if_ 0x05010203
+                        .let_ 0x06010202 n%"sides" (.call n%"TheSidesToClear" [.var n%"child"]),
+                        .if_ 0x06010203
                           (.or
                             [
                               .is (.var n%"sides") (.lit (.enum n%"left")),
                               .is (.var n%"sides") (.lit (.enum n%"both"))])
-                          [.set 0x0501020300 (.var n%"left") (.lit (.math 0 1))] [],
-                        .if_ 0x05010204
+                          [.set 0x0601020300 (.var n%"left") (.lit (.math 0 1))] [],
+                        .if_ 0x06010204
                           (.or
                             [
                               .is (.var n%"sides") (.lit (.enum n%"right")),
                               .is (.var n%"sides") (.lit (.enum n%"both"))])
-                          [.set 0x0501020400 (.var n%"right") (.lit (.math 0 1))] [],
-                        .let_ 0x05010205 n%"width"
+                          [.set 0x0601020400 (.var n%"right") (.lit (.math 0 1))] [],
+                        .let_ 0x06010205 n%"width"
                           (.call n%"TheWidthThatABoxContributes" [.var n%"child", .var n%"which"]),
-                        .if_ 0x05010206
+                        .if_ 0x06010206
                           (.and
                             [
                               .is (.call n%"EstablishesABlockFormattingContext" [.var n%"child"])
                                 (.lit (.bool true)),
                               .is (.var n%"which") (.lit (.enum n%"preferred"))])
                           [
-                            .set 0x0501020600 (.var n%"width")
+                            .set 0x0601020600 (.var n%"width")
                               (.prim .add
                                 [.prim .add [.var n%"left", .var n%"right"], .var n%"width"])] [],
-                        .set 0x05010207 (.var n%"most") (.prim .max [.var n%"most", .var n%"width"]),
-                        .set 0x05010208 (.var n%"left") (.lit (.math 0 1)),
-                        .set 0x05010209 (.var n%"right") (.lit (.math 0 1))]
-                      [
-                        .if_ 0x050103
-                          (.is (.call n%"IsCollapsibleWhiteSpace" [.var n%"child"])
-                            (.lit (.bool false)))
-                          [
-                            .return_ 0x05010300
-                              (.prim .max
-                                [
-                                  .call n%"TheIntrinsicWidthOfTheLinesOf"
-                                    [.var n%"box", .var n%"which"],
-                                  .var n%"most"])] []]]] []],
-        .return_ 0x06 (.prim .max [.var n%"most", .prim .add [.var n%"left", .var n%"right"]])] }
+                        .set 0x06010207 (.var n%"most") (.prim .max [.var n%"most", .var n%"width"]),
+                        .set 0x06010208 (.var n%"left") (.lit (.math 0 1)),
+                        .set 0x06010209 (.var n%"right") (.lit (.math 0 1))] []]] []],
+        .return_ 0x07 (.prim .max [.var n%"most", .prim .add [.var n%"left", .var n%"right"]])] }
 
 def «TheWidthThatABoxContributes» : Alg :=
   { id := n%"TheWidthThatABoxContributes",

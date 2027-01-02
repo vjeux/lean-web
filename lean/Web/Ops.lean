@@ -1,6 +1,7 @@
 import Ecma.Machine.Eval
 import Intl.Matching
 import Web.Assembly.Ops
+import Web.Characters
 import Raster.Color.Icc.Transform
 import Web.Domains
 import Web.State
@@ -561,6 +562,17 @@ def theGraphemeClusterBoundaryBefore (string : M.Str) (offset : Nat) : Op M (Sta
 def theGraphemeClusterBoundaryAfter (string : M.Str) (offset : Nat) : Op M (State M) := fun _ σ s =>
   .value (.math (.int (.ofNat (Domains.clusterAfter (M.strUnits string) offset)))) σ s
 
+/-- What the Unicode Character Database has for a character, which CSS Text 4 rests on (Appendix E, `Web.Characters`). -/
+def ofACharacter (name : Name) (what : Nat → Value M) : Value M → Op M (State M)
+  | .math (.int (.ofNat c)) => fun _ σ s => .value (what c) σ s
+  | _ => wrong name n%"not a code point"
+
+/-- `TheCaseMappingOf ( codePoints, index, form, language )`: what the code point at a place of a text becomes in another case (CSS Text 4, §2.1.1). -/
+def theCaseMappingOf (codePoints : Ref) (index : Nat) (form : Name) (language : M.Str) : Op M (State M) := fun step σ s =>
+  let to : Unicode.LetterCase := if Nat.beq form n%"upper" then .upper else if Nat.beq form n%"lower" then .lower else .title
+  let text := (M.elems σ codePoints).map fun | .math (.int (.ofNat c)) => c | _ => 0
+  Op.list ((Characters.mapped text index to (M.strUnits language)).map fun c => .math (.int (.ofNat c))) step σ s
+
 /-- `PublicSuffixByTheList ( host )`: “the public suffix determined by running the Public Suffix List algorithm with _host_ as domain” (URL §3.2, `Web.Suffixes`). -/
 def publicSuffixByTheList (host : M.Str) : Op M (State M) := fun _ σ s => .value (.str (M.strOfUnits (Suffixes.publicSuffix (M.strUnits host)))) σ s
 
@@ -669,7 +681,12 @@ def oneArg (a : Value M) : List (Name × Op M (State M)) :=
    (n%"RegistrableDomainByTheList", match a with | .str host => registrableDomainByTheList host | _ => wrong n%"RegistrableDomainByTheList" n%"not a String"),
    (n%"TheBidirectionalCharacterType", match a with
       | .math (.int (.ofNat c)) => theBidirectionalCharacterType c
-      | _ => wrong n%"TheBidirectionalCharacterType" n%"not a code point")]
+      | _ => wrong n%"TheBidirectionalCharacterType" n%"not a code point"),
+   (n%"TheGeneralCategoryOfACharacter", ofACharacter n%"TheGeneralCategoryOfACharacter" (.enum ∘ Characters.categoryOf) a),
+   (n%"TheScriptOfACharacter", ofACharacter n%"TheScriptOfACharacter" (.enum ∘ Characters.scriptOf) a),
+   (n%"TheEastAsianWidthOfACharacter", ofACharacter n%"TheEastAsianWidthOfACharacter" (.enum ∘ Characters.widthOf) a),
+   (n%"IsADefaultIgnorableCharacter", ofACharacter n%"IsADefaultIgnorableCharacter" (.bool ∘ Characters.isIgnorable) a),
+   (n%"TheFullWidthFormOf", ofACharacter n%"TheFullWidthFormOf" (fun c => .math (.int (.ofNat (Characters.fullWidth c)))) a)]
 
 /-- The operations of a page, by their names and arguments. -/
 def own (alg : AlgId) (args : List (Value M)) : Option (Op M (State M)) :=
@@ -683,6 +700,7 @@ def own (alg : AlgId) (args : List (Value M)) : Option (Op M (State M)) :=
   | [.enum source, a] => named alg [(n%"AppendToTaskQueue", appendToTaskQueue source a), (n%"InParallel", inParallel source a)]
   | [.str destination, .str initiator, method, .str url] =>
     named alg [(n%"LogARequest", logARequest destination initiator method url)]
+  | [.list codePoints, .math (.int (.ofNat index)), .enum form, .str language] => named alg [(n%"TheCaseMappingOf", theCaseMappingOf codePoints index form language)]
   | [.obj _, .math _] => named alg [(n%"WaitUntilItHasBeenActiveFor", waited n%"WaitUntilItHasBeenActiveFor")]
   | [.obj source, .obj target] => named alg [(n%"MoveTheTasksOfAPort", moveTheTasksOfAPort source target)]
   | [.obj port, .record task, .bool enabled, .bool shipped] => named alg [(n%"AddToThePortMessageQueue", addToThePortMessageQueue { port, enabled, shipped } (.record task))]

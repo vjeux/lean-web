@@ -4,7 +4,9 @@ import Web.Gen.Css2.R20110607.Clauses.Anonymous
 import Web.Gen.Css2.R20110607.Clauses.Computed
 import Web.Gen.Css2.R20110607.Clauses.Floats
 import Web.Gen.Css2.R20110607.Clauses.Flow
+import Web.Gen.Css2.R20110607.Clauses.Fragments
 import Web.Gen.Css2.R20110607.Clauses.Layout
+import Web.Gen.Css2.R20110607.Clauses.Lines
 import Web.Gen.Css2.R20110607.Clauses.Places
 import Web.Gen.Css2.R20110607.Clauses.Stops
 import Web.Gen.Css2.R20110607.Clauses.Tables
@@ -19,101 +21,152 @@ open Ecma Ecma.Notation
 
 /-- The algorithms, by id. -/
 def algs : NameMap Alg :=
-  .node n%"WithAnonymousBlocks" «WithAnonymousBlocks»
-    (.node n%"IsJustTheKeyword" «IsJustTheKeyword»
-      (.node n%"NoLessThanZero" «NoLessThanZero»
+  .node n%"TheBoxesOnThePageOf" «TheBoxesOnThePageOf»
+    (.node n%"TheSidesToClear" «TheSidesToClear»
+      (.node n%"AreEqualInCSS" «AreEqualInCSS»
         (.node n%"IsZeroInCSS" «IsZeroInCSS»
-          (.node n%"IsFloating" «IsFloating»
-            (.node n%"GiveABoxTo" «GiveABoxTo» (.node n%"NoMargins" «NoMargins» .leaf .leaf) .leaf)
-            (.node n%"AsABinary32" «AsABinary32» (.node n%"IsInTheWay" «IsInTheWay» .leaf .leaf)
-              .leaf))
-          (.node n%"TheLayoutOf" «TheLayoutOf»
-            (.node n%"ReachesInto" «ReachesInto» (.node n%"PlaceAFloat" «PlaceAFloat» .leaf .leaf)
-              .leaf)
-            (.node n%"AreEqualInCSS" «AreEqualInCSS»
-              (.node n%"HasClearance" «HasClearance» .leaf .leaf) .leaf)))
-        (.node n%"TheFloatsNextTo" «TheFloatsNextTo»
-          (.node n%"InUnitsOfLayout" «InUnitsOfLayout»
-            (.node n%"TakeTheEdgesOf" «TakeTheEdgesOf»
-              (.node n%"StopAtAKeyword" «StopAtAKeyword» .leaf .leaf) .leaf)
-            (.node n%"TheFloatsBeside" «TheFloatsBeside»
-              (.node n%"PlaceTheBoxesIn" «PlaceTheBoxesIn» .leaf .leaf) .leaf))
-          (.node n%"WithTheFloatsIn" «WithTheFloatsIn»
-            (.node n%"TheSidesToClear" «TheSidesToClear»
-              (.node n%"TheSideOfAFloat" «TheSideOfAFloat» .leaf .leaf) .leaf)
-            (.node n%"CollapsesThrough" «CollapsesThrough» .leaf .leaf))))
-      (.node n%"IsAtTheInnerSideOf" «IsAtTheInnerSideOf»
-        (.node n%"WithAnotherMargin" «WithAnotherMargin»
-          (.node n%"IsInTheNormalFlow" «IsInTheNormalFlow»
-            (.node n%"TheUsedHeightFor" «TheUsedHeightFor»
-              (.node n%"TheComputedFloat" «TheComputedFloat» .leaf .leaf) .leaf)
+          (.node n%"AGoodPlace" «AGoodPlace»
+            (.node n%"NoMargins" «NoMargins»
+              (.node n%"MoveABox" «MoveABox» (.node n%"ALineBox" «ALineBox» .leaf .leaf) .leaf)
+              (.node n%"TheLineAt" «TheLineAt» .leaf .leaf))
+            (.node n%"IsInTheWay" «IsInTheWay»
+              (.node n%"IsFloating" «IsFloating» (.node n%"GiveABoxTo" «GiveABoxTo» .leaf .leaf)
+                .leaf) (.node n%"AsABinary32" «AsABinary32» .leaf .leaf)))
+          (.node n%"DoesNotFitIn" «DoesNotFitIn»
+            (.node n%"ReachesInto" «ReachesInto»
+              (.node n%"PlaceAFloat" «PlaceAFloat» (.node n%"MakesNoLine" «MakesNoLine» .leaf .leaf)
+                .leaf) (.node n%"TheLayoutOf" «TheLayoutOf» .leaf .leaf))
+            (.node n%"ALineFragment" «ALineFragment»
+              (.node n%"HasClearance" «HasClearance» .leaf .leaf)
+              (.node n%"AddTheBoxesOf" «AddTheBoxesOf» .leaf .leaf))))
+        (.node n%"TakeTheEdgesOf" «TakeTheEdgesOf»
+          (.node n%"IsAPhantomLine" «IsAPhantomLine»
+            (.node n%"AddToAFragment" «AddToAFragment»
+              (.node n%"AddTheFloatsIn" «AddTheFloatsIn»
+                (.node n%"TakeTheSideOf" «TakeTheSideOf» .leaf .leaf) .leaf)
+              (.node n%"HasNothingInIt" «HasNothingInIt» .leaf .leaf))
+            (.node n%"PlaceAFragment" «PlaceAFragment»
+              (.node n%"NoLessThanZero" «NoLessThanZero» .leaf .leaf)
+              (.node n%"StopAtAKeyword" «StopAtAKeyword» .leaf .leaf)))
+          (.node n%"PlaceTheBoxesIn" «PlaceTheBoxesIn»
+            (.node n%"ABoxOfAFragment" «ABoxOfAFragment»
+              (.node n%"WithAnotherEnd" «WithAnotherEnd»
+                (.node n%"TheBoxesInside" «TheBoxesInside» .leaf .leaf) .leaf)
+              (.node n%"InUnitsOfLayout" «InUnitsOfLayout» .leaf .leaf))
+            (.node n%"TheFloatsNextTo" «TheFloatsNextTo»
+              (.node n%"TheFloatsBeside" «TheFloatsBeside» .leaf .leaf)
+              (.node n%"TheSideOfAFloat" «TheSideOfAFloat» .leaf .leaf)))))
+      (.node n%"WithAnotherMargin" «WithAnotherMargin»
+        (.node n%"TheUsedHeightFor" «TheUsedHeightFor»
+          (.node n%"IsJustTheKeyword" «IsJustTheKeyword»
+            (.node n%"CollapsesThrough" «CollapsesThrough»
+              (.node n%"AddUpTheWidthsIn" «AddUpTheWidthsIn»
+                (.node n%"WithTheFloatsIn" «WithTheFloatsIn» .leaf .leaf) .leaf)
+              (.node n%"HasInlineContent" «HasInlineContent» .leaf .leaf))
+            (.node n%"TheComputedFloat" «TheComputedFloat»
+              (.node n%"LayOutTheLinesOf" «LayOutTheLinesOf» .leaf .leaf)
+              (.node n%"TheIndentOfALine" «TheIndentOfALine» .leaf .leaf)))
+          (.node n%"MoveByTheOffsetOf" «MoveByTheOffsetOf»
+            (.node n%"IsTheInitialValue" «IsTheInitialValue»
+              (.node n%"IsInTheNormalFlow" «IsInTheNormalFlow»
+                (.node n%"WithTheItemsUpTo" «WithTheItemsUpTo» .leaf .leaf) .leaf)
+              (.node n%"LayOutTheNextLine" «LayOutTheNextLine» .leaf .leaf))
             (.node n%"ThePlaceAtItsSide" «ThePlaceAtItsSide»
-              (.node n%"IsTheInitialValue" «IsTheInitialValue» .leaf .leaf) .leaf))
-          (.node n%"GiveABlockItsWidth" «GiveABlockItsWidth»
-            (.node n%"APartOfAnInlineBox" «APartOfAnInlineBox»
-              (.node n%"WithinTheLimitsOf" «WithinTheLimitsOf» .leaf .leaf) .leaf)
-            (.node n%"InTheRangeOfLayout" «InTheRangeOfLayout»
-              (.node n%"HasSizeContainment" «HasSizeContainment» .leaf .leaf) .leaf)))
-        (.node n%"LayOutTheChildrenOf" «LayOutTheChildrenOf»
-          (.node n%"TheDirectionOfABox" «TheDirectionOfABox»
-            (.node n%"TheBottomToClearOf" «TheBottomToClearOf»
-              (.node n%"PlaceABoxOnThePage" «PlaceABoxOnThePage» .leaf .leaf) .leaf)
+              (.node n%"TheOutermostBoxOf" «TheOutermostBoxOf» .leaf .leaf)
+              (.node n%"UpToAUnitOfLayout" «UpToAUnitOfLayout» .leaf .leaf))))
+        (.node n%"TheBottomToClearOf" «TheBottomToClearOf»
+          (.node n%"HasSizeContainment" «HasSizeContainment»
+            (.node n%"AddTheFloatsInside" «AddTheFloatsInside»
+              (.node n%"APartOfAnInlineBox" «APartOfAnInlineBox»
+                (.node n%"WithinTheLimitsOf" «WithinTheLimitsOf» .leaf .leaf) .leaf)
+              (.node n%"GiveABlockItsWidth" «GiveABlockItsWidth» .leaf .leaf))
+            (.node n%"IsAtTheInnerSideOf" «IsAtTheInnerSideOf»
+              (.node n%"InTheRangeOfLayout" «InTheRangeOfLayout» .leaf .leaf)
+              (.node n%"PlaceABoxOnThePage" «PlaceABoxOnThePage» .leaf .leaf)))
+          (.node n%"LayOutTheChildrenOf" «LayOutTheChildrenOf»
             (.node n%"AddAnAnonymousBlock" «AddAnAnonymousBlock»
-              (.node n%"TheNextBottomBelow" «TheNextBottomBelow» .leaf .leaf) .leaf))
-          (.node n%"TheIntrinsicWidthOf" «TheIntrinsicWidthOf»
-            (.node n%"TheBoxesOnThePageOf" «TheBoxesOnThePageOf»
-              (.node n%"LayOutTheContentsOf" «LayOutTheContentsOf» .leaf .leaf) .leaf)
-            (.node n%"ThePreferredWidthOf" «ThePreferredWidthOf» .leaf .leaf)))))
+              (.node n%"TheNextBottomBelow" «TheNextBottomBelow»
+                (.node n%"TheDirectionOfABox" «TheDirectionOfABox» .leaf .leaf) .leaf)
+              (.node n%"BuildTheFragmentsOf" «BuildTheFragmentsOf» .leaf .leaf))
+            (.node n%"TakeAFloatInTheLine" «TakeAFloatInTheLine»
+              (.node n%"LayOutTheContentsOf" «LayOutTheContentsOf» .leaf .leaf)
+              (.node n%"TheAlignmentOfALine" «TheAlignmentOfALine» .leaf .leaf))))))
     (.node n%"TheLeftContentEdgeWithin" «TheLeftContentEdgeWithin»
-      (.node n%"StopAtWhatIsNotWritten" «StopAtWhatIsNotWritten»
-        (.node n%"HasAMarkerWithContent" «HasAMarkerWithContent»
-          (.node n%"TheMarginsAtTheTopOf" «TheMarginsAtTheTopOf»
-            (.node n%"TheEdgesAtTheSidesOf" «TheEdgesAtTheSidesOf»
-              (.node n%"TheAvailableWidthFor" «TheAvailableWidthFor» .leaf .leaf) .leaf)
-            (.node n%"BelowTheFloatsToClear" «BelowTheFloatsToClear»
-              (.node n%"TheTopWithTheMargins" «TheTopWithTheMargins» .leaf .leaf) .leaf))
-          (.node n%"TheShrinkToFitWidthOf" «TheShrinkToFitWidthOf»
-            (.node n%"TheEdgesAboveAndBelow" «TheEdgesAboveAndBelow»
-              (.node n%"LayOutABlockInTheFlow" «LayOutABlockInTheFlow» .leaf .leaf) .leaf)
-            (.node n%"LayOutTheWidthOfABlock" «LayOutTheWidthOfABlock»
-              (.node n%"IsAbsolutelyPositioned" «IsAbsolutelyPositioned» .leaf .leaf) .leaf)))
-        (.node n%"HasSufficientSpaceBeside" «HasSufficientSpaceBeside»
-          (.node n%"TheHeightThatIsAskedFor" «TheHeightThatIsAskedFor»
-            (.node n%"IsCollapsibleWhiteSpace" «IsCollapsibleWhiteSpace»
-              (.node n%"TheWidthThatIsAskedFor" «TheWidthThatIsAskedFor» .leaf .leaf) .leaf)
-            (.node n%"TheLengthInPixelsWithin" «TheLengthInPixelsWithin»
-              (.node n%"TheHeightThatIsKnownFor" «TheHeightThatIsKnownFor» .leaf .leaf) .leaf))
-          (.node n%"TheHighestPlaceForAFloat" «TheHighestPlaceForAFloat»
-            (.node n%"StopAtWhatTheLayoutLacks" «StopAtWhatTheLayoutLacks»
-              (.node n%"PlaceABoxBesideTheFloats" «PlaceABoxBesideTheFloats» .leaf .leaf) .leaf)
-            (.node n%"TheInlineBoxBrokenAround" «TheInlineBoxBrokenAround» .leaf .leaf))))
-      (.node n%"TheWidthThatABoxContributes" «TheWidthThatABoxContributes»
-        (.node n%"IsAPropertyWithoutAnAnswer" «IsAPropertyWithoutAnAnswer»
-          (.node n%"StopAtAValueThatIsNotRead" «StopAtAValueThatIsNotRead»
-            (.node n%"HasNoWidthInABlockWithout" «HasNoWidthInABlockWithout»
-              (.node n%"TheWidthOfTheBorderBoxOf" «TheWidthOfTheBorderBoxOf» .leaf .leaf) .leaf)
-            (.node n%"TheWidthOfMarginsTogether" «TheWidthOfMarginsTogether»
-              (.node n%"TheHeightOfTheBorderBoxOf" «TheHeightOfTheBorderBoxOf» .leaf .leaf) .leaf))
-          (.node n%"WithoutBlocksInInlineBoxes" «WithoutBlocksInInlineBoxes»
-            (.node n%"ThePreferredMinimumWidthOf" «ThePreferredMinimumWidthOf»
-              (.node n%"IsMadeAnIndependentContext" «IsMadeAnIndependentContext» .leaf .leaf) .leaf)
-            (.node n%"TheSideOfAFlowRelativeValue" «TheSideOfAFlowRelativeValue»
-              (.node n%"HasLayoutOrPaintContainment" «HasLayoutOrPaintContainment» .leaf .leaf)
-              .leaf)))
-        (.node n%"TheSizeWithoutACyclicPercentage" «TheSizeWithoutACyclicPercentage»
-          (.node n%"TheMarginsThatMakeUpTheWidth" «TheMarginsThatMakeUpTheWidth»
-            (.node n%"LayOutABoxThatFitsItsContent" «LayOutABoxThatFitsItsContent»
-              (.node n%"IsSeparatedFromItsFirstChild" «IsSeparatedFromItsFirstChild» .leaf .leaf)
-              .leaf)
+      (.node n%"LayOutTheWidthOfABlock" «LayOutTheWidthOfABlock»
+        (.node n%"TheMarginsAtTheTopOf" «TheMarginsAtTheTopOf»
+          (.node n%"CanAlwaysBreakBehind" «CanAlwaysBreakBehind»
+            (.node n%"WithAnonymousBlocks" «WithAnonymousBlocks»
+              (.node n%"ThePreferredWidthOf" «ThePreferredWidthOf»
+                (.node n%"TheIntrinsicWidthOf" «TheIntrinsicWidthOf» .leaf .leaf) .leaf)
+              (.node n%"WithEmergencyBreaks" «WithEmergencyBreaks» .leaf .leaf))
+            (.node n%"TheBoxesInTheLinesOf" «TheBoxesInTheLinesOf»
+              (.node n%"TheAvailableWidthFor" «TheAvailableWidthFor» .leaf .leaf)
+              (.node n%"TheEdgesAtTheSidesOf" «TheEdgesAtTheSidesOf» .leaf .leaf)))
+          (.node n%"LayOutABlockInTheFlow" «LayOutABlockInTheFlow»
+            (.node n%"CanBreakInAnEmergency" «CanBreakInAnEmergency»
+              (.node n%"BelowTheFloatsToClear" «BelowTheFloatsToClear»
+                (.node n%"TheTopWithTheMargins" «TheTopWithTheMargins» .leaf .leaf) .leaf)
+              (.node n%"HasAMarkerWithContent" «HasAMarkerWithContent» .leaf .leaf))
+            (.node n%"TheShrinkToFitWidthOf" «TheShrinkToFitWidthOf»
+              (.node n%"TheEdgesAboveAndBelow" «TheEdgesAboveAndBelow» .leaf .leaf)
+              (.node n%"IsAbsolutelyPositioned" «IsAbsolutelyPositioned» .leaf .leaf))))
+        (.node n%"TheHeightThatIsKnownFor" «TheHeightThatIsKnownFor»
+          (.node n%"HasOnlyWhatIsPassedOver" «HasOnlyWhatIsPassedOver»
+            (.node n%"StopAtWhatIsNotWritten" «StopAtWhatIsNotWritten»
+              (.node n%"PlaceWhatIsOutOfFlowIn" «PlaceWhatIsOutOfFlowIn»
+                (.node n%"LayOutWhatIsPositioned" «LayOutWhatIsPositioned» .leaf .leaf) .leaf)
+              (.node n%"TheWidthThatIsAskedFor" «TheWidthThatIsAskedFor» .leaf .leaf))
+            (.node n%"NoteWhatIsBehindContent" «NoteWhatIsBehindContent»
+              (.node n%"IsCollapsibleWhiteSpace" «IsCollapsibleWhiteSpace» .leaf .leaf)
+              (.node n%"TheHeightThatIsAskedFor" «TheHeightThatIsAskedFor» .leaf .leaf)))
+          (.node n%"StopAtWhatTheLayoutLacks" «StopAtWhatTheLayoutLacks»
+            (.node n%"HasSufficientSpaceBeside" «HasSufficientSpaceBeside»
+              (.node n%"TheWidthThatHangsBefore" «TheWidthThatHangsBefore»
+                (.node n%"TheLengthInPixelsWithin" «TheLengthInPixelsWithin» .leaf .leaf) .leaf)
+              (.node n%"PlaceABoxBesideTheFloats" «PlaceABoxBesideTheFloats» .leaf .leaf))
+            (.node n%"TheHighestPlaceForAFloat" «TheHighestPlaceForAFloat»
+              (.node n%"TheEdgesBetweenTheFloats" «TheEdgesBetweenTheFloats» .leaf .leaf)
+              (.node n%"TheInlineBoxBrokenAround" «TheInlineBoxBrokenAround» .leaf .leaf)))))
+      (.node n%"TheSideOfAFlowRelativeValue" «TheSideOfAFlowRelativeValue»
+        (.node n%"TheWidthOfMarginsTogether" «TheWidthOfMarginsTogether»
+          (.node n%"IsTheFirstFormattedLineOf" «IsTheFirstFormattedLineOf»
+            (.node n%"WithoutWhatHangsAtTheEnd" «WithoutWhatHangsAtTheEnd»
+              (.node n%"WithoutTheSpacesAtTheEnd" «WithoutTheSpacesAtTheEnd»
+                (.node n%"TheWidthOfTheBorderBoxOf" «TheWidthOfTheBorderBoxOf» .leaf .leaf) .leaf)
+              (.node n%"HasNoWidthInABlockWithout" «HasNoWidthInABlockWithout» .leaf .leaf))
+            (.node n%"StopAtAValueThatIsNotRead" «StopAtAValueThatIsNotRead»
+              (.node n%"PutTheLineBesideTheFloats" «PutTheLineBesideTheFloats» .leaf .leaf)
+              (.node n%"TheHeightOfTheBorderBoxOf" «TheHeightOfTheBorderBoxOf» .leaf .leaf)))
+          (.node n%"IsMadeAnIndependentContext" «IsMadeAnIndependentContext»
+            (.node n%"BehindTheEndsOfInlineBoxes" «BehindTheEndsOfInlineBoxes»
+              (.node n%"TheWidthUpToTheFirstBreak" «TheWidthUpToTheFirstBreak»
+                (.node n%"TheWidthOfWhatIsRemovedIn" «TheWidthOfWhatIsRemovedIn» .leaf .leaf) .leaf)
+              (.node n%"IsAPropertyWithoutAnAnswer" «IsAPropertyWithoutAnAnswer» .leaf .leaf))
+            (.node n%"WithoutBlocksInInlineBoxes" «WithoutBlocksInInlineBoxes»
+              (.node n%"ThePreferredMinimumWidthOf" «ThePreferredMinimumWidthOf» .leaf .leaf)
+              (.node n%"HasLayoutOrPaintContainment" «HasLayoutOrPaintContainment» .leaf .leaf))))
+        (.node n%"PlaceTheFragmentsAlongTheLine" «PlaceTheFragmentsAlongTheLine»
+          (.node n%"PlaceTheFloatsAtTheBeginning" «PlaceTheFloatsAtTheBeginning»
+            (.node n%"IsSeparatedFromItsFirstChild" «IsSeparatedFromItsFirstChild»
+              (.node n%"AsABoxOfTheInlineBoxesAround" «AsABoxOfTheInlineBoxesAround»
+                (.node n%"TheWidthThatABoxContributes" «TheWidthThatABoxContributes» .leaf .leaf)
+                .leaf)
+              (.node n%"LayOutABoxThatFitsItsContent" «LayOutABoxThatFitsItsContent» .leaf .leaf))
+            (.node n%"TheMarginsThatMakeUpTheWidth" «TheMarginsThatMakeUpTheWidth»
+              (.node n%"TheIndentForAnIntrinsicWidth" «TheIndentForAnIntrinsicWidth» .leaf .leaf)
+              (.node n%"LayOutABlockFormattingContext" «LayOutABlockFormattingContext» .leaf .leaf)))
+          (.node n%"StopAtWhatHTMLRendersInItsOwnWay" «StopAtWhatHTMLRendersInItsOwnWay»
             (.node n%"TheHeightOfTheContainingBlockOf" «TheHeightOfTheContainingBlockOf»
-              (.node n%"LayOutABlockFormattingContext" «LayOutABlockFormattingContext» .leaf .leaf)
-              .leaf))
-          (.node n%"TheBlocksWithTheInlineBoxesBetween" «TheBlocksWithTheInlineBoxesBetween»
-            (.node n%"EstablishesABlockFormattingContext" «EstablishesABlockFormattingContext»
-              (.node n%"StopAtWhatHTMLRendersInItsOwnWay" «StopAtWhatHTMLRendersInItsOwnWay» .leaf
-                .leaf) .leaf)
-            (.node n%"LayOutAnIndependentFormattingContext" «LayOutAnIndependentFormattingContext»
-              .leaf .leaf)))))
+              (.node n%"MakeTheLineFitBesideLowerFloats" «MakeTheLineFitBesideLowerFloats»
+                (.node n%"TheIntrinsicWidthOfTheLinesOf" «TheIntrinsicWidthOfTheLinesOf» .leaf .leaf)
+                .leaf)
+              (.node n%"TheSizeWithoutACyclicPercentage" «TheSizeWithoutACyclicPercentage» .leaf
+                .leaf))
+            (.node n%"TheBlocksWithTheInlineBoxesBetween" «TheBlocksWithTheInlineBoxesBetween»
+              (.node n%"EstablishesABlockFormattingContext" «EstablishesABlockFormattingContext»
+                .leaf .leaf)
+              (.node n%"LayOutAnIndependentFormattingContext" «LayOutAnIndependentFormattingContext»
+                .leaf .leaf))))))
 
 /-- The syntax-directed operations, by name. -/
 def sdos : NameMap Sdo :=

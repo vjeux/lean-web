@@ -2,18 +2,18 @@
 #
 # A Record `block formatting context` has the [[box]] that establishes it and the [[floats]] that are placed in it. The places of all boxes in it are counted from the content edge of that box. A Record `block flow` says how far
 # the boxes in one containing block are: [[top]] is the top of its content, [[y]] is where the last one ends, [[margins]] are those that adjoin there, [[is at the top]] is true as long as they adjoin the top margin of the containing block, which has them already,
-# and [[has clearance]] says that a box with clearance is among those that have collapsed there.
+# and [[has clearance]] says that a box with clearance is among those that have collapsed there. [[behind a block]] says that the last thing that has been laid out there is a block.
 #
 # Margins that adjoin are a Record `margins together`: the largest positive one and the most negative one.
 
 prose 8.3.1: When two or more margins collapse, the resulting margin width is the maximum of the collapsing margins' widths. In the case of negative margins, the maximum of the absolute values of the negative adjoining margins is deducted from the maximum of the positive adjoining margins. If there are no positive margins, the maximum of the absolute values of the adjoining margins is deducted from zero.
 
-  operation TheWidthOfMarginsTogether(margins)
+  operation TheWidthOfMarginsTogether(margins) -- [8.3.1/prose-1]
     return margins.[[positive]] + margins.[[negative]]
 
 helper 8.3.1: Bookkeeping for “the maximum of the collapsing margins' widths” and “the maximum of the absolute values of the negative adjoining margins”: some margins that adjoin, with one more
 
-  operation WithAnotherMargin(margins, margin)
+  operation WithAnotherMargin(margins, margin) -- [8.3.1/prose-14]
     let out = #copy(margins)
     if margin > out.[[positive]] then set out.[[positive]] = margin
     if margin < out.[[negative]] then set out.[[negative]] = margin
@@ -27,12 +27,34 @@ helper 8.3.1: Bookkeeping for margins that adjoin: none yet
 prose 9.4.1: In a block formatting context, boxes are laid out one after the other, vertically, beginning at the top of a containing block. The vertical distance between two sibling boxes is determined by the 'margin' properties. Vertical margins between adjacent block-level boxes in a block formatting context collapse.
 
   operation LayOutTheChildrenOf(box, x, flow, context)
+    if HasInlineContent(box) is true then return LayOutTheLinesOf(box, x, flow, context) -- [9.4/requirement-1]
     for each child in box.[[children]]
-      if IsAbsolutelyPositioned(child) is true then perform LayOutAnAbsolutelyPositionedBox(child, box, x, TheTopWithTheMargins(flow), context)
+      if IsAbsolutelyPositioned(child) is true then perform NoteTheStaticPositionOf(child, box, TheStaticEdgeOf(box, x), TheTopWithTheMargins(flow))
       else if IsFloating(child) is true then perform PlaceAFloat(child, box, x, flow.[[top]], TheTopWithTheMargins(flow), context)
-      else if child.[[level]] is ~block~ then perform LayOutABlockInTheFlow(child, box, x, flow, context)
-      else if IsCollapsibleWhiteSpace(child) is false then return LayOutTheLinesOf(box, x, flow, context)
+      else if child.[[level]] is ~block~ then perform LayOutABlockInTheFlow(child, box, x, flow, context) -- [10.6.3/requirement-1, 10.6.7/requirement-1]
     return ~unused~
+
+helper 9.4.2: whether a block container has anything for lines: “An inline formatting context is established by a block container box that contains no block-level boxes”, and “White space content that would subsequently be collapsed away … does not generate any anonymous inline boxes” (9.2.2.1)
+
+  operation HasInlineContent(box)
+    for each child in box.[[children]]
+      if child.[[level]] is ~inline~ and IsInTheNormalFlow(child) is true and IsCollapsibleWhiteSpace(child) is false then return true
+    return false
+
+helper 9.4.2: whether nothing of an inline-level box makes a line box that is there: “no text, no preserved white space, no inline elements with non-zero margins, padding, or borders, and no other in-flow content”. Margins collapse through a block with such lines alone (8.3.1, “no line boxes”)
+
+  operation MakesNoLine(box)
+    if box.[[kind]] is ~text~ then return IsCollapsibleWhiteSpace(box)
+    if IsInTheNormalFlow(box) is false then return true
+    if box.[[kind]] is not ~inline box~ then return false
+    let properties = « »
+    if box.[[is first part]] is true then set properties = « "margin-left", "border-left-width", "padding-left" »
+    if box.[[is last part]] is true then set properties = #listConcat(properties, « "margin-right", "border-right-width", "padding-right" »)
+    for each property in properties
+      if IsZeroInCSS(TheComputedValueOf(box.[[style]], property)) is false then return false
+    for each child in box.[[children]]
+      if MakesNoLine(child) is false then return false
+    return true
 
 prose 8.3.1: Otherwise, either the element's parent is not taking part in the margin collapsing, or only the parent's bottom margin is involved. The position of the element's top border edge is the same as it would have been if the element had a non-zero bottom border.
 
@@ -48,9 +70,10 @@ prose 8.3.1: top margin of a box and top margin of its first in-flow child
     if IsSeparatedFromItsFirstChild(box) is true then return margins
     for each child in box.[[children]]
       if IsFloating(child) is true then #append(pending float { [[box]]: child, [[containing]]: box, [[x]]: x }, pending)
-      else if IsAbsolutelyPositioned(child) is false then
+      else if IsAbsolutelyPositioned(child) is false then -- [8.3.1/prose-7]
         if child.[[level]] is ~inline~ then
-          if IsCollapsibleWhiteSpace(child) is false then return margins
+          if MakesNoLine(child) is false then return margins
+          perform AddTheFloatsIn(child, box, x, pending)
         else
           perform LayOutTheWidthOfABlock(child, box)
           let earlier = #listConcat(pending, « »)
@@ -62,9 +85,18 @@ prose 8.3.1: top margin of a box and top margin of its first in-flow child
           set margins = WithAnotherMargin(margins, child.[[margins]][2])
     return margins
 
+helper 8.3.1: Bookkeeping for the floats among margins that adjoin: those in an inline box that makes no line
+
+  operation AddTheFloatsIn(inline, box, x, pending)
+    if inline.[[kind]] is not ~inline box~ then return ~unused~
+    for each child in inline.[[children]]
+      if IsFloating(child) is true then #append(pending float { [[box]]: child, [[containing]]: box, [[x]]: x }, pending)
+      else if IsInTheNormalFlow(child) is true then perform AddTheFloatsIn(child, box, x, pending)
+    return ~unused~
+
 helper 8.1: Bookkeeping for the edges of a box: how far its content edge is from the left content edge of its containing block
 
-  operation TheLeftContentEdgeWithin(box)
+  operation TheLeftContentEdgeWithin(box) -- [8.3.1/prose-5]
     return box.[[margins]][3] + box.[[borders]][3] + box.[[paddings]][3]
 
 prose 8.3.1: no line boxes, no clearance, no padding and no border separate them
@@ -75,7 +107,7 @@ prose 8.3.1: no line boxes, no clearance, no padding and no border separate them
 
 prose 8.3.1: top and bottom margins of a box that does not establish a new block formatting context and that has zero computed 'min-height', zero or 'auto' computed 'height', and no in-flow children
 
-  operation CollapsesThrough(box)
+  operation CollapsesThrough(box) -- [collapsed-through]
     if IsSeparatedFromItsFirstChild(box) is true or box.[[borders]][2] > 0 or box.[[paddings]][2] > 0 then return false
     if box.[[node]] is not null then
       if TheHeightThatIsAskedFor(box, "height") is not ~auto~ and IsZeroInCSS(TheComputedValueOf(box.[[node]], "height")) is false then return false
@@ -84,7 +116,7 @@ prose 8.3.1: top and bottom margins of a box that does not establish a new block
     for each child in box.[[children]]
       if IsInTheNormalFlow(child) is true then
         if child.[[level]] is ~inline~ then
-          if IsCollapsibleWhiteSpace(child) is false then return false
+          if MakesNoLine(child) is false then return false
         else if child.[[has clearance]] is true or CollapsesThrough(child) is false then return false
     return true
 
@@ -98,7 +130,7 @@ helper 8.3.1: “zero computed 'min-height', zero or 'auto' computed 'height'”
 prose 9.5.2: If this hypothetical position of the element's top border edge is not past the relevant floats, then clearance is introduced, and margins collapse according to the rules in 8.3.1.
 
   operation HasClearance(box, containing, x, y, pending, context)
-    if TheSidesToClear(box) is ~none~ and EstablishesABlockFormattingContext(box) is false then return false
+    if TheSidesToClear(box) is ~none~ and EstablishesABlockFormattingContext(box) is false then return false -- [9.5.2/prose-10]
     let trial = block formatting context { [[box]]: context.[[box]], [[floats]]: #listConcat(context.[[floats]], « ») }
     for each one in pending do perform PlaceAFloat(one.[[box]], one.[[containing]], one.[[x]], y, y, trial)
     if BelowTheFloatsToClear(box, y, trial) > y then return true
@@ -111,7 +143,7 @@ prose 9.5.2: 'clear'
   operation TheSidesToClear(box)
     if box.[[node]] is null then return ~none~
     let value = TheComputedValueOf(box.[[node]], "clear")
-    if value is one of (~inline-start~, ~inline-end~) then return TheSideOfAFlowRelativeValue(value, TheDirectionOfABox(box.[[parent]]))
+    if value is one of (~inline-start~, ~inline-end~) then return TheSideOfAFlowRelativeValue(value, TheDirectionOfABox(TheBlockContainerAround(box)))
     return value
 
 prose 9.5.2: Alternatively, clearance is set exactly to the amount necessary to place the border edge of the block even with the bottom outer edge of the lowest float that is to be cleared.
@@ -119,9 +151,9 @@ prose 9.5.2: Alternatively, clearance is set exactly to the amount necessary to 
   operation BelowTheFloatsToClear(box, y, context)
     note "The height _y_, or the lowest “bottom outer edge” of the floats that are to be cleared where that is below it."
     let sides = TheSidesToClear(box)
-    let out = y
-    for each float in context.[[floats]]
-      if sides is ~both~ or sides is float.[[side]] then set out = #max(out, TheBottomToClearOf(float, box))
+    let out = y -- [9.5.2/prose-16]
+    for each float in context.[[floats]] -- [9.5.2/requirement-1]
+      if sides is ~both~ or sides is float.[[side]] then set out = #max(out, TheBottomToClearOf(float, box)) -- [9.5.2/prose-4, prose-6, prose-8, prose-15]
     return out
 
 helper 9.5.2: “the bottom outer edge” of a float. Against the text, and as all three browsers have it, one counts as if it ended no higher than the top of its containing block, when the box that clears it stands in the same one (DIFFERENCES.md)
@@ -137,11 +169,11 @@ prose 9.4.1: In a block formatting context, each box's left outer edge touches t
     let inside = x + TheLeftContentEdgeWithin(box)
     let top = flow.[[y]]
     let margins = flow.[[margins]]
-    if flow.[[is at the top]] is false then
+    if flow.[[is at the top]] is false then -- [8.3.1/prose-16]
       set margins = TheMarginsAtTheTopOf(box, inside, flow.[[margins]], flow.[[y]], « », context)
       set top = InTheRangeOfLayout(flow.[[y]] + TheWidthOfMarginsTogether(margins))
       set box.[[has clearance]] = HasClearance(box, containing, x, top, « », context)
-    if box.[[has clearance]] is true then
+    if box.[[has clearance]] is true then -- [9.5.2/prose-11]
       set top = BelowTheFloatsToClear(box, top, context)
       set margins = TheMarginsAtTheTopOf(box, inside, NoMargins(), top, « », context)
       if EstablishesABlockFormattingContext(box) is true then set top = PlaceABoxBesideTheFloats(box, containing, x, top, context)
@@ -151,13 +183,17 @@ prose 9.4.1: In a block formatting context, each box's left outer edge touches t
       set flow.[[has clearance]] = true
     else if EstablishesABlockFormattingContext(box) is true then perform PlaceABoxBesideTheFloats(box, containing, x, top, context)
     else set box.[[x]] = InTheRangeOfLayout(x + box.[[margins]][3])
+    note "“The position of the element's top border edge is the same as it would have been if the element had a non-zero bottom border” (8.3.1). Against that, and as all three browsers have it, one that stands in an inline box behind another block is below its bottom margin too (DIFFERENCES.md)."
+    if flow.[[behind a block]] is true and flow.[[is at the top]] is false and not #isEmpty(box.[[inline boxes around]]) and box.[[has clearance]] is false and CollapsesThrough(box) is true then
+      set top = InTheRangeOfLayout(flow.[[y]] + TheWidthOfMarginsTogether(WithAnotherMargin(margins, box.[[margins]][2])))
     set box.[[y]] = top
+    set flow.[[behind a block]] = true
     let below = LayOutTheContentsOf(box, context)
-    if CollapsesThrough(box) is true then
+    if CollapsesThrough(box) is true then -- [8.3.1/requirement-1]
       if flow.[[is at the top]] is false then set flow.[[margins]] = WithAnotherMargin(margins, box.[[margins]][2])
       return ~unused~
     set flow.[[y]] = InTheRangeOfLayout(box.[[y]] + TheHeightOfTheBorderBoxOf(box))
-    set flow.[[margins]] = WithAnotherMargin(below, box.[[margins]][2])
+    set flow.[[margins]] = WithAnotherMargin(below, box.[[margins]][2]) -- [8.3.1/prose-11]
     set flow.[[is at the top]] = false
     set flow.[[has clearance]] = false
     return ~unused~
@@ -182,17 +218,17 @@ prose 10.6.3: If 'margin-top', or 'margin-bottom' are 'auto', their used value i
     let top = box.[[y]] + box.[[borders]][0] + box.[[paddings]][0]
     let isAtTheTop = true
     if IsSeparatedFromItsFirstChild(box) is true then set isAtTheTop = false
-    let flow = block flow { [[y]]: top, [[top]]: top, [[margins]]: NoMargins(), [[is at the top]]: isAtTheTop, [[has clearance]]: false }
+    let flow = block flow { [[y]]: top, [[top]]: top, [[margins]]: NoMargins(), [[is at the top]]: isAtTheTop, [[has clearance]]: false, [[behind a block]]: false }
     perform LayOutTheChildrenOf(box, box.[[x]] + box.[[borders]][3] + box.[[paddings]][3], flow, context)
     note "“The change of used 'height' has no effect on margin collapsing” (10.7), and the margin of the last child goes on below a parent with the height `auto` (8.3.1). Against both, and as all three browsers have it, it doesn't where `min-height` or `max-height` gives the parent another height (DIFFERENCES.md)."
     let goOn = true
-    if box.[[borders]][2] > 0 or box.[[paddings]][2] > 0 or flow.[[has clearance]] is true or flow.[[is at the top]] is true then set goOn = false
+    if box.[[borders]][2] > 0 or box.[[paddings]][2] > 0 or flow.[[has clearance]] is true or flow.[[is at the top]] is true then set goOn = false -- [8.3.1/prose-4]
     if box.[[node]] is not null and TheHeightThatIsAskedFor(box, "height") is not ~auto~ then set goOn = false
-    let height = TheTopWithTheMargins(flow) - top
-    if goOn is true then set height = flow.[[y]] - top
+    let height = TheTopWithTheMargins(flow) - top -- [10.6.3/1/item-2, 10.6.3/1/item-4]
+    if goOn is true then set height = flow.[[y]] - top -- [10.6.3/1/item-3]
     set height = NoLessThanZero(height)
-    set box.[[height]] = TheUsedHeightFor(box, height)
-    if goOn is true and box.[[height]] = height then return flow.[[margins]]
+    set box.[[height]] = TheUsedHeightFor(box, height) -- [10.5/prose-2]
+    if goOn is true and box.[[height]] = height then return flow.[[margins]] -- [8.3.1/prose-12]
     return NoMargins()
 
 prose 10.6.7: If it has block-level children, the height is the distance between the top margin-edge of the topmost block-level child box and the bottom margin-edge of the bottommost block-level child box.
@@ -200,7 +236,7 @@ prose 10.6.7: If it has block-level children, the height is the distance between
   operation LayOutABlockFormattingContext(box)
     note "Against the text, and as all three browsers have it, the last child counts here as in 10.6.3, and not the bottommost one (DIFFERENCES.md)."
     let context = block formatting context { [[box]]: box, [[floats]]: « » }
-    let flow = block flow { [[y]]: 0, [[top]]: 0, [[margins]]: NoMargins(), [[is at the top]]: false, [[has clearance]]: false }
+    let flow = block flow { [[y]]: 0, [[top]]: 0, [[margins]]: NoMargins(), [[is at the top]]: false, [[has clearance]]: false, [[behind a block]]: false }
     perform LayOutTheChildrenOf(box, 0, flow, context)
     return WithTheFloatsIn(context, NoLessThanZero(TheTopWithTheMargins(flow)))
 
@@ -217,6 +253,7 @@ helper 9.4: “Different formatting contexts lay out their boxes according to di
   operation LayOutAnIndependentFormattingContext(box)
     if box.[[node]] is not null and TheComputedValueOf(box.[[node]], "writing-mode") is not ~horizontal-tb~ then return LayOutInAVerticalWritingMode(box)
     if box.[[kind]] is ~block container~ then return LayOutABlockFormattingContext(box)
+    if box.[[kind]] is ~flex~ then return LayOutAFlexContainer(box) -- [css-flexbox-1: flex-level]
     return LayOutByTheRulesOf(box.[[kind]], box)
 
 # Heights.
@@ -228,7 +265,7 @@ prose 10.5: Specifies a percentage height. The percentage is calculated with res
     if value is ~auto~ or value is ~none~ then return value
     perform StopAtAKeyword(value, property)
     let whole = TheHeightOfTheContainingBlockOf(box)
-    if value is not a dimension and whole is null then
+    if value is not a dimension and whole is null then -- [10.7/prose-8]
       if property is "max-height" then return ~none~ else return ~auto~
     let size = TheLengthInPixelsWithin(value, whole)
     if TheComputedValueOf(box.[[node]], "box-sizing") is ~border-box~ then set size = size - TheEdgesAboveAndBelow(box)
@@ -237,9 +274,9 @@ prose 10.5: Specifies a percentage height. The percentage is calculated with res
 prose 9.2.1.1: Anonymous block boxes are ignored when resolving percentage values that would refer to it: the closest non-anonymous ancestor box is used instead. For example, if the child of the anonymous block box inside the DIV above needs to know the height of its containing block to resolve a percentage height, then it will use the height of the containing block formed by the DIV, not of the anonymous block box.
 
   operation TheHeightOfTheContainingBlockOf(box)
-    let around = box.[[parent]]
-    while around is not null and around.[[node]] is null and around.[[parent]] is not null do set around = around.[[parent]]
-    if around is null then return null
+    if box.[[parent]] is null then return null
+    let around = TheBlockContainerAround(box)
+    while around.[[node]] is null and around.[[parent]] is not null do set around = TheBlockContainerAround(around)
     if around.[[parent]] is null then return around.[[height]]
     if around.[[height for percentages]] is ~not known yet~ then set around.[[height for percentages]] = TheHeightThatIsKnownFor(around)
     return around.[[height for percentages]]
@@ -256,10 +293,10 @@ prose 10.7: Specifies a fixed minimum or maximum computed height.
 
   operation TheUsedHeightFor(box, heightOfTheContent)
     if box.[[node]] is null then return heightOfTheContent
-    let height = TheHeightThatIsAskedFor(box, "height")
+    let height = TheHeightThatIsAskedFor(box, "height") -- [10.7/1/item-1]
     if height is ~auto~ then set height = heightOfTheContent
     let most = TheHeightThatIsAskedFor(box, "max-height")
     let least = TheHeightThatIsAskedFor(box, "min-height")
-    if most is not ~none~ and height > most then set height = most
-    if least is not ~auto~ and height < least then set height = least
+    if most is not ~none~ and height > most then set height = most -- [10.7/1/item-2, 10.7/prose-10]
+    if least is not ~auto~ and height < least then set height = least -- [10.7/1/item-3]
     return height

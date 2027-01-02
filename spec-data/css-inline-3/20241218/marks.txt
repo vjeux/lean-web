@@ -8,8 +8,32 @@ values/requirement-1 head
   This specification follows the CSS property definition conventions from
 values/prose-1 head
   In addition to the property-specific values listed in their definitions,
+model/prose-1 text css2#9.4.2
+  #05c392f06da7e47b
+line-boxes/prose-1 text css2#9.4.2
+  #c3991adbc281342a
+line-boxes/prose-2 text css2#9.4.2
+  #2130315a272bf04c
+line-boxes/prose-3 text css2#9.5
+  #1a48557bfe8c84e1
 line-boxes/requirement-1 reader
   The logical height of a line box is fitted to its contents once they have
+line-layout/prose-1 text css2#9.4.2
+  #3e50cb90bb06606a
+line-layout/prose-2 steps line-layout
+  #c4430b3831915c29
+line-layout/prose-3 steps line-layout
+  #5a79822da47bda64
+line-layout/prose-4 steps line-layout
+  #0a26972a61a44484
+line-layout/prose-5 steps line-layout
+  #e6b187571b1009ed
+line-layout/prose-7 steps line-layout
+  #6acf0f7146e54917
+line-layout/prose-8 steps line-layout
+  #ed89f7903777a4a7
+phantom-line-box text css2#9.4.2
+  #32810e391bf21577
 baseline reader
   A baseline is a line along the inline axis of a line box along which
 baseline-intro/prose-2 reader
@@ -20,10 +44,54 @@ baseline-intro/prose-5 reader
   The baseline table is a property of the font, and the positions of the
 baseline-types/prose-1 head
   CSS uses the following text-based metrics as baselines for inline layout
+baseline-types/prose-3 steps baseline-types
+  #91329ce5e253a8e1
+baseline-types/prose-4 steps baseline-types
+  #7105d17710cf7e90
+baseline-types/prose-5 steps baseline-types
+  #7f158fa4386e4c34
+baseline-types/prose-6 steps baseline-types
+  #cb51ed1b8a00993b
+baseline-types/prose-7 steps baseline-types
+  #3e0b4412cf3f6378
+baseline-types/prose-8 steps baseline-types
+  #b5d57609a44c9128
+baseline-types/prose-9 steps baseline-types
+  #d95f3309bf46a47b
+baseline-types/prose-14 steps baseline-types
+  #1983d68b43c38963
+baseline-types/prose-15 steps baseline-types
+  #8cf3817c94d5fd47
+baseline-tables/requirement-1 steps baseline-tables
+  #e6105a050f6c773c
+baseline-tables/prose-1 steps baseline-source
+  #c5ff13aa86f199aa
 alignment/prose-1 reader
   While most CSS formatting contexts position content by aligning boxes
+alignment/prose-2 steps alignment
+  #ca8d92475acfd4b8
+alignment/prose-3 steps alignment
+  #86373d5d9c0c2ec8
+dominant-baseline-property/prose-1 steps dominant-baseline-property
+  #84069ccfc8547445
 dominant-baseline-property/prose-2 head
   Values have the following meanings:
+dominant-baseline-property/prose-3 steps dominant-baseline-property
+  #466eb8be5f48569f
+dominant-baseline-property/prose-5 steps dominant-baseline-property
+  #7b77052fad60b0e1
+dominant-baseline-property/prose-6 steps dominant-baseline-property
+  #d42100b5aae04b9c
+dominant-baseline-property/prose-7 steps dominant-baseline-property
+  #721239379bf4646f
+dominant-baseline-property/prose-9 steps dominant-baseline-property
+  #e74f6bd6f33007e8
+dominant-baseline-property/prose-10 steps dominant-baseline-property
+  #3a7f4dc915a8c0d7
+dominant-baseline-property/prose-11 steps dominant-baseline-property
+  #20d171eea6ec4cef
+dominant-baseline-property/prose-12 steps dominant-baseline-property
+  #fa95144e12cbe7b3
 dominant-baseline-property/prose-13 reader
   See for an introduction to dominant baselines.
 transverse-alignment/prose-1 text css-cascade-5#shorthand
@@ -32,20 +100,68 @@ transverse-alignment/prose-2 text css-cascade-5#shorthand
   #0c49aba92d1ac6e4
 transverse-alignment/requirement-1 out it asks something of authors, and nothing of who reads what they make
   Authors should use this shorthand (vertical-align) instead of its
+baseline-source/prose-1 steps baseline-source
+  #f2358dfd659f3e6d
+baseline-source/prose-2 steps baseline-source
+  #a5c746de845c80d7
+baseline-source/prose-3 steps baseline-source
+  #01c7efa031656a5d
 baseline-source/prose-4 reader
   See CSS Box Alignment 3 § 9.1 Determining the Baselines of a Box for how
 alignment-baseline-property/prose-1 head
   Values are defined as follows:
+alignment-baseline-property/prose-2 steps alignment-baseline-property
+  #a80e8a48915ddfad
+alignment-baseline-property/prose-3 steps alignment-baseline-property
+  #0082111c5b9d6e5e
+alignment-baseline-property/prose-4 steps alignment-baseline-property
+  #fee931f9f1ae5eb9
+alignment-baseline-property/prose-5 steps alignment-baseline-property
+  #f395c5b6908b258c
+alignment-baseline-property/prose-6 steps alignment-baseline-property
+  #43b21de24c969a5b
+alignment-baseline-property/prose-7 steps alignment-baseline-property
+  #e7735e38fd9d627d
+alignment-baseline-property/prose-8 steps alignment-baseline-property
+  #81108945e7ec2ea4
+alignment-baseline-property/prose-9 steps alignment-baseline-property
+  #f4e7869cb8d5d8d8
 baseline-shift-property/requirement-1 out it asks something of authors, and nothing of who reads what they make
   Authors should use the vertical-align shorthand, which has existed since
 baseline-shift-property/prose-1 head
   Values have the following meanings:
+baseline-shift-property/prose-2 steps baseline-shift-property
+  #4e597278ee32a859
+baseline-shift-property/prose-3 steps baseline-shift-property
+  #140150d4423dd5df
+baseline-shift-property/requirement-2 steps baseline-shift-property
+  #485ab9d454fe3bf9
+baseline-shift-property/requirement-3 steps baseline-shift-property
+  #f1de90e918b3807b
+baseline-shift-property/prose-4 steps helper:ThePlaceInTheLineOf
+  #f66a9daf20fbcdc5
+baseline-shift-property/prose-5 steps helper:ThePlaceInTheLineOf
+  #02f1949554c56dfb
+baseline-shift-property/prose-6 steps helper:ThePlaceInTheLineOf
+  #e1af75ba944a017b
+aligned-subtree steps baseline-shift-property
+  #434de6ff965ee5f6
 line-height/prose-1 reader
   The block-axis sizing of a line box depends on the sizes and alignment of
 line-height-property/prose-1 head
   Values for this property have the following meanings:
 text-edges/prose-5 head
   Values have the following meanings:
+inline-height/requirement-1 steps inline-height
+  #3de92f8a45cc67d5
+inline-height/requirement-2 steps inline-height
+  #4e9f5e657fcf4184
+inline-height/prose-1 steps inline-height
+  #f85d6feec02186cb
+leading steps inline-height
+  #372c98ebccddfc46
+half-leading steps inline-height
+  #372c98ebccddfc46
 leading-trim/prose-1 reader
   To ensure consistent spacing in the basic case of running text, CSS line
 leading-trim/prose-2 reader
@@ -84,12 +200,40 @@ baseline-synthesis-fonts/requirement-1 head
   Some fonts might not contain the metrics information necessary to align
 baseline-synthesis-fonts/prose-8 head
   The following fallback values are suggested:
-baseline-synthesis-box/prose-1 head
-  These baselines are assumed to be at its line-under margin edge:
-baseline-synthesis-box/prose-6 head
-  These baselines are assumed to be halfway between its line-under and
-baseline-synthesis-box/prose-10 head
-  These baselines are assumed to be at its line-over margin edge:
+baseline-synthesis-box/requirement-1 steps helper:TheSynthesizedBaselineOfABox
+  #a2b44dbd79ddb96d
+baseline-synthesis-box/prose-1 steps helper:TheSynthesizedBaselineOfABox
+  #94dcb1d29b618151
+baseline-synthesis-box/prose-2 steps helper:TheSynthesizedBaselineOfABox
+  #89962302516b839c
+baseline-synthesis-box/prose-3 steps helper:TheSynthesizedBaselineOfABox
+  #382a34a8f38361c2
+baseline-synthesis-box/prose-4 steps helper:TheSynthesizedBaselineOfABox
+  #be04150506e12bb1
+baseline-synthesis-box/prose-5 steps helper:TheSynthesizedBaselineOfABox
+  #e0cc86dcb1a6c865
+baseline-synthesis-box/prose-6 steps helper:TheSynthesizedBaselineOfABox
+  #9e4871e4b1744595
+baseline-synthesis-box/prose-7 steps helper:TheSynthesizedBaselineOfABox
+  #776c06edb56656f9
+baseline-synthesis-box/prose-8 steps helper:TheSynthesizedBaselineOfABox
+  #bf461f541b047d2a
+baseline-synthesis-box/prose-9 steps helper:TheSynthesizedBaselineOfABox
+  #e1b7ae474e6f25ae
+baseline-synthesis-box/prose-10 steps helper:TheSynthesizedBaselineOfABox
+  #7a7a6ae6f2d2c295
+baseline-synthesis-box/prose-11 steps helper:TheSynthesizedBaselineOfABox
+  #bf68975da84b9cee
+baseline-synthesis-box/prose-12 steps helper:TheSynthesizedBaselineOfABox
+  #beaa1e89011f36c4
+baseline-synthesis-box/prose-13 steps helper:TheSynthesizedBaselineOfABox
+  #ded5394700be874d
+baseline-synthesis-box/prose-14 steps helper:TheSynthesizedBaselineOfABox
+  #0f9c15abcc2566e4
+baseline-synthesis-box/prose-15 steps helper:TheSynthesizedBaselineOfABox
+  #283cd405cd617682
+baseline-synthesis-box/prose-16 steps helper:TheSynthesizedBaselineOfABox
+  #11669b705c20bc60
 privacy/prose-1 reader
   No new privacy considerations have been reported on this specification.
 security/prose-1 reader

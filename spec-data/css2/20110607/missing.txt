@@ -4,9 +4,6 @@
 
 [operations]
 LayOutAReplacedBox: LayOutABoxThatFitsItsContent
-LayOutAnAbsolutelyPositionedBox: LayOutTheChildrenOf
 LayOutByTheRulesOf: LayOutAnIndependentFormattingContext
 LayOutInAVerticalWritingMode: LayOutAnIndependentFormattingContext
-LayOutTheLinesOf: LayOutTheChildrenOf
 TheIntrinsicWidthByTheRulesOf: TheIntrinsicWidthOf
-TheIntrinsicWidthOfTheLinesOf: TheIntrinsicWidthOf

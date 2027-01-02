@@ -1,0 +1,14 @@
+# The layout algorithm of CSS Flexible Box Layout 1 (9) is written by what it does to an item and to a line, and not in the order of its points: each of them is a sentence here, with its number at the line in `layout.notation` that does it.
+
+[definitions]
+box-manip: no steps
+line-sizing: no steps
+main-sizing: no steps
+cross-sizing: no steps
+main-alignment: no steps
+cross-alignment: no steps
+resolve-flexible-lengths: no steps
+definite: no steps
+intrinsic-main-sizes-ideal: no steps
+flex-baselines/1: no steps
+flex-baselines/2: no steps

@@ -1,0 +1,115 @@
+Lines of text: how high they are, what stands in them and where, where they end, and what floats and blocks do to them (CSS 2 §9.2.1.1, §9.4.2, §9.5 and §10.8, CSS Inline 3, CSS Text 4 §4 to §9). The system font of every browser here has a space a quarter of an em wide and every other character as wide as an em, 0.8 em above its baseline and 0.2 em below it. A page prints the client rectangles of its elements.
+
+== half of an odd leading
+<!DOCTYPE html><style>body{margin:0}</style><div id=a style="font:20px/25px serif"><span id=s>x</span></div><script>const r = (e) => { const b = e.getBoundingClientRect(); return [b.y, b.height].join(' '); }; for (const f of ['20px/25px serif', '20px/15px serif', '20px/24.5px serif', '13px/20px serif', '15px/20px serif']) { a.style.font = f; print(f, r(s), '|', r(a)); }</script>
+
+== half of an odd leading, 2
+<!DOCTYPE html><style>body{margin:0}</style><div id=a style="font:20px/25px serif"><span id=s>x</span></div><script>const r = (e) => { const b = e.getBoundingClientRect(); return [b.y, b.height].join(' '); }; for (const f of ['20px/0 serif', '17px/20.5px serif']) { a.style.font = f; print(f, r(s), '|', r(a)); }</script>
+
+== vertical alignment of inline boxes
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif} b{font-size:10px;line-height:16px}</style><div id=a>x<b id=b>y</b>z</div><script>const r = (e) => { const b = e.getBoundingClientRect(); return [b.y, b.height].join(' '); }; for (const v of ['baseline', 'top', 'middle', 'bottom', 'sub']) { b.style.verticalAlign = v; print(v, r(a), '|', r(b)); }</script>
+
+== vertical alignment of inline boxes, 2
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif} b{font-size:10px;line-height:16px}</style><div id=a>x<b id=b>y</b>z</div><script>const r = (e) => { const b = e.getBoundingClientRect(); return [b.y, b.height].join(' '); }; for (const v of ['super', 'text-top', 'text-bottom', '5px', '50%']) { b.style.verticalAlign = v; print(v, r(a), '|', r(b)); }</script>
+
+== vertical alignment of a large inline box
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif} b{font-size:10px;line-height:16px}</style><div id=a>x<b id=b>y</b>z</div><script>const r = (e) => { const b = e.getBoundingClientRect(); return [b.y, b.height].join(' '); }; b.style.font = '60px/20px serif'; for (const v of ['baseline', 'top', 'middle', 'bottom', 'text-top']) { b.style.verticalAlign = v; print('60/20', v, r(a), '|', r(b)); }</script>
+
+== vertical alignment of a large inline box, 2
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif} b{font-size:10px;line-height:16px}</style><div id=a>x<b id=b>y</b>z</div><script>const r = (e) => { const b = e.getBoundingClientRect(); return [b.y, b.height].join(' '); }; b.style.font = '60px/20px serif'; for (const v of ['text-bottom', '5px', '50%']) { b.style.verticalAlign = v; print('60/20', v, r(a), '|', r(b)); }</script>
+
+== letter-spacing and word-spacing
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px}</style><div id=a><span id=s>ab cd</span><i id=i>e</i></div><script>const r = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.width].join(' '); }; for (const v of ['0', '10px', '-5px']) { a.style.letterSpacing = v; print(v, r(s), '|', r(i)); } a.style.letterSpacing = ''; for (const v of ['10px', '-3px', '50%']) { a.style.wordSpacing = v; print(v, r(s), '|', r(i)); } a.style.wordSpacing = ''; i.style.letterSpacing = '10px'; print(r(s), '|', r(i));</script>
+
+== alignment with trailing and leading spaces: left
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px}</style><div id=a> <span id=s> ab cd </span> </div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '); for (const v of ['left']) { a.style.textAlign = v; for (const w of ['normal', 'pre', 'pre-wrap', 'pre-line', 'nowrap', 'break-spaces']) { a.style.whiteSpace = w; print(v, w, r(s), '|', r(a)); } }</script>
+
+== alignment with trailing and leading spaces: right
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px}</style><div id=a> <span id=s> ab cd </span> </div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '); for (const v of ['right']) { a.style.textAlign = v; for (const w of ['normal', 'pre', 'pre-wrap', 'pre-line', 'nowrap', 'break-spaces']) { a.style.whiteSpace = w; print(v, w, r(s), '|', r(a)); } }</script>
+
+== alignment with trailing and leading spaces: center
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px}</style><div id=a> <span id=s> ab cd </span> </div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '); for (const v of ['center']) { a.style.textAlign = v; for (const w of ['normal', 'pre', 'pre-wrap', 'pre-line', 'nowrap', 'break-spaces']) { a.style.whiteSpace = w; print(v, w, r(s), '|', r(a)); } }</script>
+
+== alignment with trailing and leading spaces: justify
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px}</style><div id=a> <span id=s> ab cd </span> </div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '); for (const v of ['justify']) { a.style.textAlign = v; for (const w of ['normal', 'pre', 'pre-wrap', 'pre-line', 'nowrap', 'break-spaces']) { a.style.whiteSpace = w; print(v, w, r(s), '|', r(a)); } }</script>
+
+== alignment with trailing and leading spaces: end
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px}</style><div id=a> <span id=s> ab cd </span> </div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '); for (const v of ['end']) { a.style.textAlign = v; for (const w of ['normal', 'pre', 'pre-wrap', 'pre-line', 'nowrap', 'break-spaces']) { a.style.whiteSpace = w; print(v, w, r(s), '|', r(a)); } }</script>
+
+== breaking lines
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:70px}</style><div id=a><span id=s>ab cd efghi j</span></div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '); const say = (w) => print(w, r(s), '|', r(a)); say(''); for (const [p, v] of [['overflow-wrap', 'anywhere'], ['overflow-wrap', 'break-word'], ['word-break', 'break-all'], ['word-break', 'keep-all'], ['line-break', 'anywhere']]) { a.style.setProperty(p, v); say(p + ' ' + v); a.style.removeProperty(p); } s.style.padding = '5px 7px'; s.style.border = '1px solid'; s.style.margin = '3px'; say('edges');</script>
+
+== breaking lines, 2
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:70px}</style><div id=a><span id=s>ab cd efghi j</span></div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '); const say = (w) => print(w, r(s), '|', r(a)); say(''); for (const [p, v] of [['white-space', 'nowrap'], ['white-space', 'break-spaces'], ['text-indent', '15px'], ['text-indent', '-15px']]) { a.style.setProperty(p, v); say(p + ' ' + v); a.style.removeProperty(p); } s.style.padding = '5px 7px'; s.style.border = '1px solid'; s.style.margin = '3px'; say('edges');</script>
+
+== box-decoration-break
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:70px} #s{padding:5px 7px;border:1px solid;margin:3px;box-decoration-break:clone}</style><div id=a><span id=s>ab cd efghi j</span></div><script>print([...s.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '));</script>
+
+== floats in lines
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:150px} i{float:left;width:30px;height:40px} b{float:right;width:30px;height:20px}</style><div id=a><span>ab </span><i></i><span>cd </span><b></b><span>efg h</span></div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '); for (const w of [200, 150, 110, 100, 80, 60]) { a.style.width = w + 'px'; print(w, r(a), '|', [...a.children].map(r).join(' | ')); }</script>
+
+== inline blocks and their baselines
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif} i{display:inline-block;width:30px;margin:2px 3px 4px 5px;padding:1px;border:1px solid}</style><div id=a>x<i id=i>y</i>z</div><script>const r = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }; const say = (w) => print(w, r(a), '|', r(i)); say('text'); i.style.overflow = 'hidden'; say('hidden'); i.style.overflow = ''; i.textContent = ''; say('empty'); i.innerHTML = '<p>y</p>'; say('block'); i.innerHTML = '<p>y</p><p></p>'; say('block and an empty one'); i.innerHTML = 'y<br>y'; say('two lines'); i.style.height = '10px'; say('two lines, 10px');</script>
+
+== empty inline boxes
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;margin:10px 0}</style><div id=a><span id=s></span></div><div id=c>x</div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '); const say = (w) => print(w, r(a), '|', r(s), '|', r(c)); say('empty'); s.textContent = ' '; say('space'); for (const p of ['padding-left: 1px', 'margin-right: 1px', 'padding-top: 5px', 'border: 1px solid', 'line-height: 50px']) { s.style = p; say(p); } s.style = ''; s.innerHTML = '<br>'; say('br'); s.innerHTML = 'x<br>'; say('x br'); s.innerHTML = '<br><br>'; say('br br');</script>
+
+== empty inline boxes, 2
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;margin:10px 0}</style><div id=a><span id=s></span></div><div id=c>x</div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '); const say = (w) => print(w, r(a), '|', r(s), '|', r(c)); say('empty'); s.textContent = ' '; say('space'); for (const p of ['margin-left: -1px']) { s.style = p; say(p); } s.style = ''; s.innerHTML = '<br>'; say('br'); s.innerHTML = 'x<br>'; say('x br'); s.innerHTML = '<br><br>'; say('br br');</script>
+
+== text that does not wrap beside a float
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:100px} i{float:left;width:30px;height:20px} b{display:inline-block;width:90px;height:10px}</style><div id=a><i id=i></i><span id=s>ab cd ef</span></div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '); const say = (w) => print(w, 'a', r(a), '| s', r(s)); s.style.whiteSpace = 'nowrap'; say('nowrap in a span'); a.style.whiteSpace = 'nowrap'; s.style.whiteSpace = ''; say('nowrap in the block'); a.style.whiteSpace = 'pre'; say('pre'); a.style.whiteSpace = ''; s.textContent = 'abcdefgh'; say('a long word'); s.innerHTML = '<b></b>'; say('atomic'); a.style.whiteSpace = 'nowrap'; say('atomic nowrap'); a.style.whiteSpace = ''; a.style.width = '20px'; s.textContent = 'ab'; say('narrow');</script>
+
+== which rectangle a block gives to the inline box around it
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px} .b{height:10px;width:50px;margin:5px 20px}</style><div id=a><span id=s><div class=b></div></span></div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.width, b.height].join(' ')).join('; '); print('one', r(s)); s.append(document.createElement('div')); s.lastChild.className = 'b'; print('two', r(s)); s.innerHTML = '<div style="height:10px"><p>x</p></div>'; print('inner', r(s));</script>
+
+== which rectangle a block gives to the inline box around it, beside text
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px} .b{height:10px;width:50px;margin:5px 20px}</style><div id=a><span id=s><div class=b></div></span></div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.height].join(' ')).join('; '); print('one', r(s)); s.append(document.createElement('div')); s.lastChild.className = 'b'; print('two', r(s)); s.firstChild.after(' '); print('space', r(s)); s.firstChild.after('x'); print('text', r(s)); s.lastChild.style.float = 'left'; print('float', r(s)); s.innerHTML = '<div style="height:10px"><p>x</p></div>'; print('inner', r(s));</script>
+
+== rectangles without an area
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px}</style><div id=a><span id=s></span></div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.height].join(' ')).join('; '); const g = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.height].join(' '); }; const say = (w) => print(w, g(s), '|', r(s)); for (const [w, h] of [['an empty block', 'x<div></div>y'], ['an empty block alone', '<div></div>'], ['a block without width', 'x<div style="width:0;height:10px"></div>'], ['two lines, one without height', '<b style="font-size:0;padding-right:50px"></b><br>x'], ['behind a margin', '<div style="height:10px;margin-bottom:50px"></div>']]) { s.innerHTML = h; say(w); }</script>
+
+== rectangles without an area, 2
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px}</style><div id=a><span id=s></span></div><script>const r = (e) => [...e.getClientRects()].map((b) => [b.x, b.y, b.height].join(' ')).join('; '); const g = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.height].join(' '); }; const say = (w) => print(w, g(s), '|', r(s)); for (const [w, h] of [['margins', '<div style="margin:30px 0 40px"></div>']]) { s.innerHTML = h; say(w); }</script>
+
+== which of several rectangles without an area
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px}</style><div id=a><span id=s></span></div><script>const say = (w) => { const own = s.getBoundingClientRect(); print(w, [...s.getClientRects()].findIndex((b) => b.y === own.y && b.height === own.height)); }; s.innerHTML = '<br>'; say('br'); s.innerHTML = '<br><br>'; say('two br'); s.style = 'padding-right:50px;font-size:0'; s.innerHTML = '<br>x'; say('two flat ones'); s.style = ''; s.innerHTML = ''; say('nothing');</script>
+
+== empty blocks between blocks
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px} .b{height:20px} .e{margin:30px 0 40px}</style><div id=a></div><script>const g = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }; for (const h of ['<div class=b></div><div class=e></div><div class=b></div>', '<div class=b></div><span><div class=e></div></span><div class=b></div>', '<div class=b></div><div class=e><p style="margin:50px 0"></p></div><div class=b></div>', '<div class=b style="margin-bottom:35px"></div><div class=e></div><div class=b></div>', '<div class=b></div><div class=e></div>']) { a.innerHTML = h; print(h, [...a.querySelectorAll('*')].map(g).join(' | '), '|', g(a)); }</script>
+
+== empty blocks between blocks, 2
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px} .b{height:20px} .e{margin:30px 0 40px}</style><div id=a></div><script>const g = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }; for (const h of ['<div class=b></div><div class=e></div>x']) { a.innerHTML = h; print(h, [...a.querySelectorAll('*')].map(g).join(' | '), '|', g(a)); }</script>
+
+== percentages of heights through inline boxes
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px;height:100px}</style><div id=a></div><script>const g = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }; for (const h of ['<span><div style="height:50%"></div></span>', '<span><b style="display:inline-block;height:50%;width:10px"></b></span>', '<span><i><div style="height:50%"></div></i></span>', '<div style="height:50%"><span><div style="height:50%"></div></span></div>', '<span>x<div style="min-height:10%"></div></span>']) { a.innerHTML = h; print(h, [...a.querySelectorAll('*')].map(g).join(' | ')); } a.style.height = 'auto'; a.innerHTML = '<span><div style="height:50%">x</div></span>'; print('auto', [...a.querySelectorAll('*')].map(g).join(' | '));</script>
+
+== an empty block in an inline box, and its margins
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px} .b{height:20px} .e{margin:30px 0 40px}</style><div id=a></div><script>const g = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }; for (const h of ['<div class=b></div><span><div class=e></div></span><div class=b style="margin-top:50px"></div>', '<div class=b></div><span><div class=e></div></span>x', '<div class=b></div><span><div class=e></div><div class=e></div></span><div class=b></div>', '<div class=b></div><span><div class=e><p style="margin:50px 0"></p></div></span><div class=b></div>', '<div class=b style="margin-bottom:35px"></div><span><div class=e></div></span><div class=b></div>']) { a.innerHTML = h; print(h, [...a.querySelectorAll('*')].map(g).join(' | '), '|', g(a)); }</script>
+
+== an empty block in an inline box, and its margins, 2
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px} .b{height:20px} .e{margin:30px 0 40px}</style><div id=a></div><script>const g = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }; for (const h of ['<div class=b></div><span><div class=e></div></span><div class=e style="margin-top:60px"></div><div class=b></div>', '<span><div class=e></div></span><div class=b></div>', '<div style="border:1px solid"><span><div class=e></div></span></div>', '<div class=b></div><span><div class=e></div></span>', '<div class=b></div><span><div class=e style="margin:-10px 0 40px"></div></span><div class=b></div>']) { a.innerHTML = h; print(h, [...a.querySelectorAll('*')].map(g).join(' | '), '|', g(a)); }</script>
+
+== an empty block in an inline box, and its margins, 3
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px} .b{height:20px} .e{margin:30px 0 40px}</style><div id=a></div><script>const g = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }; for (const h of ['<div class=b></div><span>x<div class=e></div>y</span>']) { a.innerHTML = h; print(h, [...a.querySelectorAll('*')].map(g).join(' | '), '|', g(a)); }</script>
+
+== clear on br
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px} i{float:left;width:50px;height:100px} u{float:right;width:40px;height:130px}</style><div id=a></div><script>const g = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }; for (const h of ['<i></i>x<br style="clear:both"><b>y</b>', '<i></i><u></u>x<br style="clear:left"><b>y</b>', '<i></i><u></u>x<br style="clear:right"><b>y</b>', '<i></i>x<br style="clear:both">', '<i></i>x<br clear=all><b>y</b>']) { a.innerHTML = h; print(h, [...a.querySelectorAll('*')].map(g).join(' | '), '|', g(a)); }</script>
+
+== clear on br, 2
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px} i{float:left;width:50px;height:100px} u{float:right;width:40px;height:130px}</style><div id=a></div><script>const g = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }; for (const h of ['<p style="margin:0"><i></i>x</p><br style="clear:both"><p>y</p>', '<i></i>x<br style="clear:both"><br style="clear:both"><b>y</b>', '<i></i>x<span style="clear:both">z</span><br><b>y</b>', '<i style="height:20px"></i>x<br style="clear:both"><b>y</b>', '<i></i><br style="clear:both"><i></i><b>y</b>']) { a.innerHTML = h; print(h, [...a.querySelectorAll('*')].map(g).join(' | '), '|', g(a)); }</script>
+
+== clear on br, 3
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:200px} i{float:left;width:50px;height:100px} u{float:right;width:40px;height:130px}</style><div id=a></div><script>const g = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].join(' '); }; for (const h of ['<i></i>x<br style="clear:inline-start"><b>y</b>']) { a.innerHTML = h; print(h, [...a.querySelectorAll('*')].map(g).join(' | '), '|', g(a)); }</script>
+
+== tabs
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:600px;white-space:pre}</style><div id=a><span id=s>a</span><span id=t>&#9;</span><span id=u>b</span></div><script>const r = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.width].join(' '); }; for (const v of ['', 'tab-size:4', 'tab-size:30px', 'tab-size:0', 'letter-spacing:2px']) { a.style = v; print(v, r(s), '|', r(t), '|', r(u)); } a.style = 'white-space:normal'; print('normal', r(s), '|', r(t), '|', r(u));</script>
+
+== tabs, 2
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:600px;white-space:pre}</style><div id=a><span id=s>a</span><span id=t>&#9;</span><span id=u>b</span></div><script>const r = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.width].join(' '); }; for (const v of ['padding-left:7px']) { a.style = v; print(v, r(s), '|', r(t), '|', r(u)); } a.style = 'white-space:normal'; print('normal', r(s), '|', r(t), '|', r(u));</script>
+
+== upper and lower case
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif}</style><div id=a><span id=s>straße ab c</span></div><script>const r = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.width].join(' '); }; for (const v of ['none', 'uppercase', 'lowercase', 'capitalize']) { s.style.textTransform = v; print(v, r(s)); }</script>
+
+== justified lines
+<!DOCTYPE html><style>body{margin:0} #a{font:20px/30px serif;width:110px;text-align:justify}</style><div id=a><span>ab</span> <span>c</span> <span>de</span> <span>fg</span> <span>h</span></div><script>const r = (e) => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.width].join(' '); }; const say = (w) => print(w, [...a.children].map(r).join(' | ')); say(''); for (const v of ['text-align-last:justify', 'text-align-last:right', 'text-align-last:center', 'text-justify:none', 'white-space:pre-wrap']) { a.style = v; say(v); }</script>

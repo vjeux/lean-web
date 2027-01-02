@@ -2,7 +2,7 @@
 //!
 //! Whoever has held a sentence to the steps that its mark names writes its number there, at the line that does what it says. They are no part of the steps: neither what the line says nor a signature changes with
 //! them. `web units` takes a sentence for written when its number stands in an entry that its mark names, and a number that stands anywhere else is refused. Where a mark names a section of another text,
-//! `text css-syntax-3#consume-a-string-token`, its number stands there with the name of its own text in front: `-- [css-values-4: strings/prose-1]`.
+//! `text css-syntax-3#consume-a-string-token`, its number stands there with the name of its own text in front: `-- [css-values-4: strings/prose-1]`, and behind a `; ` where the line does something for both.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -109,13 +109,15 @@ impl Numbered {
                 place.operation = header.split('(').next().unwrap_or_default().to_string();
             }
             let Some(inside) = inside else { continue };
-            let (of, inside) = inside.split_once(": ").map_or((None, inside), |(of, rest)| (Some(of), rest));
-            if of.or(other.is_none().then_some(name)) != Some(name) {
-                continue;
-            }
-            let place = place.as_ref().with_context(|| format!("[{inside}] stands in no entry"))?;
-            for unit in named(inside)? {
-                self.0.entry(unit).or_default().insert(place.clone());
+            for group in inside.split("; ") {
+                let (of, units) = group.split_once(": ").map_or((None, group), |(of, rest)| (Some(of), rest));
+                if of.or(other.is_none().then_some(name)) != Some(name) {
+                    continue;
+                }
+                let place = place.as_ref().with_context(|| format!("[{group}] stands in no entry"))?;
+                for unit in named(units)? {
+                    self.0.entry(unit).or_default().insert(place.clone());
+                }
             }
         }
         Ok(())
@@ -182,7 +184,7 @@ mod tests {
         assert!(
             all.holds("cut/prose-2", &of("steps cut")) && all.holds("cut/prose-3", &of("steps helper:How"))
         );
-        let there = "clause cutting: To cut:\n\n  operation Cutting(x) -- [a: cut/prose-5]\n    return x -- [b/prose-1]\n";
+        let there = "clause cutting: To cut:\n\n  operation Cutting(x)\n    return x -- [b/prose-1; a: cut/prose-5]\n";
         all.add(there, "a", Some("b")).unwrap();
         assert!(
             all.holds("cut/prose-5", &of("text b#cutting")) && !all.holds("b/prose-1", &of("text b#cutting"))

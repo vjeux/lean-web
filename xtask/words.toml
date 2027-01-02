@@ -139,6 +139,8 @@ webtrans-http3 = "yes: its notice is the newer RFCs' word for word"
 # What anybody would write though one of the texts has the same words, each with why. A line lets the words pass wherever they stand, so it is
 # for no sentence of a text, and one that nothing needs is refused, in the cycle.
 [turns]
+"box sizing border box padding 0" = "two declarations of CSS in one of our pages, without their signs"
+"column reverse flex direction column reverse" = "a value of CSS in one of our pages that prints it, and then the declaration with it"
 "stream cidinit procset findresource begin 12 dict begin begincmap cidsysteminfo registry adobe ordering" = "how the program of any CMap begins, in PostScript: what Adobe's tools write, operator by operator"
 "supplement 0 def cmapname adobe identity" = "the same program, further on: the name of the map for characters without another one"
 "def cmaptype 2 def 1 begincodespacerange 0000 ffff endcodespacerange 2" = "the same program, further on: the codes of a map whose codes all have two bytes"

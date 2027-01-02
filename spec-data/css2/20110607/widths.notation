@@ -9,14 +9,14 @@ helper 10.3: the widths of the borders, paddings and margins of a box: “The pe
         set box.[[borders]][i] = TheLengthInPixelsWithin(TheComputedValueOf(box.[[node]], ConcatenationOf(« "border-", sides[i], "-width" »)), 0)
         set box.[[paddings]][i] = NoLessThanZero(TheLengthInPixelsWithin(TheComputedValueOf(box.[[node]], #stringConcat("padding-", sides[i])), widthOfTheContainingBlock))
         let margin = TheComputedValueOf(box.[[node]], #stringConcat("margin-", sides[i]))
-        if margin is ~auto~ then set box.[[margins]][i] = 0 else set box.[[margins]][i] = TheLengthInPixelsWithin(margin, widthOfTheContainingBlock)
+        if margin is ~auto~ then set box.[[margins]][i] = 0 else set box.[[margins]][i] = TheLengthInPixelsWithin(margin, widthOfTheContainingBlock) -- [10.3.1/prose-1, 10.3.9/prose-2]
     return ~unused~
 
 helper 10.2: “Specifies the width of the content area using a length unit” and “Specifies a percentage width”: a length or a percentage of _whole_ in pixels. A used value has the precision of this layout (`InUnitsOfLayout`), and a length that somebody has written isn't above 33554428 and not below -33554430
 
   operation TheLengthInPixelsWithin(value, whole)
-    if value is a dimension then return InUnitsOfLayout(#max(-33554430, #min(33554428, AsABinary32(value.[[value]]))))
-    if value is a percentage then return InUnitsOfLayout(AsABinary32(AsABinary32(whole * AsABinary32(value.[[percentage]])) / 100))
+    if value is a dimension then return InUnitsOfLayout(#max(-33554430, #min(33554428, AsABinary32(value.[[value]])))) -- [10.2/prose-5, 10.5/prose-6]
+    if value is a percentage then return InUnitsOfLayout(AsABinary32(AsABinary32(whole * AsABinary32(value.[[percentage]])) / 100)) -- [10.2/prose-7, 10.4/prose-7]
     if value is a math function then return TheLengthInPixelsWithin(TheComputedValueOfAMathFunction(value, null, null, ALengthInPixels(whole)), whole)
     if value is not a mathematical value then perform StopAtWhatIsNotWritten("a length that isn't one")
     return value
@@ -26,6 +26,11 @@ helper 10.2: “The precision and supported range of numeric values in CSS is im
   operation InUnitsOfLayout(number)
     if number < 0 then return InTheRangeOfLayout(0 - #floor((0 - number) * 64) / 64)
     return InTheRangeOfLayout(#floor(number * 64) / 64)
+
+helper 10.2: “The precision … of numeric values in CSS is implementation-defined” (CSS Values 4, 5): the next multiple of 1/64 pixel that isn't smaller, for the width of a text
+
+  operation UpToAUnitOfLayout(number)
+    return InTheRangeOfLayout(0 - #floor(0 - number * 64) / 64)
 
 helper 10.2: “When a value cannot be explicitly supported due to range/precision limitations, it must be converted to the closest value supported by the implementation” (CSS Values 4, 5): a length or a sum of some, which is a number of 1/64 pixels that 32 bits can have, as in Chromium and WebKit
 
@@ -67,12 +72,12 @@ prose 10.3.3: If 'width' is set to 'auto', any other 'auto' values become '0' an
 
 prose 10.3.3: 'margin-left' + 'border-left-width' + 'padding-left' + 'width' + 'padding-right' + 'border-right-width' + 'margin-right' = width of containing block
 
-  operation GiveABlockItsWidth(box, containing, whole)
+  operation GiveABlockItsWidth(box, containing, whole) -- [10.2/prose-2]
     note "_whole_ is the width of the containing block, or the space that floats leave of it (9.5)."
     if box.[[node]] is null then
       set box.[[width]] = whole
       return ~unused~
-    let width = TheWidthThatIsAskedFor(box, containing, "width")
+    let width = TheWidthThatIsAskedFor(box, containing, "width") -- [10.4/1/item-1]
     if width is ~auto~ then
       set box.[[width]] = InTheRangeOfLayout(NoLessThanZero(whole - box.[[margins]][3] - TheEdgesAtTheSidesOf(box) - box.[[margins]][1]))
       set width = box.[[width]]
@@ -85,15 +90,15 @@ prose 10.3.3: If all of the above have a computed value other than 'auto', the v
     let left = TheComputedValueOf(box.[[node]], "margin-left")
     let right = TheComputedValueOf(box.[[node]], "margin-right")
     let room = whole - box.[[width]] - TheEdgesAtTheSidesOf(box) - box.[[margins]][3] - box.[[margins]][1]
-    if room < 0 or left is not ~auto~ and right is not ~auto~ then
+    if room < 0 or left is not ~auto~ and right is not ~auto~ then -- [10.3.3/prose-2]
       if TheDirectionOfABox(containing) is ~rtl~ then set box.[[margins]][3] = box.[[margins]][3] + room else set box.[[margins]][1] = box.[[margins]][1] + room
     else if left is ~auto~ and right is ~auto~ then
       note "Centers the element."
-      let half = InUnitsOfLayout(room / 2)
+      let half = InUnitsOfLayout(room / 2) -- [10.3.3/prose-6]
       if TheDirectionOfABox(containing) is ~rtl~ then set half = room - half
       set box.[[margins]][3] = half
       set box.[[margins]][1] = room - half
-    else if left is ~auto~ then set box.[[margins]][3] = room
+    else if left is ~auto~ then set box.[[margins]][3] = room -- [10.3.3/prose-4]
     else set box.[[margins]][1] = room
     return ~unused~
 
@@ -122,6 +127,6 @@ prose 10.4: Specifies a fixed minimum or maximum used width.
     let most = TheWidthThatIsAskedFor(box, containing, #stringConcat("max-", property))
     let least = TheWidthThatIsAskedFor(box, containing, #stringConcat("min-", property))
     let out = size
-    if most is not ~none~ and out > most then set out = most
-    if least is not ~auto~ and out < least then set out = least
+    if most is not ~none~ and out > most then set out = most -- [10.4/1/item-2, 10.4/prose-9]
+    if least is not ~auto~ and out < least then set out = least -- [10.4/1/item-3]
     return out

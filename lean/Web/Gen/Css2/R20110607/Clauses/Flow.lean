@@ -49,23 +49,27 @@ def «LayOutTheChildrenOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .forEach 0x01 n%"child" (.field (.var n%"box") n%"children")
+        .if_ 0x01 (.is (.call n%"HasInlineContent" [.var n%"box"]) (.lit (.bool true)))
           [
-            .if_ 0x0101
+            .return_ 0x0100
+              (.call n%"LayOutTheLinesOf"
+                [.var n%"box", .var n%"x", .var n%"flow", .var n%"context"])] [],
+        .forEach 0x02 n%"child" (.field (.var n%"box") n%"children")
+          [
+            .if_ 0x0201
               (.is (.call n%"IsAbsolutelyPositioned" [.var n%"child"]) (.lit (.bool true)))
               [
-                .perform 0x010100
-                  (.call n%"LayOutAnAbsolutelyPositionedBox"
+                .perform 0x020100
+                  (.call n%"NoteTheStaticPositionOf"
                     [
                       .var n%"child",
                       .var n%"box",
-                      .var n%"x",
-                      .call n%"TheTopWithTheMargins" [.var n%"flow"],
-                      .var n%"context"])]
+                      .call n%"TheStaticEdgeOf" [.var n%"box", .var n%"x"],
+                      .call n%"TheTopWithTheMargins" [.var n%"flow"]])]
               [
-                .if_ 0x0102 (.is (.call n%"IsFloating" [.var n%"child"]) (.lit (.bool true)))
+                .if_ 0x0202 (.is (.call n%"IsFloating" [.var n%"child"]) (.lit (.bool true)))
                   [
-                    .perform 0x010200
+                    .perform 0x020200
                       (.call n%"PlaceAFloat"
                         [
                           .var n%"child",
@@ -75,25 +79,84 @@ def «LayOutTheChildrenOf» : Alg :=
                           .call n%"TheTopWithTheMargins" [.var n%"flow"],
                           .var n%"context"])]
                   [
-                    .if_ 0x0103 (.is (.field (.var n%"child") n%"level") (.lit (.enum n%"block")))
+                    .if_ 0x0203 (.is (.field (.var n%"child") n%"level") (.lit (.enum n%"block")))
                       [
-                        .perform 0x010300
+                        .perform 0x020300
                           (.call n%"LayOutABlockInTheFlow"
                             [
                               .var n%"child",
                               .var n%"box",
                               .var n%"x",
                               .var n%"flow",
-                              .var n%"context"])]
-                      [
-                        .if_ 0x0104
-                          (.is (.call n%"IsCollapsibleWhiteSpace" [.var n%"child"])
-                            (.lit (.bool false)))
-                          [
-                            .return_ 0x010400
-                              (.call n%"LayOutTheLinesOf"
-                                [.var n%"box", .var n%"x", .var n%"flow", .var n%"context"])] []]]]],
-        .return_ 0x02 (.lit (.enum n%"unused"))] }
+                              .var n%"context"])] []]]],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «HasInlineContent» : Alg :=
+  { id := n%"HasInlineContent",
+    clause := n%"9.4.2",
+    params := [{ name := n%"box" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"child" (.field (.var n%"box") n%"children")
+          [
+            .if_ 0x0101
+              (.and
+                [
+                  .is (.field (.var n%"child") n%"level") (.lit (.enum n%"inline")),
+                  .is (.call n%"IsInTheNormalFlow" [.var n%"child"]) (.lit (.bool true)),
+                  .is (.call n%"IsCollapsibleWhiteSpace" [.var n%"child"]) (.lit (.bool false))])
+              [.return_ 0x010100 (.lit (.bool true))] []],
+        .return_ 0x02 (.lit (.bool false))] }
+
+set_option exponentiation.threshold 16777216 in
+def «MakesNoLine» : Alg :=
+  { id := n%"MakesNoLine",
+    clause := n%"9.4.2",
+    params := [{ name := n%"box" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.field (.var n%"box") n%"kind") (.lit (.enum n%"text")))
+          [.return_ 0x0100 (.call n%"IsCollapsibleWhiteSpace" [.var n%"box"])] [],
+        .if_ 0x02 (.is (.call n%"IsInTheNormalFlow" [.var n%"box"]) (.lit (.bool false)))
+          [.return_ 0x0200 (.lit (.bool true))] [],
+        .if_ 0x03 (.not (.is (.field (.var n%"box") n%"kind") (.lit (.enum n%"inline box"))))
+          [.return_ 0x0300 (.lit (.bool false))] [],
+        .let_ 0x04 n%"properties" (.list []),
+        .if_ 0x05 (.is (.field (.var n%"box") n%"is first part") (.lit (.bool true)))
+          [
+            .set 0x0500 (.var n%"properties")
+              (.list
+                [
+                  .lit (.string u%"margin-left"),
+                  .lit (.string u%"border-left-width"),
+                  .lit (.string u%"padding-left")])] [],
+        .if_ 0x06 (.is (.field (.var n%"box") n%"is last part") (.lit (.bool true)))
+          [
+            .set 0x0600 (.var n%"properties")
+              (.prim .listConcat
+                [
+                  .var n%"properties",
+                  .list
+                    [
+                      .lit (.string u%"margin-right"),
+                      .lit (.string u%"border-right-width"),
+                      .lit (.string u%"padding-right")]])] [],
+        .forEach 0x07 n%"property" (.var n%"properties")
+          [
+            .if_ 0x0701
+              (.is
+                (.call n%"IsZeroInCSS"
+                  [
+                    .call n%"TheComputedValueOf"
+                      [.field (.var n%"box") n%"style", .var n%"property"]]) (.lit (.bool false)))
+              [.return_ 0x070100 (.lit (.bool false))] []],
+        .forEach 0x08 n%"child" (.field (.var n%"box") n%"children")
+          [
+            .if_ 0x0801 (.is (.call n%"MakesNoLine" [.var n%"child"]) (.lit (.bool false)))
+              [.return_ 0x080100 (.lit (.bool false))] []],
+        .return_ 0x09 (.lit (.bool true))] }
 
 def «TheTopWithTheMargins» : Alg :=
   { id := n%"TheTopWithTheMargins",
@@ -148,8 +211,11 @@ def «TheMarginsAtTheTopOf» : Alg :=
                       (.is (.field (.var n%"child") n%"level") (.lit (.enum n%"inline")))
                       [
                         .if_ 0x04020101
-                          (.is (.call n%"IsCollapsibleWhiteSpace" [.var n%"child"])
-                            (.lit (.bool false))) [.return_ 0x0402010100 (.var n%"margins")] []]
+                          (.is (.call n%"MakesNoLine" [.var n%"child"]) (.lit (.bool false)))
+                          [.return_ 0x0402010100 (.var n%"margins")] [],
+                        .perform 0x04020102
+                          (.call n%"AddTheFloatsIn"
+                            [.var n%"child", .var n%"box", .var n%"x", .var n%"pending"])]
                       [
                         .perform 0x04020201
                           (.call n%"LayOutTheWidthOfABlock" [.var n%"child", .var n%"box"]),
@@ -189,6 +255,32 @@ def «TheMarginsAtTheTopOf» : Alg :=
                               .call n%"ItemAt"
                                 [.field (.var n%"child") n%"margins", .lit (.math 2 1)]])]] []]],
         .return_ 0x05 (.var n%"margins")] }
+
+def «AddTheFloatsIn» : Alg :=
+  { id := n%"AddTheFloatsIn",
+    clause := n%"8.3.1",
+    params := [{ name := n%"inline" }, { name := n%"box" }, { name := n%"x" }, { name := n%"pending" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.not (.is (.field (.var n%"inline") n%"kind") (.lit (.enum n%"inline box"))))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .forEach 0x02 n%"child" (.field (.var n%"inline") n%"children")
+          [
+            .if_ 0x0201 (.is (.call n%"IsFloating" [.var n%"child"]) (.lit (.bool true)))
+              [
+                .act 0x020100 .append
+                  [
+                    .record n%"pending float" [n%"box", n%"containing", n%"x"]
+                      [.var n%"child", .var n%"box", .var n%"x"],
+                    .var n%"pending"]]
+              [
+                .if_ 0x0202 (.is (.call n%"IsInTheNormalFlow" [.var n%"child"]) (.lit (.bool true)))
+                  [
+                    .perform 0x020200
+                      (.call n%"AddTheFloatsIn"
+                        [.var n%"child", .var n%"box", .var n%"x", .var n%"pending"])] []]],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
 
 def «TheLeftContentEdgeWithin» : Alg :=
   { id := n%"TheLeftContentEdgeWithin",
@@ -274,7 +366,7 @@ def «CollapsesThrough» : Alg :=
                 .if_ 0x040101 (.is (.field (.var n%"child") n%"level") (.lit (.enum n%"inline")))
                   [
                     .if_ 0x04010101
-                      (.is (.call n%"IsCollapsibleWhiteSpace" [.var n%"child"]) (.lit (.bool false)))
+                      (.is (.call n%"MakesNoLine" [.var n%"child"]) (.lit (.bool false)))
                       [.return_ 0x0401010100 (.lit (.bool false))] []]
                   [
                     .if_ 0x040102
@@ -374,7 +466,9 @@ def «TheSidesToClear» : Alg :=
           [
             .return_ 0x0300
               (.call n%"TheSideOfAFlowRelativeValue"
-                [.var n%"value", .call n%"TheDirectionOfABox" [.field (.var n%"box") n%"parent"]])]
+                [
+                  .var n%"value",
+                  .call n%"TheDirectionOfABox" [.call n%"TheBlockContainerAround" [.var n%"box"]]])]
           [],
         .return_ 0x04 (.var n%"value")] }
 
@@ -508,29 +602,55 @@ def «LayOutABlockInTheFlow» : Alg :=
                         [
                           .var n%"x",
                           .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 3 1)]]])]],
-        .set 0x09 (.field (.var n%"box") n%"y") (.var n%"top"),
-        .let_ 0x0A n%"below" (.call n%"LayOutTheContentsOf" [.var n%"box", .var n%"context"]),
-        .if_ 0x0B (.is (.call n%"CollapsesThrough" [.var n%"box"]) (.lit (.bool true)))
+        .note 0x09,
+        .if_ 0x0A
+          (.and
+            [
+              .is (.field (.var n%"flow") n%"behind a block") (.lit (.bool true)),
+              .is (.field (.var n%"flow") n%"is at the top") (.lit (.bool false)),
+              .not
+                (.is (.call n%"HasNoItems" [.field (.var n%"box") n%"inline boxes around"])
+                  (.lit (.bool true))),
+              .is (.field (.var n%"box") n%"has clearance") (.lit (.bool false)),
+              .is (.call n%"CollapsesThrough" [.var n%"box"]) (.lit (.bool true))])
           [
-            .if_ 0x0B01 (.is (.field (.var n%"flow") n%"is at the top") (.lit (.bool false)))
+            .set 0x0A01 (.var n%"top")
+              (.call n%"InTheRangeOfLayout"
+                [
+                  .prim .add
+                    [
+                      .field (.var n%"flow") n%"y",
+                      .call n%"TheWidthOfMarginsTogether"
+                        [
+                          .call n%"WithAnotherMargin"
+                            [
+                              .var n%"margins",
+                              .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 2 1)]]]]])]
+          [],
+        .set 0x0B (.field (.var n%"box") n%"y") (.var n%"top"),
+        .set 0x0C (.field (.var n%"flow") n%"behind a block") (.lit (.bool true)),
+        .let_ 0x0D n%"below" (.call n%"LayOutTheContentsOf" [.var n%"box", .var n%"context"]),
+        .if_ 0x0E (.is (.call n%"CollapsesThrough" [.var n%"box"]) (.lit (.bool true)))
+          [
+            .if_ 0x0E01 (.is (.field (.var n%"flow") n%"is at the top") (.lit (.bool false)))
               [
-                .set 0x0B0100 (.field (.var n%"flow") n%"margins")
+                .set 0x0E0100 (.field (.var n%"flow") n%"margins")
                   (.call n%"WithAnotherMargin"
                     [
                       .var n%"margins",
                       .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 2 1)]])] [],
-            .return_ 0x0B02 (.lit (.enum n%"unused"))] [],
-        .set 0x0C (.field (.var n%"flow") n%"y")
+            .return_ 0x0E02 (.lit (.enum n%"unused"))] [],
+        .set 0x0F (.field (.var n%"flow") n%"y")
           (.call n%"InTheRangeOfLayout"
             [
               .prim .add
                 [.field (.var n%"box") n%"y", .call n%"TheHeightOfTheBorderBoxOf" [.var n%"box"]]]),
-        .set 0x0D (.field (.var n%"flow") n%"margins")
+        .set 0x10 (.field (.var n%"flow") n%"margins")
           (.call n%"WithAnotherMargin"
             [.var n%"below", .call n%"ItemAt" [.field (.var n%"box") n%"margins", .lit (.math 2 1)]]),
-        .set 0x0E (.field (.var n%"flow") n%"is at the top") (.lit (.bool false)),
-        .set 0x0F (.field (.var n%"flow") n%"has clearance") (.lit (.bool false)),
-        .return_ 0x10 (.lit (.enum n%"unused"))] }
+        .set 0x11 (.field (.var n%"flow") n%"is at the top") (.lit (.bool false)),
+        .set 0x12 (.field (.var n%"flow") n%"has clearance") (.lit (.bool false)),
+        .return_ 0x13 (.lit (.enum n%"unused"))] }
 
 def «TheHeightOfTheBorderBoxOf» : Alg :=
   { id := n%"TheHeightOfTheBorderBoxOf",
@@ -586,12 +706,13 @@ def «LayOutTheContentsOf» : Alg :=
           [.set 0x0500 (.var n%"isAtTheTop") (.lit (.bool false))] [],
         .let_ 0x06 n%"flow"
           (.record n%"block flow"
-            [n%"y", n%"top", n%"margins", n%"is at the top", n%"has clearance"]
+            [n%"y", n%"top", n%"margins", n%"is at the top", n%"has clearance", n%"behind a block"]
             [
               .var n%"top",
               .var n%"top",
               .call n%"NoMargins" [],
               .var n%"isAtTheTop",
+              .lit (.bool false),
               .lit (.bool false)]),
         .perform 0x07
           (.call n%"LayOutTheChildrenOf"
@@ -653,11 +774,12 @@ def «LayOutABlockFormattingContext» : Alg :=
           (.record n%"block formatting context" [n%"box", n%"floats"] [.var n%"box", .list []]),
         .let_ 0x03 n%"flow"
           (.record n%"block flow"
-            [n%"y", n%"top", n%"margins", n%"is at the top", n%"has clearance"]
+            [n%"y", n%"top", n%"margins", n%"is at the top", n%"has clearance", n%"behind a block"]
             [
               .lit (.math 0 1),
               .lit (.math 0 1),
               .call n%"NoMargins" [],
+              .lit (.bool false),
               .lit (.bool false),
               .lit (.bool false)]),
         .perform 0x04
@@ -702,7 +824,9 @@ def «LayOutAnIndependentFormattingContext» : Alg :=
           [.return_ 0x0100 (.call n%"LayOutInAVerticalWritingMode" [.var n%"box"])] [],
         .if_ 0x02 (.is (.field (.var n%"box") n%"kind") (.lit (.enum n%"block container")))
           [.return_ 0x0200 (.call n%"LayOutABlockFormattingContext" [.var n%"box"])] [],
-        .return_ 0x03 (.call n%"LayOutByTheRulesOf" [.field (.var n%"box") n%"kind", .var n%"box"])] }
+        .if_ 0x03 (.is (.field (.var n%"box") n%"kind") (.lit (.enum n%"flex")))
+          [.return_ 0x0300 (.call n%"LayOutAFlexContainer" [.var n%"box"])] [],
+        .return_ 0x04 (.call n%"LayOutByTheRulesOf" [.field (.var n%"box") n%"kind", .var n%"box"])] }
 
 def «TheHeightThatIsAskedFor» : Alg :=
   { id := n%"TheHeightThatIsAskedFor",
@@ -747,15 +871,15 @@ def «TheHeightOfTheContainingBlockOf» : Alg :=
     quantities := true,
     body := .steps
       [
-        .let_ 0x01 n%"around" (.field (.var n%"box") n%"parent"),
-        .while_ 0x02
+        .if_ 0x01 (.is (.field (.var n%"box") n%"parent") (.lit .null))
+          [.return_ 0x0100 (.lit .null)] [],
+        .let_ 0x02 n%"around" (.call n%"TheBlockContainerAround" [.var n%"box"]),
+        .while_ 0x03
           (.and
             [
-              .not (.is (.var n%"around") (.lit .null)),
               .is (.field (.var n%"around") n%"node") (.lit .null),
               .not (.is (.field (.var n%"around") n%"parent") (.lit .null))])
-          [.set 0x0200 (.var n%"around") (.field (.var n%"around") n%"parent")],
-        .if_ 0x03 (.is (.var n%"around") (.lit .null)) [.return_ 0x0300 (.lit .null)] [],
+          [.set 0x0300 (.var n%"around") (.call n%"TheBlockContainerAround" [.var n%"around"])],
         .if_ 0x04 (.is (.field (.var n%"around") n%"parent") (.lit .null))
           [.return_ 0x0400 (.field (.var n%"around") n%"height")] [],
         .if_ 0x05

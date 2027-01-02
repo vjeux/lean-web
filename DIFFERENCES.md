@@ -3657,6 +3657,51 @@ The reference is CIPA DC-008, edition 2024, whose sentences are called by their 
 - **Approval**: vjeux's rule above, Jan 1 2027.
 - **Tests**: the suite `pages`, `sentences/…`, by these names.
 
+### Blocks inside of inline boxes (CSS 2 §8.3.1, §9.2.1.1)
+
+- **The reference**: an inline box is “broken around the block-level box”, into “two boxes (even if either side is empty), one on each side”, so that the block is no box of the inline element. And the border edge of a block through which margins collapse is where “it would have been if the element had a non-zero bottom border”.
+- **Here** ([rules-for-lines-that-no-browser-keeps](docs/spec-issues/rules-for-lines-that-no-browser-keeps.md)): the block is a box of each inline element around it too, which `getClientRects()` shows, and one that is empty and stands behind another block is below its bottom margin. In every profile.
+- **Why**: the three browsers agree against the text.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked on Jan 2 2027 with the pages `lines`: "which rectangle a block gives to the inline box around it", "an empty block in an inline box, and its margins".
+- **Approval**: vjeux's rule above for what every browser does against the text, Jan 1 2027.
+- **Tests**: the suite `pages`, `lines/…`, by these names; the suite `layout`, `normal-flow/block-in-inline-…`.
+
+### Lines beside floats, and `clear` on `br` (CSS 2 §9.5, §9.5.2)
+
+- **The reference**: “If a shortened line box is too small to contain any content, then the line box is shifted downward”; `clear` “Applies to: block-level elements”.
+- **Here** ([rules-for-lines-that-no-browser-keeps](docs/spec-issues/rules-for-lines-that-no-browser-keeps.md)): a line of a block container with `text-wrap-mode: nowrap` stays beside the float, however little room it has there, and the line behind a `br` with `clear` is below the floats of these sides. In every profile.
+- **Why**: the three browsers agree against the text.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked on Jan 2 2027 with the pages `lines`: "text that does not wrap beside a float", "clear on br".
+- **Approval**: vjeux's rule above for what every browser does against the text, Jan 1 2027.
+- **Tests**: the suite `pages`, `lines/…`, by these names.
+
+### What `middle`, `text-top` and `text-bottom` align (CSS Inline 3 §4.2.2)
+
+- **The reference**: a box is aligned “by positioning its alignment baseline to match the corresponding baseline of its parent”: for `middle` the x-middle baselines, for `text-top` the text-over ones, both of the font.
+- **Here** ([rules-for-lines-that-no-browser-keeps](docs/spec-issues/rules-for-lines-that-no-browser-keeps.md)): the middle, the top and the bottom of the box whose height is `line-height`, or of the margin box of an atomic inline, as CSS 2 §10.8.1 says. In every profile.
+- **Why**: the three browsers agree, and they have CSS 2's rule.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked on Jan 2 2027 with the pages `lines`: "vertical alignment of inline boxes".
+- **Approval**: vjeux's rule above for what every browser does against the text, Jan 1 2027.
+- **Tests**: the suite `pages`, `lines/vertical alignment of inline boxes`.
+
+### Where the letter spacing stands, and `text-align-all` (CSS Text 4 §7.1, §7.3, §8.2)
+
+- **The reference**: “Letter-spacing is applied to each typographic character unit by inserting half of the additional spacing on each side; except it is not applied at the beginning or end of a line.” And `text-align` is a shorthand of `text-align-all` and `text-align-last`.
+- **Here** ([rules-for-lines-that-no-browser-keeps](docs/spec-issues/rules-for-lines-that-no-browser-keeps.md)): the whole spacing stands behind each character, also at the end of a line, and a line goes by `text-align`, the last one by `text-align-last` where that isn't `auto`. In every profile.
+- **Why**: the three browsers agree against the text.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked on Jan 2 2027 with the pages `lines`: "letter-spacing and word-spacing", "justified lines"; `text-align-all` is a property that none of them knows.
+- **Approval**: vjeux's rule above for what every browser does against the text, Jan 1 2027.
+- **Tests**: the suite `pages`, `lines/…`, by these names.
+
+### The flex base size with `box-sizing: border-box` (CSS Flexbox 1 §9.2)
+
+- **The reference**: “the sizing calculations that floor the content box size at zero when applying box-sizing are also ignored. (For example, an item with a specified size of zero, positive padding, and box-sizing: border-box will have an outer flex base size of zero—and hence a negative inner flex base size.)”
+- **Here** ([rules-for-lines-that-no-browser-keeps](docs/spec-issues/rules-for-lines-that-no-browser-keeps.md)): the inner flex base size is never below 0. In every profile.
+- **Why**: the three browsers agree against the text.
+- **All three browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413, asked on Jan 2 2027 with the page "flexible lengths" of `flex`.
+- **Approval**: vjeux's rule above for what every browser does against the text, Jan 1 2027.
+- **Tests**: the suite `pages`, `flex/flexible lengths`.
+
 ### A font size that changes with `monospace` (CSS Cascading and Inheritance 5 §7.2, CSS Fonts 4 §2.5)
 
 - **The reference**: “The inherited value of a property on an element is the computed value of the property on the element's parent element”, so that an element with `font-family: monospace` under one of 16 pixels has 16 pixels too.

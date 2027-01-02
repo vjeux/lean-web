@@ -1,0 +1,268 @@
+# Where positioned boxes are (CSS Positioned Layout 3, and CSS 2, 9.3.2 and 9.4.3).
+#
+# All of this runs when the boxes get their places on the page: there the box around a positioned one has its place and its size. A Record `containing rectangle` has [[x]], [[y]], [[width]] and [[height]] on the page. A Record `axis` is one
+# of the two directions of an absolutely positioned box: [[start]] and [[end]] are its two insets, [[place]] and [[whole]] where its containing block begins and how large that is, [[static]] where the static position is, [[static alignment]] which part
+# of the box stands there, ~start~, ~center~ or ~end~, [[edges]] the borders and paddings, [[margins]] the two margins, and [[sides]] the names of the two sides.
+
+prose relpos-insets: If opposing inset properties in an axis both compute to auto (their initial values), their used values are zero (i.e., the boxes stay in their original position in that axis).
+
+  operation TheShiftInAnAxis(element, startSide, endSide, whole, isOverConstrainedAtTheStart) -- [relpos-insets/requirement-1, coords/prose-3]
+    let start = TheInsetOf(element, startSide, whole)
+    let end = TheInsetOf(element, endSide, whole)
+    if start is ~auto~ and end is ~auto~ then return 0 -- [relpos-insets/prose-1]
+    if start is ~auto~ then return 0 - end -- [relpos-insets/prose-2]
+    if end is ~auto~ then return start
+    note "Both are given: the one at the end side of the containing block is ignored."
+    if isOverConstrainedAtTheStart is true then return 0 - end else return start -- [relpos-insets/prose-3]
+
+helper insets: “The inset is a fixed distance from the reference edge. Negative values are allowed”, or “a percentage relative to the containing block's size in the corresponding axis (e.g. width for left or right, height for top and bottom)”. CSS 2 has a percentage of a height that depends on the content as `auto` for a relatively positioned box (9.4.3), and then _whole_ is null
+
+  operation TheInsetOf(element, side, whole) -- [insets/prose-1, inset-properties]
+    let value = TheComputedValueOf(element, side)
+    if value is ~auto~ then return ~auto~ -- [insets/prose-4]
+    if value is a dimension then return TheLengthInPixelsWithin(value, 0) -- [insets/prose-2]
+    if whole is null then return ~auto~
+    return TheLengthInPixelsWithin(value, whole) -- [insets/prose-3]
+
+helper position-property: “The box is laid out as for static, then offset from the resulting position. This offsetting is a purely visual effect, and, unless otherwise specified, does not affect the size or position of any other non-descendant box”
+
+  operation TheOffsetOf(element, box) -- [relative-position]
+    note "How far a box goes to the right and down: a List. _box_ is the one whose containing block counts."
+    let position = TheComputedValueOf(element, "position")
+    if position is not one of (~relative~, ~sticky~) then return « 0, 0 » -- [position-property/prose-1]
+    let around = TheBlockContainerAround(box)
+    if position is ~sticky~ then return TheOffsetOfAStickyBox(element, box, around)
+    let isRightToLeft = false
+    if TheDirectionOfABox(around) is ~rtl~ then set isRightToLeft = true
+    return « TheShiftInAnAxis(element, "left", "right", around.[[width]], isRightToLeft), TheShiftInAnAxis(element, "top", "bottom", TheHeightOfTheContainingBlockOf(box), false) »
+
+helper def-cb: “The containing block of a static, relative, or sticky box is as defined by its formatting context”: the nearest block container around a box
+
+  operation TheBlockContainerAround(box) -- [def-cb+1/intro]
+    let around = box.[[parent]]
+    while around.[[kind]] is ~inline box~ do set around = around.[[parent]]
+    return around
+
+helper stickypos-insets: “For each side of the box, if the corresponding inset property is not auto, and the corresponding border edge of the box would be outside the corresponding edge of the sticky view rectangle, then the box must be visually shifted (as for relative positioning) to be inward of that sticky view rectangle edge, insofar as it can while its position box remains contained within its containing block. The position box is its margin box, except that for any side for which the distance between its margin edge and the corresponding edge of its containing block is less than its corresponding margin, that distance is used in place of that margin”
+
+  operation TheOffsetOfAStickyBox(element, box, around) -- [sticky-position, coords/prose-4]
+    let port = TheNearestScrollportAround(box, element.[[node document]])
+    let left = around.[[x]] + around.[[borders]][3] + around.[[paddings]][3]
+    let top = around.[[y]] + around.[[borders]][0] + around.[[paddings]][0]
+    let across = TheStickyShift(TheInsetOf(element, "left", port.[[width]]), TheInsetOf(element, "right", port.[[width]]), port.[[x]], port.[[width]], box.[[x]], TheWidthOfTheBorderBoxOf(box), left, around.[[width]], TheMarginAsItIsAskedFor(box, 3), TheMarginAsItIsAskedFor(box, 1))
+    let down = TheStickyShift(TheInsetOf(element, "top", port.[[height]]), TheInsetOf(element, "bottom", port.[[height]]), port.[[y]], port.[[height]], box.[[y]], TheHeightOfTheBorderBoxOf(box), top, around.[[height]], TheMarginAsItIsAskedFor(box, 0), TheMarginAsItIsAskedFor(box, 2))
+    return « across, down »
+
+helper stickypos-insets: “For a sticky positioned box, the inset properties represent insets from the respective edges of the nearest scrollport, defining the sticky view rectangle used to constrain the box's position. (For this purpose an auto value represents a zero inset.) If this results in a sticky view rectangle size in any axis less than the size of the border box of the sticky box in that axis, then the effective end-edge inset in the affected axis is reduced (possibly becoming negative) to bring the sticky view rectangle's size up to the size of the border box in that axis (where end is interpreted relative to the writing mode of the containing block)”
+
+  operation TheStickyShift(start, end, portBegin, portSize, begin, size, blockBegin, blockSize, marginBefore, marginAfter)
+    note "One axis. _begin_ is where the border box begins without the shift, and the block is the containing block's content."
+    let (startInset, endInset) = « start, end »
+    if start is ~auto~ then set startInset = 0
+    if end is ~auto~ then set endInset = 0
+    if portSize - startInset - endInset < size then set endInset = portSize - startInset - size -- [sticky-view-rectangle]
+    let shift = 0 -- [position-box]
+    if end is not ~auto~ and begin + size > portBegin + portSize - endInset then
+      let before = #min(marginBefore, begin - blockBegin)
+      set shift = #min(0, #max(portBegin + portSize - endInset - (begin + size), blockBegin + before - begin))
+    if start is not ~auto~ and begin + shift < portBegin + startInset then
+      let after = #min(marginAfter, blockBegin + blockSize - (begin + size))
+      set shift = #max(shift, #min(portBegin + startInset - begin, blockBegin + blockSize - after - (begin + size)))
+    return shift
+
+helper position-property: “the nearest ancestor scroll container's scrollport”, which is its padding box, or the viewport's; nothing here is scrolled before a script asks for it
+
+  operation TheNearestScrollportAround(box, document)
+    let around = box.[[parent]]
+    while around is not null
+      if around.[[node]] is an Object with slot [[Element]] and around.[[kind]] is not ~inline box~ and IsAScrollContainer(around.[[node]]) is true then return ThePaddingRectangleOf(around)
+      set around = around.[[parent]]
+    return TheInitialContainingRectangleOf(document)
+
+# Containing blocks (2.1).
+
+helper def-cb: “The containing block is established by the nearest ancestor box that establishes an absolute positioning containing block”, and for a fixed box “by the nearest ancestor box that establishes an fixed positioning containing block”; without one it is the initial containing block, or the layout viewport
+
+  operation TheContainingRectangleOf(box) -- [def-cb+1/item-2, def-cb+1/item-9, fixed-position]
+    let isFixed = false -- [def-cb+1/item-1, def-cb+1/item-8]
+    if TheComputedValueOf(box.[[node]], "position") is ~fixed~ then set isFixed = true
+    let at = box
+    while at is not null
+      for each element in at.[[inline boxes around]]
+        if EstablishesAContainingBlockForPositioned(element, isFixed) is true then return TheRectangleOfAnInlineBox(element)
+      set at = at.[[parent]]
+      if at is not null and at.[[node]] is an Object with slot [[Element]] and EstablishesAContainingBlockForPositioned(at.[[node]], isFixed) is true then
+        if at.[[kind]] is ~inline box~ then return TheRectangleOfAnInlineBox(at.[[node]]) -- [def-cb+1/item-5]
+        return ThePaddingRectangleOf(at) -- [def-cb+1/item-3]
+    return TheInitialContainingRectangleOf(box.[[node]].[[node document]]) -- [def-cb+1/item-7]
+
+helper position-property: “Values other than static make the box a positioned box, and cause it to establish an absolute positioning containing block for its descendants”
+
+  operation EstablishesAContainingBlockForPositioned(element, isFixed) -- [positioning-scheme, positioned-box, absolute-positioning-containing-block]
+    note "“A value other than none for the transform property” (CSS Transforms 1, 6), one of `filter` (Filter Effects 1, 5) and of `backdrop-filter`, and layout or paint containment (CSS Containment 2, 3.3 and 3.4) do it also for fixed boxes."
+    if isFixed is false and TheComputedValueOf(element, "position") is not ~static~ then return true
+    if DoTransformsEstablishAContainingBlock(element) is true or IsAContainingBlockForPositionedDescendants(element) is true then return true
+    let contain = TheComputedValueOf(element, "contain")
+    for each one in TheListOfValues(contain)
+      if one is one of (~layout~, ~paint~, ~strict~, ~content~) then return true
+    return false
+
+helper def-cb: “the containing block is formed by the padding edge of the ancestor”
+
+  operation ThePaddingRectangleOf(box) -- [def-cb+1/item-4]
+    return containing rectangle { [[x]]: box.[[x]] + box.[[borders]][3], [[y]]: box.[[y]] + box.[[borders]][0], [[width]]: box.[[width]] + box.[[paddings]][3] + box.[[paddings]][1], [[height]]: box.[[height]] + box.[[paddings]][0] + box.[[paddings]][2] }
+
+helper def-cb: “the containing block is the initial containing block”, and for a fixed box “in continuous media, the layout viewport”
+
+  operation TheInitialContainingRectangleOf(document)
+    let size = TheSizeOfTheInitialContainingBlockOf(document)
+    return containing rectangle { [[x]]: 0, [[y]]: 0, [[width]]: size.[[width]], [[height]]: size.[[height]] }
+
+helper def-cb: “a rectangle from the start-most content edges (in both axes) of the first box fragment of the ancestor, and the end-most content edges of the end-most box fragment(s) of the ancestor in each axis”. CSS 2 has the padding boxes of the first and the last (10.1), and so have the browsers
+
+  operation TheRectangleOfAnInlineBox(element) -- [def-cb+1/item-6]
+    let fragments = all one in WhatIsKnownOf(element).[[boxes]] satisfying (one.[[kind]] is ~inline box~)
+    let first = ThePaddingRectangleOf(fragments[0])
+    let last = ThePaddingRectangleOf(#last(fragments))
+    let (right, bottom) = « last.[[x]] + last.[[width]], last.[[y]] + last.[[height]] »
+    return containing rectangle { [[x]]: first.[[x]], [[y]]: first.[[y]], [[width]]: NoLessThanZero(right - first.[[x]]), [[height]]: NoLessThanZero(bottom - first.[[y]]) }
+
+# Absolutely positioned boxes (3.5 and 4).
+
+helper abspos-layout: “Absolute positioning not only takes a box out of flow, but also lays it out in its containing block (after the final size of the containing block has been determined)”
+
+  operation LayOutAnAbsolutelyPositionedBox(box) -- [absolute-position, position-property/prose-2, coords/prose-2]
+    note "Its [[x]] and [[y]] are its static position on the page, and become its place."
+    let around = TheContainingRectangleOf(box) -- [original-containing-block]
+    perform TakeTheEdgesOf(box, around.[[width]])
+    let across = AnAxis(box, around.[[x]], around.[[width]], "left", "right", box.[[x]], box.[[static alignment]][0], TheEdgesAtTheSidesOf(box), « 3, 1 »)
+    let down = AnAxis(box, around.[[y]], around.[[height]], "top", "bottom", box.[[y]], box.[[static alignment]][1], TheEdgesAboveAndBelow(box), « 0, 2 »)
+    if box.[[kind]] is ~replaced~ then perform LayOutAReplacedBox(box, around)
+    else
+      let width = TheSizeInAnAxis(box, "width", around.[[width]], across)
+      if width is ~auto~ then set width = TheAutomaticWidthOf(box, across)
+      set box.[[width]] = BetweenTheLimitsInAnAxis(box, width, "min-width", "max-width", around.[[width]], across)
+      let height = TheSizeInAnAxis(box, "height", around.[[height]], down)
+      if height is ~auto~ and down.[[start]] is not ~auto~ and down.[[end]] is not ~auto~ then set height = TheStretchedSizeIn(down)
+      set box.[[height for percentages]] = null
+      if height is not ~auto~ then set box.[[height for percentages]] = BetweenTheLimitsInAnAxis(box, height, "min-height", "max-height", around.[[height]], down)
+      let content = LayOutAnIndependentFormattingContext(box)
+      if height is ~auto~ then set height = content
+      set box.[[height]] = BetweenTheLimitsInAnAxis(box, height, "min-height", "max-height", around.[[height]], down)
+    set box.[[x]] = InTheRangeOfLayout(ThePlaceInAnAxis(box, across, box.[[width]], true))
+    set box.[[y]] = InTheRangeOfLayout(ThePlaceInAnAxis(box, down, box.[[height]], false))
+    return ~unused~
+
+helper abspos-layout: Bookkeeping for one axis of an absolutely positioned box
+
+  operation AnAxis(box, place, whole, startSide, endSide, static, staticAlignment, edges, sides)
+    return axis { [[start]]: TheInsetOf(box.[[node]], startSide, whole), [[end]]: TheInsetOf(box.[[node]], endSide, whole), [[place]]: place, [[whole]]: whole, [[static]]: static, [[static alignment]]: staticAlignment, [[edges]]: edges, [[margins]]: « box.[[margins]][sides[0]], box.[[margins]][sides[1]] », [[sides]]: « startSide, endSide » }
+
+helper abspos-layout: “Percentages, however, are resolved against the original containing block size”: `width` or `height` in pixels, without what `box-sizing: border-box` counts with it, or ~auto~ and ~none~
+
+  operation TheSizeInAnAxis(box, property, whole, axis)
+    let value = TheComputedValueOf(box.[[node]], property)
+    if value is ~auto~ or value is ~none~ then return value
+    perform StopAtAKeyword(value, property)
+    let size = TheLengthInPixelsWithin(value, whole)
+    if TheComputedValueOf(box.[[node]], "box-sizing") is ~border-box~ then set size = size - axis.[[edges]]
+    return NoLessThanZero(size)
+
+helper abspos-layout: “its preferred size capped by its maximum size (if any), floored by its minimum size”
+
+  operation BetweenTheLimitsInAnAxis(box, size, least, most, whole, axis)
+    let out = size
+    let upper = TheSizeInAnAxis(box, most, whole, axis)
+    if upper is not ~none~ then set out = #min(out, upper)
+    let lower = TheSizeInAnAxis(box, least, whole, axis)
+    if lower is not ~auto~ then set out = #max(out, lower) -- [abspos-auto-size/prose-3]
+    return out
+
+helper resolving-insets: “If these adjustments result in an effective containing block size in any axis less than zero, then the weaker inset in the affected axis is reduced (possibly becoming negative) to bring that size up to zero. In the case that only one inset is auto, that is the weaker inset (whose opposite inset is the stronger inset); otherwise the weaker inset is the inset of the end edge (where end is interpreted relative to the writing mode of the containing block)”
+
+  operation TheSizeBetweenTheInsets(axis) -- [inset-modified-containing-block, absolute-position-containing-block]
+    note "How large the inset-modified containing block is: without an inset at a side it goes to the edge of the containing block, and without any from the static position on."
+    let (start, end) = « axis.[[start]], axis.[[end]] »
+    if start is ~auto~ and end is ~auto~ then
+      if axis.[[static alignment]] is ~end~ then return NoLessThanZero(axis.[[static]] - axis.[[place]]) -- [resolving-insets+1/item-3, resolving-insets+1/item-4]
+      if axis.[[static alignment]] is ~center~ then return NoLessThanZero(2 * #min(axis.[[static]] - axis.[[place]], axis.[[place]] + axis.[[whole]] - axis.[[static]])) -- [resolving-insets+1/item-5, resolving-insets+1/item-6]
+      return NoLessThanZero(axis.[[place]] + axis.[[whole]] - axis.[[static]]) -- [resolving-insets+1/item-1, resolving-insets+1/item-2]
+    if start is ~auto~ then set start = 0 -- [resolving-insets+1/intro]
+    if end is ~auto~ then set end = 0
+    return NoLessThanZero(axis.[[whole]] - start - end) -- [weaker-inset, stronger-inset]
+
+helper abspos-auto-size: “Its automatic size is its stretch-fit size”: what is left of the inset-modified containing block
+
+  operation TheStretchedSizeIn(axis) -- [abspos-auto-size/prose-2, abspos-auto-size+1/item-2]
+    return NoLessThanZero(TheSizeBetweenTheInsets(axis) - axis.[[margins]][0] - axis.[[edges]] - axis.[[margins]][1])
+
+prose abspos-auto-size: For the purpose of computing these sizes, any auto margins are treated as zero.
+
+  operation TheAutomaticWidthOf(box, axis) -- [abspos-auto-size+1/intro]
+    if axis.[[start]] is not ~auto~ and axis.[[end]] is not ~auto~ and IsJustTheKeyword(TheComputedValueOf(box.[[node]], "justify-self"), ~auto~) is true then return TheStretchedSizeIn(axis) -- [abspos-auto-size+1/item-1]
+    return TheShrinkToFitWidthOf(box, TheStretchedSizeIn(axis)) -- [abspos-auto-size+1/item-3, abspos-auto-size+1/item-4]
+
+helper abspos-margins: “the remaining space is calculated as the size of its inset-modified containing block in the relevant axis minus the box's used size in the relevant axis, and this remaining space is divided among any auto margins in the relevant axis”
+
+  operation ThePlaceInAnAxis(box, axis, size, isAcross)
+    note "Where the border box begins."
+    let (start, end) = « axis.[[start]], axis.[[end]] »
+    let outer = axis.[[margins]][0] + axis.[[edges]] + size + axis.[[margins]][1]
+    if start is ~auto~ and end is ~auto~ then -- [static-position]
+      if axis.[[static alignment]] is ~end~ then return axis.[[static]] - outer + axis.[[margins]][0]
+      if axis.[[static alignment]] is ~center~ then return InUnitsOfLayout(axis.[[static]] - outer / 2) + axis.[[margins]][0]
+      return axis.[[static]] + axis.[[margins]][0]
+    if start is ~auto~ then return axis.[[place]] + axis.[[whole]] - end - outer + axis.[[margins]][0] -- [abspos-alignment/prose-1, abspos-margins/prose-1]
+    if end is ~auto~ then return axis.[[place]] + start + axis.[[margins]][0]
+    let room = axis.[[whole]] - start - end - outer -- [abspos-margins/prose-2]
+    let isStartAuto = IsJustTheKeyword(TheComputedValueOf(box.[[node]], #stringConcat("margin-", axis.[[sides]][0])), ~auto~)
+    let isEndAuto = IsJustTheKeyword(TheComputedValueOf(box.[[node]], #stringConcat("margin-", axis.[[sides]][1])), ~auto~)
+    let isRightToLeft = false
+    if isAcross is true and TheDirectionOfABox(TheBlockContainerAround(box)) is ~rtl~ then set isRightToLeft = true
+    let before = 0
+    if isStartAuto is true and isEndAuto is true then -- [abspos-alignment/prose-2]
+      set before = InUnitsOfLayout(room / 2)
+      if room < 0 and isAcross is true then
+        if isRightToLeft is true then set before = room else set before = 0
+    else if isStartAuto is true then set before = room
+    else if isEndAuto is false and isRightToLeft is true then set before = room -- [abspos-alignment/prose-3]
+    if isStartAuto is true then set box.[[margins]][IndexOfASide(axis.[[sides]][0])] = before
+    if isEndAuto is true then set box.[[margins]][IndexOfASide(axis.[[sides]][1])] = room - before
+    return axis.[[place]] + start + axis.[[margins]][0] + before
+
+helper abspos-margins: Bookkeeping for the sides of a box, from the top one on in the direction of the clock
+
+  operation IndexOfASide(side)
+    if side is "top" then return 0
+    if side is "right" then return 1
+    if side is "bottom" then return 2 else return 3
+
+# The static position (3.5.2).
+
+helper staticpos-rect: “When both inset properties in a given axis are auto, they are resolved into a static position by aligning the box into its static-position rectangle, an alignment container derived from the formatting context the box would have participated in if it were position: static (independent of its actual containing block)”
+
+  operation NoteTheStaticPositionOf(box, containing, x, y) -- [static-position-rectangle, static-position-containing-block, staticpos-rect/prose-2, prose-4]
+    note "In the block formatting context that it would have been in. Of a block that goes from right to left it is the right edge."
+    set box.[[static alignment]] = « ~start~, ~start~ »
+    if TheDirectionOfABox(containing) is ~rtl~ then set box.[[static alignment]] = « ~end~, ~start~ »
+    set box.[[x]] = x
+    set box.[[y]] = y
+    return ~unused~
+
+helper staticpos-rect: “Finding the static position … assumes that both float and clear (as well as position) have their initial values, and can consequently require assuming a different hypothetical value for display as well”: whether an element would have an inline-level box then
+
+  operation WouldBeInline(element)
+    let type = TheDisplayTypeIn(TheSpecifiedValueFor(element, "display"))
+    if type.[[outer]] is ~inline~ then return true else return false
+
+helper staticpos-rect: “a zero-thickness rectangle spanning between the inline-axis sides of the box's static-position containing block”: its start side, which is the right one of a block from right to left
+
+  operation TheStaticEdgeOf(containing, x)
+    if TheDirectionOfABox(containing) is ~rtl~ then return x + containing.[[width]] else return x
+
+helper stickypos-insets: “its corresponding margin”: the one of the box without what it takes to fill the width of its containing block (CSS 2, 10.3.3), and the used one where `auto` asks for it
+
+  operation TheMarginAsItIsAskedFor(box, side)
+    if IsAnAutoMargin(box, side) is true then return box.[[margins]][side]
+    let names = « "margin-top", "margin-right", "margin-bottom", "margin-left" »
+    return TheLengthInPixelsWithin(TheComputedValueOf(box.[[node]], names[side]), TheBlockContainerAround(box).[[width]])
