@@ -229,14 +229,15 @@ def selectors_below_zero : Bool :=
 
 /-! ## Moves -/
 
-/-- spec 064 FR4: a distance that is near to the value for one width gets that, with its sign: nearer than the cut-in, and not as near (`tt_instructing_glyphs#the-single_width_cut_in`). The value is 50 units, which are 100 here. -/
+/-- spec 064 FR4: a distance that is near to the value for one width gets that: nearer than the cut-in, and not as near (`tt_instructing_glyphs#the-single_width_cut_in`), so that none on the other side of 0 is near to it. The value is 50 units, which are 100 here. -/
 def one_width : Bool :=
     let of (distance : Int) := given (singleWidth? distance) at16 { ready with graphics := { singleWidthCutIn := 10, singleWidthValue := 50 } }
-    [90, 91, 100, 109, 110, -91, -90, 0].map of == [some none, some (some 100), some (some 100), some (some 100), some none, some (some (-100)), some none, some none] &&
+    [90, 91, 100, 109, 110, -91, -90, 0].map of == [some none, some (some 100), some (some 100), some (some 100), some none, some none, some none, some none] &&
     given (singleWidth? 0) at16 { ready with graphics := { singleWidthCutIn := 10, singleWidthValue := 0 } } == some (some 0) && given (singleWidth? 0) == some none &&
-    -- a distance of 0 has the sign of one above it
+    -- a large cut-in reaches over 0
     given (singleWidth? 0) at16 { ready with graphics := { singleWidthCutIn := 101, singleWidthValue := 50 } } == some (some 100) &&
-    given (singleWidth? 95) at16 { ready with graphics := { singleWidthCutIn := 10, singleWidthValue := -50 } } == some (some 100)
+    given (singleWidth? 95) at16 { ready with graphics := { singleWidthCutIn := 10, singleWidthValue := -50 } } == some none &&
+    given (singleWidth? (-95)) at16 { ready with graphics := { singleWidthCutIn := 10, singleWidthValue := -50 } } == some (some (-100))
 
 #guard one_width
 

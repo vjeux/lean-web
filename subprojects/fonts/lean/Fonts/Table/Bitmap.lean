@@ -62,7 +62,7 @@ def colorAt (data : Bytes) (_isByteAligned : Bool) (width row column : Nat) : Re
   return (← data.u8 (k + 2), ← data.u8 (k + 1), ← data.u8 k, ← data.u8 (k + 3))
 
 /-- The part of a composite image that a component covers: its top left corner is at its offsets from the left and the top
-(`ebdt#table-structure`). A pixel is black where one of the components has it so. -/
+(`ebdt#table-structure`). A pixel is black where one of the components has it so, and what is beyond the edges is cut off (`docs/open-points.md`). -/
 def componentAt (xOffset yOffset : Int) (width height : Nat) (row column : Nat) : Option (Nat × Nat) :=
   let (r, c) := ((row : Int) - yOffset, (column : Int) - xOffset)
   if 0 ≤ r ∧ r < height ∧ 0 ≤ c ∧ c < width then some (r.toNat, c.toNat) else none

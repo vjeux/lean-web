@@ -233,7 +233,7 @@ structure Image where
   place? : Option Placement
 deriving Inhabited
 
-/-- The pixels of an image, row by row from the top, with what is left of some work. A component is an image of the same strike, put in with its top left corner at its offsets (`ebdt#table-structure`); what is black in one of them is black.
+/-- The pixels of an image, row by row from the top, with what is left of some work. A component is an image of the same strike, put in with its top left corner at its offsets (`ebdt#table-structure`); what is black in one of them is black (`docs/open-points.md`).
 A component that is not there, or that is a PNG, is no part of such a glyph. -/
 def pixelsOf (imageOf : (glyph : Nat) → Read (Option Image)) (bitDepth : Nat) : (left work : Nat) → Image → Read (Array Nat × Option Bytes × Nat)
   | 0, _, _ => .error (.limit "components of a bitmap")

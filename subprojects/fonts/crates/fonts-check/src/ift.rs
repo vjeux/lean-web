@@ -20,6 +20,8 @@ use conformance::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::rows::OURS;
+
 /// Where the cases are, from the root of the checkout, in which a comparison runs.
 const PROFILES: &str = "tests/profiles/ift";
 const DRIVER: &str = include_str!("ift_driver.rs");
@@ -98,8 +100,9 @@ impl Suite for Ift {
             let made: Value = serde_json::from_str(&given.input).with_context(|| name.clone())?;
             for (profile, lines) in &given.gives {
                 let end = end_of(lines).with_context(|| name.clone())?;
+                let slice = if profile == "standard" { OURS } else { "profiles" };
                 all.push(Case {
-                    id: format!("profiles/{name}/{profile}"),
+                    id: format!("{slice}/{name}/{profile}"),
                     request: json!({ "incremental": made, "client": client_of(profile)? }),
                     expected: serde_json::to_value(end)?,
                 });

@@ -1,5 +1,6 @@
 //! The cases of `tests/profiles/opentype/` and `tests/profiles/cff/` (spec 004 FR20, FR26; spec 064 FR22): a small font for each row of `docs/disagreements.md` about a library that browsers draw with.
-//! The suite `fonts/rows` holds our program to what the text says and to what each library does, and `cargo xtask differential fonts/rows` holds FreeType, skrifa and HarfBuzz to the same lines.
+//! The suite `fonts/rows` holds our program to what each library does, in its slice `libraries`, and `cargo xtask differential fonts/rows` holds FreeType, skrifa and HarfBuzz to the same lines. The lines under
+//! `standard` were written by our own program: in the slice `written-by-us` they only show that it has not changed, and say nothing of whether it does what the text says.
 //!
 //! The input is a line of JSON: the font in hexadecimal digits, what is asked, and of which glyph, at which size and at which place on the axes. What somebody gives is a line for each thing that there is
 //! to say, so that two libraries with the same answer have the same lines; `nothing` stands for no answer.
@@ -28,6 +29,9 @@ const PNG: &str = "png ";
 const PROFILES: &str = "tests/profiles";
 const TEXTS: [&str; 2] = ["opentype", "cff"];
 const NOTHING: &str = "nothing";
+
+/// The slice of a suite for the lines under `standard` in `tests/profiles/`. Nobody but our own program gave them, so that they tell when an answer changes, and never that one is right (spec 002 FR12).
+pub const OURS: &str = "written-by-us";
 
 /// What is asked of a font.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -130,6 +134,11 @@ impl Who {
     fn of(name: &str) -> Result<Who> {
         let found = ALL.iter().find(|(own, _)| *own == name);
         Ok(found.with_context(|| format!("nobody is called {name}"))?.1)
+    }
+
+    /// The slice of the suite with the answers: what a library was asked for, or what our own program once gave for the text.
+    fn slice(self) -> &'static str {
+        if self == Who::Standard { OURS } else { "libraries" }
     }
 
     /// Whose numbers our program is asked for; HarfBuzz has its own only for lines.
@@ -666,9 +675,10 @@ impl Suite for Rows {
         for (name, _, given) in given(&inputs.own().join("../../.."))? {
             let asked: Asked = serde_json::from_str(&given.input).with_context(|| name.clone())?;
             for (who, gives) in &given.gives {
+                let asks = Who::of(who).with_context(|| name.clone())?;
                 all.push(Case {
-                    id: format!("{name}/{who}"),
-                    request: asked.request(Who::of(who).with_context(|| name.clone())?),
+                    id: format!("{}/{name}/{who}", asks.slice()),
+                    request: asked.request(asks),
                     expected: json!({ "asked": asked, "gives": gives, "notYet": given.not_yet.contains(who) }),
                 });
             }
@@ -844,6 +854,15 @@ mod tests {
             ours(&text, &json!({ "direction": "ltr", "unitsPerEm": 1, "glyphs": [] })).unwrap(),
             ["no glyph"]
         );
+    }
+
+    /// spec 064 FR22; spec 002 FR12: the lines that our own program wrote are no answers of anybody else, and count in a slice of their own.
+    #[test]
+    fn lines_of_our_own_count_apart() {
+        let ours: Vec<&str> =
+            ALL.iter().filter(|(_, who)| who.slice() == "written-by-us").map(|(name, _)| *name).collect();
+        assert_eq!(ours, ["standard"]);
+        assert!(ALL.iter().all(|(name, who)| *name == "standard" || who.slice() == "libraries"));
     }
 
     /// spec 064 FR22; spec 004 FR20: a case that says `not yet` fails when our program does so already, and any other one when it does not.

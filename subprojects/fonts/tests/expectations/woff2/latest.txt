@@ -16,6 +16,7 @@ run AuthoringTool
 run Decoder
 run Format
 run profiles
+run written-by-us
 
 fail (docs/disagreements.md, woff2/loca-before-glyf): the file is refused: a loca table that is not behind its glyf table
   Decoder/validation-off-012

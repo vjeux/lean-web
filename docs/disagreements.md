@@ -341,7 +341,7 @@ Seen in the same three engines, through `Intl.Collator`.
 
 ## OpenType
 
-What the libraries that browsers draw and shape text with do otherwise than OpenType 1.9.1 says: FreeType 2.15.0, HarfBuzz 15.2.0 and skrifa 0.49.0, which Chromium 159 has. Each case is a small font in hexadecimal digits, what is asked about it, and what comes of it in each library that has an answer. The suite `fonts/rows` holds `Fonts` to these lines, with the numbers of a library where it has them (`Fonts.Rounding`, `Fonts.Metrics.LineChoice`), and `cargo xtask differential fonts/rows` holds the three libraries to them. What random fonts show is counted by these cases in `fonts/outlines`, `fonts/bitmaps`, `fonts/colors` and `fonts/mathematics`. Skia draws for Chromium and WebKit, and what it does with an answer is in a line where it was read in its source. What the text leaves open is in [open-points.md](open-points.md#fonts).
+What the libraries that browsers draw and shape text with do otherwise than OpenType 1.9.1 says: FreeType 2.15.0, HarfBuzz 15.2.0 and skrifa 0.49.0, which Chromium 159 has. Each case is a small font in hexadecimal digits, what is asked about it, and what comes of it in each library that has an answer. The suite `fonts/rows` holds `Fonts` to these lines, with the numbers of a library where it has them (`Fonts.Rounding`, `Fonts.Metrics.LineChoice`). The lines under `standard` are those that our own program gave, and somebody read each of them beside its page on Jan 2 2027; so they are a slice of their own, `written-by-us`, and count for nothing beside those of the libraries. And `cargo xtask differential fonts/rows` holds the three libraries to them. What random fonts show is counted by these cases in `fonts/outlines`, `fonts/bitmaps`, `fonts/colors` and `fonts/mathematics`. Skia draws for Chromium and WebKit, and what it does with an answer is in a line where it was read in its source. What the text leaves open is in [open-points.md](open-points.md#fonts).
 
 ### Files and variations
 
@@ -413,8 +413,8 @@ What the libraries that browsers draw and shape text with do otherwise than Open
 | `opentype/a-component-of-a-bitmap` | A component of a bitmap is put at so many pixels across and down, and is a bitmap of any format (`ebdt#table-structure`) | as the text says for pixels of one bit | – | has no image for a glyph with components | `skrifa` |
 | `opentype/a-component-of-grays` | The same | moves it by so many bits across, also where a pixel has 2, 4 or 8 bits | – | the same | `freetype`, `skrifa` |
 | `opentype/a-component-of-packed-rows` | The same | of components whose rows don't begin with a new byte it loses pixels behind the first byte of a row | – | the same | `freetype`, `skrifa` |
-| `opentype/two-components-over-each-other` | The darker pixel of several components is seen (`ebdt#table-structure`) | has the bits of both | – | the same | `freetype`, `skrifa` |
-| `opentype/a-component-beyond-an-edge` | – | the glyph has no image | – | the same | `freetype`, `skrifa` |
+| `opentype/two-components-over-each-other` | Nothing of components that cover each other (`ebdt#table-structure`, [open-points.md](open-points.md#fonts)). Here the darker pixel is seen | has the bits of both | – | the same | `freetype`, `skrifa` |
+| `opentype/a-component-beyond-an-edge` | Components are "positioned anywhere in the composite glyph" (`ebdt#table-structure`), and nothing is said of what is beyond its edges. Here that is cut off | the glyph has no image | – | the same | `freetype`, `skrifa` |
 | `opentype/rows-one-behind-the-other` | The formats 2 and 7 have their rows one behind the other (`ebdt#format-2-small-metrics-bit-aligned-data`) | reads them as if each row began with a new byte when the data are as long as that would be for 1 bit to a pixel, which one of Apple's fonts needs (read). With more bits that is so for images of the right length, too | – | as the text says | `freetype` |
 | `opentype/the-last-pair-of-an-index` | The last pair of an index of format 4 is where the images end, and a glyph is looked for among the others (`eblc#indexsubtable-formats:2`) | as the text says | does not know the format | looks for it among all pairs, by halves: with 0 for the last number, which the text leaves open, it finds none of the glyphs in the second half | `skrifa` |
 | `opentype/a-picture-by-an-index-of-format-4` | The same | as the text says | does not know the format, so the glyph has no picture | as the text says, with 65,535 for the last number | `harfbuzz` |
@@ -440,8 +440,8 @@ FreeType gives one paint after the other, and the cases have for it what Skia dr
 | `opentype/a-line-without-stops` | A line without stops is transparent black (`colr#color-lines`) | gives the line. Skia draws neither it nor what comes behind it | as the text says | paints nothing there, and the rest | `freetype`, `skrifa` |
 | `opentype/a-line-of-one-stop` | One stop is the color of the whole line (`colr#color-lines:6`) | as the text says | as the text says | paints nothing for one that is repeated or reflected | `skrifa` |
 | `opentype/halfway-between-two-colors` | Colors between two stops are mixed in linear light (`cpal#interpolation-of-colors:1`) | in the numbers of sRGB, and not with their alpha multiplied into them, with Skia (read) | in the numbers of sRGB with their alpha multiplied into them, by its own rasterizer | the same as with FreeType, with Skia (read) | `harfbuzz` |
-| `opentype/a-color-that-a-palette-has-not` | A `COLR` paint or color stop that names an entry which the palette has not is not well formed, and is ignored (`colr#color-glyphs-as-a-directed-acyclic-graph:5`, [open-points.md](open-points.md#fonts)) | names it. Skia draws neither it nor what comes behind it | transparent black | names it, and it is magenta with Skia, in Chromium (read) | `freetype`, `harfbuzz`, `skrifa` |
-| `opentype/a-stop-whose-color-a-palette-has-not` | The same for a stop | the same | the same | the same | `freetype`, `harfbuzz`, `skrifa` |
+| `opentype/a-color-that-a-palette-has-not` | A paint has the index of an entry of `CPAL` (`colr#formats-2-and-3-paintsolid-paintvarsolid`), and nothing is said of one that the palette has not ([open-points.md](open-points.md#fonts)). Here such a paint is ignored | names it. Skia draws neither it nor what comes behind it | transparent black | names it, and it is magenta with Skia, in Chromium (read) | `freetype`, `harfbuzz`, `skrifa` |
+| `opentype/a-stop-whose-color-a-palette-has-not` | The same of a stop | the same | the same | the same | `freetype`, `harfbuzz`, `skrifa` |
 
 ### Instructions
 
@@ -451,24 +451,24 @@ What is not there:
 
 | Case | What the text says | FreeType | skrifa | Not yet here |
 |---|---|---|---|---|
-| `opentype/a-point-that-is-not-there` | A program that names a point, an entry, a place in the storage, a zone or an element of the stack that is not there is broken, and so is one that takes more from the stack than it has (`tt_instructions#the-stack`, `tt_instructing_glyphs#zone-pointers`) | goes on, and leaves what it would move there | goes on behind `SRP0` to `SRP2`, `MDAP`, `MSIRP`, `MDRP`, `MIRP`, `GC`, `MD` and the exceptions for points | |
+| `opentype/a-point-that-is-not-there` | No page says what becomes of a program that names a point, an entry, a place in the storage or an element of the stack that is not there, or that takes more from the stack than it has ([open-points.md](open-points.md#fonts)). Here it is broken | goes on, and leaves what it would move there | goes on behind `SRP0` to `SRP2`, `MDAP`, `MSIRP`, `MDRP`, `MIRP`, `GC`, `MD` and the exceptions for points | |
 | `opentype/a-point-that-a-shift-does-not-find` | The same | goes on | any other instruction stops the program when a point is not there. The glyph keeps what was moved before | |
 | `opentype/a-number-of-a-point-beyond-16-bits` | The same. A number has 32 bits (`tt_instructions#the-stack`) | the number of a point has 16 bits, and 32 in `SHP`, `SHPIX` and `IP`: 65,537 is point 1 | goes on without the point | |
-| `opentype/a-zone-that-is-not-there` | The same | goes on with the zone that was there | stops the program | |
-| `opentype/an-entry-that-is-not-there` | The same | reads 0, and writes nothing there | the same | |
-| `opentype/a-place-of-the-storage-that-is-not-there` | The same | reads 0, and writes nothing there | the same | |
-| `opentype/a-stack-with-too-few-numbers` | The same | an instruction that takes more than there is has 0 for everything | takes what is there, and 0 from an empty stack | |
-| `opentype/an-interpolation-without-a-reference-point` | The same | takes the points of `IP` from the stack, and moves none | leaves them on the stack | |
-| `opentype/an-element-of-the-stack-that-is-not-there` | `CINDEX` and `MINDEX` count from 1 on (`tt_instructions#copy-the-indexed-element-to-the-top-of-the-stack`) | `CINDEX` gives 0 for a number that is not there | with 0 it gives the 0 itself | |
-| `opentype/a-far-element-of-the-stack` | The same | the same | stops the program, in `MINDEX` as well, for any other number that is not there | |
-| `opentype/an-element-that-is-moved-and-not-there` | The same | `MINDEX` does nothing with a number that is not there | with 0 it takes the 0 itself | |
-| `opentype/a-number-that-is-not-rounded` | `NROUND` takes a number, and gives it with the compensation of the device (`tt_instructions#no-rounding-of-value`) | as the text says | takes nothing and gives nothing | |
+| `opentype/a-zone-that-is-not-there` | Any other number of a zone than 0 and 1 "is an error" (`tt_instructions#set-zone-pointer-0`) | goes on with the zone that was there | stops the program | |
+| `opentype/an-entry-that-is-not-there` | Nothing, as of a point that is not there | reads 0, and writes nothing there | the same | |
+| `opentype/a-place-of-the-storage-that-is-not-there` | The places go from 0 to `maxStorage` - 1 (`ttch01#the-storage-area`), and nothing is said of another one | reads 0, and writes nothing there | the same | |
+| `opentype/a-stack-with-too-few-numbers` | Nothing of an instruction that takes more than the stack has | an instruction that takes more than there is has 0 for everything | takes what is there, and 0 from an empty stack | |
+| `opentype/an-interpolation-without-a-reference-point` | Nothing, as of a point that is not there | takes the points of `IP` from the stack, and moves none | leaves them on the stack | |
+| `opentype/an-element-of-the-stack-that-is-not-there` | `CINDEX` copies the element *k*, and the one on top is the first (`tt_instructions#copy-the-indexed-element-to-the-top-of-the-stack`). Nothing of 0 | `CINDEX` gives 0 for a number that is not there | with 0 it gives the 0 itself | |
+| `opentype/a-far-element-of-the-stack` | Nor of an element that is not there | the same | stops the program, in `MINDEX` as well, for any other number that is not there | |
+| `opentype/an-element-that-is-moved-and-not-there` | Nor for `MINDEX` (`tt_instructions#move-the-indexed-element-to-the-top-of-the-stack`) | `MINDEX` does nothing with a number that is not there | with 0 it takes the 0 itself | |
+| `opentype/a-number-that-is-not-rounded` | `NROUND` takes a number and gives one (`tt_instructions#no-rounding-of-value`), and nothing is said of an empty stack | as the text says | takes nothing and gives nothing | |
 | `opentype/a-debug-call` | `DEBUG` takes a number and does nothing (`tt_instructions#debug-call`) | stops the program | as the text says | |
 | `opentype/a-shift-above-6` | – | `SDS` with a shift above 6 stops the program | the same | |
 | `opentype/a-jump-to-itself` | A jump ends at an instruction (`tt_instructions#jump`), and one by 0 at itself, with the next number of the stack | as the text says | one by 0 stops the program | |
-| `opentype/a-jump-to-itself-with-nothing-left` | The same: with nothing on the stack the program is broken | stops the program, and the glyph keeps what was moved before | the same | |
-| `opentype/a-jump-to-before-the-program` | One to before the program is broken | as the text says. In the program of a glyph that keeps what was moved before | takes it for the end of the program, as one behind it is | |
-| `opentype/a-jump-out-of-a-function` | One out of a function is broken | as the text says, in the same way | the same as before | |
+| `opentype/a-jump-to-itself-with-nothing-left` | The same, and nothing of a jump without a number on the stack | stops the program, and the glyph keeps what was moved before | the same | |
+| `opentype/a-jump-to-before-the-program` | Nothing of a jump to before the program ([open-points.md](open-points.md#fonts)). Here it is broken | as the text says. In the program of a glyph that keeps what was moved before | takes it for the end of the program, as one behind it is | |
+| `opentype/a-jump-out-of-a-function` | Nor of one out of a function. Here it is broken, too | as the text says, in the same way | the same as before | |
 
 Distances, vectors and points:
 
@@ -484,15 +484,15 @@ Distances, vectors and points:
 | `opentype/the-middle-between-two-points` | `ALIGNPTS` moves two points to the middle between them (`tt_instructions#align-points`) | moves both by the half, cut to a 64th, so that they can end a 64th apart | the same | |
 | `opentype/the-zones-of-two-points` | It takes the first point from `zp1` and the second one from `zp0` | takes the first one from `zp0` and the second one from `zp1` | the same | |
 | `opentype/a-flip-in-the-twilight-zone` | `FLIPPT` is for the points of `zp0` (`tt_instructions#flip-point`) | has it for the points of the glyph, whatever the zone is | the same | |
-| `opentype/a-range-in-the-twilight-zone` | `FLIPRGON` and `FLIPRGOFF` as well (`tt_instructions#flip-range-on`) | the same | the same | |
+| `opentype/a-range-in-the-twilight-zone` | Nothing of the zone of `FLIPRGON` and `FLIPRGOFF` (`tt_instructions#flip-range-on`, [open-points.md](open-points.md#fonts)). Here it is that of `zp0`, as for `FLIPPT` | the same | the same | |
 | `opentype/a-contour-that-was-shifted` | `IUP` moves the points of a contour with one touched point by as much as that one has moved (`tt_instructions#interpolate-untouched-points-through-the-outline`) | moves them from where they are, and not from where they were, so what was moved without a touch goes twice | the same | |
 | `opentype/an-interpolation-with-another-zone` | `IUP` is for the points of the glyph, so `zp2` has to be its zone (`tt_instructions#interpolate-untouched-points-through-the-outline`) | does not look at `zp2` | the same | |
 | `opentype/a-zone-that-is-shifted` | `SHZ` moves the points of the zone that it names (`tt_instructions#shift-zone-by-the-last-pt`) | as the text says | moves those of the zone in `zp2`, whatever it names | |
-| `opentype/a-value-below-0-for-no-distance` | `MIRP` gives the value the sign of the distance with `auto_flip` (`tt_instructions#move-indirect-relative-point`) | has 0 among the distances that go up, so a value below 0 turns around there | the same | |
+| `opentype/a-value-below-0-for-no-distance` | With `auto_flip` `MIRP` gives the value the sign of the distance (`tt_instructions#move-indirect-relative-point`), and 0 has none ([open-points.md](open-points.md#fonts)) | has 0 among the distances that go up, so a value below 0 turns around there | the same | |
 | `opentype/a-cut-in-between-two-zones` | It compares the two by the cut-in | does that only within one zone | the same | |
 | `opentype/a-width-beyond-the-cut-in` | The value for one width is used rather than both others where one is near to it (`tt_instructing_glyphs#the-single_width_cut_in`) | compares that with the distance by the cut-in, too | the same | |
-| `opentype/an-entry-below-0` | The entry -1 is not there (`tt_instructions#move-indirect-relative-point`) | `MIRP` has 0 for it | the same | |
-| `opentype/a-width-on-the-other-side-of-0` | The value for one width gets the sign of the distance (`tt_instructing_glyphs#the-single_width_cut_in`) | it has a sign of its own, and no distance on the other side of 0 is near to it | the same | |
+| `opentype/an-entry-below-0` | Nothing, as of an entry that is not there | `MIRP` has 0 for it | the same | |
+| `opentype/a-width-below-0` | The value for one width is used where the distance is near to it (`tt_instructing_glyphs#the-single_width_cut_in`), and a distance has a sign (`tt_instructing_glyphs#determining-distances`) | uses the value with the other sign for a distance below 0, so that -64 puts the point 64 to the right | the same | |
 | `opentype/lines-that-are-nearly-parallel` | `ISECT` puts a point where two lines meet, and in the middle of their four points when they are parallel (`tt_instructions#move-point-p-to-the-intersection-of-two-lines`) | takes lines for parallel that are less than 3° from each other | the same | |
 
 What a program can ask:
@@ -503,11 +503,11 @@ What a program can ask:
 | `opentype/a-stretched-glyph` | `GETINFO` tells about turned and stretched glyphs (`tt_instructions#get-information`) | tells nothing about them | the same. It has one size for both directions | |
 | `opentype/a-font-with-axes` | It tells about axes from version 41 of a scaler on (`tt_instructions#get-information`) | tells in every version whether the font has axes | the same | |
 | `opentype/axes-without-gvar` | The same | the same | tells of no axis in a font without `gvar`, and `GETVARIATION` and the code 0x92 stop the program there. Why is open | `skrifa` |
-| `opentype/stripes-above-each-other` | Selector 8 asks about smoothing up and down in the prose of `tt_instructions#get-information`, and about stripes that lie in its table | tells whether the stripes lie, in version 40 | the same | |
+| `opentype/stripes-above-each-other` | Selector 8 asks whether glyphs are smoothed up and down, by three places (`tt_instructions#get-information`, `cleartype#symmetrically-smoothed-cleartype-selector-bit-8-return-bit-15`), and by a table about stripes that lie ([opentype-selector-8](spec-issues/opentype-selector-8.md)) | tells whether the stripes lie, in version 40 | the same | |
 | `opentype/places-between-pixels` | Selector 10 asks whether glyphs stand between pixels (`tt_instructions#get-information`) | always yes with ClearType, in version 40 | the same | |
 | `opentype/the-place-on-an-axis` | `GETVARIATION` came with version 42 (`tt_instructions#get-variation`) | has it in every version for a font with axes | the same | |
-| `opentype/an-instruction-without-a-name` | No code is for the instruction 0x92 | has it for a font with axes, and it gives 17 | the same | |
-| `opentype/a-code-that-does-nothing` | 0x7F, `AA`, is no longer supported (`tt_instructions#adjust-angle`) | takes a number and does nothing | does nothing | |
+| `opentype/an-instruction-without-a-name` | No instruction has the code 0x92, and nothing is said of such a code ([open-points.md](open-points.md#fonts)). Here the program is broken | has it for a font with axes, and it gives 17 | the same | |
+| `opentype/a-code-that-does-nothing` | 0x7F, `AA`, "is no longer supported" (`tt_instructions#adjust-angle`), and nothing more. The same here | takes a number and does nothing | does nothing | |
 
 Programs, and how glyphs are drawn:
 
@@ -524,13 +524,13 @@ Programs, and how glyphs are drawn:
 | `opentype/a-function-for-strokes` | ClearType knows some functions by their instructions, and has them do nothing (`cleartype#typeman-talk-dstroke-and-istroke` and the sections behind it) | these are functions as all others | the same | |
 | `opentype/a-font-that-knows-stripes` | Along the finer grid of ClearType a value goes to a sixteenth of a pixel (`cleartype#cleartype-asymmetric-super-sampling`) | version 40: nothing is rounded when both vectors are straight across. Version 35: to whole pixels | everything goes to whole pixels | |
 | `opentype/a-font-that-knows-stripes-that-lie` | The same, up and down where the stripes lie | version 40: whole pixels up and down | the same | |
-| `opentype/a-cut-in-across-stripes` | Across it a sixteenth of the cut-in counts | version 40: as the text says, when both vectors are straight across | the whole cut-in | |
-| `opentype/a-smallest-distance-across-stripes` | And half of the smallest distance | version 40: as the text says, when both vectors are straight across | the whole distance | |
-| `opentype/a-font-program-that-asks-for-the-size` | The font program runs once, when a font is accessed first (`ttch01#the-font-program`), and nothing knows a size then | runs it again for each size, which it knows | the same | |
+| `opentype/a-cut-in-across-stripes` | Across it `SCVTCI` makes the cut-in a sixteenth, and nothing is said of a font without that instruction ([open-points.md](open-points.md#fonts)). Here it is a sixteenth, too | version 40: as the text says, when both vectors are straight across | the whole cut-in | |
+| `opentype/a-smallest-distance-across-stripes` | `SMD` makes the smallest distance half of it there, and the same is open | version 40: as the text says, when both vectors are straight across | the whole distance | |
+| `opentype/a-font-program-that-asks-for-the-size` | The font program runs once, when a font is accessed first (`ttch01#the-font-program`), and nothing says what `MPPEM` gives then ([open-points.md](open-points.md#fonts)). Here it is 0 | runs it again for each size, which it knows | the same | |
 | `opentype/a-storage-of-the-font-program` | What it leaves in the storage is there for the other programs | only its functions and instructions stay | the control value program goes on with all that it left: its stack, its storage, its control values and its points | |
 | `opentype/an-offset-on-the-grid` | The offset of a component goes to whole pixels with ROUND_XY_TO_GRID (`glyf#composite-glyph-description`) | as the text says | only up and down | |
 | `opentype/an-offset-on-the-grid-with-stripes` | The same | version 40: only up and down with ClearType | the same | |
-| `opentype/an-offset-on-the-grid-of-no-glyph` | The same | not at all when glyphs are not to be fitted | the same | |
+| `opentype/an-offset-on-the-grid-of-no-glyph` | The same, and not what holds when "grid-fitting" is inhibited (`tt_instructions#instruction-execution-control`, [open-points.md](open-points.md#fonts)). Here the offset goes to whole pixels | not at all when glyphs are not to be fitted | the same | |
 | `opentype/the-touch-of-another-glyph` | No point is touched when a program begins (`tt_instructing_glyphs#interpolating-points`) | the four phantom points have the touches that the glyphs and the parts before it left at their places in a list of all points | as the text says | |
 | `opentype/the-height-of-the-left-side` | The phantom points of a glyph are scaled as all points are (`ttch01#converting-funits-to-pixels`) | the heights of the first two stay in units of the font in a glyph that has no points of its own, where `gvar` moves them up or down | as the text says, and then to a whole pixel, as before every program | |
 | `opentype/the-height-of-the-upper-side` | The same | as the text says, and then to a whole pixel | the third and the fourth one of a glyph without points do not go along with `gvar` | |
@@ -615,10 +615,9 @@ Each has a small font, and its field of `Fonts.Layout.Profile`, `Manner` or `Set
 |---|---|---|---|
 | `opentype/two-joined-glyphs` | Two joined glyphs stand with their points on each other (`gpos#lookup-type-3-subtable-cursive-attachment-positioning`) | Both also end at the joint, so that the line gets shorter (`cutsAtJoints`) | |
 | `opentype/a-joint-in-a-context` | A glyph is joined with "the following glyph" (`gpos#lookup-type-3-subtable-cursive-attachment-positioning`) | with the one before it, which makes a difference where a context names one glyph (`joinsBackwards`) | |
-| `opentype/a-joint-over-another-one` | Nothing of a glyph that two lookups join (`docs/open-points.md`) | The chain of the glyph that is joined again turns round, up to the glyph that it hangs on from then on (`turnRound`) | |
-| `opentype/a-letter-that-hangs-on-its-mark` | Nothing of two glyphs that hang on each other | The one that the other hangs on from now on is free, and stands on the line again (`attachesAtOnce`) | |
+| `opentype/a-joint-over-another-one` | Nothing of a glyph that two lookups join (`docs/open-points.md`). Here the last one counts | The chain of the glyph that is joined again turns round, up to the glyph that it hangs on from then on (`turnRound`) | |
 | `opentype/a-chain-of-seventy` | Every two joined glyphs have their points on each other | goes 64 steps along a chain, and the glyph at which they end stays where it is by then (`mostChain?`) | |
-| `opentype/a-mark-on-a-joined-letter` | A mark is put on an anchor of its base, wherever that is in the end (`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning`) | It follows its base along the line. Across the line it goes with where the base was when the mark was attached (`attachesAtOnce`) | |
+| `opentype/a-mark-on-a-joined-letter` | A mark is put on an anchor of its base (`gpos#lookup-type-4-subtable-mark-to-base-attachment-positioning`), and nothing is said of a base that moves behind that ([open-points.md](open-points.md#fonts)). Here the mark goes with it | It follows its base along the line. Across the line it goes with where the base was when the mark was attached (`attachesAtOnce`) | |
 | `opentype/a-base-that-is-passed-over` | Glyphs that the flags of a lookup leave out are as though they "were not present" (`chapter2#lookup-table`) | The search for what a mark is on passes over marks and nothing else, whatever the flags say (`seesBases`) | |
 | `opentype/a-mark-behind-a-letter-that-is-passed-over` | The mark that carries another one is the glyph before it, "skipping glyphs according to LookupFlags" (`gpos#lookup-type-6-subtable-mark-to-mark-attachment-positioning`) | Of the flags only the class of marks and the set of marks count, so there can be no letter between the two (`seesBases`) | |
 | `opentype/a-letter-that-carries-a-mark` | The second coverage table says what carries a mark (`gpos#lookup-type-6-subtable-mark-to-mark-attachment-positioning`) | only a glyph that is a mark by its class does (`needsMarks`) | |
@@ -632,11 +631,11 @@ Each has a small font, and its field of `Fonts.Layout.Profile`, `Manner` or `Set
 | `opentype/a-letter-inside-of-a-ligature` | The same, and it is said of marks | A letter that the lookup passed over is on the component before it, too, and so makes no sequence with a mark that is on none (`countsLetters`) | |
 | `opentype/a-letter-and-a-mark-without-classes` | In a font without classes of glyphs a client has to "define and maintain" them (`gdef#overview`), and not how. Here a glyph that several were made into is a ligature | A letter with its own marks stays a base glyph (`countsLetters`) | |
 | `opentype/a-ligature-of-one-glyph` | The same | A glyph that becomes a ligature alone keeps its class (`countsLetters`) | |
-| `opentype/a-sequence-of-no-glyphs` | "The use of multiple substitution for deletion of an input glyph is prohibited" (`gsub#lookup-type-2-subtable-multiple-substitution`) | deletes the glyph, and looks at the one that comes into its place next (`deletes`) | |
-| `opentype/a-context-whose-glyph-goes-away` | The lookups of a context are for the glyphs of its sequence (`chapter2#sequence-lookup-record`) | When the last one of these goes away, the next glyph of the text has its place (`deletes`) | |
+| `opentype/a-sequence-of-no-glyphs` | "The use of multiple substitution for deletion of an input glyph is prohibited" (`gsub#lookup-type-2-subtable-multiple-substitution:1`), and not what a client does with such a font ([open-points.md](open-points.md#fonts)). Here the glyph stays | deletes the glyph, and looks at the one that comes into its place next (`deletes`) | |
+| `opentype/a-context-whose-glyph-goes-away` | The same. The lookups of a context are for the glyphs of its sequence (`chapter2#sequence-lookup-record`) | When the last one of these goes away, the next glyph of the text has its place (`deletes`) | |
 | `opentype/a-ligature-beyond-its-context` | A lookup goes on behind the sequence of a context (`chapter2#lookup-table`) | When a ligature took in more glyphs than that sequence has, it goes on with the ligature (`nested`) | |
 | `opentype/a-reverse-lookup-in-a-context` | A context can name every lookup (`chapter2#sequence-lookup-record`) | One that goes from the end of a text to its start does nothing there (`lacksReverseInside`) | |
-| `opentype/a-set-of-marks-that-the-font-lacks` | "Only glyphs in the specified mark glyph set are processed" of all marks (`chapter2#lookup-table`), and a set that is not there has none | as though the lookup named no set (`forgivesSets`) | |
+| `opentype/a-set-of-marks-that-the-font-lacks` | "Only glyphs in the specified mark glyph set are processed" of all marks (`chapter2#lookup-table:7`), and not what holds in a font without that set ([open-points.md](open-points.md#fonts)). Here it has no marks | as though the lookup named no set (`forgivesSets`) | |
 | `opentype/one-lookup-of-two-features` | The value of a feature says which one of several forms is asked for (`gsub#lookup-type-3-subtable-alternate-substitution`), and nothing of two features with one lookup. Here the greatest value counts | The value is made of the bits of both features, and no form has such a number (`sharesBits`) | |
 | `opentype/a-feature-without-room` | A feature that is asked for is applied | All features with values or parts of their own share 27 bits, at most eight for each, and one that finds no room is off (`sharesBits`) | |
 | `opentype/a-feature-for-a-part-of-a-letter` | A feature is applied to the characters that it is asked for | to the glyphs whose numbers of their clusters are in that part, so that a mark goes with its letter where it has the number of that (`usersDecide`) | |
@@ -738,8 +737,9 @@ What the same three do otherwise than Adobe's Technical Notes #5176 and #5177 sa
 |---|---|---|---|---|---|
 | `cff/a-flat-flex` | A flex that is less deep than fd/100 pixels is a line (#5177 §4.1) | always two curves | always two curves | always two curves | |
 | `cff/a-charstring-that-counts` | A charstring can compute, with 20 operators from `and` to `roll` (#5177 §4.4 to §4.6) | as the text says | knows none of them, and leaves them out with the numbers before them | as the text says | `harfbuzz` |
-| `cff/a-number-by-chance` | One of them, `random`, gives it a number (#5177 §4.5) | as the text says | does not know it | does not know it | `harfbuzz`, `skrifa` |
+| `cff/a-number-by-chance` | One of them, `random`, gives it a number (#5177 §4.4) | as the text says | does not know it | does not know it | `harfbuzz`, `skrifa` |
 | `cff/a-matrix-that-slants` | A FontMatrix leads from the units of charstrings to the em, so it can slant a glyph (#5176 Table 9) | as the text says | reads no FontMatrix, and draws no slant | as the text says | `harfbuzz` |
+| `cff/a-length-beyond-the-table` | The store of the regions in `CFF2` begins with its length (`cff2#variationstore`), and nothing is said of one that isn't its own ([open-points.md](open-points.md#fonts)) | as the text says | has no store when the table ends before that, so that no glyph varies. 65,535 stands for a store that is longer, and then it has one | as the text says | `harfbuzz` |
 | `cff/ranges-of-32-bits` | In `CFF2` a format 4 of FontDICTSelect has ranges of 32 bits (`cff2#fontdictselect`) | opens no font that has it | as the text says | as the text says | `freetype` |
 
 ## ECMA-404, JSON

@@ -15,7 +15,7 @@
 run AuthoringTool
 run Format
 run UserAgent
-run profiles
+run written-by-us
 
 fail (docs/disagreements.md, woff/item-without-a-name): the file is taken
   Format/metadata-schema-extension-028

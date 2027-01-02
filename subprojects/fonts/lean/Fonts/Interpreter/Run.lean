@@ -128,13 +128,11 @@ def shiftOf (a : Nat) : Run (Nat × Nat × Int) := do
   let (z, p) := if a = 1 then (g.zp0, g.rp1) else (g.zp1, g.rp2)
   return (z, p, along g.projection (minus (← current z p) (← original z p)))
 
-/-- The value for one width, if a distance is near to it, which has its place then (`tt_instructing_glyphs#the-single_width_cut_in`), with the sign of the
-distance. -/
+/-- The value for one width, if a distance is near to it, which has its place then (`tt_instructing_glyphs#the-single_width_cut_in`). Both have a sign (`tt_instructing_glyphs#determining-distances`), and the page changes none here. -/
 def singleWidth? (distance : Int) : Run (Option Int) := do
   let g ← graphics
   let own ← scaled g.singleWidthValue
-  if ((distance.natAbs : Int) - own.natAbs).natAbs < g.singleWidthCutIn then return some (if distance < 0 then -(own.natAbs : Int) else own.natAbs)
-  return none
+  return if (own - distance).natAbs < g.singleWidthCutIn then some own else none
 
 /-- Not less than the smallest distance, in the direction of the original one (`tt_instructing_glyphs#maintaining-minimum_distance`). -/
 def atLeast (original distance : Int) : Run Int := do

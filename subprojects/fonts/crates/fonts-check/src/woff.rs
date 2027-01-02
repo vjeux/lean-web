@@ -12,6 +12,8 @@ use conformance::{Case, Cause, GIVEN, Given, Inputs, Suite, Verdict};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::rows::OURS;
+
 /// A suite by its name, what its files are pinned as, and its parts: their directories, the request for a file, and the kinds of files.
 pub struct Woff {
     name: &'static str,
@@ -162,8 +164,9 @@ impl Woff {
                 said_of(lines)?;
                 continue;
             }
+            let slice = if profile == "standard" { OURS } else { "profiles" };
             all.push(Case {
-                id: format!("profiles/{name}/{profile}"),
+                id: format!("{slice}/{name}/{profile}"),
                 request: json!({ "unpacked": self.version, "file": bytes, "languages": ["en"], "anyPadding": any }),
                 expected: serde_json::to_value(said_of(lines)?)?,
             });

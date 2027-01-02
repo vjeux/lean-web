@@ -164,7 +164,6 @@ version = "15.2.0"
 license = "MIT"
 notice = "subprojects/fonts/spec-data/harfbuzz/15.2.0/LICENSE.md"
 [port.modules]
-"subprojects/fonts/lean/Fonts/Cff/Table.lean" = ["hb-subset-cff2.cc"]
 "subprojects/fonts/lean/Fonts/Layout/Match.lean" = ["hb-ot-layout-gsubgpos.hh"]
 "subprojects/fonts/lean/Fonts/Layout/Substitute.lean" = ["Ligature.hh", "hb-ot-layout-gsubgpos.hh"]
 

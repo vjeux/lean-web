@@ -16,6 +16,7 @@ run aots
 run in-house
 run profiles
 run text-rendering-tests
+run written-by-us
 
 fail: glyphs are missing
   in-house/use-syllable/17

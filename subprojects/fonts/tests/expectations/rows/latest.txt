@@ -12,5 +12,5 @@
 # of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
 # run says the same.
 
-run cff
-run opentype
+run libraries
+run written-by-us

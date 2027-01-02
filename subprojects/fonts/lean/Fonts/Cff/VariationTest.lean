@@ -33,12 +33,10 @@ theorem rectangle_of_the_standard :
     get (-0x3000) = rectangle 125 475 ∧ get 0x4000 = rectangle 50 550 := by
   decide +kernel
 
-/-- spec 064 FR3: a store that says a length of 65,535 goes as far as its own parts do, as in HarfBuzz. This one has 30 bytes: with
-a smaller length a part of it is cut off, and with a larger one there are not so many. -/
+/-- spec 064 FR3: a store goes as far as its own parts do, whatever length it says (`cff2#variationstore`, `docs/open-points.md`). This one has 30 bytes. -/
 theorem lengths_of_stores :
     let get (length : Nat) := points (cff2 [[], longer] (length? := some length)) #[0x2000]
-    get 0xFFFF = some [(10, 20), (130, 20), (130, 70)] ∧ get 30 = get 0xFFFF ∧
-    ∀ length ∈ [0, 12, 29, 31, 0xFFFE], get length = none := by
+    ∀ length ∈ [30, 0, 12, 29, 31, 0xFFFF], get length = some [(10, 20), (130, 20), (130, 70)] := by
   decide +kernel
 
 /-- spec 064 FR3: the Private DICT says which part of the store `blend` uses, unless the charstring does. This store has the part 0

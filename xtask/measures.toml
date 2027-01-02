@@ -487,8 +487,8 @@ lean = [
 [opentype.suites]
 "fonts/examples" = "60 examples of the pages that have their bytes: the 59 tables, and the CFF font"
 "fonts/ots" = "429 fonts of the tests of OTS, with which Chromium and Firefox look at a font before they take it: 116 good ones, 114 bad ones and 199 that were changed"
-"fonts/rows" = "630 answers about the 178 small fonts of the rows of docs/disagreements.md that have a case: what the text says, and what FreeType, skrifa and HarfBuzz give"
-"fonts/shaping" = "6,863 lines of the tests that HarfBuzz has: 276 of Adobe's `aots`, 5,834 of its own `in-house` and 753 of Unicode's `text-rendering-tests`"
+"fonts/rows" = "454 answers of FreeType, skrifa and HarfBuzz about the 178 small fonts of the rows of docs/disagreements.md that have a case, in the slice `libraries`. The 178 lines of the slice `written-by-us` are our own program's for the text: they show that it has not changed, and not that it is right"
+"fonts/shaping" = "6,863 lines of the tests that HarfBuzz has: 276 of Adobe's `aots`, 5,834 of its own `in-house` and 753 of Unicode's `text-rendering-tests`; and 39 answers of HarfBuzz for fonts of our own with Apple's tables. The 39 lines of the slice `written-by-us` are our own program's"
 "fonts/structures" = "351 structures of the pages, each row of them"
 "fonts/tables" = "14,040 tables of 1,055 fonts, all those of HarfBuzz's tests and of the corpus, each byte of which a structure reads"
 "fonts/values" = "68 tables of the pages with masks and other numbers that mean something"
@@ -537,7 +537,7 @@ lean = ["Fonts.Woff.Two", "Fonts.Woff.Wire", "Fonts.Woff.Metadata", "Fonts.Woff.
 lean = ["Fonts.Incremental"]
 
 [ift.suites]
-"fonts/ift" = "8 cases of the rows of docs/disagreements.md, each for the text and for Chromium. None is published: the text's repository and WPT have no tests of it, and the encoder's own are for its code"
+"fonts/ift" = "9 cases of the rows of docs/disagreements.md, each with what Chromium does; what the text asks for is our own program's, in the slice `written-by-us`. None is published: the text's repository and WPT have no tests of it, and the encoder's own are for its code"
 
 [ift.comparisons]
 "fonts/ift" = "small fonts in patches of both kinds, with maps of every form that the text allows and some that are wrong, extended for random characters, features and axes, in fontations' `incremental-font-transfer` 0.10.0 as Chromium 159 calls it"

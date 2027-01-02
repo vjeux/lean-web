@@ -12,7 +12,6 @@ Nobody noted the lines. So the last column says how it is known.
 |---|---|---|
 | What the parts of a fraction get: `fractionParts` in `lean/Fonts/Layout/Profile.lean`, where `lean/Fonts/Layout/Shape.lean` asks for it, and `hasFractions` in `lean/Fonts/Layout/HarfBuzz.lean` | `src/hb-ot-shape.cc` | recorded in commit ce736fb2 |
 | Of `Fonts.Layout.HarfBuzz`: where a lookup goes on behind a context, what it does with a ligature of one glyph, and which marks make a sequence in `GPOS` (`lean/Fonts/Layout/Substitute.lean`, `lean/Fonts/Layout/Match.lean`) | `src/hb-ot-layout-gsubgpos.hh`, `src/OT/Layout/GSUB/Ligature.hh` | named in the modules; who wrote them read these files on Jan 2 2027, and `hb-ot-layout.hh`, `hb-buffer.cc`, `Sequence.hh` and those of `src/OT/Layout/GPOS/` for what had been found by asking before |
-| `lean/Fonts/Cff/Table.lean`: how far the variation store of `CFF2` goes | `src/hb-subset-cff2.cc` | named in the module |
 | `has_bounds` in `crates/fonts-check/src/colors.rs` | `src/hb-paint-bounded.hh` | named in the program |
 | `LineChoice.harfBuzz` in `lean/Fonts/Metrics.lean` | not recorded | a row of `docs/disagreements.md` says "read" of one part of it |
 
@@ -21,8 +20,6 @@ Commit 0d3776b3, which brought the first thirteen modules of `lean/Fonts/Layout/
 ## Copyright notices of these files
 
 Copyright © 2009,2010 Red Hat, Inc. Copyright © 2010,2011,2012 Google, Inc.: `hb-ot-shape.cc`.
-
-Copyright © 2018 Adobe Inc.: `hb-subset-cff2.cc`.
 
 Copyright © 2022 Behdad Esfahbod: `hb-paint-bounded.hh`.
 

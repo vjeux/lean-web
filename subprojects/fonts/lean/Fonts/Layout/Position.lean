@@ -156,18 +156,32 @@ def acrossNow (isHorizontal : Bool) (spots : Array Spot) : (left k : Nat) → Ra
       | none => own
       | some j => if q.isJoined then own + acrossNow isHorizontal spots left j else own + q.across?.getD 0
 
+/-- Before a glyph is attached to another one: if that one hangs on it, by itself or by way of others, it is let go, and "keeps its initial position in the cross-stream direction relative to the baseline", as the last
+glyph of a sequence does by a lookup with `RIGHT_TO_LEFT`, whatever a lookup before that did (`gpos#lookup-type-3-subtable-cursive-attachment-positioning`). So the lookup that comes last counts (`docs/open-points.md`), and no two
+glyphs hang on each other. -/
+def Page.freed (p : Page) (isHorizontal : Bool) (child parent : Nat) : Page :=
+  let free (q : Spot) : Spot := { (if !q.isJoined then { q with xPlacement := 0, yPlacement := 0 } else if isHorizontal then { q with yPlacement := 0 } else { q with xPlacement := 0 }) with on? := none, isJoined := false }
+  if hangs p.spots.size parent then { p with spots := p.spots.modify parent free } else p
+where
+  hangs : (left k : Nat) → Bool
+    | 0, _ => false
+    | left + 1, k => match (p.spots[k]?).bind (·.on?) with
+      | none => false
+      | some j => j = child || hangs left j
+
 /-- A mark at the anchor of another glyph. Its own advance and what the other one has do not change. What is between the two pens is taken
 away at the end (`Page.settle`). -/
 def attach (s : Setting) (p : Page) (k other : Nat) (mark base : Anchor) : Read Page := do
   let (some x, some y) := (p.items[k]?, p.items[other]?) | return p
   let (mx, my) ← s.anchor x.glyph mark
   let (bx, by_) ← s.anchor y.glyph base
+  let p := if s.attachesAtOnce then p else p.freed s.direction.isHorizontal k other
   let across? : Option Rat := if s.attachesAtOnce then some (acrossNow s.direction.isHorizontal p.spots p.spots.size other) else none
   p.change k fun q => return { q with xPlacement := bx - mx, yPlacement := by_ - my, on? := some other, isJoined := false, across? }
 
-/-- The glyphs that hang on each other from one on, turned round: what it hung on hangs on it now, and so on, each with the way between them in the other direction. A glyph that is joined to two others
-in two lookups with different flags stands in the middle of such a chain (`docs/open-points.md`). With `stop?` the chain ends before that glyph, which keeps what it hangs on. -/
-def turnRound (isHorizontal : Bool) (spots : Array Spot) (child : Nat) (stop? : Option Nat := none) : Array Spot := go spots.size spots child
+/-- For an engine that does so (`Setting.attachesAtOnce`): the glyphs that hang on each other from one on, turned round. What it hung on hangs on it now, and so on, each with the way between them in the other direction.
+A glyph that is joined to two others in two lookups with different flags stands in the middle of such a chain. The chain ends before the glyph `stop`, which keeps what it hangs on. -/
+def turnRound (isHorizontal : Bool) (spots : Array Spot) (child stop : Nat) : Array Spot := go spots.size spots child
 where
   across (q : Spot) : Rat := if isHorizontal then q.yPlacement else q.xPlacement
   go : (left : Nat) → Array Spot → (child : Nat) → Array Spot
@@ -177,17 +191,17 @@ where
         | some parent =>
           if !q.isJoined then spots
           else
-            let spots := if stop?.isSome then spots.modify child fun q => { q with on? := none, isJoined := false } else spots
-            if stop? = some parent then spots
+            let spots := spots.modify child fun q => { q with on? := none, isJoined := false }
+            if parent = stop then spots
             else
               let spots := go left spots parent
               -- in a circle this one has turned already
-              let back := -(across (if stop?.isSome then spots[child]?.getD q else q))
+              let back := -(across (spots[child]?.getD q))
               spots.modify parent fun o => { (if isHorizontal then { o with yPlacement := back } else { o with xPlacement := back }) with on? := some child, isJoined := true, across? := none }
         | none => spots
       | none => spots
 
-/-- Two glyphs joined at the exit of the first one and the entry of the second one. Along the line the advance of the first one changes, and
+/-- Two glyphs joined at the exit of the first one and the entry of the second one. Along the line the advance of the first one changes "so that the anchors are aligned", and
 across it one of them moves: the second one, or with `RIGHT_TO_LEFT` the first one
 (`gpos#lookup-type-3-subtable-cursive-attachment-positioning`), so the last glyph of a chain stays on the baseline
 (`chapter2#lookup-table`). -/
@@ -195,22 +209,26 @@ def connect (s : Setting) (p : Page) (i j : Nat) (isRightToLeft : Bool) (exit en
   let (some x, some y) := (p.items[i]?, p.items[j]?) | return p
   -- the one that moves hangs on the other one from now on, and that one not on it
   let (child, parent) := if isRightToLeft then (i, j) else (j, i)
-  let free (q : Spot) : Spot := if q.on? = some child && (q.isJoined || s.attachesAtOnce) then { (if s.direction.isHorizontal then { q with yPlacement := 0 } else { q with xPlacement := 0 }) with on? := none, isJoined := false, across? := none } else q
-  let spots := if p.spots[child]?.any (·.on? = some parent) then p.spots else turnRound s.direction.isHorizontal p.spots child (if s.attachesAtOnce then some parent else none)
-  let p := { p with spots := spots.modify parent free }
+  let p := if !s.attachesAtOnce then p.freed s.direction.isHorizontal child parent else
+    let free (q : Spot) : Spot := if q.on? = some child then { (if s.direction.isHorizontal then { q with yPlacement := 0 } else { q with xPlacement := 0 }) with on? := none, isJoined := false, across? := none } else q
+    let spots := if p.spots[child]?.any (·.on? = some parent) then p.spots else turnRound s.direction.isHorizontal p.spots child parent
+    { p with spots := spots.modify parent free }
   let (some a, some b) := (p.spots[i]?, p.spots[j]?) | return p
   let (ex, ey) ← s.anchor x.glyph exit
   let (nx, ny) ← s.anchor y.glyph entry
+  -- "so that the anchors are aligned" also over glyphs that the lookup passes over and that have a width
+  let over (f : Spot → Rat) : Rat := if s.cutsAtJoints then 0 else ((p.spots.toList.take j).drop (i + 1)).foldl (fun sum q => sum + f q) 0
+  let (overX, overY) := (over (·.xAdvance), over (·.yAdvance))
   let a := match s.direction with
-    | .leftToRight => { a with xAdvance := ex + a.xPlacement - nx - b.xPlacement }
+    | .leftToRight => { a with xAdvance := ex + a.xPlacement - nx - b.xPlacement - overX }
     | .rightToLeft =>
       -- the glyph stays where it is, and its left edge moves
-      let more := -(ex + a.xPlacement) - (b.xAdvance - nx - b.xPlacement)
+      let more := -(ex + a.xPlacement) - (b.xAdvance - nx - b.xPlacement) - overX
       { a with xAdvance := a.xAdvance + more, xPlacement := a.xPlacement + more }
-    | .topToBottom => { a with yAdvance := ny + b.yPlacement - ey - a.yPlacement }
+    | .topToBottom => { a with yAdvance := ny + b.yPlacement - ey - a.yPlacement - overY }
     | .bottomToTop =>
       -- the same where a line goes up: the glyph moves, and its lower edge stays
-      let more := ny + b.yPlacement + b.yAdvance - ey - a.yPlacement
+      let more := ny + b.yPlacement + b.yAdvance - ey - a.yPlacement + overY
       { a with yAdvance := a.yAdvance - more, yPlacement := a.yPlacement + more }
   -- what is behind the joint in the first glyph, and before it in the second one
   let (a, b) := if !s.cutsAtJoints then (a, b) else match s.direction with

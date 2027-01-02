@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::engines::worker;
+use crate::rows::OURS;
 
 pub struct Shaping;
 
@@ -123,8 +124,9 @@ fn given(directory: &Path, text: &str) -> Result<Vec<Case>> {
                 ..Expected::default()
             };
             glyphs(&expected).with_context(|| name.clone())?;
+            let slice = if profile == "standard" { OURS } else { "profiles" };
             all.push(Case {
-                id: format!("profiles/{text}/{name}/{profile}"),
+                id: format!("{slice}/{text}/{name}/{profile}"),
                 request,
                 expected: serde_json::to_value(expected)?,
             });
