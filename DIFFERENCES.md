@@ -591,6 +591,33 @@ What it says of canvases and pictures stands under [Pictures and geometry](#pict
 - **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
 - **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `the_body_is_active_at_first` in `lean/Run/FocusTest.lean`.
 
+### The focus of a page with frames, what listeners do with it, and `focusin` (HTML §6.6.4, the focus update steps; the unfocusing steps, step 7)
+
+- **The reference**: the focus goes to the element that was asked for, whatever a listener of `blur` has done. Only its own document learns of it: a frame around it doesn't become the focused area of the page, and a document that the focus leaves keeps its own. Nothing fires `focusin` and `focusout`.
+- **Here** ([focus-between-documents](docs/spec-issues/focus-between-documents.md), [listeners-that-move-the-focus](docs/spec-issues/listeners-that-move-the-focus.md), [focusin-and-focusout](docs/spec-issues/focusin-and-focusout.md)): what loses the focus has lost it before its `blur`, in all documents that the focus leaves; the frames around the new element get it; a listener that gives the focus to another element, or takes the new one away, is heard; `focusout` and `focusin` come behind `blur` and `focus`. The corrections are in `spec-data/html/2026-07/corrections.txt`, and hold in every profile.
+- **Why**: all three browsers do so, and by the text the search for the currently focused area of a page would end in front of each frame.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `listeners_that_move_the_focus` and `the_events_of_the_focus` in `lean/Run/FocusTest.lean`.
+
+### `abort` when a load is given up (UI Events §3.2.3.3)
+
+- **The reference**: the event comes whenever the load of a resource is given up, at the element that asked for it or at the window.
+- **Here** ([abort-of-a-resource](docs/spec-issues/abort-of-a-resource.md)): a media element gets it, by HTML's steps, and an `XMLHttpRequest`, by its own standard. An image, a script, a style sheet, a frame and a document get none. Nothing is corrected: these steps are HTML's.
+- **Why**: no browser fires it there.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 2 2027; a script, an `object` and the document itself in the first two only, since WebKit's build ends on a page with them.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: none yet: a load that lasts is nothing that a page of ours can have.
+
+### Which elements can have the focus, and what `focus()` and `blur()` do (HTML §6.6.2; §6.6.4, the unfocusing steps, steps 2 and 6; §6.6.6, `activeElement`, step 1, `focus()`, step 2, and `Window`'s `focus()`, step 4)
+
+- **The reference**: an element with `display: contents` or `visibility: hidden` can have the focus. `blur()` does nothing at an element that was disabled or made inert meanwhile, and `focus()` nothing at a label. `window.focus()` takes the focus from an element of its page. Of an `area` with the focus the active element is the image. Behind a modal dialog the viewport is inert, so nothing in the dialog can give up the focus.
+- **Here** ([elements-that-can-have-the-focus](docs/spec-issues/elements-that-can-have-the-focus.md), [blur-of-what-can-not-have-the-focus](docs/spec-issues/blur-of-what-can-not-have-the-focus.md), [focus-of-a-label](docs/spec-issues/focus-of-a-label.md), [focus-of-a-window-that-has-it](docs/spec-issues/focus-of-a-window-that-has-it.md), [active-element-of-an-image-map](docs/spec-issues/active-element-of-an-image-map.md), [viewport-behind-a-modal-dialog](docs/spec-issues/viewport-behind-a-modal-dialog.md)): such an element can't have it; `blur()` works at whatever has it; a label gives it to its control; `window.focus()` leaves it in its own page; the active element is the `area`; the viewport isn't inert by a dialog. The corrections are in `spec-data/html/2026-07/corrections.txt`, but for the first, which is a condition of ours (`IsShownForTheFocus`), and hold in every profile.
+- **Why**: all three browsers do so.
+- **Browsers**: Chromium 159.0.8154.112, Firefox 162.0.2 and Playwright's build 2413 of WebKit, run on Jan 1 2027.
+- **Approval**: vjeux's rule above, Dec 28 2026; the decisions inbox applied it to the web the same day.
+- **Tests**: `corrections_of_the_web_standards_have_a_page_and_fit`; `what_can_have_the_focus`, `what_is_hidden_has_no_focus` and `blur_works_at_whatever_has_the_focus` in `lean/Run/FocusTest.lean`. No test runs the page of the modal dialog yet: `showModal()` has no steps here.
+
 ### `click()` does nothing at a disabled `option` (HTML §6.5, step 1)
 
 - **The reference**: `click()` does nothing at a form control that is disabled, and an `option` is no form control.

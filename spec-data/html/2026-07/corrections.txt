@@ -735,6 +735,104 @@ correction active-element-without-a-body
   becomes
     if DocumentElement(candidate) is not null and IsAnHTMLDocument(candidate) is false and candidate.[[content type]] is not "application/xhtml+xml" then return DocumentElement(candidate)
 
+# The focused area of the documents around a frame: docs/spec-issues/focus-between-documents.md.
+correction focus-between-documents
+  in focus-update-steps FocusUpdateSteps
+  step 2.1
+    if WaitsForAChangeEvent(entry) is true then …
+  becomes
+    if WaitsForAChangeEvent(entry) is true then …
+    perform TheFocusLeaves(entry, newFocusTarget)
+
+correction focus-between-documents
+  in focus-update-steps FocusUpdateSteps
+  step 4.1
+    if IsAFocusableArea(entry) is true and TheFocusedAreaOf(TheDOMAnchorOf(entry).[[node document]]) is not entry then …
+  becomes
+    perform TheFocusEnters(entry, newFocusTarget)
+    if IsAFocusableArea(entry) is true and TheFocusedAreaOf(TheDOMAnchorOf(entry).[[node document]]) is not entry then …
+
+# What a listener of `blur` does with the focus counts: docs/spec-issues/listeners-that-move-the-focus.md.
+correction listeners-that-move-the-focus
+  in focus-update-steps FocusUpdateSteps
+  step 3
+    perform ApplyTheConventionsForFocusing(newFocusTarget)
+  becomes
+    if HasAListenerMovedTheFocus(newFocusTarget) is true then return ~unused~
+    perform ApplyTheConventionsForFocusing(newFocusTarget)
+
+# `focusin` and `focusout` come behind `focus` and `blur`: docs/spec-issues/focusin-and-focusout.md.
+correction focusin-and-focusout
+  in focus-update-steps FocusUpdateSteps
+  step 2.4
+    if blurEventTarget is not null then perform FireAFocusEvent("blur", blurEventTarget, relatedBlurTarget)
+  becomes
+    if blurEventTarget is not null then perform FireAFocusEvent("blur", blurEventTarget, relatedBlurTarget)
+    if blurEventTarget is an Object with slot [[Element]] then perform FireAFocusEventThatBubbles("focusout", blurEventTarget, relatedBlurTarget)
+
+correction focusin-and-focusout
+  in focus-update-steps FocusUpdateSteps
+  step 4.4
+    if focusEventTarget is not null then perform FireAFocusEvent("focus", focusEventTarget, relatedFocusTarget)
+  becomes
+    if focusEventTarget is not null then perform FireAFocusEvent("focus", focusEventTarget, relatedFocusTarget)
+    if focusEventTarget is an Object with slot [[Element]] and TheElementOf(TheFocusedAreaOf(focusEventTarget.[[node document]])) is entry then perform FireAFocusEventThatBubbles("focusin", focusEventTarget, relatedFocusTarget)
+
+# What has the focus can lose it, also when it couldn't get it any more: docs/spec-issues/blur-of-what-can-not-have-the-focus.md.
+correction blur-of-what-can-not-have-the-focus
+  in unfocusing-steps UnfocusingSteps
+  step 2
+    if IsInert(TheDOMAnchorOf(oldFocusTarget)) is true then return ~unused~
+  becomes
+    if TheFocusedAreaAround(oldFocusTarget) is null then return ~unused~
+
+correction blur-of-what-can-not-have-the-focus
+  in unfocusing-steps UnfocusingSteps
+  step 6
+    if IsAFocusableArea(oldFocusTarget) is false then return ~unused~
+  becomes
+    if oldFocusTarget is an Object with slot [[Document]] then return ~unused~
+
+# `blur()` in a frame leaves the focus to the document of the frame: docs/spec-issues/focus-between-documents.md.
+correction focus-between-documents
+  in unfocusing-steps UnfocusingSteps
+  step 7
+    let topDocument = #last(oldChain)
+  becomes
+    let topDocument = TheDOMAnchorOf(oldFocusTarget).[[node document]]
+
+# What a modal dialog makes inert isn't the viewport: docs/spec-issues/viewport-behind-a-modal-dialog.md.
+correction viewport-behind-a-modal-dialog
+  in inert IsInert
+  step 4
+    if modal is not null and IsConnected(node) is true then return true
+  becomes
+    if modal is not null and IsConnected(node) is true and node is not an Object with slot [[Document]] then return true
+
+# The active element is the `area`, and not the image: docs/spec-issues/active-element-of-an-image-map.md.
+correction active-element-of-an-image-map
+  in dom-documentorshadowroot-activeelement get DocumentOrShadowRoot.activeElement
+  step 1
+    let candidate = TheDOMAnchorOf(TheFocusedAreaOf(thisObject.[[node document]]))
+  becomes
+    let candidate = TheElementOf(TheFocusedAreaOf(thisObject.[[node document]]))
+
+# `focus()` of a label gives the focus to its control: docs/spec-issues/focus-of-a-label.md.
+correction focus-of-a-label
+  in dom-focus HTMLOrSVGOrMathMLElement.focus
+  step 2
+    perform FocusingSteps(thisObject)
+  becomes
+    perform FocusingSteps(WhatTakesTheFocusOf(thisObject))
+
+# `window.focus()` takes the focus from nothing in its own document: docs/spec-issues/focus-of-a-window-that-has-it.md.
+correction focus-of-a-window-that-has-it
+  in dom-window-focus Window.focus
+  step 4
+    perform FocusingSteps(current)
+  becomes
+    if IsTheFocusIn(ActiveDocument(current)) is false then perform FocusingSteps(current)
+
 # A `click()` on a disabled `option` or `optgroup` does nothing: docs/spec-issues/click-on-a-disabled-option.md.
 correction click-on-a-disabled-option
   in dom-click HTMLElement.click

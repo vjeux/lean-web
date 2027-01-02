@@ -1,0 +1,10 @@
+# not yet: firefox
+# A link within what is edited can't have the focus, and is edited itself (HTML §6.6.3 leaves it to the user agent, docs/open-points.md). That holds again below `contenteditable="false"` in Chromium and WebKit, where a link can have it. In
+# Firefox it can't. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const body = document.body ?? (document.documentElement ?? document.appendChild(document.createElement('html'))).appendChild(document.createElement('body')), e = body.appendChild(document.createElement('div')), no = e.appendChild(document.createElement('div')), a = no.appendChild(document.createElement('a')); e.contentEditable = 'true'; no.contentEditable = 'false'; a.textContent = 'x'; a.href = '#'; a.focus(); const has = document.activeElement === a; e.remove(); return has; })()
+
+standard, chromium, webkit:
+true
+firefox:
+false

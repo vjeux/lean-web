@@ -411,9 +411,18 @@ def «IsItsFocusIndicated» : Alg :=
     body := .steps
       [
         .if_ 0x01
+          (.or
+            [
+              .is
+                (.call n%"IsTheFocusedAreaOf"
+                  [.field (.var n%"element") n%"node document", .var n%"element"])
+                (.lit (.bool false)),
+              .is (.field (.field (.var n%"element") n%"node document") n%"focus is hidden")
+                (.lit (.bool true))]) [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
           (.is (.field (.field (.var n%"element") n%"node document") n%"focus given by a pointer")
-            (.lit (.bool false))) [.return_ 0x0100 (.lit (.bool true))] [],
-        .return_ 0x02 (.call n%"IsAnElementForText" [.var n%"element"])] }
+            (.lit (.bool false))) [.return_ 0x0200 (.lit (.bool true))] [],
+        .return_ 0x03 (.call n%"IsAnElementForText" [.var n%"element"])] }
 
 def «IsAnElementForText» : Alg :=
   { id := n%"IsAnElementForText",

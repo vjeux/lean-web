@@ -1,0 +1,10 @@
+# not yet: chromium, webkit
+# `focusout` has the related target that `blur` has (HTML §6.6.4, the focus update steps, with UI Events §3.3.4.4), also when a listener of `blur` has given the focus to another element. In Chromium and WebKit it is *null* then. Chromium
+# 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const body = document.body ?? (document.documentElement ?? document.appendChild(document.createElement('html'))).appendChild(document.createElement('body')), [a, b, c] = ['a', 'b', 'c'].map((id) => Object.assign(body.appendChild(document.createElement('input')), { id })); let related; a.focus(); a.onblur = () => c.focus(); a.addEventListener('focusout', (e) => { related = e.relatedTarget?.id ?? null; }); b.focus(); for (const e of [a, b, c]) e.remove(); return related; })()
+
+standard, firefox:
+"b"
+chromium, webkit:
+null

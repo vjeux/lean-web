@@ -173,6 +173,7 @@ helper dom-trees:concept-node-remove-ext: “If _document_'s focused area is _re
 
   operation IsTheFocusedAreaOf(document, node)
     if document.[[focused area]] is node then return true
+    if document.[[focused area]] is an area shape and node is one of (document.[[focused area]].[[area element]], document.[[focused area]].[[DOM anchor]]) then return true
     return false
 
 helper dom-trees:concept-node-remove-ext: “then set _document_'s focused area to _document_'s viewport, and set _document_'s relevant global object's navigation API's focus changed during ongoing navigation to false.”

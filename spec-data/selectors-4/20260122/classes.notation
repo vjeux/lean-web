@@ -155,13 +155,15 @@ open focus-visible-pseudo: While the:focus pseudo-class always matches the curre
   chosen: an element shows that it has the focus, unless a pointer gave it and the element takes no text from the keyboard, which are the first two of the suggestions; Chromium and WebKit show one that a script gives
 
   operation IsItsFocusIndicated(element)
+    if IsTheFocusedAreaOf(element.[[node document]], element) is false or element.[[node document]].[[focus is hidden]] is true then return false
     if element.[[node document]].[[focus given by a pointer]] is false then return true
     return IsAnElementForText(element)
 
-helper focus-visible-pseudo: how the focused element of a document got the focus, which whoever runs the events of a pointer says
+helper focus-visible-pseudo: how the focused element of a document got the focus, which whoever runs the events of a pointer says, and whether the script that gave it asked to hide it
 
   fields Document
     [[focus given by a pointer]]: Boolean default false
+    [[focus is hidden]]: (null | Boolean) default null
 
 helper focus-visible-pseudo: “If the element supports keyboard input (such as an input element)”
 

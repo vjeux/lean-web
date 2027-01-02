@@ -1,0 +1,10 @@
+# not yet: chromium, webkit
+# An `area` without `href` can have the focus: the table of HTML §6.6.2 asks only that its image is shown and isn't inert. In Chromium and WebKit it can't. Chromium 159.0.8154.112, Firefox 162.0.2 and
+# WebKit's build 2413, Jan 2 2027.
+
+(() => { const body = document.body ?? (document.documentElement ?? document.appendChild(document.createElement('html'))).appendChild(document.createElement('body')), d = body.appendChild(document.createElement('div')); d.innerHTML = '<map name=without><area id=a coords=0,0,9,9></map><img alt=x width=9 height=9 src=data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA= usemap=#without>'; const a = d.querySelector('#a'); a.focus(); const has = document.activeElement === a; d.remove(); return has; })()
+
+standard, firefox:
+true
+chromium, webkit:
+false

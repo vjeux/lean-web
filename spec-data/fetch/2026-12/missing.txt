@@ -19,7 +19,6 @@ CurrentAge: IsAFreshResponse, IsAStaleWhileRevalidateResponse
 DNSResolutionFindsAMatchingHTTPSRecord: MainFetch
 DecodingWithContentCodings: HandleContentCodings
 DefineAnInheritedPolicyForFeatureInContainerAtOrigin: TheInheritedPolicyFor
-DescendantNavigables: ReserveDeferredFetchQuota
 DetermineRequestSReferrer: MainFetch
 DoBytesMatchMetadataList: MainFetch
 EnqueueToAParallelQueue: QueueAFetchTask
@@ -30,10 +29,8 @@ GenerateARandomUUID: CloneARequest, WithTheFirstValuesOfARequest
 GenerateAndQueueAReport: QueueACrossOriginEmbedderPolicyCORPViolationReport
 GetTheStreamOfABlob: ExtractABodyWithTypeFrom
 HandleFetch: HTTPFetch
-InclusiveDescendantNavigables: AvailableDeferredFetchQuota
 InvalidateStoredResponses: HTTPNetworkOrCacheFetch
 IsAPotentiallyTrustworthyURL: Window.fetchLater
-IsAllowedToUse: AvailableDeferredFetchQuota
 IsSameSiteInHtml: DetermineTheSameSiteMode, RedirectTaint
 IsSchemelesslySameSite: CrossOriginResourcePolicyInternalCheck
 KnownHSTSHostDomainNameMatching: MainFetch

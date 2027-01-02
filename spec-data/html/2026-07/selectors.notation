@@ -69,10 +69,10 @@ helper selector-active: “Per the definition in Selectors, `:active` also match
 prose element-has-the-focus: For the purposes of the CSS `:focus` pseudo-class, an element has the focus when:
 
   operation HasTheFocus(element)
-    if element.[[content navigable]] is not null then return false
+    if element has slot [[content navigable]] and element.[[content navigable]] is not null then return false
     let navigable = NodeNavigable(element)
     if navigable is null then return false
-    if CurrentFocusChain(TopLevelTraversableOf(navigable)) contains element then return true
+    if CurrentFocusChain(TopLevelTraversableOfANavigable(navigable)) contains element then return true
     let shadowRoot = element.[[shadow root]]
     if shadowRoot is null then return false
     if some own in Descendants(shadowRoot) satisfies (own is an Object with slot [[Element]] and HasTheFocus(own) is true) then return true

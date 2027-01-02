@@ -269,9 +269,15 @@ def «a new navigable» : Alg :=
       [
         .if_ 0x01 (.not (.hasField (.var n%"given") n%"ongoing navigation"))
           [.set 0x0100 (.field (.var n%"given") n%"ongoing navigation") (.lit .null)] [],
-        .if_ 0x02 (.not (.hasField (.var n%"given") n%"is closing"))
-          [.set 0x0200 (.field (.var n%"given") n%"is closing") (.lit (.bool false))] [],
-        .return_ 0x03 (.var n%"given")] }
+        .if_ 0x02 (.not (.hasField (.var n%"given") n%"system focus"))
+          [.set 0x0200 (.field (.var n%"given") n%"system focus") (.lit (.bool true))] [],
+        .if_ 0x03 (.not (.hasField (.var n%"given") n%"sequential focus navigation starting point"))
+          [
+            .set 0x0300 (.field (.var n%"given") n%"sequential focus navigation starting point")
+              (.lit .null)] [],
+        .if_ 0x04 (.not (.hasField (.var n%"given") n%"is closing"))
+          [.set 0x0400 (.field (.var n%"given") n%"is closing") (.lit (.bool false))] [],
+        .return_ 0x05 (.var n%"given")] }
 
 def «a new prefetch candidate» : Alg :=
   { id := n%"a new prefetch candidate",

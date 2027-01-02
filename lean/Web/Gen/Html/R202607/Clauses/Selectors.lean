@@ -216,7 +216,11 @@ def «HasTheFocus» : Alg :=
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.not (.is (.field (.var n%"element") n%"content navigable") (.lit .null)))
+        .if_ 0x01
+          (.and
+            [
+              .hasSlot (.var n%"element") n%"content navigable",
+              .not (.is (.field (.var n%"element") n%"content navigable") (.lit .null))])
           [.return_ 0x0100 (.lit (.bool false))] [],
         .let_ 0x02 n%"navigable" (.call n%"NodeNavigable" [.var n%"element"]),
         .if_ 0x03 (.is (.var n%"navigable") (.lit .null)) [.return_ 0x0300 (.lit (.bool false))] [],
@@ -225,7 +229,8 @@ def «HasTheFocus» : Alg :=
             (.call n%"IsAnItemOf"
               [
                 .var n%"element",
-                .call n%"CurrentFocusChain" [.call n%"TopLevelTraversableOf" [.var n%"navigable"]]])
+                .call n%"CurrentFocusChain"
+                  [.call n%"TopLevelTraversableOfANavigable" [.var n%"navigable"]]])
             (.lit (.bool true))) [.return_ 0x0400 (.lit (.bool true))] [],
         .let_ 0x05 n%"shadowRoot" (.field (.var n%"element") n%"shadow root"),
         .if_ 0x06 (.is (.var n%"shadowRoot") (.lit .null)) [.return_ 0x0600 (.lit (.bool false))] [],

@@ -1,0 +1,10 @@
+# not yet: webkit
+# An element in an `img`, which a program put there, isn't rendered and can't have the focus (HTML §15.4.1 with §6.6.2). In WebKit it can, though it has no box there either.
+# Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit's build 2413, Jan 2 2027.
+
+(() => { const body = document.body ?? (document.documentElement ?? document.appendChild(document.createElement('html'))).appendChild(document.createElement('body')), d = body.appendChild(document.createElement('div')), make = (name, p = d) => p.appendChild(document.createElement(name)); const a = make('button', make('img')); a.focus(); const has = document.activeElement === a; d.remove(); return has; })()
+
+standard, chromium, firefox:
+false
+webkit:
+true

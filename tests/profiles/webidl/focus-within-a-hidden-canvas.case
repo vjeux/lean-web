@@ -1,0 +1,10 @@
+# not yet: chromium, webkit
+# What a visible element in a `canvas` with `visibility: hidden` is: fallback content, which can have the focus, since the canvas is rendered (HTML §4.12.5, §6.6.2). In Chromium and WebKit it can't.
+# Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit's build 2413, Jan 2 2027.
+
+(() => { const body = document.body ?? (document.documentElement ?? document.appendChild(document.createElement('html'))).appendChild(document.createElement('body')), d = body.appendChild(document.createElement('div')), make = (name, p = d) => p.appendChild(document.createElement(name)); const c = make('canvas'), a = make('button', c); c.style.visibility = 'hidden'; a.style.visibility = 'visible'; a.focus(); const has = document.activeElement === a; d.remove(); return has; })()
+
+standard, firefox:
+true
+chromium, webkit:
+false

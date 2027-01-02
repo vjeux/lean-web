@@ -208,7 +208,9 @@ def tables : NameMap (List (Lit × Lit)) :=
 /-- What the Records of a schema, the objects of a kind, properties, execution contexts and interfaces have. -/
 def members : NameMap (List Member) :=
   .node n%"Document"
-    [{ name := n%"focus given by a pointer", type := .boolean, default := some (.bool false) }]
+    [
+      { name := n%"focus given by a pointer", type := .boolean, default := some (.bool false) },
+      { name := n%"focus is hidden", type := .either [.null, .boolean], default := some .null }]
     .leaf .leaf
 
 /-- The abstract methods of the Records of a schema. -/

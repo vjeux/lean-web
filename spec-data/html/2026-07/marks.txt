@@ -5538,6 +5538,10 @@ the-area-element/requirement-5 out it asks something of authors, and nothing of 
   If the `itemprop` attribute is specified on an `area` element, then the
 image-map reader
   An image map allows geometric areas on an image to be associated with
+image-map-processing-model/requirement-1 head
+  #89e10649d21500b3
+image-map-processing-model/requirement-4 steps image-map-processing-model:the-img-element
+  #365fea4f0c92ed9e
 mathml/prose-1 out it asks something of authors, and nothing of who reads what they make
   The MathML `math` element falls into the embedded content, phrasing
 mathml/requirement-1 out it asks something of authors, and nothing of who reads what they make
@@ -9118,10 +9122,20 @@ page-visibility/prose-2 out it says how standards are to be written
   It would be better if specification authors sent a pull request to add
 the-visibilitystateentry-interface/prose-1 reader
   The `VisibilityStateEntry` interface exposes visibility changes to the
+inert-subtrees/prose-1 issue inert-and-editable
+  #8006cbbcbebaf627
+inert-subtrees/requirement-3 out it is about a user interface, which no program can see
+  #90ca634c8244e0dd
 inert-subtrees/requirement-4 out it is about a user interface, which no program can see
   User agents may allow the user to override the restrictions on
+inert-subtrees/prose-2 steps inert
+  #24906b75f5147b0d
+modal-dialogs-and-inert-subtrees/prose-1 steps inert
+  #97d7555f8e03793c
 the-inert-attribute head
   6.3.2 The `inert` attribute
+the-inert-attribute/prose-1 steps inert
+  #a94ec17ab1642dc7
 the-inert-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
   An inert subtree should not contain any content or controls which are
 tracking-user-activation head
@@ -9132,34 +9146,140 @@ user-activation-data-model/prose-1 head
   For the purpose of tracking user activation, each `Window` _W_ has two
 user-activation-data-model/prose-2 head
   We then have the following boolean user activation states for _W_:
+user-activation-data-model/prose-3 steps sticky-activation
+  #fea037b302929554
 user-activation-data-model/prose-4 reader
   This is _W_'s historical activation state, indicating whether the user
+user-activation-data-model/prose-5 steps transient-activation
+  #d40e7e1ea9f369ab
 user-activation-data-model/prose-6 reader
   This is _W_'s current activation state, indicating whether the user has
+activation-expiry steps transient-activation
+  #afbbd99fbfbb79ce
+user-activation-data-model/prose-7 steps history-action-activation
+  #191d4754f189d4dd
+user-activation-data-model/requirement-1 steps history-action-activation, activation-notification, consume-history-action-user-activation
+  #bcd7e6d56fa3129d
+user-activation-processing-model/prose-1 steps activation-triggering-input-event
+  #e1912cf21dde1149
+user-activation-processing-model/prose-2 steps activation-triggering-input-event
+  #1ee2bad4b4a6e805
+user-activation-processing-model/prose-3 steps activation-triggering-input-event
+  #efa9cb8f3bbd00bb
+user-activation-processing-model/prose-4 steps activation-triggering-input-event
+  #131810abd231a2ca
+user-activation-processing-model/prose-5 steps activation-triggering-input-event
+  #ee292f4d4a00a899
 user-activation-gated-apis/prose-1 head
   APIs that are dependent on user activation are classified into different
+sticky-activation-gated-api reader
+  #dd1a32bdfa372d2f
 user-activation-gated-apis/prose-2 reader
   These APIs require the sticky activation state to be true, so they are
+transient-activation-gated-api reader
+  #8eed4e39ad349494
 user-activation-gated-apis/prose-3 reader
   These APIs require the transient activation state to be true, but they
+activation-consuming-api reader
+  #e1612345574f6810
 user-activation-gated-apis/prose-4 reader
   These APIs require the transient activation state to be true, and they
+history-action-activation-consuming-api reader
+  #0f540933f5f70545
 user-activation-gated-apis/prose-5 reader
   These APIs require the history-action activation state to be true, and
+user-activation-user-agent-automation/requirement-1 head
+  #63893ec7bb8f31ff
+activation/prose-1 steps helper:HasAnActivationBehavior; text dom#concept-event-dispatch
+  #2232c268a2f08a3a
 the-toggleevent-interface/requirement-1 out it says how standards are to be written
   DOM standard issue #1328 tracks how to better standardize associated
 the-commandevent-interface/requirement-1 out it says how standards are to be written
   DOM standard issue #1328 tracks how to better standardize associated
+focusable-area steps helper:IsAFocusableArea
+  #e4dc1dc98de12a2a
 data-model/prose-1 head
   The following table describes what objects can be focusable areas. The
+data-model/table-1 steps helper:IsAFocusableArea, helper:IsTheShapeOfAnAreaFocusable, dom-anchor; choice the-tabindex-attribute; issue elements-that-can-have-the-focus
+  #fbd00c747753257a
+gains-focus steps focus-update-steps, currently-focused-area-of-a-top-level-traversable
+  #989118a94c20f3b4
+focused steps focus-update-steps, currently-focused-area-of-a-top-level-traversable
+  #989118a94c20f3b4
+focusable steps helper:IsAFocusableArea
+  #7f57986cdd08fd27
+data-model/prose-2 head
+  #4634fe4096b25a1b
+focus-navigation-scope steps helper:TheFocusNavigationScopeOf
+  #ea256da7419a2455
+data-model/prose-3 steps helper:TheFocusNavigationScopeOf
+  #408a3863444f3b64
+data-model/prose-4 steps tabindex-ordered-focus-navigation-scope, helper:TheAreasInTheOrderAt
+  #e1569f8a1e292c5b
+data-model/prose-5 steps tabindex-ordered-focus-navigation-scope, helper:TheAreasInTheOrderAt
+  #022b74bca8364f70
+data-model/prose-6 steps tabindex-ordered-focus-navigation-scope, helper:TheFocusNavigationScopeOf
+  #b44f9c6e072a12a1
 the-tabindex-attribute/prose-1 reader
   The name *"tab index"* comes from the common use of the Tab key to
 the-tabindex-attribute/requirement-1 out it asks something of authors, and nothing of who reads what they make
   The `tabindex` attribute, if specified, must have a value that is a valid
 the-tabindex-attribute/requirement-2 out it asks something of authors, and nothing of who reads what they make
   Developers should use caution when using values other than 0 or −1 for
+the-tabindex-attribute/prose-2 steps tabindex-ordered-focus-navigation-scope, helper:TheAreasInTheOrderAt
+  #855a1034dfb0f0cc
+the-tabindex-attribute/requirement-3 head
+  #c42e2a750b4882c6
+the-tabindex-attribute/requirement-4 steps tabindex-ordered-focus-navigation-scope, helper:TheAreasInTheOrderAt; choice the-tabindex-attribute
+  #52a911af427e57e6
+the-tabindex-attribute/requirement-5 steps tabindex-ordered-focus-navigation-scope, helper:TheFocusNavigationScopeOf
+  #e36c48376a200d09
+the-tabindex-attribute/requirement-6 choice the-tabindex-attribute
+  #e353ca34f3fefb8c
+the-tabindex-attribute/prose-4 steps the-tabindex-attribute
+  #226fe5c68ee01e30
+the-tabindex-attribute/prose-5 steps the-tabindex-attribute
+  #63fb1d6a48a3a66e
+the-tabindex-attribute/prose-6 steps the-tabindex-attribute
+  #7f2e9bdb68ed4776
+the-tabindex-attribute/prose-7 steps the-tabindex-attribute
+  #aa80947f849b82ee
+the-tabindex-attribute/prose-8 steps the-tabindex-attribute
+  #dbec94965a9613a8
+the-tabindex-attribute/prose-9 steps the-tabindex-attribute
+  #2513bf2c0313ffa0
+the-tabindex-attribute/prose-10 choice the-tabindex-attribute
+  #e31fad93ae0dacca
+the-tabindex-attribute/prose-11 steps the-tabindex-attribute
+  #6b19ef4326b1121c
+the-tabindex-attribute/prose-12 steps the-tabindex-attribute
+  #356a713194d68c06
+the-tabindex-attribute/requirement-7 steps helper:IsAFocusableArea, tabindex-ordered-focus-navigation-scope
+  #08f209d4861e1f84
+the-tabindex-attribute/requirement-8 steps helper:IsAFocusableArea, sequentially-focusable
+  #674163c227da1189
+the-tabindex-attribute/requirement-9 steps tabindex-ordered-focus-navigation-scope, helper:TheFocusNavigationScopeOf
+  #ecbee268c8c79782
+the-tabindex-attribute/requirement-10 steps helper:IsAFocusableArea, sequentially-focusable, tabindex-ordered-focus-navigation-scope, helper:WithAnAreaInItsPlace
+  #92a013c6da290d0c
+the-tabindex-attribute/prose-16 steps tabindex-ordered-focus-navigation-scope, helper:WithAnAreaInItsPlace
+  #ab811e011e559953
+the-tabindex-attribute/prose-17 steps tabindex-ordered-focus-navigation-scope, helper:WithAnAreaInItsPlace
+  #229c954e87a541f2
+the-tabindex-attribute/prose-18 steps tabindex-ordered-focus-navigation-scope, helper:WithAnAreaInItsPlace
+  #2e7de900fddf93e8
+the-tabindex-attribute/prose-19 steps tabindex-ordered-focus-navigation-scope, helper:WithAnAreaInItsPlace
+  #d7161b2e77b27c44
+the-tabindex-attribute/prose-20 steps tabindex-ordered-focus-navigation-scope, helper:WithAnAreaInItsPlace
+  #5c4a4cee081a3590
+the-tabindex-attribute/prose-21 steps tabindex-ordered-focus-navigation-scope, helper:WithAnAreaInItsPlace
+  #4d0e11edf53acf14
+sequential-focus-navigation steps sequential-focus-navigation:currently-focused-area-of-a-top-level-traversable
+  #66477b900541a08b
 sequential-focus-navigation/prose-1 reader
   If a focusable area is omitted from the sequential focus navigation order
+sequential-focus-direction steps sequential-focus-navigation:currently-focused-area-of-a-top-level-traversable
+  #6365a7bea99dff0f
 the-autofocus-attribute/prose-1 reader
   When the `autofocus` attribute is specified on an element inside `dialog`
 the-autofocus-attribute/prose-2 reader
@@ -10332,10 +10452,10 @@ the-worker's-lifetime/prose-1 reader
   Workers communicate with other workers and with `Window`s through message
 worker-processing-model/prose-1 reader
   This really ought to be set when the agent cluster is created, which
-the-abstractworker-mixin/requirement-1 steps activate-an-event-handler
-  #6c78a956006d2c46
 runtime-script-errors-2/prose-1 steps report-an-exception
   #3a3c429371c1c30f
+the-abstractworker-mixin/requirement-1 steps activate-an-event-handler
+  #6c78a956006d2c46
 script-settings-for-workers/prose-1 reader
   See Client-Side Storage Partitioning for the latest on properly defining
 worklets-global/prose-1 reader

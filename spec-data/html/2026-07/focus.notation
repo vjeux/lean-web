@@ -1,11 +1,514 @@
-# The focus (§6.6), and what can be edited (§6.8.1). Which element of a document has the focus is in `[[focused area]]` of `documents.notation`: an element, or ~viewport~ for that of the document itself.
+# The focus (§6.6), and what can be edited (§6.8.1).
+#
+# A focusable area is a Node here: an element, a `Document` for its viewport, which is the area that the document itself stands for, or a Record `area shape` for that of an `area` element, whose [[DOM anchor]] is the `img`. No box of a
+# page scrolls and no user agent's own controls are there yet, so scrollable regions and subwidgets are none. Which one has the focus in a document is in `[[focused area]]` of `documents.notation`, where ~viewport~ stands for the document.
 
-# What a program sees of the focus (§6.6.6).
+# Who can have the focus (§6.6.2, §6.6.3).
+
+prose system-focus: A top-level traversable has system focus when it can receive keyboard input channeled from the operating system, possibly targeted at one of its active document's descendant navigables.
+
+  fields navigable
+    [[system focus]]: Boolean default true
+
+prose dom-anchor: Each focusable area has a DOM anchor, which is a `Node` object that represents the position of the focusable area in the DOM. (When the focusable area is itself a `Node`, it is its own DOM anchor.) The DOM anchor is used in some APIs as a substitute for the focusable area when there is no other DOM object to represent the focusable area.
+
+  operation TheDOMAnchorOf(area)
+    if area is an area shape then return area.[[DOM anchor]]
+    return area
+
+helper currently-focused-area-of-a-top-level-traversable: the focused area of a document, which is its viewport where no element has the focus
+
+  operation TheFocusedAreaOf(document)
+    if document.[[focused area]] is ~viewport~ then return document
+    return document.[[focused area]]
+
+helper td-fa-1: “Elements that meet all the following criteria”, “The shapes of `area` elements in an image map” and “The viewport of a `Document` that has a non-null browsing context and is not inert”
+
+  operation IsAFocusableArea(object)
+    if object is an area shape then return IsTheShapeOfAnAreaFocusable(object)
+    if object is an Object with slot [[Document]] then if object.[[browsing context]] is not null and IsInert(object) is false then return true else return false
+    if object is not an Object with slot [[Element]] then return false
+    if TabindexValue(object) is null and IsFocusableByTheUserAgent(object) is false then return false
+    if IsShadowHost(object) is true and object.[[shadow root]].[[delegates focus]] is true then return false
+    if IsActuallyDisabled(object) is true or IsInert(object) is true then return false
+    return IsShownForTheFocus(object)
+
+helper td-fa-1: “the element is either being rendered, delegating its rendering to its children, or being used as relevant canvas fallback content”. No browser gives the focus to one that delegates its rendering or is invisible: docs/spec-issues/elements-that-can-have-the-focus.md
+
+  operation IsShownForTheFocus(element)
+    if IsFullyActive(element.[[node document]]) is false or IsConnected(element) is false then return false
+    if IsBeingRendered(element) is true then if IsVisible(element) is true and IsPartOfSkippedContents(element) is false then return true else return false
+    if IsBeingUsedAsRelevantCanvasFallbackContent(element) is false or IsVisible(element) is false or IsPartOfSkippedContents(element) is true then return false
+    return IsShownWithinItsCanvas(element)
+
+helper being-used-as-relevant-canvas-fallback-content: an element with `display: none`, or within one, isn't such content, as WPT's canvas-descendants-focusability-005.html has it, and neither is a child of a shadow host that no slot takes. In all three browsers one that is invisible or has `display: contents` isn't either
+
+  operation IsShownWithinItsCanvas(element)
+    if TheOwnDisplayOf(element) is ~contents~ then return false
+    let at = element
+    while at is not null and IsAnHTMLElementNamed(at, "canvas") is false
+      if HasNoBoxItself(at) is true then return false
+      set at = TheParentInTheFlatTree(at)
+    if at is null then return false else return true
+
+helper the-canvas-element: in which media a page is shown (“In interactive visual media”), which whoever shows it says
+
+  fields Document
+    [[media]]: ~interactive visual~ | ~static visual~ | ~not visual~ default ~interactive visual~
+
+helper the-canvas-element: the media that the document of an element is shown in
+
+  operation TheMediaOf(element)
+    return element.[[node document]].[[media]]
+
+prose tabindex-value: The tabindex value of an element is the value of its `tabindex` attribute, parsed using the rules for parsing integers. If parsing fails or the attribute is not specified, then the tabindex value is null.
+
+  operation TabindexValue(element)
+    if HasContentAttribute(element, "tabindex") is false then return null
+    let value = RulesForParsingIntegers(AttributeValue(element, "tabindex"))
+    if value is ~error~ then return null else return value
+
+open the-tabindex-attribute: The user agent should follow platform conventions to determine if the element should be considered as a focusable area and if so, whether the element and any focusable areas that have the element as their DOM anchor are sequentially focusable, and if so, what their relative position in their tabindex-ordered focus navigation scope is to be.
+  chosen: the elements that the text suggests, without those that can be dragged, and `audio` and `video` with controls, as in all three browsers, and a `dialog` that is open. What is to be edited itself, a link or a host within a host, isn't one
+
+  operation IsFocusableByTheUserAgent(element)
+    if IsAnHTMLElementNamed(element, "a") is true or IsAnSVGElementNamed(element, "a") is true then return IsALinkThatNobodyEdits(element)
+    if IsAnHTMLElementNamedOneOf(element, « "button", "select", "textarea", "iframe", "frame", "object" ») is true then return true
+    if IsAnHTMLElementNamed(element, "embed") is true then return HasAContentNavigable(element)
+    if IsAnHTMLElementNamed(element, "input") is true then if TheStateOfAnInput(element) is "hidden" then return false else return true
+    if IsAnHTMLElementNamed(element, "summary") is true then return IsTheSummaryForItsParentDetails(element)
+    if IsAnHTMLElementNamedOneOf(element, « "audio", "video" ») is true then return HasContentAttribute(element, "controls")
+    if IsAnHTMLElementNamed(element, "dialog") is true then return HasContentAttribute(element, "open")
+    if IsAnEditingHost(element) is true and IsWithinWhatIsEdited(element) is false then return true else return false
+
+helper the-tabindex-attribute: “`a` elements that have an `href` attribute”, outside of what is edited
+
+  operation IsALinkThatNobodyEdits(element)
+    if HasContentAttribute(element, "href") is false then return false
+    if IsEditable(element) is true then return false else return true
+
+helper the-tabindex-attribute: whether the parent of an element is edited
+
+  operation IsWithinWhatIsEdited(element)
+    if element.[[parent]] is null then return false
+    if IsAnEditingHost(element.[[parent]]) is true or IsEditable(element.[[parent]]) is true then return true else return false
+
+# Shapes of an image map (§2.3.8, §4.8.14).
+
+clause rules-for-parsing-a-hash-name-reference: The rules for parsing a hash-name reference to an element of type _type_, given a context node _scope_, are as follows:
+
+  operation RulesForParsingAHashNameReference(string, type, scope)
+    if StringIndexOf(string, "#", 0) is ~not-found~ or StringIndexOf(string, "#", 0) = #stringLength(string) - 1 then return null
+    let s = #substringFrom(string, StringIndexOf(string, "#", 0) + 1)
+    return TheFirstWithTheIdOrName(Root(scope), type, s)
+
+helper rules-for-parsing-a-hash-name-reference#3: “the first element of type _type_ in _scope_'s tree, in tree order, that has an `id` or `name` attribute whose value is _s_, or null if there is no such element”
+
+  operation TheFirstWithTheIdOrName(root, type, s)
+    for each one in InclusiveDescendants(root)
+      if IsAnHTMLElementNamed(one, type) is true and (AttributeValue(one, "id") is s or AttributeValue(one, "name") is s) then return one
+    return null
+
+clause image-map-processing-model:the-img-element: If an `img` element has a `usemap` attribute specified, user agents must process it as follows:
+
+  operation TheAreasOfTheMapOf(image)
+    let map = RulesForParsingAHashNameReference(AttributeValue(image, "usemap"), "map", image)
+    if map is null then return null
+    return all area in Descendants(map) satisfying (IsAnHTMLElementNamed(area, "area") is true)
+
+helper image-map-processing-model:the-img-element: the same for any element: null for one that is no `img`, or has no `usemap`
+
+  operation TheAreasOnAnImage(element)
+    if IsAnHTMLElementNamed(element, "img") is false or HasContentAttribute(element, "usemap") is false then return null
+    return TheAreasOfTheMapOf(element)
+
+helper td-fa-2: “The shapes of `area` elements in an image map associated with an `img` element that is being rendered and is not inert”. An image that is invisible or that nothing shows has none, like an element there
+
+  operation IsTheShapeOfAnAreaFocusable(shape)
+    let image = shape.[[DOM anchor]]
+    if IsConnected(image) is false or TheAreasOnAnImage(image) is null or TheAreasOnAnImage(image) does not contain shape.[[area element]] then return false
+    if IsShownForTheFocus(image) is false or IsInert(image) is true then return false else return true
+
+helper get-the-focusable-area#1: “an `area` element with one or more shapes that are focusable areas”
+
+  operation HasAShapeThatIsAFocusableArea(element)
+    if IsAnHTMLElementNamed(element, "area") is false then return false
+    if some image in TheImagesWithAnArea(element) satisfies (IsAFocusableArea(area shape { [[area element]]: element, [[DOM anchor]]: image }) is true) then return true else return false
+
+helper get-the-focusable-area#1: the images that use the image map of an `area` element, in tree order
+
+  operation TheImagesWithAnArea(area)
+    return all image in InclusiveDescendants(Root(area)) satisfying (TheAreasOnAnImage(image) is not null and TheAreasOnAnImage(image) contains area)
+
+helper get-the-focusable-area#1: “the shape corresponding to the first `img` element in tree order that uses the image map to which the `area` element belongs”. Where that shape has the focus already, it is the one that has it
+
+  operation TheShapeOnTheFirstImageOf(area)
+    let image = TheImagesWithAnArea(area)[0]
+    let focused = area.[[node document]].[[focused area]]
+    if IsAShapeOf(focused, area) is true and focused.[[DOM anchor]] is image then return focused
+    return area shape { [[area element]]: area, [[DOM anchor]]: image }
+
+# Inert nodes (§6.3).
+
+prose inert: A node (in particular elements and text nodes) can be inert.
+
+  operation IsInert(node)
+    let modal = TheModalDialogThatBlocks(node.[[node document]])
+    let at = node
+    while at is not null
+      if at is an Object with slot [[HTMLElement]] and HasContentAttribute(at, "inert") is true then return true
+      if at is modal then return false
+      set at = TheNodeAroundInTheFlatTree(at)
+    if modal is not null and IsConnected(node) is true then return true
+    return false
+
+prose blocked-by-a-modal-dialog: A `Document` _document_ is blocked by a modal dialog _subject_ if _subject_ is the topmost `dialog` element in _document_'s top layer. While _document_ is so blocked, every node that is connected to _document_, with the exception of the _subject_ element and its flat tree descendants, must become inert.
+
+  operation TheModalDialogThatBlocks(document)
+    let last = null
+    for each element in document.[[top layer]]
+      if IsAnHTMLElementNamed(element, "dialog") is true and element.[[is modal]] is true then set last = element
+    return last
+
+helper the-inert-attribute: “the element and all its flat tree descendants”: the element around a node in the flat tree, also that of a text
+
+  operation TheNodeAroundInTheFlatTree(node)
+    if node is an Object with slot [[Element]] then return TheParentInTheFlatTree(node)
+    if node has slot [[assigned slot]] and node.[[assigned slot]] is not null then return node.[[assigned slot]]
+    let parent = node.[[parent]]
+    if parent is an Object with slot [[ShadowRoot]] then return parent.[[host]]
+    if parent is not an Object with slot [[Element]] then return null
+    return parent
+
+# The focus of a page (§6.6.2).
+
+clause currently-focused-area-of-a-top-level-traversable: The currently focused area of a top-level traversable _traversable_ is the focusable area-or-null returned by this algorithm:
+
+  operation CurrentlyFocusedArea(traversable)
+    if traversable.[[system focus]] is false then return null
+    let candidate = ActiveDocument(traversable)
+    while HasAContentNavigable(TheFocusedAreaOf(candidate)) is true
+      set candidate = ActiveDocument(TheFocusedAreaOf(candidate).[[content navigable]])
+    if TheFocusedAreaOf(candidate) is not null then set candidate = TheFocusedAreaOf(candidate)
+    return candidate
+
+helper currently-focused-area-of-a-top-level-traversable#3: “a navigable container with a non-null content navigable”
+
+  operation HasAContentNavigable(object)
+    if object is an Object with slot [[HTMLElement]] and object.[[content navigable]] is not null then return true
+    return false
+
+prose current-focus-chain-of-a-top-level-traversable: The current focus chain of a top-level traversable _traversable_ is the focus chain of the currently focused area of _traversable_, if _traversable_ is non-null, or an empty list otherwise.
+
+  operation CurrentFocusChain(traversable)
+    if traversable is null or CurrentlyFocusedArea(traversable) is null then return « »
+    return FocusChain(CurrentlyFocusedArea(traversable))
+
+clause focus-chain: The focus chain of a focusable area _subject_ is the ordered list constructed as follows:
+
+  operation FocusChain(subject)
+    let output = « »
+    let currentObject = subject
+    repeat
+      #append(currentObject, output)
+      in one step
+        if currentObject is an area shape then #append(currentObject.[[area element]], output)
+        else if TheDOMAnchorOf(currentObject) is an Object with slot [[Element]] and TheDOMAnchorOf(currentObject) is not currentObject then #append(TheDOMAnchorOf(currentObject), output)
+      in one step
+        if currentObject is not an Object with slot [[Document]] and currentObject is not a navigable then set currentObject = TheDOMAnchorOf(currentObject).[[node document]]
+        else if TheNavigableAround(currentObject) is not null then set currentObject = TheNavigableAround(currentObject)
+        else break
+    return output
+
+helper focus-chain#3.3: “a `Document` whose node navigable's parent is non-null”: that parent, which ends the chain, or null
+
+  operation TheNavigableAround(object)
+    if object is a navigable or NodeNavigable(object) is null then return null
+    return NodeNavigable(object).[[parent]]
+
+helper focusing-steps#6: “the top-level traversable in which _newFocusTarget_ finds itself”, or null
+
+  operation TheTraversableOf(area)
+    let navigable = NodeNavigable(TheDOMAnchorOf(area))
+    if navigable is null then return null
+    return TopLevelTraversableOfANavigable(navigable)
+
+helper focusing-steps#5: the currently focused area of the traversable that a node is in, or null
+
+  operation TheFocusedAreaAround(node)
+    if TheTraversableOf(node) is null then return null
+    return CurrentlyFocusedArea(TheTraversableOf(node))
+
+# How the focus moves (§6.6.4).
+
+clause get-the-focusable-area: To get the focusable area for a _focusTarget_ that is either an element that is not a focusable area, or is a navigable, given an optional string _focusTrigger_ (default *"other"*), run the first matching set of steps from the following list:
+
+  operation GetTheFocusableArea(focusTarget, optional focusTrigger = "other")
+    if HasAShapeThatIsAFocusableArea(focusTarget) is true then
+      return TheShapeOnTheFirstImageOf(focusTarget)
+    else if TheFirstScrollableRegionOf(focusTarget) is not null then
+      return TheFirstScrollableRegionOf(focusTarget)
+    else if focusTarget is an Object with slot [[Element]] and focusTarget is DocumentElement(focusTarget.[[node document]]) then
+      return focusTarget.[[node document]]
+    else if focusTarget is a navigable then
+      return ActiveDocument(focusTarget)
+    else if HasAContentNavigable(focusTarget) is true then
+      return ActiveDocument(focusTarget.[[content navigable]])
+    else if IsShadowHost(focusTarget) is true and focusTarget.[[shadow root]].[[delegates focus]] is true then
+      let focusedElement = TheDOMAnchorOfWhatIsFocusedAround(focusTarget)
+      if focusedElement is not null and IsShadowIncludingInclusiveAncestor(focusTarget, focusedElement) is true then return focusedElement
+      return FocusDelegate(focusTarget, focusTrigger)
+    else
+      return null
+
+helper get-the-focusable-area#2: “the element's first scrollable region, according to a pre-order, depth-first traversal of the flat tree”, or null
+
+  operation TheFirstScrollableRegionOf(object)
+    if object is not an Object with slot [[Element]] or #isEmpty(object.[[scrollable regions with a focus]]) then return null
+    return object.[[scrollable regions with a focus]][0]
+
+helper get-the-focusable-area#2: the scrollable regions of an element that can have the focus, which whoever lays it out says: none has one in Firefox and WebKit
+
+  fields Element
+    [[scrollable regions with a focus]]: List default « »
+
+helper get-the-focusable-area#6.1: “the currently focused area of a top-level traversable's DOM anchor”, or null
+
+  operation TheDOMAnchorOfWhatIsFocusedAround(node)
+    let area = TheFocusedAreaAround(node)
+    if area is null then return null else return TheDOMAnchorOf(area)
+
+clause focus-delegate: The focus delegate for a _focusTarget_, given an optional string _focusTrigger_ (default *"other"*), is given by the following steps:
+
+  operation FocusDelegate(focusTarget, optional focusTrigger = "other")
+    if IsShadowHost(focusTarget) is true and focusTarget.[[shadow root]].[[delegates focus]] is false then return null
+    let whereToLook = focusTarget
+    if IsShadowHost(whereToLook) is true then set whereToLook = whereToLook.[[shadow root]]
+    let autofocusDelegate = AutofocusDelegate(whereToLook, focusTrigger)
+    if autofocusDelegate is not null then return autofocusDelegate
+    for each descendant in Descendants(whereToLook) satisfying (descendant is an Object with slot [[Element]])
+      let focusableArea = null
+      if IsAnHTMLElementNamed(focusTarget, "dialog") is true and IsSequentiallyFocusable(descendant) is true then set focusableArea = descendant
+      else if IsAnHTMLElementNamed(focusTarget, "dialog") is false and IsAFocusableArea(descendant) is true then set focusableArea = descendant
+      else set focusableArea = GetTheFocusableArea(descendant, focusTrigger)
+      if focusableArea is not null then return focusableArea
+    return null
+
+clause autofocus-delegate: The autofocus delegate for a _focusTarget_ given a _focusTrigger_ is given by the following steps:
+
+  operation AutofocusDelegate(focusTarget, focusTrigger)
+    for each descendant in Descendants(focusTarget)
+      if descendant is not an Object with slot [[Element]] or HasContentAttribute(descendant, "autofocus") is false then continue
+      if IsAFocusableArea(descendant) is true then let focusableArea = descendant else let focusableArea = GetTheFocusableArea(descendant, focusTrigger)
+      if focusableArea is null then continue
+      if IsClickFocusable(focusableArea) is false and focusTrigger is "click" then continue
+      return focusableArea
+    return null
+
+open click-focusable: A focusable area is said to be click focusable if the user agent determines that it is click focusable. User agents should consider focusable areas with non-null tabindex values to be click focusable.
+  chosen: each one is
+
+  operation IsClickFocusable(area)
+    return IsAFocusableArea(area)
+
+clause focusing-steps: The focusing steps for an object _newFocusTarget_ that is either a focusable area, or an element that is not a focusable area, or a navigable, are as follows. They can optionally be run with a _fallbackTarget_ and a string _focusTrigger_.
+
+  operation FocusingSteps(newFocusTarget, optional fallbackTarget, optional focusTrigger)
+    if IsAFocusableArea(newFocusTarget) is false then if focusTrigger is present then set newFocusTarget = GetTheFocusableArea(newFocusTarget, focusTrigger) else set newFocusTarget = GetTheFocusableArea(newFocusTarget)
+    if newFocusTarget is null then
+      if fallbackTarget is not present then return ~unused~
+      set newFocusTarget = fallbackTarget
+    if HasAContentNavigable(newFocusTarget) is true then set newFocusTarget = ActiveDocument(newFocusTarget.[[content navigable]])
+    if IsAFocusableArea(newFocusTarget) is true and IsInert(TheDOMAnchorOf(newFocusTarget)) is true then return ~unused~
+    if newFocusTarget is TheFocusedAreaAround(newFocusTarget) then return ~unused~
+    let oldChain = CurrentFocusChain(TheTraversableOf(newFocusTarget))
+    let newChain = FocusChain(newFocusTarget)
+    perform FocusUpdateSteps(oldChain, newChain, newFocusTarget)
+
+clause unfocusing-steps: The unfocusing steps for an object _oldFocusTarget_ that is either a focusable area or an element that is not a focusable area are as follows:
+
+  operation UnfocusingSteps(oldFocusTarget)
+    if IsShadowHost(oldFocusTarget) is true and oldFocusTarget.[[shadow root]].[[delegates focus]] is true and TheDOMAnchorOfWhatIsFocusedAround(oldFocusTarget) is not null and IsShadowIncludingInclusiveAncestor(oldFocusTarget.[[shadow root]], TheDOMAnchorOfWhatIsFocusedAround(oldFocusTarget)) is true then set oldFocusTarget = TheFocusedAreaAround(oldFocusTarget)
+    if IsInert(TheDOMAnchorOf(oldFocusTarget)) is true then return ~unused~
+    if IsAShapeOf(TheFocusedAreaAround(oldFocusTarget), oldFocusTarget) is true then set oldFocusTarget = TheFocusedAreaAround(oldFocusTarget)
+    let oldChain = CurrentFocusChain(TheTraversableOf(oldFocusTarget))
+    if oldChain does not contain oldFocusTarget then return ~unused~
+    if IsAFocusableArea(oldFocusTarget) is false then return ~unused~
+    let topDocument = #last(oldChain)
+    if NodeNavigable(topDocument).[[system focus]] is true then perform FocusingSteps(topDocument) else perform FocusUpdateSteps(oldChain, « », null)
+
+helper unfocusing-steps#3: whether an area is the shape of an `area` element
+
+  operation IsAShapeOf(area, element)
+    if area is an area shape and area.[[area element]] is element then return true
+    return false
+
+clause focus-update-steps: The focus update steps, given an _oldChain_, a _newChain_, and a _newFocusTarget_ respectively, are as follows:
+
+  operation FocusUpdateSteps(oldChain, newChain, newFocusTarget)
+    while not #isEmpty(oldChain) and not #isEmpty(newChain) and #last(oldChain) is #last(newChain) do #removeLast(oldChain); #removeLast(newChain)
+    for each entry in oldChain
+      if WaitsForAChangeEvent(entry) is true then
+        set entry.[[user validity]] = true
+        perform FireAnEvent("change", entry, TheInterface("Event"), Record { [[bubbles]]: true })
+      let blurEventTarget = TheTargetOfAFocusEvent(entry)
+      let relatedBlurTarget = TheRelatedTargetFor(entry, oldChain, newChain)
+      if blurEventTarget is not null then perform FireAFocusEvent("blur", blurEventTarget, relatedBlurTarget)
+    perform ApplyTheConventionsForFocusing(newFocusTarget)
+    for each entry in #reverse(newChain)
+      if IsAFocusableArea(entry) is true and TheFocusedAreaOf(TheDOMAnchorOf(entry).[[node document]]) is not entry then
+        perform TheFocusHasChangedInANavigation(TheDOMAnchorOf(entry).[[node document]])
+        perform DesignateTheFocusedArea(entry)
+      let focusEventTarget = TheTargetOfAFocusEvent(entry)
+      let relatedFocusTarget = TheRelatedTargetFor(entry, newChain, oldChain)
+      if focusEventTarget is not null then perform FireAFocusEvent("focus", focusEventTarget, relatedFocusTarget)
+
+prose fire-a-focus-event: To fire a focus event named _e_ at an element _t_ with a given related target _r_, fire an event named _e_ at _t_, using `FocusEvent`, with the `relatedTarget` attribute initialized to _r_, the `view` attribute initialized to _t_'s node document's relevant global object, and the composed flag set.
+
+  operation FireAFocusEvent(e, t, r)
+    perform FireAnEvent(e, t, TheInterface("FocusEvent"), Record { [[relatedTarget]]: r, [[view]]: TheWindowOf(t), [[composed]]: true })
+
+helper fire-a-focus-event: “_t_'s node document's relevant global object”. Where _t_ is a `Window`, it is that window
+
+  operation TheWindowOf(t)
+    if t is an Object with slot [[Node]] then return t.[[node document]].[[Realm]].[[GlobalObject]]
+    return t
+
+helper focus-update-steps#2.2: “If _entry_ is an element, let _blurEventTarget_ be _entry_. If _entry_ is a `Document` object, let _blurEventTarget_ be that `Document` object's relevant global object. Otherwise, let _blurEventTarget_ be null”, and the same for `focus`
+
+  operation TheTargetOfAFocusEvent(entry)
+    if entry is an Object with slot [[Element]] then return entry
+    if entry is an Object with slot [[Document]] then return entry.[[Realm]].[[GlobalObject]]
+    return null
+
+helper focus-update-steps#2.3: “If _entry_ is the last entry in _oldChain_, and _entry_ is an `Element`, and the last entry in _newChain_ is also an `Element`, then let _relatedBlurTarget_ be the last entry in _newChain_. Otherwise, let _relatedBlurTarget_ be null”, and the same for `focus` with the two chains the other way round
+
+  operation TheRelatedTargetFor(entry, ownChain, otherChain)
+    if entry is not an Object with slot [[Element]] or entry is not #last(ownChain) then return null
+    if #isEmpty(otherChain) or #last(otherChain) is not an Object with slot [[Element]] then return null
+    return #last(otherChain)
+
+helper focus-update-steps#2.1: “If _entry_ is an `input` element, and the `change` event applies to the element, and the element does not have a defined activation behavior, and the user has changed the element's value or its list of selected files while the control was focused without committing that change”. Nobody is there who types, so none has changed one
+
+  operation WaitsForAChangeEvent(entry)
+    if entry is an Object with slot [[HTMLInputElement]] and entry.[[value that the user has not committed]] is not null then return true
+    return false
+
+helper focus-update-steps#2.1: what a user has typed and not committed yet, which whoever runs the events of the keyboard says
+
+  fields HTMLInputElement
+    [[value that the user has not committed]]: (null | String) default null
+
+open focus-update-steps#3: Apply any relevant platform-specific conventions for focusing _newFocusTarget_. (For example, some platforms select the contents of a text control when that control is focused.)
+  chosen: none, as in the three browsers where a program gives the focus
+
+  operation ApplyTheConventionsForFocusing(newFocusTarget)
+    return ~unused~
+
+helper focus-update-steps#4.1: “Set _document_'s relevant global object's navigation API's focus changed during ongoing navigation to true.”
+
+  operation TheFocusHasChangedInANavigation(document)
+    let navigation = document.[[Realm]].[[GlobalObject]].[[navigation API]]
+    if navigation is not null then set navigation.[[focus changed during ongoing navigation]] = true
+
+helper focus-update-steps#2: an area of an old chain loses the focus before its `blur` is fired: its document has none any more, and so have the documents around one that is left, up to one that the new area is in, too
+
+  operation TheFocusLeaves(entry, newFocusTarget)
+    if entry is a navigable then return ~unused~
+    if entry is not an Object with slot [[Document]] then
+      let document = TheDOMAnchorOf(entry).[[node document]]
+      if document.[[focused area]] is entry then set document.[[focused area]] = ~viewport~
+      return ~unused~
+    let at = entry
+    while IsAroundTheTarget(at, newFocusTarget) is false and TheElementThatShows(at) is not null
+      let container = TheElementThatShows(at)
+      if container.[[node document]].[[focused area]] is container then set container.[[node document]].[[focused area]] = ~viewport~
+      set at = container.[[node document]]
+
+helper focus-update-steps#2: whether a document is the one of the new area, or one around it
+
+  operation IsAroundTheTarget(document, newFocusTarget)
+    if newFocusTarget is null then return false
+    let at = TheDOMAnchorOf(newFocusTarget).[[node document]]
+    while at is not null
+      if at is document then return true
+      if TheElementThatShows(at) is null then set at = null else set at = TheElementThatShows(at).[[node document]]
+    return false
+
+helper focus-update-steps#2: the element that shows a document, or null
+
+  operation TheElementThatShows(document)
+    if NodeNavigable(document) is null then return null
+    return ContainerOf(NodeNavigable(document))
+
+helper focus-update-steps#4: where a document gets the focus, each document around it has it on the element that shows the next one; and an `area` element has it with its shape, so that its `focus` is heard when it is there
+
+  operation TheFocusEnters(entry, newFocusTarget)
+    if newFocusTarget is an area shape and newFocusTarget.[[area element]] is entry then perform DesignateTheFocusedArea(newFocusTarget)
+    if entry is not an Object with slot [[Document]] then return ~unused~
+    let container = TheElementThatShows(entry)
+    while container is not null
+      set container.[[node document]].[[focused area]] = container
+      set container = TheElementThatShows(container.[[node document]])
+
+helper focus-update-steps#3: whether a listener of `blur` or `focusout` has given the focus to an element, or the one that was asked for can't get it any more
+
+  operation HasAListenerMovedTheFocus(newFocusTarget)
+    if newFocusTarget is null then return false
+    if IsAFocusableArea(newFocusTarget) is false then return true
+    if TheFocusedAreaAround(newFocusTarget) is null then return false
+    if TheFocusedAreaAround(newFocusTarget) is an Object with slot [[Document]] then return false else return true
+
+helper fire-a-focus-event: `focusin` and `focusout` are like `focus` and `blur`, and bubble (UI Events 3.3.4.3 and 3.3.4.4)
+
+  operation FireAFocusEventThatBubbles(e, t, r)
+    perform FireAnEvent(e, t, TheInterface("FocusEvent"), Record { [[relatedTarget]]: r, [[view]]: TheWindowOf(t), [[bubbles]]: true, [[composed]]: true })
+
+helper dom-window-focus#4: whether the currently focused area is in a document, or is its viewport
+
+  operation IsTheFocusIn(document)
+    let area = TheFocusedAreaAround(document)
+    if area is null then return false
+    if TheDOMAnchorOf(area).[[node document]] is document then return true else return false
+
+helper focus-update-steps#4.1: “Designate _entry_ as the focused area of the document.”
+
+  operation DesignateTheFocusedArea(area)
+    let document = TheDOMAnchorOf(area).[[node document]]
+    if area is document then set document.[[focused area]] = ~viewport~ else set document.[[focused area]] = area
+    set document.[[focus is hidden]] = null
+
+clause has-focus-steps: The has focus steps, given a `Document` object _target_, are as follows:
+
+  operation HasFocusSteps(target)
+    if NodeNavigable(target) is null or TopLevelTraversableOfANavigable(NodeNavigable(target)).[[system focus]] is false then return false
+    let candidate = ActiveDocument(TopLevelTraversableOfANavigable(NodeNavigable(target)))
+    repeat
+      if candidate is target then return true
+      if HasAContentNavigable(TheFocusedAreaOf(candidate)) is true then set candidate = ActiveDocument(TheFocusedAreaOf(candidate).[[content navigable]])
+      else return false
+
+# What a program does with the focus (§6.6.3, §6.6.6).
+
+clause dom-tabindex: The `tabIndex` getter steps are:
+
+  operation get HTMLOrSVGOrMathMLElement.tabIndex(thisObject)
+    let attribute = AttributeWith(thisObject, null, "tabindex")
+    if attribute is not null then
+      let parsedValue = RulesForParsingIntegers(attribute.[[value]])
+      if parsedValue is not ~error~ and parsedValue >= -2147483648 and parsedValue <= 2147483647 then return parsedValue
+    if IsAnHTMLElementNamedOneOf(thisObject, « "a", "area", "button", "frame", "iframe", "input", "object", "select", "textarea" ») is true or IsAnSVGElementNamed(thisObject, "a") is true or IsAMathMLElementNamed(thisObject, "a") is true or IsTheSummaryForItsParentDetails(thisObject) is true then return 0 else return -1
+
+helper dom-tabindex#3: an element of MathML with a name
+
+  operation IsAMathMLElementNamed(node, name)
+    if node is an Object with slot [[Element]] and node.[[namespace]] is "http://www.w3.org/1998/Math/MathML" and node.[[local name]] is name then return true
+    return false
 
 clause dom-documentorshadowroot-activeelement: The `DocumentOrShadowRoot` `activeElement` getter steps are:
 
   operation get DocumentOrShadowRoot.activeElement(thisObject)
-    let candidate = TheDOMAnchorOfTheFocusedAreaOf(thisObject.[[node document]])
+    let candidate = TheDOMAnchorOf(TheFocusedAreaOf(thisObject.[[node document]]))
     set candidate = Retarget(candidate, thisObject)
     if Root(candidate) is not thisObject then return null
     if candidate is not an Object with slot [[Document]] then return candidate
@@ -13,11 +516,589 @@ clause dom-documentorshadowroot-activeelement: The `DocumentOrShadowRoot` `activ
     if DocumentElement(candidate) is not null then return DocumentElement(candidate)
     return null
 
-prose dom-anchor: Each focusable area has a DOM anchor, which is a `Node` object that represents the position of the focusable area in the DOM. (When the focusable area is itself a `Node`, it is its own DOM anchor.) The DOM anchor is used in some APIs as a substitute for the focusable area when there is no other DOM object to represent the focusable area.
+prose dom-document-hasfocus: The `Document` `hasFocus()` method steps are to return the result of running the has focus steps given this.
 
-  operation TheDOMAnchorOfTheFocusedAreaOf(document)
-    if document.[[focused area]] is ~viewport~ then return document
-    return document.[[focused area]]
+  operation Document.hasFocus(thisObject)
+    return HasFocusSteps(thisObject)
+
+clause dom-window-focus: The `Window` `focus()` method steps are:
+
+  operation Window.focus(thisObject)
+    let current = NavigableOfAWindow(thisObject)
+    if current is null then return ~unused~
+    if AllowFocusSteps(ActiveDocument(current)) is false then return ~unused~
+    perform FocusingSteps(current)
+    if IsATopLevelTraversable(current) is true then perform NotifyTheUserThatThePageWantsTheFocus(current)
+
+open dom-window-focus#5: If _current_ is a top-level traversable, user agents are encouraged to trigger some sort of notification to indicate to the user that the page is attempting to gain focus.
+  chosen: nobody is told: a program can't see it
+
+  operation NotifyTheUserThatThePageWantsTheFocus(traversable)
+    note "No user is there."
+
+prose dom-window-blur: The `Window` `blur()` method steps are to do nothing.
+
+  operation Window.blur(thisObject)
+    return ~unused~
+
+clause dom-focus: The `HTMLOrSVGOrMathMLElement` `focus`(_options_) method steps are:
+
+  operation HTMLOrSVGOrMathMLElement.focus(thisObject, options)
+    if AllowFocusSteps(thisObject.[[node document]]) is false then return ~unused~
+    perform FocusingSteps(thisObject)
+    perform IndicateTheFocus(thisObject, options)
+    if options["preventScroll"] is false then perform ScrollATargetIntoView(thisObject, "auto", "center", "center")
+
+helper dom-focus#2: what gets the focus where a program asks for an element: a `label` that can't have it gives it to its labeled control
+
+  operation WhatTakesTheFocusOf(element)
+    if IsAnHTMLElementNamed(element, "label") is false or IsAFocusableArea(element) is true then return element
+    if LabeledControl(element) is null then return element else return LabeledControl(element)
+
+helper dom-focus#3: “If _options_[*"focusVisible"*] is true, or does not exist but in an implementation-defined way the user agent determines it would be best to do so, then indicate focus.” The pseudo-class `:focus-visible` asks for it. A `focus()` that moved nothing changes nothing about it, as in the three browsers
+
+  operation IndicateTheFocus(element, options)
+    let document = element.[[node document]]
+    set document.[[focus given by a pointer]] = false
+    if document.[[focus is hidden]] is null then if Exists(options, "focusVisible") is true and options["focusVisible"] is false then set document.[[focus is hidden]] = true else set document.[[focus is hidden]] = false
+
+helper dom-focus#4: “scroll a target into view given this, *"auto"*, *"center"*, and *"center"*” (CSSOM View 1, 6.1): whoever lays out the document does it, and the document keeps which element it is and how
+
+  operation ScrollATargetIntoView(target, behavior, block, inline)
+    set target.[[node document]].[[target to scroll into view]] = target to scroll into view { [[target]]: target, [[behavior]]: behavior, [[block]]: block, [[inline]]: inline }
+
+helper dom-focus#4: what a document keeps for that
+
+  fields Document
+    [[target to scroll into view]]: anything default null
+
+clause dom-blur: The `HTMLOrSVGOrMathMLElement` `blur()` method steps are:
+
+  operation HTMLOrSVGOrMathMLElement.blur(thisObject)
+    perform UnfocusingSteps(thisObject)
+
+clause allow-focus-steps: The allow focus steps, given a `Document` object _target_, are:
+
+  operation AllowFocusSteps(target)
+    if IsAllowedToUse(target, "focus-without-user-activation") is true then return true
+    if HasTransientActivation(target.[[Realm]].[[GlobalObject]]) is true then return true
+    return false
+
+clause allowed-to-use: To determine whether a `Document` object _document_ is allowed to use the policy-controlled-feature _feature_, run these steps:
+
+  operation IsAllowedToUse(document, feature)
+    if document.[[browsing context]] is null then return false
+    if IsFullyActive(document) is false then return false
+    if IsFeatureEnabledInDocumentForOrigin(feature, document, document.[[origin]]) is "Enabled" then return true
+    return false
+
+# The activation by the user (§6.4).
+
+prose last-activation-timestamp: A last activation timestamp, which is either a `DOMHighResTimeStamp`, positive infinity (indicating that _W_ has never been activated), or negative infinity (indicating that the activation has been consumed). Initially positive infinity.
+
+  fields Window
+    [[last activation timestamp]]: anything default +∞𝔽
+
+prose last-history-action-activation-timestamp: A last history-action activation timestamp, which is either a `DOMHighResTimeStamp` or positive infinity, initially positive infinity.
+
+  fields Window
+    [[last history-action activation timestamp]]: anything default +∞𝔽
+
+prose sticky-activation: Sticky activation
+
+  operation HasStickyActivation(W)
+    if CurrentHighResolutionTime(W) >= W.[[last activation timestamp]] then return true else return false
+
+prose transient-activation: Transient activation
+
+  operation HasTransientActivation(W)
+    if HasStickyActivation(W) is true and CurrentHighResolutionTime(W) < W.[[last activation timestamp]] + TheTransientActivationDuration() then return true else return false
+
+open transient-activation-duration: A user agent also defines a transient activation duration, which is a constant number indicating how long a user activation is available for certain user activation-gated APIs (e.g., for opening popups).
+  chosen: 5 seconds, since “at most a few seconds” are asked for
+
+  operation TheTransientActivationDuration()
+    return 5000𝔽
+
+prose history-action-activation: History-action activation
+
+  operation HasHistoryActionActivation(W)
+    if W.[[last history-action activation timestamp]] is W.[[last activation timestamp]] then return false else return true
+
+clause activation-notification: When a user interaction causes firing of an activation triggering input event in a `Document` _document_, the user agent must perform the following activation notification steps before dispatching the event:
+
+  operation ActivationNotification(document)
+    assert IsFullyActive(document) is true
+    let windows = « document.[[Realm]].[[GlobalObject]] »
+    for each navigable in AncestorNavigables(document) do #append(ActiveWindowOfANavigable(navigable), windows)
+    for each navigable in DescendantNavigables(document) do if SameOrigin(ActiveDocument(navigable).[[origin]], document.[[origin]]) is true then #append(ActiveWindowOfANavigable(navigable), windows)
+    for each window in windows
+      set window.[[last activation timestamp]] = CurrentHighResolutionTime(window)
+      perform NotifyTheCloseWatcherManagerAboutUserActivation(window)
+
+clause consume-user-activation: Activation consuming APIs defined in this and other specifications can consume user activation by performing the following steps, given a `Window` _W_:
+
+  operation ConsumeUserActivation(W)
+    if NavigableOfAWindow(W) is null then return ~unused~
+    let top = TopLevelTraversableOfANavigable(NavigableOfAWindow(W))
+    let navigables = InclusiveDescendantNavigables(ActiveDocument(top))
+    let windows = TheActiveWindowsOf(navigables)
+    for each window in windows do if window.[[last activation timestamp]] is not +∞𝔽 then set window.[[last activation timestamp]] = -∞𝔽
+
+clause consume-history-action-user-activation: History-action activation-consuming APIs can consume history-action user activation by performing the following steps, given a `Window` _W_:
+
+  operation ConsumeHistoryActionUserActivation(W)
+    if NavigableOfAWindow(W) is null then return ~unused~
+    let top = TopLevelTraversableOfANavigable(NavigableOfAWindow(W))
+    let navigables = InclusiveDescendantNavigables(ActiveDocument(top))
+    let windows = TheActiveWindowsOf(navigables)
+    for each window in windows do set window.[[last history-action activation timestamp]] = window.[[last activation timestamp]]
+
+helper consume-user-activation#4: “the list of `Window` objects constructed by taking the active window of each item in _navigables_”
+
+  operation TheActiveWindowsOf(navigables)
+    let windows = « »
+    for each navigable in navigables do #append(ActiveWindowOfANavigable(navigable), windows)
+    return windows
+
+# The navigables around a document and in it (§7.3.1.3).
+
+prose nav-window: A navigable's active window is its active `WindowProxy`'s [[Window]].
+
+  operation ActiveWindowOfANavigable(navigable)
+    return ActiveDocument(navigable).[[Realm]].[[GlobalObject]]
+
+clause ancestor-navigables: The ancestor navigables of a `Document` _document_ are given by these steps:
+
+  operation AncestorNavigables(document)
+    let navigable = NodeNavigable(document).[[parent]]
+    let ancestors = « »
+    while navigable is not null
+      #prepend(navigable, ancestors)
+      set navigable = navigable.[[parent]]
+    return ancestors
+
+clause inclusive-ancestor-navigables: The inclusive ancestor navigables of a `Document` _document_ are given by these steps:
+
+  operation InclusiveAncestorNavigables(document)
+    let navigables = AncestorNavigables(document)
+    #append(NodeNavigable(document), navigables)
+    return navigables
+
+clause descendant-navigables: The descendant navigables of a `Document` _document_ are given by these steps:
+
+  operation DescendantNavigables(document)
+    let navigables = « »
+    let navigableContainers = all node in ShadowIncludingDescendants(document) satisfying (IsANavigableContainer(node) is true)
+    for each navigableContainer in navigableContainers
+      if navigableContainer.[[content navigable]] is null then continue
+      #appendAll(InclusiveDescendantNavigables(ActiveDocument(navigableContainer.[[content navigable]])), navigables)
+    return navigables
+
+clause inclusive-descendant-navigables: The inclusive descendant navigables of a `Document` _document_ are given by these steps:
+
+  operation InclusiveDescendantNavigables(document)
+    let navigables = « NodeNavigable(document) »
+    #appendAll(DescendantNavigables(document), navigables)
+    return navigables
+
+# What programs see of the activation (§6.4.4), and the user's attention (§6.6.2).
+
+prose associated-useractivation: Each `Window` has an associated `UserActivation`, which is a `UserActivation` object. Upon creation of the `Window` object, its associated `UserActivation` must be set to a new `UserActivation` object created in the `Window` object's relevant realm.
+
+  operation TheAssociatedUserActivationOf(window)
+    if window.[[associated UserActivation]] is null then set window.[[associated UserActivation]] = ! CreateAPlatformObject(TheInterface("UserActivation"), window.[[Realm]], undefined)
+    return window.[[associated UserActivation]]
+
+helper associated-useractivation: it is made when it is first asked for, which no program can tell from one that was there
+
+  fields Window
+    [[associated UserActivation]]: (null | Object with slot [[UserActivation]]) default null
+
+prose dom-navigator-useractivation: The `userActivation` getter steps are to return this's relevant global object's associated `UserActivation`.
+
+  operation get Navigator.userActivation(thisObject)
+    return TheAssociatedUserActivationOf(thisObject.[[Realm]].[[GlobalObject]])
+
+prose dom-useractivation-hasbeenactive: The `hasBeenActive` getter steps are to return true if this's relevant global object has sticky activation, and false otherwise.
+
+  operation get UserActivation.hasBeenActive(thisObject)
+    return HasStickyActivation(thisObject.[[Realm]].[[GlobalObject]])
+
+prose dom-useractivation-isactive: The `isActive` getter steps are to return true if this's relevant global object has transient activation, and false otherwise.
+
+  operation get UserActivation.isActive(thisObject)
+    return HasTransientActivation(thisObject.[[Realm]].[[GlobalObject]])
+
+prose activation-triggering-input-event: An activation triggering input event is any event whose `isTrusted` attribute is true and whose `type` is one of:
+
+  operation IsAnActivationTriggeringInputEvent(event)
+    if event.[[isTrusted]] is false then return false
+    if event.[[type]] is "keydown" then if event.[[key]] is "Escape" or event.[[is a shortcut of the user agent]] is true then return false else return true
+    if event.[[type]] is "pointerdown" then if event.[[pointerType]] is "mouse" then return true else return false
+    if event.[[type]] is "pointerup" then if event.[[pointerType]] is "mouse" then return false else return true
+    if event.[[type]] is one of ("mousedown", "touchend") then return true else return false
+
+helper activation-triggering-input-event: “a shortcut key reserved by the user agent”, which whoever makes the event says
+
+  fields KeyboardEvent
+    [[is a shortcut of the user agent]]: Boolean default false
+
+clause user-activation-user-agent-automation:remote-end-steps: The remote end steps are:
+
+  operation ConsumeUserActivationForWebDriver(currentBrowsingContext)
+    let window = ActiveDocumentOfABrowsingContext(currentBrowsingContext).[[Realm]].[[GlobalObject]]
+    let consume = HasTransientActivation(window)
+    if consume is true then perform ConsumeUserActivation(window)
+    return consume
+
+prose user-attention: A top-level traversable has user attention when its system visibility state is *"visible"*, and it either has system focus or user agent widgets directly related to it can receive keyboard input channeled from the operating system.
+
+  operation HasUserAttention(traversable)
+    if traversable.[[system visibility state]] is not "visible" then return false
+    if traversable.[[system focus]] is true or traversable.[[widgets with keyboard input]] is true then return true else return false
+
+helper user-attention: whether “user agent widgets directly related to it can receive keyboard input”, and whether a user can see it, as whoever shows it says
+
+  fields navigable
+    [[widgets with keyboard input]]: Boolean default false
+    [[system visibility state]]: String default "visible"
+
+prose fully-active-descendant-of-a-top-level-traversable-with-user-attention: A `Document` _d_ is a fully active descendant of a top-level traversable with user attention when _d_ is fully active and _d_'s node navigable's top-level traversable has user attention.
+
+  operation IsAFullyActiveDescendantWithUserAttention(d)
+    if IsFullyActive(d) is false then return false
+    return HasUserAttention(TopLevelTraversableOfANavigable(NodeNavigable(d)))
+
+# Keys (§6.6.4, §6.7).
+
+clause focus-processing-model:top-level-traversable: When a key event is to be routed in a top-level traversable, the user agent must run the following steps:
+
+  operation RouteAKeyEvent(traversable, event)
+    let targetArea = CurrentlyFocusedArea(traversable)
+    assert targetArea is not null
+    let targetNode = TheDOMAnchorOf(targetArea)
+    in one step
+      if targetNode is an Object with slot [[Document]] and TheBodyElement(targetNode) is not null then set targetNode = TheBodyElement(targetNode)
+      else if targetNode is an Object with slot [[Document]] and DocumentElement(targetNode) is not null then set targetNode = DocumentElement(targetNode)
+    if IsInert(targetNode) is false then
+      let canHandle = Dispatch(event, targetNode)
+      if canHandle is true then perform HandleTheKeyEvent(targetArea, event)
+
+helper focus-processing-model:top-level-traversable#5.2: “let _targetArea_ handle the key event. This might include firing a `click` event at _targetNode_”: Enter activates a link, a button or a summary, and the space key a button, a checkbox, a radio button or a summary. What a key does to a text is §6.8's, and to the focus that of `MoveTheFocusSequentially`
+
+  operation HandleTheKeyEvent(targetArea, event)
+    let element = TheElementOf(targetArea)
+    if element is not an Object with slot [[HTMLElement]] then return ~unused~
+    if event.[[type]] is "keydown" and event.[[key]] is "Enter" and IsActivatedByEnter(element) is true then perform FireASyntheticPointerEvent("click", element, false)
+    else if event.[[type]] is "keyup" and event.[[key]] is " " and IsActivatedByTheSpaceKey(element) is true then perform FireASyntheticPointerEvent("click", element, false)
+
+helper activation: “The user agent should allow the user to manually trigger elements that have an activation behavior, for instance using keyboard”: those that Enter triggers
+
+  operation IsActivatedByEnter(element)
+    if IsAnHTMLElementNamedOneOf(element, « "button", "summary" ») is true then return true
+    if IsAnHTMLElementNamedOneOf(element, « "a", "area" ») is true then return HasContentAttribute(element, "href")
+    if IsAnHTMLElementNamed(element, "input") is true and TheStateOfAnInput(element) is one of ("submit", "image", "reset", "button", "file", "color") then return true
+    return false
+
+helper activation: those that the space key triggers
+
+  operation IsActivatedByTheSpaceKey(element)
+    if IsAnHTMLElementNamedOneOf(element, « "button", "summary" ») is true then return true
+    if IsAnHTMLElementNamed(element, "input") is true and TheStateOfAnInput(element) is one of ("submit", "image", "reset", "button", "file", "color", "checkbox", "radio") then return true
+    return false
+
+# `autofocus` (§6.6.7).
+
+clause nearest-ancestor-autofocus-scoping-root-element: To find the nearest ancestor autofocus scoping root element given an `Element` _element_:
+
+  operation NearestAncestorAutofocusScopingRootElement(element)
+    if IsAnHTMLElementNamed(element, "dialog") is true then return element
+    if IsInNoPopoverState(element) is false then return element
+    let ancestor = element
+    while ParentElement(ancestor) is not null
+      set ancestor = ParentElement(ancestor)
+      if IsAnHTMLElementNamed(ancestor, "dialog") is true then return ancestor
+      if IsInNoPopoverState(ancestor) is false then return ancestor
+    return ancestor
+
+prose autofocus-candidates: Each `Document` has an autofocus candidates list, initially empty.
+
+  fields Document
+    [[autofocus candidates]]: List of Object with slot [[Element]] default « »
+
+prose autofocus-processed-flag: Each `Document` has an autofocus processed flag boolean, initially false.
+
+  fields Document
+    [[autofocus processed flag]]: Boolean default false
+
+clause the-autofocus-attribute:attr-fe-autofocus-5: When an element with the `autofocus` attribute specified is inserted into a document, run the following steps:
+
+  operation WhenAnElementWithAutofocusIsInserted(element)
+    if HasTheUserBegunToType(element.[[node document]]) is true then return ~unused~
+    let target = element.[[node document]]
+    if IsFullyActive(target) is false then return ~unused~
+    if target.[[active sandboxing flag set]] contains ~sandboxed automatic features browsing context flag~ then return ~unused~
+    if AllowFocusSteps(target) is false then return ~unused~
+    let topDocument = ActiveDocument(TopLevelTraversableOfANavigable(NodeNavigable(target)))
+    if topDocument.[[autofocus processed flag]] is false then #remove(element, topDocument.[[autofocus candidates]]); #append(element, topDocument.[[autofocus candidates]])
+
+open the-autofocus-attribute:attr-fe-autofocus-5#1: If the user has indicated (for example, by starting to type in a form control) that they do not wish focus to be changed, then optionally return.
+  chosen: a user who has typed something keeps the focus
+
+  operation HasTheUserBegunToType(document)
+    if some one in Descendants(document) satisfies (one is an Object with slot [[HTMLInputElement]] and one.[[value that the user has not committed]] is not null) then return true
+    return false
+
+helper the-autofocus-attribute:attr-fe-autofocus-5: “When an element with the `autofocus` attribute specified is inserted into a document”
+
+  operation insertion steps of html, autofocus(insertedNode)
+    if insertedNode is an Object with slot [[Element]] and HasContentAttribute(insertedNode, "autofocus") is true and Root(insertedNode) is an Object with slot [[Document]] then perform WhenAnElementWithAutofocusIsInserted(insertedNode)
+
+clause flush-autofocus-candidates: To flush autofocus candidates for a document _topDocument_, run these steps:
+
+  operation FlushAutofocusCandidates(topDocument)
+    if topDocument.[[autofocus processed flag]] is true then return ~unused~
+    let candidates = topDocument.[[autofocus candidates]]
+    if #isEmpty(candidates) then return ~unused~
+    if TheFocusedAreaOf(topDocument) is not topDocument or topDocument.[[target element]] is not null then
+      set candidates = Emptied(candidates)
+      set topDocument.[[autofocus processed flag]] = true
+      return ~unused~
+    while not #isEmpty(candidates)
+      let element = candidates[0]
+      let doc = element.[[node document]]
+      if IsFullyActive(doc) is false then #removeFirst(candidates); continue
+      if TopLevelTraversableOfANavigable(NodeNavigable(doc)) is not NodeNavigable(topDocument) then #removeFirst(candidates); continue
+      if not #isEmpty(doc.[[script-blocking style sheet set]]) then return ~unused~
+      #removeFirst(candidates)
+      let inclusiveAncestorDocuments = TheInclusiveAncestorDocuments(doc)
+      if some ancestor in inclusiveAncestorDocuments satisfies (ancestor.[[target element]] is not null) then continue
+      let target = element
+      if IsAFocusableArea(target) is false then set target = GetTheFocusableArea(target)
+      if target is not null then
+        set candidates = Emptied(candidates)
+        set topDocument.[[autofocus processed flag]] = true
+        perform FocusingSteps(target)
+
+helper flush-autofocus-candidates#5.7: “a list consisting of the active document of _doc_'s inclusive ancestor navigables”
+
+  operation TheInclusiveAncestorDocuments(document)
+    let documents = « »
+    for each navigable in InclusiveAncestorNavigables(document) do #append(ActiveDocument(navigable), documents)
+    return documents
+
+# The focus from one area to the next (§6.6.3, §6.6.5).
+
+prose focus-navigation-scope-owner: A node is a focus navigation scope owner if it is a `Document`, a shadow host, a slot, or an element which is the popover trigger of an element in the popover showing state.
+
+  operation IsAFocusNavigationScopeOwner(node)
+    if node is an Object with slot [[Document]] then return true
+    if node is not an Object with slot [[Element]] then return false
+    if IsShadowHost(node) is true or IsSlot(node) is true then return true
+    return IsThePopoverTriggerOfOneThatIsShown(node)
+
+helper focus-navigation-scope-owner: “an element which is the popover trigger of an element in the popover showing state”
+
+  operation IsThePopoverTriggerOfOneThatIsShown(element)
+    for each other in element.[[node document]].[[top layer]]
+      if other is an Object with slot [[HTMLElement]] and other.[[popover visibility state]] is ~showing~ and other.[[popover trigger]] is element then return true
+    return false
+
+prose popover-trigger: Every HTML element has a popover trigger, which is an HTML element or null, initially set to null.
+
+  fields HTMLElement
+    [[popover trigger]]: (null | Object with slot [[HTMLElement]]) default null
+
+clause associated-focus-navigation-owner: Every element _element_ has an associated focus navigation owner, which is either null or a focus navigation scope owner. It is determined by the following algorithm:
+
+  operation AssociatedFocusNavigationOwner(element)
+    if element.[[parent]] is null then return null
+    if IsShadowHost(element.[[parent]]) is true then return element.[[assigned slot]]
+    if element.[[parent]] is an Object with slot [[ShadowRoot]] then return element.[[parent]].[[host]]
+    if element.[[parent]] is DocumentElement(element.[[node document]]) then return element.[[parent]].[[node document]]
+    if element is an Object with slot [[HTMLElement]] and element.[[popover visibility state]] is ~showing~ and element.[[popover trigger]] is not null then return element.[[popover trigger]]
+    return AssociatedFocusNavigationOwner(element.[[parent]])
+
+helper focus-navigation-scope: “the contents of a given focus navigation scope owner _owner_'s focus navigation scope are all elements whose associated focus navigation owner is _owner_”, in shadow-including tree order
+
+  operation TheFocusNavigationScopeOf(owner)
+    return all node in ShadowIncludingDescendants(owner.[[node document]]) satisfying (node is an Object with slot [[Element]] and AssociatedFocusNavigationOwner(node) is owner)
+
+prose tabindex-ordered-focus-navigation-scope: A tabindex-ordered focus navigation scope is a list of focusable areas and focus navigation scope owners. Every focus navigation scope owner _owner_ has tabindex-ordered focus navigation scope, whose contents are determined as follows:
+
+  operation TheTabindexOrderedScopeOf(owner)
+    let positive = « »
+    let others = « »
+    for each element in TheFocusNavigationScopeOf(owner)
+      let value = TabindexValue(element)
+      if value is not null and value < 0 then continue
+      for each area in TheAreasInTheOrderAt(element)
+        if value is null or value = 0 then #append(area, others) else set positive = WithAnAreaInItsPlace(positive, area, value)
+    return #listConcat(positive, others)
+
+helper the-tabindex-attribute: “before any focusable area whose DOM anchor is an element whose `tabindex` attribute has a value greater than the value of the `tabindex` attribute on _candidate_”, and behind those with the same value, which are located earlier
+
+  operation WithAnAreaInItsPlace(areas, area, value)
+    let before = all one in areas satisfying (TabindexValue(TheDOMAnchorOf(one)) <= value)
+    let after = all one in areas satisfying (TabindexValue(TheDOMAnchorOf(one)) > value)
+    return #listConcat(before, « area », after)
+
+helper dom-anchor: the element that an area is of, which is the `area` element for a shape and not the image
+
+  operation TheElementOf(area)
+    if area is an area shape then return area.[[area element]]
+    return area
+
+helper tabindex-ordered-focus-navigation-scope: “all of the focusable areas whose DOM anchor is an element”, and the element when it is a focus navigation scope owner: an image has the shapes of its map, the topmost one first
+
+  operation TheAreasInTheOrderAt(element)
+    let areas = « »
+    if IsAFocusableArea(element) is true or IsAFocusNavigationScopeOwner(element) is true then #append(element, areas)
+    if TheAreasOnAnImage(element) is null then return areas
+    for each area in TheAreasOnAnImage(element)
+      let shape = TheShapeWithTheFocusOr(area shape { [[area element]]: area, [[DOM anchor]]: element })
+      if IsAFocusableArea(shape) is true then #append(shape, areas)
+    return areas
+
+helper tabindex-ordered-focus-navigation-scope: a shape is one thing however often it is asked for, so the one that has the focus stands for itself
+
+  operation TheShapeWithTheFocusOr(shape)
+    let focused = shape.[[DOM anchor]].[[node document]].[[focused area]]
+    if IsAShapeOf(focused, shape.[[area element]]) is true and focused.[[DOM anchor]] is shape.[[DOM anchor]] then return focused
+    return shape
+
+clause flattened-tabindex-ordered-focus-navigation-scope: A flattened tabindex-ordered focus navigation scope is a list of focusable areas. Every focus navigation scope owner _owner_ owns a distinct flattened tabindex-ordered focus navigation scope, whose contents are determined by the following algorithm:
+
+  operation DetermineTheContentsOfTheFlattenedScope(owner, contents)
+    let result = contents; #appendAll(TheTabindexOrderedScopeOf(owner), result)
+    for each item in #listConcat(result, « »)
+      if IsAFocusNavigationScopeOwner(item) is false then continue
+      if IsAFocusableArea(item) is false then perform PutItsScopeIn(item, result, 0)
+      else perform PutItsScopeIn(item, result, 1)
+
+helper flattened-tabindex-ordered-focus-navigation-scope: the list “whose contents are determined by the following algorithm”
+
+  operation TheFlattenedScopeOf(owner)
+    let contents = « »
+    perform DetermineTheContentsOfTheFlattenedScope(owner, contents)
+    return contents
+
+helper flattened-tabindex-ordered-focus-navigation-scope#2.2: “replace _item_ with all of the items in _item_'s flattened tabindex-ordered focus navigation scope”, or, where one of it is kept, “insert the contents … after _item_”
+
+  operation PutItsScopeIn(item, result, kept)
+    let at = TheIndexOf(item, result)
+    if kept = 0 then #remove(item, result)
+    for each other in #reverse(TheFlattenedScopeOf(item)) do #insertAt(other, result, at + kept)
+
+helper flattened-tabindex-ordered-focus-navigation-scope#2.2: where an item is in a list
+
+  operation TheIndexOf(item, list)
+    let index = 0
+    while list[index] is not item do set index = index + 1
+    return index
+
+prose sequential-focus-navigation-order: Each `Document` has a sequential focus navigation order, which orders some or all of the focusable areas in the `Document` relative to each other. Its contents and ordering are given by the flattened tabindex-ordered focus navigation scope of the `Document`.
+
+  operation TheSequentialFocusNavigationOrderOf(document)
+    return TheFlattenedScopeOf(document)
+
+open sequentially-focusable: A focusable area is said to be sequentially focusable if it is included in its `Document`'s sequential focus navigation order and the user agent determines that it is sequentially focusable.
+  chosen: each one in the order is
+
+  operation IsSequentiallyFocusable(area)
+    if IsAFocusableArea(area) is false then return false
+    return IsInTheSequentialFocusNavigationOrder(TheDOMAnchorOf(area))
+
+helper sequentially-focusable: “it is included in its `Document`'s sequential focus navigation order”: neither its element nor a focus navigation scope owner around it has a negative tabindex value, so that each is in the scope of the next one, up to the document
+
+  operation IsInTheSequentialFocusNavigationOrder(element)
+    let at = element
+    while at is an Object with slot [[Element]]
+      let value = TabindexValue(at)
+      if value is not null and value < 0 then return false
+      set at = AssociatedFocusNavigationOwner(at)
+    if at is null then return false else return true
+
+clause sequential-focus-navigation:currently-focused-area-of-a-top-level-traversable: When the user requests that focus move from the currently focused area of a top-level traversable to the next or previous focusable area (e.g., as the default action of pressing the tab key), or when the user requests that focus sequentially move to a top-level traversable in the first place (e.g., from the browser's location bar), the user agent must use the following algorithm:
+
+  operation MoveTheFocusSequentially(traversable, requested, isFromTheFocusedArea)
+    if isFromTheFocusedArea is true then let startingPoint = CurrentlyFocusedArea(traversable) else let startingPoint = traversable
+    if traversable.[[sequential focus navigation starting point]] is not null and IsInsideOf(traversable.[[sequential focus navigation starting point]], startingPoint) is true then set startingPoint = traversable.[[sequential focus navigation starting point]]
+    if requested is ~the next control~ then let direction = "forward" else let direction = "backward"
+    [loop] if startingPoint is a navigable or TheSequentialFocusNavigationOrderOf(TheDOMAnchorOf(startingPoint).[[node document]]) contains startingPoint then let selectionMechanism = "sequential" else let selectionMechanism = "DOM"
+    let candidate = SequentialNavigationSearchAlgorithm(startingPoint, direction, selectionMechanism)
+    if candidate is not null then perform FocusingSteps(candidate); return ~unused~
+    set traversable.[[sequential focus navigation starting point]] = null
+    if startingPoint is traversable or startingPoint is not a navigable and TheTraversableOf(startingPoint) is NodeNavigable(TheDOMAnchorOf(startingPoint)) then perform TransferTheFocusToTheUserAgent(traversable, direction); return ~unused~
+    set startingPoint = TheContainerThatTheFocusLeaves(startingPoint); jump to "loop"
+
+open sequential-focus-navigation:currently-focused-area-of-a-top-level-traversable#8: If _startingPoint_ is a top-level traversable, or a focusable area in the top-level traversable, the user agent should transfer focus to its own controls appropriately (if any), honouring _direction_, and then return. If the user agent has no sequentially focusable controls — a kiosk-mode browser, for instance — then the user agent may instead restart these steps with the _startingPoint_ being the top-level traversable itself.
+  chosen: there are no controls of a user agent, and the focus goes to the first or the last area of the page, or stays where there is none
+
+  operation TransferTheFocusToTheUserAgent(traversable, direction)
+    let candidate = SequentialNavigationSearchAlgorithm(traversable, direction, "sequential")
+    if candidate is not null then perform FocusingSteps(candidate)
+
+helper sequential-focus-navigation:currently-focused-area-of-a-top-level-traversable#9: “Set _startingPoint_ to that child navigable's parent”: in the document of the parent the focus goes on from the element that shows the child
+
+  operation TheContainerThatTheFocusLeaves(startingPoint)
+    if startingPoint is a navigable then return ContainerOf(startingPoint)
+    return ContainerOf(NodeNavigable(TheDOMAnchorOf(startingPoint)))
+
+prose sequential-focus-navigation-starting-point: There can also be a sequential focus navigation starting point. It is initially unset. The user agent may set it when the user indicates that it should be moved.
+
+  fields navigable
+    [[sequential focus navigation starting point]]: anything default null
+
+helper sequential-focus-navigation:currently-focused-area-of-a-top-level-traversable#2: “it is inside _startingPoint_”: a navigable has all nodes of its documents inside of it, and an element those below it
+
+  operation IsInsideOf(node, startingPoint)
+    if startingPoint is a navigable then return IsConnected(node)
+    return IsShadowIncludingInclusiveAncestor(TheDOMAnchorOf(startingPoint), node)
+
+clause sequential-navigation-search-algorithm: The sequential navigation search algorithm, given a focusable area _startingPoint_, sequential focus direction _direction_, and selection mechanism _selectionMechanism_, consists of the following steps. They return a focusable area-or-null.
+
+  operation SequentialNavigationSearchAlgorithm(startingPoint, direction, selectionMechanism)
+    let candidate = TheCandidateOfTheTable(startingPoint, direction, selectionMechanism)
+    if HasAContentNavigable(candidate) is true then
+      let recursiveCandidate = SequentialNavigationSearchAlgorithm(candidate.[[content navigable]], direction, "sequential")
+      if recursiveCandidate is null then return SequentialNavigationSearchAlgorithm(candidate, direction, selectionMechanism)
+      else set candidate = recursiveCandidate
+    return candidate
+
+helper sequential-navigation-search-algorithm#1: the cells of the table: the first suitable area of a navigable's document or the last one, the nearest one behind or before the starting point in shadow-including tree order, or in the document's sequential focus navigation order
+
+  operation TheCandidateOfTheTable(startingPoint, direction, selectionMechanism)
+    if startingPoint is a navigable then return TheFirstSuitableIn(TheSequentialFocusNavigationOrderOf(ActiveDocument(startingPoint)), direction)
+    let order = TheSequentialFocusNavigationOrderOf(TheDOMAnchorOf(startingPoint).[[node document]])
+    if selectionMechanism is "DOM" then set order = all one in TheNodesInOrderWith(startingPoint) satisfying (one is startingPoint or order contains one)
+    return TheFirstSuitableIn(WhatIsBehind(order, startingPoint, direction), direction)
+
+helper sequential-navigation-search-algorithm#1: “in shadow-including tree order”
+
+  operation TheNodesInOrderWith(startingPoint)
+    return ShadowIncludingInclusiveDescendants(TheDOMAnchorOf(startingPoint).[[node document]])
+
+helper sequential-navigation-search-algorithm#1: the part of a list behind an entry, or before it
+
+  operation WhatIsBehind(list, entry, direction)
+    let before = « »
+    let after = « »
+    let isBehind = false
+    for each one in list
+      if one is entry then set isBehind = true
+      else if isBehind is true then #append(one, after)
+      else #append(one, before)
+    if direction is "forward" then return after else return before
+
+prose suitable-sequentially-focusable-area: A suitable sequentially focusable area is a focusable area whose DOM anchor is not inert and is sequentially focusable.
+
+  operation TheFirstSuitableIn(areas, direction)
+    if direction is "backward" then set areas = #reverse(areas)
+    for each area in areas
+      if IsInert(TheDOMAnchorOf(area)) is false and IsAFocusableArea(area) is true then return area
+    return null
 
 # What can be edited (§6.8.1).
 

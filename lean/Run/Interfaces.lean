@@ -115,8 +115,8 @@ def giveANavigable : Alg := operation n%"Idl.GiveANavigable" [n%"document"] [
   .if_ 1 (.hasField Host.Test.agentRecord n%"navigables") [
     .set 0x0101 (.field (var n%"document") n%"browsing context")
       (.record n%"browsing context" [n%"WindowProxy", n%"opener browsing context"] [.field (.field (var n%"document") n%"Realm") n%"GlobalObject", .lit .null]),
-    .act 0x0102 .append [.record n%"navigable" [n%"parent", n%"container", n%"is closing", n%"is delaying load events", n%"ongoing navigation", n%"active session history entry"]
-      [.lit .null, .lit .null, .lit (.bool false), .lit (.bool false), .lit .null, .record n%"session history entry" [n%"document state"]
+    .act 0x0102 .append [.record n%"navigable" [n%"parent", n%"container", n%"is closing", n%"is delaying load events", n%"ongoing navigation", n%"system focus", n%"sequential focus navigation starting point", n%"active session history entry"]
+      [.lit .null, .lit .null, .lit (.bool false), .lit (.bool false), .lit .null, .lit (.bool true), .lit .null, .record n%"session history entry" [n%"document state"]
         [.record n%"document state" [n%"document", n%"navigable target name"] [var n%"document", text u%""]]], .field Host.Test.agentRecord n%"navigables"]] [],
   .return_ 2 unused]
 
@@ -326,6 +326,8 @@ def ofLater : List Alg := [
   -- Content Security Policy §4.5.1: a page without a policy may make code of a String.
   { operation n%"EnsureCSPDoesNotBlockStringCompilation" [n%"realm", n%"parameterStrings", n%"bodyString", n%"codeString", n%"compilationType", n%"parameterArgs", n%"bodyArg"]
       [.return_ 1 (.call n%"NormalCompletion" [unused])] with completion := true },
+  -- Permissions Policy (§9.10): a page without a policy may use what the default allowlist `*` or `'self'` gives to its own origin, and that is every feature that is asked for here.
+  operation n%"IsFeatureEnabledInDocumentForOrigin" [n%"feature", n%"document", n%"origin"] [.return_ 1 (text u%"Enabled")],
   operation n%"IsUrlPotentiallyTrustworthy" [n%"url"] [.return_ 1 (text u%"Potentially Trustworthy")]]
 
 /-- The operations that the shell itself does. -/

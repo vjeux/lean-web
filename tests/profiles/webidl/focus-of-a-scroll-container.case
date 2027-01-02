@@ -1,0 +1,10 @@
+# not yet: chromium
+# A box that scrolls can't have the focus by itself (HTML §6.6.2 leaves to the user agent whether a scrollable region is a focusable area, docs/open-points.md). In Chromium it can. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2,
+# Jan 1 2027.
+
+(() => { const body = document.body ?? (document.documentElement ?? document.appendChild(document.createElement('html'))).appendChild(document.createElement('body')), e = body.appendChild(document.createElement('div')); e.setAttribute('style', 'width: 50px; height: 50px; overflow: scroll'); e.appendChild(document.createElement('p')).setAttribute('style', 'width: 500px; height: 500px'); e.focus(); const has = document.activeElement === e; e.remove(); return has; })()
+
+standard, firefox, webkit:
+false
+chromium:
+true

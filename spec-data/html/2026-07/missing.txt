@@ -11,7 +11,7 @@ DestroyAChildNavigable: 4, 5, 6, 7, 8, 9, 9.1, 10
 RunTheEventLoopOnce: 6.1, 6.1.1, 6.1.2, 6.1.3, 6.2
 
 [operations]
-ActiveDocumentOfABrowsingContext: TopLevelBrowsingContextOf
+ActiveDocumentOfABrowsingContext: ConsumeUserActivationForWebDriver, TopLevelBrowsingContextOf
 AlgorithmForExtractingACharacterEncodingFromAMetaElement: InHeadInsertionMode, PrescanAByteStreamToDetermineItsEncoding
 AnIsomorphicMockDocument: StartTheSpeculativeHTMLParser
 AreEquivalentModuloSearchVariance: IsRedundantWith
@@ -28,7 +28,6 @@ CreateACSSStyleSheet: UpdateAStyleBlock
 CreateAConstructedCSSStyleSheet: CreateACSSModuleScript
 CreateANewChildNavigable: DetermineWhatTheObjectElementRepresents, InsertionStepsOfAFrameElement, PostConnectionStepsOfAnIframeElement
 CreateTextModule: CreateATextModuleScript
-CurrentFocusChain: HasTheFocus
 DataURLRepresenting: HTMLCanvasElement.toDataURL
 DelayTheLoadEventUntilItIsFetched: DetermineWhatTheObjectElementRepresents
 DescribeTheParsingError: DOMParser.parseFromString
@@ -58,15 +57,13 @@ ImpliedDocument: QueueAMicrotask, QueueATask
 InformTheUserOfTheFocus: DrawFocusIfNeeded
 InvokeWebDriverBiDiDOMContentLoaded: StopParsing
 InvokeWebDriverBiDiLoadComplete: StopParsing
-IsAFocusableArea: IsBeingActivated
 IsAMetadataNameForPeople: IsADirectionalityCapableAttribute
 IsASupportedImageFormat: CreateAnImageBitmap
 IsAValidCustomElementName: ElementInterfaceForAnElementWithName
 IsBaseAllowedForDocument: SetTheFrozenBaseURL
-IsBeingRendered: DetermineWhatTheObjectElementRepresents, FindMatchingLinks, IsBeingUsedAsRelevantCanvasFallbackContent
 IsDisabled: UpgradeAnElement
+IsFeatureEnabledInDocumentForOrigin: IsAllowedToUse
 IsFocused: DrawFocusIfNeeded
-IsPartOfSkippedContents: FindMatchingLinks
 IsShowingItsFallbackContent: IsExposedInTheDocument
 IsStillBeingSpeculated: InnerConsiderSpeculativeLoadsSteps
 IsSufferingFromAPatternMismatch: SatisfiesItsConstraints
@@ -82,6 +79,7 @@ NetworkStateOf: InsertionStepsOfASourceElement
 NewBlobRepresenting: HTMLCanvasElement.toBlob, OffscreenCanvas.convertToBlob
 NewSpeculativeHTMLParser: StartTheSpeculativeHTMLParser
 NewXMLParser: DOMParser.parseFromString
+NotifyTheCloseWatcherManagerAboutUserActivation: ActivationNotification
 OnceTheResourceIsAvailable: DetermineWhatTheObjectElementRepresents
 OnceTheResourceIsLoaded: DetermineWhatTheObjectElementRepresents
 ParseASandboxingDirective: PostConnectionStepsOfAnIframeElement
@@ -133,7 +131,6 @@ TheImageFormatOf: CreateAnImageBitmap
 TheImageIn: CreateAnImageBitmap, DetermineWhatTheObjectElementRepresents
 TheInlineBoxInAnInfinitelyWideLineBox: TheInlineBoxOf
 TheMediaDataOf: CreateAnImageBitmap, IsFullyDecodable, IsNotOriginClean, TheSourceImageOf
-TheMediaOf: IsBeingUsedAsRelevantCanvasFallbackContent
 TheNaturalHeightOf: CheckTheUsabilityOfTheImageArgument, TheSourceDimensionsOf
 TheNaturalWidthOf: CheckTheUsabilityOfTheImageArgument, TheSourceDimensionsOf
 TheNumberOfADate: TheNumberOfAValue
@@ -142,11 +139,11 @@ TheResponseFor: DetermineWhatTheObjectElementRepresents
 TheResultOfReading: CreateAnImageBitmap
 TheSerializedFormOf: get CanvasTextDrawingStyles.letterSpacing, get CanvasTextDrawingStyles.wordSpacing
 TheSettingsObjectsOf: IsAWorkerEventLoop, PerformAMicrotaskCheckpoint, SameLoopWindows
+TheStyleSheetsThatApplyAround: TheValueInItsStyle
 TheTaskQueueOfAnotherAgent: TaskQueueOf
 TheTypeOfAPluginForThePath: DetermineWhatTheObjectElementRepresents
 TheWorkerOf: ReportAnException
 TheXMLSerializationOf: FragmentSerializingAlgorithmSteps, XMLSerializer.serializeToString
-TopLevelTraversableOf: HasTheFocus
 URLAndHistoryUpdateSteps: DocumentOpenSteps
 UpdateTheImageData: CountAsARelevantMutation
 UpdateThePseudoClassesOfLinks: RespondToBaseURLChanges

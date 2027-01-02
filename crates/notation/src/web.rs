@@ -172,6 +172,9 @@ const OPEN: &[&str] = &[
     // HTML §4.10.4.
     "should match the platform",
     "with the constraint that this is to be consistent",
+    // HTML §6.6.4, and §6.6.6 about `Window.focus()`.
+    "platform-specific conventions",
+    "user agents are encouraged",
 ];
 
 /// One entry of a transcription.

@@ -160,7 +160,16 @@ def «IsTheFocusedAreaOf» : Alg :=
       [
         .if_ 0x01 (.is (.field (.var n%"document") n%"focused area") (.var n%"node"))
           [.return_ 0x0100 (.lit (.bool true))] [],
-        .return_ 0x02 (.lit (.bool false))] }
+        .if_ 0x02
+          (.and
+            [
+              .isA (.field (.var n%"document") n%"focused area") (.record n%"area shape"),
+              .isOneOf (.var n%"node")
+                [
+                  .field (.field (.var n%"document") n%"focused area") n%"area element",
+                  .field (.field (.var n%"document") n%"focused area") n%"DOM anchor"]])
+          [.return_ 0x0200 (.lit (.bool true))] [],
+        .return_ 0x03 (.lit (.bool false))] }
 
 def «MoveTheFocusToTheViewport» : Alg :=
   { id := n%"MoveTheFocusToTheViewport",

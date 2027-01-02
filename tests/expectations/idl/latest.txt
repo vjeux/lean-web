@@ -969,6 +969,9 @@ skip: unsupported: AnimationTimeline, which it inherits from
   window/ScrollTimeline
   window/ViewTimeline
 
+skip: unsupported: CreateANewChildNavigable
+  profiles/focus-event-of-a-window/ (4 runs)
+
 skip: unsupported: PerformanceEntry, which it inherits from
   window/VisibilityStateEntry
 

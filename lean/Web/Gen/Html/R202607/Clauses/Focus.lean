@@ -7,6 +7,1402 @@ namespace Web.Gen.Html.R202607
 
 open Ecma Ecma.Notation
 
+def «TheDOMAnchorOf» : Alg :=
+  { id := n%"TheDOMAnchorOf",
+    clause := n%"dom-anchor",
+    params := [{ name := n%"area" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"area") (.record n%"area shape"))
+          [.return_ 0x0100 (.field (.var n%"area") n%"DOM anchor")] [],
+        .return_ 0x02 (.var n%"area")] }
+
+def «TheFocusedAreaOf» : Alg :=
+  { id := n%"TheFocusedAreaOf",
+    clause := n%"currently-focused-area-of-a-top-level-traversable",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.field (.var n%"document") n%"focused area") (.lit (.enum n%"viewport")))
+          [.return_ 0x0100 (.var n%"document")] [],
+        .return_ 0x02 (.field (.var n%"document") n%"focused area")] }
+
+def «IsAFocusableArea» : Alg :=
+  { id := n%"IsAFocusableArea",
+    clause := n%"td-fa-1",
+    params := [{ name := n%"object" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"object") (.record n%"area shape"))
+          [.return_ 0x0100 (.call n%"IsTheShapeOfAnAreaFocusable" [.var n%"object"])] [],
+        .if_ 0x02 (.isA (.var n%"object") (.withSlot n%"Document"))
+          [
+            .if_ 0x0200
+              (.and
+                [
+                  .not (.is (.field (.var n%"object") n%"browsing context") (.lit .null)),
+                  .is (.call n%"IsInert" [.var n%"object"]) (.lit (.bool false))])
+              [.return_ 0x020000 (.lit (.bool true))] [.return_ 0x020000 (.lit (.bool false))]] [],
+        .if_ 0x03 (.not (.isA (.var n%"object") (.withSlot n%"Element")))
+          [.return_ 0x0300 (.lit (.bool false))] [],
+        .if_ 0x04
+          (.and
+            [
+              .is (.call n%"TabindexValue" [.var n%"object"]) (.lit .null),
+              .is (.call n%"IsFocusableByTheUserAgent" [.var n%"object"]) (.lit (.bool false))])
+          [.return_ 0x0400 (.lit (.bool false))] [],
+        .if_ 0x05
+          (.and
+            [
+              .is (.call n%"IsShadowHost" [.var n%"object"]) (.lit (.bool true)),
+              .is (.field (.field (.var n%"object") n%"shadow root") n%"delegates focus")
+                (.lit (.bool true))]) [.return_ 0x0500 (.lit (.bool false))] [],
+        .if_ 0x06
+          (.or
+            [
+              .is (.call n%"IsActuallyDisabled" [.var n%"object"]) (.lit (.bool true)),
+              .is (.call n%"IsInert" [.var n%"object"]) (.lit (.bool true))])
+          [.return_ 0x0600 (.lit (.bool false))] [],
+        .return_ 0x07 (.call n%"IsShownForTheFocus" [.var n%"object"])] }
+
+def «IsShownForTheFocus» : Alg :=
+  { id := n%"IsShownForTheFocus",
+    clause := n%"td-fa-1",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.call n%"IsFullyActive" [.field (.var n%"element") n%"node document"])
+                (.lit (.bool false)),
+              .is (.call n%"IsConnected" [.var n%"element"]) (.lit (.bool false))])
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02 (.is (.call n%"IsBeingRendered" [.var n%"element"]) (.lit (.bool true)))
+          [
+            .if_ 0x0200
+              (.and
+                [
+                  .is (.call n%"IsVisible" [.var n%"element"]) (.lit (.bool true)),
+                  .is (.call n%"IsPartOfSkippedContents" [.var n%"element"]) (.lit (.bool false))])
+              [.return_ 0x020000 (.lit (.bool true))] [.return_ 0x020000 (.lit (.bool false))]] [],
+        .if_ 0x03
+          (.or
+            [
+              .is (.call n%"IsBeingUsedAsRelevantCanvasFallbackContent" [.var n%"element"])
+                (.lit (.bool false)),
+              .is (.call n%"IsVisible" [.var n%"element"]) (.lit (.bool false)),
+              .is (.call n%"IsPartOfSkippedContents" [.var n%"element"]) (.lit (.bool true))])
+          [.return_ 0x0300 (.lit (.bool false))] [],
+        .return_ 0x04 (.call n%"IsShownWithinItsCanvas" [.var n%"element"])] }
+
+def «IsShownWithinItsCanvas» : Alg :=
+  { id := n%"IsShownWithinItsCanvas",
+    clause := n%"being-used-as-relevant-canvas-fallback-content",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"TheOwnDisplayOf" [.var n%"element"]) (.lit (.enum n%"contents")))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .let_ 0x02 n%"at" (.var n%"element"),
+        .while_ 0x03
+          (.and
+            [
+              .not (.is (.var n%"at") (.lit .null)),
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"at", .lit (.string u%"canvas")])
+                (.lit (.bool false))])
+          [
+            .if_ 0x0301 (.is (.call n%"HasNoBoxItself" [.var n%"at"]) (.lit (.bool true)))
+              [.return_ 0x030100 (.lit (.bool false))] [],
+            .set 0x0302 (.var n%"at") (.call n%"TheParentInTheFlatTree" [.var n%"at"])],
+        .if_ 0x04 (.is (.var n%"at") (.lit .null)) [.return_ 0x0400 (.lit (.bool false))]
+          [.return_ 0x0400 (.lit (.bool true))],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «TheMediaOf» : Alg :=
+  { id := n%"TheMediaOf",
+    clause := n%"the-canvas-element",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.field (.field (.var n%"element") n%"node document") n%"media")] }
+
+def «TabindexValue» : Alg :=
+  { id := n%"TabindexValue",
+    clause := n%"tabindex-value",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"tabindex")])
+            (.lit (.bool false))) [.return_ 0x0100 (.lit .null)] [],
+        .let_ 0x02 n%"value"
+          (.call n%"RulesForParsingIntegers"
+            [.call n%"AttributeValue" [.var n%"element", .lit (.string u%"tabindex")]]),
+        .if_ 0x03 (.is (.var n%"value") (.lit (.enum n%"error"))) [.return_ 0x0300 (.lit .null)]
+          [.return_ 0x0300 (.var n%"value")],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «IsFocusableByTheUserAgent» : Alg :=
+  { id := n%"IsFocusableByTheUserAgent",
+    clause := n%"the-tabindex-attribute",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"a")])
+                (.lit (.bool true)),
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"element", .lit (.string u%"a")])
+                (.lit (.bool true))])
+          [.return_ 0x0100 (.call n%"IsALinkThatNobodyEdits" [.var n%"element"])] [],
+        .if_ 0x02
+          (.is
+            (.call n%"IsAnHTMLElementNamedOneOf"
+              [
+                .var n%"element",
+                .list
+                  [
+                    .lit (.string u%"button"),
+                    .lit (.string u%"select"),
+                    .lit (.string u%"textarea"),
+                    .lit (.string u%"iframe"),
+                    .lit (.string u%"frame"),
+                    .lit (.string u%"object")]]) (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.bool true))] [],
+        .if_ 0x03
+          (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"embed")])
+            (.lit (.bool true)))
+          [.return_ 0x0300 (.call n%"HasAContentNavigable" [.var n%"element"])] [],
+        .if_ 0x04
+          (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"input")])
+            (.lit (.bool true)))
+          [
+            .if_ 0x0400
+              (.is (.call n%"TheStateOfAnInput" [.var n%"element"]) (.lit (.string u%"hidden")))
+              [.return_ 0x040000 (.lit (.bool false))] [.return_ 0x040000 (.lit (.bool true))]] [],
+        .if_ 0x05
+          (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"summary")])
+            (.lit (.bool true)))
+          [.return_ 0x0500 (.call n%"IsTheSummaryForItsParentDetails" [.var n%"element"])] [],
+        .if_ 0x06
+          (.is
+            (.call n%"IsAnHTMLElementNamedOneOf"
+              [.var n%"element", .list [.lit (.string u%"audio"), .lit (.string u%"video")]])
+            (.lit (.bool true)))
+          [
+            .return_ 0x0600
+              (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"controls")])] [],
+        .if_ 0x07
+          (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"dialog")])
+            (.lit (.bool true)))
+          [
+            .return_ 0x0700
+              (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"open")])] [],
+        .if_ 0x08
+          (.and
+            [
+              .is (.call n%"IsAnEditingHost" [.var n%"element"]) (.lit (.bool true)),
+              .is (.call n%"IsWithinWhatIsEdited" [.var n%"element"]) (.lit (.bool false))])
+          [.return_ 0x0800 (.lit (.bool true))] [.return_ 0x0800 (.lit (.bool false))],
+        .return_ 0x09 (.lit (.enum n%"unused"))] }
+
+def «IsALinkThatNobodyEdits» : Alg :=
+  { id := n%"IsALinkThatNobodyEdits",
+    clause := n%"the-tabindex-attribute",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"href")])
+            (.lit (.bool false))) [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02 (.is (.call n%"IsEditable" [.var n%"element"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.bool false))] [.return_ 0x0200 (.lit (.bool true))],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «IsWithinWhatIsEdited» : Alg :=
+  { id := n%"IsWithinWhatIsEdited",
+    clause := n%"the-tabindex-attribute",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.field (.var n%"element") n%"parent") (.lit .null))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
+          (.or
+            [
+              .is (.call n%"IsAnEditingHost" [.field (.var n%"element") n%"parent"])
+                (.lit (.bool true)),
+              .is (.call n%"IsEditable" [.field (.var n%"element") n%"parent"]) (.lit (.bool true))])
+          [.return_ 0x0200 (.lit (.bool true))] [.return_ 0x0200 (.lit (.bool false))],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «RulesForParsingAHashNameReference» : Alg :=
+  { id := n%"RulesForParsingAHashNameReference",
+    clause := n%"rules-for-parsing-a-hash-name-reference",
+    params := [{ name := n%"string" }, { name := n%"type" }, { name := n%"scope" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is
+                (.call n%"StringIndexOf" [.var n%"string", .lit (.string u%"#"), .lit (.math 0 1)])
+                (.lit (.enum n%"not-found")),
+              .compare .eq
+                (.call n%"StringIndexOf" [.var n%"string", .lit (.string u%"#"), .lit (.math 0 1)])
+                (.prim .sub [.prim .stringLength [.var n%"string"], .lit (.math 1 1)])])
+          [.return_ 0x0100 (.lit .null)] [],
+        .let_ 0x02 n%"s"
+          (.prim .substringFrom
+            [
+              .var n%"string",
+              .prim .add
+                [
+                  .call n%"StringIndexOf" [.var n%"string", .lit (.string u%"#"), .lit (.math 0 1)],
+                  .lit (.math 1 1)]]),
+        .return_ 0x03
+          (.call n%"TheFirstWithTheIdOrName"
+            [.call n%"Root" [.var n%"scope"], .var n%"type", .var n%"s"])] }
+
+def «TheFirstWithTheIdOrName» : Alg :=
+  { id := n%"TheFirstWithTheIdOrName",
+    clause := n%"rules-for-parsing-a-hash-name-reference#3",
+    params := [{ name := n%"root" }, { name := n%"type" }, { name := n%"s" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"one" (.call n%"InclusiveDescendants" [.var n%"root"])
+          [
+            .if_ 0x0101
+              (.and
+                [
+                  .is (.call n%"IsAnHTMLElementNamed" [.var n%"one", .var n%"type"])
+                    (.lit (.bool true)),
+                  .or
+                    [
+                      .is (.call n%"AttributeValue" [.var n%"one", .lit (.string u%"id")])
+                        (.var n%"s"),
+                      .is (.call n%"AttributeValue" [.var n%"one", .lit (.string u%"name")])
+                        (.var n%"s")]]) [.return_ 0x010100 (.var n%"one")] []],
+        .return_ 0x02 (.lit .null)] }
+
+def «TheAreasOfTheMapOf» : Alg :=
+  { id := n%"TheAreasOfTheMapOf",
+    clause := n%"image-map-processing-model:the-img-element",
+    params := [{ name := n%"image" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"map"
+          (.call n%"RulesForParsingAHashNameReference"
+            [
+              .call n%"AttributeValue" [.var n%"image", .lit (.string u%"usemap")],
+              .lit (.string u%"map"),
+              .var n%"image"]),
+        .if_ 0x02 (.is (.var n%"map") (.lit .null)) [.return_ 0x0200 (.lit .null)] [],
+        .return_ 0x03
+          (.mustBeNormal
+            (.apply
+              (.closure true [] [n%"map"]
+                [
+                  .let_ 0x00 n%"the area there are" (.list []),
+                  .forEach 0x00 n%"area" (.call n%"Descendants" [.var n%"map"])
+                    [
+                      .if_ 0x00
+                        (.is
+                          (.call n%"IsAnHTMLElementNamed" [.var n%"area", .lit (.string u%"area")])
+                          (.lit (.bool true)))
+                        [.act 0x00 .append [.var n%"area", .var n%"the area there are"]] []],
+                  .return_ 0x00 (.var n%"the area there are")]) []))] }
+
+def «TheAreasOnAnImage» : Alg :=
+  { id := n%"TheAreasOnAnImage",
+    clause := n%"image-map-processing-model:the-img-element",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"img")])
+                (.lit (.bool false)),
+              .is (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"usemap")])
+                (.lit (.bool false))]) [.return_ 0x0100 (.lit .null)] [],
+        .return_ 0x02 (.call n%"TheAreasOfTheMapOf" [.var n%"element"])] }
+
+def «IsTheShapeOfAnAreaFocusable» : Alg :=
+  { id := n%"IsTheShapeOfAnAreaFocusable",
+    clause := n%"td-fa-2",
+    params := [{ name := n%"shape" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"image" (.field (.var n%"shape") n%"DOM anchor"),
+        .if_ 0x02
+          (.or
+            [
+              .is (.call n%"IsConnected" [.var n%"image"]) (.lit (.bool false)),
+              .is (.call n%"TheAreasOnAnImage" [.var n%"image"]) (.lit .null),
+              .not
+                (.is
+                  (.call n%"IsAnItemOf"
+                    [
+                      .field (.var n%"shape") n%"area element",
+                      .call n%"TheAreasOnAnImage" [.var n%"image"]]) (.lit (.bool true)))])
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .if_ 0x03
+          (.or
+            [
+              .is (.call n%"IsShownForTheFocus" [.var n%"image"]) (.lit (.bool false)),
+              .is (.call n%"IsInert" [.var n%"image"]) (.lit (.bool true))])
+          [.return_ 0x0300 (.lit (.bool false))] [.return_ 0x0300 (.lit (.bool true))],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «HasAShapeThatIsAFocusableArea» : Alg :=
+  { id := n%"HasAShapeThatIsAFocusableArea",
+    clause := n%"get-the-focusable-area#1",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"area")])
+            (.lit (.bool false))) [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
+          (.exists_ n%"image" (.call n%"TheImagesWithAnArea" [.var n%"element"])
+            (.is
+              (.call n%"IsAFocusableArea"
+                [
+                  .record n%"area shape" [n%"area element", n%"DOM anchor"]
+                    [.var n%"element", .var n%"image"]]) (.lit (.bool true))))
+          [.return_ 0x0200 (.lit (.bool true))] [.return_ 0x0200 (.lit (.bool false))],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «TheImagesWithAnArea» : Alg :=
+  { id := n%"TheImagesWithAnArea",
+    clause := n%"get-the-focusable-area#1",
+    params := [{ name := n%"area" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.mustBeNormal
+            (.apply
+              (.closure true [] [n%"area"]
+                [
+                  .let_ 0x00 n%"the image there are" (.list []),
+                  .forEach 0x00 n%"image"
+                    (.call n%"InclusiveDescendants" [.call n%"Root" [.var n%"area"]])
+                    [
+                      .if_ 0x00
+                        (.and
+                          [
+                            .not (.is (.call n%"TheAreasOnAnImage" [.var n%"image"]) (.lit .null)),
+                            .is
+                              (.call n%"IsAnItemOf"
+                                [.var n%"area", .call n%"TheAreasOnAnImage" [.var n%"image"]])
+                              (.lit (.bool true))])
+                        [.act 0x00 .append [.var n%"image", .var n%"the image there are"]] []],
+                  .return_ 0x00 (.var n%"the image there are")]) []))] }
+
+def «TheShapeOnTheFirstImageOf» : Alg :=
+  { id := n%"TheShapeOnTheFirstImageOf",
+    clause := n%"get-the-focusable-area#1",
+    params := [{ name := n%"area" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"image"
+          (.call n%"ItemAt" [.call n%"TheImagesWithAnArea" [.var n%"area"], .lit (.math 0 1)]),
+        .let_ 0x02 n%"focused" (.field (.field (.var n%"area") n%"node document") n%"focused area"),
+        .if_ 0x03
+          (.and
+            [
+              .is (.call n%"IsAShapeOf" [.var n%"focused", .var n%"area"]) (.lit (.bool true)),
+              .is (.field (.var n%"focused") n%"DOM anchor") (.var n%"image")])
+          [.return_ 0x0300 (.var n%"focused")] [],
+        .return_ 0x04
+          (.record n%"area shape" [n%"area element", n%"DOM anchor"] [.var n%"area", .var n%"image"])] }
+
+def «IsInert» : Alg :=
+  { id := n%"IsInert",
+    clause := n%"inert",
+    params := [{ name := n%"node" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"modal"
+          (.call n%"TheModalDialogThatBlocks" [.field (.var n%"node") n%"node document"]),
+        .let_ 0x02 n%"at" (.var n%"node"),
+        .while_ 0x03 (.not (.is (.var n%"at") (.lit .null)))
+          [
+            .if_ 0x0301
+              (.and
+                [
+                  .isA (.var n%"at") (.withSlot n%"HTMLElement"),
+                  .is (.call n%"HasContentAttribute" [.var n%"at", .lit (.string u%"inert")])
+                    (.lit (.bool true))]) [.return_ 0x030100 (.lit (.bool true))] [],
+            .if_ 0x0302 (.is (.var n%"at") (.var n%"modal"))
+              [.return_ 0x030200 (.lit (.bool false))] [],
+            .set 0x0303 (.var n%"at") (.call n%"TheNodeAroundInTheFlatTree" [.var n%"at"])],
+        .if_ 0x04
+          (.and
+            [
+              .not (.is (.var n%"modal") (.lit .null)),
+              .is (.call n%"IsConnected" [.var n%"node"]) (.lit (.bool true)),
+              .not (.isA (.var n%"node") (.withSlot n%"Document"))])
+          [.return_ 0x0400 (.lit (.bool true))] [],
+        .return_ 0x05 (.lit (.bool false))] }
+
+def «TheModalDialogThatBlocks» : Alg :=
+  { id := n%"TheModalDialogThatBlocks",
+    clause := n%"blocked-by-a-modal-dialog",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"last" (.lit .null),
+        .forEach 0x02 n%"element" (.field (.var n%"document") n%"top layer")
+          [
+            .if_ 0x0201
+              (.and
+                [
+                  .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"dialog")])
+                    (.lit (.bool true)),
+                  .is (.field (.var n%"element") n%"is modal") (.lit (.bool true))])
+              [.set 0x020100 (.var n%"last") (.var n%"element")] []],
+        .return_ 0x03 (.var n%"last")] }
+
+def «TheNodeAroundInTheFlatTree» : Alg :=
+  { id := n%"TheNodeAroundInTheFlatTree",
+    clause := n%"the-inert-attribute",
+    params := [{ name := n%"node" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"node") (.withSlot n%"Element"))
+          [.return_ 0x0100 (.call n%"TheParentInTheFlatTree" [.var n%"node"])] [],
+        .if_ 0x02
+          (.and
+            [
+              .hasSlot (.var n%"node") n%"assigned slot",
+              .not (.is (.field (.var n%"node") n%"assigned slot") (.lit .null))])
+          [.return_ 0x0200 (.field (.var n%"node") n%"assigned slot")] [],
+        .let_ 0x03 n%"parent" (.field (.var n%"node") n%"parent"),
+        .if_ 0x04 (.isA (.var n%"parent") (.withSlot n%"ShadowRoot"))
+          [.return_ 0x0400 (.field (.var n%"parent") n%"host")] [],
+        .if_ 0x05 (.not (.isA (.var n%"parent") (.withSlot n%"Element")))
+          [.return_ 0x0500 (.lit .null)] [],
+        .return_ 0x06 (.var n%"parent")] }
+
+def «CurrentlyFocusedArea» : Alg :=
+  { id := n%"CurrentlyFocusedArea",
+    clause := n%"currently-focused-area-of-a-top-level-traversable",
+    params := [{ name := n%"traversable" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.field (.var n%"traversable") n%"system focus") (.lit (.bool false)))
+          [.return_ 0x0100 (.lit .null)] [],
+        .let_ 0x02 n%"candidate" (.call n%"ActiveDocument" [.var n%"traversable"]),
+        .while_ 0x03
+          (.is (.call n%"HasAContentNavigable" [.call n%"TheFocusedAreaOf" [.var n%"candidate"]])
+            (.lit (.bool true)))
+          [
+            .set 0x0301 (.var n%"candidate")
+              (.call n%"ActiveDocument"
+                [.field (.call n%"TheFocusedAreaOf" [.var n%"candidate"]) n%"content navigable"])],
+        .if_ 0x04 (.not (.is (.call n%"TheFocusedAreaOf" [.var n%"candidate"]) (.lit .null)))
+          [.set 0x0400 (.var n%"candidate") (.call n%"TheFocusedAreaOf" [.var n%"candidate"])] [],
+        .return_ 0x05 (.var n%"candidate")] }
+
+def «HasAContentNavigable» : Alg :=
+  { id := n%"HasAContentNavigable",
+    clause := n%"currently-focused-area-of-a-top-level-traversable#3",
+    params := [{ name := n%"object" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .isA (.var n%"object") (.withSlot n%"HTMLElement"),
+              .not (.is (.field (.var n%"object") n%"content navigable") (.lit .null))])
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
+
+def «CurrentFocusChain» : Alg :=
+  { id := n%"CurrentFocusChain",
+    clause := n%"current-focus-chain-of-a-top-level-traversable",
+    params := [{ name := n%"traversable" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.var n%"traversable") (.lit .null),
+              .is (.call n%"CurrentlyFocusedArea" [.var n%"traversable"]) (.lit .null)])
+          [.return_ 0x0100 (.list [])] [],
+        .return_ 0x02 (.call n%"FocusChain" [.call n%"CurrentlyFocusedArea" [.var n%"traversable"]])] }
+
+def «FocusChain» : Alg :=
+  { id := n%"FocusChain",
+    clause := n%"focus-chain",
+    params := [{ name := n%"subject" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"output" (.list []),
+        .let_ 0x02 n%"currentObject" (.var n%"subject"),
+        .repeat_ 0x03
+          [
+            .act 0x0301 .append [.var n%"currentObject", .var n%"output"],
+            .if_ 0x0302 (.isA (.var n%"currentObject") (.record n%"area shape"))
+              [
+                .act 0x030200 .append
+                  [.field (.var n%"currentObject") n%"area element", .var n%"output"]]
+              [
+                .if_ 0x0302
+                  (.and
+                    [
+                      .isA (.call n%"TheDOMAnchorOf" [.var n%"currentObject"])
+                        (.withSlot n%"Element"),
+                      .not
+                        (.is (.call n%"TheDOMAnchorOf" [.var n%"currentObject"])
+                          (.var n%"currentObject"))])
+                  [
+                    .act 0x030200 .append
+                      [.call n%"TheDOMAnchorOf" [.var n%"currentObject"], .var n%"output"]] []],
+            .if_ 0x0303
+              (.and
+                [
+                  .not (.isA (.var n%"currentObject") (.withSlot n%"Document")),
+                  .not (.isA (.var n%"currentObject") (.record n%"navigable"))])
+              [
+                .set 0x030300 (.var n%"currentObject")
+                  (.field (.call n%"TheDOMAnchorOf" [.var n%"currentObject"]) n%"node document")]
+              [
+                .if_ 0x0303
+                  (.not (.is (.call n%"TheNavigableAround" [.var n%"currentObject"]) (.lit .null)))
+                  [
+                    .set 0x030300 (.var n%"currentObject")
+                      (.call n%"TheNavigableAround" [.var n%"currentObject"])] [.break_ 0x030300]]],
+        .return_ 0x04 (.var n%"output")] }
+
+def «TheNavigableAround» : Alg :=
+  { id := n%"TheNavigableAround",
+    clause := n%"focus-chain#3.3",
+    params := [{ name := n%"object" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .isA (.var n%"object") (.record n%"navigable"),
+              .is (.call n%"NodeNavigable" [.var n%"object"]) (.lit .null)])
+          [.return_ 0x0100 (.lit .null)] [],
+        .return_ 0x02 (.field (.call n%"NodeNavigable" [.var n%"object"]) n%"parent")] }
+
+def «TheTraversableOf» : Alg :=
+  { id := n%"TheTraversableOf",
+    clause := n%"focusing-steps#6",
+    params := [{ name := n%"area" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"navigable"
+          (.call n%"NodeNavigable" [.call n%"TheDOMAnchorOf" [.var n%"area"]]),
+        .if_ 0x02 (.is (.var n%"navigable") (.lit .null)) [.return_ 0x0200 (.lit .null)] [],
+        .return_ 0x03 (.call n%"TopLevelTraversableOfANavigable" [.var n%"navigable"])] }
+
+def «TheFocusedAreaAround» : Alg :=
+  { id := n%"TheFocusedAreaAround",
+    clause := n%"focusing-steps#5",
+    params := [{ name := n%"node" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"TheTraversableOf" [.var n%"node"]) (.lit .null))
+          [.return_ 0x0100 (.lit .null)] [],
+        .return_ 0x02 (.call n%"CurrentlyFocusedArea" [.call n%"TheTraversableOf" [.var n%"node"]])] }
+
+def «GetTheFocusableArea» : Alg :=
+  { id := n%"GetTheFocusableArea",
+    clause := n%"get-the-focusable-area",
+    params := [{ name := n%"focusTarget" }, { name := n%"focusTrigger", mode := .optional }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x00 (.not (.isPresent (.var n%"focusTrigger")))
+          [.set 0x0000 (.var n%"focusTrigger") (.lit (.string u%"other"))] [],
+        .if_ 0x01
+          (.is (.call n%"HasAShapeThatIsAFocusableArea" [.var n%"focusTarget"]) (.lit (.bool true)))
+          [.return_ 0x0101 (.call n%"TheShapeOnTheFirstImageOf" [.var n%"focusTarget"])]
+          [
+            .if_ 0x02
+              (.not (.is (.call n%"TheFirstScrollableRegionOf" [.var n%"focusTarget"]) (.lit .null)))
+              [.return_ 0x0201 (.call n%"TheFirstScrollableRegionOf" [.var n%"focusTarget"])]
+              [
+                .if_ 0x03
+                  (.and
+                    [
+                      .isA (.var n%"focusTarget") (.withSlot n%"Element"),
+                      .is (.var n%"focusTarget")
+                        (.call n%"DocumentElement" [.field (.var n%"focusTarget") n%"node document"])])
+                  [.return_ 0x0301 (.field (.var n%"focusTarget") n%"node document")]
+                  [
+                    .if_ 0x04 (.isA (.var n%"focusTarget") (.record n%"navigable"))
+                      [.return_ 0x0401 (.call n%"ActiveDocument" [.var n%"focusTarget"])]
+                      [
+                        .if_ 0x05
+                          (.is (.call n%"HasAContentNavigable" [.var n%"focusTarget"])
+                            (.lit (.bool true)))
+                          [
+                            .return_ 0x0501
+                              (.call n%"ActiveDocument"
+                                [.field (.var n%"focusTarget") n%"content navigable"])]
+                          [
+                            .if_ 0x06
+                              (.and
+                                [
+                                  .is (.call n%"IsShadowHost" [.var n%"focusTarget"])
+                                    (.lit (.bool true)),
+                                  .is
+                                    (.field (.field (.var n%"focusTarget") n%"shadow root")
+                                      n%"delegates focus") (.lit (.bool true))])
+                              [
+                                .let_ 0x0601 n%"focusedElement"
+                                  (.call n%"TheDOMAnchorOfWhatIsFocusedAround"
+                                    [.var n%"focusTarget"]),
+                                .if_ 0x0602
+                                  (.and
+                                    [
+                                      .not (.is (.var n%"focusedElement") (.lit .null)),
+                                      .is
+                                        (.call n%"IsShadowIncludingInclusiveAncestor"
+                                          [.var n%"focusTarget", .var n%"focusedElement"])
+                                        (.lit (.bool true))])
+                                  [.return_ 0x060200 (.var n%"focusedElement")] [],
+                                .return_ 0x0603
+                                  (.call n%"FocusDelegate"
+                                    [.var n%"focusTarget", .var n%"focusTrigger"])]
+                              [.return_ 0x0701 (.lit .null)]]]]]],
+        .return_ 0x08 (.lit (.enum n%"unused"))] }
+
+def «TheFirstScrollableRegionOf» : Alg :=
+  { id := n%"TheFirstScrollableRegionOf",
+    clause := n%"get-the-focusable-area#2",
+    params := [{ name := n%"object" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .not (.isA (.var n%"object") (.withSlot n%"Element")),
+              .is
+                (.call n%"HasNoItems" [.field (.var n%"object") n%"scrollable regions with a focus"])
+                (.lit (.bool true))]) [.return_ 0x0100 (.lit .null)] [],
+        .return_ 0x02
+          (.call n%"ItemAt"
+            [.field (.var n%"object") n%"scrollable regions with a focus", .lit (.math 0 1)])] }
+
+def «the first scrollable regions with a focus of Element» : Alg :=
+  { id := n%"the first scrollable regions with a focus of Element",
+    clause := n%"get-the-focusable-area#2",
+    quantities := true,
+    body := .steps [.return_ 0x01 (.list [])] }
+
+def «TheDOMAnchorOfWhatIsFocusedAround» : Alg :=
+  { id := n%"TheDOMAnchorOfWhatIsFocusedAround",
+    clause := n%"get-the-focusable-area#6.1",
+    params := [{ name := n%"node" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"area" (.call n%"TheFocusedAreaAround" [.var n%"node"]),
+        .if_ 0x02 (.is (.var n%"area") (.lit .null)) [.return_ 0x0200 (.lit .null)]
+          [.return_ 0x0200 (.call n%"TheDOMAnchorOf" [.var n%"area"])],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «FocusDelegate» : Alg :=
+  { id := n%"FocusDelegate",
+    clause := n%"focus-delegate",
+    params := [{ name := n%"focusTarget" }, { name := n%"focusTrigger", mode := .optional }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x00 (.not (.isPresent (.var n%"focusTrigger")))
+          [.set 0x0000 (.var n%"focusTrigger") (.lit (.string u%"other"))] [],
+        .if_ 0x01
+          (.and
+            [
+              .is (.call n%"IsShadowHost" [.var n%"focusTarget"]) (.lit (.bool true)),
+              .is (.field (.field (.var n%"focusTarget") n%"shadow root") n%"delegates focus")
+                (.lit (.bool false))]) [.return_ 0x0100 (.lit .null)] [],
+        .let_ 0x02 n%"whereToLook" (.var n%"focusTarget"),
+        .if_ 0x03 (.is (.call n%"IsShadowHost" [.var n%"whereToLook"]) (.lit (.bool true)))
+          [.set 0x0300 (.var n%"whereToLook") (.field (.var n%"whereToLook") n%"shadow root")] [],
+        .let_ 0x04 n%"autofocusDelegate"
+          (.call n%"AutofocusDelegate" [.var n%"whereToLook", .var n%"focusTrigger"]),
+        .if_ 0x05 (.not (.is (.var n%"autofocusDelegate") (.lit .null)))
+          [.return_ 0x0500 (.var n%"autofocusDelegate")] [],
+        .forEach 0x06 n%"descendant" (.call n%"Descendants" [.var n%"whereToLook"])
+          [
+            .if_ 0x06 (.not (.isA (.var n%"descendant") (.withSlot n%"Element"))) [.continue_ 0x06]
+              [],
+            .let_ 0x0601 n%"focusableArea" (.lit .null),
+            .if_ 0x0602
+              (.and
+                [
+                  .is
+                    (.call n%"IsAnHTMLElementNamed"
+                      [.var n%"focusTarget", .lit (.string u%"dialog")]) (.lit (.bool true)),
+                  .is (.call n%"IsSequentiallyFocusable" [.var n%"descendant"]) (.lit (.bool true))])
+              [.set 0x060200 (.var n%"focusableArea") (.var n%"descendant")]
+              [
+                .if_ 0x0603
+                  (.and
+                    [
+                      .is
+                        (.call n%"IsAnHTMLElementNamed"
+                          [.var n%"focusTarget", .lit (.string u%"dialog")]) (.lit (.bool false)),
+                      .is (.call n%"IsAFocusableArea" [.var n%"descendant"]) (.lit (.bool true))])
+                  [.set 0x060300 (.var n%"focusableArea") (.var n%"descendant")]
+                  [
+                    .set 0x060400 (.var n%"focusableArea")
+                      (.call n%"GetTheFocusableArea" [.var n%"descendant", .var n%"focusTrigger"])]],
+            .if_ 0x0605 (.not (.is (.var n%"focusableArea") (.lit .null)))
+              [.return_ 0x060500 (.var n%"focusableArea")] []],
+        .return_ 0x07 (.lit .null)] }
+
+def «AutofocusDelegate» : Alg :=
+  { id := n%"AutofocusDelegate",
+    clause := n%"autofocus-delegate",
+    params := [{ name := n%"focusTarget" }, { name := n%"focusTrigger" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"descendant" (.call n%"Descendants" [.var n%"focusTarget"])
+          [
+            .if_ 0x0101
+              (.or
+                [
+                  .not (.isA (.var n%"descendant") (.withSlot n%"Element")),
+                  .is
+                    (.call n%"HasContentAttribute"
+                      [.var n%"descendant", .lit (.string u%"autofocus")]) (.lit (.bool false))])
+              [.continue_ 0x010100] [],
+            .if_ 0x0102 (.is (.call n%"IsAFocusableArea" [.var n%"descendant"]) (.lit (.bool true)))
+              [.let_ 0x010200 n%"focusableArea" (.var n%"descendant")]
+              [
+                .let_ 0x010200 n%"focusableArea"
+                  (.call n%"GetTheFocusableArea" [.var n%"descendant", .var n%"focusTrigger"])],
+            .if_ 0x0103 (.is (.var n%"focusableArea") (.lit .null)) [.continue_ 0x010300] [],
+            .if_ 0x0104
+              (.and
+                [
+                  .is (.call n%"IsClickFocusable" [.var n%"focusableArea"]) (.lit (.bool false)),
+                  .is (.var n%"focusTrigger") (.lit (.string u%"click"))]) [.continue_ 0x010400] [],
+            .return_ 0x0105 (.var n%"focusableArea")],
+        .return_ 0x02 (.lit .null)] }
+
+def «IsClickFocusable» : Alg :=
+  { id := n%"IsClickFocusable",
+    clause := n%"click-focusable",
+    params := [{ name := n%"area" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.call n%"IsAFocusableArea" [.var n%"area"])] }
+
+def «FocusingSteps» : Alg :=
+  { id := n%"FocusingSteps",
+    clause := n%"focusing-steps",
+    params := [
+      { name := n%"newFocusTarget" },
+      { name := n%"fallbackTarget", mode := .optional },
+      { name := n%"focusTrigger", mode := .optional }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsAFocusableArea" [.var n%"newFocusTarget"]) (.lit (.bool false)))
+          [
+            .if_ 0x0100 (.isPresent (.var n%"focusTrigger"))
+              [
+                .set 0x010000 (.var n%"newFocusTarget")
+                  (.call n%"GetTheFocusableArea" [.var n%"newFocusTarget", .var n%"focusTrigger"])]
+              [
+                .set 0x010000 (.var n%"newFocusTarget")
+                  (.call n%"GetTheFocusableArea" [.var n%"newFocusTarget"])]] [],
+        .if_ 0x02 (.is (.var n%"newFocusTarget") (.lit .null))
+          [
+            .if_ 0x0201 (.not (.isPresent (.var n%"fallbackTarget")))
+              [.return_ 0x020100 (.lit (.enum n%"unused"))] [],
+            .set 0x0202 (.var n%"newFocusTarget") (.var n%"fallbackTarget")] [],
+        .if_ 0x03
+          (.is (.call n%"HasAContentNavigable" [.var n%"newFocusTarget"]) (.lit (.bool true)))
+          [
+            .set 0x0300 (.var n%"newFocusTarget")
+              (.call n%"ActiveDocument" [.field (.var n%"newFocusTarget") n%"content navigable"])]
+          [],
+        .if_ 0x04
+          (.and
+            [
+              .is (.call n%"IsAFocusableArea" [.var n%"newFocusTarget"]) (.lit (.bool true)),
+              .is (.call n%"IsInert" [.call n%"TheDOMAnchorOf" [.var n%"newFocusTarget"]])
+                (.lit (.bool true))]) [.return_ 0x0400 (.lit (.enum n%"unused"))] [],
+        .if_ 0x05
+          (.is (.var n%"newFocusTarget") (.call n%"TheFocusedAreaAround" [.var n%"newFocusTarget"]))
+          [.return_ 0x0500 (.lit (.enum n%"unused"))] [],
+        .let_ 0x06 n%"oldChain"
+          (.call n%"CurrentFocusChain" [.call n%"TheTraversableOf" [.var n%"newFocusTarget"]]),
+        .let_ 0x07 n%"newChain" (.call n%"FocusChain" [.var n%"newFocusTarget"]),
+        .perform 0x08
+          (.call n%"FocusUpdateSteps"
+            [.var n%"oldChain", .var n%"newChain", .var n%"newFocusTarget"]),
+        .return_ 0x09 (.lit (.enum n%"unused"))] }
+
+def «UnfocusingSteps» : Alg :=
+  { id := n%"UnfocusingSteps",
+    clause := n%"unfocusing-steps",
+    params := [{ name := n%"oldFocusTarget" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.call n%"IsShadowHost" [.var n%"oldFocusTarget"]) (.lit (.bool true)),
+              .is (.field (.field (.var n%"oldFocusTarget") n%"shadow root") n%"delegates focus")
+                (.lit (.bool true)),
+              .not
+                (.is (.call n%"TheDOMAnchorOfWhatIsFocusedAround" [.var n%"oldFocusTarget"])
+                  (.lit .null)),
+              .is
+                (.call n%"IsShadowIncludingInclusiveAncestor"
+                  [
+                    .field (.var n%"oldFocusTarget") n%"shadow root",
+                    .call n%"TheDOMAnchorOfWhatIsFocusedAround" [.var n%"oldFocusTarget"]])
+                (.lit (.bool true))])
+          [
+            .set 0x0100 (.var n%"oldFocusTarget")
+              (.call n%"TheFocusedAreaAround" [.var n%"oldFocusTarget"])] [],
+        .if_ 0x02 (.is (.call n%"TheFocusedAreaAround" [.var n%"oldFocusTarget"]) (.lit .null))
+          [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
+        .if_ 0x03
+          (.is
+            (.call n%"IsAShapeOf"
+              [.call n%"TheFocusedAreaAround" [.var n%"oldFocusTarget"], .var n%"oldFocusTarget"])
+            (.lit (.bool true)))
+          [
+            .set 0x0300 (.var n%"oldFocusTarget")
+              (.call n%"TheFocusedAreaAround" [.var n%"oldFocusTarget"])] [],
+        .let_ 0x04 n%"oldChain"
+          (.call n%"CurrentFocusChain" [.call n%"TheTraversableOf" [.var n%"oldFocusTarget"]]),
+        .if_ 0x05
+          (.not
+            (.is (.call n%"IsAnItemOf" [.var n%"oldFocusTarget", .var n%"oldChain"])
+              (.lit (.bool true)))) [.return_ 0x0500 (.lit (.enum n%"unused"))] [],
+        .if_ 0x06 (.isA (.var n%"oldFocusTarget") (.withSlot n%"Document"))
+          [.return_ 0x0600 (.lit (.enum n%"unused"))] [],
+        .let_ 0x07 n%"topDocument"
+          (.field (.call n%"TheDOMAnchorOf" [.var n%"oldFocusTarget"]) n%"node document"),
+        .if_ 0x08
+          (.is (.field (.call n%"NodeNavigable" [.var n%"topDocument"]) n%"system focus")
+            (.lit (.bool true))) [.perform 0x0800 (.call n%"FocusingSteps" [.var n%"topDocument"])]
+          [.perform 0x0800 (.call n%"FocusUpdateSteps" [.var n%"oldChain", .list [], .lit .null])],
+        .return_ 0x09 (.lit (.enum n%"unused"))] }
+
+def «IsAShapeOf» : Alg :=
+  { id := n%"IsAShapeOf",
+    clause := n%"unfocusing-steps#3",
+    params := [{ name := n%"area" }, { name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .isA (.var n%"area") (.record n%"area shape"),
+              .is (.field (.var n%"area") n%"area element") (.var n%"element")])
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
+
+def «FocusUpdateSteps» : Alg :=
+  { id := n%"FocusUpdateSteps",
+    clause := n%"focus-update-steps",
+    params := [{ name := n%"oldChain" }, { name := n%"newChain" }, { name := n%"newFocusTarget" }],
+    quantities := true,
+    body := .steps
+      [
+        .while_ 0x01
+          (.and
+            [
+              .not (.is (.call n%"HasNoItems" [.var n%"oldChain"]) (.lit (.bool true))),
+              .not (.is (.call n%"HasNoItems" [.var n%"newChain"]) (.lit (.bool true))),
+              .is (.prim .last [.var n%"oldChain"]) (.prim .last [.var n%"newChain"])])
+          [.act 0x0100 .removeLast [.var n%"oldChain"], .act 0x0100 .removeLast [.var n%"newChain"]],
+        .forEach 0x02 n%"entry" (.var n%"oldChain")
+          [
+            .if_ 0x0201 (.is (.call n%"WaitsForAChangeEvent" [.var n%"entry"]) (.lit (.bool true)))
+              [
+                .set 0x020101 (.field (.var n%"entry") n%"user validity") (.lit (.bool true)),
+                .perform 0x020102
+                  (.call n%"FireAnEvent"
+                    [
+                      .lit (.string u%"change"),
+                      .var n%"entry",
+                      .call n%"TheInterface" [.lit (.string u%"Event")],
+                      .record n%"Record" [n%"bubbles"] [.lit (.bool true)]])] [],
+            .perform 0x0201 (.call n%"TheFocusLeaves" [.var n%"entry", .var n%"newFocusTarget"]),
+            .let_ 0x0202 n%"blurEventTarget" (.call n%"TheTargetOfAFocusEvent" [.var n%"entry"]),
+            .let_ 0x0203 n%"relatedBlurTarget"
+              (.call n%"TheRelatedTargetFor" [.var n%"entry", .var n%"oldChain", .var n%"newChain"]),
+            .if_ 0x0204 (.not (.is (.var n%"blurEventTarget") (.lit .null)))
+              [
+                .perform 0x020400
+                  (.call n%"FireAFocusEvent"
+                    [.lit (.string u%"blur"), .var n%"blurEventTarget", .var n%"relatedBlurTarget"])]
+              [],
+            .if_ 0x0204 (.isA (.var n%"blurEventTarget") (.withSlot n%"Element"))
+              [
+                .perform 0x020400
+                  (.call n%"FireAFocusEventThatBubbles"
+                    [
+                      .lit (.string u%"focusout"),
+                      .var n%"blurEventTarget",
+                      .var n%"relatedBlurTarget"])] []],
+        .if_ 0x03
+          (.is (.call n%"HasAListenerMovedTheFocus" [.var n%"newFocusTarget"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.lit (.enum n%"unused"))] [],
+        .perform 0x03 (.call n%"ApplyTheConventionsForFocusing" [.var n%"newFocusTarget"]),
+        .forEach 0x04 n%"entry" (.prim .reverse [.var n%"newChain"])
+          [
+            .perform 0x0401 (.call n%"TheFocusEnters" [.var n%"entry", .var n%"newFocusTarget"]),
+            .if_ 0x0401
+              (.and
+                [
+                  .is (.call n%"IsAFocusableArea" [.var n%"entry"]) (.lit (.bool true)),
+                  .not
+                    (.is
+                      (.call n%"TheFocusedAreaOf"
+                        [.field (.call n%"TheDOMAnchorOf" [.var n%"entry"]) n%"node document"])
+                      (.var n%"entry"))])
+              [
+                .perform 0x040101
+                  (.call n%"TheFocusHasChangedInANavigation"
+                    [.field (.call n%"TheDOMAnchorOf" [.var n%"entry"]) n%"node document"]),
+                .perform 0x040102 (.call n%"DesignateTheFocusedArea" [.var n%"entry"])] [],
+            .let_ 0x0402 n%"focusEventTarget" (.call n%"TheTargetOfAFocusEvent" [.var n%"entry"]),
+            .let_ 0x0403 n%"relatedFocusTarget"
+              (.call n%"TheRelatedTargetFor" [.var n%"entry", .var n%"newChain", .var n%"oldChain"]),
+            .if_ 0x0404 (.not (.is (.var n%"focusEventTarget") (.lit .null)))
+              [
+                .perform 0x040400
+                  (.call n%"FireAFocusEvent"
+                    [
+                      .lit (.string u%"focus"),
+                      .var n%"focusEventTarget",
+                      .var n%"relatedFocusTarget"])] [],
+            .if_ 0x0404
+              (.and
+                [
+                  .isA (.var n%"focusEventTarget") (.withSlot n%"Element"),
+                  .is
+                    (.call n%"TheElementOf"
+                      [
+                        .call n%"TheFocusedAreaOf"
+                          [.field (.var n%"focusEventTarget") n%"node document"]]) (.var n%"entry")])
+              [
+                .perform 0x040400
+                  (.call n%"FireAFocusEventThatBubbles"
+                    [
+                      .lit (.string u%"focusin"),
+                      .var n%"focusEventTarget",
+                      .var n%"relatedFocusTarget"])] []],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «FireAFocusEvent» : Alg :=
+  { id := n%"FireAFocusEvent",
+    clause := n%"fire-a-focus-event",
+    params := [{ name := n%"e" }, { name := n%"t" }, { name := n%"r" }],
+    quantities := true,
+    body := .steps
+      [
+        .perform 0x01
+          (.call n%"FireAnEvent"
+            [
+              .var n%"e",
+              .var n%"t",
+              .call n%"TheInterface" [.lit (.string u%"FocusEvent")],
+              .record n%"Record" [n%"relatedTarget", n%"view", n%"composed"]
+                [.var n%"r", .call n%"TheWindowOf" [.var n%"t"], .lit (.bool true)]]),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «TheWindowOf» : Alg :=
+  { id := n%"TheWindowOf",
+    clause := n%"fire-a-focus-event",
+    params := [{ name := n%"t" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"t") (.withSlot n%"Node"))
+          [
+            .return_ 0x0100
+              (.field (.field (.field (.var n%"t") n%"node document") n%"Realm") n%"GlobalObject")]
+          [],
+        .return_ 0x02 (.var n%"t")] }
+
+def «TheTargetOfAFocusEvent» : Alg :=
+  { id := n%"TheTargetOfAFocusEvent",
+    clause := n%"focus-update-steps#2.2",
+    params := [{ name := n%"entry" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"entry") (.withSlot n%"Element")) [.return_ 0x0100 (.var n%"entry")]
+          [],
+        .if_ 0x02 (.isA (.var n%"entry") (.withSlot n%"Document"))
+          [.return_ 0x0200 (.field (.field (.var n%"entry") n%"Realm") n%"GlobalObject")] [],
+        .return_ 0x03 (.lit .null)] }
+
+def «TheRelatedTargetFor» : Alg :=
+  { id := n%"TheRelatedTargetFor",
+    clause := n%"focus-update-steps#2.3",
+    params := [{ name := n%"entry" }, { name := n%"ownChain" }, { name := n%"otherChain" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .not (.isA (.var n%"entry") (.withSlot n%"Element")),
+              .not (.is (.var n%"entry") (.prim .last [.var n%"ownChain"]))])
+          [.return_ 0x0100 (.lit .null)] [],
+        .if_ 0x02
+          (.or
+            [
+              .is (.call n%"HasNoItems" [.var n%"otherChain"]) (.lit (.bool true)),
+              .not (.isA (.prim .last [.var n%"otherChain"]) (.withSlot n%"Element"))])
+          [.return_ 0x0200 (.lit .null)] [],
+        .return_ 0x03 (.prim .last [.var n%"otherChain"])] }
+
+def «WaitsForAChangeEvent» : Alg :=
+  { id := n%"WaitsForAChangeEvent",
+    clause := n%"focus-update-steps#2.1",
+    params := [{ name := n%"entry" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .isA (.var n%"entry") (.withSlot n%"HTMLInputElement"),
+              .not
+                (.is (.field (.var n%"entry") n%"value that the user has not committed")
+                  (.lit .null))]) [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
+
+def «ApplyTheConventionsForFocusing» : Alg :=
+  { id := n%"ApplyTheConventionsForFocusing",
+    clause := n%"focus-update-steps#3",
+    params := [{ name := n%"newFocusTarget" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.lit (.enum n%"unused"))] }
+
+def «TheFocusHasChangedInANavigation» : Alg :=
+  { id := n%"TheFocusHasChangedInANavigation",
+    clause := n%"focus-update-steps#4.1",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"navigation"
+          (.field (.field (.field (.var n%"document") n%"Realm") n%"GlobalObject")
+            n%"navigation API"),
+        .if_ 0x02 (.not (.is (.var n%"navigation") (.lit .null)))
+          [
+            .set 0x0200 (.field (.var n%"navigation") n%"focus changed during ongoing navigation")
+              (.lit (.bool true))] [],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «TheFocusLeaves» : Alg :=
+  { id := n%"TheFocusLeaves",
+    clause := n%"focus-update-steps#2",
+    params := [{ name := n%"entry" }, { name := n%"newFocusTarget" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"entry") (.record n%"navigable"))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .if_ 0x02 (.not (.isA (.var n%"entry") (.withSlot n%"Document")))
+          [
+            .let_ 0x0201 n%"document"
+              (.field (.call n%"TheDOMAnchorOf" [.var n%"entry"]) n%"node document"),
+            .if_ 0x0202 (.is (.field (.var n%"document") n%"focused area") (.var n%"entry"))
+              [
+                .set 0x020200 (.field (.var n%"document") n%"focused area")
+                  (.lit (.enum n%"viewport"))] [],
+            .return_ 0x0203 (.lit (.enum n%"unused"))] [],
+        .let_ 0x03 n%"at" (.var n%"entry"),
+        .while_ 0x04
+          (.and
+            [
+              .is (.call n%"IsAroundTheTarget" [.var n%"at", .var n%"newFocusTarget"])
+                (.lit (.bool false)),
+              .not (.is (.call n%"TheElementThatShows" [.var n%"at"]) (.lit .null))])
+          [
+            .let_ 0x0401 n%"container" (.call n%"TheElementThatShows" [.var n%"at"]),
+            .if_ 0x0402
+              (.is (.field (.field (.var n%"container") n%"node document") n%"focused area")
+                (.var n%"container"))
+              [
+                .set 0x040200
+                  (.field (.field (.var n%"container") n%"node document") n%"focused area")
+                  (.lit (.enum n%"viewport"))] [],
+            .set 0x0403 (.var n%"at") (.field (.var n%"container") n%"node document")],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «IsAroundTheTarget» : Alg :=
+  { id := n%"IsAroundTheTarget",
+    clause := n%"focus-update-steps#2",
+    params := [{ name := n%"document" }, { name := n%"newFocusTarget" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"newFocusTarget") (.lit .null))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .let_ 0x02 n%"at"
+          (.field (.call n%"TheDOMAnchorOf" [.var n%"newFocusTarget"]) n%"node document"),
+        .while_ 0x03 (.not (.is (.var n%"at") (.lit .null)))
+          [
+            .if_ 0x0301 (.is (.var n%"at") (.var n%"document"))
+              [.return_ 0x030100 (.lit (.bool true))] [],
+            .if_ 0x0302 (.is (.call n%"TheElementThatShows" [.var n%"at"]) (.lit .null))
+              [.set 0x030200 (.var n%"at") (.lit .null)]
+              [
+                .set 0x030200 (.var n%"at")
+                  (.field (.call n%"TheElementThatShows" [.var n%"at"]) n%"node document")]],
+        .return_ 0x04 (.lit (.bool false))] }
+
+def «TheElementThatShows» : Alg :=
+  { id := n%"TheElementThatShows",
+    clause := n%"focus-update-steps#2",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"NodeNavigable" [.var n%"document"]) (.lit .null))
+          [.return_ 0x0100 (.lit .null)] [],
+        .return_ 0x02 (.call n%"ContainerOf" [.call n%"NodeNavigable" [.var n%"document"]])] }
+
+def «TheFocusEnters» : Alg :=
+  { id := n%"TheFocusEnters",
+    clause := n%"focus-update-steps#4",
+    params := [{ name := n%"entry" }, { name := n%"newFocusTarget" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .isA (.var n%"newFocusTarget") (.record n%"area shape"),
+              .is (.field (.var n%"newFocusTarget") n%"area element") (.var n%"entry")])
+          [.perform 0x0100 (.call n%"DesignateTheFocusedArea" [.var n%"newFocusTarget"])] [],
+        .if_ 0x02 (.not (.isA (.var n%"entry") (.withSlot n%"Document")))
+          [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
+        .let_ 0x03 n%"container" (.call n%"TheElementThatShows" [.var n%"entry"]),
+        .while_ 0x04 (.not (.is (.var n%"container") (.lit .null)))
+          [
+            .set 0x0401 (.field (.field (.var n%"container") n%"node document") n%"focused area")
+              (.var n%"container"),
+            .set 0x0402 (.var n%"container")
+              (.call n%"TheElementThatShows" [.field (.var n%"container") n%"node document"])],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «HasAListenerMovedTheFocus» : Alg :=
+  { id := n%"HasAListenerMovedTheFocus",
+    clause := n%"focus-update-steps#3",
+    params := [{ name := n%"newFocusTarget" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"newFocusTarget") (.lit .null))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02 (.is (.call n%"IsAFocusableArea" [.var n%"newFocusTarget"]) (.lit (.bool false)))
+          [.return_ 0x0200 (.lit (.bool true))] [],
+        .if_ 0x03 (.is (.call n%"TheFocusedAreaAround" [.var n%"newFocusTarget"]) (.lit .null))
+          [.return_ 0x0300 (.lit (.bool false))] [],
+        .if_ 0x04
+          (.isA (.call n%"TheFocusedAreaAround" [.var n%"newFocusTarget"]) (.withSlot n%"Document"))
+          [.return_ 0x0400 (.lit (.bool false))] [.return_ 0x0400 (.lit (.bool true))],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «FireAFocusEventThatBubbles» : Alg :=
+  { id := n%"FireAFocusEventThatBubbles",
+    clause := n%"fire-a-focus-event",
+    params := [{ name := n%"e" }, { name := n%"t" }, { name := n%"r" }],
+    quantities := true,
+    body := .steps
+      [
+        .perform 0x01
+          (.call n%"FireAnEvent"
+            [
+              .var n%"e",
+              .var n%"t",
+              .call n%"TheInterface" [.lit (.string u%"FocusEvent")],
+              .record n%"Record" [n%"relatedTarget", n%"view", n%"bubbles", n%"composed"]
+                [
+                  .var n%"r",
+                  .call n%"TheWindowOf" [.var n%"t"],
+                  .lit (.bool true),
+                  .lit (.bool true)]]),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «IsTheFocusIn» : Alg :=
+  { id := n%"IsTheFocusIn",
+    clause := n%"dom-window-focus#4",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"area" (.call n%"TheFocusedAreaAround" [.var n%"document"]),
+        .if_ 0x02 (.is (.var n%"area") (.lit .null)) [.return_ 0x0200 (.lit (.bool false))] [],
+        .if_ 0x03
+          (.is (.field (.call n%"TheDOMAnchorOf" [.var n%"area"]) n%"node document")
+            (.var n%"document")) [.return_ 0x0300 (.lit (.bool true))]
+          [.return_ 0x0300 (.lit (.bool false))],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «DesignateTheFocusedArea» : Alg :=
+  { id := n%"DesignateTheFocusedArea",
+    clause := n%"focus-update-steps#4.1",
+    params := [{ name := n%"area" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"document"
+          (.field (.call n%"TheDOMAnchorOf" [.var n%"area"]) n%"node document"),
+        .if_ 0x02 (.is (.var n%"area") (.var n%"document"))
+          [.set 0x0200 (.field (.var n%"document") n%"focused area") (.lit (.enum n%"viewport"))]
+          [.set 0x0200 (.field (.var n%"document") n%"focused area") (.var n%"area")],
+        .set 0x03 (.field (.var n%"document") n%"focus is hidden") (.lit .null),
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «HasFocusSteps» : Alg :=
+  { id := n%"HasFocusSteps",
+    clause := n%"has-focus-steps",
+    params := [{ name := n%"target" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.call n%"NodeNavigable" [.var n%"target"]) (.lit .null),
+              .is
+                (.field
+                  (.call n%"TopLevelTraversableOfANavigable"
+                    [.call n%"NodeNavigable" [.var n%"target"]]) n%"system focus")
+                (.lit (.bool false))]) [.return_ 0x0100 (.lit (.bool false))] [],
+        .let_ 0x02 n%"candidate"
+          (.call n%"ActiveDocument"
+            [.call n%"TopLevelTraversableOfANavigable" [.call n%"NodeNavigable" [.var n%"target"]]]),
+        .repeat_ 0x03
+          [
+            .if_ 0x0301 (.is (.var n%"candidate") (.var n%"target"))
+              [.return_ 0x030100 (.lit (.bool true))] [],
+            .if_ 0x0302
+              (.is
+                (.call n%"HasAContentNavigable" [.call n%"TheFocusedAreaOf" [.var n%"candidate"]])
+                (.lit (.bool true)))
+              [
+                .set 0x030200 (.var n%"candidate")
+                  (.call n%"ActiveDocument"
+                    [.field (.call n%"TheFocusedAreaOf" [.var n%"candidate"]) n%"content navigable"])]
+              [.return_ 0x030300 (.lit (.bool false))]],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «get HTMLOrSVGOrMathMLElement.tabIndex» : Alg :=
+  { id := n%"get HTMLOrSVGOrMathMLElement.tabIndex",
+    clause := n%"dom-tabindex",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"attribute"
+          (.call n%"AttributeWith" [.var n%"thisObject", .lit .null, .lit (.string u%"tabindex")]),
+        .if_ 0x02 (.not (.is (.var n%"attribute") (.lit .null)))
+          [
+            .let_ 0x0201 n%"parsedValue"
+              (.call n%"RulesForParsingIntegers" [.field (.var n%"attribute") n%"value"]),
+            .if_ 0x0202
+              (.and
+                [
+                  .not (.is (.var n%"parsedValue") (.lit (.enum n%"error"))),
+                  .compare .ge (.var n%"parsedValue") (.lit (.math (-2147483648) 1)),
+                  .compare .le (.var n%"parsedValue") (.lit (.math 2147483647 1))])
+              [.return_ 0x020200 (.var n%"parsedValue")] []] [],
+        .if_ 0x03
+          (.or
+            [
+              .is
+                (.call n%"IsAnHTMLElementNamedOneOf"
+                  [
+                    .var n%"thisObject",
+                    .list
+                      [
+                        .lit (.string u%"a"),
+                        .lit (.string u%"area"),
+                        .lit (.string u%"button"),
+                        .lit (.string u%"frame"),
+                        .lit (.string u%"iframe"),
+                        .lit (.string u%"input"),
+                        .lit (.string u%"object"),
+                        .lit (.string u%"select"),
+                        .lit (.string u%"textarea")]]) (.lit (.bool true)),
+              .is (.call n%"IsAnSVGElementNamed" [.var n%"thisObject", .lit (.string u%"a")])
+                (.lit (.bool true)),
+              .is (.call n%"IsAMathMLElementNamed" [.var n%"thisObject", .lit (.string u%"a")])
+                (.lit (.bool true)),
+              .is (.call n%"IsTheSummaryForItsParentDetails" [.var n%"thisObject"])
+                (.lit (.bool true))]) [.return_ 0x0300 (.lit (.math 0 1))]
+          [.return_ 0x0300 (.lit (.math (-1) 1))],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+set_option exponentiation.threshold 16777216 in
+def «IsAMathMLElementNamed» : Alg :=
+  { id := n%"IsAMathMLElementNamed",
+    clause := n%"dom-tabindex#3",
+    params := [{ name := n%"node" }, { name := n%"name" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .isA (.var n%"node") (.withSlot n%"Element"),
+              .is (.field (.var n%"node") n%"namespace")
+                (.lit (.string u%"http://www.w3.org/1998/Math/MathML")),
+              .is (.field (.var n%"node") n%"local name") (.var n%"name")])
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
+
 set_option exponentiation.threshold 16777216 in
 def «get DocumentOrShadowRoot.activeElement» : Alg :=
   { id := n%"get DocumentOrShadowRoot.activeElement",
@@ -18,7 +1414,8 @@ def «get DocumentOrShadowRoot.activeElement» : Alg :=
     body := .steps
       [
         .let_ 0x01 n%"candidate"
-          (.call n%"TheDOMAnchorOfTheFocusedAreaOf" [.field (.var n%"thisObject") n%"node document"]),
+          (.call n%"TheElementOf"
+            [.call n%"TheFocusedAreaOf" [.field (.var n%"thisObject") n%"node document"]]),
         .set 0x02 (.var n%"candidate")
           (.call n%"Retarget" [.var n%"candidate", .var n%"thisObject"]),
         .if_ 0x03 (.not (.is (.call n%"Root" [.var n%"candidate"]) (.var n%"thisObject")))
@@ -38,16 +1435,1404 @@ def «get DocumentOrShadowRoot.activeElement» : Alg :=
           [.return_ 0x0600 (.call n%"DocumentElement" [.var n%"candidate"])] [],
         .return_ 0x07 (.lit .null)] }
 
-def «TheDOMAnchorOfTheFocusedAreaOf» : Alg :=
-  { id := n%"TheDOMAnchorOfTheFocusedAreaOf",
-    clause := n%"dom-anchor",
+def «Document.hasFocus» : Alg :=
+  { id := n%"Document.hasFocus",
+    clause := n%"dom-document-hasfocus",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.call n%"HasFocusSteps" [.var n%"thisObject"])] }
+
+def «Window.focus» : Alg :=
+  { id := n%"Window.focus",
+    clause := n%"dom-window-focus",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"current" (.call n%"NavigableOfAWindow" [.var n%"thisObject"]),
+        .if_ 0x02 (.is (.var n%"current") (.lit .null)) [.return_ 0x0200 (.lit (.enum n%"unused"))]
+          [],
+        .if_ 0x03
+          (.is (.call n%"AllowFocusSteps" [.call n%"ActiveDocument" [.var n%"current"]])
+            (.lit (.bool false))) [.return_ 0x0300 (.lit (.enum n%"unused"))] [],
+        .if_ 0x04
+          (.is (.call n%"IsTheFocusIn" [.call n%"ActiveDocument" [.var n%"current"]])
+            (.lit (.bool false))) [.perform 0x0400 (.call n%"FocusingSteps" [.var n%"current"])] [],
+        .if_ 0x05 (.is (.call n%"IsATopLevelTraversable" [.var n%"current"]) (.lit (.bool true)))
+          [.perform 0x0500 (.call n%"NotifyTheUserThatThePageWantsTheFocus" [.var n%"current"])] [],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «NotifyTheUserThatThePageWantsTheFocus» : Alg :=
+  { id := n%"NotifyTheUserThatThePageWantsTheFocus",
+    clause := n%"dom-window-focus#5",
+    params := [{ name := n%"traversable" }],
+    quantities := true,
+    body := .steps [.note 0x01, .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «Window.blur» : Alg :=
+  { id := n%"Window.blur",
+    clause := n%"dom-window-blur",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps [.return_ 0x01 (.lit (.enum n%"unused"))] }
+
+def «HTMLOrSVGOrMathMLElement.focus» : Alg :=
+  { id := n%"HTMLOrSVGOrMathMLElement.focus",
+    clause := n%"dom-focus",
+    params := [{ name := n%"thisObject" }, { name := n%"options" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"AllowFocusSteps" [.field (.var n%"thisObject") n%"node document"])
+            (.lit (.bool false))) [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .perform 0x02
+          (.call n%"FocusingSteps" [.call n%"WhatTakesTheFocusOf" [.var n%"thisObject"]]),
+        .perform 0x03 (.call n%"IndicateTheFocus" [.var n%"thisObject", .var n%"options"]),
+        .if_ 0x04
+          (.is (.call n%"ItemAt" [.var n%"options", .lit (.string u%"preventScroll")])
+            (.lit (.bool false)))
+          [
+            .perform 0x0400
+              (.call n%"ScrollATargetIntoView"
+                [
+                  .var n%"thisObject",
+                  .lit (.string u%"auto"),
+                  .lit (.string u%"center"),
+                  .lit (.string u%"center")])] [],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «WhatTakesTheFocusOf» : Alg :=
+  { id := n%"WhatTakesTheFocusOf",
+    clause := n%"dom-focus#2",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.or
+            [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"label")])
+                (.lit (.bool false)),
+              .is (.call n%"IsAFocusableArea" [.var n%"element"]) (.lit (.bool true))])
+          [.return_ 0x0100 (.var n%"element")] [],
+        .if_ 0x02 (.is (.call n%"LabeledControl" [.var n%"element"]) (.lit .null))
+          [.return_ 0x0200 (.var n%"element")]
+          [.return_ 0x0200 (.call n%"LabeledControl" [.var n%"element"])],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «IndicateTheFocus» : Alg :=
+  { id := n%"IndicateTheFocus",
+    clause := n%"dom-focus#3",
+    params := [{ name := n%"element" }, { name := n%"options" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"document" (.field (.var n%"element") n%"node document"),
+        .set 0x02 (.field (.var n%"document") n%"focus given by a pointer") (.lit (.bool false)),
+        .if_ 0x03 (.is (.field (.var n%"document") n%"focus is hidden") (.lit .null))
+          [
+            .if_ 0x0300
+              (.and
+                [
+                  .is (.call n%"Exists" [.var n%"options", .lit (.string u%"focusVisible")])
+                    (.lit (.bool true)),
+                  .is (.call n%"ItemAt" [.var n%"options", .lit (.string u%"focusVisible")])
+                    (.lit (.bool false))])
+              [.set 0x030000 (.field (.var n%"document") n%"focus is hidden") (.lit (.bool true))]
+              [.set 0x030000 (.field (.var n%"document") n%"focus is hidden") (.lit (.bool false))]]
+          [],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «ScrollATargetIntoView» : Alg :=
+  { id := n%"ScrollATargetIntoView",
+    clause := n%"dom-focus#4",
+    params := [
+      { name := n%"target" },
+      { name := n%"behavior" },
+      { name := n%"block" },
+      { name := n%"inline" }],
+    quantities := true,
+    body := .steps
+      [
+        .set 0x01
+          (.field (.field (.var n%"target") n%"node document") n%"target to scroll into view")
+          (.record n%"target to scroll into view" [n%"target", n%"behavior", n%"block", n%"inline"]
+            [.var n%"target", .var n%"behavior", .var n%"block", .var n%"inline"]),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «HTMLOrSVGOrMathMLElement.blur» : Alg :=
+  { id := n%"HTMLOrSVGOrMathMLElement.blur",
+    clause := n%"dom-blur",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .perform 0x01 (.call n%"UnfocusingSteps" [.var n%"thisObject"]),
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+set_option exponentiation.threshold 16777216 in
+def «AllowFocusSteps» : Alg :=
+  { id := n%"AllowFocusSteps",
+    clause := n%"allow-focus-steps",
+    params := [{ name := n%"target" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is
+            (.call n%"IsAllowedToUse"
+              [.var n%"target", .lit (.string u%"focus-without-user-activation")])
+            (.lit (.bool true))) [.return_ 0x0100 (.lit (.bool true))] [],
+        .if_ 0x02
+          (.is
+            (.call n%"HasTransientActivation"
+              [.field (.field (.var n%"target") n%"Realm") n%"GlobalObject"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.lit (.bool true))] [],
+        .return_ 0x03 (.lit (.bool false))] }
+
+def «IsAllowedToUse» : Alg :=
+  { id := n%"IsAllowedToUse",
+    clause := n%"allowed-to-use",
+    params := [{ name := n%"document" }, { name := n%"feature" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.field (.var n%"document") n%"browsing context") (.lit .null))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02 (.is (.call n%"IsFullyActive" [.var n%"document"]) (.lit (.bool false)))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .if_ 0x03
+          (.is
+            (.call n%"IsFeatureEnabledInDocumentForOrigin"
+              [.var n%"feature", .var n%"document", .field (.var n%"document") n%"origin"])
+            (.lit (.string u%"Enabled"))) [.return_ 0x0300 (.lit (.bool true))] [],
+        .return_ 0x04 (.lit (.bool false))] }
+
+def «HasStickyActivation» : Alg :=
+  { id := n%"HasStickyActivation",
+    clause := n%"sticky-activation",
+    params := [{ name := n%"W" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.compare .ge (.call n%"CurrentHighResolutionTime" [.var n%"W"])
+            (.field (.var n%"W") n%"last activation timestamp"))
+          [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «HasTransientActivation» : Alg :=
+  { id := n%"HasTransientActivation",
+    clause := n%"transient-activation",
+    params := [{ name := n%"W" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .is (.call n%"HasStickyActivation" [.var n%"W"]) (.lit (.bool true)),
+              .compare .lt (.call n%"CurrentHighResolutionTime" [.var n%"W"])
+                (.prim .add
+                  [
+                    .field (.var n%"W") n%"last activation timestamp",
+                    .call n%"TheTransientActivationDuration" []])])
+          [.return_ 0x0100 (.lit (.bool true))] [.return_ 0x0100 (.lit (.bool false))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «TheTransientActivationDuration» : Alg :=
+  { id := n%"TheTransientActivationDuration",
+    clause := n%"transient-activation-duration",
+    quantities := true,
+    body := .steps [.return_ 0x01 (.lit (.number (.rational 5000 1)))] }
+
+def «HasHistoryActionActivation» : Alg :=
+  { id := n%"HasHistoryActionActivation",
+    clause := n%"history-action-activation",
+    params := [{ name := n%"W" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.field (.var n%"W") n%"last history-action activation timestamp")
+            (.field (.var n%"W") n%"last activation timestamp"))
+          [.return_ 0x0100 (.lit (.bool false))] [.return_ 0x0100 (.lit (.bool true))],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «ActivationNotification» : Alg :=
+  { id := n%"ActivationNotification",
+    clause := n%"activation-notification",
     params := [{ name := n%"document" }],
     quantities := true,
     body := .steps
       [
-        .if_ 0x01 (.is (.field (.var n%"document") n%"focused area") (.lit (.enum n%"viewport")))
-          [.return_ 0x0100 (.var n%"document")] [],
-        .return_ 0x02 (.field (.var n%"document") n%"focused area")] }
+        .assert 0x01 (.is (.call n%"IsFullyActive" [.var n%"document"]) (.lit (.bool true))),
+        .let_ 0x02 n%"windows"
+          (.list [.field (.field (.var n%"document") n%"Realm") n%"GlobalObject"]),
+        .forEach 0x03 n%"navigable" (.call n%"AncestorNavigables" [.var n%"document"])
+          [
+            .act 0x0300 .append
+              [.call n%"ActiveWindowOfANavigable" [.var n%"navigable"], .var n%"windows"]],
+        .forEach 0x04 n%"navigable" (.call n%"DescendantNavigables" [.var n%"document"])
+          [
+            .if_ 0x0400
+              (.is
+                (.call n%"SameOrigin"
+                  [
+                    .field (.call n%"ActiveDocument" [.var n%"navigable"]) n%"origin",
+                    .field (.var n%"document") n%"origin"]) (.lit (.bool true)))
+              [
+                .act 0x040000 .append
+                  [.call n%"ActiveWindowOfANavigable" [.var n%"navigable"], .var n%"windows"]] []],
+        .forEach 0x05 n%"window" (.var n%"windows")
+          [
+            .set 0x0501 (.field (.var n%"window") n%"last activation timestamp")
+              (.call n%"CurrentHighResolutionTime" [.var n%"window"]),
+            .perform 0x0502
+              (.call n%"NotifyTheCloseWatcherManagerAboutUserActivation" [.var n%"window"])],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «ConsumeUserActivation» : Alg :=
+  { id := n%"ConsumeUserActivation",
+    clause := n%"consume-user-activation",
+    params := [{ name := n%"W" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"NavigableOfAWindow" [.var n%"W"]) (.lit .null))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .let_ 0x02 n%"top"
+          (.call n%"TopLevelTraversableOfANavigable" [.call n%"NavigableOfAWindow" [.var n%"W"]]),
+        .let_ 0x03 n%"navigables"
+          (.call n%"InclusiveDescendantNavigables" [.call n%"ActiveDocument" [.var n%"top"]]),
+        .let_ 0x04 n%"windows" (.call n%"TheActiveWindowsOf" [.var n%"navigables"]),
+        .forEach 0x05 n%"window" (.var n%"windows")
+          [
+            .if_ 0x0500
+              (.not
+                (.is (.field (.var n%"window") n%"last activation timestamp")
+                  (.lit (.number (.infinity false)))))
+              [
+                .set 0x050000 (.field (.var n%"window") n%"last activation timestamp")
+                  (.lit (.number (.infinity true)))] []],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «ConsumeHistoryActionUserActivation» : Alg :=
+  { id := n%"ConsumeHistoryActionUserActivation",
+    clause := n%"consume-history-action-user-activation",
+    params := [{ name := n%"W" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"NavigableOfAWindow" [.var n%"W"]) (.lit .null))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .let_ 0x02 n%"top"
+          (.call n%"TopLevelTraversableOfANavigable" [.call n%"NavigableOfAWindow" [.var n%"W"]]),
+        .let_ 0x03 n%"navigables"
+          (.call n%"InclusiveDescendantNavigables" [.call n%"ActiveDocument" [.var n%"top"]]),
+        .let_ 0x04 n%"windows" (.call n%"TheActiveWindowsOf" [.var n%"navigables"]),
+        .forEach 0x05 n%"window" (.var n%"windows")
+          [
+            .set 0x0500 (.field (.var n%"window") n%"last history-action activation timestamp")
+              (.field (.var n%"window") n%"last activation timestamp")],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «TheActiveWindowsOf» : Alg :=
+  { id := n%"TheActiveWindowsOf",
+    clause := n%"consume-user-activation#4",
+    params := [{ name := n%"navigables" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"windows" (.list []),
+        .forEach 0x02 n%"navigable" (.var n%"navigables")
+          [
+            .act 0x0200 .append
+              [.call n%"ActiveWindowOfANavigable" [.var n%"navigable"], .var n%"windows"]],
+        .return_ 0x03 (.var n%"windows")] }
+
+def «ActiveWindowOfANavigable» : Alg :=
+  { id := n%"ActiveWindowOfANavigable",
+    clause := n%"nav-window",
+    params := [{ name := n%"navigable" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.field (.field (.call n%"ActiveDocument" [.var n%"navigable"]) n%"Realm")
+            n%"GlobalObject")] }
+
+def «AncestorNavigables» : Alg :=
+  { id := n%"AncestorNavigables",
+    clause := n%"ancestor-navigables",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"navigable" (.field (.call n%"NodeNavigable" [.var n%"document"]) n%"parent"),
+        .let_ 0x02 n%"ancestors" (.list []),
+        .while_ 0x03 (.not (.is (.var n%"navigable") (.lit .null)))
+          [
+            .act 0x0301 .prepend [.var n%"navigable", .var n%"ancestors"],
+            .set 0x0302 (.var n%"navigable") (.field (.var n%"navigable") n%"parent")],
+        .return_ 0x04 (.var n%"ancestors")] }
+
+def «InclusiveAncestorNavigables» : Alg :=
+  { id := n%"InclusiveAncestorNavigables",
+    clause := n%"inclusive-ancestor-navigables",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"navigables" (.call n%"AncestorNavigables" [.var n%"document"]),
+        .act 0x02 .append [.call n%"NodeNavigable" [.var n%"document"], .var n%"navigables"],
+        .return_ 0x03 (.var n%"navigables")] }
+
+def «DescendantNavigables» : Alg :=
+  { id := n%"DescendantNavigables",
+    clause := n%"descendant-navigables",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"navigables" (.list []),
+        .let_ 0x02 n%"navigableContainers" (.list []),
+        .forEach 0x02 n%"node" (.call n%"ShadowIncludingDescendants" [.var n%"document"])
+          [
+            .if_ 0x02 (.is (.call n%"IsANavigableContainer" [.var n%"node"]) (.lit (.bool true)))
+              [.act 0x02 .append [.var n%"node", .var n%"navigableContainers"]] []],
+        .forEach 0x03 n%"navigableContainer" (.var n%"navigableContainers")
+          [
+            .if_ 0x0301
+              (.is (.field (.var n%"navigableContainer") n%"content navigable") (.lit .null))
+              [.continue_ 0x030100] [],
+            .act 0x0302 .appendAll
+              [
+                .call n%"InclusiveDescendantNavigables"
+                  [
+                    .call n%"ActiveDocument"
+                      [.field (.var n%"navigableContainer") n%"content navigable"]],
+                .var n%"navigables"]],
+        .return_ 0x04 (.var n%"navigables")] }
+
+def «InclusiveDescendantNavigables» : Alg :=
+  { id := n%"InclusiveDescendantNavigables",
+    clause := n%"inclusive-descendant-navigables",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"navigables" (.list [.call n%"NodeNavigable" [.var n%"document"]]),
+        .act 0x02 .appendAll
+          [.call n%"DescendantNavigables" [.var n%"document"], .var n%"navigables"],
+        .return_ 0x03 (.var n%"navigables")] }
+
+def «TheAssociatedUserActivationOf» : Alg :=
+  { id := n%"TheAssociatedUserActivationOf",
+    clause := n%"associated-useractivation",
+    params := [{ name := n%"window" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.field (.var n%"window") n%"associated UserActivation") (.lit .null))
+          [
+            .set 0x0100 (.field (.var n%"window") n%"associated UserActivation")
+              (.mustBeNormal
+                (.call n%"CreateAPlatformObject"
+                  [
+                    .call n%"TheInterface" [.lit (.string u%"UserActivation")],
+                    .field (.var n%"window") n%"Realm",
+                    .lit .undefined]))] [],
+        .return_ 0x02 (.field (.var n%"window") n%"associated UserActivation")] }
+
+def «get Navigator.userActivation» : Alg :=
+  { id := n%"get Navigator.userActivation",
+    clause := n%"dom-navigator-useractivation",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"TheAssociatedUserActivationOf"
+            [.field (.field (.var n%"thisObject") n%"Realm") n%"GlobalObject"])] }
+
+def «get UserActivation.hasBeenActive» : Alg :=
+  { id := n%"get UserActivation.hasBeenActive",
+    clause := n%"dom-useractivation-hasbeenactive",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"HasStickyActivation"
+            [.field (.field (.var n%"thisObject") n%"Realm") n%"GlobalObject"])] }
+
+def «get UserActivation.isActive» : Alg :=
+  { id := n%"get UserActivation.isActive",
+    clause := n%"dom-useractivation-isactive",
+    params := [{ name := n%"thisObject" }],
+    returns := .either [.completion .normal .any, .completion .throw_ .any],
+    completion := true,
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"HasTransientActivation"
+            [.field (.field (.var n%"thisObject") n%"Realm") n%"GlobalObject"])] }
+
+def «IsAnActivationTriggeringInputEvent» : Alg :=
+  { id := n%"IsAnActivationTriggeringInputEvent",
+    clause := n%"activation-triggering-input-event",
+    params := [{ name := n%"event" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.field (.var n%"event") n%"isTrusted") (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02 (.is (.field (.var n%"event") n%"type") (.lit (.string u%"keydown")))
+          [
+            .if_ 0x0200
+              (.or
+                [
+                  .is (.field (.var n%"event") n%"key") (.lit (.string u%"Escape")),
+                  .is (.field (.var n%"event") n%"is a shortcut of the user agent")
+                    (.lit (.bool true))]) [.return_ 0x020000 (.lit (.bool false))]
+              [.return_ 0x020000 (.lit (.bool true))]] [],
+        .if_ 0x03 (.is (.field (.var n%"event") n%"type") (.lit (.string u%"pointerdown")))
+          [
+            .if_ 0x0300 (.is (.field (.var n%"event") n%"pointerType") (.lit (.string u%"mouse")))
+              [.return_ 0x030000 (.lit (.bool true))] [.return_ 0x030000 (.lit (.bool false))]] [],
+        .if_ 0x04 (.is (.field (.var n%"event") n%"type") (.lit (.string u%"pointerup")))
+          [
+            .if_ 0x0400 (.is (.field (.var n%"event") n%"pointerType") (.lit (.string u%"mouse")))
+              [.return_ 0x040000 (.lit (.bool false))] [.return_ 0x040000 (.lit (.bool true))]] [],
+        .if_ 0x05
+          (.isOneOf (.field (.var n%"event") n%"type")
+            [.lit (.string u%"mousedown"), .lit (.string u%"touchend")])
+          [.return_ 0x0500 (.lit (.bool true))] [.return_ 0x0500 (.lit (.bool false))],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «ConsumeUserActivationForWebDriver» : Alg :=
+  { id := n%"ConsumeUserActivationForWebDriver",
+    clause := n%"user-activation-user-agent-automation:remote-end-steps",
+    params := [{ name := n%"currentBrowsingContext" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"window"
+          (.field
+            (.field (.call n%"ActiveDocumentOfABrowsingContext" [.var n%"currentBrowsingContext"])
+              n%"Realm") n%"GlobalObject"),
+        .let_ 0x02 n%"consume" (.call n%"HasTransientActivation" [.var n%"window"]),
+        .if_ 0x03 (.is (.var n%"consume") (.lit (.bool true)))
+          [.perform 0x0300 (.call n%"ConsumeUserActivation" [.var n%"window"])] [],
+        .return_ 0x04 (.var n%"consume")] }
+
+def «HasUserAttention» : Alg :=
+  { id := n%"HasUserAttention",
+    clause := n%"user-attention",
+    params := [{ name := n%"traversable" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.not
+            (.is (.field (.var n%"traversable") n%"system visibility state")
+              (.lit (.string u%"visible")))) [.return_ 0x0100 (.lit (.bool false))] [],
+        .if_ 0x02
+          (.or
+            [
+              .is (.field (.var n%"traversable") n%"system focus") (.lit (.bool true)),
+              .is (.field (.var n%"traversable") n%"widgets with keyboard input")
+                (.lit (.bool true))]) [.return_ 0x0200 (.lit (.bool true))]
+          [.return_ 0x0200 (.lit (.bool false))],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «IsAFullyActiveDescendantWithUserAttention» : Alg :=
+  { id := n%"IsAFullyActiveDescendantWithUserAttention",
+    clause := n%"fully-active-descendant-of-a-top-level-traversable-with-user-attention",
+    params := [{ name := n%"d" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsFullyActive" [.var n%"d"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .return_ 0x02
+          (.call n%"HasUserAttention"
+            [.call n%"TopLevelTraversableOfANavigable" [.call n%"NodeNavigable" [.var n%"d"]]])] }
+
+def «RouteAKeyEvent» : Alg :=
+  { id := n%"RouteAKeyEvent",
+    clause := n%"focus-processing-model:top-level-traversable",
+    params := [{ name := n%"traversable" }, { name := n%"event" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"targetArea" (.call n%"CurrentlyFocusedArea" [.var n%"traversable"]),
+        .assert 0x02 (.not (.is (.var n%"targetArea") (.lit .null))),
+        .let_ 0x03 n%"targetNode" (.call n%"TheDOMAnchorOf" [.var n%"targetArea"]),
+        .if_ 0x04
+          (.and
+            [
+              .isA (.var n%"targetNode") (.withSlot n%"Document"),
+              .not (.is (.call n%"TheBodyElement" [.var n%"targetNode"]) (.lit .null))])
+          [.set 0x0400 (.var n%"targetNode") (.call n%"TheBodyElement" [.var n%"targetNode"])]
+          [
+            .if_ 0x04
+              (.and
+                [
+                  .isA (.var n%"targetNode") (.withSlot n%"Document"),
+                  .not (.is (.call n%"DocumentElement" [.var n%"targetNode"]) (.lit .null))])
+              [.set 0x0400 (.var n%"targetNode") (.call n%"DocumentElement" [.var n%"targetNode"])]
+              []],
+        .if_ 0x05 (.is (.call n%"IsInert" [.var n%"targetNode"]) (.lit (.bool false)))
+          [
+            .let_ 0x0501 n%"canHandle" (.call n%"Dispatch" [.var n%"event", .var n%"targetNode"]),
+            .if_ 0x0502 (.is (.var n%"canHandle") (.lit (.bool true)))
+              [
+                .perform 0x050200
+                  (.call n%"HandleTheKeyEvent" [.var n%"targetArea", .var n%"event"])] []] [],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «HandleTheKeyEvent» : Alg :=
+  { id := n%"HandleTheKeyEvent",
+    clause := n%"focus-processing-model:top-level-traversable#5.2",
+    params := [{ name := n%"targetArea" }, { name := n%"event" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"element" (.call n%"TheElementOf" [.var n%"targetArea"]),
+        .if_ 0x02 (.not (.isA (.var n%"element") (.withSlot n%"HTMLElement")))
+          [.return_ 0x0200 (.lit (.enum n%"unused"))] [],
+        .if_ 0x03
+          (.and
+            [
+              .is (.field (.var n%"event") n%"type") (.lit (.string u%"keydown")),
+              .is (.field (.var n%"event") n%"key") (.lit (.string u%"Enter")),
+              .is (.call n%"IsActivatedByEnter" [.var n%"element"]) (.lit (.bool true))])
+          [
+            .perform 0x0300
+              (.call n%"FireASyntheticPointerEvent"
+                [.lit (.string u%"click"), .var n%"element", .lit (.bool false)])]
+          [
+            .if_ 0x04
+              (.and
+                [
+                  .is (.field (.var n%"event") n%"type") (.lit (.string u%"keyup")),
+                  .is (.field (.var n%"event") n%"key") (.lit (.string u%" ")),
+                  .is (.call n%"IsActivatedByTheSpaceKey" [.var n%"element"]) (.lit (.bool true))])
+              [
+                .perform 0x0400
+                  (.call n%"FireASyntheticPointerEvent"
+                    [.lit (.string u%"click"), .var n%"element", .lit (.bool false)])] []],
+        .return_ 0x05 (.lit (.enum n%"unused"))] }
+
+def «IsActivatedByEnter» : Alg :=
+  { id := n%"IsActivatedByEnter",
+    clause := n%"activation",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is
+            (.call n%"IsAnHTMLElementNamedOneOf"
+              [.var n%"element", .list [.lit (.string u%"button"), .lit (.string u%"summary")]])
+            (.lit (.bool true))) [.return_ 0x0100 (.lit (.bool true))] [],
+        .if_ 0x02
+          (.is
+            (.call n%"IsAnHTMLElementNamedOneOf"
+              [.var n%"element", .list [.lit (.string u%"a"), .lit (.string u%"area")]])
+            (.lit (.bool true)))
+          [
+            .return_ 0x0200
+              (.call n%"HasContentAttribute" [.var n%"element", .lit (.string u%"href")])] [],
+        .if_ 0x03
+          (.and
+            [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"input")])
+                (.lit (.bool true)),
+              .isOneOf (.call n%"TheStateOfAnInput" [.var n%"element"])
+                [
+                  .lit (.string u%"submit"),
+                  .lit (.string u%"image"),
+                  .lit (.string u%"reset"),
+                  .lit (.string u%"button"),
+                  .lit (.string u%"file"),
+                  .lit (.string u%"color")]]) [.return_ 0x0300 (.lit (.bool true))] [],
+        .return_ 0x04 (.lit (.bool false))] }
+
+def «IsActivatedByTheSpaceKey» : Alg :=
+  { id := n%"IsActivatedByTheSpaceKey",
+    clause := n%"activation",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is
+            (.call n%"IsAnHTMLElementNamedOneOf"
+              [.var n%"element", .list [.lit (.string u%"button"), .lit (.string u%"summary")]])
+            (.lit (.bool true))) [.return_ 0x0100 (.lit (.bool true))] [],
+        .if_ 0x02
+          (.and
+            [
+              .is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"input")])
+                (.lit (.bool true)),
+              .isOneOf (.call n%"TheStateOfAnInput" [.var n%"element"])
+                [
+                  .lit (.string u%"submit"),
+                  .lit (.string u%"image"),
+                  .lit (.string u%"reset"),
+                  .lit (.string u%"button"),
+                  .lit (.string u%"file"),
+                  .lit (.string u%"color"),
+                  .lit (.string u%"checkbox"),
+                  .lit (.string u%"radio")]]) [.return_ 0x0200 (.lit (.bool true))] [],
+        .return_ 0x03 (.lit (.bool false))] }
+
+def «NearestAncestorAutofocusScopingRootElement» : Alg :=
+  { id := n%"NearestAncestorAutofocusScopingRootElement",
+    clause := n%"nearest-ancestor-autofocus-scoping-root-element",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"IsAnHTMLElementNamed" [.var n%"element", .lit (.string u%"dialog")])
+            (.lit (.bool true))) [.return_ 0x0100 (.var n%"element")] [],
+        .if_ 0x02 (.is (.call n%"IsInNoPopoverState" [.var n%"element"]) (.lit (.bool false)))
+          [.return_ 0x0200 (.var n%"element")] [],
+        .let_ 0x03 n%"ancestor" (.var n%"element"),
+        .while_ 0x04 (.not (.is (.call n%"ParentElement" [.var n%"ancestor"]) (.lit .null)))
+          [
+            .set 0x0401 (.var n%"ancestor") (.call n%"ParentElement" [.var n%"ancestor"]),
+            .if_ 0x0402
+              (.is (.call n%"IsAnHTMLElementNamed" [.var n%"ancestor", .lit (.string u%"dialog")])
+                (.lit (.bool true))) [.return_ 0x040200 (.var n%"ancestor")] [],
+            .if_ 0x0403
+              (.is (.call n%"IsInNoPopoverState" [.var n%"ancestor"]) (.lit (.bool false)))
+              [.return_ 0x040300 (.var n%"ancestor")] []],
+        .return_ 0x05 (.var n%"ancestor")] }
+
+def «the first autofocus candidates of Document» : Alg :=
+  { id := n%"the first autofocus candidates of Document",
+    clause := n%"autofocus-candidates",
+    quantities := true,
+    body := .steps [.return_ 0x01 (.list [])] }
+
+def «WhenAnElementWithAutofocusIsInserted» : Alg :=
+  { id := n%"WhenAnElementWithAutofocusIsInserted",
+    clause := n%"the-autofocus-attribute:attr-fe-autofocus-5",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.call n%"HasTheUserBegunToType" [.field (.var n%"element") n%"node document"])
+            (.lit (.bool true))) [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .let_ 0x02 n%"target" (.field (.var n%"element") n%"node document"),
+        .if_ 0x03 (.is (.call n%"IsFullyActive" [.var n%"target"]) (.lit (.bool false)))
+          [.return_ 0x0300 (.lit (.enum n%"unused"))] [],
+        .if_ 0x04
+          (.is
+            (.call n%"IsAnItemOf"
+              [
+                .lit (.enum n%"sandboxed automatic features browsing context flag"),
+                .field (.var n%"target") n%"active sandboxing flag set"]) (.lit (.bool true)))
+          [.return_ 0x0400 (.lit (.enum n%"unused"))] [],
+        .if_ 0x05 (.is (.call n%"AllowFocusSteps" [.var n%"target"]) (.lit (.bool false)))
+          [.return_ 0x0500 (.lit (.enum n%"unused"))] [],
+        .let_ 0x06 n%"topDocument"
+          (.call n%"ActiveDocument"
+            [.call n%"TopLevelTraversableOfANavigable" [.call n%"NodeNavigable" [.var n%"target"]]]),
+        .if_ 0x07
+          (.is (.field (.var n%"topDocument") n%"autofocus processed flag") (.lit (.bool false)))
+          [
+            .perform 0x0700
+              (.call n%"RemoveItem"
+                [.var n%"element", .field (.var n%"topDocument") n%"autofocus candidates"]),
+            .act 0x0700 .append
+              [.var n%"element", .field (.var n%"topDocument") n%"autofocus candidates"]] [],
+        .return_ 0x08 (.lit (.enum n%"unused"))] }
+
+def «HasTheUserBegunToType» : Alg :=
+  { id := n%"HasTheUserBegunToType",
+    clause := n%"the-autofocus-attribute:attr-fe-autofocus-5#1",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.exists_ n%"one" (.call n%"Descendants" [.var n%"document"])
+            (.and
+              [
+                .isA (.var n%"one") (.withSlot n%"HTMLInputElement"),
+                .not
+                  (.is (.field (.var n%"one") n%"value that the user has not committed")
+                    (.lit .null))])) [.return_ 0x0100 (.lit (.bool true))] [],
+        .return_ 0x02 (.lit (.bool false))] }
+
+def «insertion steps of html, autofocus» : Alg :=
+  { id := n%"insertion steps of html, autofocus",
+    clause := n%"the-autofocus-attribute:attr-fe-autofocus-5",
+    params := [{ name := n%"insertedNode" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.and
+            [
+              .isA (.var n%"insertedNode") (.withSlot n%"Element"),
+              .is
+                (.call n%"HasContentAttribute" [.var n%"insertedNode", .lit (.string u%"autofocus")])
+                (.lit (.bool true)),
+              .isA (.call n%"Root" [.var n%"insertedNode"]) (.withSlot n%"Document")])
+          [.perform 0x0100 (.call n%"WhenAnElementWithAutofocusIsInserted" [.var n%"insertedNode"])]
+          [],
+        .return_ 0x02 (.lit (.enum n%"unused"))] }
+
+def «FlushAutofocusCandidates» : Alg :=
+  { id := n%"FlushAutofocusCandidates",
+    clause := n%"flush-autofocus-candidates",
+    params := [{ name := n%"topDocument" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01
+          (.is (.field (.var n%"topDocument") n%"autofocus processed flag") (.lit (.bool true)))
+          [.return_ 0x0100 (.lit (.enum n%"unused"))] [],
+        .let_ 0x02 n%"candidates" (.field (.var n%"topDocument") n%"autofocus candidates"),
+        .if_ 0x03 (.is (.call n%"HasNoItems" [.var n%"candidates"]) (.lit (.bool true)))
+          [.return_ 0x0300 (.lit (.enum n%"unused"))] [],
+        .if_ 0x04
+          (.or
+            [
+              .not (.is (.call n%"TheFocusedAreaOf" [.var n%"topDocument"]) (.var n%"topDocument")),
+              .not (.is (.field (.var n%"topDocument") n%"target element") (.lit .null))])
+          [
+            .set 0x0401 (.var n%"candidates") (.call n%"Emptied" [.var n%"candidates"]),
+            .set 0x0402 (.field (.var n%"topDocument") n%"autofocus processed flag")
+              (.lit (.bool true)),
+            .return_ 0x0403 (.lit (.enum n%"unused"))] [],
+        .while_ 0x05 (.not (.is (.call n%"HasNoItems" [.var n%"candidates"]) (.lit (.bool true))))
+          [
+            .let_ 0x0501 n%"element" (.call n%"ItemAt" [.var n%"candidates", .lit (.math 0 1)]),
+            .let_ 0x0502 n%"doc" (.field (.var n%"element") n%"node document"),
+            .if_ 0x0503 (.is (.call n%"IsFullyActive" [.var n%"doc"]) (.lit (.bool false)))
+              [.act 0x050300 .removeFirst [.var n%"candidates"], .continue_ 0x050300] [],
+            .if_ 0x0504
+              (.not
+                (.is
+                  (.call n%"TopLevelTraversableOfANavigable"
+                    [.call n%"NodeNavigable" [.var n%"doc"]])
+                  (.call n%"NodeNavigable" [.var n%"topDocument"])))
+              [.act 0x050400 .removeFirst [.var n%"candidates"], .continue_ 0x050400] [],
+            .if_ 0x0505
+              (.not
+                (.is
+                  (.call n%"HasNoItems" [.field (.var n%"doc") n%"script-blocking style sheet set"])
+                  (.lit (.bool true)))) [.return_ 0x050500 (.lit (.enum n%"unused"))] [],
+            .act 0x0506 .removeFirst [.var n%"candidates"],
+            .let_ 0x0507 n%"inclusiveAncestorDocuments"
+              (.call n%"TheInclusiveAncestorDocuments" [.var n%"doc"]),
+            .if_ 0x0508
+              (.exists_ n%"ancestor" (.var n%"inclusiveAncestorDocuments")
+                (.not (.is (.field (.var n%"ancestor") n%"target element") (.lit .null))))
+              [.continue_ 0x050800] [],
+            .let_ 0x0509 n%"target" (.var n%"element"),
+            .if_ 0x050A (.is (.call n%"IsAFocusableArea" [.var n%"target"]) (.lit (.bool false)))
+              [.set 0x050A00 (.var n%"target") (.call n%"GetTheFocusableArea" [.var n%"target"])] [],
+            .if_ 0x050B (.not (.is (.var n%"target") (.lit .null)))
+              [
+                .set 0x050B01 (.var n%"candidates") (.call n%"Emptied" [.var n%"candidates"]),
+                .set 0x050B02 (.field (.var n%"topDocument") n%"autofocus processed flag")
+                  (.lit (.bool true)),
+                .perform 0x050B03 (.call n%"FocusingSteps" [.var n%"target"])] []],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «TheInclusiveAncestorDocuments» : Alg :=
+  { id := n%"TheInclusiveAncestorDocuments",
+    clause := n%"flush-autofocus-candidates#5.7",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"documents" (.list []),
+        .forEach 0x02 n%"navigable" (.call n%"InclusiveAncestorNavigables" [.var n%"document"])
+          [.act 0x0200 .append [.call n%"ActiveDocument" [.var n%"navigable"], .var n%"documents"]],
+        .return_ 0x03 (.var n%"documents")] }
+
+def «IsAFocusNavigationScopeOwner» : Alg :=
+  { id := n%"IsAFocusNavigationScopeOwner",
+    clause := n%"focus-navigation-scope-owner",
+    params := [{ name := n%"node" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"node") (.withSlot n%"Document"))
+          [.return_ 0x0100 (.lit (.bool true))] [],
+        .if_ 0x02 (.not (.isA (.var n%"node") (.withSlot n%"Element")))
+          [.return_ 0x0200 (.lit (.bool false))] [],
+        .if_ 0x03
+          (.or
+            [
+              .is (.call n%"IsShadowHost" [.var n%"node"]) (.lit (.bool true)),
+              .is (.call n%"IsSlot" [.var n%"node"]) (.lit (.bool true))])
+          [.return_ 0x0300 (.lit (.bool true))] [],
+        .return_ 0x04 (.call n%"IsThePopoverTriggerOfOneThatIsShown" [.var n%"node"])] }
+
+def «IsThePopoverTriggerOfOneThatIsShown» : Alg :=
+  { id := n%"IsThePopoverTriggerOfOneThatIsShown",
+    clause := n%"focus-navigation-scope-owner",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .forEach 0x01 n%"other" (.field (.field (.var n%"element") n%"node document") n%"top layer")
+          [
+            .if_ 0x0101
+              (.and
+                [
+                  .isA (.var n%"other") (.withSlot n%"HTMLElement"),
+                  .is (.field (.var n%"other") n%"popover visibility state")
+                    (.lit (.enum n%"showing")),
+                  .is (.field (.var n%"other") n%"popover trigger") (.var n%"element")])
+              [.return_ 0x010100 (.lit (.bool true))] []],
+        .return_ 0x02 (.lit (.bool false))] }
+
+def «AssociatedFocusNavigationOwner» : Alg :=
+  { id := n%"AssociatedFocusNavigationOwner",
+    clause := n%"associated-focus-navigation-owner",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.field (.var n%"element") n%"parent") (.lit .null))
+          [.return_ 0x0100 (.lit .null)] [],
+        .if_ 0x02
+          (.is (.call n%"IsShadowHost" [.field (.var n%"element") n%"parent"]) (.lit (.bool true)))
+          [.return_ 0x0200 (.field (.var n%"element") n%"assigned slot")] [],
+        .if_ 0x03 (.isA (.field (.var n%"element") n%"parent") (.withSlot n%"ShadowRoot"))
+          [.return_ 0x0300 (.field (.field (.var n%"element") n%"parent") n%"host")] [],
+        .if_ 0x04
+          (.is (.field (.var n%"element") n%"parent")
+            (.call n%"DocumentElement" [.field (.var n%"element") n%"node document"]))
+          [.return_ 0x0400 (.field (.field (.var n%"element") n%"parent") n%"node document")] [],
+        .if_ 0x05
+          (.and
+            [
+              .isA (.var n%"element") (.withSlot n%"HTMLElement"),
+              .is (.field (.var n%"element") n%"popover visibility state")
+                (.lit (.enum n%"showing")),
+              .not (.is (.field (.var n%"element") n%"popover trigger") (.lit .null))])
+          [.return_ 0x0500 (.field (.var n%"element") n%"popover trigger")] [],
+        .return_ 0x06
+          (.call n%"AssociatedFocusNavigationOwner" [.field (.var n%"element") n%"parent"])] }
+
+def «TheFocusNavigationScopeOf» : Alg :=
+  { id := n%"TheFocusNavigationScopeOf",
+    clause := n%"focus-navigation-scope",
+    params := [{ name := n%"owner" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.mustBeNormal
+            (.apply
+              (.closure true [] [n%"owner"]
+                [
+                  .let_ 0x00 n%"the node there are" (.list []),
+                  .forEach 0x00 n%"node"
+                    (.call n%"ShadowIncludingDescendants"
+                      [.field (.var n%"owner") n%"node document"])
+                    [
+                      .if_ 0x00
+                        (.and
+                          [
+                            .isA (.var n%"node") (.withSlot n%"Element"),
+                            .is (.call n%"AssociatedFocusNavigationOwner" [.var n%"node"])
+                              (.var n%"owner")])
+                        [.act 0x00 .append [.var n%"node", .var n%"the node there are"]] []],
+                  .return_ 0x00 (.var n%"the node there are")]) []))] }
+
+def «TheTabindexOrderedScopeOf» : Alg :=
+  { id := n%"TheTabindexOrderedScopeOf",
+    clause := n%"tabindex-ordered-focus-navigation-scope",
+    params := [{ name := n%"owner" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"positive" (.list []),
+        .let_ 0x02 n%"others" (.list []),
+        .forEach 0x03 n%"element" (.call n%"TheFocusNavigationScopeOf" [.var n%"owner"])
+          [
+            .let_ 0x0301 n%"value" (.call n%"TabindexValue" [.var n%"element"]),
+            .if_ 0x0302
+              (.and
+                [
+                  .not (.is (.var n%"value") (.lit .null)),
+                  .compare .lt (.var n%"value") (.lit (.math 0 1))]) [.continue_ 0x030200] [],
+            .forEach 0x0303 n%"area" (.call n%"TheAreasInTheOrderAt" [.var n%"element"])
+              [
+                .if_ 0x030301
+                  (.or
+                    [
+                      .is (.var n%"value") (.lit .null),
+                      .compare .eq (.var n%"value") (.lit (.math 0 1))])
+                  [.act 0x03030100 .append [.var n%"area", .var n%"others"]]
+                  [
+                    .set 0x03030100 (.var n%"positive")
+                      (.call n%"WithAnAreaInItsPlace"
+                        [.var n%"positive", .var n%"area", .var n%"value"])]]],
+        .return_ 0x04 (.prim .listConcat [.var n%"positive", .var n%"others"])] }
+
+def «WithAnAreaInItsPlace» : Alg :=
+  { id := n%"WithAnAreaInItsPlace",
+    clause := n%"the-tabindex-attribute",
+    params := [{ name := n%"areas" }, { name := n%"area" }, { name := n%"value" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"before" (.list []),
+        .forEach 0x01 n%"one" (.var n%"areas")
+          [
+            .if_ 0x01
+              (.compare .le (.call n%"TabindexValue" [.call n%"TheDOMAnchorOf" [.var n%"one"]])
+                (.var n%"value")) [.act 0x01 .append [.var n%"one", .var n%"before"]] []],
+        .let_ 0x02 n%"after" (.list []),
+        .forEach 0x02 n%"one" (.var n%"areas")
+          [
+            .if_ 0x02
+              (.compare .gt (.call n%"TabindexValue" [.call n%"TheDOMAnchorOf" [.var n%"one"]])
+                (.var n%"value")) [.act 0x02 .append [.var n%"one", .var n%"after"]] []],
+        .return_ 0x03 (.prim .listConcat [.var n%"before", .list [.var n%"area"], .var n%"after"])] }
+
+def «TheElementOf» : Alg :=
+  { id := n%"TheElementOf",
+    clause := n%"dom-anchor",
+    params := [{ name := n%"area" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"area") (.record n%"area shape"))
+          [.return_ 0x0100 (.field (.var n%"area") n%"area element")] [],
+        .return_ 0x02 (.var n%"area")] }
+
+def «TheAreasInTheOrderAt» : Alg :=
+  { id := n%"TheAreasInTheOrderAt",
+    clause := n%"tabindex-ordered-focus-navigation-scope",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"areas" (.list []),
+        .if_ 0x02
+          (.or
+            [
+              .is (.call n%"IsAFocusableArea" [.var n%"element"]) (.lit (.bool true)),
+              .is (.call n%"IsAFocusNavigationScopeOwner" [.var n%"element"]) (.lit (.bool true))])
+          [.act 0x0200 .append [.var n%"element", .var n%"areas"]] [],
+        .if_ 0x03 (.is (.call n%"TheAreasOnAnImage" [.var n%"element"]) (.lit .null))
+          [.return_ 0x0300 (.var n%"areas")] [],
+        .forEach 0x04 n%"area" (.call n%"TheAreasOnAnImage" [.var n%"element"])
+          [
+            .let_ 0x0401 n%"shape"
+              (.call n%"TheShapeWithTheFocusOr"
+                [
+                  .record n%"area shape" [n%"area element", n%"DOM anchor"]
+                    [.var n%"area", .var n%"element"]]),
+            .if_ 0x0402 (.is (.call n%"IsAFocusableArea" [.var n%"shape"]) (.lit (.bool true)))
+              [.act 0x040200 .append [.var n%"shape", .var n%"areas"]] []],
+        .return_ 0x05 (.var n%"areas")] }
+
+def «TheShapeWithTheFocusOr» : Alg :=
+  { id := n%"TheShapeWithTheFocusOr",
+    clause := n%"tabindex-ordered-focus-navigation-scope",
+    params := [{ name := n%"shape" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"focused"
+          (.field (.field (.field (.var n%"shape") n%"DOM anchor") n%"node document")
+            n%"focused area"),
+        .if_ 0x02
+          (.and
+            [
+              .is
+                (.call n%"IsAShapeOf" [.var n%"focused", .field (.var n%"shape") n%"area element"])
+                (.lit (.bool true)),
+              .is (.field (.var n%"focused") n%"DOM anchor")
+                (.field (.var n%"shape") n%"DOM anchor")]) [.return_ 0x0200 (.var n%"focused")] [],
+        .return_ 0x03 (.var n%"shape")] }
+
+def «DetermineTheContentsOfTheFlattenedScope» : Alg :=
+  { id := n%"DetermineTheContentsOfTheFlattenedScope",
+    clause := n%"flattened-tabindex-ordered-focus-navigation-scope",
+    params := [{ name := n%"owner" }, { name := n%"contents" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"result" (.var n%"contents"),
+        .act 0x01 .appendAll [.call n%"TheTabindexOrderedScopeOf" [.var n%"owner"], .var n%"result"],
+        .forEach 0x02 n%"item" (.prim .listConcat [.var n%"result", .list []])
+          [
+            .if_ 0x0201
+              (.is (.call n%"IsAFocusNavigationScopeOwner" [.var n%"item"]) (.lit (.bool false)))
+              [.continue_ 0x020100] [],
+            .if_ 0x0202 (.is (.call n%"IsAFocusableArea" [.var n%"item"]) (.lit (.bool false)))
+              [
+                .perform 0x020200
+                  (.call n%"PutItsScopeIn" [.var n%"item", .var n%"result", .lit (.math 0 1)])]
+              [
+                .perform 0x020300
+                  (.call n%"PutItsScopeIn" [.var n%"item", .var n%"result", .lit (.math 1 1)])]],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «TheFlattenedScopeOf» : Alg :=
+  { id := n%"TheFlattenedScopeOf",
+    clause := n%"flattened-tabindex-ordered-focus-navigation-scope",
+    params := [{ name := n%"owner" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"contents" (.list []),
+        .perform 0x02
+          (.call n%"DetermineTheContentsOfTheFlattenedScope" [.var n%"owner", .var n%"contents"]),
+        .return_ 0x03 (.var n%"contents")] }
+
+def «PutItsScopeIn» : Alg :=
+  { id := n%"PutItsScopeIn",
+    clause := n%"flattened-tabindex-ordered-focus-navigation-scope#2.2",
+    params := [{ name := n%"item" }, { name := n%"result" }, { name := n%"kept" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"at" (.call n%"TheIndexOf" [.var n%"item", .var n%"result"]),
+        .if_ 0x02 (.compare .eq (.var n%"kept") (.lit (.math 0 1)))
+          [.perform 0x0200 (.call n%"RemoveItem" [.var n%"item", .var n%"result"])] [],
+        .forEach 0x03 n%"other" (.prim .reverse [.call n%"TheFlattenedScopeOf" [.var n%"item"]])
+          [
+            .act 0x0300 .insertAt
+              [.var n%"other", .var n%"result", .prim .add [.var n%"at", .var n%"kept"]]],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «TheIndexOf» : Alg :=
+  { id := n%"TheIndexOf",
+    clause := n%"flattened-tabindex-ordered-focus-navigation-scope#2.2",
+    params := [{ name := n%"item" }, { name := n%"list" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"index" (.lit (.math 0 1)),
+        .while_ 0x02 (.not (.is (.call n%"ItemAt" [.var n%"list", .var n%"index"]) (.var n%"item")))
+          [.set 0x0200 (.var n%"index") (.prim .add [.var n%"index", .lit (.math 1 1)])],
+        .return_ 0x03 (.var n%"index")] }
+
+def «TheSequentialFocusNavigationOrderOf» : Alg :=
+  { id := n%"TheSequentialFocusNavigationOrderOf",
+    clause := n%"sequential-focus-navigation-order",
+    params := [{ name := n%"document" }],
+    quantities := true,
+    body := .steps [.return_ 0x01 (.call n%"TheFlattenedScopeOf" [.var n%"document"])] }
+
+def «IsSequentiallyFocusable» : Alg :=
+  { id := n%"IsSequentiallyFocusable",
+    clause := n%"sequentially-focusable",
+    params := [{ name := n%"area" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.call n%"IsAFocusableArea" [.var n%"area"]) (.lit (.bool false)))
+          [.return_ 0x0100 (.lit (.bool false))] [],
+        .return_ 0x02
+          (.call n%"IsInTheSequentialFocusNavigationOrder"
+            [.call n%"TheDOMAnchorOf" [.var n%"area"]])] }
+
+def «IsInTheSequentialFocusNavigationOrder» : Alg :=
+  { id := n%"IsInTheSequentialFocusNavigationOrder",
+    clause := n%"sequentially-focusable",
+    params := [{ name := n%"element" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"at" (.var n%"element"),
+        .while_ 0x02 (.isA (.var n%"at") (.withSlot n%"Element"))
+          [
+            .let_ 0x0201 n%"value" (.call n%"TabindexValue" [.var n%"at"]),
+            .if_ 0x0202
+              (.and
+                [
+                  .not (.is (.var n%"value") (.lit .null)),
+                  .compare .lt (.var n%"value") (.lit (.math 0 1))])
+              [.return_ 0x020200 (.lit (.bool false))] [],
+            .set 0x0203 (.var n%"at") (.call n%"AssociatedFocusNavigationOwner" [.var n%"at"])],
+        .if_ 0x03 (.is (.var n%"at") (.lit .null)) [.return_ 0x0300 (.lit (.bool false))]
+          [.return_ 0x0300 (.lit (.bool true))],
+        .return_ 0x04 (.lit (.enum n%"unused"))] }
+
+def «MoveTheFocusSequentially» : Alg :=
+  { id := n%"MoveTheFocusSequentially",
+    clause := n%"sequential-focus-navigation:currently-focused-area-of-a-top-level-traversable",
+    params := [{ name := n%"traversable" }, { name := n%"requested" }, { name := n%"isFromTheFocusedArea" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"the next piece of " (.lit (.math 0 1)),
+        .repeat_ 0x01
+          [
+            .let_ 0x01 n%"the first piece of " (.var n%"the next piece of "),
+            .set 0x01 (.var n%"the next piece of ") (.lit (.enum n%"nowhere")),
+            .if_ 0x01 (.compare .le (.var n%"the first piece of ") (.lit (.math 0 1)))
+              [
+                .if_ 0x01 (.is (.var n%"isFromTheFocusedArea") (.lit (.bool true)))
+                  [
+                    .let_ 0x0100 n%"startingPoint"
+                      (.call n%"CurrentlyFocusedArea" [.var n%"traversable"])]
+                  [.let_ 0x0100 n%"startingPoint" (.var n%"traversable")],
+                .if_ 0x02
+                  (.and
+                    [
+                      .not
+                        (.is
+                          (.field (.var n%"traversable")
+                            n%"sequential focus navigation starting point") (.lit .null)),
+                      .is
+                        (.call n%"IsInsideOf"
+                          [
+                            .field (.var n%"traversable")
+                              n%"sequential focus navigation starting point",
+                            .var n%"startingPoint"]) (.lit (.bool true))])
+                  [
+                    .set 0x0200 (.var n%"startingPoint")
+                      (.field (.var n%"traversable") n%"sequential focus navigation starting point")]
+                  [],
+                .if_ 0x03 (.is (.var n%"requested") (.lit (.enum n%"the next control")))
+                  [.let_ 0x0300 n%"direction" (.lit (.string u%"forward"))]
+                  [.let_ 0x0300 n%"direction" (.lit (.string u%"backward"))]] [],
+            .if_ 0x04 (.compare .le (.var n%"the first piece of ") (.lit (.math 1 1)))
+              [
+                .if_ 0x04
+                  (.or
+                    [
+                      .isA (.var n%"startingPoint") (.record n%"navigable"),
+                      .is
+                        (.call n%"IsAnItemOf"
+                          [
+                            .var n%"startingPoint",
+                            .call n%"TheSequentialFocusNavigationOrderOf"
+                              [
+                                .field (.call n%"TheDOMAnchorOf" [.var n%"startingPoint"])
+                                  n%"node document"]]) (.lit (.bool true))])
+                  [.let_ 0x0400 n%"selectionMechanism" (.lit (.string u%"sequential"))]
+                  [.let_ 0x0400 n%"selectionMechanism" (.lit (.string u%"DOM"))],
+                .let_ 0x05 n%"candidate"
+                  (.call n%"SequentialNavigationSearchAlgorithm"
+                    [.var n%"startingPoint", .var n%"direction", .var n%"selectionMechanism"]),
+                .if_ 0x06 (.not (.is (.var n%"candidate") (.lit .null)))
+                  [
+                    .perform 0x0600 (.call n%"FocusingSteps" [.var n%"candidate"]),
+                    .return_ 0x0600 (.lit (.enum n%"unused"))] [],
+                .set 0x07
+                  (.field (.var n%"traversable") n%"sequential focus navigation starting point")
+                  (.lit .null),
+                .if_ 0x08
+                  (.or
+                    [
+                      .is (.var n%"startingPoint") (.var n%"traversable"),
+                      .and
+                        [
+                          .not (.isA (.var n%"startingPoint") (.record n%"navigable")),
+                          .is (.call n%"TheTraversableOf" [.var n%"startingPoint"])
+                            (.call n%"NodeNavigable"
+                              [.call n%"TheDOMAnchorOf" [.var n%"startingPoint"]])]])
+                  [
+                    .perform 0x0800
+                      (.call n%"TransferTheFocusToTheUserAgent"
+                        [.var n%"traversable", .var n%"direction"]),
+                    .return_ 0x0800 (.lit (.enum n%"unused"))] [],
+                .set 0x09 (.var n%"startingPoint")
+                  (.call n%"TheContainerThatTheFocusLeaves" [.var n%"startingPoint"]),
+                .set 0x09 (.var n%"the next piece of ") (.lit (.math 1 1)),
+                .continue_ 0x09,
+                .return_ 0x0A (.lit (.enum n%"unused"))] [],
+            .break_ 0x0A]] }
+
+def «TransferTheFocusToTheUserAgent» : Alg :=
+  { id := n%"TransferTheFocusToTheUserAgent",
+    clause := n%"sequential-focus-navigation:currently-focused-area-of-a-top-level-traversable#8",
+    params := [{ name := n%"traversable" }, { name := n%"direction" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"candidate"
+          (.call n%"SequentialNavigationSearchAlgorithm"
+            [.var n%"traversable", .var n%"direction", .lit (.string u%"sequential")]),
+        .if_ 0x02 (.not (.is (.var n%"candidate") (.lit .null)))
+          [.perform 0x0200 (.call n%"FocusingSteps" [.var n%"candidate"])] [],
+        .return_ 0x03 (.lit (.enum n%"unused"))] }
+
+def «TheContainerThatTheFocusLeaves» : Alg :=
+  { id := n%"TheContainerThatTheFocusLeaves",
+    clause := n%"sequential-focus-navigation:currently-focused-area-of-a-top-level-traversable#9",
+    params := [{ name := n%"startingPoint" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"startingPoint") (.record n%"navigable"))
+          [.return_ 0x0100 (.call n%"ContainerOf" [.var n%"startingPoint"])] [],
+        .return_ 0x02
+          (.call n%"ContainerOf"
+            [.call n%"NodeNavigable" [.call n%"TheDOMAnchorOf" [.var n%"startingPoint"]]])] }
+
+def «IsInsideOf» : Alg :=
+  { id := n%"IsInsideOf",
+    clause := n%"sequential-focus-navigation:currently-focused-area-of-a-top-level-traversable#2",
+    params := [{ name := n%"node" }, { name := n%"startingPoint" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"startingPoint") (.record n%"navigable"))
+          [.return_ 0x0100 (.call n%"IsConnected" [.var n%"node"])] [],
+        .return_ 0x02
+          (.call n%"IsShadowIncludingInclusiveAncestor"
+            [.call n%"TheDOMAnchorOf" [.var n%"startingPoint"], .var n%"node"])] }
+
+def «SequentialNavigationSearchAlgorithm» : Alg :=
+  { id := n%"SequentialNavigationSearchAlgorithm",
+    clause := n%"sequential-navigation-search-algorithm",
+    params := [{ name := n%"startingPoint" }, { name := n%"direction" }, { name := n%"selectionMechanism" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"candidate"
+          (.call n%"TheCandidateOfTheTable"
+            [.var n%"startingPoint", .var n%"direction", .var n%"selectionMechanism"]),
+        .if_ 0x02 (.is (.call n%"HasAContentNavigable" [.var n%"candidate"]) (.lit (.bool true)))
+          [
+            .let_ 0x0201 n%"recursiveCandidate"
+              (.call n%"SequentialNavigationSearchAlgorithm"
+                [
+                  .field (.var n%"candidate") n%"content navigable",
+                  .var n%"direction",
+                  .lit (.string u%"sequential")]),
+            .if_ 0x0202 (.is (.var n%"recursiveCandidate") (.lit .null))
+              [
+                .return_ 0x020200
+                  (.call n%"SequentialNavigationSearchAlgorithm"
+                    [.var n%"candidate", .var n%"direction", .var n%"selectionMechanism"])]
+              [.set 0x020300 (.var n%"candidate") (.var n%"recursiveCandidate")]] [],
+        .return_ 0x03 (.var n%"candidate")] }
+
+def «TheCandidateOfTheTable» : Alg :=
+  { id := n%"TheCandidateOfTheTable",
+    clause := n%"sequential-navigation-search-algorithm#1",
+    params := [{ name := n%"startingPoint" }, { name := n%"direction" }, { name := n%"selectionMechanism" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.isA (.var n%"startingPoint") (.record n%"navigable"))
+          [
+            .return_ 0x0100
+              (.call n%"TheFirstSuitableIn"
+                [
+                  .call n%"TheSequentialFocusNavigationOrderOf"
+                    [.call n%"ActiveDocument" [.var n%"startingPoint"]],
+                  .var n%"direction"])] [],
+        .let_ 0x02 n%"order"
+          (.call n%"TheSequentialFocusNavigationOrderOf"
+            [.field (.call n%"TheDOMAnchorOf" [.var n%"startingPoint"]) n%"node document"]),
+        .if_ 0x03 (.is (.var n%"selectionMechanism") (.lit (.string u%"DOM")))
+          [
+            .set 0x0300 (.var n%"order")
+              (.mustBeNormal
+                (.apply
+                  (.closure true [] [n%"order", n%"startingPoint"]
+                    [
+                      .let_ 0x00 n%"the one there are" (.list []),
+                      .forEach 0x00 n%"one" (.call n%"TheNodesInOrderWith" [.var n%"startingPoint"])
+                        [
+                          .if_ 0x00
+                            (.or
+                              [
+                                .is (.var n%"one") (.var n%"startingPoint"),
+                                .is (.call n%"IsAnItemOf" [.var n%"one", .var n%"order"])
+                                  (.lit (.bool true))])
+                            [.act 0x00 .append [.var n%"one", .var n%"the one there are"]] []],
+                      .return_ 0x00 (.var n%"the one there are")]) []))] [],
+        .return_ 0x04
+          (.call n%"TheFirstSuitableIn"
+            [
+              .call n%"WhatIsBehind" [.var n%"order", .var n%"startingPoint", .var n%"direction"],
+              .var n%"direction"])] }
+
+def «TheNodesInOrderWith» : Alg :=
+  { id := n%"TheNodesInOrderWith",
+    clause := n%"sequential-navigation-search-algorithm#1",
+    params := [{ name := n%"startingPoint" }],
+    quantities := true,
+    body := .steps
+      [
+        .return_ 0x01
+          (.call n%"ShadowIncludingInclusiveDescendants"
+            [.field (.call n%"TheDOMAnchorOf" [.var n%"startingPoint"]) n%"node document"])] }
+
+def «WhatIsBehind» : Alg :=
+  { id := n%"WhatIsBehind",
+    clause := n%"sequential-navigation-search-algorithm#1",
+    params := [{ name := n%"list" }, { name := n%"entry" }, { name := n%"direction" }],
+    quantities := true,
+    body := .steps
+      [
+        .let_ 0x01 n%"before" (.list []),
+        .let_ 0x02 n%"after" (.list []),
+        .let_ 0x03 n%"isBehind" (.lit (.bool false)),
+        .forEach 0x04 n%"one" (.var n%"list")
+          [
+            .if_ 0x0401 (.is (.var n%"one") (.var n%"entry"))
+              [.set 0x040100 (.var n%"isBehind") (.lit (.bool true))]
+              [
+                .if_ 0x0402 (.is (.var n%"isBehind") (.lit (.bool true)))
+                  [.act 0x040200 .append [.var n%"one", .var n%"after"]]
+                  [.act 0x040300 .append [.var n%"one", .var n%"before"]]]],
+        .if_ 0x05 (.is (.var n%"direction") (.lit (.string u%"forward")))
+          [.return_ 0x0500 (.var n%"after")] [.return_ 0x0500 (.var n%"before")],
+        .return_ 0x06 (.lit (.enum n%"unused"))] }
+
+def «TheFirstSuitableIn» : Alg :=
+  { id := n%"TheFirstSuitableIn",
+    clause := n%"suitable-sequentially-focusable-area",
+    params := [{ name := n%"areas" }, { name := n%"direction" }],
+    quantities := true,
+    body := .steps
+      [
+        .if_ 0x01 (.is (.var n%"direction") (.lit (.string u%"backward")))
+          [.set 0x0100 (.var n%"areas") (.prim .reverse [.var n%"areas"])] [],
+        .forEach 0x02 n%"area" (.var n%"areas")
+          [
+            .if_ 0x0201
+              (.and
+                [
+                  .is (.call n%"IsInert" [.call n%"TheDOMAnchorOf" [.var n%"area"]])
+                    (.lit (.bool false)),
+                  .is (.call n%"IsAFocusableArea" [.var n%"area"]) (.lit (.bool true))])
+              [.return_ 0x020100 (.var n%"area")] []],
+        .return_ 0x03 (.lit .null)] }
 
 def «get ElementContentEditable.contentEditable» : Alg :=
   { id := n%"get ElementContentEditable.contentEditable",

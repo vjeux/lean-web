@@ -111,6 +111,7 @@ IsAnItemOf: `TheCustomElementDefinitionIn` goes through the set itself, for it g
 IsInADocumentTreeInDom: `IsInADocumentTree` is DOM's other definition of the same words, and both look at the root
   if IsInADocumentTree($a) is false then return ~unused~
 NewHTMLParser: the words say which parser is meant, and none is made here
+  if HasAMediaElementAsAnAncestor(element) is true or HasAnObjectAncestorThatDoesNotShowItsFallback(element) is true or IsInADocument(element) is false or element.[[node document]].[[browsing context]] is null or IsFullyActive(element.[[node document]]) is false or IsOnAStackOfOpenElements(element) is true or IsBeingRendered(element) is false then jump to "fallback"
   if $a is an Object with slot [[Element]] and IsOnAStackOfOpenElements($a) is false then perform ProcessInternalResourceLinks($a.[[node document]])
   if $a is not null and ContainerDocument($a) is not null then
   if $a.[[parser]] is a HTML parser then
@@ -181,6 +182,22 @@ ShadowIncludingInclusiveDescendants: the condition asks the same of the other of
   if IsShadowIncludingInclusiveAncestor($b, $a) is true and IsShadowIncludingDescendant($b, $c) is true then return ~unused~
 TheActivationBehaviorOf: the assertion is about when this runs, and an activation behavior runs when the event is no longer dispatched
   assert event.[[dispatch flag]] is false
+TheActivationBehaviorOf: what the user has typed is a field of the element, and none with an activation behavior ever has one
+  if WaitsForAChangeEvent($a) is true then
+IsAFocusableArea: the sentence says what follows from the assertion, and `CurrentlyFocusedArea` gives a focusable area or null
+  assert $a is not null
+IsAFocusableArea: `TheFirstScrollableRegionOf` gives one that can have the focus, or null
+  else if TheFirstScrollableRegionOf($a) is not null then
+IsAFocusableArea: an entry of a chain is a focusable area, a document or a navigable, and the area of an element that can't have the focus any more goes on with its document, too
+  if $a is not an Object with slot [[Document]] and $a is not a navigable then set $a = TheDOMAnchorOf($a).[[node document]]
+IsAFocusableArea: what is a focusable area in a child navigable was asked in the step before this one
+  set $a = TheContainerThatTheFocusLeaves($a); jump to "loop"
+InShadowIncludingTreeOrder: `ShadowIncludingDescendants` gives them in this order
+  let $b = all node in ShadowIncludingDescendants($a) satisfying (IsANavigableContainer(node) is true)
+InShadowIncludingTreeOrder: `TheNodesInOrderWith`, which `TheCandidateOfTheTable` calls, gives them in this order
+  let $d = TheCandidateOfTheTable($b, $a, $c)
+IsSequentiallyFocusable: the candidates are taken from the sequential focus navigation order, and each one in it is sequentially focusable
+  let $d = TheCandidateOfTheTable($b, $a, $c)
 TheLegacyPreActivationBehaviorOf: the values from before it was run are in a Record since then
   if TheStateOfAnInput(element) is "checkbox" then set element.[[checkedness]] = WhatWasBeforeTheActivation(element).[[checkedness]]; set element.[[indeterminateness]] = WhatWasBeforeTheActivation(element).[[indeterminateness]]
   if TheStateOfAnInput(element) is "radio" then if IsStillInItsRadioButtonGroup(element, WhatWasBeforeTheActivation(element).[[reference]]) is true then perform SetTheCheckedness(WhatWasBeforeTheActivation(element).[[reference]], true) else set element.[[checkedness]] = false

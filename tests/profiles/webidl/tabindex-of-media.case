@@ -1,0 +1,9 @@
+# not yet: chromium, firefox
+# `tabIndex` of `audio` and `video` without the attribute is −1 (HTML §6.6.3, the `tabIndex` getter steps, step 4). Chromium and Firefox give 0. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+document.createElement('video').tabIndex
+
+standard, webkit:
+-1
+chromium, firefox:
+0

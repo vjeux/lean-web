@@ -1,0 +1,10 @@
+# not yet: firefox
+# An `object` element without anything to show can have the focus: it is a navigable container, and HTML's list of what should (§6.6.3) has these (docs/open-points.md). In Firefox it can't. Chromium 159.0.8154.112, Firefox 162.0.2 and
+# WebKit 27.2, Jan 2 2027.
+
+(() => { const body = document.body ?? (document.documentElement ?? document.appendChild(document.createElement('html'))).appendChild(document.createElement('body')), e = body.appendChild(document.createElement('object')); e.focus(); const has = document.activeElement === e; e.remove(); return has; })()
+
+standard, chromium, webkit:
+true
+firefox:
+false

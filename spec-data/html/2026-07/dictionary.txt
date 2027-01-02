@@ -48,6 +48,8 @@
   ⟦*"rgba-float16"*⟧(#dom-imagedatapixelformat-rgba-float16)
 "rgba-unorm8"
   ⟦*"rgba-unorm8"*⟧(#dom-imagedatapixelformat-rgba-unorm8)
+"sequential"
+  ⟦*"sequential"*⟧(#selection-mechanism-sequential)
 "srgb"
   ⟦*"srgb"*⟧(#dom-predefinedcolorspace-srgb)
 "targetOrigin"
@@ -161,6 +163,8 @@ $a.[[already started]]
   $a's ⟦already started⟧(#already-started)
 $a.[[anonymization policy]]
   $a's ⟦anonymization policy⟧(#sl-candidate-anonymization-policy)
+$a.[[assigned slot]]
+  $a's ⟦assigned slot⟧(dom#slotable-assigned-slot)
 $a.[[associated Document]]
   $a's ⟦associated `Document`⟧(#concept-document-window)
   the ⟦associated `Document`⟧(#concept-document-window) of $a
@@ -172,6 +176,10 @@ $a.[[attribute list]]
   $a's ⟦attribute list⟧(#concept-mock-attribute-list)
 $a.[[attributes]]
   $a's attributes
+$a.[[autofocus candidates]]
+  $a's ⟦autofocus candidates⟧(#autofocus-candidates)
+$a.[[autofocus processed flag]]
+  $a's ⟦autofocus processed flag⟧(#autofocus-processed-flag)
 $a.[[available to element internals]]
   $a's ⟦available to element internals⟧(dom#shadowroot-available-to-element-internals)
 $a.[[backup element queue]]
@@ -341,6 +349,10 @@ $a.[[is modal]]
   ⟦is modal⟧(#is-modal) of $a
 $a.[[is value]]
   $a's ⟦`is` value⟧(dom#concept-element-is-value)
+$a.[[last activation timestamp]]
+  $a's ⟦last activation timestamp⟧(#last-activation-timestamp)
+$a.[[last history-action activation timestamp]]
+  $a's ⟦last history-action activation timestamp⟧(#last-history-action-activation-timestamp)
 $a.[[last idle period start time]]
   $a's ⟦last idle period start time⟧(#last-idle-period-start-time)
 $a.[[letter spacing]]
@@ -397,6 +409,7 @@ $a.[[outstanding rejected promises weak set]]
 $a.[[owner set]]
   $a's ⟦owner set⟧(#concept-WorkerGlobalScope-owner-set)
 $a.[[parent]]
+  $a's parent
   $a's ⟦parent⟧(#dom-parent)
   $a's ⟦parent⟧(#nav-parent)
   $a's ⟦parent⟧(dom#concept-tree-parent)
@@ -663,6 +676,8 @@ $a[3]
   the result of running the ⟦window open steps⟧(#window-open-steps) with $a, $b, and $c
 ActiveBrowsingContext($a)
   $a's ⟦active browsing context⟧(#nav-bc)
+ActiveDocument($a)
+  $a's ⟦active document⟧(#nav-document)
 ActiveDocumentOfABrowsingContext($a)
   $a's ⟦active document⟧(#active-document)
 ActiveWindowProxy($a)
@@ -674,12 +689,18 @@ AdjustedInsertionLocation($a)
   the ⟦adjusted insertion location⟧(#adjusted-insertion-location) given $a
 AdjustedInsertionLocation()
   the ⟦adjusted insertion location⟧(#adjusted-insertion-location)
+AncestorNavigables($a)
+  $a's ⟦ancestor navigables⟧(#ancestor-navigables)
 ArrayCreate($a, $b)
   ⟦ArrayCreate⟧(ecma262#sec-arraycreate)($a, $b)
 AsciiLowercase($a)
   $a, ⟦converted to ASCII lowercase⟧(infra#ascii-lowercase)
+AttributeWith($a, null, "tabindex")
+  $a's ⟦`tabindex`⟧(#attr-tabindex) attribute
 AutoDirectionality($a)
   the ⟦auto directionality⟧(#auto-directionality) of $a
+AutofocusDelegate($a, $b)
+  the ⟦autofocus delegate⟧(#autofocus-delegate) for $a given $b
 CanvasBlobSerializationTaskSource()
   the ⟦canvas blob serialization task source⟧(#canvas-blob-serialisation-task-source)
 ChildTextContent($a)
@@ -747,6 +768,8 @@ DequeueAMicrotask()
   the result of ⟦dequeuing⟧(infra#queue-dequeue) from the ⟦event loop⟧(#event-loop)'s ⟦microtask queue⟧(#microtask-queue)
 DequeueFrom($a)
   the result of ⟦dequeuing⟧(infra#queue-dequeue) from $a
+DescendantNavigables($a)
+  $a's ⟦descendant navigables⟧(#descendant-navigables)
 DetachArrayBuffer($a)
   ⟦DetachArrayBuffer⟧(ecma262#sec-detacharraybuffer)($a)
 DetermineIfACommandIsValidForATarget($a, $b)
@@ -775,6 +798,10 @@ FinishLoadingImportedModule($a, $b, $c, $d)
   ⟦FinishLoadingImportedModule⟧(ecma262#sec-FinishLoadingImportedModule)($a, $b, $c, $d)
 FireAnEvent("command", $a, TheInterface("CommandEvent"), Record { [[command]]: $b, [[source]]: $c, [[cancelable]]: $d })
   the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`command`⟧(#event-command) at $a, using ⟦`CommandEvent`⟧(#commandevent), with its ⟦`command`⟧(#dom-commandevent-command) attribute initialized to $b, its ⟦`source`⟧(#dom-commandevent-source) attribute initialized to $c, and its ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to $d
+FocusChain($a)
+  the ⟦focus chain⟧(#focus-chain) of $a
+FocusDelegate($a, $b)
+  the ⟦focus delegate⟧(#focus-delegate) for $a given $b
 Get($a, $b)
   ⟦Get⟧(ecma262#sec-get-o-p)($a, $b)
 GetASelectsEnabledSelectedcontent($a)
@@ -793,6 +820,9 @@ HyperlinkReferrerPolicy($a)
   $a's ⟦hyperlink referrer policy⟧(#hyperlink-referrer-policy)
 ImpliedDocument()
   the ⟦implied document⟧(#implied-document)
+InclusiveDescendantNavigables($a)
+  $a's ⟦inclusive descendant navigables⟧(#inclusive-descendant-navigables)
+  the ⟦inclusive descendant navigables⟧(#inclusive-descendant-navigables) of $a
 InsertAForeignElement($a, $b, $c)
   the result of ⟦insert a foreign element⟧(#insert-a-foreign-element) for $a, with $b and $c
 InsideAfterTheLastChild($a)
@@ -833,6 +863,8 @@ ModuleTypeAllowed($a, $b)
   the result of running the ⟦module type allowed⟧(#module-type-allowed) steps given $a and $b
 ModuleTypeFromModuleRequest($a)
   the result of running the ⟦module type from module request⟧(#module-type-from-module-request) steps given $a
+NavigableOfAWindow($a)
+  $a's ⟦navigable⟧(#window-navigable)
 NewDOMException("EncodingError")
   an ⟦*"EncodingError"*⟧(webidl#encodingerror) ⟦`DOMException`⟧(webidl#dfn-DOMException)
 NewDOMException("InvalidStateError")
@@ -920,6 +952,8 @@ SameLoopWindows($a)
   the ⟦same-loop windows⟧(#same-loop-windows) for $a
 SameValue($a, $b)
   ⟦SameValue⟧(ecma262#sec-samevalue)($a, $b)
+SequentialNavigationSearchAlgorithm($a, $b, $c)
+  the result of running the ⟦sequential navigation search algorithm⟧(#sequential-navigation-search-algorithm) with $a, $b, and $c
 SortAndNormalizeAModuleSpecifierMap($a, $b)
   the result of ⟦sorting and normalizing a module specifier map⟧(#sorting-and-normalizing-a-module-specifier-map) given $a and $b
 SplitOnASCIIWhitespace($a)
@@ -1000,6 +1034,8 @@ ThrowCompletion($a)
   ⟦ThrowCompletion⟧(ecma262#sec-throwcompletion)($a)
 ToString($a)
   ⟦ToString⟧(ecma262#sec-tostring)($a)
+TopLevelTraversableOfANavigable($a)
+  $a's ⟦top-level traversable⟧(#nav-top)
 TopmostScriptHavingExecutionContext()
   the ⟦topmost script-having execution context⟧(#topmost-script-having-execution-context)
 URLOfAResponse($a)
@@ -1407,6 +1443,8 @@ $a and $b and $c
   all of the following are true: • $a; • $b; and • $c
 $a and $c.[[result]] is a $b
   $a whose ⟦result⟧(#concept-script-result) is $b {$c is not named}
+$a and $c.[[shadow root]].[[delegates focus]] is $b
+  $a whose ⟦shadow root⟧(dom#concept-element-shadow-root)'s ⟦delegates focus⟧(dom#shadowroot-delegates-focus) is $b {$c is not named}
 $a contains $b
   $a contains $b
   $a ⟦contains⟧(infra#list-contain) $b
@@ -1609,6 +1647,8 @@ IsAClassicScript($a) is true
   $a is a ⟦classic script⟧(#classic-script)
 IsADisabledFormControl($a) is true
   $a is ⟦disabled⟧(#concept-fe-disabled)
+IsAFocusNavigationScopeOwner($a) is false
+  $a is not a ⟦focus navigation scope owner⟧(#focus-navigation-scope-owner)
 IsAGlobalCustomElementRegistry($a) is true
   $a ⟦is a global custom element registry⟧(dom#is-a-global-custom-element-registry)
 IsAJSONMIMEType($a) is true
@@ -1661,6 +1701,8 @@ IsAnHTMLElementNamed($a, "dd") is true
   $a is a ⟦`dd`⟧(#the-dd-element) element
 IsAnHTMLElementNamed($a, "details") is false
   $a is not a ⟦`details`⟧(#the-details-element) element
+IsAnHTMLElementNamed($a, "dialog") is true
+  $a is a ⟦`dialog`⟧(#the-dialog-element) element
 IsAnHTMLElementNamed($a, "dt") is false
   $a is not a ⟦`dt`⟧(#the-dt-element) element
 IsAnHTMLElementNamed($a, "dt") is true
@@ -1718,6 +1760,8 @@ IsAnyTaskRunnable() is true
   the ⟦event loop⟧(#event-loop) has a ⟦task queue⟧(#task-queue) with at least one ⟦runnable⟧(#concept-task-runnable) ⟦task⟧(#concept-task)
 IsCORSCrossOrigin($a) is true
   $a was ⟦CORS-cross-origin⟧(#cors-cross-origin)
+IsClickFocusable($a) is false
+  $a is not ⟦click focusable⟧(#click-focusable)
 IsCodeUnitPrefix($a, $b) is true
   $a is a ⟦code unit prefix⟧(infra#code-unit-prefix) of $b
 IsConnected($a) is false
@@ -1738,6 +1782,8 @@ IsPotentiallyRenderBlocking($a) is true
   $a is ⟦potentially render-blocking⟧(#potentially-render-blocking)
 IsScriptingDisabled($a) is true
   ⟦scripting is disabled⟧(#concept-environment-noscript) for $a
+IsSequentiallyFocusable($a) is true
+  $a is ⟦sequentially focusable⟧(#sequentially-focusable)
 IsShadowHost($a) is true
   $a is a ⟦shadow host⟧(dom#element-shadow-host)
 IsSpecial($a) is true
@@ -1801,6 +1847,8 @@ speculation rules parse result
   ⟦append⟧(infra#list-append) $a to $b
 #pushContext($a)
   ⟦push⟧(infra#stack-push) $a onto the ⟦JavaScript execution context stack⟧(ecma262#execution-context-stack)
+#remove($a, $b)
+  ⟦remove⟧(infra#list-remove) $a from $b
 #removeContext($a)
   ⟦pop⟧(infra#stack-pop) $a from the ⟦JavaScript execution context stack⟧(ecma262#execution-context-stack)
 $a; $b
@@ -1866,6 +1914,8 @@ perform CloseTheCell()
   ⟦close the cell⟧(#close-the-cell) (see below)
 perform CollectASequenceOfCodePoints($a, $b, $c)
   ⟦Collect a sequence of code points⟧(infra#collect-a-sequence-of-code-points) $a from $b given $c
+perform ConsumeUserActivation($a)
+  ⟦consume user activation⟧(#consume-user-activation) of $a
 perform DeactivateAnEventHandler($a, $b)
   ⟦deactivate an event handler⟧(#deactivate-an-event-handler) given $a and $b
 perform DialogCleanupSteps($a)
@@ -1888,6 +1938,8 @@ perform FireAnEvent("load", $a, TheInterface("Event"), Record {  })
   ⟦fire an event⟧(dom#concept-event-fire) named ⟦`load`⟧(#event-load) at $a
 perform FireAnEvent("rejectionhandled", $a, TheInterface("PromiseRejectionEvent"), Record { [[promise]]: $b, [[reason]]: $c })
   ⟦fire an event⟧(dom#concept-event-fire) named ⟦`rejectionhandled`⟧(#event-rejectionhandled) at $a, using ⟦`PromiseRejectionEvent`⟧(#promiserejectionevent), with the ⟦`promise`⟧(#dom-promiserejectionevent-promise) attribute initialized to $b, and the ⟦`reason`⟧(#dom-promiserejectionevent-reason) attribute initialized to $c
+perform FocusingSteps($a)
+  run the ⟦focusing steps⟧(#focusing-steps) for $a
 perform GenerateImpliedEndTags(« "rtc" »)
   ⟦generate implied end tags⟧(#generate-implied-end-tags), except for ⟦`rtc`⟧(#rtc) elements
 perform GenerateImpliedEndTags(« »)
@@ -2073,8 +2125,12 @@ throw RangeError
   Add a new ⟦upgrade reaction⟧(#upgrade-reaction) to $a's ⟦custom element reaction queue⟧(#custom-element-reaction-queue), with ⟦custom element definition⟧(#custom-element-definition) $b.
 #append(« », RelevantAgent($a).[[custom element reactions stack]].[[stack]])
   Push a new ⟦element queue⟧(#element-queue) onto $a's ⟦relevant agent⟧(#relevant-agent)'s ⟦custom element reactions stack⟧(#custom-element-reactions-stack).
+#appendAll($b, $a)
+  ⟦Extend⟧(infra#list-extend) $a with $b.
 #goTo(1)
   Go to step 1.
+#prepend($a, $b)
+  ⟦Prepend⟧(infra#list-prepend) $a to $b.
 #pushContext($a)
   Push $a onto the ⟦JavaScript execution context stack⟧(ecma262#execution-context-stack); it is now the ⟦running JavaScript execution context⟧(ecma262#running-execution-context).
 #remove($a, $a.[[node document]].[[script-blocking style sheet set]])
@@ -2086,6 +2142,7 @@ throw RangeError
   Remove $a from the ⟦JavaScript execution context stack⟧(ecma262#execution-context-stack).
 #removeFirst($a)
   ⟦Remove⟧(infra#list-remove) $a[0].
+  ⟦Remove⟧(infra#list-remove) _element_ from $a.
 #removeFirst(document.[[list of scripts that will execute when the document has finished parsing]])
   Remove the first ⟦`script`⟧(#script) element from the ⟦list of scripts that will execute when the document has finished parsing⟧(#list-of-scripts-that-will-execute-when-the-document-has-finished-parsing) (i.e. shift out the first entry in the list).
 #removeLast(#agentRecord().[[event loop]].[[backup incumbent settings object stack]])
@@ -2119,6 +2176,7 @@ assert $a is an Object with slot [[Location]] or $a is an Object with slot [[Win
   ⟦Assert⟧(infra#assert): $a is a ⟦`Location`⟧(#location) or ⟦`Window`⟧(#window) object.
 assert $a is not null
   ⟦Assert⟧(infra#assert): $a is a ⟦unique internal value⟧(#unique-internal-value), not null.
+  ⟦Assert⟧(infra#assert): $a is not null, since key events are only routed to ⟦top-level traversables⟧(#top-level-traversable) that have ⟦system focus⟧(#system-focus). Therefore, $a is a ⟦focusable area⟧(#focusable-area).
 assert $a.[[base URL]] is not null
   ⟦Assert⟧(infra#assert): $a's ⟦base URL⟧(#concept-script-base-url) is not null, as $a is a ⟦JavaScript module script⟧(#javascript-module-script).
 assert $a.[[realm execution context]].() is #runningContext()
@@ -2190,10 +2248,16 @@ else if #listLength($a) is 1 then return $a[0]
   Otherwise, if $a has only one element, return that element.
 else if $a has slot [[$b]] and IsAPlatformObject($a) is false then
   Otherwise, if $a has an [[$b]] internal slot and $a is not a ⟦platform object⟧(webidl#dfn-platform-object):
+else if $a is a navigable then
+  ↪ If $a is a ⟦navigable⟧(#navigable)
 else if $a is an Array exotic object then
   Otherwise, if $a is an Array exotic object:
 else if $a is an Object with slot [[Blob]] then
   ↪ ⟦`Blob`⟧(file-api#dfn-Blob) {$a is not named}
+else if $a is an Object with slot [[Document]] and DocumentElement($a) is not null then set $a = DocumentElement($a)
+  Otherwise, if $a is a ⟦`Document`⟧(#document) object that has a non-null ⟦document element⟧(dom#document-element), then let $a be that ⟦document element⟧(dom#document-element).
+else if $a is an Object with slot [[Element]] and $a is DocumentElement($a.[[node document]]) then
+  ↪ If $a is the ⟦document element⟧(dom#document-element) of its ⟦`Document`⟧(#document)
 else if $a is an Object with slot [[HTMLVideoElement]] then
   ↪ ⟦`HTMLVideoElement`⟧(#htmlvideoelement) {$a is not named}
 else if $a is an Object with slot [[ImageBitmap]] then
@@ -2291,6 +2355,8 @@ else if Exists(options, "resizeWidth") is false and Exists(options, "resizeHeigh
   ↪ If neither ⟦`resizeWidth`⟧(#dom-imagebitmapoptions-resizewidth) nor ⟦`resizeHeight`⟧(#dom-imagebitmapoptions-resizeheight) are specified
 else if GlobalObjectOf($a) is an Object with slot [[Window]] then set $b = GlobalObjectOf($a).[[associated Document]].[[encoding]]
   Otherwise, if $a's ⟦relevant global object⟧(#concept-relevant-global) is a ⟦`Window`⟧(#window) object, set $b to $a's ⟦relevant global object⟧(#concept-relevant-global)'s ⟦associated `Document`⟧(#concept-document-window)'s ⟦character encoding⟧(dom#concept-document-encoding).
+else if HasAContentNavigable($a) is true then
+  ↪ If $a is a ⟦navigable container⟧(#navigable-container) with a non-null ⟦content navigable⟧(#content-navigable)
 else if HasAnInternalSlotOtherThan($a, « [[$b]], [[$c]], [[$d]] ») is true then return ThrowCompletion(NewDOMException("DataCloneError"))
   Otherwise, if $a has any internal slot other than [[$b]], [[$c]], or [[$d]], then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 else if IsACharacterToken($a) is true then
@@ -2394,6 +2460,8 @@ else if IsAnEndTagNamed(TheParser().[[token]], « $a ») is true and IsAnElement
   ↪ An end tag whose tag name is $a, if the ⟦current node⟧(#current-node) is an ⟦SVG `script`⟧(svg2#elementdef-script) element
 else if IsAnHTMLElementNamed($a, "canvas") is true then
   ↪ ⟦`canvas`⟧(#canvas) {$a is not named}
+else if IsAnHTMLElementNamed($a, "dialog") is false and IsAFocusableArea($b) is true then set $c = $b
+  Otherwise, if $a is not a ⟦`dialog`⟧(#the-dialog-element) and $b is a ⟦focusable area⟧(#focusable-area), set $c to $b.
 else if IsAnHTMLElementNamed($a, "dialog") is true then perform ? CommandStepsForDialogElements($a, $b, $c)
   Otherwise, if this standard defines ⟦command steps⟧(#command-steps) for $a's ⟦local name⟧(dom#concept-element-local-name), then run the corresponding ⟦command steps⟧(#command-steps) given $a, $b, and $c.
 else if IsAnHTMLElementNamed($a, "noscript") is true then
@@ -2424,8 +2492,14 @@ else if StartsWith($a, $b) is true and DoesTheUserAgentSupportImages() is true t
   ↪ If the $a starts with $b, and support for images has not been disabled
 else if TheBodyElement(thisObject) is not null then perform ? ReplaceInDom(TheBodyElement(thisObject), givenValue, TheBodyElement(thisObject).[[parent]]); return ~unused~
   Otherwise, if ⟦the body element⟧(#the-body-element-2) is not null, then ⟦replace⟧(dom#concept-node-replace) ⟦the body element⟧(#the-body-element-2) with the new value within ⟦the body element⟧(#the-body-element-2)'s parent and return.
+else if TheDOMAnchorOf($a) is an Object with slot [[Element]] and TheDOMAnchorOf($a) is not $a then #append(TheDOMAnchorOf($a), $b)
+  Otherwise, if $a's ⟦DOM anchor⟧(#dom-anchor) is an element that is not $a itself, then ⟦append⟧(infra#list-append) $a's ⟦DOM anchor⟧(#dom-anchor) to $b.
+else if TheFirstScrollableRegionOf($a) is not null then
+  ↪ If $a is an element with one or more scrollable regions that are ⟦focusable areas⟧(#focusable-area)
 else if TheInterfaceOfTheElementType($a) is not null then return TheInterfaceOfTheElementType($a)
   Otherwise, if this specification defines an interface appropriate for the ⟦element type⟧(#element-type) corresponding to the local name $a, then return that interface.
+else if TheNavigableAround($a) is not null then set $a = TheNavigableAround($a)
+  Otherwise, if $a is a ⟦`Document`⟧(#document) whose ⟦node navigable⟧(#node-navigable)'s ⟦parent⟧(#nav-parent) is non-null, then set $a to $a's ⟦node navigable⟧(#node-navigable)'s ⟦parent⟧(#nav-parent).
 else if TheNearestAncestorForm($a) is not null then perform AssociateWithAForm($a, TheNearestAncestorForm($a))
   Otherwise, if $a has an ancestor ⟦`form`⟧(#the-form-element) element, then ⟦associate⟧(#concept-form-association) $a with the nearest such ancestor ⟦`form`⟧(#the-form-element) element.
 else if TheStateOfACommand($a) is "show-popover" then
@@ -2528,6 +2602,8 @@ else perform MapRemove($a.[[map of setTimeout and setInterval IDs]], $b)
   Otherwise, ⟦remove⟧(infra#map-remove) $a's ⟦map of setTimeout and setInterval IDs⟧(#map-of-settimeout-and-setinterval-ids)[$b].
 else perform PopTheCurrentNode()
   Otherwise, pop the ⟦current node⟧(#current-node) from the ⟦stack of open elements⟧(#stack-of-open-elements).
+else perform PutItsScopeIn($a, result, 1)
+  Otherwise, insert the contents of $a's ⟦flattened tabindex-ordered focus navigation scope⟧(#flattened-tabindex-ordered-focus-navigation-scope) after $a.
 else perform QueueADetailsToggleEventTask(element, $a, $b)
   Otherwise, ⟦queue a details toggle event task⟧(#queue-a-details-toggle-event-task) given the ⟦`details`⟧(#the-details-element) element, $a, and $b.
 else perform RemoveAnAttributeByName("async", thisObject)
@@ -2564,12 +2640,20 @@ else set $a = AppendTo($a, ? ByteAt($b))
   Otherwise, append a code point to $a whose value is the same as the value of the byte at $b.
 else set $a = Completion(ScriptEvaluation($b.[[record]]))
   Otherwise, set $a to ⟦ScriptEvaluation⟧(ecma262#sec-runtime-semantics-scriptevaluation)($b's ⟦record⟧(#concept-script-record)). If ⟦ScriptEvaluation⟧(ecma262#sec-runtime-semantics-scriptevaluation) does not complete because the user agent has ⟦aborted the running script⟧(#abort-a-running-script), leave $a as null.
+else set $a = GetTheFocusableArea($b, $c)
+  Otherwise, set $a to the result of ⟦getting the focusable area⟧(#get-the-focusable-area) for $b given $c.
 for each $a in SameLoopWindows(#agentRecord().[[event loop]])
   For each _$a_ of the ⟦same-loop windows⟧(#same-loop-windows) for this ⟦event loop⟧(#event-loop), perform the ⟦start an idle period algorithm⟧(requestidlecallback#start-an-idle-period-algorithm) for _$a_ with the following step:
 for each $a in TheItemsOfAFrozenArray(givenValue)
   ⟦For each⟧(infra#list-iterate) _$a_ in the given value:
+for each $b in #listConcat($a, « »)
+  For each _$b_ of $a:
+for each $b in #reverse($a)
+  For each entry _$b_ in $a, in reverse order, run these substeps:
 for each $b in $a
   For each _$b_ of $a:
+  For each entry _$b_ in $a, in order, run these substeps:
+  ⟦For each⟧(infra#list-iterate) _$b_ in $a:
   ⟦For each⟧(infra#list-iterate) _$b_ of $a:
   ⟦For each⟧(infra#list-iterate) element _$b_ of $a:
   ⟦For each⟧(infra#list-iterate) promise _$b_ of $a:
@@ -2585,6 +2669,7 @@ for each $b in $a.[[prefetch records]]
 for each $b in $a.[[script evaluation environment settings object set]]
   For each ⟦environment settings object⟧(#environment-settings-object) _$b_ of $a's ⟦script evaluation environment settings object set⟧(#script-evaluation-environment-settings-object-set):
 for each $b in Descendants($a)
+  For each ⟦descendant⟧(dom#concept-tree-descendant) _$b_ of $a, in ⟦tree order⟧(dom#concept-tree-order):
   ⟦For each⟧(infra#list-iterate) node _$b_ of $a's ⟦descendants⟧(dom#concept-tree-descendant), in ⟦tree order⟧(dom#concept-tree-order):
 for each $b in InclusiveAncestors($a)
   For each _$b_ of $a's ⟦inclusive ancestors⟧(dom#concept-tree-inclusive-ancestor), in reverse ⟦tree order⟧(dom#concept-tree-order):
@@ -2601,7 +2686,10 @@ for each $b in TheSettingsObjectsOf(#agentRecord().[[event loop]]) do perform No
 for each $b in TheSubpathsOf($a)
   For each subpath _$b_ in $a, run the following substeps.
 for each $c in $a do $b
+  ⟦For each⟧(infra#list-iterate) _$c_ in $a, $b.
   ⟦For each⟧(infra#list-iterate) _$c_ of $a, $b.
+for each $c in $b do if $a.[[last activation timestamp]] is not +∞𝔽 then set $a.[[last activation timestamp]] = -∞𝔽
+  ⟦For each⟧(infra#list-iterate) $a in $b, if _$c_'s ⟦last activation timestamp⟧(#last-activation-timestamp) is not positive infinity, then set _$c_'s ⟦last activation timestamp⟧(#last-activation-timestamp) to negative infinity.
 for each $c in $b do perform QueueAGlobalTask(~DOM manipulation task source~, $a.[[Realm]].[[GlobalObject]], closure())
   For each $a in $b, ⟦queue a global task⟧(#queue-a-global-task) on the ⟦DOM manipulation task source⟧(#dom-manipulation-task-source) given _$c_'s ⟦relevant global object⟧(#concept-relevant-global) to perform the following steps:
 for each $c in $b.[[children]] do if IsAnHTMLElementNamed($a, "img") is true then perform CountAsARelevantMutation($a)
@@ -2627,10 +2715,16 @@ for each ($b, $c) in $a.[[event handler map]]
   for each _$b_ → _$c_ of $a's associated ⟦event handler map⟧(#event-handler-map),
 for each child in $a.[[children]]
   For each child node of $a, in ⟦tree order⟧(dom#concept-tree-order), run the following steps:
+for each descendant in Descendants($b) satisfying ($a is an Object with slot [[Element]])
+  ⟦For each⟧(infra#list-iterate) $a of $b's ⟦descendants⟧(dom#concept-tree-descendant), in ⟦tree order⟧(dom#concept-tree-order):
 for each descendant in Descendants($b) satisfying (IsAnHTMLElementNamed($a, "selectedcontent") is true)
   For each $a of $b's ⟦descendants⟧(dom#concept-tree-descendant) in ⟦tree order⟧(dom#concept-tree-order) that is a ⟦`selectedcontent`⟧(#the-selectedcontent-element) element:
 for each element in InclusiveDescendants($a) satisfying (IsAFormAssociatedElement(element) is true)
   If $a is a ⟦form-associated element⟧(#form-associated-element) or the ancestor of a ⟦form-associated element⟧(#form-associated-element):
+for each navigable in AncestorNavigables($b) do #append(ActiveWindowOfANavigable(navigable), $a)
+  ⟦Extend⟧(infra#list-extend) $a with the ⟦active window⟧(#nav-window) of each of $b's ⟦ancestor navigables⟧(#ancestor-navigables).
+for each navigable in DescendantNavigables($b) do if SameOrigin(ActiveDocument(navigable).[[origin]], $b.[[origin]]) is true then #append(ActiveWindowOfANavigable(navigable), $a)
+  ⟦Extend⟧(infra#list-extend) $a with the ⟦active window⟧(#nav-window) of each of $b's ⟦descendant navigables⟧(#descendant-navigables), filtered to include only those ⟦navigables⟧(#navigable) whose ⟦active document⟧(#nav-document)'s ⟦origin⟧(dom#concept-document-origin) is ⟦same origin⟧(#same-origin) with $b's ⟦origin⟧(dom#concept-document-origin).
 for each textTrack in element.[[list of text tracks]] do if textTrack.[[text track kind]] is one of ("chapters", "metadata") and HasATrackElementWithTheDefaultAttribute(textTrack) is true and textTrack.[[text track mode]] is ~disabled~ then set textTrack.[[text track mode]] = ~hidden~
   If there are any ⟦text tracks⟧(#text-track) in the ⟦media element⟧(#media-element)'s ⟦list of text tracks⟧(#list-of-text-tracks) whose ⟦text track kind⟧(#text-track-kind) is ⟦`chapters`⟧(#dom-texttrack-kind-metadata) or ⟦`metadata`⟧(#dom-texttrack-kind-metadata) that correspond to ⟦`track`⟧(#the-track-element) elements with a ⟦`default`⟧(#attr-track-default) attribute set whose ⟦text track mode⟧(#text-track-mode) is set to ⟦disabled⟧(#text-track-disabled), then set the ⟦text track mode⟧(#text-track-mode) of all such tracks to ⟦hidden⟧(#text-track-hidden).
 if #contextStackEmpty() then perform PerformAMicrotaskCheckpoint()
@@ -2751,6 +2845,8 @@ if $a is 0 or $a modulo $b is not 0 then return ThrowCompletion(NewDOMException(
   If $a is not a nonzero integral multiple of $b, then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $a is 0 then jump to "create"
   Rewind: If there are no entries before $a in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements), then jump to the step labeled create.
+if $a is TheFocusedAreaAround($a) then return ~unused~
+  If $a is the ⟦currently focused area of a top-level traversable⟧(#currently-focused-area-of-a-top-level-traversable), then return.
 if $a is a (Script Record | Cyclic Module Record) then
   If $a is a ⟦Script Record⟧(ecma262#sec-script-records) or a ⟦Cyclic Module Record⟧(ecma262#sec-cyclic-module-records):
 if $a is a Cyclic Module Record and ModuleRequestsEqual($b, $a.[[$c]][0]) is true then
@@ -2761,12 +2857,16 @@ if $a is a Record then perform ! InvokeACallbackFunction($a, $b, $c, $d)
   If $a is a ⟦`Function`⟧(webidl#common-Function), then ⟦invoke⟧(webidl#invoke-a-callback-function) $a given $b and $c, and with ⟦callback this value⟧(webidl#dfn-callback-this-value) set to $d.
 if $a is a document rule conjunction then
   A ⟦document rule predicate⟧(#document-rule-predicate) $a ⟦matches⟧(=dr-predicate-matches) an ⟦`a`⟧(#the-a-element) or ⟦`area`⟧(#the-area-element) element _el_ if the following steps return true, switching on $a's type: ↪ ⟦document rule conjunction⟧(#document-rule-conjunction)
+if $a is a navigable or TheSequentialFocusNavigationOrderOf(TheDOMAnchorOf($a).[[node document]]) contains $a then let $b = "sequential" else let $b = "DOM"
+  Loop: Let _$b_ be ⟦*"sequential"*⟧(#selection-mechanism-sequential) if $a is a ⟦navigable⟧(#navigable) or if $a is in its ⟦`Document`⟧(#document)'s ⟦sequential focus navigation order⟧(#sequential-focus-navigation-order). Otherwise, $a is not in its ⟦`Document`⟧(#document)'s ⟦sequential focus navigation order⟧(#sequential-focus-navigation-order); let _$b_ be ⟦*"DOM"*⟧(#selection-mechanism-dom).
 if $a is a normal then return $a
   If $a is a normal completion, then return $a.
 if $a is a throw then perform ReportAnException($a.[[$c]], $b.[[GlobalObject]])
   If $a is an ⟦abrupt completion⟧(ecma262#sec-completion-record-specification-type), then ⟦report an exception⟧(#report-an-exception) given by $a.[[$c]] for $b's ⟦global object⟧(#concept-realm-global).
 if $a is an Object with slot [[DedicatedWorkerGlobalScope]] then perform QueueAGlobalTask(~DOM manipulation task source~, TheWorkerOf($a).[[Realm]].[[GlobalObject]], closure())
   If $a implements ⟦`DedicatedWorkerGlobalScope`⟧(#dedicatedworkerglobalscope), ⟦queue a global task⟧(#queue-a-global-task) on the ⟦DOM manipulation task source⟧(#dom-manipulation-task-source) with the $a's associated ⟦`Worker`⟧(#worker)'s ⟦relevant global object⟧(#concept-relevant-global) to run these steps:
+if $a is an Object with slot [[Document]] and TheBodyElement($a) is not null then set $a = TheBodyElement($a)
+  If $a is a ⟦`Document`⟧(#document) that has a ⟦body element⟧(#the-body-element-2), then let $a be ⟦the body element⟧(#the-body-element-2) of that ⟦`Document`⟧(#document).
 if $a is an Object with slot [[Document]] then set $b = $a.[[encoding]]
   If $a is a ⟦`Document`⟧(#document) object, then set $b to $a's ⟦character encoding⟧(dom#concept-document-encoding).
 if $a is an Object with slot [[Element]] and IsOnAStackOfOpenElements($a) is false then perform ProcessInternalResourceLinks($a.[[node document]])
@@ -2779,6 +2879,8 @@ if $a is an Object with slot [[ErrorEvent]] and $a.[[type]] is "error" and $a.[[
   Let _$b_ be true if $a is an ⟦`ErrorEvent`⟧(#errorevent) object, $a's ⟦`type`⟧(dom#dom-event-type) is ⟦*"error"*⟧(#event-error), and $a's ⟦`currentTarget`⟧(dom#dom-event-currenttarget) implements the ⟦`WindowOrWorkerGlobalScope`⟧(#windoworworkerglobalscope) mixin. Otherwise, let _$b_ be false.
 if $a is an Object with slot [[EventTarget]] then set $b = FireAnErrorEvent($a, $c)
   If $a implements ⟦`EventTarget`⟧(dom#interface-eventtarget), then set $b to the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`error`⟧(#event-error) at $a, using ⟦`ErrorEvent`⟧(#errorevent), with the ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to true, and additional attributes initialized according to $c.
+if $a is an Object with slot [[HTMLElement]] and $a.[[popover visibility state]] is ~showing~ and $a.[[popover trigger]] is not null then return $a.[[popover trigger]]
+  If $a is in the ⟦popover showing state⟧(#popover-showing-state) and has a ⟦popover trigger⟧(#popover-trigger) set, then return $a's ⟦popover trigger⟧(#popover-trigger).
 if $a is an Object with slot [[HTMLElement]] then perform HTMLElementInsertionSteps($a)
   If $a is an element whose ⟦namespace⟧(dom#concept-element-namespace) is the ⟦HTML namespace⟧(infra#html-namespace), and this standard defines ⟦HTML element insertion steps⟧(#html-element-insertion-steps) for $a's ⟦local name⟧(dom#concept-element-local-name), then run the corresponding ⟦HTML element insertion steps⟧(#html-element-insertion-steps) given $a.
 if $a is an Object with slot [[HTMLElement]] then perform HTMLElementMovingSteps($a, $b, $c)
@@ -2797,6 +2899,8 @@ if $a is an Object with slot [[WorkerGlobalScope]] then let $b = $a else let $b 
   Let _$b_ be $a if that is a ⟦`WorkerGlobalScope`⟧(#workerglobalscope) object; otherwise let _$b_ be the ⟦`WindowProxy`⟧(#windowproxy) that corresponds to $a.
 if $a is an abrupt then
   If $a is an ⟦abrupt completion⟧(ecma262#sec-completion-record-specification-type):
+if $a is an area shape then #append($a.[[area element]], $b)
+  If $a is an ⟦`area`⟧(#the-area-element) element's shape, then ⟦append⟧(infra#list-append) that ⟦`area`⟧(#the-area-element) element to $b.
 if $a is false then perform ? UponRejection($b, steps(given $e: perform ReportAnException($c, GlobalObjectOf($d.[[settings object]]))))
   If $a is false, then ⟦upon rejection⟧(webidl#upon-rejection) of $b with $c, ⟦report an exception⟧(#report-an-exception) given by _$e_ for $d's ⟦settings object⟧(#settings-object)'s ⟦global object⟧(#concept-settings-object-global).
 if $a is false then set $b = ? GetTrustedTypeCompliantString("TrustedHTML", document.[[Realm]].[[GlobalObject]], $b, $c, $d)
@@ -2821,6 +2925,10 @@ if $a is not 0 then set $b = ~on~
   If $a is nonzero, then let $b be on.
 if $a is not a List then set $a = « $a »
   If $a is an ⟦`unrestricted double`⟧(webidl#idl-unrestricted-double) or ⟦`DOMPointInit`⟧(geometry#dictdef-dompointinit), then set $a to « $a ».
+if $a is not an Object with slot [[Document]] and $a is not a navigable then set $a = TheDOMAnchorOf($a).[[node document]]
+  If $a is a ⟦focusable area⟧(#focusable-area), then set $a to $a's ⟦DOM anchor⟧(#dom-anchor)'s ⟦node document⟧(dom#concept-node-document).
+if $a is not an Object with slot [[Element]] or HasContentAttribute($a, "autofocus") is false then continue
+  If $a does not have an ⟦`autofocus`⟧(#attr-fe-autofocus) content attribute, then ⟦continue⟧(infra#iteration-continue).
 if $a is not an Object with slot [[Element]] or IsAnHtmlElementOfAnHTMLDocument($a) is true then set $a = CreateAnElement(thisObject.[[node document]], $b, "http://www.w3.org/1999/xhtml")
   If $a is not an ⟦`Element`⟧(dom#interface-element) or all of the following are true: • $a's ⟦node document⟧(dom#concept-node-document) is an HTML document; • $a's ⟦local name⟧(dom#concept-element-local-name) is ⟦*"html"*⟧(#the-html-element); and • $a's ⟦namespace⟧(dom#concept-element-namespace) is the ⟦HTML namespace⟧(infra#html-namespace), then set $a to the result of ⟦creating an element⟧(dom#concept-create-element) given ⟦this⟧(webidl#this)'s ⟦node document⟧(dom#concept-node-document), $b, and the ⟦HTML namespace⟧(infra#html-namespace).
 if $a is not an Object with slot [[HTMLElement]] and $a is not an Object with slot [[SVGElement]] then return ~unused~
@@ -2857,6 +2965,10 @@ if $a is not null then let $b = ParseACSSColorValue(givenValue, $a) else let $b 
   Let _$b_ be the result of ⟦parsing⟧(css-color#parse-a-css-color-value) the given value with $a if non-null.
 if $a is not null then let $c = URLSerializer($a) else let $c = $b
   Let _$c_ be the ⟦serialization⟧(url#concept-url-serializer) of $a, if $a is non-null; otherwise, $b.
+if $a is not null then perform FireAFocusEvent("blur", $a, $b)
+  If $a is not null, ⟦fire a focus event⟧(#fire-a-focus-event) named ⟦`blur`⟧(#event-blur) at $a, with $b as the related target.
+if $a is not null then perform FireAFocusEvent("focus", $a, $b)
+  If $a is not null, ⟦fire a focus event⟧(#fire-a-focus-event) named ⟦`focus`⟧(#event-focus) at $a, with $b as the related target.
 if $a is not null then set $a = NewBlobRepresenting($a, thisObject.[[Realm]])
   If $a is non-null, then set $a to a new ⟦`Blob`⟧(file-api#dfn-Blob) object, created in the ⟦relevant realm⟧(#concept-relevant-realm) of this ⟦`canvas`⟧(#canvas) element, representing $a.
 if $a is not null then set $a = SerializeTheBitmapAsAFile($a, $b, $c)
@@ -2874,6 +2986,8 @@ if $a is not one of (0x22, 0x27) then return ~failure~
 if $a is not present then
   If $a was not given:
   If a $a argument was not provided:
+if $a is not present then return ~unused~
+  If no $a was specified, then return.
 if $a is not present then set $a = undefined
   If the algorithm was passed some arguments, let $a be the first such argument. Otherwise, let $a be undefined.
 if $a is not ~empty~ then #append($a, $b)
@@ -2957,12 +3071,16 @@ if $a is present then let $c = $a else let $c = ANewTimerID($b)
   If $a was given, let _$c_ be $a; otherwise, let _$c_ be an ⟦implementation-defined⟧(infra#implementation-defined) integer that is greater than zero and does not already ⟦exist⟧(infra#map-exists) in $b's ⟦map of setTimeout and setInterval IDs⟧(#map-of-settimeout-and-setinterval-ids).
 if $a is present then set $b.[[isTrusted]] = false
   If the $a is set, initialize $b's ⟦`isTrusted`⟧(dom#dom-event-istrusted) attribute to false.
+if $a is traversable or $a is not a navigable and TheTraversableOf($a) is NodeNavigable(TheDOMAnchorOf($a)) then perform TransferTheFocusToTheUserAgent(traversable, $b); return ~unused~
+  If $a is a ⟦top-level traversable⟧(#top-level-traversable), or a ⟦focusable area⟧(#focusable-area) in the ⟦top-level traversable⟧(#top-level-traversable), the user agent should transfer focus to its own controls appropriately (if any), honouring $b, and then return. If the user agent has no ⟦sequentially focusable⟧(#sequentially-focusable) controls — a kiosk-mode browser, for instance — then the user agent may instead restart these steps with the $a being the ⟦top-level traversable⟧(#top-level-traversable) itself.
 if $a is true and $b is false then jump to "next byte"
   If $a is true but $b is false, then jump to the step below labeled next byte.
 if $a is true and IsAnHTMLElementNamed($b, "picture") is true then perform CountAsARelevantMutation($c)
   If $a is true and $b is a ⟦`picture`⟧(#the-picture-element) element, then count this as a ⟦relevant mutation⟧(#relevant-mutations) for $c.
 if $a is true then perform FireAnEvent("load", $b, TheInterface("Event"), Record {  })
   If $a is true, ⟦fire an event⟧(dom#concept-event-fire) named ⟦`load`⟧(#event-load) at $b.
+if $a is true then perform HandleTheKeyEvent($b, event)
+  If $a is true, then let $b handle the key event. This might include ⟦firing a `click` event⟧(#fire-a-click-event) at _targetNode_.
 if $a is true then perform ReportAnException($b, $c.[[Realm]].[[GlobalObject]], true)
   If $a is true, then ⟦report⟧(#report-an-exception) $b for $c's ⟦relevant global object⟧(#concept-relevant-global) with ⟦_omitError_⟧(#report-exception-omiterror) set to true.
 if $a is true then perform ReportToADeveloperConsole(~rejection~, $b.[[$c]])
@@ -3026,6 +3144,8 @@ if $a.[[$f]] is $b then set $c = ANewObjectWithSlots($b, $d, Record { [[$g]]: $e
   If $a.[[$f]] is $b, then set $c to a new DataView object in $d whose [[$g]] internal slot value is $e, whose [[$h]] internal slot value is $a.[[$h]], and whose [[$i]] internal slot value is $a.[[$i]].
 if $a.[[Detached]] is true then return ThrowCompletion(NewDOMException("InvalidStateError"))
   If $a's ⟦[[Detached]]⟧(#detached) internal slot value is set to true, then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if $a.[[active sandboxing flag set]] contains ~sandboxed automatic features browsing context flag~ then return ~unused~
+  If $a's ⟦active sandboxing flag set⟧(#active-sandboxing-flag-set) has the ⟦sandboxed automatic features browsing context flag⟧(#sandboxed-automatic-features-browsing-context-flag), then return.
 if $a.[[active sandboxing flag set]] contains ~sandboxed scripts browsing context flag~ then return null
   If $a's ⟦active sandboxing flag set⟧(#active-sandboxing-flag-set) has its ⟦sandboxed scripts browsing context flag⟧(#sandboxed-scripts-browsing-context-flag) set, then return null.
 if $a.[[alpha]] is true then perform FillTheBitmap($a.[[output bitmap]], « 0, 0, 0, 0 »)
@@ -3041,6 +3161,7 @@ if $a.[[bitmap]].[[origin-clean]] is false then return true else return false
 if $a.[[clonable]] is true then set s = ConcatenationOf(« s, $b, <U+0022 (")>, <U+0022 (")> »)
   If $a's ⟦clonable⟧(dom#shadowroot-clonable) is set, then append $b*""*.
 if $a.[[content navigable]] is null then continue
+  If $a's ⟦content navigable⟧(#content-navigable) is null, then continue.
   If $a's ⟦content navigable⟧(#content-navigable) is null, then ⟦continue⟧(infra#iteration-continue).
 if $a.[[delegates focus]] is true then set s = ConcatenationOf(« s, $b, <U+0022 (")>, <U+0022 (")> »)
   If $a's ⟦delegates focus⟧(dom#shadowroot-delegates-focus) is set, then append $b*""*.
@@ -3074,10 +3195,14 @@ if $a.[[mode]] is $b then set s = Appended(s, $b) else set s = Appended(s, $c)
   If $a's ⟦mode⟧(dom#shadowroot-mode) is $b, then append $b. Otherwise, append $c.
 if $a.[[mode]] is $c then set $b.[[mode]] = $c
   If $a is in ⟦quirks mode⟧(dom#concept-document-quirks), then set $b's ⟦mode⟧(dom#concept-document-mode) to $c.
+if $a.[[parent]] is DocumentElement($a.[[node document]]) then return $a.[[parent]].[[node document]]
+  If $a's parent is the ⟦document element⟧(dom#document-element), then return the parent's ⟦node document⟧(dom#concept-node-document).
 if $a.[[parent]] is an Object with slot [[Document]] then return ~unused~
   If $a is in a ⟦`Document`⟧(#document) node, then return.
 if $a.[[parent]] is an Object with slot [[HTMLTemplateElement]] then set $a = InsideAfterTheLastChild(TemplateContentsOf($a.[[parent]]))
   If the $a is inside a ⟦`template`⟧(#the-template-element) element, let it instead be inside the ⟦`template`⟧(#the-template-element) element's ⟦template contents⟧(#template-contents), after its last child (if any).
+if $a.[[parent]] is an Object with slot [[ShadowRoot]] then return $a.[[parent]].[[host]]
+  If $a's parent is a ⟦shadow root⟧(dom#concept-shadow-root), then return the parent's ⟦host⟧(dom#concept-documentfragment-host).
 if $a.[[parent]] is not null then let $b = InsideBefore($a.[[parent]], $a); #goTo(3)
   If $a has a parent node, then let _$b_ be inside $a's parent node, immediately before $a, and abort these steps.
 if $a.[[parser document]] is not null then return ~unused~
@@ -3102,6 +3227,8 @@ if $a.[[slot assignment]] is $b then set s = ConcatenationOf(« s, $c, <U+0022 (
   If $a's ⟦slot assignment⟧(dom#dom-shadowroot-slot-assignment) is $b, then append ${c}manual*""*.
 if $a.[[steps to run when the result is ready]] is not null then perform $a.[[steps to run when the result is ready]].()
   If $a's ⟦steps to run when the result is ready⟧(#steps-to-run-when-the-result-is-ready) are not null, then run them.
+if $a.[[system focus]] is false then return null
+  If $a does not have ⟦system focus⟧(#system-focus), then return null.
 if $a.[[type]] is $b and $a.[[parser document]] is not null and HasAStyleSheetThatIsBlockingScripts($a.[[parser document]]) is true and IsAnXMLParserOrNotNestedMoreThanOnce($a.[[parser document]].[[parser]]) is true then
   If all of the following are true: • $a's ⟦type⟧(#concept-script-type) is $b; • $a is ⟦parser-inserted⟧(#parser-inserted); • $a's ⟦parser document⟧(#parser-document) ⟦has a style sheet that is blocking scripts⟧(#has-a-style-sheet-that-is-blocking-scripts); and • either the parser that created $a is an ⟦XML parser⟧(#xml-parser), or it's an ⟦HTML parser⟧(#html-parser) whose ⟦script nesting level⟧(#script-nesting-level) is not greater than one, then:
 if $a.[[type]] is $b and AnAttributeOfAScript($a, "src") is not null or $a.[[type]] is $c then
@@ -3116,8 +3243,12 @@ if $a["imageOrientation"] is "flipY" then set $b = FlippedVerticallyAsStored($b,
   If the value of the ⟦`imageOrientation`⟧(=dom-imagebitmapoptions-imageorientation) member of $a is ⟦*"flipY"*⟧(=dom-imageorientation-flipy), $b must be flipped vertically, disregarding any image orientation metadata of the source (such as EXIF metadata), if any.
 if $a["pixelFormat"] is "rgba-unorm8" then set $b.[[data]] = ANewTypedArrayOnItsOwnBuffer("Uint8ClampedArray", 4 * $c * $d)
   If $a[⟦*"pixelFormat"*⟧(#dom-imagedatasettings-pixelformat)] is ⟦*"rgba-unorm8"*⟧(#dom-imagedatapixelformat-rgba-unorm8), then initialize the ⟦`data`⟧(#dom-imagedata-data) attribute of $b to a new ⟦`Uint8ClampedArray`⟧(webidl#idl-Uint8ClampedArray) object. The ⟦`Uint8ClampedArray`⟧(webidl#idl-Uint8ClampedArray) object must use a new ⟦`ArrayBuffer`⟧(webidl#idl-ArrayBuffer) for its storage, and must have a zero byte offset and byte length equal to the length of its storage, in bytes. The storage ⟦`ArrayBuffer`⟧(webidl#idl-ArrayBuffer) must have a length of 4 × $c × $d bytes.
+if $a["preventScroll"] is false then perform ScrollATargetIntoView(thisObject, $b, $c, $c)
+  If $a[⟦*"preventScroll"*⟧(=dom-focusoptions-preventscroll)] is false, then ⟦scroll a target into view⟧(cssom-view-1#scroll-a-target-into-view) given ⟦this⟧(webidl#this), $b, $c, and $c.
 if $a[$b] is not an ordered map then throw TypeError
   If $a[$b] is not an ⟦ordered map⟧(infra#ordered-map), then throw a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) indicating that the value for the $b top-level key needs to be a JSON object.
+if $b does not contain $a then return ~unused~
+  If $a is not one of the entries in $b, then return.
 if $b is #listLength($a.[[dash list]]) then set $b = 0
   If it is equal to the number of entries in $a's ⟦dash list⟧(#dash-list), then let $b be 0.
 if $b is $a then
@@ -3127,6 +3258,8 @@ if $b is 0 or $a modulo $b is not 0 then return ThrowCompletion(NewDOMException(
   If $a is not an integral multiple of $b, then throw an ⟦*"IndexSizeError"*⟧(webidl#indexsizeerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if $b is an Object with slot [[Window]] then let $d = $a else let $d = $c
   Let _$d_ be $a if $b is a ⟦`Window`⟧(#window) object; $c otherwise.
+if $b is not null and IsShadowIncludingInclusiveAncestor($a, $b) is true then return $b
+  If $a is a ⟦shadow-including inclusive ancestor⟧(dom#concept-shadow-including-inclusive-ancestor) of $b, then return $b.
 if $b is not present then set $b = $a
   If $b was not supplied, let $b be $a.
 if $b is true then let $d = $a else let $d = $c
@@ -3169,6 +3302,12 @@ if ? ByteAt(position) is one of (0x22, 0x27) then
   ↪ If it is 0x22 (") or 0x27 (')
 if AdjustedCurrentNode().[[namespace]] is "http://www.w3.org/2000/svg" then perform AdjustTheSVGTagName(TheParser().[[token]])
   If the ⟦adjusted current node⟧(#adjusted-current-node) is an element in the ⟦SVG namespace⟧(infra#svg-namespace), and the token's tag name is one of the ones in the first column of the following table, change the tag name to the name given in the corresponding cell in the second column. (This fixes the case of SVG elements that are not all lowercase.)
+if AllowFocusSteps($a) is false then return ~unused~
+  If the ⟦allow focus steps⟧(#allow-focus-steps) given $a return false, then return.
+if AllowFocusSteps(ActiveDocument($a)) is false then return ~unused~
+  If the ⟦allow focus steps⟧(#allow-focus-steps) given $a's ⟦active document⟧(#nav-document) return false, then return.
+if AllowFocusSteps(thisObject.[[node document]]) is false then return ~unused~
+  If the ⟦allow focus steps⟧(#allow-focus-steps) given ⟦this⟧(webidl#this)'s ⟦node document⟧(dom#concept-node-document) return false, then return.
 if AnAttributeOfAScript($a, "async") is not null or $a.[[force async]] is true then
   If $a has an ⟦`async`⟧(#attr-script-async) attribute or $a's ⟦force async⟧(#script-force-async) is true:
 if AnAttributeOfAScript($a, "integrity") is null then set $b.[[integrity metadata]] = ResolveAModuleIntegrityMetadata($c, $d)
@@ -3314,6 +3453,12 @@ if GetAnAttributeByNamespace("http://www.w3.org/2000/xmlns/", "xlink", $a) is no
   Similarly, if $a has an `xmlns:xlink` attribute in the ⟦XMLNS namespace⟧(infra#xmlns-namespace) whose value is not the ⟦XLink Namespace⟧(infra#xlink-namespace), that is a ⟦parse error⟧(#parse-errors).
 if GlobalObjectOf($a) is an Object with slot [[Window]] and IsFullyActive(GlobalObjectOf($a).[[associated Document]]) is false then return $b
   If the ⟦global object⟧(#concept-settings-object-global) specified by $a is a ⟦`Window`⟧(#window) object whose ⟦`Document`⟧(#document) object is not ⟦fully active⟧(#fully-active), then return $b.
+if HasAContentNavigable($a) is true then
+  If $a is a ⟦navigable container⟧(#navigable-container) with a non-null ⟦content navigable⟧(#content-navigable):
+if HasAContentNavigable($a) is true then set $a = ActiveDocument($a.[[content navigable]])
+  If $a is a ⟦navigable container⟧(#navigable-container) with non-null ⟦content navigable⟧(#content-navigable), then set $a to the ⟦content navigable⟧(#content-navigable)'s ⟦active document⟧(#nav-document).
+if HasAContentNavigable(TheFocusedAreaOf($a)) is true then set $a = ActiveDocument(TheFocusedAreaOf($a).[[content navigable]])
+  If the ⟦focused area⟧(#focused-area-of-the-document) of $a is a ⟦navigable container⟧(#navigable-container) with a non-null ⟦content navigable⟧(#content-navigable), then set $a to the ⟦active document⟧(#nav-document) of that ⟦navigable container⟧(#navigable-container)'s ⟦content navigable⟧(#content-navigable).
 if HasAKeyOtherThan($a, « $b ») is true then
   If $a has any ⟦key⟧(infra#map-key) other than $b:
 if HasAKeyOtherThan($a, « $b, $c ») is true then
@@ -3324,6 +3469,8 @@ if HasAKeyOtherThan($a, « $b, $c, $d, $e, $f, $g, $h, $i, $j, $k ») is true th
   If $a has any ⟦key⟧(infra#map-key) other than $b, $c, $d, $e, $f, $g, $h, $i, $j, or $k:
 if HasAMediaElementAsAnAncestor(element) is true or HasAnObjectAncestorThatDoesNotShowItsFallback(element) is true or IsInADocument(element) is false or element.[[node document]].[[browsing context]] is null or IsFullyActive(element.[[node document]]) is false or IsOnAStackOfOpenElements(element) is true or IsBeingRendered(element) is false then jump to "fallback"
   If the element has an ancestor ⟦media element⟧(#media-element), or has an ancestor ⟦`object`⟧(#the-object-element) element that is not showing its ⟦fallback content⟧(#fallback-content), or if the element is not ⟦in a document⟧(dom#in-a-document) whose ⟦browsing context⟧(#concept-document-bc) is non-null, or if the element's ⟦node document⟧(dom#concept-node-document) is not ⟦fully active⟧(#fully-active), or if the element is still in the ⟦stack of open elements⟧(#stack-of-open-elements) of an ⟦HTML parser⟧(#html-parser) or ⟦XML parser⟧(#xml-parser), or if the element is not ⟦being rendered⟧(#being-rendered), then jump to the step below labeled fallback.
+if HasAShapeThatIsAFocusableArea($a) is true then
+  ↪ If $a is an ⟦`area`⟧(#the-area-element) element with one or more shapes that are ⟦focusable areas⟧(#focusable-area)
 if HasAStyleSheetThatIsBlockingScripts(TheParser().[[document]]) is true or $a.[[ready to be parser-executed]] is false then perform SpinTheEventLoop(steps(if HasAStyleSheetThatIsBlockingScripts(TheParser().[[document]]) is false and $a.[[ready to be parser-executed]] is true then return true else return false))
   If the parser's ⟦`Document`⟧(#document) ⟦has a style sheet that is blocking scripts⟧(#has-a-style-sheet-that-is-blocking-scripts) or $a's ⟦ready to be parser-executed⟧(#ready-to-be-parser-executed) is false: ⟦spin the event loop⟧(#spin-the-event-loop) until the parser's ⟦`Document`⟧(#document) ⟦has no style sheet that is blocking scripts⟧(#has-no-style-sheet-that-is-blocking-scripts) and $a's ⟦ready to be parser-executed⟧(#ready-to-be-parser-executed) becomes true.
 if HasAnAttributeOfAScript($a, "event") is true and HasAnAttributeOfAScript($a, "for") is true and $a.[[type]] is $b then
@@ -3408,6 +3555,10 @@ if HasTheKeyword(AttributeValue($a, "rel"), "noreferrer") is true then return $b
   If $a's ⟦link types⟧(#linkTypes) includes the ⟦`noreferrer`⟧(#link-type-noreferrer) keyword, then return $b.
 if HasTheLoadFailed(request) is true then perform FireAnEvent("error", element, TheInterface("Event"), Record {  }); jump to "fallback"
   If the load failed (e.g. there was an HTTP 404 error, there was a DNS error), ⟦fire an event⟧(dom#concept-event-fire) named ⟦`error`⟧(#event-error) at the element, then jump to the step below labeled fallback.
+if HasTheUserBegunToType(element.[[node document]]) is true then return ~unused~
+  If the user has indicated (for example, by starting to type in a form control) that they do not wish focus to be changed, then optionally return.
+if HasTransientActivation($a.[[Realm]].[[GlobalObject]]) is true then return true
+  If $a's ⟦relevant global object⟧(#concept-relevant-global) has ⟦transient activation⟧(#transient-activation), then return true.
 if HaveTheSameContents($a, CachedAttrAssociatedElements(thisObject, attribute.[[reflected content attribute name]])) is true then return CachedAttrAssociatedElementsObject(thisObject, attribute.[[reflected content attribute name]])
   If the contents of $a is equal to the contents of ⟦this⟧(webidl#this)'s ⟦cached _attr_-associated elements⟧(#cached-attr-associated-elements), then return ⟦this⟧(webidl#this)'s ⟦cached _attr_-associated elements object⟧(#cached-attr-associated-elements-object).
 if IsABlendModeOrACompositeMode(givenValue) is false then return ~unused~
@@ -3438,6 +3589,20 @@ if IsADirectionalityCapableAttribute(attribute) is true and TheStateOfDir(attrib
   ↪ If the attribute is a ⟦directionality-capable attribute⟧(#directionality-capable-attribute) and the element's ⟦`dir`⟧(#attr-dir) attribute is in the ⟦Auto⟧(#attr-dir-auto-state) state
 if IsADoctypeToken($a) is true then
   ↪ A DOCTYPE token {$a is not named}
+if IsAFocusableArea($a) is false then if $b is present then set $a = GetTheFocusableArea($a, $b) else set $a = GetTheFocusableArea($a)
+  If $a is not a ⟦focusable area⟧(#focusable-area), then set $a to the result of ⟦getting the focusable area⟧(#get-the-focusable-area) for $a, given $b if it was passed.
+if IsAFocusableArea($a) is false then perform PutItsScopeIn($a, result, 0)
+  If $a is not a ⟦focusable area⟧(#focusable-area), then replace $a with all of the items in $a's ⟦flattened tabindex-ordered focus navigation scope⟧(#flattened-tabindex-ordered-focus-navigation-scope).
+if IsAFocusableArea($a) is false then return ~unused~
+  If $a is not a ⟦focusable area⟧(#focusable-area), then return.
+if IsAFocusableArea($a) is false then set $a = GetTheFocusableArea($a)
+  If $a is not a ⟦focusable area⟧(#focusable-area), then set $a to the result of ⟦getting the focusable area⟧(#get-the-focusable-area) for $a.
+if IsAFocusableArea($a) is true and IsInert(TheDOMAnchorOf($a)) is true then return ~unused~
+  If $a is a ⟦focusable area⟧(#focusable-area) and its ⟦DOM anchor⟧(#dom-anchor) is ⟦inert⟧(#inert), then return.
+if IsAFocusableArea($a) is true and TheFocusedAreaOf(TheDOMAnchorOf($a).[[node document]]) is not $a then
+  If $a is a ⟦focusable area⟧(#focusable-area), and the ⟦focused area of the document⟧(#focused-area-of-the-document) is not $a:
+if IsAFocusableArea($a) is true then let $c = $a else let $c = GetTheFocusableArea($a, $b)
+  Let _$c_ be $a, if $a is a ⟦focusable area⟧(#focusable-area); otherwise let _$c_ be the result of ⟦getting the focusable area⟧(#get-the-focusable-area) for $a given $b.
 if IsAFormAssociatedElement($a) is true and $a.[[form owner]] is not null and Root($a) is not Root($a.[[form owner]]) then perform ResetTheFormOwner($a)
   If $a is a ⟦form-associated element⟧(#form-associated-element) with a non-null ⟦form owner⟧(#form-owner) and $a and its ⟦form owner⟧(#form-owner) are no longer in the same ⟦tree⟧(dom#concept-tree), then ⟦reset the form owner⟧(#reset-the-form-owner) of $a.
 if IsAFormAssociatedElement($a) is true and IsFormAssociatedCustomElement($a) is false and TheParser().[[form element pointer]] is not null and HasAnElementOnTheStack(« "template" ») is false and (IsAListedElement($a) is false or FirstAttributeNamed($a, "form") is null) and Root($b) is Root(TheParser().[[form element pointer]]) then perform AssociateWithAForm($a, TheParser().[[form element pointer]]); set $a.[[parser inserted flag]] = true
@@ -3458,6 +3623,8 @@ if IsAResettableElement($a) is true and IsFormAssociatedCustomElement($a) is fal
   If $a is a ⟦resettable element⟧(#category-reset) and not a ⟦form-associated custom element⟧(#form-associated-custom-element), then invoke its ⟦reset algorithm⟧(#concept-form-reset-control).
 if IsASecureContext($a) is false then return true else return false
   An ⟦environment⟧(#environment) is a ⟦non-secure context⟧(=non-secure-context) if it is not a ⟦secure context⟧(#secure-context). {$a is not named}
+if IsAShapeOf(TheFocusedAreaAround($a), $a) is true then set $a = TheFocusedAreaAround($a)
+  If $a is an ⟦`area`⟧(#the-area-element) element and one of its shapes is the ⟦currently focused area of a top-level traversable⟧(#currently-focused-area-of-a-top-level-traversable), or, if $a is an element with one or more scrollable regions, and one of them is the ⟦currently focused area of a top-level traversable⟧(#currently-focused-area-of-a-top-level-traversable), then let $a be that ⟦currently focused area of a top-level traversable⟧(#currently-focused-area-of-a-top-level-traversable).
 if IsASpeculationRuleEagerness($a[$b]) is false then
   If $a[$b] is not a ⟦speculation rule eagerness⟧(#speculation-rule-eagerness):
 if IsASpeculationRuleTag($a[$b]) is false then throw TypeError
@@ -3472,6 +3639,8 @@ if IsASupportedImageFormat(format) is false or HasNoImageDimensions($a, format) 
   If $a is not in a supported image file format (e.g., it's not an image at all), or if $a is corrupted in some fatal way such that the image dimensions cannot be obtained (e.g., a vector graphic with no natural size), then ⟦queue a global task⟧(#queue-a-global-task), using the ⟦bitmap task source⟧(#bitmap-task-source), to reject $b with an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException) and abort these steps.
 if IsASupportedProvider(thisObject) is false then return ThrowCompletion(NewDOMException("NotSupportedError"))
   If ⟦this⟧(webidl#this) is not ⟦supported⟧(#concept-animationframeprovider-supported), then throw a ⟦*"NotSupportedError"*⟧(webidl#notsupportederror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if IsATopLevelTraversable($a) is true then perform NotifyTheUserThatThePageWantsTheFocus($a)
+  If $a is a ⟦top-level traversable⟧(#top-level-traversable), user agents are encouraged to trigger some sort of notification to indicate to the user that the page is attempting to gain focus.
 if IsAValidCustomElementName($a) is true then return TheInterface("HTMLElement")
   If $a is a ⟦valid custom element name⟧(#valid-custom-element-name), then return ⟦`HTMLElement`⟧(#htmlelement).
 if IsAValueOfTheIDLType($a, TheIDLType("HTMLOrSVGImageElement")) is true then
@@ -3483,6 +3652,8 @@ if IsAWindowEventLoop(#agentRecord().[[event loop]]) is true and IsAnyTaskRunnab
   If this is a ⟦window event loop⟧(#window-event-loop) that has no ⟦runnable⟧(#concept-task-runnable) ⟦task⟧(#concept-task) in this ⟦event loop⟧(#event-loop)'s ⟦task queues⟧(#task-queue):
 if IsAWorkerEventLoop(#agentRecord().[[event loop]]) is true then
   If this is a ⟦worker event loop⟧(#worker-event-loop-2):
+if IsAllowedToUse($a, "focus-without-user-activation") is true then return true
+  If $a is ⟦allowed to use⟧(#allowed-to-use) the ⟦*"focus-without-user-activation"*⟧(#focus-without-user-activation-feature) feature, then return true.
 if IsAnASCIIAlpha($a) is true then
   ↪ ⟦ASCII alpha⟧(infra#ascii-alpha) {$a is not named}
 if IsAnASCIIAlpha(TheParser().[[current input character]]) is true or TheParser().[[current input character]] is <U+005F LOW LINE> then
@@ -3573,6 +3744,8 @@ if IsAnHTMLElementNamedOneOf(CurrentNode(), « "td", "th" ») is false then perf
   If the ⟦current node⟧(#current-node) is not now a ⟦`td`⟧(#the-td-element) element or a ⟦`th`⟧(#the-th-element) element, then this is a ⟦parse error⟧(#parse-errors).
 if IsAnHTMLElementNamedOneOf(CurrentNode(), « $a, $b, $c, $d, $e, $f ») is true then perform HTMLParseError(); perform PopTheCurrentNode()
   If the ⟦current node⟧(#current-node) is an ⟦HTML element⟧(#html-elements) whose tag name is one of $a, $b, $c, $d, $e, or $f, then this is a ⟦parse error⟧(#parse-errors); pop the ⟦current node⟧(#current-node) off the ⟦stack of open elements⟧(#stack-of-open-elements).
+if IsAnHTMLElementNamedOneOf(thisObject, « "a", "area", "button", "frame", "iframe", "input", "object", "select", "textarea" ») is true or IsAnSVGElementNamed(thisObject, "a") is true or IsAMathMLElementNamed(thisObject, "a") is true or IsTheSummaryForItsParentDetails(thisObject) is true then return 0 else return -1
+  Return 0 if ⟦this⟧(webidl#this) is an ⟦`a`⟧(#the-a-element), ⟦`area`⟧(#the-area-element), ⟦`button`⟧(#the-button-element), ⟦`frame`⟧(#frame), ⟦`iframe`⟧(#the-iframe-element), ⟦`input`⟧(#the-input-element), ⟦`object`⟧(#the-object-element), ⟦`select`⟧(#the-select-element), ⟦`textarea`⟧(#the-textarea-element), or ⟦SVG `a`⟧(svg2#elementdef-a) element, or ⟦MathML `a`⟧(mathml-core#dfn-a) element, or is a ⟦`summary`⟧(#the-summary-element) element that is a ⟦summary for its parent details⟧(#summary-for-its-parent-details); otherwise −1.
 if IsAnHTTPSScheme(URLOfAResponse($a).[[scheme]]) is true and IsAJavaScriptMIMEType(ExtractAMIMEType($a.[[header list]])) is false then perform $b.(null); return ~unused~
   If all of the following are true: • $a's ⟦URL⟧(fetch#concept-response-url)'s ⟦scheme⟧(url#concept-url-scheme) is an ⟦HTTP(S) scheme⟧(fetch#http-scheme); and • the result of ⟦extracting a MIME type⟧(fetch#concept-header-extract-mime-type) from $a's ⟦header list⟧(fetch#concept-response-header-list) is not a ⟦JavaScript MIME type⟧(mimesniff#javascript-mime-type), then run $b given null, and abort these steps.
 if IsAnIframeSrcdocDocument($a) is true then
@@ -3614,14 +3787,20 @@ if IsDisabled($a) is true then perform EnqueueACustomElementCallbackReaction($a,
 if IsExposed(TheInterface($a), $b) is false then return ThrowCompletion(NewDOMException("DataCloneError"))
   If the interface identified by $a is not exposed in $b, then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
   If the interface identified by $a is not ⟦exposed⟧(webidl#dfn-exposed) in $b, then throw a ⟦*"DataCloneError"*⟧(webidl#datacloneerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
+if IsFeatureEnabledInDocumentForOrigin($a, $b, $b.[[origin]]) is $c then return true
+  If the result of running ⟦is feature enabled in document for origin⟧(https://w3c.github.io/webappsec-feature-policy/#is-feature-enabled) on $a, $b, and $b's ⟦origin⟧(dom#concept-document-origin) is $c, then return true.
 if IsFocused($a) is false or IsDescendant($a, $b.[[canvas]]) is false then return ~unused~
   If $a is not ⟦focused⟧(#focused) or is not a descendant of $b's ⟦`canvas`⟧(#canvas) element, then return.
+if IsFullyActive($a) is false then #removeFirst($b); continue
+  If $a is not ⟦fully active⟧(#fully-active), then ⟦remove⟧(infra#list-remove) _element_ from $b, and ⟦continue⟧(infra#iteration-continue).
 if IsFullyDecodable($a) is false then return ~bad~
   If $a is not ⟦fully decodable⟧(#img-good), then return bad.
 if IsInADocumentTree($a) is false then return ~unused~
   If $a is not ⟦in a document tree⟧(dom#in-a-document-tree), then return.
 if IsInNoPopoverState($a) is false then perform HideAPopover($a, false, false, false, null)
   If $a's ⟦`popover`⟧(#attr-popover) attribute is not in the ⟦No Popover⟧(#attr-popover-none-state) state, then run the ⟦hide popover algorithm⟧(#hide-popover-algorithm) given $a, false, false, false, and null.
+if IsInNoPopoverState($a) is false then return $a
+  If $a's ⟦`popover`⟧(#attr-popover) attribute is not in the ⟦No Popover⟧(#attr-popover-none-state) state, then return $a.
 if IsInNoPopoverState($a) is true then return ThrowCompletion(NewDOMException("NotSupportedError"))
   If $a's ⟦`popover`⟧(#attr-popover) attribute is in the ⟦No Popover⟧(#attr-popover-none-state) state, then throw a ⟦*"NotSupportedError"*⟧(webidl#notsupportederror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if IsInNoPopoverState($a) is true then return null
@@ -3630,6 +3809,10 @@ if IsInTheSpecialCategory($a) is true and IsAnHTMLElementNamedOneOf($a, « "addr
   If $a is in the ⟦special⟧(#special) category, but is not an ⟦`address`⟧(#the-address-element), ⟦`div`⟧(#the-div-element), or ⟦`p`⟧(#the-p-element) element, then jump to the step labeled done below.
 if IsInTheTopLayer($a) is true then perform RemoveAnElementFromTheTopLayerImmediately($a)
   If $a's ⟦node document⟧(dom#concept-node-document)'s ⟦top layer⟧(css-position-4#document-top-layer) ⟦contains⟧(infra#list-contain) $a, then ⟦remove an element from the top layer immediately⟧(css-position-4#remove-an-element-from-the-top-layer-immediately) given $a.
+if IsInert($a) is false then
+  If $a is not ⟦inert⟧(#inert):
+if IsInert(TheDOMAnchorOf($a)) is true then return ~unused~
+  If $a is ⟦inert⟧(#inert), then return.
 if IsInsideThePath($d, TraceAPath(IntendedPath($d, $c), $d), $a, $b, "nonzero") is true then return true
   If the point given by the $a and $b coordinates, when treated as coordinates in the canvas coordinate space unaffected by the current transformation, is inside the path that results from ⟦tracing⟧(#trace-a-path) the ⟦intended path⟧(#intended-path) for $c, using the ⟦nonzero winding rule⟧(#dom-context-2d-fillrule-nonzero), and using $d's line styles as set by its ⟦`CanvasPathDrawingStyles`⟧(#canvaspathdrawingstyles) mixin, then return true. Points on the resulting path must be considered to be inside the path.
 if IsInsideThePath(context, WithOpenSubpathsClosed(IntendedPath(context, $c)), $a, $b, $d) is true then return true
@@ -3658,6 +3841,10 @@ if IsScriptingDisabledFor($a) is true then return ~unused~
   If ⟦scripting is disabled⟧(#concept-n-noscript) for $a, then return.
 if IsScriptingDisabledFor($a) is true then set $b = ~Disabled~
   If $a's ⟦scripting is disabled⟧(#concept-n-script), then set $b to ⟦Disabled⟧(#scripting-mode-disabled).
+if IsShadowHost($a) is true and $a.[[shadow root]].[[delegates focus]] is false then return null
+  If $a is a ⟦shadow host⟧(dom#element-shadow-host) and its ⟦shadow root⟧(dom#concept-element-shadow-root)'s ⟦delegates focus⟧(dom#shadowroot-delegates-focus) is false, then return null.
+if IsShadowHost($a) is true and $a.[[shadow root]].[[delegates focus]] is true and TheDOMAnchorOfWhatIsFocusedAround($a) is not null and IsShadowIncludingInclusiveAncestor($a.[[shadow root]], TheDOMAnchorOfWhatIsFocusedAround($a)) is true then set $a = TheFocusedAreaAround($a)
+  If $a is a ⟦shadow host⟧(dom#element-shadow-host) whose ⟦shadow root⟧(dom#concept-element-shadow-root)'s ⟦delegates focus⟧(dom#shadowroot-delegates-focus) is true, and $a's ⟦shadow root⟧(dom#concept-element-shadow-root) is a ⟦shadow-including inclusive ancestor⟧(dom#concept-shadow-including-inclusive-ancestor) of the ⟦currently focused area of a top-level traversable⟧(#currently-focused-area-of-a-top-level-traversable)'s ⟦DOM anchor⟧(#dom-anchor), then set $a to that ⟦currently focused area of a top-level traversable⟧(#currently-focused-area-of-a-top-level-traversable).
 if IsShadowIncludingInclusiveAncestor($b, $a) is true and IsShadowIncludingDescendant($b, $c) is true then return ~unused~
   If $a is a ⟦shadow-including inclusive descendant⟧(dom#concept-shadow-including-inclusive-descendant) of $b and $b is a ⟦shadow-including descendant⟧(dom#concept-shadow-including-descendant) of $c, then return.
 if IsTheDocumentElementAnSVGSvgElement(thisObject) is true then
@@ -3705,6 +3892,10 @@ if NavigableOfAWindow(thisObject) is null then return null
   If ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable) is null, then return null.
 if NavigableOfAWindow(thisObject) is null then return ~unused~
   If ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable) is null, then return.
+if NodeNavigable($a) is null or TopLevelTraversableOfANavigable(NodeNavigable($a)).[[system focus]] is false then return false
+  If $a's ⟦node navigable⟧(#node-navigable)'s ⟦top-level traversable⟧(#nav-top) does not have ⟦system focus⟧(#system-focus), then return false.
+if NodeNavigable($a).[[system focus]] is true then perform FocusingSteps($a) else perform FocusUpdateSteps($b, « », null)
+  If $a's ⟦node navigable⟧(#node-navigable) has ⟦system focus⟧(#system-focus), then run the ⟦focusing steps⟧(#focusing-steps) for $a's ⟦viewport⟧(css2#viewport). Otherwise, apply any relevant platform-specific conventions for removing ⟦system focus⟧(#system-focus) from $a's ⟦node navigable⟧(#node-navigable), and run the ⟦focus update steps⟧(#focus-update-steps) given $b, an empty list, and null.
 if Root($a) is not an Object with slot [[ShadowRoot]] then set $b.[[currentScript]] = $a
   If $a's ⟦root⟧(dom#concept-tree-root) is not a ⟦shadow root⟧(dom#concept-shadow-root), then set $b's ⟦`currentScript`⟧(#dom-document-currentscript) attribute to $a.
 if Root($a) is not thisObject then return null
@@ -3741,6 +3932,8 @@ if StateOfTheAttribute($a, "type") is "reset" then perform ? ResetAForm($a.[[for
   If $a's ⟦`type`⟧(#attr-button-type) attribute is in the ⟦Reset Button⟧(#attr-button-type-reset-state) state, then ⟦reset⟧(#concept-form-reset) $a's ⟦form owner⟧(#form-owner), and return.
 if StateOfTheAttribute($a, "type") is ~Auto~ then return ~unused~
   If $a's ⟦`type`⟧(#attr-button-type) attribute is in the ⟦Auto⟧(#attr-button-type-auto-state) state, then return.
+if StringIndexOf(string, "#", 0) is ~not-found~ or StringIndexOf(string, "#", 0) = #stringLength(string) - 1 then return null
+  If the string being parsed does not contain a U+0023 NUMBER SIGN character, or if the first such character in the string is the last character in the string, then return null.
 if TextNodeBefore($a) is not null then perform AppendToTheDataOf(TextNodeBefore($a), $b)
   If there is a ⟦`Text`⟧(dom#interface-text) node immediately before $a, then append $b to that ⟦`Text`⟧(dom#interface-text) node's ⟦data⟧(dom#concept-cd-data).
 if TheActiveParser($a) is not null and TheActiveParser($a).[[script nesting level]] > 0 then return $a
@@ -3775,6 +3968,10 @@ if TheFirstStrongType(attribute.[[value]]) is one of (~AL~, ~R~) then return "rt
   Find the first character (in logical order) of the attribute's value that is of bidirectional character type L, AL, or R. If such a character is found and it is of bidirectional character type AL or R, the ⟦directionality of the attribute⟧(#directionality-of-the-attribute) is '⟦rtl⟧(#concept-rtl)'. Otherwise, the ⟦directionality of the attribute⟧(#directionality-of-the-attribute) is '⟦ltr⟧(#concept-ltr)'.
 if TheFirstSummaryOf($a) is not element then return false
   If $a's first ⟦`summary`⟧(#the-summary-element) element child is not this ⟦`summary`⟧(#the-summary-element) element, then return false.
+if TheFocusedAreaOf($a) is not $a or $a.[[target element]] is not null then
+  If $a's ⟦focused area⟧(#focused-area-of-the-document) is not $a itself, or $a has non-null ⟦target element⟧(#target-element):
+if TheFocusedAreaOf($a) is not null then set $a = TheFocusedAreaOf($a)
+  If $a's ⟦focused area⟧(#focused-area-of-the-document) is non-null, set $a to $a's ⟦focused area⟧(#focused-area-of-the-document).
 if TheFormattingElementNamed("a") is not null then perform HTMLParseError(); let earlier = TheFormattingElementNamed("a"); perform AdoptionAgencyAlgorithm(TheParser().[[token]]); perform RemoveTheFormattingElement(earlier); perform RemoveFromTheStack(earlier)
   If the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements) contains an ⟦`a`⟧(#the-a-element) element between the end of the list and the last ⟦marker⟧(#concept-parser-marker) on the list (or the start of the list if there is no ⟦marker⟧(#concept-parser-marker) on the list), then this is a ⟦parse error⟧(#parse-errors); run the ⟦adoption agency algorithm⟧(#adoption-agency-algorithm) for the token, then remove that element from the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements) and the ⟦stack of open elements⟧(#stack-of-open-elements) if the ⟦adoption agency algorithm⟧(#adoption-agency-algorithm) didn't already remove it (it might not have if the element is not ⟦in table scope⟧(#has-an-element-in-table-scope)).
 if TheFunctionBodyIn($a) is a List of SyntaxError object then
@@ -3869,6 +4066,10 @@ if TheValueOfAnAttributeOfAScript($a, "integrity") is not null then let $b = The
   If $a has an ⟦`integrity`⟧(#attr-script-integrity) attribute, then let _$b_ be that attribute's value. Otherwise, let _$b_ be the empty string.
 if TheValueOfAnAttributeOfAScript($a, "type") is "" or TheValueOfAnAttributeOfAScript($a, "type") is null and TheValueOfAnAttributeOfAScript($a, "language") is one of (null, "") then let typeString = $b
   If any of the following are true: • $a has a ⟦`type`⟧(#attr-script-type) attribute whose value is the empty string; • $a has no ⟦`type`⟧(#attr-script-type) attribute but it has a ⟦`language`⟧(#attr-script-language) attribute and that attribute's value is the empty string; or • $a has neither a ⟦`type`⟧(#attr-script-type) attribute nor a ⟦`language`⟧(#attr-script-language) attribute, then let _theScriptBlock'sTypeString_ for this ⟦`script`⟧(#script) element be $b.
+if TopLevelTraversableOfANavigable(NodeNavigable($a)) is not NodeNavigable($b) then #removeFirst($c); continue
+  If $a's ⟦node navigable⟧(#node-navigable)'s ⟦top-level traversable⟧(#nav-top) is not the same as $b's ⟦node navigable⟧(#node-navigable), then ⟦remove⟧(infra#list-remove) _element_ from $c, and ⟦continue⟧(infra#iteration-continue).
+if WaitsForAChangeEvent($a) is true then
+  If $a is an ⟦`input`⟧(#the-input-element) element, and the ⟦`change`⟧(#event-change) event ⟦applies⟧(#concept-input-apply) to the element, and the element does not have a defined ⟦activation behavior⟧(dom#eventtarget-activation-behavior), and the user has changed the element's ⟦value⟧(#concept-fe-value) or its list of ⟦selected files⟧(#concept-input-type-file-selected) while the control was focused without committing that change (such that it is different to what it was when the control was first focused):
 if WasConsumedAsPartOfAnAttribute() is true and EndsWithASemicolon(match) is false and IsAnEqualsSignOrAlphanumeric(NextInputCharacter()) is true then perform FlushCodePointsConsumedAsACharacterReference(); perform SwitchTo(TheParser().[[return state]])
   If the character reference was ⟦consumed as part of an attribute⟧(#charref-in-attribute), and the last character matched is not a U+003B SEMICOLON character (;), and the ⟦next input character⟧(#next-input-character) is either a U+003D EQUALS SIGN character (=) or an ⟦ASCII alphanumeric⟧(infra#ascii-alphanumeric), then, for historical reasons, ⟦flush code points consumed as a character reference⟧(#flush-code-points-consumed-as-a-character-reference) and switch to the _returnState_.
 if attribute is null then jump to "processing"
@@ -3975,10 +4176,14 @@ if imageData.[[data]] is ~could not be allocated~ then throw RangeError
   If the storage ⟦`ArrayBuffer`⟧(webidl#idl-ArrayBuffer) could not be allocated, then rethrow the ⟦`RangeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-rangeerror) thrown by JavaScript, and return.
 if isAttributeMode is true then set string = ReplaceInString(string, <U+0022 (")>, "&quot;")
   If the algorithm was invoked in the attribute mode, then replace any occurrences of the *""**" character by "*&quot;*".
+if isFromTheFocusedArea is true then let $a = CurrentlyFocusedArea(traversable) else let $a = traversable
+  Let _$a_ be the ⟦currently focused area of a top-level traversable⟧(#currently-focused-area-of-a-top-level-traversable), if the user requested to move focus sequentially from there, or else the ⟦top-level traversable⟧(#top-level-traversable) itself, if the user instead requested to move focus from outside the ⟦top-level traversable⟧(#top-level-traversable).
 if isWellFormed is false then
   If the previous step resulted in an XML well-formedness or XML namespace well-formedness error:
 if kind is ~RAWTEXT~ then perform SwitchTo(~RAWTEXT state~) else perform SwitchTo(~RCDATA state~)
   If the algorithm that was invoked is the ⟦generic raw text element parsing algorithm⟧(#generic-raw-text-element-parsing-algorithm), switch the tokenizer to the ⟦RAWTEXT state⟧(#rawtext-state); otherwise the algorithm invoked was the ⟦generic RCDATA element parsing algorithm⟧(#generic-rcdata-element-parsing-algorithm), switch the tokenizer to the ⟦RCDATA state⟧(#rcdata-state).
+if map is null then return null
+  If that returned null, then return. The image is not associated with an image map after all.
 if match is not null then
   ↪ If there is a match
 if node is an Object with slot [[Element]] and AttributeWith(node, "http://www.w3.org/XML/1998/namespace", "lang") is not null then
@@ -4007,6 +4212,8 @@ if parser.[[scripting mode]] is not ~Disabled~ then perform SwitchTo(~RAWTEXT st
   If ⟦scripting mode⟧(#scripting-mode) is not ⟦Disabled⟧(#scripting-mode-disabled), switch the tokenizer to the ⟦RAWTEXT state⟧(#rawtext-state). Otherwise, leave the tokenizer in the ⟦data state⟧(#data-state).
 if reaction is an upgrade reaction then
   ↪ ⟦upgrade reaction⟧(#upgrade-reaction)
+if requested is ~the next control~ then let $a = "forward" else let $a = "backward"
+  Let _$a_ be ⟦*"forward"*⟧(#sequential-focus-forward) if the user requested the next control, and ⟦*"backward"*⟧(#sequential-focus-backward) if the user requested the previous control.
 if resolved is a throw then
   If the previous step threw an exception:
 if sameOriginFallbackFlag is present and sameOriginFallbackFlag is true and $a is $b then set $a = $c
@@ -4015,6 +4222,8 @@ if settings["alpha"] is false then set $a.[[alpha]] = false
   If false, then set $a's ⟦alpha⟧(#concept-imagebitmaprenderingcontext-alpha) flag to false.
 if shadowBlur > 0 then
   If ⟦`shadowBlur`⟧(#dom-context-2d-shadowblur) is greater than 0:
+if some ancestor in $a satisfies (ancestor.[[target element]] is not null) then continue
+  If any ⟦`Document`⟧(#document) in $a has non-null ⟦target element⟧(#target-element), then ⟦continue⟧(infra#iteration-continue).
 if some another in $a satisfies (HaveTheSameItems(another, $b) is true) then continue
   If $a ⟦contains⟧(infra#list-contain) another group whose ⟦items⟧(infra#list-item) are the same as $b, ignoring order, then ⟦continue⟧(infra#iteration-continue).
 if some byte in $a satisfies (byte <= 0x20) then return ~failure~
@@ -4067,6 +4276,8 @@ if thisObject.[[throw-on-dynamic-markup-insertion counter]] > 0 then return Thro
   If ⟦this⟧(webidl#this)'s ⟦throw-on-dynamic-markup-insertion counter⟧(#throw-on-dynamic-markup-insertion-counter) is greater than zero, then throw an ⟦*"InvalidStateError"*⟧(webidl#invalidstateerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 if transportEncoding is not null then return Record { [[encoding]]: transportEncoding, [[confidence]]: ~certain~ }
   If the transport layer specifies a character encoding, and it is supported, return that encoding with the ⟦confidence⟧(#concept-encoding-confidence) certain.
+if traversable.[[sequential focus navigation starting point]] is not null and IsInsideOf(traversable.[[sequential focus navigation starting point]], $a) is true then set $a = traversable.[[sequential focus navigation starting point]]
+  If there is a ⟦sequential focus navigation starting point⟧(#sequential-focus-navigation-starting-point) defined and it is inside $a, then let $a be the ⟦sequential focus navigation starting point⟧(#sequential-focus-navigation-starting-point) instead.
 if value is null then
   If the attribute is not specified:
 in parts
@@ -4130,8 +4341,12 @@ let $a = #last(TheParser().[[stack of open elements]])
   Let _$a_ be the last node in the ⟦stack of open elements⟧(#stack-of-open-elements).
 let $a = #listLength(TheParser().[[list of active formatting elements]]) - 1
   Let _$a_ be the last (most recently added) element in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements).
+let $a = #substringFrom(string, StringIndexOf(string, "#", 0) + 1)
+  Let _$a_ be the string from the character immediately after the first U+0023 NUMBER SIGN character in the string being parsed up to the end of that string.
 let $a = AFictionalNodeWhoseOnlyChildIs(thisObject)
   Let _$a_ be a fictional node whose only child is ⟦this⟧(webidl#this).
+let $a = ActiveDocumentOfABrowsingContext(currentBrowsingContext).[[Realm]].[[GlobalObject]]
+  Let _$a_ be the ⟦current browsing context⟧(webdriver2#dfn-current-browsing-context)'s ⟦active window⟧(#active-window).
 let $a = AppropriatePlaceForInsertingANode()
   Let the _$a_ be the ⟦appropriate place for inserting a node⟧(#appropriate-place-for-inserting-a-node).
 let $a = AppropriateTemplateContentsOwnerDocument(element.[[node document]])
@@ -4148,6 +4363,8 @@ let $a = CreateAnEvent(TheInterface("PointerEvent"), target.[[Realm]])
   Let _$a_ be the result of ⟦creating an event⟧(dom#concept-event-create) using ⟦`PointerEvent`⟧(pointerevents#pointerevent-interface).
 let $a = CurrentNode()
   Initialize _$a_ to be the ⟦current node⟧(#current-node) (the bottommost node of the stack).
+let $a = CurrentlyFocusedArea(traversable)
+  Let _$a_ be the ⟦currently focused area of the top-level traversable⟧(#currently-focused-area-of-a-top-level-traversable).
 let $a = EncodingParseAURL(AttributeValue(element, "data"), element.[[node document]])
   Let _$a_ be the result of ⟦encoding-parsing a URL⟧(#encoding-parsing-a-url) given the ⟦`data`⟧(#attr-object-data) attribute's value, relative to the element's ⟦node document⟧(dom#concept-node-document).
 let $a = EncodingParseAURL(AttributeValue(element, "href"), element.[[node document]])
@@ -4187,8 +4404,12 @@ let $a = RenderedOnAnInfiniteTransparentBlackBitmap(context, shapeOrImage)
   Render the shape or image onto an infinite ⟦transparent black⟧(css-color#transparent-black) bitmap, creating image _$a_, as described in the previous sections. For shapes, the current fill, stroke, and line styles must be honored, and the stroke must itself also be subjected to the current transformation matrix.
 let $a = ResultOf(closure())
   Let _$a_ be the result of running these steps:
-let $a = TheDOMAnchorOfTheFocusedAreaOf(thisObject.[[node document]])
+let $a = RulesForParsingAHashNameReference(AttributeValue(image, "usemap"), "map", image)
+  Parse the attribute's value using the ⟦rules for parsing a hash-name reference⟧(#rules-for-parsing-a-hash-name-reference) to a ⟦`map`⟧(#the-map-element) element, with the element as the context node. This will return either an element (the _$a_) or null.
+let $a = TheDOMAnchorOf(TheFocusedAreaOf(thisObject.[[node document]]))
   Let _$a_ be ⟦this⟧(webidl#this)'s ⟦node document⟧(dom#concept-node-document)'s ⟦focused area⟧(#focused-area-of-the-document)'s ⟦DOM anchor⟧(#dom-anchor).
+let $a = TheDOMAnchorOfWhatIsFocusedAround(focusTarget)
+  Let _$a_ be the ⟦currently focused area of a top-level traversable⟧(#currently-focused-area-of-a-top-level-traversable)'s ⟦DOM anchor⟧(#dom-anchor).
 let $a = TheDefaultScriptFetchOptions()
   Let _$a_ be the ⟦default script fetch options⟧(#default-script-fetch-options).
 let $a = TheDefaultURLSearchVariance()
@@ -4288,6 +4509,8 @@ let $a = « »; set document.[[candidates for what the user does]] = « »
   Let _$a_ be an empty ⟦list⟧(infra#list).
 let $b = #first($a); #removeFirst($a)
   Remove the first element of $a, and let _$b_ be that element.
+let $b = #last($a)
+  Let _$b_ be $a's last entry.
 let $b = $a
   Let _$b_ be $a
   Let _$b_ be $a.
@@ -4354,6 +4577,9 @@ let $b = AFrozenArrayOfThePorts($a.[[$c]])
   Let _$b_ be a new ⟦frozen array⟧(webidl#dfn-frozen-array-type) consisting of all ⟦`MessagePort`⟧(#messageport) objects in $a.[[$c]], if any, maintaining their relative order.
 let $b = AStringThatRepresentsTheStackOf($a)
   Let _$b_ be an ⟦implementation-defined⟧(infra#implementation-defined) string that represents $a.[[Stack]].
+let $b = ActiveDocument(TopLevelTraversableOfANavigable(NodeNavigable($a)))
+  Let _$b_ be $a's ⟦node navigable⟧(#node-navigable)'s ⟦top-level traversable⟧(#nav-top)'s ⟦active document⟧(#active-document).
+  Let _$b_ be $a's ⟦node navigable⟧(#node-navigable)'s ⟦top-level traversable⟧(#nav-top)'s ⟦active document⟧(#nav-document).
 let $b = AnAttributeOfAScript($a, "event").[[value]]
   Let _$b_ be the value of $a's ⟦`event`⟧(#attr-script-event) attribute.
 let $b = AnAttributeOfAScript($a, "for").[[value]]
@@ -4396,8 +4622,12 @@ let $b = CreateAnElement(DocumentElement(thisObject).[[node document]], $a, "htt
   Let _$b_ be the result of ⟦creating an element⟧(dom#concept-create-element) given the ⟦document element⟧(dom#document-element)'s ⟦node document⟧(dom#concept-node-document), $a, and the ⟦HTML namespace⟧(infra#html-namespace).
 let $b = CreateAnElement(DocumentElement(thisObject).[[node document]], $a, "http://www.w3.org/2000/svg")
   Let _$b_ be the result of ⟦creating an element⟧(dom#concept-create-element) given the ⟦document element⟧(dom#document-element)'s ⟦node document⟧(dom#concept-node-document), $a, and the ⟦SVG namespace⟧(infra#svg-namespace).
+let $b = CurrentFocusChain(TheTraversableOf($a))
+  Let _$b_ be the ⟦current focus chain of the top-level traversable⟧(#current-focus-chain-of-a-top-level-traversable) in which $a finds itself.
 let $b = DetermineTheTargetOfAnEventHandler(thisObject, $a)
   Let _$b_ be the result of ⟦determining the target of an event handler⟧(#determining-the-target-of-an-event-handler) given this object and $a.
+let $b = Dispatch(event, $a)
+  Let _$b_ be the result of ⟦dispatching⟧(dom#concept-event-dispatch) the key event at $a.
 let $b = DocumentElement($a.[[associated Document]])
   Let _$b_ be the ⟦document element⟧(dom#document-element) of $a's ⟦associated `Document`⟧(#concept-document-window).
 let $b = ExtractAMIMEType($a.[[header list]])
@@ -4421,6 +4651,8 @@ let $b = GetTheElement($a)
   Let _$b_ be the result of running $a's ⟦get the element⟧(#get-the-element).
 let $b = GlobalObjectOf($a).[[Realm]].[[GlobalEnv]].[[GlobalThisValue]]
   Let _$b_ be the ⟦`WindowProxy`⟧(#windowproxy) object corresponding to $a's ⟦global object⟧(#concept-settings-object-global) (a ⟦`Window`⟧(#window) object).
+let $b = HasTransientActivation($a)
+  Let _$b_ be true if $a has ⟦transient activation⟧(#transient-activation); otherwise false.
 let $b = InfiniteTransparentBlackBitmapLike($a)
   Let _$b_ be an infinite ⟦transparent black⟧(css-color#transparent-black) bitmap, with a coordinate space and an origin identical to $a.
 let $b = InsertAnHTMLElement(TheTokenFor(TheParser().[[list of active formatting elements]][$a]))
@@ -4445,6 +4677,8 @@ let $b = RulesForParsingFloatingPointNumberValues($a)
   Let _$b_ be the result of ⟦floating-point number parsing⟧(#rules-for-parsing-floating-point-number-values) $a.
 let $b = RulesForParsingIntegers($a)
   Let _$b_ be the result of parsing $a using the ⟦rules for parsing integers⟧(#rules-for-parsing-integers).
+let $b = RulesForParsingIntegers($a.[[value]])
+  Let _$b_ be the result of ⟦integer parsing⟧(#rules-for-parsing-integers) $a's ⟦value⟧(dom#concept-attribute-value).
 let $b = RulesForParsingNonNegativeIntegers($a)
   Let _$b_ be the result of ⟦non-negative integer parsing⟧(#rules-for-parsing-non-negative-integers) $a.
 let $b = SplitOnASCIIWhitespace($a)
@@ -4457,10 +4691,14 @@ let $b = StateOfTheAttribute($a, "fetchpriority")
   Let _$b_ be the current state of $a's ⟦`fetchpriority`⟧(#attr-script-fetchpriority) content attribute.
 let $b = StateOfTheAttribute($a, "referrerpolicy")
   Let _$b_ be the current state of $a's ⟦`referrerpolicy`⟧(#attr-script-referrerpolicy) content attribute.
+let $b = TheActiveWindowsOf($a)
+  Let _$b_ be the list of ⟦`Window`⟧(#window) objects constructed by taking the ⟦active window⟧(#nav-window) of each item in $a.
 let $b = TheAttributeOrTheEmptyString($a, "blocking")
   Let _$b_ be the value of $a's ⟦blocking attribute⟧(#blocking-attribute), or the empty string if no such attribute exists.
 let $b = TheCoordinateLineAlong($a)
   Define _$b_ to be a linear coordinate line defined along all lines in $a, such that the start of the first line in the subpath is defined as coordinate 0, and the end of the last line in the subpath is defined as coordinate _subpathWidth_.
+let $b = TheDOMAnchorOf($a)
+  Let _$b_ be $a's ⟦DOM anchor⟧(#dom-anchor).
 let $b = TheEccentricCircleOf($a)
   Let _$b_ be the circle that shares its origin with $a, with a radius equal to the semi-major axis of $a.
 let $b = TheEnumeratedAttribute($a, attribute.[[reflected content attribute name]])
@@ -4471,6 +4709,8 @@ let $b = TheFormattingElementNamed($a)
   Let _$b_ be the last element in the ⟦list of active formatting elements⟧(#list-of-active-formatting-elements) that: • is between the end of the list and the last ⟦marker⟧(#concept-parser-marker) in the list, if any, or the start of the list otherwise, and • has the tag name $a.
 let $b = TheGlyphShapesOf(inlineBox, $a)
   Let _$b_ be an array constructed by iterating over each glyph in the ⟦inline box⟧(css2#inline-box) from left to right (if any), adding to the array, for each glyph, the shape of the glyph as it is in the ⟦inline box⟧(css2#inline-box), positioned on a coordinate space using ⟦CSS pixels⟧(css-values-4#px) with its origin at the $a.
+let $b = TheInclusiveAncestorDocuments($a)
+  Let _$b_ be a ⟦list⟧(infra#list) consisting of the ⟦active document⟧(#nav-document) of $a's ⟦inclusive ancestor navigables⟧(#inclusive-ancestor-navigables).
 let $b = TheLengthOfTheLinesOf($a)
   Let _$b_ be the length of all the lines of $a, in coordinate space units.
 let $b = TheMessageEventTargetOf($a)
@@ -4487,6 +4727,8 @@ let $b = TheResultOfReading($a)
   Let _$b_ be the result of reading $a's data.
 let $b = TheSumOf($a.[[dash list]])
   Let _$b_ be the concatenation of all the entries of $a's ⟦dash list⟧(#dash-list), in coordinate space units.
+let $b = TheTargetOfAFocusEvent($a)
+  If $a is an element, let _$b_ be $a. If $a is a ⟦`Document`⟧(#document) object, let _$b_ be that ⟦`Document`⟧(#document) object's ⟦relevant global object⟧(#concept-relevant-global). Otherwise, let _$b_ be null.
 let $b = TheTopmostSpecialElementBelow($a)
   Let _$b_ be the topmost node in the ⟦stack of open elements⟧(#stack-of-open-elements) that is lower in the stack than $a, and is an element in the ⟦special⟧(#special) category.
 let $b = TheWorkerOf($a)
@@ -4500,6 +4742,8 @@ let $b = all channel in #agentRecord().[[broadcast channels]] satisfying (IsElig
   Let _$b_ be a list of ⟦`BroadcastChannel`⟧(#broadcastchannel) objects that match the following criteria: • They are ⟦eligible for messaging⟧(#eligible-for-messaging). • The result of running ⟦obtain a storage key for non-storage purposes⟧(storage#obtain-a-storage-key-for-non-storage-purposes) with their ⟦relevant settings object⟧(#relevant-settings-object) ⟦equals⟧(storage#storage-key-equal) $a. • Their ⟦channel name⟧(#channel-name) ⟦is⟧(infra#string-is) ⟦this⟧(webidl#this)'s ⟦channel name⟧(#channel-name).
 let $b = all node in Descendants($a) satisfying (IsANavigableContainer(node) is true)
   Let _$b_ be a ⟦list⟧(infra#list) of all ⟦descendants⟧(dom#concept-tree-descendant) of $a that are ⟦navigable containers⟧(#navigable-container), in ⟦tree order⟧(dom#concept-tree-order).
+let $b = all node in ShadowIncludingDescendants($a) satisfying (IsANavigableContainer(node) is true)
+  Let _$b_ be a ⟦list⟧(infra#list) of all ⟦shadow-including descendants⟧(dom#concept-shadow-including-descendant) of $a that are ⟦navigable containers⟧(#navigable-container), in ⟦shadow-including tree order⟧(dom#concept-shadow-including-tree-order).
 let $b = event listener { [[type]]: TheEventHandlerEventTypeOf(eventTarget, name), [[callback]]: $a, [[capture]]: false, [[passive]]: null, [[once]]: false, [[signal]]: null, [[removed]]: false }
   Let _$b_ be a new ⟦event listener⟧(dom#concept-event-listener) whose ⟦type⟧(dom#event-listener-type) is the ⟦event handler event type⟧(=event-handler-event-type) corresponding to _eventHandler_ and ⟦callback⟧(dom#event-listener-callback) is $a.
 let $b = steps(perform QueueAGlobalTask(~timer task source~, $a, taskWithItsLevel))
@@ -4572,10 +4816,14 @@ let $d = ParseModule(StringToCodePoints($a), RealmOf($b), $c)
   Let _$d_ be ⟦ParseModule⟧(ecma262#sec-parsemodule)($a, $b's ⟦realm⟧(#environment-settings-object's-realm), $c).
 let $d = ParseScript(StringToCodePoints($a), RealmOf($b), $c)
   Let _$d_ be ⟦ParseScript⟧(ecma262#sec-parse-script)($a, $b's ⟦realm⟧(#environment-settings-object's-realm), $c).
+let $d = TheCandidateOfTheTable($b, $a, $c)
+  Pick the appropriate cell from the following table, and follow the instructions in that cell. The appropriate cell is the one that is from the column whose header describes $a and from the first row whose header describes $b and $c. ‖ ∅ ‖ $a is ⟦*"forward"*⟧(#sequential-focus-forward) ‖ $a is ⟦*"backward"*⟧(#sequential-focus-backward) ‖ | $b is a ⟦navigable⟧(#navigable) | Let _$d_ be the first ⟦suitable sequentially focusable area⟧(#suitable-sequentially-focusable-area) in $b's ⟦active document⟧(#nav-document), if any; or else null. | Let _$d_ be the last ⟦suitable sequentially focusable area⟧(#suitable-sequentially-focusable-area) in $b's ⟦active document⟧(#nav-document), if any; or else null. | | $c is ⟦*"DOM"*⟧(#selection-mechanism-dom) | Let _$d_ be the ⟦suitable sequentially focusable area⟧(#suitable-sequentially-focusable-area), that appears nearest after $b in $b's ⟦`Document`⟧(#document), in ⟦shadow-including tree order⟧(dom#concept-shadow-including-tree-order), if any; or else null. | Let _$d_ be the ⟦suitable sequentially focusable area⟧(#suitable-sequentially-focusable-area), that appears nearest before $b in $b's ⟦`Document`⟧(#document), in ⟦shadow-including tree order⟧(dom#concept-shadow-including-tree-order), if any; or else null. | | $c is ⟦*"sequential"*⟧(#selection-mechanism-sequential) | Let _$d_ be the first ⟦suitable sequentially focusable area⟧(#suitable-sequentially-focusable-area) after $b, in $b's ⟦`Document`⟧(#document)'s ⟦sequential focus navigation order⟧(#sequential-focus-navigation-order), if any; or else null. | Let _$d_ be the last ⟦suitable sequentially focusable area⟧(#suitable-sequentially-focusable-area) before $b, in $b's ⟦`Document`⟧(#document)'s ⟦sequential focus navigation order⟧(#sequential-focus-navigation-order), if any; or else null. | A ⟦suitable sequentially focusable area⟧(=suitable-sequentially-focusable-area) is a ⟦focusable area⟧(#focusable-area) whose ⟦DOM anchor⟧(#dom-anchor) is not ⟦inert⟧(#inert) and is ⟦sequentially focusable⟧(#sequentially-focusable).
 let $d = TheFirstElementWithTheIDThatImplements($a, $b, $c)
   Let _$d_ be the first element, in ⟦tree order⟧(dom#concept-tree-order), that meets the following criteria: • _$d_'s ⟦root⟧(dom#concept-tree-root) is the same as $a's ⟦root⟧(dom#concept-tree-root); • _$d_'s ⟦ID⟧(dom#concept-id) is $b; and • _$d_ ⟦implements⟧(webidl#implements) $c.
 let $d = ThePointAtAnAngleFromTheSemiMajorAxis($a, $b, $c)
   Let _$d_ be the point on $a's circumference at $b measured in radians clockwise from $c's semi-major axis.
+let $d = TheRelatedTargetFor($a, $b, $c)
+  If $a is the last entry in $b, and $a is an ⟦`Element`⟧(dom#interface-element), and the last entry in $c is also an ⟦`Element`⟧(dom#interface-element), then let _$d_ be the last entry in $c. Otherwise, let _$d_ be null.
 let $d = new script fetch options { [[cryptographic nonce]]: "", [[integrity metadata]]: "", [[parser metadata]]: $a, [[credentials mode]]: $b, [[referrer policy]]: "", [[fetch priority]]: $c }
   Let _$d_ be a ⟦script fetch options⟧(#script-fetch-options) whose ⟦cryptographic nonce⟧(#concept-script-fetch-options-nonce) is the empty string, ⟦integrity metadata⟧(#concept-script-fetch-options-integrity) is the empty string, ⟦parser metadata⟧(#concept-script-fetch-options-parser) is $a, ⟦credentials mode⟧(#concept-script-fetch-options-credentials) is $b, ⟦referrer policy⟧(#concept-script-fetch-options-referrer-policy) is the empty string, and ⟦fetch priority⟧(#concept-script-fetch-options-fetch-priority) is $c.
 let $d = new specifier resolution record { [[serialized base URL]]: $a, [[specifier]]: $b, [[specifier as a URL]]: $c }
@@ -4766,6 +5014,8 @@ let resolved = ResolveAModuleSpecifier($a, $b.[[$c]]); if resolved is a throw th
   ⟦Resolve a module specifier⟧(#resolve-a-module-specifier) given $a and $b.[[$c]], catching any exceptions. If they throw an exception, let _$d_ be the thrown exception.
 let resolved = ResolveAModuleSpecifier($a, $b.[[$d]]); if resolved is a throw then let $e = resolved.[[Value]] else let $c = resolved.[[Value]]
   Let _$c_ be the result of ⟦resolving a module specifier⟧(#resolve-a-module-specifier) given $a and $b.[[$d]], catching any exceptions. If they throw an exception, let _$e_ be the thrown exception.
+let result = contents; #appendAll(TheTabindexOrderedScopeOf($b), $a)
+  Let $a be a ⟦clone⟧(infra#list-clone) of $b's ⟦tabindex-ordered focus navigation scope⟧(#tabindex-ordered-focus-navigation-scope).
 let ruleSet = ParseASpeculationRuleSetString($b, $c, $d.[[URL]]); if $a is a throw then return ~unused~
   Let $a be the result of ⟦parsing a speculation rule set string⟧(#parse-a-speculation-rule-set-string) given $b, $c, and $d's ⟦URL⟧(fetch#concept-response-url). If this throws an exception, then abort these steps.
 let script = CurrentNode(); assert IsAnHTMLElementNamed($a, "script") is true
@@ -4950,6 +5200,8 @@ perform AppendEachAttribute(token, $a)
   ⟦Append⟧(dom#concept-element-attributes-append) each attribute in the given token to $a.
 perform AppendToTaskQueue($b, $a)
   ⟦Append⟧(infra#list-append) $a to $b.
+perform ApplyTheConventionsForFocusing($a)
+  Apply any relevant platform-specific conventions for focusing $a. (For example, some platforms select the contents of a text control when that control is focused.)
 perform BlockRendering($a)
   ⟦Block rendering⟧(#block-rendering) on $a.
 perform CleanUpAfterRunningACallback($a)
@@ -5035,6 +5287,8 @@ perform DescribeTheError($b, $a)
   Set $a[⟦`message`⟧(#dom-errorevent-message)], $a[⟦`filename`⟧(#dom-errorevent-filename)], $a[⟦`lineno`⟧(#dom-errorevent-lineno)], and $a[⟦`colno`⟧(#dom-errorevent-colno)] to ⟦implementation-defined⟧(infra#implementation-defined) values derived from $b.
 perform DescribeTheParsingError($a, parser)
   Optionally, add attributes or children to $a to describe the nature of the parsing error.
+perform DesignateTheFocusedArea($a)
+  Designate $a as the ⟦focused area of the document⟧(#focused-area-of-the-document).
 perform DestroyAChildNavigable(element)
   ⟦Destroy a child navigable⟧(#destroy-a-child-navigable) given the element.
   ⟦Destroy a child navigable⟧(#destroy-a-child-navigable) given the ⟦`object`⟧(#the-object-element) element.
@@ -5139,6 +5393,8 @@ perform FireAnEvent("DOMContentLoaded", document, TheInterface("Event"), Record 
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`DOMContentLoaded`⟧(#event-domcontentloaded) at the ⟦`Document`⟧(#document) object, with its ⟦`bubbles`⟧(dom#dom-event-bubbles) attribute initialized to true.
 perform FireAnEvent("change", $a, TheInterface("Event"), Record { [[bubbles]]: $b })
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`change`⟧(#event-change) at $a with the ⟦`bubbles`⟧(dom#dom-event-bubbles) attribute initialized to $b.
+perform FireAnEvent("change", entry, TheInterface("Event"), Record { [[bubbles]]: true })
+  ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`change`⟧(#event-change) at the element, with the ⟦`bubbles`⟧(dom#dom-event-bubbles) attribute initialized to true.
 perform FireAnEvent("close", $a, TheInterface("Event"), Record {  })
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`close`⟧(#event-close) at $a.
 perform FireAnEvent("input", $a, TheInterface("Event"), Record { [[bubbles]]: $b, [[composed]]: $b })
@@ -5157,6 +5413,11 @@ perform FireAnEvent("toggle", $a, TheInterface("ToggleEvent"), Record { [[oldSta
   ⟦Fire an event⟧(dom#concept-event-fire) named ⟦`toggle`⟧(#event-toggle) at $a, using ⟦`ToggleEvent`⟧(#toggleevent), with the ⟦`oldState`⟧(#dom-toggleevent-oldstate) attribute initialized to $b and the ⟦`newState`⟧(#dom-toggleevent-newstate) attribute initialized to $c.
 perform FlushCodePointsConsumedAsACharacterReference()
   ⟦Flush code points consumed as a character reference⟧(#flush-code-points-consumed-as-a-character-reference).
+perform FocusUpdateSteps($a, $b, $c)
+  Run the ⟦focus update steps⟧(#focus-update-steps) with $a, $b, and $c respectively.
+perform FocusingSteps($a)
+  Run the ⟦focusing steps⟧(#focusing-steps) for $a.
+  Run the ⟦focusing steps⟧(#focusing-steps) with $a.
 perform GaussianBlur($a, sigma)
   Perform a 2D Gaussian Blur on $a, using _σ_ as the standard deviation.
 perform GenerateAllImpliedEndTagsThoroughly()
@@ -5189,6 +5450,8 @@ perform InParallel(closure())
   ⟦In parallel⟧(#in-parallel):
 perform InParallel(steps(perform RunTheParser($a)))
   ⟦In parallel⟧(#in-parallel), run $a until it is stopped or until it reaches the end of its ⟦input stream⟧(#input-stream).
+perform IndicateTheFocus(thisObject, $a)
+  If $a[⟦*"focusVisible"*⟧(=dom-focusoptions-focusvisible)] is true, or does not ⟦exist⟧(infra#map-exists) but in an ⟦implementation-defined⟧(infra#implementation-defined) way the user agent determines it would be best to do so, then ⟦indicate focus⟧(selectors-4#indicate-focus).
 perform InformTheUserOfTheFocus(path)
   ⟦Inform the user⟧(#inform) that the focus is at the location given by the intended path. User agents may wait until the next time the ⟦event loop⟧(#event-loop) reaches its ⟦update the rendering⟧(#update-the-rendering) step to optionally inform the user.
 perform InitializeACanvasSettingsOutputBitmap($a, $b)
@@ -5278,6 +5541,8 @@ perform MultiplyTheAlphaComponent($a, TheAlphaComponentOf(shadowColor))
   Multiply the alpha component of every pixel in $a by the alpha component of the ⟦shadow color⟧(#concept-canvasshadowstyles-shadow-color).
 perform MultiplyTheAlphaComponent($a, context.[[global alpha]])
   Multiply the alpha component of every pixel in $a by ⟦`global alpha`⟧(#concept-canvas-global-alpha).
+perform NotifyTheCloseWatcherManagerAboutUserActivation($a)
+  ⟦Notify the close watcher manager about user activation⟧(#notify-the-close-watcher-manager-about-user-activation) given $a.
 perform PaintTheRectangle(thisObject, x, y, w, h, thisObject.[[fill style]])
   Paint the specified rectangular area using ⟦this⟧(webidl#this)'s ⟦fill style⟧(#concept-canvasfillstrokestyles-fill-style).
 perform PaintTheRegionOfTheImage(thisObject, $a, sourceRectangle, destinationRectangle)
@@ -5647,6 +5912,8 @@ perform TakeAPortFromItsChannel(a); perform TakeAPortFromItsChannel(b)
   If one of the ports is already entangled, then disentangle it and the port that it was entangled with.
 perform TheEntryForAnyOtherEndTag()
   Take a deep breath, then act as described in the *"any other end tag"* entry below.
+perform TheFocusHasChangedInANavigation(TheDOMAnchorOf(entry).[[node document]])
+  Set _document_'s ⟦relevant global object⟧(#concept-relevant-global)'s ⟦navigation API⟧(#window-navigation-api)'s ⟦focus changed during ongoing navigation⟧(#focus-changed-during-ongoing-navigation) to true.
 perform TheRulesForForeignContent()
   Process the token according to the rules given in the section for parsing tokens ⟦in foreign content⟧(#parsing-main-inforeign).
 perform ThrowAwayTheInput($a)
@@ -5657,6 +5924,8 @@ perform URLAndHistoryUpdateSteps($a, $b)
   Run the ⟦URL and history update steps⟧(#url-and-history-update-steps) with $a and $b.
 perform UnblockRendering($a)
   ⟦Unblock rendering⟧(#unblock-rendering) on $a.
+perform UnfocusingSteps(thisObject)
+  The user agent should run the ⟦unfocusing steps⟧(#unfocusing-steps) given ⟦this⟧(webidl#this). User agents may instead selectively or uniformly do nothing, for usability reasons.
 perform UnregisterSpeculationRules($a.[[Realm]].[[GlobalObject]], $a.[[result]])
   ⟦Unregister speculation rules⟧(#unregister-speculation-rules) given $a's ⟦relevant global object⟧(#concept-relevant-global) and $a's ⟦result⟧(#concept-script-result).
 perform UpdateASelectsSelectedcontent($a)
@@ -5693,6 +5962,7 @@ return $a
   $a
   Return $a.
   Return the $a.
+  Return ⟦success⟧(webdriver2#dfn-success) with data $a.
   The attribute's serialized name is $a.
   The shadow is in the bitmap $a, and is rendered as part of the ⟦drawing model⟧(#drawing-model) described below.
 return $a.[[Realm]].[[HostDefined]]
@@ -5709,10 +5979,16 @@ return ? FragmentSerializingAlgorithmSteps($a, true)
   Return the result of running ⟦fragment serializing algorithm steps⟧(#fragment-serializing-algorithm-steps) with $a and true.
 return ? TheXMLSerializationOf($a, $b)
   Return the ⟦XML serialization⟧(dom-parsing#dfn-xml-serialization) of $a given $b.
+return ActiveDocument(focusTarget)
+  Return the ⟦navigable⟧(#navigable)'s ⟦active document⟧(#nav-document).
+return ActiveDocument(focusTarget.[[content navigable]])
+  Return the ⟦navigable container⟧(#navigable-container)'s ⟦content navigable⟧(#content-navigable)'s ⟦active document⟧(#nav-document).
 return ActiveWindowProxy(TopLevelTraversableOfANavigable(NavigableOfAWindow(thisObject)))
   Return ⟦this⟧(webidl#this)'s ⟦navigable⟧(#window-navigable)'s ⟦top-level traversable⟧(#nav-top)'s ⟦active `WindowProxy`⟧(#nav-wp).
 return Appended($a, attribute.[[local name]])
   The attribute's serialized name is $a followed by the attribute's local name.
+return AssociatedFocusNavigationOwner($a.[[parent]])
+  Return $a's parent's ⟦associated focus navigation owner⟧(#associated-focus-navigation-owner).
 return AttributeWith(node, LangNamespaceOf(node), "lang").[[value]]
   Use the value of that attribute.
 return CanonicalKeyword($a, StateOfAnEnumeratedAttribute($a, $b))
@@ -5764,10 +6040,16 @@ return TheCanonicalKeywordThatIsGivenForTheAttribute(attribute, state)
 return TheContextReturnedFor(thisObject, contextId)
   Return the same object as was returned the last time the method was invoked with this same first argument.
   Return the same value as was returned the last time the method was invoked with this same first argument.
+return TheFirstScrollableRegionOf(focusTarget)
+  Return the element's first scrollable region, according to a pre-order, depth-first traversal of the ⟦flat tree⟧(css-shadow-1#flat-tree).
+return TheFirstWithTheIdOrName(Root($b), $a, $c)
+  Return the first element of type $a in $b's ⟦tree⟧(dom#concept-tree), in ⟦tree order⟧(dom#concept-tree-order), that has an ⟦`id`⟧(#the-id-attribute) or `name` attribute whose value is $c, or null if there is no such element.
 return TheFunctionBodyIn($a)
   The result of parsing $a above.
 return TheHeightOfTheBitmap(thisObject.[[bitmap]])
   Return ⟦this⟧(webidl#this)'s height, in ⟦CSS pixels⟧(css-values-4#px).
+return TheShapeOnTheFirstImageOf(focusTarget)
+  Return the shape corresponding to the first ⟦`img`⟧(#the-img-element) element in ⟦tree order⟧(dom#concept-tree-order) that uses the image map to which the ⟦`area`⟧(#the-area-element) element belongs.
 return TheValueAsAScalarValueString($a)
   Return $a, ⟦converted to a scalar value string⟧(infra#javascript-string-convert).
 return TheWidthOfTheBitmap(thisObject.[[bitmap]])
@@ -5784,12 +6066,16 @@ return ThrowCompletion(NewDOMException("SyntaxError"))
   Throw a ⟦*"SyntaxError"*⟧(webidl#syntaxerror) ⟦`DOMException`⟧(webidl#dfn-DOMException).
 return WhereTheChordCrossesTheCircumference($a, $b)
   Return the point on $a that crosses $b's circumference.
+return all area in Descendants($a) satisfying (IsAnHTMLElementNamed(area, "area") is true)
+  Otherwise, the user agent must collect all the ⟦`area`⟧(#the-area-element) elements that are descendants of the $a. Let _areas_ be that list.
 return all token in $a satisfying (token is "render")
   Return a set containing the elements of $a that are ⟦possible blocking tokens⟧(#possible-blocking-token).
 return attribute.[[local name]]
   The attribute's serialized name is the attribute's local name.
 return bitmap
   The resulting bitmap is what is to be rendered, with the same origin and same scale.
+return focusTarget.[[node document]]
+  Return the ⟦`Document`⟧(#document)'s ⟦viewport⟧(css2#viewport).
 return new import map { [[imports]]: $a, [[scopes]]: $b, [[integrity]]: $c }
   Return an ⟦import map⟧(#import-map) whose ⟦imports⟧(#concept-import-map-imports) are $a, whose ⟦scopes⟧(#concept-import-map-scopes) are $b, and whose ⟦integrity⟧(#concept-import-map-integrity) are $c.
 return new request { [[URL]]: $a, [[destination]]: $b, [[mode]]: $c, [[credentials mode]]: $d, [[use-URL-credentials flag]]: true }
@@ -5837,6 +6123,7 @@ set $a = $a - 1
 set $a = $b
   Initialize $a to $b.
   Let $a be $b.
+  Otherwise, set $a to the $b.
   Set $a to $b.
   Set $a to $b:
   ⟦Set⟧(infra#map-set) $a to $b.
@@ -5860,6 +6147,8 @@ set $a = ANewObjectWithSlots("Object", $b, Record {  })
   Set $a to a new Object in $b.
 set $a = ANewObjectWithSlots("Set", $b, Record { [[$c]]: « » })
   Set $a to a new Set object in $b whose [[$c]] internal slot value is a new empty ⟦List⟧(ecma262#sec-list-and-record-specification-type).
+set $a = ActiveDocument(TheFocusedAreaOf($a).[[content navigable]])
+  set $a to the ⟦active document⟧(#nav-document) of that ⟦navigable container⟧(#navigable-container)'s ⟦content navigable⟧(#content-navigable).
 set $a = AppendTo($a, ? ByteAt($b) + 0x20)
   Append a code point _b_+0x20 to $a (where _b_ is the value of the byte at $b).
   Append the code point _b_+0x20 to $a (where _b_ is the value of the byte at $b). (This converts the input to lowercase.)
@@ -5876,6 +6165,8 @@ set $a = ElementAbove($a); #goTo(2)
   Otherwise, set $a to the previous entry in the ⟦stack of open elements⟧(#stack-of-open-elements) and return to step 2. (This will never fail, since the loop will always terminate in the previous step if the top of the stack — an ⟦`html`⟧(#the-html-element) element — is reached.)
 set $a = ElementAbove($a); jump to "loop"
   Otherwise, set $a to the previous entry in the ⟦stack of open elements⟧(#stack-of-open-elements) and return to the step labeled loop.
+set $a = Emptied($a)
+  ⟦Empty⟧(infra#list-empty) $a.
 set $a = FireAnErrorEvent($b, $c)
   Set $a to the result of ⟦firing an event⟧(dom#concept-event-fire) named ⟦`error`⟧(#event-error) at $b, using ⟦`ErrorEvent`⟧(#errorevent), with the ⟦`cancelable`⟧(dom#dom-event-cancelable) attribute initialized to true, and additional attributes initialized according to $c.
 set $a = GetAnEncoding(attribute.[[value]]); set $b = false
@@ -5890,6 +6181,8 @@ set $a = NormalizeAModuleIntegrityMap($b[$c], $d)
   Set $a to the result of ⟦normalizing a module integrity map⟧(#normalizing-a-module-integrity-map) given $b[$c] and $d.
 set $a = OriginOfURL($b)
   Set $a to $b's ⟦origin⟧(url#concept-url-origin).
+set $a = ParentElement($a)
+  Set $a to $a's ⟦parent element⟧(dom#parent-element).
 set $a = ParseASpeculationRule($a, $b, $c, $d)
   Let $a be the result of ⟦parsing a speculation rule⟧(#parse-a-speculation-rule) given $a, $b, $c, and $d.
 set $a = ParseAURLSearchVariance($b[$c])
@@ -5904,6 +6197,8 @@ set $a = StripAndCollapseASCIIWhitespace($a)
   ⟦Strip and collapse ASCII whitespace⟧(infra#strip-and-collapse-ascii-whitespace) in $a.
 set $a = StripLeadingAndTrailingASCIIWhitespace($a); set $b = StripLeadingAndTrailingASCIIWhitespace($b)
   ⟦Strip leading and trailing ASCII whitespace⟧(infra#strip-leading-and-trailing-ascii-whitespace) from $a and $b.
+set $a = TheContainerThatTheFocusLeaves($a); jump to "loop"
+  Otherwise, $a is a ⟦focusable area⟧(#focusable-area) in a ⟦child navigable⟧(#child-navigable). Set $a to that ⟦child navigable⟧(#child-navigable)'s ⟦parent⟧(#nav-parent) and return to the step labeled loop.
 set $a = TheElementAbove($a)
   Let $a be the element immediately above $a in the ⟦stack of open elements⟧(#stack-of-open-elements), or if $a is no longer in the ⟦stack of open elements⟧(#stack-of-open-elements) (e.g. because it got removed by this algorithm), the element that was immediately above $a in the ⟦stack of open elements⟧(#stack-of-open-elements) before $a was removed.
 set $a = TheFetchOptionsOfAScriptInATimer($b)
@@ -5986,6 +6281,8 @@ set $a.[[inherited language]] = $b.[[$c]]; set $a.[[inherited direction]] = $b.[
   Set $a's ⟦inherited language⟧(#offscreencanvas-inherited-lang) to $b.[[$c]] and its ⟦inherited direction⟧(#offscreencanvas-inherited-direction) to $b.[[$d]].
 set $a.[[inherited language]] = Language(thisObject)
   Set the $a's ⟦inherited language⟧(#offscreencanvas-inherited-lang) to the ⟦language⟧(#language) of this ⟦`canvas`⟧(#canvas) element.
+set $a.[[last activation timestamp]] = CurrentHighResolutionTime($a)
+  Set $a's ⟦last activation timestamp⟧(#last-activation-timestamp) to the ⟦current high resolution time⟧(hr-time#dfn-current-high-resolution-time).
 set $a.[[mode]] = "no-quirks"
   Set $a to ⟦no-quirks mode⟧(dom#concept-document-no-quirks).
 set $a.[[output bitmap]] = $b.[[bitmap]]
@@ -6276,6 +6573,8 @@ set thisObject.[[explicitly set attr-elements]][attribute.[[reflected content at
   Set ⟦this⟧(webidl#this)'s ⟦explicitly set _attr_-elements⟧(#explicitly-set-attr-elements) to null.
 set thisObject.[[transformation matrix]] = The2DMatrixOf($a)
   Reset the pattern's transformation matrix to $a.
+set traversable.[[sequential focus navigation starting point]] = null
+  Otherwise, unset the ⟦sequential focus navigation starting point⟧(#sequential-focus-navigation-starting-point).
 throw TypeError
   Throw a ⟦`TypeError`⟧(ecma262#sec-native-error-types-used-in-this-standard-typeerror) indicating that _specifier_ was a bare specifier, but was not remapped to anything by _importMap_.
 while $a
@@ -6294,12 +6593,18 @@ while ? ByteAt($a) is one of (0x09, 0x0A, 0x0C, 0x0D, 0x20, 0x2F) do perform ? A
   If the byte at $a is one of 0x09 (HT), 0x0A (LF), 0x0C (FF), 0x0D (CR), 0x20 (SP), or 0x2F (/), then advance $a to the next byte and redo this step.
 while ByteOrTheEnd($a) is not ~end~ and ByteOrTheEnd($a) <= 0x20 do set $a.[[index]] = $a.[[index]] + 1
   While the byte at $a is less than or equal to 0x20 (i.e., it is either an ASCII space or control character), advance $a to the next byte.
+while HasAContentNavigable(TheFocusedAreaOf($a)) is true
+  While $a's ⟦focused area⟧(#focused-area-of-the-document) is a ⟦navigable container⟧(#navigable-container) with a non-null ⟦content navigable⟧(#content-navigable):
 while IsAMathMLTextIntegrationPoint(CurrentNode()) is false and IsAnHTMLIntegrationPoint(CurrentNode()) is false and CurrentNode().[[namespace]] is not "http://www.w3.org/1999/xhtml" do perform PopTheCurrentNode()
   While the ⟦current node⟧(#current-node) is not a ⟦MathML text integration point⟧(#mathml-text-integration-point), an ⟦HTML integration point⟧(#html-integration-point), or an element in the ⟦HTML namespace⟧(infra#html-namespace), pop elements from the ⟦stack of open elements⟧(#stack-of-open-elements).
+while ParentElement($a) is not null
+  While $a has a ⟦parent element⟧(dom#parent-element):
 while TheParser().[[document]].[[pending parsing-blocking script]] is not null
   While the ⟦pending parsing-blocking script⟧(#pending-parsing-blocking-script) is not null:
 while not #isEmpty($a)
   Repeat until $a is empty:
+while not #isEmpty($a) and not #isEmpty($b) and #last($a) is #last($b) do #removeLast($a); #removeLast($b)
+  If the last entry in $a and the last entry in $b are the same, pop the last entry from $a and the last entry from $b and redo this step.
 while not #isEmpty(document.[[list of scripts that will execute when the document has finished parsing]])
   While the ⟦list of scripts that will execute when the document has finished parsing⟧(#list-of-scripts-that-will-execute-when-the-document-has-finished-parsing) is not empty:
 

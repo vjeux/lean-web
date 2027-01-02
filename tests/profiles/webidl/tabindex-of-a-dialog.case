@@ -1,0 +1,9 @@
+# not yet: firefox
+# `tabIndex` of a `dialog` without the attribute is −1 (HTML §6.6.3, the `tabIndex` getter steps, step 4). Firefox gives 0. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+document.createElement('dialog').tabIndex
+
+standard, chromium, webkit:
+-1
+firefox:
+0

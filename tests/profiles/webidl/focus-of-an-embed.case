@@ -1,0 +1,10 @@
+# not yet: firefox
+# An `embed` element can't have the focus by itself: HTML's list of what should (§6.6.3) hasn't it, and leaves it to the user agent (docs/open-points.md). In Firefox it can. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2,
+# Jan 2 2027.
+
+(() => { const body = document.body ?? (document.documentElement ?? document.appendChild(document.createElement('html'))).appendChild(document.createElement('body')), e = body.appendChild(document.createElement('embed')); e.focus(); const has = document.activeElement === e; e.remove(); return has; })()
+
+standard, chromium, webkit:
+false
+firefox:
+true

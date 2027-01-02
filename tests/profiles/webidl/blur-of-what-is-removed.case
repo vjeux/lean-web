@@ -1,0 +1,9 @@
+# not yet: chromium
+# A focused element that is removed loses the focus without an event (HTML §6.6.4 and the removing steps of §2.1.4). Chromium fires `blur` and `focusout` at it first. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027.
+
+(() => { const e = (document.body ?? (document.documentElement ?? document.appendChild(document.createElement('html'))).appendChild(document.createElement('body'))).appendChild(document.createElement('input')), all = []; e.onblur = () => all.push('blur'); e.focus(); e.remove(); return all.length; })()
+
+standard, firefox, webkit:
+0
+chromium:
+1

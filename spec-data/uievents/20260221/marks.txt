@@ -186,9 +186,9 @@ event-type-unload/table-1 text html#unload-a-document
   #b257e756123a969c
 event-type-unload/requirement-1 text html#unload-a-document
   #555b73fc5cc6ef88
-event-type-abort/table-1 text html#event-media-abort
+event-type-abort/table-1 text html#event-media-abort; issue abort-of-a-resource
   #455bf98effed7fbe
-event-type-abort/requirement-1 text html#event-media-abort
+event-type-abort/requirement-1 text html#event-media-abort; issue abort-of-a-resource
   #4ee348d75bbaaca8
 event-type-error/table-1 text html#event-error; text html#runtime-script-errors
   #a40268b0019a8258

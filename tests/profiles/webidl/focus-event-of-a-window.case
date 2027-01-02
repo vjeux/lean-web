@@ -1,0 +1,10 @@
+# not yet: chromium, webkit
+# A window gets a `FocusEvent` for `focus` and `blur` (HTML §6.6.4, fire a focus event). In Chromium and WebKit it is an `Event`. Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 27.2, Jan 1 2027. Here only what makes the
+# difference is asked, the focus that goes into a frame.
+
+(() => { const body = document.body ?? (document.documentElement ?? document.appendChild(document.createElement('html'))).appendChild(document.createElement('body')), frame = body.appendChild(document.createElement('iframe')), e = frame.contentDocument.body.appendChild(frame.contentDocument.createElement('input')); let name; frame.contentWindow.onfocus = (event) => { name = event.constructor.name; }; window.focus(); e.focus(); frame.remove(); return name; })()
+
+standard, firefox:
+"FocusEvent"
+chromium, webkit:
+"Event"
