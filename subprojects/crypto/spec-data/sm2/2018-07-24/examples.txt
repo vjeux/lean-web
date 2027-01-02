@@ -73,3 +73,30 @@ Part_1,_B.1.10/7
     text {"prime":true}
   {"op":"number facts","ask":"probably prime","value":"0d","rounds":2,"draws":["0c","02"]}
     text {"prime":true}
+
+# The root of 0 is 0, for primes of each kind, and no number of the generator is needed for it.
+Part_1,_B.1.4/2
+  {"op":"number facts","ask":"root by powers","p":"05","g":"00"}
+    text {"root":"0"}
+  {"op":"number facts","ask":"root by lucas","p":"11","g":"00","draws":["01","02","03"]}
+    text {"root":"0"}
+  {"op":"number facts","ask":"root by powers","p":"05","g":"02"}
+    text {"error":"2 is no square modulo 5"}
+
+# An order is a positive number, so 0 is none though every 0th power is 1.
+Part_1,_B.1.7/1
+  {"op":"number facts","ask":"is order","g":"02","p":"07","order":"00"}
+    text {"correct":false}
+  {"op":"number facts","ask":"is order","g":"02","p":"07","order":"03"}
+    text {"correct":true}
+
+# 1 is no prime, and so no number whose small factors are all taken out is an approximate one when 1 is left.
+Part_1,_B.1.11/2
+  {"op":"number facts","ask":"nearly prime","value":"01","most":7,"least":"01","rounds":1,"draws":["01"]}
+    text {"error":"not an approximate prime"}
+  {"op":"number facts","ask":"nearly prime","value":"08","most":7,"least":"01","rounds":1,"draws":["01"]}
+    text {"error":"not an approximate prime"}
+  {"op":"number facts","ask":"nearly prime","value":"10","most":0,"least":"01","rounds":1,"draws":["01"]}
+    text {"error":"not an approximate prime"}
+  {"op":"number facts","ask":"nearly prime","value":"16","most":7,"least":"0b","rounds":1,"draws":["02"]}
+    text {"h":"2","v":"b"}
