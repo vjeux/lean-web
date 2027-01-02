@@ -31,7 +31,7 @@ inductive PieceKind where
   | newline
 deriving DecidableEq, Repr, Inhabited
 
-/-- A token of the preprocessor, with the line of its first character [3.1/26]. -/
+/-- A token of the preprocessor, with its line [3.1/26]. -/
 structure Piece where
   kind : PieceKind
   text : String
@@ -51,7 +51,7 @@ def isDigit (c : Char) : Bool := '0' ≤ c ∧ c ≤ '9'
 /-- The space, both tabs and the form feed; what ends a line is a newline here [3.2/6]. -/
 def isSpace (c : Char) : Bool := c = ' ' ∨ c = '\t' ∨ c.toNat = 11 ∨ c.toNat = 12
 
-/-- The signs that are tokens, longer ones first [3.2/14; 5.1/3 to 20], and `#`, which is for the preprocessor [3.2/7]. There are no others [3.2/15, 16]. -/
+/-- The signs that are tokens, longer ones first [3.2/14; 5.1/3 to 20], and `#`, which is for the preprocessor [3.2/7]. There are no others [3.2/15, 16]. [3.2/23] -/
 def signs : List String :=
   ["<<=", ">>=", "++", "--", "<=", ">=", "==", "!=", "&&", "||", "^^", "<<", ">>", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=",
    ".", "+", "-", "/", "*", "%", "<", ">", "[", "]", "(", ")", "{", "}", "^", "|", "&", "~", "=", "!", ":", ";", ",", "?", "#"]
@@ -66,36 +66,38 @@ def skipComment (isLine : Bool) : List Letter → List Letter × Bool
       | b :: after => if a.is = '*' ∧ b.is = '/' then (after, true) else skipComment isLine rest
       | [] => ([], false)
 
-/-- The longest beginning whose letters are all as `is` says. -/
-private def whileIs (is : Letter → Bool) : List Letter → List Char × List Letter
-  | [] => ([], [])
-  | a :: rest => if is a then let (word, left) := whileIs is rest; (a.is :: word, left) else ([], a :: rest)
-
 /-- A number of the preprocessor, ISO C++ [lex.ppnumber]: a digit, or a point and a digit, and then digits, letters, points, and signs behind an `e`. So `0x1` and `2e` are one token each. -/
-private def numberFrom : (isBehindE : Bool) → List Letter → List Char × List Letter
+private def numberFrom : (isBehindE : Bool) → List Letter → List Letter × List Letter
   | _, [] => ([], [])
   | isBehindE, a :: rest =>
     if !a.isStray ∧ (isDigit a.is ∨ isNondigit a.is ∨ a.is = '.' ∨ isBehindE ∧ (a.is = '+' ∨ a.is = '-')) then
       let (word, left) := numberFrom (a.is = 'e' ∨ a.is = 'E') rest
-      (a.is :: word, left)
+      (a :: word, left)
     else ([], a :: rest)
 
-/-- The tokens of the preprocessor [3.1/24]. A comment is one space [3.1/22; 3.6/1], and any character may stand in one, and any byte [3.2/2, 25]. -/
+/-- The place of a token that has these letters: the line of the last one, and where that line goes on right behind it, the next one. In the text it's the line of the first one; all browsers do it so
+(`DIFFERENCES.md`), and it's another one only where a token has the end of a line in it or beside it. -/
+private def placeOf : List Letter → Place
+  | [] => default
+  | [a] => if a.isJoined then { a.place with line := a.place.line + 1 } else a.place
+  | _ :: rest => placeOf rest
+
+/-- The tokens of the preprocessor [3.1/24]. A comment is one space [3.1/22; 3.6/1], and any character may stand in one, and any byte [3.2/2, 25]. [3.9/2, 3] -/
 def pieces : (fuel : Nat) → (isApart : Bool) → List Letter → List Piece → Checked (List Piece)
   | 0, _, _, done => .ok done.reverse
   | _, _, [], done => .ok done.reverse
   | fuel + 1, isApart, a :: rest, done =>
     let next := (rest.head?.map (·.is)).getD ' '
-    if a.is = '\n' then pieces fuel false rest ({ kind := .newline, text := "\n", place := a.place, isApart } :: done)
+    if a.is = '\n' then pieces fuel false rest ({ kind := .newline, text := "\n", place := placeOf [a], isApart } :: done)
     else if isSpace a.is ∧ !a.isStray then pieces fuel true rest done
     else if a.is = '/' ∧ (next = '/' ∨ next = '*') then
       let (left, isClosed) := skipComment (next = '/') rest.tail
       if isClosed then pieces fuel true left done else wrong "a comment has no end" a.place
     else
-      let add (kind : PieceKind) (word : List Char) (left : List Letter) :=
-        pieces fuel false left ({ kind, text := String.ofList word, place := a.place, isApart } :: done)
+      let add (kind : PieceKind) (word : List Letter) (left : List Letter) :=
+        pieces fuel false left ({ kind, text := String.ofList (word.map (·.is)), place := placeOf word, isApart } :: done)
       if isNondigit a.is ∧ !a.isStray then
-        let (word, left) := whileIs (fun b => (isNondigit b.is ∨ isDigit b.is) ∧ !b.isStray) (a :: rest)
+        let (word, left) := (a :: rest).span fun b => (isNondigit b.is ∨ isDigit b.is) ∧ !b.isStray
         add .name word left
       else if !a.isStray ∧ (isDigit a.is ∨ a.is = '.' ∧ isDigit next) then
         let (word, left) := numberFrom false (a :: rest)
@@ -103,8 +105,8 @@ def pieces : (fuel : Nat) → (isApart : Bool) → List Letter → List Piece �
       else
         let chars := ((a :: rest).take 3).map (·.is)
         match signs.find? fun s => s.toList.isPrefixOf chars ∧ !a.isStray with
-        | some s => add .sign s.toList ((a :: rest).drop s.length)
-        | none => add .other [a.is] rest
+        | some s => add .sign ((a :: rest).take s.length) ((a :: rest).drop s.length)
+        | none => add .other [a] rest
 
 /-! ## The tokens of the language -/
 
@@ -115,7 +117,7 @@ structure Word where
   place : Place
 deriving DecidableEq, Repr, Inhabited
 
-/-- The name of each sign in chapter 9. -/
+/-- The name of each sign in chapter 9. [3.7/4] -/
 def signTokens : List (String × Token) :=
   [("!", .BANG), ("!=", .NE_OP), ("%", .PERCENT), ("%=", .MOD_ASSIGN), ("&", .AMPERSAND), ("&&", .AND_OP), ("&=", .AND_ASSIGN), ("(", .LEFT_PAREN), (")", .RIGHT_PAREN), ("*", .STAR), ("*=", .MUL_ASSIGN),
    ("+", .PLUS), ("++", .INC_OP), ("+=", .ADD_ASSIGN), (",", .COMMA), ("-", .DASH), ("--", .DEC_OP), ("-=", .SUB_ASSIGN), (".", .DOT), ("/", .SLASH), ("/=", .DIV_ASSIGN), (":", .COLON), (";", .SEMICOLON),
@@ -129,7 +131,7 @@ def digitsOf (base : Nat) (all : List Char) : Option Nat := all.foldlM (init := 
   if digit < base then some (base * n + digit) else none
 
 /-- An integer constant: its value and whether it has the suffix `u` or `U` [4.1.3/11 to 14, 29]. Decimal ones begin with another digit than 0 [4.1.3/15, 24], octal ones with 0 [4.1.3/16 to 18, 26]
-and hexadecimal ones with `0x` or `0X`, with a digit behind it at least [4.1.3/19, 28]. -/
+and hexadecimal ones with `0x` or `0X`, with a digit behind it at least [4.1.3/19, 28]. [4.1.3/20 to 23, 25, 27, 30, 31] -/
 def integerConstant (text : String) : Option (Nat × Bool) :=
   let all := text.toList
   let isUnsigned := all.getLast? = some 'u' ∨ all.getLast? = some 'U'
@@ -142,7 +144,7 @@ def integerConstant (text : String) : Option (Nat × Bool) :=
   value.map (·, decide isUnsigned)
 
 /-- A floating point constant: its digits as an integer, and the power of ten that they are multiplied with [4.1.4/8 to 18]. Digits with a point among them or at an end, or an exponent
-part, and then `f` or `F`, if one stands there; without a point there has to be the exponent part [4.1.4/19]. Nothing limits how many digits there are [4.1.4/23]. -/
+part, and then `f` or `F`, if one stands there; without a point there has to be the exponent part [4.1.4/19]. Nothing limits how many digits there are [4.1.4/23]. [4.1.4/20 to 22] -/
 def floatConstant (text : String) : Option (Nat × Int) :=
   let all := text.toList
   let all := match all.getLast? with
@@ -166,7 +168,7 @@ def floatConstant (text : String) : Option (Nat × Int) :=
 /-- The greatest length of a name [3.5/30; 3.9/10]. -/
 def mostLetters : Nat := 1024
 
-/-- The keywords of a version [3.8/2 to 25], and the words that no shader may use [3.8/27 to 56]. -/
+/-- The keywords of a version [3.8/2 to 25], and the words that no shader may use [3.8/27 to 56]. [3.8/1] -/
 def Version.keywords : Version → List (String × Token)
   | .es100 => Es100.keywords
   | .es300 => Es300.keywords
@@ -175,7 +177,7 @@ def Version.reserved : Version → List String
   | .es100 => Es100.reserved
   | .es300 => Es300.reserved
 
-/-- The token of the language that one of the preprocessor is [3.1/33]. Whether a name is that of a type, the scopes say, which the parser knows. -/
+/-- The token of the language that one of the preprocessor is [3.1/33]. Whether a name is that of a type, the scopes say, which the parser knows. [3.2/22; 4.1.3/51, 52, 55] -/
 def wordOf (version : Version) (p : Piece) : Checked Word :=
   let be (token : Token) : Checked Word := .ok { token, text := p.text, place := p.place }
   match p.kind with
@@ -185,6 +187,8 @@ def wordOf (version : Version) (p : Piece) : Checked Word :=
       if version.reserved.contains p.text then wrong s!"{p.text} is reserved" p.place
       -- A longer name is an error [3.9/11].
       else if p.text.length > mostLetters then wrong "a name is too long" p.place
+      -- By the text such a name is no error [3.8/57, 58], and in all browsers it is (`DIFFERENCES.md`).
+      else if (p.text.splitOn "__").length > 1 then wrong s!"{p.text} has two underscores" p.place
       else be .IDENTIFIER
   | .number => match integerConstant p.text with
     -- No more than 32 bits [4.1.3/32].

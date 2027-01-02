@@ -22,6 +22,7 @@ structure Qualified where
   storage : Option Qualifier := none
 deriving Inhabited
 
+/-- [4.3.9/3; 4.6.1/6, 7] -/
 def qualified (place : Nat) (all : List Qualifier) : Check Qualified := all.foldlM (init := {}) fun q one => match one with
   | .layout ids => if q.layout.isSome then fail place "two layouts" else return { q with layout := some ids }
   | .invariant => return { q with isInvariant := true }
@@ -30,8 +31,11 @@ def qualified (place : Nat) (all : List Qualifier) : Check Qualified := all.fold
   -- One storage qualifier at most [4.3/1].
   | other => if q.storage.isSome then fail place "two storage qualifiers" else return { q with storage := some other }
 
-/-- A layout for uniform blocks [4.3.8.3/4]: each identifier in turn goes over what was there before [4.3.8.3/10, 17, 19, 22, 28, 35, 37, 39]. For a member only the order of matrices [4.3.8.3/31, 32]. -/
+/-- A layout for uniform blocks [4.3.8.3/4]: each identifier in turn goes over what was there before [4.3.8.3/10, 17, 19, 22, 28, 35, 37, 39]. For a member only the order of matrices [4.3.8.3/31, 32]; in
+all
+browsers a location does nothing there (`DIFFERENCES.md`). [4.3.8/14 to 16; 4.3.8.3/40, 42, 43, 45 to 48] -/
 def blockLayout (place : Nat) (isMember : Bool) (before : BlockLayout) (ids : List (String × Option Nat)) : Check BlockLayout := ids.foldlM (init := before) fun l (name, value) => do
+  if isMember ∧ name = "location" ∧ value.isSome then return l
   if value.isSome then fail place s!"{name} has no number"
   match name, isMember with
   | "row_major", _ => return { l with isRowMajor := true }
@@ -42,10 +46,15 @@ def blockLayout (place : Nat) (isMember : Bool) (before : BlockLayout) (ids : Li
   -- Capital letters count [4.3.8/17].
   | name, _ => fail place s!"{name} is no layout here"
 
-/-- The location of an input of a vertex shader or an output of a fragment shader: `location = n`, once [4.3.8.1/2 to 5; 4.3.8.2/6 to 9]. -/
-def locationOf (place : Nat) : List (String × Option Nat) → Check Nat
-  | [("location", some n)] => return n
-  | _ => fail place "the layout has one location"
+/-- The location of an input of a vertex shader or an output of a fragment shader: `location = n`, once [4.3.8.1/2 to 5; 4.3.8.2/6 to 9]. For an input all browsers take several, of which the last one
+counts (`DIFFERENCES.md`). -/
+def locationOf (place : Nat) (isInput : Bool) (ids : List (String × Option Nat)) : Check Nat := do
+  let all ← ids.mapM fun
+    | ("location", some n) => pure n
+    | (name, _) => fail place s!"{name} is no layout here"
+  match all.getLast? with
+  | some n => if all.length > 1 ∧ !isInput then fail place "two locations" else return n
+  | none => fail place "the layout has no location"
 
 /-! ## Variables of the outermost scope -/
 
@@ -76,7 +85,9 @@ def checkLinked (place : Nat) (t : Ty) (isInput : Bool) (isFlat : Bool) : Check 
     -- Integers only without interpolation [4.3.4/35; 4.3.6/16].
     if has s t Ty.isIntegral ∧ !isFlat then fail place "an integer is flat"
 
-/-- What a declaration outside of all functions makes of a name, by its qualifiers [4.3/2 to 24]. -/
+/-- What a declaration outside of all functions makes of a name, by its qualifiers [4.3/2 to 24]. Without a name the same errors are found as with one [4.8/1, 4, 5], but in all browsers not that of a
+sampler
+and that of a constant without an initializer (`DIFFERENCES.md`). [4.1.7/8; 4.1.7.1/4; 4.3.2/1, 4, 9; 4.3.4/1, 3, 9, 27; 4.3.5/6; 4.3.6/1, 3, 9, 19; 4.3.8/5, 6] -/
 def globalOf (place : Nat) (q : Qualified) (name : String) (t : Ty) (p : Option Precision) (initializer : Option Typed) : Check GlobalVariable := do
   let s ← get
   let es300 : Bool := s.version = .es300
@@ -95,27 +106,31 @@ def globalOf (place : Nat) (q : Qualified) (name : String) (t : Ty) (p : Option 
   -- [4.6.1/9]
   if q.isInvariant ∧ storage ≠ .output then fail place "only an output is invariant"
   -- Opaque types are for uniforms and parameters [4.1.7/3; 4.1.8/31, 32].
-  if storage ≠ .uniform ∧ storage ≠ .input ∧ storage ≠ .output ∧ s.hasOpaque t then fail place "a sampler is a uniform"
-  if storage = .input then checkLinked place t true (q.interpolation = some true)
-  if storage = .output then checkLinked place t false (q.interpolation = some true)
+  let isOpen : Bool := name.isEmpty ∧ s.hasOpaque t
+  if storage ≠ .uniform ∧ storage ≠ .input ∧ storage ≠ .output ∧ s.hasOpaque t ∧ !isOpen then fail place "a sampler is a uniform"
+  if storage = .input ∧ !isOpen then checkLinked place t true (q.interpolation = some true)
+  if storage = .output ∧ !isOpen then checkLinked place t false (q.interpolation = some true)
   let location ← match q.layout with
     | none => pure none
     | some ids =>
       -- [4.3.8/7; 4.3.8.1/1, 13; 4.3.8.2/1, 2, 5; 4.3.8.3/1]
-      if storage = .input ∧ s.stage = .vertex ∨ storage = .output ∧ s.stage = .fragment then pure (some (← locationOf place ids))
+      if storage = .input ∧ s.stage = .vertex ∨ storage = .output ∧ s.stage = .fragment then pure (some (← locationOf place (storage = .input) ids))
       else fail place "no layout is for this"
+  -- A location that no attribute has is refused here, as in all browsers; by the text the program is not linked [4.3.4/21].
+  if storage = .input ∧ s.stage = .vertex ∧ location.any (fun n => (s.limits.lookup "gl_MaxVertexAttribs").getD 16 ≤ n) then fail place "there are fewer locations"
   -- The locations of the outputs are below the number of draw buffers [4.3.8.2/4, 26, 27].
   if storage = .output ∧ s.stage = .fragment then
     let count := match t with | .array _ n => n | _ => 1
     if (location.getD 0 + count : Nat) > ((s.limits.lookup "gl_MaxDrawBuffers").getD 4).toNat then fail place "there are fewer draw buffers"
   -- Only what is no interface has an initializer [4.3/22], and it is a constant expression [4.3/23; 4.3.2/10].
   if initializer.isSome ∧ storage ≠ .plain ∧ storage ≠ .const then fail place "this has no initializer"
-  if es300 ∧ initializer.any (·.value?.isNone) then fail place "the initializer of a global variable is constant"
+  let isKnown (e : Typed) : Bool := e.value?.isSome || e.isMixed && match e.term with | .constant .. => true | _ => false
+  if es300 ∧ !initializer.all isKnown then fail place "the initializer of a global variable is constant"
   -- [4.3.2/5]
-  if storage = .const ∧ initializer.isNone then fail place "a constant has an initializer"
+  if storage = .const ∧ initializer.isNone ∧ !name.isEmpty then fail place "a constant has an initializer"
   return { name, storage, type := t, precision := p, interpolation := { isFlat := q.interpolation = some true, isCentroid }, location, isInvariant := q.isInvariant, initializer := initializer.map (·.term), place }
 
-/-- Whether a name can be written to: no constants [4.3.2/2], no inputs [4.3.4/5] and no uniforms [4.3.5/2]. -/
+/-- Whether a name can be written to: no constants [4.3.2/2], no inputs [4.3.4/5] and no uniforms [4.3.5/2]. [4.3.6/4] -/
 def Storage.isWritable : Storage → Bool
   | .plain | .output => true
   | _ => false
@@ -135,9 +150,10 @@ def variableType (place : Nat) (t : Ty) (array : Option (Option Expr)) (initiali
   | t, some u => if t = u then return t else fail place "the initializer has another type"
   | t, none => return t
 
-/-- The parameters of a function [6.1/9, 24 to 27; 6.1.1/20 to 32]. -/
+/-- The parameters of a function [6.1/9, 24 to 27; 6.1.1/20 to 32]. [4.1.7/7] -/
 def parameterOf (p : ParameterExpr) : Check (Option String × Parameter) := do
   let (t, precision) ← typeOf mostNested true p.type
+  -- The grammar has it, and all browsers refuse it (`DIFFERENCES.md`).
   if let .struct .. := p.type.base then fail p.place "a structure is declared among parameters"
   let t ← arrayOf mostNested p.place t p.array
   -- [4.1.9/6; 6.1/12]
@@ -156,11 +172,10 @@ def parameterOf (p : ParameterExpr) : Check (Option String × Parameter) := do
   if t = .void then fail p.place "a parameter is void"
   return (p.name, { passing, isConst, type := t, precision })
 
-/-- Declare a function, or find the one that is there [4.2.3/2, 6, 7, 13; 6.1/17, 28 to 30, 36, 37]. -/
+/-- Declare a function, or find the one that is there [4.2.3/2, 6, 7, 13; 6.1/17, 28 to 30, 36, 37]. [4.2.3/18, 20, 23; 4.5.3/28; 6.1/11, 14, 15, 33] -/
 def functionOf (f : FunctionExpr) (isDefinition : Bool) : Check (Function × List (Option String)) := do
   -- Only a precision is in front of its type [6.1/24; 6.1.1/19; 4.3/19].
   if !f.qualifiers.isEmpty then fail f.place "a function has no qualifiers"
-  if let .struct .. := f.returns.base then fail f.place "a structure is declared in front of a function"
   let (returns, precision) ← typeOf mostNested true f.returns
   if returns matches .array _ 0 then fail f.place "an array has no size"
   if (← get).hasOpaque returns then fail f.place "a function gives no sampler"
@@ -184,8 +199,8 @@ def functionOf (f : FunctionExpr) (isDefinition : Bool) : Check (Function × Lis
   match found with
   | none => set { s with functions := new :: s.functions }
   | some old =>
-    -- The same once more: what it returns and all qualifiers are the same too, and only one has a body.
-    let isOther : Bool := old.returns ≠ returns || old.precision ≠ precision || old.parameters ≠ parameters
+    -- The same once more: what it returns and all qualifiers are the same too, and only one has a body. That precisions can differ is as in all browsers, and by the text they can't (`DIFFERENCES.md`).
+    let isOther : Bool := old.returns ≠ returns || (old.parameters.map fun p => (p.passing, p.isConst)) ≠ parameters.map fun p => (p.passing, p.isConst)
     if isOther then fail f.place s!"{f.name} is declared otherwise already"
     if old.isDefined ∧ isDefinition then fail f.place s!"{f.name} has two definitions"
     let all : List Function := s.functions.map fun (g : Function) => if g.signature = signature then { new with isDefined := old.isDefined || isDefinition } else g
@@ -200,7 +215,7 @@ private def isForPrecision : Ty → Bool
 /-- A new number for a variable of a function. -/
 def fresh : Check Nat := modifyGet fun s => (s.next, { s with next := s.next + 1 })
 
-/-- A variable that a function declares [4.3/16]. Its name can be seen behind its initializer [4.2.2/20; 12.27/15]. -/
+/-- A variable that a function declares [4.3/16]. Its name can be seen behind its initializer [4.2.2/20; 12.27/15]. [4.2.2/22, 26] -/
 def localOf (q : Qualified) (t : Ty) (p : Option Precision) (d : Declared) : Check Command := do
   if q.layout.isSome ∨ q.isInvariant ∨ q.interpolation.isSome then fail d.place "this qualifier is for the outermost scope"
   let isConst ← match q.storage with
@@ -220,11 +235,11 @@ def localOf (q : Qualified) (t : Ty) (p : Option Precision) (d : Declared) : Che
       return .block []
     | none => fail d.place "the initializer of a constant is constant"
   | false, value => do
-    let value ← value.mapM fun e => whole d.place (e.toward p)
+    let value := value.map fun e => (e.toward p).term
     declare d.place d.name (.variable (.local n) t p true none false)
     return .declare n t p value
 
-/-- What a declaration does, in a function and outside of any. -/
+/-- What a declaration does, in a function and outside of any. [4.1.8/17; 4.3.7/20, 22, 23, 42 to 44, 55; 4.3.8.3/15, 16; 4.5.4/3] -/
 def declaration (d : Declaration) : Check (List Command) := do
   let isOutermost := (← get).isOutermost
   match d with
@@ -242,12 +257,13 @@ def declaration (d : Declaration) : Check (List Command) := do
     return []
   | .invariant names place =>
     if !isOutermost then fail place "invariant is for the outermost scope"
+    -- By the text several names can be there [4.6.1/12], and the output is not used before [4.6.1/13]. All browsers want one name, and take it behind a use (`DIFFERENCES.md`).
+    if names.length > 1 then fail place "invariant has one name"
     for (name, place) in names do
       let s ← get
-      -- Of an output that is declared already [4.6.1/2, 5, 9 to 11], before something uses it [4.6.1/13].
+      -- Of an output that is declared already [4.6.1/2, 5, 9 to 11].
       let some v := s.variables.find? (·.name = name) | fail place s!"{name} is not declared"
       if v.storage ≠ .output then fail place "only an output is invariant"
-      if s.used.contains (.global name) then fail place s!"{name} was used already"
       let all : List GlobalVariable := s.variables.map fun (v : GlobalVariable) => if v.name = name then { v with isInvariant := true } else v
       set { s with variables := all }
     return []
@@ -263,6 +279,7 @@ def declaration (d : Declaration) : Check (List Command) := do
     let q ← qualified place qualifiers
     let (t, p) ← typeOf mostNested true type
     if names.isEmpty then
+      if t matches .array _ 0 then fail place "an array has no size"
       -- Without a name the qualifiers are checked as with one [4.8/1, 4, 5]. A structure needs no more.
       if !(type.base matches .struct .. ∧ qualifiers.isEmpty) ∧ t ≠ .void then
         if isOutermost then let _ ← globalOf place q "" t p none
@@ -272,8 +289,7 @@ def declaration (d : Declaration) : Check (List Command) := do
       for d in names do
         let value ← d.initializer.mapM (expr mostNested)
         let t ← variableType d.place t d.array value
-        let value ← value.mapM fun e => do let e := e.toward p; return { e with term := ← whole d.place e }
-        let v ← globalOf d.place q d.name t p value
+        let v ← globalOf d.place q d.name t p (value.map (·.toward p))
         -- A constant is a value from here on [4.3.3/3].
         let known := if v.storage = .const then (value.bind Typed.value?).map (storedValue p t) else none
         let isOutputArray : Bool := v.storage = .output ∧ (← get).stage = .fragment ∧ t.isArray
@@ -321,15 +337,16 @@ structure Around where
 private def conditionOf (place : Nat) (e : Typed) : Check Term := do
   -- [4.1.2/8; 6.2/11, 12; 6.3/20]
   if e.type ≠ .scalar .bool then fail place "a condition is a truth value"
-  whole place e
+  return e.term
 
 mutual
+/-- [4.2.2/11; 6.1/5 to 8, 20, 22; 6.2/13; 6.3/23] -/
 def statement (around : Around) : (fuel : Nat) → Stmt → Check (List Command)
   | 0, _ => fail 0 "limit: nesting"
   | fuel + 1, s => match s with
     | .declare d => declaration d
     | .expression none _ => return []
-    | .expression (some e) place => do return [.expression (← whole place (← expr mostNested e))]
+    | .expression (some e) _ => do return [.expression (← expr mostNested e).term]
     -- [4.2.2/4]
     | .block isScope body _ =>
       let all := statements { around with selector := none } fuel body
@@ -345,7 +362,6 @@ def statement (around : Around) : (fuel : Nat) → Stmt → Check (List Command)
       let e ← expr mostNested e
       -- [6.2/14, 23; 10.3/47]
       if !e.type.isScalarIntegral then fail place "a switch is for integers"
-      let selector ← whole place e
       let body' ← inScope (statements { around with isInSwitch := true, selector := some e.type } fuel body)
       let values := body'.filterMap fun | .case v => some v | _ => none
       -- No statement before the first label [6.2/21], and one behind the last one [6.2/20]. A declaration is a statement too.
@@ -356,7 +372,7 @@ def statement (around : Around) : (fuel : Nat) → Stmt → Check (List Command)
         if (body.getLast?.any fun | .case .. => true | _ => false) then fail place "nothing stands behind the last label"
       -- [6.2/18]
       if values.eraseDups.length ≠ values.length then fail place "a label is there twice"
-      return [.switch selector body']
+      return [.switch e.term body']
     | .case value place => do
       -- Only right inside of a switch [6.2/24].
       let some t := around.selector | fail place "a label outside of a switch"
@@ -378,16 +394,17 @@ def statement (around : Around) : (fuel : Nat) → Stmt → Check (List Command)
       let body ← inScope (statement { around with isInLoop := true, isInSwitch := false, selector := none } fuel body)
       let c ← conditionOf place (← expr mostNested c)
       return [.loop true ([], c) none body]
-    | .for first c after body place => inScope do
+    | .for first c after body _ => inScope do
       let first ← statement { around with selector := none } fuel first
       let c ← match c with
         | some c => condition c
         | none => pure ([], .constant (.scalar .bool) (.scalar .bool (.ofBool true)))
-      let after ← after.mapM fun e => do whole place (← expr mostNested e)
+      let after ← after.mapM fun e => do return (← expr mostNested e).term
       let body ← statement { around with isInLoop := true, isInSwitch := false, selector := none } fuel body
       return first ++ [.loop false c after body]
     | .continue place => if around.isInLoop then return [.continue] else fail place "continue is for loops"
     | .break place => if around.isInLoop ∨ around.isInSwitch then return [.break] else fail place "break is for loops and switches"
+    -- [6.4/4, 13]
     | .discard place => do if (← get).stage = .fragment then return [.discard] else fail place "discard is for fragment shaders"
     | .return none place => if around.returns = .void then return [.return none] else fail place "a value has to be returned"
     | .return (some e) place => do
@@ -397,7 +414,7 @@ def statement (around : Around) : (fuel : Nat) → Stmt → Check (List Command)
       if e.type ≠ around.returns then fail place "what is returned has another type"
       let s ← get
       let p := (s.functions.find? fun f => some f.signature = s.current).bind (·.precision)
-      return [.return (some (← whole place (e.toward p)))]
+      return [.return (some (e.toward p).term)]
 
 def statements (around : Around) : (fuel : Nat) → List Stmt → Check (List Command)
   | 0, _ => fail 0 "limit: nesting"

@@ -124,7 +124,7 @@ inductive ConditionExpr where
   | variable (qualifiers : List Qualifier) (type : TypeExpr) (name : String) (initializer : Expr) (place : Nat)
 deriving Inhabited
 
-/-- A statement [6/15 to 19]. -/
+/-- A statement [6/15 to 19]. [6/14; 6.2/5, 7, 8] -/
 inductive Stmt where
   | declare (is : Declaration)
   | expression (is : Option Expr) (place : Nat)

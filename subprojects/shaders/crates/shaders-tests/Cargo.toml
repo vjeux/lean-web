@@ -41,6 +41,10 @@ runner = "lean-web-shaders"
 seconds = 60
 megabytes = 2048
 
+# Who is asked for their answers: WebGL 2 of Chromium.
+[package.metadata.examples]
+inputs = ["chromium"]
+
 # Decoders of compressed textures that are read from the same text by somebody else.
 [package.metadata.comparisons.second-decoder]
 runner = "lean-web-shaders"

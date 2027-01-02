@@ -24,7 +24,7 @@ private def isFor (stage : Stage) (v : BuiltInVariable) : Bool := match v.sectio
   | "7.2" => stage = .fragment
   | _ => true
 
-/-- Declare the built-in variables [7.1/3 to 5; 7.2/1, 2; 7.3/1 to 4; 7.4/1, 2]. -/
+/-- Declare the built-in variables [7.1/3 to 5; 7.2/1, 2; 7.3/1 to 4; 7.4/1, 2]. [7.1/8; 7.2/3] -/
 def builtIn (limits : List (String × Int)) : Check Unit := do
   let s ← get
   let all := s.version.builtIns.filter (isFor s.stage)
@@ -60,7 +60,7 @@ def defaults (version : Version) : Stage → List (Ty × Precision)
 where
   samplers : List (Ty × Precision) := let _ := version; [(.sampler .d2 false .float, .lowp), (.sampler .cube false .float, .lowp)]
 
-/-- Check what stands at the outermost level [6/8 to 13; 6.1/1]. -/
+/-- Check what stands at the outermost level [6/8 to 13; 6.1/1]. [4.2.2/7 to 9] -/
 def global (g : Global) : Check (List Routine) := match g with
   | .declare d => do let _ ← declaration d; return []
   | .function f body => do
@@ -86,12 +86,22 @@ private def reached (calls : List (Signature × Signature)) : (fuel : Nat) → L
     let more := (calls.filterMap fun (a, b) => if all.contains a ∧ !all.contains b then some b else none).eraseDups
     if more.isEmpty then all else reached calls fuel (all ++ more)
 
-/-- Compile the strings of a shader. -/
+/-- The outputs of a fragment shader: if there are several, each has a location of its own, one for each element [4.3.8.2/13, 17, 24 to 26, 28]. Without one it is 0. [4.3.8.2/18, 21] -/
+def checkOutputs (words : Array Word) (variables : List GlobalVariable) : Checked Unit := do
+  let outputs := variables.filter fun v => v.storage = .output ∧ !v.isBuiltIn
+  let at_ (v : GlobalVariable) : Place := ((words[v.place]?).map (·.place)).getD default
+  let places (v : GlobalVariable) : List Nat := (List.range (match v.type with | .array _ n => n | _ => 1)).map (v.location.getD 0 + ·)
+  for (v, i) in outputs.zipIdx do
+    if outputs.length > 1 ∧ v.location.isNone then wrong "each of several outputs has a location" (at_ v)
+    if (outputs.take i).any fun other => (places other).any (places v).contains then wrong "two outputs have one location" (at_ v)
+
+/-- Compile the strings of a shader. [3.1/2, 37; 3.5/84] -/
 def compile (own : Implementation) (stage : Stage) (strings : List ByteArray) : Checked Shader := do
   let prepared ← prepare own.extensions strings
-  let words := prepared.words.toArray
+  let all := withoutPrecisionsOfBlocks prepared.words
+  let words := all.toArray
   -- A shader has one declaration at least [9/341 to 343].
-  let tree ← parse prepared.version prepared.words
+  let tree ← parse prepared.version all
   let some all := ({ version := prepared.version, words : Reader }).shader (100000) tree | wrong "limit: the tree" default
   let limits := own.limits ++ (prepared.version.builtIns.filterMap fun v => v.value.map (v.name, ·)).filter fun (name, _) => (own.limits.lookup name).isNone
   let start : Env := { version := prepared.version, stage, words, limits, scopes := [{ precisions := defaults prepared.version stage }] }
@@ -99,6 +109,10 @@ def compile (own : Implementation) (stage : Stage) (strings : List ByteArray) : 
   -- No function calls itself, by itself or through others [6.1.1/33 to 35].
   for f in s.functions do
     if (reached s.calls s.functions.length ((s.calls.filter (·.1 = f.signature)).map (·.2))).contains f.signature then wrong s!"{f.signature.1} calls itself" default
+  -- The text only wants a declaration in front of a call [6.1/17]. In all browsers a function that is called has a body, too (`DIFFERENCES.md`).
+  for (_, f) in s.calls do
+    if s.functions.any fun g => g.signature = f ∧ !g.isDefined then wrong s!"{f.1} has no body" default
+  if stage = .fragment then checkOutputs words s.variables
   -- The switch for all outputs is for vertex shaders, and in front of everything [4.6.1/25 to 29].
   if prepared.setting.allInvariant.isSome ∧ stage = .fragment then wrong "#pragma STDGL invariant(all) is for vertex shaders" (prepared.setting.allInvariant.getD default)
   let variables : List GlobalVariable := if prepared.setting.allInvariant.isSome then s.variables.map fun (v : GlobalVariable) => if v.storage = .output then { v with isInvariant := true } else v else s.variables

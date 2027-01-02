@@ -8,7 +8,7 @@ What a vertex shader and a fragment shader have to have in common (GLSL ES 3.00 
 
 namespace Shaders.Glsl
 
-/-- A type without the numbers of its structures: names, types and the names of the fields say whether two are the same in two shaders [4.2.5/8, 9]. -/
+/-- A type without the numbers of its structures: names, types and the names of the fields say whether two are the same in two shaders [4.2.5/8, 9]. [4.2.5/6, 7] -/
 inductive Shared where
   | plain (is : Ty)
   | struct (name : String) (fields : List (String × Option Precision × Shared))
@@ -103,7 +103,7 @@ def limitOf (own : Implementation) (v : Version) (name : String) : Nat := ((own.
 
 /-- What each shader has to have by itself. -/
 def checkShader (own : Implementation) (s : Shader) : Except LinkError Unit := do
-  -- [6.1/39; 10.4/9]
+  -- [6.1/39; 10.4/7]
   if !(s.routines.any fun f => f.signature = ("main", []) ∧ f.body.isSome) then throw "there is no main"
   -- Uniforms that are used, all together [4.3.5/7 to 9].
   let uniforms := s.variables.filter fun v => v.storage = .uniform ∧ s.uses v
@@ -120,20 +120,15 @@ def checkShader (own : Implementation) (s : Shader) : Except LinkError Unit := d
     let inputs := s.variables.filter fun v => v.storage = .input ∧ !v.isBuiltIn
     let size (v : GlobalVariable) : Nat := match v.type with | .mat c _ => c | _ => 1
     let most := limitOf own s.version "gl_MaxVertexAttribs"
-    if ((inputs.filter s.uses).map size).sum > most then throw s!"there are {most} locations for attributes"
+    -- All browsers refuse more attributes than that also where no statement mentions them (`DIFFERENCES.md`).
+    if inputs.length > most ∨ ((inputs.filter s.uses).map size).sum > most then throw s!"there are {most} locations for attributes"
     -- No location is there twice, used or not [4.3.8.1/12; 12.46/19, 26].
     let taken := inputs.flatMap fun v => match v.location with | some n => (List.range (size v)).map (n + ·) | none => []
     if taken.eraseDups.length ≠ taken.length then throw "two attributes have one location"
     if taken.any (most ≤ ·) then throw s!"there are {most} locations for attributes"
-  | .fragment =>
-    -- [4.3.8.2/17, 25, 26, 28]
-    let outputs := s.variables.filter fun v => v.storage = .output ∧ !v.isBuiltIn
-    if outputs.length > 1 ∧ outputs.any (·.location.isNone) then throw "each of several outputs has a location"
-    let taken := outputs.flatMap fun v => (List.range (match v.type with | .array _ n => n | _ => 1)).map (v.location.getD 0 + ·)
-    if taken.eraseDups.length ≠ taken.length then throw "two outputs have one location"
-    if taken.any (limitOf own s.version "gl_MaxDrawBuffers" ≤ ·) then throw "there are fewer draw buffers"
+  | .fragment => return
 
-/-- What two shaders are linked with [3.1/38, 39; 2.3/1]. -/
+/-- What two shaders are linked with [3.1/38, 39; 2.3/1]. [3.1/40; 4.2.1/10, 11; 4.3.7/27 to 30, 37; 4.3.10/5 to 14] -/
 def link (own : Implementation) (vertex fragment : Shader) : Except LinkError Unit := do
   -- [1.5/7; 3.4/8]
   if vertex.version ≠ fragment.version then throw "the shaders have different versions"
@@ -143,6 +138,12 @@ def link (own : Implementation) (vertex fragment : Shader) : Except LinkError Un
   for v in vertex.variables.filter (·.storage = .uniform) do
     if let some u := fragment.variables.find? fun u => u.storage = .uniform ∧ u.name = v.name then
       if vertex.shared true v.type != fragment.shared true u.type ∨ v.precision ≠ u.precision then throw s!"the uniform {v.name} has two types"
+  -- The members of a block without a name of its instance have global names [4.3.7/38], which are of the same name space.
+  let members (s : Shader) : List (String × String) := (s.blocks.filter (·.instance_.isNone)).flatMap fun b => b.members.map fun (f, _) => (f.name, b.name)
+  let uniforms (s : Shader) : List String := (s.variables.filter (·.storage = .uniform)).map (·.name)
+  for (name, block) in members vertex do
+    if (uniforms fragment).contains name ∨ (members fragment).any fun (other, own) => other = name ∧ own ≠ block then throw s!"{name} is in two places"
+  for (name, _) in members fragment do if (uniforms vertex).contains name then throw s!"{name} is in two places"
   -- Blocks of one name have the same members with the same layout [4.3.7/32, 35], as many elements [4.3.7/36], and both an instance name or none [4.3.7/45], which can be different ones [4.3.7/46].
   for b in vertex.blocks do
     if let some c := fragment.blocks.find? (·.name = b.name) then
@@ -155,10 +156,11 @@ def link (own : Implementation) (vertex fragment : Shader) : Except LinkError Un
   for v in inputs do match outputs.find? (·.name = v.name) with
     -- Of an input that a statement reads there is an output [4.3.4/6; 4.3.6/6; 4.3.10/3, 4, 8; 10.4/5; 12.15/12].
     | none => if fragment.uses v then throw s!"nothing gives the input {v.name}"
-    -- The types are the same [4.3.10/1; 10.4/6], and the qualifiers of interpolation [4.3.4/40; 4.3.9/14], but not the precisions [4.3.10/2, 16] and not `invariant` [4.6.1/11].
+    -- The types are the same [4.3.10/1; 10.4/6], and whether they are flat [4.3.4/40; 4.3.9/14], but not the precisions [4.3.10/2, 16] and not `invariant` [4.6.1/11]. By the text `centroid` has to be there in both
+    -- or in none; no browser asks for it (`DIFFERENCES.md`).
     | some o =>
       if vertex.shared false o.type != fragment.shared false v.type then throw s!"{v.name} has another type in the vertex shader"
-      if o.interpolation ≠ v.interpolation then throw s!"{v.name} is interpolated otherwise in the vertex shader"
+      if o.interpolation.isFlat ≠ v.interpolation.isFlat then throw s!"{v.name} is interpolated otherwise in the vertex shader"
   -- Both have room for their variables, each by itself and as far as statements mention them [11/9 to 13].
   let packed (s : Shader) (all : List GlobalVariable) := all.flatMap fun v => (s.flattened (s.structures.size + 1) v.type).map (·, v.interpolation.isFlat)
   let special := fragment.variables.filterMap fun v => if v.isBuiltIn ∧ fragment.uses v then match v.name with

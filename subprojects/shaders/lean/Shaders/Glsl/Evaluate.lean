@@ -23,7 +23,7 @@ def Ty.ofScalars (t : Ty) (all : List Approx) : Value := match t with
   | .mat c r => .mat .f32 ((List.range c).map fun i => (all.drop (i * r)).take r)
   | _ => .array []
 
-/-- A function for each component of two operands, one of which can be a scalar that goes with all of the other one [5.9/20 to 23, 38, 39, 92; 5.10/1, 2, 5 to 11]. -/
+/-- A function for each component of two operands, one of which can be a scalar that goes with all of the other one [5.9/20 to 23, 38, 39, 92; 5.10/1, 2, 5 to 11]. [5.10/12] -/
 def each (result : Ty) (f : Approx → Approx → Approx) (a b : Value) : Value :=
   let (x, y) := (scalarsOf a, scalarsOf b)
   let n := max x.length y.length
@@ -87,7 +87,7 @@ def binaryValue (p : Precision) (operator : String) (left right result : Ty) (a 
 /-- An operator with one operand, for each component [5.9/45]. -/
 def unaryValue (p : Precision) (operator : String) (t : Ty) (a : Value) : Value := t.ofScalars ((scalarsOf a).map (unaryScalar (t.basic?.getD .float) p operator))
 
-/-- What a constructor makes [5.4.1 to 5.4.4]. `types` are those of the arguments. -/
+/-- What a constructor makes [5.4.1 to 5.4.4]. `types` are those of the arguments. [4.1.6/5; 5.4.1/11; 5.4.2/1, 2, 16 to 19, 23, 25 to 30, 33] -/
 def construct (s : Structures) (t : Ty) (types : List Ty) (all : List Value) : Value := match t with
   -- An argument for each field, in their order [5.4.3/5], and for each element [5.4.4/7].
   | .struct n _ => .struct ((((s[n]?).map (·.2)).getD []).map (·.name) |>.zip all)
@@ -106,9 +106,27 @@ def construct (s : Structures) (t : Ty) (types : List Ty) (all : List Value) : V
     -- All others take as many components as they need, one argument after the other [5.4.1/10; 5.4.2/5 to 8].
     | t, _, _ => t.ofScalars (scalars.take t.size)
 
+mutual
+/-- A function for each scalar of a value. -/
+def overScalars (f : Approx → Approx) : Value → Value
+  | .scalar s x => .scalar s (f x)
+  | .vec s all => .vec s (all.map f)
+  | .mat s columns => .mat s (columns.map (·.map f))
+  | .array all => .array (overAll f all)
+  | .struct members => .struct (overMembers f members)
+
+def overAll (f : Approx → Approx) : List Value → List Value
+  | [] => []
+  | v :: rest => overScalars f v :: overAll f rest
+
+def overMembers (f : Approx → Approx) : List (String × Value) → List (String × Value)
+  | [] => []
+  | (name, v) :: rest => (name, overScalars f v) :: overMembers f rest
+end
+
 /-- A value as it is kept in a variable of a precision (§4.5.2). -/
 def storedValue (p : Option Precision) (t : Ty) (v : Value) : Value := match p, t.basic? with
   | some p, some b => t.ofScalars ((scalarsOf v).map (stored b p))
-  | _, _ => v.settled
+  | _, _ => overScalars settle v
 
 end Shaders.Glsl

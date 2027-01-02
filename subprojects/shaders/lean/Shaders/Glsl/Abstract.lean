@@ -56,6 +56,7 @@ def operatorOf : Token → Option String
   | .LEFT_ANGLE => some "<" | .RIGHT_ANGLE => some ">" | .LE_OP => some "<=" | .GE_OP => some ">=" | .EQ_OP => some "==" | .NE_OP => some "!=" | .AMPERSAND => some "&" | .CARET => some "^"
   | .VERTICAL_BAR => some "|" | .AND_OP => some "&&" | .XOR_OP => some "^^" | .OR_OP => some "||" | _ => none
 
+/-- [5.8/1, 2, 13 to 23] -/
 def assignmentOf : Token → Option (Option String)
   | .EQUAL => some none
   | .MUL_ASSIGN => some (some "*") | .DIV_ASSIGN => some (some "/") | .MOD_ASSIGN => some (some "%") | .ADD_ASSIGN => some (some "+") | .SUB_ASSIGN => some (some "-")
@@ -63,7 +64,7 @@ def assignmentOf : Token → Option (Option String)
   | _ => none
 
 mutual
-/-- An expression [9/10 to 123]. -/
+/-- An expression [9/10 to 123]. [4.1.2/4; 5.9/11 to 13] -/
 def expr : (fuel : Nat) → SyntaxTree → Option Expr
   | 0, _ => none
   | fuel + 1, tree =>
@@ -102,7 +103,7 @@ def expr : (fuel : Nat) → SyntaxTree → Option Expr
       | [c, .token .QUESTION _ _, a, .token .COLON _ _, b] => do return .choose (← expr fuel c) (← expr fuel a) (← expr fuel b) at_
       | _ => none
 
-/-- A call: the name or the type in front of its parenthesis, and its arguments [9/27 to 47]. -/
+/-- A call: the name or the type in front of its parenthesis, and its arguments [9/27 to 47]. [5.4/1, 2] -/
 def callee : (fuel : Nat) → SyntaxTree → Option (Option String × Option TypeExpr × List Expr)
   | 0, _ => none
   | fuel + 1, tree => match tree with

@@ -443,7 +443,9 @@ impl Marked<'_> {
                 ..said.unit.clone()
             };
             let name = Name::of(&said.unit.unit, Some(i + 1));
-            let sentence = Sentence::of_unit(words, &said.unit.unit, i + 1, is_all).of_text(cited);
+            // Where an input has several texts, the names of its units begin with that of their text, and a comment has that before the section.
+            let section = if said.unit.text == cited { &said.unit.unit } else { &said.section };
+            let sentence = Sentence::of_unit(words, section, i + 1, is_all).of_text(cited);
             let by = (&by, is_of_all);
             self.mark(says, &mut unit, (&[name, whole.clone()], Some(sentence)), numbers, by);
             of(unit)

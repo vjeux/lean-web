@@ -14,6 +14,7 @@ mod examples;
 mod profiles;
 mod programs;
 mod reduce;
+mod webgl;
 
 use std::process::ExitCode;
 
@@ -34,5 +35,8 @@ fn main() -> ExitCode {
             false => decoder::main(arguments),
         };
     }
-    conformance::main(&[&cts::Cts::default(), &profiles::Profiles, &examples::Examples])
+    conformance::examples::main(
+        &[&cts::Cts::default(), &profiles::Profiles, &examples::Examples],
+        &|chromium| Ok(Box::new(webgl::WebGl::of(chromium)?)),
+    )
 }

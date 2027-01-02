@@ -236,12 +236,31 @@ impl Examples {
     }
 }
 
-/// Whether two answers say the same: where one gives no result, the other gives none either, whatever each calls that.
+/// Whether two answers say the same: where one gives no result, the other gives none either, whatever each calls that. Where a text leaves numbers of `out` open, the first answer has their places in `open`, and a program that has one result for them says it without that.
 pub fn is_same(one: &Value, other: &Value) -> bool {
     match (one.get("error"), other.get("error")) {
-        (None, None) => one == other,
+        (None, None) => one == other || is_one_of(one, other),
         (one, other) => one.is_some() && other.is_some(),
     }
+}
+
+/// Whether an answer without `open` is one of those that another one leaves open.
+fn is_one_of(open: &Value, one: &Value) -> bool {
+    let (Some(places), Some(out), Some(own)) =
+        (open["open"].as_array(), open["out"].as_array(), one["out"].as_array())
+    else {
+        return false;
+    };
+    let others = |answer: &Value| {
+        let mut fields = answer.as_object().cloned().unwrap_or_default();
+        fields.retain(|name, _| name != "open" && name != "out");
+        fields
+    };
+    let is_open = |place: usize| places.iter().any(|own| own.as_u64() == Some(place as u64));
+    one.get("open").is_none()
+        && others(open) == others(one)
+        && out.len() == own.len()
+        && out.iter().zip(own).enumerate().all(|(place, (right, own))| right == own || is_open(place))
 }
 
 /// Every file of examples of a part of the project, in its `spec-data/`: the text, the file and what is in it.
@@ -462,6 +481,12 @@ asked openssl 3.5.10
         assert_eq!(read.others(&is_same), [("5.2.1.2/6/2".to_string(), "openssl".to_string())]);
         assert!(is_same(&json!({"error": true}), &json!({"error": "a tag of 3 bytes"})));
         assert!(!is_same(&json!({"error": true}), &json!({"tag": "00"})));
+        // A number that the text leaves open is right whatever it is, and no other one; and who leaves it open too has to say the same number.
+        let open = json!({"out": [1, 2], "open": [1]});
+        assert!(is_same(&open, &json!({"out": [1, 7]})) && is_same(&open, &open));
+        for other in [json!({"out": [0, 2]}), json!({"out": [1]}), json!({"out": [1, 7], "open": [1]})] {
+            assert!(!is_same(&open, &other), "{other}");
+        }
         assert_eq!(all[0].1.request().unwrap()["key"], "00".repeat(16));
         assert!(read.wrong().is_empty(), "{:?}", read.wrong());
         for wrong in [

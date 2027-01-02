@@ -14,7 +14,7 @@ structure Macro where
   body : List Piece
 deriving Repr, Inhabited
 
-/-- What a directive asks of an extension [3.5/91 to 103]. -/
+/-- What a directive asks of an extension [3.5/91, 92]. -/
 inductive Behavior where
   | require
   | enable
@@ -79,7 +79,7 @@ private def argumentsOf (place : Place) : (depth : Nat) → (isApart : Bool) →
     | _, _ => argumentsOf place depth false rest (p' :: own) done
 
 /-- Put in what macros stand for (ISO C++, [cpp.replace], [cpp.subst], [cpp.rescan]): what comes out of one is looked at again together with what follows, and a name is not put in for a macro that it came
-from. `fuel` is how many tokens are looked at, at most. -/
+from. `fuel` is how many tokens are looked at, at most. [3.5/56] -/
 def expand (s : Setting) : (fuel : Nat) → List Piece → (done : List Piece) → Checked (List Piece)
   | 0, rest, _ => wrong "limit: tokens of macros" ((rest.head?.map (·.place)).getD default)
   | _, [], done => .ok done.reverse
@@ -98,12 +98,13 @@ def expand (s : Setting) : (fuel : Nat) → List Piece → (done : List Piece) �
       else match s.macros.lookup name with
       | none => keep
       | some m =>
-        -- The tokens of a macro are where it is used.
-        let put (hidden : List String) (all : List Piece) : List Piece := match all.map fun q => { q with place := p.place, hidden := (hidden ++ q.hidden).eraseDups } with
+        let put (hidden : List String) (all : List Piece) : List Piece := match all.map fun q => { q with hidden := (hidden ++ q.hidden).eraseDups } with
           | first :: others => { first with isApart := p.isApart } :: others
           | [] => []
+        -- The tokens of a macro are where it is used, and if it has arguments, where these end.
+        let bodyAt (place : Place) : List Piece := m.body.map fun q => { q with place }
         match m.parameters with
-        | none => expand s fuel (put (name :: p.hidden) m.body ++ rest) done
+        | none => expand s fuel (put (name :: p.hidden) (bodyAt p.place) ++ rest) done
         | some parameters => match rest.dropWhile (·.kind = .newline) with
           | { kind := .sign, text := "(", .. } :: behind => do
             let (arguments, last, rest) ← argumentsOf p.place 0 false behind [] []
@@ -111,7 +112,7 @@ def expand (s : Setting) : (fuel : Nat) → List Piece → (done : List Piece) �
             let arguments := if parameters.isEmpty ∧ arguments = [[]] then [] else arguments
             if arguments.length ≠ parameters.length then wrong s!"{name} takes {parameters.length} arguments" p.place
             let values ← arguments.mapM fun a => expand s fuel a []
-            let body := m.body.flatMap fun q => match q.kind, (parameters.zip values).lookup q.text with
+            let body := (bodyAt last.place).flatMap fun q => match q.kind, (parameters.zip values).lookup q.text with
               | .name, some (first :: others) => { first with isApart := q.isApart } :: others
               | .name, some [] => []
               | _, _ => [q]
@@ -134,7 +135,7 @@ def levels : List (List String) :=
   [["||"], ["&&"], ["|"], ["^"], ["&"], ["==", "!="], ["<", ">", "<=", ">="], ["<<", ">>"], ["+", "-"], ["*", "/", "%"]]
 
 mutual
-/-- Read an expression of these levels. `place` is that of the directive. -/
+/-- Read an expression of these levels. `place` is that of the directive. [3.5/37] -/
 def readCondition (place : Place) : (fuel : Nat) → List (List String) → List Piece → Checked (Condition × List Piece)
   | 0, _, _ => wrong "limit: an expression" place
   | fuel + 1, operators :: higher, all => do
@@ -177,7 +178,7 @@ private def wrapped (n : Int) (isUnsigned : Bool) : Int :=
   let m := n % 2 ^ 32
   if isUnsigned ∨ m < 2 ^ 31 then m else m - 2 ^ 32
 
-/-- The value of an expression, and whether it's unsigned. What is true is 1 and what is false 0 [3.5/60, 61], and any number but 0 is true [3.5/62]. -/
+/-- The value of an expression, and whether it's unsigned. What is true is 1 and what is false 0 [3.5/60, 61], and any number but 0 is true [3.5/62]. [3.5/57] -/
 def Condition.value : Condition → Checked (Int × Bool)
   | number n isUnsigned => .ok (n, isUnsigned)
   | unknown name place => wrong s!"{name} is no macro" place
@@ -280,7 +281,7 @@ private def define (s : Setting) (place : Place) (line : List Piece) : Checked S
     | none => return { s with macros := (name, new) :: s.macros }
   | _ => wrong "a macro has no name" place
 
-/-- `#extension` [3.5/86 to 114]: `all` stands for each that the compiler has [3.5/90, 107]. One that it has not is an error where it is required, and a warning otherwise. -/
+/-- `#extension` [3.5/86 to 97, 100 to 104, 112, 114]: `all` stands for each that the compiler has [3.5/90, 107]. One that it has not is an error where it is required, and a warning otherwise. -/
 private def extension (s : Setting) (place : Place) (line : List Piece) : Checked Setting := match line with
   | [{ kind := .name, text := name, .. }, { kind := .sign, text := ":", .. }, { kind := .name, text := word, .. }] => do
     let behavior ← match word with
@@ -298,8 +299,8 @@ private def extension (s : Setting) (place : Place) (line : List Piece) : Checke
     else return { s with warnings := { what := s!"{name} is no extension here", place } :: s.warnings }
   | _ => wrong "#extension has a name, a colon and a behavior" place
 
-/-- A directive, by the tokens behind its `#` [3.5/2 to 10, 16]. `hasTokens`: whether something other than directives is in front of it. -/
-def directive (s : Setting) (hasTokens : Bool) (place : Place) (line : List Piece) : Checked Setting := do
+/-- A directive, by the tokens behind its `#` [3.5/2 to 10, 16]. `hasTokens`: whether something other than directives is in front of it. `next` is the line behind it. [3.5/32, 71] -/
+def directive (s : Setting) (hasTokens : Bool) (place : Place) (next : Int) (line : List Piece) : Checked Setting := do
   let at_ := s.placeOf place
   let nothing (rest : List Piece) : Checked Unit := match rest with
     | [] => .ok ()
@@ -356,7 +357,7 @@ def directive (s : Setting) (hasTokens : Bool) (place : Place) (line : List Piec
       | "line" => do
         -- A line, and a string if there is a second number [3.5/119 to 121]; the line behind the directive has that number [3.5/122].
         let found ← conditions s at_ 2 rest
-        let lineShift := found.headD 0 - (place.line + 1)
+        let lineShift := found.headD 0 - next
         return match found with
           | [_, file] => { s with lineShift, shiftedFile := place.file, fileShift := file - place.file }
           | _ => { s with lineShift, shiftedFile := place.file }
@@ -367,28 +368,20 @@ def directive (s : Setting) (hasTokens : Bool) (place : Place) (line : List Piec
 
 /-! ## The version (§3.4) -/
 
-/-- The version that the first line says, with the letters behind it. This is before everything else, so that neither a comment nor a line that goes on can be in it [3.4/10, 12]. A shader without the
-directive is one of GLSL ES 1.00 [3.4/7]. -/
-def versionOf (all : List Letter) : Checked (Version × List Letter) :=
-  let (line, rest) := all.span (·.is ≠ '\n')
-  let words := line.map (·.is)
-  let place := (all.head?.map (·.place)).getD default
-  match words.dropWhile isSpace with
-  | '#' :: behind =>
-    let behind := behind.dropWhile isSpace
-    let (name, behind) := behind.span fun c => isNondigit c ∨ isDigit c
-    if name ≠ "version".toList then .ok (.es100, all)
-    else
-      let (number, es) := (behind.dropWhile isSpace).span fun c => !isSpace c
-      let es := (es.dropWhile isSpace).reverse.dropWhile isSpace |>.reverse
-      -- White space is between the word, the number and `es` [3.4/13 to 16], and the directive ends with a newline [3.4/9].
-      if !(behind.head?.any isSpace) then wrong "#version has a number" place
-      else if rest.isEmpty then wrong "#version ends with a newline" place
-      -- What `__VERSION__` has [3.4/3 to 5]. Any other number is an error [3.4/6].
-      else match String.ofList number, String.ofList es with
-        | "300", "es" => .ok (.es300, rest)
-        | "100", "" => .ok (.es100, rest)
-        | number, _ => wrong s!"no version {number}" place
+/-- The version that the first line says, with the tokens behind it. Nothing is in front of the directive, it ends with a newline, and both are in the first line [3.4/2, 9, 11]; so no line goes on in it
+[3.4/12]. A comment can be there, as in all browsers, though by the text only white space can [3.4/10] (`DIFFERENCES.md`). A shader without the directive is one of GLSL ES 1.00 [3.4/7]. [3.4/1] -/
+def versionOf (all : List Piece) : Checked (Version × List Piece) :=
+  let (line, rest) := all.span (·.kind ≠ .newline)
+  match line with
+  | { kind := .sign, text := "#", place, .. } :: { kind := .name, text := "version", .. } :: behind => match rest with
+    | [] => wrong "#version ends with a newline" place
+    | newline :: rest =>
+      if newline.place.line ≠ 1 then wrong "#version is for the first line" place
+      -- The number is as `__VERSION__` has it [3.4/3 to 5, 13 to 16], and any other one is an error [3.4/6].
+      else match behind.map (·.text) with
+        | ["300", "es"] => .ok (.es300, rest)
+        | ["100"] => .ok (.es100, rest)
+        | words => wrong s!"no version {" ".intercalate words}" place
   | _ => .ok (.es100, all)
 
 /-! ## All of it -/
@@ -416,17 +409,17 @@ def run : (fuel : Nat) → Setting → List Piece → (text : List Piece) → (d
     | { kind := .sign, text := "#", place, .. } :: rest => do
       let done ← flush
       let (line, rest) := rest.span (·.kind ≠ .newline)
-      let s ← directive s (!done.isEmpty) place line
+      let s ← directive s (!done.isEmpty) place (((rest.head?.map (·.place.line)).getD place.line) + 1) line
       run fuel s rest.tail [] done
     | all =>
       let (line, rest) := all.span (·.kind ≠ .newline)
       let text := if s.isTaken then rest.head?.toList ++ line.reverse ++ text else text
       run fuel s rest.tail text done
 
-/-- Everything up to the tokens of the language [3.1/3 to 33]. `extensions` are those that the compiler has. -/
+/-- Everything up to the tokens of the language [3.1/3 to 33]. `extensions` are those that the compiler has. [3.3/1; 3.5/1] -/
 def prepare (extensions : List String) (strings : List ByteArray) : Checked Prepared := do
-  let (version, rest) ← versionOf (letters strings)
-  let all ← pieces (rest.length + 1) false (joinLines rest) []
+  let letters := joinLines (letters strings)
+  let (version, all) ← versionOf (← pieces (letters.length + 1) false letters [])
   let (setting, words) ← run (all.length + 1) { version, extensions := extensions.map (·, .disable) } all [] []
   return { version, words, setting }
 

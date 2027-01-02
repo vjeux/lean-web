@@ -41,7 +41,7 @@ private def generics (section_ name : String) : Option (List Ty) :=
       some (([plain, "i" ++ plain, "u" ++ plain].filterMap Ty.ofName))
     else none
 
-/-- The types that a prototype has in all of its meanings: its parameters and what it returns. -/
+/-- The types that a prototype has in all of its meanings: its parameters and what it returns. [8.8/9, 20 to 22] -/
 def Prototype.meanings (p : Prototype) (isWhole : Bool) : List (List Ty × Ty) :=
   let parameters := p.parameters.filter fun q => isWhole || !q.isOptional
   let all := p.returns :: parameters.map (·.type)
@@ -93,10 +93,7 @@ def Version.signatures : Version → Std.HashMap String (List Signature')
 private def num (x : Dyadic) : Approx := .ofFloat x
 
 /-- A result that the text calls undefined: the number that is taken is that of the equation, and any other is right as well. -/
-private def undefined (x : Approx) : Approx := match x with
-  | .float (.finite x) _ _ => open_ (.finite x)
-  | .float x _ _ => open_ x
-  | x => x
+private def undefined (x : Approx) : Approx := open_ (numberOf x).1
 
 /-- Whether a comparison of two numbers can be true. -/
 private def canBe (name : String) (a b : Approx) : Bool := match compareNumbers name a b with
@@ -106,12 +103,14 @@ private def canBe (name : String) (a b : Approx) : Bool := match compareNumbers 
 /-- One of two numbers, by a comparison; where it is open which one, either. -/
 private def pick (condition : Approx) (yes no : Approx) : Approx := match condition with
   | .bool is true => if is then yes else no
-  | .bool is false => if is then yes.join .f32 no else no.join .f32 yes
+  | .bool is false =>
+    let (taken, other) := if is then (yes, no) else (no, yes)
+    if [taken, other].any fun x => (infinityOf x).isSome then open_ (numberOf taken).1 else taken.join .f32 other
   | _ => yes
 
 private def π (of : Interval → Interval) : Approx := constantOf (of ((pi 64).interval 64))
 
-/-- A function of floating point numbers, component by component [8.1/4, 5; 8.2/1, 2; 8.3/1, 2]. -/
+/-- A function of floating point numbers, component by component [8.1/4, 5; 8.2/1, 2; 8.3/1, 2]. [4.5.1/27, 28; 8/27, 28; 8.1/1 to 3, 16; 8.2/7, 10, 16 to 18; 8.3/4 to 7, 9, 12, 13, 16, 18, 21, 22, 32] -/
 def numberFunction (p : Precision) (name : String) (all : List Approx) : Approx :=
   let op (name : String) (all : List Approx) : Approx := operation p name all
   let floor_ (x : Approx) : Approx := op "floor" [x]
@@ -120,7 +119,8 @@ def numberFunction (p : Precision) (name : String) (all : List Approx) : Approx 
   | "radians", [x] => op "*" [π fun i => i.div 64 (.point 180), x]
   | "degrees", [x] => op "*" [π fun i => (Interval.point 180).div 64 i, x]
   -- [8.1/11 to 15, 18, 19, 21 to 28], whose precision is open; outside of [-1, 1], and at the origin, they are undefined [8.1/17, 20, 25].
-  | "sin", _ | "cos", _ | "tan", _ | "asin", _ | "acos", _ => undefined (op name all)
+  | "sin", _ | "cos", _ | "asin", _ | "acos", _ => undefined (op name all)
+  | "tan", _ => undefined (op "/" [op "sin" all, op "cos" all])
   | "atan", [_] => undefined (op "atan" all)
   | "atan", [_, _] => undefined (op "atan2" all)
   -- (e^x - e^-x)/2, (e^x + e^-x)/2 and sinh/cosh [8.1/30 to 34]
@@ -133,6 +133,7 @@ def numberFunction (p : Precision) (name : String) (all : List Approx) : Approx 
   | "pow", [x, y] =>
     let exact := (highpOperation "pow" [x, y])
     if canBe "<" x (num 0) ∨ canBe "==" x (num 0) ∧ canBe "<=" y (num 0) then undefined exact
+    else if (numberOf x).2 = some (.point 0) then num 0
     else match exact, op "exp2" [op "*" [y, op "log2" [x]]] with
       | .float v _ _, .float _ i _ => if canBe "==" x (num 0) then .float v (i.map fun i => i.hull (.point 0)) none else .float v i none
       | v, _ => v
@@ -171,7 +172,7 @@ where
     | .float (.finite x) i _ => .float (.finite (roundEven x : Dyadic)) (i.map fun i => ⟨(low i.low : Dyadic), (high i.high : Dyadic)⟩) none
     | x => x
 
-/-- The functions of integers, component by component. -/
+/-- The functions of integers, component by component. [8.3/4, 5, 21, 22] -/
 def integerFunction (b : Basic) (name : String) (all : List Approx) : Approx :=
   let ends (f : Int → Int) : Approx → Approx
     | .int n low high => let all := [f low, f high]; .int (f n) (if low ≤ 0 ∧ 0 ≤ high then min 0 (all.foldl min (f n)) else all.foldl min (f n)) (all.foldl max (f n))
@@ -218,7 +219,8 @@ def inverseOf (p : Precision) (columns : List (List Approx)) : List (List Approx
 /-- The square root of the sum of the squares [8.5/4]. -/
 private def lengthOf (p : Precision) (v : Value) : Approx := numberFunction p "sqrt" [dot p (scalarsOf v) (scalarsOf v)]
 
-/-- What a function gives for values that are known, and what it writes to a parameter; none for one that has to ask for something. `t` is the type of the result, and `types` are those of the arguments. -/
+/-- What a function gives for values that are known, and what it writes to a parameter; none for one that has to ask for something. `t` is the type of the result, and `types` are those of the arguments.
+[8/32; 8.3/19; 8.4/1; 8.5/1] -/
 def builtinValue (p : Precision) (name : String) (t : Ty) (types : List Ty) (all : List Value) : Option (Value × Option Value) :=
   let op (name : String) (all : List Approx) : Approx := operation p name all
   let just (v : Value) : Option (Value × Option Value) := some (v, none)
@@ -244,12 +246,15 @@ def builtinValue (p : Precision) (name : String) (t : Ty) (types : List Ty) (all
     if types[2]?.any Ty.isBoolean then just (componentwise (fun | [x, y, a] => pick a y x | _ => num 0) [x, y, a])
     else just (componentwise (numberFunction p name) all)
   -- [8.3/38 to 41]; a number need not be made of what is none [4.5.1/7, 9, 10].
-  | "isnan", [x] => just (t.ofScalars ((scalarsOf x).map fun | .float (.nan _) _ _ => .bool true false | .float (.finite _) (some _) _ => .ofBool false | _ => .bool false false))
-  | "isinf", [x] => just (t.ofScalars ((scalarsOf x).map fun | .float (.infinity _) _ _ => .ofBool true | .float (.finite _) (some _) _ => .ofBool false | _ => .bool false false))
+  | "isnan", [x] => just (t.ofScalars ((scalarsOf x).map fun x => match x with
+    | .float (.nan _) _ _ => .bool true false
+    | x => .bool false ((infinityOf x).isSome || (numberOf x).2.isSome)))
+  | "isinf", [x] => just (t.ofScalars ((scalarsOf x).map fun x => match x with
+    | .float (.infinity _) _ _ => .bool true (infinityOf x).isSome
+    | x => .bool false (numberOf x).2.isSome))
   -- The bits of a number, and the number of some bits [8.3/43 to 49].
-  | "floatBitsToInt", [x] | "floatBitsToUint", [x] | "intBitsToFloat", [x] | "uintBitsToFloat", [x] =>
-    let to := (t.basic?.getD .int).scalar
-    just (t.ofScalars ((scalarsOf x).map fun x => Wgsl.scalarOf to (Wgsl.bitsOf basic.scalar x)))
+  | "floatBitsToInt", [x] | "floatBitsToUint", [x] => just (t.ofScalars ((scalarsOf x).map fun x => Wgsl.scalarOf (t.basic?.getD .int).scalar (bitsOfNumber x)))
+  | "intBitsToFloat", [x] | "uintBitsToFloat", [x] => just (t.ofScalars ((scalarsOf x).map fun x => numberOfBits (Wgsl.bitsOf basic.scalar x)))
   -- round(clamp(c, -1, +1) * 32767.0) and its like, the first component in the lowest bits [8.4/3 to 7, 14 to 18]
   | "packSnorm2x16", [v] | "packUnorm2x16", [v] =>
     let isSigned : Bool := name = "packSnorm2x16"

@@ -172,8 +172,8 @@ impl<'a> Sentence<'a> {
         Sentence { words, section: section.to_string(), part, is_alone: false, is_whole, text: None }
     }
 
-    /// Whether a comment names it, and which of its sentences by their numbers.
-    fn named(&self, said: &str) -> (bool, BTreeSet<usize>) {
+    /// Whether a comment in a file about this text names it, and which of its sentences by their numbers.
+    fn named(&self, said: &str, of_file: Option<&str>) -> (bool, BTreeSet<usize>) {
         let (mut is_named, mut places) = (false, BTreeSet::new());
         // Of a word or a number that is in every text nobody can say that it is a name, unless a sign stands before it or a part behind it.
         let is_a_name = self.section.len() > 2
@@ -186,7 +186,8 @@ impl<'a> Sentence<'a> {
             }
             // In a list a short one is a name, too, and of the text that stands before it.
             let list = lists.iter().find(|list| list.contains(&at));
-            let text = list.and_then(|list| crate::numbers::text_at(said, list, at));
+            let text =
+                list.and_then(|list| crate::numbers::text_at(said, list, at).or(of_file.map(str::to_string)));
             if self.text.is_some() && text.is_some() && self.text != text {
                 continue;
             }
@@ -395,15 +396,17 @@ struct Beside {
     all: String,
     /// Whether a program has written it from the text.
     is_generated: bool,
+    /// The one text that its file is about, by the first comment there: that of the numbers of sentences before which no other one stands.
+    text: Option<String>,
     /// What it quotes, and all of it in one line. Only marks that nobody else has read ask for these.
     quotations: OnceLock<Vec<Quotation>>,
     line: OnceLock<String>,
 }
 
 impl Beside {
-    fn of(said: String, is_generated: bool) -> Beside {
+    fn of(said: String, is_generated: bool, text: Option<String>) -> Beside {
         let (all, said) = (said.clone(), crate::numbers::without_lists(&said));
-        Beside { said, all, is_generated, quotations: OnceLock::new(), line: OnceLock::new() }
+        Beside { said, all, is_generated, text, quotations: OnceLock::new(), line: OnceLock::new() }
     }
 
     fn quotations(&self) -> &[Quotation] {
@@ -626,8 +629,13 @@ impl Declarations {
     }
 
     fn add_as(&mut self, text: &str, is_generated: bool) {
+        let of_file = comments_of(text).first().and_then(|first| {
+            crate::citations::text_of_a_file(
+                text.get(first.clone())?.trim_matches(['/', '-', '!', ' ', '\n']),
+            )
+        });
         let own = Declared::of(text).into_iter();
-        self.by_name.extend(own.map(|own| (own.name, Beside::of(own.said, is_generated))));
+        self.by_name.extend(own.map(|own| (own.name, Beside::of(own.said, is_generated, of_file.clone()))));
     }
 
     /// What a declaration says.
@@ -648,7 +656,7 @@ impl Declarations {
         let own: Vec<&Beside> = own.collect();
         let mut places = BTreeSet::new();
         for beside in &own {
-            let (is_named, some) = sentence.named(beside.line());
+            let (is_named, some) = sentence.named(beside.line(), beside.text.as_deref());
             if beside.is_generated || is_named && sentence.is_whole {
                 return true;
             }
@@ -1343,6 +1351,18 @@ mod tests {
                 && !of("rfc9000", "12", 1)
         );
         assert!(of("rfc9001", "3", 5) && of("rfc9001", "12", 1) && !of("rfc9001", "10", 2));
+        // One that names no text is of the one that its file is about.
+        lean.add(
+            "/-! # Keys\n\nThe keys of RFC 9001. -/\n\n/-- [3.1/4; RFC 9000: 10/2] -/\ndef A.of_a_file := 1\n",
+        );
+        let of = |text: &str, unit: &'static str, place| {
+            lean.hold(
+                &marks("A.of_a_file").unwrap(),
+                &Sentence::of_unit("", unit, place, false).of_text(text),
+            )
+        };
+        assert!(of("rfc9001", "3.1", 4) && !of("rfc9000", "3.1", 4));
+        assert!(of("rfc9000", "10", 2) && !of("rfc9001", "10", 2));
         let of = |name: &str, sentence: &Sentence<'_>| lean.hold(&marks(name).unwrap(), sentence);
         // One of several is enough, and what names no Lean is held by nothing here.
         assert!(

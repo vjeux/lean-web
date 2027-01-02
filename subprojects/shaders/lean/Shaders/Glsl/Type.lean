@@ -12,7 +12,7 @@ namespace Shaders.Glsl
 
 export Shaders.Wgsl (Value Approx Extended)
 
-/-- The scalar types [4.1/5 to 8]. -/
+/-- The scalar types [4.1/5 to 8]. [4.1.2/3; 4.1.3/1] -/
 inductive Basic where
   | bool
   | int
@@ -28,6 +28,7 @@ inductive Shape where
   | d2Array
 deriving DecidableEq, Repr, Inhabited
 
+/-- [4.1/55, 56; 4.1.5/1; 4.1.6/1; 4.1.9/32] -/
 inductive Ty where
   /-- Of a function that gives no value [4.1/4]. -/
   | void
@@ -51,7 +52,7 @@ deriving DecidableEq, Repr, Inhabited
 /-- The structures of a shader by their numbers. -/
 abbrev Structures := Array (String × List Field)
 
-/-- The type of a keyword. `mat2` is another name of `mat2x2`, and so are the others [4.1/25, 29, 33; 4.1.6/6, 7]. -/
+/-- The type of a keyword. `mat2` is another name of `mat2x2`, and so are the others [4.1/25, 29, 33; 4.1.6/6, 7]. [4.1/9 to 19, 21 to 24, 26 to 28, 30 to 32; 4.1.6/8] -/
 def Ty.ofToken : Token → Option Ty
   | .VOID => some .void
   | .FLOAT => some (.scalar .float) | .INT => some (.scalar .int) | .UINT => some (.scalar .uint) | .BOOL => some (.scalar .bool)
@@ -88,7 +89,7 @@ def size : Ty → Nat
 /-- A vector with so many components, or for one the scalar. -/
 def ofSize (b : Basic) (n : Nat) : Ty := if n = 1 then scalar b else vec b n
 
-/-- A signed or unsigned integer, or a vector of them [4.1.10/2, 3, 5 to 7]. -/
+/-- A signed or unsigned integer, or a vector of them [4.1.10/2, 3, 5 to 7]. [4.1.10/12 to 14] -/
 def isIntegral : Ty → Bool
   | scalar b | vec b _ => b = .int || b = .uint
   | _ => false

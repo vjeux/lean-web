@@ -24,9 +24,11 @@ structure Letter where
   is : Char
   place : Place
   isStray : Bool := false
+  /-- Whether its line goes on in the next one right behind it. -/
+  isJoined : Bool := false
 deriving DecidableEq, Repr, Inhabited
 
-/-- What stands at the start of some bytes: a character of UTF-8 with the number of its bytes, or a byte that is none. “Invalid byte sequences” stay as they are [3.1/11]. -/
+/-- What stands at the start of some bytes: a character of UTF-8 with the number of its bytes, or a byte that is none. “Invalid byte sequences” stay as they are [3.1/11]. [3.2/1] -/
 def nextLetter (b : ByteArray) (i : Nat) : Char × Nat × Bool :=
   let at_ (k : Nat) : Nat := if h : i + k < b.size then b[i + k].toNat else 0
   let tail (k : Nat) : Bool := at_ k / 64 = 2
@@ -50,8 +52,9 @@ def together (strings : List ByteArray) : ByteArray × List (Nat × Nat) :=
     let all := all ++ untilZero s
     (all, ends ++ [(all.size, i)])
 
-/-- The letters from a place in the bytes on. A line ends with a carriage return, a line feed, or both in either order, which then are one newline [3.1/13, 14; 3.2/18, 19], and the number of
-a line is one more than that of the newlines in front of it [3.1/16; 3.3/8], counted in its own string. -/
+/-- The letters from a place in the bytes on. A line ends with a carriage return, a line feed, or both, which then are one newline [3.1/13, 14; 3.2/18, 19], and the number of a line is one more than that
+of the
+newlines in front of it [3.1/16; 3.3/8], counted in its own string. A line feed with a carriage return behind it is two, as in all browsers (`DIFFERENCES.md`). [3.2/21, 24; 3.3/3, 4] -/
 def lettersFrom (b : ByteArray) (ends : List (Nat × Nat)) : (fuel i : Nat) → (line : Int) → (file : Nat) → List Letter → List Letter
   | 0, _, _, _, done => done.reverse
   | fuel + 1, i, line, file, done =>
@@ -64,7 +67,7 @@ def lettersFrom (b : ByteArray) (ends : List (Nat × Nat)) : (fuel i : Nat) → 
       let next := (nextLetter b (i + 1)).1
       let place : Place := ⟨line, own⟩
       if c = '\r' ∨ c = '\n' then
-        let count := if i + 1 < b.size ∧ (c = '\r' ∧ next = '\n' ∨ c = '\n' ∧ next = '\r') then 2 else 1
+        let count := if i + 1 < b.size ∧ c = '\r' ∧ next = '\n' then 2 else 1
         lettersFrom b ends fuel (i + count) (line + 1) own ({ is := '\n', place } :: done)
       else lettersFrom b ends fuel (i + count) line own ({ is := c, place, isStray } :: done)
 
@@ -74,10 +77,22 @@ def letters (strings : List ByteArray) : List Letter :=
   lettersFrom all ends (all.size + 1) 0 1 0 []
 
 /-- A backslash right before a newline goes with it [3.1/19; 3.2/5], with nothing in its place [3.1/20; 3.3/10, 11], and what stands beside each other then is not looked at again [3.1/21]. It comes
-before comments and everything else [3.3/9]. -/
-def joinLines : List Letter → List Letter
-  | [] => []
-  | [a] => [a]
-  | a :: b :: rest => if a.is = '\\' ∧ b.is = '\n' then joinLines rest else a :: joinLines (b :: rest)
+before comments and everything else [3.3/9]. In all browsers a second line that has only the backslash ends the whole text (`DIFFERENCES.md`). [3.3/12] -/
+def joinLines (all : List Letter) : List Letter := go all []
+where
+  isJoin : List Letter → Bool
+    | a :: b :: _ => a.is = '\\' && b.is = '\n'
+    | _ => false
+  /-- `done` is what was gone through, the last letter first. -/
+  go : List Letter → (done : List Letter) → List Letter
+    | [], done => done.reverse
+    | [a], done => (a :: done).reverse
+    | a :: b :: rest, done =>
+      if a.is = '\\' ∧ b.is = '\n' then
+        if isJoin rest then done.reverse
+        else go rest (match done with
+          | last :: before => { last with isJoined := true } :: before
+          | [] => [])
+      else go (b :: rest) (a :: done)
 
 end Shaders.Glsl

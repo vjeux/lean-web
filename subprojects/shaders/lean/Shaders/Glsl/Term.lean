@@ -97,13 +97,13 @@ structure Routine where
   body : Option (List Command)
 deriving Inhabited
 
-/-- How a value goes from the vertices to a fragment [4.3.9]. -/
+/-- How a value goes from the vertices to a fragment [4.3.9]. [4.3.9/1] -/
 structure Interpolation where
   isFlat : Bool := false
   isCentroid : Bool := false
 deriving DecidableEq, Repr, Inhabited
 
-/-- What a variable of the outermost scope is for [4.3/4 to 9]. -/
+/-- What a variable of the outermost scope is for [4.3/4 to 9]. [4.3.1/1; 4.3.5/1] -/
 inductive Storage where
   | plain
   | «const»
@@ -112,6 +112,7 @@ inductive Storage where
   | uniform
 deriving DecidableEq, Repr, Inhabited
 
+/-- [4.6.1/24] -/
 structure GlobalVariable where
   name : String
   storage : Storage
@@ -134,12 +135,13 @@ inductive Packing where
   | std140
 deriving DecidableEq, Repr, Inhabited
 
+/-- [4.3.8.3/5, 6] -/
 structure BlockLayout where
   packing : Packing := .shared
   isRowMajor : Bool := false
 deriving DecidableEq, Repr, Inhabited
 
-/-- A uniform block [4.3.7/3]. -/
+/-- A uniform block [4.3.7/3]. [4.3.7/2] -/
 structure Block where
   name : String
   /-- Each member with whether its matrices are stored by rows. -/
@@ -150,7 +152,7 @@ structure Block where
   place : Nat := 0
 deriving Inhabited
 
-/-- A shader that was compiled. -/
+/-- A shader that was compiled. [3.1/42] -/
 structure Shader where
   version : Version
   stage : Stage

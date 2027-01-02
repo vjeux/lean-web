@@ -47,15 +47,13 @@ private def compiled (stage : Stage) (source : List ByteArray) : Except Json Sha
 /-- A number of 32 bits by its bits. -/
 private def bits (n : Nat) : Json := .str (String.ofList ((List.range 8).reverse.map fun i => Json.hexDigit (n / 16 ^ i % 16)))
 
-private def bitsOfNumber : Approx → Nat
-  | .float x _ _ => Wgsl.Bits.valueOfFloat Raster.Real.binary32 x
-  | _ => 0
+private def taken (x : Approx) : Nat := (bitsOfNumber x).value
 
 /-- The integer that a component of an output is, and whether the text leaves it open. -/
 private def component : Approx → Int × Bool
   | .bool b isSure => (if b then 1 else 0, !isSure)
   | .int n low high => (n, low < high)
-  | x => (bitsOfNumber x, !x.isSure)
+  | x => (taken x, !(x.isSure || (infinityOf x).any (·.2)))
 
 /-- The scalars of a value, in the order of its parts. -/
 private def parts : (fuel : Nat) → Value → List Approx
@@ -96,8 +94,8 @@ private def said (s : Shader) (after : Std.HashMap Variable Value) : Json :=
   let all := (outputs s after).flatMap fun (_, v) => (parts 100 v).map component
   let holes := all.zipIdx.filterMap fun ((_, isOpen), i) => if isOpen then some (Json.num i) else none
   let special (name key : String) : List (String × Json) := if !s.used.contains (.global name) then [] else match after[Variable.global name]? with
-    | some (.vec _ all) => [(key, .arr (all.map fun x => bits (bitsOfNumber x)))]
-    | some (.scalar _ x) => [(key, bits (bitsOfNumber x))]
+    | some (.vec _ all) => [(key, .arr (all.map fun x => bits (taken x)))]
+    | some (.scalar _ x) => [(key, bits (taken x))]
     | _ => []
   .obj (special "gl_Position" "position" ++ special "gl_PointSize" "size" ++ special "gl_FragDepth" "depth"
     ++ [("out", .arr (all.map fun (n, _) => .num n))] ++ if holes.isEmpty then [] else [("open", .arr holes)])

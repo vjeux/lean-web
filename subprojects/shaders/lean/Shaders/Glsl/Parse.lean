@@ -19,7 +19,7 @@ def Version.productions : Version → Array (Nonterminal × List (Symbol Token N
   | .es100 => Es100.productions
   | .es300 => Es300.productions
 
-/-- The grammar of a version [9/10 to 348]. A number that is none of its productions says nothing. -/
+/-- The grammar of a version [9/10 to 348]. A number that is none of its productions says nothing. [4/2 to 4, 6; 4.1.1/1, 2; 4.1.8/18, 20, 22; 5.1/21, 22; 6/20] -/
 def Version.grammar (v : Version) : Grammar Token Nonterminal Nat where
   left p := (v.productions[p]?.map (·.1)).getD .translation_unit
   right p := (v.productions[p]?.map (·.2)).getD [.token .FIELD_SELECTION, .token .FIELD_SELECTION]
@@ -57,7 +57,8 @@ abbrev SyntaxTree := Tree Token Nat
 variable (v : Version)
 
 mutual
-/-- What a tree adds to the scope that it is in: names, each with whether it's that of a structure, the last ones first. `isOpen`: whether the parameters of a function count, as they do while its body is read
+/-- What a tree adds to the scope that it is in: names, each with whether it's that of a structure, the last ones first. `isOpen`: whether the parameters of a function count, as they do while its body is
+read
 [4.2.2/6]. -/
 def namesOf (isOpen : Bool) : SyntaxTree → List (String × Bool)
   | .token .. => []
@@ -95,7 +96,8 @@ def reduced (t : Tables) : (fuel : Nat) → Stack Token Nonterminal Nat → Stac
         | some to => reduced t fuel ((to, .list (v.grammar.left p), .node p parts) :: below)
         | none => stack
 
-/-- Whether a name is that of a structure behind what has been read: the innermost scope that has it says so [4.2.3/4, 5]. A closed block that is not one tree yet has nothing that can be seen. -/
+/-- Whether a name is that of a structure behind what has been read: the innermost scope that has it says so [4.2.3/4, 5]. A closed block that is not one tree yet has nothing that can be seen. [4.2.2/24,
+25] -/
 def isType (stack : Stack Token Nonterminal Nat) (name : String) : Bool := go 0 stack
 where
   go : (depth : Nat) → Stack Token Nonterminal Nat → Bool
@@ -142,6 +144,13 @@ def driver (words : Array Word) : Driver Token Nonterminal Nat Left Wrong where
     | some (_, text, i) => { what := s!"{text} is not expected here", place := ((words[i]?).map (·.place)).getD default }
     | none => { what := "the shader is not finished", place := ((words.back?).map (·.place)).getD default }
   broken := { what := "limit: the parser", place := default }
+
+/-- The words without a precision between `uniform` and the name of a block. The grammar has none there [9/128], and in all browsers it does nothing (`DIFFERENCES.md`). -/
+def withoutPrecisionsOfBlocks : List Word → List Word
+  | a :: p :: name :: brace :: rest =>
+    if a.token = .UNIFORM ∧ p.token ∈ [.LOW_PRECISION, .MEDIUM_PRECISION, .HIGH_PRECISION] ∧ name.token = .IDENTIFIER ∧ brace.token = .LEFT_BRACE then a :: name :: brace :: withoutPrecisionsOfBlocks rest
+    else a :: withoutPrecisionsOfBlocks (p :: name :: brace :: rest)
+  | words => words
 
 /-- The tree of a shader [3.1/34, 35; 9/1, 9]. Each token has the number of its word as its place. -/
 def parse (words : List Word) : Checked SyntaxTree :=
