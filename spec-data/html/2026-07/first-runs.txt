@@ -175,3 +175,11 @@ b8b552126347505d: 0 of 13 passed
   the-style-element/prose-24/2
   the-style-element/prose-24/1 fail: prints ["over"], and ["load","over"] is right; uncaught: []
   the-style-element/prose-25/5 fail: prints ["moves","over"], and ["load","moves","over"] is right; uncaught: []
+
+3901d77fd6fb9879: 1 of 6 passed
+  focus-update-steps/4
+  the-textarea-element/requirement-3/3 fail: prints ["throws ReferenceError"], and ["input t insertText/a, blur t"] is right; uncaught: []
+  the-textarea-element/requirement-3/4 fail: prints ["throws ReferenceError"], and ["input t insertText/a, input t deleteContentBackward/null, blur t"] is right; uncaught: []
+  focus-update-steps/1 fail: prints ["throws ReferenceError"], and ["input i insertText/a, change i, blur i"] is right; uncaught: []
+  focus-update-steps/2 fail: prints ["throws ReferenceError"], and ["input i insertText/a, input i deleteContentBackward/null, blur i"] is right; uncaught: []
+  focus-update-steps/3 fail: prints ["throws ReferenceError"], and ["change i, blur i"] is right; uncaught: []

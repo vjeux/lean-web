@@ -104,7 +104,7 @@ fail: prints ["throws ReferenceError"], and ["Shift true","Q true","Q"] is right
 fail: prints ["throws ReferenceError"], and ["Shift true","q false","q"] is right; uncaught: []
   uievents/keys-cancelable-keys/requirement-2/2
 
-fail: prints ["throws ReferenceError"], and ["\"\"","\"k\"","over","\"k\"","\"k\""] is right; uncaught: []
+fail: prints ["throws ReferenceError"], and ["\"\"","\"k\"","over"] is right; uncaught: []
   uievents/events-composition-input-events/requirement-1/2
 
 fail: prints ["throws ReferenceError"], and ["\"bc\"","akd"] is right; uncaught: []
@@ -171,6 +171,9 @@ fail: prints ["throws ReferenceError"], and ["cancel false","close","over"] is r
 fail: prints ["throws ReferenceError"], and ["cancel true","over","cancel false","close","over"] is right; uncaught: []
   html/close-watcher-request-close/4
 
+fail: prints ["throws ReferenceError"], and ["change i, blur i"] is right; uncaught: []
+  html/focus-update-steps/3
+
 fail: prints ["throws ReferenceError"], and ["click b","click b"] is right; uncaught: []
   uievents/event-type-keydown/requirement-5/1
 
@@ -222,13 +225,25 @@ fail: prints ["throws ReferenceError"], and ["input i insertText/a a"] is right;
 fail: prints ["throws ReferenceError"], and ["input i insertText/a, change i","nothing"] is right; uncaught: []
   html/common-input-element-events/requirement-1/2
 
+fail: prints ["throws ReferenceError"], and ["input i insertText/a, change i, blur i"] is right; uncaught: []
+  html/focus-update-steps/1
+
+fail: prints ["throws ReferenceError"], and ["input i insertText/a, input i deleteContentBackward/null, blur i"] is right; uncaught: []
+  html/focus-update-steps/2
+
 fail: prints ["throws ReferenceError"], and ["input i insertText/a, input i insertText/b","change i, blur i"] is right; uncaught: []
   html/common-input-element-events/requirement-1/1
+
+fail: prints ["throws ReferenceError"], and ["input t insertText/a, blur t"] is right; uncaught: []
+  html/the-textarea-element/requirement-3/3
+
+fail: prints ["throws ReferenceError"], and ["input t insertText/a, input t deleteContentBackward/null, blur t"] is right; uncaught: []
+  html/the-textarea-element/requirement-3/4
 
 fail: prints ["throws ReferenceError"], and ["input true true","change true false"] is right; uncaught: []
   html/common-input-element-events/requirement-1/4
 
-fail: prints ["throws ReferenceError"], and ["insertCompositionText k false","over","insertCompositionText k false"] is right; uncaught: []
+fail: prints ["throws ReferenceError"], and ["insertCompositionText k false","over"] is right; uncaught: []
   uievents/events-composition-input-events/table-2/2
 
 fail: prints ["throws ReferenceError"], and ["insertText a","\"\""] is right; uncaught: []
@@ -240,7 +255,7 @@ fail: prints ["throws ReferenceError"], and ["insertText a","input","\"a\""] is 
 fail: prints ["throws ReferenceError"], and ["k \"\"","か \"k\"","\"か\""] is right; uncaught: []
   uievents/event-type-compositionupdate/requirement-2/1
 
-fail: prints ["throws ReferenceError"], and ["k \"k\"","k \"k\""] is right; uncaught: []
+fail: prints ["throws ReferenceError"], and ["k \"k\""] is right; uncaught: []
   uievents/event-type-compositionupdate/requirement-2/2
 
 fail: prints ["throws ReferenceError"], and ["keydown 65 0 65","keyup 65 0 65","keydown 53 0 53","keyup 53 0 53","keydown 13 0 13","keyup 13 0 13"] is right; uncaught: []
