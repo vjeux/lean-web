@@ -14,18 +14,21 @@ namespace Intl.Collation
 open Data (Element)
 open Unicode.Collation
 
-/-- The rules of a collation. One without any, as that of the root, changes nothing. -/
+/-- The rules of a collation. One without any, as that of the root, changes nothing. [Collation_Tailorings/prose-1/2] -/
 def rulesOf (db : Unicode.Database) (collation : Element) : Except String (List Rule) := match (collation.all "cr").head? with
   | none => .ok []
   | some rules => (Rules.read db rules.text).mapError fun e => s!"{e.why}, with {e.left} characters left"
 
-/-- The rules that a tag of BCP 47 names: those of the collation with the type behind `-u-co-`, by the name that it has in a tag, and of `standard` where none stands there. `und` is the root. -/
+/-- The rules that a tag of BCP 47 names: those of the collation with the type behind `-u-co-`, by the name that it has in a tag, and of `standard` where none stands there. The root is `und`, and nothing else can stand in the tag. The names that the data
+have for some types, `phonebook`, are no part of a tag, whose subtags have eight characters at most. [Special_Purpose_Commands/requirement-1/1 to 4; Special_Purpose_Commands/prose-2; Special_Purpose_Commands/prose-3; Special_Purpose_Commands/requirement-2] -/
 def Source.imported (d : Source) (db : Unicode.Database) (tag : String) : Except String (List Rule) := do
-  let (language, type) := match tag.splitOn "-u-co-" with
-    | [language, type] => (language, d.dataName type)
-    | _ => (tag, "standard")
-  let name := if language == "und" || language == "root" then "root" else String.ofList (language.toList.map fun c => if c == '-' then '_' else c)
-  let some (_, collation) := d.find? name type | throw s!"no collation is called {tag}"
+  if !Locale.isA d.core n%"unicode_locale_id" tag || Locale.usesOldSyntax d.core tag then throw s!"`{tag}` is no language tag"
+  let some id := Locale.Id.read d.core tag | throw s!"`{tag}` is no language tag"
+  let type ← match id.extensions, id.privateUse with
+    | [], [] => pure "standard"
+    | [.unicode [] [("co", type)]], [] => pure (d.dataName type)
+    | _, _ => throw s!"`{tag}` says more than a language and a type"
+  let some (_, collation) := d.find? (Data.fileName id.language) type | throw s!"no collation is called {tag}"
   rulesOf db collation
 
 /-- Whether a character is a part of a Korean syllable: one of the blocks Hangul Jamo, Hangul Jamo Extended-A and Hangul Jamo Extended-B. -/

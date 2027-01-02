@@ -24,23 +24,29 @@ own. -/
 def weights (isShifted : Bool) : (isAfterVariable : Bool) → List TailoredElement → List (Weights × Nat)
   | _, [] => []
   | isAfterVariable, e :: rest =>
-    let fourth (usual : Nat) : Nat := if e.tertiary = 0 then 0 else usual + e.quaternary
+    -- What has a fourth weight alone is above all others at that level, as WF2 has it for the levels before (UTS #10 §6.1.1).
+    let fourth (usual : Nat) : Nat := if e.tertiary = 0 then (if e.quaternary = 0 then 0 else 2 * unshifted + e.quaternary) else usual + e.quaternary
     match isShifted, e.primary, e.isVariable, isAfterVariable with
     | false, _, _, _ => (⟨e.primary, e.secondary, e.tertiary, fourth 1⟩, e.letterCase) :: weights isShifted false rest
     | _, 0, _, true => (⟨0, 0, 0, 0⟩, 0) :: weights isShifted true rest
     | _, primary + 1, true, _ => (⟨0, 0, 0, primary + 1⟩, 0) :: weights isShifted true rest
-    | _, _, _, _ => (⟨e.primary, e.secondary, e.tertiary, fourth unshifted⟩, e.letterCase) :: weights isShifted false rest
+    | _, _, _, _ => (⟨e.primary, e.secondary, e.tertiary, fourth (if e.isFirstAtFourth then unshifted / 2 else unshifted)⟩, e.letterCase) :: weights isShifted false rest
 
-/-- `#Case_Weights`: what a case counts. -/
+/-- `#Case_Weights`: what a case counts. [Case_Weights/1/item-1/1 to 3; Case_Weights/1/item-2/1 to 3; Case_Parameters/prose-1/1, 2] -/
 def caseWeight (first : CaseFirst) (letterCase : Nat) : Nat := match first with
   | .upper => 3 - letterCase
   | _ => letterCase + 1
 
-/-- The levels of the key of a text. -/
+/-- The table as the settings have it that say what the elements of a text are: numbers by their value, and Hiragana in front at the fourth level. [Setting_Options/table-1] -/
+def settledTable (c : TailoredCollator) : TailoredTable :=
+  { c.table with
+    numbers := if c.options.isNumeric then c.table.numbers else none
+    isFirstAtFourth := fun own => c.options.isHiraganaFirst && c.table.db.script own == .Hiragana }
+
+/-- The levels of the key of a text. [Case_Parameters/requirement-1/1 to 3; Case_Parameters/requirement-2/1 to 3; Case_Weights/requirement-1/1 to 3; Case_Weights/table-1; Case_Weights/prose-1; Case_Weights/requirement-2/1 to 4; Case_Weights/requirement-3] -/
 def keyLevels (c : TailoredCollator) (text : List Nat) : List (List Nat) :=
   let o := c.options
-  let table := if o.isNumeric then c.table else { c.table with numbers := none }
-  let all := weights o.isShifted false (table.elements text)
+  let all := weights o.isShifted false (c.settledTable.elements text)
   let plain := all.map (·.1)
   let strength := Tailored.rank o.strength
   let counted (f : Weights × Nat → Nat) : List Nat := (all.map f).filter (· != 0)

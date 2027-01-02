@@ -57,7 +57,7 @@ def Collators.of (L : Locales) (choices : LocaleChoices) : Option Collators := (
   -- A document is read when it is asked for, and stays.
   let read := paths.foldl (init := (∅ : Std.HashMap String (Thunk (Option Data.Element)))) fun all path => all.insert (nameOfPath path) (Thunk.mk fun _ => L.data.document path)
   let document (name : String) : Option Data.Element := (read[name]?).bind Thunk.get
-  let own := Source.of L.data L.aliases.likely L.aliases.keys
+  let own := Source.of L.data L.aliases.likely L.aliases.keys L.grammars.core
   let common := Data.parentsOf L.data ""
   -- The parents for collations say nothing of `nb` and `nn`, which have no order of their own. ICU takes that of `no`, which is their parent for everything else.
   let d := { own with document, parents := { own.parents with given := fun name => own.parents.given name <|> if L.asIcu && !name.contains '_' then common.given name else none } }

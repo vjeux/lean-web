@@ -13,7 +13,7 @@ namespace Unicode.Collation
 /-- The version of the Character Database that a root collation is made of. -/
 def RootData.database? (root : RootData) : Option Database := edition? root.unicode
 
-/-- The entry of the root collation for a string: its own one, or that of the default table. -/
+/-- The entry of the root collation for a string: its own one, or that of the default table. [Root_Collation/prose-1/1 to 3] -/
 def RootData.entry? (root : RootData) (db : Database) (string : List Nat) : Option (List CollationElement) :=
   match root.own.lookup string with
   | some numbers => some (numbers.map .ofNumber)
@@ -26,7 +26,7 @@ def RootData.behind? (root : RootData) (before string : List Nat) : Option (List
 /-- Whether a string is a contraction of the default table that the root has as an entry behind some characters. -/
 def RootData.isByPrefix (root : RootData) (string : List Nat) : Bool := root.prefixes.any fun (before, own, _) => before ++ own == string
 
-/-- The first weight of U+FFFE, which is below those of all variable elements. -/
+/-- The first weight of U+FFFE, which is below those of all variable elements. [ufffe/prose-1/1, 2; tailored_noncharacter_weights/prose-3/1, 2] -/
 def RootData.separator (root : RootData) (db : Database) : Nat := match root.entry? db [0xFFFE] with
   | some (e :: _) => e.primary
   | _ => 0

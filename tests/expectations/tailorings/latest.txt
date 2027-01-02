@@ -21,3 +21,7 @@ fail (subprojects/unicode/tests/rules-that-only-icu-takes.md): refused: no rule 
 fail (subprojects/unicode/tests/rules-that-only-icu-takes.md): refused: no rule begins like this, with 8 characters left
   icu/78.3/2310
   icu/79.1/2310
+
+fail (subprojects/unicode/tests/rules-that-only-icu-takes.md): refused: `root-u-co-search` is no language tag
+  icu/78.3/2452
+  icu/79.1/2452

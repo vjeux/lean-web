@@ -46,6 +46,10 @@ inductive Rule where
   /-- `[keyword value]`, whose words are separated by one space each. -/
   | setting (words : List String)
   | importing (tag : String)
+  /-- A key of a language tag with its value, which sets the same as a setting does. No text of rules has one. -/
+  | key (name value : String)
+  /-- `< [variable top]`, which the text has given up for `[maxVariable …]`. -/
+  | variableTop
   /-- A set of characters as it is written: its syntax is that of sets, and not of rules. -/
   | suppressContractions (set : List Nat)
   | optimize (set : List Nat)
@@ -61,7 +65,7 @@ namespace Rules
 
 variable (db : Database)
 
-/-- The characters that the syntax keeps for itself: the punctuation and the symbols of ASCII. -/
+/-- The characters that the syntax keeps for itself: the punctuation and the symbols of ASCII. [Rules/prose-3] -/
 def isSyntax (c : Nat) : Bool :=
   (Nat.ble 0x21 c && Nat.ble c 0x2F) || (Nat.ble 0x3A c && Nat.ble c 0x40) || (Nat.ble 0x5B c && Nat.ble c 0x60) ||
     (Nat.ble 0x7B c && Nat.ble c 0x7E)
@@ -123,7 +127,7 @@ def joinSurrogates : List Nat → List Nat
     | d :: more => if 0xD800 ≤ c && c < 0xDC00 && 0xDC00 ≤ d && d < 0xE000 then (0x10000 + (c - 0xD800) * 0x400 + (d - 0xDC00)) :: more else c :: d :: more
     | [] => [c]
 
-/-- A text with its escapes resolved. Every step takes a character or more, so `fuel` is as many as there are. -/
+/-- A text with its escapes resolved. Every step takes a character or more, so `fuel` is as many as there are. [Rules/prose-6/1 to 6; Rules/requirement-1/1, 2] -/
 def unescape (text : List Nat) : Except RuleError (List Nat) := joinSurrogates <$> go text.length text
 where
   go : (fuel : Nat) → (text : List Nat) → Except RuleError (List Nat)
@@ -137,7 +141,7 @@ where
 /-! ## Strings -/
 
 /-- A string up to white space or a character of the syntax. Apostrophes enclose what is taken literally, and two of them are
-one, inside and outside. `found` has what was read, the last character first. -/
+one, inside and outside. `found` has what was read, the last character first. [Rules/prose-4/1, 2; Rules/prose-5/1 to 3] -/
 def takeString : (fuel : Nat) → (isQuoted : Bool) → (found text : List Nat) → Except RuleError (List Nat × List Nat)
   | 0, _, _, text => .error ⟨"the string has no end", text.length⟩
   | _, true, _, [] => .error ⟨"an apostrophe is not closed", 0⟩
@@ -149,7 +153,7 @@ def takeString : (fuel : Nat) → (isQuoted : Bool) → (found text : List Nat) 
       | true => takeString fuel isQuoted (c :: found) rest
       | false => .ok (found.reverse, c :: rest)
 
-/-- Whether a character can be in a rule: U+FFFD to U+FFFF have fixed places (`#tailored_noncharacter_weights`), and half a surrogate pair is no character. -/
+/-- Whether a character can be in a rule: U+FFFD to U+FFFF have fixed places (`#tailored_noncharacter_weights`), and half a surrogate pair is no character. [tailored_noncharacter_weights/prose-5/1 to 3; tailored_noncharacter_weights/data-2] -/
 def isAllowed (c : Nat) : Bool := !(Nat.ble 0xFFFD c && Nat.ble c 0xFFFF) && !(Nat.ble 0xD800 c && Nat.blt c 0xE000)
 
 /-- A string that has to be there, and the text behind the white space that follows. -/
@@ -175,7 +179,7 @@ def operator? (text : List Nat) : Option (Strength × Bool × List Nat) :=
   | 0x3D :: rest => starred .identical rest
   | _ => none
 
-/-- `prefix | string / extension`, the first and the last of which can be missing. -/
+/-- `prefix | string / extension`, the first and the last of which can be missing. [Context_Before/table-1; Context_Before/prose-1/1; Context_Before/prose-4; Context_Before/prose-5; Context_Before/prose-6] -/
 def relation (strength : Strength) (text : List Nat) : Except RuleError (Rule × List Nat) := do
   let (first, rest) ← string db text
   let (before, own, rest) ← match rest with
@@ -187,7 +191,7 @@ def relation (strength : Strength) (text : List Nat) : Except RuleError (Rule ×
   return (.relation strength before own extension, rest)
 
 /-- The characters behind an operator with a `*`: strings with a `-` between them, which stands for all characters from the
-last one before it to the first one after it. `last` is the character that a `-` can follow; the end of a range is none. -/
+last one before it to the first one after it. `last` is the character that a `-` can follow; the end of a range is none. [Orderings/prose-11/1 to 5; Orderings/table-4] -/
 def starredFrom (left : Nat) : (fuel : Nat) → (last : Option Nat) → (text : List Nat) → Except RuleError (List Nat × List Nat)
   | 0, _, text => .error ⟨"the characters have no end", text.length⟩
   | fuel + 1, last, text => do
@@ -221,8 +225,9 @@ def takeSet : (depth : Nat) → (found text : List Nat) → Except RuleError (Li
     | 0x5D, depth + 1 => takeSet depth (c :: found) rest
     | _, _ => takeSet depth (c :: found) rest
 
-/-- The positions with a name (`#Logical_Reset_Positions`). -/
+/-- The positions with a name (`#Logical_Reset_Positions`). `[first Hani]`, which only `#Interpretation_reordering` names, is the edge in front of the ideographs, as `[last regular]` is. [Interpretation_reordering/prose-4] -/
 def position? : List String → Option Anchor
+  | ["first", "Hani"] => named "last" .regular
   | [which, "variable"] => named which .variable
   | [which, "regular"] => named which .regular
   | [which, "implicit"] => named which .implicit
@@ -237,13 +242,14 @@ where
     | "last" => some (.position true position)
     | _ => none
 
+/-- [Placing_Characters_Before_Others/prose-3] -/
 def before? : String → Option Strength
   | "1" => some .primary
   | "2" => some .secondary
   | "3" => some .tertiary
   | _ => none
 
-/-- `&`, with what may stand behind it. -/
+/-- `&`, with what may stand behind it. [Placing_Characters_Before_Others/prose-2; Orderings/prose-6] -/
 def reset (text : List Nat) : Except RuleError (Rule × List Nat) := do
   let text := skipSpace db text
   let bracket (text : List Nat) : Option (List String × List Nat) := match text with
@@ -291,7 +297,7 @@ inductive Place where
   | behindReset (before : Option Strength)
   | inChain
 
-/-- Every rule of a text. Each step takes a character or more, so `fuel` is one more than there are. -/
+/-- Every rule of a text. Each step takes a character or more, so `fuel` is one more than there are. [Rules/prose-7/1, 2; Rules/prose-8; Orderings/prose-1/1; Orderings/requirement-6/1 to 4; Placing_Characters_Before_Others/prose-4/1, 2; Placing_Characters_Before_Others/prose-5; Placing_Characters_Before_Others/prose-6] -/
 def rulesFrom : (fuel : Nat) → Place → (text : List Nat) → Except RuleError (List Rule)
   | 0, _, text => .error ⟨"the text has no end", text.length⟩
   | fuel + 1, place, text => do
@@ -309,7 +315,13 @@ def rulesFrom : (fuel : Nat) → Place → (text : List Nat) → Except RuleErro
         if before != strength then throw ⟨"the first relation has another strength than `before`", text.length⟩
       | _ => pure ()
       match isStarred with
-      | false => let (own, rest) ← relation db strength rest; return own :: (← rulesFrom fuel .inChain rest)
+      | false =>
+        let rest := skipSpace db rest
+        match strength, rest.head? with
+        | .primary, some 0x5B => match words db (rest.drop 1) with
+          | (["variable", "top"], 0x5D :: rest) => return .variableTop :: (← rulesFrom fuel .inChain rest)
+          | _ => throw ⟨"only the variable top can be set by a relation", rest.length⟩
+        | _, _ => let (own, rest) ← relation db strength rest; return own :: (← rulesFrom fuel .inChain rest)
       | true =>
         let (all, rest) ← starredFrom db rest.length (rest.length + 1) none (skipSpace db rest)
         if !all.all isAllowed then throw ⟨"U+FFFD, U+FFFE, U+FFFF and half a surrogate pair are in no rule", text.length⟩

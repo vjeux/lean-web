@@ -22,6 +22,8 @@ structure TailoredElement where
   quaternary : Nat := 0
   /-- `#Case_Parameters`: 0 for small letters and what has no case, 1 for both, 2 for capitals. -/
   letterCase : Nat := 0
+  /-- `#Setting_Options`, `kh`: whether it is of a character that the fourth level puts in front of all else that is not variable. -/
+  isFirstAtFourth : Bool := false
 deriving DecidableEq, Repr, Inhabited
 
 /-- A collation element table with what tailorings add to it. -/
@@ -40,6 +42,8 @@ structure TailoredTable where
   numbers : Option TailoredElement := none
   /-- How many digits a number has at most, for a library that takes what is behind them for another number. -/
   mostDigits : Option Nat := none
+  /-- The characters whose elements are in front of all others that are not variable at the fourth level (`kh`). -/
+  isFirstAtFourth : Nat → Bool := fun _ => false
 
 /-- A character of a text, with those in front of it, the last one first. A prefix is looked for in the text as it is, so a mark that a contraction passes over keeps its place. -/
 structure Placed where
@@ -55,7 +59,7 @@ namespace TailoredTable
 
 variable (t : TailoredTable)
 
-/-- The longest string of `length` characters or fewer at the beginning of a text that the table lists behind a prefix. -/
+/-- The longest string of `length` characters or fewer at the beginning of a text that the table lists behind a prefix. [Context_Sensitive_Mappings/requirement-2/2 to 5] -/
 def longestMatch (before : List Nat) (text : List Placed) : (length : Nat) → Option (List Nat × List TailoredElement)
   | 0 => none
   | length + 1 =>
@@ -64,7 +68,7 @@ def longestMatch (before : List Nat) (text : List Placed) : (length : Nat) → O
     | some elements => some (own, elements)
     | none => longestMatch before text length
 
-/-- What a match becomes by the non-starters after it that are not blocked, as in `ElementTable.extended`. -/
+/-- What a match becomes by the non-starters after it that are not blocked, as in `ElementTable.extended`. [Context_Sensitive_Mappings/requirement-1/1 to 3; Context_Sensitive_Mappings/prose-22] -/
 def extended (before own : List Nat) (elements : List TailoredElement) : (passed rest : List Placed) → List TailoredElement × List Placed
   | passed, [] => (elements, passed.reverse)
   | passed, x :: rest => match t.db.isStarter x.c with
@@ -73,7 +77,7 @@ def extended (before own : List Nat) (elements : List TailoredElement) : (passed
       | some elements => extended before (own ++ [x.c]) elements passed rest
       | none => extended before own elements (x :: passed) rest
 
-/-- The elements of the string at the beginning of a text, and what is left. The longest prefix for which the table has a string is taken, and only its strings count then. -/
+/-- The elements of the string at the beginning of a text, and what is left. The longest prefix for which the table has a string is taken, and only its strings count then. [Context_Sensitive_Mappings/prose-3/1 to 4; Context_Sensitive_Mappings/prose-4/1, 2; Context_Sensitive_Mappings/prose-5/1, 2; Context_Sensitive_Mappings/prose-6/1, 2; Context_Sensitive_Mappings/requirement-2/1; Context_Sensitive_Mappings/requirement-3/1 to 5; Context_Sensitive_Mappings/prose-7/1, 2; Context_Sensitive_Mappings/prose-9; Context_Sensitive_Mappings/prose-10; Context_Sensitive_Mappings/prose-11; Context_Sensitive_Mappings/prose-12; Context_Sensitive_Mappings/prose-13; Context_Sensitive_Mappings/prose-14; Context_Sensitive_Mappings/prose-15; Context_Sensitive_Mappings/prose-16; Context_Sensitive_Mappings/prose-18; Context_Sensitive_Mappings/prose-19; Context_Sensitive_Mappings/prose-20; Context_Sensitive_Mappings/prose-21; Context_Sensitive_Mappings/prose-23; Context_Sensitive_Mappings/prose-24; Context_Sensitive_Mappings/prose-25] -/
 def next (x : Placed) (rest : List Placed) : (length : Nat) → List TailoredElement × List Placed
   | 0 => match t.longestMatch [] (x :: rest) t.longest with
     | some (own, elements) => t.extended [] own elements [] ((x :: rest).drop own.length)
@@ -125,9 +129,9 @@ def elementsFrom : (fuel : Nat) → (text : List Placed) → List TailoredElemen
     let (elements, left) := match t.numbers.map fun first => (first, t.takeNumber (x :: rest)) with
       | some (first, digits@(_ :: _), left) => (numbersOf first t.mostDigits digits.length digits, left)
       | _ => t.next x rest t.longestPrefix
-    elements ++ elementsFrom fuel left
+    (if t.isFirstAtFourth x.c then elements.map ({ · with isFirstAtFourth := true }) else elements) ++ elementsFrom fuel left
 
-/-- The collation element array of a text. -/
+/-- The collation element array of a text. [Normalization_Setting/requirement-1/1 to 4] -/
 def elements (text : List Nat) : List TailoredElement :=
   let normalized := t.db.normalize .nfd text
   t.elementsFrom normalized.length (placed [] normalized)
@@ -237,6 +241,7 @@ theorem elements_of (t : ElementTable) (whole : ∀ c d, t.find? [c, d] ≠ none
       have hp : (TailoredTable.of t).longestPrefix = 0 := rfl
       have hz : (TailoredTable.of t).numbers = none := rfl
       have hk : (TailoredTable.of t).longest = t.longest := rfl
+      have hh : (TailoredTable.of t).isFirstAtFourth x.c = false := rfl
       have hn : ((TailoredTable.of t).next x rest 0).1 = (t.next x.c (rest.map (·.c))).1.map .of ∧
           ((TailoredTable.of t).next x rest 0).2.map (·.c) = (t.next x.c (rest.map (·.c))).2 := by
         simp only [TailoredTable.next, ElementTable.next, longestMatch_of, hk, List.map_cons]
@@ -251,6 +256,6 @@ theorem elements_of (t : ElementTable) (whole : ∀ c d, t.find? [c, d] ≠ none
           have h := extended_of t ((x :: rest).drop found.1.length) found.1 found.2 []
           simp only [List.map_drop, List.map_cons, List.map_nil] at h
           exact h
-      simp only [TailoredTable.elementsFrom, ElementTable.elementsFrom, hp, hz, Option.map_none, List.map_cons, ih, hn.1, hn.2, List.map_append]
+      simp only [TailoredTable.elementsFrom, ElementTable.elementsFrom, hp, hz, hh, Option.map_none, List.map_cons, ih, hn.1, hn.2, List.map_append, Bool.false_eq_true, ite_false]
 
 end Unicode.Collation

@@ -9,7 +9,7 @@ The root collation of Unicode's locale data is the default table with a few diff
 
 namespace Unicode.Collation
 
-/-- What a release has otherwise than the default table of its version of Unicode. -/
+/-- What a release has otherwise than the default table of its version of Unicode. [grouping_classes_of_characters/prose-1/1, 2; reordering-groups-for-allkeystxt/prose-1/1, 2] -/
 structure RootData where
   release : String
   unicode : String

@@ -25,14 +25,10 @@ theorem compare_trans (c : TailoredCollator) {a b d : List Nat} (h : (c.compare 
 
 /-- The levels of a text are those of its canonical decomposition. -/
 theorem keyLevels_of_normalize (c : TailoredCollator) {a b : List Nat} (h : c.table.db.normalize .nfd a = c.table.db.normalize .nfd b) : c.keyLevels a = c.keyLevels b := by
-  have elements (numbers : Option TailoredElement) : ({ c.table with numbers } : TailoredTable).elements a = ({ c.table with numbers } : TailoredTable).elements b := by
+  have db : c.settledTable.db = c.table.db := rfl
+  have same : c.settledTable.elements a = c.settledTable.elements b := by
     unfold TailoredTable.elements
-    simp only [h]
-  have whole : c.table.elements a = c.table.elements b := elements c.table.numbers
-  have same : (if c.options.isNumeric then c.table else { c.table with numbers := none }).elements a = (if c.options.isNumeric then c.table else { c.table with numbers := none }).elements b := by
-    split
-    · exact whole
-    · exact elements none
+    simp only [db, h]
   unfold keyLevels
   simp only [same, h]
 

@@ -146,7 +146,6 @@ def asIcuHasThem : List (String × String × String × Option (Nat × Ordering))
   ("[reorder Aran]", "a", "1", some (1, .gt)),
   ("[reorder Jpan]", "a", "1", some (1, .gt)),
   ("[hiraganaQ off]", "a", "b", some (1, .lt)),
-  ("[hiraganaQ on]", "", "", none),
   ("&[before 2]a<<x2<<<y2", "y2", "a", some (2, .lt)),
   ("&[before 3]a<<<x2<<<<y2", "y2", "a", some (3, .lt))]
 
@@ -162,6 +161,29 @@ def isSoHere : String × String × String × Option (Nat × Ordering) → Bool
 
 /-- spec 061 FR5 (UTS #35 Part 5, `#Context_Sensitive_Mappings`, `#Logical_Reset_Positions`, `#tailored_noncharacter_weights`, `#Script_Reordering`, `#Special_Purpose_Commands`): the same relations here. -/
 def likeIcu : Bool := asIcuHasThem.all isSoHere
+
+/-- spec 061 FR5 (UTS #35 Part 5, `#Orderings`, `#Setting_Options`, `#Interpretation_reordering`): what the text has and ICU 78.3 refuses. A letter behind a mark stands in front of all others, and behind U+FFFE; a fourth weight behind what is ignored is above
+those of all letters; Hiragana can be in front at the fourth level; and `[first Hani]` is the edge in front of the ideographs. -/
+def beyondIcu : Bool := [
+  ("&\\u0301<x2<y2", "\\u0301", "x2", some (1, Ordering.lt)), ("&\\u0301<x2<y2", "x2", "y2", some (1, .lt)), ("&\\u0301<x2<y2", "y2", "\\u0009", some (1, .lt)), ("&\\u0301<x2", "\\uFFFE", "x2", some (1, .lt)),
+  ("&\\u0001<<<<x2<<<<y2", "ab", "ax2b", some (4, .lt)), ("&\\u0001<<<<x2<<<<y2", "ax2b", "ay2b", some (4, .lt)), ("&\\u0001<<<<x2", "ab", "ax2", some (1, .gt)),
+  ("&か=カ[alternate shifted][hiraganaQ on]", "か", "カ", some (4, .lt)), ("&か=カ[alternate shifted][hiraganaQ on]", "-", "か", some (1, .lt)), ("&か=カ[alternate shifted]", "か", "カ", some (0, .eq)),
+  ("&[first Hani]<x2", "x2", "\\u4E00", some (1, .lt)), ("&[first Hani]<x2", "x2", "z", some (1, .gt)), ("&[first Hani]<x2[reorder Hani]", "x2", "a", some (1, .lt))].all isSoHere &&
+  isRefused "&[first Latn]<x2" && isRefused "&[last Hani]<x2"
+
+/-- spec 061 FR5 (UTS #35 Part 5, `#Setting_Options`): the variable top goes up to the end of the group that it is in, and a letter is none. -/
+def variableTops : Bool :=
+  isInOrder "[alternate shifted]&' '<[variable top]" "a" [(0, "a "), (1, "a-")] && isInOrder "[alternate shifted]&'!'<[variable top]" "a" [(0, "a-"), (1, "a`")] && isInOrder "[alternate shifted]&'$'<[variable top]" "a" [(0, "a$"), (1, "a1")] &&
+    isInOrder "[alternate shifted]&' '<z2&z2<[variable top]" "a" [(0, "a "), (1, "a-")] && isRefused "&a<[variable top]" && isRefused "&1<[variable top]" && isRefused "&\\u0301<[variable top]" && isRefused "&' '<<[variable top]" && isRefused "&' '<[last variable]"
+
+/-- spec 061 FR5 (UTS #35 Part 5, `#Setting_Options`): the keys of a language tag set what the rules with the same meaning set, and what is no value of a key is refused. -/
+def keysOfTags : Bool :=
+  let by_ (keys : List (String × String)) (a b : String) : Option (Nat × Ordering) := ((tailoring latestRoot { rulesOf := .error } (keys.map fun (name, value) => .key name value)).toOption.map fun (table, options) =>
+    (levelOf { table, options } a b).getD (0, .eq))
+  by_ [("ks", "level1")] "a" "á" == some (0, .eq) && by_ [("ks", "level1"), ("kc", "")] "a" "A" == some (2, .lt) && by_ [("kf", "upper")] "a" "A" == some (3, .gt) && by_ [("kf", "upper"), ("kf", "false")] "a" "A" == some (3, .lt) &&
+    by_ [("kb", "true")] "côte" "coté" == some (2, .lt) && by_ [("kb", "true"), ("kb", "false")] "côte" "coté" == some (2, .gt) && by_ [("kn", "")] "a2" "a10" == some (1, .lt) && by_ [("kr", "grek-latn")] "a" "α" == some (1, .gt) &&
+    by_ [("ka", "shifted"), ("kv", "space")] "a" "a " == some (0, .eq) && by_ [("ka", "shifted"), ("vt", "0020")] "a" "a-" == some (1, .lt) && by_ [("ka", "shifted"), ("vt", "0020-0021")] "a" "a-" == some (0, .eq) &&
+    [("ks", "level5"), ("ka", "true"), ("kn", "maybe"), ("kr", ""), ("kr", "grek-grek"), ("kv", "digit"), ("vt", "0061"), ("vt", "xyz"), ("vt", ""), ("zz", "true")].all fun key => (by_ [key] "a" "b").isNone
 
 /-- spec 061 FR5 (UTS #35 Part 5, `#Logical_Reset_Positions`): a position goes with the rules before it, also `[first implicit]`: what stands in front of the first ideograph at a weaker level is the first one for the next reset. At the first level it is not, for its
 weight is none that is made from a code point. ICU 78.3 says the same of each line. -/
@@ -227,6 +249,9 @@ def variantsOfLetters : Bool :=
 #guard codesOfScripts
 #guard ideographsStay
 #guard likeIcu
+#guard beyondIcu
+#guard variableTops
+#guard keysOfTags
 #guard positionsGoWithTheRules
 #guard escapes
 #guard eachOperator

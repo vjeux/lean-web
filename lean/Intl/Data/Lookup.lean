@@ -113,7 +113,7 @@ def parent (p : Parents) (likely : Locale.LikelySubtags) (locale : String) : Opt
         | [] => some "root"
         | subtags => some ("_".intercalate subtags)
 
-/-- A locale and all of its parents, the closest first. `fuel` bounds how many. -/
+/-- A locale and all of its parents, the closest first. `fuel` bounds how many. [Locale_Inheritance/data-1] -/
 def chain (p : Parents) (likely : Locale.LikelySubtags) : (fuel : Nat) → String → List String
   | 0, _ => []
   | fuel + 1, locale => locale :: match parent p likely locale with
@@ -121,7 +121,7 @@ def chain (p : Parents) (likely : Locale.LikelySubtags) : (fuel : Nat) → Strin
     | none => []
 
 /-- Where a value is looked for that belongs to a region more than to a language (`#Region_Priority_Inheritance`): the locale as it is, the same without its variants, the region alone, and the
-world. The region is that of the key `rg`, or the one of the identifier, or its likely one. A script that is the likely one is left out, as it is in the names of the data. -/
+world. The region is that of the key `rg`, or the one of the identifier, or its likely one. A script that is the likely one is left out, as it is in the names of the data. [Region_Priority_Inheritance/data-1; Region_Priority_Inheritance/data-2] -/
 def regionChain (likely : Locale.LikelySubtags) (id : Locale.LanguageId) (override : Option String) : List String :=
   let region := override <|> id.region <|> (Locale.addLikely likely id).bind (·.region)
   let id := { id with region }

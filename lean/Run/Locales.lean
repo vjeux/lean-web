@@ -22,7 +22,7 @@ JSON for each line of JSON. A request has the `"file"` with the data (`cldr data
 * `collation`, with a `"locale"` of the data and maybe a `"type"`: `{"locale", "type"}` of the collation that it gets, the root without a tailoring where it gets none; `collation types`, with a `"locale"`: `{"types"}`, those that users can choose, in the order
   of their names;
 * `chain`, with a `"locale"` of the data: `{"chain"}`, where its data are looked for; `region chain`, with a `"tag"`: the same for what belongs to a region more than to a language;
-* `compare`, with `"strings"` as lists of code points, and with a collator: that of a `"locale"`, whose tag can have `-u-co-` and a type at its end, or that of `"rules"` on top of the root. `"settings"` such as `strength 2`, if there are any, hold after those of the rules.
+* `compare`, with `"strings"` as lists of code points, and with a collator: that of a `"locale"`, whose tag can have keys for a type and for settings, or that of `"rules"` on top of the root. `"settings"` such as `strength 2`, if there are any, hold after those of the rules.
   `{"relations": […]}` says how each string but the first one stands to the one before it: `=`, or `<` or `>` with the level that makes the difference, where `c` is the one for cases and `i` that of the strings themselves. Rules that are none give
   `{"refused": "<why>"}`.
 
@@ -116,29 +116,32 @@ def relation (c : TailoredCollator) (a b : List Nat) : String :=
   | none => "="
   | some (level, a, b) => (if Ord.compare a b == .lt then "<" else ">") ++ level
 
-/-- What a request wants a collator of: rules on top of the root, or the tag of a locale. -/
+/-- What a request wants a collator of: rules on top of the root, or a locale with the keys of its tag. -/
 inductive Wanted where
   | rules (text : String)
-  | locale (tag : String)
+  | locale (id : Intl.Locale.Id)
 
 /-- The collator that a request asks for, with the ideographs by radical and stroke. Its error is one of the rules or of the settings, and never one of the request, which would look like a refusal. -/
 def collatorOf (I : Intl.Implementation) (root : RootData) (wanted : Wanted) (settings : List String) : Except String TailoredCollator :=
-  let source := Intl.Collation.Source.of I.data I.aliases.likely I.aliases.keys
+  let source := Intl.Collation.Source.of I.data I.aliases.likely I.aliases.keys I.grammars.core
   let rulesOf (db : Unicode.Database) : Except String (List Rule) := match wanted with
     | .rules rules => (Rules.read db rules).mapError fun e => s!"{e.why}, with {e.left} characters left"
-    | .locale tag =>
-      let (locale, type) := match tag.splitOn "-u-co-" with
-        | [locale, type] => (locale, some type)
-        | _ => (tag, none)
-      match source.collation? (if locale == "und" then "root" else locale.map fun c => if c == '-' then '_' else c) type with
-      | none => .ok []
-      | some (_, _, collation) => Intl.Collation.rulesOf db collation
+    | .locale id => do
+      let fields := id.extensions.flatMap fun
+        | .unicode _ fields => fields.map fun (key, value) => (key, Intl.Locale.canonicalValue I.aliases "u" key value)
+        | _ => []
+      let own ← match source.collation? (Intl.Data.fileName id.language) (fields.lookup "co") with
+        | none => .ok []
+        | some (_, _, collation) => Intl.Collation.rulesOf db collation
+      -- Of a key that is there twice the first one counts.
+      let keys := (fields.map (·.1)).eraseDups.filter Options.isKey
+      return own ++ keys.filterMap fun key => (fields.lookup key).map (.key key)
   source.byRules I.grammars.sets root true fun db => return (← rulesOf db) ++ settings.map fun setting => .setting (setting.splitOn " ")
 
 /-- The answer to a request about an implementation. -/
 def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
   let A := I.behaviour
-  let collations := Intl.Collation.Source.of I.data I.aliases.likely I.aliases.keys
+  let collations := Intl.Collation.Source.of I.data I.aliases.likely I.aliases.keys I.grammars.core
   match ← request.get "ask" Json.str? with
   | "collation" =>
     let (locale, type) := match collations.collation? (← request.get "locale" Json.str?) ((request.field? "type").bind (·.str?)) with
@@ -176,7 +179,11 @@ def answer (I : Intl.Implementation) (request : Json) : Except String Json := do
   | "compare" =>
     let strings ← (← request.get "strings" Json.arr?).mapM fun s => (s.arr?.bind (·.mapM Json.nat?)).elim (.error "something in strings is no list of code points") .ok
     let settings ← if (request.field? "settings").isSome then textsAt "settings" request else .ok []
-    let wanted ← if (request.field? "rules").isSome then Wanted.rules <$> request.get "rules" Json.str? else Wanted.locale <$> request.get "locale" Json.str?
+    let wanted ← if (request.field? "rules").isSome then Wanted.rules <$> request.get "rules" Json.str? else
+      let tag ← request.get "locale" Json.str?
+      match Intl.Locale.Id.read I.grammars.core tag with
+      | some id => pure (Wanted.locale id)
+      | none => .error s!"`{tag}` is no locale"
     let some root := roots.find? (·.release == I.data.version) | .error s!"the root collation of {I.data.version} is not known"
     match collatorOf I root wanted settings with
     | .error why => return .obj [("refused", .str why)]

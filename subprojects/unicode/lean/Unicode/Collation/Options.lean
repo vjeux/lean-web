@@ -35,7 +35,7 @@ inductive CaseFirst where
 deriving Repr, DecidableEq, Inhabited
 
 /-- The settings, with what the root collation of the locale data has for each: other than in UTS #10, nothing is shifted and
-symbols are not variable. -/
+symbols are not variable. [Setting_Options/requirement-1/1 to 4; non_variable_symbols/prose-3] -/
 structure Options where
   strength : Strength := .tertiary
   isShifted : Bool := false
@@ -46,22 +46,11 @@ structure Options where
   isNumeric : Bool := false
   reorder : List ReorderCode := []
   lastVariable : CoreGroup := .punctuation
+  /-- Whether Hiragana stands in front of all else that is not variable at the fourth level, where variable characters are shifted. The text has given this up for rules with a fourth weight. -/
+  isHiraganaFirst : Bool := false
 deriving Repr, DecidableEq, Inhabited
 
 namespace Options
-
-def isOn? : String → Option Bool
-  | "on" => some true
-  | "off" => some false
-  | _ => none
-
-def strength? : String → Option Strength
-  | "1" => some .primary
-  | "2" => some .secondary
-  | "3" => some .tertiary
-  | "4" => some .quaternary
-  | "I" => some .identical
-  | _ => none
 
 def group? : String → Option CoreGroup
   | "space" => some .space
@@ -71,11 +60,11 @@ def group? : String → Option CoreGroup
   | "digit" => some .digit
   | _ => none
 
-/-- Whether a word in small letters is the code of a script that a release of the locale data has (`validity/script.xml`): the short name of a script, or one of a few others. -/
+/-- Whether a word in small letters is the code of a script that a release of the locale data has (`validity/script.xml`): the short name of a script, or one of a few others. [Script_Reordering/prose-5] -/
 def isScript (root : RootData) (word : String) : Bool :=
   root.scripts.contains word || ((Unicode.Named.all (α := Unicode.Script)).any fun (_, names) => names.head?.any (·.toLower == word)) && !root.withoutScripts.contains word
 
-/-- What a word of `[reorder …]` names. `Zzzz` is another name of `others`. `Zyyy` and `Zinh` are no scripts that can be moved. -/
+/-- What a word of `[reorder …]` names. `Zzzz` is another name of `others`. `Zyyy` and `Zinh` are no scripts that can be moved. [Script_Reordering/prose-4; Script_Reordering/prose-5; Script_Reordering/requirement-1/1, 2] -/
 def reorderCode? (root : RootData) (word : String) : Option ReorderCode := match group? word with
   | some group => some (.group group)
   | none =>
@@ -84,28 +73,58 @@ def reorderCode? (root : RootData) (word : String) : Option ReorderCode := match
     else if isScript root own && own != "zyyy" && own != "zinh" then some (.script own)
     else none
 
-/-- The settings after one more: `none` when there is no such setting, or none with this value. A list for reordering takes
-the place of the one before, is not empty and names nothing twice. `root` says which scripts there are. -/
+/-- A row of table 1: a key of a language tag with its value, the words of the rule that means the same, and what both set. -/
+structure Row where
+  key : String × String
+  /-- `kb-false` has none. -/
+  rule : Option (List String)
+  set : Options → Options
+
+/-- Table 1, but for `kr` and `vt`, whose values are lists (`set?`, `setKey?`, `Tailored.withVariableTop`). [Setting_Options/table-1; Setting_Options/prose-1/1, 2; Common_Settings/prose-2; Common_Settings/prose-3; Common_Settings/prose-4; Common_Settings/prose-5; Common_Settings/prose-6; non_variable_symbols/prose-4] -/
+def rows : List Row :=
+  let row (key value : String) (rule : List String) (set : Options → Options) : Row := ⟨(key, value), some rule, set⟩
+  [row "ks" "level1" ["strength", "1"] ({ · with strength := .primary }),
+    row "ks" "level2" ["strength", "2"] ({ · with strength := .secondary }),
+    row "ks" "level3" ["strength", "3"] ({ · with strength := .tertiary }),
+    row "ks" "level4" ["strength", "4"] ({ · with strength := .quaternary }),
+    row "ks" "identic" ["strength", "I"] ({ · with strength := .identical }),
+    row "ka" "noignore" ["alternate", "non-ignorable"] ({ · with isShifted := false }),
+    row "ka" "shifted" ["alternate", "shifted"] ({ · with isShifted := true }),
+    row "kb" "true" ["backwards", "2"] ({ · with isBackwards := true }),
+    ⟨("kb", "false"), none, ({ · with isBackwards := false })⟩,
+    row "kk" "true" ["normalization", "on"] ({ · with isNormalizing := true }),
+    row "kk" "false" ["normalization", "off"] ({ · with isNormalizing := false }),
+    row "kc" "true" ["caseLevel", "on"] ({ · with hasCaseLevel := true }),
+    row "kc" "false" ["caseLevel", "off"] ({ · with hasCaseLevel := false }),
+    row "kf" "upper" ["caseFirst", "upper"] ({ · with caseFirst := .upper }),
+    row "kf" "lower" ["caseFirst", "lower"] ({ · with caseFirst := .lower }),
+    row "kf" "false" ["caseFirst", "off"] ({ · with caseFirst := .off }),
+    row "kh" "true" ["hiraganaQ", "on"] ({ · with isHiraganaFirst := true }),
+    row "kh" "false" ["hiraganaQ", "off"] ({ · with isHiraganaFirst := false }),
+    row "kn" "true" ["numericOrdering", "on"] ({ · with isNumeric := true }),
+    row "kn" "false" ["numericOrdering", "off"] ({ · with isNumeric := false }),
+    row "kv" "space" ["maxVariable", "space"] ({ · with lastVariable := .space }),
+    row "kv" "punct" ["maxVariable", "punct"] ({ · with lastVariable := .punctuation }),
+    row "kv" "symbol" ["maxVariable", "symbol"] ({ · with lastVariable := .symbol }),
+    row "kv" "currency" ["maxVariable", "currency"] ({ · with lastVariable := .currency })]
+
+/-- The settings with another list for reordering, which takes the place of the one before, is not empty and names nothing twice (`#Script_Reordering`). `root` says which scripts there are. [Script_Reordering/prose-7; Script_Reordering/requirement-2/1, 2; Interpretation_reordering/requirement-1/1 to 4] -/
+def withReorder? (root : RootData) (options : Options) (words : List String) : Option Options := do
+  let codes ← words.mapM (reorderCode? root)
+  if codes.isEmpty || codes.eraseDups.length != codes.length then none else some { options with reorder := codes }
+
+/-- The settings after a rule `[keyword value]`: `none` when there is no such setting, or none with this value. [Script_Reordering/table-1; Script_Reordering/prose-2] -/
 def set? (root : RootData) (options : Options) : List String → Option Options
-  | "reorder" :: codes => do
-    let codes ← codes.mapM (reorderCode? root)
-    if codes.isEmpty || codes.eraseDups.length != codes.length then none else some { options with reorder := codes }
-  | ["strength", value] => (strength? value).map fun strength => { options with strength }
-  | ["alternate", "shifted"] => some { options with isShifted := true }
-  | ["alternate", "non-ignorable"] => some { options with isShifted := false }
-  | ["backwards", "2"] => some { options with isBackwards := true }
-  | ["normalization", value] => (isOn? value).map fun isNormalizing => { options with isNormalizing }
-  | ["caseLevel", value] => (isOn? value).map fun hasCaseLevel => { options with hasCaseLevel }
-  | ["caseFirst", "off"] => some { options with caseFirst := .off }
-  | ["caseFirst", "lower"] => some { options with caseFirst := .lower }
-  | ["caseFirst", "upper"] => some { options with caseFirst := .upper }
-  | ["numericOrdering", value] => (isOn? value).map fun isNumeric => { options with isNumeric }
-  | ["maxVariable", value] => match group? value with
-    | some .digit | none => none
-    | some lastVariable => some { options with lastVariable }
-  -- The text has given up `[hiraganaQ on]` for rules with a fourth weight, and no locale and no engine has it.
-  | ["hiraganaQ", "off"] => some options
-  | _ => none
+  | "reorder" :: codes => withReorder? root options codes
+  | words => (rows.find? (·.rule == some words)).map (·.set options)
+
+/-- The settings after a key of a language tag with its value; a key without one is `true`. [Script_Reordering/table-1; Script_Reordering/prose-2] -/
+def setKey? (root : RootData) (options : Options) (key value : String) : Option Options := match key with
+  | "kr" => withReorder? root options ((value.splitOn "-").filter (!·.isEmpty))
+  | _ => (rows.find? (·.key == (key, if value.isEmpty then "true" else value))).map (·.set options)
+
+/-- The keys of a language tag that set something here; `co` names a collation. -/
+def isKey (key : String) : Bool := key == "kr" || key == "vt" || rows.any (·.key.1 == key)
 
 end Options
 
