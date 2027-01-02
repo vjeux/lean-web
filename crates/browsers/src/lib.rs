@@ -24,6 +24,7 @@ mod front;
 mod group;
 mod server;
 mod start;
+mod text;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -43,8 +44,8 @@ use crate::front::{Front, taken};
 use crate::group::Group;
 use crate::server::Server;
 pub use crate::server::{Answers, Request, Response};
-pub use crate::start::Kind;
 use crate::start::With;
+pub use crate::start::{Kind, space};
 
 /// What the page does with its questions.
 const PAGE: &str = include_str!("page.js");
@@ -140,6 +141,24 @@ impl Browser {
     pub fn with_libraries(mut self, directory: PathBuf) -> Browser {
         self.with.libraries.push(directory);
         self
+    }
+
+    /// The same with what a browser of this kind takes from the system for its text, made of these sources, so that it is pinned beside it (spec 064 FR22): WebKit's build for Linux has HarfBuzz and FreeType from there, which shape
+    /// its text and draw its glyphs, Firefox only FreeType, and Chromium neither. The system's HarfBuzz is in Firefox, too, for GTK: its own is in its program. `has_its_libraries` says whether they are open.
+    pub fn with_text(self, kind: Kind, harfbuzz: &Path, freetype: &Path) -> Result<Browser> {
+        Ok(match kind {
+            Kind::Chromium => self,
+            Kind::Firefox => self.with_libraries(text::freetype(freetype)?),
+            Kind::Webkit => {
+                self.with_libraries(text::harfbuzz(harfbuzz)?).with_libraries(text::freetype(freetype)?)
+            }
+        })
+    }
+
+    /// Whether its processes have every library that is pinned for it open, and no other copy of one: a browser that never asks for it, or that has found the system's first, was not asked with what is pinned. To be called after a question.
+    pub fn has_its_libraries(&self) -> Result<()> {
+        let open = self.open.iter().flat_map(|open| open.group.files()).collect();
+        text::are_open(&self.with.libraries, &open)
     }
 
     /// The same with modules of GIO from a directory. WebKit's build for Linux has its TLS from there, and none without them.

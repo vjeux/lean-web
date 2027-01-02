@@ -396,9 +396,6 @@ fail (spec 023 FR10): “the view of an svg with its attributes” shows viewBox
 fail (spec 023 FR10): “the view of an svg” shows viewBoxString="" and not throws at 0 (chromium), viewBoxString="" and not throws at 0 (firefox), viewBoxString="" and not viewBoxString="0 at 0 (webkit)
   viewspec/1
 
-fail: “units of lengths” shows 8.000 and not 8.576 at 13 (chromium), 8.000 and not 9.000 at 13 (firefox), 8.000 and not 8.576 at 13 (webkit)
-  reflecting/36
-
 fail (spec 023 FR10): “vertical-rl with a tspan that is horizontal” shows 100,40 and not 95,48 at 9 (chromium), 100,40 and not 95,48 at 9 (firefox), 100,40 and not 100,50 at 9 (webkit)
   svgtext/176
 

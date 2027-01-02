@@ -56,7 +56,7 @@ user_pref("gfx.webgpu.ignore-blocklist", true);
 pub struct With {
     /// The directory that has SwiftShader's driver: a page has WebGPU then, which computes on the processor.
     pub swiftshader: Option<PathBuf>,
-    /// Where WebKit's build for Linux looks first for the libraries that it takes from the system, and for modules of GIO.
+    /// Where Firefox and WebKit's build for Linux look first for the libraries that they take from the system, and WebKit for modules of GIO.
     pub libraries: Vec<PathBuf>,
     pub modules: Option<PathBuf>,
     /// Which certificates of other servers it takes, each as a line of Firefox's file for them.
@@ -135,6 +135,7 @@ impl Kind {
             command.envs(std::env::var_os(kept).map(|value| (kept, value)));
         }
         command.env("HOME", profile).env("TZ", "UTC").env("LANG", "en_US.UTF-8");
+        command.env("FONTCONFIG_FILE", offer(profile)?);
         match self {
             Kind::Chromium => {
                 command.args(["--no-sandbox", "--lang=en-US", "--no-first-run"]);
@@ -171,6 +172,11 @@ impl Kind {
                     std::fs::write(profile.join(TAKEN), with.trusts.concat())
                         .with_context(|| format!("writing {TAKEN}"))?;
                 }
+                if !with.libraries.is_empty() {
+                    let mut libraries: Vec<OsString> = with.libraries.iter().map(OsString::from).collect();
+                    libraries.extend(std::env::var_os("LD_LIBRARY_PATH"));
+                    command.env("LD_LIBRARY_PATH", libraries.join(&OsString::from(":")));
+                }
                 if let Some(own) = swiftshader {
                     // Where the system's `libvulkan.so.1` looks for a driver.
                     command.env("VK_ICD_FILENAMES", own.join(DRIVER));
@@ -205,6 +211,60 @@ impl Kind {
         }
         Ok(command)
     }
+}
+
+/// The families that a system has under these names, whatever its fonts are called: CSS's own, and those that a browser takes where a page names none. Without them WebKit has no font at all there, and its text no width. Any other name
+/// is of a font that isn't there.
+const FAMILIES: &[&str] = &[
+    "serif",
+    "sans-serif",
+    "monospace",
+    "cursive",
+    "fantasy",
+    "system-ui",
+    "math",
+    "Times",
+    "Times New Roman",
+    "Helvetica",
+    "Arial",
+    "Courier",
+    "Courier New",
+    "Monospace",
+];
+
+/// The font that `space.txt` has in hexadecimal digits: its one character is a space, and every other one has its glyph for missing characters, which is as wide as an em.
+pub fn space() -> Vec<u8> {
+    let digits: Vec<u8> = include_bytes!("space.txt")
+        .iter()
+        .filter_map(|c| (*c as char).to_digit(16))
+        .map(|own| own as u8)
+        .collect();
+    digits.chunks(2).map(|two| two[0] << 4 | two[1]).collect()
+}
+
+/// Put that font into a profile, and say where the file is that names it to fontconfig as all that there is: on Linux all three browsers ask fontconfig for the system's fonts. Where the font of a page has no glyph for a
+/// character, each looks for one among these in its own way, so that with the fonts of a machine each would show what that machine has.
+/// How glyphs are fitted to pixels is asked there, too, and is as in fontconfig's own files `10-hinting-slight`, `10-yes-antialias` and `11-lcdfilter-default`, which Linux systems have: without them Firefox puts glyphs on whole pixels.
+fn offer(profile: &Path) -> Result<PathBuf> {
+    let fonts = profile.join("fonts");
+    std::fs::create_dir_all(&fonts).with_context(|| format!("creating {}", fonts.display()))?;
+    std::fs::write(fonts.join("space.ttf"), space())?;
+    let word = |path: &Path| path.display().to_string().replace('&', "&amp;").replace('<', "&lt;");
+    let drawn = "<match target=\"pattern\"><edit name=\"hintstyle\" mode=\"append\"><const>hintslight</const></edit><edit name=\"antialias\" mode=\"append\"><bool>true</bool></edit><edit name=\"lcdfilter\" mode=\"append\"><const>lcddefault</const></edit></match>";
+    let names: String = FAMILIES
+        .iter()
+        .map(|name| {
+            format!("<alias><family>{name}</family><prefer><family>Sentence</family></prefer></alias>")
+        })
+        .collect();
+    let says = format!(
+        "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig><dir>{}</dir><cachedir>{}</cachedir>{names}{drawn}</fontconfig>\n",
+        word(&fonts),
+        word(&profile.join("fontconfig"))
+    );
+    let path = profile.join("fonts.conf");
+    std::fs::write(&path, says).with_context(|| format!("writing {}", path.display()))?;
+    Ok(path)
 }
 
 /// Where the system's libraries are that WebKit needs and the system has not (`Kind::LIBRARIES`), when somebody says so.

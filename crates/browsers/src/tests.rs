@@ -143,6 +143,25 @@ fn webgpu_computes_on_the_processor() {
     assert!(!driver(&of(Kind::Firefox, None).unwrap()) && !settings().contains("webgpu"));
 }
 
+/// spec 064 FR22: Firefox looks for a library first where a comparison has put a pinned one, too, and Chromium, which takes none from the system that a page can see, is told of none.
+#[test]
+fn firefox_finds_libraries_that_are_pinned() {
+    let with = With { libraries: vec!["/pinned/freetype".into()], ..With::default() };
+    for (kind, program, is_told) in [
+        (Kind::Chromium, "shell/chrome-headless-shell-linux64/chrome-headless-shell", false),
+        (Kind::Firefox, "firefox/firefox/firefox", true),
+    ] {
+        let root = Profile::new().unwrap();
+        let program = root.0.join(program);
+        std::fs::create_dir_all(program.parent().unwrap()).unwrap();
+        std::fs::write(program, "").unwrap();
+        let command = kind.command(&root.0, &root.0, "http://127.0.0.1:1/", &with).unwrap();
+        let paths = command.get_envs().find(|(name, _)| *name == "LD_LIBRARY_PATH").and_then(|(_, own)| own);
+        let first = paths.and_then(|paths| std::env::split_paths(paths).next());
+        assert_eq!(first == Some("/pinned/freetype".into()), is_told);
+    }
+}
+
 /// spec 062 FR14: WebKit looks for a library first where a comparison has put a pinned one, then beside itself, and then where the system has its own.
 #[test]
 fn libraries_that_are_pinned_come_first() {
@@ -156,6 +175,35 @@ fn libraries_that_are_pinned_come_first() {
     let paths = command.get_envs().find(|(name, _)| *name == "LD_LIBRARY_PATH").and_then(|(_, own)| own);
     let paths: Vec<PathBuf> = std::env::split_paths(paths.unwrap()).collect();
     assert_eq!(paths[..3], ["/pinned/zlib".into(), own.join("lib"), own.join("sys/lib")]);
+}
+
+/// spec 064 FR22: every browser is told of one font, which has a space and nothing else, and of none of the machine's.
+#[test]
+fn no_font_of_the_machine_is_offered() {
+    for (kind, program) in [
+        (Kind::Chromium, "shell/chrome-headless-shell-linux64/chrome-headless-shell"),
+        (Kind::Firefox, "firefox/firefox/firefox"),
+        (Kind::Webkit, "webkit/minibrowser-wpe/bin/MiniBrowser"),
+    ] {
+        let root = Profile::new().unwrap();
+        let program = root.0.join(program);
+        std::fs::create_dir_all(program.parent().unwrap()).unwrap();
+        std::fs::write(program, "").unwrap();
+        let command = kind.command(&root.0, &root.0, "http://127.0.0.1:1/", &With::default()).unwrap();
+        let file = command.get_envs().find(|(name, _)| *name == "FONTCONFIG_FILE").and_then(|(_, own)| own);
+        let told = std::fs::read_to_string(file.unwrap()).unwrap();
+        let (_, folder) = told.split_once("<dir>").unwrap();
+        let folder = Path::new(folder.split_once("</dir>").unwrap().0);
+        let fonts: Vec<PathBuf> =
+            std::fs::read_dir(folder).unwrap().map(|entry| entry.unwrap().path()).collect();
+        assert_eq!(fonts.len(), 1, "{told}");
+        assert_eq!(std::fs::read(&fonts[0]).unwrap(), crate::space());
+        assert_eq!(told.matches("<dir>").count(), 1);
+        assert!(
+            told.contains("<alias><family>serif</family><prefer><family>Sentence</family></prefer></alias>"),
+            "{told}"
+        );
+    }
 }
 
 /// spec 003 FR7: Firefox is told that it has just looked for an update, for otherwise it writes into the directory of its input to see whether it could.

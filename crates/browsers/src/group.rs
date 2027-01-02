@@ -1,8 +1,9 @@
 //! The processes of a browser. It has one for each site and some more, so how much memory it takes and how it is ended is about
 //! all of them: they are one process group.
 
+use std::collections::BTreeSet;
 use std::os::unix::process::CommandExt as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
 
 use anyhow::{Context as _, Result};
@@ -46,6 +47,18 @@ impl Group {
     /// How the first process ended, if it did.
     pub fn ended(&mut self) -> Option<ExitStatus> {
         self.first.try_wait().ok().flatten()
+    }
+
+    /// The files that they have mapped, such as libraries.
+    pub fn files(&self) -> BTreeSet<PathBuf> {
+        let maps = members(self.first.id())
+            .into_iter()
+            .filter_map(|pid| std::fs::read_to_string(format!("/proc/{pid}/maps")).ok());
+        // `<from>-<to> <rights> <offset> <device> <inode>   <path>`
+        let of = |maps: String| -> Vec<PathBuf> {
+            maps.lines().filter_map(|line| line.find('/').map(|at| PathBuf::from(&line[at..]))).collect()
+        };
+        maps.flat_map(of).collect()
     }
 
     /// The memory that they have for themselves, in MiB, where the system says it. What they share is counted for none.
@@ -118,6 +131,12 @@ mod tests {
         let id = group.first.id();
         assert!(wait_until(|| members(id).len() == 3));
         assert!(group.ended().is_none() && group.memory() < 100);
+        // the C library, whatever it is called here
+        assert!(
+            group.files().iter().any(|path| path.to_string_lossy().contains("libc")),
+            "{:?}",
+            group.files()
+        );
         drop(group);
         assert!(wait_until(|| members(id).is_empty()));
     }
