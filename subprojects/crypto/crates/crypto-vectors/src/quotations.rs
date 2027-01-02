@@ -15,6 +15,7 @@ use serde_json::{Value, json};
 use units::Tree;
 use units::citations::{Citation, citations, text_of_a_file};
 use units::lean;
+use units::numbers::without_lists;
 use units::sentences::{Line, quoted_in};
 
 pub struct Quotations;
@@ -262,9 +263,10 @@ impl Suite for Quotations {
     }
 }
 
-/// How many quotations a module has, and those that are not where they say to be.
+/// How many quotations a module has, and those that are not where they say to be. The numbers of sentences at the end of a comment, `[RFC 5652: 5.4/1]`, say which ones somebody has held the Lean to, and name no text for what the comment quotes.
 fn wrong(texts: &Texts, source: &str) -> (usize, Vec<String>) {
-    let comments = lean::split(source).comments;
+    let mut comments = lean::split(source).comments;
+    comments.iter_mut().for_each(|comment| comment.text = without_lists(&comment.text));
     let about = comments.first().and_then(|comment| text_of_a_file(&comment.text));
     let of_all: BTreeSet<String> =
         comments.iter().flat_map(|comment| citations(&comment.text, about.as_deref()).texts).collect();
@@ -377,10 +379,13 @@ mod tests {
             "\"a lid is red\" (RFC 1, 3.2), and \"never negative\" (RFC 1, 4)",
             "\"a number that is never negative\"",
             "no quotation at all (RFC 1, 9)",
+            "\"A lid closes a box\" [RFC 2: 3.1/2, 3]",
+            "\"A lid closes a box\". [RFC 2: 3.1/2; erratum 7]",
         ] {
             assert_eq!(refused(right), 0, "{right}");
         }
         for made_up in [
+            "\"A lid opens a box\" [RFC 1: 3.1/1]",
             "\"A lid opens a box\" (RFC 1, 3.1)",
             "\"A lid closes the box\"",
             "\"a lid closes a box\" (RFC 1, 3.1)",

@@ -191,6 +191,11 @@ impl List {
                 }
                 None => group,
             };
+            // An erratum is one by itself, without a number behind it.
+            if text.is_some() && place.starts_with("erratum ") && !place.contains('/') {
+                out.add(text.as_deref(), place, None);
+                continue;
+            }
             let (of, parts) = match text {
                 Some(_) => place.split_once('/')?,
                 None => place.rsplit_once('/').filter(|(of, _)| !of.contains(','))?,
@@ -738,6 +743,26 @@ end Box
         assert_eq!(without_lists(&once), lean);
         let twice = with(&once, &[(3, "RFC 9000", "5", 4)]);
         assert!(twice.contains("@[inherit_doc lid] def box := 2 -- [RFC 9000: 5/1, 4]\n"), "{twice}");
+    }
+
+    /// spec 006 FR15, DEC-26: an erratum has no section. Its number stands in a list like the others, the next one joins it, and its line is none that counts.
+    #[test]
+    fn an_erratum_stands_in_a_list() {
+        let mut module = Module::of(LEAN);
+        let at = module.place(5, None).unwrap().0;
+        let mut own = List::default();
+        own.add(Some("RFC 9000"), "erratum 12", None);
+        module.put(&BTreeMap::from([(at, own)]));
+        let once = module.lines.join("\n");
+        assert!(once.contains("  -- [RFC 9000: erratum 12]\n  let a := n + 1"), "{once}");
+        assert_eq!(without_lists(&once), LEAN);
+        let twice = with(&once, &[(5, "RFC 9000", "5.4", 3), (6, "RFC 9000", "5.4", 4)]);
+        for line in
+            ["  -- [RFC 9000: 5.4/3; erratum 12]\n  let a := n + 1", "  -- [RFC 9000: 5.4/4]\n  a = 2"]
+        {
+            assert!(twice.contains(line), "{line}\n{twice}");
+        }
+        assert_eq!(without_lists(&twice), LEAN);
     }
 
     /// spec 006 FR15, DEC-26: who holds Lean against sentences sees its lines with the numbers that the file takes, without the lists that are there already.

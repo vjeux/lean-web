@@ -18,9 +18,13 @@ fn is_list(inside: &str) -> bool {
                 && (digits.is_empty() || is_name(digits))
     };
     let is_place = |place: &str| {
+        // An erratum has no sections: `erratum 6250`.
         place
-            .split_once('/')
-            .is_some_and(|(section, parts)| is_name(section) && parts.split('/').all(is_part))
+            .strip_prefix("erratum ")
+            .is_some_and(|number| !number.is_empty() && number.chars().all(|c| c.is_ascii_digit()))
+            || place
+                .split_once('/')
+                .is_some_and(|(section, parts)| is_name(section) && parts.split('/').all(is_part))
     };
     // Some sections have names of several words, `Algorithm 8/3`, `Part 1, 3.2.3.1/2`: the first of a group can be one.
     let is_long_name = |section: &str| {
@@ -124,9 +128,13 @@ mod tests {
             without_lists("/-- [FIPS 205: Algorithm 8/1 to 5; Part 1, 3.2.3.1/2] -/\ndef a := 1"),
             "def a := 1"
         );
+        for own in ["[RFC 5652: erratum 7863]", "[RFC 2631: 2.1.2/11; erratum 5897]"] {
+            assert_eq!(without_lists(&format!("  -- {own}\n  let a := n")), "  let a := n", "{own}");
+        }
         // Anything else is part of what was read.
         for same in [
             plain,
+            "/-- It has one [RFC 5652: erratum of it]. -/\ndef a := 1",
             "/-- See [RFC9110] and [a/b]. -/\ndef a := 1",
             "/-- From [4.2] on. -/\ndef a := 1",
             "def a := [n/2]",
