@@ -32,7 +32,9 @@ def ruleOfFlavor : Macro.Flavor → String
 parameters", "It shall have a single function parameter whose type specification indicates type `proc_macro::TokenStream`", "It shall have a return type whose type specification indicates type
 `proc_macro::TokenStream`" (macros.fls_8a8qhzjw5hax/1, macros.fls_ofzql79i9if/1, macros.fls_j1wsyzip2qb3/1, macros.fls_etyo9bmzxby6/1, macros.fls_mkl9b38m0sf1/1; of derive macros macros.fls_ef30ropg7dhx/1,
 macros.fls_mo00vqm9xfqc/1, macros.fls_gr9wugeqyb3b/1, macros.fls_npnze2cg8ae/1, macros.fls_w2h4lk6bmht/1; of attribute macros macros.fls_7ugtmobgb2t9/1, macros.fls_y700oif45wum/1, macros.fls_hhsf1a9p6o55/1,
-"It shall have two function parameters whose type specifications indicate type `proc_macro::TokenStream`", macros.fls_4g932k8ueyqp/1, macros.fls_f5qy1pnlbpng/1). -/
+"It shall have two function parameters whose type specifications indicate type `proc_macro::TokenStream`", macros.fls_4g932k8ueyqp/1, macros.fls_f5qy1pnlbpng/1). The Reference has it in the sentences that
+`ruleOfFlavor` quotes (macro.proc.proc_macro.allowed-positions/1, macro.proc.proc_macro.allowed-positions/2, macro.proc.proc_macro.allowed-positions/3, macro.proc.derive.allowed-positions/1,
+macro.proc.derive.allowed-positions/2, macro.proc.attribute.allowed-positions/1, macro.proc.attribute.allowed-positions/2, macro.proc.attribute.allowed-positions/3). -/
 def wrongProcedural (flavor : Macro.Flavor) (function : ItemId) : I Unit := do
   let world := (← get).world
   let item := world.items[function]!
@@ -71,7 +73,8 @@ def wrongInMacros (world : World) (known : Known) (first : ItemId) : List Troubl
     | .error (rule, place) => some (Trouble.refused rule place)
   own ++ wrongExports world first
 
-/-- Run the functions of a crate's macros. Its items are read once, and the types of its bodies found, whatever invokes them later. -/
+/-- Run the functions of a crate's macros. Its items are read once, and the types of its bodies found, whatever invokes them later. The mark for words that a macro writes itself isn't used yet: what makes tokens of
+a text or of parts isn't computed, and stops as `isOpen`. -/
 def runnerOf (world : World) (known : Known) (first : ItemId) : ItemId → (mark : Nat) → List (List Macro.TokenTree) → Macro.Ran :=
   let (state, typed, _) := typedFrom world known first
   let machine : Machine := { world := state.world, known := state.known, shapes := state.shapes, bodies := typed }

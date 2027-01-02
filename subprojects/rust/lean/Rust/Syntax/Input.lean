@@ -20,7 +20,8 @@ def quoted (text : String) : String :=
 
 /-- "They are equivalent to writing `#[doc="..."]` around the body of the comment, i.e., `/// Foo` turns into `#[doc=" Foo"]`" (comments.doc.attributes), and the inner ones to
 "`#![doc="..."]`" (comments.doc.inner-attributes). "The `TokenTree` of the macro invocation has all outer block docs and outer line docs contained within replaced
-by their equivalent attribute `doc` representation" (macros.fls_40xq8Ri1OMZZ), which has a raw string (`docs/spec-issues/rust-comments-in-macros.md`). "They must therefore appear before something that accepts an outer attribute" (comments.doc.attributes), for the grammar reads such an attribute
+by their equivalent attribute `doc` representation" (macros.fls_40xq8Ri1OMZZ), and so for each kind of procedural macro (macro.proc.token.doc-comment/1, macros.fls_nNrs4EC3ff5T/1, macros.fls_vqIZaEl4EKu5/1, macros.fls_AJmPrhHfZo6J/1),
+which has a raw string (`docs/spec-issues/rust-comments-in-macros.md`). "They must therefore appear before something that accepts an outer attribute" (comments.doc.attributes), for the grammar reads such an attribute
 nowhere else. -/
 def undocumented (token : Token) : List Token :=
   match token.doc? with

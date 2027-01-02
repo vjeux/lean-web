@@ -37,7 +37,8 @@ def bindAll (names : List String) : Bindings := names.map fun name => (name, .ma
 
 /-- What the names of a repetition have with one repetition more: "metavariables are matched to every repetition of their corresponding fragment" (macro.decl.repetition.fragment). "Each matched metavariable in a
 macro repetition in matching is bound separately, where the matches are stored in an ordered collection" (macros.fls_b5u47tuu136r/1): "The matching sequence of tokens is stored in an ordered collection at the
-current repetition index", and "The current repetition index is incremented by one" (macros.fls_wpi2i6hoj3li/1, macros.fls_uuey421a8n96/1), which here is how many there are. -/
+current repetition index", and "The current repetition index is incremented by one" (macros.fls_wpi2i6hoj3li/1, macros.fls_uuey421a8n96/1), which here is how many there are: it "is
+initialized to zero, and incremented by one" (macros.fls_finzfb5ljkf8/1). -/
 def gathered (all : Bindings) (one : Bindings) : Bindings :=
   all.map fun (name, before) => (name, match before with
     | .many others => .many (((one.lookup name).getD (.many [])) :: others)
@@ -96,7 +97,8 @@ variable (grammar : Ready.Grammar) (words : Array Word)
 (macros.fls_p9eqa17d3dx/1), "Fragment specifier item requires an item" (macros.fls_9fioah171ojx/1), "Fragment specifier literal requires optional character 0x2D (hyphen-minus), followed by a literal expression"
 (macros.fls_w5dzv3z4zd5a/1), "Fragment specifier meta requires an attribute content" (macros.fls_wtol98rrqka5/1), "Fragment specifier pat requires a pattern" (macros.fls_iorqt9q4ie9j/1), "Fragment specifier
 pat_param requires a pattern-without-alternation" (macros.fls_2zjed913qpvi/1), "Fragment specifier path requires a type path" (macros.fls_3zdts0fsa36u/1), "Fragment specifier ty requires a type specification"
-(macros.fls_6annifhk6cd8/1) and "Fragment specifier vis requires a possibly empty visibility modifier" (macros.fls_2zu22efr6ncy/1). -/
+(macros.fls_6annifhk6cd8/1) and "Fragment specifier vis requires a possibly empty visibility modifier" (macros.fls_2zu22efr6ncy/1), and an empty one isn't matched everywhere
+(`docs/spec-issues/rust-visibilities-with-nothing-in-them.md`). -/
 def Fragment.production : Fragment → Name × Name
   /- "`block`: a BlockExpressionNoInnerAttributes" (macro.decl.meta.specifier/2) -/
   | .block => (.BlockExpressionNoInnerAttributes, .BlockExpression)
@@ -164,7 +166,8 @@ def Fragment.canBegin (fragment : Fragment) : Word → Bool
     let isOneOf (signs : List String) : Bool := signs.any word.hasText
     let typeSigns := ["(", "[", "::", "*", "!", "&", "&&", "<<", "<", "?"]
     match fragment with
-    /- "`ident`: an IDENTIFIER_OR_KEYWORD except `_`, RAW_IDENTIFIER, or `$crate`" (macro.decl.meta.specifier) "Fragment specifier ident requires a pure identifier." (macros.fls_pf0qrz5nadl2/1) -/
+    /- "`ident`: an IDENTIFIER_OR_KEYWORD except `_`, RAW_IDENTIFIER, or `$crate`" (macro.decl.meta.specifier): keywords too, where by the FLS "Fragment specifier ident requires a pure identifier"
+    (macros.fls_pf0qrz5nadl2/1; `docs/spec-issues/rust-slips.md`). -/
     | .ident => isWord
     /- "`lifetime`: a LIFETIME_TOKEN" (macro.decl.meta.specifier) "Fragment specifier lifetime requires character sequence 0x27 0x5F (apostrophe, low line), or character 0x27 (apostrophe) followed by an
     identifier." (macros.fls_j2o0f52zyvyb/1) -/

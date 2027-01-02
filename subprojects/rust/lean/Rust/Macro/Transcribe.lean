@@ -119,7 +119,7 @@ structure Definition where
 /-- Expand an invocation: "When a macro is invoked, the macro expander looks up macro invocations by name, and tries each macro rule in turn. It transcribes the first successful match; if this results in an error, then
 future matches are not tried." (macro.decl.transcription.intro) "The macro matchers of all macro rules that belong to a resolved macro are tried against the `TokenTree` of the macro invocation, in declarative order.
 In the event of a static error, no further attempts at selecting a subsequent macro matcher are made." (macros.fls_r6i1ykrhb49j/1, 2) "It is a static error if no macro matcher is satisfied", "It is a static error if no
-macro matcher is selected" (macros.fls_76prdp6k1fga/2, macros.fls_r878ysvsy4jb/1). "The macro transcriber of the satisfied macro rule produces its result, with all metavariable indications resolved. It is a static error
+macro matcher is selected" (macros.fls_76prdp6k1fga/1, macros.fls_76prdp6k1fga/2, macros.fls_r878ysvsy4jb/1). "The macro transcriber of the satisfied macro rule produces its result, with all metavariable indications resolved. It is a static error
 if the macro transcriber fails to produce its result." (macros.fls_76u274l4kew8/1, 2) -/
 def Definition.expand (grammar : Ready.Grammar) (own : Definition) (words : List Word) (mark : Nat → Nat) (wrong? : Node → Option (String × Nat) := fun _ => none) :
     Except (String × Nat) (List Word) :=

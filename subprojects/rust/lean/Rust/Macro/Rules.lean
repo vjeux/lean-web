@@ -75,8 +75,7 @@ inductive Transcriber where
   | often (parts : List Transcriber) (separator : Option Word) (how : Often)
   deriving Inhabited
 
-/-- "Each rule has two parts: a matcher, describing the syntax that it matches, and a transcriber, describing the syntax that will replace a successfully matched invocation." (macro.decl.intro) "A metavariable is visible
-in the macro transcriber of the macro rule of the macro matcher it is declared in." (macros.fls_2HguXbL7DjKH/1) -/
+/-- "Each rule has two parts: a matcher, describing the syntax that it matches, and a transcriber, describing the syntax that will replace a successfully matched invocation." (macro.decl.intro) -/
 structure Rule where
   matcher : List Matcher
   transcriber : List Transcriber
@@ -233,7 +232,8 @@ def withoutComments (most : Nat) (parts : List Matcher) : List Matcher :=
       | .often parts separator how => .often (withoutComments most parts) separator how
       | own => own) :: withoutComments most rest
 
-/-- A rule, from its matcher and its transcriber. "Both the matcher and the transcriber must be surrounded by delimiters" (macro.decl.intro), as their productions have it. "The outer delimiters for the matcher will match any pair of delimiters" (macro.decl.transcription.syntax), so they are left out. -/
+/-- A rule, from its matcher and its transcriber. "Both the matcher and the transcriber must be surrounded by delimiters" (macro.decl.intro), as their productions have it. "The outer delimiters for the matcher will match any pair of delimiters" (macro.decl.transcription.syntax), so they are left out.
+"A metavariable is visible in the macro transcriber of the macro rule of the macro matcher it is declared in" (macros.fls_2HguXbL7DjKH/1): a name that this matcher doesn't bind is none there. -/
 def ruleOf (edition : Edition) (isLibrary : Bool) (matcher transcriber : Node) : Rule :=
   let parts := (matchersOfAll edition (partsOf matcher) |>.drop 1).dropLast
   let parts := withoutComments (matcher.leaves.length + 1) parts

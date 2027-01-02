@@ -76,7 +76,8 @@ def newMarks (source : MacroId) (expansion : Nat) (before : List Nat) : M (Nat �
 /-- The marks in all rules of a macro. Nearly all have the one of a file. -/
 def marksOfRules (rules : List Macro.Rule) : List Nat := rules.foldl (fun seen rule => marksIn rule.transcriber seen) []
 
-/-- The production of what stands where a macro is invoked: "Item positions, including items in `extern` blocks", "Inherent and trait implementations" and "Trait definitions" (macro.proc.proc_macro.invocation/6, 7 and 8). -/
+/-- The production of what stands where a macro is invoked: "Item positions, including items in `extern` blocks", "Inherent and trait implementations" and "Trait definitions" (macro.proc.proc_macro.invocation/6,
+macro.proc.proc_macro.invocation/7, macro.proc.proc_macro.invocation/8). -/
 def Place'.production : Place' → Name
   | .items | .derived _ | .attributed .. => .Item
   | .associated _ => .AssociatedItem
@@ -157,7 +158,7 @@ def select (grammar : Ready.Grammar) (options : List Option') (offset : Nat) (is
 /-- Call the function of a procedural macro: "As functions, they must either return syntax, panic, or loop endlessly." (macro.proc.result/1) "Panics are caught by the compiler and are turned into a compiler
 error." (macro.proc.result/3) "The first is to panic." (macro.proc.error/2) What comes back stands where it's invoked, and "Procedural macros are unhygienic" (macro.proc.hygiene/1): "they behave as if the
 output token stream was simply written inline to the code it's next to" (macro.proc.hygiene/2), and it's "affected by external items and also affects external imports" (macro.proc.hygiene/3). So the words that the macro
-writes itself have the mark that the name of the macro has there, and the others keep theirs. By the FLS, "The `TokenTree` of the macro invocation is transformed into a corresponding `proc_macro::TokenStream`"
+writes itself are to have the mark that the name of the macro has there, which `run` gets for that, and the others keep theirs: no function that writes any is computed yet (`Rust.Values.runnerOf`). By the FLS, "Procedural macros consume one or more streams of tokens and produce a stream of tokens" (macros.fls_ejbddhggstd2/2): "The `TokenTree` of the macro invocation is transformed into a corresponding `proc_macro::TokenStream`"
 (macros.fls_srtqkdceaz5t/1), "The macro implementation function is called with the `proc_macro::TokenStream` as its sole argument", or "with the two `proc_macro::TokenStreams` as the two arguments", and "It is a static error
 if the macro implementation function call fails" (macros.fls_mi92etjtpamu/1, 2, macros.fls_tbe2qq7whq10/1, 2, macros.fls_ul7nhfyvyzh/1, 2). -/
 def runProcedural (id : MacroId) (grammar : Ready.Grammar) (function : ItemId) (path : Path) (arguments : List (List Word)) (offset : Nat) : M (List Word) := do
@@ -237,7 +238,7 @@ def expandOne (own : Pending) (id : MacroId) : M Unit := do
 
 /-- "Attribute macros can only be used on" (macro.proc.attribute.use-positions/1) "Items" (macro.proc.attribute.use-positions/2), "Items in `extern` blocks" (macro.proc.attribute.use-positions/3), "Inherent and trait
 implementations" (macro.proc.attribute.use-positions/4) and "Trait definitions" (macro.proc.attribute.use-positions/5), and here stands nothing else.
-"The item to which the attribute is applied is replaced by the zero or more items in the returned `TokenStream`." (macro.proc.attribute.behavior/4; macros.fls_z6xfhf71w10a/1) The macro gets "the rest of the item,
+"The item to which the attribute is applied is replaced by the zero or more items in the returned `TokenStream`." (macro.proc.attribute.behavior/4; macros.fls_z6xfhf71w10a/1), so "Attribute macros are used to replace items with other items" (macros.fls_l3epi1dqpi8o/2). The macro gets "the rest of the item,
 including other attributes on the item" (macro.proc.attribute.behavior/3): "The second function parameter of the macro implementation function captures the token stream produced from the related item, including all outer
 attributes that apply to that item" (macros.fls_knjsslplv5ri/1), "without the invoking attribute" (macros.fls_mpgh22bi8caz/1, 2). "For any outline modules present in the macro's input, only the tokens of the module
 declaration are passed" (macro.proc.attribute.outline-mod/1), and no file is read before: what it captures "excludes the contents of the source file of any outline module that is, or is declared within, the related item"
@@ -247,8 +248,10 @@ def expandAttribute (own : Pending) (id : MacroId) (function : ItemId) (place : 
   let some invoking := attributes[number]? | return
   /- "Attribute macros cannot be used as an inner attribute." (macro.proc.attribute.inner/1) -/
   if invoking.isInner then refuse "macro.proc.attribute.inner" own.offset
-  /- "An attribute macro is invoked using an attribute of the form `#[SimplePath]`, or `#[SimplePath DelimitedTokenTree]`" (macros.fls_rzn48xylk4yj/1). -/
+  /- "An attribute macro is invoked using an attribute of the form `#[SimplePath]`, or `#[SimplePath DelimitedTokenTree]`" (macros.fls_rzn48xylk4yj/1, macros.fls_78400zh02sdq/1, macros.fls_eyesmvuwpjn1/1). Neither has an
+  `unsafe(…)`, and no macro is among the attributes that are unsafe (attributes.safety). -/
   if let .value _ := invoking.input then refuse "macros.fls_rzn48xylk4yj" own.offset
+  if invoking.isUnsafe then refuse "attributes.safety" own.offset
   let grammar ← grammarOfModule own.module
   let others := (attributes.zipIdx.filter fun (one, i) => i != number && !one.isInner).map (·.1)
   let inside := ((partsOf tree).filter fun part => !isA .OuterAttribute part).flatMap (·.leaves)

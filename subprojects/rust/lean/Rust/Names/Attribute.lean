@@ -37,9 +37,7 @@ structure Attribute where
   isGlobal : Bool := false
   /-- Whether the path was followed to the macro of the library whose name it has now: `derive`, `test` or `global_allocator`. -/
   isFound : Bool := false
-  /-- Whether it's a helper attribute of a derive macro: "These attributes are inert." (macro.proc.derive.attributes.intro/2) "While their purpose is to be used by the macro that declared them, they can be seen by any
-  macro" (macro.proc.derive.attributes.intro/3), for they stay with the item. Among the kinds of attributes these are "Derive macro helper attributes" (attributes.kind/4), and of names "Derive macro helpers"
-  (names.namespaces.kinds/32). "Derive helper attributes are valid within an item without being explicitly imported." (names.implicit.derive-helpers/1) -/
+  /-- Whether it's a helper attribute of a derive macro: "These attributes are inert." (macro.proc.derive.attributes.intro/2), and stay with the item. Among the kinds of attributes these are "Derive macro helper attributes" (attributes.kind/4). -/
   isHelper : Bool := false
   /-- Its `Attr`, which a procedural macro gets as it stands there. -/
   attr : Option Node := none
@@ -284,8 +282,8 @@ def Attribute.wordsInFile (own : Attribute) : List Word :=
 
 /-- "The first `TokenStream` parameter is the delimited token tree following the attribute's name but not including the outer delimiters. If the applied attribute contains only the attribute name or the
 attribute name followed by empty delimiters, the `TokenStream` is empty." (macro.proc.attribute.behavior) "The first function parameter of the macro implementation function captures the token stream produced from the
-`DelimitedTokenTree` of the invoking attribute, excluding outer `Delimiters`. If no `DelimitedTokenTree` is provided, then the token stream is considered empty." (macros.fls_fku5beu3mr4c/1, 2; macros.fls_tjn92evtlflq/1, 2
-and 3) -/
+`DelimitedTokenTree` of the invoking attribute, excluding outer `Delimiters`. If no `DelimitedTokenTree` is provided, then the token stream is considered empty." (macros.fls_fku5beu3mr4c/1,
+macros.fls_fku5beu3mr4c/2, macros.fls_tjn92evtlflq/1, macros.fls_tjn92evtlflq/2, macros.fls_tjn92evtlflq/3) -/
 def Attribute.inputOfMacro (own : Attribute) : List Word :=
   match own.input with
   | .list words => words

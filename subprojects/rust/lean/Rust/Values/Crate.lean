@@ -21,11 +21,12 @@ def typesIn (id : ItemId) : I Unit := do
   | some (.impl _ _ _ _ trait type) =>
     let of ← typeOf Types.deep type
     /- "An implementing type must be defined within the same crate as the original type definition." (items.impl.inherent.coherence/2) "Inherent implementations of the same implementing type shall be defined
-    within the same crate." (implementations.fls_797etpdk5dyb/1) -/
+    within the same crate." (implementations.fls_797etpdk5dyb/1) Only structs, enums and unions have such a definition here; what stays unknown or is a parameter is left open, trait objects among them. -/
     let world := (← get).world
     let isOfOther := match of with
       | .data own _ => (world.modules[(world.items[own]!).parent]!).crate != (world.modules[item.parent]!).crate
-      | own => own.isScalar
+      | .unknown | .var _ | .param _ => false
+      | _ => true
     if trait.isNone && isOfOther && !(world.crateAt item.parent).isLibrary then refuse "items.impl.inherent.coherence" item.name.offset
   | _ => return
   finish

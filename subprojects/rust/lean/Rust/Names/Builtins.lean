@@ -421,7 +421,7 @@ def isShadowed (name : Ident) : Bool :=
     | _ => false
 
 /-- Whether the name of a helper attribute is that of one of the language, too, by which it's ambiguous: "This applies regardless of the name the built-in attribute is a candidate for"
-(names.resolution.expansion.macros.ambiguity.built-in-attr/4). -/
+(names.resolution.expansion.macros.ambiguity.built-in-attr/4). "Derive macro helpers" are names of the macro namespace as attributes are (names.namespaces.kinds/32). -/
 def isAmbiguousHelper (own : Attribute) : Bool := match own.path with
   | [name] => match world.followHead .macro world.isAttribute world.modules.size module scope name with
     | .yes { res := .attribute _, .. } => true
@@ -509,7 +509,9 @@ def wrongAttributes (target : Target) (allowsTools : Bool) (helpers : List Strin
     match own.path, own.isGlobal with
     | [name], false =>
       if own.isHelper || helpers.contains name.name then
-        if isAmbiguousHelper world module scope own then problem "names.resolution.expansion.macros.ambiguity.built-in-attr"
+        /- No helper attribute is among those that are unsafe (attributes.safety). -/
+        if own.isUnsafe then problem "attributes.safety"
+        else if isAmbiguousHelper world module scope own then problem "names.resolution.expansion.macros.ambiguity.built-in-attr"
         /- "You do this by placing the `#[default]` attribute on the variant." (core::default::Default) -/
         else if name.name == "default" && target != .variant && !own.isHelper then problem "attributes.derive.built-in"
         else []
@@ -556,7 +558,8 @@ end
 /-- The attributes that the derive macros of an item have: "derive macro helper attributes are in scope in the item where their corresponding `derive` attribute is specified" (names.scopes.derive.scope/1).
 Of the built-in ones only `Default` has one, and a procedural one has those that it declares (macro.proc.derive.attributes.decl/1): "Derive macros can declare derive macro helper attributes to be used within the scope of
 the item to which the derive macro is applied" (macro.proc.derive.attributes.intro/1), and "A derive macro adds all its declared derive helper attributes into the derive helper attribute scope of the abstract data type the
-attribute is attached to" (macros.fls_H5ipqqlH3pJh/1). `around` are the attributes of the item. -/
+attribute is attached to" (macros.fls_H5ipqqlH3pJh/1). "They can also declare and use derive macro helper attributes" (macro.proc.derive.intro/3), and "Derive helper attributes are valid within an item without being
+explicitly imported" (names.implicit.derive-helpers/1). `around` are the attributes of the item. -/
 def helpersOf (world : World) (grammar : Ready.Grammar) (module : ModId) (scope : ScopeId) (around : List Attribute) : List String :=
   let of (path : Path) : List String :=
     let found := match path.names, path.isGlobal with

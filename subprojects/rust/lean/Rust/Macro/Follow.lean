@@ -166,7 +166,8 @@ or `?`), then whatever comes after must be able to follow whatever comes before.
 `MacroRepetitionMatchContent` must be allowed by the preceding `MacroMatch`'s fragment specifier restrictions" (macros.fls_yp2XxDv4DzEi/1), "The succeeding `MacroMatch` must be allowed by the possible endings of the
 `MacroRepetitionMatchContent`'s fragment specifier restrictions" (macros.fls_n5TkJKWiDhCD/1), "If the repetition operator is `?` or `*`, then the succeeding `MacroMatch` must be allowed by the preceding `MacroMatch`'s
 fragment specifier restrictions" (macros.fls_UIlj6Csow81w/1); and "The repeated pattern must be able to follow the preceding pattern" (macros.fls_1ch299zp8h7/1), "The succeeding pattern must be able to follow the
-repeated pattern" (macros.fls_55ptfjlvoo8o/1), "If the repeated pattern can appear zero times, then the preceding pattern must be able to follow the succeeding pattern" (macros.fls_o2exsai4m0gy/1). -/
+repeated pattern" (macros.fls_55ptfjlvoo8o/1). Of what stands on both sides of a repetition of nothing that list has it the other way round, "the preceding pattern must be able to follow the succeeding pattern"
+(macros.fls_o2exsai4m0gy/1; `docs/spec-issues/rust-slips.md`): here it's as the Reference and the other list of the FLS say. -/
 def wrongInAll (before : Tokens) : List Matcher → Option (String × Matcher)
   | [] => none
   | tree :: rest =>

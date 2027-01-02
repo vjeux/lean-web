@@ -21,7 +21,7 @@ inductive Delimiter where
   | none
   deriving DecidableEq, Repr, Inhabited
 
-/-- "Token trees in procedural macros are defined as" one of these (macro.proc.token.tree/1). Each has the mark of who wrote it, by which its names are resolved: "All tokens have an associated `Span`"
+/-- "Token trees in procedural macros are defined as" one of these (macro.proc.token.tree/1), while macros by example have words (macro.proc.token.intro/1). Each has the mark of who wrote it, by which its names are resolved: "All tokens have an associated `Span`"
 (macro.proc.proc_macro-crate.span/1). -/
 inductive TokenTree where
   /-- `whole` is what a metavariable stood for, if these are its tokens and no others. -/
@@ -196,13 +196,13 @@ theorem operators_come_back : operators.all comesBack = true := by decide +kerne
 
 /-! ## Running one -/
 
-/-- "Procedural macros come in one of three flavors" (macro.proc.intro/2). "Procedural macros consume one or more streams of tokens and produce a stream of tokens." (macros.fls_ejbddhggstd2/2) -/
+/-- "Procedural macros come in one of three flavors" (macro.proc.intro/2). -/
 inductive Flavor where
-  /-- "Function-like macros - `custom!(...)`" (macro.proc.intro/3), among the macros "Function-like procedural macros" (names.namespaces.kinds/30) -/
+  /-- "Function-like macros - `custom!(...)`" (macro.proc.intro/3) -/
   | function
   /-- "Derive macros - `#[derive(CustomDerive)]`" (macro.proc.intro/4) -/
   | derive
-  /-- "Attribute macros - `#[CustomAttribute]`" (macro.proc.intro/5), which are "Proc macro attributes" and "Attribute macros" (attributes.kind/3, names.namespaces.kinds/33) -/
+  /-- "Attribute macros - `#[CustomAttribute]`" (macro.proc.intro/5), the "Proc macro attributes" among the attributes (attributes.kind/3) -/
   | attribute
   deriving DecidableEq, Repr, Inhabited
 

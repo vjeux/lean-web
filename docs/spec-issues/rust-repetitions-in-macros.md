@@ -1,8 +1,8 @@
 # Repetitions in the matchers and the transcribers of macros
 
-**Clause**: the Rust Reference 1.101.0, macro.decl.repetition.fragment, macro.decl.follow-set.repetition, macro.ambiguity.invariant.unseparated-complex-nt, macro.decl.syntax.
+**Clause**: the Rust Reference 1.101.0, macro.decl.repetition.fragment, macro.decl.follow-set.repetition, macro.ambiguity.invariant.unseparated-complex-nt, macro.decl.syntax; the FLS of Dec 18 2026, macros.fls_Rdvs8Dz6OUU7 and macros.fls_cz44evkjzv29.
 
-**What the text says.** “A metavariable must appear in exactly the same number, kind, and nesting order of repetitions in the transcriber as it did in the matcher.” For the matcher `$( $i:ident ),*` the transcribers `{ $i }`, `{ $( $( $i )* )* }` and `{ $( $i )+ }` “are all illegal”. “If the repetition can repeat multiple times (`*` or `+`), then the contents must be able to follow themselves”; the appendix on macros says of the same rule that it “is currently unenforced”, and that what is repeated without a separator can’t be empty.
+**What the text says.** “A metavariable must appear in exactly the same number, kind, and nesting order of repetitions in the transcriber as it did in the matcher.” For the matcher `$( $i:ident ),*` the transcribers `{ $i }`, `{ $( $( $i )* )* }` and `{ $( $i )+ }` “are all illegal”. “If the repetition can repeat multiple times (`*` or `+`), then the contents must be able to follow themselves”; the appendix on macros says of the same rule that it “is currently unenforced”, and that what is repeated without a separator can’t be empty. The FLS has the rule twice, without saying that nobody enforces it: “If the repeated pattern can appear multiple times, then the repeated pattern must be able to follow itself.”
 
 **What `rustc` 1.101.0 does.**
 

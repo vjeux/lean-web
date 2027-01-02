@@ -1064,11 +1064,15 @@ implementations.fls_eIHc8Y9fBtr0/1
 macros.fls_78400zh02sdq/1
   {"edition":"2024","check":"#[m::keep] struct S; fn f(x: S) {}","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[unsafe(m::keep)] struct S;","with":["m"]}
     text {"error":["macros.fls_78400zh02sdq","attributes.safety"]}
+    rustc {"error":"error"}
 
 macros.fls_eyesmvuwpjn1/1
   {"edition":"2024","check":"#[m::keep(a)] struct S; #[m::keep[]] struct T; #[m::keep{ a b }] struct R;","with":["m"]}
     text {"verdict":"ok"}
+    rustc {"verdict":"ok"}
   {"edition":"2024","check":"#[unsafe(m::keep(a))] struct S;","with":["m"]}
     text {"error":["macros.fls_eyesmvuwpjn1","attributes.safety"]}
+    rustc {"error":"error"}

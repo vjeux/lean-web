@@ -1,0 +1,5 @@
+# What somebody has looked at in this text and found to ask for Lean that nobody has written yet: sentences by their names, and a number for the words
+# of all that stand in a line (`xtask/src/seen.rs`). `cargo xtask mark` writes it, from the rules with `?`.
+entities-and-resolution.fls_bcqe13q696zg/1 9771f70af842f9f6
+implementations.fls_797etpdk5dyb/1 cd259afa7d3c3e83
+types-and-traits.fls_RJIeW597XRvS/1 8adde191cc2d81bb

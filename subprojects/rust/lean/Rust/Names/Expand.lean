@@ -320,9 +320,11 @@ def Found'.define (own : Found') (kind : Kind) (spaces : List Space) : M ItemId 
 
 /-- Put the derive macros of an item aside: "for each element in the list of derives, the corresponding derive macro expands to zero or more items" (attributes.derive.behavior). A procedural one gets "the
 token stream of the item to which the `derive` attribute is applied" (macro.proc.derive.output/1), "without the invoking `derive` attribute as well as any preceding `derive` attributes"
-(macros.fls_grtiwf7q8jah/1), and as `cfg` leaves it. "The sole parameter of the macro implementation function captures the token stream produced from the related `EnumDeclaration`, `StructDeclaration`, or
+(macros.fls_grtiwf7q8jah/1), and as `cfg` leaves it. It gets the helper attributes of the others, too: "While their purpose is to be used by the macro that declared them, they can be seen by any macro"
+(macro.proc.derive.attributes.intro/3). "The sole parameter of the macro implementation function captures the token stream produced from the related `EnumDeclaration`, `StructDeclaration`, or
 `UnionDeclaration`" (macros.fls_caa16usjxryg/1), which "excludes the contents of the source file of any outline module declared within the related abstract data type" (macros.fls_TFDKS0Nl3Rwh/1). "A derive macro is invoked
-using attribute `derive`" (macros.fls_x96a0xzcyrko/1). -/
+using attribute `derive`" (macros.fls_x96a0xzcyrko/1). "These macros are given the token stream of a struct, enum, or union definition and can emit new items after it" (macro.proc.derive.intro/2): "Derive macros are used
+to construct new syntax for abstract data types" (macros.fls_e5x92q2rq8a0/2). -/
 def Found'.derive (own : Found') (id : ItemId) : M Unit := do
   let grammar ← grammarOfModule own.module
   let crate := (← get).crateAt own.module
@@ -337,7 +339,9 @@ def Found'.derive (own : Found') (id : ItemId) : M Unit := do
       let slot ← newSlot
       modify fun world => { world with pending := world.pending.push { module := own.module, scope := own.scope, slot, path, words, place := .derived id, offset, expansion := world.inside } }
 
-/-- The procedural macro that a function defines, if it does: which kind of macro, its name and its helper attributes. "Attribute `proc_macro` turns the related function into a function-like macro", "Attribute
+/-- The procedural macro that a function defines, if it does: which kind of macro, its name and its helper attributes. "The `proc_macro` attribute defines a function-like procedural macro"
+(macro.proc.proc_macro.intro/1), "Applying the `proc_macro_derive` attribute to a function defines a derive macro that can be invoked by the `derive` attribute" (macro.proc.derive.intro/1), and "The
+`proc_macro_attribute` attribute defines an attribute macro which can be used as an outer attribute" (macro.proc.attribute.intro/1). "Attribute `proc_macro` turns the related function into a function-like macro", "Attribute
 `proc_macro_attribute` turns the related function into an attribute macro" and "Attribute `proc_macro_derive` turns the related function into a derive macro, where `DeriveName` defines the name of the derive macro
 available to attribute `derive`" (attributes.fls_t4ez0zg1m569/1, attributes.fls_gc3ly8fsodf1/1, attributes.fls_ir9i4i2x5gyx/1), so its function "shall be subject to" that attribute (macros.fls_ljkjmegynhiy/1,
 macros.fls_7gcnui9beky/1, macros.fls_eb8jxl70wmeh/1). "The `HelperAttributeList` declares the derive helper attributes of the derive macro" (attributes.fls_NydVxyb43TH6/1). "The name of the derive macro is given by
@@ -356,7 +360,8 @@ def proceduralOf? (grammar : Ready.Grammar) (name : Ident) (attributes : List At
 /-- Make the macro that a function defines: "The `proc_macro` attribute publicly defines the macro in the macro namespace in the root of the crate with the same name as the function"
 (macro.proc.proc_macro.namespace/1), "The `proc_macro_derive` attribute publicly defines the derive macro in the macro namespace in the root of the crate" (macro.proc.derive.namespace/1), and "The
 `proc_macro_attribute` attribute defines the attribute in the macro namespace in the root of the crate with the same name as the function" (macro.proc.attribute.namespace/1). "A macro implementation function enters the
-name of the procedural macro into the macro namespace." (macros.fls_mewfehvgm16r/1) Nobody else sees the
+name of the procedural macro into the macro namespace." (macros.fls_mewfehvgm16r/1) So "Function-like procedural macros" and "Attribute macros" are names there (names.namespaces.kinds/30,
+names.namespaces.kinds/33). Nobody else sees the
 function, for such a crate "must only export procedural macros" (link.proc-macro/2). -/
 def collectFunction (own : Found') : M Unit := do
   let world ← get
