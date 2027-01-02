@@ -194,6 +194,13 @@ pub fn module_of(id: &str) -> String {
     if name.ends_with("Test") { name + "Steps" } else { name }
 }
 
+/// The path of a module beside those that are there. Where it has the name of one of them but for upper and lower case, it gets a `2`, since both would be one file on the disks of macOS
+/// and Windows: `sec-iterator.zip` is `IteratorZip`, and `sec-iteratorzip` behind it is `Iteratorzip2`.
+pub fn beside<'a>(mut others: impl Iterator<Item = &'a String>, path: String) -> String {
+    let small = path.to_lowercase();
+    if others.any(|other| *other != path && other.to_lowercase() == small) { path + "2" } else { path }
+}
+
 /// Names packed as the generated Lean packs them, to sort tables by: a longer name is a larger
 /// number.
 fn packed(text: &str) -> (usize, &[u8]) {
@@ -343,6 +350,19 @@ mod tests {
         ] {
             assert_eq!(module_of(id), expected);
         }
+    }
+
+    /// spec 003 FR1, FR8: no two modules are one file where a disk doesn't tell upper from lower case.
+    #[test]
+    fn modules_differ_in_more_than_their_case() {
+        let mut paths = Vec::new();
+        for id in ["sec-iterator.zip", "sec-iterator.zipkeyed", "sec-iteratorzip"] {
+            paths.push(beside(paths.iter(), format!("Clauses/{}", module_of(id))));
+        }
+        assert_eq!(paths, ["Clauses/IteratorZip", "Clauses/IteratorZipkeyed", "Clauses/Iteratorzip2"]);
+        // In another directory it's another file, and the very same name isn't for this to say.
+        assert_eq!(beside(paths.iter(), "Next/Iteratorzip".to_string()), "Next/Iteratorzip");
+        assert_eq!(beside(paths[..1].iter(), "Clauses/IteratorZip".to_string()), "Clauses/IteratorZip");
     }
 
     /// spec 010 FR5, spec 003 FR17: a definition with a String of more than 16 code units builds without a warning.

@@ -110,7 +110,7 @@ lean-web/
 
 ## Requirements
 
-- **FR1 — The layout above.** *(review)* Directories MUST follow the layout above; a new top-level directory is a spec change. Each Lean directory is one Lake library with a one-line purpose in `lakefile.toml`, and each directory of `crates/` is one crate with a purpose above. What only a sub-project needs is in its folder (spec 060 FR1).
+- **FR1 — The layout above.** *(review)* Directories MUST follow the layout above; a new top-level directory is a spec change. Each Lean directory is one Lake library with a one-line purpose in `lakefile.toml`, and each directory of `crates/` is one crate with a purpose above. What only a sub-project needs is in its folder (spec 060 FR1). No two files MUST have paths that differ only in upper and lower case: on the disks of macOS and Windows they are one file, and git writes only one of them.
 - **FR2 — Library dependencies form a fixed graph.** Each Lean library MUST import only the libraries listed for it here; `cargo xtask deps` fails on any other import, and on one of a module that is not there:
   - The standalone sub-projects (spec 060): `Unicode`, `Compression`, `Crypto`, `Raster` and `Wasm`: none (Lean core and `Std` only). `Fonts`: `Unicode`, `Compression`, `Raster`. `Codecs`: `Raster`, `Compression`, `Crypto`. `Images`: `Compression`, `Raster`, `Codecs`. `Mp4`: `Raster`, `Codecs`. `Heif`: `Images`, `Mp4`. `JpegXl`: `Images`, `Heif`. `Pdf`: `Unicode`, `Compression`, `Crypto`, `Fonts`, `Raster`, `Images`. `Shaders`: `Raster`. `Net`: `Compression`, `Crypto`. `Atomics`: none. `IsoC`: `Unicode`, `Atomics`. `IsoCpp`: `Unicode`, `Atomics`, `IsoC`. `Rust`: `Unicode`. `Mp4` and `Heif` read files of boxes by classes that are made from texts that are sold (FR7), and `JpegXl` has tables of one; they stand in the folders of `Codecs` and of `Images`. Each may also import the notation's Lean types once they are a library of their own, `Notation` (spec 060 FR2). Their modules are in their folders, `subprojects/<name>/lean/<Lib>/` (spec 060 FR1).
   - `Protocol`: none. It holds the JSON value with its reader and printer and the loop of a batch runner (spec 004 FR18), and the command that finds what a program makes again with each question (spec 004 FR10), written once (spec 002 FR6). `Host`, `Run` and the runner executables of the sub-projects (each in its folder, beside its library) may import it; a sub-project's own library MUST NOT. The modules of such an executable are `<Lib>.Run.*`, which nothing else imports.
@@ -176,7 +176,7 @@ lean-web/
 
 | Req | Verification | Level |
 |---|---|---|
-| FR1 | `the_layout_names_what_there_is` (every crate, library and file at the root); `review: layout` | unit, review |
+| FR1 | `the_layout_names_what_there_is` (every crate, library and file at the root), `names_differ_in_more_than_their_case`; `review: layout` | unit, review |
 | FR2 | `xtask deps`; `the_graph_is_the_specs`, `sub_projects_import_what_the_spec_lists`, `imports_outside_the_graph_are_refused`, `imports_of_what_is_gone_are_refused`, `modules_are_no_directories`, `tests_are_imported_by_nobody` | integration, unit |
 | FR3 | `xtask full-check` (builds with what `lean-toolchain` pins, and checks with the stock Lean of `external.toml`); `what_builds_and_what_checks_are_one_version` | integration, unit |
 | FR4 | `xtask deps --external` (fails when `lake-manifest.json` lists a package, a module imports from outside `Init`, `Std` and `Lean`, or it is a `prelude`); `external_code_is_refused` | integration, unit |
@@ -201,6 +201,7 @@ lean-web/
 | FR8 | `generators_are_others_by_what_they_read` | integration, unit |
 | FR8 | `generators_exist_and_their_files_are_committed` | integration, unit |
 | FR8 | `modules_are_listed_after_they_are_written` | integration, unit |
+| FR8 | `modules_differ_in_more_than_their_case` | integration, unit |
 | FR8 | `nobody_starts_a_program_that_is_not_built` | integration, unit |
 | FR8 | `numbers_have_the_types_of_c` | integration, unit |
 | FR8 | `only_a_generator_that_has_changed_writes` | integration, unit |

@@ -32,7 +32,7 @@ import Ecma.Gen.Es2026.AnnexB.Next.Next.IteratorPrototypeSymbolDispose
 import Ecma.Gen.Es2026.AnnexB.Next.Next.IteratorPrototypeWindows
 import Ecma.Gen.Es2026.AnnexB.Next.Next.IteratorZip
 import Ecma.Gen.Es2026.AnnexB.Next.Next.IteratorZipkeyed
-import Ecma.Gen.Es2026.AnnexB.Next.Next.Iteratorzip
+import Ecma.Gen.Es2026.AnnexB.Next.Next.Iteratorzip2
 import Ecma.Gen.Es2026.AnnexB.Next.Next.OwnOperations
 import Ecma.Gen.Es2026.AnnexB.Next.Next.PropertiesOfTheAsyncdisposablestackPrototypeObject
 import Ecma.Gen.Es2026.AnnexB.Next.Next.PropertiesOfTheDisposablestackPrototypeObject
