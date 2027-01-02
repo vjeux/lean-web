@@ -24,14 +24,6 @@ variable [Surroundings]
 def FSPermission.RadixTree.RadixTree_268 (through : Through) (this : Ptr) : M Unit := do
   std.make_unique_159 through (this +ₚ at_FSPermission_RadixTree_root_node) (Ptr.to 214 0)
 
-/-- `kBoxDrawingsLightUpAndRight`, src/permission/fs_permission.cc:63 -/
-def k.kBoxDrawingsLightUpAndRight : M Ptr := do
-  return (Ptr.to 21235 0)
-
-/-- `kBoxDrawingsLightVerticalAndRight`, src/permission/fs_permission.cc:64 -/
-def k.kBoxDrawingsLightVerticalAndRight : M Ptr := do
-  return (Ptr.to 21236 0)
-
 /-- `node::permission::FSPermission::RadixTree::Clear`, src/permission/fs_permission.cc:272 -/
 def FSPermission.RadixTree.Clear (through : Through) (this : Ptr) : M Unit := do
   let t1 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_FSPermission_RadixTree_root_node) -- :273

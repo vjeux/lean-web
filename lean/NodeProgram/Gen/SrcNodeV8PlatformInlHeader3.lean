@@ -26,13 +26,13 @@ def node.V8Platform.Initialize (outside : Outside) (through : Through) (this : P
   store at_thread_pool_size thread_pool_size
   let t1 : Bool ← load Bool (this +ₚ at_node_V8Platform_initialized) -- :21
   if (!(!t1)) then
-    let t2 : Bool ← load Bool (Ptr.to 10720 0)
+    let t2 : Bool ← load Bool (Ptr.to 10719 0)
     if !t2 then
-      store ((Ptr.to 10717 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10718 0)
-      store ((Ptr.to 10717 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10719 0)
-      store ((Ptr.to 10717 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10721 0)
-      store (Ptr.to 10720 0) true
-    node.Assert outside through (Ptr.to 10717 0)
+      store ((Ptr.to 10716 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10717 0)
+      store ((Ptr.to 10716 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10718 0)
+      store ((Ptr.to 10716 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10720 0)
+      store (Ptr.to 10719 0) true
+    node.Assert outside through (Ptr.to 10716 0)
     stop (.check "line 21")
   let t3 : Bool := true -- :22
   store (this +ₚ at_node_V8Platform_initialized) t3

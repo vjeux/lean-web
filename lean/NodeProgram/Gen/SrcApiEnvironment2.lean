@@ -891,7 +891,7 @@ def node.UseFirstSnapshot (outside : Outside) (params : Ptr) : M Unit := do
   let t8 : Ptr ← load Ptr ((Ptr.to 773 0) +ₚ at_v8_StartupData_data) -- :335
   let t10 : Ptr := (if (t8 != Ptr.null) then (Ptr.to 773 0) else Ptr.null)
   store (params' +ₚ at_Isolate_CreateParams_snapshot_blob) t10
-  let t11 : Ptr ← node.first_external_references -- :337
+  let t11 : Ptr ← load Ptr (Ptr.to 774 0) -- :337
   let t12 : Ptr := t11
   store (params' +ₚ at_Isolate_CreateParams_external_references) t12
   MutexBase.ScopedLock.end_ScopedLock outside lock

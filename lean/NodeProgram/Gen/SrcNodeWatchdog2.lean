@@ -273,7 +273,7 @@ def node.SigintWatchdogHelper.Unregister (outside : Outside) (through : Through)
   MutexBase.ScopedLock.ScopedLock_297 outside lock (this +ₚ at_node_SigintWatchdogHelper_list_mutex)
   let it : Ptr ← alloc size_of_std_wrap_iter_82 -- :879
   let t1 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62_10 it (Ptr.to 10573 0) (this +ₚ at_node_SigintWatchdogHelper_watchdogs) at_wd t1
+  ranges.find.operatorCall_62_10 it (Ptr.to 10572 0) (this +ₚ at_node_SigintWatchdogHelper_watchdogs) at_wd t1
   let t2 : Ptr ← alloc size_of_std_wrap_iter_82 -- :881
   std.vector_export_entry_allocator.end__354 t2 (this +ₚ at_node_SigintWatchdogHelper_watchdogs)
   let t3 : Bool ← std.operatorIsIs_2 it t2
@@ -317,7 +317,7 @@ def node.ProcessTimeoutWatchdog.MaybeStart (outside : Outside) (through : Throug
     let t2 : Bool ← load Bool (Ptr.to 20114 0)
     if !t2 then
       store ((Ptr.to 20112 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20113 0)
-      store ((Ptr.to 20112 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10671 0)
+      store ((Ptr.to 20112 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10670 0)
       store ((Ptr.to 20112 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20115 0)
       store (Ptr.to 20114 0) true
     node.Assert outside through (Ptr.to 20112 0)

@@ -39,7 +39,7 @@ def http2.Http2Session.has_pending_rststream (this : Ptr) (stream_id : Int32) : 
   std.vector_export_entry_allocator.end__354 t1 (this +ₚ at_http2_Http2Session_pending_rst_streams)
   let t2 : Ptr ← alloc size_of_std_wrap_iter_57
   let t3 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62_6 t2 (Ptr.to 10573 0) (this +ₚ at_http2_Http2Session_pending_rst_streams) at_stream_id t3
+  ranges.find.operatorCall_62_6 t2 (Ptr.to 10572 0) (this +ₚ at_http2_Http2Session_pending_rst_streams) at_stream_id t3
   let t4 : Bool ← std.operatorIsIs_2 t1 t2
   return (!t4)
 

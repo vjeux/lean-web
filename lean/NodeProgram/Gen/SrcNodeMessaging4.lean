@@ -541,7 +541,7 @@ def worker.Message.Serialize.from_563 (outside : Outside) (through : Through) (r
     return (some (), i)
   let t83 : Ptr ← alloc size_of_std_wrap_iter_63 -- :573
   let t84 : Ptr ← alloc size_of_std_identity
-  ranges.find.operatorCall_62_8 t83 (Ptr.to 10573 0) (delegate +ₚ at_unnamed_SerializerDelegate_host_objects) host_object t84
+  ranges.find.operatorCall_62_8 t83 (Ptr.to 10572 0) (delegate +ₚ at_unnamed_SerializerDelegate_host_objects) host_object t84
   let t85 : Ptr ← alloc size_of_std_wrap_iter_63
   std.vector_export_entry_allocator.end__354 t85 (delegate +ₚ at_unnamed_SerializerDelegate_host_objects)
   let t86 : Bool ← std.operatorIsIs_2 t83 t85
@@ -720,7 +720,7 @@ def worker.Message.Serialize.loop_490 (outside : Outside) (through : Through) (r
         break
       let t33 : Ptr ← alloc size_of_v8_internal_WrappedIterator___wrap_iter_Local_4 -- :526
       let t34 : Ptr ← alloc size_of_std_identity
-      ranges.find.operatorCall_62_7 outside t33 (Ptr.to 10573 0) array_buffers ab t34
+      ranges.find.operatorCall_62_7 outside t33 (Ptr.to 10572 0) array_buffers ab t34
       let t35 : Ptr ← alloc size_of_v8_internal_WrappedIterator___wrap_iter_Local_4
       v8.LocalVector_ArrayBuffer.end__640 t35 array_buffers
       let t36 : Bool ← internal.WrappedIterator___wrap_iter_Local.operatorIsIs_2 t33 t35

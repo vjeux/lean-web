@@ -1947,7 +1947,7 @@ def cells_52 : List Object := [
   Node.Cpp.zeros 1,
   Node.Cpp.zeros 8,
   Node.Cpp.zeros size_of_node_V8Platform,
-  Node.Cpp.made 8 [(0, Node.Cpp.bytesOf (Ptr.to 10521 0))],
+  Node.Cpp.made 8 [(0, Node.Cpp.bytesOf (Ptr.to 10757 0))],
   Node.Cpp.zeros size_of_std_atomic_bool,
   Node.Cpp.zeros size_of_std_atomic,
   Node.Cpp.zeros (3 * size_of_node),
@@ -1977,7 +1977,6 @@ def cells_52 : List Object := [
   Node.Cpp.text 1 "../src/node.cc:1292",
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "std::shared_ptr<InitializationResultImpl> node::InitializeOncePerProcessInternal(const std::vector<std::string> &, ProcessInitializationFlags::Flags)",
-  Node.Cpp.text 1 "nodejs_conf",
   Node.Cpp.text 1 "OpenSSL configuration error:\n",
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node.cc:1325",
@@ -2055,11 +2054,11 @@ def cells_52 : List Object := [
   Node.Cpp.text 1 "(err) != (-1)",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
-  Node.Cpp.text 1 "../src/node.cc:715"]
+  Node.Cpp.text 1 "../src/node.cc:715",
+  Node.Cpp.text 1 "(0) == (pthread_sigmask(0, &sa, nullptr))"]
 
 /-- The places from 10600 on. -/
 def cells_53 : List Object := [
-  Node.Cpp.text 1 "(0) == (pthread_sigmask(0, &sa, nullptr))",
   Node.Cpp.zeros 1,
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.text 1 "../src/node.cc:719",
@@ -2217,6 +2216,7 @@ def cells_53 : List Object := [
   Node.Cpp.zeros size_of_node_AssertionInfo,
   Node.Cpp.zeros 1,
   Node.Cpp.text 1 "Error: Attempt to revert an unknown CVE [",
+  Node.Cpp.text 1 "nodejs_conf",
   Node.Cpp.zeros 8,
   Node.Cpp.zeros 8,
   Node.Cpp.zeros 8,

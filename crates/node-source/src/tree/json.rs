@@ -243,7 +243,7 @@ struct Reader<R> {
 }
 
 /// Whether a variable of this type is `const`: the type itself, and not what a pointer leads to.
-fn is_constant(text: &str) -> bool {
+pub fn is_constant(text: &str) -> bool {
     let element = text.split('[').next().unwrap_or(text).trim_end();
     match element.rfind(['*', '&']) {
         Some(at) => element[at + 1..].split_whitespace().any(|w| w == "const"),
@@ -841,4 +841,28 @@ fn address(text: &str, tag: u64) -> Result<u64> {
     let Some(digits) = text.strip_prefix("0x") else { bail!("`{text}` is no address") };
     let n = u64::from_str_radix(digits, 16)?;
     Ok(if n == 0 { 0 } else { n | tag })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_constant;
+
+    /// spec 021 FR25: a variable is constant when its own type is, and not when only what it points to is (C++20, [dcl.ptr]): `const char* p` can lead somewhere else later.
+    #[test]
+    fn what_a_pointer_leads_to_says_nothing_of_the_pointer() {
+        for (text, wanted) in [
+            ("const int", true),
+            ("const char *", false),
+            ("const char *const", true),
+            ("char *const", true),
+            ("char *", false),
+            ("const char *const *", false),
+            ("const char *[3]", false),
+            ("const char *const[3]", true),
+            ("const int[3]", true),
+            ("int", false),
+        ] {
+            assert_eq!(is_constant(text), wanted, "{text}");
+        }
+    }
 }

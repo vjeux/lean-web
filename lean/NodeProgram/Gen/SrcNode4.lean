@@ -58,13 +58,13 @@ def node.Environment.InitializeInspector (outside : Outside) (through : Through)
   let t14 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_Environment_inspector_agent) -- :205
   let t15 : Bool ← inspector.Agent.IsListening t14
   if (!(!t15)) then
-    let t16 : Bool ← load Bool (Ptr.to 10715 0)
+    let t16 : Bool ← load Bool (Ptr.to 10714 0)
     if !t16 then
-      store ((Ptr.to 10712 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10713 0)
-      store ((Ptr.to 10712 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10714 0)
-      store ((Ptr.to 10712 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10716 0)
-      store (Ptr.to 10715 0) true
-    node.Assert outside through (Ptr.to 10712 0)
+      store ((Ptr.to 10711 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10712 0)
+      store ((Ptr.to 10711 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10713 0)
+      store ((Ptr.to 10711 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10715 0)
+      store (Ptr.to 10714 0) true
+    node.Assert outside through (Ptr.to 10711 0)
     stop (.check "line 205")
   let t17 : Ptr ← std.unique_ptr.operatorMinusMore (this +ₚ at_node_Environment_inspector_agent) -- :209
   let t18 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore (this +ₚ at_node_Environment_options)

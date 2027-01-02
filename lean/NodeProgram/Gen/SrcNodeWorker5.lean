@@ -326,7 +326,7 @@ def worker.Worker.New.part_589 (outside : Outside) (through : Through) (args : P
   let t87 : Ptr ← alloc size_of_std_shared_ptr_KVStore
   node.Environment.env_vars t87 env
   let t88 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t87
-  through.virtual_ZNK4node7KVStore3GetEPKc parent_node_options t88 (Ptr.to 10561 0)
+  through.virtual_ZNK4node7KVStore3GetEPKc parent_node_options t88 (Ptr.to 10560 0)
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t87
   let t89 : Bool ← std.operatorIsIs_14 parent_node_options node_options -- :608
   if t89 then
@@ -452,7 +452,7 @@ def worker.Worker.New.part_580 (outside : Outside) (through : Through) (args : P
   std.shared_ptr_EnvironmentOptions.end_shared_ptr through t76
   let node_options : Ptr ← alloc size_of_std_optional_string -- :587
   let t80 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore env_vars
-  through.virtual_ZNK4node7KVStore3GetEPKc node_options t80 (Ptr.to 10561 0)
+  through.virtual_ZNK4node7KVStore3GetEPKc node_options t80 (Ptr.to 10560 0)
   let t81 : Bool ← std.optional_storage_base_string_0.has_value_14 node_options -- :588
   if t81 then
     let part_589 : (Option Unit) ← worker.Worker.New.part_589 outside through args env url name per_isolate_opts env_vars exec_argv_out node_options -- :589
@@ -806,7 +806,7 @@ def worker.Worker.New (outside : Outside) (through : Through) (args : Ptr) : M U
     let t18 : Bool ← load Bool (Ptr.to 20360 0)
     if !t18 then
       store ((Ptr.to 20358 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 20359 0)
-      store ((Ptr.to 20358 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10662 0)
+      store ((Ptr.to 20358 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10661 0)
       store ((Ptr.to 20358 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 20357 0)
       store (Ptr.to 20360 0) true
     node.Assert outside through (Ptr.to 20358 0)

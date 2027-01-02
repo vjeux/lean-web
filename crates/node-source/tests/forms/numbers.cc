@@ -85,6 +85,10 @@ int default_first(int x) { switch (x) { default: return 1; case 4: return 2; } }
 int empty_case(int x) { int s = 0; switch (x) { case 1: case 2: s = 5; } return s; }
 int statics() { static int n = 3; n++; return n; }
 int statics_twice() { statics(); return statics(); }
+// What a pointer leads to can be constant without the pointer being so: others can change where it leads.
+const char* leads_to = "ab"; int pointer_to_constant() { int n = leads_to[0]; leads_to = "xy"; return n * 1000 + leads_to[0]; }
+static const int kFirst[] = {3, 4}; static const int* in_table = nullptr; int pointer_begins_null(int i) { int n = in_table == nullptr ? 1 : 0; in_table = kFirst + i; return n * 10 + *in_table; }
+const char* const kStays = "cd"; int constant_pointer() { return kStays[1]; }
 
 // strings
 int text_sign() { const char* s = "\xff\x01"; return s[0]; }

@@ -955,7 +955,7 @@ def options_parser.PerIsolateOptionsParser.PerIsolateOptionsParser_1547 (outside
   let t8 : Ptr ← PerIsolateOptionsParser.PerIsolateOptionsParser.operator_void_CallStarCallnode__PerIsolateOptions_Star__bool_5 t7
   options_parser.OptionsParser_PerIsolateOptions.AddOption_34 through this (Ptr.to 16523 0) (Ptr.to 16524 0) t6 t8 node.kAllowedInEnvvar false options_parser.OptionNamespaces.kNoNamespace
   let t9 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1561
-  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 10577 0) (Ptr.to 16525 0) t9 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
+  options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 10576 0) (Ptr.to 16525 0) t9 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t10 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1566
   options_parser.OptionsParser_PerIsolateOptions.AddOption_150 through this (Ptr.to 16526 0) (Ptr.to 16527 0) t10 node.kAllowedInEnvvar options_parser.OptionNamespaces.kNoNamespace
   let t11 : Ptr ← alloc size_of_node_options_parser_OptionsParser_V8Option -- :1570

@@ -169,10 +169,6 @@ def node.SetIsolateErrorHandlers (outside : Outside) (isolate : Ptr) (s : Ptr) :
     let mut prepare_stack_trace_cb : Ptr := t20
     outside.v8.v8_Isolate_SetPrepareStackTraceCallback isolate' prepare_stack_trace_cb -- :252
 
-/-- `node::first_external_references`, src/api/environment.cc:324 -/
-def node.first_external_references : M Ptr := do
-  return Ptr.null
-
 /-- `node::AllowWasmCodeGenerationCallback`, src/api/environment.cc:58 -/
 def node.AllowWasmCodeGenerationCallback (outside : Outside) (context : Ptr) (unnamed' : Ptr) : M Bool := do
   let wasm_code_gen : Ptr ← alloc size_of_v8_Local_Value -- :60

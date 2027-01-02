@@ -119,13 +119,13 @@ def RadixTree.Node.CreateChild (outside : Outside) (through : Through) (this : P
     return this -- :59
   let t6 : Bool ← std.basic_string_view_char_char_traits.empty path_prefix -- :62
   if (!(!t6)) then
-    let t7 : Bool ← load Bool (Ptr.to 21258 0)
+    let t7 : Bool ← load Bool (Ptr.to 21256 0)
     if !t7 then
-      store ((Ptr.to 21255 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21256 0)
-      store ((Ptr.to 21255 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21257 0)
-      store ((Ptr.to 21255 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21259 0)
-      store (Ptr.to 21258 0) true
-    node.Assert outside through (Ptr.to 21255 0)
+      store ((Ptr.to 21253 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 21254 0)
+      store ((Ptr.to 21253 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 21255 0)
+      store ((Ptr.to 21253 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 21257 0)
+      store (Ptr.to 21256 0) true
+    node.Assert outside through (Ptr.to 21253 0)
     stop (.check "line 62")
   let label : Ptr ← alloc 1 -- :63
   let t8 : Ptr ← std.basic_string_view_char_char_traits.operatorAt path_prefix (cast UInt64 (0 : Int32))

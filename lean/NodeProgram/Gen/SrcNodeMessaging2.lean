@@ -789,7 +789,7 @@ def unnamed.SerializerDelegate.AddNestedHostObjects.loop_418 (outside : Outside)
     let nested_transferable : Ptr := t8
     let t9 : Ptr ← alloc size_of_std_wrap_iter_63 -- :419
     let t10 : Ptr ← alloc size_of_std_identity
-    ranges.find.operatorCall_62_8 t9 (Ptr.to 10573 0) (this +ₚ at_unnamed_SerializerDelegate_host_objects) nested_transferable t10
+    ranges.find.operatorCall_62_8 t9 (Ptr.to 10572 0) (this +ₚ at_unnamed_SerializerDelegate_host_objects) nested_transferable t10
     let t11 : Ptr ← alloc size_of_std_wrap_iter_63
     std.vector_export_entry_allocator.end__354 t11 (this +ₚ at_unnamed_SerializerDelegate_host_objects)
     let t12 : Bool ← std.operatorIsIs_2 t9 t11

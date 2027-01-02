@@ -45,7 +45,13 @@ local instance : Surroundings := alone
 def variables : Store := #[
   Node.Cpp.numbers 2 1 [254, 0],
   Node.Cpp.numbers 3 1 [255, 1, 0],
-  Node.Cpp.numbers 4 4 [3]
+  Node.Cpp.numbers 3 1 [99, 100, 0],
+  Node.Cpp.zeros 8,
+  Node.Cpp.numbers 8 4 [3, 4],
+  Node.Cpp.made 8 [(0, Node.Cpp.bytesOf (Ptr.to 8 0))],
+  Node.Cpp.numbers 3 1 [120, 121, 0],
+  Node.Cpp.numbers 4 4 [3],
+  Node.Cpp.numbers 3 1 [97, 98, 0]
 ]
 
 /-- `PLAIN_ONE`, forms/numbers.cc:3 -/
@@ -166,35 +172,75 @@ def sample.from_its_number : M Int32 := do
   let t2 : Int32 ← load Int32 ((pointerOf n) +ₚ at_sample_Pair_b)
   return t2
 
-/-- `sample::split_text`, forms/numbers.cc:93 -/
+/-- `sample::split_text`, forms/numbers.cc:97 -/
 def sample.split_text : M Int32 := do
-  return (cast Int32 (5 : UInt64)) -- :93
+  return (cast Int32 (5 : UInt64)) -- :97
 
-/-- `sample::text_unsigned`, forms/numbers.cc:92 -/
+/-- `sample::text_unsigned`, forms/numbers.cc:96 -/
 def sample.text_unsigned : M Int32 := do
-  let mut s : Ptr := (Ptr.to 0 0) -- :92
+  let mut s : Ptr := (Ptr.to 0 0) -- :96
   let t1 : Ptr ← forward s (toInt (0 : Int32)) 1
   let t2 : UInt8 ← load UInt8 t1
   return (cast Int32 t2)
 
-/-- `sample::text_escape`, forms/numbers.cc:91 -/
+/-- `sample::text_escape`, forms/numbers.cc:95 -/
 def sample.text_escape : M Int32 := do
-  return (cast Int32 (5 : UInt64)) -- :91
+  return (cast Int32 (5 : UInt64)) -- :95
 
-/-- `sample::text_sign`, forms/numbers.cc:90 -/
+/-- `sample::text_sign`, forms/numbers.cc:94 -/
 def sample.text_sign : M Int32 := do
-  let mut s : Ptr := (Ptr.to 1 0) -- :90
+  let mut s : Ptr := (Ptr.to 1 0) -- :94
   let t1 : Ptr ← forward s (toInt (0 : Int32)) 1
   let t2 : Int8 ← load Int8 t1
   return (cast Int32 t2)
 
+/-- `sample::kStays`, forms/numbers.cc:91 -/
+def sample.kStays : M Ptr := do
+  return (Ptr.to 2 0)
+
+/-- `sample::constant_pointer`, forms/numbers.cc:91 -/
+def sample.constant_pointer : M Int32 := do
+  let t1 : Ptr ← sample.kStays -- :91
+  let t2 : Ptr ← forward t1 (toInt (1 : Int32)) 1
+  let t3 : Int8 ← load Int8 t2
+  return (cast Int32 t3)
+
+/-- `sample::pointer_begins_null`, forms/numbers.cc:90 -/
+def sample.pointer_begins_null (i : Int32) : M Int32 := do
+  let mut i' : Int32 := i
+  let t1 : Ptr ← load Ptr (Ptr.to 3 0) -- :90
+  let mut n : Int32 := (if (t1 == Ptr.null) then (1 : Int32) else (0 : Int32))
+  let t3 : Ptr ← forward (Ptr.to 4 0) (toInt i') 4
+  let t4 : Ptr := t3
+  store (Ptr.to 3 0) t4
+  let t5 : Int32 ← mul n (10 : Int32)
+  let t6 : Ptr ← load Ptr (Ptr.to 3 0)
+  let t7 : Int32 ← load Int32 t6
+  let t8 : Int32 ← add t5 t7
+  return t8
+
+/-- `sample::pointer_to_constant`, forms/numbers.cc:89 -/
+def sample.pointer_to_constant : M Int32 := do
+  let t1 : Ptr ← load Ptr (Ptr.to 5 0) -- :89
+  let t2 : Ptr ← forward t1 (toInt (0 : Int32)) 1
+  let t3 : Int8 ← load Int8 t2
+  let mut n : Int32 := (cast Int32 t3)
+  let t4 : Ptr := (Ptr.to 6 0)
+  store (Ptr.to 5 0) t4
+  let t5 : Int32 ← mul n (1000 : Int32)
+  let t6 : Ptr ← load Ptr (Ptr.to 5 0)
+  let t7 : Ptr ← forward t6 (toInt (0 : Int32)) 1
+  let t8 : Int8 ← load Int8 t7
+  let t9 : Int32 ← add t5 (cast Int32 t8)
+  return t9
+
 /-- `sample::statics`, forms/numbers.cc:86 -/
 def sample.statics : M Int32 := do
-  let t1 : Int32 ← load Int32 (Ptr.to 2 0) -- :86
+  let t1 : Int32 ← load Int32 (Ptr.to 7 0) -- :86
   let t2 : Int32 ← add t1 (1 : Int32)
   let t3 : Int32 := t2
-  store (Ptr.to 2 0) t3
-  let t4 : Int32 ← load Int32 (Ptr.to 2 0)
+  store (Ptr.to 7 0) t3
+  let t4 : Int32 ← load Int32 (Ptr.to 7 0)
   return t4
 
 /-- `sample::statics_twice`, forms/numbers.cc:87 -/
@@ -769,9 +815,9 @@ def sample.compound_left (p : Ptr) : M Int32 := do
   let t11 : Int32 ← add t10 i
   return t11
 
-/-- `sample::c_compound_left`, forms/numbers.cc:104 -/
+/-- `sample::c_compound_left`, forms/numbers.cc:108 -/
 def sample.c_compound_left : M Int32 := do
-  let p : Ptr ← alloc 12 -- :104
+  let p : Ptr ← alloc 12 -- :108
   store p (1 : Int32)
   store (p +ₚ 4) (2 : Int32)
   store (p +ₚ 8) (3 : Int32)
@@ -806,9 +852,9 @@ def sample.post_in_index (p : Ptr) : M Int32 := do
   let t18 : Int32 ← add t17 i
   return t18
 
-/-- `sample::c_post_in_index`, forms/numbers.cc:103 -/
+/-- `sample::c_post_in_index`, forms/numbers.cc:107 -/
 def sample.c_post_in_index : M Int32 := do
-  let p : Ptr ← alloc 12 -- :103
+  let p : Ptr ← alloc 12 -- :107
   store p (1 : Int32)
   store (p +ₚ 4) (2 : Int32)
   store (p +ₚ 8) (3 : Int32)
@@ -845,9 +891,9 @@ def sample.and_then (n : Ptr) : M Int32 := do
   let t9 : Int32 := t5
   return t9
 
-/-- `sample::c_and_then`, forms/numbers.cc:102 -/
+/-- `sample::c_and_then`, forms/numbers.cc:106 -/
 def sample.c_and_then : M Int32 := do
-  let n : Ptr ← alloc 4 -- :102
+  let n : Ptr ← alloc 4 -- :106
   store n (1 : Int32)
   let t1 : Int32 ← sample.and_then n
   return t1
@@ -859,9 +905,9 @@ def sample.comma (n : Ptr) : M Int32 := do
   let t2 : Int32 ← sample.bump n'
   return t2
 
-/-- `sample::c_comma`, forms/numbers.cc:101 -/
+/-- `sample::c_comma`, forms/numbers.cc:105 -/
 def sample.c_comma : M Int32 := do
-  let n : Ptr ← alloc 4 -- :101
+  let n : Ptr ← alloc 4 -- :105
   store n (1 : Int32)
   let t1 : Int32 ← sample.comma n
   return t1
@@ -876,9 +922,9 @@ def sample.args_order (n : Ptr) : M Int32 := do
   let t4 : Int32 ← add t2 t3
   return t4
 
-/-- `sample::c_args_order`, forms/numbers.cc:100 -/
+/-- `sample::c_args_order`, forms/numbers.cc:104 -/
 def sample.c_args_order : M Int32 := do
-  let n : Ptr ← alloc 4 -- :100
+  let n : Ptr ← alloc 4 -- :104
   store n (1 : Int32)
   let t1 : Int32 ← sample.args_order n
   return t1
@@ -900,9 +946,9 @@ def sample.assign_order (p : Ptr) : M Int32 := do
   let t9 : Int32 ← add t6 t8
   return t9
 
-/-- `sample::c_assign_order`, forms/numbers.cc:99 -/
+/-- `sample::c_assign_order`, forms/numbers.cc:103 -/
 def sample.c_assign_order : M Int32 := do
-  let p : Ptr ← alloc 16 -- :99
+  let p : Ptr ← alloc 16 -- :103
   store p (5 : Int32)
   store (p +ₚ 4) (6 : Int32)
   store (p +ₚ 8) (7 : Int32)
@@ -1091,9 +1137,9 @@ def sample.enum_from_memory (p : Ptr) : M Int32 := do
   let t1 : UInt8 ← load UInt8 s
   return (cast Int32 t1)
 
-/-- `sample::c_enum_from_memory`, forms/numbers.cc:98 -/
+/-- `sample::c_enum_from_memory`, forms/numbers.cc:102 -/
 def sample.c_enum_from_memory : M Int32 := do
-  let b : Ptr ← alloc 2 -- :98
+  let b : Ptr ← alloc 2 -- :102
   store b (cast UInt8 (200 : Int32))
   store (b +ₚ 1) (cast UInt8 (1 : Int32))
   let t1 : Int32 ← sample.enum_from_memory b
@@ -1212,6 +1258,9 @@ def calls : List (String × M String × String) := [
   ("empty_case 3", do return shown (← sample.empty_case (3 : Int32)), "0 0"),
   ("statics", do return shown (← sample.statics), "0 4"),
   ("statics_twice", do return shown (← sample.statics_twice), "0 5"),
+  ("pointer_to_constant", do return shown (← sample.pointer_to_constant), "0 97120"),
+  ("pointer_begins_null 1", do return shown (← sample.pointer_begins_null (1 : Int32)), "0 14"),
+  ("constant_pointer", do return shown (← sample.constant_pointer), "0 100"),
   ("text_sign", do return shown (← sample.text_sign), "0 -1"),
   ("text_escape", do return shown (← sample.text_escape), "0 5"),
   ("text_unsigned", do return shown (← sample.text_unsigned), "0 254"),

@@ -96,9 +96,9 @@ def unnamed.PrintTree.part_91 (outside : Outside) (through : Through) (branch_pr
   if (decide (depth' > (cast UInt64 (0 : Int32)))) then -- :95
     let t11 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 next_branch_prefix branch_prefix -- :96
     if is_last' then -- :97
-      let t12 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 next_branch_prefix (Ptr.to 21238 0) -- :98
+      let t12 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 next_branch_prefix (Ptr.to 21236 0) -- :98
     else
-      let t13 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 next_branch_prefix (Ptr.to 21239 0) -- :100
+      let t13 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 next_branch_prefix (Ptr.to 21237 0) -- :100
   let range2 : Ptr := (node'2 +ₚ at_RadixTree_Node_children) -- :104
   let begin2 : Ptr ← alloc size_of_std_wrap_iter_88
   std.vector_OtherPrimeInfo_allocator.begin_351 begin2 range2
@@ -128,12 +128,12 @@ def unnamed.PrintTree (outside : Outside) (through : Through) (node' : Ptr) (dep
     if (decide (depth' > (cast UInt64 (0 : Int32)))) then -- :77
       let t4 : Ptr ← std.basic_string_char_char_traits_allocator.operatorIs_2682 indent branch_prefix -- :78
       if is_last' then -- :79
-        let t5 : Ptr ← k.kBoxDrawingsLightUpAndRight -- :80
+        let t5 : Ptr ← load Ptr (Ptr.to 21232 0) -- :80
         let t6 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 indent t5
       else
-        let t7 : Ptr ← k.kBoxDrawingsLightVerticalAndRight -- :82
+        let t7 : Ptr ← load Ptr (Ptr.to 21233 0) -- :82
         let t8 : Ptr ← std.basic_string_char_char_traits_allocator.operatorPlusIs_1377 indent t7
-    node.per_process.Debug_19 outside through node.DebugCategory.PERMISSION_MODEL (Ptr.to 21237 0) indent (node'2 +ₚ at_RadixTree_Node_prefix) -- :86
+    node.per_process.Debug_19 outside through node.DebugCategory.PERMISSION_MODEL (Ptr.to 21235 0) indent (node'2 +ₚ at_RadixTree_Node_prefix) -- :86
     std.basic_string_char_char_traits_allocator.end_basic_string indent
   let t9 : Bool ← std.vector_double_allocator.empty (node'2 +ₚ at_RadixTree_Node_children) -- :90
   if (!t9) then
@@ -237,7 +237,7 @@ def unnamed.is_tree_granted (outside : Outside) (through : Through) (env : Ptr) 
   std.basic_string_char_char_traits_allocator.operator_basic_string_view t4 resolved_param
   let t5 : Bool ← FSPermission.RadixTree.Lookup_278 through granted_tree' t4 true
   store is_granted t5
-  node.Debug_134 outside through env' node.DebugCategory.PERMISSION_MODEL (Ptr.to 21240 0) is_granted param -- :54
+  node.Debug_134 outside through env' node.DebugCategory.PERMISSION_MODEL (Ptr.to 21238 0) is_granted param -- :54
   let t6 : Bool ← load Bool is_granted -- :60
   let t7 : Bool := t6
   std.basic_string_char_char_traits_allocator.end_basic_string resolved_param

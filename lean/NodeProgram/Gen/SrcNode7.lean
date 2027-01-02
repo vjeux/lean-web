@@ -52,7 +52,7 @@ variable [Surroundings]
 /-- `node::InitializeOncePerProcessInternal`, src/node.cc:1174 :1344 -/
 def node.InitializeOncePerProcessInternal.from_1344 (outside : Outside) (through : Through) (result : Ptr) (flags'2 : UInt32) : M Unit := do
   if (!(isTrue (flags'2 &&& node.ProcessInitializationFlags.kNoInitializeNodeV8Platform))) then -- :1344
-    let t101 : Int32 ← uv_thread_setname outside (Ptr.to 10528 0) -- :1345
+    let t101 : Int32 ← uv_thread_setname outside (Ptr.to 10527 0) -- :1345
     let t102 : Ptr ← (pure (Ptr.to 16381 0)) -- :1346
     let t103 : Ptr ← std.shared_ptr_EnvironmentOptions.operatorMinusMore t102
     let t104 : Int64 ← load Int64 (t103 +ₚ at_node_PerProcessOptions_v8_thread_pool_size)
@@ -118,20 +118,20 @@ def node.InitializeOncePerProcessInternal.from_1316 (outside : Outside) (through
   node.crypto.InstallFipsIndicatorCallback outside through -- :1322
   let t95 : Bool ← ncrypto.CSPRNG outside Ptr.null (cast UInt64 (0 : Int32)) -- :1325
   if (!t95) then
-    let t96 : Bool ← load Bool (Ptr.to 10526 0)
+    let t96 : Bool ← load Bool (Ptr.to 10525 0)
     if !t96 then
-      store ((Ptr.to 10523 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10524 0)
-      store ((Ptr.to 10523 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10525 0)
-      store ((Ptr.to 10523 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10520 0)
-      store (Ptr.to 10526 0) true
-    node.Assert outside through (Ptr.to 10523 0)
+      store ((Ptr.to 10522 0) +ₚ at_node_AssertionInfo_file_line) (Ptr.to 10523 0)
+      store ((Ptr.to 10522 0) +ₚ at_node_AssertionInfo_message) (Ptr.to 10524 0)
+      store ((Ptr.to 10522 0) +ₚ at_node_AssertionInfo_function) (Ptr.to 10520 0)
+      store (Ptr.to 10525 0) true
+    node.Assert outside through (Ptr.to 10522 0)
     stop (.check "line 1325")
   let t97 : Ptr ← alloc size_of_node_InitializeOncePerProcessInternal -- :1327
   let t98 : Ptr ← node.InitializeOncePerProcessInternal.operator_bool_CallStarCallunsigned_char_Star__unsigned_long t97
   outside.v8.v8_V8_SetEntropySource t98
   let extra_ca_certs : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator -- :1337
   std.basic_string_char_char_traits_allocator.basic_string_1006 extra_ca_certs
-  let t99 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 10527 0) extra_ca_certs Ptr.null -- :1338
+  let t99 : Bool ← node.credentials.SafeGetenv_2 outside through (Ptr.to 10526 0) extra_ca_certs Ptr.null -- :1338
   if t99 then
     let t100 : Ptr ← alloc size_of_std_basic_string_view_char_char_traits -- :1339
     std.basic_string_char_char_traits_allocator.operator_basic_string_view t100 extra_ca_certs
@@ -179,7 +179,7 @@ def node.InitializeOncePerProcessInternal.part_1240 (outside : Outside) (through
     node.Assert outside through (Ptr.to 10517 0)
     stop (.check "line 1292")
   let t72 : Int32 ← outside.openssl.OPENSSL_INIT_set_config_filename settings conf_file -- :1293
-  let t73 : Ptr ← node.conf_section_name -- :1294
+  let t73 : Ptr ← load Ptr (Ptr.to 10491 0) -- :1294
   let t74 : Int32 ← outside.openssl.OPENSSL_INIT_set_config_appname settings t73
   outside.openssl.OPENSSL_INIT_set_config_file_flags settings (cast UInt64 (16 : Int32)) -- :1295
   let t75 : Int32 ← outside.openssl.OPENSSL_init_crypto (cast UInt64 (64 : Int64)) settings -- :1298
@@ -198,7 +198,7 @@ def node.InitializeOncePerProcessInternal.part_1240 (outside : Outside) (through
     let t84 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     let t85 : Ptr ← alloc size_of_std_basic_string_char_char_traits_allocator
     node.InitializeOncePerProcessInternal.operatorCall_2 outside t85 GetOpenSSLErrorString
-    std.operatorPlus_4 t84 (Ptr.to 10522 0) t85
+    std.operatorPlus_4 t84 (Ptr.to 10521 0) t85
     let t86 : Ptr ← std.vector_string_allocator.emplace_back_24 (t83 +ₚ at_node_InitializationResultImpl_errors) t84
     std.basic_string_char_char_traits_allocator.end_basic_string t84
     std.basic_string_char_char_traits_allocator.end_basic_string t85

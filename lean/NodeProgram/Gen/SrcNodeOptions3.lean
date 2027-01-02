@@ -1099,7 +1099,7 @@ def options_parser.IterateCLIOptionsScope.IterateCLIOptionsScope_2001 (through :
 
 /-- `node::options_parser::GetCLIOptionsValues`, src/node_options.cc:2021 :2055 -/
 def node.options_parser.GetCLIOptionsValues.part_2055 (outside : Outside) (through : Through) (isolate : Ptr) (s : Ptr) (undefined_value : Ptr) (item : Ptr) (value : Ptr) (field : Ptr) (opts : Ptr) : M Unit := do
-  let t15 : Bool ← std_char_char_traits_allocator.operatorIsIs (item +ₚ at_std_pair_string_OptionInfo_first) (Ptr.to 10577 0) -- :2055
+  let t15 : Bool ← std_char_char_traits_allocator.operatorIsIs (item +ₚ at_std_pair_string_OptionInfo_first) (Ptr.to 10576 0) -- :2055
   if t15 then
     let t16 : Ptr ← alloc size_of_v8_Local_Value -- :2056
     let t17 : Ptr ← alloc size_of_v8_Local_Boolean

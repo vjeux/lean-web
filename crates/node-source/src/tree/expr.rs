@@ -483,7 +483,7 @@ impl Body<'_, '_> {
         let v = self.node(d);
         if !matches!(v.kind.as_str(), "VarDecl" | "VarTemplateSpecializationDecl")
             || self.variables.contains_key(&v.at)
-            || !(v.is("constexpr") || v.whole_type().starts_with("const "))
+            || !(v.is("constexpr") || super::json::is_constant(v.whole_type()))
         {
             return Ok(None);
         }
@@ -545,7 +545,7 @@ impl Body<'_, '_> {
                 let d = self.l.p.definition(d);
                 let init =
                     self.node(d).inner.iter().copied().find(|c| self.node(*c).say("valueCategory").is_some());
-                return v.whole_type().starts_with("const ")
+                return super::json::is_constant(v.whole_type())
                     && self.ty(d).is_ok_and(|t| matches!(t, Ty::Whole(_)))
                     && init.is_some_and(|e| self.is_constant(e, depth + 1));
             }
