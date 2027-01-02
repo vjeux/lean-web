@@ -148,7 +148,7 @@ def labelsOf (ids : Bool) : (fuel : Nat) → (acc : List (Option Name)) → List
       labelsOf ids k acc rest
 
 /-- All of these nodes. -/
-def labels (ids : Bool) (nodes : List Node) : Except Fault (List (Option Name)) := do pure (← labelsOf ids (2 * Node.countAll nodes + 2) [] nodes).reverse
+def labels (ids : Bool) (nodes : List Node) : Except Fault (List (Option Name)) := do pure (← labelsOf ids (sizes nodes) [] nodes).reverse
 
 /-- Nothing here can have a name, but the labels in an expression that is no function's. -/
 def nothing (nodes : List Node) : Except Fault Unit := do let _ ← labels false nodes

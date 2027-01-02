@@ -4,17 +4,12 @@
 # The text format: the parser reads of a text what its grammar derives, and refuses the rest (`Wasm.Text.parse_spec`).
 Wasm.Text.*: a theorem: spec 016 FR2
 Wasm.Test.Corrections.*: a theorem: spec 016 FR2
-Wasm.Spec.Idctxt_ok: a theorem: spec 016 FR2
 Wasm.Spec.importsd: a theorem: spec 016 FR2
 Wasm.Spec.ordered: a theorem: spec 016 FR2
 Wasm.Spec.tagsd: a theorem: spec 016 FR2
 Wasm.Spec.typesd: a theorem: spec 016 FR2
 Wasm.Spec.Tannot: a theorem: spec 016 FR2
 Wasm.Spec.Tannotitem: a theorem: spec 016 FR2
-Wasm.Spec.Tblockinstr_: a theorem: spec 016 FR2
-Wasm.Spec.Tblockinstr_.*: a theorem: spec 016 FR2
-Wasm.Spec.Tblocktype_: a theorem: spec 016 FR2
-Wasm.Spec.Tblocktype_.*: a theorem: spec 016 FR2
 Wasm.Spec.Tcomment: a theorem: spec 016 FR2
 Wasm.Spec.Tdata_: a theorem: spec 016 FR2
 Wasm.Spec.Tdatamem_: a theorem: spec 016 FR2
@@ -38,17 +33,12 @@ Wasm.Spec.Texporttable_: a theorem: spec 016 FR2
 Wasm.Spec.Texporttabledots_: a theorem: spec 016 FR2
 Wasm.Spec.Texporttag_: a theorem: spec 016 FR2
 Wasm.Spec.Texporttagdots_: a theorem: spec 016 FR2
-Wasm.Spec.Texpr_: a theorem: spec 016 FR2
 Wasm.Spec.Texterntype_: a theorem: spec 016 FR2
-Wasm.Spec.Tfoldedinstr_: a theorem: spec 016 FR2
 Wasm.Spec.Tfunc_: a theorem: spec 016 FR2
 Wasm.Spec.Tglobal_: a theorem: spec 016 FR2
 Wasm.Spec.Timport_: a theorem: spec 016 FR2
 Wasm.Spec.Timport_.*: a theorem: spec 016 FR2
 Wasm.Spec.Timports_.*: a theorem: spec 016 FR2
-Wasm.Spec.Tinstr_: a theorem: spec 016 FR2
-Wasm.Spec.Tinstrs_: a theorem: spec 016 FR2
-Wasm.Spec.Tlabel_: a theorem: spec 016 FR2
 Wasm.Spec.Tlinechar: a theorem: spec 016 FR2
 Wasm.Spec.Tlinecomment: a theorem: spec 016 FR2
 Wasm.Spec.Tlocal_: a theorem: spec 016 FR2

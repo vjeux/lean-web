@@ -205,18 +205,34 @@ def plain (I : Around) (word : String) (source : List Char) (nodes : List Node) 
   | some row => byRow I nodes row
   | none => byHand I word source nodes
 
-/-- The context in a block: its label comes first. A name that is there already means this block from now on. -/
-def Around.inBlock (I : Around) (name : Option Name) : Around :=
-  { I with labels := name :: if name.isSome then I.labels.map fun l => if l = name then none else l else I.labels }
+/-- `Tlabel_`: the context in a block. Its label comes first, and a name that is there already means this block from now on. Where the name stands has to be an index. -/
+def label (I : Around) (nodes : List Node) : P (Option Name × Around × List Node) :=
+  match id? nodes with
+  | (none, rest) => pure (none, { I with labels := none :: I.labels }, rest)
+  | (some x, rest) => match I.labels.findIdx? (· == some x) with
+    | none => pure (some x, { I with labels := some x :: I.labels }, rest)
+    | some i => if i < 2 ^ 32 then pure (some x, { I with labels := some x :: I.labels.set i none }, rest) else fail (.indexRange 32) ((nodes.head?.map Node.source).getD [])
+
+/-- Whether a word begins a clause of a `try_table`. -/
+def isCatchWord (word : String) : Bool := word == "catch" || word == "catch_ref" || word == "catch_all" || word == "catch_all_ref"
+
+/-- `Tcatch_`, behind its word. -/
+def catchOf (I : Around) (word : String) (inside : List Node) : P Catch :=
+  if word = "catch" ∨ word = "catch_ref" then do
+    let (x, more) ← I.index .tagidx inside
+    let (l, more) ← I.index .labelidx more
+    done more
+    pure (if word = "catch" then .CATCH x l else .CATCH_REF x l)
+  else do
+    let (l, more) ← I.index .labelidx inside
+    done more
+    pure (if word = "catch_all" then .CATCH_ALL l else .CATCH_ALL_REF l)
 
 /-- `Tcatch_`, as many as there are. -/
 def catches (I : Around) : (fuel : Nat) → (acc : List Catch) → List Node → P (List Catch × List Node)
   | 0, acc, nodes => pure (acc.reverse, nodes)
   | n + 1, acc, nodes => match nodes with
-    | .list _ (.atom ⟨"catch", .word, _⟩ :: inside) :: rest => do let (x, more) ← I.index .tagidx inside; let (l, more) ← I.index .labelidx more; done more; catches I n (.CATCH x l :: acc) rest
-    | .list _ (.atom ⟨"catch_ref", .word, _⟩ :: inside) :: rest => do let (x, more) ← I.index .tagidx inside; let (l, more) ← I.index .labelidx more; done more; catches I n (.CATCH_REF x l :: acc) rest
-    | .list _ (.atom ⟨"catch_all", .word, _⟩ :: inside) :: rest => do let (l, more) ← I.index .labelidx inside; done more; catches I n (.CATCH_ALL l :: acc) rest
-    | .list _ (.atom ⟨"catch_all_ref", .word, _⟩ :: inside) :: rest => do let (l, more) ← I.index .labelidx inside; done more; catches I n (.CATCH_ALL_REF l :: acc) rest
+    | .list _ (.atom t :: inside) :: rest => if isCatchWord t.text then do let c ← catchOf I t.text inside; catches I n (c :: acc) rest else pure (acc.reverse, nodes)
     | nodes => pure (acc.reverse, nodes)
 
 /-- Whether a token is a keyword, a number or a reserved word. -/
@@ -310,8 +326,9 @@ def instrs (fuel : Nat) (I : Around) (open_ : List Open) (acc : List Instr) (nod
   | n + 1, .atom t :: rest =>
     if t.isWord = false then unexpected nodes
     else if isBlockWord t.text then do
-      let (form, more) ← head I t.text (id? rest).2
-      instrs n (I.inBlock (id? rest).1) (⟨I, (id? rest).1, acc, form⟩ :: open_) [] more
+      let (name, inner, more) ← label I rest
+      let (form, more) ← head I t.text more
+      instrs n inner (⟨I, name, acc, form⟩ :: open_) [] more
     else match t.text, open_ with
       | "end", b :: open_ => do
         let rest ← sameLabel b.name rest
@@ -335,7 +352,7 @@ def instrs (fuel : Nat) (I : Around) (open_ : List Open) (acc : List Instr) (nod
           instrs n b.around open_ (f l :: b.before) rest
         | none => unexpected nodes
       | _, _ => do let (i, rest) ← plain I t.text t.source rest; instrs n I open_ (i :: acc) rest
-termination_by fuel
+termination_by structural fuel
 
 /-- `Tfoldedinstr_`: what is in the brackets comes before the instruction. -/
 def folded (fuel : Nat) (I : Around) (source : List Char) (nodes : List Node) : P (List Instr) := do
@@ -343,29 +360,32 @@ def folded (fuel : Nat) (I : Around) (source : List Char) (nodes : List Node) : 
   | n + 1, .atom t :: rest =>
     if t.isWord = false then unexpected nodes
     else if t.text = "if" then do
-      let (bt, behind) ← blocktype I.scope (id? rest).2
+      let (_, inner, behind) ← label I rest
+      let (bt, behind) ← blocktype I.scope behind
       let (conditions, behind) ← foldedUpToThen n I [] behind
       match group? "then" behind with
       | none => unexpected behind
       | some (inside, rest') => do
-        let first ← instrs n (I.inBlock (id? rest).1) [] [] inside
+        let first ← instrs n inner [] [] inside
         match group? "else" rest' with
         | none => do done rest'; pure (conditions ++ [.IF_ELSE bt first []])
         | some (inside, rest') => do
-          let second ← instrs n (I.inBlock (id? rest).1) [] [] inside
+          let second ← instrs n inner [] [] inside
           done rest'; pure (conditions ++ [.IF_ELSE bt first second])
     else if t.text = "try" then do
-      let (bt, behind) ← blocktype I.scope (id? rest).2
+      let (_, inner, behind) ← label I rest
+      let (bt, behind) ← blocktype I.scope behind
       match group? "do" behind with
       | none => unexpected behind
       | some (inside, rest') => do
-        let body ← instrs n (I.inBlock (id? rest).1) [] [] inside
+        let body ← instrs n inner [] [] inside
         match group? "delegate" rest' with
         | some (inside, rest') => do let (l, more) ← I.index .labelidx inside; done more; done rest'; pure [.TRY_DELEGATE bt body l]
-        | none => do let cs ← foldedClauses n I (I.inBlock (id? rest).1) [] rest'; pure [.TRY bt body cs]
+        | none => do let cs ← foldedClauses n I inner [] rest'; pure [.TRY bt body cs]
     else if isBlockWord t.text then do
-      let (form, behind) ← head I t.text (id? rest).2
-      let body ← instrs n (I.inBlock (id? rest).1) [] [] behind
+      let (_, inner, behind) ← label I rest
+      let (form, behind) ← head I t.text behind
+      let body ← instrs n inner [] [] behind
       pure [form.close body]
     else do
       let (i, operands) ← plain I t.text t.source rest
@@ -373,7 +393,7 @@ def folded (fuel : Nat) (I : Around) (source : List Char) (nodes : List Node) : 
       pure (before ++ [i])
   | _, .list inner _ :: _ => fail (.unexpectedToken "(") inner
   | _, _ => fail (.unexpectedToken ")") source
-termination_by fuel
+termination_by structural fuel
 
 /-- The clauses of a folded `try`: `inner` has its label. -/
 def foldedClauses (fuel : Nat) (I inner : Around) (acc : List Clause) (nodes : List Node) : P (List Clause) := do
@@ -388,35 +408,36 @@ def foldedClauses (fuel : Nat) (I inner : Around) (acc : List Clause) (nodes : L
     | none => match group? "catch_all" nodes with
       | some (inside, rest) => do let is ← instrs n inner [] [] inside; done rest; pure (.CATCH_ALL is :: acc).reverse
       | none => unexpected nodes
-termination_by fuel
+termination_by structural fuel
 
 /-- The folded instructions in front of `(then …)`. -/
 def foldedUpToThen (fuel : Nat) (I : Around) (acc : List Instr) (nodes : List Node) : P (List Instr × List Node) := do
   match fuel, nodes with
+  | 0, .list _ _ :: _ => if (group? "then" nodes).isSome then pure (acc, nodes) else unexpected nodes
   | n + 1, .list source inside :: rest =>
     if (group? "then" nodes).isSome then pure (acc, nodes)
     else do let more ← folded n I source inside; foldedUpToThen n I (acc ++ more) rest
   | _, nodes => pure (acc, nodes)
-termination_by fuel
+termination_by structural fuel
 end
 
 mutual
-/-- How many nodes there are, those in brackets with them: no reader takes more steps. -/
-def Node.count : Node → Nat
+/-- How many words and brackets there are: no reader takes more steps. -/
+def Node.size : Node → Nat
   | .atom _ => 1
-  | .list _ nodes => 1 + Node.countAll nodes
-def Node.countAll : List Node → Nat
-  | [] => 1
-  | n :: ns => Node.count n + Node.countAll ns
+  | .list _ nodes => 1 + sizes nodes
+def sizes : List Node → Nat
+  | [] => 0
+  | n :: ns => n.size + sizes ns
 end
 
 /-- `Texpr_` -/
-def expr (I : Around) (nodes : List Node) : P Expr := instrs (2 * Node.countAll nodes + 2) I [] [] nodes
+def expr (I : Around) (nodes : List Node) : P Expr := instrs (sizes nodes) I [] [] nodes
 
 /-- One folded instruction. -/
 def oneFolded (I : Around) (nodes : List Node) : P (Expr × List Node) :=
   match nodes with
-  | .list source inside :: rest => do let is ← folded (2 * Node.countAll inside + 2) I source inside; pure (is, rest)
+  | .list source inside :: rest => do let is ← folded (sizes inside) I source inside; pure (is, rest)
   | nodes => unexpected nodes
 
 end Wasm.Text
