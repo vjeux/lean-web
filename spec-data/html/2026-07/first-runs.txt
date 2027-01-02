@@ -191,3 +191,191 @@ b8b552126347505d: 0 of 13 passed
   disabled-elements/prose-6/1 skip: unsupported: HTMLSelectElement.remove
   disabled-elements/prose-6/2 skip: unsupported: HTMLSelectElement.remove
   the-button-element/prose-41/1 skip: unsupported: HTMLSelectElement.remove
+
+6b18930516af736b: 0 of 186 passed
+  date-state-(type=date)/prose-4/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  date-state-(type=date)/prose-4/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  date-state-(type=date)/prose-5/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  date-state-(type=date)/prose-5/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  date-state-(type=date)/prose-6/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  date-state-(type=date)/prose-6/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  date-state-(type=date)/prose-7/1 skip: unsupported: set HTMLInputElement.valueAsNumber
+  date-state-(type=date)/prose-7/2 skip: unsupported: set HTMLInputElement.valueAsNumber
+  date-state-(type=date)/prose-8/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  date-state-(type=date)/prose-8/2 skip: unsupported: get HTMLInputElement.valueAsDate
+  date-state-(type=date)/prose-9/1 skip: unsupported: set HTMLInputElement.valueAsDate
+  date-state-(type=date)/prose-9/2 skip: unsupported: set HTMLInputElement.valueAsDate
+  month-state-(type=month)/prose-4/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  month-state-(type=month)/prose-4/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  month-state-(type=month)/prose-6/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  month-state-(type=month)/prose-6/2 skip: unsupported: get HTMLInputElement.valueAsNumber
+  month-state-(type=month)/prose-7/1 skip: unsupported: set HTMLInputElement.valueAsNumber
+  month-state-(type=month)/prose-7/2 skip: unsupported: set HTMLInputElement.valueAsNumber
+  month-state-(type=month)/prose-8/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  month-state-(type=month)/prose-8/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  month-state-(type=month)/prose-9/1 skip: unsupported: set HTMLInputElement.valueAsDate
+  month-state-(type=month)/prose-9/2 skip: unsupported: set HTMLInputElement.valueAsDate
+  week-state-(type=week)/prose-4/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  week-state-(type=week)/prose-4/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  week-state-(type=week)/prose-6/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  week-state-(type=week)/prose-6/2 skip: unsupported: get HTMLInputElement.valueAsNumber
+  week-state-(type=week)/prose-7/1 skip: unsupported: set HTMLInputElement.valueAsNumber
+  week-state-(type=week)/prose-7/2 skip: unsupported: set HTMLInputElement.valueAsNumber
+  week-state-(type=week)/prose-8/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  week-state-(type=week)/prose-8/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  time-state-(type=time)/prose-4/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  time-state-(type=time)/prose-4/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  time-state-(type=time)/prose-6/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  time-state-(type=time)/prose-6/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  time-state-(type=time)/prose-7/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  time-state-(type=time)/prose-7/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  time-state-(type=time)/prose-8/1 skip: unsupported: set HTMLInputElement.valueAsNumber
+  time-state-(type=time)/prose-8/2 skip: unsupported: set HTMLInputElement.valueAsNumber
+  time-state-(type=time)/prose-9/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  time-state-(type=time)/prose-9/2 skip: unsupported: get HTMLInputElement.valueAsDate
+  time-state-(type=time)/prose-10/1 skip: unsupported: set HTMLInputElement.valueAsDate
+  time-state-(type=time)/prose-10/2 skip: unsupported: set HTMLInputElement.valueAsDate
+  local-date-and-time-state-(type=datetime-local)/prose-4/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  local-date-and-time-state-(type=datetime-local)/prose-4/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  local-date-and-time-state-(type=datetime-local)/prose-4/3 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  local-date-and-time-state-(type=datetime-local)/prose-6/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  local-date-and-time-state-(type=datetime-local)/prose-6/2 skip: unsupported: get HTMLInputElement.valueAsNumber
+  local-date-and-time-state-(type=datetime-local)/prose-7/1 skip: unsupported: set HTMLInputElement.valueAsNumber
+  local-date-and-time-state-(type=datetime-local)/prose-7/2 skip: unsupported: set HTMLInputElement.valueAsNumber
+  number-state-(type=number)/prose-4/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  number-state-(type=number)/prose-4/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  number-state-(type=number)/prose-5/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  number-state-(type=number)/prose-5/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  number-state-(type=number)/prose-6/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  number-state-(type=number)/prose-6/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  number-state-(type=number)/prose-7/1 skip: unsupported: set HTMLInputElement.valueAsNumber
+  number-state-(type=number)/prose-7/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  range-state-(type=range)/prose-4/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  range-state-(type=range)/prose-4/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  concept-input-value-default-range/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  concept-input-value-default-range/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  range-state-(type=range)/requirement-3/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  range-state-(type=range)/requirement-3/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  range-state-(type=range)/requirement-4/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  range-state-(type=range)/requirement-4/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  range-state-(type=range)/requirement-5/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  range-state-(type=range)/requirement-5/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  color-state-(type=color)/prose-6/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  color-state-(type=color)/prose-6/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  serialize-a-color-well-control-color/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  serialize-a-color-well-control-color/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  concept-input-step/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  concept-input-step/2 skip: unsupported: get HTMLInputElement.validity
+  concept-input-min-zero/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  concept-input-min-zero/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  the-step-attribute/prose-1/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  the-step-attribute/prose-1/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  compiled-pattern-regular-expression/1 skip: unsupported: get HTMLInputElement.validity
+  compiled-pattern-regular-expression/2 skip: unsupported: get HTMLInputElement.validity
+  the-pattern-attribute/prose-1/1 skip: unsupported: get HTMLInputElement.validity
+  the-pattern-attribute/prose-1/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  the-pattern-attribute/prose-2/1 skip: unsupported: get HTMLInputElement.validity
+  the-pattern-attribute/prose-2/2 skip: unsupported: get HTMLInputElement.validity
+  concept-input-list/1 skip: unsupported: get HTMLInputElement.list
+  concept-input-list/2 skip: unsupported: get HTMLInputElement.list
+  common-input-element-apis/prose-9/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  common-input-element-apis/prose-9/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  common-input-element-apis/prose-10/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  common-input-element-apis/prose-10/2 skip: unsupported: set HTMLInputElement.valueAsDate
+  common-input-element-apis/prose-11/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  common-input-element-apis/prose-11/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  common-input-element-apis/prose-12/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  common-input-element-apis/prose-12/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  dom-input-stepup/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  dom-input-stepup/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  dom-input-stepdown/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  dom-input-stepdown/2 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  dom-input-stepdown/3 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  dom-htmlformcontrolscollection-nameditem/1 skip: unsupported: get HTMLFormElement.elements
+  dom-htmlformcontrolscollection-nameditem/2 skip: unsupported: get HTMLFormElement.elements
+  dom-radionodelist-value/1 skip: unsupported: get HTMLFormElement.elements
+  dom-radionodelist-value/2 skip: unsupported: get HTMLFormElement.elements
+  the-htmlformcontrolscollection-interface:dom-radionodelist-value-3/1 skip: unsupported: get HTMLFormElement.elements
+  the-htmlformcontrolscollection-interface:dom-radionodelist-value-3/2 skip: unsupported: get HTMLFormElement.elements
+  the-htmloptionscollection-interface:dom-htmloptionscollection-length-3/1 skip: unsupported: get HTMLSelectElement.options
+  the-htmloptionscollection-interface:dom-htmloptionscollection-length-3/2 skip: unsupported: set HTMLSelectElement.length
+  dom-htmloptionscollection-setter/1 skip: unsupported: legacy factory function Option
+  dom-htmloptionscollection-setter/2 skip: unsupported: set the value of a new indexed property of HTMLSelectElement
+  dom-htmloptionscollection-add/1 skip: unsupported: legacy factory function Option
+  dom-htmloptionscollection-add/2 skip: unsupported: legacy factory function Option
+  htmloptionscollection-remove-an-option/1 skip: unsupported: get HTMLSelectElement.options
+  htmloptionscollection-remove-an-option/2 skip: unsupported: HTMLSelectElement.remove#2
+  dom-select-type/1 skip: unsupported: get HTMLSelectElement.type
+  dom-select-type/2 skip: unsupported: get HTMLSelectElement.type
+  dom-select-options/1 skip: unsupported: get HTMLSelectElement.options
+  dom-select-options/2 skip: unsupported: legacy factory function Option
+  dom-select-selectedoptions/1 skip: unsupported: get HTMLSelectElement.selectedOptions
+  dom-select-selectedoptions/2 skip: unsupported: get HTMLSelectElement.selectedOptions
+  set-the-selected-index/1 skip: unsupported: set HTMLSelectElement.selectedIndex
+  set-the-selected-index/2 skip: unsupported: set HTMLSelectElement.selectedIndex
+  the-select-element:dom-select-value-2/1 skip: unsupported: set HTMLSelectElement.value
+  the-select-element:dom-select-value-2/2 skip: unsupported: set HTMLSelectElement.value
+  ask-for-a-reset/1 skip: unsupported: get HTMLSelectElement.options
+  ask-for-a-reset/2 skip: unsupported: get HTMLSelectElement.options
+  the-select-element/requirement-5/1 skip: unsupported: get HTMLSelectElement.options
+  the-select-element/requirement-5/2 skip: unsupported: get HTMLSelectElement.options
+  collect-option-text/1 skip: unsupported: get HTMLOptionElement.text
+  collect-option-text/2 skip: unsupported: get HTMLOptionElement.text
+  dom-option/1 skip: unsupported: legacy factory function Option
+  dom-option/2 skip: unsupported: legacy factory function Option
+  dom-option-form/1 skip: unsupported: get HTMLOptionElement.form
+  dom-option-form/2 skip: unsupported: get HTMLOptionElement.form
+  dom-datalist-options/1 skip: unsupported: get HTMLDataListElement.options
+  dom-datalist-options/2 skip: unsupported: get HTMLDataListElement.options
+  dom-form-elements/1 skip: unsupported: get HTMLFormElement.length
+  dom-form-elements/2 skip: unsupported: get HTMLFormElement.length
+  dom-fieldset-elements/1 skip: unsupported: get HTMLFieldSetElement.elements
+  dom-fieldset-elements/2 skip: unsupported: get HTMLFieldSetElement.elements
+  dom-legend-form/1 skip: unsupported: get HTMLLegendElement.form
+  dom-legend-form/2 skip: unsupported: get HTMLLegendElement.form
+  dom-cva-validity/1 skip: unsupported: get HTMLInputElement.validity
+  dom-cva-validity/2 skip: unsupported: get HTMLButtonElement.validity
+  the-constraint-validation-api/requirement-1/1 skip: unsupported: the steps of SanitizeAValueWithASyntax at 2
+  the-constraint-validation-api/requirement-1/2 skip: unsupported: get HTMLInputElement.validity
+  dom-cva-setcustomvalidity/1 skip: unsupported: HTMLInputElement.setCustomValidity
+  dom-cva-setcustomvalidity/2 skip: unsupported: HTMLInputElement.setCustomValidity
+  check-validity-steps/1 skip: unsupported: HTMLInputElement.checkValidity
+  check-validity-steps/2 skip: unsupported: HTMLInputElement.checkValidity
+  report-validity-steps/1 skip: unsupported: HTMLInputElement.reportValidity
+  report-validity-steps/2 skip: unsupported: HTMLInputElement.reportValidity
+  report-validity-steps/3 skip: unsupported: HTMLInputElement.reportValidity
+  dom-cva-validationmessage/1 skip: unsupported: get HTMLInputElement.validationMessage
+  dom-cva-validationmessage/2 skip: unsupported: HTMLInputElement.setCustomValidity
+  statically-validate-the-constraints/1 skip: unsupported: HTMLFormElement.checkValidity
+  statically-validate-the-constraints/2 skip: unsupported: HTMLFormElement.checkValidity
+  interactively-validate-the-constraints/1 skip: unsupported: HTMLFormElement.reportValidity
+  interactively-validate-the-constraints/2 skip: unsupported: HTMLFormElement.reportValidity
+  interactively-validate-the-constraints/3 skip: unsupported: HTMLFormElement.reportValidity
+  dom-form-reset/1 skip: unsupported: HTMLFormElement.reset
+  dom-form-reset/2 skip: unsupported: HTMLFormElement.reset
+  concept-form-reset/1 skip: unsupported: set HTMLOutputElement.value
+  concept-form-reset/2 skip: unsupported: HTMLFormElement.reset
+  the-output-element:dom-output-value-2/1 skip: unsupported: set HTMLOutputElement.value
+  the-output-element:dom-output-value-2/2 skip: unsupported: set HTMLOutputElement.defaultValue
+  dom-progress-position/1 skip: unsupported: get HTMLProgressElement.value
+  dom-progress-position/2 skip: unsupported: get HTMLProgressElement.value
+  concept-meter-actual/1 skip: unsupported: get HTMLMeterElement.value
+  concept-meter-actual/2 skip: unsupported: get HTMLMeterElement.value
+  dom-button-type/1 skip: unsupported: get HTMLButtonElement.type
+  dom-button-type/2 skip: unsupported: get HTMLButtonElement.type
+  dom-table-createcaption/1 skip: unsupported: HTMLTableElement.createCaption
+  dom-table-createcaption/2 skip: unsupported: set HTMLTableElement.caption
+  dom-table-createthead/1 skip: unsupported: HTMLTableElement.createTHead
+  dom-table-createthead/2 skip: unsupported: set HTMLTableElement.tHead
+  dom-table-createtbody/1 skip: unsupported: HTMLTableElement.createTBody
+  dom-table-createtbody/2 skip: unsupported: HTMLTableElement.createTBody
+  dom-table-rows/1 skip: unsupported: get HTMLTableElement.rows
+  dom-table-rows/2 skip: unsupported: get HTMLTableElement.rows
+  dom-table-insertrow/1 skip: unsupported: HTMLTableElement.insertRow
+  dom-table-insertrow/2 skip: unsupported: HTMLTableElement.insertRow
+  dom-table-deleterow/1 skip: unsupported: HTMLTableElement.deleteRow
+  dom-table-deleterow/2 skip: unsupported: HTMLTableElement.deleteRow
+  dom-tbody-insertrow/1 skip: unsupported: HTMLTableSectionElement.insertRow
+  dom-tbody-insertrow/2 skip: unsupported: HTMLTableSectionElement.insertRow
+  dom-tr-insertcell/1 skip: unsupported: HTMLTableRowElement.insertCell
+  dom-tr-insertcell/2 skip: unsupported: HTMLTableRowElement.insertCell
