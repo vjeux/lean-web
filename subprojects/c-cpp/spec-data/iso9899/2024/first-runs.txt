@@ -146,3 +146,10 @@ beb85845c70c4523: 23 of 30 passed
   7.6.4.p2/20/4 fail: line 1 is "refused: 6.4.1p2" in place of "exits 1"
   7.6.4.p2/20/7 fail: line 1 is "refused: 6.4.1p2" in place of "exits 1"
   7.6.4.p2/20/8 fail: line 1 is "refused: 6.4.1p2" in place of "exits 0"
+
+2b44244af5d6c11b: 7 of 11 passed
+  7.23.6.2.p8/32/3 7.23.6.2.p8/32/4 7.23.6.2.p8/32/5 7.31.2.2.p8/32/2 7.31.2.2.p8/45/1 7.31.2.2.p8/45/3 7.31.2.2.p8/45/4
+  7.23.6.2.p8/32/1 fail: line 1 is "exits 7" in place of "exits 2"
+  7.23.6.2.p8/32/2 fail: line 1 is "exits 7" in place of "exits 2"
+  7.31.2.2.p8/32/1 fail: line 1 is "exits 7" in place of "exits 2"
+  7.31.2.2.p8/45/2 fail: line 1 is "exits 0" in place of "exits 1"
