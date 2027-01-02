@@ -14,7 +14,3 @@
 
 run 17.0.0
 run 18.0.0
-
-skip: unsupported: clusters
-  17.0.0/ (16 runs)
-  18.0.0/ (18 runs)

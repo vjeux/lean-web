@@ -13,6 +13,3 @@
 # run says the same.
 
 run uax29
-
-skip: unsupported: clusters
-  uax29/ (18 runs)

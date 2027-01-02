@@ -1528,7 +1528,7 @@ mod tests {
         let repo = Repo::find().unwrap();
         let inputs =
             |names: &[&str]| inputs_of(&repo, &names.iter().map(|name| name.to_string()).collect::<Vec<_>>());
-        assert_eq!(inputs(&["Unicode"]).unwrap(), set(&["cldr", "unicode"]));
+        assert_eq!(inputs(&["Unicode"]).unwrap(), set(&["cldr", "uax29", "unicode"]));
         // A generator can read many texts, and its own `reads` has them all.
         let all = reads(&Tree::load(&repo).unwrap()).unwrap();
         let own: BTreeSet<String> = ["asn1-gen", "cipher-tables", "curve-gen"]
@@ -1663,6 +1663,7 @@ mod tests {
                 "tc39-source-phase-imports",
                 "tc39-temporal",
                 "tzdb",
+                "uax29",
                 "unicode",
                 "unicode-identifiers",
                 "uts35",

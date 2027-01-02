@@ -66,6 +66,8 @@ structure Database where
   implicitWeights : List (Nat × Nat × Nat)
   /-- The characters whose Bidi_Mirroring_Glyph is only a "BEST FIT". -/
   bestFits : List Nat
+  /-- Whether rule GB9c (UAX #29 §3.1.1) asks for a consonant in front of the linker, as it does up to version 17.0.0. -/
+  conjunctsBeginWithAConsonant : Bool
 
 /-- The numbers below this one are classes of code points. -/
 def classes : Nat := 8192

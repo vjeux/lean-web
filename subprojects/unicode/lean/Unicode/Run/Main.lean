@@ -7,6 +7,7 @@ import Unicode.Gen.Roots
 import Unicode.Idna.Derivation
 import Unicode.Idna.Idna2008
 import Unicode.Run.Kinds
+import Unicode.Segmentation.Clusters
 import Unicode.Text
 
 /-!
@@ -41,6 +42,7 @@ says what is asked. Values are written as the files of the Character Database wr
 * `ages`: `{"groups": [[name, runs], …], "ages": [[name, runs], …]}`: which code points are in each group of categories, and which were assigned in each version;
 * `emojiCodes`, with `"texts"` and the `"codes"` of regions and of parts of countries: `{"texts": [{"isValidFlag", "isValidTagged", "style"}, …]}`;
 * `emojiForms`, with `"texts"`: `{"texts": [{"form", "status"}, …]}`: whether each text is an emoji, by the grammar of UTS #51 §1.4, and how it is qualified, by the names of `emoji-test.txt`;
+* `clusters`, with `"texts"` of code points in hexadecimal digits: `{"texts": [[0, 2, …], …]}`: where the extended grapheme clusters of each text begin and where it ends, counted in characters (UAX #29 §3.1.1);
 * `offsets`, with `"pairs"`, each `[x, p, y, q]`: whether x and y are canonically equivalent at those places;
 * `domainNames`, with `"domains"`, `"to"` that is `ascii` or `text`, and `"transitional"`: `{"results": [{"domain", "errors"}, …]}`, each domain with all other flags of UTS #46 as
   `IdnaTestV2.txt` has them, and what is wrong with it by the names of that file.
@@ -240,6 +242,9 @@ def ofDomainNames (db : Database) (isAscii isTransitional : Bool) (domains : Lis
     .obj [("domain", .arr (r.domain.map fun (c : Nat) => .num c)), ("errors", .arr (errors.map fun e => .str e.name))]
   .obj [("results", .arr (domains.map result))]
 
+/-- A number of hexadecimal digits. -/
+def hexadecimal? (digits : String) : Option Nat := if digits.isEmpty then none else digits.toList.foldlM (fun n c => (Protocol.Json.hexValue? c).map (16 * n + ·)) 0
+
 /-- The answer to a request. -/
 def respond (request : Json) : Except String (IO Json) := do
   let version ← request.get "version" Json.str?
@@ -293,6 +298,11 @@ def respond (request : Json) : Except String (IO Json) := do
     return pure (.obj [
       ("groups", .arr (groups.map fun (value, names) => .arr [.str (names.headD ""), of fun c => value.members.contains (db.generalCategory c)])),
       ("ages", .arr ((Named.all (α := Age)).map fun (value, names) => .arr [.str (names.headD ""), of (db.wasAssignedIn value)]))])
+  | "clusters" =>
+    -- The code points are in hexadecimal digits, as in `GraphemeBreakTest.txt`.
+    let codes (text : Json) : Option (List Nat) := do (← text.arr?).mapM fun code => code.str?.bind hexadecimal?
+    let some texts := (← request.get "texts" Json.arr?).mapM codes | .error "`texts` has lists of numbers in hexadecimal digits"
+    return pure (.obj [("texts", .arr (texts.map fun text => .arr ((Segmentation.boundaries db text).map fun (n : Nat) => .num n)))])
   | "emojiForms" => return pure (.obj [("texts", .arr ((← strings "texts").map (ofEmoji db)))])
   | "emojiCodes" => let codes ← strings "codes"; return pure (.obj [("texts", .arr ((← strings "texts").map (ofEmojiCodes db codes)))])
   | "offsets" =>

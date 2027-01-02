@@ -2,6 +2,7 @@
 //! `unicode-tables gen [--check]`: the Unicode Character Database as Lean tables, every version that `external.toml` keeps
 //! (spec 061 FR1, FR7; spec 003 FR8).
 
+mod clusters;
 mod data;
 mod derive;
 mod files;
@@ -41,11 +42,18 @@ fn run(arguments: &[String]) -> Result<bool> {
         _ => bail!("the command is `unicode-tables gen [--check]`"),
     };
     let known = Versions::load(Path::new("."))?;
+    // The annexes have the number of the standard's version.
+    let annex = |version: &str| {
+        let path = known.fetched("uax29", version)?.join("spec.html");
+        std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))
+    };
     let mut versions = Vec::new();
     for (version, directory) in known.every("unicode")? {
         let files = files::Files::read(version, &directory)?;
         let read = || -> Result<data::Data> {
-            let data = data::read(&files)?;
+            let mut data = data::read(&files)?;
+            data.conjuncts_begin_with_a_consonant =
+                clusters::conjuncts_begin_with_a_consonant(&annex(version)?)?;
             // What is derived has to be what the others make of it. That takes longer than all the rest.
             if is_check {
                 derive::check(&data)?;

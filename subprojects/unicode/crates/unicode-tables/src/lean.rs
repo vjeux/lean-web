@@ -568,6 +568,10 @@ impl Making<'_> {
         self.field("implicitWeights", "List (Nat × Nat × Nat)", about, implicit);
         let about = "The characters whose Bidi_Mirroring_Glyph is only a \"BEST FIT\".";
         self.field("bestFits", "List Nat", about, best);
+        let about = "Whether rule GB9c (UAX #29 §3.1.1) asks for a consonant in front of the linker, as it does up to version 17.0.0.";
+        let given =
+            self.versions.iter().map(|data| data.conjuncts_begin_with_a_consonant.to_string()).collect();
+        self.field("conjunctsBeginWithAConsonant", "Bool", about, given);
     }
 
     /// The modules that are about all of it: the sequences, the values, the database and its versions.

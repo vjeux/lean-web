@@ -1,9 +1,6 @@
 //! `unicode/clusters`: where a grapheme cluster begins by UAX #29 §3.1.1, against `GraphemeBreakTest.txt` of each version (spec 061 FR4, FR17). `unicode-examples`: what the sentences of the annexes ask for, `spec-data/<text>/<version>/examples.txt`
 //! (spec 006 FR17).
 
-
-
-
 use anyhow::{Context as _, Result, bail, ensure};
 use conformance::{Case, Inputs, Suite, Verdict, examples, excerpt};
 use serde_json::{Value, json};
@@ -42,7 +39,8 @@ impl Suite for Clusters {
         let mut cases = Vec::new();
         for (version, directory) in inputs.versions("unicode-tests")? {
             let path = directory.join("GraphemeBreakTest.txt");
-            let text = std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+            let text =
+                std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
             let lines = text.lines().map(|line| line.split('#').next().unwrap_or_default().trim());
             let all: Vec<_> = lines.filter(|line| !line.is_empty()).map(line).collect::<Result<_>>()?;
             ensure!(!all.is_empty(), "{} has no line", path.display());
@@ -72,7 +70,8 @@ fn judge(case: &Case, answer: &Value) -> Verdict {
     if right == ours {
         return Verdict::pass();
     }
-    let wrong = right.iter().zip(&ours).position(|(right, own)| right != own).unwrap_or(ours.len().min(right.len()));
+    let wrong =
+        right.iter().zip(&ours).position(|(right, own)| right != own).unwrap_or(ours.len().min(right.len()));
     let at = |of: &[Value]| of.get(wrong).cloned().unwrap_or_default();
     Verdict::fail(excerpt(&format!(
         "{} begins clusters at {}, and not at {}",

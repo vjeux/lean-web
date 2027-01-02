@@ -1155,7 +1155,7 @@ license = "Unicode's Terms of Use: copies are for one's own use and not to be pu
 
 [uax29]
 title = "UAX #29, Unicode Text Segmentation"
-used-by = ["coverage"]
+used-by = ["gen", "coverage"]
 latest = { page = "https://www.unicode.org/reports/tr29/", pattern = "Version</td>\n\t\t\t\t<td valign=\"top\">Unicode {version}</td>" }
 
 [uax29.versions."17.0.0"]

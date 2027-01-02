@@ -106,6 +106,8 @@ pub struct Data {
     /// The strings that are recommended emoji, and the variation sequences, each with its number.
     pub emoji: BTreeMap<Vec<u32>, u32>,
     pub variants: BTreeMap<Vec<u32>, u32>,
+    /// Whether a conjunct of an Indic script begins with a consonant by rule GB9c of the version's UAX #29.
+    pub conjuncts_begin_with_a_consonant: bool,
 }
 
 /// The value of every code point of one property while it is read, 0 where there is none yet.
@@ -508,6 +510,7 @@ pub fn read(files: &Files) -> Result<Data> {
         keys: sequences::keys(files)?,
         emoji: sequences::emoji(files)?,
         variants: sequences::variants(files)?,
+        conjuncts_begin_with_a_consonant: false,
     };
     data.is_whole()?;
     data.is_what_characters_say(&characters(files)?)?;
@@ -824,6 +827,7 @@ impl Data {
             keys: Keys { elements: BTreeMap::new(), implicit: Vec::new() },
             emoji: BTreeMap::new(),
             variants: BTreeMap::new(),
+            conjuncts_begin_with_a_consonant: false,
         };
         let hex = |digits: &str| u32::from_str_radix(digits, 16).unwrap();
         let ranges = |words: &[&str]| -> Vec<Range> {
