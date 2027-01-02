@@ -306,20 +306,25 @@ void Forms() {
   Read("something-behind-it", whole + 2);
   der[0] = 0x31;
   Read("another-tag", whole);
-  // A length that isn't said, with an end of its own, and one that is said with more octets than it needs.
-  Make(own);
+  // A length that isn't said, with an end of its own, and one that is said with more octets than it needs. Both are for a certificate of more than 255 octets, whose own length takes three.
+  Fields longer;
+  longer.identifiers = "810200aa820204b0";
+  Make(longer);
+  N(der[1] == 0x82);
+  End();
+  const int all = at;
   der[1] = 0x80;
-  for (int i = 2; i < whole - 2; i++) der[i] = der[i + 2];
-  der[whole - 2] = 0;
-  der[whole - 1] = 0;
-  Read("no-length", whole);
-  Make(own);
-  for (int i = whole - 1; i >= 4; i--) der[i + 1] = der[i];
+  for (int i = 2; i < all - 2; i++) der[i] = der[i + 2];
+  der[all - 2] = 0;
+  der[all - 1] = 0;
+  Read("no-length", all);
+  Make(longer);
+  for (int i = all - 1; i >= 4; i--) der[i + 1] = der[i];
   der[1] = 0x83;
   der[4] = der[3];
   der[3] = der[2];
   der[2] = 0;
-  Read("a-long-length", whole + 1);
+  Read("a-long-length", all + 1);
 }
 
 // X509_up_ref(3), X509_dup(3), X509_cmp(3) and X509_digest(3).

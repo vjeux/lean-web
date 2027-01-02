@@ -75,5 +75,5 @@
 77 | cut 1 0
 78 | something-behind-it 1 0
 79 | another-tag 0
-80 | no-length 1 0
-81 | a-long-length 1 1
+81 | no-length 1 0
+82 | a-long-length 1 1
