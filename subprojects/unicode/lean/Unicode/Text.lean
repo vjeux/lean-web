@@ -21,7 +21,7 @@ namespace Unicode
 /-- A character where a code point is asked for. -/
 scoped instance : Coe Char Nat := ⟨Char.toNat⟩
 
-/-- The code points of a string. -/
+/-- The code points of a string. [Unicode Standard: 3.4/prose-34] -/
 def String.codePoints (s : String) : List Nat := s.toList.map Char.toNat
 
 /-- The string with some code points. A number that is no character, as a surrogate, is U+0000 there. -/

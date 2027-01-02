@@ -23,12 +23,12 @@ def isIdentifierAfter (isContinue isMedial : Nat → Bool) : (isOpen : Bool) →
     | false, false, true => isIdentifierAfter isContinue isMedial true text
     | false, _, _ => false
 
-/-- UAX #31 §2/prose-3 and §2/prose-4, UAX31-D1: a character of `Start`, any number of `Continue`, and any number of groups of one of `Medial` and some of `Continue`. -/
+/-- UAX #31 §2/prose-3 and §2/prose-4, UAX31-D1: a character of `Start`, any number of `Continue`, and any number of groups of one of `Medial` and some of `Continue`. [UAX #31: 2/prose-3/1, 2, prose-11/1, 2] -/
 def isIdentifierWith (isStart isContinue isMedial : Nat → Bool) : List Nat → Bool
   | [] => false
   | c :: text => isStart c && isIdentifierAfter isContinue isMedial false text
 
-/-- UAX #31 §2/prose-10 and §2/requirement-4, UAX31-R1-1: a default identifier: XID_Start and XID_Continue, and nothing for the middle. -/
+/-- UAX #31 §2/prose-10 and §2/requirement-4, UAX31-R1-1: a default identifier: XID_Start and XID_Continue, and nothing for the middle. [UAX #31: 2/requirement-4/1, 2, prose-10/1, 2] -/
 def isIdentifier (text : List Nat) : Bool := isIdentifierWith db.isXidStart db.isXidContinue (fun _ => false) text
 
 /-! ## White space (§4.1) -/
@@ -40,7 +40,7 @@ inductive PatternSpace where
   | horizontal
 deriving Repr, DecidableEq
 
-/-- UAX #31 §4.1/prose-2 to §4.1/prose-9, §4.1/requirement-6 to §4.1/requirement-8, UAX31-R3a-1: seven characters end a line, those that are ignorable are format controls, and all others are horizontal space. -/
+/-- UAX #31 §4.1/prose-2 to §4.1/prose-9, §4.1/requirement-6 to §4.1/requirement-8, UAX31-R3a-1: seven characters end a line, those that are ignorable are format controls, and all others are horizontal space. [UAX #31: 4.1/requirement-5/1, 2, prose-2/1, 2, prose-3, prose-4, prose-5, prose-6, prose-7, prose-8, requirement-7, prose-11/1, 2] -/
 def patternSpace? (c : Nat) : Option PatternSpace :=
   if !db.isPatternWhiteSpace c then none
   else if [0xA, 0xB, 0xC, 0xD, 0x85, 0x2028, 0x2029].contains c then some .endOfLine
@@ -293,13 +293,13 @@ theorem isIdentifier_of_decomposition (h : db ∈ editions) {text : List Nat} (h
 
 /-! ## Every form of an identifier is one (§5.1.3) -/
 
-/-- spec 061 FR12: UAX #31 §5.1.3/prose-1 and §5.1.3/table-1: each of the four normalization forms of an identifier is an identifier. -/
+/-- spec 061 FR12: UAX #31 §5.1.3/prose-1 and §5.1.3/table-1: each of the four normalization forms of an identifier is an identifier. [UAX #31: 5.1.3/prose-1/1, 2] -/
 theorem isIdentifier_normalize (h : db ∈ editions) (form : Form) {text : List Nat} (ht : db.isIdentifier text = true) : db.isIdentifier (db.normalize form text) = true := by
   refine isIdentifier_of_decomposition h ?_
   rw [(editions_are_normalizing h).decomposition_normalize false form, Bool.false_or]
   exact isIdentifier_decomposition h _ ht
 
-/-- spec 061 FR12: UAX #31 §5.1.3/prose-6, §5.1.3/table-3, the first row, and §5.1.3/prose-11: a text whose NFC or NFD is an identifier is one, and the other way round. -/
+/-- spec 061 FR12: UAX #31 §5.1.3/prose-6, §5.1.3/table-3, the first row, and §5.1.3/prose-11: a text whose NFC or NFD is an identifier is one, and the other way round. [UAX #31: 2.1/requirement-1/2; 5.1.3/prose-11/1, 2; explains: 2.1/requirement-1/3] -/
 theorem isIdentifier_normalize_iff (h : db ∈ editions) {form : Form} (hf : form.isCompatible = false) (text : List Nat) : db.isIdentifier (db.normalize form text) = db.isIdentifier text := by
   rw [Bool.eq_iff_iff]
   refine ⟨fun hn => ?_, isIdentifier_normalize h form⟩
@@ -385,19 +385,19 @@ theorem all_convertAfter (h : db ∈ editions) {to : LetterCase} (ht : to ≠ .t
     rw [List.all_cons, Bool.and_eq_true] at hx
     rw [convertAfter, List.all_append, (keeps_mapped h ht before c text).1 hx.1, ih _ hx.2]; rfl
 
-/-- spec 061 FR12: UAX #31 §5.1.3/prose-3 and §5.1.3/table-2: the lower case of an identifier is one. -/
+/-- spec 061 FR12: UAX #31 §5.1.3/prose-3 and §5.1.3/table-2: the lower case of an identifier is one. [UAX #31: 5.1.3/prose-3/1, 2] -/
 theorem isIdentifier_toLowercase (h : db ∈ editions) {text : List Nat} (ht : db.isIdentifier text = true) : db.isIdentifier (db.toLowercase text) = true := by
   cases text with
   | nil => cases ht
   | cons c text => exact isIdentifier_of_keeps (keeps_mapped h (by decide) [] c text) (all_convertAfter h (by decide) [c] text) ht
 
-/-- spec 061 FR12: UAX #31 §5.1.3/prose-3 and §5.1.3/table-2: and so is its upper case. -/
+/-- spec 061 FR12: UAX #31 §5.1.3/prose-3 and §5.1.3/table-2: and so is its upper case. [UAX #31: 5.1.3/prose-3/1, 2] -/
 theorem isIdentifier_toUppercase (h : db ∈ editions) {text : List Nat} (ht : db.isIdentifier text = true) : db.isIdentifier (db.toUppercase text) = true := by
   cases text with
   | nil => cases ht
   | cons c text => exact isIdentifier_of_keeps (keeps_mapped h (by decide) [] c text) (all_convertAfter h (by decide) [c] text) ht
 
-/-- spec 061 FR12: UAX #31 §5.1.3/prose-3 and §5.1.3/table-2: and its folding. -/
+/-- spec 061 FR12: UAX #31 §5.1.3/prose-3 and §5.1.3/table-2: and its folding. [UAX #31: 5.1.3/prose-3/1, 2] -/
 theorem isIdentifier_toCasefold (h : db ∈ editions) {text : List Nat} (ht : db.isIdentifier text = true) : db.isIdentifier (db.toCasefold text) = true := by
   have hk := cases_keep_identifiers db h
   simp only [casesKeepIdentifiers, Bool.and_eq_true] at hk

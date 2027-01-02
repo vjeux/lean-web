@@ -20,7 +20,7 @@ def both (nfd nfc : List Nat) : List (List Nat) := [nfd, nfc, nfd, nfc]
 
 /-! ## The examples of the texts -/
 
-/-- spec 061 FR2: UAX #15, table 6, the examples from a to k. -/
+/-- spec 061 FR2: UAX #15, table 6, the examples from a to k. [UAX #15: heading-26/1/item-3/2; 1.2/prose-12; heading-18/table-1; heading-22/prose-1/1, 2, table-1; Unicode Standard: 3.11.7/prose-2, prose-4] -/
 theorem basic_examples :
     -- A D with a dot above, as one character and as two.
     forms [0x1E0A] = both [0x44, 0x307] [0x1E0A] ∧ forms [0x44, 0x307] = both [0x44, 0x307] [0x1E0A] ∧
@@ -37,7 +37,7 @@ theorem basic_examples :
     forms [0x212B] = both [0x41, 0x30A] [0xC5] ∧ forms [0xC5] = both [0x41, 0x30A] [0xC5] := by
   decide +kernel
 
-/-- spec 061 FR2: UAX #15, tables 7 and 8, from l to u: what the canonical forms keep and the compatibility forms don't. -/
+/-- spec 061 FR2: UAX #15, tables 7 and 8, from l to u: what the canonical forms keep and the compatibility forms don't. [UAX #15: heading-23/prose-1/2, 3, table-1, table-2; explains: heading-23/prose-1/1; Unicode Standard: 3.11.7/prose-3, prose-5] -/
 theorem compatibility_examples :
     -- Äffin, with the letters and with the ligature ffi.
     forms [0xC4, 0x66, 0x66, 0x69, 0x6E] = both [0x41, 0x308, 0x66, 0x66, 0x69, 0x6E] [0xC4, 0x66, 0x66, 0x69, 0x6E] ∧
@@ -63,7 +63,7 @@ theorem hangul_examples :
   decide +kernel
 
 /-- spec 061 FR2: UAX #15, table 2: texts that are in a form and are not when one follows the other, and what `concatenate` makes
-of them. -/
+of them. [UAX #15: 1.4/requirement-1/1 to 3, table-1; explains: 1.4/requirement-1/4] -/
 theorem concatenation_examples :
     ([(Form.nfd, [0x61, 0x302], [0x323], [0x61, 0x323, 0x302]), (.nfc, [0x61], [0x302], [0xE2]),
         (.nfc, [0x1100], [0x1161, 0x11A8], [0xAC01])].all fun (form, a, b, right) =>
@@ -74,7 +74,7 @@ theorem concatenation_examples :
   decide +kernel
 
 /-- spec 061 FR2: UAX #15 §12.1: a character that a version does not have ends the process there with an error, and in the next
-one it does not. A private-use character is not unassigned. -/
+one it does not. A private-use character is not unassigned. [UAX #15: 4/requirement-6/2] -/
 theorem stabilized_examples :
     v17_0_0.stabilized? .nfc [0x44, 0x307, 0x18E00] = none ∧
     v18_0_0.stabilized? .nfc [0x44, 0x307, 0x18E00] = some [0x1E0A, 0x18E00] ∧
@@ -97,7 +97,7 @@ theorem stream_safe_examples :
   decide +kernel
 
 /-- spec 061 FR2: UAX #15 §9: the three answers of the quick check, and the order of marks, which gives `No` for characters that
-are `Yes`. -/
+are `Yes`. [UAX #15: 9/requirement-1/4] -/
 theorem quick_check_examples :
     [[0xC5], [0x41, 0x30A], [0x212B], [0x71, 0x323, 0x307], [0x71, 0x307, 0x323]].map (reference.quickCheck .nfc) =
       [.Yes, .Maybe, .No, .Maybe, .No] ∧

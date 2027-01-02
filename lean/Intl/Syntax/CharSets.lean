@@ -132,7 +132,7 @@ def ofGroup (db : Unicode.Database) (group : String) (c : Nat) : Bool :=
 def ofCategory (db : Unicode.Database) (value : String) : Option (Nat → Bool) :=
   (Unicode.Named.ofLooseName? Unicode.GeneralCategory value).map fun category => ofGroup db ((Unicode.Named.names category).headD "")
 
-/-- A number as the files of the database write one, `7`, `-0.5` or `1/2`. Those with one value are the same (UAX #44 §5.9.1, UAX44-LM1). -/
+/-- A number as the files of the database write one, `7`, `-0.5` or `1/2`. Those with one value are the same (UAX #44 §5.9.1, UAX44-LM1). [UAX #44: 5.9.1/prose-2/1, 2, prose-3, prose-4] -/
 def readRational (s : String) : Option Rat := do
   let (sign, s) : Int × String := if s.startsWith "-" then (-1, (s.drop 1).toString) else (1, s)
   match s.splitOn "/", s.splitOn "." with

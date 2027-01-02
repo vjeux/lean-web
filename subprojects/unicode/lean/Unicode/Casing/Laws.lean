@@ -154,12 +154,12 @@ theorem toCasefold_convertAfter (h : db ∈ editions) {to : LetterCase} {text : 
     rw [toCasefold, folding_false]
     exact folding_mapped h (hc c List.mem_cons_self) before rest
 
-/-- spec 061 FR8, FR20: upper case changes nothing that folding keeps, but for a U+0131 (§3.13.3 says it of every text). -/
+/-- spec 061 FR8, FR20: upper case changes nothing that folding keeps, but for a U+0131 (§3.13.3 says it of every text). [Unicode Standard: 3.13.3/prose-2] -/
 theorem toCasefold_toUppercase (h : db ∈ editions) {text : List Nat} (hi : dotlessI ∉ text) :
     db.toCasefold (db.toUppercase text) = db.toCasefold text :=
   toCasefold_convertAfter h (fun _ hc he => hi (he.2 ▸ hc)) []
 
-/-- spec 061 FR8, FR20: lower case changes nothing that folding keeps. -/
+/-- spec 061 FR8, FR20: lower case changes nothing that folding keeps. [Unicode Standard: 3.13.3/prose-2] -/
 theorem toCasefold_toLowercase (h : db ∈ editions) (text : List Nat) :
     db.toCasefold (db.toLowercase text) = db.toCasefold text :=
   toCasefold_convertAfter h (fun _ _ he => he.1 rfl) []
@@ -178,7 +178,7 @@ theorem toCasefold_titlecaseAfter (h : db ∈ editions) {text : List Nat} (hi : 
     · exact folding_mapped h (fun he => hc he.2) ..
     · simp
 
-/-- spec 061 FR8, FR20: and neither does title case, but for a U+0131, however the text is divided into words. -/
+/-- spec 061 FR8, FR20: and neither does title case, but for a U+0131, however the text is divided into words. [Unicode Standard: 3.13.3/prose-2] -/
 theorem toCasefold_titlecaseWords (h : db ∈ editions) {words : List (List Nat)} (hi : dotlessI ∉ words.flatten) :
     db.toCasefold (db.titlecaseWords words) = db.toCasefold words.flatten :=
   toCasefold_titlecaseAfter h hi ..

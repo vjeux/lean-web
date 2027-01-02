@@ -100,7 +100,7 @@ heading-13/prose-1 reader
   #0af23833860bfc63
 heading-13/prose-2 reader
   #5832d1b2ed7f827d
-heading-13/prose-3 Unicode.property?
+heading-13/prose-3 Unicode.BreaksTest.classes_of_lines
   #84b63f4e5aec2087
 5.1/requirement-1 reader
   #e940ac9edc8f7db9

@@ -91,6 +91,7 @@ set_option maxRecDepth 8000 in
 theorem sets_are_quick : ∀ db ∈ editions, db.setsAreQuick = true := of_editions (by decide +kernel) (by decide +kernel)
 
 set_option maxRecDepth 8000 in
+/-- spec 061 FR20: the second part of each composite has Maybe; where the composite has No its first part has it too, and where it has Yes the first part has Yes, the second part has no mapping, and it stays behind all that the first one is decomposed to. So a quick check misses nothing that is composed. [UAX #15: 9.2/requirement-2/2; explains: 9.2/requirement-2/1, 3, 4] -/
 theorem composites_are_quick : ∀ db ∈ editions, db.compositesAreQuick = true :=
   of_editions (by decide +kernel) (by decide +kernel)
 
@@ -376,12 +377,12 @@ theorem editions_are_quick {db : Database} (hdb : db ∈ editions) : db.IsQuick 
 
 /-! ## The answers, for the versions -/
 
-/-- spec 061 FR2, FR20: a text whose quick check gives `Yes` is in the form (UAX #15 §9). -/
+/-- spec 061 FR2, FR20: a text whose quick check gives `Yes` is in the form (UAX #15 §9). [UAX #15: 4/requirement-7/2; 9/requirement-1/3] -/
 theorem isNormalized_of_quickCheck_yes {db : Database} (h : db ∈ editions) {form : Form} {text : List Nat}
     (hy : db.quickCheck form text = .Yes) : db.isNormalized form text = true := by
   rw [isNormalized, beq_iff_eq]; exact (editions_are_quick h).normalize_of_quickCheck_yes hy
 
-/-- spec 061 FR2, FR20: after `No`, it is not. -/
+/-- spec 061 FR2, FR20: after `No`, it is not. [UAX #15: 4/requirement-7/2; 9/requirement-1/3] -/
 theorem isNormalized_of_quickCheck_no {db : Database} (h : db ∈ editions) {form : Form} {text : List Nat}
     (hn : db.quickCheck form text = .No) : db.isNormalized form text = false := by
   rw [isNormalized, beq_eq_false_iff_ne]; exact (editions_are_quick h).normalize_of_quickCheck_no hn

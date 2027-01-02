@@ -1,3 +1,4 @@
+import Unicode.Encoding.Forms
 import Unicode.Normalization.Occurrence
 
 /-!
@@ -9,20 +10,13 @@ below it. But the breathing is always composed with its letter again, whatever m
 
 namespace Unicode
 
-/-- The three encoding forms of chapter 3, D90 to D92. -/
-inductive EncodingForm where
-  | utf8
-  | utf16
-  | utf32
-deriving Repr, DecidableEq
-
-/-- How many code units a code point has (tables 3-5 and 3-6, and D90). -/
+/-- How many code units a code point has (tables 3-5 and 3-6, and D90): as many as `encodeValue` gives (`length_encodeValue`). -/
 def EncodingForm.units : EncodingForm → Nat → Nat
   | utf8, c => if c < 0x80 then 1 else if c < 0x800 then 2 else if c < 0x10000 then 3 else 4
   | utf16, c => if c < 0x10000 then 1 else 2
   | utf32, _ => 1
 
-/-- How many code units a text has. -/
+/-- How many code units a text has. [UAX #15, explains: 9/prose-8/3, 4] -/
 def EncodingForm.length (e : EncodingForm) : List Nat → Nat
   | [] => 0
   | c :: text => e.units c + e.length text
@@ -31,6 +25,11 @@ def EncodingForm.length (e : EncodingForm) : List Nat → Nat
 def EncodingForm.savings : EncodingForm → Nat
   | utf8 => 0
   | utf16 | utf32 => 1
+
+theorem EncodingForm.length_encodeValue (e : EncodingForm) (c : Nat) : (e.encodeValue c).length = e.units c := by
+  unfold encodeValue units
+  cases e <;> dsimp only <;> repeat' split
+  all_goals rfl
 
 theorem EncodingForm.length_append (e : EncodingForm) (a b : List Nat) : e.length (a ++ b) = e.length a + e.length b := by
   induction a with
@@ -356,7 +355,7 @@ theorem length_compose (h : db ∈ editions) (e : EncodingForm) (text : List Nat
       simp only [EncodingForm.length]
       omega
 
-/-- spec 061 FR20: UAX #15 §9/prose-8: NFC makes a text at most three times as long, in UTF-8, in UTF-16 and in UTF-32. -/
+/-- spec 061 FR20: UAX #15 §9/prose-8: NFC makes a text at most three times as long, in UTF-8, in UTF-16 and in UTF-32. [UAX #15: 9/prose-8/1, 2; explains: 9/prose-8/3, 4] -/
 theorem length_nfc_le (h : db ∈ editions) (e : EncodingForm) (text : List Nat) : e.length (db.normalize .nfc text) ≤ 3 * e.length text := by
   have all : e.length (text.flatMap (db.decompose false)) ≤ 3 * e.length text + e.savings * pairs (text.flatMap (db.decompose false)) := by
     induction text with

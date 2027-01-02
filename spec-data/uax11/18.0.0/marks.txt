@@ -26,9 +26,9 @@
   #4d61336476761950
 3/prose-1 reader
   #a8fb57198ff77a8a
-3/requirement-1 Unicode.WidthsTest.fullwidth_characters, Unicode.WidthsTest.halfwidth_characters, Unicode.Database.isWide
+3/requirement-1 Unicode.WidthsTest.fullwidth_characters, Unicode.WidthsTest.halfwidth_characters, Unicode.Database.isWide, Unicode.WidthsTest.resolved_widths
   #6a0410610712df13
-3/prose-2 Unicode.Database.isWide, Unicode.WidthsTest.resolved_widths
+3/prose-2 Unicode.WidthsTest.resolved_widths, Unicode.Database.isWide
   #f9b1a644e341ccd6
 4/requirement-1 out it says how standards are to be written
   #3d2ffbf39ffc25b3
@@ -52,7 +52,7 @@
   #bb9cb9d36879562c
 4/prose-9 reader
   #50a9032b7c60ed34
-4/prose-10 Unicode.WidthsTest.ambiguous_characters, Unicode.Database.isWide
+4/prose-10 Unicode.WidthsTest.ambiguous_characters, Unicode.Database.isWide, Unicode.WidthsTest.resolved_widths
   #8f63bd695b6e1e8c
 4/requirement-3 Unicode.WidthsTest.ambiguous_characters
   #f2bc727c125d7c1e
@@ -66,7 +66,7 @@
   #42745073611674c2
 4/requirement-5 Unicode.WidthsTest.widths_of_equivalents
   #2db1115107c8f42e
-4/requirement-6 Unicode.WidthsTest.widths_of_equivalents, Unicode.WidthsTest.resolved_widths
+4/requirement-6 Unicode.WidthsTest.resolved_widths, Unicode.WidthsTest.widths_of_equivalents
   #fa2dd5a5668d45a6
 4/prose-13 Unicode.Database.isWide, Unicode.WidthsTest.resolved_widths
   #befe394d8264e044
@@ -86,7 +86,7 @@
   #54baed43f1694717
 4.1/prose-6 reader
   #5d62399a952cd600
-4.2/prose-1 Unicode.Database.isWide, Unicode.Database.WidthContext, Unicode.WidthsTest.resolved_widths
+4.2/prose-1 Unicode.Database.isWide, Unicode.WidthsTest.resolved_widths, Unicode.Database.WidthContext
   #6e3b6460209fb983
 4.2/prose-2 reader
   #2adf61ec2e15847d
@@ -98,7 +98,7 @@
   #c3312cfbc1520b3f
 4.2/requirement-2 reader
   #1f35b07770353ad0
-4.3/requirement-1 Unicode.Database.widthOfVariation?, Unicode.Database.isWide, Unicode.WidthsTest.widths_of_variations
+4.3/requirement-1 Unicode.Database.widthOfVariation?, Unicode.WidthsTest.widths_of_variations, Unicode.Database.isWide
   #4fe1215ab6300e65
 5/prose-1 reader
   #b3783fd95abc84bc

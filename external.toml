@@ -843,7 +843,7 @@ license = "W3C Software and Document License for document/; Apache-2.0 for test/
 
 [unicode]
 title = "The Unicode Character Database, and the data of UTS #10 (collation), UTS #46 (domains) and UTS #51 (emoji)"
-used-by = ["gen", "conformance unicode/database", "conformance unicode/normalization", "conformance unicode/casing", "conformance unicode/collation", "conformance unicode/idna", "conformance pdf/collections"]
+used-by = ["gen", "conformance unicode/database", "conformance unicode/normalization", "conformance unicode/casing", "conformance unicode/collation", "conformance unicode/idna", "conformance unicode/emoji", "conformance unicode/emoji-codes", "conformance unicode/forms", "conformance pdf/collections"]
 latest = { page = "https://www.unicode.org/Public/UCD/latest/ReadMe.txt", pattern = "for version {version} of the" }
 
 # What the engines have today, and test262 with them: the version of the profiles (versions.toml).
@@ -1025,7 +1025,7 @@ license = "Unicode's Terms of Use: copies are for one's own use and not to be pu
 # The locale data that UTS #35 says how to read (spec 017 FR3).
 [cldr]
 title = "Unicode's Common Locale Data, as it is released"
-used-by = ["gen", "conformance cldr", "conformance intl-examples", "conformance locales", "conformance tailorings", "conformance unicode/collation"]
+used-by = ["gen", "conformance cldr", "conformance intl-examples", "conformance locales", "conformance tailorings", "conformance unicode/collation", "conformance unicode/emoji-codes"]
 latest = { tags = "https://github.com/unicode-org/cldr", pattern = "refs/tags/release-{version}\n" }
 
 # What Node 26.15.1 has, by ICU 78.3. Its `process.versions.cldr` says 48.0, which is the version of the format.

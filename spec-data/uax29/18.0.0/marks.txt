@@ -34,6 +34,8 @@
   #f44875f8dac85938
 1.1/prose-11 reader
   #cd93785edffbc107
+1.1/prose-12 Unicode.BreaksTest.words_by_table_3, Unicode.BreaksTest.sentences_by_table_4
+  #d6f3436175ab4ec4
 1.1/prose-14 head
   #f6966086b3038662
 1.1/prose-15 reader
@@ -100,12 +102,14 @@
   #b6880a7becbb55f1
 3/prose-17 reader
   #faa0f80a3b84f804
-3.1/prose-1 Unicode.property?
+3.1/prose-1 Unicode.BreaksTest.clusters_by_table_2
   #5de131555a21040c
 3.1/prose-2 reader
   #6273c4fa8d19c787
 3.1/prose-3 reader
   #8d57c475f10123f6
+3.1/table-1 issue uax29-slips; Unicode.BreaksTest.clusters_by_table_2, Unicode.BreaksTest.clusters_by_table_2_and_syllables
+  #e5f68e7d40a0e68e
 3.1.1/requirement-2 out it says how standards are to be written
   #9483836d1a98e727
 3.1.1/prose-1 reader
@@ -140,12 +144,14 @@
   #ebea2817b73a5578
 4/requirement-7 reader
   #075e5ff3bb07aa46
-4.1/prose-1 Unicode.property?
+4.1/prose-1 Unicode.BreaksTest.words_by_table_3
   #4c601c8ece14eefc
 4.1/prose-2 reader
   #6e3365b7cff91906
 4.1/prose-3 reader
   #cd23527eacc01045
+4.1/table-1 Unicode.BreaksTest.words_by_table_3, Unicode.BreaksTest.letters_by_table_3, Unicode.BreaksTest.numbers_and_spaces_by_table_3, Unicode.BreaksTest.middles_by_table_3
+  #4e0fae4c868f114d
 4.1.1/prose-2 reader
   #9672f47b702059f0
 4.2/prose-1 reader
@@ -200,12 +206,14 @@
   #cb32078c325361df
 5/prose-3 reader
   #2bdabafdac2af0c1
-5.1/prose-1 Unicode.property?
+5.1/prose-1 Unicode.BreaksTest.sentences_by_table_4
   #d56bae0a3e8a8e5f
 5.1/prose-2 reader
   #4f1955fa81439ca5
 5.1/prose-3 reader
   #8806cc17612c8235
+5.1/table-1 issue uax29-slips; Unicode.BreaksTest.sentences_by_table_4, Unicode.BreaksTest.continuations_by_table_4
+  #50d4883a617446c1
 5.1.1/prose-2 reader
   #a5940423cd3dd546
 5.1.1/prose-3 reader
@@ -272,20 +280,24 @@
   #97024f45e1cb1f3a
 8/prose-5 reader
   #de9f0fdc8538469c
-8.1/prose-1 Unicode.Database.isSyllableBlock
+8.1/prose-1 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions
   #663937a1bed2eb2c
-8.1/prose-2 Unicode.Database.isSyllableBlock
+8.1/prose-2 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.syllables_are_blocks
   #abe152f067eb731b
-8.1/requirement-1 Unicode.NormalizationTest.syllable_blocks_are_as_defined
+8.1/requirement-1 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.fillers, Unicode.NormalizationTest.syllable_blocks_are_as_defined
   #7c895b1e17a5a436
-8.1/requirement-2 Unicode.NormalizationTest.syllable_blocks_are_as_defined
+8.1/requirement-2 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.fillers
   #8144fed81ce63470
-8.1/prose-3 Unicode.Database.isSyllableBlock
+8.1/prose-3 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions
   #32d0f44ba1ba2893
-8.1/prose-4 Unicode.Database.isSyllableBlock
+8.1/prose-4 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions
   #dec89045adc2328f
-8.1/prose-5 Unicode.Database.isSyllableBlock
+8.1/prose-5 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions
   #aa76d6b9c8cbb488
+8.1/prose-6 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.blocks_by_their_expressions
+  #4192fb5531a86a24
+8.1/prose-7 Unicode.Database.isSyllableBlock, Unicode.BreaksTest.modern_blocks_have_a_syllable
+  #da8628ef1a4ba01e
 8.1/prose-8 out it says what others may consider
   #f68e7fe68ea259f4
 8.2/prose-2 reader

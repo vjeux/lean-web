@@ -13,7 +13,7 @@ namespace Unicode.Database
 
 variable (db : Database)
 
-/-- UAX #53 §3.2/1/item-3, of the marks of one row: the shaddas, which alone have class 33, go to its beginning. -/
+/-- UAX #53 §3.2/1/item-3, of the marks of one row: the shaddas, which alone have class 33, go to its beginning. [UAX #53: 5.2/requirement-1] -/
 def shaddasFirst (marks : List Nat) : List Nat :=
   marks.filter (fun c => db.canonicalCombiningClass c == 33) ++ marks.filter fun c => db.canonicalCombiningClass c != 33
 
@@ -35,7 +35,7 @@ def arabicOrderAfter (row : List Nat) : (text : List Nat) → List Nat
     | true => db.arabicOrderOfMarks row.reverse ++ c :: arabicOrderAfter [] text
     | false => arabicOrderAfter (c :: row) text
 
-/-- UAX #53 §3.2/1, AMTRA: NFD (§3.2/1/item-1), and then each row of marks as above. The annex gives it a combining character sequence with an Arabic mark; a text may be given to it whole, for where no such mark is, it is NFD (`arabicMarkOrder_of_others`). -/
+/-- UAX #53 §3.2/1, AMTRA: NFD (§3.2/1/item-1), and then each row of marks as above. The annex gives it a combining character sequence with an Arabic mark; a text may be given to it whole, for where no such mark is, it is NFD (`arabicMarkOrder_of_others`). [UAX #53: 3/prose-1; 3.2/prose-2] -/
 def arabicMarkOrder (text : List Nat) : List Nat := db.arabicOrderAfter [] (db.normalize .nfd text)
 
 variable {db}
@@ -160,7 +160,7 @@ theorem areEquivalent_arabicMarkOrder (h : db ∈ editions) (text : List Nat) : 
 theorem arabicMarkOrder_eq (h : db ∈ editions) {a b : List Nat} (he : db.areEquivalent false a b = true) : db.arabicMarkOrder a = db.arabicMarkOrder b := by
   rw [arabicMarkOrder, arabicMarkOrder, (areEquivalent_iff h .nfd a b).1 he]
 
-/-- What is no shadda and doesn't belong to its letter stays in canonical order. -/
+/-- What is no shadda and doesn't belong to its letter stays in canonical order. [UAX #53: 3.2/prose-2] -/
 theorem arabicMarkOrder_of_others {text : List Nat} (hs : ∀ c ∈ db.normalize .nfd text, db.canonicalCombiningClass c ≠ 33 ∧ db.isModifierCombiningMark c = false) :
     db.arabicMarkOrder text = db.normalize .nfd text := by
   have one (ccc : Nat) {marks : List Nat} (hm : ∀ c ∈ marks, db.isModifierCombiningMark c = false) : db.modifiersFirst ccc marks = marks := by
@@ -201,7 +201,7 @@ theorem arabicOrderAfter_starter {s : Nat} (hs : db.isStarter s = true) (before 
     | true => simp [ih]
     | false => exact ih (c :: row)
 
-/-- spec 061 FR9: UAX #53 §4.2/prose-1, the second sentence: a U+034F between two marks keeps them in their order: what is before it and what is behind it are put in order each by itself. -/
+/-- spec 061 FR9: UAX #53 §4.2/prose-1, the second sentence: a U+034F between two marks keeps them in their order: what is before it and what is behind it are put in order each by itself. [UAX #53: 4.2/prose-1/2; explains: 4.2/prose-1/1] -/
 theorem arabicMarkOrder_joiner (h : db ∈ editions) (a b : List Nat) : db.arabicMarkOrder (a ++ 0x34F :: b) = db.arabicMarkOrder a ++ 0x34F :: db.arabicMarkOrder b := by
   have hj : ∀ db ∈ editions, db.isStarter 0x34F = true ∧ db.mapping? false 0x34F = none := by simp only [editions, List.forall_mem_cons]; decide +kernel
   obtain ⟨hs, hm⟩ := hj db h

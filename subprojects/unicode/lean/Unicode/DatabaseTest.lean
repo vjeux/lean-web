@@ -105,7 +105,7 @@ theorem entries_of_the_other_files :
   decide +kernel
 
 /-- spec 061 FR1, FR12: the names of properties and values, exactly and by loose matching (UAX44-LM3), whose examples these
-are. -/
+are. [UAX #44: 5.9.3/prose-2/1, 2, prose-3, prose-4, prose-5] -/
 theorem names_are_matched_loosely :
     ["linebreak", "Line-break", "LB", "is line break"].all
       (fun name => (propertyByLooseName? name).map (·.names) = some ["lb", "Line_Break"]) = true ∧

@@ -17,14 +17,14 @@ class Named (α : Type) where
   all : List (α × List String)
 
 /-- What of a name counts in loose matching (UAX44-LM3): all of it but white space, `_`, `-` and a first `is`, in small letters.
-The name of a value that is only `IS` keeps it. -/
+The name of a value that is only `IS` keeps it. [UAX #44: 5.8/prose-3/2; 5.9.3/prose-2/1, 2, prose-6/1, 4; explains: 5.8/prose-3/3 to 5; 5.9.3/prose-6/2, 3, 5] -/
 def looseName (name : String) : List Char :=
   let own := (name.toList.filter fun c => !c.isWhitespace && c != '_' && c != '-').map Char.toLower
   match own with
   | 'i' :: 's' :: c :: rest => c :: rest
   | _ => own
 
-/-- The names of a value. -/
+/-- The names of a value. [UAX #24: 4.3/requirement-1/1; explains: 4.3/requirement-1/3, 4; UAX #44: 5.8/table-1; 5.9/requirement-1/1; Unicode Standard: 3.5.2/prose-3/1; 3.5.9/prose-10; explains: 3.5.2/prose-3/2] -/
 def Named.names {α : Type} [Named α] [DecidableEq α] (value : α) : List String :=
   match (Named.all (α := α)).find? (·.1 = value) with
   | some (_, names) => names
@@ -35,7 +35,7 @@ def Named.ofName? (α : Type) [Named α] (name : String) : Option α :=
   ((Named.all (α := α)).find? (·.2.contains name)).map (·.1)
 
 /-- The value with a name, by loose matching. No two values of a type have names that are the same then: `cargo xtask gen`
-looks. -/
+looks. [UAX #24: 2.5/requirement-2/3; 4.3/requirement-1/2; explains: 2.5/requirement-2/2, 4; UAX #44: 5.9/requirement-1/2; 5.9.3/prose-1/1, 2, requirement-1/1; Unicode Standard: 3.4/prose-26/1 to 3] -/
 def Named.ofLooseName? (α : Type) [Named α] (name : String) : Option α :=
   ((Named.all (α := α)).find? (·.2.any (looseName · = looseName name))).map (·.1)
 
@@ -51,7 +51,7 @@ inductive CaseContext where
   | afterI
 deriving Repr, DecidableEq
 
-/-- A case mapping that holds in a language, in a context, or in both, in the place of the usual one. -/
+/-- A case mapping that holds in a language, in a context, or in both, in the place of the usual one. [UAX #44: 5.6/prose-8/1; explains: 5.6/prose-8/3, 4; Unicode Standard: 3.13/prose-4/1; explains: 3.13/prose-4/2] -/
 structure SpecialCase where
   point : Nat
   lower : List Nat

@@ -7,6 +7,7 @@ import Unicode.Normalization.Equivalence
 import Unicode.Normalization.Kinds
 import Unicode.Normalization.Stability
 import Unicode.Rendering.ArabicMarks
+import Unicode.Rendering.Orientation
 import Unicode.Rendering.Scripts
 import Unicode.Rendering.Widths
 import Unicode.Syntax.Identifiers
@@ -45,7 +46,15 @@ def kindsOf (db : Database) (c : Nat) : String :=
     ('Y', db.isSyllable c), ('A', db.isVariationBase c), ('X', db.isGraphemeExtender c), ('D', db.isDecomposable c),
     ('C', db.isCanonicalDecomposable c), ('K', db.isCompatibilityDecomposable c), ('F', Database.isFixedPosition (db.canonicalCombiningClass c)),
     ('H', (Hangul.decomposition? c).isSome), ('U', db.isSingleton c), ('P', db.isExpanding c), ('R', db.isStarterDecomposition c),
-    ('Q', db.isNonStarterDecomposition c)]
+    ('Q', db.isNonStarterDecomposition c),
+    -- D10a, one of these seven.
+    ('g', db.codePointType c == .graphic), ('f', db.codePointType c == .format), ('c', db.codePointType c == .control), ('p', db.codePointType c == .privateUse), ('s', db.codePointType c == .surrogate),
+    ('n', db.codePointType c == .noncharacter), ('r', db.codePointType c == .reserved),
+    -- D139 to D143 of a text of this character: which case changes it. The file says the same by the five properties `Changes_When_…` (UAX #44 §5.3/table-1).
+    ('l', !db.isLowercaseText [c]), ('u', !db.isUppercaseText [c]), ('t', !db.isTitlecaseText (fun t => [t]) [c]), ('d', !db.isCasefoldedText [c]), ('m', db.isCasedText (fun t => [t]) [c]),
+    ('k', db.nfkcCasefold c != [c]),
+    -- UAX #44 §5.7.3/requirement-3: whether its decompositions are in canonical order before anything is exchanged.
+    ('o', [false, true].all fun isCompatible => let text := db.decompose isCompatible c; db.order text == text)]
   String.ofList (all.filterMap fun (letter, holds) => if holds then some letter else none)
 
 /-- `kinds`: for every code point its letters (`kindsOf`), and `derived`, whether each code point's core properties follow from the others (UAX #44, 5.5). -/
@@ -59,7 +68,7 @@ def ofList (text : List Nat) : Json := .arr (text.map fun (c : Nat) => .num c)
 
 /-- What a text is: its combining sequences by D56 and D56a, for each of its places the base it depends on (D61a), its misplaced variation selectors (D57h),
 the length of the syllable block at its beginning (D134), whether it is a grapheme base (D58) and a pair that is not blocked (3.11), how it is cased (D139 to
-D145), what the quick check says of each form (UAX #15 §9), its stream-safe text (§13) and whether it is stable (§11), the order of its marks for display (UAX #53), its runs of one script (UAX #24 §5), and whether each character is wide in an East Asian
+D145), what the quick check says of each form (UAX #15 §9), its stream-safe text (§13) and whether it is stable (§11), the order of its marks for display (UAX #53), its runs of one script (UAX #24 §5), its orientation in a vertical line as one cluster (UAX #50 §3.2.1), and whether each character is wide in an East Asian
 text, in another one, and where nothing is known (UAX #11 §5), whether it is a default identifier and what white space its characters are (UAX #31 §2, §4.1). Of a text of two code points, what kind of variation sequence it is (D57c to D57e). -/
 def ofText (db : Database) (text : List Nat) : Json :=
   let sequences (isExtended : Bool) := .arr ((db.combiningSequences text isExtended).map fun (s : CombiningSequence) => ofList [s.start, s.base, s.marks])
@@ -84,6 +93,8 @@ def ofText (db : Database) (text : List Nat) : Json :=
     ("space", .str (String.ofList (text.map fun c => match db.patternSpace? c with | some .endOfLine => 'E' | some .ignorable => 'I' | some .horizontal => 'H' | none => '-'))),
     ("display", ofList (db.arabicMarkOrder text)),
     ("scripts", .arr ((db.scriptRuns text).map fun (script, count) => .arr [.str ((Named.names script).headD ""), .num count])),
+    -- UAX #50 §3.1 and §3.2.1: how the text stands in a vertical line as one cluster, and whether it wants another glyph there.
+    ("vertical", match db.clusterOrientation? text with | some v => .str ((if v.isUpright then "upright" else "rotated") ++ if v.isTransformed then ", transformed" else "") | none => .null),
     ("wide", .arr ([Database.WidthContext.eastAsian, .other, .unknown].map fun context =>
       .str (String.ofList ((text.zip (text.tail.map some ++ [none])).map fun (c, next) => if db.isWide c context next then 'W' else 'N')))),
     ("variation", match text with

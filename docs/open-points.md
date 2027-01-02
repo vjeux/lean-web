@@ -716,6 +716,17 @@ Where UTS #10, version 18.0.0, says two things that exclude each other (spec 061
 |---|---|---|
 | §11, UTS10-DS4a, the fourth step: where a medial match ends | As the step is printed, it looks for the largest offset for which an empty part of the text is the same as an empty part of the pattern: each medial match would go to the end of the text. In figure 5 the match ends where the text and the pattern differ behind the letters, which is what the step gives when both parts begin where the minimal match and the minimal pattern end, as the third step has it for the beginning. 17.0.0 has the same step and the same figure | As in the figure, `Unicode.Collation.medialMatch`. No engine has such a search for a program to call |
 
+## UAX #24, Unicode Script Property
+
+Where UAX #24, version 18.0.0, leaves to a program how a text is divided into runs of one script (`Unicode.Database.ScriptRules`, spec 061 FR9). Each row is a field there, whose value a caller can choose.
+
+| Place | What the text leaves open | Here |
+|---|---|---|
+| §5.1, the script of what stands before the first character with one | A character without a script of its own gets that of the one before it, and nothing is said of a text that begins with such characters, as a number before a word | They get the script of the first character that has one. Without `isFirstLikeNext` they are Common |
+| §5.1, pairs of brackets | That a bracket that closes should have the script of the one that opens it, where possible, and how far that goes is left open | Each closing bracket of a pair gets what its opening one has, whatever is between them; `hasPairs` takes that away |
+| §5.3, a character that Script_Extensions gives to a few scripts, behind a run of another one | That it should not go on with that run, and not which of its scripts it gets | That of the next character with a script, where it is one of them, and else the first one of them by name |
+| §5.2, a base without a script of its own with a mark that has one | That the base may get the script of the mark | It doesn't, unless `isBaseLikeMarks` says so |
+
 ## UTS #46, Unicode IDNA Compatibility Processing
 
 Where version 18.0.0 leaves something open, or says two things that exclude each other, and what `Unicode.Idna` does (spec 061 FR11). One slip has a [page](spec-issues/uts46-processing-twice.md).

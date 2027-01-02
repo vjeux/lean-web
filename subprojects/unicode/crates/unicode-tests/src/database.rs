@@ -194,6 +194,73 @@ fn names(files: &Files) -> Result<BTreeMap<String, BTreeSet<String>>> {
         .collect())
 }
 
+/// Whether the sets of `ages` are those that the files give, each under its name.
+fn ages_are_right(expected: &Value, answer: &Value) -> Verdict {
+    for part in ["groups", "ages"] {
+        let own: BTreeMap<&str, &Value> = answer[part]
+            .as_array()
+            .map_or(&[][..], Vec::as_slice)
+            .iter()
+            .filter_map(|row| Some((row[0].as_str()?, &row[1]["runs"])))
+            .collect();
+        let right = expected[part].as_object().cloned().unwrap_or_default();
+        if own.len() != right.len() {
+            return Verdict::fail(format!("{} {part}, and not {}", own.len(), right.len()));
+        }
+        for (name, runs) in &right {
+            if own.get(name.as_str()).copied() != Some(runs) {
+                return Verdict::fail(format!("the code points of `{name}` are others"));
+            }
+        }
+    }
+    Verdict::pass()
+}
+
+/// Runs of yes and no, by what some other runs have.
+fn runs_of(runs: &Runs, is_in: impl Fn(&str) -> bool) -> Runs {
+    let mut found = Runs::new();
+    for (c, value) in runs {
+        let own = if is_in(value) { "Y" } else { "N" };
+        if found.last().is_none_or(|(_, last)| last != own) {
+            found.push((*c, own.to_string()));
+        }
+    }
+    found
+}
+
+/// The eight groups of General_Category in the order of the file, each with its members: `gc ; LC ; Cased_Letter # Ll | Lt | Lu`.
+fn groups(files: &Files, gc: &Runs) -> Result<BTreeMap<String, Runs>> {
+    let text = files.text("PropertyValueAliases.txt")?;
+    let lines = text.lines().filter(|line| line.split(';').next().is_some_and(|name| name.trim() == "gc"));
+    let found: BTreeMap<String, Runs> = lines
+        .filter_map(|line| line.split_once('#'))
+        .filter_map(|(fields, members)| {
+            let members: Vec<&str> = members.split('|').map(str::trim).collect();
+            Some((
+                fields.split(';').nth(1)?.trim().to_string(),
+                runs_of(gc, |value| members.contains(&value)),
+            ))
+        })
+        .collect();
+    ensure!(found.len() == 8, "{} groups of categories, and not 8", found.len());
+    Ok(found)
+}
+
+/// What was assigned in each version: whatever has its age or an older one, and nothing for `NA`, by the numbers of the versions.
+fn ages(of_values: &BTreeMap<String, Vec<Vec<String>>>, age: &Runs) -> Result<BTreeMap<String, Runs>> {
+    let number = |name: &str| -> Option<(u32, u32)> {
+        let (major, minor) = name.split_once('.')?;
+        Some((major.parse().ok()?, minor.parse().ok()?))
+    };
+    let names = of_values.get("age").context("no values of Age")?;
+    let of = |names: &Vec<String>| {
+        let asked = number(&names[0]);
+        let is_in = |own: &str| asked.zip(number(own)).is_some_and(|(asked, own)| own <= asked);
+        (names[0].clone(), runs_of(age, is_in))
+    };
+    Ok(names.iter().map(of).collect())
+}
+
 impl Suite for Database {
     fn name(&self) -> &str {
         "database"
@@ -208,6 +275,9 @@ impl Suite for Database {
                 all_values.entry(property).or_default().extend(values);
             }
         }
+        // A version has the values of the later ones too: what was there in 18.0 is, by the data of 17.0.0, all that this has.
+        let (_, directory) = versions.iter().max_by_key(|(version, _)| *version).context("no version")?;
+        let newest = Files { directory }.values()?;
         let mut cases = Vec::new();
         for (version, directory) in &versions {
             let files = Files { directory };
@@ -250,6 +320,15 @@ impl Suite for Database {
                 request: json!({ "version": version, "ask": "kinds" }),
                 expected: json!({ "runs": crate::kinds::expected(&ucd)?, "derived": true }),
             });
+            // spec 061 FR1, FR12: what is in a group of categories, by the members that `PropertyValueAliases.txt` names behind each, and what was there in a version.
+            cases.push(Case {
+                id: format!("ages/{version}"),
+                request: json!({ "version": version, "ask": "ages" }),
+                expected: json!({
+                    "groups": groups(&files, &ucd.attributes["gc"])?,
+                    "ages": ages(&newest, &ucd.attributes["age"])?,
+                }),
+            });
         }
         Ok(cases)
     }
@@ -257,6 +336,9 @@ impl Suite for Database {
     fn judge(&self, case: &Case, answer: &Value) -> Verdict {
         if case.expected["own"].is_object() {
             return names_are_right(&case.expected, answer);
+        }
+        if case.request["ask"] == "ages" {
+            return ages_are_right(&case.expected, answer);
         }
         if *answer == case.expected {
             return Verdict::pass();

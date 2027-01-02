@@ -240,9 +240,19 @@ fn parts_of(text: &str, section: &str) -> BTreeMap<String, BTreeSet<usize>> {
         };
         let (of, behind) = (&own[..start], &rest[own.len()..]);
         let Ok(at) = own[start..].parse::<usize>() else {
-            // `intro` has no number, and no list goes on behind it.
+            // `intro` has no number, and its sentences have theirs: `intro/2 and 3, item-1`, `intro, item-1`.
             if is_first && !own.is_empty() {
-                found.entry(own.to_string()).or_default();
+                let own = found.entry(own.to_string()).or_default();
+                let inside = behind.strip_prefix('/');
+                let others = inside.or_else(|| behind.strip_prefix(", ")).map(|rest| parts_of(rest, section));
+                let (places, others): (Vec<_>, Vec<_>) = others
+                    .unwrap_or_default()
+                    .into_iter()
+                    .partition(|(part, _)| part.parse::<usize>().is_ok());
+                if inside.is_some() {
+                    own.extend(places.iter().filter_map(|(place, _)| place.parse::<usize>().ok()));
+                }
+                found.extend(others);
             }
             return found;
         };
@@ -1301,6 +1311,22 @@ mod tests {
                 && !of("big-lids/item-4", "It is so.")
         );
         assert_eq!(lean.said("A.list"), Some("/-- Lids. -/\ndef A.list := 1"));
+        // What stands in front of the first part of a list has a word for its number.
+        lean.add("/-- [lids/1/intro/2, item-1; boxes/1/intro, item-3] -/\ndef A.introduced := 1\n");
+        let of = |unit: &str, words: &str| {
+            lean.hold(&marks("A.introduced").unwrap(), &Sentence::of_itself(words, unit, true))
+        };
+        assert!(
+            of("lids/1/item-1", "It is so.")
+                && of("boxes/1/intro", "It is so.")
+                && of("boxes/1/item-3", "It is so.")
+        );
+        assert!(!of("lids/1/intro", two) && !of("lids/1/item-2", "It is so.") && !of("boxes/1/intro", two));
+        lean.add("/-- [lids/1/intro/1 and 2, item-1] -/\ndef A.introduced := 1\n");
+        let of = |unit: &str, words: &str| {
+            lean.hold(&marks("A.introduced").unwrap(), &Sentence::of_itself(words, unit, true))
+        };
+        assert!(of("lids/1/intro", two) && of("lids/1/item-1", "It is so."));
         // Of a list with two texts each has its own.
         lean.add("/-- [RFC 9000: 3/4, 7; 10/2; RFC 9001: 3/5; 12/1] -/\ndef A.both_texts := 1\n");
         let of = |text: &str, unit: &'static str, place| {

@@ -14,7 +14,7 @@ heading-1/prose-3 reader
   #0c26358d89dbb1a5
 3.1/requirement-1 reader
   #55709f2536ce04c0
-3.1/requirement-2 Unicode.DatabaseTest.values_that_no_line_has
+3.1/requirement-2 Unicode.ConformanceTest.nothing_is_taken_out, Unicode.ConformanceTest.no_characters
   #b266d3621e3f3f2b
 3.1/requirement-3 reader
   #78b89f27eb61a7f3
@@ -108,17 +108,19 @@ heading-1/prose-3 reader
   #4b1aa6763f4fa357
 3.2/prose-4 reader
   #860b87d2f0481293
-3.2.1/requirement-1 Unicode.Database.isGraphic, Unicode.DatabaseTest.values_that_no_line_has
+3.2.1/requirement-1 Unicode.isScalarValue, Unicode.ConformanceTest.no_characters, Unicode.EncodingTest.surrogates
   #86cc0b423277d720
 3.2.1/prose-1 reader
   #5a5d97af970243b6
+3.2.1/requirement-2 Unicode.ConformanceTest.no_characters, Unicode.ConformanceTest.types_of_code_points
+  #fca8a1bb6b6d901c
 3.2.1/requirement-3 out it asks something of authors, and nothing of who reads what they make
   #5cc534c7f06ee56d
-3.2.1/requirement-4 Unicode.Database.isGraphic, Unicode.DatabaseTest.values_that_no_line_has
+3.2.1/requirement-4 Unicode.ConformanceTest.no_characters
   #3404303e7d8e692a
 3.2.1/prose-2 reader
   #09616486d7859833
-3.2.1/requirement-5 Unicode.DatabaseTest.values_that_no_line_has
+3.2.1/requirement-5 Unicode.ConformanceTest.no_characters
   #25fda1a1167fe58b
 3.2.1/requirement-6 reader
   #e1f51e4ced38240a
@@ -128,7 +130,7 @@ heading-1/prose-3 reader
   #70f51b76691dc7db
 3.2.2/prose-3 reader
   #f89505d711de4098
-3.2.2/requirement-1 Unicode.property?
+3.2.2/requirement-1 Unicode.property?, Unicode.ConformanceTest.properties_and_values
   #fff45796ca26e0dc
 3.2.2/prose-4 reader
   #0e3a758864379e4d
@@ -142,15 +144,15 @@ heading-1/prose-3 reader
   #295de746b720f41f
 3.2.2/requirement-3 reader
   #812c7d10bcffc89b
-3.2.2/requirement-4 Unicode.Database.Respects, Unicode.Database.eq_of_areEquivalent
+3.2.2/requirement-4 Unicode.ConformanceTest.equivalent_sequences, Unicode.Database.Respects
   #178391cb6842136f
 3.2.2/requirement-5 reader
   #d57c6f699cb3e888
-3.2.2/requirement-6 Unicode.Database.Respects, Unicode.Database.respects_normalize
+3.2.2/requirement-6 Unicode.Database.respects_normalize, Unicode.ConformanceTest.equivalent_sequences
   #6b94b9e1fbec1788
 3.2.2/prose-8 reader
   #9fe342b910862e68
-3.2.3/requirement-1 Unicode.Database.areEquivalent_normalize
+3.2.3/requirement-1 Unicode.Database.areEquivalent_normalize, Unicode.ConformanceTest.equivalent_sequences
   #894dcec556ca437c
 3.2.3/prose-1 reader
   #52fe659f7e22f5d4
@@ -162,24 +164,38 @@ heading-1/prose-3 reader
   #75bb15bcb5335dd3
 3.2.3/prose-5 reader
   #3e191e6dc6632ee1
+3.2.3/requirement-2 Unicode.ConformanceTest.no_characters, Unicode.ConformanceTest.nothing_is_taken_out
+  #1e3d0c73db22ef9a
 3.2.3/prose-6 reader
   #bc4b6c48783a8e88
 3.2.3/requirement-3 out it says what others may consider
   #3ac3e476c3985a7f
 3.2.3/prose-7 reader
   #43d291b6fccbac7f
+3.2.4/requirement-1 Unicode.EncodingForm.decode?, Unicode.EncodingTest.units_are_read_by_their_form
+  #8059e5f012b3710e
 3.2.4/prose-1 reader
   #8459bd89b409c63c
 3.2.4/prose-2 reader
   #595e7641f2f352e4
 3.2.4/prose-3 reader
   #4bb1e1467b44a5f3
+3.2.4/requirement-2 Unicode.EncodingForm.isWellFormed_iff, Unicode.EncodingTest.units_are_read_by_their_form
+  #6cd6af0f80e06802
 3.2.4/prose-4 reader
   #aeef9f08fd73335d
+3.2.4/requirement-3 Unicode.EncodingForm.decode?, Unicode.EncodingTest.units_are_read_by_their_form
+  #52cc378f534b29b8
+3.2.4/requirement-4 Unicode.EncodingTest.maximal_subparts
+  #1749b603f465c76e
+3.2.4/prose-5 Unicode.EncodingForm.decode, Unicode.EncodingTest.units_are_read_by_their_form
+  #c91c2466551b72eb
 3.2.4/requirement-5 reader
   #905185b04e2a0eef
 3.2.4/requirement-6 reader
   #45c5a3ed0113e3f9
+3.2.5/requirement-1 Unicode.EncodingScheme.parse, Unicode.EncodingTest.byte_order_marks
+  #aa8d8993d9379814
 3.2.5/prose-1 reader
   #82c8ce9dfda8eb04
 3.2.5/prose-2 reader
@@ -338,6 +354,8 @@ heading-1/prose-3 reader
   #5c821b15009afb30
 3.4/prose-9 reader
   #abf61acc8d57b4d9
+3.4/prose-10 Unicode.Database.CodePointType, Unicode.Database.codePointType, Unicode.ConformanceTest.types_of_code_points
+  #0cda60cc055bc401
 3.4/prose-11 reader
   #51cd06f467236a7b
 3.4/prose-12 reader
@@ -348,13 +366,13 @@ heading-1/prose-3 reader
   #c5168c7841de877e
 3.4/prose-15 reader
   #aba96fbf7e5c05c3
-3.4/prose-16 Unicode.property?
+3.4/prose-16 Unicode.ConformanceTest.blocks
   #91f34563e266c98c
-3.4/prose-17 Unicode.property?
+3.4/prose-17 Unicode.property?, Unicode.ConformanceTest.blocks
   #c1fb512d4e38ea4a
 3.4/prose-18 reader
   #014cadc73f11f26b
-3.4/prose-19 Unicode.property?
+3.4/prose-19 Unicode.ConformanceTest.blocks
   #7d753c1f42a49b1b
 3.4/prose-20 reader
   #cc7c021a01efd76c
@@ -366,17 +384,17 @@ heading-1/prose-3 reader
   #1853e576e4b78d03
 3.4/prose-23 reader
   #c24d2f60d04d0f9c
-3.4/prose-24 Unicode.Named.names
+3.4/prose-24 Unicode.ConformanceTest.blocks
   #0e4aea312f3a9d8f
 3.4/prose-25 reader
   #d19f72e2738462af
-3.4/prose-26 Unicode.Named.ofLooseName?
+3.4/prose-26 Unicode.Named.ofLooseName?, Unicode.ConformanceTest.names_of_blocks
   #07cd8682e8726179
-3.4/prose-27 Unicode.property?
+3.4/prose-27 Unicode.ConformanceTest.blocks
   #c452a666cbac9a1b
-3.4/prose-28 Unicode.Named.names
+3.4/prose-28 Unicode.ConformanceTest.names_of_blocks
   #52479ac6a752db8c
-3.4/prose-29 Unicode.DatabaseTest.values_that_no_line_has
+3.4/prose-29 Unicode.ConformanceTest.blocks
   #005d525087139c8b
 3.4/prose-30 reader
   #39f2c10fedab3057
@@ -394,7 +412,7 @@ heading-1/prose-3 reader
   #620c8a506314b955
 3.4/prose-35 reader
   #2b8fa7d55b47ac71
-3.4/requirement-7 Unicode.String.codePoints
+3.4/requirement-7 Unicode.ConformanceTest.nothing_is_taken_out
   #f4852b93e9319f61
 3.4/requirement-8 reader
   #88b0b1378bf4fab9
@@ -402,22 +420,26 @@ heading-1/prose-3 reader
   #da228d87f633121e
 3.4/prose-37 reader
   #580d69e82f8d0cd6
-3.4/prose-38 Unicode.property?
+3.4/prose-38 Unicode.ConformanceTest.deprecated_characters
   #d20edf132f3e1353
 3.4/requirement-9 out it asks something of authors, and nothing of who reads what they make
   #1910f3a3a7f7b45e
 3.4/prose-39 reader
   #3675cf5f46fded09
-3.4/prose-40 Unicode.property?
+3.4/prose-40 Unicode.ConformanceTest.deprecated_characters
   #56dbf46b5f5e18aa
 3.4/requirement-10 reader
   #a4fc99504daa389c
+3.4/prose-41 Unicode.ConformanceTest.types_of_code_points
+  #73c8cc3157da1329
 3.4/requirement-11 reader
   #8b5d87d9911ff814
 3.4/prose-42 reader
   #7567527ec53cb47c
 3.4/prose-43 reader
   #2e25c416ced76df8
+3.4/prose-44 Unicode.ConformanceTest.types_of_code_points
+  #1164bf268a630916
 3.4/prose-45 reader
   #2cad82f90d027b8b
 3.4/prose-46 reader
@@ -454,7 +476,7 @@ heading-1/prose-3 reader
   #219e3c1882565d30
 3.5.1/prose-2 reader
   #5c9b24a52367da4a
-3.5.1/prose-3 Unicode.property?
+3.5.1/prose-3 Unicode.property?, Unicode.PropertyNamesTest.properties_by_table_7
   #38a01ef9275df92c
 3.5.1/prose-4 reader
   #78d43883e797063e
@@ -470,9 +492,9 @@ heading-1/prose-3 reader
   #b3ce0705e2046082
 3.5.1/prose-10 Unicode.Property
   #5aa5136c4176cace
-3.5.1/prose-11 Unicode.Property
+3.5.1/prose-11 Unicode.ConformanceTest.properties_and_values, Unicode.ConformanceTest.no_characters
   #e2959008cb2c000d
-3.5.1/requirement-1 Unicode.Property, Unicode.DatabaseTest.values_that_no_line_has
+3.5.1/requirement-1 Unicode.ConformanceTest.properties_and_values
   #673fb08c5cf8f85b
 3.5.1/prose-12 reader
   #e38822a61544eaae
@@ -482,13 +504,13 @@ heading-1/prose-3 reader
   #d1c201d7ae1dc38c
 3.5.1/prose-14 reader
   #94a333fabb3b5b0e
-3.5.1/prose-15 Unicode.property?
+3.5.1/prose-15 Unicode.property?, Unicode.PropertyNamesTest.properties_by_table_7
   #2e2054b5f9a5c0a6
 3.5.2/prose-1 Unicode.PropertyValue
   #fdaae04e8e415ece
 3.5.2/prose-2 reader
   #15b56ccd0e56d79c
-3.5.2/prose-3 Unicode.Named.names
+3.5.2/prose-3 Unicode.Named.names, Unicode.PropertyNamesTest.types_by_table_8
   #c173e5057daa9c75
 3.5.2/prose-4 reader
   #6ad31814798b1ddc
@@ -496,29 +518,29 @@ heading-1/prose-3 reader
   #a2fa67c5998bee54
 3.5.2/prose-6 reader
   #a1cd1c73f11bf900
-3.5.3/requirement-1 Unicode.DatabaseTest.values_that_no_line_has
+3.5.3/requirement-1 Unicode.ConformanceTest.no_characters, Unicode.ConformanceTest.default_values
   #9bb18deba2743bdb
-3.5.3/prose-1 Unicode.DatabaseTest.values_that_no_line_has
+3.5.3/prose-1 Unicode.ConformanceTest.default_values, Unicode.DefaultsTest.defaults_of_bidi_class
   #0c8508b17defeec5
-3.5.3/requirement-2 Unicode.DatabaseTest.values_that_no_line_has
+3.5.3/requirement-2 Unicode.DefaultsTest.values_of_unassigned_code_points
   #d44ba5036bc071ac
 3.5.3/prose-2 reader
   #e86c2cff44b535d0
-3.5.3/prose-3 Unicode.DatabaseTest.values_that_no_line_has
+3.5.3/prose-3 Unicode.ConformanceTest.default_values, Unicode.DefaultsTest.values_of_unassigned_code_points
   #63e1989025905f09
 3.5.3/requirement-3 reader
   #f6d73616cb017185
-3.5.3/prose-4 Unicode.DatabaseTest.values_that_no_line_has
+3.5.3/prose-4 Unicode.ConformanceTest.default_values
   #a3780c7b2f6a66e5
 3.5.3/requirement-4 reader
   #94db74f34f16a0bf
 3.5.3/requirement-5 reader
   #526c7adb925e401d
-3.5.3/prose-5 Unicode.DatabaseTest.values_that_no_line_has
+3.5.3/prose-5 Unicode.ConformanceTest.default_values
   #020772c6564356e0
-3.5.3/requirement-6 Unicode.DatabaseTest.values_of_every_kind
+3.5.3/requirement-6 Unicode.ConformanceTest.default_values
   #aaea65493c00c816
-3.5.4/prose-1 Unicode.Property.ofNamed
+3.5.4/prose-1 Unicode.Property.ofNamed, Unicode.ConformanceTest.properties_and_values
   #3363904229c1d3e1
 3.5.4/requirement-1 reader
   #11ac81076c06befa
@@ -526,19 +548,19 @@ heading-1/prose-3 reader
   #d0b013ee8aa7bb97
 3.5.4/prose-3 reader
   #8507e0a1e4ab097f
-3.5.4/prose-4 Unicode.Property.ofBinary
+3.5.4/prose-4 Unicode.Property.ofBinary, Unicode.ConformanceTest.properties_and_values
   #780f5899ef1558ff
 3.5.4/prose-5 reader
   #a586263e12a50cf7
 3.5.4/prose-6 reader
   #2e14fc10a8a3503b
-3.5.4/requirement-2 Unicode.Property.ofBinary
+3.5.4/requirement-2 Unicode.PropertyNamesTest.names_of_binary_values
   #0bec831df4555e9a
-3.5.4/prose-7 Unicode.Property.ofNumber
+3.5.4/prose-7 Unicode.Property.ofNumber, Unicode.ConformanceTest.properties_and_values
   #36edfb4513e772b3
 3.5.4/prose-8 reader
   #942033c2787781ac
-3.5.4/prose-9 Unicode.Property.ofMapping, Unicode.Property.ofPairs
+3.5.4/prose-9 Unicode.Property.ofMapping, Unicode.ConformanceTest.properties_and_values
   #934eec89f23afd34
 3.5.4/prose-10 reader
   #6712a9f1c8894c20
@@ -546,11 +568,11 @@ heading-1/prose-3 reader
   #4c8cab29d80325a0
 3.5.4/requirement-4 reader
   #bd96b3b940d4935d
-3.5.4/requirement-5 Unicode.Property.ofScripts
+3.5.4/requirement-5 Unicode.PropertyNamesTest.sets_of_scripts, Unicode.ConformanceTest.properties_and_values
   #397d92db0b42fcc1
 3.5.5/prose-1 reader
   #25ada4a594d3b147
-3.5.5/requirement-1 Unicode.property?
+3.5.5/requirement-1 Unicode.PropertyNamesTest.properties_by_table_7
   #82ce476fc2d3a848
 3.5.5/prose-2 reader
   #c39985ee8c70c886
@@ -644,109 +666,113 @@ heading-1/prose-3 reader
   #a03f0e3823724f9c
 3.5.8/prose-1 reader
   #b53db07703885cc0
-3.5.8/prose-2 Unicode.derived_properties_follow_from_the_others
+3.5.8/prose-2 Unicode.derived_properties_follow_from_the_others, Unicode.DerivedPropertiesTest.classes_are_derived
   #1e2f6f058b8c24dc
-3.5.8/requirement-1 Unicode.derived_properties_follow_from_the_others
+3.5.8/requirement-1 Unicode.DerivedPropertiesTest.classes_are_derived, Unicode.derived_properties_follow_from_the_others
   #7cb734f7a2e9c950
 3.5.9/prose-1 reader
   #5c5d18df19e810b3
-3.5.9/prose-2 Unicode.Property
+3.5.9/prose-2 Unicode.PropertyNamesTest.names_are_unique
   #827aec96da058bd0
 3.5.9/prose-3 reader
   #55f2045ec94a6c46
-3.5.9/prose-4 Unicode.DatabaseTest.names_are_matched_loosely
+3.5.9/prose-4 Unicode.PropertyNamesTest.names_come_in_pairs
   #b92ac50aa11a5e71
-3.5.9/prose-5 Unicode.property?
+3.5.9/prose-5 Unicode.PropertyNamesTest.properties_by_table_7
   #f2877111c500748f
 3.5.9/prose-6 reader
   #a379e59d3d204626
-3.5.9/prose-7 Unicode.Named.names
+3.5.9/prose-7 Unicode.PropertyNamesTest.names_are_unique
   #582ec2939f419140
 3.5.9/prose-8 reader
   #cb82ed499b40f18e
-3.5.9/prose-9 Unicode.Named.names
+3.5.9/prose-9 Unicode.PropertyNamesTest.names_come_in_pairs, Unicode.ConformanceTest.properties_and_values
   #bf49f464e815ebb0
 3.5.9/prose-10 Unicode.Named.names
   #70d2ef420ade9e75
-3.5.9/prose-11 Unicode.Property.place?
+3.5.9/prose-11 Unicode.PropertyNamesTest.names_are_unique
   #35e437728f6155e6
 3.5.9/prose-12 reader
   #3b0febe606460682
 3.5.9/prose-13 reader
   #65af17ef3bfde158
+3.5.10/prose-1 Unicode.ConformanceTest.types_of_code_points
+  #bfee0057f58a59da
 3.5.10/prose-2 reader
   #524224509d164912
 3.5.10/prose-3 reader
   #d54c6126129469b5
-3.6.1/prose-1 Unicode.Database.isGraphic
+3.6.1/prose-1 Unicode.Database.isGraphic, Unicode.ConformanceTest.kinds_by_category
   #1800e17d7d21572c
-3.6.1/prose-2 Unicode.Database.isGraphic
+3.6.1/prose-2 Unicode.Database.isGraphic, Unicode.ConformanceTest.kinds_by_category
   #023e326b2f4d45de
-3.6.1/prose-3 Unicode.Database.isGraphic
+3.6.1/prose-3 Unicode.Database.isGraphic, Unicode.NormalizationTest.kinds_of_characters
   #d55ce203b9d03a94
 3.6.1/prose-4 reader
   #4ab90ffed4275fb0
-3.6.1/prose-5 Unicode.Database.isBase
+3.6.1/prose-5 Unicode.Database.isBase, Unicode.ConformanceTest.kinds_by_category
   #42fa9bb5a5762866
-3.6.1/prose-6 Unicode.Database.isBase
+3.6.1/prose-6 Unicode.ConformanceTest.kinds_by_category
   #0d92f730bb5d22eb
-3.6.1/prose-7 Unicode.Database.isBase
+3.6.1/prose-7 Unicode.ConformanceTest.kinds_by_category
   #e441c703e307742f
 3.6.1/prose-8 reader
   #9564778faa48ae7e
-3.6.1/requirement-1 Unicode.Database.isBase
+3.6.1/requirement-1 Unicode.Database.isBase, Unicode.NormalizationTest.kinds_of_characters
   #c41b5522309256f0
-3.6.1/prose-9 Unicode.Database.baseAtStart
+3.6.1/prose-9 Unicode.Database.baseAtStart, Unicode.ConformanceTest.syllables_as_bases
   #aee18d6cd1fb8b75
 3.6.1/prose-10 reader
   #5e2b8f5f28c4edd5
 3.6.1/prose-11 reader
   #3cf181a710aed2a5
-3.6.1/prose-12 Unicode.Database.isCombining
+3.6.1/prose-12 Unicode.Database.isCombining, Unicode.ConformanceTest.kinds_by_category
   #5514c358cef4bd40
-3.6.1/prose-13 Unicode.Database.isCombining
+3.6.1/prose-13 Unicode.Database.isCombining, Unicode.ConformanceTest.kinds_by_category
   #41eb4739f574667b
-3.6.1/prose-14 Unicode.NormalizationTest.kinds_are_as_stated
+3.6.1/prose-14 Unicode.NormalizationTest.kinds_are_as_stated, Unicode.ConformanceTest.starters_and_marks
   #7a59038e34a5b4c7
+3.6.1/prose-15 Unicode.Database.isCombining, Unicode.ConformanceTest.kinds_by_category
+  #086b6761e632209a
 3.6.1/prose-16 reader
   #69387b8c14ebc52f
-3.6.1/prose-17 Unicode.Database.baseOf?
+3.6.1/prose-17 Unicode.Database.baseOf?, Unicode.ConformanceTest.bases_of_marks
   #65e8cec6c2038a8f
-3.6.1/requirement-2 Unicode.Database.baseOf?, Unicode.NormalizationTest.combining_sequences_examples
+3.6.1/requirement-2 Unicode.ConformanceTest.bases_of_marks, Unicode.ConformanceTest.sequences_that_are_interrupted
   #ba4c8cfd33318cef
 3.6.1/requirement-3 out it says what others may consider
   #697b8141c422975e
 3.6.1/prose-18 reader
   #1860b1d8ff62ed69
-3.6.1/prose-19 Unicode.Database.isNonspacing
+3.6.1/prose-19 Unicode.Database.isNonspacing, Unicode.ConformanceTest.kinds_by_category
   #9d443bf816955380
 3.6.1/prose-20 reader
   #19d5381a3da4434c
 3.6.1/requirement-4 reader
   #fc31b68759eedda0
-3.6.1/prose-21 Unicode.Database.isEnclosing
+3.6.1/prose-21 Unicode.Database.isEnclosing, Unicode.ConformanceTest.kinds_by_category
   #b8db653704046df7
 3.6.1/prose-22 reader
   #7b32e407e7210621
-3.6.1/prose-23 Unicode.Database.isSpacing
+3.6.1/prose-23 Unicode.Database.isSpacing, Unicode.ConformanceTest.kinds_by_category
   #5d81855d403ecebf
 3.6.1/prose-24 Unicode.NormalizationTest.kinds_of_characters
   #f02d06ff93158ce6
 3.6.1/requirement-5 reader
   #8f300539b38637e4
-3.6.1/prose-25 Unicode.Database.combiningSequences
+3.6.1/prose-25 Unicode.Database.combiningSequences, Unicode.ConformanceTest.sequences_that_are_interrupted
   #58c37ef1b677ba73
-3.6.1/prose-26 Unicode.NormalizationTest.combining_sequences_examples
+3.6.1/prose-26 Unicode.ConformanceTest.sequences_that_are_interrupted
   #51956e077ef1ace1
-3.6.1/prose-27 Unicode.Database.isCombiningPart, Unicode.NormalizationTest.combining_sequences_examples
+3.6.1/prose-27 Unicode.Database.isCombiningPart, Unicode.ConformanceTest.sequences_that_are_interrupted
   #10f67e41fb2d1009
-3.6.1/prose-28 Unicode.Database.combiningSequences, Unicode.NormalizationTest.extended_sequences_examples
+3.6.1/prose-28 Unicode.Database.combiningSequences, Unicode.ConformanceTest.syllables_as_bases
   #0e3fbb5cc1287f45
 3.6.1/prose-29 reader
   #2be1571364c7d98a
-3.6.1/prose-30 Unicode.Database.CombiningSequence.isDefective
+3.6.1/prose-30 Unicode.Database.CombiningSequence.isDefective, Unicode.ConformanceTest.sequences_that_are_interrupted
   #ea4814dd0ae4ee4d
-3.6.1/prose-31 Unicode.NormalizationTest.combining_sequences_examples
+3.6.1/prose-31 Unicode.ConformanceTest.sequences_that_are_interrupted
   #cbc161d0f1c9075c
 3.6.2/prose-1 Unicode.Database.isVariationSequence
   #9f90fdc36fe2b561
@@ -754,19 +780,19 @@ heading-1/prose-3 reader
   #544515d3db8628b9
 3.6.2/prose-3 Unicode.NormalizationTest.kinds_are_as_stated
   #bdc3e6140296dd50
-3.6.2/prose-4 Unicode.Database.isVariationBase
+3.6.2/prose-4 Unicode.Database.isVariationBase, Unicode.ConformanceTest.variation_bases
   #beeda04af03b0237
-3.6.2/prose-5 Unicode.Database.isVariationBase
+3.6.2/prose-5 Unicode.Database.isVariationBase, Unicode.ConformanceTest.variation_bases
   #3aa097a3a49bb249
-3.6.2/prose-6 Unicode.Database.isVariationBase
+3.6.2/prose-6 Unicode.Database.isVariationBase, Unicode.ConformanceTest.variation_bases
   #6282e7c644122048
-3.6.2/prose-7 Unicode.Database.isVariationBase
+3.6.2/prose-7 Unicode.Database.isVariationBase, Unicode.ConformanceTest.variation_bases
   #785f8226f52982ce
-3.6.2/prose-8 Unicode.Database.isVariationBase
+3.6.2/prose-8 Unicode.Database.isVariationBase, Unicode.ConformanceTest.variation_bases
   #e1979337cad9e292
-3.6.2/requirement-1 Unicode.NormalizationTest.variation_sequences_examples
+3.6.2/requirement-1 Unicode.ConformanceTest.no_variation_bases, Unicode.ConformanceTest.variation_bases
   #70765f12166b27e8
-3.6.2/prose-9 Unicode.NormalizationTest.variation_sequences_examples
+3.6.2/prose-9 Unicode.ConformanceTest.no_variation_bases
   #beea8009c4405b4a
 3.6.2/requirement-2 reader
   #bb4b6bb80d323682
@@ -774,23 +800,23 @@ heading-1/prose-3 reader
   #ce14cea933d875e9
 3.6.2/prose-11 reader
   #d1a621548da52b3b
-3.6.2/prose-12 Unicode.Database.isVariationSequence
+3.6.2/prose-12 Unicode.Database.isVariationSequence, Unicode.ConformanceTest.variation_bases
   #c6f6acaee90f1d93
 3.6.2/prose-13 reader
   #6df6b37ca6121793
-3.6.2/prose-14 Unicode.NormalizationTest.variation_sequences_examples
+3.6.2/prose-14 Unicode.ConformanceTest.variation_sequences_in_longer_ones
   #7861f63449be72a2
-3.6.2/prose-15 Unicode.Database.assignedVariation?
+3.6.2/prose-15 Unicode.Database.assignedVariation?, Unicode.ConformanceTest.variation_bases
   #5962522b509f0065
-3.6.2/prose-16 Unicode.Database.assignedVariation?
+3.6.2/prose-16 Unicode.Database.assignedVariation?, Unicode.ConformanceTest.variation_bases
   #017256bee574420a
-3.6.2/prose-17 Unicode.Database.assignedVariation?
+3.6.2/prose-17 Unicode.Database.assignedVariation?, Unicode.ConformanceTest.variation_bases
   #a4dafe0e43cfcc73
-3.6.2/requirement-3 Unicode.Database.assignedVariation?
+3.6.2/requirement-3 Unicode.Database.assignedVariation?, Unicode.ConformanceTest.variation_bases
   #4399980d5bec80d8
 3.6.2/prose-18 reader
   #cea3893bafe9b6ff
-3.6.2/prose-19 Unicode.Database.variation?
+3.6.2/prose-19 Unicode.Database.variation?, Unicode.NormalizationTest.variation_sequences_examples
   #617406709ba9551e
 3.6.2/prose-20 reader
   #93ca25cd96c5be0f
@@ -800,7 +826,7 @@ heading-1/prose-3 reader
   #60ccc50e0852f54b
 3.6.2/prose-23 reader
   #86faf458131df973
-3.6.2/prose-24 Unicode.Database.variation?
+3.6.2/prose-24 Unicode.Database.variation?, Unicode.NormalizationTest.variation_sequences_examples
   #24233aef79ee4a1f
 3.6.2/prose-25 reader
   #ead2809a2ded65e1
@@ -814,9 +840,9 @@ heading-1/prose-3 reader
   #7d684517bd106751
 3.6.2/prose-30 reader
   #f7fe8158a59f861e
-3.6.2/prose-31 Unicode.Database.misplacedSelectors
+3.6.2/prose-31 Unicode.Database.misplacedSelectors, Unicode.NormalizationTest.misplaced_selectors_examples
   #67cd2eb2a162f47f
-3.6.2/requirement-4 Unicode.Database.assignedVariation?, Unicode.Database.misplacedSelectors
+3.6.2/requirement-4 Unicode.Database.misplacedSelectors, Unicode.NormalizationTest.misplaced_selectors_examples
   #9e68666b9495ab65
 3.6.2/prose-32 Unicode.NormalizationTest.misplaced_selectors_examples
   #e7dd4514f61e2ffd
@@ -834,9 +860,9 @@ heading-1/prose-3 reader
   #b72921113a1bfa75
 3.6.2/prose-39 reader
   #ba03be24d378c3d9
-3.6.2/requirement-7 Unicode.Database.assignedVariation?
+3.6.2/requirement-7 Unicode.Database.assignedVariation?, Unicode.ConformanceTest.variation_bases
   #a5ac89e68bdd8149
-3.6.3/prose-1 Unicode.Database.isGraphemeBaseSequence
+3.6.3/prose-1 Unicode.Database.isGraphemeBaseSequence, Unicode.ConformanceTest.syllables_as_bases
   #071a3a6c1420ed3c
 3.6.3/prose-2 reader
   #3590ae54c7589c39
@@ -844,7 +870,7 @@ heading-1/prose-3 reader
   #c255a29c10616b4d
 3.6.3/prose-3 reader
   #3cf181a710aed2a5
-3.6.3/prose-4 Unicode.Database.isGraphemeExtender
+3.6.3/prose-4 Unicode.Database.isGraphemeExtender, Unicode.ConformanceTest.syllables_as_bases
   #a5e9f0d590cf6d3b
 3.6.3/requirement-2 reader
   #b0c961b1005c21e1
@@ -878,11 +904,11 @@ heading-1/prose-3 reader
   #789e8db8ac33256e
 3.6.4/prose-2 reader
   #bc7455b568c29dbe
-3.6.4/prose-3 Unicode.Database.baseOf?
+3.6.4/prose-3 Unicode.Database.baseOf?, Unicode.ConformanceTest.bases_of_marks
   #0c148e9f0bdfa9b5
-3.6.4/prose-4 Unicode.Database.baseOf?
+3.6.4/prose-4 Unicode.Database.baseOf?, Unicode.ConformanceTest.bases_of_marks
   #3656292c0df975b0
-3.6.4/requirement-2 Unicode.Database.baseOf?, Unicode.NormalizationTest.combining_sequences_examples
+3.6.4/requirement-2 Unicode.Database.baseOf?, Unicode.ConformanceTest.bases_of_marks
   #d7b104ab1befb45c
 3.6.4/prose-5 reader
   #c4710d07889b25a9
@@ -900,7 +926,7 @@ heading-1/prose-3 reader
   #5e3f066feaa4ef16
 3.6.4/prose-11 reader
   #b395e9c2fc7aa547
-3.6.4/prose-12 Unicode.Database.baseOf?
+3.6.4/prose-12 Unicode.Database.baseOf?, Unicode.ConformanceTest.bases_of_marks
   #0c8865961f59a9ba
 3.6.4/prose-13 reader
   #fa11cfd6e75700ff
@@ -940,15 +966,15 @@ heading-1/prose-3 reader
   #38cc99b1d40839aa
 3.6.4/prose-28 reader
   #9cd4d0007fbf8314
-3.6.4/requirement-7 Unicode.Database.areEquivalent_exchange
+3.6.4/requirement-7 Unicode.Database.areEquivalent_exchange, Unicode.ConformanceTest.marks_in_another_order
   #99e20e119541656f
 3.6.4/prose-29 reader
   #7c79366057c7d9be
-3.6.4/requirement-8 Unicode.Database.areEquivalent_exchange
+3.6.4/requirement-8 Unicode.Database.areEquivalent_exchange, Unicode.ConformanceTest.marks_in_another_order
   #c50bfbd132f3625e
 3.6.4/requirement-9 out it says what others may consider
   #8725814c6da7132e
-3.6.4/prose-30 Unicode.Database.isReorderable
+3.6.4/prose-30 Unicode.Database.isReorderable, Unicode.ConformanceTest.marks_in_another_order
   #cc76034ee01cc24b
 3.6.4/prose-31 out it says what others may consider
   #d4b693a35def1adf
@@ -976,9 +1002,9 @@ heading-1/prose-3 reader
   #43004cda5d6fc160
 3.6.4/requirement-12 out it asks something of authors, and nothing of who reads what they make
   #a84b6c152583286a
-3.6.4/prose-41 Unicode.Database.combiningSequences, Unicode.NormalizationTest.extended_sequences_examples
+3.6.4/prose-41 Unicode.ConformanceTest.syllables_as_bases
   #91e66c97835d59b5
-3.6.4/prose-42 Unicode.Database.combiningSequences, Unicode.NormalizationTest.extended_sequences_examples
+3.6.4/prose-42 Unicode.ConformanceTest.syllables_as_bases
   #128b418245f02205
 3.6.4/prose-43 reader
   #4b3b0c6cbc7545c4
@@ -988,25 +1014,25 @@ heading-1/prose-3 reader
   #4798d9379a0e6aa4
 3.6.4/requirement-14 reader
   #135b5666db433c8a
-3.7/prose-1 Unicode.Database.mapping?
+3.7/prose-1 Unicode.Database.mapping?, Unicode.ConformanceTest.decompositions
   #ad30e0755ee00337
-3.7/prose-2 Unicode.Database.mapping?
+3.7/prose-2 Unicode.Database.mapping?, Unicode.ConformanceTest.decompositions
   #e660fbcfe6ef17f4
-3.7/prose-3 Unicode.Database.isDecomposable
+3.7/prose-3 Unicode.Database.isDecomposable, Unicode.ConformanceTest.decompositions
   #d3fbd54cdf987c21
 3.7/prose-4 reader
   #d7457b1de994ea10
 3.7/prose-5 reader
   #d4dda1cfa1b1b6b6
-3.7/prose-6 Unicode.Database.decompose
+3.7/prose-6 Unicode.Database.decompose, Unicode.ConformanceTest.decompositions
   #6d667885dcea6391
-3.7.1/prose-1 Unicode.Database.decomposition
+3.7.1/prose-1 Unicode.Database.decomposition, Unicode.ConformanceTest.decompositions
   #a0bc094456bcedcd
 3.7.1/prose-2 reader
   #d4dda1cfa1b1b6b6
 3.7.1/prose-3 reader
   #c0ac81ee2acde770
-3.7.1/requirement-1 Unicode.Database.isCompatibilityDecomposable
+3.7.1/requirement-1 Unicode.Database.isCompatibilityDecomposable, Unicode.ConformanceTest.decompositions
   #00fb5cd98fab62c1
 3.7.1/prose-4 reader
   #9951f95e9eba79a4
@@ -1024,30 +1050,40 @@ heading-1/prose-3 reader
   #02a9fe657efe7a4d
 3.7.1/requirement-3 reader
   #6ee72080f79cf824
-3.7.1/prose-10 Unicode.Database.areEquivalent
+3.7.1/prose-10 Unicode.Database.areEquivalent, Unicode.ConformanceTest.decompositions
   #0b8d75ce2f838502
-3.7.2/prose-1 Unicode.Database.decomposition
+3.7.2/prose-1 Unicode.Database.decomposition, Unicode.ConformanceTest.decompositions
   #0a7322da2ed233bc
 3.7.2/prose-2 reader
   #0469eaf83ce6cb4b
 3.7.2/prose-3 reader
   #0006ca4f02b3c2dc
-3.7.2/requirement-1 Unicode.Database.isCanonicalDecomposable
+3.7.2/requirement-1 Unicode.Database.isCanonicalDecomposable, Unicode.ConformanceTest.decompositions
   #2f1970c8a317d5c8
 3.7.2/prose-4 reader
   #2b4713561fef4f88
-3.7.2/prose-5 Unicode.Database.areEquivalent
+3.7.2/prose-5 Unicode.Database.areEquivalent, Unicode.ConformanceTest.decompositions
   #75e532344e43729c
 3.7.2/requirement-2 reader
   #4b22a1f262e1f8fb
-3.7.2/prose-6 Unicode.Database.respects_normalize, Unicode.Database.areEquivalent_iff
+3.7.2/prose-6 Unicode.Database.areEquivalent_compatible, Unicode.ConformanceTest.compatible_and_not_canonical
   #53fd65c5a87d47b9
 3.7.2/prose-7 reader
   #590e45c59e90b4d8
+3.8/prose-1 Unicode.isHighSurrogate, Unicode.EncodingTest.surrogates
+  #d46ec9d40a2dbfd8
+3.8/prose-2 Unicode.isHighSurrogate, Unicode.EncodingTest.surrogates
+  #6084fa57f39a3bb6
+3.8/prose-3 Unicode.isLowSurrogate, Unicode.EncodingTest.surrogates
+  #8ffab20b0a47fd81
+3.8/prose-4 Unicode.isLowSurrogate, Unicode.EncodingTest.surrogates
+  #0c4b9501620f8059
 3.8/prose-5 reader
   #b5b8b13b201ea77f
 3.8/prose-6 reader
   #25a2cebdbc1e4ed1
+3.8/prose-7 Unicode.isSurrogatePair, Unicode.EncodingTest.surrogates
+  #628b57ab0b52229c
 3.8/prose-8 reader
   #52eee2ae9b07c7a9
 3.8/prose-9 reader
@@ -1058,9 +1094,9 @@ heading-1/prose-3 reader
   #01d774e4624064c3
 3.9/prose-1 reader
   #d2358f71db9c7408
-3.9/prose-2 Unicode.Database.isChar, Unicode.Database.isChar_iff
+3.9/prose-2 Unicode.isScalarValue, Unicode.EncodingTest.surrogates
   #6167563184ee80de
-3.9/prose-3 Unicode.Database.isChar, Unicode.Database.isChar_iff
+3.9/prose-3 Unicode.isScalarValue_iff, Unicode.EncodingTest.surrogates
   #4be4ed292c8accb4
 3.9/prose-4 reader
   #fe20e51745060ec7
@@ -1082,24 +1118,68 @@ heading-1/prose-3 reader
   #5dfad86b9e40346c
 3.9/requirement-4 reader
   #29e097d384619c20
+3.9/prose-10 Unicode.EncodingForm.encodeValue, Unicode.EncodingTest.examples_of_table_3_4
+  #91b39af13e3083da
 3.9/prose-11 reader
   #9488b9c0bdb6b007
 3.9/prose-12 reader
   #da9e722484af86da
 3.9/prose-13 reader
   #71b6d8de22c7e99f
+3.9/prose-14 Unicode.EncodingForm.decodes_iff
+  #48f53ecb0f469132
+3.9/prose-15 Unicode.EncodingForm.isWellFormed_iff, Unicode.EncodingTest.sequences_of_the_others
+  #0de1ea442f0d1fbe
+3.9/requirement-5 Unicode.EncodingForm.decodes_iff, Unicode.EncodingTest.ends_of_the_rows, Unicode.EncodingForm.encode?
+  #a6e04a42ac67df47
+3.9/prose-16 Unicode.EncodingForm.isString, Unicode.EncodingTest.strings
+  #384f676750c6a041
 3.9/requirement-6 reader
   #5554fe57e1ed7a60
+3.9/requirement-7 Unicode.EncodingForm.isString, Unicode.EncodingTest.strings
+  #904f0e8b69d124a4
+3.9/prose-17 Unicode.EncodingForm.isString, Unicode.EncodingTest.strings
+  #02845b0d3627b96b
+3.9/prose-18 Unicode.EncodingForm.isString, Unicode.EncodingTest.strings
+  #44303c345abb50cc
+3.9/prose-19 Unicode.EncodingForm.isString, Unicode.EncodingTest.strings
+  #4976538a9335a679
+3.9/prose-20 Unicode.EncodingForm.isWellFormed, Unicode.EncodingForm.isWellFormed_iff
+  #ff153350e00a4b2f
 3.9/prose-21 reader
   #96e1f6887289186b
 3.9/prose-22 reader
   #98b1ae3a36f08ac7
+3.9/prose-23 Unicode.EncodingForm.not_begins_inside, Unicode.EncodingTest.sequences_of_utf8
+  #c53f1913250cab21
+3.9/prose-24 Unicode.EncodingForm.not_begins_inside
+  #ae65ec57b177cf20
+3.9/prose-25 Unicode.EncodingForm.isWellFormed, Unicode.EncodingForm.isWellFormed_iff
+  #7e226df69babb38b
+3.9/prose-26 Unicode.EncodingForm.Piece, Unicode.EncodingForm.pieceAtStart
+  #91637b6d419cd672
 3.9/prose-27 reader
   #4dbff8fd3d2e51a3
 3.9/prose-28 reader
   #3c77158d6078218d
 3.9/prose-29 reader
   #87694053f17ad38a
+3.9/prose-30 Unicode.EncodingForm.decodes_iff, Unicode.EncodingForm.length_pieces, Unicode.EncodingTest.sequences_of_utf8, Unicode.EncodingForm.isWellFormed
+  #066a0bb7af55ff01
+3.9/prose-31 Unicode.EncodingForm.isWellFormed, Unicode.EncodingTest.sequences_of_utf8
+  #576933724aad416a
+3.9/prose-32 Unicode.EncodingTest.sequences_of_utf8
+  #38d6c94323754333
+3.9/prose-33 Unicode.EncodingTest.sequences_of_utf8
+  #d6ab86c1bc0be2dc
+3.9/prose-34 Unicode.EncodingTest.sequences_of_utf8, Unicode.EncodingForm.not_begins_inside
+  #828cbb29c0635fd9
+3.9/prose-35 Unicode.EncodingForm.isWellFormed, Unicode.EncodingTest.sequences_of_the_others
+  #5cbe5d0f79bb888d
+3.9/prose-36 Unicode.EncodingForm.isWellFormed, Unicode.EncodingTest.sequences_of_the_others
+  #757abe4333e5b2ec
+3.9/prose-37 Unicode.EncodingForm.isWellFormed, Unicode.EncodingForm.isWellFormed_iff
+  #adeff5580aa79ce2
 3.9/prose-38 reader
   #bafceeb80126758b
 3.9/prose-39 reader
@@ -1108,30 +1188,92 @@ heading-1/prose-3 reader
   #04c6303315fa4497
 3.9/prose-41 reader
   #90318b184a6c2f7a
+3.9/prose-42 Unicode.EncodingTest.sequences_of_the_others
+  #0a825fb28a29e383
+3.9/prose-43 Unicode.EncodingTest.strings
+  #7026719e539110b1
+3.9/requirement-8 Unicode.EncodingForm.isWellFormed, Unicode.EncodingForm.isWellFormed_iff
+  #e3177b6296c4fdf1
+3.9/requirement-9 Unicode.EncodingForm.isWellFormed, Unicode.EncodingTest.sequences_of_utf8, Unicode.EncodingTest.sequences_of_the_others
+  #b0aec5aeb3d108ee
+3.9/requirement-10 Unicode.EncodingForm.isScalarValue_of_mem_decode, Unicode.EncodingForm.decode?, Unicode.EncodingForm.decode_encodeValue
+  #46264287ca7ead94
 3.9/prose-44 reader
   #216ef18ffe79a92c
 3.9/prose-45 reader
   #bb5fd7e42e5f618e
+3.9/table-1 Unicode.EncodingTest.examples_of_table_3_4
+  #c80adbe64d6483b3
+3.9.1/prose-1 Unicode.EncodingForm.encodeValue, Unicode.EncodingTest.examples_of_table_3_4
+  #b7a8bbe69f0c6308
+3.9.1/prose-2 Unicode.EncodingTest.examples_of_table_3_4
+  #2972c071ff1551bf
+3.9.1/prose-3 Unicode.EncodingForm.first, Unicode.EncodingTest.sequences_of_the_others
+  #543b3c7578378635
+3.9.1/prose-4 Unicode.EncodingForm.first, Unicode.EncodingTest.sequences_of_the_others
+  #fe93b1cda4355ada
 3.9.1/prose-5 reader
   #439fc62c74c3bf6e
+3.9.2/prose-1 Unicode.EncodingForm.encodeValue, Unicode.EncodingTest.ends_of_the_rows, Unicode.EncodingTest.bits_of_table_3_5
+  #ce9389a43aff58a6
+3.9.2/prose-2 Unicode.EncodingTest.examples_of_table_3_4
+  #da19bcbb532287af
+3.9.2/prose-3 Unicode.EncodingForm.first, Unicode.EncodingTest.sequences_of_the_others
+  #7c05172b544c6061
 3.9.2/prose-4 reader
   #fc6d58d09b01372c
 3.9.2/prose-5 reader
   #95102de34c727adc
+3.9.2/table-1 Unicode.EncodingTest.bits_of_table_3_5
+  #b73db8423f0f95a9
+3.9.2/prose-6 Unicode.EncodingTest.bits_of_table_3_5
+  #413b239794c9d67b
+3.9.3/prose-1 Unicode.EncodingForm.encodeValue, Unicode.EncodingTest.ends_of_the_rows, Unicode.EncodingTest.bits_of_table_3_6
+  #8362fa1dc765edef
+3.9.3/prose-2 Unicode.EncodingTest.examples_of_table_3_4
+  #c3f03545823f8004
+3.9.3/prose-3 Unicode.EncodingTest.utf8_table_3_7, Unicode.EncodingTest.bytes_by_table_3_7
+  #14f76cc1c8574f14
 3.9.3/prose-4 reader
   #13a5d4a25e6da1c4
+3.9.3/prose-5 Unicode.EncodingTest.sequences_of_utf8
+  #9387bf5ab61eaaf6
 3.9.3/prose-6 reader
   #b9b997e253514aff
 3.9.3/prose-7 reader
   #f0a84f8e1da063b4
+3.9.3/table-1 Unicode.EncodingTest.bits_of_table_3_6
+  #a8f75c9d4f332fe4
+3.9.3/prose-8 Unicode.EncodingTest.utf8_table_3_7
+  #8d3e1a9b58c5828d
+3.9.3/prose-9 Unicode.EncodingTest.sequences_of_utf8
+  #df7747d2c7ffb6b9
+3.9.3/prose-10 Unicode.EncodingTest.sequences_of_utf8
+  #bc72a147b2fe7628
+3.9.3/prose-11 Unicode.EncodingTest.sequences_of_utf8
+  #d406b86f1339736c
 3.9.3/prose-12 reader
   #3863daad32b944b8
+3.9.3/table-2 Unicode.EncodingForm.first, Unicode.EncodingTest.utf8_table_3_7, Unicode.EncodingTest.bytes_by_table_3_7
+  #2ddab26c40233c8f
 3.9.3/prose-13 reader
   #5acb55afff82b91b
+3.9.3/prose-14 Unicode.EncodingTest.bytes_by_table_3_7
+  #73ed4ca009b608ff
+3.9.4/prose-1 Unicode.EncodingForm.convert?, Unicode.EncodingTest.conversions
+  #2d857c8a375919ae
 3.9.4/prose-2 reader
   #14e061af19d224e7
+3.9.4/requirement-1 Unicode.EncodingForm.converts_iff, Unicode.EncodingTest.conversions
+  #ee0d8d8bf611a3b1
+3.9.5/requirement-1 Unicode.EncodingForm.decode_encodeValue, Unicode.EncodingForm.not_begins_inside, Unicode.EncodingTest.maximal_subparts
+  #032893e6804917aa
+3.9.5/requirement-2 Unicode.EncodingTest.maximal_subparts
+  #b8d3bcf990ebfbe8
 3.9.5/prose-1 reader
   #ecadf0eb4bbdb834
+3.9.5/requirement-3 Unicode.EncodingForm.decode, Unicode.EncodingTest.maximal_subparts
+  #a94ac601c8d80c00
 3.9.5/prose-2 reader
   #9c1fa2b79d309445
 3.9.6/prose-1 reader
@@ -1140,48 +1282,118 @@ heading-1/prose-3 reader
   #5e58542138d9c5b8
 3.9.6/prose-3 reader
   #0349866a975d0c5a
+3.9.6/prose-4 Unicode.EncodingForm.IsUnconvertible, Unicode.EncodingForm.maximal_subpart
+  #86f26d99536155fd
+3.9.6/prose-5 Unicode.EncodingForm.maximal_subpart, Unicode.EncodingForm.pieceAtStart
+  #f0882a8dfcc59a69
+3.9.6/prose-6 Unicode.EncodingForm.maximal_subpart, Unicode.EncodingForm.IsInitial
+  #ca8a8535ff41f16b
+3.9.6/prose-7 Unicode.EncodingForm.maximal_subpart
+  #5d6931ae4e58dc38
 3.9.6/prose-8 reader
   #c4117e1e41799c8a
 3.9.6/prose-9 reader
   #b98a422d3229a802
+3.9.6/prose-10 Unicode.EncodingForm.pieces
+  #e8468f745b3de034
+3.9.6/prose-11 Unicode.EncodingForm.decode, Unicode.EncodingTest.maximal_subparts
+  #4a0e4582caaf368a
+3.9.6/prose-12 Unicode.EncodingForm.piecesWith, Unicode.EncodingTest.maximal_subparts
+  #eddea9630f23b075
 3.9.6/prose-13 reader
   #981668e93d39adee
 3.9.6/prose-14 reader
   #38f86ca91c43bcd9
 3.9.6/prose-15 reader
   #32e32ec13662febc
+3.9.6/table-1 Unicode.EncodingTest.maximal_subparts
+  #def6ab12ce5ccabb
 3.9.6/prose-16 reader
   #566c1e45c0598994
 3.9.6/prose-17 reader
   #753a269cc7b93354
+3.9.6/table-2 Unicode.EncodingTest.maximal_subparts
+  #6e2c0e464dc9667e
 3.9.6/prose-18 reader
   #d8a04624bf5346d8
 3.9.6/prose-19 reader
   #72892a92ee1bf1c4
+3.9.6/table-3 Unicode.EncodingTest.maximal_subparts
+  #ac97ff75944359da
 3.9.6/prose-20 reader
   #88d536114e583512
 3.9.6/prose-21 reader
   #a88cd1b8e530615c
+3.9.6/table-4 Unicode.EncodingTest.maximal_subparts
+  #f03d096371e5b30e
 3.9.6/prose-22 reader
   #7caa62f291a47181
+3.10/prose-1 Unicode.EncodingScheme
+  #74e65d87733387b5
 3.10/prose-2 reader
   #a36d8b82111f879f
 3.10/prose-3 reader
   #a1706fd020f6dc9b
+3.10/prose-4 Unicode.EncodingScheme.serialize, Unicode.EncodingTest.schemes_of_utf16
+  #fe37e0b8087d7a5e
 3.10/prose-5 reader
   #c3aa3676d914fc6c
 3.10/prose-6 reader
   #6cb8a4e56d9c8c32
 3.10/requirement-1 reader
   #4b67918a0ab6a76f
+3.10/prose-7 Unicode.EncodingScheme.serialize, Unicode.EncodingTest.schemes_of_utf16
+  #fa99be1356163b90
+3.10/prose-8 Unicode.EncodingTest.schemes_of_utf16
+  #2b5d4915149bef96
+3.10/prose-9 Unicode.EncodingTest.byte_order_marks, Unicode.EncodingScheme.parse_serialize
+  #e7ae23089f87dc9d
+3.10/prose-10 Unicode.EncodingScheme.serialize, Unicode.EncodingTest.schemes_of_utf16
+  #dcd9f769d65ef06d
+3.10/prose-11 Unicode.EncodingTest.schemes_of_utf16
+  #d60e6e29054ba8f2
+3.10/prose-12 Unicode.EncodingTest.byte_order_marks
+  #a1cb3a33dfd16959
+3.10/prose-13 Unicode.EncodingScheme.serialize, Unicode.EncodingTest.schemes_of_utf16
+  #c094686b88e315f7
+3.10/prose-14 Unicode.EncodingTest.schemes_of_utf16
+  #c8fc64a53b4f07f4
+3.10/prose-15 Unicode.EncodingScheme.markedOrder?, Unicode.EncodingScheme.parse_serialize_marked, Unicode.EncodingTest.byte_order_marks, Unicode.EncodingScheme.parse
+  #81e14ffa692e3db4
+3.10/requirement-2 Unicode.EncodingScheme.serialize, Unicode.EncodingTest.schemes_of_utf16, Unicode.EncodingScheme.parse, Unicode.EncodingTest.byte_order_marks
+  #d65fc4fd60739c4a
 3.10/prose-16 reader
   #faabfde1ff2cb886
 3.10/prose-17 reader
   #486ba2c9e6f04751
+3.10/table-1 Unicode.EncodingTest.schemes_of_utf16
+  #f0aa105d7451a322
+3.10/prose-18 Unicode.EncodingScheme.serialize, Unicode.EncodingTest.schemes_of_utf32
+  #09c2ba447fe314bf
+3.10/prose-19 Unicode.EncodingTest.schemes_of_utf32
+  #fe6474359871f702
+3.10/prose-20 Unicode.EncodingTest.byte_order_marks
+  #93618bccd4166493
+3.10/prose-21 Unicode.EncodingScheme.serialize, Unicode.EncodingTest.schemes_of_utf32
+  #6bb029d1323897cc
+3.10/prose-22 Unicode.EncodingTest.schemes_of_utf32
+  #9238a11abf4c074a
+3.10/prose-23 Unicode.EncodingTest.byte_order_marks
+  #782e525f1f23f3b3
+3.10/prose-24 Unicode.EncodingScheme.serialize, Unicode.EncodingTest.schemes_of_utf32
+  #6e109604902253ca
+3.10/prose-25 Unicode.EncodingTest.schemes_of_utf32
+  #b44a68377647df3c
+3.10/prose-26 Unicode.EncodingScheme.markedOrder?, Unicode.EncodingScheme.parse_serialize_marked, Unicode.EncodingTest.byte_order_marks, Unicode.EncodingScheme.parse
+  #83f01440b2d3c436
+3.10/requirement-3 Unicode.EncodingScheme.serialize, Unicode.EncodingTest.schemes_of_utf32, Unicode.EncodingScheme.parse, Unicode.EncodingTest.byte_order_marks
+  #de7b6aed038b67c2
 3.10/prose-27 reader
   #76ea43c449d75819
 3.10/prose-28 reader
   #b5660c3d0fa9818a
+3.10/table-2 Unicode.EncodingTest.schemes_of_utf32
+  #080f381d69fb7c1a
 3.10/requirement-4 reader
   #031829a781d40294
 3.10/requirement-5 out it says how standards are to be written
@@ -1204,15 +1416,15 @@ heading-1/prose-3 reader
   #bffc7397b36758a5
 3.11.2/prose-1 reader
   #24c653cb14fa0e35
-3.11.2/prose-2 Unicode.Database.isStarter
+3.11.2/prose-2 Unicode.PropertyNamesTest.combining_classes_by_table_15
   #9a762aa9629e8c7f
-3.11.2/prose-3 Unicode.Database.isStarter
+3.11.2/prose-3 Unicode.ConformanceTest.canonical_ordering, Unicode.DefaultsTest.values_of_unassigned_code_points, Unicode.ConformanceTest.starters_and_marks
   #cc490b3ad6e41c38
 3.11.2/prose-4 reader
   #4fca0c17390ffd06
-3.11.2/requirement-1 Unicode.NormalizationTest.kinds_are_as_stated
+3.11.2/requirement-1 Unicode.ConformanceTest.starters_and_marks
   #0deca685ee43d8cf
-3.11.2/prose-5 Unicode.Database.isFixedPosition
+3.11.2/prose-5 Unicode.Database.isFixedPosition, Unicode.ConformanceTest.canonical_ordering
   #1c1f605c8b686373
 3.11.2/prose-6 reader
   #55c9cc61b0c61d8a
@@ -1232,29 +1444,29 @@ heading-1/prose-3 reader
   #8f0d56fb5d44754e
 3.11.2/requirement-4 reader
   #87f6f03145b0abce
-3.11.2/prose-12 Unicode.Database.order
+3.11.2/prose-12 Unicode.Database.order, Unicode.ConformanceTest.canonical_ordering
   #858bf6ff2734c18f
-3.11.3/prose-1 Unicode.Database.normalize
+3.11.3/prose-1 Unicode.Database.normalize, Unicode.ConformanceTest.nothing_is_taken_out
   #3fc1cf07a98ccb29
-3.11.4/prose-1 Unicode.Database.isStarter
+3.11.4/prose-1 Unicode.Database.isStarter, Unicode.ConformanceTest.starters_and_marks
   #227c0c9b4405982e
-3.11.4/prose-2 Unicode.Database.isStarter
+3.11.4/prose-2 Unicode.ConformanceTest.starters_and_marks
   #3bd51c2aa7932516
-3.11.4/prose-3 Unicode.Database.isStarter
+3.11.4/prose-3 Unicode.Database.isStarter, Unicode.ConformanceTest.starters_and_marks
   #f9cca05a80c32fd1
-3.11.4/prose-4 Unicode.NormalizationTest.kinds_are_as_stated
+3.11.4/prose-4 Unicode.ConformanceTest.starters_and_marks
   #8809452f0e9da024
 3.11.4/prose-5 reader
   #564e8c69533c42de
-3.11.4/table-1 Unicode.Database.isStarter
+3.11.4/table-1 Unicode.ConformanceTest.starters_and_marks
   #dd6c42830f21877c
 3.11.4/requirement-1 reader
   #b2d4387e5a526df0
-3.11.5/prose-1 Unicode.Database.isReorderable
+3.11.5/prose-1 Unicode.Database.isReorderable, Unicode.ConformanceTest.pairs_by_table_3_15
   #c1feeffdaae50d89
-3.11.5/prose-2 Unicode.Database.order
+3.11.5/prose-2 Unicode.Database.order, Unicode.Database.order_unique
   #53a376ea741498ff
-3.11.5/prose-3 Unicode.Database.order
+3.11.5/prose-3 Unicode.Database.isOrdered_order
   #4ac1009756c4cdac
 3.11.5/prose-4 reader
   #52d54038f70e5920
@@ -1262,73 +1474,75 @@ heading-1/prose-3 reader
   #ebed1587f853283e
 3.11.5/prose-6 reader
   #2b5857bb4414704d
-3.11.5/table-1 Unicode.NormalizationTest.kinds_of_decompositions
+3.11.5/table-1 Unicode.ConformanceTest.pairs_by_table_3_15
   #e37bbaaf8e43e5bd
-3.11.6/prose-1 Unicode.Database.isSingleton
+3.11.6/prose-1 Unicode.Database.isSingleton, Unicode.ConformanceTest.exclusions
   #1e1f10b137cb21c5
-3.11.6/prose-2 Unicode.Database.mapping?
+3.11.6/prose-2 Unicode.ConformanceTest.exclusions, Unicode.Database.mapping?
   #86db87d96053a11e
-3.11.6/prose-3 Unicode.NormalizationTest.kinds_of_decompositions
+3.11.6/prose-3 Unicode.ConformanceTest.examples_of_decompositions
   #0058b0b5feeb7e8b
 3.11.6/prose-4 reader
   #5a0fda3c318f9eaf
-3.11.6/prose-5 Unicode.Database.isExpanding
+3.11.6/prose-5 Unicode.Database.isExpanding, Unicode.ConformanceTest.examples_of_decompositions
   #f83d8dffbc83359e
-3.11.6/prose-6 Unicode.Database.isStarterDecomposition
+3.11.6/prose-6 Unicode.Database.isStarterDecomposition, Unicode.NormalizationTest.kinds_of_decompositions
   #9646bbf7c284c5cf
 3.11.6/prose-7 reader
   #ee2fb6465c491ace
-3.11.6/prose-8 Unicode.Database.isNonStarterDecomposition
+3.11.6/prose-8 Unicode.Database.isNonStarterDecomposition, Unicode.ConformanceTest.examples_of_decompositions
   #f0be37f29883c2df
-3.11.6/prose-9 Unicode.NormalizationTest.kinds_of_decompositions
+3.11.6/prose-9 Unicode.ConformanceTest.examples_of_decompositions
   #8c3f3832f0b719e9
-3.11.6/prose-10 Unicode.NormalizationTest.kinds_of_decompositions
+3.11.6/prose-10 Unicode.ConformanceTest.examples_of_decompositions
   #a024c435c3614020
 3.11.6/prose-11 reader
   #490fdd43864309a7
-3.11.6/prose-12 Unicode.Database.isFullCompositionExclusion_of_list
+3.11.6/prose-12 Unicode.Database.isFullCompositionExclusion_of_list, Unicode.ConformanceTest.exclusions
   #26aa29cedf54c30b
 3.11.6/prose-13 Unicode.Database.isFullCompositionExclusion_of_list
   #c9aa8899cf88c604
-3.11.6/prose-14 Unicode.Database.exclusions_are_three_kinds
+3.11.6/prose-14 Unicode.Database.exclusions_are_three_kinds, Unicode.ConformanceTest.exclusions
   #05eeeca2f8c34535
-3.11.6/prose-15 Unicode.Database.exclusions_are_three_kinds
+3.11.6/prose-15 Unicode.Database.exclusions_are_three_kinds, Unicode.ConformanceTest.exclusions
   #b52bafe5c39ab32f
 3.11.6/prose-16 Unicode.Database.exclusions_are_three_kinds
   #e1c72bc14105bff0
-3.11.6/prose-17 Unicode.Database.isPrimaryComposite
+3.11.6/prose-17 Unicode.Database.isPrimaryComposite, Unicode.ConformanceTest.exclusions
   #51b0506d51a914d4
 3.11.6/prose-18 Unicode.Database.composite_iff
   #65d975d10e898434
-3.11.6/prose-19 Unicode.Database.isBlocked
+3.11.6/prose-19 Unicode.Database.isBlocked, Unicode.ConformanceTest.blocked_and_composed
   #ac18feefb779ee41
 3.11.6/prose-20 reader
   #f7fbb25e9ba43100
-3.11.6/prose-21 Unicode.Database.isNonBlockedPair
+3.11.6/prose-21 Unicode.Database.isNonBlockedPair, Unicode.ConformanceTest.compositions_over_marks
   #34b1cc17a37c14d9
-3.11.6/prose-22 Unicode.NormalizationTest.non_blocked_pairs_examples
+3.11.6/prose-22 Unicode.ConformanceTest.compositions_over_marks
   #fa317d67235e60bc
-3.11.6/prose-23 Unicode.Database.compose
+3.11.6/prose-23 Unicode.Database.compose, Unicode.ConformanceTest.blocked_and_composed
   #d64b1e72abdf0238
-3.11.6/prose-24 Unicode.Database.composeAfter
+3.11.6/prose-24 Unicode.Database.composeAfter, Unicode.ConformanceTest.blocked_and_composed
   #4282a6d548a8be79
-3.11.6/prose-25 Unicode.Database.composeAfter, Unicode.Database.composite_iff
+3.11.6/prose-25 Unicode.Database.composeAfter, Unicode.Database.composite_iff, Unicode.ConformanceTest.blocked_and_composed
   #922bacc703578e5e
-3.11.6/prose-27 Unicode.NormalizationTest.non_blocked_pairs_examples
+3.11.6/prose-26 Unicode.Database.noPair_compose
+  #413f5f5d99670d85
+3.11.6/prose-27 Unicode.ConformanceTest.compositions_over_marks
   #51306566d56029bf
-3.11.6/prose-28 Unicode.NormalizationTest.non_blocked_pairs_examples
+3.11.6/prose-28 Unicode.ConformanceTest.compositions_over_marks
   #e0795ac799f688b5
 3.11.7/prose-1 reader
   #bd93d2091b23e5b4
-3.11.7/prose-2 Unicode.Database.normalize
+3.11.7/prose-2 Unicode.Database.normalize, Unicode.NormalizationTest.basic_examples
   #759df7b4487d244c
-3.11.7/prose-3 Unicode.Database.normalize
+3.11.7/prose-3 Unicode.Database.normalize, Unicode.NormalizationTest.compatibility_examples
   #a2f1988800989037
-3.11.7/prose-4 Unicode.Database.normalize
+3.11.7/prose-4 Unicode.Database.normalize, Unicode.NormalizationTest.basic_examples
   #9c6cb8922ef4af33
-3.11.7/prose-5 Unicode.Database.normalize
+3.11.7/prose-5 Unicode.Database.normalize, Unicode.NormalizationTest.compatibility_examples
   #392b8dd5a1aae914
-3.11.7/prose-6 Unicode.Database.normalize
+3.11.7/prose-6 Unicode.Database.normalize, Unicode.Database.decomposition
   #cc83948f1f63c820
 3.11.7/prose-7 Unicode.Database.normalize
   #37d5cebccf32094c
@@ -1344,53 +1558,53 @@ heading-1/prose-3 reader
   #60d5ae0d42409baa
 3.12.1/prose-1 Unicode.Database.isSyllable
   #a1cdd1098a5bc88e
-3.12.1/prose-2 Unicode.Database.isLeadingJamo
+3.12.1/prose-2 Unicode.Database.isLeadingJamo, Unicode.ConformanceTest.parts_of_syllables
   #2cb2858b8a76fecc
 3.12.1/prose-3 reader
   #b09d1e0e9e20aef9
-3.12.1/prose-4 Unicode.Database.syllableAfter
+3.12.1/prose-4 Unicode.Database.syllableAfter, Unicode.ConformanceTest.parts_of_syllables
   #212571afe2d0fa54
 3.12.1/requirement-1 reader
   #58cd0fc23f260016
 3.12.1/prose-5 reader
   #af352443afc2c0c9
-3.12.1/prose-6 Unicode.Database.choseongFiller, Unicode.Run.ofText
+3.12.1/prose-6 Unicode.Database.choseongFiller, Unicode.ConformanceTest.parts_of_syllables
   #41abe6c6d132f1ca
 3.12.1/prose-7 reader
   #7abbb4f9edeff262
-3.12.1/prose-8 Unicode.Database.isVowelJamo
+3.12.1/prose-8 Unicode.Database.isVowelJamo, Unicode.ConformanceTest.parts_of_syllables
   #8e21689dd7b2b0d6
 3.12.1/prose-9 reader
   #fb697787ae950b3a
-3.12.1/prose-10 Unicode.Database.syllableAfter
+3.12.1/prose-10 Unicode.Database.syllableAfter, Unicode.ConformanceTest.parts_of_syllables
   #98a3a296194d7a3f
 3.12.1/requirement-2 reader
   #78930850f40f4172
 3.12.1/prose-11 reader
   #98fdc022d115b996
-3.12.1/prose-12 Unicode.Database.jungseongFiller, Unicode.Run.ofText
+3.12.1/prose-12 Unicode.Database.jungseongFiller, Unicode.ConformanceTest.parts_of_syllables
   #13bec446bd8c4862
 3.12.1/prose-13 reader
   #a3c795fc39d406da
-3.12.1/prose-14 Unicode.Database.isTrailingJamo
+3.12.1/prose-14 Unicode.Database.isTrailingJamo, Unicode.ConformanceTest.parts_of_syllables
   #fab8d784a7d812b4
 3.12.1/prose-15 reader
   #d879dc806610047d
-3.12.1/prose-16 Unicode.Database.syllableAfter
+3.12.1/prose-16 Unicode.Database.syllableAfter, Unicode.ConformanceTest.parts_of_syllables
   #fa97570edd8076de
 3.12.1/requirement-3 reader
   #9e06c2467ca4bc8c
 3.12.1/prose-17 reader
   #a1ddd10ccfdd057d
-3.12.1/prose-18 Unicode.Database.isSyllable
+3.12.1/prose-18 Unicode.Database.isSyllable, Unicode.ConformanceTest.parts_of_syllables
   #65031206d7db84e1
 3.12.1/prose-19 Unicode.Hangul.mapping?_iff
   #475f686aa52a14aa
-3.12.1/prose-20 Unicode.Database.isSyllable
+3.12.1/prose-20 Unicode.Database.isSyllable, Unicode.ConformanceTest.parts_of_syllables
   #3e980955efc791b6
 3.12.1/prose-21 Unicode.Hangul.mapping?_iff
   #ca0fea4ee8d86e16
-3.12.1/prose-22 Unicode.Database.isSyllable
+3.12.1/prose-22 Unicode.Database.isSyllable, Unicode.ConformanceTest.parts_of_syllables
   #1afb7a9a0cce7d0a
 3.12.1/requirement-4 reader
   #0a26a7ef66550cde
@@ -1398,13 +1612,13 @@ heading-1/prose-3 reader
   #cc10d180864fea73
 3.12.1/requirement-5 reader
   #38277c2df457ef8f
-3.12.1/prose-24 Unicode.Database.isSyllableBlock
+3.12.1/prose-24 Unicode.Database.isSyllableBlock, Unicode.NormalizationTest.syllable_blocks_are_as_defined
   #e5fee79dd6b82a46
-3.12.1/prose-25 Unicode.NormalizationTest.syllable_blocks_are_as_defined
+3.12.1/prose-25 Unicode.NormalizationTest.syllable_blocks_are_as_defined, Unicode.ConformanceTest.parts_of_syllables
   #abe152f067eb731b
-3.12.1/requirement-6 Unicode.NormalizationTest.syllable_blocks_are_as_defined
+3.12.1/requirement-6 Unicode.ConformanceTest.parts_of_syllables
   #7c895b1e17a5a436
-3.12.1/requirement-7 Unicode.NormalizationTest.syllable_blocks_are_as_defined
+3.12.1/requirement-7 Unicode.ConformanceTest.parts_of_syllables
   #8144fed81ce63470
 3.12.1/prose-26 reader
   #cf6b057d9cfbffa7
@@ -1418,27 +1632,41 @@ heading-1/prose-3 reader
   #0216b82e76add020
 3.12.2/prose-4 reader
   #e2e8cc6a27ea231d
+3.12.2/data-1 Unicode.Hangul.SCount, Unicode.ConformanceTest.arithmetic_of_syllables
+  #f4a34f8a38d24444
 3.12.2/prose-5 reader
   #0e14d2dee38cb35b
 3.12.2/prose-6 Unicode.Hangul.index?
   #22f3cded1dd3fb44
+3.12.2/data-2 Unicode.Hangul.index?, Unicode.Hangul.index?_iff
+  #af0cb701a168e82b
 3.12.2/prose-7 Unicode.Hangul.mapping?
   #87453f786721c73f
+3.12.2/data-3 Unicode.Hangul.mapping?, Unicode.Hangul.mapping?_iff
+  #6006ce4290796295
 3.12.2/prose-8 Unicode.Hangul.mapping?
   #551b7f9fc1ba8d98
+3.12.2/data-4 Unicode.Hangul.mapping?, Unicode.Hangul.mapping?_iff
+  #fe601719974e7de5
 3.12.2/prose-9 reader
   #478171046486abbc
-3.12.2/prose-10 Unicode.DatabaseTest.values_of_every_kind
+3.12.2/prose-10 Unicode.MappingsTest.mapping_of_a_syllable
   #4de2517a27c3488c
-3.12.2/requirement-1 Unicode.Hangul.decomposition?, Unicode.Hangul.decomposition?_eq
+3.12.2/requirement-1 Unicode.Hangul.decomposition?_eq, Unicode.Hangul.decomposition?
   #d45083e5e8cc52e7
-3.12.2/prose-11 Unicode.Hangul.decomposition?
+3.12.2/data-5 Unicode.Hangul.decomposition?
+  #99d3d4bf3d30dce3
+3.12.2/prose-11 Unicode.Hangul.decomposition?, Unicode.ConformanceTest.arithmetic_of_syllables
   #9ad4902589c4d20e
-3.12.2/prose-12 Unicode.NormalizationTest.hangul_examples
+3.12.2/prose-12 Unicode.ConformanceTest.arithmetic_of_syllables
   #9b0134974147b5f9
-3.12.2/prose-13 Unicode.NormalizationTest.hangul_examples
+3.12.2/data-6 Unicode.ConformanceTest.arithmetic_of_syllables
+  #bb3078764ab9cd14
+3.12.2/prose-13 Unicode.ConformanceTest.arithmetic_of_syllables
   #bcbf181afbed6f13
-3.12.2/prose-14 Unicode.NormalizationTest.hangul_examples
+3.12.2/data-7 Unicode.ConformanceTest.arithmetic_of_syllables
+  #7e0d1cc915ba5759
+3.12.2/prose-14 Unicode.ConformanceTest.arithmetic_of_syllables
   #eb099b6c6073113a
 3.12.3/prose-1 Unicode.Hangul.compose?
   #92435f0b94592104
@@ -1446,30 +1674,48 @@ heading-1/prose-3 reader
   #026870d82f44cfc2
 3.12.3/prose-2 Unicode.Hangul.compose_iff
   #a93dc5ba0721e0f5
-3.12.3/prose-3 Unicode.NormalizationTest.hangul_examples
+3.12.3/prose-3 Unicode.ConformanceTest.arithmetic_of_syllables
   #343619227e803f6b
 3.12.3/prose-4 reader
   #aceaf4101766e9df
 3.12.3/prose-5 Unicode.Hangul.compose?
   #cf5251cc4fcf3734
-3.12.3/prose-6 Unicode.Hangul.compose?
+3.12.3/data-1 Unicode.Hangul.compose?, Unicode.Hangul.compose_iff_of_index
+  #d48b8c8fcc207330
+3.12.3/prose-6 Unicode.Hangul.compose?, Unicode.ConformanceTest.arithmetic_of_syllables
   #9241f1f51db881e0
+3.12.3/data-2 Unicode.Hangul.compose?, Unicode.ConformanceTest.arithmetic_of_syllables
+  #d249552a5cb5c65d
 3.12.3/prose-7 Unicode.Hangul.compose?
   #216481759ddb61b2
-3.12.3/prose-8 Unicode.NormalizationTest.hangul_examples
+3.12.3/data-3 Unicode.Hangul.compose?, Unicode.Hangul.compose_iff_of_index
+  #b2c66207b9d37059
+3.12.3/prose-8 Unicode.ConformanceTest.arithmetic_of_syllables
   #1a9c7b3005ac32d2
-3.12.3/prose-9 Unicode.NormalizationTest.hangul_examples
+3.12.3/data-4 Unicode.ConformanceTest.arithmetic_of_syllables
+  #a72d5b8e3e84c5aa
+3.12.3/prose-9 Unicode.ConformanceTest.arithmetic_of_syllables
   #00ff521fc22fe15c
+3.12.3/data-5 Unicode.ConformanceTest.arithmetic_of_syllables
+  #20bdbb144bec740d
+3.12.4/data-4 Unicode.ConformanceTest.arithmetic_of_syllables
+  #7e0d1cc915ba5759
 3.12.5/prose-1 reader
   #d129034a83812a41
 3.12.5/prose-2 reader
   #1b52a813650c983d
+3.12.5/data-1 Unicode.Hangul.SCount, Unicode.ConformanceTest.arithmetic_of_syllables
+  #5536aff48ced1738
 3.12.5/prose-3 reader
   #645cd77b1a7422fb
+3.12.5/data-2 Unicode.Hangul.decomposition?
+  #b503118f8660aba7
 3.12.5/prose-4 reader
   #3190f23424fe1b9f
-3.12.5/requirement-1 Unicode.Hangul.compose?, Unicode.NormalizationTest.hangul_examples
+3.12.5/requirement-1 Unicode.ConformanceTest.arithmetic_of_syllables
   #5ed3c781b73cfcc6
+3.12.5/data-3 Unicode.Hangul.compose?, Unicode.ConformanceTest.arithmetic_of_syllables
+  #943db98dd101345b
 3.12.5/prose-5 reader
   #c11095b09ada42a6
 3.12.5/prose-6 reader
@@ -1484,9 +1730,9 @@ heading-1/prose-3 reader
   #08c7ea9f75af92c7
 3.13/prose-4 Unicode.SpecialCase
   #342cbe8dc58ef762
-3.13/prose-5 Unicode.Database.toUppercase, Unicode.Database.toLowercase
+3.13/prose-5 Unicode.CasingTest.turkic_letters
   #7afa9c6caab566f3
-3.13/prose-6 Unicode.Database.toUppercase, Unicode.Database.toLowercase
+3.13/prose-6 Unicode.CasingTest.lithuanian_dots
   #55487c90d002cea0
 3.13/prose-7 reader
   #03e41151773ae1cb
@@ -1502,15 +1748,15 @@ heading-1/prose-3 reader
   #e2e2d8bf069d5605
 3.13/requirement-1 reader
   #c8d295896e3bd5b1
-3.13.1/prose-1 Unicode.Database.fullMapping, Unicode.Database.mapped
+3.13.1/prose-1 Unicode.Database.fullMapping, Unicode.ConformanceTest.foldings
   #c11022fe4d29f0da
 3.13.1/prose-2 reader
   #a45c1ea4756541f1
-3.13.1/prose-3 Unicode.derived_properties_follow_from_the_others
+3.13.1/prose-3 Unicode.DerivedPropertiesTest.classes_are_derived
   #d1decc15101dc850
 3.13.1/prose-4 reader
   #27ee407b5a3652b8
-3.13.1/prose-5 Unicode.derived_properties_follow_from_the_others
+3.13.1/prose-5 Unicode.DerivedPropertiesTest.classes_are_derived
   #d614d5e8002ed2bd
 3.13.1/prose-6 reader
   #d7c127212c4914bd
@@ -1524,11 +1770,11 @@ heading-1/prose-3 reader
   #04051e7e7e787f17
 3.13.1/prose-11 reader
   #0909e6cc1c00c1f3
-3.13.1/table-1 Unicode.Database.isFinalSigma, Unicode.Database.isAfterSoftDotted, Unicode.Database.isMoreAbove, Unicode.Database.isBeforeDot, Unicode.Database.isAfterI
+3.13.1/table-1 Unicode.Database.isFinalSigma, Unicode.Database.isAfterSoftDotted, Unicode.Database.isMoreAbove, Unicode.Database.isBeforeDot, Unicode.Database.isAfterI, Unicode.ConformanceTest.contexts
   #9ed108d487c03649
 3.13.1/prose-12 reader
   #318a35775b5973e5
-3.13.1/prose-13 Unicode.Database.isFinalSigma, Unicode.Database.afterIgnorable
+3.13.1/prose-13 Unicode.Database.isFinalSigma, Unicode.ConformanceTest.contexts
   #5d41eba74b30386f
 3.13.1/prose-14 reader
   #4e55bbf3c9f3ea5d
@@ -1536,11 +1782,11 @@ heading-1/prose-3 reader
   #a8172bcf0e14f044
 3.13.2/prose-2 reader
   #f0409b7e447e0d02
-3.13.2/prose-3 Unicode.Database.toUppercase
+3.13.2/prose-3 Unicode.Database.toUppercase, Unicode.ConformanceTest.foldings
   #57bc1181af72cf2a
-3.13.2/prose-4 Unicode.Database.toLowercase
+3.13.2/prose-4 Unicode.Database.toLowercase, Unicode.ConformanceTest.foldings
   #8ab27ca63b49786b
-3.13.2/requirement-1 Unicode.Database.simpleMapping, Unicode.Database.specialCase?
+3.13.2/requirement-1 Unicode.Database.simpleMapping, Unicode.ConformanceTest.foldings, Unicode.CasingTest.turkic_letters
   #4762271f75962f79
 3.13.2/prose-6 reader
   #010f527fda937c2d
@@ -1554,25 +1800,25 @@ heading-1/prose-3 reader
   #d5d0465bab0cd0f6
 3.13.3/requirement-1 reader
   #6e14a5e77201d7e5
-3.13.3/requirement-2 Unicode.Database.folding
+3.13.3/requirement-2 Unicode.Database.folding, Unicode.ConformanceTest.foldings
   #a6909474b7a47d13
-3.13.3/prose-2 Unicode.Database.toCasefold_toUppercase, Unicode.Database.toCasefold_toLowercase, Unicode.Database.toCasefold_titlecaseWords, Unicode.Database.caselessKey
+3.13.3/prose-2 Unicode.Database.toCasefold_toUppercase, Unicode.Database.toCasefold_toLowercase, Unicode.Database.toCasefold_titlecaseWords, Unicode.CasingTest.upper_case_that_does_not_match; issue folding-of-dotless-i
   #9e2211f855b4a23a
-3.13.3/prose-3 Unicode.Database.toCasefold
+3.13.3/prose-3 Unicode.Database.toCasefold, Unicode.ConformanceTest.foldings
   #5054825047693753
 3.13.3/prose-4 Unicode.Database.toCasefold
   #18ce176153ec5e1b
-3.13.3/prose-5 Unicode.Database.simpleFolding
+3.13.3/prose-5 Unicode.Database.simpleFolding, Unicode.ConformanceTest.foldings
   #e60e51607c128dee
 3.13.3/prose-6 Unicode.Database.simpleFolding
   #9918d8f8c78ff227
-3.13.3/prose-7 Unicode.Database.toNFKCCasefold
+3.13.3/prose-7 Unicode.Database.toNFKCCasefold, Unicode.ConformanceTest.foldings
   #2557bba5250e0f4e
-3.13.3/prose-8 Unicode.Database.toNFKCCasefold
+3.13.3/prose-8 Unicode.Database.toNFKCCasefold, Unicode.ConformanceTest.foldings
   #9a3ee120bfb08de1
 3.13.3/prose-9 Unicode.Database.toNFKCCasefold
   #568106afdfc7bb54
-3.13.3/prose-10 Unicode.property?
+3.13.3/prose-10 Unicode.MappingsTest.changes_are_in_the_tables
   #43b98bc6d95b3132
 3.13.3/prose-11 reader
   #cbcc87a128e05f8b
@@ -1588,25 +1834,25 @@ heading-1/prose-3 reader
   #30585ea437a09cbe
 3.13.4/prose-5 reader
   #1143480936f5e3dc
-3.13.4/prose-6 Unicode.property?
+3.13.4/prose-6 Unicode.MappingsTest.changes_of_case, Unicode.MappingsTest.changes_are_in_the_tables
   #97a6e90dacc333ca
 3.13.4/prose-7 Unicode.Database.isUppercaseText
   #a7d2a51787be4f03
 3.13.4/prose-8 reader
   #edd8a6939a5c062a
-3.13.4/prose-9 Unicode.property?
+3.13.4/prose-9 Unicode.MappingsTest.changes_of_case, Unicode.MappingsTest.changes_are_in_the_tables
   #a66a5719f4fab6d9
 3.13.4/prose-10 Unicode.Database.isTitlecaseText
   #83b34e3527eb28aa
 3.13.4/prose-11 reader
   #71a7f78a2bc827a6
-3.13.4/prose-12 Unicode.property?
+3.13.4/prose-12 Unicode.MappingsTest.changes_of_case, Unicode.MappingsTest.changes_are_in_the_tables
   #0285db375fb87d33
 3.13.4/prose-13 Unicode.Database.isCasefoldedText
   #068578ed18e97d66
-3.13.4/prose-14 Unicode.CasingTest.table_3_18
+3.13.4/prose-14 Unicode.ConformanceTest.cases_and_matches
   #e07ddfa03cf16fac
-3.13.4/prose-15 Unicode.property?
+3.13.4/prose-15 Unicode.MappingsTest.changes_of_case, Unicode.MappingsTest.changes_are_in_the_tables
   #2d4fc0f88e28c9f3
 3.13.4/prose-16 Unicode.CasingTest.table_3_18
   #61b82c5b364c66d5
@@ -1622,9 +1868,9 @@ heading-1/prose-3 reader
   #cb35aea076f85baa
 3.13.4/prose-21 reader
   #c79edf6433837ce6
-3.13.4/prose-22 Unicode.CasingTest.table_3_18
+3.13.4/prose-22 Unicode.ConformanceTest.cases_and_matches
   #8fff61315d89430a
-3.13.4/prose-23 Unicode.property?
+3.13.4/prose-23 Unicode.DerivedPropertiesTest.rows_of_table_9, Unicode.MappingsTest.changes_are_in_the_tables
   #b5a038f7fb37bf82
 3.13.4/prose-24 reader
   #137e33a93e335565
@@ -1634,19 +1880,19 @@ heading-1/prose-3 reader
   #5e22b42788de2b42
 3.13.5/prose-3 Unicode.Database.isCaselessMatch
   #49e58cc36c7f3342
-3.13.5/requirement-1 Unicode.CasingTest.ways_of_matching
+3.13.5/requirement-1 Unicode.ConformanceTest.cases_and_matches
   #a381fd77ce2594e6
 3.13.5/prose-4 Unicode.Database.caselessKey
   #5536c89077103113
-3.13.5/requirement-2 Unicode.Database.caselessKey
+3.13.5/requirement-2 Unicode.CasingTest.decomposed_before_folding, Unicode.ConformanceTest.cases_and_matches
   #7852c1c874bfb69c
 3.13.5/requirement-3 reader
   #7b93770677139b36
 3.13.5/prose-5 Unicode.Database.caselessKey
   #0d1ba93c2e87c764
-3.13.5/requirement-4 Unicode.CasingTest.ways_of_matching
+3.13.5/requirement-4 Unicode.ConformanceTest.cases_and_matches
   #e021631f43d38d31
-3.13.5/requirement-5 Unicode.Database.toNFKCCasefold
+3.13.5/requirement-5 Unicode.Database.toNFKCCasefold, Unicode.CasingTest.ways_of_matching
   #d9b5c02f2fa24672
 3.13.5/prose-6 reader
   #cbe807b65216ab74

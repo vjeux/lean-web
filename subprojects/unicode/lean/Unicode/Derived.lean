@@ -143,7 +143,7 @@ theorem Class.core_isDerived {k : Nat} (hk : k < classes) : (Class.core k).AreDe
     at h1 h2 h3 h4 h5 h6 h7 h8 h9 h10
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
 
-/-- spec 061 FR1: in every version every code point has the derived properties that its other ones make. -/
+/-- spec 061 FR1: in every version every code point has the derived properties that its other ones make. [UAX #44: 2.1.2/requirement-1/2, 3; 5.3/table-1; 5.5/table-1; Unicode Standard: 3.5.8/prose-2, requirement-1/1, 3, 4; explains: 3.5.8/requirement-1/2] -/
 theorem derived_properties_follow_from_the_others (db : Database) (c : Nat) : (db.core c).AreDerived :=
   Class.core_isDerived (Nat.mod_lt _ (by decide))
 

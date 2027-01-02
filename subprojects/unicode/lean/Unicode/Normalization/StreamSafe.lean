@@ -288,7 +288,7 @@ theorem editions_are_streamable {db : Database} (h : db ∈ editions) : db.IsStr
         rwa [lengthOf_eq] at this
       | false => exact show 1 ≤ 30 by omega
 
-/-- spec 061 FR2: what the process gives is in the format (UAX #15 §13). It is so of code points that are not assigned as well. -/
+/-- spec 061 FR2: what the process gives is in the format (UAX #15 §13). It is so of code points that are not assigned as well. [UAX #15: 4/requirement-5/2] -/
 theorem isStreamSafe_streamSafe {db : Database} (h : db ∈ editions) (text : List Nat) :
     db.isStreamSafe (db.streamSafe text) = true :=
   (editions_are_streamable h).isStreamSafe text

@@ -8,9 +8,9 @@
   #271272feef081fb9
 2/prose-1 reader
   #992dcec6252e9201
-2/requirement-1 Unicode.property?
+2/requirement-1 Unicode.property?, Unicode.PropertyNamesTest.properties_by_table_7
   #8dcc8f45b7b44d52
-2/requirement-2 Unicode.property?
+2/requirement-2 Unicode.property?, Unicode.PropertyNamesTest.properties_by_table_7
   #5a827b992077966e
 2/prose-2 reader
   #6b952c1fd20c3b24
@@ -18,19 +18,19 @@
   #ab87e01f0a2162f8
 2.1.1/prose-1 reader
   #664b4fa26b92154b
-2.1.2/requirement-1 Unicode.derived_properties_follow_from_the_others
+2.1.2/requirement-1 Unicode.DerivedPropertiesTest.classes_are_derived, Unicode.derived_properties_follow_from_the_others
   #f4a594dea8ce2003
 2.1.2/requirement-2 reader
   #3dcf76dbd558297f
 2.1.2/prose-1 reader
   #07fce67ccb23ef7b
-2.1.2/requirement-3 Unicode.property?
+2.1.2/requirement-3 Unicode.DerivedPropertiesTest.joining_types_by_the_derived_file
   #7ffd0ddfc1d5ba2f
 2.1.2/requirement-4 reader
   #9345c99b5bcb9368
 2.1.2/prose-2 reader
   #b3c86ebbbdd4aa5b
-2.1.2/requirement-5 Unicode.property?
+2.1.2/requirement-5 Unicode.DefaultsTest.defaults_of_line_break
   #1967d50f0c72f5da
 2.1.3/requirement-1 reader
   #5915c6868cc91612
@@ -38,7 +38,7 @@
   #fef1d93bfc8cf04e
 2.1.3/requirement-2 reader
   #7afbcfa731607ffb
-2.2/prose-1 Unicode.DatabaseTest.values_that_no_line_has
+2.2/prose-1 Unicode.DefaultsTest.values_of_unassigned_code_points, Unicode.DefaultsTest.binary_values_of_unassigned_code_points
   #eacd91f7dbe9615d
 2.2/prose-2 reader
   #6dbfb6600fce89de
@@ -62,6 +62,8 @@
   #4fdef4af2aa4715e
 2.3.1/prose-4 reader
   #17f04ca824920fa8
+2.3.1/requirement-4 Unicode.PropertyNamesTest.values_without_characters
+  #195f156fe0c694ba
 2.3.2/requirement-1 reader
   #6af394c6fa5d5246
 2.3.2/prose-1 reader
@@ -152,10 +154,12 @@
   #7175cb8e8bd7aaa5
 4.2.3/prose-1 head
   #5b461ff97e866e4b
-4.2.3/prose-2 Unicode.property?
+4.2.3/prose-2 Unicode.DefaultsTest.values_of_ranges
   #5987537442d5853f
 4.2.3/prose-3 head
   #de008fdcb7584d3f
+4.2.3/data-2 Unicode.DefaultsTest.values_of_ranges, Unicode.PropertyNamesTest.categories_of_all_code_points
+  #50d6154e1f4ced40
 4.2.3/prose-4 head
   #db0a1aa69d607a2e
 4.2.4/prose-1 reader
@@ -198,15 +202,15 @@
   #718579ab626b0f8e
 4.2.8/prose-1 reader
   #515cce8134e87f13
-4.2.9/requirement-1 Unicode.DatabaseTest.values_that_no_line_has
+4.2.9/requirement-1 Unicode.DefaultsTest.values_of_unassigned_code_points
   #3c59691d6a5f6ce6
-4.2.9/prose-1 Unicode.DatabaseTest.values_that_no_line_has
+4.2.9/prose-1 Unicode.DefaultsTest.values_of_unassigned_code_points
   #8fa78803291e37ee
-4.2.9/prose-2 Unicode.DatabaseTest.values_that_no_line_has
+4.2.9/prose-2 Unicode.DefaultsTest.values_of_unassigned_code_points, Unicode.DefaultsTest.mappings_to_nothing
   #2dc0cf04766f4e3c
 4.2.9/prose-3 reader
   #eee1486b85eaf5c4
-4.2.9/prose-4 Unicode.DatabaseTest.values_that_no_line_has
+4.2.9/prose-4 Unicode.DefaultsTest.binary_values_of_unassigned_code_points, Unicode.DefaultsTest.defaults_of_extended_pictographic
   #718e4f93b884d978
 4.2.9/prose-5 head
   #418cb905d4e64c5c
@@ -222,19 +226,19 @@
   #96ea53cc21bdf4fc
 4.2.9/prose-10 head
   #e1abcc395229b03c
-4.2.9/table-1 Unicode.DatabaseTest.values_that_no_line_has
+4.2.9/table-1 Unicode.DefaultsTest.values_of_unassigned_code_points, Unicode.DefaultsTest.defaults_of_bidi_class, Unicode.DefaultsTest.defaults_of_line_break, Unicode.DefaultsTest.defaults_of_east_asian_width, Unicode.DefaultsTest.defaults_of_extended_pictographic, Unicode.DefaultsTest.defaults_of_vertical_orientation
   #eb08128d534eba70
 4.2.9.1/requirement-1 head
   #8e0a34ae90a7ee5a
 4.2.9.1/prose-1 head
   #b29f1ee85392ad45
-4.2.9.1/prose-2 Unicode.DatabaseTest.values_that_no_line_has
+4.2.9.1/prose-2 Unicode.DefaultsTest.defaults_of_east_asian_width
   #178c2faa1bf9b169
-4.2.9.1/prose-3 Unicode.DatabaseTest.values_that_no_line_has
+4.2.9.1/prose-3 Unicode.DefaultsTest.defaults_of_line_break; issue uax44-slips
   #63985e9c02e71d2e
-4.2.9.1/prose-4 Unicode.DatabaseTest.values_that_no_line_has
+4.2.9.1/prose-4 Unicode.DefaultsTest.defaults_of_extended_pictographic
   #5e549aa2741ff436
-4.2.9.1/prose-5 Unicode.DatabaseTest.values_that_no_line_has
+4.2.9.1/prose-5 Unicode.DefaultsTest.defaults_of_vertical_orientation
   #8ff7518b28f0d3ef
 4.2.10/prose-1 head
   #307c8d2ea53b6a36
@@ -268,8 +272,14 @@
   #b9a29c4a742ec3b2
 4.2.11/prose-1 head
   #139e3f780db281ec
-4.2.11/requirement-1 Unicode.DatabaseTest.values_of_every_kind
+4.2.11/prose-2 Unicode.DefaultsTest.values_of_a_quotation_mark
+  #dfc1398aa0c02ce5
+4.2.11/requirement-1 Unicode.DefaultsTest.values_of_a_quotation_mark, Unicode.DefaultsTest.mappings_to_nothing
   #acd9ebd7f017ebc7
+4.2.11/data-2 Unicode.DefaultsTest.mappings_to_nothing
+  #9f78f78911f419cd
+4.2.11/prose-3 Unicode.DefaultsTest.mappings_to_nothing
+  #d26299f28b4ad163
 4.2.12/prose-1 reader
   #ebfe674315145401
 4.2.12/prose-2 reader
@@ -316,7 +326,7 @@
   #168fbab9cb3a4f52
 5.1/prose-2 reader
   #764e454fc2b6ba58
-5.1/table-1 Unicode.property?
+5.1/table-1 Unicode.property?, Unicode.PropertyNamesTest.properties_by_table_7
   #22fe1c6aabe59417
 5.2/prose-1 reader
   #851f24e8f46ff7ec
@@ -328,19 +338,19 @@
   #0832077aec679f29
 5.2/prose-5 reader
   #7d0f5151ae62787b
-5.2/table-1 Unicode.PropertyValue
+5.2/table-1 Unicode.PropertyValue, Unicode.PropertyNamesTest.types_by_table_8
   #4a2ae89ce0aeb342
-5.2/prose-6 Unicode.PropertyValue
+5.2/prose-6 Unicode.PropertyNamesTest.types_by_table_8
   #a9ac2a5ad62f3ba6
-5.2/prose-7 Unicode.PropertyValue
+5.2/prose-7 Unicode.PropertyNamesTest.types_by_table_8
   #00811b510eb7d9b7
-5.2/prose-8 Unicode.PropertyValue
+5.2/prose-8 Unicode.PropertyNamesTest.types_by_table_8, Unicode.PropertyNamesTest.names_of_binary_values
   #a0e363460556d068
-5.2/prose-9 Unicode.PropertyValue
+5.2/prose-9 Unicode.PropertyNamesTest.types_by_table_8
   #42a750d541bb301a
 5.2/prose-10 reader
   #8603e643f69544a9
-5.2/prose-11 Unicode.PropertyValue
+5.2/prose-11 Unicode.PropertyValue, Unicode.PropertyNamesTest.types_by_table_8
   #9322bf4f6046ac1c
 5.2/prose-12 reader
   #9fdadc29b6f6ec6a
@@ -360,14 +370,42 @@
   #787bd82b1368119e
 5.3/prose-1 reader
   #30acd15ec310346f
-5.3/table-1 Unicode.property?
+5.3/table-1 Unicode.property?, Unicode.PropertyNamesTest.types_by_table_8, Unicode.DerivedPropertiesTest.digits_are_old, Unicode.MappingsTest.tables_have_changes, Unicode.derived_properties_follow_from_the_others, Unicode.DerivedPropertiesTest.classes_are_derived, Unicode.DerivedPropertiesTest.ignorable_code_points_are_derived, Unicode.DerivedPropertiesTest.rows_of_table_9, Unicode.DerivedPropertiesTest.rows_of_the_list_of_properties, Unicode.DerivedPropertiesTest.examples_of_table_9, Unicode.DerivedPropertiesTest.rows_of_ideographs, Unicode.DerivedPropertiesTest.rows_of_numbers, Unicode.DerivedPropertiesTest.joining_types_by_the_derived_file, Unicode.DerivedPropertiesTest.emoji_properties, Unicode.MappingsTest.changes_of_case, Unicode.MappingsTest.changes_are_in_the_tables
   #1d1395909015f07c
 5.3.1/prose-1 reader
   #30c9ee306305e90e
 5.3.1/prose-2 head
   #3b6de6487325572b
+5.3.1/prose-3 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #6723cc7984b82f69
+5.3.1/prose-4 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #ecbffbefa0274b60
+5.3.1/prose-5 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #85e40181e60cf856
+5.3.1/prose-6 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #6a771835bc733996
 5.3.1/prose-7 reader
   #8fab2a5d279e549d
+5.3.1/prose-8 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #969de3feb47d7ba5
+5.3.1/prose-9 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #db4bdcd5dbb495e2
+5.3.1/prose-10 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #98f79242512fc168
+5.3.1/prose-11 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #8b67449e91414478
+5.3.1/prose-12 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #a13f1553fda8faa6
+5.3.1/prose-13 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #69802b6565bdccd6
+5.3.1/prose-14 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #6bd9d7d34473688d
+5.3.1/prose-15 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #a3c86ab06c06a557
+5.3.1/prose-16 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #4a8dfd885e1681c8
+5.3.1/prose-17 Unicode.DerivedPropertiesTest.conjunct_breaks_are_derived
+  #37924123067e2e0d
 5.4/prose-1 reader
   #8bc9a910d77ee05f
 5.4/prose-2 reader
@@ -376,15 +414,15 @@
   #c8547183d8b26a7f
 5.4/table-1 reader
   #7fa337ad4fd1e778
-5.4/prose-4 Unicode.property?
+5.4/prose-4 Unicode.MappingsTest.decomposition_types, Unicode.MappingsTest.mapping_by_its_type
   #5b0b0ed5a2a1bc9b
 5.4/prose-5 reader
   #f87aaa32dd485028
-5.4/prose-6 Unicode.property?
+5.4/prose-6 Unicode.property?, Unicode.DerivedPropertiesTest.rows_of_numbers
   #d9ad55198e12758f
-5.4/prose-7 Unicode.property?
+5.4/prose-7 Unicode.DerivedPropertiesTest.rows_of_numbers
   #df0ec7c2b747270f
-5.4/requirement-1 Unicode.property?
+5.4/requirement-1 Unicode.property?, Unicode.DerivedPropertiesTest.joining_types_by_the_derived_file
   #95936f51cf94e277
 5.5/prose-1 reader
   #f4f03891db57e87e
@@ -398,7 +436,7 @@
   #a3f6faefffa575fb
 5.5/prose-6 reader
   #318556cb725e6466
-5.5/table-1 Unicode.derived_properties_follow_from_the_others
+5.5/table-1 Unicode.derived_properties_follow_from_the_others, Unicode.DerivedPropertiesTest.ignorable_code_points_are_derived
   #e0e5349110d2124b
 5.5/requirement-1 out it says how standards are to be written
   #9e4bf143cdd532cb
@@ -412,13 +450,13 @@
   #5b29755e6c4e84cb
 5.6/prose-5 reader
   #f9a22f5ac2be6978
-5.6/table-1 Unicode.property?
+5.6/table-1 Unicode.property?, Unicode.PropertyNamesTest.properties_by_table_7
   #5b09329337ebf385
-5.6/prose-6 Unicode.Database.simpleMapping, Unicode.Database.specialCase?
+5.6/prose-6 Unicode.MappingsTest.simple_and_special_mappings, Unicode.Database.simpleMapping
   #a4a1b9caf9104e60
 5.6/prose-7 reader
   #f4ef1970dfeabf28
-5.6/prose-8 Unicode.SpecialCase
+5.6/prose-8 Unicode.SpecialCase, Unicode.MappingsTest.simple_and_special_mappings
   #1842bbc102c1c56b
 5.6/prose-9 reader
   #803f4d79ebe1101b
@@ -432,11 +470,11 @@
   #85f92ec234e25895
 5.7.1/prose-3 reader
   #8afc31a6d09e1625
-5.7.1/prose-4 Unicode.Named.names
+5.7.1/prose-4 Unicode.PropertyNamesTest.categories_by_table_12
   #ffc3dcb74d2899d7
 5.7.1/prose-5 reader
   #87e7a06398a1b60d
-5.7.1/table-1 Unicode.property?
+5.7.1/table-1 Unicode.GeneralCategory.members, Unicode.PropertyNamesTest.categories_by_table_12, Unicode.PropertyNamesTest.categories_of_all_code_points
   #ee4063e7abf20337
 5.7.1/prose-6 reader
   #5ee38d407968b0d1
@@ -444,31 +482,37 @@
   #fa295f0a57e70903
 5.7.1/requirement-2 reader
   #d504adf5fbf71e6b
+5.7.1/requirement-3 Unicode.GeneralCategory.members, Unicode.PropertyNamesTest.categories_by_table_12, Unicode.PropertyNamesTest.categories_of_all_code_points
+  #fa81ec768aa3369f
 5.7.1/prose-7 reader
   #adadd49248e1735d
 5.7.1/prose-8 reader
   #ad518b45be7293d1
-5.7.2/prose-1 Unicode.Named.names
+5.7.2/prose-1 Unicode.PropertyNamesTest.bidi_classes_by_table_13
   #1b19ce7cfd61391a
 5.7.2/prose-2 reader
   #c7f696b87d9a8650
-5.7.2/table-1 Unicode.property?
+5.7.2/table-1 Unicode.property?, Unicode.PropertyNamesTest.bidi_classes_by_table_13
   #d84c889b086f2239
 5.7.2/prose-3 reader
   #68293ae1b1a5475e
 5.7.2/requirement-1 reader
   #9cfff7731bd7257b
-5.7.3/prose-1 Unicode.Database.mapping?, Unicode.DatabaseTest.values_of_every_kind
+5.7.3/prose-1 Unicode.Database.mapping?, Unicode.DefaultsTest.values_of_unassigned_code_points
   #d9242137989b29e6
-5.7.3/prose-2 Unicode.DecompositionType.isApplied
+5.7.3/prose-2 Unicode.PropertyNamesTest.types_by_table_14, Unicode.DecompositionType.isApplied
   #2a154987c0626cbe
-5.7.3/requirement-1 Unicode.Database.isSingleton
+5.7.3/requirement-1 Unicode.MappingsTest.canonical_mappings_are_short, Unicode.Database.isSingleton, Unicode.PropertyNamesTest.types_by_table_14
   #1af24d3cbee28956
+5.7.3/requirement-2 Unicode.MappingsTest.canonical_mappings_are_short, Unicode.MappingsTest.mappings_of_syllables_are_short
+  #e99dc5901b27e91d
+5.7.3/prose-3 Unicode.MappingsTest.longest_mapping
+  #452a548de9a14664
 5.7.3/prose-4 reader
   #9a080dcd5d3f86d8
 5.7.3/prose-5 reader
   #56dc807d7da1b796
-5.7.3/table-1 Unicode.property?
+5.7.3/table-1 Unicode.property?, Unicode.PropertyNamesTest.types_by_table_14
   #f1aa9ef6990914f6
 5.7.3/prose-6 reader
   #3f1b0cd99a4c29b6
@@ -476,22 +520,26 @@
   #32ac4d1557f85c91
 5.7.3/prose-8 Unicode.Database.decomposition
   #29b6e4ed2071d562
-5.7.3/prose-9 Unicode.Hangul.decomposition?_eq
+5.7.3/requirement-3 Unicode.MappingsTest.full_decompositions_are_ordered
+  #0e6422a8a4761fd4
+5.7.3/prose-9 Unicode.Hangul.decomposition?_eq, Unicode.MappingsTest.mapping_of_a_syllable
   #526232ccc974975f
-5.7.3/prose-10 Unicode.Hangul.mapping?_iff
+5.7.3/prose-10 Unicode.Hangul.mapping?_iff, Unicode.MappingsTest.mapping_of_a_syllable
   #3ec817853dbaa902
 5.7.3/prose-11 reader
   #1528320c9dac8055
-5.7.4/prose-1 Unicode.property?
+5.7.4/prose-1 Unicode.PropertyNamesTest.combining_classes_by_table_15
   #4339147e38b5114d
 5.7.4/prose-2 reader
   #cf50ceeeb511021f
-5.7.4/table-1 Unicode.property?
+5.7.4/table-1 Unicode.property?, Unicode.PropertyNamesTest.combining_classes_by_table_15
   #61873797738e672a
 5.7.4/prose-3 reader
   #db544eca7f3475c0
 5.7.4/prose-4 reader
   #3729604b1e3d48c2
+5.7.4/prose-5 Unicode.DerivedPropertiesTest.immutable_combining_classes, Unicode.PropertyNamesTest.combining_classes_by_table_15
+  #df96e798a001f68b
 5.7.4/requirement-1 reader
   #9fb5229bb10bb18c
 5.7.4/prose-6 reader
@@ -500,22 +548,28 @@
   #95abf1f2cb9204b1
 5.7.5/prose-1 reader
   #b255468cb9c6f8e8
-5.7.5/prose-2 Unicode.Database.quickCheckOf
+5.7.5/prose-2 Unicode.Database.quickCheckOf, Unicode.DefaultsTest.quick_checks_of_unassigned_code_points
   #a2a5b4a3b7c3a2fc
 5.7.5/prose-3 reader
   #b9fbc152c6ce6409
-5.7.5/table-1 Unicode.Database.IsQuick, Unicode.Database.editions_are_quick
+5.7.5/table-1 Unicode.Database.IsQuick, Unicode.Database.editions_are_quick, Unicode.Database.quickCheckOf_of_mem, Unicode.DefaultsTest.quick_checks_of_unassigned_code_points
   #4e173047977a2219
 5.7.5/requirement-1 out it says how standards are to be written
   #ad828d0f475aad85
 5.7.5/requirement-2 out it says how standards are to be written
   #347b2da94414ab58
-5.7.6/requirement-1 Unicode.Property.ofScripts
+5.7.6/requirement-1 Unicode.Property.ofScripts, Unicode.PropertyNamesTest.sets_of_scripts
   #4c1c957f69139808
+5.7.6/data-1 out nothing that a browser or Node does reaches it
+  #27bbb6dbfc2c54b3
 5.7.6/prose-1 reader
   #56253653215325da
-5.7.6/prose-2 Unicode.Property.ofScripts
+5.7.6/prose-2 Unicode.PropertyNamesTest.sets_of_scripts
   #f42045a8f64188fb
+5.7.6/data-2 Unicode.PropertyNamesTest.sets_of_scripts; issue uax44-slips
+  #6d7b03d21477f175
+5.7.6/prose-3 Unicode.PropertyNamesTest.sets_of_scripts
+  #7f6b1eda05a17a1f
 5.7.6/prose-4 reader
   #e4d48c8fc25e360e
 5.7.6/prose-5 reader
@@ -530,9 +584,11 @@
   #437bfea201d1e58a
 5.8/table-1 Unicode.Named.names
   #ee1cad86c139a5fd
-5.8/requirement-1 Unicode.Named.names
+5.8/prose-3 Unicode.PropertyNamesTest.names_are_identifiers, Unicode.looseName; issue uax44-slips
+  #6633d2417a582d6f
+5.8/requirement-1 Unicode.PropertyNamesTest.names_come_in_pairs
   #31015b78a91e31ca
-5.8/requirement-2 Unicode.Named.names
+5.8/requirement-2 Unicode.PropertyNamesTest.names_come_in_pairs
   #211d23cd5a45c84e
 5.8/requirement-3 out it says how standards are to be written
   #99ca38136f84cdae
@@ -542,7 +598,7 @@
   #0ff40601582520da
 5.8/requirement-6 reader
   #b5bc1912763d5f66
-5.8.1/prose-1 Unicode.Named.names
+5.8.1/prose-1 Unicode.PropertyNamesTest.names_come_in_pairs
   #81247d1df6b33b05
 5.8.1/prose-2 reader
   #22252767e5acee54
@@ -550,33 +606,39 @@
   #f62738add2b3de34
 5.8.1/requirement-1 reader
   #98a56d192abac8a6
-5.8.1/prose-4 Unicode.property?
+5.8.1/prose-4 Unicode.PropertyNamesTest.names_are_unique
   #769a376cb0665acd
-5.8.2/requirement-1 Unicode.Named.names
+5.8.2/requirement-1 Unicode.PropertyNamesTest.names_come_in_pairs, Unicode.PropertyNamesTest.names_of_binary_values
   #e36696b3731dc851
 5.8.2/prose-1 reader
   #ce0d1ff4c5bb8f8d
-5.8.2/table-1 Unicode.Property.ofBinary
+5.8.2/table-1 Unicode.Property.ofBinary, Unicode.PropertyNamesTest.names_of_binary_values
   #313762a873df1a56
 5.8.2/prose-2 reader
   #ff19b8d9d08997b4
-5.8.2/prose-3 Unicode.Property.ofNumbered
+5.8.2/prose-3 Unicode.PropertyNamesTest.combining_classes_by_table_15
   #b6eea306864344e3
-5.8.2/requirement-2 Unicode.Property.place?
+5.8.2/requirement-2 Unicode.PropertyNamesTest.names_are_unique, Unicode.PropertyNamesTest.names_of_binary_values
   #3e975b0508cce65f
 5.8.2/requirement-3 reader
   #8dec87a3020e4c67
 5.8.2/prose-4 reader
   #faeab5e7db19f8fc
-5.8.2/prose-5 Unicode.Property.ofScripts
+5.8.2/prose-5 Unicode.PropertyNamesTest.sets_of_scripts
   #3338fb80a73e6eae
-5.9/requirement-1 Unicode.Named.ofLooseName?
+5.9/requirement-1 Unicode.Named.names, Unicode.Named.ofLooseName?
   #3f546b02ab0717d1
 5.9.1/prose-1 reader
   #308209844bc89e95
+5.9.1/prose-2 Intl.Syntax.readRational
+  #19b96f48fb8b921a
+5.9.1/prose-3 Intl.Syntax.readRational
+  #22f7bc46e50a2d14
+5.9.1/prose-4 Intl.Syntax.readRational
+  #7114266dbc790719
 5.9.3/prose-1 Unicode.Named.ofLooseName?
   #6b3531073714de24
-5.9.3/prose-2 Unicode.looseName
+5.9.3/prose-2 Unicode.looseName, Unicode.DatabaseTest.names_are_matched_loosely
   #0fa88996e65ddbcc
 5.9.3/prose-3 Unicode.DatabaseTest.names_are_matched_loosely
   #c3645d6aa703e518
@@ -584,10 +646,12 @@
   #36e2e1bddeae9fed
 5.9.3/prose-5 Unicode.DatabaseTest.names_are_matched_loosely
   #8ca5cd23df2db5ca
-5.9.3/requirement-1 Unicode.Named.ofLooseName?
+5.9.3/requirement-1 Unicode.Named.ofLooseName?, Unicode.PropertyNamesTest.types_by_table_8
   #41cfa824f7cb1f07
 5.9.3/prose-6 Unicode.looseName
   #692ed6db81a139e1
+5.9.3/requirement-2 Unicode.PropertyNamesTest.names_are_unique, Unicode.PropertyNamesTest.names_that_begin_with_is
+  #eda17db0da884857
 5.9.3/prose-7 reader
   #b6a5e711f0b30a62
 5.9.3/requirement-3 reader
@@ -600,14 +664,30 @@
   #04bb9ced1ce7d51c
 5.10.1/prose-2 reader
   #1d3baeb809a9f74d
+5.10.1/prose-3 Unicode.DerivedPropertiesTest.immutable_properties, Unicode.Database.normalize_later
+  #73832a66f441581c
 5.10.1/prose-4 reader
   #e1f2a9f0e8d6a973
 5.10.1/prose-5 reader
   #e087a13eafcc6260
+5.10.1/table-1 Unicode.DerivedPropertiesTest.immutable_properties, Unicode.Database.normalize_later
+  #66db9362f7459e0f
+5.10.1/requirement-1 Unicode.DerivedPropertiesTest.immutable_properties, Unicode.DerivedPropertiesTest.immutable_combining_classes
+  #89bab6bd2fee8ccf
 5.10.1/prose-6 reader
   #b6ec67ef3c455b0a
+5.10.1/requirement-2 Unicode.DerivedPropertiesTest.properties_locked_to_yes
+  #6f6646b6bb487a8c
 5.10.1/prose-7 reader
   #6dc2feada921e925
+5.10.1/table-2 Unicode.DerivedPropertiesTest.properties_locked_to_yes
+  #9de66586a09694b9
+5.10.1/requirement-3 Unicode.DerivedPropertiesTest.values_of_general_category
+  #5cf4bf4492010c9e
+5.10.1/prose-8 Unicode.DerivedPropertiesTest.classes_are_derived
+  #63dd910b04b37f38
+5.10.1/prose-9 Unicode.DerivedPropertiesTest.classes_are_derived
+  #543019cb1c2a956e
 5.10.2/prose-1 reader
   #ee977cf794d6ec04
 5.10.2/prose-2 reader
@@ -628,12 +708,20 @@
   #cbbbc98bb76a9893
 5.11.1/prose-3 reader
   #e7fc3dacc7a978f8
+5.11.1/data-2 Unicode.PropertyNamesTest.names_of_widths
+  #6a591461a1ca7d63
 5.11.1/prose-4 out it says what others may consider
   #3874f1e45f2d7ad5
+5.11.1/data-3 Unicode.PropertyNamesTest.names_of_binary_values
+  #26e2ec646d98af27
 5.11.1/prose-5 out it says what others may consider
   #fba3a76898106676
+5.11.2/prose-1 Unicode.PropertyNamesTest.combining_classes_by_table_15
+  #148cfa29428a3e3b
 5.11.2/requirement-1 out it says what others may consider
   #ce0f4e13679696fb
+5.11.2/prose-2 Unicode.PropertyNamesTest.no_character_has_class_133, Unicode.PropertyNamesTest.combining_classes_by_table_15
+  #0eb7bbd4593cc181
 5.11.4/requirement-1 out it says what others may consider
   #1acd7d8aa174fe39
 5.11.4/prose-1 out it says what others may consider
@@ -686,20 +774,26 @@
   #adac5539e4d65e6e
 5.13/requirement-11 out it says how standards are to be written
   #7dbfde6c7d45d807
+5.14/prose-1 Unicode.DerivedPropertiesTest.ages
+  #c79bddcbefa8ff65
 5.14/requirement-1 reader
   #89612dc0aae7766d
-5.14/prose-2 Unicode.Named.names
+5.14/prose-2 Unicode.DerivedPropertiesTest.ages
   #39307677fc33529a
-5.14/prose-3 Unicode.Named.names
+5.14/prose-3 Unicode.DerivedPropertiesTest.ages
   #03dd9c252b642f3a
-5.14/prose-4 Unicode.Named.names
+5.14/prose-4 Unicode.DerivedPropertiesTest.ages
   #d932d688757bd898
 5.14/prose-5 reader
   #8f8de419feed0e00
 5.14/prose-6 reader
   #9f007c527d122d27
+5.14/prose-7 Unicode.DerivedPropertiesTest.ages_of_special_code_points; issue uax44-slips
+  #60434fb6cc1e2f8f
 5.14/prose-8 reader
   #4b8761c8c16f3436
+5.14/prose-9 Unicode.Database.wasAssignedIn, Unicode.DerivedPropertiesTest.assigned_in_a_version
+  #8db17ccf7dc75ff9
 6/prose-1 reader
   #c312bc4b3a446977
 6/prose-2 reader

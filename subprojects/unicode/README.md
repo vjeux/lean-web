@@ -240,15 +240,60 @@ example (text : List Nat) (h : reference.isIdentifier text = true) : reference.i
   isIdentifier_normalize (by simp [editions, reference]) .nfkc h
 ```
 
+**Emoji** in a text (UTS #51): what form a text has by the grammar, its parts for whoever has no glyph for all of it, and whether it is written in full:
+
+```lean
+import Unicode.Emoji.Sequences
+import Unicode.Text
+open Unicode
+
+def points (s : String) : List Nat := s.toList.map Char.toNat
+
+-- A family, a heart as text by default, the same with its selector, and a letter.
+#eval ["👨\u200D👩\u200D👧", "❤", "❤\uFE0F", "a"].map fun s => reference.emojiForm? (points s)
+-- [some (Unicode.EmojiForm.zwj), some (Unicode.EmojiForm.character), some (Unicode.EmojiForm.presentation), none]
+#eval (reference.emojiElements? 5 (points "👨\u200D👩\u200D👧")).map (·.map (ofCodePoints ·.2))
+-- some ["👨", "👩", "👧"]
+#eval ["❤", "❤\uFE0F"].map fun s => reference.emojiQualification? (points s)
+-- [some (Unicode.EmojiQualification.none), some (Unicode.EmojiQualification.full)]
+
+-- Whether a flag is that of a region is asked of whoever knows the regions, as CLDR does.
+#eval reference.isValidFlag (fun region => region == points "FR") (points "🇫🇷")
+-- true
+```
+
+**Encoding forms** (chapter 3, §3.9 and §3.10): a text as code units of 8, 16 or 32 bits and back, with one U+FFFD for each maximal subpart of what is ill-formed, and as the bytes of an encoding scheme:
+
+```lean
+import Unicode.Encoding.Laws
+open Unicode EncodingForm
+
+#eval utf8.encode? [0xE9, 0x1F600]
+-- some [195, 169, 240, 159, 152, 128]
+#eval utf16.encode? [0xE9, 0x1F600]
+-- some [233, 55357, 56832]
+
+-- A letter, the beginning of a sequence of three bytes, and a letter.
+#eval (utf8.decode? [0x61, 0xE2, 0x82, 0x62], utf8.decode [0x61, 0xE2, 0x82, 0x62])
+-- (none, [97, 65533, 98])
+#eval utf16.convert? utf8 [0xD83D, 0xDE00]
+-- some [240, 159, 152, 128]
+#eval (EncodingScheme.utf16.parse [0xFF, 0xFE, 0x61, 0x00]).1
+-- [97]
+
+-- A sequence is decoded to a text exactly when the text is encoded to it.
+example {units text : List Nat} : utf8.decode? units = some text ↔ utf8.encode? text = some units := utf8.decodes_iff
+```
+
 **What isn't here yet:** the division of texts into clusters, words and sentences, line breaks, the order of bidirectional texts and the orders of single languages; [the plan](specs/061-unicode/plan.md) has their order. The data for them are here already, as `reference.wordBreak` and `reference.bidiClass`. The names of characters, such as LATIN SMALL LETTER E, are left out on purpose, because nothing in a browser reads them ([spec 061](specs/061-unicode/spec.md) FR18).
 
 ## What is in this folder
 
 - [Spec 061](specs/061-unicode/spec.md) says what it has to do, and which tests hold it to that.
 - Its [plan](specs/061-unicode/plan.md) says in which order, and what is done.
-- `lean/Unicode/` is its library, `Unicode`. It imports nothing but Lean's own library. The Character Database, normalization, case, collation, domain names, identifiers, and what of scripts, widths and Arabic marks drawing needs are there, in versions 17.0.0 and 18.0.0; the other algorithms come next.
+- `lean/Unicode/` is its library, `Unicode`. It imports nothing but Lean's own library. The Character Database, encoding forms, normalization, case, collation, domain names, identifiers, emoji, and what of scripts, widths and Arabic marks drawing needs are there, in versions 17.0.0 and 18.0.0; the other algorithms come next.
 - `crates/unicode-tables` generates the database's tables from the files that Unicode publishes, and `crates/unicode-tests` has the suites, which read them once more.
-- `tests/` has what the suites are expected to do. The annexes are cited by the numbers of their sections and definitions, and none of their words are here ([spec 003](../../specs/003-repository-and-tooling/spec.md) FR14).
+- `tests/` has what the suites are expected to do, and in `tests/examples-as-first-written/` the statements of `Unicode.EncodingTest`, `ConformanceTest`, `EmojiTest`, `BreaksTest` and `OrientationTest` as they were before any program ran on them, with how the first run went ([spec 006](../../specs/006-milestones-and-lanes/spec.md) DEC-27). The annexes are cited by the numbers of their sections and definitions, and none of their words are here ([spec 003](../../specs/003-repository-and-tooling/spec.md) FR14).
 
 ## Checking
 
@@ -259,5 +304,9 @@ cargo xtask conformance unicode/database
 cargo xtask conformance unicode/normalization
 cargo xtask conformance unicode/casing
 cargo xtask conformance unicode/collation
+cargo xtask conformance unicode/idna
+cargo xtask conformance unicode/emoji
+cargo xtask conformance unicode/emoji-codes
+cargo xtask conformance unicode/forms
 cargo xtask full-check --cycle --sub-project unicode
 ```

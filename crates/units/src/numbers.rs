@@ -12,9 +12,10 @@ fn is_list(inside: &str) -> bool {
     };
     let is_part = |part: &str| {
         let digits = part.trim_end_matches(|c: char| c.is_ascii_digit());
-        digits.len() < part.len()
-            && (digits.is_empty() || digits.ends_with('-'))
-            && (digits.is_empty() || is_name(digits))
+        part == "intro"
+            || digits.len() < part.len()
+                && (digits.is_empty() || digits.ends_with('-'))
+                && (digits.is_empty() || is_name(digits))
     };
     let is_place = |place: &str| {
         place

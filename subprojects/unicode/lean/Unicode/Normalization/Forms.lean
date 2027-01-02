@@ -10,7 +10,7 @@ comments say in this project's words what the definitions with these numbers ask
 
 namespace Unicode
 
-/-- The four forms (UAX #15 §1.2/table-1). Two texts are equivalent when they have the same form (`areEquivalent_iff`). -/
+/-- The four forms (UAX #15 §1.2/table-1). Two texts are equivalent when they have the same form (`areEquivalent_iff`). [UAX #15: 1.2/prose-1/1] -/
 inductive Form where
   /-- D118: decomposed by the canonical mappings. -/
   | nfd
@@ -22,7 +22,7 @@ inductive Form where
   | nfkc
 deriving Repr, DecidableEq, Inhabited
 
-/-- Whether a form decomposes by the compatibility mappings too. -/
+/-- Whether a form decomposes by the compatibility mappings too. [UAX #15: 1.2/prose-1/2] -/
 def Form.isCompatible : Form → Bool
   | .nfd | .nfc => false
   | .nfkd | .nfkc => true
@@ -32,7 +32,7 @@ def Form.isComposed : Form → Bool
   | .nfd | .nfkd => false
   | .nfc | .nfkc => true
 
-/-- Whether a mapping of a type is applied: a canonical one always, and any other one only with the compatibility mappings. -/
+/-- Whether a mapping of a type is applied: a canonical one always, and any other one only with the compatibility mappings. [UAX #44: 5.7.3/prose-2/2] -/
 def DecompositionType.isApplied (isCompatible : Bool) : DecompositionType → Bool
   | .None => false
   | .Canonical => true
@@ -45,7 +45,7 @@ variable (db : Database)
 /-! ## Decomposition (§3.7) -/
 
 /-- D62, the decomposition mapping of a character, if it has one that is applied. The arithmetic ones of Hangul (§3.12) are
-canonical, and those of the Character Database are of either kind. In UAX #15 it is §1.3/requirement-1, the second and the third sentence, and §1.3/prose-2. -/
+canonical, and those of the Character Database are of either kind. In UAX #15 it is §1.3/requirement-1, the second and the third sentence, and §1.3/prose-2. [UAX #15: 1.3/requirement-1/2, prose-2/2, 3; UAX #44: 5.7.3/prose-1/1, 2, 5; explains: 5.7.3/prose-1/6; Unicode Standard: 3.7/prose-1, prose-2/1 to 3; 3.11.6/prose-2/3] -/
 def mapping? (isCompatible : Bool) (c : Nat) : Option (List Nat) := match Hangul.mapping? c with
   | some text => some text
   | none => match db.decompositionMappingTable.sequence Gen.sequences c with
@@ -66,15 +66,15 @@ def decomposeWith (isCompatible : Bool) : (depth : Nat) → (c : Nat) → List N
 /-- How often a character of these versions can be decomposed. -/
 def depths : Nat := 3
 
-/-- The full decomposition of a character by the canonical mappings, or by the compatibility mappings too. -/
+/-- The full decomposition of a character by the canonical mappings, or by the compatibility mappings too. [UAX #15: 1.3/requirement-1/4; Unicode Standard: 3.7/prose-6/1, 2] -/
 def decompose (isCompatible : Bool) (c : Nat) : List Nat := db.decomposeWith isCompatible depths c
 
 /-! ## Starters and the canonical ordering (§3.11.4, §3.11.5) -/
 
-/-- D107, a starter: its combining class is 0. A code point that is not assigned is one too. -/
+/-- D107, a starter: its combining class is 0. A code point that is not assigned is one too. [UAX #15: 1.3/prose-3/5, 7; Unicode Standard: 3.11.4/prose-1, prose-3] -/
 def isStarter (c : Nat) : Bool := Nat.beq (db.canonicalCombiningClass c) 0
 
-/-- D108, a reorderable pair, `a` right before `b`: neither is a starter, and the class of `a` is the larger one. -/
+/-- D108, a reorderable pair, `a` right before `b`: neither is a starter, and the class of `a` is the larger one. [UAX #15: 1.3/prose-3/3; Unicode Standard: 3.6.4/prose-30/1; 3.11.5/prose-1; explains: 3.6.4/prose-30/2] -/
 def isReorderable (a b : Nat) : Bool :=
   Nat.blt 0 (db.canonicalCombiningClass b) && Nat.blt (db.canonicalCombiningClass b) (db.canonicalCombiningClass a)
 
@@ -86,7 +86,7 @@ def insert (a : Nat) : (rest : List Nat) → List Nat
     | false => a :: b :: rest
 
 /-- D109, the Canonical Ordering Algorithm, UAX #15 §1.3/prose-3: reorderable pairs are exchanged for as long as there are any. In which order makes no
-difference (`order_unique`); here it is from the last character to the first one. A starter stays where it is (`order_starters`). -/
+difference (`order_unique`); here it is from the last character to the first one. A starter stays where it is (`order_starters`). [UAX #15: 1.3/prose-3/1; explains: 1.3/prose-3/2; Unicode Standard: 3.11.2/prose-12; 3.11.5/prose-2] -/
 def order : (text : List Nat) → List Nat
   | [] => []
   | a :: rest => db.insert a (order rest)
@@ -94,7 +94,7 @@ def order : (text : List Nat) → List Nat
 /-! ## Composition (§3.11.6) -/
 
 /-- D114, the primary composite that is canonically equivalent to two characters, if there is one: a character whose canonical
-mapping they are, and that is no Full Composition Exclusion. Those of Hangul are arithmetic. -/
+mapping they are, and that is no Full Composition Exclusion. Those of Hangul are arithmetic. [UAX #15: 1.3/prose-4/4; 5/prose-1/2] -/
 def composite? (l c : Nat) : Option Nat := match Hangul.compose? l c with
   | some s => some s
   | none => match db.composites.find [l, c] with
@@ -102,13 +102,13 @@ def composite? (l c : Nat) : Option Nat := match Hangul.compose? l c with
     | p => some p
 
 /-- D115, whether a character is blocked from a starter before it: by another starter between the two, or by a character there
-whose combining class is not below its own. `between` is what is between them. -/
+whose combining class is not below its own. `between` is what is between them. [UAX #15: heading-26/1/item-3/1; Unicode Standard: 3.11.6/prose-19/1 to 5] -/
 def isBlocked (between : List Nat) (c : Nat) : Bool :=
   between.any fun b => db.isStarter b || Nat.ble (db.canonicalCombiningClass c) (db.canonicalCombiningClass b)
 
 /-- D117, the Canonical Composition Algorithm, from the character after the starter `l` on, one after the other. By R1 `l` is the
 last starter before the character, and `between` has what is between the two, the last one first. By R2 a character goes when
-it has a primary composite with `l` and is not blocked from it, and the composite takes the place of `l`. -/
+it has a primary composite with `l` and is not blocked from it, and the composite takes the place of `l`. [UAX #15: 9.2/requirement-1/3; explains: 9.2/requirement-1/5; Unicode Standard: 3.11.6/prose-24, prose-25] -/
 def composeAfter (l : Nat) (between : List Nat) : (rest : List Nat) → List Nat
   | [] => l :: between.reverse
   | c :: rest => match db.isBlocked between c, db.composite? l c with
@@ -117,7 +117,7 @@ def composeAfter (l : Nat) (between : List Nat) : (rest : List Nat) → List Nat
       | true => l :: (between.reverse ++ composeAfter c [] rest)
       | false => composeAfter l (c :: between) rest
 
-/-- D117 from the beginning, UAX #15 §1.3/prose-4: what is before the first starter composes with nothing. At the end no pair is left (`noPair_compose`), and the text is canonically equivalent to what it was (`areEquivalent_normalize`). -/
+/-- D117 from the beginning, UAX #15 §1.3/prose-4: what is before the first starter composes with nothing. At the end no pair is left (`noPair_compose`), and the text is canonically equivalent to what it was (`areEquivalent_normalize`). [UAX #15: 1.3/prose-4/3, 4; 5/prose-1/2; explains: 5/prose-1/1, 3, 4; Unicode Standard: 3.11.6/prose-23] -/
 def compose : (text : List Nat) → List Nat
   | [] => []
   | c :: rest => match db.isStarter c with
@@ -126,25 +126,25 @@ def compose : (text : List Nat) → List Nat
 
 /-! ## The forms (§3.11.7) -/
 
-/-- D65 and D68, the decomposition of a text, compatible or canonical: that of each character, and then the canonical ordering. -/
+/-- D65 and D68, the decomposition of a text, compatible or canonical: that of each character, and then the canonical ordering. [UAX #15: 1.3/requirement-1/1; UAX #44: 5.7.3/prose-7, prose-8; Unicode Standard: 3.7.1/prose-1; 3.7.2/prose-1; 3.11.7/prose-6] -/
 def decomposition (isCompatible : Bool) (text : List Nat) : List Nat := db.order (text.flatMap (db.decompose isCompatible))
 
 /-- The normalization form of a text (D118 to D121; UAX #15 §1.2/table-1), which UAX15-C1 asks for (UAX #15 §4/requirement-1), and UAX15-C3 to be as `NormalizationTest.txt` has it (§4/requirement-3, §4/requirement-4: the suite
-`unicode/normalization` holds every line of the file to it). NFC and NFKC differ only in what they decompose (§1.2/prose-15). -/
+`unicode/normalization` holds every line of the file to it). NFC and NFKC differ only in what they decompose (§1.2/prose-15). [UAX #15: 1.2/prose-2/1; 4/requirement-1/2, requirement-3/2, requirement-4/2; explains: 4/requirement-1/1, requirement-3/1, requirement-4/1; UAX #44: 6.1/requirement-1/1 to 3, requirement-3/1, 2; Unicode Standard: 3.2.7/requirement-1, requirement-3, requirement-4; 3.11.3/prose-1/1 to 3; 3.11.7/prose-2, prose-3, prose-4, prose-5, prose-6, prose-7] -/
 def normalize (form : Form) (text : List Nat) : List Nat := match form.isComposed with
   | false => db.decomposition form.isCompatible text
   | true => db.compose (db.decomposition form.isCompatible text)
 
-/-- Whether a text is in a form: UAX15-C2, UAX #15 §4/requirement-2: the form does not change it, which is what §4/requirement-7 holds any other way of testing to. -/
+/-- Whether a text is in a form: UAX15-C2, UAX #15 §4/requirement-2: the form does not change it, which is what §4/requirement-7 holds any other way of testing to. [UAX #15: 4/requirement-2/2, requirement-7/2; 9/requirement-1/4; explains: 4/requirement-2/1, requirement-7/1; Unicode Standard: 3.2.7/requirement-2] -/
 def isNormalized (form : Form) (text : List Nat) : Bool := db.normalize form text == text
 
-/-- D70 and D67, canonical and compatibility equivalents, the two kinds of UAX #15 §1.1/requirement-1 and §1.1/requirement-2: texts with the same full decomposition of the one kind or the other. -/
+/-- D70 and D67, canonical and compatibility equivalents, the two kinds of UAX #15 §1.1/requirement-1 and §1.1/requirement-2: texts with the same full decomposition of the one kind or the other. [UAX #15: 1.1/requirement-1/1, 2, requirement-2/1; explains: 1.1/requirement-2/2 to 6; Unicode Standard: 3.7.1/prose-10; 3.7.2/prose-5] -/
 def areEquivalent (isCompatible : Bool) (a b : List Nat) : Bool :=
   db.decomposition isCompatible a == db.decomposition isCompatible b
 
 /-! ## Checks, and what is built on the forms (UAX #15) -/
 
-/-- The property that says of a character whether it can be in a form (UAX #15 §9/prose-2, §9/requirement-2). A character that the file doesn't list has Yes (§9/prose-6). -/
+/-- The property that says of a character whether it can be in a form (UAX #15 §9/prose-2, §9/requirement-2). A character that the file doesn't list has Yes (§9/prose-6). [UAX #15: 9/requirement-2/1; explains: 9/requirement-2/2, 3; UAX #44: 5.7.5/prose-2/1, 3, 4; explains: 5.7.5/prose-2/2] -/
 def quickCheckOf (form : Form) (c : Nat) : QuickCheck := match form with
   | .nfd => db.nfdQuickCheck c
   | .nfkd => db.nfkdQuickCheck c
@@ -161,7 +161,7 @@ def quickCheckAfter (form : Form) : (last : Nat) → (result : QuickCheck) → (
     | _, .Maybe => quickCheckAfter form own .Maybe rest
     | _, .Yes => quickCheckAfter form own result rest
 
-/-- The quick check of a text (UAX #15 §9/prose-1, §9/requirement-1). What its three answers are worth, `isNormalized_of_quickCheck_yes` and `isNormalized_of_quickCheck_no` say; after Maybe, `isNormalized` is asked. -/
+/-- The quick check of a text (UAX #15 §9/prose-1, §9/requirement-1). What its three answers are worth, `isNormalized_of_quickCheck_yes` and `isNormalized_of_quickCheck_no` say; after Maybe, `isNormalized` is asked. [UAX #15: 9/prose-1/1, requirement-1/1, 2; explains: 9/prose-1/2] -/
 def quickCheck (form : Form) (text : List Nat) : QuickCheck := db.quickCheckAfter form 0 .Yes text
 
 /-- A code point that no normalization to a form changes, and that keeps apart what is before it and after it: a starter with the
@@ -175,19 +175,19 @@ def splitLast (p : Nat → Bool) (text : List Nat) : List Nat × List Nat :=
   | c :: before => (before.reverse, c :: (text.reverse.takeWhile (!p ·)).reverse)
 
 /-- UAX #15 §9.1/prose-10: two texts that are in a form, one after the other and in that form again: only what is from the last code point with `isStable` of the first text up to the first such one of the second text is normalized again. For which
-properties that is right, `concatenateAt_eq` says. -/
+properties that is right, `concatenateAt_eq` says. [UAX #15: 9.1/prose-10/2; explains: 9.1/prose-10/4] -/
 def concatenateAt (form : Form) (isStable : Nat → Bool) (a b : List Nat) : List Nat :=
   let (before, last) := splitLast isStable a
   before ++ (db.normalize form (last ++ b.takeWhile (!isStable ·)) ++ b.dropWhile (!isStable ·))
 
-/-- UAX #15 §1.4/prose-2 and §9.1/prose-11: the same at the code points that the two properties name. -/
+/-- UAX #15 §1.4/prose-2 and §9.1/prose-11: the same at the code points that the two properties name. [UAX #15: 1.4/prose-2/2; 9.1/prose-11/2, 3; explains: 1.4/prose-2/3] -/
 def concatenate (form : Form) (a b : List Nat) : List Nat := db.concatenateAt form (db.isBoundary form) a b
 
 /-- `toNFKC_Casefold(X)` (chapter 3, §3.13.3, R5): the NFC of what the property gives for each character. -/
 def toNfkcCasefold (text : List Nat) : List Nat := db.normalize .nfc (text.flatMap db.nfkcCasefold)
 
 /-- The form of a stabilized text (UAX15-C5, UAX #15 §4/requirement-6; §12.1), and none when a code point of the text is not assigned in this
-version. -/
+version. [UAX #15: 4/requirement-6/2; explains: 4/requirement-6/1] -/
 def stabilized? (form : Form) (text : List Nat) : Option (List Nat) :=
   if text.any fun c => db.generalCategory c = .Cn then none else some (db.normalize form text)
 
@@ -214,7 +214,7 @@ def streamSafeAfter : (count : Nat) → (text : List Nat) → List Nat
     | true => graphemeJoiner :: c :: streamSafeAfter (db.marksAfter 0 s) rest
     | false => c :: streamSafeAfter (db.marksAfter count s) rest
 
-/-- UAX15-D4, the process that UAX15-C4 asks for (UAX #15 §4/requirement-5): it puts joiners into long rows of non-starters. -/
+/-- UAX15-D4, the process that UAX15-C4 asks for (UAX #15 §4/requirement-5): it puts joiners into long rows of non-starters. [UAX #15: 4/requirement-5/2; explains: 4/requirement-5/1] -/
 def streamSafe (text : List Nat) : List Nat := db.streamSafeAfter 0 text
 
 /-- The most non-starters in a row. -/

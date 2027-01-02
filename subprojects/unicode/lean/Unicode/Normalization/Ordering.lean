@@ -80,7 +80,7 @@ theorem isOrdered_insert (a : Nat) {rest : List Nat} (h : db.IsOrdered rest) : d
           have := (db.isReorderable_iff.1 hab).2; have := (db.isReorderable_iff.1 hba).2; omega
     · next hab => exact ⟨by simpa using hab, h⟩
 
-/-- D109: at the end there is no Reorderable Pair. -/
+/-- D109: at the end there is no Reorderable Pair. [Unicode Standard: 3.11.5/prose-3] -/
 theorem isOrdered_order (text : List Nat) : db.IsOrdered (db.order text) := by
   induction text with
   | nil => trivial
@@ -127,7 +127,7 @@ theorem order_of_exchange {text text' : List Nat} (h : db.Exchange text text') :
   | later a _ ih => rw [order, ih, order]
 
 /-- spec 061 FR2, FR20: in whatever order the reorderable pairs are exchanged, the result is that of `order` when there is none
-left (D109). -/
+left (D109). [UAX #15: 1.2/requirement-1/1; Unicode Standard: 3.11.5/prose-2] -/
 theorem order_unique {text text' : List Nat} (h : db.Exchanges text text') (hend : db.IsOrdered text') : text' = db.order text :=
     by
   induction h with

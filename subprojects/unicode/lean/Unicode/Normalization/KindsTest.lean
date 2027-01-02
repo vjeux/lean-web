@@ -17,7 +17,7 @@ open Database
 /-! ## Characters that combine (§3.6) -/
 
 /-- spec 061 FR2: D50 to D55: a letter, a private-use character by either choice, a line separator and a format character; an
-acute accent, the enclosing mark U+20DD, and U+093F, which is a spacing mark. -/
+acute accent, the enclosing mark U+20DD, and U+093F, which is a spacing mark. [Unicode Standard: 3.6.1/prose-3, requirement-1/1, 2, prose-24] -/
 theorem kinds_of_characters :
     [0x41, 0x20, 0xE000, 0x2028, 0xAD, 0x301, 0x20DD, 0x93F].map (fun c => (reference.isGraphic c, reference.isBase c)) =
       [(true, true), (true, true), (true, true), (false, false), (false, false), (true, false), (true, false), (true, false)] ∧
@@ -32,7 +32,7 @@ def classesImply (p q : Nat → Bool) : Bool := (List.range 8192).all fun k => !
 
 /-- spec 061 FR2: what §3.6 says of kinds of characters, for every class of code points, so for every character of every version:
 what has a combining class above 0 is a mark; every variation selector is a mark with the class 0 and
-Default_Ignorable_Code_Point; and no character has both Grapheme_Extend and Grapheme_Base. -/
+Default_Ignorable_Code_Point; and no character has both Grapheme_Extend and Grapheme_Base. [Unicode Standard: 3.6.1/prose-14; 3.6.2/prose-3; 3.6.3/prose-7] -/
 theorem kinds_are_as_stated :
     let isMark (k : Nat) : Bool := match Class.generalCategory k with | .Mn | .Mc | .Me => true | _ => false
     let isStarter (k : Nat) : Bool := Nat.beq (Class.canonicalCombiningClass k) 0
@@ -76,7 +76,7 @@ def isPlainBlock (text : List Nat) : Bool :=
 
 /-- spec 061 FR2: D122 to D134: for all texts of at most four of these: two leading consonants (the second one is the filler), a
 vowel, a trailing consonant, syllables of both kinds, and a letter. What is canonically equivalent to a block of jamo is one
-too. -/
+too. [Unicode Standard: 3.12.1/prose-24, prose-25] -/
 theorem syllable_blocks_are_as_defined :
     ((textsOf [0x1100, choseongFiller, 0x1161, 0x11A8, 0xAC00, 0xAC01, 0x61] 4).all fun text =>
       reference.isSyllableBlock text == isPlainBlock (reference.decomposition false text)) = true ∧
@@ -93,7 +93,7 @@ theorem syllable_blocks_are_as_defined :
 
 /-- spec 061 FR2: one of each kind of character that the text at D57b names as no variation base, and a variation selector; but a
 mark can be one, as U+1031 is. D57c and D57d: of the examples <0030, FE00, 20E3> and <1000, FE00, 1031, FE00> the first one has
-one variation sequence, and the second one is one combining character sequence and has two of them. -/
+one variation sequence, and the second one is one combining character sequence and has two of them. [Unicode Standard: 3.6.2/prose-19, prose-24] -/
 theorem variation_sequences_examples :
     [0x0A, 0x2060, 0x301, 0x9BE, 0x94D, 0x1161, 0xC5, 0xFE00].map reference.isVariationBase = .replicate 8 false ∧
     [0x30, 0x1000, 0x1031, 0x4E00].map (reference.isVariationBase ·) = .replicate 4 true ∧
@@ -104,7 +104,7 @@ theorem variation_sequences_examples :
     reference.isVariationSequence 0x61 0xFE00 = true ∧ reference.assignedVariation? 0x61 0xFE00 = none := by
   decide +kernel
 
-/-- spec 061 FR2: D57h, its three examples: U+FE00 after a control character, at the beginning, and after another selector. -/
+/-- spec 061 FR2: D57h, its three examples: U+FE00 after a control character, at the beginning, and after another selector. [Unicode Standard: 3.6.2/prose-31, requirement-4, prose-32/1 to 4, prose-33, prose-34, prose-35] -/
 theorem misplaced_selectors_examples :
     [[0x0D, 0xFE00], [0xFE00, 0x61], [0x61, 0xFE01, 0xFE00], [0x61, 0xFE00, 0x62, 0xFE00]].map reference.misplacedSelectors =
       [[1], [0], [2], []] := by
@@ -121,7 +121,7 @@ theorem assigned_sequences_are_variation_sequences : ∀ db ∈ editions, (db.va
 
 /-- spec 061 FR2: the pairs of §3.11.5, D108: <a, acute>, <acute, a>, <diaeresis, acute>, <cedilla, acute> and <acute, cedilla>,
 of which only the last one is reorderable. D110: the singleton decomposition of U+2126. D111: the non-starter decompositions of
-U+0344 and U+0F73, of which the second one is a starter itself; and U+00C5 has a starter decomposition. -/
+U+0344 and U+0F73, of which the second one is a starter itself; and U+00C5 has a starter decomposition. [UAX #15: heading-19/prose-3; Unicode Standard: 3.11.6/prose-6] -/
 theorem kinds_of_decompositions :
     [(0x61, 0x301), (0x301, 0x61), (0x308, 0x301), (0x327, 0x301), (0x301, 0x327)].map
       (fun (a, b) => reference.isReorderable a b) = [false, false, false, false, true] ∧
@@ -170,7 +170,7 @@ theorem wrong_exchanges_are_refused :
 
 /-- spec 061 FR2: UAX #15 §10, example 1: the offsets 0, 1 and 2 of <212B, 003B> are equivalent to 0, 2 and 3 of <0041, 030A,
 037E>, and none is to 1, between the letter and its mark. In texts that are not equivalent, what is after the offsets counts as
-well as what is before them. -/
+well as what is before them. [UAX #15: 10/prose-7/2, prose-8, prose-9, prose-10, prose-11; explains: 10/prose-7/1] -/
 theorem equivalent_offsets_examples :
     let x := [0x212B, 0x3B]
     let y := [0x41, 0x30A, 0x37E]
@@ -184,7 +184,7 @@ theorem equivalent_offsets_examples :
 def unordered (text : List Nat) : List Nat := text.flatMap (reference.decompose false)
 
 /-- spec 061 FR2, spec 005 FR13: a comparison character by character tells equivalent texts apart (UAX #15 §10), so `Respects`
-refuses it, and `respects_normalize` a form that leaves out the ordering. -/
+refuses it, and `respects_normalize` a form that leaves out the ordering. [UAX #15: 10/prose-1] -/
 theorem wrong_processes_are_refused :
     ¬reference.Respects Eq (fun text => text == [0x212B, 0x3B]) ∧
     ¬reference.Respects Eq unordered :=
@@ -210,7 +210,7 @@ theorem latin1_is_unnormalizable_in_nfd : latin1.IsUnnormalizable reference .nfd
   ⟨⟨[0xC5], by decide +kernel⟩, fun h => absurd (h [0xC5]) (by decide +kernel)⟩
 
 /-- spec 061 FR2: UAX #15 §11.3: the characters that corrigenda #3 and #4 corrected, in 3.1, 3.2 and now; and characters that 3.2
-did not have, which stay and keep apart what is before and after them: U+0358 is a mark of 4.1, and U+1D6A7 is not of these. -/
+did not have, which stay and keep apart what is before and after them: U+0358 is a mark of 4.1, and U+1D6A7 is not of these. [UAX #15: 11.2/table-1] -/
 theorem older_versions_examples :
     [0xF951, 0x2F868].map (fun c => [(3, 1), (3, 2), (4, 0), (18, 0)].map (reference.normalizeAsIn · .nfc [c])) =
       [[[0x96FB], [0x964B], [0x964B], [0x964B]], [[0x2136A], [0x2136A], [0x36FC], [0x36FC]]] ∧
@@ -221,7 +221,7 @@ theorem older_versions_examples :
 
 /-- spec 061 FR2: UAX #15 §11.5, table 10: a vowel sign of Oriya, a mark and the other vowel sign, as the words of the
 specification had it before 4.1; and three jamo with marks after the first one, of which two make an LV syllable, which is a first
-character too. With none between them, and in 4.1, nothing is different. -/
+character too. With none between them, and in 4.1, nothing is different. [UAX #15: 11.5/requirement-1/1; explains: 11.5/requirement-1/2] -/
 theorem problem_sequences_examples :
     reference.normalizeAsIn (3, 2) .nfc [0xB47, 0x301, 0xB3E] (isByLetter := true) = [0xB4B, 0x301] ∧
     reference.normalizeAsIn (3, 2) .nfc [0x1100, 0x300, 0x301, 0x1161, 0x11A8] (isByLetter := true) = [0xAC01, 0x300, 0x301] ∧

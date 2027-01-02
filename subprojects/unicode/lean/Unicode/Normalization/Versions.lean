@@ -273,11 +273,11 @@ theorem agrees : v17_0_0.Agrees v18_0_0 (v17_0_0.isAssigned · = true) where
       rw [Bool.and_eq_true] at this
       exact this.2
 
-/-- spec 061 FR20: UAX #15 §3/requirement-1, §3/prose-5 and §11/prose-3: 18.0.0 gives each text whose code points 17.0.0 has the forms that 17.0.0 gives it. -/
+/-- spec 061 FR20: UAX #15 §3/requirement-1, §3/prose-5 and §11/prose-3: 18.0.0 gives each text whose code points 17.0.0 has the forms that 17.0.0 gives it. [UAX #15: 3/prose-5/2; heading-17/requirement-2/2, 3; explains: 3/prose-5/1, 3; UAX #44: 5.10.1/prose-3/3] -/
 theorem normalize_later (form : Form) {text : List Nat} (ht : ∀ c ∈ text, v17_0_0.isAssigned c = true) : v18_0_0.normalize form text = v17_0_0.normalize form text :=
   agrees.normalize form ht
 
-/-- spec 061 FR20: UAX #15 §11/prose-5, §11.1/prose-2 and §11.1/prose-3: what is in a form by 17.0.0 and has only its characters is in that form by 18.0.0. -/
+/-- spec 061 FR20: UAX #15 §11/prose-5, §11.1/prose-2 and §11.1/prose-3: what is in a form by 17.0.0 and has only its characters is in that form by 18.0.0. [UAX #15: 3/requirement-1/2; explains: 3/requirement-1/1, 3, 6] -/
 theorem isNormalized_later (form : Form) {text : List Nat} (ht : ∀ c ∈ text, v17_0_0.isAssigned c = true) : v18_0_0.isNormalized form text = v17_0_0.isNormalized form text := by
   rw [isNormalized, isNormalized, normalize_later form ht]
 

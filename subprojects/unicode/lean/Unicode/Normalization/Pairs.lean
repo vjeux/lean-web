@@ -194,7 +194,7 @@ where
             have : l' ∈ between.reverse := by rw [hy]; simp
             rw [hs l' (by simpa using this)] at hl'; cases hl'
 
-/-- spec 061 FR20: UAX #15 §1.3/prose-4: behind the composition there is no pair left that could be composed. -/
+/-- spec 061 FR20: UAX #15 §1.3/prose-4: behind the composition there is no pair left that could be composed. [UAX #15: 1.3/prose-4/5; Unicode Standard: 3.11.6/prose-26] -/
 theorem noPair_compose (h : db ∈ editions) (text : List Nat) : db.NoPair (db.compose text) := by
   induction text with
   | nil => intro before l between c after he; simp [compose] at he
@@ -214,7 +214,7 @@ theorem noPair_compose (h : db ∈ editions) (text : List Nat) : db.NoPair (db.c
 
 /-! ## Stable code points (§9.1) -/
 
-/-- UAX #15 §9.1/prose-2 to §9.1/prose-8: the five conditions of a stable code point, the last three of them for the forms that compose. That another character changes it is asked of one before it and of one behind it. -/
+/-- UAX #15 §9.1/prose-2 to §9.1/prose-8: the five conditions of a stable code point, the last three of them for the forms that compose. That another character changes it is asked of one before it and of one behind it. [UAX #15: 9.1/prose-3, prose-4, prose-5, prose-6, prose-7] -/
 structure IsStable (db : Database) (form : Form) (c : Nat) : Prop where
   isStarter : db.isStarter c = true
   alone : db.normalize form [c] = [c]
@@ -236,6 +236,7 @@ def maybesAreNotStable (db : Database) : Bool :=
     (Nat.lor (Nat.lor (compositePoints db.secondsOf) (compositePoints (db.changedBehind form))) (Nat.lor (rangePoints 0x1161 21) (rangePoints 0x11A8 27)))
 
 set_option maxRecDepth 8000 in
+/-- spec 061 FR20: UAX #15 §9.2/requirement-2: whatever has Maybe for NFC or NFKC is the second part of a composite, a character that changes with one before it, or a jamo behind another one. [UAX #15: 9.2/requirement-2/2] -/
 theorem maybes_are_not_stable : ∀ db ∈ editions, db.maybesAreNotStable = true := of_editions (by decide +kernel) (by decide +kernel)
 
 /-- spec 061 FR20: UAX #15 §9.1/prose-11, the other way round: a stable code point has the class 0 and the value Yes, so it is one of those at which `concatenate` parts a text. -/
@@ -309,7 +310,7 @@ theorem isBoundary_of_isStable (h : db ∈ editions) {form : Form} {c : Nat} (hc
       have hp : db.composite? 0xAC00 (0x11A7 + t) = some (0xAC00 + t) := by rw [composite?, Hangul.compose_iff.2 hm]
       rw [hc.neverSecond hf] at hp; cases hp
 
-/-- spec 061 FR20: UAX #15 §9.1/prose-11: a starter with the value Yes fulfills the first three of the five conditions. -/
+/-- spec 061 FR20: UAX #15 §9.1/prose-11: a starter with the value Yes fulfills the first three of the five conditions. [UAX #15: 9.1/prose-11/1] -/
 theorem isStable_first_three (h : db ∈ editions) {form : Form} {c : Nat} (hc : db.isBoundary form c = true) :
     db.isStarter c = true ∧ db.normalize form [c] = [c] ∧ (form.isComposed = true → ∀ l, db.composite? l c = none) := by
   have hb := hc
@@ -379,7 +380,7 @@ theorem composite?_none_of_table (h : db ∈ editions) {c : Nat} (hh : c < 0x110
     · have := List.all_eq_true.1 ht _ hm
       simp at this
 
-/-- spec 061 FR20: UAX #15 §9.1/prose-10: two texts in a form, parted at stable code points, are what the normalization of both together gives. -/
+/-- spec 061 FR20: UAX #15 §9.1/prose-10: two texts in a form, parted at stable code points, are what the normalization of both together gives. [UAX #15: 9.1/prose-10/1, 3] -/
 theorem concatenateAt_eq (h : db ∈ editions) {form : Form} {isStable : Nat → Bool} (hs : ∀ c, isStable c = true → db.IsStable form c) {a b : List Nat}
     (ha : db.isNormalized form a = true) (hb : db.isNormalized form b = true) : db.concatenateAt form isStable a b = db.normalize form (a ++ b) :=
   (editions_are_quick h).concatenateAt_eq (fun c hc => isBoundary_of_isStable h (hs c hc)) (beq_iff_eq.1 ha) (beq_iff_eq.1 hb)

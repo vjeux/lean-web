@@ -32,10 +32,18 @@
   #7359e98521143d46
 3.1/prose-2 reader
   #95bfe7cd210ab673
+3.1/table-1 Unicode.VerticalOrientation.isUpright, Unicode.VerticalOrientation.isTransformed, Unicode.OrientationTest.values_by_table_1
+  #a87ac348b0556468
 3.1/prose-3 reader
   #3f7c44f39b15b0fc
+3.2.1/requirement-1 Unicode.Database.clusterOrientation?, Unicode.OrientationTest.clusters_by_their_first_character
+  #7807368e0cd630e1
 3.2.1/prose-1 reader
   #03f39b35ed504a82
+3.2.1/prose-2 Unicode.Database.clusterOrientation?, Unicode.OrientationTest.clusters_by_their_first_character
+  #ab836f8e50ea090f
+3.2.1/prose-3 Unicode.Database.clusterOrientation?, Unicode.OrientationTest.clusters_by_their_first_character
+  #df2e5df112b9773d
 3.2.2/prose-1 reader
   #14b57d109f0697f3
 3.2.2/requirement-1 out it says what others may consider

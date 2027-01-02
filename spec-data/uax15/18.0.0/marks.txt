@@ -46,7 +46,7 @@ heading-26/1/item-3 Unicode.Database.isBlocked, Unicode.NormalizationTest.irrele
   #2161389a06c1a3fd
 1/prose-4 reader
   #eed7a6772fcebad8
-1.1/requirement-1 Unicode.Database.areEquivalent, Unicode.Database.areEquivalent_compatible, Unicode.NormalizationTest.canonical_examples
+1.1/requirement-1 Unicode.Database.areEquivalent, Unicode.NormalizationTest.canonical_examples
   #7371e0f700314284
 1.1/prose-1 reader
   #722924da6e2ec2fe
@@ -60,7 +60,7 @@ heading-26/1/item-3 Unicode.Database.isBlocked, Unicode.NormalizationTest.irrele
   #9ced7023069ae00a
 1.1/prose-3 reader
   #40d6cce7cc81cd8a
-1.2/prose-1 Unicode.Form, Unicode.Form.isCompatible, Unicode.Database.areEquivalent_iff
+1.2/prose-1 Unicode.Form, Unicode.Database.areEquivalent_iff, Unicode.Form.isCompatible
   #69b88e255390248d
 1.2/prose-2 Unicode.Database.normalize, Unicode.Database.isOrdered_normalize, Unicode.Database.areEquivalent_iff
   #ab1f4cdcac09bb6c
@@ -92,7 +92,7 @@ heading-26/1/item-3 Unicode.Database.isBlocked, Unicode.NormalizationTest.irrele
   #9c3a3bd49767baa5
 1.2/prose-14 Unicode.NormalizationTest.formatting_by_figure_6
   #636f529f3c6ce37d
-1.2/prose-15 Unicode.Database.forms_by_table_1, Unicode.NormalizationTest.no_ligature_comes_about
+1.2/prose-15 Unicode.NormalizationTest.no_ligature_comes_about, Unicode.Database.forms_by_table_1
   #436ad2a6a4b00a03
 1.2/prose-16 reader
   #b7dba62f3dce764c
@@ -116,9 +116,9 @@ heading-26/1/item-3 Unicode.Database.isBlocked, Unicode.NormalizationTest.irrele
   #d3092966a135e6d4
 1.3/requirement-1 Unicode.Database.decomposition, Unicode.Database.mapping?, Unicode.Hangul.mapping?, Unicode.Database.decompose, Unicode.NormalizationTest.decomposed_again
   #d953d0e8b8a52d8c
-1.3/prose-2 Unicode.Database.mapping?, Unicode.Database.forms_by_table_1
+1.3/prose-2 Unicode.Database.forms_by_table_1, Unicode.Database.mapping?
   #5ee72b6162ab0a64
-1.3/prose-3 Unicode.Database.order, Unicode.Database.isStarter, Unicode.Database.isReorderable, Unicode.Database.order_starters, Unicode.Database.isOrdered_normalize
+1.3/prose-3 Unicode.Database.order, Unicode.Database.isOrdered_normalize, Unicode.Database.isReorderable, Unicode.Database.order_starters, Unicode.Database.isStarter
   #aacf058e9f310504
 1.3/prose-4 Unicode.Database.forms_by_table_1, Unicode.Database.compose, Unicode.Database.composite?, Unicode.Database.noPair_compose, Unicode.Database.areEquivalent_normalize
   #6ec06c90cca1b379
@@ -128,7 +128,7 @@ heading-26/1/item-3 Unicode.Database.isBlocked, Unicode.NormalizationTest.irrele
   #591c87ae420da17d
 1.3/prose-7 reader
   #7a17fa36b769f6d7
-1.3/prose-8 Unicode.Database.isNormalized_ascii, Unicode.Database.isNormalized_latin1, Unicode.NormalizationTest.first_characters
+1.3/prose-8 Unicode.Database.isNormalized_ascii, Unicode.Database.isNormalized_latin1
   #3cf9701a5a710862
 1.3/prose-9 reader
   #c7593d7da7d00d55
@@ -138,7 +138,7 @@ heading-26/1/item-3 Unicode.Database.isBlocked, Unicode.NormalizationTest.irrele
   #48c55c0cf3ad67e2
 1.4/table-1 Unicode.NormalizationTest.concatenation_examples
   #754f41f0568aa90d
-1.4/prose-2 Unicode.Database.concatenate, Unicode.Database.concatenate_eq
+1.4/prose-2 Unicode.Database.concatenate_eq, Unicode.Database.concatenate
   #ca7157b584136c57
 1.4/prose-3 Unicode.Database.isNormalized_part, Unicode.NormalizationTest.parts_of_a_text
   #c43bf4da89dca012
@@ -204,9 +204,9 @@ heading-26/1/item-3 Unicode.Database.isBlocked, Unicode.NormalizationTest.irrele
   #3f29255e5e370032
 4/requirement-7 Unicode.Database.isNormalized, Unicode.Database.isNormalized_of_quickCheck_yes, Unicode.Database.isNormalized_of_quickCheck_no
   #ee175971fc05fa55
-5/prose-1 Unicode.Database.compose, Unicode.Database.composite?, Unicode.Database.exclusions_are_three_kinds
+5/prose-1 Unicode.Database.compose, Unicode.Database.composite?
   #12876498fb8f4162
-5/prose-2 Unicode.Database.not_mem_of_isFullCompositionExclusion, Unicode.NormalizationTest.exclusions_of_four_kinds
+5/prose-2 Unicode.NormalizationTest.exclusions_of_four_kinds, Unicode.Database.not_mem_of_isFullCompositionExclusion
   #5b7ca547b0247284
 5.1/prose-1 Unicode.Database.exclusions_are_three_kinds, Unicode.Database.composite_iff, Unicode.NormalizationTest.exclusions_of_four_kinds
   #546b571888a5c409
@@ -234,7 +234,7 @@ heading-17/requirement-2 Unicode.NormalizationTest.later_composites, Unicode.Dat
   #ebab10a3b71a504e
 heading-17/requirement-3 reader
   #95ef4720a3433226
-heading-17/prose-2 Unicode.NormalizationTest.later_exclusions, Unicode.NormalizationTest.exclusions_of_four_kinds
+heading-17/prose-2 Unicode.NormalizationTest.later_exclusions
   #e9d7d52e70453d0c
 heading-17/requirement-4 reader
   #e6b64f1488477030
@@ -332,7 +332,7 @@ heading-27/prose-2 reader
   #f7f53ef51b6c964d
 9/prose-7 reader
   #2cdb7b8c4aad0923
-9/prose-8 Unicode.EncodingForm.length, Unicode.Database.length_nfc_le, Unicode.NormalizationTest.lengths_by_the_form
+9/prose-8 Unicode.Database.length_nfc_le, Unicode.NormalizationTest.lengths_by_the_form
   #a4a8e1ff524d69a5
 9.1/prose-1 reader
   #cdab520e8a81fe68
@@ -352,15 +352,15 @@ heading-27/prose-2 reader
   #6a853657c6d58c99
 9.1/prose-9 Unicode.NormalizationTest.breve_is_not_stable, Unicode.NormalizationTest.ogonek_is_stable; issue uax15-slips
   #547d0d284524bbd5
-9.1/prose-10 Unicode.Database.concatenateAt, Unicode.Database.concatenateAt_eq
+9.1/prose-10 Unicode.Database.concatenateAt_eq, Unicode.Database.concatenateAt
   #c652a95dbf8fe7c4
-9.1/prose-11 Unicode.Database.concatenate, Unicode.Database.concatenate_eq, Unicode.Database.isStable_first_three, Unicode.NormalizationTest.boundaries_need_not_be_stable
+9.1/prose-11 Unicode.Database.isStable_first_three, Unicode.NormalizationTest.boundaries_need_not_be_stable, Unicode.Database.concatenate_eq, Unicode.Database.concatenate
   #6dc32077bccc0ba0
 9.2/prose-1 reader
   #2fd5d09a56d7445e
 9.2/table-1 Unicode.NormalizationTest.composites_that_change
   #1c30c041d2ce567e
-9.2/requirement-1 Unicode.Database.composeAfter, Unicode.NormalizationTest.composites_that_change
+9.2/requirement-1 Unicode.NormalizationTest.composites_that_change, Unicode.Database.composeAfter
   #abcf7310d0c43e61
 9.2/requirement-2 Unicode.Database.composites_are_quick, Unicode.Database.maybes_are_not_stable, Unicode.NormalizationTest.composites_that_change
   #2a969c49d8bc76d9
@@ -452,7 +452,7 @@ heading-27/prose-2 reader
   #e7c5aec6e78a4a73
 11.5/table-1 Unicode.NormalizationTest.sequences_of_table_10, Unicode.NormalizationTest.problem_sequences_examples
   #1c56feb330b0accd
-11.5/requirement-1 Unicode.Database.composeOver, Unicode.NormalizationTest.problem_sequences_examples, Unicode.NormalizationTest.sequences_of_table_10
+11.5/requirement-1 Unicode.NormalizationTest.problem_sequences_examples, Unicode.NormalizationTest.sequences_of_table_10
   #d488ba971c8123e5
 14.1/prose-1 reader
   #4249d7406537332b

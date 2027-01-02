@@ -390,7 +390,7 @@ theorem isNormalized_behind (h : db ∈ editions) {form : Form} {a b : List Nat}
     rw [decomposition, List.flatMap_append, hmarks, order_append' hbegin, db.order_of_isOrdered (isOrdered_left hb), compose_marks hs]
     exact congrArg (marks ++ ·) hrest
 
-/-- spec 061 FR20: UAX #15 §1.4/prose-3: from any offset of a text in a form up to any other one the text is in that form. -/
+/-- spec 061 FR20: UAX #15 §1.4/prose-3: from any offset of a text in a form up to any other one the text is in that form. [UAX #15: 1.4/prose-3/1, 2] -/
 theorem isNormalized_part (h : db ∈ editions) {form : Form} {text : List Nat} (hn : db.isNormalized form text = true) (from' count : Nat) :
     db.isNormalized form ((text.drop from').take count) = true := by
   have h1 : db.isNormalized form (text.drop from') = true := isNormalized_behind h (a := text.take from') (by rw [List.take_append_drop]; exact hn)

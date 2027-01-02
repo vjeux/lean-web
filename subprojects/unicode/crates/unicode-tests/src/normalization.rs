@@ -1,9 +1,9 @@
 //! `unicode/normalization`: `NormalizationTest.txt`, which Unicode publishes with each version (spec 061 FR2, FR17). Its header says what
 //! has to hold of each line and each form, and that every assigned code point that part 1 does not list is its own form.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
-use anyhow::{Context as _, Result, ensure};
+use anyhow::{Context as _, Result, bail, ensure};
 use conformance::{Case, Inputs, Suite, Verdict, excerpt};
 use serde_json::{Value, json};
 
@@ -73,6 +73,7 @@ impl Suite for Normalization {
             let lines = read(&files.text(FILE)?)?;
             let listed = listed(&lines)?;
             let old = old_enough(&files)?;
+            let vertical = Vertical::read(&files)?;
             ensure!(!listed.is_empty(), "{FILE} of {version} has no part 1");
             for Line { part, number, columns } in &lines {
                 let of = |text: usize| FORMS.map(|(_, gives)| &columns[gives[text]]);
@@ -87,7 +88,11 @@ impl Suite for Normalization {
                 cases.push(Case {
                     id: format!("texts{part}/{version}/{number}"),
                     request: json!({ "version": version, "ask": "texts", "texts": columns }),
-                    expected: json!({ "columns": columns, "old": columns.iter().map(is_old).collect::<Vec<_>>() }),
+                    expected: json!({
+                        "columns": columns,
+                        "old": columns.iter().map(is_old).collect::<Vec<_>>(),
+                        "vertical": columns.iter().map(|text| vertical.of(&json!(text))).collect::<Vec<_>>(),
+                    }),
                 });
             }
             // No form changes an assigned code point that part 1 does not list. Those that are not assigned have no mapping, and no form
@@ -233,12 +238,83 @@ fn held(case: &Case, answer: &Value) -> Verdict {
         {
             return Verdict::fail(format!("the widths of column {i} are {}", own["wide"]));
         }
+        // UAX #50, 3.2.1: by the files, for a text as one cluster.
+        if own["vertical"] != case.expected["vertical"][i] {
+            return Verdict::fail(format!(
+                "column {i} is {} in a vertical line, and not {}",
+                own["vertical"], case.expected["vertical"][i]
+            ));
+        }
         // A text that is its own NFC is stable as it is, or has a code point that isn't assigned.
         if columns[1] == columns[i] && !own["stable"].is_null() && own["stable"] != columns[i] {
             return Verdict::fail(format!("column {i} is its own NFC, and its stable text is another one"));
         }
     }
     Verdict::pass()
+}
+
+/// How a text stands in a vertical line as one cluster, by `VerticalOrientation.txt` and the enclosing marks of `DerivedGeneralCategory.txt` (UAX #50, 3.1 and 3.2.1). What no line lists has the value of `@missing`.
+struct Vertical {
+    values: BTreeMap<u32, String>,
+    missing: Vec<(u32, u32, String)>,
+    enclosing: BTreeSet<u32>,
+}
+
+impl Vertical {
+    fn read(files: &Files) -> Result<Vertical> {
+        const FILE: &str = "VerticalOrientation.txt";
+        let of = |name: &str| match name {
+            "U" | "Upright" => Ok("upright"),
+            "R" | "Rotated" => Ok("rotated"),
+            "Tu" | "Transformed_Upright" => Ok("upright, transformed"),
+            "Tr" | "Transformed_Rotated" => Ok("rotated, transformed"),
+            _ => bail!("{FILE} has the value {name}"),
+        };
+        let mut values = BTreeMap::new();
+        for fields in files.lines(FILE)? {
+            let (first, last) = range(&fields[0])?;
+            let value = of(fields.get(1).context("a line without a value")?)?;
+            values.extend((first..=last).map(|c| (c, value.to_string())));
+        }
+        let text = files.text(FILE)?;
+        let missing = text
+            .lines()
+            .filter_map(|line| line.strip_prefix("# @missing: ")?.split_once(';'))
+            .map(|(points, value)| {
+                let (first, last) = range(points.trim())?;
+                Ok((first, last, of(value.trim())?.to_string()))
+            })
+            .collect::<Result<Vec<_>>>()?;
+        ensure!(!missing.is_empty(), "{FILE} says nothing of the code points that it doesn't list");
+        let mut enclosing = BTreeSet::new();
+        for fields in files.lines("DerivedGeneralCategory.txt")? {
+            if fields.get(1).is_some_and(|value| value == "Me") {
+                let (first, last) = range(&fields[0])?;
+                enclosing.extend(first..=last);
+            }
+        }
+        ensure!(!enclosing.is_empty(), "no character has Me");
+        Ok(Vertical { values, missing, enclosing })
+    }
+
+    fn of(&self, text: &Value) -> Value {
+        let points: Vec<u32> = text
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_u64)
+            .filter_map(|c| u32::try_from(c).ok())
+            .collect();
+        let Some(first) = points.first() else { return Value::Null };
+        if points.iter().any(|c| self.enclosing.contains(c)) {
+            return json!("upright");
+        }
+        // The last line of those that are for a code point is the one that says it.
+        let missing = || {
+            self.missing.iter().rfind(|(a, b, _)| a <= first && first <= b).map(|(.., value)| value.clone())
+        };
+        json!(self.values.get(first).cloned().or_else(missing))
+    }
 }
 
 /// The code points that were there before the first corrigendum of `NormalizationCorrections.txt`, by `DerivedAge.txt`, but those that it corrects: their NFC was
@@ -330,7 +406,7 @@ mod tests {
         let case = Case {
             id: "texts0/1.0/3".into(),
             request: json!(null),
-            expected: json!({ "columns": columns, "old": [true, true, true, true, true] }),
+            expected: json!({ "columns": columns, "old": [true, true, true, true, true], "vertical": vec!["rotated"; 5] }),
         };
         let quick = ["YNYN", "YNYN", "NYNY", "YNYN", "NYNY"];
         let right: Vec<Value> = (0..5)
@@ -339,7 +415,7 @@ mod tests {
                 json!({
                     "quick": quick[i], "older": [[0x1E0A], [0x1E0A], [0x1E0A], [0x1E0A]], "streamSafe": columns[i], "stable": null,
                     "display": [0x44, 0x307], "scripts": [["Latn", count]], "wide": vec!["N".repeat(count); 3],
-                    "identifier": true, "space": "-".repeat(count),
+                    "identifier": true, "space": "-".repeat(count), "vertical": "rotated",
                 })
             })
             .collect();
@@ -354,6 +430,7 @@ mod tests {
             ("wide", json!(["N", "N"])),
             ("identifier", json!(false)),
             ("space", json!("--")),
+            ("vertical", json!("upright")),
         ] {
             let mut texts = right.clone();
             texts[1][field] = wrong.clone();

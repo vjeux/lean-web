@@ -79,7 +79,7 @@ theorem order_exchange {others : List Nat} : {marks : List Nat} →
 
 variable {db} in
 /-- spec 061 FR2: P5: in which order two marks stand means nothing when their combining classes are different and neither is 0:
-the two texts are canonically equivalent. -/
+the two texts are canonically equivalent. [Unicode Standard: 3.6.4/requirement-7/1, 2, requirement-8/1; explains: 3.6.4/requirement-8/2] -/
 theorem areEquivalent_exchange (h : db ∈ editions) (before after : List Nat) {a b : Nat} (ha : db.canonicalCombiningClass a ≠ 0)
     (hb : db.canonicalCombiningClass b ≠ 0) (hne : db.canonicalCombiningClass a ≠ db.canonicalCombiningClass b) :
     db.areEquivalent false (before ++ a :: b :: after) (before ++ b :: a :: after) = true := by
@@ -99,19 +99,19 @@ theorem areEquivalent_exchange (h : db ∈ editions) (before after : List Nat) {
 /-! ## Processes and offsets (UAX #15 §10) -/
 
 /-- Whether a process respects canonical equivalence (UAX #15 §10/requirement-1, the second and the third sentence): it does the same for equivalent texts. `same` is what that
-means for what the process gives: for a text `db.areEquivalent false`, which is enough by §10/requirement-2, and for a yes or no that it is the same one. -/
+means for what the process gives: for a text `db.areEquivalent false`, which is enough by §10/requirement-2, and for a yes or no that it is the same one. [UAX #15: 10/requirement-1/2; explains: 10/requirement-1/1, 3, 4; Unicode Standard: 3.2.2/requirement-4] -/
 def Respects {β : Type} (same : β → β → Prop) (process : List Nat → β) : Prop :=
   ∀ a b, db.areEquivalent false a b = true → same (process a) (process b)
 
-/-- Equivalent offsets (UAX #15 §10/prose-2 to §10/prose-5): what is before them is canonically equivalent, and so is what is after them. -/
+/-- Equivalent offsets (UAX #15 §10/prose-2 to §10/prose-5): what is before them is canonically equivalent, and so is what is after them. [UAX #15: 10/prose-3, prose-4] -/
 def areOffsetsEquivalent (x : List Nat) (p : Nat) (y : List Nat) (q : Nat) : Bool :=
   db.areEquivalent false (x.take p) (y.take q) && db.areEquivalent false (x.drop p) (y.drop q)
 
-/-- UAX #15 §10/prose-13: what it means for a process that takes a text and an offset and gives no offset, as one that says whether a word ends there: the same for equivalent offsets. -/
+/-- UAX #15 §10/prose-13: what it means for a process that takes a text and an offset and gives no offset, as one that says whether a word ends there: the same for equivalent offsets. [UAX #15: 10/prose-13/2; explains: 10/prose-13/1] -/
 def RespectsAt {β : Type} (process : List Nat → Nat → β) : Prop :=
   ∀ x p y q, db.areOffsetsEquivalent x p y q = true → process x p = process y q
 
-/-- UAX #15 §10/prose-15: and for one that gives an offset in the text, as one that looks for the next end of a word: what it gives for equivalent offsets are equivalent offsets. -/
+/-- UAX #15 §10/prose-15: and for one that gives an offset in the text, as one that looks for the next end of a word: what it gives for equivalent offsets are equivalent offsets. [UAX #15: 10/prose-15/2; explains: 10/prose-15/1] -/
 def RespectsTo (process : List Nat → Nat → Nat) : Prop :=
   ∀ x p y q, db.areOffsetsEquivalent x p y q = true → db.areOffsetsEquivalent x (process x p) y (process y q) = true
 
@@ -122,7 +122,7 @@ theorem areOffsetsEquivalent_iff (h : db ∈ editions) {x y : List Nat} {p q : N
   rw [areOffsetsEquivalent, Bool.and_eq_true]
   exact and_congr (areEquivalent_iff h .nfd _ _) (areEquivalent_iff h .nfd _ _)
 
-/-- spec 061 FR20: UAX #15 §10/prose-13: a process with a text and an offset respects canonical equivalence exactly when all that it does depends on the NFD of what is before the offset and on that of what is behind it. -/
+/-- spec 061 FR20: UAX #15 §10/prose-13: a process with a text and an offset respects canonical equivalence exactly when all that it does depends on the NFD of what is before the offset and on that of what is behind it. [UAX #15: 10/prose-13/2] -/
 theorem respectsAt_iff (h : db ∈ editions) {β : Type} {process : List Nat → Nat → β} : db.RespectsAt process ↔
     ∃ f : List Nat → List Nat → β, ∀ x p, process x p = f (db.normalize .nfd (x.take p)) (db.normalize .nfd (x.drop p)) := by
   constructor
@@ -134,7 +134,7 @@ theorem respectsAt_iff (h : db ∈ editions) {β : Type} {process : List Nat →
     obtain ⟨h1, h2⟩ := (areOffsetsEquivalent_iff h).1 he
     rw [hf, hf, h1, h2]
 
-/-- spec 061 FR20: UAX #15 §10/prose-15: and one that gives an offset in the text does when the NFD of what is before this offset, and that of what is behind it, depend on nothing else. -/
+/-- spec 061 FR20: UAX #15 §10/prose-15: and one that gives an offset in the text does when the NFD of what is before this offset, and that of what is behind it, depend on nothing else. [UAX #15: 10/prose-15/2] -/
 theorem respectsTo_iff (h : db ∈ editions) {process : List Nat → Nat → Nat} : db.RespectsTo process ↔
     db.RespectsAt fun x p => (db.normalize .nfd (x.take (process x p)), db.normalize .nfd (x.drop (process x p))) := by
   constructor <;> intro hr x p y q he
@@ -142,7 +142,7 @@ theorem respectsTo_iff (h : db ∈ editions) {process : List Nat → Nat → Nat
     exact Prod.ext h1 h2
   · exact (areOffsetsEquivalent_iff h).2 ⟨congrArg Prod.fst (hr x p y q he), congrArg Prod.snd (hr x p y q he)⟩
 
-/-- spec 061 FR2: UAX #15 §10: every form respects canonical equivalence: texts that are canonically equivalent have the same form. -/
+/-- spec 061 FR2: UAX #15 §10: every form respects canonical equivalence: texts that are canonically equivalent have the same form. [Unicode Standard: 3.2.2/requirement-6/1; explains: 3.2.2/requirement-6/2] -/
 theorem respects_normalize (h : db ∈ editions) (form : Form) : db.Respects Eq (db.normalize form) := by
   intro a b he
   have hd := (areEquivalent_iff h .nfd a b).1 he
@@ -158,7 +158,7 @@ theorem eq_of_areEquivalent (h : db ∈ editions) {form : Form} (hf : form.isCom
   rw [← ha, ← hb]
   exact (areEquivalent_iff h form a b).1 (hf ▸ he)
 
-/-- The beginnings of two equivalent texts are equivalent offsets, and so are their ends (UAX #15 §10/prose-6). -/
+/-- The beginnings of two equivalent texts are equivalent offsets, and so are their ends (UAX #15 §10/prose-6). [UAX #15: 10/prose-6/2; explains: 10/prose-6/1] -/
 theorem areOffsetsEquivalent_ends {x y : List Nat} (h : db.areEquivalent false x y = true) :
     db.areOffsetsEquivalent x 0 y 0 = true ∧ db.areOffsetsEquivalent x x.length y y.length = true := by
   have hn : db.areEquivalent false [] [] = true := by rw [areEquivalent, beq_self_eq_true]

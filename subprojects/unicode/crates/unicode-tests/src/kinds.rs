@@ -22,7 +22,10 @@ struct Properties<'a> {
     runs: BTreeMap<&'static str, &'a Runs>,
 }
 
-const NAMES: [&str; 9] = ["gc", "hst", "VS", "ccc", "dm", "dt", "NFD_QC", "NFC_QC", "Gr_Ext"];
+const NAMES: [&str; 16] = [
+    "gc", "hst", "VS", "ccc", "dm", "dt", "NFD_QC", "NFC_QC", "Gr_Ext", "NChar", "CWL", "CWU", "CWT", "CWCF",
+    "CWCM", "CWKCF",
+];
 
 impl Properties<'_> {
     fn of(&self, name: &str, c: u32) -> &str {
@@ -63,7 +66,17 @@ impl Properties<'_> {
         let is_canonical = !mapping.is_empty() && self.of("dt", c) == "can";
         let is_expanding = is_canonical && mapping.len() > 1;
         let first_is_starter = mapping.first().is_some_and(|d| self.ccc(*d) == 0);
-        let all: [(char, bool); 22] = [
+        // D10a: each code point has one of seven types. The separators of lines and paragraphs are format characters there, as table 2-3 has them.
+        let is_noncharacter = self.of("NChar", c) == "Y";
+        // D139 to D143: the program says by the mappings whether a character alone changes, and the file says so by five properties. What NFKC_Casefold maps to something else has the sixth.
+        let changes = |name: &str| self.of(name, c) == "Y";
+        // UAX #44, 5.7.3: the decomposition in full is in canonical order as it is, so it needs no marks to be exchanged.
+        let is_ordered = [false, true].iter().all(|compatibility| {
+            let classes: Vec<u32> =
+                self.decompose(c, *compatibility, 20).iter().map(|d| self.ccc(*d)).collect();
+            classes.windows(2).all(|pair| pair[1] == 0 || pair[0] <= pair[1])
+        });
+        let all: [(char, bool); 36] = [
             ('G', is_graphic),
             ('B', is_graphic && !is_mark),
             ('M', is_mark),
@@ -94,6 +107,20 @@ impl Properties<'_> {
             ('P', is_expanding),
             ('R', is_expanding && is_starter && first_is_starter),
             ('Q', is_expanding && !(is_starter && first_is_starter)),
+            ('g', is_graphic && gc != "Co"),
+            ('f', matches!(gc, "Cf" | "Zl" | "Zp")),
+            ('c', gc == "Cc"),
+            ('p', gc == "Co"),
+            ('s', gc == "Cs"),
+            ('n', is_noncharacter),
+            ('r', gc == "Cn" && !is_noncharacter),
+            ('l', changes("CWL")),
+            ('u', changes("CWU")),
+            ('t', changes("CWT")),
+            ('d', changes("CWCF")),
+            ('m', changes("CWCM")),
+            ('k', changes("CWKCF")),
+            ('o', is_ordered),
         ];
         all.iter().filter(|(_, holds)| *holds).map(|(letter, _)| *letter).collect()
     }
@@ -171,10 +198,17 @@ mod tests {
                 ("NFD_QC", &yes),
                 ("NFC_QC", &yes),
                 ("Gr_Ext", &no),
+                ("NChar", &no),
+                ("CWL", &no),
+                ("CWU", &no),
+                ("CWT", &no),
+                ("CWCF", &no),
+                ("CWCM", &no),
+                ("CWKCF", &no),
             ]),
         };
-        assert_eq!(p.kinds(0x385), "GBADCKPR");
-        assert_eq!(p.kinds(0xC0), "GBADCPR");
-        assert_eq!(p.kinds(0xA8), "GBADK");
+        assert_eq!(p.kinds(0x385), "GBADCKPRgo");
+        assert_eq!(p.kinds(0xC0), "GBADCPRgo");
+        assert_eq!(p.kinds(0xA8), "GBADKgo");
     }
 }

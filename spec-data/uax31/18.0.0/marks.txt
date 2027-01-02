@@ -306,13 +306,13 @@
   #4f9cf3928e516a78
 5/prose-3 Unicode.IdentifiersTest.filtered_by_folding
   #73a0227ad7c45f9b
-5/requirement-6 Unicode.Database.caselessKey, Unicode.Database.toNFKCCasefold, Unicode.IdentifiersTest.ignored_when_compared, Unicode.IdentifiersTest.decomposed_before_folding
+5/requirement-6 Unicode.IdentifiersTest.ignored_when_compared, Unicode.IdentifiersTest.decomposed_before_folding, Unicode.Database.caselessKey
   #ce834ef39a096adb
 5/requirement-7 out it says what others may consider
   #dd0eb96db4058620
 5.1/prose-1 Unicode.IdentifiersTest.modifications_for_nfkc, Unicode.IdentifiersTest.identifiers_by_id_are_not_closed
   #0c0b6868a6bfc071
-5.1.1/prose-1 Unicode.IdentifiersTest.modifications_for_nfkc, Unicode.IdentifiersTest.identifiers_by_id_are_not_closed
+5.1.1/prose-1 Unicode.IdentifiersTest.identifiers_by_id_are_not_closed, Unicode.IdentifiersTest.modifications_for_nfkc
   #162a185d971d939a
 5.1.1/prose-2 Unicode.IdentifiersTest.modifications_for_nfkc
   #43fe91c166ae09f4

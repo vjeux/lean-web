@@ -64,7 +64,7 @@ def setsOfProperties : Bool :=
     are "[:Any:]" [0x41, 0x378, 0x10FFFF] [] && has "[:Any=Yes:]" 0x41 == none
 
 /-- spec 061 FR12 (UTS #18 §1.2.4, §1.2.6 and Annex C, the column "Standard"; UAX #44 §5.9.1): the names of POSIX, numbers by their value, and scripts with and without the characters that several have. Each is held to how many of the
-first 2,048 code points ICU 78.3 has in the set and to their sum, with the data of the same version of Unicode. ICU knows neither `word` nor the fraction `1/2`, which the files write. -/
+first 2,048 code points ICU 78.3 has in the set and to their sum, with the data of the same version of Unicode. ICU knows neither `word` nor the fraction `1/2`, which the files write. [UAX #44: 5.9.1/prose-2/1, 2, prose-3] -/
 def setsOfPosix : Bool :=
   let sum (pattern : String) : Option (Nat × Nat) := (Unicode.edition? "17.0.0").bind fun database =>
     (Syntax.readSet Syntax.latest.sets { database } (s!"[:{pattern}:]".toList.map (·.toNat))).map fun set => (List.range 0x800).foldl (fun (n, sum) c => if set.has c then (n + 1, sum + c) else (n, sum)) (0, 0)
@@ -72,6 +72,7 @@ def setsOfPosix : Bool :=
     ("space", some (8, 380)), ("blank", some (3, 201)), ("cntrl", some (65, 5215)), ("graph", some (1924, 2002219)), ("print", some (1926, 2002411)), ("nv=0.5", some (1, 189)), ("nv=7", some (4, 5468)),
     ("Numeric Value=7.0", some (4, 5468)), ("nv=", none), ("nv=x", none), ("sc=Greek", some (117, 111314)), ("scx=Greek", some (127, 118698)), ("blk=Greek", some (144, 137016)), ("nt=De", some (40, 54580)),
     ("gc=LC", some (1042, 797176))].all (fun (name, both) => sum name == both) && sum "nv=1/2" == sum "nv=0.5" &&
+    ["01.00", "1", "10/6", "5/3", "-0.5", "-1/2", "0.6666667", "2/3"].map Syntax.readRational == [some 1, some 1, some (mkRat 5 3), some (mkRat 5 3), some (mkRat (-1) 2), some (mkRat (-1) 2), some (mkRat 6666667 10000000), some (mkRat 2 3)] &&
     let has (c : Nat) : Bool := (Syntax.readSet Syntax.latest.sets { database := Unicode.reference } ("[:word:]".toList.map (·.toNat))).any (·.has c)
     [0x41, 0x5F, 0x300, 0x660, 0x200D, 0x4E00].all has && [0x20, 0x2D, 0x2C6F0 + 0x100000].all (!has ·)
 

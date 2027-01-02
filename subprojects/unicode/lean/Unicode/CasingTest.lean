@@ -23,7 +23,7 @@ theorem final_sigma_by_its_word :
   decide +kernel
 
 /-- spec 061 FR8: in Lithuanian an i keeps its dot under an accent, also where a mark below is between the two, or two of
-them, and capitals have none. -/
+them, and capitals have none. [Unicode Standard: 3.13/prose-6] -/
 theorem lithuanian_dots :
     "I\u0300J\u0301".lowercase "lt" = "i\u0307\u0300j\u0307\u0301" ∧ "I\u0323\u0301".lowercase "lt" = "i\u0307\u0323\u0301" ∧
     "IJ\u0323".lowercase "lt" = "ij\u0323" ∧ "\u00CC\u00CD\u0128".lowercase "lt" = "i\u0307\u0300i\u0307\u0301i\u0307\u0303" ∧
@@ -32,7 +32,7 @@ theorem lithuanian_dots :
   decide +kernel
 
 /-- spec 061 FR8: in Turkish and in Azerbaijani, I with and without a dot are two letters. A dot above after a capital I makes
-it the one with the dot, unless something else that stands above is between them. -/
+it the one with the dot, unless something else that stands above is between them. [Unicode Standard: 3.13/prose-5; 3.13.2/requirement-1/3] -/
 theorem turkic_letters :
     ∀ language ∈ ["tr", "az"], "ılık ILIK İ".uppercase language = "ILIK ILIK İ" ∧ "ilik".uppercase language = "İLİK" ∧
       "ILIK İ".lowercase language = "ılık i" ∧ "I\u0307I\u0323\u0307".lowercase language = "ii\u0323" ∧
@@ -71,7 +71,7 @@ def cases (s : String) : Bool × Bool × Bool :=
   let text := s.codePoints
   (reference.isLowercaseText text, reference.isUppercaseText text, reference.isTitlecaseText words text)
 
-/-- spec 061 FR8: table 3-18, and what §3.13.4 says of digits, of `isCased` and of folded texts. -/
+/-- spec 061 FR8: table 3-18, and what §3.13.4 says of digits, of `isCased` and of folded texts. [Unicode Standard: 3.13.4/prose-16/1, 2, prose-17/1, 2, table-1, prose-19/1, 2] -/
 theorem table_3_18 :
     ["m", "mira lund", "k7", "8"].all (fun s => (cases s).1) = true ∧
     ["M", "MIRA LUND", "K7", "8"].all (fun s => (cases s).2.1) = true ∧
@@ -83,7 +83,7 @@ theorem table_3_18 :
 
 /-- spec 061 FR8: a text is taken in NFD (§3.13.4): U+01F0, which has no capital of its own and is folded to two characters,
 is j and a caron, and these are folded. A letter of Georgian has a capital and no title case of its own, and that is enough to
-be cased. -/
+be cased. [Unicode Standard: 3.13.4/prose-3/2] -/
 theorem cases_are_of_nfd :
     cases "\u00C5" = (false, true, true) ∧ cases "\u01F0" = (true, false, false) ∧
     reference.toUppercase "\u01F0".codePoints = "J\u030C".codePoints ∧ reference.isCasefoldedText "\u01F0".codePoints = true ∧
@@ -93,7 +93,7 @@ theorem cases_are_of_nfd :
 /-! ## Matching -/
 
 /-- spec 061 FR8: each way of matching with a pair that it finds and the one before it does not: letters in two cases, the
-same letter with its ring apart (the example of §3.13.5), U+3386 SQUARE MB, and a soft hyphen. -/
+same letter with its ring apart (the example of §3.13.5), U+3386 SQUARE MB, and a soft hyphen. [Unicode Standard: 3.13.5/requirement-5/3] -/
 theorem ways_of_matching :
     let ways (s t : String) := [CaselessMatching.default, .canonical, .compatibility, .identifier].map (s.isCaselessMatch t ·)
     ways "Fuß" "FUSS" = [true, true, true, true] ∧ ways "\u00C5" "a\u030A" = [false, true, true, true] ∧
@@ -101,11 +101,13 @@ theorem ways_of_matching :
     ways "a" "b" = [false, false, false, false] := by
   decide +kernel
 
-/-- spec 061 FR8: U+0345 is why D145 decomposes a text before it folds it: folded first, it stands in front of the accent. -/
+/-- spec 061 FR8: U+0345 is why D145 decomposes a text before it folds it: folded first, it stands in front of the accent. [Unicode Standard: 3.13.5/requirement-2/1, 2; explains: 3.13.5/requirement-2/3] -/
 theorem decomposed_before_folding :
     let (s, t) := ("\u03B1\u0345\u0301", "\u03B1\u0301\u0345")
     s.isEquivalentTo t = true ∧ s.isCaselessMatch t .canonical = true ∧
-    s.casefold.isEquivalentTo t.casefold = false := by
+    s.casefold.isEquivalentTo t.casefold = false ∧
+    (reference.toCasefold [0x3B1, 0x345, 0x301], reference.toCasefold [0x3B1, 0x301, 0x345]) = ([0x3B1, 0x3B9, 0x301], [0x3B1, 0x301, 0x3B9]) ∧
+    reference.caselessKey .canonical [0x3B1, 0x345, 0x301] = reference.caselessKey .canonical [0x3B1, 0x301, 0x345] := by
   decide +kernel
 
 /-- spec 061 FR8: what identifiers are folded to is in NFC at last (R5). -/
@@ -122,10 +124,11 @@ theorem turkic_matching :
 
 /-- spec 061 FR8, spec 005 FR13: §3.13.3 says that a text and its upper case are folded to the same. Of U+0131 it is not so,
 and that is why `toCasefold_toUppercase` leaves it out; with the foldings of Turkic languages it is so of this letter, and not
-of i. -/
+of i. [Unicode Standard: 3.13.3/prose-2] -/
 theorem upper_case_that_does_not_match :
     ("ı".isCaselessMatch "ı".uppercase, "i".isCaselessMatch "i".uppercase) = (false, true) ∧
-    ("ı".isCaselessMatch "ı".uppercase .default true, "i".isCaselessMatch "i".uppercase .default true) = (true, false) := by
+    ("ı".isCaselessMatch "ı".uppercase .default true, "i".isCaselessMatch "i".uppercase .default true) = (true, false) ∧
+    (reference.toUppercase [0x131], reference.toCasefold [0x131], reference.toCasefold [0x49]) = ([0x49], [0x131], [0x69]) := by
   decide +kernel
 
 /-- spec 061 FR20, spec 005 FR13: lower case in the place of folding would break `casefold_casefold`'s use: a small and a

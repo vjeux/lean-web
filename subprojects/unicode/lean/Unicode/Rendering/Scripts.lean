@@ -33,7 +33,7 @@ variable (db : Database)
 /-- The scripts of Script_Extensions, when it has any; nothing for a character that can go with every script. -/
 def explicitScripts (c : Nat) : List Script := (db.scriptExtensions c).filter (!·.isImplicit)
 
-/-- UAX #24 §5.2/requirement-1 and §5.2/requirement-3: a text cut into its combining character sequences, and all other characters alone: none of them is ever parted, and each has the script of its first character. The sequences are D56's, so joiners belong to what is before them (§2.1/prose-5). -/
+/-- UAX #24 §5.2/requirement-1 and §5.2/requirement-3: a text cut into its combining character sequences, and all other characters alone: none of them is ever parted, and each has the script of its first character. The sequences are D56's, so joiners belong to what is before them (§2.1/prose-5). [UAX #24: 2.1/prose-5/3; 5.2/requirement-1/2, requirement-3/1; explains: 5.2/requirement-1/3, requirement-3/2 to 4] -/
 def scriptSequences : (fuel : Nat) → (text : List Nat) → List (List Nat)
   | 0, _ => []
   | _, [] => []
@@ -41,7 +41,7 @@ def scriptSequences : (fuel : Nat) → (text : List Nat) → List (List Nat)
     let marks := text.takeWhile db.isCombiningPart
     (c :: marks) :: scriptSequences fuel (text.drop marks.length)
 
-/-- The script that a sequence has by itself: that of its first character, when it is an explicit one; or else, if one wants that, that of the first mark with an explicit one (§5.2/requirement-4). -/
+/-- The script that a sequence has by itself: that of its first character, when it is an explicit one; or else, if one wants that, that of the first mark with an explicit one (§5.2/requirement-4). [UAX #24: 5.2/requirement-3/1, requirement-4/1, 3; explains: 5.2/requirement-4/4] -/
 def ownScript? (rules : ScriptRules) (sequence : List Nat) : Option Script :=
   let own (c : Nat) : Option Script := if (db.script c).isImplicit then none else some (db.script c)
   match sequence with
@@ -60,7 +60,7 @@ def fewScripts? (rules : ScriptRules) (sequence : List Nat) : Option (List Scrip
 /-- The script of each sequence of a text from left to right (§5.1/requirement-1, §5.1/requirement-2). `last` is the one of the sequence before, `opened` the brackets that are open, the innermost first, each with what closes it and its own script.
 
 A sequence with a script has it. Another one goes on with the one before it (§5.1/requirement-1, the second sentence), but not where its character belongs to a few scripts and this is none of them (§5.3/requirement-2): then it gets the next script of the text, where that is one of them, or else the first of
-these, by the order of their names, which the annex leaves open. A closing bracket gets what its opening one got, and with it all brackets that were opened in between are forgotten. -/
+these, by the order of their names, which the annex leaves open. A closing bracket gets what its opening one got, and with it all brackets that were opened in between are forgotten. [UAX #24: 5.1/requirement-1/1, 2, requirement-2/1; explains: 5.1/requirement-1/3] -/
 def scriptsAfter (rules : ScriptRules) (last : Option Script) (opened : List (Nat × Option Script)) : List (List Nat) → List (Option Script)
   | [] => []
   | sequence :: rest =>
@@ -137,7 +137,7 @@ theorem length_scriptsOf (rules : ScriptRules) (text : List Nat) : (db.scriptsOf
     rw [scriptsFromNext]; split <;> simp [length_scriptsAfter]
   rw [scriptsOf, length_of_sequences _ _ hl, scriptSequences_flatten _ _ (Nat.le_refl _)]
 
-/-- spec 061 FR9: UAX #24 §5.2/requirement-1: between a mark, or a joiner, and what is before it there is never a boundary: both have the same script. -/
+/-- spec 061 FR9: UAX #24 §5.2/requirement-1: between a mark, or a joiner, and what is before it there is never a boundary: both have the same script. [UAX #24: 2.1/prose-5/1, 2; 5.2/requirement-1/1] -/
 theorem scriptsOf_mark (rules : ScriptRules) {text : List Nat} {i c : Nat} (hi : text[i + 1]? = some c) (hc : db.isCombiningPart c = true) :
     (db.scriptsOf text rules)[i + 1]? = (db.scriptsOf text rules)[i]? := by
   suffices ∀ (fuel : Nat) (text : List Nat) (scripts : List (Option Script)), text.length ≤ fuel → scripts.length = (db.scriptSequences fuel text).length → ∀ i, text[i + 1]? = some c →

@@ -26,7 +26,7 @@
   #d09bdba2526c3e9e
 2/prose-3 reader
   #37a3c29eb8de02cc
-2/prose-4 Unicode.ArabicMarksTest.all_steps
+2/prose-4 Unicode.ArabicMarksTest.normal_forms_are_not_enough
   #24fbe249b27d0591
 2/prose-5 reader
   #57af71d83fcbd4bb
@@ -128,11 +128,11 @@ heading-22/prose-2 reader
   #dc80bf9a9693e3bf
 heading-22/requirement-2 Unicode.ArabicMarksTest.examples_of_section_4_3
   #366c25e4092987dd
-heading-23/prose-1 Unicode.ArabicMarksTest.crowns
+heading-23/prose-1 Unicode.ArabicMarksTest.modifier_marks, Unicode.ArabicMarksTest.crowns
   #53fbda0ba67b9366
 5.1/prose-1 Unicode.ArabicMarksTest.decomposed_and_not_composed
   #9ee2609c7933ba1c
-5.2/requirement-1 Unicode.Database.shaddasFirst, Unicode.ArabicMarksTest.classes_by_table_1
+5.2/requirement-1 Unicode.Database.shaddasFirst, Unicode.ArabicMarksTest.normal_forms_are_not_enough
   #560637671d524b9e
 5.3/prose-1 reader
   #e8ae3c02de6b9c87
@@ -144,11 +144,11 @@ heading-23/prose-1 Unicode.ArabicMarksTest.crowns
   #78557f8ee5f7fb2b
 5.4/prose-4 reader
   #128c739a5dd90cc7
-heading-29/requirement-1 Unicode.ArabicMarksTest.modifier_marks
+heading-29/requirement-1 Unicode.ArabicMarksTest.marks_like_a_sukun
   #09ab9088be7a3c7e
-heading-30/prose-1 Unicode.ArabicMarksTest.modifier_marks
+heading-30/prose-1 Unicode.ArabicMarksTest.modifier_marks, Unicode.ArabicMarksTest.marks_like_a_sukun
   #69136ceb314599f8
-heading-31/requirement-1 Unicode.ArabicMarksTest.unchanged_texts, Unicode.ArabicMarksTest.modifier_marks
+heading-31/requirement-1 Unicode.ArabicMarksTest.modifier_marks, Unicode.ArabicMarksTest.classes_by_table_1, Unicode.ArabicMarksTest.unchanged_texts
   #5d09ec3f15c3fe68
 heading-31/prose-1 reader
   #e890d605d0b76dad

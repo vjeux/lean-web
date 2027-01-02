@@ -80,7 +80,7 @@
   #dbdba2c519601c31
 3/table-1 reader
   #43bbc359486a30b6
-3.1.1/prose-1 Unicode.property?
+3.1.1/prose-1 Unicode.PropertyNamesTest.bidi_classes_by_table_13, Unicode.BreaksTest.unassigned_are_strong
   #8b1b7d0bf5318e56
 3.1.1/prose-3 reader
   #72b75939478e644c
@@ -136,11 +136,11 @@ heading-22/prose-16 reader
   #de76270b2da9d3e1
 3.1.4/prose-2 reader
   #cba09bbe35e94890
-3.2/prose-1 Unicode.property?
+3.2/prose-1 Unicode.BreaksTest.types_by_table_4, Unicode.BreaksTest.nonspacing_marks_by_table_4
   #fd67207ebdb914e2
 3.2/prose-2 reader
   #739bf167c78749ca
-3.2/requirement-1 Unicode.DatabaseTest.values_that_no_line_has
+3.2/requirement-1 Unicode.BreaksTest.unassigned_are_strong, Unicode.DefaultsTest.defaults_of_bidi_class
   #4666bd830d8c837b
 3.2/prose-3 out it says what others may consider
   #9e15e419ed4d2b71
@@ -148,7 +148,7 @@ heading-22/prose-16 reader
   #5e132176388e42f6
 3.2/prose-7 reader
   #d90a4b24c12fd42a
-3.2/table-1 Unicode.property?
+3.2/table-1 Unicode.property?, Unicode.BreaksTest.types_by_table_4, Unicode.BreaksTest.nonspacing_marks_by_table_4
   #8a9300f77ae27788
 3.3/prose-1 head
   #43759c99c6d82757
@@ -238,7 +238,7 @@ heading-35/prose-1 reader
   #fac2452770d80917
 3.4/requirement-2 out it says what others may consider
   #599698e06af98d8c
-3.4/prose-19 Unicode.property?
+3.4/prose-19 Unicode.property?, Unicode.BreaksTest.mirrors
   #e6d9f3f4a8194f50
 3.5.1/requirement-1 out it says what others may consider
   #4b7d389a60e56463
@@ -334,7 +334,7 @@ heading-35/prose-1 reader
   #0c4aa623ccbf5e1d
 7/requirement-2 reader
   #3f60a429c1cfbbac
-7/requirement-3 Unicode.property?
+7/requirement-3 Unicode.BreaksTest.mirrors
   #d55ef8dc6811f70a
 7/requirement-4 reader
   #1dfe71d60895bdd5

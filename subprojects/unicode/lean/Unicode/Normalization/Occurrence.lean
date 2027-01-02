@@ -15,16 +15,16 @@ variable {db : Database}
 
 /-! ## The four forms (§1.2, §1.3) -/
 
-/-- spec 061 FR20: UAX #15 §1.2/table-1, §1.2/prose-15 and §1.3/prose-2: NFD and NFKD are the two decompositions, and NFC and NFKC are what one and the same composition makes of them. -/
+/-- spec 061 FR20: UAX #15 §1.2/table-1, §1.2/prose-15 and §1.3/prose-2: NFD and NFKD are the two decompositions, and NFC and NFKC are what one and the same composition makes of them. [UAX #15: 1.2/prose-15/3; 1.3/prose-2/1 to 3, prose-4/1, 2] -/
 theorem forms_by_table_1 (db : Database) (text : List Nat) :
     db.normalize .nfd text = db.decomposition false text ∧ db.normalize .nfc text = db.compose (db.decomposition false text) ∧
     db.normalize .nfkd text = db.decomposition true text ∧ db.normalize .nfkc text = db.compose (db.decomposition true text) := ⟨rfl, rfl, rfl, rfl⟩
 
-/-- spec 061 FR20: UAX #15 §1.2/requirement-1: the marks of a text in a form are in canonical order, in all four forms. -/
+/-- spec 061 FR20: UAX #15 §1.2/requirement-1: the marks of a text in a form are in canonical order, in all four forms. [UAX #15: 1.2/prose-2/1, requirement-1/1; 1.3/prose-3/1] -/
 theorem isOrdered_normalize (h : db ∈ editions) (form : Form) (text : List Nat) : db.IsOrdered (db.normalize form text) :=
   ((editions_are_quick h).normalize_spec form text).1
 
-/-- spec 061 FR20: UAX #15 §1.3/prose-3: the canonical ordering leaves each starter in its place. -/
+/-- spec 061 FR20: UAX #15 §1.3/prose-3: the canonical ordering leaves each starter in its place. [UAX #15: 1.3/prose-3/4, 6] -/
 theorem order_starters {text : List Nat} {i c : Nat} (hi : text[i]? = some c) (hc : db.isStarter c = true) : (db.order text)[i]? = some c := by
   obtain ⟨h, he⟩ := List.getElem?_eq_some_iff.1 hi
   have hs : text = text.take i ++ c :: text.drop (i + 1) := by rw [← he, List.getElem_cons_drop, List.take_append_drop]
@@ -35,7 +35,7 @@ theorem order_starters {text : List Nat} {i c : Nat} (hi : text[i]? = some c) (h
 
 /-! ## Both equivalences (§1.1) -/
 
-/-- spec 061 FR20: UAX #15 §1.1/requirement-2, and chapter 3, §3.7.2/prose-6: compatibility equivalence is the weaker one: texts that are canonically equivalent are compatibility equivalent. -/
+/-- spec 061 FR20: UAX #15 §1.1/requirement-2, and chapter 3, §3.7.2/prose-6: compatibility equivalence is the weaker one: texts that are canonically equivalent are compatibility equivalent. [UAX #15: 1.1/requirement-2/1; Unicode Standard: 3.7.2/prose-6] -/
 theorem areEquivalent_compatible (h : db ∈ editions) {a b : List Nat} (he : db.areEquivalent false a b = true) : db.areEquivalent true a b = true := by
   rw [areEquivalent, beq_iff_eq] at he ⊢
   have hn := (editions_are_normalizing h).decomposition_decomposition true false
@@ -56,7 +56,7 @@ theorem classes_agree : (List.range 8192).all classAgrees = true := by decide +k
 
 theorem classAgrees_of (db : Database) (c : Nat) : classAgrees (db.classOf c) = true := List.all_eq_true.1 classes_agree _ (List.mem_range.2 (db.classOf_lt c))
 
-/-- spec 061 FR20: UAX #15 §5.2/prose-4: the full composition exclusions are the characters with NFC_Quick_Check=No. -/
+/-- spec 061 FR20: UAX #15 §5.2/prose-4: the full composition exclusions are the characters with NFC_Quick_Check=No. [UAX #15: 5.2/prose-4/1; explains: 5.2/prose-4/2] -/
 theorem isFullCompositionExclusion_eq (db : Database) (c : Nat) : db.isFullCompositionExclusion c = decide (db.quickCheckOf .nfc c = .No) := by
   have := db.classAgrees_of c
   simp only [classAgrees, Bool.and_eq_true, beq_iff_eq] at this
@@ -66,7 +66,7 @@ theorem isFullCompositionExclusion_eq (db : Database) (c : Nat) : db.isFullCompo
 theorem quickCheckOf_of_mem (h : db ∈ editions) {form : Form} {text : List Nat} {c : Nat} (hc : c ∈ db.normalize form text) : db.quickCheckOf form c ≠ .No :=
   ((editions_are_quick h).normalize_spec form text).2 c hc
 
-/-- spec 061 FR20: UAX #15 §5/prose-2: no normalized text has a composition exclusion, in no form; nor has it one of the full ones. -/
+/-- spec 061 FR20: UAX #15 §5/prose-2: no normalized text has a composition exclusion, in no form; nor has it one of the full ones. [UAX #15: 5/prose-2/2] -/
 theorem not_mem_of_isFullCompositionExclusion (h : db ∈ editions) {c : Nat} (hc : db.isFullCompositionExclusion c = true) (form : Form) (text : List Nat) :
     c ∉ db.normalize form text := fun hm => by
   have := db.classAgrees_of c
@@ -81,11 +81,11 @@ theorem not_mem_of_isFullCompositionExclusion (h : db ∈ editions) {c : Nat} (h
   | nfd => exact ho.1.2
   | nfkd => exact ho.2
 
-/-- spec 061 FR20: UAX #15 §1.2/prose-8: no normalized text has a singleton, in no form. -/
+/-- spec 061 FR20: UAX #15 §1.2/prose-8: no normalized text has a singleton, in no form. [UAX #15: 1.2/prose-8/2] -/
 theorem not_mem_of_isSingleton (h : db ∈ editions) {c : Nat} (hc : db.isSingleton c = true) (form : Form) (text : List Nat) : c ∉ db.normalize form text :=
   not_mem_of_isFullCompositionExclusion h (by rw [exclusions_are_three_kinds h, hc, Bool.or_true, Bool.true_or]) form text
 
-/-- spec 061 FR20: UAX #15 §9/prose-6: the quick check of a form that only decomposes never answers `Maybe`. -/
+/-- spec 061 FR20: UAX #15 §9/prose-6: the quick check of a form that only decomposes never answers `Maybe`. [UAX #15: 9/prose-6/2] -/
 theorem quickCheck_isDefinite (db : Database) {form : Form} (hf : form.isComposed = false) (text : List Nat) : db.quickCheck form text ≠ .Maybe := by
   have own (c : Nat) : db.quickCheckOf form c ≠ .Maybe := by
     have := db.classAgrees_of c
@@ -176,7 +176,7 @@ theorem not_mem_of_isCompatibilityDecomposable (h : db ∈ editions) {c : Nat} (
     rw [decompose_of_none this, decompose_of_none (mapping?_false this)]
   | nfkc => exact decompose_eq_of_ne_no h (quickCheckOf_of_mem h hm)
 
-/-- spec 061 FR20: UAX #15 §1.2/prose-20, and goal 2.1 of §7, as far as they are so: NFD keeps every character that only the compatibility mappings decompose. NFC can take it into another character: `compatibility_composites_in_nfc`. -/
+/-- spec 061 FR20: UAX #15 §1.2/prose-20, and goal 2.1 of §7, as far as they are so: NFD keeps every character that only the compatibility mappings decompose. NFC can take it into another character: `compatibility_composites_in_nfc`. [UAX #15: heading-26/1/item-1] -/
 theorem mem_nfd_of_mem {c : Nat} (hc : db.mapping? false c = none) {text : List Nat} (hm : c ∈ text) : c ∈ db.normalize .nfd text :=
   (db.mem_order).2 (List.mem_flatMap.2 ⟨c, hm, by rw [show Form.nfd.isCompatible = false from rfl, decompose_of_none hc]; exact List.mem_singleton.2 rfl⟩)
 
@@ -199,7 +199,7 @@ theorem isNormalized_of_starters (h : db ∈ editions) {form : Form} {text : Lis
     rw [show Nat.blt 0 0 = false from rfl, Bool.and_false]
     exact ih (fun d hd => ht d (List.mem_cons_of_mem c hd)) 0
 
-/-- spec 061 FR20: UAX #15 §7, heading-26/1/item-2, as far as it is so: NFC leaves a text in which no character is an exclusion, a mark, or the second part of a composite. Such a part needs to be no mark: `jamo_are_no_marks`. -/
+/-- spec 061 FR20: UAX #15 §7, heading-26/1/item-2, as far as it is so: NFC leaves a text in which no character is an exclusion, a mark, or the second part of a composite. Such a part needs to be no mark: `jamo_are_no_marks`. [UAX #15: heading-26/1/item-2/1, 2] -/
 theorem isNormalized_of_noParts (h : db ∈ editions) {text : List Nat} (hs : ∀ c ∈ text, db.isStarter c = true) (he : ∀ c ∈ text, db.isFullCompositionExclusion c = false)
     (hm : ∀ c ∈ text, db.quickCheckOf .nfc c ≠ .Maybe) : db.isNormalized .nfc text = true :=
   isNormalized_of_starters h fun c hc => by
@@ -214,14 +214,14 @@ theorem isNormalized_of_noParts (h : db ∈ editions) {text : List Nat} (hs : �
 theorem firstCharacters_are_boundaries : ∀ db ∈ editions, ((List.range 128).all (fun c => [Form.nfd, .nfkd, .nfc, .nfkc].all (db.isBoundary · c)) &&
     (List.range 256).all (db.isBoundary .nfc ·)) = true := by decide +kernel
 
-/-- spec 061 FR20: UAX #15 §1.3/prose-8: no form changes a text in ASCII. -/
+/-- spec 061 FR20: UAX #15 §1.3/prose-8: no form changes a text in ASCII. [UAX #15: 1.3/prose-8/1; explains: 1.3/prose-8/2, 3] -/
 theorem isNormalized_ascii (h : db ∈ editions) (form : Form) {text : List Nat} (ht : ∀ c ∈ text, c < 128) : db.isNormalized form text = true :=
   isNormalized_of_starters h fun c hc => by
     have := firstCharacters_are_boundaries db h
     rw [Bool.and_eq_true, List.all_eq_true, List.all_eq_true] at this
     exact List.all_eq_true.1 (this.1 c (List.mem_range.2 (ht c hc))) form (by cases form <;> simp)
 
-/-- spec 061 FR20: UAX #15 §1.3/prose-8: NFC doesn't change a text in Latin-1. -/
+/-- spec 061 FR20: UAX #15 §1.3/prose-8: NFC doesn't change a text in Latin-1. [UAX #15: 1.3/prose-8/4, 5] -/
 theorem isNormalized_latin1 (h : db ∈ editions) {text : List Nat} (ht : ∀ c ∈ text, c < 256) : db.isNormalized .nfc text = true :=
   isNormalized_of_starters h fun c hc => by
     have := firstCharacters_are_boundaries db h
@@ -241,14 +241,14 @@ theorem chains_of_forms (h : db ∈ editions) (text : List Nat) :
 
 /-! ## Processes that keep a form (§10) -/
 
-/-- UAX #15 §10/prose-17: a process that preserves a form makes a text in that form of every text in it. -/
+/-- UAX #15 §10/prose-17: a process that preserves a form makes a text in that form of every text in it. [UAX #15: 10/prose-17/2; explains: 10/prose-17/1] -/
 def Preserves (db : Database) (form : Form) (process : List Nat → List Nat) : Prop := ∀ text, db.isNormalized form text = true → db.isNormalized form (process text) = true
 
-/-- spec 061 FR20: UAX #15 §10/prose-17, the second sentence, of what is here: a normalization to a form preserves it. -/
+/-- spec 061 FR20: UAX #15 §10/prose-17, the second sentence, of what is here: a normalization to a form preserves it. [UAX #15: 10/prose-17/2] -/
 theorem preserves_normalize (h : db ∈ editions) (form : Form) : db.Preserves form (db.normalize form) := fun text _ => (isNormalized_iff h form _).2 ⟨text, rfl⟩
 
 /-- spec 061 FR20: UAX #15 §10/prose-17, as far as it is so: a process gives the same for two equivalent texts when both are in a canonical form, for then they are the same text. What it does with other texts, `Preserves` doesn't say
-(`preserving_is_not_respecting`). -/
+(`preserving_is_not_respecting`). [UAX #15: 10/prose-17/3] -/
 theorem same_of_equivalent (h : db ∈ editions) {form : Form} (hf : form.isCompatible = false) {β : Type} (process : List Nat → β) {a b : List Nat}
     (ha : db.isNormalized form a = true) (hb : db.isNormalized form b = true) (he : db.areEquivalent false a b = true) : process a = process b :=
   congrArg process (eq_of_areEquivalent h hf ha hb he)
@@ -258,7 +258,7 @@ theorem Respects.comp {β : Type} {same : β → β → Prop} {second : List Nat
     (h' : db.Respects (fun a b => db.areEquivalent false a b = true) first) : db.Respects same fun text => second (first text) :=
   fun a b he => h _ _ (h' a b he)
 
-/-- spec 061 FR20: UAX #15 §10/1/item-2: of processes that preserve a form, one after the other, the whole does. -/
+/-- spec 061 FR20: UAX #15 §10/1/item-2: of processes that preserve a form, one after the other, the whole does. [UAX #15: 10/prose-17/2] -/
 theorem Preserves.comp {form : Form} {second first : List Nat → List Nat} (h : db.Preserves form second) (h' : db.Preserves form first) : db.Preserves form fun text => second (first text) :=
   fun text ht => h _ (h' text ht)
 
@@ -278,7 +278,7 @@ theorem same_of_taken (h : db ∈ editions) {form : Form} (hf : form.isCompatibl
   · cases ha
 
 /-- spec 061 FR20: UAX #15 §10/1/item-7 to §10/1/item-10: whatever takes texts with a mark that says that they are in a form (item 8), normalizes each one without a mark (item 9), and refuses each one with a mark that isn't in the form (item 10), and else leaves it, gives only texts in the form,
-and for two equivalent ones that it takes the same one. -/
+and for two equivalent ones that it takes the same one. [UAX #15: 10/1/item-8, item-9] -/
 theorem takes_one_text (h : db ∈ editions) {form : Form} (take : List Nat → (isMarked : Bool) → Option (List Nat)) (unmarked : ∀ text, take text false = some (db.normalize form text))
     (refused : ∀ text, db.isNormalized form text = false → take text true = none) (left : ∀ text, db.isNormalized form text = true → take text true = some text) {a b x y : List Nat} {m n : Bool}
     (ha : take a m = some x) (hb : take b n = some y) : db.isNormalized form x = true ∧ (db.areEquivalent false a b = true → x = y) := by

@@ -10,7 +10,7 @@ side (spec 061 FR7). -/
 
 namespace Unicode
 
-/-- The property with a name, exactly as `PropertyAliases.txt` has it. No two have the same (UAX #44 §5.8.1). -/
+/-- The property with a name, exactly as `PropertyAliases.txt` has it. No two have the same (UAX #44 §5.8.1). [UAX #44: 2/requirement-1/1, requirement-2; 5.3/table-1; Unicode Standard: 3.2.2/requirement-1; 3.4/prose-17; 3.5.1/prose-3, prose-15/1; 3.5.5/requirement-2/2; explains: 3.5.1/prose-15/2; 3.5.5/requirement-2/1] -/
 def property? (name : String) : Option Property := properties.find? (·.names.contains name)
 
 /-- The property with a name, by loose matching (UAX44-LM3). -/
@@ -18,6 +18,21 @@ def propertyByLooseName? (name : String) : Option Property := properties.find? (
 
 /-- The place of a named value of a property by one of its names, exactly as `PropertyValueAliases.txt` has it. -/
 def Property.place? (p : Property) (name : String) : Option Nat := p.values.findIdx? (·.contains name)
+
+/-- UAX #44 §5.7.1/requirement-3 and §5.7.1/table-1: the values of General_Category that a value stands for: seven of them, and LC, are groups, which no code point has by itself, and every other one stands for itself. [UAX #44: 5.7.1/requirement-3/1, 2] -/
+def GeneralCategory.members : GeneralCategory → List GeneralCategory
+  | .LC => [.Lu, .Ll, .Lt]
+  | .L => [.Lu, .Ll, .Lt, .Lm, .Lo]
+  | .M => [.Mn, .Mc, .Me]
+  | .N => [.Nd, .Nl, .No]
+  | .P => [.Pc, .Pd, .Ps, .Pe, .Pi, .Pf, .Po]
+  | .S => [.Sm, .Sc, .Sk, .So]
+  | .Z => [.Zs, .Zl, .Zp]
+  | .C => [.Cc, .Cf, .Cs, .Co, .Cn]
+  | other => [other]
+
+/-- UAX #44 §5.14/prose-9: whether a code point was there in a version, as `\p{age=V3_0}` means it: its Age is that version or an older one. What has none was in no version. The ages are in the order of the versions, and the one for none is behind them. [UAX #44: 5.14/prose-9/2, 3; explains: 5.14/prose-9/1, 4] -/
+def Database.wasAssignedIn (db : Database) (version : Age) (c : Nat) : Bool := version != .Unassigned && Nat.ble (db.age c).ctorIdx version.ctorIdx
 
 /-- The version with a number, of those that are here. -/
 def edition? (version : String) : Option Database := editions.find? (·.version = version)
@@ -48,14 +63,14 @@ def collationEntry? : (string : List Nat) → Option (List CollationElement)
 def implicitBase? (c : Nat) : Option Nat :=
   (db.implicitWeights.find? fun (first, last, _) => first ≤ c ∧ c ≤ last).map (·.2.2)
 
-/-- In which list of recommended emoji a string is, if it is in one (UTS #51). None is in two. -/
+/-- In which list of recommended emoji a string is, if it is in one (UTS #51). None is in two. [UTS #51: 1.4.6/prose-2, prose-5, prose-7/2, prose-8/2, prose-9/2, prose-10/2, prose-12/2, prose-13/1; a.1/table-1; explains: 1.4.6/prose-7/1, prose-8/1, prose-9/1, prose-10/1, prose-12/1, prose-13/2] -/
 def emojiSequence? (string : List Nat) : Option EmojiSequence :=
   match db.emoji.find string with
   | 0 => none
   | n + 1 => some (.ofNat n)
 
 /-- What a character with a variation selector is, if the standard has it (`StandardizedVariants.txt`,
-`emoji-variation-sequences.txt`). -/
+`emoji-variation-sequences.txt`). [UTS #51: a.1/table-1; Unicode Standard: 3.6.2/prose-19, prose-24] -/
 def variation? (c selector : Nat) : Option Variation :=
   match db.variations.find [c, selector] with
   | 0 => none

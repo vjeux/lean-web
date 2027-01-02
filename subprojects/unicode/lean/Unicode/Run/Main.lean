@@ -1,10 +1,13 @@
 import Protocol.Batch
 import Unicode.Casing.Mappings
 import Unicode.Collation.Tailored
+import Unicode.Emoji.Sequences
+import Unicode.Encoding.Schemes
 import Unicode.Gen.Roots
 import Unicode.Idna.Derivation
 import Unicode.Idna.Idna2008
 import Unicode.Run.Kinds
+import Unicode.Text
 
 /-!
 # The program for the suites (spec 061 FR17)
@@ -32,6 +35,12 @@ says what is asked. Values are written as the files of the Character Database wr
 * `kinds`: `{"runs": …, "derived": …}`, the kinds of each code point that chapter 3 and UAX #15 define, by letters (`Unicode.Run.kindsOf`), and whether
   the core properties of each follow from the others (UAX #44, 5.5);
 * `texts`, with `"texts"`: `{"texts": […]}`, what each text is by the definitions of chapter 3 and UAX #15 (`Unicode.Run.ofText`);
+* `decode`, with `"strings"` of code units and `"form"` that is `utf-8`, `utf-16` or `utf-32`: `{"texts": [{"text", "isWellFormed", "isSame"}, …]}`: what each sequence is decoded to, whether it is well-formed, and whether a well-formed text is encoded to the same units again;
+  With it, its units in each encoding form, whether each unit is one of this form, and how many pairs of surrogates there are;
+* `serialize`, with `"texts"`, `"scheme"`, `"order"` and `"hasMark"`, and `parse`, with `"strings"` of bytes: `{"texts": [bytes, …]}` and `{"texts": [[units, how many bytes are left, text], …]}`;
+* `ages`: `{"groups": [[name, runs], …], "ages": [[name, runs], …]}`: which code points are in each group of categories, and which were assigned in each version;
+* `emojiCodes`, with `"texts"` and the `"codes"` of regions and of parts of countries: `{"texts": [{"isValidFlag", "isValidTagged", "style"}, …]}`;
+* `emojiForms`, with `"texts"`: `{"texts": [{"form", "status"}, …]}`: whether each text is an emoji, by the grammar of UTS #51 §1.4, and how it is qualified, by the names of `emoji-test.txt`;
 * `offsets`, with `"pairs"`, each `[x, p, y, q]`: whether x and y are canonically equivalent at those places;
 * `domainNames`, with `"domains"`, `"to"` that is `ascii` or `text`, and `"transitional"`: `{"results": [{"domain", "errors"}, …]}`, each domain with all other flags of UTS #46 as
   `IdnaTestV2.txt` has them, and what is wrong with it by the names of that file.
@@ -131,6 +140,49 @@ def ofLists (db : Database) : Json :=
       line [hex n.point, points n.original, points n.corrected, n.version])),
     ("allkeys", .arr (db.implicitWeights.map fun (first, last, base) => line [s!"{hex first}..{hex last}", hex base]))]
 
+/-- What some code units are (chapter 3, §3.9). -/
+def ofUnits (form : EncodingForm) (units : List Nat) : Json :=
+  let numbers (all : List Nat) : Json := .arr (all.map fun (c : Nat) => .num c)
+  .obj [("text", numbers (form.decode units)), ("isWellFormed", .bool (form.isWellFormed units)), ("isSame", .bool ((form.decode? units).any fun text => form.encode? text == some units)),
+    -- D93, in each of the three forms; D80 to D83; and D75, how many units are the first one of a surrogate pair, of a well-formed text in UTF-16.
+    ("forms", .arr ([EncodingForm.utf8, .utf16, .utf32].map fun target => match form.convert? target units with | some own => numbers own | none => .null)), ("isString", .bool (form.isString units)),
+    ("pairs", .num ((units.zip units.tail).filter fun (high, low) => isSurrogatePair high low).length)]
+
+/-- The encoding schemes by their names, and the orders. -/
+def schemes : List (String × EncodingScheme) := [("utf-8", .utf8), ("utf-16be", .utf16be), ("utf-16le", .utf16le), ("utf-16", .utf16), ("utf-32be", .utf32be), ("utf-32le", .utf32le), ("utf-32", .utf32)]
+
+def orders : List (String × ByteOrder) := [("big", .bigEndian), ("little", .littleEndian)]
+
+def nameOfForm : EmojiForm → String
+  | .character => "character"
+  | .presentation => "presentation"
+  | .keycap => "keycap"
+  | .modifier => "modifier"
+  | .flag => "flag"
+  | .tag => "tag"
+  | .zwj => "zwj"
+
+/-- As `emoji-test.txt` has it (UTS #51 §1.4.6/prose-15). -/
+def nameOfQualification : EmojiQualification → String
+  | .component => "component"
+  | .full => "fully-qualified"
+  | .minimal => "minimally-qualified"
+  | .none => "unqualified"
+
+def ofEmoji (db : Database) (text : List Nat) : Json :=
+  let named {α : Type} (name : α → String) (value : Option α) : Json := match value with
+    | some value => .str (name value)
+    | none => .null
+  .obj [("form", named nameOfForm (db.emojiForm? text)), ("status", named nameOfQualification (db.emojiQualification? text)),
+    -- §1.4.3 and §4.2: whether it is one of the two presentation sequences, and whether it is shown as an emoji by default, and where emoji or text is asked for.
+    ("selected", .arr ([textPresentationSelector, emojiPresentationSelector].map fun s => .bool (db.isPresentationSequence s text))),
+    ("shown", .arr (["default", "emoji", "text"].map fun key => .bool ((EmojiStyle.ofKey? key).any (db.isShownAsEmoji · text))))]
+
+/-- `emojiCodes`: whether a flag of two letters and one by tags are valid, when the regions and the parts of countries that there are are some texts (UTS #51, annexes B and C), and what style some code of a script asks for (§4.3). -/
+def ofEmojiCodes (db : Database) (codes : List (List Nat)) (text : List Nat) : Json :=
+  .obj [("isValidFlag", .bool (db.isValidFlag codes.contains text)), ("isValidTagged", .bool (db.isValidTagged codes.contains text)),
+    ("style", match EmojiStyle.ofScript? (ofCodePoints text) with | some .emoji => .str "emoji" | some .text => .str "text" | _ => .null)]
+
 def ofNames : Json :=
   let line (names : List String) : Json := .str ("; ".intercalate names)
   -- And for each name of a value, whether the place that `Property.place?` finds for it is that value's, of the values that have names.
@@ -141,6 +193,7 @@ def ofNames : Json :=
 /-- The forms in the order of the columns of `NormalizationTest.txt`. -/
 def forms : List Form := [.nfc, .nfd, .nfkc, .nfkd]
 
+/-- What the suite for `NormalizationTest.txt` asks of each text: its four forms, in the order of `forms`. [UAX #15: 4/requirement-3/2, requirement-4/2] -/
 def ofTexts (db : Database) (texts : List (List Nat)) : Json :=
   let all (text : List Nat) : Json := .arr (forms.map fun form => .arr ((db.normalize form text).map fun (c : Nat) => .num c))
   .obj [("texts", .arr (texts.map all))]
@@ -219,6 +272,29 @@ def respond (request : Json) : Except String (IO Json) := do
   | "lists" => pure (pure (ofLists db))
   | "kinds" => pure (pure (ofKinds db))
   | "texts" => return pure (.obj [("texts", .arr ((← strings "texts").map (ofText db)))])
+  | "decode" =>
+    let some form := [("utf-8", EncodingForm.utf8), ("utf-16", .utf16), ("utf-32", .utf32)].lookup (← request.get "form" Json.str?) | .error "no such form"
+    return pure (.obj [("texts", .arr ((← strings).map (ofUnits form)))])
+  | "serialize" | "parse" =>
+    let some scheme := schemes.lookup (← request.get "scheme" Json.str?) | .error "no such scheme"
+    let some order := orders.lookup (← request.get "order" Json.str?) | .error "no such order"
+    let numbers (all : List Nat) : Json := .arr (all.map fun (c : Nat) => .num c)
+    if (← request.get "ask" Json.str?) == "serialize" then
+      let hasMark ← request.get "hasMark" Json.bool?
+      let written (text : List Nat) : Json := match scheme.form.encode? text with | some units => numbers (scheme.serialize units order hasMark) | none => .null
+      return pure (.obj [("texts", .arr ((← strings "texts").map written))])
+    else
+      let read (bytes : List Nat) : Json := let (units, left) := scheme.parse bytes order; .arr [numbers units, .num left, numbers (scheme.decode bytes order)]
+      return pure (.obj [("texts", .arr ((← strings).map read))])
+  | "ages" =>
+    -- UAX #44, 5.7.1 and 5.14: what is in a group of General_Category, and what was assigned in a version, each as runs of code points.
+    let of (isIn : Nat → Bool) : Json := runs isIn fun b => if b then "Y" else "N"
+    let groups := (Named.all (α := GeneralCategory)).filter fun (value, _) => value.members != [value]
+    return pure (.obj [
+      ("groups", .arr (groups.map fun (value, names) => .arr [.str (names.headD ""), of fun c => value.members.contains (db.generalCategory c)])),
+      ("ages", .arr ((Named.all (α := Age)).map fun (value, names) => .arr [.str (names.headD ""), of (db.wasAssignedIn value)]))])
+  | "emojiForms" => return pure (.obj [("texts", .arr ((← strings "texts").map (ofEmoji db)))])
+  | "emojiCodes" => let codes ← strings "codes"; return pure (.obj [("texts", .arr ((← strings "texts").map (ofEmojiCodes db codes)))])
   | "offsets" =>
     let pair (j : Json) : Option (List Nat × Nat × List Nat × Nat) := do
       let [x, p, y, q] ← j.arr? | none

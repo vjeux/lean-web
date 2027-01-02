@@ -34,7 +34,7 @@ def isAssignedIn (version : Nat × Nat) (c : Nat) : Bool :=
   | none => false
 
 /-- Step 1: a character whose mapping a corrigendum after that version changed gets the mapping that it had. The six of Corrigenda
-#3 and #4 are in the file; the one of Corrigendum #2, U+FB1D, was corrected before 3.1. -/
+#3 and #4 are in the file; the one of Corrigendum #2, U+FB1D, was corrected before 3.1. [UAX #15: 11.2/table-1] -/
 def premap (version : Nat × Nat) (c : Nat) : List Nat :=
   let isBetween (own : NormalizationCorrection) : Bool := (versionOf own.version).any (isEarlier version)
   match db.corrections.find? fun own => own.point = c && isBetween own with
@@ -42,7 +42,7 @@ def premap (version : Nat × Nat) (c : Nat) : List Nat :=
   | none => [c]
 
 /-- Step 3, for a text in a composed form: the sequences of table 10 (§11.5), a first and a last character that compose, with
-marks between them. The two are composed, and the marks follow. `between` has what is between them, the last one first. -/
+marks between them. The two are composed, and the marks follow. `between` has what is between them, the last one first. [UAX #15, explains: 11.5/requirement-1/2] -/
 def composeOver (first : Nat) (between : List Nat) : (rest : List Nat) → List Nat
   | [] => first :: between.reverse
   | c :: rest => match db.isStarter c, between, db.composite? first c with

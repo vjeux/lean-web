@@ -278,24 +278,24 @@ theorem editions_are_normalizing {db : Database} (h : db ∈ editions) : db.IsNo
 /-! ## The laws, for the versions -/
 
 /-- spec 061 FR2, FR20: UAX #15 §7: one form after another is a single form: with the compatibility mappings when either has them,
-and composed when the second one is. -/
+and composed when the second one is. [UAX #15: heading-25/prose-2, prose-3, prose-4; UAX #44: 6.1/requirement-2] -/
 theorem normalize_normalize {db : Database} (h : db ∈ editions) (f g : Form) (text : List Nat) :
     db.normalize f (db.normalize g text) = db.normalize (.of (f.isCompatible || g.isCompatible) f.isComposed) text :=
   (editions_are_normalizing h).normalize_normalize f g text
 
-/-- spec 061 FR20: a form of a text in that form is the text (UAX #15 §7, goal 1.3). -/
+/-- spec 061 FR20: a form of a text in that form is the text (UAX #15 §7, goal 1.3). [UAX #15: heading-25/1/item-3; heading-25/prose-1] -/
 theorem normalize_idempotent {db : Database} (h : db ∈ editions) (form : Form) (text : List Nat) :
     db.normalize form (db.normalize form text) = db.normalize form text := by
   rw [normalize_normalize h]; cases form <;> rfl
 
-/-- A text is in a form exactly when it is what the form makes of some text. -/
+/-- A text is in a form exactly when it is what the form makes of some text. [UAX #15: 4/requirement-1/2, requirement-2/2; Unicode Standard: 3.2.7/requirement-1, requirement-2] -/
 theorem isNormalized_iff {db : Database} (h : db ∈ editions) (form : Form) (text : List Nat) :
     db.isNormalized form text = true ↔ ∃ source, text = db.normalize form source := by
   rw [isNormalized, beq_iff_eq]
   exact ⟨fun e => ⟨text, e.symm⟩, fun ⟨source, e⟩ => by rw [e, normalize_idempotent h]⟩
 
 /-- spec 061 FR20: two texts are equivalent exactly when their forms are the same, the canonical ones or the compatibility ones:
-UAX #15 §7, goals 1.1 and 1.2, both ways, for the composed forms as well. -/
+UAX #15 §7, goals 1.1 and 1.2, both ways, for the composed forms as well. [UAX #15: heading-25/1/intro/2, item-1, item-2; 1.2/prose-1/1, 2, prose-2/2; explains: heading-25/1/intro/1, 3; Unicode Standard: 3.11/prose-1/2; explains: 3.11/prose-1/1] -/
 theorem areEquivalent_iff {db : Database} (h : db ∈ editions) (form : Form) (a b : List Nat) :
     db.areEquivalent form.isCompatible a b = true ↔ db.normalize form a = db.normalize form b := by
   rw [areEquivalent, beq_iff_eq]
@@ -306,7 +306,7 @@ theorem areEquivalent_iff {db : Database} (h : db ∈ editions) (form : Form) (a
     have := congrArg (db.decomposition form.isCompatible) e
     rwa [hd, hd, Bool.or_self] at this
 
-/-- A text is equivalent to each of its forms. -/
+/-- A text is equivalent to each of its forms. [UAX #15: 1.3/prose-4/6; Unicode Standard: 3.2.3/requirement-1] -/
 theorem areEquivalent_normalize {db : Database} (h : db ∈ editions) (form : Form) (text : List Nat) :
     db.areEquivalent form.isCompatible (db.normalize form text) text = true :=
   (areEquivalent_iff h form _ _).2 (normalize_idempotent h form text)

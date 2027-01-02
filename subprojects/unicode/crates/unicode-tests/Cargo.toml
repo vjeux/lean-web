@@ -27,6 +27,18 @@ inputs = ["unicode-tests", "cldr"]
 runner = "lean-web-unicode"
 inputs = ["unicode", "unicode-tests"]
 
+[package.metadata.suites.emoji]
+runner = "lean-web-unicode"
+inputs = ["unicode", "unicode-tests"]
+
+[package.metadata.suites.emoji-codes]
+runner = "lean-web-unicode"
+inputs = ["unicode", "cldr"]
+
+[package.metadata.suites.forms]
+runner = "lean-web-unicode"
+inputs = ["unicode"]
+
 [dependencies]
 anyhow.workspace = true
 conformance.workspace = true

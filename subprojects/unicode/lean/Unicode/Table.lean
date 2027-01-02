@@ -7,7 +7,7 @@ its places, so no code point is left out and none has two. Its parts that are th
 
 namespace Unicode
 
-/-- The code points: the numbers from 0 to 10FFFF. -/
+/-- The code points: the numbers from 0 to 10FFFF. [Unicode Standard: 3.4/prose-6, prose-7] -/
 def codePoints : Nat := 0x110000
 
 /-- A number for each of a power of 2 of places. -/

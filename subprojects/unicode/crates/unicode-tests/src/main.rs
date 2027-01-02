@@ -6,7 +6,10 @@
 mod casing;
 mod collation;
 mod database;
+mod emoji;
+mod emoji_codes;
 mod files;
+mod forms;
 mod idna;
 mod kinds;
 mod normalization;
@@ -21,5 +24,8 @@ fn main() -> ExitCode {
         &casing::Casing,
         &collation::Collation,
         &idna::Idna,
+        &emoji::Emoji,
+        &emoji_codes::EmojiCodes,
+        &forms::Forms,
     ])
 }

@@ -165,7 +165,7 @@ theorem IsQuick.concatenateAt_eq (h : db.IsQuick) {form : Form} {p : Nat → Boo
   have h6 := (h.normal.of_append ((part first after (.inr h4)).symm.trans hb)).2
   rw [List.append_assoc, part _ _ hl, h5, ← List.append_assoc last, part _ _ (.inr h4), h6]
 
-/-- spec 061 FR2: UAX #15 §1.4/prose-2 and §9.1/prose-11: two texts in a form, parted at code points with the class 0 and the value Yes, are what the normalization of both together gives. -/
+/-- spec 061 FR2: UAX #15 §1.4/prose-2 and §9.1/prose-11: two texts in a form, parted at code points with the class 0 and the value Yes, are what the normalization of both together gives. [UAX #15: 1.4/prose-2/1; 9.1/prose-11/1] -/
 theorem concatenate_eq {db : Database} (h : db ∈ editions) {form : Form} {a b : List Nat} (ha : db.isNormalized form a = true)
     (hb : db.isNormalized form b = true) : db.concatenate form a b = db.normalize form (a ++ b) :=
   (editions_are_quick h).concatenateAt_eq (fun _ => id) (beq_iff_eq.1 ha) (beq_iff_eq.1 hb)
