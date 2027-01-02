@@ -117,3 +117,21 @@
   7.17.1.p7/1/2 fail: ["exits 1"] in place of ["exits 1", "exits 2"]
   5.2.1.3.p1/1/1 fail: line 1 is "undefined: 6.4.3.1p8" in place of "refused: 6.7.1p5"
   7.12.16.2.p3/1/1 fail: ["exits 0", "exits 1", "exits 101", "exits 103", "exits 140", "exits 148", "exits 192", "exits 202", "exits 228", "exits 230", "exits 233", "exits 59", "exits 73", "exits 86"] in place of ["exits 1"]
+
+8b0d195644d4f99f: 15 of 29 passed
+  4.p8/2/3 4.p8/2/4 4.p8/2/5 L.2.p2/2/3 L.2.p2/2/4 L.2.p2/2/5 L.2.p2/2/6 L.2.p2/10/5 5.2.1.3.p1/1/4 5.2.1.3.p1/1/5 5.2.1.3.p1/1/6 7.26.1.p1/4/2 7.31.4.1.p1/3/2 7.1.4.p1/3/2
+  7.1.4.p1/3/4
+  L.2.p2/13/5 fail: line 1 is "undefined: 6.5.7p9, critical" in place of "undefined: 7.31.4.1p1, critical"
+  L.2.p2/13/6 fail: line 1 is "undefined: 6.3.3.1p1, critical" in place of "undefined: 7.26.1p1, critical"
+  5.2.1.3.p1/1/3 fail: line 1 is "undefined: 6.4.3.1p8" in place of "refused: 6.5.2p2"
+  5.2.1.3.p1/1/7 fail: line 1 is "undefined: 6.4.3.1p9" in place of "refused: 6.5.2p2"
+  5.2.1.3.p1/1/8 fail: line 1 is "undefined: 6.9.1p5" in place of "refused: 6.5.2p2"
+  5.2.1.3.p1/1/9 fail: line 1 is "undefined: 6.10.8p2" in place of "refused: 6.5.2p2"
+  7.26.1.p1/4/1 fail: line 1 is "undefined: 6.3.3.1p1" in place of "undefined: 7.26.1p1"
+  7.26.1.p1/4/3 fail: line 1 is "undefined: 6.3.3.1p1" in place of "undefined: 7.26.1p1"
+  7.26.1.p1/4/4 fail: line 1 is "undefined: 6.5.7p9" in place of "undefined: 7.26.1p1"
+  7.31.4.1.p1/3/1 fail: ["undefined: 6.5.7p9", "undefined: 7.31.1p7"] in place of ["undefined: 7.31.4.1p1"]
+  7.31.4.1.p1/3/3 fail: line 1 is "undefined: 6.5.7p9" in place of "undefined: 7.31.4.1p1"
+  7.31.4.1.p1/3/4 fail: line 1 is "undefined: 6.5.7p9" in place of "undefined: 7.31.4.1p1"
+  7.1.4.p1/3/1 fail: line 1 is "undefined: 6.3.3.1p1" in place of "undefined: 7.1.4p1"
+  7.1.4.p1/3/3 fail: line 1 is "undefined: 6.5.7p9" in place of "undefined: 7.1.4p1"
