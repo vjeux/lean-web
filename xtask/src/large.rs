@@ -282,6 +282,18 @@ pub fn above(repo: &Repo, sizes: &mut BTreeMap<String, Size>, by_itself: &Alone)
     Ok(sizes.iter().flat_map(|(module, size)| too_much(&list, module, size)).collect())
 }
 
+/// What `build --stock --changed` says before a hand-off of the modules that take more memory than one may: what the landing would refuse, which has every one of them built by stock Lean beside the others of its
+/// library. Their time is said there, and judged by the landing, which measures a slow one by itself.
+pub fn too_large(repo: &Repo, sizes: &[(&str, Size)]) -> Result<Vec<String>> {
+    if sizes.iter().all(|(_, size)| size.megabytes <= MOST) {
+        return Ok(Vec::new());
+    }
+    let list = List::of(&Tree::load(repo)?)?;
+    let of_memory = |size: &Size| Size { megabytes: size.megabytes, milliseconds: 0 };
+    let found = sizes.iter().flat_map(|(module, size)| too_much(&list, module, &of_memory(size)));
+    Ok(found.map(|own| own.to_string()).collect())
+}
+
 /// What is wrong with a module that takes so much: more memory than one may take, when the list does not have it, or more time.
 fn too_much(list: &List, module: &str, size: &Size) -> Vec<Finding> {
     let Size { megabytes, milliseconds } = *size;
@@ -396,6 +408,19 @@ mod tests {
         assert_eq!(of(&["A.B", "A.C"], Some(&["A.B"]), true), 1);
         assert_eq!(of(&["A.B", "A.Gone"], Some(&["A.B", "A.Gone"]), true), 1);
         assert_eq!(of(&["A.B"], Some(&["A.B", "A.Gone"]), false), 0);
+    }
+
+    /// spec 003 FR17: what a landing would refuse for its memory is known before a hand-off; the list holds there too, and how long a module takes beside others is only said.
+    #[test]
+    fn a_hand_off_says_which_modules_are_too_large() {
+        let repo = Repo::find().unwrap();
+        let listed = List::of(&Tree::load(&repo).unwrap()).unwrap();
+        let known = listed.modules.keys().next().map_or("A.B", String::as_str);
+        let sizes = [("A.C", size(MOST, 900_000)), ("A.D", size(23_099, 0)), (known, size(MOST + 30, 0))];
+        let found = too_large(&repo, &sizes).unwrap();
+        assert!(found[0].starts_with("A.D: takes 23099 MB, and 4096 are the most"), "{found:?}");
+        assert_eq!(found.len(), if listed.modules.is_empty() { 2 } else { 1 }, "{found:?}");
+        assert_eq!(too_large(&repo, &sizes[..1]).unwrap(), [""; 0]);
     }
 
     fn size(megabytes: u64, milliseconds: u64) -> Size {

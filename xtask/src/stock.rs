@@ -427,7 +427,11 @@ pub fn try_changed(repo: &Repo, base: &str) -> Result<Verdict> {
     println!("stock Lean: {}", stock.identity);
     let place = repo.path(OUTPUT).join("changed");
     let done = stock.try_each(repo, &modules, &repo.path(lake::BUILD), &place)?;
-    Ok(Verdict::pass_if(tell(&done)))
+    let sizes: Vec<(&str, Size)> =
+        done.iter().filter_map(|end| Some((end.job.as_str(), end.size?))).collect();
+    let large = large::too_large(repo, &sizes)?;
+    large.iter().for_each(|own| println!("{own}"));
+    Ok(Verdict::pass_if(tell(&done) && large.is_empty()))
 }
 
 /// How long one command may take stock Lean in a module that changes, in seconds: a `#guard` or a `decide` that takes longer is in every build of it, and has compiled code ask for it instead (Jan 1 2027:
