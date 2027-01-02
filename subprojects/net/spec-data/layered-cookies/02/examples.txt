@@ -1441,3 +1441,28 @@ asked webkit 2413
     chromium {"sent":["a=b","a=b"]}
     firefox {"sent":["a=b","a=b"]}
     webkit {"sent":["a=b","a=b"]}
+  {"cookies":["https://site.example/ < a=1; Secure; Max-Age=1","wait 2300","http://site.example/ < a=2","https://site.example/"]}
+    chromium {"sent":["a=2"]}
+    firefox {"sent":[null]}
+    webkit {"sent":["a=2"]}
+  {"cookies":["https://site.example/ < a=1; Secure; Max-Age=1000","wait 2300","http://site.example/ < a=2","https://site.example/"]}
+    chromium {"sent":["a=1"]}
+    firefox {"sent":["a=1"]}
+    webkit {"sent":["a=1"]}
+  {"cookies":["https://site.example/ < a=1; HttpOnly; Max-Age=1","wait 2300","https://site.example/ ! a=2","https://site.example/"]}
+    chromium {"sent":["a=2"]}
+    firefox {"sent":["a=2"]}
+    webkit {"sent":["a=2"]}
+  {"cookies":["https://site.example/ < a=1; HttpOnly; Max-Age=1000","wait 2300","https://site.example/ ! a=2","https://site.example/"]}
+    chromium {"sent":["a=1"]}
+    firefox {"sent":["a=1"]}
+    webkit {"sent":["a=1"]}
+  {"cookies":["https://site.example/ < a=1; Max-Age=1","https://site.example/ < b=1","wait 2300","https://site.example/ < a=2","https://site.example/"]}
+    chromium {"sent":["b=1; a=2"]}
+    firefox {"sent":["b=1; a=2"]}
+    webkit {"sent":["b=1; a=2"]}
+  {"cookies":["https://site.example/ < a=1; Max-Age=1000","https://site.example/ < b=1","wait 2300","https://site.example/ < a=2","https://site.example/"]}
+    text {"sent":["a=2; b=1"]}
+    chromium {"sent":["b=1; a=2"]}
+    firefox {"sent":["a=2; b=1"]}
+    webkit {"sent":["a=2; b=1"]}

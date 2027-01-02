@@ -1023,7 +1023,8 @@ What Chromium 159.0.8154.112, Firefox 162.0.2 and WebKit 2413 do otherwise than 
 | – | a `Max-Age` has digits behind at most a `-` (§5.4.2; `layered-cookies/5.4.2/76/1`, `httpbis-rfc6265bis/5.6.2/5/1`) | Chromium and WebKit take a `+` too | |
 | – | a `Max-Age` that says nothing leaves the one before it as it was (§5.4.2; `layered-cookies/5.4.2/84/6`, `layered-cookies/5.4.2/84/7`, `layered-cookies/5.4.2/84/8`, `httpbis-rfc6265bis/5.6.2/15/6`, `httpbis-rfc6265bis/5.6.2/15/7`, `httpbis-rfc6265bis/5.6.2/15/8`) | for Chromium and Firefox the last one counts, whatever it says | |
 | – | a `SameSite` that says nothing known leaves the one before it as it was (§5.4.2; `layered-cookies/5.4.2/125/4`, `httpbis-rfc6265bis/5.7/97/4`) | for Chromium and Firefox the last one counts | |
-| – | a cookie that replaces another one has its place (§5.4.3; `layered-cookies/5.4.3/77/1`, `httpbis-rfc6265bis/5.7/134/1`) | with Chromium it goes behind the others when its value is another one | |
+| – | a cookie whose time is over is gone, and hides none (§5.5.3; `layered-cookies/5.5.3/1/3`) | for Firefox one that was secure keeps a connection that is not from setting one of its name, also behind its time | |
+| – | a cookie that replaces another one has its place (§5.4.3; `layered-cookies/5.4.3/77/1`, `layered-cookies/5.5.3/1/8`, `httpbis-rfc6265bis/5.7/134/1`) | with Chromium it goes behind the others when its value is another one | |
 
 ## RFC 9114 and RFC 9204, HTTP/3
 
