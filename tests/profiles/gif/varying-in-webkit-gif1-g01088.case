@@ -1,0 +1,28 @@
+# A GIF file of 157 bytes that was made of random blocks, 1 by 6 pixels. In WebKit 2413 an element showed it with 2 different pictures in four runs, one on
+# Jan 1 and three on Jan 2 2027: ours 3 times, and once one that differs from it in 1 pixel. The frames of Chromium are those of our profile, and were not
+# compared: asked for them, the browser's decoder ended with an error. The frames of WebKit are those of our profile, and were not compared: its decoder ended
+# with an error in all four runs.
+
+gif 47494638396101000600810100da8bdec226501093088237dc21f904050300c80021ff0b4e45545343415045322e30050102000000002c00000000010006000002039a3c53002c0300010001000600817e71d00ddc080194de745b900208848305522d2fa1880021f9040c020000002c0000000001000600837d91af9b4625fc4688dd579e89a87c6beb045644bfcc9b88afe9660225b347bc8b6e6c46
+
+standard:
+109308ff8237dcff109308ff000000000000000000000000
+30 ms 109308ff8237dcff109308ff000000000000000000000000
+0 ms 109308ff8237dcff109308ff000000000000000000000000
+chromium:
+109308ff8237dcff109308ff000000000000000000000000
+30 ms nothing
+0 ms nothing
+20 ms nothing
+firefox:
+109308ff8237dcff109308ff109308ff109308ffda8bdeff
+30 ms 109308ff8237dcff109308ff109308ff109308ffda8bdeff
+100 ms 109308ff8237dcff109308ff109308ff109308ffda8bdeff
+20 ms 109308ff0000000000000000000000000000000000000000
+played 3 times
+webkit:
+109308ff8237dcff109308ff109308ff109308ffda8bdeff
+30 ms 109308ff8237dcff109308ff109308ff109308ffda8bdeff
+100 ms 109308ff8237dcff109308ff109308ff109308ffda8bdeff
+20 ms nothing
+played 3 times

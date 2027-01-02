@@ -1,0 +1,26 @@
+# A GIF file of 137 bytes that was made of random blocks, 2 by 6 pixels. In WebKit 2413 an element showed it with 2 different pictures in four runs, one on
+# Jan 1 and three on Jan 2 2027: ours 3 times, and once one that differs from it in 2 pixels. The frames of Chromium are those of our profile, and were not
+# compared: asked for them, the browser's decoder ended with an error. The frames of Firefox are those of our profile, and were not compared: asked for them,
+# the browser's decoder ended with an error. The frames of WebKit are those of our profile, and were not compared: its decoder ended with an error in all four
+# runs.
+
+gif 47494638396102000600b30231620b65492252aa6fcf88e523c02bcb83c59b45f85a0a7f3fb7ac709fd10c910f8de9c4208c58aff25c9639511c63d9632c000000000200060000040610002b68b511002c0000000004000700400404d039d54604104751e00cc25048313c89521c08e11011002c00000000020006004004081090a9946829af08003b
+
+standard:
+620b65ff620b65ff00000000000000000000000000000000000000000000000000000000000000000000000000000000
+0 ms 620b65ff620b65ff00000000000000000000000000000000000000000000000000000000000000000000000000000000
+0 ms 39511cff39511cffb7ac70ff83c59bff910f8dff910f8dff9fd10cff910f8dff88e523ff492252ffb7ac70ffc02bcbff
+0 ms 620b65ffc02bcbffaa6fcffff25c96ff910f8dff910f8dff9fd10cff9fd10cffc02bcbffc02bcbff9fd10cffe9c420ff
+chromium:
+620b65ff620b65ff00000000000000000000000000000000000000000000000000000000000000000000000000000000
+0 ms nothing
+0 ms 39511cff39511cffb7ac70ff83c59bff910f8dff910f8dff9fd10cff910f8dff88e523ff492252ffb7ac70ffc02bcbff
+0 ms 620b65ffc02bcbffaa6fcffff25c96ff910f8dff910f8dff9fd10cff9fd10cffc02bcbffc02bcbff9fd10cffe9c420ff
+firefox:
+000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+100 ms 620b65ff620b65ff620b65ff620b65ffaa6fcfff620b65ff620b65ffaa6fcfffaa6fcfff620b65ff0000000000000000
+webkit:
+620b65ff620b65ff620b65ff620b65ffaa6fcfff620b65ff620b65ffaa6fcfffaa6fcfff620b65ff0000000000000000
+100 ms 620b65ff620b65ff620b65ff620b65ffaa6fcfff620b65ff620b65ffaa6fcfffaa6fcfff620b65ff0000000000000000
+100 ms nothing
+100 ms nothing
