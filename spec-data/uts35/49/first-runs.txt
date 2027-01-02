@@ -632,3 +632,8 @@ b6456a8224304b77: 2 of 3 passed
   Case_Weights/requirement-2/3 fail: {"refused":true}, and the text has {"relations":[">3"]}
   Case_Weights/requirement-3/1 fail: {"refused":true}, and the text has {"relations":["="]}
   Case_Weights/requirement-3/2 fail: {"refused":true}, and the text has {"relations":["=",">3"]}
+
+f57065a8b5dc2a3b: 1 of 3 passed
+  Setting_Options/table-1/27
+  Orderings/requirement-2/5 fail: {"refused":"a fourth weight cannot be put behind what is ignored"}, and the text has {"relations":["<4","<2"]}
+  Setting_Options/table-1/26 fail: {"refused":"no setting `hiraganaQ on`"}, and the text has {"relations":["<4"]}
