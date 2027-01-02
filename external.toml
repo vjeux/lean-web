@@ -5635,7 +5635,7 @@ license = "MPL-2.0 or the public domain, as their files say"
 
 [chromium-images]
 title = "The images of Blink's tests"
-used-by = ["conformance images/png", "conformance images/gif", "conformance images/avif", "conformance images/jxl", "conformance images/jpeg"]
+used-by = ["conformance images/png", "conformance images/gif", "conformance images/webp", "conformance images/avif", "conformance images/jxl", "conformance images/jpeg"]
 latest = { fixed = "the version of the Chromium above" }
 
 [chromium-images.versions."159.0.8154.112"]

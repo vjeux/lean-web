@@ -150,6 +150,19 @@ pub fn wuffs(
     others: &[Summed<'_>],
     profile: Profile,
 ) -> Result<()> {
+    wuffs_with(files, folder, endings, others, profile, true)
+}
+
+/// The same, and with `takes_bad` the sums that its list calls `BAD` too: those of what its program wrote up to an error. Of a format that the program reads only in part (WebP, whose animations version
+/// 0.3 doesn't read) such a sum is of nothing that the file has.
+pub fn wuffs_with(
+    files: &mut Files,
+    folder: &Path,
+    endings: &[&str],
+    others: &[Summed<'_>],
+    profile: Profile,
+    takes_bad: bool,
+) -> Result<()> {
     let own = |name: &str| Some((format!("wuffs/{name}"), folder.join("test/data").join(name)));
     let all = std::iter::once((
         "test/nia-checksums-of-data.txt".to_string(),
@@ -168,7 +181,10 @@ pub fn wuffs(
         let mut found = 0;
         for line in text.lines().filter(|line| !line.starts_with('#')) {
             let words: Vec<&str> = line.split(' ').collect();
-            let [_, sum, path] = words[..] else { continue };
+            let [verdict, sum, path] = words[..] else { continue };
+            if verdict == "BAD" && !takes_bad {
+                continue;
+            }
             if endings.contains(&ending(Path::new(path)).as_str()) {
                 let name = path.strip_prefix(&start).with_context(|| format!("{path} in {list}"))?;
                 // The suites have changed a little since.

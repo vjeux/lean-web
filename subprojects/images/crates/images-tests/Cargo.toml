@@ -41,6 +41,13 @@ reads = ["tests/profiles/jpeg/"]
 seconds = 120
 megabytes = 8192
 
+# WebP files.
+[package.metadata.suites.webp]
+runner = "lean-web-images"
+inputs = ["chromium-images", "image-rs-tests", "libwebp-test-data", "wuffs-images"]
+seconds = 120
+megabytes = 8192
+
 [dependencies]
 anyhow.workspace = true
 conformance.workspace = true

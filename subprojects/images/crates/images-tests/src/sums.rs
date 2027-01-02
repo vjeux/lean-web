@@ -59,6 +59,17 @@ impl Cut {
 }
 
 /// The MD5 of a picture without alpha as a file of Netpbm's form P6, as `djpeg` writes it: a byte for each sample, or two, the higher one first, where samples have more than 8 bits.
+/// The MD5 of a picture in Netpbm's form PAM with alpha and 8 bits for a sample, as `WritePPMPAM` of libwebp's `imageio/image_enc.c` writes it.
+pub fn pam(picture: &Picture) -> String {
+    let mut file = format!(
+        "P7\nWIDTH {}\nHEIGHT {}\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n",
+        picture.width, picture.height
+    )
+    .into_bytes();
+    file.extend(picture.pixels().flat_map(|pixel| pixel.map(|v| (v / 257) as u8)));
+    pdf_text::md5(&file).iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
 pub fn ppm(picture: &Picture, bits: usize, cut: Cut) -> String {
     let (width, height) = (picture.width, picture.height);
     let (columns, rows) = match cut {

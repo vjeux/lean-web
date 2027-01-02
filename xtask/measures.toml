@@ -586,7 +586,7 @@ lean = ["Images.Gif", "Images.Gen.Gif"]
 lean = ["Images.Webp", "Images.Gen.Webp"]
 
 [rfc9649.suites]
-"images/webp" = "167 files with their pictures: the 131 of libwebp's test data, 26 of Wuffs, 9 of `image` with each of their frames, and 1 of Firefox 162.0.2"
+"images/webp" = "177 files with what they show: the 131 of libwebp's test data, 96 of them with what `dwebp` writes, with Wuffs' sums for these, 25 of its own files and 12 of Chromium's tests, and 9 of `image` with each of their frames"
 
 [rfc9649.comparisons]
 "images/webp" = "lossless images of random transforms and codes, lossy ones with alpha of each filter, and animations, whole and damaged, in Chromium, Firefox and WebKit"

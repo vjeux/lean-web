@@ -17,9 +17,10 @@ mod publishers;
 mod rows;
 mod sums;
 mod tables;
+mod webp_files;
 
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    conformance::main(&[&bmp::Bmp, &png_files::Png, &gif_files::Gif, &jpeg_files::Jpeg])
+    conformance::main(&[&bmp::Bmp, &png_files::Png, &gif_files::Gif, &webp_files::Webp, &jpeg_files::Jpeg])
 }

@@ -1,0 +1,36 @@
+# images/webp with the version set `latest`: the slices that run, and every run in them that does not
+# pass, or not while a landing waits (spec 004 FR4, FR5, FR10), under what it says.
+# `cargo xtask conformance images/webp --update` writes this file from a run with the cycle's budget;
+# a commit that adds runs says why in its message.
+#
+# <status>: <why>
+# <status> (<what explains it>): <why>
+#   <test> [<modes>], or only the name of a case that has none
+#   <directory>/ (<all its runs> runs)
+#
+# What explains a run is a page of this repository, a requirement, or `after <version>` for a test
+# of what came after that version (spec 004 FR16). It is written by hand, and stays as long as the
+# run says the same.
+
+run chromium
+run image
+run libwebp
+run wuffs
+
+fail (subprojects/images/tests/wuffs-lossy-webp.md): Wuffs: another sum
+  chromium/flip.webp
+  chromium/large.webp
+  chromium/test2.webp
+  chromium/truncated.webp
+  chromium/webp-color-profile-crash.webp
+  libwebp/bryce.webp
+  libwebp/lossy_alpha1.webp
+  libwebp/lossy_alpha2.webp
+  libwebp/lossy_alpha3.webp
+  libwebp/lossy_q0_f100.webp
+  libwebp/segment01.webp
+  libwebp/segment02.webp
+  libwebp/segment03.webp
+
+fail (subprojects/images/tests/wuffs-lossy-webp.md): Wuffs: it ends with `file order`
+  chromium/invalid_vp8_vp8x.webp

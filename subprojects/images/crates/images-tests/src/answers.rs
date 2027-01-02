@@ -60,6 +60,8 @@ pub enum What {
     Element([usize; 2]),
     /// The MD5 of its picture, or of a part of it, in Netpbm's form P6.
     Ppm(Cut, String),
+    /// The MD5 of its picture in Netpbm's form PAM, with alpha, as libwebp's program `dwebp` writes it.
+    Pam(String),
     /// It has this beside its picture, or has none.
     Part(Part, Option<Holds>),
     /// It shows what this file does, as far to the right and down as it says here, and nothing where that isn't.
@@ -472,6 +474,7 @@ impl Ours {
                 let bits = if self.depth == 0 { 8 } else { self.depth };
                 (sums::ppm(&ours[0], bits, *cut) != *sum).then(|| "another sum".to_string())
             }
+            What::Pam(sum) => (sums::pam(&ours[0]) != *sum).then(|| "another sum".to_string()),
             What::Like(_) | What::Alike(_) | What::Moved { .. } | What::Last { .. } | What::Part(..) => {
                 unreachable!("something else is asked for that")
             }

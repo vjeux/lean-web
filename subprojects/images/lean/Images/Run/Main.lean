@@ -136,6 +136,22 @@ namespace Webp
 
 open Images.Webp
 
+/-- What a file shows with its pixels: its picture, or each canvas of an animation behind the first one, each with the milliseconds of its frame, over a background that is transparent for `browser`. -/
+def pictured (data : ByteArray) (limits : Limits) (inBrowser : Bool) : Said := match read data with
+  | .error why => { json := .obj [("ended", .str (nameOf (Stop.file why)))] }
+  | .ok file =>
+    if file.animation.isSome then match file.play (if inBrowser then some 0 else none) none limits with
+      | .error why => { json := .obj [("ended", .str (nameOf why))] }
+      | .ok a =>
+        let (width, height) := file.canvas?.getD (0, 0)
+        let first := (a.shown[0]?.map (·.canvas)).getD { width, height, pixels := .replicate (width * height) 0 }
+        { json := .obj [("ended", .str ((a.stopped.map nameOf).getD "done")), ("width", .num width), ("height", .num height), ("plays", a.plays.elim .null fun n => .num n),
+            ("frames", .arr (a.shown.toList.map fun one => .obj [("milliseconds", .num one.duration)]))]
+          bytes := a.shown.foldl (fun out one => out ++ bytesOf one.canvas) (bytesOf first) }
+    else match file.picture limits with
+      | .error why => { json := .obj [("ended", .str (nameOf why))] }
+      | .ok p => { json := .obj [("ended", .str ((p.stopped.map nameOf).getD "done")), ("width", .num p.width), ("height", .num p.height), ("rows", .num p.rows)], bytes := bytesOf p }
+
 /-- What a file shows: its picture, or each canvas of an animation, over a background that is transparent for `browser`. -/
 def shown (data : ByteArray) (limits : Limits) (inBrowser : Bool) : Json := match read data with
   | .error why => .obj [("ended", .str (nameOf (Stop.file why)))]
@@ -286,7 +302,7 @@ def sayer (request : Json) : Except String (ByteArray → Said) := do
   | "png", name => do let profile ← profile name; return fun data => Png.onPage hasSum (Images.Png.Browser.film? profile data)
   | "gif", "text" => return Gif.shown limits asksRules
   | "gif", name => do let profile ← profile name; return fun data => Png.onPage hasSum (Images.Gif.Browser.film? profile data)
-  | "webp", profile => return fun data => { json := Webp.shown data limits (profile = "browser") }
+  | "webp", profile => return fun data => if hasSum then { json := Webp.shown data limits (profile = "browser") } else Webp.pictured data limits (profile = "browser")
   | other, _ => throw s!"no format `{other}`"
 
 def answer (request : Json) : Except String (IO Json) := do
