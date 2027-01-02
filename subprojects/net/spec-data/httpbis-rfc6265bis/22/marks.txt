@@ -4,9 +4,9 @@
 5/2 reader
 5/3 reader
 5.1/1 reader
-5.1.1/5 text layered-cookies#5.3.1
-5.1.1/6 text layered-cookies#5.3.1
-5.1.1/7 text layered-cookies#5.3.1
+5.1.1/5 Net.Grammar.Cookie.cookie_date, Net.Grammar.Cookie.date_token_list, Net.Grammar.Cookie.date_token
+5.1.1/6 Net.Grammar.Cookie.delimiter, Net.Grammar.Cookie.non_delimiter, Net.Grammar.Cookie.non_digit
+5.1.1/7 Net.Grammar.Cookie.day_of_month, Net.Grammar.Cookie.month, Net.Grammar.Cookie.year, Net.Grammar.Cookie.time, Net.Grammar.Cookie.hms_time, Net.Grammar.Cookie.time_field
 5.1.1/27 reader
 5.1.1/36 reader
 5.1.2/1 head

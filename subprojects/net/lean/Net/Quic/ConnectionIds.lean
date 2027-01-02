@@ -70,12 +70,13 @@ def isEmpty (own : OwnIds) : Bool :=
   own.all.any (·.id.isEmpty)
 
 /-- How many more the peer should have: "An endpoint SHOULD ensure that its peer has a sufficient number of available and unused connection IDs" and "An endpoint MUST NOT provide more connection IDs than the peer's limit" (RFC 9000, 5.1.1). "An endpoint SHOULD supply a new connection ID when the peer retires a connection ID" (RFC 9000,
-5.1.1). "An endpoint MAY send connection IDs that temporarily exceed a peer's limit if the NEW_CONNECTION_ID frame also requires the retirement of any excess, by including a sufficiently large value in the Retire Prior To field" (RFC 9000, 5.1.1): those that it has to retire don't count. -/
+5.1.1). "An endpoint MAY send connection IDs that temporarily exceed a peer's limit if the NEW_CONNECTION_ID frame also requires the retirement of any excess, by including a sufficiently large value in the Retire Prior To field" (RFC 9000, 5.1.1): those that it has to retire don't count.
+[RFC 9000: 5.1/18; 5.1.1/21; 18.2/72; 19.16/3] -/
 def missing (own : OwnIds) : Nat :=
   if own.isEmpty then 0 else min (min own.limit own.choices.most - (own.all.filter (own.retirePriorTo ≤ ·.sequence)).length) (own.choices.mostInAll - own.next)
 
 /-- Another ID with its token, both from whoever makes them: "Connection IDs MUST NOT contain any information that can be used by an external observer (that is, one that does not cooperate with the issuer) to correlate them with other connection IDs for the same connection. As a trivial example, this means the same connection ID MUST NOT be
-issued more than once on the same connection" (RFC 9000, 5.1), so one that is there already is refused. -/
+issued more than once on the same connection" (RFC 9000, 5.1), so one that is there already is refused. [RFC 9000: 1.2/18; 5.1/18; 9.5/3] -/
 def issue (own : OwnIds) (id token : Bytes) : Option OwnIds := do
   guard (!own.isEmpty && 1 ≤ id.size && id.size ≤ 20 && token.size = 16 && !own.has id && !own.all.any (·.token == token))
   return { own with all := own.all ++ [{ sequence := own.next, id, token }], next := own.next + 1 }
@@ -85,7 +86,7 @@ def replace (own : OwnIds) : OwnIds :=
   if own.isEmpty || own.all.any (·.sequence < own.retirePriorTo) then own else { own with retirePriorTo := own.next }
 
 /-- The next frame that has to go out: "These connection IDs are supplied by the endpoint using the NEW_CONNECTION_ID frame (Section 19.15)" (RFC 9000, 5.1). "An endpoint MUST NOT send this frame if it currently requires that its peer send packets with a zero-length Destination Connection ID" (RFC 9000, 19.15): then none is ever issued. "The value in the
-Retire Prior To field MUST be less than or equal to the value in the Sequence Number field" (RFC 9000, 19.15). -/
+Retire Prior To field MUST be less than or equal to the value in the Sequence Number field" (RFC 9000, 19.15). [RFC 9000: 5.1.1/5; 10.3/9; 19.15/1; 19.16/4] -/
 def takeNew (own : OwnIds) : Option (NewConnectionIdFrame × OwnIds) := do
   let one ← own.all.find? (·.isOwed)
   return ({ sequence_number := .of one.sequence, retire_prior_to := .of (min own.retirePriorTo one.sequence), connection_id := one.id, stateless_reset_token := one.token },
@@ -100,7 +101,7 @@ def use (own : OwnIds) (id : Bytes) : OwnIds :=
   { own with all := own.all.map fun one => if one.id == id then { one with isUsed := true } else one }
 
 /-- A RETIRE_CONNECTION_ID frame came, in a packet to `to`, or the code of an error: "Receipt of a RETIRE_CONNECTION_ID frame containing a sequence number greater than any previously sent to the peer MUST be treated as a connection error of type PROTOCOL_VIOLATION" (RFC 9000, 19.16), and "An endpoint that provides a zero-length connection ID MUST
-treat receipt of a RETIRE_CONNECTION_ID frame as a connection error of type PROTOCOL_VIOLATION" (RFC 9000, 19.16). -/
+treat receipt of a RETIRE_CONNECTION_ID frame as a connection error of type PROTOCOL_VIOLATION" (RFC 9000, 19.16). [RFC 9000: 19.16/3] -/
 def retire (own : OwnIds) (sequence : Nat) (to : Bytes) : Except Nat OwnIds :=
   if own.isEmpty || own.next ≤ sequence then .error ErrorCode.PROTOCOL_VIOLATION
   else if own.choices.refusesRetiringItself && own.all.any (fun one => one.sequence = sequence && one.id == to) then .error ErrorCode.PROTOCOL_VIOLATION
@@ -120,7 +121,8 @@ structure TheirId where
   path : Option Nat := none
 deriving DecidableEq, Repr
 
-/-- The IDs that the peer has given: "An endpoint maintains a set of connection IDs received from its peer, any of which it can use when sending packets" (RFC 9000, 5.1.2). -/
+/-- The IDs that the peer has given: "An endpoint maintains a set of connection IDs received from its peer, any of which it can use when sending packets" (RFC 9000, 5.1.2).
+[RFC 9000: 10.3.1/2; RFC 9001: 9.2/10] -/
 structure TheirIds where
   choices : IdChoices := {}
   all : List TheirId
@@ -141,7 +143,7 @@ def start (id : Bytes) (limit : Nat) (token : Option Bytes := none) (choices : I
 
 /-- With the one of a server's preferred address: "If the preferred_address transport parameter is sent, the sequence number of the supplied connection ID is 1" (RFC 9000, 5.1.1), and erratum 6811 says that the first NEW_CONNECTION_ID frame has the number 2 then. "This includes the connection ID issued by the server via the
 preferred_address transport parameter" (RFC 9000, 5.1.1): it can be used like all others, and "The connection ID provided in the preferred_address transport parameter is not specific to the addresses that are provided. This connection ID is provided to ensure that the client has a connection ID available for migration, but the client MAY use
-this connection ID on any path" (RFC 9000, 9.6.3). -/
+this connection ID on any path" (RFC 9000, 9.6.3). [RFC 9000: 18.2/59] -/
 def prefer (own : TheirIds) (address : PreferredAddress) : TheirIds :=
   { own with all := own.all ++ [{ sequence := 1, id := address.connection_id, token := some address.stateless_reset_token }] }
 
@@ -150,7 +152,8 @@ def withToken (own : TheirIds) (token : Option Bytes) : TheirIds :=
   { own with all := own.all.map fun one => if one.sequence = 0 then { one with token := token <|> one.token } else one }
 
 /-- Whether these 16 bytes, which came on a path, are the token of the ID that we use there, or have used and not retired: "The endpoint identifies a received datagram as a Stateless Reset by comparing the last 16 bytes of the datagram with all stateless reset tokens associated with the remote address on which the datagram was received" (RFC 9000, 10.3.1). "This includes Stateless Reset Token field values from NEW_CONNECTION_ID frames and the server's transport parameters but excludes stateless reset tokens associated with connection IDs that are either unused or retired" (RFC 9000, 10.3.1): "An endpoint MUST NOT check for any stateless reset tokens associated with connection IDs it has not used or for connection IDs that have been retired" (RFC 9000, 10.3.1). All of them are compared, whatever the first ones say: "When comparing a
-datagram to stateless reset token values, endpoints MUST perform the comparison without leaking information about the value of the token. For example, performing this comparison in constant time protects the value of individual stateless reset tokens from information leakage through timing side channels" (RFC 9000, 10.3.1). -/
+datagram to stateless reset token values, endpoints MUST perform the comparison without leaking information about the value of the token. For example, performing this comparison in constant time protects the value of individual stateless reset tokens from information leakage through timing side channels" (RFC 9000, 10.3.1).
+[RFC 9000: 19.16/5] -/
 def isReset (own : TheirIds) (token : Bytes) (path : Nat) : Bool :=
   token.size = 16 && own.all.foldl (init := false) fun found one =>
     let differs := (one.token.getD (Crypto.zeros 16)).data.zip token.data |>.foldl (init := (0 : UInt8)) fun all (a, b) => all ||| (a ^^^ b)
@@ -165,12 +168,14 @@ def on (own : TheirIds) (path : Nat) : Option Bytes :=
   if own.isEmpty then some .empty else (own.all.find? (·.path = some path)).map (·.id)
 
 /-- Stop using one and say so: "When the endpoint wishes to remove a connection ID from use, it sends a RETIRE_CONNECTION_ID frame to its peer. Sending a RETIRE_CONNECTION_ID frame indicates that the connection ID will not be used again and requests that the peer replace it with a new connection ID using a NEW_CONNECTION_ID frame" (RFC
-9000, 5.1.2). "An endpoint MUST NOT forget a connection ID without retiring it" (see RFC 9000, 5.1.2). "An endpoint cannot send this frame if it was provided with a zero-length connection ID by its peer" (RFC 9000, 19.16). -/
+9000, 5.1.2). "An endpoint MUST NOT forget a connection ID without retiring it" (see RFC 9000, 5.1.2). "An endpoint cannot send this frame if it was provided with a zero-length connection ID by its peer" (RFC 9000, 19.16).
+[RFC 9000: 10.3/13; 19.16/2] -/
 def retire (own : TheirIds) (sequence : Nat) : TheirIds :=
   if own.isEmpty || own.retired.has sequence then own
   else { own with all := own.all.filter (·.sequence ≠ sequence), retired := own.retired.add sequence (sequence + 1), retiring := own.retiring ++ [(sequence, true)] }
 
-/-- Take an unused one for a path: "An endpoint can change the connection ID it uses for a peer to another available one at any time during the connection" (RFC 9000, 5.1.2). `none` when there is none. -/
+/-- Take an unused one for a path: "An endpoint can change the connection ID it uses for a peer to another available one at any time during the connection" (RFC 9000, 5.1.2). `none` when there is none. "Endpoints MAY retire connection IDs containing patterns known to be problematic without using them" (RFC 9000, 21.5.6), and none is known here.
+[RFC 9000: 9.5/5, 6; 21.5.6/17] -/
 def pick (own : TheirIds) (path : Nat) : Option TheirIds := do
   if own.isEmpty || (own.on path).isSome then return own
   let one ← own.all.find? (·.path.isNone)
@@ -198,7 +203,9 @@ def leave (own : TheirIds) (path : Nat) : TheirIds :=
   A path whose ID went gets the new one.
 * "After processing a NEW_CONNECTION_ID frame and adding and retiring active connection IDs, if the number of active connection IDs exceeds the value advertised in its active_connection_id_limit transport parameter, an endpoint MUST close the connection with an error of type CONNECTION_ID_LIMIT_ERROR" (RFC 9000, 5.1.1).
 * "An endpoint SHOULD limit the number of connection IDs it has retired locally for which RETIRE_CONNECTION_ID frames have not yet been acknowledged. An endpoint SHOULD allow for sending and tracking a number of RETIRE_CONNECTION_ID frames of at least twice the value of the active_connection_id_limit transport parameter" (RFC 9000, 5.1.2), and "it MAY
-  choose to treat having connection IDs in need of retirement that exceed this limit as a connection error of type CONNECTION_ID_LIMIT_ERROR" (see RFC 9000, 5.1.2): here those that are three times as many, and so many gaps between the numbers. -/
+  choose to treat having connection IDs in need of retirement that exceed this limit as a connection error of type CONNECTION_ID_LIMIT_ERROR" (see RFC 9000, 5.1.2): here those that are three times as many, and so many gaps between the numbers.
+
+[RFC 9000: 5.1.1/15; 19.15/7] -/
 def hear (own : TheirIds) (frame : NewConnectionIdFrame) : Except Nat TheirIds := do
   let (sequence, prior) := (frame.sequence_number.value, frame.retire_prior_to.value)
   if own.isEmpty then throw ErrorCode.PROTOCOL_VIOLATION
@@ -215,7 +222,7 @@ def hear (own : TheirIds) (frame : NewConnectionIdFrame) : Except Nat TheirIds :
   if own.limit < own.all.length || 3 * own.limit < max own.retiring.length own.retired.parts.length then throw ErrorCode.CONNECTION_ID_LIMIT_ERROR
   return old.foldl (fun own one => (one.path.bind own.pick).getD own) own
 
-/-- The next number that has to be said to be retired. -/
+/-- The next number that has to be said to be retired. [RFC 9000: 19.16/1] -/
 def takeRetired (own : TheirIds) : Option (Nat × TheirIds) := do
   let (sequence, _) ← own.retiring.find? (·.2)
   return (sequence, { own with retiring := own.retiring.map fun (other, isOwed) => (other, isOwed && other ≠ sequence) })

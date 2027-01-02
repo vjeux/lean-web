@@ -23,7 +23,7 @@ def ParameterId.grease_quic_bit : Nat := 0x2ab2
 def ParameterId.version_information : Nat := 0x11
 
 /-- The transport parameters of an endpoint: each has the value of its parameter, or what counts when that is absent. "Transport parameters have
-a default value of 0 if the transport parameter is absent, unless otherwise stated" (RFC 9000, 18.2). Each has the name of the text. -/
+a default value of 0 if the transport parameter is absent, unless otherwise stated" (RFC 9000, 18.2). Each has the name of the text. [RFC 9000: 7.4/2; 19.21/5] -/
 structure Parameters where
   /-- A server's only. -/
   original_destination_connection_id : Option Bytes := none
@@ -103,7 +103,7 @@ def areValid (own : Parameters) : Bool :=
 
 /-- Whether a client may say them: "A client MUST NOT include any server-only transport parameter: original_destination_connection_id,
 preferred_address, retry_source_connection_id, or stateless_reset_token" (RFC 9000, 18.2), so that the token "MUST NOT be sent by a client but MAY
-be sent by a server" (RFC 9000, 18.2). -/
+be sent by a server" (RFC 9000, 18.2). [RFC 9000: 10.3/12] -/
 def areClients (own : Parameters) : Bool :=
   own.original_destination_connection_id.isNone && own.preferred_address.isNone && own.retry_source_connection_id.isNone &&
     own.stateless_reset_token.isNone
@@ -117,7 +117,7 @@ def number? (value : Bytes) : Option Nat :=
 
 /-- With the value of one parameter, or `none` where it is no value of this one. "An endpoint MUST ignore transport parameters that it does not
 support" (RFC 9000, 7.4.2): "Transport parameters with an identifier of the form "31 * N + 27" for integer values of N are reserved to exercise the
-requirement that unknown transport parameters be ignored. These transport parameters have no semantics and can carry arbitrary values" (RFC 9000, 18.1). -/
+requirement that unknown transport parameters be ignored. These transport parameters have no semantics and can carry arbitrary values" (RFC 9000, 18.1). [RFC 9287: 3/1; RFC 9368: 3/3] -/
 def take (own : Parameters) (id : Nat) (value : Bytes) : Option Parameters := do
   let isId := value.size ≤ 20
   if id = ParameterId.original_destination_connection_id then guard isId; return { own with original_destination_connection_id := value }
@@ -154,7 +154,7 @@ error of type TRANSPORT_PARAMETER_ERROR" (RFC 9000, 7.4). "The extension_data fi
 QUIC transport parameters" (RFC 9000, 18), one behind the other, each with its length: "The Transport Parameter Length field contains the length of the Transport
 Parameter Value field in bytes" (RFC 9000, 18). "A server that chooses a zero-length connection ID MUST NOT provide a preferred address.
 Similarly, a server MUST NOT include a zero-length connection ID in this transport parameter. A client MUST treat a violation of these
-requirements as a connection error of type TRANSPORT_PARAMETER_ERROR" (see RFC 9000, 18.2). -/
+requirements as a connection error of type TRANSPORT_PARAMETER_ERROR" (see RFC 9000, 18.2). [RFC 9000: 7.4/2; RFC 9001: 8.2/5] -/
 def read (isServers : Bool) (bytes : Bytes) : Except Nat Parameters :=
   let found := do
     let all := (← (TransportParameters.codec.parse bytes).toOption).transport_parameter
@@ -202,7 +202,7 @@ def list (own : Parameters) : Option (List TransportParameter) := do
 
 /-- Their bytes: "QUIC encodes transport parameters into a sequence of bytes, which is then included in the cryptographic handshake" (RFC 9000,
 18). `more` are others, of extensions or that say nothing (RFC 9000, 18.1), and `arrange` puts all in another order. `none` when they are not
-valid. -/
+valid. [RFC 9001: 8.2/5] -/
 def write (own : Parameters) (more : List TransportParameter := []) (arrange : List TransportParameter → List TransportParameter := id) :
     Option Bytes := do
   guard own.areValid
@@ -241,7 +241,7 @@ with any session tickets it receives on the connection." "A client that attempts
 used by the server that it is able to process", but "A client MUST NOT use remembered values for the following parameters: ack_delay_exponent,
 max_ack_delay, initial_source_connection_id, original_destination_connection_id, preferred_address, retry_source_connection_id, and
 stateless_reset_token. The client MUST use the server's new values in the handshake instead; if the server does not provide new values, the default
-values are used" (RFC 9000, 7.4.1). "A client need not store a transport parameter it cannot process" (RFC 9000, 7.4.1), and none of these is kept here. -/
+values are used" (RFC 9000, 7.4.1). "A client need not store a transport parameter it cannot process" (RFC 9000, 7.4.1), and none of these is kept here. [RFC 9000: 9.6.2/10; RFC 9221: 3/12] -/
 def remembered (own : Parameters) : Parameters :=
   let plain : Parameters := {}
   { own with ack_delay_exponent := plain.ack_delay_exponent, max_ack_delay := plain.max_ack_delay, initial_source_connection_id := none,
@@ -271,7 +271,7 @@ and so are
 * "a mismatch between values received from a peer in these transport parameters and the value sent in the corresponding Destination or Source
   Connection ID fields of Initial packets."
 
-"If a zero-length connection ID is selected, the corresponding transport parameter is included with a zero-length value" (RFC 9000, 7.3). -/
+"If a zero-length connection ID is selected, the corresponding transport parameter is included with a zero-length value" (RFC 9000, 7.3). [RFC 9000: 7.3/25 to 27; 17.2.5.3/15] -/
 def idFailure? (own : Parameters) (ids : Ids) : Option Nat :=
   if own.initial_source_connection_id = some ids.server && own.original_destination_connection_id = some ids.original &&
       own.retry_source_connection_id = ids.retry then

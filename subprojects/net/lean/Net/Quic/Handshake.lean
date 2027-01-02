@@ -27,7 +27,7 @@ inductive Engine where
   | client (own : Tls13.Client)
   | server (own : Tls13.Server)
 
-/-- What a handshake finds out. -/
+/-- What a handshake finds out. [RFC 9000: 5.3/7, 15] -/
 inductive HandshakeEvent where
   /-- The server's certificates, or the client's: the machine waits for what somebody says of them. "A client MUST authenticate the identity of the server. This typically involves verification that the identity of the server is included in a certificate and that the certificate is issued by a trusted entity (see for example [RFC2818])" (RFC 9001, 4.4). -/
   | certificate (chain : List Tls13.CertificateEntry)
@@ -60,7 +60,7 @@ structure HandshakeChoices where
 deriving DecidableEq, Repr
 
 /-- The handshake messages of one level in both directions: "The CRYPTO frame can be sent in different packet number spaces (Section 12.3). The offsets used by CRYPTO frames to ensure ordered delivery of cryptographic handshake data start from zero in each packet number space" (RFC 9000, 7). "Each encryption level is associated with a different sequence of bytes, which is reliably transmitted to the peer in
-CRYPTO frames" (RFC 9001, 4.1.3). -/
+CRYPTO frames" (RFC 9001, 4.1.3). [RFC 9000: 7/4; 19.6/3, 12, 13] -/
 structure CryptoStream where
   /-- What goes out: "If QUIC needs to retransmit that data, it MUST use the same keys even if TLS has already updated to newer keys" (RFC 9001, 4), and so each level keeps its own. -/
   out : Outgoing := {}
@@ -100,7 +100,8 @@ structure Handshake where
 /-! ## Errors -/
 
 /-- The code for an alert of TLS: "A TLS alert is converted into a QUIC connection error. The AlertDescription value is added to 0x0100 to produce a QUIC error code from the range reserved for CRYPTO_ERROR; see Section 20.1 of [QUIC-TRANSPORT]. The resulting value is sent in a QUIC CONNECTION_CLOSE frame of type 0x1c" (RFC 9001, 4.8). "QUIC CRYPTO frames only carry TLS handshake messages. TLS alerts are turned into QUIC
-CONNECTION_CLOSE error codes; see Section 4.8" (RFC 9001, 4.1.3). Every one of them ends the connection: "a QUIC endpoint MUST treat any alert from TLS as if it were at the "fatal" level" (see RFC 9001, 4.8). -/
+CONNECTION_CLOSE error codes; see Section 4.8" (RFC 9001, 4.1.3). Every one of them ends the connection: "a QUIC endpoint MUST treat any alert from TLS as if it were at the "fatal" level" (see RFC 9001, 4.8).
+[RFC 9001: 4.8/1, 5] -/
 def codeOfAlert (alert : Tls13.Failure) (isHidden : Bool := false) : Nat :=
   ErrorCode.CRYPTO_ERROR.1 + (if isHidden then Tls.AlertDescription.handshake_failure else alert).value
 
@@ -146,7 +147,7 @@ def Done.ofServer : Tls13.Output.OfServer → Done
   | .complete => .event .complete
   | .ticket own => .event (.ticket own)
 
-/-- The space of a level: "Each encryption level corresponds to a packet number space" (RFC 9001, 4). -/
+/-- The space of a level: "Each encryption level corresponds to a packet number space" (RFC 9001, 4). [RFC 9001: 4.1.3/8] -/
 def spaceOf : Tls13.Level → NumberSpace
   | .plain => .initial
   | .handshake => .handshake
@@ -177,7 +178,7 @@ def withApplication (own : Handshake) : Except Nat Handshake :=
   that takes early data gets their keys in place of those, and both are here. They are made once, for TLS forgets these secrets when it has sent its Finished.
 * "a client SHOULD discard 0-RTT keys as soon as it installs 1-RTT keys as they have no use after that moment" (see RFC 9001, 4.9.3).
 
-Keys that can't be made are a mistake of ours. -/
+Keys that can't be made are a mistake of ours. [RFC 9001: 4.1.3/16, 36; 4.1.5/5 to 7; 8.3/2] -/
 def apply (own : Handshake) (done : Done) : HandshakeStep := do
   let keysOf (version : Version) (suite : Tls.CipherSuite) (secret : Bytes) : Except Nat PacketKeys :=
     ((PacketSuite.of suite version).bind (PacketKeys.of · secret)).elim (.error ErrorCode.INTERNAL_ERROR) .ok
@@ -229,7 +230,9 @@ def ofServer (own : Handshake) : Tls13.Step.OfServer → HandshakeStep
 * "TLS uses Application-Layer Protocol Negotiation [ALPN] to select an application protocol" (RFC 9001, 8.1): "When using ALPN, endpoints MUST immediately close a connection (see Section 10.2 of [QUIC-TRANSPORT]) with a no_application_protocol TLS alert (QUIC error code 0x0178; see Section 4.8) if an application protocol is not negotiated. While [ALPN] only specifies that servers use this alert, QUIC clients MUST use error 0x0178 to terminate a
   connection when ALPN negotiation fails" (RFC 9001, 8.1). "Endpoints MUST explicitly negotiate an application protocol" (RFC 9000, 7).
 * "Clients MUST NOT offer TLS versions older than 1.3" (RFC 9001, 4.2).
-* "A client MUST NOT request the use of the TLS 1.3 compatibility mode" (RFC 9001, 8.4). -/
+* "A client MUST NOT request the use of the TLS 1.3 compatibility mode" (RFC 9001, 8.4).
+
+[RFC 9000: 7/13; 7.4/1; RFC 9001: 4.2/7; 8.1/3] -/
 def offerOf (offer : Tls13.Offer) (parameters : Bytes) : Tls13.Offer :=
   { offer with
     carrier := .quic, isCompatible := false, takesLaterRequests := false
@@ -248,7 +251,7 @@ def withInitialKeys (own : Handshake) (connectionId : Bytes) (version : Version)
 With a ticket in `psks` it goes on with a session of before, and `hasEarly` sends application data at once: "A client that wishes to send 0-RTT packets uses the early_data extension in the ClientHello message of a subsequent handshake; see Section 4.2.10 of [TLS13]. It then sends application data in 0-RTT packets" (RFC 9001, 4.6.1). "If 0-RTT is possible, it is ready after the client sends a TLS ClientHello message or the server receives that
 message" (RFC 9001, 4.1.4). "Accordingly, the max_early_data_size parameter is repurposed to hold a sentinel value 0xffffffff to indicate that the server is willing to accept QUIC 0-RTT data" (RFC 9001, 4.6.1), so only such a ticket can do that.
 
-`none` for an offer that nobody may make, and for one without a protocol. -/
+`none` for an offer that nobody may make, and for one without a protocol. [RFC 9000: 17.2.2/22; RFC 9001: 4.1.5/5; 4.3/1; 4.5/3] -/
 def client (offer : Tls13.Offer) (parameters connectionId : Bytes) (version : Version) (chance : Tls13.Chance) (choices : HandshakeChoices := {}) (psks : List (Tls13.PreShared × Nat) := []) (hasEarly : Bool := false) (now : Nat := 0) :
     Option (Handshake × List HandshakeEvent) := do
   guard (!offer.protocols.isEmpty && (!hasEarly || (psks.head?).any (·.1.mostEarly = 0xffffffff)))
@@ -256,7 +259,8 @@ def client (offer : Tls13.Offer) (parameters connectionId : Bytes) (version : Ve
   let own ← ({ choices, engine := .client tls, original := version, version, begun := now } : Handshake).withInitialKeys connectionId version
   (own.perform (outputs.map .ofClient)).toOption
 
-/-- A server begins with the first Initial packet of a client, which went to `connectionId`: "A QUIC server starts the process by providing TLS with the client's handshake bytes" (see RFC 9001, 4.1.3). -/
+/-- A server begins with the first Initial packet of a client, which went to `connectionId`: "A QUIC server starts the process by providing TLS with the client's handshake bytes" (see RFC 9001, 4.1.3).
+[RFC 9001: 4.1.5/6] -/
 def server (service : Tls13.Service) (connectionId : Bytes) (version : Version) (choices : HandshakeChoices := {}) (now : Nat := 0) : Option Handshake := do
   let service := { service with carrier := .quic, versions := [Tls13.Carrier.quic.version13], recordLimit := none, takesFragmentLength := false }
   guard service.isValid
@@ -275,7 +279,8 @@ def adopt (own : Handshake) (connectionId : Bytes) (version : Version) : Option 
 * "clients MUST treat receipt of such messages as a connection error of type PROTOCOL_VIOLATION" (see RFC 9001, 4.4), which are requests for a certificate behind the handshake;
 * "A client MUST treat receipt of a NewSessionTicket that contains an early_data extension with any other value as a connection error of type PROTOCOL_VIOLATION" (RFC 9001, 4.6.1), any but 0xffffffff.
 
-And a KeyUpdate is none that TLS expects: "Endpoints MUST treat the receipt of a TLS KeyUpdate message as a connection error of type 0x010a, equivalent to a fatal TLS alert of unexpected_message; see Section 4.8" (RFC 9001, 6). "From the perspective of QUIC, HelloRetryRequest is not differentiated from other cryptographic handshake messages that are carried in Initial packets" (RFC 9001, 4.7). -/
+And a KeyUpdate is none that TLS expects: "Endpoints MUST treat the receipt of a TLS KeyUpdate message as a connection error of type 0x010a, equivalent to a fatal TLS alert of unexpected_message; see Section 4.8" (RFC 9001, 6). "From the perspective of QUIC, HelloRetryRequest is not differentiated from other cryptographic handshake messages that are carried in Initial packets" (RFC 9001, 4.7).
+[RFC 9001: 4.1.3/20; 4.1.5/7] -/
 def take (own : Handshake) (message : Bytes) (now : Nat) : HandshakeStep := do
   match own.engine with
   | .server tls => own.ofServer (tls.receive message)
@@ -292,7 +297,7 @@ def take (own : Handshake) (message : Bytes) (now : Nat) : HandshakeStep := do
     own.ofClient (tls.receive message (tls.psks.map fun (_, age) => age + (now - own.begun) / 1000))
 
 /-- Give TLS all messages that are whole. How long one may be TLS says itself: "To avoid excessive buffering at multiple layers, QUIC implementations SHOULD provide an interface for the cryptographic protocol implementation to communicate its buffering limits" (RFC 9000, 4), which is `mostMessage`. "If the result of this process is that new data is available, then it is delivered to TLS in order" (RFC 9001, 4.1.3). When TLS moves to another level, what came there before goes on with it: "Once TLS moves to receiving from this encryption level, saved data can be provided to TLS" (RFC 9001, 4.1.3). Each round takes a message or moves, so `fuel` is enough with one for each byte and each level. A message that is longer
-than the client takes ends the connection at once. -/
+than the client takes ends the connection at once. [RFC 9001: 4.1.3/30, 42; 4.1.5/12] -/
 def deliver (now : Nat) : (fuel : Nat) → Handshake → List HandshakeEvent → HandshakeStep
   | 0, own, events => .ok (own, events)
   | fuel + 1, own, events => do
@@ -314,7 +319,8 @@ def deliver (now : Nat) : (fuel : Nat) → Handshake → List HandshakeEvent →
 * "* If the packet is from a new encryption level, it is saved for later processing by TLS" (RFC 9001, 4.1.3).
 
 "The largest offset delivered on a stream -- the sum of the offset and data length -- cannot exceed 2^62-1. Receipt of a frame that exceeds this limit MUST be treated as a connection error of type FRAME_ENCODING_ERROR or CRYPTO_BUFFER_EXCEEDED" (RFC 9000, 19.6). "QUIC does not provide any means of flow control for CRYPTO frames; see Section 7.5 of [QUIC-TRANSPORT]" (RFC 9001, 4.1.3), so what waits has a limit of its own: "If an endpoint does not expand
-its buffer, it MUST close the connection with a CRYPTO_BUFFER_EXCEEDED error code" (RFC 9000, 7.5), also behind the handshake, where the room can be less than in it. -/
+its buffer, it MUST close the connection with a CRYPTO_BUFFER_EXCEEDED error code" (RFC 9000, 7.5), also behind the handshake, where the room can be less than in it.
+[RFC 9000: 4/5; RFC 9001: 4.1.3/2, 41] -/
 def receive (own : Handshake) (space : NumberSpace) (place : Nat) (data : Bytes) (now : Nat) : HandshakeStep := do
   let stop := place + data.size
   if 2 ^ 62 ≤ stop then throw ErrorCode.FRAME_ENCODING_ERROR
@@ -371,7 +377,8 @@ def hasCrypto (own : Handshake) (space : NumberSpace) : Bool :=
   let out := (own.streams.get space).out
   !out.lost.parts.isEmpty || out.sent < out.stop
 
-/-- The next CRYPTO frame of a level, in at most this many bytes, and which bytes it has. "Each chunk of data that is produced by TLS is associated with the set of keys that TLS is currently using" (RFC 9001, 4). Its type has 1 byte, and its length 1 or 2. -/
+/-- The next CRYPTO frame of a level, in at most this many bytes, and which bytes it has. "Each chunk of data that is produced by TLS is associated with the set of keys that TLS is currently using" (RFC 9001, 4). Its type has 1 byte, and its length 1 or 2.
+[RFC 9000: 17.2.2/14, 23, 25; RFC 9001: 4.1.3/2, 15; 4.1.4/20; 4.9/4] -/
 def next (own : Handshake) (space : NumberSpace) (bytes : Nat) : Option (CryptoFrame × (Nat × Nat) × Handshake) := do
   let one := own.streams.get space
   let front := 1 + VarInt.shortest one.out.place
@@ -379,10 +386,11 @@ def next (own : Handshake) (space : NumberSpace) (bytes : Nat) : Option (CryptoF
   let ((first, data), out) ← one.out.next (min most 16383) one.out.stop
   return ({ offset := .of first, crypto_data := data }, (first, first + data.size), { own with streams := own.streams.set space { one with out } })
 
-/-- What became of such a frame: "* Data sent in CRYPTO frames is retransmitted according to the rules in [QUIC-RECOVERY], until all data has been acknowledged" (RFC 9000, 13.3). -/
+/-- What became of such a frame: "* Data sent in CRYPTO frames is retransmitted according to the rules in [QUIC-RECOVERY], until all data has been acknowledged" (RFC 9000, 13.3). [RFC 9001: 4/3] -/
 def acked (own : Handshake) (space : NumberSpace) (first last : Nat) : Handshake :=
   { own with streams := own.streams.modify space fun one => { one with out := one.out.ack first last } }
 
+/-- [RFC 9001: 4/3] -/
 def lost (own : Handshake) (space : NumberSpace) (first last : Nat) : Handshake :=
   { own with streams := own.streams.modify space fun one => { one with out := one.out.lose first last } }
 
@@ -395,7 +403,8 @@ def discard (own : Handshake) (space : NumberSpace) : Handshake :=
   | .handshake => { own with handshake := none }
   | .application => own
 
-/-- A Retry packet came: everything goes out again from the beginning, the same bytes: "A client MUST use the same cryptographic handshake message it included in this packet" (RFC 9000, 17.2.5.3). -/
+/-- A Retry packet came: everything goes out again from the beginning, the same bytes: "A client MUST use the same cryptographic handshake message it included in this packet" (RFC 9000, 17.2.5.3).
+[RFC 9000: 17.2.2/15] -/
 def again (own : Handshake) : Handshake :=
   { own with streams := own.streams.modify .initial fun one => { one with out := one.out.lose 0 one.out.sent } }
 

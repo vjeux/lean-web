@@ -16,7 +16,7 @@ namespace Net.Quic
 /-- "Error negotiating version" (see RFC 9368, 10.2): "For QUIC version 1, version negotiation errors are signaled using a transport error of type VERSION_NEGOTIATION_ERROR (see Section 10.2)" (RFC 9368, 4). -/
 def ErrorCode.VERSION_NEGOTIATION_ERROR : Nat := 0x11
 
-/-- What a version has for itself. -/
+/-- What a version has for itself. [RFC 9001: 9.6/8] -/
 structure Version where
   /-- In the Version field of each long header: "This version of the specification is identified by the number 0x00000001" (RFC 9000, 15), and for version 2 "The Version field of long headers is 0x6b3343cf" (RFC 9369, 3.1). -/
   number : Nat
@@ -36,6 +36,7 @@ deriving DecidableEq, Repr
 
 namespace Version
 
+/-- [RFC 9000: 7/3] -/
 def one : Version where
   number := 0x00000001
   initialSalt := Compression.hex "3876 2cf7 f559 34b3 4d17 9ae6 a4c8 0cad ccbb 7f0a"
@@ -43,6 +44,7 @@ def one : Version where
   retryKey := Compression.hex "be0c 690b 9f66 575a 1d76 6b54 e368 c84e"
   retryNonce := Compression.hex "4615 99d3 5d63 2bf2 2398 25bb"
 
+/-- [RFC 9369: 3.2/3 to 6] -/
 def two : Version where
   number := 0x6b3343cf
   shift := 1
@@ -58,7 +60,8 @@ def all : List Version := [one, two]
 def of? (number : Nat) : Option Version :=
   all.find? (·.number = number)
 
-/-- Whether a number never is a version: "Versions that follow the pattern 0x?a?a?a?a are reserved for use in forcing version negotiation to be exercised -- that is, any version number where the low four bits of all bytes is 1010 (in binary)" (RFC 9000, 15). -/
+/-- Whether a number never is a version: "Versions that follow the pattern 0x?a?a?a?a are reserved for use in forcing version negotiation to be exercised -- that is, any version number where the low four bits of all bytes is 1010 (in binary)" (RFC 9000, 15).
+[RFC 9000: 15/10] -/
 def isReserved (number : Nat) : Bool :=
   number &&& 0x0f0f0f0f = 0x0a0a0a0a
 
@@ -71,6 +74,7 @@ def plain (own : Version) (first : UInt8) : UInt8 :=
   let type : UInt8 := (first / 16 - own.shift) % 4
   first - first / 16 % 4 * 16 + type * 16
 
+/-- [RFC 9369: 3.2/3 to 6] -/
 def coded (own : Version) (first : UInt8) : UInt8 :=
   let type : UInt8 := (first / 16 + own.shift) % 4
   first - first / 16 % 4 * 16 + type * 16
@@ -98,7 +102,8 @@ def firstOf (versions : List Version) : Version :=
 
 /-- What a client says of versions in its handshake: the one that its first packet has, and "When sent by a client, the Available Versions field lists all the versions that this first flight is compatible with, ordered by descending preference. Note that the version in the Chosen Version field MUST be included in this list to allow the
 client to communicate the Chosen Version's preference" (RFC 9368, 3). `versions` are those that it wants, the best one first. "Note also that the client can disable compatible version negotiation by only including the Chosen Version in the Available Versions field of the Version Information (see Section 3)" (RFC 9368, 2.3). `reserved` are numbers that never
-are a version: "Clients and servers MAY both include versions following the pattern 0x?a?a?a?a in their Available Versions list. Those versions are reserved to exercise version negotiation (see Section 15 of [QUIC]) and will never be selected when choosing a version to use" (RFC 9368, 3). -/
+are a version: "Clients and servers MAY both include versions following the pattern 0x?a?a?a?a in their Available Versions list. Those versions are reserved to exercise version negotiation (see Section 15 of [QUIC]) and will never be selected when choosing a version to use" (RFC 9368, 3).
+[RFC 9000: 15/9] -/
 def information (original : Version) (versions : List Version) (reserved : List Nat := []) : VersionInformation :=
   let others := versions.filter fun own => own = original || original.isCompatible own
   { chosen_version := original.number, available_versions := reserved ++ (if others.contains original then others else others ++ [original]).map (·.number) }
@@ -126,7 +131,9 @@ deriving DecidableEq, Repr
   (RFC 9368, 2.1).
 * "The client also ignores a Version Negotiation packet that contains incorrect connection ID fields, as required by Section 6 of [QUIC-INVARIANTS]" (RFC 9368, 2.1): "An endpoint MUST include the value from the Source Connection ID field of the packet it receives in the Destination Connection ID field. The value for the Source Connection ID field MUST be copied from the
   Destination Connection ID field of the received packet, which is initially randomly selected by a client" (RFC 8999, 6).
-* "An endpoint MUST ignore a packet that contains no Supported Version fields or contains a truncated Supported Version value" (RFC 8999, 6): one that is cut is no such packet for `VersionNegotiationPacket.codec`. -/
+* "An endpoint MUST ignore a packet that contains no Supported Version fields or contains a truncated Supported Version value" (RFC 8999, 6): one that is cut is no such packet for `VersionNegotiationPacket.codec`.
+
+[RFC 9000: 5.1/14; 17.2.1/9] -/
 def answer (versions : List Version) (original : Version) (isFirst : Bool) (destination source : Bytes) (packet : VersionNegotiationPacket) : Answer :=
   let offered := packet.supported_version
   if !isFirst || offered.isEmpty || offered.contains original.number || packet.destination_connection_id != source || packet.source_connection_id != destination then .ignore
@@ -143,7 +150,9 @@ def answer (versions : List Version) (original : Version) (isFirst : Bool) (dest
 * "clients MUST validate that the server's Chosen Version is equal to the Negotiated Version; if they do not match, the client MUST close the connection with a version negotiation error" (see RFC 9368, 4).
 * "If the client received and acted on a Version Negotiation packet, the client MUST validate the server's Available Versions field. The Available Versions field is validated by confirming that the client would have attempted the same version with knowledge of the versions the server supports. That is, the client would have selected the same version if it received a
   Version Negotiation packet that listed the versions in the server's Available Versions field, plus the Negotiated Version. If the client would have selected a different version, the client MUST close the connection with a version negotiation error. In particular, if the client reacted to a Version Negotiation packet and the server's Available Versions field is empty,
-  the client MUST close the connection with a version negotiation error" (RFC 9368, 4). -/
+  the client MUST close the connection with a version negotiation error" (RFC 9368, 4).
+
+[RFC 8999: 7/6; RFC 9368: 4/42; 8/3] -/
 def failure? (versions : List Version) (sent : VersionInformation) (version : Version) (hasReacted : Bool) (theirs : Option VersionInformation) : Option Nat :=
   let assumed : Option VersionInformation := if hasReacted && version = one then some { chosen_version := 1, available_versions := [1] } else none
   match theirs <|> assumed with

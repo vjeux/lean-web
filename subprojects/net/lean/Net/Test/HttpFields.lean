@@ -127,6 +127,43 @@ def parts_of_rfc9110 : Bool :=
 
 #guard parts_of_rfc9110
 
+/-- spec 069 FR5: the message with two parts that RFC 2046, 5.1.1 shows, between what comes before the first and behind the last one, which are for nobody: the first part has no fields and no line behind it, and the
+second one has both. And the three values of `Content-Type` there, one of which is not valid without its quotation marks. -/
+def parts_of_rfc2046 : Bool :=
+  let boundary (own : String) := (MediaType.parse own.toUTF8).bind (·.parameter? "boundary")
+  let content := "This is the preamble.  It is to be ignored, though it\r\nis a handy place for composition agents to include an\r\nexplanatory note to non-MIME conformant readers.\r\n\r\n\
+    --simple boundary\r\n\r\nThis is implicitly typed plain US-ASCII text.\r\nIt does NOT end with a linebreak.\r\n\
+    --simple boundary\r\nContent-type: text/plain; charset=us-ascii\r\n\r\nThis is explicitly typed plain US-ASCII text.\r\nIt DOES end with a linebreak.\r\n\r\n\
+    --simple boundary--\r\n\r\nThis is the epilogue.  It is also to be ignored.\r\n"
+  let readFields (bytes : List UInt8) : Option (Fields × List UInt8) := match Http1.fields {} bytes with
+    | .done fields rest => some (fields, rest)
+    | _ => none
+  boundary "multipart/mixed; boundary=gc0p4Jq0M2Yt08j34c0p" == some "gc0p4Jq0M2Yt08j34c0p".toUTF8 && boundary "multipart/mixed; boundary=gc0pJq0M:08jU534c0p" == none &&
+  boundary "multipart/mixed; boundary=\"gc0pJq0M:08jU534c0p\"" == some "gc0pJq0M:08jU534c0p".toUTF8 &&
+  readParts readFields "gc0pJq0M:08jU534c0p".toUTF8 "--gc0pJq0M:08jU534c0p\r\n\r\na\r\n--gc0pJq0M:08jU534c0p--".toUTF8 == some [{ headers := [], content := "a".toUTF8 }] &&
+  readParts readFields "simple boundary".toUTF8 content.toUTF8 == some [
+    { headers := [], content := "This is implicitly typed plain US-ASCII text.\r\nIt does NOT end with a linebreak.".toUTF8 },
+    { headers := [field "Content-type" "text/plain; charset=us-ascii"], content := "This is explicitly typed plain US-ASCII text.\r\nIt DOES end with a linebreak.\r\n".toUTF8 }]
+
+#guard parts_of_rfc2046
+
+/-- spec 069 FR5: what can be a boundary, and its lines (RFC 2046, 5.1.1): 70 characters at most, none that is not in the list, and no space at the end; a line that goes on behind the boundary is one too, and so is the last one;
+a part without a field, without the empty line, and without both; and a content whose last line is missing, or that has only this one, is none. -/
+def boundaries_of_rfc2046 : Bool :=
+  let boundary (own : String) := (MediaType.parse s!"multipart/byteranges; boundary=\"{own}\"".toUTF8).bind boundary?
+  let long (count : Nat) := String.ofList (List.replicate count 'a')
+  let readFields (bytes : List UInt8) : Option (Fields × List UInt8) := match Http1.fields {} bytes with
+    | .done fields rest => some (fields, rest)
+    | _ => none
+  let parts (own : String) := (readParts readFields "b".toUTF8 own.toUTF8).map (·.map fun part => (part.headers.length, String.fromUTF8! part.content))
+  [long 1, long 70, "a b", "aZ09'()+_,-./:=?"].all (fun own => boundary own == some own.toUTF8) && ["", long 71, "a ", " ", "a*", "a\\\\"].all (fun own => boundary own == none) &&
+  parts "--b\r\n\r\nx\r\n--b--" == some [(0, "x")] && parts "--b \t\r\n\r\nx\r\n--b-- \r\n" == some [(0, "x")] && parts "--b and more\r\n\r\nx\r\n--b--and more" == some [(0, "x")] &&
+  parts "--b\r\nA: c\r\n\r\n--b--" == some [(1, "")] && parts "--b\r\n\r\n--b--" == some [(0, "")] && parts "--b\r\n\r\n\r\n--b\r\nA: c\r\n\r\n--b--" == some [(0, ""), (1, "")] &&
+  parts "before\r\n--b\r\n\r\nx--b\r\n --b\r\n--b--\r\nbehind\r\n--b\r\n\r\ny" == some [(0, "x--b\r\n --b")] &&
+  parts "--b\r\n\r\nx" == none && parts "--b\r\n\r\nx\r\n--b" == none && parts "x" == none && parts "--b\r\nA\r\n\r\n--b--" == none && parts "--b--" == none
+
+#guard boundaries_of_rfc2046
+
 /-- spec 069 FR5: where a redirect leads (RFC 9110, 10.2.2), and what becomes of the method, the content and the fields
 (15.4). -/
 def redirects_of_rfc9110 : Bool :=

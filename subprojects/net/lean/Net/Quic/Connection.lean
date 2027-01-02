@@ -13,7 +13,8 @@ namespace Connection
 /-! ## Beginning -/
 
 /-- What of our transport parameters a connection knows itself. "Each endpoint includes the value of the Source Connection ID field from the first Initial packet it sent in the initial_source_connection_id transport parameter; see Section 18.2. A server includes the Destination Connection ID field from the first Initial packet it received from the client in the original_destination_connection_id transport parameter; if the
-server sent a Retry packet, this refers to the first Initial packet received before sending the Retry packet. If it sends a Retry packet, a server also includes the Source Connection ID field from the Retry packet in the retry_source_connection_id transport parameter" (RFC 9000, 7.3). -/
+server sent a Retry packet, this refers to the first Initial packet received before sending the Retry packet. If it sends a Retry packet, a server also includes the Source Connection ID field from the Retry packet in the retry_source_connection_id transport parameter" (RFC 9000, 7.3).
+[RFC 9000: 7.3/24] -/
 def withIds (own : Parameters) (source : Bytes) (original retry : Option Bytes) (versions : Option VersionInformation) : Parameters :=
   { own with initial_source_connection_id := some source, original_destination_connection_id := original, retry_source_connection_id := retry, version_information := versions }
 
@@ -21,7 +22,8 @@ def withIds (own : Parameters) (source : Bytes) (original retry : Option Bytes) 
 def saysVersions (choices : ConnectionChoices) : Bool :=
   choices.versions ≠ [.one]
 
-/-- What a client has of an earlier connection to this server: "Endpoints also store any information required by the application protocol or cryptographic handshake; see Section 4.6 of [QUIC-TLS]" (see RFC 9000, 7.4.1). -/
+/-- What a client has of an earlier connection to this server: "Endpoints also store any information required by the application protocol or cryptographic handshake; see Section 4.6 of [QUIC-TLS]" (see RFC 9000, 7.4.1).
+[RFC 9000: 5.3/6; 8.1/21; RFC 9001: 4.5/8, 11; 4.6/3, 4, 6; 4.6.1/11; 5.6/5; RFC 9368: 6/9] -/
 structure Before where
   /-- Tickets with their ages in milliseconds (`KnownTicket.age`), and whether early data are sent with the first one. -/
   psks : List (Tls13.PreShared × Nat) := []
@@ -44,7 +46,8 @@ structure Before where
 * `version` is the one of its first packets (RFC 9368, 2): a client that speaks several says so in its handshake, and beside them `reserved`, which are numbers that never are a version.
 * `random` is a byte for the spin bit, and `offer`, `chance` and `parameters` are what TLS and the transport say.
 
-`none` for an offer that nobody may make, for parameters that are not valid, and for an ID of the wrong length. -/
+`none` for an offer that nobody may make, for parameters that are not valid, and for an ID of the wrong length.
+[RFC 9000: 5.3/5, 13, 14; 7.2/6; 7.4.1/33, 35; 8.1.2/15; 8.1.3/4; RFC 9001: 4.6/5, 7; 5.2/11; 9.7/1; RFC 9368: 2/3] -/
 def client (choices : ConnectionChoices) (offer : Tls13.Offer) (parameters : Parameters) (destination source : Bytes) (version : Version) (chance : Tls13.Chance) (random : UInt8) (before : Before := {}) (reserved : List Nat := []) (now : Nat := 0) : Option (Connection × List ConnectionEvent) := do
   guard (8 ≤ destination.size && destination.size ≤ 20 && source.size ≤ 20 && choices.versions.contains version && parameters.areClients && reserved.all Version.isReserved)
   let sent := Version.information version choices.versions reserved
@@ -79,7 +82,8 @@ def server (choices : ConnectionChoices) (service : Tls13.Service) (parameters :
 /-! ## The end -/
 
 /-- The CONNECTION_CLOSE frame of one packet: "A CONNECTION_CLOSE of type 0x1d MUST be replaced by a CONNECTION_CLOSE of type 0x1c when sending the frame in Initial or Handshake packets. Otherwise, information about the application state might be revealed. Endpoints MUST clear the value of the Reason Phrase field and SHOULD use the APPLICATION_ERROR code when converting to a CONNECTION_CLOSE of type 0x1c" (RFC 9000, 10.2.3). "The
-application-specific variant of CONNECTION_CLOSE (type 0x1d) can only be sent using 0-RTT or 1-RTT packets; see Section 12.5" (RFC 9000, 19.19). "A value of 0 (equivalent to the mention of the PADDING frame) is used when the frame type is unknown" (RFC 9000, 19.19). -/
+application-specific variant of CONNECTION_CLOSE (type 0x1d) can only be sent using 0-RTT or 1-RTT packets; see Section 12.5" (RFC 9000, 19.19). "A value of 0 (equivalent to the mention of the PADDING frame) is used when the frame type is unknown" (RFC 9000, 19.19).
+[RFC 9000: 11.1/2, 3; 19.19/10, 11, 21] -/
 def closeFrame (kind : PacketKind) (code : Nat) (isApplications : Bool) (reason : Bytes) : Frame :=
   if !isApplications then .connection_close { error_code := .of code, frame_type := some (.of 0), reason_phrase := reason }
   else if kind = .oneRtt || kind = .zeroRtt then .connection_close { error_code := .of code, reason_phrase := reason }
@@ -96,7 +100,9 @@ def reasonFor (reason : Bytes) : Bytes :=
 * "After the handshake is confirmed (see Section 4.1.2 of [QUIC-TLS]), an endpoint MUST send any CONNECTION_CLOSE frames in a 1-RTT packet" (RFC 9000, 10.2.3).
 * Before that it goes into a packet of each level: "a server SHOULD send a CONNECTION_CLOSE frame in both Handshake and Initial packets to ensure that at least one of them is processable by the client" (see RFC 9000, 10.2.3), "so an endpoint SHOULD send a CONNECTION_CLOSE frame in both Handshake and 1-RTT packets. A server SHOULD also send a CONNECTION_CLOSE frame in an Initial packet" (see RFC 9000, 10.2.3). "Sending a CONNECTION_CLOSE
   frame in an Initial packet makes it more likely that the server can receive the close signal, even if the application error code might not be received" (RFC 9000, 10.2.3).
-* "CONNECTION_CLOSE frames sent in multiple packet types can be coalesced into a single UDP datagram; see Section 12.2" (RFC 9000, 10.2.3). -/
+* "CONNECTION_CLOSE frames sent in multiple packet types can be coalesced into a single UDP datagram; see Section 12.2" (RFC 9000, 10.2.3).
+
+[RFC 9000: 5.3/17; 10.1/3; 10.2/9; 10.2.3/2, 4, 17; 10.3/5; 13.3/15; 19.19/1; 20.1/2] -/
 def close (own : Connection) (code : Nat) (isApplications : Bool) (reason : Bytes) (now : Nat) : Connection × List ConnectionEvent :=
   if own.phase ≠ .running then (own, [])
   else
@@ -114,7 +120,8 @@ def close (own : Connection) (code : Nat) (isApplications : Bool) (reason : Byte
       | none => .over
     ({ own with phase, stored := [], datagrams := [], streams := own.streams.close }, [.ended (.ours code isApplications reason)])
 
-/-- What a step gives, with an error as the end of the connection: "Errors that result in the connection being unusable, such as an obvious violation of protocol semantics or corruption of state that affects an entire connection, MUST be signaled using a CONNECTION_CLOSE frame (Section 19.19)" (RFC 9000, 11.1). -/
+/-- What a step gives, with an error as the end of the connection: "Errors that result in the connection being unusable, such as an obvious violation of protocol semantics or corruption of state that affects an entire connection, MUST be signaled using a CONNECTION_CLOSE frame (Section 19.19)" (RFC 9000, 11.1).
+[RFC 9000: 10.2/5] -/
 def orClose (own : Connection) (step : ConnectionStep) (now : Nat) : Connection × List ConnectionEvent :=
   match step with
   | .ok next => next
@@ -135,7 +142,9 @@ def saysClose (own : Connection) (packet : Sealed) (now : Nat) : Bool :=
 * "An endpoint in the closing state sends a packet containing a CONNECTION_CLOSE frame in response to any incoming packet that it attributes to the connection" (RFC 9000, 10.2.1), here to the first, the second, the fourth and so on; and "An endpoint MAY retain packet protection keys for incoming packets to allow it to read and process a CONNECTION_CLOSE frame" (RFC 9000, 10.2.1).
 * "While otherwise identical to the closing state, an endpoint in the draining state MUST NOT send any packets" (RFC 9000, 10.2.2).
 * "Endpoints MUST discard packets that are too small to be valid QUIC packets" (RFC 9000, 10.3): these have no sample.
-* One from a place that is no path of the connection is thrown away: "If a client receives packets from an unknown server address, the client MUST discard these packets" (RFC 9000, 9), and a server takes a number for it first (`addPath`). -/
+* One from a place that is no path of the connection is thrown away: "If a client receives packets from an unknown server address, the client MUST discard these packets" (RFC 9000, 9), and a server takes a number for it first (`addPath`).
+
+[RFC 9000: 8.2.1/12; 9.6/5; 10.2.1/6, 7, 16, 18; 11.1/5, 6; 13.2.2/11; 14/21] -/
 def receive (own : Connection) (datagram : Bytes) (path : Nat) (codepoint : Codepoint) (now : Nat) : Connection × List ConnectionEvent :=
   let packets := Outer.split datagram (own.ours.all.head?.elim 0 (·.id.size))
   let own := { own.withoutEarly now with paths := own.paths.update path (·.came datagram.size) }
@@ -156,7 +165,8 @@ def receive (own : Connection) (datagram : Bytes) (path : Nat) (codepoint : Code
 
 /-! ## A datagram goes out -/
 
-/-- A datagram that only probes a path: PATH_CHALLENGE and PATH_RESPONSE, with PADDING up to 1,200 bytes where the path has room. `data` are 8 random bytes. It has nothing else, so that a place whose owner nobody knows gets nothing that an application wrote. Each path needs a connection ID of its own (see RFC 9000, 9.5), and new ones for the peer go along when they have not gone out yet: "Sending NEW_CONNECTION_ID and PATH_CHALLENGE frames in the same packet, if the peer's active_connection_id_limit permits, ensures that an unused connection ID will be available to the peer when sending a response" (RFC 9000, 8.2). "However, an endpoint SHOULD NOT send multiple PATH_CHALLENGE frames in a single packet" (RFC 9000, 8.2.1). -/
+/-- A datagram that only probes a path: PATH_CHALLENGE and PATH_RESPONSE, with PADDING up to 1,200 bytes where the path has room. `data` are 8 random bytes. It has nothing else, so that a place whose owner nobody knows gets nothing that an application wrote. Each path needs a connection ID of its own (see RFC 9000, 9.5), and new ones for the peer go along when they have not gone out yet: "Sending NEW_CONNECTION_ID and PATH_CHALLENGE frames in the same packet, if the peer's active_connection_id_limit permits, ensures that an unused connection ID will be available to the peer when sending a response" (RFC 9000, 8.2). "However, an endpoint SHOULD NOT send multiple PATH_CHALLENGE frames in a single packet" (RFC 9000, 8.2.1).
+[RFC 9000: 8.2/13 to 15, 17; 8.2.2/6; 9.5/24; 19.17/1; 19.18/1] -/
 def probePath (own : Connection) (data : Bytes) (now : Nat) : Option (Datagram × Connection) := do
   let wants (path : Path) : Bool := (!path.responses.isEmpty || path.challengeAt.any (· ≤ now)) && path.hasRoom leastProbe
   let path ← own.paths.all.find? wants
@@ -194,7 +204,8 @@ def isNearlySpent (own : Connection) : Bool :=
 def canWrite (own : Connection) : Bool :=
   own.paths.now.hasRoom leastProbe && (own.theirs.on own.paths.active).isSome
 
-/-- Packets of all levels that have something to say, for one datagram on the path in use. "Endpoints MUST NOT coalesce QUIC packets with different connection IDs into a single UDP datagram" (see RFC 9000, 12.2): all have the one of this path. `isSkipped` and `isBitSet` are for the packet with a short header. -/
+/-- Packets of all levels that have something to say, for one datagram on the path in use. "Endpoints MUST NOT coalesce QUIC packets with different connection IDs into a single UDP datagram" (see RFC 9000, 12.2): all have the one of this path. `isSkipped` and `isBitSet` are for the packet with a short header.
+[RFC 9000: 12.2/4, 12; RFC 9002: 6.2.3/6] -/
 def gather (own : Connection) (most : Nat) (mayFly : Bool) (isSkipped isBitSet : Bool) (destination : Bytes) (now : Nat) : Connection × List Draft :=
   own.writable.foldl (init := (own, [])) fun (own, drafts) (kind, keys) =>
     let isLate := kind = .initial && own.handshake.initialWrite.isNone
@@ -210,7 +221,7 @@ def gather (own : Connection) (most : Nat) (mayFly : Bool) (isSkipped isBitSet :
         | some (next, draft) => (next, drafts ++ [draft])
 
 /-- How many bytes the next datagram must have: "A client MUST expand the payload of all UDP datagrams carrying Initial packets to at least the smallest allowed maximum datagram size of 1200 bytes by adding PADDING frames to the Initial packet or by coalescing the Initial packet; see Section 12.2" (RFC 9000, 14.1). "Similarly, a server MUST expand the payload of all UDP datagrams carrying ack-eliciting Initial packets to at least the smallest
-allowed maximum datagram size of 1200 bytes" (RFC 9000, 14.1). -/
+allowed maximum datagram size of 1200 bytes" (RFC 9000, 14.1). [RFC 9000: 6/4; 8.1/18; 17.2.5.3/4; RFC 9001: 9.3/3] -/
 def leastFor (own : Connection) (drafts : List Draft) : Nat :=
   if drafts.any fun draft => draft.outside.kind = .initial && (!own.isServer || draft.isEliciting) then leastDatagram else 0
 
@@ -234,7 +245,10 @@ def ordinary (own : Connection) (random : Bytes) (now : Nat) : Option (Datagram 
 * Paths are proved first, then the packets of all levels go out, then a path is asked for more bytes.
 * "An endpoint MUST NOT send a packet if it would cause bytes_in_flight (see Appendix B.2) to be larger than the congestion window, unless the packet is sent on a PTO timer expiration (see Section 6.2) or when entering recovery (see Section 7.3.2)" (RFC 9002, 7), and nobody sends faster than `releaseAt`. ACK frames alone go out at once.
 * "Prior to validating the client address, servers MUST NOT send more than three times as many bytes as the number of bytes they have received" (RFC 9000, 8.1), which `Path.room` says.
-* New keys come when they are due (RFC 9001, 6), and nothing goes out any more once neither keys nor numbers are left (`isNearlySpent`). -/
+* New keys come when they are due (RFC 9001, 6), and nothing goes out any more once neither keys nor numbers are left (`isNearlySpent`).
+* "An implementation MAY use knowledge about application sending behavior or heuristics to determine whether and for how long to wait" (RFC 9000, 13), and this one never waits for more to put into a packet.
+
+[RFC 9000: 10.2.1/11; 10.2.2/5; 13/4] -/
 def next (own : Connection) (random : Bytes) (now : Nat) : Option (Datagram × Connection) :=
   match own.phase with
   | .closing until' bytes came next (some path) =>
@@ -285,7 +299,9 @@ def doubtSize (own : Connection) : Connection :=
 * "Once its closing or draining state ends, an endpoint SHOULD discard all connection state" (RFC 9000, 10.2).
 * A connection whose keys or whose numbers are at their end closes, the last one without a word (`isNearlySpent`).
 * Packets are lost, or a probe goes out (`Recovery.expire`).
-* "An endpoint that sends packets close to the effective timeout risks having them be discarded at the peer" (see RFC 9000, 10.1.1), so the PING that keeps a connection goes out long before. -/
+* "An endpoint that sends packets close to the effective timeout risks having them be discarded at the peer" (see RFC 9000, 10.1.1), so the PING that keeps a connection goes out long before.
+
+[RFC 9000: 10/5; 12.3/20; RFC 9002: A.9/4] -/
 def expire (own : Connection) (now : Nat) : Connection × List ConnectionEvent :=
   match own.phase with
   | .over => (own, [])
@@ -333,15 +349,17 @@ def read (own : Connection) (id most : Nat) : (Bytes × Bool) × Connection :=
   let (found, streams) := own.streams.read id most
   (found, { own with streams })
 
-/-- Give up writing to a stream, or reading from it, each with a code of the application. -/
+/-- Give up writing to a stream, or reading from it, each with a code of the application. [RFC 9000: 11.2/1, 3, 5, 6] -/
 def resetStream (own : Connection) (id code : Nat) : Connection :=
   { own with streams := own.streams.onSending id (·.abort code) }
 
+/-- [RFC 9000: 11.2/5] -/
 def stopStream (own : Connection) (id code : Nat) : Connection :=
   { own with streams := own.streams.stopReading id code }
 
 /-- How many bytes a datagram of the application may have now, or `none` when the peer takes none: "An endpoint MUST NOT send DATAGRAM frames until it has received the max_datagram_frame_size transport parameter with a non-zero value during the handshake (or during a previous handshake if 0-RTT is used). An endpoint MUST NOT send DATAGRAM frames that are larger than the max_datagram_frame_size value it has received from its peer" (RFC 9221, 3).
-"Note that while the max_datagram_frame_size transport parameter places a limit on the maximum size of DATAGRAM frames, that limit can be further reduced by the max_udp_payload_size transport parameter and the Maximum Transmission Unit (MTU) of the path between endpoints" (RFC 9221, 5). -/
+"Note that while the max_datagram_frame_size transport parameter places a limit on the maximum size of DATAGRAM frames, that limit can be further reduced by the max_udp_payload_size transport parameter and the Maximum Transmission Unit (MTU) of the path between endpoints" (RFC 9221, 5).
+[RFC 9000: 19.21/4; RFC 9221: 3/4] -/
 def datagramRoom (own : Connection) : Option Nat :=
   let most := own.streams.theirs.max_datagram_frame_size
   let path := own.paths.now
@@ -354,7 +372,8 @@ def sendDatagram (own : Connection) (data : Bytes) (urgency : Nat := 3) (until' 
   guard ((← own.datagramRoom) ≥ data.size && own.datagrams.length < own.choices.mostDatagrams && own.phase = .running)
   return (own.nextDatagram, { own with datagrams := own.datagrams ++ [{ id := own.nextDatagram, data, urgency, until' }], nextDatagram := own.nextDatagram + 1 })
 
-/-- Ask whether the peer is still there: "The PING frame can be used to keep a connection alive when an application or application protocol wishes to prevent the connection from timing out" (RFC 9000, 19.2). -/
+/-- Ask whether the peer is still there: "The PING frame can be used to keep a connection alive when an application or application protocol wishes to prevent the connection from timing out" (RFC 9000, 19.2).
+[RFC 9000: 5.3/16; 10.1.1/2; 19.2/1] -/
 def ping (own : Connection) : Connection :=
   { own with owesPing := true }
 
@@ -362,7 +381,8 @@ def ping (own : Connection) : Connection :=
 def renewKeys (own : Connection) : Connection :=
   { own with wantsKeys := true }
 
-/-- How many connection IDs the peer should still get, and another one of them with its token: "An endpoint that selects a zero-length connection ID during the handshake cannot issue a new connection ID" (see RFC 9000, 5.1.1). They go out once the handshake is complete. All of ours have the length of the first one, for a short header doesn't say it: "The length of the Destination Connection ID field is expected to be known to endpoints" (RFC 9000, 5.1). -/
+/-- How many connection IDs the peer should still get, and another one of them with its token: "An endpoint that selects a zero-length connection ID during the handshake cannot issue a new connection ID" (see RFC 9000, 5.1.1). They go out once the handshake is complete. All of ours have the length of the first one, for a short header doesn't say it: "The length of the Destination Connection ID field is expected to be known to endpoints" (RFC 9000, 5.1).
+[RFC 9000: 9.5/23] -/
 def missingIds (own : Connection) : Nat :=
   if own.handshake.isComplete then own.ours.missing else 0
 
@@ -370,7 +390,8 @@ def issueId (own : Connection) (id token : Bytes) : Option Connection := do
   guard (own.ours.all.all (·.id.size = id.size))
   return { own with ours := ← own.ours.issue id token }
 
-/-- What a server gives a client for its next connection: a token, and a ticket. "A server MAY provide clients with an address validation token during one connection that can be used on a subsequent connection" (RFC 9000, 8.1.3). -/
+/-- What a server gives a client for its next connection: a token, and a ticket. "A server MAY provide clients with an address validation token during one connection that can be used on a subsequent connection" (RFC 9000, 8.1.3).
+[RFC 9000: 19.7/1] -/
 def giveToken (own : Connection) (token : Bytes) : Connection :=
   if own.isServer && !token.isEmpty then { own with tokens := own.tokens ++ [token] } else own
 
@@ -381,16 +402,18 @@ def withHandshake (own : Connection) (next : Handshake → HandshakeStep) (now :
     let (own, events) ← { own with handshake }.absorb events now
     openStored now own.stored.length own events) now
 
+/-- [RFC 9000: 7/8] -/
 def certified (own : Connection) (said : Except Tls13.Problem Tls13.Subject) (now : Nat) : Connection × List ConnectionEvent :=
   own.withHandshake (·.certified said now) now
 
+/-- [RFC 9000: 7/9] -/
 def identified (own : Connection) (identity : Tls13.Identity) (now : Nat) : Connection × List ConnectionEvent :=
   own.withHandshake (·.identified identity) now
 
 def giveTicket (own : Connection) (identity : Bytes) (ageAdd lifetime : Nat) (isEarly : Bool) (now : Nat) : Connection × List ConnectionEvent :=
   own.withHandshake (·.giveTicket identity ageAdd lifetime isEarly) now
 
-/-- A server's answer to a client, whose parameters have to name the version (RFC 9368, 2.3). Its own go with it. -/
+/-- A server's answer to a client, whose parameters have to name the version (RFC 9368, 2.3). Its own go with it. [RFC 9000: 8.1.2/18] -/
 def answer (own : Connection) (stock : Tls13.Stock) (chance : Tls13.Chance.OfServer) (now : Nat) : Connection × List ConnectionEvent :=
   match own.parameters.write with
   | none => own.close ErrorCode.INTERNAL_ERROR false .empty now
@@ -403,14 +426,17 @@ def answer (own : Connection) (stock : Tls13.Stock) (chance : Tls13.Chance.OfSer
 * "An endpoint MUST NOT initiate connection migration before the handshake is confirmed, as defined in Section 4.1.2 of [QUIC-TLS]" (RFC 9000, 9).
 * "If the peer sent the disable_active_migration transport parameter, an endpoint also MUST NOT send packets (including probing packets; see Section 9.1) from a different local address to the address the peer used during the handshake, unless the endpoint has acted on a preferred_address transport parameter from the peer" (RFC 9000, 9), which `isPreferred` says.
 * "An endpoint SHOULD NOT initiate migration with a peer that has requested a zero-length connection ID, because traffic over the new path might be trivially linkable to traffic over the old one" (RFC 9000, 9.5), and "An endpoint that exhausts available connection IDs cannot probe new paths or initiate migration, nor can it respond to probes or attempts by its peer to migrate" (RFC 9000, 9.5).
-* "Clients are responsible for initiating all migrations" (RFC 9000, 9). -/
+* "Clients are responsible for initiating all migrations" (RFC 9000, 9).
+
+[RFC 9000: 8.2/20; 18.2/46, 47] -/
 def mayMove (own : Connection) (isPreferred : Bool) : Bool :=
   !own.isServer && own.isConfirmed && own.phase = .running && (isPreferred || !(own.theirParameters.getD {}).disable_active_migration) && !own.theirs.isEmpty && own.theirs.all.any (·.path.isNone)
 
 /-- Another path, `id`: the client asks whether the server can be reached there, and goes there with `isGoal` once it was: "An endpoint MAY probe for peer reachability from a new local address using path validation (Section 8.2) prior to migrating the connection to the new local address" (RFC 9000, 9.1). "Each endpoint validates its peer's address during connection establishment. Therefore, a migrating endpoint can send to its peer knowing that the peer is
 willing to receive at the peer's current address" (RFC 9000, 9.2), so nothing limits what goes there. Only probes do before the answer, and for an address of the server's choice that has to be so: "A client that migrates to a preferred address MUST validate the address it chooses before migrating; see Section 21.5.3" (RFC 9000, 9.6.2), and "A client MUST NOT send non-probing frames to a preferred address prior to validating that address; see Section 8" (RFC 9000, 21.5.3).
 
-`none` when it may not. "A client MUST NOT use these for other connections, including connections that are resumed from the current connection" (see RFC 9000, 9.6.2): nothing here keeps a preferred address. And nothing moves by itself: "Changing address can cause a peer to reset its congestion control state (see Section 9.4), so addresses SHOULD only be changed infrequently" (RFC 9000, 9.5). -/
+`none` when it may not. "A client MUST NOT use these for other connections, including connections that are resumed from the current connection" (see RFC 9000, 9.6.2): nothing here keeps a preferred address. And nothing moves by itself: "Changing address can cause a peer to reset its congestion control state (see Section 9.4), so addresses SHOULD only be changed infrequently" (RFC 9000, 9.5).
+[RFC 9000: 8.2/1, 16, 19; 9.2/4, 5; 9.6.1/4; 9.6.3/1] -/
 def tryPath (own : Connection) (id : Nat) (isPreferred isGoal : Bool) (random : UInt8) (now : Nat) : Option Connection := do
   guard (own.mayMove isPreferred && (own.paths.path? id).isNone)
   let theirs ← own.theirs.pick id
@@ -435,7 +461,7 @@ def changeId (own : Connection) : Connection :=
   | none => own
 
 /-- The socket says that a path doesn't carry 1,200 bytes: "If a QUIC endpoint determines that the PMTU between any pair of local and remote IP addresses cannot support the smallest allowed maximum datagram size of 1200 bytes, it MUST immediately cease sending QUIC packets, except for those in PMTU probes or those containing CONNECTION_CLOSE frames, on the affected path. An endpoint MAY terminate the connection if an alternative path cannot be found" (RFC 9000, 14.2): it goes back to the path before, and without one "An endpoint that has no valid network path to its peer MAY signal this using the
-NO_VIABLE_PATH connection error, noting that this is only possible if the network path exists but does not support the required MTU (Section 14)" (RFC 9000, 8.2.4). -/
+NO_VIABLE_PATH connection error, noting that this is only possible if the network path exists but does not support the required MTU (Section 14)" (RFC 9000, 8.2.4). [RFC 9000: 8.2.4/9] -/
 def tooNarrow (own : Connection) (id now : Nat) : Connection × List ConnectionEvent :=
   let paths := own.paths.update id fun path => { path with validation := .failed, challengeAt := none, challenges := [], isGoal := false }
   let failed := ConnectionEvent.path id false
@@ -448,7 +474,8 @@ def tooNarrow (own : Connection) (id now : Nat) : Connection × List ConnectionE
 def addPath (own : Connection) (id : Nat) (random : UInt8) : Connection :=
   { own with paths := own.paths.add id false random }
 
-/-- An ICMP message says that a datagram was too large (`SizeSearch.tooLarge`). `quoted` is what it has of the datagram, whose connection ID has to be one that is used on that path. -/
+/-- An ICMP message says that a datagram was too large (`SizeSearch.tooLarge`). `quoted` is what it has of the datagram, whose connection ID has to be one that is used on that path.
+[RFC 9000: 14.3.3/2] -/
 def tooLarge (own : Connection) (id size : Nat) (quoted : Bytes) : Connection :=
   let isQuoted := match own.theirs.on id with
     | some destination => (quoted.extract 1 (1 + destination.size) == destination || quoted.extract 6 (6 + destination.size) == destination) && quoted.size ≥ 1 + destination.size

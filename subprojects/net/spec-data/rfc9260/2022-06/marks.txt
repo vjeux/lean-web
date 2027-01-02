@@ -166,10 +166,16 @@
   Its calculation is discussed in Section 6.8.
 3.2/1 reader
   The figure below illustrates the field format for the chunks to be
+3.2/3 Net.Sctp.AnyChunk.codec
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 3.2/6 reader
   The value of 255 is reserved for future use as an extension field.
 3.2/7 head
   The values of Chunk Types defined in this document are as follows:
+3.2/8 Net.Sctp.Chunk.kind
+  +==========+===========================================+ | ID Value |
+3.2/9 head
+  Table 1: Chunk Types
 3.2/10 reader
   Note: The ECNE and CWR chunk types are reserved for future use of
 3.2/13 head
@@ -188,6 +194,8 @@
   Chunk values of SCTP control chunks consist of a chunk-type-specific
 3.2.1/2 reader
   The optional and variable-length parameters contained in a chunk are
+3.2.1/3 Net.Sctp.AnyParameter.codec
+  0 1 2 3 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
 3.2.1/6 reader
   The value of 65535 is reserved for IETF-defined extensions.
 3.2.1/7 reader

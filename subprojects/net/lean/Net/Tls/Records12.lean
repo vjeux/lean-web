@@ -72,13 +72,13 @@ def paddingFor (size more : Nat) : Nat :=
 
 /-- The MAC of RFC 7366 over what is encrypted, with the initialization vector in front of it: "This calculation is identical to the existing one, with
 the exception that the MAC calculation is run over the payload ciphertext (the TLSCipherText PDU) rather than the plaintext (the TLSCompressed
-PDU)" (RFC 7366, 3). The length in it is that of these bytes, and not the one in the header of the record, which counts the MAC too (erratum 4212). -/
+PDU)" (RFC 7366, 3). The length in it is that of these bytes, and not the one in the header of the record, which counts the MAC too (erratum 4212). [RFC 7366: 3/9] -/
 def Direction.macOfEncrypted (own : Direction) (hash : Hash) (type : Tls.ContentType) (version : Tls13.ProtocolVersion) (encrypted : Bytes) : Bytes :=
   hmac hash own.keys.mac (own.about type version encrypted.size ++ encrypted)
 
 /-- What the next record has in CBC mode where the content is encrypted first: `encrypt( data || pad ) || MAC`, "with the MAC covering the entire packet
 up to the start of the MAC value", and "[t]he final MAC value is then appended to the encrypted data and padding" (RFC 7366, 3). Vector and padding are
-as in `Direction.protect`. An AEAD never has it: "It does not apply to GenericStreamCiphers or to GenericAEADCiphers" (RFC 7366, 3). -/
+as in `Direction.protect`. An AEAD never has it: "It does not apply to GenericStreamCiphers or to GenericAEADCiphers" (RFC 7366, 3). [RFC 7366: 3/4, 11, 14, 16] -/
 def Direction.protectFirst (own : Direction) (type : Tls.ContentType) (content iv : Bytes) (more : Nat) (version : Tls13.ProtocolVersion) :
     Option Bytes := do
   let .block withKey hash := own.suite.protection | none
@@ -93,7 +93,7 @@ CBC mode `iv` is its initialization vector, which "SHOULD be chosen at random, a
 the padding data vector MUST be filled with the padding length value" (RFC 5246, 6.2.3.2). `none` for a content that is too
 long, for an empty one that is no application data: "Implementations MUST NOT send zero-length fragments of Handshake, Alert, or
 ChangeCipherSpec content types" (RFC 5246, 6.2.1), and when the number of the record would wrap: "Sequence numbers do not wrap"
-(RFC 5246, 6.1). -/
+(RFC 5246, 6.1). [RFC 7366: 3/2] -/
 def Direction.protect (own : Direction) (type : Tls.ContentType) (content iv : Bytes) (more : Nat := 0) (version :
     Tls13.ProtocolVersion := number) : Option Bytes := do
   guard (content.size ≤ largestContent && own.sequence < 2 ^ 64 && (content.size != 0 || type == .application_data))
@@ -110,7 +110,7 @@ def Direction.protect (own : Direction) (type : Tls.ContentType) (content iv : B
       let padded := inside ++ ⟨Array.replicate (padding + 1) padding.toUInt8⟩
       pure (iv ++ (← Cbc.encrypt (← withKey own.keys.key) (Block.read iv 0) padded))
 
-/-- That record, and the direction behind it. -/
+/-- That record, and the direction behind it. [RFC 7366: 3/14] -/
 def Direction.seal (own : Direction) (type : Tls.ContentType) (content iv : Bytes) (more : Nat := 0) (version :
     Tls13.ProtocolVersion := number) : Option (Direction × Bytes) := do
   let body ← own.protect type content iv more version
@@ -284,7 +284,7 @@ def Direction.mostFirst (own : Direction) (limit : Nat) : Nat :=
 /-! ## Which way the MAC goes -/
 
 /-- Whether a suite has a cipher in CBC mode with a MAC beside it: "this only applies to standard block ciphers that have distinct encrypt and MAC operations"
-(RFC 7366, 3). -/
+(RFC 7366, 3). [RFC 7366: 3/19] -/
 def Suite.isBlock (own : Suite) : Bool :=
   match own.protection with | .block .. => true | .aead .. => false
 
@@ -295,7 +295,7 @@ the extension says nothing, whoever sends it there.
 `had` says that there was encryption first in an earlier handshake of the connection, also with an AEAD between them: "implementations MUST NOT
 renegotiate a downgrade from encrypt-then-MAC to MAC-then-encrypt" (RFC 7366, 3.1), which its table has as an error. Whether the newer way
 may follow on the older one is asked before (`staysFirst`). And without `takesMacFirst` no suite in CBC mode is used at all where the other side
-doesn't say the extension (RFC 9325, 4.2). -/
+doesn't say the extension (RFC 9325, 4.2). [RFC 7366: 3/19; 3.1/9] -/
 def encryptsFirst (had takesMacFirst : Bool) (suite : Suite) (extensions : List Tls.Extension) : Except Failure Bool := do
   let isSaid ← match extensions.find? (·.extension_type == .encrypt_then_mac) with
     | none => pure false
@@ -309,7 +309,7 @@ the MAC went with the suites in CBC mode before, if there was one. "Implementati
 for that session. (In other words, if the mechanism for the current session is X, then the renegotiated session should also use X.)" From the older way
 to the newer one only a stack goes that has `upgrades`: "Although implementations SHOULD NOT change the state during a rehandshake, if they wish to be
 more flexible, then the following rules apply", of which the second is "Upgrade to Encrypt-then-MAC". The others "can (as a client) not request a
-mechanism change and (as a server) deny the mechanism change" (RFC 7366, 3.1). -/
+mechanism change and (as a server) deny the mechanism change" (RFC 7366, 3.1). [RFC 7366: 3.1/10] -/
 def staysFirst (way : Option Bool) (wants upgrades : Bool) : Bool :=
   match way with
   | none => wants

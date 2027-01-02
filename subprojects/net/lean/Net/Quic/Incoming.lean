@@ -18,7 +18,8 @@ def lastTime (own : Connection) (now : Nat) : Nat :=
 
 /-- The peer has ended the connection, with a CONNECTION_CLOSE frame or a stateless reset: "After receiving a CONNECTION_CLOSE frame, endpoints enter the draining state; see Section 10.2.2" (RFC 9000, 10.2), and "If the last 16 bytes of the datagram are identical in value to a stateless reset token, the endpoint MUST enter the draining period and not send any further packets on this connection" (RFC 9000, 10.3.1).
 
-"An endpoint MAY enter the draining state from the closing state if it receives a CONNECTION_CLOSE frame, which indicates that the peer is also closing or draining. In this case, the draining state ends when the closing state would have ended" (RFC 9000, 10.2.2). -/
+"An endpoint MAY enter the draining state from the closing state if it receives a CONNECTION_CLOSE frame, which indicates that the peer is also closing or draining. In this case, the draining state ends when the closing state would have ended" (RFC 9000, 10.2.2).
+[RFC 9000: 10.2.2/9] -/
 def drain (own : Connection) (why : Ending) (now : Nat) : Connection × List ConnectionEvent :=
   match own.phase with
   | .running => ({ own with phase := .draining (own.lastTime now), stored := [], datagrams := [], streams := own.streams.close }, [.ended why])
@@ -39,7 +40,9 @@ def endingOf (frame : ConnectionCloseFrame) : Ending :=
   Initial packet" (RFC 9000, 17.2.5.2), and "The client MUST NOT change the Source Connection ID because the server could include the connection ID as part of its token validation logic; see Section 8.1.4" (RFC 9000, 17.2.5.2).
 * "The client ignores Retry packets using other versions" (RFC 9369, 4.1).
 * "A client SHOULD attempt to resend data in 0-RTT packets after it sends a new Initial packet" (RFC 9000, 17.2.3): "A client MAY attempt 0-RTT after receiving a Retry packet by sending 0-RTT packets to the connection ID provided by the server" (RFC 9000, 17.2.5.3). So all that was sent counts as lost, and "A client MUST NOT reset the packet number for any packet number space after processing a Retry packet" (RFC 9000, 17.2.5.3): the numbers go on.
-* The time until now is a first guess of the round trip (RFC 9002, 6.3). -/
+* The time until now is a first guess of the round trip (RFC 9002, 6.3).
+
+[RFC 9000: 7.2/13, 16; 7.3/22; 8.1/21; 8.1.2/2, 16, 17; 8.1.3/5, 23; 17.2.5/7; 17.2.5.2/7, 9; 17.2.5.3/1, 2, 11; RFC 9001: 4.6.2/10, 11; 5.2/11; RFC 9369: 4.1/5] -/
 def onRetry (own : Connection) (version : Version) (packet : RetryPacket) (now : Nat) : Connection × List ConnectionEvent :=
   let isWrong := own.isServer || own.retrySource.isSome || own.peerSource.isSome || version ≠ own.handshake.original || packet.retry_token.isEmpty ||
     packet.source_connection_id == own.original || !isRetryOf own.original packet version
@@ -55,7 +58,8 @@ def onRetry (own : Connection) (version : Version) (packet : RetryPacket) (now :
         handshake := handshake.again, recovery, token := packet.retry_token, canGreaseBit := false, retrySource := some packet.source_connection_id
         theirs := .start packet.source_connection_id own.theirs.limit none own.choices.ids }, [])
 
-/-- A Version Negotiation packet came (`Version.answer`): "Upon receiving the Version Negotiation packet, the client SHALL search for a version it supports in the list provided by the server" (RFC 9368, 2.1). Whoever began the connection begins another one: "the connection attempt prior to receiving the Version Negotiation packet is distinct from the connection with the incompatible version that follows" (see RFC 9368, 2.4). -/
+/-- A Version Negotiation packet came (`Version.answer`): "Upon receiving the Version Negotiation packet, the client SHALL search for a version it supports in the list provided by the server" (RFC 9368, 2.1). Whoever began the connection begins another one: "the connection attempt prior to receiving the Version Negotiation packet is distinct from the connection with the incompatible version that follows" (see RFC 9368, 2.4).
+[RFC 9000: 12.1/3; 17.2.1/20; RFC 9368: 2.1/12] -/
 def onNegotiation (own : Connection) (packet : VersionNegotiationPacket) : Connection × List ConnectionEvent :=
   let isFirst := !own.isServer && own.peerSource.isNone && own.retrySource.isNone && !own.hasReacted
   let source := (own.ours.all.head?.map (·.id)).getD .empty
@@ -82,7 +86,9 @@ inductive Unsealed where
 /-- The keys for reading a packet of a level, when there are some: "Because packets could be reordered on the wire, QUIC uses the packet type to indicate which keys were used to protect a given packet, as shown in Table 1" (RFC 9001, 4).
 
 * An Initial packet of a server that has changed the version is read with the keys of that one (RFC 9369, 4.1): "Both endpoints MUST send Handshake and 1-RTT packets using the negotiated version. An endpoint MUST drop packets using any other version" (RFC 9369, 4.1).
-* "A client MUST NOT attempt to decrypt 0-RTT packets it receives and instead MUST discard them" (RFC 9001, 5.6). -/
+* "A client MUST NOT attempt to decrypt 0-RTT packets it receives and instead MUST discard them" (RFC 9001, 5.6).
+
+[RFC 9000: 5.2.1/6; RFC 9001: 4.1.4/22; RFC 9368: 4/43] -/
 def keysFor (own : Connection) (packet : Sealed) : Option PacketKeys :=
   match packet.kind with
   | .initial => (own.handshake.initialReads.find? fun (version, _) => packet.version = some version).map (·.2)
@@ -100,7 +106,7 @@ def isEarly (own : Connection) (packet : Sealed) : Bool :=
 
 /-- Open a packet: "When processing packets, an endpoint first removes the header protection" (RFC 9001, 5.3), then it finds the whole number, and then the frames, whatever its reserved bits say: "Discarding such a packet after only removing header protection can expose the endpoint to attacks" (see RFC 9000, 17.2). "Even if it has 1-RTT secrets, a client MUST NOT process incoming 1-RTT protected packets before the TLS handshake is complete" (RFC 9001, 5.7).
 
-"Duplicate suppression MUST happen after removing packet protection for the reasons described in Section 9.5 of [QUIC-TLS]" (RFC 9000, 12.3). -/
+"Duplicate suppression MUST happen after removing packet protection for the reasons described in Section 9.5 of [QUIC-TLS]" (RFC 9000, 12.3). [RFC 9000: 17.1/11; RFC 9001: 5.7/13] -/
 def unsealed (own : Connection) (packet : Sealed) (now : Nat) : Unsealed :=
   let arrived := own.arrived.get packet.kind.space
   let number (header : Header) : Nat := decodePacketNumber (arrived.largest.map (·.1)) (Crypto.toNatBE header.number) header.number.size
@@ -146,7 +152,8 @@ def isMeant (own : Connection) (packet : Sealed) : Bool :=
 
 /-- The peer has changed its address when a packet does more than probe and is the newest one: "An endpoint only changes the address to which it sends packets in response to the highest-numbered non-probing packet" (RFC 9000, 9.3). A server follows its client, and nobody follows a server: "If a client receives packets from an unknown server address, the client MUST discard these packets" (RFC 9000, 9), which whoever has the sockets does.
 
-With IDs in use the new path needs one of its own: "If the recipient has no unused connection IDs from the peer, it will not be able to send anything on the new path until the peer provides one; see Section 9.5" (RFC 9000, 9.3). When the peer still uses the same one, we may too: "in which case it MAY continue to use the current connection ID with the new remote address while still sending from the same local address" (see RFC 9000, 9.5). -/
+With IDs in use the new path needs one of its own: "If the recipient has no unused connection IDs from the peer, it will not be able to send anything on the new path until the peer provides one; see Section 9.5" (RFC 9000, 9.3). When the peer still uses the same one, we may too: "in which case it MAY continue to use the current connection ID with the new remote address while still sending from the same local address" (see RFC 9000, 9.5).
+[RFC 9000: 9/6; 9.3/6; 9.3.2/5; 9.3.3/8; 9.5/8, 10] -/
 def follow (own : Connection) (path now : Nat) (isNewId : Bool) : Connection × List ConnectionEvent :=
   if !own.isServer || path = own.paths.active || !own.handshake.isComplete then (own, [])
   else
@@ -171,7 +178,9 @@ def runFrames (own : Connection) (stored : Stored) (phase now : Nat) (frames : L
 * "After processing the first Initial packet, each endpoint sets the Destination Connection ID field in subsequent packets it sends to the value of the Source Connection ID field that it received" (RFC 9000, 7.2), before its frames are looked at, for the server's parameters have to name it.
 * A server whose client sends a Handshake packet knows its address: "Once an endpoint has successfully processed a Handshake packet from the peer, it can consider the peer address to have been validated" (RFC 9000, 8.1), and so does a client that gets one.
 * A server needs no Initial keys any more then: "a server MUST discard Initial keys when it first successfully processes a Handshake packet" (see RFC 9001, 4.9.1).
-* "An endpoint restarts its idle timer when a packet from its peer is received and processed successfully" (RFC 9000, 10.1). -/
+* "An endpoint restarts its idle timer when a packet from its peer is received and processed successfully" (RFC 9000, 10.1).
+
+[RFC 9000: 5.1/9; 7.2/2, 3, 13, 16; 7.3/18, 22; 13.4.1/8; 17.2.5.3/2; 21.9/4, 5; RFC 9002: 3/11] -/
 def onOpened (own : Connection) (stored : Stored) (number : Nat) (payload : Bytes) (first : UInt8) (phase now : Nat) : ConnectionStep := do
   let { packet, path, codepoint, receivedAt } := stored
   if hasReserved packet.kind first then throw ErrorCode.PROTOCOL_VIOLATION
@@ -203,7 +212,8 @@ def onOpened (own : Connection) (stored : Stored) (number : Nat) (payload : Byte
 /-- A packet for this connection, which goes on waiting when its keys aren't there. Too many that don't open end the connection: "If the total number of received packets that fail authentication within the connection, across all keys, exceeds the integrity limit for the selected AEAD, the endpoint MUST immediately close the connection with a connection error of type AEAD_LIMIT_REACHED and not process any more packets" (RFC 9001, 6.6).
 
 Initial packets have no strong protection, so an error in one of them ends nothing: "As the AEAD for Initial packets does not provide strong authentication, an endpoint MAY discard an invalid Initial packet. Discarding an Initial packet is permitted even where this specification otherwise mandates a connection error. An endpoint can only discard a packet if it does not process the frames in the packet or reverts the effects of any processing" (RFC 9000, 11.1).
-That is so for what the packet itself has wrong; what TLS refuses in it is an error, for nobody would get further. -/
+That is so for what the packet itself has wrong; what TLS refuses in it is an error, for nobody would get further.
+[RFC 9000: 5.2/12, 13; 10.2.3/21, 22; 12.2/16; 17.2.2/21; RFC 9001: 4.1.4/8; 6.6/19; 7/6] -/
 def onSealed (own : Connection) (stored : Stored) (now : Nat) : ConnectionStep :=
   if !own.isMeant stored.packet then .ok (own, [])
   else match own.unsealed stored.packet now with
@@ -222,7 +232,7 @@ def onSealed (own : Connection) (stored : Stored) (now : Nat) : ConnectionStep :
 /-! ## A whole datagram -/
 
 /-- The server answers in another version than that of our first packet: "The client learns the negotiated version by observing the first long header Version field that differs from the original version. If the client receives a CRYPTO frame from the server in the original version, it indicates that the negotiated version is equal to the original version" (RFC 9369, 4.1). It is one that we have offered, and the packet opens with the keys that Initial packets have in it, so that no
-bit which changes on the way is taken for a version. -/
+bit which changes on the way is taken for a version. [RFC 9369: 4/9] -/
 def adopt (own : Connection) (packet : Sealed) (now : Nat) : Connection :=
   match packet.version with
   | some version =>
@@ -236,7 +246,8 @@ def adopt (own : Connection) (packet : Sealed) (now : Nat) : Connection :=
         if next.unsealed packet now matches .frames .. then next else own
   | none => own
 
-/-- Packets that waited for keys which are there now: "These packets can be processed once keys are provided by TLS" (RFC 9001, 4.1.4). Each round opens one, so their count is enough. -/
+/-- Packets that waited for keys which are there now: "These packets can be processed once keys are provided by TLS" (RFC 9001, 4.1.4). Each round opens one, so their count is enough.
+[RFC 9000: 13.2.1/6] -/
 def openStored (now : Nat) : (fuel : Nat) → Connection → List ConnectionEvent → ConnectionStep
   | 0, own, events => .ok (own, events)
   | fuel + 1, own, events => match own.stored.find? fun one => !own.isEarly one.packet with
@@ -246,7 +257,7 @@ def openStored (now : Nat) : (fuel : Nat) → Connection → List ConnectionEven
       if own.phase ≠ .running then return (own, events ++ more)
       openStored now fuel own (events ++ more)
 
-/-- One packet of a datagram, whose step begins with the events that there are. -/
+/-- One packet of a datagram, whose step begins with the events that there are. [RFC 9000: 12.2/15, 16; RFC 9001: 5.4.2/18] -/
 def onOuter (own : Connection) (events : List ConnectionEvent) (packet : Outer) (path : Nat) (codepoint : Codepoint) (now : Nat) : ConnectionStep := do
   if own.phase ≠ .running then return (own, events)
   let (own, more) ← match packet with
@@ -259,7 +270,8 @@ def onOuter (own : Connection) (events : List ConnectionEvent) (packet : Outer) 
   return (own, events ++ more)
 
 /-- Whether a datagram says that the peer knows nothing of this connection: "An endpoint detects a potential Stateless Reset using the trailing 16 bytes of the UDP datagram" (RFC 9000, 10.3.1). "However, the comparison MUST be performed when the first packet in an incoming datagram either cannot be associated with a connection or cannot be decrypted" (RFC 9000, 10.3.1), and "Endpoints MAY skip this check if any packet from a datagram is successfully processed" (RFC 9000, 10.3.1), so
-`hasOpened` ends it. "However, endpoints MUST treat any packet ending in a valid stateless reset token as a Stateless Reset, as other QUIC versions might allow the use of a long header" (RFC 9000, 10.3). One has at least 21 bytes: "To give an example, with the set of AEAD functions defined in [QUIC-TLS], short header packets that are smaller than 21 bytes are never valid" (see RFC 9000, 10.3). -/
+`hasOpened` ends it. "However, endpoints MUST treat any packet ending in a valid stateless reset token as a Stateless Reset, as other QUIC versions might allow the use of a long header" (RFC 9000, 10.3). One has at least 21 bytes: "To give an example, with the set of AEAD functions defined in [QUIC-TLS], short header packets that are smaller than 21 bytes are never valid" (see RFC 9000, 10.3).
+[RFC 9000: 10.3/7] -/
 def isReset (own : Connection) (datagram : Bytes) (path : Nat) (hasOpened : Bool) : Bool :=
   !hasOpened && 21 ≤ datagram.size && own.theirs.isReset (datagram.extract (datagram.size - 16) datagram.size) path
 

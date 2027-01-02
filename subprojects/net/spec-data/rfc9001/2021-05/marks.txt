@@ -354,6 +354,10 @@
   Packets constructed by the server use the same process with the label
 5.2/7 head
   This process in pseudocode is:
+5.2/8 Net.Quic.initialSecrets
+  initial_salt = 0x38762cf7f55934b34d179ae6a4c80cadccbb7f0a initial_secret
+5.2/9 Net.Quic.initialSecrets
+  client_initial_secret = HKDF-Expand-Label(initial_secret, "client in",
 5.2/10 Net.Quic.initialSecrets
   The connection ID used with HKDF-Expand-Label is the Destination
 5.2/11 Net.Quic.Connection.client, Net.Quic.Connection.onRetry
@@ -394,6 +398,10 @@
   The algorithm used depends on the negotiated AEAD.
 5.4.1/7 head
   Figure 6 shows a sample algorithm for applying header protection.
+5.4.1/9 Net.Quic.PacketKeys.seal, Net.Quic.PacketKeys.unmask
+  mask = header_protection(hp_key, sample)
+5.4.1/10 Net.Quic.Header.masked, Net.Quic.Header.bits, Net.Quic.Header.numberSize
+  pn_length = (packet[0] & 0x03) + 1 if (packet[0] & 0x80) == 0x80: # Long
 5.4.1/11 Net.Quic.Header.masked
   # pn_offset is the start of the Packet Number field.
 5.4.1/12 head
@@ -424,10 +432,16 @@
   The sampled ciphertext can be determined by the following pseudocode:
 5.4.2/10 Net.Quic.sampleAt
   # pn_offset is the start of the Packet Number field. sample_offset =
+5.4.2/11 Net.Quic.sampleAt
+  sample = packet[sample_offset..sample_offset+sample_length]
 5.4.2/12 head
   Where the packet number offset of a short header packet can be calculated
+5.4.2/13 Net.Quic.Outer.next
+  pn_offset = 1 + len(connection_id)
 5.4.2/14 head
   And the packet number offset of a long header packet can be calculated
+5.4.2/15 Net.Quic.Outer.next
+  pn_offset = 7 + len(destination_connection_id) +
 5.4.2/16 reader
   For example, for a packet with a short header, an 8-byte connection ID,
 5.4.2/17 Net.Quic.Outer.split
@@ -550,6 +564,12 @@
   The value of the Key Phase bit is indicated in brackets [].
 6/13 head
   Initiating Peer Responding Peer
+6/14 Net.Quic.KeyPhases.bit
+  @M [0] QUIC Packets
+6/15 Net.Quic.KeyPhases.turn, Net.Quic.KeyPhases.take, Net.Quic.KeyPhases.canTurn
+  ... Update to @N @N [1] QUIC Packets --------> Update to @N ... QUIC
+6/16 Net.Quic.KeyPhases.canTurn
+  @N [1] QUIC Packets containing ACK for @N packets --------> Key Update
 6/17 reader
   Figure 9: Key Update
 6.1/7 head
@@ -588,7 +608,7 @@
   The process of creating new packet protection keys for receiving packets
 6.3/5 choice
   An endpoint MAY generate new keys as part of packet processing, but this
-6.3/7 choice
+6.3/7 Net.Quic.KeyPhases.take
   For a short period after a key update completes, up to the PTO, endpoints
 6.3/8 reader
   This allows endpoints to retain only two sets of receive keys; see
@@ -604,13 +624,13 @@
   Retaining old packet protection keys allows these packets to be
 6.5/7 reader
   See Section 9.5 for more information.
-6.5/8 choice
+6.5/8 Net.Quic.KeyPhases.take
   Alternatively, endpoints can retain only two sets of packet protection
 6.5/9 reader
   In this case, the Key Phase bit alone can be used to select keys.
 6.5/10 choice
   An endpoint MAY allow a period of approximately the Probe Timeout (PTO;
-6.5/11 choice
+6.5/11 Net.Quic.KeyPhases.take
   These updated keys MAY replace the previous keys at that time.
 6.5/12 reader
   With the caveat that PTO is a subjective measure -- that is, a peer could

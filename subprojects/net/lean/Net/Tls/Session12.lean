@@ -219,7 +219,7 @@ def encryptSecret (chance : Chance) (key : Rsa.PublicKey) (offered : ProtocolVer
 /-! ## The ClientHello -/
 
 /-- The offer with `encrypt_then_mac`, which is empty, where it has a suite in CBC mode for TLS 1.2: "this only applies to standard block ciphers that have
-distinct encrypt and MAC operations" (RFC 7366, 3). One that the offer has already stays where it stands. -/
+distinct encrypt and MAC operations" (RFC 7366, 3). One that the offer has already stays where it stands. [RFC 7366: 2/2] -/
 def askingFirst (offer : Offer) : Offer :=
   let hasBlocks := offer.versions.contains offer.carrier.version12 && offer.suites.any fun suite => (Suite.of suite).any (·.isBlock)
   if !hasBlocks || offer.others.any (·.extension_type == .encrypt_then_mac) then offer

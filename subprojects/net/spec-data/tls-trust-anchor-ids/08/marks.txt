@@ -352,6 +352,10 @@
   This will not result in the untrusted path becoming trusted, but the
 12.1/1 head
   IANA is requested to create the following entry in the TLS ExtensionType
+12.1/2 Net.Tls13.placesOf, Net.Tls.ExtensionType.trust_anchors
+  +=======+===============+===+===========+=============+============+ |
+12.1/3 head
+  Table 1
 12.1/4 reader
   The value for the "Comment" column of this entry is "For TLS 1.3 or
 A/1 reader

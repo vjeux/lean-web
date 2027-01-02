@@ -225,7 +225,7 @@ def as (c : Codec α) (to : α → β) (from' : β → α) (h : ∀ b, to (from'
 /-- A number in as many bytes as this, the most significant one first: "a multi-byte item (a numeric in the following example)
 is formed (using C notation) by: value = (byte[0] << 8*(n-1)) | (byte[1] << 8*(n-2)) | ... | byte[n-1]" (RFC 9846, 3.1), and
 "[a]ll values, here and elsewhere in the specification, are transmitted in network byte (big-endian) order" (RFC 9846, 3.3).
-RFC 5246, 4.1 and RFC 5246, 4.4 say the same. -/
+RFC 5246, 4.1 and RFC 5246, 4.4 say the same. [RFC 9000: 1.3/15; 17/1] -/
 def number (n : Nat) : Codec Nat :=
   (bytes n).map Crypto.toNatBE (fun a => if a < 256 ^ n then some (Crypto.ofNatBE n a) else none)
     (fun a b h => by
@@ -258,7 +258,7 @@ def only (c : Codec α) (isRight : α → Bool) (wrong : Wrong) : Codec α where
 reads what somebody else wrote can take another one there too: then `isFixed` is false. -/
 def fixed [BEq α] (c : Codec α) (isFixed : Bool) (value : α) : Codec α := c.only (fun a => !isFixed || a == value) .value
 
-/-- A field that always has this value, and so says nothing: "x (L) = C: Indicates that x has a fixed value of C" (RFC 9000, 1.3). -/
+/-- A field that always has this value, and so says nothing: "x (L) = C: Indicates that x has a fixed value of C" (RFC 9000, 1.3). [RFC 8999: 4/9; RFC 9000: 1.3/11] -/
 def constant [BEq α] [LawfulBEq α] (c : Codec α) (value : α) : Codec Unit :=
   (c.only (· == value) .value).map (fun _ => ()) (fun _ => some value) (fun _ _ _ => rfl)
     (fun a own h => by rw [eq_of_beq (Fault.demand_ok.mp h).1])

@@ -102,7 +102,7 @@ another one is "an unexpected stream identifier", an error of the connection (RF
 named nobody looks at it (RFC 9113, 6.8). One more than we allow at once is refused before anybody has seen it: "An endpoint that receives a
 HEADERS frame that causes its advertised concurrent stream limit to be exceeded MUST treat this as a stream error (Section 5.4.2) of type
 PROTOCOL_ERROR or REFUSED_STREAM" (RFC 9113, 5.1.2), and the second of them lets the client send it again (RFC 9113, 8.7). In both cases the
-fields still count for the table. -/
+fields still count for the table. [RFC 9113: 8.7/9] -/
 def Connection.takeRequest (serving : Serving) (own : Connection) (frame : HeadersFrame) : Outcome :=
   let id := frame.stream_identifier
   if id % 2 = 0 then own.fail ErrorCode.PROTOCOL_ERROR
@@ -297,7 +297,7 @@ responses before the HEADERS frame containing a final response", none of which e
 no content follows, and one that can have none (`hasContent`) has to say so, but for a tunnel; so has 205, for "a server MUST NOT generate
 content in a 205 response" (RFC 9110, 15.3.6). The first `HEADERS` of a pushed one makes its stream active, and no more are than the client
 allows (RFC 9113, 8.4.2 and 5.1.2). It can go out before all of the request is there: "A server MAY generate a final response before receiving an
-entire request" (RFC 9113, 8.1.1). `picked` is for `responseFields?`. -/
+entire request" (RFC 9113, 8.1.1). `picked` is for `responseFields?`. [RFC 9113: 8.1/24] -/
 def respond (server : Server) (id status : Nat) (headers : Fields) (isEnd : Bool) (picked : List Hpack.Representation)
     (known : Http1.Knowledge := {}) : Option (Server × List Frame) := do
   let own := server.own
@@ -330,7 +330,7 @@ def sendTrailers (server : Server) (id : Nat) (known : Http1.Knowledge) (fields 
 /-- The end of a stream by the server. Behind a whole response, "a server MAY request that the client abort transmission of a request without
 error by sending a RST_STREAM with an error code of NO_ERROR" (RFC 9113, 8.1). `REFUSED_STREAM` is not for a request that somebody has got: "If
 frames that are on a stream are passed to the application layer for any stream, then REFUSED_STREAM MUST NOT be used for that stream" (RFC
-9113, 8.7). -/
+9113, 8.7). [RFC 9113: 8.7/9] -/
 def abort (server : Server) (id code : Nat) : Option (Server × List Frame) := do
   let stream ← server.own.stream? id
   guard (code != ErrorCode.REFUSED_STREAM || !stream.inbound.isBegun)
@@ -358,7 +358,7 @@ goes out (RFC 9113, 8.4): not when "the SETTINGS_ENABLE_PUSH setting of the peer
 "open" or "half-closed (remote)"" (RFC 9113, 6.6); one that is safe, cacheable, without content, and "for which the server is authoritative"
 (`isGoodPromise`); and whole and valid (`Head.isValid`). Its stream is the next even one, which is idle: "those initiated by the server MUST
 use even-numbered stream identifiers" (RFC 9113, 5.1.1). When there is none left the server can `leave`. Behind a `GOAWAY` of the client none
-is promised (RFC 9113, 6.8), and none on a stream that is a tunnel (RFC 9113, 8.5). -/
+is promised (RFC 9113, 6.8), and none on a stream that is a tunnel (RFC 9113, 8.5). [RFC 9113: 5.1.1/14; 8.4.1/6, 8, 15] -/
 def promise (isAuthoritative : Head → Bool) (server : Server) (on : Nat) (request : Head) (picked : List Hpack.Representation)
     (known : Http1.Knowledge := {}) : Option (Server × Nat × List Frame) := do
   let own := server.own
@@ -411,7 +411,7 @@ def announceEnd (server : Server) : Option (Server × List Frame) :=
       [.goaway { last_stream_id := last, error_code := ErrorCode.NO_ERROR, additional_debug_data := .empty }])
 
 /-- The end of the connection in order (`Connection.leave`), with the last stream that the server has taken: "a GOAWAY frame MUST include a
-stream identifier that is greater than or equal to the given stream identifier", that of each one that somebody has got (RFC 9113, 8.7). -/
+stream identifier that is greater than or equal to the given stream identifier", that of each one that somebody has got (RFC 9113, 8.7). [RFC 9113: 5.1.1/14] -/
 def leave (server : Server) : Server × List Frame :=
   let (own, frames) := server.own.leave
   ({ server with own }, frames)

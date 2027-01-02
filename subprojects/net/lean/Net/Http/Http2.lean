@@ -717,7 +717,7 @@ def Inbound.canEnd (own : Inbound) : Bool :=
 /-- Whether a client takes a request that the server made for it (RFC 9113, 8.4): "Promised requests MUST be safe (see Section
 9.2.1 of [HTTP]) and cacheable (see Section 9.2.3 of [HTTP]). Promised requests cannot include any content or a trailer
 section", and the server has to be authoritative for it, `isAuthoritative`. If not, the client has to reset the promised stream
-with PROTOCOL_ERROR. -/
+with PROTOCOL_ERROR. [RFC 9113: 8.4.1/8] -/
 def isGoodPromise (isAuthoritative : Head → Bool) (own : Head) : Bool :=
   isSafe own.method && isCacheableMethod own.method && own.protocol.isNone && own.authority.isSome && isAuthoritative own &&
     (own.headers.value? "content-length").all fun value => decimal? value == some 0

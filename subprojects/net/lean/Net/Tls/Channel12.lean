@@ -51,7 +51,7 @@ structure Channel where
 /-- Records of this type under the keys of now. "TLS_NULL_WITH_NULL_NULL is specified and is the initial state of a TLS
 connection during the first handshake on that channel" (RFC 5246, A.5). `none` when a direction is spent; then the connection
 has to have other keys (RFC 5246, 6.1). A stack can have more padding than a record needs (`Channel.moreBlocks`), as far as
-the limit of the other side lets it. -/
+the limit of the other side lets it. [RFC 9846: E/9] -/
 def Channel.write (own : Channel) (type : Tls.ContentType) (bytes : Bytes) : Option (Channel × Bytes) := do
   if own.isWriteClosed then return (own, .empty)
   match own.writes with

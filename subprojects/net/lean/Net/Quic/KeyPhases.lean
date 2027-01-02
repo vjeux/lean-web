@@ -49,19 +49,19 @@ structure KeyPhases where
 
 namespace KeyPhases
 
-/-- From the two secrets that TLS gives. -/
+/-- From the two secrets that TLS gives. [RFC 9001: 5.1/3; 9.5/9] -/
 def start (choices : KeyChoices) (suite : PacketSuite) (write read : Bytes) : Option KeyPhases := do
   let read ← PacketKeys.of suite read
   return { choices, write := ← PacketKeys.of suite write, read, next := ← read.next }
 
-/-- The bit of the packets that we write: "The endpoint toggles the value of the Key Phase bit and uses the updated key and IV to protect all subsequent packets" (RFC 9001, 6.1). -/
+/-- The bit of the packets that we write: "The endpoint toggles the value of the Key Phase bit and uses the updated key and IV to protect all subsequent packets" (RFC 9001, 6.1). [RFC 9001: 6/2, 14] -/
 def bit (own : KeyPhases) : Bool :=
   own.writePhase % 2 = 1
 
 /-! ## Writing -/
 
 /-- Whether the keys may protect no other packet: "If the total number of encrypted packets with the same key exceeds the confidentiality limit for the selected AEAD, the endpoint MUST stop using those keys" (RFC 9001, 6.6). "If a key update is not possible or integrity limits are reached, the endpoint MUST stop using the
-connection and only send stateless resets in response to receiving packets" (RFC 9001, 6.6). -/
+connection and only send stateless resets in response to receiving packets" (RFC 9001, 6.6). [RFC 9001: 5.3/19] -/
 def isSpent (own : KeyPhases) : Bool :=
   own.write.suite.mostPackets ≤ own.written
 
@@ -69,13 +69,14 @@ def isSpent (own : KeyPhases) : Bool :=
 def isNearlySpent (own : KeyPhases) : Bool :=
   own.write.suite.mostPackets ≤ own.written + 2
 
-/-- We write with the next keys from here on: "An endpoint initiates a key update by updating its packet protection write secret and using that to protect new packets" (RFC 9001, 6.1). -/
+/-- We write with the next keys from here on: "An endpoint initiates a key update by updating its packet protection write secret and using that to protect new packets" (RFC 9001, 6.1).
+[RFC 9001: 6/15] -/
 def turn (own : KeyPhases) : Option KeyPhases := do
   return { own with write := ← own.write.next, writePhase := own.writePhase + 1, written := 0, lowestWritten := none, ackedAt := none }
 
 /-- Whether we may begin with new keys now: "An endpoint MUST NOT initiate a key update prior to having confirmed the handshake (Section 4.1.2). An endpoint MUST NOT initiate a subsequent key update unless it has received an acknowledgment for a packet that was sent protected with keys from the current key phase" (RFC
 9001, 6.1), which here holds for the first one too, for "A peer is permitted to initiate a key update after receiving an acknowledgment of a packet in the current key phase" (RFC 9001, 6.2). When there is time, one waits for longer: "Endpoints SHOULD wait three times the PTO before initiating a key update after receiving an
-acknowledgment that confirms that the previous key update was received" (RFC 9001, 6.5), which the first one doesn't have; `isUrgent` says that there is no time. -/
+acknowledgment that confirms that the previous key update was received" (RFC 9001, 6.5), which the first one doesn't have; `isUrgent` says that there is no time. [RFC 9001: 6/15, 16; 6.5/13] -/
 def canTurn (own : KeyPhases) (isConfirmed isUrgent : Bool) (probe now : Nat) : Bool :=
   isConfirmed && own.readPhase = own.writePhase && own.ackedAt.any fun time => isUrgent || own.writePhase = 0 || time + 3 * probe ≤ now
 
@@ -86,7 +87,7 @@ def renew (own : KeyPhases) (isConfirmed isWanted : Bool) (probe now : Nat) : Ke
   let isDue := isWanted || min own.choices.updateAfter (most / 2) ≤ own.written
   if isDue && own.canTurn isConfirmed (3 * most / 4 ≤ own.written) probe now then own.turn.getD own else own
 
-/-- A packet with this number went out. `acked` is the largest number that it acknowledges. -/
+/-- A packet with this number went out. `acked` is the largest number that it acknowledges. [RFC 9001: 6.6/7] -/
 def wrote (own : KeyPhases) (number : Nat) (acked : Option Nat) : KeyPhases :=
   { own with
     written := own.written + 1, lowestWritten := own.lowestWritten <|> some number
@@ -124,7 +125,11 @@ processed. This can be done using packet numbers. A recovered packet number that
   necessary to ensure that any process for selecting between previous, current, and next packet protection keys does not expose a timing side channel that might reveal which keys were used to remove packet protection" (RFC 9001, 6.5). When that one opens it, the keys are in a wrong order: "Packets with higher packet numbers MUST be
   protected with either the same or newer packet protection keys than packets with lower packet numbers. An endpoint that successfully removes protection with old keys when newer keys were used for packets with lower packet numbers MUST treat this as a connection error of type KEY_UPDATE_ERROR" (RFC 9001, 6.4).
 * "Once an endpoint successfully receives a packet with a given packet number, it MUST discard all packets in the same packet number space with higher packet numbers if they cannot be successfully unprotected with either the same key, or -- if there is a key update -- a subsequent packet protection key; see Section 6" (RFC 9001,
-  5.5). -/
+  5.5).
+* There are always three sets of keys for reading, and the next one is made at once. Another endpoint could wait or have two: "For a short period after a key update completes, up to the PTO, endpoints MAY defer generation of the next set of receive packet protection keys" (RFC 9001, 6.3), and
+  "Alternatively, endpoints can retain only two sets of packet protection keys, swapping previous for next after enough time has passed to allow for reordering in the network" (RFC 9001, 6.5). "These updated keys MAY replace the previous keys at that time" (RFC 9001, 6.5), which would be for those with two.
+
+[RFC 9001: 6/2, 4 to 6, 15; 6.2/2, 3, 10; 6.3/7, 9; 6.5/2, 8, 11; 9.5/8, 9] -/
 def take (own : KeyPhases) (header : Header) (bit : Bool) (number : Nat) (packet : Bytes) (probe now : Nat) : Opened :=
   let previous := (own.previous.filter (now < ·.2)).map (·.1)
   let isNow := bit = (own.readPhase % 2 = 1)

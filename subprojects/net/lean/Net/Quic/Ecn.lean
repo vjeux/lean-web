@@ -54,7 +54,7 @@ structure EcnChoices where
 deriving DecidableEq, Repr
 
 /-- What a sender knows of marks. The state is that of the path, and the counts go on from one path to the next: "ECN counts are maintained separately for each packet number space" (RFC
-9000, 19.3.2), and "Each packet number space maintains separate acknowledgment state and separate ECN counts" (RFC 9000, 13.4.1). -/
+9000, 19.3.2), and "Each packet number space maintains separate acknowledgment state and separate ECN counts" (RFC 9000, 13.4.1). [RFC 9002: B.2/6] -/
 structure Ecn where
   choices : EcnChoices := {}
   state : EcnState := .testing
@@ -74,12 +74,12 @@ namespace Ecn
 /-- On another path everything is open again: "Each time an endpoint commences sending on a new network path, it determines whether the path supports ECN; see Section 13.4. If the path
 supports ECN, the goal is to use ECN" (RFC 9000, A.4). "To start testing a path, the ECN state is set to "testing", and existing ECN counts are remembered as a baseline" (RFC 9000, A.4).
 The same is for who looks again at one that has failed: "Endpoints might also periodically reassess a path that was determined to not support ECN" (RFC 9000, A.4), "Even if validation
-fails, an endpoint MAY revalidate ECN for the same path at any later time in the connection" and "could continue to periodically attempt validation" (see RFC 9000, 13.4.2.2). -/
+fails, an endpoint MAY revalidate ECN for the same path at any later time in the connection" and "could continue to periodically attempt validation" (see RFC 9000, 13.4.2.2). [RFC 9000: 13.4.2/8] -/
 def test (own : Ecn) : Ecn :=
   { own with state := .testing, marked := 0, acked := 0, lost := 0, congested := 0 }
 
 /-- The codepoint for the next datagram: "* The endpoint sets an ECT(0) codepoint in the IP header of early outgoing packets sent on a new path to the peer [RFC8311]" (RFC 9000, 13.4.2), and
-"otherwise, the endpoint sends unmarked packets" (see RFC 9000, A.4). -/
+"otherwise, the endpoint sends unmarked packets" (see RFC 9000, A.4). [RFC 9000: 7/23] -/
 def next (own : Ecn) : Codepoint :=
   if own.choices.isUsed && (own.state matches .testing | .capable) then own.choices.codepoint else .notEct
 
@@ -94,7 +94,7 @@ def send (own : Ecn) (space : NumberSpace) (codepoint : Codepoint) : Ecn :=
       state := if own.state = .testing && own.choices.tested ≤ marked then .unknown else own.state }
 
 /-- "If validation fails, then the endpoint MUST disable ECN. It stops setting the ECT codepoint in IP packets that it sends, assuming that either the network path or the peer does not support
-ECN" (RFC 9000, 13.4.2.2). "If validation of ECN counts fails at any time, the ECN state for the affected path becomes "failed"" (RFC 9000, A.4). -/
+ECN" (RFC 9000, 13.4.2.2). "If validation of ECN counts fails at any time, the ECN state for the affected path becomes "failed"" (RFC 9000, A.4). [RFC 9000: 13.4.2/2] -/
 def fail (own : Ecn) : Ecn :=
   { own with state := .failed }
 
@@ -108,7 +108,9 @@ increase in the ECN counts is validated based on the ECN markings that were appl
   marking. Similarly, ECN validation fails if the sum of the increases to ECT(1) and ECN-CE counts is less than the number of newly acknowledged packets sent with an ECT(1) marking" (RFC 9000,
   13.4.2.1);
 * with too many: "ECN validation can fail if the received total count for either ECT(0) or ECT(1) exceeds the total number of packets sent with each corresponding ECT codepoint. In particular,
-  validation will fail when an endpoint receives a non-zero ECN count corresponding to an ECT codepoint that it never applied" (RFC 9000, 13.4.2.1). -/
+  validation will fail when an endpoint receives a non-zero ECN count corresponding to an ECT codepoint that it never applied" (RFC 9000, 13.4.2.1).
+
+[RFC 9000: 13.4.2/2] -/
 def isRight (own : Ecn) (space : NumberSpace) (acked : List Codepoint) (counts : Option EcnCount) : Bool :=
   let (ect0, ect1) := (acked.count .ect0, acked.count .ect1)
   match counts with
@@ -126,7 +128,7 @@ old.
 "From the "unknown" state, successful validation of the ECN counts in an ACK frame (see Section 13.4.2.1) causes the ECN state for the path to become "capable", unless no marked packet has been
 acknowledged" (RFC 9000, A.4). "An endpoint can also mark the ECN state for a path as "failed" if marked packets are all declared lost or if they are all ECN-CE marked" (RFC 9000, A.4). "Upon
 successful validation, an endpoint MAY continue to set an ECT codepoint in subsequent packets it sends, with the expectation that the path is ECN capable. Network routing and path elements can change
-mid-connection; an endpoint MUST disable ECN if validation later fails" (RFC 9000, 13.4.2.2). -/
+mid-connection; an endpoint MUST disable ECN if validation later fails" (RFC 9000, 13.4.2.2). [RFC 9000: 7/24; 13.4/5; 19.3/5; RFC 9002: 7.1/1; B.2/7] -/
 def hear (own : Ecn) (space : NumberSpace) (acked : List Codepoint) (counts : Option EcnCount) (isNewest : Bool) : Ecn × Bool :=
   if !isNewest || own.state = .failed then (own, false)
   else if !own.isRight space acked counts then (own.fail, false)

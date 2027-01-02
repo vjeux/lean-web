@@ -270,6 +270,8 @@
   In DSA, the 20 bytes of the SHA-1 hash are run directly through the
 4.7/16 Net.Tls.ecdsaSignature?, Net.Tls.writeEcdsa
   This produces two values, r and s. The DSA signature is an opaque vector,
+4.7/17 Net.Tls.ecdsaSignature?, Net.Tls.writeEcdsa
+  Dss-Sig-Value ::= SEQUENCE { r INTEGER, s INTEGER }
 4.7/18 reader
   Note: In current terminology, DSA refers to the Digital Signature
 4.7/19 reader
@@ -502,6 +504,8 @@
   fragment The encrypted form of TLSCompressed.fragment, with the MAC.
 6.2.3.1/1 Net.Tls12.GenericStreamCipher.Plain.codec
   Stream ciphers (including BulkCipherAlgorithm.null; see Appendix A.6)
+6.2.3.1/2 Net.Tls12.GenericStreamCipher.Plain.codec
+  stream-ciphered struct { opaque content[TLSCompressed.length]; opaque
 6.2.3.1/3 head
   The MAC is generated as:
 6.2.3.1/5 head

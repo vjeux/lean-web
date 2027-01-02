@@ -95,7 +95,7 @@ written: "implementations SHOULD NOT generate record_overflow alerts unless the 
 4). And "[w]hen a receiver has reached IL, the implementation SHOULD close the connection" (RFC 9325, 4.4), for which it "MUST
 generate a bad_record_mac alert with level fatal" (RFC 6347, 4.1.2.1). `limit` is how long a content may be. Where a MAC is that of what is encrypted
 it is the same: "For DTLS, the record MUST be discarded, and a fatal bad_record_mac MAY be generated" (RFC 7366, 3), and its number is that of the epoch
-and the record too (RFC 7366, 3). -/
+and the record too (RFC 7366, 3). [RFC 7366: 3/10] -/
 def Reads.take (own : Reads) (record : Record) (takesVersion : Tls13.ProtocolVersion → Bool := (· = number)) (limit : Nat :=
     largestContent) : Reads × Read :=
   let size := record.raw.body.size
@@ -128,7 +128,7 @@ def Writes.change (own : Writes) (direction : Tls12.Direction) : Option Writes :
   if h : own.epoch.val + 1 < 2 ^ 16 then some { epoch := ⟨own.epoch + 1, h⟩, direction := some direction } else none
 
 /-- The next record with this content, as `Net.Tls12.Direction.seal` makes one. `none` when its number would wrap: "implementations
-MUST either abandon an association or rehandshake prior to allowing the sequence number to wrap" (RFC 6347, 4.1). -/
+MUST either abandon an association or rehandshake prior to allowing the sequence number to wrap" (RFC 6347, 4.1). [RFC 7366: 3/10, 16] -/
 def Writes.seal (own : Writes) (type : Tls.ContentType) (content iv : Bytes) (version : Tls13.ProtocolVersion := number) :
     Option (Writes × Bytes) := do
   if h : own.next < 2 ^ 48 then

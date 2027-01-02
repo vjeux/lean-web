@@ -84,6 +84,8 @@
   Therefore, these extra delays are considered effectively part of path
 5.3/13 head
   Therefore, when adjusting an RTT sample using peer-reported
+5.3/14 Net.Quic.Recovery.learn
+  * MAY ignore the acknowledgment delay for Initial packets, since these
 5.3/18 reader
   This limits the underestimation of the smoothed_rtt due to a misreporting
 5.3/19 reader
@@ -94,14 +96,20 @@
   Similar to [RFC6298], smoothed_rtt and rttvar are computed as follows.
 5.3/25 head
   smoothed_rtt and rttvar are initialized as follows, where kInitialRtt
+5.3/26 Net.Quic.RoundTrips.start
+  smoothed_rtt = kInitialRtt rttvar = kInitialRtt / 2
 5.3/27 Net.Quic.RoundTrips.sample
   RTT samples for the network path are recorded in latest_rtt; see Section
 5.3/29 reader
   This ensures that the estimator retains no history of past samples.
 5.3/31 head
   On the first RTT sample after initialization, smoothed_rtt and rttvar are
+5.3/32 Net.Quic.RoundTrips.sample
+  smoothed_rtt = latest_rtt rttvar = latest_rtt / 2
 5.3/33 head
   On subsequent RTT samples, smoothed_rtt and rttvar evolve as follows:
+5.3/34 Net.Quic.RoundTrips.sample
+  ack_delay = decoded acknowledgment delay from ACK frame if (handshake
 6/2 reader
   This section provides a description of these algorithms.
 6/4 reader
@@ -336,8 +344,12 @@
   For a window-based congestion controller, such as the one in this
 7.7/13 head
   Expressed as a rate in units of bytes per time, where congestion_window
+7.7/14 Net.Quic.Congestion.fill
+  rate = N * congestion_window / smoothed_rtt
 7.7/15 head
   Or expressed as an inter-packet interval in units of time:
+7.7/16 Net.Quic.Congestion.interval
+  interval = ( smoothed_rtt * packet_size / congestion_window ) / N
 7.7/18 reader
   Practical considerations, such as packetization, scheduling delays, and
 7.8/2 reader
@@ -390,8 +402,24 @@ A.7/3 Net.Quic.Recovery.learn
   IncludesAckEliciting(packets): for packet in packets: if
 A.7/4 Net.Quic.Recovery.takeAcked
   OnAckReceived(ack, pn_space): if (largest_acked_packet[pn_space] ==
+A.7/5 Net.Quic.Recovery.takeAcked, Net.Quic.Recovery.acknowledge
+  // DetectAndRemoveAckedPackets finds packets that are newly //
+A.7/6 Net.Quic.Recovery.learn
+  // Update the RTT if the largest acknowledged is newly acked // and at
+A.7/7 Net.Quic.Recovery.learn
+  // Process ECN information if present. if (ACK frame contains ECN
+A.7/8 Net.Quic.Recovery.acknowledge, Net.Quic.Recovery.giveUp
+  lost_packets = DetectAndRemoveLostPackets(pn_space) if
+A.7/9 Net.Quic.Recovery.credit, Net.Quic.Recovery.acknowledge
+  // Reset pto_count unless the client is unsure if // the server has
 A.7/10 Net.Quic.RoundTrips.sample
   UpdateRtt(ack_delay): if (first_rtt_sample == 0): min_rtt = latest_rtt
+A.7/11 Net.Quic.RoundTrips.sample
+  // min_rtt ignores acknowledgment delay. min_rtt = min(min_rtt,
+A.7/12 Net.Quic.RoundTrips.sample
+  // Adjust for acknowledgment delay if plausible. adjusted_rtt =
+A.7/13 Net.Quic.RoundTrips.sample
+  rttvar = 3/4 * rttvar + 1/4 * abs(smoothed_rtt - adjusted_rtt)
 A.8/3 head
   The function SetLossDetectionTimer defined below shows how the single
 A.8/6 head
@@ -400,16 +428,40 @@ A.8/7 Net.Quic.Recovery.lossTime
   GetLossTimeAndSpace(): time = loss_time[Initial] space = Initial for
 A.8/8 Net.Quic.Recovery.probeTime
   GetPtoTimeAndSpace(): duration = (smoothed_rtt + max(4 * rttvar,
+A.8/9 Net.Quic.Recovery.probeTime
+  * (2 ^ pto_count) // Anti-deadlock PTO starts from the current time if
+A.8/10 Net.Quic.Recovery.probeTime
+  t = time_of_last_ack_eliciting_packet[space] + duration if (t <
+A.8/11 Net.Quic.Recovery.knowsValidated
+  PeerCompletedAddressValidation(): // Assume clients validate the server's
+A.8/12 Net.Quic.Recovery.arm
+  SetLossDetectionTimer(): earliest_loss_time, _ = GetLossTimeAndSpace() if
 A.8/13 out what a server does is a choice
   if (server is at anti-amplification limit): // The server's timer is not
+A.8/14 Net.Quic.Recovery.probeTime
+  if (no ack-eliciting packets in flight &&
+A.8/15 Net.Quic.Recovery.arm
+  timeout, _ = GetPtoTimeAndSpace() loss_detection_timer.update(timeout)
 A.9/2 head
   Pseudocode for OnLossDetectionTimeout follows:
+A.9/3 Net.Quic.Recovery.expire
+  OnLossDetectionTimeout(): earliest_loss_time, pn_space =
+A.9/4 Net.Quic.Recovery.probeTime, Net.Quic.Connection.expire, Net.Quic.Connection.onProbe
+  if (no ack-eliciting packets in flight):
+A.9/5 Net.Quic.Recovery.expire
+  pto_count++ SetLossDetectionTimer()
 A.10/3 head
   Pseudocode for DetectAndRemoveLostPackets follows:
 A.10/4 Net.Quic.Recovery.detect
   DetectAndRemoveLostPackets(pn_space):
+A.10/5 Net.Quic.RoundTrips.lossDelay
+  // Minimum time of kGranularity before packets are deemed lost.
+A.10/6 Net.Quic.Recovery.detect
+  // Packets sent before this time are deemed lost. lost_send_time = now()
 A.10/7 Net.Quic.Recovery.detect
   foreach unacked in sent_packets[pn_space]: if (unacked.packet_number >
+A.10/8 Net.Quic.Recovery.detect
+  // Mark packet as lost, or set time when it should be marked. // Note:
 A.11/2 head
   Pseudocode for OnPacketNumberSpaceDiscarded follows:
 B/1 reader
@@ -438,5 +490,13 @@ B.5/4 Net.Quic.Recovery.credit
   OnPacketsAcked(acked_packets): for acked_packet in acked_packets:
 B.6/1 Net.Quic.Recovery.learn, Net.Quic.Recovery.onLost
   This is invoked from ProcessECN and OnPacketsLost when a new congestion
+B.6/3 Net.Quic.Congestion.congested
+  OnCongestionEvent(sent_time): // No reaction if already in a recovery
+B.6/4 Net.Quic.Congestion.congested
+  // Enter recovery period. congestion_recovery_start_time = now() ssthresh
+B.8/2 Net.Quic.Recovery.onLost
+  OnPacketsLost(lost_packets): sent_time_of_last_loss = 0 // Remove lost
+B.8/3 Net.Quic.Recovery.onLost, Net.Quic.Recovery.isPersistent, Net.Quic.Congestion.collapse
+  // Reset the congestion window if the loss of these // packets indicates
 B.9/2 head
   Pseudocode for RemoveFromBytesInFlight follows:

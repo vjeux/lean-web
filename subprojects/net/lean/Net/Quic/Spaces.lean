@@ -20,7 +20,7 @@ deriving DecidableEq, Repr
 /-- All of them, in the order in which a handshake comes to them. -/
 def NumberSpace.all : List NumberSpace := [.initial, .handshake, .application]
 
-/-- Something for each of them. -/
+/-- Something for each of them. [RFC 9000: 19.3/9] -/
 structure PerSpace (α : Type) where
   initial : α
   handshake : α

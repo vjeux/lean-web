@@ -305,7 +305,7 @@ def authenticationInfo (headers trailers : Fields) (isProxy allowsTrailers : Boo
 
 /-! ## Who has the authority -/
 
-/-- What a certificate says that it is for: the names and the addresses of its `subjectAltName` (RFC 9110, 4.3.5). -/
+/-- What a certificate says that it is for: the names and the addresses of its `subjectAltName` (RFC 9110, 4.3.5). [RFC 9525: 2/22, 23] -/
 structure Identities where
   names : List Bytes
   /-- 4 bytes for version 4, 16 for version 6: "The iPAddress choice in the certificate subjectAltName extension does not
@@ -325,7 +325,7 @@ inductive Reference where
   | literal (host : Bytes)
 deriving DecidableEq, Repr
 
-/-- The bytes of `IPv4address` (RFC 3986, 3.2.2). -/
+/-- The bytes of `IPv4address` (RFC 3986, 3.2.2). [RFC 9525: 2/4, 5; 6.4/3] -/
 def addressOf4 (host : Bytes) : Option Bytes := do
   guard (Net.Grammar.Uri.IPv4address.accepts host)
   let part (own : List UInt8) : Option UInt8 := do UInt8.ofNat (← decimal? ⟨own.toArray⟩)
@@ -340,7 +340,7 @@ def addressOf4 (host : Bytes) : Option Bytes := do
   return ⟨(← go 5 host.toList).toArray⟩
 
 /-- The bytes of `IPv6address` (RFC 3986, 3.2.2): groups of 16 bits, `::` for as many zeros as are missing, and the last 32 bits
-as version 4 has them. -/
+as version 4 has them. [RFC 9525: 2/4, 5; 6.4/3] -/
 def addressOf6 (host : Bytes) : Option Bytes := do
   guard (Net.Grammar.Uri.IPv6address.accepts host)
   let groups (own : List UInt8) : Option (List UInt8) :=
@@ -369,7 +369,7 @@ def addressOf6 (host : Bytes) : Option Bytes := do
 
 /-- The identity of the host of an address: "An IP version 4 address uses the "IPv4address" ABNF rule, and an IP version 6
 address uses the "IP-literal" production with the "IPv6address" option" (RFC 9110, 4.3.5). What else is in brackets is a
-literal without an identity. -/
+literal without an identity. [RFC 9525: 6/3; 6.1.1/1, 11, 14, 17, 18; 6.2/6] -/
 def Reference.of (host : Bytes) : Reference :=
   let inside : Bytes := ⟨((host.toList.drop 1).dropLast).toArray⟩
   let isLiteral := host[0]? == some 0x5b
@@ -378,7 +378,7 @@ def Reference.of (host : Bytes) : Reference :=
   | none => if isLiteral then .literal host else .name (lower host)
 
 /-- Whether a certificate is for a host: an address when it "is identical to an iPAddress value of the subjectAltName extension
-of the certificate" (RFC 9110, 4.3.5), a name by the rules of its own text, `isNamed` (RFC 9525, 6). -/
+of the certificate" (RFC 9110, 4.3.5), a name by the rules of its own text, `isNamed` (RFC 9525, 6). [RFC 9525: 6/7, 8; 6.2/1 to 3, 18; 6.4/1, 4] -/
 def Reference.matches (isNamed : (pattern host : Bytes) → Bool) (own : Reference) (identities : Identities) : Bool :=
   match own with
   | .name host => identities.names.any (isNamed · host)

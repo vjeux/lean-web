@@ -52,7 +52,7 @@ def derInteger? (own : List UInt8) : Option (Nat × List UInt8) :=
   | _ => none
 
 /-- The two numbers of a signature of ECDSA: "a DER-encoded [X690] ECDSA-Sig-Value structure" (RFC 9846, 4.3.3), which is a
-SEQUENCE of two INTEGERs. -/
+SEQUENCE of two INTEGERs. [RFC 5246: 4.7/17] -/
 def ecdsaSignature? (own : Bytes) : Option (Nat × Nat) := do
   let inside ← match own.toList with
     | 0x30 :: length :: rest =>
@@ -72,7 +72,7 @@ def derInteger (n : Nat) : Bytes :=
   let own := if own.size = 0 then ⟨#[0]⟩ else if own[0]?.any (· ≥ 0x80) then ⟨#[0]⟩ ++ own else own
   Der.tlv 0x02 own
 
-/-- How they are written. -/
+/-- How they are written. [RFC 5246: 4.7/17] -/
 def writeEcdsa (own : Nat × Nat) : Bytes :=
   Der.sequence [derInteger own.1, derInteger own.2]
 
@@ -89,7 +89,7 @@ inductive Algorithm where
   | ed25519
   | mlDsa (parameters : MlDsa.Params)
 
-/-- The algorithm of a scheme that is here; `ed448`, and those of other countries, are not. -/
+/-- The algorithm of a scheme that is here; `ed448`, and those of other countries, are not. [draft-ietf-tls-mldsa: 3.1/1] -/
 def algorithm? : Tls.SignatureScheme → Option Algorithm
   | .rsa_pkcs1_sha256 => some (.pkcs1 .sha256)
   | .rsa_pkcs1_sha384 => some (.pkcs1 .sha384)
@@ -112,7 +112,7 @@ def algorithm? : Tls.SignatureScheme → Option Algorithm
 certificate" (RFC 9846, 4.5.2). In TLS 1.3 a scheme of ECDSA has its curve, `hasCurves`; in TLS 1.2 it says only the hash. An
 RSA key whose algorithm is `rsaEncryption` takes the schemes with `rsae`: "If the public key is carried in an X.509 certificate,
 it MUST use the rsaEncryption OID", and one with `id-RSASSA-PSS` those with `pss`; if that one has parameters, "the parameters
-in the signature MUST be identical to those in the public key" (RFC 9846, 4.3.3). -/
+in the signature MUST be identical to those in the public key" (RFC 9846, 4.3.3). [draft-ietf-tls-mldsa: 3.2/4] -/
 def isCompatible (hasCurves : Bool) (scheme : Tls.SignatureScheme) : PeerKey → Bool
   | .rsa _ => [.rsa_pkcs1_sha1, .rsa_pkcs1_sha256, .rsa_pkcs1_sha384, .rsa_pkcs1_sha512, .rsa_pss_rsae_sha256,
       .rsa_pss_rsae_sha384,
@@ -128,7 +128,7 @@ def isCompatible (hasCurves : Bool) (scheme : Tls.SignatureScheme) : PeerKey →
   | .mlDsa own _ => scheme == own
 
 /-- Whether a signature under a scheme is right. `rule` is how a stack verifies Ed25519, and `takesAbsent` says that a
-DigestInfo of RSASSA-PKCS1-v1_5 without parameters is as good as one with NULL, which only TLS 1.2 asks for (RFC 5246, 4.7). -/
+DigestInfo of RSASSA-PKCS1-v1_5 without parameters is as good as one with NULL, which only TLS 1.2 asks for (RFC 5246, 4.7). [draft-ietf-tls-mldsa: 3.2/1] -/
 def verify (scheme : Tls.SignatureScheme) (key : PeerKey) (message signature : Bytes) (rule : Ed25519.Rule := .rfc)
     (takesAbsent : Bool := false) : Bool :=
   match algorithm? scheme, key with
@@ -154,7 +154,7 @@ inductive OwnKey where
 /-- A signature under a scheme with `random` bytes: the salt of RSASSA-PSS, the number k of ECDSA, or the 32 bytes of ML-DSA, whose
 context "MUST be the empty string" (draft-ietf-tls-mldsa, 3.2), and which signs without any too. Without any the number of ECDSA
 comes from the key and the message: "to avoid predictable or repeated nonces (which could reveal the long-term signing key), it
-is RECOMMENDED that implementations implement "deterministic ECDSA" as specified in [RFC6979]" (RFC 9325, 4.2). -/
+is RECOMMENDED that implementations implement "deterministic ECDSA" as specified in [RFC6979]" (RFC 9325, 4.2). [draft-ietf-tls-mldsa: 3.2/1] -/
 def sign (scheme : Tls.SignatureScheme) (key : OwnKey) (message random : Bytes) : Option Bytes :=
   match algorithm? scheme, key with
   | some (.pkcs1 digest), .rsa own => Rsa.pkcs1Sign own digest message

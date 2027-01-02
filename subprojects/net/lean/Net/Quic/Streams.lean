@@ -126,7 +126,7 @@ namespace Streams
 set in the transport parameters; see Section 18.2. Subsequent limits are advertised using MAX_STREAMS frames; see Section 19.11" (RFC 9000, 4.6), and "A receiver
 sets initial limits for all streams through transport parameters during the handshake (Section 7.4). Subsequently, a receiver sends MAX_STREAM_DATA frames (Section
 19.10) or MAX_DATA frames (Section 19.9) to the sender to advertise larger limits" (RFC 9000, 4.1). Before the server has said its parameters, a client has those
-that it remembers of it, or none, and then it can't send (`hear`). -/
+that it remembers of it, or none, and then it can't send (`hear`). [RFC 9000: 7.4/2; 21.8/7; RFC 9001: 4.6.1/6] -/
 def start (isServer : Bool) (ours : Parameters) (theirs : Parameters := {}) (choices : StreamChoices := {}) : Streams where
   isServer := isServer
   ours := ours
@@ -196,7 +196,7 @@ def update (own : Streams) (stream : Stream) : Streams :=
 
 /-- Create the streams of the peer up to this one: "A stream ID that is used out of order results in all streams of that type with lower-numbered stream
 IDs also being opened" (RFC 9000, 2.1), for "Before a stream is created, all streams of the same type with lower-numbered stream IDs MUST be created" (RFC 9000,
-3.2). -/
+3.2). [RFC 9000: 21.8/5] -/
 def openTheirs (own : Streams) (id : Nat) : Streams × List StreamEvent :=
   let kind := StreamKind.of id
   let ids := (List.range' (own.count id) (id / 4 + 1 - own.count id)).map kind.nth
@@ -239,7 +239,7 @@ implicitly create a stream and carry stream data" (RFC 9000, 19.8). `role` says 
   can be opened; see Table 1" (RFC 9000, 4.6). "An endpoint MUST terminate a connection with an error of type STREAM_LIMIT_ERROR if a peer opens more streams than
   was permitted" (RFC 9000, 19.11).
 
-It is `none` for a stream that is closed, of which nothing is kept. -/
+It is `none` for a stream that is closed, of which nothing is kept. [RFC 9000: 21.8/7] -/
 def find (own : Streams) (id : Nat) (role : Role) : Except Nat (Option Stream × Streams × List StreamEvent) :=
   let (isOurs, isOneWay) := (own.isOurs id, (StreamKind.of id).isOneWay)
   if isOneWay && (isOurs == (role == .sends)) then .error ErrorCode.STREAM_STATE_ERROR
@@ -296,7 +296,9 @@ def onStream (own : Streams) (id : Nat) (role : Role) (next : Streams → Stream
   FRAME_ENCODING_ERROR" (RFC 9000, 19.11), and in a STREAMS_BLOCKED, "This value cannot exceed 2^60, as it is not possible to encode stream IDs larger than 2^62-1.
   Receipt of a frame that encodes a larger stream ID MUST be treated as a connection error of type STREAM_LIMIT_ERROR or FRAME_ENCODING_ERROR" (RFC 9000, 19.14).
 * DATA_BLOCKED and STREAMS_BLOCKED ask for nothing: our limits grow without them. "A STREAMS_BLOCKED frame does not open the stream, but informs the peer
-  that a new stream was needed and the stream limit prevented the creation of the stream" (RFC 9000, 19.14). -/
+  that a new stream was needed and the stream limit prevented the creation of the stream" (RFC 9000, 19.14).
+
+[RFC 9000: 12.4/35, 36] -/
 def receive (own : Streams) : Frame → Option Outcome
   | .stream frame => some do
     own.onStream frame.stream_id.value .sends fun own stream => do
@@ -392,7 +394,7 @@ def prioritize (own : Streams) (id urgency : Nat) : Streams :=
 /-- Look whether limits have to grow: of each stream by what was read of it, of the connection by what was read of all, and the counts of streams by those
 that are closed. "A receiver can advertise a larger limit for a connection by sending a MAX_DATA frame, which indicates the maximum of the sum of the absolute
 byte offsets of all streams" (RFC 9000, 4.1). Nobody waits for the peer to ask, for it may not: "An endpoint MUST NOT wait to receive this signal before advertising additional credit"
-(RFC 9000, 4.6). -/
+(RFC 9000, 4.6). [RFC 9000: 5.3/14; 21.7/7, 8] -/
 def raise (own : Streams) (now rtt : Nat) : Streams :=
   { own with
     all := own.all.map fun stream => { stream with receiving := stream.receiving.map (·.grow now rtt) }

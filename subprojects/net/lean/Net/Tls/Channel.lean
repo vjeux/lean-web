@@ -26,7 +26,7 @@ deriving DecidableEq, Repr
 
 /-- What a stack chooses about its records. -/
 structure RecordChoices where
-  /-- Which versions of a record are taken (`readRecord`). -/
+  /-- Which versions of a record are taken (`readRecord`). [RFC 8996: 4/10; 5/11] -/
   takesVersion : (isProtected : Bool) → ProtocolVersion → Bool := fun _ _ => true
   /-- "a record containing an initial ClientHello SHOULD have version 0x0301" (RFC 9846, 5.1), and it may have 0x0303. -/
   firstVersion : ProtocolVersion := 0x0301

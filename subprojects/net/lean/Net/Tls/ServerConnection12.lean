@@ -91,7 +91,7 @@ def Server.limits (own : Server) : Nat × Nat :=
 /-- What the handshake asks for, one after the other. Each ChangeCipherSpec brings the limits of this handshake with it (`Channel.writeWith`), and a length of
 fragments counts from the ServerHello on, that one too (`Channel.atOnce`): a client that has asked for it may have no room for more. In another handshake of
 the connection the client's data can be on their way that it has sent before it knows of that, so what comes is held to it behind the client's ChangeCipherSpec.
-With the next keys the MAC goes as the ServerHello says it (RFC 7366, 3.1). -/
+With the next keys the MAC goes as the ServerHello says it (RFC 7366, 3.1). [RFC 7366: 3.1/8, 9, 11] -/
 def ServerConnection.perform (own : ServerConnection) (outputs : List Output.OfServer) : Outcome.OfServer :=
   (if own.records.coalesces then coalescedOfServer outputs else outputs).foldl (fun now output => andThen now fun own =>
     match output with
@@ -240,7 +240,7 @@ def ServerConnection.answersFirst (own : ServerConnection) : Bool :=
 /-- What the server has for this ClientHello: none of its suites in CBC mode, where the MAC would go first and may not: for a client that doesn't ask for
 `encrypt_then_mac` (`Choices.OfServer.takesMacFirst`), or not any more (`encryptsFirst`). They count as too weak then, so that a client without others
 hears `insufficient_security`, which goes out "when a negotiation has failed specifically because the server requires ciphers more secure than those
-supported by the client" (RFC 5246, 7.2.2). -/
+supported by the client" (RFC 5246, 7.2.2). [RFC 7366: 3.1/9] -/
 def ServerConnection.serviceFor (own : ServerConnection) : Tls13.Service :=
   let service := own.server.service
   let isBlock (number : Tls.CipherSuite) : Bool := (Suite.of number).any (·.isBlock)

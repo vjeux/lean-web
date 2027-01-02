@@ -10,10 +10,36 @@
   o Replace the <char-val> rule in Section 4 of [RFC5234] with the contents
 2.1/2 head
   Hence:
+2.1/3 Net.Abnf.text
+  command = "command string"
+2.1/5 head
+  NOTE:
 2.1/9 head
   The following prefixes are allowed:
+2.1/10 Net.Abnf.exactly, Net.Abnf.text
+  %s = case-sensitive %i = case-insensitive
+2.1/12 head
+  Hence:
+2.1/13 Net.Abnf.text
+  rulename = %i"aBc"
+2.1/14 head
+  and:
+2.1/15 Net.Abnf.text
+  rulename = "abc"
+2.1/17 head
+  In contrast:
+2.1/18 Net.Abnf.exactly
+  rulename = %s"aBc"
 2.1/20 reader
   In the past, the numerical specification of individual characters was
+2.1/21 head
+  For example:
+2.1/22 Net.Abnf.bytes, Net.Abnf.inOrder
+  rulename = %d97 %d98 %d99
+2.1/23 head
+  or
+2.1/24 Net.Abnf.bytes
+  rulename = %x61.62.63
 2.1/26 reader
   Using a literal text string with a prefix has a clear readability
 3/1 reader

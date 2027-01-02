@@ -37,16 +37,18 @@ def bytes (own : Header) : Bytes :=
   ByteArray.empty.push own.first ++ own.middle ++ own.number
 
 /-- Which bits of the first byte are masked: "This protection applies to the least significant bits of the first byte, plus the Packet Number field. The four least significant bits of the first byte are protected for packets with long headers; the five least
-significant bits of the first byte are protected for packets with short headers. For both header forms, this covers the reserved bits and the Packet Number Length field; the Key Phase bit is also protected for packets with a short header" (RFC 9001, 5.4). -/
+significant bits of the first byte are protected for packets with short headers. For both header forms, this covers the reserved bits and the Packet Number Length field; the Key Phase bit is also protected for packets with a short header" (RFC 9001, 5.4).
+[RFC 9000: 17.2/40, 46; 17.2.2/6; 17.2.3/2; 17.2.4/2; 17.3.1/12, 18, 21; RFC 9001: 5.4.1/10] -/
 def bits (first : UInt8) : UInt8 :=
   if first &&& 0x80 = 0x80 then 0x0f else 0x1f
 
 /-- With a mask of 5 bytes put on it, or taken off (RFC 9001, 5.4.1): "The output of this algorithm is a 5-byte mask that is applied to the protected header fields using exclusive OR. The least significant bits of the first byte of the packet are masked by the least
-significant bits of the first mask byte, and the packet number is masked with the remaining bytes. Any unused bytes of mask that might result from a shorter packet number encoding are unused." -/
+significant bits of the first mask byte, and the packet number is masked with the remaining bytes. Any unused bytes of mask that might result from a shorter packet number encoding are unused."
+[RFC 9000: 17.2/49; 17.3.1/25; RFC 9001: 5.4/1; 5.4.1/10, 11; 9.4/4] -/
 def masked (own : Header) (mask : Bytes) : Header :=
   { own with first := own.first ^^^ (mask[0]! &&& bits own.first), number := xor own.number (mask.extract 1 5) }
 
-/-- How many bytes the number has, by the first byte without its mask: `pn_length = (packet[0] & 0x03) + 1` (RFC 9001, 5.4.1). -/
+/-- How many bytes the number has, by the first byte without its mask: `pn_length = (packet[0] & 0x03) + 1` (RFC 9001, 5.4.1). [RFC 9000: 17.2/45, 50; 17.3.1/20, 26; RFC 9001: 5.4.1/10] -/
 def numberSize (first : UInt8) : Nat :=
   (first &&& 3).toNat + 1
 
@@ -110,7 +112,8 @@ end Header
 
 /-! ## Algorithms -/
 
-/-- What belongs to a cipher suite in QUIC: "The Authenticated Encryption with Associated Data (AEAD) function (see [AEAD]) used for QUIC packet protection is the AEAD that is negotiated for use with the TLS connection" (RFC 9001, 5.3). -/
+/-- What belongs to a cipher suite in QUIC: "The Authenticated Encryption with Associated Data (AEAD) function (see [AEAD]) used for QUIC packet protection is the AEAD that is negotiated for use with the TLS connection" (RFC 9001, 5.3).
+[RFC 9001: 5.3/19; 6.6/6 to 8] -/
 structure PacketSuite extends Tls13.Suite where
   /-- How the labels begin with which its keys are derived (`Version.label`). -/
   label : String := "quic"
@@ -123,7 +126,7 @@ structure PacketSuite extends Tls13.Suite where
   mostForgeries : Nat
 
 /-- "AEAD_AES_128_GCM and AEAD_AES_128_CCM use 128-bit AES in Electronic Codebook (ECB) mode. AEAD_AES_256_GCM uses 256-bit AES in ECB mode" (RFC 9001, 5.4.3). "This algorithm samples 16 bytes from the packet ciphertext. This value is used as the input to AES-ECB" (RFC 9001, 5.4.3):
-`mask = AES-ECB(hp_key, sample)`. -/
+`mask = AES-ECB(hp_key, sample)`. [RFC 9001: 5.4.3/8] -/
 def aesMask (key sample : Bytes) : Option Bytes := do
   guard (sample.size = 16)
   let cipher ← Aes.withKey key
@@ -139,7 +142,8 @@ def chaCha20Mask (key sample : Bytes) : Option Bytes := do
 /-- The suites that QUIC has here: "QUIC can use any of the cipher suites defined in [TLS13] with the exception of TLS_AES_128_CCM_8_SHA256. A cipher suite MUST NOT be negotiated unless a header protection scheme is defined for the cipher suite" (RFC 9001, 5.3). "These cipher suites have a 16-byte
 authentication tag and produce an output 16 bytes larger than their input" (RFC 9001, 5.3).
 
-For both limits of CCM the text has 2^21.5, which is 2,965,820.8: "For AEAD_AES_128_CCM, the confidentiality limit is 2^21.5 encrypted packets; see Appendix B.2" and "For AEAD_AES_128_CCM, the integrity limit is 2^21.5 invalid packets; see Appendix B.2" (RFC 9001, 6.6). -/
+For both limits of CCM the text has 2^21.5, which is 2,965,820.8: "For AEAD_AES_128_CCM, the confidentiality limit is 2^21.5 encrypted packets; see Appendix B.2" and "For AEAD_AES_128_CCM, the integrity limit is 2^21.5 invalid packets; see Appendix B.2" (RFC 9001, 6.6).
+[RFC 9001: 5.4.1/3; 5.4.2/7] -/
 def PacketSuite.of (suite : Tls.CipherSuite) (version : Version := .one) : Option PacketSuite := do
   let own ← Tls13.Suite.of suite .quic
   let label := version.label
@@ -165,13 +169,13 @@ Context" (RFC 9001, 5.1). "The current encryption level secret and the label "qu
 provides key separation between QUIC and TLS; see Section 9.6" (RFC 9001, 5.1).
 
 "Both "quic key" and "quic hp" are used to produce keys, so the Length provided to HKDF-Expand-Label along with these labels is determined by the size of keys in the AEAD or header protection algorithm. The Length provided with "quic iv" is the minimum length of the AEAD nonce or 8 bytes if that is
-larger; see [AEAD]" (RFC 9001, 5.1). -/
+larger; see [AEAD]" (RFC 9001, 5.1). [RFC 9000: 7/11; 12.1/10; RFC 9001: 5.1/3; 5.3/12; 5.4/1, 2; 9.6/4; A.5/3] -/
 def PacketKeys.of (suite : PacketSuite) (secret : Bytes) : Option PacketKeys := do
   let derive (label : String) (length : Nat) := Tls13.expandLabel suite.hash secret (suite.label ++ label) .empty length
   return { suite, secret, key := ← derive " key" suite.keySize, iv := ← derive " iv" suite.ivSize, headerKey := ← derive " hp" suite.keySize }
 
 /-- The next generation (RFC 9001, 6.1): "The endpoint creates a new write secret from the existing write secret as performed in Section 7.2 of [TLS13]. This uses the KDF function provided by TLS with a label of "quic ku". The corresponding key and IV are created from that secret as defined in Section 5.1. The
-header protection key is not updated" (RFC 9001, 6.1): `secret_<n+1> = HKDF-Expand-Label(secret_<n>, "quic ku", "", Hash.length)`. -/
+header protection key is not updated" (RFC 9001, 6.1): `secret_<n+1> = HKDF-Expand-Label(secret_<n>, "quic ku", "", Hash.length)`. [RFC 9001: A.5/3] -/
 def PacketKeys.next (own : PacketKeys) : Option PacketKeys := do
   let secret ← Tls13.expandLabel own.suite.hash own.secret (own.suite.label ++ " ku") .empty own.suite.hash.outputSize
   return { (← PacketKeys.of own.suite secret) with headerKey := own.headerKey }
@@ -182,7 +186,8 @@ def PacketKeys.next (own : PacketKeys) : Option PacketKeys := do
 with a salt of 0x38762cf7f55934b34d179ae6a4c80cadccbb7f0a and the input keying material (IKM) of the Destination Connection ID field. This produces an intermediate pseudorandom key (PRK) that is used to derive two separate secrets for sending and receiving" (RFC 9001, 5.2).
 
 `initial_secret = HKDF-Extract(initial_salt, client_dst_connection_id)`, `client_initial_secret = HKDF-Expand-Label(initial_secret, "client in", "", Hash.length)` and `server_initial_secret = HKDF-Expand-Label(initial_secret, "server in", "", Hash.length)`. "The hash function for HKDF when deriving initial secrets and
-keys is SHA-256 [SHA]" (RFC 9001, 5.2), and "The HKDF-Expand-Label function defined in TLS 1.3 MUST be used for Initial packets even where the TLS versions offered do not include TLS 1.3" (RFC 9001, 5.2). -/
+keys is SHA-256 [SHA]" (RFC 9001, 5.2), and "The HKDF-Expand-Label function defined in TLS 1.3 MUST be used for Initial packets even where the TLS versions offered do not include TLS 1.3" (RFC 9001, 5.2).
+[RFC 9001: 5.1/4, 15; 5.2/4, 5, 8 to 10; 9.6/8] -/
 def initialSecrets (connectionId : Bytes) (version : Version := .one) : Option (Bytes × Bytes) := do
   let hash := Tls13.Carrier.quic.kdf .sha256
   let secret := Hkdf.extract hash.toHash version.initialSalt connectionId
@@ -190,7 +195,7 @@ def initialSecrets (connectionId : Bytes) (version : Version := .one) : Option (
 
 /-- The keys of Initial packets, of the client and of the server: "* Initial packets use AEAD_AES_128_GCM with keys derived from the Destination Connection ID field of the first Initial packet sent by the client; see Section 5.2" (RFC 9001, 5). "Prior to TLS selecting a cipher suite, AES header protection is used (Section 5.4.3),
 matching the AEAD_AES_128_GCM packet protection" (RFC 9001, 5.4.1). "The secrets used for constructing subsequent Initial packets change when a server sends a Retry packet to use the connection ID value selected by the server. The secrets do not change when a client changes the Destination Connection ID it uses in response to an
-Initial packet from the server" (RFC 9001, 5.2): whoever makes them has the ID for that. -/
+Initial packet from the server" (RFC 9001, 5.2): whoever makes them has the ID for that. [RFC 9000: 12.1/5; 17.2.2/12; RFC 9001: 5/8] -/
 def initialKeys (connectionId : Bytes) (version : Version := .one) : Option (PacketKeys × PacketKeys) := do
   let suite ← PacketSuite.of .TLS_AES_128_GCM_SHA256 version
   let (client, server) ← initialSecrets connectionId version
@@ -199,18 +204,19 @@ def initialKeys (connectionId : Bytes) (version : Version := .one) : Option (Pac
 /-! ## One packet -/
 
 /-- The nonce of a packet: "The nonce, N, is formed by combining the packet protection IV with the packet number. The 62 bits of the reconstructed QUIC packet number in network byte order are left-padded with zeros to the size of the IV. The exclusive OR of the padded packet number and the IV forms the AEAD nonce" (RFC 9001,
-5.3). -/
+5.3). [RFC 9000: 12.3/1] -/
 def PacketKeys.nonce (own : PacketKeys) (number : Nat) : Bytes :=
   xor own.iv (ofNatBE own.iv.size number)
 
 /-- The sample of a packet whose number begins at `offset`: "The sample of ciphertext is taken starting from an offset of 4 bytes after the start of the Packet Number field. That is, in sampling packet ciphertext for header protection, the Packet Number field is assumed to be 4 bytes long (its maximum possible encoded length)" (RFC
 9001, 5.4.2): `sample_offset = pn_offset + 4` and `sample = packet[sample_offset..sample_offset+sample_length]`. "The same number of bytes are always sampled, but an allowance needs to be made for the removal of protection by a receiving endpoint, which will not know the length of the Packet Number field" (RFC 9001, 5.4.2). `none` when it is
-not there: "An endpoint MUST discard packets that are not long enough to contain a complete sample" (RFC 9001, 5.4.2). -/
+not there: "An endpoint MUST discard packets that are not long enough to contain a complete sample" (RFC 9001, 5.4.2). [RFC 9001: 5.4.2/10, 11] -/
 def sampleAt (packet : Bytes) (offset : Nat) : Option Bytes :=
   if offset + 20 ≤ packet.size then some (packet.extract (offset + 4) (offset + 20)) else none
 
 /-- Protect a packet with its whole number: "When constructing packets, the AEAD function is applied prior to applying header protection; see Section 5.4. The unprotected packet header is part of the associated data (A)" (RFC 9001, 5.3). "The input plaintext, P, for the AEAD is the payload of the QUIC packet, as described in
-[QUIC-TRANSPORT]. The output ciphertext, C, of the AEAD is transmitted in place of P" (RFC 9001, 5.3). "Header protection is applied after packet protection is applied (see Section 5.3). The ciphertext of the packet is sampled and used as input to an encryption algorithm" (RFC 9001, 5.4.1). -/
+[QUIC-TRANSPORT]. The output ciphertext, C, of the AEAD is transmitted in place of P" (RFC 9001, 5.3). "Header protection is applied after packet protection is applied (see Section 5.3). The ciphertext of the packet is sampled and used as input to an encryption algorithm" (RFC 9001, 5.4.1).
+[RFC 9001: 5/8; 5.4/2; 5.4.1/9; 5.4.2/1; 9.4/3] -/
 def PacketKeys.seal (own : PacketKeys) (header : Header) (number : Nat) (payload : Bytes) : Option Bytes := do
   guard (header.number.size = Header.numberSize header.first)
   let algorithm ← own.suite.aead own.key
@@ -220,7 +226,7 @@ def PacketKeys.seal (own : PacketKeys) (header : Header) (number : Nat) (payload
   guard (5 ≤ mask.size)
   return (header.masked mask).bytes ++ sealed
 
-/-- Take the mask off a packet whose number begins at `offset`: "When processing packets, an endpoint first removes the header protection" (RFC 9001, 5.3). -/
+/-- Take the mask off a packet whose number begins at `offset`: "When processing packets, an endpoint first removes the header protection" (RFC 9001, 5.3). [RFC 9001: 5.4.1/9] -/
 def PacketKeys.unmask (own : PacketKeys) (packet : Bytes) (offset : Nat) : Option Header := do
   let sample ← sampleAt packet offset
   let mask ← own.suite.mask own.headerKey sample
@@ -288,7 +294,9 @@ theorem unseal_seal {own : PacketKeys} {header : Header} {number : Nat} {payload
 
 * "* The plaintext, P, is empty" (RFC 9001, 5.8);
 * "* The associated data, A, is the contents of the Retry Pseudo-Packet, as illustrated in Figure 8:" (RFC 9001, 5.8), which has the ID with its length in front: "The Retry Pseudo-Packet is not sent over the wire. It is computed by taking the transmitted Retry packet, removing the Retry Integrity Tag, and prepending the two following
-  fields:" (RFC 9001, 5.8). It stands there as it went over the network, so with the type of the version. -/
+  fields:" (RFC 9001, 5.8). It stands there as it went over the network, so with the type of the version.
+
+[RFC 9000: 12.1/4; RFC 9001: 5.4/8; 5.8/7] -/
 def retryTag (originalId : Bytes) (packet : RetryPacket) (version : Version := .one) : Option Bytes := do
   let pseudo ← (Protected.RetryPseudoPacket.codec.write {
     original_destination_connection_id := originalId, fixed_bit := packet.fixed_bit, unused := packet.unused, version := packet.version
@@ -296,7 +304,7 @@ def retryTag (originalId : Bytes) (packet : RetryPacket) (version : Version := .
   (← Tls13.aesGcm version.retryKey).encrypt version.retryNonce .empty (Version.changeAt pseudo (1 + originalId.size) version.coded)
 
 /-- Whether a Retry packet answers an Initial packet with this ID: "Retry packets (see Section 17.2.5 of [QUIC-TRANSPORT]) carry a Retry Integrity Tag that provides two properties: it allows the discarding of packets that have accidentally been corrupted by the network, and only an entity that observes an Initial packet can send a valid Retry
-packet" (RFC 9001, 5.8). -/
+packet" (RFC 9001, 5.8). [RFC 9000: 12.1/4] -/
 def isRetryOf (originalId : Bytes) (packet : RetryPacket) (version : Version := .one) : Bool :=
   retryTag originalId packet version == some packet.retry_integrity_tag
 

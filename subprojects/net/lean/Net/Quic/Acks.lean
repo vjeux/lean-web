@@ -14,7 +14,7 @@ namespace Net.Quic
 
 /-- The ranges of an ACK frame behind its first one, which went down to `smallest`: the numbers of each, or nothing when one would be below 0. "The value of the Gap field establishes the largest packet number value for the subsequent ACK Range using the following formula:
 `largest = previous_smallest - gap - 2`", and "Thus, given a largest packet number for the range, the smallest value is determined by the following formula: `smallest = largest - ack_range`" (see RFC 9000, 19.3.1). "Each Gap indicates a range of packets that are not being
-acknowledged. The number of packets in the gap is one higher than the encoded value of the Gap field" (RFC 9000, 19.3.1). -/
+acknowledged. The number of packets in the gap is one higher than the encoded value of the Gap field" (RFC 9000, 19.3.1). [RFC 9000: 19.3.1/8, 9, 12 to 14, 16, 22] -/
 def AckFrame.behind (smallest : Nat) : List AckRange → Option (List (Nat × Nat))
   | [] => some []
   | range :: rest =>
@@ -26,7 +26,7 @@ def AckFrame.behind (smallest : Nat) : List AckRange → Option (List (Nat × Na
 
 /-- The numbers that an ACK frame acknowledges, each range by its smallest and its largest one, the largest range first: "the smallest packet acknowledged in the range is determined by subtracting the First ACK Range value from the Largest Acknowledged field" (see RFC 9000, 19.3).
 "An ACK Range acknowledges all packets between the smallest packet number and the largest, inclusive" (RFC 9000, 19.3.1). "The largest value for an ACK Range is determined by cumulatively subtracting the size of all preceding ACK Range Lengths and Gaps" (RFC 9000, 19.3.1).
-`none` for a wrong one: "If any computed packet number is negative, an endpoint MUST generate a connection error of type FRAME_ENCODING_ERROR" (RFC 9000, 19.3.1). -/
+`none` for a wrong one: "If any computed packet number is negative, an endpoint MUST generate a connection error of type FRAME_ENCODING_ERROR" (RFC 9000, 19.3.1). [RFC 9000: 19.3/3] -/
 def AckFrame.ranges? (frame : AckFrame) : Option (List (Nat × Nat)) :=
   let (largest, first) := (frame.largest_acknowledged.value, frame.first_ack_range.value)
   if first ≤ largest then (AckFrame.behind (largest - first) frame.ack_range).map ((largest - first, largest) :: ·) else none
@@ -35,7 +35,7 @@ def AckFrame.ranges? (frame : AckFrame) : Option (List (Nat × Nat)) :=
 def AckFrame.has (ranges : List (Nat × Nat)) (number : Nat) : Bool :=
   ranges.any fun (smallest, largest) => smallest ≤ number && number ≤ largest
 
-/-- The marks that it reports: "ECN counts are only present when the ACK frame type is 0x03" (RFC 9000, 19.3.2). -/
+/-- The marks that it reports: "ECN counts are only present when the ACK frame type is 0x03" (RFC 9000, 19.3.2). [RFC 9000: 19.3/5] -/
 def AckFrame.counts (frame : AckFrame) : Option EcnCount :=
   frame.ecn_counts.map fun own => { ect0 := own.ect0_count.value, ect1 := own.ect1_count.value, ce := own.ecn_ce_count.value }
 
@@ -43,13 +43,13 @@ def AckFrame.counts (frame : AckFrame) : Option EcnCount :=
 def AckFrame.delay (frame : AckFrame) (exponent : Nat) : Nat :=
   frame.ack_delay.value * 2 ^ exponent
 
-/-- Ranges behind one that went down to `smallest`, as a frame has them. -/
+/-- Ranges behind one that went down to `smallest`, as a frame has them. [RFC 9000: 19.3.1/8, 9, 16, 22] -/
 def AckFrame.gaps (smallest : Nat) : List (Nat × Nat) → List AckRange
   | [] => []
   | (low, high) :: rest => { gap := .of (smallest - high - 2), ack_range_length := .of (high - low) } :: AckFrame.gaps low rest
 
 /-- The frame that acknowledges these numbers, `none` for no number. "Gap and ACK Range Length values use a relative integer encoding for efficiency. Though each encoded value is positive, the values are subtracted, so that each ACK Range describes progressively lower-numbered
-packets" (RFC 9000, 19.3.1). -/
+packets" (RFC 9000, 19.3.1). [RFC 9000: 12.3/4; 13.2.3/1] -/
 def AckFrame.of (own : Ranges) (delay : Nat) (counts : Option EcnCount) : Option AckFrame :=
   match own.parts.reverse with
   | [] => none
@@ -194,7 +194,8 @@ and "Similarly, packets marked with the ECN Congestion Experienced (CE) codepoin
 A packet that doesn't have to be acknowledged changes no time: "An endpoint MUST NOT send a non-ack-eliciting packet in response to a non-ack-eliciting packet, even if there are packet gaps that precede the received packet" (RFC 9000, 13.2.1). "Packets that are not ack-eliciting are only
 acknowledged when an ACK frame is sent for other reasons" (RFC 9000, 13.2).
 
-`cameAt` is when its datagram came, which is before `now` for a packet that has waited for its keys. The delay that the peer hears counts from then: "However, endpoints SHOULD include buffering delays caused by unavailability of decryption keys, since these delays can be large and are likely to be non-repeating" (RFC 9000, 13.2.5). -/
+`cameAt` is when its datagram came, which is before `now` for a packet that has waited for its keys. The delay that the peer hears counts from then: "However, endpoints SHOULD include buffering delays caused by unavailability of decryption keys, since these delays can be large and are likely to be non-repeating" (RFC 9000, 13.2.5).
+[RFC 9000: 1.2/12; 9.4/8; 13.2/1, 2; 13.2.1/1; 13.2.3/10; RFC 9221: 5.2/2] -/
 def take (own : Arrived) (choices : AckChoices) (number : Nat) (isEliciting : Bool) (codepoint : Codepoint) (delay now : Nat) (cameAt : Nat := now) : Arrived :=
   let isLate := own.largestEliciting.any (number < ·)
   let isBehindGap := own.largestEliciting.any fun largest => largest + 1 < number && own.seen.reach (largest + 1) < number
@@ -217,7 +218,9 @@ def take (own : Arrived) (choices : AckChoices) (number : Nat) (isEliciting : Bo
 * "A receiver SHOULD include an ACK Range containing the largest received packet number in every ACK frame. The Largest Acknowledged field is used in ECN validation at a sender, and including a lower value than what was included in a previous ACK frame could cause ECN to be unnecessarily
   disabled; see Section 13.4.2" (RFC 9000, 13.2.3). "ACK frames SHOULD always acknowledge the most recently received packets, and the more out of order the packets are, the more important it is to send an updated ACK frame quickly, to prevent the peer from declaring a packet as lost and
   spuriously retransmitting the frames it contains" (RFC 9000, 13.2.3).
-* A frame has as much room as it may have: "An ACK frame is expected to fit within a single QUIC packet. If it does not, then older ranges (those with the smallest packet numbers) are omitted" (RFC 9000, 13.2.3). `ranges` says how many go into it. -/
+* A frame has as much room as it may have: "An ACK frame is expected to fit within a single QUIC packet. If it does not, then older ranges (those with the smallest packet numbers) are omitted" (RFC 9000, 13.2.3). `ranges` says how many go into it.
+
+[RFC 9000: 13.3/10; 13.4.1/6; 19.3/1] -/
 def frame? (own : Arrived) (exponent : Nat) (hasCounts : Bool) (ranges now : Nat) : Option AckFrame := do
   let (largest, at') ← own.largest
   AckFrame.of ((own.pending.add largest (largest + 1)).latest (max ranges 1)) ((now - at') / 2 ^ exponent) (if hasCounts && own.counts ≠ {} then some own.counts else none)

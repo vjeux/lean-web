@@ -79,7 +79,7 @@ attain in response to loss, an increase in the peer-reported ECN-CE count, or pe
 def leastWindow (own : Congestion) : Nat :=
   own.choices.leastDatagrams * own.max_datagram_size
 
-/-- The controller of a new path: "QUIC begins every connection in slow start with the congestion window set to an initial value" (RFC 9002, 7.2). -/
+/-- The controller of a new path: "QUIC begins every connection in slow start with the congestion window set to an initial value" (RFC 9002, 7.2). [RFC 9002: B.3/2] -/
 def start (choices : CongestionChoices := {}) (size : Nat := 1200) (now : Nat := 0) : Congestion :=
   let window := initialWindow choices size
   { choices, max_datagram_size := size, congestion_window := window, bucket := window, filledAt := now }
@@ -140,7 +140,7 @@ such as Proportional Rate Reduction [PRR], to reduce the congestion window more 
 (RFC 9002, 7.3.2).
 
 "The sender MUST exit slow start and enter a recovery period when a packet is lost or when the ECN-CE count reported by its peer increases" (RFC 9002, 7.3.1), and "The sender exits congestion
-avoidance and enters a recovery period when a packet is lost or when the ECN-CE count reported by its peer increases" (RFC 9002, 7.3.3). -/
+avoidance and enters a recovery period when a packet is lost or when the ECN-CE count reported by its peer increases" (RFC 9002, 7.3.3). [RFC 9002: B.6/3, 4] -/
 def congested (own : Congestion) (sentAt now : Nat) : Congestion :=
   if own.isRecovering sentAt then own
   else
@@ -150,7 +150,7 @@ def congested (own : Congestion) (sentAt now : Nat) : Congestion :=
 
 /-- All packets of a long time were lost: "When persistent congestion is declared, the sender's congestion window MUST be reduced to the minimum congestion window (kMinimumWindow), similar to a
 TCP sender's response on an RTO [RFC5681]" (RFC 9002, 7.6.2). "A sender reenters slow start any time the congestion window is less than the slow start threshold, which only occurs after persistent
-congestion is declared" (RFC 9002, 7.3.1). -/
+congestion is declared" (RFC 9002, 7.3.1). [RFC 9002: B.8/3] -/
 def collapse (own : Congestion) : Congestion :=
   { own with congestion_window := own.leastWindow, congestion_recovery_start_time := none }
 
@@ -165,14 +165,14 @@ def room (own : Congestion) : Nat :=
 def canSend (own : Congestion) (bytes : Nat) (isProbe : Bool := false) : Bool :=
   isProbe || own.hasExtra || bytes ≤ own.room
 
-/-- How many microseconds it takes until so many bytes may go out: `interval = ( smoothed_rtt * packet_size / congestion_window ) / N` (RFC 9002, 7.7). -/
+/-- How many microseconds it takes until so many bytes may go out: `interval = ( smoothed_rtt * packet_size / congestion_window ) / N` (RFC 9002, 7.7). [RFC 9002: 7.7/16] -/
 def interval (own : Congestion) (smoothed_rtt bytes : Nat) : Nat :=
   match own.choices.pace with
   | some (numerator, denominator) => smoothed_rtt * bytes * denominator / (max own.congestion_window 1 * max numerator 1)
   | none => 0
 
 /-- Let the bucket fill up to now, at `rate = N * congestion_window / smoothed_rtt` and up to one initial window: "Senders MUST either use pacing or limit such bursts. Senders SHOULD limit bursts to the
-initial congestion window; see Section 7.2" (RFC 9002, 7.7). -/
+initial congestion window; see Section 7.2" (RFC 9002, 7.7). [RFC 9002: 7.7/14] -/
 def fill (own : Congestion) (smoothed_rtt now : Nat) : Congestion :=
   let most := own.choices.mostBurst.getD (initialWindow own.choices own.max_datagram_size)
   match own.choices.pace with

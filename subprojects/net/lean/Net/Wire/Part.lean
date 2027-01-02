@@ -481,7 +481,7 @@ def Codec.padded {α : Type} (c : Codec α) (to : Nat) (canMiss : Bool) : Part (
       exact isLast isOpen
 
 /-- A value behind a number of `n` bytes that says how many bytes the value has, and `before` more: this number and what stands
-before it are counted too. Chunks and parameters of SCTP have such a length (RFC 9260, 3.2 and 3.2.1). -/
+before it are counted too. Chunks and parameters of SCTP have such a length (see RFC 9260, 3.2; see RFC 9260, 3.2.1). -/
 def Whole.counting {α : Type} (w : Whole α) (name : String) (n before : Nat) : Codec α where
   write a := do
     let own ← w.write a

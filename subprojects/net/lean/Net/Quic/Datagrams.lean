@@ -51,7 +51,9 @@ namespace Outer
 * A long header: "The next four bytes include a 32-bit Version field" (RFC 8999, 5.1), and "All other values are potentially valid" (see RFC 8999, 5.4) says that only 0 is none. "This field indicates the version of QUIC that is in use and determines how the rest of the protocol fields are interpreted" (RFC 9000, 17.2). "In QUIC version 1, this value MUST NOT exceed 20
   bytes. Endpoints that receive a version 1 long header with a value larger than 20 MUST drop the packet" (RFC 9000, 17.2), which `LongHeaderPacket.codec` has for both connection IDs.
 * "Initial (Section 17.2.2), 0-RTT (Section 17.2.3), and Handshake (Section 17.2.4) packets contain a Length field that determines the end of the packet. The length includes both the Packet Number and Payload fields, both of which are confidentiality protected and initially of unknown length" (RFC 9000, 12.2). So the place of the number is that many bytes before the end.
-* "Retry packets (Section 17.2.5), Version Negotiation packets (Section 17.2.1), and packets with a short header (Section 17.3) do not contain a Length field and so cannot be followed by other packets in the same UDP datagram" (RFC 9000, 12.2). -/
+* "Retry packets (Section 17.2.5), Version Negotiation packets (Section 17.2.1), and packets with a short header (Section 17.3) do not contain a Length field and so cannot be followed by other packets in the same UDP datagram" (RFC 9000, 12.2).
+
+[RFC 8999: 5.2/4 to 6; 5.4/3; RFC 9000: 12.2/18; 17.2.1/23; RFC 9001: 5.4.2/13, 15] -/
 def next (datagram : Bytes) (idSize : Nat) : Option (Outer × Bytes) := do
   let first ← datagram[0]?
   let fixedBit := first &&& 0x40 ≠ 0
@@ -82,7 +84,7 @@ def destination : Outer → Bytes
   | .unknown packet => packet.destination_connection_id
 
 /-- All packets of a datagram: "Receivers MUST be able to process coalesced packets" (RFC 9000, 12.2), and "Every QUIC packet that is coalesced into a single UDP datagram is separate and complete" (RFC 9000, 12.2). What can't be read ends it. "Receivers SHOULD ignore any subsequent packets with a different Destination Connection ID than the first packet in the datagram"
-(RFC 9000, 12.2), for "Receivers MAY route based on the information in the first packet contained in a UDP datagram" (RFC 9000, 12.2). -/
+(RFC 9000, 12.2), for "Receivers MAY route based on the information in the first packet contained in a UDP datagram" (RFC 9000, 12.2). [RFC 8999: 5/1; RFC 9001: 5.4.2/17] -/
 def split (datagram : Bytes) (idSize : Nat) : List Outer :=
   let all := go datagram.size datagram
   all.filter fun packet => (all.head?.map (·.destination)) = some packet.destination
@@ -115,7 +117,7 @@ namespace Outside
 /-- How a packet is written that has this number and these bytes behind it, before it is protected, its header with the number of `size` bytes and the rest. The type is that of its version, "Reserved Bits" are 0: "The value included prior to protection MUST be set to 0" (see RFC 9000, 17.2), and the length takes 2 bytes, or 4 where these are too few.
 
 "An Initial packet uses long headers with a type value of 0x00" (RFC 9000, 17.2.2), "A 0-RTT packet uses long headers with a type value of 0x01, followed by the Length and Packet Number fields; see Section 17.2" (RFC 9000, 17.2.3), "A Handshake packet uses long headers with a type value of 0x02, followed by the Length and Packet Number fields; see Section 17.2" (RFC 9000, 17.2.4),
-and "A 1-RTT packet uses a short packet header" (RFC 9000, 17.3.1). -/
+and "A 1-RTT packet uses a short packet header" (RFC 9000, 17.3.1). [RFC 9000: 17.4/4; A.2/8] -/
 def header (own : Outside) (number size behind : Nat) : Option Header := do
   let bytes := Crypto.ofNatBE size (number % 2 ^ (8 * size))
   let payload := Crypto.zeros behind

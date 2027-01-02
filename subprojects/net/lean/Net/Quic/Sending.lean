@@ -129,7 +129,7 @@ def abort (own : Sending) (code : Nat) : Sending :=
 /-- The peer wants no more: "An endpoint that receives a STOP_SENDING frame MUST send a RESET_STREAM frame if the stream is in the "Ready" or
 "Send" state. If the stream is in the "Data Sent" state, the endpoint MAY defer sending the RESET_STREAM frame until the packets containing
 outstanding data are acknowledged or declared lost", which `defers` says. "An endpoint SHOULD copy the error code from the STOP_SENDING frame
-to the RESET_STREAM frame it sends" (RFC 9000, 3.5). -/
+to the RESET_STREAM frame it sends" (RFC 9000, 3.5). [RFC 9000: 11.2/6] -/
 def stop (own : Sending) (code : Nat) (defers : Bool) : Sending :=
   if own.state = .dataSent && own.reset.isNone && defers then { own with asked := own.asked.or (some code) } else own.abort code
 

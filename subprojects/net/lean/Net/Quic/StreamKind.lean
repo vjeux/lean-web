@@ -6,7 +6,7 @@ The ID of a stream says who opened it and in which directions it carries data (R
 
 namespace Net.Quic
 
-/-- "Streams can be unidirectional or bidirectional" (RFC 9000, 2.1): who opened one, and which of the two it is. -/
+/-- "Streams can be unidirectional or bidirectional" (RFC 9000, 2.1): who opened one, and which of the two it is. [RFC 9000: 1.2/20] -/
 structure StreamKind where
   /-- The server has opened it. -/
   isServers : Bool := false

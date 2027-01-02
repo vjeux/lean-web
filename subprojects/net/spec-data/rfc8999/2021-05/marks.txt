@@ -42,12 +42,18 @@
   x (A): Indicates that x is A bits long
 4/8 reader
   x (A..B): Indicates that x can be any length from A to B; A can be
+4/9 Net.Codec.constant, Net.Bits.constant
+  x (L) = C: Indicates that x has a fixed value of C; the length of x is
 4/10 reader
   x (L) ...: Indicates that x is repeated zero or more times and that each
 4/11 reader
   This document uses network byte order (that is, big endian) values.
 4/13 head
   Figure 1 shows an example structure:
+4/14 reader
+  Example Structure { One-bit Field (1), 7-bit Field with Fixed Value (7) =
+4/15 reader
+  Figure 1: Example Format
 5/1 Net.Quic.Outer.split
   QUIC endpoints exchange UDP datagrams that contain one or more QUIC
 5/2 reader

@@ -137,7 +137,9 @@ def fallback : Tls.CipherSuite := ⟨0x5600⟩
   "supported_versions" extension is absent and the server only supports versions greater than ClientHello.legacy_version, the server
   MUST abort the handshake with a "protocol_version" alert" (RFC 9846, E.2).
 * One that has come back with less than both have is told so: `inappropriate_fallback` is "[s]ent by a server in response to an
-  invalid connection retry attempt from a client" (RFC 9846, 6.2). -/
+  invalid connection retry attempt from a client" (RFC 9846, 6.2).
+
+[RFC 8996: 4/6, 10; 5/4, 11] -/
 def Service.version (own : Service) (hello : Tls12.ClientHello) : Except Failure ProtocolVersion := do
   let (new, old) := (own.carrier.version13, own.carrier.version12)
   let said := 256 * hello.client_version.major + hello.client_version.minor

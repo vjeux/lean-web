@@ -25,7 +25,7 @@ deriving DecidableEq, Repr
 
 /-- The space of its number: "Initial space: All Initial packets (Section 17.2.2) are in this space", "Handshake space: All Handshake packets (Section 17.2.4) are in this space", and "Application data
 space: All 0-RTT (Section 17.2.3) and 1-RTT (Section 17.3.1) packets are in this space" (RFC 9000, 12.3). "0-RTT and 1-RTT data exist in the same packet number space to make loss recovery algorithms easier to
-implement between the two packet types" (RFC 9000, 12.3). -/
+implement between the two packet types" (RFC 9000, 12.3). [RFC 9000: 12.3/12; 17.2.3/8; RFC 9001: 4.1.3/14; 4.9.3/1] -/
 def PacketKind.space : PacketKind → NumberSpace
   | .initial => .initial
   | .handshake => .handshake
@@ -41,7 +41,9 @@ namespace Frame
   data packet number space" (RFC 9000, 12.5).
 * "* All other frame types MUST only be sent in the application data packet number space" (RFC 9000, 12.5), a DATAGRAM frame too (see RFC 9221, 4).
 * "Note that it is not possible to send the following frames in 0-RTT packets for various reasons: ACK, CRYPTO, HANDSHAKE_DONE, NEW_TOKEN, PATH_RESPONSE, and RETIRE_CONNECTION_ID. A server MAY treat receipt of these frames
-  in 0-RTT packets as a connection error of type PROTOCOL_VIOLATION" (RFC 9000, 12.5). -/
+  in 0-RTT packets as a connection error of type PROTOCOL_VIOLATION" (RFC 9000, 12.5).
+
+[RFC 9000: 12.4/24; 17.2.2/2, 19, 20; 17.2.4/3, 9, 10; 19.6/2; RFC 9001: 4/8; 5.6/11; RFC 9221: 5/4; 6/2] -/
 def isAllowed (frame : Frame) (kind : PacketKind) : Bool :=
   match frame, kind with
   | .padding _, _ | .ping _, _ => true
@@ -54,20 +56,20 @@ def isAllowed (frame : Frame) (kind : PacketKind) : Bool :=
   | _, .zeroRtt => true
 
 /-- Whether a packet with it has to be acknowledged: "Ack-eliciting frames: All frames other than ACK, PADDING, and CONNECTION_CLOSE are considered ack-eliciting" (RFC 9002, 2). "Packets containing only frames with this marking are
-not ack-eliciting; see Section 13.2": `N` (see RFC 9000, 12.4). -/
+not ack-eliciting; see Section 13.2": `N` (see RFC 9000, 12.4). [RFC 9000: 1.2/11; 19.2/5; 19.21/9] -/
 def isEliciting : Frame → Bool
   | .ack _ | .padding _ | .connection_close _ => false
   | _ => true
 
 /-- Whether a packet with it counts as on its way: "* Packets containing frames besides ACK or CONNECTION_CLOSE frames count toward congestion control limits and are considered to be in flight", and "* PADDING frames cause packets to
 contribute toward bytes in flight without directly causing an acknowledgment to be sent" (RFC 9002, 3). The table marks only ACK with `C`, "Packets containing only frames with this marking do not count toward bytes in flight for congestion
-control purposes; see [QUIC-RECOVERY]" (see RFC 9000, 12.4), and erratum 8240, which is verified, CONNECTION_CLOSE too. -/
+control purposes; see [QUIC-RECOVERY]" (see RFC 9000, 12.4), and erratum 8240, which is verified, CONNECTION_CLOSE too. [RFC 9000: 13.2.7/1; 19.21/9] -/
 def isInFlight : Frame → Bool
   | .ack _ | .connection_close _ => false
   | _ => true
 
 /-- Whether it only probes a path: "P: Packets containing only frames with this marking can be used to probe new network paths during connection migration; see Section 9.1" (RFC 9000, 12.4). "PATH_CHALLENGE, PATH_RESPONSE,
-NEW_CONNECTION_ID, and PADDING frames are "probing frames", and all other frames are "non-probing frames"" (RFC 9000, 9.1). -/
+NEW_CONNECTION_ID, and PADDING frames are "probing frames", and all other frames are "non-probing frames"" (RFC 9000, 9.1). [RFC 9000: 9.1/5] -/
 def isProbing : Frame → Bool
   | .path_challenge _ | .path_response _ | .new_connection_id _ | .padding _ => true
   | _ => false

@@ -138,14 +138,309 @@ end Cookies
 | Req | Verification | Level |
 |---|---|---|
 | FR1 | the reader of TLS's language: `everything_of_the_language_is_read_and_printed`, `what_is_not_the_language_is_refused`, `definitions_are_found_where_they_stand`, `some_lines_have_no_order`, `definitions_that_are_dropped_are_told`, and what is made of it: `what_several_texts_define_is_put_together`, `texts_that_contradict_each_other_are_refused`, `copies_can_have_another_name`, `versions_share_what_is_the_same`, `a_structure_is_a_type_and_its_codec`, `what_has_no_form_is_refused`, `lines_can_be_rows`, `sentences_add_to_structures`; the reader of QUIC's notation: `fields_of_packets_are_read_and_printed`, `structures_go_over_empty_lines`, `other_lines_are_no_fields_of_packets`, `sentences_say_what_a_field_is`, and what is made of it: `a_packet_is_what_it_says`, `lengths_say_where_a_field_ends`, `frames_are_one_type`, `every_frame_says_its_type`, `a_field_can_be_that_of_another_structure`, `what_several_texts_draw_stands_once`, `names_have_their_numbers_from_sentences`, `items_say_what_a_field_is`, `capsules_are_one_type`, `what_nobody_can_read_is_refused`, `names_of_packets_are_types`; the reader of fields below a ruler of bits: `fields_have_the_bits_between_their_bars`, `boxes_have_several_forms`, `fields_can_share_a_line`, `numbered_fields_are_groups`, `what_stands_at_no_bit_is_refused`, `changes_of_drawings_are_noticed`; and what is made of them: `drawings_are_structures`, `lengths_can_count_everything`, `structures_can_have_padding`, `sentences_correct_a_drawing`; `examples_can_stand_behind_what_nobody_reads`; for all of them `xtask gen --check`; the corrections: `sections_can_have_the_same_words`, `what_a_correction_needs_is_there`, `quotations_of_documents_are_found`, `corrections_of_network_protocols_have_a_page_and_an_entry`; `Net.Test.faults_say_where_they_are`, `Net.Test.messages_that_nobody_knows`, `Net.Test.long_lists_are_read_and_written`, `Net.Test.values_without_bytes_are_refused`, `Net.Test.Quic.faults_in_frames`, `Net.Test.Http.faults_in_frames_of_http2`, `Net.Test.Http.faults_in_capsules_of_webtransport`, `Net.Test.Http.longest_message_of_webtransport`, `Net.Test.Sctp.faults_in_chunks`; `TODO every_error_has_a_name` (each protocol); `TODO limits_are_parameters` | unit, integration |
-| FR2 | `theorem Net.codecs_round_trip`, `theorem Net.wholes_round_trip`, `theorem Net.Codec.write_injective`; tables, codes and examples of HTTP: `examples_can_be_read_by_their_place`, `codes_are_read_from_lists_and_registries`, `tables_of_registries_are_read_with_their_heads`, `header_blocks_say_the_same_in_each_part`, `Net.Test.Hpack.blocks_of_rfc7541`, `Net.Test.Hpack.numbers_of_rfc7541`, `Net.Test.StructuredFields.examples_of_rfc9651`; the messages that the texts of TLS print: `Net.Test.TlsRules.examples_of_rfc9846`, `Net.Test.client_hello_of_rfc9001`, `Net.Test.server_hello_of_rfc9001`, `Net.Test.messages_of_rfc9001_are_written_again`, `Net.Test.labels_of_rfc9001`, `Net.Test.extensions_that_texts_print`; byte by byte: `Net.Test.server_key_exchange_of_an_elliptic_curve`, `Net.Test.extensions_of_tls12_can_be_absent`, `Net.Test.parts_of_a_message_of_dtls`, `Net.Test.other_versions_of_an_ech_config`; what stands in sentences: `Net.Test.key_exchanges_that_a_note_adds`, `Net.Test.messages_of_dtls_are_those_of_tls`; what a real stack sends: `Net.Test.OpenSsl.messages_of_openssl`; the numbers, packets and frames that the texts of QUIC print: `printed_values_are_read`, `Net.Test.Quic.numbers_of_rfc9000`, `Net.Test.Quic.largest_numbers`, `Net.Test.Quic.client_packet_of_rfc9001`, `Net.Test.Quic.transport_parameters_of_rfc9001`, `Net.Test.Quic.server_payload_of_rfc9001`, `Net.Test.Quic.retry_packet_of_rfc9001`, `Net.Test.Quic.samples_of_rfc9001`, `Net.Test.Quic.short_packet_of_rfc9001`; byte by byte: `Net.Test.Quic.last_frames_can_be_open`, `Net.Test.Quic.addresses_have_connection_ids`, `Net.Test.Http.settings_of_http2`, `Net.Test.Http.headers_with_padding_and_priority`, `Net.Test.Http.frames_that_nobody_knows`, `Net.Test.Http.frames_of_http3`, `Net.Test.Http.capsules_and_datagrams`, `Net.Test.Http.origins_of_http3`, `Net.Test.Http.capsules_of_webtransport`, `Net.Test.Http.context_of_an_exporter`, `Net.Test.Sctp.acknowledgement_of_rfc9260`, `Net.Test.Sctp.padding_of_the_last_parameter`, `Net.Test.Sctp.parameters_in_parameters`, `Net.Test.Sctp.heartbeats_have_several_parameters`, `Net.Test.Dns.bytes_of_names`; what is written as text: names of domains: `theorem Net.Dns.Name.read_write`, `Net.Test.Dns.bytes_of_labels`; the reader of ABNF: `rules_are_read_and_printed`, `rules_stand_among_others`, `what_is_no_rule_of_abnf_is_refused`, `rules_are_found_where_they_stand`, `rules_that_are_dropped_are_told`, `rules_say_which_errata_they_have`, and what is made of it: `names_stand_for_rules_of_other_texts`, `rules_can_be_cited_without_their_words`, `rules_can_stand_in_themselves`, `rules_give_something`, `rules_that_differ_are_refused`, `lists_are_for_who_writes_or_reads`, `white_space_is_where_the_words_are`, with `xtask gen --check`; `theorem Net.Abnf.find_isSome`, `theorem Net.Abnf.find_gives`, `theorem Net.Abnf.accepts_iff`, and what the texts show, by their own grammars: `shown_texts_are_read`, `examples_can_be_lines_of_a_paragraph`, `Net.Test.Grammar.rules_of_abnf`, `Net.Test.Grammar.no_rules_of_abnf`, `Net.Test.Grammar.uris_of_rfc3986`, `Net.Test.Grammar.lists_of_rfc9110`, `Net.Test.Grammar.fields_of_rfc9110`, `Net.Test.Grammar.comments_in_comments`, `Net.Test.Grammar.rules_in_themselves`, `Net.Test.Grammar.names_of_rfc1035`, `Net.Test.Grammar.requests_of_rfc9112`, `Net.Test.Grammar.directives_of_caches`, `Net.Test.Grammar.fields_of_other_texts`, `Net.Test.Grammar.dispositions_of_rfc6266`, `Net.Test.Grammar.links_of_rfc8288`, `Net.Test.Grammar.description_of_rfc8866`, `Net.Test.Grammar.attributes_of_descriptions`, `Net.Test.Grammar.attributes_of_webrtc`, `Net.Test.Grammar.servers_of_ice`, `Net.Test.Grammar.cookies_and_their_dates`, `Net.Test.Grammar.parts_of_a_message`; what three browsers send: `Net.Test.Browsers.handshakes_of_dtls12`, `Net.Test.Browsers.hellos_of_dtls13`, `Net.Test.Browsers.hellos_have_extensions`, `Net.Test.Browsers.hellos_of_tls`, `Net.Test.Browsers.descriptions_of_browsers`, `Net.Test.Browsers.wrong_descriptions`, `Net.Test.Browsers.candidates_of_browsers`, `Net.Test.Sctp.packets_of_browsers`, `Net.Test.Sctp.channels_of_browsers`, `Net.Test.Sctp.extensions_of_browsers`, `Net.Test.Sctp.ends_of_browsers` | proof, unit |
+| FR2 | `codes_are_read_from_lists_and_registries` | proof, unit |
+| FR2 | `examples_can_be_lines_of_a_paragraph` | proof, unit |
+| FR2 | tables, codes and examples of HTTP: `examples_can_be_read_by_their_place` | proof, unit |
+| FR2 | `header_blocks_say_the_same_in_each_part` | proof, unit |
+| FR2 | `lists_are_for_who_writes_or_reads` | proof, unit |
+| FR2 | what is made of it: `names_stand_for_rules_of_other_texts` | proof, unit |
+| FR2 | `Net.Test.Browsers.candidates_of_browsers` | proof, unit |
+| FR2 | `Net.Test.Browsers.descriptions_of_browsers` | proof, unit |
+| FR2 | what three browsers send: `Net.Test.Browsers.handshakes_of_dtls12` | proof, unit |
+| FR2 | `Net.Test.Browsers.hellos_have_extensions` | proof, unit |
+| FR2 | `Net.Test.Browsers.hellos_of_dtls13` | proof, unit |
+| FR2 | `Net.Test.Browsers.hellos_of_tls` | proof, unit |
+| FR2 | `Net.Test.Browsers.wrong_descriptions` | proof, unit |
+| FR2 | `Net.Test.client_hello_of_rfc9001` | proof, unit |
+| FR2 | `Net.Test.Dns.bytes_of_labels` | proof, unit |
+| FR2 | `Net.Test.Dns.bytes_of_names` | proof, unit |
+| FR2 | `Net.Test.extensions_of_tls12_can_be_absent` | proof, unit |
+| FR2 | `Net.Test.extensions_that_texts_print` | proof, unit |
+| FR2 | `Net.Test.Grammar.attributes_of_descriptions` | proof, unit |
+| FR2 | `Net.Test.Grammar.attributes_of_webrtc` | proof, unit |
+| FR2 | `Net.Test.Grammar.comments_in_comments` | proof, unit |
+| FR2 | `Net.Test.Grammar.cookies_and_their_dates` | proof, unit |
+| FR2 | `Net.Test.Grammar.description_of_rfc8866` | proof, unit |
+| FR2 | `Net.Test.Grammar.directives_of_caches` | proof, unit |
+| FR2 | `Net.Test.Grammar.dispositions_of_rfc6266` | proof, unit |
+| FR2 | `Net.Test.Grammar.elements_of_abnf` | proof, unit |
+| FR2 | `Net.Test.Grammar.fields_of_other_texts` | proof, unit |
+| FR2 | `Net.Test.Grammar.fields_of_rfc9110` | proof, unit |
+| FR2 | `Net.Test.Grammar.links_of_rfc8288` | proof, unit |
+| FR2 | `Net.Test.Grammar.lists_of_rfc9110` | proof, unit |
+| FR2 | `Net.Test.Grammar.names_of_rfc1035` | proof, unit |
+| FR2 | `Net.Test.Grammar.no_rules_of_abnf` | proof, unit |
+| FR2 | `Net.Test.Grammar.parts_of_a_message` | proof, unit |
+| FR2 | `Net.Test.Grammar.requests_of_rfc9112` | proof, unit |
+| FR2 | `Net.Test.Grammar.rules_in_themselves` | proof, unit |
+| FR2 | `Net.Test.Grammar.rules_of_abnf` | proof, unit |
+| FR2 | `Net.Test.Grammar.servers_of_ice` | proof, unit |
+| FR2 | `Net.Test.Grammar.uris_of_rfc3986` | proof, unit |
+| FR2 | `Net.Test.Hpack.blocks_of_rfc7541` | proof, unit |
+| FR2 | `Net.Test.Hpack.numbers_of_rfc7541` | proof, unit |
+| FR2 | `Net.Test.Http.capsules_and_datagrams` | proof, unit |
+| FR2 | `Net.Test.Http.capsules_of_webtransport` | proof, unit |
+| FR2 | `Net.Test.Http.context_of_an_exporter` | proof, unit |
+| FR2 | `Net.Test.Http.frames_of_http3` | proof, unit |
+| FR2 | `Net.Test.Http.frames_that_nobody_knows` | proof, unit |
+| FR2 | `Net.Test.Http.headers_with_padding_and_priority` | proof, unit |
+| FR2 | `Net.Test.Http.origins_of_http3` | proof, unit |
+| FR2 | `Net.Test.Http.settings_of_http2` | proof, unit |
+| FR2 | what stands in sentences: `Net.Test.key_exchanges_that_a_note_adds` | proof, unit |
+| FR2 | `Net.Test.labels_of_rfc9001` | proof, unit |
+| FR2 | `Net.Test.messages_of_dtls_are_those_of_tls` | proof, unit |
+| FR2 | `Net.Test.messages_of_rfc9001_are_written_again` | proof, unit |
+| FR2 | what a real stack sends: `Net.Test.OpenSsl.messages_of_openssl` | proof, unit |
+| FR2 | `Net.Test.other_versions_of_an_ech_config` | proof, unit |
+| FR2 | `Net.Test.parts_of_a_message_of_dtls` | proof, unit |
+| FR2 | `Net.Test.Quic.addresses_have_connection_ids` | proof, unit |
+| FR2 | `Net.Test.Quic.client_packet_of_rfc9001` | proof, unit |
+| FR2 | `Net.Test.Quic.largest_numbers` | proof, unit |
+| FR2 | byte by byte: `Net.Test.Quic.last_frames_can_be_open` | proof, unit |
+| FR2 | `Net.Test.Quic.numbers_of_rfc9000` | proof, unit |
+| FR2 | `Net.Test.Quic.retry_packet_of_rfc9001` | proof, unit |
+| FR2 | `Net.Test.Quic.samples_of_rfc9001` | proof, unit |
+| FR2 | `Net.Test.Quic.server_payload_of_rfc9001` | proof, unit |
+| FR2 | `Net.Test.Quic.short_packet_of_rfc9001` | proof, unit |
+| FR2 | `Net.Test.Quic.transport_parameters_of_rfc9001` | proof, unit |
+| FR2 | `Net.Test.Sctp.acknowledgement_of_rfc9260` | proof, unit |
+| FR2 | `Net.Test.Sctp.channels_of_browsers` | proof, unit |
+| FR2 | `Net.Test.Sctp.ends_of_browsers` | proof, unit |
+| FR2 | `Net.Test.Sctp.extensions_of_browsers` | proof, unit |
+| FR2 | `Net.Test.Sctp.heartbeats_have_several_parameters` | proof, unit |
+| FR2 | `Net.Test.Sctp.packets_of_browsers` | proof, unit |
+| FR2 | `Net.Test.Sctp.padding_of_the_last_parameter` | proof, unit |
+| FR2 | `Net.Test.Sctp.parameters_in_parameters` | proof, unit |
+| FR2 | `Net.Test.server_hello_of_rfc9001` | proof, unit |
+| FR2 | byte by byte: `Net.Test.server_key_exchange_of_an_elliptic_curve` | proof, unit |
+| FR2 | `Net.Test.StructuredFields.examples_of_rfc9651` | proof, unit |
+| FR2 | the messages that the texts of TLS print: `Net.Test.TlsRules.examples_of_rfc9846` | proof, unit |
+| FR2 | the numbers, packets and frames that the texts of QUIC print: `printed_values_are_read` | proof, unit |
+| FR2 | `rules_are_found_where_they_stand` | proof, unit |
+| FR2 | the reader of ABNF: `rules_are_read_and_printed` | proof, unit |
+| FR2 | `rules_can_be_cited_without_their_words` | proof, unit |
+| FR2 | `rules_can_stand_in_themselves` | proof, unit |
+| FR2 | `rules_give_something` | proof, unit |
+| FR2 | `rules_say_which_errata_they_have` | proof, unit |
+| FR2 | `rules_stand_among_others` | proof, unit |
+| FR2 | `rules_that_are_dropped_are_told` | proof, unit |
+| FR2 | `rules_that_differ_are_refused` | proof, unit |
+| FR2 | what the texts show, by their own grammars: `shown_texts_are_read` | proof, unit |
+| FR2 | `tables_of_registries_are_read_with_their_heads` | proof, unit |
+| FR2 | `theorem Net.Abnf.accepts_iff` | proof, unit |
+| FR2 | `theorem Net.Abnf.find_gives` | proof, unit |
+| FR2 | `theorem Net.Abnf.find_isSome` | proof, unit |
+| FR2 | `theorem Net.Codec.write_injective` | proof, unit |
+| FR2 | `theorem Net.codecs_round_trip` | proof, unit |
+| FR2 | what is written as text: names of domains: `theorem Net.Dns.Name.read_write` | proof, unit |
+| FR2 | `theorem Net.wholes_round_trip` | proof, unit |
+| FR2 | `what_is_no_rule_of_abnf_is_refused` | proof, unit |
+| FR2 | `white_space_is_where_the_words_are` | proof, unit |
+| FR2 | with `xtask gen --check` | proof, unit |
 | FR3 | `TODO no_hidden_randomness` (every random value is a choice) | unit |
 | FR4 | `TODO scripted_server_bytes_cases` | unit |
-| FR5 | `Net.Test.StructuredFields.examples_of_rfc9651`, `Net.Test.StructuredFields.leniencies_of_rfc9651`, `Net.Test.StructuredFields.faults_of_rfc9651`, `Net.Test.StructuredFields.rounding_of_rfc9651`, `Net.Test.StructuredFields.limits_of_rfc9651`, `suite net/structured-fields` (the HTTP working group's cases), `cases_of_structured_fields`, `Net.Test.Http1.addresses_of_rfc3986`, `Net.Test.Http1.dates_of_rfc9110`, `Net.Test.Http1.responses_of_rfc9110`, `Net.Test.HttpFields.preferences_of_rfc9110`, `Net.Test.HttpFields.challenges_of_rfc9110`, `Net.Test.HttpFields.validators_of_rfc9110`, `Net.Test.HttpFields.ranges_of_rfc9110`, `Net.Test.HttpFields.parts_of_rfc9110`, `Net.Test.HttpFields.redirects_of_rfc9110`, `Net.Test.HttpFields.hosts_of_rfc9110`, `Net.Test.HttpFields.choices_of_rfc9110`, `Net.Test.HttpFields.codings_of_rfc9110`, `Net.Test.Http1.messages_that_rfc9110_refuses`; `TODO suite wpt/fetch/range`, `TODO suite wpt/fetch/content-encoding`; `Net.Test.Caching.conditions_of_rfc9111` (the order of RFC 9110 §13.2) | conformance, unit |
+| FR5 | `cases_of_structured_fields` | conformance, unit |
+| FR5 | `Net.Test.Caching.conditions_of_rfc9111` (the order of RFC 9110 §13.2) | conformance, unit |
+| FR5 | `Net.Test.Http1.addresses_of_rfc3986` | conformance, unit |
+| FR5 | `Net.Test.Http1.dates_of_rfc9110` | conformance, unit |
+| FR5 | `Net.Test.Http1.messages_that_rfc9110_refuses` | conformance, unit |
+| FR5 | `Net.Test.Http1.parts_of_rfc3986` | conformance, unit |
+| FR5 | `Net.Test.Http1.paths_without_dots` | conformance, unit |
+| FR5 | `Net.Test.Http1.responses_of_rfc9110` | conformance, unit |
+| FR5 | `Net.Test.HttpFields.boundaries_of_rfc2046` | conformance, unit |
+| FR5 | `Net.Test.HttpFields.challenges_of_rfc9110` | conformance, unit |
+| FR5 | `Net.Test.HttpFields.choices_of_rfc9110` | conformance, unit |
+| FR5 | `Net.Test.HttpFields.codings_of_rfc9110` | conformance, unit |
+| FR5 | `Net.Test.HttpFields.hosts_of_rfc9110` | conformance, unit |
+| FR5 | `Net.Test.HttpFields.parts_of_rfc2046` | conformance, unit |
+| FR5 | `Net.Test.HttpFields.parts_of_rfc9110` | conformance, unit |
+| FR5 | `Net.Test.HttpFields.preferences_of_rfc9110` | conformance, unit |
+| FR5 | `Net.Test.HttpFields.ranges_of_rfc9110` | conformance, unit |
+| FR5 | `Net.Test.HttpFields.redirects_of_rfc9110` | conformance, unit |
+| FR5 | `Net.Test.HttpFields.validators_of_rfc9110` | conformance, unit |
+| FR5 | `Net.Test.StructuredFields.examples_of_rfc9651` | conformance, unit |
+| FR5 | `Net.Test.StructuredFields.faults_of_rfc9651` | conformance, unit |
+| FR5 | `Net.Test.StructuredFields.leniencies_of_rfc9651` | conformance, unit |
+| FR5 | `Net.Test.StructuredFields.limits_of_rfc9651` | conformance, unit |
+| FR5 | `Net.Test.StructuredFields.rounding_of_rfc9651` | conformance, unit |
+| FR5 | `suite net/structured-fields` (the HTTP working group's cases) | conformance, unit |
+| FR5 | `TODO suite wpt/fetch/content-encoding` | conformance, unit |
+| FR5 | `TODO suite wpt/fetch/range` | conformance, unit |
 | FR6 | `Net.Test.Caching.lifetimes_of_rfc9111`, `Net.Test.Caching.storage_of_rfc9111`, `Net.Test.Caching.limits_of_rfc9111`, `Net.Test.Caching.updates_of_rfc9111`, `Net.Test.Caching.conditions_of_rfc9111`, `Net.Test.Caching.stale_if_error_of_rfc5861`, `Net.Test.Caching.reload_of_rfc8246`, `Net.Test.Caching.targeted_fields_of_rfc9213`, `Net.Test.Http2.pushed_responses_in_a_cache`; `TODO suite http-tests/cache-tests`, `TODO suite wpt/fetch/http-cache`, `TODO suite wpt/fetch/stale-while-revalidate` | conformance |
 | FR7 | `Net.Test.Http1.requests_of_rfc9112`, `Net.Test.Http1.request_in_chunks`, `Net.Test.Http1.requests_that_nobody_sends`, `Net.Test.Http1.messages_that_rfc9110_refuses`, `Net.Test.Http1.habits_of_a_client`, `Net.Test.Http1.responses_of_http1`, `Net.Test.Http1.requests_behind_the_last_response`, `Net.Test.Http1.requests_that_wait`, `Net.Test.Http1.ends_of_a_client`, `Net.Test.Http1.kinds_of_messages`, `Net.Test.Http1.faults_of_http1`, `Net.Test.Http1.responses_as_they_come`, `Net.Test.Http1.faults_that_llhttp_has_shown`, `Net.Test.Http1.addresses_of_the_url_standard`, `Net.Test.Http1.targets_of_another_method`, `Net.Test.Http1.fields_that_are_not_told`; messages one after the other: `Net.Test.Http1Messages.fields_that_are_not_told`, `Net.Test.Http1Messages.heads_that_are_too_long`, `Net.Test.Http1Messages.requests_as_they_come`, `Net.Test.Http1Messages.faulty_requests`, `Net.Test.Http1Messages.hosts_of_requests`, `Net.Test.Http1Messages.last_requests`, `Net.Test.Http1Messages.what_follows_a_head`, `Net.Test.Http1Messages.places_of_errors`; `xtask differential net/http1`, `xtask differential net/messages`; `TODO suite wpt/fetch/h1-parsing`, `TODO suite wpt/fetch/content-length`, `TODO suite wpt/fetch/connection-pool` | conformance |
 | FR8 | `codes_are_read_from_lists_and_registries`, `tables_of_registries_are_read_with_their_heads`, `header_blocks_say_the_same_in_each_part`; `Net.Test.Hpack.blocks_of_rfc7541`, `Net.Test.Hpack.numbers_of_rfc7541`, `Net.Test.Hpack.faults_in_header_blocks`, `Net.Test.Hpack.sizes_in_header_blocks`, `suite net/hpack` (the blocks of six other programs), `stories_of_hpack`, `Net.Test.Http2.requests_of_rfc9113`, `Net.Test.Http2.responses_of_rfc9113`, `Net.Test.Http2.cookies_of_rfc9113`, `Net.Test.Http2.tunnels_of_rfc9113`, `Net.Test.Http2.websocket_of_rfc8441`, `Net.Test.Http2.priorities_of_rfc9218`, `Net.Test.Http2.faults_of_a_peer`, `Net.Test.Http2.connection_from_start_to_end`, `Net.Test.Http2.beginnings_of_wrong_frames`, `Net.Test.Http2.rest_of_a_refused_frame`, `Net.Test.Http2.data_that_nobody_gets`, `Net.Test.Http2.tables_of_both_sides`, `Net.Test.Http2.streams_that_are_over`, `Net.Test.Http2.promises_in_other_places`, `Net.Test.Http2.faults_that_nghttp2_has_shown`, `Net.Test.Http2.limits_of_a_connection`, `Net.Test.Http2.messages_that_go_out`, `Net.Test.Http2.pushed_responses_in_a_cache`, `Net.Test.Http2.fields_that_are_never_indexed`, `Net.Test.Http2.settings_that_are_told`, `Net.Test.Http2.ends_that_a_program_says`, `Net.Test.Http2.errors_of_streams_can_end_the_connection`, `Net.Test.Http2.heads_with_padding`; an encoder of HPACK: `theorem Net.Hpack.Encoder.run_pickAll`, `theorem Net.Hpack.Encoder.run_updates`, `theorem Net.Hpack.Encoder.pick_sensitive`, `theorem Net.Http2.Connection.encode_pick`; its server: `Net.Test.Http2Server.client_and_server`, `Net.Test.Http2Server.beginning_of_a_server`, `Net.Test.Http2Server.wrong_requests`, `Net.Test.Http2Server.clients_that_break_rules`, `Net.Test.Http2Server.limits_of_a_server`, `Net.Test.Http2Server.choices_of_a_server`, `Net.Test.Http2Server.responses_of_a_server`, `Net.Test.Http2Server.tunnels_of_a_server`, `Net.Test.Http2Server.pushes_of_a_server`, `Net.Test.Http2Server.ends_of_a_server`, `Net.Test.Http2Server.errors_of_streams_can_end_a_server`, `Net.Test.Http2Server.ends_that_a_server_says`, `Net.Test.Http2Server.priorities_at_a_server`, `Net.Test.Http2Server.windows_of_a_server`, `Net.Test.Http2Server.handshakes_below_a_server`; what it asks of TLS: `Net.Test.TlsAdvice.advice_on_versions`, `Net.Test.TlsAdvice.advice_on_suites`, `Net.Test.TlsAdvice.advice_on_keys` | conformance, unit |
-| FR9 | the codes and tables of the texts: `codes_can_be_ranges`, `Net.Test.Quic.types_of_frames_and_packets`; streams of QUIC (RFC 9000, 2 to 4): what is read is what was written, `theorem Net.Quic.Pieces.run_eq`, `theorem Net.Quic.Pieces.size_read`, `theorem Net.Quic.Pieces.read_whole`, `theorem Net.Quic.Outgoing.next_good`, `theorem Net.Quic.Outgoing.next_le`, `theorem Net.Quic.Outgoing.has_lose`, `theorem Net.Quic.Ranges.has_add`, `theorem Net.Quic.Ranges.has_without`, `theorem Net.Quic.Ranges.has_minus`; limits, `theorem Net.Quic.Credit.le_raise`, `theorem Net.Quic.Allowance.use_le`; states and IDs, `theorem Net.Quic.SendState.terminal_stays`, `theorem Net.Quic.SendState.silent_behind_reset`, `theorem Net.Quic.StreamKind.of_nth`, `theorem Net.Quic.StreamKind.nth_of`, `theorem Net.Quic.StreamKind.nth_le`, `Net.Test.QuicStreams.moves_of_streams`, `Net.Test.QuicStreams.states_as_of_http2`, `Net.Test.QuicStreams.numbers_of_streams`; what a peer may not do, `Net.Test.QuicStreams.streams_that_a_peer_may_use`, `Net.Test.QuicStreams.bytes_that_a_peer_may_send`, `Net.Test.QuicStreams.sizes_of_streams`, `Net.Test.QuicStreams.counts_of_streams`, `Net.Test.QuicStreams.bytes_that_change`; what goes out, `Net.Test.QuicStreams.data_goes_out`, `Net.Test.QuicStreams.lost_data_goes_out_again`, `Net.Test.QuicStreams.streams_that_are_given_up`, `Net.Test.QuicStreams.streams_that_nobody_reads`, `Net.Test.QuicStreams.streams_of_a_peer`, `Net.Test.QuicStreams.limits_that_grow`; two endpoints over a network that loses packets, `Net.Test.QuicNetwork.streams_over_a_network`; transport parameters, `Net.Test.QuicStreams.parameters_come_back`, `Net.Test.QuicStreams.parameters_that_are_refused`, `Net.Test.QuicStreams.parameters_and_streams`, `Net.Test.QuicStreams.ids_of_a_handshake`; by the program, `Net.Run.QuicTest.answers_about_streams`, `Net.Run.QuicTest.answers_about_parameters`; recovery (RFC 9002): the bytes in flight are those of the packets on their way, `theorem Net.Quic.Recovery.good_changePath`, `theorem Net.Quic.Recovery.good_sent`, `theorem Net.Quic.Recovery.good_acknowledge`, `theorem Net.Quic.Recovery.good_expire`, `theorem Net.Quic.Recovery.good_drop`, a probe loses nothing, `theorem Net.Quic.Recovery.probe_loses_nothing`, `theorem Net.Quic.RoundTrips.min_rtt_le`, `theorem Net.Quic.RoundTrips.granularity_le_probe`, `Net.Test.QuicRecovery.samples_of_round_trips`, `Net.Test.QuicRecovery.acknowledgments_with_a_sample`, `Net.Test.QuicRecovery.packets_that_are_lost`, `Net.Test.QuicRecovery.persistent_congestion_of_rfc9002`, `Net.Test.QuicRecovery.losses_before_there_were_keys`, `Net.Test.QuicRecovery.times_of_probes`, `Net.Test.QuicRecovery.beginnings_of_recovery`, `Net.Test.QuicRecovery.paths_that_are_known`, `Net.Test.QuicRecovery.windows_of_new_connections`, `Net.Test.QuicRecovery.states_of_congestion`, `Net.Test.QuicRecovery.packets_that_may_go_out`, `Net.Test.QuicRecovery.marks_of_a_path`, `Net.Test.QuicRecovery.marks_and_congestion`, `Net.Run.QuicRecoveryTest.answers_about_recovery`, `Net.Run.QuicRecoveryTest.answers_about_early_packets`; frames and the numbers of packets, `theorem Net.Quic.Frame.rules_are_the_table`, `theorem Net.Quic.decode_truncated`, `theorem Net.Quic.decode_sent`, `Net.Test.QuicRecovery.numbers_of_packets`, `Net.Run.QuicTest.answers_about_packets`; the protection of packets (RFC 9001, 5 and 6): what is sealed opens, `theorem Net.Quic.unseal_seal`, `theorem Net.Quic.Header.unmasked_masked`, `Net.Test.QuicProtection.keys_of_initial_packets`, `Net.Test.QuicProtection.keys_after_an_update`, `Net.Test.QuicProtection.packets_of_rfc9001`, `Net.Test.QuicProtection.packets_that_were_changed`, `Net.Test.QuicProtection.retry_packet_has_its_tag`, `Net.Test.QuicProtection.key_of_retry_packets`, `Net.Test.QuicProtection.limits_of_algorithms`, `Net.Test.QuicProtection.keys_that_change`, `Net.Test.QuicProtection.peer_that_follows`, `theorem Net.Quic.ranges_widen`, `Net.Test.QuicConnections.acknowledgments_alone`, `Net.Test.QuicConnections.first_packets_that_were_changed`, `Net.Test.QuicProtection.packets_around_a_change`, `Net.Test.QuicProtection.misuse_of_keys`; acknowledgments and connection IDs (RFC 9000, 13.2, 5.1 and 19): `theorem Net.Quic.ranges_of`, `theorem Net.Quic.behind_gaps`, `theorem Net.Quic.Arrived.taken_is_duplicate`, `theorem Net.Quic.Ranges.has_fill`, `Net.Test.QuicIds.ranges_of_a_frame`, `Net.Test.QuicIds.times_of_acknowledgments`, `Net.Test.QuicIds.frames_that_acknowledge`, `Net.Test.QuicIds.numbers_with_many_gaps`, `Net.Test.QuicIds.ids_that_we_give`, `Net.Test.QuicIds.frames_with_our_ids`, `Net.Test.QuicIds.ids_of_the_peer`, `Net.Test.QuicIds.ids_of_paths`; by the program, `Net.Run.QuicPacketsTest.answers_about_packets`, `Net.Run.QuicPacketsTest.answers_about_keys`, `Net.Run.QuicPacketsTest.answers_about_acknowledgments`, `Net.Run.QuicPacketsTest.answers_about_connection_ids`; versions and whole datagrams (RFC 9000, 12 and 17; RFC 9369; RFC 9368): `theorem Net.Quic.Version.plain_coded`, `Net.Test.QuicDatagrams.packets_of_both_versions`, `Net.Test.QuicDatagrams.packets_have_their_overhead`, `Net.Test.QuicDatagrams.packets_in_one_datagram`, `Net.Test.QuicDatagrams.headers_of_other_versions`, `theorem Net.Test.QuicDatagrams.answers_to_negotiation`, `theorem Net.Test.QuicDatagrams.versions_of_the_handshake`, `theorem Net.Test.QuicDatagrams.reserved_versions`; paths (RFC 9000, 8, 9, 14 and 17.4): `theorem Net.Quic.SizeSearch.wanted_le`, `theorem Net.Test.QuicPaths.sizes_that_are_found`, `theorem Net.Test.QuicPaths.sizes_from_icmp`, `theorem Net.Test.QuicPaths.limit_of_a_new_path`, `Net.Test.QuicPaths.proof_of_a_path`, `Net.Test.QuicPaths.proof_that_fails`, `Net.Test.QuicPaths.paths_that_change_again`, `Net.Test.QuicPaths.two_goals_at_once`, `Net.Test.QuicPaths.answers_to_challenges`, `theorem Net.Test.QuicPaths.spin_bits`; whole connections over a network: `Net.Test.QuicConnection.whole_connection`, `Net.Test.QuicConnections.suites_of_connections`, `Net.Test.QuicConnections.versions_of_connections`, `Net.Test.QuicConnections.connections_end_for_a_version`, `Net.Test.QuicConnections.connection_with_retry`, `Net.Test.QuicConnections.retries_that_are_passed_over`, `Net.Test.QuicConnections.one_datagram_lost`, `Net.Test.QuicConnections.rough_networks`, `Net.Test.QuicConnections.early_data`, `Net.Test.QuicConnections.early_data_that_may_not_be`, `Net.Test.QuicConnections.protocols_of_connections`, `Net.Test.QuicConnections.bytes_of_handshakes_that_wait`, `Net.Test.QuicConnections.packets_that_waited_for_keys`, `Net.Test.QuicConnections.client_that_was_moved`, `Net.Test.QuicConnections.client_that_was_not_moved`, `Net.Test.QuicConnections.client_that_was_moved_far_away`, `Net.Test.QuicConnections.questions_to_a_new_place`, `Net.Test.QuicPaths.challenges_that_go_out_again`, `Net.Test.QuicIds.ids_without_a_byte`, `Net.Test.QuicConnections.nameless_client_that_was_moved`, `Net.Test.QuicConnections.client_that_moves`, `Net.Test.QuicConnections.client_that_may_not_move`, `Net.Test.QuicConnections.keys_that_change`, `Net.Test.QuicConnections.datagrams_of_the_application`, `Net.Test.QuicConnections.connections_that_close`, `Net.Test.QuicConnections.stateless_resets`; beside them: `Net.Test.QuicEndpoint.datagrams_of_connections`, `Net.Test.QuicEndpoint.resets_of_an_endpoint`, `Net.Test.QuicEndpoint.answers_about_versions`, `Net.Test.QuicEndpoint.tokens_of_servers`, `Net.Test.QuicEndpoint.tickets_of_servers`, `Net.Test.QuicEndpoint.addresses_and_flows`, `Net.Test.QuicEndpoint.versions_to_begin_with`, `Net.Test.QuicEndpoint.addresses_that_servers_prefer`, `Net.Test.QuicEndpoint.paths_that_are_too_narrow`, `Net.Test.QuicEndpoint.ids_that_change`, `Net.Test.QuicEndpoint.paths_that_become_narrow`, `Net.Test.QuicEndpoint.datagrams_that_wait`, `Net.Test.QuicEndpoint.clients_that_hurry`, `Net.Test.QuicEndpoint.streams_behind_the_end`; by the program, `Net.Run.QuicConnectionTest.answers_about_connections`, `Net.Run.QuicConnectionTest.answers_to_first_datagrams`, `Net.Run.QuicConnectionTest.answers_about_ids_that_are_gone`, `Net.Run.QuicConnectionTest.answers_about_early_data`, `Net.Run.QuicConnectionTest.answers_about_paths`, `Net.Run.QuicConnectionTest.answers_about_choices`, `Net.Run.QuicConnectionTest.answers_about_versions_of_tickets`, `Net.Run.QuicConnectionTest.answers_about_tickets_by_the_clock`, `Net.Test.QuicConnections.times_of_keys`, `Net.Test.QuicEndpoint.tickets_that_come_back`, `Net.Run.QuicConnectionTest.answers_that_show_datagrams`; `TODO suite net/qifs`; `TODO quic_interop_client_cases` | conformance, unit |
+| FR9 | the codes and tables of the texts: `codes_can_be_ranges` | conformance, unit |
+| FR9 | `Net.Run.QuicConnectionTest.answers_about_choices` | conformance, unit |
+| FR9 | by the program, `Net.Run.QuicConnectionTest.answers_about_connections` | conformance, unit |
+| FR9 | `Net.Run.QuicConnectionTest.answers_about_early_data` | conformance, unit |
+| FR9 | `Net.Run.QuicConnectionTest.answers_about_ids_that_are_gone` | conformance, unit |
+| FR9 | `Net.Run.QuicConnectionTest.answers_about_paths` | conformance, unit |
+| FR9 | `Net.Run.QuicConnectionTest.answers_about_tickets_by_the_clock` | conformance, unit |
+| FR9 | `Net.Run.QuicConnectionTest.answers_about_versions_of_tickets` | conformance, unit |
+| FR9 | `Net.Run.QuicConnectionTest.answers_that_show_datagrams` | conformance, unit |
+| FR9 | `Net.Run.QuicConnectionTest.answers_to_first_datagrams` | conformance, unit |
+| FR9 | `Net.Run.QuicConnectionTest.handshake_of_rfc9000` | conformance, unit |
+| FR9 | `Net.Run.QuicConnectionTest.ids_of_rfc9000` | conformance, unit |
+| FR9 | `Net.Run.QuicPacketsTest.answers_about_acknowledgments` | conformance, unit |
+| FR9 | `Net.Run.QuicPacketsTest.answers_about_connection_ids` | conformance, unit |
+| FR9 | `Net.Run.QuicPacketsTest.answers_about_keys` | conformance, unit |
+| FR9 | by the program, `Net.Run.QuicPacketsTest.answers_about_packets` | conformance, unit |
+| FR9 | `Net.Run.QuicRecoveryTest.answers_about_early_packets` | conformance, unit |
+| FR9 | `Net.Run.QuicRecoveryTest.answers_about_recovery` | conformance, unit |
+| FR9 | `Net.Run.QuicTest.answers_about_packets` | conformance, unit |
+| FR9 | `Net.Run.QuicTest.answers_about_parameters` | conformance, unit |
+| FR9 | by the program, `Net.Run.QuicTest.answers_about_streams` | conformance, unit |
+| FR9 | `Net.Test.Quic.types_of_frames_and_packets` | conformance, unit |
+| FR9 | whole connections over a network: `Net.Test.QuicConnection.whole_connection` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.acknowledgments_alone` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.bytes_of_handshakes_that_wait` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.client_that_may_not_move` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.client_that_moves` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.client_that_was_moved` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.client_that_was_moved_far_away` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.client_that_was_not_moved` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.connection_with_retry` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.connections_end_for_a_version` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.connections_that_close` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.datagrams_of_the_application` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.early_data` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.early_data_that_may_not_be` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.first_packets_that_were_changed` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.keys_that_change` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.nameless_client_that_was_moved` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.one_datagram_lost` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.packets_that_waited_for_keys` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.protocols_of_connections` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.questions_to_a_new_place` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.retries_that_are_passed_over` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.rough_networks` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.stateless_resets` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.suites_of_connections` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.times_of_keys` | conformance, unit |
+| FR9 | `Net.Test.QuicConnections.versions_of_connections` | conformance, unit |
+| FR9 | `Net.Test.QuicDatagrams.headers_of_other_versions` | conformance, unit |
+| FR9 | `Net.Test.QuicDatagrams.packets_have_their_overhead` | conformance, unit |
+| FR9 | `Net.Test.QuicDatagrams.packets_in_one_datagram` | conformance, unit |
+| FR9 | `Net.Test.QuicDatagrams.packets_of_both_versions` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.addresses_and_flows` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.addresses_that_servers_prefer` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.answers_about_versions` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.clients_that_hurry` | conformance, unit |
+| FR9 | beside them: `Net.Test.QuicEndpoint.datagrams_of_connections` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.datagrams_that_wait` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.ids_that_change` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.paths_that_are_too_narrow` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.paths_that_become_narrow` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.resets_of_an_endpoint` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.streams_behind_the_end` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.tickets_of_servers` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.tickets_that_come_back` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.tokens_of_servers` | conformance, unit |
+| FR9 | `Net.Test.QuicEndpoint.versions_to_begin_with` | conformance, unit |
+| FR9 | `Net.Test.QuicIds.frames_that_acknowledge` | conformance, unit |
+| FR9 | `Net.Test.QuicIds.frames_with_our_ids` | conformance, unit |
+| FR9 | `Net.Test.QuicIds.ids_of_paths` | conformance, unit |
+| FR9 | `Net.Test.QuicIds.ids_of_the_peer` | conformance, unit |
+| FR9 | `Net.Test.QuicIds.ids_that_we_give` | conformance, unit |
+| FR9 | `Net.Test.QuicIds.ids_without_a_byte` | conformance, unit |
+| FR9 | `Net.Test.QuicIds.numbers_with_many_gaps` | conformance, unit |
+| FR9 | `Net.Test.QuicIds.ranges_of_a_frame` | conformance, unit |
+| FR9 | `Net.Test.QuicIds.times_of_acknowledgments` | conformance, unit |
+| FR9 | two endpoints over a network that loses packets, `Net.Test.QuicNetwork.streams_over_a_network` | conformance, unit |
+| FR9 | `Net.Test.QuicPaths.answers_to_challenges` | conformance, unit |
+| FR9 | `Net.Test.QuicPaths.challenges_that_go_out_again` | conformance, unit |
+| FR9 | `Net.Test.QuicPaths.paths_that_change_again` | conformance, unit |
+| FR9 | `Net.Test.QuicPaths.proof_of_a_path` | conformance, unit |
+| FR9 | `Net.Test.QuicPaths.proof_that_fails` | conformance, unit |
+| FR9 | `Net.Test.QuicPaths.two_goals_at_once` | conformance, unit |
+| FR9 | `Net.Test.QuicProtection.key_of_retry_packets` | conformance, unit |
+| FR9 | `Net.Test.QuicProtection.keys_after_an_update` | conformance, unit |
+| FR9 | `Net.Test.QuicProtection.keys_of_initial_packets` | conformance, unit |
+| FR9 | `Net.Test.QuicProtection.keys_that_change` | conformance, unit |
+| FR9 | `Net.Test.QuicProtection.limits_of_algorithms` | conformance, unit |
+| FR9 | `Net.Test.QuicProtection.misuse_of_keys` | conformance, unit |
+| FR9 | `Net.Test.QuicProtection.packets_around_a_change` | conformance, unit |
+| FR9 | `Net.Test.QuicProtection.packets_of_rfc9001` | conformance, unit |
+| FR9 | `Net.Test.QuicProtection.packets_that_were_changed` | conformance, unit |
+| FR9 | `Net.Test.QuicProtection.peer_that_follows` | conformance, unit |
+| FR9 | `Net.Test.QuicProtection.retry_packet_has_its_tag` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.acknowledgments_with_a_sample` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.beginnings_of_recovery` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.losses_before_there_were_keys` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.marks_and_congestion` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.marks_of_a_path` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.numbers_of_packets` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.packets_that_are_lost` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.packets_that_may_go_out` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.paths_that_are_known` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.persistent_congestion_of_rfc9002` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.samples_of_round_trips` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.states_of_congestion` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.times_of_probes` | conformance, unit |
+| FR9 | `Net.Test.QuicRecovery.windows_of_new_connections` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.bytes_that_a_peer_may_send` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.bytes_that_change` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.counts_of_streams` | conformance, unit |
+| FR9 | what goes out, `Net.Test.QuicStreams.data_goes_out` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.ids_of_a_handshake` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.limits_that_grow` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.lost_data_goes_out_again` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.moves_of_streams` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.numbers_of_streams` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.parameters_and_streams` | conformance, unit |
+| FR9 | transport parameters, `Net.Test.QuicStreams.parameters_come_back` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.parameters_that_are_refused` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.sizes_of_streams` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.states_as_of_http2` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.streams_of_a_peer` | conformance, unit |
+| FR9 | what a peer may not do, `Net.Test.QuicStreams.streams_that_a_peer_may_use` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.streams_that_are_given_up` | conformance, unit |
+| FR9 | `Net.Test.QuicStreams.streams_that_nobody_reads` | conformance, unit |
+| FR9 | `theorem Net.Quic.Allowance.use_le` | conformance, unit |
+| FR9 | `theorem Net.Quic.Arrived.taken_is_duplicate` | conformance, unit |
+| FR9 | `theorem Net.Quic.behind_gaps` | conformance, unit |
+| FR9 | limits, `theorem Net.Quic.Credit.le_raise` | conformance, unit |
+| FR9 | `theorem Net.Quic.decode_sent` | conformance, unit |
+| FR9 | `theorem Net.Quic.decode_truncated` | conformance, unit |
+| FR9 | frames and the numbers of packets, `theorem Net.Quic.Frame.rules_are_the_table` | conformance, unit |
+| FR9 | `theorem Net.Quic.Header.unmasked_masked` | conformance, unit |
+| FR9 | `theorem Net.Quic.Outgoing.has_lose` | conformance, unit |
+| FR9 | `theorem Net.Quic.Outgoing.next_good` | conformance, unit |
+| FR9 | `theorem Net.Quic.Outgoing.next_le` | conformance, unit |
+| FR9 | `theorem Net.Quic.Pieces.read_whole` | conformance, unit |
+| FR9 | streams of QUIC (RFC 9000, 2 to 4): what is read is what was written, `theorem Net.Quic.Pieces.run_eq` | conformance, unit |
+| FR9 | `theorem Net.Quic.Pieces.size_read` | conformance, unit |
+| FR9 | `theorem Net.Quic.Ranges.has_add` | conformance, unit |
+| FR9 | `theorem Net.Quic.Ranges.has_fill` | conformance, unit |
+| FR9 | `theorem Net.Quic.Ranges.has_minus` | conformance, unit |
+| FR9 | `theorem Net.Quic.Ranges.has_without` | conformance, unit |
+| FR9 | acknowledgments and connection IDs (RFC 9000, 13.2, 5.1 and 19): `theorem Net.Quic.ranges_of` | conformance, unit |
+| FR9 | `theorem Net.Quic.ranges_widen` | conformance, unit |
+| FR9 | `theorem Net.Quic.Recovery.good_acknowledge` | conformance, unit |
+| FR9 | recovery (RFC 9002): the bytes in flight are those of the packets on their way, `theorem Net.Quic.Recovery.good_changePath` | conformance, unit |
+| FR9 | `theorem Net.Quic.Recovery.good_drop` | conformance, unit |
+| FR9 | `theorem Net.Quic.Recovery.good_expire` | conformance, unit |
+| FR9 | `theorem Net.Quic.Recovery.good_sent` | conformance, unit |
+| FR9 | a probe loses nothing, `theorem Net.Quic.Recovery.probe_loses_nothing` | conformance, unit |
+| FR9 | `theorem Net.Quic.RoundTrips.granularity_le_probe` | conformance, unit |
+| FR9 | `theorem Net.Quic.RoundTrips.min_rtt_le` | conformance, unit |
+| FR9 | `theorem Net.Quic.SendState.silent_behind_reset` | conformance, unit |
+| FR9 | states and IDs, `theorem Net.Quic.SendState.terminal_stays` | conformance, unit |
+| FR9 | paths (RFC 9000, 8, 9, 14 and 17.4): `theorem Net.Quic.SizeSearch.wanted_le` | conformance, unit |
+| FR9 | `theorem Net.Quic.StreamKind.nth_le` | conformance, unit |
+| FR9 | `theorem Net.Quic.StreamKind.nth_of` | conformance, unit |
+| FR9 | `theorem Net.Quic.StreamKind.of_nth` | conformance, unit |
+| FR9 | the protection of packets (RFC 9001, 5 and 6): what is sealed opens, `theorem Net.Quic.unseal_seal` | conformance, unit |
+| FR9 | versions and whole datagrams (RFC 9000, 12 and 17; RFC 9369; RFC 9368): `theorem Net.Quic.Version.plain_coded` | conformance, unit |
+| FR9 | `theorem Net.Test.QuicDatagrams.answers_to_negotiation` | conformance, unit |
+| FR9 | `theorem Net.Test.QuicDatagrams.reserved_versions` | conformance, unit |
+| FR9 | `theorem Net.Test.QuicDatagrams.versions_of_the_handshake` | conformance, unit |
+| FR9 | `theorem Net.Test.QuicPaths.limit_of_a_new_path` | conformance, unit |
+| FR9 | `theorem Net.Test.QuicPaths.sizes_from_icmp` | conformance, unit |
+| FR9 | `theorem Net.Test.QuicPaths.sizes_that_are_found` | conformance, unit |
+| FR9 | `theorem Net.Test.QuicPaths.spin_bits` | conformance, unit |
+| FR9 | `TODO quic_interop_client_cases` | conformance, unit |
+| FR9 | `TODO suite net/qifs` | conformance, unit |
 | FR10 | `pairs_of_bytes_are_numbers` (the codes of cipher suites), `values_of_a_trace_have_their_size`; the five connections of RFC 8448, byte for byte: `Net.Test.TlsTraces.steps_of_rfc8448`, `Net.Test.TlsTraces.records_of_rfc8448`, `Net.Test.TlsClient.connections_of_rfc8448`; what a server may not do: `Net.Test.TlsClient.faults_of_a_server`, `Net.Test.TlsClient.values_of_extensions`, `Net.Test.TlsClient.contexts_of_requests`, `Net.Test.TlsClient.types_of_certificates`, `Net.Test.TlsClient.ends_of_early_data`, `Net.Test.TlsClient.second_client_hellos`; rule by rule: `Net.Test.TlsRules.offers`, what an alert asks for, by its sentences: `Net.Test.Alerts.alerts_of_an_older_peer`, `Net.Test.Alerts.alerts_of_a_newer_peer`, `Net.Test.Alerts.alerts_before_a_version`, `Net.Test.Alerts.alerts_in_their_records`, `Net.Test.TlsRules.alerts_before_a_server_hello`, `Net.Test.TlsRules.first_flights`, `Net.Test.TlsRules.tickets`, `Net.Test.TlsRules.records_behind_a_handshake`, `Net.Test.TlsRules.messages_behind_a_handshake`, `Net.Test.TlsRules.key_updates`, `Net.Test.TlsRules.limits_of_keys`, `Net.Test.TlsRules.padding_of_records`, `Net.Test.TlsRules.limits_of_records`, `Net.Test.TlsRules.sizes_and_limits_of_suites`, `Net.Test.TlsRules.limits_by_extensions`, `Net.Test.TlsRules.certificates_for_a_request`, `Net.Test.TlsRules.signatures_of_paths`, `Net.Test.TlsRules.parameters_of_pss_in_der`, `Net.Test.TlsRules.compressed_certificates`, `Net.Test.TlsRules.signatures_in_der`, `Net.Test.TlsRules.secrets_of_groups`, `Net.Test.TlsRules.exporters`; its server, in the same five connections: `Net.Test.TlsServerTraces.key_of_rfc8448`, `Net.Test.TlsServerTraces.server_in_rfc8448`; what it refuses, rule by rule: `Net.Test.TlsServer.parameters_of_a_client`, `Net.Test.TlsServer.parameters_of_quic_over_tcp`, `Net.Test.TlsServer.extensions_of_a_client`, `Net.Test.TlsServer.shares_of_a_client`, `Net.Test.TlsServer.keys_of_a_client`, `Net.Test.TlsServer.second_hellos_of_a_client`, `Net.Test.TlsServer.server_without_state`, `Net.Test.TlsServer.certificates_of_a_server`; with the client: `Net.Test.TlsServer.whole_connections`, `Net.Test.TlsServer.tickets_of_a_server`, `Net.Test.TlsServer.tickets_by_the_clock`, `Net.Test.TlsServer.early_data_at_a_server`, `Net.Test.TlsServer.certificates_of_a_client`, `Net.Test.TlsServer.requests_behind_the_handshake`, `Net.Test.TlsServer.ends_of_keys_at_a_server`; what BCP 195 says of an offer, and which of it browsers do not do: `Net.Test.TlsAdvice.advice_and_browsers`; TLS 1.2, rule by rule: `Net.Test.Tls12Rules.pseudorandom_functions`, `Net.Test.Tls12Rules.suites_by_their_names`, `Net.Test.Tls12Rules.suites_of_other_texts`, `Net.Test.Tls12Rules.keys_from_the_block`, `Net.Test.Tls12Rules.records_come_back`, `Net.Test.Tls12Rules.what_stands_in_a_record`, `Net.Test.Tls12Rules.paddings`, `Net.Test.Tls12Rules.limits_of_records`, `Net.Test.Tls12Rules.server_hellos`, `Net.Test.Tls12Rules.order_of_messages`, `Net.Test.Tls12Rules.shares_of_a_server`, `Net.Test.Tls12Rules.keys_for_suites`, `Net.Test.Tls12Rules.exchanges_over_fields`, `Net.Test.Tls12Rules.secrets_under_a_key`, `Net.Test.Tls12Rules.whole_connections`, `Net.Test.Tls12Rules.ends_of_a_handshake`, `Net.Test.Tls12Rules.alerts_of_a_server`, `Net.Test.Tls12Rules.warnings_are_counted`, `Net.Test.Tls12Rules.beginnings_that_nobody_makes`, `Net.Test.Tls12Rules.ends_before_a_server_hello`, `Net.Test.Tls12Rules.certificates_of_a_client`, `Net.Test.Tls12Rules.sessions_that_go_on`, `Net.Test.Tls12Rules.client_hellos`, `Net.Test.Tls12Rules.names_of_servers`, `Net.Test.Tls12Rules.false_starts`, `Net.Test.Tls12Rules.lists_for_early_data`, `Net.Test.Tls12Rules.choices_about_a_server`, `Net.Test.HttpFields.names_on_the_way`, `Net.Test.Tls12Rules.other_handshakes`, `Net.Test.Tls12Rules.before_the_server_is_known`, `Net.Test.Tls12Rules.points_and_groups`, `Net.Test.Tls12Rules.parameters_of_a_digest`, `Net.Test.Tls12Rules.answers_that_nobody_follows`, `Net.Test.Tls12Rules.longest_records`, `Net.Test.Tls12Rules.examples_of_the_language`; its server, with the client: `Net.Test.Tls12Server.whole_connections`, `Net.Test.Tls12Server.versions_of_a_server`, `Net.Test.Tls12Server.sessions_of_a_server`, `Net.Test.Tls12Server.tickets_of_a_server`, `theorem Net.Tls12.opens_what_it_sealed`, `Net.Test.Tls12Server.older_secrets_at_a_server`, `Net.Test.Tls12Server.certificates_of_an_older_client`, `Net.Test.Tls12Server.other_handshakes_at_a_server`, `Net.Test.Tls12Server.records_of_an_older_server`, `Net.Test.Tls12Server.fragments_at_once`, `Net.Test.TlsServer.server_hello_in_pieces`; what it refuses, rule by rule: `Net.Test.Tls12Server.parameters_of_an_older_client`, `Net.Test.Tls12Server.suites_with_all_that_belongs_to_them`, `Net.Test.Tls12Server.primes_for_a_key`, `Net.Test.Tls12Server.orders_that_contradict`, `Net.Test.Tls12Server.answers_to_a_client`, `Net.Test.Tls12Server.shares_of_an_older_client`, `Net.Test.Tls12Server.secrets_that_are_wrong`, `theorem Net.Tls.decryptBlinded_eq`, `Net.Test.Tls12Server.requests_of_an_older_server`, `Net.Test.Tls12Server.bindings_at_a_server`, `Net.Test.Tls12Server.ends_of_a_server`; values that mean nothing: `Net.Test.Grease.greased_as_chromium`, `Net.Test.Grease.greased_offers`, `Net.Test.Grease.greased_again`, `theorem Net.Tls.isGrease_grease`; records of DTLS 1.2: `Net.Test.Datagrams12.records_of_openssl`, `Net.Test.Datagrams12.records_are_written_again`, `Net.Test.Datagrams12.records_are_thrown_away`, `Net.Test.Datagrams12.failures_end_a_connection`, `Net.Test.Datagrams12.windows`, `Net.Test.Datagrams12.writing_of_records`, `theorem Net.Dtls.Window.never_twice`; the MAC behind what is encrypted: `Net.Test.EncryptThenMac.records_with_the_mac_behind`, `theorem Net.Tls12.Direction.unsealFirst_protectFirst`, `Net.Test.EncryptThenMac.records_that_are_refused`, `Net.Test.EncryptThenMac.lengths_with_the_mac_behind`, `Net.Test.EncryptThenMac.ways_of_the_mac`, `Net.Test.EncryptThenMac.hellos_about_the_mac`, `Net.Test.EncryptThenMac.connections_with_an_older_end`, `Net.Test.EncryptThenMac.offers_about_the_mac`, `Net.Test.EncryptThenMac.other_handshakes_and_the_mac`; against OpenSSL: `xtask differential net/openssl`; `TODO suite net/bogo`, `TODO suite net/tls-anvil` | unit, conformance |
 | FR11 | `TODO suite crypto/x509` (its `limbo` and `pkits` slices); `TODO certificate_errors_are_blocked_effects` | conformance, unit |
 | FR12 | where a service is (RFC 2782): `Net.Test.Dns.names_of_domains`, `Net.Test.Dns.servers_of_rfc2782`, `Net.Test.Dns.weights_of_rfc2782`, `Net.Test.Dns.records_of_a_name`, `Net.Run.DnsTest.answers_about_names`, `theorem Net.Dns.Srv.ordered_perm`, `theorem Net.Dns.Srv.ordered_sorted`; `TODO happy_eyeballs_cases`; `TODO svcb_rfc9460_appendix_d` | unit, proof |
@@ -157,7 +452,19 @@ end Cookies
 | FR18 | alternative services (RFC 7838) and the origins of a connection (RFC 8336): `Net.Test.Places.examples_of_rfc7838`, `Net.Test.Places.values_of_alternatives`, `Net.Test.Places.alternatives_that_are_kept`, `Net.Test.Places.ways_to_an_origin`, `Net.Test.Places.connections_to_a_service`, `Net.Test.Places.connections_for_a_request`, `Net.Test.Places.alternatives_of_a_frame`, `Net.Test.Places.origins_as_text`, `Net.Test.Places.origins_of_a_connection`, `Net.Test.Places.connections_for_an_origin`, `Net.Test.Places.frames_of_extensions`, `Net.Test.Places.extensions_in_node`, `Net.Test.Places.servers_of_extensions`, `Net.Run.PlacesTest.answers_about_services`, `Net.Run.PlacesTest.answers_about_origins`; `TODO suite wpt/fetch/compression-dictionary`; `TODO coalescing_cases` | conformance, unit |
 | FR19 | what the clients of three browsers make of alerts and of a server that knows nothing of RFC 7366: `xtask differential net/chromium`, `xtask differential net/firefox`, `xtask differential net/webkit`, whose own test is `what_a_browser_does_otherwise_is_refused`; `TODO xtask differential chromium --net`, `TODO xtask differential firefox --net`, `TODO xtask differential webkit --net` (the rest of their profiles) | differential |
 | FR20 | `review: phase 1 on main before phase 2; no invented bytes above a missing protocol` | review |
-| FR21 | `xtask differential net/openssl` (a client and a server of TLS 1.2 and 1.3), `xtask differential net/quic` (a client and a server of QUIC, each with OpenSSL's other end), `xtask differential net/http1`, `xtask differential net/messages`, `xtask differential net/http2` (HTTP in Node), whose own tests are `unknown_events_of_messages_are_refused`, `known_differences_of_messages_are_only_these`, `a_line_that_is_not_whole_gets_its_end`, `heads_that_node_has_refused_already`, `wrong_connections_of_quic_are_refused` and `numbers_of_variable_length`; `TODO xtask conformance wpt` (FR21's directories); `TODO xtask differential chromium --net` | conformance, differential |
+| FR21 | `a_line_that_is_not_whole_gets_its_end` | conformance, differential |
+| FR21 | `heads_that_node_has_refused_already` | conformance, differential |
+| FR21 | `known_differences_of_messages_are_only_these` | conformance, differential |
+| FR21 | `numbers_of_variable_length` | conformance, differential |
+| FR21 | `TODO xtask conformance wpt` (FR21's directories) | conformance, differential |
+| FR21 | `TODO xtask differential chromium --net` | conformance, differential |
+| FR21 | whose own tests are `unknown_events_of_messages_are_refused` | conformance, differential |
+| FR21 | `wrong_connections_of_quic_are_refused` | conformance, differential |
+| FR21 | `xtask differential net/http1` | conformance, differential |
+| FR21 | `xtask differential net/http2` (HTTP in Node) | conformance, differential |
+| FR21 | `xtask differential net/messages` | conformance, differential |
+| FR21 | `xtask differential net/openssl` (a client and a server of TLS 1.2 and 1.3) | conformance, differential |
+| FR21 | `xtask differential net/quic` (a client and a server of QUIC, each with OpenSSL's other end) | conformance, differential |
 | FR22 | `xtask conformance net/profiles` (Node's client and server, each case here and in Node), `lines_of_http1`, `lines_of_requests`, `lines_of_messages`, `lines_of_http2`, `lines_of_tls`, `hellos_by_their_words`, `answers_of_servers`, `connections_that_go_back`, `servers_that_are_strange`, `what_node_does_is_for_the_comparison_alone`, `nobody_switches_on_what_goes_against_a_text`, `Net.Test.Http1.departures_of_node`, `Net.Test.Http1.leeway_stands_alone`, `Net.Test.Http2.departures_of_node`, `Net.Test.TlsRules.offers_that_nobody_may_make`; `TODO stack_rules_match_their_stacks` (the browsers) | conformance, unit |
 | FR23 | `theorem Net.codecs_round_trip`, `theorem Net.wholes_round_trip`, `theorem Net.Hpack.readNumber_writeNumber`, `theorem Net.Hpack.Representation.read_write`, `theorem Net.Hpack.Encoder.run_pickAll`, `theorem Net.h2_states_respected`, `TODO theorem Net.quic_states_respected`, `theorem Net.flow_control_respected`, `TODO theorem Net.secure_cookies_never_cleartext`, `TODO theorem Net.strict_cookies_same_site`, `theorem Net.no_store_never_reused`; no byte of a request's content is a part of another one: `theorem Net.Http1.nothing_behind_unread`, `theorem Net.Http1.begins_behind_ends`, `theorem Net.Http1.content_is_content`, `theorem Net.Http1.chunk_is_content`; `TODO theorem Net.client_frames_masked`, `TODO theorem Net.tls13_traces` | proof |
 

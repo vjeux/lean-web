@@ -131,6 +131,48 @@ def answers_to_first_datagrams : Bool :=
 
 #guard answers_to_first_datagrams
 
+/-- The packets that an end sent, in their order, each by its kind and what it carries of some frames. -/
+private def sentBy (said : List Json) (frames : List String) : List String :=
+  (said.flatMap fun one => ((one.field? "shown").bind (·.arr?)).getD []).flatMap fun line => match line.arr?.map (·.filterMap Json.str?) with
+    | some ("out" :: packets) => packets.map fun own => " ".intercalate ((own.splitOn " ").headD "" :: frames.filter fun frame => 1 < (own.splitOn frame).length)
+    | _ => []
+
+/-- spec 069 FR9, FR21: the handshake as RFC 9000 draws it in Figure 4, with a question in 0-RTT: the client's Initial packet with CRYPTO frames and the question behind it, the server's Initial and Handshake packets with CRYPTO frames,
+the client's Handshake packet with CRYPTO frames, and HANDSHAKE_DONE in a 1-RTT packet of the server (RFC 9000, 7). -/
+def handshake_of_rfc9000 : Bool :=
+  let before := connected
+  let (hello, own) := ({ before with ours := [], theirs := [], server := { before.server with connection := none } } : Both).say false ([yes "again", yes "early", yes "shows"] ++ begins)
+  let (_, own) := own.say false [text "do" "open"]
+  let (question, own) := own.say false [text "do" "write", number "id" 0, text "bytes" "6869", yes "isEnd"]
+  let own := (own.carry 60 true hello).carry 60 true question
+  let frames := ["CRYPTO", "STREAM", "HANDSHAKE_DONE"]
+  (sentBy own.ours frames).take 5 == ["Initial CRYPTO", "0-RTT STREAM", "Initial", "Handshake CRYPTO", "1-RTT"] && (sentBy own.ours frames).drop 5 == ["1-RTT", "1-RTT"]
+
+#guard handshake_of_rfc9000
+
+/-- The kind and the connection IDs of each packet that an end sent, where those of the other end have `size` bytes. -/
+private def idsIn (said : List Json) (size : Nat) : List (Option PacketKind × Bytes × Bytes) :=
+  (said.flatMap fun one => ((one.field? "out").bind (·.arr?)).getD []).flatMap fun datagram =>
+    (((datagram.field? "bytes").bind (·.hex?)).elim [] (Outer.split · size)).filterMap fun
+      | .sealed packet => some (some packet.kind, packet.destination, packet.source)
+      | .retry _ packet => some (none, packet.destination_connection_id, packet.source_connection_id)
+      | _ => none
+
+/-- spec 069 FR9, FR21: the connection IDs of a handshake as RFC 9000 draws them in Figure 7, and in Figure 8 with a Retry packet: the client goes on with the ID that the server has chosen, first that of the Retry packet and then that of the first Initial packet, and
+the server always with the client's (RFC 9000, 7.3). -/
+def ids_of_rfc9000 : Bool :=
+  let (s1, s3, c1) := ("first ID".toUTF8, "serving.".toUTF8, "client".toUTF8)
+  let own := connected
+  let retried := connected [] [yes "retries"]
+  let s2 := ((idsIn retried.theirs 6).head?.map (·.2.2)).getD .empty
+  let fromClient : List (Option PacketKind × Bytes × Bytes) := [(some .initial, s3, c1), (some .handshake, s3, c1), (some .oneRtt, s3, .empty)]
+  let fromServer : List (Option PacketKind × Bytes × Bytes) := [(some .initial, c1, s3), (some .handshake, c1, s3), (some .oneRtt, c1, .empty)]
+  (idsIn own.ours 8).take 4 == (some .initial, s1, c1) :: fromClient && (idsIn own.theirs 6).take 3 == fromServer &&
+    s2.size == 8 && ![s1, s3].contains s2 &&
+    (idsIn retried.ours 8).take 5 == (some .initial, s1, c1) :: (some .initial, s2, c1) :: fromClient && (idsIn retried.theirs 6).take 4 == (none, c1, s2) :: fromServer
+
+#guard ids_of_rfc9000
+
 /-- spec 069 FR9, FR21: an ID that the client has retired is for nobody any more at the server, and all of them are for nobody once the connection is over, which is some time behind its end (RFC 9000, 5.1.1 and 10.2); none of them is given again, for its token comes from the same key (RFC 9000, 10.3.2). -/
 def answers_about_ids_that_are_gone : Bool :=
   let (first, chosen) := ("serving.".toUTF8, "first ID".toUTF8)

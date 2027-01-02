@@ -70,7 +70,7 @@
   The risk associated with not providing flow control for DATAGRAM frames
 5.3/3 reader
   For example, it might not be able to store the frame contents in memory.
-5.3/4 choice
+5.3/4 Net.Quic.Connection.onFrame
   However, since DATAGRAM frames are inherently unreliable, they MAY be
 5.4/1 Net.Quic.Connection.fill
   DATAGRAM frames employ the QUIC connection's congestion controller.

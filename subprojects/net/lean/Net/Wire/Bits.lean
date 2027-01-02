@@ -87,7 +87,7 @@ def only (b : Bits n α) (isRight : α → Bool) (wrong : Wrong) : Bits n α whe
       obtain ⟨right, write⟩ := Fault.demand_ok.mp h
       exact bind_ok.mpr ⟨a, (b.read_iff lt).mpr write, Fault.demand_ok.mpr ⟨right, rfl⟩⟩
 
-/-- A field that always has this value, and so says nothing. -/
+/-- A field that always has this value, and so says nothing. [RFC 8999: 4/9; RFC 9000: 1.3/11] -/
 def constant [BEq α] [LawfulBEq α] (b : Bits n α) (value : α) : Bits n Unit where
   write _ := b.write value
   read bits := do

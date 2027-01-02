@@ -13,7 +13,8 @@ namespace Net.Http
 
 open Net.Grammar
 
-/-- The five parts of an address. One that is not there is something else than one that is empty (RFC 3986, 5.3). -/
+/-- The five parts of an address. One that is not there is something else than one that is empty (RFC 3986, 5.3): "A component is undefined if its associated delimiter does not appear in the URI
+reference; the path component is never undefined, though it may be empty" (RFC 3986, 5.2.1). -/
 structure Uri where
   scheme : Option Bytes := none
   authority : Option Bytes := none
@@ -29,7 +30,8 @@ private def cut (stops : List UInt8) (own : List UInt8) : List UInt8 × List UIn
 private def pack (own : List UInt8) : Bytes := ⟨own.toArray⟩
 
 /-- The parts of an address or a reference, by the first sign that ends each of them: `:` a scheme, `/`, `?` or `#` an
-authority, `?` or `#` a path, `#` a query (RFC 3986, B). -/
+authority, `?` or `#` a path, `#` a query (RFC 3986, B), as `^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?` finds them. So is a base "parsed into the five main components described in Section 3"
+(RFC 3986, 5.2.1), and a reference too (RFC 3986, 5.2.2). [RFC 3986: 3/9; 5.2.2/2; B/3, 7, 9, 12] -/
 def Uri.parse (own : Bytes) : Uri :=
   let all := own.toList
   let (first, rest) := cut [0x3a, 0x2f, 0x3f, 0x23] all
@@ -48,42 +50,63 @@ def Uri.parse (own : Bytes) : Uri :=
     | _ => none
   { scheme, authority, path := pack path, query, fragment }
 
-/-- The address with these parts (RFC 3986, 5.3). -/
+/-- The address with these parts (RFC 3986, 5.3): "if defined(scheme) then append scheme to result; append ":" to result; endif;" "if defined(authority) then append "//" to result; append authority to result; endif;"
+"append path to result;" "if defined(query) then append "?" to result; append query to result; endif;" "if defined(fragment) then append "#" to result; append fragment to result; endif;". [RFC 3986: 5.3/3 to 9] -/
 def Uri.write (own : Uri) : Bytes :=
   let after (before : String) (part : Option Bytes) (behind : String := "") : Bytes :=
     part.elim .empty fun part => before.toUTF8 ++ part ++ behind.toUTF8
   after "" own.scheme ":" ++ after "//" own.authority ++ own.path ++ after "?" own.query ++ after "#" own.fragment
 
-/-- The segments of a path without `.` and `..`, each with the `/` before it (RFC 3986, 5.2.4). `out` has those that stay, the
-last one first. -/
+/-- A path without the segments `.` and `..`, `remove_dot_segments` (RFC 3986, 5.2.4): "The input buffer is initialized with the now-appended
+path components and the output buffer is initialized to the empty string", and "While the input buffer is not empty, loop as follows:"
+
+* A: "If the input buffer begins with a prefix of "../" or "./", then remove that prefix from the input buffer";
+* B: "if the input buffer begins with a prefix of "/./" or "/.", where "." is a complete path segment, then replace that prefix with "/" in
+  the input buffer";
+* C: "if the input buffer begins with a prefix of "/../" or "/..", where ".." is a complete path segment, then replace that prefix with "/"
+  in the input buffer and remove the last segment and its preceding "/" (if any) from the output buffer";
+* D: "if the input buffer consists only of "." or "..", then remove that from the input buffer";
+* E: "move the first path segment in the input buffer to the end of the output buffer, including the initial "/" character (if any) and any
+  subsequent characters up to, but not including, the next "/" character or the end of the input buffer."
+
+"Finally, the output buffer is returned as the result of remove_dot_segments."
+
+"This is done after the path is extracted from a reference, whether or not the path was relative, in order to remove any invalid or extraneous dot-segments prior to forming the target URI" (RFC 3986, 5.2.4). So where `..` comes more often than there are
+segments before it, none is left: "Parsers must be careful in handling cases where there are more ".." segments in a relative-path reference than there are hierarchical levels in the base URI's path" (RFC 3986, 5.4.2), and "parsers must remove the dot-segments
+"." and ".." when they are complete components of a path, but not when they are only part of a segment" (RFC 3986, 5.4.2). [RFC 3986: 5.2.4/5 to 14, 19, 21] -/
 def withoutDots (path : Bytes) : Bytes :=
-  let starts := path.toList.head? == some 0x2f
-  let all := segments path.toList
-  let all := if starts then all.drop 1 else all
-  let (out, isOpen) := go [] all
-  let text := join "/".toUTF8 (out.reverse ++ if isOpen then [.empty] else [])
-  if starts then "/".toUTF8 ++ text else text
+  pack (go path.size path.toList [])
 where
-  segments (own : List UInt8) : List Bytes :=
-    let rec cutAll (now : List UInt8) : List UInt8 → List Bytes
-      | [] => [pack now.reverse]
-      | b :: more => if b == 0x2f then pack now.reverse :: cutAll [] more else cutAll (b :: now) more
-    cutAll [] own
-  /-- The segments that stay, and whether the path ends behind a `/`. -/
-  go (out : List Bytes) : List Bytes → List Bytes × Bool
-    | [] => (out, false)
-    | [last] =>
-      if last == ".".toUTF8 then (out, true)
-      else if last == "..".toUTF8 then (out.drop 1, true)
-      else (last :: out, false)
-    | a :: more =>
-      if a == ".".toUTF8 then go out more
-      else if a == "..".toUTF8 then go (out.drop 1) more
-      else go (a :: out) more
+  /-- One step after the other. Each makes the input shorter, so there are no more than it has bytes. The output has its last byte first. -/
+  go : (steps : Nat) → (input output : List UInt8) → List UInt8
+    | 0, _, output | _, [], output => output.reverse
+    | steps + 1, input, output => match input with
+      -- A
+      | 0x2e :: 0x2e :: 0x2f :: rest | 0x2e :: 0x2f :: rest => go steps rest output
+      -- B
+      | 0x2f :: 0x2e :: 0x2f :: rest => go steps (0x2f :: rest) output
+      | [0x2f, 0x2e] => go steps [0x2f] output
+      -- C
+      | 0x2f :: 0x2e :: 0x2e :: 0x2f :: rest => go steps (0x2f :: rest) (withoutLast output)
+      | [0x2f, 0x2e, 0x2e] => go steps [0x2f] (withoutLast output)
+      -- D
+      | [0x2e] | [0x2e, 0x2e] => go steps [] output
+      -- E
+      | first :: rest => let (segment, rest) := cut [0x2f] rest; go steps rest (segment.reverse ++ first :: output)
+      | [] => output.reverse
+  withoutLast (output : List UInt8) : List UInt8 :=
+    (cut [0x2f] output).2.drop 1
 
 /-- A reference from the place of an address: "A URI reference is resolved to its absolute form" (RFC 9110, 7.1), by the steps
-of RFC 3986, 5.2.2. "Unless otherwise indicated, URI references are parsed relative to the target URI" (RFC 9110, 4.1). -/
+of RFC 3986, 5.2.2. "Unless otherwise indicated, URI references are parsed relative to the target URI" (RFC 9110, 4.1).
+
+"A non-strict parser may ignore a scheme in the reference" when it is that of the base (see RFC 3986, 5.2.2), and this one does: `http:g` is `g` for `http`, as it is for all browsers. "Its use should be avoided but is
+allowed for backward compatibility" (RFC 3986, 5.4.2). "Although the following abnormal examples are unlikely to occur in normal practice, all URI parsers should be capable of resolving them consistently" (RFC 3986, 5.4.2).
+
+The base needs no authority and no path: "only the scheme component is required to be present in a base URI; the other components may be empty or undefined" (RFC 3986, 5.2.1). [RFC 3986: 5.2.2/3 to 5] -/
 def Uri.resolve (base reference : Uri) : Uri :=
+  let isOfBase := reference.scheme.isSome && reference.scheme.map lower == base.scheme.map lower
+  let reference := if isOfBase then { reference with scheme := none } else reference
   if reference.scheme.isSome then { reference with path := withoutDots reference.path }
   else if reference.authority.isSome then { reference with scheme := base.scheme, path := withoutDots reference.path }
   else if reference.path.size = 0 then
@@ -92,7 +115,9 @@ def Uri.resolve (base reference : Uri) : Uri :=
     { base with path := withoutDots reference.path, query := reference.query, fragment := reference.fragment }
   else { base with path := withoutDots (merged reference.path), query := reference.query, fragment := reference.fragment }
 where
-  /-- The path of the base up to its last `/`, and the one of the reference behind it (RFC 3986, 5.2.3). -/
+  /-- "If the base URI has a defined authority component and an empty path, then return a string consisting of "/" concatenated with the
+  reference's path; otherwise," over the page's end "return a string consisting of the reference's path component appended to all but the
+  last segment of the base URI's path" (see RFC 3986, 5.2.3). -/
   merged (path : Bytes) : Bytes :=
     if base.authority.isSome && base.path.size = 0 then "/".toUTF8 ++ path
     else pack ((base.path.toList.reverse.dropWhile (· != 0x2f)).reverse) ++ path
@@ -165,7 +190,7 @@ def Origin.ascii (own : Origin) : Bytes :=
     if defaultPort own.scheme == some own.port then .empty else (":" ++ toString own.port).toUTF8
 
 /-- The origin whose ASCII serialization some bytes are, and nothing else that names one: no letter in upper case, no port that could be
-left out, and no path. `null` is none, for no address has such an origin. -/
+left out, and no path. `null` is none, for no address has such an origin. [RFC 8336: A/15] -/
 def Origin.parse? (own : Bytes) : Option Origin := do
   let uri := Uri.parse own
   let origin ← uri.origin?
@@ -223,7 +248,7 @@ def Uri.normal (own : Uri) (isOptions : Bool := false) : Uri :=
     query := own.query.map fun query => pack (normalEscapes query.toList) }
 
 /-- Whether two addresses are the same for HTTP: "Two HTTP URIs that are equivalent after normalization (using any method) can
-be assumed to identify the same resource" (RFC 9110, 4.2.3). -/
+be assumed to identify the same resource" (RFC 9110, 4.2.3). Whoever has a reference resolves it before: "A URI reference must be transformed to its target URI before it can be normalized" (RFC 3986, 5.2.1). -/
 def Uri.isSame (a b : Uri) : Bool :=
   a.normal == b.normal
 

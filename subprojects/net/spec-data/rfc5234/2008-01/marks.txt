@@ -16,10 +16,44 @@
   In certain contexts, a specific mapping (encoding) of values into a
 2.3/5 head
   The following bases are currently defined:
+2.3/6 Net.Grammar.Core.bin_val
+  b = binary
+2.3/7 Net.Grammar.Core.dec_val
+  d = decimal
+2.3/8 Net.Grammar.Core.hex_val
+  x = hexadecimal
+2.3/9 head
+  Hence:
+2.3/10 Net.Abnf.bytes
+  CR = %d13
+2.3/11 Net.Abnf.bytes
+  CR = %x0D
 2.3/14 head
   Hence:
+2.3/15 Net.Abnf.bytes
+  CRLF = %d13.10
 2.3/17 head
   Hence:
+2.3/18 Net.Abnf.text
+  command = "command string"
+2.3/20 head
+  NOTE:
+2.3/22 head
+  Hence:
+2.3/23 Net.Abnf.text
+  rulename = "abc"
+2.3/24 head
+  and:
+2.3/25 Net.Abnf.text
+  rulename = "aBc"
+2.3/28 head
+  For example:
+2.3/29 Net.Abnf.bytes, Net.Abnf.inOrder
+  rulename = %d97 %d98 %d99
+2.3/30 head
+  or
+2.3/31 Net.Abnf.bytes
+  rulename = %d97.98.99
 2.4/1 reader
   External representations of terminal value characters will vary according
 2.4/2 reader
@@ -30,12 +64,20 @@
   By separating external encoding from the syntax, it is intended that
 3.1/2 head
   For example:
+3.1/3 Net.Abnf.bytes
+  foo = %x61 ; a
+3.1/4 Net.Abnf.bytes
+  bar = %x62 ; b
+3.1/5 Net.Abnf.inOrder
+  mumble = foo bar foo
 3.1/7 reader
   Linear white space: Concatenation is at the core of the ABNF parsing
 3.1/8 reader
   A string of contiguous characters (values) is parsed according to the
 3.1/9 reader
   For Internet specifications, there is some history of permitting linear
+3.1/10 head
+  NOTE:
 3.1/11 reader
   This specification for ABNF does not provide for implicit specification
 3.1/12 out it says how standards are to be written
@@ -44,6 +86,10 @@
   It is often useful to provide for such white space in "core" rules that
 3.1/14 reader
   The "core" rules might be formed into a lexical analyzer or simply be
+3.2/3 Net.Abnf.oneOf
+  foo / bar
+3.2/5 head
+  NOTE:
 3.3/1 reader
   It is sometimes convenient to specify a list of alternatives in
 3.3/2 reader
@@ -64,10 +110,18 @@
   ruleset = alt1 / alt2 / alt3 / alt4 / alt5
 3.4/2 head
   Hence:
+3.4/3 Net.Abnf.range
+  DIGIT = %x30-39
 3.4/4 head
   is equivalent to:
+3.4/5 Net.Abnf.oneOf
+  DIGIT = "0" / "1" / "2" / "3" / "4" / "5" / "6" /
+3.4/6 Net.Abnf.oneOf
+  "7" / "8" / "9"
 3.4/9 head
   Hence, to specify one printable character between end-of-line sequences,
+3.4/10 Net.Abnf.inOrder, Net.Abnf.range
+  char-line = %x0D.0A %x20-7E %x0D.0A
 3.5/7 head
   NOTE:
 3.5/8 out it says how standards are to be written
@@ -86,6 +140,12 @@
   A rule of the form:
 3.8/1 head
   Square brackets enclose an optional element sequence:
+3.8/2 Net.Abnf.optional
+  [foo bar]
+3.8/3 head
+  is equivalent to
+3.8/4 Net.Abnf.optional
+  *1(foo bar).
 3.9/2 reader
   This is a simple way of including useful notes in parallel with the
 3.10/1 head

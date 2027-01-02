@@ -220,7 +220,7 @@ def Client.firstFlight (offer : Offer) (chance : Chance) (psks : List (PreShared
 accepting) unless specifically requested by the application" (RFC 9846, F.5), which is `hasEarly`: "clients […] MUST only send
 early data which they deem safe to be replayed" (RFC 9846, 8). They need a key that the server takes them with, and an offer
 with what belongs to that key. An offer "SHOULD advertise at least one cipher suite indicating a Hash associated with the PSK"
-(RFC 9846, 4.2.2). `now` is the time in milliseconds. -/
+(RFC 9846, 4.2.2). `now` is the time in milliseconds. [RFC 9000: 7/10] -/
 def Client.start (offer : Offer) (chance : Chance) (psks : List (PreShared × Nat) := []) (hasEarly : Bool :=
   false) (now : Nat := 0) :
     Option (Client × List Output) := do
@@ -532,7 +532,7 @@ responds with its Authentication messages, namely Certificate and CertificateVer
 With early data that were taken an `EndOfEarlyData` goes before them under the early keys: "the client MUST send an
 EndOfEarlyData message after receiving the server Finished", and without that answer "the client MUST NOT send an EndOfEarlyData
 message" (RFC 9846, 4.6); QUIC and DTLS never have one (RFC 9001, 8.3; RFC 9147, 5.6). The keys for application data come from
-the transcript up to the server's `Finished` (RFC 9846, 7.1). -/
+the transcript up to the server's `Finished` (RFC 9846, 7.1). [RFC 9001: 8.2/14; 8.3/1, 3, 5] -/
 def Client.finish (own : Client) : Step := do
   if own.stage != .answer || own.pending.isSome || own.chosen.isNone && own.peerKey.isNone then return (own, [])
   if own.request.isSome && own.identity.isNone then return (own, [])

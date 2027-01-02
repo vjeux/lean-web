@@ -17,7 +17,7 @@ open Net.Http Net.Grammar
 
 /-! ## The field -/
 
-/-- An alternative service: "Formally, an alternative service is identified by the combination of" these three (RFC 7838, 2). -/
+/-- An alternative service: "Formally, an alternative service is identified by the combination of" these three (RFC 7838, 2). [RFC 7838: 2/21, 22] -/
 structure Service where
   /-- "An Application Layer Protocol Negotiation (ALPN) protocol name". It "implicitly includes TLS in the suite of protocols it
   identifies, unless specified otherwise in its definition", as `h2c` does. -/
@@ -41,7 +41,7 @@ structure Alternative where
   persists : Bool := false
 deriving DecidableEq, Repr
 
-/-- What a value of `Alt-Svc` says. -/
+/-- What a value of `Alt-Svc` says. [RFC 7838: 3/3] -/
 inductive Offered where
   /-- "[T]he origin requests all alternatives for that origin to be invalidated" (RFC 7838, 3). -/
   | clear
@@ -49,7 +49,7 @@ inductive Offered where
   | services (all : List Alternative)
 deriving DecidableEq, Repr
 
-/-- A text without its escapes: `%3D` is `=` (see RFC 3986, 2.1). A `%` without two digits behind it stays. -/
+/-- A text without its escapes: `%3D` is `=` (see RFC 3986, 2.1). A `%` without two digits behind it stays. [RFC 7838: 3/22] -/
 def unescaped : List UInt8 → List UInt8
   | 0x25 :: a :: b :: more =>
     match hexValue? a, hexValue? b with
@@ -62,7 +62,7 @@ def unescaped : List UInt8 → List UInt8
 unknown parameter was not present" (RFC 7838, 3), and "Clients MUST ignore "persist" parameters with values other than "1"" (RFC 7838,
 3.1); so is `ma` when it is no number. "Note that all field elements that allow "quoted-string" syntax MUST be processed as per Section
 3.2.6 of [RFC7230]" (RFC 7838, 3), for whom it is the same to stand between quotation marks. `none` for one that has not the form of an
-`alt-value`, or whose authority is none. -/
+`alt-value`, or whose authority is none. [RFC 7838: 3/16, 18, 19, 33; 3.1/1] -/
 def Alternative.parse? (own : Bytes) : Option Alternative := do
   guard ((Grammar.AltSvc.alt_value.find own).isSome)
   let service :: more := parts own | none
@@ -79,7 +79,7 @@ def Alternative.parse? (own : Bytes) : Option Alternative := do
 /-- What a field says, from all of its lines, or the value of a frame. "A field value containing the special value "clear" indicates that
 the origin requests all alternatives for that origin to be invalidated (including those specified in the same response, in case of an
 invalid reply containing both "clear" and alternative services)" (RFC 7838, 3). A member that is none is left out, and `none` is for a
-field without one that is: it says nothing. -/
+field without one that is: it says nothing. [RFC 7838: 3/3, 26, 27] -/
 def Offered.read? (lines : List Bytes) : Option Offered :=
   let all := lines.flatMap members
   if all.contains "clear".toUTF8 then some .clear
@@ -89,7 +89,7 @@ def Offered.read? (lines : List Bytes) : Option Offered :=
 
 /-- The name of a protocol in the field: "Octets not allowed in tokens […] MUST be percent-encoded […]. Consequently, the octet representing
 the percent character "%" (hex 25) MUST be percent-encoded as well", others "MUST NOT be percent-encoded", and "uppercase hex digits MUST be
-used", so that there is "precisely one way to represent any ALPN protocol name" (RFC 7838, 3). -/
+used", so that there is "precisely one way to represent any ALPN protocol name" (RFC 7838, 3). [RFC 7838: 3/22] -/
 def escapedProtocol (own : Bytes) : Bytes :=
   let digit (n : Nat) : UInt8 := UInt8.ofNat (if n < 10 then 0x30 + n else 0x37 + n)
   ⟨(own.toList.flatMap fun b =>
@@ -145,13 +145,13 @@ structure Rules where
 deriving DecidableEq, Repr
 
 /-- How many seconds ago a response was generated when it came, by its `Age` and by how long it took: "See Section 4.2.3 of [RFC7234] for
-details on determining the response age" (RFC 7838, 3.1). That section is 4.2.3 of RFC 9111 now. -/
+details on determining the response age" (RFC 7838, 3.1). That section is 4.2.3 of RFC 9111 now. [RFC 7838: 3.1/5, 11] -/
 def ageAt (headers : Fields) (asked came : Time) : Nat :=
   max (came - dateValue headers came).toNat (ageValue headers + (came - asked).toNat)
 
 /-- What a client has behind an offer for an origin, by whichever way it came: "its value invalidates and replaces all cached alternative
 services for that origin" (RFC 7838, 3.1). `age` is how old the offer is, for "[t]he delta-seconds value indicates the number of seconds
-since the response was generated for which the alternative service is considered fresh". One that is over already is not kept. -/
+since the response was generated for which the alternative service is considered fresh". One that is over already is not kept. [RFC 7838: 2.2/4; 3.1/5, 10] -/
 def Known.replace (all : List Known) (origin : Origin) (offered : Offered) (now : Time) (age : Nat := 0) : List Known :=
   let others := all.filter (·.origin != origin)
   match offered with
@@ -161,7 +161,7 @@ def Known.replace (all : List Known) (origin : Origin) (offered : Offered) (now 
         until_ := now + (one.maxAge - age : Nat), persists := one.persists }
 
 /-- With a response: "An Alt-Svc header field in a 421 (Misdirected Request) response MUST be ignored" (RFC 7838, 6), and one without the
-field, or with nothing in it that is an offer, changes nothing. One that a cache answers has said it before. -/
+field, or with nothing in it that is an offer, changes nothing. One that a cache answers has said it before. [RFC 7838: 2.4/4; 3.1/1, 11] -/
 def Known.hear (all : List Known) (origin : Origin) (status : Nat) (headers : Fields) (asked came : Time) : List Known :=
   match if status = 421 then none else Offered.read? (headers.values "Alt-Svc") with
   | none => all
@@ -169,7 +169,7 @@ def Known.hear (all : List Known) (origin : Origin) (status : Nat) (headers : Fi
 
 /-- With an ALTSVC frame: that is "semantically equivalent to receiving an Alt-Svc header field. As a result, the ALTSVC frame causes
 alternative services for the corresponding origin to be replaced", and "An association with an origin that the client does not consider
-authoritative for the current connection MUST be ignored" (RFC 7838, 4). `originOf` says for which origin the request on a stream is. -/
+authoritative for the current connection MUST be ignored" (RFC 7838, 4). `originOf` says for which origin the request on a stream is. [RFC 7838: 4/5, 13, 21] -/
 def Known.told (all : List Known) (isAuthoritative : Origin → Bool) (originOf : Nat → Option Origin) (about : Http2.About) (value : Bytes)
     (now : Time) : List Known :=
   let origin := match about with
@@ -180,7 +180,7 @@ def Known.told (all : List Known) (isAuthoritative : Origin → Bool) (originOf 
   | _, _ => all
 
 /-- Another network: "clients SHOULD remove from cache all alternative services that lack the "persist" flag with the value "1" when they
-detect such a change" (RFC 7838, 2.2; RFC 7838, 3.1). -/
+detect such a change" (RFC 7838, 2.2; RFC 7838, 3.1). [RFC 7838: 3.1/14] -/
 def Known.changeNetwork (all : List Known) : List Known :=
   all.filter (·.persists)
 
@@ -214,7 +214,7 @@ def Service.isUsable (rules : Rules) (origin : Origin) (own : Service) : Bool :=
 to the associated origin as soon as it is available, provided the alternative service information is fresh" (RFC 7838, 2.4), and what the
 server likes best comes first among those of one protocol (RFC 7838, 3). None to a proxy: "A client configured to use a proxy for a given
 request SHOULD NOT directly connect to an alternative service for this request, but instead route it through that proxy" (RFC 7838,
-2.4). -/
+2.4). [RFC 7838: 2.4/3, 5; 3/27] -/
 def Known.choices (rules : Rules) (all : List Known) (origin : Origin) (now : Time) (isProxied : Bool := false) : List Service :=
   let fresh := (all.filter fun own => own.origin == origin && now < own.until_ && own.service.isUsable rules origin).map (·.service)
   if isProxied then []
@@ -224,7 +224,7 @@ def Known.choices (rules : Rules) (all : List Known) (origin : Origin) (now : Ti
 /-! ## The way to a service -/
 
 /-- A way to the resources of an origin. Who asks for them never sees which one was taken: "the URI being accessed and all information derived
-from it (scheme, host, and port) are the same as before" (RFC 7838, 2), so the origin stays beside it, and `Host` is made of that. -/
+from it (scheme, host, and port) are the same as before" (RFC 7838, 2), so the origin stays beside it, and `Host` is made of that. [RFC 7838: 2/10, 16] -/
 structure Way where
   origin : Origin
   /-- `none` for the origin itself: "the default route is derived from the origin itself and the other routes are introduced based on
@@ -232,7 +232,7 @@ structure Way where
   service : Option Service := none
 deriving DecidableEq, Repr
 
-/-- To which host and port the connection goes. -/
+/-- To which host and port the connection goes. [RFC 7838: 3/16] -/
 def Way.place (own : Way) : Bytes × Nat :=
   own.service.elim (own.origin.host, own.origin.port) fun service => (service.host, service.port)
 
@@ -262,7 +262,7 @@ whatever its method is (RFC 7838, 6).
 The best way is taken if its connection is there. If another one is there, "[s]ubsequent requests can start using this new connection
 immediately or can continue using the existing connection while the new connection is created" (RFC 7838, 3), and a connection to a service
 whose time is over is as good as any: "Clients with existing connections to an alternative service do not need to stop using it when its
-freshness lifetime ends" (RFC 7838, 2.2). -/
+freshness lifetime ends" (RFC 7838, 2.2). [RFC 7838: 2.4/3; 3/29] -/
 def Known.plan (rules : Rules) (all : List Known) (origin : Origin) (now : Time) (there : List Way) (failed : List Way := [])
     (isProxied : Bool := false) : Plan :=
   let ways := (Known.ways rules all origin now isProxied).filter (!failed.contains ·)
@@ -280,14 +280,14 @@ def Known.plan (rules : Rules) (all : List Known) (origin : Origin) (now : Time)
 /-- Whether a connection to a service can take requests for the origin: its certificate is for "the origin's host name, not that of the
 alternative" (RFC 7838, 2), "any certificate-pinning validation" is done "just as they would on direct connections to the origin" (RFC 7838,
 9.2), and the handshake has chosen the protocol that was offered: else "the connection to the alternative service MUST be considered to have
-failed" (RFC 7838, 2.4). `meetsPins` says of the certificates whether they have what is pinned for a host. -/
+failed" (RFC 7838, 2.4). `meetsPins` says of the certificates whether they have what is pinned for a host. [RFC 7838: 2/22] -/
 def Way.isAssured (isNamed : (pattern host : Bytes) → Bool) (meetsPins : (host : Bytes) → Bool) (own : Way) (identities : Option Identities)
     (chosen : Option Bytes) : Bool :=
   own.service.all fun service => chosen == some service.protocol && meetsPins own.origin.host &&
     identities.any ((Reference.of own.origin.host).matches isNamed)
 
 /-- The field with which a request says which service it took, "just as the Host header field […] identifies the host and port of the origin"
-(RFC 7838, 5): so the port is there when it is not the one of the scheme. -/
+(RFC 7838, 5): so the port is there when it is not the one of the scheme. [RFC 7838: 2/10, 16; 2.4/8; 5/6] -/
 def Way.used (rules : Rules) (own : Way) : Fields :=
   match own.service with
   | some service => if !rules.saysUsed then [] else

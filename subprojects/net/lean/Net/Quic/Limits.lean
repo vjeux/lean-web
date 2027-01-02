@@ -85,7 +85,7 @@ def room (own : Allowance) : Nat :=
   own.limit - own.used
 
 /-- The peer gives more: "A sender MUST ignore any MAX_STREAM_DATA or MAX_DATA frames that do not increase flow control limits" (RFC 9000, 4.1), and
-"MAX_STREAMS frames that do not increase the stream limit MUST be ignored" (RFC 9000, 4.6). -/
+"MAX_STREAMS frames that do not increase the stream limit MUST be ignored" (RFC 9000, 4.6). [RFC 9000: 13.3/43] -/
 def grow (own : Allowance) (limit : Nat) : Allowance :=
   { own with limit := max own.limit limit }
 

@@ -47,36 +47,36 @@ def or : Abnf → Abnf → Abnf
   | .byte a, .byte b => .byte (a ||| b)
   | a, b => .either a b
 
-/-- One of several elements: "Elements separated by a forward slash (\"/\") are alternatives" (RFC 5234, 3.2). -/
+/-- One of several elements: "Elements separated by a forward slash (\"/\") are alternatives" (RFC 5234, 3.2). [RFC 5234: 3.2/3; 3.4/5, 6] -/
 def oneOf : List Abnf → Abnf
   | [] => .byte 0
   | [a] => a
   | a :: more => a.or (oneOf more)
 
-/-- Elements one after the other: "a simple, ordered string of values" (RFC 5234, 3.1). -/
+/-- Elements one after the other: "a simple, ordered string of values" (RFC 5234, 3.1). [RFC 5234: 2.3/29; 3.1/5; 3.4/10; RFC 7405: 2.1/22] -/
 def inOrder : List Abnf → Abnf
   | [] => .nothing
   | [a] => a
   | a :: more => .both a (inOrder more)
 
-/-- An element that can be there: `[foo bar]` is `*1(foo bar)` (RFC 5234, 3.8). -/
+/-- An element that can be there: `[foo bar]` is `*1(foo bar)` (RFC 5234, 3.8). [RFC 5234: 3.8/2, 4] -/
 def optional (a : Abnf) : Abnf :=
   .times 0 (some 1) a
 
-/-- One byte of a range: "A range of alternative numeric values can be specified compactly, using a dash" (RFC 5234, 3.4). -/
+/-- One byte of a range: "A range of alternative numeric values can be specified compactly, using a dash" (RFC 5234, 3.4). [RFC 5234: 3.4/3, 10] -/
 def range (first last : Nat) : Abnf :=
   .byte (2 ^ (last + 1) - 2 ^ first)
 
-/-- These bytes one after the other: `%d13.10` (RFC 5234, 2.3). -/
+/-- These bytes one after the other: `%d13.10` (RFC 5234, 2.3). [RFC 5234: 2.3/10, 11, 15, 29, 31; 3.1/3, 4; RFC 7405: 2.1/22, 24] -/
 def bytes (all : List Nat) : Abnf :=
   inOrder (all.map fun byte => range byte byte)
 
-/-- This text as it stands here: `%s"aBc"` "will match only \"aBc\"" (RFC 7405, 2.1). -/
+/-- This text as it stands here: `%s"aBc"` "will match only \"aBc\"" (RFC 7405, 2.1). [RFC 7405: 2.1/10, 18] -/
 def exactly (own : String) : Abnf :=
   bytes (own.toList.map Char.toNat)
 
 /-- This text, in upper or lower case: "ABNF strings are case insensitive and the character set for these strings is US-ASCII"
-(RFC 5234, 2.3). -/
+(RFC 5234, 2.3). [RFC 5234: 2.3/18, 23, 25; RFC 7405: 2.1/3, 10, 13, 15] -/
 def text (own : String) : Abnf :=
   inOrder (own.toList.map fun c => (range c.toLower.toNat c.toLower.toNat).or (range c.toUpper.toNat c.toUpper.toNat))
 

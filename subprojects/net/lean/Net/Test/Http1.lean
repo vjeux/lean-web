@@ -493,7 +493,8 @@ def addresses_of_rfc3986 : Bool :=
     ("./../g", "http://a/b/g"), ("./g/.", "http://a/b/c/g/"), ("g/./h", "http://a/b/c/g/h"), ("g/../h", "http://a/b/c/h"),
       ("g;x=1/./y", "http://a/b/c/g;x=1/y"), ("g;x=1/../y", "http://a/b/c/y"),
     ("g?y/./x", "http://a/b/c/g?y/./x"), ("g?y/../x", "http://a/b/c/g?y/../x"), ("g#s/./x", "http://a/b/c/g#s/./x"),
-      ("g#s/../x", "http://a/b/c/g#s/../x"), ("http:g", "http:g")]
+      ("g#s/../x", "http://a/b/c/g#s/../x"), ("http:g", "http://a/b/c/g"),
+    ("HTTP:g?x", "http://a/b/c/g?x"), ("http:/g", "http://a/g"), ("http://g", "http://g"), ("http:", "http://a/b/c/d;p?q"), ("https:g", "https:g")]
   let same := ["http://example.com:80/~smith/home.html", "http://EXAMPLE.com/%7Esmith/home.html",
     "http://EXAMPLE.com:/%7esmith/home.html"]
   all.all (fun (reference, target) => (base.resolve (Uri.parse reference.toUTF8)).write == target.toUTF8) &&
@@ -502,6 +503,28 @@ def addresses_of_rfc3986 : Bool :=
       (Uri.parse "http:///x".toUTF8).origin? == none
 
 #guard addresses_of_rfc3986
+
+/-- spec 069 FR5: a path without its dots, by the steps of RFC 3986, 5.2.4: the two that it shows, and others that were taken through the steps by hand. Of a path without a `/` in front one stays where `..` has taken the first segment away. -/
+def paths_without_dots : Bool :=
+  [("/a/b/c/./../../g", "/a/g"), ("mid/content=5/../6", "mid/6"), ("a/../b", "/b"), ("a/..", "/"), ("a/../../b", "/b"), ("a/b/../../c", "/c"), ("a/b/..", "a/"), ("a/.", "a/"), ("a/./b", "a/b"), ("../a", "a"), ("./a", "a"), ("../../a/.", "a/"),
+    ("..", ""), (".", ""), ("/.", "/"), ("/..", "/"), ("/../a", "/a"), ("a//../b", "a/b"), ("/a//..", "/a/"), ("/...", "/..."), ("/.a/..b", "/.a/..b"), ("", "")].all fun (path, expected) => withoutDots path.toUTF8 == expected.toUTF8
+
+#guard paths_without_dots
+
+/-- spec 069 FR5: the two addresses that RFC 3986, 3 shows with their parts, and the one of RFC 3986, B, and each written again (RFC 3986, 5.3). And bases without an authority or a path, which a reference is put behind (RFC 3986, 5.2.1 and 5.2.3). -/
+def parts_of_rfc3986 : Bool :=
+  let parts (own : String) : Option String × Option String × String × Option String × Option String :=
+    let own := Uri.parse own.toUTF8
+    let text := String.fromUTF8!
+    (own.scheme.map text, own.authority.map text, text own.path, own.query.map text, own.fragment.map text)
+  let all := ["foo://example.com:8042/over/there?name=ferret#nose", "urn:example:animal:ferret:nose", "http://www.ics.uci.edu/pub/ietf/uri/#Related"]
+  all.map parts == [(some "foo", some "example.com:8042", "/over/there", some "name=ferret", some "nose"), (some "urn", none, "example:animal:ferret:nose", none, none),
+    (some "http", some "www.ics.uci.edu", "/pub/ietf/uri/", none, some "Related")] &&
+    (all ++ ["", "a", "//", "?", "#", "a:?#"]).all (fun own => (Uri.parse own.toUTF8).write == own.toUTF8) &&
+    [("a:", "b", "a:b"), ("a://h", "b", "a://h/b"), ("a://h?q", "b", "a://h/b"), ("urn:c:d", "?e", "urn:c:d?e"), ("urn:c/d", "e", "urn:c/e"), ("urn:c", "e", "urn:e"), ("a:b", "../c", "a:c")].all fun (base, reference, target) =>
+      ((Uri.parse base.toUTF8).resolve (Uri.parse reference.toUTF8)).write == target.toUTF8
+
+#guard parts_of_rfc3986
 
 /-- spec 069 FR5: a date in its three forms, and as it is written (RFC 9110, 5.6.7); a year of two digits is one that is not
 more than 50 years ahead. -/

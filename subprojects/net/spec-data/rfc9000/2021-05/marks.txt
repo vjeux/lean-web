@@ -68,6 +68,10 @@
   x (i): Indicates that x holds an integer value using the variable- length
 1.3/10 reader
   x (A..B): Indicates that x can be any length from A to B; A can be
+1.3/11 Net.Codec.constant, Net.Bits.constant
+  x (L) = C: Indicates that x has a fixed value of C; the length of x is
+1.3/12 Net.Quic.AckFrame.codec, Net.Quic.StreamFrame.codec
+  x (L) = C..D: Indicates that x has a value in the range from C to D,
 1.3/14 reader
   x (L) ...: Indicates that x is repeated zero or more times and that each
 1.3/15 Net.Codec.number
@@ -76,6 +80,10 @@
   By convention, individual fields reference a complex field by using the
 1.3/18 head
   Figure 1 provides an example:
+1.3/19 reader
+  Example Structure { One-bit Field (1), 7-bit Field with Fixed Value (7) =
+1.3/20 reader
+  Figure 1: Example Format
 1.3/21 reader
   When a single-bit field is referenced in prose, the position of that
 1.3/22 reader
@@ -484,6 +492,12 @@
   Exchange of application data during the handshake is enabled where
 7/18 Net.Quic.Connection.writable
   Once the handshake is complete, endpoints are able to exchange
+7/19 head
+  Client Server
+7/20 Net.Quic.Connection.writable, Net.Quic.Connection.nextOwn
+  Initial (CRYPTO) 0-RTT (*) ----------> Initial (CRYPTO) Handshake
+7/21 Net.Quic.Connection.writable
+  1-RTT <=========> 1-RTT
 7/22 reader
   Figure 4: Simplified QUIC Handshake
 7/23 Net.Quic.Ecn.next
@@ -530,10 +544,18 @@
   Figure 7 shows the connection IDs (with DCID=Destination Connection ID,
 7.3/16 reader
   The exchange of Initial packets is shown, plus the later exchange of
+7.3/17 head
+  Client Server
+7.3/18 Net.Quic.Connection.blank, Net.Quic.Connection.onOpened
+  Initial: DCID=S1, SCID=C1 -> <- Initial: DCID=C1, SCID=S3 ... 1-RTT:
 7.3/19 head
   Figure 7: Use of Connection IDs in a Handshake
 7.3/20 reader
   Figure 8 shows a similar handshake that includes a Retry packet.
+7.3/21 head
+  Client Server
+7.3/22 Net.Quic.Connection.blank, Net.Quic.Connection.onOpened, Net.Quic.Connection.onRetry
+  Initial: DCID=S1, SCID=C1 -> <- Retry: DCID=C1, SCID=S2 Initial: DCID=S2,
 7.3/23 head
   Figure 8: Use of Connection IDs in a Handshake with Retry
 7.3/24 Net.Quic.Connection.withIds
@@ -1166,6 +1188,12 @@
   A cryptographic hash function that combines these inputs with a local
 10/1 head
   An established QUIC connection can be terminated in one of three ways:
+10/2 Net.Quic.Ending
+  * idle timeout (Section 10.1)
+10/3 Net.Quic.Ending
+  * immediate close (Section 10.2)
+10/4 Net.Quic.Ending
+  * stateless reset (Section 10.3)
 10/5 Net.Quic.Connection.expire
   An endpoint MAY discard connection state if it does not have a validated
 10.1/1 Net.Quic.Connection.idleTime, Net.Quic.Connection.expire
@@ -1664,7 +1692,7 @@
   A sender sends one or more frames in a QUIC packet; see Section 12.4.
 13/3 choice
   A sender MAY wait for a short period of time to collect multiple frames
-13/4 choice
+13/4 Net.Quic.Connection.next
   An implementation MAY use knowledge about application sending behavior or
 13/5 reader
   This waiting period is an implementation decision, and an implementation
@@ -2486,8 +2514,12 @@
   Larger ACK Range values indicate a larger range, with corresponding lower
 19.3.1/15 head
   Thus, given a largest packet number for the range, the smallest value is
+19.3.1/16 Net.Quic.AckFrame.behind, Net.Quic.AckFrame.gaps
+  smallest = largest - ack_range
 19.3.1/21 head
   The value of the Gap field establishes the largest packet number value
+19.3.1/22 Net.Quic.AckFrame.behind, Net.Quic.AckFrame.gaps
+  largest = previous_smallest - gap - 2
 19.3.2/1 Net.Quic.AckFrame.codec, Net.Quic.AckFrame.counts
   The ACK frame uses the least significant bit of the type value (that is,
 19.3.2/2 Net.Quic.AckFrame.codec
@@ -2966,7 +2998,7 @@
   However, it might be possible over time to identify specific UDP ports
 21.5.6/16 choice
   Endpoints MAY choose to avoid sending datagrams to these ports or not
-21.5.6/17 choice
+21.5.6/17 Net.Quic.TheirIds.pick
   Endpoints MAY retire connection IDs containing patterns known to be
 21.5.6/18 reader
   | Note: Modifying endpoints to apply these protections is more |
@@ -3076,6 +3108,14 @@ A.2/3 Net.Quic.packetNumberSize
   * full_pn is the full packet number of the packet being sent.
 A.2/4 Net.Quic.packetNumberSize
   * largest_acked is the largest packet number that has been acknowledged
+A.2/5 Net.Quic.packetNumberSize
+  EncodePacketNumber(full_pn, largest_acked):
+A.2/6 Net.Quic.packetNumberSize
+  // The number of bits must be at least one more // than the base-2
+A.2/7 Net.Quic.packetNumberSize; issue quic-length-of-a-packet-number
+  min_bits = log(num_unacked, 2) + 1 num_bytes = ceil(min_bits / 8)
+A.2/8 Net.Quic.Outside.header
+  // Encode the integer value and truncate to // the num_bytes least
 A.2/9 head
   Figure 46: Sample Packet Number Encoding Algorithm
 A.2/10 reader

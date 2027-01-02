@@ -52,7 +52,7 @@ def isGroup (group : Tls.NamedGroup) : Bool :=
 bytes" (RFC 9846, 4.3.8.1); "For P-256, this means that each of X and Y use 32 octets, padded on the left by zeros if necessary.
 For P-384, they take 48 octets each. For P-521, they take 66 octets each", with the byte 4 before them (RFC 9846, 4.3.8.2); "32
 bytes for X25519 and 56 bytes for X448"; of ML-KEM the encapsulation key from the client, and the ciphertext from the server
-(RFC 10024, 4.1 and 4.2). -/
+(RFC 10024, 4.1 and 4.2). [RFC 10024: 4.1/2, 8, 11; 4.2/2, 4, 6] -/
 def Part.size (isFromClient : Bool) : Part → Nat
   | .field p _ => (p.log2 + 8) / 8
   | .curve own => 1 + 2 * own.fieldSize
@@ -94,7 +94,7 @@ where
         | .curve own => 0 < scalarOf own (left.extract 0 size) && scalarOf own (left.extract 0 size) < own.n
         | _ => true
 
-/-- What a client sends for a part and what it keeps. -/
+/-- What a client sends for a part and what it keeps. [RFC 10024: 4.1/7, 10] -/
 def Part.offer (random : Bytes) : Part → Option Bytes
   -- "the Diffie-Hellman public value (Y = g^X mod p) for the specified group […] encoded as a big-endian integer" (RFC 9846,
   -- 4.3.8.1)
@@ -107,7 +107,7 @@ def Part.offer (random : Bytes) : Part → Option Bytes
 /-- A share is one of a point on its curve: "peers MUST validate each other's public value Q by ensuring that the point is a
 valid point on the elliptic curve", which are three steps: "(1) verify that Q is not the point at infinity (O), (2) verify that
 for Q = (x, y) both integers x and y are in the correct interval, and (3) ensure that (x, y) is a correct solution to the
-elliptic curve equation" (RFC 9846, 4.3.8.2). Its first byte is 4: no other form is one of TLS 1.3 (RFC 9846, 4.3.8.2). -/
+elliptic curve equation" (RFC 9846, 4.3.8.2). Its first byte is 4: no other form is one of TLS 1.3 (RFC 9846, 4.3.8.2). [RFC 10024: 4.2/10] -/
 def pointOf (own : Curve) (share : Bytes) : Option (Point own) := do
   guard (share.size = 1 + 2 * own.fieldSize)
   match ← Point.decode share with
@@ -121,7 +121,7 @@ secret is the all-zero value and abort if so" (RFC 9846, 7.4.2); for ML-KEM what
 
 Whatever is wrong with a share ends the handshake with `illegal_parameter`. The length of a ciphertext is looked at before (`agree`). "If ML-KEM decapsulation fails for any other reason, the connection MUST be aborted
 with an internal_error alert" (RFC 10024, 4.2): that is for a key of our own that is none, for a ciphertext that nobody has made gives a
-secret that the other side hasn't, and no error. -/
+secret that the other side hasn't, and no error. [RFC 10024: 4.2/10; 4.3/4, 7, 9] -/
 def Part.agree (random share : Bytes) : Part → Except Tls.AlertDescription Bytes
   -- "Peers MUST validate each other's public key Y by ensuring that 1 < Y < p-1" (RFC 9846, 4.3.8.1), and the secret is
   -- "left-padded with zeros up to the size of the prime" (RFC 9846, 7.4.1).
@@ -157,7 +157,7 @@ def together (pieces : List Bytes) : Bytes :=
 
 /-- The key share of a client for a group (RFC 9846, 4.3.8; RFC 10024, 4.1), from `randomSize` random bytes, which are also what
 it has to keep. `none` for another number of bytes, and when they are no number for the curve: then others have to be tried. For a
-group of nobody "the "key_exchange" field MAY be any value" (RFC 8701, 3.1), which is one byte 0 here, as in Chromium. -/
+group of nobody "the "key_exchange" field MAY be any value" (RFC 8701, 3.1), which is one byte 0 here, as in Chromium. [RFC 10024: 4.1/1, 6, 9] -/
 def offer (group : Tls.NamedGroup) (random : Bytes) : Option KeyShareEntry := do
   if Tls.isGrease group.value then return { group, key_exchange := ⟨#[0]⟩ }
   let parts := partsOf group
@@ -168,7 +168,7 @@ def offer (group : Tls.NamedGroup) (random : Bytes) : Option KeyShareEntry := do
 
 /-- The shared secret of a client from what it kept and the server's share (RFC 9846, 7.4; RFC 10024, 4.3). For a share that is too
 long or too short, or that is no point, "abort with an illegal_parameter alert" (RFC 10024, 4.2); what else can fail is in `Part.agree`, and
-what the client kept is of its own making. -/
+what the client kept is of its own making. [RFC 10024: 4.2/1, 3, 5; 4.3/1 to 3, 5, 6, 8] -/
 def agree (group : Tls.NamedGroup) (random share : Bytes) : Except Tls.AlertDescription Bytes := do
   let parts := partsOf group
   if parts.isEmpty then throw .internal_error

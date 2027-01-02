@@ -270,6 +270,10 @@
   A client address is valid after a cookie exchange or handshake
 5.1/56 reader
   This allows the client to restart the connection from scratch without a
+5.2/3 Net.Tls.HandshakeType.names
+  enum { client_hello(1), server_hello(2), new_session_ticket(4),
+5.2/4 Net.Dtls13.DTLSHandshake.codec
+  struct { HandshakeType msg_type; /* handshake type */ uint24 length; /*
 5.2/6 reader
   Note that this is a change from DTLS 1.2 where those values were included
 5.2/12 reader
@@ -278,6 +282,10 @@
   On the surface, a rehandshake in DTLS 1.2 shares similarities with a
 5.2/20 reader
   (This is a simple space/ bandwidth trade-off).
+5.3/3 Net.Tls.CipherSuite.codec
+  uint8 CipherSuite[2]; /* Cryptographic suite selector */
+5.3/4 Net.Dtls13.ClientHello.codec
+  struct { ProtocolVersion legacy_version = { 254,253 }; // DTLSv1.2 Random
 5.3/5 reader
   legacy_version: In previous versions of DTLS, this field was used for
 5.3/6 reader

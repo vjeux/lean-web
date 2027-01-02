@@ -59,7 +59,7 @@ where
     | other => other
   termination_by parts => parts.length
 
-/-- With at most so many parts: the smallest numbers are gone. -/
+/-- With at most so many parts: the smallest numbers are gone. [RFC 9000: 13.2.3/10] -/
 def latest (own : Ranges) (most : Nat) : Ranges :=
   { parts := own.parts.drop (own.parts.length - most) }
 

@@ -29,7 +29,7 @@ structure AltSvcPayload where
   alt_svc_field_value : Bytes
 deriving DecidableEq, Repr
 
-/-- How it is written. -/
+/-- How it is written. [RFC 7838: 4/8, 11, 13] -/
 def AltSvcPayload.codec : Whole AltSvcPayload :=
   ((((Codec.number 2).called "Origin-Len").and fun origin_len => (Codec.bytes origin_len).called "Origin").andAll fun _ =>
     Whole.rest.called "Alt-Svc-Field-Value").without
@@ -39,7 +39,7 @@ def AltSvcPayload.codec : Whole AltSvcPayload :=
     (fun ((origin_len, origin), alt_svc_field_value) h => by dsimp only at h; cases h; rfl)
 
 /-- The payload of an ORIGIN frame: "zero or more instances of the Origin-Entry field", each "a length-delimited string" (RFC 8336, 2.1),
-which HTTP/3 has too: "The ORIGIN frame has a layout that is nearly identical to the layout used in HTTP/2" (RFC 9412, 2.1). -/
+which HTTP/3 has too: "The ORIGIN frame has a layout that is nearly identical to the layout used in HTTP/2" (RFC 9412, 2.1). [RFC 8336: 2.1/2, 4, 6] -/
 def originPayload : Whole (List Http3.OriginEntry) :=
   Whole.many Http3.OriginEntry.codec
 
@@ -69,7 +69,9 @@ deriving DecidableEq, Repr
   of an origin ([RFC6454], Section 6.2). If parsing fails, the field MUST be ignored" (RFC 8336, 2.2), and so is one that goes on behind the
   end of the frame.
 * An ALTSVC frame without all of its origin "is too small to contain mandatory frame data": an error FRAME_SIZE_ERROR, of the connection on
-  stream 0 and else of the stream (RFC 9113, 4.2). -/
+  stream 0 and else of the stream (RFC 9113, 4.2).
+
+[RFC 7838: 4/5, 12; RFC 8336: 2.1/7; 2.2/7, 8; A/7, 9, 13, 15, 16] -/
 def Extension.read? (frame : HttpFrame) : Except Failure (Option Extension) :=
   let id := frame.stream_identifier
   let short : Failure := if id = 0 then .connection ErrorCode.FRAME_SIZE_ERROR else .stream id ErrorCode.FRAME_SIZE_ERROR

@@ -15,7 +15,7 @@ namespace Connection
 
 /-! ## What became of our packets -/
 
-/-- Something of a packet that was acknowledged. -/
+/-- Something of a packet that was acknowledged. [RFC 9000: 8.2.3/6] -/
 def ackedOne (own : Connection) (space : NumberSpace) : Carried → Connection × List ConnectionEvent
   | .crypto first last => ({ own with handshake := own.handshake.acked space first last }, [])
   | .ack largest => ({ own with arrived := own.arrived.modify space (·.forget largest) }, [])
@@ -33,7 +33,9 @@ def ackedOne (own : Connection) (space : NumberSpace) : Carried → Connection �
 * "* NEW_TOKEN frames are retransmitted if the packet containing them is lost" (RFC 9000, 13.3).
 * "* The HANDSHAKE_DONE frame MUST be retransmitted until it is acknowledged" (RFC 9000, 13.3).
 * "Although DATAGRAM frames are not retransmitted upon loss detection, they are ack-eliciting ([RFC9002])" (RFC 9221, 5.2).
-* "* A liveness or path validation check using PATH_CHALLENGE frames is sent periodically until a matching PATH_RESPONSE frame is received or until there is no remaining need for liveness or path validation checking" (RFC 9000, 13.3), which `Path.challengeAt` does by its own time. -/
+* "* A liveness or path validation check using PATH_CHALLENGE frames is sent periodically until a matching PATH_RESPONSE frame is received or until there is no remaining need for liveness or path validation checking" (RFC 9000, 13.3), which `Path.challengeAt` does by its own time.
+
+[RFC 9002: 3/8] -/
 def lostOne (own : Connection) (space : NumberSpace) : Carried → Connection × List ConnectionEvent
   | .crypto first last => ({ own with handshake := own.handshake.lost space first last }, [])
   | .stream carried => ({ own with streams := own.streams.lost carried }, [])
@@ -55,7 +57,8 @@ def lostAll (own : Connection) (space : NumberSpace) (packets : List (SentPacket
 /-- A probe has to go out in a space: "An endpoint MAY send up to two full-sized datagrams containing ack-eliciting packets to avoid an expensive consecutive PTO expiration due to a single lost datagram or to transmit data from multiple packet number spaces" (RFC 9002, 6.2.4), and here it is two in the last one. What was sent and not acknowledged is sent again with them: "An endpoint SHOULD include new data in packets that are sent on PTO expiration. Previously sent data MAY be sent if no new data can be sent" (RFC 9002, 6.2.4). "In addition to sending data in the packet number space for which the timer expired, the sender SHOULD send ack-eliciting packets from other packet number spaces with in-flight data, coalescing packets if
 possible" (RFC 9002, 6.2.4).
 
-The packets stay as they are, for nobody has found them lost: "When the PTO timer expires multiple times and new data cannot be sent, implementations must choose between sending the same payload every time or sending different payloads" (RFC 9002, 6.2.4), and here it is the oldest one. -/
+The packets stay as they are, for nobody has found them lost: "When the PTO timer expires multiple times and new data cannot be sent, implementations must choose between sending the same payload every time or sending different payloads" (RFC 9002, 6.2.4), and here it is the oldest one.
+[RFC 9002: 6.2/1; A.9/4; RFC 9221: 5.2/4] -/
 def onProbe (own : Connection) (space : NumberSpace) : Connection :=
   let again (own : Connection) (space : NumberSpace) : Connection :=
     let oldest := (((own.recovery.spaces.get space).sent_packets.filter (·.ack_eliciting)).getLast?).toList
@@ -71,7 +74,8 @@ def hurry (own : Connection) : Connection :=
 
 /-! ## The handshake -/
 
-/-- The keys of a level are gone, when there were some, and with them all that had to be said or asked there: "An endpoint cannot discard keys for a given encryption level unless it has received all the cryptographic handshake messages from its peer at that encryption level and its peer has done the same" (see RFC 9001, 4.9). Nothing is acknowledged there any more. -/
+/-- The keys of a level are gone, when there were some, and with them all that had to be said or asked there: "An endpoint cannot discard keys for a given encryption level unless it has received all the cryptographic handshake messages from its peer at that encryption level and its peer has done the same" (see RFC 9001, 4.9). Nothing is acknowledged there any more.
+[RFC 9000: 17.2.2.1/4; RFC 9001: 4.9/1, 3, 6; 4.9.1/5, 6] -/
 def withoutKeys (own : Connection) (space : NumberSpace) (now : Nat) : Connection :=
   let has := match space with | .initial => own.handshake.initialWrite.isSome | .handshake => own.handshake.handshake.isSome | .application => false
   if !has then own
@@ -79,7 +83,8 @@ def withoutKeys (own : Connection) (space : NumberSpace) (now : Nat) : Connectio
     handshake := own.handshake.discard space, recovery := own.recovery.discard space now, probes := own.probes.set space 0
     arrived := own.arrived.modify space fun one => { one with waiting := 0, deadline := none } }
 
-/-- The handshake is confirmed, by a HANDSHAKE_DONE frame or an acknowledgment, and at a server when it is complete: "In this document, the TLS handshake is considered confirmed at the server when the handshake completes" (RFC 9001, 4.1.2). "An endpoint MUST discard its Handshake keys when the TLS handshake is confirmed (Section 4.1.2)" (RFC 9001, 4.9.2), and from here on the path is asked for larger datagrams. -/
+/-- The handshake is confirmed, by a HANDSHAKE_DONE frame or an acknowledgment, and at a server when it is complete: "In this document, the TLS handshake is considered confirmed at the server when the handshake completes" (RFC 9001, 4.1.2). "An endpoint MUST discard its Handshake keys when the TLS handshake is confirmed (Section 4.1.2)" (RFC 9001, 4.9.2), and from here on the path is asked for larger datagrams.
+[RFC 9001: 4.1.5/8] -/
 def confirm (own : Connection) (now : Nat) : Connection × List ConnectionEvent :=
   if own.isConfirmed then (own, [])
   else
@@ -116,7 +121,8 @@ def learn (own : Connection) (bytes : Bytes) : ConnectionStep := do
     events.map .stream ++ [.parameters theirs])
 
 /-- The version that a server goes on with, when the client's first packets can be read in a better one: "In order to perform compatible version negotiation, the server MUST select one of these versions that it (1) supports and (2) knows the client's Chosen Version is compatible with. This selected version is now the Negotiated Version" (RFC 9368, 2.3). Versions 1 and 2 have the same messages, so nothing has to be converted, and "The server MUST send all CRYPTO frames using
-the negotiated version" (RFC 9369, 4.1): none has gone out before. "The server MUST NOT discard its original version Initial receive keys until it successfully processes a Handshake packet with the negotiated version" (RFC 9369, 4.1). -/
+the negotiated version" (RFC 9369, 4.1): none has gone out before. "The server MUST NOT discard its original version Initial receive keys until it successfully processes a Handshake packet with the negotiated version" (RFC 9369, 4.1).
+[RFC 9368: 2.3/13, 14; RFC 9369: 4/9] -/
 def upgrade (own : Connection) : Connection :=
   let wanted := (own.theirParameters.bind (·.version_information)).bind fun theirs =>
     own.choices.versions.find? fun version => theirs.available_versions.contains version.number && own.handshake.original.isCompatible version
@@ -130,7 +136,9 @@ def upgrade (own : Connection) : Connection :=
 
 * The server's parameters count once the handshake is complete, and a server reads those of its client before it answers.
 * "When 0-RTT is rejected, all connection characteristics that the client assumed might be incorrect. This includes the choice of application protocol, transport parameters, and any application configuration. The client therefore MUST reset the state of all streams, including application state bound to those streams" (RFC 9001, 4.6.2). All streams begin anew, and the application hears of it.
-* "The server MUST send a HANDSHAKE_DONE frame as soon as the handshake is complete" (see RFC 9001, 4.1.2). -/
+* "The server MUST send a HANDSHAKE_DONE frame as soon as the handshake is complete" (see RFC 9001, 4.1.2).
+
+[RFC 9000: 7.4/7; 7.4.1/34; RFC 9001: 4.1.3/37; 4.1.5/8] -/
 def absorb (own : Connection) (events : List HandshakeEvent) (now : Nat) : ConnectionStep :=
   events.foldlM (init := ({ own with recovery := { own.recovery with hasHandshakeKeys := own.handshake.handshake.isSome } }, [])) fun (own, all) event => do
     let (own, more) ← match event with
@@ -177,7 +185,8 @@ def onAck (own : Connection) (space : NumberSpace) (frame : AckFrame) (phase rec
 
 /-! ## All frames -/
 
-/-- Packets go over another path from now on: with an ID that was not used on another one, and with nothing known of a new one: "Packets sent on the old path MUST NOT contribute to congestion control or RTT estimation for the new path" (RFC 9000, 9.4). The one that was left for a place where nobody has answered is known, with its size of datagrams (`Recovery.changePath`). -/
+/-- Packets go over another path from now on: with an ID that was not used on another one, and with nothing known of a new one: "Packets sent on the old path MUST NOT contribute to congestion control or RTT estimation for the new path" (RFC 9000, 9.4). The one that was left for a place where nobody has answered is known, with its size of datagrams (`Recovery.changePath`).
+[RFC 9000: 9.2/1] -/
 def enter (own : Connection) (path now : Nat) (rtt : Option Nat := none) : Connection × List ConnectionEvent :=
   let theirs := own.theirParameters.getD {}
   let isSpurious := !(own.paths.path? own.recovery.path).any (·.isFree)
@@ -220,9 +229,9 @@ def onNewId (own : Connection) (frame : NewConnectionIdFrame) : ConnectionStep :
 * NEW_TOKEN: "A client MUST treat receipt of a NEW_TOKEN frame with an empty Token field as a connection error of type FRAME_ENCODING_ERROR" (RFC 9000, 19.7), and "Clients MUST NOT send NEW_TOKEN frames. A server MUST treat receipt of a NEW_TOKEN frame as a connection error of type PROTOCOL_VIOLATION" (see RFC 9000, 19.7).
 * PATH_CHALLENGE: "The recipient of this frame MUST generate a PATH_RESPONSE frame (Section 19.18) containing the same Data value" (RFC 9000, 19.17). "An endpoint that receives a PATH_CHALLENGE on an active path SHOULD send a non-probing packet in response" (RFC 9000, 9.3.3), which a PING makes of it.
 * HANDSHAKE_DONE: "A HANDSHAKE_DONE frame can only be sent by the server. Servers MUST NOT send a HANDSHAKE_DONE frame before completing the handshake. A server MUST treat receipt of a HANDSHAKE_DONE frame as a connection error of type PROTOCOL_VIOLATION" (see RFC 9000, 19.20).
-* DATAGRAM: "An endpoint that receives a DATAGRAM frame when it has not indicated support via the transport parameter MUST terminate the connection with an error of type PROTOCOL_VIOLATION. Similarly, an endpoint that receives a DATAGRAM frame that is larger than the value it sent in its max_datagram_frame_size transport parameter MUST terminate the connection with an error of type PROTOCOL_VIOLATION" (RFC 9221, 3).
+* DATAGRAM: "An endpoint that receives a DATAGRAM frame when it has not indicated support via the transport parameter MUST terminate the connection with an error of type PROTOCOL_VIOLATION. Similarly, an endpoint that receives a DATAGRAM frame that is larger than the value it sent in its max_datagram_frame_size transport parameter MUST terminate the connection with an error of type PROTOCOL_VIOLATION" (RFC 9221, 3). "However, since DATAGRAM frames are inherently unreliable, they MAY be dropped by the receiver if the receiver cannot process them" (RFC 9221, 5.3), and none is here: each goes to the application at once.
 
-CONNECTION_CLOSE is for whoever takes the whole packet, for nothing behind it counts. -/
+CONNECTION_CLOSE is for whoever takes the whole packet, for nothing behind it counts. [RFC 9000: 19.20/1; RFC 9001: 4/7; RFC 9221: 5.1/1; 5.3/4] -/
 def onFrame (own : Connection) (kind : PacketKind) (to : Bytes) (path phase receivedAt now : Nat) (frame : Frame) : ConnectionStep := do
   if !frame.isAllowed kind then throw ErrorCode.PROTOCOL_VIOLATION
   let onlyClient : Except Nat Unit := if own.isServer then throw ErrorCode.PROTOCOL_VIOLATION else pure ()

@@ -183,7 +183,7 @@ def Server.takeHello (own : Server) (raw : Bytes) : Step.OfServer := do
 field: a server that negotiates this version "MUST set ServerHello.version and MUST NOT send the "supported_versions" extension" (RFC 9846,
 4.3.1). Where the server has TLS 1.3 too, "[t]he last 8 bytes MUST be overwritten as described below if negotiating TLS 1.2 or TLS 1.1, but
 the remaining bytes MUST be random" (RFC 9846, 4.2.3). Of its extensions each is one that the client has sent (RFC 5246, 7.4.1.4), but for
-`renegotiation_info` (`boundBy`). -/
+`renegotiation_info` (`boundBy`). [RFC 8996: 4/6; 5/4; RFC 9846: 4.2.3/11, 29] -/
 def Server.writeHello (own : Server) (random : Bytes) (made : List Tls.Extension) : Except Failure (Bytes × Bytes × List Tls.Extension) := do
   let carrier := own.service.carrier
   let hasNew := own.service.versions.contains carrier.version13
@@ -225,7 +225,7 @@ def Server.kept (own : Server) : Kept :=
 /-- The answer to `encrypt_then_mac`: "If the server is capable of meeting this requirement, it responds with an encrypt_then_mac in its server_hello" (RFC
 7366, 2), and "[i]f a server receives an encrypt-then-MAC request extension from a client and then selects a stream or Authenticated Encryption
 with Associated Data (AEAD) ciphersuite, it MUST NOT send an encrypt-then-MAC response extension back to the client" (RFC 7366, 3). It is about the
-keys of a connection, so that a session that goes on has it too. One with bytes in it is wrong with any suite. -/
+keys of a connection, so that a session that goes on has it too. One with bytes in it is wrong with any suite. [RFC 7366: 3/20] -/
 def Server.firstOut (own : Server) : Except Failure (List Tls.Extension) := do
   let some asked := own.greeting.extensions.find? (·.extension_type == .encrypt_then_mac) | return []
   if !asked.extension_data.isEmpty then throw .decode_error

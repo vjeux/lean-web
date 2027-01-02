@@ -12,7 +12,7 @@ field". So a number here comes with how many bytes it takes.
 namespace Net
 
 /-- The least number of bytes that has room for a number: "integers are encoded on 1, 2, 4, or 8 bytes and can encode 6-, 14-, 30-, or
-62-bit values, respectively" (RFC 9000, 16). -/
+62-bit values, respectively" (RFC 9000, 16). [RFC 9000: 16/2] -/
 def VarInt.shortest (value : Nat) : Nat :=
   if value < 2 ^ 6 then 1 else if value < 2 ^ 14 then 2 else if value < 2 ^ 30 then 4 else 8
 
@@ -37,18 +37,18 @@ instance : Repr VarInt := ⟨fun v prec =>
 
 /-- The numbers that take `2 ^ log` bytes: "The QUIC variable-length integer encoding reserves the two most significant bits of the first
 byte to encode the base-2 logarithm of the integer encoding length in bytes. The integer value is encoded on the remaining bits, in
-network byte order" (RFC 9000, 16). -/
+network byte order" (RFC 9000, 16). [RFC 9000: A.1/4] -/
 def ofLog (log : Nat) : Codec VarInt :=
   ((((Bits.number 2).constant log).and (Bits.number (8 * 2 ^ log - 2))).on (Codec.number (2 ^ log))).map
     (fun (_, value) => ⟨value, 2 ^ log⟩) (fun v => if v.bytes = 2 ^ log then some ((), v.value) else none)
     (fun _ v h => by split at h <;> cases h; simp [← ‹v.bytes = _›])
     (fun _ _ _ => ite_eq_left rfl)
 
-/-- How a number is written. -/
+/-- How a number is written. [RFC 9000: 12.4/37; 16/1, 5; A.1/3] -/
 def codec : Codec VarInt :=
   .among (Codec.number 1) (· / 2 ^ 6) (fun v => Nat.log2 v.bytes) ofLog
 
-/-- How a number is written that has to be in as few bytes as it can. -/
+/-- How a number is written that has to be in as few bytes as it can. [RFC 9000: 12.4/37] -/
 def least : Codec Nat :=
   (codec.only (fun v => v.bytes == shortest v.value) .value).map (·.value) (fun value => some { value })
     (fun _ _ h => by cases h; rfl)

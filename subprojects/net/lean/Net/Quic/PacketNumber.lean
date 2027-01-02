@@ -8,7 +8,7 @@ Each packet has a number, and only its last bytes go over the network (RFC 9000,
 
 namespace Net.Quic
 
-/-- The largest number of a packet: "Packet numbers are integers in the range 0 to 2^62-1 (Section 12.3)" (RFC 9000, 17.1). -/
+/-- The largest number of a packet: "Packet numbers are integers in the range 0 to 2^62-1 (Section 12.3)" (RFC 9000, 17.1). [RFC 9000: 12.3/1] -/
 def mostPacketNumber : Nat := 2 ^ 62 - 1
 
 /-- How many bytes of a number go out, 1 to 4, `EncodePacketNumber` (RFC 9000, A.2): "When present in long or short packet headers, they are encoded in 1 to 4 bytes. The number of bits
@@ -20,7 +20,8 @@ required to represent the packet number is reduced by including only the least s
   here it takes two.
 * "Prior to receiving an acknowledgment for a packet number space, the full packet number MUST be included; it is not to be truncated, as described below" (RFC 9000, 17.1).
 
-`none` when 4 bytes are too few, or when there is no number left: "If the packet number for sending reaches 2^62-1, the sender MUST close the connection without sending a CONNECTION_CLOSE frame or any further packets" (see RFC 9000, 12.3). Nothing can go out then. -/
+`none` when 4 bytes are too few, or when there is no number left: "If the packet number for sending reaches 2^62-1, the sender MUST close the connection without sending a CONNECTION_CLOSE frame or any further packets" (see RFC 9000, 12.3). Nothing can go out then.
+[RFC 9000: 12.3/5; A.2/3 to 7, 11, 12] -/
 def packetNumberSize (number : Nat) (largestAcked : Option Nat) : Option Nat :=
   if mostPacketNumber ≤ number then none else
   let unacked := match largestAcked with
@@ -31,7 +32,7 @@ def packetNumberSize (number : Nat) (largestAcked : Option Nat) : Option Nat :=
 /-- The whole number from so many last bytes of it, `DecodePacketNumber` (RFC 9000, A.3): "The full packet number is then reconstructed based on the number of significant bits present, the value of those
 bits, and the largest packet number received in a successfully authenticated packet. Recovering the full packet number is necessary to successfully complete the removal of packet protection" (RFC 9000,
 17.1). "Once header protection is removed, the packet number is decoded by finding the packet number value that is closest to the next expected packet. The next expected packet is the highest received packet
-number plus one" (RFC 9000, 17.1); before any packet it is 0. -/
+number plus one" (RFC 9000, 17.1); before any packet it is 0. [RFC 9000: A.3/3 to 5] -/
 def decodePacketNumber (largest : Option Nat) (truncated bytes : Nat) : Nat :=
   let expected := (largest.map (· + 1)).getD 0
   let window := 2 ^ (8 * bytes)

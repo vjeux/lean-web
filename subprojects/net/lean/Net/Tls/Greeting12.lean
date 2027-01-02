@@ -111,7 +111,9 @@ def isCurve (group : Tls.NamedGroup) : Bool :=
 * A client that names curves reads uncompressed points: "If the client sends the extension and the extension does not contain the
   uncompressed point format, and the client has used the Supported Groups extension to indicate support for any of the curves defined in
   this specification, then the server MUST abort the handshake and return an illegal_parameter alert" (RFC 8422, 5.1.2).
-* The limits for records are as in TLS 1.3 (`Tls13.Service.greeting`). -/
+* The limits for records are as in TLS 1.3 (`Tls13.Service.greeting`).
+
+[RFC 9846: 4.2.2/38] -/
 def greetingOf (service : Tls13.Service) (hello : ClientHello) : Except Failure Greeting := do
   let all := hello.extensions.getD []
   if !hello.compression_methods.contains .null then throw .illegal_parameter

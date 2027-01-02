@@ -78,6 +78,29 @@ theorem no_rules_of_abnf :
     ["a = \r\n", "a = (b\r\n", "a = <b>\r\n", "a = [b]\r\n"].map (gives Core.rule 1) = [false, false, true, true] := by
   decide +kernel
 
+/-- spec 069 FR2: the elements of a grammar as RFC 5234 and RFC 7405 show them, in the order of both texts: a text in any case and one as it stands there,
+bytes by their numbers, one element behind the other, one of several, a range, and an element that can be missing. -/
+def elements_of_abnf : Bool :=
+  let takes (rule : Abnf) (all : List String) : List Bool := all.map (gives rule 0)
+  let (foo, bar) := (Abnf.bytes [0x61], Abnf.bytes [0x62])
+  let all := ["abc", "Abc", "aBc", "abC", "ABc", "aBC", "AbC", "ABC"]
+  let line := Abnf.inOrder [.bytes [0x0d, 0x0a], .range 0x20 0x7e, .bytes [0x0d, 0x0a]]
+  let digits := ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+  -- RFC 5234, 2.3
+  takes (.bytes [13]) ["\r", "\n"] == [true, false] && takes (.bytes [13, 10]) ["\r\n", "\r", "\n\r"] == [true, false, false] && takes Core.CR ["\r", "\n"] == [true, false] &&
+  takes (.text "command string") ["command string", "Command String", "command  string"] == [true, true, false] &&
+  takes (.text "abc") all == all.map (fun _ => true) && takes (.text "aBc") all == all.map (fun _ => true) && takes (.bytes [97, 98, 99]) all == all.map (· == "abc") &&
+  takes (.inOrder [.bytes [97], .bytes [98], .bytes [99]]) all == all.map (· == "abc") &&
+  -- RFC 5234, 3.1, 3.2, 3.4 and 3.8
+  takes (.inOrder [foo, bar, foo]) ["aba", "ab", "abab"] == [true, false, false] && takes (.oneOf [foo, bar]) ["a", "b", "ab", ""] == [true, true, false, false] &&
+  [Abnf.range 0x30 0x39, .oneOf (digits.map .text)].all (fun rule => takes rule digits == digits.map (fun _ => true) && takes rule ["/", ":", "12"] == [false, false, false]) &&
+  takes line ["\r\na\r\n", "\r\n~\r\n", "\r\n\x7f\r\n", "a\r\n"] == [true, true, false, false] &&
+  [Abnf.optional (.inOrder [foo, bar]), .times 0 (some 1) (.inOrder [foo, bar])].all (fun rule => takes rule ["ab", "", "abab", "a"] == [true, true, false, false]) &&
+  -- RFC 7405, 2.1
+  takes (.exactly "aBc") all == all.map (· == "aBc") && takes (.bytes [0x61, 0x62, 0x63]) all == all.map (· == "abc")
+
+#guard elements_of_abnf
+
 /-- spec 069 FR2: the addresses that RFC 3986, 1.1.2 shows, with their schemes, and what the host of two of them is: of several
 elements that give the same bytes the first one is meant, so four numbers are an address and not a name (RFC 3986, 3.2.2). -/
 def uris_of_rfc3986 : Bool := decide <|

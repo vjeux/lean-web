@@ -16,7 +16,7 @@ def kInitialRtt : Nat := 333000
 RECOMMENDED value of the timer granularity (kGranularity) is 1 millisecond" (RFC 9002, 6.1.2). -/
 def kGranularity : Nat := 1000
 
-/-- What is known of the round trips of one path. -/
+/-- What is known of the round trips of one path. [RFC 9002: 5.2/1] -/
 structure RoundTrips where
   /-- "latest_rtt: The most recent RTT measurement made when receiving an acknowledgment for a previously unacknowledged packet" (RFC 9002, A.3). -/
   latest_rtt : Nat := 0
@@ -37,7 +37,7 @@ migration; see Section 9.4 of [QUIC-TRANSPORT]. Before any RTT samples are avail
 initialized using the initial RTT; see Section 6.2.2" (RFC 9002, 5.3), which is another one when somebody knows better: "Resumed connections over the same
 network MAY use the previous connection's final smoothed RTT value as the resumed connection's initial RTT", and "A connection MAY use the delay between
 sending a PATH_CHALLENGE and receiving a PATH_RESPONSE to set the initial RTT (see kInitialRtt in Appendix A.2) for a new path, but the delay SHOULD NOT be
-considered an RTT sample" (RFC 9002, 6.2.2). -/
+considered an RTT sample" (RFC 9002, 6.2.2). [RFC 9002: 5.3/26; A.4/2] -/
 def start (initial : Nat := kInitialRtt) : RoundTrips :=
   { smoothed_rtt := initial, rttvar := initial / 2 }
 
@@ -57,7 +57,7 @@ The first one starts anew: "On the first RTT sample after initialization, the es
   than the min_rtt" (RFC 9002, 5.3).
 
 "The calculation of smoothed_rtt uses RTT samples after adjusting them for acknowledgment delays" (RFC 9002, 5.3). The variation is computed before the smoothed
-value changes: the corrected text (erratum 7539) and the pseudocode (RFC 9002, A.7) have this order, and the formulas as they were printed in 5.3 the other one. -/
+value changes: the corrected text (erratum 7539) and the pseudocode (RFC 9002, A.7) have this order, and the formulas as they were printed in 5.3 the other one. [RFC 9002: 5.2/1; 5.3/1, 27, 32, 34; A.7/10 to 13] -/
 def sample (own : RoundTrips) (now latest ack_delay max_ack_delay : Nat) (isConfirmed : Bool) : RoundTrips :=
   if own.first_rtt_sample.isNone then
     { latest_rtt := latest, min_rtt := latest, smoothed_rtt := latest, rttvar := latest / 2, first_rtt_sample := some now }
@@ -69,7 +69,7 @@ def sample (own : RoundTrips) (now latest ack_delay max_ack_delay : Nat) (isConf
     { own with
       latest_rtt := latest, min_rtt, rttvar := (3 * own.rttvar + rttvar_sample) / 4, smoothed_rtt := (7 * own.smoothed_rtt + adjusted_rtt) / 8 }
 
-/-- "Endpoints SHOULD set the min_rtt to the newest RTT sample after persistent congestion is established" (RFC 9002, 5.2). -/
+/-- "Endpoints SHOULD set the min_rtt to the newest RTT sample after persistent congestion is established" (RFC 9002, 5.2). [RFC 9002: 5.2/13] -/
 def forget (own : RoundTrips) : RoundTrips :=
   { own with min_rtt := own.latest_rtt }
 
@@ -86,7 +86,7 @@ def probe (own : RoundTrips) : Nat :=
 
 /-- How long an older packet may stay out once a later one was acknowledged: `max(kTimeThreshold * max(smoothed_rtt, latest_rtt), kGranularity)` with a `kTimeThreshold`
 of 9/8 (RFC 9002, 6.1.2): "To avoid declaring packets as lost too early, this time threshold MUST be set to at least the local timer granularity, as indicated by the
-kGranularity constant. […] The RECOMMENDED time threshold (kTimeThreshold), expressed as an RTT multiplier, is 9/8." -/
+kGranularity constant. […] The RECOMMENDED time threshold (kTimeThreshold), expressed as an RTT multiplier, is 9/8." [RFC 9002: 6.1.2/4; A.10/5] -/
 def lossDelay (own : RoundTrips) (numerator denominator : Nat) : Nat :=
   max (numerator * max own.smoothed_rtt own.latest_rtt / denominator) kGranularity
 

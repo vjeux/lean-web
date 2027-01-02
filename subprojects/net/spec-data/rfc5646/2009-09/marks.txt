@@ -18,6 +18,28 @@
   These tags were registered under [RFC3066] and are a fixed list that can
 2.1/8 head
   The syntax of the language tag in ABNF [RFC5234] is:
+2.1/9 Net.Grammar.Language.Language_Tag
+  Language-Tag = langtag ; normal language tags / privateuse ; private use
+2.1/10 Net.Grammar.Language.langtag
+  langtag = language ["-" script] ["-" region] *("-" variant) *("-"
+2.1/11 Net.Grammar.Language.language
+  language = 2*3ALPHA ; shortest ISO 639 code ["-" extlang] ; sometimes
+2.1/12 Net.Grammar.Language.extlang
+  extlang = 3ALPHA ; selected ISO 639 codes *2("-" 3ALPHA) ; permanently
+2.1/13 Net.Grammar.Language.script
+  script = 4ALPHA ; ISO 15924 code
+2.1/14 Net.Grammar.Language.region
+  region = 2ALPHA ; ISO 3166-1 code / 3DIGIT ; UN M.49 code
+2.1/15 Net.Grammar.Language.variant
+  variant = 5*8alphanum ; registered variants / (DIGIT 3alphanum)
+2.1/16 Net.Grammar.Language.extension
+  extension = singleton 1*("-" (2*8alphanum))
+2.1/17 Net.Grammar.Language.singleton
+  ; Single alphanumerics ; "x" reserved for private use singleton = DIGIT ;
+2.1/18 Net.Grammar.Language.privateuse
+  privateuse = "x" 1*("-" (1*8alphanum))
+2.1/19 Net.Grammar.Language.grandfathered
+  grandfathered = irregular ; non-redundant tags registered / regular ;
 2.1/20 Net.Grammar.Language.irregular
   irregular = "en-GB-oed" ; irregular tags do not match / "i-ami" ; the
 2.1/21 Net.Grammar.Language.regular

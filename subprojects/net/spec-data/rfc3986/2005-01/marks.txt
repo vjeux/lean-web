@@ -78,6 +78,22 @@
   URIs that identify in relation to the end-user's local context should
 1.1.2/1 head
   The following example URIs illustrate several URI schemes and variations
+1.1.2/2 Net.Grammar.Uri.URI
+  ftp://ftp.is.co.za/rfc/rfc1808.txt
+1.1.2/3 Net.Grammar.Uri.URI
+  http://www.ietf.org/rfc/rfc2396.txt
+1.1.2/4 Net.Grammar.Uri.URI
+  ldap://[2001:db8::7]/c=GB?objectClass?one
+1.1.2/5 Net.Grammar.Uri.URI
+  mailto:John.Doe@example.com
+1.1.2/6 Net.Grammar.Uri.URI
+  news:comp.infosystems.www.servers.unix
+1.1.2/7 Net.Grammar.Uri.URI
+  tel:+1-816-555-1212
+1.1.2/8 Net.Grammar.Uri.URI
+  telnet://192.0.2.16:80/
+1.1.2/9 Net.Grammar.Uri.URI
+  urn:oasis:names:specification:docbook:dtd:xml:4.1.2
 1.3/1 reader
   This specification uses the Augmented Backus-Naur Form (ABNF) notation of
 1.3/2 reader
@@ -108,6 +124,12 @@
   URIs include components and subcomponents that are delimited by
 2.2/2 reader
   These characters are called "reserved" because they may (or may not) be
+2.2/4 Net.Grammar.Uri.reserved
+  reserved = gen-delims / sub-delims
+2.2/5 Net.Grammar.Uri.gen_delims
+  gen-delims = ":" / "/" / "?" / "#" / "[" / "]" / "@"
+2.2/6 Net.Grammar.Uri.sub_delims
+  sub-delims = "!" / "$" / "&" / "'" / "(" / ")" / "*" / "+" / "," / ";" /
 2.2/7 reader
   The purpose of reserved characters is to provide a set of delimiting
 2.2/9 reader
@@ -186,6 +208,8 @@
   These restrictions result in five different ABNF rules for a path
 3/8 head
   The following are two example URIs and their component parts:
+3/9 Net.Http.Uri.parse
+  foo://example.com:8042/over/there?name=ferret#nose \_/
 3.1/1 reader
   Each URI begins with a scheme name that refers to a specification for
 3.1/2 reader
@@ -460,6 +484,14 @@
   Normalization of the base URI, as described in Sections 6.2.2 and 6.2.3,
 5.2.2/1 head
   For each URI reference (R), the following pseudocode describes an
+5.2.2/2 Net.Http.Uri.parse
+  -- The URI reference is parsed into the five URI components -- (R.scheme,
+5.2.2/3 Net.Http.Uri.resolve
+  -- A non-strict parser may ignore a scheme in the reference -- if it is
+5.2.2/4 Net.Http.Uri.resolve
+  if defined(R.scheme) then T.scheme = R.scheme; T.authority = R.authority;
+5.2.2/5 Net.Http.Uri.resolve
+  T.fragment = R.fragment;
 5.2.3/1 reader
   The pseudocode above refers to a "merge" routine for merging a
 5.2.3/2 head
@@ -468,12 +500,36 @@
   The pseudocode also refers to a "remove_dot_segments" routine for
 5.2.4/3 reader
   Although there are many ways to accomplish this removal process, we
+5.2.4/5 Net.Http.withoutDots
+  The input buffer is initialized with the now-appended path components and
+5.2.4/7 Net.Http.withoutDots
+  While the input buffer is not empty, loop as follows:
+5.2.4/8 Net.Http.withoutDots
+  A. If the input buffer begins with a prefix of "../" or "./", then remove
+5.2.4/9 Net.Http.withoutDots
+  B. if the input buffer begins with a prefix of "/./" or "/.", where "."
+5.2.4/10 Net.Http.withoutDots
+  C. if the input buffer begins with a prefix of "/../" or "/..", where
+5.2.4/11 Net.Http.withoutDots
+  D. if the input buffer consists only of "." or "..", then remove that
+5.2.4/12 Net.Http.withoutDots
+  E. move the first path segment in the input buffer to the end of the
+5.2.4/14 Net.Http.withoutDots
+  Finally, the output buffer is returned as the result of
 5.2.4/15 reader
   Note that dot-segments are intended for use in URI references to express
 5.2.4/16 reader
   The remove_dot_segments algorithm respects that hierarchy by removing
 5.2.4/17 reader
   The following illustrates how the above steps are applied for two
+5.2.4/18 head
+  STEP OUTPUT BUFFER INPUT BUFFER
+5.2.4/19 Net.Http.withoutDots
+  1 : /a/b/c/./../../g 2E: /a /b/c/./../../g 2E: /a/b /c/./../../g 2E:
+5.2.4/20 head
+  STEP OUTPUT BUFFER INPUT BUFFER
+5.2.4/21 Net.Http.withoutDots
+  1 : mid/content=5/../6 2E: mid /content=5/../6 2E: mid/content=5 /../6
 5.2.4/22 reader
   Some applications may find it more efficient to implement the
 5.2.4/23 reader
@@ -482,6 +538,20 @@
   Parsed URI components can be recomposed to obtain the corresponding URI
 5.3/2 head
   Using pseudocode, this would be:
+5.3/3 Net.Http.Uri.write
+  result = ""
+5.3/4 Net.Http.Uri.write
+  if defined(scheme) then append scheme to result; append ":" to result;
+5.3/5 Net.Http.Uri.write
+  if defined(authority) then append "//" to result; append authority to
+5.3/6 Net.Http.Uri.write
+  append path to result;
+5.3/7 Net.Http.Uri.write
+  if defined(query) then append "?" to result; append query to result;
+5.3/8 Net.Http.Uri.write
+  if defined(fragment) then append "#" to result; append fragment to
+5.3/9 Net.Http.Uri.write
+  return result;
 5.3/10 reader
   Note that we are careful to preserve the distinction between a component
 6/1 reader
@@ -644,18 +714,26 @@ B/1 reader
   As the "first-match-wins" algorithm is identical to the "greedy"
 B/2 reader
   The following line is the regular expression for breaking-down a
+B/3 Net.Http.Uri.parse
+  ^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))? 12 3 4 5 6 7 8
 B/4 reader
   The numbers in the second line above are only to assist readability; they
 B/5 reader
   We refer to the value matched for subexpression <n> as $<n>.
 B/6 reader
   For example, matching the above expression to
+B/7 Net.Http.Uri.parse
+  http://www.ics.uci.edu/pub/ietf/uri/#Related
 B/8 head
   results in the following subexpression matches:
+B/9 Net.Http.Uri.parse
+  $1 = http: $2 = http $3 = //www.ics.uci.edu $4 = www.ics.uci.edu $5 =
 B/10 reader
   where <undefined> indicates that the component is not present, as is the
 B/11 reader
   Therefore, we can determine the value of the five components as
+B/12 Net.Http.Uri.parse
+  scheme = $2 authority = $4 path = $5 query = $7 fragment = $9
 B/13 reader
   Going in the opposite direction, we can recreate a URI reference from its
 erratum_2525 reader

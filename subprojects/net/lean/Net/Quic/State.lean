@@ -32,7 +32,8 @@ inductive Carried where
   | early
 deriving DecidableEq, Repr
 
-/-- Why a connection is over: "An established QUIC connection can be terminated in one of three ways:" "* idle timeout (Section 10.1)", "* immediate close (Section 10.2)" and "* stateless reset (Section 10.3)" (RFC 9000, 10). -/
+/-- Why a connection is over: "An established QUIC connection can be terminated in one of three ways:" "* idle timeout (Section 10.1)", "* immediate close (Section 10.2)" and "* stateless reset (Section 10.3)" (RFC 9000, 10).
+[RFC 9000: 10/2 to 4] -/
 inductive Ending where
   /-- "the connection is silently closed and its state is discarded when it remains idle for longer than the minimum of the max_idle_timeout value advertised by both endpoints" (see RFC 9000, 10.1). -/
   | idle
@@ -85,7 +86,7 @@ inductive ConnectionEvent where
   | ended (why : Ending)
 deriving DecidableEq
 
-/-- What an endpoint chooses. -/
+/-- What an endpoint chooses. [RFC 9000: 5.3/16; 10.1.2/4] -/
 structure ConnectionChoices where
   handshake : HandshakeChoices := {}
   streams : StreamChoices := {}
@@ -129,7 +130,7 @@ structure Waiting where
   until' : Option Nat := none
 deriving DecidableEq, Repr
 
-/-- One end of a connection. -/
+/-- One end of a connection. [RFC 9000: 12.3/3] -/
 structure Connection where
   choices : ConnectionChoices := {}
   phase : Phase := .running
@@ -216,7 +217,7 @@ def withoutEarly (own : Connection) (now : Nat) : Connection :=
   if own.earlyUntil.any (· ≤ now) then { own with handshake := { own.handshake with early := none }, earlyUntil := none } else own
 
 /-- After how long without a packet the connection ends, or `none` for never: "Each endpoint advertises a max_idle_timeout, but the effective value at an endpoint is computed as the minimum of the two advertised values (or the sole advertised value, if only one endpoint advertises a non-zero value)" (RFC 9000, 10.1), and "To avoid excessively small idle timeout periods, endpoints MUST increase the idle timeout period to be at least three times the
-current Probe Timeout (PTO)" (RFC 9000, 10.1). -/
+current Probe Timeout (PTO)" (RFC 9000, 10.1). [RFC 9000: 10.3/47] -/
 def idleTime (own : Connection) : Option Nat :=
   let all := [own.parameters.max_idle_timeout, (own.theirParameters.getD {}).max_idle_timeout].filter (· ≠ 0)
   all.min?.map fun least => max (1000 * least) (3 * own.probeTime)

@@ -51,7 +51,7 @@ structure MediaType where
   parameters : List Parameter := []
 deriving DecidableEq, Repr
 
-/-- A media type from its text, when the grammar gives it: `media-type = type "/" subtype parameters` (RFC 9110, 8.3.1). -/
+/-- A media type from its text, when the grammar gives it: `media-type = type "/" subtype parameters` (RFC 9110, 8.3.1). [RFC 2046: 5.1.1/15, 17, 19] -/
 def MediaType.parse (own : Bytes) : Option MediaType := do
   guard (Http.media_type.accepts own)
   let (name, parameters) := withParameters own

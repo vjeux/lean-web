@@ -27,7 +27,8 @@ deriving DecidableEq, Repr
 namespace Places
 
 /-- The connection that a datagram from this address is for: "Endpoints try to associate a packet with an existing connection. If the packet has a non-zero-length Destination Connection ID corresponding to an existing connection, QUIC processes that packet accordingly. Note that more than one connection ID can be associated with a connection; see Section 5.1" (RFC 9000, 5.2). The first packet says it for all of them, whatever version it has: "At the endpoint, the connection ID is used to identify the QUIC connection for which the packet is intended" (RFC 8999, 5.3).
-"Clients that choose to receive zero-length connection IDs can use the local address and port to identify a connection. Packets that do not match an existing connection -- based on Destination Connection ID or, if this value is zero length, local IP address and port -- are discarded" (RFC 9000, 5.2.1). -/
+"Clients that choose to receive zero-length connection IDs can use the local address and port to identify a connection. Packets that do not match an existing connection -- based on Destination Connection ID or, if this value is zero length, local IP address and port -- are discarded" (RFC 9000, 5.2.1).
+[RFC 9000: 1.2/17; 5.1/15; 11/8] -/
 def find (own : Places) (datagram address : Bytes) : Option Nat := do
   let (first, _) ← Outer.next datagram own.idSize
   if first.destination.isEmpty then own.addresses.lookup address else own.ids.lookup first.destination
@@ -59,7 +60,8 @@ end Places
 /-! ## Stateless resets -/
 
 /-- The token of a connection ID: "A single static key can be used across all connections to the same endpoint by generating the proof using a pseudorandom function that takes a static key and the connection ID chosen by the endpoint (see Section 5.1) as input. An endpoint could use HMAC [RFC2104] (for example, HMAC(static_key, connection_id)) or the HMAC-based Key Derivation Function (HKDF) [RFC5869] (for example, using the static key as input keying material, with the connection ID as salt). The output of this function is truncated to 16 bytes to produce the
-stateless reset token for that connection" (RFC 9000, 10.3.2). "The stateless reset token MUST be difficult to guess" (RFC 9000, 10.3.2), so the key has at least 32 bytes. "In addition, it cannot provide a zero-length connection ID" (RFC 9000, 10.3.2). -/
+stateless reset token for that connection" (RFC 9000, 10.3.2). "The stateless reset token MUST be difficult to guess" (RFC 9000, 10.3.2), so the key has at least 32 bytes. "In addition, it cannot provide a zero-length connection ID" (RFC 9000, 10.3.2).
+[RFC 9000: 10.3/6, 8] -/
 def resetToken (key id : Bytes) : Option Bytes := do
   guard (32 ≤ key.size && !id.isEmpty)
   return (Crypto.hmac Crypto.Hash.sha256 key id).extract 0 16
@@ -72,7 +74,7 @@ def resetToken (key id : Bytes) : Option Bytes := do
 * None goes out for a packet that is too short to have been one: "the Unpredictable Bits field needs to include at least 38 bits of data (or 5 bytes, less the two fixed bits)" (see RFC 9000, 10.3), which with the token makes 21 bytes.
 * A long header gets none: "Because the stateless reset token is not available until connection establishment is complete or near completion, ignoring an unknown packet with a long header might be as effective as sending a Stateless Reset" (RFC 9000, 10.3).
 
-A client whose connection is gone has closed its socket, as a rule, and sends none. -/
+A client whose connection is gone has closed its socket, as a rule, and sends none. [RFC 9000: 5.2/8; 9.3.2/9; 10.2/16; 12.3/20] -/
 def statelessReset (key packet random : Bytes) (idSize : Nat) : Option Bytes := do
   let first ← packet[0]?
   guard (first &&& 0x80 = 0 && 1 + idSize ≤ packet.size)
@@ -88,7 +90,9 @@ def statelessReset (key packet random : Bytes) (idSize : Nat) : Option Bytes := 
 * "An endpoint MUST NOT send a Version Negotiation packet in response to receiving a Version Negotiation packet" (RFC 9000, 6.1).
 * "If a server receives a packet that indicates an unsupported version and if the packet is large enough to initiate a new connection for any supported version, the server SHOULD send a Version Negotiation packet as described in Section 6.1" (see RFC 9000, 5.2.2), with at least 1,200 bytes here.
 * "The server MUST include the value from the Source Connection ID field of the packet it receives in the Destination Connection ID field. The value for Source Connection ID MUST be copied from the Destination Connection ID of the received packet, which is initially randomly selected by a client" (RFC 9000, 17.2.1), whatever their lengths are: "Version-specific rules for the connection ID therefore MUST NOT influence a decision about whether to send a Version Negotiation packet" (RFC 9000, 17.2.1).
-* `reserved` are numbers that never are a version: "For instance, an endpoint could include a reserved version in a Version Negotiation packet; see Section 17.2.1" (RFC 9000, 6.3). "A Version Negotiation packet sets the high bit of the first byte" (see RFC 8999, 6), and "The remaining 7 bits, labeled "Unused", can be set to any value when sending and MUST be ignored on receipt" (RFC 8999, 6), for which `unused` is random: "where QUIC might be multiplexed with other protocols (see [RFC7983]), servers SHOULD set the most significant bit of this field (0x40) to 1" (see RFC 9000, 17.2.1). -/
+* `reserved` are numbers that never are a version: "For instance, an endpoint could include a reserved version in a Version Negotiation packet; see Section 17.2.1" (RFC 9000, 6.3). "A Version Negotiation packet sets the high bit of the first byte" (see RFC 8999, 6), and "The remaining 7 bits, labeled "Unused", can be set to any value when sending and MUST be ignored on receipt" (RFC 8999, 6), for which `unused` is random: "where QUIC might be multiplexed with other protocols (see [RFC7983]), servers SHOULD set the most significant bit of this field (0x40) to 1" (see RFC 9000, 17.2.1).
+
+[RFC 9000: 5.1/14; 15/9] -/
 def negotiationFor (versions : List Version) (reserved : List Nat) (unused : UInt8) (datagram : Bytes) : Option Bytes := do
   guard (leastDatagram ≤ datagram.size)
   let packet ← (Invariants.LongHeaderPacket.codec.parse datagram).toOption
@@ -131,7 +135,7 @@ def KnownTicket.age (own : KnownTicket) (now : Nat) : Nat :=
 def KnownTicket.isFor (own : KnownTicket) (version : Version) (now : Nat) (most : Nat := 604800000) : Bool :=
   own.version = version.number && own.ticket.isAlive (own.age now) && now / 1000 - own.ticket.signedAt ≤ most
 
-/-- What a client does with its tokens and tickets. -/
+/-- What a client does with its tokens and tickets. [RFC 9000: 21.5.6/12] -/
 structure MemoryChoices where
   /-- Whether a token goes only to the address that it came from: "Request forgery attacks that rely on the Token field can be avoided if clients send an empty Token field when the server address has changed from when the NEW_TOKEN frame was received" (RFC 9000, 21.5.2). "However, not including a Token field could adversely affect performance" (RFC 9000, 21.5.2). -/
   sameAddress : Bool := false
@@ -148,7 +152,7 @@ deriving DecidableEq, Repr
 namespace Memory
 
 /-- Keep a token: "Clients that want to break continuity of identity with a server can discard tokens provided using the NEW_TOKEN frame" (RFC 9000, 8.1.3), which is for whoever doesn't call this. "A client might receive multiple NEW_TOKEN frames that contain the same token value if packets containing the frame are incorrectly determined to be lost. Clients are responsible for discarding duplicate values, which might be used to link connection attempts; see Section 8.1.3" (RFC 9000, 19.7). One of a Retry packet never comes here: "The client MUST NOT use the
-token provided in a Retry for future connections" (RFC 9000, 8.1.3). -/
+token provided in a Retry for future connections" (RFC 9000, 8.1.3). [RFC 9000: 8.1.3/26] -/
 def keep (own : Memory) (one : KnownToken) : Memory :=
   if own.tokens.any (·.token == one.token) then own else { own with tokens := (one :: own.tokens).take own.choices.most }
 
@@ -157,7 +161,8 @@ def keep (own : Memory) (one : KnownToken) : Memory :=
 * It is one of this server: "A client MUST NOT include a token that is not applicable to the server that it is connecting to, unless the client has the knowledge that the server that issued the token and the server the client is connecting to are jointly managing the tokens. A client MAY use a token from any previous connection to that server" (RFC 9000, 8.1.3).
 * It is for the version of the connection: "Clients MUST NOT use a session ticket or token from a QUIC version 1 connection to initiate a QUIC version 2 connection, and vice versa. When a connection includes compatible version negotiation, any issued server tokens are considered to originate from the negotiated version, not the original one" (RFC 9369, 5), and "Clients MAY use tokens obtained on one connection for any connection attempt using the same version" (RFC 9000, 8.1.3).
 
-It says too whether the QUIC Bit may be 0 from the first packet on: "However, a client MUST NOT set the QUIC Bit to 0 unless the Initial packets it sends include a token provided by the server in a NEW_TOKEN frame (Section 19.7 of [QUIC]), received less than 604800 seconds (7 days) prior on a connection where the server also included the grease_quic_bit transport parameter" (RFC 9287, 3.1). -/
+It says too whether the QUIC Bit may be 0 from the first packet on: "However, a client MUST NOT set the QUIC Bit to 0 unless the Initial packets it sends include a token provided by the server in a NEW_TOKEN frame (Section 19.7 of [QUIC]), received less than 604800 seconds (7 days) prior on a connection where the server also included the grease_quic_bit transport parameter" (RFC 9287, 3.1).
+[RFC 9000: 8.1.3/41; RFC 9369: 5/1] -/
 def take (own : Memory) (server address : Bytes) (version : Version) (now : Nat) : Option (Bytes × Bool) × Memory :=
   let isFor (one : KnownToken) : Bool := one.servers.contains server && one.version = version.number && (!own.choices.sameAddress || one.address == address)
   match own.tokens.find? isFor with

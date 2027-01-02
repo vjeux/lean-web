@@ -113,7 +113,7 @@ def messageHash (hash : Kdf) (clientHello1 : Bytes) : Bytes :=
 /-- `HKDF-Expand-Label(Secret, Label, Context, Length) = HKDF-Expand(Secret, HkdfLabel, Length)`, where the label is "tls13 "
 and `label` (RFC 9846, 7.1), or begins as DTLS has it ("when used with DTLS [RFC9147] that means using the version defined in
 [RFC9147], Section 5.9"): "The labels specified in this document are all ASCII strings and do not include a trailing NUL byte."
-`none` when it is more than the function gives, or when a label or a context has no room in `HkdfLabel`. -/
+`none` when it is more than the function gives, or when a label or a context has no room in `HkdfLabel`. [RFC 9001: 5.1/8] -/
 def expandLabel (hash : Kdf) (secret : Bytes) (label : String) (context : Bytes) (length : Nat) : Option Bytes := do
   let info ← (HkdfLabel.codec.write { length, label := (hash.beginning ++ label).toUTF8, context }).toOption
   Hkdf.expand hash.toHash secret info length

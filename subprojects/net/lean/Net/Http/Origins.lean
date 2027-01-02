@@ -11,7 +11,7 @@ origin.
 namespace Net.Http
 
 /-- The Origin Set of a connection, `none` as long as it is uninitialized: then "clients apply the coalescing rules from Section 9.1.1 of
-[RFC7540]" (RFC 8336, 2.3). -/
+[RFC7540]" (RFC 8336, 2.3). [RFC 8336: 2.3/2] -/
 abbrev OriginSet := Option (List Origin)
 
 /-- Which ORIGIN frames a client looks at. -/
@@ -37,7 +37,7 @@ def OriginSet.initial (serverName : Option Bytes) (address : Bytes) (port : Nat)
 incrementally add new origins" (RFC 8336, 2.3). It says nothing when the connection goes to a proxy, for "[c]lients configured to use a
 proxy MUST ignore any ORIGIN frames received from it", nor when it speaks "h2c", for "the ORIGIN frame is only valid on connections with
 the "h2" protocol identifier or when specifically nominated by the protocol's definition" (RFC 8336, 2.2), as HTTP/3's does (RFC 9412, 2):
-`isNominated`. `none` when there are too many of them, and the connection ends then. -/
+`isNominated`. `none` when there are too many of them, and the connection ends then. [RFC 8336: 2.2/11; 2.3/4; A/3, 5, 11, 18] -/
 def OriginSet.add (rules : OriginRules) (isProxy isNominated : Bool) (initial : Origin) (own : OriginSet) (all : List Origin) :
     Option OriginSet :=
   if !rules.usesIt || isProxy || !isNominated then some own
@@ -53,7 +53,7 @@ def OriginSet.misdirected (own : OriginSet) (origin : Origin) : OriginSet :=
 /-- Whether a connection can be used for an origin. Without a set that is as RFC 9113, 9.1.1 has it (`Http2.canReuse`). With one, clients
 "MUST NOT consider a connection to be authoritative for an origin not present in the Origin Set", and "the server is still required to
 authenticate with a certificate that passes suitable checks", while the set says for which ports it is (RFC 8336, 2.4). That the host leads
-to the same server is asked unless the client trusts the set for it. An origin of `http` has no certificate that could say so. -/
+to the same server is asked unless the client trusts the set for it. An origin of `http` has no certificate that could say so. [RFC 8336: 2.3/3; 2.4/5] -/
 def OriginSet.isFor (rules : OriginRules) (isNamed : (pattern host : Bytes) → Bool) (own : OriginSet) (isProxy : Bool) (peer : Peer)
     (origin : Origin) : Bool :=
   match own with
@@ -62,7 +62,7 @@ def OriginSet.isFor (rules : OriginRules) (isNamed : (pattern host : Bytes) → 
       peer.identities.any ((Reference.of origin.host).matches isNamed) &&
       (rules.trustsIt || origin.host == peer.origin.host || peer.isReachable origin.host)
 
-/-- A connection as a client asks for it: its set, what is known of its server, and whether it goes to a proxy. -/
+/-- A connection as a client asks for it: its set, what is known of its server, and whether it goes to a proxy. [RFC 8336: 2.3/2] -/
 structure HeldConnection where
   set : OriginSet := none
   peer : Peer

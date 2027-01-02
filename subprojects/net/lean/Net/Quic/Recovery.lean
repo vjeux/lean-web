@@ -39,7 +39,8 @@ structure SentPacket (α : Type) where
 deriving Repr
 
 /-- What is kept of one space (RFC 9002, A.3): "Sent packets are tracked for each packet number space, and ACK processing only applies to a single space" (RFC 9002, A.1), and "Loss detection is separate per
-packet number space, unlike RTT measurement and congestion control, because RTT and congestion control are properties of the path, whereas loss detection also relies upon key availability" (RFC 9002, 6). -/
+packet number space, unlike RTT measurement and congestion control, because RTT and congestion control are properties of the path, whereas loss detection also relies upon key availability" (RFC 9002, 6).
+[RFC 9002: A.3/15] -/
 structure SentSpace (α : Type) where
   /-- "sent_packets[kPacketNumberSpace]: An association of packet numbers in a packet number space to information about them" (RFC 9002, A.3), the newest first. "It is expected that implementations will be able to access this information by packet number and crypto context and store the per-packet fields (Appendix A.1.1) for loss recovery and
   congestion control" (RFC 9002, A.1). -/
@@ -117,12 +118,12 @@ namespace Recovery
 
 variable {α : Type}
 
-/-- A new connection: `loss_detection_timer.reset()`, `pto_count = 0`, and no packets (RFC 9002, A.4). -/
+/-- A new connection: `loss_detection_timer.reset()`, `pto_count = 0`, and no packets (RFC 9002, A.4). [RFC 9002: A.4/2] -/
 def start (choices : RecoveryChoices := {}) (isServer : Bool := false) (size now : Nat := 0) : Recovery α :=
   { choices, rtt := .start choices.initialRtt, congestion := .start choices.congestion (max size 1200) now, ecn := { choices := choices.ecn }, isServer }
 
 /-- "PeerCompletedAddressValidation(): // Assume clients validate the server's address implicitly." A client knows it once a Handshake packet of its was acknowledged, or the handshake is confirmed (RFC 9002, A.8):
-"Servers complete address validation when a // protected packet is received." -/
+"Servers complete address validation when a // protected packet is received." [RFC 9002: A.8/11] -/
 def knowsValidated (own : Recovery α) : Bool :=
   own.isServer || own.isHandshakeAcked || own.isConfirmed
 
@@ -135,7 +136,8 @@ def isWaiting (own : Recovery α) (space : NumberSpace) : Bool :=
 /-- A packet went out: "After a packet is sent, information about the packet is stored" (RFC 9002, A.5), `OnPacketSent`. "A sender SHOULD restart its PTO timer every time an ack-eliciting packet is sent or
 acknowledged, or when Initial or Handshake keys are discarded (Section 4.9 of [QUIC-TLS])" (RFC 9002, 6.2.1), which the time of the last one does.
 
-One on another path only asks whether the peer is there, and the controller doesn't count it: "A sender can make exceptions for probe packets so that their loss detection is independent and does not unduly cause the congestion controller to reduce its sending rate" (RFC 9000, 9.4). -/
+One on another path only asks whether the peer is there, and the controller doesn't count it: "A sender can make exceptions for probe packets so that their loss detection is independent and does not unduly cause the congestion controller to reduce its sending rate" (RFC 9000, 9.4).
+[RFC 9002: A.5/4] -/
 def sent (own : Recovery α) (space : NumberSpace) (packet : SentPacket α) : Recovery α :=
   let next (one : SentSpace α) : SentSpace α :=
     { one with
@@ -155,7 +157,7 @@ expires. This function operates on the sent_packets for that packet number space
   number space has been acknowledged, an endpoint SHOULD declare an earlier packet lost if it was sent a threshold amount of time in the past" (RFC 9002, 6.1.2).
 
 "If packets sent prior to the largest acknowledged packet cannot yet be declared lost, then a timer SHOULD be set for the remaining time" (RFC 9002, 6.1.2). A packet that isn't in flight has only ACK frames, and is
-forgotten in the same way. -/
+forgotten in the same way. [RFC 9002: A.10/4, 6 to 8] -/
 def detect (own : Recovery α) (space : NumberSpace) (now : Nat) : List (SentPacket α) × SentSpace α :=
   let one := own.spaces.get space
   match one.largest_acked_packet with
@@ -171,7 +173,7 @@ def detect (own : Recovery α) (space : NumberSpace) (now : Nat) : List (SentPac
     (lost, { one with sent_packets := rest, loss_time := times.min?, givenUp })
 
 /-- How long losses have to go on for it to be persistent congestion: `(smoothed_rtt + max(4*rttvar, kGranularity) + max_ack_delay) * kPersistentCongestionThreshold` (RFC 9002, 7.6.1). "Unlike the PTO computation in
-Section 6.2, this duration includes the max_ack_delay irrespective of the packet number spaces in which losses are established" (RFC 9002, 7.6.1). -/
+Section 6.2, this duration includes the max_ack_delay irrespective of the packet number spaces in which losses are established" (RFC 9002, 7.6.1). [RFC 9002: 7.6.1/2] -/
 def persistentDuration (own : Recovery α) : Nat :=
   (own.rtt.probe + own.max_ack_delay) * own.choices.persistentCongestionThreshold
 
@@ -183,7 +185,8 @@ def persistentDuration (own : Recovery α) : Nat :=
 * "* the duration between the send times of these two packets exceeds the persistent congestion duration (Section 7.6.1); and" (RFC 9002, 7.6.2)
 * "* a prior RTT sample existed when these two packets were sent" (RFC 9002, 7.6.2): "The persistent congestion period SHOULD NOT start until there is at least one RTT sample" (RFC 9002, 7.6.2).
 
-"These two packets MUST be ack-eliciting, since a receiver is required to acknowledge only ack-eliciting packets within its maximum acknowledgment delay; see Section 13.2 of [QUIC-TRANSPORT]" (RFC 9002, 7.6.2). -/
+"These two packets MUST be ack-eliciting, since a receiver is required to acknowledge only ack-eliciting packets within its maximum acknowledgment delay; see Section 13.2 of [QUIC-TRANSPORT]" (RFC 9002, 7.6.2).
+[RFC 9002: B.8/3] -/
 def isPersistent (own : Recovery α) : Bool :=
   match own.rtt.first_rtt_sample with
   | none => false
@@ -201,7 +204,7 @@ def forgetEnds (own : Recovery α) : Recovery α :=
   { own with ends := first.toList.map (·, false) ++ rest }
 
 /-- Packets of a space were lost: "This is invoked when DetectAndRemoveLostPackets deems packets lost" (RFC 9002, B.8), `OnPacketsLost`. "If a packet is lost, the QUIC transport needs to recover from that loss, such as by
-retransmitting the data, sending an updated frame, or discarding the frame" (RFC 9002, 6), which is for whoever knows what they carried. -/
+retransmitting the data, sending an updated frame, or discarding the frame" (RFC 9002, 6), which is for whoever knows what they carried. [RFC 9000: 13.3/48; RFC 9002: B.6/1; B.8/2, 3] -/
 def onLost (own : Recovery α) (space : NumberSpace) (lost : List (SentPacket α)) (now : Nat) : Recovery α :=
   let here := lost.filter fun packet => packet.in_flight && packet.path = own.path
   let counts := here.filter fun packet =>
@@ -213,14 +216,14 @@ def onLost (own : Recovery α) (space : NumberSpace) (lost : List (SentPacket α
     ends := own.ends ++ (counts.filter (·.ack_eliciting)).map fun packet => (packet.time_sent, false) }
   if !lost.isEmpty && own.isPersistent then { own with congestion := own.congestion.collapse, rtt := own.rtt.forget, ends := [] } else own
 
-/-- Look for lost packets in a space, and do what their loss asks for. -/
+/-- Look for lost packets in a space, and do what their loss asks for. [RFC 9002: A.7/8] -/
 def giveUp (own : Recovery α) (space : NumberSpace) (now : Nat) : List (SentPacket α) × Recovery α :=
   let (lost, one) := own.detect space now
   (lost, { own with spaces := own.spaces.set space one }.onLost space lost now)
 
 /-! ## The timer -/
 
-/-- `GetLossTimeAndSpace` (RFC 9002, A.8): the first time at which a packet can be given up, and its space. -/
+/-- `GetLossTimeAndSpace` (RFC 9002, A.8): the first time at which a packet can be given up, and its space. [RFC 9002: A.8/7] -/
 def lossTime (own : Recovery α) : Option (Nat × NumberSpace) :=
   own.spaces.toList.foldl (init := none) fun best (space, one) =>
     match one.loss_time with
@@ -237,7 +240,9 @@ def lossTime (own : Recovery α) : Option (Nat × NumberSpace) :=
 * "Even when there are ack-eliciting packets in flight in multiple packet number spaces, the exponential increase in PTO occurs across all spaces to prevent excess load on the network" (see RFC 9002, 6.2.1).
 * Nothing may be on its way: "the client MUST set the PTO timer if the client has not received an acknowledgment for any of its Handshake packets and the handshake is not confirmed (see Section 4.1.2 of [QUIC-TLS]), even if
   there are no packets in flight" (see RFC 9002, 6.2.2.1), for "Since the server could be blocked until more datagrams are received from the client, it is the client's responsibility to send packets to unblock the server until
-  it is certain that the server has finished its address validation (see Section 8 of [QUIC-TRANSPORT])" (RFC 9002, 6.2.2.1). -/
+  it is certain that the server has finished its address validation (see Section 8 of [QUIC-TRANSPORT])" (RFC 9002, 6.2.2.1).
+
+[RFC 9000: 6.1/5; 8.1/17, 18; 13.2.1/3; RFC 9002: 3/11; A.8/8 to 10, 14; A.9/4] -/
 def probeTime (own : Recovery α) (now : Nat) : Option (Nat × NumberSpace) :=
   let duration := own.rtt.probe * 2 ^ own.pto_count
   if !NumberSpace.all.any own.isWaiting then
@@ -250,7 +255,8 @@ def probeTime (own : Recovery α) (now : Nat) : Option (Nat × NumberSpace) :=
         if best.any (·.1 ≤ time) then best else some (time, space)
 
 /-- `SetLossDetectionTimer` (RFC 9002, A.8): "The PTO timer MUST NOT be set if a timer is set for time threshold loss detection; see Section 6.1.2" (RFC 9002, 6.2.1). "The duration of the timer is based on the timer's mode, which is
-set in the packet and timer events further below" (RFC 9002, A.8). "This algorithm may result in the timer being set in the past, particularly if timers wake up late. Timers set in the past fire immediately" (RFC 9002, A.8). -/
+set in the packet and timer events further below" (RFC 9002, A.8). "This algorithm may result in the timer being set in the past, particularly if timers wake up late. Timers set in the past fire immediately" (RFC 9002, A.8).
+[RFC 9002: A.8/12, 15] -/
 def arm (own : Recovery α) (now : Nat) : Recovery α :=
   { own with loss_detection_timer := (own.lossTime <|> own.probeTime now).map (·.1) }
 
@@ -264,7 +270,8 @@ structure Found (α : Type) where
   lost : List (SentPacket α) := []
   late : List (SentPacket α) := []
 
-/-- Take the packets out that a frame acknowledges: "DetectAndRemoveAckedPackets finds packets that are newly // acknowledged and removes them from sent_packets" (RFC 9002, A.7). -/
+/-- Take the packets out that a frame acknowledges: "DetectAndRemoveAckedPackets finds packets that are newly // acknowledged and removes them from sent_packets" (RFC 9002, A.7).
+[RFC 9000: 19.3/6, 7; RFC 9002: A.7/4, 5] -/
 def takeAcked (own : Recovery α) (space : NumberSpace) (largest : Nat) (has : Nat → Bool) : List (SentPacket α) × Recovery α :=
   let one := own.spaces.get space
   let (acked, rest) := one.sent_packets.partition fun packet => has packet.packet_number
@@ -276,7 +283,7 @@ def takeLate (own : Recovery α) (space : NumberSpace) (has : Nat → Bool) : Li
   let (late, rest) := one.givenUp.partition fun (_, packet) => has packet.packet_number
   (late.map (·.2), { own with spaces := own.spaces.set space { one with givenUp := rest } })
 
-/-- What these packets say of the path: a sample of its round trips, its marks, and when packets were sent that came. -/
+/-- What these packets say of the path: a sample of its round trips, its marks, and when packets were sent that came. [RFC 9002: 5.3/14; 7.1/1; A.7/3, 6, 7; B.6/1] -/
 def learn (own : Recovery α) (space : NumberSpace) (acked : List (SentPacket α)) (largest : Nat) (isNewest : Bool) (ack_delay : Nat) (counts : Option EcnCount) (receivedAt now : Nat) :
     Recovery α :=
   let here := acked.filter (·.path = own.path)
@@ -294,7 +301,7 @@ def learn (own : Recovery α) (space : NumberSpace) (acked : List (SentPacket α
     congestion := if isCongested then own.congestion.congested last now else own.congestion
     ends := own.ends ++ here.map fun packet => (packet.time_sent, true) }
 
-/-- Packets came, so that as many bytes are no longer on their way and the window may grow (RFC 9002, B.5), `OnPacketsAcked`. -/
+/-- Packets came, so that as many bytes are no longer on their way and the window may grow (RFC 9002, B.5), `OnPacketsAcked`. [RFC 9002: A.7/9; B.5/4] -/
 def credit (own : Recovery α) (acked : List (SentPacket α)) : Recovery α :=
   let here := (acked.filter (·.path = own.path)).filter (·.in_flight)
   { own with
@@ -312,7 +319,9 @@ before `now` when nobody had the keys for it: "In such cases, an endpoint SHOULD
 * "This is invoked when an ACK frame with an ECN section is received from the peer" (RFC 9002, B.7): more marks than before are a sign of congestion.
 * "The PTO backoff factor is reset when an acknowledgment is received, except in the following case" (RFC 9002, 6.2.1): "To protect such a server from repeated client probes, the PTO backoff is not reset at a client that is not yet certain
   that the server has finished validating the client's address. That is, a client does not reset the PTO backoff factor on receiving acknowledgments in Initial packets" (RFC 9002, 6.2.1).
-* "When an acknowledgment is received that newly acknowledges packets, loss detection proceeds as dictated by the packet and time threshold mechanisms; see Section 6.1" (RFC 9002, 6.2). -/
+* "When an acknowledgment is received that newly acknowledges packets, loss detection proceeds as dictated by the packet and time threshold mechanisms; see Section 6.1" (RFC 9002, 6.2).
+
+[RFC 9000: 19.3/9, 10; RFC 9002: A.7/5, 8, 9] -/
 def acknowledge (own : Recovery α) (space : NumberSpace) (largest : Nat) (has : Nat → Bool) (ack_delay : Nat) (counts : Option EcnCount) (receivedAt now : Nat) : Found α × Recovery α :=
   let isNewest := ((own.spaces.get space).largest_acked_packet).all (· < largest)
   let (late, own) := own.takeLate space has
@@ -333,7 +342,8 @@ inductive Expired (α : Type) where
   | probe (space : NumberSpace)
 
 /-- The timer went off: "When the loss detection timer expires, the timer's mode determines the action to be performed" (RFC 9002, A.9), `OnLossDetectionTimeout`. "When a PTO timer expires, the PTO backoff MUST be increased, resulting in the PTO
-period being set to twice its current value" (RFC 9002, 6.2.1). "A PTO timer expiration event does not indicate packet loss and MUST NOT cause prior unacknowledged packets to be marked as lost" (RFC 9002, 6.2). -/
+period being set to twice its current value" (RFC 9002, 6.2.1). "A PTO timer expiration event does not indicate packet loss and MUST NOT cause prior unacknowledged packets to be marked as lost" (RFC 9002, 6.2).
+[RFC 9002: A.9/3, 5] -/
 def expire (own : Recovery α) (now : Nat) : Expired α × Recovery α :=
   if own.loss_detection_timer.all (now < ·) then (.nothing, own)
   else match own.lossTime with
@@ -364,7 +374,7 @@ def discard (own : Recovery α) (space : NumberSpace) (now : Nat) : Recovery α 
 /-- A Retry packet came: "A Retry packet causes a client to send another Initial packet, effectively restarting the connection process" (RFC 9002, 6.3), and "Clients that receive a Retry packet reset congestion control and loss recovery state,
 including resetting any pending timers" (RFC 9002, 6.3). "A Retry packet cannot be treated as an acknowledgment because it does not indicate that a packet was processed or specify the packet number" (RFC 9002, 6.3). But "The client MAY compute an
 RTT estimate to the server as the time period from when the first Initial packet was sent to when a Retry or a Version Negotiation packet is received. The client MAY use this value in place of its default for the initial RTT estimate" (RFC 9002,
-6.3): `initialRtt`. -/
+6.3): `initialRtt`. [RFC 9002: 6.3/5] -/
 def restart (own : Recovery α) (now : Nat) (initialRtt : Option Nat := none) : Recovery α :=
   { start own.choices own.isServer own.congestion.max_datagram_size now with
     rtt := .start (initialRtt.getD own.choices.initialRtt), max_ack_delay := own.max_ack_delay }
@@ -379,7 +389,7 @@ def onTheWay (own : Recovery α) : Nat :=
 
 /-- From now on packets go on another path, of which nothing is known: "On confirming a peer's ownership of its new address, an endpoint MUST immediately reset the congestion controller and round-trip time estimator for the new path to initial values" (see RFC 9000, 9.4).
 `initialRtt` is the time between a PATH_CHALLENGE and its answer. `isSpurious` says that nobody has ever answered on the path that is left, so that the peer has not moved: then the one before has its round trips and its window again (`RecoveryChoices.remembersPaths`). In both
-cases the controller counts the packets that are still on their way there. -/
+cases the controller counts the packets that are still on their way there. [RFC 9000: 9.2/8, 10; 13.4.2/8] -/
 def changePath (own : Recovery α) (path size now : Nat) (initialRtt : Option Nat := none) (isSpurious : Bool := false) : Recovery α :=
   let known := if isSpurious && own.choices.remembersPaths then own.left.filter (·.1 = path) else none
   let (rtt, congestion) := (known.map (·.2)).getD (.start (initialRtt.getD own.choices.initialRtt), .start own.choices.congestion size now)

@@ -44,7 +44,7 @@ def add (own : Draft) (frame : Frame) (carried : List Carried := []) : Draft :=
 def whole (own : Draft) : Nat :=
   own.outside.overhead own.size + max own.payload.size (4 - own.size)
 
-/-- With at least so many bytes: "PADDING frames can be used to increase the size of a packet" (RFC 9000, 19.1). Each of them is a byte 0. -/
+/-- With at least so many bytes: "PADDING frames can be used to increase the size of a packet" (RFC 9000, 19.1). Each of them is a byte 0. [RFC 9000: 19.1/3; RFC 9001: 4.9/12] -/
 def expand (own : Draft) (bytes : Nat) : Draft :=
   if bytes ≤ own.whole then own else { own with payload := own.payload ++ Crypto.zeros (bytes - own.outside.overhead own.size - own.payload.size), isInFlight := true }
 
@@ -61,7 +61,8 @@ namespace Connection
 /-- A connection and a packet that it fills, which has room for so many bytes of frames in all. -/
 abbrev Filling := Connection × Draft
 
-/-- An ACK frame, as many ranges of it as have room. "When sending a packet for any reason, an endpoint SHOULD attempt to include an ACK frame if one has not been sent recently. Doing so helps with timely loss detection at the peer" (see RFC 9000, 13.2). In the first two spaces nothing was delayed: "ACK frames MUST only be carried in a packet that has the same packet number space as the packet being acknowledged; see Section 12.1" (RFC 9000, 13.2.6). -/
+/-- An ACK frame, as many ranges of it as have room. "When sending a packet for any reason, an endpoint SHOULD attempt to include an ACK frame if one has not been sent recently. Doing so helps with timely loss detection at the peer" (see RFC 9000, 13.2). In the first two spaces nothing was delayed: "ACK frames MUST only be carried in a packet that has the same packet number space as the packet being acknowledged; see Section 12.1" (RFC 9000, 13.2.6).
+[RFC 9000: 12.3/13, 14; 13.2.6/2; 17.2.3/15, 16; 19.3/11; RFC 9001: 4.9/5; RFC 9002: 3/10] -/
 def addAck (most now : Nat) (filling : Filling) : Filling :=
   let (own, draft) := filling
   let space := draft.outside.kind.space
@@ -100,7 +101,7 @@ def addAll (most : Nat) (next : Connection → Option (Frame × List Carried × 
     let filling := addOne most next filling
     if filling.2.payload.size = before then filling else addAll most next fuel filling
 
-/-- The next frame about the connection itself: that the handshake is done, tokens, our connection IDs, and those that we have retired. -/
+/-- The next frame about the connection itself: that the handshake is done, tokens, our connection IDs, and those that we have retired. [RFC 9000: 7/20] -/
 def nextOwn (own : Connection) : Option (Frame × List Carried × Connection) :=
   if own.owesDone then some (.handshake_done {}, [.handshakeDone], { own with owesDone := false })
   else if let some (sequence, theirs) := own.theirs.takeRetired then some (.retire_connection_id { sequence_number := .of sequence }, [.retired sequence], { own with theirs })
@@ -109,13 +110,14 @@ def nextOwn (own : Connection) : Option (Frame × List Carried × Connection) :=
     | token :: tokens => some (.new_token { token }, [.token token], { own with tokens })
     | [] => none
 
-/-- The next datagram of the application: "When an application sends a datagram over a QUIC connection, QUIC will generate a new DATAGRAM frame and send it in the first available packet" (RFC 9221, 5). The most urgent one goes first, and before the data of streams that are not more urgent, for "QUIC implementations SHOULD present an API to applications to assign relative priorities to DATAGRAM frames with respect to each other and to QUIC streams" (RFC 9221, 5.1). -/
+/-- The next datagram of the application: "When an application sends a datagram over a QUIC connection, QUIC will generate a new DATAGRAM frame and send it in the first available packet" (RFC 9221, 5). The most urgent one goes first, and before the data of streams that are not more urgent, for "QUIC implementations SHOULD present an API to applications to assign relative priorities to DATAGRAM frames with respect to each other and to QUIC streams" (RFC 9221, 5.1).
+[RFC 9221: 5/2] -/
 def nextDatagram? (own : Connection) : Option (Frame × List Carried × Connection) := do
   let one ← own.datagrams.foldl (init := none) fun (best : Option Waiting) one => if best.any (·.urgency ≤ one.urgency) then best else some one
   guard (own.streams.nextStream.all (one.urgency ≤ ·.urgency))
   return (.datagram { datagram_data := one.data, length := some (.of one.data.size) }, [.datagram one.id], { own with datagrams := own.datagrams.filter (·.id ≠ one.id) })
 
-/-- All frames of streams that have room. -/
+/-- All frames of streams that have room. [RFC 9000: 13/7] -/
 def addStreams (most : Nat) : (fuel : Nat) → Filling → Filling
   | 0, filling => filling
   | fuel + 1, (own, draft) => match own.streams.take (most - draft.payload.size) with
@@ -129,12 +131,14 @@ def reserve (own : Connection) (space : NumberSpace) (isSkipped : Bool) : Nat ×
   let number := own.numbers.get space
   if isSkipped then (number + 1, { own with skipped := own.skipped.set space (some number), numbers := own.numbers.set space (number + 1) }) else (number, own)
 
-/-- What can be written now, in the order in which it goes into a datagram: "Coalescing packets in order of increasing encryption levels (Initial, 0-RTT, Handshake, 1-RTT; see Section 4.1.4 of [QUIC-TLS]) makes it more likely that the receiver will be able to process all the packets in a single pass" (RFC 9000, 12.2). "Once a client has installed 1-RTT keys, it MUST NOT send any more 0-RTT packets" (RFC 9001, 5.6). -/
+/-- What can be written now, in the order in which it goes into a datagram: "Coalescing packets in order of increasing encryption levels (Initial, 0-RTT, Handshake, 1-RTT; see Section 4.1.4 of [QUIC-TLS]) makes it more likely that the receiver will be able to process all the packets in a single pass" (RFC 9000, 12.2). "Once a client has installed 1-RTT keys, it MUST NOT send any more 0-RTT packets" (RFC 9001, 5.6).
+[RFC 9000: 5/4; 7/17, 18, 20, 21; 7.4.1/33; 12/4; 17.2/3, 4; 17.2.3/13; RFC 9001: 4.1.4/18 to 20; 4.6/1; 4.6.1/3; 4.9.3/1; 5.6/11, 12] -/
 def writable (own : Connection) : List (PacketKind × PacketKeys) :=
   let early := if own.isServer || own.handshake.application.isSome then none else own.handshake.early
   (own.handshake.initialWrite.map (.initial, ·)).toList ++ (early.map (.zeroRtt, ·)).toList ++ (own.handshake.handshake.map fun (write, _) => (.handshake, write)).toList ++ (own.handshake.application.map (.oneRtt, ·.write)).toList
 
-/-- An empty packet of a kind for a path, to this connection ID. "The Destination Connection ID field in a Handshake packet contains a connection ID that is chosen by the recipient of the packet; the Source Connection ID includes the connection ID that the sender of the packet wishes to use; see Section 7.2" (RFC 9000, 17.2.4). `none` when no number is left. -/
+/-- An empty packet of a kind for a path, to this connection ID. "The Destination Connection ID field in a Handshake packet contains a connection ID that is chosen by the recipient of the packet; the Source Connection ID includes the connection ID that the sender of the packet wishes to use; see Section 7.2" (RFC 9000, 17.2.4). `none` when no number is left.
+[RFC 9000: 7.2/4, 12; 7.3/18, 22; 8.1/20; 8.1.2/2; 8.1.3/5; 17.2.5.3/1, 3; RFC 9287: 3.1/1, 4; RFC 9369: 4.1/20] -/
 def blank (own : Connection) (kind : PacketKind) (keys : PacketKeys) (path : Path) (destination : Bytes) (isSkipped isBitSet : Bool) : Option Filling := do
   let (number, own) := own.reserve kind.space isSkipped
   let size ← packetNumberSize number (own.recovery.spaces.get kind.space).largest_acked_packet
@@ -154,7 +158,7 @@ def shortest (own : Connection) (kind : PacketKind) : Nat :=
 * A probe has something that has to be acknowledged: "All probe packets sent on a PTO MUST be ack-eliciting" (RFC 9002, 6.2.4), and "When there is no data to send, the sender SHOULD send a PING or other ack-eliciting frame in a single packet, rearming the PTO timer" (RFC 9002, 6.2.4).
 * "In such a case, a receiver could send a PING or other small ack-eliciting frame occasionally, such as once per round trip, to elicit an ACK from the peer" (RFC 9000, 13.2.4): here with every tenth packet that had none.
 
-`none` for a packet with nothing that has to go out now. -/
+`none` for a packet with nothing that has to go out now. [RFC 9000: 12.2/10; 13/1; 13.2.1/14, 15; RFC 9221: 5/2; 5.4/1, 2] -/
 def fill (most now : Nat) (mayFly : Bool) (filling : Filling) : Option Filling :=
   let (own, draft) := filling
   let space := draft.outside.kind.space
@@ -177,7 +181,9 @@ def fill (most now : Nat) (mayFly : Bool) (filling : Filling) : Option Filling :
 /-- A packet goes out: it is sealed, and everything that counts packets counts it.
 
 * "An endpoint also restarts its idle timer when sending an ack-eliciting packet if no other ack-eliciting packets have been sent since last receiving and processing a packet" (RFC 9000, 10.1).
-* "Thus, a client MUST discard Initial keys when it first sends a Handshake packet" (see RFC 9001, 4.9.1): "A client stops both sending and processing Initial packets when it sends its first Handshake packet" (RFC 9000, 17.2.2.1). -/
+* "Thus, a client MUST discard Initial keys when it first sends a Handshake packet" (see RFC 9001, 4.9.1): "A client stops both sending and processing Initial packets when it sends its first Handshake packet" (RFC 9000, 17.2.2.1).
+
+[RFC 9000: 10.1.2/5; 12.1/14; 12.3/19; 17.2.3/11; 17.2.4/6, 8; RFC 9002: 3/3, 4] -/
 def emit (own : Connection) (draft : Draft) (path : Nat) (codepoint : Codepoint) (now : Nat) : Option (Bytes × Connection) := do
   let kind := draft.outside.kind
   let space := kind.space

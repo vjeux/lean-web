@@ -10,7 +10,7 @@ gets the bytes that were sent, in their order and each once, whatever comes when
 
 namespace Net.Quic
 
-/-- Bytes that came, each piece with the place of its first byte. -/
+/-- Bytes that came, each piece with the place of its first byte. [RFC 9000: 21.7/8] -/
 structure Pieces where
   /-- How many bytes were read, which is the place of the next one. -/
   start : Nat := 0

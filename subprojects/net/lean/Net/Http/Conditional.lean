@@ -312,24 +312,43 @@ structure Part where
   content : Bytes
 deriving DecidableEq, Repr
 
-/-- The parts of a content between the lines of a boundary (RFC 9110, 14.6; RFC 2046, 5.1.1): lines may stand before the first
-one, and "[a]dditional CRLFs might precede the first boundary string in the body"; only CR LF ends a line around a part (RFC
-9110, 8.3.3). `readFields` reads the fields of a part with the bytes behind them. -/
+/-- The parts of a content between the lines of a boundary (RFC 9110, 14.6; RFC 2046, 5.1.1). `readFields` reads the fields of a part with the bytes behind them.
+
+* A line of a boundary is "a line consisting entirely of two hyphen characters ("-", decimal value 45) followed by the boundary parameter value from the Content-Type header field,
+  optional linear whitespace, and a terminating CRLF" (RFC 2046, 5.1.1): "The boundary delimiter MUST occur at the beginning of a line, i.e., following a CRLF, and the initial CRLF is
+  considered to be attached to the boundary delimiter line rather than part of the preceding part" (RFC 2046, 5.1.1). Only CR LF ends a line around a part (RFC 9110, 8.3.3). "Body parts that must be considered to end with line breaks, therefore, must have two
+  CRLFs preceding the boundary delimiter line, the first of which is part of the preceding body part, and the second of which is part of the encapsulation boundary" (RFC 2046, 5.1.1).
+* What else stands in such a line is not looked at: "Boundary string comparisons must compare the boundary value with the beginning of each candidate line. An exact match of the entire
+  candidate line is not required; it is sufficient that the boundary appear in its entirety following the CRLF" (RFC 2046, 5.1.1). "The boundary may be followed by zero or more characters of
+  linear whitespace" (RFC 2046, 5.1.1), and "receivers MUST ; be able to handle padding ; added by message transports" (RFC 2046, 5.1.1): "the white space must be presumed to have been added by a gateway, and must be deleted" (see RFC 2046, 5.1.1).
+* The line is "terminated by either another CRLF and the header fields for the next part, or by two CRLFs, in which case there are no header fields for the next part" (RFC 2046, 5.1.1). Without the empty line
+  behind its fields a part has no content: `body-part := MIME-part-headers [CRLF *OCTET]` (RFC 2046, 5.1.1).
+* The last one "is identical to the previous delimiter lines, with the addition of two more hyphens after the boundary parameter value" (RFC 2046, 5.1.1), and "implementations must ignore anything that appears
+  before the first boundary delimiter line or after the last one" (RFC 2046, 5.1.1): lines may stand before the first one, and "[a]dditional CRLFs might precede the first boundary string in the body" (RFC 9110, 14.6). What stands there "is to be ignored, though it is a handy place for composition
+  agents to include an explanatory note to non-MIME conformant readers" (RFC 2046, 5.1.1).
+* One part is enough, for "The use of the "multipart" media type with only a single body part may be useful in certain contexts, and is explicitly permitted" (RFC 2046, 5.1.1), and a part can have parts itself: "The use of a media type of "multipart" in a body part within another
+  "multipart" entity is explicitly allowed" (RFC 2046, 5.1.1). White space stands nowhere else: "The free insertion of linear-white-space and RFC 822 comments between the elements shown in this BNF is NOT allowed since this BNF does not specify a structured header field" (RFC 2046, 5.1.1).
+
+[RFC 2046: 5.1.1/21, 31, 46, 47, 50, 52, 67 to 76, 78] -/
 def readParts (readFields : List UInt8 → Option (Fields × List UInt8)) (boundary : Bytes) (content : Bytes) :
   Option (List Part) := do
   let mark : List UInt8 := [0x2d, 0x2d] ++ boundary.toList
   -- What stands before the first boundary is nothing, and one at the very beginning has no line before it.
   let all := split ([0x0d, 0x0a] ++ mark) ([0x0d, 0x0a] ++ content.toList) (content.size + 3)
   let own := all.drop 1
-  guard !own.isEmpty
   let parts := own.takeWhile fun part => part.take 2 != ([0x2d, 0x2d] : List UInt8)
-  guard (parts.length < own.length)
+  -- There is a part, and a last line.
+  guard (!parts.isEmpty && parts.length < own.length)
   parts.mapM fun part => do
-    let rest := part.dropWhile isBlank
-    guard (rest.take 2 == ([0x0d, 0x0a] : List UInt8))
-    let (headers, content) ← readFields (rest.drop 2)
+    let own ← behindLine part
+    let (headers, content) ← readFields own <|> (readFields (own ++ [0x0d, 0x0a])).filter (·.2.isEmpty)
     return { headers, content := ⟨content.toArray⟩ }
 where
+  /-- What is behind the end of a line. -/
+  behindLine : List UInt8 → Option (List UInt8)
+    | 0x0d :: 0x0a :: rest => some rest
+    | _ :: rest => behindLine rest
+    | [] => none
   /-- The bytes between the places where a mark is. -/
   split (mark : List UInt8) (own : List UInt8) (fuel : Nat) : List (List UInt8) :=
     let rec go (now : List UInt8) (own : List UInt8) : Nat → List (List UInt8)
@@ -340,11 +359,18 @@ where
         | b :: more => if mark.isPrefixOf own then now.reverse :: go [] (own.drop mark.length) fuel else go (b :: now) more fuel
     go [] own fuel
 
-/-- The boundary of a content in parts, also of one with the type that an early draft had: "A number of clients and servers were
+/-- Whether a text can be the boundary of a content in parts: "The only mandatory global parameter for the "multipart" media type is the boundary parameter, which consists of 1 to 70
+characters from a set of characters known to be very robust through mail gateways, and NOT ending with white space" (RFC 2046, 5.1.1), `boundary := 0*69<bchars> bcharsnospace`. With the two hyphens it is
+longer: "Boundary delimiters must not appear within the encapsulated material, and must be no longer than 70 characters, not counting the two leading hyphens" (RFC 2046, 5.1.1). [RFC 2046: 5.1.1/63 to 65] -/
+def isBoundary (own : Bytes) : Bool :=
+  let isSign (b : UInt8) : Bool := b < 128 && (Char.ofNat b.toNat).isAlphanum || "'()+_,-./:=?".toUTF8.toList.contains b
+  1 ≤ own.size && own.size ≤ 70 && own.toList.all (fun b => isSign b || b == 0x20) && own.toList.getLast? != some 0x20
+
+/-- The boundary of a content in parts, which "requires one parameter, "boundary"" (RFC 2046, 5.1.1), also of one with the type that an early draft had: "A number of clients and servers were
 coded to an early draft of the byteranges specification that used a media type of "multipart/x-byteranges"" (RFC 9110, 14.6). -/
 def boundary? (own : MediaType) : Option Bytes :=
   if own.type == "multipart".toUTF8 && (own.subtype == "byteranges".toUTF8 || own.subtype == "x-byteranges".toUTF8) then
-    own.parameter? "boundary" else none
+    (own.parameter? "boundary").filter isBoundary else none
 
 /-- The parts of a representation that a 206 has, each with where it begins: "A client MUST inspect a 206 response's
 Content-Type and Content-Range field(s) to determine what parts are enclosed and whether additional requests are needed" (RFC

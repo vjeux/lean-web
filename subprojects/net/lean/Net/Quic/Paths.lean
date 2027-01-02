@@ -17,7 +17,7 @@ def leastDatagram : Nat := 1200
 /-- A datagram with a PATH_CHALLENGE and a PATH_RESPONSE and nothing else has no more bytes than these, whatever its connection ID is. -/
 def leastProbe : Nat := 64
 
-/-- What an endpoint chooses about its paths. -/
+/-- What an endpoint chooses about its paths. [RFC 9000: 14.2/13] -/
 structure PathChoices where
   /-- How large datagrams may become, when the peer and the path take them: "The maximum datagram size is defined as the largest size of UDP payload that can be sent across a network path using a single UDP datagram" (RFC 9000, 14). "An endpoint SHOULD use DPLPMTUD (Section 14.3) or PMTUD (Section 14.2.1) to determine whether the path to a destination will support a desired maximum datagram
   size without fragmentation. In the absence of these mechanisms, QUIC endpoints SHOULD NOT send datagrams larger than the smallest allowed maximum datagram size" (RFC 9000, 14.2), so with 1,200 here nobody looks for more. 1,452 is what an Ethernet has for IPv6. -/
@@ -34,7 +34,8 @@ deriving DecidableEq, Repr
 
 /-! ## How large a datagram may be -/
 
-/-- The search for the largest datagram of a path: "DPLPMTUD [DPLPMTUD] relies on tracking loss or acknowledgment of QUIC packets that are carried in PMTU probes" (RFC 9000, 14.3). It halves what is between a size that came and one that didn't. -/
+/-- The search for the largest datagram of a path: "DPLPMTUD [DPLPMTUD] relies on tracking loss or acknowledgment of QUIC packets that are carried in PMTU probes" (RFC 9000, 14.3). It halves what is between a size that came and one that didn't.
+[RFC 9000: 14/12; 14.2/4] -/
 structure SizeSearch where
   /-- What is known to come: "All QUIC packets that are not sent in a PMTU probe SHOULD be sized to fit within the maximum datagram size to avoid the datagram being fragmented or dropped [RFC8085]" (RFC 9000, 14.2). "Endpoints SHOULD set the initial value of BASE_PLPMTU (Section 5.1 of [DPLPMTUD]) to be consistent with QUIC's smallest allowed maximum datagram size. The MIN_PLPMTU is the same as the
   BASE_PLPMTU" (RFC 9000, 14.3). -/
@@ -114,7 +115,7 @@ structure Challenge where
   sentAt : Nat
 deriving DecidableEq, Repr
 
-/-- What is known of a path. -/
+/-- What is known of a path. [RFC 9000: 14.2/12; 14.3/5] -/
 structure Path where
   /-- Its number. The first one, that of the handshake, is 0. -/
   id : Nat
@@ -150,7 +151,8 @@ deriving DecidableEq, Repr
 namespace Path
 
 /-- How many bytes may still be sent there: "Therefore, after receiving packets from an address that is not yet validated, an endpoint MUST limit the amount of data it sends to the unvalidated address to three times the amount of data received from that address" (RFC 9000, 8). `none` is no limit: "As a result, the endpoint can now send more than three times the amount of data that has been received" (RFC 9000, 8.2.3),
-and "Clients are only constrained by the congestion controller" (RFC 9000, 8.1). "Until a peer's address is deemed valid, an endpoint limits the amount of data it sends to that address; see Section 8" (RFC 9000, 9.3.1). -/
+and "Clients are only constrained by the congestion controller" (RFC 9000, 8.1). "Until a peer's address is deemed valid, an endpoint limits the amount of data it sends to that address; see Section 8" (RFC 9000, 9.3.1).
+[RFC 9000: 9.3/6] -/
 def room (own : Path) : Option Nat :=
   if own.isFree then none else some (3 * own.received - own.sent)
 
@@ -165,7 +167,8 @@ def went (own : Path) (bytes : Nat) : Path := { own with sent := own.sent + byte
 def free (own : Path) (now : Nat) : Path :=
   { own with isFree := true, validation := .proved now, challengeAt := none }
 
-/-- Begin to prove that the peer is there: "To initiate path validation, an endpoint sends a PATH_CHALLENGE frame containing an unpredictable payload on the path to be validated" (RFC 9000, 8.2.1). `probe` is the time of a probe on the path that is used: the proof fails after three times the larger one of that and the first of a new path. -/
+/-- Begin to prove that the peer is there: "To initiate path validation, an endpoint sends a PATH_CHALLENGE frame containing an unpredictable payload on the path to be validated" (RFC 9000, 8.2.1). `probe` is the time of a probe on the path that is used: the proof fails after three times the larger one of that and the first of a new path.
+[RFC 9000: 8.2/8] -/
 def prove (own : Path) (probe now : Nat) : Path :=
   match own.validation with
   | .waiting _ => own
@@ -193,12 +196,12 @@ def takeResponse (own : Path) : Option (Bytes × Path) :=
   | data :: rest => some (data, { own with responses := rest })
 
 /-- "PMTU probes" and frames that go out with 1,200 bytes need that much room: "An endpoint MUST expand datagrams that contain a PATH_CHALLENGE frame to at least the smallest allowed maximum datagram size of 1200 bytes, unless the anti-amplification limit for the path does not permit sending a datagram of this size" (RFC 9000, 8.2.1), and "However, an endpoint MUST NOT expand the datagram containing the
-PATH_RESPONSE if the resulting data exceeds the anti-amplification limit" (RFC 9000, 8.2.2). -/
+PATH_RESPONSE if the resulting data exceeds the anti-amplification limit" (RFC 9000, 8.2.2). [RFC 9000: 8.2.2/6] -/
 def expandsTo (own : Path) : Nat :=
   if own.hasRoom leastDatagram then leastDatagram else 0
 
 /-- A 1-RTT packet came there: "When a server receives a 1-RTT packet that increases the highest packet number seen by the server from the client on a given network path, it sets the spin value for that path to be equal to the spin bit in the received packet" (RFC 9000, 17.4), and "When a client receives a 1-RTT packet that increases the highest packet number seen by the client from the server on a given
-network path, it sets the spin value for that path to the inverse of the spin bit in the received packet" (RFC 9000, 17.4). -/
+network path, it sets the spin value for that path to the inverse of the spin bit in the received packet" (RFC 9000, 17.4). [RFC 9000: 17.4/2] -/
 def turn (own : Path) (isServer : Bool) (number : Nat) (bit : Bool) : Path :=
   if own.highest.any (number ≤ ·) then own else { own with highest := some number, spin := if isServer then bit else !bit }
 
@@ -228,7 +231,8 @@ deriving DecidableEq, Repr
 namespace Paths
 
 /-- Only the path of the handshake. A client needs no proof of its server: "For the client, the value of the Destination Connection ID field in its first Initial packet allows it to validate the server address as a part of successfully processing any packet" (RFC 9000, 8.1), and nothing limits what it sends. `spins` comes from a random byte: "Even when the spin bit is not disabled by the administrator, endpoints MUST disable their use
-of the spin bit for a random selection of at least one in every 16 network paths, or for one in every 16 connection IDs, in order to ensure that QUIC connections that disable the spin bit are commonly observed on the network" (RFC 9000, 17.4). -/
+of the spin bit for a random selection of at least one in every 16 network paths, or for one in every 16 connection IDs, in order to ensure that QUIC connections that disable the spin bit are commonly observed on the network" (RFC 9000, 17.4).
+[RFC 9000: 17.4/9] -/
 def start (choices : PathChoices) (isServer : Bool) (random : UInt8) : Paths :=
   { choices, isServer, all := [{ id := 0, isFree := !isServer, spins := choices.spins && random % 16 ≠ 0, still := 128 ≤ random }] }
 
@@ -249,7 +253,8 @@ def add (own : Paths) (id : Nat) (isFree : Bool) (random : UInt8) : Paths :=
 /-- A PATH_RESPONSE came, on any path: "Path validation succeeds when a PATH_RESPONSE frame is received that contains the data that was sent in a previous PATH_CHALLENGE frame. A PATH_RESPONSE frame received on any network path validates the path on which the PATH_CHALLENGE was sent" (RFC 9000, 8.2.3). "This requirement MUST NOT be enforced by the endpoint that initiates path validation, as that would enable an attack on migration; see
 Section 9.3.3" (RFC 9000, 8.2.2). Which path that proves, and how long the answer took, or the code of an error.
 
-When its challenge had too few bytes, another one follows: "To ensure that the path MTU is large enough, the endpoint MUST perform a second path validation by sending a PATH_CHALLENGE frame in a datagram of at least 1200 bytes" (RFC 9000, 8.2.1), "However, the endpoint MUST initiate another path validation with an expanded datagram to verify that the path supports the required MTU" (RFC 9000, 8.2.3). By then it is known how long an answer takes there, and the second proof has the time of a probe that follows from that, where it is longer. -/
+When its challenge had too few bytes, another one follows: "To ensure that the path MTU is large enough, the endpoint MUST perform a second path validation by sending a PATH_CHALLENGE frame in a datagram of at least 1200 bytes" (RFC 9000, 8.2.1), "However, the endpoint MUST initiate another path validation with an expanded datagram to verify that the path supports the required MTU" (RFC 9000, 8.2.3). By then it is known how long an answer takes there, and the second proof has the time of a probe that follows from that, where it is longer.
+[RFC 9000: 8.2/3; 8.2.1/11; 8.2.4/6] -/
 def respond (own : Paths) (data : Bytes) (probe now : Nat) : Except Nat (Option (Nat × Nat) × Paths) :=
   match own.all.findSome? fun path => (path.challenges.find? (·.data == data)).map (path, ·) with
   | none => if own.choices.refusesWrongResponses then .error ErrorCode.PROTOCOL_VIOLATION else .ok (none, own)
@@ -263,7 +268,9 @@ def respond (own : Paths) (data : Bytes) (probe now : Nat) : Except Nat (Option 
 
 * "An endpoint MUST perform path validation (Section 8.2) if it detects any change to a peer's address, unless it has previously validated that address" (RFC 9000, 9), and a proof counts for `trustedFor`.
 * "In response to an apparent migration, endpoints MUST validate the previously active path using a PATH_CHALLENGE frame. This induces the sending of new packets on that path" (RFC 9000, 9.3.3).
-* "After changing the address to which it sends non-probing packets, an endpoint can abandon any path validation for other addresses" (RFC 9000, 9.3), but for the place that it would go back to: "Primarily, this happens if a connection migration to a new path is initiated while a path validation on the old path is in progress" (RFC 9000, 8.2.4). Such a proof has not failed. -/
+* "After changing the address to which it sends non-probing packets, an endpoint can abandon any path validation for other addresses" (RFC 9000, 9.3), but for the place that it would go back to: "Primarily, this happens if a connection migration to a new path is initiated while a path validation on the old path is in progress" (RFC 9000, 8.2.4). Such a proof has not failed.
+
+[RFC 9000: 8.2/1; 9.3.1/3; 9.3.2/6] -/
 def follow (own : Paths) (id probe now : Nat) : Paths :=
   if own.active = id then own
   else
@@ -294,7 +301,7 @@ def reach (own : Paths) (id : Nat) : Paths :=
   { own with active := id, all := own.all.map given }
 
 /-- What the time has done: which proofs have failed. "To protect the connection from failing due to such a spurious migration, an endpoint MUST revert to using the last validated peer address when validation of a new peer address fails" (RFC 9000, 9.3.2), also when nobody has answered there either: then the connection ends once it was idle for too long. `false` says that there is none: "If an endpoint has no state about the last validated peer address, it MUST close the connection silently by
-discarding all connection state" (RFC 9000, 9.3.2); "When an endpoint has no validated path on which to send packets, it MAY discard connection state" (RFC 9000, 9). -/
+discarding all connection state" (RFC 9000, 9.3.2); "When an endpoint has no validated path on which to send packets, it MAY discard connection state" (RFC 9000, 9). [RFC 9000: 9.1/2, 3; 9.6.1/6] -/
 def expire (own : Paths) (now : Nat) : Bool × Paths :=
   let failed := own.all.filter fun path => match path.validation with | .waiting until' => until' ≤ now | _ => false
   let given (path : Path) : Path := if failed.any (·.id = path.id) then { path with validation := .failed, challengeAt := none, challenges := [] } else path

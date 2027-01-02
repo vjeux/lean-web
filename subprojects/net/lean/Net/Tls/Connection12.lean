@@ -103,7 +103,7 @@ def Connection.limits (own : Connection) : Nat × Nat :=
 
 /-- What the handshake asks for, one after the other. A length of fragments counts at once (`Channel.atOnce`), in what the client sends and in the messages
 behind the ServerHello. What was agreed on for the MAC counts with the next keys: "all messages up to and including the CCS will use MAC-then-encrypt, and
-then the message that follows will continue with encrypt-then-MAC" (RFC 7366, 3.1). -/
+then the message that follows will continue with encrypt-then-MAC" (RFC 7366, 3.1). [RFC 7366: 3.1/8, 9, 11] -/
 def Connection.perform (own : Connection) (outputs : List Output) : Outcome :=
   (if own.records.coalesces then coalesced outputs else outputs).foldl (fun now output => andThen now fun own =>
     match output with
