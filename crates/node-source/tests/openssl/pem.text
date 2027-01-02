@@ -60,3 +60,5 @@
 # Written after a breakage of the Lean that nothing noticed, and before the release or the Lean was asked for it. 2: whitespace between the boundaries is passed over, so how long a line behind an empty one is doesn't matter. Of headers the text says nothing but that there are none.
 250 | 1 A 63 0 0 (0480006C Expecting: A)
 251 | 1 A 12 000102000102000102030405 0 0 (0480006C Expecting: A)
+# Written after a breakage of the Lean that nothing noticed, and before the release or the Lean was asked for it. 2 and 3: blanks can stand at the end of a line, and a line can end with CR alone.
+259 | 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4 1 4

@@ -314,6 +314,24 @@ void Commas() {
   }
 }
 
+// What is left behind a block whose data line has any number of blanks at its end, so that a reader that takes several bytes at once begins the last boundary at any place of them. In `Left` only the line in front varies, and behind the first boundary that says nothing any more.
+void Widths() {
+  const char blanks[] = "                    ";
+  for (const char* end : {"\n", "\r\n", "\r"}) {
+    for (int n = 0; n <= 20; n++) {
+      snprintf(text, sizeof text, "-----BEGIN -----%sAAEC%.*s%s-----END -----%smore", end, n, blanks, end, end);
+      BIO* bio = BIO_new_mem_buf(text, -1);
+      unsigned char* data = nullptr;
+      long size = 0;
+      N(PEM_bytes_read_bio(&data, &size, nullptr, "", bio, Nothing, nullptr));
+      N(BIO_pending(bio));
+      OPENSSL_free(data);
+      BIO_free_all(bio);
+    }
+    End();
+  }
+}
+
 }  // namespace
 
 void calls() {
@@ -335,4 +353,5 @@ void calls() {
   Foreign();
   Behind();
   Commas();
+  Widths();
 }
