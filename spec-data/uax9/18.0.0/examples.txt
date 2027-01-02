@@ -117,7 +117,7 @@ heading-22/prose-10
   {"ask":"bidi levels","direction":"left","text":"\u202Ea(b)"}
     text {"paragraphs":[0],"levels":[null,1,1,1,1]}
   {"ask":"bidi levels","direction":"left","capitals":true,"text":"X\u202D(Y\u202C)Z"}
-    text {"paragraphs":[0],"levels":[1,null,2,2,null,1,1]}
+    text {"paragraphs":[0],"levels":[1,null,2,2,null,0,1]}
 3.1.3/prose-4
   {"ask":"bidi levels","direction":"right","text":"a\u2329b\u3009"}
     text {"paragraphs":[1],"levels":[2,2,2,2]}
@@ -207,7 +207,7 @@ heading-22/prose-10
   {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLI L PDI L PDF L"}
     text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,126,126,126,null,124]}
   {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLI L PDI L PDF L"}
-    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,123,126,124,124,null,122]}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,123,126,123,124,null,122]}
 3.3.2/requirement-3
   {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE L PDF L PDF L"}
     text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,126,null,126,null,124]}
@@ -272,9 +272,9 @@ heading-32/prose-2
     text {"paragraphs":[0],"levels":[null,1,1,1,1]}
 heading-32/prose-3
   {"ask":"bidi levels","direction":"left","types":"RLO RLI L PDI PDF"}
-    text {"paragraphs":[0],"levels":[null,1,4,1,null]}
+    text {"paragraphs":[0],"levels":[null,1,4,0,null]}
   {"ask":"bidi levels","direction":"left","types":"LRO RLI L PDI PDF"}
-    text {"paragraphs":[0],"levels":[null,2,4,2,null]}
+    text {"paragraphs":[0],"levels":[null,2,4,0,null]}
   {"ask":"bidi levels","direction":"left","types":"LRO R RLI R PDI R"}
     text {"paragraphs":[0],"levels":[null,2,2,3,2,2]}
 heading-32/prose-5
@@ -284,14 +284,14 @@ heading-32/prose-5
     text {"paragraphs":[1],"levels":[1,3,1]}
 heading-32/prose-6
   {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLI R PDI"}
-    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,125,125]}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,125,0]}
   {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLI R PDI"}
-    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,123,125,123]}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,123,125,0]}
 heading-32/prose-9
   {"ask":"bidi levels","direction":"left","types":"RLO LRI R PDI PDF"}
-    text {"paragraphs":[0],"levels":[null,1,3,1,null]}
+    text {"paragraphs":[0],"levels":[null,1,3,0,null]}
   {"ask":"bidi levels","direction":"left","types":"LRO LRI R PDI PDF"}
-    text {"paragraphs":[0],"levels":[null,2,5,2,null]}
+    text {"paragraphs":[0],"levels":[null,2,5,0,null]}
 heading-32/prose-11
   {"ask":"bidi levels","direction":"left","types":"LRI R PDI"}
     text {"paragraphs":[0],"levels":[0,3,0]}
@@ -299,9 +299,9 @@ heading-32/prose-11
     text {"paragraphs":[1],"levels":[1,2,1]}
 heading-32/prose-12
   {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE LRI L PDI"}
-    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,126,125]}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,125,126,0]}
   {"ask":"bidi levels","direction":"left","types":"RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE RLE LRI L PDI"}
-    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,121,122,121]}
+    text {"paragraphs":[0],"levels":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,121,122,0]}
 heading-32/prose-13
   {"ask":"bidi levels","direction":"left","types":"FSI R PDI"}
     text {"paragraphs":[0],"levels":[0,1,0]}
@@ -637,7 +637,7 @@ heading-36/prose-2
   {"ask":"bidi display","direction":"left","capitals":true,"text":"a: \u201C\u2067bc XY.\u2069\u201D \u201C\u2067ZZ,\u2069\u201D d."}
     text {"lines":["a: \u201C.YX bc\u201D \u201C,ZZ\u201D d."]}
   {"ask":"bidi display","direction":"left","capitals":true,"text":"a: \u201Cbc XY.\u201D \u201CZZ,\u201D d."}
-    text {"lines":["a: \u201Cbc ZZ\u201D \u201C.YX,\u201D d."]}
+    text {"lines":["a: \u201Cbc ZZ\u201C \u201D.YX,\u201D d."]}
 3.4/table-4
   {"ask":"bidi display","direction":"right","capitals":true,"text":"XY \u2066a \u201C\u2067bc ZZ\u2069\u201D\u2069?"}
     text {"lines":["?a \u201CZZ bc\u201D YX"]}
@@ -775,7 +775,7 @@ heading-36/prose-2
   {"ask":"bidi display","direction":"left","capitals":true,"text":"a \u201C\u2067XY ZZ ab\u2069\u201D - $1.95 b."}
     text {"lines":["a \u201Cab ZZ YX\u201D - $1.95 b."]}
   {"ask":"bidi display","direction":"left","capitals":true,"text":"a \u201CXY ZZ\u201D - $1.95 b."}
-    text {"lines":["a \u201C$1.95 - \u201CZZ YX b."]}
+    text {"lines":["a \u201C$1.95 - \u201DZZ YX b."]}
 7/requirement-1
   {"ask":"bidi display","direction":"left","capitals":true,"text":"X[Y"}
     text {"lines":["Y]X"]}
